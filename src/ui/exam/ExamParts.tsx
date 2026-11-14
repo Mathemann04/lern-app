@@ -1,7 +1,16 @@
-import { useState } from 'react'
-import { chemErrorInfo } from '../../engine/chem/exam/index.ts'
+import { Suspense, lazy, useState } from 'react'
 import { figureById } from '../../engine/chem/figures.ts'
-import { type ExamResult, type ItemResult, type ItemState, numberAnswer, typedText } from '../../engine/exam/grade.ts'
+import { examErrorInfo } from '../../engine/exam/bySubject.ts'
+import {
+  type ExamResult,
+  type ItemResult,
+  type ItemState,
+  entriesContent,
+  entryAnswer,
+  entryInputOf,
+  numberAnswer,
+  typedText,
+} from '../../engine/exam/grade.ts'
 import type { ExamAnswers, ExamPart } from '../../engine/exam/types.ts'
 import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
@@ -11,6 +20,9 @@ import { FitWidth } from '../FitWidth.tsx'
 import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
 import { RichText } from '../RichText.tsx'
 import { points, pointsOf, typedContent } from './examText.ts'
+
+// Eingabe in Kästchen (Mathe, M13) erst bei Bedarf laden: Sie bringt die Mathe-Tastatur mit
+const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
 
 // Teile einer Klausuraufgabe zum Beantworten und in der Auswertung; gemeinsam für „Klausuraufgabe N üben"
 // (ExamTaskPage.tsx) und die Probeklausur (MockExamPage.tsx).
@@ -68,7 +80,37 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
             <RichText text={item.question} inline />
             <span className="ml-2 text-sm font-normal text-zinc-500">({points(item.points)})</span>
           </p>
-          {build && free && build.numeric ? (
+          {build && free && build.entries ? (
+            editing === item.id ? (
+              <Suspense fallback={<p className="text-sm text-zinc-500">Mathe-Tastatur lädt …</p>}>
+                <EntryEditor
+                  build={build}
+                  initial={entryInputOf(answers[item.id])}
+                  onSubmit={(input) => {
+                    onPick(item.id, entryAnswer(input))
+                    setEditing(null)
+                  }}
+                  onCancel={() => setEditing(null)}
+                />
+              </Suspense>
+            ) : (
+              <div className="flex flex-wrap items-center gap-3">
+                {chosen && (
+                  <p data-testid="typed-answer" className="min-w-0">
+                    {entryInputOf(answers[item.id]) ? 'Deine Eingabe: ' : 'Gewählt: '}
+                    <RichText text={entryInputOf(answers[item.id]) ? entriesContent(build.entries.groups, entryInputOf(answers[item.id])!) : chosen.content} inline />
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setEditing(item.id)}
+                  className="min-h-11 rounded-xl border-2 border-accent-600 px-4 font-medium text-accent-700 hover:bg-accent-50"
+                >
+                  {chosen ? 'Ändern' : 'Eintippen'}
+                </button>
+              </div>
+            )
+          ) : build && free && build.numeric ? (
             editing === item.id ? (
               <NumberAnswer
                 answer={build.numeric}
@@ -179,7 +221,7 @@ export function PartResultView({ part, result, answers, states }: PartResultProp
 // typed: eingetippte Zahl (Text mit Formel), sonst null
 function ItemResultView({ result: r, typed }: { result: ItemResult; typed: string | null }) {
   const status = STATUS[r.status]
-  const info = r.status === 'falsch' && r.chosen?.errorRuleId ? chemErrorInfo(r.chosen.errorRuleId) : null
+  const info = r.status === 'falsch' && r.chosen?.errorRuleId ? examErrorInfo(r.chosen.errorRuleId) : null
   const why = r.chosen?.why ?? info?.why
   // falsche Antwort ohne typischen Fehler (weitere Antwort einer Klausurfrage): Erklärung ohne Namen
   const error = info && why ? { name: info.name, why } : r.status === 'falsch' && why ? { name: '', why } : null
@@ -193,9 +235,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
       </p>
       <p className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${status.className}`}>{status.label}</p>
       {r.chosen && (
-        <p className="text-zinc-700">
-          Deine Antwort: <RichText text={typed ?? r.chosen.content} inline />
-        </p>
+        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} />
       )}
       {r.close && (
         <p className="text-sm text-amber-800">
@@ -205,9 +245,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
         </p>
       )}
       {r.status !== 'richtig' && (
-        <p className="text-zinc-700">
-          Richtig: <RichText text={r.correct.content} inline />
-        </p>
+        <LabeledAnswer label="Richtig" text={r.correct.content} />
       )}
       {r.status === 'teilweise' && r.chosen?.share && <p className="text-sm text-zinc-600">Halbe Punkte: {r.chosen.share.reason}.</p>}
       {r.status === 'folgefehler' && <p className="text-sm text-zinc-600">Du hast mit deinem Ergebnis von vorher richtig weitergerechnet. Dafür gibt es die vollen Punkte.</p>}
@@ -229,6 +267,24 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
         )}
       </details>
       <CardSheetButton ids={r.item.cards} title="Lernkarten" />
+    </div>
+  )
+}
+
+// Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
+function LabeledAnswer({ label, text }: { label: string; text: string }) {
+  if (!/^\$[^$]+\$$/.test(text))
+    return (
+      <p className="text-zinc-700">
+        {label}: <RichText text={text} inline />
+      </p>
+    )
+  return (
+    <div className="text-zinc-700">
+      <p>{label}:</p>
+      <FitWidth>
+        <RichText text={text} inline />
+      </FitWidth>
     </div>
   )
 }

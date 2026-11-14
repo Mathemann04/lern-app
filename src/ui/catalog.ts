@@ -114,6 +114,34 @@ export type Area = {
   readonly exam?: { readonly task: number; readonly points: number }
 }
 
+// Ein Baustein der Klausur (M13): wie oft er in den echten Klausuren vorkam und wie viele Punkte er brachte
+// (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht"), wo man ihn übt und ob es die Klausuraufgabe schon gibt
+export type ExamBlock = {
+  // Nummer der Klausuraufgabe (Reihenfolge im Überblick: erst Analysis, dann lineare Algebra)
+  readonly task: number
+  // reiner Text ohne Formeln
+  readonly title: string
+  // in so vielen der ausgewerteten Klausuren (ExamBlocks.of)
+  readonly count: number
+  readonly points: readonly [number, number]
+  readonly tone: Tone
+  readonly icon: AreaIcon
+  // Tätigkeit zum Üben und ihre passenden Bausteine (leer: alle); null: Tätigkeit kommt noch
+  readonly practice: { readonly course: string; readonly parts: readonly string[] } | null
+  // wo es in der App geübt wird, als kurzer Text (auch, wenn es noch kommt)
+  readonly where: string
+  // Klausuraufgabe schon da
+  readonly ready: boolean
+}
+
+export type ExamBlocks = {
+  readonly minutes: number
+  readonly points: number
+  // Zahl der ausgewerteten Klausuren
+  readonly of: number
+  readonly blocks: readonly ExamBlock[]
+}
+
 // Ein Fach, z. B. „Mathematik MB1". Auf der Startseite stehen nur die Fächer als große Kacheln
 // (#/fach/<id>, M6 Schritt 1); Fächer ohne spielbares Gebiet stehen dort in der Zeile „Demnächst".
 export type Subject = {
@@ -133,6 +161,9 @@ export type Subject = {
   // Kachel „Probeklausur" auf der Startseite (#/probeklausur/<fach>, S9): Zeit, Punkte und Zahl der Aufgaben,
   // Teil der Klausur (ein Test vergleicht mit der Engine)
   readonly mock?: { readonly minutes: number; readonly points: number; readonly tasks: number; readonly part: number }
+  // Klausur aus Bausteinen (M13, Mathe): Klausur-Karte auf der Seite des Fachs und Klausur-Überblick je Baustein; für die
+  // Bausteine mit Klausuraufgabe „Klausuraufgabe üben" (#/klausur/<fach>/aufgabe/<N>). Ein Test vergleicht mit der Engine
+  readonly examBlocks?: ExamBlocks
   // Seite des Fachs zeigt die Themen als Tätigkeiten (M6, Mathe: Vereinfachen, Gleichungen umstellen, Ableiten) statt
   // der Gebiete; die Gebiete bleiben für alte Adressen
   readonly activities?: boolean
@@ -823,6 +854,26 @@ export const SUBJECTS: readonly Subject[] = [
     tone: 'blue',
     activities: true,
     soon: ['Mathe mischen', 'Integrieren'],
+    examBlocks: {
+      minutes: 90,
+      points: 100,
+      of: 9,
+      blocks: [
+        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 9, points: [9, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
+        { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 7, points: [4, 5], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 5, points: [3, 5], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
+        { task: 4, title: 'Drei verschachtelte Ableitungen', count: 9, points: [9, 10], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: [] }, where: 'Ableiten', ready: false },
+        { task: 5, title: 'Tangenten', count: 9, points: [4, 8], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
+        { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 9, points: [11, 15], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
+        { task: 7, title: 'Grenzwert mit L’Hospital', count: 9, points: [4, 4], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Grenzwerte“', ready: false },
+        { task: 8, title: 'Inverse einer 3×3-Matrix', count: 9, points: [6, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen und Gleichungssysteme, Inverse Matrix', ready: true },
+        { task: 9, title: 'Vektoren mit Parameter', count: 9, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektoren', ready: false },
+        { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 9, points: [7, 11], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Matrizen und Gleichungssysteme', ready: false },
+        { task: 11, title: 'Geraden und Ebenen', count: 9, points: [5, 12], tone: 'emerald', icon: 'lines', practice: { course: LINES, parts: [] }, where: 'Geraden und Ebenen', ready: false },
+        { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 9, points: [8, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen und Gleichungssysteme', ready: false },
+        { task: 13, title: 'Determinante mit Parameter', count: 9, points: [6, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
+      ],
+    },
     areas: [
       {
         id: 'grundlagen',
@@ -1307,6 +1358,23 @@ export function examAreaOf(subjectId: string, task: number): { subject: Subject;
 export function mockSubjectOf(subjectId: string): Subject | undefined {
   const subject = subjectById(subjectId)
   return subject?.mock ? subject : undefined
+}
+
+// Fach mit Klausur-Karte und Klausur-Überblick: mit Probeklausur (Chemie) oder mit Klausur-Bausteinen (Mathe, M13)
+export function examSubjectOf(subjectId: string): Subject | undefined {
+  const subject = subjectById(subjectId)
+  return subject?.mock || subject?.examBlocks ? subject : undefined
+}
+
+// „Klausuraufgabe N üben" in diesem Fach: am Gebiet (Chemie) oder als Klausur-Baustein mit fertiger Klausuraufgabe (Mathe)
+export type ExamTaskEntry = { readonly subject: Subject; readonly title: string; readonly tone: Tone; readonly area?: Area; readonly block?: ExamBlock }
+
+export function examTaskOf(subjectId: string, task: number): ExamTaskEntry | undefined {
+  const found = examAreaOf(subjectId, task)
+  if (found) return { subject: found.subject, title: found.area.title, tone: found.area.tone, area: found.area }
+  const subject = subjectById(subjectId)
+  const block = subject?.examBlocks?.blocks.find((b) => b.task === task && b.ready)
+  return subject && block ? { subject, title: block.title, tone: block.tone, block } : undefined
 }
 
 // Spielbare Themen eines Fachs (Ids), z. B. für „Wiederholen" über alle Themen (S11)

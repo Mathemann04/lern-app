@@ -1,6 +1,6 @@
 import type { ExamPracticeRecord } from '../state/examPractice.ts'
 import type { MockRecord } from '../state/mockExam.ts'
-import type { Area, Subject } from './catalog.ts'
+import type { AreaIcon, ExamBlock, Subject, Tone } from './catalog.ts'
 
 // Klausur-Überblick (S11): je Klausuraufgabe, wie sicher sie sitzt, aus den letzten Versuchen („Klausuraufgabe N
 // üben" und dieselbe Aufgabe in den Probeklausuren), dazu letzte und beste Probeklausur. Rein und ohne Engine und
@@ -24,15 +24,60 @@ export const CONFIDENCE_LABEL: Readonly<Record<Confidence, string>> = {
 // Ein Versuch einer Klausuraufgabe: geübt oder als Teil einer Probeklausur
 export type ExamAttempt = { readonly points: number; readonly max: number; readonly at: number; readonly mock: boolean }
 
-export type ExamTaskInfo = { readonly task: number; readonly points: number; readonly area: Area }
+// Eine Zeile im Klausur-Überblick: Klausuraufgabe eines Gebiets (Chemie) oder Baustein der Klausur (Mathe, M13)
+export type ExamTaskInfo = {
+  readonly task: number
+  // Punkte in der Probeklausur (Chemie) bzw. höchstens in der echten Klausur (Mathe)
+  readonly points: number
+  // Punkte als Text, z. B. „8 Punkte" oder „6–7 Punkte"
+  readonly pointsText: string
+  readonly title: string
+  readonly tone: Tone
+  readonly icon: AreaIcon
+  // Klausuraufgabe schon da (sonst grau mit „kommt noch")
+  readonly ready: boolean
+  // Mathe: „in 9 von 9 Klausuren", wo üben, Tätigkeit mit passenden Bausteinen
+  readonly count?: string
+  readonly where?: string
+  readonly practice?: ExamBlock['practice']
+}
 
-// Klausuraufgaben eines Fachs aus den Gebieten mit exam im Katalog, nach Nummer
+const blockPoints = ([lo, hi]: readonly [number, number]) => (lo === hi ? `${lo} Punkte` : `${lo}–${hi} Punkte`)
+
+// Klausuraufgaben eines Fachs aus den Gebieten mit exam im Katalog bzw. aus den Klausur-Bausteinen, nach Nummer
 export function examTasksOf(subject: Subject): ExamTaskInfo[] {
-  return subject.areas.flatMap((area) => (area.exam ? [{ task: area.exam.task, points: area.exam.points, area }] : [])).sort((a, b) => a.task - b.task)
+  if (subject.examBlocks) {
+    const { of, blocks } = subject.examBlocks
+    return blocks.map((b) => ({
+      task: b.task,
+      points: b.points[1],
+      pointsText: blockPoints(b.points),
+      title: b.title,
+      tone: b.tone,
+      icon: b.icon,
+      ready: b.ready,
+      count: `in ${b.count} von ${of} Klausuren`,
+      where: b.where,
+      practice: b.practice,
+    }))
+  }
+  return subject.areas
+    .flatMap((area) =>
+      area.exam ? [{ task: area.exam.task, points: area.exam.points, pointsText: `${area.exam.points} Punkte`, title: area.title, tone: area.tone, icon: area.icon, ready: true }] : [],
+    )
+    .sort((a, b) => a.task - b.task)
 }
 
 // Nummern der Aufgaben in der Reihenfolge der Probeklausur (MockRecord.tasks); ein Test vergleicht mit der Engine
 export const mockTaskOrder = (subject: Subject): number[] => examTasksOf(subject).map((t) => t.task)
+
+// „Bausteine üben" (M13): Tätigkeit mit diesen Bausteinen angekreuzt (alle übrigen nicht), Stufe 4
+export function practiceSelection(subject: Subject, practice: NonNullable<ExamBlock['practice']>): { course: string; skip: string[] } | null {
+  const course = subject.areas.flatMap((a) => a.courses).find((c) => c.id === practice.course)
+  if (!course) return null
+  const all = (course.parts ?? []).map((p) => p.id)
+  return { course: course.id, skip: practice.parts.length === 0 ? [] : all.filter((id) => !practice.parts.includes(id)) }
+}
 
 // Alle Versuche einer Klausuraufgabe, die neuesten zuerst
 export function examAttempts(

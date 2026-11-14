@@ -46,14 +46,14 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByRole('link', { name: /^Lernkarten/ }).first()).toBeVisible()
   await expectCleanPage(page, 'Chemie 1')
 
-  // Seite Mathematik MB1 (M6 Schritt 3): die Tätigkeiten statt der Gebiete, ohne Klausur-Karte und ohne Mischung
+  // Seite Mathematik MB1 (M6 Schritt 3): die Tätigkeiten statt der Gebiete, ohne Mischung; seit M13 mit Klausur-Karte
   await page.goto('./#/fach/mathe')
   await expect(page.getByRole('heading', { name: 'Mathematik MB1', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: /^Vereinfachen/ })).toHaveAttribute('href', '#/thema/brueche')
   await expect(page.getByRole('link', { name: /^Gleichungen umstellen/ })).toHaveAttribute('href', '#/thema/umstellen')
   await expect(page.getByRole('link', { name: /^Ableiten/ })).toHaveAttribute('href', '#/thema/ableiten')
   await expect(page.getByRole('link', { name: /^Grundlagen/ })).toHaveCount(0)
-  await expect(page.getByRole('region', { name: /Klausur/ })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Klausur', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: /^Themen mischen/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /^Vektoren/ })).toHaveAttribute('href', '#/thema/vektoren')
   await expect(page.getByText('Demnächst: Mathe mischen, Integrieren')).toBeVisible()

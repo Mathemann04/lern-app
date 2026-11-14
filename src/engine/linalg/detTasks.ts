@@ -78,7 +78,7 @@ const qConst = (x: Rational): Quad => ({ q2: ZERO, q1: ZERO, q0: x })
 const qEq = (p: Quad, q: Quad) => ratEq(p.q2, q.q2) && ratEq(p.q1, q.q1) && ratEq(p.q0, q.q0)
 const qAdd = (p: Quad, q: Quad): Quad => ({ q2: ratAdd(p.q2, q.q2), q1: ratAdd(p.q1, q.q1), q0: ratAdd(p.q0, q.q0) })
 const qScale = (k: Rational, q: Quad): Quad => ({ q2: ratMul(k, q.q2), q1: ratMul(k, q.q1), q0: ratMul(k, q.q0) })
-const qLatex = (q: Quad) => quadLatex(q, PARAM)
+export const qLatex = (q: Quad) => quadLatex(q, PARAM)
 const detQ = (A: PMat) => polyOf(A, det)
 // q = c · p für eine Zahl c (p nicht 0)
 const isMultiple = (q: Quad, p: Quad) => {
@@ -891,13 +891,13 @@ function buildDetEliminate(rng: Rng, _level: Level): Built {
 }
 
 // Regeln (Stufe 3: λ und eine Matrix, Stufe 4: λ und zwei Matrizen, Stufe 5: dazu det A erst mit Sarrus)
-type FKind = 'plain' | 'T' | 'inv' | 'pow'
-type Factor = { readonly name: string; readonly kind: FKind; readonly k: number; readonly d: Rational }
-const factorExpr = (f: Factor) => (f.kind === 'T' ? `${f.name}^{\\mathsf T}` : f.kind === 'inv' ? `${f.name}^{-1}` : f.kind === 'pow' ? `${f.name}^{${f.k}}` : f.name)
-const detOf = (f: Factor) => (f.kind === 'plain' || f.kind === 'T' ? `\\det ${factorExpr(f)}` : `\\det(${factorExpr(f)})`)
-const factorValue = (f: Factor): Rational => (f.kind === 'inv' ? ratDiv(ONE, f.d) : f.kind === 'pow' ? Array.from({ length: f.k }, () => f.d).reduce(ratMul, ONE) : f.d)
+export type FKind = 'plain' | 'T' | 'inv' | 'pow'
+export type Factor = { readonly name: string; readonly kind: FKind; readonly k: number; readonly d: Rational }
+export const factorExpr = (f: Factor) => (f.kind === 'T' ? `${f.name}^{\\mathsf T}` : f.kind === 'inv' ? `${f.name}^{-1}` : f.kind === 'pow' ? `${f.name}^{${f.k}}` : f.name)
+export const detOf = (f: Factor) => (f.kind === 'plain' || f.kind === 'T' ? `\\det ${factorExpr(f)}` : `\\det(${factorExpr(f)})`)
+export const factorValue = (f: Factor): Rational => (f.kind === 'inv' ? ratDiv(ONE, f.d) : f.kind === 'pow' ? Array.from({ length: f.k }, () => f.d).reduce(ratMul, ONE) : f.d)
 // typische Fehler je Faktor, jeder mit seinem eigenen Namen; nur die, die einen anderen Wert geben
-function factorSlips(f: Factor): [Rational, string][] {
+export function factorSlips(f: Factor): [Rational, string][] {
   const right = factorValue(f)
   const cands: [Rational, string][] =
     f.kind === 'T'
@@ -918,9 +918,9 @@ function factorSlips(f: Factor): [Rational, string][] {
           : []
   return cands.filter(([x], i) => !ratEq(x, right) && !cands.slice(0, i).some(([y]) => ratEq(x, y)))
 }
-const powR = (x: Rational, n: number) => Array.from({ length: n }, () => x).reduce(ratMul, ONE)
-const lamLatex = (lam: Rational) => (ratEq(lam, R(-1)) ? '-' : ratLatex(lam))
-const lamPow = (lam: Rational, n: number) => `${ratSign(lam) < 0 || lam.d !== 1n ? `\\left(${ratLatex(lam)}\\right)` : ratLatex(lam)}^{${n}}`
+export const powR = (x: Rational, n: number) => Array.from({ length: n }, () => x).reduce(ratMul, ONE)
+export const lamLatex = (lam: Rational) => (ratEq(lam, R(-1)) ? '-' : ratLatex(lam))
+export const lamPow = (lam: Rational, n: number) => `${ratSign(lam) < 0 || lam.d !== 1n ? `\\left(${ratLatex(lam)}\\right)` : ratLatex(lam)}^{${n}}`
 
 function buildDetRules(rng: Rng, level: Level): Built {
   return retry(() => {
@@ -1043,7 +1043,7 @@ function buildDetRules(rng: Rng, level: Level): Built {
 }
 
 // Determinante mit Parameter (Stufe 4: 3 × 3 mit Sarrus, Stufe 5: 4 × 4, erst entwickeln): wann nicht invertierbar?
-const CONDITIONS = [
+export const CONDITIONS = [
   { text: (n: string) => `$${n}$ nicht invertierbar ist`, ask: (n: string) => `ist $${n}$ nicht invertierbar` },
   { text: (n: string) => `die Spalten von $${n}$ linear abhängig sind`, ask: (n: string) => `sind die Spalten von $${n}$ linear abhängig` },
   { text: (n: string) => `die Zeilen von $${n}$ linear abhängig sind`, ask: (n: string) => `sind die Zeilen von $${n}$ linear abhängig` },
@@ -1070,74 +1070,121 @@ export function paramMatrix(rng: Rng): { readonly M: PMat; readonly roots: reado
   return { M, roots: ratSign(ratSub(r1, r2)) < 0 ? [r1, r2] : [r2, r1] }
 }
 
+// Determinante mit Parameter ohne die Frage nach der Bedingung, gemeinsam für die Tätigkeit und die Klausuraufgabe (M13):
+// 3 × 3 mit Sarrus, 4 × 4 einmal entwickeln, 5 × 5 zweimal (wie zweimal in der Klausur), zuletzt Sarrus mit Parameter.
+// Schritte: methode, entwickeln (5 × 5: entwickeln-1, entwickeln-2), sarrus
+export type ParamDet = {
+  readonly A: PMat
+  readonly steps: readonly GuidedStep[]
+  // det A als Polynom in a und seine beiden ganzzahligen Nullstellen (die kleinere zuerst)
+  readonly q: Quad
+  readonly roots: readonly [Rational, Rational]
+}
+
+export function paramDet(rng: Rng, name: string, size: 3 | 4 | 5): ParamDet | null {
+  const pm = paramMatrix(rng)
+  if (!pm) return null
+  const cards = { cards: [DET_CARD.sarrus, DET_CARD.parameter] }
+  if (size === 3) {
+    const q = detQ(pm.M)
+    return { A: pm.M, steps: [sarrusStep(rng, `\\det ${name}`, pm.M, cards)], q, roots: pm.roots }
+  }
+  // 4 × 4 (bzw. beim 5 × 5 die Unterdeterminante B): eine Zeile oder Spalte mit drei Nullen um die 3 × 3-Matrix
+  const row = rng.chance(0.5)
+  const [r, c] = [rng.int(0, 3), rng.int(0, 3)]
+  const pivot = R(nonzero(rng, -3, 3))
+  const B = embed(rng, pm.M, r, c, row, pivot)
+  const inner: Line = { row, idx: row ? r : c }
+  if (!uniqueBest(B, inner)) return null
+  let scale = ratMul(R(signAt(r, c)), pivot)
+  const steps: GuidedStep[] = []
+  let A = B
+  if (size === 4) {
+    steps.push(methodStep(rng, name, A, inner))
+    steps.push(expandStep(rng, name, A, inner))
+    steps.push(sarrusStep(rng, `\\det ${minorName(name, [r, c])}`, pm.M, cards))
+  } else {
+    const row5 = rng.chance(0.5)
+    const [r5, c5] = [rng.int(0, 4), rng.int(0, 4)]
+    const pivot5 = R(nonzero(rng, -3, 3))
+    A = embed(rng, B, r5, c5, row5, pivot5)
+    const outer: Line = { row: row5, idx: row5 ? r5 : c5 }
+    if (!uniqueBest(A, outer)) return null
+    scale = ratMul(scale, ratMul(R(signAt(r5, c5)), pivot5))
+    const bName = name === 'B' ? 'C' : 'B'
+    steps.push(methodStep(rng, name, A, outer))
+    steps.push(expandStep(rng, name, A, outer, 'entwickeln-1'))
+    const step2 = expandStep(rng, bName, B, inner, 'entwickeln-2')
+    steps.push({ ...step2, question: `Weiter mit der Unterdeterminante $${bName} = ${minorName(name, [r5, c5])} = ${pmat(B)}$. Entwickle $\\det ${bName}$ nach der ${lineWord(inner)}. Was ergibt sich?` })
+    steps.push(sarrusStep(rng, `\\det ${minorName(bName, [r, c])}`, pm.M, cards))
+  }
+  const q = detQ(A)
+  if (!qEq(q, qScale(scale, detQ(pm.M)))) throw new Error('Determinante mit Parameter: Entwicklung falsch')
+  return { A, steps, q, roots: pm.roots }
+}
+
+// Woran erkennst du die Bedingung cond (Nummer in CONDITIONS)? Immer an det = 0
+export function detConditionStep(rng: Rng, name: string, cond: number): GuidedStep {
+  const c = CONDITIONS[cond]
+  return choiceStep(rng, {
+    id: 'bedingung',
+    title: 'Bedingung',
+    question: `Woran erkennst du, dass ${c.text(name)}?`,
+    correct: math(`\\det ${name} = 0`),
+    wrongs: [
+      { content: math(`\\det ${name} \\ne 0`), rule: 'det-invertible-flip' },
+      { content: math(`\\det ${name} = 1`), rule: 'det-invertible-one' },
+    ],
+    hint: 'Eine quadratische Matrix ist genau dann invertierbar, wenn ihre Determinante nicht 0 ist.',
+    explanation: {
+      detailed: `Für eine quadratische Matrix sagen alle diese Aussagen dasselbe: nicht invertierbar, Spalten linear abhängig, Zeilen linear abhängig, $${name}\\vec x = \\vec 0$ hat mehr als eine Lösung. Und das gilt genau dann, wenn $\\det ${name} = 0$ ist.`,
+      short: `Genau dann, wenn $\\det ${name} = 0$.`,
+    },
+    cards: [DET_CARD.parameter],
+  })
+}
+
+// Für welche a ist det = 0? Die beiden Nullstellen, falsch mit vertauschten Vorzeichen
+export function detRootsStep(rng: Rng, name: string, core: Pick<ParamDet, 'q' | 'roots'>): GuidedStep {
+  const { q } = core
+  const [r1, r2] = core.roots
+  const sol = (x: Rational, y: Rational) => {
+    const [u, v] = ratSign(ratSub(x, y)) <= 0 ? [x, y] : [y, x]
+    return math(`${PARAM}_1 = ${ratLatex(u)},\\; ${PARAM}_2 = ${ratLatex(v)}`)
+  }
+  const lead = q.q2
+  const factored = `${ratEq(lead, ONE) ? '' : ratEq(lead, R(-1)) ? '-' : ratLatex(lead)}(${termsLatex([[ONE, PARAM], [ratNeg(r1), '']])})(${termsLatex([[ONE, PARAM], [ratNeg(r2), '']])})`
+  return choiceStep(rng, {
+    id: 'nullstellen',
+    title: 'Nullstellen',
+    question: `Für welche $${PARAM}$ ist $\\det ${name} = 0$?`,
+    correct: sol(r1, r2),
+    wrongs: [
+      { content: sol(ratNeg(r1), ratNeg(r2)), rule: 'det-root-sign' },
+      { content: sol(r1, ratNeg(r2)), rule: 'det-root-sign' },
+      { content: sol(ratNeg(r1), r2), rule: 'det-root-sign' },
+    ],
+    hint: `Setz die Determinante gleich $0$ und löse die quadratische Gleichung (${ratEq(lead, ONE) ? 'p-q-Formel' : 'erst durch die Zahl vor $a^2$ teilen, dann p-q-Formel'} oder Faktorisieren).`,
+    explanation: {
+      detailed: `$\\det ${name} = ${qLatex(q)} = ${factored} = 0$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: $${PARAM} = ${ratLatex(r1)}$ oder $${PARAM} = ${ratLatex(r2)}$. Für alle anderen $${PARAM}$ ist $${name}$ invertierbar.`,
+      short: `$${factored} = 0$: $${PARAM} = ${ratLatex(r1)}$ oder $${PARAM} = ${ratLatex(r2)}$.`,
+    },
+    established: [`${PARAM}_1 = ${ratLatex(r1)},\\; ${PARAM}_2 = ${ratLatex(r2)}`],
+    cards: [DET_CARD.parameter],
+  })
+}
+
+// Stufe 4: 3 × 3 mit Sarrus; Stufe 5: 4 × 4 oder (seit M13) 5 × 5, erst entwickeln
 function buildDetParam(rng: Rng, level: Level): Built {
   return retry(() => {
     const name = rng.pick(NAMES)
-    const pm = paramMatrix(rng)
-    if (!pm) return null
+    const core = paramDet(rng, name, level >= 5 ? rng.pick([4, 4, 5] as const) : 3)
+    if (!core) return null
     const cond = rng.int(0, CONDITIONS.length - 1)
     const c = CONDITIONS[cond]
-    const steps: GuidedStep[] = [
-      choiceStep(rng, {
-        id: 'bedingung',
-        title: 'Bedingung',
-        question: `Woran erkennst du, dass ${c.text(name)}?`,
-        correct: math(`\\det ${name} = 0`),
-        wrongs: [
-          { content: math(`\\det ${name} \\ne 0`), rule: 'det-invertible-flip' },
-          { content: math(`\\det ${name} = 1`), rule: 'det-invertible-one' },
-        ],
-        hint: 'Eine quadratische Matrix ist genau dann invertierbar, wenn ihre Determinante nicht 0 ist.',
-        explanation: {
-          detailed: `Für eine quadratische Matrix sagen alle diese Aussagen dasselbe: nicht invertierbar, Spalten linear abhängig, Zeilen linear abhängig, $${name}\\vec x = \\vec 0$ hat mehr als eine Lösung. Und das gilt genau dann, wenn $\\det ${name} = 0$ ist.`,
-          short: `Genau dann, wenn $\\det ${name} = 0$.`,
-        },
-        cards: [DET_CARD.parameter],
-      }),
-    ]
-    let A: PMat = pm.M
-    let scale = ONE
-    if (level >= 5) {
-      const row = rng.chance(0.5)
-      const [r, cc] = [rng.int(0, 3), rng.int(0, 3)]
-      const pivot = R(nonzero(rng, -3, 3))
-      A = embed(rng, pm.M, r, cc, row, pivot)
-      const line: Line = { row, idx: row ? r : cc }
-      if (!uniqueBest(A, line)) return null
-      scale = ratMul(R(signAt(r, cc)), pivot)
-      steps.push(methodStep(rng, name, A, line))
-      steps.push(expandStep(rng, name, A, line))
-      steps.push(sarrusStep(rng, `\\det ${minorName(name, [r, cc])}`, pm.M, { cards: [DET_CARD.sarrus, DET_CARD.parameter] }))
-    } else steps.push(sarrusStep(rng, `\\det ${name}`, A, { cards: [DET_CARD.sarrus, DET_CARD.parameter] }))
-    const q = detQ(A)
-    if (!qEq(q, qScale(scale, detQ(pm.M)))) throw new Error('Determinante mit Parameter: Entwicklung falsch')
-    const [r1, r2] = pm.roots
-    const sol = (x: Rational, y: Rational) => {
-      const [u, v] = ratSign(ratSub(x, y)) <= 0 ? [x, y] : [y, x]
-      return math(`${PARAM}_1 = ${ratLatex(u)},\\; ${PARAM}_2 = ${ratLatex(v)}`)
-    }
-    const lead = q.q2
-    const factored = `${ratEq(lead, ONE) ? '' : ratEq(lead, R(-1)) ? '-' : ratLatex(lead)}(${termsLatex([[ONE, PARAM], [ratNeg(r1), '']])})(${termsLatex([[ONE, PARAM], [ratNeg(r2), '']])})`
-    steps.push(
-      choiceStep(rng, {
-        id: 'nullstellen',
-        title: 'Nullstellen',
-        question: `Für welche $${PARAM}$ ist $\\det ${name} = 0$?`,
-        correct: sol(r1, r2),
-        wrongs: [
-          { content: sol(ratNeg(r1), ratNeg(r2)), rule: 'det-root-sign' },
-          { content: sol(r1, ratNeg(r2)), rule: 'det-root-sign' },
-          { content: sol(ratNeg(r1), r2), rule: 'det-root-sign' },
-        ],
-        hint: `Setz die Determinante gleich $0$ und löse die quadratische Gleichung (${ratEq(lead, ONE) ? 'p-q-Formel' : 'erst durch die Zahl vor $a^2$ teilen, dann p-q-Formel'} oder Faktorisieren).`,
-        explanation: {
-          detailed: `$\\det ${name} = ${qLatex(q)} = ${factored} = 0$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: $${PARAM} = ${ratLatex(r1)}$ oder $${PARAM} = ${ratLatex(r2)}$. Für alle anderen $${PARAM}$ ist $${name}$ invertierbar.`,
-          short: `$${factored} = 0$: $${PARAM} = ${ratLatex(r1)}$ oder $${PARAM} = ${ratLatex(r2)}$.`,
-        },
-        established: [`${PARAM}_1 = ${ratLatex(r1)},\\; ${PARAM}_2 = ${ratLatex(r2)}`],
-        cards: [DET_CARD.parameter],
-      }),
-    )
+    const steps: GuidedStep[] = [detConditionStep(rng, name, cond), ...core.steps, detRootsStep(rng, name, core)]
+    const { A } = core
+    const [r1, r2] = core.roots
     const M0 = at(A, ZERO)
     return {
       kind: 'detParam',

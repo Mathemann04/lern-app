@@ -47,9 +47,9 @@ const mul = (A: Mat, B: Mat): Mat => productQ(A, B)!
 const matEq = (A: Mat, B: Mat) => A.length === B.length && A[0].length === B[0].length && A.every((r, i) => r.every((x, j) => ratEq(x, B[i][j])))
 const sameTab = matEq
 const maxAbs = (A: Tab) => Math.max(...A.flat().map((x) => Math.abs(num(x))))
-const maxDen = (A: Mat) => Math.max(...A.flat().map((x) => Number(x.d)))
+export const maxDen = (A: Mat) => Math.max(...A.flat().map((x) => Number(x.d)))
 const negCount = (A: Mat) => A.flat().filter((x) => ratSign(x) < 0).length
-const signMask = (A: Mat) => A.flat().map((x) => (isZero(x) ? '0' : ratSign(x) < 0 ? '-' : isOne(ratAbs(x)) ? '1' : '+')).join('')
+export const signMask = (A: Mat) => A.flat().map((x) => (isZero(x) ? '0' : ratSign(x) < 0 ? '-' : isOne(ratAbs(x)) ? '1' : '+')).join('')
 
 // exakte Inverse (Gauß-Jordan mit Brüchen, unabhängig vom Rechenweg der Schritte); null, wenn nicht invertierbar
 export function inverse(A: Mat): Mat | null {
@@ -636,10 +636,10 @@ function buildTwo(rng: Rng, level: Level, singular: boolean): Built | null {
   }
 }
 
-type JordanCase = 'plain' | 'swap' | 'singular' | 'triangle' | 'two'
+export type JordanCase = 'plain' | 'swap' | 'singular' | 'triangle' | 'two'
 
 // Matrix für Gauß-Jordan nach Fall
-function jordanMatrix(rng: Rng, level: Level, kase: JordanCase): Mat {
+export function jordanMatrix(rng: Rng, level: Level, kase: JordanCase): Mat {
   const hi = level >= 5 ? 5 : 4
   if (kase === 'two') return randMat(rng, 2, -4, 5, 0)
   if (kase === 'triangle') {

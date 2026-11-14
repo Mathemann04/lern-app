@@ -9,7 +9,7 @@ import { ionCe, saltFormula, saltIndices } from '../ions.ts'
 import { UNCLEAR, ZMK_STEPS, boilTask } from '../generators/zmk.ts'
 import { ZMK_SUBSTANCES } from '../zmk.ts'
 import { type ExtraOption, withExtraOptions } from './extraOptions.ts'
-import { fromStep } from './fromStep.ts'
+import { fromStep } from '../../exam/fromStep.ts'
 import { knowledgeItem } from './knowledge.ts'
 
 // „Klausuraufgabe 3 üben" (Plan M4, S5e; Bauplan Teil 1, Aufgabe 3 mit 12 Punkten): Bindungen.

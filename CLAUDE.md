@@ -18,12 +18,11 @@ den Nutzer zugeschnitten: Maschinenbau, 1. Semester, THU, „Mathematik MB1".
 - Meilensteine und aktueller Stand: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Laufender Plan: [docs/PLAN-M4.md](docs/PLAN-M4.md) (Chemie 1: S1 bis S12 fertig, vor
   Teil 1 der Klausur nichts mehr offen, danach N2 bis N5), jetzt zuerst M13 Klausurmodus Mathe
-  (wichtigster Punkt laut Nutzer, 14.11.2026; Plan [docs/PLAN-M13.md](docs/PLAN-M13.md) freigegeben, als Nächstes 1a),
+  (wichtigster Punkt laut Nutzer, 14.11.2026; Plan [docs/PLAN-M13.md](docs/PLAN-M13.md) freigegeben, 1a fertig, als Nächstes 1b),
   dann Rest von [docs/PLAN-M6.md](docs/PLAN-M6.md) (fertig bis 4c), M12 und N2 bis N5;
   Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für alle Chemie-Inhalte:
   [docs/CHEMIE.md](docs/CHEMIE.md). Abgeschlossen: [docs/PLAN-M7.md](docs/PLAN-M7.md) (Vektoren, Geraden, Ebenen, Matrizen,
-  14.11.2026), [docs/PLAN-M1.md](docs/PLAN-M1.md),
-  [docs/PLAN-M2.md](docs/PLAN-M2.md), [docs/PLAN-M2b.md](docs/PLAN-M2b.md), [docs/PLAN-M3.md](docs/PLAN-M3.md)
+  14.11.2026), [docs/PLAN-M1.md](docs/PLAN-M1.md), [docs/PLAN-M2.md](docs/PLAN-M2.md), [docs/PLAN-M2b.md](docs/PLAN-M2b.md), [docs/PLAN-M3.md](docs/PLAN-M3.md)
 
 ## Sparsam arbeiten (Kontingent des Nutzers)
 - **Lesen:** Zu Beginn nur diese Datei. Von docs/ROADMAP.md die Tabelle oben
@@ -83,6 +82,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
     `.claude/rules/engine-aufgaben.md`
   - Vektoren `linalg/` und Bilder `src/ui/draw/` (M7): `.claude/rules/engine-vektoren.md`; Matrizen,
     Determinanten, Gauß (ab Schritt 8a): `.claude/rules/engine-matrizen.md`
+- Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
 
 ## Arbeitsregeln
