@@ -1398,3 +1398,9 @@ Neue Entscheidungen unten anfügen.
   Analysis-Bausteine als drei neue Tätigkeiten („Grenzwerte“, „Funktionen“, „Funktion untersuchen“) und „Ableiten“
   nachgeschärft; M6 Schritt 7 („Ableiten“ mit Bausteinen) kommt deshalb in M13, damit „Ableiten“ nur einmal umgebaut
   wird. Die Klausur hat 13 Bausteine (elf jedes Jahr), nicht elf, wie AUFGABENARTEN.md bisher schrieb.
+- 14.11.2026: Plan M13 freigegeben. Antworten des Nutzers: Entwurf passt; Punkte „wie in Chemie“ statt selbst abhaken:
+  Jeder Teil einer Klausuraufgabe fragt seinen Rechenweg als Fragen ab (auswählen oder eintippen, Schritte, die man in der
+  Klausur selbst schreibt, erst nach „Auf Papier gelöst, Antworten zeigen“), bis zur Abgabe ohne Rückmeldung, Bewertung und
+  Folgefehler mit `grade.ts` wie bei Chemie. „Ich komme nicht weiter“ und das Abhaken entfallen. Teil-Probeklausuren „Nur
+  lineare Algebra“ und „Nur Analysis“ kommen. Bestanden vermutlich ab 40 von 100 Punkten (wie bei Chemie); die Auswertung
+  nennt das als Schätzung.

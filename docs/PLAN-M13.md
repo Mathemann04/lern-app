@@ -1,11 +1,13 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
-Status: **Entwurf, wartet auf das OK des Nutzers** (14.11.2026).
+Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
+bestanden ab 40 Punkten). Als Nächstes Schritt 1a.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
 den Klausur-Überblick, eine Klausuraufgabe auf dem Aufgabenblatt, „Rechenweg vergleichen“ mit Punkten, die Auswertung
-einer Probeklausur und vier Bilder der neuen Bausteine. Die Seite ist nicht im Repo, weil sie nur ein Muster ist; die
+einer Probeklausur und vier Bilder der neuen Bausteine. Bildschirm 4 („Rechenweg vergleichen“ mit Haken) gilt nicht mehr:
+Der Nutzer hat sich für Punkte wie in Chemie entschieden (siehe „Grundprinzip“). Die Seite ist nicht im Repo, weil sie nur ein Muster ist; die
 App baut alles neu aus der Engine.
 
 ## Warum
@@ -19,20 +21,24 @@ App baut alles neu aus der Engine.
 
 ## Grundprinzip
 
-1. **Auf Papier rechnen wie in der Klausur.** Die Klausuraufgabe steht wie auf dem Aufgabenblatt da: Ausgangslage,
-   Teilaufgaben a, b, c mit Punkten, Kontrollwerte. Du rechnest auf Papier, ohne Taschenrechner.
-2. **Rechenweg vergleichen und Punkte vergeben.** Danach zeigt die App die Musterlösung Schritt für Schritt, jeder
-   Schritt mit seinen Punkten (Bewertungsschema der App). Du hakst ab: „Hab ich so“, „Folgefehler“ (mit einem falschen
-   Wert von vorher richtig weitergerechnet) oder „Fehlt oder falsch“. So lernst du, dass ein Ergebnis ohne Rechenweg
-   kaum Punkte bringt: Das Endergebnis allein ist nur ein kleiner Teil der Punkte.
-3. **Die App prüft, wo sie kann.** Ergebnisse und Zwischenergebnisse kannst du eintippen (Mathe-Tastatur wie im freien
-   Modus). Die Engine prüft sie mathematisch und setzt den Haken selbst. Passt dein Wert zu einem typischen Fehler,
-   sagt sie welcher („Dein Ergebnis passt zu: Vorzeichen beim Zeilentausch vergessen“) und zeigt „Warum ist das falsch?“.
-4. **Hilfe beim Üben, nicht in der Probeklausur.** Kommst du nicht weiter, öffnet „Ich komme nicht weiter“ den Teil als
-   geführte Aufgabe (Schritte mit Auswahl wie heute). Ein so gelöster Teil zählt beim Üben höchstens halb.
-5. **Erkannte Fehler zählen.** Was du als „Fehlt oder falsch“ markierst, kannst du einem typischen Fehler zuordnen
-   (Auswahl aus den Fehlern dieses Schritts oder „Anderer Fehler“). Das fließt in die Fehlerstatistik, und der Teil
-   kommt in die Wiederholung (mit neuen Zahlen).
+Wie bei Chemie (Antwort des Nutzers, 14.11.2026), mit dem Aussehen eines Klausurblatts:
+
+1. **Aufgabe wie in der Klausur.** Die Klausuraufgabe steht wie auf dem Aufgabenblatt da: Ausgangslage, Teilaufgaben
+   a, b, c mit Punkten, Kontrollwerte, ohne Taschenrechner. Rechnen auf Papier nebenher ist ausdrücklich gewollt.
+2. **Der Rechenweg wird abgefragt.** Jeder Teil besteht aus den Schritten seines Rechenwegs als Fragen (z. B. bei der
+   Inversen: Tabelle $(A \mid E)$, erste Spalte, zweite Spalte, dritte Spalte, Inverse ablesen). Du wählst je Frage eine
+   Antwort aus (falsche Antworten aus typischen Fehlern, möglichst vier) oder tippst sie ein (Art „Eintippen“, Mathe-Tastatur
+   wie im freien Modus, die Engine prüft mathematisch, nicht nur Zeichen für Zeichen).
+3. **Erst auf Papier, dann aufdecken.** Schritte, die man in der Klausur selbst hinschreibt (Ansatz, Tabelle, Ableitung,
+   Vorzeichenschema), zeigen ihre Antworten erst nach „Auf Papier gelöst, Antworten zeigen“ (wie `paperFirst` bei Chemie).
+4. **Bis zur Abgabe keine Rückmeldung.** Danach: Punkte je Teil, deine Antwort neben der richtigen, Lösungsweg aus der
+   Engine, „Warum ist das falsch?“ und Lernkarte zu jedem Fehler.
+5. **Bewertung wie bei Chemie** (`grade.ts`): Unabhängige Fragen eines Teils zählen einzeln; ein Ergebnis, das wirklich
+   aus den Schritten davor folgt (z. B. die Inverse aus den Spalten), gibt richtig die vollen Punkte des Teils.
+   **Folgefehler zählen nicht doppelt**, auch über Teile hinweg: Wer in a) eine falsche Determinante hat und damit in b)
+   richtig weiterrechnet, bekommt die Punkte für b). In der Auswertung steht „Punkte nach dem Schema der App, Teilpunkte
+   geschätzt“. Erkannte Fehler zählen in die Fehlerstatistik, falsch gelöste Teile kommen in die Wiederholung (mit
+   neuen Zahlen).
 
 **Nichts wird aus den Themen genommen** (Wunsch des Nutzers): Alle Tätigkeiten, Bausteine und Stufen bleiben, auch Stoff,
 der nie in der Klausur kommt. Was Klausurstoff ist, zeigt nur der Klausurmodus.
@@ -75,22 +81,17 @@ da. Oben eine Zeile mit der letzten und der besten Probeklausur.
 
 ## Eine Klausuraufgabe üben
 
-Ablauf (im Entwurf zum Anklicken):
+Ablauf:
 
-1. **Aufgabenblatt:** Titel mit Punkten („Aufgabe 9 · Determinante mit Parameter · 7 Punkte“), Ausgangslage mit Formeln,
-   Teilaufgaben a, b, c … mit Punkten, wo die Klausur es tut ein Kontrollwert („Zur Kontrolle: $\det A = 2(a - 1)(a + 3)$“).
-   Hinweis „Ohne Taschenrechner. Rechne auf Papier.“ Jede Aufgabe hat eine Nummer zum Wiederholen.
-2. **Rechnen:** Je Teil ein Feld „Ergebnis eintippen (freiwillig)“. Unten der Knopf „Rechenweg vergleichen“.
-3. **Vergleichen:** Je Teil die Schritte der Musterlösung mit Punkten, z. B. bei der Inversen: Tabelle $(A \mid E)$
-   aufgestellt (0,5 P.), erste Spalte (1,5 P.), zweite Spalte (1,5 P.), dritte Spalte (1,5 P.), Inverse abgelesen (0,5 P.),
-   Probe (0,5 P.). Je Schritt die drei Knöpfe. Eingetippte Werte sind schon geprüft. Bei „Fehlt oder falsch“ klappt
-   „Was ist passiert?“ auf (typische Fehler dieses Schritts zum Antippen, mit Erklärung und Lernkarte).
-4. **Ergebnis:** Punkte je Teil und gesamt, „Das solltest du üben“ (Bausteine mit verlorenen Punkten), „Neue Aufgabe
-   dieser Art“.
+1. **Aufgabenblatt:** Titel mit Punkten („Aufgabe 13 · Determinante mit Parameter · 7 Punkte“), Ausgangslage mit Formeln,
+   Teilaufgaben a, b, c … mit Punkten, wo die Klausur es tut ein Kontrollwert („Zur Kontrolle: $\det A = -6(a^2 - 4)$“).
+   Hinweis „Ohne Taschenrechner.“ Oben die Art „Auswählen“ oder „Eintippen“. Jede Aufgabe hat eine Nummer zum Wiederholen.
+2. **Teile bearbeiten:** Je Teil die Fragen des Rechenwegs untereinander, frei springen zwischen den Teilen; Fragen,
+   die frühere Antworten brauchen, rechnen mit deinen Antworten weiter (Folgefehler).
+3. **Abgeben:** Auswertung wie oben (Grundprinzip 4 und 5), „Das solltest du üben“ (Bausteine mit verlorenen Punkten),
+   „Neue Aufgabe dieser Art“.
 
-**Bewertungsschema:** Punkte je Schritt nach dem Schema der App (geschätzt nach den Punkten der Altklausuren, wie bei
-Chemie: „Punkte nach dem Schema der App, Teilpunkte geschätzt“). Folgefehler zählen nicht doppelt, auch über Teile hinweg.
-Ein Endergebnis ohne die Schritte davor gibt höchstens die Punkte des letzten Schritts.
+**Bewertungsschema:** Punkte je Teil wie in den Altklausuren, je Frage geschätzt (wie bei Chemie).
 
 **Kontrollwerte:** wie in der Klausur bei $f'$, $f''$, der Determinante mit Parameter und ähnlichen Zwischenergebnissen.
 Steht ein Kontrollwert da, rechnet der nächste Teil mit ihm weiter; „zeigen Sie“-Teile (z. B. „Zeigen Sie, dass
@@ -110,14 +111,13 @@ Die App merkt sich die letzten Formen; ein Test misst die Abwechslung je Baustei
   „Umkehrfunktion“ (in etwa 5 von 9). Die Punkte je Aufgabe liegen in den Spannen der Altklausuren und ergeben zusammen
   genau 100. Kleine Bausteine dürfen wie in der Klausur zusammen in einer Aufgabe stehen (z. B. Inverse als Teil der
   Matrizen-Aufgabe), so sind es 10 bis 12 Aufgaben. Was in den letzten drei Probeklausuren vorkam, wird gemieden.
-- **Teil-Probeklausuren** (Vorschlag): „Nur lineare Algebra“ und „Nur Analysis“, je 45 Minuten und etwa 50 Punkte.
+- **Teil-Probeklausuren** (Nutzer: „ok“): „Nur lineare Algebra“ und „Nur Analysis“, je 45 Minuten und etwa 50 Punkte.
   „Nur lineare Algebra“ geht sofort nach Schritt 2 (die Bausteine sind alle da), die ganze Klausur ab Schritt 9.
-- **Während der Klausur:** Aufgabenblatt mit allen Aufgaben, frei springen, Ergebnisse eintippen (freiwillig),
-  Formelsammlung aus den Lernkarten. Keine Rückmeldung, keine Hilfe.
-- **Korrektur nach der Abgabe:** wie beim Üben (Rechenweg vergleichen, abhaken), eingetippte Ergebnisse sind schon
-  geprüft. Eine eingetippte Zahl knapp daneben gibt es in Mathe nicht: Alles ist exakt.
-- **Auswertung:** Punkte je Aufgabe und Baustein, Balken je Baustein, „Für eine 1,0 braucht es etwa 90 Punkte“ (aus den
-  Altklausuren); eine Note nur, wenn der Notenschlüssel bekannt ist. „Das solltest du üben“ mit den drei Bausteinen mit
+- **Während der Klausur:** alle Aufgaben mit ihren Fragen, frei springen, Formelsammlung aus den Lernkarten. Keine
+  Rückmeldung, keine Hilfe. Eine eingetippte Zahl „knapp daneben“ gibt es in Mathe nicht: Alles ist exakt.
+- **Auswertung:** Punkte je Aufgabe und Baustein, Balken je Baustein, „bestanden ab 40 von 100 Punkten“ (Schätzung des
+  Nutzers, wie bei Chemie) und „für eine 1,0 etwa 90 Punkte“ (aus den Altklausuren); bei den Teil-Probeklausuren der
+  Anteil an den 50 Punkten. Eine Note zeigt die App erst, wenn der ganze Notenschlüssel bekannt ist. „Das solltest du üben“ mit den drei Bausteinen mit
   den meisten verlorenen Punkten (Knöpfe „Klausuraufgabe üben“ und „Bausteine üben“). Teile mit verlorenen Punkten kommen
   in die Wiederholung. Ergebnisse bleiben gespeichert (Verlauf).
 
@@ -215,10 +215,10 @@ Nach einer ersten Durchsicht ist fast alles da. Ergänzt wird in Schritt 1b und 
 
 ## Technik (kurz)
 
-- **Klausuraufgaben mit Rechenweg** (`src/engine/exam/`): neue Art von Teil neben den Auswahlfragen aus Chemie: ein Teil
-  hat Schritte mit Punkten, Musterlösung (LaTeX aus der Engine), optional einem erwarteten Wert zum Eintippen (Prüfung
-  mit `src/engine/check/`) und den typischen Fehlern dieses Schritts mit ihren Werten. Bewertung aus den Haken und den
-  geprüften Werten, Folgefehler wie bei Chemie (`grade.ts`). Die Mathe-Klausuraufgaben liegen je Baustein in
+- **Klausuraufgaben** (`src/engine/exam/`): dieselben Typen wie bei Chemie (`ExamTask`, `ExamPart`, `ExamItem` mit
+  `build`, `dependsOn`, `final`, `paperFirst`), Bewertung und Folgefehler aus `grade.ts`. Neu ist eine Antwort als Term,
+  Vektor oder Matrix zum Eintippen (neben `numeric`): Prüfung mit `src/engine/check/` bzw. den Kästchen aus M7, Fehlerwerte
+  aus den Fehlerregeln des Schritts. Die Fragen eines Teils kommen aus den Schritten der geführten Aufgaben (`GuidedStep`). Die Mathe-Klausuraufgaben liegen je Baustein in
   `src/engine/mathExam/` und nutzen die Baukästen der Tätigkeiten mit **gemeinsamen Daten** (dieselben Vektoren oder
   dieselbe Funktion für alle Teile). Dafür bekommen die Baukästen Einstiege, denen man die Daten übergibt.
 - **Analysis-Engine** `src/engine/analysis/`: Funktionen als Terme der Term-Engine; Polynome mit exakten Brüchen
@@ -235,7 +235,7 @@ Nach einer ersten Durchsicht ist fast alles da. Ergänzt wird in Schritt 1b und 
   schon da oder „kommt noch“); ein Test vergleicht mit der Engine. Neue Tätigkeiten und Bausteine bekommen die nächsten
   freien Nummern in `BLOCK_CODES`.
 - **Speichern** (`src/state/`): Versuche je Klausur-Baustein (wie `examPractice.ts`), Probeklausuren über `mockExam.ts`
-  (mit Fach „mathe“ und Art der Probeklausur), Haken der Korrektur, Wiederholung der Klausurteile.
+  (mit Fach „mathe“ und Art der Probeklausur), Wiederholung der Klausurteile.
 - **Fehlerregeln** mit Vorsilben: `lim-` (Grenzwerte), `abl-` neu für Fallen beim Ableiten (bestehende bleiben), `fkt-`
   (Funktionen), `gr-` (gebrochen-rational), `kd-` (Kurvendiskussion), `tg-` (Tangenten). Erste Liste aus
   docs/AUFGABENARTEN.md: L'Hospital ohne unbestimmte Form, Quotientenregel statt getrennt abgeleitet, $1^\infty$ für 1
@@ -257,14 +257,14 @@ Pull Request.
 
 1. **Klausurmodus mit den ersten Bausteinen**
    - **1a:** Klausur-Karte auf der Mathe-Seite, Klausur-Überblick (alle 13 Bausteine, fehlende als „kommt noch“),
-     „Klausuraufgabe üben“ mit Aufgabenblatt, Ergebnis eintippen, „Rechenweg vergleichen“, Haken, Punkte, „Was ist
-     passiert?“, „Ich komme nicht weiter“. Erste Klausuraufgaben: Inverse einer $3 \times 3$-Matrix und Determinante mit
+     „Klausuraufgabe üben“ wie bei Chemie im Aussehen eines Klausurblatts (Teile mit Punkten, Kontrollwert, Fragen des
+     Rechenwegs zum Auswählen oder Eintippen, „Auf Papier gelöst, Antworten zeigen“, Auswertung). Erste Klausuraufgaben: Inverse einer $3 \times 3$-Matrix und Determinante mit
      Parameter (mit dem neuen $5 \times 5$ und den Regeln am Stück).
    - **1b:** Klausuraufgaben Matrizen („Welche Ausdrücke sind definiert? Berechne sie.“, Matrizengleichung erst allgemein,
      dann ausrechnen) und Gleichungssystem mit Parameter.
    - **1c:** Klausuraufgaben Vektoren mit Parameter (mit „spitz oder stumpf je nach Parameter“) und Geraden und Ebenen;
      Durchsicht der M7-Bausteine gegen die Klausur-Tabelle abgeschlossen.
-2. **Probeklausur „Nur lineare Algebra“** (45 Minuten, etwa 50 Punkte) mit Deckblatt, Uhr, Korrektur, Auswertung,
+2. **Probeklausur „Nur lineare Algebra“** (45 Minuten, etwa 50 Punkte) mit Deckblatt, Uhr, Auswertung,
    „Das solltest du üben“, Wiederholung und Verlauf. Danach ist der Klausurmodus für die Hälfte der Punkte fertig.
 3. **Graphen und „Grenzwerte“:** Zeichen-Grundlage für Graphen (`FunctionGraph`), Tätigkeit „Grenzwerte“ mit allen
    Bausteinen und Stufen, Bild „Hineinzoomen“, Klausuraufgabe „Grenzwert mit L'Hospital“.
@@ -292,20 +292,17 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 
 ## Bekannte Risiken
 
-- **Selbst abhaken kann zu großzügig sein.** Darum prüft die App alles, was du eintippst, und das Endergebnis allein
-  bringt wenig Punkte. Die Auswertung sagt ehrlich: „Punkte nach deinen Haken und dem Schema der App“.
+- **Auswählen ist leichter als selbst schreiben.** Darum fragt die App den Rechenweg Schritt für Schritt ab, deckt
+  Schritte, die man in der Klausur selbst schreibt, erst nach „Auf Papier gelöst“ auf, und bietet „Eintippen“ an.
 - **Kurvendiskussion und Randverhalten** sind die größte neue Rechenarbeit für die Engine (Begründungen wie „e wächst
   schneller als jede Potenz“). Darum spät im Plan und in zwei Teilen.
 - **Gemeinsame Daten über Teile hinweg** brauchen einen Umbau der Baukästen (Daten übergeben statt selbst ziehen). Er
   beginnt bei den M7-Bausteinen in Schritt 1, wo die Baukästen am saubersten getrennt sind.
 
-## Fragen an den Nutzer
 
-1. **Aussehen:** Passt der Entwurf (Klausur-Karte, Überblick, Aufgabenblatt, Vergleichen, Auswertung, Bilder)?
-2. **Punkte vergeben:** Auf Papier rechnen, dann den Rechenweg vergleichen und selbst abhaken, mit Prüfung aller
-   eingetippten Werte (Empfehlung, so ist es am nächsten an der echten Klausur), oder alles in der App eintippen und
-   auswählen wie bei Chemie (die App bewertet allein, aber ohne eigenen Rechenweg auf Papier)?
-3. **Teil-Probeklausuren:** „Nur lineare Algebra“ und „Nur Analysis“ zusätzlich zur ganzen Probeklausur (Empfehlung: ja,
-   so geht die Probeklausur für die lineare Algebra schon nach Schritt 2)?
-4. **Notenschlüssel:** Bekannt ist nur „für eine 1,0 etwa 90 Punkte“. Weißt du, ab wie vielen Punkten man besteht? Sonst
-   zeigt die App keine Note.
+## Antworten des Nutzers (14.11.2026)
+
+1. **Aussehen:** passt.
+2. **Punkte vergeben:** wie in Chemie (Rechenweg als Fragen zum Auswählen oder Eintippen, die App bewertet allein).
+3. **Teil-Probeklausuren** „Nur lineare Algebra“ und „Nur Analysis“: ok.
+4. **Bestehen:** vermutlich ab 40 von 100 Punkten wie bei Chemie.
