@@ -1404,3 +1404,16 @@ Neue Entscheidungen unten anfügen.
   Folgefehler mit `grade.ts` wie bei Chemie. „Ich komme nicht weiter“ und das Abhaken entfallen. Teil-Probeklausuren „Nur
   lineare Algebra“ und „Nur Analysis“ kommen. Bestanden vermutlich ab 40 von 100 Punkten (wie bei Chemie); die Auswertung
   nennt das als Schätzung.
+- 14.11.2026: M13 Schritt 1a (Klausurmodus Mathe, erste Klausuraufgaben). Die Klausuraufgaben haben die Nummern der
+  Bausteine im Klausur-Überblick (Inverse 8, Determinante mit Parameter 13), damit Überblick, Übung und später die
+  Probeklausur dieselbe Nummer nennen. Die Determinante mit Parameter steht immer mit Kontrollwert da (wie in der Klausur);
+  darum fragt Teil a nur den Rechenweg (Vorgehen, Entwickeln, Sarrus), und b) und c) rechnen mit dem Kontrollwert. In c)
+  rechnen die Regeln ($\det(\lambda A)$, $\det A^{\mathsf T}$, $\det A^{-1}$, $\det(A^k)$) mit der eigenen Determinante
+  weiter (Folgefehler zählen nicht doppelt). Neu ist $5 \times 5$ mit Parameter (zweimal entwickeln), in der Klausuraufgabe
+  und in Stufe 5 der Determinanten (ein Drittel der Aufgaben mit Parameter). Bei der Inversen zeigen die Fragen die Tabelle
+  davor nicht, weil sie die vorige Antwort verriete; alle Tabellen sind „Auf Papier gelöst“-Fragen. Wie bei Chemie gibt
+  die richtige Inverse die vollen Punkte des Teils. Eintippen gibt es dort, wo die Antwort in Kästchen passt (Zahl,
+  Lösungen, Vektor, Matrix), wie im freien Modus der Vektoren; richtig gerechnet, aber nicht fertig ausgerechnet gibt die
+  halben Punkte. Die Mathe-Tastatur lädt erst beim ersten Eintippen. Die Klausur-Karte von Mathe zeigt „Probeklausur kommt
+  bald“, bis Schritt 2 sie bringt; Wiederholen ist dort „nichts fällig“, die Wiederholung der Klausurteile kommt mit
+  Schritt 2. „Bausteine üben“ kreuzt in der Tätigkeit genau die passenden Bausteine an und stellt Stufe 4 ein.

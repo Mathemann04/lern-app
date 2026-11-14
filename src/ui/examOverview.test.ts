@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHEM_MOCK } from '../engine/chem/exam/mock.ts'
 import type { MockRecord } from '../state/mockExam.ts'
 import { subjectById } from './catalog.ts'
-import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText } from './examOverview.ts'
+import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection } from './examOverview.ts'
 
 // Klausur-Überblick (S11): wie sicher je Klausuraufgabe, letzte und beste Probeklausur
 
@@ -25,7 +25,28 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(examTasksOf(chemie).map((t) => t.task)).toEqual([1, 2, 3, 4, 5])
     expect(mockTaskOrder(chemie)).toEqual([...CHEM_MOCK.tasks])
     expect(examTasksOf(chemie).reduce((sum, t) => sum + t.points, 0)).toBe(CHEM_MOCK.points)
-    expect(examTasksOf(subjectById('mathe')!)).toEqual([])
+    // Mathe (M13): alle 13 Bausteine der Klausur, die mit Klausuraufgabe zuerst fertig
+    const mathe = examTasksOf(subjectById('mathe')!)
+    expect(mathe.map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([8, 13])
+    expect(mathe[12].pointsText).toBe('6–7 Punkte')
+    expect(mathe[6].pointsText).toBe('4 Punkte')
+    expect(mathe[1].count).toBe('in 7 von 9 Klausuren')
+  })
+
+  it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
+    const mathe = subjectById('mathe')!
+    const sel = practiceSelection(mathe, { course: 'matrizen', parts: ['determinante'] })!
+    expect(sel.course).toBe('matrizen')
+    expect(sel.skip).not.toContain('determinante')
+    expect(sel.skip).toContain('inverse')
+    expect(practiceSelection(mathe, { course: 'geraden', parts: [] })!.skip).toEqual([])
+    // jeder Baustein im Katalog der Klausur gehört zu seiner Tätigkeit
+    for (const block of mathe.examBlocks!.blocks) {
+      if (!block.practice) continue
+      const course = mathe.areas.flatMap((a) => a.courses).find((c) => c.id === block.practice!.course)!
+      for (const part of block.practice.parts) expect(course.parts?.map((p) => p.id), `${block.title}: ${part}`).toContain(part)
+    }
   })
 })
 

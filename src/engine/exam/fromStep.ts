@@ -1,5 +1,5 @@
-import type { ExamItem, ExamOption } from '../../exam/types.ts'
-import type { GuidedStep } from '../../guided/types.ts'
+import type { ExamItem, ExamOption } from './types.ts'
+import type { GuidedStep } from '../guided/types.ts'
 
 // Schritt einer Rechnung oder Wissensfrage → Frage einer Klausuraufgabe: Antworten wie im Schritt, mit Fehler,
 // Bild und „Warum ist das falsch?"; die richtige Antwort ist erwartet und richtig (keine Folgefehler)

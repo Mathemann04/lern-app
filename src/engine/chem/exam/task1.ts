@@ -10,7 +10,7 @@ import { valenceTask } from '../generators/elektronen.ts'
 import { LIGHT_GENERATORS } from '../generators/light.ts'
 import { type Particle, isExamParticle, symbolLatex } from '../generators/particles.ts'
 import { type ExtraOption, withExtraOptions } from './extraOptions.ts'
-import { fromStep } from './fromStep.ts'
+import { fromStep } from '../../exam/fromStep.ts'
 
 // „Klausuraufgabe 1 üben" (Plan M4, S6b; Bauplan Teil 1, Aufgabe 1 mit 8 Punkten): Aufbau der Materie.
 // a) Ladungen der Elementarteilchen (1), b) zwei Begriffsfragen (2), c) Protonen, Neutronen und Elektronen aus einem

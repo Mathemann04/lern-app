@@ -4,7 +4,7 @@ import { planQuestion } from '../../quiz/plan.ts'
 import type { SingleChoice } from '../../quiz/types.ts'
 import type { Rng } from '../../random/rng.ts'
 import { chemTopic } from '../banks.ts'
-import { fromStep } from './fromStep.ts'
+import { fromStep } from '../../exam/fromStep.ts'
 
 // Wissensfrage aus der Sammlung eines Themas als Frage einer Klausuraufgabe: vier Antworten wie beim Üben (eine
 // zufällige Fassung), mit Denkfehlern und „Warum ist das falsch?"; falsch beantwortet kommt sie in die Wiederholung

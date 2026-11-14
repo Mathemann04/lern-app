@@ -1,3 +1,4 @@
+import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { Rational } from '../rational.ts'
@@ -37,6 +38,21 @@ export type ExamItemBuild = {
   // (zur erwarteten Antwort), dazu der Wert der ganz richtigen Antwort, wenn er abweicht
   readonly numeric?: NumericAnswer
   readonly correctValue?: Rational
+  // Ergebnis in Kästchen mit der Mathe-Tastatur (M13): Im Modus „Eintippen" tippt man es ein. Geprüft wird mit den
+  // bisherigen Antworten (zur erwarteten Antwort); correctEntries prüft gegen die ganz richtige, wenn sie abweicht
+  readonly entries?: ExamEntries
+  readonly correctEntries?: ExamEntries
+}
+
+// Eingabe in Kästchen (wie im freien Modus der Vektoren): Kästchen, Tastatur, Prüfung und der Wert einer Eingabe für
+// spätere Fragen (null: nicht als Wert lesbar, dann rechnen spätere Fragen mit der erwarteten Antwort weiter)
+export type ExamEntries = {
+  readonly groups: readonly EntryGroup[]
+  readonly keyboard: KeyboardSpec
+  check(input: readonly (readonly string[])[]): FreeVerdict
+  valueOf?(input: readonly (readonly string[])[]): unknown
+  // genau die richtigen Werte (auch ungekürzt), nicht nur gerundet: Bedingung für halbe Punkte bei „nicht fertig"
+  exact?(input: readonly (readonly string[])[]): boolean
 }
 
 // gewählte Antwort einer früheren Frage
@@ -80,8 +96,10 @@ export type ExamTask = {
   // Werte, mit denen gerechnet wird
   readonly note: string
   readonly parts: readonly ExamPart[]
+  // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
+  readonly form?: string
 }
 
-// Antworten: Frage → gewählte Antwort (Id einer Antwort) oder eingetippte Zahl „zahl:<Eingabe>" (grade.ts,
-// NUMBER_PREFIX)
+// Antworten: Frage → gewählte Antwort (Id einer Antwort), eingetippte Zahl „zahl:<Eingabe>" (grade.ts, NUMBER_PREFIX)
+// oder Eingabe in Kästchen „eingabe:<JSON>" (ENTRY_PREFIX, M13)
 export type ExamAnswers = Readonly<Record<string, string>>

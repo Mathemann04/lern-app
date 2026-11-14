@@ -157,7 +157,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Katalogbeispiele `generators/elektronen.test.ts`.
 - Klausuraufgabe 1 (S6b): `chem/exam/task1.ts` (Teile aus Wissensfragen über `planQuestion` und Rechnungen,
   `particleItem` für Protonen, Neutronen, Elektronen in einer Antwort, `valenceTask`, Licht aus
-  `LIGHT_GENERATORS`), `fromStep` jetzt in `chem/exam/fromStep.ts` (übernimmt `whyWrong` als `ExamOption.why`);
+  `LIGHT_GENERATORS`), `fromStep` jetzt in `engine/exam/fromStep.ts` (seit M13 für alle Fächer) (übernimmt `whyWrong` als `ExamOption.why`);
   `chemErrorInfo` kennt auch Denkfehler (nur den Namen). Kachel über `exam: { task: 1 }` am Gebiet `chem-materie`.
 - Aufbau des Periodensystems (S6c): `chem/pse.ts` (`placeOf`: Periode, Gruppe 1 bis 18, Block aus der Konfiguration,
   auch Pd; `valenceOf`, `mainGroupName`, `elementAt`, `kindOf` mit Halbmetallen, `IONIZATION` und `jumpAfter`),

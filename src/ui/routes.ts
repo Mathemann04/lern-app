@@ -5,7 +5,8 @@ import {
   GALLERY_COURSES,
   areaById,
   courseById,
-  examAreaOf,
+  examSubjectOf,
+  examTaskOf,
   hasBlocks,
   mockSubjectOf,
   isAreaAvailable,
@@ -112,15 +113,15 @@ export function parseRoute(fullPath: string): Route {
     // ohne oder mit unbekannter Stufe: zur Auswahl
     return { page: 'mix', subject: subject.id }
   }
-  const exam = /^\/klausur\/([a-z]+)\/aufgabe\/(\d)(?:\/(\d{1,9}))?$/.exec(path)
+  const exam = /^\/klausur\/([a-z]+)\/aufgabe\/(\d{1,2})(?:\/(\d{1,9}))?$/.exec(path)
   if (exam) {
-    const found = examAreaOf(exam[1], Number(exam[2]))
+    const found = examTaskOf(exam[1], Number(exam[2]))
     if (!found) return { page: 'home' }
     return { page: 'examTask', subject: found.subject.id, task: Number(exam[2]), seed: exam[3] ? Number(exam[3]) : null }
   }
   const overview = /^\/klausur\/([a-z]+)$/.exec(path)
   if (overview) {
-    const subject = mockSubjectOf(overview[1])
+    const subject = examSubjectOf(overview[1])
     return subject ? { page: 'examOverview', subject: subject.id } : { page: 'home' }
   }
   const review = /^\/wiederholen\/([a-z]+)$/.exec(path)

@@ -29,11 +29,11 @@ export function ProgressScreen() {
       <div className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">Dein Fortschritt</h1>
         {/* Fächer mit Probeklausur: wie sicher die Klausuraufgaben sitzen, steht im Klausur-Überblick (S11) */}
-        {SUBJECTS.filter((subject) => subject.mock).map((subject) => (
+        {SUBJECTS.filter((subject) => subject.mock || subject.examBlocks).map((subject) => (
           <a
             key={subject.id}
             href={examOverviewHref(subject.id)}
-            className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-accent-700 hover:bg-accent-50"
+            className="-ml-2 flex min-h-11 w-fit items-center gap-1 rounded-lg px-2 font-medium text-accent-700 hover:bg-accent-50"
           >
             Klausur-Überblick {subject.title}
             <span aria-hidden>→</span>

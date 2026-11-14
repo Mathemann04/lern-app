@@ -412,6 +412,27 @@ export function prepareVectorCheck(task: VectorTask): VectorCheck {
   return { parts, wrongs: parts.map((p) => (p.shape === 'choice' ? choiceWrongs(p) : wrongsFor(task.steps, p))) }
 }
 
+// Prüfung für einen einzelnen Schritt (Klausuraufgaben zum Eintippen, M13): das Ergebnis ist die richtige Antwort des
+// Schritts, typische Fehler seine falschen Antworten. null: Antwort nicht als Kästchen lesbar (Tabelle, Text, Parameter)
+export function stepCheck(step: GuidedStep): VectorCheck | null {
+  const correct = step.choices.find((c) => c.correct)
+  const parts = correct ? readResult(correct.content) : null
+  if (!parts || parts.length === 0) return null
+  return { parts, wrongs: parts.map((p) => (p.shape === 'choice' ? choiceWrongs(p) : wrongsFor([step], p))) }
+}
+
+// Kästchen eines Ergebnisses (für FreeTask.entries und Klausuraufgaben)
+export const entryGroupsOf = (check: VectorCheck) =>
+  check.parts.map((p) => ({
+    shape: p.shape,
+    label: p.label,
+    count: p.values.length,
+    ...(p.options ? { options: p.options } : {}),
+    ...(p.suffix ? { suffix: p.suffix } : {}),
+    ...(p.params ? { params: p.params } : {}),
+    ...(p.cols ? { cols: p.cols } : {}),
+  }))
+
 // Auswahl und Zeichen einer Ungleichung sind keine Zahlen: Wert = Nummer der Antwort bzw. +1 für >, −1 für <
 const isSymbol = (part: ResultPart, entry: number) => part.shape === 'choice' || (part.shape === 'inequality' && entry === 0)
 function readSymbol(text: string, part: ResultPart): Read {
@@ -605,15 +626,7 @@ export function prepareVectorFreeTask(ref: TaskRef): FreeTask {
     inputLabel: 'Dein Ergebnis',
     // Wurzel-Taste immer: Sonst verriete die Tastatur, ob das Ergebnis eine Wurzel hat
     keyboard: { kind: 'vector' },
-    entries: check.parts.map((p) => ({
-      shape: p.shape,
-      label: p.label,
-      count: p.values.length,
-      ...(p.options ? { options: p.options } : {}),
-      ...(p.suffix ? { suffix: p.suffix } : {}),
-      ...(p.params ? { params: p.params } : {}),
-      ...(p.cols ? { cols: p.cols } : {}),
-    })),
+    entries: entryGroupsOf(check),
     checkEntries: (input) => checkVectorEntries(check, input),
     check: (latex) => checkVectorEntries(check, [[latex]]),
   }

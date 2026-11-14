@@ -25,7 +25,7 @@ export function SubjectScreen({ id }: { id: string }) {
         </div>
       </div>
 
-      {subject.mock && <ExamStartCard subject={subject} />}
+      {(subject.mock || subject.examBlocks) && <ExamStartCard subject={subject} />}
 
       <section aria-labelledby="practice" className="space-y-3">
         <h2 id="practice" className="text-sm font-semibold tracking-wide text-zinc-600 uppercase">
@@ -125,6 +125,48 @@ function MixTile({ subject }: { subject: Subject }) {
 // (läuft eine, weiterschreiben; sonst das letzte Ergebnis) und Klausur-Überblick. Ist nichts fällig, steht dort dezent
 // „nichts fällig" statt eines Knopfs, der ins Leere führt. Auf der Startseite mit dem Namen des Fachs (withSubject).
 export function ExamStartCard({ subject, withSubject = false }: { subject: Subject; withSubject?: boolean }) {
+  return subject.mock ? <MockExamCard subject={subject} withSubject={withSubject} /> : <BlockExamCard subject={subject} />
+}
+
+// Mathe (M13): Klausur aus Bausteinen, noch ohne Probeklausur und ohne Wiederholung der Klausurteile (kommen mit Schritt 2)
+function BlockExamCard({ subject }: { subject: Subject }) {
+  const tile = 'flex min-h-11 flex-col justify-center rounded-xl px-3 py-2.5'
+  const exam = subject.examBlocks!
+  return (
+    <section aria-labelledby={`exam-${subject.id}`} data-tone="teal" className="space-y-3 rounded-2xl border border-accent-200 bg-accent-50 p-4">
+      <div className="flex items-center gap-3">
+        <AreaIcon kind="exam" className="size-10 shrink-0" />
+        <h2 id={`exam-${subject.id}`} className="text-lg font-semibold">
+          Klausur
+        </h2>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        <li>
+          <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="review-none">
+            <span className="font-semibold text-zinc-600">Wiederholen</span>
+            <span className="text-sm text-zinc-500">nichts fällig</span>
+          </div>
+        </li>
+        <li>
+          <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="mock-soon">
+            <span className="font-semibold text-zinc-600">Probeklausur</span>
+            <span className="text-sm text-zinc-500">
+              {exam.minutes} Minuten, {exam.points} Punkte, kommt bald
+            </span>
+          </div>
+        </li>
+        <li>
+          <a href={examOverviewHref(subject.id)} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`}>
+            <span className="font-semibold">Klausur-Überblick</span>
+            <span className="text-sm text-pretty">Wie sicher je Baustein, Klausuraufgaben üben</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+function MockExamCard({ subject, withSubject }: { subject: Subject; withSubject: boolean }) {
   const session = useMockSession()
   const history = useMockHistory()
   const mock = subject.mock!

@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { AreaScreen } from './ui/AreaScreen.tsx'
 import { HomeScreen } from './ui/HomeScreen.tsx'
 import { MixScreen } from './ui/MixScreen.tsx'
-import { type Tone, areaById, courseById, courseOfCards, courseTone, examAreaOf, hasBlocks, isChemCourse, subjectById } from './ui/catalog.ts'
+import { type Tone, areaById, courseById, courseOfCards, courseTone, examTaskOf, hasBlocks, isChemCourse, subjectById } from './ui/catalog.ts'
 import { loadCourseEngine } from './ui/courseEngines.ts'
 import { SettingsScreen } from './ui/SettingsScreen.tsx'
 import { SubjectScreen } from './ui/SubjectScreen.tsx'
@@ -139,7 +139,7 @@ function toneOf(route: Route): Tone | undefined {
     case 'gallery':
       return route.course ? courseTone(route.course) : undefined
     case 'examTask':
-      return examAreaOf(route.subject, route.task)?.area.tone
+      return examTaskOf(route.subject, route.task)?.tone
     default:
       return undefined
   }

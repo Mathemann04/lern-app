@@ -5,7 +5,7 @@ import { EQUILIBRIA, equilibriumById, equilibriumCe } from '../equilibria.ts'
 import { dhTask, gibbsTask, rangeTask } from '../generators/energie.ts'
 import { dHLatex, expressionStep, leChatelierTask } from '../generators/mwg.ts'
 import { thermoReactionById } from '../thermo.ts'
-import { fromStep } from './fromStep.ts'
+import { fromStep } from '../../exam/fromStep.ts'
 import { knowledgeItem } from './knowledge.ts'
 
 // „Klausuraufgabe 5 üben" (Plan M4, S7c; Bauplan Teil 1, Aufgabe 5 mit 10 Punkten): Gleichgewicht und Energie.

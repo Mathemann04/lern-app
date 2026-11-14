@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rat } from '../rational.ts'
-import { gradeExam, numberAnswer } from './grade.ts'
+import { entriesContent, entryAnswer, entryInputOf, gradeExam, numberAnswer } from './grade.ts'
 import { gradeMock, MOCK_CLOSE_SHARE } from './mock.ts'
 import type { ExamItem, ExamTask } from './types.ts'
 
@@ -95,5 +95,17 @@ describe('Bewertung', () => {
     const t = task([numberItem('zahl', 2, false)], 2)
     const result = gradeMock({ id: 1, minutes: 45, tasks: [{ no: 1, seed: 1, task: t }] }, { '1': { zahl: numberAnswer('10,25') } })
     expect(result.points).toBe(2 * MOCK_CLOSE_SHARE)
+  })
+})
+
+describe('Eingabe in Kästchen (M13)', () => {
+  it('liest gespeicherte Eingaben robust und schreibt sie als Formel', () => {
+    const input = [['1', '\\frac{1}{2}'], ['-3']]
+    expect(entryInputOf(entryAnswer(input))).toEqual(input)
+    expect(entryInputOf('eingabe:{kaputt')).toBeNull()
+    expect(entryInputOf('eingabe:[[1,2]]')).toBeNull()
+    expect(entryInputOf('richtig')).toBeNull()
+    expect(entriesContent([{ shape: 'solutions', label: 'a', count: 2 }], [['-2', '']])).toBe(String.raw`$a_1 = -2,\; a_2 = \square$`)
+    expect(entriesContent([{ shape: 'matrix', label: 'A^{-1} =', count: 4, cols: 2 }], [['1', '2', '3', '4']])).toBe('$A^{-1} = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$')
   })
 })

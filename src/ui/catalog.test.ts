@@ -190,6 +190,23 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
       expect(totalPoints(chemExamTask(exam.task, 1)!)).toBe(exam.points)
     }
   })
+
+  it('Mathe (M13): fertige Klausuraufgaben genau die der Engine, Punkte in der Spanne der Klausur', async () => {
+    const { MATH_EXAM_TASKS, mathExamTask } = await import('../engine/mathExam/index.ts')
+    const { totalPoints } = await import('../engine/exam/grade.ts')
+    const { blocks, points } = subjectById('mathe')!.examBlocks!
+    expect(blocks.filter((b) => b.ready).map((b) => b.task)).toEqual(Object.keys(MATH_EXAM_TASKS).map(Number))
+    expect(blocks.map((b) => b.task)).toEqual(blocks.map((_, i) => i + 1))
+    // Summe der kleinsten Punkte höchstens, der größten mindestens die ganze Klausur
+    expect(blocks.reduce((s, b) => s + b.points[0], 0)).toBeLessThanOrEqual(points)
+    expect(blocks.reduce((s, b) => s + b.points[1], 0)).toBeGreaterThanOrEqual(points)
+    for (const block of blocks.filter((b) => b.ready))
+      for (let seed = 1; seed <= 20; seed++) {
+        const max = totalPoints(mathExamTask(block.task, seed)!)
+        expect(max).toBeGreaterThanOrEqual(block.points[0])
+        expect(max).toBeLessThanOrEqual(block.points[1])
+      }
+  })
 })
 
 

@@ -7,7 +7,7 @@ import { orderTask } from '../generators/trends.ts'
 import { type Place, mainGroupName, placeOf } from '../pse.ts'
 import type { Property } from '../trends.ts'
 import { type ExtraOption, withExtraOptions } from './extraOptions.ts'
-import { fromStep } from './fromStep.ts'
+import { fromStep } from '../../exam/fromStep.ts'
 import { knowledgeItem } from './knowledge.ts'
 
 // „Klausuraufgabe 2 üben" (Plan M4, S6e; Bauplan Teil 1, Aufgabe 2 mit 6 Punkten): Periodensystem, gemischt wie in den

@@ -172,7 +172,10 @@ describe('Klausuraufgabe üben (S4c)', () => {
     expect(parseRoute('/klausur/chemie/aufgabe/4')).toEqual({ page: 'examTask', subject: 'chemie', task: 4, seed: null })
     expect(parseRoute('/klausur/chemie/aufgabe/4/123')).toEqual({ page: 'examTask', subject: 'chemie', task: 4, seed: 123 })
     expect(parseRoute('/klausur/chemie/aufgabe/9')).toEqual({ page: 'home' })
+    // Mathe (M13): nur Bausteine mit fertiger Klausuraufgabe, Nummern bis 13
     expect(parseRoute('/klausur/mathe/aufgabe/4')).toEqual({ page: 'home' })
+    expect(parseRoute('/klausur/mathe/aufgabe/13/55')).toEqual({ page: 'examTask', subject: 'mathe', task: 13, seed: 55 })
+    expect(parseRoute('/klausur/mathe/aufgabe/8')).toEqual({ page: 'examTask', subject: 'mathe', task: 8, seed: null })
     expect(parseRoute('/klausur/chemie/aufgabe/4/x')).toEqual({ page: 'home' })
     expect(examTaskHref('chemie', 4)).toBe('#/klausur/chemie/aufgabe/4')
     expect(examTaskHref('chemie', 4, 7)).toBe('#/klausur/chemie/aufgabe/4/7')
@@ -199,7 +202,9 @@ describe('Probeklausur (S9)', () => {
 describe('Klausur-Start (S11)', () => {
   it('erkennt den Klausur-Überblick, nur für Fächer mit Probeklausur', () => {
     expect(parseRoute('/klausur/chemie')).toEqual({ page: 'examOverview', subject: 'chemie' })
-    expect(parseRoute('/klausur/mathe')).toEqual({ page: 'home' })
+    // Mathe (M13): Klausur-Überblick mit Bausteinen, ohne Probeklausur
+    expect(parseRoute('/klausur/mathe')).toEqual({ page: 'examOverview', subject: 'mathe' })
+    expect(parseRoute('/klausur/physik')).toEqual({ page: 'home' })
     expect(parseRoute('/klausur/gibtsnicht')).toEqual({ page: 'home' })
     expect(parseRoute('/klausur/chemie/aufgabe')).toEqual({ page: 'home' })
     expect(examOverviewHref('chemie')).toBe('#/klausur/chemie')

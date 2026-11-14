@@ -1,3 +1,4 @@
+import type { EntryGroup } from '../check/freeTask.ts'
 import { judgeNumber } from '../quantity/judge.ts'
 import { formatLatex, readNumber } from '../quantity/numberDe.ts'
 import { ratSign } from '../rational.ts'
@@ -55,8 +56,89 @@ export function typedOption(build: ExamItemBuild, answer: string | undefined): {
   return { option: { id: answer!, content, value: carried, ...(error ? { errorRuleId: error.rule, ...(error.why ? { why: error.why } : {}) } : {}) }, close: false }
 }
 
+// --- Eingabe in Kästchen (Mathe, M13) ---
+
+export const ENTRY_PREFIX = 'eingabe:'
+export type EntryValues = readonly (readonly string[])[]
+export const entryAnswer = (input: EntryValues) => `${ENTRY_PREFIX}${JSON.stringify(input)}`
+
+// eingetippte Kästchen einer Antwort; null bei einer gewählten Antwort oder kaputtem Inhalt
+export function entryInputOf(answer: string | undefined): EntryValues | null {
+  if (!answer?.startsWith(ENTRY_PREFIX)) return null
+  try {
+    const raw = JSON.parse(answer.slice(ENTRY_PREFIX.length)) as unknown
+    return Array.isArray(raw) && raw.every((row) => Array.isArray(row) && row.every((x) => typeof x === 'string')) ? (raw as string[][]) : null
+  } catch {
+    return null
+  }
+}
+
+// Eingabe als Text mit Formel, z. B. „$\det A = 12$" oder eine Matrix
+export function entriesContent(groups: readonly EntryGroup[], input: EntryValues): string {
+  const box = (x: string) => (x.trim() === '' ? '\\square' : x)
+  const parts = groups.map((g, i) => {
+    const row = (input[i] ?? []).map(box)
+    const label = g.label ? `${g.label} ` : ''
+    switch (g.shape) {
+      case 'number':
+        return `${label}${row[0] ?? ''}${g.suffix ?? ''}`
+      case 'solutions':
+        return `${g.label}_1 = ${row[0]},\\; ${g.label}_2 = ${row[1]}`
+      case 'vector':
+        return `${label}\\begin{pmatrix} ${row.join(' \\\\ ')} \\end{pmatrix}`
+      case 'matrix': {
+        const cols = g.cols ?? 1
+        const rows = Array.from({ length: Math.ceil(row.length / cols) }, (_, r) => row.slice(r * cols, r * cols + cols).join(' & '))
+        return `${label}\\begin{pmatrix} ${rows.join(' \\\\ ')} \\end{pmatrix}`
+      }
+      case 'point':
+        return `${g.label}(${row.join(' \\mid ')})`
+      case 'choice':
+        return `${label}\\text{${row[0]}}`
+      case 'inequality':
+        return `${label}${row[0]} ${row[1]}`
+      default:
+        return `${label}${row.join(',\\; ')}`
+    }
+  })
+  return `$${parts.join(',\\; ')}$`
+}
+
+// Eingabe in Kästchen → Antwort: richtig ergibt die erwartete (bzw. ganz richtige) Antwort, ein erkannter typischer Fehler
+// die falsche Antwort mit diesem Fehler, wenn es sie gibt; sonst eine eigene Antwort (mit dem eingetippten Wert für spätere
+// Fragen). Mit genau dem richtigen Wert, aber nicht fertig ausgerechnet (z. B. ungekürzt): halbe Punkte; gerundet oder
+// sonst nicht genau: falsch. Nicht lesbar: wie nicht beantwortet. Die Auswertung zeigt immer das Eingetippte.
+export function enteredOption(build: ExamItemBuild, answer: string | undefined): { option: ExamOption | null; close: boolean } | null {
+  const input = entryInputOf(answer)
+  const entries = build.entries
+  if (!input || !entries) return null
+  const byId = (id: string) => build.options.find((o) => o.id === id)!
+  const other = build.correctEntries && build.correct !== build.expected ? build.correctEntries : null
+  const otherVerdict = other?.check(input)
+  if (otherVerdict?.kind === 'correct') return { option: byId(build.correct), close: false }
+  const verdict = entries.check(input)
+  if (verdict.kind === 'correct') return { option: byId(build.expected), close: false }
+  if (verdict.kind === 'unreadable') return { option: null, close: false }
+  const content = entriesContent(entries.groups, input)
+  const value = entries.valueOf?.(input) ?? null
+  const unfinished = (verdict.kind === 'unfinished' && entries.exact?.(input)) || (otherVerdict?.kind === 'unfinished' && other!.exact?.(input))
+  const error = verdict.kind === 'wrong' ? verdict.error : undefined
+  // erkannter typischer Fehler: Name und Erklärung der falschen Antwort mit diesem Fehler, aber das Eingetippte
+  const known = error ? build.options.find((o) => o.errorRuleId === error.id && o.id !== build.expected) : undefined
+  const option: ExamOption = {
+    id: answer!,
+    content,
+    value: value ?? byId(build.expected).value,
+    ...(error ? { errorRuleId: error.id, why: known?.why ?? error.why } : {}),
+    ...(unfinished ? { share: { value: 0.5, reason: 'richtig gerechnet, aber nicht fertig ausgerechnet' } } : {}),
+  }
+  return { option, close: false }
+}
+
 // Antwort einer Frage mit diesen Antworten: gewählt oder eingetippt
 function chosenOption(build: ExamItemBuild, answer: string | undefined): { option: ExamOption | null; close: boolean } {
+  const entered = enteredOption(build, answer)
+  if (entered) return entered
   const typed = typedOption(build, answer)
   if (typed) return typed
   return { option: build.options.find((o) => o.id === answer) ?? null, close: false }
