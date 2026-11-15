@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2 und 3a fertig (15.11.2026), als Nächstes Schritt 3b.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a und 3b fertig (15.11.2026), als Nächstes Schritt 3c.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -277,6 +277,12 @@ Pull Request.
    - **3a:** Tätigkeit „Grenzwerte“ mit allen vier Bausteinen und fünf Stufen, geführt und frei, Lernkarten, typische
      Fehler. **Fertig** (15.11.2026), Einzelheiten unten unter „Grenzwerte: so gebaut“.
    - **3b:** Zeichen-Grundlage für Graphen (`FunctionGraph`) und Bild „Hineinzoomen“ (auch auf den Lernkarten).
+     **Fertig** (15.11.2026): beim Ergebnis jeder Aufgabe mit Grenzwert an einer Stelle ein Bild. Bei $\frac{0}{0}$
+     „Hineinzoomen“: Zähler blau, Nenner orange, der Ausschnitt wird dreimal um den Faktor 4 kleiner (die Höhe passt sich
+     an, damit beide Kurven sichtbar bleiben); am Ende zeigen zwei Striche die Höhen, deren Verhältnis fast der Grenzwert
+     ist, bei einmal L’Hospital dazu die Tangenten mit $f'(a)$ und $g'(a)$. Nur einsetzen: Höhen $f(a)$, $g(a)$, „Typischen
+     Fehler zeigen“ zeichnet rot die Steigungen, die L’Hospital ohne $\frac{0}{0}$ nähme. Einseitig: Kurve mit gestrichelter
+     Polstelle und hohlen Punkten für endliche Seiten. Ohne Bild: Grenzwerte für $x \to \infty$, Produkte und $1^\infty$.
    - **3c:** Klausuraufgabe „Grenzwert mit L'Hospital“.
 4. **„Ableiten“ mit Bausteinen und nachgeschärft** (M6 Schritt 7 vorgezogen)
    - **4a:** Bausteine und Gruppen, Fallen, bessere falsche Antworten, Stufen neu verteilt.

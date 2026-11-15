@@ -27,6 +27,7 @@ import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
+import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { type DragLineReport, type DragStep, judgeDrag } from '../../engine/linalg/drag.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
@@ -1050,6 +1051,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultNote && <RichText text={task.resultNote} className="text-zinc-600" />}
           {task.resultFigure && <ChemFigure id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
+          {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
         </div>
       )}
       {/* In der Mischung kein Vorschlag für eine höhere Stufe: Die Stufe gilt dort für alle Themen; in der Wiederholung auch nicht */}

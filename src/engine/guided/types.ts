@@ -6,6 +6,7 @@ import type { FalkFigure } from '../linalg/falk.ts'
 import type { JordanFigure } from '../linalg/jordan.ts'
 import type { SarrusFigure } from '../linalg/sarrus.ts'
 import type { VectorDrawing } from '../linalg/figures.ts'
+import type { GraphFigure } from '../analysis/graph.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 
@@ -153,6 +154,8 @@ export type GuidedTaskBase = {
   readonly resultFigure?: string
   // Vektor-Bild zum Ergebnis (M7), mit „Abspielen“
   readonly resultDrawing?: VectorDrawing
+  // Graph zum Ergebnis (M13 Schritt 3b, Grenzwerte), z. B. „Hineinzoomen“
+  readonly resultGraph?: GraphFigure
   // Tipp für die ganze Aufgabe (im freien Modus)
   readonly ruleHint?: Explanation
   // Name des gesuchten Ergebnisses im freien Modus

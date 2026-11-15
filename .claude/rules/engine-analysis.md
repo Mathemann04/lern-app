@@ -53,3 +53,10 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Nach der Prüfung vom 15.11.2026: Formschritte lassen falsche Antworten weg, die genau das Ergebnis behaupten (`result`),
   `limitTestKit.ts` prüft je 200 Aufgaben, dass keine falsche Zahl oder Formel gleichwertig zur richtigen ist (außer
   „ungeschickt als Bruch“, das ist gleichwertig, aber ein Irrweg).
+- Bilder (Schritt 3b): `analysis/graph.ts` (reine Daten `GraphFigure`: Kurven aus Stützstellen `sampleXs` (zur Stelle hin
+  dichter) und `sampleCurve` (neues Stück an Polen und bei Sprüngen), Linien, Punkte (hohl = Lücke), Ausschnitte `views`
+  mit `phase` je Teil, `mistake`); `zoomFigure` (0/0: Zähler und Nenner, Höhen-Striche bei 60 % des letzten Ausschnitts,
+  bei n = 1 Tangenten), `directFigure` (nur einsetzen, Fehler: Steigungen), `poleFigure`. In `limitTasks.ts` über `zoomOf`
+  und `poleOf` als `GuidedTaskBase.resultGraph` (Steigungen exakt aus den Reihen bzw. Polynomen). Oberfläche
+  `ui/draw/FunctionGraph.tsx`. Tests `analysis/graph.test.ts` (Stützstellen auf der Kurve, Zähler/Nenner = Aufgabe, Zoom um
+  die Stelle, Höhenverhältnis, Tangenten = numerische Ableitung, Pol-Seiten wie im Ergebnis).

@@ -3,11 +3,12 @@ import { type Expr, E, PI, add, cos, div, exp, fn, ln, mul, neg, num, pow, sin, 
 import { simplify } from '../expr/display.ts'
 import type { GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
-import { type Rational, ONE, ZERO, isZero, rat, ratAdd, ratMul, ratNeg, ratSign, ratSub } from '../rational.ts'
+import { type Rational, ONE, ZERO, isZero, rat, ratAdd, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { NO_SOLUTION_INPUT } from '../check/freeTask.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { exactValue, valueAt } from './exact.ts'
+import { type GraphFigure, directFigure, poleFigure, zoomFigure } from './graph.ts'
 import {
   type Chain,
   INF,
@@ -38,6 +39,7 @@ import {
   cDiv,
   cEq,
   cIsZero,
+  cNumber,
   cNeg,
   cRat,
   cSign,
@@ -135,9 +137,30 @@ type Built = {
   readonly cards: readonly string[]
   readonly shape: string
   readonly note?: string
+  // Bild zum Ergebnis (M13 Schritt 3b)
+  readonly graph?: GraphFigure
 }
 
 // ---------------------------------------------------------------- Hilfen
+
+// Bild „Hineinzoomen“ bei 0/0 an der Stelle A: n Ableitungen bis zum Wert, bei n = 1 die Steigungen f'(A), g'(A)
+function zoomOf(fx: Expr, gx: Expr, A: Rational, n: number, value: Coef, slopes?: readonly [Coef, Coef]): GraphFigure {
+  return zoomFigure({
+    f: fx,
+    g: gx,
+    a: ratToNumber(A),
+    aLatex: ratLatex(A),
+    n,
+    valueLatex: valueLatex(value),
+    ...(n === 1 && slopes ? { slopes: { f: cNumber(slopes[0]), g: cNumber(slopes[1]), fLatex: valueLatex(slopes[0]), gLatex: valueLatex(slopes[1]) } } : {}),
+  })
+}
+const sideNum = (s: SideAnswer) => (s.kind === 'value' ? cNumber(s.value) : undefined)
+function poleOf(h: Expr, A: Rational, left: SideAnswer, right: SideAnswer): GraphFigure {
+  const l = sideNum(left)
+  const r = sideNum(right)
+  return poleFigure({ h, a: ratToNumber(A), aLatex: ratLatex(A), leftLatex: sideAnswerLatex(left), rightLatex: sideAnswerLatex(right), ...(l !== undefined ? { leftValue: l } : {}), ...(r !== undefined ? { rightValue: r } : {}), asymptote: left.kind === 'inf' || right.kind === 'inf' })
+}
 
 const R = (n: number, d = 1) => rat(n, d)
 const pickNonZero = (rng: Rng, lo: number, hi: number) => {
@@ -392,7 +415,8 @@ function factorBuild(rng: Rng, degNum0: number, degDen0: number, level: Level): 
     // Frage des letzten Schritts mit dem gekürzten Bruch
     const last = steps[steps.length - 1]
     steps[steps.length - 1] = { ...last, question: `Kürze $\\left(${toLatex(linFactor(A))}\\right)$ und setze $x = ${ratLatex(A)}$ ein. Was ist der Grenzwert?`, established: [`= ${limOf(p)} ${toLatex(reduced)}`, ...(last.established as string[])] }
-    return { steps, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen, LIM_CARD.kuerzen], shape: `${degNum}${degDen}${ratSign(leadN)}${leadN.n === 1n ? 1 : 'k'}${leadD.n}${a > 0 ? '+' : '-'}${rn.map((r) => ratSign(r)).join('')}/${rd.map((r) => ratSign(r)).join('')}` }
+    const graph = zoomOf(f, g, A, 1, v, [polySeries(fC, A)[1], polySeries(gC, A)[1]])
+    return { steps, graph, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen, LIM_CARD.kuerzen], shape: `${degNum}${degDen}${ratSign(leadN)}${leadN.n === 1n ? 1 : 'k'}${leadD.n}${a > 0 ? '+' : '-'}${rn.map((r) => ratSign(r)).join('')}/${rd.map((r) => ratSign(r)).join('')}` }
   }
 }
 
@@ -443,7 +467,9 @@ function directBuild(rng: Rng): Built {
     )
     steps.push(valueStep(rng, { id: 'wert', title: 'Grenzwert', p, F: f, G: g, fv, gv, ...(fd && gd ? { next: { fv: fd, gv: gd } } : {}), card: LIM_CARD.einsetzen }))
     if (attempt < 80 && steps[1].choices.length < 3) continue
-    return { steps, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen], shape: `${a}` }
+    const wrong = fd && gd && !cIsZero(gd) && !cEq(cDiv(fd, gd), v) ? { latex: `\\frac{f'(${a})}{g'(${a})} = ${valueLatex(cDiv(fd, gd))}`, fSlope: cNumber(fd), gSlope: cNumber(gd) } : undefined
+    const graph = directFigure({ f, g, a, aLatex: ratLatex(A), fLatex: valueLatex(fv), gLatex: valueLatex(gv), valueLatex: valueLatex(v), ...(wrong ? { wrong } : {}) })
+    return { steps, graph, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen], shape: `${a}` }
   }
 }
 
@@ -504,7 +530,11 @@ function conjugateBuild(rng: Rng, den: boolean): Built {
   const gv = den ? cRat(R(s)) : cRat(R(2 * d * k))
   const last = valueStep(rng, { id: 'wert', title: 'Kürzen und einsetzen', p, F: reducedF, G: reducedG, fv, gv, card: LIM_CARD.kuerzen, extra: [{ content: math(valueLatex(den ? cRat(R(d * k * s)) : cRat(R(s, d * k)))), rule: 'lim-conj-square' }] })
   steps.push({ ...last, question: `Kürze $\\left(${toLatex(linFactor(A))}\\right)$ und setze $x = ${a}$ ein. Was ist der Grenzwert?`, established: [`= ${limOf(p)} ${fracLatex(reducedF, reducedG)}`, ...(last.established as string[])] })
-  return { steps, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen, LIM_CARD.kuerzen], shape: `${den ? 'd' : 'n'}${k}${sigma}${rev ? 'r' : ''}${c > 0 ? '+' : c < 0 ? '-' : '0'}${a > 0 ? '+' : '-'}` }
+  // Steigungen: (√u)' = σ/(2d) an der Stelle, mit d − √u das Negative; k(x − a) hat die Steigung k
+  const rootSlope = cRat(R((rev ? -1 : 1) * sigma, 2 * d))
+  const linSlope = cRat(R(k))
+  const graph = zoomOf(f, g, A, 1, v, den ? [linSlope, rootSlope] : [rootSlope, linSlope])
+  return { steps, graph, expr: div(f, g), p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.einsetzen, LIM_CARD.kuerzen], shape: `${den ? 'd' : 'n'}${k}${sigma}${rev ? 'r' : ''}${c > 0 ? '+' : c < 0 ? '-' : '0'}${a > 0 ? '+' : '-'}` }
 }
 
 // Parameter so wählen, dass der Grenzwert existiert (Stufe 5): a steht vor x², vor x oder als Zahl im Zähler
@@ -613,6 +643,7 @@ function paramFactorBuild(rng: Rng): Built {
     if (attempt < 80 && steps.some((s) => s.choices.length < 3)) continue
     return {
       steps,
+      graph: zoomOf(polyExpr(fC), g, A, 1, v, [polySeries(fC, A)[1], polySeries(gC, A)[1]]),
       expr: div(polyExpr(fC), g),
       p,
       answer: { kind: 'value', value: v },
@@ -665,7 +696,8 @@ function hospitalBuild(rng: Rng, n: number, opts: { mixed?: boolean } = {}): Bui
     const chain = hospitalChain(rng, { p, f: f.expr, g: g.expr, fs: f.s, gs: g.s, n, card: LIM_CARD.hospital })
     if (attempt < 80 && chain.steps.some((s) => s.choices.length < 3)) continue
     const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
-    return { steps, expr: div(f.expr, g.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${fz.name}/${gz.name}${cSign(v) < 0 ? '-' : '+'}` }
+    const graph = zoomOf(f.expr, g.expr, ZERO, n, chain.value, [derivAt(f.s, 1), derivAt(g.s, 1)])
+    return { steps, graph, expr: div(f.expr, g.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${fz.name}/${gz.name}${cSign(v) < 0 ? '-' : '+'}` }
   }
 }
 
@@ -685,7 +717,8 @@ function hospitalAtBuild(rng: Rng): Built {
     const chain = hospitalChain(rng, { p, f: fz.t.expr, g: gz.t.expr, fs: fz.t.s, gs: gz.t.s, n: 1, card: LIM_CARD.hospital })
     if (attempt < 80 && chain.steps.some((s) => s.choices.length < 3)) continue
     const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
-    return { steps, expr: div(fz.t.expr, gz.t.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${a}${fz.name}/${gz.name}` }
+    const graph = zoomOf(fz.t.expr, gz.t.expr, A, 1, chain.value, [derivAt(fz.t.s, 1), derivAt(gz.t.s, 1)])
+    return { steps, graph, expr: div(fz.t.expr, gz.t.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${a}${fz.name}/${gz.name}` }
   }
 }
 
@@ -746,6 +779,7 @@ function paramHospBuild(rng: Rng): Built {
     void fA
     return {
       steps,
+      graph: zoomOf(fWithA, gz.t.expr, ZERO, 2, v),
       expr: div(fWithA, gz.t.expr),
       p,
       answer: { kind: 'value', value: v },
@@ -1104,7 +1138,8 @@ function diffRecipBuild(rng: Rng, level: Level): Built {
     const chain: Chain = hospitalChain(rng, { p, f: N.expr, g: D.expr, fs: N.s, gs: D.s, n, card: LIM_CARD.hospital })
     if (attempt < 80 && chain.steps.some((s) => s.choices.length < 3)) continue
     steps.push(...chain.steps)
-    return { steps, expr, p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.produkt, LIM_CARD.hospital], shape: `${a}${fz.name}/${gz.name}${k}` }
+    const graph = zoomOf(N.expr, D.expr, A, n, v)
+    return { steps, graph, expr, p, answer: { kind: 'value', value: v }, cards: [LIM_CARD.produkt, LIM_CARD.hospital], shape: `${a}${fz.name}/${gz.name}${k}` }
   }
 }
 
@@ -1386,7 +1421,7 @@ function poleBuild(rng: Rng, quad: boolean, cancel = false): Built {
       }),
     )
     const answer: LimitAnswer = sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }
-    return { steps, expr: div(f, g), p, answer, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${quad ? 'q' : 'l'}${shape}${nShape}${s}${a === 0 ? 0 : a > 0 ? '+' : '-'}${cancel ? 'c' : ''}` }
+    return { steps, graph: poleOf(div(f, g), A, left, right), expr: div(f, g), p, answer, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${quad ? 'q' : 'l'}${shape}${nShape}${s}${a === 0 ? 0 : a > 0 ? '+' : '-'}${cancel ? 'c' : ''}` }
   }
 }
 function mulPoly(a: readonly Rational[], b: readonly Rational[]): Rational[] {
@@ -1471,7 +1506,7 @@ function expPoleBuild(rng: Rng, frac: boolean): Built {
     }),
     ...sideSteps(rng, { p, left, right, leftWrongs: wrongFor(left, expLeft), rightWrongs: wrongFor(right, expRight), leftWhy: whyOf(expLeft, left, 'Links'), rightWhy: whyOf(expRight, right, 'Rechts'), card: LIM_CARD.einseitig, sameRule: 'lim-exp-minus-infinity' }),
   ]
-  return { steps, expr, p, answer: sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${frac ? `f${fk}` : 'e'}${kShown > 0 ? '+' : '-'}${den.mode}${a === 0 ? 0 : a > 0 ? '+' : '-'}${coef === 1 ? '' : 'c'}` }
+  return { steps, graph: poleOf(expr, A, left, right), expr, p, answer: sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${frac ? `f${fk}` : 'e'}${kShown > 0 ? '+' : '-'}${den.mode}${a === 0 ? 0 : a > 0 ? '+' : '-'}${coef === 1 ? '' : 'c'}` }
 }
 
 // c · arctan\frac{k}{x - a}: links ∓ cπ/2, rechts ± cπ/2
@@ -1523,7 +1558,7 @@ function arctanPoleBuild(rng: Rng): Built {
       card: LIM_CARD.einseitig,
     }),
   ]
-  return { steps, expr: expr0, p, answer: sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${k > 0 ? '+' : '-'}${c}${den.mode}${a === 0 ? 0 : a > 0 ? '+' : '-'}` }
+  return { steps, graph: poleOf(expr0, A, left, right), expr: expr0, p, answer: sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${k > 0 ? '+' : '-'}${c}${den.mode}${a === 0 ? 0 : a > 0 ? '+' : '-'}` }
 }
 
 // ---------------------------------------------------------------- Aufgabe bauen
@@ -1617,6 +1652,7 @@ export function buildLimitTask(ref: TaskRef, kind?: LimitKind): LimitTask {
     answerLabel: lim,
     lim,
     answer: built.answer,
+    ...(built.graph ? { resultGraph: built.graph } : {}),
     result: answerExpr(built.answer),
     // Form mit Vorzeichen: x^2 - 4 und x^2 + 4 sind verschiedene Aufgaben (Zahlen zählen nicht)
     form: `${ref.level}:${chosen}:${built.shape}:${signs}:${formOfLatex(functionLatex.replace(/-/g, "M").replace(/\+/g, "P"))}`,

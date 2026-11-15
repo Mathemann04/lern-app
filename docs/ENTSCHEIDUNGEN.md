@@ -1440,3 +1440,9 @@ Neue Entscheidungen unten anfügen.
   bleiben in M9. Die Abwechslung zählt das Vorzeichen mit ($x^2 - 4$ und $x^2 + 4$ sind verschiedene Aufgaben), wie die
   Zahl der negativen Einträge bei den Vektoren. Ein uneigentlicher Grenzwert (beide Seiten $+\infty$) heißt „Er ist
   $+\infty$ (uneigentlicher Grenzwert)“; „existiert nicht“ nur bei verschiedenen Seiten.
+- 15.11.2026: M13 Schritt 3b. Das Bild „Hineinzoomen“ zeigt den Grenzwert als Verhältnis der Höhen von Zähler und Nenner
+  nahe der Stelle (zwei Striche), nicht nur als Verhältnis der Steigungen: So passt es auch, wenn zweimal oder dreimal
+  L’Hospital nötig ist (dann schmiegen sich beide Kurven an die Achse, und beim Zoomen wächst die Höhe des Ausschnitts
+  mit, damit ihre Form sichtbar bleibt). Bei einmal L’Hospital kommen die Tangenten mit $f'(a)$ und $g'(a)$ dazu. Das Bild
+  steht beim Ergebnis (vorher verriete es, dass $\frac{0}{0}$ dasteht). Bei Grenzwerten für $x \to \infty$, Produkten und
+  $1^\infty$ gibt es noch kein Bild; „Herauszoomen“ kommt mit den gebrochen-rationalen Funktionen (Schritt 6b).
