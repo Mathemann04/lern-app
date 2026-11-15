@@ -41,9 +41,10 @@ werden mit einer **Klausur von 90 Minuten** geprüft.
 **Wichtig für die Reihenfolge der App:**
 - **Chemie gehört zum Modul Physik 1.** Physik und Chemie zählen also zusammen zu einer
   Modulnote. Das passt zur Klausur in Teilen (docs/PLAN-M4.md).
-- **Werkstoffkunde läuft über das 1. und 2. Semester.** Die Klausur liegt deshalb vermutlich
-  erst am Ende des 2. Semesters. Das spricht dafür, M5 wie geplant nach Mathe, Physik und
-  Mechanik zu bauen (Frage 2 unten).
+- **Werkstoffkunde läuft laut Handbuch über das 1. und 2. Semester**, die Klausur liegt aber
+  laut Skript (Kapitel 1) schon am Ende des 1. Semesters, zwischen dem 25.01. und dem
+  12.02.2027 (Frage 2 unten, beantwortet). M5 läuft deshalb seit 15.11.2026 als Spur D
+  (docs/SPUREN.md, Plan docs/PLAN-M5.md).
 
 ## 1. Semester im Einzelnen
 
@@ -184,8 +185,8 @@ Fächer mit. Ein eigener Meilenstein für das 2. Semester lohnt sich, sobald die
 1. **Mathe:** Kommen in der Vorlesung Parameterkurven, Polarkoordinaten, Drehmatrizen, das
    Krümmungsmaß oder das Newton-Verfahren dran? (Am besten Kapitel 2 des Skripts hochladen, das
    noch fehlt.)
-2. **Werkstoffkunde:** Ist die Klausur am Ende des 1. oder erst des 2. Semesters? Danach richtet
-   sich, wann M5 kommt.
+2. *Beantwortet:* **Werkstoffkunde:** Die Klausur liegt am Ende des 1. Semesters (25.01. bis
+   12.02.2027, laut Skript Kapitel 1); M5 läuft deshalb als Spur D.
 3. **Chemie:** Kommen Gläser, Keramik oder Eigenschaften von Lösungen (Siede- und Gefrierpunkt,
    Löslichkeit) in Teil 2 der Chemie-Klausur dran?
 4. **Konstruktion 1:** Soll das Fach in die App (Wissensfragen und Passungen rechnen)? Dann
