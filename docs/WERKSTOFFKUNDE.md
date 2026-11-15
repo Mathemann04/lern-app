@@ -1,422 +1,878 @@
 # Werkstoffkunde: Themen, Aufgabenarten und Rechenschemata
 
-Stand: 12.11.2026. Der Nutzer hat am 12.11.2026 die Unterlagen zu „Werkstoffkunde“ (THU, MB1)
-hochgeladen: Skripte der Kapitel 1 bis 7 und die zugehörigen Aufgabenblätter, zusammen rund
-330 Seiten. Alle Seiten wurden durchgesehen (mit Helfern, je Kapitel einer). Die Unterlagen
-selbst liegen nicht im Repo (Urheberrecht, siehe CLAUDE.md). Hier steht in eigenen Worten,
-**was** drankommt, **welche Aufgabenarten** es gibt, **nach welchem Schema** man rechnet, welche
-**Denkfehler** als falsche Antworten taugen, **welche Bilder** die App selbst zeichnen soll und
-**wo** es in der App hinkommt (M5, Plan folgt). Folienangaben sind die aufgedruckten Nummern.
+Stand: 15.11.2026 (Erstfassung 12.11.2026, vollständig geprüft am 15.11.2026, Protokoll am
+Ende unter „Prüfung vom 15.11.2026“). Grundlage: Skripte der Kapitel 1 bis 7 und die
+zugehörigen Aufgabenblätter, 15 Dateien mit zusammen 317 Seiten, dazu Fotos aus dem Lehrbuch
+„Physik für Ingenieure“ (Kapitel Festkörperphysik). Alle Seiten wurden durchgesehen (mit
+Helfern, je Kapitel einer). Die Unterlagen selbst liegen nicht im Repo (Urheberrecht, siehe
+CLAUDE.md). Hier steht in eigenen Worten, **was** drankommt, **welche Aufgabenarten** es gibt,
+**nach welchem Schema** man rechnet, welche **Denkfehler** als falsche Antworten taugen,
+**welche Bilder** die App selbst zeichnen soll und **wo** es in der App hinkommt (M5, Plan
+folgt). Folienangaben sind die aufgedruckten Nummern. Was nicht aus den Unterlagen stammt,
+sondern Lehrbuch- oder Allgemeinwissen ist, heißt hier „Ergänzung“.
 
 Grundlage für den Plan von M5. Regeln für Quellen, Daten und Schreibweise übernimmt M5 von
 [CHEMIE.md](CHEMIE.md) sinngemäß (eigene Datei folgt mit dem Plan).
 
 ## Überblick
 
-- Die Vorlesung hat 15 Kapitel: Einführung; Eigenschaften und Prüfung; Aufbau metallischer
-  Werkstoffe; Erstarrung; Zustandsdiagramme; Ver- und Entfestigung; Stahl (Herstellung,
-  Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Einteilung und Bezeichnung, Anwendung);
-  Gusseisen; Nichteisenmetalle; Kunststoffe; Übungen. **Vorhanden sind Kapitel 1 bis 7**
-  (bis Stahlherstellung); Fe-C-Diagramm, Wärmebehandlung, Bezeichnung, Gusseisen,
-  Nichteisenmetalle und Kunststoffe fehlen noch.
-- Lernziele der Vorlesung: Werkstoffgruppen und ihre Eigenschaften kennen, die Kette
-  **Gefüge → Eigenschaften → Anwendung** herstellen, Prüfverfahren, Festigkeitssteigerung
-  und Wärmebehandlung kennen; Schwerpunkt Stahl. **Klausur 90 Minuten.**
-- **Alle Aufgabenblätter sind leer** (keine handschriftlichen Lösungen). Typische Fehler sind
-  deshalb aus dem Stoff abgeleitet, nicht aus echten Lösungen.
+- Die Vorlesung hat 15 Kapitel (Kapitel 1, Folie 3): 1 Einführung; 2 Werkstoffeigenschaften
+  und Werkstoffprüfung; 3 Aufbau und Eigenschaften metallischer Werkstoffe; 4 Erstarrung
+  metallischer Schmelzen; 5 Zustandsdiagramme; 6 Ver- und Entfestigungsmechanismen; 7 bis 11
+  Stahlwerkstoffe, je ein Kapitel: 7 Herstellung, 8 Eisen-Kohlenstoff-Diagramm,
+  9 Wärmebehandlungsverfahren, 10 Einteilung und Bezeichnung, 11 Anwendung;
+  12 Gusseisenwerkstoffe; 13 Nichteisenmetalle; 14 Kunststoffe; 15 Übungen.
+  **Vorhanden sind Kapitel 1 bis 7, die Kapitel 8 bis 15 sind noch nicht erschienen**
+  (Stand 15.11.2026; sie kommen nach und nach bis kurz vor der Klausur).
+- **Zeitplan und Klausur** (Kapitel 1, Folie 2): 14 Vorlesungstermine vom 02.10.2026 bis
+  22.01.2027, alle 15 Kapitel im 1. Semester. **Klausur 90 Minuten zwischen dem 25.01. und
+  12.02.2027, voraussichtlich spätestens am 05.02.2027**, also am Ende des 1. Semesters (nicht
+  erst im 2. Semester, wie docs/STUDIENPLAN.md aus dem Modulhandbuch vermutet; das Labor kann
+  trotzdem ins 2. Semester fallen, die Folien sagen dazu nichts).
+- Empfohlene Literatur (Folie 2): „Werkstoffkunde und Werkstoffprüfung für Dummies“ und
+  „Werkstoffkunde“ (Bargel, Springer Vieweg). Beide nicht frei zugänglich; nur Gegenprobe,
+  falls der Nutzer sie hat.
+- **Lernziele** (Folie 4, für alle Kapitel): die Einteilung der Werkstoffgruppen verstehen
+  und ihre Haupteigenschaften kennen; die Kette **Mikrostruktur (Gefüge) → mechanische
+  Eigenschaften → Anwendung** herstellen; Methoden der Werkstoffprüfung kennen; Methoden der
+  Festigkeitssteigerung und Wärmebehandlung kennen; Schwerpunkt Stahl.
+- **Alle Aufgabenblätter sind unausgefüllt** (keine handschriftlichen Lösungen). Nur die
+  Vertiefung zum Kerbschlagbiegeversuch (Kapitel 2) enthält eine gedruckte Musterlösung.
+  Typische Fehler sind deshalb meist aus dem Stoff abgeleitet, nicht aus echten Lösungen.
+  Auf den Folien steht nirgends „klausurrelevant“; Hinweise auf das Gewicht geben Lernziele,
+  Zusammenfassungen, Fragen auf Folien und die Aufgabenblätter.
 - Viel Wissen, wenige Rechnungen. Rechnungen gibt es vor allem in Kapitel 2 (Kennwerte,
-  Zugversuch, Härte, Kerbschlagarbeit), Kapitel 3 (Gitter) und Kapitel 5 (Hebelgesetz).
-  Kapitel 7 lässt sich mit der Chemie-Engine verbinden (Redox, Stöchiometrie).
+  Zugversuch, Härte, Kerbschlagarbeit), Kapitel 3 (Diffusion, Schubfestigkeit), Kapitel 5
+  (Hebelgesetz) und Kapitel 6 (Hall-Petch). Kapitel 7 lässt sich mit der Chemie-Engine
+  verbinden (Redox, Stöchiometrie).
 - Offene Aufgaben der Blätter („Beschreiben Sie“, „Skizzieren Sie“, „Welchen Werkstoff
   würden Sie wählen“) zerlegt die App in Auswahl, Zuordnen, Ordnen und „Welches Schema ist
   richtig?“ mit selbst gezeichneten Varianten.
+- Laut Modulhandbuch gehört auch **Korrosion und Korrosionsschutz** zum Modul
+  (docs/STUDIENPLAN.md); in der Kapitelliste der Vorlesung steht sie nicht eigens.
 
 ## Kapitel 1: Einführung
 
-Rein beschreibend, ohne Formeln; Kern ist die Einteilung der Werkstoffe.
+Rein beschreibend, ohne Formeln; Kern ist die Einteilung der Werkstoffe. Am stärksten betont
+ist der **Baum der Werkstoffgruppen** (Folie 22, in der Zusammenfassung Folie 29 noch einmal
+hervorgehoben, passt zu Lernziel 1). Die Geschichte ist Hintergrund.
 
 **Inhalte**
-- Geschichte: Zeitalter nach dem wichtigsten Werkstoff (Stein-, Bronze-, Eisenzeit), danach
-  nach Kultur (Antike, Mittelalter, Neuzeit). Bronze = Kupfer mit Zinn (etwa 9 : 1 nach
-  Masse); Eisen schmilzt höher als Kupfer (1538 °C gegen 1085 °C) und kam deshalb später.
-  Früher Rennofen: Erz und Holzkohle, es entsteht eine feste Luppe (wird geschmiedet, nicht
-  gegossen) und Schlacke. Später Hochofen mit Koks statt Holzkohle.
-- Neue Werkstoffe treiben Technik: Titan in Luftfahrt und Implantaten, Mischbauweise in der
-  Karosserie (Stahlblech warm und kalt umgeformt, Aluminium als Blech, Profil und Guss).
-- **Drei Einteilungen**:
-  - nach Bindungsart: Metall-, Ionen-, kovalente Bindung, Van-der-Waals;
-  - nach Verwendung: Konstruktions-, Funktions-, Werkzeugwerkstoffe;
-  - nach Gruppen (Baum): **Metalle** (Eisenwerkstoffe: Stahl, Eisenguss; Nichteisenmetalle:
-    Schwermetalle über 5 kg/dm³ wie Cu, Zn, Pb, Leichtmetalle unter 5 kg/dm³ wie Al, Mg, Ti),
-    **Nichtmetalle** (Naturwerkstoffe wie Holz, Granit; künstliche wie Kunststoff, Glas,
-    Keramik), **Verbundwerkstoffe** (Faserverbund, Hartmetall).
-- Einsatzgebiete je Gruppe (Metalle im Bau und Fahrzeugbau, Kupfer für Kabel, Kunststoff für
-  Gehäuse und Zahnräder, Keramik für Isolatoren und Verschleißschutz, Verbund für
-  Rotorblätter und Sandwichplatten).
+- **Zeitalter** (Folie 6): Nur die Urgeschichte ist nach dem wichtigsten Werkstoff benannt,
+  für Europa grob Steinzeit (bis etwa 2200 v. Chr.), Bronzezeit (bis etwa 800 v. Chr.),
+  Eisenzeit (bis etwa Christi Geburt); die Zeiten sind je nach Region verschieden. Danach
+  benennt man Epochen nach Kultur und Technik: Antike (etwa 800 v. Chr. bis 500 n. Chr.),
+  Mittelalter (bis etwa 1500), Neuzeit (wieder verschieden unterteilt, z. B. Dampf-,
+  Elektrizitäts-, Atom-, Informationszeitalter). **Eisenzeit und Antike überlappen**, weil es
+  zwei verschiedene Einteilungen sind.
+- Steinzeit: Werkzeuge und Waffenteile aus Stein (Faustkeil, Schaber, Speer- und
+  Pfeilspitzen, Beilklingen). **Bronze** = Kupfer mit Zinn (etwa 9 : 1 nach Masse), das erste
+  Beispiel einer **Legierung**; gegossen in offene Sandformen oder wiederverwendbare
+  Steinformen; bekanntes Fundstück die Himmelsscheibe von Nebra (Bronze mit Gold).
+- **Eisen** ist härter und widerstandsfähiger als Bronze, braucht aber höhere Temperaturen
+  (Schmelzpunkt Eisen 1538 °C gegen Kupfer 1085 °C, Tabellenwerte) und kam deshalb später.
+  Früher **Rennofen**: Raseneisenerz und Holzkohle, Luft durch eine Düse, Schlacke läuft unten
+  ab; es entsteht eine feste **Luppe** (wird geschmiedet, nicht gegossen). Hochöfen liefen
+  zunächst auch mit Holzkohle, später mit **Koks**; der Brennstoffbedarf je Tonne Roheisen
+  sank von mehreren Tonnen Holzkohle (frühes 19. Jahrhundert) auf unter eine halbe Tonne Koks.
+- Die Weltstahlerzeugung ist seit 1900 stark gestiegen, besonders nach 2000; China erzeugt
+  über die Hälfte, Deutschland ist größter Erzeuger der EU (frei zugänglich beim
+  Weltstahlverband; nur als Trend abfragen).
+- **Neue oder neu kombinierte Werkstoffe treiben die Technik** (Folie 29): Luftfahrt
+  (Düsentriebwerk mit kaltem Teil aus Einlauf und Verdichter und heißem Teil aus Brennkammer,
+  Turbine, Abgas; viel Titan im Flugzeug), Medizintechnik (Titan für Zahnimplantate, Knie- und
+  Hüftprothesen mit Gleitpaar Metall und Polyethylen, Implantate aus dem 3D-Drucker),
+  Fahrzeugbau (Mischbauweise der Karosserie: Stahlblech warm und kalt umgeformt, Aluminium als
+  Blech, Strangpressprofil und Guss).
+- **Drei Einteilungen** (Folie 21, 22):
+  - nach Bindungsart: Metall-, Ionen-, kovalente Bindung, Van-der-Waals (erklärt erst in
+    Kapitel 3);
+  - nach Verwendung: Konstruktions-, Funktions-, Werkzeugwerkstoffe (auf den Folien nur als
+    Namen; Ergänzung: Konstruktionswerkstoffe tragen Lasten, Funktionswerkstoffe erfüllen eine
+    physikalische Aufgabe wie Leiten oder Isolieren, Werkzeugwerkstoffe bearbeiten andere
+    Werkstoffe);
+  - nach Gruppen (Baum): **Metalle** (Eisenwerkstoffe: Stähle wie Bau- und Werkzeugstahl, und
+    Eisengusswerkstoffe wie Gusseisen als eigener Zweig; Nichteisenmetalle: Schwermetalle über
+    5 kg/dm³ wie Cu, Zn, Pb, Leichtmetalle unter 5 kg/dm³ wie Al, Mg, Ti), **Nichtmetalle**
+    (Naturwerkstoffe wie Holz, Granit; künstliche wie Kunststoff, Glas, Keramik),
+    **Verbundwerkstoffe** (verstärkte Kunststoffe, Hartmetall; ohne weitere Unterebene).
+- Einsatzgebiete je Gruppe (Folien 23 bis 28): Metalle in Bau, Fahrzeug- und Maschinenbau
+  (Brücken aus Stahl, Eiffelturm aus Puddeleisen, Stahl als Blechrolle, Kupfer für Kabel);
+  Kunststoff für Verpackung, Spielzeug, Funktionsteile wie Zahnräder und Gehäuse; Keramik für
+  Verschleißschutz und Isolierung gegen Strom und Wärme (Isolatoren an Hochspannungsleitungen);
+  Holz und Stein für Gebäude; Verbund in Fahrzeug- und Luftfahrtbau und Werkstoffbearbeitung
+  (Karosserieteile, Sandwichplatten, Rotorblätter, Hartmetall).
 
-**Rechnungen (eigene Erweiterung)**: Leicht- oder Schwermetall aus $\rho = m/V$ (Falle:
-kg/m³ nicht umgerechnet); Masse von Cu und Sn in Bronze aus dem Massenanteil (Falle:
-Verhältnis 9 : 1 mit Anteil 9/10 verwechselt).
+**Rechnungen (Ergänzung)**: Leicht- oder Schwermetall aus $\rho = m/V$ mit der Grenze
+$5\ \text{kg/dm}^3 = 5\ \text{g/cm}^3 = 5000\ \text{kg/m}^3$ (Falle: kg/m³ nicht umgerechnet);
+Massen von Cu und Sn in Bronze: $w_\text{Sn} = \frac{1}{9 + 1}$, $m_\text{Sn} = w_\text{Sn} \cdot m$
+(Falle: das Verhältnis als Anteil gelesen, also $m_\text{Sn} = m/9$).
 
-**Aufgabenblatt**: Werkstoffwahl für Alltagsgegenstände mit Begründung (offen). In der App
-geschlossen: „Welche Anforderung ist hier am wichtigsten?“, „Welcher Werkstoff ist
-ungeeignet und warum?“, Anforderung zu Eigenschaft zuordnen.
+**Aufgabenblatt** (Einschub zwischen Kapitel 1 und 2): Werkstoffwahl für fünf
+Alltagsgegenstände mit Begründung; gefragt ist die **persönliche** Wahl, es gibt keine
+Musterlösung. In der App nur Fragen mit eindeutiger Antwort und mit eigenen, wechselnden
+Gegenständen: „Welche Anforderung ist hier am wichtigsten?“ (Gewicht, Festigkeit,
+Steifigkeit, Korrosion, Lebensmittel- oder Hautverträglichkeit, Kälte und Stöße, Kosten,
+Aussehen), „Welcher Werkstoff ist ungeeignet und warum?“, gewählten Werkstoff im Baum
+einordnen, Bauteil einer Verwendungsart zuordnen, Anwendung einer Gruppe zuordnen (Isolator,
+Kabel, Rotorblatt, Brücke, Implantat). Das Blatt leitet zu Kapitel 2 (Eigenschaften) über.
 
 **Denkfehler**: Titan als Schwermetall; Zink oder Zinn als Leichtmetall; Gusseisen als
-Nichteisenmetall; Hartmetall als Metall (ist Verbund); Glas oder Keramik als Naturwerkstoff;
-Faserverbund als Kunststoff; Bronze als Kupfer-Zink (das ist Messing); Eisenzeit vor
-Bronzezeit; Einteilungen vermischt (kovalent als Werkstoffgruppe).
+Nichteisenmetall oder als Stahl; Hartmetall als Metall (ist Verbund); Glas oder Keramik als
+Naturwerkstoff, Holz oder Granit als künstlich; Keramik als Leiter; Faserverbund als
+Kunststoff; Bronze als Kupfer-Zink (das ist Messing); Eisenzeit vor Bronzezeit; Antike erst
+nach der Eisenzeit; Eisen kam später, weil Eisenerz selten sei (richtig: höhere Temperatur
+nötig); im Rennofen werde flüssiges Eisen gegossen; Einteilungen vermischt (kovalent als
+Werkstoffgruppe, Funktionswerkstoff als Bindungsart).
 
-**Bilder**: Baum der Werkstoffgruppen (zum Befüllen), Zeitstrahl, Dichte-Skala mit Grenze 5,
-Schmelzpunkte als Balken.
+**Bilder**: Baum der Werkstoffgruppen (zum Befüllen; Verbund als Blatt ohne Unterebene),
+Zeitstrahl in zwei Reihen (Werkstoff-Zeitalter und Kultur-Epochen, damit die Überlappung zu
+sehen ist), Dichte-Skala mit Grenze 5, Schmelzpunkte als Balken, Triebwerk als Band mit
+kaltem und heißem Teil, Trend der Weltstahlerzeugung aus frei zugänglichen Daten.
 
-**Unklar**: Folie 11 heißt „Eisenguss“, zeigt aber den Rennofen (dort wird nicht gegossen).
-Grenze Leicht/Schwermetall: Folie 5 kg/dm³, Literatur oft 4,5; Titan deshalb nicht als
-Grenzfall fragen. Jahreszahlen der Zeitalter nur als Reihenfolge abfragen.
+**Unklar**: Folien 10 und 11 sprechen bei der Eisenzeit von „Eisenguss“, zeigen aber den
+Rennofen; in Europa wurde in der Eisenzeit kein Eisen gegossen (Gusseisen erst mit dem
+Hochofen im späten Mittelalter). Folie 10 vergleicht mit dem Schmelzpunkt von Kupfer, nicht
+von Bronze. Grenze Leicht/Schwermetall: Folie 5 kg/dm³, Literatur oft 4,5; Titan steht auf
+Folie 22 ausdrücklich bei den Leichtmetallen (als Wissensfrage gedeckt), nur Dichte-Rechnungen
+nahe der Grenze vermeiden. Jahreszahlen der Zeitalter nur als Reihenfolge abfragen.
 
 ## Kapitel 2: Werkstoffeigenschaften und Werkstoffprüfung
 
 ### Teil 1 (Folien 1 bis 37): Eigenschaften, Zugversuch
 
+Stark betont: fünf Rechenaufgaben in der Vorlesung (Folien 11, 14, 17, 20, 33), gerahmte
+Formeln (Folien 10, 13, 16, 19, 25, 31, 34, 35), die Zusammenfassung auf Folie 21 (erst alle
+Eigenschaften zusammen entscheiden über die Eignung) und die Schraubenklassen (Folie 34).
+
 **Inhalte**
-- **Vier Gruppen von Eigenschaften**: fertigungstechnisch (Gießbarkeit, Zerspanbarkeit,
-  Umformbarkeit, Schweißbarkeit), chemisch-technologisch (Korrosions- und
-  Oxidationsbeständigkeit, Löslichkeit), mechanisch-technologisch (Festigkeit, Härte,
-  Elastizität, Zähigkeit), physikalisch (Dichte, Wärmeausdehnung, elektrische und
-  Wärmeleitfähigkeit). Erst alle zusammen entscheiden über die Eignung.
-- **Physikalische Eigenschaften** mit Reihenfolgen: Dichte Cu > Fe > Ti > Al > Mg, Kunststoff
-  etwa 1, Keramik 3 bis 4. Wärmeausdehnung: Kunststoff etwa zehnmal Metall, Keramik am
-  kleinsten, Metalle Mg > Al > Cu > Fe > Ti, Invar fast null. Elektrische Leitfähigkeit:
-  Cu vor Al, Keramik und Kunststoff isolieren. Wärmeleitfähigkeit: Cu > Al > Mg > Fe > Ti ≫
-  Keramik ≫ Kunststoff; Wiedemann-Franz (gute elektrische heißt gute Wärmeleitung).
+- **Vier Gruppen von Eigenschaften** mit ihrer Leitfrage:
+  - fertigungstechnisch (Eignung für ein Fertigungsverfahren): Gießbarkeit (Schmelze füllt
+    eine Form), Zerspanbarkeit (Bohren, Fräsen mit geforderter Oberflächengüte),
+    Umformbarkeit (plastisch in neue Form bringen, z. B. Walzen, Tiefziehen), Schweißbarkeit
+    (stoffschlüssig fügen durch örtliches Aufschmelzen);
+  - chemisch-technologisch (Verhalten unter Einfluss der Umgebung): Korrosions- und
+    Oxidationsbeständigkeit, Löslichkeit (Beispiele: rostendes Rohr neben Edelstahl,
+    glühender Wolframdraht oxidiert an Luft);
+  - mechanisch-technologisch (Verhalten unter äußerer Last): Festigkeit (höchste Spannung vor
+    dem Versagen; Versagen heißt Bruch **oder** bleibende Verformung, deshalb sind $R_e$ und
+    $R_m$ beide Festigkeitswerte), Härte (Widerstand gegen das Eindringen eines härteren
+    Körpers, wichtig für Verschleiß), Elastizität (Formänderung geht bei Entlastung ganz
+    zurück), Zähigkeit (Energieaufnahme durch plastische Verformung vor dem Bruch). Härte und
+    Zähigkeit lassen sich in einem Bauteil vereinen: Zahnrad mit harter Randschicht und zähem
+    Kern (Einhärtungstiefe). Bruchbilder: Sprödbruch glatt, kaum Einschnürung; Verformungsbruch
+    mit deutlicher Einschnürung (Folien 7 und 35);
+  - physikalisch (messbare Größen): Dichte, Wärmeausdehnung, elektrische und
+    Wärmeleitfähigkeit.
+- **Physikalische Eigenschaften** mit Ursachen und Reihenfolgen:
+  - Dichte: Cu > Fe > Ti > Al > Mg, Kunststoff etwa 1, Keramik 3 bis 4; Vergleich mit Wasser
+    (knapp 1 g/cm³): was leichter ist, schwimmt (PE schwimmt, PA sinkt); bei gleichem Volumen
+    ist das Massenverhältnis gleich dem Dichteverhältnis (Würfel aus Wolfram und Magnesium);
+    Ti zählt zu den Leichtmetallen; Anwendung Leichtbau (Flugzeug mit viel Faserverbund, Al,
+    Ti).
+  - Wärmeausdehnung: Die Atome schwingen bei Wärme stärker und brauchen mehr Abstand;
+    Kunststoff etwa zehnmal Metall, Keramik am kleinsten, Metalle Mg > Al > Cu > Fe > Ti,
+    Invar (FeNi) fast null. Alltag: Gleise verwerfen sich im Sommer, Freileitungen hängen bei
+    Wärme tiefer durch.
+  - Elektrische Leitfähigkeit (Transport von Ladungsträgern): Cu > Al > Mg > Fe > Ti, Keramik
+    und Kunststoff liegen viele Zehnerpotenzen darunter (Isolatoren, Schraubendrehergriff).
+  - Wärmeleitfähigkeit (Teilchenbewegung): Cu > Al > Mg > Fe > Ti ≈ Keramik ≫ Kunststoff
+    (Ti gegen Keramik nicht abfragen, die Werte liegen dicht beieinander); dieselbe
+    Reihenfolge wie bei der elektrischen Leitfähigkeit (Wiedemann-Franz: gute elektrische
+    heißt gute Wärmeleitung). Eiswürfel schmilzt auf Aluminium schneller als auf Holz.
 - **Zerstörende Prüfung**: Zug-, Härte-, Kerbschlagbiege-, Ermüdungsversuch.
-- **Zugversuch**: Aufbau der Maschine (Traverse, Kraftmesszelle, Spannzeuge, Extensometer);
-  Rund- und Flachproben, Proportionalstäbe; Ablauf (elastisch, plastisch, Einschnürung,
-  Bruch). Warum Spannung und Dehnung statt Kraft und Weg: macht unabhängig von der Probe.
+- **Zugversuch**: Maschine (Lastrahmen, Fahrtraverse und untere Traverse, Motor, Steuerung,
+  Software, Handbedienung; Zubehör Kraftmesszelle, Spannzeug, Dehnungsmessgerät
+  (Extensometer), Schutztür). Proben: Rundprobe mit Gewindeköpfen, Flachprobe mit
+  Schulterköpfen; die Messlänge $L_0$ liegt im Prüfbereich; Proportionalstäbe. **Ablauf** zum
+  Ordnen: Probe auf Schäden prüfen → einspannen → Extensometer ansetzen → Traverse fährt
+  gleichmäßig, Kraftmesszelle misst $F$, Extensometer misst $\Delta L$ → auswerten. Die Probe
+  dehnt sich erst elastisch, dann bleibend, schnürt ein und bricht.
+- **Warum Spannung und Dehnung statt Kraft und Weg**: doppelter Querschnitt gibt doppelte
+  Kraft bei gleicher Verlängerung, doppelte Länge gleiche Kraft bei doppelter Verlängerung;
+  nach dem Umrechnen bleibt dieselbe σ-ε-Kurve, die Werkstoffe werden vergleichbar. Die
+  technische Kurve ist die Kraft-Verlängerungs-Kurve in anderem Maßstab.
 - **Kennwerte entlang der Kurve** (mit ausgeprägter Streckgrenze): Hookesche Gerade (E),
   $R_{eH}$, $R_{eL}$ (Lüdersbereich), Verfestigung, $R_m$ und $A_g$ (danach Einschnürung),
-  Bruch mit $A$. Ohne ausgeprägte Streckgrenze: $R_{p0,2}$ über die Parallele bei 0,2 %
-  bleibender Dehnung. $A_{gt}$, $A_t$ sind Gesamtdehnungen (mit elastischem Anteil), $A_g$, $A$
-  bleibende. Nennspannung fällt nach $R_m$, wahre Spannung steigt bis zum Bruch.
+  Bruch mit $A$ (Index des Proportionalstabs: $A_5$, $A_{10}$). Ohne ausgeprägte Streckgrenze:
+  $R_{p0,2}$ über die Parallele bei 0,2 % bleibender Dehnung. **Rückfederungsgeraden**: Die
+  Entlastung verläuft parallel zur Hookeschen Geraden, ihr Schnitt mit der ε-Achse gibt die
+  bleibende Dehnung. $A_{gt}$, $A_t$ sind Gesamtdehnungen (mit elastischem Anteil), $A_g$, $A$
+  bleibende. Die Nennspannung fällt nach $R_m$, weil der Querschnitt in der Einschnürung
+  kleiner wird (nicht weil der Werkstoff schwächer wird); die wahre Spannung steigt bis zum
+  Bruch.
+- **E-Modul**: höheres $E$ heißt bei gleicher Dehnung mehr Spannung, bei gleicher Spannung
+  weniger Dehnung; $E$ bestimmt die Rückfederung beim Umformen (Ergänzung: Aluminium federt bei
+  gleicher Spannung etwa dreimal so stark zurück wie Stahl). Reihenfolge Diamant > Wolfram >
+  Eisen ≈ Stahl > Aluminium > Blei (freie Tabellen).
 - Werkstoffklassen im Diagramm: Keramik steil und spröde, Metall mittel mit Fließen,
   Thermoplast flach mit sehr großer Dehnung. E: Keramik > Metall > Kunststoff, Bruchdehnung
-  umgekehrt.
-- Streckgrenzenverhältnis (klein = gut umformbar), Festigkeitsklassen von Schrauben „x.y“,
-  Brucheinschnürung $Z$ (groß = zäh).
-- **Härte**: Widerstand gegen Eindringen; Brinell (Hartmetallkugel HBW, gemessen wird der
-  Durchmesser des Eindrucks), Vickers, Rockwell (Teil 2).
+  umgekehrt (steif heißt nicht zäh). Zugfestigkeit von Keramik und Metall in derselben
+  Größenordnung (Bereiche überlappen, nicht als Reihenfolge fragen), Kunststoff etwa eine
+  Zehnerpotenz darunter.
+- Streckgrenzenverhältnis $R_{eH}/R_m$ bzw. $R_{p0,2}/R_m$ (klein = gut umformbar),
+  Festigkeitsklassen von Schrauben „x.y“ (Verhältnis = y/10), Brucheinschnürung $Z$ in %
+  (groß = zäh).
+- **Härte**: Widerstand gegen Eindringen; ein Eindringkörper wird mit definierter Last
+  eingedrückt (Kraft elektromotorisch oder über Hebel, höhenverstellbarer Probentisch);
+  Brinell (Hartmetallkugel HBW, $D$ zwischen 1 und 10 mm, gemessen wird der Durchmesser $d$
+  nach der Entlastung), Vickers, Rockwell (Teil 2).
 
-**Formeln**: $\rho = m/V$; $\Delta l = l_0\,\alpha\,\Delta T$; $R = \rho_{el}\,l/A$,
-Leitfähigkeit $= 1/\rho_{el}$; $\lambda = L\,T\,\sigma_{el}$ (nur Metalle, T in K);
-$Q = \lambda\,A\,\frac{\Delta T}{\Delta x}\,t$; $\sigma = F/S_0$; $\varepsilon = \Delta l/l_0$;
-$\sigma = E\,\varepsilon$; $L_0 = 5\,d_0$ bzw. $10\,d_0$ oder $5{,}65\sqrt{S_0}$ bzw.
-$11{,}3\sqrt{S_0}$; wahre Spannung $F/S$; Schraube x.y: $R_m = 100\,x$, $R_e = 10\,x\,y$ (N/mm²);
-$Z = (S_0 - S_u)/S_0$. Ergänzend (Standard): $S_0 = \pi d_0^2/4$, $A = (L_u - L_0)/L_0$.
+**Formeln**: $\rho = m/V$; $\Delta l = l_0\,\alpha\,\Delta T$, $l_1 = l_0\,(1 + \alpha\,\Delta T)$;
+$R = \rho_{el}\,l/A$, Leitfähigkeit $= 1/\rho_{el}$; $\lambda = L\,T\,\sigma_{el}$ (nur Metalle,
+T in K); $Q = \lambda\,A\,\frac{\Delta T}{\Delta x}\,t$; $\sigma = F/S_0$; $\varepsilon = \Delta l/l_0$;
+$\sigma = E\,\varepsilon$, $\Delta l = \frac{F\,l_0}{S_0\,E}$; $L_0 = 5\,d_0$ bzw. $10\,d_0$ oder
+$5{,}65\sqrt{S_0}$ bzw. $11{,}3\sqrt{S_0}$ (für Rundproben gleich, für Flachproben nur die
+Form mit $\sqrt{S_0}$, $S_0 = a_0\,b_0$); wahre Spannung $F/S$; Schraube x.y: $R_m = 100\,x$,
+$R_e = 10\,x\,y$ (N/mm²); $Z = (S_0 - S_u)/S_0 \cdot 100\,\%$. Einheiten:
+$[\sigma_{el}] = \text{S/m} = 1/(\Omega\,\text{m})$, $1\ \Omega\,\text{mm}^2/\text{m} = 10^{-6}\ \Omega\,\text{m}$,
+$[\lambda] = \text{W}/(\text{m}\,\text{K})$, $[Q] = \text{J} = \text{W}\,\text{s}$,
+$1\ \text{GPa} = 10^3\ \text{MPa} = 10^3\ \text{N/mm}^2$. Ergänzend (Standard):
+$S_0 = \pi d_0^2/4$, $A = (L_u - L_0)/L_0$, $A = A_t - \sigma/E$ (bleibende aus gesamter
+Dehnung).
 
 **Rechenschemata** (je mit Fallen als falsche Optionen)
 1. Masse und Gewichtsersparnis beim Werkstoffwechsel ($m = \rho V$, Ersparnis in % bezogen
    auf den Ausgangswerkstoff). Fallen: falsche Bezugsgröße, m³ und cm³.
 2. Wärmeausdehnung bei zwei Temperaturen, Gesamtspanne. Fallen: Vorzeichen im Winter,
-   Temperatur statt Differenz, 273 addiert, $10^{-6}$ vergessen, Ergebnis in m statt mm.
+   Temperatur statt Differenz, 273 addiert, $10^{-6}$ vergessen, Ergebnis in m statt mm, nur
+   $\Delta l$ statt neuer Länge angegeben (oder umgekehrt).
 3. Leiter mit gleichem Widerstand aus anderem Werkstoff: Querschnitt, dann Masse, dann
    Leichtbaupotenzial. Fallen: Dichte und spezifischen Widerstand verwechselt (beide $\rho$),
-   Verhältnis umgedreht, Länge eingerechnet.
+   Verhältnis umgedreht, Länge eingerechnet, Faktor statt Änderung angegeben (150 % statt
+   +50 %), Ersparnis auf den neuen Werkstoff bezogen.
 4. Wärmeverlust durch eine Wand. Fallen: cm, h statt s, Absoluttemperatur statt Differenz.
 5. Wiedemann-Franz. Fallen: °C statt K, Einheit $\Omega\,\text{mm}^2/\text{m}$ nicht
-   umgerechnet, auf Nichtmetalle angewandt.
+   umgerechnet, auf Nichtmetalle angewandt. Nur mit Cu, Al, Mg (oder Ag, Au) und Toleranz
+   (siehe Unklar).
 6. Spannung, Dehnung, Hooke. Fallen: $\pi d^2$ ohne /4, Radius und Durchmesser, E in GPa,
    ε in %, kN.
 7. Kennwerte aus Kraft-Verlängerungs-Werten ($S_0$, $R_e$, $R_m$, $R_{p0,2}$, $A$, $Z$,
    Verhältnis). Fallen: Gesamt- statt bleibender Dehnung, $R_m$ durch $S_u$ geteilt, 0,2 statt
-   0,002.
-8. Messlänge des Proportionalstabs. 9. Schraubenklasse lesen und rückwärts bestimmen.
+   0,002, $R_{eL}$ statt $R_{eH}$ im Verhältnis, $Z$ nicht in %.
+8. Messlänge des Proportionalstabs (Fallen: bei Flachproben 5 · Breite statt
+   $5{,}65\sqrt{a_0 b_0}$; $\sqrt{d_0}$ statt $d_0$). 9. Schraubenklasse lesen und rückwärts
+   bestimmen.
 10. Zwei Kurven vergleichen: fester (höheres Maximum), steifer (steilere Gerade), besser
     umformbar (mehr Bruchdehnung, kleineres Streckgrenzenverhältnis), zäher (mehr Fläche).
+11. Gleiches Volumen: Massenverhältnis = Dichteverhältnis; schwimmt oder sinkt (Vergleich mit
+    1 g/cm³).
+12. Kraft-Verlängerung umrechnen: k-facher Querschnitt → k-fache Kraft, k-fache Länge →
+    k-fache Verlängerung (Falle: vertauscht; nur bis $R_m$ fragen).
+13. Bleibende Dehnung aus der Gesamtdehnung, $A = A_t - \sigma/E$ (Fallen: E in GPa, Prozent
+    gegen Zahl). 14. Gleiche Last, anderer Werkstoff: $\Delta l \propto 1/E$.
 
-**Aufgaben auf den Folien** (ohne Lösung): Masse und Ersparnis, Wärmeausdehnung, Leiterwechsel
-in zwei Stufen, Wärmeverlust, zwei Kurven vergleichen; dazu Bildfragen (was schwimmt, was
-dehnt sich am stärksten, was isoliert, worauf schmilzt Eis am schnellsten).
+**Aufgaben auf den Folien** (ohne Lösung): Masse und Ersparnis (Folie 11), Wärmeausdehnung
+(Folie 14), Leiterwechsel in zwei Stufen (Folie 17), Wärmeverlust (Folie 20), zwei Kurven
+vergleichen (Folie 33); dazu Bildfragen (was schwimmt, was dehnt sich am stärksten, was
+isoliert, worauf schmilzt Eis am schnellsten) und die Frage, wie vergleichbar Ergebnisse
+verschieden großer Proben sind (Folie 27). Weitere Aufgabenarten mit eigenen Bildern:
+Fertigungsbild → Eigenschaft (Gießen, Zerspanen, Umformen, Schweißen); Bild →
+chemisch-technologische Eigenschaft; Bruchbild spröde oder verformt; Zahnrad: was braucht der
+Rand, was der Kern; warum verwerfen sich Gleise, warum hängt eine Freileitung bei Wärme tiefer;
+Teile der Zugprüfmaschine ihrer Aufgabe zuordnen; Ablauf des Zugversuchs ordnen.
 
-**Denkfehler**: Härte = Festigkeit; Zähigkeit = Härte; Umformbarkeit unter „mechanisch“;
-bleibende Verformung beginne mit der Einschnürung; Einschnürung beginne bei $R_e$; $R_m$ sei
-die Spannung beim Bruch; $R_{eL}$ über $R_{eH}$; $R_{p0,2}$ als Gesamtdehnung; Kraft-Weg-Kurve
-sei werkstoffeigen; hoher E heiße mehr Dehnung; E = Festigkeit; großes
-Streckgrenzenverhältnis = gut umformbar; 8.8 heiße $R_e$ = 880; großes Z = spröde; Brinell
-messe die Tiefe; gute elektrische = schlechte Wärmeleitung.
+**Denkfehler**: Härte = Festigkeit; Zähigkeit = Härte; steif = zäh (Gegenbeispiel Keramik);
+Festigkeit meine nur die Bruchspannung; ein Bauteil sei entweder hart oder zäh; Umformbarkeit
+unter „mechanisch“; bleibende Verformung beginne mit der Einschnürung; Einschnürung beginne bei
+$R_e$; $R_m$ sei die Spannung beim Bruch; die Kurve falle nach $R_m$, weil der Werkstoff
+schwächer wird; $R_{eL}$ über $R_{eH}$; $R_{p0,2}$ als Gesamtdehnung; Kraft-Weg-Kurve sei
+werkstoffeigen; doppelte Probenlänge ergebe doppelte Kraft; hoher E heiße mehr Dehnung; E =
+Festigkeit; großes Streckgrenzenverhältnis = gut umformbar; 8.8 heiße $R_e$ = 880; großes Z =
+spröde; Sprödbruch mit großer Einschnürung; Brinell messe die Tiefe; gute elektrische =
+schlechte Wärmeleitung; alle Kunststoffe schwimmen; ein Aluminiumleiter brauche weniger
+Querschnitt als Kupfer; Edelstahl leite Wärme wie Eisen.
 
 **Bilder**: σ-ε-Kurve aus Parametern (mit und ohne ausgeprägte Streckgrenze, Kennwerte
-antippen, 0,2-%-Parallele), drei Werkstoffklassen in einem Diagramm, zwei zufällige Kurven A
-und B zum Vergleichen, Kraft-Weg für verschiedene Probengrößen gegen eine σ-ε-Kurve, Nenn-
-gegen wahre Spannung, Skizzen (Probe, Stab, Leiter, Wand, Brinell-Kugel), Kennwert-Balken
-(spezifischer Widerstand logarithmisch), Querschnitt vor und nach dem Bruch.
+antippen, 0,2-%-Parallele, Rückfederungsgeraden, Bereiche elastisch / gleichmäßige Dehnung /
+Einschnürung), drei Werkstoffklassen in einem Diagramm, zwei zufällige Kurven A und B zum
+Vergleichen, Kraft-Weg für verschiedene Probengrößen gegen eine σ-ε-Kurve, Nenn- gegen wahre
+Spannung, Skizzen (Probe rund und flach mit $L_0$, $d_0$, $a_0$, $b_0$; Stab mit
+$l_1 = l_0 + \Delta l$; Leiter; Wand; Brinell-Kugel), Zugprüfmaschine schematisch zum
+Beschriften, Sprödbruch und Verformungsbruch, Bauteil mit hartem Rand und zähem Kern,
+Freileitung mit wachsendem Durchhang (Animation auf Knopfdruck), Wasserbecken mit Würfeln,
+Kennwert-Balken (spezifischer Widerstand logarithmisch), Querschnitt vor und nach dem Bruch.
 
 **Unklar**: Folie 35 heißt „Bruchzähigkeit“, gemeint ist Brucheinschnürung (in der App so
 nennen). Folie 26 sagt, bleibende Verformung beginne mit der Einschnürung, Folie 28 richtig
-bei der Streckgrenze (App folgt Folie 28). Doppelte Zeichen ρ und σ (App: $\rho_{el}$ und
-$\kappa$ oder ähnlich; Verwechslung taugt als Fehleroption). Einige Tabellenwerte weichen
-von freien Tabellen ab (spezifischer Widerstand von PP, Ti, Fe; λ von Al₂O₃): App nimmt
-Werte aus einem freien Tabellenwerk. Lorenz-Zahl fehlt (Tabellenwert etwa
-$2{,}44 \cdot 10^{-8}\,\text{W}\Omega/\text{K}^2$). HBS ist nach geltender Norm veraltet.
+bei der Streckgrenze (App folgt Folie 28). Doppelte Zeichen: ρ (Dichte und spezifischer
+Widerstand), σ (Spannung und Leitfähigkeit), A (Querschnitt und Bruchdehnung), L (Lorenz-Zahl
+und Messlänge); App: $\rho_{el}$, $\kappa$ oder ähnlich, im Zugversuch immer $S_0$ bzw. $S$
+für den Querschnitt; Verwechslungen taugen als Fehleroption. Folie 16 setzt S/m und
+m/(Ω·mm²) gleich; die Dimension stimmt, aber $1\ \text{m}/(\Omega\,\text{mm}^2) = 10^6\ \text{S/m}$
+(App nennt den Faktor; taugt als Falle). Folie 13 beschriftet beim Erwärmen den kürzeren Stab
+mit $l_1$ (passt zum Abkühlen); Folie 23 zeichnet richtig, die App zeichnet eindeutig. Einige
+Tabellenwerte weichen von freien Tabellen ab (spezifischer Widerstand von PP, Ti, Fe; λ von
+Al₂O₃ und PE): App nimmt Werte aus einem freien Tabellenwerk; mit den Folienwerten liefert
+Wiedemann-Franz für Fe und Ti nur etwa 60 % bzw. 40 % der Tabellen-λ, deshalb nur Cu, Al, Mg.
+Edelstahl leitet Wärme viel schlechter als Eisen (freie Tabellen etwa 15 W/(m·K)); eigener
+Tabellenwert. Lorenz-Zahl fehlt auf den Folien (Lehrbuch: etwa
+$2{,}44 \cdot 10^{-8}\ \text{V}^2/\text{K}^2$). Folie 27 zeigt die doppelte Verlängerung der
+doppelt langen Probe bis zum Bruch; streng gilt das nur bis zur Gleichmaßdehnung (die
+Einschnürung ist örtlich, Ergänzung: deshalb $A_5 > A_{10}$). HBS ist nach geltender Norm
+veraltet.
 
 ### Teil 2 (Folien 38 bis 74), Aufgabenblatt und Vertiefung Kerbschlagbiegeversuch
 
+Höchstes Gewicht hat **Kerbschlag rückwärts** (auf dem Aufgabenblatt ausdrücklich „Beispiel
+für eine Prüfungsaufgabe“, mit eigenem Vertiefungsdokument und drei Lösungswegen). Dann die
+Folienaufgaben 43, 45 und 55 und die Zusammenfassung auf Folie 73 (was jedes Verfahren misst
+und wofür es da ist). Weniger Gewicht: als „Einschub“ markierte Teile (Nanoindenter, Folien 46
+bis 48; die ganze zerstörungsfreie Prüfung, Folien 63 bis 72), Herstellerfolien zur CT und
+Forschungsbeispiele.
+
 **Inhalte**
-- **Härteprüfung**: Wert ohne Einheit, vor dem Kurzzeichen geschrieben (z. B. „250 HV 10“).
-  Brinell: Hartmetallkugel, gemessen der mittlere Eindruckdurchmesser, Härte = Kraft durch
-  Kalottenfläche; gut für weiche und ungleichmäßige Werkstoffe, nicht für harte (Kugel
-  verformt sich). Vickers: Diamantpyramide 136°, mittlere Diagonale; universell, braucht gute
-  Oberfläche. Rockwell C: Diamantkegel 120°, Vorlast → Hauptlast → zurück auf Vorlast,
-  gemessen die **bleibende** Tiefe; für harte Werkstoffe, leicht zu automatisieren; zu weich
-  → Kugelverfahren. Größenordnungen von weichem Baustahl bis Keramik. HB ≈ HV bis etwa 400;
-  $R_m \approx (3{,}2 \dots 3{,}4) \cdot \text{HB}$ (nur unlegierte Stähle). Vorteile gegenüber dem
-  Zugversuch: schnell, billig, fast zerstörungsfrei, am Bauteil, örtlich.
-- **Kerbschlagbiegeversuch**: Schadensfälle (Sprödbruch bei Kälte, geschweißte Schiffe,
-  geborstener Turbinenläufer). Tiefe Temperatur, Kerbe und schnelle Belastung fördern den
-  Sprödbruch und verschieben den Übergang zu höheren Temperaturen. Ablauf mit Pendel und
-  Schleppzeiger; Kerbe zeigt vom Hammer weg. Normprobe mit V-Kerbe, Restquerschnitt unter der
-  Kerbe. Kerbschlagarbeit K in J, Kerbschlagzähigkeit KC = K/S in J/cm². **Tieflage**
-  (spröde, glatte glänzende Fläche), **Übergangsbereich** (ein Bereich, kein Punkt), **Hochlage**
-  (zäh, faserig). krz-Metalle (Baustahl) haben den Steilabfall, kfz (Cu, Al, austenitischer
-  Stahl) nicht.
-- **Dauerschwingversuch**: Schadensfall Radreifen. Gewaltbruch rau; Dauerbruch mit Anriss,
-  Dauerbruchfläche mit Rastlinien und rauer Restbruchfläche. Kenngrößen $\sigma_o$, $\sigma_u$,
-  $\sigma_m$, $\sigma_a$, $\Delta\sigma$, $R$; Druckschwell-, Wechsel-, Zugschwellbereich
-  (reine Wechsel $R = -1$, reine Zugschwell $R = 0$). **Wöhlerkurve** (N logarithmisch):
-  Kurzzeit-, Zeit-, Dauerfestigkeit.
-- **Zerstörungsfreie Prüfung**: Sicht (Oberfläche, prüferabhängig), Farbeindring (nur offene
-  Fehler, sechs Schritte), Magnetpulver (nur ferromagnetisch), Wirbelstrom (nur leitend, wenig
-  tief), Ultraschall (Volumen; Impuls-Echo gibt die Tiefe, Durchschallung nicht), Röntgen und CT
-  (Volumen, echtes Bild, teuer). Zusammenfassung: zerstörend → Kennwerte an Proben,
-  zerstörungsfrei → Bauteile; Oberfläche gegen Volumen.
+- **Härteprüfung**: Wert ohne Einheit, vor dem Kurzzeichen geschrieben. Kurzzeichen mit
+  Prüfbedingungen: Brinell „Wert HBW D/F/t“ (D Kugeldurchmesser in mm, F Prüfkraft in kp, t
+  Einwirkdauer in s; W für die Hartmetallkugel), Vickers „Wert HV F/t“.
+  - Brinell: Hartmetallkugel, gemessen werden zwei senkrechte Eindruckdurchmesser, deren
+    Mittelwert $d$; Härte = Kraft durch Kalottenfläche; gut für weiche und ungleichmäßige
+    Werkstoffe (großer Eindruck mittelt), nicht für harte (Kugel verformt sich).
+  - Vickers: Diamantpyramide 136°, Mittelwert der zwei Diagonalen; universell (bis Hartmetall
+    und Keramik), braucht gute Oberfläche (optisches Ausmessen).
+  - Rockwell C: Diamantkegel 120° mit gerundeter Spitze; Vorlast (legt die Bezugsebene fest,
+    verringert den Einfluss der Oberflächengüte) → Zusatzlast → zurück auf Vorlast (der
+    elastische Anteil federt zurück und zählt nicht mit); gemessen die **bleibende** Tiefe $e$;
+    Kräfte bei HRC 10 kp Vorkraft plus 140 kp Zusatzkraft, zusammen 150 kp (98 N bzw. 1471 N,
+    Norm, frei zugänglich); Unterverfahren A bis T, wichtig auch B mit Kugel für weichere
+    Werkstoffe. Für harte Werkstoffe, leicht zu automatisieren (Tiefe wird direkt gemessen,
+    kein optisches Ausmessen); zu weich → Kugelverfahren; bei sehr spröden Werkstoffen reißt
+    die Probe.
+  - Grenzen (Folie 42): Brinell nicht für gehärteten Stahl, Hartmetall, Keramik; HRC nicht für
+    weichen Baustahl und nicht für Hartmetall oder Keramik; nur Vickers deckt alles ab.
+    Größenordnungen: weicher Baustahl etwa 100 HB ≈ 100 HV, vergüteter Stahl etwa 300 HV ≈ 30
+    HRC, gehärteter Stahl etwa 800 HV ≈ 64 HRC, Hartmetall etwa 1800 HV, Keramik etwa 2500 HV
+    (HV/HRC-Paare passen zu frei zugänglichen Umwertungstabellen; Hartmetall und Keramik nur
+    Größenordnung).
+  - HB ≈ HV bis etwa 400; $R_m \approx (3{,}2 \dots 3{,}4) \cdot \text{HB}$ bzw. HV.
+  - Die Härteprüfung zählt zu den **zerstörenden** Verfahren (bleibender Eindruck, Folie 73);
+    das Bauteil ist aber meist weiter nutzbar. Vorteile gegenüber dem Zugversuch (eigene
+    Antwort auf Folie 45a): schnell, günstig, am Bauteil, kleine Probe, örtlich (Härteverläufe,
+    Schichten).
+  - Forschungsbeispiel Nanoindentation (wenig Gewicht): aufgeschweißte Schichten; Vickers für
+    größere Bereiche, Nanoindenter (Kräfte im mN-Bereich, dreiseitige Pyramide) für sehr kleine;
+    Ergebnis Härtekarte oder Härteverlauf von der Schicht in den Grundwerkstoff; Härte dort in
+    GPa. Regel: Der Eindruck muss klein gegen den geprüften Bereich sein (dünne Schicht →
+    kleine Last).
+- **Kerbschlagbiegeversuch**: Schadensfälle als Ursache und Wirkung: Turbinenläufer
+  (Werkstoff und Wärmebehandlung zusammen, im Fehlerbaum Anlassversprödung → Riss läuft
+  spröde, Scheibe birst, Welle bricht; der Fehlerbaum mit ODER-Verknüpfungen dient als
+  Denkwerkzeug), geschweißte Frachter im Zweiten Weltkrieg (schlechter Stahl plus Schweißen →
+  Sprödbruch bei Kälte, Schiffe brachen ohne Vorwarnung). **Tiefe Temperatur macht spröde;
+  Kerbe und schnelle Belastung verschieben den Spröd-zäh-Übergang zu höheren Temperaturen**
+  (Folie 51, gezeigt an der Bruchdehnung eines Baustahls im Zugversuch; $R_m$ und $R_{eH}$
+  steigen zu tiefen Temperaturen). Kerbe und Schlag zusammen sind der ungünstigste Fall und
+  zeigen die Sprödbruchneigung am deutlichsten. Ablauf: Hammer hochstellen, Probe an die
+  Widerlager (Kerbe zeigt vom Hammer weg), Schleppzeiger auf null, auslösen (etwa 5 m/s), Probe
+  bricht oder wird bei zähem Werkstoff stark verformt durch die Widerlager gezogen, K am
+  Schleppzeiger ablesen. Normprobe (frei zugänglich, ISO 148-1): 55 mm lang, 10 mm × 10 mm,
+  V-Kerbe 2 mm tief, 45°, Radius 0,25 mm; Restquerschnitt 10 mm × 8 mm = 80 mm² = 0,8 cm².
+  Kerbschlagarbeit K bzw. KV in J (ältere Schreibweise $A_v$, $A_{KV}$); $KC = K/S$ in J/cm²
+  heißt Kerbschlagzähigkeit oder **spezifische Kerbschlagarbeit** (S = Querschnitt an der
+  Kerbe vor dem Versuch). **Tieflage** (wenig Energie, kaum plastische Verformung, schlagartig,
+  Riss läuft schnell, Bruchfläche glatt und kristallin), **Übergangsbereich** (ein Bereich,
+  kein Punkt; K steigt steil, Mischbruch, stark temperaturabhängig, größte Unsicherheit im
+  Betrieb), **Hochlage** (viel Energie, starke Verformung, Riss läuft langsam, rau und
+  faserig). krz-Metalle (Baustahl) haben den Steilabfall, kfz (Cu, Al, austenitischer Stahl)
+  nicht; die kfz-Kurven liegen waagerecht auf verschiedener Höhe, teils unter der Hochlage
+  mancher krz-Stähle; krz-Stähle unterscheiden sich in Lage des Steilabfalls und Höhe der
+  Hochlage (Folie 57).
+- **Dauerschwingversuch** (= Ermüdungsversuch = Schwingfestigkeitsprüfung): Schadensfall
+  Radreifen (Dauerfestigkeit reichte nicht, Riss wuchs, Bruch, Entgleisung). Gewaltbruch ganz
+  rau; Dauerbruch mit Anriss (meist an einer Kerbe an der Oberfläche), schrittweise
+  gewachsener Dauerbruchfläche mit Rastlinien (markieren Änderungen im Risswachstum, z. B.
+  Lastpausen) und rauer Restbruchfläche (Restquerschnitt bricht zuletzt schlagartig).
+  Ablauf: mehrere Normproben mit festgelegter Form und Oberfläche → einspannen →
+  Beanspruchungsart wählen (Zug/Druck, Biegung, Torsion) → schwingend belasten und
+  Lastwechsel zählen → Ende bei Bruch oder nach der vorgegebenen Zahl ohne Bruch. Kenngrößen
+  $\sigma_o$, $\sigma_u$, $\sigma_m$, $\sigma_a$, $\Delta\sigma$, $R$ (Lastspiel = Schwingspiel
+  = Lastwechsel). Bereiche: Druckschwell ($\sigma_u < \sigma_o \le 0$, $R > 1$; rein bei
+  $\sigma_o = 0$, dort $R$ nicht definiert), Wechsel ($\sigma_u < 0 < \sigma_o$, $R < 0$; rein bei
+  $\sigma_m = 0$, $R = -1$), Zugschwell ($0 \le \sigma_u < \sigma_o$, $0 \le R < 1$; rein bei
+  $\sigma_u = 0$, $R = 0$); ruhende Last $R = 1$ (R-Bereiche selbst hergeleitet).
+  **Wöhlerkurve**: senkrecht die Spannungsamplitude $\sigma_a$, waagerecht N logarithmisch;
+  bei N = 1 auf Höhe der Zugfestigkeit, Kurzzeit-, Zeit-, Dauerfestigkeit (Grenzen im Bild
+  etwa $10^3$ und $10^6$; andere Quellen nennen andere Werte); unter der Dauerfestigkeit kein
+  Bruch; je Probe eine feste Amplitude, viele Proben ergeben die Kurve; $\sigma_{10^6}$ =
+  ertragbare Amplitude für $10^6$ Lastwechsel.
+- **Zerstörungsfreie Prüfung**:
+
+  | Verfahren | findet | Vorteile | Nachteile |
+  | --- | --- | --- | --- |
+  | Sicht | Risse, Verformungen | einfach, schnell, günstig | prüferabhängig, nur Oberfläche |
+  | Farbeindring | zur Oberfläche offene Fehler | empfindlich, viele Werkstoffe | nur offene Fehler |
+  | Magnetpulver | Risse, Poren an und dicht unter der Oberfläche | schnell, zuverlässig | nur ferromagnetisch |
+  | Wirbelstrom | Risse, Änderung der Leitfähigkeit | berührungslos, schnell | nur leitend, geringe Tiefe |
+  | Ultraschall | Einschlüsse, Delaminationen, Lunker | ganzes Volumen, große Tiefe | Auswertung schwierig, aufwendig |
+  | Röntgen 2D und 3D (CT) | Poren, Lunker, Einschlüsse | echtes Bild, Volumen | aufwendig, teuer |
+
+  Farbeindring in fünf Schritten (das erste von sechs Bildern ist nur der verschmutzte
+  Ausgangszustand): reinigen → Eindringmittel → abspülen → Entwickler → Anzeige begutachten.
+  Ultraschall-Anzeige: waagerecht Laufzeit, senkrecht Echohöhe; Impuls-Echo (ein Prüfkopf):
+  Sendeimpuls, Rückwandecho(s); ein Fehlerecho liegt dazwischen, das Rückwandecho wird kleiner
+  oder verschwindet, aus der Laufzeit folgt die Tiefe; Durchschallung (Sender und Empfänger
+  gegenüber, Zugang von beiden Seiten nötig): ein Fehler schwächt oder löscht das Signal, keine
+  Tiefe. Ultraschall-Flächenbild bei Faserverbund (Forschungsbeispiel): Draufsicht, Farbe =
+  Echohöhe, Schaden als Fleck, wächst mit jeder Laststufe (zerstörend und zerstörungsfrei
+  kombiniert). **CT**: Röntgenquelle → kegelförmiger Strahl → Werkstück auf Drehtisch →
+  Detektor; viele Bilder aus verschiedenen Winkeln werden zu einem 3D-Volumen aus Voxeln;
+  Auswertungen Wandstärke, Soll-Ist-Vergleich, Poren und Lunker, Zusammenbau, Faserverlauf;
+  Vorteile keine Verformung durch Einspannen, innere Strukturen messbar, automatisierbar.
+  Zusammenfassung (Folie 73): zerstörend (Zug, Härte, Kerbschlag, Ermüdung) → Kennwerte an
+  Proben; zerstörungsfrei → Bauteile und Fertigung; Sicht, Farbeindring, Magnetpulver,
+  Wirbelstrom oberflächennah, Ultraschall und Röntgen im Volumen; Vor- und Nachteile
+  entscheiden den Einsatzort (Forschung und Entwicklung, fertigungsnah, in der Linie).
 
 **Formeln**: $\text{HB} = \frac{F}{\pi D (D - \sqrt{D^2 - d^2})/2}$ (F in kp, heute
-$0{,}102 \cdot F$ in N); $\text{HV} = \frac{F}{d^2/(2\cos 22°)} \approx 1{,}8544\,F/d^2$;
-$\text{HRC} = (0{,}2 - e) \cdot 500$ (e in mm); $K = m\,g\,(h_1 - h_2)$, $KC = K/S$;
-$\sigma_a = (\sigma_o - \sigma_u)/2$, $\sigma_m = (\sigma_o + \sigma_u)/2$,
-$\Delta\sigma = 2\sigma_a$, $R = \sigma_u/\sigma_o$; 1 kp ≈ 9,81 N.
+$0{,}102 \cdot F$ in N); $\text{HV} = \frac{F}{d^2/(2\cos 22°)} \approx 1{,}8544\,F/d^2$ (F in
+kp) bzw. $\approx 0{,}1891\,F/d^2$ (F in N), d in mm; $\text{HRC} = (0{,}2 - e) \cdot 500 =
+100 - e/0{,}002\ \text{mm}$ (e in mm); $R_m \approx (3{,}2 \dots 3{,}4) \cdot$ HB bzw. HV in
+N/mm²; $K = m\,g\,(h_1 - h_2)$, $KC = K/S$; $\sigma_a = (\sigma_o - \sigma_u)/2$,
+$\sigma_m = (\sigma_o + \sigma_u)/2$, $\Delta\sigma = 2\sigma_a$, $R = \sigma_u/\sigma_o$;
+1 kp = 9,80665 N (Folien gerundet 9,807 N). Ultraschall-Tiefe (eigene Herleitung):
+$z = d \cdot t_F / t_R$.
 
 **Rechenschemata**
 1. Brinell (Fallen: N statt kp, d und D vertauscht, „/2“ vergessen, ebene Kreisfläche).
 2. Vickers (Fallen: Bogenmaß statt Grad, cos 68°, Quadrat vergessen, nur eine Diagonale, µm).
 3. Rockwell C mit Plausibilität (negativer Wert → zu weich; Fallen: Tiefe unter Last, µm).
+   Für Rechenaufgaben $e$ etwa zwischen 0,06 und 0,16 mm wählen (ergibt den üblichen Bereich
+   von etwa 20 bis 70 HRC); Werte unter 20 nur in Deutungsaufgaben (zu weich → HRB oder
+   Brinell).
 4. $R_m$ aus der Härte als Bereich (Fallen: Einheit, falscher Werkstoff, geteilt statt mal).
 5. Kerbschlag vorwärts: $\Delta h$, K, Querschnitt unter der Kerbe, mm² in cm², KC.
-6. **Kerbschlag rückwärts, $h_2$ gesucht** (ausdrücklich als Beispiel für eine
-   Prüfungsaufgabe bezeichnet, mit Musterlösung in **drei Wegen**: einsetzen und umstellen;
-   erst allgemein umstellen; erst $\Delta h$, dann $h_2 = h_1 - \Delta h$, als sicherster Weg
-   empfohlen). Fallen: voller Querschnitt statt Restquerschnitt, 80 mm² als 8 cm², nicht
-   umgerechnet, $\Delta h$ falsch herum, $\Delta h$ als Endergebnis, $g$ vergessen, Klammer
-   vergessen; zu früh gerundet. Plausibel: $0 \le h_2 < h_1$. Passt zum Umstellen (linear in
-   jeder Größe; auch S, m oder $h_1$ gesucht).
-7. Kenngrößen des Schwingspiels und Bereich (Fallen: Vorzeichen, $\sigma_a$ und $\Delta\sigma$,
-   $R$ umgedreht, Division durch null).
+6. **Kerbschlag rückwärts, $h_2$ gesucht** (Musterlösung in **drei Wegen**: einsetzen und
+   umstellen; erst allgemein umstellen; erst $\Delta h$, dann $h_2 = h_1 - \Delta h$, laut Quelle
+   „vermutlich sicherste Variante“, weil man $h_1$ und $h_2$ so kaum vertauscht; Weg 3 auch
+   überlegt: das Pendel steigt weniger hoch, als es startet → abziehen). Schritt 0:
+   Schreibweise übersetzen ($K_c = \frac{m\,g\,\Delta h}{A}$ ist dieselbe Formel wie
+   $KC = \frac{m\,g\,(h_1 - h_2)}{S}$). S wird **aus der Probenskizze abgelesen**: Resthöhe
+   unter der Kerbe mal Probenbreite. Einheiten mitführen: J/cm² · cm² = J, kg · m/s² = N,
+   J/N = m. Fallen: voller Querschnitt statt Restquerschnitt, Probenlänge statt Breite,
+   Kerbtiefe statt Resthöhe, 80 mm² als 8 cm², nicht umgerechnet, $\Delta h$ falsch herum,
+   $\Delta h$ als Endergebnis, $g$ vergessen, Klammer vergessen; zu früh gerundet. Plausibel:
+   $0 \le h_2 < h_1$ (mit dem vollen Querschnitt wird $h_2$ in der Musteraufgabe negativ, die
+   Prüfung deckt die Falle also auf). Die Musterlösung ist nachgerechnet und stimmt in allen
+   drei Wegen. Passt zum Umstellen: linear in $m$, $h_1$, $h_2$; $S$ steht im Nenner
+   ($S = m\,g\,(h_1 - h_2)/KC$, ebenfalls ein Schritt).
+7. Kenngrößen des Schwingspiels und Bereich aus Vorzeichen und $R$ (Fallen: Vorzeichen,
+   $\sigma_a$ und $\Delta\sigma$, $R$ umgedreht, Division durch null).
 8. Wöhlerkurve ablesen (Falle: logarithmische Achse linear gelesen).
+9. Härte-Kurzzeichen lesen und bilden (Falle: Reihenfolge D/F/t vertauscht, Wert hinter das
+   Kurzzeichen).
 
-**Aufgaben**: auf den Folien Begründen (warum Brinell weich, Vickers hart; was lässt sich
-automatisieren), HRC rechnen und negativen Wert deuten, Vorteile der Härteprüfung, $R_m$ aus
-Härte, Kerbschlagarbeit. Aufgabenblatt: Crashtest zweier Karosserien beurteilen (gemeint wohl
-Zähigkeit: Energie durch Verformung aufnehmen); **Prüfplan** für ein Bauteil (Eigenschaft →
-Verfahren mit Begründung, drei von fünf wählen; mehrere gute Antworten); Kerbschlag
-rückwärts mit Probenskizze.
+**Aufgaben**: auf den Folien Begründen (warum Brinell weich, Vickers hart; was lässt sich am
+leichtesten automatisieren, Folie 43a und b), HRC rechnen und einen negativen Wert deuten
+(Folie 43c und d), Vorteile der Härteprüfung und $R_m$ aus Härte (Folie 45), Kerbschlagarbeit
+(Folie 55). Aufgabenblatt:
+- **Crashtest** zweier Karosserien (eine mit zerrissenen Blechen und Bruchstücken, eine
+  gefaltet und gestaucht ohne Risse): günstiger ist die gefaltete, weil ein zäher Werkstoff die
+  Energie durch plastische Verformung aufnimmt und nicht splittert; Eigenschaft **Zähigkeit**
+  (Verformungsvermögen), gemessen im Kerbschlagbiegeversuch (Bild ohne Musterlösung, aber
+  eindeutig).
+- **Prüfplan** für ein Bauteil, dessen Lieferant richtigen Werkstoff, Festigkeit und
+  Fehlerfreiheit zusagt: richtiger Stahl → Metallografie (Gefüge, Wärmebehandlungszustand),
+  Härte als schneller Hinweis; Festigkeit → Zugversuch (direkt, zerstörend, nur an
+  Stichproben) oder Härte ($R_m$ abschätzen, am Bauteil); Fehlerfreiheit → Ultraschall
+  (Volumen, zerstörungsfrei, jedes Teil prüfbar); Zähigkeit → Kerbschlag (Stichprobe). Bei
+  „nur drei von fünf“: z. B. Ultraschall + Härte + Zugversuch oder Metallografie (jede Zusage
+  einmal abgedeckt). Mehrere Lösungen sind richtig; die App akzeptiert alle sinnvollen
+  Kombinationen.
+- Kerbschlag rückwärts mit Probenskizze (siehe Rechenschema 6).
+Weitere Aufgabenarten: Verfahren ordnen (Dauerschwingversuch, Farbeindring); Verfahren zu
+Werkstoff mit Ausschlussgrund (ferromagnetisch, leitend, zu weich, zu spröde); Schadensfall
+zu Ursache und passender Prüfung.
 
-**Denkfehler**: Härte in N/mm²; „HV 250“; Brinell für harte Werkstoffe; Vickers ohne gute
-Oberfläche; Vorlast misst die elastische Verformung mit; hohe Kerbschlagarbeit = spröde;
-Tieflage faserig; kfz mit Steilabfall; Kerbe verschiebt zu tieferen Temperaturen; Übergang
-als scharfer Punkt; Festigkeit sinkt bei Kälte; Kerbe zum Hammer; $R = 0$ ist reine
-Wechselbeanspruchung; Dauerfestigkeit = Zugfestigkeit; Rastlinien in der Restbruchfläche;
-Magnetpulver für Aluminium; Wirbelstrom für Kunststoff; Farbeindring für innere Fehler;
-Ultraschall nur Oberfläche; Durchschallung liefert die Tiefe; Härte als zerstörungsfrei.
+**Denkfehler**: Härte in N/mm² (gilt für HB, HV, HRC; beim Nanoindenter wird die Härte als
+Druck in GPa angegeben); „HV 250“; Reihenfolge D/F/t vertauscht; Brinell für harte Werkstoffe;
+Vickers ohne gute Oberfläche; Vorlast misst die elastische Verformung mit; hohe
+Kerbschlagarbeit = spröde; die Probe bricht immer vollständig; Tieflage faserig; im
+Übergangsbereich rein spröde; kfz mit Steilabfall; kfz hat bei jeder Temperatur die höhere
+Kerbschlagarbeit; Kerbe verschiebt zu tieferen Temperaturen; Übergang als scharfer Punkt;
+Festigkeit sinkt bei Kälte; Kerbe zum Hammer; $R = 0$ ist reine Wechselbeanspruchung;
+Wechselbereich heißt $\sigma_m = 0$; im Druckschwellbereich ist $R$ negativ; senkrechte Achse
+der Wöhlerkurve sei $\sigma_o$; N = 0 auf der logarithmischen Achse; Dauerfestigkeit =
+Zugfestigkeit; Dauerbruch beginnt im Kern; je Lastwechsel eine Rastlinie; Rastlinien in der
+Restbruchfläche; Restbruchfläche glatt; Magnetpulver für Aluminium; Wirbelstrom für
+Kunststoff oder mit Kontakt; Farbeindring für innere oder geschlossene Fehler; Sichtprüfung
+objektiv; Ultraschall nur Oberfläche; Durchschallung liefert die Tiefe oder braucht nur eine
+Seite; Härte als zerstörungsfrei; Ultraschall prüft die Festigkeit; Härte findet Lunker;
+Zugversuch an jedem Teil.
 
 **Bilder**: Härteverfahren als Skizze mit Schieberegler; Rockwell-Ablauf (Tiefe über Zeit);
-Band $R_m$ über HB; Normprobe mit markiertem Restquerschnitt und Pendel mit $h_1$, $h_2$;
-Kerbschlagarbeit über Temperatur aus einer tanh-Funktion (krz gegen kfz, Verschiebung durch
-Kerbe); Schwingspiel als Sinus mit allen Kenngrößen und Bereichsleiste; Wöhlerkurve mit drei
-Bereichen; Bruchflächen als Schema; Ultraschall-Anzeige (Impuls-Echo, Durchschallung);
-Tabellen der Härte- und der zerstörungsfreien Verfahren; Farbeindringprüfung als sechs
-Kärtchen.
+Band $R_m$ über HB; Härteverlauf über den Abstand zur Oberfläche; Normprobe mit markiertem
+Restquerschnitt und Pendel mit $h_1$, $h_2$; **zwei getrennte Bilder**: (a) Bruchdehnung eines
+Baustahls über der Temperatur, ungekerbt langsam, gekerbt langsam, gekerbt schnell (Abfall
+jeweils bei höherer Temperatur), (b) Kerbschlagarbeit über Temperatur aus einer tanh-Funktion
+(krz mit Steilabfall gegen kfz waagerecht); Schwingspiel als Sinus mit allen Kenngrößen und
+Bereichsleiste; Wöhlerkurve mit drei Bereichen; Bruchflächen als Schema; Ultraschall-Anzeige
+(Impuls-Echo, Durchschallung); CT-Aufbau zum Beschriften; Tabellen der Härte- und der
+zerstörungsfreien Verfahren; Farbeindringprüfung als Kärtchen zum Ordnen.
 
 **Unklar**: Folie 40 schreibt „D“ für die Diagonale. „S253“ ist wohl S235. Die Vertiefung
-verweist auf eine alte Foliennummer und lässt in einer Zeile die Klammer weg. Querschnitt
-heißt mal S, mal A; KC mal Kc. KC in J/cm² ist ältere Praxis (heutige Norm nur K in J): App
-folgt der Vorlesung mit Hinweis. Kraft in kp (Folien) oder N (Norm): beide zulassen. Wie man
-einen einzelnen Übergangswert festlegt, steht nicht drin. $R$ bei $\sigma_o = 0$ nicht
-definiert (ausschließen). Faktor für $R_m$ aus Härte schwankt je Quelle (großzügige
-Toleranz). Crashtest-Bild hat keine Lösung. Metallografie steht im Prüfplan, aber nicht auf
-den Folien.
+verweist auf Folie 58 (gemeint Folie 54), lässt in Weg 2 in der ersten Zeile die Klammer um
+$(h_1 - h_2)$ weg und mischt in Weg 1 in einer Zeile J/cm² mit mm² (umgerechnet wird erst
+eine Zeile später). Querschnitt heißt mal S, mal A; KC mal Kc. KC in J/cm² ist ältere Praxis
+(heutige Norm nur K in J): App folgt der Vorlesung mit Hinweis. Kraft in kp (Folien) oder N
+(Norm): beide zulassen. Wie man einen einzelnen Übergangswert festlegt, steht nicht drin. $R$
+bei $\sigma_o = 0$ nicht definiert (ausschließen). Faktor für $R_m$ aus Härte schwankt je
+Quelle (großzügige Toleranz); der Text der Folie sagt „nur unlegierte Stähle“, das Diagramm
+daneben gilt für un- und niedriglegierte Stähle und Stahlguss. Die Folienaufgabe 43c ergibt
+mit der Formel einen HRC-Wert über dem praktisch genutzten Bereich. Folie 55 fragt nach der
+Kerbschlagarbeit, gibt aber auch den Querschnitt und die KC-Formel an (gemeint wohl K und
+KC). Folie 73 fasst Farbeindring, Magnetpulver und Wirbelstrom als „oberflächennah“
+zusammen, Folie 63 sagt beim Farbeindring „nur offene Fehler“; die App trennt beides.
+Folie 62 („Spannung bleibt konstant, Last wechselt“) meint eine feste Amplitude je Probe.
+Metallografie steht im Prüfplan, hat aber in keiner Unterlage einen eigenen Abschnitt
+(Kapitel 4 und 5 zeigen nur Gefügebilder). Die Titelseite des Aufgabenblatts zeigt eine
+Gleisverwerfung ohne Frage (Aufhänger für die Wärmeausdehnung in Teil 1).
 
 ## Kapitel 3: Aufbau und Eigenschaften metallischer Werkstoffe
 
-**Inhalte**
-- Typisch metallisch: leitet Strom und Wärme, plastisch verformbar, mittlere Festigkeit und
-  Steifigkeit, Glanz, teils ferromagnetisch. Reines Metall gegen Legierung.
-- **Kraft zwischen zwei Atomen**: Abstoßung und Anziehung, Gleichgewichtsabstand $x_0$
-  (Kraft null); Steigung bei $x_0$ gibt die Steifigkeit, das Maximum die theoretische
-  Festigkeit. Bindungsarten nach steigender Energie (Reihenfolge der Vorlesung):
-  Van-der-Waals < Metall < kovalent < Ionen. Freie Elektronen → Leitfähigkeit; ungerichtete
-  Bindung → verformbar.
-- **Amorph gegen kristallin** (Nah- und Fernordnung); metallische Gläser nur bei sehr
-  schnellem Abkühlen (Größenordnung $10^6$ K/s), sehr fest und hart, leiten schlechter.
-- Elastisch (Atome kehren zurück) gegen plastisch (Gleiten auf Gleitebenen, Gleitstufen).
-- **Gitter**: 7 Kristallsysteme; für Metalle krz (α-Fe, Cr, V, Mo, W, Ta, β-Ti), kfz (γ-Fe,
-  Ni, Cu, Ag, Al, β-Co), hdp (α-Ti, Mg, Zn, α-Co); manche Metalle wechseln das Gitter mit
-  der Temperatur.
-- **Gleitsysteme** = dichteste Ebene × dichteste Richtung: kfz 4 · 3 = 12 (sehr gut
-  verformbar, 74 %), krz 6 · 2 = 12 (gut, 68 %), hdp 1 · 3 = 3 (spröde, 74 %). Atome je Zelle
-  krz 2, kfz 4, hdp 6; kfz und hdp gleich dicht, weil beide dichteste Kugelpackungen sind
-  (Stapelfolge ABC gegen AB).
-- Erstarrung: Keime → Wachstum → Korngrenzen. Größen: Elementarzelle < Kristall/Korn <
-  Gefüge.
-- **Gitterfehler nach Dimension**: 0-D Leerstelle, Zwischengitteratom, Fremdatom
-  (substitutionell oder interstitiell); 1-D Stufen- und Schraubenversetzung; 2-D Groß- und
-  Kleinwinkelkorngrenze (Grenze 15°), Zwillingsgrenze, Stapelfehler; 3-D Ausscheidungen,
-  Dispersionsteilchen (Poren, Einschlüsse).
-- **Mischkristalle**: Substitution (ähnlicher Durchmesser, gleiches Gitter: Cu-Ni, Cu-Zn),
-  Einlagerung (kleine Atome H, C, N, O in Fe). Mischkristallverfestigung: Festigkeit und Härte
-  steigen, Dehnung und Leitfähigkeit sinken. Aufkohlen: C diffundiert in den Rand, dann
-  abschrecken → harter Rand, zäher Kern.
-- **Diffusion**: direkter Platzwechsel (kommt praktisch nicht vor), Leerstellenmechanismus
-  (langsam, Substitutionsatome, mehr Leerstellen bei Wärme), Zwischengittermechanismus (schnell,
-  C und N in Fe). Konzentrationsprofil: Sprung → S-Kurve → ausgeglichen. Fick 1 (stationär),
-  Fick 2 (instationär).
-- **Versetzungen**: theoretische Schubfestigkeit etwa 10 bis 20 % von G, gemessen nur 0,1 bis
-  0,2 % → Metalle verformen sich durch wandernde Versetzungen (Bild: Falte im Teppich).
-- **Korngrenzen**: behindern Versetzungen (fester), beschleunigen Diffusion, begünstigen
-  Korrosion, senken die Leitfähigkeit. Stapelfehler und Zwilling in der Stapelfolge.
-- **Ausscheidungen** (aus übersättigtem Mischkristall; im Korn oder auf der Korngrenze;
-  kohärent, teilkohärent, inkohärent) gegen **Dispersionsteilchen** (von außen eingebracht,
-  hochtemperaturbeständig).
+Kern laut Zusammenfassung (Folie 43): die metallischen Eigenschaften, die vier Bindungsarten
+**mit ihren Energiebereichen** (zweimal gezeigt, Folien 7 und 43), die 7 Kristallsysteme mit
+krz, kfz, hdp und die Gitterfehler von 0-D bis 3-D. Rechenbeispiele nur auf Folie 33 (Fick 1),
+34 (Diffusionstiefe) und 36 (Schubfestigkeit); das Aufgabenblatt hat nur Zuordnungsaufgaben.
 
-**Formeln**: Fick 1 $J = -D\,\frac{\Delta c}{\Delta x}$; Fick 2 $\frac{\partial c}{\partial t}
+**Inhalte**
+- Typisch metallisch, in vier Gruppen (Folien 4, 5): optisch (undurchsichtig, Glanz),
+  mechanisch (plastisch verformbar, zäh, unempfindlich gegen Schläge; mittlere Festigkeit und
+  Steifigkeit), elektrisch und thermisch (gute Leitfähigkeit); teils ferromagnetisch.
+  **Reines Metall** = ein Element; **Legierung** = Gemisch mehrerer Elemente, mindestens eines
+  ein Metall, mit metallischen Eigenschaften.
+- **Kraft zwischen zwei Atomen** (Folie 6): Abstoßung durch die negativen Elektronenhüllen,
+  Anziehung durch elektrostatische Kräfte bzw. Elektronenpaare, die resultierende Kraft ist die
+  Summe; Gleichgewichtsabstand $x_0$ (Kraft null); die Steigung bei $x_0$ bestimmt die
+  elastischen Eigenschaften (Steifigkeit), das Maximum auf der Zugseite ist die theoretische
+  **Zugfestigkeit**.
+- **Bindungsarten** mit Energie (Folien 7, 43), nach steigender Energie (Reihenfolge der
+  Vorlesung): Van-der-Waals unter 50 kJ/mol (schwache Anziehung zwischen Dipolen, kein
+  Elektronenübergang); Metallbindung 100 bis 800 kJ/mol (positive Atomrümpfe in einem Gas
+  freier Elektronen); kovalente Bindung (Atombindung) 150 bis 1000 kJ/mol (gemeinsame
+  Elektronenpaare, Beispiel Ge); Ionenbindung 600 bis 1500 kJ/mol (Elektronen gehen über,
+  Ionen ziehen sich an, Beispiel NaCl). Freie Elektronen → Leitfähigkeit; ungerichtete
+  Bindung, verschiebbare Atomrümpfe → verformbar.
+- **Amorph gegen kristallin** (Nah- und Fernordnung): typisch amorph Gläser und viele
+  Kunststoffe, typisch kristallin Metalle, Keramiken, Salze. **Metallische Gläser** nur bei sehr
+  schnellem Abkühlen (Größenordnung $10^6$ K/s): sehr fest, hart und stark elastisch
+  verformbar, leiten schlechter; Herstellung teuer (Schmelzschleudern auf ein gekühltes Rad,
+  Guss in Kupferformen); junge Werkstoffklasse (bekannt seit den 1960ern, Bänder ab den
+  1980ern, massive Teile ab den 1990ern); Einsatz in Luft- und Raumfahrt, Medizin, Militär.
+- Elastisch (Atome kehren zurück) gegen plastisch (Kristallbereiche verschieben sich dauerhaft
+  auf Gleitebenen, an der Oberfläche entstehen Gleitstufen).
+- **7 Kristallsysteme** (Folie 12): kubisch ($a = b = c$, alle Winkel 90°), tetragonal
+  ($a = b \neq c$, 90°), orthorhombisch ($a \neq b \neq c$, 90°), hexagonal (drei gleich lange
+  Achsen in einer Ebene unter 120°, die vierte senkrecht dazu), rhomboedrisch bzw. trigonal
+  ($a = b = c$, alle Winkel gleich, aber nicht 90°), monoklin (alle Achsen verschieden, eine
+  steht senkrecht auf den beiden anderen), triklin (alle verschieden, kein rechter Winkel).
+  Für Metalle wichtig: krz (α-Fe, Cr, V, Mo, W, Ta, β-Ti), kfz (γ-Fe, Ni, Cu, Ag, Al, β-Co),
+  hdp (α-Ti, Mg, Zn, α-Co); manche Metalle wechseln das Gitter mit der Temperatur.
+- **Gleitsysteme** (Folien 14 bis 18): Gleitebene = Ebene mit besonders dichter Atombelegung
+  (dort wandern Versetzungen am leichtesten), Gleitrichtung = dichteste Atomreihe in dieser
+  Ebene, beide zusammen = Gleitsystem. kfz 4 · 3 = 12 (sehr gut verformbar, 74 %), krz
+  6 · 2 = 12 (gut, 68 %), hdp 1 · 3 = 3 (spröde, 74 %). Atome je Zelle krz 2, kfz 4, hdp 6
+  (Aufgabe der Vorlesung, Folie 19); kfz und hdp gleich dicht, weil beide dichteste
+  Kugelpackungen sind (Stapelfolge ABC gegen AB; Frage auf Folien 20 und 21 mit Videos zur
+  Herleitung der Packungsdichte).
+- **Erstarrung und Gefüge** (Folie 23): Keime → Wachstum → Kristalle stoßen aneinander,
+  Korngrenzen. Elementarzelle = kleinste sich periodisch wiederholende Baueinheit; Kristall =
+  viele Elementarzellen; Korn = Kristall mit einheitlicher Gitterorientierung, begrenzt durch
+  Korngrenzen; Gefüge = alle Körner; Korndurchmesser etwa 10 µm bis 1 mm.
+- **Gitterfehler**: Idealkristall (fehlerfrei, nur gedacht) gegen Realkristall (immer mit
+  Fehlern; sie wirken positiv oder negativ). Nach Dimension: 0-D Leerstelle (Nachbarn rücken
+  zusammen), Zwischengitteratom, Fremdatom (substitutionell oder interstitiell; große Atome
+  drücken die Nachbarn auseinander); 1-D Stufenversetzung (eingeschobene halbe Atomebene,
+  Zeichen ⊥) und Schraubenversetzung (Ebenen schraubenförmig versetzt); 2-D Großwinkel- und
+  Kleinwinkelkorngrenze (Grenze 15°; die Kleinwinkelkorngrenze trennt leicht verkippte
+  „Subkörner“ und besteht aus übereinandergereihten Stufenversetzungen), Zwillingsgrenze
+  (gespiegelte Stapelfolge), Stapelfehler (in der Folge ABC fehlt eine Lage); 3-D Ausscheidungen
+  und Dispersionspartikel, im Übersichtsbild außerdem Poren und Einschlüsse.
+- **Mischkristalle**: Grundgitter (Matrix) mit gelösten Fremdatomen. Substitution (ähnlicher
+  Durchmesser, gleiches Gitter: Cu-Ni, Cu-Zn), Einlagerung (viel kleinere Atome H, C, N, O in
+  Fe). Mischkristallverfestigung: Die Fremdatome verzerren das Gitter und behindern
+  Versetzungen; Festigkeit und Härte steigen, Dehnung und Leitfähigkeit sinken. Cu-Ni: jedes
+  Metall verfestigt das andere, Maximum der Festigkeit und Minimum der Bruchdehnung zwischen
+  den reinen Metallen. **Aufkohlen** (Teil des Einsatzhärtens, z. B. Wellen, Zahnräder): im
+  Ofen in kohlenstoffhaltigem Gas glühen, C diffundiert in den Rand, dann abschrecken (z. B. in
+  Wasser) → harter Rand, zäher Kern; die Härte fällt vom Rand zum Kern S-förmig ab.
+- **Diffusion** (braucht Leerstellen bzw. Zwischengitterplätze): direkter Platzwechsel
+  (energetisch ungünstig, auch als Ringtausch mehrerer Atome gezeigt), Leerstellenmechanismus
+  (kleinere Aktivierungsenergie als der direkte Platzwechsel, mehr Leerstellen bei Wärme,
+  insgesamt langsam, für Substitutionsatome wie Ni in Cu, Cr in Fe), Zwischengittermechanismus
+  (kleine Atome springen von Lücke zu Lücke, schnell, C und N in Fe). Konzentrationsprofil Cu/Ni:
+  Sprung → S-Kurve → ausgeglichen. Fick 1 (stationär: „wie viel fließt?“, das Profil ändert
+  sich nicht mehr), Fick 2 (instationär: wie sich die Konzentration in jeder Tiefe mit der Zeit
+  ändert; vereinfacht zur Diffusionstiefe).
+- **Versetzungen**: theoretische Schubfestigkeit für starres Abgleiten etwa 10 bis 20 % von G,
+  gemessen nur 0,1 bis 0,2 % → Metalle verformen sich durch wandernde Versetzungen (Bild: Falte
+  im Teppich; am Ende bleibt eine Stufe an der Oberfläche).
+- **Korngrenzen** (Folie 39): behindern Versetzungen (fester; laut Folie geringere
+  Duktilität, siehe Unklar), beschleunigen Diffusion, begünstigen Korrosion, senken die
+  Leitfähigkeit.
+- **Ausscheidungen** (aus übersättigtem Mischkristall beim Erstarren oder Auslagern; intra-
+  oder intergranular; kohärent, teilkohärent, inkohärent; oft temperaturbegrenzt) gegen
+  **Dispersionspartikel** (absichtlich eingebracht, meist Oxide, Karbide, Nitride;
+  hochtemperaturbeständig). Beide behindern Versetzungen, die die Teilchen schneiden oder
+  umgehen müssen (genauer in Kapitel 6).
+
+**Formeln**: Fick 1 $J = -D\,\frac{\partial c}{\partial x}$, durch eine Platte mit linearem
+Profil $\frac{\partial c}{\partial x} = \frac{c_2 - c_1}{d}$; Fick 2 $\frac{\partial c}{\partial t}
 = D\,\frac{\partial^2 c}{\partial x^2}$; Diffusionstiefe $x \approx 2\sqrt{D\,t}$ (Formel der
-Vorlesung, andere Bücher $\sqrt{Dt}$; in Aufgaben immer nennen); $\tau_{theo} \approx
-(0{,}1 \dots 0{,}2)\,G$, $\tau_{exp} \approx (0{,}001 \dots 0{,}002)\,G$. **Ergänzung, nicht
-auf den Folien** (Standard): Atome je Zelle aus Ecken, Kanten, Flächen; Kontaktbedingung
-(krz $4r = a\sqrt3$, kfz $4r = a\sqrt2$); Packungsdichte; Koordinationszahl (6, 8, 12, 12);
-Dichte aus dem Gitter $\rho = \frac{n\,M}{N_A\,a^3}$; Miller-Indizes; Volumensprung von Eisen
-bei der Umwandlung krz ↔ kfz.
+Vorlesung, andere Bücher $\sqrt{Dt}$; in Aufgaben immer nennen); Einheiten $J$ in mol/(m²·s),
+$D$ in m²/s, $c$ in mol/m³, $x$ in m, $t$ in s; $\tau_{theo} \approx (0{,}1 \dots 0{,}2)\,G$,
+$\tau_{exp} \approx (0{,}001 \dots 0{,}002)\,G$ (Schubmodul von Stahl etwa 80 GPa, freie
+Tabellen). **Ergänzung, nicht auf den Folien** (Standard): Zählregel für Atome je Zelle (Ecke,
+Kante, Fläche, innen); Kontaktbedingung (krz $4r = a\sqrt3$, kfz $4r = a\sqrt2$);
+Packungsdichte $P = \frac{n \cdot \frac43 \pi r^3}{V_Z}$ (krz $\frac{\pi\sqrt3}{8} \approx 0{,}68$,
+kfz $\frac{\pi\sqrt2}{6} \approx 0{,}74$, hdp bei idealem $c/a = \sqrt{8/3}$ etwa 0,74);
+Koordinationszahl krz 8, kfz 12, hdp 12 (kubisch-primitiv 6 nur zum Vergleich); Dichte aus
+dem Gitter $\rho = \frac{n\,M}{N_A\,V_Z}$ mit $V_Z = a^3$ (kubisch) bzw.
+$V_Z = \frac{3\sqrt3}{2}a^2 c$ und $n = 6$ (hdp); Miller-Indizes; Volumensprung von Eisen bei
+der Umwandlung krz ↔ kfz.
 
 **Rechenschemata**: Fick 1 (Fallen: mm statt m, Vorzeichen, mal statt geteilt);
 Diffusionstiefe und umgestellt nach t (Fallen: Faktor 2, Wurzel, Stunden, „doppelte Zeit gibt
-doppelte Tiefe“); Schubfestigkeit abschätzen (Falle: Prozent und Anteil, GPa in MPa);
-Ergänzung: Atome je Zelle zählen (Falle: nur ganz innere), Packungsdichte herleiten (Falle:
-Kontakt entlang der Kante), Dichte aus Gitterkonstante (Falle: n, nm³ in cm³), Miller-Indizes
-(Falle: Kehrwert vergessen, $1/\infty$), Gleitsysteme (Falle: addiert statt multipliziert).
+doppelte Tiefe“); Schubfestigkeit abschätzen (Falle: Prozent und Anteil, GPa in MPa); Atome je
+Zelle zählen (Aufgabe der Vorlesung; Falle: nur ganz innere); Gleitsysteme (Falle: addiert
+statt multipliziert). Ergänzung: Packungsdichte herleiten (Falle: Kontakt entlang der Kante),
+Dichte aus Gitterkonstante (Falle: n, nm³ in cm³, kubische Formel für hdp), Miller-Indizes
+(Falle: Kehrwert vergessen, $1/\infty$).
 
-**Aufgabenblatt**: zwei σ-ε-Kurven zwei Gefügeskizzen zuordnen (viele Versetzungen und
-Korngrenzen → fest, wenig Dehnung); zwei Bruchbilder von Zugproben einem Gittertyp und Metall
-zuordnen; Vorgang im Bild erkennen (Gleiten mit Stufen, Sprung in eine Leerstelle). Auf den
-Folien: Begründen (warum leiten Metalle, leiten amorphe schlechter, warum kfz und hdp gleich
-dicht), Atome je Zelle, Rechenbeispiele zu Fick und Schubfestigkeit.
+**Aufgaben**: Aufgabenblatt: zwei σ-ε-Kurven zwei Gefügeskizzen zuordnen (viele Versetzungen,
+Zeichen ⊥, und Korngrenzen → fest, wenig Dehnung); zwei Bruchbilder von Zugproben einem
+Gittertyp und Metall zuordnen (die Metallauswahl je Gitter ist vorgegeben; die App gibt die
+Liste ebenfalls mit); Vorgang im Bild erkennen (Gleiten mit Stufen, Sprung in eine Leerstelle;
+im PDF nur Standbilder von Animationen). Auf den Folien: Begründen (warum leiten Metalle,
+leiten amorphe schlechter, Folie 10; warum kfz und hdp gleich dicht, Folien 20 und 21), Atome
+je Zelle (Folie 19), Rechenbeispiele zu Fick und Schubfestigkeit. Weitere Aufgabenarten:
+Bindungsart ↔ Energiebereich und Merkmal; Kristallsystem aus den Achsbedingungen erkennen;
+Phasengrenze im Bild einordnen; Ausscheidung oder Dispersion, intra- oder intergranular;
+Cu-Ni-Kurven qualitativ lesen; Wirkungen der Korngrenzen ankreuzen.
 
-**Denkfehler**: Metalle leiten durch Ionen; Metallbindung überträgt Elektronen; amorphe
-Metalle leiten besser; metallische Gläser bei langsamem Abkühlen; krz dichter als kfz; hdp
-duktil wegen 74 %; mehr Gleitsysteme = spröder; Gleitebene = lockerste Ebene; Al krz, W kfz,
-Mg kfz, α- und γ-Fe vertauscht; Atome je Zelle 9 oder 14; Koordinationszahl krz 12;
-Versetzung 0-D, Korngrenze 1-D; C sitzt substitutionell in Fe; Mischkristall erhöht die
-Leitfähigkeit; mehr Korngrenzen = weicher; Kleinwinkelgrenze über 15°; kfz mit ABAB;
-Zwischengitterdiffusion langsamer; Leerstellen nehmen mit Wärme ab; starres Abgleiten;
+**Denkfehler**: Metalle leiten durch Ionen; Metallbindung überträgt Elektronen; Van-der-Waals
+überträgt Elektronen, Ionenbindung teilt Elektronenpaare; amorphe Metalle leiten besser;
+metallische Gläser bei langsamem Abkühlen, weich oder billig; Salze amorph, Gläser kristallin,
+Metalle immer kristallin; krz dichter als kfz; hdp duktil wegen 74 %; mehr Gleitsysteme =
+spröder; Gleitebene = lockerste Ebene; Al krz, W kfz, Mg kfz, α- und γ-Fe vertauscht; Atome je
+Zelle 9 oder 14; Koordinationszahl krz 12; Versetzung 0-D, Korngrenze 1-D; Stapelfehler =
+fehlendes Atom (das ist eine Leerstelle); C sitzt substitutionell in Fe; Einlagerungsatome
+größer als die Matrixatome; Mischkristall erhöht die Leitfähigkeit; Cu-Ni am festesten als
+reines Metall; mehr Korngrenzen = weicher; Korngrenzen bremsen die Diffusion oder schützen vor
+Korrosion; Kleinwinkelgrenze über 15°; kfz mit ABAB; Zwischengitterdiffusion langsamer;
+Leerstellen nehmen mit Wärme ab; Fick 1 sei zeitabhängig; starres Abgleiten; kohärent = ohne
+Gitterbeziehung; Ausscheidungen von außen eingebracht; Teilchen erleichtern das Gleiten;
 Ausscheidungen hochtemperaturbeständig (das ist Dispersion); Aufkohlen härtet den Kern.
 
-**Bilder**: Kraft-Abstand-Kurve aus einem Modell; Elementarzellen krz, kfz, hdp in schräger
-Ansicht (Punkte oder angeschnittene Kugeln); Gleitebene aus Miller-Indizes im Würfel;
-Stapelfolge als farbige Buchstaben; 2D-Gitter mit eingebautem Fehler (jede Fehlerart);
+**Bilder**: Kraft-Abstand-Kurve aus einem Modell (Zug oben, Druck unten, Maximum als
+theoretische Zugfestigkeit, Tangente bei $x_0$); Elementarzellen krz, kfz, hdp in schräger
+Ansicht (Punkte oder angeschnittene Kugeln); Gleitebenen je Gitter als Flächen mit
+Richtungspfeilen (kfz 4 × 3, krz 6 × 2, hdp Basisebene × 3; Miller-Indizes nur, falls die
+Vorlesung sie verlangt); Stapelfolge als farbige Buchstaben; 2D-Gitter mit eingebautem Fehler
+(jede Fehlerart, Punktfehler mit verschobenen Nachbarn, Kleinwinkelkorngrenze als Reihe von ⊥);
+drei Phasengrenzen nebeneinander; Versetzung staut sich an Korngrenze bzw. Teilchen;
 Konzentrationsprofil zu drei Zeiten und Sprungbilder der Diffusion; Eigenschaft über
-Zusammensetzung (qualitativ); Härteverlauf nach dem Aufkohlen; σ-ε-Kurven fest/duktil;
-Gefüge als Voronoi-Körner mit wählbarer Korngröße und Versetzungen; Tabellen (Gleitsysteme,
-Bindungen, Kristallsysteme, Metalle mit Gitter und Gitterkonstante).
+Zusammensetzung (qualitativ); Härteverlauf nach dem Aufkohlen; σ-ε-Kurven fest/duktil; Gefüge
+als Voronoi-Körner mit wählbarer Korngröße und Versetzungen (Zeichen ⊥); Tabellen
+(Gleitsysteme, Bindungen, Kristallsysteme, Metalle mit Gitter und Gitterkonstante).
 
 **Unklar**: Folie zur Schubfestigkeit rechnet GPa falsch in MPa um (App rechnet selbst).
 Einzelfolien nennen das Produkt 4 · 3 „Gleitrichtungen“, gemeint sind Gleitsysteme (App folgt
 der Übersichtstabelle). Die Vorlesung zählt bei krz und hdp nur die Hauptgleitebenen
-(Fragen „nach Vorlesung“ stellen). Bindungsenergien überlappen; Reihenfolge nur wie in der
-Vorlesung. „Zwischengitterdefekte temperaturunabhängig“ gilt nur für gelöste Fremdatome.
-Bruchbild-Aufgabe ist nicht eindeutig (krz ist bei Raumtemperatur teils auch spröde): in der
-App nur kfz gegen hdp. **Ob Packungsdichte, Koordinationszahl und Miller-Indizes in der
-Klausur gerechnet werden, ist offen** (die Herleitung lief über Videos; das Lehrbuch „Physik für
-Ingenieure“ behandelt sie, siehe den Abschnitt zum Lehrbuch unten).
+(Fragen „nach Vorlesung“ stellen). Folie 14 sagt „je mehr Gleitebenen, desto duktiler“, die
+Tabelle auf Folie 18 widerspricht (krz hat mehr Ebenen als kfz, ist aber weniger verformbar):
+Duktilität nie allein über die Zahl der Gleitebenen begründen. **Widerspruch zu Kapitel 6**:
+Folie 39 sagt, Korngrenzen ergeben geringere Duktilität; Kapitel 6 (Folie 22) sagt, Feinkorn
+verbessert als einziger Mechanismus die Duktilität (so auch die Fachliteratur). App folgt
+Kapitel 6 und fragt in Kapitel 3 nur nach der Festigkeit; Rückfrage an den Nutzer (siehe
+Prüfung). Leerstellendiffusion hat nur im Vergleich zum direkten Platzwechsel eine „geringe“
+Aktivierungsenergie; Zwischengitterdiffusion hat eine noch kleinere. Folie 27 ordnet die
+Mischkristallverfestigung nur der Substitution zu, Folie 28 begründet sie allgemein über die
+Gitterverzerrung (auch Einlagerungsatome wie C in Fe verfestigen stark): App lässt beide Arten
+gelten. Manche Quellen zählen 6 Kristallsysteme (hexagonal und rhomboedrisch zusammen); App
+folgt der Vorlesung mit 7. Bindungsenergien überlappen; Reihenfolge nur wie in der Vorlesung.
+„Zwischengitterdefekte temperaturunabhängig“ gilt nur für gelöste Fremdatome. Bruchbild-Aufgabe
+ist nicht eindeutig (krz ist bei Raumtemperatur teils auch spröde): in der App nur kfz gegen
+hdp. Die Deutung der Animationen auf dem Blatt (Gleitstufen, Leerstellensprung) ist plausibel,
+aber nicht sicher; die App nutzt eigene, eindeutige Animationen. **Packungsdichte,
+Koordinationszahl, Miller-Indizes**: Die Packungsdichte steht nur als Prozentwerte (Folie 18)
+und als Herleitung in einem verlinkten Video (Folien 20 und 21; Folie 19 zeigt die Zellen mit
+Kantenlänge $a$), ohne Formel, Atomradius oder Zahlenaufgabe; Koordinationszahl und
+Miller-Indizes kommen in Folien und Blatt **nicht** vor. Ob sie gerechnet werden, ist offen
+(das Lehrbuch behandelt sie, siehe Abschnitt „Lehrbuch“).
 
 ## Kapitel 4: Erstarrung metallischer Schmelzen
 
+Zusammenfassung des Kapitels (Folie 20): homogene gegen heterogene Keimbildung,
+Kristallwachstum abhängig von der Abkühlgeschwindigkeit, Wanddicke, Korngröße und Kornform.
+Phasenregel und p-T-Diagramm kommen in Kapitel 4 (Folie 4) und Kapitel 5 (Folien 5 und 6) vor.
+
 **Inhalte**
 - **Phasenregel** $F = K - P + 2$, bei konstantem Druck $F = K - P + 1$. Einstoff im
-  p-T-Diagramm: Feld (2), Linie (1), Tripelpunkt (0); Druckachse logarithmisch.
-- **Haltepunkte**: Beim Erstarren wird Kristallisationswärme frei (exotherm), beim Schmelzen
-  zugeführt; Erwärmungskurve als Treppe mit Plateaus.
-- **Keimbildung**: wenige Keime → grobes Korn, viele → feines. Homogen (reine Schmelze,
-  braucht Unterkühlung) gegen heterogen (Formwand, hochschmelzende Teilchen, Impfkeime).
-  Unterkühlung $T = T_S - \Delta T$; nach Beginn steigt die Temperatur wieder („Nase“).
-  Energie des Keims: Oberfläche kostet ($\sim r^2$), Volumen gibt ($\sim r^3$); erst ab dem
-  kritischen Radius wächst der Keim; mehr Unterkühlung → mehr stabile Keime. $G = H - T\,S$,
-  Stoffe streben kleinstes G an.
-- **Ablauf**: Schmelze → Keime → Wachstum → Korngrenzen. **Gussblock**: feinkörniger Rand,
-  Stängelkristalle entgegen der Wärmeabfuhr, grobkörniger gleichachsiger Kern. Auftragschweiß-
-  schicht mit eigener Zonenfolge.
-- **Druckguss** (Kaltkammer, Teile der Maschine); dicke Wände kühlen langsam → grobes Korn;
-  Regel: gleichmäßige Wanddicke.
-- **Kornformen**: globular, polyedrisch, dendritisch. Feuerverzinkter Stahl zeigt große
-  Zinkkörner („Zinkblumen“), weil verschieden ausgerichtete Körner Licht verschieden spiegeln.
+  p-T-Diagramm: Feld (2), Linie (1), Tripelpunkt (0); Felder fest, Schmelze, Dampf;
+  Schmelz- und Siedepunkt bei Normaldruck (1 bar = 0,1 MPa); Druckachse logarithmisch in MPa.
+- **Haltepunkte**: Reine Metalle zeigen beim Erstarren, Schmelzen und bei Umwandlungen im
+  festen Zustand Haltepunkte (Temperatur bleibt eine Zeit lang gleich). Beim Erstarren wird
+  Kristallisationswärme frei (exotherm), beim Schmelzen zugeführt (endotherm).
+  Erwärmungskurve als Treppe mit Plateaus; das Siedeplateau ist länger als das Schmelzplateau
+  (Verdampfen braucht mehr Wärme). Einstiegsfrage (Folie 5): Wie steigt die Temperatur von
+  Wasser bei Wärmezufuhr (Gerade, Bogen, S-Kurve oder Treppe)?
+- **Keimbildung**: wenige stabile Keime → grobes Korn, viele → feines. Homogen (in der reinen
+  Schmelze, braucht Unterkühlung) gegen heterogen (vorhandene Oberflächen: Formwand,
+  hochschmelzende Verbindungen in der Legierung wie Carbide, Nitride, Oxide, absichtlich
+  zugegebene **Impfkeime**, arteigen oder artfremd). Unterkühlung $T = T_S - \Delta T$ (die
+  Schmelze kühlt unter die Schmelztemperatur, ohne zu erstarren); nach Beginn der
+  Kristallisation steigt die Temperatur wieder („Nase“). Energie des Keims
+  $\Delta G = \Delta G_O + \Delta G_V$: Oberfläche kostet ($\Delta G_O > 0$, $\sim r^2$),
+  Volumen gibt ($\Delta G_V < 0$, $\sim r^3$); kleine Keime lösen sich wieder auf, erst ab dem
+  kritischen Radius (im Bild $r_0$) wächst der Keim; mehr Unterkühlung vergrößert
+  $|\Delta G_V|$ → mehr stabile Keime. $G = H - T\,S$: sinkt G, wird Energie abgegeben, steigt
+  G, muss Energie zugeführt werden; Stoffe streben kleinstes G an (unter $T_S$ ist fest
+  günstiger als flüssig). Anschauung: unterkühltes Wasser (Video).
+- **Ablauf**: Schmelze → Keime → Kristalle wachsen und „schwimmen“ in der Restschmelze →
+  Kristalle stoßen aneinander, Korngrenzen, alles fest. **Gussblock**: feinkörniger Rand
+  (starke Unterkühlung an der kalten Wand), Stängelkristalle längs der Wärmeabfuhr (senkrecht
+  zur Formwand nach innen; die Folie sagt „in Richtung Wärmeabfuhr“), grobkörniger
+  gleichachsiger Kern (geringe, ungerichtete Wärmeabfuhr). **Auftragschweißschicht** von unten
+  nach oben: Grundwerkstoff; Zone feiner als der Grundwerkstoff; Übergang mit gerichtetem
+  Wachstum, aber kleinen Körnern; stark gerichtete, sehr lange Körner; feinkörnige Oberfläche
+  (Ordnen-Aufgabe, geringes Gewicht).
+- **Druckguss** = Gießen in eine Dauerform (Metallform); Kaltkammermaschine mit Säulen, fester
+  und beweglicher Formhälfte, Füllkammer, Gießkolben, Dosierlöffel. Dicke Wände und
+  Materialanhäufungen kühlen langsam → grobes Korn, dünne schnell → feines Korn; dadurch
+  örtlich verschiedene Festigkeit, Duktilität und Korrosion. Regel: gleichmäßige Wanddicke.
+- **Kornformen**: globular (gleichachsig, kugelig), polyedrisch (vieleckig), dendritisch
+  (Stängel, „Tannenbäume“); Kornform und Korngröße sind unabhängig (jede Form gibt es fein und
+  grob). Feuerverzinkter Stahl zeigt große Zinkkörner („Zinkblumen“): die dünne Schicht erstarrt
+  langsam, verschieden ausgerichtete Körner spiegeln Licht verschieden.
 
-**Aufgabenblatt**: Metallform gegen Sandform begründen (Wärmeleitung → Abkühlung →
-Unterkühlung und Keimzahl → Korngröße → Eigenschaften); Erstarrungsstadien ordnen;
-Abkühlkurven eines reinen Metalls und einer Legierung zeichnen; Gefügebilder nach Korngröße und
-Kornform zuordnen (Falle: Maßstab übersehen).
+**Formeln**: $T = T_S - \Delta T$ ($T$ tatsächliche Erstarrungstemperatur, $T_S$
+Schmelztemperatur, $\Delta T$ Unterkühlung in K); $G = H - T\,S$ (G Gibbs-Energie bzw. freie
+Enthalpie, H Enthalpie, T absolute Temperatur, S Entropie); $\Delta G = \Delta G_O + \Delta G_V$
+mit Kugeloberfläche $O = 4\pi r^2$ und Kugelvolumen $V = \frac43 \pi r^3$; Phasenregel.
 
-**Denkfehler**: Erstarren endotherm; reines Metall erstarrt über einen Bereich; jede Legierung
-erstarrt über ein Intervall; viele Keime → grob, langsam → fein; homogen und heterogen
-vertauscht; jeder Keim wächst; Vorzeichen und Potenzen der Keimenergie vertauscht;
-Temperatur fällt nach Beginn sofort weiter; Gusszonen vertauscht; Stängel parallel zur Wand;
-dicke Wand → feines Korn; Impfkeime homogen.
+**Aufgaben**: Aufgabenblatt: dasselbe Bauteil mit dicken und dünnen Abschnitten in Metallform
+(Kokille) und Sandform gegossen, Gefüge begründen (Wärmeleitung der Form → Abkühlung →
+Unterkühlung und Keimzahl → Korngröße → Eigenschaften; zusätzlich der Wanddicken-Effekt in jeder
+Form); Erstarrungsstadien ordnen; Abkühlkurven eines reinen Metalls und einer Legierung in leere
+Achsen zeichnen; Gefügebilder nach Korngröße und Kornform getrennt zuordnen (Falle: Maßstab
+übersehen). Fragen auf Folien: Temperaturverlauf beim Erwärmen (Folie 5), Wirkung stark
+unterschiedlicher Wanddicken (Folie 14), warum man an verzinkten Masten die Körner sieht
+(Folie 17). Auf dem Blatt gibt es zweimal „Aufgabe 3“.
 
-**Bilder**: Abkühlkurve T(t) aus Abschnitten (mit Nase), Erwärmungskurve T(Q), p-T-Diagramm
-(eigener Stoff oder Wasser, nicht das der Folie), Energie über Keimradius, Gussblock-Querschnitt,
-Gefügeschemata (Keime, Wachstum, fein/grob mit Maßstab, Kornformen).
+**Denkfehler**: Erstarren endotherm; die Temperatur steigt beim Erwärmen gleichmäßig (ohne
+Plateaus); Haltepunkte nur beim Erstarren; Schmelz- und Siedeplateau gleich lang; reines Metall
+erstarrt über einen Bereich; jede Legierung erstarrt über ein Intervall; viele Keime → grob,
+langsam → fein; homogen und heterogen vertauscht; Impfkeime homogen; jeder Keim wächst;
+Vorzeichen und Potenzen der Keimenergie vertauscht; Temperatur fällt nach Beginn der
+Kristallisation sofort weiter; Gusszonen vertauscht; Stängel parallel zur Wand; dicke Wand →
+feines Korn; ungleichmäßige Wanddicke günstig; dendritisch heißt immer grob; Sand gibt wegen der
+rauen Wand feines Korn; Zinkflecken seien verschiedene Stoffe oder Rost.
 
-**Unklar**: Zink-Schmelzpunkt auf der Folie 410 °C (Tabelle 419,5 °C, App nimmt die Tabelle).
-Das p-T-Diagramm der Folie (Magnesium) ist nicht stimmig; eigenes Diagramm verwenden.
-Kritischer Radius ohne Formel.
+**Bilder**: Abkühlkurve T(t) aus Abschnitten (mit Nase, Marken für Beginn und Ende der
+Kristallisation), Erwärmungskurve T(Q), p-T-Diagramm (eigener Stoff oder Wasser, nicht das der
+Folie), Energie über Keimradius, Gussblock-Querschnitt, Bauteil mit dicken und dünnen
+Abschnitten mit Korngröße je Bereich für Metall- und Sandform, Gefügeschemata (Keime, Wachstum,
+Raster aus drei Kornformen und zwei Korngrößen mit wechselndem Maßstab).
+
+**Unklar**: Zink-Schmelzpunkt im Text der Folie 410 °C, die Kurve derselben Folie zeigt etwa
+420 °C (Tabelle 419,5 °C, App nimmt die Tabelle; Siedepunkt 907 °C stimmt). Das p-T-Diagramm
+der Folie (Magnesium) ist nicht stimmig: Schmelzlinie und Tripelpunkt bei etwa 715 °C statt
+650 °C (Tabelle), die Kurve unter dem Tripelpunkt ist als Siedekurve beschriftet, ist aber die
+Sublimationskurve (Siedepunkt bei 0,1 MPa passt); eigenes Diagramm verwenden. Kritischer
+Radius ohne Formel. Zeichen: In Kapitel 4 heißt $T_S$ Schmelztemperatur und S Entropie, in
+Kapitel 5 steht S für Schmelze; die App wählt eindeutige Zeichen.
 
 ## Kapitel 5: Zustandsdiagramme
 
-Kern der Rechnungen in der Klausur (Ablesen, Hebelgesetz, Abkühlkurven).
+Kern der Rechnungen in der Klausur (Ablesen, Hebelgesetz, Abkühlkurven). Die Zusammenfassung
+(Folien 31 und 32) besteht nur aus der Einteilung der Systeme mit je einem Musterdiagramm:
+**Diagrammtyp erkennen und einordnen** ist Kernstoff. Ausgerechnet wird auf den Folien nur der
+Hebel an der Linse (Folien 13 und 14) und Zusammensetzung und Phasenanteile beim Eutektikum
+(Folie 23); Gefügeanteile stehen nur als Bild (Folie 19).
 
 **Inhalte**
-- Zustandsdiagramme zeigen Phasen und Gefüge über Zusammensetzung und Temperatur; nötig für
-  Gießen, Schweißen, Wärmebehandlung, Einsatzgrenzen. **Gelten nur** im Gleichgewicht, bei
-  Normaldruck, langsamer Temperaturänderung, ohne Verunreinigungen und äußere Einflüsse.
-- Begriffe: Legierung, Phase (homogener Bestandteil), Schmelze **S**, Mischkristalle α, β;
-  Liquidus (darüber flüssig), Solidus (darunter fest), Solvus (= Segregat- oder
-  Löslichkeitslinie, Grenze der Löslichkeit im Festen).
-- **Typen von Zweistoffsystemen**: völlig unmischbar flüssig und fest (Fe-Pb, nur zwei
-  Horizontale, Fe schwimmt oben); völlig mischbar (Cu-Ni, **Linse**, gleiches Gitter und
-  ähnliche Atomgröße); eutektisch fest unlöslich (Bi-Cd); eutektisch mit Randlöslichkeit
-  (Ag-Cu); peritektisch (schematisch, genauer im Fe-C-Diagramm); intermetallische Verbindungen.
-- Diagramm aus **Abkühlkurven** konstruieren (Knick- und Haltepunkte übertragen).
-- Erstarrung einer Mischkristall-Legierung in vier Stadien; Schmelze und Kristalle wandern
+- Zustandsdiagramme zeigen Aggregatzustand, Phasen und Gefüge über Zusammensetzung und
+  Temperatur; nötig für Gießen, Schweißen, Wärmebehandlung (Auslagern, Glühen),
+  Einsatzgrenzen. **Gelten nur** im Gleichgewicht, bei Normaldruck, langsamer
+  Temperaturänderung, ohne Verunreinigungen und äußere Einflüsse (Spannungen, Magnetfelder).
+- Begriffe: Legierung (Gemisch mehrerer Elemente mit metallischem Charakter), Phase (homogener
+  Bestandteil), Schmelze **S**, Mischkristalle α, β; Liquidus (darüber flüssig), Solidus
+  (darunter fest), dazwischen „breiig“ (Schmelze und Kristalle); Solvus (Grenze der
+  Löslichkeit im Festen; heißt auch Löslichkeits- oder Segregatlinie). Die x-Achse zeigt den
+  Anteil des rechten Stoffs B in Gewichtsprozent. Kurznamen: Basismetall plus Massenanteil des
+  zweiten Elements (z. B. CuNi25, AgCu28, BiCd40).
+- **Einteilung** (Folien 8, 31, 32): (1) vollständig unmischbar flüssig und fest (Fe-Pb wie
+  Öl und Wasser: nur zwei Horizontale bei den Schmelztemperaturen; Felder $S_{Fe} + S_{Pb}$,
+  darunter festes Fe + $S_{Pb}$, darunter festes Fe + festes Pb; Fe hat die kleinere Dichte
+  und liegt oben); (2) vollständig mischbar flüssig und fest (Cu-Ni wie Wasser und Alkohol;
+  **Linse**; Voraussetzung gleiches Gitter und ähnliche Atomgröße); (3) begrenzt mischbar mit
+  drei Untertypen: flüssig mischbar, fest unmischbar (eutektisch, Bi-Cd), fest teilweise
+  mischbar eutektisch (Ag-Cu), fest teilweise mischbar peritektisch (schematisch); (4)
+  Sonderfall intermetallische Verbindungen. Folienfrage: Alltagsbeispiele je Gruppe.
+- Diagramm aus **Abkühlkurven** konstruieren: Abkühlkurven für reines A, reines B und
+  Zwischenlegierungen; obere Knicke ergeben die Liquidus, untere die Solidus, die Haltepunkte
+  der reinen Stoffe sind die Endpunkte.
+- Erstarrung einer Mischkristall-Legierung in vier Stadien (Schmelze, erste Mischkristalle,
+  Wachstum, alles Mischkristall); die ersten Kristalle haben die Zusammensetzung auf der
+  Solidus bei dieser Temperatur (nicht die der Legierung); Schmelze und Kristalle wandern
   entlang Liquidus und Solidus; Mengen nach dem **Hebelgesetz**.
-- Mischkristall (ein Gitter) gegen Kristallgemisch (aus Mischkristallen oder reinen Kristallen).
-- **Eutektikum**: S → α + β bei einer Temperatur, niedrigste Schmelztemperatur, Haltepunkt,
-  Lamellengefüge (kurze Diffusionswege). Unter- und übereutektisch: Primärkristalle der A- bzw.
-  B-Seite in eutektischer Grundmasse. Mit Randlöslichkeit: Löslichkeit bei $T_E$ am größten,
-  sinkt beim Abkühlen → Ausscheidung. Festigkeit über der Zusammensetzung: Eutektikum über der
-  Geraden (feines Gefüge).
-- **Peritektikum**: S + α → β, oft α-Kern mit β-Hülle.
-- **Intermetallische Phasen**: eigenes Gitter, feste Zusammensetzung, spröde (z. B. Al₂Cu);
-  Al- und Cu-Block warm aneinander → Schichten wachsen durch Diffusion.
+- Mischkristall (ein Gitter mit Fremdatomen, vollständig löslich) gegen Kristallgemisch (aus
+  Mischkristallen bei begrenzter Löslichkeit oder aus reinen Kristallen bei Unlöslichkeit).
+- **Eutektikum** („das gut Gebaute“): Die Schmelze erstarrt bei **einer** Temperatur
+  gleichzeitig zu zwei festen Phasen (bei Randlöslichkeit S → α + β, bei Unlöslichkeit zu
+  reinen A- und B-Kristallen); niedrigste Schmelztemperatur, Haltepunkt, Lamellengefüge (kurze
+  Diffusionswege). **Untereutektisch** = weniger B als $c_E$ (nicht „unter der eutektischen
+  Temperatur“): Primärkristalle der A-Seite, die Restschmelze reichert sich entlang der
+  Liquidus bis $c_E$ an und erstarrt bei $T_E$ als Eutektikum; übereutektisch spiegelbildlich.
+  Bei Bi-Cd sind die Primärkristalle rein, keine Mischkristalle. Mit Randlöslichkeit: links der
+  α-Grenze nur α, rechts der β-Grenze nur β, dazwischen α + β; Löslichkeit bei $T_E$ am größten,
+  sinkt beim Abkühlen → Ausscheidung. Ein Eutektikum kann auch aus Mischkristall und
+  intermetallischer Phase bestehen (Al und Al₂Cu). Festigkeit über der Zusammensetzung: in den
+  Randfeldern steigt $R_m$ mit dem gelösten Anteil, im Zweiphasenfeld etwa auf einer Geraden,
+  das Eutektikum liegt darüber (feines Gefüge).
+- **Peritektikum** („das darum herum Gebaute“): S + α → β; die Horizontale liegt **zwischen**
+  den beiden Schmelztemperaturen, die Liquidus hat kein Minimum; Felder S, α + S, β + S, α, β,
+  α + β; Gefüge: alte Phase α als Kern, neue Phase β als Hülle (α löst sich dabei auf).
+- **Intermetallische Phasen**: eigenes Gitter, feste Zusammensetzung, fast immer spröde (z. B.
+  CuAl₂, auch θ-Phase; beim Abkühlen scheidet sich Cu aus dem Al-Mischkristall als CuAl₂ aus,
+  das behindert Versetzungen und erhöht die Festigkeit, Brücke zu Kapitel 6). Al- und Cu-Block
+  warm aneinandergepresst → mehrere intermetallische Schichten wachsen durch Diffusion, dicker
+  mit Zeit und Temperatur (Frage auf Folie 28).
+- Kennwerte Ag-Cu (Standarddaten, vor Verwendung gegen ein frei zugängliches Tabellenwerk
+  prüfen): $T_E \approx 779$ °C, $c_E \approx 28$ % Cu, höchste Löslichkeit etwa 8,8 % Cu in Ag
+  und etwa 8 % Ag in Cu (Gewichtsprozent).
 
-**Formeln**: Phasenregel; Hebelgesetz $\frac{m_S}{m_\alpha} = \frac{c_\alpha - c_0}{c_0 - c_S}$,
-Anteile $w_S = \frac{c_\alpha - c_0}{c_\alpha - c_S}$, $w_\alpha = 1 - w_S$; Probe
-$w_S c_S + w_\alpha c_\alpha = c_0$; Erstarrungsintervall; Massenanteil in einer Verbindung
-aus Molmassen (Chemie-Engine).
+**Formeln**: Phasenregel; Hebelgesetz wie in der Vorlesung: Arme nach ihrer Lage, a links
+($a = c_0 - c_S$), b rechts ($b = c_\alpha - c_0$), „über Kreuz“
+$\frac{m_S}{m_\alpha} = \frac{b}{a} = \frac{c_\alpha - c_0}{c_0 - c_S}$; Anteile
+$w_S = \frac{c_\alpha - c_0}{c_\alpha - c_S}$, $w_\alpha = 1 - w_S$; Probe
+$w_S c_S + w_\alpha c_\alpha = c_0$. Gefügeanteile (c in % B) bei Unlöslichkeit im Festen:
+untereutektisch $w_\text{prim} = \frac{c_E - c_0}{c_E}$, $w_E = \frac{c_0}{c_E}$; übereutektisch
+$w_\text{prim} = \frac{c_0 - c_E}{100\,\% - c_E}$; mit Randlöslichkeit
+$w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}$. Erstarrungsintervall
+$\Delta T = T_\text{Liq}(c_0) - T_\text{Sol}(c_0)$ (nicht $T_L$, denn L steht für Legierung).
+Massenanteil in einer Verbindung aus Molmassen (Chemie-Engine).
 
 **Rechen- und Ableseschemata**
-1. Phasenregel anwenden (Fallen: +2 statt +1; Schmelze aus zwei Metallen als zwei Phasen).
-2. p-T-Diagramm ablesen (Fallen: logarithmische Achse, bar und MPa, unter dem Tripelpunkt
-   keine Flüssigkeit).
+1. Phasenregel anwenden (Fallen: +2 statt +1; eine Schmelze aus zwei mischbaren Metallen als
+   zwei Phasen gezählt; bei Fe-Pb sind die zwei getrennten Schmelzen aber wirklich zwei
+   Phasen).
+2. p-T-Diagramm ablesen (drei Ablesefragen auf Folie 6; Fallen: logarithmische Achse, bar und
+   MPa, unter dem Tripelpunkt keine Flüssigkeit). Über dem Tripeldruck schneidet die Waagrechte
+   zwei Linien (Schmelzen und Sieden), darunter nur die Sublimationslinie: Die Frage muss sagen,
+   welche Temperatur gesucht ist.
 3. Zustand bei (c₀, T): Feld ablesen; im Zweiphasenfeld **Konode** waagrecht ziehen, Enden
-   loten (Schmelze auf der Liquidus, Kristall auf der Solidus bzw. Solvus).
+   loten (Schmelze auf der Liquidus, Kristall auf der Solidus bzw. Solvus). Bei Unlöslichkeit im
+   Festen endet die Konode auf der Achse des reinen Stoffs; bei Fe-Pb braucht man keine Konode
+   (Phasenanteile = Massenanteile von Fe und Pb). Temperaturbereiche einer Legierung: über der
+   Liquidus flüssig, dazwischen breiig, unter der Solidus fest.
 4. **Hebelgesetz** (Fallen: Hebelarme vertauscht, Verhältnis statt Anteil, %A statt %B,
-   Hebel im Einphasenfeld, Liquidus und Solidus vertauscht).
-5. Phasenanteile α und β unter $T_E$ (Konode zwischen den Löslichkeitsgrenzen).
+   Hebel im Einphasenfeld, Liquidus und Solidus vertauscht). Grenzfälle: auf der Linie ist ein
+   Arm null (100 % der einen Phase); nahe einer Linie reagiert das Verhältnis stark auf
+   Ablesefehler (die Folienaufgabe liegt nahe der Linsenspitze), deshalb abgelesene Werte
+   vorgeben.
+5. Phasenanteile α und β unter $T_E$ (Konode zwischen den Löslichkeitsgrenzen; steht die
+   β-Löslichkeit als „% A in B“ da, erst in % B umrechnen: $c_\beta = 100\,\% - x$).
 6. **Gefügeanteile** Primärkristalle und Eutektikum direkt unter $T_E$ (Hebel endet bei
    $c_E$). Hauptfalle: **Phasenanteil mit Gefügeanteil verwechselt** (das Eutektikum ist ein
    Gefüge aus zwei Phasen, keine Phase).
@@ -424,209 +880,382 @@ aus Molmassen (Chemie-Engine).
    Einphasenfeld steil, Zweiphasenfeld flacher mit Knicken, Dreiphasen-Horizontale Haltepunkt,
    Solvus schwacher Knick. Typen: reines Metall, Linse (kein Haltepunkt), eutektisch (ein
    Haltepunkt), unter-/übereutektisch (Knick, dann Haltepunkt), unmischbar (zwei Haltepunkte),
-   innerhalb der Randlöslichkeit (kein Eutektikum, aber Ausscheidung).
-8. **Diagramm aus Abkühlkurven** konstruieren (Fallen: Haltepunkt bei einer Linse, Liquidus
-   unter Solidus, Linien enden nicht in den Schmelzpunkten).
+   innerhalb der Randlöslichkeit (kein Eutektikum, aber Ausscheidung). Jedem Abschnitt ein
+   Gefügebild zuordnen (Knick: erste Primärkristalle; danach Wachstum, Schmelze wandert nach
+   $c_E$; Haltepunkt: der Rest wird Eutektikum).
+8. **Diagramm aus Abkühlkurven** konstruieren (auf dem Blatt sind nur die Kurven von A und B
+   gegeben, die der Legierungen muss man selbst skizzieren; Fallen: Haltepunkt bei einer Linse,
+   Liquidus unter Solidus, Linien enden nicht in den Schmelzpunkten).
 9. Erstarrungsvorgang in Worten beschreiben (Schema von der Schmelze bis zum Gefüge bei
    Raumtemperatur).
 10. Gewichts- und Atomprozent umrechnen (Falle: Achsen verwechselt).
+11. **Diagrammtyp erkennen**: zwei durchgehende Horizontale bei $T_A$ und $T_B$ → unmischbar;
+    Linse ohne Horizontale → mischbar; V-förmige Liquidus mit Horizontale unter beiden
+    Schmelzpunkten über die ganze Breite → eutektisch, fest unlöslich; Horizontale endet vor den
+    Achsen, mit Solvuslinien → eutektisch mit Randlöslichkeit; Horizontale zwischen den
+    Schmelzpunkten → peritektisch.
+12. **Unbeschriftetes Diagramm beschriften**: Felder (S, S + α, S + β, α, β, α + β) und Linien
+    (Liquidus, Solidus, Solvus, eutektische Horizontale) zuordnen.
 
-**Aufgabenblatt**: Stimmt das reale Gefüge immer mit dem Diagramm überein (nein,
-Gleichgewicht); Mischkristall gegen Kristallgemisch; Diagramm aus Abkühlkurven konstruieren
-und beschreiben; eutektisches Diagramm mit Randlöslichkeit ablesen und deuten (Mischbarkeit,
-eutektische Zusammensetzung, Erstarrung einer Legierung mit kleinem B-Anteil; Fallen:
-Eutektikum beschrieben, obwohl die Senkrechte die Horizontale nicht trifft; Ausscheidung an
-der Solvus vergessen). Auf den Folien: p-T ablesen, Hebelgesetz an der Linse, α und β beim
-Eutektikum ablesen und Anteile rechnen, Alltagsbeispiele für Mischbarkeit.
+**Aufgaben**: Aufgabenblatt: Stimmt das reale Gefüge immer mit dem Diagramm überein (nein,
+nur im Gleichgewicht); Mischkristall gegen Kristallgemisch; Diagramm aus Abkühlkurven
+konstruieren und beschreiben; ein **unbeschriftetes** eutektisches Diagramm mit
+Randlöslichkeit ablesen und deuten (Mischbarkeit, eutektische Zusammensetzung, Erstarrung einer
+Legierung mit kleinem B-Anteil; Fallen: Eutektikum beschrieben, obwohl die Senkrechte die
+Horizontale nicht trifft; Ausscheidung an der Solvus vergessen). Auf den Folien: p-T ablesen,
+Hebelgesetz an der Linse, α und β beim Eutektikum ablesen und Anteile rechnen,
+Alltagsbeispiele für Mischbarkeit, Zustand von Fe-Pb je Temperaturbereich, Al- und Cu-Block
+(Folie 28).
 
-**Denkfehler**: Diagramm gilt auch bei schneller Abkühlung; Mischkristall und
-Kristallgemisch vertauscht; vollständige Löslichkeit bei verschiedenen Gittern; Eutektikum
+**Denkfehler**: Diagramm gilt auch bei schneller Abkühlung; unmischbare Stoffe bilden eine
+gemeinsame Schmelze; Mischkristall und Kristallgemisch vertauscht; vollständige Löslichkeit bei
+verschiedenen Gittern; die ersten Kristalle haben die Zusammensetzung der Legierung; Eutektikum
 = höchster Schmelzpunkt oder ein Bereich; Eutektikum und Peritektikum vertauscht; unter- und
-übereutektisch vertauscht; eutektisches Gefüge globular; Eutektikum sei eine Phase;
-$c_S$ als Solidus gelesen; Löslichkeit steigt beim Abkühlen; intermetallische Phase duktil;
-Ausscheidungen machen weicher; Pb schwimmt oben; unmischbare Schmelzen mit Linse.
+übereutektisch vertauscht; „untereutektisch“ heiße unter der eutektischen Temperatur;
+Primärkristalle bei Bi-Cd seien Mischkristalle; eutektisches Gefüge globular; Eutektikum sei
+eine Phase; ein Eutektikum bestehe nur aus Metallen oder Mischkristallen; die peritektische
+Horizontale liege unter beiden Schmelzpunkten; $c_S$ als Solidus gelesen; „AgCu28“ heiße 28 %
+Ag; Löslichkeit steigt beim Abkühlen; intermetallische Phase duktil oder beliebig
+zusammengesetzt; Ausscheidungen machen weicher; Pb schwimmt oben; unmischbare Schmelzen mit
+Linse.
 
 **Bilder** (alle aus Daten, eigene fiktive Systeme A–B oder Tabellendaten mit eigener
 Linienform): Zweistoffdiagramm in allen Typen; Konstruktionsansicht (Abkühlkurven links,
-Diagramm rechts); Hebelansicht mit Konode und Anteilsbalken; Gefügeschemata (Primärkristalle
-in Lamellen, Kern und Hülle, Ausscheidungen); Kugelraster für Mischkristall und
-Kristallgemisch; $R_m$ über der Zusammensetzung. **Daten je Diagrammtyp**: Schmelztemperaturen
-$T_A$, $T_B$; bei Eutektikum $T_E$, $c_E$, Liquidusäste; mit Randlöslichkeit zusätzlich
-$c_{\alpha,max}$, $c_{\beta,max}$ und Löslichkeit bei Raumtemperatur (Solvus neigt sich nach
-außen); bei Peritektikum $T_P$ und die drei Punkte auf der Horizontalen. Die Linien müssen
-berechenbar sein, damit die Engine zu jedem T die Konodenenden kennt; Ablesewerte auf dem
-Raster oder mit Toleranz; Rechenaufgaben nennen die abgelesenen Werte.
+Diagramm rechts); Abkühlkurve neben dem Diagramm mit Gefügekreisen an Knick- und Haltepunkten;
+Hebelansicht mit Konode und Anteilsbalken; Fe-Pb als Schichtbild für die drei
+Temperaturbereiche; Gefügeschemata (Primärkristalle in Lamellen, Kern und Hülle,
+Ausscheidungen); Kugelraster für Mischkristall und Kristallgemisch; $R_m$ über der
+Zusammensetzung. **Daten je Diagrammtyp**: Schmelztemperaturen $T_A$, $T_B$; bei Eutektikum
+$T_E$, $c_E$, Liquidusäste; mit Randlöslichkeit zusätzlich $c_{\alpha,max}$, $c_{\beta,max}$ und
+Löslichkeit bei Raumtemperatur (Solvus neigt sich nach außen); bei Peritektikum $T_P$ und die
+drei Punkte auf der Horizontalen. Die Linien müssen berechenbar sein, damit die Engine zu jedem
+T die Konodenenden kennt; Ablesewerte auf dem Raster oder mit Toleranz; Rechenaufgaben nennen
+die abgelesenen Werte.
 
-**Unklar**: Tippfehler „drei Phasen P = 2“ in Kapitel 5. Index L steht in der Vorlesung für
-**Legierung**, $c_S$ für Schmelze auf der Liquidus: doppelte Verwechslungsgefahr, App wählt
-eindeutige Zeichen ($c_0$ für die Legierung) und erklärt sie auf einer Lernkarte. Linien
-heißen je Folie verschieden; die eutektische Horizontale heißt einmal „Soliduslinie“.
+**Unklar**: Tippfehler „drei Phasen P = 2“ auf den Folien 5 und 6 von Kapitel 5 (in Kapitel 4,
+Folie 4, richtig P = 3). Index L steht in der Vorlesung für **Legierung**, $c_S$ für Schmelze
+auf der Liquidus: doppelte Verwechslungsgefahr, App wählt eindeutige Zeichen ($c_0$ für die
+Legierung) und erklärt sie auf einer Lernkarte; das Al-Cu-Diagramm (Folie 27, englische Quelle)
+nutzt dagegen L für „liquid“ und (Al), (Cu) für die Randmischkristalle, θ ist dort ein schmales
+Band. Die eutektische Horizontale heißt auf den Folien 17 und 19 bis 21 „Soliduslinie“; das ist
+richtig (zwischen ihren Endpunkten verläuft die Solidus auf der Horizontalen). Verschieden
+benannt ist nur die Solvus („Löslichkeitslinie“, „Segregatlinie“, „α- bzw. β-Solvuslinie“).
 Al₂Cu: Folie 55 Gew.-% Cu, aus Molmassen etwa 54 %; Diagramm in Atom-%, Text in Gewichts-%.
-Peritektikum mit dem Stahlbeispiel erst mit Kapitel 8 eindeutig. Gefügeanteile und Seigerungen
-nur angerissen (mit Lehrbuchwissen ergänzen und kennzeichnen).
+**Peritektikum**: Folie 25 sagt alte Phase als Kern, neue als Hülle; Folie 26 nennt beim Stahl
+Austenit als Kern und Ferrit als Hülle, nach S + δ-Ferrit → Austenit wäre es umgekehrt;
+Stahlbeispiel bis Kapitel 8 nicht abfragen. Gefügeanteile: Folie 19 zeichnet den Hebel auf der
+eutektischen Horizontalen (Arme bis zur reinen Bi-Seite und bis $c_E$) und die Folien 19 und
+20 zeigen die Schmelze auf dem Weg nach $c_E$; nur die ausgerechnete Zahl fehlt. Seigerungen
+werden nicht benannt (Folie 15 zeigt nur ein Gussgefüge von CuNi25); mit Lehrbuchwissen
+ergänzen und kennzeichnen. Schmelzpunkte auf den Folien leicht gerundet (Fe 1536 statt
+1538 °C, Ni 1453 statt 1455 °C); es gilt die Tabelle. Folie 7 hat als Quelle nur einen
+Platzhalter.
 
 ## Kapitel 6: Ver- und Entfestigungsmechanismen
 
+Kern des Kapitels ist die Liste der **sechs Verfestigungs- und drei Entfestigungsmechanismen**
+(Folie 3, Zusammenfassung Folien 37 und 38). Am ausführlichsten und damit am wichtigsten ist die
+Ausscheidungshärtung (zwei Folien mit Beispiel, hervorgehobene Voraussetzung, zwei der vier
+Aufgaben); die Glühkurve kommt dreimal vor (Folie 30, Folie 38, Aufgabenblatt). Die
+Definitionen von Ver- und Entfestigung sind eingerahmt (Folien 4 und 29).
+
 **Inhalte**
 - Verfestigung: Festigkeit und Härte steigen, Duktilität sinkt; Entfestigung umgekehrt.
-  **Gemeinsames Prinzip**: Etwas behindert die Bewegung der Versetzungen.
+  **Gemeinsames Prinzip**: Etwas behindert die Bewegung der Versetzungen. Beispiel im Bild:
+  derselbe Vergütungsstahl gehärtet (sehr fest, kaum dehnbar), vergütet, normalgeglüht (am
+  weichsten). Alle Kurven haben dieselbe Anfangsgerade (Ergänzung: der E-Modul hängt kaum vom
+  Gefüge ab).
 - **Kaltverfestigung**: Kaltverformen → neue Versetzungen → höhere Versetzungsdichte →
   gegenseitige Behinderung → mehr Widerstand. „Kalt“ heißt unter der
-  Rekristallisationstemperatur, nicht Raumtemperatur. Versetzungsdichte in Länge je Volumen
-  (m⁻²). Härte steigt mit dem Verformungsgrad immer flacher, Bruchdehnung fällt. Kaltgewalztes
-  Blech: gestreckte Körner, richtungsabhängig (anisotrop).
-- **Mischkristallhärtung**: Fremdatome (substitutionell oder interstitiell) verzerren das
-  Gitter; Cu-Ni mit Festigkeitsmaximum in der Mitte.
-- **Ausscheidungshärtung**: Lösungsglühen (einphasig) → Abschrecken (übersättigt) →
-  Auslagern (warm: Stunden bis Tage; kalt: Monate) → viele kleine Teilchen. Ohne Abschrecken
-  wenige große, kaum Wirkung. Voraussetzung im Zustandsdiagramm: Löslichkeit nimmt mit sinkender
-  Temperatur ab (schräge Löslichkeitslinie). Zu heiß → Teilchen lösen sich, Wirkung weg.
-  Versetzungen müssen Teilchen schneiden oder umgehen; Orowan in drei Stufen (Stau →
-  Durchwölben → Ring bleibt). Viele kleine Teilchen wirken stärker (engere Hindernisse).
-  Anwendung: Nickel-Superlegierungen mit kohärenten γ′-Teilchen in Turbinenschaufeln.
-- **Dispersionshärtung**: eingebrachte Oxide, Karbide, Nitride; wirken wie inkohärente
-  Teilchen; am beständigsten bei hoher Temperatur.
-- **Feinkornhärtung**: Korngrenzen als Hindernis (Hall-Petch); feines Korn durch gesteuerte
-  Erstarrung, Wärmebehandlung, Kornfeinungsmittel. **Einziger Mechanismus, der die Duktilität
-  verbessert.** Nachteil bei hoher Temperatur (Kriechen, schnelle Diffusion) → Turbinenschaufeln
-  grobkörnig oder einkristallin.
-- **Umwandlungshärtung**: neue, härtere Phase (Stahl: Martensit, Kapitel 8 und 9).
-- Aluminium nach Festigkeit: grobkörnig < feinkörnig < Mischkristall < ausscheidungsgehärtet.
-- Ausgeprägte Streckgrenze und Lüdersbänder (nur angerissen).
-- **Entfestigung durch Glühen**: Ablauf Anwärmen (Rand) und Durchwärmen (Kern) = Erwärmen,
-  Halten, Abkühlen. **Erholungs- bzw. Spannungsarmglühen** unter etwa $0{,}4\,T_S$: baut
-  Eigenspannungen ab, keine sichtbare Gefügeänderung, langsam abkühlen. **Rekristallisations-
-  glühen** bei etwa $0{,}4\,T_S$: neue Körner durch Keimbildung und Wachstum; je stärker
-  kaltverformt, desto feiner das neue Korn. **Kaltwalzen gegen Warmwalzen** (Vor- und
-  Nachteile). **Diffusionsglühen**: gleicht Seigerungen aus, sehr heiß (nahe Solidus), teuer,
-  grobes Korn. Glühverfahren bei Stahl nach Temperatur (Diffusionsglühen am höchsten,
-  Spannungsarmglühen am niedrigsten).
+  Rekristallisationstemperatur, nicht Raumtemperatur. Versetzungsdichte = Länge der
+  Versetzungslinien je Volumen (m⁻² oder cm/cm³); im Mikroskop wird das Netz der
+  Versetzungslinien mit wachsender Dehnung immer dichter (Folie 6). Härte steigt mit dem
+  Verformungsgrad immer flacher, Bruchdehnung fällt erst steil, dann flach. Alltag: Büroklammer
+  oder Kugelschreiber-Clip hin- und herbiegen. Kaltgewalztes Blech: gestreckte Körner,
+  richtungsabhängig (anisotrop), unverformt gleich in alle Richtungen (isotrop).
+- **Mischkristallhärtung**: Fremdatome (substitutionell bei ähnlichem Durchmesser und gleichem
+  Gitter, z. B. Cu-Ni, Cu-Zn; interstitiell bei kleinen Atomen H, C, N, O in Fe) verzerren das
+  Gitter. Cu-Ni (Folie 12): jede Zugabe verfestigt (Ni verstärkt Cu, Cu verstärkt Ni); die
+  reinen Metalle sind am weichsten, Festigkeit und Streckgrenze haben bei mittleren Gehalten
+  ein Maximum (im Bild eher auf der Ni-reichen Seite, nicht genau bei 50 %), die Bruchdehnung
+  dort ein Minimum.
+- **Ausscheidungshärtung**: Ausscheidungen entstehen aus übersättigtem Mischkristall, beim
+  Erstarren oder durch Auslagern. Einteilung nach Lage: **intragranular** (im Korn) oder
+  **intergranular** (auf Korngrenzen); nach Phasengrenze: **kohärent** (Gitterebenen laufen
+  durch), **teilkohärent**, **inkohärent** (keine Gitterbeziehung). Versetzungen müssen Teilchen
+  schneiden oder umgehen; **Orowan** in drei Stufen (Stau → Durchwölben bei höherer
+  Schubspannung $\tau + \Delta\tau$ → Ring bleibt um das Teilchen; $\Delta\tau$ ist der
+  Festigkeitsgewinn). Ablauf am Beispiel Al mit etwa 4 % Cu (Folie 15) in **vier** Schritten:
+  1. **Lösungsglühen** im einphasigen α-Gebiet (Cu löst sich ganz),
+  2. **Abschrecken** (keine Zeit für Diffusion, Cu bleibt zwangsweise gelöst: übersättigt),
+  3. **Auslagern** (warm: Stunden bis wenige Tage; kalt: Monate bei Raumtemperatur; Diffusion
+     bildet viele kleine Al₂Cu-Teilchen),
+  4. **Abkühlen** auf Raumtemperatur.
+  Vorher nur weicher α-Mischkristall, nachher α mit feinen Teilchen, hart. Ohne Abschrecken
+  wenige große Teilchen, kaum Wirkung; viele kleine Teilchen wirken stärker (Folie 16;
+  Begründung „engere Hindernisse“ ist Ergänzung). **Voraussetzung** im Zustandsdiagramm:
+  Löslichkeit nimmt mit sinkender Temperatur ab (schräge Löslichkeitslinie). Zu heiß → Teilchen
+  lösen sich, Wirkung weg. Kennwerte Al-Cu (frei zugänglich): größte Löslichkeit etwa 5,7 Gew.-%
+  Cu bei etwa 548 °C, bei Raumtemperatur sehr gering. Anwendung: Nickel-Superlegierungen für
+  Turbinenschaufeln mit kohärenten γ′-Teilchen $\mathrm{Ni_3(Al,Ti,Ta)}$ in γ-Matrix (Ausblick).
+- **Dispersionshärtung**: von außen eingebrachte Oxide, Karbide, Nitride (z. B. Chromoxid in
+  oxid-dispersionsgehärtetem Stahl); wirken wie inkohärente Teilchen; am beständigsten bei
+  hoher Temperatur (Antwort der Vorlesung auf Folie 36).
+- **Feinkornhärtung**: Die Lage der Gleitebenen ändert sich von Korn zu Korn, Versetzungen
+  stauen sich an der Korngrenze („mehr Korngrenzen, mehr Widerstand“, Hall-Petch); feines Korn
+  durch gesteuerte Erstarrung, Wärmebehandlung, Kornfeinungsmittel. **Einziger Mechanismus,
+  der die Duktilität verbessert** (mehr Gleitebenen liegen günstig zur Last). Ergänzung zur
+  offenen Frage auf Folie 28: Bei hoher Temperatur schadet feines Korn (Kriechen, schnelle
+  Diffusion an Korngrenzen), deshalb sind Turbinenschaufeln grobkörnig oder einkristallin.
+- **Umwandlungshärtung**: neue, härtere Phase, ausgelöst durch Temperatur, Alterung oder Druck
+  (Stahl: Martensit, Kapitel 8 und 9; Beispiel austenitischer gegen martensitischen
+  nichtrostenden Stahl).
+- Aluminium nach Festigkeit: grobkörnig < feinkörnig < Mischkristall (z. B. Al-Mg) <
+  ausscheidungsgehärtet (z. B. Al-Cu).
+- Ausgeprägte Streckgrenze: Versetzungen sind festgeheftet, die Kurve „zittert“ um die untere
+  Streckgrenze (Lüdersbänder; nur angerissen, siehe Kapitel 2).
+- **Entfestigung durch Glühen**: Ablauf **Anwärmen** (bis der **Rand** die Glühtemperatur
+  hat, $t_{an}$) und **Durchwärmen** (bis auch der **Kern** sie hat, $t_D$), zusammen
+  **Erwärmen**; dann **Halten** ($t_H$) und **Abkühlen** ($t_{ab}$).
+  **Erholungs- bzw. Spannungsarmglühen** unter etwa $0{,}4\,T_S$: baut Eigenspannungen ab (aus
+  Härten, Vergüten, Abkühlen nach dem Gießen, spanender Fertigung); Versetzungen ordnen sich
+  energieärmer an; keine sichtbare Gefügeänderung (Körner bleiben gestreckt), Härte sinkt nur
+  wenig; langsam abkühlen. **Rekristallisationsglühen** bei etwa $0{,}4\,T_S$: neue,
+  gleichachsige Körner durch Keimbildung und Wachstum wie beim Erstarren (Kapitel 4); danach
+  Festigkeit und Zähigkeit wie unverformt, Kaltverfestigung aufgehoben; je stärker
+  kaltverformt, desto feiner das neue Korn. Reihe der Härte: Ausgangszustand → stark verformt
+  (deutlich härter) → erholt (kaum weicher) → rekristallisiert (etwa Ausgangshärte).
+  **Kaltwalzen** (unter $0{,}4\,T_S$; Vorteile: maßgenau, gute Oberfläche, fester; Nachteile:
+  hohe Kräfte, begrenzter Umformgrad, Eigenspannungen) gegen **Warmwalzen** (über
+  $0{,}4\,T_S$; Vorteile: große Umformgrade, kleine Kräfte; Nachteile: ungenauere Maße, oft
+  grobes Korn). **Diffusionsglühen** (= Lösungsglühen = Homogenisieren; die Namen meinen
+  Vorgang, Zustand und Ergebnis): gleicht Kristallseigerungen aus der Erstarrung aus, sehr heiß
+  (nahe Solidus), teuer, grobes Korn. Glühverfahren bei Stahl im Temperatur-Zeit-Bild
+  (Vorgriff auf Kapitel 9): Diffusionsglühen weit über dem Umwandlungsbereich, Härten darüber
+  mit Abschrecken und Anlassen bei niedriger Temperatur, Weichglühen am unteren Rand des
+  Umwandlungsbereichs, Spannungsarmglühen darunter.
 
-**Formeln**: Hall-Petch $\sigma_y = \sigma_0 + k_y\,d^{-1/2}$, Änderung
-$\Delta\sigma = k_y\,(d_{neu}^{-1/2} - d_{alt}^{-1/2})$; $T_R \approx 0{,}4\,T_S$ **in Kelvin**
-(Folien sagen es nicht; Literatur 0,3 bis 0,5); Kalt- oder Warmumformung danach;
+**Formeln**: Hall-Petch $\sigma_y = \sigma_0 + k_y\,d^{-1/2}$ ($\sigma_0$
+Gitterreibspannung, $k_y$ Hall-Petch-Konstante des Werkstoffs, $d$ mittlerer Korndurchmesser),
+Änderung $\Delta\sigma = k_y\,(d_{neu}^{-1/2} - d_{alt}^{-1/2})$; $T_R \approx 0{,}4\,T_S$
+**in Kelvin** (Folien sagen es nicht; Literatur 0,3 bis 0,5); Kalt- oder Warmumformung danach;
 Versetzungsdichte = Linienlänge/Volumen; Kaltverformungsgrad (Ergänzung); Hebelgesetz für den
 Anteil der Ausscheidungen (Kapitel 5).
 
 **Rechenschemata**
-1. Neue Streckgrenze nach Kornfeinung (Fallen: µm statt mm bei $k_y$ in MPa·√mm, Faktor
-   $\sqrt{1000}$; $d$ statt $d^{-1/2}$; Differenz vor der Wurzel; zu $\sigma_0$ statt zur alten
-   Streckgrenze addiert; größeres Korn = fester).
+1. Neue Streckgrenze nach Kornfeinung (einzige Rechnung des Kapitels, Folie 23; Fallen: µm
+   statt mm bei $k_y$ in MPa·√mm, Faktor $\sqrt{1000}$; $d$ statt $d^{-1/2}$; Differenz vor
+   der Wurzel; zu $\sigma_0$ statt zur alten Streckgrenze addiert; größeres Korn = fester).
 2. Rückwärts: Korngröße für eine Ziel-Streckgrenze; $\sigma_0$ und $k_y$ aus zwei Messpunkten
    (Gerade über $d^{-1/2}$).
 3. Rekristallisationstemperatur in K, Kalt- oder Warmumformung entscheiden (Falle: in °C
-   gerechnet). Pfiffig: Blei und Zinn verformen sich bei Raumtemperatur schon „warm“.
+   gerechnet). Pfiffig: Blei und Zinn verformen sich bei Raumtemperatur schon „warm“. Nur mit
+   deutlichem Abstand zur Grenze fragen (siehe Unklar).
 4. Eignet sich eine Legierung zum Ausscheidungshärten? Zusammensetzung zwischen Löslichkeit bei
-   Raumtemperatur und größter Löslichkeit; Lösungsglühen über der Löslichkeitslinie und unter der
-   eutektischen Linie; abschrecken, auslagern.
+   Raumtemperatur und größter Löslichkeit; gibt es auf beiden Seiten eine schräge
+   Löslichkeitslinie, eignen sich beide Randbereiche. Lösungsglühen über der Löslichkeitslinie
+   und unter der eutektischen Linie; abschrecken, auslagern. Fallen: Lösungsglühen im
+   Zweiphasengebiet (es löst sich nicht alles) oder über der eutektischen Linie (schmilzt an).
 5. Anteil der Ausscheidungsphase mit dem Hebelgesetz.
 
-**Aufgabenblatt**: Bild (Versetzung als Teppichfalte mit Hindernis) einem Mechanismus
-zuordnen; drei Zustandsdiagramme: welches lässt sich ausscheidungshärten (nur das mit
-begrenzter, temperaturabhängiger Löslichkeit); Zusammensetzung wählen und Ablauf beschreiben;
-Glühkurve beschriften (Rand, Kern, Erwärmen, Anwärmen, Durchwärmen, Halten, Abkühlen). Auf den
-Folien: Hall-Petch rechnen, Versetzungsdichte schätzen, drei Begründungsfragen, Mechanismus für
-hohe Temperatur wählen, Alltagsbeispiele, Aluminium-Zustände ordnen.
+**Aufgaben**: Aufgabenblatt: **zwei** Teppichbilder (Versetzung als Falte) einem Mechanismus
+zuordnen, eines mit durchgehendem Balken quer zur Falte (gedeutet als Korngrenze, also
+Feinkornhärtung), eines mit einzelnen Klötzen (Teilchen, wie Folie 13 bei der
+Ausscheidungshärtung); drei Zustandsdiagramme: welches lässt sich ausscheidungshärten (nur das
+mit begrenzter, temperaturabhängiger Löslichkeit); Zusammensetzung wählen und Ablauf
+beschreiben; Glühkurve beschriften (Rand, Kern, Erwärmen, Anwärmen, Durchwärmen, Halten,
+Abkühlen). Fragen auf Folien: Alltagsbeispiele (Folie 8), Versetzungsdichte schätzen
+(Folie 11), drei Begründungsfragen (Folie 28: gemeinsames Prinzip, warum viele kleine
+Teilchen, warum feines Korn auch schwächen kann), Mechanismus für hohe Temperatur (Folie 36).
+Weitere Aufgabenarten für die App: Glühverfahren dem Zweck zuordnen (Eigenspannungen abbauen,
+Kaltverfestigung aufheben, Seigerungen ausgleichen); Ursachen von Eigenspannungen erkennen;
+Kalt- oder Warmwalzen nach Anforderung wählen; Ausscheidungsart am Gitterbild erkennen; die
+vier Schritte des Al-Cu-Beispiels ordnen und begründen; ein Gefüge mit allen Hindernisarten
+antippen (Folie 1); Aluminium-Zustände ordnen.
 
 **Denkfehler**: Verfestigung erhöht die Duktilität; Feinkorn senkt die Duktilität; kalt =
-Raumtemperatur; substitutionell und interstitiell vertauscht; langsam abkühlen gibt höchste
-Festigkeit; wenige große Teilchen stärker; jede Legierung mit Mischkristall härtbar;
-Reihenfolge der Ausscheidungshärtung vertauscht; Kalt- und Warmauslagern vertauscht;
-Dispersionsteilchen durch Auslagern; Ring beim Schneiden; Kaltverfestigung
-hochtemperaturbeständig; Erholung bildet neue Körner; starke Verformung gibt grobes Korn;
-Spannungsarmglühen schnell abkühlen; Diffusionsglühen kühl und kornfeinend; Kalt- und
-Warmwalzen vertauscht; kaltgewalztes Blech isotrop; Versetzungsdichte sinkt beim Verformen.
+Raumtemperatur; substitutionell und interstitiell vertauscht; intragranular und intergranular
+vertauscht; kohärent = keine Gitterbeziehung; langsam abkühlen gibt höchste Festigkeit;
+Ausscheidungen bilden sich beim Abschrecken; wenige große Teilchen stärker; jede Legierung mit
+Mischkristall härtbar; je mehr Legierungselement, desto fester (bis zum reinen Zweitmetall);
+Mischkristallhärtung erhöht die Bruchdehnung; Verfestigung erhöht den E-Modul; Reihenfolge der
+Ausscheidungshärtung vertauscht; Kalt- und Warmauslagern vertauscht; Dispersionsteilchen durch
+Auslagern; Ring beim Schneiden; Kaltverfestigung hochtemperaturbeständig; Erholung bildet neue
+Körner oder bringt die Ausgangshärte zurück; Rekristallisation erhält die Verfestigung; starke
+Verformung gibt grobes Korn; Spannungsarmglühen schnell abkühlen; Diffusionsglühen kühl und
+kornfeinend; Kalt- und Warmwalzen vertauscht; kaltgewalztes Blech isotrop; Versetzungsdichte
+sinkt beim Verformen.
 
-**Bilder**: Hall-Petch-Gerade; σ-ε-Kurven mehrerer Zustände; Härte und Dehnung über dem
-Verformungsgrad; Ausschnitt eines Zustandsdiagramms mit Löslichkeitslinie und daneben das
-Temperatur-Zeit-Bild der Ausscheidungshärtung; drei Diagrammtypen nebeneinander;
-Glühkurve mit Rand und Kern; Glühverfahren als Temperaturtreppe; Voronoi-Gefüge (gleichachsig
-gegen gestreckt, verformt → erholt → rekristallisiert, fein gegen grob); Gitterbilder
-(substitutionell, interstitiell, kohärent bis inkohärent); Orowan in drei Bildern;
-eigene Teppich-Eselsbrücke.
+**Bilder**: Hall-Petch-Gerade; σ-ε-Kurven mehrerer Zustände (gleiche Anfangsgerade);
+Härte und Dehnung über dem Verformungsgrad; Versetzungsnetz, das mit der Dehnung dichter wird;
+Festigkeit, Streckgrenze und Bruchdehnung über dem Legierungsgehalt; Versetzungsstau an der
+Korngrenze; Gefüge vor und nach der Ausscheidungshärtung; Ausschnitt eines Zustandsdiagramms mit
+Löslichkeitslinie und daneben das Temperatur-Zeit-Bild der Ausscheidungshärtung; drei
+Diagrammtypen nebeneinander; Glühkurve mit Rand und Kern; Glühverfahren als Temperaturtreppe;
+Körner im Walzspalt (kalt gestreckt, warm neu gebildet); Härtereihe bei Erholung und
+Rekristallisation; Voronoi-Gefüge (gleichachsig gegen gestreckt, verformt → erholt →
+rekristallisiert, fein gegen grob); ein Gefüge mit allen Hindernissen; Gitterbilder
+(substitutionell, interstitiell, kohärent bis inkohärent); Orowan in drei Bildern; eigene
+Teppich-Eselsbrücke.
 
 **Unklar**: Folie 23 schreibt die Hall-Petch-Differenz ohne Exponent und mischt µm mit √mm
 (App rechnet mit voller Formel). „Diffusionsglühen = Lösungsglühen = Homogenisieren“ auf den
 Folien, obwohl das Lösungsglühen beim Ausscheidungshärten ein eigener Schritt ist (nicht als
 Gegensatz abfragen). Hochtemperatur-Frage: Dispersion „am beständigsten“ formulieren, weil auch
 ausscheidungsgehärtete Superlegierungen heiß laufen. Lüdersbänder und gezackte Kurve werden
-vermischt (nur Grundlagenfrage). „Höchste Festigkeit längs zur Walzrichtung“ ist ein
-Einzelbeispiel. Die Begründungsfragen und die Versetzungsdichte haben in der Vorlesung keine
-Antwort; Antworten aus Lehrbuchwissen vor dem Einbau inhaltlich prüfen. $k_y$ und
-Versetzungsdichten sind nicht einheitlich tabelliert (als „angenommen“ kennzeichnen).
+vermischt (nur Grundlagenfrage). Zur Richtungsabhängigkeit (Folie 10): Festigkeit und
+Bruchdehnung verlaufen gegenläufig, das Minimum der Festigkeit liegt schräg zur Walzrichtung,
+nicht quer; „quer zur Walzrichtung am schwächsten“ nicht abfragen. Folie 33 (Eisen): nach einer
+Stunde knapp über $0{,}4\,T_S$ zeigt sich nur Erholung, Rekristallisation erst deutlich
+darüber; $0{,}4\,T_S$ ist nur ein grober Richtwert (hängt auch von Verformungsgrad und
+Glühdauer ab). Folie 7: die Kurvennamen im Bild sind nicht erklärt. Folie 19: Folgen der
+γ′-Spaltung nicht erklärt. Die Begründungsfragen und die Versetzungsdichte haben in der
+Vorlesung keine Antwort; die Versetzungsdichte beantwortet das Lehrbuch (Abschnitt „Lehrbuch“
+unten), die übrigen Antworten aus Lehrbuchwissen vor dem Einbau inhaltlich prüfen. $k_y$ ist
+nicht einheitlich tabelliert (als „angenommen“ kennzeichnen). Auf dem Aufgabenblatt gibt es
+zweimal „Aufgabe 3“.
 
 ## Kapitel 7: Stahlwerkstoffe – Herstellung
 
-Reines Ablaufwissen ohne Rechnungen; Rechnungen entstehen über die Chemie-Engine.
+Reines Ablaufwissen ohne Rechnungen; Rechnungen entstehen über die Chemie-Engine. **Kernstoff
+ist die Zuordnung Schritt → Anlage → Eingang → Ausgang**: Jede Folie zu einem Schritt endet
+damit, und die Zusammenfassung (Folien 22 bis 24) wiederholt genau diese Paare. Erze,
+Anlagengrößen, Elektroofen und Strangguss fragt das Blatt nicht ab; sie wiegen weniger.
 
 **Inhalte**
-- Eisen kommt nur gebunden vor, meist als Oxid; Erz = Eisenverbindung + Gangart (taubes
-  Gestein). Vier Erze: Hämatit Fe₂O₃ (Roteisenstein), Magnetit Fe₃O₄ (Magneteisenstein),
-  Limonit FeO(OH)·nH₂O (Brauneisenstein), Siderit FeCO₃ (Spateisenstein); Eisengehalt
-  Magnetit > Hämatit > Limonit > Siderit (Engine rechnet aus der Formel).
-- **Prozesskette**: Erz → Reduktion → Roheisen → Frischen → Rohstahl → Sekundärmetallurgie →
-  Stahl → Gießen → Halbzeug. Zwei Wege: Hochofen und Sauerstoffkonverter oder Schrott (und
-  Eisenschwamm) im Elektroofen; beide treffen sich in der Pfanne.
-- **Hochofen**: Erz aufbereiten (anreichern, sintern, pelletieren, damit das Gas durchkommt);
-  Koks aus Steinkohle (unter Luftabschluss erhitzt); Möller = Erz + Zuschläge (Koks in eigenen
-  Lagen); oben Einsatz, unten Heißwind, Gegenstrom; Koks ist Brennstoff und liefert CO als
-  Reduktionsmittel. Abschnitte von oben: Gicht, Schacht, Kohlensack, Rast, Gestell. Zonen:
-  Vorwärmen, Reduktion, Kohlung, Schmelzen; im Gestell Roheisen unten, Schlacke oben.
-  Gichtgas (viel N₂, giftiges CO). Roheisen mit etwa 3 bis 5 % C ist spröde. Richtwerte je t
-  Roheisen nur als Größenordnung.
-- **Direktreduktion**: Gas (künftig Wasserstoff) statt Koks, unter 1000 °C, nichts schmilzt,
-  Produkt fester Eisenschwamm; deutlich weniger CO₂.
-- **Frischen**: C, Si, Mn, P werden oxidiert und in die Schlacke gebunden, danach unter 2 % C
-  (Grenze Stahl/Gusseisen). Sauerstoff-Blasverfahren: reiner O₂ von oben, Schrott als
-  **Kühlmittel** (Oxidation exotherm), Kalk als Zuschlag; erst Stahl, dann Schlacke abgießen.
-  Elektrostahl: Lichtbogen über 3000 °C, Schrott/Eisenschwamm; erst Schlacke, dann Stahl.
-- **Sekundärmetallurgie** (vier Ziele): Legieren (Mn, Cr, Ni, Mo, V, Ti), Entgasen (Vakuum,
-  H₂ und N₂), Desoxidieren/Beruhigen (Al, Si, Ca), Reinigen (Spülen mit Argon).
-- **Blockguss**: steigend (von unten über Kanäle, mehrere Kokillen) oder fallend (von oben).
-  Unberuhigt: Gasblasen, aber kaum Lunker; beruhigt: gleichmäßiges Gefüge, schweißbar, aber
-  Lunker oben und Al₂O₃-Einschlüsse. **Strangguss**: Pfanne → Verteiler → gekühlte Kokille →
-  Bogen mit Rollen und Wasser → Schneidbrenner → Brammen.
+- Eisen kommt nur gebunden vor, meist als Oxid; es macht etwa 5 Gew.-% der Erdkruste aus
+  (Tabellenwert). Erz = Eisenverbindung + Gangart (taubes Gestein). Vier Erze: Hämatit Fe₂O₃
+  (Roteisenstein), Magnetit Fe₃O₄ (Magneteisenstein), Limonit FeO(OH)·nH₂O (Brauneisenstein),
+  Siderit FeCO₃ (Spateisenstein); Eisengehalt Magnetit > Hämatit > Limonit > Siderit (Engine
+  rechnet aus der Formel). Vorräte und Abbau je Jahr nur als Richtwert der Folie.
+- **Prozesskette** mit Eingang → Ausgang: Reduktion (Eisenerz → Roheisen im Hochofen bzw.
+  Eisenschwamm bei der Direktreduktion) → Frischen (Roheisen bzw. Eisenschwamm → Rohstahl) →
+  Sekundärmetallurgie (Rohstahl → Stahl) → Gießen (Stahl → Halbzeug: Block bzw. Bramme). Zwei
+  Wege: Hochofen und Sauerstoffkonverter oder Schrott (und Eisenschwamm) im Elektroofen; beide
+  treffen sich in der Pfanne. Ausblick (Folie 5): Halbzeug wird wieder erwärmt und warmgewalzt
+  zu Band, Blech, Trägern, Schienen, Profilen, Draht; Rohre nach dem Pilgerschrittverfahren.
+  **Gleichwertige Namen**, die die App annimmt: Frischen = Raffination = Oxidation der
+  Roheisenbegleiter; Sekundärmetallurgie = Reinigung und Veredelung; Sauerstoff-Blasverfahren
+  = LD-Verfahren.
+- **Hochofen**: Erz aufbereiten: große Brocken brechen und mahlen, **anreichern** (Gangart
+  entfernen, Fe-Gehalt steigt), zu feines Erz **agglomerieren** (sintern zu porösen Brocken oder
+  zu Pellets brennen, damit das Gas durchkommt); Stückerz geht direkt in den Ofen. **Koks** aus
+  Steinkohle (auf etwa 1000 °C erhitzt, Ergänzung: unter Luftabschluss; flüchtige Bestandteile
+  entweichen, poröser Kohlenstoff bleibt). **Möller** = Erz + **Zuschläge** (z. B. Kalkstein;
+  senken den Schmelzpunkt der Gangart, wirken als Flussmittel, bilden Schlacke); Koks kommt in
+  eigenen Lagen. Oben Einsatz durch die Gichtglocke, unten Heißwind über Ringleitung und
+  Windformen, Gegenstrom; Koks ist Brennstoff und liefert CO als Reduktionsmittel. Wand aus
+  Stahlmantel, feuerfestem Mauerwerk und Wasserkühlung. Abschnitte von oben: Gicht, Schacht,
+  Kohlensack, Rast, Gestell. **Zonen** von oben: Trocknen und Vorwärmen; Reduktion (CO und C
+  reduzieren, das Eisen bleibt fest); Kohlung (Eisen nimmt C auf, der Schmelzpunkt sinkt von
+  1538 °C auf etwa 1150 °C; Ergänzung: Eutektikum 1147 °C, Kapitel 8); Schmelzen (Koks verbrennt
+  mit dem Heißwind); Temperatur grob von etwa 200 °C oben bis etwa 2000 °C unten. Im Gestell
+  Roheisen unten, Schlacke oben, beide getrennt abgestochen. **Gichtgas** (viel N₂, giftiges
+  CO, wenig H₂ und CH₄) heizt den Wind auf, ist also kein Abfall. Roheisen mit etwa 3 bis 5 % C
+  ist spröde und nicht schmiedbar. Anlagengrößen und Bedarf je Tonne Roheisen (Erz, Koks, Luft,
+  Schlacke, CO₂) nur als „Richtwert der Vorlesung“ (für das Bild „Stoffbilanz“).
+- **Direktreduktion** im Schachtofen: oben Pellets und Stückerz, in der Mitte Reduktionszone mit
+  eingeblasenem Prozessgas, unten Kühlzone. Reduktionsmittel Erdgas, Erdöl, Braunkohle oder CO,
+  künftig Wasserstoff (dann fast kein CO₂); unter 1000 °C, nichts schmilzt; Produkt fester,
+  poröser **Eisenschwamm** (etwa 95 % Fe), der im Elektroofen weiterverarbeitet wird; deutlich
+  weniger CO₂ als der Hochofen.
+- **Frischen**: Roheisenbegleiter werden oxidiert; der Kohlenstoff geht als Gas (CO) mit dem
+  Abgas, die Oxide von Si, Mn und P gehen mit den Zuschlägen in die **Schlacke**; danach unter
+  2 % C (Grenze Stahl/Gusseisen). **Sauerstoff-Blasverfahren**: Konverter mit Schrott und
+  flüssigem Roheisen füllen → reinen O₂ über eine Lanze von oben aufblasen, Zuschläge (Kalk und
+  Dolomit) zugeben, Abgas zur Entstaubung → kippen, erst Stahl in die Gießpfanne → dann Schlacke
+  in die Schlackenpfanne. Schrott ist **Kühlmittel** (die Oxidation ist exotherm).
+  **Elektrostahl**: Lichtbogen zwischen Elektroden von oben und Einsatz, über 3000 °C; Einsatz
+  Schrott, Eisenschwamm, Roheisen, Kalk, Reduktionsmittel; erst Schlacke, dann Stahl abstechen.
+- **Sekundärmetallurgie** in der Pfanne (vier Ziele): Legieren (Mn, Cr, Ni, Mo, V, Ti als
+  Pulver oder Fülldraht), Entgasen (Vakuum, H₂ und N₂), Desoxidieren = „Beruhigen“ (freien
+  Sauerstoff an Al, Si oder Ca binden; entscheidet über beruhigtes oder unberuhigtes Vergießen),
+  Reinigen (Spülgas Argon von unten durchmischt, Einschlüsse steigen auf).
+- **Blockguss**: an der Gießpfanne Stopfen mit Stopfstange und Ausgussstein, die Form heißt
+  Kokille; **steigend** (über Gießtrichter und Kanäle in der Gespannplatte füllen sich mehrere
+  Kokillen von unten) oder **fallend** (Strahl fällt von oben in eine Kokille auf der
+  Bodenplatte). **Unberuhigt** vergossen: Vorteile weniger Lunker und bessere Oberfläche,
+  Nachteil Gasblasen; **beruhigt**: Vorteile gleichmäßiges Gefüge und gut schweißbar,
+  Nachteile Lunker oben und feine Al₂O₃-Einschlüsse (Folie 20 markiert Vor- und Nachteile
+  farbig). **Strangguss**: Pfanne → Verteiler → wassergekühlte Kokille (nur die Randschicht
+  erstarrt) → innen noch flüssiger Strang wird laufend im Bogen durch Rollen und Wasserdüsen
+  gezogen und erstarrt ganz → mitfahrender Schneidbrenner → Brammen.
 
 **Reaktionen (Standard, für die Chemie-Engine)**: Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂ (und die Stufen
 über Fe₃O₄ und FeO), FeO + C → Fe + CO, C + O₂ → CO₂, Boudouard CO₂ + C ⇌ 2 CO,
-Fe₂O₃ + 3 H₂ → 2 Fe + 3 H₂O, CaCO₃ → CaO + CO₂, CaO + SiO₂ → CaSiO₃, Frischen (C, Si, Mn, P mit
-O₂), Desoxidation mit Al zu Al₂O₃. Oxidationszahlen: Fe₃O₄ gemischt (+II und +III).
+Fe₂O₃ + 3 H₂ → 2 Fe + 3 H₂O, CaCO₃ → CaO + CO₂, CaMg(CO₃)₂ → CaO + MgO + 2 CO₂ (Dolomit),
+CaO + SiO₂ → CaSiO₃; Frischen: 2 C + O₂ → 2 CO (Gas), Si + O₂ → SiO₂, 2 Mn + O₂ → 2 MnO,
+4 P + 5 O₂ → 2 P₂O₅, P₂O₅ + 3 CaO → Ca₃(PO₄)₂; Desoxidation mit Al zu Al₂O₃ bzw. mit Si zu SiO₂.
+Oxidationszahlen: Fe₃O₄ gemischt (+II und +III).
 
 **Rechenschemata (über Chemie)**: Eisenanteil aus der Formel (Falle: Zahl der Fe-Atome
 vergessen, Kristallwasser); Erzbedarf mit Gangart (Falle: mal statt geteilt); CO-Bedarf und
-CO₂ je t Fe (Falle: Koeffizienten umgedreht, L und m³); Redox-Analyse (Falle: „Koks wird
-reduziert“); C-Bilanz beim Frischen; Hochrechnen je Tag (Dreisatz).
+CO₂ je t Fe (Falle: Koeffizienten umgedreht, L und m³); Normkubikmeter: 1 Nm³ = 1 m³ Gas bei
+0 °C und 1,01325 bar, $V_{m,n} = 22{,}414$ L/mol, $n = V_n / V_{m,n}$ (Falle: 24,5 L/mol von
+25 °C, m³ wie L); Redox-Analyse (Falle: „Koks wird reduziert“); C-Bilanz beim Frischen;
+Hochrechnen je Tag (Dreisatz). **Stöchiometrie gegen Folienwerte** (selbst gerechnet): je t Fe
+mindestens etwa 1,43 t Fe₂O₃, 0,32 t C, 602 Nm³ CO bzw. H₂ und 1,18 t CO₂ aus der Reduktion;
+die Richtwerte der Vorlesung liegen höher (Gangart, Koks auch als Brennstoff, Gas im
+Überschuss, Roheisen kein reines Fe). Aufgabe: „Warum ist der Wert der Anlage größer?“; Falle:
+die Mindestmenge als gesamtes CO₂ ausgeben.
 
-**Aufgabenblatt**: Prozesskette ergänzen; Hochofen-Schnitt beschriften; Sekundärmetallurgie
-beschreiben; Kurzfragen (Koks, Möller, Alternative zum Hochofen, warum Schrott); Block-
-guss skizzieren mit Vor- und Nachteilen.
+**Aufgabenblatt**: Prozesskette ergänzen (Ausgangsrohstoff und drei Schritte bis Stahl, ohne
+Gießen); Hochofen-Schnitt an sechs Stellen beschriften (zwei Schichten im Schacht,
+Gichtgasabzug, Windformen, Schlacke, Roheisen); die vier Maßnahmen der Sekundärmetallurgie
+beschreiben; Kurzfragen (Koks und Möller, Alternative zum Hochofen und ihr Produkt, warum
+Schrott im Konverter); steigenden und fallenden Blockguss skizzieren mit Vor- und Nachteilen.
 
-**Denkfehler**: Möller = Erz + Koks; Koks = Holzkohle; Gangart = Eisenoxid; Frischen gibt
-Kohlenstoff zu; Erz wird oxidiert; Reduktionsmittel CO₂ oder O₂; Heißwind = reiner
-Sauerstoff; Direktreduktion liefert flüssiges Eisen; „Direktreduktion“ mit „direkter
-Reduktion“ (FeO + C) verwechselt; Schlacke sinkt; Schrott als Brennstoff; Argon entgast;
-Desoxidieren mit Cr/Ni; beruhigt und unberuhigt vertauscht; Roheisen zäh; Abschnitte und
-Zonen vertauscht.
+**Denkfehler**: Möller = Erz + Koks; Koks = Holzkohle; Gangart = Eisenoxid; Zuschläge senken den
+Schmelzpunkt des Eisens (das tut der Kohlenstoff; Zuschläge machen die Gangart flüssig);
+Sintern oder Pelletieren erhöht den Fe-Gehalt (verwechselt mit Anreichern); Frischen gibt
+Kohlenstoff zu; Kohlenstoff geht beim Frischen in die Schlacke; Erz wird oxidiert;
+Reduktionsmittel CO₂ oder O₂; Heißwind = reiner Sauerstoff; Gichtgas ist Abfall;
+Direktreduktion liefert flüssiges Eisen; Eisenschwamm ist reines Eisen; „Direktreduktion“ mit
+„direkter Reduktion“ (FeO + C) verwechselt; Schlacke sinkt; Schrott als Brennstoff; Abstich-
+Reihenfolge von Konverter und Elektroofen vertauscht; Normkubikmeter bei 20 oder 25 °C; der
+Strang verlässt die Kokille ganz erstarrt; beruhigt und unberuhigt vertauscht; beruhigter Stahl
+hat keine Lunker; Roheisen zäh; Abschnitte und Zonen vertauscht. **Vorsicht bei falschen
+Optionen**: „Argon entgast“ nur als Frage nach der Maßnahme der Vorlesung (Vakuum, Folie 18)
+stellen, nie als Aussage „Argon entgast nicht“ (Spülgas senkt in der Praxis auch H und N);
+beim Desoxidieren als falsche Optionen nur Ni, Cu oder Mo, nie Mn, Ti, V oder Cr (Mn und Ti
+desoxidieren tatsächlich, Cr bindet Sauerstoff stärker als Fe).
 
-**Bilder**: Prozesskette als Flussbild mit zwei Wegen; Hochofen aus Trapezen mit Zonen und
-Temperaturprofil, Gegenstrom-Pfeile; Stoffbilanz Hochofen gegen Direktreduktion; Erztabelle
-mit Eisenanteil; Ablauf im Konverter als vier Bilder; Lichtbogenofen; Pfanne mit vier
-Maßnahmen; Block beruhigt/unberuhigt; steigender und fallender Guss; Strangguss.
+**Bilder**: Prozesskette als Flussbild mit zwei Wegen und Eingang/Ausgang je Schritt; Hochofen
+aus Trapezen mit Zonen und Temperaturprofil, Gegenstrom-Pfeile, Felder zum Beschriften per
+Ziehen; Schachtofen der Direktreduktion neben dem Hochofen; Stoffbilanz Hochofen gegen
+Direktreduktion; Erztabelle mit Eisenanteil; Ablauf im Konverter als vier Bilder;
+Lichtbogenofen; Pfanne mit vier Maßnahmen; Block beruhigt/unberuhigt; steigender und fallender
+Guss; Strangguss mit flüssigem Kern, der im Bogen schmaler wird.
 
 **Unklar**: Vor- und Nachteile von steigendem und fallendem Guss verlangt das Blatt, die
-Folien nennen sie nicht (in der App nur mit Prüfung aus der Fachliteratur). Roheisen C-Gehalt
-3 bis 5 % (Text) gegen 3 bis 4 % (Bild). Magnetit „max. 70 %“ (Folie) gegen 72,4 % (rein,
-gerechnet): nicht mischen. Spülgas Argon (Text) oder Stickstoff/Argon (Bild). Zonen-
-Temperaturen nur grob. Eine Hochrechnung auf Folie 10 passt nicht zu ihren eigenen Werten.
+Folien nennen sie nicht. Vorschlag aus der Fachliteratur (vor dem Einbau inhaltlich prüfen):
+steigend ruhiges Füllen ohne Spritzer (saubere Oberfläche), mehrere Blöcke zugleich, aber
+Aufwand, Stahlverlust in Trichter und Kanälen und Einschlüsse aus dem Kanalmaterial; fallend
+einfach und billig ohne Kanalverlust, heißester Stahl oben (gegen Lunker), aber Spritzer
+(schlechtere Oberfläche), Verschleiß der Bodenplatte, mehr Oxidation, nur ein Block je Guss.
+Roheisen C-Gehalt 3 bis 5 % (Text) gegen 3 bis 4 % (Bild). Magnetit „max. 70 %“ (Folie) gegen
+72,4 % (rein, gerechnet): nicht mischen; Siderit „max. 50 %“ ist für reines FeCO₃ (48,2 %)
+nicht erreichbar: nur rechnen, den Folienwert nicht abfragen. Spülgas Argon (Text) oder
+Stickstoff/Argon (Bild). Zonen-Temperaturen nur grob. Auf Folie 10 passt nur die Hochrechnung
+für Koks nicht zu den eigenen Werten (0,4 t mal Tagesleistung ergibt mehr als angegeben); alle
+anderen Werte und Folie 13 passen. Folie 5 nennt den Hochofenweg „Gusseisenzweig“ mit flüssigem
+Gusseisen; gemeint ist Roheisen. Folien 10 und 13 schreiben „Co₂“; in der App immer CO₂.
+Aufgabenblatt S. 4 trägt eine falsche Überschrift (fragt nach der Sekundärmetallurgie).
 
-## Lehrbuch „Physik für Ingenieure“, Kapitel 9 Festkörperphysik (gesichtet am 13.11.2026)
+## Lehrbuch „Physik für Ingenieure“, Kapitel 9 Festkörperphysik (gesichtet am 13.11.2026, geprüft am 15.11.2026)
 
-Der Nutzer hat Fotos der Seiten 735 bis 795 und der Lösungen zu den Übungen des Kapitels
-hochgeladen (Anhang, S. 914 bis 918). Es fehlen die Seiten 764 und 765 und die Texte der
-Übungen ab Ü 9-11 (Lösungen dazu sind da). Regeln wie in [CHEMIE.md](CHEMIE.md) §1: Das Buch
-ist Gegenprobe und Vorbild für selbst gestaltete Tafeln im Nachschlagewerk; nichts daraus kommt
-ins Repo (Texte, Bilder, Tabellen, Zahlenbeispiele, Übungen). Bei Widerspruch gilt die
-Vorlesung, bei Zahlenwerten ein frei zugängliches Tabellenwerk.
+Der Nutzer hat Fotos der Seiten 735 bis 763 und 766 bis 795 hochgeladen, dazu Lösungen aus dem
+Anhang (S. 914 bis 919 und einen gedrehten Ausschnitt aus den Lösungen zu Kapitel 8). Es fehlen
+die Seiten 764 und 765 und **alles nach S. 795**: Die Lösungen zu Ü 9-16 bis 9-21 verweisen auf
+Gleichungen und Bilder, die auf den Fotos nicht vorkommen, es folgt also mindestens ein weiterer
+Abschnitt (wohl Optoelektronik: Laserdiode, Fotodiode, Solarzelle) samt den Aufgabentexten
+Ü 9-11 bis 9-21. Die Aufgabentexte Ü 9-1 bis 9-10 sind da (Abschnitt 9.2.5). Regeln wie in
+[CHEMIE.md](CHEMIE.md) §1: Das Buch ist Gegenprobe und Vorbild für selbst gestaltete Tafeln im
+Nachschlagewerk; nichts daraus kommt ins Repo (Texte, Bilder, Tabellen, Zahlenbeispiele,
+Übungen). Bei Widerspruch gilt die Vorlesung, bei Zahlenwerten ein frei zugängliches
+Tabellenwerk. Für die Werkstoffkunde zählt vor allem Abschnitt 9.1 (S. 735 bis 757), aus 9.2
+und 9.3 die Leitfähigkeit, Wiedemann-Franz und der Zusammenhang von E-Modul und
+Schallgeschwindigkeit; der Rest gehört zu Physik (M10).
 
 **Gegenprobe der Übersicht (Vorlesung) mit dem Buch**
 
@@ -634,57 +1263,79 @@ Vorlesung, bei Zahlenwerten ein frei zugängliches Tabellenwerk.
 | --- | --- | --- | --- |
 | Packungsdichte kfz, hdp, krz | 74 %, 74 %, 68 % | gleich | passt |
 | Koordinationszahl | fehlt | kfz 12, hdp 12, krz 8 | Buch bestätigt die Ergänzung in Kapitel 3 |
-| Atome je Zelle hdp | 6 (Sechseckprisma) | 2 (kleinste Zelle mit Rautengrundfläche) | beides richtig, je nach Zelle; App nennt immer die Zelle, Standard wie Vorlesung |
+| Atome je Zelle hdp | 6 (Sechseckprisma) | 2; das Bild zeigt dabei das ganze Sechseckprisma, nur eine Bildunterschrift sagt, dass das Prisma drei Rautenzellen enthält | beides richtig, je nach Zelle, aber im Buch widersprechen sich Bild und Zahl; App nennt immer die Zelle und zeichnet die, zu der die Zahl gehört; Standard wie Vorlesung |
 | dichtest gepackte Richtung | nur „dichteste Reihe“ | kfz Flächendiagonale, hdp Sechseckseite, krz Raumdiagonale | passt, gibt die Kontaktbedingung für die Packungsdichte |
 | Bindungsenergien | kJ/mol: VdW < 50, Metall 100–800, kovalent 150–1000, Ion 600–1500 | eV je Atom: VdW 0,01–0,1, Metall 1–5, kovalent 1–7, Ion 6–20 | umgerechnet (1 eV je Atom ≈ 96,5 kJ/mol) gleiche Reihenfolge und Größenordnung; Bereiche überlappen in beiden |
 | Kristallsysteme | 7 | 7, mit den vier Belegungen (primitiv, raum-, basis-, flächenzentriert) 14 Bravais-Gitter | Buch geht weiter |
-| Miller-Indizes | fehlen | Achsenabschnitte in Vielfachen der Gitterkonstanten, Kehrwerte, kleinste ganze Zahlen; (hkl) für Ebenen, [uvw] für Richtungen | bestätigt das Schema in Kapitel 3 |
-| Gitterkonstanten und Abstand nächster Nachbarn | in der Übersicht aus Tabellenwerken | gleiche Werte; Abstand = $a/\sqrt2$ (kfz) bzw. $a\sqrt3/2$ (krz) | passt; Dichte aus der Gitterkonstante für Cu nachgerechnet: etwa 8,97 g/cm³ |
-| Versetzungsdichte | Schätzfrage ohne Antwort | weichgeglüht etwa $10^6$ bis $10^8$ cm⁻², stark verformt etwa $10^{11}$ bis $10^{12}$ cm⁻² | **beantwortet die Schätzfrage aus Kapitel 6**; Einheit Länge je Volumen |
-| metallische Gläser | über $10^6$ K/s, schlechter leitend | gleich; Widerstand zwei- bis dreimal so groß wie kristallin; Bruch unter 45°, keine Versetzungsbewegung | passt |
-| Wiedemann-Franz | Lorenz-Zahl fehlt | $L = \frac{\pi^2}{3}\left(\frac{k}{e}\right)^2 \approx 2{,}44 \cdot 10^{-8}\ \text{V}^2/\text{K}^2$ | **liefert die fehlende Konstante** |
-| Leiter, Halbleiter, Isolator | Kunststoff spez. Widerstand $10^{11}\ \Omega\,\text{mm}^2/\text{m}$ (= $10^5\ \Omega$m) | Isolatoren über $10^{7}\ \Omega$m, Kunststoffe weit darüber | **bestätigt: der Folienwert für PP ist zu klein** (siehe Kapitel 2, Unklar) |
-| Dispersionshärtung, Pinning | Kapitel 6 | Teilchenverbund mit harten Teilchen = Dispersionshärtung; in Supraleitern dienen Versetzungen, Ausscheidungen und Korngrenzen als Haftstellen für Flussschläuche | passt, schöne Querverbindung |
+| Miller-Indizes | fehlen | Achsenabschnitte in Vielfachen der Gitterkonstanten, Kehrwerte; (hkl) für Ebenen, [uvw] für Richtungen; „kleinste ganze Zahlen“ nur bei Richtungen, Ebenen werden **nicht gekürzt** (parallele Ebenen wie (213) und (426) gelten als gleichwertig, Bilder nennen (020) und (222)) | bestätigt das Schema in Kapitel 3 nur teilweise; App nennt ihre Regel (kürzen) ausdrücklich und bietet ein ungekürztes Vielfaches nie als falsche Antwort an |
+| Gitterkonstanten und Abstand nächster Nachbarn | in der Übersicht aus Tabellenwerken | gleiche Werte; Abstand = $a/\sqrt2$ (kfz) bzw. $a\sqrt3/2$ (krz) | passt; Dichte aus der Gitterkonstante für Cu nachgerechnet: etwa 8,97 g/cm³; Zr steht im Buch bei krz (gilt nur für die Hochtemperaturform, bei Raumtemperatur hdp): Zr nicht als krz-Beispiel |
+| Versetzungsdichte | Schätzfrage ohne Antwort | weichgeglüht etwa $10^6$ bis $10^8$ cm⁻², durch Schmieden (starkes Umformen) etwa $10^{11}$ bis $10^{12}$ cm⁻² | **beantwortet die Schätzfrage aus Kapitel 6**; Einheit Länge je Volumen; in m⁻²: $1\ \text{cm}^{-2} = 10^4\ \text{m}^{-2}$, also etwa $10^{10}$ bis $10^{12}$ bzw. $10^{15}$ bis $10^{16}$ m⁻² (Falle: Faktor $10^4$ vergessen oder umgedreht) |
+| Kristallitgröße | 10 µm bis 1 mm (Kapitel 3) | 10 bis 100 µm, an anderer Stelle „einige Mikrometer“ | Buch widerspricht sich; für Hall-Petch nur als „angenommen“ |
+| Spannung zum Verschieben einer Versetzung | $\tau_{exp} \approx (0{,}001 \dots 0{,}002)\,G$ (Kapitel 3) | 0,1 bis 1 N/m² | auch als N/mm² gelesen nur die kritische Schubspannung reiner Einkristalle, etwa hundertmal kleiner als die Faustregel der Vorlesung; nicht mischen, nicht übernehmen |
+| metallische Gläser | über $10^6$ K/s, schlechter leitend | gleich; Widerstand zwei- bis dreimal so groß wie kristallin und kaum temperaturabhängig; kristallisationshemmende Zusätze (B, Si, P, C) mit 15 bis 25 Atom-%; sehr fest und korrosionsbeständig; keine Versetzungsbewegung, Bruch unter 45° (Ebene größter Schubspannung, Brücke zur Mechanik) | passt |
+| Wiedemann-Franz | Lorenz-Zahl fehlt | $L = \frac{\pi^2}{3}\left(\frac{k}{e}\right)^2 \approx 2{,}44 \cdot 10^{-8}\ \text{V}^2/\text{K}^2$; gemessene Werte weichen einige Prozent bis etwa 10 % ab | **liefert die fehlende Konstante**; App rechnet mit Toleranz |
+| Leiter, Halbleiter, Isolator | Kunststoff spez. Widerstand $10^{11}\ \Omega\,\text{mm}^2/\text{m}$ (= $10^5\ \Omega$m) | Leiter unter $10^{-5}\ \Omega$m, Halbleiter $10^{-5}$ bis $10^{7}\ \Omega$m, Isolatoren darüber, Kunststoffe weit darüber | **bestätigt: der Folienwert für PP ist zu klein** (er läge sogar im Bereich der Halbleiter; siehe Kapitel 2, Unklar); das Buch rechnet in einer Lösung für reines Eisen mit etwa $0{,}1\ \Omega\,\text{mm}^2/\text{m}$ wie freie Tabellen (stützt die Kritik am Folienwert für Fe) |
+| Leitfähigkeit und Gitterfehler | Mischkristalle und Korngrenzen senken die Leitfähigkeit (Kapitel 3) | Leitungselektronen werden an Gitterschwingungen und an Störungen gestreut (Fremdatome, Fehlstellen, Korngrenzen); Widerstand von Metallen steigt mit der Temperatur | passt, liefert die Begründung |
+| isotrop und anisotrop | unverformt isotrop, kaltgewalzt anisotrop (Kapitel 6) | Einkristall richtungsabhängig, Vielkristall mit regellos liegenden Körnern nach außen gleich | passt |
+| Legierungsbildung | Substitution bei ähnlichem Durchmesser und gleichem Gitter (Kapitel 3) | ungerichtete Metallbindung nimmt fremde Atome leicht auf, besonders aus benachbarten Gruppen; kein festes Atomverhältnis nötig | passt |
+| Dispersionshärtung, Pinning | Kapitel 6 | Teilchenverbund mit harten Teilchen = Dispersionshärtung; dispersionsgehärtete Legierungen wegen ihrer Hochtemperatureigenschaften für Turbinenschaufeln; in Supraleitern dienen Versetzungen, Ausscheidungen und Korngrenzen als Haftstellen für Flussschläuche | passt, stützt „am beständigsten bei hoher Temperatur“ |
 
-**Was das Kapitel bietet und wohin es passt** (Inhalte in eigenen Worten)
+**Was das Kapitel bietet und wohin es passt** (Inhalte in eigenen Worten; alle Unterabschnitte
+9.1.1 bis 9.3.3 sind einzeln geprüft)
 
 | Inhalt | Wohin |
 | --- | --- |
 | Vier Bindungsarten mit Kraftgesetz und typischen Eigenschaften; Van-der-Waals-Energie fällt mit $1/r^6$ (kurze Reichweite), Ionenbindung mit $1/r$ (lange Reichweite, Madelung-Konstante; für eine Ionenkette $2\ln 2$ aus der alternierenden harmonischen Reihe); Tetraeder des Diamanten (109,5°) | M5 Aufbau der Metalle (Bindung); Nachschlagewerk Chemie (Ionenbindung, Gitterenergie); die Reihe $1 - \frac12 + \frac13 - \dots = \ln 2$ als Beispiel für Reihen in Mathe (M9) |
 | Kristallin und amorph, isotrop und anisotrop, polykristallin, Einkristalle; 7 Kristallsysteme, 14 Bravais-Gitter; kfz, krz, hdp mit Stapelfolgen ABC und AB | M5 Aufbau der Metalle; Vorbild für eine selbst gezeichnete Tafel der Gittertypen (Elementarzelle, Kugelbild, Packungsdichte, Atome je Zelle, Koordinationszahl, dichteste Richtung) |
 | Miller-Indizes für Ebenen und Richtungen im kubischen Gitter | M5 Vertiefung (falls die Klausur es verlangt); Tafel wichtiger Ebenen im Würfel selbst zeichnen |
-| Gitterfehler: Punktfehler (Leerstelle als Schottky-Fehlordnung, Zwischengitteratom, Frenkel-Paar, Fremdatome auf Gitter- oder Zwischengitterplatz), Linienfehler (Stufen- und Schraubenversetzung, Burgers-Vektor, gemischte Versetzungen, Teppichfalte), Flächenfehler (Stapelfehler, Korngrenzen, Kleinwinkelkorngrenzen) | M5 Aufbau der Metalle; Baum der Gitterfehler als eigene Tafel; die Namen Schottky und Frenkel nur im Nachschlagewerk, nicht in Fragen (Vorlesung nennt sie nicht) |
+| Gitterfehler: Punktfehler (Leerstelle als Schottky-Fehlordnung, Zwischengitteratom als Anti-Schottky-Fehlordnung, Frenkel-Paar, Fremdatome auf Gitter- oder Zwischengitterplatz; wirken auf Wärmekapazität und elektrische Eigenschaften, wichtig für die Dotierung), Linienfehler (Stufen- und Schraubenversetzung; der Burgers-Vektor steht bei der Stufenversetzung senkrecht, bei der Schraubenversetzung parallel zur Versetzungslinie; gemischte Versetzungen; Teppichfalte), Flächenfehler (Stapelfehler, Korngrenzen, Kleinwinkelkorngrenzen als Wand aus Stufenversetzungen) | M5 Aufbau der Metalle; Baum der Gitterfehler als eigene Tafel; die Namen Schottky und Frenkel nur im Nachschlagewerk, nicht in Fragen (Vorlesung nennt sie nicht); Denkfehler: Burgers-Vektor bei Stufen- und Schraubenversetzung vertauscht. 3-D-Fehler und Zwillingsgrenze fehlen im Buch, die Vorlesung hat sie (kein Widerspruch) |
 | Amorphe Metalle: Herstellung durch Schmelzspinnen, Eigenschaften zwischen Metall und Glas, weichmagnetisch (Trafobleche, Abschirmung) | M5 Aufbau der Metalle (metallische Gläser) |
-| Kunststoffe: Polymerisation, Faden-, Schicht-, Raumnetzstrukturen; Thermoplaste, Elastomere, Duromere (Schmelzen, Quellen, Lösen, Vernetzung, Wiederverwertung, Beispiele); Festigkeit stark abhängig von Temperatur, Dehngeschwindigkeit, Zeit (Kriechen) und UV-Licht; Modelle aus Feder und Dämpfer (Hooke, Newton, Maxwell, Voigt-Kelvin, Burger mit Kriechformel) | M5 späteres Kapitel Kunststoffe (Vorlesung noch nicht da); die Kriechformel mit e-Funktion auch als Formel zum Umstellen |
-| Verbundwerkstoffe: Schicht-, Teilchen-, Durchdringungs-, Faserverbund mit Beispielen (Thermobimetall, Kontaktwerkstoffe, Hartmetall, getränktes Wolfram, Sinterlager); Mischungsregel $\sigma = \sigma_m V_m + \sigma_f V_f$, $E = E_m V_m + E_f V_f$ | M5 Werkstoffgruppen (Kapitel 1) und Kunststoffe; Mischungsregel als neue Rechnung (Elastizitätsmodul eines Faserverbunds, Faseranteil rückwärts) |
-| Formgedächtnis-Legierungen: Umwandlung Austenit (warm) und Martensit (kalt), Einweg-, Zweiweg- und Rundum-Effekt, NiTi, CuZnAl, CuAlNi | M5 später (Wärmebehandlung, Nichteisenmetalle); nur Wissen |
-| Flüssigkristalle (nematisch, cholesterisch, smektisch), Anzeigen, Thermografie | Physik (M10), nur Wissen |
+| Kunststoffe: Polymerisation, Faden-, Schicht-, Raumnetzstrukturen; Thermoplaste, Elastomere, Duromere (Schmelzen, Quellen, Lösen, Vernetzung, Wiederverwertung, Beispiele); einheitliche Kettenlänge gibt einen Schmelzpunkt, breit verteilte einen Erweichungsbereich; Festigkeit stark abhängig von Temperatur, Dehngeschwindigkeit (schnell und kalt spröde, langsam und warm zäh), Zeit (Kriechen) und UV-Licht; Modelle aus Feder und Dämpfer (Hooke, Newton, Maxwell, Voigt-Kelvin, Burger mit Kriechformel) | M5 späteres Kapitel Kunststoffe (Vorlesung noch nicht da); Denkfehler für Kapitel 2: Kennwert eines Kunststoffs ohne Prüfbedingungen; die Kriechformel mit e-Funktion auch als Formel zum Umstellen |
+| Verbundwerkstoffe: Schicht-, Teilchen-, Durchdringungs-, Faserverbund mit Beispielen (Thermobimetall aus einer Seite mit sehr kleiner Ausdehnung wie Invar und einer mit großer, Kontaktwerkstoffe, Hartmetall, getränktes Wolfram, Sinterlager, Supraleiter aus NbTi-Fäden in Kupfer); Mischungsregel $\sigma = \sigma_m V_m + \sigma_f V_f$, $E = E_m V_m + E_f V_f$ (nur bei Last parallel zu den Fasern, guter Haftung und gleicher Dehnung); Faserverbunde werden fester, vor allem weil die Fasern Last übernehmen, nur zum Teil durch Behinderung von Versetzungen; Schichtverbund leitet richtungsabhängig (längs wie Parallelschaltung $\lambda_\parallel = \sum \lambda_i \phi_i$, quer wie Reihenschaltung $1/\lambda_\perp = \sum \phi_i/\lambda_i$, $\phi_i$ Dickenanteil) | M5 Werkstoffgruppen (Kapitel 1) und Kunststoffe; Mischungsregel als neue Rechnung (Elastizitätsmodul eines Faserverbunds, Faseranteil rückwärts); Wand aus mehreren Schichten zu Kapitel 2, Rechenschema 4; Thermobimetall zu Kapitel 2 (Wärmeausdehnung); Denkfehler: „Faserverstärkung ist Dispersionshärtung“ |
+| Formgedächtnis-Legierungen: Umwandlung Austenit (warm) und Martensit (kalt), Einwegeffekt durch Verschieben von Zwillingsgrenzen im Martensit, Zweiwegeffekt durch zusätzlich eingebrachte Versetzungen, Rundum-Effekt; superelastisch und stark dämpfend; NiTi, CuZnAl, CuAlNi | M5 später (Wärmebehandlung, Nichteisenmetalle); nur Wissen; Brücke zur Zwillingsgrenze in Kapitel 3 |
+| Flüssigkristalle (nematisch, cholesterisch, smektisch), Anzeigen, Thermografie (auch zerstörungsfreie Prüfung: Einschlüsse, Klebe- und Schweißfehler, Ermüdung) | Physik (M10), nur Wissen; Thermografie im Nachschlagewerk zu Kapitel 2 Teil 2 |
 | Bändermodell: Energiebänder, Valenz- und Leitungsband, verbotene Zone; Leiter erster und zweiter Art, Halbleiter (Bandlücke bis etwa 3 eV), Isolatoren; Einteilung nach dem spezifischen Widerstand über 25 Zehnerpotenzen | Nachschlagewerk Chemie (Zusatz 3.4, Metallbindung und Halbleiter); M5 Eigenschaften (Leitfähigkeit); Tafel „Widerstand und Bänder“ selbst zeichnen (logarithmische Skala) |
-| Freies Elektronengas, Fermi-Energie, Fermi-Dirac-Verteilung, Wärmekapazität der Elektronen, Drift im elektrischen Feld | Physik (M10), über die Vorlesung hinaus |
-| Halbleiter: Eigenleitung (Elektronen und Löcher, $n\,p = n_i^2$), Dotierung n (Gruppe V) und p (Gruppe III), Widerstand fällt mit steigender Temperatur (NTC); pn-Übergang mit Diffusionsspannung $U_d = \frac{kT}{e}\ln\frac{n_A n_D}{n_i^2}$, Sperr- und Flussrichtung, Diodenkennlinie $I = I_S\,(e^{U/U_T} - 1)$; Diodenarten, Transistoren | Chemie (Zusatz 3.4, Dotierung als Wissen); Physik (M10); die e- und ln-Formeln als Formeln zum Umstellen in Mathe (M6) |
+| Freies Elektronengas, Fermi-Energie, Fermi-Dirac-Verteilung, Wärmekapazität der Elektronen, Drift im elektrischen Feld, Brillouin-Zonen | Physik (M10), über die Vorlesung hinaus |
+| Halbleiter: Eigenleitung (Elektronen und Löcher, $n\,p = n_i^2$), Dotierung n (Gruppe V) und p (Gruppe III), halbleitende Verbindungen (III-V, II-VI), Widerstand fällt mit steigender Temperatur (NTC); pn-Übergang mit Diffusionsspannung $U_d = \frac{kT}{e}\ln\frac{n_A n_D}{n_i^2}$, Sperr- und Flussrichtung, Diodenkennlinie $I = I_S\,(e^{U/U_T} - 1)$; Diodenarten, Transistoren; Planartechnik (Dotieren durch Diffusion durch Fenster einer Oxidschicht) | Chemie (Zusatz 3.4, Dotierung als Wissen); Physik (M10); Planartechnik als Technikbeispiel für Diffusion in Kapitel 3 neben dem Aufkohlen; die e- und ln-Formeln als Formeln zum Umstellen in Mathe (M6) |
 | Supraleitung: Sprungtemperatur, Meißner-Ochsenfeld-Effekt, Typ I und II, kritische Feldstärke $B_c = B_0\,(1 - (T/T_c)^2)$, Hochtemperatur-Supraleiter (flüssiger Stickstoff), Cooper-Paare; technische Leiter aus NbTi, deren Haftstellen durch Kaltverformen und Ausscheidungen entstehen | Physik (M10); im Nachschlagewerk von M5 als Ausblick bei Ver- und Entfestigung |
-| Gitterschwingungen und Phononen, Schallgeschwindigkeit $c = \sqrt{E/\rho}$, Wärmekapazität (Dulong-Petit $3R$, Einstein, Debye mit $T^3$), Wärmeleitung durch Phononen und Elektronen, Wiedemann-Franz | Physik (M10); Wiedemann-Franz und $c = \sqrt{E/\rho}$ auch in M5 (Eigenschaften, Kapitel 2) |
-| Thermoelektrik: Seebeck- und Peltier-Effekt, Thermoelemente (Paare und ihre Einsatzgrenzen nach Norm), galvano- und thermomagnetische Effekte (Hall usw.) | Physik (M10); Thermoelemente auch als Wissen bei Werkstoffprüfung |
+| Gitterschwingungen und Phononen (akustisch und optisch), Federkonstante einer Bindung aus dem E-Modul $k_F = a\,E$ (Hooke im Atommaßstab mit $\sigma = F/a^2$, $\varepsilon = \Delta a/a$), Schallgeschwindigkeit $c = \sqrt{E/\rho}$, Wärmekapazität (Dulong-Petit $3R$, Einstein, Debye mit $T^3$), Wärmeleitung durch Phononen und Elektronen, Wiedemann-Franz | Physik (M10); Wiedemann-Franz und $c = \sqrt{E/\rho}$ auch in M5 (Eigenschaften, Kapitel 2); $k_F = a\,E$ als Vertiefung zur Kraft-Abstand-Kurve in Kapitel 3 (Steigung bei $x_0$; zwischen zwei Eisenatomen etwa 60 N/m; Fallen: $a$ in Å oder nm, $E$ in GPa) |
+| Thermoelektrik: Seebeck- und Peltier-Effekt, Thermoelemente (Paare und ihre Einsatzgrenzen nach Norm), galvano- und thermomagnetische Effekte (Hall usw.) | Physik (M10); Thermoelemente auch als Wissen bei Werkstoffprüfung und zum Messen von Abkühlkurven (Kapitel 4 und 5) |
 | Piezoelektrizität: direkter und umgekehrter Effekt, Längs-, Quer- und Schereffekt, Perowskit-Gitter, Bariumtitanat und PZT, Curie-Temperatur, Anwendungen | Physik (M10); im Nachschlagewerk von M5 als Funktionswerkstoff (Kapitel 1) |
+| Übungen 9.2.5 (Texte Ü 9-1 bis 9-10 da) und Lösungen Ü 9-1 bis 9-21: Leitungselektronen, Fermi-Verteilung, Halbleiter, pn-Übergang, Phononen, Wärmekapazität, Wärmeleitung, Wiedemann-Franz, Optoelektronik | M10; vier davon sind werkstoffkundenah und taugen als Vorbild für eigene Aufgaben in M5 mit eigenen Zahlen: Atomdichte aus Dichte und Molmasse, mittlere freie Weglänge aus dem Widerstand, E-Modul aus der Schallgeschwindigkeit, Wiedemann-Franz |
 
 **Was M5 daraus übernimmt** (Vorschlag für den Plan)
 - Rechnungen, die über die Vorlesung hinausgehen, aber zu ihrem Stoff passen: Abstand nächster
-  Nachbarn aus der Gitterkonstante; Dichte aus der Gitterkonstante (und rückwärts);
-  Mischungsregel für Faserverbunde; Bindungsenergie in eV je Atom und kJ/mol umrechnen. Nur in
-  „Vertiefung“ und „Klausurniveau“, und nur, wenn die Vorlesung oder die Altklausuren es nahelegen.
+  Nachbarn aus der Gitterkonstante; Dichte aus der Gitterkonstante (und rückwärts); Atomdichte
+  $n = \rho\,N_A/M$; Federkonstante $k_F = a\,E$; Mischungsregel für Faserverbunde; Wand oder
+  Schichtverbund als Reihen- und Parallelschaltung; Bindungsenergie in eV je Atom und kJ/mol
+  umrechnen; Versetzungsdichte zwischen cm⁻² und m⁻² umrechnen. Nur in „Vertiefung“ und
+  „Klausurniveau“, und nur, wenn die Vorlesung oder die Altklausuren es nahelegen.
 - Selbst gezeichnete Tafeln für das Nachschlagewerk: Gittertypen, Bravais-Gitter, Ebenen im
   Würfel, Baum der Gitterfehler, Bindungsarten, Bändermodell mit Widerstandsskala, Einteilung
   der Verbundwerkstoffe, Thermoplast/Elastomer/Duromer.
 - Kennwerte nur aus frei zugänglichen Tabellenwerken; das Buch dient als Gegenprobe.
 
 **Unklar oder auffällig im Buch**
-- Das Buch schreibt, die Kristallrichtung stehe immer senkrecht zur Ebene gleicher Indizes. Das
-  gilt nur im kubischen Gitter; die App sagt es nur dort.
-- Die Spannung zum Verschieben einer Versetzung ist mit 0,1 bis 1 N/m² angegeben; das ist viel
-  zu klein (gemeint sind wohl N/mm²). Nicht übernehmen.
-- Atome je Zelle bei hdp: 2 im Buch, 6 in der Vorlesung (siehe Gegenprobe).
-- Bei den Übungen fehlen die Aufgabentexte ab Ü 9-11 und die Seiten 764 und 765. Die Übungen
-  gehören zu Physik (M10); eine Gegenprobe mit ihnen lohnt erst dort.
+- Das Buch schreibt, die Kristallrichtung stehe immer senkrecht zur Ebene gleicher Indizes, und
+  meint es allgemein (es führt rechtwinklige Achsen auch für tetragonale, orthorhombische und
+  hexagonale Gitter ein). Das gilt nur im kubischen Gitter; die App sagt es nur dort.
+- Die Spannung zum Verschieben einer Versetzung steht wörtlich mit 0,1 bis 1 N/m² da (siehe
+  Gegenprobe). Nicht übernehmen.
+- Atome je Zelle bei hdp: Bild und Zahl widersprechen sich (siehe Gegenprobe).
+- Miller-Ebenen werden nicht gekürzt (siehe Gegenprobe).
+- Zr steht in der krz-Liste (nur Hochtemperaturform; der angegebene Abstand passt auch nicht zu
+  $a\sqrt3/2$).
+- Ionenkristalle heißen im Buch plastisch verformbar; übliche Lehrmeinung (und
+  [AUFGABENARTEN-CHEMIE.md](AUFGABENARTEN-CHEMIE.md)) sagt hart und spröde. Nicht übernehmen.
+- Hartmetall steht im Buch beim Durchdringungsverbund, üblich ist Teilchenverbund; die
+  Vorlesung nennt keine Verbundart. Keine Frage „welche Verbundart ist Hartmetall“ stellen.
+- Ein Beispiel zu Gitterschwingungen nennt als größte Eigenfrequenz einen Wert in GHz, richtig
+  sind THz (Faktor 1000, nachgerechnet; betrifft nur M10). Eine Lösung zur Wärmekapazität
+  wendet das $T^3$-Gesetz weit oberhalb seines Gültigkeitsbereichs an (erklärt die dort
+  genannte Abweichung; nur M10).
+- Nachgerechnet und richtig: die Beispiele 9.1-1, 9.2-1, 9.2-4, 9.2-5, 9.3-3, 9.3-4 und die
+  Lösungen Ü 9-1 bis 9-13 (soweit prüfbar), 9-15 und 9-21. Ü 9-14 und Ü 9-16 bis 9-20 lassen
+  sich ohne Aufgabentext nicht prüfen.
 
 ## Ziel in der App (Entwurf für den Plan von M5)
 
@@ -709,10 +1360,11 @@ Toleranz; jede Rechnung nennt ihre Werte; Stufe 3 „Klausurniveau“ verkettet 
   Wiedemann-Franz.
 - Zugversuch: Spannung, Dehnung, Hooke, Kennwerte aus Messwerten, Proportionalstab,
   Schraubenklasse, Brucheinschnürung.
-- Härte (Brinell, Vickers, Rockwell, $R_m$ abschätzen), Kerbschlag vorwärts und rückwärts
-  (Musteraufgabe der Prüfung, drei Wege), Schwingspiel und Bereich.
-- Diffusion (Fick 1, Diffusionstiefe), Schubfestigkeit; je nach Antwort des Nutzers auch
-  Packungsdichte, Dichte aus dem Gitter, Miller-Indizes.
+- Härte (Brinell, Vickers, Rockwell, Kurzzeichen, $R_m$ abschätzen), Kerbschlag vorwärts und
+  rückwärts (Musteraufgabe der Prüfung, drei Wege, Querschnitt aus der Skizze), Schwingspiel
+  und Bereich.
+- Diffusion (Fick 1, Diffusionstiefe), Schubfestigkeit, Atome je Zelle, Gleitsysteme; je nach
+  Antwort des Nutzers auch Packungsdichte, Dichte aus dem Gitter, Miller-Indizes.
 - Phasenregel, **Hebelgesetz** (Phasen- und Gefügeanteile), Hall-Petch,
   Rekristallisationstemperatur.
 - Stahlherstellung über die Chemie-Engine: Eisenanteil aus der Formel, Redox, Stöchiometrie.
@@ -732,13 +1384,72 @@ Rechnung (vorwärts oder rückwärts).
 
 **Daten**: Nur Werte aus frei zugänglichen Tabellenwerken; wo die Folien abweichen (siehe
 „Unklar“ je Kapitel), gilt die Tabelle. Werte, die nur in der Vorlesung stehen (Richtwerte des
-Hochofens, $k_y$, Versetzungsdichten), als Richtwert oder „angenommen“ kennzeichnen. Eine
+Hochofens, $k_y$), als Richtwert oder „angenommen“ kennzeichnen; Versetzungsdichten nur als
+Größenordnung (Lehrbuch).
+
+**Zeitplan**: Die Klausur liegt laut Kapitel 1, Folie 2 am Ende des 1. Semesters (zwischen
+25.01. und 12.02.2027). Ob M5 deshalb vorgezogen wird, entscheidet der Nutzer (docs/ROADMAP.md
+und docs/STUDIENPLAN.md gehen bisher vom 2. Semester aus). Eine
 eigene Regeldatei wie [CHEMIE.md](CHEMIE.md) entsteht mit dem Plan von M5.
 
-**Offene Fragen an den Nutzer** (vor dem Plan von M5 klären)
-1. Kapitel 8 bis 15 (Fe-C-Diagramm, Wärmebehandlung, Bezeichnung der Stähle, Gusseisen,
-   Nichteisenmetalle, Kunststoffe, Übungen) und **Altklausuren** fehlen noch.
-2. Werden Packungsdichte, Koordinationszahl und Miller-Indizes in der Klausur gerechnet? (Das
-   Lehrbuch behandelt sie; offen ist, ob die Vorlesung sie verlangt.)
-3. Wann ist die Werkstoffkunde-Klausur (entscheidet, ob M5 vorgezogen wird)?
-4. Gibt es Lösungen zu den Aufgabenblättern (alle hochgeladenen Blätter sind leer)?
+**Offene Fragen an den Nutzer** (vor dem Plan von M5 klären; Stand 15.11.2026)
+1. Kapitel 8 bis 15 sind laut Nutzer **noch nicht erschienen** (Stand 15.11.2026); sie kommen
+   bis kurz vor der Klausur. Gibt es **Altklausuren** (z. B. von älteren Semestern)?
+2. Werden Packungsdichte, Koordinationszahl und Miller-Indizes in der Klausur gerechnet? Im
+   Skript steht die Packungsdichte nur als Prozentwert und in einem verlinkten Video,
+   Koordinationszahl und Miller-Indizes gar nicht; das Lehrbuch behandelt alle drei.
+3. *Beantwortet*: Die Klausur ist am Ende des 1. Semesters (25.01. bis 12.02.2027,
+   voraussichtlich spätestens 05.02.2027; Kapitel 1, Folie 2). Neu offen: Soll M5 deshalb
+   vorgezogen werden?
+4. *Beantwortet*: Alle Aufgabenblätter sind unausgefüllt, nur die Vertiefung zum
+   Kerbschlagbiegeversuch hat eine Musterlösung. Neu offen: Werden Lösungen in der Übung
+   (Kapitel 15) oder auf Moodle nachgereicht?
+5. Widerspruch im Skript: Kapitel 3 (Folie 39) sagt, Korngrenzen senken die Duktilität;
+   Kapitel 6 (Folie 22) sagt, Feinkorn verbessert sie. Welche Antwort erwartet die Klausur?
+   (Die App folgt bis dahin Kapitel 6.)
+6. Peritektikum: Folie 25 (alte Phase als Kern, neue als Hülle) und das Stahlbeispiel auf
+   Folie 26 widersprechen sich. Klärt sich vermutlich mit Kapitel 8.
+7. Blockguss: Das Aufgabenblatt zu Kapitel 7 fragt nach Vor- und Nachteilen von steigendem und
+   fallendem Guss, die Folien nennen keine. Gibt es dazu eine Antwort in der Übung?
+8. Lehrbuch: Fotos der Seiten 764 und 765 und der Seiten nach 795 (Rest von Kapitel 9 mit den
+   Aufgabentexten Ü 9-11 bis 9-21) fehlen; für die Werkstoffkunde nicht nötig, erst für Physik
+   (M10).
+
+## Prüfung vom 15.11.2026
+
+Auftrag des Nutzers: prüfen, ob diese Übersicht alles aus den Werkstoffkunde-Unterlagen
+vollständig und richtig erfasst, und Lücken ergänzen. Vorgehen: Bestandsliste aller
+vorliegenden Dateien (jede geöffnet), dann jede Datei Seite für Seite als Text und als Bild
+gegen den passenden Abschnitt gelesen, mit acht Helfern (je Kapitel einer, Kapitel 2 zweigeteilt,
+einer für das Lehrbuch). Ergebnisse in eigenen Worten eingearbeitet; Aussagen, die nicht aus
+den Unterlagen stammen, sind als Ergänzung gekennzeichnet.
+
+**Bestand** (15 PDF-Dateien mit 317 Seiten und 36 Fotos; alle ließen sich öffnen)
+
+| Unterlage | Art | Seiten | Ergebnis der Prüfung |
+| --- | --- | --- | --- |
+| Kapitel 1 Einführung | Skript | 30 | alle Seiten gelesen; Video auf Folie 9; korrigiert: fehlende Kapitel 8 bis 15 vollständig, Klausurtermin, Lernziele genauer, Hochofen anfangs mit Holzkohle, Falle der Bronze-Rechnung, Eisenguss in der Eisenzeit; ergänzt: Zeitalter mit Überlappung, Rennofen, Einsatzgebiete, Verwendungsarten als Ergänzung erklärt, Gewichtung |
+| Einschub zu Kapitel 1 | Aufgabenblatt | 6 | unausgefüllt; persönliche Werkstoffwahl, keine Musterlösung; Aufgabenarten ergänzt |
+| Kapitel 2 Werkstoffeigenschaften und Werkstoffprüfung | Skript | 74 | alle Seiten gelesen; Videos auf Folien 26, 37, 39, 53, 60, 64, 65; korrigiert: Wärmeleitfähigkeit Ti ≈ Keramik, Temperatur verschiebt den Übergang nicht (nur Kerbe und Geschwindigkeit), zwei getrennte Bilder statt eines, Härteprüfung gilt als zerstörend, $R_m$-Faustformel auch mit HV, Kerbschlag in S nicht linear; ergänzt: Leitfragen der Eigenschaftsgruppen, Ursachen, Rückfederungsgeraden, E-Modul, Proben und Ablauf, Kurzzeichen der Härte, Rockwell-Kräfte, Grenzen der Härteverfahren, Kerbschlag-Bereiche, R-Bereiche, Wöhlerkurve, Tabelle der zerstörungsfreien Verfahren, CT, neue Rechenschemata und Denkfehler |
+| Aufgaben zu Kapitel 2 | Aufgabenblatt | 7 | unausgefüllt; Crashtest und Prüfplan mit eigener Musterantwort ergänzt |
+| Vertiefung Kerbschlagbiegeversuch | Rechnung mit Musterlösung | 7 | keine Handschrift, nur digitale Markierungen; Musterlösung in allen drei Wegen nachgerechnet und richtig; Schritt „Querschnitt aus der Skizze“ und weitere Fallen ergänzt |
+| Kapitel 3 Aufbau und Eigenschaften metallischer Werkstoffe | Skript | 44 | alle Seiten gelesen; Videos und Animationen auf Folien 11, 20 bis 22; korrigiert: Dispersionsteilchen nicht gleich Poren, theoretische Zugfestigkeit, direkter Platzwechsel, Koordinationszahl zugeordnet, Dichteformel für hdp, „Atome je Zelle“ ist Aufgabe der Vorlesung; ergänzt: Bindungsenergien mit Bereichen, 7 Kristallsysteme mit Achsen, Gefügebegriffe, Gitterfehler genauer, Aufkohlen, Widersprüche (Gleitebenen, Korngrenzen und Duktilität) |
+| Aufgaben zu Kapitel 3 | Aufgabenblatt | 5 | unausgefüllt; Animationen nur als Standbild |
+| Kapitel 4 Erstarrung metallischer Schmelzen | Skript | 21 | alle Seiten gelesen; Video auf Folie 10; korrigiert: Stängelkristalle „längs der Wärmeabfuhr“, Magnesium- und Zinkwerte genauer; ergänzt: Haltepunkte auch bei Umwandlungen, Impfkeime, Auftragschweißschicht, Druckguss, Formeln, Folienfragen |
+| Aufgaben zu Kapitel 4 | Aufgabenblatt | 6 | unausgefüllt; zweimal „Aufgabe 3“ |
+| Kapitel 5 Zustandsdiagramme | Skript | 33 | alle Seiten gelesen; korrigiert: Phasenregel-Falle bei Fe-Pb, Eutektikum bei Unlöslichkeit, eutektische Horizontale heißt zu Recht Soliduslinie, Gefügeanteile auf Folie 19 gezeichnet, Widerspruch beim Peritektikum; ergänzt: Einteilung wie in der Vorlesung, Fe-Pb, Bi-Cd, Hebelarme a und b, Formeln der Gefügeanteile, Diagrammtyp erkennen, unbeschriftetes Diagramm beschriften, Grenzfälle des Hebels |
+| Aufgaben zu Kapitel 5 | Aufgabenblatt | 5 | unausgefüllt; das Diagramm der Aufgabe ist unbeschriftet |
+| Kapitel 6 Ver- und Entfestigungsmechanismen | Skript | 39 | alle Seiten gelesen; Videos auf Folien 8, 27, 31; korrigiert: Cu-Ni-Maximum, Ergänzungen gekennzeichnet, zwei Teppichbilder, vier Schritte der Ausscheidungshärtung; ergänzt: Ausscheidungsarten, Orowan mit $\Delta\tau$, Glühkurve mit Zeiten, Erholung und Rekristallisation genauer, Kalt- und Warmwalzen, neue Aufgabenarten und Denkfehler |
+| Aufgaben zu Kapitel 6 | Aufgabenblatt | 6 | unausgefüllt; zweimal „Aufgabe 3“ |
+| Kapitel 7 Stahlwerkstoffe – Herstellung | Skript | 27 | alle Seiten gelesen; Videos auf Folien 11, 17, 25, 26; korrigiert: Kohlenstoff geht beim Frischen als Gas, Reduktionsmittel der Direktreduktion, Kalk und Dolomit, Einsatz im Elektroofen, „weniger“ Lunker und bessere Oberfläche, vorsichtige falsche Optionen beim Entgasen und Desoxidieren, Hochrechnung nur bei Koks falsch; ergänzt: Eingang und Ausgang je Schritt als Kernstoff, Zweitnamen, Hochofenzonen, Konverterablauf, Blockguss-Begriffe, Strangguss, Normkubikmeter, Stöchiometrie gegen Folienwerte |
+| Aufgaben zu Kapitel 7 | Aufgabenblatt | 7 | unausgefüllt; S. 4 mit falscher Überschrift |
+| Lehrbuch „Physik für Ingenieure“, Kapitel 9 | 36 Fotos | S. 735 bis 763, 766 bis 795, Anhang 914 bis 919 und ein Ausschnitt zu Kapitel 8 | alle Fotos geöffnet (zwei doppelt, zwei gedreht, eines oben abgeschnitten); korrigiert: Miller-Urteil, hdp-Zelle, fehlende Seiten; ergänzt: sechs Zeilen der Gegenprobe, Übungen, Federkonstante aus E-Modul, Verbund- und Formgedächtnis-Details, Auffälligkeiten im Buch; Beispiele und Lösungen stichprobenartig nachgerechnet |
+
+**Nicht vorhanden**: Skripte und Aufgabenblätter der Kapitel 8 bis 15 (laut Nutzer noch nicht
+erschienen), Altklausuren, Lösungen zu den Aufgabenblättern, Lehrbuchseiten 764 und 765 und
+nach 795. Das Modulhandbuch nennt außerdem Korrosion und Korrosionsschutz, die in der
+Kapitelliste der Vorlesung nicht eigens vorkommt.
+
+**Fragen an den Nutzer**: siehe „Offene Fragen an den Nutzer“ oben (1 bis 8). Wichtigste
+Erkenntnis für die Planung: Die Klausur liegt Ende Januar oder Anfang Februar 2027, nicht erst
+im 2. Semester.
