@@ -17,7 +17,7 @@ Am 13.11.2026 kamen 135 Fotos des Lehrbuchs „Technische Mechanik 1 (Statik)“
 Nutzers dazu (ganzes Buch: Kapitel 1 bis 9 und Anhang). Was das Buch ergänzt, steht im
 Abschnitt „Lehrbuch“ und bei Reibung; Inhalte, die nur im Buch stehen, sind so markiert.
 
-Grundlage für M11 (Technische Mechanik, laut Roadmap das letzte Fach). In der Spalte
+Grundlage für M11 (Plan mit Entwurf: [PLAN-M11.md](PLAN-M11.md), Spur C). In der Spalte
 „Fehler“ steht (S), wenn das Skript selbst davor warnt; alle anderen sind aus dem
 Stoff naheliegend vermutet.
 

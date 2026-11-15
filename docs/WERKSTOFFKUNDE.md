@@ -1392,7 +1392,9 @@ Größenordnung (Lehrbuch).
 und docs/STUDIENPLAN.md gehen bisher vom 2. Semester aus). Eine
 eigene Regeldatei wie [CHEMIE.md](CHEMIE.md) entsteht mit dem Plan von M5.
 
-**Offene Fragen an den Nutzer** (vor dem Plan von M5 klären; Stand 15.11.2026)
+**Offene Fragen an den Nutzer** (Stand 15.11.2026; der Plan [PLAN-M5.md](PLAN-M5.md) übernimmt 1, 2 und 5 mit
+Vorgaben bis zur Antwort, 3 ist mit den Spuren beantwortet: Werkstoffkunde läuft seit 15.11.2026 als Spur D; die übrigen
+blockieren nichts und folgen den Festlegungen in [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md))
 1. Kapitel 8 bis 15 sind laut Nutzer **noch nicht erschienen** (Stand 15.11.2026); sie kommen
    bis kurz vor der Klausur. Gibt es **Altklausuren** (z. B. von älteren Semestern)?
 2. Werden Packungsdichte, Koordinationszahl und Miller-Indizes in der Klausur gerechnet? Im
