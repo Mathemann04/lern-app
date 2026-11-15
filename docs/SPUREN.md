@@ -3,7 +3,7 @@
 Wunsch des Nutzers (15.11.2026): Alle vier Klausuren des 1. Semesters liegen zwischen dem 25.01. und dem
 12.02.2027 (Mathematik 1, Physik 1 mit Chemie, Technische Mechanik 1, Werkstoffkunde). Nacheinander reicht die
 Zeit nicht, deshalb arbeiten bis dahin vier **Spuren** gleichzeitig, je eine Sitzung. Geplante Aufgaben starten
-die Sitzungen alle zwei Stunden von selbst; der Nutzer greift nur bei wichtigen Entscheidungen ein.
+die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei Stunden); der Nutzer greift nur bei wichtigen Entscheidungen ein.
 
 ## Die Spuren
 
@@ -14,7 +14,7 @@ die Sitzungen alle zwei Stunden von selbst; der Nutzer greift nur bei wichtigen 
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → neuer Plan `PLAN-M11.md` | Plan M11 mit Entwurf (Freigabe) | M11 bauen, mit Klausurmodus |
 | D | Werkstoffkunde | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → neuer Plan `PLAN-M5.md` | Plan M5 mit Entwurf (Freigabe), Kapitel 1 bis 7 | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
 
-Start am 15.11.2026 mit A und B; C und D kommen nach einem Probetag dazu. Nach den Klausuren: M12
+Alle vier Spuren laufen seit dem 15.11.2026 (Wunsch des Nutzers, ohne Probetag). Nach den Klausuren: M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
@@ -33,14 +33,17 @@ seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (U
    CLAUDE.md (Tests, Prüfung im Browser, unabhängige Prüfung wie üblich), Pull Request nach `main` (nie als
    Entwurf, Branch `claude/spur-<x>-<schritt>`), warten, bis GitHub ihn übernommen hat (Konflikt oder Rot
    selbst beheben), ROADMAP abhaken.
-6. **Anhalten nur bei echten Entscheidungen:** neuer Plan oder Entwurf zum Freigeben, Fragen zu Inhalt oder
+6. **Entwurf zum Ansehen:** als Artefakt, wenn die Sitzung ein Werkzeug dafür hat; sonst als genaue
+   Beschreibung mit einfacher Skizze im Plan, und in der Nachricht an den Nutzer sagen, dass der Entwurf als
+   Bild fehlt (er kann ihn im Chat erstellen lassen).
+7. **Anhalten nur bei echten Entscheidungen:** neuer Plan oder Entwurf zum Freigeben, Fragen zu Inhalt oder
    Aussehen, Unterlagen, die sich widersprechen oder fehlen, etwas, das sich nicht rückgängig machen lässt.
    Dann: Frage unter „Offene Fragen an den Nutzer“ in den Plan der Spur schreiben (Pull Request), Schild
    löschen, dem Nutzer kurz und ohne Fachwörter schreiben, was er entscheiden soll. Alles andere entscheidet
    die Sitzung selbst und schreibt es nach docs/ENTSCHEIDUNGEN.md.
-7. **Antwort des Nutzers:** Antwortet er in der Sitzung, trägt sie die Antwort im Plan ein (Frage als
+8. **Antwort des Nutzers:** Antwortet er in der Sitzung, trägt sie die Antwort im Plan ein (Frage als
    beantwortet markieren, bei Freigabe „freigegeben <Datum>“) und macht weiter.
-8. **Schluss:** Schild löschen; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
+9. **Schluss:** Schild löschen; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
    Nächstes kommt.
 
 ## Regeln, damit sich die Spuren nicht stören
