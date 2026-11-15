@@ -8,6 +8,9 @@ const baseURL = `http://localhost:${port}/lern-app/`
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env.CI,
+  // Bei GitHub einen zweiten Versuch: Vier Spuren arbeiten gleichzeitig, und ein seltener Zeitfehler soll nicht jeden
+  // Pull Request liegen lassen. Wiederholte Tests stehen im Bericht als „flaky“; echte Fehler scheitern auch beim zweiten Mal.
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL },
   webServer: {

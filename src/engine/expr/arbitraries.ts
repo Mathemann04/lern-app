@@ -60,10 +60,13 @@ export function reliableValue(e: Expr, at: number): number | null {
 // Wurzel aus Rundungsrauschen: Eine Wurzel oder gebrochene Potenz eines Werts, der fast 0 ist, vergrößert das Rauschen um
 // viele Größenordnungen (\sqrt[3]{\sin \pi} ist mathematisch 0, am Rechner etwa 5 · 10⁻⁶, weil \sin \pi als 10⁻¹⁶
 // herauskommt). Der Wert ist dort für Vergleiche wertlos, im Ausgangsterm (reliableValue) wie im umgeformten Term: Vergleiche
-// überspringen eine Stelle auch dann, wenn erst die Umformung eine solche Wurzel enthält.
+// überspringen eine Stelle auch dann, wenn erst die Umformung eine solche Wurzel enthält. Ebenso eine Potenz mit x im
+// Exponenten (15.11.2026, GitHub, Seed 435203450): (\tan \pi)^x ist mathematisch 0^x, am Rechner (−10⁻¹⁶)^{2{,}64}, also
+// nicht definiert, während der Ausgangsterm (\tan \pi + x − x)^x zufällig genau 0^{2{,}64} = 0 ergab.
 export function hasNoisyRoot(e: Expr, at: number): boolean {
   return subterms(e).some((s) => {
-    const inner = s.kind === 'root' ? s.arg : s.kind === 'pow' && s.exp.kind === 'num' && s.exp.value.d !== 1n ? s.base : null
+    const integerExponent = s.kind === 'pow' && s.exp.kind === 'num' && s.exp.value.d === 1n
+    const inner = s.kind === 'root' ? s.arg : s.kind === 'pow' && !integerExponent ? s.base : null
     if (inner === null) return false
     const value = evaluate(inner, { x: at })
     return value !== 0 && Math.abs(value) < 1e-12
