@@ -1475,3 +1475,7 @@ Neue Entscheidungen unten anfügen.
   geschätzt). Taschenrechner angenommen, weil die Blätter mit gerundeten Zahlen rechnen: Stufen 1 bis 3 mit Zahlen, die ohne
   Taschenrechner aufgehen, Stufen 4 und 5 und die Klausuraufgaben auch mit echten Zahlen und 1 % Toleranz (anders als
   Mathe, wo alles exakt bleibt). Der Entwurf ist eine private Seite (Link im Plan), nicht im Repo.
+- 15.11.2026: Plan M11 freigegeben (Nutzer: „Freigabe“, alle Themen gleich wichtig). In der Mechanik-Klausur sind
+  Taschenrechner und eigene Formelsammlung erlaubt: Klausuraufgaben und die Stufen 4 und 5 rechnen mit echten Zahlen (1 %
+  Toleranz), die Formelsammlung bildet die App mit den Lernkarten nach. Eine vorläufige Übungsklausur kommt schon vor einer
+  Altklausur (Punkte geschätzt und gekennzeichnet), spätestens in Schritt 11.
