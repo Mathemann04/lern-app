@@ -1,0 +1,441 @@
+# Plan für Meilenstein 5: Werkstoffkunde
+
+Status: **Entwurf, wartet auf Freigabe** (Spur D, 15.11.2026; Frage 1 unter „Offene Fragen an den Nutzer“).
+Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
+Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
+Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
+
+Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
+https://claude.ai/artifact/HhxtW1bg4A3ugZdZr5d6aR. Er zeigt die Seite des Fachs mit
+Klausur-Karte, die Seite eines Themas, eine Frage mit Antippen im Bild, eine geführte Rechnung (Kerbschlag rückwärts),
+das Zustandsdiagramm zum Anfassen (Temperatur und Legierung verschieben, Konode und Anteile wandern mit), eine Lernkarte,
+den Klausur-Überblick und eine Klausuraufgabe. Die Seite ist nicht im Repo, weil sie nur ein Muster ist; die App baut
+alles neu aus der Engine.
+
+## Warum so
+
+- Die Klausur (90 Minuten) liegt zwischen dem 25.01. und dem 12.02.2027, voraussichtlich spätestens am 05.02.2027; die
+  Vorlesung behandelt alle 15 Kapitel vorher. Kapitel 1 bis 7 liegen vor, 8 bis 15 erscheinen bis kurz vor der Klausur.
+  Deshalb: Kapitel 1 bis 7 jetzt bauen, jedes neue Kapitel sofort nach seinem Erscheinen.
+- Viel Wissen, wenige Rechnungen: Wissensfragen tragen das Fach, Rechnungen gibt es vor allem in Kapitel 2 (Kennwerte,
+  Zugversuch, Härte, Kerbschlag), 3 (Diffusion), 5 (Hebelgesetz) und 6 (Hall-Petch); Kapitel 7 rechnet mit der
+  Chemie-Engine.
+- Das Aufgabenblatt zu Kapitel 2 nennt „Kerbschlag rückwärts“ ausdrücklich als Beispiel einer Prüfungsaufgabe: Rechnung
+  mit Skizze, aus der man einen Wert selbst ablesen muss. So sind die Klausuraufgaben der App gebaut.
+- Lernziel der Vorlesung ist die Kette **Gefüge → Eigenschaften → Anwendung** mit Schwerpunkt Stahl. Kapitel 8
+  (Eisen-Kohlenstoff-Diagramm) baut direkt auf Kapitel 5 auf und kommt als Nächstes in der Vorlesung. Darum kommen die
+  **Zustandsdiagramme früh**: ihre Engine ist das größte neue Stück und trägt später auch das Eisen-Kohlenstoff-Diagramm.
+- Es liegen **keine Altklausuren** vor (Frage 2). Der Klausurmodus nutzt deshalb einen geschätzten Bauplan aus
+  Lernzielen, Aufgabenblättern, Folienaufgaben und der Musteraufgabe; die App sagt überall, dass er geschätzt ist.
+
+## Aufbau in der App
+
+Wie Chemie: Fach → Gebiete → Themen → Unterthemen zum Ankreuzen → drei Stufen. In den Worten von M6 ist das Thema die
+Tätigkeit und das Unterthema der Baustein. Das Fach „Werkstoffkunde“ (Farbe Cyan, schon auf der Startseite unter
+„Demnächst“) bekommt oben die Klausur-Karte, darunter die Gebiete, „Themen mischen“, Lernkarten und unter „Demnächst“ die
+Kapitel, die noch fehlen.
+
+| Gebiet (Farbe) | Kapitel | Themen |
+| --- | --- | --- |
+| Werkstoffe und Eigenschaften (cyan) | 1, 2 Teil 1 | Werkstoffgruppen; Eigenschaften und Kennwerte; Zugversuch |
+| Werkstoffprüfung (orange) | 2 Teil 2 | Härteprüfung; Kerbschlagbiegeversuch; Schwingfestigkeit; Zerstörungsfreie Prüfung |
+| Aufbau der Metalle (violett) | 3 | Bindung und Kristallgitter; Gitterfehler und Diffusion |
+| Erstarrung und Zustandsdiagramme (rosé) | 4, 5 | Erstarrung; Zustandsdiagramme lesen; Hebelgesetz und Gefüge |
+| Ver- und Entfestigung (smaragdgrün) | 6 | Verfestigung; Glühen und Umformen |
+| Stahl (blau) | 7, später 8 bis 11 | Stahlherstellung; kommt bald: Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle bezeichnen und anwenden |
+| Weitere Werkstoffe (himmelblau, kommt bald) | 12 bis 14 | Gusseisen, Nichteisenmetalle, Kunststoffe |
+
+- 15 Themen für Kapitel 1 bis 7. Gebiete und Themen ohne spielbare Stufe stehen blass mit „kommt bald“ da.
+- Jede Themenseite zeigt, zu welchen Klausuraufgaben das Thema gehört (Klausur-Überblick).
+- Ids: Gebiete `wk-werkstoffe`, `wk-pruefung`, `wk-aufbau`, `wk-zustand`, `wk-festigkeit`, `wk-stahl`, `wk-weitere`;
+  Themen `wk-gruppen`, `wk-eigenschaften`, `wk-zugversuch`, `wk-haerte`, `wk-kerbschlag`, `wk-schwingfestigkeit`,
+  `wk-zfp`, `wk-gitter`, `wk-gitterfehler`, `wk-erstarrung`, `wk-zustandsdiagramme`, `wk-hebelgesetz`, `wk-verfestigung`,
+  `wk-gluehen`, `wk-stahlherstellung` (Regeln für Ids wie in PLAN-M4, Teil B).
+
+### Drei Stufen
+
+| Stufe | Was das heißt |
+| --- | --- |
+| **Grundlagen** | Begriffe, Einteilungen, Merkmale in einem Schritt; im Bild etwas erkennen oder antippen; Rechnungen mit einer Formel, glatten Zahlen und vorgegebenen Einheiten. |
+| **Vertiefung** | Begründen, zuordnen, ordnen, Ursache und Wirkung; Diagramme und Kurven ablesen; Rechnungen mit zwei bis drei Schritten, Einheiten umrechnen, Werte aus der Kennwerttabelle der App. |
+| **Klausurniveau** | Form der Aufgabenblätter und der Musteraufgabe: rückwärts rechnen, Werte selbst aus einer Skizze ablesen, unbeschriftete Diagramme deuten, Werkstoff oder Prüfverfahren wählen und begründen, Rechnungen mit drei bis fünf Schritten, alle Fallen gemischt durch das ganze Thema. Das ist die Stufe „kaum noch schwerer“. |
+
+Nach 8 von 10 richtig schlägt die App wie bisher die nächste Stufe vor. Die Stufen heißen überall mit Namen.
+
+### Aufgabenarten
+
+**Wissensfragen** wie in Chemie (alles schon gebaut): Einfachauswahl, „Wähle alle richtigen“, Zuordnen, Ordnen, Bild
+wählen. Jede falsche Antwort ist ein typischer Denkfehler mit eigenem Text „Warum ist das falsch?“ (die Listen je Kapitel
+in WERKSTOFFKUNDE.md). Vorlagen füllt die App aus ihren Tabellen (Metalle mit Gitter, Werkstoffe mit Gruppe und
+Kennwerten, Prüfverfahren mit Eignung, Zweistoffsysteme, Erze). Wiederholung falsch beantworteter Fragen, „Frage melden“,
+gezieltes Üben und Fortschritt wie in Chemie.
+
+**Neu für Werkstoffkunde** (allgemein gebaut, auch für Physik und Mechanik nutzbar):
+- **Im Bild antippen:** „Tippe auf die Stelle, an der die Einschnürung beginnt“, „Tippe auf das Feld, in dem Schmelze
+  und α-Mischkristalle nebeneinander vorliegen“, „Tippe auf die Zone, in der das Eisen Kohlenstoff aufnimmt“. Große
+  Flächen zum Tippen (mindestens 44 px), falsche Stellen sind typische Denkfehler mit Text. Kein Ziehen mit dem Finger.
+- **Beschriften:** nummerierte Stellen in einem Bild bekommen ihre Namen (Zuordnen mit Bild): Felder und Linien eines
+  Zustandsdiagramms, Teile der Zugprüfmaschine, Abschnitte des Hochofens, Glühkurve.
+- **Skizzieren:** Wo die Klausur eine Skizze verlangt (Abkühlkurve, Gussblock, Blockguss), heißt es „Skizziere auf
+  Papier, dann vergleiche“; danach „Welche Skizze stimmt?“ mit selbst gezeichneten Varianten, die typische Fehler zeigen.
+- **Bild zum Anfassen:** Schieberegler für Temperatur und Legierung im Zustandsdiagramm, für die Kraft beim Härteeindruck,
+  für die Mittelspannung im Schwingspiel; nach der Antwort und auf den Lernkarten.
+
+**Rechnungen** (die App erzeugt und rechnet sie selbst, wie in Chemie): geführt mit Schritten, deren falsche Antworten
+aus typischen Rechenfehlern kommen; frei mit Ziffernblock, auf Klausurniveau mit wählbarer Einheit. Richtig bis 1 %
+neben dem genauen Wert, „Fast: prüfe deine Rundung“ bis 4 %, erkannte Fehler mit Namen (Einzelheiten in den Regeln, §6).
+Jede Rechnung nennt die Werte, mit denen sie rechnet. Rechnungen mit Ablesen geben die abgelesenen Werte an oder prüfen
+das Ablesen getrennt mit Toleranz.
+
+### Beispiel einer Wissensfrage (Vertiefung, Kerbschlagbiegeversuch)
+
+„Ein Baustahl bricht im Kerbschlagbiegeversuch mit glatter, glänzender Bruchfläche, der Schleppzeiger zeigt nur wenige
+Joule. In welchem Bereich der Kerbschlag-Temperatur-Kurve lag die Prüftemperatur?“
+- richtig: In der Tieflage.
+- „In der Hochlage.“ → Warum falsch: Dort verformt sich die Probe stark, nimmt viel Energie auf und bricht rau und
+  faserig.
+- „Im Übergangsbereich, dort bricht der Stahl rein spröde.“ → Warum falsch: Im Übergangsbereich bricht die Probe
+  gemischt, mit spröden und zähen Anteilen, und die Kerbschlagarbeit streut stark.
+- „In keinem: Baustahl hat als kfz-Metall keinen Steilabfall.“ → Warum falsch: Baustahl ist krz, und gerade die
+  krz-Metalle haben den Steilabfall.
+
+### Beispiel einer geführten Rechnung (Klausurniveau, Kerbschlag rückwärts)
+
+„Eine Charpy-V-Probe (Skizze mit 10 mm Breite, 10 mm Höhe und 2 mm tiefer Kerbe) hat die Kerbschlagzähigkeit
+$KC = 50\ \text{J/cm}^2$. Das Pendel hat die Masse $m = 20\ \text{kg}$ und startet in $h_1 = 1{,}4\ \text{m}$ Höhe. Wie
+hoch schwingt es nach dem Bruch? Rechne mit $g = 9{,}81\ \text{m/s}^2$.“
+
+| Schritt | Richtig | Falsche Antworten (Fehler) |
+| --- | --- | --- |
+| 1. Querschnitt unter der Kerbe | $S = 10\ \text{mm} \cdot 8\ \text{mm} = 0{,}8\ \text{cm}^2$ | $1\ \text{cm}^2$ (voller Querschnitt); $0{,}2\ \text{cm}^2$ (Kerbtiefe statt Resthöhe); $8\ \text{cm}^2$ (mm² falsch umgerechnet) |
+| 2. Kerbschlagarbeit | $K = KC \cdot S = 40\ \text{J}$ | $50\ \text{J}$ (mit dem vollen Querschnitt); $62{,}5\ \text{J}$ (geteilt statt mal); $4000\ \text{J}$ (mit mm² gerechnet) |
+| 3. Höhenunterschied | $\Delta h = \frac{K}{m\,g} \approx 0{,}204\ \text{m}$ | $2\ \text{m}$ ($g$ vergessen); $4{,}91\ \text{m}$ (Bruch umgedreht) |
+| 4. Endhöhe | $h_2 = h_1 - \Delta h \approx 1{,}20\ \text{m}$ | $1{,}60\ \text{m}$ ($\Delta h$ addiert); $0{,}204\ \text{m}$ ($\Delta h$ als Ergebnis) |
+
+Danach die Probe auf Plausibilität ($0 \le h_2 < h_1$). Auf Klausurniveau wählst du einen der drei Wege der Musterlösung
+(einsetzen und umstellen; erst allgemein umstellen; erst $\Delta h$, dann $h_2$), und die App fragt ihn Schritt für
+Schritt ab; die Lernkarte zeigt alle drei. Die Zahlen der Musteraufgabe selbst schließen die Erzeuger aus (Regeln, §8).
+
+## Themen im Einzelnen
+
+Je Thema: Unterthemen, was in welcher Stufe neu dazukommt (G, V, K), Rechnungen und Bilder. Inhalte, Formeln, Fallen und
+Denkfehler stehen ausführlich in WERKSTOFFKUNDE.md im Abschnitt des Kapitels. Zum Start mindestens 15 Wissensfragen je
+Thema und Stufe; Lernkarten je Thema mit Regel oder Formel, Merksatz, Beispiel aus der Engine und typischen Fehlern.
+
+**Werkstoffgruppen** (Kapitel 1). Unterthemen: Einteilungen; Leicht- und Schwermetalle; Einsatz und Werkstoffwahl;
+Geschichte der Werkstoffe.
+- G: Gruppe eines Werkstoffs im Baum, Bronze und Messing, Reihenfolge der Zeitalter. V: Baum beschriften, Einteilungen
+  nicht vermischen, Anwendung einer Gruppe zuordnen, warum Eisen später kam (Rennofen, Hochofen). K: Werkstoffwahl für
+  eigene, wechselnde Gegenstände (wichtigste Anforderung, ungeeigneter Werkstoff mit Grund), Einordnung mit Fallen
+  (Hartmetall, Gusseisen, Titan).
+- Rechnungen: Dichte aus Masse und Volumen → Leicht- oder Schwermetall (kg/m³, g/cm³, kg/dm³); Massen von Cu und Sn in
+  Bronze aus dem Verhältnis.
+- Bilder: Baum der Werkstoffgruppen zum Beschriften, Dichte-Skala mit der Grenze 5 g/cm³, Zeitstrahl in zwei Reihen
+  (Werkstoff-Zeitalter und Epochen, damit die Überlappung sichtbar wird).
+
+**Eigenschaften und Kennwerte** (Kapitel 2, Teil 1). Unterthemen: Gruppen von Eigenschaften; Dichte und Leichtbau;
+Wärmeausdehnung; Elektrische Leitfähigkeit; Wärmeleitung.
+- G: Eigenschaft ↔ Gruppe, Reihenfolgen ordnen (Dichte, Ausdehnung, Leitfähigkeit), Rechnungen in einem Schritt. V:
+  Ursachen (Schwingung der Atome, freie Elektronen), Alltagsfälle (Gleise, Freileitung, Eiswürfel), neue Länge,
+  Gewichtsersparnis in %, Wärmestrom durch eine Wand. K: Leiterwechsel in zwei Stufen (Querschnitt, dann Masse,
+  Leichtbaupotenzial), Wiedemann-Franz, Werkstoff aus der Kennwerttabelle wählen.
+- Rechnungen: Rechenschemata 1 bis 5 und 11 aus WERKSTOFFKUNDE.md, Kapitel 2 Teil 1.
+- Bilder: Kennwert-Balken (spezifischer Widerstand logarithmisch), Stab vor und nach dem Erwärmen, Freileitung mit
+  wachsendem Durchhang (Animation auf Knopfdruck), Becken mit Würfeln (schwimmt oder sinkt), Leiter, Wand.
+
+**Zugversuch** (Kapitel 2, Teil 1). Unterthemen: Maschine und Ablauf; Spannung, Dehnung und Hooke; Kennwerte aus der
+Kurve; Proben und Schraubenklassen; Werkstoffklassen vergleichen.
+- G: Teile der Maschine, Ablauf ordnen, $\sigma = F/S_0$, $\varepsilon = \Delta l/l_0$, Kennwerte im Bild antippen,
+  Schraube x.y lesen. V: warum Spannung statt Kraft, Kennwerte aus Messwerten, $R_{p0,2}$ über die Parallele, bleibende
+  aus gesamter Dehnung, Proportionalstab rund und flach, zwei Kurven vergleichen (fester, steifer, zäher, umformbarer).
+  K: alle Kennwerte aus einer Messreihe, Schraubenklasse rückwärts, gleiche Last bei anderem Werkstoff, Nenn- und wahre
+  Spannung.
+- Rechnungen: Rechenschemata 6 bis 10 und 12 bis 14.
+- Bilder: σ-ε-Kurve aus Kennwerten (mit und ohne ausgeprägte Streckgrenze, Kennwerte antippen, 0,2-%-Parallele,
+  Rückfederungsgerade, Bereiche; für den steilen Anfang eine Lupe, weil die Hookesche Gerade maßstäblich fast senkrecht
+  steht), zwei Kurven A und B, drei Werkstoffklassen, Kraft-Verlängerung für verschiedene Proben, Proben rund und flach,
+  Zugprüfmaschine zum Beschriften, Spröd- und Verformungsbruch.
+
+**Härteprüfung** (Kapitel 2, Teil 2). Unterthemen: Verfahren und Grenzen; Brinell; Vickers; Rockwell; Kurzzeichen und
+Zugfestigkeit.
+- G: Eindringkörper ↔ Verfahren, was gemessen wird, Kurzzeichen lesen. V: Verfahren für einen Werkstoff mit
+  Ausschlussgrund, Brinell und Vickers rechnen, HRC aus der bleibenden Tiefe, Vorteile gegenüber dem Zugversuch,
+  $R_m$ aus der Härte als Bereich. K: Kurzzeichen bilden, negatives HRC deuten, kp und N, Härteverlauf einer Randschicht.
+- Rechnungen: Rechenschemata 1 bis 4 und 9 aus Kapitel 2 Teil 2.
+- Bilder: Eindruck je Verfahren mit Schieberegler für die Kraft, Rockwell-Ablauf (Tiefe über der Zeit), Band $R_m$ über
+  HB, Härteverlauf über dem Abstand zur Oberfläche.
+
+**Kerbschlagbiegeversuch** (Kapitel 2, Teil 2). Unterthemen: Ablauf und Probe; Kerbschlagarbeit berechnen; Tieflage,
+Übergang, Hochlage; krz und kfz; Einflüsse und Schadensfälle.
+- G: Ablauf ordnen, Kerbe zeigt vom Hammer weg, Bereiche und Bruchflächen, $K = m\,g\,\Delta h$. V: $KC = K/S$ mit dem
+  Restquerschnitt, Einflüsse von Temperatur, Kerbe und Geschwindigkeit, Kurven von krz und kfz deuten, Schadensfälle,
+  Crashtest. K: **Kerbschlag rückwärts** wie die Musteraufgabe (Endhöhe, auch Querschnitt oder Masse gesucht, Werte aus
+  der Skizze, Plausibilität), Kurven zweier Stähle vergleichen.
+- Bilder: Probe mit markiertem Restquerschnitt, Pendel mit $h_1$ und $h_2$ (schwingt auf Knopfdruck),
+  Kerbschlagarbeit über der Temperatur (krz mit Steilabfall, kfz waagrecht), Bruchdehnung über der Temperatur
+  (ungekerbt langsam, gekerbt langsam, gekerbt schnell; getrennt vom vorigen Bild).
+
+**Schwingfestigkeit** (Kapitel 2, Teil 2). Unterthemen: Schwingspiel und Kenngrößen; Beanspruchungsbereiche;
+Wöhlerkurve; Dauerbruch.
+- G: Kenngrößen im Bild, $\sigma_a$ und $\sigma_m$ aus Ober- und Unterspannung, Bruchfläche benennen. V: $R$ und Bereich,
+  Wöhlerkurve ablesen (logarithmische Achse), Ablauf des Versuchs ordnen. K: Kenngrößen rückwärts, Bereich aus den
+  Vorzeichen, Schadensfall deuten.
+- Bilder: Schwingspiel mit allen Kenngrößen und Bereichsleiste (Schieberegler für die Mittelspannung), Wöhlerkurve mit
+  drei Bereichen, Bruchfläche mit Anriss, Rastlinien und Restbruch.
+
+**Zerstörungsfreie Prüfung** (Kapitel 2, Teil 2, weniger Gewicht). Unterthemen: Verfahren im Überblick;
+Farbeindringprüfung; Ultraschall; Röntgen und CT; Prüfplan.
+- G: Verfahren ↔ was es findet, zerstörend oder zerstörungsfrei. V: Verfahren mit Ausschlussgrund (ferromagnetisch,
+  leitend, nur offene Fehler), Farbeindringprüfung ordnen, Ultraschall-Anzeige deuten. K: Prüfplan für ein Bauteil (mehrere
+  richtige Kombinationen, „Wähle alle richtigen“), Tiefe eines Fehlers aus den Laufzeiten, CT-Aufbau beschriften.
+- Bilder: Ultraschall-Anzeige (Impuls-Echo und Durchschallung), CT-Aufbau, Kärtchen der Farbeindringprüfung.
+
+**Bindung und Kristallgitter** (Kapitel 3). Unterthemen: Metallische Eigenschaften und Bindungsarten; Kristallin und
+amorph; Kristallsysteme; krz, kfz und hdp; Gleitsysteme und Verformung.
+- G: Bindungsart ↔ Merkmal und Energiebereich, Gitter eines Metalls, amorph oder kristallin, elastisch oder plastisch.
+  V: Kristallsystem aus den Achsen, Atome je Zelle zählen, Gleitsysteme, Packungsdichte (Werte der Vorlesung),
+  Stapelfolge, warum Metalle leiten. K: begründen (kfz und hdp gleich dicht, hdp trotzdem spröde), metallische Gläser,
+  Kraft-Abstand-Kurve deuten. Packungsdichte, Koordinationszahl und Dichte aus der Gitterkonstante rechnen erst nach der
+  Antwort auf Frage 4.
+- Bilder: Kraft-Abstand-Kurve (Tangente im Gleichgewichtsabstand, Maximum), Elementarzellen zum Drehen (Punkte oder
+  Kugeln), Gleitebenen mit Richtungspfeilen, Stapelfolge als farbige Lagen.
+
+**Gitterfehler und Diffusion** (Kapitel 3). Unterthemen: Gitterfehler nach Dimension; Mischkristalle; Korngrenzen,
+Ausscheidungen und Dispersion; Diffusion; Versetzungen.
+- G: Fehler ↔ Dimension, Fehler im Bild antippen, Substitution oder Einlagerung. V: Wirkungen der Korngrenzen,
+  Mechanismen der Diffusion, Fick 1 rechnen, Schubfestigkeit abschätzen, Aufkohlen. K: Diffusionstiefe vorwärts und nach
+  der Zeit, Cu-Ni-Kurven deuten, Ausscheidung oder Dispersion, kohärent bis inkohärent.
+- Bilder: zweidimensionales Gitter mit eingebautem Fehler, Versetzung wandert wie eine Teppichfalte (Animation),
+  Konzentrationsprofil zu drei Zeiten, Härteverlauf nach dem Aufkohlen, drei Phasengrenzen.
+
+**Erstarrung** (Kapitel 4). Unterthemen: Phasenregel und Zustandsbild eines Stoffs; Haltepunkte und Abkühlkurven;
+Keimbildung und Unterkühlung; Gussgefüge; Kornformen.
+- G: Phasenregel an Feld, Linie und Tripelpunkt, Haltepunkt, Erstarren gibt Wärme ab, viele Keime → feines Korn. V:
+  Erwärmungskurve, homogene und heterogene Keimbildung, Impfkeime, kritischer Radius, Zonen des Gussblocks, p-T-Diagramm
+  ablesen. K: Gefüge eines Bauteils mit dicken und dünnen Wänden in Metall- und Sandform begründen (Kette von der
+  Wärmeleitung der Form bis zu den Eigenschaften), Abkühlkurve skizzieren und wählen, Zinkblumen.
+- Bilder: Abkühlkurve mit Unterkühlungsnase, Erwärmungskurve, p-T-Diagramm eines eigenen Stoffs, Energie über dem
+  Keimradius, Gussblock-Querschnitt, Bauteil mit Korngröße je Bereich, Raster aus Kornformen und Korngrößen.
+
+**Zustandsdiagramme lesen** (Kapitel 5). Unterthemen: Begriffe und Gültigkeit; Diagrammtypen; Felder und Linien; Zustand
+und Konode; Abkühlkurven; Peritektikum und intermetallische Phasen.
+- G: Begriffe (Phase, Liquidus, Solidus, Solvus), Diagrammtyp erkennen, Feld bei Legierung und Temperatur ablesen,
+  Kurznamen wie CuNi25 lesen. V: Felder und Linien beschriften, Konode und Zusammensetzungen ablesen, Abkühlkurve aus dem
+  Diagramm, Phasenregel, Mischkristall oder Kristallgemisch. K: unbeschriftetes Diagramm deuten (Mischbarkeit,
+  eutektische Zusammensetzung, Erstarrungsweg mit Ausscheidung an der Solvus), Diagramm aus Abkühlkurven, Erstarrungsintervall,
+  Massenanteil einer intermetallischen Phase aus Molmassen.
+- Bilder: Zweistoffdiagramm in allen Typen aus Eckdaten (fiktive Systeme A–B und vereinfachte echte), Konode mit
+  Schiebereglern für Temperatur und Legierung, Konstruktion aus Abkühlkurven, Fe-Pb als Schichtbild, Kugelraster für
+  Mischkristall und Kristallgemisch.
+
+**Hebelgesetz und Gefüge** (Kapitel 5). Unterthemen: Hebelgesetz; Phasenanteile unter der eutektischen Temperatur;
+Gefügeanteile; Massen der Phasen; Erstarrungsweg beschreiben.
+- G: Hebelarme ablesen, Anteil aus gegebenen Zusammensetzungen. V: Verhältnis und Anteil, Probe über die Massenbilanz,
+  Anteile von α und β, Grenzfälle auf einer Linie. K: Gefügeanteile von Primärkristallen und Eutektikum (Hauptfalle:
+  Phase und Gefüge verwechselt), Massen in kg, Gewichts- und Atomprozent, Erstarrungsweg in Worten mit Anteilen.
+- Bilder: Hebelansicht mit Konode und Anteilsbalken, Abkühlkurve neben dem Diagramm mit Gefügekreisen an Knick und
+  Haltepunkt, $R_m$ über der Zusammensetzung.
+
+**Verfestigung** (Kapitel 6). Unterthemen: Gemeinsames Prinzip; Kaltverfestigung; Mischkristallhärtung; Ausscheidungs-
+und Dispersionshärtung; Feinkornhärtung; Umwandlungshärtung.
+- G: Mechanismus ↔ Hindernis, Verfestigung heißt fester und weniger dehnbar, „kalt“ heißt unter der
+  Rekristallisationstemperatur. V: Ausscheidungshärtung in vier Schritten ordnen und begründen, Hall-Petch, Teppichbilder,
+  Zustände von Aluminium ordnen. K: Eignet sich eine Legierung zum Ausscheidungshärten (Diagramm wählen, Zusammensetzung,
+  Temperatur zum Lösungsglühen), Hall-Petch rückwärts und aus zwei Messpunkten, Mechanismus für hohe Temperatur,
+  Feinkorn als einziger Mechanismus mit besserer Duktilität.
+- Bilder: Hall-Petch-Gerade, Versetzungsstau an der Korngrenze, Orowan in drei Bildern (Animation), Gefüge vor und nach
+  dem Auslagern, Diagramm-Ausschnitt mit Löslichkeitslinie neben dem Temperatur-Zeit-Bild der Ausscheidungshärtung.
+
+**Glühen und Umformen** (Kapitel 6). Unterthemen: Ablauf einer Glühung; Erholung und Spannungsarmglühen;
+Rekristallisation; Kalt- und Warmumformung; Diffusionsglühen.
+- G: Glühverfahren ↔ Zweck, Rand und Kern. V: Rekristallisationstemperatur in Kelvin, kalt oder warm umgeformt,
+  Härtereihe, Glühkurve beschriften. K: Verfahren für eine Anforderung wählen (Kalt- oder Warmwalzen), Blei und Zinn bei
+  Raumtemperatur „warm“, Korngröße nach starker Verformung, Ursachen von Eigenspannungen.
+- Bilder: Glühkurve mit Rand und Kern, Glühverfahren als Temperaturtreppe, Gefüge verformt → erholt → rekristallisiert
+  (Animation), Körner im Walzspalt.
+
+**Stahlherstellung** (Kapitel 7). Unterthemen: Erze und Aufbereitung; Hochofen; Direktreduktion; Frischen;
+Sekundärmetallurgie; Gießen.
+- G: Schritt → Anlage → Eingang → Ausgang, Begriffe (Möller, Koks, Gangart, Schlacke, Gichtgas). V: Prozesskette
+  ergänzen, Hochofen beschriften, Zonen ordnen, Ablauf im Konverter, vier Maßnahmen in der Pfanne, beruhigt oder
+  unberuhigt. K: Rechnungen über die Chemie-Engine (Eisenanteil eines Erzes, Erzbedarf mit Gangart, CO und CO₂ je Tonne
+  Eisen, Normkubikmeter, was wird reduziert), „Warum braucht die Anlage mehr als die Mindestmenge?“, steigender und
+  fallender Blockguss.
+- Bilder: Prozesskette mit zwei Wegen, Hochofen mit Zonen und Temperaturen, Schachtofen daneben, Konverter in vier
+  Bildern, Pfanne, Block beruhigt und unberuhigt, Strangguss mit flüssigem Kern.
+
+## Bilder
+
+Wie bei Brilliant und wie in M7: Die Engine rechnet jedes Bild aus den Daten der Aufgabe, gezeichnet ohne
+Zusatzbibliothek, hell und dunkel, am Handy lesbar (höchstens etwa ein Drittel der Bildschirmhöhe). Tests prüfen, dass
+Bild und Aufgabe zusammenpassen. Animationen nur auf Knopfdruck und ohne bei „Bewegung reduzieren“. Bilder der Folien
+werden nie nachgezeichnet.
+
+Neue Zeichen-Bausteine (in der Reihenfolge der Schritte): Zweistoffdiagramm mit Feldern, Linien, Konode und
+Schiebereglern; Kurven auf der Grundlage von `FunctionGraph` (σ-ε, Abkühlkurve, Kerbschlag über der Temperatur,
+Wöhlerkurve mit logarithmischer Achse, Hall-Petch, Glühkurve); Skizzen mit Maßen (Proben, Pendel, Stab, Leiter, Wand,
+Eindrücke); Elementarzellen zum Drehen (auf der Grundlage der räumlichen Ansicht aus M7); Gitter in der Ebene mit
+Fehlern; Gefüge aus Körnern (Voronoi, fein und grob, gestreckt und gleichachsig); Flussbilder (Prozesskette, Hochofen,
+Konverter, Pfanne).
+
+## Klausurmodus
+
+Wie bei Chemie und Mathe (PLAN-M13, „Grundprinzip“): Aufgabe wie auf dem Klausurblatt mit Teilen und Punkten, der
+Rechenweg als Fragen zum Auswählen oder Eintippen, Schritte, die man selbst schreibt oder skizziert, erst nach „Auf Papier
+gelöst, Antworten zeigen“, bis zur Abgabe keine Rückmeldung, Bewertung mit Folgefehlern, „Punkte nach dem Schema der
+App, Teilpunkte geschätzt“, falsch gelöste Teile in die Wiederholung.
+
+**Klausur-Karte** oben auf der Seite des Fachs: „Wiederholen“, „Probeklausur“, „Klausur-Überblick“ (wie bei Chemie und
+Mathe).
+
+**Klausur-Überblick:** je Klausuraufgabe eine Zeile mit geschätzten Punkten, „wie sicher“ (letzte drei Versuche),
+„Klausuraufgabe üben“ und „Themen üben“. Oben der Hinweis „Bauplan geschätzt: Es liegen keine Altklausuren vor“. Fehlende
+Kapitel stehen grau mit „kommt noch“ da.
+
+| Nr. | Klausuraufgabe | Kapitel | Punkte (geschätzt) | Teile (Beispiele) | ab Schritt |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Werkstoffe einordnen und wählen | 1, 2 | 6 | Gruppe im Baum, Anforderung, ungeeigneter Werkstoff, Leichtbau | 5 |
+| 2 | Kennwerte rechnen | 2 | 8 | Wärmeausdehnung, Leiterwechsel oder Wärmestrom | 5 |
+| 3 | Zugversuch | 2 | 10 | Kennwerte aus Messwerten, Kurve deuten, Schraubenklasse | 4 |
+| 4 | Härteprüfung | 2 | 6 | Verfahren wählen, Härte rechnen, $R_m$ abschätzen | 6 |
+| 5 | Kerbschlagbiegeversuch | 2 | 8 | rückwärts mit Skizze, Bereich und Bruchfläche deuten | 7 |
+| 6 | Schwingfestigkeit und Prüfplan | 2 | 6 | Kenngrößen und Bereich, Wöhlerkurve, Prüfplan | 8 |
+| 7 | Aufbau der Metalle | 3 | 8 | Gitter und Gleitsysteme, Gitterfehler, Diffusion rechnen | 10 |
+| 8 | Erstarrung und Gussgefüge | 4 | 6 | Gefüge begründen, Abkühlkurve, Keimbildung | 11 |
+| 9 | Zustandsdiagramm | 5 | 12 | unbeschriftet: Typ, Felder, Abkühlkurve, Hebelgesetz, Gefügeanteile | 3 |
+| 10 | Ver- und Entfestigung | 6 | 10 | Ausscheidungshärtung, Hall-Petch, Glühen | 13 |
+| 11 | Stahlherstellung | 7 | 8 | Prozesskette, Hochofen beschriften, Pfanne, Blockguss | 14 |
+| 12 bis 17 | kommt noch: Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle bezeichnen, Stähle anwenden, Gusseisen und Nichteisenmetalle, Kunststoffe | 8 bis 14 | offen | nach dem Skript | mit dem Kapitel |
+
+**Probeklausur:** Deckblatt wie in der echten Klausur, Uhr rückwärts („Ohne Zeitdruck“ wählbar), Stand bleibt beim
+Neuladen, Hauptmenü ausgeblendet, Auswertung mit Punkten je Aufgabe, „Das solltest du üben“, Verlauf (alles wie bei
+Chemie und Mathe).
+- Zuerst die **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, genau 50 Punkte aus sechs Klausuraufgaben, z. B.
+  12 + 10 + 8 + 8 + 6 + 6, das Zustandsdiagramm immer dabei; Schritt 15). Die ganze Probeklausur (90 Minuten,
+  100 Punkte) kommt, wenn Kapitel 8 bis 14 da sind.
+- Hilfsmittel, Punkte und Bestehensgrenze sind unbekannt (Frage 3). Bis zur Antwort: Taschenrechner erlaubt (die App
+  rechnet mit Kommazahlen wie Chemie), keine Formelsammlung, 100 Punkte für die ganze Klausur, bestanden ab 40 Punkten
+  (wie die Schätzung bei Chemie und Mathe; die Auswertung nennt das als Schätzung).
+
+## Abwechslung
+
+Wie in Chemie (PLAN-M4, „Abwechslung“): Wissensfragen mindestens 15 je Thema und Stufe, keine doppelt, bevor alle dran
+waren, derselbe Fakt nicht innerhalb von zehn Aufgaben, bei jedem Wiederkommen eine neue Fassung. Rechnungen mit den
+Kennzahlen aus M2b (unter 200 Aufgaben einer Stufe mindestens 100 Formen, keine öfter als 3 von 100). Abwechslung
+entsteht aus Werkstoff (Kennwerttabelle), Diagrammtyp und Lage der Legierung (links, rechts, in der Randlöslichkeit,
+genau eutektisch), gefragter Größe (Verhältnis, Anteil, Masse, Zusammensetzung), Richtung (vorwärts oder rückwärts) und
+Einheiten (mm und m, kp und N, °C und K, µm und mm). Wo der Vorrat klein ist (z. B. wenige Prüfverfahren), darf ein
+Schritt mit Begründung hier im Plan abweichen.
+
+## Schritte
+
+Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und dunkel), eine
+inhaltliche Prüfung der neuen Fragen und Rechnungen (fachlich richtig, eindeutig, falsche Antworten wirklich falsch,
+eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b).
+
+0. **Plan, Regeln, Entwurf** (dieser Schritt, 15.11.2026): PLAN-M5.md, REGELN-WERKSTOFFKUNDE.md, Entwurf, ROADMAP.
+1. **Fach und Werkstoffgruppen:** Fach mit allen Gebieten (spielbare und „kommt bald“), „Themen mischen“, Grundgerüst der
+   Engine `src/engine/wk/`, Kennwerttabelle (erste Spalten), Thema „Werkstoffgruppen“ mit drei Stufen, Lernkarten,
+   Bilder „Baum“ und „Dichte-Skala“, Notizen `.claude/rules/werkstoffkunde.md`, Verweise in CLAUDE.md. Liegt ein
+   allgemeiner Baustein, den Werkstoffkunde braucht, noch unter `chem/`, verschiebt ihn vorher ein eigener kleiner Pull
+   Request (ohne Änderung des Verhaltens).
+2. **Zustandsdiagramme lesen:** Engine für Zweistoffsysteme (alle Typen aus Eckdaten, Felder, Linien, Konode, Hebel,
+   Abkühlkurve), Bild mit Schiebereglern, neue Fragearten „Im Bild antippen“ und „Beschriften“, Thema mit drei Stufen.
+3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
+   (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
+4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
+5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
+6. **Härteprüfung** mit Klausuraufgabe 4.
+7. **Kerbschlagbiegeversuch** mit Klausuraufgabe 5 (rückwärts wie die Musteraufgabe).
+8. **Schwingfestigkeit** (8a) und **Zerstörungsfreie Prüfung** (8b) mit Klausuraufgabe 6.
+9. **Bindung und Kristallgitter** (Elementarzellen zum Drehen).
+10. **Gitterfehler und Diffusion** mit Klausuraufgabe 7.
+11. **Erstarrung** mit Klausuraufgabe 8.
+12. **Verfestigung** (Ausscheidungshärtung mit der Diagramm-Engine aus Schritt 2, Hall-Petch).
+13. **Glühen und Umformen** mit Klausuraufgabe 10.
+14. **Stahlherstellung** (Rechnungen über die Chemie-Engine) mit Klausuraufgabe 11.
+15. **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, 50 Punkte).
+16. **Abschluss Kapitel 1 bis 7:** eine unabhängige Prüfung über alle Themen (Fachinhalt an vielen erzeugten Aufgaben),
+    Wortvergleich mit den Skripten (sobald sie in einer Sitzung vorliegen), Doku. Die Prüfung aus drei Blickwinkeln kommt
+    erst am Ende von M5 (Regel aus CLAUDE.md).
+
+**Neue Kapitel (8 bis 15):** Sobald der Nutzer ein neues Skript hochlädt, sichtet eine Sitzung mit den Unterlagen es
+(neuer Abschnitt in WERKSTOFFKUNDE.md wie bei Kapitel 1 bis 7), dann kommt ein kurzer Abschnitt zum Zuschnitt in diesen
+Plan, und die Spur baut es wie oben, mit Klausuraufgabe. Vorschlag (Teil der Freigabe, Frage 1): Passt das Kapitel ins
+Muster, braucht es keine neue Freigabe; nur neue Arten von Aufgaben oder Bildern, die das Aussehen ändern, legt die Spur
+zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zuerst), dann die ganze Probeklausur
+(90 Minuten, 100 Punkte) und zum Schluss von M5 die Prüfung aus drei Blickwinkeln.
+
+## Teil B: Technik (kurz)
+
+- **Engine** `src/engine/wk/` (reines TypeScript), Aufbau wie `src/engine/chem/`: `engine.ts` (`CourseEngine` für alle
+  `wk-…`-Themen mit `nextSeed`, `questionNos`, `resolve`), `bank/<thema>.ts` (Wissensfragen, Nummern Stufe · 100 + n),
+  `misconceptions/` (Denkfehler `wk-mis-…` mit Texten), `errorRules.ts` (Rechenfehler `wk-…`, im Fehlerkatalog beim
+  Thema), `generators/<thema>.ts`, `materials.ts` (Kennwerttabelle mit Quelle und Abrufdatum je Spalte),
+  `phaseDiagram.ts` (Zweistoffsysteme), `stressStrain.ts` (σ-ε-Kurve aus Kennwerten), `figures.ts` (Bilddaten),
+  `exam/` (Klausuraufgaben und Probeklausur), Lernkarten in `src/engine/explain/wk/`. Allgemeines kommt aus
+  `src/engine/quiz/`, `quantity/`, `exam/` (wie Chemie und Mathe), Molmassen, Formeln und Reaktionen aus
+  `src/engine/chem/`.
+- **Zweistoffsysteme:** Ein System besteht aus Eckdaten je Typ (Schmelztemperaturen, eutektischer oder peritektischer
+  Punkt, größte Löslichkeiten, Löslichkeit bei Raumtemperatur) und daraus berechneten Linien. Die Engine kennt zu jeder
+  Legierung und Temperatur das Feld, die Konodenenden, Phasen- und Gefügeanteile und die Knicke und Haltepunkte der
+  Abkühlkurve. Tests: Linien treffen sich in den besonderen Punkten, Felder überdecken das Diagramm lückenlos, Anteile
+  liegen zwischen 0 und 100 % und erfüllen die Massenbilanz, auf der Grenze zwischen einem Ein- und einem
+  Zweiphasenfeld (Liquidus, Solidus, Solvus) ist ein Anteil 100 %, die Gefügeanteile direkt unter der eutektischen
+  Temperatur passen zum Hebel direkt darüber. Auf einer Dreiphasen-Waagrechten (eutektisch, peritektisch, bei Fe-Pb die
+  Schmelztemperaturen) gibt es keine Hebelfrage, nur „knapp darüber“ und „knapp darunter“. So gebaut, dass das
+  Eisen-Kohlenstoff-Diagramm (Kapitel 8) mit eigenen Eckdaten hineinpasst.
+- **σ-ε-Kurve:** aus E, Streckgrenze(n), $R_m$, Gleichmaß- und Bruchdehnung (bleibend); die Kurve zeigt die
+  Gesamtdehnung. Tests: Das Maximum ist $R_m$ bei $A_g + R_m/E$, die Rückfederungsgerade vom Maximum trifft die ε-Achse
+  bei $A_g$, der Bruch liegt bei $A + \sigma_\text{Bruch}/E$, die 0,2-%-Parallele schneidet bei $R_{p0,2}$, die
+  Anfangssteigung ist $E$.
+- **Oberfläche** `src/ui/wk/` (Bilder), neue Fragearten in `src/ui/guided/` (optionale Felder an `GuidedStep`, Mathe und
+  Chemie unverändert), Klausur über die allgemeinen Seiten in `src/ui/exam/` (`bySubject.ts` um Werkstoffkunde ergänzt).
+  `courseEngines.ts` lädt die Engine erst beim Üben. Katalog: Fach mit `levelNames`, `mix`, Klausur-Bausteinen wie bei
+  Mathe (mit geschätzten Punkten statt Häufigkeit; ein Test vergleicht mit der Engine).
+- **Tests** wie Chemie (Fragen, Rechenfehler mit Katalogbeispiel und Text, Lernkarten, Formelsatz, verbotene richtige
+  Antworten, Ratefallen, Abwechslung, Klausur mit Folgefehlern) und dazu die Tests der Zweistoffsysteme, der σ-ε-Kurve
+  und „Bild passt zur Aufgabe“; Browser-Tests für jede neue Frageart und jedes Bild zum Anfassen.
+
+## Katalog der Rechenfehler
+
+Wird je Schritt gefüllt: Rechenart, Id `wk-…`, Fehler, Katalogbeispiel (Regel aus CLAUDE.md, „Fehlerregeln“).
+Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUNDE.md.
+
+## Offene Fragen an den Nutzer
+
+1. **Freigabe** (blockiert Schritt 1): Passen Aufbau (Gebiete und Themen), drei Stufen, Reihenfolge (Zustandsdiagramme
+   früh), Klausurmodus mit geschätztem Bauplan und das Aussehen im Entwurf? Und dürfen neue Kapitel, die ins Muster
+   passen, ohne eigene Freigabe gebaut werden (siehe „Neue Kapitel“ unter „Schritte“)?
+2. **Altklausuren** (blockiert nicht): Gibt es alte Klausuren oder Probeklausuren in Werkstoffkunde, auch von älteren
+   Semestern? Bis dahin gilt der geschätzte Bauplan.
+3. **Klausurbedingungen** (blockiert nicht): Taschenrechner, Formelsammlung, Punkte, Bestehensgrenze? Bis zur Antwort wie
+   oben unter „Probeklausur“.
+4. **Packungsdichte, Koordinationszahl, Miller-Indizes** (blockiert nicht; Frage 2 in WERKSTOFFKUNDE.md): Werden sie in
+   der Klausur gerechnet? Bis zur Antwort kommen Atome je Zelle und Gleitsysteme wie in der Vorlesung (ab Vertiefung),
+   die Packungsdichte nur als Wert der Vorlesung; Packungsdichte, Koordinationszahl und Dichte aus der Gitterkonstante
+   rechnen und Miller-Indizes gar nicht. Ist die Antwort ja, kommen sie ab Vertiefung als gekennzeichnete Ergänzung.
+5. **Korngrenzen und Duktilität** (blockiert nicht; Frage 5 in WERKSTOFFKUNDE.md): Bis zur Antwort folgt die App
+   Kapitel 6 (Feinkorn verbessert die Duktilität) und fragt in Kapitel 3 nur nach der Festigkeit.
+6. **Skripte für die automatischen Sitzungen** (blockiert nicht): Die Sitzungen der Spur haben die Skripte nicht und
+   schreiben deshalb nur aus WERKSTOFFKUNDE.md. Möchtest du die Werkstoffkunde-Skripte im Projekt „Studium“ hochladen
+   (bleibt privat, kommt nie ins Repo)? Dann können sie nachlesen und den Wortvergleich je Schritt machen. Sonst kommt
+   der Wortvergleich gesammelt in Schritt 16.
+
+Die übrigen Fragen aus WERKSTOFFKUNDE.md (Lösungen in der Übung, Peritektikum beim Stahl, Vor- und Nachteile beim
+Blockguss, Lehrbuchseiten) blockieren nichts; die App folgt dort den Festlegungen in den Regeln.
+
+## Bekannte Risiken
+
+- **Viel Text:** etwa 700 Wissensfragen mit Erklärungen. Gegenmittel: Vorlagen aus Tabellen, Texte je Denkfehler statt
+  je Antwort, Themen einzeln freischalten.
+- **Keine Altklausuren vorhanden:** Der Bauplan kann danebenliegen. Gegenmittel: offen als Schätzung gekennzeichnet, alle Themen
+  in allen Stufen üben, Bauplan anpassen, sobald Altklausuren oder die Übungen (Kapitel 15) da sind.
+- **Späte Kapitel:** Kapitel 8 bis 14 (Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle) sind vermutlich große Teile
+  der Klausur und kommen erst bis Mitte Januar. Gegenmittel: Diagramm-Engine früh und allgemein, jedes neue Skript sofort
+  sichten.
+- **Skripte fehlen den automatischen Sitzungen:** Gegenmittel: nur aus WERKSTOFFKUNDE.md schreiben, Unklares als Frage
+  in den Plan statt in die App, inhaltliche Prüfung je Schritt, Wortvergleich gesammelt (Frage 6).
+- **Diagramme am Handy:** Gegenmittel: Werte in Rechnungen vorgegeben, große Flächen zum Antippen, Schieberegler statt
+  Ziehen, Lupe für kleine Bereiche.
+- **Parallele Spuren:** gemeinsame Dateien nur ergänzen, `main` vor dem Pull Request hineinmergen (docs/SPUREN.md).
