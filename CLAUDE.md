@@ -70,8 +70,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`
 - Chemie (`src/engine/chem/`, `src/engine/quiz/`, `src/ui/chem/`):
   `.claude/rules/chemie.md`; feste Regeln für Inhalte: docs/CHEMIE.md
-- Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut):
-  `.claude/rules/auswahl.md`
+- Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut): `.claude/rules/auswahl.md`
 - Mathe-Engine `src/engine/` (reines TypeScript, ohne React):
   - Terme, Ableiten, Prüfen, Einlesen, Texte und Lernkarten:
     `.claude/rules/engine-grundlagen.md`
@@ -82,8 +81,8 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
     `.claude/rules/engine-aufgaben.md`
   - Vektoren `linalg/` und Bilder `src/ui/draw/` (M7): `.claude/rules/engine-vektoren.md`; Matrizen,
     Determinanten, Gauß (ab Schritt 8a): `.claude/rules/engine-matrizen.md`
-- Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`
-- Analysis und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`
+- Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`; Analysis
+  und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
 
 ## Arbeitsregeln
