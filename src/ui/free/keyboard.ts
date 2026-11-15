@@ -2,7 +2,8 @@ import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
 import type { KeyboardSpec } from '../../engine/check/freeTask.ts'
 
 // Bildschirm-Tastaturen. Für Ableitungen: alles bis Stufe 4 auf der ersten Seite, die
-// Funktionen der Stufe 5 (Hyperbel-, Arkus- und Areafunktionen) auf einer zweiten.
+// Funktionen der Stufe 5 (Hyperbel-, Arkus- und Areafunktionen) auf einer zweiten; bei Aufgaben mit e oder π als Zahl
+// (x^e, π²) die Tasten e und π statt y und Komma.
 // Funktionen kommen gleich mit Klammer, damit „sin 3x" nicht mehrdeutig ist.
 // y braucht es beim impliziten Ableiten (Stufe 5): y' wird in x und y angegeben.
 
@@ -27,15 +28,16 @@ const areaKey = (name: string): Key => ({
 const LEFT: Key = { label: '[left]', width: 1.5 }
 const RIGHT: Key = { label: '[right]', width: 1.5 }
 
-const ROWS: Key[][] = [
+// constants: e und π statt y und Komma, wenn die Aufgabe feste Zahlen wie x^e, π² oder ln π hat (M13 Schritt 4a-2; y braucht
+// es nur beim impliziten Ableiten, das Komma fast nie)
+const derivativeRows = (constants: boolean): Key[][] => [
   ['x', { latex: '#@^{2}' }, { latex: '#@^{#?}' }, { latex: 'e^{#?}' }, '7', '8', '9', { latex: '\\frac{#@}{#?}' }, '[backspace]'],
   [{ label: '(', key: '(' }, { label: ')', key: ')' }, { latex: '\\sqrt{#0}' }, { latex: '\\sqrt[#?]{#0}' }, '4', '5', '6', { latex: '\\cdot' }, LEFT],
   [fnKey('sin'), fnKey('cos'), fnKey('tan'), fnKey('ln'), '1', '2', '3', { label: '−', latex: '-' }, RIGHT],
   [
     fnKey('arctan'),
     { label: 'log<sub>a</sub>', insert: '\\log_{#?}\\left(#?\\right)', class: 'small' },
-    'y',
-    { label: ',', key: ',' },
+    ...(constants ? [{ latex: 'e' }, { latex: '\\pi' }] : ['y', { label: ',', key: ',' }]),
     '0',
     '+',
     { label: 'Prüfen', command: 'commit', class: 'action', width: 2 },
@@ -50,12 +52,13 @@ const MORE_ROWS: Key[][] = [
   ['1', '2', '3', '4', '5', '0', { label: 'Prüfen', command: 'commit', class: 'action', width: 2 }, '[hide-keyboard]'],
 ]
 
-export const DERIVATIVE_KEYBOARD: VirtualKeyboardLayout = {
+export const derivativeKeyboard = (constants = false): VirtualKeyboardLayout => ({
   id: 'ableitungen',
   label: 'Standard',
   displayEditToolbar: false,
-  rows: ROWS,
-}
+  rows: derivativeRows(constants),
+})
+export const DERIVATIVE_KEYBOARD: VirtualKeyboardLayout = derivativeKeyboard()
 
 export const MORE_FUNCTIONS_KEYBOARD: VirtualKeyboardLayout = {
   id: 'mehr-funktionen',
@@ -182,7 +185,7 @@ export const LIMIT_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
 export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
   switch (spec.kind) {
     case 'derivative':
-      return [DERIVATIVE_KEYBOARD, MORE_FUNCTIONS_KEYBOARD]
+      return [spec.constants ? derivativeKeyboard(true) : DERIVATIVE_KEYBOARD, MORE_FUNCTIONS_KEYBOARD]
     case 'fraction':
       return [fractionKeyboard(spec.letters, spec.blocks, spec.root, spec.imag, spec.hyperbolic)]
     case 'rearrange': {

@@ -1,5 +1,6 @@
 import { explainError, explainSolveMistake } from '../explain/texts.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
+import type { Expr } from '../expr/types.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 import { type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck, prepareSecondCheck } from './answer.ts'
 import type { FreeTask, FreeVerdict } from './freeTask.ts'
@@ -45,13 +46,40 @@ export function derivativeFreeVerdict(v: Verdict, second = false): FreeVerdict {
   }
 }
 
+// Braucht die Antwort die Zahlen e oder π als Zeichen (x^e, π², ln π, e^π; Fallen der Klausur, M13 Schritt 4a-2)? e als Basis
+// von e^{…} gibt es schon als Taste
+export function needsConstantKeys(e: Expr): boolean {
+  switch (e.kind) {
+    case 'const':
+      return e.name === 'e' || e.name === 'pi'
+    case 'pow':
+      return (e.base.kind === 'const' && e.base.name === 'e' ? false : needsConstantKeys(e.base)) || needsConstantKeys(e.exp)
+    case 'add':
+      return e.terms.some(needsConstantKeys)
+    case 'mul':
+      return e.factors.some(needsConstantKeys)
+    case 'div':
+      return needsConstantKeys(e.num) || needsConstantKeys(e.den)
+    case 'log':
+      return needsConstantKeys(e.base) || needsConstantKeys(e.arg)
+    case 'neg':
+    case 'root':
+    case 'fn':
+      return needsConstantKeys(e.arg)
+    default:
+      return false
+  }
+}
+
 export function prepareDerivativeFree(ref: TaskRef): FreeTask {
   const { task } = generateDerivativeTask(ref)
   const context = task.kind === 'function' ? prepareAnswerCheck(task.expr) : task.kind === 'second' ? prepareSecondCheck(task.expr) : prepareImplicitCheck(task.equation)
+  // implizit bleibt y auf der Tastatur
+  const constants = task.kind !== 'implicit' && needsConstantKeys(task.expr)
   return {
     answerLabel: task.kind === 'function' ? "f'(x) =" : task.kind === 'second' ? "f''(x) =" : "y' =",
     inputLabel: task.kind === 'second' ? 'Deine zweite Ableitung' : 'Deine Ableitung',
-    keyboard: { kind: 'derivative' },
+    keyboard: constants ? { kind: 'derivative', constants } : { kind: 'derivative' },
     check: (latex) => derivativeFreeVerdict(checkAnswer(context, latex), task.kind === 'second'),
   }
 }

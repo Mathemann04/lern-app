@@ -229,6 +229,8 @@ export function derivativeKitTests(level: Level) {
         for (const step of plan.steps) checkStep(step, false, `${number} ${step.title}`)
         const free = prepareDerivativeFree(ref)
         expect(free.check(toLatex(plan.result!)).kind, number).toBe('correct')
+        // x^e, π² …: auf der Tastatur e und π
+        if (trap === 'x-hoch-e') expect(free.keyboard, number).toEqual({ kind: 'derivative', constants: true })
       }
     }
   })

@@ -207,3 +207,48 @@ test('Zweite Ableitung frei: die erste Ableitung ist „Fast!“, die zweite ric
   await expectCleanPage(page, 'frei gelöst')
   expect(errors).toEqual([])
 })
+
+// Fallen wie in der Klausur (M13 Schritt 4a-2): Nummer mit x^e als Summand finden, ohne die Oberfläche
+function numberWithPowerE(): { number: string; result: string } {
+  for (let s = 1; s <= 2000; s++) {
+    const built = buildBlockDerivative('potenzen', 3, s)
+    if (built.trap !== 'x-hoch-e' || built.task.kind !== 'function' || !toLatex(built.task.expr).includes('x^{e}')) continue
+    return { number: `potenzen.3-${s}`, result: toLatex(derive(built.task.expr).result) }
+  }
+  throw new Error('keine Aufgabe mit x^e')
+}
+
+test('Falle x^e frei: Tasten e und π statt y und Komma, typischer Fehler wird benannt', async ({ page }) => {
+  const errors = collectErrors(page)
+  const { number, result } = numberWithPowerE()
+  await page.goto(`./#/frei/ableiten/${number}`)
+  const field = page.locator('math-field[data-ready]')
+  await expect(field).toBeVisible()
+  await expect(page.getByText(`Aufgabe ${number}`)).toBeVisible()
+  await expectCleanPage(page, 'frei')
+  if (test.info().project.name === 'handy') {
+    await field.tap()
+    await expect(field).toBeFocused()
+    const keycap = (value: string) => page.locator(`.MLK__keycap[data-keycap-value="${value}"]`).filter({ visible: true })
+    await expect(keycap('e')).toHaveCount(1)
+    await expect(keycap('\\\\pi')).toHaveCount(1)
+    await expect(page.locator('.MLK__keycap', { hasText: /^y$/ }).filter({ visible: true })).toHaveCount(0)
+    await keycap('e').tap()
+    await keycap('\\\\pi').tap()
+    await expect(field).toHaveJSProperty('value', 'e\\pi')
+  }
+  const answer = async (latex: string) =>
+    page.evaluate((value) => {
+      const mf = document.querySelector('math-field') as HTMLElement & { value: string; executeCommand: (c: string) => void }
+      mf.value = value
+      mf.executeCommand('commit')
+    }, latex)
+  const feedback = page.locator('[aria-live="polite"]')
+  // x^e wie eine Exponentialfunktion abgeleitet: x^e · ln x statt e · x^{e − 1}
+  await answer(result.replace('ex^{e - 1}', 'x^{e}\\ln x'))
+  await expect(feedback).toContainText('wie eine Exponentialfunktion')
+  await answer(result)
+  await expect(feedback).toContainText('Richtig!')
+  await expectCleanPage(page, 'frei gelöst')
+  expect(errors).toEqual([])
+})

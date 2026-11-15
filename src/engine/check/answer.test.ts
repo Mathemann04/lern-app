@@ -5,6 +5,7 @@ import { type Expr, E, PI, add, eq, exp, fn, ln, mul, mulDot, num, pow, root, si
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import { LEVELS } from '../tasks/taskNumber.ts'
 import { type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck } from './answer.ts'
+import { needsConstantKeys } from './derivativeFree.ts'
 
 function verdict(task: Expr, latex: string): Verdict {
   return checkAnswer(prepareAnswerCheck(task), latex)
@@ -50,6 +51,15 @@ describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
     for (const latex of ['\\frac{3}{\\cos^2(3x)}', '(1+\\tan^2(3x))\\cdot 3', '3+3\\tan^2(3x)']) expect(verdict(task, latex).kind, latex).toBe('correct')
     expect(errorOf(verdict(task, '1+\\tan^2(3x)\\cdot 3'))).toContain('abl-tan-klammer')
     expect(errorOf(verdict(task, '(1-\\tan^2(3x))\\cdot 3'))).toContain('abl-tan-wie-tanh')
+  })
+
+  it('Tastatur mit e und π nur, wenn die Aufgabe sie als Zahl braucht', () => {
+    expect(needsConstantKeys(add(pow(x, E), sin(x)))).toBe(true)
+    expect(needsConstantKeys(mulDot(pow(PI, num(2)), sin(x)))).toBe(true)
+    expect(needsConstantKeys(ln(PI))).toBe(true)
+    expect(needsConstantKeys(exp(PI))).toBe(true)
+    expect(needsConstantKeys(add(exp(mul(num(2), x)), ln(num(3))))).toBe(false)
+    expect(needsConstantKeys(mul(pow(x, num(2)), exp(x)))).toBe(false)
   })
 
   it('sin(x²) neben sin² x: die Verwechslung wird benannt', () => {
