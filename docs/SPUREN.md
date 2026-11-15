@@ -12,7 +12,7 @@ die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei S
 | A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 ab Schritt 3c | M13 fertig: anhalten und den Nutzer fragen |
 | B | Physik 1 mit Chemie | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 ab Schritt 1a; eine Rückfrage zur Reihenfolge im Plan blockiert erst Schritt 3 (wartet M10 dort, dann Chemie N2b) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) | Plan M11 mit Entwurf geschrieben (15.11.2026), wartet auf Freigabe | M11 bauen ab Schritt 1a, mit Klausurmodus |
-| D | Werkstoffkunde | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → neuer Plan `PLAN-M5.md` | Plan M5 mit Entwurf (Freigabe), Kapitel 1 bis 7 | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
+| D | Werkstoffkunde | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (Entwurf, wartet auf Freigabe) | Freigabe des Plans M5 (Frage 1 im Plan), dann Schritt 1 | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
 
 Alle vier Spuren laufen seit dem 15.11.2026 (Wunsch des Nutzers, ohne Probetag). Nach den Klausuren: M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
