@@ -4,8 +4,9 @@ Stand: 15.11.2026 (erste Fassung 12.11.2026, geprüft und ergänzt am 15.11.2026
 Protokoll ganz unten). Der Nutzer hat die Unterlagen zu „Physik 1, MB1a“ hochgeladen:
 Einführung, Kinematik Teil 1 und 2, Kräfte (Folien mit Lücken, die in der Vorlesung
 gefüllt werden), Übungsblätter 1 bis 4 mit Lösungen, eine Mindmap zum Lösen von
-Aufgaben und eine einseitige handschriftliche Formelsammlung; dazu das
-Inhaltsverzeichnis des Lehrbuchs „Physik für Ingenieure“. Die Unterlagen selbst
+Aufgaben und eine einseitige handschriftliche Formelsammlung; dazu Fotos aus dem
+Lehrbuch „Physik für Ingenieure“ (Inhaltsverzeichnis und ausgewählte Kapitel, Liste im
+Abschnitt „Lehrbuch“). Die Unterlagen selbst
 liegen nicht im Repo (Urheberrecht, siehe CLAUDE.md). Hier steht in eigenen Worten,
 **welche Arten** es gibt, **nach welchem Schema** man sie löst, welche **Fehler**
 naheliegen oder in den Lösungen vorkamen und **wo** sie in der App hinkommen.
@@ -86,7 +87,7 @@ Einheiten stehen in den Unterlagen als Bruch (m/s²) und mit negativen Hochzahle
 | Gauß-Kurve lesen (Wissensfrage, mit Bild) | Maximum beim Mittelwert, Breite entspricht $\sigma$, breitere Kurve ist flacher; Zielscheiben: Streuung (zufällig) gegen Versatz (systematisch) | die höhere Kurve für die mit der größeren Streuung gehalten | M10 mit M6b |
 | Skalar oder Vektor? (Wissensfrage) | Skalar: Zahlenwert und Einheit genügen (Masse, Zeit, Temperatur, Energie); Vektor: zusätzlich eine Richtung (Verschiebung, Geschwindigkeit, Beschleunigung, Kraft); der Betrag ist ein Skalar ≥ 0 | Energie oder Temperatur als Vektor; negativer Betrag | M10 (Wissensfragen) |
 | Verschiebungen nacheinander (Himmelsrichtungen) | Osten = $+x$, Norden = $+y$; komponentenweise addieren; Betrag mit Pythagoras, Richtung über $\arctan\frac{s_y}{s_x}$ (Quadrant beachten); die Reihenfolge ist egal | Beträge einfach addiert; Winkel gegen die falsche Achse; Rückweg ohne Minus | M10 (nutzt M7) |
-| Vektoren: Summe, Vielfaches, Betrag, Einheitsvektor, Skalarprodukt, Winkel, Projektion, Kreuzprodukt, senkrecht/parallel | wie in Mathe (docs/AUFGABENARTEN.md), aber: **Projektion** heißt in der Vorlesung die skalare Komponente $b_{\parallel a} = \frac{\vec a \cdot \vec b}{|\vec a|} = |\vec b| \cos\beta$; sie kann negativ sein. Vielfaches: $|\lambda| > 1$ streckt, $|\lambda| < 1$ staucht, $\lambda < 0$ kehrt die Richtung um. Kreuzprodukt: Richtung nach der Rechte-Hand-Regel, $\vec b \times \vec a = -\vec a \times \vec b$, Betrag = Fläche des Parallelogramms | Skalarprodukt als Vektor; Projektion als Betrag genommen (Vorzeichen verloren); „negativer Faktor ändert nur die Länge“; Vorzeichen der mittleren Komponente beim Kreuzprodukt; Reihenfolge beim Kreuzprodukt vertauscht; durch den Betrag zum Quadrat geteilt; bei Vektoren mit Termen in $t$ das Minus nicht auf alle Summanden einer Komponente verteilt | M7 (Mathe), in Physik anwenden |
+| Vektoren: Summe, Vielfaches, Betrag, Einheitsvektor, Skalarprodukt, Winkel, Projektion, Kreuzprodukt, senkrecht/parallel | wie in Mathe (docs/AUFGABENARTEN.md), aber: **Projektion** heißt in der Vorlesung die skalare Komponente $b_{\parallel a} = \frac{\vec a \cdot \vec b}{\vert \vec a\vert } = \vert \vec b\vert  \cos\beta$; sie kann negativ sein. Vielfaches: $\vert \lambda\vert  > 1$ streckt, $\vert \lambda\vert  < 1$ staucht, $\lambda < 0$ kehrt die Richtung um. Kreuzprodukt: Richtung nach der Rechte-Hand-Regel, $\vec b \times \vec a = -\vec a \times \vec b$, Betrag = Fläche des Parallelogramms | Skalarprodukt als Vektor; Projektion als Betrag genommen (Vorzeichen verloren); „negativer Faktor ändert nur die Länge“; Vorzeichen der mittleren Komponente beim Kreuzprodukt; Reihenfolge beim Kreuzprodukt vertauscht; durch den Betrag zum Quadrat geteilt; bei Vektoren mit Termen in $t$ das Minus nicht auf alle Summanden einer Komponente verteilt | M7 (Mathe), in Physik anwenden |
 | Koordinaten umrechnen (polar, Zylinder, Kugel) | Polar: $x = r\cos\varphi$, $y = r\sin\varphi$; Zylinder zusätzlich $z$; Kugel: $x = r\sin\theta\cos\varphi$, $y = r\sin\theta\sin\varphi$, $z = r\cos\theta$, dabei misst $\theta$ von der $z$-Achse aus und $\varphi$ in der $xy$-Ebene von der $x$-Achse aus. Zurück: polar und Zylinder $r = \sqrt{x^2 + y^2}$, Kugel $r = \sqrt{x^2 + y^2 + z^2}$ und $\theta = \arccos\frac zr$; Winkel $\varphi$ nach Quadrant | sin und cos bei $\theta$ vertauscht; $\theta$ von der $xy$-Ebene aus gemessen; $r$ bei Zylinder (Abstand zur $z$-Achse) und Kugel (Abstand zum Ursprung) verwechselt; Quadrant übersehen | M7 oder M9 (Mathe) |
 | Koordinaten- und Bezugssystem wählen (Wissensfrage) | Drehung → Polar- oder Kugelkoordinaten, Fall und Wurf → kartesisch; in einem unbeschleunigten System sind Ursprung, Achsrichtung und Startzeit frei wählbar; Massenpunkt, wenn die Bahn viel größer als der Körper ist und seine Eigendrehung keine Rolle spielt | „der Ursprung muss am Startpunkt liegen“; Massenpunkt bei der Eigendrehung eines Körpers | M10 (Wissensfragen) |
 
@@ -176,7 +177,7 @@ radialer Anteil), $\vec a_r = -\omega^2 \vec r$.
 | Anfangswinkelgeschwindigkeit aus dem Winkel in einem Zeitabschnitt | $\theta = \omega_0 t + \frac12 \alpha t^2$ nach $\omega_0$ umstellen; Vorlaufzeit $t = \frac{\omega_0}{\alpha}$ | – | M10 |
 | Drehwinkel als Funktion der Zeit gegeben | Koeffizientenvergleich mit $\frac12 \alpha t^2$ oder ableiten, dann $v = r\omega$, $a_t = r\alpha$ | $\alpha$ gleich dem Koeffizienten statt doppelt so groß | M10 |
 | Beschleunigung eines Punkts bei beschleunigter Drehung | $a_t = r\alpha$, $a_r = \omega(t)^2 r$, $a = \sqrt{a_t^2 + a_r^2}$; $a_r \ne 0$, sobald $\omega \ne 0$ | $a_t + a_r$ einfach addiert; $a_r$ vergessen; $\omega_0$ statt $\omega(t)$ | M10 |
-| Bahngeschwindigkeit als Kreuzprodukt | $\vec v = \vec\omega \times \vec r$, Richtung von $\vec\omega$ nach der Rechte-Hand-Regel | Reihenfolge $\vec r \times \vec\omega$ (falsches Vorzeichen); $|\vec r|$ statt $r_\perp$ | M10 mit M7 |
+| Bahngeschwindigkeit als Kreuzprodukt | $\vec v = \vec\omega \times \vec r$, Richtung von $\vec\omega$ nach der Rechte-Hand-Regel | Reihenfolge $\vec r \times \vec\omega$ (falsches Vorzeichen); $\vert \vec r\vert $ statt $r_\perp$ | M10 mit M7 |
 | Ketten- und Zahnradtrieb | gleiche Bahngeschwindigkeit am Umfang: $\omega_1 r_1 = \omega_2 r_2$ | gleiches $\omega$ angenommen | M10 |
 | Drehung und Fall oder Wurf gekoppelt | Zeit aus der Bewegung geradeaus; dann Drehwinkel oder Umdrehungen in dieser Zeit; umgekehrt aus gegebenen Umdrehungen $\theta = 2\pi N$, $\alpha = \frac{2\theta}{t^2}$, $\omega = \alpha t$ | ablenkende Angaben (Masse, falsche Höhe) benutzt; $N$ nicht mit $2\pi$ multipliziert; $\omega = \theta / t$ (Mittelwert statt Endwert); „ein waagerechter Absprung verlängert die Fallzeit“ | M10 (Stufe „Klausurniveau“) |
 | Verständnisfragen | alle Punkte eines starren Körpers haben dasselbe $\omega$ und dasselbe $\alpha$, außen größeres $v$; $a_r$ zeigt zur Mitte; gegen den Uhrzeigersinn positiv | gleiche Bahngeschwindigkeit für alle Punkte; $a_r = \frac vr$ | M10 (Wissensfragen) |
@@ -289,7 +290,8 @@ Malpunkt, ≙ für „entspricht“. Die Zeichen $\theta$, $\varphi$, $\alpha$ u
 $\varepsilon$ bedeuten je nach Kapitel verschiedene Winkel; jede Aufgabe legt ihre
 Bedeutung fest. In der App wird je Aufgabe eine Schreibweise durchgehalten (Vorschlag:
 die der Folien und der Formelsammlung); eingetippte Antworten erkennen beide
-Varianten.
+Varianten. Das Lehrbuch nutzt teils andere Zeichen, zum Beispiel $F_H$ für die
+Haftreibung (Liste im Abschnitt „Lehrbuch“).
 
 ## Fehler in den Unterlagen
 
@@ -323,6 +325,13 @@ Alle hier genannten Fehler wurden am Bild der Unterlage nachgeprüft.
   widersprechende Angaben in einer Aufgabe ohne Hinweis. Die Lösungen runden fest auf
   zwei bis vier Stellen, nicht nach den signifikanten Stellen. Zu Blatt 3 Aufgabe 1
   und Blatt 4 Aufgabe 1b gibt es keine Lösung.
+- **Lehrbuch (Fotos):** Beim Additionstheorem für $\cos\alpha - \cos\beta$ fehlt das
+  Minuszeichen (richtig $-2\sin\frac{\alpha + \beta}{2}\sin\frac{\alpha - \beta}{2}$);
+  dadurch hat die Gleichung für den zweiten gekoppelten Schwinger das falsche
+  Vorzeichen (betrifft nur die Phase). In den Lösungen zur Ausgleichsrechnung wird die
+  Standardabweichung der Koeffizienten noch einmal durch $\sqrt N$ geteilt; nach
+  üblicher Statistik ist sie schon die Unsicherheit des Koeffizienten, das Ergebnis
+  fällt also zu klein aus. Das Watt steht im Buch richtig.
 
 ## Was die App dafür neu braucht
 
@@ -341,7 +350,11 @@ Alle hier genannten Fehler wurden am Bild der Unterlage nachgeprüft.
   $a_r$, Drehachse mit $\vec\omega$, Freikörperbild zum Antippen, schiefe Ebene mit
   Zerlegung, Seile an einer Last, Kräfteparallelogramm, Körper und Rolle, Federn
   parallel und in Reihe, Reibungskraft gegen Zugkraft, Stribeck-Kurve,
-  $F$-$t$-Diagramm, Zielscheiben und Gauß-Kurven.
+  $F$-$t$-Diagramm, Zielscheiben und Gauß-Kurven; später für Schwingungen und Wellen:
+  Auslenkung mit abklingender Hüllkurve, Resonanzkurven, Zeigerdiagramm,
+  Lissajous-Figuren, Schwebung, Momentbild einer Welle, Wellenfronten beim
+  Doppler-Effekt. Animationen nur auf Knopfdruck, zum Beispiel ein Feder-Masse-System
+  mit Balken für die beiden Energien oder eine laufende und eine stehende Welle.
 - **Mathe aus anderen Tätigkeiten:** Umstellen (vorhanden, mit Zeichen der Physik seit
   M6 4b-1), Ableiten (vorhanden), quadratische Gleichungen mit Auswahl der sinnvollen
   Lösung, Integrieren mit Anfangswert und lineare Gleichungssysteme (M9), Vektoren
@@ -370,21 +383,256 @@ Tätigkeiten im Fach Physik, je mit Bausteinen und Stufen wie in M6:
 Dazu Wissensfragen, Lernkarten, Nachschlagewerk (M12) mit der Formelsammlung des
 Fachs (vollständiger als das Blatt des Nutzers, Vorschlag) und später eine
 Probeklausur im Format oben. Arbeit, Energie, Stöße und Schwingungen kommen dazu,
-sobald die Unterlagen da sind.
+sobald die Unterlagen da sind; das Lehrbuch zeigt schon, was dort zu erwarten ist
+(Abschnitt „Lehrbuch“): Tätigkeiten **Energie und Stöße**, **Schwingungen** (frei,
+gedämpft, erzwungen, überlagert) und **Wellen** (Wellengleichung, Intensität,
+Doppler-Effekt, Interferenz). Vertrauensbereich, Fehlerfortpflanzung und
+Ausgleichsgerade stehen nur im Buch und kämen höchstens als Zusatz dazu.
 
 ## Lehrbuch „Physik für Ingenieure“
 
-Das Inhaltsverzeichnis liegt vor (Fotos vom 15.11.2026). Zu Physik 1 passen diese
-Abschnitte (Seitenzahlen des Buchs); ihr Inhalt ist noch nicht gesichtet:
+Das Buch ist Maßstab fürs Niveau und Quelle für Ideen; was in der App drankommt,
+bestimmt die Vorlesung. Der Nutzer hat am 15.11.2026 das Inhaltsverzeichnis und danach
+die passenden Seiten fotografiert (die Fotos liegen nicht im Repo). Stand der Sichtung
+(Seitenzahlen des Buchs):
 
-| Vorlesung | Abschnitte im Buch |
-| --- | --- |
-| Einführung (Größen, Messen) | 1.3 Physikalische Größen mit Messgenauigkeit, Fehlerfortpflanzung, Ausgleichsgerade und Übungen (S. 6–20) |
-| Kinematik | 2.2 Kinematik des Punktes: eindimensional, dreidimensional, Kreisbewegungen, Übungen (S. 21–34) |
-| Kräfte | 2.3 Newtonsche Axiome, Masse, Kraft (S. 34–41); 2.4 bewegte Bezugssysteme (S. 41–47); 2.5 Impuls (S. 47–52) |
-| noch ohne Folien | 2.6 Arbeit und Energie, 2.7 Stoßprozesse, 2.8 Drehbewegungen mit Drehmoment (S. 52–69); 5.1 Schwingungen und 5.2 Wellen (S. 397–465) |
-| Lösungen der Buchübungen | 12.1.1 Einführung und 12.1.2 Mechanik (S. 831–855), 12.1.5 Schwingungen und Wellen (S. 876–884); Konstanten 12.3 (S. 924) |
-| später, andere Fächer | 2.9 starre Körper, 2.10 Gravitation, 2.11 Elastomechanik (S. 69–107, Technische Mechanik und Werkstoffkunde) |
+| Teil des Buchs | Seiten | Stand |
+| --- | --- | --- |
+| 1 Einführung: Größen, Einheiten, Messgenauigkeit, Fehlerfortpflanzung, Ausgleichsrechnung, Übungen | 6–20 | gesichtet |
+| 2.1–2.2 Mechanik, Kinematik des Punktes mit Übungen | 21–34 | gesichtet bis auf S. 24–25 und 32–34 (Ende der Kreisbewegung, Übungen) |
+| 2.3–2.8 Newtonsche Axiome, bewegte Bezugssysteme, Impuls, Arbeit und Energie, Stöße, Drehmoment | 34–69 | fehlt; nur die Lösungen sind gesichtet |
+| 5.1 Schwingungen | 397–440 | gesichtet bis auf S. 397–405 (harmonische Schwingung, Feder- und Fadenpendel), 408–409 und 416–417 (Teile von Pendel und gedämpfter Schwingung) |
+| 5.2 Wellen bis zur Interferenz | 440–453 | gesichtet |
+| 12.1 Lösungen der Übungen: Einführung, Mechanik (mit Gravitation, Elastomechanik, Strömung und dem Anfang der Wärmelehre), Schwingungen und Wellen | 831–855, 876–885 | gesichtet |
+| 12.3–12.5 Naturkonstanten, Energieeinheiten, veraltete Einheiten | 924–925 | gesichtet |
+| 2.9 starre Körper, 2.10 Gravitation, 2.11 Elastomechanik | 69–107 | nicht angefordert (eher Technische Mechanik und Werkstoffkunde) |
+
+Was nur aus den Lösungen erschlossen ist, steht unten mit „(aus den Lösungen)“.
+Stichproben aus allen gesichteten Lösungen wurden nachgerechnet und stimmen; zwei
+Auffälligkeiten im Buch stehen unter „Fehler in den Unterlagen“.
+
+### Einführung im Buch
+
+Deckt sich mit der Vorlesung bei Größen, SI-Einheiten, Vorsätzen, Mittelwert,
+Standardabweichung (mit $N - 1$) und Gauß-Verteilung (68,3 % der Werte in
+$\bar x \pm \sigma$, 95,4 % in $\bar x \pm 2\sigma$). Das Buch schreibt das Watt richtig
+als $\mathrm{kg\,m^2/s^3}$. Zusätzlich für die Wissensfragen: Systematische
+Abweichungen verschieben die Messwerte einseitig, zufällige streuen symmetrisch um den
+häufigsten Wert. Ursachen systematischer Abweichungen sind falscher Nullpunkt oder
+falsche Kalibrierung (Abhilfe: an bekannten Punkten prüfen, Messbereich wechseln),
+schräges Ablesen, ein nicht justiertes Gerät und Drift (Bedingungen konstant halten,
+mit einem anderen Verfahren vergleichen); gegen zufällige hilft nur Wiederholen und
+Statistik.
+
+Nur im Buch (Zusatz-Bausteine, erst wenn die Vorlesung sie braucht):
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Mittelwert mit Vertrauensbereich | $\bar x$, $s$, Standardabweichung des Mittelwerts $\frac{s}{\sqrt N}$, mal t-Faktor für die gewünschte statistische Sicherheit (Physik meist 68,3 %, Industrie etwa 95 %); Ergebnis mit der Sicherheit angeben; Gesamtunsicherheit = zufälliger plus systematischer Anteil; relative Unsicherheit in %, ‰ oder ppm | $s$ statt $\frac{s}{\sqrt N}$; t-Faktor zur falschen Sicherheit; geglaubt, die Unsicherheit sinke mit $N$ (sie sinkt mit $\sqrt N$) | nur Buch |
+| Fehlerfortpflanzung | Ergebnis aus den Mittelwerten berechnen; Größtfehler: Beträge der partiellen Ableitungen mal Unsicherheit addieren; nach Gauß: Wurzel aus der Summe der Quadrate; bei Potenzprodukten $f = a\,x^k y^m$ addieren sich die relativen Fehler mal Betrag der Hochzahl | Ableitungen mit Vorzeichen addiert; Hochzahl vergessen (Fläche aus dem Durchmesser hat den doppelten relativen Fehler); absolute statt relativer Fehler addiert | nur Buch |
+| Ausgleichsgerade und Korrelation | kleinste Quadrate (Formeln für Steigung und Achsenabschnitt); grafisch: Gerade durch den Schwerpunkt der Punkte, Unsicherheit aus steilster und flachster passender Geraden; Korrelationskoeffizient $r$ nahe 1: linearer Zusammenhang wahrscheinlich; gekrümmte Zusammenhänge erst linearisieren | $r$ als Steigung gelesen | nur Buch (Linearisieren auch Mathe, M9) |
+
+### Kinematik im Buch
+
+Deckt sich mit Vorlesung und Formelsammlung (Tabellen der Bewegungsarten, Diagramme,
+Fall, Kreisbewegung). Zusätzlich:
+
+- **Senkrechter Wurf von einer Höhe $h$:** höchster Punkt $h + \frac{v_0^2}{2g}$;
+  Aufprallzeit aus der quadratischen Gleichung, positive Lösung
+  $t = \frac{v_0 + \sqrt{v_0^2 + 2gh}}{g}$; Aufprallgeschwindigkeit
+  $-\sqrt{v_0^2 + 2gh}$.
+- **Beschleunigung auf gekrümmter Bahn** zerlegt in tangential (ändert das Tempo,
+  $\frac{dv}{dt}$) und normal (ändert die Richtung, $\frac{v^2}{R}$ mit dem
+  Krümmungsradius $R$); beim schiefen Wurf zerfällt $g$ so in $g\sin\beta$ und
+  $g\cos\beta$ ($\beta$ Neigung der Bahn), im Gipfel ist $R = \frac{v_x^2}{g}$.
+- **$\vec\omega$ und $\vec\alpha$:** $\vec\alpha$ zeigt beim Schnellerwerden in Richtung
+  von $\vec\omega$, beim Bremsen entgegen.
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Senkrechter Wurf von einer Höhe | wie oben; quadratische Gleichung, positive Lösung | negative Zeit behalten; Abwurfhöhe vergessen | M10 |
+| Messwerte $v(t)$ auswerten (aus den Lösungen) | Beschleunigung als Steigung der Tangente, Weg als Fläche unter dem Streckenzug (Trapeze) | Fläche aus Rechtecken; Steigung der Sekante | M10 mit M6b |
+| Drehung bis zum Stillstand bremsen (aus den Lösungen) | aus Anfangsdrehzahl und Zahl der Umdrehungen: $\omega_0^2 = 2\alpha\theta$ (Betrag der Verzögerung) mit $\theta = 2\pi N$, Bremszeit $t = \frac{2\theta}{\omega_0}$ | Bremszeit $\frac{\theta}{\omega_0}$ (Mittelwert vergessen); $2\pi$ vergessen | M10 |
+| Kreisbahn mit gleichmäßig wachsendem Tempo (aus den Lösungen) | Zeit über das mittlere Tempo $\Delta t = \frac{2\Delta s}{v_1 + v_2}$, $a_t = \frac{\Delta v}{\Delta t}$, $\alpha = \frac{a_t}{r}$, $a_r = \frac{v^2}{r}$ am Anfang und am Ende | $a_t$ und $a_r$ verwechselt | M10 |
+| Erdrotation (aus den Lösungen) | $\omega$ aus der Dauer einer Umdrehung; in der geografischen Breite $\varphi$ ist der Bahnradius $R\cos\varphi$: $v = R\omega\cos\varphi$, $a_r = R\omega^2\cos\varphi$ | $R$ statt $R\cos\varphi$ | M10 |
+
+### Kräfte im Buch (aus den Lösungen; der Text S. 34–52 fehlt)
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Zwei hängende Körper über einer Rolle | je Körper Newton, gleiche Beschleunigung und Seilkraft: $a = \frac{m_2 - m_1}{m_1 + m_2}\,g$, $F_S = \frac{2 m_1 m_2}{m_1 + m_2}\,g$ | Seilkraft gleich dem Gewicht eines Körpers; $a = g$; nur eine Masse im Nenner | M10 (passt zu „Seile und Rollen“) |
+| Körper auf einer Drehscheibe | die Haftreibung liefert die Zentripetalkraft: $\mu_H m g \ge m r \omega^2$; daraus größte Drehzahl oder größter Abstand; die Masse kürzt sich | Masse nicht gekürzt; $n$ statt $\omega$ ($2\pi$ vergessen); Zentrifugalkraft im ruhenden System | M10 (Stufe „Klausurniveau“) |
+| Mittlere Kraft aus vielen Stößen | $F_m = \frac{\Delta p}{\Delta t}$; prallt der Körper zurück, wächst $\Delta p$ um den Rückprall | Rückprall nicht mitgezählt; Vorzeichen | M10 |
+| Fehlende Kraft aus der resultierenden Kraft | $\vec F_3 = m\vec a - \vec F_1 - \vec F_2$ komponentenweise, Betrag mit Pythagoras, Winkel mit arctan und Quadrant | Quadrant übersehen (180° vergessen) | M10 (nutzt M7) |
+| Aufzug mit Gegengewicht, Kraft auf den Boden | Beschleunigung aus allen Massen; Bodenkraft $m(g - a)$ bei Beschleunigung nach unten, $m(g + a)$ nach oben; scheinbare Masse = Bodenkraft durch $g$; Abbremsen auf einer Strecke $s$: $a = \frac{v^2}{2s}$, Kraft als Vielfaches des Gewichts | Richtung der Beschleunigung; $g$ bei der Bremskraft vergessen | M10 |
+| Größte Beschleunigung beim Heben | $a_{max} = \left(\frac{F_{max}}{F_G} - 1\right) g$ | Gewicht nicht abgezogen | M10 |
+| Impulsänderung bei Richtungswechsel | $\Delta\vec p = m(\vec v_2 - \vec v_1)$ komponentenweise; bei gleichem Tempo hat $\Delta\vec p$ den Betrag $2mv\sin\frac{\Delta\varphi}{2}$ | Beträge abgezogen (ergibt null) | M10 (nutzt M7) |
+| Rückstoß | ruhte das System vorher: $m_1 v_1 = -m_2 v_2$ | Vorzeichen | M10 |
+
+Nur im Buch: Raketengleichung, Coriolis-Kraft und Lotabweichung auf der rotierenden
+Erde, Kette auf einer rotierenden Scheibe (Krafteck nach d'Alembert), Schwerpunkt
+zweier Himmelskörper; erst, wenn die Vorlesung sie bringt.
+
+### Energie, Stöße, Drehung starrer Körper (noch ohne Folien; aus den Lösungen)
+
+- **Energieerhaltung:** Fallgeschwindigkeit $\sqrt{2gh}$; Rückprall auf eine kleinere
+  Höhe: Geschwindigkeit wächst mit der Wurzel der Höhe, daraus Energieverlust und
+  Impulsänderung mit Vorzeichen ($\Delta p = m(-v_1 - v_0)$, nach unten positiv); Feder schießt einen
+  Körper hoch: $\frac12 k\,\Delta y^2 = mgh$, Höhe über der entspannten Feder
+  $h - \Delta y$.
+- **Federarbeit** als Fläche unter $F(x)$: $W = \frac12 k (x_2^2 - x_1^2)$ (Trapez);
+  nichtlineare Feder durch Integrieren, Rückweg über eine biquadratische Gleichung.
+- **Stöße:** unelastisch $v' = \frac{m_1 v_1 + m_2 v_2}{m_1 + m_2}$, Energieverlust
+  $\frac{m_1 m_2 (v_1 - v_2)^2}{2(m_1 + m_2)}$; elastisch
+  $v_1' = \frac{(m_1 - m_2) v_1 + 2 m_2 v_2}{m_1 + m_2}$ (für $v_2'$ die Indizes
+  tauschen); teilelastisch mit Stoßzahl; schiefer Stoß: Impulserhaltung je Richtung;
+  ein Körper zerfällt oder trennt sich: der Impuls bleibt, Energie muss zugeführt
+  werden.
+- **Drehung starrer Körper:** $\vec M = \vec r \times \vec F$, $\vec L = \vec r \times \vec p$,
+  $\frac{d\vec L}{dt} = \vec M$, $M = J\alpha$; Trägheitsmoment $J = \sum m r^2$
+  (Abstand zur Achse), Steiner $J_A = J_S + m a^2$, Kugel $\frac25 m r^2$, Stab um die
+  Mitte $\frac1{12} m l^2$; Rolle mit Trägheitsmoment zwischen zwei Seilkräften;
+  Rollen ohne Rutschen $v = \omega r$, die Energie teilt sich auf Bewegung und Drehung
+  auf; fallender Stab um ein Ende; Haftbedingung beim Rollen auf der schiefen Ebene;
+  Kreisel (Präzession).
+- **Typische Fehler:** Energieerhaltung beim unelastischen Stoß angesetzt; Vorzeichen
+  beim Gegeneinanderstoß; Steiner vergessen; falscher Abstand zur Achse (Seite statt
+  Diagonale); Impulsänderung beim Rückprall als Differenz der Beträge.
+- **Wohin:** M10, sobald die Folien da sind; Drehmoment und Lagerkräfte auch
+  Technische Mechanik.
+
+### Gravitation, Elastomechanik, Strömung, Wärme (aus den Lösungen)
+
+In der Inhaltsübersicht der Vorlesung nicht vorgesehen (außer dem
+Gravitationsgesetz), daher nur vorgemerkt: $g$ in der Höhe $h$ ist
+$g\left(\frac{R}{R + h}\right)^2$; Satellitenbahn ($v = \sqrt{\frac{GM}{r}}$,
+Umlaufzeit nach dem 3. Keplerschen Gesetz); Punkt, an dem sich die Anziehung zweier
+Himmelskörper aufhebt (quadratische Gleichung, passende Lösung wählen);
+Fluchtgeschwindigkeit $\sqrt{\frac{2GM}{r}}$; Spannung in einem rotierenden Stab;
+Draht als Feder $k = \frac{EA}{l}$; Auftrieb, Druck in Flüssigkeiten, Bernoulli,
+Ausfluss, Zähigkeit, Reynoldszahl; Wärmeausdehnung und Wärmespannung
+$\sigma = E\alpha\Delta T$ (passt zu Werkstoffkunde).
+
+### Schwingungen im Buch (Vorschau, die Folien fehlen noch)
+
+- **Harmonische Schwingung** (die Grundlagen auf S. 397–405 fehlen; die Formeln stehen
+  auch auf späteren Seiten und in den Lösungen): $y = \hat y\cos(\omega_0 t + \varphi_0)$,
+  $v = -\hat y\omega_0\sin(\omega_0 t + \varphi_0)$,
+  $a = -\hat y\omega_0^2\cos(\omega_0 t + \varphi_0)$, $\hat v = \hat y\omega_0$,
+  $\hat a = \hat y\omega_0^2$; Federpendel $\omega_0 = \sqrt{\frac km}$,
+  $T_0 = 2\pi\sqrt{\frac mk}$; die Energie $E = \frac12 k\hat y^2 = \frac12 m\hat v^2$
+  bleibt gleich, kinetische und potenzielle Energie wechseln mit doppelter Frequenz.
+- **Weitere Schwinger:** Drehschwinger $\omega_0 = \sqrt{\frac{k_t}{J}}$ (Trägheitsmoment
+  messen durch Vergleich: $J' = J_0\frac{T'^2}{T_0^2}$); physisches Pendel
+  $\omega_0 = \sqrt{\frac{mgr}{J_A}}$ ($r$ Abstand Achse–Schwerpunkt), reduzierte
+  Pendellänge $\frac{J_A}{mr}$; Schwingkreis $\omega_0 = \frac{1}{\sqrt{LC}}$
+  (Entsprechungen: $m$ zu $L$, $d$ zu $R$, $k$ zu $\frac1C$).
+- **Dämpfung:** konstante Reibung $\mu F_N$: die Amplitude sinkt je Periode um
+  $\frac{4\mu F_N}{k}$ (linear), der Körper bleibt in einem Streifen um die Ruhelage
+  stehen; Fluidreibung $F = -d\,v$: Abklingkoeffizient $\delta = \frac{d}{2m}$,
+  Dämpfungsgrad $\vartheta = \frac{\delta}{\omega_0}$, Güte $Q = \frac{1}{2\vartheta}$,
+  $\omega_d = \omega_0\sqrt{1 - \vartheta^2}$; Schwingfall ($\vartheta < 1$)
+  $y = \hat y_0 e^{-\delta t}\cos(\omega_d t + \varphi_0)$, aperiodischer Grenzfall
+  ($\vartheta = 1$), Kriechfall ($\vartheta > 1$); Verhältnis aufeinanderfolgender
+  Amplituden $c$, logarithmisches Dekrement $\Lambda = \ln c = \delta T_d$; Luftreibung
+  wächst mit $v^2$ (nichtlinear).
+- **Erzwungene Schwingung:** $\eta = \frac{\Omega}{\omega_0}$,
+  $\hat y = \frac{\hat F / k}{\sqrt{(1 - \eta^2)^2 + (2\vartheta\eta)^2}}$, Phase
+  $\tan\gamma = \frac{2\vartheta\eta}{1 - \eta^2}$; langsam: $\hat y = \frac{\hat F}{k}$,
+  $\gamma = 0$; Resonanz: $\gamma = 90°$, größte Amplitude bei
+  $\eta = \sqrt{1 - 2\vartheta^2}$, Überhöhung
+  $\frac{1}{2\vartheta\sqrt{1 - \vartheta^2}} \approx Q$, Breite
+  $\Delta\eta \approx \frac1Q$; ab $\vartheta = \frac{1}{\sqrt2}$ keine Überhöhung;
+  schnell: $\hat y \to 0$, $\gamma \to 180°$ (Schwingungsisolierung); Anregung am
+  Dämpfer (Resonanz immer bei $\eta = 1$) und durch Unwucht
+  ($\hat F = m_u r\,\Omega^2$, Resonanz oberhalb von $\eta = 1$).
+- **Überlagerung:** gleiche Frequenz und Richtung: Zeiger addieren,
+  $\hat y = \sqrt{\hat y_1^2 + \hat y_2^2 + 2\hat y_1\hat y_2\cos\Delta\varphi}$;
+  Schwebung mit $f_S = \lvert f_1 - f_2 \rvert$ und Mittenfrequenz
+  $\frac{f_1 + f_2}{2}$; Fourier: Grund- und Oberschwingungen, Koeffizienten als
+  Integrale, Rechteck nur ungerade Harmonische mit $\frac1k$, Sägezahn alle mit
+  $\frac1k$, Amplitudenspektrum; senkrecht: Gerade, Ellipse oder Kreis je nach Phase;
+  Lissajous-Figuren mit $f_x : f_y$ = Berührpunkte am senkrechten Rand : Berührpunkte
+  am waagerechten Rand.
+- **Gekoppelte Schwinger:** zwei Grundschwingungen (gleichphasig
+  $\omega = \sqrt{\frac km}$, gegenphasig $\omega = \sqrt{\frac{k + 2k_{12}}{m}}$),
+  dazwischen pendelt die Energie hin und her (Schwebung); Kopplungsgrad
+  $\kappa = \frac{k_{12}}{k + k_{12}}$. Nichtlineare und parametrische Schwingungen nur
+  als Begriffe.
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Harmonische Schwingung aus ihrer Gleichung auswerten | Amplitude, $\omega_0$, $T_0$, $\varphi_0$ ablesen; $y$, $v$, $a$ zu einer Zeit; $\hat v$, $\hat a$; $k = m\omega_0^2$, $E_{pot} = \frac12 k y^2$, $E_{kin} = \frac12 k(\hat y^2 - y^2)$ | Rechner in Grad; beim Ableiten den Faktor $\omega_0$ oder das Minus vergessen; $E_{kin}$ mit $\hat y^2$ statt $\hat y^2 - y^2$ | M10, sobald die Folien da sind |
+| Schwimmender Körper schwingt auf und ab | Rückstellkraft aus dem zusätzlichen Auftrieb: $k = A\rho g$, dann $\omega_0 = \sqrt{\frac km}$ ($\omega_0$ wächst linear mit dem Durchmesser) | Durchmesser statt Radius in der Fläche | M10 |
+| Schwingkreis | $\omega_0 = \frac{1}{\sqrt{LC}}$; $C$ für eine gewünschte Frequenz; $C$ linear vom Drehwinkel abhängig | $f$ und $\omega$ verwechselt | M10 |
+| Dämpfung aus der Abnahme der Amplitude | Amplitude fällt nach $n$ Perioden auf einen Bruchteil: $c^n$ = Verhältnis, $\Lambda = \ln c$, $\delta = \frac{\Lambda}{T_d}$, $\omega_d = \frac{2\pi}{T_d}$, Gleichung aufstellen | $n - 1$ statt $n$; $\lg$ statt $\ln$; $T_0$ statt $T_d$ | M10 |
+| Dämpfung für eine erlaubte Frequenzänderung | $\frac{\omega_d}{\omega_0} = \sqrt{1 - \vartheta^2}$ nach $\vartheta$, dann Widerstand oder Dämpfungskonstante | Wurzel vergessen | M10 |
+| Schwingungsisolierung einer Maschine | parallele Federn addieren, $f_0$; das Amplitudenverhältnis bei zwei Erregerfrequenzen ergibt eine biquadratische Gleichung für $\eta$, daraus die Drehzahl | Drehzahl in min⁻¹ nicht umgerechnet; falsche Lösung genommen | M10 (Stufe „Klausurniveau“) |
+| Resonanzüberhöhung und Bandbreite | $Q \approx \frac{1}{2\vartheta}$, $\Delta f \approx \frac{f_0}{Q}$ | Überhöhung $\vartheta$ statt $\frac{1}{2\vartheta}$ | M10 |
+| Zwei Schwingungen gleicher Frequenz überlagern | Formel oder Zeigerdiagramm, Phase mit arctan und Quadrant | Amplituden einfach addiert | M10 (nutzt komplexe Zahlen aus Mathe) |
+| Senkrechte Überlagerung | Phasenunterschied aus gleichzeitigen Extremwerten; Figur erkennen | Gerade mit falscher Steigung | M10 mit M6b |
+| Fourier-Koeffizienten einfacher Signale | Symmetrie nutzen (punktsymmetrisch: nur Sinusanteile), Integrale | Faktor $\frac{2}{T}$ vergessen | M10 (nutzt Integrieren) |
+| Trägheitsmoment mit einem Drehschwinger | Vergleich mit einem bekannten Körper: $J' = J_0\frac{T'^2}{T_0^2}$ | Verhältnis nicht quadriert | M10 |
+
+### Wellen im Buch (Vorschau, die Folien fehlen noch)
+
+- **Grundlagen:** gekoppelte Schwinger geben eine Welle weiter; transversal oder
+  longitudinal (in Gasen und Flüssigkeiten nur longitudinal, in Festkörpern beides);
+  eine Welle transportiert Energie, aber keine Materie; elektromagnetische Wellen
+  brauchen kein Medium.
+- **Formeln:** $c = \lambda f = \frac{\omega}{k}$, $k = \frac{2\pi}{\lambda}$;
+  $y(x, t) = \hat y\cos(\omega t - kx + \varphi_0)$ läuft nach $+x$ (mit $+kx$ nach
+  $-x$); Schnelle $\hat v = \hat y\omega$; Intensität
+  $I = \frac12\rho c\,\hat y^2\omega^2$; Schall: $Z = \rho c$,
+  $I = \frac{\hat p^2}{2Z}$, Druck um $\frac{\pi}{2}$ gegen die Auslenkung verschoben;
+  Kugelwelle: Amplitude fällt mit $\frac1r$, $I = \frac{P}{4\pi r^2}$;
+  elektromagnetisch: $Z_0 = \sqrt{\frac{\mu_0}{\varepsilon_0}} \approx 377\,\Omega$,
+  $I = \frac{\hat E^2}{2 Z_0}$, $\hat H = \frac{\hat E}{Z_0}$, Laufrichtung aus
+  $\vec S = \vec E \times \vec H$; reflektierter Anteil
+  $\left(\frac{Z_1 - Z_2}{Z_1 + Z_2}\right)^2$.
+- **Ausbreitungsgeschwindigkeit:** Seil $\sqrt{\frac{F}{A\rho}}$, dünner Stab
+  $\sqrt{\frac{E}{\rho}}$, Gas $\sqrt{\frac{\kappa p}{\rho}}$, Flüssigkeit
+  $\sqrt{\frac{K}{\rho}}$, Verdrehung $\sqrt{\frac{G}{\rho}}$; Wellengleichung
+  $\frac{\partial^2 y}{\partial t^2} = c^2\frac{\partial^2 y}{\partial x^2}$.
+- **Doppler-Effekt:** Beobachter bewegt $f_B = f_Q\left(1 \pm \frac{v_B}{c}\right)$,
+  Quelle bewegt $f_B = \frac{f_Q}{1 \mp v_Q / c}$ (oberes Zeichen: aufeinander zu),
+  beide $f_B = f_Q\frac{c \pm v_B}{c \mp v_Q}$; nur der Anteil der Geschwindigkeit auf
+  der Verbindungslinie zählt; Machkegel $\sin\alpha = \frac{c}{v_Q} = \frac{1}{Ma}$;
+  Radar (Reflexion an einem bewegten Fahrzeug): relative Änderung etwa $\frac{2v}{c}$.
+- **Interferenz und stehende Wellen:** Gangunterschied $\Delta$, Phasendifferenz
+  $\varphi = 2\pi\frac{\Delta}{\lambda}$, Amplitude $2\hat y\cos\frac{\varphi}{2}$;
+  Verstärkung bei Vielfachen von $\lambda$, Auslöschung bei ungeraden Vielfachen von
+  $\frac{\lambda}{2}$; festes Ende: Knoten, loses Ende: Bauch.
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Wellenlänge aus der Frequenz und umgekehrt | $\lambda = \frac{c}{f}$ | Einheiten (kHz, mm) | M10, sobald die Folien da sind |
+| Wellengleichung lesen | $\omega$ und $k$ ablesen, daraus $f$, $\lambda$, $c = \frac{\omega}{k}$, Schnelle $\hat y\omega$ | Wellenzahl mit Federkonstante verwechselt; $\lambda = \frac{k}{2\pi}$ | M10 |
+| Seilwelle aufstellen | $c = \sqrt{\frac{F}{A\rho}}$, $\lambda = \frac{c}{f}$; Phase aus der Anfangsbedingung und dem Vorzeichen der Geschwindigkeit | Durchmesser statt Radius; nur eine der beiden Bedingungen benutzt | M10 |
+| Intensität und Amplitude | $I = \frac12\rho c\,\hat y^2\omega^2$ nach $\hat y$; punktförmige Quelle $I = \frac{P}{4\pi r^2}$; Strahl $I = \frac{P}{A}$, $\hat E = \sqrt{2 I Z_0}$ | $\omega = f$; Kreisfläche statt Kugeloberfläche | M10 |
+| Doppler-Effekt | wer bewegt sich, aufeinander zu oder voneinander weg; Reflexion an einer Wand in zwei Schritten (die Wand erst als Beobachter, dann als Quelle) | Formeln für bewegten Beobachter und bewegte Quelle vertauscht; Vorzeichen; km/h | M10 |
+| Machkegel | $\sin\alpha = \frac{1}{Ma}$, Zeit bis zum Knall über die Geometrie | $\tan$ statt $\sin$ | M10 |
+| Interferenz und Eigenschwingungen | Gangunterschied in Vielfachen von $\frac{\lambda}{2}$; Eigenfrequenzen aus den Randbedingungen (Beispiel: Stab in der Mitte eingespannt, Länge $\frac{\lambda}{2}$, Obertöne ungerade Vielfache) | $\lambda$ und $\frac{\lambda}{2}$ verwechselt | M10 |
+
+### Anhang des Buchs
+
+- Naturkonstanten nach CODATA 2018 mit der Normfallbeschleunigung
+  $g_n = 9{,}806\,65\,\mathrm{m/s^2}$; die Vorlesung und die App rechnen mit
+  $g = 9{,}81\,\mathrm{m/s^2}$.
+- Umrechnung von Energieeinheiten (J, eV, kcal) und eine Liste veralteter Einheiten mit
+  ihrem SI-Wert (unter anderem Torr, Gon, Bogenminute und -sekunde, Hektar, Liter,
+  Tonne, Ångström): Stoff für „Einheiten umrechnen“.
+
+### Andere Zeichen im Buch
+
+Im Buch heißt $F_H$ die **Haftreibungskraft** (in der Vorlesung der Hangabtrieb) und
+$F_F$ die **Fadenkraft** (in der Vorlesung die Federkraft). Weiter: $F_{zf}$
+Zentrifugalkraft, $\beta_0$ Abwurfwinkel, $\varphi$ Drehwinkel, $n$ Drehzahl in s⁻¹,
+$v_m$ mittlere Geschwindigkeit, $s$ Bahnkoordinate, $a_{tan}$, $a_{norm}$, $a_{zp}$;
+bei Schwingungen $\vartheta$ Dämpfungsgrad (in der Vorlesung die Temperatur in °C),
+$\delta$ Abklingkoeffizient, $k$ Federkonstante und auch Wellenzahl, $\rho$ Dichte und
+auch reflektierter Anteil, $\mathrm j$ imaginäre Einheit; Vektoren fett. Die App bleibt
+bei den Zeichen der Vorlesung und erklärt jedes Zeichen in der Aufgabe.
 
 Aus dem Lehrbuch ist das Kapitel Festkörperphysik gesichtet (13.11.2026, Übersicht in
 [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md), Abschnitt „Lehrbuch“). Halbleiter,
@@ -412,13 +660,18 @@ Unterlagen wurde danach selbst am Bild nachgeprüft.
 | Übungsblatt 4 mit Lösung | Übungsblatt | 5 | ergänzt: vier Diagramme eines Wurfs, $v_0$ aus $v_{0x}$ und Winkel, Klausurformat; Aufgabe 1b ohne Lösung |
 | Mindmap | Schema | 1 | ergänzt: fünfter Zweig „Wenn nichts einfällt“ und fehlende Punkte |
 | Formelsammlung | handschriftlich | 1 | ergänzt: Kräfteparallelogramm mit Zerlegung und Richtungen, zwei Seile, Vektorform der Drehung, $\omega = \sqrt{2\alpha\theta}$, Konstanten; vier neue Fehler gefunden (siehe oben); Bezeichnung $\gamma$ an die Formelsammlung angepasst |
-| Lehrbuch, Inhaltsverzeichnis | Fotos | 8 (S. XXI bis XXVIII, vollständig) | Zuordnung zur Vorlesung erstellt (Abschnitt „Lehrbuch“); Inhalt der Kapitel noch nicht gesichtet |
+| Lehrbuch, Inhaltsverzeichnis | Fotos | 8 (S. XXI bis XXVIII, vollständig) | Zuordnung zur Vorlesung erstellt (Abschnitt „Lehrbuch“) |
+| Lehrbuch, Einführung und Kinematik | Fotos | 12 Doppelseiten (S. 6–23, 26–31; es fehlen S. 24–25 und 32–34) | ergänzt: Erkennen und Abhilfe bei Messabweichungen; nur im Buch Vertrauensbereich, Fehlerfortpflanzung, Ausgleichsgerade; senkrechter Wurf von einer Höhe, tangentiale und normale Beschleunigung, Krümmungsradius; nichts widerspricht der Vorlesung |
+| Lehrbuch, Schwingungen und Wellen | Fotos | 22 Doppelseiten (S. 406–453; es fehlen S. 397–405, 408–409, 416–417) | Vorschau für die noch fehlenden Folien: Formeln, Aufgabenarten, typische Fehler, Bilder; ein Vorzeichenfehler im Buch |
+| Lehrbuch, Lösungen | Fotos | 18 (S. 831–855 und 876–885, vollständig) | Aufgabenarten zu Kinematik, Kräften, Energie, Stößen, Drehung, Schwingungen und Wellen; Stichproben nachgerechnet; Auffälligkeit bei der Ausgleichsrechnung |
+| Lehrbuch, Anhang | Foto | 1 (S. 924–925) | Konstanten, Normfallbeschleunigung, veraltete Einheiten für „Einheiten umrechnen“ |
 
-**Fehlende Unterlagen:** die passenden Seiten des Lehrbuchs (Liste oben, dem Nutzer
-genannt); Folien zu Arbeit, Energie, Stößen und Schwingungen; ein Übungsblatt zu
-Kräften; Altklausuren (bisher nur eine frühere Klausuraufgabe auf Blatt 4);
-Unterlagen zum Eingangstest; die im PDF fehlenden Folien und die ausgefüllten
-Lückenfolien.
+**Fehlende Unterlagen:** aus dem Lehrbuch S. 24–25, 32–69 (Ende der Kinematik mit den
+Übungen, Kräfte, Impuls, Arbeit und Energie, Stöße, Drehmoment) und S. 397–405,
+408–409, 416–417 (Grundlagen der Schwingung, Teile von Pendel und Dämpfung); Folien
+zu Arbeit, Energie, Stößen und Schwingungen; ein Übungsblatt zu Kräften; Altklausuren
+(bisher nur eine frühere Klausuraufgabe auf Blatt 4); Unterlagen zum Eingangstest; die
+im PDF fehlenden Folien und die ausgefüllten Lückenfolien.
 
 **Fragen an den Nutzer:**
 
@@ -426,6 +679,8 @@ Lückenfolien.
    Stellen unter „Fehler in den Unterlagen“ darauf verbessern.
 2. Was kommt im Eingangstest dran, und soll die App darauf vorbereiten?
 3. Gibt es Altklausuren, ausgefüllte Lückenfolien oder eine Mitschrift?
+4. Kommen die fehlenden Buchseiten noch (vor allem S. 32–69 zu Kräften, Energie und
+   Stößen und S. 397–405 zu den Grundlagen der Schwingung)?
 
 **Ohne Gegenbescheid so entschieden (Vorschläge, im Plan zu M10 bestätigen):**
 mittlere Geschwindigkeit ist Verschiebung durch Zeit, auch bei Hin- und Rückweg;
