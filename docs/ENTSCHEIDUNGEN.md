@@ -1417,3 +1417,17 @@ Neue Entscheidungen unten anfügen.
   halben Punkte. Die Mathe-Tastatur lädt erst beim ersten Eintippen. Die Klausur-Karte von Mathe zeigt „Probeklausur kommt
   bald“, bis Schritt 2 sie bringt; Wiederholen ist dort „nichts fällig“, die Wiederholung der Klausurteile kommt mit
   Schritt 2. „Bausteine üben“ kreuzt in der Tätigkeit genau die passenden Bausteine an und stellt Stufe 4 ein.
+- 15.11.2026: M13 Schritt 2 (Probeklausur „Nur lineare Algebra“). Sechs Aufgaben in der Reihenfolge der Klausur (Inverse,
+  Vektoren, Gleichungssystem, Geraden und Ebenen, Matrizen, Determinante), in der Probeklausur Aufgabe 1 bis 6 genannt,
+  45 Minuten und genau 50 Punkte: Die App zieht je Baustein Aufgaben, bis eine Wahl genau 50 ergibt (jede Aufgabe bleibt in
+  der Punktespanne ihres Bausteins). Was in den letzten drei Probeklausuren vorkam (grobe Form je Aufgabe), wird gemieden.
+  Hilfsmittel nur die Formelsammlung (Formeln der Lernkarten zu Vektoren, Geraden und Ebenen, Matrizen), kein
+  Periodensystem. Die Auswertung rechnet auf die ganze Klausur hoch („etwa 64 von 100 Punkten“) und nennt bestanden ab 40,
+  für eine 1,0 etwa 90; eine Note zeigt sie nicht. „Das solltest du üben“ nennt die drei Bausteine mit den meisten
+  verlorenen Punkten mit „Klausuraufgabe üben“ und „Bausteine üben“. Wiederholung: Statt einzelner Teile kommt die ganze
+  Klausuraufgabe wieder, mit neuen Zahlen, weil die Teile auf denselben Daten aufbauen; sie kommt, wenn sie (geübt oder in
+  der Probeklausur) unter 80 % der Punkte hatte (wie „sicher“ im Überblick), und zwar am nächsten Tag statt nach drei
+  anderen Aufgaben, danach wie die Wissensfragen nach 1, 3, 7 und 21 Tagen. Die Ergebnisse der Probeklausur zählen im
+  Klausur-Überblick bei „wie sicher“ mit (dafür speichert der Verlauf je Aufgabe Baustein und höchste Punkte). Nebenbei
+  behoben: Die Klausuraufgabe „Geraden und Ebenen“ ließ sich für etwa jede tausendste Nummer nicht bauen (zwei Schnittpunkte
+  in a und b passen nie zusammen), und lange Antworten (Matrizen) gingen in der Probeklausur beim Neuladen verloren.

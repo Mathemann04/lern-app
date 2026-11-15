@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { questionSeed } from '../engine/quiz/numbers.ts'
-import { MAX_REVIEWS, REVIEWS_KEY, clearReviews, dueReviewsOf, isInReview, parseReviews, recordReview, rememberTaskShown, reviewsOf, waitingReviewCount } from './reviews.ts'
+import { MAX_REVIEWS, REVIEWS_KEY, clearReviews, examTaskReviews, recordExamTaskReview, dueReviewsOf, isInReview, parseReviews, recordReview, rememberTaskShown, reviewsOf, waitingReviewCount } from './reviews.ts'
 import type { KeyValueStore } from './storage.ts'
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Map<string, string> } {
@@ -65,5 +65,25 @@ describe('Wiederholung über alle Themen eines Fachs (S11)', () => {
     ])
     expect(dueReviewsOf(['chem-ionen'], 20, store)).toHaveLength(1)
     expect(waitingReviewCount(courses, 20, store)).toBe(0)
+  })
+})
+
+describe('Wiederholung ganzer Klausuraufgaben (M13 Schritt 2)', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  it('unter 80 % der Punkte: am nächsten Tag fällig; richtig, wenn fällig: ein Fach weiter; sonst nichts', () => {
+    const store = memoryStore()
+    recordExamTaskReview('mathe', 9, 9, 10, 0, store)
+    expect(examTaskReviews('mathe', 0, store)).toEqual({ due: [], waiting: 0 })
+    recordExamTaskReview('mathe', 10, 5, 10, 0, store)
+    recordExamTaskReview('mathe', 8, 7.5, 10, 1000, store)
+    expect(examTaskReviews('mathe', DAY - 1, store)).toEqual({ due: [], waiting: 2 })
+    // die am längsten fällige zuerst, auch ohne andere Aufgaben dazwischen
+    expect(examTaskReviews('mathe', DAY + 1000, store)).toEqual({ due: [10, 8], waiting: 0 })
+    expect(examTaskReviews('chemie', DAY + 1000, store)).toEqual({ due: [], waiting: 0 })
+    recordExamTaskReview('mathe', 10, 10, 10, DAY + 2000, store)
+    expect(examTaskReviews('mathe', DAY + 2000, store)).toEqual({ due: [8], waiting: 1 })
+    expect(examTaskReviews('mathe', 3 * DAY, store).due).toEqual([8, 10])
+    // gemeinsamer Speicher mit den Wissensfragen: dort zählt sie nicht
+    expect(dueReviewsOf(['chem-atombau'], 3 * DAY, store)).toEqual([])
   })
 })

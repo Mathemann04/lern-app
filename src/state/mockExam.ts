@@ -9,7 +9,7 @@ import { type KeyValueStore, browserStore } from './storage.ts'
 export const MOCK_KEY = 'rechenweg-probeklausur'
 
 export type MockSession = {
-  // Fach, z. B. „chemie"
+  // Schlüssel der Probeklausur: das Fach bei Chemie („chemie“), in Mathe die Art („mathe-la“, M13)
   readonly subject: string
   // Nummer der Probeklausur
   readonly id: number
@@ -27,6 +27,10 @@ export type MockSession = {
   readonly timeUp: boolean
 }
 
+// längste gespeicherte Antwort: in Mathe sind Antworten Matrizen oder eingetippte Kästchen (M13 Schritt 2; vorher 200
+// Zeichen, dann fehlte nach dem Neuladen z. B. die abgelesene Inverse)
+export const MAX_ANSWER_LENGTH = 4000
+
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
 const isNo = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 999_999
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -38,7 +42,7 @@ function readAnswers(raw: unknown): Record<string, Record<string, string>> {
     if (!/^\d{1,2}$/.test(task) || !isRecord(items)) continue
     const answers: Record<string, string> = {}
     for (const [item, answer] of Object.entries(items)) {
-      if (item.length <= 80 && typeof answer === 'string' && answer.length <= 200) answers[item] = answer
+      if (item.length <= 80 && typeof answer === 'string' && answer.length <= MAX_ANSWER_LENGTH) answers[item] = answer
     }
     out[task] = answers
   }
@@ -143,6 +147,7 @@ export const MOCK_HISTORY_KEY = 'rechenweg-probeklausuren'
 export const MAX_MOCK_HISTORY = 100
 
 export type MockRecord = {
+  // Schlüssel der Probeklausur wie MockSession.subject
   readonly subject: string
   readonly id: number
   // Abgabe in Millisekunden
@@ -155,16 +160,24 @@ export type MockRecord = {
   // gebrauchte Zeit in Minuten (gerundet)
   readonly minutes: number
   readonly timeUp: boolean
+  // Mathe (M13): Nummern der Bausteine und höchste Punkte je Aufgabe, in der Reihenfolge von tasks (die Punkte einer
+  // Aufgabe liegen dort in einer Spanne); ohne: Chemie, Aufgaben 1, 2, … mit festen Punkten
+  readonly blocks?: readonly number[]
+  readonly maxes?: readonly number[]
 }
 
 const isPoints = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000
 
 function readRecord(raw: unknown): MockRecord | null {
   if (!isRecord(raw)) return null
-  const { subject, id, at, points, max, tasks, timed, minutes, timeUp } = raw
+  const { subject, id, at, points, max, tasks, timed, minutes, timeUp, blocks, maxes } = raw
   if (typeof subject !== 'string' || !/^[a-z-]{1,40}$/.test(subject) || !isNo(id) || !isTime(at) || !isPoints(points) || !isPoints(max)) return null
   if (!Array.isArray(tasks) || tasks.length > 20 || !tasks.every(isPoints) || typeof timed !== 'boolean' || !isPoints(minutes)) return null
-  return { subject, id, at, points, max, tasks: [...tasks], timed, minutes, timeUp: timeUp === true }
+  const record: MockRecord = { subject, id, at, points, max, tasks: [...tasks], timed, minutes, timeUp: timeUp === true }
+  // Bausteine nur zusammen mit den höchsten Punkten und passend zu tasks
+  const fits = (list: unknown, ok: (v: unknown) => boolean): list is number[] => Array.isArray(list) && list.length === tasks.length && list.every(ok)
+  if (!fits(blocks, (b) => Number.isInteger(b) && (b as number) >= 1 && (b as number) <= 99) || !fits(maxes, isPoints)) return record
+  return { ...record, blocks: [...blocks], maxes: [...maxes] }
 }
 
 export function parseMockHistory(text: string | null): MockRecord[] {

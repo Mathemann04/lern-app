@@ -20,6 +20,8 @@ import {
   levelCount,
   levelName,
   mixCourses,
+  mockInfoOf,
+  mocksOf,
   partsAvailable,
   playableLevel,
   subjectById,
@@ -219,5 +221,23 @@ describe('Probeklausur im Katalog (S9)', () => {
     const mock = subjects[0].mock!
     const exam = chemMockExam(1)
     expect(mock).toEqual({ minutes: CHEM_MOCK.minutes, points: mockMax(exam), tasks: exam.tasks.length, part: 1 })
+  })
+
+  it('Mathe (M13 Schritt 2): Probeklausuren wie in der Engine, nur aus fertigen Bausteinen, Schlüssel eindeutig', async () => {
+    const { MATH_MOCKS, mathMockExam } = await import('../engine/mathExam/mock.ts')
+    const { mockMax } = await import('../engine/exam/mock.ts')
+    const mathe = subjectById('mathe')!
+    const mocks = mocksOf(mathe)
+    expect(mocks.map(({ key, label, minutes, points, blocks }) => ({ key, minutes, points, blocks, label: typeof label }))).toEqual(
+      MATH_MOCKS.map(({ key, minutes, points, blocks }) => ({ key, minutes, points, blocks, label: 'string' })),
+    )
+    for (const m of mocks) {
+      for (const b of m.blocks) expect(mathe.examBlocks!.blocks.find((x) => x.task === b)?.ready, `${m.key}: ${b}`).toBe(true)
+      expect(mockMax(mathMockExam(MATH_MOCKS.find((x) => x.key === m.key)!, 1))).toBe(m.points)
+      expect(mockInfoOf(m.key)?.subject.id).toBe('mathe')
+    }
+    const keys = SUBJECTS.flatMap(mocksOf).map((m) => m.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(mockInfoOf('chemie')).toMatchObject({ key: 'chemie', part: 1, blocks: [1, 2, 3, 4, 5] })
   })
 })

@@ -140,6 +140,18 @@ export type ExamBlocks = {
   // Zahl der ausgewerteten Klausuren
   readonly of: number
   readonly blocks: readonly ExamBlock[]
+  // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“); ein Test vergleicht mit der Engine
+  readonly mocks?: readonly MockSpec[]
+}
+
+// Eine Probeklausur aus Bausteinen: Schlüssel (#/probeklausur/<key>), kurzer Name, Zeit, Punkte, Bausteine in der
+// Reihenfolge der Klausur
+export type MockSpec = {
+  readonly key: string
+  readonly label: string
+  readonly minutes: number
+  readonly points: number
+  readonly blocks: readonly number[]
 }
 
 // Ein Fach, z. B. „Mathematik MB1". Auf der Startseite stehen nur die Fächer als große Kacheln
@@ -873,6 +885,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 9, points: [8, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
         { task: 13, title: 'Determinante mit Parameter', count: 9, points: [6, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
       ],
+      mocks: [{ key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13] }],
     },
     areas: [
       {
@@ -1354,11 +1367,24 @@ export function examAreaOf(subjectId: string, task: number): { subject: Subject;
   return subject && area ? { subject, area } : undefined
 }
 
-// Fach mit der Kachel „Probeklausur"
-export function mockSubjectOf(subjectId: string): Subject | undefined {
-  const subject = subjectById(subjectId)
-  return subject?.mock ? subject : undefined
+// Eine Probeklausur mit ihrem Fach: Chemie (mock am Fach, Schlüssel = Fach) oder Mathe (examBlocks.mocks, M13)
+export type MockInfo = MockSpec & {
+  readonly subject: Subject
+  // Teil der Klausur (Chemie)
+  readonly part?: number
 }
+
+export function mocksOf(subject: Subject): MockInfo[] {
+  if (subject.mock) {
+    const { minutes, points, tasks, part } = subject.mock
+    const blocks = Array.from({ length: tasks }, (_, i) => i + 1)
+    return [{ key: subject.id, label: `Teil ${part}`, minutes, points, blocks, part, subject }]
+  }
+  return (subject.examBlocks?.mocks ?? []).map((m) => ({ ...m, subject }))
+}
+
+// Probeklausur zum Schlüssel aus der Adresse (#/probeklausur/<key>)
+export const mockInfoOf = (key: string): MockInfo | undefined => SUBJECTS.flatMap(mocksOf).find((m) => m.key === key)
 
 // Fach mit Klausur-Karte und Klausur-Überblick: mit Probeklausur (Chemie) oder mit Klausur-Bausteinen (Mathe, M13)
 export function examSubjectOf(subjectId: string): Subject | undefined {

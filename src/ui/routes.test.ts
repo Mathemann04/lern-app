@@ -186,10 +186,13 @@ describe('Klausuraufgabe üben (S4c)', () => {
 
 describe('Probeklausur (S9)', () => {
   it('erkennt Deckblatt und Klausur, nur für Fächer mit Probeklausur', () => {
-    expect(parseRoute('/probeklausur/chemie')).toEqual({ page: 'mock', subject: 'chemie', id: null })
-    expect(parseRoute('/probeklausur/chemie/4711')).toEqual({ page: 'mock', subject: 'chemie', id: 4711 })
-    expect(parseRoute('/probeklausur/chemie/0')).toEqual({ page: 'mock', subject: 'chemie', id: null })
+    expect(parseRoute('/probeklausur/chemie')).toEqual({ page: 'mock', key: 'chemie', id: null })
+    expect(parseRoute('/probeklausur/chemie/4711')).toEqual({ page: 'mock', key: 'chemie', id: 4711 })
+    expect(parseRoute('/probeklausur/chemie/0')).toEqual({ page: 'mock', key: 'chemie', id: null })
     expect(parseRoute('/probeklausur/mathe')).toEqual({ page: 'home' })
+    expect(parseRoute('/probeklausur/mathe-la')).toEqual({ page: 'mock', key: 'mathe-la', id: null })
+    expect(parseRoute('/probeklausur/mathe-la/815')).toEqual({ page: 'mock', key: 'mathe-la', id: 815 })
+    expect(parseRoute('/probeklausur/mathe-xy')).toEqual({ page: 'home' })
     expect(parseRoute('/probeklausur/chemie/123456')).toEqual({ page: 'home' })
     expect(parseRoute('/probeklausur/chemie/x')).toEqual({ page: 'home' })
     expect(mockHref('chemie')).toBe('#/probeklausur/chemie')

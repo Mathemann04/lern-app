@@ -1,11 +1,11 @@
 import { useMockHistory, useMockSession } from '../state/mockExam.ts'
-import { dueReviewsOf } from '../state/reviews.ts'
+import { dueReviewsOf, examTaskReviews } from '../state/reviews.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
 import { CourseTile } from './AreaScreen.tsx'
-import { type Area, type Subject, isAreaAvailable, isMixAvailable, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
+import { type Area, type Subject, isAreaAvailable, isMixAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
 import { mockSummary, pointsText } from './examOverview.ts'
-import { areaHref, examOverviewHref, mixHref, mockHref, reviewHref } from './routes.ts'
+import { areaHref, examOverviewHref, examTaskHref, mixHref, mockHref, reviewHref } from './routes.ts'
 
 // Seite eines Fachs (M6 Schritt 1, #/fach/<id>): oben die Klausur-Karte (Fächer mit Probeklausur), darunter die
 // spielbaren Gebiete als Kacheln und „Themen mischen", Kommendes in einer Zeile „Demnächst", unten Lernkarten (später
@@ -128,10 +128,18 @@ export function ExamStartCard({ subject, withSubject = false }: { subject: Subje
   return subject.mock ? <MockExamCard subject={subject} withSubject={withSubject} /> : <BlockExamCard subject={subject} />
 }
 
-// Mathe (M13): Klausur aus Bausteinen, noch ohne Probeklausur und ohne Wiederholung der Klausurteile (kommen mit Schritt 2)
+// Mathe (M13): Klausur aus Bausteinen. „Wiederholen“ führt zur am längsten fälligen Klausuraufgabe (Aufgaben unter 80 %
+// der Punkte kommen am nächsten Tag wieder, state/reviews.ts), „Probeklausur“ zur ersten Probeklausur („Nur lineare
+// Algebra“, seit Schritt 2), läuft eine: weiterschreiben
 function BlockExamCard({ subject }: { subject: Subject }) {
   const tile = 'flex min-h-11 flex-col justify-center rounded-xl px-3 py-2.5'
-  const exam = subject.examBlocks!
+  const session = useMockSession()
+  const history = useMockHistory()
+  const mock = mocksOf(subject)[0]
+  const running = mock && session && session.subject === mock.key && session.submittedAt === null ? session : null
+  const last = mock ? mockSummary(subject, history, mock.key).last : null
+  // beim Zeigen gelesen: die Seite des Fachs wird bei jedem Besuch neu aufgebaut
+  const { due } = examTaskReviews(subject.id)
   return (
     <section aria-labelledby={`exam-${subject.id}`} data-tone="teal" className="space-y-3 rounded-2xl border border-accent-200 bg-accent-50 p-4">
       <div className="flex items-center gap-3">
@@ -142,23 +150,44 @@ function BlockExamCard({ subject }: { subject: Subject }) {
       </div>
       <ul className="grid gap-2 sm:grid-cols-3">
         <li>
-          <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="review-none">
-            <span className="font-semibold text-zinc-600">Wiederholen</span>
-            <span className="text-sm text-zinc-500">nichts fällig</span>
-          </div>
+          {due.length > 0 ? (
+            <a href={examTaskHref(subject.id, due[0])} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
+              <span className="font-semibold">Wiederholen</span>
+              <span className="text-sm">{due.length === 1 ? '1 Klausuraufgabe fällig' : `${due.length} Klausuraufgaben fällig`}</span>
+            </a>
+          ) : (
+            <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="review-none">
+              <span className="font-semibold text-zinc-600">Wiederholen</span>
+              <span className="text-sm text-zinc-500">nichts fällig</span>
+            </div>
+          )}
         </li>
         <li>
-          <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="mock-soon">
-            <span className="font-semibold text-zinc-600">Probeklausur</span>
-            <span className="text-sm text-zinc-500">
-              {exam.minutes} Minuten, {exam.points} Punkte, kommt bald
-            </span>
-          </div>
+          {mock ? (
+            <a
+              href={running ? mockHref(mock.key, running.id) : mockHref(mock.key)}
+              className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}
+            >
+              <span className="font-semibold">Probeklausur</span>
+              <span className="text-sm text-pretty text-zinc-600">
+                {running
+                  ? `Nr. ${running.id} läuft: weiterschreiben`
+                  : last
+                    ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${last.max} Punkten`
+                    : `${mock.label}: ${mock.minutes} Minuten, ${mock.points} Punkte`}
+              </span>
+            </a>
+          ) : (
+            <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="mock-soon">
+              <span className="font-semibold text-zinc-600">Probeklausur</span>
+              <span className="text-sm text-zinc-500">kommt bald</span>
+            </div>
+          )}
         </li>
         <li>
-          <a href={examOverviewHref(subject.id)} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`}>
+          <a href={examOverviewHref(subject.id)} className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}>
             <span className="font-semibold">Klausur-Überblick</span>
-            <span className="text-sm text-pretty">Wie sicher je Baustein, Klausuraufgaben üben</span>
+            <span className="text-sm text-pretty text-zinc-600">Wie sicher je Baustein, Klausuraufgaben üben</span>
           </a>
         </li>
       </ul>
@@ -171,7 +200,7 @@ function MockExamCard({ subject, withSubject }: { subject: Subject; withSubject:
   const history = useMockHistory()
   const mock = subject.mock!
   const running = session && session.subject === subject.id && session.submittedAt === null ? session : null
-  const { last } = mockSummary(subject, history)
+  const { last } = mockSummary(subject, history, subject.id)
   // beim Zeigen gelesen: Start- und Fach-Seite werden bei jedem Besuch neu aufgebaut
   const due = dueReviewsOf(subjectCourseIds(subject)).length
   const tile = 'flex min-h-11 flex-col justify-center rounded-xl px-3 py-2.5'

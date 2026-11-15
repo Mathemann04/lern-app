@@ -271,6 +271,8 @@ Pull Request.
      Durchsicht der M7-Bausteine gegen die Klausur-Tabelle abgeschlossen.
 2. **Probeklausur „Nur lineare Algebra“** (45 Minuten, etwa 50 Punkte) mit Deckblatt, Uhr, Auswertung,
    „Das solltest du üben“, Wiederholung und Verlauf. Danach ist der Klausurmodus für die Hälfte der Punkte fertig.
+   **Fertig** (15.11.2026): genau 50 Punkte; Wiederholung als ganze Klausuraufgabe mit neuen Zahlen (die Teile bauen auf
+   denselben Daten auf), am nächsten Tag, wenn unter 80 % der Punkte; Einzelheiten in docs/ENTSCHEIDUNGEN.md.
 3. **Graphen und „Grenzwerte“:** Zeichen-Grundlage für Graphen (`FunctionGraph`), Tätigkeit „Grenzwerte“ mit allen
    Bausteinen und Stufen, Bild „Hineinzoomen“, Klausuraufgabe „Grenzwert mit L'Hospital“.
 4. **„Ableiten“ mit Bausteinen und nachgeschärft** (M6 Schritt 7 vorgezogen)

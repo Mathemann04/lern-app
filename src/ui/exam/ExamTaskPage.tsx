@@ -4,6 +4,7 @@ import { type ExamResult, examState, gradeExam, totalPoints, truthOf, withAnswer
 import type { ExamAnswers } from '../../engine/exam/types.ts'
 import { pickFresh } from '../../engine/tasks/variety.ts'
 import { addExamPractice } from '../../state/examPractice.ts'
+import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
 import { type ExamTaskEntry, examTaskOf } from '../catalog.ts'
 import { FitWidth } from '../FitWidth.tsx'
@@ -65,6 +66,8 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
     recordExamResult(graded)
     // für „wie sicher" im Klausur-Überblick (S11), mit den Punkten der Auswertung
     addExamPractice({ subject, task: taskNo, points: graded.points, max: graded.max, at: Date.now() })
+    // Mathe (M13 Schritt 2): unter 80 % der Punkte kommt die Aufgabe am nächsten Tag wieder, mit neuen Zahlen
+    if (math) recordExamTaskReview(subject, taskNo, graded.points, graded.max)
     setResult(graded)
     window.scrollTo(0, 0)
   }

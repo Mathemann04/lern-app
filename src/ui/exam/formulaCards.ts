@@ -24,3 +24,32 @@ export const FORMULA_CARDS: readonly string[] = [
   'en-grenztemperatur',
   'en-freie-enthalpie-k',
 ]
+
+// Formelsammlung Mathematik MB1, lineare Algebra (M13 Schritt 2): wie die Formelsammlung, die in der Klausur erlaubt ist,
+// nur Formeln (Längen, Produkte, Flächen, Abstände, Determinanten, Inverse), keine Rechenwege
+export const MATH_LA_FORMULA_CARDS: readonly string[] = [
+  'vec-laenge',
+  'vec-skalar',
+  'vec-winkel',
+  'vec-projektion',
+  'vec-kreuz',
+  'vec-flaeche',
+  'vec-spat',
+  'vec-volumen',
+  'gl-gerade',
+  'gl-ebene',
+  'gl-koordinatenform',
+  'gl-hesse',
+  'gl-abstand-ebene',
+  'gl-abstand-gerade',
+  'gl-abstand-windschief',
+  'gl-schnittwinkel',
+  'mat-produkt',
+  'det-zwei',
+  'det-sarrus',
+  'det-entwickeln',
+  'det-regeln',
+  'inv-formel',
+  'inv-regeln',
+  'cramer-regel',
+]

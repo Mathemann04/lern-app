@@ -83,6 +83,24 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   `recentForms('klausur-<fach>-<N>', 0)`). Klausur-Überblick `ExamOverviewPage.tsx` mit `examTasksOf` (Zeilen aus Gebieten oder
   Bausteinen; Bausteine ohne Klausuraufgabe grau „Klausuraufgabe kommt noch“), `PracticeBlocksLink` („Bausteine üben“: setzt
   `skipParts` auf die übrigen Bausteine und Stufe 4, `practiceSelection` in `examOverview.ts`). Klausur-Karte: `ExamStartCard`
-  in `SubjectScreen.tsx` (Fächer mit `mock`: `MockExamCard`; Mathe: `BlockExamCard` mit „Probeklausur kommt bald“). Route
+  in `SubjectScreen.tsx` (Fächer mit `mock`: `MockExamCard`; Mathe: `BlockExamCard`). Route
   `#/klausur/<fach>/aufgabe/<N>` mit ein- oder zweistelliger Nummer, `#/klausur/mathe` über `examSubjectOf`.
   Browser-Test `e2e/math-exam.spec.ts`.
+- Probeklausur Mathe (M13 Schritt 2): Schlüssel je Art (`mathe-la` „Nur lineare Algebra“, später Analysis und ganz) statt
+  Fach: Route `#/probeklausur/<key>` (`route.key`), `MockSession.subject` und `MockRecord.subject` sind der Schlüssel
+  (Chemie: `chemie`). Katalog `examBlocks.mocks` (`MockSpec`: key, label, minutes, points, blocks), `mocksOf(subject)` und
+  `mockInfoOf(key)` liefern `MockInfo` für beide Fächer (Chemie aus `mock`, `part`). Engine `mathExam/mock.ts`
+  (`MATH_LA_MOCK`, `MATH_MOCKS`, `MATH_PASS` 40/100/90, `mathMockExam`: je Baustein Runde für Runde eine Aufgabe mehr, bis
+  `exactPick` genau 50 findet, zwischengespeichert; `pickMathMockId` meidet grobe Formen der letzten drei), allgemein
+  `mockExamFor`/`pickMockIdFor` in `exam/bySubject.ts`, `MockTask.block` (Nummer des Bausteins, Chemie = `no`),
+  `blockHints` in `exam/mock.ts`. `MockExamPage.tsx` für beide (`isBlockMock`): Mathe ohne Periodensystem
+  (`ExamTools periodic={false} cards={MATH_LA_FORMULA_CARDS}`), Navigation mit so vielen Spalten wie Aufgaben, Eintippen
+  auch bei Kästchen, `mathPassText` (hochgerechnet), `BlockHints`, Unterbrechen zur Seite des Fachs, Links zum Überblick.
+  Verlauf speichert bei Mathe `blocks` und `maxes` (`examAttempts` nimmt daraus Punkte und höchste Punkte je Baustein;
+  Chemie wie bisher über `mockTaskOrder`); `mockSummary(subject, history, key?)`. Antworten bis `MAX_ANSWER_LENGTH` (4000)
+  Zeichen (vorher 200: Matrizen gingen beim Neuladen verloren). Wiederholung ganzer Klausuraufgaben in `state/reviews.ts`
+  (`recordExamTaskReview` unter 80 % → Fach 0, fällig nach einem Tag; `examTaskReviews` → fällige Nummern; Schlüssel
+  `klausur-mathe:<N>`), nachgeführt bei Abgabe der Probeklausur und von „Klausuraufgabe üben“. Kachel „Wiederholen“ und
+  Überblick (`ExamReviewSection`) führen zur am längsten fälligen Klausuraufgabe. Tests `mathExam/mock.test.ts`, Browser-Test
+  in `e2e/math-exam.spec.ts`. Aufgabe 11: meetLines in a) nie mit meetLinePlane in b) (`compatible`), sonst fehlte etwa
+  jede tausendste Nummer.

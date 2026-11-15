@@ -8,7 +8,7 @@ import {
   examSubjectOf,
   examTaskOf,
   hasBlocks,
-  mockSubjectOf,
+  mockInfoOf,
   isAreaAvailable,
   isCourseAvailable,
   isMixAvailable,
@@ -56,8 +56,9 @@ export type Route =
   // #/klausur/chemie/aufgabe/4/123, damit Neuladen dieselbe Aufgabe zeigt
   | { readonly page: 'examTask'; readonly subject: string; readonly task: number; readonly seed: number | null }
   // Probeklausur (S9): Deckblatt #/probeklausur/chemie, eine Klausur #/probeklausur/chemie/4711 (schreiben, solange sie
-  // läuft, danach die Auswertung; ist sie nicht die gespeicherte, das Deckblatt dieser Nummer)
-  | { readonly page: 'mock'; readonly subject: string; readonly id: number | null }
+  // läuft, danach die Auswertung; ist sie nicht die gespeicherte, das Deckblatt dieser Nummer). key: Schlüssel der
+  // Probeklausur (Chemie: das Fach; Mathe seit M13 Schritt 2 „mathe-la“ für „Nur lineare Algebra“)
+  | { readonly page: 'mock'; readonly key: string; readonly id: number | null }
   // Klausur-Überblick (S11, Fächer mit Probeklausur): #/klausur/chemie
   | { readonly page: 'examOverview'; readonly subject: string }
   // heute fällige Wiederholung über alle Themen eines Fachs (S11): #/wiederholen/chemie wählt die am längsten fällige
@@ -129,12 +130,12 @@ export function parseRoute(fullPath: string): Route {
     const subject = subjectById(review[1])
     return subject && subject.areas.some(isAreaAvailable) ? { page: 'review', subject: subject.id } : { page: 'home' }
   }
-  const mock = /^\/probeklausur\/([a-z]+)(?:\/(\d{1,5}))?$/.exec(path)
+  const mock = /^\/probeklausur\/([a-z-]+)(?:\/(\d{1,5}))?$/.exec(path)
   if (mock) {
-    const subject = mockSubjectOf(mock[1])
-    if (!subject) return { page: 'home' }
+    const info = mockInfoOf(mock[1])
+    if (!info) return { page: 'home' }
     const id = mock[2] ? Number(mock[2]) : null
-    return { page: 'mock', subject: subject.id, id: id === 0 ? null : id }
+    return { page: 'mock', key: info.key, id: id === 0 ? null : id }
   }
   const cards = /^\/karten(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(path)
   if (cards) return { page: 'cards', folder: cards[1] ?? null, card: cards[2] ?? null }
@@ -186,7 +187,7 @@ export const taskExitHref = (course: string, mix?: string | null, review?: strin
 export const subjectHref = (id: string) => `#/fach/${id}`
 export const areaHref = (id: string) => `#/gebiet/${id}`
 export const examTaskHref = (subject: string, task: number, seed?: number) => `#/klausur/${subject}/aufgabe/${task}${seed === undefined ? '' : `/${seed}`}`
-export const mockHref = (subject: string, id?: number) => `#/probeklausur/${subject}${id === undefined ? '' : `/${id}`}`
+export const mockHref = (key: string, id?: number) => `#/probeklausur/${key}${id === undefined ? '' : `/${id}`}`
 export const examOverviewHref = (subject: string) => `#/klausur/${subject}`
 export const reviewHref = (subject: string) => `#/wiederholen/${subject}`
 export const galleryHref = (course?: string) => (course ? `#/galerie/${course}` : '#/galerie')

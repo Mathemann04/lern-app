@@ -1,6 +1,9 @@
 import { chemErrorInfo, chemExamTask } from '../chem/exam/index.ts'
+import { chemMockExam, pickMockId } from '../chem/exam/mock.ts'
 import type { Explanation } from '../explain/texts.ts'
 import { mathErrorInfo, mathExamTask } from '../mathExam/index.ts'
+import { MATH_MOCKS, mathMockExam, pickMathMockId } from '../mathExam/mock.ts'
+import type { MockExam } from './mock.ts'
 import type { ExamTask } from './types.ts'
 
 // Klausuraufgaben aller Fächer (Seiten „Klausuraufgabe N üben" und Probeklausur)
@@ -13,4 +16,17 @@ export function examTaskFor(subject: string, task: number, seed: number): ExamTa
 // Name und „Warum ist das falsch?" eines typischen Fehlers, gleich aus welchem Fach
 export function examErrorInfo(id: string): { name: string; why?: Explanation } | null {
   return chemErrorInfo(id) ?? mathErrorInfo(id)
+}
+
+// Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“ oder „mathe-la“) und dieser Nummer
+export function mockExamFor(key: string, id: number): MockExam | null {
+  if (key === 'chemie') return chemMockExam(id)
+  const math = MATH_MOCKS.find((m) => m.key === key)
+  return math ? mathMockExam(math, id) : null
+}
+
+// Nummer einer neuen Probeklausur, die meidet, was in den letzten drei vorkam (recent: die neueste zuerst)
+export function pickMockIdFor(key: string, recent: readonly number[]): number {
+  const math = MATH_MOCKS.find((m) => m.key === key)
+  return math ? pickMathMockId(math, recent) : pickMockId(recent)
 }

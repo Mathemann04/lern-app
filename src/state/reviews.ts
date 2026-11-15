@@ -109,6 +109,32 @@ export function isInReview(course: string, seed: number, store: KeyValueStore | 
   return decoded?.kind === 'question' && reviewKey(course, decoded.no) in load(store).items
 }
 
+// --- Wiederholung ganzer Klausuraufgaben (Mathe, M13 Schritt 2) ---
+// Eine Klausuraufgabe mit weniger als EXAM_REVIEW_SHARE der Punkte (geübt oder in der Probeklausur) kommt wieder, als
+// ganze Aufgabe mit neuen Zahlen (ihre Teile bauen aufeinander auf). Fächer wie bei den Wissensfragen, nur wartet Fach 0
+// nicht auf drei andere Aufgaben, sondern einen Tag: Eine Klausuraufgabe gleich danach noch einmal zu rechnen, übt wenig.
+// Schlüssel „klausur-<fach>:<Nummer der Klausuraufgabe>“.
+
+// ab diesem Anteil der Punkte gilt sie als gekonnt (wie „sicher“ im Klausur-Überblick)
+export const EXAM_REVIEW_SHARE = 0.8
+const DAY_MS = 24 * 60 * 60 * 1000
+export const examReviewCourse = (subject: string) => `klausur-${subject}`
+
+export function recordExamTaskReview(subject: string, task: number, points: number, max: number, now = Date.now(), store: KeyValueStore | null = browserStore()) {
+  const state = load(store)
+  const key = reviewKey(examReviewCourse(subject), task)
+  const correct = max > 0 && points >= EXAM_REVIEW_SHARE * max
+  let next = afterAnswer(state, key, correct, 0, now)
+  if (!correct) next = { ...next, items: { ...next.items, [key]: { ...next.items[key], dueTick: 0, dueAt: now + DAY_MS } } }
+  if (next !== state) save(next, store)
+}
+
+// Fällige Klausuraufgaben eines Fachs (Nummern, die am längsten fällige zuerst) und wie viele noch warten
+export function examTaskReviews(subject: string, now = Date.now(), store: KeyValueStore | null = browserStore()): { due: number[]; waiting: number } {
+  const { due, waiting } = courseReviews(load(store), examReviewCourse(subject), now)
+  return { due: due.map((d) => d.no), waiting: waiting.size }
+}
+
 // Für „Fortschritt löschen"
 export function clearReviews(store: KeyValueStore | null = browserStore()) {
   save(EMPTY_REVIEWS, store)

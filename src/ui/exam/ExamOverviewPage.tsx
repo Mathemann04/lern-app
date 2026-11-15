@@ -1,10 +1,10 @@
 import { useExamPractice } from '../../state/examPractice.ts'
 import { type MockRecord, useMockHistory, useMockSession } from '../../state/mockExam.ts'
-import { dueReviewsOf, waitingReviewCount } from '../../state/reviews.ts'
+import { dueReviewsOf, examTaskReviews, waitingReviewCount } from '../../state/reviews.ts'
 import { setCourseLevel, setSkippedParts } from '../../state/settings.ts'
 import { AreaIcon } from '../AreaIcon.tsx'
 import { BackLink } from '../BackLink.tsx'
-import { type Subject, subjectById, subjectCourseIds } from '../catalog.ts'
+import { type MockInfo, type Subject, mocksOf, subjectById, subjectCourseIds } from '../catalog.ts'
 import {
   CONFIDENCE_LABEL,
   type Confidence,
@@ -63,9 +63,11 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
         </ul>
       </section>
 
-      {mock ? <MockSection subject={subject} history={history} /> : <MockSoon />}
-      {/* Mathe: Wiederholung der Klausurteile kommt mit der Probeklausur (M13 Schritt 2) */}
-      {mock && <ReviewSection subject={subject} />}
+      {mocksOf(subject).map((info) => (
+        <MockSection key={info.key} info={info} history={history} />
+      ))}
+      {blocks && <p className="text-sm text-pretty text-zinc-600">Die ganze Probeklausur (90 Minuten, 100 Punkte) kommt, sobald die Klausuraufgaben zur Analysis da sind.</p>}
+      {mock ? <ReviewSection subject={subject} /> : <ExamReviewSection subject={subject} />}
     </main>
   )
 }
@@ -160,15 +162,20 @@ export function PracticeBlocksLink({ subject, practice }: { subject: Subject; pr
 
 const mockLine = (label: string, record: MockRecord) => `${label}: ${pointsText(record.points)} von ${record.max} Punkten am ${shortDate(record.at)}`
 
-function MockSection({ subject, history }: { subject: Subject; history: readonly MockRecord[] }) {
+function MockSection({ info, history }: { info: MockInfo; history: readonly MockRecord[] }) {
   const session = useMockSession()
-  const running = session && session.subject === subject.id && session.submittedAt === null ? session : null
-  const { last, best, count } = mockSummary(subject, history)
+  const running = session && session.subject === info.key && session.submittedAt === null ? session : null
+  const { last, best, count } = mockSummary(info.subject, history, info.key)
   return (
     <section aria-labelledby="overview-mock" className="space-y-3 rounded-2xl bg-accent-50 p-4">
       <h2 id="overview-mock" className="text-xl font-semibold">
-        Probeklausur
+        {info.part === undefined ? `Probeklausur „${info.label}“` : 'Probeklausur'}
       </h2>
+      {info.part === undefined && (
+        <p className="text-pretty text-zinc-700">
+          {info.minutes} Minuten, {info.points} Punkte: die {info.blocks.length} Bausteine der linearen Algebra am Stück, wie die Hälfte der echten Klausur.
+        </p>
+      )}
       {running && <p className="text-zinc-700">Nr. {running.id} läuft gerade.</p>}
       {last ? (
         <div className="space-y-1 text-zinc-700" data-testid="overview-mock-results">
@@ -179,25 +186,11 @@ function MockSection({ subject, history }: { subject: Subject; history: readonly
         !running && <p className="text-zinc-700">Noch keine Probeklausur geschrieben.</p>
       )}
       <a
-        href={running ? mockHref(subject.id, running.id) : mockHref(subject.id)}
+        href={running ? mockHref(info.key, running.id) : mockHref(info.key)}
         className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800"
       >
         {running ? 'Probeklausur weiterschreiben' : 'Probeklausur schreiben'}
       </a>
-    </section>
-  )
-}
-
-// Mathe (M13): Die Probeklausur kommt, sobald die Klausuraufgaben einer Hälfte da sind
-function MockSoon() {
-  return (
-    <section aria-labelledby="overview-mock" className="space-y-2 rounded-2xl border border-dashed border-zinc-300 p-4">
-      <h2 id="overview-mock" className="text-xl font-semibold">
-        Probeklausur
-      </h2>
-      <p className="text-pretty text-zinc-600">
-        Kommt bald: zuerst „Nur lineare Algebra“ (45 Minuten, etwa 50 Punkte), sobald alle Klausuraufgaben dazu da sind, später die ganze Klausur.
-      </p>
     </section>
   )
 }
@@ -220,6 +213,30 @@ function ReviewSection({ subject }: { subject: Subject }) {
       </p>
       {due > 0 && (
         <a href={reviewHref(subject.id)} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800">
+          Wiederholen
+        </a>
+      )}
+    </section>
+  )
+}
+
+// Mathe (M13 Schritt 2): fällige Klausuraufgaben (unter 80 % der Punkte, am nächsten Tag wieder)
+function ExamReviewSection({ subject }: { subject: Subject }) {
+  const { due, waiting } = examTaskReviews(subject.id)
+  return (
+    <section aria-labelledby="overview-review" className="space-y-3 rounded-2xl bg-accent-50 p-4">
+      <h2 id="overview-review" className="text-xl font-semibold">
+        Wiederholung
+      </h2>
+      <p className="text-pretty text-zinc-700" data-testid="overview-review-text">
+        {due.length > 0
+          ? `Heute ${due.length === 1 ? 'ist 1 Klausuraufgabe' : `sind ${due.length} Klausuraufgaben`} fällig, bei denen du weniger als 80 % der Punkte hattest.`
+          : waiting > 0
+            ? `Heute ist nichts fällig. ${waiting === 1 ? '1 Klausuraufgabe kommt' : `${waiting} Klausuraufgaben kommen`} später wieder, mit neuen Zahlen.`
+            : 'Heute ist nichts fällig. Klausuraufgaben mit weniger als 80 % der Punkte kommen hier am nächsten Tag wieder, mit neuen Zahlen.'}
+      </p>
+      {due.length > 0 && (
+        <a href={examTaskHref(subject.id, due[0])} className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-semibold text-on-accent hover:bg-accent-800">
           Wiederholen
         </a>
       )}

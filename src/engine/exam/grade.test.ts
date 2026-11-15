@@ -93,7 +93,7 @@ describe('Bewertung', () => {
 
   it('die Probeklausur bewertet mit dem Anteil für knapp daneben', () => {
     const t = task([numberItem('zahl', 2, false)], 2)
-    const result = gradeMock({ id: 1, minutes: 45, tasks: [{ no: 1, seed: 1, task: t }] }, { '1': { zahl: numberAnswer('10,25') } })
+    const result = gradeMock({ id: 1, minutes: 45, tasks: [{ no: 1, block: 1, seed: 1, task: t }] }, { '1': { zahl: numberAnswer('10,25') } })
     expect(result.points).toBe(2 * MOCK_CLOSE_SHARE)
   })
 })
