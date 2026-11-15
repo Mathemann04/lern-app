@@ -3,11 +3,15 @@ import type { ExamTask } from '../exam/types.ts'
 import { vectorErrorRule } from '../linalg/errorRules.ts'
 import { DET_EXAM_TASK, buildDetExam } from './determinant.ts'
 import { INV_EXAM_TASK, buildInverseExam } from './inverse.ts'
+import { LGS_EXAM_TASK, buildLgsExam } from './lgsParam.ts'
+import { MATRIX_EXAM_TASK, buildMatrixExam } from './matrices.ts'
 
 // Klausuraufgaben Mathematik MB1 zum Üben (M13, #/klausur/mathe/aufgabe/<N>); die Nummern sind die der Bausteine im
 // Klausur-Überblick (ui/catalog.ts, exam am Fach), ein Test vergleicht beides
 export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask>> = {
   [INV_EXAM_TASK]: buildInverseExam,
+  [LGS_EXAM_TASK]: buildLgsExam,
+  [MATRIX_EXAM_TASK]: buildMatrixExam,
   [DET_EXAM_TASK]: buildDetExam,
 }
 

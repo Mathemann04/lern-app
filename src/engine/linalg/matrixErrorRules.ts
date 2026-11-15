@@ -206,6 +206,25 @@ export const MATRIX_ERROR_RULES: readonly VectorErrorRule[] = [
       short: String.raw`$AB$: Spalten von $A$ = Zeilen von $B$.`,
     },
   },
+  // seit M13 Schritt 1b: Fallen bei „Welche Ausdrücke sind definiert?“
+  {
+    id: 'mat-inverse-nonsquare',
+    name: 'Inverse einer nicht quadratischen Matrix',
+    wrongFormula: String.raw`A \in \mathbb{R}^{2 \times 3} \;\Rightarrow\; A^{-1} \in \mathbb{R}^{3 \times 2}`,
+    why: {
+      detailed: String.raw`Eine Inverse gibt es **nur bei quadratischen Matrizen** ($n \times n$): $A^{-1}$ muss $A A^{-1} = E$ und $A^{-1} A = E$ erfüllen, mit derselben Einheitsmatrix $E$. Bei einer Matrix mit verschieden vielen Zeilen und Spalten sind beide Produkte verschieden groß, darum ist $A^{-1}$ nicht definiert.`,
+      short: String.raw`$A^{-1}$ nur bei $n \times n$.`,
+    },
+  },
+  {
+    id: 'mat-det-nonsquare',
+    name: 'Determinante einer nicht quadratischen Matrix',
+    wrongFormula: String.raw`A \in \mathbb{R}^{3 \times 2} \;\Rightarrow\; \det A \text{ ist eine Zahl}`,
+    why: {
+      detailed: String.raw`Die Determinante ist **nur für quadratische Matrizen** ($n \times n$) definiert: Sarrus, die Formel für $2 \times 2$ und das Entwickeln brauchen gleich viele Zeilen und Spalten. Hat die Matrix verschieden viele, gibt es keine Determinante.`,
+      short: String.raw`$\det A$ nur bei $n \times n$.`,
+    },
+  },
   {
     id: 'mat-outer-inner',
     name: 'Zeile mal Spalte und Spalte mal Zeile verwechselt',

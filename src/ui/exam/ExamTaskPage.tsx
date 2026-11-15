@@ -13,7 +13,7 @@ import { RichText } from '../RichText.tsx'
 import { areaHref, examOverviewHref, examTaskHref } from '../routes.ts'
 import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView } from './ExamParts.tsx'
-import { decimal, pointsOf, recordExamResult } from './examText.ts'
+import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
 // „Klausuraufgabe N üben" (Plan M4, S4c; Mathe seit M13): alle Teile einer Klausuraufgabe am Stück, ohne Zeit. Bis zur
 // Abgabe zeigt die App nicht, was stimmt; danach Punkte je Teil und Frage, Folgefehler, Lösungsweg und
@@ -79,7 +79,7 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
             </svg>
           </a>
           <p className="text-sm text-zinc-500">
-            {math ? `Klausur · Aufgabe ${taskNo} · ${max} Punkte` : `${entry.title} · Klausuraufgabe ${taskNo} üben · ${max} Punkte`}
+            {math ? `Klausur · Aufgabe ${taskNo} · ${points(max)}` : `${entry.title} · Klausuraufgabe ${taskNo} üben · ${points(max)}`}
           </p>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight hyphens-auto">{task.title}</h1>

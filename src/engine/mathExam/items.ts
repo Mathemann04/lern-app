@@ -77,12 +77,15 @@ export type StepItemOptions = {
   readonly values?: boolean
   // false: nur zum Auswählen, auch wenn die Antwort in Kästchen passte (z. B. die Bedingung „det A = 0")
   readonly typed?: boolean
+  // Name vor den Kästchen statt des Namens aus der Antwort (LaTeX, z. B. „X =“), wenn dieser eine frühere Antwort verriete
+  readonly label?: string
 }
 
 // Schritt einer geführten Aufgabe → Frage einer Klausuraufgabe; Eintippen, wenn die richtige Antwort in Kästchen passt
 export function stepItem(step: GuidedStep, o: StepItemOptions): ExamItem {
   const base = fromStep(step, o.id, o.title, o.points, o.final ?? false, o.question ?? step.question)
-  const check = stepCheck(step)
+  const found = stepCheck(step)
+  const check = found && o.label ? { ...found, parts: found.parts.map((p) => ({ ...p, label: o.label! })) } : found
   const entries = check && o.typed !== false ? entriesOf(check, o.values ?? false) : null
   return {
     ...base,

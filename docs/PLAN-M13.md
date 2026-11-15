@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a fertig (14.11.2026), als Nächstes Schritt 1b.
+bestanden ab 40 Punkten). Schritt 1a und 1b fertig (14.11.2026), als Nächstes Schritt 1c.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -210,7 +210,8 @@ Nach einer ersten Durchsicht ist fast alles da. Ergänzt wird in Schritt 1b und 
   abhängig, alles für dieselbe Matrix.
 - **Spitz oder stumpf je nach Parameter** als Ungleichung im Parameter (heute „senkrecht mit Parameter“).
 - **Ausdrücke mit einer Inversen einer nicht quadratischen Matrix** als Falle bei „Welche Ausdrücke sind definiert?“
-  (prüfen, ob schon da).
+  (war nicht da; seit Schritt 1b in Stufe 4 der Matrizen und in Klausuraufgabe 12, auch die Determinante einer nicht
+  quadratischen Matrix, Fehler `mat-inverse-nonsquare` und `mat-det-nonsquare`).
 - Die Durchsicht in Schritt 1 geht jeden Punkt der Spalte „Was genau“ der Klausur-Tabelle durch und ergänzt, was fehlt.
 
 ## Technik (kurz)
