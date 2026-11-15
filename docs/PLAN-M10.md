@@ -1,0 +1,380 @@
+# Plan für Meilenstein 10: Physik 1
+
+Status: **Entwurf, wartet auf Freigabe** (15.11.2026). Bis zur Freigabe baut Spur B nichts von M10 und macht mit
+Chemie weiter (N2b, [PLAN-M4.md](PLAN-M4.md)). Die Fragen stehen ganz unten unter „Offene Fragen an den Nutzer“.
+
+Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
+https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
+einer Tätigkeit, geführte und freie Rechnung, Einheiten kürzen, Freikörperbild zum Antippen, vier Bilder zum Abspielen
+und Verschieben (Bewegung, Sekante und Tangente, Wurf, schiefe Ebene), Klausuraufgabe, Auswertung und
+Klausur-Überblick. Alle Zahlen sind nachgerechnete Beispiele; die App rechnet jede Aufgabe neu aus der Engine. Die Seite
+ist nicht im Repo, weil sie nur ein Muster ist.
+
+Grundlage: [PHYSIK.md](PHYSIK.md) (Themen, Aufgabenarten, Rechenschemata, typische Fehler und Schreibweise aus den
+Unterlagen, in eigenen Worten). Aufbau wie Mathe (Tätigkeiten mit Bausteinen, Bilder von Anfang an), Aufgaben wie
+Chemie (Wissensfragen und Rechnungen, drei Stufen, Wiederholung, Zahlen mit Toleranz), Klausurmodus wie M13
+([PLAN-M13.md](PLAN-M13.md)).
+
+## Warum
+
+- Die Klausur „Physik 1 mit Chemie“ liegt zwischen dem 25.01. und dem 12.02.2027 ([SPUREN.md](SPUREN.md)). Physik:
+  90 Minuten, Taschenrechner und ein eigenes, beidseitig beschriebenes A4-Blatt erlaubt; zugelassen wird nur, wer
+  vorher den Eingangstest besteht.
+- Von der Vorlesung liegen Einführung (Einheiten, Messen), Kinematik (Bewegungen, Würfe, Drehbewegungen) und Kräfte als
+  Folien vor, dazu die Übungsblätter 1 bis 4 mit einer früheren Klausuraufgabe (ein Wurf). Laut Modulhandbuch folgen
+  bis Januar Arbeit, Energie, Leistung, Stöße, Drehung starrer Körper (Drehmoment, Trägheitsmoment, Drehimpuls) und
+  Schwingungen ([STUDIENPLAN.md](STUDIENPLAN.md)).
+- Physik braucht, was die App noch nicht kann: Größen mit Einheiten, Rechnen mit Taschenrechner (Kommazahlen, Runden),
+  Situationen in Worten statt Terme, Diagramme lesen, Freikörperbilder. Der Platzhalter „Physik · Formeln mit
+  Einheiten“ auf der Startseite wird zum Fach.
+
+## Grundprinzip
+
+1. **Fach „Physik 1“** auf der Startseite (Pink wie bisher). Die Seite des Fachs ist gebaut wie die von Mathe: oben
+   die Klausur-Karte (ab Schritt 5), darunter die Tätigkeiten als Kacheln, geordnet nach den Teilen der Vorlesung
+   (Grundlagen, Kinematik, Dynamik, Schwingungen); was noch fehlt, steht blass mit „kommt noch“ da. Darunter
+   „Physik mischen“ und die Lernkarten.
+2. **Tätigkeit → Bausteine → Stufe** wie in Mathe: Bausteine ankreuzen („Was soll drankommen?“, mit „nur“), Stufe
+   wählen, geführt oder frei üben.
+3. **Drei Stufen wie in Chemie** (Grundlagen, Vertiefung, Klausurniveau): Physik und Chemie sind ein Modul, und
+   Physik-Aufgaben werden eher länger als verschachtelter. Eine höhere Stufe heißt mehr Schritte und schwierigere
+   Situationen, nie neuer Stoff.
+4. **Zwei Arten von Aufgaben** wie in Chemie: Wissensfragen (selbst geschrieben, in eigenen Worten) und Rechnungen (von
+   der Engine erzeugt und nachgerechnet). Physik ist vor allem Rechnen: etwa drei von vier Aufgaben sind Rechnungen.
+5. **Der Rechenweg der Vorlesung** ist das Gerüst jeder geführten Rechnung (Mindmap „Vorgehen beim Lösen“ und das
+   Schema zum 2. Axiom in [PHYSIK.md](PHYSIK.md)).
+6. **Klausurmodus wie in M13:** Klausur-Überblick je Baustein, Klausuraufgaben im Format der Klausur (Teilaufgaben mit
+   Punkten, mit Taschenrechner, Rechenweg als Fragen, Folgefehler zählen nicht doppelt), Probeklausur mit Auswertung,
+   Wiederholung.
+7. **Bilder von Anfang an** (Regel in CLAUDE.md): Jede Tätigkeit bekommt Bilder, Bilder zum Abspielen und Bilder zum
+   Anfassen; die Engine rechnet sie aus der Aufgabe.
+
+**Nichts wird gestrichen:** Was die Vorlesung bringt, kommt in die Tätigkeiten, auch wenn es nicht in der Klausur
+dran ist. Was Klausurstoff ist, zeigt der Klausurmodus.
+
+## Die Tätigkeiten
+
+Farben als Vorschlag wie im Entwurf.
+
+| Teil | Tätigkeit | Farbe | Bausteine | Bilder |
+| --- | --- | --- | --- | --- |
+| Grundlagen | **Einheiten und Messwerte** | Cyan | Einheiten umrechnen (auch Flächen, Volumen, km/h, U/min, quadrierte Zeit, alte Einheiten wie Meile und Zoll); Vorsätze und Zehnerpotenzen; Einheiten prüfen (auf Basiseinheiten zurückführen, Einheit einer Formel); Temperatur; signifikante Stellen und Runden; Messreihen (Mittelwert, Standardabweichung, Ergebnis mit Unsicherheit); Messabweichungen (zufällig oder systematisch, Gauß-Kurve); Skalare und Vektoren (Verschiebungen nach Himmelsrichtungen) | Umrechnungskette, in der sich die Einheiten sichtbar kürzen; Zielscheiben (Streuung und Versatz); Gauß-Kurve mit $\pm 1\sigma$, $2\sigma$, $3\sigma$; Messreihe als Punkte mit Mittelwert; Verschiebungen als Pfeilkette |
+| Kinematik | **Bewegungen** | Blau | gleichförmig (auch in Abschnitten, mittlere Geschwindigkeit); beschleunigen und bremsen; freier Fall und senkrechter Wurf (auch von einer Höhe); einholen und treffen; Bewegung in Abschnitten; Bewegungsfunktionen (Ort ableiten, Geschwindigkeit integrieren mit Startwert) | „Bewegung abspielen“: Der Körper fährt die Strecke ab, $x$-$t$- und $v$-$t$-Diagramm wachsen mit; beim Einholen zwei Körper und ihr Treffpunkt; Pfeile für $v$ und $a$ |
+| Kinematik | **Diagramme** | Himmelblau | Steigung und Fläche ($x$-$t$, $v$-$t$, $a$-$t$); Sekante und Tangente (mittlere und momentane Geschwindigkeit); Diagramme umwandeln; Diagramm und Situation zuordnen; Messwerte auswerten | Punkt auf der Kurve verschieben, Sekante und Tangente wandern mit; Fläche unter $v(t)$ füllt sich; drei Diagramme mit gemeinsamer Zeitachse |
+| Kinematik | **Würfe** | Orange | waagerechter Wurf; schiefer Wurf (gleiche Höhe); andere oder unbekannte Landehöhe; Ziel und Hindernis (kleinste und größte Geschwindigkeit); Wurf in vier Diagrammen; Verständnisfragen | „Wurf abspielen“ mit $v_x$ und $v_z$ am Ball; Regler für den Abwurfwinkel ($45^\circ$ am weitesten, $\varphi$ und $90^\circ - \varphi$ gleich weit); Zerlegung von $v_0$ |
+| Kinematik | **Drehbewegungen** | Violett | Bogenmaß und Umdrehungen; Winkelgeschwindigkeit und Drehzahl; gleichmäßig beschleunigte Drehung; Bahngeschwindigkeit und Beschleunigung ($a_t$, $a_r$, gesamt); Ketten- und Zahnradtrieb; Vektorform $\vec v = \vec\omega \times \vec r$; Drehung und Fall gekoppelt | Kreis mit $\theta$, $\vec v$, $\vec a_t$, $\vec a_r$ zum Abspielen; Zahnräder drehen sich mit gleicher Bahngeschwindigkeit am Umfang; Rechte-Hand-Regel |
+| Dynamik | **Kräfte** | Rosé | Freikörperbild und Newtons Axiome; Kraft und Beschleunigung; Gewicht und Gravitation; Kräfte addieren und zerlegen (auch Last an zwei Seilen); schiefe Ebene; Reibung; Seile und Rollen; Federn (auch parallel und in Reihe); Aufzug und Trägheitskräfte; Kreisbewegung (Zentripetalkraft, Drehscheibe) | Freikörperbild zum Antippen; schiefe Ebene mit Regler für die Neigung (ab dem Grenzwinkel rutscht der Klotz); Krafteck an der Last; Körper über eine Rolle zum Abspielen; Ersatzfeder; Reibungskraft gegen Zugkraft |
+| Dynamik | **Impuls und Stöße** | Indigo | Impuls und Impulserhaltung (Rückstoß, zwei Körper); Kraftstoß ($F$-$t$-Diagramm, mittlere Kraft, Rückprall); Impulsänderung bei Richtungswechsel; Stöße (elastisch, unelastisch), sobald die Folien da sind | zwei Wagen stoßen, Balken für die Impulse vorher und nachher; Fläche unter $F(t)$ |
+| Dynamik | **Arbeit und Energie** (kommt noch) | Smaragdgrün | Arbeit, Energieformen, Energieerhaltung, Leistung, Federenergie; Zuschnitt nach den Folien | Energiebalken, die sich beim Abspielen umschichten |
+| Dynamik | **Drehung starrer Körper** (kommt noch) | Fuchsia | Drehmoment, Trägheitsmoment (Steiner), $M = J\alpha$, Drehimpuls, Rollen; laut Modulhandbuch Klausurstoff | Rolle mit Seilkräften, Rad rollt ab |
+| Schwingungen | **Schwingungen** (kommt noch) | Pink | frei, gedämpft, erzwungen mit Resonanz, gekoppelt; Vorschau aus dem Lehrbuch in [PHYSIK.md](PHYSIK.md) | Feder und Masse mit Energiebalken, abklingende Hüllkurve, Resonanzkurve |
+
+Vektoren und Koordinaten rechnet weiter Mathe (M7); Physik wendet sie nur an (Entscheidung vom 12.11.2026). Spannung
+und Dehnung bleiben bei der Werkstoffkunde (Spur D). Wellen kommen nur, wenn die Vorlesung sie bringt (sie stehen nicht
+im Modulhandbuch).
+
+## Drei Stufen
+
+| Stufe | Was das heißt | Beispiel aus „Bewegungen“ |
+| --- | --- | --- |
+| **Grundlagen** | Ein Gedanke, eine Formel; Werte in passenden Einheiten. Wissensfragen zu Begriffen. | Ein Zug fährt aus dem Stand an und beschleunigt 25 s lang mit $0{,}60\,\mathrm{m/s^2}$. Wie schnell ist er dann? |
+| **Vertiefung** | Zwei bis drei Schritte: Einheiten umrechnen, Formel wählen und erst umstellen, Vorzeichen und Achse, ablenkende Angaben (z. B. eine Masse beim Fall). Wissensfragen zum Begründen. | Ein Auto fährt mit $72\,\mathrm{km/h}$ und bremst gleichmäßig; nach $40\,\mathrm{m}$ steht es. Wie lange bremst es? |
+| **Klausurniveau** | Wie die Übungsblätter und die frühere Klausuraufgabe: mehrere Körper oder Abschnitte, quadratische Gleichung mit der sinnvollen Lösung, erst allgemein, dann mit Zahlen, Grenzfälle prüfen; quer durch die ganze Tätigkeit („kaum noch schwerer“). | Ein Radfahrer fährt mit $18\,\mathrm{km/h}$ an einer Ampel vorbei; $4{,}0\,\mathrm{s}$ später fährt dort ein Moped aus dem Stand mit $1{,}5\,\mathrm{m/s^2}$ los. Wann und wo holt es ihn ein? (Die zweite Lösung der quadratischen Gleichung liegt vor dem Start des Mopeds.) |
+
+Nach 8 von 10 richtig schlägt die App wie bisher die nächste Stufe vor.
+
+## Aufgabenarten
+
+### Wissensfragen
+
+Wie in Chemie (N1): Einfachauswahl, „Wähle alle richtigen“, Zuordnen, Ordnen, Bild wählen (z. B. „Welches
+$v$-$t$-Diagramm gehört zu diesem $x$-$t$-Diagramm?“). Jede falsche Antwort ist ein typischer Denkfehler aus
+[PHYSIK.md](PHYSIK.md) mit eigenem „Warum ist das falsch?“, z. B. „im Gipfel ist $a = 0$“, „schwere Körper fallen
+schneller“, „Gewicht und Normalkraft sind actio und reactio“, „eine gleichförmige Kreisbewegung ist unbeschleunigt“,
+„größere Auflagefläche, mehr Reibung“. Wiederholung wie in Chemie, „Frage melden“ unter jeder Frage. Die Fragen
+entstehen aus [PHYSIK.md](PHYSIK.md), das schon in eigenen Worten steht, nie aus Folientexten.
+
+### Rechnungen, geführt
+
+Der Rechenweg der Vorlesung als Schritte, je Schritt eine Auswahl mit vier Antworten (die falschen aus typischen
+Fehlern):
+
+1. **Gegeben und gesucht:** Werte den Zeichen zuordnen (z. B. „$72\,\mathrm{km/h}$ ist $v_0$“, „steht“ heißt $v = 0$).
+2. **Achse und Art:** Achse und Nullpunkt wählen, Art der Bewegung oder der Kräfte je Richtung (z. B. „Achse nach oben,
+   also $a = -g$“).
+3. **Formel wählen:** die Formel, in der nur Gegebenes und das Gesuchte vorkommt (falsch: eine mit einer weiteren
+   Unbekannten, eine, die nur ohne Beschleunigung gilt).
+4. **Allgemein umstellen:** mit der Engine aus „Gleichungen umstellen“ (die Zeichen der Physik kann sie seit M6
+   Schritt 4b-1); falsche Antworten aus deren Fehlerregeln.
+5. **Einsetzen:** Einheiten in SI umrechnen, Zahlen mit Einheit einsetzen, ausrechnen (falsch z. B. km/h nicht
+   umgerechnet, Faktor falsch herum, $\frac12$ vergessen).
+6. **Prüfen:** Vorzeichen, Einheit, Größenordnung, bei zwei Lösungen die sinnvolle (auf Klausurniveau auch ein Grenzfall
+   der allgemeinen Lösung).
+
+Grundlagen nimmt nur die Schritte 3 und 5. Ab Vertiefung kommen die übrigen dazu, soweit die Aufgabe sie braucht
+(Achse und Art nur, wo ein Vorzeichen zählt); auf Klausurniveau geht eine Aufgabe mit Abschnitten sie je Abschnitt
+durch. Unter „Bisher“ steht, was schon feststeht, immer mit Einheit. Der Knopf „Tipp“ hilft mit den Fragen der Mindmap
+(„Welche Größe kennst du nicht und brauchst du auch nicht?“).
+
+### Rechnungen, frei
+
+Das Ergebnis selbst eintippen: die Zahl über den Ziffernblock der Chemie, die Einheit über Knöpfe (die richtige,
+gleichwertige wie km/h neben m/s und falsche wie m/s² neben m/s). Jede passende Einheit zählt: $750\,\mathrm{m}$ und
+$0{,}75\,\mathrm{km}$ sind beide richtig. Geprüft wird wie in Chemie: richtig bis 1 % daneben; 1 bis 4 % daneben „Fast:
+prüfe deine Rundung“ (zählt nicht als Fehler); passt die Zahl zu einem typischen Fehler, nennt die App ihn („Du hast mit
+km/h gerechnet“); eine Einheit der falschen Art (eine Zeit statt einer Länge) sagt sie ausdrücklich. Danach lässt sich
+der Rechenweg aufdecken.
+
+### Besondere Eingaben
+
+- **Freikörperbild antippen:** Kräfte an einem freigeschnittenen Körper an- und abwählen (wie die Orbital-Kästchen in
+  Chemie), danach je Kraft „richtig“, „gehört nicht dazu“ mit Begründung oder „vergessen“. Falsche Kräfte sind z. B. die
+  Gegenkraft auf die Unterlage, der Hangabtrieb zusätzlich zur Gewichtskraft oder eine Kraft in Bewegungsrichtung bei
+  gleichbleibender Geschwindigkeit.
+- **Bild wählen:** Diagramm, Skizze oder Freikörperbild unter mehreren selbst gezeichneten.
+- Kein freies Zeichnen. Verschieben und Regler gibt es nur in den Bildern zum Anfassen, nie zum Antworten.
+
+### Rechnen mit Taschenrechner
+
+In Physik ist der Taschenrechner erlaubt, darum rechnet die App mit Kommazahlen wie die Musterlösungen:
+$g = 9{,}81\,\mathrm{m/s^2}$, Zwischenergebnisse mit drei gültigen Ziffern, und wer mit diesen gerundeten Werten
+weiterrechnet, liegt richtig. Wie man richtig rundet (signifikante Stellen nach der Regel der Vorlesung), übt ein eigener
+Baustein; sonst gilt die Toleranz. Eingetippt werden Dezimalkomma und Zehnerpotenzen wie in Chemie.
+
+### Abwechslung
+
+Physik-Aufgaben unterscheiden sich in der Situation, nicht nur in den Zahlen. Die Engine setzt jede Rechnung aus einem
+Baukasten zusammen: Art der Bewegung oder der Kräfte, Körper und Umgebung (Auto, Zug, Radfahrer, Aufzug, Ball, Stein,
+Kiste, Skifahrer …), welche Größen gegeben und welche gesucht sind, Einheiten der Angaben, Achsrichtung, Startzeit,
+ablenkende Angaben, Zahl der Abschnitte. Die App merkt sich die Formen der letzten Aufgaben; ein Test misst die
+Abwechslung je Baustein und Stufe (Kennzahlen aus [PLAN-M2b.md](PLAN-M2b.md): 100 Formen unter 200 Aufgaben, keine Form
+über 3 %).
+
+## Fehler, Erklärungen, Lernkarten
+
+- **Typische Fehler:** Rechenfehler als Fehlerregeln mit der Vorsilbe `phys-` (Katalogbeispiel, eigener Text „Warum ist
+  das falsch?“, Platz auf einer Lernkarte, gezielt üben), Denkfehler der Wissensfragen mit `phys-mis-`. Der Text benennt
+  den Fehler und zeigt die Regel, verrät aber nicht das Ergebnis des Schritts. Erste Liste unten im Katalog; er wächst
+  mit jedem Schritt.
+- **Lernkarten:** je Formel und Begriff eine Karte (Regel, Zeichen mit Einheit, Merksatz, Beispiel aus der Engine,
+  Bild), ein Ordner je Tätigkeit. Die Karten sind in der Probeklausur die Formelsammlung.
+- **Fehler in den Unterlagen** ([PHYSIK.md](PHYSIK.md)): Die App rechnet richtig (z. B. Gipfelhöhe mit $\frac12$, Watt
+  als $\mathrm{kg\,m^2/s^3}$); die falschen Stellen liefern höchstens falsche Antworten.
+
+## Klausurmodus
+
+Wie Mathe (M13) und Chemie, nur mit Taschenrechner.
+
+### Klausur-Karte und Klausur-Überblick
+
+- Oben auf der Physik-Seite die Klausur-Karte im Blaugrün der App: „Wiederholen“, „Probeklausur“, „Klausur-Überblick“.
+- Im Klausur-Überblick steht je Klausur-Baustein eine Zeile mit „wie sicher“ (aus den letzten drei Versuchen),
+  „Klausuraufgabe üben“ und „Bausteine üben“ (Tätigkeit mit den passenden Bausteinen, Klausurniveau). Was noch fehlt,
+  steht grau mit „kommt noch“ da.
+- Es gibt noch keine Altklausur. Darum stehen die Punkte als Schätzung da („geschätzt aus den Übungsblättern“); kommen
+  Altklausuren, zählt die App Häufigkeit und Punkte wie in Mathe.
+
+| Nr. | Klausur-Baustein | Punkte (geschätzt) | Üben in | Unterlagen |
+| --- | --- | --- | --- | --- |
+| 1 | Einheiten und Messwerte | 6–10 | Einheiten und Messwerte | da |
+| 2 | Bewegung geradeaus | 10–16 | Bewegungen, Diagramme | da |
+| 3 | Wurf | 12–18 | Würfe | da (frühere Klausuraufgabe) |
+| 4 | Drehbewegung | 8–14 | Drehbewegungen | da |
+| 5 | Kräfte | 12–20 | Kräfte | Folien da, Übungsblatt fehlt |
+| 6 | Impuls und Kraftstoß | 6–10 | Impuls und Stöße | Folien da |
+| 7 | Arbeit und Energie | – | kommt noch | Folien fehlen |
+| 8 | Stöße | – | kommt noch | Folien fehlen |
+| 9 | Drehung starrer Körper | – | kommt noch | Folien fehlen |
+| 10 | Schwingungen | – | kommt noch | Folien fehlen |
+
+### Eine Klausuraufgabe üben
+
+1. **Aufgabenblatt** wie in der Klausur: Titel mit Punkten („Aufgabe 3 · Wurf · 14 Punkte“), Ausgangslage in Worten,
+   Teilaufgaben a, b, c … mit Punkten, Hinweis „Mit Taschenrechner.“ Teile wie „Skizzieren Sie …“ gibt es wie in der
+   früheren Klausuraufgabe; in der App heißen sie „Welche Skizze passt?“ bzw. „Welche Diagramme passen?“ (Bild wählen),
+   weil die App keine Zeichnung bewerten kann.
+2. **Fragen des Rechenwegs** zum Auswählen oder Eintippen (Zahl mit Einheit). Schritte, die man in der Klausur selbst
+   hinschreibt, zeigen ihre Antworten erst nach „Auf Papier gelöst, Antworten zeigen“.
+3. **Abgeben:** Punkte je Teil, deine Antwort neben der richtigen, Lösungsweg, „Warum ist das falsch?“ mit Lernkarte.
+   **Folgefehler zählen nicht doppelt:** Wer in b) eine falsche Flugzeit hat und damit in c) richtig weiterrechnet,
+   bekommt die Punkte für c). Eine Zahl 1 bis 4 % daneben ist „knapp daneben“ und gibt die halben Punkte (wie in
+   Chemie). Danach „Das solltest du üben“ und „Neue Aufgabe dieser Art“.
+
+Klausuraufgaben setzen sich aus den Baukästen der Tätigkeiten zusammen, mit einer gemeinsamen Situation für alle Teile;
+welche Teile eine Aufgabe hat, wechselt. Ein Test misst die Abwechslung.
+
+### Probeklausur
+
+- Deckblatt wie in der Klausur: 90 Minuten, 100 Punkte (Annahme, Frage 3), Taschenrechner erlaubt, Formelsammlung der
+  App statt des eigenen A4-Blatts; Uhr, „Ohne Zeitdruck“, Stand bleibt beim Neuladen, Hauptmenü ausgeblendet.
+- Auswertung: Punkte je Aufgabe und Baustein, „bestanden ab 40 von 100“ (Annahme wie in Chemie und Mathe), „Das solltest
+  du üben“, Wiederholung (die ganze Klausuraufgabe mit neuen Zahlen am nächsten Tag, wenn sie unter 80 % der Punkte
+  hatte), Verlauf.
+- **Teil-Probeklausuren**, damit früh geübt werden kann: „Nur Kinematik“ (45 Minuten, 50 Punkte: Einheiten, Bewegung,
+  Wurf, Drehbewegung) nach Schritt 6, „Kinematik und Dynamik“ (90 Minuten) nach Schritt 8, die ganze, sobald alle
+  Bausteine da sind.
+
+### Eingangstest
+
+Inhalt und Termin sind noch unbekannt (Frage 4). Ist er bald und prüft er Grundlagen, bekommt er eine eigene Übung aus
+den passenden Bausteinen.
+
+## Technik (kurz)
+
+- **Katalog** (`src/ui/catalog.ts`): Fach `physik` (Titel „Physik 1“) mit `activities`, `levelNames` wie Chemie, `mix`,
+  ab Schritt 5 `examBlocks` mit den Bausteinen oben und `mocks`. Gebiete nach den Teilen der Vorlesung; Tätigkeiten mit
+  den Ids `phys-einheiten`, `phys-bewegung`, `phys-diagramme`, `phys-wurf`, `phys-drehung`, `phys-kraefte`,
+  `phys-impuls`, `phys-energie`, `phys-starr`, `phys-schwingung`; Bausteine als `parts` mit `blockCombos` (Seite
+  `ActivityScreen.tsx`, mit drei Stufen). Neue Bilder in `AreaIcon.tsx`.
+- **Physik-Engine** `src/engine/phys/` (reines TypeScript): `units.ts` (Einheiten als Faktor mal Potenzen der sieben
+  Basisgrößen, Vorsätze, Umrechnen, Einheit als LaTeX, Einlesen von Eingaben wie `km/h`, `m·s⁻²`, `1/s`, `U/min`),
+  `quantity.ts` (Größe = Zahl mal Einheit), Baukästen der Situationen und Generatoren je Tätigkeit (wie
+  `chem/generators/`: Rechenart mit Unterthema, Anteil je Stufe, möglichen Fehlern), Wissensfragen `bank/<tätigkeit>.ts`
+  über `engine/quiz/`, Rechenfehler `errorRules.ts`, Denkfehler `misconceptions/`, Bilder als Daten `figures.ts`,
+  Klausuraufgaben `exam/`, `engine.ts` (`CourseEngine` für alle `phys-…`-Tätigkeiten mit `nextSeed`, `questionNos` und
+  `resolve` wie Chemie). Aufgabennummern wie Chemie (`quiz/numbers.ts`).
+- **Allgemein wiederverwendet:** `engine/quiz/` (Fragen, Wiederholung), `engine/exam/` (Klausuraufgaben, Bewertung mit
+  Folgefehlern, Probeklausur), `engine/quantity/` (Urteil mit Toleranz; neu dazu Einheiten und Kommazahlen), Ziffernblock
+  `ui/numeric/` (neu dazu Knöpfe für die Einheit), Umstellen aus `engine/rearrange/` für den Schritt „allgemein
+  umstellen“, Graphen `ui/draw/FunctionGraph.tsx` (M13) für die Diagramme, Pfeile aus den Vektorbildern (M7). Allgemeines
+  wird nur ergänzt; muss doch etwas umgebaut werden, zuerst ein eigener kleiner Pull Request ([SPUREN.md](SPUREN.md)).
+- **Bilder:** `ui/phys/PhysFigure.tsx` zeichnet die Bilder der Engine (Strecke mit Körper, Wurf, Kreis, Zahnräder,
+  Freikörperbild, schiefe Ebene, Rolle, Federn, Zielscheiben, Gauß-Kurve); Abspielen nur auf Knopfdruck, bei „Bewegung
+  reduzieren“ gleich das fertige Bild. Tests prüfen, dass Bild und Aufgabe zusammenpassen (der Wurf landet bei der
+  Wurfweite, die Tangente berührt, Pfeile zeigen in Richtung der Kräfte, Längen im Verhältnis der Beträge).
+- **Rechnen und Prüfen:** Die Engine rechnet mit Kommazahlen; für das Urteil werden sie genau in Brüche umgewandelt.
+  Jede Rechenart hat im Test eine unabhängige Gegenrechnung (Bewegungen und Würfe Schritt für Schritt nachsimuliert,
+  Kräfte über $\sum F = ma$ nachgeprüft, Einheiten über die Basisgrößen). Falsche Antworten liegen mindestens 6 % neben der
+  Lösung und 3 % auseinander (wie in Chemie), und keine ist mit einer anderen Einheit gleich der Lösung.
+- **Speichern:** wie Chemie und Mathe (Fortschritt, Fehler, Runden, Formen, Wiederholung, Klausurversuche,
+  Probeklausuren mit dem Fach `physik`).
+- **Tests:** Engine und Gegenrechnung, Fehlerregeln mit Katalogbeispiel, Karten und Texte (kein Rückfalltext),
+  Ratefallen (Länge und Form der richtigen Antwort wie Chemie S12), Abwechslung je Baustein und Stufe, Bild passt zur
+  Aufgabe, Browser-Tests in Handy- und Laptopgröße, hell und dunkel, offline.
+
+## Schritte
+
+Reihenfolge (Vorschlag, Frage 2): zuerst die Grundlage (Größen mit Einheiten), dann die Kinematik in der Reihenfolge der
+Vorlesung und der Übungsblätter, früh der Klausurmodus, dann Kräfte und Impuls, zuletzt die Kapitel, deren Folien noch
+fehlen. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und
+dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter geteilt.
+
+1. **Grundgerüst und „Einheiten und Messwerte“**
+   - **1a:** Fach „Physik 1“ mit Seite und Tätigkeiten (kommende blass), Engine für Größen und Einheiten, Zahl mit
+     Einheit eintippen; Bausteine Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur; Wissensfragen,
+     Lernkarten, Fehler; Bild „Einheiten kürzen“.
+   - **1b:** Bausteine signifikante Stellen, Messreihen, Messabweichungen, Skalare und Vektoren; Bilder Zielscheiben,
+     Gauß-Kurve, Pfeilkette.
+2. **Bewegungen**
+   - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
+     Vorlesung; Bild „Bewegung abspielen“.
+   - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
+3. **Diagramme**
+   - **3a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
+   - **3b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
+4. **Würfe**
+   - **4a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
+   - **4b:** andere Landehöhe, Ziel und Hindernis, vier Diagramme.
+5. **Klausurmodus Physik**
+   - **5a:** Klausur-Karte, Klausur-Überblick (alle zehn Bausteine, fehlende als „kommt noch“), Klausuraufgaben
+     „Einheiten und Messwerte“, „Bewegung geradeaus“ und „Wurf“ (mit Skizze und Diagrammen), Auswertung mit
+     Folgefehlern und „knapp daneben“.
+   - **5b:** Wiederholung der Klausuraufgaben und „Physik mischen“.
+6. **Drehbewegungen**
+   - **6a:** Bogenmaß, $\omega$, Drehzahl, beschleunigte Drehung, Bahngrößen; Bild Kreis zum Abspielen.
+   - **6b:** Zahnräder, Vektorform, Drehung und Fall gekoppelt; Klausuraufgabe „Drehbewegung“.
+   - **6c:** Probeklausur „Nur Kinematik“ (45 Minuten, 50 Punkte) mit Deckblatt, Uhr, Auswertung und Verlauf.
+7. **Kräfte**
+   - **7a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
+   - **7b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
+   - **7c:** schiefe Ebene und Reibung mit dem Neigungsregler.
+   - **7d:** Aufzug und Trägheitskräfte, Kreisbewegung; Klausuraufgabe „Kräfte“.
+8. **Impuls und Stöße:** Impuls, Impulserhaltung, Kraftstoß, Richtungswechsel; Klausuraufgabe „Impuls und Kraftstoß“;
+   Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße, sobald die Folien da sind.
+9. **Arbeit und Energie** (Folien nötig), mit Klausuraufgabe.
+10. **Drehung starrer Körper** (Folien nötig), mit Klausuraufgabe.
+11. **Schwingungen** (Folien nötig), mit Klausuraufgabe.
+12. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen Bausteinen.
+13. **Abschluss:** Prüfung aus drei Blickwinkeln (Physik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
+    Texte, Oberfläche), Doku, ROADMAP.
+
+In Spur B kommen Chemie N3 und N4 dazwischen, sobald die Skripte zu Säure-Base und Redox da sind (Chemie Teil 2 im
+Januar).
+
+## Katalog der typischen Fehler (erste Liste)
+
+Aus [PHYSIK.md](PHYSIK.md), je Tätigkeit. Jede Fehlerregel bekommt Katalogbeispiel, Text und Karte, sobald ihre Tätigkeit
+gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN-M4.md](PLAN-M4.md)).
+
+- **Einheiten und Messwerte:** Faktor falsch herum (mal 3,6 statt geteilt); Zwischeneinheit vergessen; Faktor bei
+  Flächen und Volumen nicht potenziert; Zeitfaktor bei quadrierter Zeit nur einmal; $2\pi$ vergessen; Vorsatz um $10^3$
+  daneben (µ und m); Quadrat am Meter vergessen (J, W); 273 statt 273,15; Faktor $\frac95$ oder 32 an der falschen
+  Stelle; führende Nullen als signifikant gezählt; Nachkommastellen statt signifikanter Stellen; zu früh gerundet; durch
+  $n$ statt $n - 1$ geteilt; Wurzel vergessen; Beträge der Verschiebungen addiert; Winkel gegen die falsche Achse.
+- **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
+  $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
+  vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der
+  quadratischen Gleichung behalten; Startwert eines Abschnitts nicht übernommen.
+- **Diagramme:** Sekante statt Tangente; Ortswert als Geschwindigkeit gelesen; Fläche und Steigung verwechselt; Startwert
+  beim Integrieren vergessen; Fläche aus Rechtecken statt Trapezen.
+- **Würfe:** Weite mit der Höhe statt mit der Zeit gerechnet; sin und cos vertauscht; mit $\cos\varphi$ malgenommen statt
+  geteilt; Rechner im Bogenmaß; $\sin\varphi$ statt $\sin 2\varphi$; Quadrat am Sinus vergessen; $\frac12$ bei $h_s$
+  vergessen; Weitenformel bei anderer Landehöhe; $v_{0z} = \frac{\Delta z}{t}$; nur eine Grenze bestimmt; Winkel gegen
+  die Senkrechte statt gegen den Boden.
+- **Drehbewegungen:** Durchmesser statt Radius; mit Grad gerechnet; Umdrehungen und rad verwechselt; $\omega = f$;
+  Periode nicht in Sekunden; $2\pi$ oder 60 vergessen; $\alpha$ gleich dem Koeffizienten statt doppelt so groß;
+  $a_t + a_r$ einfach addiert; $a_r$ vergessen; $\omega_0$ statt $\omega(t)$; $\vec r \times \vec\omega$; gleiches
+  $\omega$ bei Zahnrädern; Bremszeit $\frac{\theta}{\omega_0}$.
+- **Kräfte:** Masse und Gewicht verwechselt; $g$ vergessen oder doppelt; $r$ nicht quadriert oder als Höhe über dem Boden;
+  sin und cos bei der Zerlegung vertauscht; $F_N = mg$ auf der Schräge; $\mu_H$ statt $\mu_G$ beim Gleiten; Haftreibung
+  immer gleich $\mu_H F_N$; Seilkraft gleich dem Gewicht; $a = g$ an der Rolle; falsche Teilmasse in der Kette; Federn
+  parallel und in Reihe vertauscht; Aufzug nach der Fahrtrichtung statt nach der Beschleunigung; $\frac vr$ statt
+  $\frac{v^2}{r}$; Masse auf der Drehscheibe nicht gekürzt.
+- **Impuls:** Vorzeichen der Richtung; Höchstkraft mal Zeit; Rückprall nicht mitgezählt; Beträge statt Vektoren
+  abgezogen.
+- **Denkfehler der Wissensfragen:** im Gipfel ist $a = 0$; $v_x$ wird beim Wurf kleiner; schwere Körper fallen
+  schneller; ohne Kraft bleibt ein Körper stehen; Gewicht und Normalkraft sind actio und reactio; eine gleichförmige
+  Kreisbewegung ist unbeschleunigt; die Zentrifugalkraft wirkt im ruhenden System; größere Fläche, mehr Reibung;
+  Reibungszahlen sind immer kleiner als 1; Hooke gilt für jede Feder; Mitteln beseitigt auch systematische Abweichungen;
+  Energie ist ein Vektor; der Ursprung muss am Startpunkt liegen.
+
+## Festlegungen aus PHYSIK.md (mit diesem Plan bestätigt)
+
+- Die mittlere Geschwindigkeit ist Verschiebung durch Zeit, auch bei Hin- und Rückweg.
+- Rechenaufgaben werden mit Toleranz geprüft; signifikante Stellen nur in eigenen Aufgaben dazu.
+- Angezeigt wird die Schreibweise der Folien und der Formelsammlung (z. B. $z$ für die Höhe beim Wurf, $\varphi$ für den
+  Wurfwinkel, $\theta$ für den Drehwinkel); eingetippt werden beide Varianten erkannt.
+- Die Zentrifugalkraft ist eine Trägheitskraft im mitbewegten System, keine Gegenkraft nach dem 3. Axiom.
+- $g = 9{,}81\,\mathrm{m/s^2}$; $G$, Erdmasse und Erdradius wie in [PHYSIK.md](PHYSIK.md).
+- Das Nachschlagewerk (M12, nach den Klausuren) wird vollständiger als das Blatt des Nutzers.
+
+## Bekannte Risiken
+
+- **Auswählen ist leichter als selbst rechnen.** Darum gibt es den freien Modus mit Zahl und Einheit, „Auf Papier
+  gelöst“ in den Klausuraufgaben und die Probeklausur mit Uhr.
+- **Situationen in Worten** klingen schnell hölzern, wenn sie aus Bausteinen zusammengesetzt werden. Darum bekommt jede
+  Situation selbst geschriebene Sätze, in die nur Zahlen und Namen kommen; Tests prüfen auf Platzhalter, Einheiten mit
+  KaTeX und eine Länge, die am Handy lesbar bleibt.
+- **Unterlagen fehlen** für Energie, Stöße, Drehung starrer Körper und Schwingungen, und es gibt keine Altklausur. Darum
+  kommen diese Teile zuletzt, und die Punkte sind Schätzungen, bis eine Altklausur da ist.
+- **Zusammenarbeit mit Spur C:** Freikörperbild und schiefe Ebene braucht auch die Technische Mechanik (M11,
+  Freischneiden). Wer zuerst baut, legt die Zeichnung allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie
+  ([SPUREN.md](SPUREN.md), „Wiederverwenden statt neu erfinden“).
+
+## Offene Fragen an den Nutzer (15.11.2026)
+
+Diese Fragen halten nur M10 auf; Spur B macht bis zur Antwort mit Chemie weiter (N2b, danach N2c ff.).
+
+1. **Aussehen und Aufbau:** Passt der Entwurf (Physik-Seite mit zehn Tätigkeiten, drei Stufen wie in Chemie, der
+   Rechenweg der Vorlesung als Schritte, Ergebnis mit Einheit eintippen, Bilder zum Abspielen und Verschieben,
+   Klausurmodus)?
+2. **Reihenfolge:** erst die Kinematik (Einheiten, Bewegungen, Diagramme, Würfe), dann der Klausurmodus, dann
+   Drehbewegungen mit der Teil-Probeklausur „Nur Kinematik“, danach die Kräfte. Oder sollen die Kräfte früher kommen,
+   weil sie gerade in der Vorlesung dran sind?
+3. **Klausur:** Bis eine Altklausur da ist, nimmt die App an: 90 Minuten, 100 Punkte, bestanden ab 40, mit
+   Taschenrechner, und die Formelsammlung der App ersetzt dein A4-Blatt. Passt das, oder weißt du schon mehr (Punkte,
+   Zahl der Aufgaben, Termin, Altklausur)?
+4. **Eingangstest:** Wann ist er, und was kommt dran? Soll die App gezielt darauf vorbereiten?
+
+Nicht dringend, aber hilfreich, sobald du sie hast: Folien zu Arbeit, Energie, Stößen, Drehung starrer Körper und
+Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.

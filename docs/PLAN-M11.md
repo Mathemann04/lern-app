@@ -198,6 +198,9 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
     Texte für „Warum ist das falsch?“, Lernkarten `explain/mech/`.
 - **Bilder** `ui/draw/StaticsFigure.tsx` und `ui/draw/SectionDiagram.tsx`; die Beschreibung des Bildes kommt aus
   `mech/figure.ts`.
+- **Zusammenarbeit mit Spur B:** Freikörperbild, schiefe Ebene und Rolle braucht auch Physik (docs/PLAN-M10.md,
+  „Freikörperbild antippen“: Kräfte an- und abwählen, dieselbe Eingabe wie hier „Pfeile setzen“). Wer zuerst baut, legt
+  die Zeichnung und die Eingabe allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie (Entscheidung 15.11.2026).
 - **Klausur** `src/engine/mechExam/` wie `mathExam/`; `examBlocks` am Fach Mechanik mit der Quelle statt der Häufigkeit;
   `exam/bySubject.ts` bekommt das dritte Fach.
 - **Gemeinsame Dateien** (Liste der Fächer, Wege, Engines der Themen, Fehlerkatalog, Lernkarten, Klausur) nur ergänzen;
