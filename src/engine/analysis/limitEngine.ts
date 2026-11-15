@@ -50,6 +50,11 @@ export function isFinishedValue(e: Expr): boolean {
     case 'mul':
       return e.factors.every(isFinishedValue)
     case 'div': {
+      // Zahl vor π im Zähler: \\frac{4\\pi}{2} ist noch nicht gekürzt
+      if (e.num.kind === 'mul' && e.num.factors[0].kind === 'num' && e.den.kind === 'num') {
+        const [n, d] = [e.num.factors[0].value, e.den.value]
+        if (n.d === 1n && d.d === 1n && gcd(n.n < 0n ? -n.n : n.n, d.n < 0n ? -d.n : d.n) !== 1n) return false
+      }
       if (e.num.kind === 'num' && e.den.kind === 'num') {
         const [n, d] = [e.num.value, e.den.value]
         if (n.d !== 1n || d.d !== 1n || d.n === 1n) return false
@@ -61,7 +66,7 @@ export function isFinishedValue(e: Expr): boolean {
     case 'pow':
       return e.base.kind === 'const' && isFinishedValue(e.exp) && e.exp.kind !== 'num' ? true : e.base.kind === 'const' && e.exp.kind === 'num' ? e.exp.value.n !== 0n && !(e.exp.value.n === 1n && e.exp.value.d === 1n) : false
     case 'root':
-      return e.arg.kind === 'num'
+      return e.arg.kind === 'num' || (e.arg.kind === 'const' && e.arg.name === 'e')
     case 'fn':
       return e.name === 'ln' && e.arg.kind === 'num' && e.arg.value.n > 1n
     default:

@@ -117,20 +117,23 @@ export function differentFractions(a: readonly [Expr, Expr], b: readonly [Expr, 
 export type FormKind = 'zeroZero' | 'infInf'
 
 // „Setze ein: Was steht da?“ bei einer unbestimmten Form; again: nach einer Ableitung („noch einmal L'Hospital“)
-export function indeterminateStep(rng: Rng, o: { id: string; title: string; p: Point; kind: FormKind; again?: boolean; method: string; card: string; values?: string }): GuidedStep {
+// result: was am Ende herauskommt (0, „existiert nicht“, +∞); falsche Antworten, die genau das behaupten, fallen weg
+// (sonst wäre eine „falsche“ Antwort im Ergebnis richtig, nur falsch begründet)
+export type FormResult = 'zero' | 'none' | 'plusInf' | 'other'
+export function indeterminateStep(rng: Rng, o: { id: string; title: string; p: Point; kind: FormKind; again?: boolean; method: string; card: string; values?: string; result?: FormResult }): GuidedStep {
   const zero = o.kind === 'zeroZero'
   const form = zero ? '\\frac{0}{0}' : '\\frac{\\infty}{\\infty}'
   const next = o.again ? "noch einmal L'Hospital" : o.method
   const wrongs: Wrong[] = zero
     ? [
         { content: `${math('\\frac{0}{0} = 1')}, der Grenzwert ist 1`, rule: 'lim-zero-zero-one' },
-        { content: 'Der Zähler wird 0, also ist der Grenzwert 0', rule: 'lim-zero-num' },
-        { content: 'Der Nenner wird 0, also existiert der Grenzwert nicht', rule: 'lim-zero-den' },
+        ...(o.result === 'zero' ? [] : [{ content: 'Der Zähler wird 0, also ist der Grenzwert 0', rule: 'lim-zero-num' }]),
+        ...(o.result === 'none' ? [] : [{ content: 'Der Nenner wird 0, also existiert der Grenzwert nicht', rule: 'lim-zero-den' }]),
       ]
     : [
         { content: `${math('\\frac{\\infty}{\\infty} = 1')}, der Grenzwert ist 1`, rule: 'lim-inf-over-inf-one' },
-        { content: 'Der Zähler wächst schneller, der Grenzwert ist $\\infty$', rule: 'lim-growth-order' },
-        { content: 'Der Nenner wächst über alle Grenzen, also ist der Grenzwert 0', rule: 'lim-growth-order' },
+        ...(o.result === 'plusInf' ? [] : [{ content: 'Der Zähler wächst schneller, der Grenzwert ist $\\infty$', rule: 'lim-growth-order' }]),
+        ...(o.result === 'zero' ? [] : [{ content: 'Der Nenner wächst über alle Grenzen, also ist der Grenzwert 0', rule: 'lim-growth-order' }]),
       ]
   return choiceStep(rng, {
     id: o.id,
@@ -200,7 +203,7 @@ const mulOne = (): Expr => ({ kind: 'num', value: { n: 1n, d: 1n } })
 
 // Letzter Schritt: Setze a in F/G ein (keine unbestimmte Form mehr). fv, gv sind die exakten Werte, next die Werte nach
 // einer weiteren (falschen) Ableitung für „L'Hospital ohne unbestimmte Form“
-export function valueStep(rng: Rng, o: { id: string; title: string; p: AtPoint; F: Expr; G: Expr; fv: Coef; gv: Coef; next?: { fv: Coef; gv: Coef }; card: string; extra?: readonly Wrong[] }): GuidedStep {
+export function valueStep(rng: Rng, o: { id: string; title: string; p: AtPoint; F: Expr; G: Expr; fv: Coef; gv: Coef; next?: { fv: Coef; gv: Coef }; card: string; extra?: readonly Wrong[]; fallback?: readonly Wrong[] }): GuidedStep {
   const v = cDiv(o.fv, o.gv)
   const wrongs: Wrong[] = []
   const values: Coef[] = [v]
@@ -224,6 +227,8 @@ export function valueStep(rng: Rng, o: { id: string; title: string; p: AtPoint; 
   // noch einmal abgeleitet, obwohl keine unbestimmte Form da ist, und dann steht c/0 da
   if (o.next && cIsZero(o.next.gv) && !cIsZero(o.next.fv)) wrongs.push({ content: 'Der Grenzwert existiert nicht', rule: 'lim-no-indeterminate' })
   if (!cIsZero(v)) push(cNeg(v), 'lim-value-sign')
+  // zuletzt, also nur, wenn es sonst weniger als drei falsche gibt
+  for (const w of o.fallback ?? []) wrongs.push(w)
   const a = ratLatex(o.p.a)
   return choiceStep(rng, {
     id: o.id,
@@ -251,13 +256,14 @@ export function hospitalChain(rng: Rng, o: { p: AtPoint; f: Expr; g: Expr; fs: S
   const steps: GuidedStep[] = []
   let [f, g] = [o.f, o.g]
   const pre = o.idPrefix ?? ''
+  const chainResult: FormResult = cIsZero(derivAt(o.fs, o.n)) ? 'zero' : 'other'
   for (let k = 1; k <= o.n; k++) {
     const [F, G] = [deriv(f), deriv(g)]
     steps.push(derivStep(rng, { id: `${pre}ableiten-${k}`, title: o.n > 1 ? `L'Hospital, ${k}. Mal` : "L'Hospital", p: o.p, f, g, F, G, card: o.card }))
     const fv = derivAt(o.fs, k)
     const gv = derivAt(o.gs, k)
     if (k < o.n) {
-      steps.push(indeterminateStep(rng, { id: `${pre}einsetzen-${k}`, title: 'Wieder einsetzen', p: o.p, kind: 'zeroZero', again: true, method: "L'Hospital", card: o.card }))
+      steps.push(indeterminateStep(rng, { id: `${pre}einsetzen-${k}`, title: 'Wieder einsetzen', p: o.p, kind: 'zeroZero', again: true, method: "L'Hospital", card: o.card, result: chainResult }))
     } else {
       const next = k + 1 < o.fs.length ? { fv: derivAt(o.fs, k + 1), gv: derivAt(o.gs, k + 1) } : undefined
       steps.push(valueStep(rng, { id: `${pre}wert`, title: 'Grenzwert', p: o.p, F, G, fv, gv, ...(next ? { next } : {}), card: o.card }))

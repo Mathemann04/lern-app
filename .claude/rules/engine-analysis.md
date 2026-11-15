@@ -40,7 +40,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   (x − a, a − x, (x − a)²). Ergebnis `LimitAnswer` (Zahl, e hoch Zahl, ±∞, existiert nicht), einseitig mit `sides`.
   `check` (ganze Funktion, Stelle) nur für Tests. Form: Art, Gestalt, Zahl der Minus und LaTeX mit Vorzeichen (M/P).
   Nach 80 Versuchen genügen auch weniger als drei Antworten (kommt in Tests nicht vor).
-- 33 Fehler `lim-…` in `analysis/limitErrorRules.ts` (Katalog `grenzwerte` in `errorCatalog.ts`, dazu die Fehler aus
+- 34 Fehler `lim-…` in `analysis/limitErrorRules.ts` (Katalog `grenzwerte` in `errorCatalog.ts`, dazu die Fehler aus
   „Ableiten“), acht Karten in `explain/limitCards.ts` (Beispiele `{ limit: { block, kind, level, seed } }`, in
   `CardBody.tsx` als Rechenweg).
 - Freier Modus (`checkLimitAnswer`): Zahl, Bruch, π, e hoch, ln, Wurzel, `\infty`, Knopf „Existiert nicht“
@@ -50,3 +50,6 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Kommazahlen nahe der Stelle bzw. für große x, Schritte, Formeln lesbar, Abwechslung 100 unter 200, keine über 3 %),
   `limitTasks.test.ts` (Reihen gegen die Ableitungen der Engine, jeder Fehler kommt vor und steht auf einer Karte),
   `limitEngine.test.ts` (freier Modus).
+  Nach der Prüfung vom 15.11.2026: Formschritte lassen falsche Antworten weg, die genau das Ergebnis behaupten (`result`),
+  `limitTestKit.ts` prüft je 200 Aufgaben, dass keine falsche Zahl oder Formel gleichwertig zur richtigen ist (außer
+  „ungeschickt als Bruch“, das ist gleichwertig, aber ein Irrweg).

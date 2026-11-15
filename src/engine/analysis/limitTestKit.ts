@@ -12,6 +12,16 @@ import { parseRichText } from '../explain/richText.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
 import { parseLatex } from '../parse/latex.ts'
 
+// Wert einer Antwort, die nur eine Formel in x ist (z. B. eine Zerlegung), an der Stelle x; sonst null
+function formulaAt(content: string, x: number): number | null {
+  const m = /^\$([^$]*)\$$/.exec(content)
+  if (!m || /lim|infty|=|\\text/.test(m[1])) return null
+  const parsed = parseLatex(m[1])
+  if (!parsed.ok) return null
+  const v = evaluate(parsed.expr, { x, a: 0.37 })
+  return Number.isFinite(v) ? v : null
+}
+
 // Wert einer Antwort, die nur eine Zahl ist (z. B. „$\\frac{3}{2}$“, „$e$“), sonst null
 function constantOf(content: string): number | null {
   const m = /^\$([^$]*)\$$/.exec(content)
@@ -79,7 +89,7 @@ export function limitSuite(block: LimitBlock) {
   describe(`Grenzwerte, ${block}: Gegenprobe`, () => {
     for (const level of LEVELS)
       it(`Stufe ${level}: der Grenzwert stimmt numerisch`, () => {
-        for (const task of limitTasks(block, level, 60)) {
+        for (const task of limitTasks(block, level, 200)) {
           const label = `${task.ref.seed} ${task.functionLatex}`
           if (task.check.sides) {
             const p = task.check.p
@@ -107,13 +117,21 @@ export function limitSuite(block: LimitBlock) {
   describe(`Grenzwerte, ${block}: Schritte`, () => {
     for (const level of LEVELS)
       it(`Stufe ${level}: genau eine richtige Antwort, mindestens drei Antworten, Fehler aus dem Katalog`, () => {
-        for (const task of limitTasks(block, level, 60)) {
+        for (const task of limitTasks(block, level, 200)) {
           expect(new Set(task.steps.map((s) => s.id)).size, task.functionLatex).toBe(task.steps.length)
           for (const step of task.steps) {
             const label = `${task.ref.seed} ${step.id} ${task.functionLatex}`
             expect(step.choices.filter((c) => c.correct).length, label).toBe(1)
             expect(step.choices.length, label).toBeGreaterThanOrEqual(3)
             expect(new Set(step.choices.map((c) => c.content)).size, label).toBe(step.choices.length)
+            // keine falsche Formel ist gleichwertig zur richtigen (z. B. (x - 2)(x + 2) und (x + 2)(x - 2))
+            const rightContent = step.choices.find((c) => c.correct)!.content
+            // (außer „ungeschickt als Bruch“: gleichwertig, aber ein Irrweg beim Rechnen)
+            for (const c of step.choices.filter((c) => !c.correct && c.errorRuleId !== 'lim-bad-fraction')) {
+              const pts = [0.31, 1.73, -2.41, 3.17].map((x) => [formulaAt(rightContent, x), formulaAt(c.content, x)])
+              const comparable = pts.filter(([u, v]) => u !== null && v !== null) as [number, number][]
+              if (comparable.length >= 3) expect(comparable.some(([u, v]) => Math.abs(u - v) > 1e-9 * Math.max(1, Math.abs(u))), `${label}: ${c.content} gleich ${rightContent}`).toBe(true)
+            }
             // keine falsche Zahl ist gleich der richtigen (z. B. e^{1} und e)
             const right = constantOf(step.choices.find((c) => c.correct)!.content)
             if (right !== null)

@@ -117,7 +117,7 @@ export const LIMIT_CARD_LIST: readonly Card[] = [
       { limit: { block: 'einseitig', kind: 'expPole', level: 3, seed: 2 } },
       { limit: { block: 'einseitig', kind: 'arctanPole', level: 4, seed: 1 } },
     ],
-    errors: ['lim-side-sign', 'lim-c-over-zero', 'lim-sides-differ', 'lim-exp-minus-infinity', 'lim-arctan-side'],
+    errors: ['lim-side-sign', 'lim-c-over-zero', 'lim-sides-differ', 'lim-exp-minus-infinity', 'lim-exp-exponent-zero', 'lim-arctan-side'],
   },
   {
     id: 'lim-parameter',

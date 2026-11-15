@@ -313,12 +313,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Richtig rechnen:** Jeder Wert im Rechenweg kommt aus der Taylor-Reihe um die Stelle (exakt, auch mit π), die
   Ableitungen aus „Ableiten“. Tests rechnen jeden Grenzwert mit Kommazahlen nach und jede Reihe gegen die Ableitungen.
 - **Freier Modus:** den Grenzwert eintippen (Zahl, Bruch, π, $e^{\ldots}$, $\infty$) oder „Existiert nicht“.
-- **Katalog der typischen Fehler** (Vorsilbe `lim-`, 33, mit Text und Karte): $\frac{0}{0} = 1$; bei $\frac{0}{0}$ den
+- **Katalog der typischen Fehler** (Vorsilbe `lim-`, 34, mit Text und Karte): $\frac{0}{0} = 1$; bei $\frac{0}{0}$ den
   Grenzwert 0 oder „existiert nicht“ genommen; Zahl für unbestimmt gehalten; L’Hospital ohne unbestimmte Form;
   Quotientenregel statt getrennt abgeleitet; nur den Zähler abgeleitet; Zähler und Nenner vertauscht; Vorzeichen beim
   Einsetzen; besonderer Winkel falsch; $e^0 = 0$; $\ln 1 = 1$; Linearfaktor mit falschem Vorzeichen; aus einer Summe
   gekürzt; beim Gegenstück nicht quadriert; mit demselben Term erweitert; Vorzeichen auf einer Seite falsch;
-  $\frac{c}{0} = 0$; Grenzwert trotz verschiedener Seiten; $e^{-\infty}$ falsch; Arkustangens falsch; $0 \cdot \infty = 0$;
+  $\frac{c}{0} = 0$; Grenzwert trotz verschiedener Seiten; $e^{-\infty}$ falsch; Exponent gegen 0 statt gegen $\pm\infty$; Arkustangens falsch; $0 \cdot \infty = 0$;
   L’Hospital aufs Produkt; ungeschickt als Bruch; $\infty - \infty = 0$; Brüche falsch auf einen Nenner; $1^\infty = 1$;
   $e^{\ldots}$ am Ende vergessen; Basis und Exponent vertauscht; Wachstum falsch verglichen; $\frac{\infty}{\infty} = 1$;
   Nenner statt Zähler gleich 0 gesetzt; Vorzeichen beim Auflösen nach dem Parameter. Dazu die Fehler aus „Ableiten“ beim

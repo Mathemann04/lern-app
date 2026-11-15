@@ -281,11 +281,20 @@ export const LIMIT_ERROR_RULES: readonly LimitErrorRule[] = [
     },
   },
   {
+    id: 'lim-exp-exponent-zero',
+    name: 'Exponent gegen 0 statt gegen $\\pm\\infty$ angenommen',
+    wrongFormula: String.raw`\lim_{x \to 0^+} e^{\frac{1}{x}} = e^0 = 1`,
+    why: {
+      detailed: String.raw`Der Exponent geht hier nicht gegen 0: Sein Nenner geht gegen 0, also wird der Bruch im Exponenten betragsmäßig **riesig**. Setze eine Zahl knapp neben der Stelle ein und bestimme das Vorzeichen; dann geht $e^{\ldots}$ gegen 0 (Exponent gegen $-\infty$) oder über alle Grenzen (gegen $+\infty$).`,
+      short: String.raw`Der Exponent geht gegen $\pm\infty$, nicht gegen 0.`,
+    },
+  },
+  {
     id: 'lim-growth-order',
     name: 'Wachstum falsch verglichen',
     wrongFormula: String.raw`\lim_{x \to \infty} \frac{x^3}{e^x} = \infty`,
     why: {
-      detailed: String.raw`Für $x \to \infty$ gilt: Die e-Funktion wächst schneller als jede Potenz, jede Potenz $x^k$ ($k > 0$) schneller als $\ln x$. Was im Nenner schneller wächst, gewinnt: Der Bruch geht gegen 0. Mit L'Hospital sieht man es: Die Potenz wird nach endlich vielen Ableitungen zur Zahl, $e^x$ bleibt.`,
+      detailed: String.raw`Für $x \to \infty$ gilt: Die e-Funktion wächst schneller als jede Potenz, jede Potenz $x^k$ ($k > 0$) schneller als $\ln x$. Was schneller wächst, gewinnt: Steht es im Nenner, geht der Bruch gegen 0, steht es im Zähler, über alle Grenzen. Ein Bruch geht aber nicht schon deshalb gegen 0, weil der Nenner wächst; der Zähler wächst ja auch. Mit L'Hospital sieht man es: Die Potenz wird nach endlich vielen Ableitungen zur Zahl, $e^x$ bleibt.`,
       short: String.raw`$e^x$ vor $x^k$ vor $\ln x$.`,
     },
   },

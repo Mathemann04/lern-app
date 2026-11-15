@@ -26,6 +26,8 @@ import {
   ratLatex,
   valueLatex,
   valueStep,
+  quotLatex,
+  type FormResult,
 } from './limitKit.ts'
 import {
   type Coef,
@@ -332,12 +334,15 @@ function factorBuild(rng: Rng, degNum0: number, degDen0: number, level: Level): 
       if (roots.length === 0) continue
       const all = [A, ...roots]
       const wrongs: Wrong[] = []
+      // falsche Zerlegungen mit anderen Nullstellen (bei ±r wäre „beide umgedreht“ dieselbe Zerlegung)
+      const rootsKey = (rs: readonly Rational[]) => rs.map((r) => `${r.n}/${r.d}`).sort().join(',')
+      const push = (rs: readonly Rational[]) => {
+        if (rootsKey(rs) !== rootsKey(all)) wrongs.push({ content: math(factoredLatex(rs, lead)), rule: 'lim-factor-sign' })
+      }
       all.forEach((_, i) => {
-        if (isZero(all[i])) return
-        const flipped = all.map((r, j) => (j === i ? ratNeg(r) : r))
-        wrongs.push({ content: math(factoredLatex(flipped, lead)), rule: 'lim-factor-sign' })
+        if (!isZero(all[i])) push(all.map((r, j) => (j === i ? ratNeg(r) : r)))
       })
-      if (all.length === 2 && !isZero(all[0]) && !isZero(all[1])) wrongs.push({ content: math(factoredLatex(all.map(ratNeg), lead)), rule: 'lim-factor-sign' })
+      if (all.length === 2 && !isZero(all[0]) && !isZero(all[1])) push(all.map(ratNeg))
       steps.push(
         choiceStep(rng, {
           id: side,
@@ -380,6 +385,8 @@ function factorBuild(rng: Rng, degNum0: number, degDen0: number, level: Level): 
         gv: cRat(polyAt(qN, A)),
         card: LIM_CARD.kuerzen,
         extra,
+        // ins Original eingesetzt: Der Zähler wird 0, also „Grenzwert 0“ (nur, wenn sonst zu wenige falsche da sind)
+        ...(cIsZero(v) ? {} : { fallback: [{ content: '$0$', rule: 'lim-zero-num' }] }),
       }),
     )
     // Frage des letzten Schritts mit dem gekürzten Bruch
@@ -478,7 +485,7 @@ function conjugateBuild(rng: Rng, den: boolean): Built {
       correct: math(right),
       wrongs: [
         { content: math(poly(sgn([ratAdd(uC[0], R(-d)), uC[1]]))), rule: 'lim-conj-square' },
-        { content: math(rev ? `${d * d} - ${2 * d}\\sqrt{${uL}} + ${uL}` : `${uL} - ${2 * d}\\sqrt{${uL}} + ${d * d}`), rule: 'lim-conj-same' },
+        { content: math(rev ? `${d * d} - ${2 * d}\\sqrt{${uL}} + ${sigma < 0 ? `\\left(${uL}\\right)` : uL}` : `${uL} - ${2 * d}\\sqrt{${uL}} + ${d * d}`), rule: 'lim-conj-same' },
         { content: math(poly(sgn([ratAdd(uC[0], R(d * d)), uC[1]]))), rule: 'lim-conj-square' },
       ],
       hint: 'Dritte binomische Formel: $(\\sqrt{u} - d)(\\sqrt{u} + d) = u - d^2$.',
@@ -565,14 +572,18 @@ function paramFactorBuild(rng: Rng): Built {
       }),
     )
     const aInt = Number(aVal.n)
-    const wrongA = [-aInt, factor !== 1 && factor !== -1 ? -known * factor : null, (1 - known) / factor].filter((w): w is number => w !== null && Number.isInteger(w) && w !== aInt)
+    // falsch: Vorzeichen beim Auflösen; Zähler gleich 1 statt 0 gesetzt (als Bruch, wenn nötig)
+    const wrongA: Wrong[] = [
+      { content: math(`a = ${-aInt}`), rule: 'lim-param-sign' },
+      { content: math(`a = ${ratLatex(R(1 - known, factor))}`), rule: 'lim-zero-zero-one' },
+    ]
     steps.push(
       choiceStep(rng, {
         id: 'parameter',
         title: 'Parameter',
         question: 'Löse nach $a$ auf.',
         correct: math(`a = ${aInt}`),
-        wrongs: wrongA.map((w) => ({ content: math(`a = ${w}`), rule: 'lim-param-sign' })),
+        wrongs: wrongA,
         hint: 'Bringe die Zahlen auf die andere Seite und teile durch die Zahl vor $a$.',
         explanation: { detailed: `$${factor === 1 ? '' : factor === -1 ? '-' : factor}a = ${-known}$, also $a = ${aInt}$.`, short: `$a = ${aInt}$.` },
         established: [`a = ${aInt}`],
@@ -696,7 +707,9 @@ function paramHospBuild(rng: Rng): Built {
     const p = at(ZERO)
     const aLatex = valueLatex(aVal)
     const fA = { expr: substituteA(f.expr, 0), s: fs }
-    const fWithA = add(B.expr, aVal.r.n < 0n ? neg(mul(num(ratNeg(aVal.r)), X)) : mul(num(aVal.r), X))
+    const aAbs = aVal.r.n < 0n ? ratNeg(aVal.r) : aVal.r
+    const aX = aAbs.n === 1n && aAbs.d === 1n ? X : mul(num(aAbs), X)
+    const fWithA = add(B.expr, aVal.r.n < 0n ? neg(aX) : aX)
     const steps: GuidedStep[] = []
     steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital (für jedes $a$)", card: LIM_CARD.einsetzen }))
     const F1 = deriv(f.expr)
@@ -748,20 +761,21 @@ function paramHospBuild(rng: Rng): Built {
 function infChain(rng: Rng, top: Expr, bottom: Expr, n: number, grows: boolean, why: string, firstForm = true): GuidedStep[] {
   const p = INF
   const steps: GuidedStep[] = []
-  if (firstForm) steps.push(indeterminateStep(rng, { id: 'form', title: 'Art bestimmen', p, kind: 'infInf', method: "L'Hospital", card: LIM_CARD.unendlich }))
+  const result: FormResult = grows ? 'plusInf' : 'zero'
+  if (firstForm) steps.push(indeterminateStep(rng, { id: 'form', title: 'Art bestimmen', p, kind: 'infInf', method: "L'Hospital", card: LIM_CARD.unendlich, result }))
   let [F, G] = [top, bottom]
   for (let k = 1; k <= n; k++) {
     const [F2, G2] = [deriv(F), deriv(G)]
     steps.push(derivStep(rng, { id: `ableiten-${k}`, title: n > 1 ? `L'Hospital, ${k}. Mal` : "L'Hospital", p, f: F, g: G, F: F2, G: G2, card: LIM_CARD.hospital }))
     ;[F, G] = [F2, G2]
-    if (k < n) steps.push(indeterminateStep(rng, { id: `art-${k}`, title: 'Wieder prüfen', p, kind: 'infInf', again: true, method: "L'Hospital", card: LIM_CARD.unendlich }))
+    if (k < n) steps.push(indeterminateStep(rng, { id: `art-${k}`, title: 'Wieder prüfen', p, kind: 'infInf', again: true, method: "L'Hospital", card: LIM_CARD.unendlich, result }))
   }
   const correct = grows ? '$\\infty$' : '$0$'
   steps.push(
     choiceStep(rng, {
       id: 'wert',
       title: 'Grenzwert',
-      question: `Was ergibt ${math(`${limOf(p)} ${fracLatex(F, G)}`)}?`,
+      question: `Was ergibt ${math(`${limOf(p)} ${quotLatex(F, G)}`)}?`,
       correct,
       wrongs: [
         { content: grows ? '$0$' : '$\\infty$', rule: 'lim-growth-order' },
@@ -803,14 +817,14 @@ function infBuild(rng: Rng, kind: 'log' | 'exp'): Built {
       n = rng.int(1, 2) + (rng.chance(0.3) ? 1 : 0)
       const k = rng.pick([1, 2, 3, 0.5])
       const fv = rng.int(0, 3)
-      f = n === 1 ? [X, mul(num(rng.int(2, 5)), X), plusConst(X, pickNonZero(rng, -4, 4)), sub(num(rng.int(1, 5)), X)][fv] : [pow(X, num(n)), add(pow(X, num(n)), X), plusConst(pow(X, num(n)), pickNonZero(rng, -4, 4)), mul(num(rng.int(2, 5)), pow(X, num(n)))][fv]
+      f = n === 1 ? [X, mul(num(rng.int(2, 5)), X), plusConst(X, pickNonZero(rng, -4, 4)), plusConst(mul(num(rng.int(2, 5)), X), pickNonZero(rng, -4, 4))][fv] : [pow(X, num(n)), add(pow(X, num(n)), X), plusConst(pow(X, num(n)), pickNonZero(rng, -4, 4)), mul(num(rng.int(2, 5)), pow(X, num(n)))][fv]
       g = exp(kxOf(k))
       flip = n <= 2 && rng.chance(0.3)
       shape = `${n}${fv}${k === 1 ? 1 : k === 0.5 ? 'h' : 'k'}`
     }
     const top = flip ? g : f
     const bottom = flip ? f : g
-    const why = kind === 'log' ? 'Nach dem Ableiten bleibt oben $\\frac{1}{x}$ (mal einer Zahl), unten wächst es weiter' : flip ? 'Oben bleibt $e^{kx}$, unten nur noch eine Zahl' : 'Oben bleibt nur noch eine Zahl, unten $e^{kx}$, das über alle Grenzen wächst'
+    const why = kind === 'log' ? 'Nach dem Ableiten steht oben ein Vielfaches von $\\frac{1}{x}$; vereinfacht bleibt ein Term, der für große $x$ gegen 0 geht (der Logarithmus wächst langsamer als jede Potenz)' : flip ? 'Oben bleibt $e^{kx}$, unten nur noch eine Zahl' : 'Oben bleibt nur noch eine Zahl, unten $e^{kx}$, das über alle Grenzen wächst'
     const steps = infChain(rng, top, bottom, n, flip, why)
     if (attempt < 80 && steps.some((s) => s.choices.length < 3)) continue
     const answer: LimitAnswer = flip ? { kind: 'inf', sign: 1 } : { kind: 'value', value: cRat(ZERO) }
@@ -839,7 +853,7 @@ function prodExpBuild(rng: Rng, level: Level): Built {
       question: 'Was streben die beiden Faktoren für $x \\to \\infty$ an?',
       correct: `${math('\\infty \\cdot 0')}, unbestimmt: als Bruch schreiben`,
       wrongs: [
-        { content: `${math('\\infty \\cdot 0 = 0')}, der Grenzwert ist 0`, rule: 'lim-zero-times-inf' },
+        { content: `${math('\\infty \\cdot 0')}: L'Hospital gleich aufs Produkt`, rule: 'lim-hospital-product' },
         { content: `${math('\\infty \\cdot 0 = \\infty')}, der Grenzwert ist $\\infty$`, rule: 'lim-zero-times-inf' },
       ],
       hint: `$e^{-${toLatex(kx)}} = \\frac{1}{e^{${toLatex(kx)}}} \\to 0$ für $x \\to \\infty$.`,
@@ -890,7 +904,6 @@ function prodLogBuild(rng: Rng): Built {
       question: `Was streben die beiden Faktoren für $x \\to ${aL}^+$ an?`,
       correct: `${math('0 \\cdot (-\\infty)')}, unbestimmt: als Bruch schreiben`,
       wrongs: [
-        { content: `${math('0 \\cdot (-\\infty) = 0')}, der Grenzwert ist 0`, rule: 'lim-zero-times-inf' },
         { content: `${math('0 \\cdot (-\\infty) = -\\infty')}, der Grenzwert ist $-\\infty$`, rule: 'lim-zero-times-inf' },
         { content: `${math('0 \\cdot (-\\infty)')}: L'Hospital gleich aufs Produkt`, rule: 'lim-hospital-product' },
       ],
@@ -911,7 +924,7 @@ function prodLogBuild(rng: Rng): Built {
         { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(factor))} \\cdot ${toLatex(deriv(lnPart))}`)}`, rule: 'lim-hospital-product' },
       ],
       hint: '$f \\cdot g = \\frac{f}{1/g}$. Lass den Faktor oben, der beim Ableiten einfacher wird.',
-      explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$: $\\ln$ bleibt oben, denn seine Ableitung ist einfach. Jetzt steht $\\frac{-\\infty}{\\infty}$ da, L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
+      explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$: $\\ln$ bleibt oben, denn seine Ableitung ist einfach. Jetzt steht $\\frac{\\infty}{\\infty}$ da (mit Vorzeichen), L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
       established: [`${limOf(p)} ${toLatex(expr)} = ${limOf(p)} ${asFrac}`],
       cards: [LIM_CARD.produkt],
     }),
@@ -1062,7 +1075,7 @@ function diffRecipBuild(rng: Rng, level: Level): Built {
         question: `Setze $x = ${a}$ ein (von beiden Seiten). Was steht da?`,
         correct: `${math('\\infty - \\infty')} (bzw. $-\\infty + \\infty$), unbestimmt: auf einen Nenner bringen`,
         wrongs: [
-          { content: `${math('\\infty - \\infty = 0')}, der Grenzwert ist 0`, rule: 'lim-inf-minus-inf' },
+          cIsZero(v) ? { content: `${math('\\infty - \\infty = \\infty')}, der Grenzwert ist $\\infty$`, rule: 'lim-inf-minus-inf' } : { content: `${math('\\infty - \\infty = 0')}, der Grenzwert ist 0`, rule: 'lim-inf-minus-inf' },
           { content: 'Beide Brüche haben einen Pol, also existiert der Grenzwert nicht', rule: 'lim-inf-minus-inf' },
         ],
         hint: 'Beide Nenner werden 0, beide Brüche also betragsmäßig riesig.',
@@ -1231,7 +1244,8 @@ function powerBuild(rng: Rng): Built {
 const sideAnswerLatex = (s: SideAnswer) => (s.kind === 'inf' ? (s.sign > 0 ? '+\\infty' : '-\\infty') : valueLatex(s.value))
 const sameSide = (a: SideAnswer, b: SideAnswer) => (a.kind === 'inf' && b.kind === 'inf' ? a.sign === b.sign : a.kind === 'value' && b.kind === 'value' ? cEq(a.value, b.value) : false)
 
-function sideSteps(rng: Rng, o: { p: Point & { kind: 'at' }; left: SideAnswer; right: SideAnswer; leftWrongs: Wrong[]; rightWrongs: Wrong[]; leftWhy: string; rightWhy: string; card: string }): GuidedStep[] {
+// sameRule: Fehler für „Er ist ∞“, wenn beide Seiten dieselbe Zahl haben (e-Funktion bzw. Arkustangens)
+function sideSteps(rng: Rng, o: { p: Point & { kind: 'at' }; left: SideAnswer; right: SideAnswer; leftWrongs: Wrong[]; rightWrongs: Wrong[]; leftWhy: string; rightWhy: string; card: string; sameRule?: string }): GuidedStep[] {
   const a = ratLatex(o.p.a)
   const steps: GuidedStep[] = []
   for (const [side, value, wrongs, why] of [
@@ -1254,10 +1268,11 @@ function sideSteps(rng: Rng, o: { p: Point & { kind: 'at' }; left: SideAnswer; r
   }
   const same = sameSide(o.left, o.right)
   const correct = same ? `Er ist $${sideAnswerLatex(o.left)}$${o.left.kind === 'inf' ? ' (uneigentlicher Grenzwert)' : ''}` : 'Er existiert nicht, die Seiten sind verschieden'
+  const zeroSides = o.left.kind === 'value' && cIsZero(o.left.value)
   const wrongs: Wrong[] = same
     ? [
         { content: 'Er existiert nicht, die Seiten sind verschieden', rule: 'lim-side-sign' },
-        { content: '$0$', rule: 'lim-c-over-zero' },
+        o.left.kind === 'inf' ? { content: '$0$', rule: 'lim-c-over-zero' } : zeroSides ? { content: 'Er ist $-\\infty$', rule: o.sameRule ?? 'lim-exp-minus-infinity' } : { content: 'Er ist $\\infty$', rule: o.sameRule ?? 'lim-exp-minus-infinity' },
       ]
     : [
         { content: `Er ist $${sideAnswerLatex(o.right)}$`, rule: 'lim-sides-differ' },
@@ -1331,7 +1346,7 @@ function poleBuild(rng: Rng, quad: boolean, cancel = false): Built {
     const f = special ?? polyExpr(fC)
     const g = polyExpr(gC)
     const steps: GuidedStep[] = []
-    if (cancel) steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: `zerlegen und $\\left(${toLatex(linFactor(A))}\\right)$ kürzen`, card: LIM_CARD.kuerzen }))
+    if (cancel) steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: 'none', method: `zerlegen und $\\left(${toLatex(linFactor(A))}\\right)$ kürzen`, card: LIM_CARD.kuerzen }))
     steps.push(
       choiceStep(rng, {
         id: cancel ? 'pol' : 'form',
@@ -1433,9 +1448,9 @@ function expPoleBuild(rng: Rng, frac: boolean): Built {
     const list: Wrong[] = [{ content: math(sideAnswerLatex(other)), rule: 'lim-side-sign' }]
     // e^0 statt 0 bzw. e^{−∞} als −∞ oder 1
     const withOne = frac ? (fk === 0 ? cRat(R(c, 2)) : fk === 1 ? cRat(R(c, 2)) : cRat(R(c, d + 1))) : cRat(R(coef))
-    if (expSign < 0) list.push({ content: frac ? math(valueLatex(withOne)) : '$-\\infty$', rule: 'lim-exp-minus-infinity' })
-    else list.push({ content: frac ? math(valueLatex(withOne)) : '$1$', rule: frac ? 'lim-exp-zero' : 'lim-c-over-zero' })
-    list.push({ content: frac ? math(valueLatex(cRat(R(-c)))) : math(valueLatex(cRat(R(coef)))), rule: frac ? 'lim-value-sign' : 'lim-exp-zero' })
+    if (expSign < 0 && !frac) list.push({ content: '$-\\infty$', rule: 'lim-exp-minus-infinity' })
+    list.push({ content: math(valueLatex(withOne)), rule: 'lim-exp-exponent-zero' })
+    if (frac) list.push({ content: math(valueLatex(cRat(R(-c)))), rule: 'lim-value-sign' })
     return list.filter((w) => w.content !== math(sideAnswerLatex(side)))
   }
   const whyOf = (expSign: 1 | -1, side: SideAnswer, which: string) =>
@@ -1454,7 +1469,7 @@ function expPoleBuild(rng: Rng, frac: boolean): Built {
       explanation: { detailed: `Für $x < ${a}$ ist $${toLatex(den.expr)}$ ${sideWord(den.left)} und klein, also ist $${toLatex(expo)}$ betragsmäßig riesig mit Vorzeichen $${expLeft < 0 ? '-' : '+'}$.`, short: `Gegen $${expLeft < 0 ? '-\\infty' : '+\\infty'}$.` },
       cards: [LIM_CARD.einseitig],
     }),
-    ...sideSteps(rng, { p, left, right, leftWrongs: wrongFor(left, expLeft), rightWrongs: wrongFor(right, expRight), leftWhy: whyOf(expLeft, left, 'Links'), rightWhy: whyOf(expRight, right, 'Rechts'), card: LIM_CARD.einseitig }),
+    ...sideSteps(rng, { p, left, right, leftWrongs: wrongFor(left, expLeft), rightWrongs: wrongFor(right, expRight), leftWhy: whyOf(expLeft, left, 'Links'), rightWhy: whyOf(expRight, right, 'Rechts'), card: LIM_CARD.einseitig, sameRule: 'lim-exp-minus-infinity' }),
   ]
   return { steps, expr, p, answer: sameSide(left, right) ? (left as LimitAnswer) : { kind: 'none' }, sides: [left, right], cards: [LIM_CARD.einseitig], shape: `${frac ? `f${fk}` : 'e'}${kShown > 0 ? '+' : '-'}${den.mode}${a === 0 ? 0 : a > 0 ? '+' : '-'}${coef === 1 ? '' : 'c'}` }
 }
@@ -1503,6 +1518,7 @@ function arctanPoleBuild(rng: Rng): Built {
       leftWrongs: wr(left),
       rightWrongs: wr(right),
       leftWhy: `Das Argument geht gegen $${argLeft < 0 ? '-\\infty' : '+\\infty'}$, und $\\arctan t \\to ${argLeft < 0 ? '-' : ''}\\frac{\\pi}{2}$.`,
+      sameRule: 'lim-arctan-side',
       rightWhy: `Das Argument geht gegen $${argRight > 0 ? '+\\infty' : '-\\infty'}$, und $\\arctan t \\to ${argRight > 0 ? '' : '-'}\\frac{\\pi}{2}$.`,
       card: LIM_CARD.einseitig,
     }),
