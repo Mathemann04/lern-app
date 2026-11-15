@@ -39,7 +39,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isLimitExample, isMechExample, isVectorExample,
+  isLimitExample, isMechExample, isPhysExample, isVectorExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -53,6 +53,8 @@ const latexOf = (e: CardExample): string =>
     ? `limit:${e.limit.kind}:${e.limit.level}-${e.limit.seed}`
     : isMechExample(e)
     ? `mech:${e.mech.block}:${e.mech.level}-${e.mech.seed}`
+    : isPhysExample(e)
+    ? `phys:${e.phys.kind}:${e.phys.sub ?? ''}:${e.phys.level}-${e.phys.seed}`
     : isChemExample(e)
     ? e.chemTask
     : isRearrangeExample(e)
@@ -73,8 +75,10 @@ const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...REARRANGE_CARDS, 
 const CHEM_CARDS = CARDS.filter((c) => c.topic.startsWith('chem-'))
 // Technische Mechanik (M11): Karten mit Formeln wie in Mathe, Beispiele aus dem Baukasten der Lagerkräfte
 const MECH_CARDS = cardsInTopic('mechanik')
+// Physik (M10): Karten mit Formeln, Beispiele aus dem Baukasten der Rechnungen (Tests in phys/einheiten.test.ts)
+const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
@@ -119,14 +123,14 @@ describe('Lernkarten: Katalog', () => {
       expect(cardsInTopic(topic.id).length, topic.id).toBeGreaterThan(0)
       expect(cardById(topic.id)).toBeUndefined()
     }
-    expect(MATH_CARDS.length + CHEM_CARDS.length + MECH_CARDS.length).toBe(CARDS.length)
+    expect(MATH_CARDS.length + CHEM_CARDS.length + MECH_CARDS.length + PHYS_CARDS.length).toBe(CARDS.length)
   })
 
   it.each(CARDS.map((c) => [c.id, c] as const))('%s: alle Texte und Formeln lassen sich setzen', (id, card) => {
     for (const text of [card.title, card.memo, card.note ?? '', card.when ?? '']) expectRenderable(text, id)
     for (const formula of card.formulas) expect(latexProblem(formula, { checkUgly: false }), id).toBeNull()
     // Mathe-Karten haben immer eine Formel, Wissenskarten (Chemie) nicht unbedingt
-    if (MATH_CARDS.includes(card) || MECH_CARDS.includes(card)) expect(card.formulas.length).toBeGreaterThan(0)
+    if (MATH_CARDS.includes(card) || MECH_CARDS.includes(card) || PHYS_CARDS.includes(card)) expect(card.formulas.length).toBeGreaterThan(0)
     for (const e of card.examples) {
       if (!isChemExample(e)) continue
       expectRenderable(e.chemTask, id)

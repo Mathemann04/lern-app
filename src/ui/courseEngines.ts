@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse } from './catalog.ts'
+import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -30,6 +30,8 @@ export type CourseEngine = {
   exampleLatex?(ref: TaskRef): string
   // Beispiel als Bild eines Tragwerks (M11); hat Vorrang vor exampleLatex
   exampleFigure?(ref: TaskRef): StaticsFigure
+  // Beispiel als Text mit Formeln (Physik, M10: Situation und Aufgabe); hat Vorrang vor beiden
+  exampleText?(ref: TaskRef): string
 }
 
 const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
@@ -136,7 +138,9 @@ export function loadCourseEngine(course: string): Promise<CourseEngine> {
   if (!engine) {
     const load = LOADERS[course]
     const chem = isChemCourse(course) ? async () => (await import('../engine/chem/engine.ts')).chemCourseEngine(course) : undefined
-    const loader = load ?? chem
+    // Physik (M10): Wissensfragen und Rechnungen wie Chemie, eigene Engine (engine/phys/)
+    const phys = isPhysCourse(course) ? async () => (await import('../engine/phys/engine.ts')).physCourseEngine(course) : undefined
+    const loader = load ?? chem ?? phys
     if (!loader) throw new Error(`Keine Engine für das Thema ${course}`)
     engine = loader()
     loaded.set(course, engine)

@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -43,6 +43,16 @@ export type AreaIcon =
   | 'exam'
   // Fach Werkstoffkunde (kommt noch): Kristallgitter
   | 'material'
+  // Physik (M10): Bewegungen, Diagramme, Würfe, Drehbewegungen, Kräfte, Impuls, Energie, starre Körper, Schwingungen
+  | 'motion'
+  | 'diagram'
+  | 'throw'
+  | 'rotation'
+  | 'forces'
+  | 'momentum'
+  | 'energy'
+  | 'rigid'
+  | 'oscillation'
 
 // Farbe eines Gebiets (Farbfamilie aus index.css, gesetzt über data-tone). Die App selbst ist Blaugrün.
 // Nicht green, red, amber (richtig, falsch, Tipp) und nicht teal (App-Farbe).
@@ -187,6 +197,9 @@ export type Subject = {
   readonly activities?: boolean
   // „Demnächst" auf der Seite des Fachs (sonst die Gebiete ohne spielbares Thema)
   readonly soon?: readonly string[]
+  // Seite des Fachs mit Tätigkeiten nach Gebieten gegliedert (Physik, M10: Teile der Vorlesung als Überschriften), kommende
+  // Tätigkeiten blass mit „kommt noch“ statt in „Demnächst“
+  readonly byArea?: boolean
   readonly areas: readonly Area[]
 }
 
@@ -199,6 +212,8 @@ export const MATRICES = 'matrizen'
 export const LIMITS = 'grenzwerte'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
+// Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
+export const PHYS_EINHEITEN = 'phys-einheiten'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -215,6 +230,11 @@ export const ENERGIE = 'chem-energie'
 
 // Chemie-Themen: Ids mit „chem-", Engine aus Wissensfragen (engine/chem/)
 export const isChemCourse = (id: string) => id.startsWith('chem-')
+// Physik-Tätigkeiten: Ids mit „phys-“ (M10), Engine wie Chemie aus Wissensfragen und Rechnungen (engine/phys/)
+export const isPhysCourse = (id: string) => id.startsWith('phys-')
+// Themen mit Wissensfragen und Rechnungen (engine/quiz/topicEngine.ts): Chemie und Physik. Frei rechnen geht dort im
+// geführten Bildschirm (Zahlen eintippen), nicht mit der Mathe-Tastatur
+export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id)
 
 // Themen mit Testseite in der Formel-Galerie (auch solche, die noch nicht spielbar sind); bei Chemie
 // die Seite „Fragen durchsehen"
@@ -915,7 +935,7 @@ const stoffmengeParts: CoursePart[] = [
 ]
 
 // Thema, das noch kommt (blass mit „kommt bald")
-const comingSoon = (id: string, title: string, description: string, icon: AreaIcon): Course => ({
+const comingSoon = (id: string, title: string, description: string, icon: AreaIcon, tone?: Tone): Course => ({
   id,
   title,
   description,
@@ -924,7 +944,31 @@ const comingSoon = (id: string, title: string, description: string, icon: AreaIc
   levels: [],
   free: false,
   focus: false,
+  ...(tone ? { tone } : {}),
 })
+
+// Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
+// aus der Auswahl, die Formeln hier zeigt die Galerie
+const einheitenLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz',
+    examples: [String.raw`72\,\mathrm{km/h} = \;?\;\mathrm{m/s}`, String.raw`4{,}7\,\mathrm{\mu s} = \;?\;\mathrm{s}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln',
+    examples: [String.raw`2{,}5\,\mathrm{cm^2} = \;?\;\mathrm{m^2}`, String.raw`1400\,\mathrm{U/min} = \;?\;\mathrm{rad/s}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln einsetzen',
+    examples: [String.raw`19\,440\,\mathrm{km/h^2} = \;?\;\mathrm{m/s^2}`, String.raw`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}}`],
+  },
+]
 
 // Bausteine einer Tätigkeit als Kästchen: je Baustein die Stufen, in denen er in einer Aufgabe vorkommt
 function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, readonly string[]>>): CoursePart[] {
@@ -1337,18 +1381,69 @@ export const SUBJECTS: readonly Subject[] = [
   },
   {
     id: 'physik',
-    title: 'Physik',
-    description: 'Formeln mit Einheiten',
+    title: 'Physik 1',
+    description: 'Einheiten umrechnen und Vorsätze; bald Bewegungen, Kräfte, Würfe und mehr',
     icon: 'units',
     tone: 'pink',
+    levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
+    activities: true,
+    byArea: true,
     areas: [
       {
-        id: 'einheiten',
-        title: 'Formeln mit Einheiten',
-        description: 'Physikalische Formeln umstellen und mit Einheiten rechnen',
+        id: 'phys-grundlagen',
+        title: 'Grundlagen',
+        description: 'Einheiten, Vorsätze, Messen und Runden',
         icon: 'units',
+        tone: 'cyan',
+        courses: [
+          {
+            id: PHYS_EINHEITEN,
+            title: 'Einheiten und Messwerte',
+            description: 'Einheiten umrechnen, Vorsätze und Zehnerpotenzen; bald auch Temperatur und Messwerte',
+            icon: 'units',
+            tone: 'cyan',
+            cards: PHYS_EINHEITEN,
+            levels: einheitenLevels,
+            free: false,
+            focus: false,
+            parts: blockParts(EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(EINHEITEN_PLAYABLE_COMBOS),
+          },
+        ],
+      },
+      {
+        id: 'phys-kinematik',
+        title: 'Kinematik',
+        description: 'Bewegungen, Diagramme, Würfe und Drehbewegungen',
+        icon: 'motion',
+        tone: 'blue',
+        courses: [
+          comingSoon('phys-bewegung', 'Bewegungen', 'gleichförmig, beschleunigt, Fall, einholen', 'motion', 'blue'),
+          comingSoon('phys-diagramme', 'Diagramme', 'Steigung, Fläche, Sekante und Tangente', 'diagram', 'sky'),
+          comingSoon('phys-wurf', 'Würfe', 'waagerecht, schief, andere Landehöhe', 'throw', 'orange'),
+          comingSoon('phys-drehung', 'Drehbewegungen', 'Bogenmaß, Drehzahl, Zahnräder, Bahnbeschleunigung', 'rotation', 'violet'),
+        ],
+      },
+      {
+        id: 'phys-dynamik',
+        title: 'Dynamik',
+        description: 'Kräfte, Impuls, Energie und Drehung starrer Körper',
+        icon: 'forces',
+        tone: 'rose',
+        courses: [
+          comingSoon('phys-kraefte', 'Kräfte', 'Newton, schiefe Ebene, Reibung, Seile, Federn', 'forces', 'rose'),
+          comingSoon('phys-impuls', 'Impuls und Stöße', 'Impulserhaltung, Kraftstoß, Rückstoß', 'momentum', 'indigo'),
+          comingSoon('phys-energie', 'Arbeit und Energie', 'sobald die Folien da sind', 'energy', 'emerald'),
+          comingSoon('phys-starr', 'Drehung starrer Körper', 'sobald die Folien da sind', 'rigid', 'fuchsia'),
+        ],
+      },
+      {
+        id: 'phys-schwingungen',
+        title: 'Schwingungen',
+        description: 'frei, gedämpft, erzwungen',
+        icon: 'oscillation',
         tone: 'pink',
-        courses: [],
+        courses: [comingSoon('phys-schwingung', 'Schwingungen', 'sobald die Folien da sind', 'oscillation', 'pink')],
       },
     ],
   },

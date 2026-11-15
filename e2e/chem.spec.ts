@@ -223,6 +223,8 @@ test('Chemie: falsche Antwort mit „Warum ist das falsch?", Denkfehler im Forts
   await page.goto('./#/karten')
   await page.getByRole('link', { name: /^Atombau/ }).click()
   await expect(page).toHaveURL(/#\/karten\/chem-atombau$/)
+  // erst die Seite des Ordners abwarten: Auf der Übersicht heißen seit M10 zwei Gebiete „Grundlagen“ (Mathe und Physik)
+  await expect(page.getByRole('heading', { name: 'Atombau', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Grundlagen', level: 2 })).toBeVisible()
   await page.locator('main li a').first().click()
   await expect(page.getByText(/^Lernkarte · ab (Grundlagen|Vertiefung|Klausurniveau)$/)).toBeVisible()

@@ -1529,6 +1529,19 @@ Neue Entscheidungen unten anfügen.
   Namen der Lagerkräfte, die Werte stehen im Ergebnis darüber. Dateien abweichend vom Plan: `mech/lagerTasks.ts` statt
   `mech/tasks/`, Lernkarten in `explain/mechCards.ts`, Fehlerkatalog unter `tm-lager` (je Tätigkeit wie bei den
   anderen Fächern). Notizen in `.claude/rules/mechanik.md`.
+- 15.11.2026: M10 Schritt 1a in drei Teile geteilt (Plan: „Größere Schritte werden bei Bedarf weiter geteilt“): 1a-1
+  Fach, Einheiten-Engine, „Einheiten umrechnen“ und „Vorsätze“ geführt; 1a-2 „Einheiten prüfen“ und „Temperatur“; 1a-3 Zahl
+  und Einheit eintippen. Bis 1a-3 ist „Frei“ auf der Seite der Tätigkeit gesperrt („kommt bald“).
+- 15.11.2026: M10 Schritt 1a-1. Die Engine für Wissensfragen und Rechnungen (bisher Chemie) ist jetzt allgemein in
+  `engine/quiz/topicEngine.ts` und `engine/quiz/calc.ts`; Physik nimmt drei von vier neuen Aufgaben als Rechnung
+  (`PHYS_CALC_SHARE`), Chemie bleibt bei 35 %. Chemie-Nummern ergeben weiter dieselben Aufgaben. Einheiten rechnet die
+  Engine exakt (Bruch mal π hoch k), damit Umrechnungen mit Umdrehungen ohne Rundung geprüft werden. Die Seite des Fachs
+  ordnet die Tätigkeiten nach den Teilen der Vorlesung (`byArea`), kommende stehen blass mit „kommt noch“ da wie im
+  Entwurf. Abwechslung: Die Form einer Umrechnung ist Umrechnung × Situation × Lücke × Reihenfolge der Faktoren; mehr
+  Formen als etwa 100 je Stufe gibt das Thema nicht her, darum gilt für die Bausteine der Einheiten mindestens 65 Formen
+  unter 200 Aufgaben und keine über 5 % (gemessen 73 bis 104 Formen, höchstens 4,5 %) statt 100 und 3 % aus PLAN-M2b.
+  Eine falsche Antwort mit anderem Vorsatz hat immer dieselbe Zahl (also eine andere Größe), nie dieselbe Größe anders
+  geschrieben. Erklärungen von Denkfehlern verraten nie die Antwort einer Frage, in der sie vorkommen (Fund der Prüfung).
 - 15.11.2026: M13 Schritt 4a geteilt (wie Schritt 3): 4a-1 Bausteine, Gruppen und Stufen nach Verschachtelung, dazu die
   bessere Regelwahl (der Befund der Durchsicht vom 14.11.2026, Summen- und Quotientenregel bei $(\ln x)^2$); 4a-2 Fallen
   und bessere falsche Antworten in den Rechenschritten. Entscheidungen in 4a-1:

@@ -285,3 +285,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   und je Stufe soll die richtige mal die längste, mal die kürzeste, meist in der Mitte sein. Auch die Form verrät nichts
   (Test „Form der richtigen Antwort“): beginnen alle falschen mit „Weil“, dann auch die richtige; Punkt am Ende und großer
   oder kleiner Anfang wie bei den falschen.
+- Seit M10 (Physik) allgemein: die Engine aus Fragen und Rechnungen `engine/quiz/topicEngine.ts` (Optionen `calcs`,
+  `calcShare`) und die Grundform der Rechnungen mit `tolerantWrongs`, `calcRegistry` und `calcForm` in `engine/quiz/calc.ts`;
+  `chem/engine.ts` (`topicEngine` mit `CHEM_CALCS`) und `chem/generators/index.ts`, `shared.ts` reichen sie unter den alten
+  Namen weiter. Chemie-Nummern bleiben gleich (Zufall mit Vorsilbe „chem“).

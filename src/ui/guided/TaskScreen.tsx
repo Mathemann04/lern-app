@@ -26,6 +26,7 @@ import { figureById } from '../../engine/chem/figures.ts'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
+import { UnitChain } from '../phys/UnitChain.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -316,6 +317,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {solved && step.solvedDrawing && <VectorFigure key={`${step.id}-geloest`} drawing={step.solvedDrawing} />}
       {step.falk && <FalkScheme key={step.id} falk={step.falk} done={solved} />}
       {step.sarrus && <SarrusScheme key={step.id} sarrus={step.sarrus} done={solved} />}
+      {step.chain && <UnitChain key={step.id} chain={step.chain} solved={solved} />}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 
       {step.drag && step.drawing ? (

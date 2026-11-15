@@ -131,6 +131,94 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <circle cx="24" cy="32" r="3.5" className="fill-tone-800" />
     </>
   ),
+  // Physik (M10): Bewegungen: Wagen mit Geschwindigkeitspfeil und Spuren
+  motion: () => (
+    <>
+      <Card />
+      <path d="M8 16h8M6 23h7" className="stroke-tone-400" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="15" y="17" width="17" height="10" rx="3" className="fill-tone-600" />
+      <circle cx="19.5" cy="29.5" r="3" className="fill-tone-800" />
+      <circle cx="27.5" cy="29.5" r="3" className="fill-tone-800" />
+      <path d="M34 22h6" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" />
+      <path d="M38.5 18.5 42 22l-3.5 3.5" className="stroke-tone-700" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  // Diagramme: Achsen mit Kurve und Fläche darunter
+  diagram: () => (
+    <>
+      <Card />
+      <path d="M12 33Q22 32 28 22T38 13V33Z" className="fill-tone-300" />
+      <path d="M12 33Q22 32 28 22T38 13" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M10 11V35H40" className="stroke-tone-500" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  // Würfe: Wurfparabel mit Ball
+  throw: () => (
+    <>
+      <Card />
+      <path d="M9 35C14 13 28 11 37 30" className="stroke-tone-400" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2.5 4" fill="none" />
+      <path d="M9 35 15 23" className="stroke-tone-600" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="35.5" cy="27.5" r="4" className="fill-tone-700" />
+      <path d="M6 37h36" className="stroke-tone-500" strokeWidth="2.5" strokeLinecap="round" />
+    </>
+  ),
+  // Drehbewegungen: Kreis mit Drehpfeil und Radius
+  rotation: () => (
+    <>
+      <Card />
+      <circle cx="24" cy="23" r="12" className="stroke-tone-400" strokeWidth="2.5" fill="none" />
+      <path d="M24 23 33 15" className="stroke-tone-600" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M36.5 26A12.8 12.8 0 0 1 26 35.5" className="stroke-tone-700" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <path d="M29 37.5 25 35.6l3-3.4" className="stroke-tone-700" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="33" cy="15" r="3" className="fill-tone-800" />
+      <circle cx="24" cy="23" r="2" className="fill-tone-700" />
+    </>
+  ),
+  // Kräfte: Klotz mit zwei Kraftpfeilen
+  forces: () => (
+    <>
+      <Card />
+      <rect x="10" y="19" width="14" height="14" rx="2" className="fill-tone-500" />
+      <path d="M24 26h13" className="stroke-tone-700" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M34 22l4 4-4 4" className="stroke-tone-700" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M17 33v4" className="stroke-tone-800" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M6 37h36" className="stroke-tone-400" strokeWidth="2.5" strokeLinecap="round" />
+    </>
+  ),
+  // Impuls und Stöße: zwei Kugeln, die aufeinander zulaufen
+  momentum: () => (
+    <>
+      <Card />
+      <circle cx="16" cy="23" r="7" className="fill-tone-600" />
+      <circle cx="32" cy="23" r="5.5" className="fill-tone-400" />
+      <path d="M6 18.5h3M5 23h4M6 27.5h3" className="stroke-tone-700" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M39 20.5h3M40 25.5h2.5" className="stroke-tone-500" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  // Arbeit und Energie: Blitz
+  energy: () => (
+    <>
+      <Card />
+      <path d="M27 8 14 25h9l-3 12 14-18h-9z" className="fill-tone-600 stroke-tone-700" strokeWidth="1.5" strokeLinejoin="round" />
+    </>
+  ),
+  // Drehung starrer Körper: Rad mit Speichen und Drehachse
+  rigid: () => (
+    <>
+      <Card />
+      <circle cx="24" cy="22.5" r="12.5" className="stroke-tone-700" strokeWidth="3.2" fill="none" />
+      <path d="M24 10v25M11.5 22.5h25M15.2 13.7l17.6 17.6M32.8 13.7 15.2 31.3" className="stroke-tone-400" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="24" cy="22.5" r="3" className="fill-tone-800" />
+    </>
+  ),
+  // Schwingungen: Sinuskurve mit abklingender Hülle
+  oscillation: () => (
+    <>
+      <Card />
+      <path d="M7 22.5C10 9 13 9 16 22.5S22 33 25 22.5 30 15 33 22.5 37 27 41 22.5" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M7 22.5h34" className="stroke-tone-400" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="2 3" />
+    </>
+  ),
   // Statik: Balken auf Fest- und Loslager mit Kraftpfeil
   statics: () => (
     <>
