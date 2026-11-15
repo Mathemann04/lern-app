@@ -22,7 +22,8 @@ Stand: 15.11.2026
 | Später | Konto und Sync, Fortschritt als Datei sichern und laden (Nutzer, 14.11.2026: ganz am Ende), Teilen mit Kommilitonen, App-Store-Version, optional KI-Hilfe | offen |
 
 ## Vorgemerkt
-- **Vier Spuren bis zu den Klausuren** (Wunsch des Nutzers, 15.11.2026): Alle vier Klausuren des 1. Semesters liegen
+- **Spuren bis zu den Klausuren** (Wunsch des Nutzers, 15.11.2026; seit dem Abend nur A und C gleichzeitig, B und D
+  pausiert, siehe docs/SPUREN.md): Alle vier Klausuren des 1. Semesters liegen
   zwischen dem 25.01. und dem 12.02.2027, auch Werkstoffkunde (laut Skript, nicht erst im 2. Semester). Deshalb
   arbeiten A Mathe (M13), B Physik 1 mit Chemie (M10, Chemie Teil 2), C Technische Mechanik (M11) und D
   Werkstoffkunde (M5) gleichzeitig; geplante Aufgaben starten jede Spur stündlich. M12, M6b, der Rest von
