@@ -14,8 +14,10 @@ App baut alles neu aus der Engine.
 
 - Wunsch des Nutzers (14.11.2026): „Der wichtigste Punkt ist ein adäquater Klausurmodus für Mathematik.“
 - Die echte Klausur ist seit Jahren gleich gebaut (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht“): 90 Minuten,
-  100 Punkte, ohne Taschenrechner, ein Ergebnis ohne Rechenweg gibt keine Punkte, Kontrollwerte stehen oft dabei.
-  Sie besteht aus 13 Bausteinen; elf kommen jedes Jahr, zwei fast jedes Jahr.
+  100 Punkte, ein Ergebnis ohne Rechenweg gibt keine Punkte, Kontrollwerte stehen oft dabei. Sie besteht aus 13 Bausteinen
+  (Zählung an allen 16 Altklausuren seit 15.11.2026: sechs in jeder, die meisten übrigen fast in jeder, die Umkehrfunktion
+  seit 2023 nicht mehr). Der Taschenrechner war mal verboten, seit 2020 meist erlaubt; die App übt trotzdem ohne, mit
+  exakten Ergebnissen (Entscheidung 15.11.2026).
 - Die Hälfte (lineare Algebra) ist mit M7 fertig, die andere Hälfte (Analysis) fehlt fast ganz. Die App übt heute
   einzelne Schritte, aber nie eine ganze Klausuraufgabe so, wie sie auf dem Blatt steht.
 

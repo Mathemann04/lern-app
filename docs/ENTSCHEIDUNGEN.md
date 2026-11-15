@@ -1446,3 +1446,9 @@ Neue Entscheidungen unten anfügen.
   mit, damit ihre Form sichtbar bleibt). Bei einmal L’Hospital kommen die Tangenten mit $f'(a)$ und $g'(a)$ dazu. Das Bild
   steht beim Ergebnis (vorher verriete es, dass $\frac{0}{0}$ dasteht). Bei Grenzwerten für $x \to \infty$, Produkten und
   $1^\infty$ gibt es noch kein Bild; „Herauszoomen“ kommt mit den gebrochen-rationalen Funktionen (Schritt 6b).
+- 15.11.2026: Mathe-Unterlagen erneut ganz geprüft (82 Dateien, 961 Seiten; docs/AUFGABENARTEN.md, Abschnitt „Prüfung vom
+  15.11.2026“). Klausur-Überblick der App auf die Zählung aller 16 Altklausuren gebracht (Häufigkeit und Punktespannen je
+  Baustein in `src/ui/catalog.ts`). Der Taschenrechner war in den Klausuren mal verboten, seit 2020 meist erlaubt; der
+  Nutzer weiß nicht, wie es bei ihm ist. Die App bleibt ohne Taschenrechner mit exakten Ergebnissen (bereitet auf beide
+  Fälle vor); der Überblick sagt das. Ausrichtung weiter an den Altklausuren, ergänzt um die Übungen und die Mitschrift des
+  laufenden Semesters, weil offen ist, wer die Klausur stellt.
