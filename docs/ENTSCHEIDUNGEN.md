@@ -1452,3 +1452,7 @@ Neue Entscheidungen unten anfügen.
   Nutzer weiß nicht, wie es bei ihm ist. Die App bleibt ohne Taschenrechner mit exakten Ergebnissen (bereitet auf beide
   Fälle vor); der Überblick sagt das. Ausrichtung weiter an den Altklausuren, ergänzt um die Übungen und die Mitschrift des
   laufenden Semesters, weil offen ist, wer die Klausur stellt.
+- 15.11.2026: Paralleles Arbeiten in vier Spuren bis zu den Klausuren (alle vier zwischen 25.01. und 12.02.2027),
+  automatisch alle zwei Stunden durch geplante Aufgaben, Anhalten nur bei echten Entscheidungen (docs/SPUREN.md).
+  Kontingent spielt laut Nutzer keine Rolle, die Zeit schon. M12, M6b, Rest von M6 und M9 nach den Klausuren.
+  Die Automatik übernimmt jetzt auch Entwürfe (vorher blieben #156 und #157 liegen).
