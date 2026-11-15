@@ -1464,3 +1464,8 @@ Neue Entscheidungen unten anfügen.
   mit 13 Handy-Bildschirmen (Artifact-Art „Design“) statt einer einzelnen Seite; Formeln darin sind nachgebaut, die App
   setzt sie weiter mit KaTeX. Das Freikörperbild zum Antippen soll auch der Technischen Mechanik (Spur C) dienen: Wer es
   zuerst baut, legt es allgemein unter `src/ui/draw/` an.
+- 15.11.2026: Plan M10 freigegeben (Nutzer: „Aussehen passt“; Probeklausur 90 Minuten, 100 Punkte, bestanden ab 40, mit
+  Taschenrechner „passt“; Eingangstest „in drei Wochen“, Inhalt offen). Die Antwort „Nein“ zur Reihenfolge ist nicht
+  eindeutig, weil die Frage zwei Möglichkeiten in einem Satz nannte; Rückfrage im Plan. Sie betrifft erst Schritt 3, darum
+  beginnt Spur B jetzt mit Schritt 1a statt mit Chemie N2b. Kommen die Kräfte früher, dann als Schritt 3 direkt nach den
+  Bewegungen, weil Kraftaufgaben auf den Bewegungsgleichungen aufbauen.
