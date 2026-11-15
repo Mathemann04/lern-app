@@ -50,6 +50,10 @@ export function isFinishedValue(e: Expr): boolean {
     case 'mul':
       return e.factors.every(isFinishedValue)
     case 'div': {
+      // Minus im Nenner gehört vor den Bruch; ein Minus im Zähler zählt wie davor (\\frac{-4}{6} ist so wenig gekürzt wie
+      // -\\frac{4}{6}, M13 Schritt 3c)
+      if (e.den.kind === 'neg') return false
+      if (e.num.kind === 'neg') return e.num.arg.kind !== 'neg' && isFinishedValue({ ...e, num: e.num.arg })
       // Zahl vor π im Zähler: \\frac{4\\pi}{2} ist noch nicht gekürzt
       if (e.num.kind === 'mul' && e.num.factors[0].kind === 'num' && e.den.kind === 'num') {
         const [n, d] = [e.num.factors[0].value, e.den.value]

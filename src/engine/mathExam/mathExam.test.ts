@@ -15,11 +15,12 @@ import { MATRIX_EXAM_TASK } from './matrices.ts'
 import { VEC_EXAM_TASK } from './vectors.ts'
 import { GEO_EXAM_TASK, objectNames } from './geometry.ts'
 import { rationalOf } from './items.ts'
+import { FIRST, LIMIT_EXAM_TASK, SECOND, SINGLE } from './limit.ts'
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 const TASKS = Object.keys(MATH_EXAM_TASKS).map(Number)
 // Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
-const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [5, 7], 9: [9, 12], 10: [7, 13], 11: [5, 12], 12: [5, 12], 13: [5, 8] }
+const RANGE: Readonly<Record<number, readonly [number, number]>> = { 7: [3, 7], 8: [5, 7], 9: [9, 12], 10: [7, 13], 11: [5, 12], 12: [5, 12], 13: [5, 8] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))
 
 function laplace(M: readonly (readonly number[])[]): number {
@@ -516,5 +517,154 @@ describe('Klausuraufgabe Geraden und Ebenen', () => {
       }
     }
     expect([...kinds].sort()).toEqual(['distLines', 'distParallel', 'distPointLine', 'distPointPlane', 'meetLinePlane', 'meetLines', 'posLines'])
+  })
+})
+
+describe('Klausuraufgabe Grenzwert mit L’Hospital', () => {
+  // angezeigte Grenzwerte: bei einem die Angabe, bei zweien die Teile
+  const limitsOf = (task: ExamTask) => (task.givenLatex ? [task.givenLatex] : task.parts.map((p) => p.prompt.replace(/^\$|\$$/g, '')))
+  // Grenzwert aus der angezeigten Funktion, mit Kommazahlen nahe der Stelle (beidseitig bzw. von der Seite) oder für große x
+  function numericLimit(latex: string): number[] {
+    const m = /^\\lim_\{x \\to (-?\d+|\\infty)(\^\+)?\} (.+)$/s.exec(latex)
+    if (!m) throw new Error(`kein Grenzwert: ${latex}`)
+    const parsed = parseLatex(m[3])
+    if (!parsed.ok) throw new Error(`nicht lesbar: ${m[3]}`)
+    const f = (x: number) => evaluate(parsed.expr, { x })
+    if (m[1] === '\\infty') return [1e4, 1e6, 1e8].map(f).filter(Number.isFinite).slice(-1)
+    const a = Number(m[1])
+    if (m[2]) return [1e-10, 1e-12].map((h) => f(a + h))
+    return [1e-3, 3e-4].flatMap((h) => [f(a + h), f(a - h)])
+  }
+  // Wert der richtigen Antwort zum Grenzwert („$\\frac{3}{2}$“ oder „…, also gegen $0$“)
+  function valueOf(content: string): number {
+    const formulas = [...content.matchAll(/\$([^$]+)\$/g)].map((x) => x[1])
+    const parsed = parseLatex(formulas.at(-1)!)
+    if (!parsed.ok) throw new Error(content)
+    return evaluate(parsed.expr, {})
+  }
+  const kindsOf = (task: ExamTask) => task.form!.split('|').slice(1).map((f) => f.split(':')[1])
+
+  it('der Grenzwert stimmt mit einer eigenen Rechnung an der angezeigten Funktion überein; ein Ergebnis je Teil', () => {
+    for (const seed of SEEDS) {
+      const task = mathExamTask(LIMIT_EXAM_TASK, seed)!
+      const truth = truthOf(task)
+      const limits = limitsOf(task)
+      expect(limits.length, task.form).toBe(task.parts.length)
+      for (const [i, part] of task.parts.entries()) {
+        const last = part.items.at(-1)!
+        expect(last.id, task.form).toBe(`${part.id}-wert`)
+        expect(part.items.filter((it) => it.final).map((it) => it.id), task.form).toEqual([last.id])
+        // jeder Schritt einen Punkt, alles zuerst auf Papier
+        for (const it of part.items) {
+          expect(it.points).toBe(1)
+          expect(it.paperFirst, it.id).toBe(true)
+        }
+        const content = truth.get(last.id)!.option.content
+        // immer eine Zahl: keine Pole, kein „existiert nicht“
+        expect(content, task.form).not.toMatch(/infty|existiert/)
+        const want = valueOf(content)
+        const got = numericLimit(limits[i])
+        expect(got.length, task.form).toBeGreaterThan(0)
+        for (const v of got) expect(Math.abs(v - want), `${limits[i]}: ${v} statt ${want}`).toBeLessThan(2e-2 * Math.max(1, Math.abs(want)))
+      }
+    }
+  })
+
+  it('Arten wie in den Altklausuren: meist 0/0 bei x → 0, bis dreimal L’Hospital, Stelle ≠ 0, ∞ − ∞, 0 · ∞, manchmal zwei Grenzwerte', () => {
+    const allowed = new Set([...SINGLE, ...FIRST, ...SECOND].map((p) => p.kind))
+    const kinds = new Map<string, number>()
+    let two = 0
+    let three = 0
+    const n = 400
+    for (let seed = 1; seed <= n; seed++) {
+      const task = mathExamTask(LIMIT_EXAM_TASK, seed)!
+      const ks = kindsOf(task)
+      for (const k of ks) {
+        expect(allowed.has(k as never), k).toBe(true)
+        kinds.set(k, (kinds.get(k) ?? 0) + 1)
+      }
+      if (ks.length === 2) {
+        two++
+        expect(ks[0], task.form).not.toBe(ks[1])
+        expect(task.title).toBe('Grenzwerte mit L’Hospital')
+      } else expect(task.title).toBe('Grenzwert mit L’Hospital')
+      if (itemsOf(task).some((it) => it.id.endsWith('ableiten-3'))) three++
+      // das erneute Einsetzen ist keine eigene Frage
+      expect(itemsOf(task).some((it) => /-(einsetzen|art)-\d/.test(it.id)), task.form).toBe(false)
+    }
+    // nie Potenzformen, Pole oder Grenzwerte, bei denen nur ∞/∞ für x → ∞ dasteht
+    expect([...kinds.keys()].sort()).toEqual(['diffRecip', 'hosp1', 'hosp2', 'hosp3', 'hospAt', 'hospMix', 'prodExp', 'prodInf', 'prodLog'])
+    expect(two / n).toBeGreaterThan(0.15)
+    expect(two / n).toBeLessThan(0.35)
+    expect(three / n).toBeGreaterThan(0.05)
+    // 0/0 an der Stelle 0 mit zwei- oder dreimal L'Hospital am häufigsten
+    expect((kinds.get('hosp2') ?? 0) + (kinds.get('hosp3') ?? 0) + (kinds.get('hospMix') ?? 0)).toBeGreaterThan(0.3 * n)
+  })
+
+  it('ab dem zweiten Ableiten nennt die Frage die Form, und der Lösungsweg begründet das erneute L’Hospital', () => {
+    let seen = 0
+    for (const seed of SEEDS) {
+      const task = mathExamTask(LIMIT_EXAM_TASK, seed)!
+      const truth = truthOf(task)
+      for (const it of itemsOf(task)) {
+        const k = Number(/-ableiten-(\d)$/.exec(it.id)?.[1] ?? 0)
+        if (k < 2) continue
+        seen++
+        expect(it.question).toMatch(/^Es steht wieder \$\\frac\{(0|\\infty)\}\{(0|\\infty)\}\$ da\./)
+        expect(truth.get(it.id)!.build.explanation.detailed, it.id).toMatch(/unbestimmt: noch einmal L'Hospital\. Zähler: /)
+      }
+      // der Grenzwert nennt nie den Bruch nach dem letzten Ableiten
+      for (const part of task.parts) expect(part.items.at(-1)!.question, task.form).not.toContain('\\lim')
+    }
+    expect(seen).toBeGreaterThan(SEEDS.length / 2)
+  })
+
+  it('eintippen: Grenzwert mit π richtig, ungekürzt halbe Punkte, gerundet keine', () => {
+    let pis = 0
+    let rationals = 0
+    for (let seed = 1; seed <= 200; seed++) {
+      const task = mathExamTask(LIMIT_EXAM_TASK, seed)!
+      const truth = truthOf(task)
+      for (const part of task.parts) {
+        const id = part.items.at(-1)!.id
+        const { build, option } = truth.get(id)!
+        if (!build.entries) continue
+        const latex = option.content.slice(1, -1)
+        const pointsFor = (typed: string) => gradeExam(task, { [id]: entryAnswer([[typed]]) }).parts.find((p) => p.part.id === part.id)!.items.at(-1)!.points
+        // richtig getippt (auch mit π) gibt den ganzen Teil (Ergebnis)
+        expect(gradeExam(task, { [id]: entryAnswer([[latex]]) }).parts.find((p) => p.part.id === part.id)!.points, `${task.form}: ${latex}`).toBe(part.points)
+        if (latex.includes('\\pi')) {
+          pis++
+          continue
+        }
+        const r = rationalOf(valueOf(option.content))!
+        if (r.d === 1n) continue
+        rationals++
+        const [num, den] = [Number(r.n), Number(r.d)]
+        expect(pointsFor(`\\frac{${2 * num}}{${2 * den}}`), task.form).toBe(0.5)
+        // gerundet (z. B. 0,33 statt 1/3); abbrechende Dezimalzahlen wie 0,25 sind genau
+        const rounded = Math.round((num / den) * 100) / 100
+        if (Math.abs(rounded - num / den) > 1e-6) expect(pointsFor(String(rounded).replace('.', ',')), task.form).toBe(0)
+      }
+    }
+    expect(pis).toBeGreaterThan(3)
+    expect(rationals).toBeGreaterThan(20)
+  })
+
+  it('Fehler beim Ableiten von Zähler und Nenner tragen ihren eigenen Text und haben einen Namen', () => {
+    let derived = 0
+    for (const seed of SEEDS) {
+      const task = mathExamTask(LIMIT_EXAM_TASK, seed)!
+      for (const [id, { build }] of truthOf(task)) {
+        if (!/-ableiten-\d$/.test(id)) continue
+        for (const o of build.options.filter((o) => o.errorRuleId && !o.errorRuleId.startsWith('lim-'))) {
+          derived++
+          expect(o.why?.detailed.length ?? 0, `${id}: ${o.errorRuleId}`).toBeGreaterThan(10)
+          expect(o.why?.detailed, o.errorRuleId).not.toContain('Typischer Fehler:')
+          expect(mathErrorInfo(o.errorRuleId!)?.name.length ?? 0).toBeGreaterThan(3)
+        }
+      }
+    }
+    expect(derived).toBeGreaterThan(SEEDS.length / 2)
   })
 })

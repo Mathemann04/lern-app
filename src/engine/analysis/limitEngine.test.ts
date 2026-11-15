@@ -45,8 +45,9 @@ describe('Grenzwerte: freier Modus', () => {
   })
 
   it('verlangt eine fertige Zahl', () => {
-    const ok = ['\\frac{3}{2}', '-\\frac{1}{4}', '2\\pi', '\\frac{\\pi}{2}', 'e^{-3}', '\\frac{1}{e}', '\\sqrt{2}', '\\ln 2', '-1']
-    const not = ['\\frac{6}{4}', '\\frac{3}{1}', '1 + \\frac{1}{2}', '\\sin 0', 'e^{0}']
+    const ok = ['\\frac{3}{2}', '-\\frac{1}{4}', '\\frac{-1}{4}', '2\\pi', '\\frac{\\pi}{2}', '\\frac{-\\pi}{2}', 'e^{-3}', '\\frac{1}{e}', '\\sqrt{2}', '\\ln 2', '-1']
+    // seit M13 Schritt 3c auch mit Minus im Zähler oder Nenner
+    const not = ['\\frac{6}{4}', '\\frac{-6}{4}', '\\frac{-6}{3}', '\\frac{-4\\pi}{2}', '\\frac{3}{-4}', '\\frac{3}{1}', '1 + \\frac{1}{2}', '\\sin 0', 'e^{0}']
     const read = (s: string) => {
       const r = parseLatex(s)
       if (!r.ok) throw new Error(r.message)

@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a und 3b fertig (15.11.2026), als Nächstes Schritt 3c.
+bestanden ab 40 Punkten). Schritt 1a bis 2 und 3a bis 3c fertig (15.11.2026), als Nächstes Schritt 4a.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -285,7 +285,13 @@ Pull Request.
      ist, bei einmal L’Hospital dazu die Tangenten mit $f'(a)$ und $g'(a)$. Nur einsetzen: Höhen $f(a)$, $g(a)$, „Typischen
      Fehler zeigen“ zeichnet rot die Steigungen, die L’Hospital ohne $\frac{0}{0}$ nähme. Einseitig: Kurve mit gestrichelter
      Polstelle und hohlen Punkten für endliche Seiten. Ohne Bild: Grenzwerte für $x \to \infty$, Produkte und $1^\infty$.
-   - **3c:** Klausuraufgabe „Grenzwert mit L'Hospital“.
+   - **3c:** Klausuraufgabe „Grenzwert mit L'Hospital“. **Fertig** (15.11.2026): wie in den Altklausuren meist
+     $\frac{0}{0}$ bei $x \to 0$ mit Winkelfunktionen, ln oder e, zwei- oder dreimal L’Hospital; dazu eine Stelle ungleich 0
+     (auch mit $\sin(\pi x)$, $\tan(\pi x)$), $\infty - \infty$ und $0 \cdot \infty$; in etwa jeder vierten Aufgabe zwei
+     Grenzwerte in a) und b). Nie Potenzformen und Pole. Die Fragen sind die Schritte der Tätigkeit „Grenzwerte“, je 1 Punkt
+     (Art bestimmen, umformen, jedes Ableiten, Grenzwert), 3 bis 7 Punkte; alles zuerst auf Papier, den Grenzwert kann man
+     mit der Tastatur der Grenzwerte eintippen. Das erneute Einsetzen nach einem Ableiten ist keine eigene Frage (die
+     nächste Frage verriete die Antwort); die Frage zum nächsten Ableiten nennt die Form.
 4. **„Ableiten“ mit Bausteinen und nachgeschärft** (M6 Schritt 7 vorgezogen)
    - **4a:** Bausteine und Gruppen, Fallen, bessere falsche Antworten, Stufen neu verteilt.
    - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.

@@ -904,7 +904,7 @@ function prodExpBuild(rng: Rng, level: Level): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(eNeg)}}{\\frac{1}{${toLatex(front)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(front))} \\cdot ${toLatex(deriv(eNeg))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(front), deriv(eNeg))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$e^{-kx} = \\frac{1}{e^{kx}}$: Das Polynom bleibt oben.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$. Jetzt steht $\\frac{\\infty}{\\infty}$ da, L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
@@ -955,7 +955,7 @@ function prodLogBuild(rng: Rng): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(factor)}}{\\frac{1}{${toLatex(lnPart)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(factor))} \\cdot ${toLatex(deriv(lnPart))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(factor), deriv(lnPart))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$f \\cdot g = \\frac{f}{1/g}$. Lass den Faktor oben, der beim Ableiten einfacher wird.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$: $\\ln$ bleibt oben, denn seine Ableitung ist einfach. Jetzt steht $\\frac{\\infty}{\\infty}$ da (mit Vorzeichen), L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
@@ -1026,7 +1026,7 @@ function prodInfBuild(rng: Rng, level: Level): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(front)}}{\\frac{1}{${toLatex(inner)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(front))} \\cdot ${toLatex(deriv(inner))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(front), deriv(inner))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$f \\cdot g = \\frac{g}{1/f}$. Dann steht $\\frac{0}{0}$ da.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$. Jetzt gehen Zähler und Nenner gegen 0: $\\frac{0}{0}$, L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },

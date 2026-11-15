@@ -60,3 +60,8 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   und `poleOf` als `GuidedTaskBase.resultGraph` (Steigungen exakt aus den Reihen bzw. Polynomen). Oberfläche
   `ui/draw/FunctionGraph.tsx`. Tests `analysis/graph.test.ts` (Stützstellen auf der Kurve, Zähler/Nenner = Aufgabe, Zoom um
   die Stelle, Höhenverhältnis, Tangenten = numerische Ableitung, Pol-Seiten wie im Ergebnis).
+- Klausuraufgabe 7 (Schritt 3c) baut auf diesen Aufgaben auf (`mathExam/limit.ts`, Notizen in `.claude/rules/klausur.md`):
+  Schritt-Ids und die letzte Auswahl (`wert`, für `checkLimitAnswer`) sind dort Schnittstelle. Seit 3c: „L’Hospital gleich
+  aufs Produkt“ setzt $f' \cdot g'$ mit `toLatex(mul(…))` (Klammern um Summen und negative Faktoren), `limitTestKit.ts`
+  verbietet `\cdot -`; `isFinishedValue` nimmt ein Minus im Zähler wie davor ($\frac{-4}{6}$ nicht fertig) und lehnt ein
+  Minus im Nenner ab.

@@ -32,9 +32,10 @@ function constantOf(content: string): number | null {
   return Number.isFinite(v) ? v : null
 }
 
-// Text mit Formeln: lesbar, keine kaputten Formeln, keine Wörter im Formelsatz (außer in \text)
+// Text mit Formeln: lesbar, keine kaputten Formeln, keine Wörter im Formelsatz (außer in \text); seit M13 Schritt 3c kein
+// Malpunkt vor einem Minus (−2x − 1 \cdot −e^{−x} statt (−2x − 1) \cdot (−e^{−x}) bei „L'Hospital aufs Produkt“)
 function expectRenderable(text: string, context: string) {
-  expect(text, context).not.toMatch(/undefined|NaN|\[object|null|\+ -|- -/)
+  expect(text, context).not.toMatch(/undefined|NaN|\[object|null|\+ -|- -|\\cdot -/)
   for (const segment of parseRichText(text).flat()) {
     if (segment.kind !== 'math') continue
     expect(latexProblem(segment.latex, { checkUgly: false }), `${context}: ${segment.latex}`).toBeNull()

@@ -104,5 +104,15 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Überblick (`ExamReviewSection`) führen zur am längsten fälligen Klausuraufgabe. Tests `mathExam/mock.test.ts`, Browser-Test
   in `e2e/math-exam.spec.ts`. Aufgabe 11: meetLines in a) nie mit meetLinePlane in b) (`compatible`), sonst fehlte etwa
   jede tausendste Nummer.
-- Baustein 7 („Grenzwert mit L’Hospital“) übt seit Schritt 3a in der Tätigkeit „Grenzwerte“ (`practice`: kuerzen, hospital,
-  umformen); die Klausuraufgabe kommt in Schritt 3c, bis dahin `ready: false`.
+- Aufgabe 7 `limit.ts` (M13 Schritt 3c, „Grenzwert mit L’Hospital“): Arten aus der Tätigkeit „Grenzwerte“ über
+  `buildLimitTask(ref, kind)` (`analysis/limitTasks.ts`), Listen mit Gewicht `SINGLE` (hosp2, hospMix, hosp3, hosp1, hospAt,
+  diffRecip, prodLog, prodInf, prodExp) und für zwei Grenzwerte (etwa ein Viertel, `chooseKinds` einmal je Nummer) `FIRST`
+  (einmal L’Hospital) und `SECOND` (bis 4 Punkte, andere Art), zusammen höchstens 7. Ein Grenzwert: Angabe in `givenLatex`,
+  Titel „Grenzwert mit L’Hospital“; zwei: Formel im Text der Teile, Titel „Grenzwerte …“. Jeder Schritt eine Frage mit 1
+  Punkt, alle `paperFirst`, Ids `a-form`, `a-bruch`/`a-nenner`, `a-ableiten-k`, `a-wert` (`final`). Erneutes Einsetzen
+  (`einsetzen-k`, `art-k`) fällt weg; die Frage zum k-ten Ableiten (k ≥ 2) beginnt mit „Es steht wieder $\frac{0}{0}$ da“
+  (Form aus dem ausgelassenen Schritt), ihr Lösungsweg mit dessen Begründung. Die Frage zum Grenzwert nennt nie den Bruch
+  davor (bei $x \to \infty$: „Lass $x \to \infty$ gehen“). Eintippen nur beim Grenzwert, wenn die Antwort eine Zahl ist
+  (`limitEntries`: Tastatur `limit`, `checkLimitAnswer` aus `limitEngine.ts`, `exact` für halbe Punkte bei ungekürzt).
+  `mathErrorInfo` kennt auch `lim-…` und die Fehler aus „Ableiten“ (deren Text trägt die Antwort selbst). Tests in
+  `mathExam.test.ts` (Gegenprobe an der angezeigten Funktion mit Kommazahlen, Arten und Anteile, Eintippen mit π).

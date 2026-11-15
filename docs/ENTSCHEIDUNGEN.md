@@ -1456,3 +1456,17 @@ Neue Entscheidungen unten anfügen.
   automatisch alle zwei Stunden durch geplante Aufgaben, Anhalten nur bei echten Entscheidungen (docs/SPUREN.md).
   Kontingent spielt laut Nutzer keine Rolle, die Zeit schon. M12, M6b, Rest von M6 und M9 nach den Klausuren.
   Die Automatik übernimmt jetzt auch Entwürfe (vorher blieben #156 und #157 liegen).
+- 15.11.2026: M13 Schritt 3c (Spur A), Klausuraufgabe „Grenzwert mit L’Hospital“. Arten wie in den Altklausuren: meist
+  $\frac{0}{0}$ bei $x \to 0$ mit zwei- oder dreimal L’Hospital (gut die Hälfte), dazu eine Stelle ungleich 0, $\infty - \infty$
+  und $0 \cdot \infty$; in etwa jeder vierten Aufgabe zwei Grenzwerte (a) einmal L’Hospital, b) bis 4 Punkte). Nie
+  Potenzformen ($1^\infty$ kam in keiner echten Klausur), keine Pole, kein reines $\frac{\infty}{\infty}$ für $x \to \infty$.
+  Je Schritt 1 Punkt (Art bestimmen, umformen, jedes Ableiten, Grenzwert): einmal L’Hospital 3, zweimal 4, dreimal sowie
+  $\infty - \infty$ 5 Punkte, zwei Grenzwerte 6 oder 7. Das erneute Einsetzen nach einem Ableiten ist keine eigene Frage, weil
+  alle Fragen gleichzeitig dastehen und die Frage zum nächsten Ableiten die Antwort verriete; diese Frage nennt die Form
+  („Es steht wieder $\frac{0}{0}$ da“), ihr Lösungsweg beginnt mit der Begründung. Der Grenzwert ist das Ergebnis des
+  Teils (richtig gibt den ganzen Teil, wie bei den anderen Klausuraufgaben) und lässt sich mit der Tastatur der Grenzwerte
+  eintippen, auch mit $\pi$; Ableitungen und Umformungen nur zum Auswählen nach „Auf Papier gelöst“. Keine Folgefehler
+  zwischen den Schritten: Nach einer falschen Ableitung steht meist kein $\frac{0}{0}$ mehr da, Weiterrechnen damit ließe
+  sich nicht sinnvoll abfragen. Das Bild „Hineinzoomen“ bleibt bei der Tätigkeit; das Klausurblatt sieht aus wie auf Papier.
+  Nebenbei behoben: „L’Hospital gleich aufs Produkt“ zeigte $f' \cdot g'$ ohne Klammern ($-2x - 1 \cdot -e^{-x}$), und im
+  freien Modus galten $\frac{-4}{6}$ und $\frac{3}{-4}$ als fertig.
