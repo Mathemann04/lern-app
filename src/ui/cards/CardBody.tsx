@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
 import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, examplesFor, isChemExample, isLimitExample, isMechExample, isPhysExample, isVectorExample } from '../../engine/explain/cards.ts'
-import { buildLagerTask } from '../../engine/mech/lagerTasks.ts'
+import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -181,7 +181,7 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 
 // Technische Mechanik (M11): Aufgabe des Baukastens mit Bild, Rechenweg und Freikörperbild, von der Engine gerechnet
 function MechExample({ example }: { example: MechCardExample }) {
-  const task = useMemo(() => buildLagerTask({ level: example.mech.level, seed: blockSeed(example.mech.block, example.mech.seed) }), [example])
+  const task = useMemo(() => buildMechTask({ level: example.mech.level, seed: blockSeed(example.mech.block, example.mech.seed) }), [example])
   return (
     <>
       <StaticsFigure figure={task.statics} />

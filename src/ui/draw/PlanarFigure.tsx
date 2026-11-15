@@ -1,0 +1,637 @@
+import type { ReactNode } from 'react'
+import type { FigAngle, PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport } from '../../engine/mech/planarFigure.ts'
+import type { Pt } from '../../engine/mech/planar.ts'
+import { Formula } from '../Formula.tsx'
+
+// Ebenes Tragwerk als Bild (M11 Schritt 1b-1, docs/PLAN-M11.md „Bilder“): Balken, Winkel und Rahmen, Lager wie im Skript
+// (Festlager direkt auf der Schraffur, Loslager mit Strich und Spalt, auch schräg, Einspannung als Wand, Pendelstütze mit
+// zwei Gelenken, Seil an einer Decke, Seil über eine feste Rolle mit Gewicht), Lasten mit Winkeln, Maßketten waagrecht und
+// senkrecht, Achsenkreuz mit Drehsinn. Im Freikörperbild (figure.reactions) stehen statt der Lager die Lagerkräfte, blau.
+// Der Ausschnitt (viewBox) wächst mit dem Inhalt; Namen als KaTeX darüber wie in StaticsFigure.tsx.
+
+const C = {
+  beam: 'var(--color-zinc-800)',
+  load: 'var(--color-zinc-900)',
+  line: 'var(--color-zinc-600)',
+  hatch: 'var(--color-zinc-500)',
+  muted: 'var(--color-zinc-500)',
+  surface: 'var(--color-surface)',
+  unknown: 'var(--vec-a)',
+}
+
+const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
+const HALF = 3.6
+const ARROW = 44
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+type V = { readonly x: number; readonly y: number }
+type Label = { x: number; y: number; readonly tex: string; readonly kind: 'load' | 'unknown' | 'small' | 'point' }
+
+const add = (a: V, b: V, k = 1): V => ({ x: a.x + b.x * k, y: a.y + b.y * k })
+// Richtung θ (Grad, gegen den Uhrzeigersinn) im Bild: y zeigt nach unten
+const dirOf = (theta: number): V => {
+  const t = (theta * Math.PI) / 180
+  return { x: Math.round(Math.cos(t) * 1e9) / 1e9, y: -Math.round(Math.sin(t) * 1e9) / 1e9 }
+}
+
+// Umriss aller gezeichneten Teile, daraus der Ausschnitt
+class Box {
+  x1 = Infinity
+  y1 = Infinity
+  x2 = -Infinity
+  y2 = -Infinity
+  add(p: V, pad = 0) {
+    this.x1 = Math.min(this.x1, p.x - pad)
+    this.y1 = Math.min(this.y1, p.y - pad)
+    this.x2 = Math.max(this.x2, p.x + pad)
+    this.y2 = Math.max(this.y2, p.y + pad)
+  }
+}
+
+function Arrow({ from, to, color, head = 8, width = 2.2 }: { from: V; to: V; color: string; head?: number; width?: number }) {
+  const L = Math.hypot(to.x - from.x, to.y - from.y)
+  const ux = (to.x - from.x) / L
+  const uy = (to.y - from.y) / L
+  const bx = to.x - ux * head
+  const by = to.y - uy * head
+  const px = -uy * head * 0.42
+  const py = ux * head * 0.42
+  return (
+    <g>
+      <line x1={r1(from.x)} y1={r1(from.y)} x2={r1(bx + ux)} y2={r1(by + uy)} stroke={color} strokeWidth={width} />
+      <path d={`M${r1(to.x)} ${r1(to.y)}L${r1(bx + px)} ${r1(by + py)}L${r1(bx - px)} ${r1(by - py)}Z`} fill={color} />
+    </g>
+  )
+}
+
+// Drehpfeil um c (gegen den Uhrzeigersinn: ccw)
+function MomentArc({ c, rad, ccw, color, width = 2.2 }: { c: V; rad: number; ccw: boolean; color: string; width?: number }) {
+  const a0 = ccw ? -35 : 215
+  const a1 = ccw ? 215 : -35
+  const at = (a: number) => [c.x + rad * Math.cos((a * Math.PI) / 180), c.y - rad * Math.sin((a * Math.PI) / 180)]
+  const [sx, sy] = at(a0)
+  const [ex, ey] = at(a1)
+  const a = (a1 * Math.PI) / 180
+  const tx = ccw ? -Math.sin(a) : Math.sin(a)
+  const ty = ccw ? -Math.cos(a) : Math.cos(a)
+  const head = 7
+  const tipx = ex + tx * 3
+  const tipy = ey + ty * 3
+  const bx = tipx - tx * head
+  const by = tipy - ty * head
+  const px = -ty * head * 0.42
+  const py = tx * head * 0.42
+  return (
+    <g>
+      <path d={`M${r1(sx)} ${r1(sy)}A${rad} ${rad} 0 1 ${ccw ? 0 : 1} ${r1(ex)} ${r1(ey)}`} fill="none" stroke={color} strokeWidth={width} />
+      <path d={`M${r1(tipx)} ${r1(tipy)}L${r1(bx + px)} ${r1(by + py)}L${r1(bx - px)} ${r1(by - py)}Z`} fill={color} />
+    </g>
+  )
+}
+
+// Boden bzw. Decke mit Schraffur auf der Seite side (1: unten, -1: oben), waagrecht von x1 bis x2
+function Ground({ x1, x2, y, side = 1 }: { x1: number; x2: number; y: number; side?: 1 | -1 }) {
+  const lines: ReactNode[] = []
+  for (let x = x1 + 3; x <= x2; x += 5) lines.push(<line key={x} x1={x} y1={y} x2={x - 4.5} y2={y + 6 * side} stroke={C.hatch} strokeWidth={1.2} />)
+  return (
+    <g>
+      <line x1={x1} y1={y} x2={x2} y2={y} stroke={C.beam} strokeWidth={2} />
+      {lines}
+    </g>
+  )
+}
+
+const Hinge = ({ c }: { c: V }) => <circle cx={r1(c.x)} cy={r1(c.y)} r={HALF} fill={C.surface} stroke={C.beam} strokeWidth={1.8} />
+
+// Hilfslinie (waagrecht bzw. senkrecht) am Scheitel at, spitz zur Richtung line
+const helperOf = (line: V, angle: FigAngle): V => (angle.ref === 'h' ? { x: line.x >= 0 ? 1 : -1, y: 0 } : { x: 0, y: line.y >= 0 ? 1 : -1 })
+
+// Winkel zwischen einer Hilfslinie (gestrichelt) und der Richtung line am Scheitel at; extend: die Linie selbst gestrichelt
+// zeichnen (Verlängerung eines Kraftpfeils über sein Ende hinaus, damit der Winkel außerhalb des Tragwerks steht)
+function angleMark(at: V, line: V, angle: FigAngle, box: Box, labels: Label[], extend = false, rad = 15): ReactNode {
+  const L = Math.hypot(line.x, line.y)
+  const d = { x: line.x / L, y: line.y / L }
+  const ref = helperOf(d, angle)
+  const end = add(at, ref, rad + 13)
+  const a = add(at, ref, rad)
+  const b = add(at, d, rad)
+  const ext = add(at, d, rad + 9)
+  // kurzer Bogen: Drehsinn aus dem Kreuzprodukt
+  const sweep = ref.x * d.y - ref.y * d.x > 0 ? 1 : 0
+  const mid = { x: ref.x + d.x, y: ref.y + d.y }
+  const ml = Math.hypot(mid.x, mid.y) || 1
+  labels.push({ ...add(at, { x: mid.x / ml, y: mid.y / ml }, rad + 10), tex: `${angle.deg}^\\circ`, kind: 'small' })
+  box.add(end)
+  if (extend) box.add(ext)
+  return (
+    <g data-angle={angle.deg}>
+      {extend && <line x1={r1(at.x)} y1={r1(at.y)} x2={r1(ext.x)} y2={r1(ext.y)} stroke={C.muted} strokeWidth={1} strokeDasharray="3 2" />}
+      <line x1={r1(at.x)} y1={r1(at.y)} x2={r1(end.x)} y2={r1(end.y)} stroke={C.muted} strokeWidth={1} strokeDasharray="3 2" />
+      <path d={`M${r1(a.x)} ${r1(a.y)}A${rad} ${rad} 0 0 ${sweep} ${r1(b.x)} ${r1(b.y)}`} fill="none" stroke={C.muted} strokeWidth={1} />
+    </g>
+  )
+}
+
+type Ctx = {
+  readonly X: (p: Pt) => V
+  readonly box: Box
+  readonly labels: Label[]
+  readonly center: V
+  readonly right: number
+  readonly members: readonly (readonly [V, V])[]
+}
+
+// Kreuzt der Pfeil vom Punkt p zum freien Ende einen Stab? Dann gehört er auf die andere Seite des Punkts.
+function blocked(p: V, end: V, c: Ctx): boolean {
+  const cross = (a: V, b: V, q: V) => (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)
+  // ein Stück vom Punkt weg beginnen, sonst „kreuzt“ der Pfeil den Stab, an dem er angreift
+  const L = Math.hypot(end.x - p.x, end.y - p.y)
+  const start = { x: p.x + ((end.x - p.x) * 6) / L, y: p.y + ((end.y - p.y) * 6) / L }
+  return c.members.some(([a, b]) => {
+    const d1 = cross(a, b, start)
+    const d2 = cross(a, b, end)
+    const d3 = cross(start, end, a)
+    const d4 = cross(start, end, b)
+    return d1 * d2 < 0 && d3 * d4 < 0
+  })
+}
+
+function support(s: PlanarSupport, c: Ctx): ReactNode {
+  const P = c.X(s.at)
+  if (s.kind === 'fest') {
+    const h = add(P, { x: 0, y: HALF })
+    c.box.add({ x: h.x - 16, y: h.y + 24 })
+    c.box.add({ x: h.x + 16, y: h.y })
+    return (
+      <g data-support="fest">
+        <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 17)}L${r1(h.x + 10)} ${r1(h.y + 17)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
+        <Ground x1={h.x - 15} x2={h.x + 15} y={h.y + 17} />
+        <Hinge c={h} />
+      </g>
+    )
+  }
+  if (s.kind === 'los') {
+    const n = dirOf(s.normal)
+    const h = add(P, n, -HALF)
+    const rot = 90 - s.normal
+    // Ecken des Symbols in Bildkoordinaten (für den Ausschnitt)
+    const t = (x: number, y: number) => {
+      const a = (rot * Math.PI) / 180
+      return { x: h.x + x * Math.cos(a) - y * Math.sin(a), y: h.y + x * Math.sin(a) + y * Math.cos(a) }
+    }
+    for (const q of [t(-17, 28), t(17, 28), t(-17, 0), t(17, 0)]) c.box.add(q)
+    const tilt = Math.round(Math.abs(s.normal - 90))
+    // geneigte Gleitfläche länger, Winkel zur Waagrechten an ihrem unteren Ende (dort ist keine Schraffur)
+    let mark: ReactNode = null
+    if (tilt > 0) {
+      const g1 = t(-34, 21)
+      const g2 = t(34, 21)
+      const [low, high] = g1.y > g2.y ? [g1, g2] : [g2, g1]
+      c.box.add(g1)
+      c.box.add(g2)
+      mark = angleMark(low, { x: high.x - low.x, y: high.y - low.y }, { ref: 'h', deg: tilt }, c.box, c.labels, false, 11)
+    }
+    return (
+      <g data-support="los" data-tilt={tilt}>
+        <g transform={`rotate(${r1(rot)} ${r1(h.x)} ${r1(h.y)})`}>
+          <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 15)}L${r1(h.x + 10)} ${r1(h.y + 15)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
+          <line x1={r1(h.x - 14)} y1={r1(h.y + 15)} x2={r1(h.x + 14)} y2={r1(h.y + 15)} stroke={C.beam} strokeWidth={2} />
+          <Ground x1={h.x - 16} x2={h.x + 16} y={h.y + 21} />
+          {tilt > 0 && <line x1={r1(h.x - 34)} y1={r1(h.y + 21)} x2={r1(h.x + 34)} y2={r1(h.y + 21)} stroke={C.beam} strokeWidth={2} />}
+          <Hinge c={h} />
+        </g>
+        {mark}
+      </g>
+    )
+  }
+  if (s.kind === 'einspannung') {
+    const lines: ReactNode[] = []
+    if (s.wall === 'down') {
+      const y = P.y + HALF
+      for (let k = -21; k <= 24; k += 6) lines.push(<line key={k} x1={P.x + k} y1={y} x2={P.x + k - 7} y2={y + 7} stroke={C.hatch} strokeWidth={1.2} />)
+      c.box.add({ x: P.x - 28, y: y + 8 })
+      c.box.add({ x: P.x + 26, y })
+      return (
+        <g data-support="einspannung">
+          <line x1={P.x - 24} y1={y} x2={P.x + 24} y2={y} stroke={C.beam} strokeWidth={2.2} />
+          {lines}
+        </g>
+      )
+    }
+    const side = s.wall === 'left' ? -1 : 1
+    const wx = P.x + side * HALF
+    for (let k = -21; k <= 24; k += 6) lines.push(<line key={k} x1={wx} y1={P.y + k} x2={wx + side * 7} y2={P.y + k + 7} stroke={C.hatch} strokeWidth={1.2} />)
+    c.box.add({ x: wx + side * 8, y: P.y - 25 })
+    c.box.add({ x: wx, y: P.y + 32 })
+    return (
+      <g data-support="einspannung">
+        <line x1={wx} y1={P.y - 24} x2={wx} y2={P.y + 24} stroke={C.beam} strokeWidth={2.2} />
+        {lines}
+      </g>
+    )
+  }
+  const Q = c.X(s.anchor)
+  const toQ = { x: Q.x - P.x, y: Q.y - P.y }
+  const L = Math.hypot(toQ.x, toQ.y)
+  const u = { x: toQ.x / L, y: toQ.y / L }
+  if (s.kind === 'pendel') {
+    const h1 = add(P, u, HALF)
+    c.box.add({ x: Q.x - 14, y: Q.y + 20 })
+    c.box.add({ x: Q.x + 14, y: Q.y })
+    return (
+      <g data-support="pendel">
+        <line x1={r1(h1.x)} y1={r1(h1.y)} x2={r1(Q.x)} y2={r1(Q.y)} stroke={C.beam} strokeWidth={3} />
+        <path d={`M${r1(Q.x)} ${r1(Q.y)}L${r1(Q.x - 8)} ${r1(Q.y + 12)}L${r1(Q.x + 8)} ${r1(Q.y + 12)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.6} strokeLinejoin="round" />
+        <Ground x1={Q.x - 13} x2={Q.x + 13} y={Q.y + 12} />
+        <Hinge c={h1} />
+        <Hinge c={Q} />
+        {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels)}
+      </g>
+    )
+  }
+  // Seil zu einer Decke
+  const h1 = add(P, u, HALF)
+  c.box.add({ x: Q.x - 18, y: Q.y - 8 })
+  c.box.add({ x: Q.x + 18, y: Q.y })
+  return (
+    <g data-support="seil">
+      <line x1={r1(h1.x)} y1={r1(h1.y)} x2={r1(Q.x)} y2={r1(Q.y)} stroke={C.beam} strokeWidth={1.6} />
+      <Ground x1={Q.x - 16} x2={Q.x + 16} y={Q.y} side={-1} />
+      {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels)}
+    </g>
+  )
+}
+
+// Kraftpfeil an p mit Richtung theta: Kräfte nach unten enden am Tragwerk (drücken), nach oben beginnen sie dort (ziehen);
+// waagrechte zeigen von außen auf das Tragwerk. Läge das freie Ende im Tragwerk, wird der Pfeil auf die andere Seite gelegt.
+// Ein schräger Pfeil ist länger; sein Winkel steht an der gestrichelten Verlängerung über das freie Ende hinaus.
+function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string, kind: Label['kind'], angle: FigAngle | null): ReactNode {
+  const u = dirOf(theta)
+  const len = angle ? 52 : ARROW
+  let push: boolean
+  if (u.y > 1e-6) push = true
+  else if (u.y < -1e-6) push = false
+  else push = u.x > 0 ? p.x <= c.center.x : p.x >= c.center.x
+  const endPush = add(p, u, -len)
+  const endPull = add(p, u, len)
+  if (blocked(p, push ? endPush : endPull, c) && !blocked(p, push ? endPull : endPush, c)) push = !push
+  const tip = push ? add(p, u, -HALF) : add(p, u, len)
+  const tail = push ? add(p, u, -len) : add(p, u, HALF)
+  const far = push ? tail : tip
+  const away = push ? { x: -u.x, y: -u.y } : u
+  c.box.add(tip)
+  c.box.add(tail)
+  if (angle) {
+    // Name seitlich, auf der Seite ohne Hilfslinie
+    const ref = helperOf(away, angle)
+    const n1 = { x: -away.y, y: away.x }
+    const n = n1.x * ref.x + n1.y * ref.y <= 0 ? n1 : { x: away.y, y: -away.x }
+    c.labels.push({ ...add(add(far, away, 6), n, 12), tex: labelTex, kind })
+  } else c.labels.push({ ...add(far, away, 12), tex: labelTex, kind })
+  return (
+    <g>
+      <Arrow from={tail} to={tip} color={color} />
+      {angle && angleMark(far, away, angle, c.box, c.labels, true)}
+    </g>
+  )
+}
+
+function load(l: PlanarLoad, c: Ctx): ReactNode {
+  if (l.kind === 'force') return <g data-load="force">{forceArrow(c.X(l.at), l.theta, c, C.load, l.label, 'load', l.angle)}</g>
+  if (l.kind === 'moment') {
+    const p = c.X(l.at)
+    c.box.add(p, 20)
+    c.labels.push({ x: p.x + 21, y: p.y - 17, tex: l.label, kind: 'load' })
+    return (
+      <g data-load="moment">
+        <MomentArc c={p} rad={14} ccw={l.ccw} color={C.load} />
+      </g>
+    )
+  }
+  if (l.kind === 'line') {
+    const a = c.X({ x: l.x1, y: l.y })
+    const b = c.X({ x: l.x2, y: l.y })
+    const top = a.y - HALF
+    const qmax = Math.max(l.q1, l.q2)
+    const h = 30
+    const topAt = (x: number) => top - (h * (l.q1 + ((l.q2 - l.q1) * (x - a.x)) / (b.x - a.x))) / qmax
+    const n = Math.max(2, Math.round((b.x - a.x) / 18))
+    const arrows: ReactNode[] = []
+    for (let i = 0; i <= n; i++) {
+      const x = a.x + ((b.x - a.x) * i) / n
+      const y = topAt(x)
+      if (top - y < 7) continue
+      arrows.push(<Arrow key={i} from={{ x, y }} to={{ x, y: top }} color={C.line} head={5.5} width={1.2} />)
+    }
+    c.box.add({ x: a.x, y: top - h - 18 })
+    c.labels.push({ x: l.q1 === l.q2 ? (a.x + b.x) / 2 : l.q1 > l.q2 ? a.x : b.x, y: top - h - 9, tex: l.label, kind: 'load' })
+    return (
+      <g data-load="line">
+        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(b.x)} ${r1(topAt(b.x))}`} stroke={C.line} strokeWidth={1.6} />
+        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(a.x)} ${r1(top)}M${r1(b.x)} ${r1(topAt(b.x))}L${r1(b.x)} ${r1(top)}`} stroke={C.line} strokeWidth={1} />
+        {arrows}
+      </g>
+    )
+  }
+  // Seil über eine feste Rolle, daran das Gewicht
+  const p = c.X(l.at)
+  const C0 = c.X(l.pulley)
+  const rad = 9
+  const d = { x: C0.x - p.x, y: C0.y - p.y }
+  const L = Math.hypot(d.x, d.y)
+  const u = { x: d.x / L, y: d.y / L }
+  const n1 = { x: u.y, y: -u.x }
+  const n = n1.y <= 0 ? n1 : { x: -u.y, y: u.x }
+  const touch = add(C0, n, rad)
+  const sx = u.x >= 0 ? 1 : -1
+  const side = { x: C0.x + sx * rad, y: C0.y }
+  const weightTop = side.y + 18
+  const start = add(p, u, HALF)
+  c.box.add({ x: side.x - 12, y: weightTop + 18 })
+  c.box.add({ x: side.x + 12, y: C0.y - 28 })
+  c.box.add({ x: C0.x - 18, y: C0.y - 28 })
+  c.labels.push({ x: side.x + sx * 20, y: weightTop + 8, tex: l.label, kind: 'load' })
+  return (
+    <g data-load="rope">
+      <line x1={r1(start.x)} y1={r1(start.y)} x2={r1(touch.x)} y2={r1(touch.y)} stroke={C.beam} strokeWidth={1.6} />
+      <line x1={r1(C0.x)} y1={r1(C0.y)} x2={r1(C0.x)} y2={r1(C0.y - 22)} stroke={C.beam} strokeWidth={2} />
+      <Ground x1={C0.x - 14} x2={C0.x + 14} y={C0.y - 22} side={-1} />
+      <circle cx={r1(C0.x)} cy={r1(C0.y)} r={rad} fill={C.surface} stroke={C.beam} strokeWidth={1.8} />
+      <circle cx={r1(C0.x)} cy={r1(C0.y)} r={1.8} fill={C.beam} />
+      <line x1={r1(side.x)} y1={r1(side.y)} x2={r1(side.x)} y2={r1(weightTop)} stroke={C.beam} strokeWidth={1.6} />
+      <rect x={r1(side.x - 9)} y={r1(weightTop)} width={18} height={16} rx={2} fill="var(--color-zinc-300)" stroke={C.beam} strokeWidth={1.6} />
+      {l.angle && angleMark(start, u, l.angle, c.box, c.labels)}
+    </g>
+  )
+}
+
+function reaction(re: PlanarReaction, c: Ctx): ReactNode {
+  const p = c.X(re.at)
+  if (re.kind === 'm') {
+    c.box.add(p, 22)
+    c.labels.push({ x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown' })
+    return (
+      <g data-reaction="m">
+        <MomentArc c={p} rad={17} ccw color={C.unknown} />
+      </g>
+    )
+  }
+  if (re.kind === 'x') {
+    // nach rechts: am rechten Rand vom Punkt weg, sonst auf den Punkt zu
+    const atRight = p.x >= c.right - 1
+    const [a, b] = atRight ? [p.x + HALF, p.x + 38] : [p.x - 38, p.x - HALF]
+    c.box.add({ x: a, y: p.y })
+    c.box.add({ x: b, y: p.y })
+    c.labels.push({ x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown' })
+    return (
+      <g data-reaction="x">
+        <Arrow from={{ x: a, y: p.y }} to={{ x: b, y: p.y }} color={C.unknown} />
+      </g>
+    )
+  }
+  if (re.kind === 'y') {
+    const from = { x: p.x, y: p.y + 42 }
+    const to = { x: p.x, y: p.y + HALF }
+    c.box.add(from)
+    const left = p.x > c.center.x
+    c.labels.push({ x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown' })
+    return (
+      <g data-reaction="y">
+        <Arrow from={from} to={to} color={C.unknown} />
+      </g>
+    )
+  }
+  const u = dirOf(re.theta)
+  const [from, to] = re.kind === 'push' ? [add(p, u, -40), add(p, u, -HALF)] : [add(p, u, HALF), add(p, u, 40)]
+  const far = re.kind === 'push' ? from : to
+  const away = re.kind === 'push' ? { x: -u.x, y: -u.y } : u
+  c.box.add(from)
+  c.box.add(to)
+  c.labels.push({ ...add(far, away, 12), tex: re.label, kind: 'unknown' })
+  return (
+    <g data-reaction={re.kind}>
+      <Arrow from={from} to={to} color={C.unknown} />
+      {re.angle && angleMark(far, away, re.angle, c.box, c.labels, true)}
+    </g>
+  )
+}
+
+// Richtungen, die an einem Punkt schon belegt sind: Stäbe, Lager, Pfeile, Lagerkräfte
+function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): V[] {
+  const out: V[] = []
+  const unitTo = (p: V) => {
+    const L = Math.hypot(p.x - q.x, p.y - q.y)
+    return L < 1e-6 ? null : { x: (p.x - q.x) / L, y: (p.y - q.y) / L }
+  }
+  const same = (p: Pt) => Math.abs(p.x - at.x) < 1e-9 && Math.abs(p.y - at.y) < 1e-9
+  for (const m of figure.members) {
+    const a = X(m.a)
+    const b = X(m.b)
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    const t = ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / (len * len)
+    const dist = Math.abs((q.x - a.x) * (b.y - a.y) - (q.y - a.y) * (b.x - a.x)) / len
+    if (dist > 1 || t < -0.01 || t > 1.01) continue
+    for (const e of [a, b]) {
+      const d = unitTo(e)
+      if (d) out.push(d)
+    }
+  }
+  for (const s of figure.supports) {
+    if (!same(s.at)) continue
+    if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
+    else if (s.kind === 'los') {
+      const n = dirOf(s.normal)
+      out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))
+    } else if (s.kind === 'einspannung') out.push(s.wall === 'left' ? { x: -1, y: 0 } : s.wall === 'right' ? { x: 1, y: 0 } : { x: 0, y: 1 })
+    else {
+      const d = unitTo(X(s.anchor))
+      if (d) out.push(d)
+    }
+  }
+  for (const l of figure.loads) {
+    if (l.kind === 'line' || !same(l.at)) continue
+    if (l.kind === 'moment') {
+      out.push({ x: 0, y: -1 }, { x: 1, y: 0 })
+      continue
+    }
+    const u = dirOf(l.theta)
+    out.push(u, { x: -u.x, y: -u.y })
+    if (l.kind === 'rope') {
+      const d = unitTo(X(l.pulley))
+      if (d) out.push(d)
+    }
+  }
+  for (const r of figure.reactions ?? []) {
+    if (!same(r.at)) continue
+    if (r.kind === 'x') out.push(q.x >= c.right - 1 ? { x: 1, y: 0 } : { x: -1, y: 0 })
+    else if (r.kind === 'y') out.push({ x: 0, y: 1 })
+    else if (r.kind === 'm') out.push({ x: 0, y: -1 }, { x: 0.7, y: -0.7 })
+    else {
+      const u = dirOf(r.theta)
+      out.push(r.kind === 'push' ? { x: -u.x, y: -u.y } : u)
+    }
+  }
+  return out.length > 0 ? out.map((d) => ({ x: d.x / Math.hypot(d.x, d.y), y: d.y / Math.hypot(d.x, d.y) })) : [{ x: 0, y: -1 }]
+}
+
+const meterText = (d: number) => `${(Math.round(d * 100) / 100).toString().replace('.', ',')} m`
+
+// geschätzte Größe einer Beschriftung im Bild (KaTeX mit fester Schriftgröße)
+function labelSize(l: Label): { w: number; h: number } {
+  const visible = l.tex.replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}_^\\]/g, '').length
+  const char = l.kind === 'small' ? 6 : 7.5
+  return { w: Math.max(10, visible * char), h: l.kind === 'small' ? 11 : 14 }
+}
+
+// Beschriftungen, die sich überdecken, rücken auseinander (kleine Schritte um den Wunschplatz)
+function spread(labels: Label[]) {
+  const placed: Label[] = []
+  const overlaps = (a: Label, b: Label) => {
+    const sa = labelSize(a)
+    const sb = labelSize(b)
+    return Math.abs(a.x - b.x) < (sa.w + sb.w) / 2 + 1 && Math.abs(a.y - b.y) < (sa.h + sb.h) / 2
+  }
+  const tries: V[] = [{ x: 0, y: 0 }]
+  for (let r = 1; r <= 5; r++) for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]]) tries.push({ x: dx * 7 * r, y: dy * 6 * r })
+  for (const l of labels) {
+    const x0 = l.x
+    const y0 = l.y
+    for (const t of tries) {
+      l.x = x0 + t.x
+      l.y = y0 + t.y
+      if (!placed.some((p) => overlaps(p, l))) break
+    }
+    placed.push(l)
+  }
+}
+
+export function PlanarStatics({ figure, label }: { figure: PlanarFigure; label?: string }) {
+  // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
+  const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
+  for (const s of figure.supports) if (s.kind === 'pendel' || s.kind === 'seil') pts.push(s.anchor)
+  for (const l of figure.loads) if (l.kind === 'rope') pts.push(l.pulley)
+  const xs = pts.map((p) => p.x)
+  const ys = pts.map((p) => p.y)
+  const minX = Math.min(...xs)
+  const maxY = Math.max(...ys)
+  const spanX = Math.max(1, Math.max(...xs) - minX)
+  const spanY = Math.max(...ys) - Math.min(...ys)
+  const s = Math.min(250 / spanX, spanY > 0.01 ? 150 / spanY : Infinity, 70)
+  const X = (p: Pt): V => ({ x: s * (p.x - minX), y: s * (maxY - p.y) })
+  const box = new Box()
+  const labels: Label[] = []
+  const structX = figure.members.flatMap((m) => [m.a.x, m.b.x])
+  const structY = figure.members.flatMap((m) => [m.a.y, m.b.y])
+  const center = X({ x: (Math.min(...structX) + Math.max(...structX)) / 2, y: (Math.min(...structY) + Math.max(...structY)) / 2 })
+  const right = X({ x: Math.max(...structX), y: 0 }).x
+  const c: Ctx = { X, box, labels, center, right, members: figure.members.map((m) => [X(m.a), X(m.b)] as const) }
+  for (const m of figure.members) {
+    box.add(X(m.a), HALF)
+    box.add(X(m.b), HALF)
+  }
+  const supports = figure.supports.map((sup, i) => <g key={`s${i}`}>{support(sup, c)}</g>)
+  const loads = figure.loads.map((l, i) => <g key={`l${i}`}>{load(l, c)}</g>)
+  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction(re, c)}</g>)
+  // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
+  for (const p of figure.points) {
+    const q = X(p.at)
+    const busy = occupied(figure, p.at, q, X, c)
+    let best: V = { x: 0, y: 1 }
+    let score = -Infinity
+    for (let k = 0; k < 8; k++) {
+      const d = dirOf(k * 45)
+      const free = Math.min(Math.PI, ...busy.map((b) => Math.acos(Math.max(-1, Math.min(1, b.x * d.x + b.y * d.y)))))
+      const bonus = (d.y > 0.1 ? 0.15 : 0) + ((d.x >= 0) === (q.x >= center.x) && Math.abs(d.x) > 0.1 ? 0.1 : 0)
+      if (free + bonus > score + 1e-9) {
+        score = free + bonus
+        best = d
+      }
+    }
+    labels.push({ ...add(q, best, 16), tex: p.name, kind: 'point' })
+  }
+  spread(labels)
+  for (const l of labels) {
+    const { w, h } = labelSize(l)
+    box.add({ x: l.x - w / 2, y: l.y - h / 2 })
+    box.add({ x: l.x + w / 2, y: l.y + h / 2 })
+  }
+  // waagrechte Maßkette unter allem, senkrechte rechts neben allem (auch neben den Namen)
+  const dimY = box.y2 + 14
+  const dx = figure.dimsX.map((x) => X({ x, y: 0 }).x)
+  const dimX = box.x2 + 10
+  const dy = figure.dimsY.map((y) => X({ x: 0, y }).y)
+  const dims: ReactNode[] = []
+  if (dx.length > 1) {
+    dims.push(<line key="hx" x1={r1(dx[0])} y1={r1(dimY)} x2={r1(dx[dx.length - 1])} y2={r1(dimY)} stroke={C.muted} strokeWidth={1} />)
+    dx.forEach((x, i) => {
+      dims.push(<line key={`tx${i}`} x1={r1(x - 3)} y1={r1(dimY + 3)} x2={r1(x + 3)} y2={r1(dimY - 3)} stroke={C.muted} strokeWidth={1} />)
+      if (i > 0)
+        dims.push(
+          <text key={`vx${i}`} x={r1((x + dx[i - 1]) / 2)} y={r1(dimY - 5)} textAnchor="middle" fontSize={x - dx[i - 1] < 30 ? 9 : 11} fill={C.muted}>
+            {meterText(figure.dimsX[i] - figure.dimsX[i - 1])}
+          </text>,
+        )
+    })
+    box.add({ x: dx[0], y: dimY + 4 })
+  }
+  if (dy.length > 1) {
+    dims.push(<line key="hy" x1={r1(dimX)} y1={r1(dy[0])} x2={r1(dimX)} y2={r1(dy[dy.length - 1])} stroke={C.muted} strokeWidth={1} />)
+    dy.forEach((y, i) => {
+      dims.push(<line key={`ty${i}`} x1={r1(dimX - 3)} y1={r1(y + 3)} x2={r1(dimX + 3)} y2={r1(y - 3)} stroke={C.muted} strokeWidth={1} />)
+      if (i > 0)
+        dims.push(
+          <text key={`vy${i}`} x={r1(dimX + 5)} y={r1((y + dy[i - 1]) / 2 + 4)} fontSize={11} fill={C.muted}>
+            {meterText(figure.dimsY[i] - figure.dimsY[i - 1])}
+          </text>,
+        )
+    })
+    box.add({ x: dimX + 34, y: dy[0] })
+  }
+  // Achsenkreuz mit Drehsinn links unter der Maßkette
+  const ax = { x: box.x1 + 6, y: dimY + 36 }
+  box.add({ x: ax.x - 8, y: ax.y + 6 })
+  box.add({ x: ax.x + 36, y: ax.y - 32 })
+  const pad = 6
+  const vb = { x: box.x1 - pad, y: box.y1 - pad, w: box.x2 - box.x1 + 2 * pad, h: box.y2 - box.y1 + 2 * pad }
+  return (
+    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" data-kind="planar" aria-label={label ?? 'Bild des Tragwerks'}>
+      <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
+        {figure.members.map((m, i) => {
+          const a = X(m.a)
+          const b = X(m.b)
+          return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+        })}
+        {supports}
+        {loads}
+        {reactions}
+        {dims}
+        <g>
+          <Arrow from={ax} to={{ x: ax.x + 26, y: ax.y }} color={C.muted} head={6} width={1.3} />
+          <Arrow from={ax} to={{ x: ax.x, y: ax.y - 26 }} color={C.muted} head={6} width={1.3} />
+          <MomentArc c={{ x: ax.x + 15, y: ax.y - 15 }} rad={6} ccw color={C.muted} width={1.2} />
+          <text x={ax.x + 30} y={ax.y + 4} fontSize={12} fontStyle="italic" fill={C.muted}>
+            x
+          </text>
+          <text x={ax.x - 4} y={ax.y - 30} fontSize={12} fontStyle="italic" fill={C.muted}>
+            y
+          </text>
+        </g>
+      </svg>
+      {labels.map((l, i) => (
+        <span
+          key={i}
+          className={`pointer-events-none absolute whitespace-nowrap leading-none ${l.kind === 'small' ? 'text-[0.7rem]' : 'text-[0.85rem]'}`}
+          style={{
+            textShadow: HALO,
+            left: `${((l.x - vb.x) / vb.w) * 100}%`,
+            top: `${((l.y - vb.y) / vb.h) * 100}%`,
+            transform: 'translate(-50%,-50%)',
+            color: l.kind === 'unknown' ? C.unknown : l.kind === 'small' ? C.muted : C.load,
+          }}
+        >
+          <Formula tex={l.tex} />
+        </span>
+      ))}
+    </figure>
+  )
+}

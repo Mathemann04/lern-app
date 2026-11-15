@@ -11,7 +11,7 @@ die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei S
 |---|---|---|---|---|
 | A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 4a-1 fertig (15.11.2026), als Nächstes 4a-2 | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
 | B | Physik 1 mit Chemie (**pausiert**) | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 Schritt 1a-1 fertig (15.11.2026, Sitzung lief schon vor der Pause), als Nächstes 1a-2, dann 1a-3 (Reihenfolge: Einheiten, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus, …) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
-| C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) (freigegeben) | M11 Schritt 1a fertig (15.11.2026), als Nächstes 1b | M11 bauen, mit Klausurmodus; danach läuft Spur D |
+| C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) (freigegeben) | M11 Schritt 1b-1 fertig (15.11.2026), als Nächstes 1b-2 | M11 bauen, mit Klausurmodus; danach läuft Spur D |
 | D | Werkstoffkunde (**pausiert**) | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (freigegeben 15.11.2026) | Schritt 1 (der erste Versuch brach am Nutzungslimit ab, nichts hochgeladen) | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
 
 **Nur zwei Spuren gleichzeitig** (Wunsch des Nutzers, 15.11.2026 abends): Vier Spuren mit Aufwand „Sehr hoch“ sprengten

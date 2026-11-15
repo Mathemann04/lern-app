@@ -55,7 +55,7 @@ import { MGL_CARD_LIST } from './mglCards.ts'
 import { LIMIT_CARD_LIST } from './limitCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
-import type { LagerBlock } from '../mech/lagerTasks.ts'
+import type { MechBlock } from '../mech/frameTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
@@ -120,7 +120,7 @@ export type VectorCardExample = { readonly vector: { readonly kind: VectorKind; 
 export type LimitCardExample = { readonly limit: { readonly block: LimitBlock; readonly kind: LimitKind; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
-export type MechCardExample = { readonly mech: { readonly block: LagerBlock; readonly level: Level; readonly seed: number } }
+export type MechCardExample = { readonly mech: { readonly block: MechBlock; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Physik-Karte (M10): eine Rechnung des Baukastens (Tätigkeit, Rechenart, Stufe, Startwert, wahlweise
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)
