@@ -363,6 +363,11 @@ Alle hier genannten Fehler wurden am Bild der Unterlage nachgeprüft.
 
 ## Vorschlag für M10 (wird im Plan zu M10 entschieden)
 
+Plan dazu seit 15.11.2026: [PLAN-M10.md](PLAN-M10.md) (wartet auf Freigabe). Er übernimmt diesen Vorschlag mit diesen
+Änderungen: Impuls und Kraftstoß bilden mit den Stößen die Tätigkeit „Impuls und Stöße“; Arbeit und Energie wird eine
+eigene Tätigkeit; neu ist „Drehung starrer Körper“ (laut Modulhandbuch Klausurstoff); Wellen nur, wenn die Vorlesung sie
+bringt.
+
 Tätigkeiten im Fach Physik, je mit Bausteinen und Stufen wie in M6:
 
 1. **Einheiten und Messwerte:** umrechnen (auch Flächen, Volumen, Winkel, Drehzahl,

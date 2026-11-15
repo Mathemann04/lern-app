@@ -1456,3 +1456,11 @@ Neue Entscheidungen unten anfügen.
   automatisch alle zwei Stunden durch geplante Aufgaben, Anhalten nur bei echten Entscheidungen (docs/SPUREN.md).
   Kontingent spielt laut Nutzer keine Rolle, die Zeit schon. M12, M6b, Rest von M6 und M9 nach den Klausuren.
   Die Automatik übernimmt jetzt auch Entwürfe (vorher blieben #156 und #157 liegen).
+- 15.11.2026: Spur B, Plan für M10 (Physik 1) mit Entwurf geschrieben (docs/PLAN-M10.md), wartet auf Freigabe; bis dahin
+  macht Spur B mit Chemie weiter (N2b). Vorschläge im Plan: zehn Tätigkeiten nach den Teilen der Vorlesung, drei Stufen
+  wie in Chemie (Physik und Chemie sind ein Modul), Rechenweg der Vorlesung als Schritte des geführten Modus, Ergebnis
+  als Zahl mit Einheit (jede passende Einheit zählt, Toleranz wie Chemie), Rechnen mit Kommazahlen wie mit Taschenrechner,
+  Klausurmodus wie M13 mit geschätzten Punkten, bis eine Altklausur da ist. Der Entwurf ist diesmal eine Zeichenfläche
+  mit 13 Handy-Bildschirmen (Artifact-Art „Design“) statt einer einzelnen Seite; Formeln darin sind nachgebaut, die App
+  setzt sie weiter mit KaTeX. Das Freikörperbild zum Antippen soll auch der Technischen Mechanik (Spur C) dienen: Wer es
+  zuerst baut, legt es allgemein unter `src/ui/draw/` an.
