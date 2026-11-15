@@ -32,9 +32,19 @@ function constantOf(content: string): number | null {
   return Number.isFinite(v) ? v : null
 }
 
-// Text mit Formeln: lesbar, keine kaputten Formeln, keine Wörter im Formelsatz (außer in \text)
+// Behauptet ein Wert (LaTeX: Zahl, ±\\infty) genau das Ergebnis der Aufgabe?
+function claimsAnswer(latex: string, task: LimitTask): boolean {
+  const a = task.answer
+  const inf = /^([+-]?)\\infty$/.exec(latex)
+  if (inf) return a.kind === 'inf' && a.sign === (inf[1] === '-' ? -1 : 1)
+  const v = constantOf(`$${latex}$`)
+  return v !== null && a.kind === 'value' && Math.abs(v - cNumber(a.value)) <= 1e-9 * Math.max(1, Math.abs(v))
+}
+
+// Text mit Formeln: lesbar, keine kaputten Formeln, keine Wörter im Formelsatz (außer in \text); seit M13 Schritt 3c kein
+// Malpunkt vor einem Minus (−2x − 1 \cdot −e^{−x} statt (−2x − 1) \cdot (−e^{−x}) bei „L'Hospital aufs Produkt“)
 function expectRenderable(text: string, context: string) {
-  expect(text, context).not.toMatch(/undefined|NaN|\[object|null|\+ -|- -/)
+  expect(text, context).not.toMatch(/undefined|NaN|\[object|null|\+ -|- -|\\cdot -/)
   for (const segment of parseRichText(text).flat()) {
     if (segment.kind !== 'math') continue
     expect(latexProblem(segment.latex, { checkUgly: false }), `${context}: ${segment.latex}`).toBeNull()
@@ -142,6 +152,10 @@ export function limitSuite(block: LimitBlock) {
             for (const c of step.choices.filter((c) => !c.correct)) {
               expect(KNOWN.has(c.errorRuleId ?? ''), `${label}: ${c.errorRuleId}`).toBe(true)
               expect(c.whyWrong?.detailed.length ?? 0).toBeGreaterThan(10)
+              // keine falsche Antwort behauptet das richtige Ergebnis (z. B. „0/0 = 1, der Grenzwert ist 1“, wenn er 1 ist;
+              // Prüfung von M13 Schritt 3c)
+              const claim = /(?:der Grenzwert ist|also ist der Grenzwert) (-?\d+|\$[^$]+\$)$/.exec(c.content)?.[1]
+              if (claim) expect(claimsAnswer(claim.replace(/^\$|\$$/g, ''), task), `${label}: ${c.content}`).toBe(false)
             }
             expect(step.cards.length).toBeGreaterThan(0)
             for (const text of [step.question, step.hint, step.explanation.detailed, step.explanation.short, ...step.choices.map((c) => c.content), ...step.choices.map((c) => c.whyWrong?.detailed ?? '')]) expectRenderable(text, label)

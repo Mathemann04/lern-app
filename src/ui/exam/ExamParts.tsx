@@ -164,7 +164,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                     type="button"
                     aria-pressed={selected}
                     onClick={() => onPick(item.id, option.id)}
-                    className={`flex min-h-11 w-full items-center rounded-2xl border-2 px-4 py-2 text-left transition-colors ${
+                    className={`flex min-h-11 w-full min-w-0 items-center rounded-2xl border-2 px-4 py-2 text-left transition-colors ${
                       selected ? 'border-accent-600 bg-accent-50' : 'border-zinc-200 bg-surface hover:border-accent-600'
                     }`}
                   >
@@ -173,8 +173,9 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                         <FigureDrawing figure={figureById(option.figure)!} label={option.content} />
                       </span>
                     ) : /^\$[^$]+\$$/.test(option.content) ? (
-                      // eine einzelne Formel setzt sich kleiner, bis sie passt; Text bricht um
-                      <FitWidth>
+                      // eine einzelne Formel setzt sich kleiner, bis sie passt (wie im geführten Modus bis 0,6), sonst seitlich
+                      // wischen; min-w-0 an Knopf und Formel, sonst wüchse die Spalte mit der Formel über den Rand (M13 Schritt 3c)
+                      <FitWidth className="min-w-0 flex-1" min={0.6}>
                         <RichText text={option.content} inline />
                       </FitWidth>
                     ) : (

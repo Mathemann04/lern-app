@@ -21,7 +21,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, sechs mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, sieben mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -30,7 +30,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, sechs mit Klausuraufgabe, „B
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(6)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(7)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -70,12 +70,14 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 })
 
 // M13 Schritt 1b und 1c: Gleichungssystem mit Parameter (10), Matrizen (12), Vektoren mit Parameter (9), Geraden und Ebenen
-// (11), je in jeder Form einmal
-for (const [no, title, seeds] of [
-  [10, 'Lineares Gleichungssystem mit Parameter', [1, 4, 11, 12]],
-  [12, 'Matrizen', [1, 3, 5]],
-  [9, 'Vektoren mit Parameter', [1, 3, 4]],
-  [11, 'Geraden und Ebenen', [1, 2, 4, 8, 11]],
+// (11), je in jeder Form einmal; seit Schritt 3c Grenzwert mit L'Hospital (7): Stelle ≠ 0 mit π, zwei Grenzwerte (auch mit
+// 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞
+for (const [no, seeds] of [
+  [10, [1, 4, 11, 12]],
+  [12, [1, 3, 5]],
+  [9, [1, 3, 4]],
+  [11, [1, 2, 4, 8, 11]],
+  [7, [1, 6, 19, 24, 26, 29]],
 ] as const) {
   test(`Klausuraufgabe ${no}: Blatt passt aufs Handy, alles richtig ausgewählt gibt alle Punkte`, async ({ page }) => {
     const errors = collectErrors(page)
@@ -83,7 +85,7 @@ for (const [no, title, seeds] of [
       const task = mathExamTask(no, seed)!
       const truth = truthOf(task)
       await page.goto(`./#/klausur/mathe/aufgabe/${no}/${seed}`)
-      await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: task.title, level: 1, exact: true })).toBeVisible()
       await expectCleanPage(page, `Aufgabe ${no}/${seed}`)
       const items = page.getByTestId('exam-item')
       const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
@@ -125,6 +127,34 @@ test('Eintippen: Ergebnis in Kästchen mit der Mathe-Tastatur, nicht lesbar gibt
   await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
   await page.getByRole('button', { name: 'Ja, abgeben' }).click()
   await expect(page.getByTestId('exam-score')).toHaveText(/^0,5 von \d Punkten$/)
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 3c: den Grenzwert mit der Tastatur der Grenzwerte eintippen; richtig ist das Ergebnis des Teils
+test('Grenzwert mit L’Hospital: Grenzwert eintippen, richtig gibt den ganzen Teil', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 2
+  const task = mathExamTask(7, seed)!
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  expect(truthOf(task).get('a-wert')!.option.content).toBe('$\\frac{16}{3}$')
+  await page.goto(`./#/klausur/mathe/aufgabe/7/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Grenzwert mit L’Hospital', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  // die Ableitungen wählt man aus (zuerst auf Papier), nur der Grenzwert lässt sich eintippen
+  await expect(page.getByTestId('exam-item').nth(ids.indexOf('a-ableiten-1')).getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })).toBeVisible()
+  const item = page.getByTestId('exam-item').nth(ids.indexOf('a-wert'))
+  await item.getByRole('button', { name: 'Eintippen' }).click()
+  const field = item.locator('math-field[data-ready][aria-label="Dein Ergebnis"]')
+  await field.focus()
+  await expect(field).toBeFocused()
+  await page.keyboard.type('16/3')
+  await item.getByRole('button', { name: 'Übernehmen' }).click()
+  await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+  await expectCleanPage(page, 'Grenzwert eingetippt')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  await expect(page.getByTestId('exam-score')).toHaveText('4 von 4 Punkten')
+  await expectCleanPage(page, 'Grenzwert Auswertung')
   expect(errors).toEqual([])
 })
 

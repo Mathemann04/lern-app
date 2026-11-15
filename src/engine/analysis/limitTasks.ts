@@ -29,6 +29,7 @@ import {
   valueStep,
   quotLatex,
   type FormResult,
+  formResultOf,
 } from './limitKit.ts'
 import {
   type Coef,
@@ -349,7 +350,7 @@ function factorBuild(rng: Rng, degNum0: number, degDen0: number, level: Level): 
     const v = cDiv(cRat(polyAt(pN, A)), cRat(polyAt(qN, A)))
     if (!smallValue(v, 40)) continue
     const steps: GuidedStep[] = []
-    steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: `zerlegen und $\\left(${toLatex(linFactor(A))}\\right)$ kürzen`, card: LIM_CARD.einsetzen, values: `Zähler: $${valueLatex(cRat(polyAt(fC, A)))}$, Nenner: $${valueLatex(cRat(polyAt(gC, A)))}$.` }))
+    steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: formResultOf(v), method: `zerlegen und $\\left(${toLatex(linFactor(A))}\\right)$ kürzen`, card: LIM_CARD.einsetzen, values: `Zähler: $${valueLatex(cRat(polyAt(fC, A)))}$, Nenner: $${valueLatex(cRat(polyAt(gC, A)))}$.` }))
     for (const [side, roots, lead, coeffs] of [
       ['zaehler', rn, leadN, fC],
       ['nenner', rd, leadD, gC],
@@ -500,7 +501,7 @@ function conjugateBuild(rng: Rng, den: boolean): Built {
   const sgn = (cs: readonly Rational[]) => (rev ? cs.map(ratNeg) : cs)
   const right = poly(sgn([ratAdd(uC[0], R(-d * d)), uC[1]]))
   const steps: GuidedStep[] = []
-  steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: 'mit dem Gegenstück erweitern', card: LIM_CARD.einsetzen }))
+  steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: formResultOf(v), method: 'mit dem Gegenstück erweitern', card: LIM_CARD.einsetzen }))
   const conj = rev ? `${d} + \\sqrt{${uL}}` : `\\sqrt{${uL}} + ${d}`
   const conjFactor = add(root, num(d))
   steps.push(
@@ -695,7 +696,7 @@ function hospitalBuild(rng: Rng, n: number, opts: { mixed?: boolean } = {}): Bui
     const p = at(ZERO)
     const chain = hospitalChain(rng, { p, f: f.expr, g: g.expr, fs: f.s, gs: g.s, n, card: LIM_CARD.hospital })
     if (attempt < 80 && chain.steps.some((s) => s.choices.length < 3)) continue
-    const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
+    const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: formResultOf(v), method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
     const graph = zoomOf(f.expr, g.expr, ZERO, n, chain.value, [derivAt(f.s, 1), derivAt(g.s, 1)])
     return { steps, graph, expr: div(f.expr, g.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${fz.name}/${gz.name}${cSign(v) < 0 ? '-' : '+'}` }
   }
@@ -716,7 +717,7 @@ function hospitalAtBuild(rng: Rng): Built {
     const p = at(A)
     const chain = hospitalChain(rng, { p, f: fz.t.expr, g: gz.t.expr, fs: fz.t.s, gs: gz.t.s, n: 1, card: LIM_CARD.hospital })
     if (attempt < 80 && chain.steps.some((s) => s.choices.length < 3)) continue
-    const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
+    const steps = [indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: formResultOf(v), method: "L'Hospital", card: LIM_CARD.einsetzen }), ...chain.steps]
     const graph = zoomOf(fz.t.expr, gz.t.expr, A, 1, chain.value, [derivAt(fz.t.s, 1), derivAt(gz.t.s, 1)])
     return { steps, graph, expr: div(fz.t.expr, gz.t.expr), p, answer: { kind: 'value', value: chain.value }, cards: [LIM_CARD.hospital], shape: `${a}${fz.name}/${gz.name}` }
   }
@@ -744,7 +745,7 @@ function paramHospBuild(rng: Rng): Built {
     const aX = aAbs.n === 1n && aAbs.d === 1n ? X : mul(num(aAbs), X)
     const fWithA = add(B.expr, aVal.r.n < 0n ? neg(aX) : aX)
     const steps: GuidedStep[] = []
-    steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', method: "L'Hospital (für jedes $a$)", card: LIM_CARD.einsetzen }))
+    steps.push(indeterminateStep(rng, { id: 'form', title: 'Einsetzen', p, kind: 'zeroZero', result: formResultOf(v), method: "L'Hospital (für jedes $a$)", card: LIM_CARD.einsetzen }))
     const F1 = deriv(f.expr)
     const G1 = deriv(gz.t.expr)
     steps.push(derivStep(rng, { id: 'ableiten-1', title: "L'Hospital, 1. Mal", p, f: f.expr, g: gz.t.expr, F: F1, G: G1, card: LIM_CARD.hospital }))
@@ -904,7 +905,7 @@ function prodExpBuild(rng: Rng, level: Level): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(eNeg)}}{\\frac{1}{${toLatex(front)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(front))} \\cdot ${toLatex(deriv(eNeg))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(front), deriv(eNeg))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$e^{-kx} = \\frac{1}{e^{kx}}$: Das Polynom bleibt oben.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$. Jetzt steht $\\frac{\\infty}{\\infty}$ da, L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
@@ -955,7 +956,7 @@ function prodLogBuild(rng: Rng): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(factor)}}{\\frac{1}{${toLatex(lnPart)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(factor))} \\cdot ${toLatex(deriv(lnPart))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(factor), deriv(lnPart))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$f \\cdot g = \\frac{f}{1/g}$. Lass den Faktor oben, der beim Ableiten einfacher wird.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$: $\\ln$ bleibt oben, denn seine Ableitung ist einfach. Jetzt steht $\\frac{\\infty}{\\infty}$ da (mit Vorzeichen), L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },
@@ -1026,7 +1027,7 @@ function prodInfBuild(rng: Rng, level: Level): Built {
       correct: math(asFrac),
       wrongs: [
         { content: math(`\\frac{${toLatex(front)}}{\\frac{1}{${toLatex(inner)}}}`), rule: 'lim-bad-fraction' },
-        { content: `L'Hospital gleich aufs Produkt: ${math(`${toLatex(deriv(front))} \\cdot ${toLatex(deriv(inner))}`)}`, rule: 'lim-hospital-product' },
+        { content: `L'Hospital gleich aufs Produkt: ${math(toLatex(mul(deriv(front), deriv(inner))))}`, rule: 'lim-hospital-product' },
       ],
       hint: '$f \\cdot g = \\frac{g}{1/f}$. Dann steht $\\frac{0}{0}$ da.',
       explanation: { detailed: `$${toLatex(expr)} = ${asFrac}$. Jetzt gehen Zähler und Nenner gegen 0: $\\frac{0}{0}$, L'Hospital ist erlaubt.`, short: `$${asFrac}$.` },

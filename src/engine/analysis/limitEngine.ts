@@ -1,8 +1,10 @@
 import { type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../check/freeTask.ts'
+import { key } from '../expr/compare.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import type { Expr } from '../expr/types.ts'
 import type { GuidedTaskBase } from '../guided/types.ts'
 import { parseLatex } from '../parse/latex.ts'
+import { ONE, type Rational } from '../rational.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed } from '../tasks/taskNumber.ts'
 import { limitErrorRule } from './limitErrorRules.ts'
 import { LIMIT_BLOCK_IDS, type LimitTask, answerLatex, buildLimitTask } from './limitTasks.ts'
@@ -47,21 +49,30 @@ export function isFinishedValue(e: Expr): boolean {
       return e.name !== 'i'
     case 'neg':
       return isFinishedValue(e.arg) && e.arg.kind !== 'neg'
-    case 'mul':
+    case 'mul': {
+      // höchstens eine Zahl (nicht 0 oder 1, selbst fertig), sonst nur fertige Zeichen wie π, e hoch …, Wurzel, ln: 2\\pi und
+      // \\frac{1}{6}\\pi, aber nicht 2 \\cdot \\frac{8}{3} oder \\frac{16}{3} \\cdot 1 (M13 Schritt 3c)
+      const numbers = e.factors.filter(isPlainNumber)
+      if (numbers.length > 1 || e.factors.some((f) => f.kind === 'neg' || f.kind === 'mul')) return false
+      if (numbers.length === 1 && numbers[0].kind === 'num' && (numbers[0].value.n === 0n || (numbers[0].value.n === 1n && numbers[0].value.d === 1n))) return false
       return e.factors.every(isFinishedValue)
+    }
     case 'div': {
-      // Zahl vor π im Zähler: \\frac{4\\pi}{2} ist noch nicht gekürzt
-      if (e.num.kind === 'mul' && e.num.factors[0].kind === 'num' && e.den.kind === 'num') {
-        const [n, d] = [e.num.factors[0].value, e.den.value]
-        if (n.d === 1n && d.d === 1n && gcd(n.n < 0n ? -n.n : n.n, d.n < 0n ? -d.n : d.n) !== 1n) return false
-      }
-      if (e.num.kind === 'num' && e.den.kind === 'num') {
-        const [n, d] = [e.num.value, e.den.value]
-        if (n.d !== 1n || d.d !== 1n || d.n === 1n) return false
-        const g = gcd(n.n < 0n ? -n.n : n.n, d.n < 0n ? -d.n : d.n)
-        return g === 1n
-      }
-      return isFinishedValue(e.num) && isFinishedValue(e.den) && !(e.den.kind === 'num' && e.den.value.n === 1n)
+      // Minus im Nenner gehört vor den Bruch; ein Minus im Zähler zählt wie davor (\\frac{-4}{6} ist so wenig gekürzt wie
+      // -\\frac{4}{6}, M13 Schritt 3c)
+      if (e.den.kind === 'neg') return false
+      if (e.num.kind === 'neg') return e.num.arg.kind !== 'neg' && isFinishedValue({ ...e, num: e.num.arg })
+      // Zahlen oben und unten ganz und gekürzt, auch neben π (\\frac{4\\pi}{2}, \\frac{8}{2\\pi} sind nicht fertig), Nenner
+      // nicht 1, kein Faktor oben und unten zugleich (\\frac{\\pi}{2\\pi}), sonst nur fertige Zeichen
+      const top = coefSplit(e.num)
+      const bottom = coefSplit(e.den)
+      if (!top || !bottom) return false
+      const [n, d] = [top.coef, bottom.coef]
+      if (n.d !== 1n || d.d !== 1n || n.n <= 0n || d.n <= 0n) return false
+      if (bottom.rest.length === 0 && d.n === 1n) return false
+      if (gcd(n.n, d.n) !== 1n) return false
+      if (top.rest.some((f) => bottom.rest.some((g) => key(f) === key(g)))) return false
+      return [...top.rest, ...bottom.rest].every((f) => !isPlainNumber(f) && f.kind !== 'neg' && f.kind !== 'mul' && f.kind !== 'div' && isFinishedValue(f))
     }
     case 'pow':
       return e.base.kind === 'const' && isFinishedValue(e.exp) && e.exp.kind !== 'num' ? true : e.base.kind === 'const' && e.exp.kind === 'num' ? e.exp.value.n !== 0n && !(e.exp.value.n === 1n && e.exp.value.d === 1n) : false
@@ -74,6 +85,16 @@ export function isFinishedValue(e: Expr): boolean {
   }
 }
 const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b))
+// Zahl (auch mit Minus oder als Bruch aus Zahlen) als Faktor
+const isPlainNumber = (e: Expr): boolean => e.kind === 'num' || (e.kind === 'neg' && isPlainNumber(e.arg)) || (e.kind === 'div' && isPlainNumber(e.num) && isPlainNumber(e.den))
+// Zahl vorn und die übrigen Faktoren: 4\\pi → 4 und [π], \\pi → 1 und [π], 8 → 8 und []; null bei einer Zahl weiter hinten
+function coefSplit(e: Expr): { readonly coef: Rational; readonly rest: readonly Expr[] } | null {
+  if (e.kind === 'num') return { coef: e.value, rest: [] }
+  if (e.kind !== 'mul') return { coef: ONE, rest: [e] }
+  const [first, ...others] = e.factors
+  if (others.some((f) => f.kind === 'num')) return null
+  return first.kind === 'num' ? { coef: first.value, rest: others } : { coef: ONE, rest: e.factors }
+}
 
 // typische Fehler: die falschen Werte der Auswahl im letzten Schritt mit einem einzelnen Wert
 function wrongValues(task: LimitTask): { value: number; rule: string; why: { detailed: string; short: string } }[] {
