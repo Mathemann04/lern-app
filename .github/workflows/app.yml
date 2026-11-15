@@ -37,22 +37,43 @@ jobs:
         run: npm test
       - name: Bauen
         run: npm run build
-      # Mit Zusatzpaketen (Schriften) von den Ubuntu-Servern; sind die nicht erreichbar (11.11.2026 stundenlang so),
-      # ohne sie: Die Bibliotheken für Chromium liegen auf den Rechnern von GitHub schon bereit
-      - name: Browser installieren
-        run: npx playwright install --with-deps chromium || npx playwright install chromium
-      - name: Browser-Tests
-        run: npx playwright test
       - name: Ergebnis für GitHub Pages bereitstellen
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
+  # Browser-Tests in zwei Hälften auf eigenen Rechnern, gleichzeitig mit „Prüfen“ (seit 15.11.2026: vier Spuren warten
+  # auf die Prüfung; vorher lief alles nacheinander, gut 27 Minuten, jetzt etwa 10)
+  e2e:
+    name: Browser-Tests ${{ matrix.shard }}/2
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      BASE_PATH: /lern-app/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Bauen
+        run: npm run build
+      # Mit Zusatzpaketen (Schriften) von den Ubuntu-Servern; sind die nicht erreichbar (11.11.2026 stundenlang so),
+      # ohne sie: Die Bibliotheken für Chromium liegen auf den Rechnern von GitHub schon bereit
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium || npx playwright install chromium
+      - name: Browser-Tests
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+
   deploy:
     name: Veröffentlichen
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: check
+    needs: [check, e2e]
     runs-on: ubuntu-latest
     permissions:
       pages: write

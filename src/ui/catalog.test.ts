@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { TOPICS, topicById } from '../engine/explain/cards.ts'
 import { ERRORS_BY_COURSE } from '../engine/errorCatalog.ts'
+import { NO_SOLUTION_INPUT } from '../engine/check/freeTask.ts'
 import { toLatex } from '../engine/expr/print.ts'
+import { EMPTY_SOLUTION_LATEX } from '../engine/guided/rearrangePlan.ts'
 import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
 import {
@@ -75,7 +77,10 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
           continue
         }
         if (!isMathTask(plan)) throw new Error(`${course.id}: freier Modus ohne Ergebnis als Term`)
-        expect(engine.prepareFree({ level, seed }).check(toLatex(plan.result)).kind, course.id).toBe('correct')
+        // Gleichung ohne Lösung (M6 Schritt 4b-3): geführt endet sie mit der leeren Menge, frei gilt der Knopf „Keine Lösung“
+        // (vorher schlug der Test bei etwa jeder 300. zufälligen Nummer fehl, z. B. Umstellen Stufe 1 Nummer 20075062)
+        const answer = plan.resultLatex === EMPTY_SOLUTION_LATEX ? NO_SOLUTION_INPUT : toLatex(plan.result)
+        expect(engine.prepareFree({ level, seed }).check(answer).kind, `${course.id} Nummer ${seed}`).toBe('correct')
       }
     }
   })

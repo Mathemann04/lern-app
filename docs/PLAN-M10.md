@@ -1,7 +1,8 @@
 # Plan für Meilenstein 10: Physik 1
 
-Status: **Entwurf, wartet auf Freigabe** (15.11.2026). Bis zur Freigabe baut Spur B nichts von M10 und macht mit
-Chemie weiter (N2b, [PLAN-M4.md](PLAN-M4.md)). Die Fragen stehen ganz unten unter „Offene Fragen an den Nutzer“.
+Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
+Wochen; Antworten ganz unten). Als Nächstes Schritt 1a. Offen ist nur, ob die Kräfte früher kommen (Rückfrage unter
+„Offene Fragen an den Nutzer“); sie betrifft erst Schritt 3, die Schritte 1 und 2 stehen fest.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -205,19 +206,21 @@ welche Teile eine Aufgabe hat, wechselt. Ein Test misst die Abwechslung.
 
 ### Probeklausur
 
-- Deckblatt wie in der Klausur: 90 Minuten, 100 Punkte (Annahme, Frage 3), Taschenrechner erlaubt, Formelsammlung der
-  App statt des eigenen A4-Blatts; Uhr, „Ohne Zeitdruck“, Stand bleibt beim Neuladen, Hauptmenü ausgeblendet.
-- Auswertung: Punkte je Aufgabe und Baustein, „bestanden ab 40 von 100“ (Annahme wie in Chemie und Mathe), „Das solltest
-  du üben“, Wiederholung (die ganze Klausuraufgabe mit neuen Zahlen am nächsten Tag, wenn sie unter 80 % der Punkte
-  hatte), Verlauf.
+- Deckblatt wie in der Klausur: 90 Minuten, 100 Punkte (Annahme, vom Nutzer bestätigt am 15.11.2026), Taschenrechner
+  erlaubt, Formelsammlung der App statt des eigenen A4-Blatts; Uhr, „Ohne Zeitdruck“, Stand bleibt beim Neuladen,
+  Hauptmenü ausgeblendet.
+- Auswertung: Punkte je Aufgabe und Baustein, „bestanden ab 40 von 100“ (Annahme wie in Chemie und Mathe, bestätigt),
+  „Das solltest du üben“, Wiederholung (die ganze Klausuraufgabe mit neuen Zahlen am nächsten Tag, wenn sie unter 80 %
+  der Punkte hatte), Verlauf.
 - **Teil-Probeklausuren**, damit früh geübt werden kann: „Nur Kinematik“ (45 Minuten, 50 Punkte: Einheiten, Bewegung,
   Wurf, Drehbewegung) nach Schritt 6, „Kinematik und Dynamik“ (90 Minuten) nach Schritt 8, die ganze, sobald alle
   Bausteine da sind.
 
 ### Eingangstest
 
-Inhalt und Termin sind noch unbekannt (Frage 4). Ist er bald und prüft er Grundlagen, bekommt er eine eigene Übung aus
-den passenden Bausteinen.
+Er ist in etwa drei Wochen (Antwort vom 15.11.2026, also Anfang Dezember 2026); der Inhalt ist noch unbekannt. Bis
+dahin sind nach dem Plan die Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen). Sobald bekannt ist, was
+drankommt, bekommt er eine eigene Übung aus den passenden Bausteinen.
 
 ## Technik (kurz)
 
@@ -254,9 +257,10 @@ den passenden Bausteinen.
 
 ## Schritte
 
-Reihenfolge (Vorschlag, Frage 2): zuerst die Grundlage (Größen mit Einheiten), dann die Kinematik in der Reihenfolge der
-Vorlesung und der Übungsblätter, früh der Klausurmodus, dann Kräfte und Impuls, zuletzt die Kapitel, deren Folien noch
-fehlen. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und
+Reihenfolge: zuerst die Grundlage (Größen mit Einheiten), dann die Bewegungen; das steht fest. Ab Schritt 3 gilt die
+Reihenfolge unten, bis die Rückfrage geklärt ist (kommen die Kräfte früher, rücken sie als Schritt 3 direkt hinter die
+Bewegungen und die übrigen Schritte eins nach hinten). Danach die übrige Kinematik, früh der Klausurmodus, dann Impuls,
+zuletzt die Kapitel, deren Folien noch fehlen. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und
 dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter geteilt.
 
 1. **Grundgerüst und „Einheiten und Messwerte“**
@@ -361,20 +365,22 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Freischneiden). Wer zuerst baut, legt die Zeichnung allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie
   ([SPUREN.md](SPUREN.md), „Wiederverwenden statt neu erfinden“).
 
+## Antworten des Nutzers (15.11.2026)
+
+Gefragt waren: 1. Passt der Entwurf? 2. Erst Bewegungen und Würfe, dann die Kräfte, oder die Kräfte früher? 3. Passen
+für die Probeklausur 90 Minuten, 100 Punkte, bestanden ab 40, mit Taschenrechner? 4. Wann ist der Eingangstest, was kommt
+dran?
+
+1. **Aussehen und Aufbau:** „Aussehen passt“. Damit ist der Plan freigegeben.
+2. **Reihenfolge:** „Nein“. Weil die Frage zwei Möglichkeiten in einem Satz nannte, ist nicht eindeutig, welche gemeint
+   ist; Rückfrage unten.
+3. **Klausur:** „Passt“ (90 Minuten, 100 Punkte, bestanden ab 40, mit Taschenrechner, Formelsammlung der App).
+4. **Eingangstest:** „In drei Wochen“ (Anfang Dezember 2026); was drankommt, ist noch offen.
+
 ## Offene Fragen an den Nutzer (15.11.2026)
 
-Diese Fragen halten nur M10 auf; Spur B macht bis zur Antwort mit Chemie weiter (N2b, danach N2c ff.).
+1. **Rückfrage zur Reihenfolge:** Sollen die Kräfte früher kommen, also direkt nach den Bewegungen und vor Diagrammen
+   und Würfen? Blockiert erst Schritt 3; die Schritte 1a bis 2b laufen weiter.
 
-1. **Aussehen und Aufbau:** Passt der Entwurf (Physik-Seite mit zehn Tätigkeiten, drei Stufen wie in Chemie, der
-   Rechenweg der Vorlesung als Schritte, Ergebnis mit Einheit eintippen, Bilder zum Abspielen und Verschieben,
-   Klausurmodus)?
-2. **Reihenfolge:** erst die Kinematik (Einheiten, Bewegungen, Diagramme, Würfe), dann der Klausurmodus, dann
-   Drehbewegungen mit der Teil-Probeklausur „Nur Kinematik“, danach die Kräfte. Oder sollen die Kräfte früher kommen,
-   weil sie gerade in der Vorlesung dran sind?
-3. **Klausur:** Bis eine Altklausur da ist, nimmt die App an: 90 Minuten, 100 Punkte, bestanden ab 40, mit
-   Taschenrechner, und die Formelsammlung der App ersetzt dein A4-Blatt. Passt das, oder weißt du schon mehr (Punkte,
-   Zahl der Aufgaben, Termin, Altklausur)?
-4. **Eingangstest:** Wann ist er, und was kommt dran? Soll die App gezielt darauf vorbereiten?
-
-Nicht dringend, aber hilfreich, sobald du sie hast: Folien zu Arbeit, Energie, Stößen, Drehung starrer Körper und
-Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.
+Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Arbeit, Energie, Stößen,
+Drehung starrer Körper und Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.
