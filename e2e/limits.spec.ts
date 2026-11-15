@@ -95,3 +95,27 @@ test('Frei: Grenzwert eintippen, Vorzeichenfehler erkannt; „Existiert nicht“
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+// M13 Schritt 3b: Bild „Hineinzoomen“ beim Ergebnis (zoomt bis zum letzten Ausschnitt, Tangenten erscheinen), typischer
+// Fehler beim reinen Einsetzen, Bild auf der Lernkarte
+test('Bild „Hineinzoomen“ und typischer Fehler im Bild', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/grenzwerte/hospital.1-11')
+  await solveWholeTask(page)
+  const graph = page.getByTestId('result').getByTestId('function-graph')
+  await expect(graph).toHaveAttribute('data-view', '0')
+  await graph.getByRole('button', { name: 'Hineinzoomen' }).click()
+  await expect(graph).toHaveAttribute('data-view', '3', { timeout: 10_000 })
+  await expect(graph.locator('[data-line]')).toHaveCount(4)
+  await expect(graph.getByText('Genau das rechnet L’Hospital.')).toBeVisible()
+  await expectCleanPage(page, 'Hineinzoomen')
+  // kuerzen.1-3: nur einsetzen, rot die Steigungen, die L'Hospital nähme
+  await page.goto('./#/ueben/grenzwerte/kuerzen.1-3')
+  await solveWholeTask(page)
+  const direct = page.getByTestId('result').getByTestId('function-graph')
+  await direct.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(direct.locator('[data-line="bad"]')).toHaveCount(2)
+  await page.goto('./#/karten/grenzwerte/lim-hospital')
+  await expect(page.getByLabel('Beispiel').getByTestId('function-graph')).toBeVisible()
+  expect(errors).toEqual([])
+})

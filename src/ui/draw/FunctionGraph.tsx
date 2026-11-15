@@ -1,0 +1,212 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { GraphColor, GraphFigure, GraphLine, GraphView, Pt } from '../../engine/analysis/graph.ts'
+import { Formula } from '../Formula.tsx'
+import { RichText } from '../RichText.tsx'
+
+// Graphen (M13 Schritt 3b): Achsen, Gitter, Kurven aus den Stützstellen der Engine, Linien, Punkte (hohl = Lücke) und
+// Namen als KaTeX darüber. Mehrere Ausschnitte (views): „Hineinzoomen“ fährt sie nacheinander an, die Ausschnitte gehen
+// dabei stetig ineinander über (Breite und Höhe auf der Logarithmus-Skala). Teile mit phase k erscheinen ab Ausschnitt k.
+// Bei „Bewegung reduzieren“ springt das Bild gleich zum letzten Ausschnitt. „Typischen Fehler zeigen“ blendet rote
+// Teile ein (graph.mistake).
+
+const COLORS: Record<GraphColor, string> = {
+  a: 'var(--vec-a)',
+  b: 'var(--vec-b)',
+  r: 'var(--vec-r)',
+  c: 'var(--vec-c)',
+  muted: 'var(--vec-muted)',
+  bad: 'var(--vec-bad)',
+}
+const W = 320
+const H = 220
+const STEP_MS = 1300
+const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// Ausschnitt zwischen zwei Ausschnitten: Mitte linear, Breite und Höhe geometrisch
+function between(u: GraphView, v: GraphView, p: number): GraphView {
+  const mix = (a: number, b: number) => a + (b - a) * p
+  const geo = (a: number, b: number) => a * Math.pow(b / a, p)
+  const [cx, cy] = [mix((u.x0 + u.x1) / 2, (v.x0 + v.x1) / 2), mix((u.y0 + u.y1) / 2, (v.y0 + v.y1) / 2)]
+  const [w, h] = [geo(u.x1 - u.x0, v.x1 - v.x0), geo(u.y1 - u.y0, v.y1 - v.y0)]
+  return { x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 }
+}
+
+function viewAt(views: readonly GraphView[], t: number): GraphView {
+  if (views.length === 1 || t <= 0) return views[0]
+  const last = views.length - 1
+  if (t >= last) return views[last]
+  const i = Math.floor(t)
+  return between(views[i], views[i + 1], ease(t - i))
+}
+
+// schöner Abstand der Gitterlinien: 1, 2 oder 5 mal eine Zehnerpotenz, etwa n Linien
+function niceStep(span: number, n: number): number {
+  const raw = span / n
+  const e = Math.pow(10, Math.floor(Math.log10(raw)))
+  const m = raw / e
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e
+}
+const tickText = (x: number, step: number) => {
+  const digits = Math.max(0, -Math.floor(Math.log10(step)))
+  return (Math.abs(x) < step / 1e6 ? 0 : x).toFixed(digits).replace('.', ',').replace('-', '−')
+}
+
+export function FunctionGraph({ graph }: { graph: GraphFigure }) {
+  const last = graph.views.length - 1
+  const [t, setT] = useState(0)
+  const [showMistake, setShowMistake] = useState(false)
+  const frame = useRef<number | null>(null)
+  const clip = useId()
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+  }, [])
+
+  function play() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    if (reducedMotion()) {
+      setT(last)
+      return
+    }
+    setT(0)
+    const start = performance.now() + 200
+    const tick = (now: number) => {
+      const s = Math.max(0, (now - start) / STEP_MS)
+      setT(Math.min(last, s))
+      frame.current = s < last ? requestAnimationFrame(tick) : null
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+
+  const view = viewAt(graph.views, t)
+  const sx = (x: number) => ((x - view.x0) / (view.x1 - view.x0)) * W
+  const sy = (y: number) => H - ((y - view.y0) / (view.y1 - view.y0)) * H
+  const shown = (phase?: number) => (phase ?? 0) <= t + 1e-6
+  const lines = [...graph.lines.filter((l) => shown(l.phase)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
+  const points = [...graph.points.filter((p) => shown(p.phase)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
+
+  const grid = useMemo(() => {
+    const xs: number[] = []
+    const ys: number[] = []
+    const dx = niceStep(view.x1 - view.x0, 6)
+    const dy = niceStep(view.y1 - view.y0, 5)
+    for (let x = Math.ceil(view.x0 / dx) * dx; x <= view.x1; x += dx) xs.push(x)
+    for (let y = Math.ceil(view.y0 / dy) * dy; y <= view.y1; y += dy) ys.push(y)
+    return { xs, ys, dx, dy }
+  }, [view.x0, view.x1, view.y0, view.y1])
+
+  const path = (seg: readonly Pt[]) => seg.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('')
+  // Name einer Linie: die erste bei 58 %, die zweite bei 80 % der Breite (sonst lägen sie übereinander), wenn sie dort im Bild ist
+  const lineLabel = (l: GraphLine, i: number) => {
+    if (!l.label) return null
+    const [x0, y0] = l.from
+    const [x1, y1] = l.to
+    const x = l.from[0] === l.to[0] ? x0 : view.x0 + (view.x1 - view.x0) * (0.58 + 0.22 * (i % 2))
+    const y = l.from[0] === l.to[0] ? (y0 + y1) / 2 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
+    if (y < view.y0 || y > view.y1) return null
+    return { x: sx(x), y: sy(y), tex: l.label, color: COLORS[l.color] }
+  }
+  const labels = [
+    ...graph.curves.flatMap((c) => {
+      if (!c.label) return []
+      // Punkt der Kurve bei etwa 92 % der Breite
+      const target = view.x0 + (view.x1 - view.x0) * 0.92
+      let best: Pt | null = null
+      for (const s of c.segments) for (const p of s) if (p[1] >= view.y0 && p[1] <= view.y1 && (!best || Math.abs(p[0] - target) < Math.abs(best[0] - target))) best = p
+      return best ? [{ x: sx(best[0]), y: sy(best[1]), tex: c.label, color: COLORS[c.color] }] : []
+    }),
+    ...lines
+      .filter((l) => l.label)
+      .map(lineLabel)
+      .filter((l): l is NonNullable<typeof l> => l !== null),
+  ]
+  const xAxis = view.y0 <= 0 && view.y1 >= 0 ? sy(0) : null
+  const yAxis = view.x0 <= 0 && view.x1 >= 0 ? sx(0) : null
+  const caption = showMistake && graph.mistake ? graph.mistake.caption : t >= last && graph.zoomedCaption ? graph.zoomedCaption : graph.caption
+
+  return (
+    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="function-graph" data-view={Math.round(t)}>
+      <div className="relative mx-auto w-full max-w-sm" style={{ maxHeight: 'min(260px, 32dvh)', aspectRatio: `${W} / ${H}` }}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" aria-hidden>
+          <defs>
+            <clipPath id={clip}>
+              <rect x="0" y="0" width={W} height={H} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${clip})`}>
+            {grid.xs.map((x) => (
+              <line key={`gx${x}`} x1={sx(x)} x2={sx(x)} y1={0} y2={H} stroke="var(--vec-grid)" strokeWidth="1" />
+            ))}
+            {grid.ys.map((y) => (
+              <line key={`gy${y}`} y1={sy(y)} y2={sy(y)} x1={0} x2={W} stroke="var(--vec-grid)" strokeWidth="1" />
+            ))}
+            {xAxis !== null && <line x1={0} x2={W} y1={xAxis} y2={xAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
+            {yAxis !== null && <line y1={0} y2={H} x1={yAxis} x2={yAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
+            {graph.curves.map((c, i) => c.segments.map((seg, j) => <path key={`c${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS[c.color]} strokeWidth="2.5" strokeLinejoin="round" data-curve={i} />))}
+            {lines.map((l, i) => (
+              <line key={`l${i}`} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={COLORS[l.color]} strokeWidth="2" strokeDasharray={l.dashed ? '6 4' : undefined} data-line={l.color} />
+            ))}
+            {points.map((p, i) => (
+              <circle key={`p${i}`} cx={sx(p.at[0])} cy={sy(p.at[1])} r="4.5" fill={p.hollow ? 'var(--surface)' : COLORS[p.color]} stroke={COLORS[p.color]} strokeWidth="2" data-point={p.hollow ? 'hollow' : 'full'} />
+            ))}
+          </g>
+          {xAxis !== null &&
+            grid.xs.map((x) =>
+              Math.abs(x) < grid.dx / 2 || sx(x) < 16 || sx(x) > W - 16 ? null : (
+                <text key={`tx${x}`} x={sx(x)} y={Math.min(H - 3, xAxis + 13)} fontSize="10" textAnchor="middle" fill="var(--vec-axis)">
+                  {tickText(x, grid.dx)}
+                </text>
+              ),
+            )}
+          {yAxis !== null &&
+            grid.ys.map((y) =>
+              Math.abs(y) < grid.dy / 2 || sy(y) < 8 || sy(y) > H - 8 ? null : (
+                <text key={`ty${y}`} x={Math.max(3, yAxis - 4)} y={sy(y) + 3.5} fontSize="10" textAnchor={yAxis - 4 < 20 ? 'start' : 'end'} fill="var(--vec-axis)">
+                  {tickText(y, grid.dy)}
+                </text>
+              ),
+            )}
+        </svg>
+        {labels.map((l, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded bg-surface/80 px-0.5 text-sm leading-none"
+            data-label
+            style={{ left: `${(Math.min(Math.max(l.x, 24), W - 24) / W) * 100}%`, top: `${(Math.max(l.y - 4, 16) / H) * 100}%`, color: l.color }}
+          >
+            <Formula tex={l.tex} />
+          </span>
+        ))}
+      </div>
+      <figcaption className="space-y-2">
+        {(last > 0 || graph.mistake) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {last > 0 && (
+              <button
+                type="button"
+                onClick={play}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
+              >
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path d="M2 1.2v9.6L10.4 6z" fill="currentColor" />
+                </svg>
+                {graph.playLabel ?? 'Abspielen'}
+              </button>
+            )}
+            {graph.mistake && (
+              <button
+                type="button"
+                aria-pressed={showMistake}
+                onClick={() => setShowMistake((v) => !v)}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)] ${showMistake ? 'border-red-400 text-red-700' : 'border-zinc-300'}`}
+              >
+                {showMistake ? 'Fehler ausblenden' : 'Typischen Fehler zeigen'}
+              </button>
+            )}
+          </div>
+        )}
+        <RichText text={caption} className="block text-sm text-zinc-600 text-pretty" inline />
+      </figcaption>
+    </figure>
+  )
+}

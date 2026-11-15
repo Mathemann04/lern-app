@@ -1,0 +1,236 @@
+import { evaluate } from '../expr/evaluate.ts'
+import type { Expr } from '../expr/types.ts'
+
+// Graphen als reine Daten (M13 Schritt 3b): Kurven aus Stützstellen (an Polen getrennt), Linien (Tangenten, Asymptoten,
+// Markierungen), Punkte (voll oder hohl wie eine Lücke) und Beschriftungen als LaTeX. Die Oberfläche zeichnet sie mit
+// ui/draw/FunctionGraph.tsx. Zahlen hier nur zum Zeichnen; alle Werte in Beschriftungen kommen exakt aus der Aufgabe.
+// Zoomen: views[0] ist der Ausschnitt am Anfang, „Hineinzoomen“ läuft durch alle Ausschnitte; Teile mit phase k erscheinen,
+// wenn der Ausschnitt k erreicht ist (ohne Abspielen sind sie da, wenn das Bild schon beim letzten Ausschnitt startet).
+
+export type GraphColor = 'a' | 'b' | 'r' | 'c' | 'muted' | 'bad'
+export type Pt = readonly [number, number]
+export type GraphView = { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }
+
+export type GraphCurve = {
+  readonly color: GraphColor
+  // Stützstellen, je Stück ohne Pol oder Sprung
+  readonly segments: readonly (readonly Pt[])[]
+  // Name an der Kurve (LaTeX), z. B. f
+  readonly label?: string
+  // die Funktion selbst (für Tests: Stützstellen liegen auf ihr)
+  readonly expr: Expr
+}
+export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string }
+export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string }
+export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string }
+
+export type GraphFigure = {
+  readonly curves: readonly GraphCurve[]
+  readonly lines: readonly GraphLine[]
+  readonly points: readonly GraphPoint[]
+  readonly views: readonly GraphView[]
+  // Satz unter dem Bild (Text mit Formeln); nach dem Zoomen der zweite
+  readonly caption: string
+  readonly zoomedCaption?: string
+  readonly playLabel?: string
+  readonly mistake?: GraphMistake
+}
+
+// ---------------------------------------------------------------- Stützstellen
+
+const f = (e: Expr, x: number) => evaluate(e, { x })
+
+// Stellen in [x0, x1]: gleichmäßig und zur Stelle a hin immer dichter (fürs Zoomen), ohne a selbst
+export function sampleXs(x0: number, x1: number, a?: number): number[] {
+  const xs = new Set<number>()
+  const N = 240
+  for (let i = 0; i <= N; i++) xs.add(x0 + ((x1 - x0) * i) / N)
+  if (a !== undefined) {
+    const w = Math.max(a - x0, x1 - a)
+    for (let k = 1; k <= 160; k++) {
+      const d = w * Math.pow(10, -k / 40)
+      if (a - d >= x0) xs.add(a - d)
+      if (a + d <= x1) xs.add(a + d)
+    }
+    xs.delete(a)
+  }
+  return [...xs].sort((u, v) => u - v)
+}
+
+// Kurve aus Stützstellen; neues Stück, wo der Wert fehlt, sehr groß wird oder über einen Pol springt
+export function sampleCurve(e: Expr, xs: readonly number[], yLimit: number, poles: readonly number[] = []): Pt[][] {
+  const segments: Pt[][] = []
+  let current: Pt[] = []
+  let prevX: number | null = null
+  let prevY: number | null = null
+  for (const x of xs) {
+    const y = f(e, x)
+    // Sprung über einen Pol: bekannte Polstelle dazwischen, oder Vorzeichenwechsel zwischen zwei großen Werten
+    const jump = prevY !== null && Number.isFinite(y) && Math.sign(y) !== Math.sign(prevY) && Math.min(Math.abs(y), Math.abs(prevY)) > 3 && Math.abs(y - prevY) > 20
+    const crossesPole = jump || (prevX !== null && poles.some((p) => (prevX! < p && x > p) || x === p))
+    if (!Number.isFinite(y) || Math.abs(y) > yLimit || crossesPole) {
+      if (current.length > 1) segments.push(current)
+      current = []
+      if (Number.isFinite(y) && Math.abs(y) <= yLimit && !poles.includes(x)) current.push([x, y])
+    } else current.push([x, y])
+    prevX = x
+    prevY = Number.isFinite(y) ? y : null
+  }
+  if (current.length > 1) segments.push(current)
+  return segments
+}
+
+// größter Betrag der Kurven im Bereich [x0, x1] (für den Ausschnitt), Ausreißer an Polen ausgenommen
+function maxAbs(curves: readonly Pt[][][], x0: number, x1: number, cap: number): number {
+  let m = 0
+  for (const c of curves) for (const s of c) for (const [x, y] of s) if (x >= x0 && x <= x1 && Math.abs(y) <= cap) m = Math.max(m, Math.abs(y))
+  return m
+}
+
+// ---------------------------------------------------------------- Hineinzoomen (0/0 bei x → a)
+
+export type ZoomInput = {
+  readonly f: Expr
+  readonly g: Expr
+  readonly a: number
+  readonly aLatex: string
+  // Zahl der Ableitungen bis zum Wert (Ordnung der Nullstellen)
+  readonly n: number
+  // bei n = 1: f'(a) und g'(a) exakt als LaTeX und als Zahl (für die Tangenten)
+  readonly slopes?: { readonly f: number; readonly g: number; readonly fLatex: string; readonly gLatex: string }
+  // Grenzwert als LaTeX
+  readonly valueLatex: string
+}
+
+const ZOOM = 4
+const ZOOM_STEPS = 3
+
+export function zoomFigure(o: ZoomInput): GraphFigure {
+  const W0 = 2
+  const xs = sampleXs(o.a - W0, o.a + W0, o.a)
+  const limit = 1e3
+  const fc = sampleCurve(o.f, xs, limit)
+  const gc = sampleCurve(o.g, xs, limit)
+  const views: GraphView[] = []
+  for (let k = 0; k <= ZOOM_STEPS; k++) {
+    const w = W0 / Math.pow(ZOOM, k)
+    // Höhe so, dass beide Kurven im Ausschnitt ganz zu sehen sind (mindestens etwas über der Achse)
+    const m = Math.max(maxAbs([fc, gc], o.a - w, o.a + w, k === 0 ? 12 : limit), 1e-9)
+    const h = m * 1.25
+    views.push({ x0: o.a - w, x1: o.a + w, y0: -h, y1: h })
+  }
+  const last = views[views.length - 1]
+  const lines: GraphLine[] = []
+  const points: GraphPoint[] = [{ at: [o.a, 0], color: 'r', phase: ZOOM_STEPS }]
+  // Markierung: Höhen von f und g an einer Stelle knapp rechts von a; ihr Verhältnis ist fast der Grenzwert
+  const xm = o.a + (last.x1 - o.a) * 0.6
+  const [fm, gm] = [f(o.f, xm), f(o.g, xm)]
+  lines.push({ from: [xm, 0], to: [xm, fm], color: 'a', phase: ZOOM_STEPS })
+  lines.push({ from: [xm + (last.x1 - last.x0) * 0.012, 0], to: [xm + (last.x1 - last.x0) * 0.012, gm], color: 'b', phase: ZOOM_STEPS })
+  if (o.slopes) {
+    const s = o.slopes
+    const [l, r] = [last.x0, last.x1]
+    lines.push({ from: [l, s.f * (l - o.a)], to: [r, s.f * (r - o.a)], color: 'a', dashed: true, phase: ZOOM_STEPS, label: `f'(${o.aLatex}) = ${s.fLatex}` })
+    lines.push({ from: [l, s.g * (l - o.a)], to: [r, s.g * (r - o.a)], color: 'b', dashed: true, phase: ZOOM_STEPS, label: `g'(${o.aLatex}) = ${s.gLatex}` })
+  }
+  const zoomed = o.slopes
+    ? `Ganz nah an $x = ${o.aLatex}$ sind beide Kurven fast Geraden durch denselben Punkt der Achse. Ihre Höhen stehen im Verhältnis der Steigungen: $\\frac{${o.slopes.fLatex}}{${o.slopes.gLatex}} = ${o.valueLatex}$. Genau das rechnet L’Hospital.`
+    : `Ganz nah an $x = ${o.aLatex}$ schmiegen sich beide Kurven an die Achse (erst die ${o.n}. Ableitungen sind nicht 0, darum ${o.n}-mal L’Hospital). Beim Hineinzoomen behalten sie ihre Form: Die Höhen stehen im Verhältnis $${o.valueLatex}$, dem Grenzwert.`
+  return {
+    curves: [
+      { color: 'a', segments: fc, label: 'f', expr: o.f },
+      { color: 'b', segments: gc, label: 'g', expr: o.g },
+    ],
+    lines,
+    points,
+    views,
+    caption: `Blau der Zähler $f$, orange der Nenner $g$. Beide gehen bei $x = ${o.aLatex}$ durch 0: $\\frac{0}{0}$. Zoome hinein.`,
+    zoomedCaption: zoomed,
+    playLabel: 'Hineinzoomen',
+  }
+}
+
+// ---------------------------------------------------------------- Einsetzen genügt (kein 0/0)
+
+export type DirectInput = {
+  readonly f: Expr
+  readonly g: Expr
+  readonly a: number
+  readonly aLatex: string
+  readonly fLatex: string
+  readonly gLatex: string
+  readonly valueLatex: string
+  // falscher Wert mit L'Hospital (Verhältnis der Steigungen), als LaTeX und die Steigungen als Zahlen
+  readonly wrong?: { readonly latex: string; readonly fSlope: number; readonly gSlope: number }
+}
+
+export function directFigure(o: DirectInput): GraphFigure {
+  const W = 2
+  const xs = sampleXs(o.a - W, o.a + W)
+  const fc = sampleCurve(o.f, xs, 50)
+  const gc = sampleCurve(o.g, xs, 50)
+  const [fa, ga] = [f(o.f, o.a), f(o.g, o.a)]
+  const m = Math.max(maxAbs([fc, gc], o.a - W, o.a + W, 12), Math.abs(fa), Math.abs(ga), 1)
+  const view: GraphView = { x0: o.a - W, x1: o.a + W, y0: -m * 1.2, y1: m * 1.2 }
+  const tangent = (y: number, s: number, color: GraphColor): GraphLine => ({ from: [o.a - W, y - s * W], to: [o.a + W, y + s * W], color, dashed: true })
+  return {
+    curves: [
+      { color: 'a', segments: fc, label: 'f', expr: o.f },
+      { color: 'b', segments: gc, label: 'g', expr: o.g },
+    ],
+    lines: [
+      { from: [o.a, 0], to: [o.a, fa], color: 'a', label: `f(${o.aLatex}) = ${o.fLatex}` },
+      { from: [o.a, 0], to: [o.a, ga], color: 'b', label: `g(${o.aLatex}) = ${o.gLatex}` },
+    ],
+    points: [
+      { at: [o.a, fa], color: 'a' },
+      { at: [o.a, ga], color: 'b' },
+    ],
+    views: [view],
+    caption: `Blau der Zähler $f$, orange der Nenner $g$. Bei $x = ${o.aLatex}$ haben sie die Höhen $${o.fLatex}$ und $${o.gLatex}$, der Nenner ist nicht 0: Der Grenzwert ist einfach $\\frac{${o.fLatex}}{${o.gLatex}} = ${o.valueLatex}$.`,
+    ...(o.wrong
+      ? {
+          mistake: {
+            lines: [tangent(fa, o.wrong.fSlope, 'bad'), tangent(ga, o.wrong.gSlope, 'bad')],
+            points: [],
+            caption: `L’Hospital ohne $\\frac{0}{0}$ nimmt das Verhältnis der Steigungen (rot): $${o.wrong.latex}$. Die Kurven gehen hier aber nicht durch 0; es zählen die Höhen, nicht die Steigungen.`,
+          },
+        }
+      : {}),
+  }
+}
+
+// ---------------------------------------------------------------- Pol: links und rechts
+
+export type PoleInput = {
+  readonly h: Expr
+  readonly a: number
+  readonly aLatex: string
+  // was links und rechts herauskommt, als LaTeX (z. B. -\infty, 0, \frac{\pi}{2})
+  readonly leftLatex: string
+  readonly rightLatex: string
+  // endliche Werte links bzw. rechts (als hohler Punkt an der Stelle)
+  readonly leftValue?: number
+  readonly rightValue?: number
+  // nach dem Kürzen eine Lücke statt eines Pols? (dann gibt es keine)
+  readonly asymptote: boolean
+}
+
+export function poleFigure(o: PoleInput): GraphFigure {
+  const W = 3
+  const xs = sampleXs(o.a - W, o.a + W, o.a)
+  const away = xs.filter((x) => Math.abs(x - o.a) > W / 4).map((x) => Math.abs(f(o.h, x))).filter(Number.isFinite)
+  const typical = Math.max(1, ...away.sort((u, v) => u - v).slice(0, Math.ceil(away.length * 0.9)))
+  const Y = Math.min(typical * 2.5, 40)
+  const curve = sampleCurve(o.h, xs, Y * 1.6, [o.a])
+  const points: GraphPoint[] = []
+  if (o.leftValue !== undefined) points.push({ at: [o.a, o.leftValue], color: 'a', hollow: true })
+  if (o.rightValue !== undefined && o.rightValue !== o.leftValue) points.push({ at: [o.a, o.rightValue], color: 'a', hollow: true })
+  return {
+    curves: [{ color: 'a', segments: curve, expr: o.h }],
+    lines: o.asymptote ? [{ from: [o.a, -Y * 1.2], to: [o.a, Y * 1.2], color: 'muted', dashed: true, label: `x = ${o.aLatex}` }] : [],
+    points,
+    views: [{ x0: o.a - W, x1: o.a + W, y0: -Y, y1: Y }],
+    caption: `Links von $x = ${o.aLatex}$ geht die Kurve gegen $${o.leftLatex}$, rechts gegen $${o.rightLatex}$.`,
+  }
+}

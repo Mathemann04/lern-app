@@ -9,6 +9,7 @@ import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
+import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { cardExample } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { useProgress } from '../../state/progress.ts'
@@ -197,6 +198,7 @@ function TaskLines({ task }: { task: GuidedTaskBase }) {
           <Formula tex={task.resultLatex} />
         </FitWidth>
       )}
+      {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
     </>
   )
 }
