@@ -1,8 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen; Antworten ganz unten). Als Nächstes Schritt 1a. Offen ist nur, ob die Kräfte früher kommen (Rückfrage unter
-„Offene Fragen an den Nutzer“); sie betrifft erst Schritt 3, die Schritte 1 und 2 stehen fest.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Als Nächstes Schritt 1a.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -212,9 +211,9 @@ welche Teile eine Aufgabe hat, wechselt. Ein Test misst die Abwechslung.
 - Auswertung: Punkte je Aufgabe und Baustein, „bestanden ab 40 von 100“ (Annahme wie in Chemie und Mathe, bestätigt),
   „Das solltest du üben“, Wiederholung (die ganze Klausuraufgabe mit neuen Zahlen am nächsten Tag, wenn sie unter 80 %
   der Punkte hatte), Verlauf.
-- **Teil-Probeklausuren**, damit früh geübt werden kann: „Nur Kinematik“ (45 Minuten, 50 Punkte: Einheiten, Bewegung,
-  Wurf, Drehbewegung) nach Schritt 6, „Kinematik und Dynamik“ (90 Minuten) nach Schritt 8, die ganze, sobald alle
-  Bausteine da sind.
+- **Teil-Probeklausuren**, damit früh geübt werden kann: „Kinematik und Kräfte“ (45 Minuten, 50 Punkte: Einheiten,
+  Bewegung, Kräfte, Wurf, Drehbewegung) nach Schritt 7, „Kinematik und Dynamik“ (90 Minuten, mit Impuls) nach Schritt 8,
+  die ganze, sobald alle Bausteine da sind.
 
 ### Eingangstest
 
@@ -257,11 +256,11 @@ drankommt, bekommt er eine eigene Übung aus den passenden Bausteinen.
 
 ## Schritte
 
-Reihenfolge: zuerst die Grundlage (Größen mit Einheiten), dann die Bewegungen; das steht fest. Ab Schritt 3 gilt die
-Reihenfolge unten, bis die Rückfrage geklärt ist (kommen die Kräfte früher, rücken sie als Schritt 3 direkt hinter die
-Bewegungen und die übrigen Schritte eins nach hinten). Danach die übrige Kinematik, früh der Klausurmodus, dann Impuls,
-zuletzt die Kapitel, deren Folien noch fehlen. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und
-dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter geteilt.
+Reihenfolge (Nutzer, 15.11.2026: Kräfte gleich nach den Bewegungen, weil sie gerade in der Vorlesung dran sind): zuerst
+die Grundlage (Größen mit Einheiten), dann die Bewegungen, dann die Kräfte, die auf den Bewegungsgleichungen aufbauen.
+Danach die übrige Kinematik (Diagramme, Würfe), der Klausurmodus, Drehbewegungen, Impuls, zuletzt die Kapitel, deren
+Folien noch fehlen. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop,
+hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter geteilt.
 
 1. **Grundgerüst und „Einheiten und Messwerte“**
    - **1a:** Fach „Physik 1“ mit Seite und Tätigkeiten (kommende blass), Engine für Größen und Einheiten, Zahl mit
@@ -273,26 +272,27 @@ dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter geteilt.
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
      Vorlesung; Bild „Bewegung abspielen“.
    - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
-3. **Diagramme**
-   - **3a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
-   - **3b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
-4. **Würfe**
-   - **4a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
-   - **4b:** andere Landehöhe, Ziel und Hindernis, vier Diagramme.
-5. **Klausurmodus Physik**
-   - **5a:** Klausur-Karte, Klausur-Überblick (alle zehn Bausteine, fehlende als „kommt noch“), Klausuraufgaben
-     „Einheiten und Messwerte“, „Bewegung geradeaus“ und „Wurf“ (mit Skizze und Diagrammen), Auswertung mit
+3. **Kräfte**
+   - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
+   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
+   - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
+   - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
+     Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
+4. **Diagramme**
+   - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
+   - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
+5. **Würfe**
+   - **5a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
+   - **5b:** andere Landehöhe, Ziel und Hindernis, vier Diagramme.
+6. **Klausurmodus Physik**
+   - **6a:** Klausur-Karte, Klausur-Überblick (alle zehn Bausteine, fehlende als „kommt noch“), Klausuraufgaben
+     „Einheiten und Messwerte“, „Bewegung geradeaus“, „Kräfte“ und „Wurf“ (mit Skizze und Diagrammen), Auswertung mit
      Folgefehlern und „knapp daneben“.
-   - **5b:** Wiederholung der Klausuraufgaben und „Physik mischen“.
-6. **Drehbewegungen**
-   - **6a:** Bogenmaß, $\omega$, Drehzahl, beschleunigte Drehung, Bahngrößen; Bild Kreis zum Abspielen.
-   - **6b:** Zahnräder, Vektorform, Drehung und Fall gekoppelt; Klausuraufgabe „Drehbewegung“.
-   - **6c:** Probeklausur „Nur Kinematik“ (45 Minuten, 50 Punkte) mit Deckblatt, Uhr, Auswertung und Verlauf.
-7. **Kräfte**
-   - **7a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
-   - **7b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
-   - **7c:** schiefe Ebene und Reibung mit dem Neigungsregler.
-   - **7d:** Aufzug und Trägheitskräfte, Kreisbewegung; Klausuraufgabe „Kräfte“.
+   - **6b:** Wiederholung der Klausuraufgaben und „Physik mischen“.
+7. **Drehbewegungen**
+   - **7a:** Bogenmaß, $\omega$, Drehzahl, beschleunigte Drehung, Bahngrößen; Bild Kreis zum Abspielen.
+   - **7b:** Zahnräder, Vektorform, Drehung und Fall gekoppelt; Klausuraufgabe „Drehbewegung“.
+   - **7c:** Probeklausur „Kinematik und Kräfte“ (45 Minuten, 50 Punkte) mit Deckblatt, Uhr, Auswertung und Verlauf.
 8. **Impuls und Stöße:** Impuls, Impulserhaltung, Kraftstoß, Richtungswechsel; Klausuraufgabe „Impuls und Kraftstoß“;
    Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße, sobald die Folien da sind.
 9. **Arbeit und Energie** (Folien nötig), mit Klausuraufgabe.
@@ -372,15 +372,13 @@ für die Probeklausur 90 Minuten, 100 Punkte, bestanden ab 40, mit Taschenrechne
 dran?
 
 1. **Aussehen und Aufbau:** „Aussehen passt“. Damit ist der Plan freigegeben.
-2. **Reihenfolge:** „Nein“. Weil die Frage zwei Möglichkeiten in einem Satz nannte, ist nicht eindeutig, welche gemeint
-   ist; Rückfrage unten.
+2. **Reihenfolge:** „Nein“, nicht eindeutig, weil die Frage zwei Möglichkeiten in einem Satz nannte. Rückfrage „Sollen
+   die Kräfte früher kommen, also direkt nach den Bewegungen und vor Diagrammen und Würfen?“: „Ja“. Die Schritte sind
+   entsprechend umgestellt (Kräfte jetzt Schritt 3).
 3. **Klausur:** „Passt“ (90 Minuten, 100 Punkte, bestanden ab 40, mit Taschenrechner, Formelsammlung der App).
 4. **Eingangstest:** „In drei Wochen“ (Anfang Dezember 2026); was drankommt, ist noch offen.
 
-## Offene Fragen an den Nutzer (15.11.2026)
+## Offene Fragen an den Nutzer
 
-1. **Rückfrage zur Reihenfolge:** Sollen die Kräfte früher kommen, also direkt nach den Bewegungen und vor Diagrammen
-   und Würfen? Blockiert erst Schritt 3; die Schritte 1a bis 2b laufen weiter.
-
-Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Arbeit, Energie, Stößen,
+Keine. Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Arbeit, Energie, Stößen,
 Drehung starrer Körper und Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.

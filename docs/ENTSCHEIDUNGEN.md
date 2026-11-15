@@ -1514,3 +1514,7 @@ Neue Entscheidungen unten anfügen.
   eindeutig, weil die Frage zwei Möglichkeiten in einem Satz nannte; Rückfrage im Plan. Sie betrifft erst Schritt 3, darum
   beginnt Spur B jetzt mit Schritt 1a statt mit Chemie N2b. Kommen die Kräfte früher, dann als Schritt 3 direkt nach den
   Bewegungen, weil Kraftaufgaben auf den Bewegungsgleichungen aufbauen.
+- 15.11.2026: Rückfrage zur Reihenfolge in M10 beantwortet (Nutzer: Kräfte früher, „Ja“). Neue Reihenfolge: Einheiten
+  und Messwerte, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus (mit Klausuraufgabe „Kräfte“), Drehbewegungen mit der
+  Teil-Probeklausur „Kinematik und Kräfte“, Impuls, dann die Kapitel ohne Folien. Kreisbewegung bei den Kräften zuerst
+  nur mit Bahngeschwindigkeit und Radius, mit Winkelgeschwindigkeit erst ab den Drehbewegungen.
