@@ -27,6 +27,8 @@ export type KeyboardSpec =
   | { readonly kind: 'rearrange'; readonly letters: readonly string[]; readonly root: boolean; readonly exp?: boolean; readonly trig?: boolean; readonly pi?: boolean }
   // Vektoren (M7): Zahlen, Brüche, Wurzeln, Klammern, Komma
   | { readonly kind: 'vector' }
+  // Grenzwerte (M13 Schritt 3a): Zahlen, Brüche, Wurzel, π, e hoch, ln, ∞
+  | { readonly kind: 'limit' }
 
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")
@@ -54,6 +56,8 @@ export type FreeTask = {
   check(latex: string): FreeVerdict
   // Gleichungen mit Zahlen (M6 Schritt 4b-3): Knopf „Keine Lösung", er prüft NO_SOLUTION_INPUT
   readonly noSolution?: true
+  // Beschriftung dieses Knopfs, ohne Angabe „Keine Lösung" (Grenzwerte: „Existiert nicht")
+  readonly noSolutionLabel?: string
   // Eingabe in Kästchen statt in einem Feld (M7, Vektoren): dann prüft checkEntries alle Kästchen zusammen
   readonly entries?: readonly EntryGroup[]
   checkEntries?(input: readonly (readonly string[])[]): FreeVerdict

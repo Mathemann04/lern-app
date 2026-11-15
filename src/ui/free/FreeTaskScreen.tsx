@@ -169,7 +169,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
                 onClick={() => submit(NO_SOLUTION_INPUT)}
                 className="rounded-xl border-2 border-accent-700 px-4 py-3 text-lg font-medium text-accent-700 hover:bg-accent-50"
               >
-                Keine Lösung
+                {free.noSolutionLabel ?? 'Keine Lösung'}
               </button>
             )}
           </div>

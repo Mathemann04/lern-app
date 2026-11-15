@@ -171,3 +171,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `VectorFigure`: Höhe höchstens `FIGURE_MAX_HEIGHT` (min(260px, 32dvh)), Breite folgt; Beschriftungen (`data-label`)
   weichen nach jedem Zeichnen einander aus (`spreadLabels`: über, unter, neben den Platz per `margin`, nicht per
   `translate`, das die Mitte setzt). Sarrus-Schema am Handy `max-sm:text-sm`.
+- Seit M13 Schritt 3a die Tätigkeit „Grenzwerte“ (Ton `sky`, Bild `limit` in `AreaIcon.tsx`); im freien Modus Tastatur `limit`
+  (`LIMIT_KEYBOARD`: ∞, π, e hoch, ln, Wurzel) und `FreeTask.noSolutionLabel` (Knopf „Existiert nicht“ statt „Keine Lösung“);
+  Lernkarten-Beispiele `{ limit: … }` zeigt `CardBody.tsx` als Rechenweg (`TaskLines`). Browser-Test `e2e/limits.spec.ts`.

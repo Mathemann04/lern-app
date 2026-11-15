@@ -1,4 +1,4 @@
-import { type Block, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -24,6 +24,8 @@ export type AreaIcon =
   | 'lines'
   // Matrizen und Gleichungssysteme (M7 Schritt 8a): Matrix in Klammern, eine Zeile und eine Spalte hervorgehoben
   | 'matrices'
+  // Grenzwerte (M13 Schritt 3a): Kurve läuft auf ein Loch zu, gestrichelt zur Achse
+  | 'limit'
   | 'powers'
   | 'atom'
   | 'nucleus'
@@ -190,6 +192,7 @@ export const REARRANGE = 'umstellen'
 export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
 export const MATRICES = 'matrizen'
+export const LIMITS = 'grenzwerte'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -447,6 +450,45 @@ const matrixLevels: LevelPreview[] = [
     name: 'Profi',
     title: 'Profi – längere Ausdrücke, 5 × 5 entwickeln, Gauß mit vier Unbekannten, Cramer mit Parameter und Wert, der wegfällt, alle Fälle mit Lösungsmenge, alles ineinander',
     examples: [String.raw`A B^{\mathsf T} - 2C`, String.raw`A^{\mathsf T} A - 3E`, String.raw`\det(2A^{\mathsf T} B^{-1})`],
+  },
+]
+
+// Grenzwerte (M13 Schritt 3a): Stufe = Verschachtelung
+const limitLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – einsetzen und die Art bestimmen, einmal kürzen oder einmal L’Hospital, Produkt mit ln, Pol von links und rechts',
+    examples: [String.raw`\lim_{x \to 2} \frac{x^2 - 4}{x - 2}`, String.raw`\lim_{x \to 0} \frac{\sin(3x)}{2x}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – beide Polynome zerlegen, Werte wie e hoch 0 und ln 1, Stelle ungleich 0 mit ln x und sin(πx), unendlich durch unendlich, unendlich mal null',
+    examples: [String.raw`\lim_{x \to 1} \frac{\ln x}{x - 1}`, String.raw`\lim_{x \to \infty} \frac{\ln x}{x}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – mit dem Gegenstück erweitern, dritter Grad, zweimal L’Hospital, unendlich minus unendlich, e-Funktion an einer Polstelle',
+    examples: [String.raw`\lim_{x \to 0} \frac{1 - \cos(2x)}{x^2}`, String.raw`\lim_{x \to 0} \left(\frac{1}{x} - \frac{1}{\sin x}\right)`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – zwei- und dreimal L’Hospital mit gemischten Funktionen, Wurzel im Nenner, Arkustangens an einer Polstelle',
+    examples: [String.raw`\lim_{x \to 0} \frac{x - \sin x}{x - \arctan x}`, String.raw`\lim_{x \to 1^-} \arctan\frac{1}{x - 1}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion, erst kürzen, dann Pol',
+    examples: [String.raw`\lim_{x \to 0} (1 + 2x)^{\frac{1}{x}}`, String.raw`\lim_{x \to 0} \frac{e^{2x} - 1 + ax}{x^2}`],
   },
 ]
 
@@ -861,7 +903,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
     title: 'Mathematik MB1',
-    description: 'Vereinfachen, Gleichungen umstellen, Ableiten und Vektoren',
+    description: 'Vereinfachen, Gleichungen umstellen, Grenzwerte, Ableiten und Vektoren',
     icon: 'derivative',
     tone: 'blue',
     activities: true,
@@ -877,7 +919,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 9, points: [9, 10], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: [] }, where: 'Ableiten', ready: false },
         { task: 5, title: 'Tangenten', count: 9, points: [4, 8], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
         { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 9, points: [11, 15], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
-        { task: 7, title: 'Grenzwert mit L’Hospital', count: 9, points: [4, 4], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Grenzwerte“', ready: false },
+        { task: 7, title: 'Grenzwert mit L’Hospital', count: 9, points: [4, 4], tone: 'sky', icon: 'limit', practice: { course: LIMITS, parts: ['kuerzen', 'hospital', 'umformen'] }, where: 'Grenzwerte', ready: false },
         { task: 8, title: 'Inverse einer 3×3-Matrix', count: 9, points: [6, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen und Gleichungssysteme, Inverse Matrix', ready: true },
         { task: 9, title: 'Vektoren mit Parameter', count: 9, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektoren', ready: true },
         { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 9, points: [7, 11], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
@@ -924,10 +966,23 @@ export const SUBJECTS: readonly Subject[] = [
       {
         id: 'differentialrechnung',
         title: 'Differentialrechnung',
-        description: 'Ableiten, vom Einstieg bis zum Profi',
+        description: 'Grenzwerte und Ableiten, vom Einstieg bis zum Profi',
         icon: 'derivative',
         tone: 'blue',
         courses: [
+          {
+            id: LIMITS,
+            title: 'Grenzwerte',
+            description: 'Einsetzen, kürzen und erweitern, L’Hospital Schritt für Schritt, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte an Polstellen',
+            icon: 'limit',
+            tone: 'sky',
+            cards: 'grenzwerte',
+            levels: limitLevels,
+            free: true,
+            focus: false,
+            parts: blockParts(LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(LIMIT_PLAYABLE_COMBOS),
+          },
           {
             id: DERIVATIVES,
             title: 'Ableiten',

@@ -18,7 +18,7 @@ den Nutzer zugeschnitten: Maschinenbau, 1. Semester, THU, „Mathematik MB1".
 - Meilensteine und aktueller Stand: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Laufender Plan: [docs/PLAN-M4.md](docs/PLAN-M4.md) (Chemie 1: S1 bis S12 fertig, vor
   Teil 1 der Klausur nichts mehr offen, danach N2 bis N5), jetzt zuerst M13 Klausurmodus Mathe
-  (wichtigster Punkt laut Nutzer, 14.11.2026; Plan [docs/PLAN-M13.md](docs/PLAN-M13.md) freigegeben, 1a bis 2 fertig, als Nächstes 3),
+  (wichtigster Punkt laut Nutzer, 14.11.2026; Plan [docs/PLAN-M13.md](docs/PLAN-M13.md) freigegeben, 1a bis 3a fertig, als Nächstes 3b),
   dann Rest von [docs/PLAN-M6.md](docs/PLAN-M6.md) (fertig bis 4c), M12 und N2 bis N5;
   Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für alle Chemie-Inhalte:
   [docs/CHEMIE.md](docs/CHEMIE.md). Abgeschlossen: [docs/PLAN-M7.md](docs/PLAN-M7.md) (Vektoren, Geraden, Ebenen, Matrizen,
@@ -83,6 +83,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   - Vektoren `linalg/` und Bilder `src/ui/draw/` (M7): `.claude/rules/engine-vektoren.md`; Matrizen,
     Determinanten, Gauß (ab Schritt 8a): `.claude/rules/engine-matrizen.md`
 - Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`
+- Analysis und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
 
 ## Arbeitsregeln

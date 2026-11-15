@@ -1431,3 +1431,12 @@ Neue Entscheidungen unten anfügen.
   Klausur-Überblick bei „wie sicher“ mit (dafür speichert der Verlauf je Aufgabe Baustein und höchste Punkte). Nebenbei
   behoben: Die Klausuraufgabe „Geraden und Ebenen“ ließ sich für etwa jede tausendste Nummer nicht bauen (zwei Schnittpunkte
   in a und b passen nie zusammen), und lange Antworten (Matrizen) gingen in der Probeklausur beim Neuladen verloren.
+- 15.11.2026: M13 Schritt 3 in drei Teile geteilt (3a Tätigkeit „Grenzwerte“, 3b Graphen und Bild „Hineinzoomen“, 3c
+  Klausuraufgabe), weil er für eine Sitzung zu groß ist; der Plan erlaubt das. 3a: Die Werte im Rechenweg kommen aus der
+  Taylor-Reihe um die Stelle (exakt, auch mit π), nicht aus Einsetzen in die Ableitungen; so bleibt jeder Wert genau, auch
+  nach dreimaligem Ableiten. Der Baustein „Einsetzen und Kürzen“ hat die Id `kuerzen`, weil `einsetzen` schon bei den
+  Gleichungssystemen vergeben ist. „Produkte und Differenzen“ heißt „Produkte, Differenzen, Potenzen“, weil $1^\infty$ (Stufe
+  5) dazugehört. Grenzwerte für $x \to \infty$ gibt es nur mit L’Hospital und bei $0 \cdot \infty$; Folgen $n \to \infty$
+  bleiben in M9. Die Abwechslung zählt das Vorzeichen mit ($x^2 - 4$ und $x^2 + 4$ sind verschiedene Aufgaben), wie die
+  Zahl der negativen Einträge bei den Vektoren. Ein uneigentlicher Grenzwert (beide Seiten $+\infty$) heißt „Er ist
+  $+\infty$ (uneigentlicher Grenzwert)“; „existiert nicht“ nur bei verschiedenen Seiten.

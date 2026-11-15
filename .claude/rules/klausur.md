@@ -104,3 +104,5 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Überblick (`ExamReviewSection`) führen zur am längsten fälligen Klausuraufgabe. Tests `mathExam/mock.test.ts`, Browser-Test
   in `e2e/math-exam.spec.ts`. Aufgabe 11: meetLines in a) nie mit meetLinePlane in b) (`compatible`), sonst fehlte etwa
   jede tausendste Nummer.
+- Baustein 7 („Grenzwert mit L’Hospital“) übt seit Schritt 3a in der Tätigkeit „Grenzwerte“ (`practice`: kuerzen, hospital,
+  umformen); die Klausuraufgabe kommt in Schritt 3c, bis dahin `ready: false`.
