@@ -53,7 +53,7 @@ export function closeEnough(a: number, b: number): boolean {
 // Stelle sprunghaft ändert. Sie sind für Vergleiche wertlos und werden übersprungen.
 export function reliableValue(e: Expr, at: number): number | null {
   const value = evaluate(e, { x: at })
-  if (!Number.isFinite(value) || Math.abs(value) > 1e10 || !isStableAt(e, at) || hasCancellation(e, at) || hasNoisyRoot(e, at)) return null
+  if (!Number.isFinite(value) || Math.abs(value) > 1e10 || !isStableAt(e, at) || hasCancellation(e, at) || hasNoisyRoot(e, at) || hasHugeAngle(e, at)) return null
   return value
 }
 
@@ -71,6 +71,15 @@ export function hasNoisyRoot(e: Expr, at: number): boolean {
     const value = evaluate(inner, { x: at })
     return value !== 0 && Math.abs(value) < 1e-12
   })
+}
+
+// Riesiger Winkel: \sin, \cos oder \tan von einem sehr großen Wert hängen an den letzten Rundungsstellen des Winkels. Hängt der
+// Winkel nicht von x ab, merkt isStableAt das nicht (15.11.2026, GitHub, Seed 198376874: \sin(\sinh(\pi e \cdot (-3))) mit
+// Winkel etwa −6,6 · 10¹⁰; π·e·(−3) und −3·e·π runden verschieden, die Sinuswerte unterscheiden sich schon in der vierten Stelle).
+function hasHugeAngle(e: Expr, at: number): boolean {
+  return subterms(e).some(
+    (s) => s.kind === 'fn' && (s.name === 'sin' || s.name === 'cos' || s.name === 'tan') && !(Math.abs(evaluate(s.arg, { x: at })) <= 1e6),
+  )
 }
 
 // Auslöschung: Eine Summe, deren Wert winzig gegen ihre Summanden ist (−x + sin π + x ist
