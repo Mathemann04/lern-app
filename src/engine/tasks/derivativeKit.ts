@@ -7,6 +7,8 @@ import { samplePoints } from '../expr/sample.ts'
 import {
   type Equation,
   type Expr,
+  E,
+  PI,
   add,
   cos,
   div,
@@ -16,6 +18,7 @@ import {
   ln,
   log,
   mul,
+  mulDot,
   neg,
   num,
   pow,
@@ -30,7 +33,7 @@ import {
 import { type Rng, createRng } from '../random/rng.ts'
 import { rat } from '../rational.ts'
 import type { DerivativeTask } from './derivativeTerms.ts'
-import { type DerivBlock, type DerivEntry, type DerivFnBlock, derivativePlan } from './derivativeRecipes.ts'
+import { type DerivBlock, type DerivEntry, type DerivFnBlock, type DerivTrap, derivativePlan, derivativeTrap } from './derivativeRecipes.ts'
 import type { Level } from './taskNumber.ts'
 
 // Baukasten der Aufgaben zum Ableiten mit Bausteinen (M13 Schritt 4a-1): Zu einer Nummer „kette.3-4711“ wählt
@@ -410,7 +413,7 @@ function sumOf(rng: Rng, blocks: readonly DerivFnBlock[], where: Where, minTerms
 
 // ------------------------------------------------------------------ Baupläne
 
-type Ctx = { readonly rng: Rng; readonly fill: readonly DerivFnBlock[]; readonly level: Level }
+type Ctx = { readonly rng: Rng; readonly fill: readonly DerivFnBlock[]; readonly level: Level; readonly combo: readonly DerivBlock[] }
 
 const fx = (expr: Expr): DerivativeTask => ({ kind: 'function', expr })
 const second = (expr: Expr): DerivativeTask => ({ kind: 'second', expr })
@@ -672,6 +675,82 @@ const BUILDERS: Readonly<Record<string, (c: Ctx) => DerivativeTask>> = {
   'l5-logarithmisch': (c) => fx(frame(c, powerTower(c, linBase(c.rng), chain3(c, c.fill[0], c.fill[1], c.fill[2])))),
   'l5-implizit': (c) => implicitNested(c, 3),
   'l5-zweite': (c) => second(twiceFrame(c, outerOf(c.rng, c.fill[0], outerOf(c.rng, c.fill[1], c.rng.chance(0.5) ? xPow(c.rng.int(2, 3)) : poly(c.rng), true), true))),
+}
+
+// ------------------------------------------------------------------ Fallen wie in der Klausur (M13 Schritt 4a-2)
+
+// Feste Zahlen, die wie Funktionen aussehen (in jeder Klausur als Falle): ln 3, π², e^π, √2, arctan √π …
+const TRAP_CONSTANTS: ReadonlyArray<() => Expr> = [
+  () => ln(num(2)),
+  () => ln(num(3)),
+  () => ln(num(5)),
+  () => ln(PI),
+  () => pow(PI, num(2)),
+  () => pow(PI, num(3)),
+  () => exp(PI),
+  () => exp(num(2)),
+  () => sqrt(num(2)),
+  () => sqrt(num(3)),
+  () => sqrt(PI),
+  () => fn('arctan', sqrt(PI)),
+  () => fn('arctan', num(2)),
+]
+export const trapConstant = (rng: Rng): Expr => rng.pick(TRAP_CONSTANTS)()
+
+const isPlainNumber = (e: Expr) => e.kind === 'num' || (e.kind === 'neg' && e.arg.kind === 'num')
+
+// Summand mit der Konstanten als Faktor: eine Zahl davor wird ersetzt (3x² → π² · x²), ein Minus bleibt. Immer mit Malpunkt,
+// damit die Konstante abgesetzt ist (e^{2} \cdot x statt e^{2}x, \arctan(\sqrt{\pi}) \cdot \cosh x)
+function timesConstant(t: Expr, c: Expr): Expr {
+  if (t.kind === 'neg') return neg(timesConstant(t.arg, c))
+  if (t.kind === 'mul' && t.factors[0].kind === 'num') return mulDot(c, mul(...t.factors.slice(1)))
+  // \frac{6}{x^2} → \frac{\ln 3}{x^2}
+  if (t.kind === 'div' && t.num.kind === 'num') return div(c, t.den)
+  return mulDot(c, t)
+}
+
+// Summand dazu: manchmal mit Zahl davor, manchmal mit Minus
+const trapSummand = (rng: Rng, e: Expr, chance = 0.35): Expr => signed(rng, coef(rng, e, chance), 0.4)
+
+// Die Falle in eine gebaute Aufgabe einbauen; null, wenn es hier nicht geht (dann wird neu gebaut)
+function withTrap(c: Ctx, task: DerivativeTask, trap: DerivTrap): DerivativeTask | null {
+  if (task.kind !== 'function') return null
+  const { rng } = c
+  const terms = task.expr.kind === 'add' ? [...task.expr.terms] : [task.expr]
+  const has = (b: DerivBlock) => c.combo.includes(b)
+  switch (trap) {
+    case 'konstante': {
+      // statt einer reinen Zahl als Summand: …, + ln 3 am Ende
+      const rest = terms.filter((t) => !isPlainNumber(t))
+      return fx(add(...rest, signed(rng, trapConstant(rng), 0.4)))
+    }
+    case 'faktor': {
+      // ein Summand mit x bekommt die Konstante als Faktor; ist die Aufgabe keine Summe, die ganze Aufgabe
+      const candidates = terms.map((t, i) => (contains(t, 'x') ? i : -1)).filter((i) => i >= 0)
+      const i = rng.pick(candidates)
+      terms[i] = timesConstant(terms[i], trapConstant(rng))
+      return fx(add(...terms))
+    }
+    case 'x-hoch-e': {
+      // x^e und x^π (Potenzregel mit festem Exponenten); ohne Potenzen π^x (Exponentialfunktion mit der Basis π)
+      const power = has('potenzen') && (!has('exp') || rng.chance(0.7))
+      const term = power ? pow(x, rng.chance(0.65) ? E : PI) : pow(PI, x)
+      const added = trapSummand(rng, term)
+      return fx(rng.chance(0.5) ? add(added, ...terms) : add(...terms, added))
+    }
+    case 'quadrat': {
+      // sin² x neben sin(x²): beide als Summanden, in zufälliger Reihenfolge
+      const names = [...(has('winkel') ? (['sin', 'cos'] as const) : []), ...(has('hyperbel') ? (['sinh', 'cosh'] as const) : [])]
+      const name = rng.pick(names)
+      const pair = rng.shuffle([pow(fn(name, x), num(2)), fn(name, pow(x, num(2)))]).map((t, k) => (k === 0 ? coef(rng, t, 0.3) : trapSummand(rng, t, 0.3)))
+      return fx(add(...terms, ...pair))
+    }
+    case 'tangens': {
+      // Tangens mit innerer Ableitung (Klammer bei 1 + tan²), ohne Kettenregel tan x
+      const inner = has('kette') ? linInner(rng) : x
+      return fx(add(...terms, trapSummand(rng, fn('tan', inner))))
+    }
+  }
 }
 
 // ------------------------------------------------------------------ Prüfen und bauen
@@ -972,29 +1051,34 @@ function goodImplicit(equation: Equation, level: Level): boolean {
   return slopes.length >= 8 && Math.max(...slopes) - Math.min(...slopes) > 1e-6 * Math.max(1, ...slopes.map(Math.abs))
 }
 
-export type BlockDerivativeTask = { readonly task: DerivativeTask; readonly entry: DerivEntry }
+// trap: Falle der Aufgabe (M13 Schritt 4a-2), null ohne Falle
+export type BlockDerivativeTask = { readonly task: DerivativeTask; readonly entry: DerivEntry; readonly trap: DerivTrap | null }
 
 const MAX_TRIES = 400
 
-// Aufgabe zur Nummer mit Hauptbaustein: Bauplan aus derivativePlan, dann bauen, bis die Prüfung passt (eigener Zufall)
+// Aufgabe zur Nummer mit Hauptbaustein: Bauplan aus derivativePlan, dann bauen, bis die Prüfung passt (eigener Zufall).
+// Die Falle steht vorher fest (derivativeTrap, eigener Zufall); ohne Falle entsteht dieselbe Aufgabe wie vor Schritt 4a-2.
 export function buildBlockDerivative(main: DerivBlock, level: Level, s: number): BlockDerivativeTask {
   const entry = derivativePlan(main, level, s)
   if (!entry) throw new Error(`Kein Bauplan für ${main} in Stufe ${level}`)
-  return { task: buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`)), entry }
+  const trap = derivativeTrap(entry, main, level, s)
+  return { task: buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`), trap), entry, trap }
 }
 
-// Aufgabe zu einem Bauplan mit Belegung (auch für Tests, die jede Belegung bauen)
-export function buildFromEntry(entry: DerivEntry, rng: Rng): DerivativeTask {
+// Aufgabe zu einem Bauplan mit Belegung (auch für Tests, die jede Belegung bauen), wahlweise mit Falle
+export function buildFromEntry(entry: DerivEntry, rng: Rng, trap: DerivTrap | null = null): DerivativeTask {
   const level = entry.recipe.level
   const build = BUILDERS[entry.recipe.id]
-  const ctx: Ctx = { rng, fill: entry.fill, level }
+  const ctx: Ctx = { rng, fill: entry.fill, level, combo: entry.combo }
   let last: DerivativeTask | null = null
   for (let i = 0; i < MAX_TRIES; i++) {
-    const task = build(ctx)
+    const built = build(ctx)
+    const task = trap ? withTrap(ctx, built, trap) : built
+    if (!task) continue
     last = task
     if (isGoodDerivative(task, entry, level, rng)) return task
   }
-  throw new Error(`Keine Aufgabe für ${entry.recipe.id} (${entry.fill.join(', ')}) nach ${MAX_TRIES} Versuchen: ${last ? describe(last) : ''}`)
+  throw new Error(`Keine Aufgabe für ${entry.recipe.id} (${entry.fill.join(', ')}${trap ? `, Falle ${trap}` : ''}) nach ${MAX_TRIES} Versuchen: ${last ? describe(last) : ''}`)
 }
 
 const describe = (task: DerivativeTask) => (task.kind === 'implicit' ? equationToLatex(task.equation) : toLatex(task.expr))

@@ -208,6 +208,53 @@ export function derivativeMains(level: Level, parts?: ReadonlySet<string>): Deri
   return DERIV_BLOCK_IDS.filter((main) => (parts ? parts.has(main) : true) && entriesWith(level, main).some((e) => !parts || e.combo.every((b) => parts.has(b))))
 }
 
+// ------------------------------------------------------------------ Fallen wie in der Klausur (M13 Schritt 4a-2)
+// Ab Stufe 3 bekommt ein fester Anteil der Nummern eine Falle, wie sie in jeder Klausur vorkommt: eine Konstante als
+// Summand (ln 3, π², e^π, arctan √π: Ableitung 0) oder als Faktor (bleibt stehen), x^e bzw. x^π (Potenzregel) oder π^x,
+// sin² x neben sin(x²), der Tangens (Ableitung 1 + tan², Klammer). Gewählt mit eigenem Zufall vor dem Bauen, damit Nummern
+// ohne Falle ihre Aufgabe behalten. Nur bei Aufgaben „Leite ab“ (nicht implizit, nicht die zweite Ableitung).
+
+export type DerivTrap = 'konstante' | 'faktor' | 'x-hoch-e' | 'quadrat' | 'tangens'
+export const DERIV_TRAPS: readonly DerivTrap[] = ['konstante', 'faktor', 'x-hoch-e', 'quadrat', 'tangens']
+
+// Anteil der Nummern mit Falle (Stufe 3 bis 5); in jeder Klausur ist etwa eine von drei Funktionen eine Falle
+export const TRAP_SHARE = 0.35
+// konstante Summanden kommen in jeder Klausur vor, darum am häufigsten
+const TRAP_WEIGHT: Readonly<Record<DerivTrap, number>> = { konstante: 3, faktor: 2, 'x-hoch-e': 2, quadrat: 2, tangens: 1 }
+
+// Fallen, die zu den Bausteinen passen (eine Falle bringt keinen neuen Baustein in die Aufgabe)
+export function trapsFor(combo: readonly DerivBlock[]): DerivTrap[] {
+  const has = (b: DerivBlock) => combo.includes(b)
+  if (has('implizit') || has('zweite')) return []
+  return DERIV_TRAPS.filter((t) => {
+    switch (t) {
+      case 'x-hoch-e':
+        return has('potenzen') || has('exp')
+      case 'quadrat':
+        return has('kette') && has('potenzen') && (has('winkel') || has('hyperbel'))
+      case 'tangens':
+        return has('winkel')
+      default:
+        return true
+    }
+  })
+}
+
+export function derivativeTrap(entry: DerivEntry, main: DerivBlock, level: Level, s: number): DerivTrap | null {
+  if (level < 3) return null
+  const kinds = trapsFor(entry.combo)
+  if (kinds.length === 0) return null
+  const rng = createRng(`ableiten-falle:${main}:${level}:${s}`)
+  if (!rng.chance(TRAP_SHARE)) return null
+  const total = kinds.reduce((sum, k) => sum + TRAP_WEIGHT[k], 0)
+  let r = rng.next() * total
+  for (const k of kinds) {
+    r -= TRAP_WEIGHT[k]
+    if (r < 0) return k
+  }
+  return kinds[kinds.length - 1]
+}
+
 // Gewicht eines Hauptbausteins beim Ziehen: logarithmisch, implizit und zweite Ableitung seltener, sonst kämen sie mit allen
 // Bausteinen zu oft (sie stecken ohnehin auch in Aufgaben der Funktionen)
 export const MAIN_WEIGHT: Readonly<Record<DerivBlock, number>> = {

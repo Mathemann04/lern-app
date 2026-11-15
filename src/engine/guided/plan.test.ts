@@ -9,7 +9,7 @@ import { isStableAt } from '../expr/arbitraries.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { sampleEnvs, samplePoints } from '../expr/sample.ts'
 import { substitute } from '../expr/substitute.ts'
-import { type Equation, type Expr, add, div, eq, exp, fn, ln, mul, neg, num, pow, sin, sqrt, x, y } from '../expr/types.ts'
+import { type Equation, type Expr, E, PI, add, cos, div, eq, exp, fn, ln, mul, mulDot, neg, num, pow, sin, sqrt, tan, x, y } from '../expr/types.ts'
 import { createRng } from '../random/rng.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import { numericImplicitDerivative } from '../check/curve.ts'
@@ -238,16 +238,130 @@ describe('Zweite Ableitung (M13 Schritt 4a-1)', () => {
   })
 })
 
+describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
+  const ids = (step: GuidedStep) => step.choices.filter((c) => !c.correct).map((c) => c.errorRuleId)
+  const allTexts = (plan: GuidedTask) => plan.steps.flatMap(texts)
+
+  it('Konstante als Summand: 0, stehen gelassen oder wie x abgeleitet', () => {
+    const plan = planForExpression(add(mul(x, exp(x)), ln(num(3))), { level: 4, seed: 1 })
+    const step = plan.steps.at(-1)!
+    expect(step.question).toContain('\\ln 3')
+    expect(correctChoice(step).content).toBe('$0$')
+    expect(step.choices.map((c) => c.content).sort()).toEqual(['$0$', '$\\frac{1}{3}$', '$\\ln 3$'])
+    const derived = step.choices.find((c) => c.errorRuleId === 'abl-konstante-abgeleitet')!
+    expect(derived.whyWrong!.detailed).toContain('feste Zahl, etwa $1{,}10$')
+    expect(derived.whyWrong!.detailed).not.toContain(FALLBACK_MARKER)
+    for (const text of allTexts(plan)) expectRenderable(text, 'ln 3')
+  })
+
+  it('e^π als Summand: stehen gelassen ist etwas anderes als wie x abgeleitet', () => {
+    const step = planForExpression(add(sin(x), exp(PI)), { level: 3, seed: 2 }).steps.at(-1)!
+    expect(step.choices.map((c) => c.content).sort()).toEqual(['$0$', '$\\pi e^{\\pi - 1}$', '$e^{\\pi}$'])
+  })
+
+  it('Konstante als Faktor: die Frage nennt sie nicht, eine falsche Antwort leitet sie wie x ab', () => {
+    const f = mulDot(pow(PI, num(2)), mul(x, exp(x)))
+    for (let seed = 1; seed <= 5; seed++) {
+      const plan = planForExpression(f, { level: 3, seed })
+      expect(plan.steps.map((st) => st.title)).toEqual(['Regel wählen', 'Ersten Faktor ableiten', 'Zweiten Faktor ableiten', 'Einsetzen'])
+      const assemble = plan.steps[3]
+      expect(assemble.question).not.toContain('\\pi')
+      expect(correctChoice(assemble).content).toContain('\\pi^{2}')
+      expect(ids(assemble)).toContain('abl-konstanter-faktor-abgeleitet')
+      const wrong = assemble.choices.find((c) => c.errorRuleId === 'abl-konstanter-faktor-abgeleitet')!
+      expect(wrong.content).toContain('2\\pi')
+      expect(wrong.whyWrong!.detailed).toContain('Faktorregel')
+      // falsch heißt deutlich verschieden von der Ableitung
+      const points = samplePoints([f], createRng('faktor'), 20)
+      expect(compareValues(correctChoice(assemble).expr!, wrong.expr!, points).differing).toBeGreaterThan(10)
+      expect(plan.steps[0].explanation.detailed).toContain('feste Zahl')
+    }
+  })
+
+  it('Konstante als Faktor eines Summanden: der Fehler steht beim Summanden', () => {
+    const plan = planForExpression(add(pow(x, num(3)), mulDot(ln(num(5)), cos(x))), { level: 3, seed: 1 })
+    const step = plan.steps.at(-1)!
+    expect(ids(step)).toContain('abl-konstanter-faktor-abgeleitet')
+    expect(step.explanation.detailed).toContain('feste Zahl, etwa $1{,}61$')
+  })
+
+  it('x^e und x^π: Potenzregel, mit den typischen Verwechslungen', () => {
+    const plan = planForExpression(add(pow(x, E), sin(x)), { level: 3, seed: 1 })
+    const step = plan.steps[1]
+    expect(correctChoice(step).content).toBe('$ex^{e - 1}$')
+    expect(ids(step)).toHaveLength(3)
+    expect(ids(step)).toEqual(expect.arrayContaining(['abl-potenz-wie-exponentialfunktion', 'abl-x-hoch-e-wie-e-funktion']))
+    expect(ids(step).filter((id) => id?.startsWith('power-exponent-not-'))).toHaveLength(1)
+    expect(step.explanation.detailed).toContain('feste Zahl, etwa $2{,}72$')
+    const pi = planForExpression(add(pow(x, PI), sin(x)), { level: 3, seed: 1 }).steps[1]
+    expect(ids(pi).sort()).toEqual(['abl-potenz-wie-exponentialfunktion', 'power-exponent-not-multiplied', 'power-exponent-not-reduced'])
+    for (const text of [...texts(step), ...texts(pi)]) expectRenderable(text, 'x^e')
+  })
+
+  it('sin² x neben sin(x²): je die Verwechslung mit der anderen Schreibweise', () => {
+    const plan = planForExpression(add(pow(sin(x), num(2)), sin(pow(x, num(2)))), { level: 3, seed: 1 })
+    expect(ids(plan.steps[1])).toContain('notation-power-on-name')
+    expect(ids(plan.steps[2])).toContain('abl-quadrat-im-argument')
+    const misread = plan.steps[2].choices.find((c) => c.errorRuleId === 'abl-quadrat-im-argument')!
+    expect(misread.content).toBe('$2\\sin x \\cdot \\cos x$')
+    expect(misread.whyWrong!.detailed).toContain('Schreibweise')
+  })
+
+  it('Tangens: Klammer bei 1 + tan² und das Minus wie bei tanh', () => {
+    const step = planForExpression(add(x, mul(num(3), tan(mul(num(3), x)))), { level: 3, seed: 1 }).steps.at(-1)!
+    expect(ids(step)).toContain('abl-tan-klammer')
+    const bracket = step.choices.find((c) => c.errorRuleId === 'abl-tan-klammer')!
+    expect(bracket.whyWrong!.detailed).toContain('Klammer')
+    expect(derive(tan(x)).rule).toBe('tan')
+  })
+
+  it('Regelwahl bei einer Summe: Regeln, die erst für einen Summanden kommen', () => {
+    const rule = planForExpression(add(mul(x, exp(x)), ln(num(3))), { level: 4, seed: 1 }).steps[0]
+    const product = rule.choices.find((c) => c.content === 'Produktregel')!
+    expect(product.correct).toBe(false)
+    expect(product.whyWrong!.detailed).toContain('erst später: für $xe^{x}$')
+    expect(rule.choices.length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('Bessere falsche Antworten in den Rechenschritten (M13 Schritt 4a-2)', () => {
+  const RARE = ['power-exponent-not-reduced', 'constant-summand-kept', 'exp-power-rule', 'exp-base-power-rule', 'chain-outer-wrong-argument', 'chain-inner-derivative-substituted', 'chain-times-inner-function']
+
+  it('Fehler im Handwerkszeug ((x)\' = x, (x + 4)\' = 5) nur, wenn der Schritt selbst danach fragt', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const plan = planForExpression(add(mul(add(x, num(4)), pow(num(2), x)), sin(x)), { level: 3, seed })
+      const summand = plan.steps[1]
+      expect(summand.question).toContain('(x + 4) \\cdot 2^{x}')
+      for (const c of summand.choices) expect(['constant-summand-kept', 'power-exponent-not-reduced'], `${seed}: ${c.content}`).not.toContain(c.errorRuleId)
+    }
+    // fragt der Schritt nach x − 9, sind es genau diese Fehler
+    const quotient = planForExpression(div(add(x, num(-9)), exp(x)), { level: 3, seed: 1 })
+    expect(quotient.steps[1].choices.filter((c) => !c.correct).map((c) => c.errorRuleId).sort()).toEqual(['constant-summand-kept', 'power-exponent-not-reduced'])
+  })
+
+  it('seltene Fehler nur, wenn es nicht genug typische gibt', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const plan = planForExpression(add(mul(add(mul(num(5), x), num(-8)), cos(ln(mul(num(2), x)))), x), { level: 4, seed })
+      for (const c of plan.steps[1].choices) expect(RARE, `${seed}: ${c.content}`).not.toContain(c.errorRuleId)
+      // innere Ableitung vergessen ist der häufigste Fehler und fehlt nie
+      expect(plan.steps[1].choices.map((c) => c.errorRuleId)).toContain('chain-inner-forgotten')
+    }
+  })
+})
+
 describe('Stufe 4: gröberer Rechenweg', () => {
   it('fragt bei der Kettenregel nur die innere Ableitung einzeln ab', () => {
     const task = fn('tan', add(pow(x, num(2)), num(1)))
     const plan = planForExpression(task, { level: 4, seed: 1 })
     expect(plan.steps.map((s) => s.title)).toEqual(['Regel wählen', 'Innere Ableitung', 'Zusammensetzen'])
     expect(plan.steps[2].question).toContain('Die äußere Funktion ist $\\tan u$')
-    // Fehler der äußeren Ableitung erscheinen jetzt beim Zusammensetzen
+    // Fehler der äußeren Ableitung erscheinen jetzt beim Zusammensetzen (seit M13 Schritt 4a-2 auch 1 - tan² wie bei tanh)
     const ids = Array.from({ length: 20 }, (_, i) => planForExpression(task, { level: 4, seed: i + 1 }))
       .flatMap((p) => p.steps[2].choices.map((c) => c.errorRuleId))
     expect(ids).toContain('tan-sin-cos-swapped')
+    expect(ids).toContain('abl-tan-wie-tanh')
+    // die Klammer bei 1 + tan² ist eine Falle der Klausur und kommt immer
+    expect(ids.filter((id) => id === 'abl-tan-klammer')).toHaveLength(20)
   })
 
   it('bietet beim Bruch Regeln an, die erst später drankommen, und die Faktorregel (M13 Schritt 4a-1)', () => {

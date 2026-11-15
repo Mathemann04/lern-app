@@ -1,5 +1,5 @@
 import { type Derivation, PLACEHOLDER, allNodes, derive } from '../derive/derive.ts'
-import { type WrongAnswer, wrongAnswers } from '../derive/errorRules.ts'
+import { type WrongAnswer, constantAsVariable, constantMistakes, symbolicExponent, wrongAnswers } from '../derive/errorRules.ts'
 import {
   DEPENDENT,
   type ImplicitDerivation,
@@ -152,9 +152,15 @@ export function planForExpression(f: Expr, ref: TaskRef, focus?: string): Guided
   }
 }
 
+// Fester Faktor, der wie eine Funktion aussieht (ln 3, π², e^π; Falle der Klausur, M13 Schritt 4a-2): Die Fragen nennen ihn
+// nicht, sonst verrieten sie, dass er stehen bleibt; die Antworten enthalten ihn, eine falsche leitet ihn wie x ab
+export const isTrapFactor = (f: Derivation) => f.rule === 'constantFactor' && !f.parts.divisor && constantAsVariable(f.parts.factor!) !== null
+
 // Die Schritte nach der Regelwahl, je Hauptregel
 function partSteps(root: Derivation, coarse: boolean): Array<(ctx: StepContext) => GuidedStep> {
-  const { factors, core } = splitFactors(root)
+  const { factors: allFactors, core } = splitFactors(root)
+  // in den Fragen nur die Faktoren, die keine Falle sind
+  const factors = allFactors.filter((f) => !isTrapFactor(f))
 
   if (root.rule === 'sum') {
     return root.children.map((child, i) => (ctx: StepContext) =>
@@ -201,7 +207,7 @@ function partSteps(root: Derivation, coarse: boolean): Array<(ctx: StepContext) 
         ctx,
       )
     // Mit einem Faktor davor wäre ln f eine Summe; dann gleich mit v · ln u weiter
-    return factors.length > 0 ? [derivedRight, assemble] : [(ctx) => logarithmStep(core, ctx), derivedRight, assemble]
+    return allFactors.length > 0 ? [derivedRight, assemble] : [(ctx) => logarithmStep(core, ctx), derivedRight, assemble]
   }
 
   if (core.rule === 'chain') {
@@ -300,6 +306,19 @@ function ruleStep(root: Derivation, rng: Rng): GuidedStep | null {
       const r = fillers.shift()!
       wrong.push(plain(r, explainWrongRuleChoice(r, correct, root)))
     }
+  } else if (correct === 'sum') {
+    // Summe (seit M13 Schritt 4a-2, mit den Fallen öfter): zuerst Regeln, die erst für einen Summanden drankommen, dann
+    // Regeln, die nirgends vorkommen; wie bisher höchstens drei
+    wrong = laterRules(root, core).slice(0, MAX_WRONG_CHOICES)
+    const taken = new Set(wrong.map((c) => c.rule))
+    const fillers = rng.shuffle(RULE_OPTIONS.filter((r) => unrelated(r) && !taken.has(r)))
+    while (wrong.length < MAX_WRONG_CHOICES && fillers.length > 0) {
+      const r = fillers.shift()!
+      wrong.push(plain(r, explainWrongRuleChoice(r, correct, root)))
+    }
+    if (wrong.length < 2 && !used.has(EXTRA_RULE_OPTION) && !equivalent.has(EXTRA_RULE_OPTION)) {
+      wrong.push(plain(EXTRA_RULE_OPTION, explainWrongRuleChoice(EXTRA_RULE_OPTION, correct, root)))
+    }
   } else {
     // Falsche Optionen nur aus Regeln, die im ganzen Rechenweg nirgends gebraucht werden
     const options: RuleOption[] = RULE_OPTIONS.filter(unrelated)
@@ -355,12 +374,7 @@ function typicalMixups(root: Derivation, core: Derivation): Choice[] {
   }
   // Regeln, die erst später drankommen (für einen Teil des Terms, wie er in der Aufgabe steht)
   const equivalent = new Set(equivalentRules(core))
-  for (const node of visibleNodes(root)) {
-    const rule = node.rule
-    if (node === core || node.variable !== root.variable || rule === correct || equivalent.has(rule) || has(rule)) continue
-    if (!(RULE_OPTIONS as readonly RuleId[]).includes(rule)) continue
-    out.push(wrongChoice(rule, RULES[rule].name, tex(RULES[rule].formula), explainLaterRule(rule as RuleOption, correct, node.input)))
-  }
+  for (const later of laterRules(root, core)) if (!has(later.rule!) && !equivalent.has(later.rule!)) out.push(later)
   const used = new Set(allNodes(root).map((n) => n.rule))
   // Faktorregel als Verwechslung nur ohne festen Faktor davor (bei 3x² sin x regelt sie die 3, das verwirrte)
   if (correct !== 'chain' && root === core) {
@@ -368,6 +382,27 @@ function typicalMixups(root: Derivation, core: Derivation): Choice[] {
   }
   if (correct === 'product' && !used.has('chain') && !has('chain') && !equivalent.has('chain')) {
     out.push(wrongChoice('chain', RULES.chain.name, tex(RULES.chain.formula), explainChainMisread(core.parts.u!, core.parts.v!)))
+  }
+  return out
+}
+
+// Regeln, die im Term auch vorkommen, aber erst später (für einen Teil, wie er in der Aufgabe steht), je Regel einmal
+function laterRules(root: Derivation, core: Derivation): Choice[] {
+  const out: Choice[] = []
+  const correct = core.rule
+  const equivalent = new Set(equivalentRules(core))
+  for (const node of visibleNodes(root)) {
+    const rule = node.rule
+    if (node === core || node.variable !== root.variable || rule === correct || equivalent.has(rule) || out.some((c) => c.rule === rule)) continue
+    if (!(RULE_OPTIONS as readonly RuleId[]).includes(rule)) continue
+    out.push({
+      id: `regel-${rule}`,
+      content: RULES[rule].name,
+      caption: tex(RULES[rule].formula),
+      correct: false,
+      rule,
+      whyWrong: explainLaterRule(rule as RuleOption, correct, node.input),
+    })
   }
   return out
 }
@@ -393,13 +428,83 @@ function typicalWrong(expr: Expr, derivation: Derivation, keep: (answer: WrongAn
   return near.length >= 20 ? wrongAnswers(expr, derivation, near).filter(keep) : usual
 }
 
-// Wählt bis zu MAX_WRONG_CHOICES falsche Antworten, möglichst aus verschiedenen Fehlerregeln
-function pickWrong<T extends { readonly answer: WrongAnswer }>(candidates: readonly T[], rng: Rng, focus?: string): T[] {
+// --- Bessere falsche Antworten (M13 Schritt 4a-2): Jede falsche Antwort kommt aus einem typischen Fehler, der genau an
+// dieser Stelle passieren kann. Fehler im Handwerkszeug ((x)' = x, (x + 4)' = 5 tief in einem Produkt) zählen nur, wenn der
+// Schritt selbst danach fragt; Fehler, die in Klausuren oft vorkommen, gehen vor, seltene füllen nur auf.
+
+// Wie typisch ein Fehler ist: 3 sehr oft (innere Ableitung vergessen, Vorzeichen im Zähler der Quotientenregel, Sinus und
+// Kosinus, Schreibweise sin² x, die Fallen der Klausur „abl-“), 1 selten oder sofort als falsch zu erkennen (Exponent nicht
+// verringert, Konstante bleibt stehen, Potenzregel bei e hoch, äußere Ableitung an der falschen Stelle, innere Ableitung
+// eingesetzt, mit der inneren Funktion malgenommen), sonst 2
+const VERY_TYPICAL = new Set(['chain-inner-forgotten', 'quotient-numerator-swapped', 'sin-sign', 'cos-sign', 'notation-power-on-name'])
+const RARE = new Set([
+  'power-exponent-not-reduced',
+  'constant-summand-kept',
+  'exp-power-rule',
+  'exp-base-power-rule',
+  'chain-outer-wrong-argument',
+  'chain-inner-derivative-substituted',
+  'chain-times-inner-function',
+])
+
+export function typicality(answer: WrongAnswer): number {
+  const id = answer.errorRule.id
+  // beim Tangens ist das Minus wie bei tanh eine Verwechslung wie andere auch
+  if (id === 'abl-tan-wie-tanh') return 2
+  if (id.startsWith('abl-') || VERY_TYPICAL.has(id)) return 3
+  // bei x^e liegt e · x^e nahe (Falle der Klausur)
+  if (id === 'power-exponent-not-reduced' && symbolicExponent(answer.node)) return 2
+  // bei einer Wurzel (Exponent ½) ergibt „1 nur vom Zähler abgezogen“ eine Zahl ohne Wurzel: fällt sofort auf
+  if (id === 'power-fraction-numerator-only') {
+    const n = answer.node.parts.exponent ? asRational(answer.node.parts.exponent) : null
+    return n && n.n === 1n ? 1 : 2
+  }
+  return RARE.has(id) ? 1 : 2
+}
+
+// Ist der Teilterm Handwerkszeug, also linear wie x, 3x, 3x − 1 oder 5 − x?
+function isLinearIn(e: Expr, v: string): boolean {
+  switch (e.kind) {
+    case 'var':
+      return e.name === v
+    case 'num':
+      return true
+    case 'neg':
+      return isLinearIn(e.arg, v)
+    case 'add':
+      return e.terms.every((t) => isLinearIn(t, v))
+    case 'mul':
+      return e.factors.filter((f) => contains(f, v)).length <= 1 && e.factors.every((f) => (contains(f, v) ? isLinearIn(f, v) : asRational(f) !== null))
+    default:
+      return false
+  }
+}
+export const isHandwork = (node: Derivation) => contains(node.input, node.variable) && isLinearIn(node.input, node.variable)
+
+// Fehler, die an dieser Stelle passieren können: ohne die im Handwerkszeug, außer der Schritt fragt selbst danach (oder
+// sonst bliebe nichts übrig)
+function atThisPlace(answers: readonly WrongAnswer[], step: Derivation): WrongAnswer[] {
+  if (isHandwork(step)) return [...answers]
+  const kept = answers.filter((a) => !isHandwork(a.node))
+  return kept.length > 0 ? kept : [...answers]
+}
+
+// Wählt bis zu MAX_WRONG_CHOICES falsche Antworten, möglichst aus verschiedenen Fehlerregeln. Mit Gewicht (typicality):
+// erst die typischen (Gewicht 2 und 3, die mit 3 zuerst), verschiedene Fehler vor demselben Fehler an anderer Stelle, die
+// seltenen nur zum Auffüllen
+function pickWrong<T extends { readonly answer: WrongAnswer }>(candidates: readonly T[], rng: Rng, focus?: string, weighted = false): T[] {
   const byRule = new Map<string, T>()
   for (const c of candidates) if (!byRule.has(c.answer.errorRule.id)) byRule.set(c.answer.errorRule.id, c)
   const distinct = rng.shuffle([...byRule.values()])
   const rest = rng.shuffle(candidates.filter((c) => !distinct.includes(c)))
-  const ordered = [...distinct, ...rest]
+  let ordered = [...distinct, ...rest]
+  if (weighted) {
+    const ranked = ordered.map((c, i) => {
+      const w = typicality(c.answer)
+      return { c, i, w, group: (w >= 2 ? 0 : 2) + (distinct.includes(c) ? 0 : 1) }
+    })
+    ordered = ranked.sort((a, b) => a.group - b.group || b.w - a.w || a.i - b.i).map((r) => r.c)
+  }
   // Gezieltes Üben: Der gesuchte Fehler kommt sicher mit (gleiche Zufallszüge, nur umsortiert)
   const focused = ordered.findIndex((c) => c.answer.errorRule.id === focus)
   if (focused > 0) ordered.unshift(...ordered.splice(focused, 1))
@@ -427,6 +532,8 @@ function derivativeStep(node: Derivation, { title, question, name, resultOnly }:
   const correct: Choice = { id: 'richtig', content: m(local.result), correct: true, expr: local.result }
   let wrongChoices: Choice[]
   if (local.rule === 'constant') {
+    // stehen gelassen, und bei einer Konstanten wie ln 3 auch wie x abgeleitet: (ln 3)' = 1/3 (M13 Schritt 4a-2)
+    const derived = constantMistakes(local)
     wrongChoices = [
       {
         id: 'falsch-1',
@@ -436,10 +543,19 @@ function derivativeStep(node: Derivation, { title, question, name, resultOnly }:
         errorRuleId: 'constant-summand-kept',
         whyWrong: explainConstantKept(node.input),
       },
+      ...derived.map((answer) => ({
+        id: 'falsch-2',
+        content: m(answer.result),
+        correct: false,
+        expr: answer.result,
+        errorRuleId: answer.errorRule.id,
+        whyWrong: explainError(answer),
+      })),
     ]
   } else {
-    const candidates = (local.dependent ? wrongAnswers(node.input, local) : typicalWrong(node.input, local)).map((answer) => ({ answer }))
-    wrongChoices = pickWrong(candidates, rng, focus).map(({ answer }, i) => ({
+    const all = local.dependent ? wrongAnswers(node.input, local) : typicalWrong(node.input, local)
+    const candidates = (local.dependent ? all : atThisPlace(all, local)).map((answer) => ({ answer }))
+    wrongChoices = pickWrong(candidates, rng, focus, !local.dependent).map(({ answer }, i) => ({
       id: `falsch-${i + 1}`,
       content: m(answer.result),
       correct: false,
@@ -522,12 +638,16 @@ const isWithin = (node: Derivation, path: readonly number[]) => path.every((i, k
 // Formel vor dem Zusammenfassen; die falschen entstehen aus Fehlern an genau dieser Regel.
 // withOuter: Bei der Kettenregel zählen auch Fehler beim Ableiten der äußeren Funktion
 // (wenn die äußere Ableitung nicht vorher einzeln gefragt wurde).
+// Fehler an einem festen Faktor vor der Hauptregel, die beim Einsetzen passieren: vergessen, und seit M13 Schritt 4a-2 eine
+// Konstante wie ln 3 wie x abgeleitet (Produktregel mit (ln 3)' = 1/3)
+const FACTOR_ERRORS = new Set(['factor-forgotten', 'abl-konstanter-faktor-abgeleitet'])
+
 function assembleStep(root: Derivation, title: string, question: string, { rng, focus }: StepContext, withOuter = false): GuidedStep {
   const { factors, core } = splitFactors(root)
   const formula = withFactors(factors, core.formula)
   const outerPath = [...core.path, 0]
   const fits = (answer: WrongAnswer) =>
-    answer.node === core || (withOuter && core.rule === 'chain' && isWithin(answer.node, outerPath)) || (factors.includes(answer.node) && answer.errorRule.id === 'factor-forgotten')
+    answer.node === core || (withOuter && core.rule === 'chain' && isWithin(answer.node, outerPath)) || (factors.includes(answer.node) && FACTOR_ERRORS.has(answer.errorRule.id))
   const candidates = typicalWrong(root.input, root, fits).flatMap((answer) => {
     if (answer.node === core || (withOuter && core.rule === 'chain' && isWithin(answer.node, outerPath))) {
       return [{ answer, formula: withFactors(factors, nodeAt(answer.derivation, core.path).formula) }]
@@ -535,10 +655,18 @@ function assembleStep(root: Derivation, title: string, question: string, { rng, 
     if (factors.includes(answer.node) && answer.errorRule.id === 'factor-forgotten') {
       return [{ answer, formula: withFactors(factors.filter((f) => f !== answer.node), core.formula) }]
     }
+    if (factors.includes(answer.node) && answer.errorRule.id === 'abl-konstanter-faktor-abgeleitet') {
+      // c · (Formel) wird zu c' · Rest + c · (Formel), mit c' wie für x abgeleitet; die Faktoren davor bleiben
+      const k = factors.indexOf(answer.node)
+      const { factor, rest } = answer.node.parts
+      const inner = withFactors(factors.slice(k + 1), core.formula)
+      const wrong = add(mulDot(constantAsVariable(factor!)!, rest!), mulDot(factor!, inner))
+      return [{ answer, formula: withFactors(factors.slice(0, k), wrong) }]
+    }
     return []
   })
   const correct: Choice = { id: 'richtig', content: m(formula), correct: true, expr: formula }
-  const wrongChoices = pickWrong(candidates, rng, focus).map(({ answer, formula: wrongFormula }, i) => ({
+  const wrongChoices = pickWrong(candidates, rng, focus, true).map(({ answer, formula: wrongFormula }, i) => ({
     id: `falsch-${i + 1}`,
     content: m(wrongFormula),
     correct: false,

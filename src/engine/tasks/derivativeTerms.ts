@@ -588,8 +588,9 @@ function blockTask(ref: TaskRef, block: DerivBlock, s: number): GeneratedTask {
   const key = `${ref.level}:${ref.seed}`
   const hit = cache.get(key)
   if (hit) return hit
-  const { task, entry } = buildBlockDerivative(block, ref.level, s)
-  const generated: GeneratedTask = { ref, template: { id: entry.recipe.id, level: ref.level, label: `Bauplan ${entry.recipe.id} (${entry.fill.join(', ') || 'ohne Funktion'})` }, task }
+  const { task, entry, trap } = buildBlockDerivative(block, ref.level, s)
+  const label = `Bauplan ${entry.recipe.id} (${entry.fill.join(', ') || 'ohne Funktion'})${trap ? `, Falle ${trap}` : ''}`
+  const generated: GeneratedTask = { ref, template: { id: entry.recipe.id, level: ref.level, label }, task }
   if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!)
   cache.set(key, generated)
   return generated

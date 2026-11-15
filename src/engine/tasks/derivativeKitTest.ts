@@ -5,6 +5,8 @@ import { checkAnswer, prepareSecondCheck } from '../check/answer.ts'
 import { numericImplicitDerivative } from '../check/curve.ts'
 import { compareValues, numericDerivative } from '../check/numeric.ts'
 import { derive, allNodes } from '../derive/derive.ts'
+import { constantAsVariable, symbolicExponent } from '../derive/errorRules.ts'
+import { key } from '../expr/compare.ts'
 import { deriveImplicit, implicitCurvePoints, implicitResult } from '../derive/implicit.ts'
 import { cardById, cardForRule } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
@@ -16,14 +18,14 @@ import { latexProblem } from '../expr/latexChecks.ts'
 import { equationToLatex, toLatex } from '../expr/print.ts'
 import { samplePoints } from '../expr/sample.ts'
 import { substitute } from '../expr/substitute.ts'
-import { type Expr, x } from '../expr/types.ts'
+import { type Expr, fn, num, pow, x } from '../expr/types.ts'
 import { planGuidedTask } from '../guided/plan.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { createRng } from '../random/rng.ts'
 import { prepareDerivativeFree } from '../check/derivativeFree.ts'
 import { buildBlockDerivative, buildFromEntry, derivativeProfile, levelOfProfile } from './derivativeKit.ts'
-import { DERIV_BLOCK_IDS, derivEntries } from './derivativeRecipes.ts'
+import { DERIV_BLOCK_IDS, DERIV_TRAPS, type DerivTrap, derivEntries, derivativePlan, derivativeTrap, trapsFor } from './derivativeRecipes.ts'
 import type { DerivativeTask } from './derivativeTerms.ts'
 import { type Level, blockSeed, formatTaskNumber } from './taskNumber.ts'
 import { formOfLatex, varietyStats } from './variety.ts'
@@ -144,6 +146,43 @@ function checkStep(step: GuidedStep, implicit: boolean, context: string) {
   }
 }
 
+// Steckt die Falle sichtbar in der Aufgabe (M13 Schritt 4a-2)?
+function trapVisible(task: DerivativeTask, trap: DerivTrap): boolean {
+  if (task.kind !== 'function') return false
+  const terms = task.expr.kind === 'add' ? task.expr.terms : [task.expr]
+  const nodes = allNodes(derive(task.expr))
+  // Summand ohne Minus und Zahl davor: −6\cos(x^2) → \cos(x^2)
+  const has = (e: Expr) =>
+    terms.some((t) => {
+      const u = t.kind === 'neg' ? t.arg : t
+      return key(u) === key(e) || (u.kind === 'mul' && u.factors.some((f) => key(f) === key(e)))
+    })
+  switch (trap) {
+    case 'konstante':
+      return terms.some((t) => constantAsVariable(t) !== null)
+    case 'faktor':
+      return nodes.some((n) => n.rule === 'constantFactor' && !n.parts.divisor && constantAsVariable(n.parts.factor!) !== null)
+    case 'x-hoch-e':
+      return nodes.some((n) => (n.rule === 'power' && symbolicExponent(n) !== null) || (n.rule === 'expBase' && n.parts.base?.kind === 'const'))
+    case 'quadrat':
+      return (['sin', 'cos', 'sinh', 'cosh'] as const).some((name) => has(pow(fn(name, x), num(2))) && has(fn(name, pow(x, num(2)))))
+    case 'tangens':
+      return nodes.some((n) => n.input.kind === 'fn' && n.input.name === 'tan')
+  }
+}
+
+// Nummern mit dieser Falle, ohne die Aufgaben zu bauen
+function numbersWithTrap(level: Level, trap: DerivTrap, count: number) {
+  const found: Array<{ main: (typeof DERIV_BLOCK_IDS)[number]; s: number }> = []
+  for (let s = 1; s <= 3000 && found.length < count; s++) {
+    for (const main of DERIV_BLOCK_IDS) {
+      const entry = derivativePlan(main, level, s)
+      if (entry && derivativeTrap(entry, main, level, s) === trap && found.length < count) found.push({ main, s })
+    }
+  }
+  return found
+}
+
 export function derivativeKitTests(level: Level) {
   const entries = derivEntries(level)
 
@@ -156,6 +195,62 @@ export function derivativeKitTests(level: Level) {
         expect([...profile.blocks].sort(), context).toEqual([...entry.combo].sort())
         expect(levelOfProfile(profile), context).toBe(level)
         checkTask(task, context)
+      }
+    }
+  })
+
+  // Fallen wie in der Klausur (M13 Schritt 4a-2): jede Belegung mit jeder passenden Falle baubar, mit denselben Bausteinen und
+  // derselben Stufe, die Falle steht sichtbar in der Aufgabe; jede dritte zusätzlich mit Gegenprobe
+  it.runIf(level >= 3)('baut jede Belegung mit jeder passenden Falle, Falle sichtbar, Bausteine und Stufe wie ohne', () => {
+    let built = 0
+    for (const [i, entry] of entries.entries()) {
+      for (const trap of trapsFor(entry.combo)) {
+        const context = `${entry.recipe.id} (${entry.fill.join(', ')}), Falle ${trap}`
+        const task = buildFromEntry(entry, createRng(`falle-test:${level}:${i}:${trap}`), trap)
+        expect(trapVisible(task, trap), `${context}: ${latexOf(task)}`).toBe(true)
+        const profile = derivativeProfile(task)
+        expect([...profile.blocks].sort(), context).toEqual([...entry.combo].sort())
+        expect(levelOfProfile(profile), context).toBe(level)
+        if (built++ % 3 === 0) checkTask(task, context)
+      }
+    }
+    expect(built).toBeGreaterThan(100)
+  })
+
+  it.runIf(level >= 3)('führt geführt und frei durch Aufgaben mit jeder Falle', () => {
+    for (const trap of DERIV_TRAPS) {
+      for (const { main, s } of numbersWithTrap(level, trap, 3)) {
+        const ref = { level, seed: blockSeed(main, s) }
+        const number = formatTaskNumber(ref)
+        const { task, trap: built } = buildBlockDerivative(main, level, s)
+        expect(built, number).toBe(trap)
+        expect(trapVisible(task, trap), `${number}: ${latexOf(task)}`).toBe(true)
+        const plan = planGuidedTask(ref)
+        for (const step of plan.steps) checkStep(step, false, `${number} ${step.title}`)
+        const free = prepareDerivativeFree(ref)
+        expect(free.check(toLatex(plan.result!)).kind, number).toBe('correct')
+      }
+    }
+  })
+
+  it.runIf(level >= 3)('gibt etwa jeder dritten Aufgabe eine Falle, Nummern ohne Falle bauen dieselbe Aufgabe wie ohne Fallen', () => {
+    let traps = 0
+    let tasks = 0
+    for (const main of DERIV_BLOCK_IDS) {
+      for (let s = 1; s <= 300; s++) {
+        const entry = derivativePlan(main, level, s)!
+        if (trapsFor(entry.combo).length === 0) continue
+        tasks++
+        if (derivativeTrap(entry, main, level, s)) traps++
+      }
+    }
+    expect(traps / tasks).toBeGreaterThan(0.3)
+    expect(traps / tasks).toBeLessThan(0.4)
+    for (const main of ['kette', 'produkt', 'winkel'] as const) {
+      for (let s = 1; s <= 8; s++) {
+        const { task, entry, trap } = buildBlockDerivative(main, level, s)
+        if (trap) continue
+        expect(latexOf(task)).toBe(latexOf(buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`))))
       }
     }
   })
