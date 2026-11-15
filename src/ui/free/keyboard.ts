@@ -169,6 +169,15 @@ export const VECTOR_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
   flowKeys([[{ label: ',', key: ',' }, ROOT], BRACKETS, [{ latex: '#@^{2}' }]]),
 )
 
+// --- Grenzwerte (M13 Schritt 3a) ---
+
+// Grenzwert eintippen: Zahlen, Brüche, Wurzel, π, e hoch, ln, unendlich
+export const LIMIT_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
+  'grenzwerte',
+  'Grenzwerte',
+  flowKeys([[{ latex: '\\infty' }, { latex: '\\pi' }], [{ latex: 'e^{#?}' }, fnKey('ln')], [ROOT], BRACKETS]),
+)
+
 // Seiten der Tastatur je Thema
 export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
   switch (spec.kind) {
@@ -182,5 +191,7 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
     }
     case 'vector':
       return [VECTOR_KEYBOARD]
+    case 'limit':
+      return [LIMIT_KEYBOARD]
   }
 }

@@ -1,7 +1,7 @@
 import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
-import { DERIVATIVES, FRACTIONS, LINES, MATRICES, REARRANGE, VECTORS, isChemCourse } from './catalog.ts'
+import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, REARRANGE, VECTORS, isChemCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -87,6 +87,17 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.vectorForm,
       nextSeed: (level, _shown, parts) => engine.nextMatrixSeed(level, parts),
       exampleLatex: engine.vectorExampleLatex,
+    }
+  },
+  // Grenzwerte (M13 Schritt 3a): eigene Engine (engine/analysis/)
+  [LIMITS]: async () => {
+    const engine = await import('../engine/analysis/limitEngine.ts')
+    return {
+      planGuidedTask: (ref) => engine.planLimitTask(ref),
+      prepareFree: engine.prepareLimitFree,
+      formOf: engine.limitForm,
+      nextSeed: (level, _shown, parts) => engine.nextLimitSeed(level, parts),
+      exampleLatex: engine.limitExampleLatex,
     }
   },
 }

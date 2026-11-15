@@ -87,6 +87,16 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       {[18, 24, 30].flatMap((y) => [18, 24, 30].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.9" className={y === 18 || x === 30 ? 'fill-tone-800' : 'fill-tone-500'} />))}
     </>
   ),
+  // Grenzwerte (M13 Schritt 3a): Kurve läuft auf ein Loch zu, gestrichelt zur Achse
+  limit: () => (
+    <>
+      <Card />
+      <path d="M9 35C16 33 20 29 23.5 23" className="stroke-tone-700" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path d="M30.5 16.5C33 14.5 36 13 40 12.5" className="stroke-tone-700" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path d="M27 24V38" className="stroke-tone-400" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 3.5" />
+      <circle cx="27" cy="19.5" r="3.4" className="fill-tone-100 stroke-tone-800" strokeWidth="2.2" />
+    </>
+  ),
   // Potenzen, Wurzeln, Logarithmen: Quadrate, die immer größer werden
   powers: () => (
     <>

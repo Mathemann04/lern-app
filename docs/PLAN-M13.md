@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a, 1b und 1c fertig (15.11.2026), als Nächstes Schritt 2.
+bestanden ab 40 Punkten). Schritt 1a bis 2 und 3a fertig (15.11.2026), als Nächstes Schritt 3b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -273,8 +273,11 @@ Pull Request.
    „Das solltest du üben“, Wiederholung und Verlauf. Danach ist der Klausurmodus für die Hälfte der Punkte fertig.
    **Fertig** (15.11.2026): genau 50 Punkte; Wiederholung als ganze Klausuraufgabe mit neuen Zahlen (die Teile bauen auf
    denselben Daten auf), am nächsten Tag, wenn unter 80 % der Punkte; Einzelheiten in docs/ENTSCHEIDUNGEN.md.
-3. **Graphen und „Grenzwerte“:** Zeichen-Grundlage für Graphen (`FunctionGraph`), Tätigkeit „Grenzwerte“ mit allen
-   Bausteinen und Stufen, Bild „Hineinzoomen“, Klausuraufgabe „Grenzwert mit L'Hospital“.
+3. **Graphen und „Grenzwerte“** (geteilt am 15.11.2026, weil der Schritt sehr groß ist):
+   - **3a:** Tätigkeit „Grenzwerte“ mit allen vier Bausteinen und fünf Stufen, geführt und frei, Lernkarten, typische
+     Fehler. **Fertig** (15.11.2026), Einzelheiten unten unter „Grenzwerte: so gebaut“.
+   - **3b:** Zeichen-Grundlage für Graphen (`FunctionGraph`) und Bild „Hineinzoomen“ (auch auf den Lernkarten).
+   - **3c:** Klausuraufgabe „Grenzwert mit L'Hospital“.
 4. **„Ableiten“ mit Bausteinen und nachgeschärft** (M6 Schritt 7 vorgezogen)
    - **4a:** Bausteine und Gruppen, Fallen, bessere falsche Antworten, Stufen neu verteilt.
    - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.
@@ -296,6 +299,30 @@ Pull Request.
     Texte, Oberfläche), Doku, ROADMAP.
 
 Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum Ausprobieren kommt.
+
+## Grenzwerte: so gebaut (Schritt 3a)
+
+- **Bausteine** (die Id „einsetzen“ war schon vergeben, darum „kuerzen“): Einsetzen und Kürzen, L’Hospital, Produkte,
+  Differenzen, Potenzen (statt nur „Produkte und Differenzen“, weil $1^\infty$ dazugehört), Einseitige Grenzwerte.
+- **Stufen** (Verschachtelung): 1 einsetzen oder einmal kürzen, einmal L’Hospital, $x^k \ln x$, $x \sin \frac{k}{x}$,
+  $P(x)\,e^{-kx}$, Pol von links und rechts; 2 beide Polynome zerlegen, Werte wie $e^0$ und $\cos \pi$, Stelle 1, 2, −1, 4
+  (auch $\sin(\pi x)$, $\tan(\pi x)$), $\frac{\infty}{\infty}$, doppelter Pol; 3 Gegenstück, dritter Grad, zweimal
+  L’Hospital, $\infty - \infty$, e-Funktion an einer Polstelle; 4 gemischt zwei- und dreimal, Wurzel im Nenner,
+  Arkustangens; 5 Parameter so wählen, dass der Grenzwert existiert (beim Kürzen und bei L’Hospital), $1^\infty$, erst
+  kürzen, dann Pol.
+- **Richtig rechnen:** Jeder Wert im Rechenweg kommt aus der Taylor-Reihe um die Stelle (exakt, auch mit π), die
+  Ableitungen aus „Ableiten“. Tests rechnen jeden Grenzwert mit Kommazahlen nach und jede Reihe gegen die Ableitungen.
+- **Freier Modus:** den Grenzwert eintippen (Zahl, Bruch, π, $e^{\ldots}$, $\infty$) oder „Existiert nicht“.
+- **Katalog der typischen Fehler** (Vorsilbe `lim-`, 34, mit Text und Karte): $\frac{0}{0} = 1$; bei $\frac{0}{0}$ den
+  Grenzwert 0 oder „existiert nicht“ genommen; Zahl für unbestimmt gehalten; L’Hospital ohne unbestimmte Form;
+  Quotientenregel statt getrennt abgeleitet; nur den Zähler abgeleitet; Zähler und Nenner vertauscht; Vorzeichen beim
+  Einsetzen; besonderer Winkel falsch; $e^0 = 0$; $\ln 1 = 1$; Linearfaktor mit falschem Vorzeichen; aus einer Summe
+  gekürzt; beim Gegenstück nicht quadriert; mit demselben Term erweitert; Vorzeichen auf einer Seite falsch;
+  $\frac{c}{0} = 0$; Grenzwert trotz verschiedener Seiten; $e^{-\infty}$ falsch; Exponent gegen 0 statt gegen $\pm\infty$; Arkustangens falsch; $0 \cdot \infty = 0$;
+  L’Hospital aufs Produkt; ungeschickt als Bruch; $\infty - \infty = 0$; Brüche falsch auf einen Nenner; $1^\infty = 1$;
+  $e^{\ldots}$ am Ende vergessen; Basis und Exponent vertauscht; Wachstum falsch verglichen; $\frac{\infty}{\infty} = 1$;
+  Nenner statt Zähler gleich 0 gesetzt; Vorzeichen beim Auflösen nach dem Parameter. Dazu die Fehler aus „Ableiten“ beim
+  Ableiten von Zähler und Nenner.
 
 ## Bekannte Risiken
 

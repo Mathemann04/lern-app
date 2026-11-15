@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type MathCardExample, type VectorCardExample, examplesFor, isChemExample, isVectorExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type VectorCardExample, examplesFor, isChemExample, isLimitExample, isVectorExample } from '../../engine/explain/cards.ts'
+import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
+import type { GuidedTaskBase } from '../../engine/guided/types.ts'
 import { buildVectorTask } from '../../engine/linalg/vectorTasks.ts'
 import { blockSeed } from '../../engine/tasks/taskNumber.ts'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
@@ -82,6 +84,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <ChemExample key={index} example={current} />
       ) : isVectorExample(current) ? (
         <VectorExample key={index} example={current} />
+      ) : isLimitExample(current) ? (
+        <LimitExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -156,6 +160,43 @@ function VectorExample({ example }: { example: VectorCardExample }) {
           </li>
         ))}
       </ol>
+    </>
+  )
+}
+
+// Grenzwerte (M13 Schritt 3a): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
+function LimitExample({ example }: { example: LimitCardExample }) {
+  const task = useMemo(() => buildLimitTask({ level: example.limit.level, seed: blockSeed(example.limit.block, example.limit.seed) }, example.limit.kind), [example])
+  return <TaskLines task={task} />
+}
+
+function TaskLines({ task }: { task: GuidedTaskBase }) {
+  return (
+    <>
+      <RichText text={task.instruction} className="text-lg font-medium" />
+      {task.functionLatex && (
+        <FitWidth className="text-lg">
+          <Formula tex={task.functionLatex} />
+        </FitWidth>
+      )}
+      {task.note && <RichText text={task.note} className="text-zinc-700" />}
+      <ol className="space-y-3 border-l-2 border-accent-200 pl-4">
+        {task.steps.map((step) => (
+          <li key={step.id} className="space-y-1">
+            <RichText text={step.title} className="text-sm text-zinc-600" inline />
+            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line) => (
+              <FitWidth key={line} className="text-lg">
+                <Formula tex={line} />
+              </FitWidth>
+            ))}
+          </li>
+        ))}
+      </ol>
+      {task.resultLatex && (
+        <FitWidth className="text-lg">
+          <Formula tex={task.resultLatex} />
+        </FitWidth>
+      )}
     </>
   )
 }

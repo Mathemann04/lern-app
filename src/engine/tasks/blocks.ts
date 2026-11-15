@@ -32,6 +32,9 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'mat-lgs', title: 'Gleichungssysteme' },
   // seit Schritt 12a
   { id: 'mat-inv', title: 'Inverse und Matrizengleichungen' },
+  // Tätigkeit „Grenzwerte“ (M13 Schritt 3a)
+  { id: 'lim-umformen', title: 'Umformen und L’Hospital' },
+  { id: 'lim-sonder', title: 'Besondere Formen' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -116,6 +119,22 @@ export const MATRIX_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly
   5: ['matrix', 'determinante', 'gauss', 'einsetzen', 'cramer', 'lgsparam', 'inverse', 'matgleichung'],
 }
 
+// Grenzwerte (M13 Schritt 3a): Id „kuerzen“, weil „einsetzen“ bei den Gleichungssystemen schon vergeben ist
+export const LIMIT_BLOCKS: readonly Block[] = [
+  { id: 'kuerzen', title: 'Einsetzen und Kürzen', note: 'erst einsetzen und die Art bestimmen, Polynome zerlegen und kürzen, mit dem Gegenstück erweitern, Parameter so wählen, dass der Grenzwert existiert', group: 'lim-umformen' },
+  { id: 'hospital', title: 'L’Hospital', note: 'Zähler und Nenner getrennt ableiten, mehrmals, an Stellen wie 1 oder 2, unendlich durch unendlich, mit Parameter', group: 'lim-umformen' },
+  { id: 'umformen', title: 'Produkte, Differenzen, Potenzen', note: 'null mal unendlich als Bruch, unendlich minus unendlich auf einen Nenner, eins hoch unendlich über die e-Funktion', group: 'lim-sonder' },
+  { id: 'einseitig', title: 'Einseitige Grenzwerte', note: 'Pole mit Vorzeichen von links und rechts, e-Funktion und Arkustangens an einer Polstelle, existiert oder nicht', group: 'lim-sonder' },
+]
+
+export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+  2: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+  3: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+  4: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+  5: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+}
+
 // Feste Nummer je Baustein für Aufgabennummern mit Baustein wie „exp.1-4711" (M6 Schritt 4, taskNumber.ts). Gilt für alle
 // Tätigkeiten (dieselbe Id heißt überall derselbe Baustein); nie ändern, neue Bausteine bekommen die nächste freie Nummer.
 export const BLOCK_CODES: Readonly<Record<string, number>> = {
@@ -181,4 +200,10 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   inverse: 39,
   // M7 Schritt 12b: Matrizengleichungen („matgleichung.1-4711“)
   matgleichung: 40,
+  // Tätigkeit „Grenzwerte“ (M13 Schritt 3a): Einsetzen und Kürzen („kuerzen.1-4711“), L'Hospital („hospital.1-4711“),
+  // Produkte und Differenzen („umformen.1-4711“), Einseitig („einseitig.1-4711“)
+  kuerzen: 41,
+  hospital: 42,
+  umformen: 43,
+  einseitig: 44,
 }

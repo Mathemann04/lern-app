@@ -13,6 +13,7 @@ import { LGSP_ERROR_RULES } from './linalg/lgspErrorRules.ts'
 import { EQS_ERROR_RULES } from './linalg/eqsErrorRules.ts'
 import { INV_ERROR_RULES } from './linalg/invErrorRules.ts'
 import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
+import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -38,6 +39,8 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   geraden: [...LINE_ERROR_RULES, ...VECTOR_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Matrizen und Gleichungssysteme (M7 Schritt 8a): eigene Fehler mit Vorsilbe „mat-“, seit Schritt 9a die Determinanten mit „det-“, seit 10a Gauß mit „gauss-“, seit 11a Cramer mit „cramer-“, seit 11b Gleichungssysteme mit Parameter mit „lgsp-“, seit 10c Einsetzen, Gleichsetzen, Addieren mit „eqs-“, seit 12a die Inverse mit „inv-“, seit 12b Matrizengleichungen mit „mgl-“
   matrizen: [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  // Grenzwerte (M13 Schritt 3a): eigene Fehler mit Vorsilbe „lim-“ und die Fehler beim Ableiten von Zähler und Nenner
+  grenzwerte: [...LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })), ...ERROR_RULES],
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(

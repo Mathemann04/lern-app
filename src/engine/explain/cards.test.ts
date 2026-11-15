@@ -39,7 +39,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isVectorExample,
+  isLimitExample, isVectorExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -49,6 +49,8 @@ import { parseRichText } from './richText.ts'
 const latexOf = (e: CardExample): string =>
   isVectorExample(e)
     ? `vector:${e.vector.kind}:${e.vector.level}-${e.vector.seed}`
+    : isLimitExample(e)
+    ? `limit:${e.limit.kind}:${e.limit.level}-${e.limit.seed}`
     : isChemExample(e)
     ? e.chemTask
     : isRearrangeExample(e)
@@ -65,10 +67,10 @@ const DERIVATIVE_CARDS = cardsInTopic('ableitungen')
 const FRACTION_CARDS = cardsInTopic('brueche')
 const REARRANGE_CARDS = cardsInTopic('umstellen')
 const VECTOR_CARDS = [...cardsInTopic('vektoren'), ...cardsInTopic('geraden'), ...cardsInTopic('matrizen')]
-const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS]
+const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte')]
 const CHEM_CARDS = CARDS.filter((c) => c.topic.startsWith('chem-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isChemExample(e) || isVectorExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
