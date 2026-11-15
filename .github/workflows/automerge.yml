@@ -35,6 +35,8 @@ jobs:
           head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
           # Nur genau den geprüften Stand übernehmen; neuere Stände prüft GitHub erneut
           if [ "$head" != "$SHA" ]; then echo "Neuerer Stand im Pull Request #$pr, warte auf dessen Prüfung"; exit 0; fi
+          # Entwürfe zuerst als bereit markieren, sonst lehnt GitHub die Übernahme ab
+          if [ "$(gh api "repos/$REPO/pulls/$pr" --jq .draft)" = "true" ]; then gh pr ready "$pr" --repo "$REPO"; fi
           gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge -f sha="$SHA"
           gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || true
           # Übernahmen mit diesem Schlüssel starten keine weiteren Abläufe, daher von Hand veröffentlichen

@@ -16,13 +16,11 @@ den Nutzer zugeschnitten: Maschinenbau, 1. Semester, THU, „Mathematik MB1".
   [docs/MECHANIK.md](docs/MECHANIK.md); alle Fächer und Prüfungen laut Modulhandbuch:
   [docs/STUDIENPLAN.md](docs/STUDIENPLAN.md)
 - Meilensteine und aktueller Stand: [docs/ROADMAP.md](docs/ROADMAP.md)
-- Laufender Plan: [docs/PLAN-M4.md](docs/PLAN-M4.md) (Chemie 1: S1 bis S12 fertig, vor
-  Teil 1 der Klausur nichts mehr offen, danach N2 bis N5), jetzt zuerst M13 Klausurmodus Mathe
-  (wichtigster Punkt laut Nutzer, 14.11.2026; Plan [docs/PLAN-M13.md](docs/PLAN-M13.md) freigegeben, 1a bis 3b fertig, als Nächstes 3c),
-  dann Rest von [docs/PLAN-M6.md](docs/PLAN-M6.md) (fertig bis 4c), M12 und N2 bis N5;
-  Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für alle Chemie-Inhalte:
-  [docs/CHEMIE.md](docs/CHEMIE.md). Abgeschlossen: [docs/PLAN-M7.md](docs/PLAN-M7.md) (Vektoren, Geraden, Ebenen, Matrizen,
-  14.11.2026), [docs/PLAN-M1.md](docs/PLAN-M1.md), [docs/PLAN-M2.md](docs/PLAN-M2.md), [docs/PLAN-M2b.md](docs/PLAN-M2b.md), [docs/PLAN-M3.md](docs/PLAN-M3.md)
+- Laufender Plan: bis zu den Klausuren (Ende Januar) vier **Spuren** gleichzeitig, je eine Sitzung:
+  A Mathe (M13, [docs/PLAN-M13.md](docs/PLAN-M13.md)), B Physik 1 mit Chemie (M10, M4), C Technische Mechanik
+  (M11), D Werkstoffkunde (M5). Ablauf, nächster Schritt, Besetzt-Schild und Regeln je Spur:
+  [docs/SPUREN.md](docs/SPUREN.md); Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für
+  Chemie-Inhalte: [docs/CHEMIE.md](docs/CHEMIE.md). Abgeschlossen: M1 bis M3, M7 (Pläne in docs/)
 
 ## Sparsam arbeiten (Kontingent des Nutzers)
 - **Lesen:** Zu Beginn nur diese Datei. Von docs/ROADMAP.md die Tabelle oben
@@ -190,6 +188,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   ihn automatisch und veröffentlicht die App
   (`.github/workflows/automerge.yml`, seit 13.11.2026). Bei roter Prüfung
   oder Konflikt bleibt er liegen: Claude behebt das in derselben Sitzung.
+- Pull Requests nie als Entwurf; die Sitzung endet erst, wenn GitHub ihn übernommen hat.
 - Neue Sitzungen starten mit dem Stand von `main`; nicht übernommene
   Branches sieht die nächste Sitzung also nicht.
 
