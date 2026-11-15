@@ -3,6 +3,7 @@ import { errorRule, wrongAnswers } from '../derive/errorRules.ts'
 import { deriveImplicit, implicitWrongAnswers } from '../derive/implicit.ts'
 import type { RuleId } from '../derive/rules.ts'
 import type { Equation, Expr } from '../expr/types.ts'
+import { planGuidedTask } from '../guided/plan.ts'
 import type { Rng } from '../random/rng.ts'
 import { type DerivativeTask, generateDerivativeTask } from './derivativeTerms.ts'
 import { type DerivBlock, derivativeMains } from './derivativeRecipes.ts'
@@ -11,7 +12,9 @@ import { type Level, MAX_SEED, type TaskRef, blockSeed } from './taskNumber.ts'
 // Gezieltes Üben: Aufgaben, in denen ein bestimmter typischer Fehler passieren kann.
 // „Kann passieren" heißt: Die Fehlerregel liefert bei dieser Aufgabe ein eigenes falsches
 // Ergebnis, das sich von der Lösung und den anderen typischen Fehlern unterscheidet.
-// Dann zeigt der geführte Modus es sicher als Antwort (siehe focus im Schrittplaner).
+// Dann zeigt der geführte Modus es meist als Antwort (siehe focus im Schrittplaner); findTaskWithError sieht zur
+// Sicherheit im Schrittplan nach, denn ein Schritt vergleicht an seinen eigenen Stellen (bei x^{arctan x} ist arcsin
+// statt arctan im Schritt nur zwischen 0 und 1 definiert und fällt dort weg).
 
 export function errorPossible(expr: Expr, errorId: string): boolean {
   return check(expr, errorId) === 'possible'
@@ -85,9 +88,11 @@ export function findTaskWithError(errorId: string, levels: readonly Level[], rng
       const ref = { level, seed: blockSeed(rng.pick(mains), rng.int(1, MAX_SEED)) }
       const { task } = generateDerivativeTask(ref)
       const result = checkTask(task, errorId)
-      if (result === 'possible') return ref
-      if (result === 'impossible') checks++
+      if (result === 'possible' && shownInPlan(ref, errorId)) return ref
+      if (result !== 'rule-missing') checks++
     }
   }
   return null
 }
+
+const shownInPlan = (ref: TaskRef, errorId: string) => planGuidedTask(ref, errorId).steps.some((s) => s.choices.some((c) => c.errorRuleId === errorId))

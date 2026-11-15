@@ -1,0 +1,206 @@
+import { type Page, expect, test } from '@playwright/test'
+import { derive } from '../src/engine/derive/derive.ts'
+import { toLatex } from '../src/engine/expr/print.ts'
+import { buildBlockDerivative } from '../src/engine/tasks/derivativeKit.ts'
+import { type DerivBlock, derivativePlan } from '../src/engine/tasks/derivativeRecipes.ts'
+import { parseTaskNumber, seedBlock } from '../src/engine/tasks/taskNumber.ts'
+
+// Ableiten mit Bausteinen (M13 Schritt 4a-1): zwei Gruppen „Funktionen“ und „Regeln“, „nur“ innerhalb der Gruppe,
+// gesperrter Knopf mit Hinweis, Aufgaben nur aus angekreuzten Bausteinen, zweite Ableitung geführt und frei,
+// implizit und logarithmisch mit Nummer mit Baustein
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function expectCleanPage(page: Page, context: string) {
+  await expect(page.locator('code.text-red-700'), context).toHaveCount(0)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
+}
+
+const blocks = (page: Page) => page.getByRole('region', { name: 'Was soll drankommen?' })
+const box = (page: Page, title: string) => blocks(page).getByRole('checkbox', { name: title, exact: true })
+const start = (page: Page) => page.getByRole('link', { name: /geführt üben ·/ })
+const blockedStart = (page: Page) => page.getByRole('button', { name: /geführt üben ·/ })
+const example = (page: Page) => page.getByTestId('example')
+const answers = (page: Page) => page.getByRole('group', { name: 'Antworten' }).getByRole('button')
+const correctFeedback = (page: Page) => page.getByText('Richtig!', { exact: true })
+const wrongFeedback = (page: Page) => page.getByText('Nicht ganz. Versuch es noch einmal.')
+const stepTitle = (page: Page, title: string) => page.getByText(title, { exact: true })
+
+const FUNCTIONS = ['Potenzen und Wurzeln', 'e-Funktion', 'Logarithmus', 'Winkelfunktionen', 'Umkehrfunktionen', 'Hyperbelfunktionen']
+const RULES = ['Produktregel', 'Quotientenregel', 'Kettenregel', 'Logarithmisch ableiten', 'Implizit ableiten', 'Zweite Ableitung']
+
+// Bausteine einer Aufgabe aus ihrer Nummer („kette.1-4711“), ohne die Aufgabe zu bauen
+function combo(number: string): string[] {
+  const ref = parseTaskNumber(number)!
+  const own = seedBlock(ref.seed)!
+  return [...derivativePlan(own.block as DerivBlock, ref.level, own.s)!.combo]
+}
+
+async function solveStep(page: Page) {
+  const count = await answers(page).count()
+  for (let i = 0; i < count; i++) {
+    const button = answers(page).nth(i)
+    if (await button.isDisabled()) continue
+    await button.click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await correctFeedback(page).isVisible()) return
+  }
+  throw new Error('Keine richtige Antwort gefunden')
+}
+
+async function solveWholeTask(page: Page, resultLabel: string) {
+  for (let step = 0; step < 30; step++) {
+    if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `Schritt ${step + 1}`)
+    await solveStep(page)
+    await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  await expect(page.getByTestId('result')).toContainText(resultLabel)
+  await expectCleanPage(page, 'Abschluss')
+}
+
+test('Seite „Ableiten“: Funktionen und Regeln in zwei Gruppen, alle angekreuzt, Stufen nach Verschachtelung', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/ableiten')
+  await expect(page.getByRole('heading', { name: 'Ableiten', level: 1 })).toBeVisible()
+  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Funktionen', 'Regeln'])
+  await expect(blocks(page).getByRole('checkbox')).toHaveCount(12)
+  for (const title of [...FUNCTIONS, ...RULES]) await expect(box(page, title)).toBeChecked()
+  // jeder Baustein hat in jeder Stufe Aufgaben
+  await expect(blocks(page).getByText(/erst ab Stufe/)).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: /^Stufe 1: Einstieg/ })).toBeChecked()
+  for (const name of ['Stufe 2: Grundlagen', 'Stufe 3: Kombiniert', 'Stufe 4: Klausur', 'Stufe 5: Profi']) {
+    await expect(page.getByRole('radio', { name: new RegExp(`^${name}`) })).toBeEnabled()
+  }
+  await expect(start(page)).toHaveText('Stufe 1 geführt üben · alle Bausteine')
+  await expect(example(page).locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Tätigkeit')
+  expect(errors).toEqual([])
+})
+
+test('„nur“ kreuzt nur in der eigenen Gruppe ab; die Aufgabe hat nur angekreuzte Bausteine', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/ableiten')
+  await blocks(page).getByRole('button', { name: 'Nur Kettenregel' }).click()
+  await expect(box(page, 'Kettenregel')).toBeChecked()
+  for (const title of RULES.filter((t) => t !== 'Kettenregel')) await expect(box(page, title)).not.toBeChecked()
+  // die Funktionen bleiben, wie sie sind
+  for (const title of FUNCTIONS) await expect(box(page, title)).toBeChecked()
+
+  await blocks(page).getByRole('button', { name: 'Nur e-Funktion' }).click()
+  await expect(box(page, 'e-Funktion')).toBeChecked()
+  for (const title of FUNCTIONS.filter((t) => t !== 'e-Funktion')) await expect(box(page, title)).not.toBeChecked()
+  await expect(box(page, 'Kettenregel')).toBeChecked()
+  await expect(box(page, 'Produktregel')).not.toBeChecked()
+  await expect(start(page)).toHaveText('Stufe 1 geführt üben · 2 Bausteine')
+  await expect(example(page).locator('.katex').first()).toBeVisible()
+
+  await start(page).click()
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/(exp|kette)\.1-\d+$/)
+  const number = /((exp|kette)\.1-\d+)$/.exec(page.url())![1]
+  for (const block of combo(number)) expect(['exp', 'kette'], number).toContain(block)
+  await expect(page.getByText(`Aufgabe ${number}`)).toBeVisible()
+  await solveWholeTask(page, 'f′(x)')
+
+  // Stufe 3 (zwei Regeln ineinander) braucht eine Funktion mehr: Hinweis, mit Potenzen spielbar
+  await page.goto('./#/thema/ableiten')
+  await page.getByRole('radio', { name: /^Stufe 3/ }).check({ force: true })
+  await expect(blockedStart(page)).toBeDisabled()
+  await expect(page.getByTestId('blocked')).toContainText('Zu deiner Auswahl gibt es in Stufe 3 keine Aufgaben. Kreuze dazu z. B.')
+  await box(page, 'Potenzen und Wurzeln').check()
+  await expect(start(page)).toHaveText('Stufe 3 geführt üben · 3 Bausteine')
+  await start(page).click()
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/(potenzen|exp|kette)\.3-\d+$/)
+  const deeper = /((potenzen|exp|kette)\.3-\d+)$/.exec(page.url())![1]
+  for (const block of combo(deeper)) expect(['potenzen', 'exp', 'kette'], deeper).toContain(block)
+  await solveWholeTask(page, 'f′(x)')
+  await page.getByRole('link', { name: 'Nächste Aufgabe' }).click()
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/(potenzen|exp|kette)\.3-\d+$/)
+  const next = /((potenzen|exp|kette)\.3-\d+)$/.exec(page.url())![1]
+  for (const block of combo(next)) expect(['potenzen', 'exp', 'kette'], next).toContain(block)
+  expect(errors).toEqual([])
+})
+
+test('„Keine“, dann nur eine Regel: gesperrt mit Hinweis, mit einer Funktion dazu spielbar', async ({ page }) => {
+  await page.goto('./#/thema/ableiten')
+  await blocks(page).getByRole('button', { name: 'Keine' }).click()
+  for (const checkbox of await blocks(page).getByRole('checkbox').all()) await expect(checkbox).not.toBeChecked()
+  await expect(blockedStart(page)).toBeDisabled()
+  await expect(page.getByTestId('blocked')).toHaveText('Kreuze mindestens einen Baustein an.')
+
+  // eine Regel allein reicht nicht, sie braucht eine Funktion
+  await box(page, 'Produktregel').check()
+  await expect(blockedStart(page)).toBeDisabled()
+  await expect(page.getByTestId('blocked')).toContainText('Zu deiner Auswahl gibt es in Stufe 1 keine Aufgaben. Kreuze dazu z. B.')
+  await expectCleanPage(page, 'gesperrt')
+  await box(page, 'Potenzen und Wurzeln').check()
+  await expect(start(page)).toBeEnabled()
+  await expect(start(page)).toHaveText('Stufe 1 geführt üben · 2 Bausteine')
+
+  await blocks(page).getByRole('button', { name: 'Alle' }).click()
+  await expect(start(page)).toHaveText('Stufe 1 geführt üben · alle Bausteine')
+})
+
+for (const number of ['zweite.1-1', 'zweite.3-2'])
+  test(`Zweite Ableitung ${number} geführt: erst f′, dann f′′`, async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/ableiten/${number}`)
+    await expect(page.getByText(/· Bilde die zweite Ableitung$/)).toBeVisible()
+    await expect(stepTitle(page, 'Erste Ableitung')).toBeVisible()
+    await solveStep(page)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(stepTitle(page, 'Zweite Ableitung')).toBeVisible()
+    await solveWholeTask(page, 'f′′(x)')
+    expect(errors).toEqual([])
+  })
+
+for (const [number, label] of [
+  ['implizit.2-1', 'y′'],
+  ['logarithmisch.4-1', 'f′(x)'],
+  ['produkt.5-1', 'f′(x)'],
+] as const)
+  test(`Aufgabe ${number} lässt sich geführt lösen`, async ({ page }) => {
+    test.setTimeout(60_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/ableiten/${number}`)
+    await expect(page.getByText(`Aufgabe ${number}`)).toBeVisible()
+    await solveWholeTask(page, label)
+    expect(errors).toEqual([])
+  })
+
+test('Zweite Ableitung frei: die erste Ableitung ist „Fast!“, die zweite richtig', async ({ page }) => {
+  const errors = collectErrors(page)
+  const { task } = buildBlockDerivative('zweite', 2, 3)
+  if (task.kind !== 'second') throw new Error('keine zweite Ableitung')
+  const first = derive(task.expr).result
+  const second = derive(first).result
+  await page.goto('./#/frei/ableiten/zweite.2-3')
+  await expect(page.locator('math-field[data-ready]')).toBeVisible()
+  await expect(page.getByLabel('Deine Antwort')).toContainText('f′′(x)=')
+  await expectCleanPage(page, 'frei')
+
+  const answer = async (latex: string) =>
+    page.evaluate((value) => {
+      const mf = document.querySelector('math-field') as HTMLElement & { value: string; executeCommand: (c: string) => void }
+      mf.value = value
+      mf.executeCommand('commit')
+    }, latex)
+  const feedback = page.locator('[aria-live="polite"]')
+  await answer(toLatex(first))
+  await expect(feedback).toContainText('erst die erste Ableitung')
+  await answer(toLatex(second))
+  await expect(feedback).toContainText('Richtig!')
+  await expectCleanPage(page, 'frei gelöst')
+  expect(errors).toEqual([])
+})

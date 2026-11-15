@@ -75,6 +75,13 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     Fragen und Antworten davon, `unknownOf`; Bedingung des Ergebnisses wie „Gilt für
     $a \neq c$."; Logarithmen auf beiden Seiten (M6 4b-2): Weichen mit eigener Frage und Irrwegen für Basiswechsel,
     Faktor als Hochzahl, Zahl als Logarithmus und Entlogarithmieren, Lernkarte `rearrange-log-equation`). Gemeinsame Typen in `guided/types.ts`
+  - Ableiten seit M13 Schritt 4a-1: Regelwahl bei Kette, Produkt und Bruch mit Verwechslungen statt beliebiger Regeln
+    (`typicalMixups`): nur die Regel der äußeren Funktion (Formel mit der Funktion bei $x$, z. B. $(x^2)' = 2x$ bei
+    $(\ln x)^2$), Potenzregel bei $e^{\ldots}$, Regeln, die erst später drankommen (mit dem Teil), Faktorregel (nur ohne
+    festen Faktor davor), Kettenregel beim Produkt; erst bei weniger als zwei davon Regeln, die nirgends vorkommen. Zweite
+    Ableitung (`planSecond`): „Erste Ableitung“, dann „Zweite Ableitung“ von $f'$, je ein Schritt mit fertigen Ergebnissen.
+    Bleibt ein Schritt ohne falsche Antwort, weil die Werte an den üblichen Stellen riesig oder winzig sind, sucht
+    `typicalWrong` die Fehler an Stellen nahe 0.
   - `errorCatalog.ts`: typische Fehler aller Themen mit Namen, je Thema
   - Gleichungen mit Zahlen (M6 Schritt 4b-3): Schritt `probe` als „Setze $x = 4$ in die Gleichung der Aufgabe ein. Ist es
     eine Lösung?“ mit Ja / Nein: Scheinlösung / Nein: nicht im Definitionsbereich (`probeStep`; „Ja“ bei einer verworfenen

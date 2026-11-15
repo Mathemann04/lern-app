@@ -380,10 +380,11 @@ function extra(rng: Rng, e: Expr, blocks: readonly DerivFnBlock[], chance: numbe
 function sumOf(rng: Rng, blocks: readonly DerivFnBlock[], where: Where, minTerms = 2): Expr {
   const terms: Expr[] = []
   const seen = new Set<string>()
+  // derselbe Summand nur einmal (auch nicht \frac{6}{x} und \frac{9}{x}); x^4 und x^2 sind verschieden
   const push = (block: DerivFnBlock) => {
     for (let i = 0; i < 6; i++) {
       const a = atomX(rng, block, where)
-      const k = toLatex(a)
+      const k = toLatex(a.kind === 'div' && a.num.kind === 'num' ? div(num(1), a.den) : a)
       if (seen.has(k)) continue
       seen.add(k)
       terms.push(signed(rng, coef(rng, a, 0.5), terms.length === 0 ? 0.15 : 0.4))
@@ -440,9 +441,9 @@ function towerWith(c: Ctx, block: DerivFnBlock): Expr {
   const { rng } = c
   const up = block === 'exp' || (block === 'potenzen' ? rng.chance(0.7) : rng.chance(0.55))
   if (!up) return powerTower(c, atomX(rng, block, 'base'), linExpo(rng))
-  let exponent = atomX(rng, block, 'expo')
-  if (rng.chance(0.25)) exponent = times(rng.int(2, 5), exponent)
-  else if (rng.chance(0.25)) exponent = add(exponent, num(sign(rng) * rng.int(1, 4)))
+  const atom = atomX(rng, block, 'expo')
+  const variant = rng.next()
+  const exponent = variant < 0.25 ? times(rng.int(2, 5), atom) : variant < 0.44 ? add(atom, num(sign(rng) * rng.int(1, 4))) : atom
   return powerTower(c, linBase(rng), exponent)
 }
 
@@ -498,10 +499,11 @@ function implicit1(c: Ctx): DerivativeTask {
 function implicitProduct(c: Ctx): DerivativeTask {
   const { rng } = c
   const f = c.fill[0]
+  // y vor einer Funktion (y \arccos x), aber x² y wie üblich
   const productTerm = rng.pick<() => Expr>([
     () => mul(x, y),
     () => mul(x, atomY(rng, f)),
-    () => mul(atomXImplicit(rng, f), y),
+    () => (f === 'potenzen' ? mul(atomXImplicit(rng, f), y) : mul(y, atomXImplicit(rng, f))),
   ])()
   const terms: Expr[] = [productTerm, rng.chance(0.6) ? atomY(rng, f) : atomXImplicit(rng, f)]
   if (rng.chance(0.3)) terms.push(rng.chance(0.5) ? x : y)
@@ -762,7 +764,8 @@ function growth(e: Expr): number {
     case 'mul':
       return Math.max(...e.factors.map(growth))
     case 'div':
-      return Math.max(growth(e.num), growth(e.den) >= 3 ? 0 : 0)
+      // der Nenner bremst eher, er macht nichts schneller
+      return growth(e.num)
     case 'root':
       return Math.min(growth(e.arg), 1)
     case 'log':

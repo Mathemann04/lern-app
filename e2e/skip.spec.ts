@@ -42,7 +42,7 @@ test('Mathe geführt und frei: Überspringen zeigt die nächste Aufgabe, zählt 
   // eine falsche Antwort ist ein Fehler, das Überspringen selbst nicht
   await expect(skip(page)).toHaveAttribute('href', '#/ueben/ableiten/2')
   await skip(page).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.2-\d+$/)
   expect(seedOf(page.url())).not.toBe(4)
   await expect(notice(page)).toBeVisible()
   await expect(page.locator('#question')).toBeVisible()
@@ -56,7 +56,7 @@ test('Mathe geführt und frei: Überspringen zeigt die nächste Aufgabe, zählt 
   await page.goto('./#/frei/ableiten/2-4')
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await skip(page).click()
-  await expect(page).toHaveURL(/#\/frei\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/frei\/ableiten\/[a-z]+\.2-\d+$/)
   await expect(notice(page)).toBeVisible()
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   expect(errors).toEqual([])

@@ -179,6 +179,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 3a die Tätigkeit „Grenzwerte“ (Ton `sky`, Bild `limit` in `AreaIcon.tsx`); im freien Modus Tastatur `limit`
   (`LIMIT_KEYBOARD`: ∞, π, e hoch, ln, Wurzel) und `FreeTask.noSolutionLabel` (Knopf „Existiert nicht“ statt „Keine Lösung“);
   Lernkarten-Beispiele `{ limit: … }` zeigt `CardBody.tsx` als Rechenweg (`TaskLines`). Browser-Test `e2e/limits.spec.ts`.
+- Seit M13 Schritt 4a-1 ist „Ableiten“ eine Tätigkeit mit Bausteinen (`ActivityScreen.tsx`, zwei Gruppen „Funktionen“ und
+  „Regeln“, `onlyInGroup`: „nur“ wirkt in der Gruppe); die Stufen heißen wie bei den anderen Tätigkeiten. Browser-Test
+  `e2e/derivatives.spec.ts`.
 - Seit M13 Schritt 3b Graphen als eigenes Bild `ui/draw/FunctionGraph.tsx` (SVG 320 × 220, Gitter mit Abstand 1, 2, 5 mal
   10^k, Zahlen mit Dezimalkomma, Namen als KaTeX darüber; mehrere Ausschnitte: „Hineinzoomen“ fährt sie stetig an,
   `data-view` am Bild = erreichter Ausschnitt; „Bewegung reduzieren“ springt zum letzten; „Typischen Fehler zeigen“).
