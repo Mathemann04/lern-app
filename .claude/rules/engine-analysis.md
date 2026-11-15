@@ -65,3 +65,5 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   aufs Produkt“ setzt $f' \cdot g'$ mit `toLatex(mul(…))` (Klammern um Summen und negative Faktoren), `limitTestKit.ts`
   verbietet `\cdot -`; `isFinishedValue` nimmt ein Minus im Zähler wie davor ($\frac{-4}{6}$ nicht fertig) und lehnt ein
   Minus im Nenner ab.
+  Formschritte bekommen `result: formResultOf(v)` (0, 1 oder anderes); `limitTestKit.ts` prüft, dass keine falsche Antwort
+  „der Grenzwert ist …“ mit dem richtigen Ergebnis behauptet.

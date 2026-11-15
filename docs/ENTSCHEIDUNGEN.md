@@ -1469,7 +1469,8 @@ Neue Entscheidungen unten anfügen.
   zwischen den Schritten: Nach einer falschen Ableitung steht meist kein $\frac{0}{0}$ mehr da, Weiterrechnen damit ließe
   sich nicht sinnvoll abfragen. Das Bild „Hineinzoomen“ bleibt bei der Tätigkeit; das Klausurblatt sieht aus wie auf Papier.
   Nebenbei behoben: „L’Hospital gleich aufs Produkt“ zeigte $f' \cdot g'$ ohne Klammern ($-2x - 1 \cdot -e^{-x}$), und im
-  freien Modus galten $\frac{-4}{6}$ und $\frac{3}{-4}$ als fertig.
+  freien Modus galten $\frac{-4}{6}$, $\frac{8}{2\pi}$ und $\frac{16}{3} \cdot 1$ als fertig (jetzt halbe Punkte bzw. „noch nicht
+  fertig“); „$\frac{0}{0} = 1$, der Grenzwert ist 1“ fällt weg, wenn der Grenzwert wirklich 1 ist (unabhängige Prüfung).
 - 15.11.2026: Spur B, Plan für M10 (Physik 1) mit Entwurf geschrieben (docs/PLAN-M10.md), wartet auf Freigabe; bis dahin
   macht Spur B mit Chemie weiter (N2b). Vorschläge im Plan: zehn Tätigkeiten nach den Teilen der Vorlesung, drei Stufen
   wie in Chemie (Physik und Chemie sind ein Modul), Rechenweg der Vorlesung als Schritte des geführten Modus, Ergebnis
