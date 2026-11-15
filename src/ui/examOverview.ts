@@ -36,7 +36,7 @@ export type ExamTaskInfo = {
   readonly icon: AreaIcon
   // Klausuraufgabe schon da (sonst grau mit „kommt noch")
   readonly ready: boolean
-  // Mathe: „in 9 von 9 Klausuren", wo üben, Tätigkeit mit passenden Bausteinen
+  // Mathe: „in 16 von 16 Klausuren", wo üben, Tätigkeit mit passenden Bausteinen
   readonly count?: string
   readonly where?: string
   readonly practice?: ExamBlock['practice']

@@ -32,7 +32,7 @@ import { choiceStep } from '../linalg/taskKit.ts'
 import { ratLatex } from '../linalg/vec.ts'
 import { type StepItemOptions, hasChoices, stepItem, valuesOfContent, valuesOfInput } from './items.ts'
 
-// Klausuraufgabe „Matrizen" (M13 Schritt 1b; in jeder der neun Klausuren, 8 bis 12 Punkte):
+// Klausuraufgabe „Matrizen" (M13 Schritt 1b; in allen 16 Altklausuren, 5 bis 12 Punkte):
 // a) Welche von fünf Ausdrücken mit drei gegebenen Matrizen sind definiert, und welches Format haben sie? Drei sind
 //    definiert, zwei nicht; einer davon ist eine Falle (Inverse oder Determinante einer nicht quadratischen Matrix).
 // b) Zwei der definierten Ausdrücke berechnen.

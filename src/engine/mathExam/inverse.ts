@@ -10,7 +10,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, isZero, rat, ratEq } from '../rational.ts'
 import { entriesOf, hasChoices, stepItem } from './items.ts'
 
-// Klausuraufgabe „Inverse einer 3 × 3-Matrix" (M13 Schritt 1a; in jeder der neun Klausuren, 6 bis 7 Punkte):
+// Klausuraufgabe „Inverse einer 3 × 3-Matrix" (M13 Schritt 1a; in allen 16 Altklausuren, 5 bis 7 Punkte):
 // a) A⁻¹ mit dem Gauß-Jordan-Verfahren: Starttabelle (A | E), Spalte für Spalte Nullen unter und über der Diagonale (auch
 //    mit Zeilentausch), zuletzt jede Zeile durch ihre Zahl auf der Diagonale. Die Fragen zeigen die Tabelle davor nicht
 //    (sie verriete die vorige Antwort); alles wird zuerst auf Papier gerechnet. Die Inverse richtig gibt die vollen Punkte.

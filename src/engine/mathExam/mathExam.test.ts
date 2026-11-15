@@ -19,7 +19,7 @@ import { rationalOf } from './items.ts'
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 const TASKS = Object.keys(MATH_EXAM_TASKS).map(Number)
 // Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
-const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [6, 7], 9: [9, 12], 10: [7, 11], 11: [5, 12], 12: [8, 12], 13: [6, 7] }
+const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [5, 7], 9: [9, 12], 10: [7, 13], 11: [5, 12], 12: [5, 12], 13: [5, 8] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))
 
 function laplace(M: readonly (readonly number[])[]): number {

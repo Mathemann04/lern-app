@@ -7,7 +7,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { stepCheck } from '../linalg/vectorFree.ts'
 import { hasChoices, stepItem } from './items.ts'
 
-// Klausuraufgabe „Geraden und Ebenen" (M13 Schritt 1c; in jeder der neun Klausuren, 5 bis 12 Punkte). Zwei Teile mit je
+// Klausuraufgabe „Geraden und Ebenen" (M13 Schritt 1c; in 14 der 16 Altklausuren, 5 bis 12 Punkte). Zwei Teile mit je
 // eigenen Angaben aus den Bausteinen „Lage" und „Abstände":
 // a) Lage zweier Geraden, oft mit Parameter (posLines, meetLines)
 // b) wechselnd: Abstand Punkt–Ebene (auch mit Parameter), Punkt–Gerade mit Lotfußpunkt, zwischen zwei Geraden,
