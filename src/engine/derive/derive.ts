@@ -74,9 +74,13 @@ export type Derivation = {
 // Ersetzt an einem Knoten das richtige Ergebnis durch ein falsches (für Fehlerregeln)
 export type Override = (node: Derivation) => { formula: Expr; errorId: string } | null
 
+// Schneller rechnen bei einem Fehler an genau einer Stelle (M13 Schritt 4a-1): Teilbäume, die nicht auf dem Weg von der Wurzel
+// zur Stelle path liegen, sind dieselben wie im richtigen Rechenweg tree und werden von dort übernommen
+export type Reuse = { readonly tree: Derivation; readonly path: readonly number[] }
+
 // dependent: beim impliziten Ableiten die Variable, die von variableName abhängt, z. B. y
-export function derive(expr: Expr, variableName = 'x', override?: Override, dependent?: string): Derivation {
-  return deriveAt(expr, variableName, [], override, dependent)
+export function derive(expr: Expr, variableName = 'x', override?: Override, dependent?: string, reuse?: Reuse): Derivation {
+  return deriveAt(expr, variableName, [], override, dependent, reuse)
 }
 
 // Name der Ableitung einer abhängigen Variablen: y → y'
@@ -87,8 +91,15 @@ export function allNodes(d: Derivation): Derivation[] {
   return [d, ...d.children.flatMap(allNodes)]
 }
 
-function deriveAt(e: Expr, v: string, path: readonly number[], override?: Override, dependent?: string): Derivation {
-  const node = build(e, v, path, override, dependent)
+// Liegt path auf dem Weg zur Stelle (ist es ein Anfang davon)?
+const onWay = (path: readonly number[], target: readonly number[]) => path.length <= target.length && path.every((p, i) => p === target[i])
+
+function deriveAt(e: Expr, v: string, path: readonly number[], override?: Override, dependent?: string, reuse?: Reuse): Derivation {
+  if (reuse && !onWay(path, reuse.path)) {
+    const same = path.reduce<Derivation | undefined>((n, i) => n?.children[i], reuse.tree)
+    if (same) return same
+  }
+  const node = build(e, v, path, override, dependent, reuse)
   const wrong = override?.(node)
   if (!wrong) return node
   return { ...node, formula: wrong.formula, result: finalForm(wrong.formula), errorId: wrong.errorId }
@@ -155,10 +166,10 @@ function basicDerivative(name: FnName, X: Expr): Expr {
   }
 }
 
-function build(e: Expr, v: string, path: readonly number[], override?: Override, dependent?: string): Derivation {
+function build(e: Expr, v: string, path: readonly number[], override?: Override, dependent?: string, reuse?: Reuse): Derivation {
   const X = variable(v)
   // Die abhängige Variable gilt nur beim Ableiten nach v, nicht in der äußeren Funktion (nach u)
-  const child = (expr: Expr, index: number, name = v) => deriveAt(expr, name, [...path, index], override, name === v ? dependent : undefined)
+  const child = (expr: Expr, index: number, name = v) => deriveAt(expr, name, [...path, index], override, name === v ? dependent : undefined, reuse)
   // Hängt der Term von v ab (auch über y = y(x))?
   const depends = (t: Expr) => contains(t, v) || (dependent !== undefined && contains(t, dependent))
   const isMainVar = (t: Expr) => t.kind === 'var' && t.name === v

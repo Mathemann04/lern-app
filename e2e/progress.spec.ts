@@ -47,11 +47,13 @@ test('Nach 8 von 10 ohne Fehler schlägt die App eine Stufe höher vor', async (
   const suggestion = page.getByRole('region', { name: 'Eine Stufe höher?' })
   await expect(suggestion).toContainText('Lust auf Stufe 2?')
   await suggestion.getByRole('link', { name: 'Stufe 2 probieren' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.2-\d+$/)
 
   // Gewechselt wird nur auf Knopfdruck; jetzt ist Stufe 2 gewählt
   await page.goto('./#/thema/ableiten')
   await expect(page.getByRole('radio', { name: /^Stufe 2/ })).toBeChecked()
+  // seit M13 Schritt 4a-1 (Bausteine) steht der Fortschritt der gewählten Stufe beim Üben-Knopf
+  await page.getByRole('radio', { name: /^Stufe 1/ }).check({ force: true })
   await expect(page.getByText('10 gelöst')).toBeVisible()
 })
 
@@ -86,8 +88,8 @@ test('Häufigste Fehler mit gezieltem Üben', async ({ page }) => {
   await expect(errors.getByRole('listitem').first()).toContainText('3-mal')
   await errors.getByRole('link', { name: 'Gezielt üben' }).first().click()
 
-  // Der Kosinus kommt erst ab Stufe 2 vor: gezielt geübt wird dort
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/2-\d+\?fokus=cos-sign$/)
+  // gezielt geübt wird mit einer Aufgabe, in der der Kosinus vorkommt (seit M13 Schritt 4a-1 schon ab Stufe 1)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.\d-\d+\?fokus=cos-sign$/)
   await expect(page.getByText('Gezielt üben: Minuszeichen beim Kosinus vergessen')).toBeVisible()
   await solveWholeTask(page)
   await page.getByRole('link', { name: 'Nächste Aufgabe' }).click()

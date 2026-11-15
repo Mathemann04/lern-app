@@ -36,8 +36,20 @@ export type CourseEngine = {
 
 const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
   [DERIVATIVES]: async () => {
-    const [plan, free, forms] = await Promise.all([import('../engine/guided/plan.ts'), import('../engine/check/derivativeFree.ts'), import('../engine/tasks/forms.ts')])
-    return { planGuidedTask: plan.planGuidedTask, prepareFree: free.prepareDerivativeFree, formOf: forms.derivativeForm }
+    const [plan, free, forms, pick] = await Promise.all([
+      import('../engine/guided/plan.ts'),
+      import('../engine/check/derivativeFree.ts'),
+      import('../engine/tasks/forms.ts'),
+      import('../engine/tasks/derivativePick.ts'),
+    ])
+    return {
+      planGuidedTask: plan.planGuidedTask,
+      prepareFree: free.prepareDerivativeFree,
+      formOf: forms.derivativeForm,
+      // Bausteine (M13 Schritt 4a-1): parts sind die angekreuzten, ohne Angabe alle
+      nextSeed: (level, _shown, parts) => pick.nextDerivativeSeed(level, parts),
+      exampleLatex: pick.derivativeExampleLatex,
+    }
   },
   [FRACTIONS]: async () => {
     const [plan, free, forms] = await Promise.all([import('../engine/guided/fractionPlan.ts'), import('../engine/check/fractionAnswer.ts'), import('../engine/tasks/forms.ts')])

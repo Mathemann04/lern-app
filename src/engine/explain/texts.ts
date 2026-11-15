@@ -161,7 +161,8 @@ function describe(node: Derivation): string[] {
   }
 }
 
-function shortLines(node: Derivation): string[] {
+// lhs: linke Seite für den ganzen Teilbaum, sonst (Teilterm)'
+function shortLines(node: Derivation, lhs = prime(node.input)): string[] {
   // Rechnungen mit dem Platzhalter u (äußere Funktion der Kettenregel) nur, wenn sie selbst gefragt sind
   const visible = (n: Derivation) => n.variable === node.variable
   const rewrites = allNodes(node)
@@ -172,22 +173,24 @@ function shortLines(node: Derivation): string[] {
     if (!visible(n)) return
     n.children.forEach(visit)
     if (n.rule === 'rewrite' || (n.rule === 'power' && n.input.kind === 'var' && n !== node)) return
-    calculations.push(tex(chain(prime(n.input), n.formula, n.result)))
+    calculations.push(tex(chain(n === node ? lhs : prime(n.input), n.formula, n.result)))
   }
   visit(node)
-  const last = tex(chain(prime(node.input), node.result))
+  const last = tex(chain(lhs, node.result))
   const lines = [...rewrites, ...calculations]
-  if (!lines.at(-1)?.startsWith(`$${prime(node.input)}`)) lines.push(last)
+  if (!lines.at(-1)?.startsWith(`$${lhs}`)) lines.push(last)
   return lines
 }
 
-// Warum stimmt das Ergebnis dieses Teilbaums?
-export function explainCalculation(node: Derivation): Explanation {
+// Warum stimmt das Ergebnis dieses Teilbaums? name: Name des Ergebnisses wie f''(x); dann steht er im Ergebnis statt der
+// Klammer um den ganzen Term, die am Handy nicht umbricht (zweite Ableitung, M13 Schritt 4a-1)
+export function explainCalculation(node: Derivation, name?: string): Explanation {
+  const lhs = name ?? prime(node.input)
   // „Zusammen" nur, wenn mehrere Regeln beteiligt waren; sonst wiederholt es nur den Satz davor
-  const summary = allNodes(node).length > 1 ? [`Zusammen: ${tex(chain(prime(node.input), node.result))}.`] : []
+  const summary = allNodes(node).length > 1 ? [`Zusammen: ${tex(chain(lhs, node.result))}.`] : []
   return {
     detailed: [...describe(node), ...summary].join('\n'),
-    short: shortLines(node).join('\n'),
+    short: shortLines(node, lhs).join('\n'),
   }
 }
 
@@ -400,6 +403,54 @@ export function explainWrongPowerTowerChoice(chosen: 'power' | 'expBase'): Expla
   return {
     detailed: `Die Regel ${tex(RULES.expBase.formula)} gilt nur, wenn die Basis eine feste Zahl ist. Hier hängt auch die Basis von $x$ ab.`,
     short: 'Die Basis ist keine feste Zahl.',
+  }
+}
+
+// --- Regelwahl: typische Verwechslungen (M13 Schritt 4a-1) ---
+// Statt beliebiger Regeln, die im Term gar nicht vorkommen, bietet die Regelwahl Verwechslungen an, die genau hier passieren:
+// nur die Regel der äußeren Funktion (Kette vergessen), die Potenzregel bei e hoch etwas, eine Regel, die erst später
+// drankommt, die Faktorregel bei einem Produkt oder Bruch, die Kettenregel bei einem Produkt.
+
+// Nur die Regel der äußeren Funktion, z. B. die Potenzregel bei (ln x)² oder die Regel für e^x bei e^{x²}
+export function explainOuterOnly(rule: string, inner: Expr): Explanation {
+  return {
+    detailed: `Die Regel ${rule} gilt, wenn direkt $x$ in der Funktion steht. In deinem Term steckt aber ${m(inner)} in der Funktion: Eine Funktion ist in eine andere eingesetzt. Mit dieser Regel allein fehlt die innere Ableitung. Zuerst brauchst du die Kettenregel: äußere Ableitung mal innere Ableitung.`,
+    short: `Innen steckt ${m(inner)}, nicht $x$: Kettenregel.`,
+  }
+}
+
+// Potenzregel bei e^{…} oder a^{…}: x steht in der Hochzahl, nicht in der Basis
+export function explainPowerOnExponential(base: Expr, inner: Expr): Explanation {
+  return {
+    detailed: `Die Potenzregel ${tex(RULES.power.formula)} gilt für eine Potenz mit fester Hochzahl. Hier ist es umgekehrt: Die Basis ${m(base)} ist fest, und in der Hochzahl steht ${m(inner)}. Das ist eine Exponentialfunktion, in die ${m(inner)} eingesetzt ist. Deshalb brauchst du die Kettenregel.`,
+    short: 'Die Hochzahl hängt von $x$ ab, nicht die Basis.',
+  }
+}
+
+// Eine Regel, die im Term auch vorkommt, aber erst später (für einen Teil)
+export function explainLaterRule(chosen: RuleOption, correct: RuleId, part: Expr): Explanation {
+  const correctName = RULES[correct].name
+  const structure = isRuleOption(correct) ? STRUCTURE[correct] : RULES[correct].name
+  return {
+    detailed: `Die ${RULES[chosen].name} brauchst du hier auch, aber erst später: für ${m(part)}. Als Erstes zählt, wie der ganze Term aufgebaut ist. Er ist ${structure}. Deshalb kommt zuerst die ${correctName}.`,
+    short: `Erst später, für ${m(part)}. Zuerst: ${correctName}.`,
+  }
+}
+
+// Faktorregel bei einem Produkt oder Bruch, als wäre ein Teil eine feste Zahl
+export function explainFactorMisread(correct: 'product' | 'quotient', u: Expr, v: Expr): Explanation {
+  const what = correct === 'product' ? 'Beide Faktoren' : 'Zähler und Nenner'
+  return {
+    detailed: `Die Faktorregel gilt nur für feste Zahlen wie $3$ oder $\\frac{1}{2}$: Die bleiben beim Ableiten einfach stehen. Hier hängen aber ${correct === 'product' ? 'beide Faktoren' : 'Zähler und Nenner'} von $x$ ab: ${m(u)} und ${m(v)}. Deshalb brauchst du die ${RULES[correct].name}.`,
+    short: `${what} hängen von $x$ ab.`,
+  }
+}
+
+// Kettenregel bei einem Produkt: malgenommen ist nicht ineinander eingesetzt
+export function explainChainMisread(u: Expr, v: Expr): Explanation {
+  return {
+    detailed: `Bei einer Verkettung ist eine Funktion in eine andere eingesetzt, z. B. $e^{x^2}$. Hier werden ${m(u)} und ${m(v)} aber nur malgenommen: Das ist ein Produkt. Deshalb brauchst du die Produktregel.`,
+    short: 'Die Teile werden malgenommen, nicht ineinander eingesetzt.',
   }
 }
 

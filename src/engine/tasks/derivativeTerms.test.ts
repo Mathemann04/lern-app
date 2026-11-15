@@ -14,7 +14,7 @@ import { LEVELS, formatTaskNumber, parseTaskNumber } from './taskNumber.ts'
 const SEEDS_PER_LEVEL = 400
 
 function latexOf(task: DerivativeTask): string {
-  return task.kind === 'function' ? toLatex(task.expr) : equationToLatex(task.equation)
+  return task.kind === 'implicit' ? equationToLatex(task.equation) : toLatex(task.expr)
 }
 
 function expectCleanLatex(latex: string, context: string) {

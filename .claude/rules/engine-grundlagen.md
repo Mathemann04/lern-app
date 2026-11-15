@@ -61,7 +61,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
     (`rules.ts`), Fehlerregeln und falsche Ergebnisse (`errorRules.ts`;
     Namen mit Zeichen als Formel, z. B. `$y$ wie …`), implizites Ableiten
     (`implicit.ts`: beide Seiten ableiten, nach y' auflösen, typische Fehler
-    beim Ableiten und Auflösen)
+    beim Ableiten und Auflösen); `wrongAnswers` rechnet seit M13 Schritt 4a-1 nur den Weg zur Fehlerstelle neu (`Reuse` in
+    `derive`, der Rest kommt aus dem richtigen Rechenweg) und vergleicht Wertelisten (`compareValueLists` in `numeric.ts`)
   - `check/numeric.ts`: numerische Vergleiche und numerische Ableitung als
     unabhängige Gegenprobe; `check/curve.ts`: Punkte auf einer Kurve
     (Newton) und ihre Steigung als Gegenprobe beim impliziten Ableiten;
@@ -69,7 +70,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
     Fehler? implizit: Vergleich auf der Kurve, `y` muss stehen bleiben);
     `check/freeTask.ts`: gemeinsame Typen des freien Modus (Urteil
     richtig / noch nicht fertig / unlesbar / falsch, Tastatur);
-    `check/derivativeFree.ts`: freier Modus beim Ableiten;
+    `check/derivativeFree.ts`: freier Modus beim Ableiten (seit M13 Schritt 4a-1 auch die zweite Ableitung:
+    `prepareSecondCheck`, geprüft wird die Ableitung von $f'$, „Das ist erst die erste Ableitung“ als `firstDerivative`;
+    $f'$ und $f$ werden vor den typischen Fehlern erkannt, die zufällig dasselbe ergeben können);
     `check/fractionAnswer.ts`: freie Eingabe bei Brüchen (exakter
     Wertvergleich, mit Wurzel in √x umgerechnet, dann fertig? ein Bruch,
     zusammengefasst, gekürzt, kein offenes Produkt wie $3 \cdot 3b^2$,

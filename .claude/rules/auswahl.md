@@ -66,4 +66,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   aus „Grundlagen“ und „Funktionen“ in jeder Stufe allein spielbar (`REARRANGE_PLAYABLE_COMBOS`); die Engine wählt erst
   einen angekreuzten Baustein (jeder gleich oft, auch ohne Auswahl), dann eine Aufgabe mit ihm (`rearrangePick.ts`).
   Nummern mit Baustein (`exp.1-4711`) nimmt `routes.ts` nur bei Tätigkeiten mit Bausteinen (`hasBlocks`).
+  Ableiten (M13 Schritt 4a-1) hat zwei Gruppen, eine Aufgabe braucht aus beiden nur angekreuzte Bausteine; `onlyInGroup` am
+  Thema: „nur“ kreuzt nur in der eigenen Gruppe ab, die andere Gruppe bleibt, wie sie ist (`PartRow` in `PartPicker.tsx`).
 

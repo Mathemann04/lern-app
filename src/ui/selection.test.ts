@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS, type Settings } from '../state/storage.ts'
-import { ATOMBAU, type Course, DERIVATIVES, REARRANGE, courseById, partsAvailable, subjectById } from './catalog.ts'
+import { ATOMBAU, type Course, DERIVATIVES, FRACTIONS, REARRANGE, courseById, partsAvailable, subjectById } from './catalog.ts'
 import {
   allPartsChecked,
   blockedHint,
@@ -23,6 +23,8 @@ import {
 // Was drankommt (S1b): angekreuzte Unterthemen und Auswahl der Mischung aus den Einstellungen
 
 const atombau = courseById(ATOMBAU)!.course
+// ohne Unterthemen und ohne Bausteine (Vereinfachen; Ableiten hat seit M13 Schritt 4a-1 Bausteine)
+const fractions = courseById(FRACTIONS)!.course
 const derivatives = courseById(DERIVATIVES)!.course
 const chemistry = subjectById('chemie')!
 const withSkip = (skip: readonly string[], course = ATOMBAU): Settings => ({ ...DEFAULT_SETTINGS, skipParts: { [course]: skip } })
@@ -35,9 +37,13 @@ describe('Unterthemen ankreuzen', () => {
     expect(selectedParts(atombau, DEFAULT_SETTINGS)).toBeUndefined()
     expect(selectedParts(atombau, DEFAULT_SETTINGS, 2)).toBeUndefined()
     // Themen ohne Unterthemen (Mathe)
-    expect(checkedParts(derivatives, DEFAULT_SETTINGS)).toEqual([])
-    expect(allPartsChecked(derivatives, DEFAULT_SETTINGS)).toBe(true)
-    expect(selectedParts(derivatives, withSkip(['x'], DERIVATIVES), 1)).toBeUndefined()
+    expect(checkedParts(fractions, DEFAULT_SETTINGS)).toEqual([])
+    expect(allPartsChecked(fractions, DEFAULT_SETTINGS)).toBe(true)
+    expect(selectedParts(fractions, withSkip(['x'], FRACTIONS), 1)).toBeUndefined()
+    expect(isSelectionPlayable(fractions, DEFAULT_SETTINGS, 5)).toBe(true)
+    // Bausteine: ohne Angabe alle angekreuzt (Ableiten)
+    expect(checkedParts(derivatives, DEFAULT_SETTINGS)).toHaveLength(12)
+    expect(selectedParts(derivatives, DEFAULT_SETTINGS, 1)).toBeUndefined()
     expect(isSelectionPlayable(derivatives, DEFAULT_SETTINGS, 5)).toBe(true)
   })
 
@@ -118,7 +124,7 @@ describe('Texte zur Auswahl', () => {
     expect(levelPartCount(atombau, noModelsNoLight, 3)).toEqual({ checked: 3, total: 5 })
     // nichts angekreuzt, das es in der Stufe gibt
     expect(levelPartCount(atombau, withSkip(['stoffe', 'teilchen', 'isotope-ionen', 'licht']), 1)).toEqual({ checked: 0, total: 3 })
-    expect(levelPartCount(derivatives, withSkip(['x'], DERIVATIVES), 1)).toBeNull()
+    expect(levelPartCount(fractions, withSkip(['x'], FRACTIONS), 1)).toBeNull()
   })
 
   it('nennt ein Thema mit der Zahl der angekreuzten Unterthemen, wenn in der Stufe nicht alle angekreuzt sind', () => {
@@ -127,7 +133,7 @@ describe('Texte zur Auswahl', () => {
     expect(courseSummary(atombau, withSkip(['licht']), 2)).toBe('Atombau (3 von 4 Unterthemen)')
     // Stoffe gibt es in Vertiefung nicht
     expect(courseSummary(atombau, withSkip(['stoffe']), 2)).toBe('Atombau')
-    expect(courseSummary(derivatives, withSkip(['x'], DERIVATIVES), 1)).toBe('Ableiten')
+    expect(courseSummary(fractions, withSkip(['x'], FRACTIONS), 1)).toBe('Vereinfachen')
   })
 
   it('nennt im Hinweis der leeren Mischung den wahren Grund', () => {

@@ -77,26 +77,26 @@ test('Von der Startseite über Fach und Tätigkeit zur Aufgabe und zurück', asy
   await page.getByRole('link', { name: /^Ableiten/ }).click()
   await expect(page).toHaveURL(/#\/thema\/ableiten$/)
   await expect(page.getByRole('heading', { name: 'Ableiten', level: 1 })).toBeVisible()
-  // Beispiel-Formeln aller fünf Stufen
-  expect(await page.locator('.katex').count()).toBeGreaterThanOrEqual(11)
+  // seit M13 Schritt 4a-1 eine Tätigkeit mit Bausteinen: Beispiel aus der Auswahl
+  await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Thema')
 
-  await page.getByText('Zwei Regeln kombiniert').click()
+  await page.getByRole('radio', { name: /^Stufe 3/ }).check({ force: true })
   await page.getByRole('link', { name: 'Stufe 3 geführt üben' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/3-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.3-\d+$/)
   // Die Nummer der Aufgabe steht klein ganz unten, nicht mehr über der Aufgabe
-  await expect(page.getByText(/^Stufe 3 · Leite ab/)).toBeVisible()
-  const seed = /3-(\d+)$/.exec(page.url())![1]
-  await expect(page.getByText(`Aufgabe 3-${seed}`, { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Stufe 3 · /)).toBeVisible()
+  const [, block, seed] = /([a-z]+)\.3-(\d+)$/.exec(page.url())!
+  await expect(page.getByText(`Aufgabe ${block}.3-${seed}`, { exact: true })).toBeVisible()
   // Das X führt zurück zum Thema
   await page.getByRole('link', { name: 'Aufgabe beenden' }).click()
   await expect(page).toHaveURL(/#\/thema\/ableiten$/)
 
   // „Weitermachen" merkt sich Stufe und Art
   await page.goto('./')
-  await expect(page.getByText('Stufe 3: Zwei Regeln kombiniert')).toBeVisible()
+  await expect(page.getByText(/Stufe 3: Kombiniert/)).toBeVisible()
   await page.getByRole('link', { name: 'Erste Aufgabe · geführt' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/3-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.3-\d+$/)
   expect(errors).toEqual([])
 })
 
@@ -108,7 +108,7 @@ test('Gelöste Aufgaben: „Weitermachen" mit Fortschritt', async ({ page }) => 
   })
   await page.goto('./')
   const card = page.getByRole('region', { name: 'Weitermachen' })
-  await expect(card).toContainText('Stufe 4: Uni-Niveau')
+  await expect(card).toContainText('Stufe 4: Klausur')
   await expect(card).toContainText('3 gelöst · zuletzt 2 von 3 ohne Fehler')
   await expect(card.getByRole('link', { name: 'Weiter üben · frei' })).toHaveAttribute('href', '#/frei/ableiten/4')
   await card.getByRole('link', { name: 'Stufe oder Art ändern' }).click()
