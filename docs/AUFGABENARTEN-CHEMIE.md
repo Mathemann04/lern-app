@@ -381,9 +381,11 @@ von Wasser.
 Laut Nutzer kommen weitere Unterlagen erst im Laufe des Semesters.
 
 **Fragen an den Nutzer:**
-1. CHEMIE.md §1 und §2 beschreiben neun Skripte, die bei S10 vorlagen. Laut
-   Nutzer gibt es nur die oben genannten Unterlagen. Sind die Skripte nicht mehr
-   da (dann bleiben die Zeilen ungeprüft, bis sie wieder hochgeladen werden), oder
-   lassen sie sich noch irgendwo herunterladen?
-2. CHEMIE.md §1 nennt Kapitel 8 „vollständig“. Das stimmt nicht (Seiten ab 704
-   fehlen). §1 lag außerhalb dieses Auftrags; soll es dort korrigiert werden?
+1. CHEMIE.md §1 und §2 beschreiben neun Skripte (die Vorlesungsfolien zu den
+   Kapiteln, je ein PDF), die bei S10 vorlagen. Laut Nutzer gibt es nur die oben
+   genannten Unterlagen; auf Nachfrage war unklar, welche Skripte gemeint sind.
+   Offen: Hat der Nutzer diese Folien (etwa aus dem Kursraum der Hochschule)?
+   Bis sie wieder hochgeladen werden, bleiben ihre Zeilen ungeprüft.
+2. Erledigt (Antwort des Nutzers vom 15.11.2026): CHEMIE.md §1 nannte Kapitel 8
+   „vollständig“ und das Kapitel Festkörperphysik „fehlt noch“; beides ist dort
+   korrigiert.

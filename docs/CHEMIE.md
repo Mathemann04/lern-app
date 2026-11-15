@@ -31,9 +31,12 @@ passende Datei hoch; danach wird sie nicht gespeichert.
    Tabellenwerk. Was über die Vorlesung hinausgeht, kommt nie in die Stufen
    und nie in die Probeklausur, höchstens als Vertiefung ins
    Nachschlagewerk (M12); dort ist das Buch die Quelle. Gesichtet am
-   12.11.2026: Kapitel 8 „Atom- und Kernphysik“ vollständig (Übersicht und
-   Gegenprobe in [AUFGABENARTEN-CHEMIE.md](AUFGABENARTEN-CHEMIE.md)); das
-   Kapitel Festkörperphysik fehlt noch.
+   12.11.2026, geprüft am 15.11.2026: Kapitel 8 „Atom- und Kernphysik“, Seiten
+   613 bis 703 (Übersicht und Gegenprobe in
+   [AUFGABENARTEN-CHEMIE.md](AUFGABENARTEN-CHEMIE.md)); der Rest des Kapitels
+   ab Seite 704 fehlt, wird für Chemie 1 aber nicht gebraucht. Das Kapitel
+   Festkörperphysik ist am 13.11.2026 gesichtet
+   ([WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md), Abschnitt „Lehrbuch“).
 
 Kurznamen für Fundstellen (`ref` an Fragen, „Skript Stöchiometrie, Folie
 11“): Skript Einführung, Skript Aufbau der Materie, Skript Trends, Skript
