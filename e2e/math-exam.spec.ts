@@ -20,7 +20,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, vier mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, sechs mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -29,7 +29,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, vier mit Klausuraufgabe, „Ba
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(4)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(6)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -68,10 +68,13 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
   expect(errors).toEqual([])
 })
 
-// M13 Schritt 1b: Gleichungssystem mit Parameter (10) und Matrizen (12), je in jeder Form einmal
+// M13 Schritt 1b und 1c: Gleichungssystem mit Parameter (10), Matrizen (12), Vektoren mit Parameter (9), Geraden und Ebenen
+// (11), je in jeder Form einmal
 for (const [no, title, seeds] of [
   [10, 'Lineares Gleichungssystem mit Parameter', [1, 4, 11, 12]],
   [12, 'Matrizen', [1, 3, 5]],
+  [9, 'Vektoren mit Parameter', [1, 3, 4]],
+  [11, 'Geraden und Ebenen', [1, 2, 4, 8, 11]],
 ] as const) {
   test(`Klausuraufgabe ${no}: Blatt passt aufs Handy, alles richtig ausgewählt gibt alle Punkte`, async ({ page }) => {
     const errors = collectErrors(page)

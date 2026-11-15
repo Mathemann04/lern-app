@@ -4,7 +4,7 @@ import { evaluate } from '../expr/evaluate.ts'
 import { parseRichText } from '../explain/richText.ts'
 import { entryAnswer, examState, gradeExam, itemsOf, totalPoints, truthOf } from '../exam/grade.ts'
 import type { ExamAnswers, ExamTask } from '../exam/types.ts'
-import { readResult } from '../linalg/vectorFree.ts'
+import { type ResultPart, readResult } from '../linalg/vectorFree.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { DET_EXAM_TASK } from './determinant.ts'
@@ -12,12 +12,14 @@ import { MATH_EXAM_TASKS, mathErrorInfo, mathExamTask } from './index.ts'
 import { INV_EXAM_TASK } from './inverse.ts'
 import { LGS_EXAM_TASK } from './lgsParam.ts'
 import { MATRIX_EXAM_TASK } from './matrices.ts'
+import { VEC_EXAM_TASK } from './vectors.ts'
+import { GEO_EXAM_TASK, objectNames } from './geometry.ts'
 import { rationalOf } from './items.ts'
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 const TASKS = Object.keys(MATH_EXAM_TASKS).map(Number)
 // Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
-const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [6, 7], 10: [7, 11], 12: [8, 12], 13: [6, 7] }
+const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [6, 7], 9: [9, 12], 10: [7, 11], 11: [5, 12], 12: [8, 12], 13: [6, 7] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))
 
 function laplace(M: readonly (readonly number[])[]): number {
@@ -44,6 +46,17 @@ function entryLatex(x: number): string {
   const n = Number(r.n)
   const d = Number(r.d)
   return d === 1 ? String(n) : `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${d}}`
+}
+
+// Eingabe zu einem Teil des Ergebnisses: Zahlen als LaTeX, das Zeichen einer Ungleichung als „>“ bzw. „<“
+const typedOf = (p: ResultPart) => p.values.map((v, i) => (p.shape === 'inequality' && i === 0 ? (v > 0 ? '>' : '<') : entryLatex(v)))
+
+const rationalParts = (parts: readonly ResultPart[]) => parts.every((p) => p.values.every((v, i) => (p.shape === 'inequality' && i === 0) || rationalOf(v) !== null))
+
+// gleiche Werte bis auf einen Faktor (Ebenengleichungen)
+const proportional = (x: readonly number[], y: readonly number[]) => {
+  const i = x.findIndex((v) => v !== 0)
+  return i >= 0 && x.length === y.length && y[i] !== 0 && x.every((v, j) => Math.abs((v * y[i]) / x[i] - y[j]) < 1e-9)
 }
 
 const truthAnswers = (task: ExamTask): Record<string, string> => Object.fromEntries([...truthOf(task)].map(([id, t]) => [id, t.option.id]))
@@ -90,16 +103,22 @@ describe.each(TASKS)('Mathe-Klausuraufgabe %i', (no) => {
       const answers: Record<string, string> = truthAnswers(task)
       for (const [id, { build, option }] of truthOf(task)) {
         if (!build.entries) continue
-        const values = readResult(option.content)!.map((p) => p.values.map(entryLatex))
+        const read = readResult(option.content)!
+        // Wurzeln tippt der Test nicht (nur Brüche); dort bleibt die ausgewählte Antwort
+        if (!rationalParts(read)) continue
+        const values = read.map(typedOf)
         answers[id] = entryAnswer(values)
         typed++
         // jede falsche Antwort mit Fehler, eingetippt, wird zu genau dieser Antwort (oder hat denselben Fehler)
         for (const wrong of build.options) {
           const parts = wrong.errorRuleId ? readResult(wrong.content) : null
           // nur Antworten, die in dieselben Kästchen passen (z. B. nicht 1 × 1 statt 3 × 3)
-          if (!parts || parts.length !== build.entries.groups.length || parts.some((p, i) => p.values.length !== values[i].length)) continue
-          const state = examState(task, { ...truthAnswers(task), [id]: entryAnswer(parts.map((p) => p.values.map(entryLatex))) }).find((s) => s.item.id === id)!
-          expect(state.chosen?.errorRuleId, `${task.form} ${id}: ${wrong.content}`).toBe(wrong.errorRuleId)
+          if (!parts || !rationalParts(parts) || parts.length !== build.entries.groups.length || parts.some((p, i) => p.values.length !== values[i].length)) continue
+          const state = examState(task, { ...truthAnswers(task), [id]: entryAnswer(parts.map(typedOf)) }).find((s) => s.item.id === id)!
+          // zwei falsche Antworten mit demselben Wert (z. B. Vielfache einer Ebenengleichung) lassen sich getippt nicht unterscheiden
+          const twin = build.options.find((o) => o.errorRuleId === state.chosen?.errorRuleId && o.id !== wrong.id)
+          const sameValue = twin !== undefined && proportional(parts.flatMap((p) => p.values), readResult(twin.content)?.flatMap((p) => p.values) ?? [])
+          if (!sameValue) expect(state.chosen?.errorRuleId, `${task.form} ${id}: ${wrong.content}`).toBe(wrong.errorRuleId)
           // die Auswertung zeigt das Eingetippte, nicht eine andere Antwort mit demselben Fehler
           expect(state.chosen?.id.startsWith('eingabe:')).toBe(true)
           errors++
@@ -110,6 +129,31 @@ describe.each(TASKS)('Mathe-Klausuraufgabe %i', (no) => {
     // bei Aufgabe 10 sind die meisten Antworten Tabellen (nur zum Auswählen)
     expect(typed).toBeGreaterThan(SEEDS.length / 2)
     expect(errors).toBeGreaterThan(SEEDS.length / 2)
+  })
+
+  it('keine Frage zeigt das Ergebnis einer früheren Frage desselben Teils (alle Fragen stehen gleichzeitig da)', () => {
+    // rechte Seite einer reinen Formel-Antwort, z. B. die Matrix in „A^{-1} = \begin{pmatrix} … \end{pmatrix}“
+    const resultOf = (content: string): string | null => {
+      const m = /^\$([^$]*)\$$/.exec(content.trim())
+      if (!m) return null
+      const rhs = m[1].split(' = ').at(-1)!.trim()
+      return rhs.replace(/\s/g, '').length >= 8 ? rhs : null
+    }
+    for (const seed of SEEDS) {
+      const task = mathExamTask(no, seed)!
+      const truth = truthOf(task)
+      for (const part of task.parts)
+        for (const [i, earlier] of part.items.entries()) {
+          const content = truth.get(earlier.id)!.option.content.trim()
+          const result = resultOf(content)
+          // auch kurze Werte wie „$t = -2$“ nicht wörtlich
+          const short = /^\$[^=$]+ = [^=$]+\$$/.test(content) ? content : null
+          for (const later of part.items.slice(i + 1)) {
+            if (result) expect(later.question, `${task.form} ${earlier.id} → ${later.id}`).not.toContain(result)
+            if (short) expect(later.question, `${task.form} ${earlier.id} → ${later.id}`).not.toContain(short)
+          }
+        }
+    }
   })
 
   it('Abwechslung: mindestens 100 Formen unter 200 Aufgaben, keine über 3 %', () => {
@@ -385,5 +429,88 @@ describe('Klausuraufgabe Matrizen', () => {
       const R = sideValue(rhs, M)
       for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) expect(close(L[i][j], R[i][j]), `${task.form}: ${eq}`).toBe(true)
     }
+  })
+})
+
+describe('Klausuraufgabe Vektoren mit Parameter', () => {
+  // die drei Vektoren der Angabe an der Stelle t (Parameter t, s oder λ)
+  function vectorsAt(task: ExamTask, t: number): number[][] {
+    const param = /mit dem Parameter \$(.*?) \\in/.exec(task.intro)![1]
+    return [...task.givenLatex.matchAll(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/g)].map((m) =>
+      m[1].split('\\\\').map((x) => {
+        const parsed = parseLatex(x.trim())
+        if (!parsed.ok) throw new Error(x)
+        return evaluate(parsed.expr, { [param]: t })
+      }),
+    )
+  }
+  const dot3 = (u: number[], v: number[]) => u.reduce((s, x, i) => s + x * v[i], 0)
+  const cross3 = (u: number[], v: number[]) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+
+  it('Winkel, komplanar, Volumen und Fläche stimmen mit der eigenen Rechnung überein', () => {
+    let volumes = 0
+    for (const seed of SEEDS) {
+      const task = mathExamTask(VEC_EXAM_TASK, seed)!
+      const truth = truthOf(task)
+      const get = (id: string) => readResult(truth.get(id)!.option.content)!
+      // a) spitz bzw. stumpf: Vorzeichen des Skalarprodukts links und rechts der Grenze
+      const [rel, bound] = get('a-loesung')[0].values
+      const partner = /\$([^$]*)\$ und \$([^$]*)\$ einen (spitzen|stumpfen)/.exec(task.parts[0].prompt)!
+      const index = (name: string) => [...task.intro.matchAll(/\$(\\vec [a-z])\$/g)].map((m) => m[1]).indexOf(name)
+      const want = partner[3] === 'spitzen' ? 1 : -1
+      for (const d of [0.5, 3]) {
+        const inside = bound + rel * d
+        const outside = bound - rel * d
+        expect(Math.sign(dot3(vectorsAt(task, inside)[index(partner[1])], vectorsAt(task, inside)[2])), task.form).toBe(want)
+        expect(Math.sign(dot3(vectorsAt(task, outside)[index(partner[1])], vectorsAt(task, outside)[2])), task.form).toBe(-want)
+      }
+      // b) komplanar: Spatprodukt 0
+      const t0 = get('b-parameter')[0].values[0]
+      const [a, b, c] = vectorsAt(task, t0)
+      expect(Math.abs(dot3(cross3(a, b), c)), task.form).toBeLessThan(1e-9)
+      // c) Volumen an beiden Lösungen
+      if (truth.has('c-loesungen')) {
+        volumes++
+        const V = Number(/V = (\d+)/.exec(task.parts[2].prompt)![1])
+        const factor = task.parts[2].prompt.includes('Tetraeder') ? 1 / 6 : 1
+        for (const t of get('c-loesungen').map((p) => p.values[0])) {
+          const [u, v, w] = vectorsAt(task, t)
+          expect(close(factor * Math.abs(dot3(cross3(u, v), w)), V), task.form).toBe(true)
+        }
+      }
+      // Fläche aus a und b
+      const last = task.parts.at(-1)!
+      const area = last.items.at(-1)!
+      const [u, v] = vectorsAt(task, 0)
+      const n = cross3(u, v)
+      const want2 = Math.hypot(...n) * (last.prompt.includes('Dreiecks') ? 0.5 : 1)
+      expect(close(get(area.id)[0].values[0], want2), task.form).toBe(true)
+    }
+    expect(volumes).toBeGreaterThan(SEEDS.length / 4)
+  })
+})
+
+describe('Klausuraufgabe Geraden und Ebenen', () => {
+  it('zwei Teile mit eigener Angabe, ohne gleiche Namen; voll nur für ein ausgerechnetes Ergebnis', () => {
+    const kinds = new Set<string>()
+    for (const seed of SEEDS) {
+      const task = mathExamTask(GEO_EXAM_TASK, seed)!
+      for (const k of task.form!.split('|').filter((x) => /^[a-z]+[A-Z]/.test(x))) kinds.add(k)
+      expect(task.parts.map((p) => p.id)).toEqual(['a', 'b'])
+      // gleiche Namen (auch Punkte, die erst in einer Frage stehen) nur in einem Teil
+      const [namesA, namesB] = task.parts.map((p) => objectNames(`${p.prompt} ${p.items.map((it) => it.question).join(' ')}`))
+      expect([...namesB].filter((n) => namesA.has(n)), task.form).toEqual([])
+      for (const part of task.parts) {
+        expect(part.prompt, task.form).toMatch(/\n\$.+\$$/)
+        // die Angabe nimmt keine Antwort vorweg („sind parallel“, „Zeige, dass … parallel“)
+        expect(part.prompt, task.form).not.toMatch(/sind parallel\.|Zeige, dass/)
+        // Wert von a und Schnittpunkt gefragt: kein einzelnes Ergebnis gibt den ganzen Teil
+        if (part.items.some((it) => it.id.endsWith('-a'))) expect(part.items.some((it) => it.final), task.form).toBe(false)
+        const finals = part.items.filter((it) => it.final)
+        expect(finals.length, task.form).toBeLessThanOrEqual(1)
+        for (const it of finals) expect(['abstand', 'schnittpunkt', 'punkt', 'loesungen'].some((x) => it.id.endsWith(x)), it.id).toBe(true)
+      }
+    }
+    expect([...kinds].sort()).toEqual(['distLines', 'distParallel', 'distPointLine', 'distPointPlane', 'meetLinePlane', 'meetLines', 'posLines'])
   })
 })

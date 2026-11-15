@@ -56,6 +56,26 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
     `step.falk`, neu gebaut mit `detTwoStep`, `inverseWithDet`, `productStepQ`, `merged` hängt die ganz richtige Antwort an);
     nach `mgl-mult-side` in c) zählt X von derselben Seite als Folgefehler. Buchstaben von a) und c) verschieden. 8 bis 12
     Punkte.
+  - Aufgabe 9 `vectors.ts` (M13 Schritt 1c): gemeinsame Vektoren a, b fest, c mit Parameter in einem Eintrag (`pickTriple`,
+    `withParam`, `names` aus `spatTasks.ts`). a) spitz oder stumpf je nach Parameter (`angleSteps`: Bedingung nur Auswahl,
+    Ungleichung `final`), b) komplanar (`sarrusStep` 2, Wert `final`), c) in etwa der Hälfte Volumen von Spat oder Tetraeder
+    mit Betrag und zwei Lösungen (`volumeSteps`, mehrere V probiert; nur die Lösungen, 2,5, ohne die Frage nach der
+    Gleichung: Deren Antworten zeigten das Spatprodukt aus b), d) Fläche von Dreieck oder Parallelogramm aus a und b
+    (`crossStep` 2, `areaStep` 1,5 `final`). 9 bis 12 Punkte. Noch nicht als Teil: Winkel, Vektor gegebener Länge senkrecht
+    zu zwei Vektoren, Projektion (in der Tätigkeit da).
+  - Aufgabe 11 `geometry.ts` (M13 Schritt 1c): zwei Teile mit je eigener Angabe (Anweisung und Formel im Text des Teils,
+    `givenLatex` leer): a) `posLines` Stufe 3 bis 5 oder `meetLines` 4, 5; b) `distPointPlane` 3, 4, `distPointLine` 4,
+    `distLines` 3, 4, `distParallel` 3, `meetLinePlane` 3, 4. Arten für je 100 Versuche fest (sonst überwiegen die leicht zu
+    bauenden). Keine gleichen Namen in a) und b), auch nicht für Punkte, die erst in einer Frage stehen (`objectNames`).
+    Anweisung `neutral`: „Die Geraden … sind parallel.“ und „Zeige, dass … parallel“ werden zu „Prüfe, ob …“. Punkte je
+    Schritt 1, Verbindungsvektoren 0,5, 5 bis 12.
+    `final` nur bei ausgerechnetem Ergebnis (Abstand, Schnittpunkt, Punkt, Lösungen), nicht bei der Lage (raten) und nicht
+    bei meetLines (Wert von a und Schnittpunkt sind zwei Ergebnisse).
+    `withoutResults`: Fragen ab der zweiten nur mit der ersten Zeile, frühere Ergebnisse daraus entfernt („$t = -2$“ →
+    „$t$“, „$\overrightarrow{KL} = (…)$“ → Name), Koordinatenform nach „alles auf eine Seite“ weg; Gleichungen mit Parameter
+    (`SELECT_ONLY`) nur zum Auswählen.
+  - Test für alle Mathe-Aufgaben: Keine Frage enthält das Ergebnis einer früheren Frage desselben Teils (lange rechte Seiten
+    und kurze Werte wie `$t = -2$`); fand auch in Aufgabe 13 „Für welche $a$ ist $\det A = 0$?“ (jetzt neutral).
   - Tests `mathExam.test.ts`: Punkte je Aufgabe in `RANGE`, alles richtig = alle Punkte (auch eingetippt), eingetippte typische Fehler werden
     erkannt, Gegenprobe mit Laplace bzw. $A \cdot A^{-1} = E$, bei 12 Formate und Ergebnisse aus den angezeigten Matrizen und $X$ in die Gleichung eingesetzt, bei 10 keine Tabelle in a), Folgefehler, Abwechslung (100 Formen unter 200, keine über 3 %).
 - Seiten: `ExamTaskPage.tsx` für alle Fächer (`examTaskOf` im Katalog: Gebiet bei Chemie, Baustein bei Mathe; Mathe: X und
