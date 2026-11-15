@@ -1456,3 +1456,14 @@ Neue Entscheidungen unten anfügen.
   automatisch alle zwei Stunden durch geplante Aufgaben, Anhalten nur bei echten Entscheidungen (docs/SPUREN.md).
   Kontingent spielt laut Nutzer keine Rolle, die Zeit schon. M12, M6b, Rest von M6 und M9 nach den Klausuren.
   Die Automatik übernimmt jetzt auch Entwürfe (vorher blieben #156 und #157 liegen).
+- 15.11.2026: Plan M11 (Spur C, docs/PLAN-M11.md, wartet auf Freigabe). Entschieden, solange der Nutzer nichts anderes
+  sagt: acht Tätigkeiten im Gebiet Statik (Kräfte und Momente, Freischneiden, Lagerkräfte, Fachwerke, Schwerpunkte,
+  Schnittgrößen, Reibung, Räumliche Statik); die gewünschten Unterthemen sind Tätigkeiten oder Bausteine (Momente,
+  Bestimmtheit, mehrteilige Tragwerke, Nullstäbe, Knotenpunktverfahren, Ritterschnitt). Tätigkeiten und Fehlerregeln mit
+  der Vorsilbe `tm-`, Bausteine mit eigenen Ids nur aus Kleinbuchstaben (Aufgabennummern wie `streckenlast.2-4711`
+  erlauben keinen Bindestrich); Fest- und Loslager sind kein Baustein, sondern immer dabei. Reihenfolge nach dem Gewicht in der
+  Klausur: Lagerkräfte zuerst, „Kräfte und Momente“ erst in Schritt 9, weil der Baustein „Kräfte“ bei den Vektoren das
+  Nötigste schon übt. Klausur-Überblick mit neun Bausteinen nach den Übungsblättern (Blatt statt Häufigkeit, Punkte
+  geschätzt). Taschenrechner angenommen, weil die Blätter mit gerundeten Zahlen rechnen: Stufen 1 bis 3 mit Zahlen, die ohne
+  Taschenrechner aufgehen, Stufen 4 und 5 und die Klausuraufgaben auch mit echten Zahlen und 1 % Toleranz (anders als
+  Mathe, wo alles exakt bleibt). Der Entwurf ist eine private Seite (Link im Plan), nicht im Repo.
