@@ -49,10 +49,10 @@ const sarrusSwap: Triple = (a, b, c) => ratNeg(spatProduct(a, b, c))
 // mittlere Komponente des Kreuzprodukts mit falschem Vorzeichen
 const middleSpat: Triple = (a, b, c) => vecDot(middleSign(a, b), c)
 
-const constant = (v: Vec): PVec => ({ base: v, slope: ZERO3 })
+export const constant = (v: Vec): PVec => ({ base: v, slope: ZERO3 })
 const unit = (j: number): Vec => vec(...[0, 1, 2].map((i) => (i === j ? 1 : 0)))
 // Vektor mit dem Parameter an der Stelle j (dort steht nur der Buchstabe)
-const withParam = (v: Vec, j: number): PVec => ({ base: v.map((x, i) => (i === j ? rat(0) : x)), slope: unit(j) })
+export const withParam = (v: Vec, j: number): PVec => ({ base: v.map((x, i) => (i === j ? rat(0) : x)), slope: unit(j) })
 
 // Höchstens quadratisch im Parameter (der Parameter steht in höchstens zwei der drei Vektoren): aus drei Stellen
 function quadOf(f: (t: Rational) => Rational): Quad {
@@ -81,7 +81,7 @@ function rationalRoots(q: Quad): readonly [Rational, Rational] | null {
 // Faktor in einem Produkt: negative Zahlen und Summen in Klammern
 const fac = (x: string) => (x.startsWith('-') || / [+-] /.test(x) ? `(${x})` : x)
 const entryOf = (p: PVec, i: number, t: string) => linLatex(p.base[i], p.slope[i], t)
-const pvecLatex = (p: PVec, t: string) => columnLatex([0, 1, 2].map((i) => entryOf(p, i, t)))
+export const pvecLatex = (p: PVec, t: string) => columnLatex([0, 1, 2].map((i) => entryOf(p, i, t)))
 const spatName = (an: string, bn: string, cn: string) => `(${an} \\times ${bn}) \\cdot ${cn}`
 const surdOrRat = (x: Surd | Rational) => ('rad' in x ? surdLatex(x) : ratLatex(x))
 
@@ -374,7 +374,7 @@ const PT_LETTERS = [
   ['E', 'F', 'G', 'H'],
 ] as const
 
-function names(rng: Rng) {
+export function names(rng: Rng) {
   const v = VEC_LETTERS[rng.int(0, 2)]
   const p = rng.int(0, 2)
   return { an: vecName(v[0]), bn: vecName(v[1]), cn: vecName(v[2]), key: `${v[0]}${p}`, pts: PT_LETTERS[p] }
@@ -382,7 +382,7 @@ function names(rng: Rng) {
 
 // drei Vektoren, nicht komplanar, höchstens zmax Nullen je Vektor, mindestens ein negativer Eintrag, kein Vektor parallel
 // zu einem anderen
-function pickTriple(rng: Rng, R: number, zmax: number, maxSpat = 60): readonly [Vec, Vec, Vec] {
+export function pickTriple(rng: Rng, R: number, zmax: number, maxSpat = 60): readonly [Vec, Vec, Vec] {
   for (;;) {
     const [a, b, c] = [ints(rng, 3, -R, R), ints(rng, 3, -R, R), ints(rng, 3, -R, R)]
     if ([a, b, c].some((v) => zeroCount(v) > zmax)) continue

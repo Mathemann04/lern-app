@@ -187,7 +187,8 @@ function tryBuild(rng: Rng): ExamTask | null {
     points: 0.5 + rootPoints,
     items: [
       stepItem(detConditionStep(rng, NAME, cond), { id: 'b-bedingung', title: 'Bedingung', points: 0.5, typed: false }),
-      stepItem(detRootsStep(rng, NAME, core), { id: 'b-nullstellen', title: 'Nullstellen', points: rootPoints, final: true, paperFirst: true }),
+      // ohne „det A = 0“ in der Frage: Das ist die Antwort der Frage davor
+      stepItem(detRootsStep(rng, NAME, core), { id: 'b-nullstellen', title: 'Nullstellen', points: rootPoints, final: true, paperFirst: true, question: `Für welche Werte von $${PARAM}$ ist diese Bedingung erfüllt?` }),
     ],
   }
   // c) festes a, dann Regeln am Stück
