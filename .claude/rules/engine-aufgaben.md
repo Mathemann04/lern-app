@@ -210,3 +210,13 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     Fehlers (`BLOCK_OF_RULE`). Tests: `derivativeRecipes.test.ts` (Daten, Ziehen), `derivativeKit.l1.test.ts` bis `l5`
     über `derivativeKitTest.ts` (jede Belegung zweimal mit Gegenprobe, Abwechslung je Hauptbaustein 100 Formen unter 200,
     keine über 3 %, geführt und frei)
+  - Fallen wie in der Klausur (M13 Schritt 4a-2): `DerivTrap` in `derivativeRecipes.ts` (reine Daten: `DERIV_TRAPS` konstante,
+    faktor, x-hoch-e, quadrat, tangens; `trapsFor(combo)`: nur Fallen ohne neuen Baustein, keine bei implizit und zweiter
+    Ableitung; `derivativeTrap(entry, main, level, s)` ab Stufe 3 mit eigenem Zufall `ableiten-falle:…`, Anteil `TRAP_SHARE`
+    35 %, Gewichte 3/2/2/2/1). `derivativeKit.ts`: `withTrap` nach dem Bauen (Konstante `TRAP_CONSTANTS` als Summand statt
+    einer reinen Zahl; als Faktor mit `mulDot` vor einem Summanden mit x, eine Zahl davor wird ersetzt; $x^e$, $x^\pi$ oder
+    $\pi^x$; $\sin^2 x$ und $\sin(x^2)$ als Summanden; $\tan(kx + b)$), `buildFromEntry(entry, rng, trap)`,
+    `buildBlockDerivative` liefert `trap`. Ohne Falle dieselbe Aufgabe wie vorher (`derivativeTerms.test.ts`, acht Nummern).
+    Tests: je Falle jede passende Belegung gebaut, Falle sichtbar (`trapVisible`), Bausteine und Stufe wie ohne; geführt und
+    frei je Falle; Anteil 30 bis 40 %. Gezieltes Üben (`focus.ts`): Fehler einer Falle (`TRAP_OF_ERROR`) suchen nur unter
+    Nummern mit dieser Falle (vorab ohne Bauen, `TRAP_LOOKUPS`)
