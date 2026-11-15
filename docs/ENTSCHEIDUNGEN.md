@@ -1489,3 +1489,8 @@ Neue Entscheidungen unten anfügen.
   wie bei Chemie und Mathe). Die automatischen Sitzungen haben die Skripte nicht; sie schreiben nur aus
   WERKSTOFFKUNDE.md und den Regeln, der Wortvergleich mit den Skripten läuft gesammelt (oder je Schritt, falls der
   Nutzer sie im Projekt ablegt).
+- 15.11.2026: Prüfung bei GitHub schneller und robuster, weil mit vier Spuren alle auf sie warten: Die Browser-Tests laufen
+  in zwei Hälften gleichzeitig mit den übrigen Prüfungen (etwa 10 statt 27 Minuten), und ein gescheiterter Browser-Test
+  bekommt bei GitHub einen zweiten Versuch. Zwei seltene Fehler behoben, die Pull Requests und `main` rot färbten: Der
+  Katalog-Test gab bei Gleichungen ohne Lösung eine Zahl statt „Keine Lösung“ ein (etwa jede 300. Nummer in Umstellen
+  Stufe 1; die Engine rechnet richtig), und das Tippen in Browser-Tests setzt den Fokus jetzt notfalls erneut.

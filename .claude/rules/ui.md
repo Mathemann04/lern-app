@@ -103,8 +103,13 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `note`) zeigt `TaskIntro` in `src/ui/task/TaskParts.tsx`.
 - `e2e/`: Browser-Tests (Playwright). Im freien Modus vor dem Tippen warten,
   bis das Feld bereit ist und den Fokus hat (`math-field[data-ready]`,
-  `toBeFocused`): MathLive setzt den Fokus leicht verzögert.
-- `.github/workflows/app.yml`: prüft jeden Pull Request, veröffentlicht `main`
+  `toBeFocused`): MathLive setzt den Fokus leicht verzögert. Den Fokus in einer
+  Schleife setzen (`expect(...).toPass`, wie `typeInto` in `lines`, `matrices`,
+  `vectors`): Bei GitHub ging er unter Last manchmal kurz danach verloren.
+- `.github/workflows/app.yml`: prüft jeden Pull Request, veröffentlicht `main`. Seit 15.11.2026 laufen „Prüfen“
+  (Typen, Stil, Tests, Bauen) und die Browser-Tests in zwei Hälften (`--shard`) gleichzeitig, etwa 10 statt 27 Minuten;
+  bei GitHub bekommt ein gescheiterter Browser-Test einen zweiten Versuch (`retries` in `playwright.config.ts`, steht
+  im Bericht als „flaky“). Ein Fehler, der auch im zweiten Versuch kommt, ist echt: Ursache suchen, nie Tests abschalten.
 - Farben zentral in `src/index.css`:
   - `accent-*` ist die Farbe des Gebiets: `data-tone="blue"` an einer Seite
     oder Kachel färbt alles darin, ohne Angabe Blaugrün (App); Töne orange,

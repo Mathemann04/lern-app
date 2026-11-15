@@ -106,8 +106,12 @@ test('Lernkarte „Länge eines Vektors" mit Beispiel und Bild', async ({ page }
 // M7 Schritt 1b: freier Modus mit je einem Kästchen pro Eintrag; falsche Einträge werden markiert
 async function typeInto(page: Page, label: string, text: string) {
   const field = page.locator(`math-field[data-ready][aria-label="${label}"]`)
-  await field.focus()
-  await expect(field).toBeFocused()
+  // Fokus notfalls erneut setzen: Bei GitHub ging er unter Last kurz nach dem Setzen manchmal verloren (15.11.2026,
+  // Geraden frei am Handy; lokal 30 von 30 Läufen ohne Fehler), dann landeten die Tasten im Nichts
+  await expect(async () => {
+    await field.focus()
+    await expect(field).toBeFocused({ timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
   await page.keyboard.press('Control+A')
   await page.keyboard.press('Backspace')
   await page.keyboard.type(text)
