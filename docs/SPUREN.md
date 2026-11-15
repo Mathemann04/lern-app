@@ -3,29 +3,32 @@
 Wunsch des Nutzers (15.11.2026): Alle vier Klausuren des 1. Semesters liegen zwischen dem 25.01. und dem
 12.02.2027 (Mathematik 1, Physik 1 mit Chemie, Technische Mechanik 1, Werkstoffkunde). Nacheinander reicht die
 Zeit nicht, deshalb arbeiten bis dahin vier **Spuren** gleichzeitig, je eine Sitzung. Geplante Aufgaben starten
-die Sitzungen alle zwei Stunden von selbst; der Nutzer greift nur bei wichtigen Entscheidungen ein.
+die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei Stunden); der Nutzer greift nur bei wichtigen Entscheidungen ein.
 
 ## Die Spuren
 
 | Spur | Fach | Plan | Jetzt | Danach |
 |---|---|---|---|---|
 | A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 ab Schritt 4a | M13 fertig: anhalten und den Nutzer fragen |
-| B | Physik 1 mit Chemie | [PHYSIK.md](PHYSIK.md) → neuer Plan `PLAN-M10.md`; Chemie: [PLAN-M4.md](PLAN-M4.md) | Plan M10 mit Entwurf schreiben (Freigabe), bis zur Freigabe Chemie N2b | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N5 |
+| B | Physik 1 mit Chemie | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (wartet auf Freigabe); Chemie: [PLAN-M4.md](PLAN-M4.md) | Plan M10 mit Entwurf geschrieben (15.11.2026, Fragen im Plan); bis zur Freigabe Chemie N2b, danach N2c ff. | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N5 |
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → neuer Plan `PLAN-M11.md` | Plan M11 mit Entwurf (Freigabe) | M11 bauen, mit Klausurmodus |
 | D | Werkstoffkunde | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → neuer Plan `PLAN-M5.md` | Plan M5 mit Entwurf (Freigabe), Kapitel 1 bis 7 | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
 
-Start am 15.11.2026 mit A und B; C und D kommen nach einem Probetag dazu. Nach den Klausuren: M12
+Alle vier Spuren laufen seit dem 15.11.2026 (Wunsch des Nutzers, ohne Probetag). Nach den Klausuren: M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
 ## Ablauf einer Sitzung (auch automatisch gestartet)
 
 1. **Stand holen:** aktueller `origin/main`, `npm install`. Fehlt diese Datei auf `main`: anhalten.
-2. **Besetzt-Schild:** Gibt es den Branch `claude/spur-<a|b|c|d>-besetzt` mit einem Commit jünger als drei
-   Stunden, läuft schon eine Sitzung dieser Spur: sofort beenden, ohne Nachricht. Sonst den Branch (neu) mit
-   einem leeren Commit „besetzt <Zeit>“ anlegen und am Ende jeder Sitzung wieder löschen, auch beim Anhalten.
+2. **Besetzt-Schild** (Branches lassen sich in den Sitzungen nicht löschen, deshalb über die letzte Nachricht
+   des Branches `claude/spur-<a|b|c|d>-besetzt`): Beginnt der letzte Commit dort mit „besetzt“ und ist er jünger
+   als drei Stunden, läuft schon eine Sitzung dieser Spur: sofort beenden, ohne Nachricht. Sonst einen leeren
+   Commit „besetzt <Zeit>“ oben auf diesen Branch setzen und mit einem normalen Push hochladen (nie Force-Push;
+   gibt es den Branch noch nicht, neu anlegen). Lehnt GitHub den Push ab, war eine andere Sitzung schneller:
+   beenden. Am Ende jeder Sitzung, auch beim Anhalten, einen leeren Commit „frei <Zeit>“ hochladen.
 3. **Offene Fragen:** Steht im Plan der Spur unter „Offene Fragen an den Nutzer“ noch eine unbeantwortete
-   Frage, die den nächsten Schritt blockiert: Schild löschen, beenden, ohne neue Nachricht.
+   Frage, die den nächsten Schritt blockiert: Schild auf „frei“, beenden, ohne neue Nachricht.
 4. **Liegengebliebenes zuerst:** Offener Pull Request der Spur (Branch `claude/spur-<x>-…`): rot → Ursache
    finden und beheben; Konflikt → `main` hineinmergen, beide Seiten behalten; Entwurf → als bereit markieren;
    Prüfung läuft → warten.
@@ -33,14 +36,17 @@ seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (U
    CLAUDE.md (Tests, Prüfung im Browser, unabhängige Prüfung wie üblich), Pull Request nach `main` (nie als
    Entwurf, Branch `claude/spur-<x>-<schritt>`), warten, bis GitHub ihn übernommen hat (Konflikt oder Rot
    selbst beheben), ROADMAP abhaken.
-6. **Anhalten nur bei echten Entscheidungen:** neuer Plan oder Entwurf zum Freigeben, Fragen zu Inhalt oder
+6. **Entwurf zum Ansehen:** als Artefakt, wenn die Sitzung ein Werkzeug dafür hat; sonst als genaue
+   Beschreibung mit einfacher Skizze im Plan, und in der Nachricht an den Nutzer sagen, dass der Entwurf als
+   Bild fehlt (er kann ihn im Chat erstellen lassen).
+7. **Anhalten nur bei echten Entscheidungen:** neuer Plan oder Entwurf zum Freigeben, Fragen zu Inhalt oder
    Aussehen, Unterlagen, die sich widersprechen oder fehlen, etwas, das sich nicht rückgängig machen lässt.
    Dann: Frage unter „Offene Fragen an den Nutzer“ in den Plan der Spur schreiben (Pull Request), Schild
-   löschen, dem Nutzer kurz und ohne Fachwörter schreiben, was er entscheiden soll. Alles andere entscheidet
+   auf „frei“, dem Nutzer kurz und ohne Fachwörter schreiben, was er entscheiden soll. Alles andere entscheidet
    die Sitzung selbst und schreibt es nach docs/ENTSCHEIDUNGEN.md.
-7. **Antwort des Nutzers:** Antwortet er in der Sitzung, trägt sie die Antwort im Plan ein (Frage als
+8. **Antwort des Nutzers:** Antwortet er in der Sitzung, trägt sie die Antwort im Plan ein (Frage als
    beantwortet markieren, bei Freigabe „freigegeben <Datum>“) und macht weiter.
-8. **Schluss:** Schild löschen; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
+9. **Schluss:** Schild auf „frei“; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
    Nächstes kommt.
 
 ## Regeln, damit sich die Spuren nicht stören

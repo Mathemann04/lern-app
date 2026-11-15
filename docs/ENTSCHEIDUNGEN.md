@@ -1470,3 +1470,11 @@ Neue Entscheidungen unten anfügen.
   sich nicht sinnvoll abfragen. Das Bild „Hineinzoomen“ bleibt bei der Tätigkeit; das Klausurblatt sieht aus wie auf Papier.
   Nebenbei behoben: „L’Hospital gleich aufs Produkt“ zeigte $f' \cdot g'$ ohne Klammern ($-2x - 1 \cdot -e^{-x}$), und im
   freien Modus galten $\frac{-4}{6}$ und $\frac{3}{-4}$ als fertig.
+- 15.11.2026: Spur B, Plan für M10 (Physik 1) mit Entwurf geschrieben (docs/PLAN-M10.md), wartet auf Freigabe; bis dahin
+  macht Spur B mit Chemie weiter (N2b). Vorschläge im Plan: zehn Tätigkeiten nach den Teilen der Vorlesung, drei Stufen
+  wie in Chemie (Physik und Chemie sind ein Modul), Rechenweg der Vorlesung als Schritte des geführten Modus, Ergebnis
+  als Zahl mit Einheit (jede passende Einheit zählt, Toleranz wie Chemie), Rechnen mit Kommazahlen wie mit Taschenrechner,
+  Klausurmodus wie M13 mit geschätzten Punkten, bis eine Altklausur da ist. Der Entwurf ist diesmal eine Zeichenfläche
+  mit 13 Handy-Bildschirmen (Artifact-Art „Design“) statt einer einzelnen Seite; Formeln darin sind nachgebaut, die App
+  setzt sie weiter mit KaTeX. Das Freikörperbild zum Antippen soll auch der Technischen Mechanik (Spur C) dienen: Wer es
+  zuerst baut, legt es allgemein unter `src/ui/draw/` an.
