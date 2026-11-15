@@ -1456,6 +1456,14 @@ Neue Entscheidungen unten anfügen.
   automatisch alle zwei Stunden durch geplante Aufgaben, Anhalten nur bei echten Entscheidungen (docs/SPUREN.md).
   Kontingent spielt laut Nutzer keine Rolle, die Zeit schon. M12, M6b, Rest von M6 und M9 nach den Klausuren.
   Die Automatik übernimmt jetzt auch Entwürfe (vorher blieben #156 und #157 liegen).
+- 15.11.2026: Spur B, Plan für M10 (Physik 1) mit Entwurf geschrieben (docs/PLAN-M10.md), wartet auf Freigabe; bis dahin
+  macht Spur B mit Chemie weiter (N2b). Vorschläge im Plan: zehn Tätigkeiten nach den Teilen der Vorlesung, drei Stufen
+  wie in Chemie (Physik und Chemie sind ein Modul), Rechenweg der Vorlesung als Schritte des geführten Modus, Ergebnis
+  als Zahl mit Einheit (jede passende Einheit zählt, Toleranz wie Chemie), Rechnen mit Kommazahlen wie mit Taschenrechner,
+  Klausurmodus wie M13 mit geschätzten Punkten, bis eine Altklausur da ist. Der Entwurf ist diesmal eine Zeichenfläche
+  mit 13 Handy-Bildschirmen (Artifact-Art „Design“) statt einer einzelnen Seite; Formeln darin sind nachgebaut, die App
+  setzt sie weiter mit KaTeX. Das Freikörperbild zum Antippen soll auch der Technischen Mechanik (Spur C) dienen: Wer es
+  zuerst baut, legt es allgemein unter `src/ui/draw/` an.
 - 15.11.2026: Plan für M5 (Werkstoffkunde, Spur D) geschrieben, [PLAN-M5.md](PLAN-M5.md), mit eigener Regeldatei
   [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md) und einem Entwurf zum Anfassen als private Seite (nicht im Repo;
   diesmal ein Design-Canvas mit acht Bildschirmen, davon sieben bedienbar). Vorschläge, die auf das OK des Nutzers warten:
@@ -1467,6 +1475,6 @@ Neue Entscheidungen unten anfügen.
   die ganze mit 90 Minuten und 100 Punkten erst mit Kapitel 8 bis 14); neue Kapitel, die ins Muster passen, ohne eigene
   Freigabe. Die Prüfung aus drei Blickwinkeln erst am Ende von M5, nach Kapitel 1 bis 7 nur eine unabhängige Prüfung.
   Bis zur Antwort des Nutzers: Taschenrechner erlaubt, keine Formelsammlung, bestanden ab 40 von 100 Punkten (Schätzung
-  wie bei Chemie und Mathe). Die automatischen
-  Sitzungen haben die Skripte nicht; sie schreiben nur aus WERKSTOFFKUNDE.md und den Regeln, der Wortvergleich mit den
-  Skripten läuft gesammelt (oder je Schritt, falls der Nutzer sie im Projekt ablegt).
+  wie bei Chemie und Mathe). Die automatischen Sitzungen haben die Skripte nicht; sie schreiben nur aus
+  WERKSTOFFKUNDE.md und den Regeln, der Wortvergleich mit den Skripten läuft gesammelt (oder je Schritt, falls der
+  Nutzer sie im Projekt ablegt).

@@ -391,6 +391,8 @@ zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zu
   Anfangssteigung ist $E$.
 - **Oberfläche** `src/ui/wk/` (Bilder), neue Fragearten in `src/ui/guided/` (optionale Felder an `GuidedStep`, Mathe und
   Chemie unverändert), Klausur über die allgemeinen Seiten in `src/ui/exam/` (`bySubject.ts` um Werkstoffkunde ergänzt).
+  Spur B plant für Physik ein Freikörperbild zum Antippen ([PLAN-M10.md](PLAN-M10.md)): Wer zuerst eine Frageart mit
+  Antippen im Bild baut, baut sie allgemein, die andere Spur nutzt sie mit.
   `courseEngines.ts` lädt die Engine erst beim Üben. Katalog: Fach mit `levelNames`, `mix`, Klausur-Bausteinen wie bei
   Mathe (mit geschätzten Punkten statt Häufigkeit; ein Test vergleicht mit der Engine).
 - **Tests** wie Chemie (Fragen, Rechenfehler mit Katalogbeispiel und Text, Lernkarten, Formelsatz, verbotene richtige
