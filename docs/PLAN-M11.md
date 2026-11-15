@@ -1,7 +1,7 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
-Status: **Entwurf, wartet auf die Freigabe des Nutzers** (Spur C, 15.11.2026). Gebaut wird erst nach dem OK zu Plan und
-Entwurf (Fragen ganz unten unter „Offene Fragen an den Nutzer“).
+Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Als Nächstes Schritt 1a.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -171,13 +171,15 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
   erst nach „Auf Papier gelöst, Antworten zeigen“. Bis zur Abgabe keine Rückmeldung; Bewertung mit `grade.ts`
   (Folgefehler zählen nicht doppelt), „Das solltest du üben“, Wiederholung der ganzen Aufgabe mit neuen Zahlen, wenn
   unter 80 % der Punkte.
-- **Taschenrechner:** Die Blätter rechnen mit dem Taschenrechner (Lösungsstellen auf drei Ziffern). Annahme bis zu einer
-  Antwort (Frage 4): erlaubt. Darum rechnen die Klausuraufgaben und die Stufen 4 und 5 auch mit echten Zahlen (Eintippen
+- **Taschenrechner und Formelsammlung:** In der Klausur sind beide erlaubt (Antwort des Nutzers, 15.11.2026). Darum
+  rechnen die Klausuraufgaben und die Stufen 4 und 5 auch mit echten Zahlen (Eintippen
   mit 1 % Toleranz), die Stufen 1 bis 3 mit „schönen“ Zahlen (besondere Winkel, 3-4-5-Dreiecke), die ohne Taschenrechner
   aufgehen.
-- **Probeklausur:** nach der Antwort des Nutzers erst mit einer Altklausur (Frage 3). Kommt eine, wird die Tabelle oben
-  an ihr nachgezählt (wie in M13) und die Probeklausur gebaut: 90 Minuten, Punkte und Aufbau wie in der Altklausur,
-  Deckblatt, Uhr, Auswertung, Verlauf.
+  Die eigene Formelsammlung bildet die App mit den Lernkarten nach (in der Probeklausur aufrufbar wie bei Mathe).
+- **Probeklausur:** schon vor einer Altklausur als vorläufige „Übungsklausur“ (Antwort des Nutzers, 15.11.2026): 90
+  Minuten, Aufgaben aus den Bausteinen, die es schon gibt, nach den Übungsblättern, Punkte geschätzt und so
+  gekennzeichnet; Deckblatt, Uhr, Auswertung, Verlauf wie bei Mathe. Kommt eine Altklausur, wird der Klausur-Überblick an
+  ihr nachgezählt (wie in M13) und die Probeklausur angepasst.
 
 ## Technik (kurz)
 
@@ -290,8 +292,8 @@ dunkel), Pull Request.
 10. **Räumliche Statik:** Kräfte, Momente, Knoten und Lager im Raum, Welle; Schrägansicht; räumlicher Träger bei den
     Schnittgrößen; Klausuraufgabe „Räumliche Statik“.
 11. **Quer durch alles:** „Fehler finden“ in allen Tätigkeiten, „Mechanik mischen“ (erst der gemeinsame Teil als eigener
-    Pull Request), Spielwiese ausgebaut; Probeklausur, falls bis dahin eine Altklausur da ist oder der Nutzer eine
-    vorläufige möchte (Frage 3).
+    Pull Request), Spielwiese ausgebaut; vorläufige Übungsklausur (90 Minuten, alle neun Bausteine). Eine kleinere
+    Übungsklausur mit den Bausteinen 3 bis 5 kann schon nach Schritt 5 kommen.
 12. **Abschluss:** Prüfung aus drei Blickwinkeln (Mechanik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
     Texte, Oberfläche), Doku, ROADMAP.
 
@@ -312,13 +314,11 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
 
 ## Offene Fragen an den Nutzer
 
-1. **Freigabe** (blockiert den Bau): Passen Plan und Entwurf, also der Aufbau mit acht Tätigkeiten, die Übungsarten und das
-   Aussehen der Bilder und Lagersymbole? Wenn etwas anders sein soll, genügt ein Satz dazu.
-2. **Reihenfolge:** Vorschlag Lagerkräfte, Freischneiden, mehrteilige Tragwerke, Klausurmodus, Fachwerke, Schnittgrößen,
-   Schwerpunkte, Reibung, Kräfte und Momente, Raum. Ist dir ein Thema besonders wichtig (zum Beispiel, weil es gerade in
-   der Vorlesung dran ist oder weil du dich dort unsicher fühlst)? Ohne Antwort bleibt es so.
-3. **Probeklausur ohne Altklausur:** Du wolltest sie erst mit einer Altklausur. Soll es bis dahin eine vorläufige
-   „Übungsklausur“ geben (90 Minuten, Aufgaben nach den Übungsblättern, Punkte geschätzt und so gekennzeichnet)? Ohne
-   Antwort: erst mit einer Altklausur; Klausuraufgaben einzeln üben gibt es so oder so.
-4. **Falls du es weißt:** Ist in der Mechanik-Klausur ein Taschenrechner erlaubt, und darf man eine eigene Formelsammlung
-   mitnehmen? Ohne Antwort gilt: Taschenrechner ja, Formelsammlung aus den Lernkarten.
+Keine (alle beantwortet am 15.11.2026).
+
+## Antworten des Nutzers (15.11.2026)
+
+1. **Freigabe:** „Freigabe“, Plan und Entwurf passen.
+2. **Reihenfolge:** „Alle wichtig“, die vorgeschlagene Reihenfolge bleibt.
+3. **Übungsklausur vor einer Altklausur:** ja.
+4. **Taschenrechner und eigene Formelsammlung:** beides erlaubt.
