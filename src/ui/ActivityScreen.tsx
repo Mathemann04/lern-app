@@ -4,13 +4,14 @@ import type { Level } from '../engine/tasks/taskNumber.ts'
 import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { courseById, levelName, playableLevel } from './catalog.ts'
+import { courseById, hasLevelNames, levelName, playableLevel } from './catalog.ts'
 import { loadCourseEngine } from './courseEngines.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
 import { StaticsFigure } from './draw/StaticsFigure.tsx'
 import { FitWidth } from './FitWidth.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
+import { RichText } from './RichText.tsx'
 import { practiceHref, subjectHref } from './routes.ts'
 import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, playableLevels, selectedParts } from './selection.ts'
 
@@ -34,6 +35,8 @@ export default function ActivityScreen({ id }: { id: string }) {
   const allIds = (course.parts ?? []).map((part) => part.id)
   const elsewhere = playable ? [] : playableLevels(course, settings).filter((level) => level !== selected)
   const level = course.levels.find((l) => l.level === selected)!
+  // drei Stufen mit Namen (Physik, M10): „Wie schwer?“ mit den Namen statt der Zahlen
+  const named = hasLevelNames(id) && course.levels.length === 3
   return (
     <main className="space-y-6">
       <div className="space-y-3">
@@ -78,8 +81,8 @@ export default function ActivityScreen({ id }: { id: string }) {
 
         <div className="border-t border-zinc-100">
           <fieldset className="min-w-0 space-y-3 p-5">
-            <legend className="text-lg font-semibold">Wie verschachtelt?</legend>
-            <div className="grid grid-cols-5 gap-1 rounded-xl bg-zinc-100 p-1">
+            <legend className="text-lg font-semibold">{named ? 'Wie schwer?' : 'Wie verschachtelt?'}</legend>
+            <div className={`grid ${course.levels.length === 3 ? 'grid-cols-3' : 'grid-cols-5'} gap-1 rounded-xl bg-zinc-100 p-1`}>
               {course.levels.map((l) => {
                 const isSelected = l.level === selected
                 return (
@@ -98,13 +101,22 @@ export default function ActivityScreen({ id }: { id: string }) {
                       onChange={() => setCourseLevel(id, l.level)}
                       aria-label={`${levelName(id, l.level)}: ${l.title}`}
                     />
-                    <span aria-hidden className={`text-lg font-semibold ${isSelected ? 'text-accent-700 dark:text-accent-800' : ''}`}>
-                      {l.level}
-                    </span>
-                    {/* am Handy nur die Zahl (die Namen passen nicht nebeneinander), der Name steht darunter */}
-                    <span aria-hidden className="hidden w-full truncate text-xs sm:block">
-                      {l.name ?? levelName(id, l.level)}
-                    </span>
+                    {named ? (
+                      // Fächer mit drei benannten Stufen (Physik): nur der Name, er passt auch am Handy
+                      <span aria-hidden className={`w-full text-[0.8125rem] font-semibold tracking-tight sm:text-sm ${isSelected ? 'text-accent-700 dark:text-accent-800' : ''}`}>
+                        {levelName(id, l.level)}
+                      </span>
+                    ) : (
+                      <>
+                        <span aria-hidden className={`text-lg font-semibold ${isSelected ? 'text-accent-700 dark:text-accent-800' : ''}`}>
+                          {l.level}
+                        </span>
+                        {/* am Handy nur die Zahl (die Namen passen nicht nebeneinander), der Name steht darunter */}
+                        <span aria-hidden className="hidden w-full truncate text-xs sm:block">
+                          {l.name ?? levelName(id, l.level)}
+                        </span>
+                      </>
+                    )}
                   </label>
                 )
               })}
@@ -171,15 +183,16 @@ function nearest(levels: readonly Level[], to: Level): Level {
 function ExampleTask({ course, level, parts }: { course: string; level: Level; parts: ReadonlySet<string> | undefined }) {
   const partsKey = parts ? [...parts].sort().join('+') : ''
   const [draw, setDraw] = useState(0)
-  const [example, setExample] = useState<{ readonly key: string; readonly latex: string; readonly figure?: StaticsFigureData } | null>(null)
+  const [example, setExample] = useState<{ readonly key: string; readonly latex: string; readonly figure?: StaticsFigureData; readonly text?: string } | null>(null)
   const key = `${level}:${partsKey}:${draw}`
   useEffect(() => {
     let cancelled = false
     void loadCourseEngine(course).then((engine) => {
-      if (cancelled || (!engine.exampleLatex && !engine.exampleFigure)) return
+      if (cancelled || (!engine.exampleLatex && !engine.exampleFigure && !engine.exampleText)) return
       const chosen = partsKey ? new Set(partsKey.split('+')) : undefined
       const seed = engine.nextSeed ? engine.nextSeed(level, undefined, chosen) : 1
-      if (engine.exampleFigure) setExample({ key, latex: '', figure: engine.exampleFigure({ level, seed }) })
+      if (engine.exampleText) setExample({ key, latex: '', text: engine.exampleText({ level, seed }) })
+      else if (engine.exampleFigure) setExample({ key, latex: '', figure: engine.exampleFigure({ level, seed }) })
       else if (engine.exampleLatex) setExample({ key, latex: engine.exampleLatex({ level, seed }) })
     })
     return () => {
@@ -199,7 +212,9 @@ function ExampleTask({ course, level, parts }: { course: string; level: Level; p
           Anderes Beispiel
         </button>
       </div>
-      {current?.figure ? (
+      {current?.text !== undefined ? (
+        <RichText text={current.text} className="text-pretty" />
+      ) : current?.figure ? (
         <StaticsFigure figure={current.figure} />
       ) : current ? (
         <FitWidth className="text-xl">

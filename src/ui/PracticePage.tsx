@@ -6,7 +6,7 @@ import { setLastMix, updateSettings, useSettings } from '../state/settings.ts'
 import { getAppState } from '../state/store.ts'
 import type { PracticeMode } from '../state/storage.ts'
 import { TaskScreen } from './guided/TaskScreen.tsx'
-import { type Course, courseById, hasBlocks, isChemCourse, isFreeAt, isLevelAvailable, levelCount, levelName, subjectById } from './catalog.ts'
+import { type Course, courseById, hasBlocks, isFreeAt, isLevelAvailable, isQuizCourse, levelCount, levelName, subjectById } from './catalog.ts'
 import { type CourseEngine, loadCourseEngine } from './courseEngines.ts'
 import { type MixEngine, pickMixed } from './mix.ts'
 import { recentForms, rememberForm } from './recentForms.ts'
@@ -106,8 +106,8 @@ function ResolvedPractice({ course, mode, taskRef, focus, mix, review }: Resolve
   }, [wrongLevel, course, actual, taskRef.seed, mode, focus, mix, review])
   if (actual === null) return <MissingTask course={course} level={taskRef.level} mode={mode} mix={mix} review={review} />
   if (wrongLevel) return null
-  // Chemie frei (S8b): derselbe Bildschirm wie geführt, Zahlen werden eingetippt
-  if (mode === 'free' && isChemCourse(course)) return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
+  // Chemie frei (S8b), später Physik: derselbe Bildschirm wie geführt, Zahlen werden eingetippt
+  if (mode === 'free' && isQuizCourse(course)) return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
   if (mode === 'free') {
     return (
       <Suspense fallback={<p className="text-zinc-500">Mathe-Tastatur wird geladen …</p>}>
