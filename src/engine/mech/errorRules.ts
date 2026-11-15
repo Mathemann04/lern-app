@@ -76,8 +76,8 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Schräge Kraft nicht zerlegt',
     wrongFormula: T`\sum M^{(A)}\colon\ 6\,F_B - 4\cdot 5 = 0\ \text{statt}\ 4\cdot 4`,
     why: {
-      detailed: T`Eine schräge Kraft wirkt nur mit ihrem Anteil **senkrecht zum Balken** auf das Moment; der waagrechte Anteil liegt auf der Balkenachse und hat um jeden Punkt der Achse den Hebelarm null. Zerlege sie zuerst mit dem Steigungsdreieck: Zu den Seiten $h$, $v$ und $\sqrt{h^2 + v^2}$ gehören die Anteile $F\frac{h}{\sqrt{h^2+v^2}}$ und $F\frac{v}{\sqrt{h^2+v^2}}$.`,
-      short: 'Nur der senkrechte Anteil hat einen Hebelarm.',
+      detailed: T`Eine schräge Kraft steht nie mit ihrem ganzen Betrag in einer Gleichung, sondern mit ihren **Anteilen**: In $\sum F_y$ und in der Momentengleichung zählt der senkrechte Anteil, in $\sum F_x$ der waagrechte. Der waagrechte Anteil liegt auf der Balkenachse und hat um jeden Punkt der Achse den Hebelarm null. Zerlege die Kraft zuerst mit dem Steigungsdreieck (waagrechte Seite $h$, senkrechte Seite $v$): $F_x = F\frac{h}{\sqrt{h^2+v^2}}$, $F_y = F\frac{v}{\sqrt{h^2+v^2}}$.`,
+      short: 'Erst zerlegen: In die Gleichung kommt der passende Anteil.',
     },
   },
   {
@@ -94,7 +94,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Einspannmoment vergessen',
     wrongFormula: T`\sum M^{(A)}\colon\ -2\cdot 4 = 0`,
     why: {
-      detailed: T`Eine Einspannung hält den Balken nicht nur fest, sie verhindert auch das Drehen: Sie überträgt zwei Kräfte **und ein Moment** $M_A$ (Wertigkeit 3). Ohne $M_A$ könnte die Momentengleichung gar nicht aufgehen.`,
+      detailed: T`Eine Einspannung hält den Balken nicht nur fest, sie verhindert auch das Drehen: Sie überträgt zwei Kräfte **und ein Moment**, das Einspannmoment (Wertigkeit 3). Ohne das Einspannmoment könnte die Momentengleichung gar nicht aufgehen.`,
       short: 'Die Einspannung überträgt auch ein Moment.',
     },
   },
@@ -141,14 +141,14 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Waagrechten Anteil vergessen',
     wrongFormula: T`F_{Ax} = 0\ \text{trotz schräger Kraft}`,
     why: {
-      detailed: T`Eine schräge Kraft hat einen **waagrechten** Anteil. Den kann nur das Festlager aufnehmen (das Loslager überträgt nur eine Kraft senkrecht zur Gleitfläche). Darum ist $F_{Ax}$ dann nicht null.`,
-      short: 'Den waagrechten Anteil nimmt das Festlager auf.',
+      detailed: T`Eine schräge Kraft hat einen **waagrechten** Anteil. Den muss das Lager aufnehmen, das waagrechte Kräfte überträgt: das Festlager oder die Einspannung (ein Loslager überträgt nur eine Kraft senkrecht zur Gleitfläche). Darum ist die waagrechte Lagerkraft dann nicht null.`,
+      short: 'Den waagrechten Anteil nimmt das Festlager bzw. die Einspannung auf.',
     },
   },
   {
     id: 'tm-komponenten-vertauscht',
     name: 'Waagrechten und senkrechten Anteil vertauscht',
-    wrongFormula: T`F_x = 4\,\mathrm{kN},\ F_y = 3\,\mathrm{kN}\ \text{bei Steigung}\ 3 : 4`,
+    wrongFormula: T`F_x = 4\,\mathrm{kN},\ F_y = 3\,\mathrm{kN}\ \text{bei}\ h = 3,\ v = 4,\ F = 5\,\mathrm{kN}`,
     why: {
       detailed: T`Im Steigungsdreieck gehört die **waagrechte** Seite zum waagrechten Anteil und die **senkrechte** Seite zum senkrechten. Mit Winkeln heißt derselbe Fehler „sin und cos vertauscht“: Er passiert, wenn der Winkel zu einer anderen Achse gemessen ist, als man denkt.`,
       short: 'Waagrechte Seite gehört zum waagrechten Anteil.',
@@ -206,7 +206,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Probe mit einer schon benutzten Gleichung',
     wrongFormula: T`\text{Probe mit}\ \sum M^{(A)} = 0`,
     why: {
-      detailed: T`Eine Gleichung, aus der du schon ein Ergebnis gerechnet hast, geht mit diesem Ergebnis immer auf. Eine echte Probe braucht eine **neue** Gleichung, zum Beispiel eine Momentengleichung um einen anderen Punkt, in der alle Ergebnisse vorkommen.`,
+      detailed: T`Eine Gleichung, aus der du schon ein Ergebnis gerechnet hast, geht mit diesem Ergebnis immer auf. Eine echte Probe braucht eine **neue** Gleichung, zum Beispiel eine Momentengleichung um einen anderen Punkt.`,
       short: 'Probe mit einer neuen Gleichung.',
     },
   },

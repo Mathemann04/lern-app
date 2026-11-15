@@ -248,6 +248,51 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
     }
   })
 
+  it('Texte nennen nur Lagerkräfte und Punkte, die es in der Aufgabe gibt', () => {
+    for (const t of SAMPLE) {
+      const s = t.beam.supports
+      const allowed =
+        s.kind === 'festlos'
+          ? new Set([`F_{${s.fest.name}x}`, `F_{${s.fest.name}y}`, `F_${s.los.name}`])
+          : new Set([`F_{${s.name}x}`, `F_{${s.name}y}`, `M_${s.name}`])
+      const texts = [t.instruction ?? '', t.note ?? '', t.resultText ?? '']
+      for (const st of t.steps) {
+        texts.push(st.question, st.hint, st.explanation.detailed, st.explanation.short)
+        for (const c of st.choices) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
+      }
+      for (const text of texts)
+        for (const m of text.matchAll(/F_\{[AB][xy]\}|F_[AB](?![\w{])|M_[AB](?![\w{])/g)) expect(allowed.has(m[0]), `${formatTaskNumber(t.ref)}: ${m[0]} in „${text}“`).toBe(true)
+    }
+  })
+
+  it('Gleichung wählen und Probe: richtiger Momentenpunkt', () => {
+    for (const t of SAMPLE) {
+      const s = t.beam.supports
+      const about = s.kind === 'einspannung' ? s.name : t.target.kind === 'fest' ? s.los.name : s.fest.name
+      const other = s.kind === 'einspannung' ? s.free.name : t.target.kind === 'fest' ? s.fest.name : s.los.name
+      const welche = t.steps.find((st) => st.id === 'welche')
+      if (welche) expect(welche.choices.find((c) => c.correct)!.content).toBe(`$\\sum M^{(${about})} = 0$`)
+      const probe = t.steps.find((st) => st.id === 'probe')
+      if (probe) expect(probe.choices.find((c) => c.correct)!.content).toBe(`$\\sum M^{(${other})} = 0$`)
+    }
+  })
+
+  it('falsche Werte haben dieselbe Form wie richtige (Vielfache von 1/4)', () => {
+    for (const t of SAMPLE)
+      for (const st of t.steps.filter((x) => ['wert', 'fy', 'fx'].includes(x.id)))
+        for (const c of st.choices) expect(Number.isInteger(valueIn(c.content) * 4), `${formatTaskNumber(t.ref)} ${c.content}`).toBe(true)
+  })
+
+  it('Hinweis zum Minus nur bei negativem gezeigtem Ergebnis, beim Moment mit Drehsinn', () => {
+    for (const t of SAMPLE) {
+      const re = t.reactions
+      const shown = t.ref.level === 1 ? [t.target.value] : re.kind === 'festlos' ? [re.los, re.festY, re.festX] : [re.m, re.y, re.x]
+      expect(t.resultNote !== undefined, formatTaskNumber(t.ref)).toBe(shown.some((v) => n(v) < 0))
+      const momentNegative = re.kind === 'einspannung' && n(re.m) < 0
+      if (t.resultNote) expect(t.resultNote.includes('Moment dreht')).toBe(momentNegative)
+    }
+  })
+
   it('jede Fehlerregel kommt in Aufgaben vor', () => {
     const used = new Set<string>()
     for (const t of sample(150)) for (const st of t.steps) for (const c of st.choices) if (c.errorRuleId) used.add(c.errorRuleId)

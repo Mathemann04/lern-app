@@ -277,6 +277,8 @@ function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctVal
   for (const w of wrongs) {
     if (seen.has(w.content)) continue
     if (correctValue && w.value && ratEq(w.value, correctValue)) continue
+    // Werte, die nie richtig sein können (die Ergebnisse sind Vielfache von 1/4), verriete schon ihre Form
+    if (correctValue && w.value && !isQuarter(w.value)) continue
     seen.add(w.content)
     picked.push(w)
     if (picked.length === max) break
@@ -416,15 +418,17 @@ function equationStep(beam: Beam, eq: MomentEq, rng: Rng, hasLine: boolean): { s
   const choices = options(rng, correct, wrongs)
   if (!choices) return null
   const lineNote = hasLine ? ' Die Streckenlast steht mit ihrer Ersatzkraft da.' : ''
+  const slanted = beam.loads.some((l) => l.kind === 'force' && l.slope)
+  const slantNote = slanted ? ' Von der schrägen Kraft zählt nur ihr senkrechter Anteil; der waagrechte liegt auf der Balkenachse und hat keinen Hebelarm.' : ''
   return {
     step: {
       id: 'momente',
       title: 'Gleichung aufstellen',
       question: T`Welche Gleichung ist $\sum M^{(${p})} = 0$? ${UNITS_NOTE}`,
       choices,
-      hint: T`Jede Kraft mal ihrem senkrechten Abstand zu ${p}; Vorzeichen aus dem Drehsinn um ${p}. Ein Einzelmoment zählt ohne Hebelarm.${lineNote}`,
+      hint: T`Jede senkrechte Kraft mal ihrem Abstand zu ${p}; Vorzeichen aus dem Drehsinn um ${p}. Ein Einzelmoment zählt ohne Hebelarm.${lineNote}${slantNote}`,
       explanation: {
-        detailed: T`Um ${p} hat jede Kraft ihren Abstand zu ${p} als Hebelarm. Kräfte nach unten rechts von ${p} drehen im Uhrzeigersinn (Minus), links davon gegen ihn (Plus); Kräfte nach oben umgekehrt. Ein Einzelmoment zählt mit seinem Drehsinn. Kräfte durch ${p} fallen heraus.`,
+        detailed: T`Um ${p} hat jede senkrechte Kraft ihren Abstand zu ${p} als Hebelarm. Kräfte nach unten rechts von ${p} drehen im Uhrzeigersinn (Minus), links davon gegen ihn (Plus); Kräfte nach oben umgekehrt. Ein Einzelmoment zählt mit seinem Drehsinn. Kräfte durch ${p} fallen heraus.${lineNote}${slantNote}`,
         short: T`Kraft mal Hebelarm zu ${p}, Vorzeichen aus dem Drehsinn.`,
       },
       established: eqTex(eq.terms),
@@ -456,7 +460,7 @@ function valueStep(beam: Beam, eq: MomentEq, wrongEqs: readonly Wrong[], rng: Rn
     choices,
     hint: 'Bring die bekannten Glieder auf die andere Seite und teile durch die Zahl vor der Unbekannten.',
     explanation: {
-      detailed: T`Aus $${eqTex(eq.terms)}$ folgt $${name} = ${unit(value)}$.${ratSign(value) < 0 ? ' Das Minus heißt: Die Kraft zeigt andersherum als angenommen.' : ''}`,
+      detailed: T`Aus $${eqTex(eq.terms)}$ folgt $${name} = ${unit(value)}$.${ratSign(value) < 0 ? (isMoment ? ' Das Minus heißt: Das Moment dreht andersherum als angenommen, also im Uhrzeigersinn.' : ' Das Minus heißt: Die Kraft zeigt andersherum als angenommen.') : ''}`,
       short: T`$${name} = ${unit(value)}$`,
     },
     established: `${name} = ${unit(value)}`,
@@ -651,7 +655,7 @@ function probeStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
     title: 'Probe',
     question: 'Mit welcher Gleichung prüfst du die Ergebnisse?',
     choices,
-    hint: 'Eine Gleichung, die du schon benutzt hast, geht immer auf. Nimm eine neue, in der möglichst alle Ergebnisse vorkommen.',
+    hint: 'Eine Gleichung, die du schon benutzt hast, geht mit deinen Ergebnissen immer auf und prüft nichts. Nimm eine neue, zum Beispiel die Momente um einen anderen Punkt.',
     explanation: {
       detailed: T`Um ${q.name} rechnest du noch keine Gleichung. Mit deinen Ergebnissen (Momente als $(x - x_${q.name})\,F_y$, gegen den Uhrzeigersinn positiv): $${tex}$. Die Probe geht auf.`,
       short: 'Neue Momentengleichung um den anderen Punkt.',
@@ -666,7 +670,7 @@ function probeStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
 function givenNote(beam: Beam): string {
   const parts: string[] = []
   for (const l of beam.loads) {
-    if (l.kind === 'force') parts.push(l.slope ? T`$${l.name} = ${kN(l.slope.magnitude)}$ (Steigung ${l.slope.h} : ${l.slope.v})` : T`$${l.name} = ${kN(ratAbs(l.fy))}$`)
+    if (l.kind === 'force') parts.push(l.slope ? T`$${l.name} = ${kN(l.slope.magnitude)}$ (Steigungsdreieck waagrecht ${l.slope.h}, senkrecht ${l.slope.v})` : T`$${l.name} = ${kN(ratAbs(l.fy))}$`)
     else if (l.kind === 'moment') parts.push(T`$M_0 = ${kNm(ratAbs(l.m))}$`)
     else parts.push(T`$q_0 = ${numTex(l.q0)}\,\mathrm{kN/m}$`)
   }
@@ -753,7 +757,11 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
     if (!pr) return null
     steps.push(pr)
   }
-  const negative = values.some((v) => ratSign(v) < 0)
+  // Hinweis zum Minus nur, wenn ein gezeigtes Ergebnis negativ ist (Stufe 1 zeigt nur die gesuchte Größe)
+  const shown = level === 1 ? [value] : values
+  const negative = shown.some((v) => ratSign(v) < 0)
+  const momentNegative = re.kind === 'einspannung' && ratSign(re.m) < 0
+  const forceNegative = level === 1 ? negative && re.kind !== 'einspannung' : (re.kind === 'festlos' ? values : values.slice(1)).some((v) => ratSign(v) < 0)
   const cards = [...new Set(steps.flatMap((st) => st.cards))]
   const s = beam.supports
   return {
@@ -765,7 +773,13 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
     cards,
     resultQuestion: level === 1 ? undefined : 'Lagerkräfte (in positiver Achsrichtung angenommen)',
     resultText: resultTextOf(beam, re, level, eq, value),
-    resultNote: negative ? 'Ein negatives Ergebnis heißt: Die Kraft zeigt andersherum als angenommen.' : undefined,
+    resultNote: !negative
+      ? undefined
+      : momentNegative && forceNegative
+        ? 'Ein negatives Ergebnis heißt: Die Kraft zeigt bzw. das Moment dreht andersherum als angenommen.'
+        : momentNegative
+          ? 'Ein negatives Ergebnis heißt: Das Moment dreht andersherum als angenommen.'
+          : 'Ein negatives Ergebnis heißt: Die Kraft zeigt andersherum als angenommen.',
     statics: beamFigure(beam),
     resultStatics: beamFigure(beam, re),
     beam,

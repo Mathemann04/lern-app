@@ -1,7 +1,8 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
-Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Als Nächstes Schritt 1a.
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt 1a fertig (15.11.2026), als Nächstes
+Schritt 1b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -221,6 +222,20 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1a, 21 Fehler):**
+
+- Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
+  gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
+- Momentengleichung: `tm-drehsinn` (Vorzeichen nicht aus dem Drehsinn), `tm-hebelarm` (Hebelarm zum falschen Punkt oder
+  ganze Balkenlänge), `tm-ohne-hebelarm` (Kraft ohne Hebelarm ins Moment), `tm-nicht-zerlegt` (schräge Kraft mit dem
+  Betrag), `tm-moment-mal-abstand` (Einzelmoment mit einem Abstand malgenommen), `tm-einspannung-ohne-moment`.
+- Auflösen: `tm-aufloesen` (Vorzeichen beim Rüberbringen), `tm-nicht-geteilt` (nicht durch den Hebelarm geteilt).
+- Kräftegleichungen: `tm-fy-vorzeichen` (bekannte Lagerkraft mit falschem Vorzeichen eingesetzt), `tm-last-vergessen`, `tm-fx-vergessen`
+  (waagrechter Anteil vergessen), `tm-komponenten-vertauscht`.
+- Streckenlast: `tm-strecke-q0` ($q_0$ statt Fläche), `tm-strecke-ort` (Angriff am Anfang statt in der Mitte),
+  `tm-dreieck-voll` (Dreieck wie Rechteck), `tm-dreieck-mitte`, `tm-dreieck-seite` (Drittel vom falschen Ende).
+- Probe: `tm-probe-gleiche` (Probe mit einer schon benutzten Gleichung).
+
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
   $\pi - \alpha$, Drehsinn vergessen, Hebelarm schräg gemessen, Lage der Resultierenden zur falschen Kraft hin, Masse statt
@@ -262,6 +277,14 @@ dunkel), Pull Request.
      Achsenkreuz), Gleichgewicht und Löser für ein Teil, Tätigkeit „Lagerkräfte“ mit den Bausteinen Einzelkräfte,
      Einzelmomente, Streckenlasten und Einspannung in den Stufen 1 bis 3, geführt: schätzen, Gleichung für eine Unbekannte
      wählen, Gleichung aufstellen, ausrechnen, Probe; erste Lernkarten (Lager, Gleichgewicht, Momentenpunkt) und Fehler.
+     **Gebaut (15.11.2026):** wie geplant, mit diesen Abweichungen: In Stufe 1 fragt die Aufgabe nach der
+     Loslagerkraft, nach der senkrechten Festlagerkraft (Momente um das Loslager) oder nach dem Einspannmoment, manchmal
+     mit Kragarm und mit einer Kraft nach oben. Schätzen ab Stufe 2 (Richtung der Loslagerkraft bzw. Drehsinn des
+     Einspannmoments, nicht bewertet, Vergleich am Schluss), „Gleichung wählen“ und Probe in Stufe 3. Betrag und Richtung
+     der Kraft im Festlager (Wurzel, Winkel) erst in 1b mit dem freien Modus; das Freischneiden als Schritt kommt nach
+     Schritt 2. Das Freikörperbild am Schluss trägt nur die Namen der Lagerkräfte, die Werte stehen darüber (mit Werten
+     stießen die Namen im Bild an die Lasten). Neuer Fehler `tm-ohne-hebelarm`: Ohne ihn hatte die Kragträger-Aufgabe mit
+     einer Last am freien Ende zu wenige falsche Antworten und kam nie dran.
    - **1b:** schräges Loslager und Pendelstütze, Seile und Rollen, Winkel und Rahmen; Stufen 4 und 5 (mit Buchstaben, Probe,
      Grenzfälle); freier Modus (Zahl mit Einheit, Term); „Typischen Fehler zeigen“, Ziffern-Tipp, Spielwiese „Last
      verschieben“.
