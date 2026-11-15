@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type VectorCardExample, examplesFor, isChemExample, isLimitExample, isVectorExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type VectorCardExample, examplesFor, isChemExample, isLimitExample, isMechExample, isVectorExample } from '../../engine/explain/cards.ts'
+import { buildLagerTask } from '../../engine/mech/lagerTasks.ts'
+import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import type { GuidedTaskBase } from '../../engine/guided/types.ts'
 import { buildVectorTask } from '../../engine/linalg/vectorTasks.ts'
@@ -87,6 +89,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <VectorExample key={index} example={current} />
       ) : isLimitExample(current) ? (
         <LimitExample key={index} example={current} />
+      ) : isMechExample(current) ? (
+        <MechExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -169,6 +173,19 @@ function VectorExample({ example }: { example: VectorCardExample }) {
 function LimitExample({ example }: { example: LimitCardExample }) {
   const task = useMemo(() => buildLimitTask({ level: example.limit.level, seed: blockSeed(example.limit.block, example.limit.seed) }, example.limit.kind), [example])
   return <TaskLines task={task} />
+}
+
+// Technische Mechanik (M11): Aufgabe des Baukastens mit Bild, Rechenweg und Freikörperbild, von der Engine gerechnet
+function MechExample({ example }: { example: MechCardExample }) {
+  const task = useMemo(() => buildLagerTask({ level: example.mech.level, seed: blockSeed(example.mech.block, example.mech.seed) }), [example])
+  return (
+    <>
+      <StaticsFigure figure={task.statics} />
+      <TaskLines task={task} />
+      <RichText text={task.resultText ?? ''} className="text-lg" />
+      <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />
+    </>
+  )
 }
 
 function TaskLines({ task }: { task: GuidedTaskBase }) {

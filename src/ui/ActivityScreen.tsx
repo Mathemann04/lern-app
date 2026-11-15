@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { StaticsFigure as StaticsFigureData } from '../engine/mech/figure.ts'
 import type { Level } from '../engine/tasks/taskNumber.ts'
 import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
@@ -6,6 +7,7 @@ import { BackLink } from './BackLink.tsx'
 import { courseById, levelName, playableLevel } from './catalog.ts'
 import { loadCourseEngine } from './courseEngines.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
+import { StaticsFigure } from './draw/StaticsFigure.tsx'
 import { FitWidth } from './FitWidth.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
@@ -169,15 +171,16 @@ function nearest(levels: readonly Level[], to: Level): Level {
 function ExampleTask({ course, level, parts }: { course: string; level: Level; parts: ReadonlySet<string> | undefined }) {
   const partsKey = parts ? [...parts].sort().join('+') : ''
   const [draw, setDraw] = useState(0)
-  const [example, setExample] = useState<{ readonly key: string; readonly latex: string } | null>(null)
+  const [example, setExample] = useState<{ readonly key: string; readonly latex: string; readonly figure?: StaticsFigureData } | null>(null)
   const key = `${level}:${partsKey}:${draw}`
   useEffect(() => {
     let cancelled = false
     void loadCourseEngine(course).then((engine) => {
-      if (cancelled || !engine.exampleLatex) return
+      if (cancelled || (!engine.exampleLatex && !engine.exampleFigure)) return
       const chosen = partsKey ? new Set(partsKey.split('+')) : undefined
       const seed = engine.nextSeed ? engine.nextSeed(level, undefined, chosen) : 1
-      setExample({ key, latex: engine.exampleLatex({ level, seed }) })
+      if (engine.exampleFigure) setExample({ key, latex: '', figure: engine.exampleFigure({ level, seed }) })
+      else if (engine.exampleLatex) setExample({ key, latex: engine.exampleLatex({ level, seed }) })
     })
     return () => {
       cancelled = true
@@ -196,7 +199,9 @@ function ExampleTask({ course, level, parts }: { course: string; level: Level; p
           Anderes Beispiel
         </button>
       </div>
-      {current ? (
+      {current?.figure ? (
+        <StaticsFigure figure={current.figure} />
+      ) : current ? (
         <FitWidth className="text-xl">
           <Formula tex={current.latex} />
         </FitWidth>

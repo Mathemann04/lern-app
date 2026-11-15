@@ -1,0 +1,87 @@
+import { ratToNumber } from '../rational.ts'
+import { type Beam, type Reactions, lineResultant, unknownNames } from './model.ts'
+
+// Bild eines Tragwerks (M11): reine Daten, aus denen ui/draw/StaticsFigure.tsx zeichnet. Längen in m wie in der Aufgabe;
+// Beschriftungen als LaTeX. Lager wie im Skript (docs/MECHANIK.md): Festlager direkt auf der Schraffur, Loslager mit
+// Strich und Spalt, Einspannung als Wand mit Schraffur. Im Freikörperbild (reactions) sind die Lager entfernt und durch
+// die Lagerkräfte in positiver Achsrichtung ersetzt.
+
+export type FigureSupport =
+  | { readonly kind: 'fest' | 'los'; readonly x: number }
+  | { readonly kind: 'einspannung'; readonly x: number; readonly side: 'left' | 'right' }
+
+export type FigureLoad =
+  | { readonly kind: 'force'; readonly x: number; readonly fx: number; readonly fy: number; readonly label: string; readonly slope?: { readonly h: number; readonly v: number } }
+  | { readonly kind: 'moment'; readonly x: number; readonly ccw: boolean; readonly label: string }
+  | { readonly kind: 'line'; readonly x1: number; readonly x2: number; readonly q1: number; readonly q2: number; readonly label: string }
+
+// Lagerkraft im Freikörperbild: Richtung x, y oder Moment, Name (in positiver Richtung angenommen)
+export type FigureReaction = { readonly x: number; readonly dir: 'x' | 'y' | 'm'; readonly label: string }
+
+export type StaticsFigure = {
+  readonly beam: { readonly x1: number; readonly x2: number }
+  readonly supports: readonly FigureSupport[]
+  readonly loads: readonly FigureLoad[]
+  readonly points: readonly { readonly x: number; readonly name: string }[]
+  // Stellen der Maßkette (aufsteigend), Abstände in m
+  readonly dims: readonly number[]
+  readonly reactions?: readonly FigureReaction[]
+}
+
+const n = ratToNumber
+
+export function beamFigure(beam: Beam, reactions?: Reactions): StaticsFigure {
+  const s = beam.supports
+  const loads: FigureLoad[] = beam.loads.map((l) => {
+    if (l.kind === 'force') return { kind: 'force', x: n(l.x), fx: n(l.fx), fy: n(l.fy), label: l.name, slope: l.slope ? { h: l.slope.h, v: l.slope.v } : undefined }
+    if (l.kind === 'moment') return { kind: 'moment', x: n(l.x), ccw: l.m.n > 0n, label: l.name }
+    const q = n(l.q0)
+    return { kind: 'line', x1: n(l.x1), x2: n(l.x2), q1: l.shape === 'rise' ? 0 : q, q2: l.shape === 'fall' ? 0 : q, label: l.name }
+  })
+  const supports: FigureSupport[] =
+    s.kind === 'festlos'
+      ? [
+          { kind: 'fest', x: n(s.fest.x) },
+          { kind: 'los', x: n(s.los.x) },
+        ]
+      : [{ kind: 'einspannung', x: n(s.x), side: n(s.x) === 0 ? 'left' : 'right' }]
+  const points = s.kind === 'festlos' ? [s.fest, s.los] : [{ name: s.name, x: s.x }, s.free]
+  const xs = new Set<number>([0, n(beam.length), ...points.map((p) => n(p.x))])
+  for (const l of beam.loads) {
+    if (l.kind === 'line') {
+      xs.add(n(l.x1))
+      xs.add(n(l.x2))
+    } else xs.add(n(l.x))
+  }
+  const fig: StaticsFigure = {
+    beam: { x1: 0, x2: n(beam.length) },
+    supports: reactions ? [] : supports,
+    loads,
+    points: points.map((p) => ({ x: n(p.x), name: p.name })),
+    dims: [...xs].sort((a, b) => a - b),
+  }
+  if (!reactions) return fig
+  // nur die Namen: Die Werte stehen direkt darüber im Ergebnis, im Bild würden sie sich mit den Lasten überlappen
+  const names = unknownNames(s)
+  const list: FigureReaction[] =
+    reactions.kind === 'festlos' && s.kind === 'festlos'
+      ? [
+          { x: n(s.fest.x), dir: 'x', label: names.x },
+          { x: n(s.fest.x), dir: 'y', label: names.y },
+          { x: n(s.los.x), dir: 'y', label: `F_${s.los.name}` },
+        ]
+      : reactions.kind === 'einspannung' && s.kind === 'einspannung'
+        ? [
+            { x: n(s.x), dir: 'x', label: names.x },
+            { x: n(s.x), dir: 'y', label: names.y },
+            { x: n(s.x), dir: 'm', label: `M_${s.name}` },
+          ]
+        : []
+  return { ...fig, reactions: list }
+}
+
+// Ersatzkraft einer Streckenlast als Zahl (für Tests der Bilder)
+export const resultantAt = (beam: Beam, i: number) => {
+  const l = beam.loads[i]
+  return l.kind === 'line' ? lineResultant(l) : null
+}

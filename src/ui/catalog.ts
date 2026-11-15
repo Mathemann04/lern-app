@@ -1,4 +1,4 @@
-import { type Block, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -193,6 +193,8 @@ export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
 export const MATRICES = 'matrizen'
 export const LIMITS = 'grenzwerte'
+// Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
+export const MECH_LAGER = 'tm-lager'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -490,6 +492,33 @@ const limitLevels: LevelPreview[] = [
     title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion, erst kürzen, dann Pol',
     examples: [String.raw`\lim_{x \to 0} (1 + 2x)^{\frac{1}{x}}`, String.raw`\lim_{x \to 0} \frac{e^{2x} - 1 + ax}{x^2}`],
   },
+]
+
+// Lagerkräfte (M11 Schritt 1a): Stufen 4 und 5 kommen mit Schritt 1b
+const lagerLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – eine Lagerkraft mit einer Gleichung: Momentenpunkt wählen, Gleichung aufstellen, ausrechnen',
+    examples: [String.raw`\sum M^{(A)} = 0`, String.raw`5\,F_B - 2\cdot 4 = 0`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – alle drei Lagerkräfte, zwei bis drei Lasten, vorher schätzen',
+    examples: [String.raw`F_{Ay} + F_B - 8 = 0`, String.raw`F_{Ax} - 3 = 0`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Lasten gemischt, Kragarm, Momentenpunkt wählen und Probe',
+    examples: [String.raw`\sum M^{(B)} = 0`, String.raw`F_q = q_0\,l`],
+  },
+  { level: 4, available: false, name: 'Klausur', title: 'Klausur – wie auf den Übungsblättern, auch mit Buchstaben (kommt bald)', examples: [] },
+  { level: 5, available: false, name: 'Profi', title: 'Profi – mehrteilig und mit Grenzfällen (kommt bald)', examples: [] },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)
@@ -1310,10 +1339,12 @@ export const SUBJECTS: readonly Subject[] = [
   },
   {
     id: 'mechanik',
-    title: 'Technische Mechanik',
-    description: 'Statik',
+    title: 'Technische Mechanik 1',
+    description: 'Statik: Lagerkräfte, bald auch Fachwerke, Schwerpunkte, Schnittgrößen und Reibung',
     icon: 'statics',
     tone: 'cyan',
+    activities: true,
+    soon: ['Kräfte und Momente', 'Freischneiden', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik', 'Klausur-Überblick'],
     areas: [
       {
         id: 'statik',
@@ -1321,7 +1352,21 @@ export const SUBJECTS: readonly Subject[] = [
         description: 'Freischnitt, Gleichgewicht und Lagerkräfte',
         icon: 'statics',
         tone: 'cyan',
-        courses: [],
+        courses: [
+          {
+            id: MECH_LAGER,
+            title: 'Lagerkräfte',
+            description: 'Balken auf Fest- und Loslager oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Einzelkräfte, Einzelmomente und Streckenlasten, mit Bild',
+            icon: 'statics',
+            tone: 'cyan',
+            cards: 'mechanik',
+            levels: lagerLevels,
+            free: false,
+            focus: false,
+            parts: blockParts(LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(LAGER_PLAYABLE_COMBOS),
+          },
+        ],
       },
     ],
   },
