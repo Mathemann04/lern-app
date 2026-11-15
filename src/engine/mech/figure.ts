@@ -1,5 +1,6 @@
 import { ratToNumber } from '../rational.ts'
 import { type Beam, type Reactions, lineResultant, unknownNames } from './model.ts'
+import type { PlanarFigure } from './planarFigure.ts'
 
 // Bild eines Tragwerks (M11): reine Daten, aus denen ui/draw/StaticsFigure.tsx zeichnet. Längen in m wie in der Aufgabe;
 // Beschriftungen als LaTeX. Lager wie im Skript (docs/MECHANIK.md): Festlager direkt auf der Schraffur, Loslager mit
@@ -18,7 +19,9 @@ export type FigureLoad =
 // Lagerkraft im Freikörperbild: Richtung x, y oder Moment, Name (in positiver Richtung angenommen)
 export type FigureReaction = { readonly x: number; readonly dir: 'x' | 'y' | 'm'; readonly label: string }
 
-export type StaticsFigure = {
+// Waagrechter Balken (Stufen 1 bis 3); ab Stufe 4 ein ebenes Tragwerk (planarFigure.ts)
+export type BeamFigure = {
+  readonly kind?: 'beam'
   readonly beam: { readonly x1: number; readonly x2: number }
   readonly supports: readonly FigureSupport[]
   readonly loads: readonly FigureLoad[]
@@ -30,7 +33,9 @@ export type StaticsFigure = {
 
 const n = ratToNumber
 
-export function beamFigure(beam: Beam, reactions?: Reactions): StaticsFigure {
+export type StaticsFigure = BeamFigure | PlanarFigure
+
+export function beamFigure(beam: Beam, reactions?: Reactions): BeamFigure {
   const s = beam.supports
   const loads: FigureLoad[] = beam.loads.map((l) => {
     if (l.kind === 'force') return { kind: 'force', x: n(l.x), fx: n(l.fx), fy: n(l.fy), label: l.name, slope: l.slope ? { h: l.slope.h, v: l.slope.v } : undefined }
@@ -53,7 +58,7 @@ export function beamFigure(beam: Beam, reactions?: Reactions): StaticsFigure {
       xs.add(n(l.x2))
     } else xs.add(n(l.x))
   }
-  const fig: StaticsFigure = {
+  const fig: BeamFigure = {
     beam: { x1: 0, x2: n(beam.length) },
     supports: reactions ? [] : supports,
     loads,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { FigureLoad, FigureReaction, FigureSupport, StaticsFigure as Figure } from '../../engine/mech/figure.ts'
+import type { BeamFigure, FigureLoad, FigureReaction, FigureSupport, StaticsFigure as Figure } from '../../engine/mech/figure.ts'
 import { Formula } from '../Formula.tsx'
+import { PlanarStatics } from './PlanarFigure.tsx'
 
 // Tragwerk als Bild (M11, docs/PLAN-M11.md „Bilder“): Balken, Lager wie im Skript (Festlager direkt auf der Schraffur,
 // Loslager mit Strich und Spalt, Einspannung als Wand), Lasten, Maßkette und Achsenkreuz mit Drehsinn. Im Freikörperbild
@@ -214,7 +215,13 @@ const meterText = (d: number) => `${(Math.round(d * 100) / 100).toString().repla
 
 type Props = { figure: Figure; label?: string }
 
+// Balken (Stufen 1 bis 3) oder ebenes Tragwerk (ab Stufe 4, PlanarFigure.tsx)
 export function StaticsFigure({ figure, label }: Props) {
+  if (figure.kind === 'planar') return <PlanarStatics figure={figure} label={label} />
+  return <BeamStatics figure={figure} label={label} />
+}
+
+function BeamStatics({ figure, label }: { figure: BeamFigure; label?: string }) {
   const span = figure.beam.x2 - figure.beam.x1
   const left = 52
   const right = W - 52

@@ -38,6 +38,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   // Tätigkeit „Lagerkräfte“ (M11 Schritt 1a)
   { id: 'tm-lasten', title: 'Lasten' },
   { id: 'tm-lager', title: 'Lager' },
+  // Lagerkräfte, Stufe 4 (M11 Schritt 1b-1)
+  { id: 'tm-tragwerk', title: 'Tragwerke' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -147,18 +149,28 @@ export const LAGER_BLOCKS: readonly Block[] = [
   { id: 'einzelmoment', title: 'Einzelmomente', note: 'Drehsinn, kein Hebelarm', group: 'tm-lasten' },
   { id: 'streckenlast', title: 'Streckenlasten', note: 'Rechteck und Dreieck, auch auf Teilstücken, Ersatzkraft', group: 'tm-lasten' },
   { id: 'einspannung', title: 'Einspannung', note: 'Kragarm mit Einspannmoment', group: 'tm-lager' },
+  // ab Stufe 4 (Schritt 1b-1): wie auf den Übungsblättern, mit echten Zahlen und Winkeln
+  { id: 'schraeglager', title: 'Schräges Loslager und Pendelstütze', note: 'Lagerkraft senkrecht zur Gleitfläche bzw. längs der Stütze', group: 'tm-lager' },
+  { id: 'seil', title: 'Seile und Rollen', note: 'Seil als Lager, Gewicht über eine feste Rolle', group: 'tm-lager' },
+  { id: 'rahmen', title: 'Winkel und Rahmen', note: 'geknickte Tragwerke, waagrechte Kräfte mit Hebelarm', group: 'tm-tragwerk' },
 ]
 
 const LAGER_SINGLE = ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung']
 const LAGER_PAIRS = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).map((b) => `${a}+${b}`))
 const LAGER_TRIPLES = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).flatMap((b, j) => LAGER_SINGLE.slice(i + j + 2).map((c) => `${a}+${b}+${c}`)))
 
-// Stufen 4 und 5 kommen mit Schritt 1b
+// Stufe 4 (Schritt 1b-1): alle sieben Bausteine, bis zu drei zusammen; eine Einspannung ist das einzige Lager, darum nie
+// zusammen mit dem schrägen Loslager bzw. der Pendelstütze. Stufe 5 kommt mit Schritt 1b-2.
+const LAGER4_SINGLE = [...LAGER_SINGLE, 'schraeglager', 'seil', 'rahmen']
+const fits = (combo: readonly string[]) => !(combo.includes('einspannung') && combo.includes('schraeglager'))
+const LAGER4_PAIRS = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).map((b) => [a, b])).filter(fits)
+const LAGER4_TRIPLES = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).flatMap((b, j) => LAGER4_SINGLE.slice(i + j + 2).map((c) => [a, b, c]))).filter(fits)
+
 export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: LAGER_SINGLE,
   2: [...LAGER_SINGLE, ...LAGER_PAIRS],
   3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
-  4: [],
+  4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
   5: [],
 }
 
@@ -236,4 +248,8 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   einzelmoment: 46,
   streckenlast: 47,
   einspannung: 48,
+  // M11 Schritt 1b-1 (ab Stufe 4): „schraeglager.4-4711“ usw.
+  schraeglager: 49,
+  seil: 50,
+  rahmen: 51,
 }

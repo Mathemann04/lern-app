@@ -1,0 +1,96 @@
+import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar.ts'
+
+// Bild eines ebenen Tragwerks (M11 Schritt 1b-1): reine Daten, aus denen ui/draw/PlanarFigure.tsx zeichnet. Längen in m
+// wie in der Aufgabe, Winkel in Grad gegen den Uhrzeigersinn ab der x-Achse. Im Freikörperbild (reactions) sind die Lager
+// entfernt und durch die Lagerkräfte ersetzt (Festlager und Einspannung in positiver Achsrichtung, Loslager drückend,
+// Pendelstütze und Seil ziehend); ein Seil über eine Rolle ist dort durchgeschnitten und zieht mit G in Seilrichtung.
+
+export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number }
+
+export type PlanarSupport =
+  | { readonly kind: 'fest'; readonly at: Pt }
+  // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden)
+  | { readonly kind: 'los'; readonly at: Pt; readonly normal: number }
+  | { readonly kind: 'einspannung'; readonly at: Pt; readonly wall: 'left' | 'right' | 'down' }
+  // anchor: Gelenk am Boden bzw. Aufhängung des Seils; angle: Winkel im Bild (null: senkrecht)
+  | { readonly kind: 'pendel' | 'seil'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
+
+export type PlanarLoad =
+  | { readonly kind: 'force'; readonly at: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
+  | { readonly kind: 'moment'; readonly at: Pt; readonly ccw: boolean; readonly label: string }
+  | { readonly kind: 'line'; readonly x1: number; readonly x2: number; readonly y: number; readonly q1: number; readonly q2: number; readonly label: string }
+  // Seil vom Tragwerk über eine feste Rolle, daran das Gewicht
+  | { readonly kind: 'rope'; readonly at: Pt; readonly pulley: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
+
+// Lagerkraft im Freikörperbild: x, y (positive Achsrichtung), m (gegen den Uhrzeigersinn), push (zeigt auf den Punkt zu,
+// Loslager), pull (zeigt vom Punkt weg, Pendelstütze und Seil); theta: Richtung der Kraft
+export type PlanarReaction = { readonly at: Pt; readonly kind: 'x' | 'y' | 'm' | 'push' | 'pull'; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
+
+export type PlanarFigure = {
+  readonly kind: 'planar'
+  readonly members: readonly { readonly a: Pt; readonly b: Pt }[]
+  readonly supports: readonly PlanarSupport[]
+  readonly loads: readonly PlanarLoad[]
+  readonly points: readonly { readonly at: Pt; readonly name: string }[]
+  // Stellen der waagrechten und der senkrechten Maßkette (aufsteigend); senkrecht nur, wenn das Tragwerk Höhe hat
+  readonly dimsX: readonly number[]
+  readonly dimsY: readonly number[]
+  readonly reactions?: readonly PlanarReaction[]
+}
+
+const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
+
+function figSupport(s: PSupport): PlanarSupport {
+  if (s.kind === 'fest') return { kind: 'fest', at: s.at }
+  if (s.kind === 'einspannung') return { kind: 'einspannung', at: s.at, wall: s.wall }
+  if (s.kind === 'los') return { kind: 'los', at: s.at, normal: s.dir.theta }
+  return { kind: s.kind, at: s.at, anchor: s.anchor, angle: s.dir.given }
+}
+
+export function frameFigure(f: Frame, names: readonly { readonly name: string; readonly at: Pt }[], solution?: FrameSolution): PlanarFigure {
+  const loads: PlanarLoad[] = f.loads.map((l) => {
+    if (l.kind === 'force') return { kind: 'force', at: l.at, theta: l.dir.theta, label: l.name, angle: l.dir.given }
+    if (l.kind === 'moment') return { kind: 'moment', at: l.at, ccw: l.m > 0, label: l.name }
+    if (l.kind === 'line') return { kind: 'line', x1: l.x1, x2: l.x2, y: l.y, q1: l.shape === 'rise' ? 0 : l.q0, q2: l.shape === 'fall' ? 0 : l.q0, label: l.name }
+    // im Freikörperbild ist das Seil durchgeschnitten: G zieht in Seilrichtung
+    return solution
+      ? { kind: 'force', at: l.at, theta: l.dir.theta, label: l.name, angle: l.dir.given }
+      : { kind: 'rope', at: l.at, pulley: l.pulley, theta: l.dir.theta, label: l.name, angle: l.dir.given }
+  })
+  const xs: number[] = []
+  const ys: number[] = []
+  const add = (p: Pt) => {
+    xs.push(p.x)
+    ys.push(p.y)
+  }
+  for (const [a, b] of f.members) {
+    add(a)
+    add(b)
+  }
+  for (const s of f.supports) add(s.at)
+  for (const n of names) add(n.at)
+  for (const l of f.loads) {
+    if (l.kind === 'line') {
+      xs.push(l.x1, l.x2)
+      ys.push(l.y)
+    } else add(l.at)
+  }
+  const tall = f.members.some(([a, b]) => a.y !== 0 || b.y !== 0)
+  const fig: PlanarFigure = {
+    kind: 'planar',
+    members: f.members.map(([a, b]) => ({ a, b })),
+    supports: solution ? [] : f.supports.map(figSupport),
+    loads,
+    points: names.map((n) => ({ at: n.at, name: n.name })),
+    dimsX: sorted(xs),
+    dimsY: tall ? sorted(ys) : [],
+  }
+  if (!solution) return fig
+  const reactions: PlanarReaction[] = solution.unknowns.map((u) => {
+    if (u.kind === 'fx') return { at: u.at, kind: 'x', theta: 0, label: u.name, angle: null }
+    if (u.kind === 'fy') return { at: u.at, kind: 'y', theta: 90, label: u.name, angle: null }
+    if (u.kind === 'm') return { at: u.at, kind: 'm', theta: 0, label: u.name, angle: null }
+    return { at: u.at, kind: u.support.kind === 'los' ? 'push' : 'pull', theta: u.dir.theta, label: u.name, angle: u.dir.given }
+  })
+  return { ...fig, reactions }
+}

@@ -494,7 +494,7 @@ const limitLevels: LevelPreview[] = [
   },
 ]
 
-// Lagerkräfte (M11 Schritt 1a): Stufen 4 und 5 kommen mit Schritt 1b
+// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1): Stufe 5 kommt mit Schritt 1b-2
 const lagerLevels: LevelPreview[] = [
   {
     level: 1,
@@ -517,7 +517,13 @@ const lagerLevels: LevelPreview[] = [
     title: 'Kombiniert – Lasten gemischt, Kragarm, Momentenpunkt wählen und Probe',
     examples: [String.raw`\sum M^{(B)} = 0`, String.raw`F_q = q_0\,l`],
   },
-  { level: 4, available: false, name: 'Klausur', title: 'Klausur – wie auf den Übungsblättern, auch mit Buchstaben (kommt bald)', examples: [] },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung',
+    examples: [String.raw`4\,F_B\cos 30^\circ - 2\cdot 6 = 0`, String.raw`F_A = \sqrt{F_{Ax}^2 + F_{Ay}^2}`],
+  },
   { level: 5, available: false, name: 'Profi', title: 'Profi – mehrteilig und mit Grenzfällen (kommt bald)', examples: [] },
 ]
 
@@ -1356,7 +1362,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
-            description: 'Balken auf Fest- und Loslager oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Einzelkräfte, Einzelmomente und Streckenlasten, mit Bild',
+            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, mit Bild',
             icon: 'statics',
             tone: 'cyan',
             cards: 'mechanik',

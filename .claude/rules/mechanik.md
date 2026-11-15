@@ -3,6 +3,7 @@ paths:
   - "src/engine/mech/**"
   - "src/engine/explain/mechCards.ts"
   - "src/ui/draw/StaticsFigure.tsx"
+  - "src/ui/draw/PlanarFigure.tsx"
   - "e2e/mechanik.spec.ts"
 ---
 
@@ -43,7 +44,28 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `{ mech: { block, level, seed } }`, in `CardBody.tsx` mit Bild und Rechenweg). Texte mit LaTeX immer als `T\`…\``
   (`String.raw`), sonst wird `\cos` zu „cos“ (oxlint meldet `no-useless-escape`).
 - `mech/mechEngine.ts`: Anschluss an `ui/courseEngines.ts` (`exampleFigure` statt `exampleLatex`: Beispielbild auf der
-  Seite der Tätigkeit), `nextLagerSeed` zieht, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus ab Schritt 1b.
+  Seite der Tätigkeit), `buildMechTask` wählt nach der Stufe (1 bis 3 `lagerTasks.ts`, ab 4 `frameTasks.ts`),
+  `nextLagerSeed` zieht, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus ab Schritt 1b-2.
+- Stufe 4 (Schritt 1b-1), mit Kommazahlen: `mech/planar.ts` (ebenes Tragwerk `Frame`: gerade Teile, Lager `fest`,
+  `einspannung` mit Wand `left`/`right`/`down`, `los` mit Richtung der Lagerkraft, `pendel`/`seil` mit anderem Ende
+  `anchor` und Richtung als Zug; Lasten `force`, `moment`, `line` auf waagrechten Teilen, `rope` = Gewicht über eine feste
+  Rolle; Richtung `Direction` = Winkel θ ab der x-Achse und wie er gegeben ist, `AngleRef` 'h' oder 'v'; `component`
+  liefert Vorzeichen und sin/cos; `solveFrame` mit Gauß, null bei Determinante 0; `dec` rundet mit Dezimalkomma).
+  `mech/frameTasks.ts`: sieben Bausteine `MECH_BLOCK_IDS` (neu `schraeglager`, `seil`, `rahmen`, Codes 49 bis 51, nur ab
+  Stufe 4; Einspannung nie mit `schraeglager`), Formen `balken`, `winkel` (w1: Stiel mit Lager unten, Arm oben; w2: Arm auf
+  zwei Lagern, Stiel oben), `rahmen`; Namen links A, rechts B. Gleichungen als Glieder `Term` (Hebelarm, Betrag, sin/cos;
+  `unknownTerms`, `loadTerms`), falsche aus Fehlern, zuerst die dieser Aufgabe (höchstens zwei), dann allgemeine. Schritte
+  `schaetzen`, `ersatz`, `welche`, `momente`, `wert`, `fy`, `fx`, `betrag`, `probe` (gerundete Ergebnisse, unter „Bisher“
+  in Zeilen zu drei Gliedern). Alle Zahlen in den Gleichungen genau (Dreieckslast nur 1,5/3/4,5/6 m mit $q_0$ 2 oder 4).
+  Seil als Lager immer nach außen oben, Rolle beim Balken 2,4 m entfernt (Gewicht hängt frei). Tests:
+  `mech/frameTasks.test.ts` (Gleichgewicht mit eigenen Winkelfunktionen, Gleichungen zurückgelesen und gelöst, Betrag
+  und Winkel mit atan2, Bilder, Bausteine, Abwechslung).
+- Bild ab Stufe 4: `mech/planarFigure.ts` (`PlanarFigure` mit `kind: 'planar'`; `StaticsFigure` in `figure.ts` ist
+  `BeamFigure | PlanarFigure`, `ui/draw/StaticsFigure.tsx` verzweigt), gezeichnet von `ui/draw/PlanarFigure.tsx`: Maßstab
+  höchstens 250 × 150 px, Ausschnitt wächst mit dem Inhalt; Pfeile nach unten drücken, nach oben ziehen, und wechseln die
+  Seite, wenn sie sonst einen Stab kreuzen (`blocked`); schräge Pfeile 52 px mit Winkel an der gestrichelten Verlängerung
+  über ihr freies Ende hinaus; Namen der Punkte in die freieste Richtung (`occupied`); Beschriftungen rücken auseinander
+  (`spread`), danach erst die Maßketten (unten und rechts) und das Achsenkreuz.
 - Lernbildschirm: `task.statics` unter der Aufgabe, `task.resultStatics` beim Ergebnis (Name „Freikörperbild mit den
   Lagerkräften“), Schätzungen mit `data-testid="estimate-feedback"` und `estimate-result`.
 - Tests: `mech/lagerTasks.test.ts` (Gleichgewicht mit Kommazahlen um vier Punkte, Streckenlast numerisch integriert,

@@ -293,10 +293,11 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
     }
   })
 
-  it('jede Fehlerregel kommt in Aufgaben vor', () => {
+  it('jede Fehlerregel kommt in Aufgaben vor (die der Stufe 4 prüft frameTasks.test.ts)', () => {
     const used = new Set<string>()
     for (const t of sample(150)) for (const st of t.steps) for (const c of st.choices) if (c.errorRuleId) used.add(c.errorRuleId)
-    expect(MECH_ERROR_RULES.map((r) => r.id).filter((id) => !used.has(id))).toEqual([])
+    const stage4 = new Set(['tm-lager-senkrecht', 'tm-waagrecht-ohne-moment', 'tm-hebelarm-schraeg', 'tm-seil-umlenkung', 'tm-betrag-summe', 'tm-winkel-vertauscht', 'tm-winkel-quadrant'])
+    expect(MECH_ERROR_RULES.map((r) => r.id).filter((id) => !used.has(id) && !stage4.has(id))).toEqual([])
   })
 
   it('jede Fehlerregel hat Katalogbeispiel und Text und steht auf einer Lernkarte', () => {
@@ -320,11 +321,12 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
       'tm-schraeg': (t) => t.beam.loads.some((l) => l.kind === 'force' && l.slope !== undefined),
       'tm-streckenlast': (t) => t.beam.loads.some((l) => l.kind === 'line'),
     }
-    for (const card of MECH_CARD_LIST) {
+    // die Karten der Stufe 4 prüft frameTasks.test.ts
+    for (const card of MECH_CARD_LIST.filter((c) => c.id in shows)) {
       expect(card.examples.length).toBeGreaterThan(0)
       for (const e of card.examples) {
         if (!('mech' in e)) throw new Error(`${card.id}: kein Mechanik-Beispiel`)
-        const t = task(e.mech.block, e.mech.level, e.mech.seed)
+        const t = task(e.mech.block as LagerBlock, e.mech.level, e.mech.seed)
         expect(shows[card.id](t), `${card.id} ${e.mech.block}.${e.mech.level}-${e.mech.seed}`).toBe(true)
       }
     }

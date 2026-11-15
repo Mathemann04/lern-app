@@ -1,8 +1,8 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
-Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt 1a fertig (15.11.2026), als Nächstes
-Schritt 1b.
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), als
+Nächstes Schritt 1b-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -222,7 +222,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1a, 21 Fehler):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-1, 28 Fehler):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -235,6 +235,11 @@ je Schritt.
 - Streckenlast: `tm-strecke-q0` ($q_0$ statt Fläche), `tm-strecke-ort` (Angriff am Anfang statt in der Mitte),
   `tm-dreieck-voll` (Dreieck wie Rechteck), `tm-dreieck-mitte`, `tm-dreieck-seite` (Drittel vom falschen Ende).
 - Probe: `tm-probe-gleiche` (Probe mit einer schon benutzten Gleichung).
+- Stufe 4 (Schritt 1b-1): `tm-lager-senkrecht` (Kraft eines schrägen Lagers, einer Pendelstütze oder eines Seils senkrecht
+  angesetzt), `tm-waagrecht-ohne-moment` (waagrechter Anteil ohne Moment, obwohl er über dem Momentenpunkt angreift),
+  `tm-hebelarm-schraeg` (schräge Verbindung statt senkrechtem Abstand), `tm-seil-umlenkung` (Gewicht über die Rolle
+  senkrecht statt in Seilrichtung), `tm-betrag-summe` (Anteile addiert statt Pythagoras), `tm-winkel-vertauscht` (Winkel
+  zur Senkrechten), `tm-winkel-quadrant` (Quadrant nicht beachtet).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -285,9 +290,22 @@ dunkel), Pull Request.
      Schritt 2. Das Freikörperbild am Schluss trägt nur die Namen der Lagerkräfte, die Werte stehen darüber (mit Werten
      stießen die Namen im Bild an die Lasten). Neuer Fehler `tm-ohne-hebelarm`: Ohne ihn hatte die Kragträger-Aufgabe mit
      einer Last am freien Ende zu wenige falsche Antworten und kam nie dran.
-   - **1b:** schräges Loslager und Pendelstütze, Seile und Rollen, Winkel und Rahmen; Stufen 4 und 5 (mit Buchstaben, Probe,
-     Grenzfälle); freier Modus (Zahl mit Einheit, Term); „Typischen Fehler zeigen“, Ziffern-Tipp, Spielwiese „Last
-     verschieben“.
+   - **1b** war zu groß für einen Schritt und ist dreigeteilt (Entscheidung 15.11.2026):
+   - **1b-1:** schräges Loslager und Pendelstütze, Seile und Rollen, Winkel und Rahmen; Stufe 4 mit Betrag und Richtung der
+     Lagerkraft und Probe. **Gebaut (15.11.2026):** drei neue Bausteine „Schräges Loslager und Pendelstütze“, „Seile und
+     Rollen“ (Seil als Lager oder Gewicht über eine feste Rolle) und „Winkel und Rahmen“ (Gruppe „Tragwerke“); sie kommen
+     wie im Stufenplan erst ab Stufe 4 vor, in den Stufen 1 bis 3 stehen sie blass mit „erst ab Stufe 4“. Stufe 4 gilt für
+     alle sieben Bausteine: Balken, Winkel (Stiel mit Lager unten und Arm oben, oder Arm auf zwei Lagern mit Stiel) und
+     Rahmen, Lasten mit Winkeln von 30°, 45° und 60° zur Waagrechten oder Senkrechten, Ergebnisse auf zwei Stellen
+     gerundet. Kette: schätzen (beim schrägen Loslager „drückt oder hält fest“, bei der Pendelstütze Zug oder Druck),
+     Streckenlast ersetzen, Gleichung wählen, Momentengleichung mit beiden Anteilen jeder Kraft, ausrechnen, $\sum F_y$,
+     $\sum F_x$, Betrag und Richtung der Kraft im Festlager bzw. in der Einspannung (Winkel gegen den Uhrzeigersinn ab der
+     positiven $x$-Achse), Probe mit den gerundeten Ergebnissen. Pendelstütze und Seil heißen $S$ und sind als Zug
+     angesetzt; ein Seil zieht immer ($S > 0$). Neues Bild für ebene Tragwerke (`PlanarFigure.tsx`) mit waagrechter und
+     senkrechter Maßkette; die Feder kommt mit Schritt 2 (Freischneiden).
+   - **1b-2:** freier Modus (Zahl mit Einheit in allen Stufen, Term mit Buchstaben), Stufe 5 (mit Buchstaben, Grenzfälle
+     wie „wann hebt B ab“, Lastfälle überlagern), „Typischen Fehler zeigen“, Ziffern-Tipp.
+   - **1b-3:** Spielwiese „Last verschieben“.
 2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
    Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
    Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
