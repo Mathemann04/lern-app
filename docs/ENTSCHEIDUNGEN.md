@@ -1475,3 +1475,17 @@ Neue Entscheidungen unten anfügen.
   geschätzt). Taschenrechner angenommen, weil die Blätter mit gerundeten Zahlen rechnen: Stufen 1 bis 3 mit Zahlen, die ohne
   Taschenrechner aufgehen, Stufen 4 und 5 und die Klausuraufgaben auch mit echten Zahlen und 1 % Toleranz (anders als
   Mathe, wo alles exakt bleibt). Der Entwurf ist eine private Seite (Link im Plan), nicht im Repo.
+- 15.11.2026: Plan für M5 (Werkstoffkunde, Spur D) geschrieben, [PLAN-M5.md](PLAN-M5.md), mit eigener Regeldatei
+  [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md) und einem Entwurf zum Anfassen als private Seite (nicht im Repo;
+  diesmal ein Design-Canvas mit acht Bildschirmen, davon sieben bedienbar). Vorschläge, die auf das OK des Nutzers warten:
+  Aufbau wie Chemie mit sieben Gebieten (Kapitel 1 und 2 Teil 1 sowie 4 und 5 je zusammen, Stahl und „Weitere
+  Werkstoffe“ für die kommenden Kapitel) und 15 Themen in drei Stufen; Zustandsdiagramme früh (Schritte 2 und 3), weil
+  Kapitel 8 darauf aufbaut und ihre Engine das größte neue Stück ist; neue allgemeine Fragearten „Im Bild antippen“,
+  „Beschriften“ und „Skizzieren, dann vergleichen“; Klausurmodus mit geschätztem Bauplan (es liegen keine Altklausuren
+  vor; elf Klausuraufgaben für Kapitel 1 bis 7, zuerst die Probeklausur „Kapitel 1 bis 7“ mit 45 Minuten und 50 Punkten,
+  die ganze mit 90 Minuten und 100 Punkten erst mit Kapitel 8 bis 14); neue Kapitel, die ins Muster passen, ohne eigene
+  Freigabe. Die Prüfung aus drei Blickwinkeln erst am Ende von M5, nach Kapitel 1 bis 7 nur eine unabhängige Prüfung.
+  Bis zur Antwort des Nutzers: Taschenrechner erlaubt, keine Formelsammlung, bestanden ab 40 von 100 Punkten (Schätzung
+  wie bei Chemie und Mathe). Die automatischen Sitzungen haben die Skripte nicht; sie schreiben nur aus
+  WERKSTOFFKUNDE.md und den Regeln, der Wortvergleich mit den Skripten läuft gesammelt (oder je Schritt, falls der
+  Nutzer sie im Projekt ablegt).
