@@ -38,7 +38,8 @@ freier Modus `vectorFree.ts`, `buildVectorTask` wählt die Arten nach dem Bauste
   (`Falk`: noSum, plus, rowRow, colCol, entrywise), `falkFigure` (Schritt 8b, siehe unten), `retry`
   (baut neu, bis jeder Schritt drei Antworten hat), `arrange` (Angabe untereinander, wenn breiter als etwa 470 px).
   Arten in `MATRIX_KINDS_BY_LEVEL` (matBuild, matLinear, matTranspose, matProduct, matVector, matDefined,
-  matTransposeProduct, matOuter, matParam, matExpression); Schritte `productFormatStep` (keiner bei n × n mal n × n),
+  matTransposeProduct, matOuter, matParam, matExpression; matDefined ab Stufe 4 mit einer Falle aus `trapsFor`: Inverse oder
+  Determinante einer nicht quadratischen Matrix, seit M13 Schritt 1b, Fehler `mat-inverse-nonsquare`, `mat-det-nonsquare`); Schritte `productFormatStep` (keiner bei n × n mal n × n),
   `entryStep`, `productStep`, `transposeStep` (quadratisch: „umgefüllt“ = „vergessen“), `combStep`. Ergebnis als Matrix
   `A = \begin{pmatrix} 1 & 2 \\ … \end{pmatrix}` (freier Modus: Teil `matrix` mit `cols`, Kästchen „Zeile 2, Spalte 1“;
   Formate wie `2 \times 3` liest `readPart` nicht als Zahl) oder Zahl. Bild `gridDrawing` bei 2 × 2: Einheitsquadrat,

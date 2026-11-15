@@ -69,7 +69,7 @@ export const MATRIX_CARD_LIST: readonly Card[] = [
       { vector: { kind: 'matDefined', level: 3, seed: 1 } },
       { vector: { kind: 'matOuter', level: 4, seed: 1 } },
     ],
-    errors: ['mat-product-format', 'mat-falk-no-sum', 'mat-falk-plus', 'mat-row-row', 'mat-col-col', 'mat-entrywise', 'mat-order-swap', 'mat-product-undefined', 'mat-outer-inner'],
+    errors: ['mat-product-format', 'mat-falk-no-sum', 'mat-falk-plus', 'mat-row-row', 'mat-col-col', 'mat-entrywise', 'mat-order-swap', 'mat-product-undefined', 'mat-inverse-nonsquare', 'mat-det-nonsquare', 'mat-outer-inner'],
   },
   {
     id: 'mat-matrix-vektor',

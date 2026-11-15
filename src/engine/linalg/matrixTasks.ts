@@ -58,12 +58,12 @@ const L: Ring<Lin> = {
 
 const rowsOf = <T>(A: Mat<T>) => A.length
 const colsOf = <T>(A: Mat<T>) => A[0].length
-const formatOf = <T>(A: Mat<T>): readonly [number, number] => [rowsOf(A), colsOf(A)]
-const sameFormat = <T, S>(A: Mat<T>, B: Mat<S>) => rowsOf(A) === rowsOf(B) && colsOf(A) === colsOf(B)
+export const formatOf = <T>(A: Mat<T>): readonly [number, number] => [rowsOf(A), colsOf(A)]
+export const sameFormat = <T, S>(A: Mat<T>, B: Mat<S>) => rowsOf(A) === rowsOf(B) && colsOf(A) === colsOf(B)
 const build = <T>(m: number, n: number, f: (i: number, j: number) => T): Mat<T> => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)))
-const transpose = <T>(A: Mat<T>): Mat<T> => build(colsOf(A), rowsOf(A), (i, j) => A[j][i])
+export const transpose = <T>(A: Mat<T>): Mat<T> => build(colsOf(A), rowsOf(A), (i, j) => A[j][i])
 // an der Gegendiagonale gespiegelt (typischer Fehler)
-const antiTranspose = <T>(A: Mat<T>): Mat<T> => build(colsOf(A), rowsOf(A), (i, j) => A[rowsOf(A) - 1 - j][colsOf(A) - 1 - i])
+export const antiTranspose = <T>(A: Mat<T>): Mat<T> => build(colsOf(A), rowsOf(A), (i, j) => A[rowsOf(A) - 1 - j][colsOf(A) - 1 - i])
 // Einträge in Lesereihenfolge ins Format n × m umgefüllt (typischer Fehler)
 const reshape = <T>(A: Mat<T>): Mat<T> => {
   const flat = A.flat()
@@ -72,7 +72,7 @@ const reshape = <T>(A: Mat<T>): Mat<T> => {
 const matEq = <T>(R: Ring<T>, A: Mat<T>, B: Mat<T>) => sameFormat(A, B) && A.every((row, i) => row.every((x, j) => R.eq(x, B[i][j])))
 const matLatexR = <T>(R: Ring<T>, A: Mat<T>) => `\\begin{pmatrix} ${A.map((r) => r.map(R.latex).join(' & ')).join(' \\\\ ')} \\end{pmatrix}`
 export const matLatex = (A: Mat) => matLatexR(Q, A)
-const add = (A: Mat, B: Mat): Mat => build(rowsOf(A), colsOf(A), (i, j) => ratAdd(A[i][j], B[i][j]))
+export const add = (A: Mat, B: Mat): Mat => build(rowsOf(A), colsOf(A), (i, j) => ratAdd(A[i][j], B[i][j]))
 const scale = (k: Rational, A: Mat): Mat => A.map((r) => r.map((x) => ratMul(k, x)))
 const nums = (A: Mat): number[] => A.flat().map((x) => Number(x.n) / Number(x.d))
 const identity = (n: number): Mat => build(n, n, (i, j) => rat(i === j ? 1 : 0))
@@ -149,7 +149,7 @@ export const MAT_CARD = {
   vertauschbar: 'mat-vertauschbar',
 } as const
 
-const MAT_LETTERS = [
+export const MAT_LETTERS = [
   ['A', 'B', 'C'],
   ['M', 'N', 'K'],
   ['P', 'Q', 'R'],
@@ -158,7 +158,7 @@ const MAT_LETTERS = [
 const T = '^{\\mathsf T}'
 
 // Matrix mit kleinen ganzen Zahlen: mindestens ein negativer Eintrag, höchstens ein Drittel Nullen
-function randMat(rng: Rng, m: number, n: number, lo = -3, hi = 5): Mat {
+export function randMat(rng: Rng, m: number, n: number, lo = -3, hi = 5): Mat {
   for (;;) {
     const A = build(m, n, () => rat(rng.int(lo, hi)))
     const flat = A.flat()
@@ -721,9 +721,9 @@ function buildMatVector(rng: Rng, level: Level): Built {
 }
 
 // „Welcher Ausdruck ist definiert?“ mit drei Matrizen, dann ausrechnen
-type ExprKind = 'prod' | 'sum' | 'tprodL' | 'tprodR' | 'tsum'
-type Cand = { readonly kind: ExprKind; readonly x: number; readonly y: number }
-function candLatex(c: Cand, names: readonly string[]): string {
+export type ExprKind = 'prod' | 'sum' | 'tprodL' | 'tprodR' | 'tsum'
+export type Cand = { readonly kind: ExprKind; readonly x: number; readonly y: number }
+export function candLatex(c: Cand, names: readonly string[]): string {
   const [X, Y] = [names[c.x], names[c.y]]
   switch (c.kind) {
     case 'prod':
@@ -738,8 +738,8 @@ function candLatex(c: Cand, names: readonly string[]): string {
       return `${X}${T} + ${Y}`
   }
 }
-type Fmt = readonly [number, number]
-function candFormat(c: Cand, f: readonly Fmt[]): Fmt | null {
+export type Fmt = readonly [number, number]
+export function candFormat(c: Cand, f: readonly Fmt[]): Fmt | null {
   const tr = (g: Fmt): Fmt => [g[1], g[0]]
   const prod = (a: Fmt, b: Fmt): Fmt | null => (a[1] === b[0] ? [a[0], b[1]] : null)
   const sum = (a: Fmt, b: Fmt): Fmt | null => (a[0] === b[0] && a[1] === b[1] ? a : null)
@@ -758,13 +758,26 @@ function candFormat(c: Cand, f: readonly Fmt[]): Fmt | null {
   }
 }
 // Fehler, wenn ein nicht definierter Ausdruck als definiert gewählt wird
-function undefinedRule(c: Cand, f: readonly Fmt[]): string {
+export function undefinedRule(c: Cand, f: readonly Fmt[]): string {
   const plain: Cand = { ...c, kind: c.kind === 'tsum' ? 'sum' : c.kind === 'prod' || c.kind === 'sum' ? c.kind : 'prod' }
   if (c.kind !== plain.kind && candFormat(plain, f)) return 'mat-transpose-ignored'
   return c.kind === 'sum' || c.kind === 'tsum' ? 'mat-sum-formats' : 'mat-product-undefined'
 }
 
-const DEFINED_FORMATS: readonly Fmt[] = [
+// Fallen (Stufe 4 und Klausuraufgabe 12): Inverse oder Determinante einer nicht quadratischen Matrix, nie definiert
+export type Trap = { readonly latex: string; readonly rule: 'mat-inverse-nonsquare' | 'mat-det-nonsquare'; readonly x: number }
+export function trapsFor(names: readonly string[], f: readonly Fmt[]): Trap[] {
+  return f.flatMap(([m, n], x) =>
+    m === n
+      ? []
+      : [
+          { latex: `${names[x]}^{-1}`, rule: 'mat-inverse-nonsquare' as const, x },
+          { latex: `\\det ${names[x]}`, rule: 'mat-det-nonsquare' as const, x },
+        ],
+  )
+}
+
+export const DEFINED_FORMATS: readonly Fmt[] = [
   [2, 3],
   [3, 2],
   [2, 2],
@@ -789,6 +802,11 @@ function buildMatDefined(rng: Rng, level: Level): Built {
     const picked: Cand[] = []
     for (const c of undef) if (picked.length < 3 && !picked.some((p) => undefinedRule(p, f) === undefinedRule(c, f))) picked.push(c)
     for (const c of undef) if (picked.length < 3 && !picked.includes(c)) picked.push(c)
+    // Stufe 4: eine Falle mit Inverse oder Determinante einer nicht quadratischen Matrix
+    const traps = level >= 4 ? trapsFor(names, f) : []
+    const trap = traps.length > 0 ? rng.pick(traps) : null
+    const wrongPicks = picked.map((c) => ({ content: math(candLatex(c, names)), rule: undefinedRule(c, f) }))
+    if (trap) wrongPicks[2] = { content: math(trap.latex), rule: trap.rule }
     const mats = f.map(([m, n]) => randMat(rng, m, n, -2, 4))
     const exprLatex = candLatex(chosen, names)
     const steps: GuidedStep[] = [
@@ -797,8 +815,8 @@ function buildMatDefined(rng: Rng, level: Level): Built {
         title: 'Definiert?',
         question: 'Welcher Ausdruck ist definiert?',
         correct: math(exprLatex),
-        wrongs: picked.map((c) => ({ content: math(candLatex(c, names)), rule: undefinedRule(c, f) })),
-        hint: 'Schreib zu jeder Matrix das Format (nach dem Transponieren vertauscht). Summe: gleiches Format. Produkt: Spalten links = Zeilen rechts.',
+        wrongs: wrongPicks,
+        hint: `Schreib zu jeder Matrix das Format (nach dem Transponieren vertauscht). Summe: gleiches Format. Produkt: Spalten links = Zeilen rechts.${trap ? ' Inverse und Determinante gibt es nur bei quadratischen Matrizen.' : ''}`,
         explanation: {
           detailed: `Die Formate: ${names.map((nm, i) => `$${nm} \\in \\mathbb{R}^{${fmtLatex(...f[i])}}$`).join(', ')}. Beim Transponieren tauschen Zeilen und Spalten. $${exprLatex}$ passt: ${chosen.kind === 'tsum' ? 'beide Summanden haben dasselbe Format' : 'die linke Matrix hat so viele Spalten wie die rechte Zeilen'}.`,
           short: 'Summe: gleiches Format; Produkt: Spalten links = Zeilen rechts.',
@@ -850,11 +868,11 @@ function buildMatDefined(rng: Rng, level: Level): Built {
       kind: 'matDefined',
       instruction: 'Welcher der Ausdrücke ist definiert? Berechne ihn.',
       functionLatex: given(names, mats),
-      note: `Zur Auswahl: ${[chosen, ...picked].map((c) => `$${candLatex(c, names)}$`).sort().join(', ')}.`,
+      note: `Zur Auswahl: ${[math(exprLatex), ...wrongPicks.map((w) => w.content)].sort().join(', ')}.`,
       steps,
       cards: [MAT_CARD.produkt, MAT_CARD.transponieren],
       resultLatex: `${exprLatex} = ${matLatex(result)}`,
-      form: `matDefined|${f.map((g) => g.join('')).join(',')}|${chosen.kind}${chosen.x}${chosen.y}|${names[0]}`,
+      form: `matDefined|${f.map((g) => g.join('')).join(',')}|${chosen.kind}${chosen.x}${chosen.y}|${names[0]}${trap ? `|${trap.rule === 'mat-det-nonsquare' ? 'det' : 'inv'}${trap.x}` : ''}`,
       data: { X: nums(X), Y: nums(Y), fx: f[chosen.x], fy: f[chosen.y], kind: [['prod', 'sum', 'tprodL', 'tprodR', 'tsum'].indexOf(chosen.kind)] },
       answer: nums(result),
     }

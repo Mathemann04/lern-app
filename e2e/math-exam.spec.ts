@@ -20,7 +20,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, zwei mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, vier mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -29,7 +29,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, zwei mit Klausuraufgabe, „Ba
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(2)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(4)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -67,6 +67,38 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('sicher')
   expect(errors).toEqual([])
 })
+
+// M13 Schritt 1b: Gleichungssystem mit Parameter (10) und Matrizen (12), je in jeder Form einmal
+for (const [no, title, seeds] of [
+  [10, 'Lineares Gleichungssystem mit Parameter', [1, 4, 11, 12]],
+  [12, 'Matrizen', [1, 3, 5]],
+] as const) {
+  test(`Klausuraufgabe ${no}: Blatt passt aufs Handy, alles richtig ausgewählt gibt alle Punkte`, async ({ page }) => {
+    const errors = collectErrors(page)
+    for (const seed of seeds) {
+      const task = mathExamTask(no, seed)!
+      const truth = truthOf(task)
+      await page.goto(`./#/klausur/mathe/aufgabe/${no}/${seed}`)
+      await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible()
+      await expectCleanPage(page, `Aufgabe ${no}/${seed}`)
+      const items = page.getByTestId('exam-item')
+      const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+      for (const [i, id] of ids.entries()) {
+        const item = items.nth(i)
+        const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+        if (await reveal.isVisible()) await reveal.click()
+        const { build, option } = truth.get(id)!
+        await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+      }
+      await expectCleanPage(page, `Aufgabe ${no}/${seed} aufgedeckt`)
+      await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+      const max = totalPoints(task)
+      await expect(page.getByTestId('exam-score')).toHaveText(`${String(max).replace('.', ',')} von ${String(max).replace('.', ',')} Punkten`)
+      await expectCleanPage(page, `Aufgabe ${no}/${seed} Auswertung`)
+    }
+    expect(errors).toEqual([])
+  })
+}
 
 test('Eintippen: Ergebnis in Kästchen mit der Mathe-Tastatur, nicht lesbar gibt einen Hinweis', async ({ page }) => {
   const errors = collectErrors(page)

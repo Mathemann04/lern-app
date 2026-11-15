@@ -10,10 +10,14 @@ import { varietyStats } from '../tasks/variety.ts'
 import { DET_EXAM_TASK } from './determinant.ts'
 import { MATH_EXAM_TASKS, mathErrorInfo, mathExamTask } from './index.ts'
 import { INV_EXAM_TASK } from './inverse.ts'
+import { LGS_EXAM_TASK } from './lgsParam.ts'
+import { MATRIX_EXAM_TASK } from './matrices.ts'
 import { rationalOf } from './items.ts'
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 const TASKS = Object.keys(MATH_EXAM_TASKS).map(Number)
+// Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
+const RANGE: Readonly<Record<number, readonly [number, number]>> = { 8: [6, 7], 10: [7, 11], 12: [8, 12], 13: [6, 7] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))
 
 function laplace(M: readonly (readonly number[])[]): number {
@@ -52,12 +56,12 @@ function expectRenderable(text: string, context: string) {
 }
 
 describe.each(TASKS)('Mathe-Klausuraufgabe %i', (no) => {
-  it('6 bis 7 Punkte wie in der Klausur, Fragen vollständig und lesbar, alles richtig gibt alle Punkte', () => {
+  it('Punkte wie in der Klausur, Fragen vollständig und lesbar, alles richtig gibt alle Punkte', () => {
     for (const seed of SEEDS) {
       const task = mathExamTask(no, seed)!
       const max = totalPoints(task)
-      expect(max, task.form).toBeGreaterThanOrEqual(6)
-      expect(max, task.form).toBeLessThanOrEqual(7)
+      expect(max, task.form).toBeGreaterThanOrEqual(RANGE[no][0])
+      expect(max, task.form).toBeLessThanOrEqual(RANGE[no][1])
       for (const part of task.parts) expect(part.items.reduce((s, it) => s + it.points, 0), `${task.form} ${part.id}`).toBe(part.points)
       expectRenderable(task.intro, task.form!)
       expect(latexProblem(task.givenLatex, { checkUgly: false }), task.givenLatex).toBeNull()
@@ -92,7 +96,8 @@ describe.each(TASKS)('Mathe-Klausuraufgabe %i', (no) => {
         // jede falsche Antwort mit Fehler, eingetippt, wird zu genau dieser Antwort (oder hat denselben Fehler)
         for (const wrong of build.options) {
           const parts = wrong.errorRuleId ? readResult(wrong.content) : null
-          if (!parts || parts.length !== build.entries.groups.length) continue
+          // nur Antworten, die in dieselben Kästchen passen (z. B. nicht 1 × 1 statt 3 × 3)
+          if (!parts || parts.length !== build.entries.groups.length || parts.some((p, i) => p.values.length !== values[i].length)) continue
           const state = examState(task, { ...truthAnswers(task), [id]: entryAnswer(parts.map((p) => p.values.map(entryLatex))) }).find((s) => s.item.id === id)!
           expect(state.chosen?.errorRuleId, `${task.form} ${id}: ${wrong.content}`).toBe(wrong.errorRuleId)
           // die Auswertung zeigt das Eingetippte, nicht eine andere Antwort mit demselben Fehler
@@ -102,8 +107,9 @@ describe.each(TASKS)('Mathe-Klausuraufgabe %i', (no) => {
       }
       expect(gradeExam(task, answers).points, task.form).toBe(totalPoints(task))
     }
-    expect(typed).toBeGreaterThan(SEEDS.length)
-    expect(errors).toBeGreaterThan(SEEDS.length)
+    // bei Aufgabe 10 sind die meisten Antworten Tabellen (nur zum Auswählen)
+    expect(typed).toBeGreaterThan(SEEDS.length / 2)
+    expect(errors).toBeGreaterThan(SEEDS.length / 2)
   })
 
   it('Abwechslung: mindestens 100 Formen unter 200 Aufgaben, keine über 3 %', () => {
@@ -196,6 +202,188 @@ describe('Klausuraufgabe Determinante mit Parameter', () => {
       const c = gradeExam(task, answers).parts.find((p) => p.part.id === 'c')!
       expect(c.points, task.form).toBe(c.part.points - 0.5)
       for (const r of c.items.slice(1)) expect(['folgefehler', 'richtig']).toContain(r.status)
+    }
+  })
+})
+
+describe('Klausuraufgabe Gleichungssystem mit Parameter', () => {
+  it('a) zeigt keine Tabelle und keine Zahl auf der Stufe; „genau eine Lösung“ richtig gibt a) voll, auch nach falscher Stufenform', () => {
+    const kinds = new Set<string>()
+    for (const seed of SEEDS) {
+      const task = mathExamTask(LGS_EXAM_TASK, seed)!
+      kinds.add(task.form!.split('|')[1])
+      const [a, b] = task.parts
+      for (const it of a.items) {
+        expect(it.question, task.form).not.toContain('\\begin{array}')
+        expect(it.question, task.form).not.toMatch(/unter der \$|Es ist/)
+      }
+      expect(b.items.length, task.form).toBeGreaterThan(0)
+      // keine Frage verrät eine frühere Antwort (Rang, Wert von b); alle Antworten erst nach „Auf Papier gelöst“
+      for (const it of b.items) expect(it.question, task.form).not.toMatch(/gibt es unendlich viele|zum Beispiel/)
+      for (const it of [...a.items, ...b.items]) expect(it.paperFirst, it.id).toBe(true)
+      // Determinante zuerst: Die Rang-Frage zeigt die Stufenform beim Sonderwert nicht (sie ist die Antwort davor)
+      if (task.form!.includes('lgspDet')) for (const it of b.items.filter((x) => x.id === 'rang')) expect(it.question).not.toContain('\\begin{array}')
+      const truth = truthOf(task)
+      const answers: Record<string, string> = { ...truthAnswers(task) }
+      for (const it of a.items.slice(0, -1)) answers[it.id] = truth.get(it.id)!.build.options.find((o) => o.id !== truth.get(it.id)!.option.id)!.id
+      expect(gradeExam(task, answers).parts.find((p) => p.part.id === 'a')!.points, task.form).toBe(a.points)
+    }
+    expect([...kinds].sort()).toEqual(['lgspDet', 'lgspFull', 'lgspRhs', 'lgspTarget'])
+  })
+})
+
+// Matrizen aus einer Angabe (Name → Zeilen)
+function givenMatrices(latex: string): Map<string, number[][]> {
+  const out = new Map<string, number[][]>()
+  for (const m of latex.matchAll(/([A-Z]) = \\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/g)) out.set(m[1], m[2].split('\\\\').map((r) => r.split('&').map((x) => valueAt(x, 0))))
+  return out
+}
+const tr = (M: number[][]) => M[0].map((_, j) => M.map((r) => r[j]))
+const mul = (A: number[][], B: number[][]) => (A[0].length === B.length ? A.map((r) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0))) : null)
+const plus = (A: number[][], B: number[][]) => (A.length === B.length && A[0].length === B[0].length ? A.map((r, i) => r.map((x, j) => x + B[i][j])) : null)
+const inv2 = (A: number[][]) => {
+  const D = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+  return [
+    [A[1][1] / D, -A[0][1] / D],
+    [-A[1][0] / D, A[0][0] / D],
+  ]
+}
+const TR = '^{\\mathsf T}'
+
+// eigene Rechnung eines Ausdrucks wie „A^{\mathsf T} B“, „A + B“, „A^{-1}“, „\det A“; null: nicht definiert
+function evalExpr(latex: string, M: Map<string, number[][]>): number[][] | null {
+  const get = (s: string) => (s.endsWith(TR) ? tr(M.get(s[0])!) : M.get(s)!)
+  const square = (s: string) => M.get(s)!.length === M.get(s)![0].length
+  if (latex.startsWith('\\det ')) return square(latex.slice(5)) ? [[laplace(M.get(latex.slice(5))!)]] : null
+  if (latex.endsWith('^{-1}')) return square(latex[0]) ? inv2(M.get(latex[0])!) : null
+  if (latex.includes(' + ')) {
+    const [x, y] = latex.split(' + ')
+    return plus(get(x), get(y))
+  }
+  const m = /^([A-Z](?:\^\{\\mathsf T\})?) ?([A-Z](?:\^\{\\mathsf T\})?)$/.exec(latex)!
+  return mul(get(m[1]), get(m[2]))
+}
+
+// Seite einer Matrizengleichung (2 × 2) als Summe von Gliedern wie „2X“, „-XA“, „(X^{\mathsf T}A)^{\mathsf T}“, „A^{-1}XA“
+function sideValue(s: string, M: Map<string, number[][]>): number[][] {
+  let sum = [
+    [0, 0],
+    [0, 0],
+  ]
+  for (const term of s.replace(/ - /g, ' + -').split(' + ')) {
+    const t = term.trim()
+    const sign = t.startsWith('-') ? -1 : 1
+    let body = t.replace(/^-/, '')
+    const k = /^(\d+)/.exec(body)
+    if (k) body = body.slice(k[1].length)
+    const wrapT = /^\((.*)\)\^\{\\mathsf T\}$/.exec(body)
+    const wrapInv = /^\((.*)\)\^\{-1\}$/.exec(body)
+    const inner = wrapT?.[1] ?? wrapInv?.[1] ?? body
+    const factors = inner.match(/[A-Z](\^\{\\mathsf T\}|\^\{-1\})?/g)!
+    let value = factors.map((f) => (f.endsWith('^{-1}') ? inv2(M.get(f[0])!) : f.endsWith(TR) ? tr(M.get(f[0])!) : M.get(f)!)).reduce((p, q) => mul(p, q)!)
+    if (wrapT) value = tr(value)
+    if (wrapInv) value = inv2(value)
+    const factor = sign * (k ? Number(k[1]) : 1)
+    sum = plus(sum, value.map((r) => r.map((x) => factor * x)))!
+  }
+  return sum
+}
+
+describe('Klausuraufgabe Matrizen', () => {
+  it('Formate und Ergebnisse stimmen mit der eigenen Rechnung überein, Fallen kommen vor, Buchstaben verschieden', () => {
+    const traps = new Set<string>()
+    for (const seed of SEEDS) {
+      const task = mathExamTask(MATRIX_EXAM_TASK, seed)!
+      const M = givenMatrices(task.givenLatex)
+      expect(M.size, task.form).toBe(3)
+      const truth = truthOf(task)
+      const [a, b, c, d] = task.parts
+      let defined = 0
+      for (const it of a.items) {
+        const expr = /^Ist \$(.*?)\$ definiert/.exec(it.question)![1]
+        const value = evalExpr(expr, M)
+        const right = truth.get(it.id)!.option.content
+        if (expr.startsWith('\\det') || expr.endsWith('^{-1}')) {
+          expect(value, `${task.form} ${expr}`).toBeNull()
+          traps.add(expr.startsWith('\\det') ? 'det' : 'inv')
+        }
+        if (value) {
+          defined++
+          expect(right, `${task.form} ${expr}`).toBe(`$${expr} \\in \\mathbb{R}^{${value.length} \\times ${value[0].length}}$`)
+        } else expect(right, `${task.form} ${expr}`).toBe(`$${expr}$ ist nicht definiert`)
+      }
+      expect(defined, task.form).toBe(3)
+      for (const it of b.items) {
+        expect(it.question + it.title, task.form).not.toMatch(/\$[^$]*[A-Z][^$]*\$/)
+        const expr = truth.get(it.id)!.option.content.slice(1).split(' = \\begin')[0]
+        const got = readResult(truth.get(it.id)!.option.content)![0].values
+        expect(got, `${task.form} ${expr}`).toEqual(evalExpr(expr, M)!.flat())
+      }
+      // c) allgemein, d) ausrechnen; die Fragen in d) nennen die allgemeine Lösung nicht
+      expect(c.items.at(-1)!.id).toBe('c-malnehmen')
+      for (const it of c.items) expect(it.question, task.form).not.toContain('\n')
+      for (const it of d.items) expect(it.question, task.form).not.toMatch(/[A-DF-LN-QS-WYZ]\^\{-1\}|\\det [A-DF-LN-QS-WYZ]/)
+      const letters = new Set(c.prompt.match(/\b[A-DF-WYZ]\b/g))
+      for (const nm of M.keys()) expect(letters.has(nm), `${task.form}: ${nm}`).toBe(false)
+    }
+    expect([...traps].sort()).toEqual(['det', 'inv'])
+  })
+
+  it('d) rechnet mit den eigenen Antworten weiter: ein früher Fehler kostet nur seine eigenen Punkte', () => {
+    let checked = 0
+    for (const seed of SEEDS) {
+      const task = mathExamTask(MATRIX_EXAM_TASK, seed)!
+      const d = task.parts[3]
+      const truth = truthOf(task)
+      // falsche Determinante (bzw. falsche Klammer), danach alles folgerichtig mit den eigenen Werten
+      const first = d.items.find((it) => it.id === 'd-klammer' || it.id === 'd-det')!
+      // (nicht 0: Mit det M = 0 gibt es keine Inverse zum Weiterrechnen)
+      const wrong = truth.get(first.id)!.build.options.find((o) => o.id !== truth.get(first.id)!.option.id && Array.isArray(o.value) && !(o.value as { n: bigint }[]).every((x) => x.n === 0n))
+      if (!wrong) continue
+      const answers: Record<string, string> = { ...truthAnswers(task), [first.id]: wrong.id }
+      for (const it of d.items.slice(d.items.indexOf(first) + 1)) answers[it.id] = examState(task, answers).find((s) => s.item.id === it.id)!.build!.expected
+      const graded = gradeExam(task, answers).parts.find((p) => p.part.id === 'd')!
+      // das letzte Ergebnis ist folgerichtig: Wie in der Klausur gibt es dann die Punkte des Teils ohne den einen Fehler
+      expect(graded.points, `${task.form} ${first.id}: ${wrong.content}`).toBe(d.points - first.points)
+      checked++
+    }
+    expect(checked).toBeGreaterThan(SEEDS.length / 2)
+  })
+
+  it('d) nach „von der falschen Seite malgenommen“ in c) zählt X von derselben Seite als Folgefehler', () => {
+    let checked = 0
+    for (const seed of SEEDS) {
+      const task = mathExamTask(MATRIX_EXAM_TASK, seed)!
+      const truth = truthOf(task)
+      const side = truth.get('c-malnehmen')!.build.options.find((o) => o.errorRuleId === 'mgl-mult-side')
+      if (!side || task.parts[3].items.some((it) => it.id === 'd-produkt-2')) continue
+      const answers: Record<string, string> = { ...truthAnswers(task), 'c-malnehmen': side.id }
+      const last = task.parts[3].items.at(-1)!
+      const state = examState(task, answers).find((s) => s.item.id === last.id)!
+      expect(state.build!.expected, task.form).not.toBe(state.build!.correct)
+      const graded = gradeExam(task, { ...answers, [last.id]: state.build!.expected })
+      expect(graded.parts.find((p) => p.part.id === 'd')!.points, task.form).toBe(task.parts[3].points)
+      checked++
+    }
+    expect(checked).toBeGreaterThan(5)
+  })
+
+  it('X erfüllt die Matrizengleichung (eigene Rechnung mit den Matrizen aus c)', () => {
+    for (const seed of SEEDS) {
+      const task = mathExamTask(MATRIX_EXAM_TASK, seed)!
+      const [, , c, d] = task.parts
+      const M = givenMatrices(c.prompt)
+      const eq = /\\begin\{array\}\{c\} (.*?) \\\\\[12pt\]/.exec(c.prompt)![1]
+      const X = readResult(truthOf(task).get(d.items.at(-1)!.id)!.option.content)![0].values
+      M.set('X', [X.slice(0, 2), X.slice(2, 4)])
+      M.set('E', [
+        [1, 0],
+        [0, 1],
+      ])
+      const [lhs, rhs] = eq.split(' = ')
+      const L = sideValue(lhs, M)
+      const R = sideValue(rhs, M)
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) expect(close(L[i][j], R[i][j]), `${task.form}: ${eq}`).toBe(true)
     }
   })
 })
