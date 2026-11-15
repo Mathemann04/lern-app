@@ -1,0 +1,324 @@
+# Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
+
+Status: **Entwurf, wartet auf die Freigabe des Nutzers** (Spur C, 15.11.2026). Gebaut wird erst nach dem OK zu Plan und
+Entwurf (Fragen ganz unten unter „Offene Fragen an den Nutzer“).
+
+Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
+elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
+geführte Aufgabe (schätzen, Gleichung wählen, Ergebnis im Freikörperbild, typischer Fehler rot), Freischneiden (Bild wählen
+oder Pfeile setzen), alle Lagersymbole mit „Vom echten Ding zum Modell“ und einem räumlichen Bild, ein Fachwerk mit
+Nullstäben und Ritterschnitt zum Antippen, Schnittgrößen mit wanderndem Schnitt und „Verläufe zuordnen“, einen Schwerpunkt
+Teil für Teil, Reibung zum Anfassen, den Klausur-Überblick und eine Klausuraufgabe. Alle Zahlen im Entwurf sind
+nachgerechnet; die Seite ist nicht im Repo, weil sie nur ein Muster ist. Die App baut alles neu aus der Engine.
+
+## Warum
+
+- Die Klausur „Technische Mechanik 1: Statik“ (90 Minuten laut Modulhandbuch) liegt zwischen dem 25.01. und dem 12.02.2027
+  (docs/SPUREN.md, Spur C). In der App gibt es dazu bisher nur den Baustein „Kräfte“ bei den Vektoren (M7 Schritt 3b:
+  Komponenten, Resultierende, schiefe Ebene, Moment, Knoten mit Vektoren).
+- Grundlage ist docs/MECHANIK.md: alle Aufgabenarten, Rechenschemata, typischen Fehler und Schreibweisen aus den Skripten
+  (Kapitel 1 bis 8), den Übungsblättern 8 bis 19 und dem Lehrbuch (Kapitel 1 bis 9), am 15.11.2026 Seite für Seite geprüft.
+- Es gibt keine Altklausur und keine Formelsammlung. Antwort des Nutzers (15.11.2026): Klausurniveau nach den
+  Übungsblättern, Reibung nach Kapitel 9 des Lehrbuchs und den Blättern 18 und 19, Schwerpunkte nach der Tabelle im Skript,
+  eine Probeklausur erst, wenn eine Altklausur kommt.
+- Gestaltungswünsche des Nutzers (13.11.2026, MECHANIK.md „Gestaltung in der App“): Aufbau wie die anderen Fächer,
+  Unterthemen zum Ankreuzen und Mischen, Freischneiden als eigene Übung, Ketten aus Freischneiden, Gleichungen und
+  Rechnen, der Ritterschnitt in Schritten, acht weitere Übungsarten, viele Bilder wie bei Brilliant.
+
+## Grundprinzip
+
+1. **Fach → Tätigkeit → Bausteine → Stufe**, wie Mathe seit M6. Das Fach „Technische Mechanik 1“ (Id `mechanik`, heute ein
+   leeres Fach „Technische Mechanik“ mit dem Gebiet „Statik“) zeigt oben die Klausur-Karte, darunter das Gebiet Statik mit
+   acht Tätigkeiten als Kacheln (eigene Farbe, eigenes Bild), die Kachel „Mechanik mischen“ und unter „Nachlesen“ die
+   Lernkarten.
+2. **Tätigkeit** heißt, was du tust (Lagerkräfte berechnen, freischneiden, Stabkräfte bestimmen …). **Bausteine** sind das,
+   womit du es tust (Lasten, Lager, Arten von Tragwerken, Verfahren). Die **Stufe** sagt nur, wie verschachtelt die Aufgabe
+   ist, nie neuer Stoff. Eine Aufgabe kommt nur dran, wenn alle ihre Bausteine angekreuzt sind (`blockCombos` wie in Mathe);
+   „nur“ übt einen Baustein allein. Alle Unterthemen aus dem Wunsch des Nutzers sind da, als Tätigkeit (Freischneiden,
+   Fachwerke, Schwerpunkte …) oder als Baustein (Momente, Bestimmtheit, mehrteilige Tragwerke, Nullstäbe,
+   Knotenpunktverfahren, Ritterschnitt).
+3. **Fünf Stufen** mit den Namen aus Mathe: Einstieg, Grundlagen, Kombiniert, Klausur, Profi. Stufe 4 entspricht den
+   Übungsblättern, Stufe 5 heißt „kaum noch schwerer“: mehrteilig, quer durch die ganze Tätigkeit, mit Grenzfällen.
+4. **Geführt und frei** wie überall. Geführt: je Schritt eine Auswahl, die falschen Antworten kommen aus den typischen
+   Fehlern (auch Bilder als Antworten). Frei: Zahl mit Einheit oder Term in $F$, $a$, $q_0$ eintippen (die Engine prüft
+   mathematisch), im Bild antippen, Pfeile setzen.
+5. **Ketten**: Eine Aufgabe läuft Schritt für Schritt: schätzen, freischneiden, Momentenpunkt wählen, Gleichung aufstellen
+   (halb geführt: Term ergänzen oder richtige Gleichung wählen), ausrechnen, Probe. Höhere Stufen verketten mehr Schritte.
+6. **Alles aus der Engine**: Lösungen, Zwischenschritte, Bilder und falsche Antworten rechnet `src/engine/mech/` aus einer
+   Beschreibung des Tragwerks. Nichts von Hand, nichts aus Skript oder Buch abgezeichnet (CLAUDE.md, Urheberrecht).
+7. **Schreibweisen genau wie in MECHANIK.md** (Abschnitt „Konventionen“): $x$ nach rechts, $y$ nach oben, gegen den
+   Uhrzeigersinn positiv; Moment um einen Punkt $M^{(A)}$, Einspannmoment $M_A$; Lagerkräfte $F_{Ax}$, $F_{Ay}$, $F_B$;
+   Stabkräfte $S_1, S_2, \ldots$ als Zug angesetzt, Knoten römisch, Stäbe arabisch; Schnittgrößen mit $z$ nach unten und
+   positiven Werten nach unten aufgetragen, mit ⊕ und ⊖; $\mu_0$ für Haften, $\mu$ für Gleiten, Haftkraft $H$,
+   Reibungskraft $R$, Normalkraft $F_N$. Jede Lagerkraft steht mit ihrer Bezugsrichtung im Bild, nie als nackte Zahl. Die
+   Lernkarten nennen jeweils auch die Schreibweise des Lehrbuchs.
+8. **Wiederverwenden**: Klausurmodus aus Chemie und M13, Wissensfragen (`engine/quiz/`, Auswahl, Zuordnen, Ordnen) aus
+   Chemie, Kräfte und Kreuzprodukt aus M7, das Gauß-Verfahren aus M7 für die Gleichungssysteme, Zahlen mit Toleranz aus
+   `engine/quantity/judge.ts`, Bilder zum Abspielen und Anfassen nach dem Vorbild von `VectorFigure`.
+
+## Die acht Tätigkeiten
+
+Reihenfolge auf der Seite wie in der Vorlesung; Farben als Vorschlag wie im Entwurf. Die Tätigkeiten bekommen Ids mit
+der Vorsilbe `tm-` (z. B. `tm-lager`, wie `chem-…` bei Chemie). Die Bausteine bekommen Ids nur aus Kleinbuchstaben, weil
+Aufgabennummern wie `streckenlast.2-4711` keinen Bindestrich erlauben, und keine, die es in Mathe schon gibt (`kraefte` und
+`integral` sind vergeben): Dieselbe Id meint in `BLOCK_CODES` überall denselben Baustein. Bausteine, die in zwei
+Tätigkeiten vorkommen (Einzelmomente, Streckenlasten, Gelenke), teilen sich deshalb ihre Id.
+
+| Tätigkeit (Farbe) | Bausteine | Vorlesung |
+| --- | --- | --- |
+| Kräfte und Momente (blau) | Kräfte zerlegen; Kräfte mit gemeinsamem Punkt (rechnerisch und mit Krafteck); Gleichgewicht am Knoten; Moment und Kräftepaar; Resultierende und Wirkungslinie (auch parallele Kräfte, Hebel, Mobile) | Kapitel 2 bis 4, Blätter 8 bis 10 |
+| Freischneiden (orange) | Lager; Seile, Rollen und Federn; glatte Berührung; Gelenke und mehrere Teile; vom echten Ding zum Modell | Kapitel 1 bis 5 |
+| Lagerkräfte (türkis) | Lasten: Einzelkräfte (senkrecht und schräg), Einzelmomente, Streckenlasten; Lager: Einspannung, schräges Loslager und Pendelstütze, Seile und Rollen; Tragwerke: Winkel und Rahmen, mehrteilig mit Gelenk, statische Bestimmtheit. Fest- und Loslager sind immer dabei | Abschnitt 4.6 und Kapitel 5, Blätter 11 und 12 |
+| Fachwerke (indigo) | Nullstäbe; Knotenpunktverfahren; Ritterschnitt; Aufbau und Bestimmtheit | Kapitel 5, Blatt 13 |
+| Schwerpunkte (fuchsia) | Flächen aus Rechteck und Dreieck; Kreise und Kreisteile (Loch, Halbkreis, Kreisausschnitt, Parabelflächen aus der Tabelle des Skripts); Linien; Körper und Massen; Integration; Streckenlasten zusammenfassen | Kapitel 7, Blatt 16 |
+| Schnittgrößen (violett) | Einzelkräfte; Einzelmomente; Streckenlasten; Dreieckslasten; Kragträger; Gelenkträger; Rahmen; räumlicher Träger (ab Schritt 10) | Kapitel 8, Blatt 17 |
+| Reibung (rosé) | Haften oder Rutschen; Grenzen einer Kraft (Haftungswinkel); Fahrzeuge und Achslasten; Bremsen und Selbsthemmung; Seilreibung | Lehrbuch Kapitel 9, Blätter 18 und 19 |
+| Räumliche Statik (smaragdgrün) | Kräfte im Raum; Momente im Raum; Knoten im Raum; Lager im Raum (auch Welle) | Kapitel 6, Blätter 14 und 15 |
+
+Inhalte, die nur im Lehrbuch stehen (Seileck, Kraftschraube, Cremona-Plan, Polplan, Föppl-Klammer, Schraube,
+Raumfachwerk), kommen höchstens in Stufe 5 und sind dort als „nur im Lehrbuch“ gekennzeichnet; Kapitel 8 des Buchs
+(Arbeit, Stabilität) kommt nicht, solange die Vorlesung es nicht bringt (MECHANIK.md). Der Bogen steht im Skript nur mit
+seinen Koordinaten, darum nur als Wissensfrage.
+
+### Stufen je Tätigkeit
+
+| Tätigkeit | 1 Einstieg | 2 Grundlagen | 3 Kombiniert | 4 Klausur | 5 Profi |
+| --- | --- | --- | --- | --- | --- |
+| Kräfte und Momente | eine Kraft zerlegen, ein Moment mit rechtwinkligem Hebelarm | Winkel zur Senkrechten oder zu einer Wand, Resultierende aus zwei bis drei Kräften, Moment mit schrägem Hebelarm, Kräftepaar | Knoten mit Freischnitt und zwei Unbekannten, Krafteck mit Sinus- und Kosinussatz, Lage der Wirkungslinie | Winkel aus Maßen (Seillänge, Radius, Stufenhöhe), Walze an Seil oder Stufe, Rolle, verschachteltes Mobile, allgemein mit Buchstaben | Gleichgewichtslage gesucht (drei Kräfte durch einen Punkt), Grenzfall (Walze hebt ab), Lastfälle überlagern, Nachweis „hängt nicht von … ab“ |
+| Freischneiden | ein Lager oder ein Kontakt: welche Kräfte? Wertigkeit | ein Teil mit zwei Lagern: richtiges Freikörperbild unter vier | Teil mit Seil über Rolle, Kontakt, Gewicht, schrägem Lager; „Welcher Pfeil ist falsch?“ | zwei Teile mit Gelenk, gegengleiche Zwischenkräfte, ganzes System gegen getrennte Teile | drei Teile, Walzen aufeinander, Leiter mit Seil, Modell aus dem echten Ding und dann freischneiden |
+| Lagerkräfte | eine Gleichung: welche liefert $F_B$ direkt, eine Unbekannte ausrechnen | alle drei Lagerkräfte am Balken, zwei bis drei Lasten, Betrag und Richtung der Kraft in A | Kette mit Freischneiden, Schätzen und Probe | wie Blätter 11 und 12: Winkel, Rahmen, schräges Loslager, Seil über Rolle, Feder, ein Gelenk, allgemein mit Buchstaben | Dreigelenkbogen, Gelenkrahmen mit schrägem Loslager, Stehleiter mit Seil als Term, wann hebt B ab, Ausnahmewinkel (Determinante null), Lastfälle überlagern |
+| Fachwerke | Nullstab-Regel an einem Knoten, ein Knoten mit zwei Stäben, Ritterpunkt zu einem gegebenen Schnitt antippen | kleines Fachwerk (5 bis 7 Stäbe): alle Nullstäbe, Lagerkräfte und zwei Knoten, ein Stab mit Ritterschnitt | Kette: Bestimmtheit, Lagerkräfte, Nullstäbe, Ritterschnitt mit Zug oder Druck | wie Blatt 13 (9 bis 13 Stäbe): Stabkrafttabelle, Ritterpunkt außerhalb, parallele Stäbe, auskragend vom freien Ende | eine Stabkraft gegeben, Last gesucht; Last zwischen zwei Knoten aufteilen; bewegliches Fachwerk erkennen; Schnitt durch Stab und Gelenk |
+| Schwerpunkte | eine Grundfläche aus der Tabelle | zwei Teile, auch mit Loch, Tabelle | drei bis vier Teile, Symmetrie, Teilschwerpunkte im gemeinsamen System | wie Blatt 16: Kreisteile mit halbem Öffnungswinkel, Draht aus Strecken und Bögen, Dichten, Einzelmassen im Raum, Integration geführt | Maß gesucht (Loch so groß, dass S auf einer Linie liegt), beide Streifenrichtungen, quer |
+| Schnittgrößen | an einer Stelle: $Q$ und $M$ am abgeschnittenen Teil, welcher Verlauf passt (Faustregel) | Einfeldträger mit ein bis zwei Lasten: Eckwerte, Verläufe wählen und zuordnen | Kette: Lagerkräfte, Bereiche, $Q(x)$ und $M(x)$, größtes Moment | wie Blatt 17: Kragträger, Dreieckslast mit Rand- und Übergangsbedingungen, Gelenkträger, schräge Kraft mit $N$ | Rahmen mit Strichlinie und Ecken, Last gesucht, damit $M$ an einer Stelle null wird, Föppl-Klammer (nur im Lehrbuch) |
+| Reibung | Haftbedingung prüfen, $\mu_0$ oder $\mu$? | Klotz auf schiefer Ebene: haftet er? eine Kraftgrenze; ein Seil um einen festen Zylinder | beide Grenzen einer Kraft, Haftungswinkel, Seil mit Umschlingungswinkel aus der Geometrie | wie Blätter 18 und 19: Fahrzeug mit Achslasten und Zughaken, Bandbremse in beiden Drehrichtungen, mehrere Zylinder, Klotz mit Seil zu hängender Masse | Leiter mit zwei rauen Stellen (Grenzfall), Selbstsperrung als Bedingung, gestapelte Körper: welche Fuge rutscht |
+| Räumliche Statik | Komponenten aus zwei Punkten, Richtungskosinus, Moment um eine Achse | Resultierende und Moment um einen Punkt mit $\vec r_A \times \vec F$, Wertigkeit räumlicher Lager | Knoten mit drei Seilen, Einspannung mit einer Last | wie Blätter 14 und 15: Bock und Stützen, Platte auf drei Stützen, Welle mit Zahnrad, Achsen klug wählen | Welle mit dem Moment um die Achse als sechster Unbekannter, Dyname, quer |
+
+## Arten von Fragen
+
+- **Bekannt aus Mathe und Chemie:** Auswahl (Text, Formel oder Bild), Zuordnen, Ordnen, Eintippen. Neu: Zahl mit Einheit
+  (Toleranz 1 % wie bei Chemie, „knapp daneben“ als Hinweis auf die Rundung) und Term in $F$, $a$, $q_0$, $l$.
+- **Neu: Antippen im Bild** (ein oder mehrere Stäbe, ein Knoten, ein Punkt, eine Stelle am Balken) und **Pfeile setzen**
+  (an einem Lager oder Kontakt Kräfte und Momente aus einer Leiste wählen, wie im Entwurf; die Richtung eines Pfeils darf
+  frei angenommen werden, Seile nur als Zug, glatte Berührung nur als Druck). Ziele mindestens 44 px.
+- **Die acht gewünschten Übungsarten** (alle vom Nutzer gewünscht, 13.11.2026):
+  1. *Erst schätzen, dann rechnen:* erster Schritt der Aufgaben zu Lagerkräften und Fachwerken ab Stufe 2 (Richtung einer
+     Lagerkraft, Zug oder Druck). Nicht bewertet; am Ende steht der Vergleich.
+  2. *Momentenpunkt wählen:* Schritt in Lagerkräften, Fachwerken (Ritterpunkt), Reibung und Raum (Achse), auch als eigene
+     kurze Frage ohne Rechnen.
+  3. *Fehler finden:* ab Stufe 3 in jeder Tätigkeit eine fertig gerechnete Lösung aus der Engine mit genau einem
+     eingebauten typischen Fehler; den falschen Schritt antippen, dann „Warum ist das falsch?“.
+  4. *Verläufe zuordnen:* in den Schnittgrößen, in beide Richtungen (Balken → Verlauf, Verlauf → Belastung).
+  5. *Spielwiese:* siehe „Bilder zum Anfassen“.
+  6. *Vom echten Ding zum Modell:* eigener Baustein beim Freischneiden (Leiter, Kran, Brücke, Hebel, Tür, Regal; das Bild
+     des Gegenstands ist schlicht selbst gezeichnet).
+  7. *Kurze Übungen für jeden Tag:* kurze Fragen (Wertigkeit, bestimmt oder nicht, Nullstäbe antippen, welcher Verlauf)
+     kommen über die Wiederholung (Kachel „Wiederholen“), wenige Minuten am Tag.
+  8. *Probeklausur:* siehe „Klausurmodus“.
+- **Ziffern-Tipp** (Idee aus MECHANIK.md): Vor dem Aufdecken kann man sich die Ziffern eines Ergebnisses zeigen lassen, wie
+  die „Lösungsstellen“ der Blätter, aber mit Vorzeichen und mit der Größe, zu der sie gehören.
+
+## Bilder und Animationen
+
+Wie bei Brilliant von Anfang an (CLAUDE.md, Regel „Bilder“). Die Engine rechnet jedes Bild aus derselben Beschreibung, aus
+der sie die Aufgabe rechnet; Tests prüfen, dass Bild und Aufgabe zusammenpassen.
+
+- **Zeichen-Grundlage** `ui/draw/StaticsFigure.tsx` (SVG wie `VectorFigure`, Namen als KaTeX darüber): Balken, Rahmen und
+  Stäbe; Lager wie im Skript (Festlager direkt auf der Schraffur, Loslager mit Strich und Spalt, auch schräg, Einspannung,
+  Pendelstütze, Gelenk, Schiebehülse, Seil, drehbare Rolle mit Achse, fester rauer Zylinder schraffiert ohne Achse, Feder,
+  glatte Berührung); Lasten (Kraftpfeile mit Winkel oder Steigungsdreieck, Momentbögen, Strecken- und Dreieckslasten);
+  Maßketten in m oder Vielfachen von $a$; Achsenkreuz mit Drehsinn (Kapitel 8: $x$ und $z$ nach unten; beim Rahmen das
+  globale System mit Strich und die lokalen Systeme mit Strichlinie).
+- **Farben:** Tragwerk und gegebene Lasten dunkel, gesuchte Kräfte blau, typische Fehler rot, Auswahl und Schnitte in der
+  Farbe der Tätigkeit, Hilfslinien grau gestrichelt; hell und dunkel über die Farbwerte der App.
+- **Freikörperbilder** (auch zweiteilig mit gegengleichen Kräften), **Fachwerke** (Knoten römisch, Stäbe arabisch,
+  Schnittlinie, Nullstäbe gestrichelt, Zug und Druck farbig), **Diagramme** $N$, $Q$, $M$ untereinander mit derselben
+  $x$-Skala (positiv nach unten, ⊕ und ⊖, Eckwerte, Parabeln exakt), **Schwerpunkte** (Teilflächen getönt, Löcher
+  ausgespart, Teilschwerpunkte, Schwerpunktzeichen), **Reibung** (Klotz, schiefe Ebene, Haftungskeil, Seil um Scheibe),
+  **Raum** vereinfacht in fester Schrägansicht, immer als Rechtssystem, Einzelmomente als Doppelpfeil.
+- **Animationen auf Knopfdruck** (keine bei „Bewegung reduzieren“): „Lager lösen“ (das Lager verschwindet, die Kraftpfeile
+  wachsen an seiner Stelle), „Hebelarm zeigen“ (das Lot auf die Wirkungslinie wird gefällt), Ritterschnitt (Schnittlinie,
+  die Teile rücken auseinander, die Verlängerungen treffen sich im Ritterpunkt), Schwerpunkt Teil für Teil (das
+  Schwerpunktzeichen wandert, das Loch zieht es weg), Seilkraft wächst um den Zylinder.
+- **Bilder zum Anfassen** (die „Spielwiese“): Last auf dem Balken verschieben (Lagerkräfte und $M$-Verlauf ändern sich
+  sofort), Schnitt wandern lassen ($Q$ und $M$ an der Stelle), Last am Fachwerk verschieben (Zug und Druck wechseln die
+  Farbe), Loch verschieben (Schwerpunkt), Kraft am Klotz ändern (haftet oder rutscht, die Haftkraft wechselt die Richtung).
+- **„Typischen Fehler zeigen“** wie bei M7: das Ergebnis eines typischen Fehlers rot im selben Bild.
+
+## Klausurmodus
+
+Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Altklausur folgen.
+
+- **Klausur-Karte** oben auf der Seite des Fachs: „Wiederholen“, „Klausur-Überblick“, „Probeklausur“ (siehe Frage 3).
+- **Klausur-Überblick** mit neun Bausteinen nach den Übungsblättern. Statt „in X von Y Klausuren“ steht das Blatt da;
+  die Punkte sind geschätzt und so gekennzeichnet. Je Zeile „wie sicher“ (aus den letzten drei Versuchen), „Klausuraufgabe
+  üben“ und „Bausteine üben“ (Stufe 4, passende Bausteine angekreuzt). Was es noch nicht gibt, steht gestrichelt als
+  „kommt noch“ da.
+
+| Nr. | Baustein der Klausur | Blätter | Punkte (geschätzt) | Teile der Klausuraufgabe (Beispiel) | Üben in der App |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Zentrales Kräftesystem | 8 | etwa 8 | Freischnitt, Winkel aus Maßen, Seil- oder Stabkräfte, Grenzfall | Kräfte und Momente |
+| 2 | Kräftesystem reduzieren | 9, 10 | etwa 8 | Resultierende, Moment um A, Lage der Wirkungslinie, Hebel | Kräfte und Momente |
+| 3 | Lagerreaktionen | 11, 12 | etwa 10 | Freikörperbild, Lagerkräfte, Betrag und Richtung in A, Probe | Lagerkräfte |
+| 4 | Mehrteiliges Tragwerk | 12 | etwa 12 | Bestimmtheit, Freikörperbilder der Teile, Lagerkräfte, Gelenkkraft | Lagerkräfte |
+| 5 | Fachwerk | 13 | etwa 12 | Bestimmtheit und Nullstäbe, Lagerkräfte, drei Stäbe mit Ritterschnitt, einer mit Knoten | Fachwerke |
+| 6 | Räumliche Statik | 14, 15 | etwa 12 | Wertigkeit, Freikörperbild, Lagerreaktionen mit klug gewählten Achsen | Räumliche Statik |
+| 7 | Schwerpunkt | 16 | etwa 10 | Zerlegen, Tabelle, $x_S$ und $y_S$, Abwandlung (Loch, Dichte) | Schwerpunkte |
+| 8 | Schnittgrößen | 17 | etwa 14 | Lagerkräfte, $Q(x)$ und $M(x)$ je Bereich, Verläufe, größtes Moment | Schnittgrößen |
+| 9 | Reibung | 18, 19 | etwa 12 | Freischnitt, Haftbedingung oder Grenzen, Seilreibung | Reibung |
+
+- **Klausuraufgabe üben** wie in M13: Aufgabenblatt mit Teilen a, b, c und Punkten, Bild, wo die Blätter es tun ein
+  Kontrollwert; Schritte, die man in der Klausur selbst hinschreibt (Freikörperbild, Gleichungen), zeigen ihre Antworten
+  erst nach „Auf Papier gelöst, Antworten zeigen“. Bis zur Abgabe keine Rückmeldung; Bewertung mit `grade.ts`
+  (Folgefehler zählen nicht doppelt), „Das solltest du üben“, Wiederholung der ganzen Aufgabe mit neuen Zahlen, wenn
+  unter 80 % der Punkte.
+- **Taschenrechner:** Die Blätter rechnen mit dem Taschenrechner (Lösungsstellen auf drei Ziffern). Annahme bis zu einer
+  Antwort (Frage 4): erlaubt. Darum rechnen die Klausuraufgaben und die Stufen 4 und 5 auch mit echten Zahlen (Eintippen
+  mit 1 % Toleranz), die Stufen 1 bis 3 mit „schönen“ Zahlen (besondere Winkel, 3-4-5-Dreiecke), die ohne Taschenrechner
+  aufgehen.
+- **Probeklausur:** nach der Antwort des Nutzers erst mit einer Altklausur (Frage 3). Kommt eine, wird die Tabelle oben
+  an ihr nachgezählt (wie in M13) und die Probeklausur gebaut: 90 Minuten, Punkte und Aufbau wie in der Altklausur,
+  Deckblatt, Uhr, Auswertung, Verlauf.
+
+## Technik (kurz)
+
+- **Engine** `src/engine/mech/` (reines TypeScript, ohne React):
+  - `model.ts`: Beschreibung eines Tragwerks (Punkte in Metern oder Vielfachen von $a$, Teile, Lager mit Richtung,
+    Gelenke, Lasten); exakte Zahlen mit Brüchen und Wurzeln (`Surd` aus `linalg/forceTasks.ts`, wenn nötig nach `mech/`
+    verallgemeinert), allgemeine Ergebnisse als Terme der Term-Engine.
+  - `equilibrium.ts`: drei Gleichungen je Teil, Momentenpunkt wählbar, exakte Lösung mit Gauß (`linalg`), statische
+    Bestimmtheit durch Abzählen und Determinante (die kinematischen Sonderfälle sind genau die mit Determinante null).
+  - `truss.ts` (Fachwerke nach dem ersten Bildungsgesetz erzeugen, Knotengleichungen, Nullstab-Regeln, gültige Schnitte und
+    Ritterpunkte), `sections.ts` (Schnittgrößen als stückweise Polynome mit exakten Brüchen, Sprünge, Knicke, Kandidaten
+    für das größte Moment), `centroid.ts` (Tabelle der Grundflächen, zusammengesetzte Flächen, Linien, Körper),
+    `friction.ts` (Haftbedingung, Grenzen, Seilreibung), `space.ts` (Kräfte und Lager im Raum, Kreuzprodukt aus `linalg`).
+  - Baukästen je Tätigkeit (`mech/tasks/`): Lagerart, Zahl und Art der Lasten, Lage und Winkel aus schönen Werten,
+    Spiegelung, Namen der Punkte; Formen merken und abwechseln (`pickFresh`), Kennzahlen aus M2b je Stufe.
+  - Schritte als `GuidedStep` (Auswahl, Bilder als Antworten über ein neues Feld an `Choice`, Antippen, Pfeile setzen),
+    freier Modus über `FreeTask`; Fehlerregeln `mech/errorRules.ts` mit Vorsilbe `tm-` im Fehlerkatalog unter „mechanik“,
+    Texte für „Warum ist das falsch?“, Lernkarten `explain/mech/`.
+- **Bilder** `ui/draw/StaticsFigure.tsx` und `ui/draw/SectionDiagram.tsx`; die Beschreibung des Bildes kommt aus
+  `mech/figure.ts`.
+- **Zusammenarbeit mit Spur B:** Freikörperbild, schiefe Ebene und Rolle braucht auch Physik (docs/PLAN-M10.md,
+  „Freikörperbild antippen“: Kräfte an- und abwählen, dieselbe Eingabe wie hier „Pfeile setzen“). Wer zuerst baut, legt
+  die Zeichnung und die Eingabe allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie (Entscheidung 15.11.2026).
+- **Klausur** `src/engine/mechExam/` wie `mathExam/`; `examBlocks` am Fach Mechanik mit der Quelle statt der Häufigkeit;
+  `exam/bySubject.ts` bekommt das dritte Fach.
+- **Gemeinsame Dateien** (Liste der Fächer, Wege, Engines der Themen, Fehlerkatalog, Lernkarten, Klausur) nur ergänzen;
+  vor jedem Pull Request `main` hineinmergen (Regel aus docs/SPUREN.md). „Mechanik mischen“ braucht das Mischen von
+  Tätigkeiten mit Bausteinen (bisher nur Chemie): erst ein eigener kleiner Pull Request nur für den gemeinsamen Teil, so
+  kann ihn Mathe später auch nutzen.
+- **Tests** (CLAUDE.md): jede Lösung gegen eine unabhängige Gegenprobe (Gleichgewicht jedes Teils um mehrere Punkte mit
+  Kommazahlen; jeder Knoten im Fachwerk; $\frac{dM}{dx} = Q$, Sprünge gleich den Kräften, $M = 0$ an Gelenken und freien
+  Enden; Schwerpunkt durch Zerlegen in Dreiecke bzw. numerisches Integrieren; Reibung an den Grenzen); falsche Antworten
+  nie gleichwertig zur Lösung; Abwechslung je Stufe; jede Fehlerregel mit Katalogbeispiel, Text und Lernkarte; Bild passt
+  zur Aufgabe (Pfeile an den Angriffspunkten, Freikörperbild hat genau die Unbekannten der Gleichungen, Eckwerte im
+  Diagramm gleich den Werten der Engine).
+
+## Typische Fehler (erste Liste)
+
+Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
+je Schritt.
+
+- **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
+  Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
+  $\pi - \alpha$, Drehsinn vergessen, Hebelarm schräg gemessen, Lage der Resultierenden zur falschen Kraft hin, Masse statt
+  Gewichtskraft, Wirkungslinie auf der falschen Seite.
+- **Freischneiden:** Kraft eingezeichnet, die das Teil selbst ausübt; Kraft vergessen; Loslager mit zwei Kräften;
+  Einspannung ohne Moment; Moment im Gelenk; Seil auf Druck; Normalkraft schräg statt senkrecht zur Fläche; Kraft an einer
+  Ecke senkrecht zum falschen Teil; Lagerkraft der Rolle senkrecht oder in Seilrichtung; Zwischenkraft an beiden Teilen
+  gleich gerichtet.
+- **Lagerkräfte und Bestimmtheit:** Einzelmoment mit einem Abstand malgenommen, Seilkraft an der Rolle nur einmal gezählt,
+  Streckenlast als $q_0$ statt als Fläche, Dreieckslast in der Mitte angesetzt, negatives Ergebnis als Rechenfehler
+  gedeutet, innere Kraft am ganzen System, $f$ richtig, aber alle Lagerkräfte parallel oder durch einen Punkt,
+  Zwischenreaktionen je Teil statt je Verbindung gezählt, „statisch unbestimmt“ bei $f > 0$.
+- **Fachwerke:** Druck als positiv gelesen, Nullstab-Regel am belasteten Knoten oder am Lagerknoten angewandt, Last
+  zwischen zwei Knoten nicht aufgeteilt, Schnitt durch drei Stäbe am selben Knoten, falscher Ritterpunkt, Ritterpunkt bei
+  parallelen Stäben gesucht.
+- **Schnittgrößen:** ganze Streckenlast statt des abgeschnittenen Teils, Pfeile am negativen Ufer falsch,
+  $\frac{dQ}{dx} = +q$, Sprung in $M$ bei einer Einzelkraft, Knick in $M$ beim Einzelmoment, größtes Moment unter der
+  größten Last vermutet, Integrationskonstante vergessen, $M = 0$ an der Einspannung angesetzt.
+- **Schwerpunkte:** durch die Zahl der Teile statt durch $\sum A_i$ geteilt, Loch addiert, Teilschwerpunkt im eigenen statt
+  im gemeinsamen System, $\frac13$ von der falschen Seite, voller statt halber Öffnungswinkel, Grad statt Bogenmaß,
+  $\frac{2r}{\pi}$ und $\frac{4r}{3\pi}$ verwechselt, Dichte vergessen, beim Streifen $y$ statt $\frac{y}{2}$.
+- **Reibung:** Haftkraft ohne Prüfung gleich $\mu_0 F_N$ gesetzt, $\mu$ und $\mu_0$ verwechselt, Normalkraft mit sin statt
+  cos, nur eine Richtung untersucht, Winkel in Grad in $e^{\mu\alpha}$, Umschlingungswinkel pauschal $\pi$, Seilenden
+  vertauscht, fester Zylinder wie drehbare Rolle, alle Räder angesetzt, Höhe des Zughakens vergessen.
+- **Raum:** $\vec F \times \vec r$ statt $\vec r \times \vec F$, mittlerer Term vertauscht, Ortsvektor statt Differenz zu
+  $A$, linkshändiges Achsenkreuz, Kugelgelenk mit Momenten, Moment um die Wellenachse vergessen.
+
+## Schritte
+
+Reihenfolge nach dem Gewicht in der Klausur: zuerst die Lagerkräfte, auf denen fast alles aufbaut (Freischneiden,
+Fachwerke, Schnittgrößen), dann der Klausurmodus mit den ersten Bausteinen, danach die übrigen Tätigkeiten mit je ihrer
+Klausuraufgabe. Bis Schritt 9 übt „Bausteine üben“ für die Bausteine 1 und 2 der Klausur den Baustein „Kräfte“ bei den
+Vektoren. Jeder Schritt lässt sich einzeln ausprobieren; danach Tests, Prüfung im Browser (Handy und Laptop, hell und
+dunkel), Pull Request.
+
+1. **Lagerkräfte, Teil 1**
+   - **1a:** Fach „Technische Mechanik 1“ mit den acht Tätigkeiten (sieben als „kommt noch“), Zeichen-Grundlage
+     `StaticsFigure` (Balken, Fest- und Loslager, Einspannung, Kräfte auch schräg, Momente, Streckenlasten, Maßkette,
+     Achsenkreuz), Gleichgewicht und Löser für ein Teil, Tätigkeit „Lagerkräfte“ mit den Bausteinen Einzelkräfte,
+     Einzelmomente, Streckenlasten und Einspannung in den Stufen 1 bis 3, geführt: schätzen, Gleichung für eine Unbekannte
+     wählen, Gleichung aufstellen, ausrechnen, Probe; erste Lernkarten (Lager, Gleichgewicht, Momentenpunkt) und Fehler.
+   - **1b:** schräges Loslager und Pendelstütze, Seile und Rollen, Winkel und Rahmen; Stufen 4 und 5 (mit Buchstaben, Probe,
+     Grenzfälle); freier Modus (Zahl mit Einheit, Term); „Typischen Fehler zeigen“, Ziffern-Tipp, Spielwiese „Last
+     verschieben“.
+2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
+   Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
+   Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
+3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
+   Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
+   Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung.
+4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
+   „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
+5. **Fachwerke**
+   - **5a:** Fachwerke erzeugen und zeichnen, Aufbau und Bestimmtheit, Nullstäbe antippen, Knotenpunktverfahren mit
+     Stabkrafttabelle.
+   - **5b:** Ritterschnitt in Schritten (Stäbe antippen, Teil wählen, Ritterpunkt antippen, Gleichung, Zug oder Druck) mit
+     Animation, Spielwiese „Last verschieben“, Klausuraufgabe „Fachwerk“.
+6. **Schnittgrößen**
+   - **6a:** Einfeldträger und Kragträger mit Einzelkräften, Einzelmomenten und Streckenlasten: Werte an Stützstellen,
+     Verläufe wählen und zuordnen, größtes Moment; Diagramme $N$, $Q$, $M$ untereinander, Schnitt wandern lassen.
+   - **6b:** Verläufe als Funktion, Dreieckslast mit Rand- und Übergangsbedingungen, Gelenkträger, Rahmen mit Strichlinie,
+     Klausuraufgabe „Schnittgrößen“.
+7. **Schwerpunkte:** Tabelle der Grundflächen, Flächen mit Ausschnitten, Kreisteile, Linien, Körper mit Dichten,
+   Integration geführt, Bild „Teil für Teil“ und „Loch verschieben“, Klausuraufgabe „Schwerpunkt“.
+8. **Reibung:** Haften oder Rutschen, Kraftgrenzen und Haftungswinkel, Fahrzeuge, Bremsen und Selbsthemmung, Seilreibung;
+   Bilder (Klotz rutscht, Haftungskeil, Rolle gegen festen Zylinder), Klausuraufgabe „Reibung“.
+9. **Kräfte und Momente:** zerlegen, Kräfte mit gemeinsamem Punkt (auch Krafteck), Knoten, Moment und Kräftepaar,
+   Resultierende und Wirkungslinie, Mobile; Klausuraufgaben „Zentrales Kräftesystem“ und „Kräftesystem reduzieren“.
+10. **Räumliche Statik:** Kräfte, Momente, Knoten und Lager im Raum, Welle; Schrägansicht; räumlicher Träger bei den
+    Schnittgrößen; Klausuraufgabe „Räumliche Statik“.
+11. **Quer durch alles:** „Fehler finden“ in allen Tätigkeiten, „Mechanik mischen“ (erst der gemeinsame Teil als eigener
+    Pull Request), Spielwiese ausgebaut; Probeklausur, falls bis dahin eine Altklausur da ist oder der Nutzer eine
+    vorläufige möchte (Frage 3).
+12. **Abschluss:** Prüfung aus drei Blickwinkeln (Mechanik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
+    Texte, Oberfläche), Doku, ROADMAP.
+
+Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum Ausprobieren kommt.
+
+## Bekannte Risiken
+
+- **Bilder sind die meiste Arbeit** (viele Symbole, Freikörperbilder, Diagramme). Darum eine Zeichen-Grundlage in
+  Schritt 1a, die alle Tätigkeiten nutzen, und Tests, die Bild und Aufgabe vergleichen.
+- **Pfeile setzen am Handy** ist fummelig. Darum wie im Entwurf: Pfeile aus einer Leiste unter dem Bild wählen, das Bild
+  zeigt sie sofort; Ziehen mit dem Finger nur als Zusatz.
+- **Räumliche Bilder** sind schwer zu lesen. Darum feste Schrägansicht, achsparallele Teile, Achsenkreuz immer dabei;
+  drehbar wie die Vektorbilder aus M7 erst, wenn Zeit bleibt.
+- **Ohne Altklausur ist das Klausurniveau geschätzt** (nach den Blättern). Kommt eine Altklausur, wird der
+  Klausur-Überblick daran nachgezählt.
+- **Gemeinsame Teile** (Mischen, neue Arten von Schritten, Klausur für ein drittes Fach) können mit anderen Spuren
+  zusammenstoßen. Darum kleine, ergänzende Änderungen und `main` vor jedem Pull Request hineinmergen.
+
+## Offene Fragen an den Nutzer
+
+1. **Freigabe** (blockiert den Bau): Passen Plan und Entwurf, also der Aufbau mit acht Tätigkeiten, die Übungsarten und das
+   Aussehen der Bilder und Lagersymbole? Wenn etwas anders sein soll, genügt ein Satz dazu.
+2. **Reihenfolge:** Vorschlag Lagerkräfte, Freischneiden, mehrteilige Tragwerke, Klausurmodus, Fachwerke, Schnittgrößen,
+   Schwerpunkte, Reibung, Kräfte und Momente, Raum. Ist dir ein Thema besonders wichtig (zum Beispiel, weil es gerade in
+   der Vorlesung dran ist oder weil du dich dort unsicher fühlst)? Ohne Antwort bleibt es so.
+3. **Probeklausur ohne Altklausur:** Du wolltest sie erst mit einer Altklausur. Soll es bis dahin eine vorläufige
+   „Übungsklausur“ geben (90 Minuten, Aufgaben nach den Übungsblättern, Punkte geschätzt und so gekennzeichnet)? Ohne
+   Antwort: erst mit einer Altklausur; Klausuraufgaben einzeln üben gibt es so oder so.
+4. **Falls du es weißt:** Ist in der Mechanik-Klausur ein Taschenrechner erlaubt, und darf man eine eigene Formelsammlung
+   mitnehmen? Ohne Antwort gilt: Taschenrechner ja, Formelsammlung aus den Lernkarten.
