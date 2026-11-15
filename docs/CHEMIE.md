@@ -45,7 +45,12 @@ Zwischenmolekulare Kräfte, Skript Stöchiometrie, Skript Gleichgewicht,
 ## 2. Inhaltslandkarte (in eigenen Worten)
 
 Welche Unterlage welche Inhalte behandelt und wo sie in der App landen.
-Folienangaben sind die aufgedruckten Nummern und ungefähr. Im Skript
+Aufgabenarten, Schemata und Fehler je Unterlage stehen in
+[AUFGABENARTEN-CHEMIE.md](AUFGABENARTEN-CHEMIE.md). Geprüft am 15.11.2026 gegen
+die Übungsblätter, die Altklausuren und das Lehrbuch (Protokoll dort am Ende); die
+Zeilen der Skripte sind Stand S10 (11.11.2026) und wurden nicht erneut geprüft,
+weil die Skripte nicht vorlagen. Folienangaben sind die aufgedruckten Nummern und
+ungefähr. Im Skript
 Stöchiometrie fehlen im PDF einige Folien (6, 14, 17, 19, 21, 25); dort
 weicht die PDF-Seite von der Foliennummer ab.
 
@@ -60,14 +65,17 @@ weicht die PDF-Seite von der Foliennummer ab.
 | Skript Zwischenmolekulare Kräfte | Van-der-Waals-Kräfte, Dipol-Dipol-Kräfte, Wasserstoffbrücken, Siedepunkte, Wasser, Löslichkeit | Zwischenmolekulare Kräfte |
 | Skript Stöchiometrie | Reaktionsgleichungen (Folien 1–7, 15); Stoffmenge und molare Masse (8–11); Umsatzrechnung mit typischen Fehlern (12–15); Gase (16, 18); Konzentrationen, Massenkonzentration, Massenanteil, ppm, Vol-% (20–24); Lernzielkontrolle (26) | Reaktionsgleichungen, Stoffmenge und Umsatz, Gase und Lösungen |
 | Skript Gleichgewicht | Gleichgewicht, Reaktionsgeschwindigkeit und Massenwirkungsgesetz (1–4); Le Chatelier (5); Aktivierungsenergie, Katalysator, exotherm und endotherm, Enthalpie (6–8); Entropie, freie Enthalpie, ΔG⁰ und K (9); Hauptsätze (10); Lernzielkontrolle (11) | Gleichgewicht, Energie |
-| Übung Atommodelle | Atommodelle und Streuversuch, Protonen, Neutronen und Elektronen, Isotope, Schale und Orbital, Konfigurationen von Atomen und Ionen (auch Fe²⁺ und Cu), Kästchen und Besetzungen beurteilen, Trends und isoelektronische Ionen | Atombau, Elektronen, Trends |
-| Übung Bindungen | Salze, Gitter, Metalle, Lewis-Formeln, Gestalt, Polarität, Hybridisierung | Bindung |
-| Übung Stöchiometrie | stärkste zwischenmolekulare Kraft, Siedereihen, Gleichungen ausgleichen, Stoffmenge | Zwischenmolekulare Kräfte, Stöchiometrie |
-| Altklausuren | sieben Aufgaben, 45 Minuten, 50 Punkte; dieselben Fragen mit anderen Stoffen | Probeklausur, „Klausuraufgabe N üben“ |
+| Übung Atommodelle (Titel „Atommodelle und Grundlagen“, mit Musterlösung; 3 und 4 Seiten) | Atommodelle mit Kernaussage und Grenze, Streuversuch mit Größenordnungen; Protonen, Neutronen und Elektronen aus dem Kernsymbol (auch eines Anions), Isotop; Schale und Orbital; Konfigurationen und Valenzelektronen von Hauptgruppenelementen, Ionen mit gleicher Edelgaskonfiguration, Element mit Ordnungszahl, Periode und Gruppe aus einer Valenzkonfiguration, Übergangsmetall und sein Ion sowie eine Ausnahme mit ihrem Ion; Orbitale und Plätze je Unterschale, 2n²; Kästchen nach Hund, ungepaarte Elektronen, Besetzungen nach Pauli und Hund beurteilen; Atomradien ordnen, Ionisierungsenergie und Elektronegativität erklären, isoelektronische Ionen ordnen | Atombau, Elektronen, Aufbau des PSE, Trends |
+| Übung Bindungen (mit Musterlösung; 4 und 8 Seiten, 32 Aufgaben) | I Ionenbindung: Ionenladungen aus der Gruppe, Verhältnisformeln, Namen mit römischer Ziffer, Formel mit Molekül-Ion, Lösen und Leitfähigkeit (Kristall, Schmelze, Lösung), Schmelzpunkt und Sprödigkeit ionisch geprägter Keramik, Ladungsbilanz einer Formel mit drei Ionensorten; II Metallbindung: Elektronengas, elektrische und Wärmeleitung, Verformbarkeit, Legierung, Vergleich mit Ionenkristall, Widerstand beim Erwärmen, Wahl zwischen Metall und Oxidkeramik, Anwendungen in der Medizintechnik; III kovalente Bindung: Bindung am zweiatomigen Molekül, Lewis-Formeln, Mehrfachbindungen, ΔEN mit Pauling-Werten, Polarität aus der Gestalt; IV VSEPR-Typ, Gestalt, Winkel; V Hybridisierung mit σ und π, Tabelle aus VSEPR, Gestalt und Hybridisierung | Ionenbindung und Salze, Metallbindung, Moleküle, Zusatz 3.4 |
+| Übung Stöchiometrie (Titel „Zwischenmolekulare Kräfte und Stöchiometrie, Teil 1“; nur Musterlösung, 2 Seiten) | Begriffe der drei Kräfte, stärkste Kraft eines Stoffs, Siedereihe, Mischbarkeit mit Wasser; Stoffmenge aus Masse, Masse aus Stoffmenge, molare Masse aus Masse und Stoffmenge; Gleichungen ausgleichen, vollständige Verbrennung; Atommassen mit zwei Nachkommastellen | Zwischenmolekulare Kräfte, Reaktionsgleichungen, Stoffmenge und Umsatz |
+| Altklausuren (Sommer 2025: 10 Seiten; Winter 2025/26: 11 Seiten) | sieben Aufgaben, 45 Minuten, 50 Punkte (Teil 1: 35 bzw. 30, Teil 2: 15 bzw. 20); Auswahlfragen mit genau einer richtigen Antwort, Teilpunkte; Periodensystem mit Atommassen auf der letzten Seite. Teil 1 mit denselben Fragen und anderen Stoffen, Teil 2 auch mit anderen Arten. Punkte, Formen und Angaben je Aufgabe in AUFGABENARTEN-CHEMIE.md, Abschnitt 0 | Probeklausur, „Klausuraufgabe N üben“; Aufgaben 6 und 7 erst mit N3 und N4 |
+| Lehrbuch Kapitel 8 (Fotos, S. 613 bis 703) | Atommodelle, Spektrum des Wasserstoffs und Bohr, Quantenzahlen und Orbitale, Aufbau des PSE, Röntgen, Molekülspektren, Atomkerne, Radioaktivität, Kernspaltung und -fusion, Elementarteilchen (Abschnitt bricht auf S. 703 ab) | Gegenprobe; Nachschlagewerk (M12), sonst Physik (M10) |
 
 Noch nicht vorhanden: Skripte zu Säuren und Basen sowie zu Redox und
 Elektrochemie; in der Nummerierung fehlen die Kapitel 2 und 9; weitere
-Übungsblätter (z. B. Stöchiometrie Teil 2).
+Übungsblätter (Stöchiometrie Teil 2, Gleichgewicht und Energie, Säure-Base,
+Redox); Lehrbuch Kapitel 8 ab S. 704. Laut Nutzer (15.11.2026) kommen weitere
+Unterlagen erst im Laufe des Semesters.
 
 ## 3. Schreibweise
 
