@@ -1,6 +1,6 @@
 import type { ExamPracticeRecord } from '../state/examPractice.ts'
 import type { MockRecord } from '../state/mockExam.ts'
-import type { AreaIcon, ExamBlock, Subject, Tone } from './catalog.ts'
+import { type AreaIcon, type ExamBlock, type Subject, type Tone, mocksOf } from './catalog.ts'
 
 // Klausur-Überblick (S11): je Klausuraufgabe, wie sicher sie sitzt, aus den letzten Versuchen („Klausuraufgabe N
 // üben" und dieselbe Aufgabe in den Probeklausuren), dazu letzte und beste Probeklausur. Rein und ohne Engine und
@@ -89,12 +89,16 @@ export function examAttempts(
   const info = examTasksOf(subject).find((t) => t.task === task)
   if (!info) return []
   const order = mockTaskOrder(subject)
-  const index = order.indexOf(task)
+  const keys = mockKeysOf(subject)
   const practiced = practice.filter((r) => r.subject === subject.id && r.task === task).map((r) => ({ points: r.points, max: r.max, at: r.at, mock: false }))
   const mocked = history
-    // Ergebnisse mit unpassender Zahl von Aufgaben (älterer Aufbau) zählen nicht
-    .filter((r) => r.subject === subject.id && r.tasks.length === order.length)
-    .map((r) => ({ points: Math.min(r.tasks[index], info.points), max: info.points, at: r.at, mock: true }))
+    // Chemie: Ergebnisse mit unpassender Zahl von Aufgaben (älterer Aufbau) zählen nicht; Mathe: Bausteine im Ergebnis
+    .filter((r) => keys.includes(r.subject) && (r.blocks ? r.blocks.includes(task) : r.tasks.length === order.length))
+    .map((r) => {
+      const i = r.blocks ? r.blocks.indexOf(task) : order.indexOf(task)
+      const max = r.maxes ? r.maxes[i] : info.points
+      return { points: Math.min(r.tasks[i], max), max, at: r.at, mock: true }
+    })
   return [...practiced, ...mocked].sort((a, b) => b.at - a.at)
 }
 
@@ -118,9 +122,13 @@ export function confidenceOf(attempts: readonly ExamAttempt[]): TaskConfidence {
 
 export type MockSummary = { readonly last: MockRecord | null; readonly best: MockRecord | null; readonly count: number }
 
-// Letzte und beste Probeklausur eines Fachs (der Verlauf steht mit der neuesten zuerst)
-export function mockSummary(subject: Subject, history: readonly MockRecord[]): MockSummary {
-  const own = history.filter((r) => r.subject === subject.id)
+// Schlüssel der Probeklausuren eines Fachs (Chemie: das Fach; Mathe: „mathe-la“ …)
+export const mockKeysOf = (subject: Subject): string[] => mocksOf(subject).map((m) => m.key)
+
+// Letzte und beste Probeklausur eines Fachs bzw. einer Art von Probeklausur (key), der Verlauf steht mit der neuesten zuerst
+export function mockSummary(subject: Subject, history: readonly MockRecord[], key?: string): MockSummary {
+  const keys = key ? [key] : mockKeysOf(subject)
+  const own = history.filter((r) => keys.includes(r.subject))
   const best = own.reduce<MockRecord | null>((b, r) => (b === null || r.points > b.points ? r : b), null)
   return { last: own[0] ?? null, best, count: own.length }
 }

@@ -491,6 +491,10 @@ describe('Klausuraufgabe Vektoren mit Parameter', () => {
 })
 
 describe('Klausuraufgabe Geraden und Ebenen', () => {
+  it('jede Nummer ergibt eine Aufgabe (vor M13 Schritt 2 fehlte etwa jede tausendste, z. B. 2307 und 464558)', () => {
+    for (const seed of [2307, 464558]) expect(mathExamTask(GEO_EXAM_TASK, seed)!.parts).toHaveLength(2)
+  })
+
   it('zwei Teile mit eigener Angabe, ohne gleiche Namen; voll nur für ein ausgerechnetes Ergebnis', () => {
     const kinds = new Set<string>()
     for (const seed of SEEDS) {

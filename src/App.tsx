@@ -171,7 +171,7 @@ function Page({ route }: { route: Route }) {
     case 'examTask':
       return <ExamTaskPage key={`${route.task}-${route.seed}`} subject={route.subject} task={route.task} seed={route.seed} />
     case 'mock':
-      return <MockExamPage key={route.id ?? 'deckblatt'} subject={route.subject} id={route.id} />
+      return <MockExamPage key={`${route.key}-${route.id ?? 'deckblatt'}`} mockKey={route.key} id={route.id} />
     case 'examOverview':
       return <ExamOverviewPage key={route.subject} subject={route.subject} />
     case 'review':

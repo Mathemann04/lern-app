@@ -5,8 +5,11 @@ import type { ExamAnswers, ExamTask } from './types.ts'
 // sich bewertet (Folgefehler innerhalb einer Aufgabe wie beim Üben, grade.ts); die Punkte werden addiert.
 
 export type MockTask = {
-  // Nummer der Aufgabe in der Klausur (1 bis 5)
+  // Nummer der Aufgabe in der Probeklausur (1, 2, …)
   readonly no: number
+  // Nummer der Klausuraufgabe bzw. des Bausteins, aus dem sie entsteht (Chemie: gleich no; Mathe: 8 bis 13 bei „Nur
+  // lineare Algebra“), wie bei „Klausuraufgabe N üben“
+  readonly block: number
   // Nummer, aus der die Aufgabe entsteht (wie bei „Klausuraufgabe N üben")
   readonly seed: number
   readonly task: ExamTask
@@ -70,5 +73,16 @@ export function practiceHints(result: MockResult, courseOfCard: (cardId: string)
     .map(([course, points]) => ({ course, lost: Math.round(points * 2) / 2 }))
     .filter((h) => h.lost > 0)
     .sort((a, b) => b.lost - a.lost || a.course.localeCompare(b.course))
+    .slice(0, limit)
+}
+
+// „Das solltest du üben“ in Mathe (M13): verlorene Punkte je Baustein (Nummer der Klausuraufgabe), die meisten zuerst
+export type BlockHint = { readonly block: number; readonly lost: number }
+
+export function blockHints(result: MockResult, limit = 3): BlockHint[] {
+  return result.tasks
+    .map((t) => ({ block: t.task.block, lost: Math.round((t.result.max - t.result.points) * 2) / 2 }))
+    .filter((h) => h.lost > 0)
+    .sort((a, b) => b.lost - a.lost || a.block - b.block)
     .slice(0, limit)
 }

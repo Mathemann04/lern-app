@@ -31,3 +31,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Ergebnisse von „Klausuraufgabe N üben" (S11): `examPractice.ts`, Schlüssel `rechenweg-klausuraufgaben` (Liste `{subject, task,
   points, max, at}`, die neueste zuerst, höchstens 200; `addExamPractice` bei der Abgabe in `ExamTaskPage.tsx`), „Fortschritt
   löschen" leert ihn. Fällige Fragen über mehrere Themen: `dueReviewsOf` und `waitingReviewCount` in `reviews.ts`.
+- Seit M13 Schritt 2: Schlüssel der Probeklausur statt Fach (`mathe-la`), Verlauf mit `blocks` und `maxes` bei Mathe,
+  Antworten bis 4000 Zeichen; Wiederholung ganzer Klausuraufgaben im selben Eintrag `rechenweg-wiederholung` unter
+  `klausur-<fach>:<N>` (`recordExamTaskReview`, `examTaskReviews`).

@@ -97,6 +97,28 @@ describe('Versuche einer Klausuraufgabe', () => {
   })
 })
 
+describe('Versuche eines Mathe-Bausteins (M13 Schritt 2)', () => {
+  it('nimmt aus „Nur lineare Algebra“ die Punkte und höchsten Punkte des Bausteins', () => {
+    const mathe = subjectById('mathe')!
+    const la = (at: number, tasks: number[], blocks?: number[], maxes?: number[]): MockRecord => ({ ...mock(at, tasks, 'mathe-la'), ...(blocks ? { blocks, maxes } : {}) })
+    const history = [
+      la(20, [6, 9, 7, 8, 10, 6], [8, 9, 10, 11, 12, 13], [7, 11.5, 9, 9.5, 10, 6]),
+      la(10, [1, 2, 3, 4, 5, 6], [8, 9, 10, 11, 12, 13], [6, 9, 8, 8, 12, 7]),
+      // ohne Bausteine (unlesbar gespeichert): zählt nicht
+      la(5, [7, 7, 7, 7, 7, 7]),
+      mock(30, [8, 6, 12, 10, 10]),
+    ]
+    expect(examAttempts(mathe, 10, [], history)).toEqual([
+      { points: 7, max: 9, at: 20, mock: true },
+      { points: 3, max: 8, at: 10, mock: true },
+    ])
+    expect(examAttempts(mathe, 4, [], history)).toEqual([])
+    const summary = mockSummary(mathe, history)
+    expect([summary.last?.at, summary.count]).toEqual([20, 3])
+    expect(mockSummary(mathe, history, 'mathe-xy').count).toBe(0)
+  })
+})
+
 describe('Probeklausuren', () => {
   it('nennt die letzte und die beste des Fachs', () => {
     const history = [mock(30, [1, 1, 1, 1, 1]), mock(20, [8, 6, 12, 10, 10]), mock(10, [2, 2, 2, 2, 2]), mock(40, [8, 6, 12, 14, 10], 'physik')]

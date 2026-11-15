@@ -14,7 +14,7 @@ export function chemMockExam(id: number): MockExam {
   const rng = createRng(`probeklausur:${id}`)
   const tasks = CHEM_MOCK.tasks.map((no) => {
     const seed = rng.int(1, 999_999)
-    return { no, seed, task: chemExamTask(no, seed)! }
+    return { no, block: no, seed, task: chemExamTask(no, seed)! }
   })
   return { id, minutes: CHEM_MOCK.minutes, tasks }
 }

@@ -1,6 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
 import { totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
+import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
 
 // Klausurmodus Mathe (M13 Schritt 1a): Klausur-Karte auf der Seite des Fachs, Klausur-Überblick mit allen 13 Bausteinen,
 // „Klausuraufgabe üben" mit Teilen, Punkten, Kontrollwert, „Auf Papier gelöst", Eintippen in Kästchen und Auswertung
@@ -24,7 +25,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, sechs mit Klausuraufgabe, „B
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
-  await expect(card.getByTestId('mock-soon')).toContainText('kommt bald')
+  await expect(card.getByRole('link', { name: /^Probeklausur/ })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
@@ -124,5 +125,74 @@ test('Eintippen: Ergebnis in Kästchen mit der Mathe-Tastatur, nicht lesbar gibt
   await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
   await page.getByRole('button', { name: 'Ja, abgeben' }).click()
   await expect(page.getByTestId('exam-score')).toHaveText(/^0,5 von \d Punkten$/)
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 2: Probeklausur „Nur lineare Algebra“
+test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formelsammlung, Abgabe, Auswertung, Verlauf', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/mathe')
+  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-la$/)
+  await expect(page.getByRole('heading', { name: 'Probeklausur', level: 1 })).toBeVisible()
+  await expect(page.getByText('Ohne Taschenrechner.', { exact: false }).first()).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^1\. Inverse einer 3×3-Matrix$/ })).toBeVisible()
+  await expectCleanPage(page, 'Deckblatt Mathe')
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-la\/\d+$/)
+  const id = Number(/(\d+)$/.exec(page.url())![1])
+  const exam = mathMockExam(MATH_LA_MOCK, id)
+  await expect(page.getByRole('timer')).toHaveText(/^(45:00|44:\d\d)$/)
+  await expect(page.getByRole('heading', { name: /^Aufgabe 1: Inverse einer 3×3-Matrix/ })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button')).toHaveCount(6)
+  // Hilfsmittel: nur die Formelsammlung, mit Formeln der linearen Algebra
+  await expect(page.getByRole('button', { name: 'Periodensystem', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Formelsammlung', exact: true }).click()
+  const formulas = page.getByRole('dialog', { name: 'Formelsammlung' })
+  await expect(formulas.getByText('Sarrus und Volumen')).toBeVisible()
+  await expect(formulas.locator('code.text-red-700')).toHaveCount(0)
+  await formulas.getByRole('button', { name: 'Schließen' }).click()
+  await expectCleanPage(page, 'Aufgabe 1 Mathe')
+
+  // Aufgabe 1 ganz richtig, die übrigen offen
+  const task = exam.tasks[0].task
+  const truth = truthOf(task)
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of task.parts.flatMap((p) => p.items.map((it) => it.id)).entries()) {
+    const item = items.nth(i)
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: 'Aufgabe 1, fertig' })).toBeVisible()
+  // springen und neu laden: Stand bleibt
+  await page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: /^Aufgabe 6/ }).click()
+  await expect(page.getByRole('heading', { name: /^Aufgabe 6: Determinante mit Parameter/ })).toBeVisible()
+  await expectCleanPage(page, 'Aufgabe 6 Mathe')
+  await page.reload()
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: 'Aufgabe 1, fertig' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Klausur abgeben' }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  const first = totalPoints(task)
+  await expect(page.getByTestId('mock-score')).toHaveText(`${first} von 50 Punkten`)
+  await expect(page.getByTestId('mock-pass')).toContainText(`Hochgerechnet auf die ganze Klausur wären das etwa ${Math.round(first * 2)} von 100 Punkten`)
+  // „Das solltest du üben“: drei Bausteine, nicht die gelöste Inverse
+  const hints = page.getByTestId('mock-block-hints').getByRole('listitem')
+  await expect(hints).toHaveCount(3)
+  await expect(hints.filter({ hasText: 'Inverse einer 3×3-Matrix' })).toHaveCount(0)
+  await expect(hints.first().getByRole('link', { name: 'Klausuraufgabe üben' })).toBeVisible()
+  await expect(hints.first().getByRole('link', { name: 'Bausteine üben' })).toBeVisible()
+  await expectCleanPage(page, 'Auswertung Mathe')
+
+  // Überblick: Ergebnis der Probeklausur, „wie sicher“ bei der Inversen, Wiederholung morgen
+  await page.getByRole('link', { name: 'Zum Klausur-Überblick' }).first().click()
+  await expect(page.getByTestId('overview-mock-results')).toContainText(`Zuletzt: ${first} von 50 Punkten`)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 8' }).getByTestId('confidence')).toHaveText('sicher')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9' }).getByTestId('confidence')).toHaveText('unsicher')
+  await expect(page.getByTestId('overview-review-text')).toContainText('5 Klausuraufgaben kommen später wieder')
+  await page.goto('./#/fach/mathe')
+  await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })).toContainText(`zuletzt ${first} von 50 Punkten`)
   expect(errors).toEqual([])
 })

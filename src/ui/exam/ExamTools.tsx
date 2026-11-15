@@ -51,17 +51,19 @@ function Sheet({ title, open, onClose, wide = false, children }: { title: string
   )
 }
 
-// Knöpfe „Periodensystem" und „Formelsammlung" mit ihren Fenstern
-export function ExamTools() {
+// Knöpfe „Periodensystem" (nur Chemie) und „Formelsammlung" mit ihren Fenstern; cards: Lernkarten der Formelsammlung
+export function ExamTools({ periodic = true, cards = FORMULA_CARDS }: { periodic?: boolean; cards?: readonly string[] }) {
   const pse = useSheetHistory()
   const formulas = useSheetHistory()
   const button = 'min-h-11 rounded-xl border-2 border-zinc-200 bg-surface px-3 font-medium text-zinc-800 hover:border-accent-600'
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm text-zinc-500">Hilfsmittel:</span>
-      <button type="button" onClick={pse.show} className={button}>
-        Periodensystem
-      </button>
+      {periodic && (
+        <button type="button" onClick={pse.show} className={button}>
+          Periodensystem
+        </button>
+      )}
       <button type="button" onClick={formulas.show} className={button}>
         Formelsammlung
       </button>
@@ -69,7 +71,7 @@ export function ExamTools() {
         <PeriodicTable />
       </Sheet>
       <Sheet title="Formelsammlung" open={formulas.open} onClose={formulas.close}>
-        <FormulaList />
+        <FormulaList cards={cards} />
       </Sheet>
     </div>
   )
@@ -126,8 +128,8 @@ export function PeriodicTable() {
 }
 
 // Formeln der ausgewählten Lernkarten, nach Thema
-export function FormulaList() {
-  const cards = FORMULA_CARDS.flatMap((id) => cardById(id) ?? [])
+export function FormulaList({ cards: ids = FORMULA_CARDS }: { cards?: readonly string[] }) {
+  const cards = ids.flatMap((id) => cardById(id) ?? [])
   const topics = [...new Set(cards.map((c) => c.topic))]
   return (
     <div className="space-y-5">

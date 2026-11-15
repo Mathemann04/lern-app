@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_MOCK_HISTORY, MOCK_KEY, loadMockSession, parseMockHistory, parseMockSession } from './mockExam.ts'
+import { MAX_ANSWER_LENGTH, MAX_MOCK_HISTORY, MOCK_KEY, loadMockSession, parseMockHistory, parseMockSession } from './mockExam.ts'
 
 // Probeklausur auf dem Gerät (S9): robust gegen kaputten Inhalt
 
@@ -49,6 +49,14 @@ describe('Probeklausur speichern', () => {
   })
 })
 
+describe('Probeklausur Mathe (M13 Schritt 2)', () => {
+  it('behält lange Antworten (Matrizen, eingetippte Kästchen) und lässt nur zu lange weg', () => {
+    const long = `eingabe:${'x'.repeat(1500)}`
+    const text = JSON.stringify({ subject: 'mathe-la', id: 7, startedAt: 1, timed: true, answers: { '1': { 'a-ablesen': long, 'a-x': 'y'.repeat(MAX_ANSWER_LENGTH + 1) } }, current: 1, submittedAt: null })
+    expect(parseMockSession(text)?.answers).toEqual({ '1': { 'a-ablesen': long } })
+  })
+})
+
 describe('Verlauf der Probeklausuren', () => {
   const RECORD = { subject: 'chemie', id: 12, at: 1_700_000_000_000, points: 31.5, max: 50, tasks: [6, 4, 8.5, 7, 6], timed: true, minutes: 41, timeUp: false }
 
@@ -57,6 +65,15 @@ describe('Verlauf der Probeklausuren', () => {
     expect(parseMockHistory(JSON.stringify([RECORD, { ...RECORD, points: -1 }, { ...RECORD, tasks: 'x' }, 7, null]))).toEqual([RECORD])
     expect(parseMockHistory('{kaputt')).toEqual([])
     expect(parseMockHistory(null)).toEqual([])
+  })
+
+  it('Mathe (M13): Bausteine und höchste Punkte je Aufgabe nur zusammen und passend zu den Aufgaben', () => {
+    const MATH = { ...RECORD, subject: 'mathe-la', tasks: [6, 9, 7, 8, 10, 6], blocks: [8, 9, 10, 11, 12, 13], maxes: [7, 11.5, 9, 9.5, 10, 6] }
+    expect(parseMockHistory(JSON.stringify([MATH]))).toEqual([MATH])
+    const { blocks: _b, maxes: _m, ...plain } = MATH
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, maxes: undefined }]))).toEqual([plain])
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, blocks: [8, 9] }]))).toEqual([plain])
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, blocks: [8, 9, 10, 11, 12, 'x'] }]))).toEqual([plain])
   })
 
   it('hält höchstens die neuesten Ergebnisse', () => {

@@ -114,12 +114,19 @@ function tryBuild(rng: Rng, pa: Pick, pb: Pick): ExamTask | null {
   }
 }
 
+// Zwei Schnittpunkte (zweier Geraden in a), Durchstoßpunkt in b) gehen nie zusammen (gleiche Namen, zu viele Punkte);
+// sonst blieb etwa jede tausendste Nummer ohne Aufgabe (M13 Schritt 2)
+const compatible = (pa: Pick, pb: Pick) => !(pa.kind === 'meetLines' && pb.kind === 'meetLinePlane')
+
 export function buildGeometryExam(seed: number): ExamTask {
   let [pa, pb] = [PART_A[0], PART_B[0]]
   for (let attempt = 0; attempt < 300; attempt++) {
     const rng = createRng(`mathe-klausur-${GEO_EXAM_TASK}:${seed}:${attempt}`)
     // Arten für 100 Versuche fest, sonst kämen die leichter zu bauenden öfter
-    if (attempt % 100 === 0) [pa, pb] = [rng.pick(PART_A), rng.pick(PART_B)]
+    if (attempt % 100 === 0) {
+      ;[pa, pb] = [rng.pick(PART_A), rng.pick(PART_B)]
+      while (!compatible(pa, pb)) pb = rng.pick(PART_B)
+    }
     const task = tryBuild(rng, pa, pb)
     if (task && hasChoices(task)) return task
   }
