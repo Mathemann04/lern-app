@@ -44,9 +44,10 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
         ) : (
           blocks && (
             <p className="text-pretty text-zinc-600">
-              {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte, ohne Taschenrechner. Die Klausur besteht seit Jahren aus denselben
+              {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. Die Klausur besteht seit Jahren aus denselben
               Bausteinen; hier steht, wie oft jeder in den letzten {blocks.of} Klausuren vorkam und wie viele Punkte er brachte. Wie sicher du bist,
-              zählt aus deinen letzten drei Versuchen.
+              zählt aus deinen letzten drei Versuchen. Die App übt ohne Taschenrechner, mit genauen Ergebnissen; in den letzten Klausuren
+              war er meist erlaubt.
             </p>
           )
         )}

@@ -8,7 +8,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, isZero, rat, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub } from '../rational.ts'
 import { hasChoices, stepItem } from './items.ts'
 
-// Klausuraufgabe „Vektoren mit Parameter" (M13 Schritt 1c; in jeder der neun Klausuren, 9 bis 12 Punkte). Wie in der
+// Klausuraufgabe „Vektoren mit Parameter" (M13 Schritt 1c; in 15 der 16 Altklausuren, 9 bis 12 Punkte). Wie in der
 // Klausur gelten die Vektoren für alle Teile: a und b fest, c mit dem Parameter in einem Eintrag.
 // a) Für welche Werte des Parameters ist der Winkel zwischen a (bzw. b) und c spitz bzw. stumpf? Bedingung und Ungleichung.
 // b) Für welchen Wert sind a, b, c komplanar? Spatprodukt mit Sarrus, dann der Wert.

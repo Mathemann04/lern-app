@@ -5,7 +5,7 @@ import type { Built } from '../linalg/taskKit.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { hasChoices, stepItem } from './items.ts'
 
-// Klausuraufgabe „Lineares Gleichungssystem mit Parameter" (M13 Schritt 1b; in jeder der neun Klausuren, 7 bis 11 Punkte).
+// Klausuraufgabe „Lineares Gleichungssystem mit Parameter" (M13 Schritt 1b; in 15 der 16 Altklausuren, 7 bis 13 Punkte).
 // Gebaut aus den Aufgaben des Bausteins „Gleichungssysteme mit Parameter" (Stufe 5, 3 × 3), alle Teile mit demselben System:
 // - Gauß mit Parameter: a) Stufenform und für welche a genau eine Lösung; b) je nach Form: keine Lösung, Rang beim Sonderwert
 //   und die Lösungsmenge (lgspFull), zweiter Parameter b rechts (lgspRhs) oder eine Unbekannte mit vorgegebenem Wert

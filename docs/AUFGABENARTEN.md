@@ -569,15 +569,15 @@ Reihe, Test zu Kapitel 6, Übung 6, jede Klausur.
 
   Im Scan WS 2015/16 fehlen zwar die Seiten 12 und 13, die Aufgabe steht aber in der gleichen Probeklausur.
 
-**Fragen an den Nutzer:**
-1. **Taschenrechner:** Die neueren Klausuren erlauben ihn meist, der Plan zu M13 rechnet ohne. Ist er in deiner
-   Klausur erlaubt? Bleibt die App bei „ohne Taschenrechner“ (exakte Ergebnisse), oder soll sie auch Aufgaben mit
-   Näherungswerten bringen?
-2. **Wer stellt die Klausur?** Ist es dieselbe Lehrperson wie bei den Altklausuren? Die Übungen und die
-   Reihenfolge der Vorlesung sehen in diesem Semester anders aus als die älteren Unterlagen. Davon hängt ab, wie
-   stark sich die App an den Altklausuren ausrichten soll.
-3. **Bonuspunkte:** Gibt es in diesem Semester Tests oder Abgaben, die Bonuspunkte für die Klausur bringen?
-4. **Klausur-Überblick in der App:** Er zeigt noch die alte Zählung (aus neun Klausuren, alte Punktespannen,
-   „ohne Taschenrechner“). Soll er in einem eigenen Schritt auf die neue Zählung gebracht werden?
-5. **Kapitel 2 und die fehlenden Blätter:** Kannst du Skript-Kapitel 2 und, falls vorhanden, die Blätter 5 und 6
-   der älteren Reihe hochladen?
+**Fragen an den Nutzer und Antworten (15.11.2026):**
+1. **Taschenrechner:** Die neueren Klausuren erlauben ihn meist, die App rechnet ohne. Der Nutzer weiß nicht, ob er
+   in seiner Klausur erlaubt ist. Entschieden: Die App bleibt ohne Taschenrechner, mit exakten Ergebnissen; wer das
+   kann, ist für beide Fälle vorbereitet. Der Klausur-Überblick sagt das so.
+2. **Wer stellt die Klausur?** Die Übungen und die Reihenfolge der Vorlesung sehen in diesem Semester anders aus als
+   die älteren Unterlagen. Der Nutzer weiß es nicht. Entschieden: Die App richtet sich weiter nach den Altklausuren
+   und nimmt die Arten aus den Übungen und der Mitschrift des laufenden Semesters dazu.
+3. **Bonuspunkte:** Der Nutzer weiß nicht, ob es dieses Semester welche gibt. Laut Modulhandbuch hat Mathematik 1
+   einen Leistungsnachweis als Vorleistung (docs/STUDIENPLAN.md).
+4. **Klausur-Überblick in der App:** zeigt seit 15.11.2026 die neue Zählung (16 Klausuren, neue Punktespannen,
+   Häufigkeit je Baustein, `src/ui/catalog.ts`).
+5. **Kapitel 2 und die fehlenden Blätter:** noch offen; der Nutzer lädt sie hoch, falls er sie hat.

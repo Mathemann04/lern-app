@@ -23,7 +23,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ZERO, isZero, rat, ratAdd, ratEq, ratMul, ratNeg, ratSign } from '../rational.ts'
 import { type NumberWrong, firstValue, hasChoices, numberEntries, numberOptions, stepItem } from './items.ts'
 
-// Klausuraufgabe „Determinante mit Parameter" (M13 Schritt 1a; in jeder der neun Klausuren, 6 bis 7 Punkte):
+// Klausuraufgabe „Determinante mit Parameter" (M13 Schritt 1a; in allen 16 Altklausuren, 5 bis 8 Punkte):
 // a) det A einer 4 × 4- oder 5 × 5-Matrix mit Parameter a durch Entwickeln nach Zeilen oder Spalten mit vielen Nullen,
 //    zuletzt Sarrus; der Kontrollwert steht dabei wie in der Klausur, darum rechnen b) und c) mit ihm weiter.
 // b) Für welche a ist A nicht invertierbar (oder: Spalten bzw. Zeilen linear abhängig)? Bedingung und Nullstellen.

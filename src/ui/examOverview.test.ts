@@ -29,9 +29,9 @@ describe('Klausuraufgaben im Katalog', () => {
     const mathe = examTasksOf(subjectById('mathe')!)
     expect(mathe.map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
     expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([8, 9, 10, 11, 12, 13])
-    expect(mathe[12].pointsText).toBe('6–7 Punkte')
-    expect(mathe[6].pointsText).toBe('4 Punkte')
-    expect(mathe[1].count).toBe('in 7 von 9 Klausuren')
+    expect(mathe[12].pointsText).toBe('5–8 Punkte')
+    expect(mathe[6].pointsText).toBe('3–7 Punkte')
+    expect(mathe[1].count).toBe('in 13 von 16 Klausuren')
   })
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
