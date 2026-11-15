@@ -682,8 +682,13 @@ S. 261 ist unten teils verdeckt (derselbe Inhalt steht auf den Nachbarseiten).
 - Beiblatt zum Übungsblatt 16 mit den Tafeln der Grundflächen.
 - Altklausur, Formelsammlung (für die Probeklausur und das Klausurniveau).
 
-**Fragen an den Nutzer**
+**Fragen an den Nutzer** (beantwortet am 15.11.2026)
 1. Gibt es ein Skript zu Kapitel 9 (Reibung)? Die Gliederung jedes Skripts kündigt es an.
 2. Gibt es Übungsblätter 1 bis 7, oder beginnt die Zählung bei Blatt 8?
 3. Gibt es eine Altklausur und eine Formelsammlung, die in der Klausur erlaubt ist?
 4. Ist das „Beiblatt zum Übungsblatt 16“ ein eigenes Blatt oder die Tabelle im Skript?
+
+Antwort des Nutzers: Die vorliegenden Unterlagen sind alles, was es zu Technische Mechanik 1
+gibt. Weiteres kommt höchstens im Laufe des Semesters. Bis dahin gilt: Reibung nach
+Kapitel 9 des Lehrbuchs und den Blättern 18 und 19, Schwerpunkte nach der Tabelle im Skript,
+Klausurniveau nach den Übungsblättern (eine Probeklausur erst, wenn eine Altklausur kommt).
