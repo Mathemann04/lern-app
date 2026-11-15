@@ -52,6 +52,8 @@ test('Nach 8 von 10 ohne Fehler schlägt die App eine Stufe höher vor', async (
   // Gewechselt wird nur auf Knopfdruck; jetzt ist Stufe 2 gewählt
   await page.goto('./#/thema/ableiten')
   await expect(page.getByRole('radio', { name: /^Stufe 2/ })).toBeChecked()
+  // seit M13 Schritt 4a-1 (Bausteine) steht der Fortschritt der gewählten Stufe beim Üben-Knopf
+  await page.getByRole('radio', { name: /^Stufe 1/ }).check({ force: true })
   await expect(page.getByText('10 gelöst')).toBeVisible()
 })
 

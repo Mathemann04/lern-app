@@ -155,14 +155,17 @@ const times = (c: number, e: Expr): Expr => scale(rat(c), e)
 const xPow = (n: number): Expr => (n === 1 ? x : pow(x, num(n)))
 
 // kx + b für innen in einer Kette: nie nur x; negatives k nur, wo es üblich ist (e^{-2x}); offset: nie ohne b, sonst wäre
-// (3x)^4 einfach 81x^4
+// (3x)^4 einfach 81x^4. Die innere Ableitung ist nie 1 (x + b): Sonst gäbe die Regel der äußeren Funktion allein schon das
+// Ergebnis, und die Kettenregel wäre unsichtbar (Durchsicht M13 Schritt 4a-1)
 function linInner(rng: Rng, negative = false, offset = false): Expr {
   for (;;) {
-    const k = (negative && rng.chance(0.35) ? -1 : 1) * (offset && rng.chance(0.25) ? 1 : rng.int(1, 6))
+    const minus = negative && rng.chance(0.35)
+    // bei e^{…} höchstens 3x (e^{6x + 4} ist fast überall winzig oder riesig)
+    const k = (minus ? -1 : 1) * (minus && rng.chance(0.25) ? 1 : rng.int(2, negative ? 3 : 6))
     const b = !offset && rng.chance(0.4) ? 0 : sign(rng) * rng.int(1, 9)
     if (Math.abs(k) === 1 && b === 0) continue
-    // (3 − 2x)^4 statt (−2x + 3)^4
-    if (offset && b > 0 && rng.chance(0.25)) return add(num(b), neg(times(k, x)))
+    // (3 − 2x)^4, \ln(5 − 2x) und (3 − x)^4 statt (−2x + 3)^4
+    if (b > 0 && rng.chance(offset ? 0.45 : 0.2)) return add(num(b), neg(rng.chance(0.3) ? x : times(Math.abs(k), x)))
     return b === 0 ? times(k, x) : add(times(k, x), num(b))
   }
 }
@@ -368,10 +371,13 @@ function coef(rng: Rng, e: Expr, chance = 0.35): Expr {
 const signed = (rng: Rng, e: Expr, chance = 0.3): Expr => (rng.chance(chance) && e.kind !== 'neg' ? neg(e) : e)
 
 // Summand dazu, der keinen neuen Baustein bringt: lineares Glied, Zahl oder eine Funktion schon gewählter Bausteine
+// c mal eine Funktion; bei einem Bruch mit Zahl oben in den Zähler: \frac{54}{x^2} statt 6 \cdot \frac{9}{x^2}
+const timesAtom = (c: number, a: Expr): Expr => (a.kind === 'div' && a.num.kind === 'num' && a.num.value.d === 1n ? div(num(c * Number(a.num.value.n)), a.den) : times(c, a))
+
 function extra(rng: Rng, e: Expr, blocks: readonly DerivFnBlock[], chance: number, where: Where = 'term'): Expr {
   if (!rng.chance(chance)) return e
   const choices: Array<() => Expr> = [() => times(rng.int(2, 9), x), () => num(rng.int(1, 9))]
-  if (blocks.length > 0) choices.push(() => times(rng.int(1, 6), atomX(rng, rng.pick(blocks), where)))
+  if (blocks.length > 0) choices.push(() => timesAtom(rng.int(1, 6), atomX(rng, rng.pick(blocks), where)))
   const term = rng.pick(choices)()
   return rng.chance(0.5) ? add(e, term) : add(e, neg(term))
 }
@@ -443,7 +449,7 @@ function towerWith(c: Ctx, block: DerivFnBlock): Expr {
   if (!up) return powerTower(c, atomX(rng, block, 'base'), linExpo(rng))
   const atom = atomX(rng, block, 'expo')
   const variant = rng.next()
-  const exponent = variant < 0.25 ? times(rng.int(2, 5), atom) : variant < 0.44 ? add(atom, num(sign(rng) * rng.int(1, 4))) : atom
+  const exponent = variant < 0.25 ? timesAtom(rng.int(2, 5), atom) : variant < 0.44 ? add(atom, num(sign(rng) * rng.int(1, 4))) : atom
   return powerTower(c, linBase(rng), exponent)
 }
 
@@ -558,6 +564,17 @@ function logOfLog(rng: Rng): Expr {
   return rng.chance(0.8) ? ln(shifted) : log(num(rng.pick([2, 10])), shifted)
 }
 
+// Zwei verschiedene Funktionen desselben Bausteins (sin x · cos x), nie zweimal dieselbe: tanh x · tanh x ist tanh² x und
+// ginge auch mit der Kettenregel
+function twoOf(rng: Rng, f: DerivFnBlock): [Expr, Expr] {
+  const a = atomX(rng, f, 'factor')
+  for (let i = 0; i < 30; i++) {
+    const b = atomX(rng, f, 'factor')
+    if (toLatex(b) !== toLatex(a)) return [a, b]
+  }
+  return [a, linFactor(rng)]
+}
+
 // Bruch aus zwei Teilen, eins davon oben, eins unten
 function fraction(rng: Rng, a: Expr, b: Expr): Expr {
   return rng.chance(0.5) ? div(a, b) : div(b, a)
@@ -570,7 +587,7 @@ const BUILDERS: Readonly<Record<string, (c: Ctx) => DerivativeTask>> = {
   'l1-produkt': (c) => {
     const f = c.fill[0]
     const same = (f === 'winkel' || f === 'hyperbel' || f === 'arkus') && c.rng.chance(0.3)
-    const core = same ? product(c.rng, atomX(c.rng, f, 'factor'), atomX(c.rng, f, 'factor')) : product(c.rng, linFactor(c.rng, f === 'potenzen'), atomX(c.rng, f, 'factor'))
+    const core = same ? product(c.rng, ...twoOf(c.rng, f)) : product(c.rng, linFactor(c.rng, f === 'potenzen'), atomX(c.rng, f, 'factor'))
     return fx(frame(c, core))
   },
   'l1-quotient': (c) => {
@@ -593,7 +610,8 @@ const BUILDERS: Readonly<Record<string, (c: Ctx) => DerivativeTask>> = {
   'l2-logarithmisch': (c) => fx(frame(c, powerTower(c, atomX(c.rng, c.fill[0] === 'exp' ? c.fill[1] : c.fill[0], 'base'), atomX(c.rng, c.fill[0] === 'exp' ? c.fill[0] : c.fill[1], 'expo')))),
   'l2-implizit': implicitProduct,
   'l2-implizit-2f': implicitTwo,
-  'l2-zweite-kette': (c) => second(twiceFrame(c, chainLin(c, c.fill[0], true))),
+  // manchmal mit einer Funktion desselben Bausteins daneben: (2x + 3)^4 + 3x^2, e^{2x + 1} - 4e^x
+  'l2-zweite-kette': (c) => second(twiceFrame(c, extra(c.rng, chainLin(c, c.fill[0], true), c.fill, 0.3, 'twice'))),
   'l2-zweite-produkt': (c) => second(twiceFrame(c, product(c.rng, linFactor(c.rng), atomX(c.rng, c.fill[0], 'twice')))),
   'l2-zweite-2f': (c) => second(sumOf(c.rng, c.fill, 'twice')),
   'l2-zweite-log': (c) => second(withPolyTerms(c.rng, ln(x), true)),
@@ -823,6 +841,29 @@ function fastExp(e: Expr): boolean {
   }
 }
 
+// Kommt die Funktion im Term vor?
+function hasFn(e: Expr, name: string): boolean {
+  switch (e.kind) {
+    case 'fn':
+      return e.name === name || hasFn(e.arg, name)
+    case 'log':
+      return hasFn(e.base, name) || hasFn(e.arg, name)
+    case 'root':
+    case 'neg':
+      return hasFn(e.arg, name)
+    case 'pow':
+      return hasFn(e.base, name) || hasFn(e.exp, name)
+    case 'add':
+      return e.terms.some((t) => hasFn(t, name))
+    case 'mul':
+      return e.factors.some((f) => hasFn(f, name))
+    case 'div':
+      return hasFn(e.num, name) || hasFn(e.den, name)
+    default:
+      return false
+  }
+}
+
 // Logarithmus von tanh (auch verschoben): fast überall winzig, die Ableitung riesig
 const logOfTanh = (arg: Expr): boolean =>
   (arg.kind === 'fn' && arg.name === 'tanh') || (arg.kind === 'add' && arg.terms.some((t) => t.kind === 'fn' && t.name === 'tanh'))
@@ -831,6 +872,8 @@ function wild(e: Expr): boolean {
   switch (e.kind) {
     case 'fn':
       if (e.name === 'ln' && logOfTanh(e.arg)) return true
+      // \arccos(\sqrt{\tanh(3x + 6)}): \tanh ist schnell fast 1, dann rechnet die Zahlendarstellung nur noch in Stufen
+      if ((e.name === 'arcsin' || e.name === 'arccos') && hasFn(e.arg, 'tanh')) return true
       if (e.name === 'sin' || e.name === 'cos' || e.name === 'tan') {
         if (hasHyperbolic(e.arg) || fastExp(e.arg)) return true
         if (e.arg.kind === 'pow' && e.arg.base.kind === 'add') {
@@ -860,9 +903,22 @@ function wild(e: Expr): boolean {
 // Werte, mit denen man rechnen und vergleichen kann: an genug Stellen weder winzig noch riesig (sonst lassen sich typische
 // Fehler nicht sicher von der Lösung unterscheiden, und es entstehen Schritte ohne falsche Antwort, z. B. bei e^{x(6x + 4)^2})
 // Dazu definiert nahe 0 (nicht erst für x > 9 wie bei \ln(\tanh((x − 9)^3))).
+// Gezählt auf einem festen Raster von −10 bis 10 (nicht an wenigen Zufallsstellen, sonst rutschen Aufgaben wie
+// 8e^{x^3 + 6}\sinh(6x + 8) mit Glück durch): Von den Stellen, an denen alles definiert ist, liegen mindestens 30 % bei
+// |x| ≤ 6 und haben dort brauchbare Werte.
 const informative = (v: number) => Math.abs(v) >= 1e-4 && Math.abs(v) <= 1e10
-const tame = (terms: readonly Expr[], points: readonly Record<string, number>[]) =>
-  points.filter((p) => Math.abs(p.x) <= 6 && terms.every((t) => informative(evaluate(t, p)))).length >= points.length * 0.3
+const TAME_GRID = Array.from({ length: 161 }, (_, i) => ({ x: -10 + i * 0.125 + 0.0137 }))
+function tame(terms: readonly Expr[]): boolean {
+  let defined = 0
+  let good = 0
+  for (const p of TAME_GRID) {
+    const values = terms.map((t) => evaluate(t, p))
+    if (values.some(Number.isNaN)) continue
+    defined++
+    if (Math.abs(p.x) <= 6 && values.every(informative)) good++
+  }
+  return defined > 0 && good >= defined * 0.3
+}
 
 // Gegenprobe beim Bauen: An genug Stellen passt der Differenzenquotient zur Ableitung der Engine (bei wild schwingenden
 // Funktionen wie \cos(e^{2x}) für x > 0 klappt das kaum, solche Aufgaben fallen weg)
@@ -896,7 +952,9 @@ export function isGoodDerivative(task: DerivativeTask, entry: DerivEntry, level:
   const results = task.kind === 'second' ? [first.result, derive(first.result).result] : [first.result]
   if (toLatex(results.at(-1)!).length > MAX_RESULT[level]) return false
   const points = samplePoints([term!, ...results], rng, 20)
-  if (points.length < 20 || !tame([term!, ...results], points)) return false
+  // auch jeder Summand für sich (bei e^{(2x + 7)(5x - 5)^3} + 3e^x trägt sonst der zweite die Werte, der erste Schritt nicht)
+  const summands = term!.kind === 'add' ? term!.terms : []
+  if (points.length < 20 || !tame([term!, ...summands, ...results])) return false
   if (!agrees(term!, first.result, points) || (task.kind === 'second' && !agrees(first.result, results[1], points))) return false
   // Die (zweite) Ableitung ist nicht überall 0
   return points.some((p) => Math.abs(evaluate(results.at(-1)!, p)) > 1e-6)

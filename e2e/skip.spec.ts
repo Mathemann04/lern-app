@@ -20,7 +20,8 @@ const engine = chemCourseEngine(COURSE)
 const skip = (page: Page) => page.getByRole('link', { name: 'Überspringen' })
 const notice = (page: Page) => page.getByRole('status').filter({ hasText: 'Aufgabe übersprungen' })
 const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as unknown, key)
-const seedOf = (url: string) => Number(/\/\d-(\d+)(?:\?.*)?$/.exec(url)![1])
+// auch Nummern mit Baustein wie „kette.2-4711“ (seit M13 Schritt 4a-1)
+const seedOf = (url: string) => Number(/\/(?:[a-z]+\.)?\d-(\d+)(?:\?.*)?$/.exec(url)![1])
 const questionNo = (seed: number) => Math.floor((seed - 500_000) / VARIANTS)
 
 // Eine Wissensfrage der Grundlagen mit einer einzigen Auswahl-Frage (kein Ankreuzen, Zuordnen, Ordnen), in jeder Fassung

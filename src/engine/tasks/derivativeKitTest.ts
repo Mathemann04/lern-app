@@ -188,12 +188,22 @@ export function derivativeKitTests(level: Level) {
     }
   })
 
-  it('erkennt im freien Modus bei der zweiten Ableitung, wenn erst die erste dasteht', () => {
+  it('erkennt im freien Modus bei der zweiten Ableitung, wenn erst die erste oder die Funktion selbst dasteht', () => {
     const { task } = buildBlockDerivative('zweite', level, 3)
     if (task.kind !== 'second') throw new Error('keine zweite Ableitung')
     const first = derive(task.expr).result
     const verdict = derivativeFreeVerdict(checkAnswer(prepareSecondCheck(task.expr), toLatex(first)), true)
     expect(verdict.kind).toBe('wrong')
     expect('message' in verdict && verdict.message).toContain('erste Ableitung')
+    // auch wenn f' zufällig zu einem typischen Fehler beim zweiten Ableiten passt (Befund der Durchsicht: cos x + sin x)
+    for (let s = 1; s <= 10; s++) {
+      const built = buildBlockDerivative('zweite', level, s).task
+      if (built.kind !== 'second') throw new Error('keine zweite Ableitung')
+      const context = prepareSecondCheck(built.expr)
+      const number = formatTaskNumber({ level, seed: blockSeed('zweite', s) })
+      // richtig nur, wenn f' bzw. f schon gleich f'' ist (wie bei e^x oder sinh x)
+      expect(['firstDerivative', 'correct'], number).toContain(checkAnswer(context, toLatex(derive(built.expr).result)).kind)
+      expect(['functionItself', 'correct'], number).toContain(checkAnswer(context, toLatex(built.expr)).kind)
+    }
   })
 }

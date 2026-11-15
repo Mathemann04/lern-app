@@ -50,7 +50,7 @@ import { evaluate } from '../expr/evaluate.ts'
 import { samplePoints } from '../expr/sample.ts'
 import { type Equation, type Expr, add, asRational, div, ln, mulDot, neg, num, pow, sub, variable } from '../expr/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
-import { isInteger } from '../rational.ts'
+import { isInteger, isOne } from '../rational.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 import type { Choice, GuidedStep, GuidedTask } from './types.ts'
@@ -251,6 +251,8 @@ function partSteps(root: Derivation, coarse: boolean): Array<(ctx: StepContext) 
 // u/v = u · v⁻¹ und sin² x = sin x · sin x gehen auch mit der Produktregel
 function equivalentRules(core: Derivation): RuleId[] {
   if (core.rule === 'quotient') return ['product']
+  // u · u = u² geht auch mit der Kettenregel
+  if (core.rule === 'product' && key(core.parts.u!) === key(core.parts.v!)) return ['chain']
   // u^v = e^(v · ln u) geht auch mit der Kettenregel
   if (core.rule === 'logarithmic') return ['chain']
   const outer = core.parts.outer
@@ -338,7 +340,9 @@ function typicalMixups(root: Derivation, core: Derivation): Choice[] {
     const outer = core.children[0]
     const atX = substitute(core.parts.outer!, PLACEHOLDER, variable(core.variable))
     const rule: RuleId = outer.rule === 'rewrite' ? 'rewrite' : outer.rule
-    if (cardIdsFor([rule]).length > 0) {
+    // bei innerer Ableitung 1 (x + 2) gibt die äußere Regel allein schon das Ergebnis
+    const innerPrime = asRational(core.children[1].result)
+    if (cardIdsFor([rule]).length > 0 && !(innerPrime && isOne(innerPrime))) {
       const formula = tex(`\\left(${toLatex(atX)}\\right)' = ${toLatex(derive(atX, core.variable).result)}`)
       const name = rule === 'power' ? RULES.power.name : `Regel für ${m(atX)}`
       out.push(wrongChoice(rule, name, formula, explainOuterOnly(formula, core.parts.inner!)))
@@ -349,9 +353,9 @@ function typicalMixups(root: Derivation, core: Derivation): Choice[] {
       out.push(wrongChoice('power', RULES.power.name, tex(RULES.power.formula), explainPowerOnExponential(base, core.parts.inner!)))
     }
   }
-  // Regeln, die erst später drankommen (für einen Teil des Terms)
+  // Regeln, die erst später drankommen (für einen Teil des Terms, wie er in der Aufgabe steht)
   const equivalent = new Set(equivalentRules(core))
-  for (const node of allNodes(root)) {
+  for (const node of visibleNodes(root)) {
     const rule = node.rule
     if (node === core || node.variable !== root.variable || rule === correct || equivalent.has(rule) || has(rule)) continue
     if (!(RULE_OPTIONS as readonly RuleId[]).includes(rule)) continue
@@ -362,10 +366,16 @@ function typicalMixups(root: Derivation, core: Derivation): Choice[] {
   if (correct !== 'chain' && root === core) {
     out.push(wrongChoice('constantFactor', RULES.constantFactor.name, tex(RULES.constantFactor.formula), explainFactorMisread(correct, core.parts.u!, core.parts.v!)))
   }
-  if (correct === 'product' && !used.has('chain') && !has('chain')) {
+  if (correct === 'product' && !used.has('chain') && !has('chain') && !equivalent.has('chain')) {
     out.push(wrongChoice('chain', RULES.chain.name, tex(RULES.chain.formula), explainChainMisread(core.parts.u!, core.parts.v!)))
   }
   return out
+}
+
+// Knoten mit Teilen, die so in der Aufgabe stehen: beim logarithmischen Ableiten nicht die Teile von v · ln u (die entstehen
+// erst beim Logarithmieren)
+function visibleNodes(d: Derivation): Derivation[] {
+  return [d, ...(d.rule === 'logarithmic' ? [] : d.children.flatMap(visibleNodes))]
 }
 
 // Typische Fehler eines Teils. Werden die Werte schnell riesig oder winzig (arctan(cosh^4(4x − 7))), lassen sich die
@@ -447,7 +457,7 @@ function derivativeStep(node: Derivation, { title, question, name, resultOnly }:
     hint: hintFor(local),
     subject: node.input,
     variable: node.variable,
-    explanation: explainCalculation(local),
+    explanation: explainCalculation(local, resultOnly ? name : undefined),
     established: name ? `${name} = ${resultOnly ? toLatex(local.result) : calculation}` : calculation,
     cards: cardIdsFor(allNodes(local).map((n) => n.rule)),
   }

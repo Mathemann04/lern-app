@@ -194,6 +194,27 @@ describe('Regelwahl: typische Verwechslungen statt beliebiger Regeln (M13 Schrit
     expect(choices.map((c) => c.content).sort()).toEqual(['Faktorregel', 'Kettenregel', 'Produktregel'])
     expect(choices.find((c) => c.content === 'Kettenregel')!.whyWrong!.detailed).toContain('nur malgenommen')
   })
+
+  // Befunde der Durchsicht von Schritt 4a-1: nie eine Regel als falsch, die hier auch zum Ergebnis führt
+  it('cos(x + 2) und (x − 9)²: bei innerer Ableitung 1 ist die äußere Regel allein nicht falsch', () => {
+    for (const f of [fn('cos', add(x, num(2))), pow(add(x, num(-9)), num(2))]) {
+      const choices = ruleChoices(f)
+      expect(choices.find((c) => c.correct)!.content).toBe('Kettenregel')
+      expect(choices.filter((c) => !c.correct).map((c) => c.rule)).not.toContain(f.kind === 'pow' ? 'power' : 'cos')
+      expect(choices.filter((c) => !c.correct).length).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  it('tanh x · tanh x: die Kettenregel (tanh² x) ist nicht falsch', () => {
+    const choices = ruleChoices(mul(fn('tanh', x), fn('tanh', x)))
+    expect(choices.find((c) => c.correct)!.content).toBe('Produktregel')
+    expect(choices.map((c) => c.content)).not.toContain('Kettenregel')
+  })
+
+  it('(2x + 5)^{x + 2} · ln((x + 2)^4): spätere Regeln nur für Teile, die in der Aufgabe stehen', () => {
+    const f = mul(pow(add(mul(num(2), x), num(5)), add(x, num(2))), ln(pow(add(x, num(2)), num(4))))
+    for (const c of ruleChoices(f).filter((c) => !c.correct)) expect(c.whyWrong!.detailed).not.toContain('\\ln(2x + 5)')
+  })
 })
 
 describe('Zweite Ableitung (M13 Schritt 4a-1)', () => {

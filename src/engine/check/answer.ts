@@ -249,11 +249,16 @@ function checkFunction(context: FunctionAnswerContext, answer: Expr): Verdict {
   // verglichen wird mit Wurzeln statt Hochzahlen wie x^{\frac{1}{3}}; angezeigt bleibt die Eingabe
   const typed = oddPowersAsRoots(answer)
   if (sameFunction(correct, typed, points)) return { kind: 'correct', answer }
+  // zweite Ableitung: f' oder f eingetippt sagt mehr als ein typischer Fehler beim Ableiten von f', der zufällig dasselbe
+  // ergibt (bei cos x + sin x wäre f' sonst „Vorzeichen beim Sinus falsch“)
+  if (context.original) {
+    if (sameFunction(task, typed, points)) return { kind: 'firstDerivative', answer }
+    if (sameFunction(context.original, typed, points)) return { kind: 'functionItself', answer }
+  }
   for (const wrong of context.wrongAnswers) {
     if (sameFunction(wrong.result, typed, points, MIN_COMPARED_ERROR)) return { kind: 'knownError', answer, wrong }
   }
-  if (sameFunction(task, typed, points)) return { kind: context.original ? 'firstDerivative' : 'functionItself', answer }
-  if (context.original && sameFunction(context.original, typed, points)) return { kind: 'functionItself', answer }
+  if (sameFunction(task, typed, points)) return { kind: 'functionItself', answer }
   if (sameFunction(neg(correct), typed, points)) return { kind: 'wrongSign', answer }
   const ratio = constantRatio(correct, typed, points)
   if (ratio !== null && ratio !== 0) return { kind: 'wrongFactor', answer }

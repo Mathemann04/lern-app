@@ -1561,3 +1561,8 @@ Neue Entscheidungen unten anfügen.
   - **Schneller:** Typische Fehler rechnen nur den Weg zur Fehlerstelle neu und vergleichen Wertelisten; die tiefen
     Aufgaben brauchen so etwa halb so lange. Bleibt ein Schritt ohne falsche Antwort, weil die Werte an den üblichen Stellen
     riesig werden, vergleicht die Engine an Stellen nahe 0.
+  - **Nach der unabhängigen Prüfung:** Innen in einer Kette steht nie $x + b$ (innere Ableitung 1: Die äußere Regel allein
+    wäre schon richtig), dafür auch $3 - 2x$; bei der Regelwahl gilt die äußere Regel allein dann nicht als falsch. Nie
+    zweimal dieselbe Funktion im Produkt ($\tanh x \cdot \tanh x$ ginge auch mit der Kettenregel). Bei der zweiten Ableitung
+    erkennt der freie Modus $f'$ und $f$ vor den typischen Fehlern. Spätere Regeln nennen nur Teile, die in der Aufgabe
+    stehen. Gezieltes Üben nimmt nur Aufgaben, deren Schrittplan den Fehler wirklich zeigt.

@@ -62,6 +62,8 @@ async function solveWholeTask(page: Page, resultLabel: string) {
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Schritt ${step + 1}`)
     await solveStep(page)
+    // mit Erklärung (Fehler vom 15.11.2026: „Zusammen: (f'(x))' = …“ ragte bei langen f' seitlich heraus)
+    await expectCleanPage(page, `Schritt ${step + 1} gelöst`)
     await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
   }
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
@@ -152,8 +154,9 @@ test('„Keine“, dann nur eine Regel: gesperrt mit Hinweis, mit einer Funktion
   await expect(start(page)).toHaveText('Stufe 1 geführt üben · alle Bausteine')
 })
 
-for (const number of ['zweite.1-1', 'zweite.3-2'])
+for (const number of ['zweite.1-1', 'zweite.3-2', 'zweite.4-1', 'zweite.5-2'])
   test(`Zweite Ableitung ${number} geführt: erst f′, dann f′′`, async ({ page }) => {
+    test.setTimeout(60_000)
     const errors = collectErrors(page)
     await page.goto(`./#/ueben/ableiten/${number}`)
     await expect(page.getByText(/· Bilde die zweite Ableitung$/)).toBeVisible()

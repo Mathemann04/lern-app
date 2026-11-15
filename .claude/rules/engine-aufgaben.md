@@ -198,9 +198,12 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     `levelOfProfile`; Teile `atomX` (je Ort: Summand, Faktor, Zähler, Nenner, Basis, Hochzahl, innen, `twice` für die zweite
     Ableitung ohne neue Regel), `outerOf` (mit Verschiebung wie √(e^{2x} + 1), ln(cos x + 2)), `BUILDERS` je Bauplan;
     `isGoodDerivative` baut neu, bis Bausteine und Stufe stimmen, nicht entartet (`degenerate`), nicht wild (Winkelfunktion
-    von sinh/cosh, schnellem e hoch …, hoher Potenz; ln von tanh), höchstens `MAX_TASK`/`MAX_RESULT` Zeichen, an 30 % der
-    Stellen mit |x| ≤ 6 Werte zwischen 10⁻⁴ und 10¹⁰ (`tame`), Differenzenquotient passt an 40 % (`agrees`), implizit: Kurve
-    mit Punkten und nicht überall gleicher Steigung. `buildBlockDerivative(main, level, s)`, `buildFromEntry` (Tests).
+    von sinh/cosh, schnellem e hoch …, hoher Potenz; ln von tanh; arcsin/arccos von etwas mit tanh), höchstens
+    `MAX_TASK`/`MAX_RESULT` Zeichen, auf einem festen Raster von −10 bis 10: an 30 % der definierten Stellen bei |x| ≤ 6
+    Werte zwischen 10⁻⁴ und 10¹⁰ (`tame`, auch jeder Summand für sich), Differenzenquotient passt an 40 % (`agrees`),
+    implizit: Kurve mit Punkten und nicht überall gleicher Steigung. Linear innen (`linInner`) nie mit innerer Ableitung 1
+    (x + b), bei e hoch höchstens 3x; Zahl mal Bruch mit Zahl oben in den Zähler (`timesAtom`); zwei Funktionen desselben
+    Bausteins im Produkt verschieden (`twoOf`). `buildBlockDerivative(main, level, s)`, `buildFromEntry` (Tests).
     `derivativeTerms.ts`: Nummern mit Baustein („kette.3-4711“) über den Baukasten (Merkspeicher für 200 Aufgaben), Art
     `second` (zweite Ableitung); alte Nummern („3-4711“) unverändert aus den Vorlagen. `derivativePick.ts`:
     `nextDerivativeSeed(level, parts)`, `derivativeExampleLatex`. `focus.ts`: gezielt üben mit dem Baustein der Regel des

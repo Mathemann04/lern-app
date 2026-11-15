@@ -71,7 +71,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
     `check/freeTask.ts`: gemeinsame Typen des freien Modus (Urteil
     richtig / noch nicht fertig / unlesbar / falsch, Tastatur);
     `check/derivativeFree.ts`: freier Modus beim Ableiten (seit M13 Schritt 4a-1 auch die zweite Ableitung:
-    `prepareSecondCheck`, geprüft wird die Ableitung von $f'$, „Das ist erst die erste Ableitung“ als `firstDerivative`);
+    `prepareSecondCheck`, geprüft wird die Ableitung von $f'$, „Das ist erst die erste Ableitung“ als `firstDerivative`;
+    $f'$ und $f$ werden vor den typischen Fehlern erkannt, die zufällig dasselbe ergeben können);
     `check/fractionAnswer.ts`: freie Eingabe bei Brüchen (exakter
     Wertvergleich, mit Wurzel in √x umgerechnet, dann fertig? ein Bruch,
     zusammengefasst, gekürzt, kein offenes Produkt wie $3 \cdot 3b^2$,

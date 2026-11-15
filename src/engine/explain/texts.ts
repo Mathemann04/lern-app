@@ -161,7 +161,8 @@ function describe(node: Derivation): string[] {
   }
 }
 
-function shortLines(node: Derivation): string[] {
+// lhs: linke Seite für den ganzen Teilbaum, sonst (Teilterm)'
+function shortLines(node: Derivation, lhs = prime(node.input)): string[] {
   // Rechnungen mit dem Platzhalter u (äußere Funktion der Kettenregel) nur, wenn sie selbst gefragt sind
   const visible = (n: Derivation) => n.variable === node.variable
   const rewrites = allNodes(node)
@@ -172,22 +173,24 @@ function shortLines(node: Derivation): string[] {
     if (!visible(n)) return
     n.children.forEach(visit)
     if (n.rule === 'rewrite' || (n.rule === 'power' && n.input.kind === 'var' && n !== node)) return
-    calculations.push(tex(chain(prime(n.input), n.formula, n.result)))
+    calculations.push(tex(chain(n === node ? lhs : prime(n.input), n.formula, n.result)))
   }
   visit(node)
-  const last = tex(chain(prime(node.input), node.result))
+  const last = tex(chain(lhs, node.result))
   const lines = [...rewrites, ...calculations]
-  if (!lines.at(-1)?.startsWith(`$${prime(node.input)}`)) lines.push(last)
+  if (!lines.at(-1)?.startsWith(`$${lhs}`)) lines.push(last)
   return lines
 }
 
-// Warum stimmt das Ergebnis dieses Teilbaums?
-export function explainCalculation(node: Derivation): Explanation {
+// Warum stimmt das Ergebnis dieses Teilbaums? name: Name des Ergebnisses wie f''(x); dann steht er im Ergebnis statt der
+// Klammer um den ganzen Term, die am Handy nicht umbricht (zweite Ableitung, M13 Schritt 4a-1)
+export function explainCalculation(node: Derivation, name?: string): Explanation {
+  const lhs = name ?? prime(node.input)
   // „Zusammen" nur, wenn mehrere Regeln beteiligt waren; sonst wiederholt es nur den Satz davor
-  const summary = allNodes(node).length > 1 ? [`Zusammen: ${tex(chain(prime(node.input), node.result))}.`] : []
+  const summary = allNodes(node).length > 1 ? [`Zusammen: ${tex(chain(lhs, node.result))}.`] : []
   return {
     detailed: [...describe(node), ...summary].join('\n'),
-    short: shortLines(node).join('\n'),
+    short: shortLines(node, lhs).join('\n'),
   }
 }
 
