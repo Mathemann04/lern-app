@@ -17,9 +17,9 @@ describe('parseRoute', () => {
   it('erkennt Fächer, aber nur solche mit spielbarem Gebiet', () => {
     expect(parseRoute('/fach/mathe')).toEqual({ page: 'subject', id: 'mathe' })
     expect(parseRoute('/fach/chemie')).toEqual({ page: 'subject', id: 'chemie' })
-    // Werkstoffkunde, Physik und Mechanik kommen noch
+    // Werkstoffkunde kommt noch; Physik seit M10 Schritt 1a mit der Tätigkeit „Einheiten und Messwerte“
     expect(parseRoute('/fach/werkstoffkunde')).toEqual({ page: 'home' })
-    expect(parseRoute('/fach/physik')).toEqual({ page: 'home' })
+    expect(parseRoute('/fach/physik')).toEqual({ page: 'subject', id: 'physik' })
     expect(parseRoute('/fach/gibtsnicht')).toEqual({ page: 'home' })
     expect(subjectHref('chemie')).toBe('#/fach/chemie')
     expect(sectionOf(parseRoute('/fach/mathe'))).toBe('home')
@@ -102,7 +102,7 @@ describe('Themen mischen', () => {
     expect(parseRoute('/mischen/chemie/4')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/x')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/1-500')).toEqual({ page: 'mix', subject: 'chemie' })
-    // Mathe hat (noch) keine Mischung, Physik keine spielbaren Themen, andere gibt es nicht
+    // Mathe und Physik haben (noch) keine Mischung, andere gibt es nicht
     expect(parseRoute('/mischen/mathe')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen/mathe/1')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen/physik')).toEqual({ page: 'home' })
@@ -218,7 +218,9 @@ describe('Klausur-Start (S11)', () => {
   it('erkennt „Wiederholen" eines Fachs mit spielbaren Themen', () => {
     expect(parseRoute('/wiederholen/chemie')).toEqual({ page: 'review', subject: 'chemie' })
     expect(parseRoute('/wiederholen/mathe')).toEqual({ page: 'review', subject: 'mathe' })
-    expect(parseRoute('/wiederholen/physik')).toEqual({ page: 'home' })
+    // Physik seit M10 Schritt 1a mit Wissensfragen, Werkstoffkunde noch ohne Themen
+    expect(parseRoute('/wiederholen/physik')).toEqual({ page: 'review', subject: 'physik' })
+    expect(parseRoute('/wiederholen/werkstoffkunde')).toEqual({ page: 'home' })
     expect(parseRoute('/wiederholen/gibtsnicht')).toEqual({ page: 'home' })
     expect(parseRoute('/wiederholen')).toEqual({ page: 'home' })
     expect(reviewHref('chemie')).toBe('#/wiederholen/chemie')

@@ -30,9 +30,10 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByRole('link', { name: /^Chemie 1/ })).toHaveAttribute('href', '#/fach/chemie')
   await expect(page.getByRole('link', { name: /^Differentialrechnung/ })).toHaveCount(0)
   await expect(page.getByText('kommt bald')).toHaveCount(0)
-  // Technische Mechanik 1 als Kachel seit M11 Schritt 1a
+  // Technische Mechanik 1 als Kachel seit M11 Schritt 1a, Physik 1 seit M10 Schritt 1a
   await expect(page.getByRole('link', { name: /^Technische Mechanik 1/ })).toHaveAttribute('href', '#/fach/mechanik')
-  await expect(page.getByText('Demnächst: Werkstoffkunde, Physik')).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Physik 1/ })).toHaveAttribute('href', '#/fach/physik')
+  await expect(page.getByText('Demnächst: Werkstoffkunde', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Erste Aufgabe · geführt' })).toHaveAttribute('href', '#/ueben/ableiten/1')
   await expectCleanPage(page, 'Startseite')
 
@@ -61,7 +62,7 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByText('Demnächst: Mathe mischen, Integrieren')).toBeVisible()
   await expectCleanPage(page, 'Mathematik MB1')
   // Fächer ohne spielbares Gebiet haben keine Seite
-  await page.goto('./#/fach/physik')
+  await page.goto('./#/fach/werkstoffkunde')
   await expect(page.getByRole('heading', { level: 2, name: 'Fächer' })).toBeVisible()
   expect(errors).toEqual([])
 })

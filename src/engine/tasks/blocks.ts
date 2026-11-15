@@ -40,6 +40,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-lager', title: 'Lager' },
   // Lagerkräfte, Stufe 4 (M11 Schritt 1b-1)
   { id: 'tm-tragwerk', title: 'Tragwerke' },
+  // Physik, Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a)
+  { id: 'phys-einheiten', title: 'Einheiten' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -171,6 +173,22 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   2: [...LAGER_SINGLE, ...LAGER_PAIRS],
   3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
   4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
+  5: [],
+}
+
+// Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a „Einheiten umrechnen“ und „Vorsätze“; „Einheiten
+// prüfen“, „Temperatur“ und die Bausteine zum Messen folgen. Jede Aufgabe gehört zu genau einem Baustein, Nummern wie in
+// Chemie (ohne Baustein in der Nummer, engine/quiz/numbers.ts).
+export const EINHEITEN_BLOCKS: readonly Block[] = [
+  { id: 'umrechnen', title: 'Einheiten umrechnen', note: 'km/h, Zeit, Flächen, Volumen, Drehzahl, Dichte, alte Einheiten', group: 'phys-einheiten' },
+  { id: 'vorsaetze', title: 'Vorsätze und Zehnerpotenzen', note: 'Kilo bis Piko, Vorsatz wechseln, in Formeln einsetzen', group: 'phys-einheiten' },
+]
+
+export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['umrechnen', 'vorsaetze'],
+  2: ['umrechnen', 'vorsaetze'],
+  3: ['umrechnen', 'vorsaetze'],
+  4: [],
   5: [],
 }
 

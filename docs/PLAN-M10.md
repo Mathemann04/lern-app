@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Als Nächstes Schritt 1a.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-1 fertig** (15.11.2026); als Nächstes 1a-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -265,7 +265,18 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
 1. **Grundgerüst und „Einheiten und Messwerte“**
    - **1a:** Fach „Physik 1“ mit Seite und Tätigkeiten (kommende blass), Engine für Größen und Einheiten, Zahl mit
      Einheit eintippen; Bausteine Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur; Wissensfragen,
-     Lernkarten, Fehler; Bild „Einheiten kürzen“.
+     Lernkarten, Fehler; Bild „Einheiten kürzen“. Geteilt (15.11.2026):
+     - **1a-1 (fertig, 15.11.2026):** Fach „Physik 1“ (Seite nach Teilen der Vorlesung, neun Tätigkeiten blass mit
+       „kommt noch“), Engine für Einheiten (exakte Faktoren, auch mit $\pi$) und Umrechnungsketten, Tätigkeit „Einheiten
+       und Messwerte“ mit den Bausteinen „Einheiten umrechnen“ (30 Umrechnungen mit 141 Situationen: km/h, Zeit, Liter,
+       Meile, Zoll, Seemeile, Flächen, Volumen, Drehzahl, Dichte, quadrierte Zeit, Durchfluss) und „Vorsätze und
+       Zehnerpotenzen“ (44 Größen in Situationen; Vorsatz als Zehnerpotenz und zurück, Vorsatz wechseln, auf Klausurniveau Größen mit Vorsätzen in
+       fünf Formeln einsetzen) in drei Stufen geführt, 14 Wissensfragen, 15 Rechenfehler und 16 Denkfehler mit eigenen
+       Texten, fünf Lernkarten, Bild „Einheiten kürzen“ (Lücke im Faktor, nach der Antwort schräg durchstreichen).
+     - **1a-2:** Bausteine „Einheiten prüfen“ (auf Basiseinheiten zurückführen, Einheit einer Formel) und „Temperatur“
+       mit Wissensfragen (auch SI-Basiseinheiten), Fehlern und Karten.
+     - **1a-3:** Freier Modus: Zahl und Einheit eintippen (Knöpfe für die Einheit, jede passende Einheit zählt),
+       gezielt üben.
    - **1b:** Bausteine signifikante Stellen, Messreihen, Messabweichungen, Skalare und Vektoren; Bilder Zielscheiben,
      Gauß-Kurve, Pfeilkette.
 2. **Bewegungen**
@@ -315,6 +326,24 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   daneben (µ und m); Quadrat am Meter vergessen (J, W); 273 statt 273,15; Faktor $\frac95$ oder 32 an der falschen
   Stelle; führende Nullen als signifikant gezählt; Nachkommastellen statt signifikanter Stellen; zu früh gerundet; durch
   $n$ statt $n - 1$ geteilt; Wurzel vergessen; Beträge der Verschiebungen addiert; Winkel gegen die falsche Achse.
+  Seit Schritt 1a-1 als Fehlerregeln mit Katalogbeispiel (`phys/einheiten.test.ts`), Text und Karte:
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-faktor-falsch-herum` | Umrechnungsfaktor falsch herum | $72\,\mathrm{km/h}$ mal $\frac{1\,\mathrm{km}}{1000\,\mathrm{m}}$ |
+  | `phys-faktor-nicht-potenziert` | Faktor nicht potenziert | $2{,}5\,\mathrm{cm^2} \cdot \frac{1\,\mathrm{m}}{100\,\mathrm{cm}} = 0{,}025\,\mathrm{m^2}$ |
+  | `phys-zwischeneinheit` | Stunde nur in Minuten umgerechnet | $2{,}5\,\mathrm{h}$ mit $1\,\mathrm{h} = 60\,\mathrm{s}$: $150\,\mathrm{s}$ |
+  | `phys-zeit-dezimal` | Zeit wie im Zehnersystem | $45\,\mathrm{min}$ mit $1\,\mathrm{h} = 100\,\mathrm{min}$: $0{,}45\,\mathrm{h}$ |
+  | `phys-2pi-vergessen` | eine Umdrehung als $1\,\mathrm{rad}$ | $3000\,\mathrm{U/min}$: $50\,\mathrm{rad/s}$ |
+  | `phys-grad-statt-rad` | Grad und Radiant verwechselt | $3000\,\mathrm{U/min}$: $1{,}8 \cdot 10^{4}\,\mathrm{rad/s}$ |
+  | `phys-vorsatz-falsch` | Vorsatz falsch übersetzt | $72\,\mathrm{km/h}$ mit $1\,\mathrm{km} = 100\,\mathrm{m}$: $2\,\mathrm{m/s}$ |
+  | `phys-faktor-vergessen` | einen Faktor der Kette vergessen | $72\,\mathrm{km/h}$ nur mit den Kilometern: $7{,}2 \cdot 10^{4}$ |
+  | `phys-liter` | Liter verwechselt | $3000\,\mathrm{L}$ mit $1\,\mathrm{m^3} = 10^{6}\,\mathrm{L}$: $3 \cdot 10^{-3}\,\mathrm{m^3}$ |
+  | `phys-vorsatz-vorzeichen` | Hochzahl mit falschem Vorzeichen | $550\,\mathrm{nm} = 5{,}5 \cdot 10^{11}\,\mathrm{m}$ |
+  | `phys-vorsatz-nachbar` | benachbarter Vorsatz | $3{,}3\,\mathrm{ns}$ mit $10^{-6}$: $3{,}3 \cdot 10^{-6}\,\mathrm{s}$ |
+  | `phys-gross-klein` | M und m verwechselt | $75\,\mathrm{mW} = 7{,}5 \cdot 10^{7}\,\mathrm{W}$ |
+  | `phys-vorsatz-richtung` | Vorsatz falsch herum gewechselt | $3{,}3\,\mathrm{ns} = 3{,}3 \cdot 10^{-3}\,\mathrm{ps}$ |
+  | `phys-potenz-addiert` | Hochzahlen beim Teilen addiert | $f = \frac{1}{2{,}5\,\mathrm{ms}} = 4 \cdot 10^{-4}\,\mathrm{Hz}$ |
+  | `phys-vorsatz-nicht-umgerechnet` | Vorsatz vor dem Einsetzen nicht umgerechnet | $f = \frac{1}{2{,}5\,\mathrm{s}} = 0{,}4\,\mathrm{Hz}$ |
 - **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der
@@ -336,7 +365,11 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   $\frac{v^2}{r}$; Masse auf der Drehscheibe nicht gekürzt.
 - **Impuls:** Vorzeichen der Richtung; Höchstkraft mal Zeit; Rückprall nicht mitgezählt; Beträge statt Vektoren
   abgezogen.
-- **Denkfehler der Wissensfragen:** im Gipfel ist $a = 0$; $v_x$ wird beim Wurf kleiner; schwere Körper fallen
+- **Denkfehler der Wissensfragen** (seit 1a-1 in `phys/misconceptions/`: Umrechnungsfaktor hat den Wert der Zahl darin,
+  Richtung des Faktors egal, km/h nach m/s mal 3,6, nur einen Teil der Einheit umgerechnet, Zeit wie im Zehnersystem,
+  Fläche mit dem Faktor der Länge, Liter verwechselt, Umdrehung und Radiant, quadrierte Zeit nur einmal, Zahlen ohne
+  Einheit verglichen, Mikro und Milli, kleine Vorsätze mit positiver Hochzahl, groß und klein egal, Hochzahlen beim
+  Teilen addiert, Vorsätze weggelassen, Gramm als SI-Einheit): im Gipfel ist $a = 0$; $v_x$ wird beim Wurf kleiner; schwere Körper fallen
   schneller; ohne Kraft bleibt ein Körper stehen; Gewicht und Normalkraft sind actio und reactio; eine gleichförmige
   Kreisbewegung ist unbeschleunigt; die Zentrifugalkraft wirkt im ruhenden System; größere Fläche, mehr Reibung;
   Reibungszahlen sind immer kleiner als 1; Hooke gilt für jede Feder; Mitteln beseitigt auch systematische Abweichungen;

@@ -82,7 +82,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
 - Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`; Analysis
   und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
-- Technische Mechanik 1 (`src/engine/mech/`, `src/ui/draw/StaticsFigure.tsx`, M11): `.claude/rules/mechanik.md`
+- Technische Mechanik 1 (`src/engine/mech/`, `src/ui/draw/StaticsFigure.tsx`, M11): `.claude/rules/mechanik.md`; Physik 1 (`src/engine/phys/`, M10): `.claude/rules/physik.md`
 
 ## Arbeitsregeln
 - **Vorrang** (Nutzer, 14.11.2026): Wichtigste Grundlage sind Funktion und Übersicht der App,

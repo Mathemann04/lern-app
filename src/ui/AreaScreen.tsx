@@ -48,7 +48,8 @@ export function AreaScreen({ id }: { id: string }) {
 }
 
 // Kachel eines Themas; tone: eigene Farbe (Tätigkeiten auf der Seite des Fachs), sonst die der Seite
-export function CourseTile({ course, tone }: { course: Course; tone?: Tone }) {
+// soonLabel: Hinweis bei Themen, die noch nicht spielbar sind (Physik: „kommt noch“)
+export function CourseTile({ course, tone, soonLabel = 'kommt bald' }: { course: Course; tone?: Tone; soonLabel?: string }) {
   const solved = solvedInCourse(useProgress(), course.id)
   const available = isCourseAvailable(course)
   const body = (
@@ -62,12 +63,17 @@ export function CourseTile({ course, tone }: { course: Course; tone?: Tone }) {
             {course.levels.length} Stufen{solved > 0 && ` · ${solved} ${solved === 1 ? 'Aufgabe' : 'Aufgaben'} gelöst`}
           </span>
         ) : (
-          <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">kommt bald</span>
+          <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">{soonLabel}</span>
         )}
       </span>
     </>
   )
-  if (!available) return <div className="flex items-center gap-4 rounded-2xl border border-dashed border-zinc-300 px-4 py-4">{body}</div>
+  if (!available)
+    return (
+      <div data-tone={tone} className="flex items-center gap-4 rounded-2xl border border-dashed border-zinc-300 px-4 py-4">
+        {body}
+      </div>
+    )
   return (
     <a
       href={courseHref(course.id)}

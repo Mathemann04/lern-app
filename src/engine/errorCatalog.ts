@@ -15,6 +15,8 @@ import { INV_ERROR_RULES } from './linalg/invErrorRules.ts'
 import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
 import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
 import { MECH_ERROR_RULES } from './mech/errorRules.ts'
+import { PHYS_ERROR_RULES } from './phys/errorRules.ts'
+import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -45,6 +47,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“
   'tm-lager': MECH_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],
+  // Physik (M10): Denkfehler der Wissensfragen „phys-mis-“ (als Aussage) und Rechenfehler „phys-“ (als Formel) je Tätigkeit
+  'phys-einheiten': [
+    ...EINHEITEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-einheiten').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(
     Object.entries(MISCONCEPTIONS_BY_COURSE).map(([course, list]) => [
