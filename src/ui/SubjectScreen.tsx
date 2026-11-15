@@ -31,25 +31,29 @@ export function SubjectScreen({ id }: { id: string }) {
         <h2 id="practice" className="text-sm font-semibold tracking-wide text-zinc-600 uppercase">
           Üben
         </h2>
-        <ul className="space-y-3">
-          {subject.activities
-            ? subjectCourses(subject).map(({ area, course }) => (
-                <li key={course.id}>
-                  <CourseTile course={course} tone={course.tone ?? area.tone} />
-                </li>
-              ))
-            : areas.map((area) => (
-                <li key={area.id}>
-                  <AreaTile area={area} />
-                </li>
-              ))}
-          {isMixAvailable(subject) && (
-            <li>
-              <MixTile subject={subject} />
-            </li>
-          )}
-        </ul>
-        {soon.length > 0 && <SoonLine titles={soon} />}
+        {subject.byArea ? (
+          <ByArea subject={subject} />
+        ) : (
+          <ul className="space-y-3">
+            {subject.activities
+              ? subjectCourses(subject).map(({ area, course }) => (
+                  <li key={course.id}>
+                    <CourseTile course={course} tone={course.tone ?? area.tone} />
+                  </li>
+                ))
+              : areas.map((area) => (
+                  <li key={area.id}>
+                    <AreaTile area={area} />
+                  </li>
+                ))}
+            {isMixAvailable(subject) && (
+              <li>
+                <MixTile subject={subject} />
+              </li>
+            )}
+          </ul>
+        )}
+        {soon.length > 0 && !subject.byArea && <SoonLine titles={soon} />}
       </section>
 
       <section aria-labelledby="more" className="space-y-3">
@@ -70,6 +74,30 @@ export function SubjectScreen({ id }: { id: string }) {
         </a>
       </section>
     </main>
+  )
+}
+
+// Tätigkeiten nach Gebieten (Physik, M10: Teile der Vorlesung): je Gebiet eine Überschrift, darunter die Tätigkeiten in
+// ihrer Farbe; kommende blass mit „kommt noch“
+function ByArea({ subject }: { subject: Subject }) {
+  return (
+    <>
+      {subject.areas.map((area) => (
+        <section key={area.id} aria-labelledby={`teil-${area.id}`} className="space-y-2">
+          <h3 id={`teil-${area.id}`} className="pt-1 text-base font-semibold text-zinc-700">
+            {area.title}
+          </h3>
+          <ul className="space-y-3">
+            {area.courses.map((course) => (
+              <li key={course.id}>
+                <CourseTile course={course} tone={course.tone ?? area.tone} soonLabel="kommt noch" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {isMixAvailable(subject) && <MixTile subject={subject} />}
+    </>
   )
 }
 
