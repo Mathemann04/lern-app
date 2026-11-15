@@ -124,6 +124,9 @@ import type { Choice, GuidedStep, GuidedTask } from './types.ts'
 const MAX_WRONG_CHOICES = 3
 const ALL_MOVES_UNTIL_LEVEL = 2
 
+// Ergebnis einer Gleichung ohne Lösung (M6 Schritt 4b-3): leere Lösungsmenge
+export const EMPTY_SOLUTION_LATEX = '\\mathbb{L} = \\{\\,\\}'
+
 export function planRearrangeTask(ref: TaskRef, focus?: string): GuidedTask {
   return planRearrange(generateRearrangeTask(ref).task, ref, focus)
 }
@@ -171,7 +174,7 @@ export function planRearrange(task: RearrangeTask, ref: TaskRef, focus?: string)
 
   const result = solution.result
   // ohne Lösung (M6 Schritt 4b-3): leere Lösungsmenge
-  const none = solution.none ? { resultLatex: '\\mathbb{L} = \\{\\,\\}', resultNote: 'Die Gleichung hat keine Lösung.' } : null
+  const none = solution.none ? { resultLatex: EMPTY_SOLUTION_LATEX, resultNote: 'Die Gleichung hat keine Lösung.' } : null
   // Gleichungen mit Zahlen: nach der Probe steht das Ergebnis zuletzt unter „Bisher" (auch wenn zuletzt eine Zahl wegfiel)
   const last = steps.at(-1)
   const finalLine = none ? none.resultLatex : readableLatex(`${t} = ${toLatex(result)}`)

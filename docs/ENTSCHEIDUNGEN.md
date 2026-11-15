@@ -1489,6 +1489,16 @@ Neue Entscheidungen unten anfügen.
   wie bei Chemie und Mathe). Die automatischen Sitzungen haben die Skripte nicht; sie schreiben nur aus
   WERKSTOFFKUNDE.md und den Regeln, der Wortvergleich mit den Skripten läuft gesammelt (oder je Schritt, falls der
   Nutzer sie im Projekt ablegt).
+- 15.11.2026: Prüfung bei GitHub schneller und robuster, weil mit vier Spuren alle auf sie warten: Die Browser-Tests laufen
+  in zwei Hälften gleichzeitig mit den übrigen Prüfungen (etwa 10 statt 27 Minuten), und ein gescheiterter Browser-Test
+  bekommt bei GitHub einen zweiten Versuch. Zwei seltene Fehler behoben, die Pull Requests und `main` rot färbten: Der
+  Katalog-Test gab bei Gleichungen ohne Lösung eine Zahl statt „Keine Lösung“ ein (etwa jede 300. Nummer in Umstellen
+  Stufe 1; die Engine rechnet richtig), und das Tippen in Browser-Tests setzt den Fokus jetzt notfalls erneut.
+- 15.11.2026: Plan M10 freigegeben (Nutzer: „Aussehen passt“; Probeklausur 90 Minuten, 100 Punkte, bestanden ab 40, mit
+  Taschenrechner „passt“; Eingangstest „in drei Wochen“, Inhalt offen). Die Antwort „Nein“ zur Reihenfolge ist nicht
+  eindeutig, weil die Frage zwei Möglichkeiten in einem Satz nannte; Rückfrage im Plan. Sie betrifft erst Schritt 3, darum
+  beginnt Spur B jetzt mit Schritt 1a statt mit Chemie N2b. Kommen die Kräfte früher, dann als Schritt 3 direkt nach den
+  Bewegungen, weil Kraftaufgaben auf den Bewegungsgleichungen aufbauen.
 - 15.11.2026: Plan M11 freigegeben (Nutzer: „Freigabe“, alle Themen gleich wichtig). In der Mechanik-Klausur sind
   Taschenrechner und eigene Formelsammlung erlaubt: Klausuraufgaben und die Stufen 4 und 5 rechnen mit echten Zahlen (1 %
   Toleranz), die Formelsammlung bildet die App mit den Lernkarten nach. Eine vorläufige Übungsklausur kommt schon vor einer
