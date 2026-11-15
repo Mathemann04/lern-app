@@ -7,6 +7,7 @@ import type { JordanFigure } from '../linalg/jordan.ts'
 import type { SarrusFigure } from '../linalg/sarrus.ts'
 import type { VectorDrawing } from '../linalg/figures.ts'
 import type { GraphFigure } from '../analysis/graph.ts'
+import type { StaticsFigure } from '../mech/figure.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 
@@ -80,6 +81,9 @@ export type GuidedStep = {
   // lassen; engine/linalg/drag.ts prüft. drawing zeigt das Gegebene, choices enthält nur eine richtige Stelle als Text
   // (für „Lösung zeigen“ und den Lösungsweg)
   readonly drag?: DragStep
+  // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
+  // Wahl und vergleicht am Schluss. truth: Id der Antwort, die stimmt; label: was stimmt (Text mit Formeln)
+  readonly estimate?: { readonly truth: string; readonly label: string }
 }
 
 // Kästchen-Eingabe: je Unterschale eine Zeile; Tippen schaltet leer → ↑ → ↓ → ↑↓ (engine/chem/boxInput.ts prüft)
@@ -156,6 +160,9 @@ export type GuidedTaskBase = {
   readonly resultDrawing?: VectorDrawing
   // Graph zum Ergebnis (M13 Schritt 3b, Grenzwerte), z. B. „Hineinzoomen“
   readonly resultGraph?: GraphFigure
+  // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
+  readonly statics?: StaticsFigure
+  readonly resultStatics?: StaticsFigure
   // Tipp für die ganze Aufgabe (im freien Modus)
   readonly ruleHint?: Explanation
   // Name des gesuchten Ergebnisses im freien Modus

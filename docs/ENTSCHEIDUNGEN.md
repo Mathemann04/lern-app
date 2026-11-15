@@ -1518,3 +1518,14 @@ Neue Entscheidungen unten anfügen.
   und Messwerte, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus (mit Klausuraufgabe „Kräfte“), Drehbewegungen mit der
   Teil-Probeklausur „Kinematik und Kräfte“, Impuls, dann die Kapitel ohne Folien. Kreisbewegung bei den Kräften zuerst
   nur mit Bahngeschwindigkeit und Radius, mit Winkelgeschwindigkeit erst ab den Drehbewegungen.
+- 15.11.2026: Plan M11 freigegeben (Nutzer: „Freigabe“, alle Themen gleich wichtig). In der Mechanik-Klausur sind
+  Taschenrechner und eigene Formelsammlung erlaubt: Klausuraufgaben und die Stufen 4 und 5 rechnen mit echten Zahlen (1 %
+  Toleranz), die Formelsammlung bildet die App mit den Lernkarten nach. Eine vorläufige Übungsklausur kommt schon vor einer
+  Altklausur (Punkte geschätzt und gekennzeichnet), spätestens in Schritt 11.
+- 15.11.2026: M11 Schritt 1a (Lagerkräfte). Aufgaben werden erst als Form gezogen (Lager, Lage und Richtung der Lasten),
+  dann die Beträge, bis die Zahlen ohne Taschenrechner aufgehen: Vorher kamen Formen mit bequemen Zahlen (Lagerabstand
+  4 m) viel öfter dran, und die Abwechslung je Stufe reichte nicht. Stufe 1 fragt auch nach der senkrechten
+  Festlagerkraft (Momente um das Loslager), damit schon dort der Momentenpunkt zählt. Das Freikörperbild zeigt nur die
+  Namen der Lagerkräfte, die Werte stehen im Ergebnis darüber. Dateien abweichend vom Plan: `mech/lagerTasks.ts` statt
+  `mech/tasks/`, Lernkarten in `explain/mechCards.ts`, Fehlerkatalog unter `tm-lager` (je Tätigkeit wie bei den
+  anderen Fächern). Notizen in `.claude/rules/mechanik.md`.

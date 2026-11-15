@@ -1,7 +1,8 @@
 import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
-import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, REARRANGE, VECTORS, isChemCourse } from './catalog.ts'
+import type { StaticsFigure } from '../engine/mech/figure.ts'
+import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -27,6 +28,8 @@ export type CourseEngine = {
   resolve?(ref: TaskRef): Level | null
   // Die Aufgabe als Formel, z. B. als Beispiel aus der Auswahl auf der Seite einer Tätigkeit (M6); ohne Angabe kein Beispiel
   exampleLatex?(ref: TaskRef): string
+  // Beispiel als Bild eines Tragwerks (M11); hat Vorrang vor exampleLatex
+  exampleFigure?(ref: TaskRef): StaticsFigure
 }
 
 const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
@@ -98,6 +101,17 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.limitForm,
       nextSeed: (level, _shown, parts) => engine.nextLimitSeed(level, parts),
       exampleLatex: engine.limitExampleLatex,
+    }
+  },
+  // Lagerkräfte (M11 Schritt 1a): eigene Engine (engine/mech/)
+  [MECH_LAGER]: async () => {
+    const engine = await import('../engine/mech/mechEngine.ts')
+    return {
+      planGuidedTask: (ref) => engine.planLagerTask(ref),
+      prepareFree: engine.prepareLagerFree,
+      formOf: engine.lagerForm,
+      nextSeed: (level, _shown, parts) => engine.nextLagerSeed(level, parts),
+      exampleFigure: engine.lagerExampleFigure,
     }
   },
 }

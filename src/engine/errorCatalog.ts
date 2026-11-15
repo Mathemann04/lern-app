@@ -14,6 +14,7 @@ import { EQS_ERROR_RULES } from './linalg/eqsErrorRules.ts'
 import { INV_ERROR_RULES } from './linalg/invErrorRules.ts'
 import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
 import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
+import { MECH_ERROR_RULES } from './mech/errorRules.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -41,6 +42,8 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   matrizen: [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Grenzwerte (M13 Schritt 3a): eigene Fehler mit Vorsilbe „lim-“ und die Fehler beim Ableiten von Zähler und Nenner
   grenzwerte: [...LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })), ...ERROR_RULES],
+  // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“
+  'tm-lager': MECH_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(

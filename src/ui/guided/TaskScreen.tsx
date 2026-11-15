@@ -28,6 +28,7 @@ import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
+import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { type DragLineReport, type DragStep, judgeDrag } from '../../engine/linalg/drag.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
@@ -47,6 +48,8 @@ export function TaskScreen({ course, engine, taskRef, focus = null, mix = null, 
   const { mode, detail, cycle } = useExplanationMode()
   const [stepIndex, setStepIndex] = useState(0)
   const [mistakes, setMistakes] = useState(0)
+  // Schätzungen (M11, step.estimate): Id des Schritts → gewählte Antwort; am Schluss verglichen
+  const [estimates, setEstimates] = useState<Readonly<Record<string, string>>>({})
   const finished = stepIndex >= task.steps.length
   // Wissensfrage (nur sie kommen in die Wiederholung, S8a); beim Öffnen schon in der Wiederholung?
   const questionNo = questionNoOf(engine, seed)
@@ -92,7 +95,7 @@ export function TaskScreen({ course, engine, taskRef, focus = null, mix = null, 
       <TaskHeader course={course} mix={mix} review={review} task={task} stepIndex={stepIndex} />
 
       {finished ? (
-        <FinishView course={course} mix={mix} review={review} task={task} mistakes={mistakes} focus={focus} isQuestion={isQuestion} practiceMode={practiceMode} />
+        <FinishView course={course} mix={mix} review={review} task={task} mistakes={mistakes} focus={focus} isQuestion={isQuestion} practiceMode={practiceMode} estimates={estimates} />
       ) : (
         <StepView
           key={stepIndex}
@@ -105,6 +108,7 @@ export function TaskScreen({ course, engine, taskRef, focus = null, mix = null, 
           detail={detail}
           onMistake={() => setMistakes((n) => n + 1)}
           onNext={() => setStepIndex((i) => i + 1)}
+          onEstimate={(stepId, choiceId) => setEstimates((e) => ({ ...e, [stepId]: choiceId }))}
         />
       )}
 
@@ -123,6 +127,7 @@ function TaskHeader({ course, mix, review, task, stepIndex }: { course: string; 
   return (
     <section className="space-y-3">
       <TaskIntro course={course} mix={mix} review={review} taskRef={task.ref} functionLatex={task.functionLatex} instruction={task.instruction} note={task.note} />
+      {task.statics && <StaticsFigure figure={task.statics} />}
       {established.length > 0 && (
         <div className="space-y-2 rounded-xl bg-zinc-50 px-4 py-3" aria-label="Bisher">
           <p className="text-sm text-zinc-500">Bisher</p>
@@ -149,6 +154,8 @@ type StepProps = {
   detail: ExplanationDetail
   onMistake: () => void
   onNext: () => void
+  // Schätzung gewählt (M11, step.estimate)
+  onEstimate?: (stepId: string, choiceId: string) => void
   free: boolean
 }
 
@@ -157,7 +164,8 @@ type StepProps = {
 // info: Hinweis ohne Fehler (Zieh-Aufgabe an einer Stelle, an der sie nicht geht)
 type Typed = { readonly kind: 'error' | 'close' | 'wrong' | 'info'; readonly rule?: string; readonly why?: Explanation; readonly note?: string; readonly tries: number }
 
-function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext, free }: StepProps) {
+function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext, onEstimate, free }: StepProps) {
+  const [estimated, setEstimated] = useState<string | null>(null)
   const [wrongPicks, setWrongPicks] = useState<string[]>([])
   const [solved, setSolved] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
@@ -227,6 +235,13 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
 
   function pick(choice: Choice) {
     if (solved || wrongPicks.includes(choice.id)) return
+    // Erst schätzen: nicht bewertet, die Wahl wird gemerkt
+    if (step.estimate) {
+      setEstimated(choice.id)
+      onEstimate?.(step.id, choice.id)
+      setSolved(true)
+      return
+    }
     if (choice.correct) {
       setSolved(true)
     } else {
@@ -331,18 +346,22 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       <div className={pictures ? 'grid grid-cols-2 gap-3' : 'space-y-3'} role="group" aria-label="Antworten">
         {step.choices.map((choice) => {
           const isWrong = wrongPicks.includes(choice.id)
-          const isRight = solved && choice.correct
+          const isEstimate = step.estimate !== undefined
+          const isRight = solved && choice.correct && !isEstimate
+          const isChosen = isEstimate && estimated === choice.id
           return (
             <button
               key={choice.id}
               type="button"
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
-              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : choice.drawing ? choice.content.replace(/\$/g, '') : undefined}
+              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.drawing ? choice.content.replace(/\$/g, '') : undefined}
               className={`flex w-full items-center gap-3 rounded-2xl border-2 ${pictures ? 'px-2 py-2' : 'px-4 py-3'} text-left transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
-                  : isWrong
+                  : isChosen
+                    ? 'border-accent-600 bg-accent-50'
+                    : isWrong
                     ? 'animate-shake border-red-300 bg-red-50 opacity-70'
                     : solved
                       ? 'border-zinc-200 opacity-50'
@@ -422,6 +441,17 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               <OrderTrapWhy key={i} trap={t} detail={detail} />
             ))}
             <RichText text={step.explanation[mode === 'off' ? 'short' : mode]} className="text-zinc-800" />
+            <button
+              type="button"
+              onClick={onNext}
+              className="w-full rounded-xl bg-accent-700 px-4 py-3 text-lg font-medium text-on-accent hover:bg-accent-800"
+            >
+              {isLast ? 'Ergebnis ansehen' : 'Weiter'}
+            </button>
+          </div>
+        ) : solved && step.estimate ? (
+          <div className="animate-step-in space-y-4 rounded-2xl bg-accent-50 p-4" data-testid="estimate-feedback">
+            <RichText text={step.explanation[mode === 'off' ? 'short' : 'detailed']} className="text-zinc-800" />
             <button
               type="button"
               onClick={onNext}
@@ -997,9 +1027,9 @@ function cardSheetTitle(step: GuidedStep): string {
   return step.cards.length === 1 ? 'Lernkarte zu diesem Schritt' : 'Lernkarten zu diesem Schritt'
 }
 
-type FinishProps = { course: string; mix: string | null; review: string | null; task: GuidedTaskBase; mistakes: number; focus: string | null; isQuestion: boolean; practiceMode: PracticeMode }
+type FinishProps = { course: string; mix: string | null; review: string | null; task: GuidedTaskBase; mistakes: number; focus: string | null; isQuestion: boolean; practiceMode: PracticeMode; estimates?: Readonly<Record<string, string>> }
 
-function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, practiceMode }: FinishProps) {
+function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, practiceMode, estimates = {} }: FinishProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
@@ -1052,6 +1082,15 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultFigure && <ChemFigure id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
           {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+          {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
+          {task.steps
+            .filter((st) => st.estimate && estimates[st.id])
+            .map((st) => (
+              <p key={st.id} className="text-zinc-700" data-testid="estimate-result">
+                {estimates[st.id] === st.estimate!.truth ? 'Deine Schätzung stimmt: ' : 'Deine Schätzung stimmt nicht: '}
+                <RichText text={st.estimate!.label} inline />
+              </p>
+            ))}
         </div>
       )}
       {/* In der Mischung kein Vorschlag für eine höhere Stufe: Die Stufe gilt dort für alle Themen; in der Wiederholung auch nicht */}

@@ -1,7 +1,8 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
-Status: **Entwurf, wartet auf die Freigabe des Nutzers** (Spur C, 15.11.2026). Gebaut wird erst nach dem OK zu Plan und
-Entwurf (Fragen ganz unten unter „Offene Fragen an den Nutzer“).
+Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt 1a fertig (15.11.2026), als Nächstes
+Schritt 1b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -171,13 +172,15 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
   erst nach „Auf Papier gelöst, Antworten zeigen“. Bis zur Abgabe keine Rückmeldung; Bewertung mit `grade.ts`
   (Folgefehler zählen nicht doppelt), „Das solltest du üben“, Wiederholung der ganzen Aufgabe mit neuen Zahlen, wenn
   unter 80 % der Punkte.
-- **Taschenrechner:** Die Blätter rechnen mit dem Taschenrechner (Lösungsstellen auf drei Ziffern). Annahme bis zu einer
-  Antwort (Frage 4): erlaubt. Darum rechnen die Klausuraufgaben und die Stufen 4 und 5 auch mit echten Zahlen (Eintippen
+- **Taschenrechner und Formelsammlung:** In der Klausur sind beide erlaubt (Antwort des Nutzers, 15.11.2026). Darum
+  rechnen die Klausuraufgaben und die Stufen 4 und 5 auch mit echten Zahlen (Eintippen
   mit 1 % Toleranz), die Stufen 1 bis 3 mit „schönen“ Zahlen (besondere Winkel, 3-4-5-Dreiecke), die ohne Taschenrechner
   aufgehen.
-- **Probeklausur:** nach der Antwort des Nutzers erst mit einer Altklausur (Frage 3). Kommt eine, wird die Tabelle oben
-  an ihr nachgezählt (wie in M13) und die Probeklausur gebaut: 90 Minuten, Punkte und Aufbau wie in der Altklausur,
-  Deckblatt, Uhr, Auswertung, Verlauf.
+  Die eigene Formelsammlung bildet die App mit den Lernkarten nach (in der Probeklausur aufrufbar wie bei Mathe).
+- **Probeklausur:** schon vor einer Altklausur als vorläufige „Übungsklausur“ (Antwort des Nutzers, 15.11.2026): 90
+  Minuten, Aufgaben aus den Bausteinen, die es schon gibt, nach den Übungsblättern, Punkte geschätzt und so
+  gekennzeichnet; Deckblatt, Uhr, Auswertung, Verlauf wie bei Mathe. Kommt eine Altklausur, wird der Klausur-Überblick an
+  ihr nachgezählt (wie in M13) und die Probeklausur angepasst.
 
 ## Technik (kurz)
 
@@ -218,6 +221,20 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
+
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1a, 21 Fehler):**
+
+- Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
+  gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
+- Momentengleichung: `tm-drehsinn` (Vorzeichen nicht aus dem Drehsinn), `tm-hebelarm` (Hebelarm zum falschen Punkt oder
+  ganze Balkenlänge), `tm-ohne-hebelarm` (Kraft ohne Hebelarm ins Moment), `tm-nicht-zerlegt` (schräge Kraft mit dem
+  Betrag), `tm-moment-mal-abstand` (Einzelmoment mit einem Abstand malgenommen), `tm-einspannung-ohne-moment`.
+- Auflösen: `tm-aufloesen` (Vorzeichen beim Rüberbringen), `tm-nicht-geteilt` (nicht durch den Hebelarm geteilt).
+- Kräftegleichungen: `tm-fy-vorzeichen` (bekannte Lagerkraft mit falschem Vorzeichen eingesetzt), `tm-last-vergessen`, `tm-fx-vergessen`
+  (waagrechter Anteil vergessen), `tm-komponenten-vertauscht`.
+- Streckenlast: `tm-strecke-q0` ($q_0$ statt Fläche), `tm-strecke-ort` (Angriff am Anfang statt in der Mitte),
+  `tm-dreieck-voll` (Dreieck wie Rechteck), `tm-dreieck-mitte`, `tm-dreieck-seite` (Drittel vom falschen Ende).
+- Probe: `tm-probe-gleiche` (Probe mit einer schon benutzten Gleichung).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -260,6 +277,14 @@ dunkel), Pull Request.
      Achsenkreuz), Gleichgewicht und Löser für ein Teil, Tätigkeit „Lagerkräfte“ mit den Bausteinen Einzelkräfte,
      Einzelmomente, Streckenlasten und Einspannung in den Stufen 1 bis 3, geführt: schätzen, Gleichung für eine Unbekannte
      wählen, Gleichung aufstellen, ausrechnen, Probe; erste Lernkarten (Lager, Gleichgewicht, Momentenpunkt) und Fehler.
+     **Gebaut (15.11.2026):** wie geplant, mit diesen Abweichungen: In Stufe 1 fragt die Aufgabe nach der
+     Loslagerkraft, nach der senkrechten Festlagerkraft (Momente um das Loslager) oder nach dem Einspannmoment, manchmal
+     mit Kragarm und mit einer Kraft nach oben. Schätzen ab Stufe 2 (Richtung der Loslagerkraft bzw. Drehsinn des
+     Einspannmoments, nicht bewertet, Vergleich am Schluss), „Gleichung wählen“ und Probe in Stufe 3. Betrag und Richtung
+     der Kraft im Festlager (Wurzel, Winkel) erst in 1b mit dem freien Modus; das Freischneiden als Schritt kommt nach
+     Schritt 2. Das Freikörperbild am Schluss trägt nur die Namen der Lagerkräfte, die Werte stehen darüber (mit Werten
+     stießen die Namen im Bild an die Lasten). Neuer Fehler `tm-ohne-hebelarm`: Ohne ihn hatte die Kragträger-Aufgabe mit
+     einer Last am freien Ende zu wenige falsche Antworten und kam nie dran.
    - **1b:** schräges Loslager und Pendelstütze, Seile und Rollen, Winkel und Rahmen; Stufen 4 und 5 (mit Buchstaben, Probe,
      Grenzfälle); freier Modus (Zahl mit Einheit, Term); „Typischen Fehler zeigen“, Ziffern-Tipp, Spielwiese „Last
      verschieben“.
@@ -290,8 +315,8 @@ dunkel), Pull Request.
 10. **Räumliche Statik:** Kräfte, Momente, Knoten und Lager im Raum, Welle; Schrägansicht; räumlicher Träger bei den
     Schnittgrößen; Klausuraufgabe „Räumliche Statik“.
 11. **Quer durch alles:** „Fehler finden“ in allen Tätigkeiten, „Mechanik mischen“ (erst der gemeinsame Teil als eigener
-    Pull Request), Spielwiese ausgebaut; Probeklausur, falls bis dahin eine Altklausur da ist oder der Nutzer eine
-    vorläufige möchte (Frage 3).
+    Pull Request), Spielwiese ausgebaut; vorläufige Übungsklausur (90 Minuten, alle neun Bausteine). Eine kleinere
+    Übungsklausur mit den Bausteinen 3 bis 5 kann schon nach Schritt 5 kommen.
 12. **Abschluss:** Prüfung aus drei Blickwinkeln (Mechanik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
     Texte, Oberfläche), Doku, ROADMAP.
 
@@ -312,13 +337,11 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
 
 ## Offene Fragen an den Nutzer
 
-1. **Freigabe** (blockiert den Bau): Passen Plan und Entwurf, also der Aufbau mit acht Tätigkeiten, die Übungsarten und das
-   Aussehen der Bilder und Lagersymbole? Wenn etwas anders sein soll, genügt ein Satz dazu.
-2. **Reihenfolge:** Vorschlag Lagerkräfte, Freischneiden, mehrteilige Tragwerke, Klausurmodus, Fachwerke, Schnittgrößen,
-   Schwerpunkte, Reibung, Kräfte und Momente, Raum. Ist dir ein Thema besonders wichtig (zum Beispiel, weil es gerade in
-   der Vorlesung dran ist oder weil du dich dort unsicher fühlst)? Ohne Antwort bleibt es so.
-3. **Probeklausur ohne Altklausur:** Du wolltest sie erst mit einer Altklausur. Soll es bis dahin eine vorläufige
-   „Übungsklausur“ geben (90 Minuten, Aufgaben nach den Übungsblättern, Punkte geschätzt und so gekennzeichnet)? Ohne
-   Antwort: erst mit einer Altklausur; Klausuraufgaben einzeln üben gibt es so oder so.
-4. **Falls du es weißt:** Ist in der Mechanik-Klausur ein Taschenrechner erlaubt, und darf man eine eigene Formelsammlung
-   mitnehmen? Ohne Antwort gilt: Taschenrechner ja, Formelsammlung aus den Lernkarten.
+Keine (alle beantwortet am 15.11.2026).
+
+## Antworten des Nutzers (15.11.2026)
+
+1. **Freigabe:** „Freigabe“, Plan und Entwurf passen.
+2. **Reihenfolge:** „Alle wichtig“, die vorgeschlagene Reihenfolge bleibt.
+3. **Übungsklausur vor einer Altklausur:** ja.
+4. **Taschenrechner und eigene Formelsammlung:** beides erlaubt.

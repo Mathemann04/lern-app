@@ -35,6 +35,9 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   // Tätigkeit „Grenzwerte“ (M13 Schritt 3a)
   { id: 'lim-umformen', title: 'Umformen und L’Hospital' },
   { id: 'lim-sonder', title: 'Besondere Formen' },
+  // Tätigkeit „Lagerkräfte“ (M11 Schritt 1a)
+  { id: 'tm-lasten', title: 'Lasten' },
+  { id: 'tm-lager', title: 'Lager' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -137,6 +140,28 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 
 // Feste Nummer je Baustein für Aufgabennummern mit Baustein wie „exp.1-4711" (M6 Schritt 4, taskNumber.ts). Gilt für alle
 // Tätigkeiten (dieselbe Id heißt überall derselbe Baustein); nie ändern, neue Bausteine bekommen die nächste freie Nummer.
+// Lagerkräfte (M11 Schritt 1a, docs/PLAN-M11.md): Fest- und Loslager und senkrechte Einzelkräfte sind kein Baustein, sondern
+// immer dabei. In Stufe 2 und 3 kommen manchmal Bausteine zusammen (z. B. Einzelmoment am Kragarm).
+export const LAGER_BLOCKS: readonly Block[] = [
+  { id: 'einzelkraft', title: 'Einzelkräfte', note: 'senkrecht und schräg mit Steigungsdreieck, waagrechte Lagerkraft', group: 'tm-lasten' },
+  { id: 'einzelmoment', title: 'Einzelmomente', note: 'Drehsinn, kein Hebelarm', group: 'tm-lasten' },
+  { id: 'streckenlast', title: 'Streckenlasten', note: 'Rechteck und Dreieck, auch auf Teilstücken, Ersatzkraft', group: 'tm-lasten' },
+  { id: 'einspannung', title: 'Einspannung', note: 'Kragarm mit Einspannmoment', group: 'tm-lager' },
+]
+
+const LAGER_SINGLE = ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung']
+const LAGER_PAIRS = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).map((b) => `${a}+${b}`))
+const LAGER_TRIPLES = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).flatMap((b, j) => LAGER_SINGLE.slice(i + j + 2).map((c) => `${a}+${b}+${c}`)))
+
+// Stufen 4 und 5 kommen mit Schritt 1b
+export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: LAGER_SINGLE,
+  2: [...LAGER_SINGLE, ...LAGER_PAIRS],
+  3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
+  4: [],
+  5: [],
+}
+
 export const BLOCK_CODES: Readonly<Record<string, number>> = {
   linear: 1,
   brueche: 2,
@@ -206,4 +231,9 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   hospital: 42,
   umformen: 43,
   einseitig: 44,
+  // Tätigkeit „Lagerkräfte“ (M11 Schritt 1a): „einzelkraft.1-4711“ usw.
+  einzelkraft: 45,
+  einzelmoment: 46,
+  streckenlast: 47,
+  einspannung: 48,
 }
