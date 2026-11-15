@@ -236,7 +236,8 @@ export function StaticsFigure({ figure, label }: Props) {
   const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction({ re, X, span: ends, labels })}</g>)
   const dims = figure.dims.map(X)
   return (
-    <figure className="relative" data-testid="statics" aria-label={label ?? 'Bild des Tragwerks'}>
+    // höchstens 440 px breit: Die Namen haben feste Schriftgröße und würden im großen Bild winzig
+    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" aria-label={label ?? 'Bild des Tragwerks'}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" aria-hidden>
         <line x1={left} y1={BEAM_Y} x2={right} y2={BEAM_Y} stroke={C.beam} strokeWidth={7} />
         {figure.supports.map((sup, i) => (
