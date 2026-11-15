@@ -619,7 +619,15 @@ describe('Klausuraufgabe Grenzwert mit L’Hospital', () => {
     expect(seen).toBeGreaterThan(SEEDS.length / 2)
   })
 
-  it('eintippen: Grenzwert mit π richtig, ungekürzt halbe Punkte, gerundet keine', () => {
+  // derselbe Wert ungekürzt: Zahlen oben und unten verdoppelt (auch neben π), z. B. \frac{2}{8\pi} statt \frac{1}{4\pi}
+  function unreduced(latex: string): string | null {
+    const frac = /^(-?)\\frac\{(\d*)(\\pi(?:\^\{\d\})?)?\}\{(\d*)(\\pi(?:\^\{\d\})?)?\}$/.exec(latex)
+    if (frac) return `${frac[1]}\\frac{${2 * Number(frac[2] || 1)}${frac[3] ?? ''}}{${2 * Number(frac[4] || 1)}${frac[5] ?? ''}}`
+    const pi = /^(-?)(\d*)\\pi$/.exec(latex)
+    return pi ? `${pi[1]}\\frac{${2 * Number(pi[2] || 1)}\\pi}{2}` : null
+  }
+
+  it('eintippen: Grenzwert mit π richtig, ungekürzt oder mal 1 halbe Punkte, gerundet keine', () => {
     let pis = 0
     let rationals = 0
     for (let seed = 1; seed <= 200; seed++) {
@@ -633,7 +641,12 @@ describe('Klausuraufgabe Grenzwert mit L’Hospital', () => {
         const pointsFor = (typed: string) => gradeExam(task, { [id]: entryAnswer([[typed]]) }).parts.find((p) => p.part.id === part.id)!.items.at(-1)!.points
         // richtig getippt (auch mit π) gibt den ganzen Teil (Ergebnis)
         expect(gradeExam(task, { [id]: entryAnswer([[latex]]) }).parts.find((p) => p.part.id === part.id)!.points, `${task.form}: ${latex}`).toBe(part.points)
+        // nicht fertig: halbe Punkte (Prüfung vom 15.11.2026: \frac{8}{2\pi} und \frac{16}{3} \cdot 1 galten als fertig)
+        expect(pointsFor(`${latex} \\cdot 1`), `${task.form}: ${latex} \\cdot 1`).toBe(0.5)
+        const doubled = unreduced(latex)
+        if (doubled) expect(pointsFor(doubled), `${task.form}: ${doubled}`).toBe(0.5)
         if (latex.includes('\\pi')) {
+          expect(doubled, latex).not.toBeNull()
           pis++
           continue
         }
@@ -642,6 +655,7 @@ describe('Klausuraufgabe Grenzwert mit L’Hospital', () => {
         rationals++
         const [num, den] = [Number(r.n), Number(r.d)]
         expect(pointsFor(`\\frac{${2 * num}}{${2 * den}}`), task.form).toBe(0.5)
+        if (num % 2 === 0) expect(pointsFor(`2 \\cdot \\frac{${num / 2}}{${den}}`), task.form).toBe(0.5)
         // gerundet (z. B. 0,33 statt 1/3); abbrechende Dezimalzahlen wie 0,25 sind genau
         const rounded = Math.round((num / den) * 100) / 100
         if (Math.abs(rounded - num / den) > 1e-6) expect(pointsFor(String(rounded).replace('.', ',')), task.form).toBe(0)

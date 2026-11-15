@@ -119,19 +119,21 @@ export type FormKind = 'zeroZero' | 'infInf'
 // „Setze ein: Was steht da?“ bei einer unbestimmten Form; again: nach einer Ableitung („noch einmal L'Hospital“)
 // result: was am Ende herauskommt (0, „existiert nicht“, +∞); falsche Antworten, die genau das behaupten, fallen weg
 // (sonst wäre eine „falsche“ Antwort im Ergebnis richtig, nur falsch begründet)
-export type FormResult = 'zero' | 'none' | 'plusInf' | 'other'
+export type FormResult = 'zero' | 'one' | 'none' | 'plusInf' | 'other'
+// Ergebnis eines endlichen Grenzwerts für die Formschritte (seit M13 Schritt 3c auch 1: dann fällt „0/0 = 1“ weg)
+export const formResultOf = (v: Coef): FormResult => (cIsZero(v) ? 'zero' : cEq(v, cRat(ONE_R)) ? 'one' : 'other')
 export function indeterminateStep(rng: Rng, o: { id: string; title: string; p: Point; kind: FormKind; again?: boolean; method: string; card: string; values?: string; result?: FormResult }): GuidedStep {
   const zero = o.kind === 'zeroZero'
   const form = zero ? '\\frac{0}{0}' : '\\frac{\\infty}{\\infty}'
   const next = o.again ? "noch einmal L'Hospital" : o.method
   const wrongs: Wrong[] = zero
     ? [
-        { content: `${math('\\frac{0}{0} = 1')}, der Grenzwert ist 1`, rule: 'lim-zero-zero-one' },
+        ...(o.result === 'one' ? [] : [{ content: `${math('\\frac{0}{0} = 1')}, der Grenzwert ist 1`, rule: 'lim-zero-zero-one' }]),
         ...(o.result === 'zero' ? [] : [{ content: 'Der Zähler wird 0, also ist der Grenzwert 0', rule: 'lim-zero-num' }]),
         ...(o.result === 'none' ? [] : [{ content: 'Der Nenner wird 0, also existiert der Grenzwert nicht', rule: 'lim-zero-den' }]),
       ]
     : [
-        { content: `${math('\\frac{\\infty}{\\infty} = 1')}, der Grenzwert ist 1`, rule: 'lim-inf-over-inf-one' },
+        ...(o.result === 'one' ? [] : [{ content: `${math('\\frac{\\infty}{\\infty} = 1')}, der Grenzwert ist 1`, rule: 'lim-inf-over-inf-one' }]),
         ...(o.result === 'plusInf' ? [] : [{ content: 'Der Zähler wächst schneller, der Grenzwert ist $\\infty$', rule: 'lim-growth-order' }]),
         ...(o.result === 'zero' ? [] : [{ content: 'Der Nenner wächst über alle Grenzen, also ist der Grenzwert 0', rule: 'lim-growth-order' }]),
       ]
@@ -256,7 +258,7 @@ export function hospitalChain(rng: Rng, o: { p: AtPoint; f: Expr; g: Expr; fs: S
   const steps: GuidedStep[] = []
   let [f, g] = [o.f, o.g]
   const pre = o.idPrefix ?? ''
-  const chainResult: FormResult = cIsZero(derivAt(o.fs, o.n)) ? 'zero' : 'other'
+  const chainResult = formResultOf(cDiv(derivAt(o.fs, o.n), derivAt(o.gs, o.n)))
   for (let k = 1; k <= o.n; k++) {
     const [F, G] = [deriv(f), deriv(g)]
     steps.push(derivStep(rng, { id: `${pre}ableiten-${k}`, title: o.n > 1 ? `L'Hospital, ${k}. Mal` : "L'Hospital", p: o.p, f, g, F, G, card: o.card }))
