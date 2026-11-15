@@ -1,6 +1,6 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
-Status: **Entwurf, wartet auf Freigabe** (Spur D, 15.11.2026; Frage 1 unter „Offene Fragen an den Nutzer“).
+Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). Nächster Schritt: 1.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -313,9 +313,10 @@ Chemie und Mathe).
 - Zuerst die **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, genau 50 Punkte aus sechs Klausuraufgaben, z. B.
   12 + 10 + 8 + 8 + 6 + 6, das Zustandsdiagramm immer dabei; Schritt 15). Die ganze Probeklausur (90 Minuten,
   100 Punkte) kommt, wenn Kapitel 8 bis 14 da sind.
-- Hilfsmittel, Punkte und Bestehensgrenze sind unbekannt (Frage 3). Bis zur Antwort: Taschenrechner erlaubt (die App
-  rechnet mit Kommazahlen wie Chemie), keine Formelsammlung, 100 Punkte für die ganze Klausur, bestanden ab 40 Punkten
-  (wie die Schätzung bei Chemie und Mathe; die Auswertung nennt das als Schätzung).
+- Hilfsmittel laut Nutzer (15.11.2026, Frage 3): Taschenrechner und Formelsammlung sind erlaubt (die App rechnet mit
+  Kommazahlen wie Chemie; Formeln, die in einer Formelsammlung stehen, muss die App also nicht abfragen). Punkte und
+  Bestehensgrenze bleiben unbekannt: 100 Punkte für die ganze Klausur, bestanden ab 40 Punkten (wie die Schätzung bei
+  Chemie und Mathe; die Auswertung nennt das als Schätzung).
 
 ## Abwechslung
 
@@ -409,10 +410,13 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 1. **Freigabe** (blockiert Schritt 1): Passen Aufbau (Gebiete und Themen), drei Stufen, Reihenfolge (Zustandsdiagramme
    früh), Klausurmodus mit geschätztem Bauplan und das Aussehen im Entwurf? Und dürfen neue Kapitel, die ins Muster
    passen, ohne eigene Freigabe gebaut werden (siehe „Neue Kapitel“ unter „Schritte“)?
+   **Antwort (15.11.2026): freigegeben**, wie vorgeschlagen.
 2. **Altklausuren** (blockiert nicht): Gibt es alte Klausuren oder Probeklausuren in Werkstoffkunde, auch von älteren
    Semestern? Bis dahin gilt der geschätzte Bauplan.
+   **Antwort (15.11.2026): Es gibt noch keine Altklausuren.** Der geschätzte Bauplan bleibt.
 3. **Klausurbedingungen** (blockiert nicht): Taschenrechner, Formelsammlung, Punkte, Bestehensgrenze? Bis zur Antwort wie
    oben unter „Probeklausur“.
+   **Antwort (15.11.2026): Taschenrechner und Formelsammlung sind erlaubt.** Punkte und Bestehensgrenze weiter geschätzt.
 4. **Packungsdichte, Koordinationszahl, Miller-Indizes** (blockiert nicht; Frage 2 in WERKSTOFFKUNDE.md): Werden sie in
    der Klausur gerechnet? Bis zur Antwort kommen Atome je Zelle und Gleitsysteme wie in der Vorlesung (ab Vertiefung),
    die Packungsdichte nur als Wert der Vorlesung; Packungsdichte, Koordinationszahl und Dichte aus der Gitterkonstante
