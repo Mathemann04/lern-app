@@ -30,7 +30,9 @@ test('Startseite: ohne Kopf und Begrüßung, „Los geht’s", Klausur-Karte, nu
   await expect(page.getByRole('link', { name: /^Chemie 1/ })).toHaveAttribute('href', '#/fach/chemie')
   await expect(page.getByRole('link', { name: /^Differentialrechnung/ })).toHaveCount(0)
   await expect(page.getByText('kommt bald')).toHaveCount(0)
-  await expect(page.getByText('Demnächst: Werkstoffkunde, Physik, Technische Mechanik')).toBeVisible()
+  // Technische Mechanik 1 als Kachel seit M11 Schritt 1a
+  await expect(page.getByRole('link', { name: /^Technische Mechanik 1/ })).toHaveAttribute('href', '#/fach/mechanik')
+  await expect(page.getByText('Demnächst: Werkstoffkunde, Physik')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Erste Aufgabe · geführt' })).toHaveAttribute('href', '#/ueben/ableiten/1')
   await expectCleanPage(page, 'Startseite')
 
