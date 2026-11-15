@@ -21,11 +21,14 @@ seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (U
 ## Ablauf einer Sitzung (auch automatisch gestartet)
 
 1. **Stand holen:** aktueller `origin/main`, `npm install`. Fehlt diese Datei auf `main`: anhalten.
-2. **Besetzt-Schild:** Gibt es den Branch `claude/spur-<a|b|c|d>-besetzt` mit einem Commit jünger als drei
-   Stunden, läuft schon eine Sitzung dieser Spur: sofort beenden, ohne Nachricht. Sonst den Branch (neu) mit
-   einem leeren Commit „besetzt <Zeit>“ anlegen und am Ende jeder Sitzung wieder löschen, auch beim Anhalten.
+2. **Besetzt-Schild** (Branches lassen sich in den Sitzungen nicht löschen, deshalb über die letzte Nachricht
+   des Branches `claude/spur-<a|b|c|d>-besetzt`): Beginnt der letzte Commit dort mit „besetzt“ und ist er jünger
+   als drei Stunden, läuft schon eine Sitzung dieser Spur: sofort beenden, ohne Nachricht. Sonst einen leeren
+   Commit „besetzt <Zeit>“ oben auf diesen Branch setzen und mit einem normalen Push hochladen (nie Force-Push;
+   gibt es den Branch noch nicht, neu anlegen). Lehnt GitHub den Push ab, war eine andere Sitzung schneller:
+   beenden. Am Ende jeder Sitzung, auch beim Anhalten, einen leeren Commit „frei <Zeit>“ hochladen.
 3. **Offene Fragen:** Steht im Plan der Spur unter „Offene Fragen an den Nutzer“ noch eine unbeantwortete
-   Frage, die den nächsten Schritt blockiert: Schild löschen, beenden, ohne neue Nachricht.
+   Frage, die den nächsten Schritt blockiert: Schild auf „frei“, beenden, ohne neue Nachricht.
 4. **Liegengebliebenes zuerst:** Offener Pull Request der Spur (Branch `claude/spur-<x>-…`): rot → Ursache
    finden und beheben; Konflikt → `main` hineinmergen, beide Seiten behalten; Entwurf → als bereit markieren;
    Prüfung läuft → warten.
@@ -39,11 +42,11 @@ seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (U
 7. **Anhalten nur bei echten Entscheidungen:** neuer Plan oder Entwurf zum Freigeben, Fragen zu Inhalt oder
    Aussehen, Unterlagen, die sich widersprechen oder fehlen, etwas, das sich nicht rückgängig machen lässt.
    Dann: Frage unter „Offene Fragen an den Nutzer“ in den Plan der Spur schreiben (Pull Request), Schild
-   löschen, dem Nutzer kurz und ohne Fachwörter schreiben, was er entscheiden soll. Alles andere entscheidet
+   auf „frei“, dem Nutzer kurz und ohne Fachwörter schreiben, was er entscheiden soll. Alles andere entscheidet
    die Sitzung selbst und schreibt es nach docs/ENTSCHEIDUNGEN.md.
 8. **Antwort des Nutzers:** Antwortet er in der Sitzung, trägt sie die Antwort im Plan ein (Frage als
    beantwortet markieren, bei Freigabe „freigegeben <Datum>“) und macht weiter.
-9. **Schluss:** Schild löschen; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
+9. **Schluss:** Schild auf „frei“; kurze Nachricht: Stand der Spur, was sich ausprobieren lässt, was als
    Nächstes kommt.
 
 ## Regeln, damit sich die Spuren nicht stören
