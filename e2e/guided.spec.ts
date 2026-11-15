@@ -40,9 +40,12 @@ async function solveStep(page: Page, askWhy: boolean): Promise<boolean> {
   throw new Error('Keine richtige Antwort gefunden')
 }
 
-async function solveWholeTask(page: Page, resultLabel = 'f′(x)') {
+// Zufällig gewählte Aufgaben (seit M13 Schritt 4a-1 mit Bausteinen) können auch zweite Ableitungen und implizite sein
+const ANY_RESULT = /f′\(x\)|f′′\(x\)|y′/
+
+async function solveWholeTask(page: Page, resultLabel: string | RegExp = 'f′(x)') {
   let askedWhy = false
-  for (let step = 0; step < 8; step++) {
+  for (let step = 0; step < 20; step++) {
     if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Schritt ${step + 1}`)
@@ -60,9 +63,10 @@ test('Eine Aufgabe der Stufe 1 lässt sich geführt komplett lösen', async ({ p
   const errors = collectErrors(page)
   await page.goto('./#/thema/ableiten')
   await page.getByRole('link', { name: 'Stufe 1 geführt üben' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/1-\d+$/)
+  // seit M13 Schritt 4a-1 Nummern mit Baustein wie „kette.1-4711“
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.1-\d+$/)
 
-  await solveWholeTask(page)
+  await solveWholeTask(page, ANY_RESULT)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', /\d+/)
   expect(errors).toEqual([])
 
@@ -74,15 +78,15 @@ test('Stufenwahl bleibt gespeichert, Stufe 2 lässt sich komplett lösen', async
   const errors = collectErrors(page)
   await page.goto('./#/thema/ableiten')
   await expect(page.getByRole('radio', { name: /^Stufe 5/ })).toBeEnabled()
-  await page.getByText('Mit e-Funktion, ln, sin und cos').click()
+  await page.getByRole('radio', { name: /^Stufe 2/ }).check({ force: true })
   await expect(page.getByRole('radio', { name: /^Stufe 2/ })).toBeChecked()
   await page.reload()
   await expect(page.getByRole('radio', { name: /^Stufe 2/ })).toBeChecked()
 
   await page.getByRole('link', { name: 'Stufe 2 geführt üben' }).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.2-\d+$/)
   await expect(page.getByText(/^Stufe 2 · /)).toBeVisible()
-  await solveWholeTask(page)
+  await solveWholeTask(page, ANY_RESULT)
   expect(errors).toEqual([])
 })
 
@@ -173,12 +177,12 @@ test('Tipp lässt sich vor dem Antworten aufrufen', async ({ page }) => {
 
 test('Gleiche Adresse zeigt nach dem Neuladen dieselbe Aufgabe', async ({ page }) => {
   await page.goto('./#/ueben/1')
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/1-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.1-\d+$/)
   const url = page.url()
-  const task = await page.getByText(/Aufgabe 1-\d+/).textContent()
+  const task = await page.getByText(/Aufgabe [a-z]+\.1-\d+/).textContent()
   await page.reload()
   expect(page.url()).toBe(url)
-  await expect(page.getByText(/Aufgabe 1-\d+/)).toHaveText(task ?? '')
+  await expect(page.getByText(/Aufgabe [a-z]+\.1-\d+/)).toHaveText(task ?? '')
 })
 
 test('Einstellungen werden gespeichert und wirken in der Aufgabe', async ({ page }) => {

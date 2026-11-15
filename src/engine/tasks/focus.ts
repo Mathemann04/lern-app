@@ -1,15 +1,20 @@
 import { allNodes, derive } from '../derive/derive.ts'
 import { errorRule, wrongAnswers } from '../derive/errorRules.ts'
 import { deriveImplicit, implicitWrongAnswers } from '../derive/implicit.ts'
+import type { RuleId } from '../derive/rules.ts'
 import type { Equation, Expr } from '../expr/types.ts'
+import { planGuidedTask } from '../guided/plan.ts'
 import type { Rng } from '../random/rng.ts'
 import { type DerivativeTask, generateDerivativeTask } from './derivativeTerms.ts'
-import { type Level, MAX_SEED, type TaskRef } from './taskNumber.ts'
+import { type DerivBlock, derivativeMains } from './derivativeRecipes.ts'
+import { type Level, MAX_SEED, type TaskRef, blockSeed } from './taskNumber.ts'
 
 // Gezieltes Üben: Aufgaben, in denen ein bestimmter typischer Fehler passieren kann.
 // „Kann passieren" heißt: Die Fehlerregel liefert bei dieser Aufgabe ein eigenes falsches
 // Ergebnis, das sich von der Lösung und den anderen typischen Fehlern unterscheidet.
-// Dann zeigt der geführte Modus es sicher als Antwort (siehe focus im Schrittplaner).
+// Dann zeigt der geführte Modus es meist als Antwort (siehe focus im Schrittplaner); findTaskWithError sieht zur
+// Sicherheit im Schrittplan nach, denn ein Schritt vergleicht an seinen eigenen Stellen (bei x^{arctan x} ist arcsin
+// statt arctan im Schritt nur zwischen 0 und 1 definiert und fällt dort weg).
 
 export function errorPossible(expr: Expr, errorId: string): boolean {
   return check(expr, errorId) === 'possible'
@@ -17,7 +22,11 @@ export function errorPossible(expr: Expr, errorId: string): boolean {
 
 // 'rule-missing': schnelle Vorprüfung gescheitert, die Regel des Fehlers kommt nicht vor
 function checkTask(task: DerivativeTask, errorId: string): 'possible' | 'impossible' | 'rule-missing' {
-  return task.kind === 'implicit' ? checkImplicit(task.equation, errorId) : check(task.expr, errorId)
+  if (task.kind === 'implicit') return checkImplicit(task.equation, errorId)
+  if (task.kind === 'function') return check(task.expr, errorId)
+  // zweite Ableitung: der Fehler beim ersten oder beim zweiten Ableiten
+  const first = check(task.expr, errorId)
+  return first === 'possible' ? first : check(derive(task.expr).result, errorId)
 }
 
 // Implizit: Der Fehler erscheint beim Ableiten beider Seiten als Antwort
@@ -35,23 +44,55 @@ function check(expr: Expr, errorId: string): 'possible' | 'impossible' | 'rule-m
   return wrongAnswers(expr, root).some((w) => w.errorRule.id === errorId) ? 'possible' : 'impossible'
 }
 
-// Je Stufe viele Aufgaben würfeln (Ableiten ist schnell), aber nur wenige genau prüfen
-// (alle falschen Ergebnisse ausrechnen dauert einige Millisekunden). So finden sich auch
-// seltene Fehler wie beim Areakosinus, ohne dass die Suche spürbar dauert.
-const TRIES_PER_LEVEL = 400
+// Je Stufe viele Aufgaben würfeln, aber nur wenige genau prüfen (alle falschen Ergebnisse ausrechnen dauert einige
+// Millisekunden). Seit M13 Schritt 4a-1 Aufgaben mit Baustein: der Baustein, zu dem die Regel des Fehlers gehört (bei
+// Faktor, Summe und Konstante irgendeiner); so finden sich auch seltene Fehler wie beim Areakosinus schnell.
+const TRIES_PER_LEVEL = 150
 const CHECKS_PER_LEVEL = 40
+
+const BLOCK_OF_RULE: Partial<Record<RuleId, DerivBlock>> = {
+  power: 'potenzen',
+  rewrite: 'potenzen',
+  exp: 'exp',
+  expBase: 'exp',
+  ln: 'log',
+  logBase: 'log',
+  sin: 'winkel',
+  cos: 'winkel',
+  tan: 'winkel',
+  arcsin: 'arkus',
+  arccos: 'arkus',
+  arctan: 'arkus',
+  sinh: 'hyperbel',
+  cosh: 'hyperbel',
+  tanh: 'hyperbel',
+  arsinh: 'hyperbel',
+  arcosh: 'hyperbel',
+  artanh: 'hyperbel',
+  product: 'produkt',
+  quotient: 'quotient',
+  chain: 'kette',
+  logarithmic: 'logarithmisch',
+  dependent: 'implizit',
+}
 
 // Sucht eine passende Aufgabe, zuerst in der ersten der genannten Stufen
 export function findTaskWithError(errorId: string, levels: readonly Level[], rng: Rng): TaskRef | null {
+  const rule = errorRule(errorId).rule
+  // implizite Fehler an Regeln wie Produkt oder Konstante gibt es nur beim impliziten Ableiten
+  const own = errorId.startsWith('implicit-') ? 'implizit' : BLOCK_OF_RULE[rule]
   for (const level of levels) {
+    const mains = own ? [own] : derivativeMains(level)
     let checks = 0
     for (let i = 0; i < TRIES_PER_LEVEL && checks < CHECKS_PER_LEVEL; i++) {
-      const ref = { level, seed: rng.int(1, MAX_SEED) }
+      const ref = { level, seed: blockSeed(rng.pick(mains), rng.int(1, MAX_SEED)) }
       const { task } = generateDerivativeTask(ref)
       const result = checkTask(task, errorId)
-      if (result === 'possible') return ref
-      if (result === 'impossible') checks++
+      if (result === 'possible' && shownInPlan(ref, errorId)) return ref
+      if (result !== 'rule-missing') checks++
     }
   }
   return null
 }
+
+const shownInPlan = (ref: TaskRef, errorId: string) => planGuidedTask(ref, errorId).steps.some((s) => s.choices.some((c) => c.errorRuleId === errorId))

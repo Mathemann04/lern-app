@@ -9,9 +9,11 @@ import { formOfLatex } from './variety.ts'
 
 // Form einer Aufgabe je Thema (Abwechslung beim Ziehen, tasks/variety.ts)
 
+// zweite Ableitung mit eigenem Vorsatz: f(x) = x³ zweimal ableiten ist eine andere Form als einmal
 export function derivativeForm(ref: TaskRef): string {
   const { task } = generateDerivativeTask(ref)
-  return formOfLatex(task.kind === 'function' ? toLatex(task.expr) : equationToLatex(task.equation))
+  if (task.kind === 'implicit') return formOfLatex(equationToLatex(task.equation))
+  return `${task.kind === 'second' ? "f'': " : ''}${formOfLatex(toLatex(task.expr))}`
 }
 
 // Partialbrüche sehen aus wie ein Bruch zum Kürzen, sind aber eine eigene Form

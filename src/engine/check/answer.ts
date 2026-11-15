@@ -32,6 +32,8 @@ export type FunctionAnswerContext = {
   readonly derivation: Derivation
   readonly wrongAnswers: readonly WrongAnswer[]
   readonly points: readonly Env[]
+  // zweite Ableitung (M13 Schritt 4a-1): die Funktion selbst; task ist dann ihre erste Ableitung
+  readonly original?: Expr
 }
 
 export type ImplicitAnswerContext = {
@@ -57,6 +59,8 @@ export type Verdict =
   | { readonly kind: 'knownError'; readonly answer: Expr; readonly wrong: WrongAnswer }
   // die Funktion selbst statt ihrer Ableitung
   | { readonly kind: 'functionItself'; readonly answer: Expr }
+  // zweite Ableitung gesucht, aber erst die erste eingegeben
+  | { readonly kind: 'firstDerivative'; readonly answer: Expr }
   // richtig bis auf das Vorzeichen bzw. einen Zahlenfaktor
   | { readonly kind: 'wrongSign'; readonly answer: Expr }
   | { readonly kind: 'wrongFactor'; readonly answer: Expr }
@@ -84,6 +88,11 @@ export function prepareAnswerCheck(task: Expr): FunctionAnswerContext {
     wrongAnswers: wrongAnswers(task, derivation),
     points: samplePoints([task, derivation.result], createRng(`prüfen:${key(task)}`), POINT_COUNT),
   }
+}
+
+// Zweite Ableitung: geprüft wird die Ableitung von f'; typische Fehler sind die beim Ableiten von f'
+export function prepareSecondCheck(f: Expr): FunctionAnswerContext {
+  return { ...prepareAnswerCheck(derive(f).result), original: f }
 }
 
 export function prepareImplicitCheck(equation: Equation): ImplicitAnswerContext {
@@ -240,6 +249,12 @@ function checkFunction(context: FunctionAnswerContext, answer: Expr): Verdict {
   // verglichen wird mit Wurzeln statt Hochzahlen wie x^{\frac{1}{3}}; angezeigt bleibt die Eingabe
   const typed = oddPowersAsRoots(answer)
   if (sameFunction(correct, typed, points)) return { kind: 'correct', answer }
+  // zweite Ableitung: f' oder f eingetippt sagt mehr als ein typischer Fehler beim Ableiten von f', der zufällig dasselbe
+  // ergibt (bei cos x + sin x wäre f' sonst „Vorzeichen beim Sinus falsch“)
+  if (context.original) {
+    if (sameFunction(task, typed, points)) return { kind: 'firstDerivative', answer }
+    if (sameFunction(context.original, typed, points)) return { kind: 'functionItself', answer }
+  }
   for (const wrong of context.wrongAnswers) {
     if (sameFunction(wrong.result, typed, points, MIN_COMPARED_ERROR)) return { kind: 'knownError', answer, wrong }
   }

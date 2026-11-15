@@ -1,4 +1,5 @@
-import { type Block, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
+import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -108,6 +109,9 @@ export type Course = {
   // Engine erzeugt, z. B. rearrangeCombos.ts). Eine Auswahl lässt sich üben, wenn eine dieser Mengen ganz angekreuzt ist;
   // die Seite heißt dann „Seite einer Tätigkeit" (ActivityScreen.tsx)
   readonly blockCombos?: Readonly<Partial<Record<Level, readonly (readonly string[])[]>>>
+  // Knopf „nur“ wirkt nur in der eigenen Gruppe (Tätigkeiten, bei denen eine Aufgabe aus jeder Gruppe Bausteine braucht, wie
+  // Ableiten mit Funktionen und Regeln, M13 Schritt 4a-1): „nur Kettenregel“ lässt die Funktionen, wie sie sind
+  readonly onlyInGroup?: boolean
   // eigene Farbe (sonst die des Gebiets), z. B. bei den Mathe-Tätigkeiten
   readonly tone?: Tone
 }
@@ -236,36 +240,44 @@ export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id)
 // die Seite „Fragen durchsehen"
 export const GALLERY_COURSES: readonly string[] = [DERIVATIVES, FRACTIONS, REARRANGE, ATOMBAU, GLEICHUNGEN, STOFFMENGE, LOESUNGEN, IONEN, MOLEKUELE, ZMK, METALLE, ELEKTRONEN, PSE, TRENDS, MWG, ENERGIE]
 
+// Ableiten (seit M13 Schritt 4a-1 mit Bausteinen): Die Stufe sagt nur, wie viele Regeln ineinander stecken; was drankommt,
+// sagen die angekreuzten Funktionen und Regeln (engine/tasks/derivativeRecipes.ts). Alte Nummern („3-4711“) bauen weiter
+// ihre Aufgabe von früher.
 const derivativeLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Potenz-, Faktor- und Summenregel',
-    examples: [String.raw`4x^3 - \frac{2}{x} + \sqrt{x}`],
+    name: 'Einstieg',
+    title: 'Einstieg – eine Funktion, eine Regel',
+    examples: [String.raw`4x^3 - \frac{2}{x} + \sqrt{x}`, String.raw`e^{3x - 1}`, String.raw`x\ln x`, String.raw`x^2 + y^2 = 25`],
   },
   {
     level: 2,
     available: true,
-    title: 'Mit e-Funktion, ln, sin und cos',
-    examples: [String.raw`x^2 e^x`, String.raw`\sin(3x)`],
+    name: 'Grundlagen',
+    title: 'Grundlagen – eine Regel, mehrere Funktionen',
+    examples: [String.raw`x^2 e^x`, String.raw`\ln(x^2 + 1)`, String.raw`\frac{\sin x}{x^2}`, String.raw`(\ln x)^2`],
   },
   {
     level: 3,
     available: true,
-    title: 'Zwei Regeln kombiniert',
-    examples: [String.raw`e^{x^2} \cos x`, String.raw`\frac{\ln x}{x^2}`],
+    name: 'Kombiniert',
+    title: 'Kombiniert – zwei Regeln ineinander',
+    examples: [String.raw`x^2 e^{-3x}`, String.raw`\sin\left(e^{2x}\right)`, String.raw`\frac{x}{\sqrt{x^2 + 1}}`],
   },
   {
     level: 4,
     available: true,
-    title: 'Uni-Niveau: mehrere Regeln verschachtelt',
-    examples: [String.raw`\frac{x^2 e^{-3x}}{\sqrt{1+x^2}}`, String.raw`\ln\left(\frac{x^2+1}{x-1}\right)`],
+    name: 'Klausur',
+    title: 'Klausur – drei Regeln ineinander',
+    examples: [String.raw`\arctan\left(\sqrt{e^{2x} + 1}\right)`, String.raw`\frac{x^2 e^{-3x}}{\sqrt{x^2 + 1}}`],
   },
   {
     level: 5,
     available: true,
-    title: 'Profi: logarithmisch, implizit, Umkehr- und Hyperbelfunktionen',
-    examples: [String.raw`x^{\sin x}`, String.raw`x^2 + y^2 = 25`, String.raw`\arcsin(2x)`, String.raw`\cosh(x^2)`],
+    name: 'Profi',
+    title: 'Profi – vier Regeln ineinander',
+    examples: [String.raw`x\ln\left(\sin\left(e^{2x}\right) + 2\right)`, String.raw`x^{\sin\left(\sqrt{x^2 + 1}\right)}`],
   },
 ]
 
@@ -1065,13 +1077,16 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: DERIVATIVES,
             title: 'Ableiten',
-            description: 'Fünf Stufen, von der Potenzregel bis zum impliziten Ableiten',
+            description: 'Funktionen und Regeln ankreuzen: von Potenzen bis zu Hyperbelfunktionen, Produkt-, Quotienten- und Kettenregel, logarithmisch und implizit ableiten, zweite Ableitung',
             icon: 'slope',
             tone: 'violet',
             cards: 'ableitungen',
             levels: derivativeLevels,
             free: true,
             focus: true,
+            parts: blockParts(DERIVATIVE_BLOCKS, DERIVATIVE_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(DERIVATIVE_PLAYABLE_COMBOS),
+            onlyInGroup: true,
           },
         ],
       },

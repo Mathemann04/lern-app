@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2 und 3a bis 3c fertig (15.11.2026), als Nächstes Schritt 4a.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c und 4a-1 fertig (15.11.2026), als Nächstes Schritt 4a-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -293,7 +293,11 @@ Pull Request.
      mit der Tastatur der Grenzwerte eintippen. Das erneute Einsetzen nach einem Ableiten ist keine eigene Frage (die
      nächste Frage verriete die Antwort); die Frage zum nächsten Ableiten nennt die Form.
 4. **„Ableiten“ mit Bausteinen und nachgeschärft** (M6 Schritt 7 vorgezogen)
-   - **4a:** Bausteine und Gruppen, Fallen, bessere falsche Antworten, Stufen neu verteilt.
+   - **4a** (geteilt am 15.11.2026, weil der Schritt sehr groß ist):
+     - **4a-1:** Bausteine in zwei Gruppen, Stufen neu verteilt, zweite Ableitung, bessere falsche Antworten bei der
+       Regelwahl. **Fertig** (15.11.2026), Einzelheiten unten unter „Ableiten mit Bausteinen: so gebaut“.
+     - **4a-2:** Fallen wie in der Klausur (Konstanten, $x^{e}$, $\sin(x^2)$ neben $\sin^2 x$, $\tan' = 1 + \tan^2$, vorher
+       umformen) und bessere falsche Antworten in den Rechenschritten (jede aus einem typischen Fehler an genau dieser Stelle).
    - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.
 5. **Tätigkeit „Funktionen“**
    - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
@@ -337,6 +341,30 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   $e^{\ldots}$ am Ende vergessen; Basis und Exponent vertauscht; Wachstum falsch verglichen; $\frac{\infty}{\infty} = 1$;
   Nenner statt Zähler gleich 0 gesetzt; Vorzeichen beim Auflösen nach dem Parameter. Dazu die Fehler aus „Ableiten“ beim
   Ableiten von Zähler und Nenner.
+
+## Ableiten mit Bausteinen: so gebaut (Schritt 4a-1)
+
+- **Bausteine** in zwei Gruppen: Funktionen (Potenzen und Wurzeln, e-Funktion, Logarithmus, Winkelfunktionen,
+  Umkehrfunktionen, Hyperbelfunktionen mit den Areafunktionen) und Regeln (Produkt, Quotient, Kette, logarithmisch,
+  implizit, zweite Ableitung). Lineare Terme, Faktoren und Summen sind Handwerkszeug und kein eigener Baustein. Eine
+  Aufgabe kommt nur dran, wenn alle ihre Bausteine angekreuzt sind; „nur“ wirkt in der eigenen Gruppe.
+- **Stufen** nach Verschachtelung (wie viele der Regeln Produkt, Quotient, Kette und logarithmisch ineinander stecken):
+  1 eine Funktion und höchstens eine Regel, in einer Kette innen nur ein linearer Term ($e^{3x - 1}$, $x \ln x$,
+  $x^2 + y^2 = 25$); 2 mehrere Funktionen, Tiefe höchstens 1 ($x^2 e^x$, $\ln(x^2 + 1)$); 3 Tiefe 2
+  ($\sin\left(e^{2x}\right)$); 4 Tiefe 3 wie „bis dreifach verkettet“ in der Klausur; 5 Tiefe 4. Jeder Baustein hat in
+  jeder Stufe Aufgaben.
+- **Baupläne** (reine Daten): je Stufe, welche Funktionen an welcher Stelle stehen und welche Regeln sie verbinden; daraus
+  alle Belegungen mit Funktionen. Die Engine baut die Aufgabe, liest Bausteine und Tiefe am eigenen Rechenweg ab und baut
+  neu, wenn etwas nicht passt, die Aufgabe zu lang ist oder sich zu fast nichts vereinfacht. Verkettungen, die sich
+  aufheben oder in den Unterlagen nicht vorkommen ($e^{\ln \ldots}$, $\sin(\arcsin \ldots)$, $\sin(\cosh x)$), gibt es nicht.
+- **Ziehen:** erst ein angekreuzter Baustein (logarithmisch, implizit und die zweite Ableitung halb so oft), dann ein
+  Bauplan mit ihm. Nummern mit Baustein wie „kette.3-4711“; alte Nummern bauen ihre alte Aufgabe.
+- **Geführt:** bei der Regelwahl falsche Antworten aus typischen Verwechslungen an dieser Stelle (äußere Regel allein,
+  Potenzregel bei $e^{\ldots}$, Faktorregel bei Produkt und Bruch, Kettenregel beim Produkt). Zweite Ableitung in zwei
+  Schritten: erst $f'$, dann $f''$; frei mit dem Hinweis „Das ist erst die erste Ableitung“.
+- **Tests:** jede Belegung jedes Bauplans zweimal gebaut und gegen einen Differenzenquotienten geprüft (implizit an
+  Punkten der Kurve), je Stufe und Hauptbaustein mindestens 100 Formen unter 200 Aufgaben, keine öfter als 3 %, geführt und
+  frei; im Browser die Seite mit beiden Gruppen, „nur“, der gesperrte Knopf und die zweite Ableitung.
 
 ## Bekannte Risiken
 

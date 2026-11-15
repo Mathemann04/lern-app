@@ -1542,6 +1542,43 @@ Neue Entscheidungen unten anfügen.
   unter 200 Aufgaben und keine über 5 % (gemessen 73 bis 104 Formen, höchstens 4,5 %) statt 100 und 3 % aus PLAN-M2b.
   Eine falsche Antwort mit anderem Vorsatz hat immer dieselbe Zahl (also eine andere Größe), nie dieselbe Größe anders
   geschrieben. Erklärungen von Denkfehlern verraten nie die Antwort einer Frage, in der sie vorkommen (Fund der Prüfung).
+- 15.11.2026: M13 Schritt 4a geteilt (wie Schritt 3): 4a-1 Bausteine, Gruppen und Stufen nach Verschachtelung, dazu die
+  bessere Regelwahl (der Befund der Durchsicht vom 14.11.2026, Summen- und Quotientenregel bei $(\ln x)^2$); 4a-2 Fallen
+  und bessere falsche Antworten in den Rechenschritten. Entscheidungen in 4a-1:
+  - **Bausteine** wie im Plan M6, die Gruppe „Schreibweise“ (andere Variable wie $t$, Buchstaben als feste Größen) kommt
+    später (sie steht nicht in der Liste von M13 und braucht Eingabe und Tastatur für $t$, $\omega$, $\varphi$).
+    Areafunktionen gehören zu den Hyperbelfunktionen, „Umkehrfunktionen“ sind arcsin, arccos, arctan (Id `arkus`; `umkehr`
+    bleibt frei für die Tätigkeit „Funktionen“). Ids wie beim Umstellen, wo es derselbe Stoff ist.
+  - **Zwei Gruppen:** Eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine. „nur“ wirkt in der eigenen Gruppe
+    („nur Kettenregel“ lässt die Funktionen, wie sie sind), sonst bliebe nach jedem „nur“ nichts übrig.
+  - **Stufen** zählen die Tiefe: wie viele der Regeln Produkt, Quotient, Kette und logarithmisch ineinander stecken (Stufe 3
+    Tiefe 2, Stufe 4 Tiefe 3 wie „bis dreifach verkettet“ in der Klausur, Stufe 5 Tiefe 4). Stufe 1 und 2 haben Tiefe
+    höchstens 1; Stufe 1 nur eine Funktion, eine Regel und in einer Kette innen nur ein linearer Term. Die Engine liest Tiefe
+    und Bausteine am Rechenweg ab; passt eine gebaute Aufgabe nicht zum Bauplan, wird neu gebaut. So gibt es jetzt schon in
+    Stufe 1 Arkus- und Hyperbelfunktionen, $x^x$, $x^2 + y^2 = 25$ und zweite Ableitungen.
+  - **Ziehen:** erst ein angekreuzter Baustein, logarithmisch, implizit und die zweite Ableitung halb so oft (sonst wären mit
+    allen Bausteinen fast die Hälfte der Aufgaben in Stufe 1 solche), dann ein Bauplan, in dem er vorkommt.
+  - **Alte Nummern** („3-4711“) bauen weiter ihre alte Aufgabe; neue Aufgaben haben Nummern mit Baustein („kette.3-4711“).
+    Die Lernkarten behalten ihre Stufen (sie ordnen den Ordner), auch wenn die Regeln jetzt früher vorkommen.
+  - **Natürliche Aufgaben:** Verkettungen, die in Unterlagen nicht vorkommen oder sich zu fast nichts vereinfachen, sind
+    verboten ($e^{\ln \ldots}$, $\sin(\arcsin \ldots)$, $e^{\sinh x}$, $\sin(\cosh x)$, $\arctan(\sinh x)$, $\cosh(\ln x)$),
+    ebenso Winkelfunktionen von schnell wachsenden Termen ($\sin(e^{x^2})$, $\sin((3x - 8)^5)$). Jede Aufgabe ist nahe 0
+    definiert und rechenbar; beim Bauen prüft ein Differenzenquotient die Ableitung der Engine.
+  - **Regelwahl:** Falsche Antworten sind Verwechslungen an genau dieser Stelle: bei einer Kette die Regel der äußeren
+    Funktion allein (bei $(\ln x)^2$ die Potenzregel mit $(x^2)' = 2x$), bei $e^{\ldots}$ die Potenzregel, Regeln, die erst
+    später drankommen, bei Produkt und Bruch die Faktorregel, beim Produkt die Kettenregel. Regeln, die gar nicht vorkommen,
+    nur noch, wenn sonst weniger als drei Antworten blieben.
+  - **Zweite Ableitung:** zwei Schritte (erst $f'$, dann $f''$ aus $f'$), frei mit dem Hinweis „Das ist erst die erste
+    Ableitung“. In Stufe 1 nur Funktionen, deren erste Ableitung keine neue Regel braucht (Potenzen, e-Funktion, sin, cos,
+    sinh, cosh).
+  - **Schneller:** Typische Fehler rechnen nur den Weg zur Fehlerstelle neu und vergleichen Wertelisten; die tiefen
+    Aufgaben brauchen so etwa halb so lange. Bleibt ein Schritt ohne falsche Antwort, weil die Werte an den üblichen Stellen
+    riesig werden, vergleicht die Engine an Stellen nahe 0.
+  - **Nach der unabhängigen Prüfung:** Innen in einer Kette steht nie $x + b$ (innere Ableitung 1: Die äußere Regel allein
+    wäre schon richtig), dafür auch $3 - 2x$; bei der Regelwahl gilt die äußere Regel allein dann nicht als falsch. Nie
+    zweimal dieselbe Funktion im Produkt ($\tanh x \cdot \tanh x$ ginge auch mit der Kettenregel). Bei der zweiten Ableitung
+    erkennt der freie Modus $f'$ und $f$ vor den typischen Fehlern. Spätere Regeln nennen nur Teile, die in der Aufgabe
+    stehen. Gezieltes Üben nimmt nur Aufgaben, deren Schrittplan den Fehler wirklich zeigt.
 - 15.11.2026: M11 Schritt 1b in drei Teile geteilt (zu groß für eine Sitzung, Plan erlaubt das Teilen): 1b-1 schräge
   Lager, Seile, Winkel und Rahmen in Stufe 4; 1b-2 freier Modus, Stufe 5, „Typischen Fehler zeigen“, Ziffern-Tipp; 1b-3
   Spielwiese. Stufe 4 rechnet mit Kommazahlen (eigene Engine `mech/planar.ts` und `mech/frameTasks.ts`, Stufen 1 bis 3

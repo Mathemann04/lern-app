@@ -27,7 +27,7 @@ export function PartPicker({ course, level, settings, selectAll = false }: Props
   const grouped = parts.some((part) => part.group !== undefined)
   const row = (part: CoursePart) => (
     <li key={part.id}>
-      <PartRow course={course} part={part} level={level} checked={isPartChecked(course, part.id, settings)} only={grouped} />
+      <PartRow course={course} part={part} level={level} checked={isPartChecked(course, part.id, settings)} only={grouped} skipped={settings.skipParts[course.id] ?? []} />
     </li>
   )
   return (
@@ -60,9 +60,9 @@ export function PartPicker({ course, level, settings, selectAll = false }: Props
   )
 }
 
-type RowProps = { course: Course; part: CoursePart; level: Level; checked: boolean; only: boolean }
+type RowProps = { course: Course; part: CoursePart; level: Level; checked: boolean; only: boolean; skipped: readonly string[] }
 
-function PartRow({ course, part, level, checked, only }: RowProps) {
+function PartRow({ course, part, level, checked, only, skipped }: RowProps) {
   const id = useId()
   const inLevel = part.levels.includes(level)
   const note = inLevel ? null : partNote(course.id, part, level)
@@ -87,8 +87,12 @@ function PartRow({ course, part, level, checked, only }: RowProps) {
     </label>
   )
   if (!only) return label
-  // „nur": nur diesen Baustein ankreuzen (ein Thema gezielt üben)
-  const others = (course.parts ?? []).filter((p) => p.id !== part.id).map((p) => p.id)
+  // „nur": nur diesen Baustein ankreuzen (ein Thema gezielt üben); mit onlyInGroup nur in seiner Gruppe, die anderen Gruppen
+  // bleiben, wie sie sind
+  const all = course.parts ?? []
+  const others = course.onlyInGroup
+    ? [...skipped.filter((id) => all.find((p) => p.id === id)?.group !== part.group), ...all.filter((p) => p.group === part.group && p.id !== part.id).map((p) => p.id)]
+    : all.filter((p) => p.id !== part.id).map((p) => p.id)
   return (
     <div className="flex items-center gap-1">
       {label}

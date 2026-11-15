@@ -20,7 +20,8 @@ const engine = chemCourseEngine(COURSE)
 const skip = (page: Page) => page.getByRole('link', { name: 'Überspringen' })
 const notice = (page: Page) => page.getByRole('status').filter({ hasText: 'Aufgabe übersprungen' })
 const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as unknown, key)
-const seedOf = (url: string) => Number(/\/\d-(\d+)(?:\?.*)?$/.exec(url)![1])
+// auch Nummern mit Baustein wie „kette.2-4711“ (seit M13 Schritt 4a-1)
+const seedOf = (url: string) => Number(/\/(?:[a-z]+\.)?\d-(\d+)(?:\?.*)?$/.exec(url)![1])
 const questionNo = (seed: number) => Math.floor((seed - 500_000) / VARIANTS)
 
 // Eine Wissensfrage der Grundlagen mit einer einzigen Auswahl-Frage (kein Ankreuzen, Zuordnen, Ordnen), in jeder Fassung
@@ -42,7 +43,7 @@ test('Mathe geführt und frei: Überspringen zeigt die nächste Aufgabe, zählt 
   // eine falsche Antwort ist ein Fehler, das Überspringen selbst nicht
   await expect(skip(page)).toHaveAttribute('href', '#/ueben/ableiten/2')
   await skip(page).click()
-  await expect(page).toHaveURL(/#\/ueben\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/ueben\/ableiten\/[a-z]+\.2-\d+$/)
   expect(seedOf(page.url())).not.toBe(4)
   await expect(notice(page)).toBeVisible()
   await expect(page.locator('#question')).toBeVisible()
@@ -56,7 +57,7 @@ test('Mathe geführt und frei: Überspringen zeigt die nächste Aufgabe, zählt 
   await page.goto('./#/frei/ableiten/2-4')
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   await skip(page).click()
-  await expect(page).toHaveURL(/#\/frei\/ableiten\/2-\d+$/)
+  await expect(page).toHaveURL(/#\/frei\/ableiten\/[a-z]+\.2-\d+$/)
   await expect(notice(page)).toBeVisible()
   await expect(page.locator('math-field[data-ready]')).toBeVisible()
   expect(errors).toEqual([])

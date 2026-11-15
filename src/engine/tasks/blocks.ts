@@ -40,6 +40,9 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-lager', title: 'Lager' },
   // Lagerkräfte, Stufe 4 (M11 Schritt 1b-1)
   { id: 'tm-tragwerk', title: 'Tragwerke' },
+  // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
+  { id: 'abl-funktionen', title: 'Funktionen' },
+  { id: 'abl-regeln', title: 'Regeln' },
   // Physik, Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a)
   { id: 'phys-einheiten', title: 'Einheiten' },
 ]
@@ -141,6 +144,25 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   4: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
   5: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
 }
+
+// Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
+// wie beim Umstellen, wo es derselbe Stoff ist (potenzen, exp, log, winkel, hyperbel); Faktor- und Summenregel sind kein
+// Baustein, sondern Handwerkszeug, lineare Terme wie 3x − 1 auch. Welche Mengen zusammen vorkommen, steht in
+// derivativeRecipes.ts (DERIVATIVE_PLAYABLE_COMBOS).
+export const DERIVATIVE_BLOCKS: readonly Block[] = [
+  { id: 'potenzen', title: 'Potenzen und Wurzeln', note: 'auch 1 durch x hoch n und Polynome', group: 'abl-funktionen' },
+  { id: 'exp', title: 'e-Funktion', note: 'auch andere Basen wie 2 hoch x', group: 'abl-funktionen' },
+  { id: 'log', title: 'Logarithmus', note: 'ln und Logarithmen zu anderen Basen', group: 'abl-funktionen' },
+  { id: 'winkel', title: 'Winkelfunktionen', note: 'sin, cos, tan', group: 'abl-funktionen' },
+  { id: 'arkus', title: 'Umkehrfunktionen', note: 'arcsin, arccos, arctan', group: 'abl-funktionen' },
+  { id: 'hyperbel', title: 'Hyperbelfunktionen', note: 'sinh, cosh, tanh und ihre Umkehrfunktionen', group: 'abl-funktionen' },
+  { id: 'produkt', title: 'Produktregel', group: 'abl-regeln' },
+  { id: 'quotient', title: 'Quotientenregel', group: 'abl-regeln' },
+  { id: 'kette', title: 'Kettenregel', note: 'auch mit linearer innerer Funktion wie bei sin(3x)', group: 'abl-regeln' },
+  { id: 'logarithmisch', title: 'Logarithmisch ableiten', note: 'x in Basis und Hochzahl, wie x hoch x', group: 'abl-regeln' },
+  { id: 'implizit', title: 'Implizit ableiten', note: 'Kurven als Gleichung in x und y', group: 'abl-regeln' },
+  { id: 'zweite', title: 'Zweite Ableitung', group: 'abl-regeln' },
+]
 
 // Feste Nummer je Baustein für Aufgabennummern mit Baustein wie „exp.1-4711" (M6 Schritt 4, taskNumber.ts). Gilt für alle
 // Tätigkeiten (dieselbe Id heißt überall derselbe Baustein); nie ändern, neue Bausteine bekommen die nächste freie Nummer.
@@ -266,8 +288,17 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   einzelmoment: 46,
   streckenlast: 47,
   einspannung: 48,
-  // M11 Schritt 1b-1 (ab Stufe 4): „schraeglager.4-4711“ usw.
-  schraeglager: 49,
-  seil: 50,
-  rahmen: 51,
+  // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): neue Bausteine; Potenzen, e-Funktion, Logarithmus, Winkel- und
+  // Hyperbelfunktionen haben ihre Nummer vom Umstellen („kette.3-4711“, „exp.1-4711“)
+  arkus: 49,
+  produkt: 50,
+  quotient: 51,
+  kette: 52,
+  logarithmisch: 53,
+  implizit: 54,
+  zweite: 55,
+  // M11 Schritt 1b-1 (ab Stufe 4): „schraeglager.4-4711“ usw. (49 bis 55 hatte schon M13 Schritt 4a-1)
+  schraeglager: 56,
+  seil: 57,
+  rahmen: 58,
 }

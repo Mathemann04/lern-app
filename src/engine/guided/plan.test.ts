@@ -14,7 +14,7 @@ import { createRng } from '../random/rng.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import { numericImplicitDerivative } from '../check/curve.ts'
 import { implicitCurvePoints } from '../derive/implicit.ts'
-import { planForExpression, planGuidedTask, planImplicit } from './plan.ts'
+import { planForExpression, planGuidedTask, planImplicit, planSecond } from './plan.ts'
 import type { GuidedStep, GuidedTask } from './types.ts'
 
 const correctChoice = (step: GuidedStep) => step.choices.find((c) => c.correct)!
@@ -163,6 +163,81 @@ describe('Regelwahl: gleichwertige Wege gelten nie als falsch', () => {
   })
 })
 
+// Befund der Durchsicht vom 14.11.2026: Bei (ln x)² standen Summen- und Quotientenregel zur Wahl, die dort niemand nimmt
+describe('Regelwahl: typische Verwechslungen statt beliebiger Regeln (M13 Schritt 4a-1)', () => {
+  const ruleChoices = (f: Expr) => planForExpression(f, { level: 2, seed: 1 }).steps[0].choices
+
+  it('(ln x)²: Potenzregel allein, ohne innere Ableitung', () => {
+    const choices = ruleChoices(pow(ln(x), num(2)))
+    expect(choices.find((c) => c.correct)!.content).toBe('Kettenregel')
+    const power = choices.find((c) => c.content === 'Potenzregel')!
+    expect(power.caption).toBe("$\\left(x^{2}\\right)' = 2x$")
+    expect(power.whyWrong!.detailed).toContain('innere Ableitung')
+    expect(choices.map((c) => c.content)).not.toContain('Summenregel')
+  })
+
+  it('e^{x²}: Regel der e-Funktion allein und die Potenzregel', () => {
+    const choices = ruleChoices(exp(pow(x, num(2))))
+    expect(choices.map((c) => c.content).sort()).toEqual(['Kettenregel', 'Potenzregel', 'Regel für $e^{x}$'])
+    expect(choices.find((c) => c.content === 'Potenzregel')!.whyWrong!.short).toContain('Hochzahl')
+  })
+
+  it('x² e^{3x}: die Kettenregel kommt erst später, die Faktorregel passt nicht', () => {
+    const choices = ruleChoices(mul(pow(x, num(2)), exp(mul(num(3), x))))
+    expect(choices.find((c) => c.correct)!.content).toBe('Produktregel')
+    expect(choices.find((c) => c.content === 'Kettenregel')!.whyWrong!.detailed).toContain('erst später: für $e^{3x}$')
+    expect(choices.find((c) => c.content === 'Faktorregel')!.whyWrong!.detailed).toContain('feste Zahlen')
+  })
+
+  it('x² sin x: Faktorregel und Kettenregel als Verwechslung', () => {
+    const choices = ruleChoices(mul(pow(x, num(2)), sin(x)))
+    expect(choices.map((c) => c.content).sort()).toEqual(['Faktorregel', 'Kettenregel', 'Produktregel'])
+    expect(choices.find((c) => c.content === 'Kettenregel')!.whyWrong!.detailed).toContain('nur malgenommen')
+  })
+
+  // Befunde der Durchsicht von Schritt 4a-1: nie eine Regel als falsch, die hier auch zum Ergebnis führt
+  it('cos(x + 2) und (x − 9)²: bei innerer Ableitung 1 ist die äußere Regel allein nicht falsch', () => {
+    for (const f of [fn('cos', add(x, num(2))), pow(add(x, num(-9)), num(2))]) {
+      const choices = ruleChoices(f)
+      expect(choices.find((c) => c.correct)!.content).toBe('Kettenregel')
+      expect(choices.filter((c) => !c.correct).map((c) => c.rule)).not.toContain(f.kind === 'pow' ? 'power' : 'cos')
+      expect(choices.filter((c) => !c.correct).length).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  it('tanh x · tanh x: die Kettenregel (tanh² x) ist nicht falsch', () => {
+    const choices = ruleChoices(mul(fn('tanh', x), fn('tanh', x)))
+    expect(choices.find((c) => c.correct)!.content).toBe('Produktregel')
+    expect(choices.map((c) => c.content)).not.toContain('Kettenregel')
+  })
+
+  it('(2x + 5)^{x + 2} · ln((x + 2)^4): spätere Regeln nur für Teile, die in der Aufgabe stehen', () => {
+    const f = mul(pow(add(mul(num(2), x), num(5)), add(x, num(2))), ln(pow(add(x, num(2)), num(4))))
+    for (const c of ruleChoices(f).filter((c) => !c.correct)) expect(c.whyWrong!.detailed).not.toContain('\\ln(2x + 5)')
+  })
+})
+
+describe('Zweite Ableitung (M13 Schritt 4a-1)', () => {
+  const plan = planSecond(mul(x, exp(mul(num(2), x))), { level: 3, seed: 1 })
+
+  it('fragt erst nach f\', dann nach f\'\'', () => {
+    expect(plan.steps.map((s) => s.title)).toEqual(['Erste Ableitung', 'Zweite Ableitung'])
+    expect(plan.answerLabel).toBe("f''(x)")
+    expect(plan.instruction).toBe('Bilde die zweite Ableitung')
+    expect(correctChoice(plan.steps[0]).content).toBe('$(2x + 1)e^{2x}$')
+    expect(plan.steps[0].established).toBe("f'(x) = (2x + 1)e^{2x}")
+    expect(plan.steps[1].question).toContain("$f'(x) = (2x + 1)e^{2x}$")
+    expect(plan.resultLatex).toBe("f''(x) = (4x + 4)e^{2x}")
+  })
+
+  it('hat in jedem Schritt typische Fehler als falsche Antworten', () => {
+    for (const step of plan.steps) {
+      expect(step.choices.filter((c) => !c.correct).length, step.title).toBeGreaterThanOrEqual(1)
+      for (const wrong of step.choices.filter((c) => !c.correct)) expect(wrong.errorRuleId, step.title).toBeTruthy()
+    }
+  })
+})
+
 describe('Stufe 4: gröberer Rechenweg', () => {
   it('fragt bei der Kettenregel nur die innere Ableitung einzeln ab', () => {
     const task = fn('tan', add(pow(x, num(2)), num(1)))
@@ -175,9 +250,11 @@ describe('Stufe 4: gröberer Rechenweg', () => {
     expect(ids).toContain('tan-sin-cos-swapped')
   })
 
-  it('bietet die Faktorregel an, wenn sonst keine falsche Regel bleibt', () => {
+  it('bietet beim Bruch Regeln an, die erst später drankommen, und die Faktorregel (M13 Schritt 4a-1)', () => {
     const plan = planForExpression(div(exp(pow(x, num(2))), add(x, num(3))), { level: 4, seed: 1 })
-    expect(plan.steps[0].choices.map((c) => c.content).sort()).toEqual(['Faktorregel', 'Quotientenregel'])
+    expect(plan.steps[0].choices.map((c) => c.content).sort()).toEqual(['Faktorregel', 'Kettenregel', 'Quotientenregel', 'Summenregel'])
+    const later = plan.steps[0].choices.find((c) => c.content === 'Kettenregel')!
+    expect(later.whyWrong!.detailed).toContain('erst später: für $e^{x^{2}}$')
   })
 
   it('verwendet in verschachtelten Schritten u nicht doppelt', () => {

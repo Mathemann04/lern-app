@@ -51,7 +51,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `anchor` und Richtung als Zug; Lasten `force`, `moment`, `line` auf waagrechten Teilen, `rope` = Gewicht über eine feste
   Rolle; Richtung `Direction` = Winkel θ ab der x-Achse und wie er gegeben ist, `AngleRef` 'h' oder 'v'; `component`
   liefert Vorzeichen und sin/cos; `solveFrame` mit Gauß, null bei Determinante 0; `dec` rundet mit Dezimalkomma).
-  `mech/frameTasks.ts`: sieben Bausteine `MECH_BLOCK_IDS` (neu `schraeglager`, `seil`, `rahmen`, Codes 49 bis 51, nur ab
+  `mech/frameTasks.ts`: sieben Bausteine `MECH_BLOCK_IDS` (neu `schraeglager`, `seil`, `rahmen`, Codes 56 bis 58, nur ab
   Stufe 4; Einspannung nie mit `schraeglager`), Formen `balken`, `winkel` (w1: Stiel mit Lager unten, Arm oben; w2: Arm auf
   zwei Lagern, Stiel oben), `rahmen`; Namen links A, rechts B. Gleichungen als Glieder `Term` (Hebelarm, Betrag, sin/cos;
   `unknownTerms`, `loadTerms`), falsche aus Fehlern, zuerst die dieser Aufgabe (höchstens zwei), dann allgemeine. Schritte

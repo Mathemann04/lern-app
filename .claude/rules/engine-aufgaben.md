@@ -182,3 +182,31 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     `NUMBER_EQUATION_SHARE` (25 %, nach Formeln und Logarithmen). Gezielt üben: `NUMBER_EQUATION_ERRORS` in
     `rearrangeFocus.ts`. Test `numberEquationTasks.test.ts` (Lösung gegen eine unabhängige numerische Suche aller Lösungen,
     Abwechslung je Stufe, geführt und frei, Ziehen)
+  - Ableiten mit Bausteinen (M13 Schritt 4a-1, vorher M6 Schritt 7): zwei Gruppen `abl-funktionen` (potenzen, exp, log,
+    winkel, arkus, hyperbel; Ids wie beim Umstellen, wo es derselbe Stoff ist) und `abl-regeln` (produkt, quotient, kette,
+    logarithmisch, implizit, zweite; Codes 49 bis 55 mit arkus) in `blocks.ts` (`DERIVATIVE_BLOCKS`). Lineare Terme, Faktor
+    und Summe sind Handwerkszeug. `tasks/derivativeRecipes.ts` (reine Daten, auch für `catalog.ts`): Baupläne `DERIV_RECIPES`
+    je Stufe mit Rollen (Funktion je Rolle, alle verschieden), Regeln, `plus` (Funktion, die immer dazukommt), `links`
+    (Rollen, die direkt ineinander stecken; dort verboten `CHAIN_FORBIDDEN`: e^{ln}, sin(arcsin), arcsin(sin), e^{sinh},
+    sinh(e^x), sin(cosh), cosh(sin), arctan(sinh), tanh(arctan), cosh(ln)) und `avoid` je Bauplan; `derivEntries` (alle
+    Belegungen), `DERIVATIVE_PLAYABLE_COMBOS`, `derivativePlan(main, level, s)` (eigener Zufall: Bauplan, in dem der
+    Hauptbaustein vorkommt, jeder gleich oft, dann Belegung), `derivativeMains`, `MAIN_WEIGHT` (logarithmisch, implizit,
+    zweite halb so oft). Stufe = Tiefe (Regeln Produkt, Quotient, Kette, logarithmisch ineinander): 1 höchstens 1 mit einer
+    Funktion, einer Regel und linearem Innerem, 2 sonst höchstens 1, 3 Tiefe 2, 4 Tiefe 3, 5 Tiefe 4.
+    `tasks/derivativeKit.ts`: `derivativeProfile` liest Bausteine und Tiefe am Rechenweg ab (implizit: y², e^y gehören zum
+    impliziten Ableiten; logarithmisch: nur Basis und Hochzahl zählen; zweite Ableitung: Rechenwege von f und f'),
+    `levelOfProfile`; Teile `atomX` (je Ort: Summand, Faktor, Zähler, Nenner, Basis, Hochzahl, innen, `twice` für die zweite
+    Ableitung ohne neue Regel), `outerOf` (mit Verschiebung wie √(e^{2x} + 1), ln(cos x + 2)), `BUILDERS` je Bauplan;
+    `isGoodDerivative` baut neu, bis Bausteine und Stufe stimmen, nicht entartet (`degenerate`), nicht wild (Winkelfunktion
+    von sinh/cosh, schnellem e hoch …, hoher Potenz; ln von tanh; arcsin/arccos von etwas mit tanh), höchstens
+    `MAX_TASK`/`MAX_RESULT` Zeichen, auf einem festen Raster von −10 bis 10: an 30 % der definierten Stellen bei |x| ≤ 6
+    Werte zwischen 10⁻⁴ und 10¹⁰ (`tame`, auch jeder Summand für sich), Differenzenquotient passt an 40 % (`agrees`),
+    implizit: Kurve mit Punkten und nicht überall gleicher Steigung. Linear innen (`linInner`) nie mit innerer Ableitung 1
+    (x + b), bei e hoch höchstens 3x; Zahl mal Bruch mit Zahl oben in den Zähler (`timesAtom`); zwei Funktionen desselben
+    Bausteins im Produkt verschieden (`twoOf`). `buildBlockDerivative(main, level, s)`, `buildFromEntry` (Tests).
+    `derivativeTerms.ts`: Nummern mit Baustein („kette.3-4711“) über den Baukasten (Merkspeicher für 200 Aufgaben), Art
+    `second` (zweite Ableitung); alte Nummern („3-4711“) unverändert aus den Vorlagen. `derivativePick.ts`:
+    `nextDerivativeSeed(level, parts)`, `derivativeExampleLatex`. `focus.ts`: gezielt üben mit dem Baustein der Regel des
+    Fehlers (`BLOCK_OF_RULE`). Tests: `derivativeRecipes.test.ts` (Daten, Ziehen), `derivativeKit.l1.test.ts` bis `l5`
+    über `derivativeKitTest.ts` (jede Belegung zweimal mit Gegenprobe, Abwechslung je Hauptbaustein 100 Formen unter 200,
+    keine über 3 %, geführt und frei)
