@@ -1,0 +1,199 @@
+import katex from 'katex'
+import { expect, it } from 'vitest'
+import { derivativeFreeVerdict } from '../check/derivativeFree.ts'
+import { checkAnswer, prepareSecondCheck } from '../check/answer.ts'
+import { numericImplicitDerivative } from '../check/curve.ts'
+import { compareValues, numericDerivative } from '../check/numeric.ts'
+import { derive, allNodes } from '../derive/derive.ts'
+import { deriveImplicit, implicitCurvePoints, implicitResult } from '../derive/implicit.ts'
+import { cardById, cardForRule } from '../explain/cards.ts'
+import { parseRichText } from '../explain/richText.ts'
+import { FALLBACK_MARKER } from '../explain/texts.ts'
+import { isStableAt } from '../expr/arbitraries.ts'
+import { simplify } from '../expr/display.ts'
+import { evaluate } from '../expr/evaluate.ts'
+import { latexProblem } from '../expr/latexChecks.ts'
+import { equationToLatex, toLatex } from '../expr/print.ts'
+import { samplePoints } from '../expr/sample.ts'
+import { substitute } from '../expr/substitute.ts'
+import { type Expr, x } from '../expr/types.ts'
+import { planGuidedTask } from '../guided/plan.ts'
+import type { GuidedStep } from '../guided/types.ts'
+import { parseLatex } from '../parse/latex.ts'
+import { createRng } from '../random/rng.ts'
+import { prepareDerivativeFree } from '../check/derivativeFree.ts'
+import { buildBlockDerivative, buildFromEntry, derivativeProfile, levelOfProfile } from './derivativeKit.ts'
+import { DERIV_BLOCK_IDS, derivEntries } from './derivativeRecipes.ts'
+import type { DerivativeTask } from './derivativeTerms.ts'
+import { type Level, blockSeed, formatTaskNumber } from './taskNumber.ts'
+import { formOfLatex, varietyStats } from './variety.ts'
+
+// Prüfungen der Aufgaben zum Ableiten mit Bausteinen (M13 Schritt 4a-1), je Stufe eine Testdatei
+// (derivativeKit.l1.test.ts …), damit sie nebeneinander laufen
+
+const latexOf = (task: DerivativeTask) => (task.kind === 'implicit' ? equationToLatex(task.equation) : toLatex(task.expr))
+const formOf = (task: DerivativeTask) => (task.kind === 'second' ? `f'': ` : '') + formOfLatex(latexOf(task))
+
+// Ableitung von f numerisch gegen die Engine an Stellen im Definitionsbereich
+function expectDerivative(f: Expr, result: Expr, context: string) {
+  const points = samplePoints([f, result], createRng(`probe:${context}`), 40)
+  let checked = 0
+  for (const p of points) {
+    // winzige Funktionswerte (wie ln(e^{5x} + 1) weit links) rechnet die Zahlendarstellung ungenau
+    if (!isStableAt(f, p.x) || Math.abs(evaluate(f, p)) < 1e-4) continue
+    const approx = numericDerivative(f, p.x)
+    if (approx === null) continue
+    const exact = evaluate(result, p)
+    if (!Number.isFinite(exact) || Math.abs(exact) > 1e8) continue
+    checked++
+    expect(Math.abs(exact - approx), `${context} bei x = ${p.x}`).toBeLessThanOrEqual(1e-5 * Math.max(1, Math.abs(exact)))
+  }
+  expect(checked, context).toBeGreaterThanOrEqual(5)
+}
+
+// eingelesen hat die eigene Ausgabe denselben Wert (der freie Modus liest, was die App zeigt)
+function expectRoundTrip(e: Expr, context: string) {
+  const latex = toLatex(e)
+  const parsed = parseLatex(latex)
+  expect(parsed.ok, `${context}: ${latex}`).toBe(true)
+  if (!parsed.ok) return
+  const points = samplePoints([e], createRng(`rund:${context}`), 10, 'x')
+  for (const p of points) {
+    const a = evaluate(e, p)
+    const b = evaluate(parsed.expr, p)
+    if (!Number.isFinite(a) || Math.abs(a) > 1e8) continue
+    expect(Math.abs(a - b), `${context}: ${latex} bei ${p.x}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(a)))
+  }
+}
+
+function checkTask(task: DerivativeTask, context: string) {
+  expect(latexProblem(latexOf(task)), context).toBeNull()
+  if (task.kind === 'implicit') {
+    const d = deriveImplicit(task.equation)
+    const result = implicitResult(d)
+    expect(latexProblem(toLatex(result)), context).toBeNull()
+    let checked = 0
+    for (const p of implicitCurvePoints(task.equation, `test:${context}`, 12)) {
+      const approx = numericImplicitDerivative(task.equation, p.x, p.y)
+      if (approx === null) continue
+      const exact = evaluate(result, p)
+      if (!Number.isFinite(exact) || Math.abs(exact) > 1e6) continue
+      checked++
+      expect(Math.abs(exact - approx), `${context} bei (${p.x}, ${p.y})`).toBeLessThanOrEqual(1e-4 * Math.max(1, Math.abs(exact)))
+    }
+    expect(checked, context).toBeGreaterThanOrEqual(4)
+    return
+  }
+  const first = derive(task.expr)
+  expect(latexProblem(toLatex(first.result)), context).toBeNull()
+  expectDerivative(task.expr, first.result, context)
+  expectRoundTrip(task.expr, context)
+  // Vereinfachen ändert den Wert nicht (die Normalform vergleicht im freien Modus)
+  const pretty = simplify(task.expr)
+  for (const p of samplePoints([task.expr], createRng(`schoen:${context}`), 8)) {
+    const a = evaluate(task.expr, p)
+    if (!Number.isFinite(a) || Math.abs(a) > 1e8) continue
+    expect(Math.abs(a - evaluate(pretty, p)), `${context} vereinfacht`).toBeLessThanOrEqual(1e-7 * Math.max(1, Math.abs(a)))
+  }
+  if (task.kind === 'second') {
+    const second = derive(first.result)
+    expect(latexProblem(toLatex(second.result)), context).toBeNull()
+    expectDerivative(first.result, second.result, `${context} (zweite)`)
+    expectRoundTrip(first.result, `${context} f'`)
+  }
+}
+
+function expectRenderable(text: string, context: string) {
+  expect(text, context).not.toMatch(/undefined|NaN|\[object|null/)
+  for (const paragraph of parseRichText(text)) {
+    for (const segment of paragraph) {
+      if (segment.kind !== 'math') continue
+      expect(() => katex.renderToString(segment.latex, { throwOnError: true, strict: 'error' }), `${context}: ${segment.latex}`).not.toThrow()
+    }
+  }
+}
+
+const asX = (e: Expr, variable: string) => substitute(e, variable, x)
+
+function checkStep(step: GuidedStep, implicit: boolean, context: string) {
+  expect(step.choices.filter((c) => c.correct), context).toHaveLength(1)
+  expect(step.choices.length, context).toBeGreaterThanOrEqual(2)
+  expect(step.choices.length, context).toBeLessThanOrEqual(4)
+  expect(new Set(step.choices.map((c) => c.content)).size, context).toBe(step.choices.length)
+  for (const text of [step.question, step.hint, step.explanation.detailed, step.explanation.short, ...step.choices.flatMap((c) => [c.content, c.caption ?? '', c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? ''])]) {
+    if (text !== '') expectRenderable(text, context)
+  }
+  for (const wrong of step.choices.filter((c) => !c.correct)) {
+    expect(wrong.whyWrong?.detailed, context).toBeTruthy()
+    expect(wrong.whyWrong!.detailed, `${context} ${wrong.errorRuleId}`).not.toContain(FALLBACK_MARKER)
+  }
+  expect(step.cards.length, context).toBeGreaterThan(0)
+  for (const id of step.cards) expect(cardById(id), context).toBeDefined()
+  if (step.id === 'regel') expect(step.cards, context).toEqual(step.choices.map((c) => cardForRule(c.rule!)!.id))
+  // Ableitungsschritte: richtig stimmt mit der numerischen Ableitung, falsch unterscheidet sich deutlich
+  if (!step.subject || implicit) return
+  const variable = step.variable ?? 'x'
+  const subject = asX(step.subject, variable)
+  const correct = asX(step.choices.find((c) => c.correct)!.expr!, variable)
+  expectDerivative(subject, correct, `${context} ${step.title}`)
+  const points = samplePoints([subject, correct], createRng(`schritt:${context}`), 30)
+  for (const wrong of step.choices.filter((c) => !c.correct)) {
+    const { compared, differing } = compareValues(correct, asX(wrong.expr!, variable), points)
+    if (compared === 0) continue
+    expect(differing / compared, `${context} ${step.title}: ${wrong.content}`).toBeGreaterThanOrEqual(0.25)
+  }
+}
+
+export function derivativeKitTests(level: Level) {
+  const entries = derivEntries(level)
+
+  it(`baut jede Belegung jedes Bauplans (${entries.length}) richtig, sauber gesetzt und mit genau ihren Bausteinen`, () => {
+    for (const [i, entry] of entries.entries()) {
+      for (const k of [1, 2]) {
+        const context = `${entry.recipe.id} (${entry.fill.join(', ')}) #${k}`
+        const task = buildFromEntry(entry, createRng(`kit-test:${level}:${i}:${k}`))
+        const profile = derivativeProfile(task)
+        expect([...profile.blocks].sort(), context).toEqual([...entry.combo].sort())
+        expect(levelOfProfile(profile), context).toBe(level)
+        checkTask(task, context)
+      }
+    }
+  })
+
+  it.each(DERIV_BLOCK_IDS)('hat mit Hauptbaustein %s unter 200 Aufgaben mindestens 100 Formen, keine öfter als 3 %%', (main) => {
+    const tasks = Array.from({ length: 200 }, (_, i) => buildBlockDerivative(main, level, i + 1))
+    for (const t of tasks) expect(t.entry.combo, main).toContain(main)
+    const stats = varietyStats(tasks.map((t) => formOf(t.task)))
+    expect(stats.distinct, main).toBeGreaterThanOrEqual(100)
+    expect(stats.maxShare, main).toBeLessThanOrEqual(0.03)
+    // dieselbe Nummer baut dieselbe Aufgabe
+    for (const [i, t] of tasks.slice(0, 10).entries()) expect(latexOf(buildBlockDerivative(main, level, i + 1).task)).toBe(latexOf(t.task))
+  })
+
+  it('führt geführt durch jede Art von Aufgabe, mit Erklärungen, Karten und typischen Fehlern', () => {
+    for (const main of DERIV_BLOCK_IDS) {
+      for (const s of [1, 2]) {
+        const ref = { level, seed: blockSeed(main, s) }
+        const plan = planGuidedTask(ref)
+        const implicit = plan.answerLabel === "y'"
+        for (const step of plan.steps) checkStep(step, implicit, `${formatTaskNumber(ref)} ${step.title}`)
+        expect(plan.cards.length).toBeGreaterThan(0)
+        for (const rule of new Set(plan.steps.flatMap((st) => (st.subject ? allNodes(derive(st.subject, st.variable, undefined, implicit ? 'y' : undefined)).map((n) => n.rule) : [])))) {
+          expect(cardForRule(rule), `${formatTaskNumber(ref)}: ${rule}`).toBeDefined()
+        }
+        // frei: das Ergebnis der Engine zählt als richtig
+        const free = prepareDerivativeFree(ref)
+        expect(free.check(toLatex(plan.result!)).kind, formatTaskNumber(ref)).toBe('correct')
+      }
+    }
+  })
+
+  it('erkennt im freien Modus bei der zweiten Ableitung, wenn erst die erste dasteht', () => {
+    const { task } = buildBlockDerivative('zweite', level, 3)
+    if (task.kind !== 'second') throw new Error('keine zweite Ableitung')
+    const first = derive(task.expr).result
+    const verdict = derivativeFreeVerdict(checkAnswer(prepareSecondCheck(task.expr), toLatex(first)), true)
+    expect(verdict.kind).toBe('wrong')
+    expect('message' in verdict && verdict.message).toContain('erste Ableitung')
+  })
+}

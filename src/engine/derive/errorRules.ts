@@ -1,4 +1,4 @@
-import { clearlyDifferent } from '../check/numeric.ts'
+import { clearlyDifferentLists } from '../check/numeric.ts'
 import { contains, key } from '../expr/compare.ts'
 import { type Env, evaluate } from '../expr/evaluate.ts'
 import { sampleEnvs, samplePoints } from '../expr/sample.ts'
@@ -475,7 +475,10 @@ export function wrongAnswers(expr: Expr, correct: Derivation = derive(expr), env
     : dependent
       ? sampleEnvs([expr, correct.result], rng, 60, [v, dependent, primeOf(dependent)])
       : samplePoints([expr, correct.result], rng, 60, v)
-  const kept: Array<WrongAnswer & { alsoMatches: ErrorRule[] }> = []
+  // Werte an den Prüfstellen einmal ausrechnen und dann nur noch Listen vergleichen
+  const valuesOf = (e: Expr) => points.map((p) => evaluate(e, p))
+  const correctValues = valuesOf(correct.result)
+  const kept: Array<WrongAnswer & { alsoMatches: ErrorRule[]; values: number[] }> = []
 
   for (const node of allNodes(correct)) {
     for (const rule of ERROR_RULES) {
@@ -493,22 +496,25 @@ export function wrongAnswers(expr: Expr, correct: Derivation = derive(expr), env
           return { formula, errorId: rule.id }
         },
         dependent,
+        // nur der Weg zur Stelle wird neu gerechnet, der Rest stammt aus dem richtigen Rechenweg
+        { tree: correct, path: node.path },
       )
       if (!applied) continue
 
       const result = derivation.result
+      const values = valuesOf(result)
       // Irgendwo definiert sein muss das falsche Ergebnis; ein kleinerer Definitionsbereich
       // ist aber typisch, z. B. 1/\sqrt{1 - x^2} statt 1/(1 + x^2)
-      const defined = points.filter((p) => !Number.isNaN(evaluate(result, p))).length
+      const defined = values.filter((v) => !Number.isNaN(v)).length
       if (defined < 3) continue
-      if (!clearlyDifferent(correct.result, result, points)) continue
-      const duplicate = kept.find((k) => !clearlyDifferent(k.result, result, points))
+      if (!clearlyDifferentLists(correctValues, values)) continue
+      const duplicate = kept.find((k) => !clearlyDifferentLists(k.values, values))
       if (duplicate) {
         if (duplicate.errorRule.id !== rule.id) duplicate.alsoMatches.push(rule)
         continue
       }
-      kept.push({ errorRule: rule, node, derivation, result, alsoMatches: [] })
+      kept.push({ errorRule: rule, node, derivation, result, alsoMatches: [], values })
     }
   }
-  return kept
+  return kept.map(({ values: _values, ...answer }) => answer)
 }

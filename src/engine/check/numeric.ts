@@ -27,15 +27,34 @@ export function compareValues(reference: Expr, candidate: Expr, points: readonly
   return { compared, differing }
 }
 
+// Wie compareValues, aber mit schon ausgerechneten Werten an denselben Stellen (schneller, wenn ein Term mit vielen anderen
+// verglichen wird, M13 Schritt 4a-1)
+export function compareValueLists(reference: readonly number[], candidate: readonly number[]): Comparison {
+  let compared = 0
+  let differing = 0
+  for (let i = 0; i < reference.length; i++) {
+    const a = reference[i]
+    const size = Math.abs(a)
+    if (Number.isNaN(a) || size < SMALLEST_INFORMATIVE || size > LARGEST_INFORMATIVE) continue
+    compared++
+    const b = candidate[i]
+    if (Number.isNaN(b) || Math.abs(a - b) > RELATIVE_TOLERANCE * Math.max(size, Math.abs(b))) differing++
+  }
+  return { compared, differing }
+}
+
 // Mindestzahl verglichener Stellen, damit ein Urteil zählt
 const MIN_COMPARED = 8
+
+const isClear = ({ compared, differing }: Comparison) => compared >= MIN_COMPARED && differing >= compared / 2
 
 // Deutlich verschieden: an mindestens der Hälfte der aussagekräftigen Stellen verschieden.
 // Bei zu wenigen Vergleichsstellen lieber „nicht sicher verschieden".
 export function clearlyDifferent(reference: Expr, candidate: Expr, points: readonly Env[]): boolean {
-  const { compared, differing } = compareValues(reference, candidate, points)
-  return compared >= MIN_COMPARED && differing >= compared / 2
+  return isClear(compareValues(reference, candidate, points))
 }
+
+export const clearlyDifferentLists = (reference: readonly number[], candidate: readonly number[]): boolean => isClear(compareValueLists(reference, candidate))
 
 // Ableitung durch Zahlen genähert (zentraler Differenzenquotient mit Richardson-Verbesserung,
 // mit zwei Schrittweiten gegengeprüft). Unabhängige Gegenprobe für die Engine.

@@ -149,10 +149,11 @@ describe.each(LEVELS)('alle Aufgaben der Stufe %i', (level) => {
   it('erkennt die Lösung in mehreren Formen und jedes typische falsche Ergebnis', () => {
     for (let seed = 1; seed <= 80; seed++) {
       const { task } = generateDerivativeTask({ level, seed })
-      if (task.kind !== 'function') {
+      if (task.kind === 'implicit') {
         checkImplicitTask(task.equation, `${level}-${seed}`)
         continue
       }
+      if (task.kind !== 'function') continue
       const context = prepareAnswerCheck(task.expr)
       const { derivation } = context
       const forms = [derivation.result, derivation.formula, simplify(derivation.result)]

@@ -15,6 +15,12 @@ import {
   type Explanation,
   EXTRA_RULE_OPTION,
   RULE_OPTIONS,
+  type RuleOption,
+  explainChainMisread,
+  explainFactorMisread,
+  explainLaterRule,
+  explainOuterOnly,
+  explainPowerOnExponential,
   explainAssembly,
   explainCalculation,
   explainConstantKept,
@@ -38,7 +44,9 @@ import {
 import { m, prime, tex } from '../explain/format.ts'
 import { clearlyDifferent } from '../check/numeric.ts'
 import { contains, key } from '../expr/compare.ts'
+import { substitute } from '../expr/substitute.ts'
 import { equationToLatex, toLatex } from '../expr/print.ts'
+import { evaluate } from '../expr/evaluate.ts'
 import { samplePoints } from '../expr/sample.ts'
 import { type Equation, type Expr, add, asRational, div, ln, mulDot, neg, num, pow, sub, variable } from '../expr/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
@@ -67,7 +75,41 @@ const MAX_WRONG_CHOICES = 3
 // wo er passieren kann
 export function planGuidedTask(ref: TaskRef, focus?: string): GuidedTask {
   const { task } = generateDerivativeTask(ref)
-  return task.kind === 'implicit' ? planImplicit(task.equation, ref, focus) : planForExpression(task.expr, ref, focus)
+  if (task.kind === 'implicit') return planImplicit(task.equation, ref, focus)
+  return task.kind === 'second' ? planSecond(task.expr, ref, focus) : planForExpression(task.expr, ref, focus)
+}
+
+// --- Zweite Ableitung (Baustein „Zweite Ableitung“, M13 Schritt 4a-1): erst f', dann f'' als Ableitung von f'. Je ein
+// Schritt mit fertigen Ergebnissen zur Auswahl, falsche aus den typischen Fehlern beim jeweiligen Ableiten.
+export const SECOND_RULE_HINT: Explanation = {
+  detailed: "Die zweite Ableitung ist die Ableitung der ersten Ableitung: $f''(x) = \\bigl(f'(x)\\bigr)'$. Du leitest also zweimal nacheinander ab, beide Male mit denselben Regeln.",
+  short: "$f''(x) = \\bigl(f'(x)\\bigr)'$",
+}
+
+export function planSecond(f: Expr, ref: TaskRef, focus?: string): GuidedTask {
+  const first = derive(f)
+  const second = derive(first.result)
+  const rngFor = (step: number) => createRng(`zweite:${ref.level}:${ref.seed}:${step}`)
+  const steps = [
+    derivativeStep(first, { title: 'Erste Ableitung', question: "Leite zuerst einmal ab. Was ist $f'(x)$?", name: "f'(x)", resultOnly: true }, { rng: rngFor(1), focus }),
+    derivativeStep(
+      second,
+      { title: 'Zweite Ableitung', question: `Leite $f'(x) = ${toLatex(first.result)}$ noch einmal ab. Was ist $f''(x)$?`, name: "f''(x)", resultOnly: true },
+      { rng: rngFor(2), focus },
+    ),
+  ]
+  return {
+    ref,
+    expr: f,
+    functionLatex: `f(x) = ${toLatex(f)}`,
+    instruction: 'Bilde die zweite Ableitung',
+    answerLabel: "f''(x)",
+    steps,
+    ruleHint: SECOND_RULE_HINT,
+    result: second.result,
+    resultLatex: `f''(x) = ${toLatex(second.result)}`,
+    cards: cardIdsFor([...allNodes(first), ...allNodes(second)].map((n) => n.rule)),
+  }
 }
 
 // Feste Faktoren vor der Hauptregel (−3 bei −3x² sin x) und der Knoten dahinter
@@ -220,45 +262,125 @@ function equivalentRules(core: Derivation): RuleId[] {
 }
 
 // „Welche Regel?" Ohne passende falsche Optionen entfällt der Schritt (null).
+// Seit M13 Schritt 4a-1 kommen die falschen Antworten bei Kette, Produkt und Bruch aus Verwechslungen, die genau hier
+// passieren (typicalMixups); erst wenn davon weniger als zwei passen, Regeln, die im Term gar nicht vorkommen.
 function ruleStep(root: Derivation, rng: Rng): GuidedStep | null {
   const { factors, core } = splitFactors(root)
   const correct = core.rule
-  // Falsche Optionen nur aus Regeln, die im ganzen Rechenweg nirgends gebraucht werden
-  const excluded = new Set<RuleId>([...allNodes(root).map((n) => n.rule), ...equivalentRules(core)])
-  const wrong = RULE_OPTIONS.filter((r) => r !== correct && !excluded.has(r))
-  // Bei verschachtelten Termen bleiben oft zu wenige: dann auch die Faktorregel, falls sie nirgends vorkommt
-  if (wrong.length < 2 && !excluded.has(EXTRA_RULE_OPTION)) wrong.push(EXTRA_RULE_OPTION)
-  // Bei u^v die zwei typischen Verwechslungen, dazu höchstens eine Regel für den Aufbau
-  const tower = correct === 'logarithmic' ? (['power', 'expBase'] as const) : []
-  if (tower.length > 0) wrong.splice(1)
-  if (wrong.length + tower.length === 0) return null
-  const choice = (rule: RuleId, content: string, whyWrong?: Explanation): Choice => ({
+  // Regeln, die im ganzen Rechenweg vorkommen, und gleichwertige Wege (nie falsch)
+  const used = new Set<RuleId>(allNodes(root).map((n) => n.rule))
+  const equivalent = new Set<RuleId>(equivalentRules(core))
+  const unrelated = (rule: RuleOption) => rule !== correct && !used.has(rule) && !equivalent.has(rule)
+  const choice = (rule: RuleId, content: string, caption: string, whyWrong?: Explanation): Choice => ({
     id: whyWrong ? `regel-${rule}` : 'regel-richtig',
     content,
-    caption: tex(RULES[rule].formula),
+    caption,
     correct: !whyWrong,
     rule,
     ...(whyWrong ? { whyWrong } : {}),
   })
+  const plain = (rule: RuleId, whyWrong?: Explanation) => choice(rule, RULES[rule].name, tex(RULES[rule].formula), whyWrong)
+
+  let wrong: Choice[]
+  if (correct === 'logarithmic') {
+    // Bei u^v die zwei typischen Verwechslungen, dazu höchstens eine Regel für den Aufbau
+    const structural = RULE_OPTIONS.filter(unrelated).slice(0, 1)
+    wrong = [
+      ...structural.map((r) => plain(r, explainWrongRuleChoice(r, correct, root))),
+      choice('power', RULES.power.name, tex(RULES.power.formula), explainWrongPowerTowerChoice('power')),
+      choice('expBase', 'Regel für $a^x$', tex(RULES.expBase.formula), explainWrongPowerTowerChoice('expBase')),
+    ]
+  } else if (correct === 'chain' || correct === 'product' || correct === 'quotient') {
+    wrong = typicalMixups(root, core).slice(0, MAX_WRONG_CHOICES)
+    const taken = new Set(wrong.map((c) => c.rule))
+    const fillers = rng.shuffle(RULE_OPTIONS.filter((r) => unrelated(r) && !taken.has(r)))
+    while (wrong.length < 2 && fillers.length > 0) {
+      const r = fillers.shift()!
+      wrong.push(plain(r, explainWrongRuleChoice(r, correct, root)))
+    }
+  } else {
+    // Falsche Optionen nur aus Regeln, die im ganzen Rechenweg nirgends gebraucht werden
+    const options: RuleOption[] = RULE_OPTIONS.filter(unrelated)
+    // Bei verschachtelten Termen bleiben oft zu wenige: dann auch die Faktorregel, falls sie nirgends vorkommt
+    if (options.length < 2 && !used.has(EXTRA_RULE_OPTION) && !equivalent.has(EXTRA_RULE_OPTION)) options.push(EXTRA_RULE_OPTION)
+    wrong = options.map((r) => plain(r, explainWrongRuleChoice(r, correct, root)))
+  }
+  if (wrong.length === 0) return null
   // Regel und Antwort gemeinsam mischen: Die Karten folgen der Reihenfolge der Antworten
-  const options = rng.shuffle<{ rule: RuleId; choice: Choice }>([
-    { rule: correct, choice: choice(correct, RULES[correct].name) },
-    ...wrong.map((r) => ({ rule: r, choice: choice(r, RULES[r].name, explainWrongRuleChoice(r, correct, root)) })),
-    ...tower.map((r) => ({
-      rule: r,
-      choice: choice(r, r === 'power' ? RULES.power.name : 'Regel für $a^x$', explainWrongPowerTowerChoice(r)),
-    })),
-  ])
+  const choices = rng.shuffle([plain(correct), ...wrong])
   return {
     id: 'regel',
     title: 'Regel wählen',
     question: 'Welche Regel wendest du als Erstes an?',
-    choices: options.map((o) => o.choice),
+    choices,
     hint: 'Schau, wie die Teile des ganzen Terms verbunden sind: mit $+$ oder $-$, mit $\\cdot$, als Bruch oder ineinander eingesetzt.',
     explanation: explainRuleChoice(correct, factors),
     // Karten aller angebotenen Regeln, damit die Karten die Antwort nicht verraten
-    cards: cardIdsFor(options.map((o) => o.rule)),
+    cards: cardIdsFor(choices.map((c) => c.rule!)),
   }
+}
+
+// Verwechslungen bei Kette, Produkt und Bruch, wichtigste zuerst (M13 Schritt 4a-1)
+function typicalMixups(root: Derivation, core: Derivation): Choice[] {
+  const out: Choice[] = []
+  const wrongChoice = (rule: RuleId, content: string, caption: string, whyWrong: Explanation): Choice => ({
+    id: `regel-${rule}`,
+    content,
+    caption,
+    correct: false,
+    rule,
+    whyWrong,
+  })
+  const has = (rule: RuleId) => out.some((c) => c.rule === rule)
+  const correct = core.rule as 'chain' | 'product' | 'quotient'
+  if (correct === 'chain') {
+    // nur die Regel der äußeren Funktion: (ln x)² wie x², e^{x²} wie e^x
+    const outer = core.children[0]
+    const atX = substitute(core.parts.outer!, PLACEHOLDER, variable(core.variable))
+    const rule: RuleId = outer.rule === 'rewrite' ? 'rewrite' : outer.rule
+    if (cardIdsFor([rule]).length > 0) {
+      const formula = tex(`\\left(${toLatex(atX)}\\right)' = ${toLatex(derive(atX, core.variable).result)}`)
+      const name = rule === 'power' ? RULES.power.name : `Regel für ${m(atX)}`
+      out.push(wrongChoice(rule, name, formula, explainOuterOnly(formula, core.parts.inner!)))
+    }
+    // Potenzregel bei e^{…}: x steht oben
+    if ((outer.rule === 'exp' || outer.rule === 'expBase') && !has('power')) {
+      const base = core.parts.outer!.kind === 'pow' ? core.parts.outer!.base : variable('e')
+      out.push(wrongChoice('power', RULES.power.name, tex(RULES.power.formula), explainPowerOnExponential(base, core.parts.inner!)))
+    }
+  }
+  // Regeln, die erst später drankommen (für einen Teil des Terms)
+  const equivalent = new Set(equivalentRules(core))
+  for (const node of allNodes(root)) {
+    const rule = node.rule
+    if (node === core || node.variable !== root.variable || rule === correct || equivalent.has(rule) || has(rule)) continue
+    if (!(RULE_OPTIONS as readonly RuleId[]).includes(rule)) continue
+    out.push(wrongChoice(rule, RULES[rule].name, tex(RULES[rule].formula), explainLaterRule(rule as RuleOption, correct, node.input)))
+  }
+  const used = new Set(allNodes(root).map((n) => n.rule))
+  // Faktorregel als Verwechslung nur ohne festen Faktor davor (bei 3x² sin x regelt sie die 3, das verwirrte)
+  if (correct !== 'chain' && root === core) {
+    out.push(wrongChoice('constantFactor', RULES.constantFactor.name, tex(RULES.constantFactor.formula), explainFactorMisread(correct, core.parts.u!, core.parts.v!)))
+  }
+  if (correct === 'product' && !used.has('chain') && !has('chain')) {
+    out.push(wrongChoice('chain', RULES.chain.name, tex(RULES.chain.formula), explainChainMisread(core.parts.u!, core.parts.v!)))
+  }
+  return out
+}
+
+// Typische Fehler eines Teils. Werden die Werte schnell riesig oder winzig (arctan(cosh^4(4x − 7))), lassen sich die
+// falschen Ergebnisse an den üblichen Stellen von −10 bis 10 nicht sicher unterscheiden; dann an Stellen nahe 0
+// (M13 Schritt 4a-1, sonst bliebe ein Schritt ohne falsche Antwort)
+function typicalWrong(expr: Expr, derivation: Derivation, keep: (answer: WrongAnswer) => boolean = () => true): WrongAnswer[] {
+  const usual = wrongAnswers(expr, derivation).filter(keep)
+  if (usual.length > 0) return usual
+  const rng = createRng(`nahe:${key(expr)}`)
+  const near: Array<Record<string, number>> = []
+  for (let i = 0; i < 400 && near.length < 60; i++) {
+    const at = { [derivation.variable]: (rng.next() * 2 - 1) * 2 }
+    if (Number.isFinite(evaluate(expr, at)) && Number.isFinite(evaluate(derivation.result, at))) near.push(at)
+  }
+  return near.length >= 20 ? wrongAnswers(expr, derivation, near).filter(keep) : usual
 }
 
 // Wählt bis zu MAX_WRONG_CHOICES falsche Antworten, möglichst aus verschiedenen Fehlerregeln
@@ -306,7 +428,7 @@ function derivativeStep(node: Derivation, { title, question, name, resultOnly }:
       },
     ]
   } else {
-    const candidates = wrongAnswers(node.input, local).map((answer) => ({ answer }))
+    const candidates = (local.dependent ? wrongAnswers(node.input, local) : typicalWrong(node.input, local)).map((answer) => ({ answer }))
     wrongChoices = pickWrong(candidates, rng, focus).map(({ answer }, i) => ({
       id: `falsch-${i + 1}`,
       content: m(answer.result),
@@ -394,7 +516,9 @@ function assembleStep(root: Derivation, title: string, question: string, { rng, 
   const { factors, core } = splitFactors(root)
   const formula = withFactors(factors, core.formula)
   const outerPath = [...core.path, 0]
-  const candidates = wrongAnswers(root.input, root).flatMap((answer) => {
+  const fits = (answer: WrongAnswer) =>
+    answer.node === core || (withOuter && core.rule === 'chain' && isWithin(answer.node, outerPath)) || (factors.includes(answer.node) && answer.errorRule.id === 'factor-forgotten')
+  const candidates = typicalWrong(root.input, root, fits).flatMap((answer) => {
     if (answer.node === core || (withOuter && core.rule === 'chain' && isWithin(answer.node, outerPath))) {
       return [{ answer, formula: withFactors(factors, nodeAt(answer.derivation, core.path).formula) }]
     }

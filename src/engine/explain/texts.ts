@@ -403,6 +403,54 @@ export function explainWrongPowerTowerChoice(chosen: 'power' | 'expBase'): Expla
   }
 }
 
+// --- Regelwahl: typische Verwechslungen (M13 Schritt 4a-1) ---
+// Statt beliebiger Regeln, die im Term gar nicht vorkommen, bietet die Regelwahl Verwechslungen an, die genau hier passieren:
+// nur die Regel der äußeren Funktion (Kette vergessen), die Potenzregel bei e hoch etwas, eine Regel, die erst später
+// drankommt, die Faktorregel bei einem Produkt oder Bruch, die Kettenregel bei einem Produkt.
+
+// Nur die Regel der äußeren Funktion, z. B. die Potenzregel bei (ln x)² oder die Regel für e^x bei e^{x²}
+export function explainOuterOnly(rule: string, inner: Expr): Explanation {
+  return {
+    detailed: `Die Regel ${rule} gilt, wenn direkt $x$ in der Funktion steht. In deinem Term steckt aber ${m(inner)} in der Funktion: Eine Funktion ist in eine andere eingesetzt. Mit dieser Regel allein fehlt die innere Ableitung. Zuerst brauchst du die Kettenregel: äußere Ableitung mal innere Ableitung.`,
+    short: `Innen steckt ${m(inner)}, nicht $x$: Kettenregel.`,
+  }
+}
+
+// Potenzregel bei e^{…} oder a^{…}: x steht in der Hochzahl, nicht in der Basis
+export function explainPowerOnExponential(base: Expr, inner: Expr): Explanation {
+  return {
+    detailed: `Die Potenzregel ${tex(RULES.power.formula)} gilt für eine Potenz mit fester Hochzahl. Hier ist es umgekehrt: Die Basis ${m(base)} ist fest, und in der Hochzahl steht ${m(inner)}. Das ist eine Exponentialfunktion, in die ${m(inner)} eingesetzt ist. Deshalb brauchst du die Kettenregel.`,
+    short: 'Die Hochzahl hängt von $x$ ab, nicht die Basis.',
+  }
+}
+
+// Eine Regel, die im Term auch vorkommt, aber erst später (für einen Teil)
+export function explainLaterRule(chosen: RuleOption, correct: RuleId, part: Expr): Explanation {
+  const correctName = RULES[correct].name
+  const structure = isRuleOption(correct) ? STRUCTURE[correct] : RULES[correct].name
+  return {
+    detailed: `Die ${RULES[chosen].name} brauchst du hier auch, aber erst später: für ${m(part)}. Als Erstes zählt, wie der ganze Term aufgebaut ist. Er ist ${structure}. Deshalb kommt zuerst die ${correctName}.`,
+    short: `Erst später, für ${m(part)}. Zuerst: ${correctName}.`,
+  }
+}
+
+// Faktorregel bei einem Produkt oder Bruch, als wäre ein Teil eine feste Zahl
+export function explainFactorMisread(correct: 'product' | 'quotient', u: Expr, v: Expr): Explanation {
+  const what = correct === 'product' ? 'Beide Faktoren' : 'Zähler und Nenner'
+  return {
+    detailed: `Die Faktorregel gilt nur für feste Zahlen wie $3$ oder $\\frac{1}{2}$: Die bleiben beim Ableiten einfach stehen. Hier hängen aber ${correct === 'product' ? 'beide Faktoren' : 'Zähler und Nenner'} von $x$ ab: ${m(u)} und ${m(v)}. Deshalb brauchst du die ${RULES[correct].name}.`,
+    short: `${what} hängen von $x$ ab.`,
+  }
+}
+
+// Kettenregel bei einem Produkt: malgenommen ist nicht ineinander eingesetzt
+export function explainChainMisread(u: Expr, v: Expr): Explanation {
+  return {
+    detailed: `Bei einer Verkettung ist eine Funktion in eine andere eingesetzt, z. B. $e^{x^2}$. Hier werden ${m(u)} und ${m(v)} aber nur malgenommen: Das ist ein Produkt. Deshalb brauchst du die Produktregel.`,
+    short: 'Die Teile werden malgenommen, nicht ineinander eingesetzt.',
+  }
+}
+
 // Logarithmieren von u^v: welcher Fehler beim Logarithmengesetz ln(a^b) = b · ln a?
 export type LogLawMistake = 'swapped' | 'base-only' | 'sum'
 

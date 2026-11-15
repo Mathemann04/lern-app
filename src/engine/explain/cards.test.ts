@@ -153,7 +153,12 @@ describe('Lernkarten: Katalog', () => {
     for (const level of [1, 2, 3, 4, 5] as const) {
       for (let seed = 1; seed <= 150; seed++) {
         const { task } = generateDerivativeTask({ level, seed })
-        const trees = task.kind === 'function' ? [derive(task.expr)] : (({ left, right }) => [left, right])(deriveImplicit(task.equation))
+        const trees =
+          task.kind === 'implicit'
+            ? (({ left, right }) => [left, right])(deriveImplicit(task.equation))
+            : task.kind === 'second'
+              ? [derive(task.expr), derive(derive(task.expr).result)]
+              : [derive(task.expr)]
         for (const node of trees.flatMap(allNodes)) {
           const card = cardForRule(node.rule)
           expect(card, `Stufe ${level}, Aufgabe ${seed}: ${node.rule}`).toBeDefined()

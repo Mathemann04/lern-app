@@ -422,12 +422,24 @@ type CardProps = {
 
 function TaskCard({ generated, showSteps, showErrors, highlighted = false }: CardProps) {
   const { task, template, ref } = generated
-  const latex = task.kind === 'function' ? `f(x) = ${toLatex(task.expr)}` : equationToLatex(task.equation)
-  // Implizit: beide Seiten abgeleitet, Ergebnis y'; Fehler als falsch abgeleitete Gleichung
+  const latex = task.kind === 'implicit' ? equationToLatex(task.equation) : `f(x) = ${toLatex(task.expr)}`
+  // Implizit: beide Seiten abgeleitet, Ergebnis y'; Fehler als falsch abgeleitete Gleichung. Zweite Ableitung: beide
+  // Rechenwege, Fehler beim zweiten Ableiten
   const worked = useMemo(() => {
     if (task.kind === 'function') {
       const d = derive(task.expr)
       return { resultLatex: `f'(x) = ${toLatex(d.result)}`, trees: [{ label: null, derivation: d }] }
+    }
+    if (task.kind === 'second') {
+      const first = derive(task.expr)
+      const second = derive(first.result)
+      return {
+        resultLatex: `f''(x) = ${toLatex(second.result)}`,
+        trees: [
+          { label: 'Erste Ableitung', derivation: first },
+          { label: 'Zweite Ableitung', derivation: second },
+        ],
+      }
     }
     const d = deriveImplicit(task.equation)
     return {
@@ -442,6 +454,10 @@ function TaskCard({ generated, showSteps, showErrors, highlighted = false }: Car
     if (!showErrors) return []
     if (task.kind === 'function') {
       return wrongAnswers(task.expr, worked.trees[0].derivation).map((w) => ({ ...w, latex: `f'(x) = ${toLatex(w.result)}` }))
+    }
+    if (task.kind === 'second') {
+      const second = worked.trees[1].derivation
+      return wrongAnswers(second.input, second).map((w) => ({ ...w, latex: `f''(x) = ${toLatex(w.result)}` }))
     }
     return implicitWrongAnswers(task.equation).map((w) => ({ ...w, latex: equationToLatex(w.differentiated) }))
   }, [showErrors, task, worked])

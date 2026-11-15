@@ -156,8 +156,9 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
         for (const level of part.levels) expect(course.levels.map((l) => l.level), part.id).toContain(level)
       }
     }
-    // Mathe-Themen haben (noch) keine Unterthemen
-    expect(courseById(DERIVATIVES)!.course.parts).toBeUndefined()
+    // Vereinfachen hat (noch) keine Bausteine, Ableiten seit M13 Schritt 4a-1
+    expect(courseById(FRACTIONS)!.course.parts).toBeUndefined()
+    expect(courseById(DERIVATIVES)!.course.parts?.map((p) => p.id)).toEqual(['potenzen', 'exp', 'log', 'winkel', 'arkus', 'hyperbel', 'produkt', 'quotient', 'kette', 'logarithmisch', 'implizit', 'zweite'])
   })
 
   it('kennt die Unterthemen des Atombaus je Stufe', () => {

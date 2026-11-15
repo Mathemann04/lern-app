@@ -24,7 +24,9 @@ import {
   x,
   y,
 } from '../expr/types.ts'
-import type { Level, TaskRef } from './taskNumber.ts'
+import { buildBlockDerivative } from './derivativeKit.ts'
+import { type DerivBlock, DERIV_BLOCK_IDS } from './derivativeRecipes.ts'
+import { type Level, type TaskRef, seedBlock } from './taskNumber.ts'
 
 // Vorlagen für Ableitungsaufgaben, je Stufe (siehe docs/PLAN-M1.md, „Stufen-Vorlagen").
 // Jede Vorlage baut aus Zufallszahlen einen Term in Aufgabenform.
@@ -33,6 +35,8 @@ import type { Level, TaskRef } from './taskNumber.ts'
 export type DerivativeTask =
   | { readonly kind: 'function'; readonly expr: Expr }
   | { readonly kind: 'implicit'; readonly equation: Equation }
+  // zweite Ableitung von expr (Baustein „Zweite Ableitung“, M13 Schritt 4a-1)
+  | { readonly kind: 'second'; readonly expr: Expr }
 
 export type TermTemplate = {
   readonly id: string
@@ -43,7 +47,8 @@ export type TermTemplate = {
 
 export type GeneratedTask = {
   readonly ref: TaskRef
-  readonly template: TermTemplate
+  // Vorlage (alte Nummern) bzw. Bauplan (Nummern mit Baustein)
+  readonly template: Pick<TermTemplate, 'id' | 'level' | 'label'>
   readonly task: DerivativeTask
 }
 
@@ -563,9 +568,29 @@ export function templatesForLevel(level: Level): TermTemplate[] {
   return DERIVATIVE_TEMPLATES.filter((t) => t.level === level)
 }
 
-// Erzeugt die Aufgabe zu einer Aufgaben-Nummer. Gleiche Nummer → gleiche Aufgabe.
+// Erzeugt die Aufgabe zu einer Aufgaben-Nummer. Gleiche Nummer → gleiche Aufgabe. Nummern mit Baustein („kette.3-4711“,
+// M13 Schritt 4a-1) baut der Baukasten derivativeKit.ts; alte Nummern („3-4711“) bauen weiter ihre Aufgabe aus den
+// Vorlagen oben (sie bleiben unverändert, damit gespeicherte Aufgaben dieselben bleiben).
 export function generateDerivativeTask(ref: TaskRef): GeneratedTask {
+  const own = seedBlock(ref.seed)
+  // Baustein einer anderen Tätigkeit in der Adresse (z. B. „rechnen.2-5“): eine Aufgabe zu Potenzen mit demselben Startwert
+  if (own) return blockTask(ref, (DERIV_BLOCK_IDS as readonly string[]).includes(own.block) ? (own.block as DerivBlock) : 'potenzen', own.s)
   const rng = createRng(`ableitung:${ref.level}:${ref.seed}`)
   const template = rng.pick(templatesForLevel(ref.level))
   return { ref, template, task: template.build(rng) }
+}
+
+// Eine Aufgabe des Baukastens wird beim Üben mehrmals gebraucht (Form, Schritte, freier Modus): die letzten merken
+const cache = new Map<string, GeneratedTask>()
+const CACHE_SIZE = 200
+
+function blockTask(ref: TaskRef, block: DerivBlock, s: number): GeneratedTask {
+  const key = `${ref.level}:${ref.seed}`
+  const hit = cache.get(key)
+  if (hit) return hit
+  const { task, entry } = buildBlockDerivative(block, ref.level, s)
+  const generated: GeneratedTask = { ref, template: { id: entry.recipe.id, level: ref.level, label: `Bauplan ${entry.recipe.id} (${entry.fill.join(', ') || 'ohne Funktion'})` }, task }
+  if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!)
+  cache.set(key, generated)
+  return generated
 }
