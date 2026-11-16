@@ -29,7 +29,8 @@ test('Lernkarten über das Menü: Ordner, Karte, anderes Beispiel, zurück, gezi
   await page.getByRole('link', { name: /^Ableiten/ }).click()
   await expect(page).toHaveURL(/#\/karten\/ableitungen$/)
   await expect(page.getByRole('heading', { name: 'Ableiten', level: 1 })).toBeVisible()
-  await expect(page.locator('main li a')).toHaveCount(20)
+  // seit M13 Schritt 4a-3 mit „Vorher umformen: Logarithmengesetze“
+  await expect(page.locator('main li a')).toHaveCount(21)
   await expectCleanPage(page, 'Ordner Ableiten')
 
   await page.getByRole('link', { name: /^Produktregel/ }).click()
