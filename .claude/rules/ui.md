@@ -229,3 +229,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   nach dem Prüfen rot bzw. gelb). Die Wahl wird ohne Reihenfolge verglichen (`arrowKey`), damit die Rückmeldung bleibt,
   solange sich nichts ändert. `FreeTask.instruction` ersetzt den Arbeitsauftrag, `FreeTask.solution` den Lösungsweg (dort
   auch Bilder eines Tragwerks als Antwort, `answer.statics`). `Course.freeHint` ersetzt „Selbst eintippen“ in `ModeSwitch`.
+- Seit M13 Schritt 5a-2b hat die Tastatur der Umkehrfunktion bei Funktionen mit Parameter dessen Taste neben $x$
+  (`KeyboardSpec` `{ kind: 'inverse', param: 'a' | 'k' }`, `inverseKeyboard(param)` in `ui/free/keyboard.ts`); Browser-Test in
+  `e2e/math-exam.spec.ts` („Umkehrfunktion mit Parameter“, Taste über `.MLK__keycap` mit dem Text `a`).

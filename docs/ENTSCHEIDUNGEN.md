@@ -2070,3 +2070,25 @@ Neue Entscheidungen unten anfügen.
     …“) und `solution` (Lösungsweg je Anschluss statt der geführten Schritte); der Katalog hat `freeHint`, damit die Wahl
     „Frei“ bei dieser Tätigkeit „Pfeile selbst setzen“ statt „Selbst eintippen“ sagt. Die Leiste liegt allgemein in
     `ui/draw/ArrowPalette.tsx`, das Bild liefert die Engine des Fachs (für Physik später ein eigenes).
+- 16.11.2026: M13 Schritt 5a-2b (Klausuraufgabe „Umkehrfunktion“ mit Parameter, Spur A). Entscheidungen:
+  - **Dieselbe Engine statt einer eigenen Rechnung:** Zahlen mit Parameter sind Brüche aus zwei linearen Ausdrücken im
+    Parameter ($a$, $1 - a$, $\frac{a}{2}$, $\frac{3}{a}$); die Engine der Umkehrfunktion rechnet mit ihnen wie mit Brüchen.
+    So gelten Rechenweg, typische Fehler, Texte, Folgefehler und Eintippen ohne doppelten Code auch mit Parameter. Ohne
+    Parameter ändert sich nichts (Momentaufnahme von 1980 Aufgaben vor und nach dem Umbau gleich).
+  - **Parameter immer größer als 0** ($a > 0$, $k > 0$), wie in den Aufgaben üblich und in der Angabe genannt. Funktionen, deren
+    Aufbau vom Wert abhängt (eine Lücke nur für $a > 1$, eine Grenze $1 - a$, die mal links, mal rechts von 0 liegt), baut die
+    Engine nicht: Jede Aufgabe wird beim Bauen für elf Werte ohne Parameter durchgerechnet und genau verglichen.
+  - **Anteil gut ein Drittel:** sieben Familien mit Parameter je einmal neben den zwölf Einträgen ohne. Die Tätigkeit
+    „Funktionen“ bekommt Aufgaben mit Parameter erst später (dort bräuchte auch der freie Modus die neue Taste; Stufe 4 „wie in
+    der Klausur“ bleibt bis dahin ohne).
+  - **Schreibweise:** Grenzen mit Parameter als ein Bruch ($\frac{3a - 4}{a}$, $\frac{a - 3}{3}$), so wie die Engine Brüche sonst
+    schreibt; $\ln\frac{1}{a}$ heißt $-\ln a$. Die Erklärungen sagen „wegen $a > 0$“ nur dort, wo das Vorzeichen des Parameters
+    über das Ergebnis entscheidet (Richtung, Pol).
+  - **Keine neuen Fehlerregeln:** Die typischen Fehler mit Parameter sind dieselben wie mit Zahlen (Vorzeichen der Stelle,
+    $e^{x} = a$ ohne $\ln$, malgenommen statt geteilt, Verschiebung vergessen). Neu ist die Lernkarte „Funktionen mit Parameter“.
+  - **Eintippen:** Eine Umkehrfunktion zählt nur, wenn sie für vier Werte des Parameters stimmt; wer eine Zahl statt des
+    Buchstabens einsetzt, bekommt den Hinweis, mit dem Buchstaben zu rechnen.
+  - **Nach der unabhängigen Prüfung** (1103 Aufgaben mit Parameter, 12 bis 20 Werte je Aufgabe, ohne Befund in Mathematik,
+    Erklärungen und Eintippen): „$D_{f^{-1}} = \mathbb{R}$, aus der Formel bestimmt“ als falsche Antwort nur noch, wenn die Formel
+    der Umkehrfunktion wirklich überall definiert ist (vorher fehlte sie manchmal an einer Stelle, die das grobe Raster
+    übersprang; betraf auch ältere Familien).

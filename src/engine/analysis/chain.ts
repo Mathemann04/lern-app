@@ -4,6 +4,31 @@ import { substitute } from '../expr/substitute.ts'
 import { type Expr, E, add, div, exp, ln, mul, mulDot, neg, num, pow, root, sqrt, variable } from '../expr/types.ts'
 import { type Rational, ONE, ZERO, isOne, isZero, rat, ratAbs, ratAdd, ratDiv, ratMul, ratNeg, ratSign, ratSub } from '../rational.ts'
 import {
+  type Par,
+  type Sc,
+  PARAM_REF,
+  ParamError,
+  isPar,
+  isRat,
+  linParExpr,
+  paramEnv,
+  paramVar,
+  parIntegers,
+  scAdd,
+  scDiv,
+  scExpr,
+  scIsMinusOne,
+  scIsOne,
+  scIsZero,
+  scLead,
+  scMul,
+  scNeg,
+  scSign,
+  scSub,
+  scTerms,
+  scValue,
+} from './param.ts'
+import {
   ALL,
   type Interval,
   type IntervalSet,
@@ -19,25 +44,29 @@ import {
   ptLnOf,
   ptNum,
   ptRat,
+  ptSc,
   ratCbrt,
   ratSqrt,
+  scOfPt,
 } from './interval.ts'
 
 // Funktionen als Verkettung umkehrbarer Bausteine (M13 Schritt 5a-1, Tätigkeit „Funktionen“, Baustein „Umkehrfunktion“):
 // von innen nach außen, z. B. 4/(2 + e^{−x}) = Kehrwert ∘ (2 + u) ∘ e^u ∘ (−x). Daraus rechnet die Engine die Formel,
 // Definitions- und Wertebereich (exakt über die Stücke, auf denen alles streng monoton ist), die Richtung der Monotonie
 // und die Umkehrfunktion Schritt für Schritt von außen nach innen (wie in der Vorlesung: y = f(x) nach x auflösen).
+// Seit M13 Schritt 5a-2b dürfen die Zahlen in a·u + b und c/u einen Parameter enthalten (param.ts: a/(1 + e^{−x}), ln(a − x),
+// e^{−kx}); höchstens ein Baustein trägt ihn. Ohne Parameter rechnet alles wie bisher mit Brüchen (rational.ts).
 
 export type Unit =
-  // a·u + b, a ≠ 0; first: positive Zahl vorn („3 + 2e^{x}“ statt „2e^{x} + 3“)
-  | { readonly kind: 'lin'; readonly a: Rational; readonly b: Rational; readonly first?: boolean }
+  // a·u + b, a ≠ 0; first: positive Zahl vorn („3 + 2e^{x}“ statt „2e^{x} + 3“); a und b auch mit Parameter
+  | { readonly kind: 'lin'; readonly a: Sc; readonly b: Sc; readonly first?: boolean }
   | { readonly kind: 'exp' }
   | { readonly kind: 'ln' }
   | { readonly kind: 'sqrt' }
   | { readonly kind: 'cube' }
   | { readonly kind: 'cbrt' }
-  // c/u, c ≠ 0
-  | { readonly kind: 'recip'; readonly c: Rational }
+  // c/u, c ≠ 0, auch mit Parameter
+  | { readonly kind: 'recip'; readonly c: Sc }
   // (a·u + b)/(c·u + d), c ≠ 0, ad − bc ≠ 0
   | { readonly kind: 'mob'; readonly a: Rational; readonly b: Rational; readonly c: Rational; readonly d: Rational }
   // u² nur für u ≥ 0 (branch 1) bzw. u ≤ 0 (branch −1): Parabel mit eingeschränktem Definitionsbereich
@@ -47,21 +76,22 @@ export const X = variable('x')
 export const Y = variable('y')
 export const R = (n: number, d = 1) => rat(n, d)
 
-export const lin = (a: Rational, b: Rational = ZERO, first = false): Unit => ({ kind: 'lin', a, b, ...(first ? { first } : {}) })
+export const lin = (a: Sc, b: Sc = ZERO, first = false): Unit => ({ kind: 'lin', a, b, ...(first ? { first } : {}) })
 export const EXP: Unit = { kind: 'exp' }
 export const LN: Unit = { kind: 'ln' }
 export const SQRT: Unit = { kind: 'sqrt' }
 export const CUBE: Unit = { kind: 'cube' }
 export const CBRT: Unit = { kind: 'cbrt' }
-export const recip = (c: Rational): Unit => ({ kind: 'recip', c })
+export const recip = (c: Sc): Unit => ({ kind: 'recip', c })
 export const mob = (a: Rational, b: Rational, c: Rational, d: Rational): Unit => ({ kind: 'mob', a, b, c, d })
 export const square = (branch: 1 | -1): Unit => ({ kind: 'square', branch })
 
 // ---------------------------------------------------------------- Schreibweise der Funktion
 
 const isNum = (e: Expr): e is Extract<Expr, { kind: 'num' }> => e.kind === 'num'
-// a·inner, schön geschrieben: 3x, \frac{x}{2}, -e^{x}, \frac{3x}{2}
-export function scaled(a: Rational, inner: Expr): Expr {
+// a·inner, schön geschrieben: 3x, \frac{x}{2}, -e^{x}, \frac{3x}{2}; mit Parameter kx, -kx, \frac{kx}{2}, \frac{2x}{k}, (a + 1)x
+export function scaled(a: Sc, inner: Expr): Expr {
+  if (isPar(a)) return parScaled(a, inner)
   const abs = ratAbs(a)
   let body: Expr
   if (isOne(abs)) body = inner
@@ -70,14 +100,36 @@ export function scaled(a: Rational, inner: Expr): Expr {
   else body = div(mul(num(abs.n), inner), num(abs.d))
   return ratSign(a) < 0 ? neg(body) : body
 }
-// term + b: „5 - 3e^{-x}“ statt „-3e^{-x} + 5“
-export function withConst(term: Expr, b: Rational, first = false): Expr {
-  if (isZero(b)) return term
+function parScaled(a: Par, inner: Expr): Expr {
+  const [n0, n1, d0, d1] = parIntegers(a)
+  const p = paramVar(a.name)
+  // Zahl mal Parameter bzw. Zahl durch Parameter: Zahl vorn, Minus vor alles
+  const times = (c: bigint, rest: readonly Expr[]) => (c === 1n ? mul(...rest) : mul(num(c), ...rest))
+  if (n0 === 0n && d1 === 0n) {
+    const body = times(n1 < 0n ? -n1 : n1, [p, inner])
+    const shown = d0 === 1n ? body : div(body, num(d0))
+    return n1 < 0n ? neg(shown) : shown
+  }
+  if (n1 === 0n && d0 === 0n) {
+    const body = div(times(n0 < 0n ? -n0 : n0, [inner]), d1 === 1n ? p : mul(num(d1), p))
+    return n0 < 0n ? neg(body) : body
+  }
+  // Summe mit Parameter: in Klammern davor
+  return d1 === 0n && d0 === 1n ? mul(linParExpr(n1, n0, p), inner) : mul(scExpr(a), inner)
+}
+
+// term + b: „5 - 3e^{-x}“ statt „-3e^{-x} + 5“; mit Parameter „a - x“, „e^{x} + a - 2“
+export function withConst(term: Expr, b: Sc, first = false): Expr {
+  if (scIsZero(b)) return term
   const negative = term.kind === 'neg' || (isNum(term) && ratSign(term.value) < 0)
+  if (isPar(b)) return (negative || first) && scLead(b) > 0 ? add(...scTerms(b), term) : add(term, ...scTerms(b))
   return (negative || first) && ratSign(b) > 0 ? add(num(b), term) : add(term, num(b))
 }
 // c/inner mit Vorzeichen vor dem Bruch
-const recipExpr = (c: Rational, inner: Expr): Expr => (ratSign(c) < 0 ? neg(div(num(ratNeg(c)), inner)) : div(num(c), inner))
+const recipExpr = (c: Sc, inner: Expr): Expr => {
+  if (isPar(c)) return scLead(c) < 0 ? neg(div(scExpr(scNeg(c)), inner)) : div(scExpr(c), inner)
+  return ratSign(c) < 0 ? neg(div(num(ratNeg(c)), inner)) : div(num(c), inner)
+}
 
 // Formel der Verkettung in x (units von innen nach außen)
 export function chainExpr(units: readonly Unit[], start: Expr = X): Expr {
@@ -87,7 +139,7 @@ export function chainExpr(units: readonly Unit[], start: Expr = X): Expr {
     const next = units[k + 1]
     // Kehrwert mit Faktor davor: der Faktor kommt in den Zähler (2 · 3/(x − 1) + 1 = 6/(x − 1) + 1)
     if (u.kind === 'recip' && next?.kind === 'lin') {
-      e = withConst(recipExpr(ratMul(u.c, next.a), e), next.b, next.first)
+      e = withConst(recipExpr(scMul(u.c, next.a), e), next.b, next.first)
       k++
       continue
     }
@@ -119,13 +171,13 @@ export function unitExpr(u: Unit, inner: Expr): Expr {
   }
 }
 
-// Wert der Verkettung (unabhängig von der Formel, für Gegenproben)
-export function chainValue(units: readonly Unit[], x: number): number {
+// Wert der Verkettung (unabhängig von der Formel, für Gegenproben); mit Parameter beim Wert pv
+export function chainValue(units: readonly Unit[], x: number, pv: number = PARAM_REF): number {
   let v = x
   for (const u of units) {
     switch (u.kind) {
       case 'lin':
-        v = Number(u.a.n) / Number(u.a.d) * v + Number(u.b.n) / Number(u.b.d)
+        v = scValue(u.a, pv) * v + scValue(u.b, pv)
         break
       case 'exp':
         v = Math.exp(v)
@@ -143,7 +195,7 @@ export function chainValue(units: readonly Unit[], x: number): number {
         v = Math.cbrt(v)
         break
       case 'recip':
-        v = v !== 0 ? rn(u.c) / v : NaN
+        v = v !== 0 ? scValue(u.c, pv) / v : NaN
         break
       case 'mob': {
         const den = rn(u.c) * v + rn(u.d)
@@ -165,9 +217,9 @@ const rn = (r: Rational) => Number(r.n) / Number(r.d)
 // Bausteine für die Rechnung mit Bereichen: Der Bruch (au + b)/(cu + d) ist a/c + ((bc − ad)/c)/(cu + d); auch für die
 // Grenzwerte an den Rändern (edges.ts, M13 Schritt 5a-2a)
 export type Layer =
-  | { readonly kind: 'lin'; readonly a: Rational; readonly b: Rational }
+  | { readonly kind: 'lin'; readonly a: Sc; readonly b: Sc }
   | { readonly kind: 'exp' | 'ln' | 'sqrt' | 'cube' | 'cbrt' }
-  | { readonly kind: 'recip'; readonly c: Rational }
+  | { readonly kind: 'recip'; readonly c: Sc }
   | { readonly kind: 'square'; readonly branch: 1 | -1 }
 
 export function layersOf(u: Unit): Layer[] {
@@ -195,12 +247,13 @@ function allowedOf(l: Layer): IntervalSet {
   }
 }
 
+// Richtung; mit Parameter nur, wenn das Vorzeichen für alle Werte gilt (sonst ParamError)
 export function dirOf(l: Layer): 1 | -1 {
   switch (l.kind) {
     case 'lin':
-      return ratSign(l.a) > 0 ? 1 : -1
+      return scSign(l.a) > 0 ? 1 : -1
     case 'recip':
-      return ratSign(l.c) > 0 ? -1 : 1
+      return scSign(l.c) > 0 ? -1 : 1
     case 'square':
       return l.branch
     default:
@@ -209,24 +262,40 @@ export function dirOf(l: Layer): 1 | -1 {
 }
 
 // Baustein −u (mal −1, nichts dazu)
-const isMinusOne = (l: Extract<Layer, { kind: 'lin' }>) => isOne(ratNeg(l.a)) && isZero(l.b)
+const isMinusOne = (l: Extract<Layer, { kind: 'lin' }>) => scIsMinusOne(l.a) && scIsZero(l.b)
+
+// a·v + b bzw. c/v mit Parameter: null, wenn das Ergebnis keine Zahl der Form aus param.ts ist
+function parCalc(f: () => Sc): Pt | null {
+  try {
+    return ptSc(f())
+  } catch (e) {
+    if (e instanceof ParamError) return null
+    throw e
+  }
+}
 
 // Bild einer Stelle (side 1: Grenze von oben genähert, −1: von unten); null, wenn es keine einfache genaue Zahl ist
 export function imagePt(l: Layer, p: Pt, side: 1 | -1): Pt | null {
   switch (l.kind) {
-    case 'lin':
-      if (p.kind === 'inf') return { kind: 'inf', sign: (p.sign * ratSign(l.a)) as 1 | -1 }
-      if (p.kind === 'rat') return ptRat(ratAdd(ratMul(l.a, p.r), l.b))
-      // −ln r = ln(1/r) (Lücke von c/(a − b e^{−x}), M13 Schritt 5a-2a)
+    case 'lin': {
+      if (p.kind === 'inf') return { kind: 'inf', sign: (p.sign * scSign(l.a)) as 1 | -1 }
+      if (p.kind === 'rat' && isRat(l.a) && isRat(l.b)) return ptRat(ratAdd(ratMul(l.a, p.r), l.b))
+      const v = scOfPt(p)
+      if (v) return parCalc(() => scAdd(scMul(l.a, v), l.b))
+      // −ln r = ln(1/r) (Lücke von c/(a − b e^{−x}), M13 Schritt 5a-2a), auch mit Parameter
       if (p.kind === 'ln' && isMinusOne(l)) return ptLnOf(ratDiv(ONE, p.r))
-      return isOne(l.a) && isZero(l.b) ? p : null
+      if (p.kind === 'lnpar' && isMinusOne(l)) return lnParPt(scDiv(ONE, p.v))
+      return scIsOne(l.a) && scIsZero(l.b) ? p : null
+    }
     case 'exp':
       if (p.kind === 'inf') return p.sign > 0 ? PLUS_INF : PT_ZERO
       if (p.kind === 'rat') return ptExpOf(p.r)
+      if (p.kind === 'lnpar') return ptSc(p.v)
       return p.kind === 'ln' ? ptRat(p.r) : null
     case 'ln':
       if (p.kind === 'inf') return p.sign > 0 ? PLUS_INF : null
       if (p.kind === 'rat') return isZero(p.r) ? MINUS_INF : ptLnOf(p.r)
+      if (p.kind === 'par') return lnParPt(p.v)
       return p.kind === 'exp' ? ptRat(p.r) : null
     case 'sqrt': {
       if (p.kind === 'inf') return p.sign > 0 ? PLUS_INF : null
@@ -241,23 +310,42 @@ export function imagePt(l: Layer, p: Pt, side: 1 | -1): Pt | null {
       const s = p.kind === 'rat' ? ratCbrt(p.r) : null
       return s ? ptRat(s) : null
     }
-    case 'recip':
+    case 'recip': {
       if (p.kind === 'inf') return PT_ZERO
-      if (p.kind === 'rat') return isZero(p.r) ? { kind: 'inf', sign: (ratSign(l.c) * side) as 1 | -1 } : ptRat(ratDiv(l.c, p.r))
-      return p.kind === 'exp' && isOne(l.c) ? ptExpOf(ratNeg(p.r)) : null
+      if (p.kind === 'rat' && isZero(p.r)) return { kind: 'inf', sign: (scSign(l.c) * side) as 1 | -1 }
+      if (p.kind === 'rat' && isRat(l.c)) return ptRat(ratDiv(l.c, p.r))
+      const v = scOfPt(p)
+      if (v) return parCalc(() => scDiv(l.c, v))
+      return p.kind === 'exp' && scIsOne(l.c) ? ptExpOf(ratNeg(p.r)) : null
+    }
     case 'square':
       if (p.kind === 'inf') return PLUS_INF
       return p.kind === 'rat' ? ptRat(ratMul(p.r, p.r)) : null
   }
 }
 
+// ln v mit Parameter: nur für v > 0 bei allen Werten des Parameters (sonst änderte sich der Aufbau mit dem Parameter)
+function lnParPt(v: Sc): Pt | null {
+  if (isRat(v)) return ptLnOf(v)
+  try {
+    return scSign(v) > 0 ? { kind: 'lnpar', v } : null
+  } catch (e) {
+    if (e instanceof ParamError) return null
+    throw e
+  }
+}
+
 // Stelle vor dem Baustein zu einem Wert danach (für Schnittstellen wie u = 0)
 function preimagePt(l: Layer, v: Pt): Pt | null {
   switch (l.kind) {
-    case 'lin':
-      if (v.kind === 'inf') return { kind: 'inf', sign: (v.sign * ratSign(l.a)) as 1 | -1 }
+    case 'lin': {
+      if (v.kind === 'inf') return { kind: 'inf', sign: (v.sign * scSign(l.a)) as 1 | -1 }
       if (v.kind === 'ln' && isMinusOne(l)) return ptLnOf(ratDiv(ONE, v.r))
-      return v.kind === 'rat' ? ptRat(ratDiv(ratSub(v.r, l.b), l.a)) : null
+      if (v.kind === 'lnpar' && isMinusOne(l)) return lnParPt(scDiv(ONE, v.v))
+      if (v.kind === 'rat' && isRat(l.a) && isRat(l.b)) return ptRat(ratDiv(ratSub(v.r, l.b), l.a))
+      const w = scOfPt(v)
+      return w ? parCalc(() => scDiv(scSub(w, l.b), l.a)) : null
+    }
     case 'exp':
       return imagePt({ kind: 'ln' }, v, 1)
     case 'ln':
@@ -268,8 +356,11 @@ function preimagePt(l: Layer, v: Pt): Pt | null {
       return imagePt({ kind: 'cbrt' }, v, 1)
     case 'cbrt':
       return imagePt({ kind: 'cube' }, v, 1)
-    case 'recip':
-      return v.kind === 'rat' && !isZero(v.r) ? ptRat(ratDiv(l.c, v.r)) : null
+    case 'recip': {
+      if (v.kind === 'rat' && !isZero(v.r) && isRat(l.c)) return ptRat(ratDiv(l.c, v.r))
+      const w = scOfPt(v)
+      return w && !scIsZero(w) ? parCalc(() => scDiv(l.c, w)) : null
+    }
     case 'square': {
       const s = v.kind === 'rat' ? ratSqrt(v.r) : null
       return s ? ptRat(l.branch > 0 ? s : ratNeg(s)) : null
@@ -310,8 +401,18 @@ export type Analysis = {
   readonly injective: boolean
 }
 
-// Definitions- und Wertebereich, exakt; null, wenn eine Grenze keine einfache genaue Zahl ist
+// Definitions- und Wertebereich, exakt; null, wenn eine Grenze keine einfache genaue Zahl ist oder (mit Parameter) ein
+// Vorzeichen vom Wert des Parameters abhängt
 export function analyze(units: readonly Unit[], given?: Interval): Analysis | null {
+  try {
+    return analyzeChain(units, given)
+  } catch (e) {
+    if (e instanceof ParamError) return null
+    throw e
+  }
+}
+
+function analyzeChain(units: readonly Unit[], given?: Interval): Analysis | null {
   type Work = { x: Interval; loCause: Cause; hiCause: Cause; u: Interval; dir: 1 | -1 }
   const start = given ?? ALL
   let pieces: Work[] = [{ x: start, loCause: given && isFinitePt(start.lo) ? 'given' : null, hiCause: given && isFinitePt(start.hi) ? 'given' : null, u: start, dir: 1 }]
@@ -378,8 +479,11 @@ export function analyze(units: readonly Unit[], given?: Interval): Analysis | nu
 
 // ---------------------------------------------------------------- rechte Seite beim Auflösen: (p·t + q)/(r·t + s)
 
-// t ist ein Baustein in y (am Anfang y selbst, nach dem Logarithmieren ln(…), nach dem Quadrieren (…)² …)
-export type Frac = { readonly p: Rational; readonly q: Rational; readonly r: Rational; readonly s: Rational; readonly t: Expr }
+// t ist ein Baustein in y (am Anfang y selbst, nach dem Logarithmieren ln(…), nach dem Quadrieren (…)² …); die Zahlen p, q,
+// r, s auch mit Parameter (M13 Schritt 5a-2b)
+export type Frac = { readonly p: Sc; readonly q: Sc; readonly r: Sc; readonly s: Sc; readonly t: Expr }
+type RatFrac = Frac & { readonly p: Rational; readonly q: Rational; readonly r: Rational; readonly s: Rational }
+const isRatFrac = (f: Frac): f is RatFrac => isRat(f.p) && isRat(f.q) && isRat(f.r) && isRat(f.s)
 
 export const atom = (t: Expr): Frac => ({ p: ONE, q: ZERO, r: ZERO, s: ONE, t })
 export const FRAC_Y = atom(Y)
@@ -390,7 +494,7 @@ const gcdBig = (a: bigint, b: bigint): bigint => {
   return x
 }
 // ganze Zahlen ohne gemeinsamen Teiler
-function integerCoefs(f: Frac): [bigint, bigint, bigint, bigint] {
+function integerCoefs(f: RatFrac): [bigint, bigint, bigint, bigint] {
   const vals = [f.p, f.q, f.r, f.s]
   const lcm = vals.reduce((acc, v) => (acc * v.d) / gcdBig(acc, v.d), 1n)
   const ints = vals.map((v) => (v.n * lcm) / v.d)
@@ -407,6 +511,7 @@ function linearExpr(P: bigint, Q: bigint, t: Expr): Expr {
 const leadsMinus = (P: bigint, Q: bigint) => (P === 0n ? Q < 0n : P < 0n && Q <= 0n)
 
 export function fracExpr(f: Frac): Expr {
+  if (!isRatFrac(f)) return parFracExpr(f)
   let [P, Q, Rr, S] = integerCoefs(f)
   if (Rr === 0n) {
     if (S < 0n) [P, Q, S] = [-P, -Q, -S]
@@ -422,27 +527,98 @@ export function fracExpr(f: Frac): Expr {
   return div(linearExpr(P, Q, f.t), linearExpr(Rr, S, f.t))
 }
 
-export function fracValue(f: Frac, y: number): number {
-  const t = evaluate(f.t, { y })
-  const den = rn(f.r) * t + rn(f.s)
-  return den === 0 ? NaN : (rn(f.p) * t + rn(f.q)) / den
+// mit Parameter beim Wert pv
+export function fracValue(f: Frac, y: number, pv: number = PARAM_REF): number {
+  const t = evaluate(f.t, { y, ...paramEnv(pv) })
+  const den = scValue(f.r, pv) * t + scValue(f.s, pv)
+  return den === 0 ? NaN : (scValue(f.p, pv) * t + scValue(f.q, pv)) / den
 }
 
 // Ist f nur der Baustein selbst (ohne Zahl, Faktor, Bruch)?
-export const isAtomOnly = (f: Frac) => isOne(f.p) && isZero(f.q) && isZero(f.r) && isOne(f.s)
+export const isAtomOnly = (f: Frac) => scIsOne(f.p) && scIsZero(f.q) && scIsZero(f.r) && scIsOne(f.s)
 
 // (f − b)/a
-export const fracLin = (f: Frac, a: Rational, b: Rational): Frac => ({ p: ratSub(f.p, ratMul(b, f.r)), q: ratSub(f.q, ratMul(b, f.s)), r: ratMul(a, f.r), s: ratMul(a, f.s), t: f.t })
+export const fracLin = (f: Frac, a: Sc, b: Sc): Frac => ({ p: scSub(f.p, scMul(b, f.r)), q: scSub(f.q, scMul(b, f.s)), r: scMul(a, f.r), s: scMul(a, f.s), t: f.t })
 // c/f
-export const fracRecip = (f: Frac, c: Rational): Frac => ({ p: ratMul(c, f.r), q: ratMul(c, f.s), r: f.p, s: f.q, t: f.t })
+export const fracRecip = (f: Frac, c: Sc): Frac => ({ p: scMul(c, f.r), q: scMul(c, f.s), r: f.p, s: f.q, t: f.t })
 // (b − d·f)/(c·f − a): u aus (a·u + b)/(c·u + d) = f
-export const fracMob = (f: Frac, a: Rational, b: Rational, c: Rational, d: Rational): Frac => ({
-  p: ratSub(ratMul(b, f.r), ratMul(d, f.p)),
-  q: ratSub(ratMul(b, f.s), ratMul(d, f.q)),
-  r: ratSub(ratMul(c, f.p), ratMul(a, f.r)),
-  s: ratSub(ratMul(c, f.q), ratMul(a, f.s)),
+export const fracMob = (f: Frac, a: Sc, b: Sc, c: Sc, d: Sc): Frac => ({
+  p: scSub(scMul(b, f.r), scMul(d, f.p)),
+  q: scSub(scMul(b, f.s), scMul(d, f.q)),
+  r: scSub(scMul(c, f.p), scMul(a, f.r)),
+  s: scSub(scMul(c, f.q), scMul(a, f.s)),
   t: f.t,
 })
+
+// ---------------------------------------------------------------- rechte Seite mit Parameter (M13 Schritt 5a-2b)
+
+// ganzzahliges Polynom im Parameter: c0 + c1·p
+type IP = readonly [bigint, bigint]
+const ipLead = ([c0, c1]: IP): number => (c1 !== 0n ? (c1 > 0n ? 1 : -1) : c0 > 0n ? 1 : c0 < 0n ? -1 : 0)
+const ipNeg = ([c0, c1]: IP): IP => [-c0, -c1]
+const ipIsZero = ([c0, c1]: IP) => c0 === 0n && c1 === 0n
+
+// die vier Zahlen als ganzzahlige Polynome im Parameter, ohne gemeinsamen Teiler (gemeinsamer Nenner mit Parameter wird
+// hinübergenommen: (y + 3/a)/2 = (ay + 3)/(2a)); ParamError, wenn dabei ein Quadrat des Parameters entstünde
+function parCoefs(f: Frac): { readonly name: Par['name']; readonly ips: [IP, IP, IP, IP] } {
+  const vals = [f.p, f.q, f.r, f.s]
+  const name = vals.find(isPar)!.name
+  // gemeinsamer Nenner: Produkt der verschiedenen Nenner mit Parameter (d0 + p)
+  const dens: Rational[] = []
+  for (const v of vals) if (isPar(v) && !isZero(v.d1) && !dens.some((d) => d.n === v.d0.n && d.d === v.d0.d)) dens.push(v.d0)
+  if (dens.length > 1) throw new ParamError('zwei verschiedene Nenner mit Parameter')
+  const den = dens[0]
+  // Zähler mal (Nenner / eigener Nenner) als [c0, c1] mit Brüchen
+  const polys = vals.map((v): [Rational, Rational] => {
+    if (isRat(v)) return den ? [ratMul(v, den), v] : [v, ZERO]
+    if (isZero(v.d1)) {
+      // (n0 + n1·p)/d0, d0 = 1 nach der Normierung
+      if (!den) return [v.n0, v.n1]
+      if (!isZero(v.n1)) throw new ParamError('Quadrat des Parameters')
+      return [ratMul(v.n0, den), v.n0]
+    }
+    if (!isZero(v.d1) && !isOne(v.d1)) throw new ParamError('nicht normiert')
+    return [v.n0, v.n1]
+  })
+  const flat = polys.flat()
+  const lcm = flat.reduce((acc, v) => (acc * v.d) / gcdBig(acc, v.d), 1n)
+  const ints = flat.map((v) => (v.n * lcm) / v.d)
+  const g = ints.reduce((acc, v) => gcdBig(acc, v), 0n) || 1n
+  const k = ints.map((v) => v / g)
+  return { name, ips: [[k[0], k[1]], [k[2], k[3]], [k[4], k[5]], [k[6], k[7]]] }
+}
+
+// P·t + Q mit Parameter: „ay - 3“, „a - 2y“, „(a + 1)y“, „2ky + 1“
+function parLinearExpr(P: IP, Q: IP, t: Expr, name: Par['name']): Expr {
+  const p = paramVar(name)
+  const qSc: Sc = Q[1] === 0n ? rat(Q[0]) : scDiv(scAdd(rat(Q[0]), scMul(rat(Q[1]), { kind: 'par', name, n0: ZERO, n1: ONE, d0: ONE, d1: ZERO })), ONE)
+  if (ipIsZero(P)) return scExpr(qSc)
+  let tPart: Expr
+  if (P[1] === 0n) tPart = scaled(rat(P[0]), t)
+  else if (P[0] === 0n) tPart = P[1] === 1n ? mul(p, t) : P[1] === -1n ? neg(mul(p, t)) : P[1] > 0n ? mul(num(P[1]), p, t) : neg(mul(num(-P[1]), p, t))
+  else tPart = mul(linParExpr(P[1], P[0], p), t)
+  return ipIsZero(Q) ? tPart : withConst(tPart, qSc)
+}
+const ipLeadsMinus = (P: IP, Q: IP) => (ipIsZero(P) ? ipLead(Q) < 0 : ipLead(P) < 0 && ipLead(Q) <= 0)
+
+// wie fracExpr, mit Parameter in den Zahlen
+function parFracExpr(f: Frac): Expr {
+  const { name, ips } = parCoefs(f)
+  let [P, Q, Rr, S] = ips
+  const lin = (a: IP, b: IP) => parLinearExpr(a, b, f.t, name)
+  if (ipIsZero(Rr)) {
+    if (ipLead(S) < 0) [P, Q, S] = [ipNeg(P), ipNeg(Q), ipNeg(S)]
+    if (S[1] === 0n && S[0] === 1n) return lin(P, Q)
+    const den = S[1] === 0n ? num(S[0]) : linParExpr(S[1], S[0], paramVar(name))
+    if (ipLeadsMinus(P, Q)) return neg(div(lin(ipNeg(P), ipNeg(Q)), den))
+    return div(lin(P, Q), den)
+  }
+  const score = (a: IP, b: IP, c: IP, d: IP) => (ipLeadsMinus(a, b) ? 1 : 0) + (ipLeadsMinus(c, d) ? 1 : 0)
+  if (score(ipNeg(P), ipNeg(Q), ipNeg(Rr), ipNeg(S)) < score(P, Q, Rr, S)) [P, Q, Rr, S] = [ipNeg(P), ipNeg(Q), ipNeg(Rr), ipNeg(S)]
+  if (ipLeadsMinus(Rr, S)) [P, Q, Rr, S] = [ipNeg(P), ipNeg(Q), ipNeg(Rr), ipNeg(S)]
+  if (ipLeadsMinus(P, Q) && !ipLeadsMinus(Rr, S)) return neg(div(lin(ipNeg(P), ipNeg(Q)), lin(Rr, S)))
+  return div(lin(P, Q), lin(Rr, S))
+}
 
 // Umkehrung eines Bausteins: aus „Baustein(I) = f“ wird „I = …“ (richtig)
 export function invertUnit(u: Unit, f: Frac): Frac {
@@ -470,8 +646,9 @@ export function invertUnit(u: Unit, f: Frac): Frac {
   }
 }
 
-// f hoch n; ein Bruch (P·t + Q)/S als (P·t + Q)^n/S^n, damit kein Bruch im Bruch entsteht
+// f hoch n; ein Bruch (P·t + Q)/S als (P·t + Q)^n/S^n, damit kein Bruch im Bruch entsteht (ohne Parameter)
 function powerOf(f: Frac, n: 2 | 3): Frac {
+  if (!isRatFrac(f)) throw new ParamError('Potenz mit Parameter')
   const [P0, Q0, R0, S0] = integerCoefs(f)
   if (R0 !== 0n) {
     // Zahl durch (r·t + s): c^n/(r·t + s)^n
@@ -519,6 +696,12 @@ export function stepCondition(u: Unit, f: Frac): string | null {
   }
 }
 
+// Hinweis auf das Vorzeichen des Parameters, wenn ein Baustein mit ihm die Richtung bestimmt („wegen $k > 0$“)
+export function paramNote(u: Unit): string {
+  const v = u.kind === 'lin' ? u.a : u.kind === 'recip' ? u.c : null
+  return v && isPar(v) ? ` (wegen $${v.name} > 0$)` : ''
+}
+
 // ---------------------------------------------------------------- Monotonie in Worten
 
 const steigt = (d: number) => (d > 0 ? 'steigt' : 'fällt')
@@ -526,9 +709,11 @@ const steigt = (d: number) => (d > 0 ? 'steigt' : 'fällt')
 function unitPhrase(u: Unit): string {
   switch (u.kind) {
     case 'lin':
+      // Faktor mit Parameter: Das Vorzeichen des Parameters entscheidet (M13 Schritt 5a-2b)
+      if (isPar(u.a)) return `mal $${toLatex(scExpr(u.a))}$ ${scSign(u.a) < 0 ? 'dreht die Richtung um' : 'ändert die Richtung nicht'}${paramNote(u)}`
       if (ratSign(u.a) < 0) return 'das Minus davor dreht die Richtung um'
-      if (isOne(u.a)) return 'plus eine Zahl ändert die Richtung nicht'
-      return isZero(u.b) ? 'mal eine positive Zahl ändert die Richtung nicht' : 'mal eine positive Zahl und plus eine Zahl ändern die Richtung nicht'
+      if (isOne(u.a)) return isPar(u.b) ? `plus $${toLatex(scExpr(u.b))}$ ändert die Richtung nicht` : 'plus eine Zahl ändert die Richtung nicht'
+      return scIsZero(u.b) ? 'mal eine positive Zahl ändert die Richtung nicht' : 'mal eine positive Zahl und plus eine Zahl ändern die Richtung nicht'
     case 'exp':
       return '$e^{u}$ steigt'
     case 'ln':
@@ -540,6 +725,10 @@ function unitPhrase(u: Unit): string {
     case 'cbrt':
       return '$\\sqrt[3]{u}$ steigt'
     case 'recip':
+      if (isPar(u.c)) {
+        const shown = toLatex(recipExpr(u.c, variable('u')))
+        return `$${shown}$ ${scSign(u.c) > 0 ? 'fällt' : 'steigt'} (links und rechts von $u = 0$${paramNote(u).replace(/^ \(/, ', ').replace(/\)$/, '')})`
+      }
       return ratSign(u.c) > 0 ? `$\\frac{${toLatex(num(u.c))}}{u}$ fällt (links und rechts von $u = 0$)` : `$-\\frac{${toLatex(num(ratNeg(u.c)))}}{u}$ steigt (links und rechts von $u = 0$)`
     case 'mob': {
       const det = ratSub(ratMul(u.a, u.d), ratMul(u.b, u.c))
@@ -571,20 +760,20 @@ export function monotonyText(units: readonly Unit[], split = false): string {
     if (u.kind === 'recip' && units[k + 1]?.kind === 'lin') {
       const next = units[k + 1] as Extract<Unit, { kind: 'lin' }>
       d = (d * unitDir(next)) as 1 | -1
-      const c = ratMul(u.c, next.a)
+      const c = scMul(u.c, next.a)
       shown = chainExpr(units.slice(0, k + 2))
       parts.push(`${unitPhrase(recip(c) as Unit)}, also ${steigt(d)} $${toLatex(shown)}$${where()}`)
       k++
       continue
     }
     shown = chainExpr(units.slice(0, k + 1))
-    parts.push(k === 0 ? `$${toLatex(shown)}$ ${steigt(d)}${pole ? ' links und rechts der Polstelle' : ''}` : `${unitPhrase(u)}, also ${steigt(d)} $${toLatex(shown)}$${where()}`)
+    parts.push(k === 0 ? `$${toLatex(shown)}$ ${steigt(d)}${pole ? ' links und rechts der Polstelle' : ''}${paramNote(u)}` : `${unitPhrase(u)}, also ${steigt(d)} $${toLatex(shown)}$${where()}`)
   }
   return `Von innen nach außen: ${parts.join('; ')}.`
 }
 
 // ---------------------------------------------------------------- Hilfen für falsche Antworten
 
-export const valueAt = (e: Expr, y: number) => evaluate(e, { y })
+export const valueAt = (e: Expr, y: number) => evaluate(e, { y, ...paramEnv() })
 export const mulE = (e: Expr) => mulDot(E, e)
 export { E }

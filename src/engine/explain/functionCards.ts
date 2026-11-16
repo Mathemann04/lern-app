@@ -116,4 +116,22 @@ export const FUNCTION_CARD_LIST: readonly Card[] = [
     examples: [{ fkt: { family: 'logisticGap', level: 4, seed: 2 } }, { fkt: { family: 'recipLn', level: 4, seed: 1 } }],
     errors: ['fkt-edge-shift', 'fkt-edge-ln-zero', 'fkt-edge-factor-sign', 'fkt-edge-exp-dir', 'fkt-edge-recip-inf'],
   },
+  {
+    // M13 Schritt 5a-2b: Klausuraufgabe „Umkehrfunktion“ mit Parameter wie in älteren Klausuren
+    id: 'fkt-parameter',
+    topic: 'funktionen',
+    title: 'Funktionen mit Parameter',
+    level: 4,
+    rules: [],
+    formulas: [
+      r`f(x) = \frac{a}{1 + e^{-x}},\ a > 0\colon\quad W_f = \left]0, a\right[`,
+      r`f(x) = \ln(a - x)\colon\quad a - x > 0 \;\Leftrightarrow\; x < a`,
+      r`k > 0\colon\quad -kx \to \infty \ \text{für}\ x \to -\infty`,
+    ],
+    memo: 'Rechne mit dem Parameter wie mit einer festen Zahl, die du nicht kennst: Er bleibt als Buchstabe in den Grenzen, den Grenzwerten und in der Umkehrfunktion stehen. Wo es auf ein Vorzeichen ankommt (Richtung der Monotonie, Seite eines Pols, welche Grenze kleiner ist), nimmst du die Angabe $a > 0$ bzw. $k > 0$ dazu.',
+    note: 'Ersetze den Parameter nie durch eine Zahl: Das Ergebnis muss für jedes erlaubte $a$ stimmen. Zur Probe darfst du aber einen Wert einsetzen, z. B. $a = 2$: Dann muss alles zur Funktion mit $2$ statt $a$ passen. Teilen durch den Parameter ist erlaubt, weil er nicht $0$ ist.',
+    when: 'Wenn in der Funktion außer $x$ ein Buchstabe wie $a$ oder $k$ steht (in älteren Klausuren zur Umkehrfunktion).',
+    examples: [{ fkt: { family: 'logisticPar', level: 4, seed: 1 } }, { fkt: { family: 'expDecayK', level: 4, seed: 2 } }],
+    errors: [],
+  },
 ]

@@ -72,9 +72,10 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // M13 Schritt 1b und 1c: Gleichungssystem mit Parameter (10), Matrizen (12), Vektoren mit Parameter (9), Geraden und Ebenen
 // (11), je in jeder Form einmal; seit Schritt 3c Grenzwert mit L'Hospital (7): Stelle ≠ 0 mit π, zwei Grenzwerte (auch mit
 // 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞; seit Schritt 4b-1 Ableitungen (4): mit Summen, Fallen und
-// ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch
+// ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch;
+// seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx}
 for (const [no, seeds] of [
-  [3, [1, 2, 7, 8, 13]],
+  [3, [1, 3, 4, 7, 9, 22, 30, 32]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
   [12, [1, 3, 5]],
@@ -261,6 +262,61 @@ test('Umkehrfunktion: eintippen, mit eigener Wertemenge weitergerechnet zählt a
   await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)')).toBeVisible()
   await expectCleanPage(page, 'Umkehrfunktion Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 5a-2b: Umkehrfunktion mit Parameter: Angabe mit a > 0, Taste für den Parameter, eingetippt mit dem Buchstaben
+// (anders umgeformt als in der Lösung) gibt alle Punkte
+test('Umkehrfunktion mit Parameter: Angabe, Taste a, mit dem Buchstaben eingetippt gibt alle Punkte', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 1
+  const task = mathExamTask(3, seed)!
+  expect(task.intro).toBe('Gegeben ist für einen Parameter $a > 0$ die Funktion')
+  expect(task.givenLatex).toBe('f(x) = \\frac{a}{1 + e^{-x}}')
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  const inverseId = ids.find((id) => id.endsWith('-umkehrfunktion'))!
+  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
+  // ln(x/(a − x)) statt −ln((a − x)/x)
+  const typed = '\\ln\\left(\\frac{x}{a - x}\\right)'
+  answers[inverseId] = entryAnswer([[typed]])
+  expect(gradeExam(task, answers).points).toBe(totalPoints(task))
+  await page.goto(`./#/klausur/mathe/aufgabe/3/${seed}`)
+  await expect(page.getByText('Gegeben ist für einen Parameter')).toBeVisible()
+  await expectCleanPage(page, 'Umkehrfunktion mit Parameter')
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    if (id === inverseId) {
+      await item.getByRole('button', { name: 'Eintippen' }).click()
+      const field = item.locator('math-field[data-ready][aria-label="Deine Umkehrfunktion"]')
+      await expect(field).toBeVisible()
+      if (test.info().project.name === 'handy') {
+        // Tastatur der Umkehrfunktion mit der Taste a neben x
+        await field.tap()
+        await expect(field).toBeFocused()
+        await expect(page.locator('.MLK__keycap', { hasText: /^a$/ }).filter({ visible: true })).toHaveCount(1)
+        await expect(page.locator('.MLK__keycap', { hasText: /^x$/ }).filter({ visible: true })).toHaveCount(1)
+      }
+      await field.evaluate((el, value) => {
+        ;(el as HTMLElement & { value: string }).value = value
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }, typed)
+      await item.getByRole('button', { name: 'Übernehmen' }).click()
+      await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+      continue
+    }
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expectCleanPage(page, 'Umkehrfunktion mit Parameter beantwortet')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${max} von ${max} Punkten`)
+  await expectCleanPage(page, 'Umkehrfunktion mit Parameter Auswertung')
   expect(errors).toEqual([])
 })
 

@@ -2,10 +2,11 @@ import type { Explanation } from '../explain/texts.ts'
 import { toLatex } from '../expr/print.ts'
 import type { Choice, GuidedStep } from '../guided/types.ts'
 import type { Rng } from '../random/rng.ts'
-import { type Rational, ONE, ZERO, isOne, isZero, ratDiv, ratMul, ratSign, ratSub } from '../rational.ts'
-import { type Analysis, type Layer, type Unit, chainExpr, dirOf, imagePt, layersOf, scaled, withConst } from './chain.ts'
+import { type Rational, ONE, ZERO, isOne, isZero, ratDiv, ratSign, ratSub } from '../rational.ts'
+import { type Analysis, type Layer, type Unit, chainExpr, dirOf, imagePt, layersOf, paramNote, scaled, withConst } from './chain.ts'
 import { FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
-import { type Pt, MINUS_INF, PLUS_INF, ptEq, ptLatex, ptNum, ptRat, ptSideLatex } from './interval.ts'
+import { type Pt, MINUS_INF, PLUS_INF, ptEq, ptLatex, ptNum, ptRat, ptSc, ptSideLatex, scOfPt } from './interval.ts'
+import { type Sc, ParamError, isRat, scIsZero, scMul, scSign, scSub } from './param.ts'
 import { LIMIT_ERROR_RULES } from './limitErrorRules.ts'
 
 // Verhalten am Rand des Definitionsbereichs (M13 Schritt 5a-2a, Klausuraufgabe „Umkehrfunktion“): die Grenzwerte an den
@@ -14,6 +15,8 @@ import { LIMIT_ERROR_RULES } from './limitErrorRules.ts'
 // Altklausuren: die beiden äußeren Ränder von D_f und die beiden Seiten einer Definitionslücke. Falsche Antworten: ein
 // typischer Fehler an einem Baustein (e^{−∞} als −∞, Vorzeichen am Pol, ln 0⁺ als 0, Verschiebung vergessen …), danach
 // richtig weitergerechnet; ein Fehler gilt an beiden Rändern zugleich (derselbe Denkfehler) oder nur an einem.
+// Seit M13 Schritt 5a-2b auch mit Parameter (a/(1 + e^{−x}) → a, ln(a − x) am Rand a): Grenzen und Grenzwerte enthalten
+// ihn, Vorzeichen gelten für alle Werte des Parameters (sonst keine Aufgabe).
 
 // Annäherung: Wert (Zahl oder ±∞) und Seite, von der er erreicht wird (1: von oben bzw. von rechts, −1: von unten bzw. von
 // links); bei ±∞ zählt die Seite nicht
@@ -55,10 +58,10 @@ function stepLayer(l: Layer, cur: Lim): Lim | null {
     const out = imagePt(l, p, 1)
     if (!out) return null
     // aus ±∞ wird eine Zahl: e^{−∞} → 0 von oben, c/(±∞) → 0 mit dem Vorzeichen von c · (±1)
-    if (out.kind !== 'inf' && l.kind === 'recip') return { pt: out, side: (ratSign(l.c) * p.sign) as 1 | -1 }
+    if (out.kind !== 'inf' && l.kind === 'recip') return { pt: out, side: (scSign(l.c) * p.sign) as 1 | -1 }
     return { pt: out, side: 1 }
   }
-  if (l.kind === 'recip' && isZeroPt(p)) return inf(ratSign(l.c) * cur.side)
+  if (l.kind === 'recip' && isZeroPt(p)) return inf(scSign(l.c) * cur.side)
   if ((l.kind === 'ln' || l.kind === 'sqrt') && isZeroPt(p)) {
     if (cur.side < 0) return null
     return l.kind === 'ln' ? inf(-1) : at(ZERO, 1)
@@ -73,9 +76,15 @@ function stepLayer(l: Layer, cur: Lim): Lim | null {
 
 function stepUnit(u: Unit, cur: Lim): Lim | null {
   let v: Lim | null = cur
-  for (const l of layersOf(u)) {
-    v = stepLayer(l, v)
-    if (!v) return null
+  try {
+    for (const l of layersOf(u)) {
+      v = stepLayer(l, v)
+      if (!v) return null
+    }
+  } catch (e) {
+    // mit Parameter: Vorzeichen hängt vom Wert ab
+    if (e instanceof ParamError) return null
+    throw e
   }
   return v
 }
@@ -102,12 +111,20 @@ function unitFaults(units: readonly Unit[], k: number, inp: Lim, out: Lim): Faul
   const res: Fault[] = []
   const add = (rule: string, value: Lim, variant = '') => res.push({ key: `${k}:${rule}:${variant}`, rule, out: value })
   switch (u.kind) {
-    case 'lin':
+    case 'lin': {
       // ein Minus davor übersehen: −2 · ∞ als +∞, 5 − x für x → −∞ als −∞
-      if (p.kind === 'inf' && ratSign(u.a) < 0) add('fkt-edge-factor-sign', inf(p.sign))
+      if (p.kind === 'inf' && scSign(u.a) < 0) add('fkt-edge-factor-sign', inf(p.sign))
       // ganz außen: die Zahl vergessen, um die f verschoben ist
-      if (k === units.length - 1 && !isZero(u.b) && out.pt.kind === 'rat') add('fkt-edge-shift', at(ratSub(out.pt.r, u.b), out.side))
+      const value = scOfPt(out.pt)
+      if (k === units.length - 1 && !(isRat(u.b) && isZero(u.b)) && value) {
+        if (out.pt.kind === 'rat' && isRat(u.b)) add('fkt-edge-shift', at(ratSub(out.pt.r, u.b), out.side))
+        else {
+          const shifted = shiftedPt(value, u.b)
+          if (shifted) add('fkt-edge-shift', { pt: shifted, side: out.side })
+        }
+      }
       break
+    }
     case 'exp':
       if (p.kind === 'inf' && p.sign < 0) {
         add('lim-exp-minus-infinity', inf(-1), 'minus')
@@ -126,11 +143,11 @@ function unitFaults(units: readonly Unit[], k: number, inp: Lim, out: Lim): Faul
       break
     case 'recip':
       if (isZeroPt(p)) {
-        add('lim-side-sign', inf(-ratSign(u.c) * inp.side))
+        add('lim-side-sign', inf(-scSign(u.c) * inp.side))
         // im Exponenten: e^{c/0} als e^0 (Exponent gegen 0 statt ±∞)
         add(units[k + 1]?.kind === 'exp' ? 'lim-exp-exponent-zero' : 'lim-c-over-zero', at(ZERO, 1))
       }
-      if (p.kind === 'inf') add('fkt-edge-recip-inf', inf(ratSign(u.c) * p.sign))
+      if (p.kind === 'inf') add('fkt-edge-recip-inf', inf(scSign(u.c) * p.sign))
       break
     case 'mob':
       if (p.kind === 'inf') {
@@ -148,6 +165,16 @@ function unitFaults(units: readonly Unit[], k: number, inp: Lim, out: Lim): Faul
       break
   }
   return res
+}
+
+// Wert ohne die Verschiebung b (mit Parameter); null, wenn keine Zahl der Form aus param.ts herauskommt
+function shiftedPt(value: Sc, b: Sc): Pt | null {
+  try {
+    return ptSc(scSub(value, b))
+  } catch (e) {
+    if (e instanceof ParamError) return null
+    throw e
+  }
 }
 
 // Grenzwert an einem Rand mit jedem typischen Fehler (Schlüssel → falscher Grenzwert, null: danach nicht definiert)
@@ -214,6 +241,14 @@ function traceText(units: readonly Unit[], edge: Edge, trace: readonly Lim[]): s
   // 0 mit Seite zeigen, wo die Seite zählt (vor einem Kehrwert oder Logarithmus)
   const valueOf = (v: Lim, next: Unit) => (isZeroPt(v.pt) && (next.kind === 'recip' || next.kind === 'ln') ? `0^{${v.side < 0 ? '-' : '+'}}` : ptLatex(v.pt))
   let reason = ''
+  // Hinweis auf den Parameter, wo sein Vorzeichen über den Grenzwert entscheidet (−k · ∞, a/0⁺; M13 Schritt 5a-2b)
+  const noteOf = (j: number) => {
+    const before = trace[j]?.pt
+    const unit = units[j]
+    if (!before || !unit) return ''
+    const decides = (unit.kind === 'lin' && before.kind === 'inf') || (unit.kind === 'recip' && isZeroPt(before))
+    return decides ? paramNote(unit) : ''
+  }
   for (let k = 0; k < n; k++) {
     const u = units[k]
     const prev = units[k - 1]
@@ -221,12 +256,12 @@ function traceText(units: readonly Unit[], edge: Edge, trace: readonly Lim[]): s
     if (prev?.kind === 'recip' && u.kind === 'lin') {
       // ein Kehrwert mit einem Faktor danach steht in f als ein Bruch (2 · 3/(x − 1) = 6/(x − 1)): der ganze Bruch, ohne die Zahl
       // dazu (mit ihr ist es f selbst)
-      const frac = chainExpr([...units.slice(0, k - 1), { kind: 'recip', c: ratMul(prev.c, u.a) }])
+      const frac = chainExpr([...units.slice(0, k - 1), { kind: 'recip', c: scMul(prev.c, u.a) }])
       const value = stepLayer({ kind: 'lin', a: u.a, b: ZERO }, trace[k])
-      if (!isZero(u.b) && value) parts.push(`$${toLatex(frac)} \\to ${ptLatex(value.pt)}$`)
+      if (!scIsZero(u.b) && value) parts.push(`$${toLatex(frac)} \\to ${ptLatex(value.pt)}$${noteOf(k - 1)}`)
     } else if (k > 0) {
       // x selbst nicht
-      parts.push(`$${toLatex(inner)} \\to ${valueOf(trace[k], u)}$`)
+      parts.push(`$${toLatex(inner)} \\to ${valueOf(trace[k], u)}$${noteOf(k - 1)}`)
     }
     // Bruch-Baustein an seinem Pol: der Nenner mit seiner Seite; für ±∞ der Grund
     if (u.kind === 'mob' && trace[k + 1].pt.kind === 'inf' && trace[k].pt.kind !== 'inf') {
@@ -237,7 +272,7 @@ function traceText(units: readonly Unit[], edge: Edge, trace: readonly Lim[]): s
   }
   const side = edge.x.pt.kind === 'inf' ? '' : ` (${edge.x.side < 0 ? 'links' : 'rechts'} von $${ptLatex(edge.x.pt)}$)`
   const head = `Für $x \\to ${edgePointLatex(edge.x)}$${side}`
-  const result = `$f(x) \\to ${ptLatex(trace[n].pt)}$${reason}`
+  const result = `$f(x) \\to ${ptLatex(trace[n].pt)}$${reason}${noteOf(n - 1)}`
   return parts.length === 0 ? `${head} geht ${result}.` : `${head}: ${parts.join(', ')}, also ${result}.`
 }
 

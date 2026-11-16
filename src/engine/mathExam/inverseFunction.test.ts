@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { inSet, ptNum, sameSet, samplesIn } from '../analysis/interval.ts'
+import { inSetAt, ptValue, sameSet, samplesInAt } from '../analysis/interval.ts'
 import { inverseRangesContent } from '../analysis/inverseTasks.ts'
+import { PARAM_REF, paramEnv } from '../analysis/param.ts'
 import { entryAnswer, examState, gradeExam, itemsOf, totalPoints, truthOf } from '../exam/grade.ts'
 import type { ExamAnswers, ExamTask } from '../exam/types.ts'
 import { cardById } from '../explain/cards.ts'
@@ -16,7 +17,7 @@ import { EXAM_FAMILIES, INVERSE_FN_EXAM_TASK, setOf } from './inverseFunction.ts
 // Klausuraufgabe „Umkehrfunktion“ (M13 Schritt 5a-2a): dieselben Prüfungen wie für die anderen Mathe-Klausuraufgaben
 // (mathExam.test.ts), dazu die Gegenprobe an der angezeigten Funktion (Definitionsbereich, Wertemenge, Umkehrfunktion mit
 // Kommazahlen), Eintippen der Umkehrfunktion und Folgefehler bei Definitions- und Wertebereich von f^{-1}. Die Grenzwerte an
-// den Rändern prüft analysis/edges.test.ts.
+// den Rändern prüft analysis/edges.test.ts. Seit Schritt 5a-2b auch mit Parameter: Gegenprobe für mehrere Werte des Parameters.
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 const examTask = (seed: number) => mathExamTask(INVERSE_FN_EXAM_TASK, seed)!
@@ -30,6 +31,9 @@ function exprOf(latex: string): Expr {
   return parsed.expr
 }
 const functionOf = (task: ExamTask) => exprOf(task.givenLatex.replace(/^f\(x\) = /, ''))
+// Parameter der Aufgabe (aus der Angabe) und die Werte, für die nachgeprüft wird
+const paramOf = (task: ExamTask): string | null => /Parameter \$([ak]) > 0\$/.exec(task.intro)?.[1] ?? null
+const valuesOf = (task: ExamTask) => (paramOf(task) ? [0.31, 1.4, PARAM_REF, 7.5] : [PARAM_REF])
 const inverseOf = (content: string) => exprOf(formulaOf(content)!.replace(/^f\^\{-1\}\(x\) = /, ''))
 const slug = (id: string) => id.slice(2)
 const itemBySlug = (task: ExamTask, name: string) => itemsOf(task).find((it) => slug(it.id) === name) ?? null
@@ -102,35 +106,40 @@ describe('Klausuraufgabe Umkehrfunktion', () => {
       }
       const D = optionOf('definition') ? setOf(optionOf('definition')!)! : null
       const W = optionOf('wertemenge') ? setOf(optionOf('wertemenge')!)! : null
-      // D: f ist genau dort definiert (Raster, ohne Stellen nah an einem Rand)
-      if (D) {
-        for (let k = -80; k <= 80; k++) {
-          const x = k * 0.137 + 0.0071
-          const near = D.some((i) => [i.lo, i.hi].some((p) => p.kind !== 'inf' && Math.abs(x - ptNum(p)) < 1e-3))
-          if (near) continue
-          expect(Number.isFinite(evaluate(f, { x })), `${task.givenLatex}: f(${x}), D = ${optionOf('definition')!.content}`).toBe(inSet(D, x))
-        }
-      }
-      // Umkehrfunktion: f^{-1}(f(x)) = x im Definitionsbereich
       const g = inverseOf(optionOf('umkehrfunktion')!.content)
       const domain = D ?? [{ lo: { kind: 'inf', sign: -1 }, loIn: false, hi: { kind: 'inf', sign: 1 }, hiIn: false } as const]
-      for (const x of samplesIn(domain, 4)) {
-        const y = evaluate(f, { x })
-        if (!Number.isFinite(y) || Math.abs(y) > 1e6) continue
-        expect(close(evaluate(g, { x: y }), x), `${task.givenLatex}: f^{-1}(f(${x}))`).toBe(true)
-      }
-      // W: jede Zahl in W kommt heraus (f(f^{-1}(y)) = y), Zahlen außerhalb nicht
-      if (W) {
-        for (const y of samplesIn(W, 4)) {
-          const x = evaluate(g, { x: y })
-          expect(Number.isFinite(x) && (!D || inSet(D, x)) && close(evaluate(f, { x }), y), `${task.givenLatex}: ${y} in W`).toBe(true)
+      // mit Parameter für mehrere Werte (Grenzen mit Parameter bei diesem Wert)
+      for (const pv of valuesOf(task)) {
+        const env = paramEnv(pv)
+        const where = `${task.givenLatex} (Parameter ${pv})`
+        // D: f ist genau dort definiert (Raster, ohne Stellen nah an einem Rand)
+        if (D) {
+          for (let k = -80; k <= 80; k++) {
+            const x = k * 0.137 + 0.0071
+            const near = D.some((i) => [i.lo, i.hi].some((p) => p.kind !== 'inf' && Math.abs(x - ptValue(p, pv)) < 1e-3))
+            if (near) continue
+            expect(Number.isFinite(evaluate(f, { ...env, x })), `${where}: f(${x}), D = ${optionOf('definition')!.content}`).toBe(inSetAt(D, x, pv))
+          }
         }
-        for (let k = -60; k <= 60; k++) {
-          const y = k * 0.211 + 0.0037
-          if (inSet(W, y)) continue
-          const x = evaluate(g, { x: y })
-          const hit = Number.isFinite(x) && (!D || inSet(D, x)) && close(evaluate(f, { x }), y)
-          expect(hit, `${task.givenLatex}: ${y} liegt nicht in W`).toBe(false)
+        // Umkehrfunktion: f^{-1}(f(x)) = x im Definitionsbereich
+        for (const x of samplesInAt(domain, pv, 4)) {
+          const y = evaluate(f, { ...env, x })
+          if (!Number.isFinite(y) || Math.abs(y) > 1e6) continue
+          expect(close(evaluate(g, { ...env, x: y }), x), `${where}: f^{-1}(f(${x}))`).toBe(true)
+        }
+        // W: jede Zahl in W kommt heraus (f(f^{-1}(y)) = y), Zahlen außerhalb nicht
+        if (W) {
+          for (const y of samplesInAt(W, pv, 4)) {
+            const x = evaluate(g, { ...env, x: y })
+            expect(Number.isFinite(x) && (!D || inSetAt(D, x, pv)) && close(evaluate(f, { ...env, x }), y), `${where}: ${y} in W`).toBe(true)
+          }
+          for (let k = -60; k <= 60; k++) {
+            const y = k * 0.211 + 0.0037
+            if (inSetAt(W, y, pv) || W.some((i) => [i.lo, i.hi].some((p) => p.kind !== 'inf' && Math.abs(y - ptValue(p, pv)) < 1e-3))) continue
+            const x = evaluate(g, { ...env, x: y })
+            const hit = Number.isFinite(x) && (!D || inSetAt(D, x, pv)) && close(evaluate(f, { ...env, x }), y)
+            expect(hit, `${where}: ${y} liegt nicht in W`).toBe(false)
+          }
         }
       }
       // Bereiche von f^{-1}: getauscht
@@ -147,17 +156,21 @@ describe('Klausuraufgabe Umkehrfunktion', () => {
         if (slug(id) === 'umkehrfunktion') {
           const g = inverseOf(option.content)
           const W = setOf(truthOf(task).get(itemBySlug(task, 'wertemenge')?.id ?? '')?.option ?? { id: '', content: '' })
-          const ys = W ? samplesIn(W, 4) : [-2.7, -0.6, 0.9, 2.2, -1.3, 1.6]
           for (const w of wrongs) {
             const latex = formulaOf(w.content)!.replace(/^f\^\{-1\}\(x\) = /, '')
             const h = exprOf(latex)
-            const differs = ys.some((y) => {
-              const a = evaluate(g, { x: y })
-              // „nicht getauscht“ steht in y: als Funktion von x nirgends gleich
-              const b = evaluate(h, { x: y })
-              return Number.isFinite(a) && (!Number.isFinite(b) || !close(a, b))
-            })
-            expect(differs, `${task.form} ${id}: ${w.content}`).toBe(true)
+            // für jeden Wert des Parameters verschieden
+            for (const pv of valuesOf(task)) {
+              const env = paramEnv(pv)
+              const ys = W ? samplesInAt(W, pv, 4) : [-2.7, -0.6, 0.9, 2.2, -1.3, 1.6]
+              const differs = ys.some((y) => {
+                const a = evaluate(g, { ...env, x: y })
+                // „nicht getauscht“ steht in y: als Funktion von x nirgends gleich
+                const b = evaluate(h, { ...env, x: y })
+                return Number.isFinite(a) && (!Number.isFinite(b) || !close(a, b))
+              })
+              expect(differs, `${task.form} ${id} (Parameter ${pv}): ${w.content}`).toBe(true)
+            }
           }
         }
         if (slug(id) === 'definition' || slug(id) === 'wertemenge') {
@@ -207,7 +220,8 @@ describe('Klausuraufgabe Umkehrfunktion', () => {
       const item = itemBySlug(task, 'umkehrfunktion')!
       const { build, option } = truth.get(item.id)!
       expect(build.entries!.groups).toEqual([{ shape: 'term', label: 'f^{-1}(x) =', count: 1, name: 'Deine Umkehrfunktion' }])
-      expect(build.entries!.keyboard.kind).toBe('inverse')
+      // mit Parameter: seine Taste auf der Tastatur
+      expect(build.entries!.keyboard).toEqual(paramOf(task) ? { kind: 'inverse', param: paramOf(task) } : { kind: 'inverse' })
       expect(build.entries!.check([['']]).kind).toBe('unreadable')
       const rhs = formulaOf(option.content)!.replace(/^f\^\{-1\}\(x\) = /, '')
       for (const typed of [rhs, `\\frac{${rhs} + ${rhs}}{2}`]) {
@@ -223,6 +237,26 @@ describe('Klausuraufgabe Umkehrfunktion', () => {
       }
     }
     expect(errors).toBeGreaterThan(40)
+  })
+
+  it('mit Parameter (M13 Schritt 5a-2b): gut ein Drittel, Angabe mit a > 0 bzw. k > 0, Buchstabe in den Antworten', () => {
+    const tasks = Array.from({ length: 200 }, (_, i) => examTask(2000 + i))
+    const withParam = tasks.filter((t) => paramOf(t))
+    expect(withParam.length / tasks.length).toBeGreaterThan(0.25)
+    expect(withParam.length / tasks.length).toBeLessThan(0.5)
+    for (const task of withParam) {
+      const p = paramOf(task)!
+      expect(task.intro).toBe(`Gegeben ist für einen Parameter $${p} > 0$ die Funktion`)
+      expect(task.givenLatex, task.form).toContain(p)
+      const truth = truthOf(task)
+      // die Umkehrfunktion enthält den Parameter; die Karte „Funktionen mit Parameter“ steht bei jeder Frage
+      expect(truth.get(itemBySlug(task, 'umkehrfunktion')!.id)!.option.content, task.form).toContain(p)
+      for (const item of itemsOf(task)) expect(item.cards, `${task.form} ${item.id}`).toContain('fkt-parameter')
+    }
+    for (const task of tasks.filter((t) => !paramOf(t))) {
+      expect(task.intro).toBe('Gegeben ist die Funktion')
+      for (const item of itemsOf(task)) expect(item.cards).not.toContain('fkt-parameter')
+    }
   })
 
   it('Folgefehler: mit eigenem D_f und W_f weitergerechnet gibt Definitions- und Wertebereich von f⁻¹ voll', () => {
