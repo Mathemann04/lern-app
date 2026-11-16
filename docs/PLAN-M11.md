@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b und 1b-2c fertig (16.11.2026), als Nächstes Schritt 1b-3.
+1b-2b, 1b-2c und 1b-3 fertig (16.11.2026), als Nächstes Schritt 2 (Freischneiden).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -342,7 +342,16 @@ dunkel), Pull Request.
      Bezugspunkt meint. Ohne Schätzen und ohne Betrag und Richtung (Stufe 4). Drei neue Lernkarten („Allgemein rechnen: mit
      Buchstaben“, „Grenzfall: Wann hebt ein Lager ab?“, „Lastfälle überlagern“), sechs neue Fehler. Mehrteilige Tragwerke und
      der Ausnahmewinkel kommen mit Schritt 3.
-   - **1b-3:** Spielwiese „Last verschieben“.
+   - **1b-3:** Spielwiese „Last verschieben“. **Gebaut (16.11.2026):** eigene Seite (`#/spielwiese/tm-lager`, Kachel auf der
+     Seite der Tätigkeit) mit sechs Spielwiesen: Einzelkraft, schräge Kraft, Einzelmoment, Streckenlast, Einspannung und
+     „Lager verschieben“. Last bzw. Loslager in Schritten von 0,1 m im Bild ziehen oder antippen (Lager und Balkenenden rasten
+     ein), mit Regler oder „−“ und „+“. Oben das Tragwerk (das bewegliche Teil in der Farbe der Tätigkeit, Maßkette wandert
+     mit), darunter im selben Maßstab die wirklichen Lagerkräfte als maßstäbliche Pfeile in ihrer wirklichen Richtung,
+     beschriftet mit dem Betrag (kein Name: Ein Name am Pfeil hieße „so angenommen“); darunter die Werte mit Namen und
+     Vorzeichen, angesetzt wie in den Aufgaben („nach unten: andersherum als angenommen“), und die Gleichungen in der
+     Schreibweise der Aufgaben, bei der Streckenlast mit Ersatzkraft (im Bild gestrichelt). Je Spielwiese zwei bis drei
+     Aufträge „Probier das“ mit Erklärung („Schieb $F$ so, dass $F_{Ay}$ nach unten zeigt“, „Schieb $M_0$ einmal ganz
+     hinüber“: Die Lagerkräfte ändern sich nicht). Der Verlauf des Biegemoments kommt mit Schritt 6 dazu.
 2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
    Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
    Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.

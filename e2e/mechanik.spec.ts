@@ -322,3 +322,88 @@ test('Lernkarte „Schräge Kraft zerlegen“ zeigt ein Beispiel mit Bild', asyn
   await expectCleanPage(page, 'Karte schräge Kraft')
   expect(errors).toEqual([])
 })
+
+// Spielwiese „Last verschieben“ (Schritt 1b-3): von der Seite der Tätigkeit aus, Regler, „+“, Ziehen im Bild; die
+// Lagerkräfte im Freikörperbild ändern sich mit (null: kein Pfeil, nach unten: data-dir="minus"), Aufträge werden abgehakt
+test('Spielwiese „Last verschieben“: Lagerkräfte ändern sich mit, Aufträge werden abgehakt', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/tm-lager')
+  await page.getByRole('link', { name: /Spielwiese: Last verschieben/ }).click()
+  await expect(page.getByRole('heading', { name: 'Spielwiese: Last verschieben', level: 1 })).toBeVisible()
+  const plan = page.getByRole('figure', { name: 'Tragwerk zum Verschieben' })
+  const body = page.getByRole('figure', { name: 'Wirkliche Lagerkräfte, maßstäblich' })
+  const goals = page.getByTestId('playground-goal')
+  await expect(plan.locator('[data-load][data-move]')).toHaveCount(1)
+  // Start bei 1 m: F_Ay und F_B nach oben, F_Ax = 0 ohne Pfeil
+  await expect(body.locator('[data-reaction="y"][data-dir="plus"]')).toHaveCount(2)
+  await expect(body.locator('[data-reaction="x"]')).toHaveCount(0)
+  await expect(goals).toHaveCount(3)
+  await expectCleanPage(page, 'Spielwiese Start')
+  // genau über B: A trägt nichts (kein Pfeil mehr bei A), Auftrag 2 geschafft
+  const slider = page.getByRole('slider', { name: 'Stelle der Kraft F' })
+  await slider.fill('40')
+  await expect(page.getByTestId('playground-position')).toContainText('bei')
+  await expect(body.locator('[data-reaction]')).toHaveCount(1)
+  await expect(goals.nth(1)).toHaveAttribute('data-done', 'true')
+  await expect(goals.nth(1)).toContainText('Geschafft!')
+  // auf dem Kragarm: F_Ay zeigt nach unten
+  await page.getByRole('button', { name: 'Ein Stück nach rechts' }).click()
+  await page.getByRole('button', { name: 'Ein Stück nach rechts' }).click()
+  await expect(body.locator('[data-reaction="y"][data-dir="minus"]')).toHaveCount(1)
+  await expect(page.getByTestId('playground-values')).toContainText('nach unten: andersherum als angenommen')
+  await expect(goals.nth(2)).toHaveAttribute('data-done', 'true')
+  // Pfeile wirklich gezeichnet: die Spitze von F_Ay unter dem Balken (zieht), die von F_B oben am Balken (drückt)
+  const tipBelowTail = async (dir: string) => {
+    const arrow = body.locator(`[data-reaction="y"][data-dir="${dir}"]`).first()
+    const tail = (await arrow.locator('line').boundingBox())!
+    const tip = (await arrow.locator('path').boundingBox())!
+    return tip.y + tip.height / 2 > tail.y + tail.height / 2
+  }
+  expect(await tipBelowTail('minus')).toBe(true)
+  expect(await tipBelowTail('plus')).toBe(false)
+  // im Bild nur Beträge, keine Namen an den Lagerkräften
+  await expect(body).toContainText('kN')
+  // im Bild ziehen: in die Mitte zwischen A und B (2 m von 5 m), beide Lager tragen gleich viel
+  await plan.scrollIntoViewIfNeeded()
+  const box = (await plan.boundingBox())!
+  const at = (m: number) => box.x + ((52 + (m / 5) * 236) / 340) * box.width
+  const y = box.y + box.height * 0.4
+  await page.mouse.move(at(4.2), y)
+  await page.mouse.down()
+  await page.mouse.move(at(3), y, { steps: 4 })
+  await page.mouse.move(at(2), y, { steps: 4 })
+  await page.mouse.up()
+  await expect(body.locator('[data-reaction="y"][data-dir="plus"]')).toHaveCount(2)
+  await expect(goals.nth(0)).toHaveAttribute('data-done', 'true')
+  await expect(page.getByRole('button', { name: /Einzelkraft/ })).toContainText('✓')
+  await expectCleanPage(page, 'Spielwiese Einzelkraft geschafft')
+
+  // Einzelmoment: Die Lagerkräfte bleiben gleich, wo es auch steht
+  await page.getByRole('button', { name: 'Einzelmoment', exact: true }).click()
+  const values = page.getByTestId('playground-values')
+  const before = await values.innerText()
+  const moment = page.getByRole('slider', { name: 'Stelle des Einzelmoments' })
+  await moment.fill('0')
+  await expect(page.getByTestId('playground-position')).toContainText('0')
+  expect(await values.innerText()).toBe(before)
+  await moment.fill('50')
+  await expect(page.getByTestId('playground-position')).toContainText('5')
+  expect(await values.innerText()).toBe(before)
+  await expect(goals.nth(0)).toHaveAttribute('data-done', 'true')
+  await expect(goals.nth(0)).toContainText('ändern sich nicht')
+
+  // Streckenlast: gestrichelte Ersatzkraft im Freikörperbild
+  await page.getByRole('button', { name: 'Streckenlast', exact: true }).click()
+  await expect(body.locator('[data-resultant]')).toHaveCount(1)
+  // Einspannung: Einspannmoment als Bogen
+  await page.getByRole('button', { name: 'Einspannung', exact: true }).click()
+  await expect(body.locator('[data-reaction="m"]')).toHaveCount(1)
+  // Lager verschieben: das Loslager ist markiert
+  await page.getByRole('button', { name: 'Lager verschieben', exact: true }).click()
+  await expect(plan.locator('[data-support="los"][data-move]')).toHaveCount(1)
+  await page.getByRole('slider', { name: 'Stelle des Loslagers B' }).fill('10')
+  await expect(body.locator('[data-reaction]')).toHaveCount(1)
+  await expect(goals.nth(0)).toHaveAttribute('data-done', 'true')
+  await expectCleanPage(page, 'Spielwiese Lager verschieben')
+  expect(errors).toEqual([])
+})

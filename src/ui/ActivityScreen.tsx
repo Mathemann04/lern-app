@@ -12,7 +12,7 @@ import { FitWidth } from './FitWidth.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
 import { RichText } from './RichText.tsx'
-import { practiceHref, subjectHref } from './routes.ts'
+import { playgroundHref, practiceHref, subjectHref } from './routes.ts'
 import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, playableLevels, selectedParts } from './selection.ts'
 
 // Seite einer Tätigkeit mit Bausteinen (M6 Schritt 3, docs/PLAN-M6.md „Bedienung"): „Was soll drankommen?" mit den Bausteinen
@@ -169,6 +169,23 @@ export default function ActivityScreen({ id }: { id: string }) {
         </div>
         <CourseLinks course={course} />
       </section>
+
+      {course.playground && (
+        // Spielwiese zum Anfassen (M11 Schritt 1b-3)
+        <a
+          href={playgroundHref(id)}
+          className="flex items-center gap-4 rounded-2xl border border-zinc-200 px-4 py-3 transition-colors hover:border-accent-600 hover:bg-accent-50"
+        >
+          <AreaIcon kind="playground" className="size-14 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-semibold">{course.playground.title}</span>
+            <span className="block text-sm text-pretty text-zinc-600">{course.playground.description}</span>
+          </span>
+          <span aria-hidden className="text-accent-700">
+            →
+          </span>
+        </a>
+      )}
     </main>
   )
 }

@@ -188,9 +188,10 @@ function genBeam(geo: Rng, mag: Rng, level: Level, ing: ReadonlySet<LagerBlock>,
 const posOf = (l: Load) => (l.kind === 'line' ? l.x1 : l.x)
 
 // ---------------------------------------------------------------- Gleichungen als Liste von Gliedern
+// (auch für die Spielwiese, playground.ts: dieselbe Schreibweise wie in den Aufgaben)
 
 // Glied einer Momentengleichung: Unbekannte mit Faktor, Produkt Hebelarm mal Kraft, Moment oder Zahl
-type Term =
+export type Term =
   | { readonly kind: 'unknown'; readonly coef: Rational; readonly name: string }
   | { readonly kind: 'product'; readonly sign: 1 | -1; readonly a: Rational; readonly b: Rational }
   | { readonly kind: 'value'; readonly value: Rational }
@@ -213,7 +214,7 @@ function termTex(t: Term, first: boolean): string {
   return neg ? (first ? `-${body}` : ` - ${body}`) : first ? body : ` + ${body}`
 }
 
-const eqTex = (terms: readonly Term[]) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0)).join('')} = 0`)
+export const eqTex = (terms: readonly Term[]) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0)).join('')} = 0`)
 
 // Glied einer Last in der Momentengleichung um x_p (Streckenlast mit Ersatzkraft); null: Hebelarm null
 function loadTerm(load: Load, xp: Rational): Term | null {
@@ -225,7 +226,7 @@ function loadTerm(load: Load, xp: Rational): Term | null {
   return { kind: 'product', sign: ratSign(contribution) < 0 ? -1 : 1, a: ratAbs(lever), b: ratAbs(a.fy) }
 }
 
-type MomentEq = {
+export type MomentEq = {
   readonly terms: readonly Term[]
   // Last zu jedem Glied (null bei der Unbekannten)
   readonly sources: readonly (Load | null)[]
@@ -237,7 +238,7 @@ type MomentEq = {
 
 // Momentengleichung um den Punkt, durch den die nicht gesuchten Unbekannten gehen: für die Loslagerkraft um das
 // Festlager, für die senkrechte Festlagerkraft um das Loslager (F_Ax liegt auf der Balkenachse), bei der Einspannung um sie
-function momentEquation(beam: Beam, target: LagerTarget): MomentEq {
+export function momentEquation(beam: Beam, target: LagerTarget): MomentEq {
   const s = beam.supports
   const about = s.kind === 'einspannung' ? { name: s.name, x: s.x } : target === 'fest' ? s.los : s.fest
   const other = s.kind === 'einspannung' ? s.free : target === 'fest' ? s.fest : s.los
@@ -260,7 +261,7 @@ function momentEquation(beam: Beam, target: LagerTarget): MomentEq {
 }
 
 // Wert der Unbekannten aus einer Gleichung (null, wenn sie fehlt)
-function solveEq(terms: readonly Term[]): Rational | null {
+export function solveEq(terms: readonly Term[]): Rational | null {
   const u = terms.find((t) => t.kind === 'unknown')
   if (!u || u.kind !== 'unknown' || isZero(u.coef)) return null
   const rest = terms.reduce((acc, t) => ratAdd(acc, termValue(t)), ZERO)
