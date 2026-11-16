@@ -8,6 +8,7 @@ import { type ResultPart, readResult } from '../linalg/vectorFree.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { DET_EXAM_TASK } from './determinant.ts'
+import { DERIV_EXAM_TASK } from './derivatives.ts'
 import { MATH_EXAM_TASKS, mathErrorInfo, mathExamTask } from './index.ts'
 import { INV_EXAM_TASK } from './inverse.ts'
 import { LGS_EXAM_TASK } from './lgsParam.ts'
@@ -18,7 +19,11 @@ import { rationalOf } from './items.ts'
 import { FIRST, LIMIT_EXAM_TASK, SECOND, SINGLE } from './limit.ts'
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
-const TASKS = Object.keys(MATH_EXAM_TASKS).map(Number)
+// Aufgabe 4 („Ableitungen“, M13 Schritt 4b-1) hat dieselben Prüfungen in derivatives.test.ts, mit Eintippen ganzer Ableitungen;
+// eigene Datei, weil das Bauen länger dauert (Tests verschiedener Dateien laufen gleichzeitig)
+const TASKS = Object.keys(MATH_EXAM_TASKS)
+  .map(Number)
+  .filter((no) => no !== DERIV_EXAM_TASK)
 // Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
 const RANGE: Readonly<Record<number, readonly [number, number]>> = { 7: [3, 7], 8: [5, 7], 9: [9, 12], 10: [7, 13], 11: [5, 12], 12: [5, 12], 13: [5, 8] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))
