@@ -302,7 +302,8 @@ Pull Request.
        umformen“ kommt in 4a-3, weil es einen neuen Schritt im geführten Modus braucht.
      - **4a-3:** Vorher umformen wie in der Klausur: Wurzeln und Brüche als Potenzen, ln von Produkt, Quotient, Potenz und
        Wurzel zerlegen, $\ln(e^{\ldots})$ vereinfachen; im geführten Modus ein eigener Schritt „Umformen“ mit typischen Fehlern
-       bei den Logarithmengesetzen, danach ableiten.
+       bei den Logarithmengesetzen, danach ableiten. **Fertig** (16.11.2026), Einzelheiten unten unter „Vorher umformen: so
+       gebaut“.
    - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.
 5. **Tätigkeit „Funktionen“**
    - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
@@ -395,6 +396,27 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   zuerst), dann derselbe typische Fehler an anderer Stelle, seltene nur zum Auffüllen. Bei einer Summe bietet die Regelwahl
   Regeln an, die erst für einen Summanden drankommen.
 - **Frei:** Bei Aufgaben mit $e$ oder $\pi$ als Zahl hat die Tastatur die Tasten $e$ und $\pi$ statt $y$ und Komma.
+
+## Vorher umformen: so gebaut (Schritt 4a-3)
+
+- **Aufgaben** (`DerivPrepare` in `derivativeRecipes.ts`): ab Stufe 3 bekommen 30 % der Nummern ohne Falle einen Summanden zum
+  Umformen, gewählt mit eigenem Zufall nach der Falle (Nummern mit Falle und Nummern ohne beides bauen dieselbe Aufgabe wie
+  vorher). Zwei Arten: **Logarithmengesetze** (nur mit Logarithmus), z. B. $\ln(x^3 e^{2x})$, $\ln\frac{\sqrt{x}}{x^2 + 4}$,
+  $\ln\sqrt{(2x + 1)^3 e^{x^2 - 1}}$, $\ln(3(x^2 + 9))$: Faktoren $x$, $x^3$, $x^5$, $\sqrt{x}$, $e^{\ldots}$, mit Kettenregel
+  auch $(2x + 1)^n$, $\sqrt{2x + 1}$, $x^2 + c$, dazu manchmal eine Zahl ($\ln 3$ bleibt als Konstante stehen); **Potenzen
+  schreiben** (nur mit Potenzen), z. B. $\frac{5}{x^3}$, $\frac{4}{\sqrt{x}}$, $\frac{1}{3x^2}$, $2x\sqrt{x}$,
+  $\frac{x^2 - 3x + 2}{\sqrt{x}}$ (aufteilen), mit Kettenregel $\frac{5}{(2x + 1)^3} = 5(2x + 1)^{-3}$.
+- **Umformen** (`derive/prepare.ts`): umgeformt werden die Summanden der Aufgabe; Bausteine und Stufe zählen an der
+  umgeformten Funktion (dazu Logarithmus bzw. Potenzen). Die Umformung muss im ganzen Definitionsbereich der Aufgabe gelten:
+  keine geraden Potenzen von $x$ im Logarithmus ($\ln(x^2) = 2\ln x$ nur für $x > 0$), keine dritten Wurzeln als Potenz
+  ($\sqrt[3]{x} = x^{\frac{1}{3}}$ gilt in der App nur für $x \ge 0$); beim Bauen geprüft an 161 Stellen.
+- **Geführt:** zuerst „Umformen“ mit der Frage nach genau den Summanden, die sich umformen lassen; unter „Bisher“ steht danach
+  die ganze umgeformte Funktion, dann die Schritte wie bei jeder Aufgabe. Falsche Antworten: je ein Gesetz an einer Stelle
+  falsch angewendet (11 typische Fehler, Vorsilbe `umf-`, Katalog in docs/PLAN-M1.md), verschiedene Fehler zuerst.
+- **Frei:** Jede gleichwertige Ableitung zählt (auch ohne Umformen); typische Fehler beim Ableiten nach dem Umformen; die
+  Ableitung einer falsch umgeformten Funktion wird als dieser Fehler beim Umformen erkannt.
+- **Lernkarten:** neue Karte „Vorher umformen: Logarithmengesetze“, die Karte „Wurzeln und Brüche“ mit den Fehlern beim Schreiben
+  als Potenz; Beispiele zeigen erst die Umformung, dann den Rechenweg. Gezieltes Üben sucht Nummern mit der passenden Art.
 
 ## Bekannte Risiken
 

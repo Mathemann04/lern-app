@@ -466,6 +466,23 @@ Faktor nach vorne geholt“ jetzt auch für $x^e$ und $x^\pi$: $(x^e)' = e x^e$ 
 | $\tan$ | Vorzeichen wie beim $\tanh$ | $(\tan x)' = 1 - \tan^2 x$ |
 | $\tan$ | Klammer um $1 + \tan^2$ vergessen | $\bigl(\tan(3x)\bigr)' = 1 + \tan^2(3x) \cdot 3$ |
 
+Fehler beim Umformen vor dem Ableiten (M13 Schritt 4a-3, Vorsilbe `umf-`, in `derive/prepare.ts`; im geführten Modus als
+Antworten im Schritt „Umformen“, im freien Modus erkannt an der Ableitung der falsch umgeformten Funktion):
+
+| Gesetz | Typischer Fehler | Beispiel (falsch) |
+| --- | --- | --- |
+| Logarithmus eines Produkts | als Produkt der Logarithmen | $\ln(x^3 e^{2x}) = 3\ln x \cdot 2x$ |
+| Logarithmus eines Bruchs | als Bruch der Logarithmen | $\ln\frac{x^3}{x^2 + 1} = \frac{3\ln x}{\ln(x^2 + 1)}$ |
+| Logarithmus eines Bruchs | addiert statt abgezogen | $\ln\frac{x^3}{x^2 + 1} = 3\ln x + \ln(x^2 + 1)$ |
+| Logarithmus einer Potenz | Exponent nicht als Faktor vor den Logarithmus geholt | $\ln(x^3 e^{2x}) = (\ln x)^3 + 2x$ |
+| Logarithmus einer Wurzel | $n$ statt $\frac{1}{n}$ davor | $\ln\sqrt{x^2 + 1} = 2\ln(x^2 + 1)$ |
+| Logarithmus einer Summe | trotzdem zerlegt | $\ln\sqrt{x^2 + 4} = \frac{1}{2}\ln(x^2) + \frac{1}{2}\ln 4$ |
+| $x^n$ im Nenner | Minus im Exponenten vergessen | $\frac{5}{x^3} = 5x^3$ |
+| Wurzel als Potenz | Bruch im Exponenten umgedreht | $\frac{2}{\sqrt{x^3}} = 2x^{-\frac{2}{3}}$ |
+| gleiche Basis | Exponenten malgenommen statt addiert | $3x\sqrt{x} = 3x^{\frac{1}{2}}$ |
+| Zahl im Nenner | mit nach oben geholt | $\frac{1}{3x^2} = 3x^{-2}$ |
+| Bruch aufteilen | nur den ersten Summanden geteilt | $\frac{x^2 - 3x + 2}{\sqrt{x}} = x^{\frac{3}{2}} - 3x + 2$ |
+
 ## Beispiel: So sieht eine geführte Aufgabe aus
 
 Aufgabe: $f(x) = x^2 e^x$
