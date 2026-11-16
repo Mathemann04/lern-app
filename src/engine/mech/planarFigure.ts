@@ -32,8 +32,9 @@ export type PlanarLoad =
   | { readonly kind: 'rope'; readonly at: Pt; readonly pulley: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
 
 // Lagerkraft im Freikörperbild: x, y (positive Achsrichtung), m (gegen den Uhrzeigersinn), push (zeigt auf den Punkt zu,
-// Loslager), pull (zeigt vom Punkt weg, Pendelstütze und Seil); theta: Richtung der Kraft
-export type PlanarReaction = { readonly at: Pt; readonly kind: 'x' | 'y' | 'm' | 'push' | 'pull'; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
+// Loslager), pull (zeigt vom Punkt weg, Pendelstütze und Seil); theta: Richtung der Kraft; cw: Moment im Uhrzeigersinn
+// (selbst gesetzte Pfeile, Schritt 2b-2)
+export type PlanarReaction = { readonly at: Pt; readonly kind: 'x' | 'y' | 'm' | 'push' | 'pull'; readonly theta: number; readonly label: string; readonly angle: FigAngle | null; readonly cw?: boolean }
 
 export type PlanarFigure = {
   readonly kind: 'planar'
@@ -55,6 +56,12 @@ export type PlanarFigure = {
   readonly release?: readonly PlanarSupport[]
   // Bild als Antwort (Schritt 2a): ohne Maßketten und Achsenkreuz, Namen kleiner
   readonly compact?: boolean
+  // Pfeile setzen (Schritt 2b-2): Lager und Seile über eine Rolle, an denen schon ein Pfeil steht, nur noch blass (das Teil
+  // ist dort freigeschnitten, die Lage der Fläche bleibt zu sehen); reserve: alle Pfeile, die man setzen kann, nicht
+  // gezeichnet, aber im Ausschnitt und bei den Namen der Punkte mitgezählt, damit das Bild beim Antippen nicht springt
+  readonly ghosts?: readonly PlanarSupport[]
+  readonly ghostLoads?: readonly PlanarLoad[]
+  readonly reserve?: readonly PlanarReaction[]
 }
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)

@@ -161,6 +161,8 @@ type Ctx = {
   readonly members: readonly (readonly [V, V])[]
   // nur mit Antippen: hier sammeln sich die Flächen der Pfeile
   readonly hits?: Hit[]
+  // Pfeile setzen (Schritt 2b-2): hier sammeln sich die Strecken aller möglichen Pfeile (Namen der Punkte weichen ihnen aus)
+  readonly segs?: (readonly [V, V])[]
 }
 
 const seg = (a: V, b: V) => `M${r1(a.x)} ${r1(a.y)}L${r1(b.x)} ${r1(b.y)}`
@@ -553,8 +555,8 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
     c.box.add(p, 22)
     labelled(c, { x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown', bad }, { ring: { c: p, r: 17 } })
     return (
-      <g data-reaction="m" data-bad={mark}>
-        <MomentArc c={p} rad={17} ccw color={color} />
+      <g data-reaction="m" data-bad={mark} data-cw={re.cw ? 'true' : undefined}>
+        <MomentArc c={p} rad={17} ccw={!re.cw} color={color} />
       </g>
     )
   }
@@ -564,9 +566,11 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
     const [a, b] = atRight ? [p.x + HALF, p.x + 38] : [p.x - 38, p.x - HALF]
     c.box.add({ x: a, y: p.y })
     c.box.add({ x: b, y: p.y })
+    c.segs?.push([{ x: a, y: p.y }, { x: b, y: p.y }])
     labelled(c, { x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown', bad }, { d: seg({ x: a, y: p.y }, { x: b, y: p.y }) })
     return (
       <g data-reaction="x" data-bad={mark}>
+        {casing({ x: a, y: p.y }, { x: b, y: p.y }, c)}
         <Arrow from={{ x: a, y: p.y }} to={{ x: b, y: p.y }} color={color} />
       </g>
     )
@@ -595,13 +599,27 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
   const away = push ? { x: -u.x, y: -u.y } : u
   c.box.add(from)
   c.box.add(to)
-  labelled(c, { ...add(far, away, 12), tex: re.label, kind: 'unknown', bad }, { d: seg(from, to) })
+  c.segs?.push([from, to])
+  // Name hinter dem freien Ende; liegt der Pfeil auf einem Stab, neben der Mitte des Pfeils (unten bzw. außen), sonst stünde
+  // er auf dem Stab
+  const n1 = { x: -away.y, y: away.x }
+  const side = Math.abs(away.x) > 0.3 ? (n1.y >= 0 ? n1 : { x: -n1.x, y: -n1.y }) : { x: p.x >= c.center.x ? 1 : -1, y: 0 }
+  const at = along(from, to, c) ? add({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, side, 13) : add(far, away, 12)
+  labelled(c, { ...at, tex: re.label, kind: 'unknown', bad }, { d: seg(from, to) })
   return (
-    <g data-reaction={re.kind} data-bad={mark}>
+    <g data-reaction={re.kind} data-bad={mark} data-theta={Math.round(re.theta)}>
+      {casing(from, to, c)}
       <Arrow from={from} to={to} color={color} />
       {re.angle && angleMark(far, away, re.angle, c.box, c.labels, true)}
     </g>
   )
+}
+
+// Liegt ein Pfeil auf einem Stab (z. B. eine waagrechte Kraft an einem Lager mitten unter dem Balken, Schritt 2b-2), bekommt
+// er einen Rand in der Grundfarbe: sonst ginge der Pfeil im dunklen Stab unter
+function casing(from: V, to: V, c: Ctx): ReactNode {
+  if (!along(from, to, c)) return null
+  return <line x1={r1(from.x)} y1={r1(from.y)} x2={r1(to.x)} y2={r1(to.y)} stroke={C.surface} strokeWidth={6} strokeLinecap="round" />
 }
 
 // Richtungen, die an einem Punkt schon belegt sind: Stäbe, Lager, Pfeile, Lagerkräfte
@@ -624,7 +642,7 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       if (d) out.push(d)
     }
   }
-  for (const s of figure.supports) {
+  for (const s of [...figure.supports, ...(figure.ghosts ?? [])]) {
     if (!same(s.at)) continue
     if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
     else if (s.kind === 'los') {
@@ -640,7 +658,7 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       if (d) out.push(d)
     }
   }
-  for (const l of figure.loads) {
+  for (const l of [...figure.loads, ...(figure.ghostLoads ?? [])]) {
     if (l.kind === 'line' || !same(l.at)) continue
     if (l.kind === 'moment') {
       out.push({ x: 0, y: -1 }, { x: 1, y: 0 })
@@ -653,7 +671,9 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       if (d) out.push(d)
     }
   }
-  for (const r of figure.reactions ?? []) {
+  // Pfeile setzen (reserve, Schritt 2b-2): Die Namen stehen wie im Bild der Aufgabe und springen beim Antippen nicht; die
+  // Pfeile stehen auf der Seite der Lager (dort ist schon belegt) oder außen am Ende eines Teils, Namen der Pfeile weichen aus
+  for (const r of figure.reserve ? [] : (figure.reactions ?? [])) {
     if (!same(r.at)) continue
     if (r.kind === 'x') out.push(q.x >= c.right - 1 ? { x: 1, y: 0 } : { x: -1, y: 0 })
     else if (r.kind === 'y') out.push({ x: 0, y: 1 })
@@ -664,6 +684,13 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
     }
   }
   return out.length > 0 ? out.map((d) => ({ x: d.x / Math.hypot(d.x, d.y), y: d.y / Math.hypot(d.x, d.y) })) : [{ x: 0, y: -1 }]
+}
+
+// Abstand eines Punkts von einer Strecke
+function segDist(p: V, a: V, b: V): number {
+  const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2
+  const k = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / L2)) : 0
+  return Math.hypot(p.x - (a.x + k * (b.x - a.x)), p.y - (a.y + k * (b.y - a.y)))
 }
 
 const meterText = (d: number) => `${(Math.round(d * 100) / 100).toString().replace('.', ',')} m`
@@ -737,6 +764,8 @@ const RELEASE_MS = 2200
 const fadeOut = (t: number) => 1 - clamp01((t - 0.12) / 0.33)
 const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
 const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
+// blasse Lager (Schritt 2b-2)
+const GHOST = 0.3
 
 export function PlanarStatics({ figure, label, bad: given = null, tap }: { figure: PlanarFigure; label?: string; bad?: Highlight; tap?: ArrowTap }) {
   // der gefundene falsche Pfeil ist rot wie ein eingeblendeter typischer Fehler
@@ -769,8 +798,10 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const compact = figure.compact === true
   // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
   const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
-  for (const s of [...figure.supports, ...release]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
-  for (const l of figure.loads) if (l.kind === 'rope') pts.push(l.pulley)
+  const ghosts = figure.ghosts ?? []
+  const ghostLoads = figure.ghostLoads ?? []
+  for (const s of [...figure.supports, ...release, ...ghosts]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
+  for (const l of [...figure.loads, ...ghostLoads]) if (l.kind === 'rope') pts.push(l.pulley)
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)
   const minX = Math.min(...xs)
@@ -804,6 +835,11 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       {tagged('release', () => support(sup, c))}
     </g>
   ))
+  // Pfeile setzen (Schritt 2b-2): freigeschnittene Lager und Seile über eine Rolle blass, die Lage der Fläche bleibt zu sehen;
+  // ohne ihre Beschriftungen („glatt“, Winkel), die sonst auf den gesetzten Pfeilen stünden, aber mit deren Platz im Ausschnitt
+  const ghostLabels: Label[] = []
+  const gc: Ctx = { ...c, labels: ghostLabels, hits: undefined }
+  const ghosted = [...ghosts.map((sup, i) => <g key={`gs${i}`}>{support(sup, gc)}</g>), ...ghostLoads.map((l, i) => <g key={`gl${i}`}>{load(l, gc)}</g>)]
   const loads = figure.loads.map((l, i) => <g key={`l${i}`}>{load(l, c, bad?.load === i)}</g>)
   const k = release.length > 0 ? grow(t) : 1
   const reactions = (figure.reactions ?? []).map((re, i) => {
@@ -816,24 +852,44 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       </g>
     )
   })
+  // Platz für alle Pfeile, die man setzen kann (Schritt 2b-2): nur im Ausschnitt mitgezählt, nicht gezeichnet
+  const scratch: Label[] = [...ghostLabels]
+  const reserveSegs: (readonly [V, V])[] = []
+  if (figure.reserve) {
+    const rc: Ctx = { ...c, labels: scratch, hits: undefined, segs: reserveSegs }
+    for (const re of figure.reserve) reaction(re, rc)
+  }
+  for (const l of scratch) {
+    const { w, h } = labelSize(l)
+    box.add({ x: l.x - w / 2, y: l.y - h / 2 })
+    box.add({ x: l.x + w / 2, y: l.y + h / 2 })
+  }
   // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
   for (const p of figure.points) {
     const q = X(p.at)
     const busy = occupied(figure, p.at, q, X, c)
-    let best: V = { x: 0, y: 1 }
-    let score = -Infinity
-    for (let k = 0; k < 8; k++) {
-      const d = dirOf(k * 45)
-      const free = Math.min(Math.PI, ...busy.map((b) => Math.acos(Math.max(-1, Math.min(1, b.x * d.x + b.y * d.y)))))
-      const bonus = (d.y > 0.1 ? 0.15 : 0) + ((d.x >= 0) === (q.x >= center.x) && Math.abs(d.x) > 0.1 ? 0.1 : 0)
-      if (free + bonus > score + 1e-9) {
-        score = free + bonus
-        best = d
-      }
-    }
     // außerhalb des Drehpfeils, wenn am Punkt ein Moment angreift (Schritt 2a: Ausschnitt mit Einspannung)
-    const arc = (figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
-    labels.push({ ...add(q, best, arc ? 25 : 16), tex: p.name, kind: 'point' })
+    const arc = (figure.reserve ?? figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
+    const rad = arc ? 25 : 16
+    // Pfeile setzen: nicht auf einen Pfeil, den man setzen kann (gibt es keine solche Richtung, die beste wie ohne Pfeile)
+    const clear = (d: V) => !reserveSegs.some(([a, b]) => segDist(add(q, d, rad), a, b) < 9)
+    const pick = (only: boolean) => {
+      let best: V | null = null
+      let score = -Infinity
+      for (let k = 0; k < 8; k++) {
+        const d = dirOf(k * 45)
+        if (only && !clear(d)) continue
+        const free = Math.min(Math.PI, ...busy.map((b) => Math.acos(Math.max(-1, Math.min(1, b.x * d.x + b.y * d.y)))))
+        const bonus = (d.y > 0.1 ? 0.15 : 0) + ((d.x >= 0) === (q.x >= center.x) && Math.abs(d.x) > 0.1 ? 0.1 : 0)
+        if (free + bonus > score + 1e-9) {
+          score = free + bonus
+          best = d
+        }
+      }
+      return best
+    }
+    const best = (reserveSegs.length > 0 ? pick(true) : null) ?? pick(false) ?? { x: 0, y: 1 }
+    labels.push({ ...add(q, best, rad), tex: p.name, kind: 'point' })
   }
   spread(labels)
   for (const l of labels) {
@@ -904,6 +960,11 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
         })}
         {supports}
         {released}
+        {ghosted.length > 0 && (
+          <g opacity={GHOST} data-ghost="">
+            {ghosted}
+          </g>
+        )}
         {loads}
         {reactions}
         {dims}

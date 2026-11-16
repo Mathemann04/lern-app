@@ -39,7 +39,7 @@ export function ModeSwitch({ course, mode }: { course: Course; mode: PracticeMod
               />
               {/* Im Dunkeln eine Stufe heller: auf der grauen Fläche sonst zu wenig Kontrast */}
               <span className={`block font-medium ${checked ? 'text-accent-700 dark:text-accent-800' : ''}`}>{option.title}</span>
-              <span className="block text-sm text-zinc-500">{disabled ? 'kommt bald' : option.description}</span>
+              <span className="block text-sm text-zinc-500">{disabled ? 'kommt bald' : option.value === 'free' && course.freeHint ? course.freeHint : option.description}</span>
             </label>
           )
         })}
