@@ -343,5 +343,9 @@ test('Gezielt üben von der Lernkarte aus: Aufgabe mit diesem Fehler, Hinweis ob
   await expect(page.getByText(/^Gezielt üben:/)).toBeVisible()
   await expect(page.locator('#question')).toBeVisible()
   await expectCleanPage(page, 'gezielt üben')
+  // auch aus dem freien Modus geführt: Dort steht der Fehler sicher unter den Antworten
+  await page.goto('./#/frei/phys-einheiten/1?fokus=phys-temp-273')
+  await expect(page).toHaveURL(/#\/ueben\/phys-einheiten\/\d-\d+\?fokus=phys-temp-273$/)
+  await expect(answers(page).first()).toBeVisible()
   expect(errors).toEqual([])
 })

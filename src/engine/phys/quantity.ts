@@ -65,14 +65,22 @@ export const TEMPERATURE_TOLERANCE: Tolerance = { share: 0.005, absolute: 0.05 }
 // Antwort für den freien Modus aus der Lösung und den Werten typischer Fehler (in derselben Einheit unitTex, LaTeX).
 // Fehler ohne Zahl fallen weg, ebenso Fehler, die eingetippt als richtig gälten (z. B. 293 K statt 293,15 K bei drei
 // gültigen Ziffern), und Fehler, die einem früheren zu nah liegen (der frühere gewinnt). units: Einheiten zum Antippen
-// (unitChoices), ohne sie steht unitTex fest hinter dem Feld; tolerance: eigene Toleranz statt 1 %.
+// (unitChoices), ohne sie steht unitTex fest hinter dem Feld; tolerance: eigene Toleranz statt 1 %; also: weitere richtige
+// Werte (mit gerundetem Zwischenergebnis weitergerechnet, eine Abnahme mit Vorzeichen)
 export function physNumeric(
   correct: Rational,
   wrong: readonly { readonly rule: string; readonly value?: Rational }[],
   unitTex: string,
-  { units, tolerance }: { readonly units?: readonly UnitChoice[]; readonly tolerance?: Tolerance } = {},
+  { units, tolerance, also }: { readonly units?: readonly UnitChoice[]; readonly tolerance?: Tolerance; readonly also?: readonly Rational[] } = {},
 ): NumericAnswer {
-  const answer: NumericAnswer = { value: correct, unit: unitTex, wrongs: [], ...(units ? { units } : {}), ...(tolerance ? { tolerance } : {}) }
+  const answer: NumericAnswer = {
+    value: correct,
+    unit: unitTex,
+    wrongs: [],
+    ...(units ? { units } : {}),
+    ...(tolerance ? { tolerance } : {}),
+    ...(also && also.length > 0 ? { also } : {}),
+  }
   const kept: { rule: string; value: Rational; why: Explanation }[] = []
   for (const w of wrong) {
     const value = w.value

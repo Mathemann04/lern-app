@@ -70,6 +70,8 @@ describe('Freier Modus der Physik: Antwort zum Eintippen', () => {
           expect(id, `${where}: Einheit ${shown.unit} unter den Knöpfen`).not.toBeUndefined()
           expect(judgeQuantity(shown.value, id ?? null, answer).kind, `${where}: ${shown.unit}`).toBe('correct')
         }
+        // weitere richtige Werte (gerundetes Zwischenergebnis, Abnahme mit Vorzeichen)
+        for (const v of answer.also ?? []) expect(judgeNumber(v, answer).kind, `${where}: auch richtig`).toBe('correct')
         // jeder Fehlerwert ist sein Fehler, in jeder passenden Einheit, und hat einen Text
         expect(answer.wrongs.length, where).toBeGreaterThan(0)
         for (const w of answer.wrongs) {
@@ -224,5 +226,39 @@ describe('Einheiten zum Antippen und Toleranz', () => {
     expect(judgeNumber(d('-0,2'), minus).kind).toBe('correct')
     expect(judgeNumber(d('0'), minus)).toEqual({ kind: 'error', rule: 'phys-temp-273' })
     expect(judgeNumber(d('-0,3'), minus).kind).toBe('close')
+  })
+
+  it('Temperaturänderung: sinkt die Temperatur, zählt die Änderung auch mit Vorzeichen; steigt sie, nur positiv', () => {
+    let falling = 0
+    let rising = 0
+    for (const level of [2, 3] as const)
+      for (const ref of refs(level, 600)) {
+        if (PHYS_CALCS.generatorOf(COURSE, ref)?.kind !== 'temp-differenz') continue
+        const task = PHYS_CALCS.generatedCalc(COURSE, ref)!.task
+        const answer = resultOf(task.steps).numeric!
+        const negative = ratMul(answer.value, parseDecimal('-1')!)
+        const sinks = resultOf(task.steps).question.includes('sinkt')
+        if (sinks) falling++
+        else rising++
+        expect(judgeNumber(answer.value, answer).kind, `${level}-${ref.seed}`).toBe('correct')
+        expect(judgeNumber(negative, answer).kind, `${level}-${ref.seed}`).toBe(sinks ? 'correct' : 'wrong')
+      }
+    expect(falling).toBeGreaterThan(0)
+    expect(rising).toBeGreaterThan(0)
+  })
+
+  it('Kette über Celsius: mit der auf drei gültige Ziffern gerundeten Temperatur in Grad Celsius weitergerechnet ist richtig', () => {
+    // 250 K = −23,15 °C = −9,67 °F; gerundet −23,2 °C ergibt −9,76 °F
+    const ref = refs(3, 4000).find((r) => {
+      if (PHYS_CALCS.generatorOf(COURSE, r)?.kind !== 'temp-kette') return false
+      return PHYS_CALCS.generatedCalc(COURSE, r)!.task.functionLatex!.startsWith('250\\,\\mathrm{K}')
+    })
+    expect(ref, '250 K kommt auf Klausurniveau vor').toBeDefined()
+    const answer = resultOf(PHYS_CALCS.generatedCalc(COURSE, ref!)!.task.steps).numeric!
+    expect(judgeNumber(parseDecimal('-9,67')!, answer).kind).toBe('correct')
+    expect(judgeNumber(parseDecimal('-9,76')!, answer).kind).toBe('correct')
+    expect(judgeNumber(parseDecimal('-9,55')!, answer).kind).toBe('close')
+    // mit 273 statt 273,15: −23 °C, also −9,4 °F
+    expect(judgeNumber(parseDecimal('-9,4')!, answer)).toEqual({ kind: 'error', rule: 'phys-temp-273' })
   })
 })

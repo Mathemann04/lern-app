@@ -6,7 +6,7 @@ import { setLastMix, updateSettings, useSettings } from '../state/settings.ts'
 import { getAppState } from '../state/store.ts'
 import type { PracticeMode } from '../state/storage.ts'
 import { TaskScreen } from './guided/TaskScreen.tsx'
-import { type Course, courseById, hasBlocks, isFreeAt, isLevelAvailable, isQuizCourse, levelCount, levelName, subjectById } from './catalog.ts'
+import { type Course, courseById, hasBlocks, isFreeAt, isLevelAvailable, isPhysCourse, isQuizCourse, levelCount, levelName, subjectById } from './catalog.ts'
 import { type CourseEngine, loadCourseEngine } from './courseEngines.ts'
 import { type MixEngine, pickMixed } from './mix.ts'
 import { recentForms, rememberForm } from './recentForms.ts'
@@ -30,8 +30,9 @@ export default function PracticePage({ course: courseId, mode: wantedMode, level
   const { course } = courseById(courseId)!
   const settings = useSettings()
   const focus = knownFocus(courseId, wanted)
-  // Ohne freien Modus: geführt mit derselben Aufgabe
-  const mode = isFreeAt(course, level) ? wantedMode : 'guided'
+  // Ohne freien Modus: geführt mit derselben Aufgabe. Gezielt üben in Physik (M10 Schritt 1a-3) immer geführt: Dort steht der
+  // Fehler sicher unter den Antworten; eingetippt ließe sich nicht jeder erkennen (273 statt 273,15 ist gerundet richtig)
+  const mode = isFreeAt(course, level) && !(focus && isPhysCourse(courseId)) ? wantedMode : 'guided'
   // Eine Stufe über der Zahl der Stufen des Fachs (z. B. Stufe 5 in Chemie) führt zur höchsten
   const highest = levelCount(courseId) as Level
   const tooHigh = level > highest
