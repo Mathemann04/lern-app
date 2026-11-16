@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -63,6 +63,7 @@ export type AreaIcon =
   | 'oscillation'
   // Spielwiese (M11 Schritt 1b-3): Balken auf zwei Lagern, darüber eine Kraft mit Doppelpfeil zum Verschieben
   | 'playground'
+  | 'freebody'
 
 // Farbe eines Gebiets (Farbfamilie aus index.css, gesetzt über data-tone). Die App selbst ist Blaugrün.
 // Nicht green, red, amber (richtig, falsch, Tipp) und nicht teal (App-Farbe).
@@ -224,6 +225,8 @@ export const MATRICES = 'matrizen'
 export const LIMITS = 'grenzwerte'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
+// seit Schritt 2a
+export const MECH_FREI = 'tm-frei'
 // Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
 export const PHYS_EINHEITEN = 'phys-einheiten'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
@@ -579,6 +582,28 @@ const lagerLevels: LevelPreview[] = [
     title: 'Profi – alles mit Buchstaben: Lagerkräfte als Term mit Einheitenprobe, Grenzfall „Wann hebt das Lager ab?“, Lastfälle überlagern',
     examples: [String.raw`F_B = \frac{3}{4}F + \frac{1}{2}q_0\,a`, String.raw`F \le 2\,q_0\,a`, String.raw`F_B = \underbrace{\tfrac{5}{4}F}_{\text{Lastfall 1}} + \underbrace{\tfrac{M_0}{l}}_{\text{Lastfall 2}}`],
   },
+]
+
+// Freischneiden (M11 Schritt 2a): Stufen 1 und 2 geführt mit Bildern als Antworten; Stufe 3 mit „Welcher Pfeil ist falsch?“
+// und dem freien Modus „Pfeile setzen“ kommt mit Schritt 2b, die Stufen 4 und 5 (Gelenke, mehrere Teile) mit Schritt 2c
+const freiLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – ein Lager oder eine Berührung: Welche Kräfte überträgt es, welche Wertigkeit hat es?',
+    examples: [String.raw`F_{Ax},\ F_{Ay}`, String.raw`F_B \perp \text{Gleitfläche}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – ein Teil mit zwei Lagern und Lasten: erst das besondere Lager, dann das richtige Freikörperbild unter vier',
+    examples: [String.raw`F_{Ax},\ F_{Ay},\ S`, String.raw`F_{Ax},\ F_{Ay},\ M_A`],
+  },
+  { level: 3, available: false, name: 'Kombiniert', title: 'Kombiniert – Seil über Rolle, Berührung, Gewicht und schräges Lager zusammen; welcher Pfeil ist falsch? (kommt noch)', examples: [] },
+  { level: 4, available: false, name: 'Klausur', title: 'Klausur – zwei Teile mit Gelenk, gegengleiche Kräfte im Gelenk (kommt noch)', examples: [] },
+  { level: 5, available: false, name: 'Profi', title: 'Profi – drei Teile, Walzen aufeinander, Leiter mit Seil (kommt noch)', examples: [] },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)
@@ -1610,11 +1635,11 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mechanik',
     title: 'Technische Mechanik 1',
-    description: 'Statik: Lagerkräfte, bald auch Fachwerke, Schwerpunkte, Schnittgrößen und Reibung',
+    description: 'Statik: Freischneiden und Lagerkräfte, bald auch Fachwerke, Schwerpunkte, Schnittgrößen und Reibung',
     icon: 'statics',
     tone: 'cyan',
     activities: true,
-    soon: ['Kräfte und Momente', 'Freischneiden', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik', 'Klausur-Überblick'],
+    soon: ['Kräfte und Momente', 'Fachwerke', 'Schwerpunkte', 'Schnittgrößen', 'Reibung', 'Räumliche Statik', 'Klausur-Überblick'],
     areas: [
       {
         id: 'statik',
@@ -1623,6 +1648,20 @@ export const SUBJECTS: readonly Subject[] = [
         icon: 'statics',
         tone: 'cyan',
         courses: [
+          {
+            id: MECH_FREI,
+            title: 'Freischneiden',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Mit Bildern zum Auswählen',
+            icon: 'freebody',
+            tone: 'orange',
+            cards: 'mechanik',
+            levels: freiLevels,
+            // freier Modus („Pfeile setzen“) mit Schritt 2b
+            free: false,
+            focus: false,
+            parts: blockParts(FREI_BLOCKS, FREI_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(FREI_PLAYABLE_COMBOS),
+          },
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
@@ -1686,6 +1725,14 @@ export const AVAILABLE_COURSES: readonly Course[] = COURSES.map((entry) => entry
 // Thema und Gebiet, zu dem ein Lernkarten-Ordner gehört
 export function courseOfCards(folder: string): { area: Area; course: Course } | undefined {
   return COURSES.find(({ course }) => course.cards === folder)
+}
+
+// Farbe eines Ordners der Lernkarten: die seines Themas; teilen sich mehrere Tätigkeiten einen Ordner (Technische Mechanik
+// seit M11 Schritt 2a), die des Gebiets
+export function cardsTone(folder: string): Tone | undefined {
+  const all = COURSES.filter(({ course }) => course.cards === folder)
+  if (all.length === 0) return undefined
+  return all.length > 1 ? all[0].area.tone : courseTone(all[0].course.id)
 }
 
 // Zahl der Stufen eines Fachs: bei Mathe fünf, bei Chemie drei

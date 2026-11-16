@@ -210,3 +210,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   (`task.resultTangent`), im freien Modus in der Rückmeldung mit `verdict.answer`, auf Lernkarten unter dem Rechenweg. Gitter und
   Zahlen an den Achsen gemeinsam mit `FunctionGraph` in `ui/draw/graphAxes.ts`. Formeln in Texten mit `$ {…}$` (Klammern: KaTeX
   bricht nicht am ≈ um); nie `` `$${'{'}…` `` schreiben, daraus machte der Build ungültigen Code.
+- Seit M11 Schritt 2a Bilder eines Tragwerks als Antworten (`Choice.statics`, `ChoiceContent` in `TaskScreen.tsx`, zwei
+  Spalten wie die Vektor-Bilder; `GuidedStep.pictureColumns: 1` stellt sie am Handy untereinander, ab `sm` zwei Spalten).

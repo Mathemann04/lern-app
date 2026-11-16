@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { FigAngle, PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport } from '../../engine/mech/planarFigure.ts'
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
@@ -31,7 +31,8 @@ const ARROW = 44
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 type V = { readonly x: number; readonly y: number }
-type Label = { x: number; y: number; readonly tex: string; readonly kind: 'load' | 'unknown' | 'small' | 'point'; readonly bad?: boolean }
+// group: verblasst bzw. erscheint mit „Lager lösen“
+type Label = { x: number; y: number; readonly tex: string; readonly kind: 'load' | 'unknown' | 'small' | 'point'; readonly bad?: boolean; group?: 'release' | 'reaction' }
 
 const add = (a: V, b: V, k = 1): V => ({ x: a.x + b.x * k, y: a.y + b.y * k })
 // Richtung θ (Grad, gegen den Uhrzeigersinn) im Bild: y zeigt nach unten
@@ -237,10 +238,38 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
       </g>
     )
   }
+  if (s.kind === 'kontakt') return contact(s, P, c)
   const Q = c.X(s.anchor)
   const toQ = { x: Q.x - P.x, y: Q.y - P.y }
   const L = Math.hypot(toQ.x, toQ.y)
   const u = { x: toQ.x / L, y: toQ.y / L }
+  if (s.kind === 'feder') {
+    // Zickzack in der Mitte, gerade Stücke an beiden Enden; Boden bzw. Decke am anderen Ende
+    const h1 = add(P, u, HALF)
+    const n = { x: -u.y, y: u.x }
+    const len = L - HALF
+    const zig: string[] = [`M${r1(h1.x)} ${r1(h1.y)}`]
+    const a = add(h1, u, len * 0.28)
+    zig.push(`L${r1(a.x)} ${r1(a.y)}`)
+    const teeth = 6
+    for (let k = 1; k <= teeth; k++) {
+      const q = add(add(h1, u, len * (0.28 + (0.44 * (k - 0.5)) / teeth)), n, k % 2 === 0 ? -5.5 : 5.5)
+      zig.push(`L${r1(q.x)} ${r1(q.y)}`)
+    }
+    const b = add(h1, u, len * 0.72)
+    zig.push(`L${r1(b.x)} ${r1(b.y)}L${r1(Q.x)} ${r1(Q.y)}`)
+    const below = Q.y > P.y
+    c.box.add({ x: Q.x - 18, y: Q.y + (below ? 8 : -8) })
+    c.box.add({ x: Q.x + 18, y: Q.y })
+    return (
+      <g data-support="feder">
+        <path d={zig.join('')} fill="none" stroke={C.beam} strokeWidth={1.6} strokeLinejoin="round" />
+        <Ground x1={Q.x - 16} x2={Q.x + 16} y={Q.y} side={below ? 1 : -1} />
+        <Hinge c={h1} />
+        {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels, false, 15, true)}
+      </g>
+    )
+  }
   if (s.kind === 'pendel') {
     const h1 = add(P, u, HALF)
     c.box.add({ x: Q.x - 14, y: Q.y + 20 })
@@ -265,6 +294,69 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
       <line x1={r1(h1.x)} y1={r1(h1.y)} x2={r1(Q.x)} y2={r1(Q.y)} stroke={C.beam} strokeWidth={1.6} />
       <Ground x1={Q.x - 16} x2={Q.x + 16} y={Q.y} side={-1} />
       {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels, false, 15, true)}
+    </g>
+  )
+}
+
+// Glatte Berührung (Schritt 2a): Fläche mit Schraffur auf der abgewandten Seite und „glatt“ dahinter; corner: Kante eines
+// Klotzes unter dem Tragwerk (Klotz zur Seite, zu der das Tragwerk ansteigt)
+function contact(s: Extract<PlanarSupport, { kind: 'kontakt' }>, P: V, c: Ctx): ReactNode {
+  const n = dirOf(s.normal)
+  const h = add(P, n, -HALF)
+  if (s.corner) {
+    const side = n.x < 0 ? 1 : -1
+    const w = 28
+    const depth = 30
+    c.box.add({ x: h.x + side * (w + 2), y: h.y + depth + 2 })
+    c.box.add({ x: h.x - side * 2, y: h.y })
+    const hatch: ReactNode[] = []
+    for (let k = 6; k < w + depth; k += 6) {
+      const x0 = h.x + side * Math.min(k, w)
+      const y0 = h.y + Math.max(0, k - w)
+      const x1 = h.x + side * Math.max(0, k - depth)
+      const y1 = h.y + Math.min(k, depth)
+      hatch.push(<line key={k} x1={r1(x0)} y1={r1(y0)} x2={r1(x1)} y2={r1(y1)} stroke={C.hatch} strokeWidth={1.1} />)
+    }
+    return (
+      <g data-support="kante">
+        {hatch}
+        <path d={`M${r1(h.x + side * w)} ${r1(h.y)}L${r1(h.x)} ${r1(h.y)}L${r1(h.x)} ${r1(h.y + depth)}`} fill="none" stroke={C.beam} strokeWidth={2} strokeLinejoin="round" />
+      </g>
+    )
+  }
+  const t = { x: -n.y, y: n.x }
+  if (s.tilt) {
+    // schräge glatte Fläche als Keil: unten waagrecht, der Winkel an der unteren Ecke, weit weg vom Tragwerk
+    const up = t.y < 0 ? t : { x: -t.x, y: -t.y }
+    const low = add(h, up, -42)
+    const high = add(h, up, 14)
+    const corner = { x: high.x, y: low.y }
+    const [g1, g2] = low.x < corner.x ? [low.x, corner.x] : [corner.x, low.x]
+    c.box.add(low)
+    c.box.add(high)
+    c.box.add({ x: corner.x, y: corner.y + 8 })
+    c.labels.push({ ...add(add(low, up, 30), n, -9), tex: '\\text{glatt}', kind: 'small' })
+    return (
+      <g data-support="kontakt" data-tilt={s.tilt.deg}>
+        <line x1={r1(high.x)} y1={r1(high.y)} x2={r1(corner.x)} y2={r1(corner.y)} stroke={C.hatch} strokeWidth={1.2} />
+        <Ground x1={g1} x2={g2} y={corner.y} />
+        <line x1={r1(low.x)} y1={r1(low.y)} x2={r1(high.x)} y2={r1(high.y)} stroke={C.beam} strokeWidth={2.2} strokeLinecap="round" />
+        {angleMark(low, { x: high.x - low.x, y: high.y - low.y }, s.tilt, c.box, c.labels, false, 13)}
+      </g>
+    )
+  }
+  const rot = 90 - s.normal
+  const half = 22
+  for (const k of [-1, 1]) {
+    c.box.add(add(h, t, k * half))
+    c.box.add(add(add(h, t, k * half), n, -8))
+  }
+  c.labels.push({ ...add(h, n, -15), tex: '\\text{glatt}', kind: 'small' })
+  return (
+    <g data-support="kontakt">
+      <g transform={`rotate(${r1(rot)} ${r1(h.x)} ${r1(h.y)})`}>
+        <Ground x1={h.x - half} x2={h.x + half} y={h.y} />
+      </g>
     </g>
   )
 }
@@ -440,7 +532,11 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
     const from = { x: p.x, y: p.y + 42 }
     const to = { x: p.x, y: p.y + HALF }
     c.box.add(from)
-    const left = p.x > c.center.x
+    // Name auf die Seite, auf der kein Stab schräg nach unten läuft (Schritt 2a: schräge Balken), sonst nach außen
+    const down = c.members.flatMap(([a, b]) => [a, b].filter((q) => Math.hypot(q.x - p.x, q.y - p.y) > 1).map((q) => ({ q, near: [a, b].some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 1) })))
+      .filter((m) => m.near && m.q.y > p.y + 8)
+      .map((m) => m.q.x - p.x)
+    const left = down.some((dx) => dx > 8) ? true : down.some((dx) => dx < -8) ? false : p.x > c.center.x
     c.labels.push({ x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown', bad })
     return (
       <g data-reaction="y" data-bad={mark}>
@@ -490,7 +586,11 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       const n = dirOf(s.normal)
       out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))
     } else if (s.kind === 'einspannung') out.push(s.wall === 'left' ? { x: -1, y: 0 } : s.wall === 'right' ? { x: 1, y: 0 } : { x: 0, y: 1 })
-    else {
+    else if (s.kind === 'kontakt') {
+      const n = dirOf(s.normal)
+      out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.8), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.8))
+      if (s.corner) out.push({ x: 0, y: 1 })
+    } else {
       const d = unitTo(X(s.anchor))
       if (d) out.push(d)
     }
@@ -570,10 +670,44 @@ function spread(labels: Label[]) {
   }
 }
 
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const ease = (v: number) => v * v * (3 - 2 * v)
+// „Lager lösen“ (Schritt 2a): Die Lager verblassen, danach wachsen die Lagerkräfte an ihrer Stelle, zuletzt ihre Namen
+const RELEASE_MS = 2200
+const fadeOut = (t: number) => 1 - clamp01((t - 0.12) / 0.33)
+const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
+const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
+
 export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFigure; label?: string; bad?: Highlight }) {
+  const [t, setT] = useState(1)
+  const frame = useRef<number | null>(null)
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
+  const release = figure.release && figure.release.length > 0 && !figure.compact ? figure.release : []
+  function play() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    if (reducedMotion()) {
+      setT(1)
+      return
+    }
+    const start = performance.now() + 250
+    setT(0)
+    const tick = (now: number) => {
+      const v = clamp01((now - start) / RELEASE_MS)
+      setT(v)
+      frame.current = v < 1 ? requestAnimationFrame(tick) : null
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+  const compact = figure.compact === true
   // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
   const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
-  for (const s of figure.supports) if (s.kind === 'pendel' || s.kind === 'seil') pts.push(s.anchor)
+  for (const s of [...figure.supports, ...release]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
   for (const l of figure.loads) if (l.kind === 'rope') pts.push(l.pulley)
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)
@@ -594,9 +728,31 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
     box.add(X(m.a), HALF)
     box.add(X(m.b), HALF)
   }
+  // Beschriftungen, die beim „Lager lösen“ mit ihrem Teil verblassen bzw. erscheinen
+  const tagged = (group: 'release' | 'reaction', draw: () => ReactNode): ReactNode => {
+    const from = labels.length
+    const node = draw()
+    for (let i = from; i < labels.length; i++) labels[i].group = group
+    return node
+  }
   const supports = figure.supports.map((sup, i) => <g key={`s${i}`}>{support(sup, c)}</g>)
+  const released = release.map((sup, i) => (
+    <g key={`f${i}`} opacity={r1(fadeOut(t) * 100) / 100} data-release-support="">
+      {tagged('release', () => support(sup, c))}
+    </g>
+  ))
   const loads = figure.loads.map((l, i) => <g key={`l${i}`}>{load(l, c, bad?.load === i)}</g>)
-  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction(re, c, bad?.names.has(re.label) ?? false)}</g>)
+  const k = release.length > 0 ? grow(t) : 1
+  const reactions = (figure.reactions ?? []).map((re, i) => {
+    const p = X(re.at)
+    const node = tagged('reaction', () => reaction(re, c, bad?.names.has(re.label) ?? false))
+    if (k >= 1) return <g key={`r${i}`}>{node}</g>
+    return (
+      <g key={`r${i}`} transform={`translate(${r1(p.x)} ${r1(p.y)}) scale(${Math.max(0.001, Math.round(k * 1000) / 1000)}) translate(${r1(-p.x)} ${r1(-p.y)})`}>
+        {node}
+      </g>
+    )
+  })
   // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
   for (const p of figure.points) {
     const q = X(p.at)
@@ -612,7 +768,9 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
         best = d
       }
     }
-    labels.push({ ...add(q, best, 16), tex: p.name, kind: 'point' })
+    // außerhalb des Drehpfeils, wenn am Punkt ein Moment angreift (Schritt 2a: Ausschnitt mit Einspannung)
+    const arc = (figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
+    labels.push({ ...add(q, best, arc ? 25 : 16), tex: p.name, kind: 'point' })
   }
   spread(labels)
   for (const l of labels) {
@@ -652,14 +810,28 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
     })
     box.add({ x: dimX + 34, y: dy[0] })
   }
-  // Achsenkreuz mit Drehsinn links unter der Maßkette
+  // Achsenkreuz mit Drehsinn links unter der Maßkette (nicht im Bild als Antwort)
   const ax = { x: box.x1 + 6, y: dimY + 36 }
-  box.add({ x: ax.x - 8, y: ax.y + 6 })
-  box.add({ x: ax.x + 36, y: ax.y - 32 })
+  if (!compact) {
+    box.add({ x: ax.x - 8, y: ax.y + 6 })
+    box.add({ x: ax.x + 36, y: ax.y - 32 })
+  }
   const pad = 6
   const vb = { x: box.x1 - pad, y: box.y1 - pad, w: box.x2 - box.x1 + 2 * pad, h: box.y2 - box.y1 + 2 * pad }
-  return (
-    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" data-kind="planar" data-mistake={bad ? 'on' : undefined} aria-label={label ?? 'Bild des Tragwerks'}>
+  // nie größer als 1,35-fach (Bild als Antwort: 1,1-fach) und nie höher als 320 px (als Antwort 150 px): Ein schmales, hohes
+  // Tragwerk würde sonst auf die ganze Breite aufgeblasen (Schritt 2a)
+  const maxWidth = Math.round(Math.min(vb.w * (compact ? 1.1 : 1.35), (vb.w * (compact ? 150 : 320)) / vb.h))
+  const opacityOf = (l: Label) => (l.group === 'release' ? fadeOut(t) : l.group === 'reaction' && release.length > 0 ? fadeIn(t) : 1)
+  const picture = (
+    <figure
+      className={`relative mx-auto w-full ${compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
+      data-testid={compact ? 'statics-choice' : 'statics'}
+      data-kind="planar"
+      data-mistake={bad ? 'on' : undefined}
+      data-release={release.length > 0 ? (t >= 1 ? 'done' : 'running') : undefined}
+      aria-label={label ?? 'Bild des Tragwerks'}
+      style={{ maxWidth }}
+    >
       <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
         {figure.members.map((m, i) => {
           const a = X(m.a)
@@ -667,36 +839,57 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
           return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
         })}
         {supports}
+        {released}
         {loads}
         {reactions}
         {dims}
-        <g>
-          <Arrow from={ax} to={{ x: ax.x + 26, y: ax.y }} color={C.muted} head={6} width={1.3} />
-          <Arrow from={ax} to={{ x: ax.x, y: ax.y - 26 }} color={C.muted} head={6} width={1.3} />
-          <MomentArc c={{ x: ax.x + 15, y: ax.y - 15 }} rad={6} ccw color={C.muted} width={1.2} />
-          <text x={ax.x + 30} y={ax.y + 4} fontSize={12} fontStyle="italic" fill={C.muted}>
-            x
-          </text>
-          <text x={ax.x - 4} y={ax.y - 30} fontSize={12} fontStyle="italic" fill={C.muted}>
-            y
-          </text>
-        </g>
+        {!compact && (
+          <g>
+            <Arrow from={ax} to={{ x: ax.x + 26, y: ax.y }} color={C.muted} head={6} width={1.3} />
+            <Arrow from={ax} to={{ x: ax.x, y: ax.y - 26 }} color={C.muted} head={6} width={1.3} />
+            <MomentArc c={{ x: ax.x + 15, y: ax.y - 15 }} rad={6} ccw color={C.muted} width={1.2} />
+            <text x={ax.x + 30} y={ax.y + 4} fontSize={12} fontStyle="italic" fill={C.muted}>
+              x
+            </text>
+            <text x={ax.x - 4} y={ax.y - 30} fontSize={12} fontStyle="italic" fill={C.muted}>
+              y
+            </text>
+          </g>
+        )}
       </svg>
-      {labels.map((l, i) => (
-        <span
-          key={i}
-          className={`pointer-events-none absolute whitespace-nowrap leading-none ${l.kind === 'small' ? 'text-[0.7rem]' : 'text-[0.85rem]'}`}
-          style={{
-            textShadow: HALO,
-            left: `${((l.x - vb.x) / vb.w) * 100}%`,
-            top: `${((l.y - vb.y) / vb.h) * 100}%`,
-            transform: 'translate(-50%,-50%)',
-            color: l.bad ? C.bad : l.kind === 'unknown' ? C.unknown : l.kind === 'small' ? C.muted : C.load,
-          }}
-        >
-          <Formula tex={l.tex} />
-        </span>
-      ))}
+      {labels.map((l, i) => {
+        const o = opacityOf(l)
+        return (
+          <span
+            key={i}
+            className={`pointer-events-none absolute whitespace-nowrap leading-none ${l.kind === 'small' ? 'text-[0.7rem]' : compact ? 'text-[0.78rem]' : 'text-[0.85rem]'}`}
+            style={{
+              textShadow: HALO,
+              left: `${((l.x - vb.x) / vb.w) * 100}%`,
+              top: `${((l.y - vb.y) / vb.h) * 100}%`,
+              transform: 'translate(-50%,-50%)',
+              color: l.bad ? C.bad : l.kind === 'unknown' ? C.unknown : l.kind === 'small' ? C.muted : C.load,
+              ...(o < 1 ? { opacity: o } : {}),
+            }}
+          >
+            <Formula tex={l.tex} />
+          </span>
+        )
+      })}
     </figure>
+  )
+  if (release.length === 0) return picture
+  return (
+    <div className="space-y-2">
+      {picture}
+      <button
+        type="button"
+        onClick={play}
+        data-testid="release-play"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
+      >
+        <span aria-hidden>▶</span> Lager lösen
+      </button>
+    </div>
   )
 }
