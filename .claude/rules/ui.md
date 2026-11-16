@@ -212,3 +212,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   bricht nicht am ≈ um); nie `` `$${'{'}…` `` schreiben, daraus machte der Build ungültigen Code.
 - Seit M11 Schritt 2a Bilder eines Tragwerks als Antworten (`Choice.statics`, `ChoiceContent` in `TaskScreen.tsx`, zwei
   Spalten wie die Vektor-Bilder; `GuidedStep.pictureColumns: 1` stellt sie am Handy untereinander, ab `sm` zwei Spalten).
+- Seit M13 Schritt 5a-1 das Gebiet „Funktionen“ (`funktionen-graphen`, Ton `pink`, Bild `inverse`: Kurve und Spiegelbild an der
+  gestrichelten Winkelhalbierenden) mit der Tätigkeit „Funktionen“; im freien Modus Tastatur `inverse` (`INVERSE_KEYBOARD`: x,
+  Hochzahlen, Klammern, √, ∛, e hoch, ln). Lernkarten-Beispiele `{ fkt: … }` zeigt `CardBody.tsx` als Rechenweg. Browser-Test
+  `e2e/functions.spec.ts` (Brüche in MathLive: nach dem Nenner mit „ArrowRight“ hinaus, sonst landet alles im Nenner).

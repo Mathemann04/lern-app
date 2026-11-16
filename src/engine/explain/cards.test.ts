@@ -40,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isLimitExample, isMechExample, isPhysExample, isPreparedExample, isVectorExample, isWkExample,
+  isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPreparedExample, isVectorExample, isWkExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -54,6 +54,8 @@ const latexOf = (e: CardExample): string =>
     ? `vector:${e.vector.kind}:${e.vector.level}-${e.vector.seed}`
     : isLimitExample(e)
     ? `limit:${e.limit.kind}:${e.limit.level}-${e.limit.seed}`
+    : isFunctionExample(e)
+    ? `fkt:${e.fkt.family}:${e.fkt.level}-${e.fkt.seed}`
     : isMechExample(e)
     ? `mech:${e.mech.block}:${e.mech.level}-${e.mech.seed}`
     : isPhysExample(e)
@@ -76,7 +78,7 @@ const DERIVATIVE_CARDS = cardsInTopic('ableitungen')
 const FRACTION_CARDS = cardsInTopic('brueche')
 const REARRANGE_CARDS = cardsInTopic('umstellen')
 const VECTOR_CARDS = [...cardsInTopic('vektoren'), ...cardsInTopic('geraden'), ...cardsInTopic('matrizen')]
-const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte')]
+const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte'), ...cardsInTopic('funktionen')]
 const CHEM_CARDS = CARDS.filter((c) => c.topic.startsWith('chem-'))
 // Technische Mechanik (M11): Karten mit Formeln wie in Mathe, Beispiele aus dem Baukasten der Lagerkräfte
 const MECH_CARDS = cardsInTopic('mechanik')
@@ -85,7 +87,7 @@ const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
