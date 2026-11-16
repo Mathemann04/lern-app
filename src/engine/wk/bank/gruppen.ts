@@ -28,6 +28,7 @@ const order = (q: Omit<OrderQuestion, 'kind'>): OrderQuestion => ({ ...q, kind: 
 
 const GUSSEISEN = single({
   id: 'wk-g-gusseisen',
+  resultFigure: 'wk-baum:gusseisen',
   no: 101,
   level: 1,
   fact: 'gusseisen-gruppe',
@@ -62,6 +63,7 @@ const GUSSEISEN = single({
 
 const HARTMETALL = single({
   id: 'wk-g-hartmetall',
+  resultFigure: 'wk-baum:hartmetall',
   no: 102,
   level: 1,
   fact: 'hartmetall-gruppe',
@@ -91,6 +93,7 @@ const HARTMETALL = single({
 
 const BAUM_ZUORDNEN = match({
   id: 'wk-g-baum-zuordnen',
+  resultFigure: 'wk-baum:baustahl,gusseisen,Cu,Al,holz,granit,glas,polyethylen,hartmetall,gfk',
   no: 103,
   level: 1,
   fact: 'baum-gruppen',
@@ -127,6 +130,7 @@ const BAUM_ZUORDNEN = match({
 
 const NICHTMETALLE = multiAt(1)({
   id: 'wk-g-nichtmetalle',
+  resultFigure: 'wk-baum:holz,granit,glas,keramik',
   no: 104,
   fact: 'nichtmetalle-natur-kuenstlich',
   part: 'einteilungen',
@@ -156,6 +160,7 @@ const NICHTMETALLE = multiAt(1)({
 
 const GRENZE = single({
   id: 'wk-g-grenze',
+  resultFigure: 'wk-dichte',
   no: 105,
   level: 1,
   fact: 'grenze-5',
@@ -196,6 +201,7 @@ const GRENZE = single({
 
 const TITAN = single({
   id: 'wk-g-titan',
+  resultFigure: 'wk-dichte:Ti',
   no: 106,
   level: 1,
   fact: 'titan-leicht',
@@ -220,6 +226,7 @@ const TITAN = single({
 
 const LEICHT_SCHWER = match({
   id: 'wk-g-leicht-schwer',
+  resultFigure: 'wk-dichte',
   no: 107,
   level: 1,
   fact: 'leicht-schwer-beispiele',
@@ -256,6 +263,7 @@ const KRITERIUM_WHY = {
 
 const KRITERIUM = single({
   id: 'wk-g-kriterium',
+  resultFigure: 'wk-dichte',
   no: 108,
   level: 1,
   fact: 'leicht-schwer-kriterium',
@@ -436,6 +444,7 @@ const LEGIERUNG = single({
 
 const ZEITALTER_ORDNEN = order({
   id: 'wk-g-zeitalter',
+  resultFigure: 'wk-zeit',
   no: 114,
   level: 1,
   fact: 'zeitalter-reihenfolge',
@@ -487,6 +496,7 @@ const EISEN_SPAETER = single({
 
 const EPOCHEN = single({
   id: 'wk-g-epochen',
+  resultFigure: 'wk-zeit',
   no: 116,
   level: 1,
   fact: 'epochen-benennung',
@@ -616,6 +626,7 @@ const VERWENDUNG = match({
 
 const BAUM_OBEN = single({
   id: 'wk-g-baum-oben',
+  resultFigure: 'wk-baum:metalle,nichtmetalle,verbund',
   no: 204,
   level: 2,
   fact: 'baum-oberste-ebene',
@@ -650,6 +661,7 @@ const BAUM_OBEN = single({
 
 const BAUM_WEG = order({
   id: 'wk-g-baum-weg',
+  resultFigure: 'wk-baum:Cu',
   no: 205,
   level: 2,
   fact: 'baum-weg',
@@ -684,6 +696,7 @@ const BAUM_WEG = order({
 
 const GRENZE_KGM3 = single({
   id: 'wk-g-grenze-kgm3',
+  resultFigure: 'wk-dichte:kg',
   no: 206,
   level: 2,
   fact: 'grenze-umrechnen',
@@ -708,6 +721,7 @@ const GRENZE_KGM3 = single({
 
 const LEICHT_SCHWER_AUSSAGEN = multiAt(2)({
   id: 'wk-g-leicht-schwer-aussagen',
+  resultFigure: 'wk-dichte',
   no: 207,
   fact: 'leicht-schwer-aussagen',
   part: 'leicht-schwer',
@@ -871,6 +885,7 @@ const UEBERLAPPUNG = { detailed: 'Die Überlappung ist kein Irrtum: Beide Abschn
 
 const ANTIKE = single({
   id: 'wk-g-antike',
+  resultFigure: 'wk-zeit:ueberlappung',
   no: 213,
   level: 2,
   fact: 'antike-ueberlappt',
@@ -905,6 +920,7 @@ const ANTIKE = single({
 
 const REGIONEN = multiAt(2)({
   id: 'wk-g-regionen',
+  resultFigure: 'wk-zeit',
   no: 214,
   fact: 'zeitalter-regional',
   part: 'geschichte',
@@ -1144,6 +1160,7 @@ const ANFORDERUNG_GELAENDER = single({
 
 const FALLEN_ZUORDNEN = match({
   id: 'wk-g-fallen-zuordnen',
+  resultFigure: 'wk-baum:hartmetall,cfk,gusseisen,werkzeugstahl,Ti,Mg,Zn,Sn',
   no: 307,
   level: 3,
   fact: 'einordnung-fallen',
@@ -1177,6 +1194,7 @@ const FALLEN_ZUORDNEN = match({
 
 const FALLEN_AUSSAGEN = multiAt(3)({
   id: 'wk-g-fallen-aussagen',
+  resultFigure: 'wk-baum:hartmetall,gusseisen,Ti,glas,keramik',
   no: 308,
   fact: 'fallen-aussagen',
   part: 'einteilungen',
@@ -1269,6 +1287,7 @@ const LEGIERUNG_VERBUND = single({
 
 const DATENBLATT = single({
   id: 'wk-g-datenblatt',
+  resultFigure: 'wk-dichte:7.13,kg',
   no: 311,
   level: 3,
   fact: 'grenze-kgm3-falle',
@@ -1293,6 +1312,7 @@ const DATENBLATT = single({
 
 const DICHTE_ORDNEN = order({
   id: 'wk-g-dichte-ordnen',
+  resultFigure: 'wk-dichte:Mg,Al,Ti,Fe,Cu,Pb',
   no: 312,
   level: 3,
   fact: 'dichte-reihenfolge',
@@ -1321,6 +1341,7 @@ const DICHTE_ORDNEN = order({
 
 const EPOCHEN_FALLE = single({
   id: 'wk-g-epochen-falle',
+  resultFigure: 'wk-zeit:ueberlappung',
   no: 313,
   level: 3,
   fact: 'epochen-zwei-einteilungen',

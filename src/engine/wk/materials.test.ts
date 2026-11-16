@@ -2,31 +2,35 @@ import { describe, expect, it } from 'vitest'
 import { ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, densityOf } from './materials.ts'
 
-// Gegenprobe der Kennwerttabelle (Regeln §3): eine zweite, getrennt eingetragene Liste (Dichte in kg/m³ bei
-// Raumtemperatur, Schmelzpunkt in °C, gerundet wie in gängigen Tabellenwerken). Sie fängt Tippfehler in materials.ts ab.
-const SECOND_LIST: Readonly<Record<string, readonly [number, number]>> = {
-  Mg: [1738, 650],
-  Al: [2699, 660.3],
-  Ti: [4506, 1668],
-  Zn: [7134, 419.5],
-  Sn: [7287, 231.9],
-  Cr: [7150, 1907],
-  Fe: [7874, 1538],
-  Ni: [8908, 1455],
-  Cu: [8960, 1084.6],
-  Ag: [10490, 961.8],
-  Pb: [11340, 327.5],
-  Au: [19300, 1064.2],
-  W: [19250, 3422],
+// Gegenprobe der Kennwerttabelle (Regeln §3) mit einer zweiten, unabhängigen Quelle: dem Periodensystem von PubChem (NIH),
+// abgerufen am 16.11.2026 (https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV), Werte wie dort: Dichte in g/cm³,
+// Schmelzpunkt in Kelvin. Fängt Tippfehler in materials.ts ab und hält den Abgleich aus Schritt 1b fest.
+const PUBCHEM: Readonly<Record<string, readonly [number, number]>> = {
+  Mg: [1.74, 923],
+  Al: [2.7, 933.437],
+  Ti: [4.5, 1941],
+  Zn: [7.134, 692.68],
+  Sn: [7.287, 505.08],
+  Cr: [7.15, 2180],
+  Fe: [7.874, 1811],
+  Ni: [8.912, 1728],
+  Cu: [8.933, 1357.77],
+  Ag: [10.501, 1234.93],
+  Pb: [11.342, 600.61],
+  Au: [19.282, 1337.33],
+  W: [19.3, 3695],
 }
 
 describe('Werkstoffkunde: Kennwerttabelle', () => {
-  it('Dichte und Schmelztemperatur wie in der zweiten Liste (bis 1 % bzw. 1 K)', () => {
-    expect(METALS.map((m) => m.id).sort()).toEqual(Object.keys(SECOND_LIST).sort())
+  it('Dichte und Schmelztemperatur wie bei PubChem (bis 1 % bzw. 1 K), Dichte auf drei Ziffern gleich (Titan dort nur zwei, Kupfer abweichend)', () => {
+    expect(METALS.map((m) => m.id).sort()).toEqual(Object.keys(PUBCHEM).sort())
     for (const metal of METALS) {
-      const [rho, melt] = SECOND_LIST[metal.id]
-      expect(Math.abs(ratToNumber(densityOf(metal)) * 1000 / rho - 1), metal.id).toBeLessThan(0.01)
-      expect(Math.abs(metal.melt - melt), metal.id).toBeLessThanOrEqual(1)
+      const [rho, kelvin] = PUBCHEM[metal.id]
+      const table = ratToNumber(densityOf(metal))
+      expect(Math.abs(table / rho - 1), metal.id).toBeLessThan(0.01)
+      expect(Math.abs(metal.melt - (kelvin - 273.15)), metal.id).toBeLessThanOrEqual(1)
+      // Kupfer: 8,96 (CRC, 20 °C) gegen 8,933 bei PubChem; Titan steht bei PubChem nur auf zwei Ziffern
+      if (metal.id !== 'Cu') expect(Number(rho.toPrecision(metal.id === 'Ti' ? 2 : 3)), metal.id).toBe(Number(table.toPrecision(metal.id === 'Ti' ? 2 : 3)))
     }
   })
 

@@ -1833,3 +1833,32 @@ Neue Entscheidungen unten anfügen.
     „einmal ganz hinüber“ (Einzelmoment, schräge Kraft) sofort, wenn beide Enden gezeigt waren.
   - **Nicht in diesem Schritt:** der Verlauf des Biegemoments (kommt mit den Schnittgrößen, Schritt 6) und die Spielwiese am
     Fachwerk (Schritt 5b).
+- 16.11.2026: M5 Schritt 1b (Werkstoffkunde, Spur D: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“ und Abgleich der
+  Kennwerte). Entscheidungen:
+  - **Wieder von Hand gestartet:** Die geplante Aufgabe der Spur D ist ausgeschaltet, lief aber um 07:51 Uhr außerhalb ihres
+    Takts, zur selben Minute wie A, B und C. Das geht nur über „jetzt ausführen“; die Sitzung hat das als Wunsch des
+    Nutzers gewertet und genau einen Schritt gemacht. Die Pause selbst bleibt (docs/SPUREN.md).
+  - **Bilder über Ids wie in Chemie:** `wk-baum[:…]`, `wk-dichte[:…]`, `wk-zeit[:ueberlappung]` (Daten in
+    `engine/wk/figures.ts`, gezeichnet von `ui/wk/WkFigure.tsx`). Fragen, Ergebnisse und Lernkarten nennen Bilder schon als
+    Id; `ui/FigureById.tsx` wählt zwischen Werkstoffkunde und Chemie. So bleiben Fragen reine Daten, und Chemie ändert sich
+    nicht. Neu an Wissensfragen: `resultFigure` (Bild erst nach der Antwort), allgemein in `quiz/types.ts` und `quiz/plan.ts`.
+  - **Bilder im Ergebnis und auf Lernkarten, nicht unter der Frage:** Jedes der drei Bilder zeigt genau das, was die
+    zugehörigen Fragen wissen wollen (Platz im Baum, Seite der Grenze, Reihenfolge der Zeitalter). Unter der Frage verrieten
+    sie die Antwort; das gilt auch für einen Baum, in dem nur die oberste Stufe verdeckt ist, weil die sichtbaren Zweige die
+    Namen darüber verraten (Befund der unabhängigen Prüfung bei Frage 204). Bilder als Teil der Frage kommen mit den
+    Fragearten „Im Bild antippen“ und „Beschriften“ in Schritt 2; der Baum kann Felder schon verdecken („?Knoten“). Ein Test
+    verlangt für jedes Bild unter einer Frage: unter einem verdeckten Feld ist alles verdeckt, kein sichtbarer Name steht in
+    der Antwort.
+  - **Baum:** waagrecht eingerückt statt von oben nach unten (am Handy passen die langen Namen so in die Breite), Namen wie in
+    den Fragen („Künstliche Nichtmetalle“), Beispiele rechts daneben; im Ergebnis Marken mit dem Werkstoff am Zweig und der
+    hervorgehobene Weg dorthin, bei Marken an mehr als zwei Zweigen nur die Marken (sonst wäre fast alles hervorgehoben).
+    Faserverbunde heißen auf Marken GFK und CFK, die Unterschrift schreibt sie aus.
+  - **Dichte-Skala:** Achse bis 12 g/cm³ (bei Gold, Wolfram bis 20), Beispiele der Vorlesung und Wasser; bei Aufgaben in
+    kg/m³ eine zweite Zahlenreihe. Eisen steht nur in Frage 312 (Reihenfolge der Dichten) und bleibt grau, weil es ein
+    Eisenwerkstoff ist und kein Schwermetall; die Unterschrift sagt das. Die Marke der Aufgabe zeigt Wert und Einheit wie die
+    Zahlen an der Achse, die Formel mit ρ steht in der Unterschrift (KaTeX).
+  - **Zeitstrahl ohne Jahreszahlen** (Regeln §5): zwei Reihen, die Antike beginnt mit der Eisenzeit und dauert länger, wie
+    in Kapitel 1 für Europa grob angegeben; Breiten nach der Länge der Namen, nicht nach Jahren.
+  - **Kennwerte abgeglichen** mit dem Periodensystem von PubChem (frei zugänglich, NIH): Schmelztemperaturen alle gleich,
+    Dichten auf drei Ziffern gleich bis auf Kupfer (PubChem 8,933, CRC Handbook 8,96 bei 20 °C). Die App bleibt bei 8,96,
+    der Unterschied (0,3 %) liegt weit unter der Toleranz; die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.

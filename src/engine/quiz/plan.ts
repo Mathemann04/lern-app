@@ -193,6 +193,7 @@ function taskOf(
     cards: question.cards,
     resultText,
     resultQuestion: question.prompt,
+    ...(question.resultFigure ? { resultFigure: question.resultFigure } : {}),
     questionId: question.id,
   }
 }

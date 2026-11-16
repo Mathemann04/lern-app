@@ -21,7 +21,8 @@ import type { CourseEngine } from '../courseEngines.ts'
 import { nextTaskHref, taskExitHref } from '../routes.ts'
 import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
 import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar } from '../task/TaskParts.tsx'
-import { ChemFigure, FigureDrawing } from '../chem/ChemFigure.tsx'
+import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import { FigureById } from '../FigureById.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
@@ -313,7 +314,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
           <RichText text={step.question} inline />
         </h1>
       </div>
-      {step.figure && <ChemFigure id={step.figure} />}
+      {step.figure && <FigureById id={step.figure} />}
       {step.drawing && !step.drag && !(solved && step.solvedDrawing) && <VectorFigure drawing={step.drawing} />}
       {solved && step.solvedDrawing && <VectorFigure key={`${step.id}-geloest`} drawing={step.solvedDrawing} />}
       {step.falk && <FalkScheme key={step.id} falk={step.falk} done={solved} />}
@@ -1084,7 +1085,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
             </>
           )}
           {task.resultNote && <RichText text={task.resultNote} className="text-zinc-600" />}
-          {task.resultFigure && <ChemFigure id={task.resultFigure} />}
+          {task.resultFigure && <FigureById id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
           {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}

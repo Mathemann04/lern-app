@@ -47,8 +47,11 @@ export type SingleChoice = {
   readonly cards: readonly string[]
   // Fundstelle zum Nachlesen, nur der Ort (z. B. „Skript Aufbau der Materie, Folie 7"), keine Personen
   readonly ref?: string
-  // Bild zur Frage (Id aus engine/chem/figures.ts), gezeigt unter der Frage
+  // Bild zur Frage (Id aus engine/chem/figures.ts oder engine/wk/figures.ts), gezeigt unter der Frage; es darf die Antwort
+  // nicht verraten
   readonly figure?: string
+  // Bild zum Ergebnis (Id wie bei figure), gezeigt erst nach der Antwort (Werkstoffkunde, M5 Schritt 1b)
+  readonly resultFigure?: string
 }
 
 // „Wähle alle richtigen“ (N1): Aussagen, von denen eine oder mehrere stimmen. Gezeigt werden vier bis sechs

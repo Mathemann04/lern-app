@@ -1,0 +1,356 @@
+import { formatLatex, formatText } from '../quantity/numberDe.ts'
+import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
+import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
+
+const T = String.raw
+
+// Bilder der Werkstoffkunde (M5 Schritt 1b, docs/PLAN-M5.md „Bilder“): Die Engine liefert die Daten, die Oberfläche
+// (ui/wk/WkFigure.tsx) zeichnet sie, hell und dunkel. Nichts ist von Folien abgezeichnet (Regeln §8). Fragen (figure unter
+// der Frage, resultFigure beim Ergebnis), Rechnungen und Lernkarten nennen ein Bild über seine Id:
+// - „wk-baum“: Baum der Werkstoffgruppen mit Beispielen. Mit Zusatz „wk-baum:a,b,…“ ohne Beispiele; jeder Eintrag ist ein
+//   Knoten (der Weg dorthin ist hervorgehoben), ein Werkstoff (Weg und Name als Marke am Zweig; Ids in TREE_MATERIALS oder
+//   ein Elementsymbol der Kennwerttabelle) oder „?Knoten“ (Name verdeckt, für Fragen).
+// - „wk-dichte“: Dichte-Skala in g/cm³ mit der Grenze 5 g/cm³ zwischen Leicht- und Schwermetallen, den Beispielen der
+//   Vorlesung und Wasser. Zusatz: Elementsymbole (hervorgehoben, fehlende kommen dazu), eine Zahl mit Punkt (Dichte aus der
+//   Aufgabe in g/cm³ als Marke) und „kg“ (zweite Zahlenreihe in kg/m³).
+// - „wk-zeit“: Zeitstrahl in zwei Reihen, Zeitalter nach dem Werkstoff und Epochen nach Kultur und Technik, ohne Jahreszahlen
+//   (Regeln §5). Zusatz „ueberlappung“ hebt Eisenzeit und Antike hervor.
+// Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
+
+// ---------------------------------------------------------------- Baum der Werkstoffgruppen
+
+export type TreeNodeId = 'metalle' | 'eisen' | 'stahl' | 'eisenguss' | 'ne' | 'leicht' | 'schwer' | 'nichtmetalle' | 'natur' | 'kuenstlich' | 'verbund'
+
+type TreeNode = { readonly id: TreeNodeId; readonly label: string; readonly parent: TreeNodeId | null; readonly examples?: string }
+
+// Beispiele der Leicht- und Schwermetalle im Baum (die der Vorlesung); Gruppe und Dichte aus der Kennwerttabelle
+export const TREE_EXAMPLE_METALS: readonly string[] = ['Mg', 'Al', 'Ti', 'Zn', 'Cu', 'Pb']
+const metalNames = (group: MetalGroup) =>
+  TREE_EXAMPLE_METALS.map((s) => metalById(s)!)
+    .filter((m) => m.group === group)
+    .map((m) => m.name)
+    .join(', ')
+
+// Baum wie in der Vorlesung (docs/WERKSTOFFKUNDE.md, Kapitel 1): drei Gruppen ganz oben, die Verbundwerkstoffe ohne weitere
+// Stufe; die Nichteisenmetalle teilt die Dichte. Namen wie in den Fragen (bank/gruppen.ts).
+export const TREE: readonly TreeNode[] = [
+  { id: 'metalle', label: 'Metalle', parent: null },
+  { id: 'eisen', label: 'Eisenwerkstoffe', parent: 'metalle' },
+  { id: 'stahl', label: 'Stähle', parent: 'eisen', examples: 'Baustahl, Werkzeugstahl' },
+  { id: 'eisenguss', label: 'Eisengusswerkstoffe', parent: 'eisen', examples: 'Gusseisen' },
+  { id: 'ne', label: 'Nichteisenmetalle', parent: 'metalle' },
+  { id: 'leicht', label: 'Leichtmetalle', parent: 'ne', examples: metalNames('leicht') },
+  { id: 'schwer', label: 'Schwermetalle', parent: 'ne', examples: metalNames('schwer') },
+  { id: 'nichtmetalle', label: 'Nichtmetalle', parent: null },
+  { id: 'natur', label: 'Naturwerkstoffe', parent: 'nichtmetalle', examples: 'Holz, Granit' },
+  { id: 'kuenstlich', label: 'Künstliche Nichtmetalle', parent: 'nichtmetalle', examples: 'Kunststoff, Glas, Keramik' },
+  { id: 'verbund', label: 'Verbundwerkstoffe', parent: null, examples: 'Faserverbund, Hartmetall' },
+]
+
+// Werkstoffe, die als Marke am Baum stehen können (Metalle über ihr Symbol aus der Kennwerttabelle)
+export const TREE_MATERIALS: Readonly<Record<string, { readonly name: string; readonly node: TreeNodeId }>> = {
+  baustahl: { name: 'Baustahl', node: 'stahl' },
+  werkzeugstahl: { name: 'Werkzeugstahl', node: 'stahl' },
+  gusseisen: { name: 'Gusseisen', node: 'eisenguss' },
+  holz: { name: 'Holz', node: 'natur' },
+  granit: { name: 'Granit', node: 'natur' },
+  glas: { name: 'Glas', node: 'kuenstlich' },
+  keramik: { name: 'Keramik', node: 'kuenstlich' },
+  kunststoff: { name: 'Kunststoff', node: 'kuenstlich' },
+  polyethylen: { name: 'Polyethylen', node: 'kuenstlich' },
+  hartmetall: { name: 'Hartmetall', node: 'verbund' },
+  gfk: { name: 'GFK', node: 'verbund' },
+  cfk: { name: 'CFK', node: 'verbund' },
+}
+// Abkürzungen auf Marken, erklärt in der Unterschrift
+const ABBREVIATIONS: Readonly<Record<string, string>> = { GFK: 'glasfaserverstärkter Kunststoff', CFK: 'kohlenstofffaserverstärkter Kunststoff' }
+
+const GROUP_NODE: Readonly<Record<MetalGroup, TreeNodeId>> = { eisen: 'eisen', leicht: 'leicht', schwer: 'schwer' }
+
+export type TreeRow = {
+  // „werkstoffe“ für die Wurzel
+  readonly id: TreeNodeId | 'werkstoffe'
+  readonly label: string
+  // 0 = Wurzel „Werkstoffe“, 1 = die drei Gruppen ganz oben
+  readonly depth: number
+  // Zeile des übergeordneten Knotens, -1 bei der Wurzel
+  readonly parent: number
+  // Name verdeckt (die Oberfläche zeigt „?“)
+  readonly hidden: boolean
+  // auf dem Weg zu einem hervorgehobenen Knoten oder Werkstoff
+  readonly marked: boolean
+  // Beispiele (nur im vollen Baum)
+  readonly examples: string | null
+  // Werkstoffe als Marke an diesem Knoten
+  readonly chips: readonly string[]
+}
+
+export type TreeFigure = {
+  readonly kind: 'tree'
+  readonly id: string
+  // Unterschrift (Text mit Formeln) und Beschreibung für Vorlesehilfen
+  readonly caption: string
+  readonly description: string
+  readonly rows: readonly TreeRow[]
+}
+
+const nodeById = (id: string) => TREE.find((n) => n.id === id)
+
+// Knoten eines Eintrags: Knoten selbst oder Werkstoff (mit Name als Marke)
+function treeTarget(token: string): { node: TreeNodeId; chip?: string } | null {
+  const node = nodeById(token)
+  if (node) return { node: node.id }
+  const material = TREE_MATERIALS[token]
+  if (material) return { node: material.node, chip: material.name }
+  const metal = metalById(token)
+  if (metal) return { node: GROUP_NODE[metal.group], chip: metal.name }
+  return null
+}
+
+// „a, b und c“
+export function listDe(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`
+}
+
+function treeFigure(id: string, args: readonly string[]): TreeFigure | null {
+  const hidden = new Set<string>()
+  const targets: TreeNodeId[] = []
+  const chips = new Map<string, string[]>()
+  for (const token of args) {
+    if (token.startsWith('?')) {
+      const node = nodeById(token.slice(1))
+      if (!node) return null
+      hidden.add(node.id)
+      continue
+    }
+    const target = treeTarget(token)
+    if (!target) return null
+    targets.push(target.node)
+    if (target.chip) chips.set(target.node, [...(chips.get(target.node) ?? []), target.chip])
+  }
+  // Weg hervorheben: zu Knoten immer, zu Werkstoffen nur, wenn sie an höchstens zwei Zweigen stehen (sonst wäre fast der
+  // ganze Baum hervorgehoben; die Marken zeigen den Platz dann allein)
+  const marked = new Set<string>()
+  const pathTargets = chips.size > 2 ? targets.filter((t) => !chips.has(t)) : targets
+  for (const t of pathTargets) {
+    for (let n = nodeById(t); n; n = n.parent ? nodeById(n.parent) : undefined) marked.add(n.id)
+  }
+  const full = args.length === 0
+  const rows: TreeRow[] = [{ id: 'werkstoffe', label: 'Werkstoffe', depth: 0, parent: -1, hidden: false, marked: marked.size > 0, examples: null, chips: [] }]
+  const add = (parentId: TreeNodeId | null, parentRow: number, depth: number) => {
+    for (const node of TREE.filter((n) => n.parent === parentId)) {
+      rows.push({
+        id: node.id,
+        label: node.label,
+        depth,
+        parent: parentRow,
+        hidden: hidden.has(node.id),
+        marked: marked.has(node.id),
+        examples: full ? (node.examples ?? null) : null,
+        chips: chips.get(node.id) ?? [],
+      })
+      add(node.id, rows.length - 1, depth + 1)
+    }
+  }
+  add(null, 0, 1)
+
+  const chipNames = [...chips.values()].flat()
+  const abbreviations = chipNames.filter((c) => ABBREVIATIONS[c]).map((c) => `${c}: ${ABBREVIATIONS[c]}`)
+  const parts = [
+    hidden.size > 0 ? 'Die Felder mit „?“ sind verdeckt.' : '',
+    chipNames.length > 0
+      ? `Hervorgehoben ist, wo ${listDe(chipNames)} ${chipNames.length === 1 ? 'steht' : 'stehen'}.`
+      : targets.length > 0
+        ? `Hervorgehoben ${targets.length === 1 ? 'ist' : 'sind'} ${listDe(targets.map((t) => nodeById(t)!.label))}.`
+        : '',
+    abbreviations.length > 0 ? `${abbreviations.join(', ')}.` : '',
+  ].filter(Boolean)
+  const caption = full
+    ? 'Baum der Werkstoffgruppen mit Beispielen: ganz oben drei Gruppen, darunter ihre Zweige. Die Verbundwerkstoffe haben keine weitere Stufe.'
+    : `Baum der Werkstoffgruppen: ${parts.join(' ')}`
+
+  // Beschreibung: „Werkstoffe: Metalle (Eisenwerkstoffe (Stähle, …), …), …“
+  const describe = (index: number): string => {
+    const row = rows[index]
+    const children = rows.map((r, i) => (r.parent === index ? i : -1)).filter((i) => i >= 0)
+    const name = row.hidden ? 'verdecktes Feld' : row.label
+    const extra = [row.examples ? `etwa ${row.examples}` : '', row.chips.length > 0 ? `hier ${listDe(row.chips)}` : ''].filter(Boolean).join(', ')
+    const inner = [...children.map(describe), ...(extra ? [extra] : [])]
+    return inner.length > 0 ? `${name} (${inner.join('; ')})` : name
+  }
+  return { kind: 'tree', id, caption, description: `Baum der Werkstoffgruppen: ${describe(0)}.`, rows }
+}
+
+// ---------------------------------------------------------------- Dichte-Skala
+
+export type DensityDot = {
+  readonly symbol: string
+  readonly name: string
+  // Dichte in g/cm³ und als Text mit Komma
+  readonly value: number
+  readonly text: string
+  readonly group: MetalGroup
+  readonly marked: boolean
+}
+
+export type DensityFigure = {
+  readonly kind: 'density'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // Achse von 0 bis max (g/cm³); Grenze zwischen Leicht- und Schwermetallen
+  readonly max: number
+  readonly limit: number
+  readonly dots: readonly DensityDot[]
+  // Wasser zum Vergleich (knapp 1 g/cm³)
+  readonly water: number
+  // Dichte aus der Aufgabe (Marke), sonst null
+  readonly sample: { readonly value: number; readonly text: string } | null
+  // zweite Zahlenreihe in kg/m³
+  readonly kg: boolean
+}
+
+const WATER = 1
+const densityText = (r: Rational) => formatText(r, { significant: 3 })
+
+function densityFigure(id: string, args: readonly string[]): DensityFigure | null {
+  const marked: Metal[] = []
+  let sample: Rational | null = null
+  let kg = false
+  for (const token of args) {
+    if (token === 'kg') {
+      kg = true
+      continue
+    }
+    if (/^\d+(\.\d+)?$/.test(token)) {
+      if (sample) return null
+      sample = parseDecimal(token)
+      continue
+    }
+    const metal = metalById(token)
+    if (!metal || marked.includes(metal)) return null
+    marked.push(metal)
+  }
+  const shown = METALS.filter((m) => TREE_EXAMPLE_METALS.includes(m.id) || marked.includes(m))
+  const dots: DensityDot[] = shown
+    .map((m) => ({ symbol: m.id, name: m.name, value: ratToNumber(densityOf(m)), text: densityText(densityOf(m)), group: m.group, marked: marked.includes(m) }))
+    .sort((a, b) => a.value - b.value)
+  const sampleValue = sample ? ratToNumber(sample) : null
+  const top = Math.max(...dots.map((d) => d.value), sampleValue ?? 0)
+  const max = top <= 11.5 ? 12 : 5 * Math.ceil((top + 0.5) / 5)
+  const limitText = `${LIGHT_HEAVY_LIMIT} g/cm³`
+  const sampleText = sample ? densityText(sample) : null
+  const caption = [
+    sample ? T`Die Marke zeigt die Dichte aus der Aufgabe: $\rho \approx ${formatLatex(sample, { significant: 3 })}\,\mathrm{g/cm^3}$. ` : '',
+    T`Dichte in $\mathrm{g/cm^3}$ (Tabellenwerte bei Raumtemperatur). Die Grenze $${LIGHT_HEAVY_LIMIT}\,\mathrm{g/cm^3}$ trennt die Leicht- von den Schwermetallen; Wasser hat knapp $1\,\mathrm{g/cm^3}$.`,
+    kg ? T` Die untere Zahlenreihe nennt dieselben Werte in $\mathrm{kg/m^3}$, denn $1\,\mathrm{g/cm^3} = 1000\,\mathrm{kg/m^3}$.` : '',
+    dots.some((d) => d.group === 'eisen') ? ' Eisen ist ein Eisenwerkstoff: Die Einteilung nach der Dichte gilt nur für die Nichteisenmetalle.' : '',
+  ].join('')
+  const side = (group: MetalGroup) =>
+    dots
+      .filter((d) => d.group === group)
+      .map((d) => `${d.name} ${d.text}`)
+      .join(', ')
+  const description = [
+    `Dichte-Skala von 0 bis ${max} g/cm³ mit der Grenze bei ${limitText}.`,
+    `Leichtmetalle: ${side('leicht')}.`,
+    `Schwermetalle: ${side('schwer')}.`,
+    dots.some((d) => d.group === 'eisen') ? `Eisenwerkstoff: ${side('eisen')}.` : '',
+    'Wasser: 1.',
+    sampleText ? `Marke: ${sampleText} g/cm³.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return {
+    kind: 'density',
+    id,
+    caption,
+    description,
+    max,
+    limit: LIGHT_HEAVY_LIMIT,
+    dots,
+    water: WATER,
+    sample: sample && sampleText ? { value: sampleValue!, text: sampleText } : null,
+    kg,
+  }
+}
+
+// Id der Dichte-Skala mit der Dichte einer Aufgabe in g/cm³ (exakter Dezimalbruch) und wahlweise der Reihe in kg/m³
+export function densityFigureId(rhoGcm3: Rational, kg = false): string {
+  const text = densityText(rhoGcm3).replace(',', '.')
+  return `wk-dichte:${text}${kg ? ',kg' : ''}`
+}
+
+// ---------------------------------------------------------------- Zeitstrahl
+
+export type PeriodId = 'stein' | 'bronze' | 'eisen' | 'antike' | 'mittelalter' | 'neuzeit'
+
+export type Period = {
+  readonly id: PeriodId
+  readonly label: string
+  // 0: Zeitalter nach dem wichtigsten Werkstoff, 1: Epochen nach Kultur und Technik
+  readonly row: 0 | 1
+  // Lage im Bild von 0 (früher) bis 1 (heute), nur die Reihenfolge zählt (keine Jahreszahlen, Regeln §5)
+  readonly from: number
+  readonly to: number
+  readonly marked: boolean
+}
+
+export type TimelineFigure = {
+  readonly kind: 'timeline'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly rows: readonly [string, string]
+  readonly periods: readonly Period[]
+  // Eisenzeit und Antike überlappen: hervorgehoben
+  readonly overlap: boolean
+}
+
+// Für Europa stark vereinfacht (docs/WERKSTOFFKUNDE.md, Kapitel 1): Die Antike beginnt etwa mit der Eisenzeit und dauert
+// länger; die Steinzeit reicht weit zurück, die Neuzeit bis heute. Breiten nach der Länge der Namen, nicht nach Jahren.
+const PERIODS: readonly Omit<Period, 'marked'>[] = [
+  { id: 'stein', label: 'Steinzeit', row: 0, from: 0, to: 0.2 },
+  { id: 'bronze', label: 'Bronzezeit', row: 0, from: 0.2, to: 0.41 },
+  { id: 'eisen', label: 'Eisenzeit', row: 0, from: 0.41, to: 0.59 },
+  { id: 'antike', label: 'Antike', row: 1, from: 0.41, to: 0.65 },
+  { id: 'mittelalter', label: 'Mittelalter', row: 1, from: 0.65, to: 0.85 },
+  { id: 'neuzeit', label: 'Neuzeit', row: 1, from: 0.85, to: 1 },
+]
+const ROWS: readonly [string, string] = ['Zeitalter, benannt nach dem Werkstoff', 'Epochen, benannt nach Kultur und Technik']
+
+function timelineFigure(id: string, args: readonly string[]): TimelineFigure | null {
+  const marked = new Set<string>()
+  let overlap = false
+  for (const token of args) {
+    if (token === 'ueberlappung') {
+      overlap = true
+      marked.add('eisen').add('antike')
+    } else if (PERIODS.some((p) => p.id === token)) marked.add(token)
+    else return null
+  }
+  const periods = PERIODS.map((p) => ({ ...p, marked: marked.has(p.id) }))
+  const row = (r: 0 | 1) => listDe(periods.filter((p) => p.row === r).map((p) => p.label))
+  const caption = [
+    'Zeitstrahl für Europa, stark vereinfacht und ohne Jahreszahlen: oben die Zeitalter der Urgeschichte, benannt nach dem wichtigsten Werkstoff, unten die Epochen, benannt nach Kultur und Technik. Wann ein Zeitalter begann, war je nach Region verschieden.',
+    overlap ? ' Eisenzeit und Antike überlappen, weil es zwei verschiedene Einteilungen sind.' : '',
+  ].join('')
+  const description = `Zeitstrahl in zwei Reihen. Oben nacheinander: ${row(0)}. Unten nacheinander: ${row(1)}. Die Antike beginnt etwa mit der Eisenzeit und dauert länger.`
+  return { kind: 'timeline', id, caption, description, rows: ROWS, periods, overlap }
+}
+
+// ---------------------------------------------------------------- Ids
+
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure
+
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit)(:|$)/.test(id)
+
+export function wkFigureById(id: string): WkFigure | undefined {
+  const colon = id.indexOf(':')
+  const name = colon < 0 ? id : id.slice(0, colon)
+  const args = colon < 0 ? [] : id.slice(colon + 1).split(',')
+  if (args.some((a) => a === '')) return undefined
+  const build = name === 'wk-baum' ? treeFigure : name === 'wk-dichte' ? densityFigure : name === 'wk-zeit' ? timelineFigure : null
+  return build?.(id, args) ?? undefined
+}

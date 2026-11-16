@@ -4,11 +4,14 @@ import { type Rational, parseDecimal } from '../rational.ts'
 // Spalten kommen mit den Schritten dazu, die sie brauchen; seit Schritt 1a Dichte und Schmelztemperatur der reinen Metalle.
 //
 // Quelle beider Spalten: CRC Handbook of Chemistry and Physics (Dichte des Festkörpers bei Raumtemperatur, Schmelzpunkt
-// bei Normaldruck), so auch in den Infoboxen der Wikipedia-Artikel der Elemente. Eingetragen am 16.11.2026 von der
-// automatischen Sitzung der Spur D ohne Abruf: Webzugriff war dort gesperrt. Der Abgleich mit dem Tabellenwerk steht aus
-// (docs/PLAN-M5.md, Schritt 1b); bis dahin nutzen Rechnungen nur Metalle, deren Werte in allen gängigen Tabellen auf
-// drei Ziffern gleich sind (forCalc), Zinn nicht (weißes Zinn steht je nach Tabelle bei 7,27 oder 7,29).
-// Gegenprobe mit einer zweiten, getrennt eingetragenen Liste in materials.test.ts.
+// bei Normaldruck), so auch in den Infoboxen der Wikipedia-Artikel der Elemente; eingetragen am 16.11.2026 (Schritt 1a).
+// Abgleich (Schritt 1b, 16.11.2026) mit dem frei zugänglichen Periodensystem von PubChem (NIH,
+// https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV, Spalten Density in g/cm³ und MeltingPoint in K, abgerufen
+// am 16.11.2026): alle Schmelztemperaturen gleich (bis 1 K), alle Dichten auf drei Ziffern gleich außer Kupfer (PubChem
+// 8,933, CRC 8,96 bei 20 °C; die App bleibt bei 8,96, der Unterschied von 0,3 % liegt weit unter der Toleranz von 1 %) und
+// Titan (PubChem nur 4,5, also auf zwei Ziffern). Rechnungen nutzen nur Metalle mit Dichte außerhalb von 4 bis 6 g/cm³ und
+// ohne Zinn (forCalc; weißes Zinn steht je nach Tabelle bei 7,27 oder 7,29). Gegenprobe mit der Liste von PubChem in
+// materials.test.ts.
 
 export type MetalGroup = 'eisen' | 'leicht' | 'schwer'
 
