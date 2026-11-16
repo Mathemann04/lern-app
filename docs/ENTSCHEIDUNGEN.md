@@ -1757,6 +1757,31 @@ Neue Entscheidungen unten anfügen.
     angestrichen, beim Grenzfall auch die Grenze aus einer falschen Lagerkraft. Kein Ziffern-Tipp (Terme haben keine Ziffern).
   - **Nicht in diesem Schritt:** mehrteilige Tragwerke (Dreigelenkbogen, Gelenkrahmen, Stehleiter) und Ausnahmewinkel
     (Determinante null) kommen mit Schritt 3 (mehrteilige Tragwerke und Bestimmtheit), wo sie hingehören.
+
+- 16.11.2026: M13 Schritt 4b-1 (Klausuraufgabe „Ableitungen“, Spur A). Entscheidungen:
+  - **Schritt 4b geteilt:** erst die Klausuraufgabe (4b-1), dann das Bild „Tangente und Steigung“ (4b-2); beide Teile sind groß,
+    und der Klausurmodus hat Vorrang (Wunsch des Nutzers: „der wichtigste Punkt“).
+  - **Wie in der Klausur:** drei Funktionen, alle $f(x)$ (die Fragen des Rechenwegs sprechen von $f'(x)$), a) zwei Regeln
+    ineinander, b) und c) drei. Nur die Bausteine der Altklausuren (arctan, arcsin, tan, ln, Wurzeln, $e$ hoch, Produkt,
+    Quotient, Kette); keine Hyperbelfunktionen, nicht logarithmisch oder implizit, keine zweite Ableitung, keine andere Basis
+    als $e$ (kein $\log_2 x$, kein $10^x$; $\pi^x$ bleibt als Falle). Diese Stoffe bleiben in der Tätigkeit „Ableiten“. In
+    jeder Aufgabe eine Konstante als Falle (wie in jeder Altklausur). „Vorher umformen“ kommt in der Klausuraufgabe nicht vor
+    (in der Übersicht der Altklausuren nicht genannt; geübt wird es in der Tätigkeit).
+  - **Keine Frage „Welche Regel?“:** In der Klausur schreibt man sie nicht hin, und die Fragen danach nennen die Regel ohnehin
+    („Setze in die Produktregel ein“); sie verrieten die Antwort.
+  - **Feiner Rechenweg wie in Stufe 3** (bei der Kette äußere und innere Ableitung einzeln), auch für Funktionen der Stufe 4:
+    So gibt es Teilpunkte wie bei einer Korrektur von Hand. Eine Summe zählt Summand für Summand (ein Summand mit Regeln
+    ineinander mit seinem ganzen Rechenweg), ohne Ergebnis des Teils, sonst gäbe ein richtiges Ergebnis die Punkte für eine
+    falsch abgeleitete Konstante. Lineare Summanden ohne Falle (wie $3x$) und Schritte ohne zwei typische Fehler (wie $u = x$)
+    fragt die App nicht ab.
+  - **Punkte:** je Schritt 1, die Konstante einer Falle 0,5; zusammen 5 bis 11 wie in den Altklausuren, meist 8 bis 10.
+  - **Unabhängige Prüfung** (drei Befunde, behoben): Eingetippte Ableitungen von Teilen wie $e^{(5x - 1)^5}$ wurden an Stellen
+    mit Werten 0 oder unendlich geprüft, dann zählte nur die Form der Engine (jetzt dicht abgesuchte Stellen mit
+    aussagekräftigen Werten); bei zwei Antworten mit demselben Fehler stand die Erklärung der anderen da (jetzt genau die der
+    eingetippten, kleine Ergänzung in `exam/grade.ts`); die Falle $\ln 3 \cdot x$ in einem linearen Summanden wurde nie
+    abgefragt (jetzt eine eigene Frage mit 0,5 Punkten).
+  - **Eintippen** ganzer Ableitungen in ein breites Kästchen mit der Tastatur des freien Modus; jede gleichwertige Form zählt
+    (Vereinfachen ist nicht verlangt).
 - 16.11.2026: M11 Schritt 1b-3 (Spielwiese „Last verschieben“, Spur C). Entscheidungen:
   - **Wo:** eigene Seite `#/spielwiese/tm-lager`, erreichbar über eine Kachel unter dem Üben auf der Seite der Tätigkeit
     „Lagerkräfte“ (`playground` im Katalog; weitere Spielwiesen anderer Tätigkeiten, etwa am Fachwerk, kommen genauso dazu).

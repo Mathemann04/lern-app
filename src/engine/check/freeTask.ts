@@ -34,9 +34,10 @@ export type KeyboardSpec =
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")
 // Seit Schritt 2: choice (Auswahl unter options, eine Antwort) und inequality (Zeichen < oder > aus options, dann ein
-// Kästchen); suffix steht hinter dem Kästchen einer Zahl (z. B. ^\circ)
+// Kästchen); suffix steht hinter dem Kästchen einer Zahl (z. B. ^\circ). Seit M13 Schritt 4b-1: term (ein breites Kästchen
+// für einen ganzen Term, z. B. eine Ableitung; der Name steht darüber)
 export type EntryGroup = {
-  readonly shape: 'vector' | 'point' | 'number' | 'solutions' | 'choice' | 'inequality' | 'param' | 'equation' | 'matrix'
+  readonly shape: 'vector' | 'point' | 'number' | 'solutions' | 'choice' | 'inequality' | 'param' | 'equation' | 'matrix' | 'term'
   readonly label: string
   readonly count: number
   readonly options?: readonly string[]
