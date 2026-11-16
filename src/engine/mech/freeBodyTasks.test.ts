@@ -394,13 +394,48 @@ describe('Freischneiden Stufe 3: Welcher Pfeil ist falsch?', () => {
     }
   })
 
+  it('der falsche Pfeil liegt nie längs des Teils (mitten auf dem Teil wäre er nicht zu sehen)', () => {
+    for (const t of S3) {
+      const step = t.steps.find((s) => s.id === 'pfeil')!
+      const fig = step.statics as PlanarFigure
+      const name = step.choices.find((c) => c.correct)!.arrow
+      const arrows = [...(fig.reactions ?? []).filter((r) => r.label === name && r.kind !== 'm').map((r) => ({ at: r.at, theta: thetaOf(r) })), ...fig.loads.flatMap((l) => (l.kind === 'force' && l.label === name ? [{ at: l.at, theta: l.theta }] : []))]
+      for (const a of arrows)
+        for (const m of fig.members) {
+          const len = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y)
+          const k = ((a.at.x - m.a.x) * (m.b.x - m.a.x) + (a.at.y - m.a.y) * (m.b.y - m.a.y)) / (len * len)
+          const off = Math.abs((m.b.x - m.a.x) * (a.at.y - m.a.y) - (m.b.y - m.a.y) * (a.at.x - m.a.x)) / len
+          if (off > 1e-6 || k < 1e-6 || k > 1 - 1e-6) continue
+          const gap = angleGap(a.theta, deg(m.b.x - m.a.x, m.b.y - m.a.y))
+          expect(Math.min(gap, 180 - gap), formatTaskNumber(t.ref)).toBeGreaterThan(1)
+        }
+    }
+  })
+
+  it('der Anschluss mit dem falschen Pfeil gehört zu einem Baustein der Aufgabe (ein Festlager zu „Lager“)', () => {
+    const blockOfKind: Record<string, string> = { fest: 'lagerarten', los: 'lagerarten', einspannung: 'lagerarten', pendel: 'lagerarten', seil: 'seilefedern', feder: 'seilefedern', rolle: 'seilefedern', kontakt: 'kontakt', kante: 'kontakt' }
+    for (const t of S3) expect(t.blocks, formatTaskNumber(t.ref)).toContain(blockOfKind[t.scene.special.kind])
+  })
+
+  it('„stimmt“-Texte nennen die Richtung des Pfeils richtig (nach oben, waagrecht)', () => {
+    for (const t of S3) {
+      const step = t.steps.find((s) => s.id === 'pfeil')!
+      for (const c of step.choices.filter((x) => !x.correct)) {
+        const r = (t.resultStatics.reactions ?? []).find((x) => x.label === c.arrow)
+        if (c.whyWrong!.detailed.includes('also nach oben')) expect(r && angleGap(thetaOf(r), 90), formatTaskNumber(t.ref)).toBeLessThan(0.01)
+        if (c.whyWrong!.detailed.includes('also waagrecht')) expect(r && Math.min(angleGap(thetaOf(r), 0), angleGap(thetaOf(r), 180)), formatTaskNumber(t.ref)).toBeLessThan(0.01)
+      }
+    }
+  })
+
   it('Bausteine passen zur Szene; jeder typische Fehler mit einem falschen Pfeil kommt vor', () => {
     const rules = new Set<string>()
     for (const t of S3) {
       const id = formatTaskNumber(t.ref)
       const kinds = new Set([...t.scene.joints.map((j) => (j.kind === 'los' && j.tilt > 0 ? 'losschraeg' : j.kind)), ...(t.scene.rope ? ['rolle'] : [])])
       const has: Record<string, boolean> = {
-        lagerarten: ['losschraeg', 'pendel', 'einspannung', 'los'].some((k) => kinds.has(k)),
+        // ein Festlager zählt nur, wenn an ihm der falsche Pfeil ist
+        lagerarten: ['losschraeg', 'pendel', 'einspannung', 'los'].some((k) => kinds.has(k)) || t.scene.special.kind === 'fest',
         seilefedern: ['seil', 'feder', 'rolle'].some((k) => kinds.has(k)),
         kontakt: ['kontakt', 'kante'].some((k) => kinds.has(k)),
       }

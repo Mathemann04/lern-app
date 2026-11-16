@@ -218,8 +218,9 @@ function spots(x1: number, x2: number, busy: readonly number[], gap = 0.5): numb
 }
 
 // Stufe 3 (Schritt 2b-1): first = Art der ersten Last (G beim schrägen Balken), busy = weitere belegte Stellen (Gewicht in der
-// Mitte), ups = Stellen mit einem Seil nach oben mitten auf dem Teil (dort keine Last); ohne Angaben wie in Schritt 2a
-type LoadExtras = { readonly first?: string; readonly busy?: readonly Pt[]; readonly ups?: readonly number[] }
+// Mitte), ups = Stellen mit einem Seil nach oben mitten auf dem Teil (dort keine Last), wide = schräge Kräfte mit 1,5 m
+// Abstand zu anderen Lasten (ihr Pfeil reicht seitlich über die Nachbarn); ohne Angaben wie in Schritt 2a
+type LoadExtras = { readonly first?: string; readonly busy?: readonly Pt[]; readonly ups?: readonly number[]; readonly wide?: boolean }
 
 function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}): Built | null {
   const loads: PLoad[] = []
@@ -232,6 +233,9 @@ function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}):
   const vert = geo.members.find(([a, b]) => a.x === b.x && a.y !== b.y)
   const slope = geo.shape === 'schraeg' ? geo.members[0] : null
   const used: number[] = []
+  // Stellen schräger Kräfte (nur mit extras.wide beachtet)
+  const slants: number[] = []
+  const farFromSlants = (a: number, b: number) => !extras.wide || slants.every((x) => x <= a - 1.5 || x >= b + 1.5)
   for (let i = 0; i < count; i++) {
     const options: string[] = []
     if (horiz) options.push('F', 'Fs', 'M', 'q')
@@ -251,7 +255,7 @@ function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}):
       const clear = (a: number, b: number) => ropeXs.every((ropeX) => b <= ropeX - 1.25 || a >= ropeX + 1.25)
       if (kind === 'q') {
         const len = rng.pick([1.5, 2, 2.5, 3])
-        const starts = spots(x1, x2 - len, []).filter((s) => busy.every((b) => b <= s - 0.25 || b >= s + len + 0.25) && clear(s, s + len))
+        const starts = spots(x1, x2 - len, []).filter((s) => busy.every((b) => b <= s - 0.25 || b >= s + len + 0.25) && clear(s, s + len) && farFromSlants(s, s + len))
         if (starts.length === 0) return null
         const s = rng.pick(starts)
         const shape = rng.pick(['rect', 'rect', 'rise', 'fall'] as const)
@@ -261,10 +265,11 @@ function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}):
         continue
       }
       const corner = vert ? [vert[0].x] : []
-      const free = spots(x1, x2, [...busy, ...corner], kind === 'Fs' ? 1 : 0.75).filter((x) => clear(x, x))
+      const free = spots(x1, x2, [...busy, ...corner], kind === 'Fs' ? (extras.wide ? 1.5 : 1) : 0.75).filter((x) => clear(x, x) && farFromSlants(x, x))
       if (free.length === 0) return null
       const x = rng.pick(free)
       used.push(x)
+      if (kind === 'Fs') slants.push(x)
       // Lage auf dem Teil (Drittel), damit die Form sagt, wo die Last sitzt
       const third = `@${Math.round((3 * (x - x1)) / (x2 - x1))}`
       if (kind === 'M') {
@@ -477,20 +482,12 @@ function geo3Drei(rng: Rng, left: 'los' | 'auflage', right: 'losschraeg' | 'schr
   const L = rng.pick([4, 5, 6])
   const members = [[P(0, 0), P(L, 0)]] as const
   const a = specialJoint(rng, left, P(0, 0), 0, false, -1)
-  const xm = rng.pick(spots(1.5, L - 1.5, []))
-  const m = specialJoint(rng, mid, P(xm, 0), 180, true, rng.chance(0.5) ? 1 : -1)
+  // in der Mitte des Balkens, schräg zum ferneren Ende hin (sonst läge das andere Ende der Stütze unter dem Lager am Rand)
+  const xm = rng.pick(spots(2, L - 2, []))
+  const m = specialJoint(rng, mid, P(xm, 0), 180, true, xm < L / 2 ? 1 : xm > L / 2 ? -1 : rng.chance(0.5) ? 1 : -1)
   const b = specialJoint(rng, right, P(L, 0), 180, false, 1)
   const weight = rng.chance(0.4) && Math.abs(xm - L / 2) > 0.9 ? P(L / 2, 0) : null
   return { plan: 'drei', shape: 'balken', members, joints: [a.joint, m.joint, b.joint], special: 1, specials: [0, 1, 2], rope: null, tag: `${a.tag}${m.tag}${xm}${b.tag}`, weight, extra: [1, 2] }
-}
-
-// Einspannung am Ende eines Balkens, dazu ein Seil über eine Rolle
-function geo3Einspannung(rng: Rng): Geo3 {
-  const L = rng.pick([4, 5, 6])
-  const members = [[P(0, 0), P(L, 0)]] as const
-  const j = jointOf('einspannung', P(L, 0), axisDir(0), 180, false, { wall: 'right' })
-  const r = ropeAt(rng, P(rng.pick([1.5, 2, 2.5, 3].filter((c) => c <= L - 1.5)), 0), -1)
-  return { plan: 'einspannung-rolle', shape: 'balken', members, joints: [j], special: 0, specials: [0, -1], rope: r.joint, tag: `einspannung${r.tag}`, weight: null, extra: [1, 2] }
 }
 
 // schräger Balken mit Gewicht: Festlager am Boden, oben an einer glatten Wand oder auf einer Kante
@@ -501,7 +498,8 @@ function geo3Leiter(rng: Rng, kind: 'wand' | 'kante'): Geo3 {
 
 type Plan3 = { readonly weight: number; readonly make: (rng: Rng) => Geo3 }
 
-// Gestalten je Hauptbaustein; jede enthält einen Anschluss dieses Bausteins, manche einen zweiten Baustein
+// Gestalten je Hauptbaustein; jede enthält einen Anschluss dieses Bausteins, manche einen zweiten Baustein. Keine Einspannung:
+// Ihre typischen Fehler fehlen etwas (Moment, Kraft), es gäbe keinen falschen Pfeil zum Antippen
 const PLANS3: Readonly<Record<FreiBlock, readonly Plan3[]>> = {
   lagerarten: [
     { weight: 3, make: (rng) => geo3Fest(rng, rng.pick(['losschraeg', 'pendel'] as const), false, rng.chance(0.35)) },
@@ -509,7 +507,6 @@ const PLANS3: Readonly<Record<FreiBlock, readonly Plan3[]>> = {
     { weight: 2, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'pendel') },
     { weight: 1, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'seil') },
     { weight: 1, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'pendel') },
-    { weight: 2, make: geo3Einspannung },
   ],
   seilefedern: [
     { weight: 3, make: (rng) => geo3Fest(rng, 'seil', true, false) },
@@ -518,7 +515,6 @@ const PLANS3: Readonly<Record<FreiBlock, readonly Plan3[]>> = {
     { weight: 2, make: (rng) => geo3Fest(rng, rng.pick(['losschraeg', 'pendel'] as const), true, rng.chance(0.3)) },
     { weight: 2, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'seil') },
     { weight: 1, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'seil') },
-    { weight: 1, make: geo3Einspannung },
     { weight: 1, make: (rng) => geo3Fest(rng, 'schraeg', true, false) },
   ],
   kontakt: [
@@ -545,9 +541,22 @@ function blocksOf(joints: readonly Joint[], specials: readonly number[]): FreiBl
   return FREI_BLOCK_IDS.filter((b) => set.has(b))
 }
 
+// Läge der Pfeil an einem Punkt mitten auf einem Teil längs dieses Teils? Im Bild läge er auf dem Teil (nicht zu sehen und
+// nicht anzutippen), darum ist er nie der falsche
+function alongPart(members: readonly (readonly [Pt, Pt])[], j: Joint, a: FArrow): boolean {
+  if (a.kind !== 'force' || !j.inner) return false
+  return members.some(([p, q]) => {
+    const len = Math.hypot(q.x - p.x, q.y - p.y)
+    const cross = ((q.x - p.x) * (j.at.y - p.y) - (q.y - p.y) * (j.at.x - p.x)) / len
+    if (Math.abs(cross) > 1e-6) return false
+    const u = unit(a.theta)
+    return Math.abs((u.x * (q.y - p.y) - u.y * (q.x - p.x)) / len) < 1e-6
+  })
+}
+
 export function makeScene3(rng: Rng, main: FreiBlock): FreiScene | null {
   const geo0 = weighted(rng, PLANS3[main]).make(rng)
-  const blocks = blocksOf(geo0.joints, geo0.specials)
+  const sceneBlocks = blocksOf(geo0.joints, geo0.specials)
   for (let tries = 0; tries < 25; tries++) {
     const count = rng.int(geo0.extra[0], geo0.extra[1])
     // Gewicht des Teils: beim schrägen Balken die erste Last, beim waagrechten in der Mitte (dort sonst keine Last)
@@ -557,7 +566,7 @@ export function makeScene3(rng: Rng, main: FreiBlock): FreiScene | null {
       ...(geo0.rope?.anchor ? [geo0.rope.anchor.x] : []),
     ]
     const own: PLoad[] = geo0.weight ? [{ kind: 'force', name: 'G', at: geo0.weight, magnitude: rng.pick([2, 3, 4]), dir: axisDir(270) }] : []
-    const built0 = buildLoads(rng, geo0, geo0.plan === 'leiter' ? count + 1 : count, { first: geo0.plan === 'leiter' ? 'G' : undefined, busy: geo0.weight ? [geo0.weight] : [], ups })
+    const built0 = buildLoads(rng, geo0, geo0.plan === 'leiter' ? count + 1 : count, { first: geo0.plan === 'leiter' ? 'G' : undefined, busy: geo0.weight ? [geo0.weight] : [], ups, wide: true })
     if (!built0) continue
     const withOwn: Built = { loads: [...own, ...built0.loads], codes: [...(own.length > 0 ? ['G'] : []), ...built0.codes] }
     const flip = rng.chance(0.5)
@@ -569,14 +578,22 @@ export function makeScene3(rng: Rng, main: FreiBlock): FreiScene | null {
     const rope = geo.rope ? { ...geo.rope, name: names[joints.length] } : null
     const loads = nameLoads(built.loads)
     if (!validModel(geo.members, joints, loads)) continue
-    // der falsche Pfeil: meist an einem besonderen Anschluss, manchmal am Festlager (Moment)
+    // der falsche Pfeil: meist an einem besonderen Anschluss, manchmal am Festlager (Moment); nie längs des Teils
     const at = (i: number) => (i < 0 ? rope! : joints[i])
-    const cands = [...geo0.specials.map(at).flatMap((j) => singleSlips(j).map((slip) => ({ j, slip, weight: 3 }))), ...joints.filter((_, i) => !geo0.specials.includes(i)).flatMap((j) => singleSlips(j).map((slip) => ({ j, slip, weight: 1 })))]
+    const slipsAt = (j: Joint, weight: number) =>
+      singleSlips(j)
+        .filter((slip) => !alongPart(geo.members, j, slip.arrow))
+        .map((slip) => ({ j, slip, weight }))
+    // am Festlager nur, wenn die Aufgabe dadurch höchstens zwei Bausteine hat
+    const partners = sceneBlocks.length < 2 || sceneBlocks.includes('lagerarten') ? joints.filter((_, i) => !geo0.specials.includes(i)) : []
+    const cands = [...geo0.specials.map(at).flatMap((j) => slipsAt(j, 3)), ...partners.flatMap((j) => slipsAt(j, 1))]
     if (cands.length === 0) continue
     const pick = weighted(rng, cands)
     const sorted = [...joints].sort((p, q) => p.name.localeCompare(q.name))
     const special = pick.j
     const caseKind = caseOf(special)
+    // Ein Fehler am Festlager übt die Lager: Die Aufgabe gehört dann auch zum Baustein „Lager“
+    const blocks = FREI_BLOCK_IDS.filter((b) => sceneBlocks.includes(b) || b === BLOCK_OF[caseKind])
     const form = `tm-frei|3|${blocks.join('+')}|${geo0.plan}|${geo.tag}|${geo.shape}|${flip ? 's' : 'n'}|${[...built.codes].sort().join(',')}|${caseKind}:${pick.slip.variant.rule}`
     return { shape: geo.shape, members: geo.members, joints: sorted, rope, special, loads, caseKind, blocks, slip: pick.slip, form }
   }
@@ -855,7 +872,7 @@ function rightWhy(scene: FreiScene, label: string): Explanation {
         if (a.kind === 'moment') return say(`Die Einspannung in $${j.name}$ verhindert auch das Drehen, darum überträgt sie ein Moment.`, 'Die Einspannung hält auch gegen Drehen.')
         return say(
           `${j.kind === 'fest' ? 'Ein Festlager' : 'Eine Einspannung'} verhindert das Verschieben in jede Richtung, also auch ${a.theta === 0 ? 'waagrecht, selbst wenn keine waagrechte Last angreift' : 'senkrecht'}. Darum gehört $${label}$ in $${j.name}$ ins Bild.`,
-          'Es hält in jede Richtung.',
+          `${j.kind === 'fest' ? 'Das Festlager' : 'Die Einspannung'} hält in jede Richtung.`,
         )
       case 'los':
         return say(`Ein Loslager überträgt eine Kraft senkrecht zu seiner Gleitfläche.${j.tilt > 0 ? ' Die Gleitfläche ist geneigt, also auch die Kraft.' : ''}`, 'senkrecht zur Gleitfläche.')
@@ -904,7 +921,7 @@ function arrowStep(scene: FreiScene, slip: Slip): GuidedStep {
     question: 'Welcher Pfeil ist falsch?',
     choices,
     statics: figure,
-    hint: 'Vergleiche mit dem Bild der Aufgabe, Anschluss für Anschluss: Was überträgt er auf das Teil, und in welche Richtung? Lasten bleiben, wie sie gegeben sind.',
+    hint: 'Vergleiche mit dem Bild der Aufgabe, Anschluss für Anschluss: Was überträgt er auf das Teil, und in welche Richtung? Gegebene Kräfte und Momente bleiben, wie sie sind; ein durchgeschnittenes Seil zieht in seiner eigenen Richtung.',
     explanation: {
       detailed: `Falsch ist $${wrong}$ in $${j.name}$: ${rule.name}. ${ruleText(j, scene)}`,
       short: `Falsch: $${wrong}$ in $${j.name}$ (${rule.name}).`,

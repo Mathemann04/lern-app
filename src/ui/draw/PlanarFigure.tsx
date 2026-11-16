@@ -715,17 +715,18 @@ function spread(labels: Label[]) {
   }
 }
 
-// Flächen zum Antippen über dem Bild (unsichtbar): erst Ringe und Streckenlasten, darüber Pfeile, ganz oben die Namen
+// Flächen zum Antippen über dem Bild (unsichtbar): erst Ringe und Streckenlasten, darüber die Namen, ganz oben die Pfeile
+// selbst (ein Name, der auf einem anderen Pfeil steht, nimmt diesem sonst das Antippen weg)
 function TapAreas({ hits, onTap }: { hits: readonly Hit[]; onTap: (label: string) => void }) {
   const area = (h: Hit, part: 'ring' | 'rect' | 'd' | 'text', i: number) => {
     const common = { onClick: () => onTap(h.label), 'data-tap': h.label, style: { cursor: 'pointer' } } as const
     if (part === 'ring' && h.ring) return <circle key={`r${i}`} {...common} cx={r1(h.ring.c.x)} cy={r1(h.ring.c.y)} r={h.ring.r} fill="none" stroke="transparent" strokeWidth={22} pointerEvents="stroke" />
     if (part === 'rect' && h.rect) return <path key={`q${i}`} {...common} d={h.rect} fill="transparent" pointerEvents="fill" />
     if (part === 'd' && h.d) return <path key={`d${i}`} {...common} d={h.d} fill="none" stroke="transparent" strokeWidth={30} strokeLinecap="round" pointerEvents="stroke" />
-    if (part === 'text' && h.text) return <circle key={`t${i}`} {...common} cx={r1(h.text.x)} cy={r1(h.text.y)} r={15} fill="transparent" pointerEvents="fill" />
+    if (part === 'text' && h.text) return <circle key={`t${i}`} {...common} cx={r1(h.text.x)} cy={r1(h.text.y)} r={14} fill="transparent" pointerEvents="fill" />
     return null
   }
-  return <g data-taps="">{(['ring', 'rect', 'd', 'text'] as const).flatMap((part) => hits.map((h, i) => area(h, part, i)))}</g>
+  return <g data-taps="">{(['ring', 'rect', 'text', 'd'] as const).flatMap((part) => hits.map((h, i) => area(h, part, i)))}</g>
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
