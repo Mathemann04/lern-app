@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { simplify } from '../expr/display.ts'
 import { toLatex } from '../expr/print.ts'
-import { type Expr, E, PI, add, eq, exp, fn, ln, mul, mulDot, num, pow, root, sin, sqrt, tan, x, y } from '../expr/types.ts'
+import { type Expr, E, PI, add, cos, eq, exp, fn, ln, mul, mulDot, num, pow, root, sin, sqrt, tan, x, y } from '../expr/types.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import { LEVELS } from '../tasks/taskNumber.ts'
 import { type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck } from './answer.ts'
@@ -67,6 +67,13 @@ describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
     expect(verdict(task, '2\\sin x\\cos x+2x\\cos(x^2)').kind).toBe('correct')
     expect(errorOf(verdict(task, '4\\sin x\\cos x'))).toContain('abl-quadrat-im-argument')
     expect(errorOf(verdict(task, '4x\\cos(x^2)'))).toContain('notation-power-on-name')
+    // bei cos und cosh gibt „innere Ableitung eingesetzt“ denselben Wert; benannt wird die Falle
+    const cosTask = add(pow(cos(x), num(2)), cos(pow(x, num(2))))
+    const cosVerdict = verdict(cosTask, '-4\\sin x\\cos x')
+    expect(cosVerdict.kind === 'knownError' && cosVerdict.wrong.errorRule.id).toBe('abl-quadrat-im-argument')
+    const coshTask = add(pow(fn('cosh', x), num(2)), fn('cosh', pow(x, num(2))))
+    const coshVerdict = verdict(coshTask, '4\\sinh x\\cosh x')
+    expect(coshVerdict.kind === 'knownError' && coshVerdict.wrong.errorRule.id).toBe('abl-quadrat-im-argument')
   })
 })
 

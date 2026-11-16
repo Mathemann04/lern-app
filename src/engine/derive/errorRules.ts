@@ -668,6 +668,12 @@ export function wrongAnswers(expr: Expr, correct: Derivation = derive(expr), env
       if (!clearlyDifferentLists(correctValues, values)) continue
       const duplicate = kept.find((k) => !clearlyDifferentLists(k.values, values))
       if (duplicate) {
+        // Fallen der Klausur gehen vor (M13 Schritt 4a-2): Gibt ein abl-Fehler dieselben Werte wie ein allgemeiner (cos(x²) als
+        // cos² x gelesen ist −sin(2x) wie „innere Ableitung eingesetzt“), zählt die Falle mit ihrem Ergebnis und ihrer Erklärung
+        if (rule.id.startsWith('abl-') && !duplicate.errorRule.id.startsWith('abl-')) {
+          kept[kept.indexOf(duplicate)] = { errorRule: rule, node, derivation, result, alsoMatches: [duplicate.errorRule, ...duplicate.alsoMatches], values }
+          continue
+        }
         if (duplicate.errorRule.id !== rule.id) duplicate.alsoMatches.push(rule)
         continue
       }

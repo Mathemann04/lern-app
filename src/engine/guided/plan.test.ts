@@ -266,6 +266,9 @@ describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
       expect(plan.steps.map((st) => st.title)).toEqual(['Regel wählen', 'Ersten Faktor ableiten', 'Zweiten Faktor ableiten', 'Einsetzen'])
       const assemble = plan.steps[3]
       expect(assemble.question).not.toContain('\\pi')
+      // die Frage nennt nur die Regel, keine falsche Gleichung f'(x) = u'v + uv' (Befund der unabhängigen Prüfung)
+      expect(assemble.question).toContain("Was ist $f'(x)$?")
+      expect(assemble.question).not.toContain("$f'(x) =")
       expect(correctChoice(assemble).content).toContain('\\pi^{2}')
       expect(ids(assemble)).toContain('abl-konstanter-faktor-abgeleitet')
       const wrong = assemble.choices.find((c) => c.errorRuleId === 'abl-konstanter-faktor-abgeleitet')!
@@ -296,6 +299,18 @@ describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
     const pi = planForExpression(add(pow(x, PI), sin(x)), { level: 3, seed: 1 }).steps[1]
     expect(ids(pi).sort()).toEqual(['abl-potenz-wie-exponentialfunktion', 'power-exponent-not-multiplied', 'power-exponent-not-reduced'])
     for (const text of [...texts(step), ...texts(pi)]) expectRenderable(text, 'x^e')
+  })
+
+  it('cos² x neben cos(x²) und cosh: die Falle geht vor, wenn ein anderer Fehler denselben Wert gibt', () => {
+    // (cos² x)' = −sin(2x) wie „innere Ableitung eingesetzt“ bei cos(x²); gezeigt wird die Falle mit ihrer Erklärung
+    for (const name of ['cos', 'cosh'] as const) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const plan = planForExpression(add(pow(fn(name, x), num(2)), fn(name, pow(x, num(2)))), { level: 3, seed })
+        const misread = plan.steps[2].choices.find((c) => c.errorRuleId === 'abl-quadrat-im-argument')
+        expect(misread, `${name} ${seed}`).toBeDefined()
+        expect(misread!.whyWrong!.detailed).toContain('Schreibweise')
+      }
+    }
   })
 
   it('sin² x neben sin(x²): je die Verwechslung mit der anderen Schreibweise', () => {

@@ -349,7 +349,7 @@ export const CARDS: readonly Card[] = [
     rules: ['tan'],
     formulas: [RULES.tan.formula, "(\\tan x)' = 1 + \\tan^2 x"],
     memo: 'Die Ableitung ist $1$ geteilt durch den Kosinus im Quadrat, gleichwertig $1 + \\tan^2 x$.',
-    note: "Beides folgt aus $\\tan x = \\frac{\\sin x}{\\cos x}$ mit der Quotientenregel. Mit der Kettenregel gehört die Klammer dazu: $\\bigl(\\tan(3x)\\bigr)' = \\bigl(1 + \\tan^2(3x)\\bigr) \\cdot 3$. Beim Tangens hyperbolicus steht ein Minus: $(\\tanh x)' = 1 - \\tanh^2 x$.",
+    note: "Beides folgt aus $\\tan x = \\frac{\\sin x}{\\cos x}$ mit der Quotientenregel. Mit der Kettenregel gehört die Klammer dazu: $\\bigl(\\tan u\\bigr)' = \\bigl(1 + \\tan^2 u\\bigr) \\cdot u'$. Beim Tangens hyperbolicus steht ein Minus: $(\\tanh x)' = 1 - \\tanh^2 x$.",
     examples: [mul(num(3), tan(x)), tan(mul(num(2), x))],
     errors: ['tan-sin-cos-swapped', 'abl-tan-wie-tanh', 'abl-tan-klammer'],
   },

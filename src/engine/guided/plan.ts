@@ -181,7 +181,15 @@ function partSteps(root: Derivation, coarse: boolean): Array<(ctx: StepContext) 
       (ctx) => derivativeStep(du, { title: isQuotient ? 'Zähler ableiten' : 'Ersten Faktor ableiten', question: `${names} Was ist $u'$?`, name: "u'" }, ctx),
       (ctx) => derivativeStep(dv, { title: isQuotient ? 'Nenner ableiten' : 'Zweiten Faktor ableiten', question: `Was ist $v'$ für $v = ${v}$?`, name: "v'" }, ctx),
       (ctx) =>
-        assembleStep(root, 'Einsetzen', `Setze in die ${RULES[core.rule].name} ein: $f'(x) = ${toLatex(withFactors(factors, pattern))}$`, ctx),
+        assembleStep(
+          root,
+          'Einsetzen',
+          // Mit einem konstanten Faktor wie π² (Falle) nennt die Frage nur die Regel: f'(x) = u'v + uv' wäre ohne ihn falsch
+          allFactors.length > factors.length
+            ? `Setze in die ${RULES[core.rule].name} ${tex(`${isQuotient ? '\\left(\\frac{u}{v}\\right)' : '(u \\cdot v)'}' = ${toLatex(pattern)}`)} ein. Was ist $f'(x)$?`
+            : `Setze in die ${RULES[core.rule].name} ein: $f'(x) = ${toLatex(withFactors(factors, pattern))}$`,
+          ctx,
+        ),
     ]
   }
 
