@@ -2,7 +2,8 @@ import { type Page, expect, test } from '@playwright/test'
 
 // Technische Mechanik 1 (M11 Schritt 1a, 1b-1): Fach mit der Tätigkeit „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
-// Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss), Lernkarten mit Bild und Rechenweg
+// Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
+// Lernkarten mit Bild und Rechenweg
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -23,6 +24,25 @@ const answers = (page: Page) => page.getByRole('group', { name: 'Antworten' }).g
 const correctFeedback = (page: Page) => page.getByText('Richtig!', { exact: true })
 const wrongFeedback = (page: Page) => page.getByText('Nicht ganz. Versuch es noch einmal.')
 const estimateFeedback = (page: Page) => page.getByTestId('estimate-feedback')
+
+// „Typischen Fehler zeigen“ (Schritt 1b-2b): rote Lagerkräfte im Freikörperbild und die Erklärung darunter, wieder
+// ausblendbar
+async function showMistake(page: Page, context: string) {
+  const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+  const button = page.getByRole('button', { name: 'Typischen Fehler zeigen' })
+  await expect(result.locator('[data-bad]')).toHaveCount(0)
+  await button.click()
+  await expect(page.getByRole('button', { name: 'Fehler ausblenden' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(result).toHaveAttribute('data-mistake', 'on')
+  await expect(result.locator('[data-reaction][data-bad]').first()).toBeVisible()
+  const caption = page.getByTestId('mistake-caption')
+  await expect(caption).toContainText('Rot: Wer')
+  await expect(caption.locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, `${context}: Fehler gezeigt`)
+  await page.getByRole('button', { name: 'Fehler ausblenden' }).click()
+  await expect(caption).toHaveCount(0)
+  await expect(result.locator('[data-bad]')).toHaveCount(0)
+}
 
 async function solveWholeTask(page: Page) {
   for (let step = 0; step < 30; step++) {
@@ -83,6 +103,7 @@ for (const block of ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung
       await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
       if (level >= 2) await expect(page.getByTestId('estimate-result')).toHaveCount(1)
       await expectCleanPage(page, `${block}.${level} fertig`)
+      await showMistake(page, `${block}.${level}`)
     }
     expect(errors).toEqual([])
   })
@@ -111,6 +132,7 @@ for (const [block, seed] of [
     await expect(result).toBeVisible()
     await expect(result.locator('[data-reaction]')).toHaveCount(3)
     await expectCleanPage(page, `${block}.4-${seed} fertig`)
+    await showMistake(page, `${block}.4-${seed}`)
     expect(errors).toEqual([])
   })
 
@@ -173,6 +195,7 @@ test('Lagerkräfte frei, Stufe 2: typischer Fehler mit Folgefehler, Ziffern-Tipp
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Typischen Fehler zeigen' })).toBeVisible()
   // Lösungsweg ohne Schätzen bis zum Ergebnis
   await page.getByRole('button', { name: 'Lösungsweg ansehen' }).click()
   const path = page.getByRole('region', { name: 'Lösungsweg' })
@@ -209,6 +232,10 @@ test('Lernkarte „Momente am Winkel und am Rahmen“ zeigt ein Beispiel der Stu
   await expect(page.getByRole('heading', { name: 'Momente am Winkel und am Rahmen' })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-kind="planar"]').first()).toBeVisible()
   await expectCleanPage(page, 'Karte Rahmen')
+  // auch auf der Lernkarte: typischer Fehler im Freikörperbild
+  await page.getByRole('button', { name: 'Typischen Fehler zeigen' }).first().click()
+  await expect(page.getByTestId('mistake-caption').first()).toContainText('Rot: Wer')
+  await expectCleanPage(page, 'Karte Rahmen mit Fehler')
   expect(errors).toEqual([])
 })
 

@@ -79,6 +79,20 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   (Stufe 4, 4 %) → falsch; Stufen 1 bis 3 genau, typische Fehler dort auf 0,005 (gerundete Drittel), Stufe 4 1 % bzw.
   0,01, Winkel 0,3°. `answerDigits` für „Ziffern zeigen“ (`FreeTask.digits`). Tastatur `vector`. Tests:
   `mech/free.test.ts` (Werte gegen die Lösung, jeder Fehler erkannt, Folgefehler aus dem Gleichgewicht nachgerechnet).
+- „Typischen Fehler zeigen“ (Schritt 1b-2b): `mech/mistake.ts` (`StaticsMistake`: Regel, Art `moment` oder `ersatz`,
+  `values` = gesuchte Größe zuerst, dann die Lagerkräfte, die sich ändern, mit Zahlen und LaTeX; `load` = Nummer in
+  `figure.loads`; `probe` = Rest der Probe um den anderen Punkt; `caption`), nur an `resultStatics.mistake`. Gebaut in
+  `lagerMistake` (lagerTasks.ts, genau) bzw. `frameMistake` (frameTasks.ts) aus den falschen Gleichungen von
+  `wrongEquations`, die dafür `how` (Nebensatz nach „Wer“) und `load` tragen (ohne den Zufall zu ändern), oder aus
+  `ersatzMistakes`/`frameErsatz` (Streckenlast durch eine Einzelkraft ersetzt, neu gelöst). Wahl mit eigenem Zufall
+  `mistakeRng` (`tm-fehlerbild:Stufe:Nummer`), `pickMistake`: mit Streckenlast halb und halb. Fehler am Modell einer Kraft
+  (nicht zerlegt, Anteile vertauscht, Lagerkraft senkrecht, Seil) und Drehsinn heißen „in $\sum M^{(A)} = 0$ …“, weil nur
+  diese Gleichung falsch ist; bei zwei Gliedern derselben Kraft nennt der Text den Anteil (`comp` auch an Gliedern der
+  Unbekannten). Oberfläche: `StaticsFigure` mit Knopf „Typischen Fehler zeigen“/„Fehler ausblenden“ (`aria-pressed`, Zustand
+  je Bild), `Highlight` (in PlanarFigure.tsx) färbt Lagerkräfte nach Namen und die Last rot (`--vec-bad`, `data-bad`, Bild
+  `data-mistake="on"`), Erklärung `data-testid="mistake-caption"`. Tests: `mech/mistake.test.ts` (jeder falsche Wert aus der
+  Beschreibung des Fehlers neu gerechnet, mit dem Wortlaut der Erklärung; Folgewerte und Probe mit eigenen Summen,
+  Ersatzkraft mit eigener Cramerscher Regel, Streckenlast mit Simpsonregel; Abwechslung).
 - Tests: `mech/lagerTasks.test.ts` (Gleichgewicht mit Kommazahlen um vier Punkte, Streckenlast numerisch integriert,
   Gleichungen und Werte der Antworten nachgerechnet, falsche nie gleich, Schritte je Stufe, jeder Fehler kommt vor und
   steht auf einer Karte, Bilder, Ziehen, Abwechslung je Stufe und Baustein), Browser-Test `e2e/mechanik.spec.ts`.

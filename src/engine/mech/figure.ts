@@ -1,4 +1,5 @@
 import { ratToNumber } from '../rational.ts'
+import type { StaticsMistake } from './mistake.ts'
 import { type Beam, type Reactions, lineResultant, unknownNames } from './model.ts'
 import type { PlanarFigure } from './planarFigure.ts'
 
@@ -29,6 +30,8 @@ export type BeamFigure = {
   // Stellen der Maßkette (aufsteigend), Abstände in m
   readonly dims: readonly number[]
   readonly reactions?: readonly FigureReaction[]
+  // nur im Freikörperbild: typischer Fehler zum Einblenden (Schritt 1b-2b, mistake.ts)
+  readonly mistake?: StaticsMistake
 }
 
 const n = ratToNumber

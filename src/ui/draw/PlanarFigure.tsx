@@ -3,11 +3,16 @@ import type { FigAngle, PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport 
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
 
+// Was mit eingeblendetem typischem Fehler rot wird: Lagerkräfte (nach Namen) und eine Last (Nummer in figure.loads);
+// gilt auch für den Balken in StaticsFigure.tsx
+export type Highlight = { readonly names: ReadonlySet<string>; readonly load?: number } | null
+
 // Ebenes Tragwerk als Bild (M11 Schritt 1b-1, docs/PLAN-M11.md „Bilder“): Balken, Winkel und Rahmen, Lager wie im Skript
 // (Festlager direkt auf der Schraffur, Loslager mit Strich und Spalt, auch schräg, Einspannung als Wand, Pendelstütze mit
 // zwei Gelenken, Seil an einer Decke, Seil über eine feste Rolle mit Gewicht), Lasten mit Winkeln, Maßketten waagrecht und
 // senkrecht, Achsenkreuz mit Drehsinn. Im Freikörperbild (figure.reactions) stehen statt der Lager die Lagerkräfte, blau.
-// Der Ausschnitt (viewBox) wächst mit dem Inhalt; Namen als KaTeX darüber wie in StaticsFigure.tsx.
+// Der Ausschnitt (viewBox) wächst mit dem Inhalt; Namen als KaTeX darüber wie in StaticsFigure.tsx. Mit eingeblendetem
+// typischem Fehler (bad, Schritt 1b-2b) sind die betroffenen Lagerkräfte und die Last, bei der er passiert, rot.
 
 const C = {
   beam: 'var(--color-zinc-800)',
@@ -17,6 +22,7 @@ const C = {
   muted: 'var(--color-zinc-500)',
   surface: 'var(--color-surface)',
   unknown: 'var(--vec-a)',
+  bad: 'var(--vec-bad)',
 }
 
 const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
@@ -25,7 +31,7 @@ const ARROW = 44
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 type V = { readonly x: number; readonly y: number }
-type Label = { x: number; y: number; readonly tex: string; readonly kind: 'load' | 'unknown' | 'small' | 'point' }
+type Label = { x: number; y: number; readonly tex: string; readonly kind: 'load' | 'unknown' | 'small' | 'point'; readonly bad?: boolean }
 
 const add = (a: V, b: V, k = 1): V => ({ x: a.x + b.x * k, y: a.y + b.y * k })
 // Richtung θ (Grad, gegen den Uhrzeigersinn) im Bild: y zeigt nach unten
@@ -265,7 +271,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
 // Kraftpfeil an p mit Richtung theta: Kräfte nach unten enden am Tragwerk (drücken), nach oben beginnen sie dort (ziehen);
 // waagrechte zeigen von außen auf das Tragwerk. Läge das freie Ende im Tragwerk, wird der Pfeil auf die andere Seite gelegt.
 // Ein schräger Pfeil ist länger; sein Winkel steht an der gestrichelten Verlängerung über das freie Ende hinaus.
-function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string, kind: Label['kind'], angle: FigAngle | null): ReactNode {
+function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string, kind: Label['kind'], angle: FigAngle | null, bad = false): ReactNode {
   const u = dirOf(theta)
   const len = angle ? 52 : ARROW
   let push: boolean
@@ -286,8 +292,8 @@ function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string
     const ref = helperOf(away, angle)
     const n1 = { x: -away.y, y: away.x }
     const n = n1.x * ref.x + n1.y * ref.y <= 0 ? n1 : { x: away.y, y: -away.x }
-    c.labels.push({ ...add(add(far, away, 6), n, 12), tex: labelTex, kind })
-  } else c.labels.push({ ...add(far, away, 12), tex: labelTex, kind })
+    c.labels.push({ ...add(add(far, away, 6), n, 12), tex: labelTex, kind, bad })
+  } else c.labels.push({ ...add(far, away, 12), tex: labelTex, kind, bad })
   return (
     <g>
       <Arrow from={tail} to={tip} color={color} />
@@ -296,19 +302,27 @@ function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string
   )
 }
 
-function load(l: PlanarLoad, c: Ctx): ReactNode {
-  if (l.kind === 'force') return <g data-load="force">{forceArrow(c.X(l.at), l.theta, c, C.load, l.label, 'load', l.angle)}</g>
+// bad: Bei dieser Last passiert der eingeblendete typische Fehler (rot)
+function load(l: PlanarLoad, c: Ctx, bad = false): ReactNode {
+  const mark = bad ? 'true' : undefined
+  if (l.kind === 'force')
+    return (
+      <g data-load="force" data-bad={mark}>
+        {forceArrow(c.X(l.at), l.theta, c, bad ? C.bad : C.load, l.label, 'load', l.angle, bad)}
+      </g>
+    )
   if (l.kind === 'moment') {
     const p = c.X(l.at)
     c.box.add(p, 20)
-    c.labels.push({ x: p.x + 21, y: p.y - 17, tex: l.label, kind: 'load' })
+    c.labels.push({ x: p.x + 21, y: p.y - 17, tex: l.label, kind: 'load', bad })
     return (
-      <g data-load="moment">
-        <MomentArc c={p} rad={14} ccw={l.ccw} color={C.load} />
+      <g data-load="moment" data-bad={mark}>
+        <MomentArc c={p} rad={14} ccw={l.ccw} color={bad ? C.bad : C.load} />
       </g>
     )
   }
   if (l.kind === 'line') {
+    const lineColor = bad ? C.bad : C.line
     const a = c.X({ x: l.x1, y: l.y })
     const b = c.X({ x: l.x2, y: l.y })
     const top = a.y - HALF
@@ -321,14 +335,14 @@ function load(l: PlanarLoad, c: Ctx): ReactNode {
       const x = a.x + ((b.x - a.x) * i) / n
       const y = topAt(x)
       if (top - y < 7) continue
-      arrows.push(<Arrow key={i} from={{ x, y }} to={{ x, y: top }} color={C.line} head={5.5} width={1.2} />)
+      arrows.push(<Arrow key={i} from={{ x, y }} to={{ x, y: top }} color={lineColor} head={5.5} width={1.2} />)
     }
     c.box.add({ x: a.x, y: top - h - 18 })
-    c.labels.push({ x: l.q1 === l.q2 ? (a.x + b.x) / 2 : l.q1 > l.q2 ? a.x : b.x, y: top - h - 9, tex: l.label, kind: 'load' })
+    c.labels.push({ x: l.q1 === l.q2 ? (a.x + b.x) / 2 : l.q1 > l.q2 ? a.x : b.x, y: top - h - 9, tex: l.label, kind: 'load', bad })
     return (
-      <g data-load="line">
-        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(b.x)} ${r1(topAt(b.x))}`} stroke={C.line} strokeWidth={1.6} />
-        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(a.x)} ${r1(top)}M${r1(b.x)} ${r1(topAt(b.x))}L${r1(b.x)} ${r1(top)}`} stroke={C.line} strokeWidth={1} />
+      <g data-load="line" data-bad={mark}>
+        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(b.x)} ${r1(topAt(b.x))}`} stroke={lineColor} strokeWidth={1.6} />
+        <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(a.x)} ${r1(top)}M${r1(b.x)} ${r1(topAt(b.x))}L${r1(b.x)} ${r1(top)}`} stroke={lineColor} strokeWidth={1} />
         {arrows}
       </g>
     )
@@ -365,14 +379,17 @@ function load(l: PlanarLoad, c: Ctx): ReactNode {
   )
 }
 
-function reaction(re: PlanarReaction, c: Ctx): ReactNode {
+// bad: Diese Lagerkraft käme mit dem eingeblendeten typischen Fehler anders heraus (rot)
+function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
   const p = c.X(re.at)
+  const color = bad ? C.bad : C.unknown
+  const mark = bad ? 'true' : undefined
   if (re.kind === 'm') {
     c.box.add(p, 22)
-    c.labels.push({ x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown' })
+    c.labels.push({ x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown', bad })
     return (
-      <g data-reaction="m">
-        <MomentArc c={p} rad={17} ccw color={C.unknown} />
+      <g data-reaction="m" data-bad={mark}>
+        <MomentArc c={p} rad={17} ccw color={color} />
       </g>
     )
   }
@@ -382,10 +399,10 @@ function reaction(re: PlanarReaction, c: Ctx): ReactNode {
     const [a, b] = atRight ? [p.x + HALF, p.x + 38] : [p.x - 38, p.x - HALF]
     c.box.add({ x: a, y: p.y })
     c.box.add({ x: b, y: p.y })
-    c.labels.push({ x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown' })
+    c.labels.push({ x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown', bad })
     return (
-      <g data-reaction="x">
-        <Arrow from={{ x: a, y: p.y }} to={{ x: b, y: p.y }} color={C.unknown} />
+      <g data-reaction="x" data-bad={mark}>
+        <Arrow from={{ x: a, y: p.y }} to={{ x: b, y: p.y }} color={color} />
       </g>
     )
   }
@@ -394,10 +411,10 @@ function reaction(re: PlanarReaction, c: Ctx): ReactNode {
     const to = { x: p.x, y: p.y + HALF }
     c.box.add(from)
     const left = p.x > c.center.x
-    c.labels.push({ x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown' })
+    c.labels.push({ x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown', bad })
     return (
-      <g data-reaction="y">
-        <Arrow from={from} to={to} color={C.unknown} />
+      <g data-reaction="y" data-bad={mark}>
+        <Arrow from={from} to={to} color={color} />
       </g>
     )
   }
@@ -407,10 +424,10 @@ function reaction(re: PlanarReaction, c: Ctx): ReactNode {
   const away = re.kind === 'push' ? { x: -u.x, y: -u.y } : u
   c.box.add(from)
   c.box.add(to)
-  c.labels.push({ ...add(far, away, 12), tex: re.label, kind: 'unknown' })
+  c.labels.push({ ...add(far, away, 12), tex: re.label, kind: 'unknown', bad })
   return (
-    <g data-reaction={re.kind}>
-      <Arrow from={from} to={to} color={C.unknown} />
+    <g data-reaction={re.kind} data-bad={mark}>
+      <Arrow from={from} to={to} color={color} />
       {re.angle && angleMark(far, away, re.angle, c.box, c.labels, true)}
     </g>
   )
@@ -505,7 +522,7 @@ function spread(labels: Label[]) {
   }
 }
 
-export function PlanarStatics({ figure, label }: { figure: PlanarFigure; label?: string }) {
+export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFigure; label?: string; bad?: Highlight }) {
   // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
   const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
   for (const s of figure.supports) if (s.kind === 'pendel' || s.kind === 'seil') pts.push(s.anchor)
@@ -530,8 +547,8 @@ export function PlanarStatics({ figure, label }: { figure: PlanarFigure; label?:
     box.add(X(m.b), HALF)
   }
   const supports = figure.supports.map((sup, i) => <g key={`s${i}`}>{support(sup, c)}</g>)
-  const loads = figure.loads.map((l, i) => <g key={`l${i}`}>{load(l, c)}</g>)
-  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction(re, c)}</g>)
+  const loads = figure.loads.map((l, i) => <g key={`l${i}`}>{load(l, c, bad?.load === i)}</g>)
+  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction(re, c, bad?.names.has(re.label) ?? false)}</g>)
   // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
   for (const p of figure.points) {
     const q = X(p.at)
@@ -594,7 +611,7 @@ export function PlanarStatics({ figure, label }: { figure: PlanarFigure; label?:
   const pad = 6
   const vb = { x: box.x1 - pad, y: box.y1 - pad, w: box.x2 - box.x1 + 2 * pad, h: box.y2 - box.y1 + 2 * pad }
   return (
-    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" data-kind="planar" aria-label={label ?? 'Bild des Tragwerks'}>
+    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" data-kind="planar" data-mistake={bad ? 'on' : undefined} aria-label={label ?? 'Bild des Tragwerks'}>
       <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
         {figure.members.map((m, i) => {
           const a = X(m.a)
@@ -626,7 +643,7 @@ export function PlanarStatics({ figure, label }: { figure: PlanarFigure; label?:
             left: `${((l.x - vb.x) / vb.w) * 100}%`,
             top: `${((l.y - vb.y) / vb.h) * 100}%`,
             transform: 'translate(-50%,-50%)',
-            color: l.kind === 'unknown' ? C.unknown : l.kind === 'small' ? C.muted : C.load,
+            color: l.bad ? C.bad : l.kind === 'unknown' ? C.unknown : l.kind === 'small' ? C.muted : C.load,
           }}
         >
           <Formula tex={l.tex} />

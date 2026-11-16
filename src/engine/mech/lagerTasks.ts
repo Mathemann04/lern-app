@@ -6,6 +6,7 @@ import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
 import { type BeamFigure, beamFigure } from './figure.ts'
 import { type MechAnswer, type MechFollow, UNIT_KN, UNIT_KNM, freeWrongs } from './free.ts'
+import { type MistakeValue, type StaticsMistake, mistakeCaption, mistakeRng, pickMistake } from './mistake.ts'
 import {
   type Beam,
   type ForceLoad,
@@ -21,6 +22,7 @@ import {
   kNm,
   lineResultant,
   meter,
+  momentAbout,
   numTex,
   solve,
   unknownNames,
@@ -271,7 +273,9 @@ const T = String.raw
 const choice = (id: string, content: string, correct: boolean, rule?: string, why?: Explanation): Choice =>
   rule ? { id, content, correct, errorRuleId: rule, whyWrong: why ?? mechErrorRule(rule).why } : { id, content, correct }
 
-type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: Rational }
+// how: was falsch gemacht wurde, als Nebensatz nach „Wer“ (Erklärung von „Typischen Fehler zeigen“, Schritt 1b-2b);
+// load: Nummer der Last in beam.loads, bei der der Fehler passiert
+type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: Rational; readonly how?: string; readonly load?: number }
 
 // richtige Antwort und bis zu drei falsche, ohne doppelte; null, wenn weniger als drei Antworten zusammenkommen
 function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: Rational, max = 3): Choice[] | null {
@@ -347,15 +351,24 @@ function whichStep(beam: Beam, eq: MomentEq, rng: Rng): GuidedStep | null {
   }
 }
 
-// falsche Gleichungen aus typischen Fehlern
+// Wie eine Last in der Erklärung heißt: „von $F_2$“ bzw. „der Streckenlast“, und als Satzgegenstand
+function loadWords(l: Load): { readonly of: string; readonly subject: string } {
+  if (l.kind !== 'line') return { of: T`von $${l.name}$`, subject: T`$${l.name}$` }
+  const word = l.shape === 'rect' ? 'Streckenlast' : 'Dreieckslast'
+  return { of: `der ${word}`, subject: `die Ersatzkraft der ${word}` }
+}
+
+// falsche Gleichungen aus typischen Fehlern (mit how und load für „Typischen Fehler zeigen“; der Zufall bleibt derselbe)
 function wrongEquations(beam: Beam, eq: MomentEq, rng: Rng): Wrong[] {
   const s = beam.supports
   const xp = eq.about.x
   const xOther = eq.other.x
+  const p = eq.about.name
   const out: Wrong[] = []
-  const add = (terms: readonly Term[], rule: string) => {
+  const add = (terms: readonly Term[], rule: string, how?: string, source?: Load) => {
     if (eqTex(terms) === eqTex(eq.terms)) return
-    out.push({ content: `$${eqTex(terms)}$`, rule, value: solveEq(terms) ?? undefined })
+    const load = source ? beam.loads.indexOf(source) : -1
+    out.push({ content: `$${eqTex(terms)}$`, rule, value: solveEq(terms) ?? undefined, ...(how ? { how } : {}), ...(load >= 0 ? { load } : {}) })
   }
   const replace = (i: number, t: Term) => eq.terms.map((x, j) => (j === i ? t : x))
   const loadIdx = eq.terms.map((_, i) => i).filter((i) => eq.sources[i] !== null)
@@ -368,8 +381,10 @@ function wrongEquations(beam: Beam, eq: MomentEq, rng: Rng): Wrong[] {
   if (flipPool.length > 0) {
     const i = rng.pick(flipPool)
     const t = eq.terms[i]
-    if (t.kind === 'product') add(replace(i, { ...t, sign: (t.sign * -1) as 1 | -1 }), 'tm-drehsinn')
-    else if (t.kind === 'value') add(replace(i, { ...t, value: ratNeg(t.value) }), 'tm-drehsinn')
+    const l = eq.sources[i]!
+    const how = T`in $\sum M^{(${p})} = 0$ den Drehsinn ${loadWords(l).of} vertauscht`
+    if (t.kind === 'product') add(replace(i, { ...t, sign: (t.sign * -1) as 1 | -1 }), 'tm-drehsinn', how, l)
+    else if (t.kind === 'value') add(replace(i, { ...t, value: ratNeg(t.value) }), 'tm-drehsinn', how, l)
   }
   // Hebelarm zum anderen Punkt bzw. die ganze Balkenlänge
   for (const i of rng.shuffle(loadIdx)) {
@@ -377,29 +392,37 @@ function wrongEquations(beam: Beam, eq: MomentEq, rng: Rng): Wrong[] {
     const l = eq.sources[i]!
     if (t.kind !== 'product' || l.kind === 'moment') continue
     const a = actionOf(l)
-    const candidates = [ratAbs(ratSub(a.x, xOther)), beam.length].filter((w) => !isZero(w) && !ratEq(w, t.a))
+    const toOther = ratAbs(ratSub(a.x, xOther))
+    const candidates = [toOther, beam.length].filter((w) => !isZero(w) && !ratEq(w, t.a))
     if (candidates.length === 0) continue
-    add(replace(i, { ...t, a: candidates[0] }), 'tm-hebelarm')
+    const words = loadWords(l)
+    const how = ratEq(candidates[0], toOther)
+      ? T`den Hebelarm ${words.of} von ${eq.other.name} aus misst statt von ${p}`
+      : T`für ${words.subject} die ganze Balkenlänge als Hebelarm nimmt`
+    add(replace(i, { ...t, a: candidates[0] }), 'tm-hebelarm', how, l)
     break
   }
   // Kraft ohne Hebelarm (nur, wo der Hebelarm nicht 1 ist)
   for (const i of rng.shuffle(loadIdx)) {
     const t = eq.terms[i]
     if (t.kind !== 'product' || ratEq(t.a, r(1))) continue
-    add(replace(i, { kind: 'value', value: ratMul(t.b, r(t.sign)) }), 'tm-ohne-hebelarm')
+    const l = eq.sources[i]!
+    add(replace(i, { kind: 'value', value: ratMul(t.b, r(t.sign)) }), 'tm-ohne-hebelarm', T`${loadWords(l).subject} ohne Hebelarm in die Momentensumme nimmt`, l)
     break
   }
   // Unbekannte mit falschem Hebelarm (Kragarm: Balkenlänge statt Lagerabstand)
   if (s.kind === 'festlos' && !ratEq(ratAbs(eq.unknown.coef), beam.length)) {
-    add(replace(0, { ...eq.unknown, coef: ratMul(beam.length, r(ratSign(eq.unknown.coef))) }), 'tm-hebelarm')
+    add(replace(0, { ...eq.unknown, coef: ratMul(beam.length, r(ratSign(eq.unknown.coef))) }), 'tm-hebelarm', T`für $${eq.unknown.name}$ die ganze Balkenlänge als Hebelarm nimmt statt des Abstands der Lager`)
   }
   // schräge Kraft nicht zerlegt bzw. Anteile vertauscht
   for (const i of loadIdx) {
     const t = eq.terms[i]
     const l = eq.sources[i]!
     if (t.kind !== 'product' || l.kind !== 'force' || !l.slope) continue
-    add(replace(i, { ...t, b: l.slope.magnitude }), 'tm-nicht-zerlegt')
-    if (!ratEq(ratAbs(l.fx), t.b)) add(replace(i, { ...t, b: ratAbs(l.fx) }), 'tm-komponenten-vertauscht')
+    // nur in der Momentengleichung (die Werte sind mit richtigen Kräftegleichungen weitergerechnet; wer überall so rechnet,
+    // bekäme andere Werte, und die Probe ginge auf: Befund der unabhängigen Prüfung vom 16.11.2026)
+    add(replace(i, { ...t, b: l.slope.magnitude }), 'tm-nicht-zerlegt', T`in $\sum M^{(${p})} = 0$ die schräge Kraft $${l.name}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, l)
+    if (!ratEq(ratAbs(l.fx), t.b)) add(replace(i, { ...t, b: ratAbs(l.fx) }), 'tm-komponenten-vertauscht', T`in $\sum M^{(${p})} = 0$ bei $${l.name}$ den waagrechten Anteil statt des senkrechten ansetzt`, l)
   }
   // Einzelmoment mit Abstand malgenommen
   for (const i of loadIdx) {
@@ -407,7 +430,7 @@ function wrongEquations(beam: Beam, eq: MomentEq, rng: Rng): Wrong[] {
     if (l.kind !== 'moment') continue
     const d = ratAbs(ratSub(l.x, xp))
     if (isZero(d) || ratEq(d, r(1))) continue
-    add(replace(i, { kind: 'product', sign: ratSign(l.m) < 0 ? -1 : 1, a: d, b: ratAbs(l.m) }), 'tm-moment-mal-abstand')
+    add(replace(i, { kind: 'product', sign: ratSign(l.m) < 0 ? -1 : 1, a: d, b: ratAbs(l.m) }), 'tm-moment-mal-abstand', T`das Einzelmoment $${l.name}$ mit seinem Abstand zu ${p} malnimmt`, l)
   }
   // Einspannung ohne Moment
   if (s.kind === 'einspannung' && loadIdx.length > 0) add(eq.terms.slice(1), 'tm-einspannung-ohne-moment')
@@ -686,6 +709,103 @@ function probeStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
   }
 }
 
+// ---------------------------------------------------------------- Typischen Fehler zeigen (Schritt 1b-2b, mistake.ts)
+
+// Falsche Ersatzkräfte der Streckenlast: der Balken mit einer Einzelkraft an ihrer Stelle, so wie sie jemand mit dem Fehler
+// in alle Gleichungen einsetzt
+function ersatzMistakes(beam: Beam, line: LineLoad): { readonly rule: string; readonly how: string; readonly beam: Beam }[] {
+  const i = beam.loads.indexOf(line)
+  const res = lineResultant(line)
+  const len = ratSub(line.x2, line.x1)
+  const as = (force: Rational, x: Rational): Beam => ({
+    ...beam,
+    loads: beam.loads.map((l, j): Load => (j === i ? { kind: 'force', name: 'F_q', x, fx: ZERO, fy: ratNeg(force) } : l)),
+  })
+  const out = [{ rule: 'tm-strecke-q0', how: T`$q_0$ als Ersatzkraft nimmt, ohne mit der Länge malzunehmen`, beam: as(line.q0, res.x) }]
+  if (line.shape === 'rect') {
+    out.push({ rule: 'tm-strecke-ort', how: 'die Ersatzkraft am linken Ende der Streckenlast ansetzt statt in ihrer Mitte', beam: as(res.force, line.x1) })
+    out.push({ rule: 'tm-strecke-ort', how: 'die Ersatzkraft am rechten Ende der Streckenlast ansetzt statt in ihrer Mitte', beam: as(res.force, line.x2) })
+  } else {
+    const mid = ratDiv(ratAdd(line.x1, line.x2), r(2))
+    const lowThird = line.shape === 'rise' ? ratAdd(line.x1, ratDiv(len, r(3))) : ratSub(line.x2, ratDiv(len, r(3)))
+    // der häufigste Fehler bei der Dreieckslast doppelt (kommt öfter dran)
+    const middle = { rule: 'tm-dreieck-mitte', how: 'die Ersatzkraft der Dreieckslast in ihrer Mitte ansetzt statt ein Drittel vom hohen Ende', beam: as(res.force, mid) }
+    out.push(middle, middle)
+    out.push({ rule: 'tm-dreieck-seite', how: 'die Ersatzkraft der Dreieckslast ein Drittel vom niedrigen Ende ansetzt statt vom hohen', beam: as(res.force, lowThird) })
+    out.push({ rule: 'tm-dreieck-voll', how: T`bei der Dreieckslast $q_0\,l$ als Ersatzkraft nimmt statt $\tfrac{1}{2}\,q_0\,l$`, beam: as(ratMul(line.q0, len), res.x) })
+  }
+  return out
+}
+
+// Lagerkräfte in der Reihenfolge des Lösungswegs: die gesuchte Größe der Momentengleichung, dann F_Ay, F_Ax (beim Fest-
+// und Loslager mit gesuchter Festlagerkraft F_Ay, F_B, F_Ax)
+function reactionList(s: Supports, re: Reactions, target: LagerTarget): { readonly name: string; readonly value: Rational; readonly moment: boolean }[] {
+  // Namen wie im Freikörperbild (figure.ts)
+  if (s.kind === 'einspannung' && re.kind === 'einspannung')
+    return [
+      { name: `M_${s.name}`, value: re.m, moment: true },
+      { name: `F_{${s.name}y}`, value: re.y, moment: false },
+      { name: `F_{${s.name}x}`, value: re.x, moment: false },
+    ]
+  if (s.kind === 'festlos' && re.kind === 'festlos') {
+    const los = { name: `F_${s.los.name}`, value: re.los, moment: false }
+    const y = { name: `F_{${s.fest.name}y}`, value: re.festY, moment: false }
+    return [...(target === 'fest' ? [y, los] : [los, y]), { name: `F_{${s.fest.name}x}`, value: re.festX, moment: false }]
+  }
+  throw new Error('Lager und Lagerkräfte passen nicht zusammen')
+}
+
+// Ein typischer Fehler mit seinem Ergebnis: aus der Momentengleichung (mit ΣF_y = 0 richtig weitergerechnet) oder eine
+// falsche Ersatzkraft der Streckenlast; Stufe 1 nennt nur die gesuchte Größe
+function lagerMistake(ref: TaskRef, beam: Beam, re: Reactions, target: LagerTarget, wrongs: readonly Wrong[]): StaticsMistake | undefined {
+  const s = beam.supports
+  const right = reactionList(s, re, target)
+  const value = right[0].value
+  const moment = wrongs.filter((w) => w.value !== undefined && w.how !== undefined && !ratEq(w.value, value) && Math.abs(ratToNumber(w.value)) <= 100)
+  // Werte, die aufgehen (Vielfache von 1/4), lesen sich besser
+  const nice = moment.filter((w) => isQuarter(w.value!))
+  const line = beam.loads.find((l): l is LineLoad => l.kind === 'line')
+  const ersatz = line
+    ? ersatzMistakes(beam, line)
+        .map((m) => ({ ...m, re: solve(m.beam) }))
+        .filter((m) => !ratEq(reactionList(s, m.re, target)[0].value, value))
+    : []
+  const picked = pickMistake(mistakeRng(ref), nice.length > 0 ? nice : moment, ersatz)
+  if (!picked) return undefined
+  let wrongRe: Reactions
+  if (picked.kind === 'ersatz') wrongRe = picked.item.re
+  else {
+    // die übrigen Gleichungen richtig weitergerechnet: Aus ΣF_y = 0 ändert sich die andere senkrechte Kraft um das Gegenteil;
+    // F_Ax und beim Kragträger F_Ay hängen nicht von der Momentengleichung ab
+    const w = picked.item.value!
+    const shift = ratSub(w, value)
+    if (re.kind === 'einspannung') wrongRe = { ...re, m: w }
+    else wrongRe = target === 'fest' ? { ...re, festY: w, los: ratSub(re.los, shift) } : { ...re, los: w, festY: ratSub(re.festY, shift) }
+  }
+  const wrong = reactionList(s, wrongRe, target)
+  const values: MistakeValue[] = right.flatMap((x, i) => {
+    if (i > 0 && (ref.level === 1 || ratEq(wrong[i].value, x.value))) return []
+    const unit = x.moment ? kNm : kN
+    return [{ name: x.name, wrong: ratToNumber(wrong[i].value), right: ratToNumber(x.value), wrongTex: unit(wrong[i].value), rightTex: unit(x.value) }]
+  })
+  // Probe um den anderen Punkt mit den Werten des Fehlers und den richtigen Lasten
+  const q = s.kind === 'einspannung' ? s.free : s.los
+  let rest = beam.loads.reduce((acc, l) => ratAdd(acc, momentAbout(l, q.x)), ZERO)
+  if (s.kind === 'festlos' && wrongRe.kind === 'festlos') rest = ratAdd(rest, ratAdd(ratMul(ratSub(s.fest.x, q.x), wrongRe.festY), ratMul(ratSub(s.los.x, q.x), wrongRe.los)))
+  else if (s.kind === 'einspannung' && wrongRe.kind === 'einspannung') rest = ratAdd(rest, ratAdd(ratMul(ratSub(s.x, q.x), wrongRe.y), wrongRe.m))
+  const probe = picked.kind === 'moment' && ref.level >= 2 ? { point: q.name, rest: ratToNumber(rest) } : undefined
+  const load = picked.kind === 'ersatz' ? beam.loads.indexOf(line!) : picked.item.load
+  const caption = mistakeCaption({
+    how: picked.item.how!,
+    kind: picked.kind,
+    values,
+    via: T`$\sum F_y = 0$`,
+    probe: probe ? { point: probe.point, restTex: kNm(ratAbs(rest)) } : null,
+    withProbe: ref.level >= 2,
+  })
+  return { rule: picked.item.rule, kind: picked.kind, values, ...(load !== undefined ? { load } : {}), ...(probe ? { probe } : {}), caption }
+}
+
 // ---------------------------------------------------------------- Aufgabe
 
 function givenNote(beam: Beam): string {
@@ -792,6 +912,8 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
   const forceNegative = level === 1 ? negative && re.kind !== 'einspannung' : (re.kind === 'festlos' ? values : values.slice(1)).some((v) => ratSign(v) < 0)
   const cards = [...new Set(steps.flatMap((st) => st.cards))]
   const s = beam.supports
+  const mistake = lagerMistake(ref, beam, re, target, es.wrongs)
+  const resultStatics = beamFigure(beam, re)
   return {
     ref,
     target: { kind: target, name: eq.unknown.name, value },
@@ -809,7 +931,7 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
           ? 'Ein negatives Ergebnis heißt: Das Moment dreht andersherum als angenommen.'
           : 'Ein negatives Ergebnis heißt: Die Kraft zeigt andersherum als angenommen.',
     statics: beamFigure(beam),
-    resultStatics: beamFigure(beam, re),
+    resultStatics: mistake ? { ...resultStatics, mistake } : resultStatics,
     beam,
     reactions: re,
     blocks,
