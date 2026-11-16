@@ -23,7 +23,10 @@ export function CardsPage({ folder, card }: { folder: string | null; card: strin
 // Ordner der Lernkarten nach Fach und Gebiet wie auf der Startseite (je spielbarem Thema ein Ordner)
 const FOLDER_GROUPS = SUBJECTS.flatMap((subject) =>
   subject.areas.flatMap((area) => {
-    const topics = area.courses.flatMap((course) => (isCourseAvailable(course) && course.cards ? [topicById(course.cards)!] : []))
+    // Ordner spielbarer Themen; ein Thema, das noch kommt, zeigt seinen Ordner, sobald es Karten hat (Werkstoffkunde seit M5 2a)
+    const topics = area.courses.flatMap((course) =>
+      course.cards && (isCourseAvailable(course) || cardsInTopic(course.cards).length > 0) ? [topicById(course.cards)!] : [],
+    )
     return topics.length > 0 ? [{ subject, area, topics }] : []
   }),
 )
@@ -81,7 +84,11 @@ export function CardTopicScreen({ topic: id }: { topic: string }) {
   const topic = topicById(id)!
   const cards = cardsInTopic(id)
   const course = courseOfCards(id)?.course
-  const levels = (course?.levels ?? []).filter((l) => cards.some((c) => c.level === l.level))
+  // Stufen des Themas; ein Thema, das noch kommt (ohne Stufen), ordnet nach den Stufen seiner Karten
+  const levels =
+    course && course.levels.length > 0
+      ? course.levels.filter((l) => cards.some((c) => c.level === l.level)).map((l) => ({ level: l.level, title: l.title }))
+      : [...new Set(cards.map((c) => c.level))].sort((a, b) => a - b).map((level) => ({ level, title: '' }))
   return (
     <main className="space-y-8">
       <div className="space-y-3">
@@ -94,7 +101,7 @@ export function CardTopicScreen({ topic: id }: { topic: string }) {
             <h2 id={`cards-level-${l.level}`} className="text-xl font-semibold">
               {course ? levelName(course.id, l.level) : `Stufe ${l.level}`}
             </h2>
-            <p className="text-sm text-zinc-500">{l.title}</p>
+            {l.title && <p className="text-sm text-zinc-500">{l.title}</p>}
           </div>
           <ul className="divide-y divide-zinc-100 rounded-2xl border border-zinc-200">
             {cards

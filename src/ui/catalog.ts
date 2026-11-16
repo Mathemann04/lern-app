@@ -1054,19 +1054,19 @@ const einheitenLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz, Einheit einer einfachen Formel, Kelvin und Fahrenheit',
+    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz, Einheit einer einfachen Formel, Kelvin und Fahrenheit, Stellen zählen und runden',
     examples: [String.raw`72\,\mathrm{km/h} = \;?\;\mathrm{m/s}`, String.raw`4{,}7\,\mathrm{\mu s} = \;?\;\mathrm{s}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln, Einheiten einsetzen, Fahrenheit, Temperaturänderungen',
+    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln, Einheiten einsetzen, Fahrenheit, Temperaturänderungen, Stellen mit Zehnerpotenz',
     examples: [String.raw`2{,}5\,\mathrm{cm^2} = \;?\;\mathrm{m^2}`, String.raw`1400\,\mathrm{U/min} = \;?\;\mathrm{rad/s}`],
   },
   {
     level: 3,
     available: true,
-    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln, welche Formel kann stimmen?, Fahrenheit und Kelvin',
+    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln, welche Formel kann stimmen?, Fahrenheit und Kelvin, mit Zwischenergebnis runden',
     examples: [String.raw`19\,440\,\mathrm{km/h^2} = \;?\;\mathrm{m/s^2}`, String.raw`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}}`],
   },
 ]
@@ -1561,7 +1561,8 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'rose',
         courses: [
           comingSoon('wk-erstarrung', 'Erstarrung', 'Keimbildung, Gussgefüge, Abkühlkurven', 'phaseDiagram'),
-          comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'),
+          // Üben kommt mit Schritt 2b; die Lernkarten (mit dem Diagramm zum Anfassen) gibt es seit Schritt 2a
+          { ...comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'), cards: 'wk-zustandsdiagramme' },
           comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
         ],
       },
@@ -1623,7 +1624,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_EINHEITEN,
             title: 'Einheiten und Messwerte',
-            description: 'Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur; bald auch Messwerte',
+            description: 'Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur, signifikante Stellen; bald auch Messreihen',
             icon: 'units',
             tone: 'cyan',
             cards: PHYS_EINHEITEN,

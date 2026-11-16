@@ -50,4 +50,13 @@ export const LIGHT_HEAVY_LIMIT = 5
 
 export const metalById = (id: string): Metal | undefined => METALS.find((m) => m.id === id)
 
+// Schmelztemperaturen (°C, ganze Grad) von Metallen, die nur in Zustandsdiagrammen vorkommen (M5 Schritt 2a: Bi-Cd).
+// Quelle CRC Handbook wie oben (Bi 271,4 °C, Cd 321,1 °C), eingetragen am 16.11.2026; Gegenprobe in materials.test.ts mit
+// tec-science (tec-science.com/?p=2213). Der Abgleich mit PubChem und die Dichte folgen, wenn eine Sitzung PubChem abrufen
+// kann; bis dahin stehen Bi und Cd nicht in METALS (also in keiner Dichte-Frage oder -Rechnung).
+export const PHASE_DIAGRAM_MELTING: Readonly<Record<string, number>> = { Bi: 271, Cd: 321 }
+
+// Schmelztemperatur eines Metalls aus einer der beiden Tabellen
+export const meltingPointOf = (symbol: string): number | undefined => metalById(symbol)?.melt ?? PHASE_DIAGRAM_MELTING[symbol]
+
 export const densityOf = (metal: Metal): Rational => parseDecimal(metal.density)!

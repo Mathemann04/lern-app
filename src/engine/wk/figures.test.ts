@@ -8,8 +8,9 @@ import { type MatchQuestion, type OrderQuestion, type Question, correctOptionsOf
 import { ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { WK_CALCS, WK_TOPICS } from './engine.ts'
-import { type DensityFigure, type TimelineFigure, type TreeFigure, TREE, TREE_EXAMPLE_METALS, isWkFigureId, wkFigureById } from './figures.ts'
+import { type DensityFigure, type TimelineFigure, type TreeFigure, TREE, TREE_EXAMPLE_METALS, TYPE_EXAMPLES, isWkFigureId, wkFigureById } from './figures.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, densityOf, metalById } from './materials.ts'
+import { DIAGRAM_TYPES, DIAGRAM_TYPE_NAMES, PHASE_SYSTEMS, defaultPoint, diagramOf, fieldOutline, labelSpots, phaseSystemById, stateAt } from './phaseDiagram.ts'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Jede Id der Fragen, Rechnungen und Lernkarten ergibt ein Bild, und das Bild
 // passt zur Aufgabe (Werkstoffe stehen dort im Baum, wo die Antwort sie einordnet; Dichten und Reihenfolgen wie in der
@@ -280,5 +281,106 @@ describe('Werkstoffkunde: Zeitstrahl', () => {
       expect(f.overlap, id).toBe(true)
       expect(f.periods.filter((p) => p.marked).map((p) => p.id).sort(), id).toEqual(['antike', 'eisen'])
     }
+  })
+})
+
+// ---------------------------------------------------------------- Zustandsdiagramme (Schritt 2a)
+
+describe('Werkstoffkunde: Bild „Zustandsdiagramm“', () => {
+  const phase = (id: string) => {
+    const figure = wkFigureById(id)
+    if (figure?.kind !== 'phase') throw new Error(`kein Zustandsdiagramm: ${id}`)
+    return figure
+  }
+
+  it('jedes System ergibt ein beschriftetes Bild; Ids mit Zusätzen und ihre Grenzen', () => {
+    for (const system of PHASE_SYSTEMS) {
+      expect(phase(`wk-zd:${system.id}`)).toMatchObject({ systems: [system.id], labeled: true, point: null, tie: false, interactive: false })
+      expect(isWkFigureId(`wk-zd:${system.id}`)).toBe(true)
+    }
+    expect(phase('wk-zd:ab-rand-1,leer,p30@600,konode')).toMatchObject({ labeled: false, point: { c: 30, t: 600 }, tie: true })
+    expect(phase('wk-zd:cu-ni,anfassen').interactive).toBe(true)
+    expect(phase('wk-zd:typen')).toMatchObject({ systems: TYPE_EXAMPLES, interactive: true })
+    // unbekanntes System, unbekannter Zusatz, Konode ohne Punkt, im Einphasenfeld, Punkt auf einer Linie oder außerhalb
+    for (const bad of ['wk-zd:xy', 'wk-zd', 'wk-zd:cu-ni,bunt', 'wk-zd:cu-ni,konode', 'wk-zd:cu-ni,p50@1480,konode', 'wk-zd:bi-cd,p30@146', 'wk-zd:bi-cd,p30@900', 'wk-zd:typen,leer']) {
+      expect(wkFigureById(bad), bad).toBeUndefined()
+    }
+  })
+
+  it('die fünf Beispiele zum Umschalten decken die fünf Typen ab', () => {
+    expect(TYPE_EXAMPLES.map((id) => phaseSystemById(id)!.type).sort()).toEqual([...DIAGRAM_TYPES].sort())
+  })
+
+  it('ohne Beschriftung verraten Unterschrift und Beschreibung den Typ nicht', () => {
+    for (const system of PHASE_SYSTEMS) {
+      const figure = phase(`wk-zd:${system.id},leer`)
+      for (const text of [figure.caption, figure.description]) {
+        for (const name of Object.values(DIAGRAM_TYPE_NAMES)) expect(text).not.toContain(name)
+        expect(text).not.toMatch(/eutekt|peritekt|Linse|mischbar|Liquidus|Solidus|Solvus/)
+      }
+    }
+  })
+
+  it('Bild passt zur Aufgabe: Punkt und Konode liegen im genannten Feld, die Beschreibung nennt alle Felder', () => {
+    const figure = phase('wk-zd:ab-rand-1,p30@600,konode')
+    const d = diagramOf(phaseSystemById('ab-rand-1')!)
+    const state = stateAt(d, 30, 600)!
+    expect(state.field.id).toBe('S+alpha')
+    expect(figure.description).toContain(`im Feld ${state.field.name}`)
+    for (const f of d.fields) expect(phase('wk-zd:ab-rand-1').description).toContain(f.name)
+    expect(figure.caption).toContain(String.raw`$30\,\%$ B bei $600\,^\circ\mathrm{C}$`)
+  })
+
+  it('jedes Feld bekommt einen Platz für seinen Namen, und der liegt im Feld', () => {
+    for (const system of PHASE_SYSTEMS) {
+      const d = diagramOf(system)
+      const spots = labelSpots(d)
+      for (const f of d.fields) {
+        const spot = spots[f.id]
+        expect(spot, `${system.id}: ${f.id}`).toBeDefined()
+        expect(stateAt(d, spot.c, spot.t)?.field.id, `${system.id}: ${f.id}`).toBe(f.id)
+      }
+    }
+  })
+
+  it('der Startpunkt zum Anfassen liegt in einem Feld mit Schmelze und Kristallen', () => {
+    for (const system of PHASE_SYSTEMS) {
+      const d = diagramOf(system)
+      const p = defaultPoint(d)
+      const state = stateAt(d, p.c, p.t)!
+      expect(state.phases.length, system.id).toBe(2)
+      expect(state.phases.filter((x) => ['S', 'SA', 'SB'].includes(x.phase.id)).length, system.id).toBe(1)
+    }
+  })
+
+  it('Umrisse der Felder schließen an die Linien an', () => {
+    for (const system of PHASE_SYSTEMS) {
+      const d = diagramOf(system)
+      for (const f of d.fields) {
+        const outline = fieldOutline(f)
+        expect(outline.length).toBeGreaterThan(4)
+        for (const p of outline) {
+          expect(p.c).toBeGreaterThanOrEqual(-1e-9)
+          expect(p.c).toBeLessThanOrEqual(100 + 1e-9)
+          expect(p.t).toBeGreaterThanOrEqual(system.tMin - 1e-9)
+          expect(p.t).toBeLessThanOrEqual(system.tMax + 1e-9)
+        }
+      }
+    }
+  })
+
+  it('Lernkarten des Themas zeigen ihre Bilder, die Beispiele rechnet die Engine', () => {
+    const cards = cardsInTopic('wk-zustandsdiagramme')
+    expect(cards.map((c) => c.id)).toEqual(['wk-zd-felder', 'wk-zd-konode', 'wk-zd-typen'])
+    for (const card of cards) for (const id of card.figures ?? []) expect(wkFigureById(id), id).toBeDefined()
+    for (const card of cards.filter((c) => c.id !== 'wk-zd-typen')) {
+      for (const example of card.examples) {
+        if (!('chemTask' in example)) throw new Error('Wissensbeispiel erwartet')
+        expect(example.lines[0].label).toMatch(/^Feld: \$/)
+      }
+    }
+    // Zahlen zu Konode und Anteilen nur bei erfundenen Systemen (bei echten sind nur die Eckwerte echt)
+    const konode = cards.find((c) => c.id === 'wk-zd-konode')!
+    expect(konode.examples.every((e) => 'chemTask' in e && e.lines.length === 3 && /Legierung mit/.test(e.chemTask))).toBe(true)
   })
 })

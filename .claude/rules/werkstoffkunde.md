@@ -66,5 +66,35 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Fehler kommt vor und steht auf einer Karte, gezieltes Üben, Abwechslung: unter 200 Rechnungen einer Stufe mindestens
   60 Formen, keine öfter als 10-mal), `wk/guessing.test.ts` (Ratefallen wie Chemie und Physik), `wk/materials.test.ts`;
   Browser-Test `e2e/werkstoffkunde.spec.ts`.
-- Noch nicht gebaut (Schritt 2 und später): Fragearten „Im Bild antippen“ und „Beschriften“ (Schritt 2), freier Modus,
-  „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Zweistoffsysteme (Schritt 2a) `wk/phaseDiagram.ts`: System aus Eckdaten je Typ (`immiscible`, `lens`, `eutectic`,
+  `eutecticSolubility`, `peritectic`; c in Gew.-% B, T in °C, `tMin`/`tMax` = gezeigter Bereich, `source` nur bei echten).
+  Linien sind `Curve`s: c als Funktion von T zwischen zwei Punkten mit Wölbung `bow` (|bow| < |Δc| hält sie monoton;
+  `cAt`, `tAt` per Halbieren); Waagrechten eigen (`HorizontalLine`). Felder bestehen aus waagrechten Bändern (je Band eine
+  linke und rechte Linie, Achsen als senkrechte Curves); Phasen von links nach rechts = Enden der Konode, `display` mit der
+  Schmelze zuerst für den Namen. `stateAt` (null auf jeder Linie und Waagrechte, auch am Punkt P), `lever` (Arme a links,
+  b rechts wie die Vorlesung), `eutecticStructure` (Primärkristalle und Eutektikum direkt unter T_E), `coolingEvents`
+  (Knick an Liquidus und Solidus, „schwach“ an der Solvus, Haltepunkt auf Waagrechten und bei reinen Stoffen),
+  `labelSpots` (größtes Rechteck im Raster, dann in die Mitte des Felds gerückt), `defaultPoint` (unter dem Namen des ersten
+  Felds mit Schmelze und Kristallen). Echte Systeme vereinfacht: Fe-Pb, Cu-Ni (Schmelztemperaturen aus `materials.ts`),
+  Bi-Cd (146 °C bei 40 % Cd laut tec-science und DoITPoMS; Schmelztemperaturen 271 und 321 °C in der Zusatztabelle
+  `PHASE_DIAGRAM_MELTING` in `materials.ts`, `meltingPointOf`; Dichte und Abgleich mit PubChem fehlen noch), Ag-Cu (NIST: 779 °C, 28,4 % Cu, Grenzen 8,3 und 92,5 % Cu; die
+  Grenzen bei 400 °C schematisch); je Typ zwei erfundene `ab-…`. Zahlen zu Konode und Anteilen auf Karten nur bei
+  erfundenen Systemen; das Diagramm zum Anfassen sagt bei echten „Werte aus dem vereinfachten Bild abgelesen“.
+- Bild „Zustandsdiagramm“ (Schritt 2a): Ids `wk-zd:<System>[,leer][,p<c>@<T>][,konode][,anfassen]` und `wk-zd:typen`
+  (Umschalter mit `TYPE_EXAMPLES`) in `wk/figures.ts` (ungültig: Punkt auf einer Linie, Konode ohne Zweiphasenfeld; „leer“
+  verrät den Typ in Unterschrift und Beschreibung nicht, echte Systeme verraten ihn über den Namen: für Typfragen nur
+  erfundene). Gezeichnet von `ui/wk/PhaseDiagram.tsx` (SVG 340 × 230; Felder: Schmelze `accent-50`, Schmelze und
+  Kristalle `accent-100`, eine feste Phase weiß, zwei feste `zinc-100`; Liquidus `--vec-a`, Solidus `--vec-r`, Solvus
+  `--vec-c` gestrichelt, Waagrechten `zinc-700`, ohne Beschriftung alles `zinc-700`; Legende „Linien“; Konode `--vec-b`
+  mit Loten im Modus zum Anfassen; Namen der Felder über der Konode mit Rand). Zum Anfassen: Schieberegler „Legierung“
+  (0 bis 100 %, Schritt 1) und „Temperatur“ (Schritt 5 °C), Anzeige `phase-readout` (Feld, Konode, Anteile; auf einer
+  Linie bzw. Waagrechte ein Hinweis; bei 0 und 100 % der reine Stoff). `data-system`, `data-field`, `data-label` für Tests.
+- Lernkarten-Ordner eines Themas, das noch kommt, erscheint unter „Lernkarten“, sobald es Karten hat (`CardsScreen.tsx`;
+  seit 2a „Zustandsdiagramme lesen“, Katalog: `comingSoon` mit `cards`). Karten `wk-zd-felder`, `wk-zd-konode`,
+  `wk-zd-typen` in `explain/wkCards.ts` (Beispiele zum Ablesen rechnet `readingExample` mit der Engine).
+- Tests: `wk/phaseDiagram.test.ts` (je System: Linien monoton, Bänder im Bereich ihrer Linien und lückenlos, Felder
+  überdecken das Diagramm ohne Überlappung, Linienenden an besonderen Punkten, Anteile 0 bis 100 % mit Massenbilanz, auf der
+  Grenze 100 %, auf Waagrechten kein Zustand; Gefüge unter T_E gleich Hebel darüber; Abkühlkurven je Typ; Eckwerte),
+  Bildtests in `wk/figures.test.ts`, Browser-Test in `e2e/werkstoffkunde.spec.ts` (Ordner, Umschalten, Schieberegler).
+- Noch nicht gebaut: Thema „Zustandsdiagramme lesen“ zum Üben (Schritt 2b), Fragearten „Im Bild antippen“ und „Beschriften“
+  und die Abkühlkurve als Bild (2c), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

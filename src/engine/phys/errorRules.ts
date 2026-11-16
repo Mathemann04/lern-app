@@ -373,6 +373,177 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Erst die Differenz bilden, dann die Änderung umrechnen.',
     },
   },
+  // ---------------------------------------------------------------- Signifikante Stellen (Schritt 1b-1)
+  {
+    id: 'phys-stellen-fuehrend',
+    course: EINHEITEN,
+    name: 'Führende Nullen mitgezählt',
+    wrongFormula: T`\underline{0{,}0450}\,\mathrm{kg}:\ 5\ \text{Stellen}`,
+    why: {
+      detailed: T`Nullen vor der ersten Ziffer, die nicht $0$ ist, zeigen nur, wo das Komma steht. Sie hängen von der Einheit ab ($0{,}0036\,\mathrm{km} = 3{,}6\,\mathrm{m}$) und sagen nichts über die Genauigkeit, darum zählen sie nicht. Zähle erst ab der ersten Ziffer ungleich $0$.`,
+      short: 'Führende Nullen zeigen nur das Komma und zählen nicht.',
+    },
+  },
+  {
+    id: 'phys-stellen-endnull',
+    course: EINHEITEN,
+    name: 'Null am Ende nach dem Komma nicht gezählt oder weggelassen',
+    wrongFormula: T`\underline{12{,}5}0\,\mathrm{mm}:\ 3\ \text{Stellen}`,
+    why: {
+      detailed: T`Eine Null am Ende nach dem Komma steht nur da, weil sie gemessen wurde: $7{,}4\,\mathrm{m}$ heißt „auf Zehntel genau“, $7{,}40\,\mathrm{m}$ „auf Hundertstel genau“. Darum zählt sie mit, und beim Umschreiben darf sie nicht verloren gehen.`,
+      short: 'Nullen am Ende nach dem Komma wurden gemessen und zählen.',
+    },
+  },
+  {
+    id: 'phys-stellen-zwischennull',
+    course: EINHEITEN,
+    name: 'Null zwischen Ziffern nicht gezählt',
+    wrongFormula: T`\underline{8}{,}0\underline{5}\,\mathrm{mm}:\ 2\ \text{Stellen}`,
+    why: {
+      detailed: T`Eine Null zwischen zwei anderen Ziffern ist eine gemessene Ziffer wie jede andere: In $3{,}07$ sagt sie, dass keine Zehntel da sind. Sie zählt also mit.`,
+      short: 'Nullen zwischen anderen Ziffern zählen mit.',
+    },
+  },
+  {
+    id: 'phys-stellen-nachkomma',
+    course: EINHEITEN,
+    name: 'Nachkommastellen statt signifikanter Stellen gezählt',
+    wrongFormula: T`0{,}\underline{0450}\,\mathrm{kg}:\ 4\ \text{Stellen}`,
+    why: {
+      detailed: T`Signifikante Stellen zählt man ab der ersten Ziffer, die nicht $0$ ist, auch vor dem Komma. Die Zahl der Nachkommastellen hängt dagegen von der Einheit ab: $1{,}25\,\mathrm{m}$ hat zwei Nachkommastellen, $125\,\mathrm{cm}$ keine, und beide haben drei signifikante Stellen.`,
+      short: 'Signifikant zählt ab der ersten Ziffer ungleich 0, nicht ab dem Komma.',
+    },
+  },
+  {
+    id: 'phys-stellen-angehaengt',
+    course: EINHEITEN,
+    name: 'Null angehängt, die nicht gemessen wurde',
+    wrongFormula: T`0{,}0450\,\mathrm{kg} = 4{,}500 \cdot 10^{-2}\,\mathrm{kg}`,
+    why: {
+      detailed: T`Jede Ziffer behauptet, dass sie gemessen wurde. Eine angehängte Null macht die Angabe zehnmal genauer, als sie ist. Beim Umschreiben (Zehnerpotenz, andere Einheit) bleiben genau die signifikanten Ziffern stehen, nicht mehr und nicht weniger.`,
+      short: 'Keine Nullen anhängen: Sie täuschen Genauigkeit vor.',
+    },
+  },
+  {
+    id: 'phys-potenz-vorzeichen',
+    course: EINHEITEN,
+    name: 'Hochzahl der Zehnerpotenz mit falschem Vorzeichen',
+    wrongFormula: T`0{,}0450 = 4{,}50 \cdot 10^{2}`,
+    why: {
+      detailed: T`Zahlen unter $1$ haben eine negative Hochzahl, Zahlen ab $10$ eine positive. Prüfe mit dem Gefühl: Ist die Zahl kleiner als $1$, muss auch $10^{\ldots}$ kleiner als $1$ sein.`,
+      short: 'Zahlen unter 1: negative Hochzahl.',
+    },
+  },
+  {
+    id: 'phys-potenz-verzaehlt',
+    course: EINHEITEN,
+    name: 'Komma um eine Stelle verzählt',
+    wrongFormula: T`0{,}0450 = 4{,}50 \cdot 10^{-3}`,
+    why: {
+      detailed: T`Die Hochzahl sagt, um wie viele Stellen das Komma wandert, bis genau eine Ziffer ungleich $0$ davorsteht. Zähle die Stellen einzeln nach und prüfe dann, ob ausgeschrieben wieder die Angabe herauskommt.`,
+      short: 'Hochzahl = Zahl der Stellen, um die das Komma wandert.',
+    },
+  },
+  {
+    id: 'phys-genauigkeit-ganz',
+    course: EINHEITEN,
+    name: 'Genauigkeit: eine ganze statt einer halben Einheit',
+    wrongFormula: T`4{,}30\,\mathrm{m}:\ 4{,}29\,\mathrm{m}\ \text{bis}\ 4{,}31\,\mathrm{m}`,
+    why: {
+      detailed: T`Gerundet wird zur nächsten Zahl mit dieser letzten Stelle. Ein Wert, der eine ganze Einheit der letzten Stelle daneben liegt, wäre schon zur Nachbarzahl gerundet worden. Der wahre Wert liegt darum höchstens eine **halbe** Einheit der letzten Stelle darüber oder darunter.`,
+      short: 'Eine halbe Einheit der letzten Stelle, keine ganze.',
+    },
+  },
+  {
+    id: 'phys-genauigkeit-abgeschnitten',
+    course: EINHEITEN,
+    name: 'Angabe wie abgeschnitten gelesen (Bereich nur nach oben)',
+    wrongFormula: T`4{,}30\,\mathrm{m}:\ 4{,}30\,\mathrm{m}\ \text{bis}\ 4{,}31\,\mathrm{m}`,
+    why: {
+      detailed: T`Eine gerundete Angabe kann auch aus einem etwas kleineren Wert entstanden sein, der aufgerundet wurde. Der Bereich reicht darum nach unten und nach oben, je eine halbe Einheit der letzten Stelle.`,
+      short: 'Gerundet heißt: nach unten und nach oben je eine halbe Einheit.',
+    },
+  },
+  {
+    id: 'phys-genauigkeit-stelle',
+    course: EINHEITEN,
+    name: 'Bereich an der falschen Stelle abgelesen',
+    wrongFormula: T`4{,}30\,\mathrm{m}:\ 4{,}25\,\mathrm{m}\ \text{bis}\ 4{,}35\,\mathrm{m}`,
+    why: {
+      detailed: T`Die Genauigkeit liest man an der **letzten angegebenen Ziffer** ab, auch wenn sie eine Null am Ende ist. Eine Stelle weiter links macht die Angabe ungenauer, eine Stelle weiter rechts genauer, als sie ist.`,
+      short: 'Die letzte angegebene Ziffer bestimmt den Bereich, auch eine Null.',
+    },
+  },
+  {
+    id: 'phys-runden-anzeige',
+    course: EINHEITEN,
+    name: 'Anzeige des Taschenrechners übernommen',
+    wrongFormula: T`A = 4{,}2\,\mathrm{m} \cdot 3{,}15\,\mathrm{m} = 13{,}23\,\mathrm{m^2}`,
+    why: {
+      detailed: T`Der Taschenrechner rechnet mit den Zahlen, nicht mit ihrer Genauigkeit. Das Ergebnis kann nicht genauer sein als die Angaben: Es bekommt so viele signifikante Stellen wie die ungenaueste Angabe.`,
+      short: 'Nicht alle Ziffern der Anzeige: so viele wie die ungenaueste Angabe.',
+    },
+  },
+  {
+    id: 'phys-runden-genaueste',
+    course: EINHEITEN,
+    name: 'Nach der genauesten statt nach der ungenauesten Angabe gerundet',
+    wrongFormula: T`A = 4{,}2\,\mathrm{m} \cdot 3{,}15\,\mathrm{m} = 13{,}2\,\mathrm{m^2}`,
+    why: {
+      detailed: T`Ein Produkt oder ein Quotient ist nur so genau wie sein ungenauester Teil. Die genaueste Angabe hilft nichts, wenn eine andere nur wenige Stellen hat: Maßgeblich ist die Angabe mit den wenigsten signifikanten Stellen.`,
+      short: 'Die ungenaueste Angabe bestimmt die Stellen.',
+    },
+  },
+  {
+    id: 'phys-runden-nachkomma',
+    course: EINHEITEN,
+    name: 'Nachkommastellen statt signifikanter Stellen übernommen',
+    wrongFormula: T`p = 0{,}145\,\mathrm{kg} \cdot 6{,}2\,\mathrm{m/s} = 0{,}9\,\mathrm{kg{\cdot}m/s}`,
+    why: {
+      detailed: T`Bei Produkten und Quotienten zählen die signifikanten Stellen der Angaben, nicht ihre Nachkommastellen. Nachkommastellen hängen von der Einheit ab und sagen nichts darüber, wie genau ein Produkt ist.`,
+      short: 'Signifikante Stellen zählen, nicht Nachkommastellen.',
+    },
+  },
+  {
+    id: 'phys-runden-abgeschnitten',
+    course: EINHEITEN,
+    name: 'Abgeschnitten statt gerundet',
+    wrongFormula: T`A = 3{,}15\,\mathrm{m} \cdot 4{,}4\,\mathrm{m} = 13\,\mathrm{m^2}`,
+    why: {
+      detailed: T`Runden heißt: Ist die erste Ziffer, die wegfällt, eine $5$ oder größer, wird die letzte Ziffer, die bleibt, um eins erhöht; sonst bleibt sie. Einfach abschneiden macht das Ergebnis zu klein.`,
+      short: 'Ab 5 aufrunden, nicht abschneiden.',
+    },
+  },
+  {
+    id: 'phys-runden-zu-frueh',
+    course: EINHEITEN,
+    name: 'Zwischenergebnis zu früh gerundet',
+    wrongFormula: T`V = 15{,}6\,\mathrm{cm^3}:\ \rho = 7{,}82 \cdot 10^{3}\,\mathrm{kg/m^3}`,
+    why: {
+      detailed: T`Wer ein Zwischenergebnis schon rundet, trägt den Rundungsfehler in die nächste Rechnung; das Endergebnis kann dann in der letzten Stelle danebenliegen. Rechne mit allen Ziffern weiter (im Taschenrechner stehen lassen) und runde erst am Ende.`,
+      short: 'Erst am Ende runden, Zwischenergebnisse mit allen Ziffern.',
+    },
+  },
+  {
+    id: 'phys-runden-mehrdeutig',
+    course: EINHEITEN,
+    name: 'Ganze Zahl mit Nullen am Ende: mehrdeutig',
+    wrongFormula: T`\rho = 7810\,\mathrm{kg/m^3}`,
+    why: {
+      detailed: T`Bei einer ganzen Zahl mit Nullen am Ende sieht man nicht, ob die Nullen gemessen sind oder nur die Stellen bis zum Komma füllen. Mit Zehnerpotenz ist eindeutig, wie viele Stellen gelten.`,
+      short: 'Nullen am Ende einer ganzen Zahl sind mehrdeutig: Zehnerpotenz schreiben.',
+    },
+  },
+  {
+    id: 'phys-runden-genaue-zahl',
+    course: EINHEITEN,
+    name: 'Genaue Zahl der Formel als Angabe gezählt',
+    wrongFormula: T`f = \frac{1}{2{,}4\,\mathrm{s}} = 0{,}4\,\mathrm{Hz}`,
+    why: {
+      detailed: T`Zahlen wie $1$, $2$, $\frac{1}{2}$ oder $\frac{4}{3}$ in einer Formel sind genau, sie wurden nicht gemessen. Sie haben beliebig viele Stellen und begrenzen das Ergebnis nicht; es zählen nur die gemessenen Angaben. Auch $\pi$ nimmt man mit allen Ziffern des Taschenrechners.`,
+      short: 'Genaue Zahlen in Formeln zählen nicht.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))
