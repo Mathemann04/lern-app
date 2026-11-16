@@ -89,6 +89,9 @@ test('Werkstoffgruppen: Wissensfrage mit „Warum ist das falsch?“ und Rechnun
   await expect(page.getByText(/Eisenwerkstoff|Eisen/).first()).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Frage gelöst')
+  // Ergebnis-Bild (Schritt 1b): Baum mit Gusseisen am Zweig der Eisengusswerkstoffe
+  await expect(page.locator('[data-testid="wk-figure"][data-kind="tree"]')).toBeVisible()
+  await expect(page.locator('[data-row="eisenguss"] [data-chip="Gusseisen"]')).toBeVisible()
 
   // Rechnungen der Vertiefung und des Klausurniveaus: alle Schritte, Formeln ohne Fehler
   for (const ref of ['2-10003', '2-10021', '3-10007', '3-10040']) {
@@ -97,6 +100,39 @@ test('Werkstoffgruppen: Wissensfrage mit „Warum ist das falsch?“ und Rechnun
     await expectCleanPage(page, `Rechnung ${ref}`)
     await solveWholeTask(page)
     await expectCleanPage(page, `Rechnung ${ref} gelöst`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Bilder (Schritt 1b): Baum, Zeitstrahl und Dichte-Skala im Ergebnis, nicht unter der Frage; Lernkarten', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Frage 204 (oberste Stufe im Baum): kein Bild, solange die Frage offen ist; im Ergebnis die drei Gruppen hervorgehoben
+  await page.goto('./#/ueben/wk-gruppen/2-510200')
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(page.locator('[data-testid="wk-figure"]')).toHaveCount(0)
+  await solveWholeTask(page)
+  const result = page.locator('[data-testid="wk-figure"][data-kind="tree"]')
+  await expect(result.locator('[data-marked="true"]')).toHaveCount(4)
+  await expect(result.locator('[data-row="verbund"][data-marked="true"]')).toBeVisible()
+  await expectCleanPage(page, 'Baum im Ergebnis')
+
+  // Frage 213 (Eisenzeit und Antike): Zeitstrahl mit Überlappung im Ergebnis
+  await page.goto('./#/ueben/wk-gruppen/2-510650')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="wk-figure"][data-kind="timeline"] svg[data-overlap="true"]')).toBeVisible()
+  await expectCleanPage(page, 'Zeitstrahl')
+
+  // Rechnung: Dichte-Skala mit der Marke der Aufgabe im Ergebnis
+  await page.goto('./#/ueben/wk-gruppen/2-10021')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="wk-figure"][data-kind="density"] [data-testid="density-sample"]')).toBeVisible()
+  await expectCleanPage(page, 'Dichte-Skala')
+
+  // Lernkarten mit Bild
+  for (const [card, kind] of [['wk-baum', 'tree'], ['wk-leicht-schwer', 'density'], ['wk-zeitalter', 'timeline']]) {
+    await page.goto(`./#/karten/wk-gruppen/${card}`)
+    await expect(page.locator(`[data-testid="wk-figure"][data-kind="${kind}"]`)).toBeVisible()
+    await expectCleanPage(page, `Karte ${card}`)
   }
   expect(errors).toEqual([])
 })

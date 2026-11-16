@@ -1,7 +1,7 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
-Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritt 1a fertig**
-(16.11.2026). Nächster Schritt: 1b.
+Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a und 1b
+fertig** (16.11.2026). Nächster Schritt: 2 (Zustandsdiagramme lesen).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -344,9 +344,11 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Unterthemen in drei Stufen (48 Wissensfragen, 32 Denkfehler, Rechnungen „Dichte: Leicht- oder Schwermetall?“ und
      „Bronze aus dem Massenverhältnis“ ab Vertiefung, weil sie Ergänzung sind; 13 Rechenfehler), gezieltes Üben,
      sechs Lernkarten, Bilder der Gebiete, Notizen `.claude/rules/werkstoffkunde.md`, Verweis in CLAUDE.md.
-   - **1b:** Bilder „Baum der Werkstoffgruppen“ und „Dichte-Skala mit der Grenze 5 g/cm³“ (dazu der Zeitstrahl in zwei
-     Reihen) in Fragen, Ergebnissen und Lernkarten, mit Test „Bild passt zur Aufgabe“; Abgleich der Kennwerttabelle mit
-     dem Tabellenwerk (die Werte wurden in 1a ohne Webzugriff eingetragen, siehe `materials.ts`).
+   - **1b (fertig, 16.11.2026):** Bilder „Baum der Werkstoffgruppen“, „Dichte-Skala mit der Grenze 5 g/cm³“ und
+     „Zeitstrahl in zwei Reihen“ (ohne Jahreszahlen) im Ergebnis von 21 Wissensfragen und aller Dichte-Rechnungen (dort mit
+     der Dichte der Aufgabe als Marke) und auf drei Lernkarten, mit Tests „Bild passt zur Aufgabe“; Kennwerttabelle mit dem
+     Periodensystem von PubChem abgeglichen. Unter der Frage steht noch kein Bild: Jedes der drei Bilder verriete dort die
+     Antwort (docs/ENTSCHEIDUNGEN.md); Bilder als Teil der Frage kommen mit „Im Bild antippen“ und „Beschriften“ in Schritt 2.
 2. **Zustandsdiagramme lesen:** Engine für Zweistoffsysteme (alle Typen aus Eckdaten, Felder, Linien, Konode, Hebel,
    Abkühlkurve), Bild mit Schiebereglern, neue Fragearten „Im Bild antippen“ und „Beschriften“, Thema mit drei Stufen.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick

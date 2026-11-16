@@ -30,9 +30,22 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   eigene `why` an der Antwort), `errorRules.ts` (Rechenfehler `wk-…` mit `course`, im Fehlerkatalog `errorCatalog.ts`
   unter dem Thema), `generators/shared.ts` (`WkGenerator` wie Chemie mit `example`, `wkChoices`), `generators/<thema>.ts`.
 - Kennwerttabelle `wk/materials.ts` (Regeln §3): seit Schritt 1a Dichte (g/cm³, drei Ziffern) und Schmelztemperatur der
-  reinen Metalle mit Platz im Baum (`eisen`, `leicht`, `schwer`) und `forCalc` (nur sichere Werte außerhalb von 4 bis
-  6 g/cm³, kein Zinn). Quelle CRC Handbook, am 16.11.2026 ohne Abruf eingetragen (Webzugriff gesperrt): Abgleich mit dem
-  Tabellenwerk in Schritt 1b. Gegenprobe mit zweiter Liste in `materials.test.ts`.
+  reinen Metalle mit Platz im Baum (`eisen`, `leicht`, `schwer`) und `forCalc` (nur Werte außerhalb von 4 bis 6 g/cm³, kein
+  Zinn). Quelle CRC Handbook; in Schritt 1b mit dem Periodensystem von PubChem abgeglichen (CSV unter
+  `pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV`, Dichte in g/cm³, Schmelzpunkt in K): gleich bis auf Kupfer (8,933
+  gegen 8,96, App bleibt bei 8,96). Die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.
+- Bilder (Schritt 1b) `wk/figures.ts`, gezeichnet von `ui/wk/WkFigure.tsx` (SVG, Farben über `accent-*`, `zinc-*` und
+  `--vec-*`, hell und dunkel; Breiten von Texten geschätzt mit `textWidth`): Ids `wk-baum` (voll mit Beispielen) bzw.
+  `wk-baum:<Knoten|Werkstoff|Symbol|?Knoten>,…` (Weg hervorgehoben, Werkstoffe als Marke am Zweig, bei Marken an mehr als
+  zwei Zweigen nur die Marken; `?Knoten` verdeckt, darunter muss alles verdeckt sein), `wk-dichte[:Symbole,Zahl,kg]` (Achse
+  bis 12 bzw. 20 g/cm³, Beispiele der Vorlesung `TREE_EXAMPLE_METALS`, Wasser, Marke der Aufgabe über `densityFigureId`,
+  zweite Reihe in kg/m³; Eisen immer grau), `wk-zeit[:ueberlappung]` (zwei Reihen, `from`/`to` von 0 bis 1 nur für die
+  Reihenfolge, keine Ziffern in Texten). `ui/FigureById.tsx` wählt nach `isWkFigureId` zwischen Werkstoffkunde und Chemie
+  (Frage `figure`, Ergebnis `resultFigure`, Karte `figures`); Wissensfragen tragen `resultFigure` (seit 1b in
+  `quiz/types.ts`, weitergereicht von `quiz/plan.ts`). Bilder stehen im Ergebnis und auf Karten, nicht unter der Frage
+  (sie verrieten dort die Antwort). Tests `wk/figures.test.ts` (jede Id ergibt ein Bild, Bild passt zur Antwort: Marken
+  unter dem Zweig der Antwort, Weg wie die Reihenfolge, Seite der Grenze, Reihenfolge der Dichten und Zeitalter, Marke bei
+  der Dichte der Rechnung); `chem/figures.test.ts` prüft Karten aller Fächer über beide Auflöser.
 - Thema „Werkstoffgruppen“ (`wk-gruppen`, Schritt 1a): Unterthemen `einteilungen`, `leicht-schwer`, `einsatz`,
   `geschichte`; 48 Wissensfragen (16 je Stufe; Auswahl, „Wähle alle richtigen“, Zuordnen, Ordnen), 32 Denkfehler.
   Rechnungen erst ab Vertiefung (Ergänzung): `dichte` (Vertiefung: Masse und Volumen in g und cm³, kg und dm³ oder kg und
@@ -53,5 +66,5 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Fehler kommt vor und steht auf einer Karte, gezieltes Üben, Abwechslung: unter 200 Rechnungen einer Stufe mindestens
   60 Formen, keine öfter als 10-mal), `wk/guessing.test.ts` (Ratefallen wie Chemie und Physik), `wk/materials.test.ts`;
   Browser-Test `e2e/werkstoffkunde.spec.ts`.
-- Noch nicht gebaut (Schritt 1b und später): Bilder „Baum“ und „Dichte-Skala“ (Plan, „Bilder“), Fragearten „Im Bild
-  antippen“ und „Beschriften“ (Schritt 2), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Noch nicht gebaut (Schritt 2 und später): Fragearten „Im Bild antippen“ und „Beschriften“ (Schritt 2), freier Modus,
+  „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

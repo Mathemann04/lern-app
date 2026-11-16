@@ -174,7 +174,7 @@ export type Card = {
   readonly examples: readonly CardExample[]
   // Ids der typischen Fehler (Fehlerregeln)
   readonly errors: readonly string[]
-  // Bild auf der Karte (Id aus engine/chem/figures.ts)
+  // Bild auf der Karte (Id aus engine/chem/figures.ts oder engine/wk/figures.ts)
   readonly figures?: readonly string[]
 }
 

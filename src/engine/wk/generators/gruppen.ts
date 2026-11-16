@@ -4,6 +4,7 @@ import { formatLatex, roundSignificant } from '../../quantity/numberDe.ts'
 import { type Rational, parseDecimal, rat, ratCmp, ratDiv, ratMul, ratSub } from '../../rational.ts'
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
+import { densityFigureId } from '../figures.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, densityOf } from '../materials.ts'
 import { type WkCalc, type WkGenerator, type WrongValue, wkChoices } from './shared.ts'
 
@@ -195,6 +196,8 @@ function densityTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?:
       resultText: `${heavy ? 'Ein Schwermetall' : 'Ein Leichtmetall'}`,
       resultQuestion: 'Ist das ein Leicht- oder ein Schwermetall?',
       resultNote: T`Die Dichte passt zu ${metal.name} ($${formatLatex(densityOf(metal))}\,\mathrm{g/cm^3}$ laut Tabelle).`,
+      // Dichte-Skala mit der Dichte der Aufgabe in g/cm³ (= kg/dm³), bei kg/m³ mit der zweiten Zahlenreihe
+      resultFigure: densityFigureId(given(rhoClass), variant.id === 'kg-m3'),
     },
     form: `dichte:${level}:${variant.id}:${thing.id}`,
     substance: metal.id,
@@ -272,6 +275,7 @@ function shapeTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: s
       resultText: `${heavy ? 'Ein Schwermetall' : 'Ein Leichtmetall'}`,
       resultQuestion: 'Ist das ein Leicht- oder ein Schwermetall?',
       resultNote: T`Die Dichte passt zu ${metal.name} ($${formatLatex(densityOf(metal))}\,\mathrm{g/cm^3}$ laut Tabelle).`,
+      resultFigure: densityFigureId(rho),
     },
     form: `dichte:${level}:${shape}:${name.id}`,
     substance: metal.id,
