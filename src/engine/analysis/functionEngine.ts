@@ -7,8 +7,9 @@ import type { GuidedTaskBase } from '../guided/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { functionErrorRule } from './functionErrorRules.ts'
-import { samplesIn } from './interval.ts'
+import { type IntervalSet, samplesIn, samplesInAt } from './interval.ts'
 import { type InverseTask, buildInverseTask } from './inverseTasks.ts'
+import { PARAM_REF, paramEnv } from './param.ts'
 
 // Engine der Tätigkeit „Funktionen“ (M13 Schritt 5a-1) für die Oberfläche (ui/courseEngines.ts): bisher der Baustein
 // „Umkehrfunktion“ (Nummern „umkehr.3-4711“), später „Definitionsbereich und Wertemenge“ und „Graph ablesen“. Freier
@@ -51,6 +52,30 @@ function sameAt(a: Expr, b: Expr, xs: readonly number[]): boolean {
   return compared >= 3
 }
 
+// Werte des Parameters, für die eine Eingabe stimmen muss (M13 Schritt 5a-2b): klein, mittel, groß
+const PARAM_TRIES: readonly number[] = [PARAM_REF, 0.43, 1.6, 5.3]
+
+// Prüfstellen je Wert des Parameters: Stellen aus der Menge bei diesem Wert, ohne Parameter wie bisher
+type Probe = { readonly env: Readonly<Record<string, number>>; readonly xs: readonly number[] }
+function probesOf(sets: readonly IntervalSet[], withParam: boolean): Probe[] {
+  if (!withParam) return [{ env: {}, xs: sets.flatMap((s) => samplesIn(s, 4)) }]
+  return PARAM_TRIES.map((p) => ({ env: paramEnv(p), xs: sets.flatMap((s) => samplesInAt(s, p, 4)) }))
+}
+// gleich an allen Prüfstellen, mit Parameter für jeden Wert
+function sameOn(a: Expr, b: Expr, probes: readonly Probe[]): boolean {
+  return probes.every(({ env, xs }) => {
+    let compared = 0
+    for (const x of xs) {
+      const u = evaluate(a, { ...env, x })
+      const v = evaluate(b, { ...env, x })
+      if (!Number.isFinite(v)) continue
+      if (!Number.isFinite(u) || !close(u, v)) return false
+      compared++
+    }
+    return compared >= 3
+  })
+}
+
 const LETTERS = /\\[a-zA-Z]+|[a-zA-Z]/g
 const FUNCTION_WORDS = new Set(['\\ln', '\\sqrt', '\\frac', '\\left', '\\right', '\\cdot', '\\exp', 'e'])
 
@@ -62,12 +87,14 @@ function errorVerdict(rule: string, message?: string): FreeVerdict {
 // auch für die Klausuraufgabe „Umkehrfunktion“ (mathExam/inverseFunction.ts), dort ohne Nummer der Tätigkeit; first: falsche
 // Umkehrfunktionen, die zuerst geprüft werden (die falschen Antworten der Frage: Passt eine Eingabe zu zwei Fehlern, zählt der,
 // den die Antwort nennt)
-export function checkInverseAnswer(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongInverses' | 'expr'>, latex: string, first: readonly { readonly expr: Expr; readonly rule: string }[] = []): FreeVerdict {
+export function checkInverseAnswer(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongInverses' | 'expr' | 'param'>, latex: string, first: readonly { readonly expr: Expr; readonly rule: string }[] = []): FreeVerdict {
   if (latex.replace(/\\left|\\right|\s/g, '') === '') return { kind: 'unreadable', title: 'Gib zuerst eine Funktion ein.' }
   const parsed = parseLatex(latex)
   if (!parsed.ok) return { kind: 'unreadable', title: 'Das kann ich nicht lesen.', message: parsed.message }
-  const others = (latex.match(LETTERS) ?? []).filter((l) => !FUNCTION_WORDS.has(l) && l !== 'x' && l !== 'y')
-  if (others.length > 0) return { kind: 'unreadable', title: 'Verwende nur die Variable $x$.' }
+  const others = (latex.match(LETTERS) ?? []).filter((l) => !FUNCTION_WORDS.has(l) && l !== 'x' && l !== 'y' && l !== task.param)
+  if (others.length > 0) return { kind: 'unreadable', title: task.param ? `Verwende nur die Variable $x$ und den Parameter $${task.param}$.` : 'Verwende nur die Variable $x$.' }
+  // mit Parameter (M13 Schritt 5a-2b): Die Eingabe muss für mehrere Werte des Parameters stimmen
+  if (task.param) return checkWithParam(task, parsed.expr, first)
   const xs = samplesIn(task.analysis.range, 4)
   const input = parsed.expr
   if (contains(input, 'y')) {
@@ -85,12 +112,29 @@ export function checkInverseAnswer(task: Pick<InverseTask, 'analysis' | 'result'
   return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Prüfe mit einer Zahl: Setzt du $f(a)$ in deine Funktion ein, muss wieder $a$ herauskommen.' }
 }
 
+// wie oben, mit Parameter: verglichen für mehrere Werte des Parameters, je an Stellen aus W_f (bzw. auch D_f) bei diesem Wert
+function checkWithParam(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongInverses' | 'expr' | 'param'>, input: Expr, first: readonly { readonly expr: Expr; readonly rule: string }[]): FreeVerdict {
+  const inRange = probesOf([task.analysis.range], true)
+  if (contains(input, 'y')) {
+    const solvedRight = !contains(input, 'x') && sameOn(substitute(input, 'y', X), task.result, inRange)
+    return errorVerdict('fkt-not-swapped', solvedRight ? 'Richtig aufgelöst. Schreibe die Umkehrfunktion jetzt mit der Variablen $x$.' : undefined)
+  }
+  if (!contains(input, 'x')) return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Die Umkehrfunktion hängt von $x$ ab: Löse $y = f(x)$ nach $x$ auf und vertausche dann $x$ und $y$.' }
+  if (sameOn(input, task.result, inRange)) return { kind: 'correct', title: 'Richtig!', answer: input }
+  const wide = probesOf([task.analysis.range, task.analysis.domain], true)
+  for (const w of [...first, ...task.wrongInverses]) if (sameOn(input, w.expr, wide)) return errorVerdict(w.rule)
+  if (sameOn(input, task.expr, wide)) return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Das ist $f$ selbst. Setze $y = f(x)$, löse nach $x$ auf und vertausche dann $x$ und $y$.' }
+  // ohne den Parameter: mit einer Zahl statt des Buchstabens gerechnet
+  if (task.param && !contains(input, task.param)) return { kind: 'wrong', title: 'Noch nicht richtig.', message: `Die Umkehrfunktion hängt auch von $${task.param}$ ab. Rechne mit dem Buchstaben $${task.param}$ wie mit einer festen Zahl, ohne ihn zu ersetzen.` }
+  return { kind: 'wrong', title: 'Noch nicht richtig.', message: `Prüfe mit Zahlen: Wähle einen Wert für $${task.param}$ und eine Zahl $u$; setzt du $f(u)$ in deine Funktion ein, muss wieder $u$ herauskommen.` }
+}
+
 export function prepareFunctionFree(ref: TaskRef): FreeTask {
   const task = buildFunctionTask(ref)
   return {
     answerLabel: 'f^{-1}(x) =',
     inputLabel: 'Deine Umkehrfunktion',
-    keyboard: { kind: 'inverse' },
+    keyboard: task.param ? { kind: 'inverse', param: task.param } : { kind: 'inverse' },
     check: (latex) => checkInverseAnswer(task, latex),
   }
 }

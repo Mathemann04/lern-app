@@ -183,12 +183,11 @@ export const LIMIT_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
 
 // --- Umkehrfunktion (M13 Schritt 5a-1) ---
 
-// Umkehrfunktion eintippen: x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln
-export const INVERSE_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
-  'umkehrfunktion',
-  'Umkehrfunktion',
-  flowKeys([['x'], POWERS, BRACKETS, [ROOT, { latex: '\\sqrt[3]{#0}' }], [{ latex: 'e^{#?}' }, fnKey('ln')]]),
-)
+// Umkehrfunktion eintippen: x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln; bei Funktionen mit Parameter (M13
+// Schritt 5a-2b) seine Taste neben x
+export const inverseKeyboard = (param?: string): VirtualKeyboardLayout =>
+  withNumberPad('umkehrfunktion', 'Umkehrfunktion', flowKeys([['x', ...(param ? [param] : [])], POWERS, BRACKETS, [ROOT, { latex: '\\sqrt[3]{#0}' }], [{ latex: 'e^{#?}' }, fnKey('ln')]]))
+export const INVERSE_KEYBOARD: VirtualKeyboardLayout = inverseKeyboard()
 
 // Seiten der Tastatur je Thema
 export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
@@ -206,6 +205,6 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
     case 'limit':
       return [LIMIT_KEYBOARD]
     case 'inverse':
-      return [INVERSE_KEYBOARD]
+      return [spec.param ? inverseKeyboard(spec.param) : INVERSE_KEYBOARD]
   }
 }

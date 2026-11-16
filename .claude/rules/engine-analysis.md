@@ -119,3 +119,19 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   als $-\ln n$, `ptSideLatex` (Stelle mit Seite, Klammern außer bei natürlichen Zahlen); `inverseTasks.ts`: exportiert
   `domainWrongs` (mit `negExp`), `rangeWrongs`, `expInDenominator`, `negExponent`, `inverseRangesContent`; logisticGap auch mit
   Nenner $b\,e^{x} - a$, Verschiebung zur Hälfte.
+- Parameter (M13 Schritt 5a-2b, Klausuraufgabe 3 mit $a > 0$ bzw. $k > 0$): `analysis/param.ts` (`Sc` = `Rational` oder `Par`,
+  Bruch aus linearen Ausdrücken im Parameter, normiert; `scAdd`/`scMul`/… über Polynome mit Kürzen, `ParamError` außerhalb der
+  Form; `scSign` nur für alle $p > 0$ (sonst `ParamError`), `scLead` für die Schreibweise, `scExpr`, `scValue(x, pv)`, `scAt(x,
+  rational)`; `PARAM_REF` = 2,37, `paramEnv(pv)` belegt `a` und `k`). Ohne Parameter laufen alle Wege über `rational.ts` wie
+  vorher (Momentaufnahme gleich). In `chain.ts` sind `lin.a`, `lin.b`, `recip.c` und die Zahlen von `Frac` vom Typ `Sc`
+  (`mob` bleibt rational); `fracExpr` mit Parameter über `parFracExpr` (gemeinsamer Nenner mit Parameter wird hinübergenommen),
+  `chainValue`/`fracValue`/`valueAt` mit Parameterwert, `analyze` gibt bei `ParamError` null, `paramNote(u)` („ (wegen $k > 0$)“).
+  `interval.ts`: Stellen `par` und `lnpar` (`ptSc`, `scOfPt`, `ptValue(p, pv)`, `ptAt(p, rational)`, `setAt`, `inSetAt`,
+  `samplesInAt`), `ln(1/a)` als $-\ln a$, `a^{-}` ohne Klammer. `edges.ts`: Hinweis „wegen …“ nur, wo das Vorzeichen des
+  Parameters entscheidet (Faktor bei ±∞, Pol). `analysis/paramCheck.ts`: `paramOfUnits`, `unitsAt`, `PARAM_CHECKS` (elf Werte
+  1/7 bis 40), `paramConsistent` (genau gegen die Rechnung ohne Parameter: Bereiche, Stücke, Ränder, $f(f^{-1}(y)) = y$; in
+  `buildInverse` für jede Aufgabe mit Parameter). Familien `logisticPar`, `gapPar`, `negLnPar`, `recipLnPar`, `expRecipPar`,
+  `expDecayK`, `logisticK` (nicht in `INVERSE_FAMILIES`), `InverseTask.param`, Karte `fkt-parameter` an jedem Schritt.
+  `checkInverseAnswer` mit Parameter (`checkWithParam`: vier Werte `PARAM_TRIES`, je Stellen aus $W_f$ bei diesem Wert).
+  `formulaEverywhere(e, W)` (für `fkt-domain-formula`): feines Raster und jede Grenze von $W_f$ genau (seit der Prüfung 5a-2b).
+  Tests `param.test.ts`, `inverseParam.test.ts`, Familien mit Parameter auch in `edges.test.ts`.

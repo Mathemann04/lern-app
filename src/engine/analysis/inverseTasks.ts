@@ -4,7 +4,7 @@ import { type Expr, E, add, div, exp, ln, mul, neg, num, pow, root, sqrt } from 
 import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import type { Explanation } from '../explain/texts.ts'
 import { type Rng, createRng } from '../random/rng.ts'
-import { type Rational, ONE, ZERO, isOne, isZero, rat, ratAbs, ratDiv, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
+import { type Rational, ONE, ZERO, isOne, isZero, ratAbs, ratDiv, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import {
@@ -42,7 +42,9 @@ import {
   withConst,
 } from './chain.ts'
 import { functionErrorRule } from './functionErrorRules.ts'
-import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval, isAll, normalizeSet, ptEq, ptLatex, ptNum, ptRat, ptSideLatex, samplesIn, sameSet, setLatex } from './interval.ts'
+import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval, isAll, normalizeSet, ptEq, ptLatex, ptNum, ptRat, ptSc, ptSideLatex, samplesIn, sameSet, setLatex } from './interval.ts'
+import { type ParamName, type Sc, ParamError, isPar, isRat, param, paramEnv, scAdd, scDiv, scExpr, scIsMinusOne, scIsOne, scIsUnit, scIsZero, scLead, scMul, scNeg, scSign } from './param.ts'
+import { paramConsistent, paramOfUnits } from './paramCheck.ts'
 
 // Baustein „Umkehrfunktion“ der Tätigkeit „Funktionen“ (M13 Schritt 5a-1, docs/PLAN-M13.md): Familien von Funktionen je
 // Stufe, gebaut als Verkettung (chain.ts). Rechenweg wie in der Vorlesung: (Definitionsbereich, Monotonie, Wertemenge,)
@@ -57,6 +59,7 @@ export const FKT_CARD = {
   monotonie: 'fkt-monotonie',
   definition: 'fkt-definition',
   wertemenge: 'fkt-wertemenge',
+  parameter: 'fkt-parameter',
 } as const
 
 export type InverseFamily =
@@ -86,6 +89,14 @@ export type InverseFamily =
   | 'expSqrt'
   | 'cbrtExp'
   | 'lnSqrt'
+  // mit Parameter (M13 Schritt 5a-2b, bisher nur in der Klausuraufgabe „Umkehrfunktion“), wie in älteren Klausuren
+  | 'logisticPar'
+  | 'gapPar'
+  | 'negLnPar'
+  | 'recipLnPar'
+  | 'expRecipPar'
+  | 'expDecayK'
+  | 'logisticK'
 
 // Familien je Stufe, eine Familie darf mehrfach stehen (häufiger)
 export const INVERSE_FAMILIES: Readonly<Record<Level, readonly InverseFamily[]>> = {
@@ -111,6 +122,8 @@ export type InverseTask = GuidedTaskBase & {
   readonly analysis: Analysis
   // falsche Umkehrfunktionen (in x) aus den typischen Fehlern, für den freien Modus
   readonly wrongInverses: readonly { readonly expr: Expr; readonly rule: string }[]
+  // Parameter der Funktion (a oder k, immer > 0), M13 Schritt 5a-2b
+  readonly param?: ParamName
 }
 
 // ---------------------------------------------------------------- Familien
@@ -168,7 +181,7 @@ const shift = (rng: Rng, chance: number, max = 5): Unit[] => {
   return [lin(ONE, R(d), d > 0 && rng.chance(0.4))]
 }
 // Kehrwert mit Verschiebung c/(…) + d
-const recipShift = (rng: Rng, c: number, chance: number): Unit[] => [recip(R(c)), ...(rng.chance(chance) ? [lin(ONE, R(nz(rng, -5, 5)), rng.chance(0.3))] : [lin(ONE)])].filter((u) => !(u.kind === 'lin' && isOne(u.a) && isZero(u.b)))
+const recipShift = (rng: Rng, c: number, chance: number): Unit[] => [recip(R(c)), ...(rng.chance(chance) ? [lin(ONE, R(nz(rng, -5, 5)), rng.chance(0.3))] : [lin(ONE)])].filter((u) => !(u.kind === 'lin' && scIsOne(u.a) && scIsZero(u.b)))
 // k·x für die e-Funktion: x, −x, 2x, −2x, 3x, x/2
 const expArg = (rng: Rng): Unit[] => {
   const k = pick(rng, [1, 1, -1, -1, 2, -2, 3, 0.5])
@@ -284,6 +297,33 @@ const BUILDERS: Readonly<Record<InverseFamily, (rng: Rng) => Built>> = {
   cbrtExp: (rng) => ({ units: [...pick(rng, [[], [lin(R(-1))], [lin(R(2))]]), EXP, lin(ONE, R(-pick(rng, [1, 8]))), CBRT, ...outer(rng, [1, 1, 2, -1], 5, 0.4)] }),
   // ln(√L + a) (+ d)
   lnSqrt: (rng) => ({ units: [...inner(rng, ['x', 'x', 'x+m', 'kx']), SQRT, lin(ONE, R(rng.int(1, 5)), rng.chance(0.3)), LN, ...outer(rng, [1, 1, 2, -1], 5, 0.4)] }),
+  // ---- mit Parameter a > 0 bzw. k > 0 (M13 Schritt 5a-2b): wie die Familien darüber, eine Zahl ist der Parameter
+  // a/(b + c·e^{±x}) (+ d)
+  logisticPar: (rng) => ({ units: [...(rng.chance(0.6) ? [lin(R(-1))] : []), EXP, lin(R(pick(rng, [1, 1, 2, 3])), R(pick(rng, [1, 1, 2, 3])), rng.chance(0.6)), recip(param('a')), ...shift(rng, 0.3, 3)] }),
+  // c/(a − b·e^{±x}) bzw. c/(b·e^{±x} − a) (+ d): Lücke bei ±ln(a/b)
+  gapPar: (rng) => {
+    const b = pick(rng, [1, 1, 2, 3])
+    const den = rng.chance(0.5) ? lin(R(-b), param('a')) : lin(R(b), param('a', R(-1)))
+    return { units: [...(rng.chance(0.3) ? [lin(R(-1))] : []), EXP, den, recip(R(nz(rng, -6, 6))), ...shift(rng, 0.5, 3)] }
+  },
+  // c·ln(a − x) + b, auch ln(a − 2x), ln(x + a)
+  negLnPar: (rng) => {
+    const innerUnit = pick(rng, [lin(R(-1), param('a')), lin(R(-1), param('a')), lin(R(-2), param('a')), lin(ONE, param('a'))])
+    return { units: [innerUnit, LN, ...outer(rng, [-1, -1, -2, 2, 1, 3, -3], 6, 0.3)] }
+  },
+  // c/ln(x + a) bzw. c/ln(a − x) (+ d): Lücke bei 1 − a bzw. a − 1
+  recipLnPar: (rng) => ({ units: [rng.chance(0.7) ? lin(ONE, param('a')) : lin(R(-1), param('a')), LN, ...recipShift(rng, nz(rng, -6, 6), 0.5)] }),
+  // e^{c/(x − a)} (·k + d): Lücke bei a
+  expRecipPar: (rng) => ({ units: [rng.chance(0.7) ? lin(ONE, param('a', R(-1))) : lin(R(-1), param('a')), recip(R(nz(rng, -4, 4))), EXP, ...outer(rng, [1, 1, 2, 3, -1], 4, 0.6)] }),
+  // d − c·e^{−kx} (d > 0, wie Sättigung und Abkühlung) bzw. c·e^{kx} + d
+  expDecayK: (rng) => {
+    const up = rng.chance(0.3)
+    const c = rng.int(1, 5)
+    const d = up ? nz(rng, -8, 8) : rng.int(1, 8)
+    return { units: [lin(param('k', R(up ? 1 : -1))), EXP, lin(R(up ? c : -c), R(d))] }
+  },
+  // c/(b + m·e^{∓kx}) (+ d)
+  logisticK: (rng) => ({ units: [lin(param('k', R(pick(rng, [-1, -1, 1])))), EXP, lin(R(pick(rng, [1, 1, 2, 3])), R(pick(rng, [1, 1, 2, 3])), rng.chance(0.6)), recip(R(rng.int(1, 9))), ...shift(rng, 0.35, 3)] }),
 }
 
 // ---------------------------------------------------------------- Rechenweg: Auflösen von außen nach innen
@@ -299,9 +339,27 @@ type Wrong = {
   readonly level: number
 }
 
-const isAffine = (f: Frac) => isZero(f.r)
-const ratAdd2 = (a: Rational, b: Rational): Rational => rat(a.n * b.d + b.n * a.d, a.d * b.d)
-const integerParts = (f: Frac): { P: Rational; Q: Rational; S: Rational } => ({ P: ratDiv(f.p, f.s), Q: ratDiv(f.q, f.s), S: ONE })
+const isAffine = (f: Frac) => scIsZero(f.r)
+const integerParts = (f: Frac): { P: Sc; Q: Sc; S: Sc } => ({ P: scDiv(f.p, f.s), Q: scDiv(f.q, f.s), S: ONE })
+const isRatFrac = (f: Frac) => isRat(f.p) && isRat(f.q) && isRat(f.r) && isRat(f.s)
+// Vorzeichen für die Wahl typischer Fehler: 0, wenn es (mit Parameter) vom Wert des Parameters abhängt
+const signOf = (x: Sc): number => {
+  try {
+    return scSign(x)
+  } catch (e) {
+    if (e instanceof ParamError) return 0
+    throw e
+  }
+}
+// Rechnung mit Parameter, die aus der Form von param.ts herausführen kann: dann null (dieser Fehler fällt weg)
+function tryPar<T>(f: () => T): T | null {
+  try {
+    return f()
+  } catch (e) {
+    if (e instanceof ParamError) return null
+    throw e
+  }
+}
 
 // Falsche rechte Seiten, wenn der Baustein k aus „Baustein(D[k]) = F“ rückgängig gemacht wird
 function unitWrongs(units: readonly Unit[], k: number, F: Frac): Wrong[] {
@@ -311,21 +369,22 @@ function unitWrongs(units: readonly Unit[], k: number, F: Frac): Wrong[] {
   switch (u.kind) {
     case 'lin': {
       const { a, b } = u
-      if (!isZero(b)) out.push({ f: fracLin(F, a, ratNeg(b)), rule: 'fkt-move-sign', level: k })
-      if (!isOne(a) && !isZero(b) && !isOne(ratNeg(a))) {
-        const f = fracLin(F, a, ratMul(a, b))
-        out.push({ f, display: withConst(scaled(ratDiv(ONE, a), Fe), ratNeg(b)), rule: 'fkt-divide-part', level: k })
+      const push = (w: () => Wrong) => {
+        const built = tryPar(w)
+        if (built) out.push(built)
       }
-      if (!isOne(ratAbs(a))) out.push({ f: fracLin(F, ratDiv(ONE, a), b), display: scaled(a, fracExpr(fracLin(F, ONE, b))), rule: 'fkt-mult-div', level: k })
-      if (ratSign(a) < 0) out.push({ f: fracLin(F, ratNeg(a), b), rule: 'fkt-divide-sign', level: k })
+      if (!scIsZero(b)) push(() => ({ f: fracLin(F, a, scNeg(b)), rule: 'fkt-move-sign', level: k }))
+      if (!scIsOne(a) && !scIsZero(b) && !scIsMinusOne(a)) push(() => ({ f: fracLin(F, a, scMul(a, b)), display: withConst(scaled(scDiv(ONE, a), Fe), scNeg(b)), rule: 'fkt-divide-part', level: k }))
+      if (!scIsUnit(a)) push(() => ({ f: fracLin(F, scDiv(ONE, a), b), display: scaled(a, fracExpr(fracLin(F, ONE, b))), rule: 'fkt-mult-div', level: k }))
+      if (signOf(a) < 0) push(() => ({ f: fracLin(F, scNeg(a), b), rule: 'fkt-divide-sign', level: k }))
       // logarithmiert, bevor e^… allein steht: ln y = ln b + Exponent (nur ganz außen, y = e^… + b)
       const below = units[k - 1]
-      if (isOne(a) && ratSign(b) > 0 && isAtomOnly(F) && k === units.length - 1 && below?.kind === 'exp') {
-        const d = sub2(ln(Y), ln(num(b)))
+      if (scIsOne(a) && signOf(b) > 0 && isAtomOnly(F) && k === units.length - 1 && below?.kind === 'exp') {
+        const d = sub2(ln(Y), ln(scExpr(b)))
         out.push({ f: atom(d), rule: 'fkt-ln-sum', level: k - 1 })
       }
-      if (isOne(a) && !isZero(b) && isAtomOnly(F) && k === units.length - 1 && below?.kind === 'ln') {
-        const d = ratSign(b) > 0 ? sub2(exp(Y), exp(num(b))) : add(exp(Y), exp(num(ratNeg(b))))
+      if (scIsOne(a) && !scIsZero(b) && signOf(b) !== 0 && isAtomOnly(F) && k === units.length - 1 && below?.kind === 'ln') {
+        const d = signOf(b) > 0 ? sub2(exp(Y), exp(scExpr(b))) : add(exp(Y), exp(scExpr(scNeg(b))))
         out.push({ f: atom(d), rule: 'fkt-exp-sum', level: k - 1 })
       }
       break
@@ -333,14 +392,19 @@ function unitWrongs(units: readonly Unit[], k: number, F: Frac): Wrong[] {
     case 'recip': {
       const { c } = u
       out.push({ f: fracLin(F, c, ZERO), rule: 'fkt-recip-flip', level: k })
-      if (!isOne(ratAbs(c))) out.push({ f: fracLin(F, ratDiv(ONE, c), ZERO), display: scaled(c, Fe), rule: 'fkt-recip-mult', level: k })
+      if (!scIsUnit(c)) {
+        const w = tryPar(() => ({ f: fracLin(F, scDiv(ONE, c), ZERO), display: scaled(c, Fe), rule: 'fkt-recip-mult', level: k }))
+        if (w) out.push(w)
+      }
       // c/(P·t + Q) gliedweise: c/(P·t) + c/Q
-      if (isAffine(F) && !isZero(F.p) && !isZero(F.q)) {
-        const { P, Q } = integerParts(F)
-        const first = ratDiv(c, P)
-        const term = ratSign(first) < 0 ? neg(div(num(ratNeg(first)), F.t)) : div(num(first), F.t)
-        const d = withConst(term, ratDiv(c, Q))
-        out.push({ f: atom(d), rule: 'fkt-recip-terms', level: k })
+      if (isAffine(F) && !scIsZero(F.p) && !scIsZero(F.q)) {
+        const w = tryPar(() => {
+          const { P, Q } = integerParts(F)
+          const first = scDiv(c, P)
+          const term = scLead(first) < 0 ? neg(div(scExpr(scNeg(first)), F.t)) : div(scExpr(first), F.t)
+          return { f: atom(withConst(term, scDiv(c, Q))), rule: 'fkt-recip-terms', level: k }
+        })
+        if (w) out.push(w)
       }
       break
     }
@@ -361,12 +425,12 @@ function unitWrongs(units: readonly Unit[], k: number, F: Frac): Wrong[] {
     case 'sqrt':
       out.push({ f: atom(sqrt(Fe)), rule: 'fkt-same-op', level: k })
       out.push({ f: fracLin(F, R(1, 2), ZERO), display: scaled(R(2), Fe), rule: 'fkt-power-factor', level: k })
-      if (isAffine(F) && !isZero(F.p) && !isZero(F.q)) out.push({ f: termwise(F, 2), rule: 'fkt-power-terms', level: k })
+      if (isAffine(F) && !scIsZero(F.p) && !scIsZero(F.q) && isRatFrac(F)) out.push({ f: termwise(F, 2), rule: 'fkt-power-terms', level: k })
       break
     case 'cube':
       out.push({ f: fracLin(F, R(3), ZERO), rule: 'fkt-power-factor', level: k })
       out.push({ f: atom(pow(Fe, num(3))), rule: 'fkt-same-op', level: k })
-      if (isAffine(F) && !isZero(F.p) && !isZero(F.q)) {
+      if (isAffine(F) && !scIsZero(F.p) && !scIsZero(F.q) && isRatFrac(F)) {
         const tw = termwiseRoot(F)
         if (tw) out.push({ f: atom(tw), rule: 'fkt-power-terms', level: k })
       }
@@ -374,7 +438,7 @@ function unitWrongs(units: readonly Unit[], k: number, F: Frac): Wrong[] {
     case 'cbrt':
       out.push({ f: fracLin(F, R(1, 3), ZERO), display: scaled(R(3), Fe), rule: 'fkt-power-factor', level: k })
       out.push({ f: atom(root(Fe, 3)), rule: 'fkt-same-op', level: k })
-      if (isAffine(F) && !isZero(F.p) && !isZero(F.q)) out.push({ f: termwise(F, 3), rule: 'fkt-power-terms', level: k })
+      if (isAffine(F) && !scIsZero(F.p) && !scIsZero(F.q) && isRatFrac(F)) out.push({ f: termwise(F, 3), rule: 'fkt-power-terms', level: k })
       break
     case 'square': {
       const s = sqrt(Fe)
@@ -397,10 +461,10 @@ function overE(w: Expr): Expr {
   return div(w.num, den)
 }
 
-// (P·t + Q)^n gliedweise: Vorzeichen bleiben, Beträge hoch n
+// (P·t + Q)^n gliedweise: Vorzeichen bleiben, Beträge hoch n (ohne Parameter)
 function termwise(G: Frac, n: 2 | 3): Frac {
   // erst auf Nenner 1 bringen: (P·t + Q)
-  const F = { ...G, p: ratDiv(G.p, G.s), q: ratDiv(G.q, G.s), s: ONE }
+  const F = { ...G, p: ratDiv(G.p as Rational, G.s as Rational), q: ratDiv(G.q as Rational, G.s as Rational), s: ONE }
   const pw = (v: Rational) => {
     let out = ONE
     for (let i = 0; i < n; i++) out = ratMul(out, v)
@@ -408,10 +472,10 @@ function termwise(G: Frac, n: 2 | 3): Frac {
   }
   return { p: pw(F.p), q: pw(F.q), r: ZERO, s: pw(ratAbs(F.s)), t: pow(F.t, num(n)) }
 }
-// ∛(t + Q) gliedweise als ∛t + ∛Q, nur wenn Q eine dritte Potenz ist
+// ∛(t + Q) gliedweise als ∛t + ∛Q, nur wenn Q eine dritte Potenz ist (ohne Parameter)
 function termwiseRoot(F: Frac): Expr | null {
-  const P = ratDiv(F.p, F.s)
-  const q = ratDiv(F.q, F.s)
+  const P = ratDiv(F.p as Rational, F.s as Rational)
+  const q = ratDiv(F.q as Rational, F.s as Rational)
   if (!isOne(ratAbs(P))) return null
   for (let c = -6; c <= 6; c++) {
     if (c === 0) continue
@@ -462,7 +526,12 @@ function moveText(u: Unit, inner: Expr): string {
   switch (u.kind) {
     case 'lin': {
       const parts: string[] = []
-      if (!isZero(u.b)) parts.push(ratSign(u.b) > 0 ? `ziehe $${toLatex(num(u.b))}$ ab` : `addiere $${toLatex(num(ratNeg(u.b)))}$`)
+      if (!scIsZero(u.b)) parts.push(scLead(u.b) > 0 ? `ziehe $${toLatex(scExpr(u.b))}$ ab` : `addiere $${toLatex(scExpr(scNeg(u.b)))}$`)
+      // Faktor mit Parameter: teilen (M13 Schritt 5a-2b)
+      if (isPar(u.a)) {
+        parts.push(`teile durch $${toLatex(scExpr(u.a))}$`)
+        return parts.join(' und ')
+      }
       const inv = ratDiv(ONE, u.a)
       if (isOne(u.a)) {
         // kein Faktor
@@ -511,7 +580,7 @@ function solveSteps(rng: Rng, units: readonly Unit[], displays: readonly Expr[],
   const lonely = (seg: Segment) => {
     const u = units[seg.to]
     if (u.kind === 'mob') return false
-    return wrongCount(seg) < 2 || (seg.from === seg.to && u.kind === 'lin' && isOne(u.a))
+    return wrongCount(seg) < 2 || (seg.from === seg.to && u.kind === 'lin' && scIsOne(u.a))
   }
   const segs: Segment[] = []
   for (const seg of raw) {
@@ -597,7 +666,7 @@ function distinctFirst<T extends { readonly rule: string }>(ws: readonly T[]): T
 // Bruch direkt in einem Bruch (\\frac{\\frac{y - 1}{2}}{e}): schwer zu lesen, als falsche Antwort weglassen
 export const hasNestedFrac = (latex: string): boolean => /\\frac\{-?\\frac|\}\{-?\\frac/.test(latex)
 // Wert eines Terms in x
-const valueOf = (e: Expr, x: number) => evaluate(e, { x })
+const valueOf = (e: Expr, x: number) => evaluate(e, { x, ...paramEnv() })
 
 // Bruch (a·u + b)/(c·u + d) = F nach u auflösen: mit dem Nenner malnehmen, sortieren und ausklammern, teilen
 function mobSteps(rng: Rng, u: Extract<Unit, { kind: 'mob' }>, I: Expr, F: Frac, result: Frac, established0: readonly string[], wrongInverses: { expr: Expr; rule: string }[], finish: (f: Frac) => Expr): GuidedStep[] {
@@ -627,8 +696,8 @@ function mobSteps(rng: Rng, u: Extract<Unit, { kind: 'mob' }>, I: Expr, F: Frac,
   const factorLine = `${toLatex(mul(I, fracExpr(left)))} = ${toLatex(fracExpr(right))}`
   // typische Fehler: Vorzeichen beim Herüberbringen von a·u bzw. d·t nicht gewechselt, Klammer beim Ausklammern vergessen
   const sortWrongs = [
-    { content: math(`${toLatex(mul(I, fracExpr({ ...left, q: ratNeg(left.q) })))} = ${toLatex(fracExpr(right))}`), rule: 'fkt-move-sign' },
-    { content: math(`${toLatex(mul(I, fracExpr(left)))} = ${toLatex(fracExpr({ ...right, p: ratNeg(right.p) }))}`), rule: 'fkt-move-sign' },
+    { content: math(`${toLatex(mul(I, fracExpr({ ...left, q: scNeg(left.q) })))} = ${toLatex(fracExpr(right))}`), rule: 'fkt-move-sign' },
+    { content: math(`${toLatex(mul(I, fracExpr(left)))} = ${toLatex(fracExpr({ ...right, p: scNeg(right.p) }))}`), rule: 'fkt-move-sign' },
     { content: math(`${toLatex(withConst(mul(I, fracExpr({ ...left, q: ZERO })), left.q))} = ${toLatex(fracExpr(right))}`), rule: 'fkt-factor-bracket' },
   ].filter((w) => w.content !== math(factorLine))
   // 3. teilen
@@ -678,9 +747,9 @@ function mobSteps(rng: Rng, u: Extract<Unit, { kind: 'mob' }>, I: Expr, F: Frac,
     }),
   ]
 }
-const affineOf = (F: Frac, m: Rational, n: Rational): Frac => ({ p: ratMul(m, F.p), q: ratAdd2(ratMul(m, F.q), n), r: ZERO, s: ONE, t: F.t })
-const negFrac = (f: Frac): Frac => ({ ...f, p: ratNeg(f.p), q: ratNeg(f.q) })
-const minusLead = (f: Frac) => (isZero(f.p) ? ratSign(f.q) < 0 : ratSign(f.p) < 0 && ratSign(f.q) <= 0)
+const affineOf = (F: Frac, m: Sc, n: Sc): Frac => ({ p: scMul(m, F.p), q: scAdd(scMul(m, F.q), n), r: ZERO, s: ONE, t: F.t })
+const negFrac = (f: Frac): Frac => ({ ...f, p: scNeg(f.p), q: scNeg(f.q) })
+const minusLead = (f: Frac) => (scIsZero(f.p) ? scLead(f.q) < 0 : scLead(f.p) < 0 && scLead(f.q) <= 0)
 
 // ---------------------------------------------------------------- Bereiche: falsche Antworten
 
@@ -766,10 +835,26 @@ export function domainWrongs(a: Analysis, expBeforeRecip = false, negExp = false
       const w = withHole(k, ptRat(ratNeg(p.r)))
       if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
     }
+    // mit Parameter (M13 Schritt 5a-2b): 1 − a statt a − 1, −ln a statt ln a
+    if (p.kind === 'par') {
+      const w = withHole(k, ptSc(scNeg(p.v)))
+      if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
+    }
+    if (p.kind === 'lnpar') {
+      const inv = tryPar(() => scDiv(ONE, p.v))
+      const w = inv && isPar(inv) ? withHole(k, { kind: 'lnpar', v: inv }) : null
+      if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
+    }
     // ln c statt −ln c (bzw. umgekehrt)
     if (p.kind === 'ln') {
       const w = withHole(k, { kind: 'ln', r: ratDiv(ONE, p.r) })
       if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
+    }
+    // e^{x} = a ohne ln: x = a (bei e^{−x}: x = −a)
+    if (p.kind === 'lnpar') {
+      const c = negExp ? tryPar(() => scNeg(scDiv(ONE, p.v))) : p.v
+      const w = c ? withHole(k, ptSc(c)) : null
+      if (w) out.push({ set: w, rule: 'fkt-dom-exp-solve' })
     }
     if (p.kind === 'ln' || (p.kind === 'rat' && isZero(p.r) && expBeforeRecip)) {
       // e^{x} = c ohne ln: x = c; bei e^{−x} = c: x = −c (die Lücke liegt bei ln(1/c))
@@ -813,16 +898,25 @@ function stageInstruction(level: Level, given: boolean): string {
 
 const set = setLatex
 
-// Natürlicher Definitionsbereich der Formel ganz ℝ? (numerisch auf einem groben Raster)
-function formulaEverywhere(e: Expr): boolean {
-  for (let k = -40; k <= 40; k++) if (!Number.isFinite(valueOf(e, k * 0.37 + 0.011))) return false
+// Natürlicher Definitionsbereich der Formel ganz ℝ? Feines Raster, dazu genau an den Grenzen von W_f und dicht daneben: Dort
+// fehlt die Formel oft nur an einer Stelle (e^{c/(x − d)} − a bei x = d) oder auf einem kurzen Stück (Befund der unabhängigen
+// Prüfung in M13 Schritt 5a-2b; vorher hieß „D = ℝ“ dann fälschlich „aus der Formel bestimmt“)
+function formulaEverywhere(e: Expr, W: IntervalSet): boolean {
+  for (let k = -1200; k <= 1200; k++) if (!Number.isFinite(valueOf(e, k * 0.0125 + 0.0011))) return false
+  for (const i of W) {
+    for (const p of [i.lo, i.hi]) {
+      if (p.kind === 'inf') continue
+      const b = ptNum(p)
+      for (const d of [0, 1e-9, -1e-9, 1e-4, -1e-4, 0.01, -0.01]) if (!Number.isFinite(valueOf(e, b + d))) return false
+    }
+  }
   return true
 }
 
 export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omit<InverseTask, 'ref'> | null {
   const built = BUILDERS[family](rng)
   // Bausteine ohne Wirkung (mal 1 plus 0) fallen weg
-  const units = built.units.filter((u) => !(u.kind === 'lin' && isOne(u.a) && isZero(u.b)))
+  const units = built.units.filter((u) => !(u.kind === 'lin' && scIsOne(u.a) && scIsZero(u.b)))
   const { given } = built
   const a = analyze(units, given)
   if (!a || !a.injective) return null
@@ -839,6 +933,9 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
   const inverseX = inYasX(fracExpr(inverseY))
   const invLatex = toLatex(inverseX)
   if (invLatex.length > 80) return null
+  // mit Parameter: für viele feste Werte genau dasselbe wie die Rechnung ohne Parameter (M13 Schritt 5a-2b)
+  const paramName = paramOfUnits(units)
+  if (paramName && !paramConsistent(units, given, a, inverseX)) return null
   // Gegenprobe: f^{-1}(f(x)) = x im Definitionsbereich, f(f^{-1}(y)) = y in der Wertemenge
   const xs = samplesIn(a.domain, 5)
   const ys = samplesIn(a.range, 5)
@@ -941,7 +1038,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     const pair = (dInv: IntervalSet, wInv: IntervalSet) => inverseRangesContent(dInv, wInv, askD, askW)
     const wrongs: { content: string; rule: string }[] = []
     if (!sameSet(D, W)) wrongs.push({ content: pair(D, W), rule: 'fkt-swap-domains' })
-    if (askD && !isAll(W) && formulaEverywhere(inverseX)) wrongs.push({ content: pair([interval(MINUS_INF, false, PLUS_INF, false)], D), rule: 'fkt-domain-formula' })
+    if (askD && !isAll(W) && formulaEverywhere(inverseX, W)) wrongs.push({ content: pair([interval(MINUS_INF, false, PLUS_INF, false)], D), rule: 'fkt-domain-formula' })
     if (askD) for (const w of rangeWrongs(W, D)) if (w.rule !== 'fkt-range-domain') wrongs.push({ content: pair(w.set, D), rule: w.rule })
     if (askW && !given) for (const w of domainWrongs(a, expInDenominator(units), negExponent(units))) wrongs.push({ content: pair(W, w.set), rule: w.rule })
     const lineD = `D_{f^{-1}} = W_f = ${set(W)}`
@@ -969,6 +1066,8 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     )
   }
 
+  // mit Parameter: zu jedem Schritt die Karte „Funktionen mit Parameter“
+  if (paramName) for (const [i, st] of steps.entries()) steps[i] = { ...st, cards: [...st.cards, FKT_CARD.parameter] }
   const cards = [...new Set(steps.flatMap((s) => s.cards))]
   const signs = (fLatex.match(/-/g) ?? []).length
   const resultNote = withInvRanges ? `$D_{f^{-1}} = ${set(W)}$${isAll(D) ? '' : `, $W_{f^{-1}} = ${set(D)}$`}` : undefined
@@ -992,6 +1091,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     ...(given ? { given } : {}),
     analysis: a,
     wrongInverses,
+    ...(paramName ? { param: paramName } : {}),
     form: `${level}:${family}:${signs}:${formOfLatex(fLatex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`,
   }
 }
@@ -1003,7 +1103,11 @@ function lowestTerms(units: readonly Unit[]): boolean {
   for (let k = 0; k < units.length; k++) {
     const u = units[k]
     const before = units[k - 1]
-    if (u.kind === 'recip' && before?.kind === 'lin' && ints([u.c, before.a, before.b]) && g([u.c, before.a, before.b]) > 1) return false
+    if (u.kind === 'recip' && before?.kind === 'lin') {
+      // mit Parameter nur die Zahlen ohne ihn: a/(2 + 4e^{x}) nicht, a/(1 + 2e^{x}) schon
+      const rs = [u.c, before.a, before.b].filter(isRat)
+      if (rs.length === 3 ? ints(rs) && g(rs) > 1 : rs.length === 2 && ints(rs) && g(rs) > 1) return false
+    }
     if (u.kind === 'mob' && ints([u.a, u.b, u.c, u.d]) && g([u.a, u.b, u.c, u.d]) > 1) return false
   }
   return true
@@ -1013,7 +1117,7 @@ function lowestTerms(units: readonly Unit[]): boolean {
 // e^{−x} ganz innen
 export const negExponent = (units: readonly Unit[]) => {
   const [first, second] = units
-  return first?.kind === 'lin' && isOne(ratNeg(first.a)) && isZero(first.b) && second?.kind === 'exp'
+  return first?.kind === 'lin' && scIsMinusOne(first.a) && scIsZero(first.b) && second?.kind === 'exp'
 }
 
 export const expInDenominator = (units: readonly Unit[]) => {
@@ -1120,9 +1224,9 @@ function outerMobius(units: readonly Unit[], displays: readonly Expr[]): Frac | 
   let f = atom(displays[j])
   for (let k = j; k < units.length; k++) {
     const u = units[k]
-    if (u.kind === 'lin') f = { p: ratAdd2(ratMul(u.a, f.p), ratMul(u.b, f.r)), q: ratAdd2(ratMul(u.a, f.q), ratMul(u.b, f.s)), r: f.r, s: f.s, t: f.t }
+    if (u.kind === 'lin') f = { p: scAdd(scMul(u.a, f.p), scMul(u.b, f.r)), q: scAdd(scMul(u.a, f.q), scMul(u.b, f.s)), r: f.r, s: f.s, t: f.t }
     else if (u.kind === 'recip') f = fracRecip(f, u.c)
-    else if (u.kind === 'mob') f = { p: ratAdd2(ratMul(u.a, f.p), ratMul(u.b, f.r)), q: ratAdd2(ratMul(u.a, f.q), ratMul(u.b, f.s)), r: ratAdd2(ratMul(u.c, f.p), ratMul(u.d, f.r)), s: ratAdd2(ratMul(u.c, f.q), ratMul(u.d, f.s)), t: f.t }
+    else if (u.kind === 'mob') f = { p: scAdd(scMul(u.a, f.p), scMul(u.b, f.r)), q: scAdd(scMul(u.a, f.q), scMul(u.b, f.s)), r: scAdd(scMul(u.c, f.p), scMul(u.d, f.r)), s: scAdd(scMul(u.c, f.q), scMul(u.d, f.s)), t: f.t }
   }
   return f
 }

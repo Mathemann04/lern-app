@@ -321,6 +321,7 @@ Pull Request.
          gebaut“.
        - **5a-2b:** auch mit Parameter wie in älteren Klausuren (z. B. $\frac{a}{1 + e^{-x}}$, $\ln(a - x)$, $e^{-kx}$ mit
          $a, k > 0$): Grenzen, Grenzwerte und Umkehrfunktion mit dem Buchstaben, Gegenprobe für mehrere Werte des Parameters.
+         **Fertig** (16.11.2026), Einzelheiten unten unter „Klausuraufgabe mit Parameter: so gebaut“.
      - **5a-3:** Baustein „Definitionsbereich und Wertemenge“ (Bedingungen aufschreiben, Ungleichungen lösen, auch quadratisch
        und mit Vorzeichen von Brüchen, schneiden; Wertemenge über die Ränder und über die Umkehrfunktion).
      - **5a-4:** Bild „Spiegeln“ (der Graph spiegelt sich an $y = x$, Definitions- und Wertebereich als farbige Balken tauschen
@@ -566,6 +567,47 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Folgefehler; Ergebnis des Teils. Die unabhängige Prüfung rechnete 12 000 Aufgaben nach (Mathematik ohne Befund); behoben
   wurden ein falsches Vorzeichen bei „Wachstum falsch verglichen“, die Frage „Zeige, dass $f$ umkehrbar ist“ (verriet „Ja“) und
   die Reihenfolge beim Erkennen eingetippter Fehler.
+
+## Klausuraufgabe mit Parameter: so gebaut (Schritt 5a-2b)
+
+- **Zahlen mit Parameter** (`analysis/param.ts`): Jede Zahl, die vom Parameter $p > 0$ abhängt, ist ein Bruch aus zwei
+  linearen Ausdrücken, $\frac{n_0 + n_1 p}{d_0 + d_1 p}$: $a$, $-k$, $1 - a$, $\frac{a}{2}$, $\frac{3}{a}$, $\frac{a + 2}{a}$.
+  Gerechnet wird über Polynome mit Kürzen; führt eine Rechnung aus dieser Form heraus ($a^2$), baut die Aufgabe eine andere
+  Funktion (`ParamError`). Ein Vorzeichen zählt nur, wenn es für alle $p > 0$ gilt (`scSign`; $1 - a$ hat keins), die
+  Schreibweise wählt ihr Vorzeichen frei (`scLead`). Ohne Parameter rechnet alles wie bisher mit Brüchen: Eine Momentaufnahme
+  von 1980 Aufgaben (Tätigkeit, alle Stufen und Familien, Klausuraufgabe) war vor und nach dem Umbau gleich.
+- **Engine** (`chain.ts`, `edges.ts`, `inverseTasks.ts`): Die Zahlen in $a u + b$, $\frac{c}{u}$ und in den rechten Seiten
+  $\frac{p t + q}{r t + s}$ dürfen den Parameter enthalten (höchstens ein Baustein trägt ihn); Grenzen mit Parameter sind die
+  Stellen `par` und `lnpar` (ihr Logarithmus, nur wenn das Argument für alle $p > 0$ positiv ist) in `interval.ts`, geordnet
+  beim Wert `PARAM_REF` = 2,37. So gelten Rechenweg, typische Fehler, Texte und Folgefehler unverändert auch mit Parameter.
+- **Gegenprobe beim Bauen** (`analysis/paramCheck.ts`): Jede Aufgabe mit Parameter rechnet die Engine für elf feste Werte
+  ($\frac{1}{7}$ bis $40$, auch $1$) noch einmal ohne Parameter durch und vergleicht genau: $D_f$, $W_f$, Stücke mit Richtung,
+  alle Grenzwerte an den Rändern, $f(f^{-1}(y)) = y$. So hängt der Aufbau (Lücke, Reihenfolge der Grenzen, Richtung) nie vom
+  Wert ab; eine Funktion wie $\frac{2}{e^{x} + 1 - a}$ (Lücke nur für $a > 1$) kommt nicht vor.
+- **Familien** (je einmal in der Liste der Klausuraufgabe, zusammen gut ein Drittel; nicht in den Stufen der Tätigkeit):
+  $\frac{a}{b + c\,e^{\pm x}}\,(+\,d)$, $\frac{c}{a - b\,e^{\pm x}}$ bzw. $\frac{c}{b\,e^{\pm x} - a}\,(+\,d)$ mit Lücke bei
+  $\ln\frac{a}{b}$ bzw. $-\ln\frac{a}{b}$, $c\ln(a - x) + b$ (auch $\ln(a - 2x)$, $\ln(x + a)$), $\frac{c}{\ln(x + a)}$ bzw.
+  $\frac{c}{\ln(a - x)}\,(+\,d)$ mit Lücke bei $1 - a$ bzw. $a - 1$, $e^{\frac{c}{x - a}}$ (mal $m$, plus $d$) mit Lücke bei $a$,
+  $d - c\,e^{-kx}$ ($d > 0$) bzw. $c\,e^{kx} + d$, $\frac{c}{b + m\,e^{\mp kx}}\,(+\,d)$.
+- **Aufgabe:** „Gegeben ist für einen Parameter $a > 0$ die Funktion“, Teile wie ohne Parameter. Die Erklärungen nennen den
+  Parameter dort, wo sein Vorzeichen entscheidet: „$-kx \to \infty$ (wegen $k > 0$)“, „$\frac{a}{u}$ fällt (links und rechts
+  von $u = 0$, wegen $a > 0$)“, „$\frac{a}{\ldots} \to \infty$ (wegen $a > 0$)“ an einem Pol. Typische Fehler wie ohne
+  Parameter, mit dem Buchstaben gerechnet (z. B. Lücke bei $-\ln a$ statt $\ln a$, bei $a - 1$ statt $1 - a$, $e^{x} = a$ ohne
+  $\ln$ gelöst, mit $k$ malgenommen statt geteilt, Verschiebung um $a$ vergessen).
+- **Eintippen** (`checkInverseAnswer`): Tastatur mit der Taste des Parameters neben $x$ (`KeyboardSpec.param`); eine Eingabe
+  zählt nur, wenn sie für vier Werte des Parameters stimmt (je an Stellen aus $W_f$ bei diesem Wert); fehlt der Buchstabe,
+  sagt die App „Die Umkehrfunktion hängt auch von $a$ ab …“; andere Buchstaben sind unlesbar.
+- **Lernkarte** „Funktionen mit Parameter“ (`fkt-parameter`) bei jeder Frage einer Aufgabe mit Parameter.
+- **Tests:** `param.test.ts` (Rechnen gegen Kommazahlen für viele Werte, Vorzeichen für alle $p > 0$, Schreibweise wieder
+  eingelesen, ohne Parameter genau wie die Brüche), `inverseParam.test.ts` (je Familie 100 Aufgaben: Gegenprobe an der
+  angezeigten Funktion für sechs Werte, die die Engine beim Bauen nicht benutzt; jede richtige rechte Seite gilt auf dem
+  Graphen, jede falsche verfehlt ihn; Eintippen, auch mit einer Zahl statt des Buchstabens), `edges.test.ts` (Grenzwerte mit
+  Kommazahlen für drei Werte), `inverseFunction.test.ts` (Gegenprobe für vier Werte, Anteil, Angabe, Karte, Tastatur),
+  Browser-Test „Umkehrfunktion mit Parameter“ (Taste $a$, eingetippt mit dem Buchstaben). Die unabhängige Prüfung rechnete
+  1103 Klausuraufgaben mit Parameter für 12 bis 20 Werte nach (Mathematik, Erklärungen und Eintippen ohne Befund); behoben wurde
+  ein älterer Fehler: Die falsche Antwort „$D_{f^{-1}} = \mathbb{R}$“ hieß auch dann „Definitionsbereich aus der Formel
+  bestimmt“, wenn die Formel an einer Stelle fehlt ($e^{\frac{1}{x}} - a$ bei $x = 0$); jetzt prüft ein feines Raster und
+  jede Grenze von $W_f$ genau.
 
 ## Bekannte Risiken
 

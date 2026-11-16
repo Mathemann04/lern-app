@@ -10,18 +10,22 @@ import { createRng } from '../random/rng.ts'
 import { type Analysis, type Unit } from './chain.ts'
 import { EDGE_CARD, type EdgePair, LIMIT_RULE_CARDS, edgePairs, edgeSteps, edgeTrace } from './edges.ts'
 import { EDGE_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
-import { type Pt, ptNum } from './interval.ts'
+import { type Pt, ptEq, ptValue } from './interval.ts'
 import { type InverseFamily, buildInverse } from './inverseTasks.ts'
 import { LIMIT_ERROR_RULES } from './limitErrorRules.ts'
+import { PARAM_REF, paramEnv } from './param.ts'
 
 // Verhalten am Rand (M13 Schritt 5a-2a): Jeder Grenzwert wird unabhängig mit Kommazahlen an der angezeigten Funktion
 // nachgeprüft (Werte immer näher am Rand bzw. immer größere |x|), jede falsche Antwort stammt aus einem bekannten Fehler,
-// jeder neue Fehler kommt vor und steht auf einer Karte.
+// jeder neue Fehler kommt vor und steht auf einer Karte. Seit M13 Schritt 5a-2b auch Funktionen mit Parameter: nachgeprüft für
+// mehrere Werte des Parameters.
 
 // Familien der Klausuraufgabe und weitere mit offenen Rändern
-const FAMILIES: readonly InverseFamily[] = ['logistic', 'logisticGap', 'recipLn', 'negLn', 'expDecay', 'mob', 'expRecip', 'mobExp', 'recip', 'exp', 'ln', 'lnExp']
+const FAMILIES: readonly InverseFamily[] = ['logistic', 'logisticGap', 'recipLn', 'negLn', 'expDecay', 'mob', 'expRecip', 'mobExp', 'recip', 'exp', 'ln', 'lnExp', 'logisticPar', 'gapPar', 'negLnPar', 'recipLnPar', 'expRecipPar', 'expDecayK', 'logisticK']
+// Werte des Parameters für die Gegenprobe (ohne Parameter nur einer)
+const PARAM_VALUES = [0.37, PARAM_REF, 6.1]
 
-type Built = { readonly family: InverseFamily; readonly expr: Expr; readonly latex: string; readonly units: readonly Unit[]; readonly analysis: Analysis; readonly steps: readonly GuidedStep[]; readonly pairs: readonly EdgePair[] }
+type Built = { readonly family: InverseFamily; readonly expr: Expr; readonly latex: string; readonly units: readonly Unit[]; readonly analysis: Analysis; readonly steps: readonly GuidedStep[]; readonly pairs: readonly EdgePair[]; readonly param?: string }
 
 const cache = new Map<InverseFamily, Built[]>()
 function built(family: InverseFamily): Built[] {
@@ -34,7 +38,7 @@ function built(family: InverseFamily): Built[] {
     if (!t || t.given) continue
     const e = edgeSteps(rng, t.units, t.analysis)
     if (!e) continue
-    list.push({ family, expr: t.expr, latex: t.functionLatex, units: t.units, analysis: t.analysis, steps: e.steps, pairs: e.pairs })
+    list.push({ family, expr: t.expr, latex: t.functionLatex, units: t.units, analysis: t.analysis, steps: e.steps, pairs: e.pairs, ...(t.param ? { param: t.param } : {}) })
   }
   cache.set(family, list)
   return list
@@ -49,18 +53,18 @@ function expectRenderable(text: string, context: string) {
 
 // Stellen immer näher am Rand bzw. immer weiter draußen
 // (für ±∞ vom anderen Rand des äußersten Stücks aus: base)
-function approach(x: Pt, side: 1 | -1, base: number): number[] {
+function approach(x: Pt, side: 1 | -1, base: number, pv: number): number[] {
   if (x.kind === 'inf') return [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1e3, 1e4, 1e6, 1e10, 1e20, 1e50, 1e100].map((k) => base + x.sign * k)
-  const a = ptNum(x)
+  const a = ptValue(x, pv)
   return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map((k) => a + side * Math.max(1, Math.abs(a)) * 10 ** -k)
 }
 
 // Grenzwert numerisch plausibel? Gerechnet wird, bis die Zahlen zu groß werden (e^{1000} gibt es nicht). Endlich: Der Abstand
 // wird kleiner und ist am Ende klein; ±∞: Die Werte laufen stetig in diese Richtung, über 10 hinaus bzw. deutlich (ln).
-function plausible(f: Expr, x: Pt, side: 1 | -1, limit: Pt, base: number): { ok: boolean; values: number[] } {
+function plausible(f: Expr, x: Pt, side: 1 | -1, limit: Pt, base: number, pv = PARAM_REF): { ok: boolean; values: number[] } {
   const values: number[] = []
-  for (const v of approach(x, side, base)) {
-    const y = evaluate(f, { x: v })
+  for (const v of approach(x, side, base, pv)) {
+    const y = evaluate(f, { ...paramEnv(pv), x: v })
     if (!Number.isFinite(y)) break
     values.push(y)
   }
@@ -71,7 +75,7 @@ function plausible(f: Expr, x: Pt, side: 1 | -1, limit: Pt, base: number): { ok:
     // ein Logarithmus wächst langsam: dann reicht es, dass die Werte stetig und deutlich in diese Richtung laufen
     return { ok: rising && (limit.sign * last > 10 || limit.sign * (last - values[0]) > 8), values }
   }
-  const L = ptNum(limit)
+  const L = ptValue(limit, pv)
   const gaps = values.map((v) => Math.abs(v - L))
   const shrinking = gaps.every((g, i) => i === 0 || g <= gaps[i - 1] + 1e-9)
   return { ok: values.length >= 3 && shrinking && gaps.at(-1)! < 0.5 && gaps.at(-1)! <= 0.6 * gaps[0] + 1e-9, values }
@@ -84,16 +88,20 @@ describe.each(FAMILIES)('Verhalten am Rand: %s', (family) => {
     for (const t of list) {
       for (const pair of t.pairs) {
         for (const e of pair.edges) {
-          // für ±∞: Stellen im äußersten Stück (rechts bzw. links von seinem anderen Rand)
-          const piece = e.x.pt.kind === 'inf' && e.x.pt.sign > 0 ? t.analysis.pieces.at(-1)!.x.lo : t.analysis.pieces[0].x.hi
-          const base = piece.kind === 'inf' ? 0 : ptNum(piece)
-          const check = plausible(t.expr, e.x.pt, e.x.side, e.limit.pt, base)
-          expect(check.ok, `${t.latex}: x → ${ptNum(e.x.pt)} (${e.x.side}), Grenzwert ${ptNum(e.limit.pt)}, Werte ${check.values.join('; ')}`).toBe(true)
+          for (const pv of t.param ? PARAM_VALUES : [PARAM_REF]) {
+            // für ±∞: Stellen im äußersten Stück (rechts bzw. links von seinem anderen Rand)
+            const piece = e.x.pt.kind === 'inf' && e.x.pt.sign > 0 ? t.analysis.pieces.at(-1)!.x.lo : t.analysis.pieces[0].x.hi
+            const base = piece.kind === 'inf' ? 0 : ptValue(piece, pv)
+            const check = plausible(t.expr, e.x.pt, e.x.side, e.limit.pt, base, pv)
+            expect(check.ok, `${t.latex} (Parameter ${pv}): x → ${ptValue(e.x.pt, pv)} (${e.x.side}), Grenzwert ${ptValue(e.limit.pt, pv)}, Werte ${check.values.join('; ')}`).toBe(true)
+          }
           // von innen nach außen gerechnet dasselbe
-          expect(ptNum(edgeTrace(t.units, e.x)!.at(-1)!.pt), t.latex).toBe(ptNum(e.limit.pt))
+          expect(ptEq(edgeTrace(t.units, e.x)!.at(-1)!.pt, e.limit.pt), t.latex).toBe(true)
         }
         // an einer Lücke ist f nicht definiert
-        if (pair.kind === 'gap' && pair.edges[0].x.pt.kind === 'rat') expect(Number.isFinite(evaluate(t.expr, { x: ptNum(pair.edges[0].x.pt) })), t.latex).toBe(false)
+        if (pair.kind === 'gap' && (pair.edges[0].x.pt.kind === 'rat' || pair.edges[0].x.pt.kind === 'par')) {
+          for (const pv of t.param ? PARAM_VALUES : [PARAM_REF]) expect(Number.isFinite(evaluate(t.expr, { ...paramEnv(pv), x: ptValue(pair.edges[0].x.pt, pv) })), t.latex).toBe(false)
+        }
       }
       // eine Frage je Paar: äußere Ränder, Lücken
       expect(t.steps.map((s) => s.id), t.latex).toEqual(['rand', ...t.pairs.slice(1).map((_, i) => (i === 0 ? 'luecke' : `luecke-${i + 1}`))])

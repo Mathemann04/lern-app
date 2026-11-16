@@ -9,7 +9,7 @@ import { LEVELS, type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { CBRT, EXP, LN, R, SQRT, type Unit, analyze, chainExpr, lin, mob, recip } from './chain.ts'
 import { EDGE_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
-import { inSet, samplesIn, setLatex } from './interval.ts'
+import { inSet, ptNum, samplesIn, setLatex } from './interval.ts'
 import { INVERSE_FAMILIES, type InverseTask, buildInverseTask, hasNestedFrac } from './inverseTasks.ts'
 
 // Baustein „Umkehrfunktion“ (M13 Schritt 5a-1): Jede Umkehrfunktion wird unabhängig mit Kommazahlen nachgerechnet
@@ -189,6 +189,22 @@ describe('Fehler und Lernkarten', () => {
         expect(t.family).toBe(e.fkt.family)
       }
     }
+  })
+
+  it('„Definitionsbereich aus der Formel“ (D = ℝ) nur, wenn die Formel der Umkehrfunktion wirklich überall definiert ist', () => {
+    let offered = 0
+    for (const level of LEVELS) {
+      for (const t of tasks(level)) {
+        const step = t.steps.find((s) => s.id === 'bereiche')
+        if (!step?.choices.some((c) => c.errorRuleId === 'fkt-domain-formula')) continue
+        offered++
+        // dichtes Raster (bis |x| = 15, weiter draußen wird e^{x²} zu groß für Kommazahlen) und genau an den Grenzen von W_f
+        // (dort fehlt eine Formel oft nur an einer Stelle)
+        const xs = [...Array.from({ length: 6001 }, (_, k) => -15 + k * 0.005 + 0.0003), ...t.analysis.range.flatMap((i) => [i.lo, i.hi]).filter((p) => p.kind !== 'inf').map(ptNum)]
+        for (const x of xs) expect(Number.isFinite(evaluate(t.result, { x })), `${t.functionLatex}: ${t.resultLatex} bei x = ${x}`).toBe(true)
+      }
+    }
+    expect(offered).toBeGreaterThan(50)
   })
 
   it('Fehlertexte sind lesbar und verraten kein Ergebnis', () => {

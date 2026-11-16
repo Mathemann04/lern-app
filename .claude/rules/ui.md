@@ -222,3 +222,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   gestrichelten Winkelhalbierenden) mit der Tätigkeit „Funktionen“; im freien Modus Tastatur `inverse` (`INVERSE_KEYBOARD`: x,
   Hochzahlen, Klammern, √, ∛, e hoch, ln). Lernkarten-Beispiele `{ fkt: … }` zeigt `CardBody.tsx` als Rechenweg. Browser-Test
   `e2e/functions.spec.ts` (Brüche in MathLive: nach dem Nenner mit „ArrowRight“ hinaus, sonst landet alles im Nenner).
+- Seit M13 Schritt 5a-2b hat die Tastatur der Umkehrfunktion bei Funktionen mit Parameter dessen Taste neben $x$
+  (`KeyboardSpec` `{ kind: 'inverse', param: 'a' | 'k' }`, `inverseKeyboard(param)` in `ui/free/keyboard.ts`); Browser-Test in
+  `e2e/math-exam.spec.ts` („Umkehrfunktion mit Parameter“, Taste über `.MLK__keycap` mit dem Text `a`).

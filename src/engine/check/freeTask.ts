@@ -36,8 +36,9 @@ export type KeyboardSpec =
   | { readonly kind: 'vector' }
   // Grenzwerte (M13 Schritt 3a): Zahlen, Brüche, Wurzel, π, e hoch, ln, ∞
   | { readonly kind: 'limit' }
-  // Umkehrfunktion (M13 Schritt 5a-1): x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln
-  | { readonly kind: 'inverse' }
+  // Umkehrfunktion (M13 Schritt 5a-1): x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln; param: Taste für den
+  // Parameter der Funktion (M13 Schritt 5a-2b)
+  | { readonly kind: 'inverse'; readonly param?: 'a' | 'k' }
 
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")

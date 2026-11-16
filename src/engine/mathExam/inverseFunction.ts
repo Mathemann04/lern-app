@@ -1,7 +1,7 @@
 import { edgeSteps } from '../analysis/edges.ts'
 import { checkInverseAnswer } from '../analysis/functionEngine.ts'
 import { type IntervalSet, setLatex } from '../analysis/interval.ts'
-import { type InverseFamily, buildInverse, domainWrongs, expInDenominator, inverseRangesContent, negExponent, rangeWrongs } from '../analysis/inverseTasks.ts'
+import { FKT_CARD, type InverseFamily, buildInverse, domainWrongs, expInDenominator, inverseRangesContent, negExponent, rangeWrongs } from '../analysis/inverseTasks.ts'
 import type { ExamEntries, ExamItem, ExamOption, ExamPart, ExamTask } from '../exam/types.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { parseLatex } from '../parse/latex.ts'
@@ -14,12 +14,15 @@ import { hasChoices, stepItem } from './items.ts'
 // Definitions- und Wertebereich. Die Fragen sind die Schritte der Tätigkeit „Funktionen“ (analysis/inverseTasks.ts, Stufe 4
 // „wie in der Klausur“) und die Grenzwerte an den Rändern (analysis/edges.ts), alles zuerst auf Papier. Eintippen lässt sich
 // die Umkehrfunktion (geprüft wie im freien Modus). Definitions- und Wertebereich von f^{-1} rechnen mit den eigenen Antworten
-// zu D_f und W_f weiter (Folgefehler). Funktionen mit Parameter (wie in älteren Klausuren) kommen mit Schritt 5a-2b.
+// zu D_f und W_f weiter (Folgefehler). Seit Schritt 5a-2b auch Funktionen mit Parameter a > 0 bzw. k > 0 wie in älteren
+// Klausuren (a/(1 + e^{−x}), c/(a − e^{x}), ln(a − x), c/ln(x + a), e^{c/(x − a)}, d − c·e^{−kx}, c/(b + e^{−kx})): Grenzen,
+// Grenzwerte und Umkehrfunktion mit dem Buchstaben, geprüft für viele Werte des Parameters (analysis/paramCheck.ts).
 
 export const INVERSE_FN_EXAM_TASK = 3
 
 // Familien der Tätigkeit, die in den Altklausuren vorkommen bzw. ihnen gleichen; mehrfach genannt = häufiger. Die Lücke im
 // Definitionsbereich (c/(a − b e^{x}), c/ln(x + a)) ist die Falle der Klausur: Sie gibt ein Loch in der Wertemenge von f^{-1}.
+// Die Familien mit Parameter (je einmal, zusammen gut ein Drittel) wie in älteren Klausuren.
 export const EXAM_FAMILIES: readonly InverseFamily[] = [
   'logisticGap',
   'logisticGap',
@@ -33,6 +36,13 @@ export const EXAM_FAMILIES: readonly InverseFamily[] = [
   'mob',
   'expRecip',
   'mobExp',
+  'logisticPar',
+  'gapPar',
+  'negLnPar',
+  'recipLnPar',
+  'expRecipPar',
+  'expDecayK',
+  'logisticK',
 ]
 
 // Schritte des Auflösens (je ein Baustein bzw. beim Bruch mal nehmen, ausklammern, teilen)
@@ -100,7 +110,8 @@ function inverseEntries(t: Built, step: GuidedStep): ExamEntries {
   })
   return {
     groups: [{ shape: 'term', label: 'f^{-1}(x) =', count: 1, name: 'Deine Umkehrfunktion' }],
-    keyboard: { kind: 'inverse' },
+    // mit Parameter: seine Taste neben x
+    keyboard: t.param ? { kind: 'inverse', param: t.param } : { kind: 'inverse' },
     check: (input) => checkInverseAnswer(t, (input[0]?.[0] ?? '').trim(), shown),
   }
 }
@@ -135,7 +146,9 @@ function tryBuild(seed: number, attempt: number, family: InverseFamily): ExamTas
   }
   // Verhalten an den Rändern: äußere Ränder, Seiten einer Lücke
   const lEdges = letter()
-  push(lEdges, 'Untersuche das Verhalten von $f$ an den Rändern des Definitionsbereichs.', edges.steps.map((s) => paper(s, `${lEdges}-${s.id}`)))
+  // mit Parameter: auch die Karte „Funktionen mit Parameter“
+  const shownEdges = t.param ? edges.steps.map((s) => ({ ...s, cards: [...s.cards, FKT_CARD.parameter] })) : edges.steps
+  push(lEdges, 'Untersuche das Verhalten von $f$ an den Rändern des Definitionsbereichs.', shownEdges.map((s) => paper(s, `${lEdges}-${s.id}`)))
   // umkehrbar
   const lMono = letter()
   // neutral gefragt (nicht „Zeige, dass …“): Sonst schieden die Antworten „Nein: …“ von vornherein aus (Befund der Prüfung)
@@ -162,7 +175,7 @@ function tryBuild(seed: number, attempt: number, family: InverseFamily): ExamTas
 
   return {
     title: 'Umkehrfunktion',
-    intro: 'Gegeben ist die Funktion',
+    intro: t.param ? `Gegeben ist für einen Parameter $${t.param} > 0$ die Funktion` : 'Gegeben ist die Funktion',
     givenLatex: t.functionLatex,
     note: 'Ohne Taschenrechner.',
     parts,
