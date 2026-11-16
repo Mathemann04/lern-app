@@ -2011,3 +2011,30 @@ Neue Entscheidungen unten anfügen.
     beim Definitionsbereich ein ganzes Stück, heißt der Fehler „Bedingung des Logarithmus vergessen“ (Ergebnis ℝ ohne die
     Polstellen); Monotonie-Erklärungen sagen bei einer Polstelle „auf jedem Teil“; kein „mal 1“ mehr in Tipps; der Text zu
     „Grenzwert als Wert genommen“ gilt nur für streng monotone Funktionen und nennt auch Polstellen.
+- 16.11.2026: M13 Schritt 5a-2a (Klausuraufgabe „Umkehrfunktion“ ohne Parameter, Spur A). Entscheidungen:
+  - **Schritt 5a-2 geteilt** in 5a-2a (ohne Parameter) und 5a-2b (mit Parameter wie in älteren Klausuren), weil Grenzen,
+    Grenzwerte und Umkehrfunktion mit einem Buchstaben eine eigene Rechnung brauchen; die Aufgabe ohne Parameter ist so schon
+    zum Üben da. Die Umkehrfunktion kam seit 2023 nicht mehr in der Klausur; der Klausur-Überblick zeigt das wie bisher.
+  - **Teile wie in den Altklausuren**, ohne Skizze: Definitionsbereich, Verhalten an den Rändern, Monotonie und
+    Umkehrbarkeit, Wertemenge, Umkehrfunktion, ihr Definitions- und Wertebereich. Ist $D_f$ bzw. $W_f$ ganz $\mathbb{R}$, fehlt
+    der Teil (es gäbe zu wenige typische falsche Antworten). Die Frage zur Monotonie ist neutral („Untersuche $f$ auf
+    Monotonie und Umkehrbarkeit“), sonst schieden die Antworten „Nein: …“ von vornherein aus (Befund der unabhängigen Prüfung).
+  - **Ränder paarweise:** eine Frage zu den äußeren Rändern, eine je Lücke (links und rechts), je 1 Punkt; die Frage nennt die
+    Stellen nicht (sie verriete den Definitionsbereich aus Teil a), die Antworten zeigen sie erst nach „Auf Papier gelöst“.
+    Falsche Antworten: derselbe Denkfehler an beiden Rändern oder an einem; ein Fehler an einem Baustein, danach richtig
+    weitergerechnet. Wo es den Fehler schon bei „Grenzwerte“ gibt, zählt er dort (gleicher Text, Lernkarte aus „Grenzwerte“);
+    neu sind fünf Fehler `fkt-edge-…` und die Lernkarte „Verhalten an den Rändern“. Sie kommen bisher nur in der
+    Klausuraufgabe vor; in die Tätigkeit kommen die Ränder mit Schritt 5a-3 („Wertemenge über die Ränder“).
+  - **Folgefehler** bei Definitions- und Wertebereich von $f^{-1}$: richtig ist auch, was aus den eigenen Antworten zu $D_f$
+    und $W_f$ folgt (die Frage ist erst dran, wenn beide beantwortet sind). Die Wertemenge zählt dagegen für sich (aus falschen
+    Grenzwerten folgt oft keine sinnvolle Menge).
+  - **Punkte:** je Frage 1, je Schritt beim Auflösen ½; die richtige Umkehrfunktion gibt den ganzen Teil. Zusammen 5,5 bis 9.
+  - **Abwechslung:** Die Familien der Klausur haben wenige Formen; darum in der Tätigkeit (auch Stufe 4) Lücken auch bei
+    $e^{-x}$ (bei $-\ln c$, die Engine schreibt $-\ln r$ als $\ln\frac{1}{r}$) und mit dem Nenner $b\,e^{x} - a$, Verschiebung
+    in der Hälfte der Aufgaben. $\ln\frac{1}{n}$ heißt überall $-\ln n$.
+  - **Eingetippte Umkehrfunktion:** Kehrwert und Spiegelbild von $f$ sind oft nur auf $D_f$ definiert; die App vergleicht sie
+    jetzt auch dort (vorher blieb z. B. $-\frac{5}{\ln(x - 6)}$ unerkannt, auch im freien Modus der Tätigkeit). Passt eine
+    Eingabe zu zwei Fehlern, zählt der der falschen Antwort, die die Frage zeigt.
+  - **Nach der unabhängigen Prüfung** (12 000 Aufgaben nachgerechnet, alle Grenzwerte, Bereiche und Umkehrfunktionen ohne
+    Befund): Bei „Wachstum falsch verglichen“ hat das falsche Unendlich jetzt das Vorzeichen des Bruchs (vorher bei negativem
+    Faktor im Nenner manchmal das andere).

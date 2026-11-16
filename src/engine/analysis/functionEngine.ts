@@ -59,7 +59,10 @@ function errorVerdict(rule: string, message?: string): FreeVerdict {
   return { kind: 'wrong', title: 'Noch nicht richtig.', ...(message ? { message } : {}), error: { id: rule, name: r.name, why: r.why } }
 }
 
-export function checkInverseAnswer(task: InverseTask, latex: string): FreeVerdict {
+// auch für die Klausuraufgabe „Umkehrfunktion“ (mathExam/inverseFunction.ts), dort ohne Nummer der Tätigkeit; first: falsche
+// Umkehrfunktionen, die zuerst geprüft werden (die falschen Antworten der Frage: Passt eine Eingabe zu zwei Fehlern, zählt der,
+// den die Antwort nennt)
+export function checkInverseAnswer(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongInverses' | 'expr'>, latex: string, first: readonly { readonly expr: Expr; readonly rule: string }[] = []): FreeVerdict {
   if (latex.replace(/\\left|\\right|\s/g, '') === '') return { kind: 'unreadable', title: 'Gib zuerst eine Funktion ein.' }
   const parsed = parseLatex(latex)
   if (!parsed.ok) return { kind: 'unreadable', title: 'Das kann ich nicht lesen.', message: parsed.message }
@@ -74,9 +77,11 @@ export function checkInverseAnswer(task: InverseTask, latex: string): FreeVerdic
   }
   if (!contains(input, 'x')) return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Die Umkehrfunktion hängt von $x$ ab: Löse $y = f(x)$ nach $x$ auf und vertausche dann $x$ und $y$.' }
   if (sameAt(input, task.result, xs)) return { kind: 'correct', title: 'Richtig!', answer: input }
-  // typische Fehler: falsch aufgelöst (mit Folgefehlern), Kehrwert, an der x-Achse gespiegelt
-  for (const w of task.wrongInverses) if (sameAt(input, w.expr, xs)) return errorVerdict(w.rule)
-  if (sameAt(input, task.expr, xs)) return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Das ist $f$ selbst. Setze $y = f(x)$, löse nach $x$ auf und vertausche dann $x$ und $y$.' }
+  // typische Fehler: falsch aufgelöst (mit Folgefehlern), Kehrwert, an der x-Achse gespiegelt. Kehrwert und Spiegelbild sind
+  // Formeln mit f, oft nur im Definitionsbereich von f definiert: dort auch vergleichen (M13 Schritt 5a-2a)
+  const wide = [...xs, ...samplesIn(task.analysis.domain, 4)]
+  for (const w of [...first, ...task.wrongInverses]) if (sameAt(input, w.expr, wide)) return errorVerdict(w.rule)
+  if (sameAt(input, task.expr, wide)) return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Das ist $f$ selbst. Setze $y = f(x)$, löse nach $x$ auf und vertausche dann $x$ und $y$.' }
   return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Prüfe mit einer Zahl: Setzt du $f(a)$ in deine Funktion ein, muss wieder $a$ herauskommen.' }
 }
 

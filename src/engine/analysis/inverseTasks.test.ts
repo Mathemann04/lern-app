@@ -8,7 +8,7 @@ import { parseLatex } from '../parse/latex.ts'
 import { LEVELS, type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { CBRT, EXP, LN, R, SQRT, type Unit, analyze, chainExpr, lin, mob, recip } from './chain.ts'
-import { FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
+import { EDGE_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
 import { inSet, samplesIn, setLatex } from './interval.ts'
 import { INVERSE_FAMILIES, type InverseTask, buildInverseTask, hasNestedFrac } from './inverseTasks.ts'
 
@@ -172,7 +172,8 @@ describe('Fehler und Lernkarten', () => {
     const used = new Set(LEVELS.flatMap((level) => tasks(level).flatMap((t) => t.steps.flatMap((s) => s.choices.map((c) => c.errorRuleId)))))
     const onCards = new Set(FUNCTION_CARD_LIST.flatMap((c) => c.errors))
     for (const r of FUNCTION_ERROR_RULES) {
-      expect(used.has(r.id), r.id).toBe(true)
+      // Fehler am Rand: bisher nur in der Klausuraufgabe (edges.test.ts)
+      if (!EDGE_ERROR_IDS.has(r.id)) expect(used.has(r.id), r.id).toBe(true)
       expect(onCards.has(r.id), r.id).toBe(true)
     }
     for (const id of onCards) expect(FUNCTION_ERROR_RULES.some((r) => r.id === id), id).toBe(true)

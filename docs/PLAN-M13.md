@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2 und 5a-1 fertig (15./16.11.2026), als Nächstes Schritt 5a-2.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 und 5a-2a fertig (15./16.11.2026), als Nächstes Schritt 5a-2b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -314,8 +314,13 @@ Pull Request.
      weil der Klausurmodus Vorrang hat):
      - **5a-1:** Tätigkeit „Funktionen“ mit dem Baustein „Umkehrfunktion“ in fünf Stufen, geführt und frei, Lernkarten,
        typische Fehler. **Fertig** (16.11.2026), Einzelheiten unten unter „Umkehrfunktion: so gebaut“.
-     - **5a-2:** Klausuraufgabe „Umkehrfunktion“ (Definitionsbereich, Randverhalten, Monotonie zeigen, Wertemenge,
-       Umkehrfunktion mit Definitions- und Wertebereich; auch mit Parameter wie in älteren Klausuren).
+     - **5a-2** (geteilt am 16.11.2026, weil Funktionen mit Parameter eine eigene Rechnung mit Buchstaben in den Grenzen
+       brauchen): Klausuraufgabe „Umkehrfunktion“ (Definitionsbereich, Randverhalten, Monotonie zeigen, Wertemenge,
+       Umkehrfunktion mit Definitions- und Wertebereich).
+       - **5a-2a:** ohne Parameter. **Fertig** (16.11.2026), Einzelheiten unten unter „Klausuraufgabe Umkehrfunktion: so
+         gebaut“.
+       - **5a-2b:** auch mit Parameter wie in älteren Klausuren (z. B. $\frac{a}{1 + e^{-x}}$, $\ln(a - x)$, $e^{-kx}$ mit
+         $a, k > 0$): Grenzen, Grenzwerte und Umkehrfunktion mit dem Buchstaben, Gegenprobe für mehrere Werte des Parameters.
      - **5a-3:** Baustein „Definitionsbereich und Wertemenge“ (Bedingungen aufschreiben, Ungleichungen lösen, auch quadratisch
        und mit Vorzeichen von Brüchen, schneiden; Wertemenge über die Ränder und über die Umkehrfunktion).
      - **5a-4:** Bild „Spiegeln“ (der Graph spiegelt sich an $y = x$, Definitions- und Wertebereich als farbige Balken tauschen
@@ -530,6 +535,37 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   erkannt. Browser-Test `e2e/functions.spec.ts`. Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (Mathematik ohne
   Befund); behoben wurden falsch benannte Fehler (Nenner geteilt statt malgenommen, fehlender Teil statt fehlender Stelle),
   „mal 1“ in Tipps und die Monotonie über eine Polstelle hinweg in der Erklärung.
+
+## Klausuraufgabe Umkehrfunktion: so gebaut (Schritt 5a-2a)
+
+- **Aufgabe 3** (`mathExam/inverseFunction.ts`): „Gegeben ist die Funktion $f(x) = \ldots$“, Familien der Tätigkeit wie in den
+  Altklausuren: $\frac{c}{a \mp b\,e^{\pm x}}$ mit und ohne Lücke, $\frac{c}{\ln(x + a)}$, $c\ln(a - x) + b$ je doppelt,
+  $d - c\,e^{-kx}$, $\frac{ax + b}{cx + d}$, $e^{\frac{c}{x - a}}$, $\frac{a e^{x} + b}{c e^{x} + d}$ je einmal. Etwa die Hälfte hat
+  eine Lücke im Definitionsbereich (die Falle der Klausur: ein Loch in der Wertemenge von $f^{-1}$).
+- **Teile** wie in der Klausur, Fragen aus Stufe 4 der Tätigkeit, alle zuerst auf Papier: a) Definitionsbereich (fehlt bei
+  $D_f = \mathbb{R}$), b) Verhalten an den Rändern, c) Monotonie und Umkehrbarkeit (neutral gefragt, sonst schieden die
+  Antworten „Nein“ aus), d) Wertemenge (fehlt bei $W_f = \mathbb{R}$), e) auflösen (je ½ Punkt) und die Umkehrfunktion (Ergebnis
+  des Teils, eintippen mit der Tastatur der Umkehrfunktion, geprüft wie im freien Modus; passt die Eingabe zu einer falschen
+  Antwort der Frage, zählt deren Fehler), f) Definitions- und Wertebereich von $f^{-1}$, gerechnet mit den eigenen Antworten zu
+  $D_f$ und $W_f$ (Folgefehler). Sonst 1 Punkt je Frage, zusammen 5,5 bis 9 Punkte.
+- **Verhalten an den Rändern** (`analysis/edges.ts`): Grenzwerte exakt von innen nach außen über die Bausteine der Verkettung,
+  gefragt paarweise: die äußeren Ränder ($x \to \pm\infty$ bzw. „am linken und am rechten Rand von $D_f$“, ohne die Stellen zu
+  nennen) und beide Seiten einer Lücke. Antworten wie $\lim_{x \to (\ln 4)^-} f(x) = \infty,\ \lim_{x \to (\ln 4)^+} f(x) =
+  -\infty$; falsche Antworten: ein typischer Fehler an einem Baustein, dann richtig weitergerechnet, an beiden Rändern zugleich
+  oder an einem. Fehler aus „Grenzwerte“ (Vorzeichen am Pol, $\frac{c}{0}$ als 0, $e^{-\infty}$ als $-\infty$ oder 1, Exponent
+  gegen 0, $e^0 = 0$, $\ln 1 = 1$, $\frac{\infty}{\infty} = 1$, Wachstum) und fünf neue mit Vorsilbe `fkt-edge-`: Verschiebung
+  vergessen, $\ln 0^+$ als 0 oder $+\infty$, ein Minus übersehen, Richtung der e-Funktion verwechselt, $\frac{c}{\pm\infty}$ als
+  unendlich. Lernkarte „Verhalten an den Rändern“. Der Lösungsweg nennt jeden Teil mit seinem Grenzwert
+  („$e^{x} \to 4$, $e^{x} - 4 \to 0^{-}$, also $f(x) \to \infty$“).
+- **Nebenbei in der Tätigkeit:** Lücken auch bei $e^{-x}$ (bei $-\ln c$) und mit Nenner $b\,e^{x} - a$; $\ln\frac{1}{n}$ heißt
+  $-\ln n$; beim Definitionsbereich neu der Fehler „Vorzeichen“ auch bei $\ln c$, $e^{-x} = c$ ohne $\ln$ gelöst gibt $x = -c$;
+  frei erkennt die App Kehrwert und Spiegelbild von $f$ jetzt auch, wenn sie nur auf $D_f$ definiert sind.
+- **Tests** (`mathExam/inverseFunction.test.ts`, `analysis/edges.test.ts`): Punkte, Teile, Lesbarkeit; Gegenprobe mit Kommazahlen
+  an der angezeigten Funktion (Definitionsbereich, Wertemenge innen und außen, $f^{-1}(f(x)) = x$, jeder Grenzwert an Stellen
+  immer näher am Rand bzw. immer größerem $|x|$ für 12 Familien); falsche Antworten nie gleichwertig; Abwechslung; Eintippen;
+  Folgefehler; Ergebnis des Teils. Die unabhängige Prüfung rechnete 12 000 Aufgaben nach (Mathematik ohne Befund); behoben
+  wurden ein falsches Vorzeichen bei „Wachstum falsch verglichen“, die Frage „Zeige, dass $f$ umkehrbar ist“ (verriet „Ja“) und
+  die Reihenfolge beim Erkennen eingetippter Fehler.
 
 ## Bekannte Risiken
 

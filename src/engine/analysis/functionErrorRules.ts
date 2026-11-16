@@ -400,7 +400,58 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
       short: r`Monoton auf jedem Teil, nicht über den Pol hinweg.`,
     },
   },
+  // ---------------------------------------------------------------- Verhalten am Rand (Klausuraufgabe 3, M13 Schritt 5a-2a)
+  // Weitere Fehler an den Rändern kommen aus „Grenzwerte“ (lim-…): Vorzeichen am Pol, c/0 als 0, e^{−∞} als −∞ oder 1 …
+  {
+    id: 'fkt-edge-shift',
+    name: 'Beim Grenzwert die Zahl vergessen, um die $f$ verschoben ist',
+    wrongFormula: r`\lim_{x \to \infty} \left(\frac{3}{e^{x} + 1} + 2\right) = 0`,
+    why: {
+      detailed: r`Eine Zahl, die dazukommt, verschiebt **jeden** Wert von $f$, auch den Grenzwert. Bestimme zuerst, wohin der Teil mit $x$ geht, und zähle die Zahl am Ende dazu: Geht ein Bruch gegen 0, geht $\text{Bruch} + 2$ gegen 2.`,
+      short: r`Die Zahl, um die $f$ verschoben ist, gehört zum Grenzwert dazu.`,
+    },
+  },
+  {
+    id: 'fkt-edge-ln-zero',
+    name: '$\\ln u$ für $u \\to 0^+$ als 0 oder $+\\infty$ gerechnet',
+    wrongFormula: r`\lim_{x \to 2^+} \ln(x - 2) = 0`,
+    why: {
+      detailed: r`Den Wert 0 hat der Logarithmus bei $u = 1$ ($\ln 1 = 0$). Geht $u$ von rechts gegen 0, wird $\ln u$ beliebig stark **negativ**: $\ln 0{,}001 \approx -6{,}9$, $\ln 0{,}000001 \approx -13{,}8$. Also $\ln u \to -\infty$ für $u \to 0^+$.`,
+      short: r`$\ln u \to -\infty$ für $u \to 0^+$.`,
+    },
+  },
+  {
+    id: 'fkt-edge-factor-sign',
+    name: 'Ein Minus vor $x$ oder vor einem Faktor übersehen',
+    wrongFormula: r`\lim_{x \to -\infty} (5 - x) = -\infty`,
+    why: {
+      detailed: r`Ein negativer Faktor dreht die Richtung um: Für $x \to -\infty$ wird $-x$ riesig **positiv**, also $5 - x \to +\infty$. Ebenso geht $-2u \to -\infty$, wenn $u \to +\infty$. Setze zur Probe eine große Zahl mit dem richtigen Vorzeichen ein, z. B. $x = -1000$.`,
+      short: r`Ein Minus davor dreht $+\infty$ und $-\infty$ um.`,
+    },
+  },
+  {
+    id: 'fkt-edge-exp-dir',
+    name: 'Richtung der e-Funktion verwechselt',
+    wrongFormula: r`\lim_{x \to \infty} e^{-x} = \infty`,
+    why: {
+      detailed: r`Schau zuerst, wohin der **Exponent** geht: $e^{u}$ wächst für $u \to +\infty$ über alle Grenzen und geht für $u \to -\infty$ gegen 0 (positiv bleibt sie immer). Bei $e^{-x}$ ist der Exponent $-x$: Er geht für $x \to \infty$ gegen $-\infty$ und für $x \to -\infty$ gegen $+\infty$.`,
+      short: r`Erst der Exponent, dann $e^{\ldots}$: $e^{u} \to 0$ für $u \to -\infty$.`,
+    },
+  },
+  {
+    id: 'fkt-edge-recip-inf',
+    name: '$\\frac{c}{u}$ für $u \\to \\pm\\infty$ als unendlich gerechnet',
+    wrongFormula: r`\lim_{x \to \infty} \frac{3}{\ln x} = \infty`,
+    why: {
+      detailed: r`Wird der Nenner betragsmäßig riesig und der Zähler bleibt eine feste Zahl, wird der Bruch **winzig**: $\frac{3}{1000} = 0{,}003$. Unendlich wird ein Bruch, wenn sein Nenner gegen 0 geht, nicht wenn er wächst.`,
+      short: r`Riesiger Nenner, feste Zahl oben: Der Bruch wird winzig.`,
+    },
+  },
 ]
+
+// Fehler am Rand des Definitionsbereichs: kommen bisher nur in der Klausuraufgabe vor (analysis/edges.ts), nicht in den
+// Aufgaben der Tätigkeit; Tests in edges.test.ts
+export const EDGE_ERROR_IDS: ReadonlySet<string> = new Set(['fkt-edge-shift', 'fkt-edge-ln-zero', 'fkt-edge-factor-sign', 'fkt-edge-exp-dir', 'fkt-edge-recip-inf'])
 
 export function functionErrorRule(id: string): FunctionErrorRule {
   const found = FUNCTION_ERROR_RULES.find((e) => e.id === id)

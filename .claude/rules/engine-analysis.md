@@ -105,3 +105,17 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   - Tests: `analysis/inverseTasks.test.ts` (Bereiche exakt an Beispielen; je Stufe 200 Aufgaben: f^{-1}(f(x)) = x, Bereiche innen
     und außen, richtige Gleichungen gelten auf dem Graphen, falsche verfehlen ihn, lesbar, Abwechslung, Fehler und Karten),
     `analysis/functionEngine.test.ts` (frei), `e2e/functions.spec.ts`.
+- Verhalten am Rand (M13 Schritt 5a-2a, für Klausuraufgabe 3): `analysis/edges.ts`. `edgePairs(analysis)` (äußere Ränder, je Lücke
+  beide Seiten; null bei einem Rand, der dazugehört), `edgeTrace(units, x)` (von innen nach außen über `layersOf`, `imagePt`,
+  `dirOf` aus `chain.ts`, mit Seite: `Lim` = Stelle und Annäherung von oben/unten), `edgeSteps(rng, units, analysis)` (je Paar
+  eine Frage `rand`, `luecke`, Gegenprobe gegen die Bereiche der Untersuchung). Falsche Antworten: `unitFaults` je Baustein
+  (lin: Minus übersehen, außen Verschiebung vergessen; exp: $e^{-\infty}$ als $-\infty$ oder 1, Richtung, $e^0 = 0$; ln: $\ln 0^+$
+  als 0 oder $+\infty$, $\ln 1 = 1$; recip: Vorzeichen am Pol, $\frac{c}{0} = 0$ bzw. im Exponenten „gegen 0“, $\frac{c}{\infty}$
+  als unendlich; mob: $\frac{\infty}{\infty} = 1$, Wachstum), danach richtig weitergerechnet, an beiden Rändern oder an einem
+  (`pairWrongs`, Gewichte `WEIGHT`, verschiedene Fehler zuerst). Fehler aus „Grenzwerte“ mit ihrer Karte (`LIMIT_RULE_CARDS`),
+  neue `fkt-edge-…` (`EDGE_ERROR_IDS` in `functionErrorRules.ts`, Karte `fkt-rand`). Tests `analysis/edges.test.ts` (Grenzwerte
+  numerisch an Stellen immer näher am Rand, gerechnet bis die Zahlen zu groß werden; je Familie 120 Aufgaben).
+- Seit 5a-2a in `chain.ts`: $-\ln r$ als $\ln\frac{1}{r}$ (`isMinusOne`), so gibt es Lücken bei $e^{-x}$; `interval.ts`: $\ln\frac{1}{n}$
+  als $-\ln n$, `ptSideLatex` (Stelle mit Seite, Klammern außer bei natürlichen Zahlen); `inverseTasks.ts`: exportiert
+  `domainWrongs` (mit `negExp`), `rangeWrongs`, `expInDenominator`, `negExponent`, `inverseRangesContent`; logisticGap auch mit
+  Nenner $b\,e^{x} - a$, Verschiebung zur Hälfte.
