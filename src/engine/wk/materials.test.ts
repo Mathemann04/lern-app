@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ratToNumber } from '../rational.ts'
-import { LIGHT_HEAVY_LIMIT, METALS, densityOf } from './materials.ts'
+import { LIGHT_HEAVY_LIMIT, METALS, PHASE_DIAGRAM_MELTING, densityOf, meltingPointOf } from './materials.ts'
 
 // Gegenprobe der Kennwerttabelle (Regeln §3) mit einer zweiten, unabhängigen Quelle: dem Periodensystem von PubChem (NIH),
 // abgerufen am 16.11.2026 (https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV), Werte wie dort: Dichte in g/cm³,
@@ -55,5 +55,16 @@ describe('Werkstoffkunde: Kennwerttabelle', () => {
       expect(metal.group, metal.id).not.toBe('eisen')
     }
     expect(calc.some((m) => m.id === 'Sn')).toBe(false)
+  })
+
+  it('Schmelztemperaturen nur für Zustandsdiagramme (Bi, Cd) wie in einer zweiten Quelle (tec-science, bis 1 K)', () => {
+    const second: Readonly<Record<string, number>> = { Bi: 271, Cd: 321 }
+    expect(Object.keys(PHASE_DIAGRAM_MELTING).sort()).toEqual(Object.keys(second).sort())
+    for (const [symbol, melt] of Object.entries(PHASE_DIAGRAM_MELTING)) {
+      expect(Math.abs(melt - second[symbol]), symbol).toBeLessThanOrEqual(1)
+      expect(METALS.some((m) => m.id === symbol), symbol).toBe(false)
+      expect(meltingPointOf(symbol)).toBe(melt)
+    }
+    expect(meltingPointOf('Cu')).toBe(1085)
   })
 })

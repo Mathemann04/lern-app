@@ -1,6 +1,7 @@
 import type { Card } from './cards.ts'
 
-// Lernkarten der Physik (M10), ein Ordner je Tätigkeit; seit Schritt 1a „Einheiten und Messwerte“. Beispiele sind
+// Lernkarten der Physik (M10), ein Ordner je Tätigkeit; seit Schritt 1a „Einheiten und Messwerte“ (seit 1b-1 mit den
+// signifikanten Stellen). Beispiele sind
 // Rechnungen des Baukastens (Rechenart, Stufe, Startwert, Umrechnung bzw. Situation); den Rechenweg rechnet die Engine
 // (phys/engine.ts, physCardExample). Jeder typische Fehler und jeder Denkfehler der Aufgaben steht auf einer Karte.
 
@@ -165,5 +166,74 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     when: 'Wenn etwas erwärmt oder abgekühlt wird, zum Beispiel bei Wärmeausdehnung oder Wärmemengen.',
     examples: [{ phys: { course: COURSE, kind: 'temp-differenz', level: 2, seed: 19, sub: 'werkstueck' } }, { phys: { course: COURSE, kind: 'temp-differenz', level: 3, seed: 20, sub: 'chicago-d' } }],
     errors: ['phys-temp-differenz-273', 'phys-temp-differenz-32', 'phys-temp-absolut', 'phys-mis-differenz-273', 'phys-mis-differenz-start', 'phys-mis-kelvin-fahrenheit'],
+  },
+  // ---------------------------------------------------------------- Signifikante Stellen (Schritt 1b-1)
+  {
+    id: 'phys-stellen',
+    topic: COURSE,
+    title: 'Signifikante Stellen zählen',
+    level: 1,
+    rules: [],
+    formulas: [T`0{,}0\underline{450}\,\mathrm{kg}:\ 3\ \text{Stellen}`, T`\underline{8{,}05}\,\mathrm{mm}:\ 3\ \text{Stellen}`, T`\underline{12{,}50}\,\mathrm{mm}:\ 4\ \text{Stellen}`],
+    memo: T`Zähle ab der ersten Ziffer, die nicht $0$ ist, alle Ziffern bis zum Ende. Nullen davor zeigen nur, wo das Komma steht. Nullen dazwischen und am Ende nach dem Komma wurden gemessen und zählen mit.`,
+    note: T`Umrechnen mit einem Vorsatz und Zehnerpotenzen ändern die Zahl der signifikanten Stellen nicht: $0{,}0450\,\mathrm{kg} = 45{,}0\,\mathrm{g} = 4{,}50 \cdot 10^{-2}\,\mathrm{kg}$. Eine ganze Zahl mit Nullen am Ende wie $1200$ ist mehrdeutig; eindeutig wird sie mit Zehnerpotenz, etwa $1{,}20 \cdot 10^{3}$.`,
+    when: 'Bei jedem Messwert: Die signifikanten Stellen sagen, wie genau eine Größe bekannt ist.',
+    examples: [{ phys: { course: COURSE, kind: 'stellen-zaehlen', level: 1, seed: 21, sub: 'probe' } }, { phys: { course: COURSE, kind: 'stellen-zaehlen', level: 2, seed: 22, sub: 'kugel' } }],
+    errors: [
+      'phys-stellen-fuehrend',
+      'phys-stellen-endnull',
+      'phys-stellen-zwischennull',
+      'phys-stellen-nachkomma',
+      'phys-stellen-angehaengt',
+      'phys-potenz-vorzeichen',
+      'phys-potenz-verzaehlt',
+      'phys-mis-fuehrende-null',
+      'phys-mis-null-nie',
+      'phys-mis-endnull-egal',
+      'phys-mis-komma-tausend',
+      'phys-mis-umrechnen-stellen',
+    ],
+  },
+  {
+    id: 'phys-genauigkeit',
+    topic: COURSE,
+    title: 'Wie genau ist eine Angabe?',
+    level: 1,
+    rules: [],
+    formulas: [T`4{,}30\,\mathrm{m}:\quad 4{,}295\,\mathrm{m}\ \text{bis}\ 4{,}305\,\mathrm{m}`, T`4{,}3\,\mathrm{m}:\quad 4{,}25\,\mathrm{m}\ \text{bis}\ 4{,}35\,\mathrm{m}`],
+    memo: T`Eine gerundete Angabe ist auf ihre letzte Stelle genau. Der wahre Wert liegt höchstens eine halbe Einheit dieser Stelle darüber oder darunter, bei $4{,}30\,\mathrm{m}$ also $0{,}005\,\mathrm{m}$.`,
+    note: T`Auch eine Null am Ende nach dem Komma ist eine letzte Stelle: $4{,}3\,\mathrm{m}$ heißt $\pm 0{,}05\,\mathrm{m}$, $4{,}30\,\mathrm{m}$ heißt $\pm 0{,}005\,\mathrm{m}$. In einer anderen Einheit bleibt der Bereich derselbe, nur anders geschrieben.`,
+    when: 'Wenn du wissen willst, wie genau eine Angabe ist, etwa um zwei Messungen zu vergleichen.',
+    examples: [{ phys: { course: COURSE, kind: 'genauigkeit', level: 1, seed: 23, sub: 'welle' } }, { phys: { course: COURSE, kind: 'genauigkeit', level: 2, seed: 24, sub: 'licht' } }],
+    errors: ['phys-genauigkeit-ganz', 'phys-genauigkeit-abgeschnitten', 'phys-genauigkeit-stelle', 'phys-mis-exakt', 'phys-mis-nachkomma'],
+  },
+  {
+    id: 'phys-runden',
+    topic: COURSE,
+    title: 'Ergebnis sinnvoll runden',
+    level: 1,
+    rules: [],
+    formulas: [T`4{,}2\,\mathrm{m} \cdot 3{,}15\,\mathrm{m} = 13{,}23\,\mathrm{m^2} \approx 13\,\mathrm{m^2}`, T`7808\,\mathrm{kg/m^3} \approx 7{,}81 \cdot 10^{3}\,\mathrm{kg/m^3}`],
+    memo: T`Ein Produkt oder ein Quotient bekommt so viele signifikante Stellen wie die ungenaueste Angabe. Gerundet wird erst ganz am Ende: Ist die erste Ziffer, die wegfällt, eine $5$ oder größer, wird aufgerundet, sonst abgerundet.`,
+    note: T`Genaue Zahlen wie $\frac{1}{2}$ oder $2$ in einer Formel zählen nicht, $\pi$ nimmst du mit allen Ziffern. Zwischenergebnisse rechnest du mit allen Ziffern weiter. Wäre eine ganze Zahl mit Nullen am Ende mehrdeutig, schreibst du sie mit Zehnerpotenz.`,
+    when: 'Bei jedem Ergebnis aus Messwerten, bevor du es hinschreibst.',
+    examples: [{ phys: { course: COURSE, kind: 'runden', level: 1, seed: 25, sub: 'rechteck' } }, { phys: { course: COURSE, kind: 'runden', level: 3, seed: 26, sub: 'wuerfel' } }],
+    errors: [
+      'phys-runden-anzeige',
+      'phys-runden-genaueste',
+      'phys-runden-nachkomma',
+      'phys-runden-abgeschnitten',
+      'phys-runden-zu-frueh',
+      'phys-runden-mehrdeutig',
+      'phys-runden-genaue-zahl',
+      'phys-mis-rechner-ungenau',
+      'phys-mis-fest-runden',
+      'phys-mis-genaueste',
+      'phys-mis-zu-frueh',
+      'phys-mis-anzeige',
+      'phys-mis-mehrdeutig',
+      'phys-mis-stellen-streichen',
+      'phys-mis-genaue-zahl',
+    ],
   },
 ]

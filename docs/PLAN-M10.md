@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-3 fertig** (16.11.2026); als Nächstes 1b.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-1 fertig** (16.11.2026); als Nächstes 1b-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -296,7 +296,22 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        nichts zum Eintippen (nur „Einheiten prüfen“), kommen ihre Aufgaben geführt. Gezielt üben (Lernkarten, Fortschritt)
        immer geführt: Dort steht der Fehler sicher unter den Antworten.
    - **1b:** Bausteine signifikante Stellen, Messreihen, Messabweichungen, Skalare und Vektoren; Bilder Zielscheiben,
-     Gauß-Kurve, Pfeilkette.
+     Gauß-Kurve, Pfeilkette. Geteilt (16.11.2026):
+     - **1b-1 (fertig, 16.11.2026):** Baustein „Signifikante Stellen“ mit drei Rechenarten. „Stellen zählen“: Welche Ziffern
+       eines Messwerts sind signifikant? (Antworten als Zahl mit unterstrichenen Ziffern; Grundlagen eine Art von Nullen,
+       Vertiefung zwei Arten und danach die Zehnerpotenz, Klausurniveau erst mit einem Vorsatz umrechnen, dann zählen; 26
+       Messgeräte und Situationen, 18 Umrechnungen). „Genauigkeit“: Zwischen welchen Werten liegt der wahre Wert einer
+       gerundeten Angabe? (± eine halbe Einheit der letzten Stelle; Vertiefung mit Null am Ende oder Zehnerpotenz,
+       Klausurniveau in einer anderen Einheit). „Runden“: Ergebnis eines Produkts oder Quotienten aus Messwerten sinnvoll
+       runden (Grundlagen nur das Ergebnis, ab Vertiefung erst die Zahl der Stellen, auch mit genauen Zahlen wie $\frac{1}{2}$
+       und $\pi$; Klausurniveau mit Zwischenergebnis, das man nicht vorher rundet, und Zehnerpotenz, wo eine Zahl sonst
+       mehrdeutig wäre; 27 Situationen, auf Klausurniveau mit zusammenpassenden Werten). Bild „Zahlenstrahl“ nach der
+       Antwort: Bereich des wahren Werts bzw. die Anzeige zwischen den gerundeten Nachbarn mit Mitte und Pfeil. 8
+       Wissensfragen, 17 Rechenfehler, 15 Denkfehler, drei Lernkarten. Nur geführt: Beim Eintippen prüft die Toleranz das
+       Runden nicht (eine Prüfung der Ziffern kommt bei Bedarf später).
+     - **1b-2:** Bausteine „Messreihen“ (Mittelwert, Standardabweichung, Ergebnis mit Unsicherheit) und „Messabweichungen“
+       (zufällig oder systematisch, Gauß-Kurve); Bilder Messreihe als Punkte mit Mittelwert, Zielscheiben, Gauß-Kurve.
+     - **1b-3:** Baustein „Skalare und Vektoren“ (Verschiebungen nach Himmelsrichtungen); Bild Pfeilkette.
 2. **Bewegungen**
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
      Vorlesung; Bild „Bewegung abspielen“.
@@ -386,6 +401,34 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-temp-differenz-273` | $273{,}15$ bei einer Änderung verrechnet | $20 \to 80\,{}^\circ\mathrm{C}$: $333{,}15\,\mathrm{K}$ |
   | `phys-temp-differenz-32` | $32$ bei einer Änderung verrechnet | $27\,{}^\circ\mathrm{F}$ Änderung: $\frac{5}{9}(27 - 32) \approx -2{,}8\,{}^\circ\mathrm{C}$ |
   | `phys-temp-absolut` | eine Temperatur statt der Änderung umgerechnet | $20 \to 80\,{}^\circ\mathrm{C}$: $353{,}15\,\mathrm{K}$ |
+
+  Seit Schritt 1b-1 (Katalogbeispiele in `phys/stellen.test.ts`):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-stellen-fuehrend` | führende Nullen mitgezählt | $0{,}0450\,\mathrm{kg}$: 5 Stellen |
+  | `phys-stellen-endnull` | Null am Ende nach dem Komma nicht gezählt oder weggelassen | $12{,}50\,\mathrm{mm}$: 3 Stellen |
+  | `phys-stellen-zwischennull` | Null zwischen Ziffern nicht gezählt | $8{,}05\,\mathrm{mm}$: 2 Stellen |
+  | `phys-stellen-nachkomma` | Nachkommastellen statt signifikanter Stellen gezählt | $0{,}0450\,\mathrm{kg}$: 4 Stellen |
+  | `phys-stellen-angehaengt` | Null angehängt, die nicht gemessen wurde | $0{,}0450 = 4{,}500 \cdot 10^{-2}$ |
+  | `phys-potenz-vorzeichen` | Hochzahl der Zehnerpotenz mit falschem Vorzeichen | $0{,}0450 = 4{,}50 \cdot 10^{2}$ |
+  | `phys-potenz-verzaehlt` | Komma um eine Stelle verzählt | $0{,}0450 = 4{,}50 \cdot 10^{-3}$ |
+  | `phys-genauigkeit-ganz` | eine ganze statt einer halben Einheit der letzten Stelle | $4{,}30\,\mathrm{m}$: $4{,}29$ bis $4{,}31\,\mathrm{m}$ |
+  | `phys-genauigkeit-abgeschnitten` | Angabe wie abgeschnitten gelesen | $4{,}30\,\mathrm{m}$: $4{,}30$ bis $4{,}31\,\mathrm{m}$ |
+  | `phys-genauigkeit-stelle` | Bereich an der falschen Stelle abgelesen | $4{,}30\,\mathrm{m}$: $4{,}25$ bis $4{,}35\,\mathrm{m}$ |
+  | `phys-runden-anzeige` | Anzeige des Taschenrechners übernommen | $4{,}2\,\mathrm{m} \cdot 3{,}15\,\mathrm{m} = 13{,}23\,\mathrm{m^2}$ |
+  | `phys-runden-genaueste` | nach der genauesten statt der ungenauesten Angabe gerundet | $13{,}2\,\mathrm{m^2}$ |
+  | `phys-runden-nachkomma` | Nachkommastellen statt signifikanter Stellen übernommen | $0{,}145\,\mathrm{kg} \cdot 6{,}2\,\mathrm{m/s} = 0{,}9$ |
+  | `phys-runden-abgeschnitten` | abgeschnitten statt gerundet | $3{,}15\,\mathrm{m} \cdot 4{,}4\,\mathrm{m} = 13\,\mathrm{m^2}$ |
+  | `phys-runden-zu-frueh` | Zwischenergebnis zu früh gerundet | Würfel $2{,}50\,\mathrm{cm}$, $122\,\mathrm{g}$: $7{,}82 \cdot 10^{3}\,\mathrm{kg/m^3}$ |
+  | `phys-runden-mehrdeutig` | ganze Zahl mit Nullen am Ende: mehrdeutig | $7810\,\mathrm{kg/m^3}$ |
+  | `phys-runden-genaue-zahl` | genaue Zahl der Formel als Angabe gezählt | $f = \frac{1}{2{,}4\,\mathrm{s}} = 0{,}4\,\mathrm{Hz}$ |
+
+  Denkfehler der Wissensfragen seit 1b-1 (`phys-mis-…`): führende Nullen für signifikant gehalten, Nullen nie gezählt,
+  Nullen am Ende für bedeutungslos gehalten, Komma als Tausendertrennzeichen gelesen, Messwert für exakt gehalten,
+  Nachkommastellen mit Genauigkeit gleichgesetzt, Umrechnen ändert die Genauigkeit, Rundung dem Taschenrechner
+  zugeschrieben, immer auf feste Stellen gerundet, nach der genauesten Angabe gerundet, Zwischenergebnisse gleich gerundet,
+  Anzeige für das Ergebnis gehalten, Nullen am Ende einer ganzen Zahl für eindeutig gehalten, Ziffern gestrichen statt
+  gerundet, genaue Zahlen wie Messwerte gezählt.
 - **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der

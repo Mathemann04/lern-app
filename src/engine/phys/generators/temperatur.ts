@@ -58,6 +58,11 @@ export const SITUATIONS: readonly Situation[] = [
   { id: 'argon', scale: 'K', values: ['87'], text: 'Flüssiges Argon siedet bei etwa @.' },
   { id: 'gas-k', scale: 'K', values: ['220', '180'], text: 'Ein Gas wird in einem Versuch auf @ abgekühlt.' },
   { id: 'tiefkuehl-k', scale: 'K', values: ['193', '183'], text: 'Ein Tiefkühlschrank im Labor erreicht @.' },
+  // seit Schritt 1b-1 (mehr Abwechslung im Klausurniveau)
+  { id: 'eisbad', scale: 'K', values: ['273,15'], text: 'Ein Eisbad hat @.' },
+  { id: 'sommer-k', scale: 'K', values: ['303,15', '308,15'], text: 'An einem heißen Tag hat die Luft @.' },
+  { id: 'kessel', scale: 'K', values: ['373,15', '393,15'], text: 'Wasserdampf in einem Kessel hat @.' },
+  { id: 'trockeneis-k', scale: 'K', values: ['194,65'], text: 'Trockeneis hat eine Temperatur von etwa @.' },
   { id: 'newyork', scale: 'F', values: ['68', '86', '50', '77'], text: 'Der Wetterbericht für New York meldet @.' },
   { id: 'chicago', scale: 'F', values: ['14', '23', '5'], text: 'In Chicago ist es an einem Wintertag @ kalt.' },
   { id: 'fieber-us', scale: 'F', values: ['98,6', '100,4', '102,2'], text: 'Ein Fieberthermometer aus den USA zeigt @.' },
@@ -70,6 +75,10 @@ export const SITUATIONS: readonly Situation[] = [
   { id: 'kanada', scale: 'F', values: ['32'], text: 'Ein Thermometer in Kanada zeigt genau @.' },
   { id: 'texas', scale: 'F', values: ['95', '104'], text: 'In Texas zeigt das Thermometer mittags @.' },
   { id: 'colorado', scale: 'F', values: ['21,2', '17,6'], text: 'Auf einer Skipiste in Colorado sind es @.' },
+  { id: 'sauna-us', scale: 'F', values: ['176', '194'], text: 'Eine Sauna in Minnesota ist auf @ geheizt.' },
+  { id: 'alaska', scale: 'F', values: ['-4', '-22'], text: 'In Alaska zeigt das Thermometer im Januar @.' },
+  { id: 'seattle', scale: 'F', values: ['59', '71,6'], text: 'An einem Frühlingstag in Seattle sind es @.' },
+  { id: 'grill-us', scale: 'F', values: ['248', '320'], text: 'Ein Grill in Texas läuft mit @.' },
 ]
 
 type Change = { readonly id: string; readonly scale: Scale; readonly pairs: readonly (readonly [string, string])[]; readonly text: string }

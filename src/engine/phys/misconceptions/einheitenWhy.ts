@@ -147,4 +147,65 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Zwischen Gefrier- und Siedepunkt des Wassers liegen $100$ Grad Celsius, aber $180$ Grad Fahrenheit. Ein Grad Fahrenheit ist also nur $\frac{5}{9}$ so groß wie ein Grad Celsius.`,
     short: T`Ein Grad Fahrenheit ist $\frac{5}{9}$ Grad Celsius.`,
   },
+  // Signifikante Stellen (Schritt 1b-1)
+  'phys-mis-fuehrende-null': {
+    detailed: T`Nullen vor der ersten Ziffer, die nicht $0$ ist, hängen nur von der Einheit ab und zeigen, wo das Komma steht: $0{,}0036\,\mathrm{km} = 3{,}6\,\mathrm{m}$. Sie wurden nicht gemessen.`,
+    short: 'Führende Nullen zeigen nur das Komma.',
+  },
+  'phys-mis-null-nie': {
+    detailed: T`Eine Null kann eine gemessene Ziffer sein wie jede andere: zwischen zwei Ziffern ($3{,}07$) oder am Ende nach dem Komma ($7{,}40$). Nur Nullen vor der ersten Ziffer ungleich $0$ zählen nicht.`,
+    short: 'Nullen dazwischen und am Ende nach dem Komma zählen.',
+  },
+  'phys-mis-endnull-egal': {
+    detailed: T`Eine Null am Ende nach dem Komma wurde mitgemessen: $7{,}4\,\mathrm{m}$ ist auf Zehntel genau, $7{,}40\,\mathrm{m}$ auf Hundertstel. Der Wert ist derselbe, die Genauigkeit nicht.`,
+    short: 'Eine Null am Ende nach dem Komma macht die Angabe genauer.',
+  },
+  'phys-mis-komma-tausend': {
+    detailed: 'Im Deutschen ist das Komma das Dezimalkomma. Tausender trennt man höchstens mit einem kleinen Abstand, nie mit einem Komma; das tun nur englische Texte.',
+    short: 'Das Komma trennt die Nachkommastellen ab.',
+  },
+  'phys-mis-exakt': {
+    detailed: 'Jede Messung hat eine Unsicherheit. Viele Stellen heißen nur, dass genauer gemessen wurde; der wahre Wert liegt trotzdem in einem kleinen Bereich um die Angabe.',
+    short: 'Kein Messwert ist exakt.',
+  },
+  'phys-mis-nachkomma': {
+    detailed: T`Wie viele Nachkommastellen eine Angabe hat, hängt von der Einheit ab: $1{,}25\,\mathrm{m}$ hat zwei, $125\,\mathrm{cm}$ keine, und doch ist es dieselbe Messung. Die Genauigkeit zeigen die signifikanten Stellen.`,
+    short: 'Nachkommastellen hängen von der Einheit ab.',
+  },
+  'phys-mis-umrechnen-stellen': {
+    detailed: 'Beim Umrechnen mit einem Vorsatz (Meter in Millimeter, Gramm in Kilogramm) wandern nur das Komma oder die Zehnerpotenz. Die gemessenen Ziffern bleiben dieselben; neue kommen nicht dazu, weil nicht genauer gemessen wurde.',
+    short: 'Ein Vorsatz verschiebt nur das Komma, nicht die Ziffern.',
+  },
+  'phys-mis-rechner-ungenau': {
+    detailed: 'Der Taschenrechner rechnet viel genauer als jede Messung. Gerundet wird, weil die Angaben nur begrenzt genau sind; mehr Ziffern im Ergebnis wären nicht gemessen.',
+    short: 'Gerundet wird wegen der Messung, nicht wegen des Rechners.',
+  },
+  'phys-mis-fest-runden': {
+    detailed: 'Eine feste Zahl von Stellen gibt es nicht. Wie viele Stellen ein Ergebnis bekommt, richtet sich nach den Angaben, aus denen es berechnet wird.',
+    short: 'Die Angaben bestimmen die Stellen, keine feste Regel.',
+  },
+  'phys-mis-genaueste': {
+    detailed: 'Ein Produkt ist nur so genau wie sein ungenauester Teil. Eine sehr genaue Angabe hilft nichts, wenn eine andere grob ist.',
+    short: 'Der ungenaueste Teil bestimmt die Genauigkeit.',
+  },
+  'phys-mis-zu-frueh': {
+    detailed: 'Jede Rundung ändert den Wert ein wenig. Rechnet man mit dem gerundeten Wert weiter, wandert dieser Fehler ins Ergebnis und kann dessen letzte Stelle verschieben.',
+    short: 'Gerundete Zwischenwerte tragen den Fehler weiter.',
+  },
+  'phys-mis-anzeige': {
+    detailed: 'Der Taschenrechner kennt die Genauigkeit der Angaben nicht und zeigt einfach alle Ziffern, die er hat. Die meisten davon wurden nie gemessen.',
+    short: 'Die Anzeige weiß nichts über die Genauigkeit.',
+  },
+  'phys-mis-mehrdeutig': {
+    detailed: 'Bei einer ganzen Zahl mit Nullen am Ende sieht man nicht, ob die Nullen gemessen sind oder nur die Stellen bis zum Komma füllen. Eindeutig wird sie erst mit Zehnerpotenz oder einer größeren Einheit.',
+    short: 'Nullen am Ende einer ganzen Zahl sind mehrdeutig.',
+  },
+  'phys-mis-stellen-streichen': {
+    detailed: 'Runden ändert eine Zahl nur wenig. Wer Ziffern vor dem Komma streicht oder das Komma verschiebt, ändert ihren Wert um ein Vielfaches; vor dem Komma bleiben Platzhalter oder eine Zehnerpotenz stehen.',
+    short: 'Runden darf den Wert nicht vervielfachen.',
+  },
+  'phys-mis-genaue-zahl': {
+    detailed: 'Zahlen in Formeln wie ein Faktor oder eine Hochzahl sind genau festgelegt, nicht gemessen. Sie haben beliebig viele Stellen und begrenzen das Ergebnis nicht.',
+    short: 'Genaue Zahlen in Formeln zählen nicht.',
+  },
 }

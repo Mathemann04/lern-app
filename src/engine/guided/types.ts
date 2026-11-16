@@ -10,6 +10,7 @@ import type { GraphFigure } from '../analysis/graph.ts'
 import type { TangentInput } from '../analysis/tangent.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
+import type { NumberLine } from '../phys/numberLine.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
@@ -92,6 +93,9 @@ export type GuidedStep = {
   // Bild „drei Skalen“ unter der Frage (Physik, M10 Schritt 1a-2): Temperatur auf Kelvin, Celsius und Fahrenheit; die
   // gefragte Skala zeigt ein Fragezeichen, bis die Frage beantwortet ist
   readonly thermo?: ThermoFigure
+  // Zahlenstrahl, der erst nach der Antwort erscheint (Physik, M10 Schritt 1b-1): Bereich einer gerundeten Angabe bzw. die
+  // Anzeige des Taschenrechners zwischen den gerundeten Nachbarn
+  readonly numberLine?: NumberLine
   // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
   readonly statics?: StaticsFigure
   // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)

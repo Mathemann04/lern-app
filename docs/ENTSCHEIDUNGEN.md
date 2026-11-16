@@ -1883,6 +1883,57 @@ Neue Entscheidungen unten anfügen.
   - **Kennwerte abgeglichen** mit dem Periodensystem von PubChem (frei zugänglich, NIH): Schmelztemperaturen alle gleich,
     Dichten auf drei Ziffern gleich bis auf Kupfer (PubChem 8,933, CRC Handbook 8,96 bei 20 °C). Die App bleibt bei 8,96,
     der Unterschied (0,3 %) liegt weit unter der Toleranz; die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.
+- 16.11.2026: M10 Schritt 1b-1 (Spur B, Baustein „Signifikante Stellen“, von der geplanten Aufgabe gestartet). Entscheidungen:
+  - **Schritt 1b geteilt** in 1b-1 (signifikante Stellen), 1b-2 (Messreihen, Messabweichungen) und 1b-3 (Skalare und
+    Vektoren): Die Sitzung davor brach am Nutzungslimit ab, ein Schritt mit vier Bausteinen wäre zu groß.
+  - **Nur geführt:** Beim Eintippen prüft die App mit Toleranz; damit gälte „13,23“ statt „13“ als richtig, das Runden
+    selbst ließe sich nicht prüfen. Darum haben die drei Rechenarten kein `free`; im freien Modus kommen sie wie „Einheiten
+    prüfen“ geführt, wenn nur sie angekreuzt sind. Ein Eintippen mit Prüfung der Ziffern („2,50“ ist nicht „2,5“) kommt bei
+    Bedarf später (braucht den eingetippten Text statt der Zahl).
+  - **Zählen mit unterstrichenen Ziffern:** Die Antworten zeigen die Zahl mit unterstrichenen Ziffern und die Anzahl
+    („$0{,}0\underline{450}$: 3 Stellen“). So sieht man, welche Ziffern ein Fehler mitzählt oder weglässt; Antworten mit
+    gleicher Anzahl, aber anderen Ziffern bleiben unterscheidbar.
+  - **Regel nur für Produkte und Quotienten** (wie in der Vorlesung): keine Summen. Genaue Zahlen ($1$, $2$, $\frac{1}{2}$,
+    $\frac{4}{3}$) zählen nicht, $\pi$ mit allen Ziffern des Taschenrechners (gerechnet mit 15 Ziffern). Bei 5 wird
+    aufgerundet; Aufgaben, deren Anzeige so nah an der Mitte liegt, dass die achte Ziffer entschiede, kommen nicht vor.
+  - **Zehnerpotenz nur, wo nötig:** Ergebnisse stehen ohne Zehnerpotenz, außer eine ganze Zahl bräuchte Nullen am Ende
+    (mehrdeutig) oder die Zahl ist sehr klein oder groß. Grundlagen und Vertiefung haben keine solchen Ergebnisse; im
+    Klausurniveau ist „mehrdeutig“ ein eigener Fehler.
+  - **Klausurniveau mit Zwischenergebnis:** Die Aufgabe nennt die Anzeige des Zwischenergebnisses (acht Ziffern), man
+    rechnet selbst weiter; richtig ist das Ergebnis mit allen Ziffern (der Taschenrechner behält sie), „zu früh gerundet“
+    ist die Rechnung mit dem schon gerundeten Zwischenergebnis. Werte, die zusammenpassen müssen (Würfel und Kugel aus einem
+    echten Werkstoff, Sprint, Bremsweg, Fallversuch), stehen paarweise (`linked`), sonst entstünden Würfel mit 90 g/cm³
+    oder Sprinter mit 25 m/s (Befund der unabhängigen Prüfung).
+  - **Bild „Zahlenstrahl“ erst nach der Antwort:** Vorher verriete der Abstand der Striche die gefragte Stelle.
+  - **Nummern der Fragen ab 1000** (Hunderterstelle = Stufe): Für die vier Bausteine zum Messen reicht der Platz unter 100
+    je Stufe nicht mehr; der Test prüft jetzt die Hunderterstelle.
+  - **Mehr Abwechslung bei der Temperatur:** Mit dem fünften Baustein bekam „Temperatur“ im Klausurniveau andere Nummern und
+    nur noch 61 Formen unter 200 (Grenze 65). Darum acht neue Situationen in Kelvin und Fahrenheit (alle mit glatten Werten
+    in Grad Celsius). Der Test zu 600 °C sucht die Aufgabe jetzt über die Situation statt über Nummern, die sich mit jedem
+    neuen Baustein verschieben.
+  - **Gezielt üben:** Seltene Fehler (Zehnerpotenz, zu früh gerundet, mehrdeutig, genaue Zahl, abgeschnitten) zieht der
+    Erzeuger mit dem Fehler im Fokus so lange neu, bis er vorkommt, aber nur in Stufen, in denen das möglich ist.
+  - **„Umrechnen ändert die Stellen nicht“ nur für Vorsätze** (Befund der Prüfung): Bei °C in K oder km/h in m/s stimmt
+    das so nicht; Frage, Karte und Erklärung sagen jetzt „mit einem Vorsatz“.
+- 16.11.2026: M5 Schritt 2a (Werkstoffkunde, Spur D: Engine für Zweistoffsysteme und Zustandsdiagramm zum Anfassen).
+  Entscheidungen:
+  - **Schritt 2 geteilt** in 2a (Engine, Bild, Lernkarten), 2b (Thema spielbar mit Ablesefragen) und 2c (Antippen und
+    Beschriften), weil Sitzungen am Nutzungslimit abbrachen; jeder Teil lässt sich einzeln ausprobieren.
+  - **Lernkarten vor dem Thema:** Der Ordner eines Themas, das noch „kommt bald“, steht unter den Lernkarten, sobald es
+    Karten hat. So lässt sich das Diagramm zum Anfassen schon jetzt nutzen (Kapitel 5 läuft gerade in der Vorlesung).
+  - **Linien als Zusammensetzung über der Temperatur** mit einer Wölbung, nicht als Polygon: So kennt die Engine zu jeder
+    Temperatur die Enden der Konode exakt, und die Tests (lückenlos, Massenbilanz, Linienenden) gelten genau.
+  - **Eckwerte der echten Systeme:** Ag-Cu nach der frei zugänglichen Bewertung von NIST (779 °C, 28,4 % Cu, Grenzen
+    8,3 % Cu in Ag und 7,5 % Ag in Cu). Ältere Tabellen und docs/WERKSTOFFKUNDE.md nennen 28,1 %, 8,8 % und 8 %; die App
+    fragt deshalb keine genauen Löslichkeiten echter Systeme ab. Bi-Cd: 146 °C und 40 % Cd (tec-science, DoITPoMS). Die
+    Schmelztemperaturen von Bi und Cd (271 und 321 °C, CRC Handbook) stehen in einer kleinen Zusatztabelle in
+    `materials.ts` mit Gegenprobe gegen tec-science, nicht in der Liste mit Dichten; Dichte und Abgleich mit PubChem folgen
+    (der Abruf war in der automatischen Sitzung gesperrt).
+  - **Zahlen aus vereinfachten Bildern:** Konode und Anteile mit Zahlen zeigen die Lernkarten nur an erfundenen Systemen;
+    bei echten Systemen sind nur die Eckwerte echt, das Diagramm zum Anfassen sagt dort „Werte aus dem vereinfachten Bild
+    abgelesen“. Unbeschriftete Diagramme für „Welcher Typ?“ kommen in 2b nur aus erfundenen Systemen.
+  - **Schieberegler statt Ziehen** (wie im Plan), Startpunkt unter dem Namen des ersten Felds mit Schmelze und Kristallen,
+    Namen der Felder über der Konode mit Rand in der Grundfarbe, damit sie lesbar bleiben.
 - 16.11.2026: M11 Schritt 2a (Freischneiden, Stufen 1 und 2, Spur C). Entscheidungen:
   - **Schritt 2 geteilt** (wie 1b): 2a Tätigkeit mit den Bausteinen Lager; Seile, Rollen und Federn; glatte Berührung,
     Stufen 1 und 2 geführt mit Bildern als Antworten, „Lager lösen“; 2b Stufe 3 („Welcher Pfeil ist falsch?“ antippen) und
