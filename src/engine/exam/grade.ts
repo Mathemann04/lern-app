@@ -123,8 +123,10 @@ export function enteredOption(build: ExamItemBuild, answer: string | undefined):
   const value = entries.valueOf?.(input) ?? null
   const unfinished = (verdict.kind === 'unfinished' && entries.exact?.(input)) || (otherVerdict?.kind === 'unfinished' && other!.exact?.(input))
   const error = verdict.kind === 'wrong' ? verdict.error : undefined
-  // erkannter typischer Fehler: Name und Erklärung der falschen Antwort mit diesem Fehler, aber das Eingetippte
-  const known = error ? build.options.find((o) => o.errorRuleId === error.id && o.id !== build.expected) : undefined
+  // erkannter typischer Fehler: Name und Erklärung der falschen Antwort mit diesem Fehler, aber das Eingetippte. Haben mehrere
+  // Antworten denselben Fehler (an verschiedenen Stellen), die, deren Erklärung die Prüfung genannt hat (M13 Schritt 4b-1)
+  const sameRule = error ? build.options.filter((o) => o.errorRuleId === error.id && o.id !== build.expected) : []
+  const known = sameRule.find((o) => o.why !== undefined && o.why === error?.why) ?? sameRule[0]
   const option: ExamOption = {
     id: answer!,
     content,

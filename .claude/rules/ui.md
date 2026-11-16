@@ -198,3 +198,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
   `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
   Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).
+- Seit M13 Schritt 4b-1 die Kästchen-Form `term` (`EntryGroup`, ein ganzer Term, bisher Ableitungen in der Klausuraufgabe 4):
+  Name darüber in `FitWidth`, Kästchen über die ganze Breite, Name für Vorlesehilfen „Deine Ableitung“ (`EntryInput.tsx`).
