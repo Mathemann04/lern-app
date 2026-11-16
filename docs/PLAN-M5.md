@@ -1,7 +1,7 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
-Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a und 1b
-fertig** (16.11.2026). Nächster Schritt: 2 (Zustandsdiagramme lesen).
+Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
+2a fertig** (16.11.2026). Nächster Schritt: 2b (Thema „Zustandsdiagramme lesen“ spielbar, Ablesefragen).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -349,8 +349,22 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      der Dichte der Aufgabe als Marke) und auf drei Lernkarten, mit Tests „Bild passt zur Aufgabe“; Kennwerttabelle mit dem
      Periodensystem von PubChem abgeglichen. Unter der Frage steht noch kein Bild: Jedes der drei Bilder verriete dort die
      Antwort (docs/ENTSCHEIDUNGEN.md); Bilder als Teil der Frage kommen mit „Im Bild antippen“ und „Beschriften“ in Schritt 2.
-2. **Zustandsdiagramme lesen:** Engine für Zweistoffsysteme (alle Typen aus Eckdaten, Felder, Linien, Konode, Hebel,
-   Abkühlkurve), Bild mit Schiebereglern, neue Fragearten „Im Bild antippen“ und „Beschriften“, Thema mit drei Stufen.
+2. **Zustandsdiagramme lesen**, geteilt (16.11.2026, damit jeder Teil sicher in eine Sitzung passt):
+   - **2a (fertig, 16.11.2026):** Engine für Zweistoffsysteme `wk/phaseDiagram.ts`: fünf Typen aus Eckdaten (unmischbar,
+     Linse, eutektisch fest unmischbar, eutektisch mit Randlöslichkeit, peritektisch), Felder, Linien, besondere Punkte,
+     Konode und Hebel, Gefügeanteile unter $T_E$, Knicke und Haltepunkte der Abkühlkurve, mit den Tests aus „Teil B“;
+     14 Systeme: vereinfacht echt Fe-Pb, Cu-Ni, Bi-Cd, Ag-Cu (Eckwerte mit Quelle) und je zwei erfundene je Typ. Bild
+     „Zustandsdiagramm“ (beschriftet oder leer, mit Punkt und Konode) und zum Anfassen (Schieberegler für Legierung und
+     Temperatur, Feld, Konode und Anteile wandern mit; Umschalter zwischen den fünf Typen). Lernkarten-Ordner
+     „Zustandsdiagramme lesen“ mit drei Karten (Felder und Linien, Zustand ablesen und Konode, Typen); der Ordner steht schon
+     unter den Lernkarten, das Thema selbst noch auf „kommt bald“.
+   - **2b:** Thema spielbar in drei Stufen: Ablesefragen aus der Engine (Feld bei Legierung und Temperatur, Typ eines
+     unbeschrifteten Diagramms, Linie benennen, Konodenenden, Abkühlkurve), Wissensfragen der sechs Unterthemen mit
+     Denkfehlern und Texten, gezieltes Üben, Bild im Ergebnis. Unbeschriftete Diagramme für „Welcher Typ?“ nur aus erfundenen
+     Systemen (die echten verraten sich über den Namen); Zahlen zu Konode und Anteilen nur bei erfundenen Systemen (bei den
+     echten sind nur die Eckwerte echt). Wird bei Bedarf weiter geteilt.
+   - **2c:** neue Fragearten „Im Bild antippen“ und „Beschriften“ (allgemein in `src/ui/guided/`, auch für Physik und
+     Mechanik), im Thema eingesetzt; Abkühlkurve als Bild.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
    (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.

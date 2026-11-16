@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { type DensityFigure, type TimelineFigure, type TreeFigure, type WkFigure as Figure, wkFigureById } from '../../engine/wk/figures.ts'
 import { RichText } from '../RichText.tsx'
+import { PhaseDiagramView } from './PhaseDiagram.tsx'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Baum der Werkstoffgruppen, Dichte-Skala, Zeitstrahl. Die Daten rechnet die
 // Engine (engine/wk/figures.ts); hier wird nur gezeichnet, als SVG mit den Farben der App (hell und dunkel über die
@@ -30,6 +31,8 @@ export function WkFigure({ id }: { id: string }) {
 export function WkDrawing({ figure }: { figure: Figure }) {
   if (figure.kind === 'tree') return <Tree figure={figure} />
   if (figure.kind === 'density') return <Density figure={figure} />
+  // eigener Zustand (Schieberegler): bei einer neuen Id neu beginnen
+  if (figure.kind === 'phase') return <PhaseDiagramView key={figure.id} figure={figure} />
   return <Timeline figure={figure} />
 }
 

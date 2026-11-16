@@ -840,7 +840,9 @@ Hebel an der Linse (Folien 13 und 14) und Zusammensetzung und Phasenanteile beim
   mit Zeit und Temperatur (Frage auf Folie 28).
 - Kennwerte Ag-Cu (Standarddaten, vor Verwendung gegen ein frei zugängliches Tabellenwerk
   prüfen): $T_E \approx 779$ °C, $c_E \approx 28$ % Cu, höchste Löslichkeit etwa 8,8 % Cu in Ag
-  und etwa 8 % Ag in Cu (Gewichtsprozent).
+  und etwa 8 % Ag in Cu (Gewichtsprozent). Geprüft am 16.11.2026 (M5 Schritt 2a): NIST nennt
+  779,1 °C, 28,41 % Cu, 8,27 % Cu in Ag und 7,47 % Ag in Cu; die App nimmt diese Werte
+  (docs/ENTSCHEIDUNGEN.md).
 
 **Formeln**: Phasenregel; Hebelgesetz wie in der Vorlesung: Arme nach ihrer Lage, a links
 ($a = c_0 - c_S$), b rechts ($b = c_\alpha - c_0$), „über Kreuz“

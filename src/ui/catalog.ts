@@ -1495,7 +1495,8 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'rose',
         courses: [
           comingSoon('wk-erstarrung', 'Erstarrung', 'Keimbildung, Gussgefüge, Abkühlkurven', 'phaseDiagram'),
-          comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'),
+          // Üben kommt mit Schritt 2b; die Lernkarten (mit dem Diagramm zum Anfassen) gibt es seit Schritt 2a
+          { ...comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'), cards: 'wk-zustandsdiagramme' },
           comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
         ],
       },

@@ -1915,3 +1915,22 @@ Neue Entscheidungen unten anfügen.
     Erzeuger mit dem Fehler im Fokus so lange neu, bis er vorkommt, aber nur in Stufen, in denen das möglich ist.
   - **„Umrechnen ändert die Stellen nicht“ nur für Vorsätze** (Befund der Prüfung): Bei °C in K oder km/h in m/s stimmt
     das so nicht; Frage, Karte und Erklärung sagen jetzt „mit einem Vorsatz“.
+- 16.11.2026: M5 Schritt 2a (Werkstoffkunde, Spur D: Engine für Zweistoffsysteme und Zustandsdiagramm zum Anfassen).
+  Entscheidungen:
+  - **Schritt 2 geteilt** in 2a (Engine, Bild, Lernkarten), 2b (Thema spielbar mit Ablesefragen) und 2c (Antippen und
+    Beschriften), weil Sitzungen am Nutzungslimit abbrachen; jeder Teil lässt sich einzeln ausprobieren.
+  - **Lernkarten vor dem Thema:** Der Ordner eines Themas, das noch „kommt bald“, steht unter den Lernkarten, sobald es
+    Karten hat. So lässt sich das Diagramm zum Anfassen schon jetzt nutzen (Kapitel 5 läuft gerade in der Vorlesung).
+  - **Linien als Zusammensetzung über der Temperatur** mit einer Wölbung, nicht als Polygon: So kennt die Engine zu jeder
+    Temperatur die Enden der Konode exakt, und die Tests (lückenlos, Massenbilanz, Linienenden) gelten genau.
+  - **Eckwerte der echten Systeme:** Ag-Cu nach der frei zugänglichen Bewertung von NIST (779 °C, 28,4 % Cu, Grenzen
+    8,3 % Cu in Ag und 7,5 % Ag in Cu). Ältere Tabellen und docs/WERKSTOFFKUNDE.md nennen 28,1 %, 8,8 % und 8 %; die App
+    fragt deshalb keine genauen Löslichkeiten echter Systeme ab. Bi-Cd: 146 °C und 40 % Cd (tec-science, DoITPoMS). Die
+    Schmelztemperaturen von Bi und Cd (271 und 321 °C, CRC Handbook) stehen in einer kleinen Zusatztabelle in
+    `materials.ts` mit Gegenprobe gegen tec-science, nicht in der Liste mit Dichten; Dichte und Abgleich mit PubChem folgen
+    (der Abruf war in der automatischen Sitzung gesperrt).
+  - **Zahlen aus vereinfachten Bildern:** Konode und Anteile mit Zahlen zeigen die Lernkarten nur an erfundenen Systemen;
+    bei echten Systemen sind nur die Eckwerte echt, das Diagramm zum Anfassen sagt dort „Werte aus dem vereinfachten Bild
+    abgelesen“. Unbeschriftete Diagramme für „Welcher Typ?“ kommen in 2b nur aus erfundenen Systemen.
+  - **Schieberegler statt Ziehen** (wie im Plan), Startpunkt unter dem Namen des ersten Felds mit Schmelze und Kristallen,
+    Namen der Felder über der Konode mit Rand in der Grundfarbe, damit sie lesbar bleiben.
