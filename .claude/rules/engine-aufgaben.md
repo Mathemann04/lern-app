@@ -220,3 +220,15 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     Tests: je Falle jede passende Belegung gebaut, Falle sichtbar (`trapVisible`), Bausteine und Stufe wie ohne; geführt und
     frei je Falle; Anteil 30 bis 40 %. Gezieltes Üben (`focus.ts`): Fehler einer Falle (`TRAP_OF_ERROR`) suchen nur unter
     Nummern mit dieser Falle (vorab ohne Bauen, `TRAP_LOOKUPS`)
+  - Vorher umformen (M13 Schritt 4a-3): `DerivPrepare` in `derivativeRecipes.ts` (`ln-zerlegen` nur mit Logarithmus,
+    `potenz-schreiben` nur mit Potenzen; `preparesFor`, `derivativePrepare` ab Stufe 3 nur ohne Falle, eigener Zufall
+    `ableiten-umformen:…`, `PREPARE_SHARE` 30 %). `derivativeKit.ts`: `withPrepare` hängt einen Summanden an (vor einer Zahl am
+    Ende): `lnToSplit` (Logarithmus eines Produkts, Bruchs oder einer Wurzel aus Faktoren `lnFactor`: $x$, $x^3$, $x^5$, $\sqrt{x}$,
+    $e^{\ldots}$, mit Kette $(2x + 1)^n$, Wurzeln daraus, mit Kette und Potenzen $x^2 + c$; Zahl davor) bzw. `powersToWrite`
+    ($\frac{c}{x^n}$, $\frac{c}{\sqrt{x}}$, $\frac{1}{3x^2}$, $2x\sqrt{x}$, Bruch mit einem Glied im Nenner, mit Kette
+    $\frac{c}{(2x + 1)^n}$); Aufgabe `{ kind: 'function', expr, prepare: 'ln' | 'potenz' }`. `derivativeProfile` und
+    `isGoodDerivative` rechnen mit der umgeformten Funktion (`sameOnDomain`: gleiche Werte überall, wo die Aufgabe definiert ist;
+    Aufgabe bis `PREPARE_EXTRA` Zeichen länger). `buildBlockDerivative` liefert `prepare`. Gezieltes Üben (`focus.ts`): Fehler
+    `umf-` suchen nur unter Nummern mit der passenden Art (`findPrepared`). Tests in `derivativeKitTest.ts` (jede Belegung je
+    Art, geführt und frei, Anteil 25 bis 35 %)
+

@@ -1,5 +1,6 @@
 import { type Derivation, PLACEHOLDER, allNodes, derive } from '../derive/derive.ts'
 import { type WrongAnswer, constantAsVariable, constantMistakes, symbolicExponent, wrongAnswers } from '../derive/errorRules.ts'
+import { type PrepareKind, type PrepareWrong, type Prepared, partsSum, prepare, prepareMistakes } from '../derive/prepare.ts'
 import {
   DEPENDENT,
   type ImplicitDerivation,
@@ -20,6 +21,10 @@ import {
   explainFactorMisread,
   explainLaterRule,
   explainOuterOnly,
+  explainPrepare,
+  explainPrepareMistake,
+  hintPrepare,
+  prepareRuleHint,
   explainPowerOnExponential,
   explainAssembly,
   explainCalculation,
@@ -76,7 +81,62 @@ const MAX_WRONG_CHOICES = 3
 export function planGuidedTask(ref: TaskRef, focus?: string): GuidedTask {
   const { task } = generateDerivativeTask(ref)
   if (task.kind === 'implicit') return planImplicit(task.equation, ref, focus)
-  return task.kind === 'second' ? planSecond(task.expr, ref, focus) : planForExpression(task.expr, ref, focus)
+  if (task.kind === 'second') return planSecond(task.expr, ref, focus)
+  return task.prepare ? planPrepared(task.expr, task.prepare, ref, focus) : planForExpression(task.expr, ref, focus)
+}
+
+// --- Vorher umformen (M13 Schritt 4a-3): zuerst der Schritt „Umformen“ (Logarithmengesetze bzw. Wurzeln und Brüche als
+// Potenzen) mit falschen Antworten aus typischen Fehlern beim Umformen, dann die Schritte für die umgeformte Funktion
+
+const PREPARE_CARD: Record<PrepareKind, string> = { ln: 'umformen-ln', potenz: 'rewrite' }
+
+export function planPrepared(f: Expr, kind: PrepareKind, ref: TaskRef, focus?: string): GuidedTask {
+  const prepared = prepare(f, kind)
+  const step = prepared && prepareStep(f, kind, prepared, createRng(`umformen:${ref.level}:${ref.seed}`), focus)
+  if (!prepared || !step) return planForExpression(f, ref, focus)
+  const inner = planForExpression(prepared.result, ref, focus)
+  return {
+    ...inner,
+    expr: f,
+    functionLatex: `f(x) = ${toLatex(f)}`,
+    steps: [step, ...inner.steps],
+    ruleHint: prepareRuleHint(kind, inner.ruleHint),
+    cards: [...new Set([PREPARE_CARD[kind], ...inner.cards])],
+  }
+}
+
+// Gefragt wird nur nach den Summanden, die sich umformen lassen; unter „Bisher“ steht danach die ganze umgeformte Funktion
+function prepareStep(f: Expr, kind: PrepareKind, prepared: Prepared, rng: Rng, focus?: string): GuidedStep | null {
+  // verschiedene Fehler vor demselben Fehler an anderer Stelle; beim gezielten Üben der gesuchte sicher dabei
+  const candidates = prepareMistakes(f, kind)
+  const byId = new Map<string, PrepareWrong>()
+  for (const c of candidates) if (!byId.has(c.mistake.id)) byId.set(c.mistake.id, c)
+  const distinct = rng.shuffle([...byId.values()])
+  const ordered = [...distinct, ...rng.shuffle(candidates.filter((c) => !distinct.includes(c)))]
+  const focused = ordered.findIndex((c) => c.mistake.id === focus)
+  if (focused > 0) ordered.unshift(...ordered.splice(focused, 1))
+  const correct = partsSum(prepared.parts)
+  const wrong: Choice[] = []
+  for (const { mistake, parts } of ordered) {
+    const e = partsSum(parts)
+    if (wrong.length >= MAX_WRONG_CHOICES || [correct, ...wrong.map((w) => w.expr!)].some((other) => toLatex(other) === toLatex(e))) continue
+    wrong.push({ id: `falsch-${wrong.length + 1}`, content: m(e), correct: false, expr: e, errorRuleId: mistake.id, whyWrong: explainPrepareMistake(mistake.id) })
+  }
+  if (wrong.length === 0) return null
+  const what = prepared.parts.map((p) => m(p.from)).join(' und ')
+  return {
+    id: 'umformen',
+    title: 'Umformen',
+    question:
+      kind === 'ln'
+        ? `Forme vor dem Ableiten mit den Logarithmengesetzen um: ${what}. Was steht danach da?`
+        : `Schreibe vor dem Ableiten als Potenzen: ${what}. Was steht danach da?`,
+    choices: rng.shuffle([{ id: 'richtig', content: m(correct), correct: true, expr: correct }, ...wrong]),
+    hint: hintPrepare(kind),
+    explanation: explainPrepare(kind, prepared),
+    established: `f(x) = ${toLatex(prepared.result)}`,
+    cards: [PREPARE_CARD[kind]],
+  }
 }
 
 // --- Zweite Ableitung (Baustein „Zweite Ableitung“, M13 Schritt 4a-1): erst f', dann f'' als Ableitung von f'. Je ein

@@ -24,6 +24,7 @@ import {
   x,
   y,
 } from '../expr/types.ts'
+import type { PrepareKind } from '../derive/prepare.ts'
 import { buildBlockDerivative } from './derivativeKit.ts'
 import { type DerivBlock, DERIV_BLOCK_IDS } from './derivativeRecipes.ts'
 import { type Level, type TaskRef, seedBlock } from './taskNumber.ts'
@@ -33,7 +34,8 @@ import { type Level, type TaskRef, seedBlock } from './taskNumber.ts'
 // Hier entstehen nur die Aufgaben; Lösungen berechnet die Engine (ab Schritt 3).
 
 export type DerivativeTask =
-  | { readonly kind: 'function'; readonly expr: Expr }
+  // prepare: vor dem Ableiten umformen (M13 Schritt 4a-3): Logarithmengesetze bzw. Wurzeln und Brüche als Potenzen
+  | { readonly kind: 'function'; readonly expr: Expr; readonly prepare?: PrepareKind }
   | { readonly kind: 'implicit'; readonly equation: Equation }
   // zweite Ableitung von expr (Baustein „Zweite Ableitung“, M13 Schritt 4a-1)
   | { readonly kind: 'second'; readonly expr: Expr }
@@ -588,8 +590,8 @@ function blockTask(ref: TaskRef, block: DerivBlock, s: number): GeneratedTask {
   const key = `${ref.level}:${ref.seed}`
   const hit = cache.get(key)
   if (hit) return hit
-  const { task, entry, trap } = buildBlockDerivative(block, ref.level, s)
-  const label = `Bauplan ${entry.recipe.id} (${entry.fill.join(', ') || 'ohne Funktion'})${trap ? `, Falle ${trap}` : ''}`
+  const { task, entry, trap, prepare } = buildBlockDerivative(block, ref.level, s)
+  const label = `Bauplan ${entry.recipe.id} (${entry.fill.join(', ') || 'ohne Funktion'})${trap ? `, Falle ${trap}` : ''}${prepare ? `, umformen ${prepare}` : ''}`
   const generated: GeneratedTask = { ref, template: { id: entry.recipe.id, level: ref.level, label }, task }
   if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!)
   cache.set(key, generated)

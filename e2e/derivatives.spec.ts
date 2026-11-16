@@ -1,8 +1,10 @@
 import { type Page, expect, test } from '@playwright/test'
 import { derive } from '../src/engine/derive/derive.ts'
 import { toLatex } from '../src/engine/expr/print.ts'
+import { prepare, prepareMistakes } from '../src/engine/derive/prepare.ts'
+import { prepareDerivativeFree } from '../src/engine/check/derivativeFree.ts'
 import { buildBlockDerivative } from '../src/engine/tasks/derivativeKit.ts'
-import { type DerivBlock, derivativePlan } from '../src/engine/tasks/derivativeRecipes.ts'
+import { type DerivBlock, derivativePlan, derivativePrepare } from '../src/engine/tasks/derivativeRecipes.ts'
 import { parseTaskNumber, seedBlock } from '../src/engine/tasks/taskNumber.ts'
 
 // Ableiten mit Bausteinen (M13 Schritt 4a-1): zwei Gruppen „Funktionen“ und „Regeln“, „nur“ innerhalb der Gruppe,
@@ -250,5 +252,57 @@ test('Falle x^e frei: Tasten e und π statt y und Komma, typischer Fehler wird b
   await answer(result)
   await expect(feedback).toContainText('Richtig!')
   await expectCleanPage(page, 'frei gelöst')
+  expect(errors).toEqual([])
+})
+
+// Vorher umformen (M13 Schritt 4a-3): Nummer mit Logarithmus zum Zerlegen finden, ohne die Oberfläche; frei dazu die Ableitung
+// einer Umformung mit „Logarithmus eines Produkts als Produkt der Logarithmen“, die die App als diesen Fehler erkennt
+function numberToPrepare(): { number: string; wrong: string; result: string } {
+  for (let s = 1; s <= 3000; s++) {
+    const entry = derivativePlan('log', 3, s)
+    if (!entry || derivativePrepare(entry, 'log', 3, s) !== 'ln-zerlegen') continue
+    const { task } = buildBlockDerivative('log', 3, s)
+    if (task.kind !== 'function' || !task.prepare) continue
+    const mistake = prepareMistakes(task.expr, task.prepare).find((w) => w.mistake.id === 'umf-ln-produkt-mal')
+    if (!mistake) continue
+    const number = `log.3-${s}`
+    const wrong = toLatex(derive(mistake.result).result)
+    const verdict = prepareDerivativeFree(parseTaskNumber(number)!).check(wrong)
+    if (!('error' in verdict) || verdict.error?.id !== 'umf-ln-produkt-mal') continue
+    return { number, wrong, result: toLatex(derive(prepare(task.expr, task.prepare)!.result).result) }
+  }
+  throw new Error('keine Aufgabe zum Umformen')
+}
+
+test('Vorher umformen geführt: erst „Umformen“ mit den Logarithmengesetzen, dann ableiten', async ({ page }) => {
+  test.setTimeout(60_000)
+  const errors = collectErrors(page)
+  const { number } = numberToPrepare()
+  await page.goto(`./#/ueben/ableiten/${number}`)
+  await expect(page.getByText(`Aufgabe ${number}`)).toBeVisible()
+  await expect(stepTitle(page, 'Umformen')).toBeVisible()
+  await expect(page.locator('#question')).toContainText('Logarithmengesetzen')
+  await expectCleanPage(page, 'Umformen')
+  await solveWholeTask(page, 'f′(x)')
+  expect(errors).toEqual([])
+})
+
+test('Vorher umformen frei: falsch zerlegter Logarithmus wird benannt, die Ableitung zählt', async ({ page }) => {
+  const errors = collectErrors(page)
+  const { number, wrong, result } = numberToPrepare()
+  await page.goto(`./#/frei/ableiten/${number}`)
+  await expect(page.locator('math-field[data-ready]')).toBeVisible()
+  const answer = async (latex: string) =>
+    page.evaluate((value) => {
+      const mf = document.querySelector('math-field') as HTMLElement & { value: string; executeCommand: (c: string) => void }
+      mf.value = value
+      mf.executeCommand('commit')
+    }, latex)
+  const feedback = page.locator('[aria-live="polite"]')
+  await answer(wrong)
+  await expect(feedback).toContainText('Logarithmus eines Produkts')
+  await expectCleanPage(page, 'frei falsch umgeformt')
+  await answer(result)
+  await expect(feedback).toContainText('Richtig!')
   expect(errors).toEqual([])
 })

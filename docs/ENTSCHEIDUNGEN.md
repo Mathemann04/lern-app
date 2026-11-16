@@ -1623,6 +1623,23 @@ Neue Entscheidungen unten anfügen.
     Ein typischer Fehler an zweiter Stelle (innere Ableitung bei zwei Ketten vergessen) geht vor einem seltenen.
   - **Tastatur:** Bei Aufgaben mit $e$ oder $\pi$ als Zahl ersetzen die Tasten $e$ und $\pi$ die Tasten $y$ (nur implizit
     gebraucht) und Komma (beim Ableiten fast nie gebraucht); sonst bleibt die Tastatur, wie sie war.
+- 16.11.2026: M13 Schritt 4a-3 (Spur A), vorher umformen. Entscheidungen:
+  - **Als Summand wie die Fallen:** Ab Stufe 3 bekommen 30 % der Nummern ohne Falle einen Summanden zum Umformen (zusammen mit
+    den Fallen hat so gut jede zweite Aufgabe etwas wie in der Klausur). Gewählt mit eigenem Zufall nach der Falle, damit
+    Nummern mit Falle und Nummern ohne beides ihre Aufgabe behalten. Implizit und zweite Ableitung ohne Umformen.
+  - **Bausteine und Stufe an der umgeformten Funktion:** Was im Logarithmus steht ($x^3$, $e^{2x}$), wird nicht abgeleitet und
+    bringt keinen Baustein; die Logarithmengesetze gehören zum Baustein „Logarithmus“, Wurzeln und Brüche als Potenzen zu
+    „Potenzen und Wurzeln“. Darum gibt es die Arten nur, wenn dieser Baustein angekreuzt ist.
+  - **Definitionsbereich:** Umgeformt wird nur, was im ganzen Definitionsbereich der Aufgabe gilt (Regel „nie verkleinern“ aus
+    CLAUDE.md): keine geraden Potenzen von $x$ im Logarithmus, keine dritten Wurzeln als Potenz; beim Bauen an 161 Stellen
+    geprüft, Aufgaben, bei denen es nicht passt, werden neu gebaut.
+  - **Geführt fragt nur nach den umgeformten Summanden** (kürzere Antworten, am Handy lesbar); unter „Bisher“ steht danach die
+    ganze Funktion. Ergebnis ist die Ableitung der umgeformten Funktion ($\frac{3}{x} + 2$ statt der langen Form über Ketten-
+    und Produktregel); frei zählt jede gleichwertige Form, auch ohne Umformen.
+  - **Fehler beim Umformen** sind keine Fehlerregeln der Ableitungs-Engine, sondern ein eigener Katalog (`umf-`) mit Namen,
+    Formel, Text und Karte; frei erkannt, wenn die eingegebene Ableitung zur falsch umgeformten Funktion passt (vor „bis auf
+    einen Faktor“, nach den typischen Fehlern beim Ableiten).
+
 - 16.11.2026: M11 Schritt 1b-2b („Typischen Fehler zeigen“, Spur C). Entscheidungen:
   - **Im Bild nur Farbe, Werte darunter:** Mit eingeblendetem Fehler werden die Lagerkräfte, die anders herauskämen, und die
     Last, bei der der Fehler passiert, rot; die Namen bleiben, die falschen Werte stehen in der Erklärung unter dem Bild

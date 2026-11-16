@@ -255,6 +255,34 @@ export function derivativeTrap(entry: DerivEntry, main: DerivBlock, level: Level
   return kinds[kinds.length - 1]
 }
 
+// ------------------------------------------------------------------ Vorher umformen (M13 Schritt 4a-3)
+// Ab Stufe 3 bekommt ein fester Anteil der Nummern ohne Falle einen Summanden, den man vor dem Ableiten umformt: einen
+// Logarithmus, den man mit den Logarithmengesetzen zerlegt (ln(x³e^{2x}) = 3 ln x + 2x), bzw. Wurzeln und Brüche, die man als
+// Potenzen schreibt (\frac{4}{\sqrt{x}} = 4x^{-1/2}, Bruch mit einem Glied im Nenner aufteilen). Gewählt mit eigenem Zufall
+// nach der Falle, damit Nummern mit Falle und Nummern ohne beides ihre Aufgabe behalten.
+
+export type DerivPrepare = 'ln-zerlegen' | 'potenz-schreiben'
+export const DERIV_PREPARES: readonly DerivPrepare[] = ['ln-zerlegen', 'potenz-schreiben']
+
+// Anteil unter den Nummern ohne Falle (zusammen mit den Fallen hat gut jede zweite Aufgabe ab Stufe 3 etwas wie in der Klausur)
+export const PREPARE_SHARE = 0.3
+
+// Umformen bringt keinen neuen Baustein: Logarithmengesetze nur mit Logarithmus, Potenzen schreiben nur mit Potenzen
+export function preparesFor(combo: readonly DerivBlock[]): DerivPrepare[] {
+  const has = (b: DerivBlock) => combo.includes(b)
+  if (has('implizit') || has('zweite')) return []
+  return DERIV_PREPARES.filter((p) => (p === 'ln-zerlegen' ? has('log') : has('potenzen')))
+}
+
+export function derivativePrepare(entry: DerivEntry, main: DerivBlock, level: Level, s: number): DerivPrepare | null {
+  if (level < 3 || derivativeTrap(entry, main, level, s)) return null
+  const kinds = preparesFor(entry.combo)
+  if (kinds.length === 0) return null
+  const rng = createRng(`ableiten-umformen:${main}:${level}:${s}`)
+  if (!rng.chance(PREPARE_SHARE)) return null
+  return rng.pick(kinds)
+}
+
 // Gewicht eines Hauptbausteins beim Ziehen: logarithmisch, implizit und zweite Ableitung seltener, sonst kämen sie mit allen
 // Bausteinen zu oft (sie stecken ohnehin auch in Aufgaben der Funktionen)
 export const MAIN_WEIGHT: Readonly<Record<DerivBlock, number>> = {

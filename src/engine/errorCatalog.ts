@@ -1,6 +1,7 @@
 import { CHEM_ERROR_RULES } from './chem/errorRules.ts'
 import { MISCONCEPTIONS_BY_COURSE } from './chem/misconceptions/index.ts'
 import { ERROR_RULES } from './derive/errorRules.ts'
+import { PREPARE_MISTAKES } from './derive/prepare.ts'
 import { FRACTION_ERROR_RULES } from './fraction/errorRules.ts'
 import { REARRANGE_ERROR_RULES } from './rearrange/errorRules.ts'
 import { VECTOR_ERROR_RULES } from './linalg/errorRules.ts'
@@ -35,7 +36,8 @@ export type NamedError = {
 
 // Je Thema (Id aus ui/catalog.ts)
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
-  ableiten: ERROR_RULES,
+  // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
+  ableiten: [...ERROR_RULES, ...PREPARE_MISTAKES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
   brueche: FRACTION_ERROR_RULES,
   vektoren: VECTOR_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Geraden und Ebenen (M7 Schritt 6): eigene Fehler und die aus „Vektoren“, die dort mitrechnen (Verbindungsvektor, Kreuzprodukt, Länge)

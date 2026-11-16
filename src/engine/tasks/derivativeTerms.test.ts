@@ -67,15 +67,17 @@ describe.each(LEVELS)('Stufe %i', (level) => {
   })
 })
 
-// Fallen (M13 Schritt 4a-2) stehen vorher fest: Nummern ohne Falle bauen dieselbe Aufgabe wie vor dem Schritt
-describe('Nummern mit Baustein ohne Falle', () => {
+// Fallen (M13 Schritt 4a-2) und Summanden zum Umformen (4a-3) stehen vorher fest: Nummern ohne beides bauen dieselbe Aufgabe
+// wie vor den Schritten. Seit 4a-3 haben kette.3-2, produkt.4-1, produkt.4-2 und log.4-2 einen Summanden zum Umformen; an
+// ihrer Stelle stehen Nummern ohne (geprüft gegen den Stand davor)
+describe('Nummern mit Baustein ohne Falle und ohne Umformen', () => {
   it.each<[string, string]>([
     ['kette.3-1', '(5 - x)e^{-x + 4} - 4e^{x}'],
-    ['kette.3-2', '4\\sqrt{e^{x^{2} + 3} + 3} - 2'],
+    ['kette.3-3', 'x^{3}e^{2x} + 1'],
     ['quotient.3-1', '\\frac{5\\ln(x^{3} + 6)}{2x - 8}'],
-    ['produkt.4-1', '\\ln((4x - 1)^{5})\\arctan x'],
-    ['produkt.4-2', 'e^{x(2x - 3)^{5}}'],
-    ['log.4-2', '\\sin(\\log_{10}(\\operatorname{arsinh}(4x + 7)))'],
+    ['produkt.4-6', '8\\sin^{5}(6x)'],
+    ['produkt.4-8', '3y = \\ln(\\arccos(xy))'],
+    ['log.4-4', '-\\frac{\\ln(6x - 5)\\arctan x}{\\sqrt{x^{2} + 9}}'],
     ['winkel.5-1', '-x^{\\arctan(\\ln(\\sin(5x - 6)))}'],
     ['exp.5-2', '2(x + 4)^{e^{\\cos(\\log_{2}(3x + 2))}}'],
   ])('%s', (number, latex) => {

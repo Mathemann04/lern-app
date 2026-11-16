@@ -139,3 +139,13 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
     Zahl oder „Keine Lösung“ (Knopf, Eingabe `NO_SOLUTION_INPUT` aus `check/freeTask.ts`, `FreeTask.noSolution`); eine von
     der Probe verworfene Zahl ist `eq-spurious-root` mit Erklärung `PROBE_WHY.kept`; „Keine Lösung“, obwohl es eine gibt,
     bzw. eine Zahl, obwohl es keine gibt: Hinweis auf die Probe, ohne die Lösung zu verraten
+  - Vorher umformen (M13 Schritt 4a-3): `derive/prepare.ts` formt die Summanden einer Aufgabe um (`prepare(f, 'ln' | 'potenz')`
+    mit `parts` und `laws`): Logarithmengesetze (Produkt, Bruch, Potenz mit fester Hochzahl, Wurzel, $\ln(e^{u}) = u$; Summen im
+    Logarithmus bleiben) bzw. Wurzeln und Brüche als Potenzen (nur gerade Wurzeln, Bruch mit einem Glied im Nenner aufteilen,
+    Zahl über Klammerpotenz). Typische Fehler `PREPARE_MISTAKES` (11, Vorsilbe `umf-`, eigener Katalog neben `ERROR_RULES`, in
+    `ERRORS_BY_COURSE.ableiten`): `prepareMistakes` baut je Fehler und Stelle die falsch umgeformte Funktion (ein Gesetz an einer
+    Stelle falsch, `faulty`). Texte `explainPrepare`, `hintPrepare`, `explainPrepareMistake` in `texts.ts`; frei
+    (`derivativeFree.ts`) gegen die umgeformte Funktion geprüft, die Ableitung einer falsch umgeformten wird als der Fehler beim
+    Umformen erkannt (vor „bis auf einen Faktor“). Lernkarten: Beispiele `{ prepared, laws }` (`isPreparedExample`, in
+    `example.ts` erst die Umformung, dann der Rechenweg), Karte `umformen-ln` ohne Regel der Engine
+

@@ -1,9 +1,10 @@
 import { type Derivation, PLACEHOLDER, derive } from '../derive/derive.ts'
 import { deriveImplicit, implicitResult, sortedEquation } from '../derive/implicit.ts'
+import { type PrepareKind, prepare } from '../derive/prepare.ts'
 import { RULES } from '../derive/rules.ts'
 import { equationToLatex, toLatex } from '../expr/print.ts'
 import { type Equation, type Expr, asRational, isEquation } from '../expr/types.ts'
-import { type MathCardExample, isFractionExample, isRearrangeExample } from './cards.ts'
+import { type MathCardExample, isFractionExample, isPreparedExample, isRearrangeExample } from './cards.ts'
 import { chain, m, prime } from './format.ts'
 import { fractionExample } from './fractionExample.ts'
 import { rearrangeExample } from './rearrangeExample.ts'
@@ -29,8 +30,25 @@ export type WorkedExample = {
 // Beispiel einer Lernkarte, beim Ableiten, bei Brüchen und beim Umstellen. Chemie-Beispiele
 // (isChemExample) sind schon fertiger Text und kommen nicht hierher.
 export function cardExample(e: MathCardExample): WorkedExample {
+  // zuerst: ein Beispiel mit Umformen hat kein „kind“ und sähe sonst aus wie eine Gleichung
+  if (isPreparedExample(e)) return preparedExample(e.prepared, e.laws)
   if (isRearrangeExample(e)) return rearrangeExample(e)
   return isFractionExample(e) ? fractionExample(e) : workedExample(e)
+}
+
+// Vorher umformen (M13 Schritt 4a-3): erst die umgeformte Funktion, dann ihr Rechenweg
+export function preparedExample(f: Expr, kind: PrepareKind): WorkedExample {
+  const prepared = prepare(f, kind)
+  if (!prepared) return workedExample(f)
+  const root = derive(prepared.result)
+  return {
+    functionLatex: `f(x) = ${toLatex(f)}`,
+    lines: [
+      { label: kind === 'ln' ? 'Erst mit den Logarithmengesetzen zerlegen:' : 'Erst als Potenzen schreiben:', latex: `f(x) = ${toLatex(prepared.result)}` },
+      ...detailed(root, "f'(x)"),
+    ],
+    result: root.result,
+  }
 }
 
 export function workedExample(f: Expr | Equation): WorkedExample {
