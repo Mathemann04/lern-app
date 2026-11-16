@@ -10,13 +10,13 @@ die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei S
 | Spur | Fach | Plan | Jetzt | Danach |
 |---|---|---|---|---|
 | A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 4b-2 fertig (16.11.2026, Bild „Tangente und Steigung“), als Nächstes 5a (Funktionen: Definitionsbereich, Umkehrfunktion), dann 5b | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
-| B | Physik 1 mit Chemie (**pausiert**) | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 Schritt 1a-3 fertig (16.11.2026, von Hand gestartet), als Nächstes 1b, dann 2 (Reihenfolge: Einheiten, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus, …) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
+| B | Physik 1 mit Chemie (einmal am Tag) | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 Schritt 1a-3 fertig (16.11.2026, von Hand gestartet), als Nächstes 1b, dann 2 (Reihenfolge: Einheiten, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus, …) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) (freigegeben) | M11 Schritt 1b-3 fertig (16.11.2026), als Nächstes 2 (Freischneiden), dann 3 | M11 bauen, mit Klausurmodus; danach läuft Spur D |
-| D | Werkstoffkunde (**pausiert**, läuft nur von Hand gestartet) | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (freigegeben 15.11.2026) | M5 Schritt 1b fertig (16.11.2026, von Hand gestartet: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“, Kennwerte abgeglichen), als Nächstes 2 (Zustandsdiagramme lesen) | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
+| D | Werkstoffkunde (einmal am Tag) | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (freigegeben 15.11.2026) | M5 Schritt 1b fertig (16.11.2026, von Hand gestartet: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“, Kennwerte abgeglichen), als Nächstes 2 (Zustandsdiagramme lesen) | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
 
-**Nur zwei Spuren gleichzeitig** (Wunsch des Nutzers, 15.11.2026 abends): Vier Spuren mit Aufwand „Sehr hoch“ sprengten
-das Nutzungslimit (Spur D brach mitten im Schritt ab). Es laufen **A und C**; die geplanten Aufgaben von **B und D sind
-ausgeschaltet**. Ist A fertig, wird B eingeschaltet; ist C fertig, D (der Nutzer bzw. der Koordinator schaltet um). Nach den Klausuren: M12
+**Takt** (vom Nutzer eingestellt, 16.11.2026, wegen des Nutzungslimits): **A und C stündlich**, **B und D einmal am Tag
+(3 Uhr nachts)**; der Nutzer startet B oder D zusätzlich von Hand. Bricht eine Sitzung am Nutzungslimit ab, bleibt ihr
+Schild „besetzt“ stehen, bis es nach drei Stunden abläuft (oder der Koordinator es auf „frei“ setzt). Nach den Klausuren: M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
