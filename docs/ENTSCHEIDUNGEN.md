@@ -1783,6 +1783,27 @@ Neue Entscheidungen unten anfügen.
   - **Eintippen** ganzer Ableitungen in ein breites Kästchen mit der Tastatur des freien Modus; jede gleichwertige Form zählt
     (Vereinfachen ist nicht verlangt).
 
+- 16.11.2026: M13 Schritt 4b-2 (Bild „Tangente und Steigung“, Spur A). Entscheidungen:
+  - **Zwei Bildteile übereinander** auf derselben $x$-Achse statt eines Graphen mit zwei Kurven: $f$ und $f'$ haben oft ganz
+    verschiedene Größen; jeder Teil bekommt seine eigene Höhe. Die Tangente und $f'$ sind beide violett (die Steigung der
+    violetten Linie ist die Höhe der violetten Kurve), $f$ blau, die eigene Ableitung blaugrün gestrichelt und rot, wo sie nicht
+    passt (Rot und Orange waren am Handy kaum zu unterscheiden).
+  - **Laufen lassen und Regler:** „Tangente laufen lassen“ (sechs Sekunden, $f'$ wächst mit) und ein Regler „Stelle“ zum
+    Selbstschieben, der auch bei „Bewegung reduzieren“ geht (dann springt das Abspielen gleich ans Ende). Den Wert an der Stelle
+    nennt eine Zeile unter dem Bild, damit man die Steigung nicht schätzen muss.
+  - **„Deine Ableitung“ nur im freien Modus:** Geführt endet jede Aufgabe mit der richtigen Ableitung; dort gibt es „Typischen
+    Fehler zeigen“ (wie beim Bild „Hineinzoomen“), auf den Lernkarten auch. Im freien Modus steht der Graph der richtigen
+    Ableitung als Kurve daneben; das verrät keine Formel, zeigt aber, wo die eigene nicht passt (so im Plan gewünscht).
+  - **Ausschnitt von der Engine:** möglichst um 0 und so breit wie möglich (bis 4), fast überall definiert, nicht zu unruhig und
+    nicht zu flach; Höhe ohne die äußersten Werte. Gezeichnet wird nur, wo die Funktion der Aufgabe definiert ist, auch wenn die
+    vereinfachte Ableitung weiter reicht (vereinfachen darf den Definitionsbereich vergrößern).
+  - **Unabhängige Prüfung** (drei Befunde, behoben): Die eigene Ableitung bzw. der typische Fehler lag oft ganz außerhalb des
+    unteren Bildteils (dessen Höhe kam nur von $f'$; jetzt reicht sie für beide, und der Text spricht nur von Rot, wenn es zu
+    sehen ist); $x^{-\frac{2}{3}}$ statt $\frac{1}{\sqrt[3]{x^2}}$ fehlte links von 0, obwohl die Prüfung es als dritte Wurzel
+    zählt (jetzt im Bild genauso); $f'$ bzw. $f''$ wurden auch dort gezeichnet, wo $f$ nicht definiert ist. Dazu Tests.
+  - **Typischer Fehler im Bild:** der typischste, der auf mindestens 30 % des Ausschnitts rot ist, sonst der mit dem meisten Rot
+    (mindestens 15 %); ein Fehler, der nur an einem Rand abweicht, zeigt wenig.
+
 - 16.11.2026: M10 Schritt 1a-3 (Physik frei rechnen und gezielt üben, Spur B; von Hand gestartet wie 1a-2: Die geplante
   Aufgabe ist ausgeschaltet und wurde ausdrücklich ausgelöst). Entscheidungen:
   - **Frei im Bildschirm des freien Modus, nicht wie Chemie:** Wie im freigegebenen Entwurf tippt man nur das Ergebnis ein,

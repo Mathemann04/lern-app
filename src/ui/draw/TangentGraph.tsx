@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { type Overlay, type PanelView, type TangentInput, type TangentMistake, tangentFigure, tangentMistake } from '../../engine/analysis/tangent.ts'
+import { type PanelView, type TangentFigure, type TangentInput, type TangentMistake, tangentFigure, tangentMistake } from '../../engine/analysis/tangent.ts'
 import type { Pt } from '../../engine/analysis/graph.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { Formula } from '../Formula.tsx'
@@ -7,10 +7,11 @@ import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
 
 // Bild „Tangente und Steigung“ (M13 Schritt 4b-2): oben der Graph von f (blau) mit der Tangente (violett), unten der Graph
-// von f' (violett, wie die Steigung der Tangente). „Tangente laufen lassen“ fährt die Tangente von links nach rechts, unten wächst f' mit; der Regler schiebt die
-// Stelle von Hand (auch bei „Bewegung reduzieren“, dann springt „Tangente laufen lassen“ gleich ans Ende). Mit user zeigt das
-// Bild die eigene Ableitung (freier Modus): blaugrün gestrichelt, wo sie passt, rot, wo nicht. Ohne user blendet „Typischen Fehler
-// zeigen“ die Ableitung mit dem typischsten Fehler ein (erst beim Drücken gerechnet).
+// von f' (violett, wie die Steigung der Tangente). „Tangente laufen lassen“ fährt die Tangente von links nach rechts, unten
+// wächst f' mit; der Regler schiebt die Stelle von Hand (auch bei „Bewegung reduzieren“, dann springt „Tangente laufen lassen“
+// gleich ans Ende). Mit user zeigt das Bild die eigene Ableitung (freier Modus): blaugrün gestrichelt, wo sie passt, rot, wo
+// nicht. Ohne user blendet „Typischen Fehler zeigen“ die Ableitung mit dem typischsten Fehler ein (erst beim Drücken gerechnet,
+// mit eigener Höhe unten).
 
 const W = 320
 const TOP = 170
@@ -42,9 +43,9 @@ type Props = {
 }
 
 export function TangentGraph({ input, user, wrong = false }: Props) {
-  const figure = useMemo(() => tangentFigure(input, user ? { expr: user, wrong } : undefined), [input, user, wrong])
-  const count = figure?.track.length ?? 0
-  const [index, setIndex] = useState(() => figure?.start ?? 0)
+  const base = useMemo(() => tangentFigure(input, user ? { expr: user, wrong } : undefined), [input, user, wrong])
+  const count = base?.track.length ?? 0
+  const [index, setIndex] = useState(() => base?.start ?? 0)
   const [growing, setGrowing] = useState(false)
   const [showMistake, setShowMistake] = useState(false)
   // typischer Fehler: undefined = noch nicht gerechnet, null = keiner im Bild zu sehen
@@ -59,6 +60,8 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
     },
     [],
   )
+  // mit dem typischen Fehler: unten mit der Höhe für beide Graphen (Ausschnitt und Spur bleiben)
+  const figure: TangentFigure | null = showMistake && mistake ? mistake.figure : base
 
   const paths = useMemo(() => {
     if (!figure) return null
@@ -67,24 +70,22 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
     const syTop = syIn(figure.top.view, 0, TOP)
     const syBottom = syIn(figure.bottom.view, TOP + GAP, BOTTOM)
     const path = (seg: readonly Pt[], sy: (y: number) => number) => seg.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('')
-    const overlay = (o: Overlay | undefined) => o?.pieces.map((p) => ({ d: path(p.points, syBottom), fits: p.fits })) ?? []
     return {
       sx,
       syTop,
       syBottom,
       top: figure.top.segments.map((s) => path(s, syTop)),
       bottom: figure.bottom.segments.map((s) => path(s, syBottom)),
-      user: overlay(figure.user),
-      overlay,
+      overlay: figure.overlay?.pieces.map((p) => ({ d: path(p.points, syBottom), fits: p.fits })) ?? [],
     }
   }, [figure])
 
-  if (!figure || !paths) return null
+  if (!base || !figure || !paths) return null
   const { sx, syTop, syBottom } = paths
   const at = Math.min(Math.max(0, index), count - 1)
   const [x, y, slope] = figure.track[at]
-  const shownOverlay = figure.user ?? (showMistake && mistake ? mistake.overlay : undefined)
-  const overlayPaths = figure.user ? paths.user : showMistake && mistake ? paths.overlay(mistake.overlay) : []
+  const shownOverlay = figure.overlay
+  const overlayPaths = paths.overlay
   const names = [figure.top.name, figure.bottom.name] as const
 
   function stop() {
@@ -113,7 +114,7 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
     frame.current = requestAnimationFrame(tick)
   }
   function toggleMistake() {
-    if (mistake === undefined) setMistake(tangentMistake(input, figure!))
+    if (mistake === undefined) setMistake(tangentMistake(input, base!))
     setShowMistake((v) => !v)
   }
 
@@ -182,7 +183,7 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
 
   const overlayValue = shownOverlay?.values[at] ?? null
   const overlayFits = shownOverlay?.fits[at] ?? true
-  const caption = figure.user ? figure.user.caption : showMistake && mistake ? mistake.overlay.caption : showMistake && mistake === null ? `${figure.caption} Ein typischer Fehler wäre hier im Bild kaum zu sehen.` : figure.caption
+  const caption = figure.overlay ? figure.overlay.caption : showMistake && mistake === null ? `${figure.caption} Ein typischer Fehler wäre hier im Bild kaum zu sehen.` : figure.caption
   const readout = `Bei ${unbroken(`x = ${decimal(x)}`)} ist die Steigung der Tangente ${unbroken(`${names[1]}(${decimal(x)}) \\approx ${decimal(slope)}`)}.`
 
   return (
@@ -266,7 +267,7 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
             </svg>
             Tangente laufen lassen
           </button>
-          {!figure.user && (
+          {!user && (
             <button
               type="button"
               aria-pressed={showMistake}
@@ -300,7 +301,7 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
           <RichText text={readout} />
           {shownOverlay && overlayValue !== null && (
             <p className={overlayFits ? 'text-zinc-700' : 'font-medium text-red-700'}>
-              <RichText text={`${figure.user ? 'Deine Ableitung' : 'Mit dem Fehler'} dort: ${unbroken(`\\approx ${decimal(overlayValue)}`)}${overlayFits ? ', passt.' : ', passt nicht.'}`} inline />
+              <RichText text={`${user ? 'Deine Ableitung' : 'Mit dem Fehler'} dort: ${unbroken(`\\approx ${decimal(overlayValue)}`)}${overlayFits ? ', passt.' : ', passt nicht.'}`} inline />
             </p>
           )}
         </div>

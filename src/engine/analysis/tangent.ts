@@ -7,7 +7,9 @@ import type { Pt } from './graph.ts'
 // Bild „Tangente und Steigung“ (M13 Schritt 4b-2) als reine Daten: oben der Graph von f mit einer Tangente, die entlang
 // läuft, darunter der Graph von f', der dabei mitwächst (die Steigung der Tangente ist der Wert von f'). Mit einer eigenen
 // Ableitung (freier Modus) oder einem typischen Fehler kommt deren Graph unten dazu: blaugrün gestrichelt, wo er passt, rot, wo er
-// nicht zur Steigung passt. Zahlen hier nur zum Zeichnen; die Oberfläche ist ui/draw/TangentGraph.tsx.
+// nicht zur Steigung passt; die Höhe unten reicht dann für beide Graphen. Alles nur, wo f definiert ist (vereinfachte
+// Ableitungen sind es oft auch daneben, z. B. 5/x bei 5 ln x). Zahlen hier nur zum Zeichnen; die Oberfläche ist
+// ui/draw/TangentGraph.tsx.
 
 export type TangentInput = {
   // oben die Funktion, unten ihre Ableitung (bei der zweiten Ableitung: oben f', unten f'')
@@ -15,6 +17,8 @@ export type TangentInput = {
   readonly d: Expr
   // Namen als LaTeX, oben und unten; ohne Angabe f und f'
   readonly names?: readonly [string, string]
+  // Funktion der Aufgabe, wenn oben nicht sie selbst steht (zweite Ableitung): Das Bild zeigt nur, wo sie definiert ist
+  readonly domain?: Expr
 }
 
 export type PanelView = { readonly y0: number; readonly y1: number }
@@ -23,14 +27,16 @@ export type Panel = { readonly name: string; readonly view: PanelView; readonly 
 export type TrackPoint = readonly [x: number, y: number, slope: number]
 export type OverlayPiece = { readonly points: readonly Pt[]; readonly fits: boolean }
 
-// Graph einer anderen Ableitung unten (eigene oder mit typischem Fehler)
+// zweiter Graph unten (eigene Ableitung oder eine mit typischem Fehler)
 export type Overlay = {
   readonly pieces: readonly OverlayPiece[]
   // je Stelle der Spur der Wert (null: dort nicht definiert) und ob er zur Steigung passt
   readonly values: readonly (number | null)[]
   readonly fits: readonly boolean[]
-  // Anteil der Stellen im Bild, an denen der Graph sichtbar nicht passt
+  // Anteil der Stellen, an denen der Graph im Bild rot ist (sichtbar nicht passt)
   readonly mismatch: number
+  // Anteil der Stellen, an denen f' im Bild ist, der Graph aber fehlt (nicht definiert)
+  readonly missing: number
   readonly caption: string
 }
 
@@ -43,11 +49,30 @@ export type TangentFigure = {
   // Stelle der Tangente im ruhenden Bild (Nummer in track)
   readonly start: number
   readonly caption: string
-  // eigene Ableitung (freier Modus)
-  readonly user?: Overlay
+  readonly overlay?: Overlay
 }
 
 const value = (e: Expr, x: number) => evaluate(e, { x })
+type Curve = (x: number) => number
+
+// Wert eines Terms nur dort, wo die Funktion der Aufgabe definiert ist
+function curves(input: TangentInput) {
+  // gemerkt je Stelle: Funktion und Ableitung werden an denselben Stellen gebraucht
+  const known = new Map<number, boolean>()
+  const inDomain = (x: number) => {
+    let ok = known.get(x)
+    if (ok === undefined) {
+      ok = Number.isFinite(value(input.f, x)) && (!input.domain || Number.isFinite(value(input.domain, x)))
+      known.set(x, ok)
+    }
+    return ok
+  }
+  const curve =
+    (e: Expr): Curve =>
+    (x) =>
+      inDomain(x) ? value(e, x) : NaN
+  return { curve, F: curve(input.f), D: curve(input.d) }
+}
 
 // ---------------------------------------------------------------- Ausschnitt
 
@@ -91,25 +116,23 @@ function extrema(values: readonly number[], tol: number): number {
   return count
 }
 
-type Grid = { readonly xs: number[]; readonly fv: number[]; readonly dv: number[]; readonly good: boolean[]; readonly prefix: number[] }
+type Grid = { readonly fv: number[]; readonly dv: number[]; readonly good: boolean[]; readonly prefix: number[] }
 
-function grid(f: Expr, d: Expr): Grid {
-  const xs: number[] = []
+function grid(F: Curve, D: Curve): Grid {
   const fv: number[] = []
   const dv: number[] = []
   const good: boolean[] = []
   const prefix = [0]
   for (let i = 0; i <= GRID_N; i++) {
     const x = GRID_MIN + i * GRID_STEP
-    const [a, b] = [value(f, x), value(d, x)]
+    const [a, b] = [F(x), D(x)]
     const ok = Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= HUGE && Math.abs(b) <= HUGE
-    xs.push(x)
     fv.push(a)
     dv.push(b)
     good.push(ok)
     prefix.push(prefix[i] + (ok ? 1 : 0))
   }
-  return { xs, fv, dv, good, prefix }
+  return { fv, dv, good, prefix }
 }
 
 const indexOf = (x: number) => Math.round((x - GRID_MIN) / GRID_STEP)
@@ -140,8 +163,12 @@ function calm(g: Grid, i0: number, i1: number): boolean {
 }
 
 // Ausschnitt [x0, x1]: so breit wie möglich, fast überall definiert, nicht zu unruhig, möglichst um 0
-export function chooseWindow(f: Expr, d: Expr): readonly [number, number] | null {
-  const g = grid(f, d)
+export function chooseWindow(input: TangentInput): readonly [number, number] | null {
+  const { F, D } = curves(input)
+  return windowOf(grid(F, D))
+}
+
+function windowOf(g: Grid): readonly [number, number] | null {
   let best: { cov: number; at: readonly [number, number] } | null = null
   for (const w of WIDTHS) {
     const step = w / 4
@@ -184,17 +211,18 @@ export function panelView(values: readonly number[]): PanelView {
 // ---------------------------------------------------------------- Kurven
 
 const SAMPLES = 400
+const samples = (x0: number, x1: number) => Array.from({ length: SAMPLES + 1 }, (_, i) => x0 + ((x1 - x0) * i) / SAMPLES)
 
 // Kurve aus Stützstellen: neues Stück, wo der Wert fehlt, weit über dem Bild liegt oder über einen Pol springt (großer
 // Sprung, und in der Mitte dazwischen ist der Wert noch größer oder fehlt)
-export function sampleTangentCurve(e: Expr, xs: readonly number[], view: PanelView): Pt[][] {
+export function sampleTangentCurve(c: Curve, xs: readonly number[], view: PanelView): Pt[][] {
   const h = view.y1 - view.y0
   const limit = Math.max(Math.abs(view.y0), Math.abs(view.y1)) + 40 * h
   const segments: Pt[][] = []
   let current: Pt[] = []
   let prev: Pt | null = null
   for (const x of xs) {
-    const y = value(e, x)
+    const y = c(x)
     if (!Number.isFinite(y) || Math.abs(y) > limit) {
       if (current.length > 1) segments.push(current)
       current = []
@@ -202,7 +230,7 @@ export function sampleTangentCurve(e: Expr, xs: readonly number[], view: PanelVi
       continue
     }
     if (prev && Math.abs(y - prev[1]) > h / 2) {
-      const mid = value(e, (prev[0] + x) / 2)
+      const mid = c((prev[0] + x) / 2)
       if (!Number.isFinite(mid) || Math.abs(mid) > 1.5 * Math.max(Math.abs(y), Math.abs(prev[1])) || (Math.sign(y) !== Math.sign(prev[1]) && Math.abs(mid) > Math.min(Math.abs(y), Math.abs(prev[1])))) {
         if (current.length > 1) segments.push(current)
         current = []
@@ -222,12 +250,13 @@ const TRACK = 120
 export type UserAnswer = { readonly expr: Expr; readonly wrong: boolean }
 
 export function tangentFigure(input: TangentInput, user?: UserAnswer): TangentFigure | null {
-  const window = chooseWindow(input.f, input.d)
+  const { F, D } = curves(input)
+  const window = windowOf(grid(F, D))
   if (!window) return null
   const [x0, x1] = window
-  const xs = Array.from({ length: SAMPLES + 1 }, (_, i) => x0 + ((x1 - x0) * i) / SAMPLES)
-  const fs = xs.map((x) => value(input.f, x))
-  const ds = xs.map((x) => value(input.d, x))
+  const xs = samples(x0, x1)
+  const fs = xs.map(F)
+  const ds = xs.map(D)
   const ok = (i: number) => Number.isFinite(fs[i]) && Number.isFinite(ds[i])
   const topView = panelView(fs.filter((_, i) => ok(i)))
   const bottomView = panelView(ds.filter((_, i) => ok(i)))
@@ -235,7 +264,7 @@ export function tangentFigure(input: TangentInput, user?: UserAnswer): TangentFi
   const track: TrackPoint[] = []
   for (let k = 0; k <= TRACK; k++) {
     const x = round(x0 + ((x1 - x0) * k) / TRACK)
-    const [y, s] = [value(input.f, x), value(input.d, x)]
+    const [y, s] = [F(x), D(x)]
     if (!Number.isFinite(y) || !Number.isFinite(s) || y < topView.y0 || y > topView.y1) continue
     track.push([x, y, s])
   }
@@ -243,20 +272,23 @@ export function tangentFigure(input: TangentInput, user?: UserAnswer): TangentFi
   const figure: TangentFigure = {
     x0,
     x1,
-    top: { name: top, view: topView, segments: sampleTangentCurve(input.f, xs, topView) },
-    bottom: { name: bottom, view: bottomView, segments: sampleTangentCurve(input.d, xs, bottomView) },
+    top: { name: top, view: topView, segments: sampleTangentCurve(F, xs, topView) },
+    bottom: { name: bottom, view: bottomView, segments: sampleTangentCurve(D, xs, bottomView) },
     track,
     start: startIndex(track, x0, x1, topView, bottomView),
     caption: `Oben $${top}$ (blau) mit der Tangente (violett), unten $${bottom}$ (violett). An jeder Stelle ist die Steigung der Tangente der Wert von $${bottom}$ dort. Lass die Tangente laufen oder schieb die Stelle mit dem Regler.`,
   }
   if (!user) return figure
-  const overlay = overlayOf(figure, input.d, user.expr)
+  const shown = withOverlay(figure, input, user.expr)
+  const o = shown.overlay
   const caption = !user.wrong
-    ? `Blaugrün gestrichelt deine Ableitung: Sie liegt überall auf $${bottom}$ (violett), also auf der Steigung der Tangente.`
-    : overlay.mismatch > 0
+    ? o.missing === 0
+      ? `Blaugrün gestrichelt deine Ableitung: Sie liegt überall auf $${bottom}$ (violett), also auf der Steigung der Tangente.`
+      : `Blaugrün gestrichelt deine Ableitung: Sie liegt auf $${bottom}$ (violett), also auf der Steigung der Tangente.`
+    : o.mismatch > 0
       ? `Blaugrün gestrichelt deine Ableitung, **rot, wo sie nicht passt**: Dort ist sie nicht die Steigung der Tangente (violett).`
       : `Blaugrün gestrichelt deine Ableitung. In diesem Ausschnitt fällt der Unterschied kaum auf, an anderen Stellen passt sie aber nicht zur Steigung der Tangente.`
-  return { ...figure, user: { ...overlay, caption } }
+  return { ...shown.figure, overlay: { ...o, caption } }
 }
 
 // x auf Tausendstel gerundet (die Spur zeigt x mit höchstens drei Stellen nach dem Komma)
@@ -275,20 +307,27 @@ function startIndex(track: readonly TrackPoint[], x0: number, x1: number, top: P
   return best >= 0 ? best : Math.floor(track.length / 2)
 }
 
-// Graph einer anderen Ableitung u neben der richtigen d: Stücke, die passen (blaugrün gestrichelt) oder nicht (rot). Passt heißt:
-// im Bild nicht von d zu unterscheiden (weniger als gut 1 % der Höhe daneben, außerhalb des Bildes auf derselben Seite)
-export function overlayOf(figure: TangentFigure, d: Expr, u: Expr): Omit<Overlay, 'caption'> {
-  const view = figure.bottom.view
+// Eine andere Ableitung u neben der richtigen: Die Höhe unten reicht für beide Graphen (sonst läge u oft ganz außerhalb), u
+// in Stücken, die passen (blaugrün gestrichelt) oder nicht (rot). Passt heißt: im Bild nicht von f' zu unterscheiden (weniger
+// als gut 1 % der Höhe daneben, außerhalb des Bildes auf derselben Seite). Ausschnitt und Spur bleiben (der Regler auch).
+function withOverlay(figure: TangentFigure, input: TangentInput, u: Expr): { figure: TangentFigure; overlay: Omit<Overlay, 'caption'> } {
+  const { curve, D } = curves(input)
+  const U = curve(u)
+  const xs = samples(figure.x0, figure.x1)
+  const us = xs.map(U).filter(Number.isFinite)
+  const own = us.length > 0 ? panelView(us) : figure.bottom.view
+  const view = { y0: Math.min(figure.bottom.view.y0, own.y0), y1: Math.max(figure.bottom.view.y1, own.y1) }
+  const shown: TangentFigure = { ...figure, bottom: { ...figure.bottom, view, segments: sampleTangentCurve(D, xs, view) } }
   const h = view.y1 - view.y0
+  const inside = (v: number) => v >= view.y0 && v <= view.y1
   const clamp = (v: number) => Math.min(view.y1 + 0.05 * h, Math.max(view.y0 - 0.05 * h, v))
   const fitsAt = (x: number, uv: number) => {
-    const dv = value(d, x)
+    const dv = D(x)
     if (!Number.isFinite(dv)) return true
     return Math.abs(clamp(uv) - clamp(dv)) <= 0.012 * h
   }
-  const xs = Array.from({ length: SAMPLES + 1 }, (_, i) => figure.x0 + ((figure.x1 - figure.x0) * i) / SAMPLES)
   const pieces: OverlayPiece[] = []
-  for (const segment of sampleTangentCurve(u, xs, view)) {
+  for (const segment of sampleTangentCurve(U, xs, view)) {
     let current: Pt[] = []
     let fits: boolean | null = null
     for (const p of segment) {
@@ -305,37 +344,45 @@ export function overlayOf(figure: TangentFigure, d: Expr, u: Expr): Omit<Overlay
     if (current.length > 1 && fits !== null) pieces.push({ points: current, fits })
   }
   const values = figure.track.map(([x]) => {
-    const v = value(u, x)
+    const v = U(x)
     return Number.isFinite(v) ? v : null
   })
   const fits = figure.track.map(([x], i) => values[i] === null || fitsAt(x, values[i]!))
-  const visible = figure.track.filter(([, , s]) => s >= view.y0 && s <= view.y1).length
-  const missed = figure.track.filter(([, , s], i) => s >= view.y0 && s <= view.y1 && !fits[i]).length
-  return { pieces, values, fits, mismatch: visible > 0 ? missed / visible : 0 }
+  // rot zu sehen: u im Bild und daneben; gezählt unter den Stellen, an denen f' oder u im Bild ist
+  const seen = figure.track.filter(([, , s], i) => inside(s) || (values[i] !== null && inside(values[i]!))).length
+  const red = figure.track.filter((_, i) => values[i] !== null && inside(values[i]!) && !fits[i]).length
+  const missing = figure.track.filter(([, , s], i) => inside(s) && values[i] === null).length
+  const visible = figure.track.filter(([, , s]) => inside(s)).length
+  return {
+    figure: shown,
+    overlay: { pieces, values, fits, mismatch: seen > 0 ? red / seen : 0, missing: visible > 0 ? missing / visible : 0 },
+  }
 }
 
 // ---------------------------------------------------------------- typischer Fehler
 
-export type TangentMistake = { readonly errorRuleId: string; readonly name: string; readonly overlay: Overlay }
+// Bild mit dem typischen Fehler (unten mit passender Höhe), dazu der Fehler
+export type TangentMistake = { readonly errorRuleId: string; readonly name: string; readonly figure: TangentFigure }
 
-// Der typischste Fehler beim Ableiten von f, der im Bild deutlich zu sehen ist (auf mindestens 15 % der Stellen)
+// Der typischste Fehler beim Ableiten von f, der im Bild deutlich zu sehen ist: rot auf mindestens 30 % der Stellen; gibt es
+// keinen, der Fehler mit dem meisten Rot (mindestens 15 %)
+const CLEAR_MISMATCH = 0.3
+const MIN_MISMATCH = 0.15
+
 export function tangentMistake(input: TangentInput, figure: TangentFigure): TangentMistake | null {
   const answers = wrongAnswers(input.f)
     .map((answer, i) => ({ answer, i, w: typicality(answer) }))
     .sort((a, b) => b.w - a.w || a.i - b.i)
-  const bottom = figure.bottom.name
+  let best: { answer: (typeof answers)[number]['answer']; shown: ReturnType<typeof withOverlay> } | null = null
   for (const { answer } of answers) {
-    const overlay = overlayOf(figure, input.d, answer.result)
-    if (overlay.mismatch < 0.15) continue
-    const name = answer.errorRule.name
-    return {
-      errorRuleId: answer.errorRule.id,
-      name,
-      overlay: {
-        ...overlay,
-        caption: `Rot die Ableitung mit dem typischen Fehler „${name}“: Sie passt nicht zur Steigung der Tangente, also nicht zu $${bottom}$ (violett).`,
-      },
-    }
+    const shown = withOverlay(figure, input, answer.result)
+    if (shown.overlay.mismatch < MIN_MISMATCH) continue
+    if (!best || shown.overlay.mismatch > best.shown.overlay.mismatch) best = { answer, shown }
+    if (shown.overlay.mismatch >= CLEAR_MISMATCH) break
   }
-  return null
+  if (!best) return null
+  const { answer, shown } = best
+  const name = answer.errorRule.name
+  const caption = `Rot die Ableitung mit dem typischen Fehler „${name}“: Sie passt nicht zur Steigung der Tangente, also nicht zu $${figure.bottom.name}$ (violett).`
+  return { errorRuleId: answer.errorRule.id, name, figure: { ...shown.figure, overlay: { ...shown.overlay, caption } } }
 }

@@ -171,8 +171,8 @@ export function planSecond(f: Expr, ref: TaskRef, focus?: string): GuidedTask {
     ruleHint: SECOND_RULE_HINT,
     result: second.result,
     resultLatex: `f''(x) = ${toLatex(second.result)}`,
-    // Bild „Tangente und Steigung“ (M13 Schritt 4b-2): oben f', unten f''
-    resultTangent: { f: first.result, d: second.result, names: ["f'", "f''"] },
+    // Bild „Tangente und Steigung“ (M13 Schritt 4b-2): oben f', unten f'', nur wo f definiert ist
+    resultTangent: { f: first.result, d: second.result, names: ["f'", "f''"], domain: f },
     cards: cardIdsFor([...allNodes(first), ...allNodes(second)].map((n) => n.rule)),
   }
 }
