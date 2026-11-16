@@ -89,6 +89,8 @@ export type GuidedStep = {
   // Bild „drei Skalen“ unter der Frage (Physik, M10 Schritt 1a-2): Temperatur auf Kelvin, Celsius und Fahrenheit; die
   // gefragte Skala zeigt ein Fragezeichen, bis die Frage beantwortet ist
   readonly thermo?: ThermoFigure
+  // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
+  readonly statics?: StaticsFigure
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
   // Wahl und vergleicht am Schluss. truth: Id der Antwort, die stimmt; label: was stimmt (Text mit Formeln)
   readonly estimate?: { readonly truth: string; readonly label: string }

@@ -1732,3 +1732,28 @@ Neue Entscheidungen unten anfügen.
     gehen unter“ sind als Ergänzung gekennzeichnet. Chrom in der Tabelle auf den Wert des CRC Handbook korrigiert.
   - **Keine Größen-Verräter:** Bei Volumen und Umrechnen war die richtige Zahl immer die kleinste. Zwei weitere typische
     Fehler mit zu kleinem Wert (durch eine Million statt durch tausend; Kilogramm nicht in Gramm umgerechnet) gleichen das aus.
+
+- 16.11.2026: M11 Schritt 1b-2c (Stufe 5 „Profi“ der Lagerkräfte, mit Buchstaben, Spur C). Entscheidungen:
+  - **Buchstaben:** Lasten als Vielfache von $F$ (Kräfte, je Aufgabe verschiedene Vielfache, damit jede Kraft ihren eigenen
+    Namen hat), $G$ (Gewicht, auch über eine Rolle), $q_0$ (Streckenlast) und $M_0$ (Einzelmoment); Längen als Vielfache von
+    $a$ oder, beim einfachen Balken, als Bruchteile von $l$. Ergebnisse sind Summen aus diesen Buchstaben, genau gerechnet.
+  - **Schräge Kräfte und Lager nur mit Steigungsdreieck 3 : 4 : 5** (wie in den Stufen 1 bis 3): Die Brüche bleiben genau,
+    die Terme lesbar. Winkel wie $30^\circ$ und $45^\circ$ übt Stufe 4 mit Zahlen. Im Bild steht an jeder schrägen Kraft und an
+    jedem schrägen Lager ein kleines Steigungsdreieck statt eines Winkelbogens.
+  - **Drei Arten:** allgemein (alle Lagerkräfte als Term, mit Probe), Grenzfall (ein Lager, auf dem das Tragwerk nur aufliegt,
+    kann nur drücken, ein Seil nur ziehen: Wie groß darf eine Last höchstens bzw. muss sie mindestens sein?) und Überlagern
+    (zwei Lastfälle, je ein eigenes Bild, Ergebnisse addieren). Anteile etwa 40, 30 und 30 Prozent; mit Einspannung kein
+    Grenzfall (sie hebt nicht ab). Ohne Schätzen (das Vorzeichen hängt von den Buchstaben ab) und ohne Betrag und Richtung
+    (übt Stufe 4).
+  - **Einheitenprobe als roter Faden:** Falsche Antworten, bei denen ein Hebelarm oder eine Länge fehlt bzw. zu viel ist,
+    verletzen die Einheiten; neuer Fehler `tm-einheit`. Im freien Modus erkennt die App jede Eingabe mit falscher Einheit
+    (Längen verdoppelt, Kräfte verdreifacht), auch ohne passenden typischen Fehler.
+  - **Lastfälle mit Worten:** „$F_B$ (Lastfall 1)“ statt $F_B^{(1)}$, weil $M^{(A)}$ in der App den Bezugspunkt meint
+    (docs/MECHANIK.md; Befund der unabhängigen Prüfung).
+  - **Seile ziehen:** Hängt das Tragwerk an einem Seil, ist außerhalb des Grenzfalls die Seilkraft für alle Werte der
+    Buchstaben positiv, beim Überlagern auch in jedem Lastfall (wie Stufe 4; Befund der Prüfung).
+  - **Freier Modus:** jede gleichwertige Form zählt (Vergleich an vier festen Stellen); gerundete Kommazahlen statt Brüchen
+    heißen „Fast“ (bezogen auf die Größe der einzelnen Glieder, auch wenn sie sich fast aufheben); Folgefehler werden nicht
+    angestrichen, beim Grenzfall auch die Grenze aus einer falschen Lagerkraft. Kein Ziffern-Tipp (Terme haben keine Ziffern).
+  - **Nicht in diesem Schritt:** mehrteilige Tragwerke (Dreigelenkbogen, Gelenkrahmen, Stehleiter) und Ausnahmewinkel
+    (Determinante null) kommen mit Schritt 3 (mehrteilige Tragwerke und Bestimmtheit), wo sie hingehören.

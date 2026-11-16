@@ -184,7 +184,7 @@ const LAGER_PAIRS = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).map
 const LAGER_TRIPLES = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).flatMap((b, j) => LAGER_SINGLE.slice(i + j + 2).map((c) => `${a}+${b}+${c}`)))
 
 // Stufe 4 (Schritt 1b-1): alle sieben Bausteine, bis zu drei zusammen; eine Einspannung ist das einzige Lager, darum nie
-// zusammen mit dem schrägen Loslager bzw. der Pendelstütze. Stufe 5 kommt mit Schritt 1b-2.
+// zusammen mit dem schrägen Loslager bzw. der Pendelstütze. Stufe 5 (Schritt 1b-2c, mit Buchstaben) wie Stufe 4.
 const LAGER4_SINGLE = [...LAGER_SINGLE, 'schraeglager', 'seil', 'rahmen']
 const fits = (combo: readonly string[]) => !(combo.includes('einspannung') && combo.includes('schraeglager'))
 const LAGER4_PAIRS = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).map((b) => [a, b])).filter(fits)
@@ -195,7 +195,7 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   2: [...LAGER_SINGLE, ...LAGER_PAIRS],
   3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
   4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
-  5: [],
+  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
 }
 
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2
