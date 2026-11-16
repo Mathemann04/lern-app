@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ATOMBAU } from './catalog.ts'
-import { areaHref, cardFolderHref, subjectHref, courseHref, examOverviewHref, examTaskHref, mixHref, mockHref, mixPracticeHref, parseRoute, practiceHref, reviewHref, sectionOf, taskHref } from './routes.ts'
+import { ATOMBAU, MECH_LAGER } from './catalog.ts'
+import { areaHref, cardFolderHref, subjectHref, courseHref, examOverviewHref, examTaskHref, mixHref, mockHref, mixPracticeHref, parseRoute, playgroundHref, practiceHref, reviewHref, sectionOf, taskHref } from './routes.ts'
 
 describe('parseRoute', () => {
   it('erkennt die Seiten', () => {
@@ -239,5 +239,16 @@ describe('Klausur-Start (S11)', () => {
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?wiederholen=chemie&mischen=chemie`)).toMatchObject({ mix: 'chemie', review: null })
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?wiederholen=chemie&fokus=chem-mis-x`)).toMatchObject({ focus: 'chem-mis-x', review: null })
     expect(sectionOf(parseRoute(href.slice(1)))).toBeNull()
+  })
+})
+
+describe('Spielwiese (M11 Schritt 1b-3)', () => {
+  it('nur Tätigkeiten mit Spielwiese, sonst Startseite; gehört zum Bereich Start', () => {
+    expect(playgroundHref(MECH_LAGER)).toBe('#/spielwiese/tm-lager')
+    expect(parseRoute(playgroundHref(MECH_LAGER).slice(1))).toEqual({ page: 'playground', course: MECH_LAGER })
+    expect(parseRoute('/spielwiese/brueche')).toEqual({ page: 'home' })
+    expect(parseRoute('/spielwiese/gibt-es-nicht')).toEqual({ page: 'home' })
+    expect(parseRoute('/spielwiese/tm-lager/1')).toEqual({ page: 'home' })
+    expect(sectionOf({ page: 'playground', course: MECH_LAGER })).toBe('home')
   })
 })

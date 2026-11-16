@@ -4,6 +4,8 @@ paths:
   - "src/engine/explain/mechCards.ts"
   - "src/ui/draw/StaticsFigure.tsx"
   - "src/ui/draw/PlanarFigure.tsx"
+  - "src/ui/draw/staticsLayout.ts"
+  - "src/ui/mech/**"
   - "e2e/mechanik.spec.ts"
 ---
 
@@ -122,3 +124,22 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/letterTasks.test.ts` (Gegenprobe mit Zahlen und eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen,
   Grenzfall und Überlagern mit `solveFrame`, Einheiten, Seile, Fehler, Karten, Bilder, Bausteine, Abwechslung),
   `mech/letterFree.test.ts`.
+- Spielwiese „Last verschieben“ (Schritt 1b-3): `mech/playground.ts`, sechs Spielwiesen `PLAYGROUND_IDS` (`kraft`, `schraeg`,
+  `moment`, `strecke`, `einspannung`, `lager`), je ein `Spec` (Balken zur Stelle `beamAt`, Stellen in Schritten von 0,1 m,
+  Start, bewegliches Teil `move`, Aufträge). `buildPlayground` rechnet jede Stellung im Voraus (`PlaygroundFrame`: Balken,
+  Lagerkräfte genau, `plan` = Tragwerk mit `move`, `body` = wirkliche Kräfte mit `forceScale`/`momentScale` (größte Kraft
+  bzw. größtes Moment der Spielwiese = 1), Lagerkräfte mit `value` und als `label` nur dem Betrag (ein Name am Pfeil hieße
+  „so angenommen“, docs/MECHANIK.md „Vorzeichen“), `resultants` = Ersatzkraft $F_q$, `dims: []`; `values` mit Namen und
+  Vorzeichen, „nach unten: andersherum als angenommen“; `equations` mit `momentEquation`, `eqTex`, `solveEq` aus
+  `lagerTasks.ts`, gerundet auf zwei Stellen mit `\approx` nur beim verschobenen Lager). `marks` = Balkenenden, Lager, feste
+  Last: `snapPosition` rastet dort ein (0,12 m). Aufträge `PlaygroundGoal`: `reach` (Stellungen `at`, genau die, an denen es
+  gilt) oder `visit` (beide Enden), `goalReached`. Zeichnen: `BeamStatics` in `ui/draw/StaticsFigure.tsx` mit `move` (Farbe
+  `--color-accent-600`, `data-move`), `forceScale` (`scaledReaction`: Pfeil in wirklicher Richtung, `data-dir` plus/minus,
+  null ohne Pfeil; senkrecht nach unten zieht er am Balken), `resultantShape` (gestrichelt), ohne Maßkette 150 statt 178
+  hoch; Maßketten-Zahlen der Spielwiese, die zusammenstoßen, entfallen (`fittingDims`). Seite `ui/mech/PlaygroundPage.tsx`
+  (`#/spielwiese/tm-lager`, `playground` am Thema im Katalog, Kachel in `ActivityScreen.tsx`): Ziehen im Bild über
+  `beamXAt` (`ui/draw/staticsLayout.ts`), Regler mit „−“/„+“, „reach“ wird erst abgehakt, wenn die Stellung 450 ms stehen
+  bleibt (sonst hakte schnelles Ziehen alles ab). Nichts wird gespeichert. Tests: `mech/playground.test.ts` (Gleichgewicht
+  mit Kommazahlen, Werte und Gleichungen zurückgelesen, Bilder maßstäblich, Aufträge mit eigener Rechnung, Zahlen der
+  Erklärungen, Aussagen der Erklärungen, Sog, KaTeX), Browser-Test in `e2e/mechanik.spec.ts` (Regler, „+“, Ziehen,
+  Pfeilrichtung, Aufträge).

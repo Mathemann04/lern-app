@@ -61,6 +61,8 @@ export type AreaIcon =
   | 'energy'
   | 'rigid'
   | 'oscillation'
+  // Spielwiese (M11 Schritt 1b-3): Balken auf zwei Lagern, darüber eine Kraft mit Doppelpfeil zum Verschieben
+  | 'playground'
 
 // Farbe eines Gebiets (Farbfamilie aus index.css, gesetzt über data-tone). Die App selbst ist Blaugrün.
 // Nicht green, red, amber (richtig, falsch, Tipp) und nicht teal (App-Farbe).
@@ -122,6 +124,8 @@ export type Course = {
   readonly onlyInGroup?: boolean
   // eigene Farbe (sonst die des Gebiets), z. B. bei den Mathe-Tätigkeiten
   readonly tone?: Tone
+  // Spielwiese zum Anfassen (M11 Schritt 1b-3, #/spielwiese/<id>): Kachel auf der Seite der Tätigkeit, reiner Text
+  readonly playground?: { readonly title: string; readonly description: string }
 }
 
 // Ein Gebiet, z. B. „Differentialrechnung"
@@ -1629,6 +1633,10 @@ export const SUBJECTS: readonly Subject[] = [
             focus: false,
             parts: blockParts(LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS),
             blockCombos: splitCombos(LAGER_PLAYABLE_COMBOS),
+            playground: {
+              title: 'Spielwiese: Last verschieben',
+              description: 'Kräfte, Momente, Streckenlasten oder ein Lager verschieben und zusehen, wie sich die Lagerkräfte ändern',
+            },
           },
         ],
       },

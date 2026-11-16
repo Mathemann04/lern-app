@@ -194,3 +194,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
   `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
   Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).
+- Seit M11 Schritt 1b-3 Spielwiesen: `#/spielwiese/<thema>` (`routes.ts`, nur Themen mit `playground` im Katalog, Bereich
+  Start), Seite `ui/mech/PlaygroundPage.tsx` (lädt `App.tsx` erst bei Bedarf), Kachel mit Bild `playground` unter dem Üben auf
+  der Seite der Tätigkeit (`ActivityScreen.tsx`). Einzelheiten in `.claude/rules/mechanik.md`.
