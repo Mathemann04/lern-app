@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3 und 4b-1 fertig (15./16.11.2026), als Nächstes Schritt 4b-2.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1 und 4b-2 fertig (15./16.11.2026), als Nächstes Schritt 5a.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -307,7 +307,8 @@ Pull Request.
    - **4b** (geteilt am 16.11.2026, weil beide Teile groß sind; die Klausuraufgabe zuerst, weil der Klausurmodus Vorrang hat):
      - **4b-1:** Klausuraufgabe „Ableitungen“ (Baustein „Drei verschachtelte Ableitungen“). **Fertig** (16.11.2026),
        Einzelheiten unten unter „Klausuraufgabe Ableitungen: so gebaut“.
-     - **4b-2:** Bild „Tangente und Steigung“ (beschrieben oben im Abschnitt zu „Ableiten“).
+     - **4b-2:** Bild „Tangente und Steigung“ (beschrieben oben im Abschnitt zu „Ableiten“). **Fertig** (16.11.2026), Einzelheiten
+       unten unter „Bild Tangente und Steigung: so gebaut“.
 5. **Tätigkeit „Funktionen“**
    - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
    - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
@@ -444,6 +445,28 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests** (`derivatives.test.ts`, eigene Datei, weil das Bauen dauert): Punkte, Lesbarkeit, Gegenprobe jedes Schritts an dem
   Term in seiner Frage und der ganzen Ableitung an der angezeigten Funktion (numerisch, ohne Engine), falsche Antworten nie
   gleichwertig, Fallen und Bausteine, keine Frage verrät eine frühere Antwort, Abwechslung, Eintippen, Punkte bei Folgefehlern.
+
+## Bild Tangente und Steigung: so gebaut (Schritt 4b-2)
+
+- **Bild** (`analysis/tangent.ts`, Oberfläche `ui/draw/TangentGraph.tsx`): oben $f$ (blau) mit der Tangente (violett), darunter
+  $f'$ (violett wie die Tangente) auf derselben $x$-Achse, eine gestrichelte Senkrechte verbindet die Stelle. „Tangente laufen
+  lassen“ fährt die Tangente in sechs Sekunden von links nach rechts, unten wächst $f'$ mit; ein Regler „Stelle“ schiebt sie von
+  Hand. Darunter „Bei $x = 1{,}35$ ist die Steigung der Tangente $f'(1{,}35) \approx 2{,}41$“. Bei „Bewegung reduzieren“ springt
+  die Tangente gleich ans Ende, der Regler bleibt.
+- **Wo:** beim Ergebnis jeder Aufgabe mit $f(x)$ (geführt), im freien Modus nach jedem lesbaren „Prüfen“ in der Rückmeldung und
+  auf den Lernkarten zum Ableiten unter dem Rechenweg. Bei der zweiten Ableitung oben $f'$, unten $f''$. Nicht beim impliziten
+  Ableiten.
+- **Deine Ableitung** (frei): blaugrün gestrichelt, wo sie zur Steigung passt, rot, wo nicht (sichtbar daneben: mehr als gut 1 %
+  der Höhe); die Höhe unten reicht für beide Graphen. Hochzahlen mit Nenner 3 zählen wie bei der Prüfung als dritte Wurzel.
+- **Typischen Fehler zeigen** (geführt und Lernkarten): der typischste Fehler (Gewichte aus 4a-2), der auf mindestens 30 % des
+  Ausschnitts rot zu sehen ist, sonst der mit dem meisten Rot; erst beim Drücken gerechnet.
+- **Ausschnitt:** Breite 4 bis 0,2, möglichst um 0, fast überall definiert (92 %), höchstens 6 Hoch- und Tiefpunkte von $f$ und 8
+  von $f'$, der mittlere Wert nicht am Rand des Bildes (sonst zu flach, z. B. $e^{5x}$ über $[-2, 2]$); Höhe ohne die äußersten
+  3 % der Werte (Pole, steile Enden). Alles nur, wo $f$ definiert ist.
+- **Tests** (`analysis/tangent.test.ts`): oben die Funktion der Aufgabe, unten ihre Ableitung und die Steigung der Tangente gegen
+  die numerische Ableitung, nichts außerhalb des Definitionsbereichs, rot genau dort, wo der Unterschied zu sehen ist, ein
+  falsches Vorzeichen immer rot im Bild, der typische Fehler im Bild, jedes Beispiel der Lernkarten; Browser-Test in
+  `e2e/derivatives.spec.ts`.
 
 ## Bekannte Risiken
 

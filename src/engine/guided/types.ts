@@ -7,6 +7,7 @@ import type { JordanFigure } from '../linalg/jordan.ts'
 import type { SarrusFigure } from '../linalg/sarrus.ts'
 import type { VectorDrawing } from '../linalg/figures.ts'
 import type { GraphFigure } from '../analysis/graph.ts'
+import type { TangentInput } from '../analysis/tangent.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
@@ -170,6 +171,9 @@ export type GuidedTaskBase = {
   readonly resultDrawing?: VectorDrawing
   // Graph zum Ergebnis (M13 Schritt 3b, Grenzwerte), z. B. „Hineinzoomen“
   readonly resultGraph?: GraphFigure
+  // Bild „Tangente und Steigung“ zum Ergebnis (M13 Schritt 4b-2, Ableiten): Funktion und Ableitung; das Bild rechnet
+  // engine/analysis/tangent.ts erst beim Zeigen (im freien Modus mit der eigenen Ableitung)
+  readonly resultTangent?: TangentInput
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
   readonly resultStatics?: StaticsFigure

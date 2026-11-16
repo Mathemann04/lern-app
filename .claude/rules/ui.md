@@ -203,3 +203,10 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M11 Schritt 1b-3 Spielwiesen: `#/spielwiese/<thema>` (`routes.ts`, nur Themen mit `playground` im Katalog, Bereich
   Start), Seite `ui/mech/PlaygroundPage.tsx` (lädt `App.tsx` erst bei Bedarf), Kachel mit Bild `playground` unter dem Üben auf
   der Seite der Tätigkeit (`ActivityScreen.tsx`). Einzelheiten in `.claude/rules/mechanik.md`.
+- Seit M13 Schritt 4b-2 das Bild „Tangente und Steigung“ `ui/draw/TangentGraph.tsx` (SVG 320 × 336: oben f, unten f' auf
+  derselben x-Achse; Tangente und f' violett `--vec-r`, eigene Ableitung blaugrün gestrichelt `--vec-c`, rot `--vec-bad`, wo sie
+  nicht passt, `data-fits`; „Tangente laufen lassen“ (6 s, `data-playing`), Regler „Stelle x“ (`data-testid="tangent-slider"`,
+  `data-index` am Bild), Wertezeile `tangent-readout`, „Typischen Fehler zeigen“ ohne `user`). Beim Ergebnis
+  (`task.resultTangent`), im freien Modus in der Rückmeldung mit `verdict.answer`, auf Lernkarten unter dem Rechenweg. Gitter und
+  Zahlen an den Achsen gemeinsam mit `FunctionGraph` in `ui/draw/graphAxes.ts`. Formeln in Texten mit `$ {…}$` (Klammern: KaTeX
+  bricht nicht am ≈ um); nie `` `$${'{'}…` `` schreiben, daraus machte der Build ungültigen Code.

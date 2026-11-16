@@ -31,6 +31,7 @@ import { UnitChain } from '../phys/UnitChain.tsx'
 import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
+import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { type DragLineReport, type DragStep, judgeDrag } from '../../engine/linalg/drag.ts'
@@ -1088,6 +1089,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultFigure && <FigureById id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
           {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+          {task.resultTangent && <TangentGraph input={task.resultTangent} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {task.steps
             .filter((st) => st.estimate && estimates[st.id])
