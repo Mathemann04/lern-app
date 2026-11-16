@@ -203,3 +203,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M11 Schritt 1b-3 Spielwiesen: `#/spielwiese/<thema>` (`routes.ts`, nur Themen mit `playground` im Katalog, Bereich
   Start), Seite `ui/mech/PlaygroundPage.tsx` (lädt `App.tsx` erst bei Bedarf), Kachel mit Bild `playground` unter dem Üben auf
   der Seite der Tätigkeit (`ActivityScreen.tsx`). Einzelheiten in `.claude/rules/mechanik.md`.
+- Seit M11 Schritt 2a Bilder eines Tragwerks als Antworten (`Choice.statics`, `ChoiceContent` in `TaskScreen.tsx`, zwei
+  Spalten wie die Vektor-Bilder; `GuidedStep.pictureColumns: 1` stellt sie am Handy untereinander, ab `sm` zwei Spalten).

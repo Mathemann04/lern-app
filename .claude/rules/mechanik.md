@@ -143,3 +143,29 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   mit Kommazahlen, Werte und Gleichungen zurückgelesen, Bilder maßstäblich, Aufträge mit eigener Rechnung, Zahlen der
   Erklärungen, Aussagen der Erklärungen, Sog, KaTeX), Browser-Test in `e2e/mechanik.spec.ts` (Regler, „+“, Ziehen,
   Pfeilrichtung, Aufträge).
+- Freischneiden (Schritt 2a): Tätigkeit `tm-frei` (`MECH_FREI`, orange, Bild `freebody`, vor `tm-lager` im Katalog, Ordner der
+  Lernkarten `mechanik` geteilt, darum Farbe des Gebiets über `cardsTone`), Bausteine `lagerarten`, `seilefedern`, `kontakt`
+  (Codes 59 bis 61, Gruppe `tm-schnitt`, `FREI_BLOCKS`, `FREI_PLAYABLE_COMBOS` nur Stufen 1 und 2), freier Modus noch nicht
+  (`free: false`, `prepareFreiFree` wirft). `mechEngine.ts`: `buildMechTask` baut bei Nummern mit diesen Bausteinen eine
+  Aufgabe zum Freischneiden (auch für Lernkarten), `planFreiTask`, `freiForm`, `nextFreiSeed` (ein Baustein je Aufgabe).
+  `mech/freeBody.ts`: Anschluss `Joint` (`fest`, `los` auch schräg mit `tilt`, `einspannung` mit `wall`, `pendel`, `seil`,
+  `feder`, `kontakt` mit `surface` flat/slope/wall, `kante`, `rolle` = Seil über eine feste Rolle als Last), `dir` = Richtung der
+  einen Kraft (Druck auf das Teil bzw. Zug zum anderen Ende), `into` = Richtung ins Teil; `correctArrows` (Namen wie im Skript,
+  Feder $F_F$, Berührung $F_B$), `wrongVariants` (typische Fehler, nie gleichwertig: `jointKey` = Wirkungslinie bei frei
+  wählbarer Richtung, Richtung bei Seil und Berührung), `validModel` (mit `solveFrame`: |det| ≥ 0,3, Seil zieht, Berührung
+  drückt), `figSupport`, `figReaction`, `figLoad`. `mech/freeBodyTasks.ts`: Gestalten `balken`, `winkel` (ab Stufe 2), `mast`
+  (Einspannung), `schraeg` (Wand, Kante), Lasten mit Beträgen nur für die Gültigkeit, Spiegeln danach, Namen der Lager von links
+  A, B, der Lasten danach (`nameLoads`); Schritte `kraefte` (Ausschnitt `detailFigure`), `wertigkeit` (Stufe 1, Fehler
+  `tm-frei-wertigkeit` ohne die Zahl), `bild` (Stufe 2, ganzes `freeBodyFigure`, `pictureColumns: 1`); Antworten neutral
+  beschrieben (`describe`, `describeWhole`); Form `tm-frei|Stufe|Baustein|Fall|Gestalt|gespiegelt|Lasten` mit Lage der Last in
+  Dritteln. Ergebnis: `resultStatics` mit `release` (alle Lager) für „Lager lösen“. Elf Fehler `tm-frei-…` (eigener Katalog
+  `tm-frei`), Karten `tm-freischneiden`, `tm-wertigkeit`, `tm-glatt` (dazu `tm-frei-rolle` auf `tm-rolle`). Tests:
+  `mech/freeBodyTasks.test.ts` (Freikörperbild aus der Lagertabelle mit der Richtung aus dem Bild, Gleichgewicht mit Cramer,
+  falsche nie gleichwertig, Flächen schneiden das Teil nicht, Fehler, Karten, Abwechslung), Browser-Test in
+  `e2e/mechanik.spec.ts`.
+- Bilder seit Schritt 2a (`PlanarFigure.tsx`): Lager `feder` (Zickzack, Boden oder Decke am anderen Ende), `kontakt` (glatte
+  Fläche mit „glatt“, schräg als Keil mit Winkel unten, `corner` = Kante eines schraffierten Klotzes); `compact` (Bild als
+  Antwort: ohne Maßketten und Achsenkreuz, Namen kleiner, `data-testid="statics-choice"`); `release` mit Knopf „Lager lösen“
+  (`data-testid="release-play"`, `data-release` running/done; Lager verblassen, Lagerkräfte wachsen, Namen zuletzt; bei
+  „Bewegung reduzieren“ sofort fertig); Bilder höchstens 1,35-fach (Antwort 1,1-fach) und höchstens 320 px (150 px) hoch;
+  Name der senkrechten Lagerkraft auf der Seite ohne schräg abwärts laufenden Stab; Punktname außerhalb eines Drehpfeils.

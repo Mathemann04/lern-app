@@ -1862,3 +1862,29 @@ Neue Entscheidungen unten anfügen.
   - **Kennwerte abgeglichen** mit dem Periodensystem von PubChem (frei zugänglich, NIH): Schmelztemperaturen alle gleich,
     Dichten auf drei Ziffern gleich bis auf Kupfer (PubChem 8,933, CRC Handbook 8,96 bei 20 °C). Die App bleibt bei 8,96,
     der Unterschied (0,3 %) liegt weit unter der Toleranz; die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.
+- 16.11.2026: M11 Schritt 2a (Freischneiden, Stufen 1 und 2, Spur C). Entscheidungen:
+  - **Schritt 2 geteilt** (wie 1b): 2a Tätigkeit mit den Bausteinen Lager; Seile, Rollen und Federn; glatte Berührung,
+    Stufen 1 und 2 geführt mit Bildern als Antworten, „Lager lösen“; 2b Stufe 3 („Welcher Pfeil ist falsch?“ antippen) und
+    der freie Modus „Pfeile setzen“; 2c Stufen 4 und 5 mit Gelenken und mehreren Teilen; 2d „Vom echten Ding zum Modell“ und
+    die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden vorweg. Grund: Die Sitzung davor brach mitten in Schritt 2 am
+    Nutzungslimit ab, ohne etwas hochzuladen.
+  - **Festlager immer dabei:** Wie bei den Lagerkräften ist ein Festlager als zweites Lager kein Baustein; jede Aufgabe übt
+    genau einen Baustein, gemischt wird ab Stufe 3 (Kombiniert).
+  - **Namen:** Federkraft $F_F$ (als Zug angesetzt wie eine Pendelstütze), glatte Berührung nach dem Punkt ($F_B$, „nur
+    Druck“ steht in der Erklärung), Seil über die Rolle: $G$ in Seilrichtung, der Punkt am Seil heißt $C$. Lager von links nach
+    rechts $A$, $B$ (wie bei den Lagerkräften seit 1b-1, also auch ein Festlager rechts als $B$).
+  - **Bilder:** Aufgaben ohne Maßketten (es wird nichts gerechnet). Glatte Flächen tragen „glatt“, eine schräge glatte Fläche
+    ist ein Keil mit dem Winkel unten, eine Kante ein schraffierter Klotz, die Feder ein Zickzack. Antworten der Stufe 1 sind
+    Ausschnitte am Lager (zwei Spalten), ganze Freikörperbilder stehen am Handy untereinander (nebeneinander waren die Namen
+    zu klein), am Laptop in zwei Spalten. Bilder werden nie über 1,35-fach vergrößert und nie über 320 px hoch (ein schräger
+    Balken füllte sonst den ganzen Bildschirm); das gilt für alle ebenen Tragwerke.
+  - **Nur gültige Modelle:** statisch bestimmt und nicht beinahe beweglich, ein Seil zieht, eine glatte Berührung drückt
+    (nachgerechnet); eine schräge glatte Fläche steigt vom Teil weg an, sonst schnitte sie es.
+  - **Falsche Bilder** nur aus typischen Fehlern, nie eine bloß umgedrehte Kraft eines Lagers, dessen Richtung man frei
+    annehmen darf. Elf neue Fehler `tm-frei-…`; die falsche Wertigkeit hat einen eigenen Fehler, dessen Text erklärt, wie man
+    zählt, ohne die Zahl zu verraten (Befund der unabhängigen Prüfung). Alle Antworten sind für Vorlesehilfen gleich neutral
+    beschrieben (vorher verriet die Beschreibung die richtige).
+  - **Lernkarten:** drei neue im Ordner „Technische Mechanik“ (Freischneiden, Lager und ihre Wertigkeit, glatte Berührung);
+    beide Tätigkeiten teilen sich den Ordner, er trägt deshalb die Farbe des Gebiets.
+  - **„Lager lösen“** am Freikörperbild des Ergebnisses (auch auf den Lernkarten): Die Lager verblassen, die Lagerkräfte
+    wachsen an ihrer Stelle, zuletzt erscheinen die Namen; bei „Bewegung reduzieren“ ohne Animation.

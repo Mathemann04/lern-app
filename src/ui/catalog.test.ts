@@ -46,7 +46,8 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
 
   it('verbindet jedes spielbare Thema mit einem Ordner der Lernkarten und jeden Ordner mit einem Thema', () => {
     for (const course of AVAILABLE_COURSES) expect(topicById(course.cards ?? ''), course.id).toBeDefined()
-    expect(TOPICS.map((t) => t.id).sort()).toEqual(courses.flatMap((c) => (c.cards ? [c.cards] : [])).sort())
+    // Technische Mechanik: alle Tätigkeiten teilen sich einen Ordner (M11 Schritt 2a)
+    expect(TOPICS.map((t) => t.id).sort()).toEqual([...new Set(courses.flatMap((c) => (c.cards ? [c.cards] : [])))].sort())
     expect(courseOfCards('brueche')?.course.id).toBe(FRACTIONS)
   })
 

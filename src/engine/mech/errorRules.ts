@@ -329,6 +329,106 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Lastfälle addieren, nicht abziehen.',
     },
   },
+  // ---------------------------------------------------------------- Freischneiden (Schritt 2a): falsche Freikörperbilder
+  {
+    id: 'tm-frei-zwei',
+    name: 'Einwertiges Lager mit zwei Kräften freigeschnitten',
+    wrongFormula: T`\text{Loslager in } B\colon\ F_{Bx},\ F_{By}`,
+    why: {
+      detailed: T`Loslager, Pendelstütze, Seil, Feder und glatte Berührung sind **einwertig**: Sie übertragen nur **eine** Kraft, und ihre Wirkungslinie steht fest (senkrecht zur Gleitfläche bzw. zur Berührfläche oder längs der Stütze, des Seils, der Feder). Eine Kraft in beliebiger Richtung (mit zwei Anteilen) überträgt erst ein Festlager.`,
+      short: 'Einwertig: nur eine Kraft mit fester Wirkungslinie.',
+    },
+  },
+  {
+    id: 'tm-frei-richtung',
+    name: 'Lagerkraft in der falschen Richtung angesetzt',
+    wrongFormula: T`\text{Loslager: } F_B\ \text{längs der Gleitfläche}`,
+    why: {
+      detailed: T`Die Wirkungslinie der einen Kraft gibt das Lager vor: Ein Loslager wirkt **senkrecht zu seiner Gleitfläche**, eine glatte Fläche drückt **senkrecht zur Berührfläche**, eine Pendelstütze, ein Seil und eine Feder wirken **längs** ihrer Richtung. Ist die Fläche oder die Stütze geneigt, ist es auch die Kraft: nicht einfach senkrecht, waagrecht oder quer ansetzen.`,
+      short: 'Senkrecht zur Fläche bzw. längs der Stütze.',
+    },
+  },
+  {
+    id: 'tm-frei-ecke',
+    name: 'An Ecke oder Kante senkrecht zum falschen Teil',
+    wrongFormula: T`\text{Ecke an der Wand: } F_B \perp \text{Balken}`,
+    why: {
+      detailed: T`Liegt eine **Ecke** an einer glatten Fläche an, steht die Kraft **senkrecht zur Fläche**, ganz gleich, wie schräg das Teil steht. Liegt das Teil dagegen auf einer **Kante**, ist das Teil selbst die Berührfläche: Dann steht die Kraft **senkrecht zum Teil**.`,
+      short: 'Senkrecht zu der Fläche, nicht zur Ecke.',
+    },
+  },
+  {
+    id: 'tm-frei-seil-druck',
+    name: 'Seil auf Druck angesetzt',
+    wrongFormula: T`S\ \text{drückt auf den Balken}`,
+    why: {
+      detailed: T`Ein Seil kann nur **ziehen**: Seine Kraft zeigt vom Teil weg zur Aufhängung bzw. zur Rolle hin. Ein Pfeil, der auf das Teil drückt, hieße, das Seil schiebt; ein Seil würde dabei schlaff. Das gilt auch für ein Seil über eine Rolle.`,
+      short: 'Ein Seil zieht nur.',
+    },
+  },
+  {
+    id: 'tm-frei-eigene',
+    name: 'Kraft eingezeichnet, die das Teil selbst ausübt',
+    wrongFormula: T`F_B\ \text{zeigt in die Unterlage hinein}`,
+    why: {
+      detailed: T`Ins Freikörperbild gehören nur Kräfte, die **auf** das Teil wirken. Ein Pfeil in die Unterlage hinein ist die Kraft, mit der das Teil auf die Unterlage drückt: Sie wirkt auf die Unterlage. Die Unterlage drückt gegengleich zurück, also aus ihrer Fläche heraus gegen das Teil.`,
+      short: 'Nur Kräfte, die auf das Teil wirken.',
+    },
+  },
+  {
+    id: 'tm-frei-vergessen',
+    name: 'Kraft im Freikörperbild vergessen',
+    wrongFormula: T`\text{Festlager in } A\colon\ \text{nur } F_{Ay}`,
+    why: {
+      detailed: T`Im Freikörperbild fehlt etwas: eine Last oder eine Kraft bzw. ein Moment eines Lagers. Jede Last bleibt stehen, und jedes Lager wird durch **alle** Kräfte und Momente ersetzt, die es übertragen kann, auch wenn eine davon später null herauskommt.`,
+      short: 'Alle Lasten und alle Lagergrößen gehören ins Bild.',
+    },
+  },
+  {
+    id: 'tm-frei-einspannung',
+    name: 'Einspannung ohne Moment freigeschnitten',
+    wrongFormula: T`\text{Einspannung in } A\colon\ F_{Ax},\ F_{Ay}`,
+    why: {
+      detailed: T`Die Einspannung verhindert auch das **Drehen**: Sie überträgt zwei Kräfte **und** das Einspannmoment (Wertigkeit 3). Ohne das Moment könnte sich das Teil um den Punkt der Einspannung drehen.`,
+      short: 'Zur Einspannung gehört ein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-moment',
+    name: 'Moment an einem drehbaren Lager angesetzt',
+    wrongFormula: T`\text{Festlager in } A\colon\ F_{Ax},\ F_{Ay},\ M_A`,
+    why: {
+      detailed: T`Festlager, Loslager, Pendelstütze, Seil, Feder und glatte Berührung lassen das Teil **drehen**: Sie übertragen **kein Moment**. Ein Moment überträgt nur ein Lager, das das Drehen verhindert, wie die Einspannung.`,
+      short: 'Kein Moment, wo sich das Teil drehen kann.',
+    },
+  },
+  {
+    id: 'tm-frei-lager-bleibt',
+    name: 'Lager im Freikörperbild stehen gelassen',
+    wrongFormula: T`\text{Loslager und } F_B\ \text{zugleich im Bild}`,
+    why: {
+      detailed: T`Freischneiden heißt: das Lager **entfernen** und durch seine Kräfte ersetzen. Bleibt das Lager im Bild stehen, steckt seine Wirkung doppelt darin, einmal als Lager und einmal als Kraft. Im Freikörperbild steht das Teil frei, nur mit seinen Lasten und den Lagerkräften.`,
+      short: 'Lager weg, Kräfte hin.',
+    },
+  },
+  {
+    id: 'tm-frei-wertigkeit',
+    name: 'Wertigkeit falsch gezählt',
+    wrongFormula: T`\text{Loslager: Wertigkeit } 2`,
+    why: {
+      detailed: T`Die Wertigkeit zählt, was das Lager überträgt: je eine Kraft für jede Richtung, in der es das Verschieben verhindert, und ein Moment, wenn es auch das Drehen verhindert. Überlege, welche Bewegungen das Lager noch zulässt, und zähle nur die verhinderten.`,
+      short: 'Je verhinderte Bewegung eine Größe.',
+    },
+  },
+  {
+    id: 'tm-frei-rolle',
+    name: 'Seilkraft über die Rolle senkrecht angesetzt',
+    wrongFormula: T`G\ \text{senkrecht nach unten statt in Seilrichtung}`,
+    why: {
+      detailed: T`Am Teil zieht das **Seil**, nicht das Gewicht: Die feste Rolle lenkt die Seilkraft nur um. Am Teil wirkt die Kraft $G$ darum **in Richtung des Seils** zur Rolle hin, nicht senkrecht nach unten wie am Gewicht selbst.`,
+      short: 'In Seilrichtung, zur Rolle hin.',
+    },
+  },
 ]
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))

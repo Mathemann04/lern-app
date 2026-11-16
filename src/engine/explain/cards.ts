@@ -61,6 +61,7 @@ import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
+import type { FreiBlock } from '../mech/freeBodyTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
@@ -87,7 +88,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'geraden', title: 'Geraden und Ebenen', description: 'Parameterform, Punktprobe, Koordinatenform, Hessesche Normalform, Spurpunkte, Lage, Abstände, Schnittwinkel' },
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
-  { id: 'mechanik', title: 'Technische Mechanik', description: 'Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
+  { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
@@ -131,7 +132,8 @@ export type VectorCardExample = { readonly vector: { readonly kind: VectorKind; 
 export type LimitCardExample = { readonly limit: { readonly block: LimitBlock; readonly kind: LimitKind; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
-export type MechCardExample = { readonly mech: { readonly block: MechBlock; readonly level: Level; readonly seed: number } }
+// block: Baustein der Lagerkräfte oder (seit Schritt 2a) des Freischneidens
+export type MechCardExample = { readonly mech: { readonly block: MechBlock | FreiBlock; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Physik-Karte (M10): eine Rechnung des Baukastens (Tätigkeit, Rechenart, Stufe, Startwert, wahlweise
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)

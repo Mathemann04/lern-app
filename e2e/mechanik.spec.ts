@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1): Fach mit der Tätigkeit „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a): Fach mit den Tätigkeiten „Freischneiden“ und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -183,6 +183,64 @@ test('falsche Gleichung zeigt „Warum ist das falsch?“ mit eigenem Text', asy
   }
   await expect(wrongFeedback(page)).toBeVisible()
   await expect(page.getByText(/Momentengleichung|Unbekannte|Gleichung/).first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+// Freischneiden (Schritt 2a): Tätigkeit mit drei Bausteinen, Stufen 1 und 2 mit Bildern als Antworten, „Warum ist das
+// falsch?“ mit eigenem Text, am Schluss das Freikörperbild mit „Lager lösen“
+
+test('Freischneiden: Tätigkeit mit drei Bausteinen, Beispielbild, Stufen 1 und 2 spielbar', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/mechanik')
+  await page.getByRole('link', { name: /Freischneiden/ }).click()
+  await expect(page.getByRole('heading', { name: 'Freischneiden', level: 1 })).toBeVisible()
+  for (const name of ['Lager', 'Seile, Rollen und Federn', 'Glatte Berührung']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  const example = page.getByTestId('statics').first()
+  await expect(example).toBeVisible()
+  await expect(example.locator('.katex').first()).toBeVisible()
+  const levels = page.getByRole('radio', { name: /^Stufe \d/ })
+  await expect(levels).toHaveCount(5)
+  for (const i of [0, 1]) await expect(levels.nth(i)).toBeEnabled()
+  for (const i of [2, 3, 4]) await expect(levels.nth(i)).toBeDisabled()
+  await expectCleanPage(page, 'Tätigkeit Freischneiden')
+  expect(errors).toEqual([])
+})
+
+for (const block of ['lagerarten', 'seilefedern', 'kontakt'])
+  test(`Freischneiden, ${block}: Stufen 1 und 2 mit Bildern als Antworten lösen, dann „Lager lösen“`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    for (const level of [1, 2]) {
+      await page.goto(`./#/ueben/tm-frei/${block}.${level}-${10 + level}`)
+      await expect(page.getByTestId('statics')).toHaveCount(1)
+      // Antworten sind Bilder: Ausschnitt am Lager bzw. ganzes Freikörperbild
+      await expect(answers(page).first().getByTestId('statics-choice')).toBeVisible()
+      await expect(answers(page)).toHaveCount(4)
+      await expectCleanPage(page, `${block}.${level}`)
+      await solveWholeTask(page)
+      const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+      await expect(result).toHaveAttribute('data-release', 'done')
+      await expect(result.locator('[data-reaction]').first()).toBeVisible()
+      await page.getByTestId('release-play').click()
+      await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
+      await expectCleanPage(page, `${block}.${level} fertig`)
+    }
+    expect(errors).toEqual([])
+  })
+
+test('Freischneiden: falsches Bild zeigt „Warum ist das falsch?“ mit eigenem Text', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/tm-frei/lagerarten.1-3')
+  await expect(page.locator('#question')).toBeVisible()
+  const count = await answers(page).count()
+  for (let i = 0; i < count; i++) {
+    await answers(page).nth(i).click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await wrongFeedback(page).isVisible()) break
+  }
+  await expect(wrongFeedback(page)).toBeVisible()
+  await expect(page.getByText(/einwertig|Festlager|Moment|entfernen|Lager|Kraft/).first()).toBeVisible()
+  await expectCleanPage(page, 'Freischneiden falsch')
   expect(errors).toEqual([])
 })
 

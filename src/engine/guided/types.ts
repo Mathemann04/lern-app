@@ -36,6 +36,8 @@ export type Choice = {
   readonly figure?: string
   // Antwort als Vektor-Bild (M7, „Bild wählen“); content beschreibt es in Worten
   readonly drawing?: VectorDrawing
+  // Antwort als Bild eines Tragwerks (M11 Schritt 2a, Freikörperbild wählen); content beschreibt es in Worten
+  readonly statics?: StaticsFigure
 }
 
 export type GuidedStep = {
@@ -91,6 +93,8 @@ export type GuidedStep = {
   readonly thermo?: ThermoFigure
   // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
   readonly statics?: StaticsFigure
+  // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)
+  readonly pictureColumns?: 1 | 2
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
   // Wahl und vergleicht am Schluss. truth: Id der Antwort, die stimmt; label: was stimmt (Text mit Formeln)
   readonly estimate?: { readonly truth: string; readonly label: string }

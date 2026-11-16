@@ -8,6 +8,50 @@ import type { Card } from './cards.ts'
 const T = String.raw
 
 export const MECH_CARD_LIST: readonly Card[] = [
+  // Freischneiden (Schritt 2a): Beispiele sind Aufgaben der Tätigkeit „Freischneiden“
+  {
+    id: 'tm-freischneiden',
+    topic: 'mechanik',
+    title: 'Freischneiden: das Freikörperbild',
+    level: 1,
+    rules: [],
+    formulas: [T`\text{Lager} \;\to\; \text{Lagerkräfte}`, T`\text{Lasten bleiben}`],
+    memo: 'Freischneiden heißt: das Teil von allem lösen, was es hält. Jedes Lager, jedes Seil und jede Berührung wird entfernt und durch die Kräfte (und Momente) ersetzt, die es auf das Teil überträgt. Die Lasten bleiben, wie sie sind. Ins Freikörperbild kommen nur Kräfte, die auf das Teil wirken, keine, die das Teil selbst auf etwas anderes ausübt.',
+    note: 'Unbekannte Lagerkräfte zeichnet man in positiver Achsrichtung ein, Pendelstützen und Seile als Zug; die Richtung darf man frei annehmen, außer beim Seil (zieht nur) und bei der glatten Berührung (drückt nur). Ein Teil, das in der Ebene ruht, hat drei Gleichgewichtsbedingungen: Mit genau drei unbekannten Lagergrößen ist es statisch bestimmt, wenn die Lagerkräfte nicht alle parallel sind und nicht alle durch einen Punkt gehen.',
+    when: 'Vor jeder Rechnung mit Lagerkräften, Stabkräften oder Schnittgrößen: Erst das Freikörperbild, dann die Gleichungen.',
+    examples: [{ mech: { block: 'lagerarten', level: 2, seed: 3 } }, { mech: { block: 'seilefedern', level: 2, seed: 2 } }],
+    errors: ['tm-frei-vergessen', 'tm-frei-lager-bleibt', 'tm-frei-eigene'],
+  },
+  {
+    id: 'tm-wertigkeit',
+    topic: 'mechanik',
+    title: 'Lager und ihre Wertigkeit',
+    level: 1,
+    rules: [],
+    formulas: [
+      T`\text{Loslager, Pendelstütze, Seil, Feder: } 1`,
+      T`\text{Festlager: } F_{Ax},\ F_{Ay} \quad (2)`,
+      T`\text{Einspannung: } F_{Ax},\ F_{Ay},\ M_A \quad (3)`,
+    ],
+    memo: 'Ein Lager überträgt genau das, was es verhindert. Das Loslager verhindert nur das Verschieben senkrecht zu seiner Gleitfläche: eine Kraft senkrecht dazu. Pendelstütze, Seil und Feder übertragen eine Kraft längs ihrer Richtung. Das Festlager verhindert jedes Verschieben: zwei Kräfte. Die Einspannung verhindert auch das Drehen: zwei Kräfte und ein Moment. Die Zahl der übertragenen Größen heißt Wertigkeit.',
+    note: 'Einwertig heißt: Die Wirkungslinie der Kraft steht fest, offen ist nur ihr Betrag mit Vorzeichen. Ein Seil kann nur ziehen; eine Pendelstütze und eine Feder können ziehen und drücken, man setzt sie als Zug an. Ein Moment überträgt nur ein Lager, das das Drehen verhindert.',
+    when: 'Beim Freischneiden: Jedes Lager wird durch so viele Kräfte und Momente ersetzt, wie seine Wertigkeit sagt.',
+    examples: [{ mech: { block: 'lagerarten', level: 1, seed: 1 } }, { mech: { block: 'lagerarten', level: 1, seed: 4 } }],
+    errors: ['tm-frei-zwei', 'tm-frei-richtung', 'tm-frei-einspannung', 'tm-frei-moment', 'tm-frei-seil-druck', 'tm-frei-wertigkeit'],
+  },
+  {
+    id: 'tm-glatt',
+    topic: 'mechanik',
+    title: 'Glatte Berührung',
+    level: 1,
+    rules: [],
+    formulas: [T`F_B \perp \text{Berührfläche},\quad F_B \ge 0`],
+    memo: 'An einer glatten Fläche gibt es keine Reibung. Die Kraft steht senkrecht zur Berührfläche, und sie kann nur drücken: Zöge sie, höbe das Teil ab. Liegt eine Ecke des Teils an einer Fläche an, steht die Kraft senkrecht zu dieser Fläche, gleich wie schräg das Teil ist. Liegt das Teil auf einer Kante, ist das Teil selbst die Berührfläche: Die Kraft steht senkrecht zum Teil.',
+    note: 'Eine glatte Berührung ist einwertig wie ein Loslager, aber nur auf Druck. An einer Walze oder Kugel geht die Kraft durch den Mittelpunkt. Steht nichts von Reibung in der Aufgabe, sind alle Flächen glatt.',
+    when: 'Wenn ein Teil an einer Wand lehnt, auf einer Fläche liegt oder auf einer Kante aufliegt.',
+    examples: [{ mech: { block: 'kontakt', level: 1, seed: 2 } }, { mech: { block: 'kontakt', level: 1, seed: 5 } }],
+    errors: ['tm-frei-ecke'],
+  },
   {
     id: 'tm-gleichgewicht',
     topic: 'mechanik',
@@ -98,7 +142,7 @@ export const MECH_CARD_LIST: readonly Card[] = [
     note: T`Freischneiden heißt hier: das Seil am Tragwerk durchschneiden und dort $G$ in Seilrichtung ansetzen. Läuft das Seil unter dem Winkel $\varphi$ zur Waagrechten, hat die Kraft die Anteile $G\cos\varphi$ und $G\sin\varphi$. Sitzt eine Rolle am Tragwerk selbst, ziehen beide Seilenden an ihm.`,
     when: 'Wenn ein Seil über eine Rolle zum Tragwerk läuft.',
     examples: [{ mech: { block: 'seil', level: 4, seed: 1 } }, { mech: { block: 'seil', level: 4, seed: 6 } }],
-    errors: ['tm-seil-umlenkung'],
+    errors: ['tm-seil-umlenkung', 'tm-frei-rolle'],
   },
   {
     id: 'tm-rahmen',
