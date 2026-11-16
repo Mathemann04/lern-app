@@ -5,6 +5,7 @@ import { type Rational, ZERO, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
 import { type BeamFigure, beamFigure } from './figure.ts'
+import { type MechAnswer, type MechFollow, UNIT_KN, UNIT_KNM, freeWrongs } from './free.ts'
 import {
   type Beam,
   type ForceLoad,
@@ -47,6 +48,8 @@ export type MechTask = GuidedTaskBase & {
   readonly reactions: Reactions
   readonly blocks: readonly LagerBlock[]
   readonly form: string
+  // freier Modus (Schritt 1b-2a): die gesuchten Größen zum Eintippen
+  readonly answers: readonly MechAnswer[]
 }
 
 // ---------------------------------------------------------------- Bausteine einer Nummer
@@ -438,7 +441,13 @@ function equationStep(beam: Beam, eq: MomentEq, rng: Rng, hasLine: boolean): { s
   }
 }
 
-function valueStep(beam: Beam, eq: MomentEq, wrongEqs: readonly Wrong[], rng: Rng): GuidedStep | null {
+// Ergebnis zum Eintippen im freien Modus (Schritt 1b-2a): genau, typische Fehler aus den falschen Werten des Schritts
+function exactAnswer(name: string, unit: string, value: Rational, wrongs: readonly Wrong[], follow?: MechFollow): MechAnswer {
+  const base = { name, unit, value: ratToNumber(value), exact: ratToNumber(value), decimals: null, ...(follow ? { follow } : {}) }
+  return { ...base, wrongs: freeWrongs(base, wrongs.flatMap((w) => (w.value ? [{ rule: w.rule, value: ratToNumber(w.value), ...(w.why ? { why: w.why } : {}) }] : []))) }
+}
+
+function valueStep(beam: Beam, eq: MomentEq, wrongEqs: readonly Wrong[], rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const value = solveEq(eq.terms)!
   const name = eq.unknown.name
   const isMoment = beam.supports.kind === 'einspannung'
@@ -453,7 +462,8 @@ function valueStep(beam: Beam, eq: MomentEq, wrongEqs: readonly Wrong[], rng: Rn
   for (const w of wrongEqs) if (w.value) wrongs.push({ content: fmt(w.value), rule: w.rule, value: w.value })
   const choices = options(rng, fmt(value), rng.shuffle(wrongs).sort((a, b) => (a.rule === 'tm-aufloesen' ? -1 : b.rule === 'tm-aufloesen' ? 1 : 0)), value)
   if (!choices) return null
-  return {
+  const answer = exactAnswer(name, isMoment ? UNIT_KNM : UNIT_KN, value, wrongs)
+  const step: GuidedStep = {
     id: 'wert',
     title: 'Ausrechnen',
     question: T`Wie groß ist $${name}$?`,
@@ -466,6 +476,7 @@ function valueStep(beam: Beam, eq: MomentEq, wrongEqs: readonly Wrong[], rng: Rn
     established: `${name} = ${unit(value)}`,
     cards: [CARD_GLEICHGEWICHT],
   }
+  return { step, answer }
 }
 
 // Summe der senkrechten Kräfte: Glieder als Text mit bekannten Werten
@@ -478,7 +489,9 @@ function fySumTex(beam: Beam, known: { readonly name: string; readonly value: Ra
   return `${tex} = 0`
 }
 
-function fyStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
+// Index 0 des freien Modus ist die gesuchte Größe der Momentengleichung (beim Fest- und Loslager F_B): Mit einem falschen
+// F_B richtig weitergerechnet ist F_Ay = −F_B − (Lasten), also Steigung −1
+function fyStep(beam: Beam, re: Reactions, rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const s = beam.supports
   const names = unknownNames(s)
   const value = re.kind === 'festlos' ? re.festY : re.kind === 'einspannung' ? re.y : ZERO
@@ -504,8 +517,11 @@ function fyStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
   if (!isZero(value)) wrongs.push({ content: fmt(ratNeg(value)), rule: 'tm-aufloesen', value: ratNeg(value) })
   const choices = options(rng, fmt(value), wrongs, value)
   if (!choices) return null
+  // im freien Modus jede vergessene Last (die Auswahl zeigt nur eine)
+  const forgotten: Wrong[] = loadFy.map((x) => ({ content: '', rule: 'tm-last-vergessen', value: ratNeg(ratAdd(ratSub(total, x.fy), los ? los.value : ZERO)) }))
+  const answer = exactAnswer(names.y, UNIT_KN, value, [...wrongs, ...forgotten], los ? { kind: 'linear', from: 0, slope: -1 } : undefined)
   const sumTex = fySumTex(beam, los, names.y)
-  return {
+  const step: GuidedStep = {
     id: 'fy',
     title: 'Senkrechte Kräfte',
     question: los ? T`Aus $\sum F_y = 0$: Wie groß ist $${names.y}$? Setze $${los.name}$ mit Vorzeichen ein.` : T`Aus $\sum F_y = 0$: Wie groß ist $${names.y}$?`,
@@ -515,11 +531,15 @@ function fyStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
     established: [sumTex, `${names.y} = ${kN(value)}`],
     cards: [CARD_GLEICHGEWICHT],
   }
+  return { step, answer }
 }
 
-function fxStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
+const fxValue = (re: Reactions) => (re.kind === 'festlos' ? re.festX : re.kind === 'einspannung' ? re.x : ZERO)
+
+// ohne waagrechte Last: kein Schritt (F_Ax = 0 steht unter „Bisher“), im freien Modus trotzdem ein Kästchen
+function fxStep(beam: Beam, re: Reactions, rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const names = unknownNames(beam.supports)
-  const value = re.kind === 'festlos' ? re.festX : re.kind === 'einspannung' ? re.x : ZERO
+  const value = fxValue(re)
   if (isZero(value)) return null
   const fmt = (v: Rational) => `$${names.x} = ${kN(v)}$`
   const wrongs: Wrong[] = [
@@ -534,7 +554,7 @@ function fxStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
   if (!choices) return null
   const fx = beam.loads.filter((l): l is ForceLoad => l.kind === 'force' && !isZero(l.fx))
   const sumTex = `${names.x}${fx.map((l) => (ratSign(l.fx) < 0 ? ` - ${numTex(ratAbs(l.fx))}` : ` + ${numTex(l.fx)}`)).join('')} = 0`
-  return {
+  const step: GuidedStep = {
     id: 'fx',
     title: 'Waagrechte Kräfte',
     question: T`Aus $\sum F_x = 0$: Wie groß ist $${names.x}$?`,
@@ -544,6 +564,7 @@ function fxStep(beam: Beam, re: Reactions, rng: Rng): GuidedStep | null {
     established: [sumTex, `${names.x} = ${kN(value)}`],
     cards: [CARD_GLEICHGEWICHT, CARD_SCHRAEG],
   }
+  return { step, answer: exactAnswer(names.x, UNIT_KN, value, wrongs) }
 }
 
 // Ersatzkraft einer Streckenlast (x vom linken Balkenende)
@@ -739,17 +760,24 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
   steps.push(es.step)
   const vs = valueStep(beam, eq, es.wrongs, rng)
   if (!vs) return null
-  steps.push(vs)
+  steps.push(vs.step)
+  // freier Modus: die gesuchte Größe zuerst, dann die Kräfte (wie im Lösungsweg)
+  const answers: MechAnswer[] = [vs.answer]
   if (level >= 2) {
     const fy = fyStep(beam, re, rng)
     if (!fy) return null
-    steps.push(fy)
-    const fx = fxStep(beam, re, rng)
-    if (fx) steps.push(fx)
-    else {
-      const n = unknownNames(beam.supports)
+    steps.push(fy.step)
+    answers.push(fy.answer)
+    const n = unknownNames(beam.supports)
+    if (!isZero(fxValue(re))) {
+      const fx = fxStep(beam, re, rng)
+      if (!fx) return null
+      steps.push(fx.step)
+      answers.push(fx.answer)
+    } else {
       const last = steps[steps.length - 1]
       steps[steps.length - 1] = { ...last, established: [...(Array.isArray(last.established) ? last.established : []), T`${n.x} = 0\ \text{(keine waagrechte Last)}`] }
+      answers.push(exactAnswer(n.x, UNIT_KN, ZERO, []))
     }
   }
   if (level === 3) {
@@ -786,6 +814,7 @@ function attempt(ref: TaskRef, blocks: readonly LagerBlock[], geo: Rng, rng: Rng
     reactions: re,
     blocks,
     form: formOf(beam, level, blocks, target),
+    answers,
   }
 }
 

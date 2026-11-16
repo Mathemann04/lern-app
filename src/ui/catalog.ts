@@ -526,7 +526,7 @@ const limitLevels: LevelPreview[] = [
   },
 ]
 
-// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1): Stufe 5 kommt mit Schritt 1b-2
+// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1, frei seit 1b-2a): Stufe 5 kommt mit Schritt 1b-2c
 const lagerLevels: LevelPreview[] = [
   {
     level: 1,
@@ -1477,7 +1477,8 @@ export const SUBJECTS: readonly Subject[] = [
             tone: 'cyan',
             cards: 'mechanik',
             levels: lagerLevels,
-            free: false,
+            // freier Modus seit Schritt 1b-2a: alle gesuchten Größen eintippen
+            free: true,
             focus: false,
             parts: blockParts(LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS),
             blockCombos: splitCombos(LAGER_PLAYABLE_COMBOS),

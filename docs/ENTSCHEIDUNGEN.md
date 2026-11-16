@@ -1589,3 +1589,14 @@ Neue Entscheidungen unten anfügen.
   (wie Stabkräfte, als Zug angesetzt), das Loslager auch schräg $F_B$. Richtung einer Lagerkraft als Winkel gegen den
   Uhrzeigersinn ab der positiven $x$-Achse (wie bei den Vektoren). Ein Seil als Lager zeigt nach außen nach oben, damit
   es nicht durch die Lastpfeile läuft. Die Feder kommt mit dem Freischneiden (Schritt 2).
+- 16.11.2026: M11 Schritt 1b-2 noch einmal geteilt (für eine Sitzung zu groß): 1b-2a freier Modus mit Zahlen und
+  Ziffern-Tipp, 1b-2b „Typischen Fehler zeigen“ im Freikörperbild, 1b-2c Stufe 5 mit Buchstaben, Grenzfällen und
+  Überlagerung (frei dann auch als Term). Der freie Modus der Lagerkräfte fragt alle gesuchten Größen auf einmal ab (wie
+  in der Klausur: alles selbst rechnen), je Größe ein Kästchen mit Einheit; Schätzen, Gleichung wählen und aufstellen gibt
+  es nur geführt und im Lösungsweg. Stufen 1 bis 3 genau (auch als gekürzter Bruch), Stufe 4 gerundet wie im Lösungsweg
+  (richtig bis 1 % bzw. 0,01 daneben, Winkel 0,3°; bis 4 % „Fast: Prüfe deine Rundung“, zählt nicht). Man darf Kästchen
+  leer lassen und schon prüfen („Bisher richtig“). Ein Folgefehler (mit dem eigenen falschen Wert richtig weitergerechnet)
+  wird nicht angestrichen, nur der Wert, in dem der Fehler steckt; die Rundung des eigenen Werts ist dabei erlaubt (Befund
+  der unabhängigen Prüfung). Der Ziffern-Tipp zählt wie „Tipp anzeigen“ nicht als Hilfe: Er ersetzt die Lösungsstellen der
+  Übungsblätter zur Selbstkontrolle. Beim Dreieck steht $q_0$ jetzt links neben dem hohen Ende (rechts davon stand er
+  über dem Namen einer Einzelkraft an derselben Stelle).

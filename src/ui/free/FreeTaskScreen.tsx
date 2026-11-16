@@ -1,7 +1,8 @@
 import { type ReactNode, useMemo, useRef, useState } from 'react'
-import { type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
+import { type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
 import { type GuidedStep, isMathTask } from '../../engine/guided/types.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
+import type { StaticsFigure as StaticsFigureData } from '../../engine/mech/figure.ts'
 import type { TaskRef } from '../../engine/tasks/taskNumber.ts'
 import { recordAttempt, recordError } from '../../state/progress.ts'
 import type { ExplanationDetail } from '../../state/storage.ts'
@@ -10,6 +11,7 @@ import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { CardSheetButton, TaskCardLinks } from '../cards/CardSheet.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
+import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import type { CourseEngine } from '../courseEngines.ts'
 import { courseHref, mixHref, nextTaskHref, taskHref } from '../routes.ts'
@@ -45,6 +47,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
   const firstDrag = plan.steps[0]?.drag
   const [dragAt, setDragAt] = useState<readonly number[]>(() => firstDrag?.start ?? [])
   const [hintOpen, setHintOpen] = useState(false)
+  const [digitsOpen, setDigitsOpen] = useState(false)
   const [revealed, setRevealed] = useState(0)
   const [keyboardHeight, setKeyboardHeight] = useState(0)
   const feedbackRef = useRef<HTMLDivElement>(null)
@@ -99,6 +102,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
 
       <section className="space-y-3">
         <TaskIntro course={course} mix={mix} taskRef={taskRef} functionLatex={plan.functionLatex} instruction={plan.instruction} note={plan.note} />
+        {/* Bild des Tragwerks (M11) */}
+        {plan.statics && <StaticsFigure figure={plan.statics} />}
       </section>
 
       {/* Bild zur Aufgabe (Vektoren): das des ersten Schritts, es zeigt nur Gegebenes */}
@@ -179,7 +184,15 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       <div ref={feedbackRef} aria-live="polite">
         {verdict && (
           // Zieh-Aufgabe ohne eindeutiges Ergebnis: die Rechnung mit der eigenen Stelle statt eines Ergebnisses
-          <Feedback verdict={verdict} resultLatex={free.drag ? '' : (plan.resultLatex ?? '')} resultNote={plan.resultNote} resultDrawing={free.drag ? undefined : plan.resultDrawing} detail={detail} mode={mode} />
+          <Feedback
+            verdict={verdict}
+            resultLatex={free.drag ? '' : (plan.resultLatex ?? '')}
+            resultNote={plan.resultNote}
+            resultDrawing={free.drag ? undefined : plan.resultDrawing}
+            resultStatics={plan.resultStatics}
+            detail={detail}
+            mode={mode}
+          />
         )}
       </div>
 
@@ -210,6 +223,12 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
               Tipp anzeigen
             </button>
           )}
+          {/* Ziffern-Tipp (M11): zählt wie der Tipp nicht als Hilfe */}
+          {!digitsOpen && free.digits && (
+            <button type="button" onClick={() => setDigitsOpen(true)} className="rounded-xl px-3 py-2.5 font-medium text-amber-800 hover:bg-amber-50">
+              Ziffern zeigen
+            </button>
+          )}
           {revealed === 0 && (
             <button
               type="button"
@@ -238,6 +257,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
         </div>
       )}
 
+      {digitsOpen && !solved && free.digits && <DigitsHint digits={free.digits} />}
+
       {solved && revealed === 0 && (
         <button type="button" onClick={() => setRevealed(1)} className="rounded-xl px-3 py-2.5 font-medium text-accent-700 hover:bg-accent-50">
           Lösungsweg ansehen
@@ -246,10 +267,13 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
 
       {revealed > 0 && (
         <SolutionPath
-          steps={plan.steps}
+          // Schätzen (M11) gehört nicht zum Lösungsweg: Dort zählt jede Antwort
+          steps={plan.steps.filter((st) => !st.estimate)}
           revealed={revealed}
           resultLatex={plan.resultLatex ?? ''}
+          resultText={plan.resultLatex === undefined ? plan.resultText : undefined}
           resultDrawing={plan.resultDrawing}
+          resultStatics={plan.resultStatics}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
         />
@@ -260,9 +284,17 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
   )
 }
 
-type FeedbackProps = { verdict: FreeVerdict; resultLatex: string; resultNote?: string; resultDrawing?: VectorDrawing; detail: ExplanationDetail; mode: ExplanationMode }
+type FeedbackProps = {
+  verdict: FreeVerdict
+  resultLatex: string
+  resultNote?: string
+  resultDrawing?: VectorDrawing
+  resultStatics?: StaticsFigureData
+  detail: ExplanationDetail
+  mode: ExplanationMode
+}
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -281,6 +313,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, detail, mod
           )}
           {resultNote && <RichText text={resultNote} className="text-zinc-700" />}
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
+          {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
         </>
       )}
       {verdict.error && (
@@ -324,19 +357,55 @@ function Box({ tone, title, children }: { tone: keyof typeof TONES; title: strin
   )
 }
 
+// Ziffern-Tipp (M11 Schritt 1b-2a): je Größe das Vorzeichen und die Ziffern in Kästchen, ohne Komma und Einheit, wie die
+// „Lösungsstellen“ der Übungsblätter
+function DigitsHint({ digits }: { digits: NonNullable<FreeTask['digits']> }) {
+  return (
+    <div className="space-y-3 rounded-2xl bg-amber-50 px-4 py-3 text-zinc-800" data-testid="digits-hint">
+      <div>
+        <p className="text-sm font-semibold text-amber-800">Ziffern der Ergebnisse</p>
+        <p className="text-sm text-zinc-600">Nur die Ziffern, ohne Komma, Einheit und Nullen am Anfang, wie die Lösungsstellen der Übungsblätter.</p>
+      </div>
+      <ul className="space-y-2">
+        {digits.map((d) => (
+          <li key={d.label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="min-w-12 text-lg">
+              <Formula tex={d.label} />
+            </span>
+            <span className="w-24 text-sm text-zinc-600">{d.negative ? 'negativ' : d.digits === '0' ? 'null' : 'positiv'}</span>
+            <span className="sr-only">Ziffern {d.digits.split('').join(' ')}</span>
+            <span className="flex gap-1" aria-hidden="true" data-testid="digits">
+              {d.digits.split('').map((digit, i) => (
+                <span key={i} className="inline-flex h-8 w-7 items-center justify-center rounded-md border border-amber-300 bg-surface font-mono text-lg tabular-nums">
+                  {digit}
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 // Lösungsweg aus dem geführten Modus, Schritt für Schritt aufgedeckt
 function SolutionPath({
   steps,
   revealed,
   resultLatex,
+  resultText,
   resultDrawing,
+  resultStatics,
   mode,
   onNext,
 }: {
   steps: readonly GuidedStep[]
   revealed: number
   resultLatex: string
+  // Ergebnis als Text mit Formeln, wenn es keine einzelne Formel ist (M11: alle Lagerkräfte)
+  resultText?: string
   resultDrawing?: VectorDrawing
+  resultStatics?: StaticsFigureData
   mode: ExplanationMode
   onNext: () => void
 }) {
@@ -364,11 +433,16 @@ function SolutionPath({
         })}
       </ol>
       {done ? (
-        <div className="rounded-2xl bg-accent-50 px-4 py-4" aria-label="Ergebnis">
-          <FitWidth className="text-xl">
-            <Formula tex={resultLatex} />
-          </FitWidth>
+        <div className="space-y-2 rounded-2xl bg-accent-50 px-4 py-4" aria-label="Ergebnis">
+          {resultText !== undefined ? (
+            <RichText text={resultText} className="text-xl font-medium" />
+          ) : (
+            <FitWidth className="text-xl">
+              <Formula tex={resultLatex} />
+            </FitWidth>
+          )}
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
+          {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
         </div>
       ) : (
         <button

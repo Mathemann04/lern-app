@@ -65,6 +65,9 @@ export type FreeTask = {
   // eindeutiges Ergebnis). Bei Zieh-Aufgaben mit Ergebnis (Parameter) gibt es entries und dazu das Bild zum Ausprobieren.
   readonly drag?: DragStep
   checkDrag?(at: readonly number[]): FreeVerdict
+  // Ziffern-Tipp (M11 Schritt 1b-2a): je gesuchter Größe die Ziffern des Ergebnisses ohne Komma, Einheit und führende
+  // Nullen, dazu das Vorzeichen, wie die „Lösungsstellen“ der Übungsblätter; label ist LaTeX, z. B. F_{Ax}
+  readonly digits?: readonly { readonly label: string; readonly negative: boolean; readonly digits: string }[]
 }
 
 // Eingabe des Knopfs „Keine Lösung" (leere Menge)

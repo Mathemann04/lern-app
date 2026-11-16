@@ -3,13 +3,14 @@ import type { GuidedTaskBase } from '../guided/types.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed } from '../tasks/taskNumber.ts'
 import type { StaticsFigure } from './figure.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
+import { prepareMechFreeTask } from './free.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 
 // Engine der Tätigkeit „Lagerkräfte“ (M11) für die Oberfläche (ui/courseEngines.ts). Stufen 1 bis 3 rechnen exakt am
 // waagrechten Balken (lagerTasks.ts, Schritt 1a), Stufe 4 mit echten Zahlen an Balken, Winkeln und Rahmen
 // (frameTasks.ts, Schritt 1b-1). Nummern mit Baustein („einzelkraft.2-4711“); ab Stufe 2 nimmt eine Aufgabe manchmal
-// weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Den freien Modus
-// gibt es ab Schritt 1b-2.
+// weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus seit
+// Schritt 1b-2a (free.ts): alle gesuchten Größen eintippen.
 
 export const buildMechTask = (ref: TaskRef): MechTask | FrameTask => (ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref))
 export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
@@ -33,6 +34,4 @@ export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number
   return blockSeed(pool[0], randomSeed())
 }
 
-export function prepareLagerFree(_ref: TaskRef): FreeTask {
-  throw new Error('Den freien Modus der Lagerkräfte gibt es ab M11 Schritt 1b-2.')
-}
+export const prepareLagerFree = (ref: TaskRef): FreeTask => prepareMechFreeTask(buildMechTask(ref).answers)

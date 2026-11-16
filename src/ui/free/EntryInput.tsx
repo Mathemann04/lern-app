@@ -126,6 +126,22 @@ export function EntryInput({ groups, keyboard, readOnly, marks, markTone, onInpu
     )
   }
 
+  // Mehrere einzelne Zahlen (z. B. alle Lagerkräfte, M11): Gleichheitszeichen und Kästchen untereinander ausgerichtet
+  if (groups.length > 1 && groups.every((g) => g.shape === 'number'))
+    return (
+      <div className="grid grid-cols-[auto_auto_1fr] items-center gap-x-2 gap-y-4">
+        {groups.map((group, gi) => (
+          <div key={gi} className="contents">
+            <span className="justify-self-end text-2xl">
+              <Formula tex={group.label} />
+            </span>
+            {box(gi, 0, 'w-40 sm:w-48')}
+            <span className="text-2xl">{group.suffix && <Formula tex={group.suffix} />}</span>
+          </div>
+        ))}
+      </div>
+    )
+
   return (
     <div className="space-y-4">
       {groups.map((group, gi) => {

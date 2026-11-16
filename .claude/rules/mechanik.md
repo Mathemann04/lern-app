@@ -25,7 +25,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `reactions` das Freikörperbild ohne Lager, nur mit den Namen der Lagerkräfte, die Werte stehen im Ergebnis darüber).
   `ui/draw/StaticsFigure.tsx` zeichnet es (SVG 340 × 178, Namen als KaTeX darüber mit Lichthof in der Grundfarbe;
   Festlager direkt auf der Schraffur, Loslager mit Strich und Spalt, Einspannung als Wand; Kraft nach oben beginnt am
-  Balken; Streckenlast heller und dünner als Einzelkräfte; Lagerkräfte blau `--vec-a`, Name der waagrechten unter ihrem
+  Balken; Streckenlast heller und dünner als Einzelkräfte, $q_0$ beim Dreieck links neben dem hohen Ende; Lagerkräfte blau `--vec-a`, Name der waagrechten unter ihrem
   Pfeil, Punktnamen dann auf der anderen Seite). **Last- und Lagerkraft-Formen als Funktionen aufrufen**, nicht als
   Bauteile: sonst sind die Beschriftungen noch nicht gesammelt, wenn sie gezeichnet werden (Fehler vom 15.11.2026).
 - `mech/lagerTasks.ts`: Tätigkeit `tm-lager` „Lagerkräfte“ (Schritt 1a), Bausteine `einzelkraft`, `einzelmoment`,
@@ -45,7 +45,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   (`String.raw`), sonst wird `\cos` zu „cos“ (oxlint meldet `no-useless-escape`).
 - `mech/mechEngine.ts`: Anschluss an `ui/courseEngines.ts` (`exampleFigure` statt `exampleLatex`: Beispielbild auf der
   Seite der Tätigkeit), `buildMechTask` wählt nach der Stufe (1 bis 3 `lagerTasks.ts`, ab 4 `frameTasks.ts`),
-  `nextLagerSeed` zieht, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus ab Schritt 1b-2.
+  `nextLagerSeed` zieht, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus seit Schritt 1b-2a (`prepareLagerFree`).
 - Stufe 4 (Schritt 1b-1), mit Kommazahlen: `mech/planar.ts` (ebenes Tragwerk `Frame`: gerade Teile, Lager `fest`,
   `einspannung` mit Wand `left`/`right`/`down`, `los` mit Richtung der Lagerkraft, `pendel`/`seil` mit anderem Ende
   `anchor` und Richtung als Zug; Lasten `force`, `moment`, `line` auf waagrechten Teilen, `rope` = Gewicht über eine feste
@@ -68,6 +68,17 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   (`spread`), danach erst die Maßketten (unten und rechts) und das Achsenkreuz.
 - Lernbildschirm: `task.statics` unter der Aufgabe, `task.resultStatics` beim Ergebnis (Name „Freikörperbild mit den
   Lagerkräften“), Schätzungen mit `data-testid="estimate-feedback"` und `estimate-result`.
+- Freier Modus (Schritt 1b-2a): `mech/free.ts`. Jede Aufgabe hat `answers` (`MechAnswer`: Name, Einheit `UNIT_KN`,
+  `UNIT_KNM`, `UNIT_DEG`, gezeigter und genauer Wert, `decimals` null = genau, sonst Stellen, `angle`, `wrongs`, `follow`),
+  gebaut in den Schritten `wert`, `fy`, `fx` und `betrag` aus deren falschen Werten (`exactAnswer` in `lagerTasks.ts`,
+  `roundedAnswer` in `frameTasks.ts`; im freien Modus jede vergessene bzw. nicht zerlegte Last), ohne den Zufall zu
+  ändern (alte Nummern bleiben dieselben Aufgaben). Reihenfolge: gesuchte Größe, $F_{Ay}$, $F_{Ax}$ (auch 0 ohne
+  waagrechte Last), Stufe 4 dazu Betrag und $\alpha$. `follow`: linear von Index 0 (Steigung −1 bzw. −Anteil der
+  Lagerrichtung), Betrag und Winkel aus den Kästchen 2 und 1; erlaubt die Rundung des eigenen Werts (`TYPED_ROUNDING`),
+  Winkel über den kürzeren Weg. `checkMechEntries`: richtig → Folgefehler → Winkel um 360° → typischer Fehler → „Fast“
+  (Stufe 4, 4 %) → falsch; Stufen 1 bis 3 genau, typische Fehler dort auf 0,005 (gerundete Drittel), Stufe 4 1 % bzw.
+  0,01, Winkel 0,3°. `answerDigits` für „Ziffern zeigen“ (`FreeTask.digits`). Tastatur `vector`. Tests:
+  `mech/free.test.ts` (Werte gegen die Lösung, jeder Fehler erkannt, Folgefehler aus dem Gleichgewicht nachgerechnet).
 - Tests: `mech/lagerTasks.test.ts` (Gleichgewicht mit Kommazahlen um vier Punkte, Streckenlast numerisch integriert,
   Gleichungen und Werte der Antworten nachgerechnet, falsche nie gleich, Schritte je Stufe, jeder Fehler kommt vor und
   steht auf einer Karte, Bilder, Ziehen, Abwechslung je Stufe und Baustein), Browser-Test `e2e/mechanik.spec.ts`.

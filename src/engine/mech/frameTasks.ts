@@ -3,6 +3,7 @@ import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
+import { type MechAnswer, type MechFollow, UNIT_DEG, UNIT_KN, UNIT_KNM, freeWrongs } from './free.ts'
 import {
   type Direction,
   type Frame,
@@ -54,6 +55,8 @@ export type FrameTask = GuidedTaskBase & {
   readonly names: readonly { readonly name: string; readonly at: Pt }[]
   readonly blocks: readonly MechBlock[]
   readonly form: string
+  // freier Modus (Schritt 1b-2a): die gesuchten Größen zum Eintippen
+  readonly answers: readonly MechAnswer[]
 }
 
 function mainOf(ref: TaskRef): { readonly main: MechBlock; readonly s: number } {
@@ -690,7 +693,14 @@ function signMeaning(u: Unknown, v: number): string {
   return ' Das Minus heißt: Die Kraft zeigt andersherum als angenommen.'
 }
 
-function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng: Rng): GuidedStep | null {
+// Ergebnis zum Eintippen im freien Modus (Schritt 1b-2a): gezeigt auf zwei Stellen gerundet (Winkel auf eine), der genaue
+// Wert gilt auch; typische Fehler aus den falschen Werten des Schritts
+function roundedAnswer(name: string, unitTex: string, shown: number, exact: number, wrongs: readonly Wrong[], extra?: { readonly decimals?: number; readonly angle?: true; readonly follow?: MechFollow }): MechAnswer {
+  const base = { name, unit: unitTex, value: shown, exact, decimals: extra?.decimals ?? 2, ...(extra?.angle ? { angle: true as const } : {}), ...(extra?.follow ? { follow: extra.follow } : {}) }
+  return { ...base, wrongs: freeWrongs(base, wrongs.flatMap((w) => (w.value !== undefined ? [{ rule: w.rule, value: w.value, ...(w.why ? { why: w.why } : {}) }] : []))) }
+}
+
+function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const value = c.targetValue
   const name = c.target.name
   const unitTex = unitOf(c.target)
@@ -701,7 +711,8 @@ function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng:
   for (const w of rng.shuffle([...wrongEqs])) if (w.value !== undefined) wrongs.push({ content: fmt(w.value), rule: w.rule, value: w.value })
   const choices = options(rng, fmt(value), wrongs, value)
   if (!choices) return null
-  return {
+  const answer = roundedAnswer(name, c.target.kind === 'm' ? UNIT_KNM : UNIT_KN, roundTo(value), value, wrongs)
+  const step: GuidedStep = {
     id: 'wert',
     title: 'Ausrechnen',
     question: T`Wie groß ist $${name}$? Runde auf zwei Stellen nach dem Komma.`,
@@ -711,6 +722,7 @@ function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng:
     established: `${name} = ${unitTex(value)}`,
     cards: [CARD_GLEICHGEWICHT],
   }
+  return { step, answer }
 }
 
 // Glied einer Kräftesumme: Vorzeichen der angenommenen Richtung, Betrag bzw. eingesetzter Wert, Winkelfunktion
@@ -739,7 +751,9 @@ function forceTerms(c: Ctx, axis: 'x' | 'y'): FTerm[] {
 const sumTex = (name: string, terms: readonly FTerm[]) => `${name}${terms.map((t) => `${t.sign < 0 ? ' - ' : ' + '}${magTex(t.mag)}${trigTex(t.trig)}`).join('')} = 0`
 const solveSum = (terms: readonly FTerm[]) => -terms.reduce((acc, t) => acc + fValue(t), 0)
 
-function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): GuidedStep | null {
+// Index 0 des freien Modus ist die gesuchte Größe (Lagerkraft des zweiten Lagers bzw. Einspannmoment): Mit einem falschen
+// Wert dort richtig weitergerechnet ändert sich die Summe um dessen Anteil in dieser Richtung
+function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const name = `F_{${c.p.name}${axis}}`
   const terms = forceTerms(c, axis)
   const value = c.shown(name)
@@ -796,10 +810,18 @@ function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): GuidedStep | null {
   if (!near(value, 0)) wrongs.push({ content: fmt(-value), rule: 'tm-aufloesen', value: -value })
   const choices = options(rng, fmt(value), [...rng.shuffle(special).slice(0, 2), ...rng.shuffle(wrongs), ...special.slice(2)], value)
   if (!choices) return null
+  // im freien Modus jede vergessene bzw. nicht zerlegte Last (die Auswahl zeigt nur eine)
+  const extra: Wrong[] = loadIdx.flatMap((i) => {
+    const out: Wrong[] = [{ content: '', rule: axis === 'x' && terms[i].trig ? 'tm-fx-vergessen' : 'tm-last-vergessen', value: solveSum(terms.filter((_, k) => k !== i)) }]
+    if (axis === 'y' && terms[i].trig) out.push({ content: '', rule: 'tm-nicht-zerlegt', value: solveSum(terms.map((x, k) => (k === i ? { ...x, trig: null } : x))) })
+    return out
+  })
+  const follow: MechFollow | undefined = lager ? { kind: 'linear', from: 0, slope: -lager.sign * trigValue(lager.trig) } : undefined
+  const answer = roundedAnswer(name, UNIT_KN, value, c.value(name), [...special, ...wrongs, ...extra], follow ? { follow } : undefined)
   const tex = sumTex(name, terms)
   const known = c.sol.unknowns.find((u) => u.kind === 'along')
   const insert = known && lager ? T` Setze $${known.name}$ mit Vorzeichen ein.` : ''
-  return {
+  const step: GuidedStep = {
     id: `f${axis}`,
     title: axis === 'x' ? 'Waagrechte Kräfte' : 'Senkrechte Kräfte',
     question: T`Aus $\sum F_${axis} = 0$: Wie groß ist $${name}$?${insert}`,
@@ -812,10 +834,12 @@ function forceStep(c: Ctx, axis: 'x' | 'y', rng: Rng): GuidedStep | null {
     established: [tex, `${name} = ${kNd(value)}`],
     cards: [CARD_GLEICHGEWICHT, ...(lager?.trig ? [CARD_SCHRAEGES_LAGER] : []), ...(hasSlanted(c.frame) ? [CARD_SCHRAEG] : [])],
   }
+  return { step, answer }
 }
 
-// Betrag und Richtung der Kraft im Festlager bzw. in der Einspannung
-function betragStep(c: Ctx, rng: Rng): GuidedStep | null {
+// Betrag und Richtung der Kraft im Festlager bzw. in der Einspannung; im freien Modus zwei Kästchen (Betrag, Winkel), deren
+// Folgewerte aus den eingetippten Anteilen (Index ix und iy) kommen
+function betragStep(c: Ctx, rng: Rng, ix: number, iy: number): { readonly step: GuidedStep; readonly answers: readonly MechAnswer[] } | null {
   const p = c.p.name
   const fx = c.shown(`F_{${p}x}`)
   const fy = c.shown(`F_{${p}y}`)
@@ -836,7 +860,26 @@ function betragStep(c: Ctx, rng: Rng): GuidedStep | null {
   if (!choices) return null
   const quad = ['rechts oben', 'links oben', 'links unten', 'rechts unten'][quadrant - 1]
   const rule = ['\\alpha = \\alpha\'', '\\alpha = 180^\\circ - \\alpha\'', '\\alpha = 180^\\circ + \\alpha\'', '\\alpha = 360^\\circ - \\alpha\''][quadrant - 1]
-  return {
+  const ex = c.value(`F_{${p}x}`)
+  const ey = c.value(`F_{${p}y}`)
+  const magAnswer = roundedAnswer(`F_${p}`, UNIT_KN, roundTo(mag), Math.hypot(ex, ey), [{ content: '', rule: 'tm-betrag-summe', value: Math.abs(fx) + Math.abs(fy) }], {
+    follow: { kind: 'magnitude', x: ix, y: iy },
+  })
+  // Quadrant nicht beachtet: der spitze Winkel selbst, im ersten Quadranten die Gegenrichtung, und im zweiten das, was der
+  // Taschenrechner mit arctan(F_y / F_x) liefert (−α′, auch als 360° − α′)
+  const quadrantWrongs = quadrant === 1 ? [alpha + 180] : quadrant === 2 ? [ref, -ref, 360 - ref] : [ref]
+  const angleAnswer = roundedAnswer(
+    T`\alpha`,
+    UNIT_DEG,
+    roundTo(alpha, 1),
+    polarAngle(ex, ey),
+    [
+      ...(Math.abs(ref - 45) > 1 ? [{ content: '', rule: 'tm-winkel-vertauscht', value: inQuadrant(90 - ref) }] : []),
+      ...quadrantWrongs.map((v) => ({ content: '', rule: 'tm-winkel-quadrant', value: v })),
+    ],
+    { decimals: 1, angle: true, follow: { kind: 'angle', x: ix, y: iy } },
+  )
+  const step: GuidedStep = {
     id: 'betrag',
     title: 'Betrag und Richtung',
     question: T`Wie groß ist die Kraft $F_${p}$ ${c.clamp ? 'in der Einspannung' : 'im Festlager'}, und welchen Winkel $\alpha$ hat sie zur positiven $x$-Achse (gegen den Uhrzeigersinn)?`,
@@ -849,6 +892,7 @@ function betragStep(c: Ctx, rng: Rng): GuidedStep | null {
     established: [T`F_${p} = ${kNd(mag)}`, T`\alpha = ${dec(alpha, 1)}^\circ`],
     cards: [CARD_BETRAG],
   }
+  return { step, answers: [magAnswer, angleAnswer] }
 }
 
 // Ersatzkraft einer Streckenlast (x vom linken Ende des Tragwerks)
@@ -1091,21 +1135,29 @@ function attempt(ref: TaskRef, blocks: readonly MechBlock[], geo: Rng, rng: Rng)
   steps.push(es.step)
   const vs = valueStep(c, eq, es.wrongs, rng)
   if (!vs) return null
-  steps.push(vs)
+  steps.push(vs.step)
+  // freier Modus: die gesuchte Größe, F_Ay, F_Ax, dann Betrag und Winkel (wie im Lösungsweg)
+  const answers: MechAnswer[] = [vs.answer]
   const fyStep = forceStep(c, 'y', rng)
   if (!fyStep) return null
-  steps.push(fyStep)
+  steps.push(fyStep.step)
+  answers.push(fyStep.answer)
   if (forceTerms(c, 'x').length === 0) {
     const last = steps[steps.length - 1]
     steps[steps.length - 1] = { ...last, established: [...(Array.isArray(last.established) ? last.established : []), T`F_{${pName}x} = 0\ \text{(keine waagrechte Kraft)}`] }
+    answers.push(roundedAnswer(`F_{${pName}x}`, UNIT_KN, 0, 0, []))
   } else {
     const fxStep = forceStep(c, 'x', rng)
     if (!fxStep) return null
-    steps.push(fxStep)
+    steps.push(fxStep.step)
+    answers.push(fxStep.answer)
   }
-  const bs = betragStep(c, rng)
+  const bs = betragStep(c, rng, 2, 1)
   if (!near(fx, 0) && !bs) return null
-  if (bs) steps.push(bs)
+  if (bs) {
+    steps.push(bs.step)
+    answers.push(...bs.answers)
+  }
   const pr = probeStep(c, rng)
   if (!pr) return null
   steps.push(pr)
@@ -1152,6 +1204,7 @@ function attempt(ref: TaskRef, blocks: readonly MechBlock[], geo: Rng, rng: Rng)
     names,
     blocks,
     form: formOf(frame, layout, blocks),
+    answers,
   }
 }
 

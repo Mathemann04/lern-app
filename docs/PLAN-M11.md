@@ -1,8 +1,8 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
-Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), als
-Nächstes Schritt 1b-2.
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a
+fertig (16.11.2026), als Nächstes Schritt 1b-2b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -222,7 +222,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-1, 28 Fehler):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-2a, 28 Fehler; der freie Modus erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -303,8 +303,20 @@ dunkel), Pull Request.
      positiven $x$-Achse), Probe mit den gerundeten Ergebnissen. Pendelstütze und Seil heißen $S$ und sind als Zug
      angesetzt; ein Seil zieht immer ($S > 0$). Neues Bild für ebene Tragwerke (`PlanarFigure.tsx`) mit waagrechter und
      senkrechter Maßkette; die Feder kommt mit Schritt 2 (Freischneiden).
-   - **1b-2:** freier Modus (Zahl mit Einheit in allen Stufen, Term mit Buchstaben), Stufe 5 (mit Buchstaben, Grenzfälle
-     wie „wann hebt B ab“, Lastfälle überlagern), „Typischen Fehler zeigen“, Ziffern-Tipp.
+   - **1b-2** war wieder zu groß und ist dreigeteilt (Entscheidung 16.11.2026):
+   - **1b-2a:** freier Modus mit Zahl und Einheit in den Stufen 1 bis 4, Ziffern-Tipp. **Gebaut (16.11.2026):** Alle
+     gesuchten Größen auf einmal eintippen (je Größe ein Kästchen mit Einheit; Stufe 4 dazu Betrag und Winkel der Kraft im
+     Festlager bzw. in der Einspannung), unter dem Bild der Aufgabe. Stufen 1 bis 3 genau (auch als gekürzter Bruch),
+     Stufe 4 gerundet (richtig bis 1 % bzw. 0,01 daneben, Winkel 0,3°; bis 4 % „Fast: Prüfe deine Rundung“; Winkel um 360°
+     gedreht „Fast: Die Richtung stimmt“). Typische Fehler aus den falschen Antworten der Schritte, im freien Modus jede
+     vergessene Last; Folgefehler (mit dem eigenen falschen Wert richtig weitergerechnet) werden nicht angestrichen;
+     Kästchen dürfen leer bleiben („Bisher richtig“). „Ziffern zeigen“ wie die Lösungsstellen der Blätter (Ziffern ohne
+     Komma, Einheit und Nullen am Anfang, dazu positiv, negativ oder null). „Lösungsweg aufdecken“ zeigt die Schritte des
+     geführten Modus ohne das Schätzen, am Ende das Freikörperbild. Nebenbei: $q_0$ beim Dreieck links neben dem hohen
+     Ende (stand über dem Namen einer Einzelkraft).
+   - **1b-2b:** „Typischen Fehler zeigen“: das Ergebnis eines typischen Fehlers rot im Freikörperbild.
+   - **1b-2c:** Stufe 5 (mit Buchstaben, Grenzfälle wie „wann hebt B ab“, Lastfälle überlagern), frei als Term in $F$, $a$,
+     $q_0$, $l$.
    - **1b-3:** Spielwiese „Last verschieben“.
 2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
    Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
