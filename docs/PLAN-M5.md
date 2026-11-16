@@ -1,6 +1,7 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
-Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). Nächster Schritt: 1.
+Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritt 1a fertig**
+(16.11.2026). Nächster Schritt: 1b.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -335,11 +336,17 @@ inhaltliche Prüfung der neuen Fragen und Rechnungen (fachlich richtig, eindeuti
 eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b).
 
 0. **Plan, Regeln, Entwurf** (dieser Schritt, 15.11.2026): PLAN-M5.md, REGELN-WERKSTOFFKUNDE.md, Entwurf, ROADMAP.
-1. **Fach und Werkstoffgruppen:** Fach mit allen Gebieten (spielbare und „kommt bald“), „Themen mischen“, Grundgerüst der
-   Engine `src/engine/wk/`, Kennwerttabelle (erste Spalten), Thema „Werkstoffgruppen“ mit drei Stufen, Lernkarten,
-   Bilder „Baum“ und „Dichte-Skala“, Notizen `.claude/rules/werkstoffkunde.md`, Verweise in CLAUDE.md. Liegt ein
-   allgemeiner Baustein, den Werkstoffkunde braucht, noch unter `chem/`, verschiebt ihn vorher ein eigener kleiner Pull
-   Request (ohne Änderung des Verhaltens).
+1. **Fach und Werkstoffgruppen**, geteilt (16.11.2026, weil der erste Versuch am Nutzungslimit abbrach):
+   - **1a (fertig, 16.11.2026):** Fach mit allen sieben Gebieten (spielbar nur „Werkstoffe und Eigenschaften“, die
+     übrigen unter „Demnächst“, kommende Themen blass mit „kommt bald“), „Themen mischen“, Engine `src/engine/wk/` auf
+     der allgemeinen Engine für Fragen und Rechnungen (`engine/quiz/`, seit M10 allgemein; nichts musste aus `chem/`
+     verschoben werden), Kennwerttabelle mit Dichte und Schmelztemperatur, Thema „Werkstoffgruppen“ mit vier
+     Unterthemen in drei Stufen (48 Wissensfragen, 32 Denkfehler, Rechnungen „Dichte: Leicht- oder Schwermetall?“ und
+     „Bronze aus dem Massenverhältnis“ ab Vertiefung, weil sie Ergänzung sind; 13 Rechenfehler), gezieltes Üben,
+     sechs Lernkarten, Bilder der Gebiete, Notizen `.claude/rules/werkstoffkunde.md`, Verweis in CLAUDE.md.
+   - **1b:** Bilder „Baum der Werkstoffgruppen“ und „Dichte-Skala mit der Grenze 5 g/cm³“ (dazu der Zeitstrahl in zwei
+     Reihen) in Fragen, Ergebnissen und Lernkarten, mit Test „Bild passt zur Aufgabe“; Abgleich der Kennwerttabelle mit
+     dem Tabellenwerk (die Werte wurden in 1a ohne Webzugriff eingetragen, siehe `materials.ts`).
 2. **Zustandsdiagramme lesen:** Engine für Zweistoffsysteme (alle Typen aus Eckdaten, Felder, Linien, Konode, Hebel,
    Abkühlkurve), Bild mit Schiebereglern, neue Fragearten „Im Bild antippen“ und „Beschriften“, Thema mit drei Stufen.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
@@ -403,7 +410,24 @@ zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zu
 ## Katalog der Rechenfehler
 
 Wird je Schritt gefüllt: Rechenart, Id `wk-…`, Fehler, Katalogbeispiel (Regel aus CLAUDE.md, „Fehlerregeln“).
-Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUNDE.md.
+Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUNDE.md. Die Katalogbeispiele prüft
+`src/engine/wk/gruppen.test.ts` („Katalogbeispiele“).
+
+| Rechenart | Id | Fehler | Katalogbeispiel |
+| --- | --- | --- | --- |
+| Dichte | `wk-dichte-kehrwert` | Volumen durch Masse | $\rho = \frac{40\ \text{cm}^3}{108\ \text{g}}$ |
+| Dichte | `wk-dichte-produkt` | Masse mal Volumen | $\rho = 108\ \text{g} \cdot 40\ \text{cm}^3$ |
+| Dichte | `wk-dichte-einheit` | kg/m³ ohne Umrechnen mit 5 verglichen | $2700 > 5$, also Schwermetall |
+| Dichte | `wk-grenze-wasser` | Grenze bei der Dichte von Wasser | $2{,}7 > 1$, also Schwermetall |
+| Dichte | `wk-kgm3-richtung` | kg/m³ nach g/cm³ malgenommen | $2700\ \text{kg/m}^3 = 2\,700\,000\ \text{g/cm}^3$ |
+| Dichte | `wk-volumen-faktor` | Volumen mit dem Faktor einer Länge oder Fläche | $1\ \text{cm}^3 = 10\ \text{mm}^3$ |
+| Dichte | `wk-volumen-million` | von mm³ nach cm³ durch eine Million | $24\,000\ \text{mm}^3 = 0{,}024\ \text{cm}^3$ |
+| Dichte | `wk-masse-nicht-umgerechnet` | kg nicht in g umgerechnet | $2700\ \text{kg/m}^3 = 0{,}0027\ \text{g/cm}^3$ |
+| Dichte | `wk-kreis-durchmesser` | Kreisfläche mit dem Durchmesser wie mit dem Radius | $A = \pi d^2$ |
+| Bronze | `wk-verhaeltnis-als-anteil` | Verhältnis als Anteil gelesen | $9 : 1 \Rightarrow w_\text{Sn} = \frac{1}{9}$ |
+| Bronze | `wk-anteile-vertauscht` | Anteil des Kupfers statt des Zinns | $w_\text{Sn} = \frac{9}{10}$ |
+| Bronze | `wk-anteil-mal-statt-geteilt` | rückwärts mit dem Anteil malgenommen | $m = w_\text{Sn} \cdot m_\text{Sn}$ |
+| Bronze | `wk-nur-kupfer` | nur das Kupfer statt des ganzen Stücks | $m = 9 \cdot m_\text{Sn}$ |
 
 ## Offene Fragen an den Nutzer
 

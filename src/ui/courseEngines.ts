@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse } from './catalog.ts'
+import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -140,7 +140,9 @@ export function loadCourseEngine(course: string): Promise<CourseEngine> {
     const chem = isChemCourse(course) ? async () => (await import('../engine/chem/engine.ts')).chemCourseEngine(course) : undefined
     // Physik (M10): Wissensfragen und Rechnungen wie Chemie, eigene Engine (engine/phys/)
     const phys = isPhysCourse(course) ? async () => (await import('../engine/phys/engine.ts')).physCourseEngine(course) : undefined
-    const loader = load ?? chem ?? phys
+    // Werkstoffkunde (M5): Wissensfragen und Rechnungen wie Chemie, eigene Engine (engine/wk/)
+    const wk = isWkCourse(course) ? async () => (await import('../engine/wk/engine.ts')).wkCourseEngine(course) : undefined
+    const loader = load ?? chem ?? phys ?? wk
     if (!loader) throw new Error(`Keine Engine für das Thema ${course}`)
     engine = loader()
     loaded.set(course, engine)

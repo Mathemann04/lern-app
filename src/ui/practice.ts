@@ -5,7 +5,7 @@ import { type Rng, createRng } from '../engine/random/rng.ts'
 import { type Level, type TaskRef, randomSeed } from '../engine/tasks/taskNumber.ts'
 import { pickFresh } from '../engine/tasks/variety.ts'
 import type { PracticeMode } from '../state/storage.ts'
-import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, courseById, isChemCourse } from './catalog.ts'
+import { type Course, DERIVATIVES, FRACTIONS, REARRANGE, courseById, isChemCourse, isWkCourse } from './catalog.ts'
 import type { CourseEngine } from './courseEngines.ts'
 import { taskHref } from './routes.ts'
 
@@ -38,10 +38,16 @@ const chemFinder = (course: string) => async (): Promise<Finder> => {
   return (errorId, levels, rng) => findChemTaskWithError(course, errorId, levels, rng)
 }
 
+// Werkstoffkunde (M5): dieselbe Suche wie in Chemie (engine/wk/focus.ts)
+const wkFinder = (course: string) => async (): Promise<Finder> => {
+  const { findWkTaskWithError } = await import('../engine/wk/focus.ts')
+  return (errorId, levels, rng) => findWkTaskWithError(course, errorId, levels, rng)
+}
+
 // Adresse einer neuen Aufgabe
 export async function newTaskHref(course: string, mode: PracticeMode, level: Level, focus: string | null): Promise<string> {
   // Gezielt üben: eine Aufgabe, in der genau dieser Fehler passieren kann
-  const load = focus ? (FINDERS[course] ?? (isChemCourse(course) ? chemFinder(course) : undefined)) : undefined
+  const load = focus ? (FINDERS[course] ?? (isChemCourse(course) ? chemFinder(course) : isWkCourse(course) ? wkFinder(course) : undefined)) : undefined
   const find = load && (await load())
   const found = focus && find ? find(focus, levelsNear(courseById(course)!.course, level), createRng(String(Math.random()))) : null
   return taskHref(course, found ?? { level, seed: randomSeed() }, mode, found ? focus : null)
