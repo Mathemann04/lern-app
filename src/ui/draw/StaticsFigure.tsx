@@ -1,12 +1,16 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { BeamFigure, FigureLoad, FigureReaction, FigureSupport, StaticsFigure as Figure } from '../../engine/mech/figure.ts'
 import { Formula } from '../Formula.tsx'
-import { PlanarStatics } from './PlanarFigure.tsx'
+import { RichText } from '../RichText.tsx'
+import { type Highlight, PlanarStatics } from './PlanarFigure.tsx'
 
 // Tragwerk als Bild (M11, docs/PLAN-M11.md „Bilder“): Balken, Lager wie im Skript (Festlager direkt auf der Schraffur,
 // Loslager mit Strich und Spalt, Einspannung als Wand), Lasten, Maßkette und Achsenkreuz mit Drehsinn. Im Freikörperbild
 // (figure.reactions) stehen statt der Lager die Lagerkräfte in positiver Achsrichtung, blau. Namen als KaTeX über dem
 // SVG (wie VectorFigure), Farben aus den Leitern der App, darum hell und dunkel lesbar.
+// Hat das Freikörperbild einen typischen Fehler (figure.mistake, Schritt 1b-2b), blendet „Typischen Fehler zeigen“ ihn
+// ein: Die Lagerkräfte, die mit dem Fehler anders herauskämen, und die Last, bei der er passiert, werden rot; darunter
+// steht, was herauskäme. Das Bild selbst bleibt sonst gleich (nichts springt).
 
 const W = 340
 const H = 178
@@ -24,12 +28,14 @@ const C = {
   muted: 'var(--color-zinc-500)',
   surface: 'var(--color-surface)',
   unknown: 'var(--vec-a)',
+  // typischer Fehler (wie bei den Vektoren und Graphen)
+  bad: 'var(--vec-bad)',
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
 const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
 
-type Label = { readonly x: number; readonly y: number; readonly tex: string; readonly anchor?: 'c' | 'l' | 'r'; readonly unknown?: boolean; readonly small?: boolean }
+type Label = { readonly x: number; readonly y: number; readonly tex: string; readonly anchor?: 'c' | 'l' | 'r'; readonly unknown?: boolean; readonly small?: boolean; readonly bad?: boolean }
 
 function Arrow({ x1, y1, x2, y2, color, head = 8, width = 2.2 }: { x1: number; y1: number; x2: number; y2: number; color: string; head?: number; width?: number }) {
   const L = Math.hypot(x2 - x1, y2 - y1)
@@ -121,8 +127,11 @@ function Support({ s, X, span }: { s: FigureSupport; X: (x: number) => number; s
   )
 }
 
-// Als Funktion aufgerufen (nicht als Bauteil), damit die Beschriftungen gesammelt sind, bevor sie gezeichnet werden
-function loadShape({ load, X, labels }: { load: FigureLoad; X: (x: number) => number; labels: Label[] }): ReactNode {
+// Als Funktion aufgerufen (nicht als Bauteil), damit die Beschriftungen gesammelt sind, bevor sie gezeichnet werden.
+// bad: Bei dieser Last passiert der eingeblendete typische Fehler (rot)
+function loadShape({ load, X, labels, bad = false }: { load: FigureLoad; X: (x: number) => number; labels: Label[]; bad?: boolean }): ReactNode {
+  const color = bad ? C.bad : C.load
+  const mark = bad ? 'true' : undefined
   if (load.kind === 'force') {
     const tipX = X(load.x)
     const tipY = TOP
@@ -139,31 +148,32 @@ function loadShape({ load, X, labels }: { load: FigureLoad; X: (x: number) => nu
       const Cc = [P[0], Pp[1]]
       labels.push({ x: (Cc[0] + Pp[0]) / 2, y: Cc[1] + 8, tex: String(load.slope.h), small: true })
       labels.push({ x: Cc[0] + (dx > 0 ? -7 : 7), y: (P[1] + Cc[1]) / 2, tex: String(load.slope.v), small: true })
-      labels.push({ x: tail[0] + (dx > 0 ? -8 : 8), y: tail[1] - 6, tex: load.label, anchor: dx > 0 ? 'r' : 'l' })
+      labels.push({ x: tail[0] + (dx > 0 ? -8 : 8), y: tail[1] - 6, tex: load.label, anchor: dx > 0 ? 'r' : 'l', bad })
       return (
-        <g data-load="force">
+        <g data-load="force" data-bad={mark}>
           <path d={`M${r1(P[0])} ${r1(P[1])}L${r1(Cc[0])} ${r1(Cc[1])}L${r1(Pp[0])} ${r1(Pp[1])}`} fill="none" stroke={C.muted} strokeWidth={1} />
-          <Arrow x1={tail[0]} y1={tail[1]} x2={tipX} y2={tipY} color={C.load} />
+          <Arrow x1={tail[0]} y1={tail[1]} x2={tipX} y2={tipY} color={color} />
         </g>
       )
     }
-    labels.push({ x: tipX + 6, y: 24, tex: load.label, anchor: 'l' })
+    labels.push({ x: tipX + 6, y: 24, tex: load.label, anchor: 'l', bad })
     // Kraft nach oben: Pfeil beginnt am Balken und zeigt nach oben
     return (
-      <g data-load="force" data-up={load.fy > 0 ? 'true' : undefined}>
-        {load.fy > 0 ? <Arrow x1={tipX} y1={tipY} x2={tipX} y2={20} color={C.load} /> : <Arrow x1={tipX} y1={20} x2={tipX} y2={tipY} color={C.load} />}
+      <g data-load="force" data-up={load.fy > 0 ? 'true' : undefined} data-bad={mark}>
+        {load.fy > 0 ? <Arrow x1={tipX} y1={tipY} x2={tipX} y2={20} color={color} /> : <Arrow x1={tipX} y1={20} x2={tipX} y2={tipY} color={color} />}
       </g>
     )
   }
   if (load.kind === 'moment') {
     const x = X(load.x)
-    labels.push({ x: x + 17, y: BEAM_Y - 16, tex: load.label, anchor: 'l' })
+    labels.push({ x: x + 17, y: BEAM_Y - 16, tex: load.label, anchor: 'l', bad })
     return (
-      <g data-load="moment">
-        <Moment cx={x} cy={BEAM_Y} rad={14} ccw={load.ccw} color={C.load} />
+      <g data-load="moment" data-bad={mark}>
+        <Moment cx={x} cy={BEAM_Y} rad={14} ccw={load.ccw} color={color} />
       </g>
     )
   }
+  const lineColor = bad ? C.bad : C.line
   const x1 = X(load.x1)
   const x2 = X(load.x2)
   const qmax = Math.max(load.q1, load.q2)
@@ -179,52 +189,91 @@ function loadShape({ load, X, labels }: { load: FigureLoad; X: (x: number) => nu
     const x = x1 + ((x2 - x1) * i) / n
     const y = topAt(x)
     if (TOP - y < 7) continue
-    arrows.push(<Arrow key={i} x1={x} y1={y} x2={x} y2={TOP} color={C.line} head={5.5} width={1.2} />)
+    arrows.push(<Arrow key={i} x1={x} y1={y} x2={x} y2={TOP} color={lineColor} head={5.5} width={1.2} />)
   }
   // Rechteck: Name über der Mitte; Dreieck: links neben dem hohen Ende (rechts davon stünde der Name einer Einzelkraft an
   // derselben Stelle, beide übereinander: Fehler vom 16.11.2026)
-  if (load.q1 === load.q2) labels.push({ x: (x1 + x2) / 2, y: TOP - h - 9, tex: load.label })
-  else if (load.q1 > load.q2) labels.push({ x: x1 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r' })
-  else labels.push({ x: x2 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r' })
+  if (load.q1 === load.q2) labels.push({ x: (x1 + x2) / 2, y: TOP - h - 9, tex: load.label, bad })
+  else if (load.q1 > load.q2) labels.push({ x: x1 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r', bad })
+  else labels.push({ x: x2 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r', bad })
   return (
-    <g data-load="line">
-      <path d={`M${r1(x1)} ${r1(topAt(x1))}L${r1(x2)} ${r1(topAt(x2))}`} stroke={C.line} strokeWidth={1.6} />
-      <path d={`M${r1(x1)} ${r1(topAt(x1))}L${r1(x1)} ${TOP}M${r1(x2)} ${r1(topAt(x2))}L${r1(x2)} ${TOP}`} stroke={C.line} strokeWidth={1} />
+    <g data-load="line" data-bad={mark}>
+      <path d={`M${r1(x1)} ${r1(topAt(x1))}L${r1(x2)} ${r1(topAt(x2))}`} stroke={lineColor} strokeWidth={1.6} />
+      <path d={`M${r1(x1)} ${r1(topAt(x1))}L${r1(x1)} ${TOP}M${r1(x2)} ${r1(topAt(x2))}L${r1(x2)} ${TOP}`} stroke={lineColor} strokeWidth={1} />
       {arrows}
     </g>
   )
 }
 
-function reaction({ re, X, span, labels }: { re: FigureReaction; X: (x: number) => number; span: { left: number; right: number }; labels: Label[] }): ReactNode {
+// bad: Diese Lagerkraft käme mit dem eingeblendeten typischen Fehler anders heraus (rot)
+function reaction({ re, X, span, labels, bad = false }: { re: FigureReaction; X: (x: number) => number; span: { left: number; right: number }; labels: Label[]; bad?: boolean }): ReactNode {
   const x = X(re.x)
   const nearRight = x > span.right - 40
+  const color = bad ? C.bad : C.unknown
+  const mark = bad ? 'true' : undefined
   if (re.dir === 'y') {
-    labels.push({ x: nearRight ? x - 7 : x + 7, y: BOTTOM + 30, tex: re.label, anchor: nearRight ? 'r' : 'l', unknown: true })
-    return <Arrow x1={x} y1={BOTTOM + 40} x2={x} y2={BOTTOM + 1} color={C.unknown} />
+    labels.push({ x: nearRight ? x - 7 : x + 7, y: BOTTOM + 30, tex: re.label, anchor: nearRight ? 'r' : 'l', unknown: true, bad })
+    return (
+      <g data-reaction="y" data-bad={mark}>
+        <Arrow x1={x} y1={BOTTOM + 40} x2={x} y2={BOTTOM + 1} color={color} />
+      </g>
+    )
   }
   if (re.dir === 'x') {
     // nach rechts: am rechten Ende vom Punkt weg, sonst auf den Punkt zu
     const atRight = Math.abs(x - span.right) < 1
     const [x1, x2] = atRight ? [x + 3, x + 34] : [x - 34, x - 3]
     // Name unter dem Pfeil (über dem Balken stehen die Lasten)
-    labels.push({ x: (x1 + x2) / 2, y: BOTTOM + 13, tex: re.label, unknown: true })
-    return <Arrow x1={x1} y1={BEAM_Y} x2={x2} y2={BEAM_Y} color={C.unknown} />
+    labels.push({ x: (x1 + x2) / 2, y: BOTTOM + 13, tex: re.label, unknown: true, bad })
+    return (
+      <g data-reaction="x" data-bad={mark}>
+        <Arrow x1={x1} y1={BEAM_Y} x2={x2} y2={BEAM_Y} color={color} />
+      </g>
+    )
   }
-  labels.push({ x, y: BEAM_Y - 30, tex: re.label, anchor: nearRight ? 'r' : x < span.left + 40 ? 'l' : 'c', unknown: true })
-  return <Moment cx={x} cy={BEAM_Y} rad={17} ccw color={C.unknown} />
+  labels.push({ x, y: BEAM_Y - 30, tex: re.label, anchor: nearRight ? 'r' : x < span.left + 40 ? 'l' : 'c', unknown: true, bad })
+  return (
+    <g data-reaction="m" data-bad={mark}>
+      <Moment cx={x} cy={BEAM_Y} rad={17} ccw color={color} />
+    </g>
+  )
 }
 
 const meterText = (d: number) => `${(Math.round(d * 100) / 100).toString().replace('.', ',')} m`
 
 type Props = { figure: Figure; label?: string }
 
-// Balken (Stufen 1 bis 3) oder ebenes Tragwerk (ab Stufe 4, PlanarFigure.tsx)
+// Balken (Stufen 1 bis 3) oder ebenes Tragwerk (ab Stufe 4, PlanarFigure.tsx); mit typischem Fehler darunter der Knopf
+// „Typischen Fehler zeigen“ und, eingeblendet, die Erklärung
 export function StaticsFigure({ figure, label }: Props) {
-  if (figure.kind === 'planar') return <PlanarStatics figure={figure} label={label} />
-  return <BeamStatics figure={figure} label={label} />
+  // gilt nur für dieses Bild: Bei einer neuen Aufgabe ist der Fehler wieder ausgeblendet
+  const [shownFor, setShownFor] = useState<Figure | null>(null)
+  const mistake = figure.mistake
+  const shown = mistake !== undefined && shownFor === figure
+  const bad: Highlight = shown ? { names: new Set(mistake.values.map((v) => v.name)), load: mistake.load } : null
+  const picture = figure.kind === 'planar' ? <PlanarStatics figure={figure} label={label} bad={bad} /> : <BeamStatics figure={figure} label={label} bad={bad} />
+  if (!mistake) return picture
+  return (
+    <div className="space-y-2">
+      {picture}
+      <button
+        type="button"
+        aria-pressed={shown}
+        onClick={() => setShownFor(shown ? null : figure)}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)] ${shown ? 'border-red-400 text-red-700' : 'border-zinc-300'}`}
+      >
+        {shown ? 'Fehler ausblenden' : 'Typischen Fehler zeigen'}
+      </button>
+      {shown && (
+        <div data-testid="mistake-caption">
+          <RichText text={mistake.caption} className="text-sm text-zinc-700 text-pretty" />
+        </div>
+      )}
+    </div>
+  )
 }
 
-function BeamStatics({ figure, label }: { figure: BeamFigure; label?: string }) {
+function BeamStatics({ figure, label, bad }: { figure: BeamFigure; label?: string; bad: Highlight }) {
   const span = figure.beam.x2 - figure.beam.x1
   const left = 52
   const right = W - 52
@@ -232,7 +281,7 @@ function BeamStatics({ figure, label }: { figure: BeamFigure; label?: string }) 
   const X = (x: number) => left + s * (x - figure.beam.x1)
   const labels: Label[] = []
   const shapes: ReactNode[] = []
-  figure.loads.forEach((l, i) => shapes.push(<g key={`l${i}`}>{loadShape({ load: l, X, labels })}</g>))
+  figure.loads.forEach((l, i) => shapes.push(<g key={`l${i}`}>{loadShape({ load: l, X, labels, bad: bad?.load === i })}</g>))
   const ends = { left, right }
   // Namen der Punkte unter dem Balken: ohne Lagerkräfte nach außen, mit ihnen auf die Seite ohne waagrechten Pfeil
   const withReactions = (figure.reactions ?? []).length > 0
@@ -243,11 +292,11 @@ function BeamStatics({ figure, label }: { figure: BeamFigure; label?: string }) 
     const gap = withReactions ? 22 : 14
     labels.push({ x: toRight ? x + gap : x - gap, y: BEAM_Y + 13, tex: p.name, anchor: 'c' })
   }
-  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction({ re, X, span: ends, labels })}</g>)
+  const reactions = (figure.reactions ?? []).map((re, i) => <g key={`r${i}`}>{reaction({ re, X, span: ends, labels, bad: bad?.names.has(re.label) ?? false })}</g>)
   const dims = figure.dims.map(X)
   return (
     // höchstens 440 px breit: Die Namen haben feste Schriftgröße und würden im großen Bild winzig
-    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" aria-label={label ?? 'Bild des Tragwerks'}>
+    <figure className="relative mx-auto w-full max-w-[440px]" data-testid="statics" data-mistake={bad ? 'on' : undefined} aria-label={label ?? 'Bild des Tragwerks'}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" aria-hidden>
         <line x1={left} y1={BEAM_Y} x2={right} y2={BEAM_Y} stroke={C.beam} strokeWidth={7} />
         {figure.supports.map((sup, i) => (
@@ -287,7 +336,7 @@ function BeamStatics({ figure, label }: { figure: BeamFigure; label?: string }) 
             left: `${(l.x / W) * 100}%`,
             top: `${(l.y / H) * 100}%`,
             transform: l.anchor === 'l' ? 'translate(0,-50%)' : l.anchor === 'r' ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)',
-            color: l.unknown ? C.unknown : l.small ? C.muted : C.load,
+            color: l.bad ? C.bad : l.unknown ? C.unknown : l.small ? C.muted : C.load,
           }}
         >
           <Formula tex={l.tex} />

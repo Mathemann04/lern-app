@@ -1,3 +1,4 @@
+import type { StaticsMistake } from './mistake.ts'
 import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar.ts'
 
 // Bild eines ebenen Tragwerks (M11 Schritt 1b-1): reine Daten, aus denen ui/draw/PlanarFigure.tsx zeichnet. Längen in m
@@ -36,6 +37,8 @@ export type PlanarFigure = {
   readonly dimsX: readonly number[]
   readonly dimsY: readonly number[]
   readonly reactions?: readonly PlanarReaction[]
+  // nur im Freikörperbild: typischer Fehler zum Einblenden (Schritt 1b-2b, mistake.ts)
+  readonly mistake?: StaticsMistake
 }
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
