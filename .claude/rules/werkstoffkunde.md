@@ -1,0 +1,57 @@
+---
+paths:
+  - "src/engine/wk/**"
+  - "src/engine/explain/wkCards.ts"
+  - "src/ui/wk/**"
+  - "e2e/werkstoffkunde.spec.ts"
+  - "docs/PLAN-M5.md"
+  - "docs/WERKSTOFFKUNDE.md"
+  - "docs/REGELN-WERKSTOFFKUNDE.md"
+---
+
+# Notizen: Werkstoffkunde (M5, Spur D)
+
+Plan: docs/PLAN-M5.md, Inhalte in eigenen Worten: docs/WERKSTOFFKUNDE.md (Kapitel 1 bis 7; 8 bis 15 erscheinen noch),
+feste Regeln für alle Inhalte: docs/REGELN-WERKSTOFFKUNDE.md (Quellen, Schreibweise, Daten, Festlegungen, was nicht
+abgefragt wird, Toleranzen, Denkfehler nur als falsche Antwort, Ergänzungen erst ab Vertiefung). Automatische Sitzungen
+haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in den Plan.
+
+- Fach `werkstoffkunde` in `ui/catalog.ts` wie Chemie (Fach → Gebiete → Themen → Unterthemen → drei Stufen, `levelNames`,
+  `mix`), sieben Gebiete mit Ids `wk-…` (Farben wie im Plan: cyan, orange, violett, rosé, smaragdgrün, blau, himmelblau);
+  Gebiete ohne spielbares Thema stehen auf der Seite des Fachs unter „Demnächst“, Themen ohne Stufe blass mit „kommt bald“
+  (`comingSoon`). Themen-Ids `wk-…` (`isWkCourse`, `isQuizCourse` umfasst Chemie, Physik und Werkstoffkunde), Engine über
+  `ui/courseEngines.ts`, gezieltes Üben über `wkFinder` in `ui/practice.ts` (`wk/focus.ts`). Bilder der Gebiete in
+  `ui/AreaIcon.tsx`: `materialTree`, `testing`, `material` (Gitter), `phaseDiagram`, `grains`, `furnace`, `polymer`.
+- Engine `src/engine/wk/` auf der allgemeinen Engine für Wissensfragen und Rechnungen (`engine/quiz/topicEngine.ts`,
+  `quiz/calc.ts`): `engine.ts` (`WK_TOPICS`, `WK_CALCS` mit Vorsilbe des Zufalls „wk“, `WK_CALC_SHARE` 0,25: viel Wissen,
+  wenige Rechnungen; `wkCourseEngine`, `wkCardExample` für Lernkarten), `bank/<thema>.ts` (Nummern Stufe · 100 + n, Ids
+  `wk-g-…` für die Werkstoffgruppen), `misconceptions/<thema>.ts` (Name und falsche Aussage, Ids `wk-mis-…`) und
+  `<thema>Why.ts` („Warum ist das falsch?“; verrät nie die Antwort einer Frage, in der der Denkfehler vorkommt, sonst
+  eigene `why` an der Antwort), `errorRules.ts` (Rechenfehler `wk-…` mit `course`, im Fehlerkatalog `errorCatalog.ts`
+  unter dem Thema), `generators/shared.ts` (`WkGenerator` wie Chemie mit `example`, `wkChoices`), `generators/<thema>.ts`.
+- Kennwerttabelle `wk/materials.ts` (Regeln §3): seit Schritt 1a Dichte (g/cm³, drei Ziffern) und Schmelztemperatur der
+  reinen Metalle mit Platz im Baum (`eisen`, `leicht`, `schwer`) und `forCalc` (nur sichere Werte außerhalb von 4 bis
+  6 g/cm³, kein Zinn). Quelle CRC Handbook, am 16.11.2026 ohne Abruf eingetragen (Webzugriff gesperrt): Abgleich mit dem
+  Tabellenwerk in Schritt 1b. Gegenprobe mit zweiter Liste in `materials.test.ts`.
+- Thema „Werkstoffgruppen“ (`wk-gruppen`, Schritt 1a): Unterthemen `einteilungen`, `leicht-schwer`, `einsatz`,
+  `geschichte`; 48 Wissensfragen (16 je Stufe; Auswahl, „Wähle alle richtigen“, Zuordnen, Ordnen), 32 Denkfehler.
+  Rechnungen erst ab Vertiefung (Ergänzung): `dichte` (Vertiefung: Masse und Volumen in g und cm³, kg und dm³ oder kg und
+  m³ mit Umrechnen in g/cm³, dann Leicht- oder Schwermetall), `dichte-mass` (Klausurniveau: Volumen aus den Maßen in mm
+  von Platte, Würfel oder Rundstab mit wechselnden Namen, Dichte, Einteilung), `bronze` (Anteil des Zinns aus dem
+  Massenverhältnis Cu : Sn wie 9 : 1, 7 : 1, 4 : 1, 7 : 2 und Zinnmasse; Klausurniveau zusätzlich rückwärts: wie schwer
+  höchstens mit dem vorrätigen Zinn). 13 Rechenfehler (Kehrwert, Produkt, Einheit nicht umgerechnet, Grenze bei Wasser,
+  kg/m³ falsch herum, kg nicht in g, Volumen mit dem Faktor einer Länge oder Fläche, durch eine Million, Kreisfläche mit d, Verhältnis als Anteil, Anteile vertauscht,
+  mit dem Anteil malgenommen, nur das Kupfer). Die falsche Einteilung „Grenze bei Wasser“ steht ohne Einheit da („2,7 > 1“),
+  sonst wäre die richtige Antwort oft die kürzeste (Ratefallen-Test); aus demselben Grund gibt es bei Volumen und Umrechnen
+  auch einen zu kleinen falschen Wert (sonst wäre die richtige Zahl immer die kleinste). Kein Eisenguss in der Eisenzeit, keine Jahreszahlen
+  der Zeitalter (Regeln §5).
+- Lernkarten `explain/wkCards.ts` (Ordner je Thema, `wk-gruppen`): Wissenskarten mit Text-Beispielen (`chemTask`) und
+  Karten mit Rechnungen des Baukastens (`{ wk: { course, kind, level, seed, sub } }`, `isWkExample`, gezeigt von
+  `WkExample` in `ui/cards/CardBody.tsx`). Jeder Denkfehler und Rechenfehler steht auf einer Karte.
+- Tests: `wk/gruppen.test.ts` (Sammlung nach den Regeln von Chemie, verbotene richtige Antworten, Rechnungen mit
+  Gegenrechnung aus den Angaben der Aufgabe, falsche Werte mindestens 6 % daneben, Katalogbeispiele je Rechenfehler, jeder
+  Fehler kommt vor und steht auf einer Karte, gezieltes Üben, Abwechslung: unter 200 Rechnungen einer Stufe mindestens
+  60 Formen, keine öfter als 10-mal), `wk/guessing.test.ts` (Ratefallen wie Chemie und Physik), `wk/materials.test.ts`;
+  Browser-Test `e2e/werkstoffkunde.spec.ts`.
+- Noch nicht gebaut (Schritt 1b und später): Bilder „Baum“ und „Dichte-Skala“ (Plan, „Bilder“), Fragearten „Im Bild
+  antippen“ und „Beschriften“ (Schritt 2), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

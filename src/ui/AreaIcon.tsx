@@ -395,7 +395,76 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       )}
     </>
   ),
+  // Werkstoffgruppen (M5): Baum mit einer Gruppe oben und drei darunter
+  materialTree: () => (
+    <>
+      <Card />
+      <path d="M24 16v6M11 22h26M11 22v6M24 22v6M37 22v6" className="stroke-tone-500" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <rect x="17" y="9" width="14" height="8" rx="2" className="fill-tone-700" />
+      <rect x="5" y="28" width="12" height="7" rx="2" className="fill-tone-600" />
+      <rect x="18" y="28" width="12" height="7" rx="2" className="fill-tone-400" />
+      <rect x="31" y="28" width="12" height="7" rx="2" className="fill-tone-500" />
+    </>
+  ),
+  // Werkstoffprüfung: Eindringkörper über einem Werkstück mit Eindruck
+  testing: () => (
+    <>
+      <Card />
+      <rect x="9" y="27" width="30" height="9" rx="2" className="fill-tone-500" />
+      <path d="M19 27l5 5 5-5z" className="fill-tone-100" />
+      <path d="M18 11h12l-6 11z" className="fill-tone-700" />
+      <path d="M24 6v5" className="stroke-tone-700" strokeWidth="3" strokeLinecap="round" />
+    </>
+  ),
+  // Erstarrung und Zustandsdiagramme: Linse zwischen Liquidus und Solidus
+  phaseDiagram: () => (
+    <>
+      <Card />
+      <path d="M10 12v24h28V12" className="stroke-tone-500" strokeWidth="2.2" strokeLinejoin="round" fill="none" />
+      <path d="M10 15Q24 12 38 28Q22 28 10 15Z" className="fill-tone-300" />
+      <path d="M10 15Q24 12 38 28" className="stroke-tone-700" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      <path d="M10 15Q22 28 38 28" className="stroke-tone-600" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  // Ver- und Entfestigung: Körner eines Gefüges
+  grains: () => (
+    <>
+      <Card />
+      <rect x="8" y="10" width="32" height="27" rx="3" className="fill-tone-300" />
+      <path d="M8 21l9-3 6 6-4 13M17 18l3-8M23 24l9-4 8 4M32 20l-2-10M23 24l8 13" className="stroke-tone-700" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  // Stahl: Hochofen mit glühendem Abstich
+  furnace: () => (
+    <>
+      <Card />
+      <path d="M18 9h12l4 14-3 13H17l-3-13z" className="fill-tone-600" />
+      <path d="M20 30h8" className="stroke-tone-300" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 36h24" className="stroke-tone-800" strokeWidth="3" strokeLinecap="round" />
+      <path d="M31 33h7l2 3" className="stroke-tone-400" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  // Weitere Werkstoffe: Kette eines Kunststoffs
+  polymer: () => (
+    <>
+      <Card />
+      <path d="M7 27l7-8 7 8 7-8 7 8 7-8" className="stroke-tone-600" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+      {POLYMER_ATOMS.map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="3" className="fill-tone-700" />
+      ))}
+    </>
+  ),
 }
+
+// Atome der Kunststoff-Kette im Bild „Weitere Werkstoffe“ als (x, y)
+const POLYMER_ATOMS: ReadonlyArray<readonly [number, number]> = [
+  [7, 27],
+  [14, 19],
+  [21, 27],
+  [28, 19],
+  [35, 27],
+  [42, 19],
+]
 
 // Zeilen der Liste im Bild „Themen mischen" als (y, angekreuzt?)
 const MIX_ROWS: ReadonlyArray<readonly [number, boolean]> = [

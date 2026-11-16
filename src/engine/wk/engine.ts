@@ -1,0 +1,59 @@
+import { type Calc, type CalcGenerator, calcRegistry } from '../quiz/calc.ts'
+import { decodeSeed } from '../quiz/numbers.ts'
+import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topicEngine.ts'
+import type { Explanation, Misconception, MisconceptionName, QuestionBank } from '../quiz/types.ts'
+import { createRng } from '../random/rng.ts'
+import type { Level } from '../tasks/taskNumber.ts'
+import { GRUPPEN_BANK } from './bank/gruppen.ts'
+import { GRUPPEN_GENERATORS } from './generators/gruppen.ts'
+import type { WkGenerator } from './generators/shared.ts'
+import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
+import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
+
+// Engine der Werkstoffkunde (M5, Themen „wk-…“) für die Oberfläche (ui/courseEngines.ts): die allgemeine Engine für
+// Wissensfragen und Rechnungen (quiz/topicEngine.ts) mit den Rechnungen der Werkstoffkunde. Viel Wissen, wenige
+// Rechnungen (docs/PLAN-M5.md, „Warum so“): Wo eine Stufe beides hat, ist jede vierte neue Aufgabe eine Rechnung.
+// Aufgabennummern wie Chemie und Physik (quiz/numbers.ts).
+
+export const WK_CALC_SHARE = 0.25
+
+const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
+  'wk-gruppen': GRUPPEN_GENERATORS,
+}
+
+export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
+
+const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }[] = [
+  { bank: GRUPPEN_BANK, misconceptions: GRUPPEN_MISCONCEPTIONS, why: GRUPPEN_WHY },
+]
+
+export const WK_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
+  bank,
+  misconceptions: misconceptions.map((m): Misconception => ({ ...m, why: why[m.id] ?? { detailed: '', short: '' } })),
+}))
+
+export const wkTopic = (course: string) => WK_TOPICS.find((t) => t.bank.course === course)
+
+// Rechenarten eines Themas (alle Stufen), z. B. für Tests und Lernkarten
+export const wkGenerators = (course: string): readonly WkGenerator[] => GENERATORS[course] ?? []
+
+export function wkCourseEngine(course: string, random: () => number = Math.random): QuizCourseEngine {
+  const topic = wkTopic(course)
+  if (!topic) throw new Error(`Kein Thema ${course} in Werkstoffkunde`)
+  return topicEngine(topic, random, { calcs: WK_CALCS, calcShare: WK_CALC_SHARE })
+}
+
+// Beispiel für eine Lernkarte: Rechnung einer Rechenart (kind) mit festem Zufall, wahlweise mit Untertyp (sub)
+export function wkCardExample(course: string, kind: string, level: Level, seed: number, sub?: string): Calc | null {
+  const generator = wkGenerators(course).find((g) => g.kind === kind)
+  if (!generator?.example) return null
+  const rng = createRng(`wk-karte:${kind}:${sub ?? ''}:${level}:${seed}`)
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const calc = generator.example(level, rng, sub)
+    if (calc) return calc
+  }
+  return null
+}
+
+// Ist die Nummer eine erzeugte Rechnung?
+export const isWkCalc = (seed: number) => decodeSeed(seed)?.kind === 'generated'

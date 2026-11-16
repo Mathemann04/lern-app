@@ -1656,3 +1656,41 @@ Neue Entscheidungen unten anfügen.
     zweiten Aufgabe eine falsche Ersatzkraft. Stufe 1 nennt nur die gesuchte Größe, ohne Satz zur Probe.
   - **Überall, wo das Freikörperbild steht:** geführt beim Ergebnis, frei nach „Richtig!“ und am Ende des Lösungswegs, auf
     den Lernkarten. Die Spielwiese „Last verschieben“ bleibt Schritt 1b-3.
+
+- 16.11.2026: M5 Schritt 1a (Werkstoffkunde, Spur D). Entscheidungen:
+  - **Von Hand gestartet trotz Pause:** Die geplante Aufgabe der Spur D ist seit dem 15.11.2026 ausgeschaltet (nur A und C
+    laufen). Sie lief am 16.11.2026 um 06:07 Uhr außerhalb ihres Takts, zusammen mit Spur B; das geht nur über „jetzt
+    ausführen“. Die Sitzung hat das als Wunsch des Nutzers gewertet, genau einen Schritt gemacht und das Schild
+    „besetzt … von Hand gestartet“ gesetzt. Die Pause selbst bleibt (docs/SPUREN.md).
+  - **Schritt 1 geteilt:** 1a Fach, Engine, Thema „Werkstoffgruppen“ mit Fragen, Rechnungen und Lernkarten; 1b die Bilder
+    „Baum“ und „Dichte-Skala“ und der Abgleich der Kennwerte. Der erste Versuch des ganzen Schritts brach am Nutzungslimit ab.
+  - **Engine auf `engine/quiz/`:** Werkstoffkunde nutzt die allgemeine Engine für Fragen und Rechnungen wie Physik
+    (`topicEngine`, `calcRegistry` mit Vorsilbe „wk“). Aus `chem/` musste nichts verschoben werden; die Grundform der
+    Rechnungen (`ChemGenerator`) und die Toleranz der falschen Werte (`tolerantWrongs`) werden wie bei Physik mitbenutzt.
+  - **Seite des Fachs wie Chemie:** Gebiete als Kacheln, Gebiete ohne spielbares Thema in „Demnächst“ (nicht wie Physik
+    nach Teilen gegliedert), so wie im freigegebenen Plan. Kommende Themen der Kapitel 8 bis 14 stehen schon blass in ihren
+    Gebieten („sobald das Skript da ist“); ihre Ids dürfen sich bis zum Bau noch ändern.
+  - **Rechnungen erst ab Vertiefung:** Dichte (Leicht- oder Schwermetall) und Bronze aus dem Massenverhältnis führt
+    WERKSTOFFKUNDE.md als Ergänzung; Ergänzungen kommen laut Regeln §8 erst ab der Vertiefung. Grundlagen haben deshalb nur
+    Wissensfragen. Anteil der Rechnungen 25 % (viel Wissen, wenige Rechnungen).
+  - **Kennwerte ohne Abruf eingetragen:** Webzugriff war in der automatischen Sitzung gesperrt. Dichte und
+    Schmelztemperatur stammen aus dem CRC Handbook (wie in den Infoboxen der Elemente) und sind in `materials.ts` als „ohne
+    Abruf eingetragen“ gekennzeichnet; Rechnungen nutzen nur Metalle, deren Werte in allen gängigen Tabellen auf drei Ziffern
+    gleich sind (nicht Zinn, nicht Titan wegen der Grenze 4 bis 6 g/cm³). Abgleich in Schritt 1b.
+  - **Fallen in der Einteilung:** Antworten wie „Schwermetall, denn $7130 > 5$“ (richtiges Urteil, falscher Grund) zählen
+    als falsch; auf Klausurniveau heißt die Frage deshalb „Welcher Werkstoff ist ungeeignet, und warum?“ und prüft Urteil und
+    Grund. Die falsche Einteilung „Grenze bei Wasser“ steht ohne Einheit da („2,7 > 1“), so ist die richtige Antwort nicht
+    auffällig oft die kürzeste.
+  - **Werkstoffwahl nur eindeutig:** Gefragt wird die wichtigste Anforderung nur bei Gegenständen, bei denen sie
+    unstrittig ist (Implantat, Schneidebrett, Skibindung, Helm); beim Geländer an der See heißt es „kommt besonders dazu“,
+    weil jedes Geländer auch fest sein muss.
+  - **Befunde der inhaltlichen Prüfung übernommen:** Legierung und Verbund unterscheidet die App über die Entstehung
+    (Legierung aus einer gemeinsamen Schmelze, auch wenn sie danach aus verschiedenen Kristallen besteht; Verbund aus zwei
+    fertigen, zusammengefügten Werkstoffen), nicht über „gelöst oder nebeneinander“ (widerspräche Kapitel 3 und 5). „Auch
+    Leichtmetalle gehen unter“ heißt jetzt „übliche Leichtmetalle“ (Lithium schwimmt). Mehrdeutiges ersetzt (Tragseil statt
+    Brückentragwerk, Frischhaltefolie, Leiterseil einer Freileitung). Wo ein „Warum ist das falsch?“ die Antwort verraten
+    hätte, steht an der Antwort ein eigener Text; vier Fragen, deren falsche Antworten alle denselben Denkfehler hatten
+    (Keramik, Rennofen, Hochofen, Zeitalter), sind jetzt „Wähle alle richtigen“. Reihenfolge der Dichten und „Leichtmetalle
+    gehen unter“ sind als Ergänzung gekennzeichnet. Chrom in der Tabelle auf den Wert des CRC Handbook korrigiert.
+  - **Keine Größen-Verräter:** Bei Volumen und Umrechnen war die richtige Zahl immer die kleinste. Zwei weitere typische
+    Fehler mit zu kleinem Wert (durch eine Million statt durch tausend; Kilogramm nicht in Gramm umgerechnet) gleichen das aus.
