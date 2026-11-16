@@ -212,6 +212,11 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   bricht nicht am ≈ um); nie `` `$${'{'}…` `` schreiben, daraus machte der Build ungültigen Code.
 - Seit M11 Schritt 2a Bilder eines Tragwerks als Antworten (`Choice.statics`, `ChoiceContent` in `TaskScreen.tsx`, zwei
   Spalten wie die Vektor-Bilder; `GuidedStep.pictureColumns: 1` stellt sie am Handy untereinander, ab `sm` zwei Spalten).
+- Seit M11 Schritt 2b-1 Antworten als Pfeile im Bild (`Choice.arrow` = Name des Pfeils in `step.statics`): `TaskScreen.tsx`
+  gibt dem Bild `tap` (antippen wählt die Antwort, schon falsch gewählte und nach dem Lösen keine; der gefundene Pfeil rot),
+  darunter „Tippe den Pfeil im Bild an oder wähle seinen Namen.“ und die Namen als Knöpfe im Raster (3 bzw. 4 Spalten,
+  `min-h-11`). Browser-Tests tippen an einer Stelle, die `document.elementFromPoint` dem Pfeil zuordnet, mit
+  `click({ position })` am Bild (nach einer falschen Wahl rollt die Seite zur Rückmeldung).
 - Seit M13 Schritt 5a-1 das Gebiet „Funktionen“ (`funktionen-graphen`, Ton `pink`, Bild `inverse`: Kurve und Spiegelbild an der
   gestrichelten Winkelhalbierenden) mit der Tätigkeit „Funktionen“; im freien Modus Tastatur `inverse` (`INVERSE_KEYBOARD`: x,
   Hochzahlen, Klammern, √, ∛, e hoch, ln). Lernkarten-Beispiele `{ fkt: … }` zeigt `CardBody.tsx` als Rechenweg. Browser-Test

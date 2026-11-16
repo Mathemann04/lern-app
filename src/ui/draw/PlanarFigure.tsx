@@ -7,6 +7,15 @@ import { Formula } from '../Formula.tsx'
 // gilt auch für den Balken in StaticsFigure.tsx
 export type Highlight = { readonly names: ReadonlySet<string>; readonly load?: number } | null
 
+// Pfeile zum Antippen (M11 Schritt 2b-1, „Welcher Pfeil ist falsch?“): Lagerkräfte und Lasten nach ihrem Namen; found ist der
+// gefundene falsche Pfeil (rot). Die Flächen zum Antippen sind breiter als die Pfeile und schließen den Namen ein; für Tastatur
+// und Vorlesehilfen gibt es dieselben Antworten als Knöpfe unter dem Bild
+export type ArrowTap = {
+  readonly labels: ReadonlySet<string>
+  readonly onTap: (label: string) => void
+  readonly found?: string | null
+}
+
 // Ebenes Tragwerk als Bild (M11 Schritt 1b-1, docs/PLAN-M11.md „Bilder“): Balken, Winkel und Rahmen, Lager wie im Skript
 // (Festlager direkt auf der Schraffur, Loslager mit Strich und Spalt, auch schräg, Einspannung als Wand, Pendelstütze mit
 // zwei Gelenken, Seil an einer Decke, Seil über eine feste Rolle mit Gewicht), Lasten mit Winkeln, Maßketten waagrecht und
@@ -140,6 +149,9 @@ function angleMark(at: V, line: V, angle: FigAngle, box: Box, labels: Label[], e
   )
 }
 
+// Fläche zum Antippen eines Pfeils: Strecke (d), Ring um einen Drehpfeil, Rechteck einer Streckenlast, dazu der Name
+type Hit = { readonly label: string; readonly d?: string; readonly ring?: { readonly c: V; readonly r: number }; readonly rect?: string; readonly text?: Label }
+
 type Ctx = {
   readonly X: (p: Pt) => V
   readonly box: Box
@@ -147,6 +159,16 @@ type Ctx = {
   readonly center: V
   readonly right: number
   readonly members: readonly (readonly [V, V])[]
+  // nur mit Antippen: hier sammeln sich die Flächen der Pfeile
+  readonly hits?: Hit[]
+}
+
+const seg = (a: V, b: V) => `M${r1(a.x)} ${r1(a.y)}L${r1(b.x)} ${r1(b.y)}`
+
+// Name eintragen und, wenn angetippt werden kann, die Fläche dazu
+function labelled(c: Ctx, label: Label, hit: Omit<Hit, 'text' | 'label'>) {
+  c.labels.push(label)
+  c.hits?.push({ ...hit, label: label.tex, text: label })
 }
 
 // Kreuzt der Pfeil vom Punkt p zum freien Ende einen Stab? Dann gehört er auf die andere Seite des Punkts.
@@ -162,6 +184,26 @@ function blocked(p: V, end: V, c: Ctx): boolean {
     const d4 = cross(start, end, b)
     return d1 * d2 < 0 && d3 * d4 < 0
   })
+}
+
+// Läge der Pfeil vom Punkt p zum freien Ende auf einem Stab (in seiner Richtung, darüber gezeichnet)? Dann gehört er auf die
+// andere Seite des Punkts: dieselbe Kraft, einmal drückend und einmal ziehend gezeichnet (Schritt 2b-1: waagrechter falscher
+// Pfeil am Ende eines Balkens)
+function along(p: V, end: V, c: Ctx): boolean {
+  const mid = { x: (p.x + end.x) / 2, y: (p.y + end.y) / 2 }
+  return c.members.some(([a, b]) => {
+    const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2
+    const k = L2 > 0 ? Math.max(0, Math.min(1, ((mid.x - a.x) * (b.x - a.x) + (mid.y - a.y) * (b.y - a.y)) / L2)) : 0
+    return Math.hypot(mid.x - (a.x + k * (b.x - a.x)), mid.y - (a.y + k * (b.y - a.y))) < 3
+  })
+}
+
+// Lagerkraft schräg oder drückend/ziehend: drückend gezeichnet (Spitze am Punkt)? Läge sie auf einem Stab, die andere Seite
+function pushes(re: PlanarReaction, p: V, c: Ctx): boolean {
+  const u = dirOf(re.theta)
+  const behind = along(p, add(p, u, -40), c)
+  const ahead = along(p, add(p, u, 40), c)
+  return re.kind === 'push' ? !(behind && !ahead) : ahead && !behind
 }
 
 function support(s: PlanarSupport, c: Ctx): ReactNode {
@@ -402,7 +444,8 @@ function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string
   else push = u.x > 0 ? p.x <= c.center.x : p.x >= c.center.x
   const endPush = add(p, u, -len)
   const endPull = add(p, u, len)
-  if (blocked(p, push ? endPush : endPull, c) && !blocked(p, push ? endPull : endPush, c)) push = !push
+  const hidden = (end: V) => blocked(p, end, c) || along(p, end, c)
+  if (hidden(push ? endPush : endPull) && !hidden(push ? endPull : endPush)) push = !push
   const tip = push ? add(p, u, -HALF) : add(p, u, len)
   const tail = push ? add(p, u, -len) : add(p, u, HALF)
   const far = push ? tail : tip
@@ -414,8 +457,8 @@ function forceArrow(p: V, theta: number, c: Ctx, color: string, labelTex: string
     const ref = helperOf(away, angle)
     const n1 = { x: -away.y, y: away.x }
     const n = n1.x * ref.x + n1.y * ref.y <= 0 ? n1 : { x: away.y, y: -away.x }
-    c.labels.push({ ...add(add(far, away, 6), n, 12), tex: labelTex, kind, bad })
-  } else c.labels.push({ ...add(far, away, 12), tex: labelTex, kind, bad })
+    labelled(c, { ...add(add(far, away, 6), n, 12), tex: labelTex, kind, bad }, { d: seg(tail, tip) })
+  } else labelled(c, { ...add(far, away, 12), tex: labelTex, kind, bad }, { d: seg(tail, tip) })
   return (
     <g>
       <Arrow from={tail} to={tip} color={color} />
@@ -436,7 +479,7 @@ function load(l: PlanarLoad, c: Ctx, bad = false): ReactNode {
   if (l.kind === 'moment') {
     const p = c.X(l.at)
     c.box.add(p, 20)
-    c.labels.push({ x: p.x + 21, y: p.y - 17, tex: l.label, kind: 'load', bad })
+    labelled(c, { x: p.x + 21, y: p.y - 17, tex: l.label, kind: 'load', bad }, { ring: { c: p, r: 14 } })
     return (
       <g data-load="moment" data-bad={mark}>
         <MomentArc c={p} rad={14} ccw={l.ccw} color={bad ? C.bad : C.load} />
@@ -460,7 +503,7 @@ function load(l: PlanarLoad, c: Ctx, bad = false): ReactNode {
       arrows.push(<Arrow key={i} from={{ x, y }} to={{ x, y: top }} color={lineColor} head={5.5} width={1.2} />)
     }
     c.box.add({ x: a.x, y: top - h - 18 })
-    c.labels.push({ x: l.q1 === l.q2 ? (a.x + b.x) / 2 : l.q1 > l.q2 ? a.x : b.x, y: top - h - 9, tex: l.label, kind: 'load', bad })
+    labelled(c, { x: l.q1 === l.q2 ? (a.x + b.x) / 2 : l.q1 > l.q2 ? a.x : b.x, y: top - h - 9, tex: l.label, kind: 'load', bad }, { rect: `M${r1(a.x)} ${r1(top - h)}H${r1(b.x)}V${r1(top)}H${r1(a.x)}Z` })
     return (
       <g data-load="line" data-bad={mark}>
         <path d={`M${r1(a.x)} ${r1(topAt(a.x))}L${r1(b.x)} ${r1(topAt(b.x))}`} stroke={lineColor} strokeWidth={1.6} />
@@ -508,7 +551,7 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
   const mark = bad ? 'true' : undefined
   if (re.kind === 'm') {
     c.box.add(p, 22)
-    c.labels.push({ x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown', bad })
+    labelled(c, { x: p.x + 20, y: p.y - 26, tex: re.label, kind: 'unknown', bad }, { ring: { c: p, r: 17 } })
     return (
       <g data-reaction="m" data-bad={mark}>
         <MomentArc c={p} rad={17} ccw color={color} />
@@ -521,7 +564,7 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
     const [a, b] = atRight ? [p.x + HALF, p.x + 38] : [p.x - 38, p.x - HALF]
     c.box.add({ x: a, y: p.y })
     c.box.add({ x: b, y: p.y })
-    c.labels.push({ x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown', bad })
+    labelled(c, { x: (a + b) / 2, y: p.y + 13, tex: re.label, kind: 'unknown', bad }, { d: seg({ x: a, y: p.y }, { x: b, y: p.y }) })
     return (
       <g data-reaction="x" data-bad={mark}>
         <Arrow from={{ x: a, y: p.y }} to={{ x: b, y: p.y }} color={color} />
@@ -537,7 +580,7 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
       .filter((m) => m.near && m.q.y > p.y + 8)
       .map((m) => m.q.x - p.x)
     const left = down.some((dx) => dx > 8) ? true : down.some((dx) => dx < -8) ? false : p.x > c.center.x
-    c.labels.push({ x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown', bad })
+    labelled(c, { x: p.x + (left ? -13 : 13), y: p.y + 30, tex: re.label, kind: 'unknown', bad }, { d: seg(from, to) })
     return (
       <g data-reaction="y" data-bad={mark}>
         <Arrow from={from} to={to} color={color} />
@@ -545,12 +588,14 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
     )
   }
   const u = dirOf(re.theta)
-  const [from, to] = re.kind === 'push' ? [add(p, u, -40), add(p, u, -HALF)] : [add(p, u, HALF), add(p, u, 40)]
-  const far = re.kind === 'push' ? from : to
-  const away = re.kind === 'push' ? { x: -u.x, y: -u.y } : u
+  // auf einem Stab liegend: auf die andere Seite des Punkts (dieselbe Kraft)
+  const push = pushes(re, p, c)
+  const [from, to] = push ? [add(p, u, -40), add(p, u, -HALF)] : [add(p, u, HALF), add(p, u, 40)]
+  const far = push ? from : to
+  const away = push ? { x: -u.x, y: -u.y } : u
   c.box.add(from)
   c.box.add(to)
-  c.labels.push({ ...add(far, away, 12), tex: re.label, kind: 'unknown', bad })
+  labelled(c, { ...add(far, away, 12), tex: re.label, kind: 'unknown', bad }, { d: seg(from, to) })
   return (
     <g data-reaction={re.kind} data-bad={mark}>
       <Arrow from={from} to={to} color={color} />
@@ -615,7 +660,7 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
     else if (r.kind === 'm') out.push({ x: 0, y: -1 }, { x: 0.7, y: -0.7 })
     else {
       const u = dirOf(r.theta)
-      out.push(r.kind === 'push' ? { x: -u.x, y: -u.y } : u)
+      out.push(pushes(r, q, c) ? { x: -u.x, y: -u.y } : u)
     }
   }
   return out.length > 0 ? out.map((d) => ({ x: d.x / Math.hypot(d.x, d.y), y: d.y / Math.hypot(d.x, d.y) })) : [{ x: 0, y: -1 }]
@@ -670,6 +715,20 @@ function spread(labels: Label[]) {
   }
 }
 
+// Flächen zum Antippen über dem Bild (unsichtbar): erst Ringe und Streckenlasten, darüber die Namen, ganz oben die Pfeile
+// selbst (ein Name, der auf einem anderen Pfeil steht, nimmt diesem sonst das Antippen weg)
+function TapAreas({ hits, onTap }: { hits: readonly Hit[]; onTap: (label: string) => void }) {
+  const area = (h: Hit, part: 'ring' | 'rect' | 'd' | 'text', i: number) => {
+    const common = { onClick: () => onTap(h.label), 'data-tap': h.label, style: { cursor: 'pointer' } } as const
+    if (part === 'ring' && h.ring) return <circle key={`r${i}`} {...common} cx={r1(h.ring.c.x)} cy={r1(h.ring.c.y)} r={h.ring.r} fill="none" stroke="transparent" strokeWidth={22} pointerEvents="stroke" />
+    if (part === 'rect' && h.rect) return <path key={`q${i}`} {...common} d={h.rect} fill="transparent" pointerEvents="fill" />
+    if (part === 'd' && h.d) return <path key={`d${i}`} {...common} d={h.d} fill="none" stroke="transparent" strokeWidth={30} strokeLinecap="round" pointerEvents="stroke" />
+    if (part === 'text' && h.text) return <circle key={`t${i}`} {...common} cx={r1(h.text.x)} cy={r1(h.text.y)} r={14} fill="transparent" pointerEvents="fill" />
+    return null
+  }
+  return <g data-taps="">{(['ring', 'rect', 'text', 'd'] as const).flatMap((part) => hits.map((h, i) => area(h, part, i)))}</g>
+}
+
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const ease = (v: number) => v * v * (3 - 2 * v)
@@ -679,7 +738,10 @@ const fadeOut = (t: number) => 1 - clamp01((t - 0.12) / 0.33)
 const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
 const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
 
-export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFigure; label?: string; bad?: Highlight }) {
+export function PlanarStatics({ figure, label, bad: given = null, tap }: { figure: PlanarFigure; label?: string; bad?: Highlight; tap?: ArrowTap }) {
+  // der gefundene falsche Pfeil ist rot wie ein eingeblendeter typischer Fehler
+  const foundLoad = tap?.found ? figure.loads.findIndex((l) => l.label === tap.found) : -1
+  const bad: Highlight = tap?.found ? { names: new Set([tap.found]), ...(foundLoad >= 0 ? { load: foundLoad } : {}) } : given
   const [t, setT] = useState(1)
   const frame = useRef<number | null>(null)
   useEffect(
@@ -723,7 +785,8 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
   const structY = figure.members.flatMap((m) => [m.a.y, m.b.y])
   const center = X({ x: (Math.min(...structX) + Math.max(...structX)) / 2, y: (Math.min(...structY) + Math.max(...structY)) / 2 })
   const right = X({ x: Math.max(...structX), y: 0 }).x
-  const c: Ctx = { X, box, labels, center, right, members: figure.members.map((m) => [X(m.a), X(m.b)] as const) }
+  const hits: Hit[] | undefined = tap ? [] : undefined
+  const c: Ctx = { X, box, labels, center, right, members: figure.members.map((m) => [X(m.a), X(m.b)] as const), hits }
   for (const m of figure.members) {
     box.add(X(m.a), HALF)
     box.add(X(m.b), HALF)
@@ -827,7 +890,8 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
       className={`relative mx-auto w-full ${compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
       data-testid={compact ? 'statics-choice' : 'statics'}
       data-kind="planar"
-      data-mistake={bad ? 'on' : undefined}
+      data-mistake={bad && !tap?.found ? 'on' : undefined}
+      data-found={tap?.found ?? undefined}
       data-release={release.length > 0 ? (t >= 1 ? 'done' : 'running') : undefined}
       aria-label={label ?? 'Bild des Tragwerks'}
       style={{ maxWidth }}
@@ -843,6 +907,7 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
         {loads}
         {reactions}
         {dims}
+        {tap && hits && <TapAreas hits={hits.filter((h) => tap.labels.has(h.label))} onTap={tap.onTap} />}
         {!compact && (
           <g>
             <Arrow from={ax} to={{ x: ax.x + 26, y: ax.y }} color={C.muted} head={6} width={1.3} />

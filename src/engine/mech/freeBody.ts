@@ -150,6 +150,37 @@ export function wrongVariants(j: Joint): Variant[] {
   })
 }
 
+// Derselbe Pfeil im physikalischen Sinn: beide ein Moment, oder beide eine Kraft auf derselben Wirkungslinie (Richtung frei)
+// bzw. in dieselbe Richtung (Seil, glatte Berührung, Seil über die Rolle)
+export function sameArrow(j: Joint, a: FArrow, b: FArrow): boolean {
+  if (a.kind === 'moment' || b.kind === 'moment') return a.kind === b.kind
+  const ta = Math.round(norm(a.theta))
+  const tb = Math.round(norm(b.theta))
+  return twoSided(j.kind) ? ta % 180 === tb % 180 : ta === tb
+}
+
+// Stufe 3 (Schritt 2b-1, „Welcher Pfeil ist falsch?“): typische Fehler an einem Anschluss, bei denen genau ein Pfeil falsch
+// ist: ersetzt (falsche Richtung, Seil auf Druck, Kraft des Teils selbst) oder dazugekommen (Moment an einem drehbaren
+// Lager). Alle übrigen Pfeile sind die richtigen, mit ihren richtigen Namen; arrow ist der falsche
+export type Slip = { readonly variant: Variant; readonly arrow: FArrow }
+
+export function singleSlips(j: Joint): Slip[] {
+  const right = correctArrows(j)
+  const out: Slip[] = []
+  for (const v of wrongVariants(j)) {
+    if (v.keep) continue
+    const extra = v.arrows.filter((a) => !right.some((r) => sameArrow(j, a, r)))
+    const kept = v.arrows.filter((a) => right.some((r) => sameArrow(j, a, r) && r.label === a.label))
+    if (extra.length !== 1 || kept.length + 1 !== v.arrows.length) continue
+    // ersetzt: alle anderen richtigen Pfeile da; dazugekommen: alle richtigen da
+    if (kept.length < right.length - 1) continue
+    const missing = right.find((r) => !kept.some((a) => sameArrow(j, a, r) && a.label === r.label))
+    if (kept.length === right.length - 1 && extra[0].label !== missing?.label) continue
+    out.push({ variant: v, arrow: extra[0] })
+  }
+  return out
+}
+
 // Was ein Freischneiden an einem Anschluss physikalisch bedeutet: Kräfte mit Wirkungslinie (Richtung frei) bzw. mit Richtung
 // (fest), zwei nicht parallele Kräfte an einem Punkt spannen die Ebene auf, dazu die Momente
 export function jointKey(j: Joint, arrows: readonly FArrow[], keep: boolean): string {
