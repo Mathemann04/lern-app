@@ -27,7 +27,7 @@ import { convertValue, dimOf, normalizeUnit, sameDim, unit, unitLatex } from './
 
 const COURSE = 'phys-einheiten'
 const LEVELS: readonly Level[] = [1, 2, 3]
-const PARTS = ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur']
+const PARTS = ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen']
 const T = String.raw
 
 // Faktoren zur SI-Einheit, unabhängig nachgeschlagen (Meile, Zoll, Seemeile nach Definition)
@@ -431,7 +431,8 @@ describe('Einheiten: Fragensammlung', () => {
     for (const id of ids) expect(id).toMatch(/^[a-z0-9-]{1,40}$/)
     const nos = bank.questions.map((q) => q.no)
     expect(new Set(nos).size).toBe(nos.length)
-    for (const q of bank.questions) expect(Math.floor(q.no / 100), q.id).toBe(q.level)
+    // Hunderterstelle = Stufe (Bausteine zum Messen ab 1000, Schritt 1b-1)
+    for (const q of bank.questions) expect(Math.floor(q.no / 100) % 10, q.id).toBe(q.level)
   })
 
   it.each(bank.questions.map((q) => [q.id, q] as const))('%s: Antworten, Karten und Texte', (id, q) => {

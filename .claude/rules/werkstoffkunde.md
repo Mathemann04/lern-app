@@ -76,8 +76,8 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   (Knick an Liquidus und Solidus, „schwach“ an der Solvus, Haltepunkt auf Waagrechten und bei reinen Stoffen),
   `labelSpots` (größtes Rechteck im Raster, dann in die Mitte des Felds gerückt), `defaultPoint` (unter dem Namen des ersten
   Felds mit Schmelze und Kristallen). Echte Systeme vereinfacht: Fe-Pb, Cu-Ni (Schmelztemperaturen aus `materials.ts`),
-  Bi-Cd (271/321 °C, 146 °C bei 40 % Cd laut tec-science und DoITPoMS; Bi und Cd stehen noch nicht in der Kennwerttabelle,
-  der Abgleich mit PubChem ging in der Sitzung nicht), Ag-Cu (NIST: 779 °C, 28,4 % Cu, Grenzen 8,3 und 92,5 % Cu; die
+  Bi-Cd (146 °C bei 40 % Cd laut tec-science und DoITPoMS; Schmelztemperaturen 271 und 321 °C in der Zusatztabelle
+  `PHASE_DIAGRAM_MELTING` in `materials.ts`, `meltingPointOf`; Dichte und Abgleich mit PubChem fehlen noch), Ag-Cu (NIST: 779 °C, 28,4 % Cu, Grenzen 8,3 und 92,5 % Cu; die
   Grenzen bei 400 °C schematisch); je Typ zwei erfundene `ab-…`. Zahlen zu Konode und Anteilen auf Karten nur bei
   erfundenen Systemen; das Diagramm zum Anfassen sagt bei echten „Werte aus dem vereinfachten Bild abgelesen“.
 - Bild „Zustandsdiagramm“ (Schritt 2a): Ids `wk-zd:<System>[,leer][,p<c>@<T>][,konode][,anfassen]` und `wk-zd:typen`
