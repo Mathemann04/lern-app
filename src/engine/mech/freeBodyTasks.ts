@@ -1,8 +1,9 @@
+import type { Explanation } from '../explain/texts.ts'
 import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
-import { type FArrow, type Joint, type JointKind, type Variant, correctArrows, figLoad, figReaction, figSupport, forceName, jointKey, validModel, valence, wrongVariants } from './freeBody.ts'
+import { type FArrow, type Joint, type JointKind, type Slip, type Variant, correctArrows, figLoad, figReaction, figSupport, forceName, jointKey, singleSlips, validModel, valence, wrongVariants } from './freeBody.ts'
 import { type Direction, type PLoad, type Pt, angledDir, axisDir, unit } from './planar.ts'
 import type { PlanarFigure, PlanarLoad, PlanarSupport } from './planarFigure.ts'
 
@@ -41,13 +42,22 @@ type Geo = {
 export type FreiScene = {
   readonly shape: Shape
   readonly members: readonly (readonly [Pt, Pt])[]
-  // alle Lager (mit Namen), dazu das Seil über die Rolle als besonderer Anschluss
+  // alle Lager (mit Namen); das Seil über die Rolle ist kein Lager, sondern rope (mit Namen, sonst null)
   readonly joints: readonly Joint[]
+  readonly rope: Joint | null
+  // der besondere Anschluss (Stufen 1 und 2: der des Bausteins; Stufe 3: der mit dem falschen Pfeil)
   readonly special: Joint
   readonly loads: readonly PLoad[]
   readonly caseKind: CaseKind
+  // Bausteine der Aufgabe (Stufe 3 auch zwei)
+  readonly blocks: readonly FreiBlock[]
+  // Stufe 3: der typische Fehler im Freikörperbild zum Prüfen (genau ein falscher Pfeil am besonderen Anschluss)
+  readonly slip?: Slip
   readonly form: string
 }
+
+// alle Anschlüsse: Lager und das Seil über die Rolle
+const allOf = (scene: FreiScene): readonly Joint[] => (scene.rope ? [...scene.joints, scene.rope] : scene.joints)
 
 const T = String.raw
 const P = (x: number, y: number): Pt => ({ x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 })
@@ -207,11 +217,16 @@ function spots(x1: number, x2: number, busy: readonly number[], gap = 0.5): numb
   return out
 }
 
-function buildLoads(rng: Rng, geo: Geo, count: number): Built | null {
+// Stufe 3 (Schritt 2b-1): first = Art der ersten Last (G beim schrägen Balken), busy = weitere belegte Stellen (Gewicht in der
+// Mitte), ups = Stellen mit einem Seil nach oben mitten auf dem Teil (dort keine Last); ohne Angaben wie in Schritt 2a
+type LoadExtras = { readonly first?: string; readonly busy?: readonly Pt[]; readonly ups?: readonly number[] }
+
+function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}): Built | null {
   const loads: PLoad[] = []
   const codes: string[] = []
   const busyPts: Pt[] = geo.joints.map((j) => j.at)
   if (geo.rope) busyPts.push(geo.rope.at)
+  if (extras.busy) busyPts.push(...extras.busy)
   // waagrechtes Teil (Balken oder Arm des Winkels) und senkrechtes Teil (Mast oder Stiel)
   const horiz = geo.members.find(([a, b]) => a.y === b.y && a.x !== b.x)
   const vert = geo.members.find(([a, b]) => a.x === b.x && a.y !== b.y)
@@ -223,7 +238,7 @@ function buildLoads(rng: Rng, geo: Geo, count: number): Built | null {
     if (vert) options.push('H', 'M')
     if (vert && !horiz) options.push('Fs')
     if (slope) options.push('G', 'F', 'F', 'M')
-    let kind = rng.pick(options)
+    let kind = i === 0 && extras.first ? extras.first : rng.pick(options)
     if (kind === 'q' && codes.some((c) => c.startsWith('q'))) kind = 'F'
     if (kind === 'G' && codes.includes('G')) kind = 'F'
     if (horiz && (kind === 'F' || kind === 'Fs' || kind === 'M' || kind === 'q') && !(kind === 'M' && vert && rng.chance(0.4))) {
@@ -232,8 +247,8 @@ function buildLoads(rng: Rng, geo: Geo, count: number): Built | null {
       const x2 = Math.max(horiz[0].x, horiz[1].x)
       const busy = [...busyPts.filter((p) => Math.abs(p.y - y) < 1e-9).map((p) => p.x), ...used]
       // nichts zu nah am Seil über die Rolle (es läuft schräg nach oben) und an der Ecke des Winkels
-      const ropeX = geo.rope ? geo.rope.at.x : null
-      const clear = (a: number, b: number) => ropeX === null || b <= ropeX - 1.25 || a >= ropeX + 1.25
+      const ropeXs = [...(geo.rope ? [geo.rope.at.x] : []), ...(extras.ups ?? [])]
+      const clear = (a: number, b: number) => ropeXs.every((ropeX) => b <= ropeX - 1.25 || a >= ropeX + 1.25)
       if (kind === 'q') {
         const len = rng.pick([1.5, 2, 2.5, 3])
         const starts = spots(x1, x2 - len, []).filter((s) => busy.every((b) => b <= s - 0.25 || b >= s + len + 0.25) && clear(s, s + len))
@@ -382,14 +397,195 @@ export function makeScene(rng: Rng, block: FreiBlock, level: number): FreiScene 
     const special = rope ?? joints[geo.special]
     joints.sort((p, q) => p.name.localeCompare(q.name))
     const form = `tm-frei|${level}|${block}|${geo.tag}|${geo.shape}|${flip ? 's' : 'n'}|${[...built.codes].sort().join(',')}`
-    return { shape: geo.shape, members: geo.members, joints, special, loads, caseKind: kind, form }
+    return { shape: geo.shape, members: geo.members, joints, rope, special, loads, caseKind: kind, blocks: [block], form }
+  }
+  return null
+}
+
+// ---------------------------------------------------------------- Stufe 3 (Schritt 2b-1): Anschlüsse kombiniert
+
+// Baustein eines Anschlusses, wenn er ein besonderer ist (ein Festlager als Partner zählt nicht)
+const BLOCK_OF: Readonly<Record<CaseKind, FreiBlock>> = {
+  fest: 'lagerarten',
+  los: 'lagerarten',
+  losschraeg: 'lagerarten',
+  einspannung: 'lagerarten',
+  pendel: 'lagerarten',
+  seil: 'seilefedern',
+  feder: 'seilefedern',
+  rolle: 'seilefedern',
+  auflage: 'kontakt',
+  schraeg: 'kontakt',
+  wand: 'kontakt',
+  kante: 'kontakt',
+}
+
+// Gestalt der Stufe 3: Teile, Lager, besondere Anschlüsse (Nummern in joints, -1 = Seil über die Rolle), Gewicht des Teils
+// (nur ohne Seil über die Rolle, dort heißt das Gewicht G), Zahl weiterer Lasten
+type Geo3 = Geo & {
+  readonly plan: string
+  readonly specials: readonly number[]
+  readonly weight: Pt | null
+  readonly extra: readonly [number, number]
+}
+
+// Seil über eine feste Rolle am Punkt at, schräg nach oben zur Seite side (weg vom zweiten Lager)
+function ropeAt(rng: Rng, at: Pt, side: 1 | -1): { joint: Joint; tag: string } {
+  const up = strut(rng, 1, side, 0)
+  return { joint: jointOf('rolle', at, up.dir, 0, true, { anchor: add(at, up.dir.theta, 2.2) }), tag: `rolle${up.tag}` }
+}
+
+// Festlager in A und ein besonderer Anschluss am anderen Ende (Balken oder Winkel), wahlweise dazu ein Seil über eine Rolle
+function geo3Fest(rng: Rng, kind: CaseKind, withRope: boolean, winkel: boolean): Geo3 {
+  if (winkel) {
+    const h = rng.pick([2, 3])
+    const L = rng.pick([3, 4, 5])
+    const members = [
+      [P(0, 0), P(0, h)],
+      [P(0, h), P(L, h)],
+    ] as const
+    const sp = specialJoint(rng, kind, P(L, h), 180, false, 1)
+    const a = jointOf('fest', P(0, 0), axisDir(90), 90, false)
+    const r = withRope ? ropeAt(rng, P(rng.pick([1, 1.5, 2].filter((c) => c <= L - 1.5)), h), -1) : null
+    return { plan: withRope ? 'x-rolle' : 'x', shape: 'winkel', members, joints: [a, sp.joint], special: 1, specials: r ? [1, -1] : [1], rope: r?.joint ?? null, tag: `${sp.tag}${r?.tag ?? ''}`, weight: null, extra: r ? [0, 1] : [2, 3] }
+  }
+  const L = rng.pick([4, 5, 6])
+  const members = [[P(0, 0), P(L, 0)]] as const
+  // inneres Lager mit Kragarm nur ohne Seil über die Rolle (sonst bliebe für das Seil kein Platz)
+  const inner = !withRope && (kind === 'pendel' || kind === 'auflage') && rng.chance(0.35)
+  const x = inner ? L - rng.pick([1, 1.5]) : L
+  const sp = specialJoint(rng, kind, P(x, 0), 180, inner, 1)
+  const a = jointOf('fest', P(0, 0), axisDir(90), 0, false)
+  const r = withRope ? ropeAt(rng, P(rng.pick([1.5, 2, 2.5].filter((c) => c <= x - 1.5)), 0), -1) : null
+  const weight = !r && rng.chance(0.5) ? P(L / 2, 0) : null
+  return {
+    plan: r ? 'x-rolle' : 'x',
+    shape: 'balken',
+    members,
+    joints: [a, sp.joint],
+    special: 1,
+    specials: r ? [1, -1] : [1],
+    rope: r?.joint ?? null,
+    tag: `${sp.tag}${inner ? 'innen' : ''}${r?.tag ?? ''}`,
+    weight,
+    extra: r ? [0, 2] : weight ? [1, 2] : [2, 3],
+  }
+}
+
+// Balken auf drei einwertigen Anschlüssen: links waagrecht, rechts schräg, dazwischen eine Pendelstütze oder ein Seil
+function geo3Drei(rng: Rng, left: 'los' | 'auflage', right: 'losschraeg' | 'schraeg', mid: 'pendel' | 'seil'): Geo3 {
+  const L = rng.pick([4, 5, 6])
+  const members = [[P(0, 0), P(L, 0)]] as const
+  const a = specialJoint(rng, left, P(0, 0), 0, false, -1)
+  const xm = rng.pick(spots(1.5, L - 1.5, []))
+  const m = specialJoint(rng, mid, P(xm, 0), 180, true, rng.chance(0.5) ? 1 : -1)
+  const b = specialJoint(rng, right, P(L, 0), 180, false, 1)
+  const weight = rng.chance(0.4) && Math.abs(xm - L / 2) > 0.9 ? P(L / 2, 0) : null
+  return { plan: 'drei', shape: 'balken', members, joints: [a.joint, m.joint, b.joint], special: 1, specials: [0, 1, 2], rope: null, tag: `${a.tag}${m.tag}${xm}${b.tag}`, weight, extra: [1, 2] }
+}
+
+// Einspannung am Ende eines Balkens, dazu ein Seil über eine Rolle
+function geo3Einspannung(rng: Rng): Geo3 {
+  const L = rng.pick([4, 5, 6])
+  const members = [[P(0, 0), P(L, 0)]] as const
+  const j = jointOf('einspannung', P(L, 0), axisDir(0), 180, false, { wall: 'right' })
+  const r = ropeAt(rng, P(rng.pick([1.5, 2, 2.5, 3].filter((c) => c <= L - 1.5)), 0), -1)
+  return { plan: 'einspannung-rolle', shape: 'balken', members, joints: [j], special: 0, specials: [0, -1], rope: r.joint, tag: `einspannung${r.tag}`, weight: null, extra: [1, 2] }
+}
+
+// schräger Balken mit Gewicht: Festlager am Boden, oben an einer glatten Wand oder auf einer Kante
+function geo3Leiter(rng: Rng, kind: 'wand' | 'kante'): Geo3 {
+  const g = geoSchraeg(rng, kind)
+  return { ...g, plan: 'leiter', specials: [1], weight: null, extra: [0, 1] }
+}
+
+type Plan3 = { readonly weight: number; readonly make: (rng: Rng) => Geo3 }
+
+// Gestalten je Hauptbaustein; jede enthält einen Anschluss dieses Bausteins, manche einen zweiten Baustein
+const PLANS3: Readonly<Record<FreiBlock, readonly Plan3[]>> = {
+  lagerarten: [
+    { weight: 3, make: (rng) => geo3Fest(rng, rng.pick(['losschraeg', 'pendel'] as const), false, rng.chance(0.35)) },
+    { weight: 3, make: (rng) => geo3Fest(rng, rng.pick(['losschraeg', 'pendel'] as const), true, rng.chance(0.3)) },
+    { weight: 2, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'pendel') },
+    { weight: 1, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'seil') },
+    { weight: 1, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'pendel') },
+    { weight: 2, make: geo3Einspannung },
+  ],
+  seilefedern: [
+    { weight: 3, make: (rng) => geo3Fest(rng, 'seil', true, false) },
+    { weight: 2, make: (rng) => geo3Fest(rng, 'feder', true, rng.chance(0.4)) },
+    { weight: 1, make: (rng) => geo3Fest(rng, rng.pick(['seil', 'feder'] as const), false, false) },
+    { weight: 2, make: (rng) => geo3Fest(rng, rng.pick(['losschraeg', 'pendel'] as const), true, rng.chance(0.3)) },
+    { weight: 2, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'seil') },
+    { weight: 1, make: (rng) => geo3Drei(rng, 'los', 'losschraeg', 'seil') },
+    { weight: 1, make: geo3Einspannung },
+    { weight: 1, make: (rng) => geo3Fest(rng, 'schraeg', true, false) },
+  ],
+  kontakt: [
+    { weight: 3, make: (rng) => geo3Leiter(rng, rng.pick(['wand', 'kante'] as const)) },
+    { weight: 2, make: (rng) => geo3Fest(rng, rng.pick(['schraeg', 'auflage'] as const), false, false) },
+    { weight: 2, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'seil') },
+    { weight: 1, make: (rng) => geo3Drei(rng, 'auflage', 'schraeg', 'pendel') },
+    { weight: 2, make: (rng) => geo3Fest(rng, 'schraeg', true, false) },
+  ],
+}
+
+function weighted<X extends { readonly weight: number }>(rng: Rng, xs: readonly X[]): X {
+  let r = rng.next() * xs.reduce((s, x) => s + x.weight, 0)
+  for (const x of xs) {
+    r -= x.weight
+    if (r < 0) return x
+  }
+  return xs[xs.length - 1]
+}
+
+// Bausteine einer Szene der Stufe 3 in der Reihenfolge der Tätigkeit
+function blocksOf(joints: readonly Joint[], specials: readonly number[]): FreiBlock[] {
+  const set = new Set(specials.map((i) => (i < 0 ? BLOCK_OF.rolle : BLOCK_OF[caseOf(joints[i])])))
+  return FREI_BLOCK_IDS.filter((b) => set.has(b))
+}
+
+export function makeScene3(rng: Rng, main: FreiBlock): FreiScene | null {
+  const geo0 = weighted(rng, PLANS3[main]).make(rng)
+  const blocks = blocksOf(geo0.joints, geo0.specials)
+  for (let tries = 0; tries < 25; tries++) {
+    const count = rng.int(geo0.extra[0], geo0.extra[1])
+    // Gewicht des Teils: beim schrägen Balken die erste Last, beim waagrechten in der Mitte (dort sonst keine Last)
+    // keine Last unter einem Seil nach oben: weder am Punkt noch unter der Aufhängung bzw. der Rolle (dort hängt das Gewicht)
+    const ups = [
+      ...geo0.joints.filter((j) => j.inner && (j.kind === 'seil' || (j.kind === 'feder' && unit(j.dir.theta).y > 0))).flatMap((j) => [j.at.x, j.anchor?.x ?? j.at.x]),
+      ...(geo0.rope?.anchor ? [geo0.rope.anchor.x] : []),
+    ]
+    const own: PLoad[] = geo0.weight ? [{ kind: 'force', name: 'G', at: geo0.weight, magnitude: rng.pick([2, 3, 4]), dir: axisDir(270) }] : []
+    const built0 = buildLoads(rng, geo0, geo0.plan === 'leiter' ? count + 1 : count, { first: geo0.plan === 'leiter' ? 'G' : undefined, busy: geo0.weight ? [geo0.weight] : [], ups })
+    if (!built0) continue
+    const withOwn: Built = { loads: [...own, ...built0.loads], codes: [...(own.length > 0 ? ['G'] : []), ...built0.codes] }
+    const flip = rng.chance(0.5)
+    const { geo, built } = flip ? mirrorGeo(geo0, withOwn) : { geo: geo0, built: withOwn }
+    // Namen von links nach rechts (bei gleichem x von unten nach oben), das Seil über die Rolle bekommt den nächsten Buchstaben
+    const order = geo.joints.map((j, i) => ({ j, i })).sort((p, q) => p.j.at.x - q.j.at.x || p.j.at.y - q.j.at.y)
+    const names = ['A', 'B', 'C', 'D']
+    const joints = geo.joints.map((j, i) => ({ ...j, name: names[order.findIndex((o) => o.i === i)] }))
+    const rope = geo.rope ? { ...geo.rope, name: names[joints.length] } : null
+    const loads = nameLoads(built.loads)
+    if (!validModel(geo.members, joints, loads)) continue
+    // der falsche Pfeil: meist an einem besonderen Anschluss, manchmal am Festlager (Moment)
+    const at = (i: number) => (i < 0 ? rope! : joints[i])
+    const cands = [...geo0.specials.map(at).flatMap((j) => singleSlips(j).map((slip) => ({ j, slip, weight: 3 }))), ...joints.filter((_, i) => !geo0.specials.includes(i)).flatMap((j) => singleSlips(j).map((slip) => ({ j, slip, weight: 1 })))]
+    if (cands.length === 0) continue
+    const pick = weighted(rng, cands)
+    const sorted = [...joints].sort((p, q) => p.name.localeCompare(q.name))
+    const special = pick.j
+    const caseKind = caseOf(special)
+    const form = `tm-frei|3|${blocks.join('+')}|${geo0.plan}|${geo.tag}|${geo.shape}|${flip ? 's' : 'n'}|${[...built.codes].sort().join(',')}|${caseKind}:${pick.slip.variant.rule}`
+    return { shape: geo.shape, members: geo.members, joints: sorted, rope, special, loads, caseKind, blocks, slip: pick.slip, form }
   }
   return null
 }
 
 // ---------------------------------------------------------------- Bilder der Szene
 
-const pointsOf = (scene: FreiScene) => [...scene.joints, ...(scene.special.kind === 'rolle' ? [scene.special] : [])].map((j) => ({ at: j.at, name: j.name }))
+const pointsOf = (scene: FreiScene) => allOf(scene).map((j) => ({ at: j.at, name: j.name }))
 
 // Aufgabe: Tragwerk mit Lagern und Lasten, ohne Maßketten
 export function sceneFigure(scene: FreiScene): PlanarFigure {
@@ -414,9 +610,9 @@ export function freeBodyFigure(scene: FreiScene, opts: { change?: Change; drop?:
   const loads: PlanarLoad[] = []
   scene.loads.forEach((l, i) => {
     if (i === opts.drop) return
-    if (l.kind === 'rope') {
+    if (l.kind === 'rope' && scene.rope) {
       // das Seil über die Rolle ist durchgeschnitten: G als Last in Seilrichtung (oder wie im falschen Bild)
-      const rope = scene.special
+      const rope = scene.rope
       if (kept(rope)) loads.push(figLoad(l, false))
       for (const a of arrowsOf(rope)) if (a.kind === 'force') loads.push({ kind: 'force', at: a.at, theta: a.theta, label: a.label, angle: a.given ? { ref: a.given.ref, deg: a.given.deg } : null })
       return
@@ -466,10 +662,17 @@ export function detailFigure(j: Joint, arrows: readonly FArrow[], keep: boolean)
 
 // ---------------------------------------------------------------- Texte
 
+// Art des Anschlusses aus ihm selbst (Fläche, Neigung), wie die Fälle der Bausteine
+function caseOf(j: Joint): CaseKind {
+  if (j.kind === 'los') return j.tilt > 0 ? 'losschraeg' : 'los'
+  if (j.kind === 'kontakt') return j.surface === 'slope' ? 'schraeg' : j.surface === 'wall' ? 'wand' : 'auflage'
+  return j.kind
+}
+
 // Bezeichnung des Anschlusses mit Artikel (Nominativ) und Ort
-function whatOf(j: Joint, scene: FreiScene): string {
+function whatOf(j: Joint): string {
   const at = `in $${j.name}$`
-  switch (scene.special === j ? scene.caseKind : j.kind) {
+  switch (caseOf(j)) {
     case 'fest':
       return `das Festlager ${at}`
     case 'los':
@@ -492,8 +695,6 @@ function whatOf(j: Joint, scene: FreiScene): string {
       return `die glatte schräge Fläche ${at}`
     case 'wand':
       return `die glatte Wand ${at}`
-    case 'kontakt':
-      return `die glatte Fläche ${at}`
     case 'kante':
     default:
       return `die Kante ${at}`
@@ -614,17 +815,18 @@ const CARD_ROLLE = 'tm-rolle'
 
 const cardsOf = (j: Joint) => (j.kind === 'kontakt' || j.kind === 'kante' ? [CARD_GLATT] : j.kind === 'rolle' ? [CARD_ROLLE] : [CARD_WERT])
 
-function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number): GuidedStep {
+// shown (Stufe 3): der Fehler, den das Freikörperbild davor gezeigt hat; er steht sicher unter den falschen Bildern
+function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number, shown?: Variant): GuidedStep {
   const j = scene.special
   const right = correctArrows(j)
   const cands: Cand[] = wrongVariants(j).map((v) => ({ content: describe(v.arrows, v.keep ?? false), figure: detailFigure(j, v.arrows, v.keep ?? false), rule: v.rule, key: jointKey(j, v.arrows, v.keep ?? false) }))
-  const wrongs = pickWrongs(rng, cands)
-  const what = whatOf(j, scene)
+  const wrongs = shown ? pickWrongs(rng, cands, cands.filter((c) => c.key === jointKey(j, shown.arrows, false))) : pickWrongs(rng, cands)
+  const what = whatOf(j)
   const choices = rng.shuffle([choice('richtig', describe(right, false), true, detailFigure(j, right, false)), ...wrongs.map((w, i) => choice(`falsch-${i}`, w.content, false, w.figure, w.rule))])
   const rope = j.kind === 'rolle'
   return {
     id: 'kraefte',
-    title: `Freischneiden in $${j.name}$`,
+    title: shown ? `Richtig freischneiden in $${j.name}$` : `Freischneiden in $${j.name}$`,
     question: rope ? `Welche Kraft übt ${what} auf den ${partName(scene)} aus?` : `Welche Kräfte überträgt ${what} auf den ${partName(scene)}?`,
     choices,
     hint: HINT[block],
@@ -636,6 +838,82 @@ function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number)
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+// ---------------------------------------------------------------- Stufe 3: „Welcher Pfeil ist falsch?“ (Schritt 2b-1)
+
+const CARD_PRUEFEN = 'tm-pruefen'
+
+// Warum ein richtiger Pfeil stimmt (wer ihn für falsch hält): nur über diesen Pfeil, ohne den falschen zu verraten
+function rightWhy(scene: FreiScene, label: string): Explanation {
+  const part = partName(scene)
+  const say = (detailed: string, short: string): Explanation => ({ detailed: `$${label}$ stimmt. ${detailed}`, short: `$${label}$ stimmt: ${short}` })
+  for (const j of allOf(scene)) {
+    const a = correctArrows(j).find((x) => x.label === label)
+    if (!a) continue
+    switch (j.kind) {
+      case 'fest':
+      case 'einspannung':
+        if (a.kind === 'moment') return say(`Die Einspannung in $${j.name}$ verhindert auch das Drehen, darum überträgt sie ein Moment.`, 'Die Einspannung hält auch gegen Drehen.')
+        return say(
+          `${j.kind === 'fest' ? 'Ein Festlager' : 'Eine Einspannung'} verhindert das Verschieben in jede Richtung, also auch ${a.theta === 0 ? 'waagrecht, selbst wenn keine waagrechte Last angreift' : 'senkrecht'}. Darum gehört $${label}$ in $${j.name}$ ins Bild.`,
+          'Es hält in jede Richtung.',
+        )
+      case 'los':
+        return say(`Ein Loslager überträgt eine Kraft senkrecht zu seiner Gleitfläche.${j.tilt > 0 ? ' Die Gleitfläche ist geneigt, also auch die Kraft.' : ''}`, 'senkrecht zur Gleitfläche.')
+      case 'pendel':
+        return say(`Eine Pendelstütze überträgt eine Kraft längs der Linie durch ihre beiden Gelenke. Man setzt sie als Zug an, vom ${part} weg; ob sie drückt, zeigt erst das Vorzeichen.`, 'längs der Stütze, als Zug angesetzt.')
+      case 'seil':
+        return say(`Ein Seil zieht, und zwar längs des Seils, vom ${part} weg zur Aufhängung.`, 'Ein Seil zieht, längs des Seils.')
+      case 'feder':
+        return say('Eine Feder überträgt eine Kraft längs ihrer Achse; man setzt sie wie eine Pendelstütze als Zug an.', 'längs der Feder, als Zug angesetzt.')
+      case 'kontakt':
+        return say(
+          j.surface === 'wall'
+            ? `Die glatte Wand drückt senkrecht zu ihrer Fläche gegen den ${part}, also waagrecht.`
+            : j.surface === 'slope'
+              ? `Die glatte schräge Fläche drückt senkrecht zu sich selbst gegen den ${part}.`
+              : `Die glatte Auflage drückt senkrecht zu ihrer Fläche gegen den ${part}, also nach oben.`,
+          'senkrecht zur Fläche, drückend.',
+        )
+      case 'kante':
+        return say(`Auf einer Kante ist der ${part} selbst die Berührfläche: Die Kraft steht senkrecht zum ${part} und drückt gegen ihn.`, 'senkrecht zum Balken, drückend.')
+      case 'rolle':
+        return say(`Hinter der festen Rolle zieht das Seil mit $G$ am ${part}, in Richtung des Seils zur Rolle hin.`, 'in Seilrichtung zur Rolle hin.')
+    }
+  }
+  if (label === 'G') return say(`Das ist das Gewicht des ${part}s. Es greift in der Mitte an und zeigt senkrecht nach unten.`, 'das Gewicht, senkrecht nach unten.')
+  return say('Das ist eine gegebene Last. Lasten bleiben im Freikörperbild genau so, wie sie gegeben sind.', 'eine gegebene Last.')
+}
+
+// Freikörperbild mit genau einem falschen Pfeil am besonderen Anschluss; Antworten sind alle Pfeile des Bilds (zum Antippen im
+// Bild oder als Knopf), in der Reihenfolge des Bilds: erst die Lagerkräfte von A an, dann die Lasten
+function arrowStep(scene: FreiScene, slip: Slip): GuidedStep {
+  const j = scene.special
+  const figure = freeBodyFigure(scene, { change: { joint: j, variant: slip.variant } })
+  const loadLabels = figure.loads.map((l) => l.label).sort((p, q) => p.localeCompare(q, 'de', { numeric: true }))
+  const labels = [...(figure.reactions ?? []).map((r) => r.label), ...loadLabels]
+  const wrong = slip.arrow.label
+  const choices: Choice[] = labels.map((label, i) =>
+    label === wrong
+      ? { id: `pfeil-${i}`, content: `$${label}$`, correct: true, arrow: label }
+      : { id: `pfeil-${i}`, content: `$${label}$`, correct: false, arrow: label, whyWrong: rightWhy(scene, label) },
+  )
+  const rule = mechErrorRule(slip.variant.rule)
+  return {
+    id: 'pfeil',
+    title: 'Freikörperbild prüfen',
+    question: 'Welcher Pfeil ist falsch?',
+    choices,
+    statics: figure,
+    hint: 'Vergleiche mit dem Bild der Aufgabe, Anschluss für Anschluss: Was überträgt er auf das Teil, und in welche Richtung? Lasten bleiben, wie sie gegeben sind.',
+    explanation: {
+      detailed: `Falsch ist $${wrong}$ in $${j.name}$: ${rule.name}. ${ruleText(j, scene)}`,
+      short: `Falsch: $${wrong}$ in $${j.name}$ (${rule.name}).`,
+    },
+    established: [T`\text{falsch: } ${wrong}\ \text{in } ${j.name}`],
+    cards: [CARD_PRUEFEN, ...cardsOf(j)],
+  }
+}
+
 // Falsche Wertigkeit: ein eigener Fehler, dessen Text erklärt, wie man zählt, ohne die Zahl zu verraten
 const VALENCE_RULE = 'tm-frei-wertigkeit'
 const VALENCE_WORD = ['', 'einwertig', 'zweiwertig', 'dreiwertig']
@@ -643,7 +921,7 @@ const VALENCE_WORD = ['', 'einwertig', 'zweiwertig', 'dreiwertig']
 function valenceStep(rng: Rng, scene: FreiScene): GuidedStep {
   const j = scene.special
   const v = valence(j.kind)
-  const what = whatOf(j, scene)
+  const what = whatOf(j)
   const choices: Choice[] = rng.shuffle(
     [1, 2, 3].map((k) =>
       k === v
@@ -665,7 +943,7 @@ function valenceStep(rng: Rng, scene: FreiScene): GuidedStep {
 }
 
 function sceneKey(scene: FreiScene, change?: Change, drop?: number, keepAll = false): string {
-  const joints = [...scene.joints, ...(scene.special.kind === 'rolle' ? [scene.special] : [])].map((j) =>
+  const joints = allOf(scene).map((j) =>
     change && change.joint === j ? jointKey(j, change.variant.arrows, change.variant.keep ?? false) : jointKey(j, correctArrows(j), false),
   )
   return `${joints.join(';')}|${drop ?? '-'}|${keepAll ? 'K' : ''}`
@@ -674,7 +952,7 @@ function sceneKey(scene: FreiScene, change?: Change, drop?: number, keepAll = fa
 // Was ein ganzes Freikörperbild zeigt, für alle Antworten gleich neutral beschrieben (Vorlesehilfen): Pfeile je Punkt,
 // Lasten, Lager noch da
 function describeWhole(scene: FreiScene, opts: { change?: Change; drop?: number; keepAll?: boolean }): string {
-  const all = [...scene.joints, ...(scene.special.kind === 'rolle' ? [scene.special] : [])]
+  const all = allOf(scene)
   const at = all.map((j) => {
     const v = opts.change && opts.change.joint === j ? opts.change.variant : null
     return `in $${j.name}$ ${describe(v ? v.arrows : correctArrows(j), v?.keep ?? false)}`
@@ -685,7 +963,7 @@ function describeWhole(scene: FreiScene, opts: { change?: Change; drop?: number;
 }
 
 function wholeStep(rng: Rng, scene: FreiScene): GuidedStep {
-  const all = [...scene.joints, ...(scene.special.kind === 'rolle' ? [scene.special] : [])]
+  const all = allOf(scene)
   const variantCands = (j: Joint): Cand[] =>
     wrongVariants(j)
       .filter((v) => !v.keep)
@@ -732,23 +1010,32 @@ export type FreiTask = GuidedTaskBase & {
 
 // Lager in Worten (Hinweis unter der Aufgabe), ohne Artikel: „Festlager in $A$, Pendelstütze in $B$.“
 function noteOf(scene: FreiScene): string {
-  const parts = scene.joints.map((j) => whatOf(j, scene).replace(/^(das|die|der) /, ''))
-  const rope = scene.special.kind === 'rolle' ? [`in $${scene.special.name}$ ein Seil über eine feste Rolle mit dem Gewicht $G$`] : []
+  // ohne Artikel; „schräges Loslager“ dann stark gebeugt
+  const parts = scene.joints.map((j) => whatOf(j).replace(/^das schräge /, 'schräges ').replace(/^(das|die|der) /, ''))
+  const rope = scene.rope ? [`in $${scene.rope.name}$ ein Seil über eine feste Rolle mit dem Gewicht $G$`] : []
   const all = [...parts, ...rope]
+  // Gewicht des Teils (eine Kraft G, nicht das Gewicht am Seil über die Rolle)
+  const weight = scene.loads.some((l) => l.kind === 'force' && l.name === 'G') ? ` Der ${partName(scene)} hat das Gewicht $G$.` : ''
   const glatt = scene.joints.some((j) => j.kind === 'kontakt' || j.kind === 'kante') ? ' Die Flächen sind glatt (ohne Reibung).' : ''
-  return `${capital(all.join(', '))}.${glatt}`
+  return `${capital(all.join(', '))}.${weight}${glatt}`
 }
 
 function assemble(ref: TaskRef, block: FreiBlock, scene: FreiScene, rng: Rng): FreiTask {
   const j = scene.special
-  const steps: GuidedStep[] = [detailStep(rng, scene, block, ref.level)]
-  if (ref.level === 1 && j.kind !== 'rolle') steps.push(valenceStep(rng, scene))
-  if (ref.level >= 2) steps.push(wholeStep(rng, scene))
-  const all = [...scene.joints, ...(j.kind === 'rolle' ? [j] : [])]
-  const list = all.map((x) => `${arrowsPhrase(x)} in $${x.name}$`)
+  const steps: GuidedStep[] = []
+  if (ref.level === 3 && scene.slip) {
+    // erst den falschen Pfeil finden, dann den Anschluss richtig freischneiden (der gezeigte Fehler ist eine der Antworten)
+    steps.push(arrowStep(scene, scene.slip), detailStep(rng, scene, BLOCK_OF[caseOf(j)], ref.level, scene.slip.variant))
+  } else {
+    steps.push(detailStep(rng, scene, block, ref.level))
+    if (ref.level === 1 && j.kind !== 'rolle') steps.push(valenceStep(rng, scene))
+    if (ref.level >= 2) steps.push(wholeStep(rng, scene))
+  }
+  const list = allOf(scene).map((x) => `${arrowsPhrase(x)} in $${x.name}$`)
+  const part = partName(scene)
   return {
     ref,
-    instruction: ref.level === 1 ? `Schneide den ${partName(scene)} in $${j.name}$ frei` : `Schneide den ${partName(scene)} frei`,
+    instruction: ref.level === 1 ? `Schneide den ${part} in $${j.name}$ frei` : ref.level === 3 ? `Prüfe das Freikörperbild des ${part}s` : `Schneide den ${part} frei`,
     note: noteOf(scene),
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
@@ -757,7 +1044,7 @@ function assemble(ref: TaskRef, block: FreiBlock, scene: FreiScene, rng: Rng): F
     statics: sceneFigure(scene),
     resultStatics: freeBodyFigure(scene, { release: true }),
     scene,
-    blocks: [block],
+    blocks: scene.blocks,
     form: scene.form,
   }
 }
@@ -777,10 +1064,10 @@ export function buildFreiTask(ref: TaskRef): FreiTask {
   const s = seedBlock(ref.seed)?.s ?? ref.seed
   for (let g = 0; g < 60; g++) {
     const rng = createRng(`tm-frei:${ref.level}:${block}:${s}:${g}`)
-    const scene = makeScene(rng, block, ref.level)
+    const scene = ref.level === 3 ? makeScene3(rng, block) : makeScene(rng, block, ref.level)
     if (!scene) continue
     const task = assemble(ref, block, scene, rng)
-    if (task.steps.some((st) => st.choices.length < 3)) continue
+    if (task.steps.some((st) => st.choices.length < (st.id === 'pfeil' ? 4 : 3))) continue
     if (cache.size > 200) cache.clear()
     cache.set(k, task)
     return task
@@ -788,5 +1075,5 @@ export function buildFreiTask(ref: TaskRef): FreiTask {
   throw new Error(`Keine Aufgabe zum Freischneiden für ${k}`)
 }
 
-export const freiTaskBlocks = (ref: TaskRef): readonly FreiBlock[] => [freiTaskBlock(ref)]
-
+// Bausteine einer Aufgabe: Stufen 1 und 2 genau der Baustein der Nummer, Stufe 3 auch ein zweiter (die Aufgabe muss gebaut werden)
+export const freiTaskBlocks = (ref: TaskRef): readonly FreiBlock[] => (ref.level === 3 ? buildFreiTask(ref).blocks : [freiTaskBlock(ref)])

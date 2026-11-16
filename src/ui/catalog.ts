@@ -601,7 +601,13 @@ const freiLevels: LevelPreview[] = [
     title: 'Grundlagen – ein Teil mit zwei Lagern und Lasten: erst das besondere Lager, dann das richtige Freikörperbild unter vier',
     examples: [String.raw`F_{Ax},\ F_{Ay},\ S`, String.raw`F_{Ax},\ F_{Ay},\ M_A`],
   },
-  { level: 3, available: false, name: 'Kombiniert', title: 'Kombiniert – Seil über Rolle, Berührung, Gewicht und schräges Lager zusammen; welcher Pfeil ist falsch? (kommt noch)', examples: [] },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Seil über Rolle, glatte Berührung, Gewicht und schräges Lager zusammen: Welcher Pfeil im Freikörperbild ist falsch? Dann richtig freischneiden',
+    examples: [String.raw`F_{Ax},\ F_{Ay},\ F_B,\ G`, String.raw`F_A,\ S,\ F_C`],
+  },
   { level: 4, available: false, name: 'Klausur', title: 'Klausur – zwei Teile mit Gelenk, gegengleiche Kräfte im Gelenk (kommt noch)', examples: [] },
   { level: 5, available: false, name: 'Profi', title: 'Profi – drei Teile, Walzen aufeinander, Leiter mit Seil (kommt noch)', examples: [] },
 ]

@@ -201,8 +201,9 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 }
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
-// zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Gelenke und mehrere
-// Teile (Stufen 4 und 5) und „Vom echten Ding zum Modell“ kommen mit den Schritten 2c und 2d.
+// zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Stufe 3 (Schritt 2b-1)
+// kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Gelenke und mehrere Teile (Stufen 4 und 5)
+// und „Vom echten Ding zum Modell“ kommen mit den Schritten 2c und 2d.
 export const FREI_BLOCKS: readonly Block[] = [
   { id: 'lagerarten', title: 'Lager', note: 'Festlager, Loslager auch schräg, Einspannung, Pendelstütze; Wertigkeit', group: 'tm-schnitt' },
   { id: 'seilefedern', title: 'Seile, Rollen und Federn', note: 'Seil nur auf Zug, Seil über eine feste Rolle, Feder', group: 'tm-schnitt' },
@@ -210,11 +211,12 @@ export const FREI_BLOCKS: readonly Block[] = [
 ]
 
 const FREI_SINGLE = ['lagerarten', 'seilefedern', 'kontakt']
+const FREI_PAIRS = ['lagerarten+seilefedern', 'lagerarten+kontakt', 'seilefedern+kontakt']
 
 export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: FREI_SINGLE,
   2: FREI_SINGLE,
-  3: [],
+  3: [...FREI_SINGLE, ...FREI_PAIRS],
   4: [],
   5: [],
 }

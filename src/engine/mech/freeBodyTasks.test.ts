@@ -11,11 +11,12 @@ import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
 import type { PlanarFigure, PlanarReaction } from './planarFigure.ts'
 
-// Freischneiden (M11 Schritt 2a): Gegenprobe der Freikörperbilder aus der Lagertabelle (docs/MECHANIK.md) und der Lage im
-// Bild, Gleichgewicht mit eigener Rechnung (Seil zieht, glatte Berührung drückt, statisch bestimmt), falsche Bilder nie
-// gleichwertig, Bild passt zur Aufgabe, jeder Fehler kommt vor und steht auf einer Karte, Abwechslung je Stufe und Baustein.
+// Freischneiden (M11 Schritt 2a, Stufe 3 seit Schritt 2b-1): Gegenprobe der Freikörperbilder aus der Lagertabelle
+// (docs/MECHANIK.md) und der Lage im Bild, Gleichgewicht mit eigener Rechnung (Seil zieht, glatte Berührung drückt, statisch
+// bestimmt), falsche Bilder nie gleichwertig, Bild passt zur Aufgabe, „Welcher Pfeil ist falsch?“ mit genau einem falschen
+// Pfeil, jeder Fehler kommt vor und steht auf einer Karte, Abwechslung je Stufe und Baustein.
 
-const LEVELS: readonly Level[] = [1, 2]
+const LEVELS: readonly Level[] = [1, 2, 3]
 const task = (block: FreiBlock, level: Level, s: number) => buildFreiTask({ level, seed: blockSeed(block, s) })
 const SAMPLE: FreiTask[] = LEVELS.flatMap((level) => FREI_BLOCK_IDS.flatMap((block) => Array.from({ length: 80 }, (_, i) => task(block, level, i + 1))))
 
@@ -192,10 +193,12 @@ describe('Freischneiden: Freikörperbilder nach der Lagertabelle', () => {
           ] as const)
             if (same(p, sup.at)) expect((q.x - p.x) * n.x + (q.y - p.y) * n.y, id).toBeGreaterThan(-1e-9)
       }
-      // Namen von links nach rechts
+      // Namen von links nach rechts, das Seil über die Rolle bekommt den nächsten Buchstaben
       const names = [...t.scene.joints].sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y).map((j) => j.name)
-      expect(names).toEqual(['A', 'B'].slice(0, names.length))
-      for (const p of t.statics.points) expect(t.scene.joints.some((j) => j.name === p.name && same(j.at, p.at)) || p.name === 'C').toBe(true)
+      expect(names).toEqual(['A', 'B', 'C'].slice(0, names.length))
+      const ropeName = 'ABCD'[names.length]
+      expect(t.scene.rope?.name ?? ropeName).toBe(ropeName)
+      for (const p of t.statics.points) expect(t.scene.joints.some((j) => j.name === p.name && same(j.at, p.at)) || (p.name === ropeName && t.scene.rope !== null)).toBe(true)
       // ohne Maßketten, die Antworten ohne Achsenkreuz
       expect(t.statics.dimsX).toEqual([])
       for (const st of t.steps) for (const c of st.choices) if (c.statics) expect(c.statics.kind === 'planar' && c.statics.compact).toBe(true)
@@ -204,16 +207,17 @@ describe('Freischneiden: Freikörperbilder nach der Lagertabelle', () => {
 })
 
 describe('Freischneiden: Schritte und falsche Bilder', () => {
-  it('Schritte je Stufe: Stufe 1 Kräfte und Wertigkeit, Stufe 2 Kräfte und ganzes Freikörperbild', () => {
+  it('Schritte je Stufe: Stufe 1 Kräfte und Wertigkeit, Stufe 2 Kräfte und ganzes Freikörperbild, Stufe 3 falscher Pfeil und Kräfte', () => {
     for (const t of SAMPLE) {
       const ids = t.steps.map((s) => s.id)
       if (t.ref.level === 1) expect(ids).toEqual(t.scene.special.kind === 'rolle' ? ['kraefte'] : ['kraefte', 'wertigkeit'])
-      else expect(ids).toEqual(['kraefte', 'bild'])
+      else if (t.ref.level === 2) expect(ids).toEqual(['kraefte', 'bild'])
+      else expect(ids).toEqual(['pfeil', 'kraefte'])
       for (const st of t.steps) {
         expect(st.choices.filter((c) => c.correct)).toHaveLength(1)
         expect(st.choices.length).toBeGreaterThanOrEqual(st.id === 'wertigkeit' ? 3 : 4)
         expect(new Set(st.choices.map((c) => c.content)).size).toBe(st.choices.length)
-        expect(st.question).toContain(st.id === 'bild' ? 'Freikörperbild' : `$${t.scene.special.name}$`)
+        expect(st.question).toContain(st.id === 'bild' ? 'Freikörperbild' : st.id === 'pfeil' ? 'Pfeil' : `$${t.scene.special.name}$`)
         for (const text of [st.question, st.hint, st.explanation.detailed, st.explanation.short, ...st.choices.map((c) => c.content)]) expect(text).not.toMatch(/undefined|NaN|\[object/)
       }
     }
@@ -269,7 +273,7 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
-        for (const c of st.choices.filter((x) => !x.correct)) {
+        for (const c of st.choices.filter((x) => !x.correct && st.id !== 'pfeil')) {
           expect(c.errorRuleId, formatTaskNumber(t.ref)).toMatch(/^tm-frei-/)
           const rule = own.find((r) => r.id === c.errorRuleId)
           expect(rule).toBeDefined()
@@ -290,6 +294,7 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
       'tm-freischneiden': (t) => t.steps.some((s) => s.id === 'bild'),
       'tm-wertigkeit': (t) => t.steps.some((s) => s.id === 'wertigkeit'),
       'tm-glatt': (t) => t.scene.special.kind === 'kontakt' || t.scene.special.kind === 'kante',
+      'tm-pruefen': (t) => t.steps.some((s) => s.id === 'pfeil'),
     }
     for (const [id, check] of Object.entries(shows)) {
       const card = MECH_CARD_LIST.find((c) => c.id === id)!
@@ -300,6 +305,115 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
         expect(check(built), `${id} ${e.mech.block}.${e.mech.level}-${e.mech.seed}`).toBe(true)
       }
     }
+  })
+})
+
+// ---------------------------------------------------------------- Stufe 3: „Welcher Pfeil ist falsch?“ (Schritt 2b-1)
+
+// Ist ein Pfeil im Bild an einem Lager so, wie die Tabelle es sagt (Name, Wirkungslinie bzw. Richtung)?
+function fitsTable(r: PlanarReaction, e: Expect): boolean {
+  if (r.kind === 'm') return e.moment === r.label
+  return e.forces.some((f) => {
+    if (f.label !== r.label) return false
+    const gap = angleGap(thetaOf(r), f.theta)
+    return e.oneSided ? gap < 0.01 : Math.min(gap, 180 - gap) < 0.01
+  })
+}
+
+describe('Freischneiden Stufe 3: Welcher Pfeil ist falsch?', () => {
+  const S3 = SAMPLE.filter((t) => t.ref.level === 3)
+
+  it('im Bild zum Prüfen ist genau ein Pfeil anders als nach der Tabelle, und genau er ist die richtige Antwort', () => {
+    for (const t of S3) {
+      const id = formatTaskNumber(t.ref)
+      const step = t.steps.find((s) => s.id === 'pfeil')!
+      const fig = step.statics as PlanarFigure
+      const right = step.choices.find((c) => c.correct)!
+      const bad: string[] = []
+      // Lagerkräfte an jedem Lager gegen die Tabelle; keine Lager mehr im Bild
+      expect(fig.supports, id).toEqual([])
+      for (const j of t.scene.joints) {
+        const e = expected(j, t.statics)
+        const rs = (fig.reactions ?? []).filter((r) => same(r.at, j.at))
+        for (const r of rs) if (!fitsTable(r, e)) bad.push(r.label)
+        // ersetzt oder dazugekommen: Die übrigen Größen des Lagers sind alle da
+        const fits = rs.filter((r) => fitsTable(r, e)).length
+        expect(fits, `${id} ${j.name}`).toBeGreaterThanOrEqual(e.forces.length + (e.moment ? 1 : 0) - (rs.length - fits))
+      }
+      // Seil über die Rolle: G zieht zur Rolle hin (Lage der Rolle im Bild der Aufgabe)
+      const rope = t.statics.loads.find((l) => l.kind === 'rope')
+      if (rope && rope.kind === 'rope') {
+        const g = fig.loads.filter((l) => l.kind === 'force' && same(l.at, rope.at))
+        expect(g, id).toHaveLength(1)
+        if (g[0].kind === 'force' && angleGap(g[0].theta, deg(rope.pulley.x - rope.at.x, rope.pulley.y - rope.at.y)) > 0.01) bad.push(g[0].label)
+      }
+      // alle anderen Lasten genau wie gegeben
+      const others = (f: PlanarFigure) => loadsKey({ ...f, loads: f.loads.filter((l) => !rope || l.kind !== 'force' || !same(l.at, rope.at)) })
+      expect(others(fig), id).toBe(others({ ...t.resultStatics }))
+      expect(bad, id).toEqual([right.arrow])
+    }
+  })
+
+  it('Antworten: jeder Pfeil des Bilds genau einmal; falsche Wahl erklärt, warum dieser Pfeil stimmt, ohne den falschen zu nennen', () => {
+    for (const t of S3) {
+      const id = formatTaskNumber(t.ref)
+      const step = t.steps.find((s) => s.id === 'pfeil')!
+      const fig = step.statics as PlanarFigure
+      const labels = [...(fig.reactions ?? []).map((r) => r.label), ...fig.loads.map((l) => l.label)]
+      expect(new Set(labels).size, id).toBe(labels.length)
+      expect(step.choices.map((c) => c.arrow).sort()).toEqual([...labels].sort())
+      for (const c of step.choices) expect(c.content).toBe(`$${c.arrow}$`)
+      const wrong = step.choices.find((c) => c.correct)!.arrow!
+      for (const c of step.choices.filter((x) => !x.correct)) {
+        expect(c.errorRuleId, id).toBeUndefined()
+        expect(c.whyWrong!.detailed.startsWith(`$${c.arrow}$ stimmt.`), id).toBe(true)
+        expect(c.whyWrong!.detailed, id).not.toContain(`$${wrong}$`)
+        for (const text of [c.whyWrong!.detailed, c.whyWrong!.short]) expect(text).not.toMatch(/undefined|NaN|\[object/)
+      }
+      // die Erklärung nennt den falschen Pfeil und den Fehler
+      expect(step.explanation.detailed).toContain(`$${wrong}$`)
+      expect(step.explanation.detailed).toContain(MECH_ERROR_RULES.find((r) => step.explanation.detailed.includes(r.name))?.name ?? '§')
+    }
+  })
+
+  it('danach richtig freischneiden: am Anschluss mit dem falschen Pfeil, der gezeigte Fehler ist eine der falschen Antworten', () => {
+    for (const t of S3) {
+      const id = formatTaskNumber(t.ref)
+      const shown = t.steps.find((s) => s.id === 'pfeil')!.statics as PlanarFigure
+      const detail = t.steps.find((s) => s.id === 'kraefte')!
+      const j = t.scene.special
+      if (j.kind === 'rolle') {
+        const g = (f: PlanarFigure) => f.loads.filter((l) => l.kind === 'force' && same(l.at, j.at)).map((l) => (l.kind === 'force' ? Math.round(l.theta) : 0))
+        expect(detail.choices.filter((c) => !c.correct).some((c) => g(c.statics as PlanarFigure).join() === g(shown).join()), id).toBe(true)
+        continue
+      }
+      const e = expected(j, t.statics)
+      const key = (f: PlanarFigure) => meaning(f, j.at, e.oneSided)
+      expect(detail.choices.filter((c) => !c.correct).some((c) => key(c.statics as PlanarFigure) === key(shown)), id).toBe(true)
+      expect(key(shown), id).not.toBe(key(t.resultStatics))
+    }
+  })
+
+  it('Bausteine passen zur Szene; jeder typische Fehler mit einem falschen Pfeil kommt vor', () => {
+    const rules = new Set<string>()
+    for (const t of S3) {
+      const id = formatTaskNumber(t.ref)
+      const kinds = new Set([...t.scene.joints.map((j) => (j.kind === 'los' && j.tilt > 0 ? 'losschraeg' : j.kind)), ...(t.scene.rope ? ['rolle'] : [])])
+      const has: Record<string, boolean> = {
+        lagerarten: ['losschraeg', 'pendel', 'einspannung', 'los'].some((k) => kinds.has(k)),
+        seilefedern: ['seil', 'feder', 'rolle'].some((k) => kinds.has(k)),
+        kontakt: ['kontakt', 'kante'].some((k) => kinds.has(k)),
+      }
+      for (const b of t.blocks) expect(has[b], `${id} ${b}`).toBe(true)
+      const main = freiTaskBlocks({ level: 3, seed: t.ref.seed })
+      expect(main).toEqual(t.blocks)
+      expect(t.blocks.length).toBeLessThanOrEqual(2)
+      const step = t.steps.find((s) => s.id === 'pfeil')!
+      const rule = MECH_ERROR_RULES.find((r) => step.explanation.short.includes(`(${r.name})`))
+      expect(rule, id).toBeDefined()
+      rules.add(rule!.id)
+    }
+    expect([...rules].sort()).toEqual(['tm-frei-ecke', 'tm-frei-eigene', 'tm-frei-moment', 'tm-frei-richtung', 'tm-frei-rolle', 'tm-frei-seil-druck'])
   })
 })
 
@@ -316,16 +430,23 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
 
   it('neue Nummer: nur angekreuzte Bausteine, nur spielbare Stufen im Katalog', () => {
     for (const level of LEVELS) {
-      expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS])
-      for (const chosen of [['kontakt'], ['lagerarten', 'seilefedern']]) {
+      if (level < 3) expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS])
+      for (const chosen of [['kontakt'], ['lagerarten'], ['seilefedern'], ['lagerarten', 'seilefedern'], ['seilefedern', 'kontakt']]) {
         const parts = new Set<string>(chosen)
         for (let i = 0; i < 30; i++) {
           const seed = nextFreiSeed(level, parts)
-          expect(chosen).toContain(freiTaskBlocks({ level, seed })[0])
+          for (const b of freiTaskBlocks({ level, seed })) expect(chosen, `${level}: ${formatTaskNumber({ level, seed })}`).toContain(b)
         }
       }
     }
-    expect(FREI_PLAYABLE_COMBOS[3]).toEqual([])
+    expect(FREI_PLAYABLE_COMBOS[4]).toEqual([])
+  })
+
+  it('Stufe 3: die Mengen der Bausteine im Katalog sind genau die, die vorkommen; jeder Baustein auch allein', () => {
+    const seen = new Set<string>()
+    for (const block of FREI_BLOCK_IDS) for (let i = 1; i <= 150; i++) seen.add(task(block, 3, i).blocks.join('+'))
+    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[3]].sort())
+    for (const b of FREI_BLOCK_IDS) expect(seen.has(b), b).toBe(true)
   })
 
   // Kennzahlen aus docs/PLAN-M2b.md: unter 200 Aufgaben mindestens 100 Formen, keine öfter als 3 von 100

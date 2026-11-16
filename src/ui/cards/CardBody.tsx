@@ -192,9 +192,13 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 // Technische Mechanik (M11): Aufgabe des Baukastens mit Bild, Rechenweg und Freikörperbild, von der Engine gerechnet
 function MechExample({ example }: { example: MechCardExample }) {
   const task = useMemo(() => buildMechTask({ level: example.mech.level, seed: blockSeed(example.mech.block, example.mech.seed) }), [example])
+  // „Welcher Pfeil ist falsch?“ (Schritt 2b-1): das geprüfte Freikörperbild mit dem falschen Pfeil in Rot
+  const check = task.steps.find((s) => s.statics && s.choices.some((c) => c.arrow !== undefined))
+  const wrong = check?.choices.find((c) => c.correct)?.arrow
   return (
     <>
       <StaticsFigure figure={task.statics} />
+      {check?.statics && wrong && <StaticsFigure figure={check.statics} label="Freikörperbild mit einem falschen Pfeil (rot)" tap={{ labels: new Set(), onTap: () => {}, found: wrong }} />}
       <TaskLines task={task} />
       <RichText text={task.resultText ?? ''} className="text-lg" />
       <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />
