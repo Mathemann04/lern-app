@@ -65,7 +65,7 @@ function ArrowTile({ option, state, disabled, onTap }: { option: ArrowOption; st
       style={on ? { borderColor: 'var(--vec-a)', color: 'var(--vec-a)' } : undefined}
     >
       <Glyph senses={option.senses} state={state} />
-      <span className="max-w-full text-center break-words">{option.word}</span>
+      <RichText text={option.word} inline className="max-w-full text-center break-words" />
     </button>
   )
 }

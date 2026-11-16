@@ -333,6 +333,12 @@ const tile = (page: Page, id: string) => page.locator(`[data-option="${id}"]`)
 async function tapTile(page: Page, id: string, times = 1) {
   for (let i = 0; i < times; i++) await tile(page, id).click()
 }
+// so oft antippen, bis der Pfeil in diese Richtung zeigt (bei Seil und glatter Berührung kommt je Aufgabe zufällig zuerst
+// die eine oder die andere Richtung)
+async function setTile(page: Page, id: string, sense: string) {
+  for (let i = 0; i < 3 && !(await tile(page, id).getAttribute('aria-label'))?.endsWith(`: ${sense}`); i++) await tile(page, id).click()
+  await expect(tile(page, id)).toHaveAttribute('aria-label', new RegExp(`: ${sense}$`))
+}
 
 test('Freischneiden frei, Stufe 3: Pfeile setzen, „Bisher richtig“, typischer Fehler, dann richtig mit Lösungsweg', async ({ page }) => {
   test.setTimeout(90_000)
@@ -362,7 +368,7 @@ test('Freischneiden frei, Stufe 3: Pfeile setzen, „Bisher richtig“, typische
   await expect(page.locator('[data-group][data-marked="amber"]')).toHaveCount(2)
   // B längs der Gleitfläche (falsche Richtung), C: das Seil drückt (zweimal antippen)
   await tapTile(page, 'B:quer')
-  await tapTile(page, 'C:eigen', 2)
+  await setTile(page, 'C:eigen', 'nach unten rechts')
   await expect(page.getByText('Bisher richtig.')).toHaveCount(0)
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText('Typischer Fehler: Lagerkraft in der falschen Richtung angesetzt.')).toBeVisible()
@@ -375,9 +381,7 @@ test('Freischneiden frei, Stufe 3: Pfeile setzen, „Bisher richtig“, typische
   // richtig: B senkrecht zur Gleitfläche, C zieht zur Rolle hin
   await tapTile(page, 'B:quer', 2)
   await tapTile(page, 'B:eigen')
-  await tapTile(page, 'C:eigen')
-  await expect(tile(page, 'C:eigen')).toHaveAttribute('aria-pressed', 'false')
-  await tapTile(page, 'C:eigen')
+  await setTile(page, 'C:eigen', 'nach oben links')
   await expect(figure.locator('[data-reaction]')).toHaveCount(4)
   await expect(figure.locator('[data-ghost] [data-load="rope"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()

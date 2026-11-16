@@ -391,7 +391,8 @@ dunkel), Pull Request.
      die Rolle). Je Anschluss eine Gruppe Kacheln mit denselben Möglichkeiten, damit die Leiste nichts verrät: waagrecht,
      senkrecht, die schrägen Linien des Anschlusses (z. B. „⊥ Gleitfläche“ und „∥ Gleitfläche“, „∥ Seil“ und „⊥ Seil“, bei
      glatter Berührung auch „⊥ Balken“) und Moment. Antippen schaltet wie die Orbital-Kästchen der Chemie: Pfeil (erst nach
-     oben bzw. rechts, beim Moment gegen den Uhrzeigersinn), umgedreht, wieder weg. Das Bild zeigt jede Wahl sofort: Pfeile
+     oben bzw. rechts, beim Moment gegen den Uhrzeigersinn; bei Seil und glatter Berührung je Aufgabe zufällig, damit
+     „zieht oder drückt?“ gefragt bleibt), umgedreht, wieder weg. Das Bild zeigt jede Wahl sofort: Pfeile
      blau auf der Seite des Lagers (beim Umdrehen springen sie nicht), das Lager dort nur noch blass, der Ausschnitt bleibt
      fest; ein Pfeil, der auf dem Balken läge, bekommt einen hellen Rand. Prüfen je Anschluss mit neun der elf Fehler
      des geführten Modus (ohne „Lager stehen gelassen“ und „Wertigkeit“): Moment an einem drehbaren Lager, Einspannung ohne Moment,

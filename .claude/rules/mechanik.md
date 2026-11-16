@@ -189,23 +189,26 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `data-tap` (Ringe, Streckenlasten, Namen, darüber die Pfeile), `found` färbt den gefundenen Pfeil rot (`data-found`).
 - Frei „Pfeile setzen“ (Schritt 2b-2): `mech/arrowFree.ts`. `arrowJoints` (Stufe 1 nur `scene.special`, sonst `allOf` nach
   Namen), `jointLines` je Anschluss: waagrecht `h`, senkrecht `v`, schräg die eigene Linie `eigen` (`j.dir`), quer dazu `quer`
-  (nicht bei der Kante), bei glatter Berührung `teil` (`acrossPart`, aus `freeBody.ts` exportiert); doppelte Linien fallen weg,
-  dazu immer das Moment. Möglichkeiten `A:h`, `A:m` … (`ArrowOption`: Wort mit ⊥ bzw. ∥, Vorlesetext, zwei Sinne, erster nach
-  oben bzw. rechts). Namen der gesetzten Pfeile (`forceLabels`): Festlager und Einspannung $F_{Ax}$, $F_{Ay}$; einwertig mit einer
+  (bei der Kante längs des Balkens), bei glatter Berührung `teil` (`acrossPart`, aus `freeBody.ts` exportiert); doppelte Linien
+  fallen weg, dazu immer das Moment. Möglichkeiten `A:h`, `A:m` … (`ArrowOption`: Wort mit `$\perp$` bzw. `$\parallel$`,
+  Vorlesetext, zwei Sinne `first` und andersherum: erster nach oben bzw. rechts, bei einseitigen Anschlüssen (Seil, Rolle,
+  Berührung, Kante) je Aufgabe zufällig, Zufall `tm-pfeile:Stufe:Nummer:Anschluss:Linie`). Namen der gesetzten Pfeile (`forceLabels`): Festlager und Einspannung $F_{Ax}$, $F_{Ay}$; einwertig mit einer
   Kraft wie im Skript ($F_B$, $S$, $F_F$, $G$), mit mehreren $F_{Bx}$, $F_{By}$, doppelte mit Strich. Seite im Bild
-  (`styleOf`): auf der Seite des Lagers (`outOf`), quer dazu weg von der Mitte, nie auf dem Teil, wenn es eine andere Seite
-  gibt (`onPart`). `arrowFigure`: Lager mit Pfeil in `ghosts`, Seil über die Rolle in `ghostLoads`, alle möglichen Pfeile in
+  (`halfLine` je Linie, für beide Richtungen gleich, `styleOf`): auf der Seite des Lagers (`outOf`), quer dazu weg von der
+  Mitte (genau in der Mitte zur Seite des ersten Sinns), nie auf dem Teil, wenn es eine andere Seite gibt (`onPart`). `arrowFigure`: Lager mit Pfeil in `ghosts`, Seil über die Rolle in `ghostLoads`, alle möglichen Pfeile in
   `reserve`, Momente im Uhrzeigersinn mit `cw`. `judgeJoint` je Anschluss: leer, richtig oder Fehler (Einspannung: weniger als
   zwei Kräfte `tm-frei-vergessen`, ohne Moment `tm-frei-einspannung`; sonst Moment `tm-frei-moment`; Festlager mit einer Kraft
-  `tm-frei-vergessen`; einwertig: zwei Kräfte `tm-frei-zwei`, falsche Linie `tm-frei-rolle` (Rolle senkrecht) bzw. `tm-frei-ecke`
+  `tm-frei-vergessen`; einwertig: zwei Kräfte `tm-frei-zwei`, falsche Linie `tm-frei-rolle` (Rolle senkrecht nach unten) bzw. `tm-frei-ecke`
   (Kante senkrecht, Berührung senkrecht zum Teil) bzw. `tm-frei-richtung`, falscher Sinn `tm-frei-seil-druck` bzw.
-  `tm-frei-eigene`). `checkArrowChoice`: falsch („Er steckt in $B$“), sonst nichts gesetzt (zählt nicht), „Bisher richtig“
-  mit leeren Anschlüssen, richtig mit Erklärung und Satz zu andersherum angenommenen Kräften; `marks` je Gruppe.
+  `tm-frei-eigene`). `checkArrowChoice`: falsch („Er steckt in $B$“, nur falsche Gruppen markiert, bei mehr als zwei Kräften „sogar drei“),
+  sonst nichts gesetzt (zählt nicht), „Bisher richtig“ mit leeren Anschlüssen (markiert), richtig mit Erklärung und Satz zu
+  andersherum angenommenen Kräften und Momenten.
   `prepareArrowTask`: `FreeTask` mit `arrows`, `checkArrows`, `instruction`, `solution` (je Anschluss ein Schritt mit
   `detailFigure`). Oberfläche: `ui/draw/ArrowPalette.tsx` (allgemein, Kacheln `data-option`, `data-state`, Gruppen `data-group`,
   `data-marked`), `FreeTaskScreen.tsx` zeigt `arrows.figure(choice)` statt des Bilds der Aufgabe („Dein Freikörperbild“).
   `PlanarFigure.tsx`: `ghosts`/`ghostLoads` blass (0,3) ohne Beschriftung, aber mit Platz; `reserve` nur im Ausschnitt; Namen der
   Punkte dann wie ohne Pfeile, außer auf einer Strecke aus `reserve` (`segs`); Pfeil auf einem Stab mit hellem Rand (`casing`)
   und Namen daneben; `data-theta` an Kräften, `data-cw` an Momenten. Tests: `mech/arrowFree.test.ts` (Gegenprobe mit der
-  Lagertabelle aus dem Bild der Aufgabe, jede Wahl an einem Anschluss gegen die Tabelle, jeder Fehler des geführten Modus
-  wird genau so erkannt, Bild und Seite der Pfeile, Lösungsweg), Browser-Test in `e2e/mechanik.spec.ts`.
+  Lagertabelle aus dem Bild der Aufgabe, Wörter der Kacheln gegen die Lage im Bild, jede Wahl an einem Anschluss gegen die
+  Tabelle und der genannte Fehler gegen das Gesetzte, jeder Fehler des geführten Modus wird genau so erkannt, erster Sinn
+  bei Seil und Berührung etwa halb richtig, Bild und Seite der Pfeile, Lösungsweg), Browser-Test in `e2e/mechanik.spec.ts`.

@@ -38,7 +38,16 @@ const unitOf = (theta: number) => ({ x: Math.cos((theta * Math.PI) / 180), y: Ma
 
 // Was ein Anschluss überträgt (Tabelle in docs/MECHANIK.md), Richtung aus dem Bild der Aufgabe; oneSided: nur in diese
 // Richtung (Seil zieht, glatte Berührung drückt); out: Richtung vom Punkt zum Lager (dort steht der Pfeil im Bild)
-type Want = { readonly name: string; readonly at: Pt; readonly forces: readonly number[]; readonly oneSided: boolean; readonly moment: boolean; readonly out: Pt; readonly rope: boolean }
+type Want = {
+  readonly name: string
+  readonly at: Pt
+  readonly kind: string
+  readonly forces: readonly number[]
+  readonly oneSided: boolean
+  readonly moment: boolean
+  readonly out: Pt
+  readonly rope: boolean
+}
 
 function wanted(t: FreiTask): Want[] {
   const fig = t.statics as PlanarFigure
@@ -46,7 +55,7 @@ function wanted(t: FreiTask): Want[] {
   const out: Want[] = []
   for (const s of fig.supports) {
     const name = nameAt(s.at)
-    const base = { name, at: s.at, rope: s.kind === 'seil' }
+    const base = { name, at: s.at, rope: s.kind === 'seil', kind: s.kind === 'kontakt' && s.corner ? 'kante' : s.kind }
     if (s.kind === 'fest') out.push({ ...base, forces: [0, 90], oneSided: false, moment: false, out: { x: 0, y: -1 } })
     else if (s.kind === 'einspannung')
       out.push({ ...base, forces: [0, 90], oneSided: false, moment: true, out: s.wall === 'left' ? { x: -1, y: 0 } : s.wall === 'right' ? { x: 1, y: 0 } : { x: 0, y: -1 } })
@@ -67,7 +76,7 @@ function wanted(t: FreiTask): Want[] {
   for (const l of fig.loads)
     if (l.kind === 'rope') {
       const theta = deg(l.pulley.x - l.at.x, l.pulley.y - l.at.y)
-      out.push({ name: nameAt(l.at), at: l.at, forces: [theta], oneSided: true, moment: false, out: unitOf(theta), rope: true })
+      out.push({ name: nameAt(l.at), at: l.at, kind: 'rolle', forces: [theta], oneSided: true, moment: false, out: unitOf(theta), rope: true })
     }
   return out.sort((p, q) => p.name.localeCompare(q.name))
 }
@@ -99,6 +108,61 @@ function rightChoice(free: FreeTask, wants: readonly Want[]): Record<string, 0 |
 const groupsOf = (c: Case) => c.free.arrows!.groups
 const wantOf = (c: Case, g: ArrowGroup) => wanted(c.t).find((w) => w.name === g.id)!
 
+// Richtung des Teils durch den Punkt (Linie 0 ≤ … < 180), aus den Endpunkten der Teile
+function partLine(t: FreiTask, p: Pt): number {
+  const m = (t.statics as PlanarFigure).members.find(
+    (mm) => Math.abs(Math.hypot(p.x - mm.a.x, p.y - mm.a.y) + Math.hypot(mm.b.x - p.x, mm.b.y - p.y) - Math.hypot(mm.b.x - mm.a.x, mm.b.y - mm.a.y)) < 1e-6,
+  )!
+  return deg(m.b.x - m.a.x, m.b.y - m.a.y) % 180
+}
+
+// Linie, die ein Wort auf einer Kachel meint, aus dem Bild der Aufgabe: waagrecht, senkrecht, ⊥ bzw. ∥ zu Gleitfläche,
+// Fläche, Seil, Stütze, Feder oder Teil (null: Moment)
+function wordLine(c: Case, w: Want, word: string): number | null {
+  if (word === 'waagrecht') return 0
+  if (word === 'senkrecht') return 90
+  if (word === 'Moment') return null
+  const m = /^\$\\(perp|parallel)\$ (.+)$/.exec(word)
+  if (!m) throw new Error(`unbekanntes Wort ${word}`)
+  const thing = m[2]
+  // Richtung des Dings selbst (Linie)
+  let along: number
+  if (thing === 'Gleitfläche' || thing === 'Fläche') along = (norm(w.forces[0]) + 90) % 180
+  else if (thing === 'Seil' || thing === 'Stütze' || thing === 'Feder') along = norm(w.forces[0]) % 180
+  else if (thing === 'Balken' || thing === 'Winkel' || thing === 'Mast') along = partLine(c.t, w.at)
+  else throw new Error(`unbekanntes Ding ${thing}`)
+  return m[1] === 'parallel' ? along : (along + 90) % 180
+}
+
+// Passt der genannte Fehler zu dem, was an diesem Anschluss gesetzt ist (Richtungen der Kräfte, Moment)?
+function fitsRule(c: Case, w: Want, forces: readonly number[], moment: boolean, rule: string): boolean {
+  const n = forces.length
+  const one = w.forces.length === 1
+  const flipped = n === 1 && forces[0] === norm(w.forces[0] + 180)
+  switch (rule) {
+    case 'tm-frei-moment':
+      return moment && w.kind !== 'einspannung'
+    case 'tm-frei-einspannung':
+      return w.kind === 'einspannung' && !moment && n >= 2
+    case 'tm-frei-vergessen':
+      return n < w.forces.length
+    case 'tm-frei-zwei':
+      return one && n >= 2
+    case 'tm-frei-seil-druck':
+      return w.rope && flipped
+    case 'tm-frei-eigene':
+      return !w.rope && w.oneSided && flipped
+    case 'tm-frei-rolle':
+      return w.kind === 'rolle' && n === 1 && forces[0] === 270
+    case 'tm-frei-ecke':
+      return n === 1 && ((w.kind === 'kante' && forces[0] % 180 === 90) || (w.kind === 'kontakt' && forces[0] % 180 === (partLine(c.t, w.at) + 90) % 180))
+    case 'tm-frei-richtung':
+      return one && n === 1 && forces[0] % 180 !== norm(w.forces[0]) % 180
+    default:
+      return false
+  }
+}
+
 // ---------------------------------------------------------------- Leiste
 
 describe('Pfeile setzen: Leiste', () => {
@@ -114,9 +178,12 @@ describe('Pfeile setzen: Leiste', () => {
     }
   })
 
-  it('an jedem Anschluss waagrecht, senkrecht und Moment, jede Linie nur einmal, erster Sinn nach oben bzw. rechts', () => {
+  it('an jedem Anschluss waagrecht, senkrecht und Moment, jede Linie nur einmal; erster Sinn nach oben bzw. rechts, bei Seil und glatter Berührung zufällig', () => {
+    let oneSided = 0
+    let firstRight = 0
     for (const c of SAMPLE)
       for (const g of groupsOf(c)) {
+        const w = wantOf(c, g)
         const lines = g.options.filter((o) => o.senses).map((o) => norm(o.senses![0]) % 180)
         expect(lines.slice(0, 2), g.id).toEqual([0, 90])
         expect(new Set(lines).size, g.id).toBe(lines.length)
@@ -130,7 +197,26 @@ describe('Pfeile setzen: Leiste', () => {
           const [a, b] = o.senses.map(norm)
           expect(norm(b - a)).toBe(180)
           const u = unitOf(a)
-          expect(u.y > 1e-9 || (Math.abs(u.y) < 1e-9 && u.x > 0), `${o.id} ${a}`).toBe(true)
+          if (!w.oneSided) expect(u.y > 1e-9 || (Math.abs(u.y) < 1e-9 && u.x > 0), `${o.id} ${a}`).toBe(true)
+          else if (a % 180 === norm(w.forces[0]) % 180) {
+            oneSided++
+            if (a === norm(w.forces[0])) firstRight++
+          }
+        }
+      }
+    // bei Seil und glatter Berührung ist der erste Pfeil nicht immer schon der richtige
+    expect(firstRight / oneSided).toBeGreaterThan(0.3)
+    expect(firstRight / oneSided).toBeLessThan(0.7)
+  })
+
+  it('die Wörter auf den Kacheln passen zur Lage im Bild (⊥ und ∥ zu Gleitfläche, Fläche, Seil, Stütze, Feder, Balken)', () => {
+    for (const c of SAMPLE)
+      for (const g of groupsOf(c)) {
+        const w = wantOf(c, g)
+        for (const o of g.options) {
+          const line = wordLine(c, w, o.word)
+          if (line === null) expect(o.senses).toBeNull()
+          else expect(norm(o.senses![0]) % 180, `${c.t.form} ${o.id} ${o.word}`).toBe(line)
         }
       }
   })
@@ -220,6 +306,9 @@ describe('Pfeile setzen: Prüfen', () => {
           expect(v.kind, `${c.t.form} ${g.id} ${JSON.stringify(pick)}`).toBe(fits ? 'correct' : 'wrong')
           if (!fits) {
             expect(rules.has(v.error!.id), v.error!.id).toBe(true)
+            // der genannte Fehler beschreibt, was gesetzt ist (z. B. „senkrecht nach unten“ nur, wenn der Pfeil nach unten zeigt)
+            expect(fitsRule(c, w, forces, moment, v.error!.id), `${c.t.form} ${g.id} ${JSON.stringify(pick)} ${v.error!.id}`).toBe(true)
+            // nur der falsche Anschluss ist markiert
             expect(v.marks?.[gi]).toEqual([true])
             expect(v.marks?.filter((m) => m[0])).toHaveLength(1)
           }
@@ -339,10 +428,11 @@ describe('Pfeile setzen: Bild', () => {
             expect(fig.reserve!.some((q) => same(q.at, r.at) && q.kind === r.kind && norm(q.theta) === norm(r.theta)), `${c.t.form} ${o.id}`).toBe(true)
             return halfOf(r)
           })
+          // beim Umdrehen auf derselben Seite
+          expect(halves[0], `${c.t.form} ${o.id} springt`).toBe(halves[1])
           const u = unitOf(halves[0])
           const toward = u.x * w.out.x + u.y * w.out.y
           if (Math.abs(toward) > 0.05) {
-            expect(halves[0], `${c.t.form} ${o.id}`).toBe(halves[1])
             // auf der Seite des Lagers, außer dort läuft das Teil weiter (dann gegenüber)
             const side = toward > 0 ? halves[0] : norm(halves[0] + 180)
             expect(halves[0], `${c.t.form} ${o.id}`).toBe(runsAlong(c.t, j.at, side) && !runsAlong(c.t, j.at, side + 180) ? norm(side + 180) : side)

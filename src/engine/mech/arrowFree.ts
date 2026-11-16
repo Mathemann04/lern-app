@@ -1,6 +1,7 @@
 import type { ArrowChoice, ArrowGroup, ArrowOption, FreeTask, FreeVerdict } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { GuidedStep } from '../guided/types.ts'
+import { createRng } from '../random/rng.ts'
 import { mechErrorRule } from './errorRules.ts'
 import { type Joint, acrossPart, correctArrows, figLoad, figSupport, forceName, twoSided, valence } from './freeBody.ts'
 import { type FreiScene, type FreiTask, allOf, arrowsPhrase, capital, cardsOf, describe, detailFigure, partName, ruleText, whatOf } from './freeBodyTasks.ts'
@@ -11,7 +12,8 @@ import type { PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport } from './
 // dem Bild: an jedem Anschluss dieselben Möglichkeiten (waagrecht, senkrecht, die schrägen Linien, die das Lager vorgibt,
 // und ein Moment), damit die Leiste nichts verrät. Antippen schaltet einen Pfeil ein, dreht ihn um und nimmt ihn wieder weg
 // (wie die Orbital-Kästchen der Chemie). Die Richtung einer Kraft darf man frei annehmen; ein Seil zieht nur, eine glatte
-// Berührung drückt nur. Prüfen erkennt je Anschluss die typischen Fehler des Freischneidens (dieselben wie im geführten
+// Berührung drückt nur (dort zeigt der erste Pfeil je Aufgabe zufällig in die eine oder andere Richtung, sonst wäre er
+// immer schon richtig und die Frage „zieht oder drückt?“ fiele weg). Prüfen erkennt je Anschluss die typischen Fehler des Freischneidens (dieselben wie im geführten
 // Modus, errorRules.ts), das Bild zeigt jede Wahl sofort: Lager, an denen schon ein Pfeil steht, nur noch blass.
 
 const T = String.raw
@@ -19,31 +21,36 @@ const norm = (t: number) => ((Math.round(t * 1e6) / 1e6) % 360 + 360) % 360
 // Wirkungslinie als Winkel 0 ≤ … < 180 (ganze Grad: alle Winkel der Aufgaben sind ganzzahlig)
 const lineOf = (theta: number) => Math.round(norm(theta)) % 180
 
-// Eine Wirkungslinie an einem Anschluss; der erste Sinn zeigt nach oben (waagrecht: nach rechts), der zweite andersherum.
-// role: waagrecht, senkrecht, die eigene Linie des Anschlusses, quer dazu, senkrecht zum Teil (glatte Berührung an einer
-// Ecke). Ohne Winkel im Bild: Den zeigt schon das blasse Lager (zweimal derselbe Winkel stieß im Bild zusammen)
+// Eine Wirkungslinie an einem Anschluss (line: Winkel 0 ≤ … < 180); first: Richtung des ersten Pfeils beim Antippen (nach
+// oben bzw. rechts wie die positiven Achsen; bei Seil und glatter Berührung je Aufgabe zufällig, siehe oben), der zweite
+// andersherum. role: waagrecht, senkrecht, die eigene Linie des Anschlusses, quer dazu, senkrecht zum Teil (glatte
+// Berührung an einer Ecke). Ohne Winkel im Bild: Den zeigt schon das blasse Lager (zweimal derselbe Winkel stieß zusammen)
 type Role = 'h' | 'v' | 'eigen' | 'quer' | 'teil'
-type Line = { readonly role: Role; readonly line: number; readonly word: string; readonly speech: string }
+type Line = { readonly role: Role; readonly line: number; readonly first: number; readonly word: string; readonly speech: string }
 
 // Anschluss in der Leiste mit seinen Linien (dazu immer ein Moment)
 export type ArrowJoint = { readonly joint: Joint; readonly lines: readonly Line[] }
+
+// Zeichen für senkrecht und parallel (als Formel gesetzt)
+const PERP = T`$\perp$`
+const PAR = T`$\parallel$`
 
 // Wörter für die eigene Linie eines Anschlusses und die Linie quer dazu (Knopf, Vorlesehilfe)
 function ownWords(j: Joint): { own: [string, string]; across: [string, string] } {
   switch (j.kind) {
     case 'los':
-      return { own: ['⊥ Gleitfläche', 'senkrecht zur Gleitfläche'], across: ['∥ Gleitfläche', 'parallel zur Gleitfläche'] }
+      return { own: [`${PERP} Gleitfläche`, 'senkrecht zur Gleitfläche'], across: [`${PAR} Gleitfläche`, 'parallel zur Gleitfläche'] }
     case 'pendel':
-      return { own: ['∥ Stütze', 'längs der Pendelstütze'], across: ['⊥ Stütze', 'quer zur Pendelstütze'] }
+      return { own: [`${PAR} Stütze`, 'längs der Pendelstütze'], across: [`${PERP} Stütze`, 'quer zur Pendelstütze'] }
     case 'feder':
-      return { own: ['∥ Feder', 'längs der Feder'], across: ['⊥ Feder', 'quer zur Feder'] }
+      return { own: [`${PAR} Feder`, 'längs der Feder'], across: [`${PERP} Feder`, 'quer zur Feder'] }
     case 'seil':
     case 'rolle':
-      return { own: ['∥ Seil', 'längs des Seils'], across: ['⊥ Seil', 'quer zum Seil'] }
+      return { own: [`${PAR} Seil`, 'längs des Seils'], across: [`${PERP} Seil`, 'quer zum Seil'] }
     case 'kontakt':
-      return { own: ['⊥ Fläche', 'senkrecht zur Fläche'], across: ['∥ Fläche', 'parallel zur Fläche'] }
+      return { own: [`${PERP} Fläche`, 'senkrecht zur Fläche'], across: [`${PAR} Fläche`, 'parallel zur Fläche'] }
     case 'kante':
-      return { own: ['⊥ Balken', 'senkrecht zum Balken'], across: ['∥ Balken', 'parallel zum Balken'] }
+      return { own: [`${PERP} Balken`, 'senkrecht zum Balken'], across: [`${PAR} Balken`, 'parallel zum Balken'] }
     default:
       return { own: ['', ''], across: ['', ''] }
   }
@@ -51,22 +58,23 @@ function ownWords(j: Joint): { own: [string, string]; across: [string, string] }
 
 // Linien eines Anschlusses: waagrecht, senkrecht, dann (wenn schräg) seine eigene Linie, die Linie quer dazu und bei einer
 // glatten Berührung die Linie senkrecht zum Teil. Jede Linie nur einmal (achsparallele heißen waagrecht bzw. senkrecht)
-export function jointLines(scene: FreiScene, j: Joint): Line[] {
-  const out: Line[] = [
-    { role: 'h', line: 0, word: 'waagrecht', speech: 'waagrecht' },
-    { role: 'v', line: 90, word: 'senkrecht', speech: 'senkrecht' },
-  ]
+// flip(role): erster Pfeil andersherum (nur bei Seil und glatter Berührung, je Aufgabe zufällig)
+export function jointLines(scene: FreiScene, j: Joint, flip: (role: Role) => boolean = () => false): Line[] {
+  const out: Line[] = []
   const add = (role: Role, theta: number, words: readonly [string, string]) => {
     const line = lineOf(theta)
     if (out.some((l) => l.line === line)) return
-    out.push({ role, line, word: words[0], speech: words[1] })
+    out.push({ role, line, first: !twoSided(j.kind) && flip(role) ? line + 180 : line, word: words[0], speech: words[1] })
   }
+  add('h', 0, ['waagrecht', 'waagrecht'])
+  add('v', 90, ['senkrecht', 'senkrecht'])
   if (j.kind === 'fest' || j.kind === 'einspannung') return out
   const w = ownWords(j)
   add('eigen', j.dir.theta, w.own)
-  // quer zur eigenen Linie: nicht bei der Kante (das wäre längs des Balkens, kein typischer Fehler)
-  if (j.kind !== 'kante') add('quer', j.dir.theta + 90, w.across)
-  if (j.kind === 'kontakt') add('teil', acrossPart(j), [`⊥ ${partName(scene)}`, `senkrecht zum ${partName(scene)}`])
+  // quer zur eigenen Linie (bei der Kante längs des Balkens: kein typischer Fehler, aber sonst wäre die eine schräge Kachel
+  // schon die Antwort)
+  add('quer', j.dir.theta + 90, w.across)
+  if (j.kind === 'kontakt') add('teil', acrossPart(j), [`${PERP} ${partName(scene)}`, `senkrecht zum ${partName(scene)}`])
   return out
 }
 
@@ -74,17 +82,13 @@ export function jointLines(scene: FreiScene, j: Joint): Line[] {
 export function arrowJoints(task: FreiTask): ArrowJoint[] {
   const scene = task.scene
   const joints = task.ref.level === 1 ? [scene.special] : [...allOf(scene)].sort((p, q) => p.name.localeCompare(q.name))
-  return joints.map((joint) => ({ joint, lines: jointLines(scene, joint) }))
+  const flip = (joint: Joint) => (role: Role) => createRng(`tm-pfeile:${task.ref.level}:${task.ref.seed}:${joint.name}:${role}`).chance(0.5)
+  return joints.map((joint) => ({ joint, lines: jointLines(scene, joint, flip(joint)) }))
 }
 
 // ---------------------------------------------------------------- Leiste
 
 const optionId = (j: Joint, key: Role | 'm') => `${j.name}:${key}`
-
-const WORDS: Readonly<Record<number, readonly [string, string]>> = {
-  0: ['nach rechts', 'nach links'],
-  90: ['nach oben', 'nach unten'],
-}
 
 // Richtung in Worten (schräg: „nach oben rechts“)
 function senseWord(theta: number): string {
@@ -113,8 +117,8 @@ function groupOf(aj: ArrowJoint): ArrowGroup {
     id: optionId(j, l.role),
     word: l.word,
     speech: `${l.speech} in ${n}`,
-    senses: [l.line, l.line + 180] as const,
-    senseWords: WORDS[l.line] ?? [senseWord(l.line), senseWord(l.line + 180)],
+    senses: [l.first, norm(l.first + 180)] as const,
+    senseWords: [senseWord(l.first), senseWord(l.first + 180)],
   }))
   options.push({ id: optionId(j, 'm'), word: 'Moment', speech: `Moment in ${n}`, senses: null, senseWords: ['gegen den Uhrzeigersinn', 'im Uhrzeigersinn'] })
   return { id: n, title: `$${n}$: ${nounOf(j)}`, options }
@@ -129,7 +133,7 @@ function userAt(aj: ArrowJoint, choice: ArrowChoice): UserJoint {
   const forces: UserForce[] = []
   for (const l of aj.lines) {
     const s = choice[optionId(aj.joint, l.role)] ?? 0
-    if (s > 0) forces.push({ line: l, theta: norm(s === 1 ? l.line : l.line + 180) })
+    if (s > 0) forces.push({ line: l, theta: norm(s === 1 ? l.first : l.first + 180) })
   }
   return { forces, moment: choice[optionId(aj.joint, 'm')] ?? 0 }
 }
@@ -186,24 +190,29 @@ function onPart(scene: FreiScene, p: Pt, theta: number): boolean {
   })
 }
 
-// pull: der Pfeil beginnt am Punkt und zeigt von ihm weg; push: er endet am Punkt. Gewählt so, dass er auf der Seite des
-// Lagers steht (darum springt er beim Umdrehen nicht); quer dazu (z. B. waagrecht am Loslager) auf der Seite weg von der
-// Mitte des Tragwerks. Läge er dort auf dem Teil (waagrecht an einer schrägen Pendelstütze am Balkenende), auf der anderen
-// Seite, wie es auch das Bild tut (pushes in ui/draw/PlanarFigure.tsx)
-function styleOf(scene: FreiScene, j: Joint, theta: number): 'push' | 'pull' {
-  const d = unit(theta)
+// Halbgerade, auf der die Pfeile einer Linie im Bild stehen (Richtung vom Punkt aus, Grad), für beide Richtungen dieselbe,
+// damit ein Pfeil beim Umdrehen nicht springt: auf der Seite des Lagers; quer dazu (z. B. waagrecht am Loslager) weg von der
+// Mitte des Tragwerks, genau in der Mitte zur Seite des ersten Sinns. Läge er dort auf dem Teil (waagrecht an einer schrägen
+// Pendelstütze am Balkenende), auf der anderen Seite, wie es auch das Bild tut (pushes in ui/draw/PlanarFigure.tsx)
+function halfLine(scene: FreiScene, j: Joint, line: number): number {
+  const d = unit(line)
   const o = outOf(j)
   const k = d.x * o.x + d.y * o.y
   const c = centerOf(scene)
-  const pull = k > 0.05 || (k >= -0.05 && d.x * (j.at.x - c.x) + d.y * (j.at.y - c.y) >= -1e-9)
-  const half = (p: boolean) => (p ? theta : theta + 180)
-  return (onPart(scene, j.at, half(pull)) && !onPart(scene, j.at, half(!pull)) ? !pull : pull) ? 'pull' : 'push'
+  const a = d.x * (j.at.x - c.x) + d.y * (j.at.y - c.y)
+  const side = k > 0.05 || (k >= -0.05 && a >= -1e-9) ? line : line + 180
+  return norm(onPart(scene, j.at, side) && !onPart(scene, j.at, side + 180) ? side + 180 : side)
+}
+
+// pull: der Pfeil beginnt am Punkt und zeigt von ihm weg; push: er endet am Punkt
+function styleOf(scene: FreiScene, j: Joint, f: UserForce): 'push' | 'pull' {
+  return Math.round(halfLine(scene, j, f.line.line)) === Math.round(norm(f.theta)) ? 'pull' : 'push'
 }
 
 function reactionsOf(scene: FreiScene, aj: ArrowJoint, u: UserJoint): PlanarReaction[] {
   const j = aj.joint
   const labels = forceLabels(j, u.forces)
-  const forces = u.forces.map((f, i): PlanarReaction => ({ at: j.at, kind: styleOf(scene, j, f.theta), theta: f.theta, label: labels[i], angle: null }))
+  const forces = u.forces.map((f, i): PlanarReaction => ({ at: j.at, kind: styleOf(scene, j, f), theta: f.theta, label: labels[i], angle: null }))
   if (u.moment === 0) return forces
   return [...forces, { at: j.at, kind: 'm', theta: 0, label: `M_${j.name}`, angle: null, ...(u.moment === 2 ? { cw: true } : {}) }]
 }
@@ -262,7 +271,8 @@ export function judgeJoint(aj: ArrowJoint, u: UserJoint): JointVerdict {
   const right = correctArrows(j)[0]
   if (right.kind !== 'force') throw new Error('einwertiger Anschluss ohne Kraft')
   if (f.line.line !== lineOf(right.theta)) {
-    if (j.kind === 'rolle' && f.line.line === 90) return wrong('tm-frei-rolle')
+    // senkrecht nach unten wie am Gewicht selbst (nach oben ist es nur eine falsche Richtung)
+    if (j.kind === 'rolle' && Math.round(norm(f.theta)) === 270) return wrong('tm-frei-rolle')
     if (j.kind === 'kante' && f.line.line === 90) return wrong('tm-frei-ecke')
     if (j.kind === 'kontakt' && f.line.line === lineOf(acrossPart(j))) return wrong('tm-frei-ecke')
     return wrong('tm-frei-richtung')
@@ -270,6 +280,8 @@ export function judgeJoint(aj: ArrowJoint, u: UserJoint): JointVerdict {
   if (!twoSided(j.kind) && Math.round(norm(f.theta)) !== Math.round(norm(right.theta))) return wrong(j.kind === 'seil' || j.kind === 'rolle' ? 'tm-frei-seil-druck' : 'tm-frei-eigene')
   return { kind: 'ok' }
 }
+
+const NUMBER_WORDS: Readonly<Record<number, string>> = { 3: 'drei', 4: 'vier', 5: 'fünf' }
 
 function list(names: readonly string[]): string {
   if (names.length <= 1) return names.join('')
@@ -310,7 +322,8 @@ export function checkArrowChoice(task: FreiTask, ajs: readonly ArrowJoint[], cho
     const u = userAt(aj, choice)
     return { aj, u, v: judgeJoint(aj, u) }
   })
-  const marks = results.map((r) => [r.v.kind !== 'ok'])
+  // markiert: falsche Anschlüsse rot; ohne Fehler die leeren gelb
+  const marksOf = (kind: JointVerdict['kind']) => results.map((r) => [r.v.kind === kind])
   const at = (kind: JointVerdict['kind']) => results.filter((r) => r.v.kind === kind).map((r) => `$${r.aj.joint.name}$`)
   const wrongs = results.filter((r) => r.v.kind === 'wrong')
   const empty = at('empty')
@@ -320,19 +333,22 @@ export function checkArrowChoice(task: FreiTask, ajs: readonly ArrowJoint[], cho
     const first = wrongs[0]
     const rule = mechErrorRule(first.v.kind === 'wrong' ? first.v.rule : '')
     const others = wrongs.slice(1).map((r) => `$${r.aj.joint.name}$`)
+    // „zwei Kräfte“ heißt der Fehler auch bei drei oder vier: Dann sagt es ein Satz dazu
+    const many = rule.id === 'tm-frei-zwei' && first.u.forces.length > 2 ? ` Dort stehen sogar ${NUMBER_WORDS[first.u.forces.length] ?? first.u.forces.length} Kräfte.` : ''
     const message =
-      (ajs.length === 1 ? '' : `Er steckt in $${first.aj.joint.name}$.${others.length > 0 ? ` Auch in ${list(others)} stimmt es noch nicht.` : ''}`) +
+      (ajs.length === 1 ? many : `Er steckt in $${first.aj.joint.name}$.${many}${others.length > 0 ? ` Auch in ${list(others)} stimmt es noch nicht.` : ''}`) +
       (empty.length > 0 ? ` In ${list(empty)} fehlt noch etwas.` : '') +
       okNote
-    return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: rule.why }, ...(message.trim() ? { message: message.trim() } : {}), marks }
+    return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: rule.why }, ...(message.trim() ? { message: message.trim() } : {}), marks: marksOf('wrong') }
   }
+  const marks = marksOf('empty')
   if (ok.length === 0) return { kind: 'unreadable', title: 'Noch keine Pfeile gesetzt.', message: 'Tippe unter dem Bild an, welche Kräfte und Momente wirken.', marks }
   if (empty.length > 0) return { kind: 'unfinished', title: 'Bisher richtig.', message: `In ${list(empty)} fehlt noch etwas.`, marks }
   const turnedAll = results.flatMap((r) => turnedNames(r.aj, r.u))
   const turnedNote =
     turnedAll.length === 0
       ? undefined
-      : `${list(turnedAll.map((n) => `$${n}$`))} hast du andersherum angenommen als üblich. Das darfst du: Die Richtung einer Lagerkraft ist frei wählbar, ein negatives Ergebnis heißt dann nur, sie wirkt andersherum.`
+      : `${list(turnedAll.map((n) => `$${n}$`))} hast du andersherum angenommen als üblich. Das ist erlaubt: Die Richtung einer Lagerkraft und den Drehsinn eines Moments darfst du frei annehmen. Ein negatives Ergebnis heißt dann nur, es wirkt andersherum.`
   return { kind: 'correct', title: 'Richtig!', ...(turnedNote ? { message: turnedNote } : {}), explanation: summary(task, ajs) }
 }
 
