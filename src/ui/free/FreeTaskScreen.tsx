@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useRef, useState } from 'react'
-import { type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
+import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
 import { type GuidedStep, isMathTask } from '../../engine/guided/types.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
 import type { StaticsFigure as StaticsFigureData } from '../../engine/mech/figure.ts'
@@ -15,6 +15,7 @@ import { TangentGraph } from '../draw/TangentGraph.tsx'
 import type { TangentInput } from '../../engine/analysis/tangent.ts'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
+import { ArrowPalette } from '../draw/ArrowPalette.tsx'
 import type { CourseEngine } from '../courseEngines.ts'
 import { courseHref, mixHref, nextTaskHref, taskHref } from '../routes.ts'
 import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
@@ -29,7 +30,11 @@ import type { Rational } from '../../engine/rational.ts'
 // Freier Modus: das Ergebnis selbst eintippen. Die Engine des Themas (engine) prüft auf
 // Gleichwertigkeit und ob das Ergebnis fertig ist, erkennt typische Fehler und kann den Lösungsweg
 // Schritt für Schritt aufdecken (aus dem geführten Modus). Vektoren (M7 Schritt 1b): je Eintrag ein Kästchen
-// (EntryInput, FreeTask.entries), dazu die Bilder der Aufgabe.
+// (EntryInput, FreeTask.entries), dazu die Bilder der Aufgabe. Freischneiden (M11 Schritt 2b-2): Pfeile aus einer Leiste
+// unter dem Bild setzen (ArrowPalette, FreeTask.arrows); das Bild zeigt die Wahl sofort und ersetzt das Bild der Aufgabe.
+
+// Wahl der Pfeile als Text, unabhängig von der Reihenfolge der Einträge (zum Vergleich mit der zuletzt geprüften)
+const arrowKey = (choice: ArrowChoice) => JSON.stringify(Object.keys(choice).sort().map((k) => [k, choice[k]]))
 
 // mix: Id des Fachs, wenn die Aufgabe aus „Themen mischen" kommt (weiter geht es dann in der Mischung)
 type Props = { course: string; engine: CourseEngine; taskRef: TaskRef; focus?: string | null; mix?: string | null }
@@ -41,11 +46,13 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
     // als Ergebnis (Physik)
     const plan = engine.planGuidedTask({ level, seed })
     const free = engine.prepareFree({ level, seed })
-    if (!free.entries && !free.drag && !free.quantity && !isMathTask(plan)) throw new Error(`Aufgabe ${level}-${seed} hat keinen freien Modus`)
+    if (!free.entries && !free.drag && !free.quantity && !free.arrows && !isMathTask(plan)) throw new Error(`Aufgabe ${level}-${seed} hat keinen freien Modus`)
     return { free, plan }
   }, [engine, level, seed])
   const { mode, detail, cycle } = useExplanationMode()
   const [latex, setLatex] = useState('')
+  // Pfeile setzen (M11): gewählte Pfeile je Möglichkeit
+  const [arrowChoice, setArrowChoice] = useState<ArrowChoice>({})
   // Eingabe in Kästchen: je Teil und Eintrag (in einer Ref, damit Enter im letzten Feld den neuesten Stand prüft)
   const entriesRef = useRef<string[][]>(free.entries?.map((g) => Array.from({ length: g.count }, () => '')) ?? [])
   const [verdict, setVerdict] = useState<FreeVerdict | null>(null)
@@ -69,7 +76,10 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
 
   function submit(value: string) {
     let result: FreeVerdict
-    if (free.drag) {
+    if (free.arrows) {
+      submittedRef.current = arrowKey(arrowChoice)
+      result = free.checkArrows!(arrowChoice)
+    } else if (free.drag) {
       submittedRef.current = JSON.stringify(dragAt)
       result = free.checkDrag!(dragAt)
     } else if (free.entries) {
@@ -120,9 +130,13 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       <SkipNotice course={course} seed={seed} />
 
       <section className="space-y-3">
-        <TaskIntro course={course} mix={mix} taskRef={taskRef} functionLatex={plan.functionLatex} instruction={plan.instruction} note={plan.note} />
-        {/* Bild des Tragwerks (M11) */}
-        {plan.statics && <StaticsFigure figure={plan.statics} />}
+        <TaskIntro course={course} mix={mix} taskRef={taskRef} functionLatex={plan.functionLatex} instruction={free.instruction ?? plan.instruction} note={plan.note} />
+        {/* Bild des Tragwerks (M11); beim Pfeile setzen mit den gewählten Pfeilen */}
+        {free.arrows ? (
+          <StaticsFigure figure={free.arrows.figure(arrowChoice)} label="Dein Freikörperbild" />
+        ) : (
+          plan.statics && <StaticsFigure figure={plan.statics} />
+        )}
       </section>
 
       {/* Bild zur Aufgabe (Vektoren): das des ersten Schritts, es zeigt nur Gegebenes */}
@@ -147,7 +161,22 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       {free.quantity?.thermo && <ThermoScales figure={free.quantity.thermo} solved={solved} />}
 
       <section className="space-y-3" aria-label="Deine Antwort">
-        {free.drag ? null : free.quantity ? (
+        {free.arrows ? (
+          <div className="space-y-3">
+            <RichText text={free.arrows.prompt} className="block" />
+            <ArrowPalette
+              groups={free.arrows.groups}
+              choice={arrowChoice}
+              disabled={solved}
+              marks={verdict?.marks ?? null}
+              markTone={verdict?.kind === 'wrong' ? 'red' : 'amber'}
+              onChange={(next) => {
+                setArrowChoice(next)
+                if (!solved && arrowKey(next) !== submittedRef.current) setVerdict(null)
+              }}
+            />
+          </div>
+        ) : free.drag ? null : free.quantity ? (
           <NumberAnswer answer={free.quantity.answer} label={free.quantity.label} disabled={solved} onSubmit={(value, _text, unit) => submitQuantity(value, unit)} />
         ) : free.entries ? (
           <EntryInput
@@ -293,8 +322,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
 
       {revealed > 0 && (
         <SolutionPath
-          // Schätzen (M11) gehört nicht zum Lösungsweg: Dort zählt jede Antwort
-          steps={plan.steps.filter((st) => !st.estimate)}
+          // Schätzen (M11) gehört nicht zum Lösungsweg: Dort zählt jede Antwort. Pfeile setzen: je Anschluss ein Schritt
+          steps={(free.solution ?? plan.steps).filter((st) => !st.estimate)}
           revealed={revealed}
           resultLatex={plan.resultLatex ?? ''}
           resultText={plan.resultLatex === undefined ? plan.resultText : undefined}
@@ -456,6 +485,8 @@ function SolutionPath({
                   {answer.caption && <RichText text={answer.caption} className="mt-1 block text-[0.78em] text-zinc-600" inline />}
                 </FitWidth>
                 {answer.drawing && <VectorFigure drawing={answer.drawing} compact label={answer.content.replace(/\$/g, '')} />}
+                {/* Ausschnitt am Anschluss (Freischneiden, M11 Schritt 2b-2) */}
+                {answer.statics && <StaticsFigure figure={answer.statics} label={`Freigeschnitten: ${answer.content.replace(/\$/g, '')}`} />}
               </div>
               {mode !== 'off' && <RichText text={step.explanation[mode]} className="text-zinc-700" />}
             </li>

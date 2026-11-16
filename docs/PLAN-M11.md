@@ -2,7 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3, 2a und 2b-1 fertig (16.11.2026), als Nächstes Schritt 2b-2 (Freischneiden: freier Modus „Pfeile setzen“).
+1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), als Nächstes Schritt 2c (Freischneiden Stufen 4 und 5: Gelenke
+und mehrere Teile).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -204,6 +205,8 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 - **Zusammenarbeit mit Spur B:** Freikörperbild, schiefe Ebene und Rolle braucht auch Physik (docs/PLAN-M10.md,
   „Freikörperbild antippen“: Kräfte an- und abwählen, dieselbe Eingabe wie hier „Pfeile setzen“). Wer zuerst baut, legt
   die Zeichnung und die Eingabe allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie (Entscheidung 15.11.2026).
+  Seit Schritt 2b-2: Eingabe `ui/draw/ArrowPalette.tsx` (Gruppen, Möglichkeiten, Antippen schaltet), Typen `ArrowSetting`,
+  `ArrowGroup`, `ArrowOption`, `ArrowChoice` in `check/freeTask.ts`; das Bild liefert die Engine des Fachs.
 - **Klausur** `src/engine/mechExam/` wie `mathExam/`; `examBlocks` am Fach Mechanik mit der Quelle statt der Häufigkeit;
   `exam/bySubject.ts` bekommt das dritte Fach.
 - **Gemeinsame Dateien** (Liste der Fächer, Wege, Engines der Themen, Fehlerkatalog, Lernkarten, Klausur) nur ergänzen;
@@ -384,7 +387,18 @@ dunkel), Pull Request.
    - **2b-2:** der freie Modus „Pfeile setzen“ in den Stufen 1 bis 3 (Eingabe allgemein unter `src/ui/draw/`, auch für Physik):
      je Anschluss Kräfte und Momente aus einer Leiste unter dem Bild wählen wie im Entwurf, das Bild zeigt sie sofort; die
      Richtung darf frei angenommen werden, Seile nur als Zug, glatte Berührung nur als Druck; Prüfen erkennt die typischen
-     Fehler je Anschluss.
+     Fehler je Anschluss. **Gebaut (16.11.2026):** Stufe 1 der gefragte Anschluss, Stufen 2 und 3 alle (Lager und Seil über
+     die Rolle). Je Anschluss eine Gruppe Kacheln mit denselben Möglichkeiten, damit die Leiste nichts verrät: waagrecht,
+     senkrecht, die schrägen Linien des Anschlusses (z. B. „⊥ Gleitfläche“ und „∥ Gleitfläche“, „∥ Seil“ und „⊥ Seil“, bei
+     glatter Berührung auch „⊥ Balken“) und Moment. Antippen schaltet wie die Orbital-Kästchen der Chemie: Pfeil (erst nach
+     oben bzw. rechts, beim Moment gegen den Uhrzeigersinn), umgedreht, wieder weg. Das Bild zeigt jede Wahl sofort: Pfeile
+     blau auf der Seite des Lagers (beim Umdrehen springen sie nicht), das Lager dort nur noch blass, der Ausschnitt bleibt
+     fest; ein Pfeil, der auf dem Balken läge, bekommt einen hellen Rand. Prüfen je Anschluss mit neun der elf Fehler
+     des geführten Modus (ohne „Lager stehen gelassen“ und „Wertigkeit“): Moment an einem drehbaren Lager, Einspannung ohne Moment,
+     Kraft vergessen, einwertig mit zwei Kräften, falsche Richtung, Ecke, Seil auf Druck, Kraft des Teils selbst, Seil über die
+     Rolle senkrecht; leere Anschlüsse heißen „Bisher richtig, in $B$ fehlt noch etwas“ (zählt nicht als Fehler), Gruppen mit
+     Fehler rot umrandet. Andersherum angenommene Lagerkräfte gelten und bekommen einen Satz dazu. Lösungsweg je Anschluss
+     mit dem Ausschnitt, am Ende das Freikörperbild mit „Lager lösen“. Keine neuen Fehler und Karten.
    - **2c:** Stufen 4 und 5 mit dem Baustein „Gelenke und mehrere Teile“ (zwei und drei Teile, gegengleiche Zwischenkräfte,
      ganzes System gegen getrennte Teile, Walzen aufeinander, Leiter mit Seil).
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
@@ -426,7 +440,8 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
 - **Bilder sind die meiste Arbeit** (viele Symbole, Freikörperbilder, Diagramme). Darum eine Zeichen-Grundlage in
   Schritt 1a, die alle Tätigkeiten nutzen, und Tests, die Bild und Aufgabe vergleichen.
 - **Pfeile setzen am Handy** ist fummelig. Darum wie im Entwurf: Pfeile aus einer Leiste unter dem Bild wählen, das Bild
-  zeigt sie sofort; Ziehen mit dem Finger nur als Zusatz.
+  zeigt sie sofort (seit Schritt 2b-2, Kacheln mindestens 56 px hoch); Ziehen mit dem Finger nur als Zusatz, bisher nicht
+  nötig.
 - **Pfeile antippen** (seit Schritt 2b-1): Namen stehen manchmal auf einem anderen Pfeil; darum liegen die Flächen der Pfeile
   über denen der Namen, und dieselben Antworten gibt es als Knöpfe. In Stufe 2 kann sich eine schräge Kraft noch mit einer
   Nachbarlast kreuzen (Stufe 3 hält 1,5 m Abstand); das wird mit Schritt 2c behoben.

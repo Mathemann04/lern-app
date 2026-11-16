@@ -113,6 +113,8 @@ export type Course = {
   readonly levels: readonly LevelPreview[]
   // freier Modus (Ergebnis eintippen) schon da
   readonly free: boolean
+  // was man im freien Modus tut, wenn es nicht „Selbst eintippen“ ist (Freischneiden, M11 Schritt 2b-2: „Pfeile selbst setzen“)
+  readonly freeHint?: string
   // gezieltes Üben der häufigsten Fehler schon da
   readonly focus: boolean
   // Unterthemen zum Ankreuzen, in der Reihenfolge der Anzeige; nur bei Themen, die welche haben
@@ -1723,13 +1725,14 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_FREI,
             title: 'Freischneiden',
-            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Mit Bildern zum Auswählen',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
             icon: 'freebody',
             tone: 'orange',
             cards: 'mechanik',
             levels: freiLevels,
-            // freier Modus („Pfeile setzen“) mit Schritt 2b
-            free: false,
+            // freier Modus seit Schritt 2b-2: Pfeile setzen (engine/mech/arrowFree.ts)
+            free: true,
+            freeHint: 'Pfeile selbst setzen',
             focus: false,
             parts: blockParts(FREI_BLOCKS, FREI_PLAYABLE_COMBOS),
             blockCombos: splitCombos(FREI_PLAYABLE_COMBOS),

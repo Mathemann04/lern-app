@@ -70,7 +70,7 @@ export function correctArrows(j: Joint): FArrow[] {
 export type Variant = { readonly arrows: readonly FArrow[]; readonly rule: string; readonly keep?: boolean }
 
 // Richtung senkrecht zum Teil am Punkt, die der richtigen Kraft am nächsten liegt
-function acrossPart(j: Joint): number {
+export function acrossPart(j: Joint): number {
   const a = norm(j.into + 90)
   const b = norm(j.into - 90)
   const gap = (t: number) => Math.abs(((t - j.dir.theta + 540) % 360) - 180)
