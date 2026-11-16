@@ -1,0 +1,113 @@
+import { type Page, expect, test } from '@playwright/test'
+
+// Werkstoffkunde (M5 Schritt 1a): Seite des Fachs mit Gebieten (kommende unter „Demnächst“), Gebiet mit Thema und
+// kommenden Themen, Thema „Werkstoffgruppen“ mit drei benannten Stufen und Unterthemen, eine Wissensfrage, eine Rechnung
+// durch alle Schritte, Lernkarte mit einer Rechnung als Beispiel
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
+}
+
+async function expectCleanPage(page: Page, context: string) {
+  await expect(page.locator('code.text-red-700'), context).toHaveCount(0)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
+}
+
+const answers = (page: Page) => page.getByRole('group', { name: 'Antworten' }).getByRole('button')
+const correctFeedback = (page: Page) => page.getByText('Richtig!', { exact: true })
+const wrongFeedback = (page: Page) => page.getByText('Nicht ganz. Versuch es noch einmal.')
+
+// Alle Schritte lösen: Antworten durchprobieren, bis eine richtig ist
+async function solveWholeTask(page: Page) {
+  for (let step = 0; step < 8; step++) {
+    if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) return
+    await expect(page.locator('#question')).toBeVisible()
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      const button = answers(page).nth(i)
+      if (await button.isDisabled()) continue
+      await button.click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+    }
+    await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+}
+
+test('Werkstoffkunde: Start → Fach → Gebiet → Thema, kommende Gebiete unter „Demnächst“', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./')
+  await page.getByRole('link', { name: /^Werkstoffkunde/ }).click()
+  await expect(page).toHaveURL(/#\/fach\/werkstoffkunde$/)
+  await expect(page.getByRole('heading', { name: 'Werkstoffkunde', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Werkstoffe und Eigenschaften/ })).toHaveAttribute('href', '#/gebiet/wk-werkstoffe')
+  await expect(page.getByRole('link', { name: /^Themen mischen/ })).toHaveAttribute('href', '#/mischen/werkstoffkunde')
+  await expect(page.getByText(/^Demnächst: Werkstoffprüfung, Aufbau der Metalle/)).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Werkstoffprüfung/ })).toHaveCount(0)
+  await expectCleanPage(page, 'Fach')
+
+  await page.getByRole('link', { name: /^Werkstoffe und Eigenschaften/ }).click()
+  await expect(page.getByRole('heading', { name: 'Werkstoffe und Eigenschaften', level: 1 })).toBeVisible()
+  await expect(page.getByText('kommt bald')).toHaveCount(2)
+  await expectCleanPage(page, 'Gebiet')
+
+  await page.getByRole('link', { name: /^Werkstoffgruppen/ }).click()
+  await expect(page).toHaveURL(/#\/thema\/wk-gruppen$/)
+  await expect(page.getByRole('heading', { name: 'Werkstoffgruppen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Grundlagen/ })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /^Klausurniveau/ })).toBeEnabled()
+  for (const name of ['Einteilungen und Baum', 'Leicht- und Schwermetalle', 'Einsatz und Werkstoffwahl', 'Geschichte und Bronze']) {
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  }
+  await expectCleanPage(page, 'Thema')
+  await page.getByRole('link', { name: 'Grundlagen geführt üben' }).click()
+  await expect(page).toHaveURL(/#\/ueben\/wk-gruppen\/1-\d+$/)
+  await expect(page.getByText(/^Grundlagen · /)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Werkstoffgruppen: Wissensfrage mit „Warum ist das falsch?“ und Rechnung durch alle Schritte', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Frage 101 (Gusseisen im Baum), Fassung 0
+  await page.goto('./#/ueben/wk-gruppen/1-505050')
+  await expect(page.locator('#question')).toContainText('Gusseisen')
+  await expect(answers(page)).toHaveCount(4)
+  await expectCleanPage(page, 'Frage')
+  // eine falsche Antwort zeigt ihren Denkfehler
+  const all = await answers(page).allTextContents()
+  const wrongIndex = all.findIndex((t) => !t.includes('Eisengusswerkstoffe'))
+  await answers(page).nth(wrongIndex).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/Eisenwerkstoff|Eisen/).first()).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Frage gelöst')
+
+  // Rechnungen der Vertiefung und des Klausurniveaus: alle Schritte, Formeln ohne Fehler
+  for (const ref of ['2-10003', '2-10021', '3-10007', '3-10040']) {
+    await page.goto(`./#/ueben/wk-gruppen/${ref}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `Rechnung ${ref}`)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `Rechnung ${ref} gelöst`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Leicht- und Schwermetalle“ mit einer Rechnung als Beispiel', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/wk-gruppen/wk-leicht-schwer')
+  await expect(page.getByRole('heading', { name: 'Leicht- und Schwermetalle' })).toBeVisible()
+  await expect(page.getByText('Leicht- oder Schwermetall?').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Anderes Beispiel' }).click()
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte')
+  expect(errors).toEqual([])
+})

@@ -3,7 +3,7 @@ import { type Page, expect, test } from '@playwright/test'
 // Technische Mechanik 1 (M11 Schritt 1a, 1b-1): Fach mit der Tätigkeit „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
-// Lernkarten mit Bild und Rechenweg
+// Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -76,15 +76,19 @@ test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, si
   await expect(example).toBeVisible()
   await expect(example.locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Lagerkräfte')
-  // Stufen 1 bis 4 wählbar, 5 kommt in Schritt 1b-2
+  // Stufen 1 bis 5 wählbar (Stufe 5 seit Schritt 1b-2c)
   const levels = page.getByRole('radio', { name: /^Stufe \d/ })
   await expect(levels).toHaveCount(5)
-  for (const i of [0, 1, 2, 3]) await expect(levels.nth(i)).toBeEnabled()
-  await expect(levels.nth(4)).toBeDisabled()
+  for (const i of [0, 1, 2, 3, 4]) await expect(levels.nth(i)).toBeEnabled()
   // Stufe 4: Beispiel als ebenes Tragwerk
   await levels.nth(3).check({ force: true })
   await expect(page.getByTestId('example').locator('[data-kind="planar"] .katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Lagerkräfte, Stufe 4')
+  // Stufe 5: Beispiel mit Buchstaben, Maßkette in a bzw. l
+  await levels.nth(4).check({ force: true })
+  await expect(page.getByTestId('example').locator('[data-kind="planar"] .katex').first()).toBeVisible()
+  await expect(page.getByTestId('example').locator('[data-kind="planar"] tspan').first()).toHaveText(/^[al]$/)
+  await expectCleanPage(page, 'Tätigkeit Lagerkräfte, Stufe 5')
   expect(errors).toEqual([])
 })
 
@@ -133,6 +137,36 @@ for (const [block, seed] of [
     await expect(result.locator('[data-reaction]')).toHaveCount(3)
     await expectCleanPage(page, `${block}.4-${seed} fertig`)
     await showMistake(page, `${block}.4-${seed}`)
+    expect(errors).toEqual([])
+  })
+
+// Stufe 5 (Schritt 1b-2c): mit Buchstaben, je Art eine Aufgabe; beim Überlagern zeigt jeder Lastfall sein eigenes Bild
+for (const [id, kind] of [
+  ['einzelkraft.5-2', 'allgemein'],
+  ['streckenlast.5-6', 'grenzfall'],
+  ['einzelmoment.5-7', 'ueberlagern'],
+] as const)
+  test(`Lagerkräfte Stufe 5, ${id} (${kind}): Aufgabe mit Buchstaben lässt sich lösen`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-lager/${id}`)
+    const figure = page.locator('[data-testid="statics"][data-kind="planar"]')
+    await expect(figure.first().locator('.katex').first()).toBeVisible()
+    // Maßkette mit Buchstaben
+    await expect(figure.first().locator('tspan').first()).toHaveText(/^[al]$/)
+    if (kind === 'ueberlagern') {
+      await expect(page.getByText('Lastfall 1', { exact: true })).toBeVisible()
+      await expect(figure).toHaveCount(2)
+    }
+    if (kind === 'allgemein') await expect(figure.first().locator('[data-slope="4:3"], [data-slope="3:4"]').first()).toBeVisible()
+    await expectCleanPage(page, id)
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result).toBeVisible()
+    await expect(result.locator('[data-reaction]')).toHaveCount(3)
+    if (kind === 'grenzfall') await expect(page.getByText(/Im Grenzfall/)).toBeVisible()
+    await expectCleanPage(page, `${id} fertig`)
+    await showMistake(page, id)
     expect(errors).toEqual([])
   })
 
@@ -223,6 +257,47 @@ test('Lagerkräfte frei, Stufe 4: Kräfte, Betrag und Winkel eintippen, Winkel u
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
   await expectCleanPage(page, 'frei Stufe 4 gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Lagerkräfte frei, Stufe 5: Term eintippen, Einheitenprobe, dann richtig', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // Streckenlast 2q_0 über den ganzen Balken der Länge l: F_A = q_0 l, F_By = q_0 l, F_Bx = 0
+  await page.goto('./#/frei/tm-lager/streckenlast.5-5')
+  await expect(page.locator('[data-testid="statics"][data-kind="planar"]')).toHaveCount(1)
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(3)
+  await expectCleanPage(page, 'frei Stufe 5')
+  // q_0 ohne Länge: keine Kraft (Einheitenprobe)
+  await typeInto(page, 'Dein Ergebnis von Teil 1', 'q_0')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Einheiten passen nicht zusammen.')).toBeVisible()
+  await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
+  // fremder Buchstabe: nicht lesbar
+  await typeInto(page, 'Dein Ergebnis von Teil 1', '3x')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Das kann ich noch nicht lesen.')).toBeVisible()
+  // richtig: q_0 l (nach dem Index mit der Pfeiltaste heraus)
+  for (const part of [1, 2]) {
+    await typeInto(page, `Dein Ergebnis von Teil ${part}`, 'q_0')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.type('l')
+  }
+  await typeInto(page, 'Dein Ergebnis von Teil 3', '0')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ziffern zeigen' })).toHaveCount(0)
+  await expectCleanPage(page, 'frei Stufe 5 gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Grenzfall: Wann hebt ein Lager ab?“ zeigt ein Beispiel der Stufe 5 mit Bild', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-grenzfall')
+  await expect(page.getByRole('heading', { name: 'Grenzfall: Wann hebt ein Lager ab?' })).toBeVisible()
+  await expect(page.locator('[data-testid="statics"][data-kind="planar"]').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Grenzfall')
   expect(errors).toEqual([])
 })
 

@@ -114,7 +114,8 @@ const helperOf = (line: V, angle: FigAngle): V => (angle.ref === 'h' ? { x: line
 
 // Winkel zwischen einer Hilfslinie (gestrichelt) und der Richtung line am Scheitel at; extend: die Linie selbst gestrichelt
 // zeichnen (Verlängerung eines Kraftpfeils über sein Ende hinaus, damit der Winkel außerhalb des Tragwerks steht)
-function angleMark(at: V, line: V, angle: FigAngle, box: Box, labels: Label[], extend = false, rad = 15): ReactNode {
+function angleMark(at: V, line: V, angle: FigAngle, box: Box, labels: Label[], extend = false, rad = 15, upright = false): ReactNode {
+  if (angle.slope) return slopeMark(at, line, angle.slope, box, labels, extend, upright)
   const L = Math.hypot(line.x, line.y)
   const d = { x: line.x / L, y: line.y / L }
   const ref = helperOf(d, angle)
@@ -195,7 +196,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
       const [low, high] = g1.y > g2.y ? [g1, g2] : [g2, g1]
       c.box.add(g1)
       c.box.add(g2)
-      mark = angleMark(low, { x: high.x - low.x, y: high.y - low.y }, { ref: 'h', deg: tilt }, c.box, c.labels, false, 11)
+      mark = angleMark(low, { x: high.x - low.x, y: high.y - low.y }, { ref: 'h', deg: tilt, ...(s.slope ? { slope: s.slope } : {}) }, c.box, c.labels, false, 11)
     }
     return (
       <g data-support="los" data-tilt={tilt}>
@@ -251,7 +252,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
         <Ground x1={Q.x - 13} x2={Q.x + 13} y={Q.y + 12} />
         <Hinge c={h1} />
         <Hinge c={Q} />
-        {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels)}
+        {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels, false, 15, true)}
       </g>
     )
   }
@@ -263,7 +264,36 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
     <g data-support="seil">
       <line x1={r1(h1.x)} y1={r1(h1.y)} x2={r1(Q.x)} y2={r1(Q.y)} stroke={C.beam} strokeWidth={1.6} />
       <Ground x1={Q.x - 16} x2={Q.x + 16} y={Q.y} side={-1} />
-      {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels)}
+      {s.angle && angleMark(Q, { x: -u.x, y: -u.y }, s.angle, c.box, c.labels, false, 15, true)}
+    </g>
+  )
+}
+
+// Steigungsdreieck (Stufe 5, Schritt 1b-2c) am Scheitel at längs der Richtung line: waagrechte Seite h, senkrechte Seite v,
+// beide dünn, die Zahlen außen daneben; extend: die Richtung selbst gestrichelt (Verlängerung eines Kraftpfeils); upright:
+// die senkrechte Seite beginnt am Scheitel (an Decke und Boden, sonst läge die waagrechte Seite auf der Schraffur)
+function slopeMark(at: V, line: V, slope: { readonly h: number; readonly v: number }, box: Box, labels: Label[], extend: boolean, upright = false): ReactNode {
+  const L = Math.hypot(line.x, line.y)
+  const d = { x: line.x / L, y: line.y / L }
+  const S = 24
+  const c = add(at, d, S)
+  const b = upright ? { x: at.x, y: c.y } : { x: c.x, y: at.y }
+  // waagrechte Seite: von at nach b bzw. von b nach c; Zahl auf der Seite ohne Dreieck
+  const hFrom = upright ? b : at
+  const hTo = upright ? c : b
+  const vFrom = upright ? at : b
+  const vTo = upright ? b : c
+  const other = upright ? at : c
+  labels.push({ x: (hFrom.x + hTo.x) / 2, y: hFrom.y + (other.y < hFrom.y ? 8 : -8), tex: `${slope.h}`, kind: 'small' })
+  const away = upright ? c : at
+  labels.push({ x: vFrom.x + (away.x < vFrom.x ? 7 : -7), y: (vFrom.y + vTo.y) / 2, tex: `${slope.v}`, kind: 'small' })
+  box.add(c)
+  box.add(b)
+  return (
+    <g data-slope={`${slope.h}:${slope.v}`}>
+      {extend && <line x1={r1(at.x)} y1={r1(at.y)} x2={r1(c.x)} y2={r1(c.y)} stroke={C.muted} strokeWidth={1} strokeDasharray="3 2" />}
+      <line x1={r1(at.x)} y1={r1(at.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.muted} strokeWidth={1} />
+      <line x1={r1(b.x)} y1={r1(b.y)} x2={r1(c.x)} y2={r1(c.y)} stroke={C.muted} strokeWidth={1} />
     </g>
   )
 }
@@ -374,7 +404,7 @@ function load(l: PlanarLoad, c: Ctx, bad = false): ReactNode {
       <circle cx={r1(C0.x)} cy={r1(C0.y)} r={1.8} fill={C.beam} />
       <line x1={r1(side.x)} y1={r1(side.y)} x2={r1(side.x)} y2={r1(weightTop)} stroke={C.beam} strokeWidth={1.6} />
       <rect x={r1(side.x - 9)} y={r1(weightTop)} width={18} height={16} rx={2} fill="var(--color-zinc-300)" stroke={C.beam} strokeWidth={1.6} />
-      {l.angle && angleMark(start, u, l.angle, c.box, c.labels)}
+      {l.angle && (l.angle.slope ? angleMark(add(start, u, 10), u, l.angle, c.box, c.labels, false, 15, true) : angleMark(start, u, l.angle, c.box, c.labels))}
     </g>
   )
 }
@@ -493,6 +523,24 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
 
 const meterText = (d: number) => `${(Math.round(d * 100) / 100).toString().replace('.', ',')} m`
 
+// Länge mit Buchstaben (Stufe 5): a und l in der Schrift der Formeln (KaTeX), z. B. 2a, 3a/2, l/4; in einer kursiven
+// Schrift ohne Serifen sähe l wie ein Schrägstrich aus
+function LetterLength({ text }: { text: string }) {
+  return (
+    <>
+      {[...text].map((ch, i) =>
+        ch === 'a' || ch === 'l' ? (
+          <tspan key={i} fontFamily="KaTeX_Math, 'Times New Roman', serif" fontStyle="italic" fontSize="1.15em">
+            {ch}
+          </tspan>
+        ) : (
+          ch
+        ),
+      )}
+    </>
+  )
+}
+
 // geschätzte Größe einer Beschriftung im Bild (KaTeX mit fester Schriftgröße)
 function labelSize(l: Label): { w: number; h: number } {
   const visible = l.tex.replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}_^\\]/g, '').length
@@ -585,7 +633,7 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
       if (i > 0)
         dims.push(
           <text key={`vx${i}`} x={r1((x + dx[i - 1]) / 2)} y={r1(dimY - 5)} textAnchor="middle" fontSize={x - dx[i - 1] < 30 ? 9 : 11} fill={C.muted}>
-            {meterText(figure.dimsX[i] - figure.dimsX[i - 1])}
+            {figure.dimLabelsX ? <LetterLength text={figure.dimLabelsX[i - 1]} /> : meterText(figure.dimsX[i] - figure.dimsX[i - 1])}
           </text>,
         )
     })
@@ -598,7 +646,7 @@ export function PlanarStatics({ figure, label, bad = null }: { figure: PlanarFig
       if (i > 0)
         dims.push(
           <text key={`vy${i}`} x={r1(dimX + 5)} y={r1((y + dy[i - 1]) / 2 + 4)} fontSize={11} fill={C.muted}>
-            {meterText(figure.dimsY[i] - figure.dimsY[i - 1])}
+            {figure.dimLabelsY ? <LetterLength text={figure.dimLabelsY[i - 1]} /> : meterText(figure.dimsY[i] - figure.dimsY[i - 1])}
           </text>,
         )
     })

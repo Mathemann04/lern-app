@@ -41,8 +41,16 @@ export type AreaIcon =
   | 'mix'
   // Kachel „Probeklausur": Blatt mit Zeilen und Uhr
   | 'exam'
-  // Fach Werkstoffkunde (kommt noch): Kristallgitter
+  // Fach Werkstoffkunde und Gebiet „Aufbau der Metalle“: Kristallgitter
   | 'material'
+  // Werkstoffkunde (M5): Baum der Werkstoffgruppen, Prüfung (Eindruck im Werkstück), Zustandsdiagramm (Linse), Körner im
+  // Gefüge, Hochofen, Kette eines Kunststoffs
+  | 'materialTree'
+  | 'testing'
+  | 'phaseDiagram'
+  | 'grains'
+  | 'furnace'
+  | 'polymer'
   // Physik (M10): Bewegungen, Diagramme, Würfe, Drehbewegungen, Kräfte, Impuls, Energie, starre Körper, Schwingungen
   | 'motion'
   | 'diagram'
@@ -214,6 +222,8 @@ export const LIMITS = 'grenzwerte'
 export const MECH_LAGER = 'tm-lager'
 // Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
 export const PHYS_EINHEITEN = 'phys-einheiten'
+// Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
+export const WK_GRUPPEN = 'wk-gruppen'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -232,9 +242,11 @@ export const ENERGIE = 'chem-energie'
 export const isChemCourse = (id: string) => id.startsWith('chem-')
 // Physik-Tätigkeiten: Ids mit „phys-“ (M10), Engine wie Chemie aus Wissensfragen und Rechnungen (engine/phys/)
 export const isPhysCourse = (id: string) => id.startsWith('phys-')
-// Themen mit Wissensfragen und Rechnungen (engine/quiz/topicEngine.ts): Chemie und Physik. Frei rechnen geht dort im
-// geführten Bildschirm (Zahlen eintippen), nicht mit der Mathe-Tastatur
-export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id)
+// Werkstoffkunde-Themen: Ids mit „wk-“ (M5), Engine wie Chemie aus Wissensfragen und Rechnungen (engine/wk/)
+export const isWkCourse = (id: string) => id.startsWith('wk-')
+// Themen mit Wissensfragen und Rechnungen (engine/quiz/topicEngine.ts): Chemie, Physik und Werkstoffkunde. Frei rechnen geht
+// dort im geführten Bildschirm (Zahlen eintippen), nicht mit der Mathe-Tastatur
+export const isQuizCourse = (id: string) => isChemCourse(id) || isPhysCourse(id) || isWkCourse(id)
 
 // Themen mit Testseite in der Formel-Galerie (auch solche, die noch nicht spielbar sind); bei Chemie
 // die Seite „Fragen durchsehen"
@@ -526,7 +538,7 @@ const limitLevels: LevelPreview[] = [
   },
 ]
 
-// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1, frei seit 1b-2a): Stufe 5 kommt mit Schritt 1b-2c
+// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1, frei seit 1b-2a, Stufe 5 mit Buchstaben seit 1b-2c)
 const lagerLevels: LevelPreview[] = [
   {
     level: 1,
@@ -556,7 +568,13 @@ const lagerLevels: LevelPreview[] = [
     title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung',
     examples: [String.raw`4\,F_B\cos 30^\circ - 2\cdot 6 = 0`, String.raw`F_A = \sqrt{F_{Ax}^2 + F_{Ay}^2}`],
   },
-  { level: 5, available: false, name: 'Profi', title: 'Profi – mehrteilig und mit Grenzfällen (kommt bald)', examples: [] },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – alles mit Buchstaben: Lagerkräfte als Term mit Einheitenprobe, Grenzfall „Wann hebt das Lager ab?“, Lastfälle überlagern',
+    examples: [String.raw`F_B = \frac{3}{4}F + \frac{1}{2}q_0\,a`, String.raw`F \le 2\,q_0\,a`, String.raw`F_B = \underbrace{\tfrac{5}{4}F}_{\text{Lastfall 1}} + \underbrace{\tfrac{M_0}{l}}_{\text{Lastfall 2}}`],
+  },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)
@@ -953,25 +971,55 @@ const comingSoon = (id: string, title: string, description: string, icon: AreaIc
   ...(tone ? { tone } : {}),
 })
 
+// Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
+const gruppenLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Baum der Werkstoffgruppen, Leicht- und Schwermetalle, Einsatz, Bronze und Zeitalter',
+    examples: [String.raw`5\,\mathrm{g/cm^3} = 5\,\mathrm{kg/dm^3}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Drei Einteilungen, Rennofen und Hochofen, Dichte rechnen, Bronze aus dem Massenverhältnis',
+    examples: [String.raw`\rho = \frac{m}{V}`, String.raw`w_\text{Sn} = \frac{1}{9 + 1}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Werkstoffwahl mit Begründung, Einordnen mit Fallen, Dichte aus den Maßen, Bronze rückwärts',
+    examples: [String.raw`V = \frac{\pi}{4}\,d^2\,l`],
+  },
+]
+
+// Unterthemen der Werkstoffgruppen (Zuordnung der Fragen in engine/wk/bank/gruppen.ts und der Rechnungen, part)
+const gruppenParts: CoursePart[] = [
+  { id: 'einteilungen', title: 'Einteilungen und Baum', levels: [1, 2, 3] },
+  { id: 'leicht-schwer', title: 'Leicht- und Schwermetalle', levels: [1, 2, 3] },
+  { id: 'einsatz', title: 'Einsatz und Werkstoffwahl', levels: [1, 2, 3] },
+  { id: 'geschichte', title: 'Geschichte und Bronze', levels: [1, 2, 3] },
+]
+
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
 // aus der Auswahl, die Formeln hier zeigt die Galerie
 const einheitenLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz',
+    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz, Einheit einer einfachen Formel, Kelvin und Fahrenheit',
     examples: [String.raw`72\,\mathrm{km/h} = \;?\;\mathrm{m/s}`, String.raw`4{,}7\,\mathrm{\mu s} = \;?\;\mathrm{s}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln',
+    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln, Einheiten einsetzen, Fahrenheit, Temperaturänderungen',
     examples: [String.raw`2{,}5\,\mathrm{cm^2} = \;?\;\mathrm{m^2}`, String.raw`1400\,\mathrm{U/min} = \;?\;\mathrm{rad/s}`],
   },
   {
     level: 3,
     available: true,
-    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln einsetzen',
+    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln, welche Formel kann stimmen?, Fahrenheit und Kelvin',
     examples: [String.raw`19\,440\,\mathrm{km/h^2} = \;?\;\mathrm{m/s^2}`, String.raw`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}}`],
   },
 ]
@@ -1379,12 +1427,111 @@ export const SUBJECTS: readonly Subject[] = [
     ],
   },
   {
+    // Werkstoffkunde (M5, docs/PLAN-M5.md): wie Chemie Fach → Gebiete → Themen → Unterthemen → drei Stufen; Gebiete ohne
+    // spielbares Thema stehen auf der Seite des Fachs unter „Demnächst“
     id: 'werkstoffkunde',
     title: 'Werkstoffkunde',
-    description: 'Aufbau und Eigenschaften der Werkstoffe',
+    description: 'Werkstoffgruppen; bald Eigenschaften, Prüfung, Gefüge, Zustandsdiagramme und Stahl',
     icon: 'material',
     tone: 'cyan',
-    areas: [],
+    levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
+    mix: true,
+    areas: [
+      {
+        id: 'wk-werkstoffe',
+        title: 'Werkstoffe und Eigenschaften',
+        description: 'Werkstoffgruppen, Kennwerte und Zugversuch',
+        icon: 'materialTree',
+        tone: 'cyan',
+        courses: [
+          {
+            id: WK_GRUPPEN,
+            title: 'Werkstoffgruppen',
+            description: 'Baum der Werkstoffgruppen, Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter und Werkstoffwahl',
+            icon: 'materialTree',
+            cards: WK_GRUPPEN,
+            levels: gruppenLevels,
+            free: false,
+            focus: true,
+            parts: gruppenParts,
+          },
+          comingSoon('wk-eigenschaften', 'Eigenschaften und Kennwerte', 'Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung', 'materialTree'),
+          comingSoon('wk-zugversuch', 'Zugversuch', 'Spannung, Dehnung, Kennwerte aus der Kurve, Proben und Schrauben', 'materialTree'),
+        ],
+      },
+      {
+        id: 'wk-pruefung',
+        title: 'Werkstoffprüfung',
+        description: 'Härte, Kerbschlag, Schwingfestigkeit und zerstörungsfreie Prüfung',
+        icon: 'testing',
+        tone: 'orange',
+        courses: [
+          comingSoon('wk-haerte', 'Härteprüfung', 'Brinell, Vickers, Rockwell', 'testing'),
+          comingSoon('wk-kerbschlag', 'Kerbschlagbiegeversuch', 'Kerbschlagarbeit, Hochlage und Tieflage', 'testing'),
+          comingSoon('wk-schwingfestigkeit', 'Schwingfestigkeit', 'Schwingspiel und Wöhlerkurve', 'testing'),
+          comingSoon('wk-zfp', 'Zerstörungsfreie Prüfung', 'Verfahren und ihre Grenzen', 'testing'),
+        ],
+      },
+      {
+        id: 'wk-aufbau',
+        title: 'Aufbau der Metalle',
+        description: 'Bindung, Kristallgitter, Gitterfehler und Diffusion',
+        icon: 'material',
+        tone: 'violet',
+        courses: [
+          comingSoon('wk-gitter', 'Bindung und Kristallgitter', 'Bindungsarten, Elementarzellen, Gleitsysteme', 'material'),
+          comingSoon('wk-gitterfehler', 'Gitterfehler und Diffusion', 'Leerstellen, Versetzungen, Korngrenzen, Diffusion', 'material'),
+        ],
+      },
+      {
+        id: 'wk-zustand',
+        title: 'Erstarrung und Zustandsdiagramme',
+        description: 'Erstarrung, Zweistoffsysteme, Hebelgesetz und Gefüge',
+        icon: 'phaseDiagram',
+        tone: 'rose',
+        courses: [
+          comingSoon('wk-erstarrung', 'Erstarrung', 'Keimbildung, Gussgefüge, Abkühlkurven', 'phaseDiagram'),
+          comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'),
+          comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
+        ],
+      },
+      {
+        id: 'wk-festigkeit',
+        title: 'Ver- und Entfestigung',
+        description: 'Verfestigung, Glühen und Umformen',
+        icon: 'grains',
+        tone: 'emerald',
+        courses: [
+          comingSoon('wk-verfestigung', 'Verfestigung', 'Mischkristalle, Ausscheidungen, Korngröße, Kaltverfestigung', 'grains'),
+          comingSoon('wk-gluehen', 'Glühen und Umformen', 'Erholung, Rekristallisation, kalt und warm umformen', 'grains'),
+        ],
+      },
+      {
+        id: 'wk-stahl',
+        title: 'Stahl',
+        description: 'Herstellung, Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle',
+        icon: 'furnace',
+        tone: 'blue',
+        courses: [
+          comingSoon('wk-stahlherstellung', 'Stahlherstellung', 'Hochofen, Konverter, Pfanne und Gießen', 'furnace'),
+          comingSoon('wk-eisen-kohlenstoff', 'Eisen-Kohlenstoff-Diagramm', 'sobald das Skript da ist', 'furnace'),
+          comingSoon('wk-waermebehandlung', 'Wärmebehandlung', 'sobald das Skript da ist', 'furnace'),
+          comingSoon('wk-staehle', 'Stähle bezeichnen und anwenden', 'sobald die Skripte da sind', 'furnace'),
+        ],
+      },
+      {
+        id: 'wk-weitere',
+        title: 'Weitere Werkstoffe',
+        description: 'Gusseisen, Nichteisenmetalle und Kunststoffe',
+        icon: 'polymer',
+        tone: 'sky',
+        courses: [
+          comingSoon('wk-gusseisen', 'Gusseisenwerkstoffe', 'sobald das Skript da ist', 'polymer'),
+          comingSoon('wk-ne-metalle', 'Nichteisenmetalle', 'sobald das Skript da ist', 'polymer'),
+          comingSoon('wk-kunststoffe', 'Kunststoffe', 'sobald das Skript da ist', 'polymer'),
+        ],
+      },
+    ],
   },
   {
     id: 'physik',
@@ -1406,7 +1553,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_EINHEITEN,
             title: 'Einheiten und Messwerte',
-            description: 'Einheiten umrechnen, Vorsätze und Zehnerpotenzen; bald auch Temperatur und Messwerte',
+            description: 'Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur; bald auch Messwerte',
             icon: 'units',
             tone: 'cyan',
             cards: PHYS_EINHEITEN,
@@ -1473,7 +1620,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
-            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, mit Bild',
+            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild',
             icon: 'statics',
             tone: 'cyan',
             cards: 'mechanik',

@@ -1656,6 +1656,107 @@ Neue Entscheidungen unten anfügen.
     zweiten Aufgabe eine falsche Ersatzkraft. Stufe 1 nennt nur die gesuchte Größe, ohne Satz zur Probe.
   - **Überall, wo das Freikörperbild steht:** geführt beim Ergebnis, frei nach „Richtig!“ und am Ende des Lösungswegs, auf
     den Lernkarten. Die Spielwiese „Last verschieben“ bleibt Schritt 1b-3.
+- 16.11.2026: M10 Schritt 1a-2 (Spur B, von Hand gestartet, obwohl Spur B laut SPUREN.md pausiert ist: Die geplante Aufgabe
+  wurde ausdrücklich ausgelöst, darum lief die Sitzung nach dem üblichen Ablauf). Entscheidungen:
+  - **Einheiten prüfen aus Gesetzen:** 35 Gesetze (Kinematik, Kräfte, Energie, Drehbewegung, Druck) als Größe gleich Zahl
+    mal Produkt aus Größen mit Hochzahlen (`phys/formulas.ts`). Die Engine stellt jedes nach jeder Größe um, schreibt die
+    Formel wie in den Unterlagen ($t = \sqrt{\frac{2h}{g}}$, $T = 2\pi\sqrt{\frac{m}{k}}$) und rechnet die Einheit als
+    Hochzahlen je Basiseinheit. So gibt es 108 Formeln statt einer Handvoll. Drehung starrer Körper (Trägheitsmoment,
+    Drehimpuls) bleibt draußen, bis die Folien da sind.
+  - **Stufe aus der Formel:** Grundlagen ohne Newton, Joule, Watt, Pascal und Hertz, ohne Wurzel, höchstens ein Quadrat
+    einer einfachen Einheit (ein Schritt); Vertiefung mit Wurzel und Quadraten oder genau einer Größe in abgeleiteter
+    Einheit, deren Basiseinheiten der Text nennt (Schritte „Einheiten einsetzen“ und „Ergebnis“); Klausurniveau mit dem
+    Schritt „In Basiseinheiten“ und „Welche Formel kann stimmen?“ (falsche Formeln: umgedreht, eine Größe auf der falschen
+    Seite, Quadrat oder Wurzel vergessen; nur solche mit falscher Einheit).
+  - **Welcher Fehler zählt:** Ergeben zwei typische Fehler dieselbe falsche Einheit, zählt der beim Einsetzen (Formelzeichen
+    als Einheit, falsche Seite, Hochzahl nur an einem Teil, Wurzel, Einheit verwechselt) vor dem beim Zusammenzählen
+    (Quadrat am Meter, Hochzahl der Sekunde, Gramm): Er erklärt genauer, woher die Antwort kommt.
+  - **Winkel:** $\mathrm{rad/s}$ wird eingesetzt, wie es dasteht; in Basiseinheiten fällt der Radiant weg ($\mathrm{1/s}$),
+    die Erklärung sagt warum.
+  - **Temperatur:** Celsius und Kelvin, Celsius und Fahrenheit (Grundlagen ein Schritt, ab Vertiefung erst der Ansatz),
+    Temperaturänderungen und auf Klausurniveau Fahrenheit und Kelvin über Celsius. Alle Werte gehen genau auf (höchstens zwei
+    Nachkommastellen); Fahrenheit-Angaben sind so gewählt, dass Celsius genau herauskommt. Änderungen werden als Betrag
+    gefragt („Um wie viel Kelvin sinkt die Temperatur?“).
+  - **Bild „drei Skalen“** (neu, im Plan nicht genannt): Kelvin, Celsius und Fahrenheit nebeneinander, gleiche Höhe für
+    dieselbe Temperatur, Festpunkte auf jeder Skala; die gefragte Skala zeigt ein Fragezeichen bis zur Antwort, nach dem
+    Ansatz noch nicht den Wert (der ist die Antwort des nächsten Schritts). Kein Abspielen.
+  - **Gleiche Anteile der Bausteine:** Die Rechenarten jedes Bausteins haben zusammen den Anteil 3 je Stufe, damit bei
+    „Alle“ jeder Baustein gleich oft drankommt.
+  - **Abwechslung:** Formen wie bisher unter den ersten 200 Aufgaben eines Bausteins (mindestens 65), den Anteil der
+    häufigsten Form aber an 400 Aufgaben gemessen (höchstens 5 %). Seit sich vier Bausteine die Nummern teilen, lag eine
+    Umrechnung bei 200 Aufgaben zufällig bei 5,5 % (11 von 200); bei 400 sind es 4 %. Die Kennzahlen selbst bleiben.
+  - **Nach der unabhängigen Prüfung:** Zurückführen ohne Kreis (das Joule nicht über das Watt, das Newton nicht über die
+    Gravitationskonstante); der Zwischenschritt „In Basiseinheiten“ entfällt, wenn seine Antwort schon das Ergebnis wäre.
+    Falsche Ansätze, die denselben Wert ergeben (bei $0\,{}^\circ\mathrm{C}$ oder $32\,{}^\circ\mathrm{F}$), fallen weg.
+    „Warum ist das falsch?“ verrät bei sechs Fragen nicht mehr die Antwort (eigene Texte an den Antworten), drei Texte
+    passen jetzt zur falschen Antwort (neuer Denkfehler „nur auf die Zahlen geachtet“). Bei „Welche Formel kann stimmen?“
+    steht jedes Zeichen mit Name und Einheit dabei, sonst lassen sich Zeichen wie $M$ (Drehmoment oder Masse?) falsch lesen;
+    bei den anderen Aufgaben die Einheit der Konstanten $k$, $d$ und $G$. Temperaturen als Zahlenwertgleichung wie in der
+    Vorlesung ($T/\mathrm{K} = \vartheta/{}^\circ\mathrm{C} + 273{,}15$), weil $T = \vartheta + 273{,}15$ Größen mit
+    verschiedenen Einheiten addierte. $1\,\mathrm{Hz} = \frac{1}{\mathrm{s}}$ statt „$1\,\mathrm{1/s}$“.
+
+- 16.11.2026: M5 Schritt 1a (Werkstoffkunde, Spur D). Entscheidungen:
+  - **Von Hand gestartet trotz Pause:** Die geplante Aufgabe der Spur D ist seit dem 15.11.2026 ausgeschaltet (nur A und C
+    laufen). Sie lief am 16.11.2026 um 06:07 Uhr außerhalb ihres Takts, zusammen mit Spur B; das geht nur über „jetzt
+    ausführen“. Die Sitzung hat das als Wunsch des Nutzers gewertet, genau einen Schritt gemacht und das Schild
+    „besetzt … von Hand gestartet“ gesetzt. Die Pause selbst bleibt (docs/SPUREN.md).
+  - **Schritt 1 geteilt:** 1a Fach, Engine, Thema „Werkstoffgruppen“ mit Fragen, Rechnungen und Lernkarten; 1b die Bilder
+    „Baum“ und „Dichte-Skala“ und der Abgleich der Kennwerte. Der erste Versuch des ganzen Schritts brach am Nutzungslimit ab.
+  - **Engine auf `engine/quiz/`:** Werkstoffkunde nutzt die allgemeine Engine für Fragen und Rechnungen wie Physik
+    (`topicEngine`, `calcRegistry` mit Vorsilbe „wk“). Aus `chem/` musste nichts verschoben werden; die Grundform der
+    Rechnungen (`ChemGenerator`) und die Toleranz der falschen Werte (`tolerantWrongs`) werden wie bei Physik mitbenutzt.
+  - **Seite des Fachs wie Chemie:** Gebiete als Kacheln, Gebiete ohne spielbares Thema in „Demnächst“ (nicht wie Physik
+    nach Teilen gegliedert), so wie im freigegebenen Plan. Kommende Themen der Kapitel 8 bis 14 stehen schon blass in ihren
+    Gebieten („sobald das Skript da ist“); ihre Ids dürfen sich bis zum Bau noch ändern.
+  - **Rechnungen erst ab Vertiefung:** Dichte (Leicht- oder Schwermetall) und Bronze aus dem Massenverhältnis führt
+    WERKSTOFFKUNDE.md als Ergänzung; Ergänzungen kommen laut Regeln §8 erst ab der Vertiefung. Grundlagen haben deshalb nur
+    Wissensfragen. Anteil der Rechnungen 25 % (viel Wissen, wenige Rechnungen).
+  - **Kennwerte ohne Abruf eingetragen:** Webzugriff war in der automatischen Sitzung gesperrt. Dichte und
+    Schmelztemperatur stammen aus dem CRC Handbook (wie in den Infoboxen der Elemente) und sind in `materials.ts` als „ohne
+    Abruf eingetragen“ gekennzeichnet; Rechnungen nutzen nur Metalle, deren Werte in allen gängigen Tabellen auf drei Ziffern
+    gleich sind (nicht Zinn, nicht Titan wegen der Grenze 4 bis 6 g/cm³). Abgleich in Schritt 1b.
+  - **Fallen in der Einteilung:** Antworten wie „Schwermetall, denn $7130 > 5$“ (richtiges Urteil, falscher Grund) zählen
+    als falsch; auf Klausurniveau heißt die Frage deshalb „Welcher Werkstoff ist ungeeignet, und warum?“ und prüft Urteil und
+    Grund. Die falsche Einteilung „Grenze bei Wasser“ steht ohne Einheit da („2,7 > 1“), so ist die richtige Antwort nicht
+    auffällig oft die kürzeste.
+  - **Werkstoffwahl nur eindeutig:** Gefragt wird die wichtigste Anforderung nur bei Gegenständen, bei denen sie
+    unstrittig ist (Implantat, Schneidebrett, Skibindung, Helm); beim Geländer an der See heißt es „kommt besonders dazu“,
+    weil jedes Geländer auch fest sein muss.
+  - **Befunde der inhaltlichen Prüfung übernommen:** Legierung und Verbund unterscheidet die App über die Entstehung
+    (Legierung aus einer gemeinsamen Schmelze, auch wenn sie danach aus verschiedenen Kristallen besteht; Verbund aus zwei
+    fertigen, zusammengefügten Werkstoffen), nicht über „gelöst oder nebeneinander“ (widerspräche Kapitel 3 und 5). „Auch
+    Leichtmetalle gehen unter“ heißt jetzt „übliche Leichtmetalle“ (Lithium schwimmt). Mehrdeutiges ersetzt (Tragseil statt
+    Brückentragwerk, Frischhaltefolie, Leiterseil einer Freileitung). Wo ein „Warum ist das falsch?“ die Antwort verraten
+    hätte, steht an der Antwort ein eigener Text; vier Fragen, deren falsche Antworten alle denselben Denkfehler hatten
+    (Keramik, Rennofen, Hochofen, Zeitalter), sind jetzt „Wähle alle richtigen“. Reihenfolge der Dichten und „Leichtmetalle
+    gehen unter“ sind als Ergänzung gekennzeichnet. Chrom in der Tabelle auf den Wert des CRC Handbook korrigiert.
+  - **Keine Größen-Verräter:** Bei Volumen und Umrechnen war die richtige Zahl immer die kleinste. Zwei weitere typische
+    Fehler mit zu kleinem Wert (durch eine Million statt durch tausend; Kilogramm nicht in Gramm umgerechnet) gleichen das aus.
+
+- 16.11.2026: M11 Schritt 1b-2c (Stufe 5 „Profi“ der Lagerkräfte, mit Buchstaben, Spur C). Entscheidungen:
+  - **Buchstaben:** Lasten als Vielfache von $F$ (Kräfte, je Aufgabe verschiedene Vielfache, damit jede Kraft ihren eigenen
+    Namen hat), $G$ (Gewicht, auch über eine Rolle), $q_0$ (Streckenlast) und $M_0$ (Einzelmoment); Längen als Vielfache von
+    $a$ oder, beim einfachen Balken, als Bruchteile von $l$. Ergebnisse sind Summen aus diesen Buchstaben, genau gerechnet.
+  - **Schräge Kräfte und Lager nur mit Steigungsdreieck 3 : 4 : 5** (wie in den Stufen 1 bis 3): Die Brüche bleiben genau,
+    die Terme lesbar. Winkel wie $30^\circ$ und $45^\circ$ übt Stufe 4 mit Zahlen. Im Bild steht an jeder schrägen Kraft und an
+    jedem schrägen Lager ein kleines Steigungsdreieck statt eines Winkelbogens.
+  - **Drei Arten:** allgemein (alle Lagerkräfte als Term, mit Probe), Grenzfall (ein Lager, auf dem das Tragwerk nur aufliegt,
+    kann nur drücken, ein Seil nur ziehen: Wie groß darf eine Last höchstens bzw. muss sie mindestens sein?) und Überlagern
+    (zwei Lastfälle, je ein eigenes Bild, Ergebnisse addieren). Anteile etwa 40, 30 und 30 Prozent; mit Einspannung kein
+    Grenzfall (sie hebt nicht ab). Ohne Schätzen (das Vorzeichen hängt von den Buchstaben ab) und ohne Betrag und Richtung
+    (übt Stufe 4).
+  - **Einheitenprobe als roter Faden:** Falsche Antworten, bei denen ein Hebelarm oder eine Länge fehlt bzw. zu viel ist,
+    verletzen die Einheiten; neuer Fehler `tm-einheit`. Im freien Modus erkennt die App jede Eingabe mit falscher Einheit
+    (Längen verdoppelt, Kräfte verdreifacht), auch ohne passenden typischen Fehler.
+  - **Lastfälle mit Worten:** „$F_B$ (Lastfall 1)“ statt $F_B^{(1)}$, weil $M^{(A)}$ in der App den Bezugspunkt meint
+    (docs/MECHANIK.md; Befund der unabhängigen Prüfung).
+  - **Seile ziehen:** Hängt das Tragwerk an einem Seil, ist außerhalb des Grenzfalls die Seilkraft für alle Werte der
+    Buchstaben positiv, beim Überlagern auch in jedem Lastfall (wie Stufe 4; Befund der Prüfung).
+  - **Freier Modus:** jede gleichwertige Form zählt (Vergleich an vier festen Stellen); gerundete Kommazahlen statt Brüchen
+    heißen „Fast“ (bezogen auf die Größe der einzelnen Glieder, auch wenn sie sich fast aufheben); Folgefehler werden nicht
+    angestrichen, beim Grenzfall auch die Grenze aus einer falschen Lagerkraft. Kein Ziffern-Tipp (Terme haben keine Ziffern).
+  - **Nicht in diesem Schritt:** mehrteilige Tragwerke (Dreigelenkbogen, Gelenkrahmen, Stehleiter) und Ausnahmewinkel
+    (Determinante null) kommen mit Schritt 3 (mehrteilige Tragwerke und Bestimmtheit), wo sie hingehören.
 
 - 16.11.2026: M13 Schritt 4b-1 (Klausuraufgabe „Ableitungen“, Spur A). Entscheidungen:
   - **Schritt 4b geteilt:** erst die Klausuraufgabe (4b-1), dann das Bild „Tangente und Steigung“ (4b-2); beide Teile sind groß,

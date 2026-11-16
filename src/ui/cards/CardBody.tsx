@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, examplesFor, isChemExample, isLimitExample, isMechExample, isPhysExample, isVectorExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
+import { thermoAllKnown } from '../../engine/phys/thermo.ts'
+import { ThermoScales } from '../phys/ThermoScales.tsx'
+import { wkCardExample } from '../../engine/wk/engine.ts'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
@@ -95,6 +98,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <MechExample key={index} example={current} />
       ) : isPhysExample(current) ? (
         <PhysExample key={index} example={current} />
+      ) : isWkExample(current) ? (
+        <WkExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -192,16 +197,32 @@ function MechExample({ example }: { example: MechCardExample }) {
   )
 }
 
-// Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette
+// Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette, bei Temperaturen den drei
+// Skalen mit allen Werten
 function PhysExample({ example }: { example: PhysCardExample }) {
   const { course, kind, level, seed, sub } = example.phys
   const task = useMemo(() => physCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
   if (!task) return null
   const chain = task.steps.at(-1)?.chain
+  const thermo = task.steps.at(-1)?.thermo
   return (
     <>
       <TaskLines task={task} />
       {chain && <UnitChain chain={chain} solved />}
+      {thermo && <ThermoScales figure={thermoAllKnown(thermo)} solved />}
+    </>
+  )
+}
+
+// Werkstoffkunde (M5): Rechnung des Baukastens mit Rechenweg
+function WkExample({ example }: { example: WkCardExample }) {
+  const { course, kind, level, seed, sub } = example.wk
+  const task = useMemo(() => wkCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
+  if (!task) return null
+  return (
+    <>
+      <TaskLines task={task} />
+      {task.resultText && <RichText text={task.resultText} className="text-lg font-medium" />}
     </>
   )
 }

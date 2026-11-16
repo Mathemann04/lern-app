@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-1 fertig** (15.11.2026); als Nächstes 1a-2.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-2 fertig** (16.11.2026); als Nächstes 1a-3.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -273,8 +273,16 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Zehnerpotenzen“ (44 Größen in Situationen; Vorsatz als Zehnerpotenz und zurück, Vorsatz wechseln, auf Klausurniveau Größen mit Vorsätzen in
        fünf Formeln einsetzen) in drei Stufen geführt, 14 Wissensfragen, 15 Rechenfehler und 16 Denkfehler mit eigenen
        Texten, fünf Lernkarten, Bild „Einheiten kürzen“ (Lücke im Faktor, nach der Antwort schräg durchstreichen).
-     - **1a-2:** Bausteine „Einheiten prüfen“ (auf Basiseinheiten zurückführen, Einheit einer Formel) und „Temperatur“
-       mit Wissensfragen (auch SI-Basiseinheiten), Fehlern und Karten.
+     - **1a-2 (fertig, 16.11.2026):** Bausteine „Einheiten prüfen“ und „Temperatur“. „Einheiten prüfen“: 35 Gesetze aus
+       Kinematik, Kräften, Energie und Drehbewegung, die Engine stellt jedes nach jeder Größe um (108 Formeln); Stufe nach
+       der Formel (Grundlagen ein Schritt ohne Newton, Joule, Watt; Vertiefung „Einheiten einsetzen“ und „Ergebnis“, eine
+       abgeleitete Einheit wird im Text erklärt; Klausurniveau mit dem Schritt „In Basiseinheiten“), dazu Newton, Hertz,
+       Joule, Pascal und Watt auf Basiseinheiten zurückführen und auf Klausurniveau „Welche Formel kann stimmen?“ (vier
+       Formeln, die falschen umgedreht oder ohne Quadrat bzw. Wurzel). „Temperatur“: Celsius und Kelvin, Celsius und
+       Fahrenheit (ab Vertiefung mit Ansatz), Temperaturänderungen, auf Klausurniveau Fahrenheit und Kelvin über Celsius;
+       50 Situationen und 14 Änderungen, alle Werte gehen genau auf. Bild „drei Skalen“ (Kelvin, Celsius, Fahrenheit
+       nebeneinander, Fragezeichen auf der gefragten Skala bis zur Antwort, bei Änderungen eine Klammer). 13 Wissensfragen
+       (auch SI-Basiseinheiten), 20 Rechenfehler, 19 Denkfehler, fünf Lernkarten.
      - **1a-3:** Freier Modus: Zahl und Einheit eintippen (Knöpfe für die Einheit, jede passende Einheit zählt),
        gezielt üben.
    - **1b:** Bausteine signifikante Stellen, Messreihen, Messabweichungen, Skalare und Vektoren; Bilder Zielscheiben,
@@ -344,6 +352,30 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-vorsatz-richtung` | Vorsatz falsch herum gewechselt | $3{,}3\,\mathrm{ns} = 3{,}3 \cdot 10^{-3}\,\mathrm{ps}$ |
   | `phys-potenz-addiert` | Hochzahlen beim Teilen addiert | $f = \frac{1}{2{,}5\,\mathrm{ms}} = 4 \cdot 10^{-4}\,\mathrm{Hz}$ |
   | `phys-vorsatz-nicht-umgerechnet` | Vorsatz vor dem Einsetzen nicht umgerechnet | $f = \frac{1}{2{,}5\,\mathrm{s}} = 0{,}4\,\mathrm{Hz}$ |
+
+  Seit Schritt 1a-2 (Katalogbeispiele in `phys/pruefen.test.ts` und `phys/temperatur.test.ts`):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-zeichen-einheit` | Formelzeichen als Einheit gelesen ($m$ als Meter, $W$ als Watt) | $P = \frac{W}{t}$: $[P] = \frac{\mathrm{W}}{\mathrm{s}}$ |
+  | `phys-kehrwert-einheit` | Einheit auf der falschen Seite des Bruchstrichs | $\rho = \frac{m}{V}$: $\mathrm{kg{\cdot}m^3}$ |
+  | `phys-quadrat-vergessen` | Quadrat am Meter vergessen | $1\,\mathrm{J} = 1\,\mathrm{kg{\cdot}m/s^2}$ |
+  | `phys-hochzahl-zeit` | Hochzahl der Sekunde um eins daneben | $1\,\mathrm{W} = 1\,\mathrm{kg{\cdot}m^2/s^2}$ |
+  | `phys-gramm-statt-kg` | Gramm statt Kilogramm als Basiseinheit | $1\,\mathrm{N} = 1\,\mathrm{g{\cdot}m/s^2}$ |
+  | `phys-potenz-teil` | Hochzahl nur an einem Teil der Einheit | $E = \frac{1}{2} m v^{2}$: $\mathrm{kg{\cdot}m^2/s}$ |
+  | `phys-einheit-wurzel` | Wurzel bei den Einheiten vergessen | $t = \sqrt{\frac{2h}{g}}$: $\mathrm{s^2}$ |
+  | `phys-einheit-verwechselt` | Einheit einer Größe verwechselt | $F = m a$ mit $a$ in $\mathrm{m/s}$: $\mathrm{kg{\cdot}m/s}$ |
+  | `phys-formel-bruch` | Formel mit einer Größe auf der falschen Seite | $t = \sqrt{\frac{2g}{h}}$ |
+  | `phys-formel-potenz` | Formel ohne Quadrat oder Wurzel | $t = \frac{2h}{g}$ |
+  | `phys-temp-273` | mit $273$ statt $273{,}15$ | $20\,{}^\circ\mathrm{C} = 293\,\mathrm{K}$ |
+  | `phys-temp-vorzeichen` | $273{,}15$ abgezogen statt addiert | $20\,{}^\circ\mathrm{C} = -253{,}15\,\mathrm{K}$ |
+  | `phys-temp-gleich` | Zahl unverändert übernommen | $20\,{}^\circ\mathrm{C} = 20\,\mathrm{K}$ |
+  | `phys-temp-32-stelle` | $32$ an der falschen Stelle | $\frac{9}{5} \cdot (20 + 32)$ |
+  | `phys-temp-kehrwert` | $\frac{9}{5}$ und $\frac{5}{9}$ vertauscht | $\frac{5}{9} \cdot 20 + 32$ |
+  | `phys-temp-32-vorzeichen` | $32$ mit falschem Vorzeichen | $\frac{9}{5} \cdot 20 - 32$ |
+  | `phys-temp-32-vergessen` | $32$ vergessen | $\frac{9}{5} \cdot 20$ |
+  | `phys-temp-differenz-273` | $273{,}15$ bei einer Änderung verrechnet | $20 \to 80\,{}^\circ\mathrm{C}$: $333{,}15\,\mathrm{K}$ |
+  | `phys-temp-differenz-32` | $32$ bei einer Änderung verrechnet | $27\,{}^\circ\mathrm{F}$ Änderung: $\frac{5}{9}(27 - 32) \approx -2{,}8\,{}^\circ\mathrm{C}$ |
+  | `phys-temp-absolut` | eine Temperatur statt der Änderung umgerechnet | $20 \to 80\,{}^\circ\mathrm{C}$: $353{,}15\,\mathrm{K}$ |
 - **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der
@@ -369,7 +401,12 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Richtung des Faktors egal, km/h nach m/s mal 3,6, nur einen Teil der Einheit umgerechnet, Zeit wie im Zehnersystem,
   Fläche mit dem Faktor der Länge, Liter verwechselt, Umdrehung und Radiant, quadrierte Zeit nur einmal, Zahlen ohne
   Einheit verglichen, Mikro und Milli, kleine Vorsätze mit positiver Hochzahl, groß und klein egal, Hochzahlen beim
-  Teilen addiert, Vorsätze weggelassen, Gramm als SI-Einheit): im Gipfel ist $a = 0$; $v_x$ wird beim Wurf kleiner; schwere Körper fallen
+  Teilen addiert, Vorsätze weggelassen, Gramm als SI-Einheit; seit 1a-2: Grad Celsius als SI-Basiseinheit, Newton und Joule als
+  Basiseinheiten, Stoffmenge und Masse, Formelzeichen und Einheit verwechselt, passende Einheiten als Beweis, Zahlen mit
+  Einheit, Länge plus Zeit, falsche Einheit nachträglich passend gemacht, null Kelvin als Gefrierpunkt, negative Kelvin,
+  Kelvin mit Gradzeichen, 273,15 bei Änderungen, Änderung hängt vom Start ab, Kelvin wie Fahrenheit, doppelte
+  Celsius-Zahl doppelt so warm, Skalen gemischt, null Grad Fahrenheit als Gefrierpunkt, Fahrenheit-Grade so groß wie
+  Celsius-Grade, nur auf die Zahlen geachtet): im Gipfel ist $a = 0$; $v_x$ wird beim Wurf kleiner; schwere Körper fallen
   schneller; ohne Kraft bleibt ein Körper stehen; Gewicht und Normalkraft sind actio und reactio; eine gleichförmige
   Kreisbewegung ist unbeschleunigt; die Zentrifugalkraft wirkt im ruhenden System; größere Fläche, mehr Reibung;
   Reibungszahlen sind immer kleiner als 1; Hooke gilt für jede Feder; Mitteln beseitigt auch systematische Abweichungen;

@@ -59,6 +59,7 @@ import { MGL_CARD_LIST } from './mglCards.ts'
 import { LIMIT_CARD_LIST } from './limitCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
+import { WK_CARD_LIST } from './wkCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
@@ -87,7 +88,8 @@ export const TOPICS: readonly Topic[] = [
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
-  { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen' },
+  { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
+  { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },
@@ -135,7 +137,10 @@ export type MechCardExample = { readonly mech: { readonly block: MechBlock; read
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)
 export type PhysCardExample = { readonly phys: { readonly course: string; readonly kind: string; readonly level: Level; readonly seed: number; readonly sub?: string } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | MechCardExample | PhysCardExample
+// Beispiel einer Karte der Werkstoffkunde (M5): eine Rechnung des Baukastens wie bei Physik (wk/engine.ts, wkCardExample)
+export type WkCardExample = { readonly wk: { readonly course: string; readonly kind: string; readonly level: Level; readonly seed: number; readonly sub?: string } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | MechCardExample | PhysCardExample | WkCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -143,6 +148,7 @@ export const isVectorExample = (e: CardExample): e is VectorCardExample => 'vect
 export const isLimitExample = (e: CardExample): e is LimitCardExample => 'limit' in e
 export const isMechExample = (e: CardExample): e is MechCardExample => 'mech' in e
 export const isPhysExample = (e: CardExample): e is PhysCardExample => 'phys' in e
+export const isWkExample = (e: CardExample): e is WkCardExample => 'wk' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -501,6 +507,7 @@ export const CARDS: readonly Card[] = [
   ...LIMIT_CARD_LIST,
   ...MECH_CARD_LIST,
   ...PHYS_CARD_LIST,
+  ...WK_CARD_LIST,
   ...ATOMBAU_CARDS,
   ...STOFFMENGE_CARDS,
   ...GLEICHUNGEN_CARDS,
@@ -544,7 +551,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 

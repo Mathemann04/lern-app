@@ -171,6 +171,208 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Vor dem Einsetzen jeden Vorsatz umrechnen.',
     },
   },
+  // ---------------------------------------------------------------- Einheiten prüfen (Schritt 1a-2)
+  {
+    id: 'phys-zeichen-einheit',
+    course: EINHEITEN,
+    name: 'Formelzeichen als Einheit gelesen ($m$ als Meter, $W$ als Watt)',
+    wrongFormula: T`P = \frac{W}{t}:\quad [P] = \frac{\mathrm{W}}{\mathrm{s}}`,
+    why: {
+      detailed: T`Manche Formelzeichen sehen aus wie Einheiten: $m$ steht für eine Masse (Einheit $\mathrm{kg}$), nicht für den Meter; $s$ für eine Strecke (Einheit $\mathrm{m}$), nicht für die Sekunde; $W$ für die Arbeit (Einheit $\mathrm{J}$), nicht für das Watt. Beim Einsetzen kommt für jedes Zeichen die Einheit der Größe hinein, für die es steht. Formelzeichen schreibt man schräg, Einheiten gerade.`,
+      short: 'Für ein Formelzeichen kommt die Einheit seiner Größe hinein, nicht derselbe Buchstabe.',
+    },
+  },
+  {
+    id: 'phys-kehrwert-einheit',
+    course: EINHEITEN,
+    name: 'Einheit auf der falschen Seite des Bruchstrichs eingesetzt',
+    wrongFormula: T`\rho = \frac{m}{V}:\quad [\rho] = \mathrm{kg} \cdot \mathrm{m^3}`,
+    why: {
+      detailed: T`Steht eine Größe in der Formel im Nenner, steht auch ihre Einheit im Nenner. Hier ist eine Einheit auf die andere Seite des Bruchstrichs geraten, als wäre malgenommen statt geteilt worden (oder umgekehrt). Übertrage die Formel Zeichen für Zeichen: Was oben steht, bleibt oben, was unten steht, bleibt unten.`,
+      short: 'Was in der Formel unten steht, kommt auch bei den Einheiten nach unten.',
+    },
+  },
+  {
+    id: 'phys-quadrat-vergessen',
+    course: EINHEITEN,
+    name: 'Quadrat am Meter vergessen',
+    wrongFormula: T`1\,\mathrm{J} = 1\,\mathrm{kg{\cdot}m/s^2}`,
+    why: {
+      detailed: T`Kommt derselbe Baustein mehrmals vor, werden seine Hochzahlen addiert, zum Beispiel $\mathrm{s} \cdot \mathrm{s} = \mathrm{s^2}$. Meter verstecken sich auch in abgeleiteten Einheiten wie dem Newton oder in einer Fläche. Zähle für jede Basiseinheit alle Hochzahlen zusammen, auch die, die in Newton, Joule oder Watt stecken.`,
+      short: T`Hochzahlen desselben Bausteins addieren, auch die versteckten in $\mathrm{N}$, $\mathrm{J}$, $\mathrm{W}$.`,
+    },
+  },
+  {
+    id: 'phys-hochzahl-zeit',
+    course: EINHEITEN,
+    name: 'Hochzahl der Sekunde um eins daneben',
+    wrongFormula: T`1\,\mathrm{W} = 1\,\mathrm{kg{\cdot}m^2/s^2}`,
+    why: {
+      detailed: T`Sekunden stecken oft an mehreren Stellen: in einer Geschwindigkeit, in einer abgeleiteten Einheit und in einer Zeit, die im Nenner steht. Zähle die Hochzahlen der Sekunde einzeln zusammen, im Zähler plus, im Nenner minus, und vergiss keine Stelle.`,
+      short: 'Alle Sekunden zählen: im Zähler plus, im Nenner minus.',
+    },
+  },
+  {
+    id: 'phys-gramm-statt-kg',
+    course: EINHEITEN,
+    name: 'Gramm statt Kilogramm als Basiseinheit',
+    wrongFormula: T`1\,\mathrm{N} = 1\,\mathrm{g{\cdot}m/s^2}`,
+    why: {
+      detailed: T`Die SI-Basiseinheit der Masse ist das Kilogramm, nicht das Gramm (es ist die einzige Basiseinheit mit Vorsatz). Abgeleitete Einheiten wie Newton oder Joule sind mit dem Kilogramm festgelegt; mit Gramm wären sie tausendmal zu klein.`,
+      short: 'Basiseinheit der Masse ist das Kilogramm.',
+    },
+  },
+  {
+    id: 'phys-potenz-teil',
+    course: EINHEITEN,
+    name: 'Hochzahl nur an einem Teil der Einheit',
+    wrongFormula: T`\left(\mathrm{m/s}\right)^{2} = \mathrm{m^2/s}`,
+    why: {
+      detailed: T`Steht eine Größe im Quadrat, kommt ihre ganze Einheit ins Quadrat: jeder Baustein, oben wie unten. Die Hochzahl der Klammer wird mit jeder Hochzahl darin malgenommen, zum Beispiel $\left(\mathrm{kg/m}\right)^{2} = \mathrm{kg^2/m^2}$.`,
+      short: T`Die Hochzahl gilt für jeden Baustein der Einheit, auch im Nenner.`,
+    },
+  },
+  {
+    id: 'phys-einheit-wurzel',
+    course: EINHEITEN,
+    name: 'Wurzel bei den Einheiten vergessen',
+    wrongFormula: T`t = \sqrt{\frac{2h}{g}}:\quad [t] = \mathrm{s^2}`,
+    why: {
+      detailed: T`Die Wurzel wirkt auch auf die Einheiten: Unter der Wurzel halbieren sich alle Hochzahlen, aus $\mathrm{m^4}$ wird $\mathrm{m^2}$. Ohne die Wurzel bliebe die Einheit im Quadrat stehen.`,
+      short: 'Unter der Wurzel halbieren sich die Hochzahlen.',
+    },
+  },
+  {
+    id: 'phys-einheit-verwechselt',
+    course: EINHEITEN,
+    name: 'Einheit einer Größe verwechselt (Geschwindigkeit und Beschleunigung, Kraft und Energie)',
+    wrongFormula: T`F = m a:\quad [F] = \mathrm{kg} \cdot \mathrm{m/s}`,
+    why: {
+      detailed: T`Ähnliche Größen haben verschiedene Einheiten: eine Geschwindigkeit $\mathrm{m/s}$, eine Beschleunigung $\mathrm{m/s^2}$ (Geschwindigkeit je Sekunde); eine Kraft $\mathrm{N}$, eine Energie $\mathrm{J}$, eine Leistung $\mathrm{W}$. Lies nach, wofür jedes Zeichen steht, und nimm die Einheit genau dieser Größe.`,
+      short: T`Jede Größe hat ihre eigene Einheit: $v$ in $\mathrm{m/s}$, $a$ in $\mathrm{m/s^2}$.`,
+    },
+  },
+  {
+    id: 'phys-formel-bruch',
+    course: EINHEITEN,
+    name: 'Formel mit einer Größe auf der falschen Seite des Bruchstrichs',
+    wrongFormula: T`t = \sqrt{\frac{2g}{h}}`,
+    why: {
+      detailed: T`Steht eine Größe auf der falschen Seite des Bruchstrichs, dreht sich auch ihre Einheit um; links und rechts stehen dann verschiedene Einheiten, und die Formel kann nicht stimmen. Prüfe jede Formel: Einheiten einsetzen, zusammenfassen, mit der Einheit der gesuchten Größe vergleichen.`,
+      short: 'Einheiten einsetzen: Links und rechts muss dieselbe Einheit herauskommen.',
+    },
+  },
+  {
+    id: 'phys-formel-potenz',
+    course: EINHEITEN,
+    name: 'Formel mit vergessenem Quadrat oder vergessener Wurzel',
+    wrongFormula: T`t = \frac{2h}{g}`,
+    why: {
+      detailed: T`Fehlt ein Quadrat oder eine Wurzel, ändern sich die Hochzahlen der Einheit: Rechts kommt eine Einheit im Quadrat heraus oder eine, der eine Hochzahl fehlt. Setze die Einheiten ein und vergleiche mit der Einheit der gesuchten Größe.`,
+      short: 'Ohne Quadrat oder Wurzel passen die Hochzahlen der Einheit nicht mehr.',
+    },
+  },
+  // ---------------------------------------------------------------- Temperatur (Schritt 1a-2)
+  {
+    id: 'phys-temp-273',
+    course: EINHEITEN,
+    name: 'Mit $273$ statt $273{,}15$ umgerechnet',
+    wrongFormula: T`20\,^\circ\mathrm{C} = 293\,\mathrm{K}`,
+    why: {
+      detailed: T`Der absolute Nullpunkt liegt bei $-273{,}15\,^\circ\mathrm{C}$. Zwischen Kelvin und Grad Celsius liegen deshalb genau $273{,}15$, nicht $273$. Mit $273$ liegt das Ergebnis um $0{,}15\,\mathrm{K}$ daneben; beim groben Rechnen fällt das kaum auf, beim genauen Umrechnen schon.`,
+      short: T`Umrechnen mit $273{,}15$, nicht mit $273$.`,
+    },
+  },
+  {
+    id: 'phys-temp-vorzeichen',
+    course: EINHEITEN,
+    name: T`$273{,}15$ abgezogen statt addiert (oder umgekehrt)`,
+    wrongFormula: T`20\,^\circ\mathrm{C} = -253{,}15\,\mathrm{K}`,
+    why: {
+      detailed: T`Kelvin zählt vom absoluten Nullpunkt an, und der liegt $273{,}15$ Grad unter $0\,^\circ\mathrm{C}$. Von Grad Celsius nach Kelvin wird die Zahl also größer, von Kelvin nach Grad Celsius kleiner. Probe: Temperaturen in Kelvin sind nie negativ.`,
+      short: 'Celsius nach Kelvin: Zahl wird größer; Kelvin sind nie negativ.',
+    },
+  },
+  {
+    id: 'phys-temp-gleich',
+    course: EINHEITEN,
+    name: 'Zahl unverändert übernommen (Kelvin wie Grad Celsius)',
+    wrongFormula: T`20\,^\circ\mathrm{C} = 20\,\mathrm{K}`,
+    why: {
+      detailed: T`Ein Kelvin ist zwar genauso groß wie ein Grad Celsius, aber die Skalen beginnen an verschiedenen Stellen: $0\,\mathrm{K}$ ist der absolute Nullpunkt, $0\,^\circ\mathrm{C}$ der Gefrierpunkt des Wassers. Eine Temperatur hat deshalb in Kelvin eine andere Zahl. Gleich ist die Zahl nur bei einer Temperaturänderung.`,
+      short: 'Gleich große Schritte, aber verschobener Nullpunkt.',
+    },
+  },
+  {
+    id: 'phys-temp-32-stelle',
+    course: EINHEITEN,
+    name: T`$32$ an der falschen Stelle verrechnet`,
+    wrongFormula: T`\vartheta_F = \frac{9}{5} \cdot (20 + 32)`,
+    why: {
+      detailed: T`Die $32$ ist der Abstand der Nullpunkte: $0\,^\circ\mathrm{C}$ sind $32\,^\circ\mathrm{F}$. Nach Fahrenheit rechnet man erst die Grade um (mal $\frac{9}{5}$) und zählt danach $32$ dazu. Zurück nach Celsius zieht man zuerst $32$ ab und rechnet dann die Grade um (mal $\frac{5}{9}$).`,
+      short: T`Nach Fahrenheit: erst mal $\frac{9}{5}$, dann $+\,32$; zurück: erst $-\,32$, dann mal $\frac{5}{9}$.`,
+    },
+  },
+  {
+    id: 'phys-temp-kehrwert',
+    course: EINHEITEN,
+    name: T`$\frac{9}{5}$ und $\frac{5}{9}$ vertauscht`,
+    wrongFormula: T`\vartheta_F = \frac{5}{9} \cdot 20 + 32`,
+    why: {
+      detailed: T`Zwischen Gefrier- und Siedepunkt des Wassers liegen $100$ Grad Celsius, aber $180$ Grad Fahrenheit. Ein Grad Fahrenheit ist also kleiner, und dieselbe Temperaturspanne hat in Fahrenheit die größere Zahl: Nach Fahrenheit nimmt man mit $\frac{9}{5}$ mal, zurück nach Celsius mit $\frac{5}{9}$.`,
+      short: T`Fahrenheit-Grade sind kleiner: nach Fahrenheit mal $\frac{9}{5}$, nach Celsius mal $\frac{5}{9}$.`,
+    },
+  },
+  {
+    id: 'phys-temp-32-vorzeichen',
+    course: EINHEITEN,
+    name: T`$32$ mit falschem Vorzeichen`,
+    wrongFormula: T`\vartheta_F = \frac{9}{5} \cdot 20 - 32`,
+    why: {
+      detailed: T`$0\,^\circ\mathrm{C}$ sind $32\,^\circ\mathrm{F}$: Am Gefrierpunkt hat die Fahrenheit-Skala schon $32$ Grad. Nach Fahrenheit kommt die $32$ deshalb dazu, nach Celsius wird sie zuerst abgezogen.`,
+      short: T`$0\,^\circ\mathrm{C} = 32\,^\circ\mathrm{F}$: nach Fahrenheit $+\,32$, nach Celsius $-\,32$.`,
+    },
+  },
+  {
+    id: 'phys-temp-32-vergessen',
+    course: EINHEITEN,
+    name: T`$32$ vergessen`,
+    wrongFormula: T`\vartheta_F = \frac{9}{5} \cdot 20`,
+    why: {
+      detailed: T`Die beiden Skalen haben verschiedene Nullpunkte: $0\,^\circ\mathrm{C}$ sind $32\,^\circ\mathrm{F}$. Beim Umrechnen einer Temperatur gehört die $32$ deshalb dazu; nur bei einer Temperaturänderung fällt sie weg.`,
+      short: T`Bei Temperaturen gehört die $32$ dazu, nur bei Änderungen nicht.`,
+    },
+  },
+  {
+    id: 'phys-temp-differenz-273',
+    course: EINHEITEN,
+    name: T`$273{,}15$ bei einer Temperaturänderung verrechnet`,
+    wrongFormula: T`\Delta\vartheta = 60\,^\circ\mathrm{C}:\quad \Delta T = 333{,}15\,\mathrm{K}`,
+    why: {
+      detailed: T`Eine Temperaturänderung ist ein Abstand auf der Skala. Weil ein Kelvin so groß ist wie ein Grad Celsius, hat die Änderung in beiden Einheiten dieselbe Zahl. Die $273{,}15$ verschieben nur den Nullpunkt; bei einer Differenz heben sie sich weg.`,
+      short: T`Bei Temperaturänderungen fällt $273{,}15$ weg.`,
+    },
+  },
+  {
+    id: 'phys-temp-differenz-32',
+    course: EINHEITEN,
+    name: T`$32$ bei einer Temperaturänderung verrechnet`,
+    wrongFormula: T`\Delta\vartheta_F = 27:\quad \Delta\vartheta = \frac{5}{9} \cdot (27 - 32) \approx -2{,}8`,
+    why: {
+      detailed: T`Bei einer Temperaturänderung zählt nur, wie groß die Grade sind, nicht, wo der Nullpunkt liegt. Die $32$ verschiebt nur den Nullpunkt und fällt bei Differenzen weg; umgerechnet wird nur mit dem Faktor zwischen den Gradgrößen.`,
+      short: T`Bei Temperaturänderungen fällt $32$ weg.`,
+    },
+  },
+  {
+    id: 'phys-temp-absolut',
+    course: EINHEITEN,
+    name: 'Eine Temperatur statt der Änderung umgerechnet',
+    wrongFormula: T`20\,^\circ\mathrm{C} \to 80\,^\circ\mathrm{C}:\quad \Delta T = 353{,}15\,\mathrm{K}`,
+    why: {
+      detailed: T`Gefragt ist, um wie viel sich die Temperatur ändert, nicht, wie warm es am Anfang oder am Ende ist. Bilde zuerst die Differenz aus End- und Anfangstemperatur und rechne dann nur diese Änderung um.`,
+      short: 'Erst die Differenz bilden, dann die Änderung umrechnen.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

@@ -177,6 +177,26 @@ export const sameDim = (a: Unit, b: Unit) => dimOf(a).every((x, i) => x === dimO
 // Faktor zur SI-Einheit
 export const siFactor = (u: Unit): Factor => u.reduce((f, t) => factorMul(f, factorPow(atomOf(t.atom).factor, t.exp)), factor(ONE))
 
+// SI-Basiseinheiten (M10 Schritt 1a-2) in der Reihenfolge der Vorlesung: kg·m²/s³, m³/(kg·s²). Index in DIMENSIONS
+const BASE_UNITS: readonly (readonly [string, number])[] = [
+  ['kg', 1],
+  ['m', 0],
+  ['s', 2],
+  ['A', 3],
+  ['K', 4],
+  ['mol', 5],
+  ['cd', 6],
+]
+
+// Einheit aus SI-Basiseinheiten zu einer Dimension; der Winkel fällt weg (im SI ist rad eine Zahl: Bogen durch Radius)
+export const baseUnitOfDim = (d: Dim): Unit => BASE_UNITS.filter(([, i]) => d[i] !== 0).map(([atom, i]) => ({ atom, exp: d[i] }))
+
+// Einheit in SI-Basiseinheiten, z. B. J → kg·m²/s² (nur für Einheiten mit Faktor 1 gleich, sonst nur die Dimension)
+export const baseUnit = (u: Unit): Unit => baseUnitOfDim(dimOf(u))
+
+// Dimension ohne den Winkel (für Vergleiche in SI-Basiseinheiten: rad/s ist dasselbe wie 1/s)
+export const dimWithoutAngle = (d: Dim): Dim => d.map((x, i) => (DIMENSIONS[i] === 'W' ? 0 : x))
+
 // Umrechnungsfaktor: 1 from = convertFactor(from, to) to
 export function convertFactor(from: Unit, to: Unit): Factor {
   if (!sameDim(from, to)) throw new Error('Einheiten passen nicht zueinander')

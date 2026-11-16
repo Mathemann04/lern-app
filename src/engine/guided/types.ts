@@ -9,6 +9,7 @@ import type { VectorDrawing } from '../linalg/figures.ts'
 import type { GraphFigure } from '../analysis/graph.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
+import type { ThermoFigure } from '../phys/thermo.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 
@@ -85,6 +86,11 @@ export type GuidedStep = {
   // Umrechnungskette unter der Frage (Physik, M10 Schritt 1a): Faktoren mit dem Wert 1, eine Lücke bis zur Antwort; danach
   // „Einheiten kürzen“ zum Abspielen. Das Ergebnis der Kette erscheint erst nach der Antwort
   readonly chain?: UnitChain
+  // Bild „drei Skalen“ unter der Frage (Physik, M10 Schritt 1a-2): Temperatur auf Kelvin, Celsius und Fahrenheit; die
+  // gefragte Skala zeigt ein Fragezeichen, bis die Frage beantwortet ist
+  readonly thermo?: ThermoFigure
+  // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
+  readonly statics?: StaticsFigure
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
   // Wahl und vergleicht am Schluss. truth: Id der Antwort, die stimmt; label: was stimmt (Text mit Formeln)
   readonly estimate?: { readonly truth: string; readonly label: string }

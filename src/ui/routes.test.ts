@@ -17,8 +17,9 @@ describe('parseRoute', () => {
   it('erkennt Fächer, aber nur solche mit spielbarem Gebiet', () => {
     expect(parseRoute('/fach/mathe')).toEqual({ page: 'subject', id: 'mathe' })
     expect(parseRoute('/fach/chemie')).toEqual({ page: 'subject', id: 'chemie' })
-    // Werkstoffkunde kommt noch; Physik seit M10 Schritt 1a mit der Tätigkeit „Einheiten und Messwerte“
-    expect(parseRoute('/fach/werkstoffkunde')).toEqual({ page: 'home' })
+    // Physik seit M10 Schritt 1a mit der Tätigkeit „Einheiten und Messwerte“, Werkstoffkunde seit M5 Schritt 1a mit den
+    // Werkstoffgruppen
+    expect(parseRoute('/fach/werkstoffkunde')).toEqual({ page: 'subject', id: 'werkstoffkunde' })
     expect(parseRoute('/fach/physik')).toEqual({ page: 'subject', id: 'physik' })
     expect(parseRoute('/fach/gibtsnicht')).toEqual({ page: 'home' })
     expect(subjectHref('chemie')).toBe('#/fach/chemie')
@@ -220,9 +221,9 @@ describe('Klausur-Start (S11)', () => {
   it('erkennt „Wiederholen" eines Fachs mit spielbaren Themen', () => {
     expect(parseRoute('/wiederholen/chemie')).toEqual({ page: 'review', subject: 'chemie' })
     expect(parseRoute('/wiederholen/mathe')).toEqual({ page: 'review', subject: 'mathe' })
-    // Physik seit M10 Schritt 1a mit Wissensfragen, Werkstoffkunde noch ohne Themen
+    // Physik seit M10 Schritt 1a mit Wissensfragen, Werkstoffkunde seit M5 Schritt 1a
     expect(parseRoute('/wiederholen/physik')).toEqual({ page: 'review', subject: 'physik' })
-    expect(parseRoute('/wiederholen/werkstoffkunde')).toEqual({ page: 'home' })
+    expect(parseRoute('/wiederholen/werkstoffkunde')).toEqual({ page: 'review', subject: 'werkstoffkunde' })
     expect(parseRoute('/wiederholen/gibtsnicht')).toEqual({ page: 'home' })
     expect(parseRoute('/wiederholen')).toEqual({ page: 'home' })
     expect(reviewHref('chemie')).toBe('#/wiederholen/chemie')

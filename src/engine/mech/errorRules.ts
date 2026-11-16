@@ -67,7 +67,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Kraft ohne Hebelarm ins Moment genommen',
     wrongFormula: T`\sum M^{(A)}\colon\ M_A - 6 = 0\ \text{statt}\ M_A - 4\cdot 6 = 0`,
     why: {
-      detailed: T`Eine Kraft ist noch kein Moment. Ihr Moment um den Momentenpunkt ist Kraft **mal Hebelarm**, dem senkrechten Abstand ihrer Wirkungslinie zum Punkt. Die Einheit hilft: In einer Momentengleichung steht jedes Glied in kN·m, eine Kraft allein hat kN.`,
+      detailed: T`Eine Kraft ist noch kein Moment. Ihr Moment um den Momentenpunkt ist Kraft **mal Hebelarm**, dem senkrechten Abstand ihrer Wirkungslinie zum Punkt. Die Einheit hilft: In einer Momentengleichung ist jedes Glied ein Moment, also Kraft mal Länge (etwa kN·m), eine Kraft allein ist keins.`,
       short: 'Moment ist Kraft mal Hebelarm.',
     },
   },
@@ -113,7 +113,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Nicht durch den Hebelarm geteilt',
     wrongFormula: T`6\,F_B = 30\ \Rightarrow\ F_B = 30`,
     why: {
-      detailed: T`Vor der Unbekannten steht ihr Hebelarm. Erst wenn du durch ihn teilst, steht die Kraft allein da. Die Einheit hilft: Links steht ein Moment in kN·m, die Kraft hat die Einheit kN.`,
+      detailed: T`Vor der Unbekannten steht ihr Hebelarm. Erst wenn du durch ihn teilst, steht die Kraft allein da. Die Einheit hilft: Links steht ein Moment (Kraft mal Länge, etwa kN·m), die gesuchte Kraft hat die Einheit einer Kraft.`,
       short: 'Durch den Hebelarm teilen.',
     },
   },
@@ -160,7 +160,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Streckenlast $q_0$ als Kraft genommen',
     wrongFormula: T`F_q = q_0 = 2\,\mathrm{kN}`,
     why: {
-      detailed: T`$q_0$ ist eine Kraft **je Meter** (kN/m). Die Ersatzkraft ist die **Fläche** unter der Last: beim Rechteck $q_0\,l$, beim Dreieck $\frac{1}{2}\,q_0\,l$, mit der belasteten Länge $l$.`,
+      detailed: T`$q_0$ ist eine Kraft **je Länge** (etwa kN/m), noch keine Kraft. Die Ersatzkraft ist die **Fläche** unter der Last: beim Rechteck Höhe $q_0$ mal belasteter Länge, beim Dreieck die Hälfte davon.`,
       short: 'Ersatzkraft = Fläche unter der Last.',
     },
   },
@@ -178,7 +178,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Dreieckslast wie ein Rechteck gerechnet',
     wrongFormula: T`F_q = q_0\,l\ \text{statt}\ \tfrac{1}{2}\,q_0\,l`,
     why: {
-      detailed: T`Unter einer Dreieckslast liegt ein **Dreieck**: Seine Fläche ist nur halb so groß wie die des Rechtecks mit derselben Höhe $q_0$. Ersatzkraft $\frac{1}{2}\,q_0\,l$.`,
+      detailed: T`Unter einer Dreieckslast liegt ein **Dreieck**: Seine Fläche ist nur halb so groß wie die des Rechtecks mit derselben Höhe $q_0$: Ersatzkraft die Hälfte von Höhe mal belasteter Länge.`,
       short: 'Dreieck: halbe Fläche.',
     },
   },
@@ -206,7 +206,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Kraft eines schrägen Lagers senkrecht angesetzt',
     wrongFormula: T`\sum M^{(A)}\colon\ 4\,F_B - 3\cdot 6 = 0\ \text{statt}\ 4\,F_B\cos 30^\circ - 3\cdot 6 = 0`,
     why: {
-      detailed: T`Ein Loslager überträgt nur eine Kraft **senkrecht zu seiner Gleitfläche**, eine Pendelstütze und ein Seil nur eine Kraft **längs** ihrer Richtung. Ist die Gleitfläche, die Stütze oder das Seil geneigt, ist auch die Lagerkraft schräg: Zerlege sie mit dem Winkel aus dem Bild in ihre Anteile und setze in jede Gleichung den passenden Anteil ein, in die Momentengleichung jeden mit seinem eigenen Hebelarm.`,
+      detailed: T`Ein Loslager überträgt nur eine Kraft **senkrecht zu seiner Gleitfläche**, eine Pendelstütze und ein Seil nur eine Kraft **längs** ihrer Richtung. Ist die Gleitfläche, die Stütze oder das Seil geneigt, ist auch die Lagerkraft schräg: Zerlege sie mit dem Winkel bzw. dem Steigungsdreieck aus dem Bild in ihre Anteile und setze in jede Gleichung den passenden Anteil ein, in die Momentengleichung jeden mit seinem eigenen Hebelarm.`,
       short: 'Die Lagerkraft ist schräg: erst zerlegen.',
     },
   },
@@ -272,6 +272,61 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     why: {
       detailed: T`Eine Gleichung, aus der du schon ein Ergebnis gerechnet hast, geht mit diesem Ergebnis immer auf. Eine echte Probe braucht eine **neue** Gleichung, zum Beispiel eine Momentengleichung um einen anderen Punkt.`,
       short: 'Probe mit einer neuen Gleichung.',
+    },
+  },
+  // ---------------------------------------------------------------- Stufe 5: mit Buchstaben, Grenzfall, Überlagern (Schritt 1b-2c)
+  {
+    id: 'tm-einheit',
+    name: 'Einheiten passen nicht zusammen',
+    wrongFormula: T`F_B = \tfrac{3}{4}F + \tfrac{1}{2}q_0`,
+    why: {
+      detailed: T`Mach die **Einheitenprobe**: In einer Kraft hat jedes Glied die Einheit einer Kraft, also $F$, $q_0$ **mal** einer Länge ($q_0\,a$) und $M_0$ **durch** eine Länge ($\frac{M_0}{a}$). In einem Moment kommt in jedem Glied eine Länge dazu ($F a$, $q_0\,a^2$, $M_0$). Passt ein Glied nicht, fehlt irgendwo ein Hebelarm oder eine Länge, oder es steht eine zu viel.`,
+      short: 'Einheitenprobe: Jedes Glied muss dieselbe Einheit haben.',
+    },
+  },
+  {
+    id: 'tm-abheben-vorzeichen',
+    name: 'Bedingung falsch herum: Ein Auflager drückt, ein Seil zieht',
+    wrongFormula: T`F_B \le 0`,
+    why: {
+      detailed: T`Die Lagerkraft ist so angesetzt, wie das Lager wirken kann: Ein Loslager, auf dem das Tragwerk nur aufliegt, **drückt** dagegen, ein Seil **zieht**. Ein negatives Ergebnis hieße: Das Lager müsste ziehen bzw. das Seil drücken. Das kann es nicht, das Tragwerk hebt ab bzw. das Seil wird schlaff. Solange es aufliegt bzw. gespannt ist, darf die Lagerkraft also nicht negativ werden.`,
+      short: 'Ein Auflager kann nur drücken, ein Seil nur ziehen.',
+    },
+  },
+  {
+    id: 'tm-grenze-anderes-lager',
+    name: 'Bedingung am falschen Lager',
+    wrongFormula: T`F_{Ay} \ge 0`,
+    why: {
+      detailed: T`Das Festlager hält das Tragwerk in **jede** Richtung, auch nach unten: Für seine Kräfte gibt es keine Bedingung, sie dürfen jedes Vorzeichen haben. Abheben kann nur das Lager, das nur drücken kann, und schlaff werden nur ein Seil. Stelle die Bedingung für dessen Kraft auf.`,
+      short: 'Das Festlager hält in jede Richtung.',
+    },
+  },
+  {
+    id: 'tm-grenze-umgedreht',
+    name: 'Ungleichung falsch herum aufgelöst',
+    wrongFormula: T`F \ge 3q_0\,a\ \text{statt}\ F \le 3q_0\,a`,
+    why: {
+      detailed: T`Teilst du eine Ungleichung durch eine **negative** Zahl, dreht sich das Zeichen um. Prüfe es am Bild: Hebt eine größere Last das Tragwerk eher ab, darf sie **höchstens** so groß sein ($\le$). Drückt sie es auf das Lager, muss sie **mindestens** so groß sein ($\ge$).`,
+      short: 'Beim Teilen durch eine negative Zahl dreht sich das Zeichen um.',
+    },
+  },
+  {
+    id: 'tm-lastfall-vergessen',
+    name: 'Einen Lastfall beim Überlagern vergessen',
+    wrongFormula: T`F_B = F_B\,\text{(Lastfall 1)}`,
+    why: {
+      detailed: T`Beim Überlagern zählen **alle** Lastfälle: Die Lagerkraft unter allen Lasten ist die Summe der Lagerkräfte der einzelnen Lastfälle. Das gilt, weil die Gleichgewichtsbedingungen in den Lasten linear sind.`,
+      short: 'Alle Lastfälle addieren.',
+    },
+  },
+  {
+    id: 'tm-lastfall-vorzeichen',
+    name: 'Lastfälle mit falschem Vorzeichen überlagert',
+    wrongFormula: T`F_B = F_B\,\text{(Lastfall 1)} - F_B\,\text{(Lastfall 2)}`,
+    why: {
+      detailed: T`Die Ergebnisse der Lastfälle werden **addiert**, jedes mit seinem eigenen Vorzeichen. Zeigt eine Lagerkraft in einem Lastfall andersherum, steckt das Minus schon in ihrem Ergebnis; abziehen darfst du nichts.`,
+      short: 'Lastfälle addieren, nicht abziehen.',
     },
   },
 ]

@@ -1,8 +1,8 @@
 # Plan für Meilenstein 11: Technische Mechanik 1 (Statik)
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
-Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a
-und 1b-2b fertig (16.11.2026), als Nächstes Schritt 1b-2c.
+Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
+1b-2b und 1b-2c fertig (16.11.2026), als Nächstes Schritt 1b-3.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -222,7 +222,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-2a, 28 Fehler; der freie Modus erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-2c, 34 Fehler; der freie Modus erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -240,6 +240,10 @@ je Schritt.
   `tm-hebelarm-schraeg` (schräge Verbindung statt senkrechtem Abstand), `tm-seil-umlenkung` (Gewicht über die Rolle
   senkrecht statt in Seilrichtung), `tm-betrag-summe` (Anteile addiert statt Pythagoras), `tm-winkel-vertauscht` (Winkel
   zur Senkrechten), `tm-winkel-quadrant` (Quadrant nicht beachtet).
+- Stufe 5 (Schritt 1b-2c): `tm-einheit` (Einheiten passen nicht: eine Länge fehlt oder ist zu viel), `tm-abheben-vorzeichen`
+  (Bedingung falsch herum: ein Auflager drückt, ein Seil zieht), `tm-grenze-anderes-lager` (Bedingung am Festlager),
+  `tm-grenze-umgedreht` (Ungleichung beim Teilen durch eine negative Zahl nicht umgedreht), `tm-lastfall-vergessen`,
+  `tm-lastfall-vorzeichen` (Lastfälle abgezogen statt addiert).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -324,14 +328,29 @@ dunkel), Pull Request.
      $q_0\,l$), überall gleich eingesetzt: Die Probe merkt das nicht, und die Erklärung sagt es. Fehler am Modell einer Kraft
      (nicht zerlegt, Anteile vertauscht, Lagerkraft senkrecht, Gewicht senkrecht) heißen „in $\sum M^{(A)} = 0$ …“.
    - **1b-2c:** Stufe 5 (mit Buchstaben, Grenzfälle wie „wann hebt B ab“, Lastfälle überlagern), frei als Term in $F$, $a$,
-     $q_0$, $l$.
+     $q_0$, $l$. **Gebaut (16.11.2026):** Stufe 5 „Profi“ für alle sieben Bausteine, alles mit Buchstaben: Lasten als
+     Vielfache von $F$, $G$, $q_0$ und $M_0$, Längen als Vielfache von $a$ oder Bruchteile von $l$, schräge Kräfte und Lager
+     mit Steigungsdreieck 3 : 4 : 5 (im Bild als kleines Dreieck, Maßketten mit Buchstaben). Drei Arten: **allgemein** (alle
+     Lagerkräfte als Term: Ersatzkraft, Gleichung wählen, Momentengleichung, auflösen, Kräfte, Probe, bei der sich jeder
+     Buchstabe einzeln weghebt), **Grenzfall** (ein Lager, auf dem das Tragwerk nur aufliegt, kann nur drücken, ein Seil nur
+     ziehen: Bedingung wählen, dann die Grenze „$F \le \ldots$“ bzw. „$G \ge \ldots$“) und **Überlagern** (zwei Lastfälle
+     mit je eigenem Bild, dann addieren, dann die Kräfte). Einheitenprobe als roter Faden: Falsche Antworten ohne Hebelarm
+     oder Länge haben die falsche Einheit, neuer Fehler `tm-einheit`. Frei: alle Ergebnisse als Term eintippen (jede
+     gleichwertige Form, gerundete Kommazahlen „Fast“, typische Fehler, Folgefehler auch beim Grenzfall, Einheitenprobe,
+     Tasten $F$, $q_0$, $M_0$, $a$ bzw. $l$). „Typischen Fehler zeigen“ wie in den anderen Stufen; die Erklärung sagt, ob
+     schon die Einheitenprobe den Fehler zeigt. Lastfälle heißen mit Worten („$F_B$ (Lastfall 1)“), weil $M^{(A)}$ den
+     Bezugspunkt meint. Ohne Schätzen und ohne Betrag und Richtung (Stufe 4). Drei neue Lernkarten („Allgemein rechnen: mit
+     Buchstaben“, „Grenzfall: Wann hebt ein Lager ab?“, „Lastfälle überlagern“), sechs neue Fehler. Mehrteilige Tragwerke und
+     der Ausnahmewinkel kommen mit Schritt 3.
    - **1b-3:** Spielwiese „Last verschieben“.
 2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
    Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
    Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
-   Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung.
+   Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit
+   Schritt 1b-2c mit Buchstaben) die mehrteiligen Aufgaben (Dreigelenkbogen, Gelenkrahmen mit schrägem Loslager, Stehleiter
+   mit Seil als Term) und der Ausnahmewinkel (Determinante null).
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
 5. **Fachwerke**

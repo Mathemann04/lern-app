@@ -5,6 +5,8 @@ import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topi
 import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
+import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
+import { TEMPERATUR_GENERATORS } from './generators/temperatur.ts'
 import { UMRECHNEN_GENERATORS } from './generators/umrechnen.ts'
 import { VORSAETZE_GENERATORS } from './generators/vorsaetze.ts'
 import type { PhysGenerator } from './generators/shared.ts'
@@ -18,7 +20,7 @@ import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
-  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS],
+  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

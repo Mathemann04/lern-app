@@ -69,4 +69,82 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Die SI-Basiseinheit der Masse ist das Kilogramm, als einzige Basiseinheit mit Vorsatz. In Formeln wie $F = m \cdot a$ kommt die Masse deshalb in Kilogramm hinein; Gramm müssen vorher umgerechnet werden.`,
     short: 'SI-Einheit der Masse ist das Kilogramm.',
   },
+  // Einheiten prüfen (Schritt 1a-2)
+  'phys-mis-celsius-basis': {
+    detailed: T`Das Grad Celsius ist eine Alltagsskala, die beim Gefrierpunkt des Wassers beginnt. Die SI-Basiseinheit der Temperatur zählt dagegen vom absoluten Nullpunkt an; nur so sind Temperaturen nie negativ und Verhältnisse sinnvoll.`,
+    short: 'Die SI-Basiseinheit zählt vom absoluten Nullpunkt an, nicht vom Gefrierpunkt.',
+  },
+  'phys-mis-abgeleitet-basis': {
+    detailed: T`Einheiten wie Newton, Joule oder Watt lassen sich aus anderen zusammensetzen, zum Beispiel über $F = m a$. Darum heißen sie abgeleitet. Basiseinheiten sind nur die sieben, die für sich festgelegt sind.`,
+    short: 'Was sich aus anderen Einheiten zusammensetzen lässt, ist abgeleitet.',
+  },
+  'phys-mis-stoffmenge-masse': {
+    detailed: T`Die Stoffmenge zählt Teilchen: $1\,\mathrm{mol}$ sind etwa $6{,}022 \cdot 10^{23}$ Teilchen. Die Masse sagt, wie schwer etwas ist. Ein Mol Wasserstoff wiegt viel weniger als ein Mol Eisen; die beiden Größen hängen über die molare Masse zusammen, sind aber nicht dasselbe.`,
+    short: 'Stoffmenge zählt Teilchen, Masse misst, wie schwer etwas ist.',
+  },
+  'phys-mis-zeichen-einheit': {
+    detailed: T`Ein Formelzeichen steht für eine Größe und wird schräg gesetzt; eine Einheit wird gerade gesetzt. Gleiche Buchstaben bedeuten deshalb nicht dasselbe: Das schräge $s$ ist oft eine Strecke, das gerade $\mathrm{s}$ die Sekunde; das schräge $W$ eine Arbeit, das gerade $\mathrm{W}$ das Watt.`,
+    short: 'Schräg ist ein Formelzeichen, gerade eine Einheit.',
+  },
+  'phys-mis-einheit-beweis': {
+    detailed: T`Die Einheiten prüfen nur, ob die Größen richtig zusammengesetzt sind. Zahlen wie $\frac{1}{2}$ oder ein Vorzeichen sehen sie nicht: Mit falschem Zahlfaktor hat eine Formel dieselbe Einheit wie die richtige. Eine falsche Einheit zeigt dagegen sicher einen Fehler.`,
+    short: 'Passende Einheiten zeigen nur, dass die Formel stimmen kann.',
+  },
+  'phys-mis-zahl-einheit': {
+    detailed: T`Zahlen wie $\frac{1}{2}$, $2$ oder $2\pi$ sind reine Zahlen ohne Einheit. Die Einheit einer Formel kommt nur von den Größen darin; beim Einsetzen der Einheiten fallen die Zahlen weg.`,
+    short: 'Zahlen haben keine Einheit.',
+  },
+  'phys-mis-summe-einheit': {
+    detailed: T`Addieren lassen sich nur gleichartige Größen: Meter und Meter, Sekunden und Sekunden. Eine Länge plus eine Zeit ergibt nichts Sinnvolles, ganz gleich, wie groß die Zahlen sind. Deshalb haben in einer richtigen Formel alle Summanden dieselbe Einheit.`,
+    short: 'Nur Gleichartiges lässt sich addieren.',
+  },
+  'phys-mis-einheit-anpassen': {
+    detailed: T`Die Einheit kommt aus der Formel; man darf sie nicht nachträglich zurechtbiegen. Liefert eine Formel für eine Zeit etwas anderes als Sekunden, steckt ein Fehler in der Formel. Dann sucht man den Fehler in der Herleitung, statt am Ende durch etwas zu teilen.`,
+    short: 'Eine falsche Einheit zeigt einen Fehler in der Formel.',
+  },
+  'phys-mis-zahlen-reichen': {
+    detailed: T`Zahlen und Einheiten gehören zusammen. Misst man eine Länge in Zentimetern statt in Metern, ändert sich die Zahl. Eine Formel, deren Einheiten nicht aufgehen, liefert dann je nach gewählten Einheiten verschiedene Ergebnisse; richtig eingesetzte Zahlen retten sie nicht.`,
+    short: 'Ohne passende Einheiten hilft keine richtige Zahl.',
+  },
+  // Temperatur (Schritt 1a-2)
+  'phys-mis-null-kelvin': {
+    detailed: T`Kelvin und Grad Celsius beginnen an verschiedenen Stellen. Der Gefrierpunkt des Wassers liegt bei $0\,{}^\circ\mathrm{C}$, in Kelvin aber bei $273{,}15\,\mathrm{K}$. Zwischen den beiden Nullpunkten liegen $273{,}15$ gleich große Schritte.`,
+    short: T`Wasser gefriert bei $273{,}15\,\mathrm{K}$.`,
+  },
+  'phys-mis-kelvin-negativ': {
+    detailed: T`Die Kelvin-Skala beginnt bei der tiefsten möglichen Temperatur. Darunter gibt es nichts mehr, also auch keine negativen Kelvin-Werte. Negative Zahlen gibt es nur auf Skalen mit einem willkürlich gewählten Nullpunkt wie Celsius und Fahrenheit.`,
+    short: 'Die Kelvin-Skala beginnt bei der tiefsten möglichen Temperatur.',
+  },
+  'phys-mis-grad-kelvin': {
+    detailed: T`Kelvin ist eine SI-Basiseinheit wie Meter oder Sekunde und wird wie diese ohne Gradzeichen geschrieben. Das Gradzeichen gehört zu den Skalen Celsius und Fahrenheit.`,
+    short: 'Kelvin steht ohne Gradzeichen.',
+  },
+  'phys-mis-differenz-273': {
+    detailed: T`Die $273{,}15$ verschieben nur den Nullpunkt. Bei einer Änderung zieht man zwei Temperaturen voneinander ab; die Verschiebung hebt sich dabei weg. Weil ein Kelvin so groß ist wie ein Grad Celsius, bleibt die Zahl der Änderung gleich.`,
+    short: T`Bei Änderungen hebt sich $273{,}15$ weg.`,
+  },
+  'phys-mis-differenz-start': {
+    detailed: T`Eine Änderung ist ein Abstand auf der Skala. Weil Kelvin- und Celsius-Schritte überall gleich groß sind, hängt die Zahl der Änderung nicht davon ab, wo sie beginnt.`,
+    short: 'Gleich große Schritte überall: Die Änderung hängt nicht vom Start ab.',
+  },
+  'phys-mis-kelvin-fahrenheit': {
+    detailed: T`Der Faktor $\frac{9}{5}$ gehört zu Fahrenheit: Fahrenheit-Grade sind kleiner. Kelvin-Schritte sind genauso groß wie Celsius-Schritte, darum braucht man zwischen Kelvin und Celsius keinen Faktor.`,
+    short: T`$\frac{9}{5}$ gehört zu Fahrenheit, nicht zu Kelvin.`,
+  },
+  'phys-mis-celsius-verhaeltnis': {
+    detailed: T`Ein Verhältnis wie „doppelt so warm“ ergibt nur Sinn, wenn der Nullpunkt der Skala die tiefste mögliche Temperatur ist. Der Nullpunkt der Celsius-Skala ist dagegen willkürlich gewählt (Gefrierpunkt des Wassers). Verhältnisse von Temperaturen bildet man deshalb in Kelvin.`,
+    short: 'Verhältnisse von Temperaturen nur in Kelvin.',
+  },
+  'phys-mis-skalen-gemischt': {
+    detailed: T`In einer Rechnung müssen alle Temperaturen in derselben Skala stehen. Mischt man Grad Celsius und Kelvin oder rechnet nur eine Temperatur um, vergleicht man Zahlen mit verschiedenen Nullpunkten.`,
+    short: 'Alle Temperaturen einer Rechnung in derselben Skala.',
+  },
+  'phys-mis-fahrenheit-null': {
+    detailed: T`Die Fahrenheit-Skala hat einen anderen Nullpunkt als Celsius: Am Gefrierpunkt des Wassers zeigt sie schon $32$ Grad. Null Grad Fahrenheit ist deutlich kälter, etwa $-17{,}8\,{}^\circ\mathrm{C}$.`,
+    short: T`Wasser gefriert bei $32\,{}^\circ\mathrm{F}$.`,
+  },
+  'phys-mis-fahrenheit-grad': {
+    detailed: T`Zwischen Gefrier- und Siedepunkt des Wassers liegen $100$ Grad Celsius, aber $180$ Grad Fahrenheit. Ein Grad Fahrenheit ist also nur $\frac{5}{9}$ so groß wie ein Grad Celsius.`,
+    short: T`Ein Grad Fahrenheit ist $\frac{5}{9}$ Grad Celsius.`,
+  },
 }
