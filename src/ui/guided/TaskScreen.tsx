@@ -29,6 +29,7 @@ import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { ThermoScales } from '../phys/ThermoScales.tsx'
+import { NumberLine } from '../phys/NumberLine.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -321,6 +322,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.sarrus && <SarrusScheme key={step.id} sarrus={step.sarrus} done={solved} />}
       {step.chain && <UnitChain key={step.id} chain={step.chain} solved={solved} />}
       {step.thermo && <ThermoScales key={step.id} figure={step.thermo} solved={solved} />}
+      {step.numberLine && solved && <NumberLine key={step.id} figure={step.numberLine} />}
       {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} />}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 

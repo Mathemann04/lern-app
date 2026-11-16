@@ -1,9 +1,11 @@
 import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a), Bausteine „Einheiten umrechnen“, „Vorsätze
-// und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten) und „Temperatur“. In eigenen Worten nach
-// docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 + laufende Nummer; Umrechnen ab 1, Vorsätze ab 21, Prüfen ab 41,
-// Temperatur ab 61. Nie neu vergeben, gelöschte kommen in retired.
+// und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten), „Temperatur“ und (Schritt 1b-1) „Signifikante
+// Stellen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 + laufende Nummer; Umrechnen ab 1,
+// Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61; die Bausteine zum Messen ab 1000 + Stufe · 100 (Hunderterstelle = Stufe):
+// signifikante Stellen ab 1, später Messreihen ab 21, Messabweichungen ab 41, Skalare und Vektoren ab 61. Nie neu vergeben,
+// gelöschte kommen in retired.
 
 const T = String.raw
 
@@ -816,6 +818,242 @@ const ORDNEN_TEMPERATUREN: OrderQuestion = {
   cards: ['phys-temperatur', 'phys-fahrenheit'],
 }
 
+// ---------------------------------------------------------------- Signifikante Stellen (Schritt 1b-1, ab 1001)
+
+const NULLEN = single({
+  id: 'ph-e-stellen-nullen',
+  no: 1101,
+  level: 1,
+  fact: 'significant-zeros',
+  part: 'stellen',
+  title: 'Welche Nullen zählen?',
+  prompt: T`Welche Nullen in $0{,}0305\,\mathrm{m}$ sind signifikant?`,
+  correct: { id: 'r', text: 'Nur die Null zwischen der 3 und der 5.' },
+  wrong: [
+    { id: 'f1', text: 'Alle drei Nullen, denn jede Ziffer zählt.', misconception: 'phys-mis-fuehrende-null' },
+    { id: 'f2', text: 'Die beiden Nullen vor der 3, die Null danach nicht.', misconception: 'phys-mis-fuehrende-null' },
+    {
+      id: 'f3',
+      text: 'Keine, denn Nullen zählen nie.',
+      misconception: 'phys-mis-null-nie',
+      why: { detailed: 'Nullen sind Ziffern wie andere auch. Prüfe für jede Null einzeln, ob sie gemessen wurde oder nur zeigt, wo das Komma steht.', short: 'Prüfe jede Null einzeln.' },
+    },
+    { id: 'f4', text: 'Nur die Null vor dem Komma, weil sie vorn steht.', misconception: 'phys-mis-fuehrende-null' },
+  ],
+  hint: 'Welche Nullen zeigen nur, wo das Komma steht, und welche wurden gemessen?',
+  explanation: {
+    detailed: T`Die beiden Nullen vor der 3 zeigen nur, wo das Komma steht: $0{,}0305\,\mathrm{m} = 30{,}5\,\mathrm{mm}$. Sie zählen nicht. Die Null zwischen 3 und 5 ist eine gemessene Ziffer und zählt: $0{,}0\underline{305}$ hat drei signifikante Stellen.`,
+    short: T`$0{,}0\underline{305}$: Nur die Null zwischen den Ziffern zählt.`,
+  },
+  cards: ['phys-stellen'],
+})
+
+const NULL_AM_ENDE = single({
+  id: 'ph-e-stellen-endnull',
+  no: 1102,
+  level: 1,
+  fact: 'trailing-zero-meaning',
+  part: 'stellen',
+  title: 'Null am Ende',
+  prompt: T`Was sagt die Angabe $2{,}500\,\mathrm{kg}$ mehr als $2{,}5\,\mathrm{kg}$?`,
+  correct: { id: 'r', text: 'Dass auf das Gramm genau gemessen wurde statt auf 100 Gramm.' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Nichts, die Nullen am Ende kann man weglassen.',
+      misconception: 'phys-mis-endnull-egal',
+      why: { detailed: 'Nullen am Ende nach dem Komma stehen nicht zur Zierde da. Überlege, was sie über die Messung sagen.', short: 'Nullen am Ende stehen nicht zur Zierde da.' },
+    },
+    {
+      id: 'f2',
+      text: 'Dass die Masse tausendmal so groß ist wie bei der anderen Angabe.',
+      misconception: 'phys-mis-komma-tausend',
+      why: {
+        detailed: T`Im Deutschen steht das Komma vor den Nachkommastellen; $2{,}500\,\mathrm{kg}$ und $2{,}5\,\mathrm{kg}$ sind dieselbe Masse. Nur englische Texte trennen Tausender mit einem Komma.`,
+        short: 'Das Komma ist ein Dezimalkomma: Der Wert ist derselbe.',
+      },
+    },
+    { id: 'f3', text: 'Nichts, beide Angaben sind gleich genau.', misconception: 'phys-mis-endnull-egal' },
+    {
+      id: 'f4',
+      text: T`Dass die Masse ganz exakt $2{,}5\,\mathrm{kg}$ ist, ohne jede Abweichung.`,
+      misconception: 'phys-mis-exakt',
+      why: {
+        detailed: 'Jeder Messwert hat eine Unsicherheit, auch einer mit vielen Nullen. Die Nullen am Ende sagen nur, auf welche Stelle genau gemessen wurde.',
+        short: 'Auch ein Messwert mit vielen Nullen ist nicht exakt.',
+      },
+    },
+  ],
+  hint: 'Auf welche Stelle genau ist jede Angabe? Wie viel sind Zehntel und Tausendstel eines Kilogramms?',
+  explanation: {
+    detailed: T`Der Wert ist derselbe, aber jede angegebene Ziffer wurde gemessen: $2{,}5\,\mathrm{kg}$ ist auf ein Zehntel Kilogramm (100 Gramm) genau, $2{,}500\,\mathrm{kg}$ auf ein Tausendstel Kilogramm (1 Gramm). Darum zählen Nullen am Ende nach dem Komma: $2{,}500$ hat vier signifikante Stellen, $2{,}5$ nur zwei.`,
+    short: 'Nullen am Ende nach dem Komma wurden gemessen und zählen.',
+  },
+  cards: ['phys-stellen', 'phys-genauigkeit'],
+})
+
+const STELLEN_ZUORDNEN: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-stellen',
+  no: 1103,
+  level: 1,
+  fact: 'match-significant-digits',
+  part: 'stellen',
+  title: 'Stellen zählen',
+  prompt: 'Wie viele signifikante Stellen hat jede Angabe?',
+  pairs: [
+    { id: 'a', left: T`$0{,}52\,\mathrm{m}$`, right: '2 Stellen' },
+    { id: 'b', left: T`$0{,}0520\,\mathrm{m}$`, right: '3 Stellen' },
+    { id: 'c', left: T`$5{,}02\,\mathrm{m}$`, right: '3 Stellen' },
+    { id: 'd', left: T`$52{,}00\,\mathrm{m}$`, right: '4 Stellen' },
+    { id: 'e', left: T`$0{,}005\,\mathrm{m}$`, right: '1 Stelle' },
+    { id: 'f', left: T`$5{,}2 \cdot 10^{3}\,\mathrm{m}$`, right: '2 Stellen' },
+  ],
+  traps: [
+    { pair: 'b', right: '4 Stellen', misconception: 'phys-mis-nachkomma' },
+    { pair: 'd', right: '2 Stellen', misconception: 'phys-mis-endnull-egal' },
+    { pair: 'e', right: '4 Stellen', misconception: 'phys-mis-fuehrende-null' },
+  ],
+  hint: 'Zähle ab der ersten Ziffer, die nicht 0 ist, bis zum Ende; Nullen am Ende nach dem Komma zählen mit.',
+  explanation: {
+    detailed: T`$0{,}\underline{52}$: 2, $0{,}0\underline{520}$: 3, $\underline{5{,}02}$: 3, $\underline{52{,}00}$: 4, $0{,}00\underline{5}$: 1, $\underline{5{,}2} \cdot 10^{3}$: 2. Führende Nullen zählen nicht, Nullen dazwischen und am Ende nach dem Komma schon; die Zehnerpotenz zählt nicht mit.`,
+    short: 'Ab der ersten Ziffer ungleich 0 bis zum Ende zählen.',
+  },
+  cards: ['phys-stellen'],
+}
+
+const RUNDEN_WARUM = single({
+  id: 'ph-e-runden-regel',
+  no: 1201,
+  level: 2,
+  fact: 'product-rule',
+  part: 'stellen',
+  title: 'Warum so wenige Stellen?',
+  prompt: 'Warum bekommt ein Produkt aus Messwerten nur so viele signifikante Stellen wie die ungenaueste Angabe?',
+  correct: { id: 'r', text: 'Weil Ziffern jenseits der ungenauesten Angabe geraten wären.' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Weil der Taschenrechner bei Produkten nicht genauer rechnen kann.',
+      misconception: 'phys-mis-rechner-ungenau',
+      why: { detailed: 'Der Taschenrechner rechnet viel genauer als jede Messung. Frage dich, woher die Unsicherheit eines Ergebnisses kommt.', short: 'Der Taschenrechner rechnet genauer als jede Messung.' },
+    },
+    { id: 'f2', text: 'Weil man in der Physik immer auf zwei oder drei Stellen rundet.', misconception: 'phys-mis-fest-runden' },
+    { id: 'f3', text: 'Weil die genaueste Angabe die anderen sonst verfälschen würde.', misconception: 'phys-mis-genaueste' },
+    { id: 'f4', text: 'Weil es sonst mehr Nachkommastellen hätte als die Angaben.', misconception: 'phys-mis-nachkomma' },
+  ],
+  hint: 'Wovon hängt ab, wie gut ein Ergebnis bekannt ist: vom Rechner oder von den Messungen?',
+  explanation: {
+    detailed: 'Eine Angabe mit wenigen Stellen ist nur grob bekannt, und diese Unsicherheit steckt im Produkt. Ziffern darüber hinaus wären nicht gemessen, sondern geraten. Der Taschenrechner rechnet zwar mit allen Ziffern, kennt aber die Genauigkeit der Messung nicht.',
+    short: 'Das Ergebnis ist nur so genau wie die ungenaueste Angabe.',
+  },
+  cards: ['phys-runden'],
+})
+
+const ZU_FRUEH = single({
+  id: 'ph-e-zu-frueh',
+  no: 1202,
+  level: 2,
+  fact: 'round-at-end',
+  part: 'stellen',
+  title: 'Wann runden?',
+  prompt: 'Du rechnest in zwei Schritten: erst ein Volumen, dann daraus eine Dichte. Wann rundest du?',
+  correct: { id: 'r', text: 'Erst die Dichte; das Volumen bleibt ungerundet stehen.' },
+  wrong: [
+    { id: 'f1', text: 'Gleich das Volumen, und zwar auf die Stellen des Endergebnisses.', misconception: 'phys-mis-zu-frueh' },
+    { id: 'f2', text: 'Nach jedem Schritt.', misconception: 'phys-mis-zu-frueh' },
+    { id: 'f3', text: 'Gar nicht, die Dichte bekommt alle Ziffern der Anzeige.', misconception: 'phys-mis-anzeige' },
+    { id: 'f4', text: 'Nur das Volumen; die Dichte schreibst du ab, wie sie kommt.', misconception: 'phys-mis-anzeige' },
+  ],
+  hint: 'Was passiert mit einem Rundungsfehler, wenn du mit dem gerundeten Wert weiterrechnest?',
+  explanation: {
+    detailed: 'Gerundet wird erst das Endergebnis. Rundet man das Volumen schon vorher, steckt sein Rundungsfehler in der Dichte, und die letzte Stelle kann danebenliegen. Zwischenergebnisse rechnest du mit allen Ziffern weiter (im Taschenrechner stehen lassen).',
+    short: 'Erst am Ende runden.',
+  },
+  cards: ['phys-runden'],
+})
+
+const STELLEN_AUSSAGEN = multiAt(2)({
+  id: 'ph-e-stellen-aussagen',
+  no: 1203,
+  fact: 'significant-statements',
+  part: 'stellen',
+  title: 'Signifikante Stellen',
+  prompt: 'Wähle alle richtigen Aussagen über signifikante Stellen.',
+  correct: [
+    'Nullen am Ende nach dem Komma sind signifikant.',
+    'Beim Umrechnen mit einem Vorsatz, etwa von Metern in Millimeter, bleibt die Zahl der signifikanten Stellen gleich.',
+    T`Genaue Zahlen wie die $2$ in $2\pi r$ begrenzen die Stellen eines Ergebnisses nicht.`,
+    'Führende Nullen zeigen nur, wo das Komma steht.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Eine Angabe mit mehr Nachkommastellen ist immer genauer.', misconception: 'phys-mis-nachkomma' },
+    { id: 'f2', text: T`$1\,\mathrm{kg}$ und $1{,}000\,\mathrm{kg}$ sind als Messwerte gleich genau.`, misconception: 'phys-mis-endnull-egal' },
+    { id: 'f3', text: 'Beim Umrechnen von Metern in Millimeter kommen signifikante Stellen dazu.', misconception: 'phys-mis-umrechnen-stellen' },
+    { id: 'f4', text: 'Zwischenergebnisse rundet man gleich auf die Stellen des Ergebnisses.', misconception: 'phys-mis-zu-frueh' },
+  ],
+  hint: 'Was ändert sich beim Umrechnen: die Ziffern oder nur das Komma?',
+  explanation: {
+    detailed: T`Nullen am Ende nach dem Komma wurden gemessen und zählen ($1{,}000\,\mathrm{kg}$ ist auf ein Gramm genau, $1\,\mathrm{kg}$ nur auf ein Kilogramm). Führende Nullen zeigen nur das Komma, darum ändert Umrechnen mit einem Vorsatz nichts an der Zahl der signifikanten Stellen: $1{,}25\,\mathrm{m} = 1250\,\mathrm{mm}$ bleibt bei drei, auch wenn man es ohne Zehnerpotenz nicht mehr sieht. Nachkommastellen hängen von der Einheit ab. Genaue Zahlen begrenzen nichts, und gerundet wird erst am Ende.`,
+    short: 'Signifikant zählt ab der ersten Ziffer ungleich 0; ein Vorsatz ändert daran nichts.',
+  },
+  cards: ['phys-stellen', 'phys-runden'],
+})
+
+const MEHRDEUTIG = single({
+  id: 'ph-e-mehrdeutig',
+  no: 1301,
+  level: 3,
+  fact: 'ambiguous-zeros',
+  part: 'stellen',
+  title: 'Mehrdeutige Nullen',
+  prompt: T`Ein Ergebnis soll drei signifikante Stellen haben; der Taschenrechner zeigt $15\,382$ (in Metern). Wie schreibst du es?`,
+  correct: { id: 'r', text: T`$1{,}54 \cdot 10^{4}\,\mathrm{m}$, denn so sind genau drei Stellen zu sehen.` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`$15\,400\,\mathrm{m}$, denn die Nullen am Ende zählen ohnehin nicht.`,
+      misconception: 'phys-mis-mehrdeutig',
+      why: {
+        detailed: T`Bei $15\,400$ sieht man nicht, ob die Nullen gemessen sind (fünf Stellen) oder nur die Stellen bis zum Komma füllen (drei Stellen). So geschrieben ist die Angabe mehrdeutig.`,
+        short: T`$15\,400$ ist mehrdeutig.`,
+      },
+    },
+    { id: 'f2', text: T`$154\,\mathrm{m}$, denn drei Stellen sind verlangt.`, misconception: 'phys-mis-stellen-streichen' },
+    { id: 'f3', text: T`$15{,}4\,\mathrm{m}$, denn dann stehen genau drei Ziffern da.`, misconception: 'phys-mis-stellen-streichen' },
+    { id: 'f4', text: T`$15\,382\,\mathrm{m}$, denn so steht es in der Anzeige.`, misconception: 'phys-mis-anzeige' },
+  ],
+  hint: 'Auf drei Stellen gerundet ist das $15\\,400$. Sieht man daran, wie viele Stellen gelten?',
+  explanation: {
+    detailed: T`Auf drei Stellen gerundet sind es $15\,400\,\mathrm{m}$. Ohne Zehnerpotenz sieht man aber nicht, ob die beiden Nullen gemessen sind (fünf Stellen) oder nur Platzhalter (drei Stellen). Eindeutig ist $1{,}54 \cdot 10^{4}\,\mathrm{m}$ (oder $15{,}4\,\mathrm{km}$). Ziffern vor dem Komma darf man nicht einfach streichen: $154\,\mathrm{m}$ wäre eine ganz andere Länge.`,
+    short: T`Mit Zehnerpotenz: $1{,}54 \cdot 10^{4}\,\mathrm{m}$.`,
+  },
+  cards: ['phys-runden'],
+})
+
+const GENAUE_ZAHL = single({
+  id: 'ph-e-genaue-zahl',
+  no: 1302,
+  level: 3,
+  fact: 'exact-numbers',
+  part: 'stellen',
+  title: 'Genaue Zahlen',
+  prompt: T`In $E_{kin} = \frac{1}{2} m v^2$ setzt du $m = 1{,}25\,\mathrm{kg}$ und $v = 3{,}2\,\mathrm{m/s}$ ein. Wie viele signifikante Stellen bekommt $E_{kin}$?`,
+  correct: { id: 'r', text: T`Zwei, wie $v$; der Faktor $\frac{1}{2}$ ist genau und zählt nicht.` },
+  wrong: [
+    { id: 'f1', text: T`Eine, wie der Faktor $\frac{1}{2}$, der ja nur eine Stelle hat.`, misconception: 'phys-mis-genaue-zahl' },
+    { id: 'f2', text: T`Drei, wie $m$, die genaueste Angabe.`, misconception: 'phys-mis-genaueste' },
+    { id: 'f3', text: T`Eine, weil $v$ nur eine Nachkommastelle hat.`, misconception: 'phys-mis-nachkomma' },
+    { id: 'f4', text: 'So viele, wie der Taschenrechner anzeigt.', misconception: 'phys-mis-anzeige' },
+  ],
+  hint: 'Welche Zahlen in der Formel wurden gemessen, und welche ist die ungenaueste davon?',
+  explanation: {
+    detailed: T`Gemessen sind nur $m$ (drei Stellen) und $v$ (zwei Stellen). Die ungenaueste Angabe ist $v$, also bekommt $E_{kin}$ zwei signifikante Stellen. Der Faktor $\frac{1}{2}$ und die Hochzahl $2$ sind genaue Zahlen und begrenzen nichts: $E_{kin} = \frac{1}{2} \cdot 1{,}25\,\mathrm{kg} \cdot (3{,}2\,\mathrm{m/s})^2 = 6{,}4\,\mathrm{J}$.`,
+    short: T`Zwei Stellen, wie $v$; $\frac{1}{2}$ zählt nicht.`,
+  },
+  cards: ['phys-runden'],
+})
+
 const QUESTIONS: readonly Question[] = [
   FAKTOR_WERT,
   KMH,
@@ -844,6 +1082,14 @@ const QUESTIONS: readonly Question[] = [
   SKALEN,
   VERHAELTNIS,
   ORDNEN_TEMPERATUREN,
+  NULLEN,
+  NULL_AM_ENDE,
+  STELLEN_ZUORDNEN,
+  RUNDEN_WARUM,
+  ZU_FRUEH,
+  STELLEN_AUSSAGEN,
+  MEHRDEUTIG,
+  GENAUE_ZAHL,
 ]
 
 export const EINHEITEN_BANK: QuestionBank = { course: 'phys-einheiten', questions: QUESTIONS, retired: [] }

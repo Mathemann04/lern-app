@@ -5,6 +5,7 @@ import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
 import { ThermoScales } from '../phys/ThermoScales.tsx'
+import { NumberLine } from '../phys/NumberLine.tsx'
 import { wkCardExample } from '../../engine/wk/engine.ts'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -198,18 +199,20 @@ function MechExample({ example }: { example: MechCardExample }) {
 }
 
 // Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette, bei Temperaturen den drei
-// Skalen mit allen Werten
+// Skalen mit allen Werten, bei Genauigkeit und Runden dem Zahlenstrahl
 function PhysExample({ example }: { example: PhysCardExample }) {
   const { course, kind, level, seed, sub } = example.phys
   const task = useMemo(() => physCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
   if (!task) return null
   const chain = task.steps.at(-1)?.chain
   const thermo = task.steps.at(-1)?.thermo
+  const line = task.steps.at(-1)?.numberLine
   return (
     <>
       <TaskLines task={task} />
       {chain && <UnitChain chain={chain} solved />}
       {thermo && <ThermoScales figure={thermoAllKnown(thermo)} solved />}
+      {line && <NumberLine figure={line} />}
     </>
   )
 }
