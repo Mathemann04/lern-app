@@ -1671,7 +1671,13 @@ Neue Entscheidungen unten anfügen.
   - **Feiner Rechenweg wie in Stufe 3** (bei der Kette äußere und innere Ableitung einzeln), auch für Funktionen der Stufe 4:
     So gibt es Teilpunkte wie bei einer Korrektur von Hand. Eine Summe zählt Summand für Summand (ein Summand mit Regeln
     ineinander mit seinem ganzen Rechenweg), ohne Ergebnis des Teils, sonst gäbe ein richtiges Ergebnis die Punkte für eine
-    falsch abgeleitete Konstante. Lineare Summanden und Schritte ohne zwei typische Fehler (wie $u = x$) fragt die App nicht ab.
-  - **Punkte:** je Schritt 1, die Konstante einer Falle 0,5; zusammen 6 bis 11 (Altklausuren 5 bis 11).
+    falsch abgeleitete Konstante. Lineare Summanden ohne Falle (wie $3x$) und Schritte ohne zwei typische Fehler (wie $u = x$)
+    fragt die App nicht ab.
+  - **Punkte:** je Schritt 1, die Konstante einer Falle 0,5; zusammen 5 bis 11 wie in den Altklausuren, meist 8 bis 10.
+  - **Unabhängige Prüfung** (drei Befunde, behoben): Eingetippte Ableitungen von Teilen wie $e^{(5x - 1)^5}$ wurden an Stellen
+    mit Werten 0 oder unendlich geprüft, dann zählte nur die Form der Engine (jetzt dicht abgesuchte Stellen mit
+    aussagekräftigen Werten); bei zwei Antworten mit demselben Fehler stand die Erklärung der anderen da (jetzt genau die der
+    eingetippten, kleine Ergänzung in `exam/grade.ts`); die Falle $\ln 3 \cdot x$ in einem linearen Summanden wurde nie
+    abgefragt (jetzt eine eigene Frage mit 0,5 Punkten).
   - **Eintippen** ganzer Ableitungen in ein breites Kästchen mit der Tastatur des freien Modus; jede gleichwertige Form zählt
     (Vereinfachen ist nicht verlangt).

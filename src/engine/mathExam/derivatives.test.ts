@@ -67,6 +67,8 @@ function subjectOf(question: string, slug: string): { expr: Expr; v: string } | 
 }
 
 const slugOf = (id: string) => id.split('-').slice(-1)[0]
+// Konstanten der Fallen (ln 3, π², e^π, √2, arctan 2 …) und x^e, x^π, π^x, wie sie gesetzt werden
+const TRAP = /\\ln [235]|\\ln \\pi|\\pi\^\{[23x]\}|e\^\{(\\pi|2)\}|\\sqrt\{([23]|\\pi)\}|\\arctan 2|\\arctan\(\\sqrt\{\\pi\}\)|x\^\{(e|\\pi)\}/
 // Ergebnis eines Summanden: „a-2“ (eine Frage) oder „a-1-ergebnis“ (Rechenweg)
 const isSummandResult = (id: string) => /^[a-c]-\d+(-ergebnis|-ableitung)?$/.test(id)
 
@@ -183,12 +185,20 @@ describe('Klausuraufgabe Ableitungen', () => {
   it('wie in der Klausur: Konstante als Falle in jeder Aufgabe, nur Bausteine der Klausur, a) zwei und b), c) drei Regeln ineinander', () => {
     const forbidden = new Set(['sinh', 'cosh', 'tanh', 'arsinh', 'arcosh', 'artanh'])
     const shapes = new Set<string>()
-    for (const seed of SEEDS) {
+    // dazu Nummern, deren einzige Falle in einem linearen Summanden steht (ln 3 · x)
+    for (const seed of [...SEEDS, 91, 478, 690, 874, 914]) {
       const task = examTask(seed)
       const kinds = task.form!.split('|').slice(1)
       expect(kinds.map((k) => k.split(':')[0].slice(0, 3)), task.form).toEqual(['l3-', 'l4-', 'l4-'])
       expect(kinds.some((k) => /:(konstante|faktor|x-hoch-e)$/.test(k)), task.form).toBe(true)
       for (const k of kinds) expect(k, task.form).not.toMatch(/logarithmisch|implizit|zweite|hyperbel/)
+      // die Falle wird auch abgefragt: Ihre Konstante steht in einer Frage oder richtigen Antwort desselben Teils (nicht nur in
+      // einem linearen Summanden, den die App nicht abfragt; Befund der unabhängigen Prüfung, z. B. Nummer 91)
+      const truth = truthOf(task)
+      const asked = task.parts.some(
+        (part) => TRAP.test(part.prompt) && part.items.some((it) => TRAP.test(it.question) || TRAP.test(truth.get(it.id)!.option.content)),
+      )
+      expect(asked, `${task.form}: ${task.parts.map((p) => p.prompt).join(' ; ')}`).toBe(true)
       const rules = task.parts.map((part) => {
         const f = functionOf(part.prompt)
         for (const t of subterms(f)) {
@@ -247,32 +257,41 @@ describe('Klausuraufgabe Ableitungen', () => {
   )
 
   it(
-    'Eintippen: die richtigen Ableitungen geben alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler erkannt',
+    'Eintippen: richtig auch anders geschrieben gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler erkannt',
     () => {
       let typed = 0
       let errors = 0
-      for (const seed of SEEDS.slice(0, 12)) {
+      // dazu Nummern mit Teilen wie e^{(5x − 1)^5}, deren Werte an den üblichen Stellen 0 oder unendlich sind (Befund der
+      // unabhängigen Prüfung: dort zählte nur die Form der Engine)
+      for (const seed of [...SEEDS.slice(0, 12), 95, 112, 148, 202, 390, 593, 689, 801, 904, 1066]) {
         const task = examTask(seed)
-        const answers: Record<string, string> = truthAnswers(task)
+        const exact: Record<string, string> = truthAnswers(task)
+        const other: Record<string, string> = truthAnswers(task)
         for (const [id, { build, option }] of truthOf(task)) {
           if (!build.entries) continue
           expect(build.entries.groups.map((g) => g.shape), id).toEqual(['term'])
           expect(build.entries.groups[0].label, id).toMatch(/^(u'|v'|f'\(x\)|\\left\(.+\\right\)') =$/)
           expect(build.entries.keyboard.kind).toBe('derivative')
           expect(build.entries.check([['']]).kind).toBe('unreadable')
-          answers[id] = entryAnswer([[formulaOf(option.content)!]])
+          const latex = formulaOf(option.content)!
+          exact[id] = entryAnswer([[latex]])
+          // gleichwertig, aber anders geschrieben (nur numerisch als gleich zu erkennen); 0 bleibt 0
+          other[id] = entryAnswer([[latex === '0' ? latex : `${latex} + \\sin^{2} x + \\cos^{2} x - 1`]])
           typed++
           for (const wrong of build.options.filter((o) => o.errorRuleId)) {
             const state = examState(task, { ...truthAnswers(task), [id]: entryAnswer([[formulaOf(wrong.content)!]]) }).find((s) => s.item.id === id)!
             expect(state.chosen?.errorRuleId, `${task.form} ${id}: ${wrong.content}`).toBe(wrong.errorRuleId)
+            // die Erklärung genau dieser Antwort (zwei Antworten können denselben Fehler an verschiedenen Stellen haben)
+            expect(state.chosen?.why?.detailed, `${task.form} ${id}: ${wrong.content}`).toBe(wrong.why?.detailed)
             expect(state.chosen?.id.startsWith('eingabe:')).toBe(true)
             errors++
           }
         }
-        expect(gradeExam(task, answers).points, task.form).toBe(totalPoints(task))
+        expect(gradeExam(task, exact).points, task.form).toBe(totalPoints(task))
+        expect(gradeExam(task, other).points, task.form).toBe(totalPoints(task))
       }
-      expect(typed).toBeGreaterThan(12 * 5)
-      expect(errors).toBeGreaterThan(12 * 5)
+      expect(typed).toBeGreaterThan(22 * 5)
+      expect(errors).toBeGreaterThan(22 * 5)
     },
     SLOW,
   )

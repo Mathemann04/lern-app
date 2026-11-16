@@ -429,16 +429,18 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Wurzeln, $e$ hoch, $\ln$, Winkel- und Arkusfunktionen, Produkt, Quotient, Kette (keine Hyperbelfunktionen, nicht
   logarithmisch oder implizit, keine zweite Ableitung, keine Basis außer $e$). In jeder Aufgabe eine Konstante als Falle
   ($\ln 3$ als Summand, $\pi^2$ als Faktor oder $x^e$), in gut jeder dritten eine zweite Falle in einer anderen Funktion.
-  Reine Zahlen als Summand fallen weg. 6 bis 11 Punkte, meist 8 bis 10 (Altklausuren 5 bis 11).
+  Reine Zahlen als Summand fallen weg. 5 bis 11 Punkte wie in den Altklausuren, meist 8 bis 10.
 - **Fragen:** die Schritte des geführten Modus im feinen Rechenweg (bei der Kette äußere und innere Ableitung einzeln), ohne
   „Welche Regel?“ (das schreibt man in der Klausur nicht hin, und die Fragen danach nennen die Regel). Je Schritt 1 Punkt,
   die Konstante einer Falle 0,5. Das Ergebnis $f'(x)$ (eingesetzt in die Regel) ist das Ergebnis des Teils: richtig gibt den
   ganzen Teil. Eine Summe zählt Summand für Summand: mit Regeln ineinander der ganze Rechenweg des Summanden (die Ableitung heißt
-  dort $\left(\ldots\right)'$), sonst eine Frage „Leite den Summanden … ab.“; lineare Summanden fragt die App nicht ab.
+  dort $\left(\ldots\right)'$), sonst eine Frage „Leite den Summanden … ab.“; lineare Summanden wie $3x$ fragt die App nicht ab,
+  mit der Konstanten einer Falle ($\ln 3 \cdot x$) schon (0,5 Punkte).
   Schritte ohne zwei typische Fehler (z. B. $u = x$) fallen weg; ihr Satz mit $u$ und $v$ kommt vor die nächste Frage.
 - **Eintippen:** jede Ableitung nach $x$ in ein breites Kästchen (Form `term`) mit der Tastatur des freien Modus, geprüft wie
-  dort (jede gleichwertige Form zählt, typische Fehler werden erkannt; passt die Eingabe zu einer falschen Antwort der Frage,
-  zählt deren Fehler, z. B. $\ln 3$ stehen gelassen). Die äußere Ableitung nach $u$ nur zum Auswählen.
+  dort (jede gleichwertige Form zählt, auch bei Teilen wie $e^{(5x - 1)^5}$: geprüft an Stellen, an denen die Ableitung
+  aussagekräftige Werte hat; passt die Eingabe zu einer falschen Antwort der Frage, zählt deren Fehler mit genau deren Erklärung,
+  z. B. $\ln 3$ stehen gelassen). Die äußere Ableitung nach $u$ nur zum Auswählen.
 - **Tests** (`derivatives.test.ts`, eigene Datei, weil das Bauen dauert): Punkte, Lesbarkeit, Gegenprobe jedes Schritts an dem
   Term in seiner Frage und der ganzen Ableitung an der angezeigten Funktion (numerisch, ohne Engine), falsche Antworten nie
   gleichwertig, Fallen und Bausteine, keine Frage verrät eine frühere Antwort, Abwechslung, Eintippen, Punkte bei Folgefehlern.

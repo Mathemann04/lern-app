@@ -125,7 +125,8 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   der Satz mit u und v aus einer ausgelassenen Frage nach u' kommt vor die nächste Frage. Ids `a-u`, `a-v`, `a-aussen`,
   `a-innen`, `a-ergebnis` (`final`); Summe: je Summand mit Tiefe ≥ 2 der ganze Rechenweg (`a-1-u` … `a-1-ergebnis`, nicht `final`,
   f'(x) in Frage und Lösungsweg durch $\left(\ldots\right)'$ ersetzt), sonst eine Frage `a-2` (`singleStep` aus `guided/plan.ts`,
-  Konstante 0,5 Punkte); lineare Summanden ohne Frage. Eintippen: `derivativeEntries` (Form `term`, Tastatur `derivative`,
-  `checkAnswer` wie im freien Modus, erst beim Prüfen vorbereitet; passt die Eingabe zu einer falschen Antwort der Frage, deren
-  Fehler). Zwischenspeicher für 100 Nummern (Bauen etwa 0,15 s). Tests in `derivatives.test.ts` (nicht in den gemeinsamen von
+  Konstante 0,5 Punkte); lineare Summanden ohne Frage, außer mit Konstante einer Falle ($\ln 3 \cdot x$, 0,5 Punkte). Eintippen:
+  `derivativeEntries` (Form `term`, Tastatur `derivative`, `checkAnswer` wie im freien Modus, erst beim Prüfen vorbereitet, an
+  Stellen mit aussagekräftigen Werten der Ableitung `checkPoints`; passt die Eingabe zu einer falschen Antwort der Frage, deren
+  Fehler und Erklärung, `grade.ts` wählt bei gleichem Fehler die Antwort mit dieser Erklärung). Zwischenspeicher für 100 Nummern (Bauen etwa 0,15 s). Tests in `derivatives.test.ts` (nicht in den gemeinsamen von
   `mathExam.test.ts`): Gegenprobe numerisch am Term der Frage und an der angezeigten Funktion, Fallen, Bausteine, Eintippen.

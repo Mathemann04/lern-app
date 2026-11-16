@@ -169,12 +169,17 @@ test('Ableitungen: Ableitung eintippen, gleichwertige Form zählt, typischer Feh
   const truth = truthOf(task)
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
   const typable = ids.filter((id) => truth.get(id)!.build.entries)
-  const rightId = typable.at(-1)!
+  const rightId = typable.filter((id) => truth.get(id)!.option.content !== '$0$').at(-1)!
   const wrongId = typable.find((id) => id !== rightId && truth.get(id)!.build.options.some((o) => o.errorRuleId))!
   const latexOf = (content: string) => content.replace(/^\$/, '').replace(/\$$/, '')
-  const rightLatex = latexOf(truth.get(rightId)!.option.content)
-  const wrongLatex = latexOf(truth.get(wrongId)!.build.options.find((o) => o.errorRuleId)!.content)
+  // richtig, aber anders geschrieben (nur numerisch als gleich zu erkennen)
+  const rightLatex = `${latexOf(truth.get(rightId)!.option.content)} + \\sin^{2} x + \\cos^{2} x - 1`
+  const wrongOption = truth.get(wrongId)!.build.options.find((o) => o.errorRuleId)!
+  const wrongLatex = latexOf(wrongOption.content)
   const expected = gradeExam(task, { [rightId]: entryAnswer([[rightLatex]]), [wrongId]: entryAnswer([[wrongLatex]]) }).points
+  // anders geschrieben zählt wie die richtige Antwort, eingetippt falsch wie die falsche Antwort
+  expect(expected).toBe(gradeExam(task, { [rightId]: truth.get(rightId)!.option.id, [wrongId]: wrongOption.id }).points)
+  expect(expected).toBeGreaterThan(0)
   await page.goto(`./#/klausur/mathe/aufgabe/4/${seed}`)
   await expect(page.getByRole('heading', { name: 'Ableitungen', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()

@@ -6,6 +6,7 @@ import type { RuleId } from '../derive/rules.ts'
 import type { ExamEntries, ExamItem, ExamPart, ExamTask } from '../exam/types.ts'
 import { m } from '../explain/format.ts'
 import { contains, subterms } from '../expr/compare.ts'
+import { type Env, evaluate } from '../expr/evaluate.ts'
 import { toLatex } from '../expr/print.ts'
 import { type Expr, add, asRational } from '../expr/types.ts'
 import { planForExpression, singleStep, splitFactors } from '../guided/plan.ts'
@@ -108,12 +109,30 @@ function labelOf(slug: string, whole: string): string {
   }
 }
 
+// Stellen zum Prüfen einer eingetippten Ableitung: dicht abgesucht, nur wo die Ableitung aussagekräftige Werte hat. Bei Teilen
+// wie e^{(5x − 1)^5} sind die Werte an den üblichen Stellen fast überall 0 oder unendlich; mit zu wenigen Stellen zählte nur die
+// Form der Engine (Befund der unabhängigen Prüfung). Gleichmäßig verteilt höchstens CHECK_POINTS; zu wenige (eine Konstante wie
+// ln 3 hat die Ableitung 0): die üblichen Stellen dazu
+const CHECK_POINTS = 40
+function checkPoints(subject: Expr, result: Expr, usual: readonly Env[]): Env[] {
+  const found: Env[] = []
+  for (let i = 0; i <= 2000; i++) {
+    const x = -10 + i * 0.01 + 0.00137
+    const v = evaluate(result, { x })
+    if (Number.isFinite(evaluate(subject, { x })) && Number.isFinite(v) && Math.abs(v) > 1e-6 && Math.abs(v) < 1e12) found.push({ x })
+  }
+  if (found.length < 8) return [...usual, ...found]
+  if (found.length <= CHECK_POINTS) return found
+  return Array.from({ length: CHECK_POINTS }, (_, k) => found[Math.floor((k * (found.length - 1)) / (CHECK_POINTS - 1))])
+}
+
 // Ableitung eintippen: geprüft wie im freien Modus (gleichwertig? typischer Fehler?), erst beim ersten Prüfen vorbereitet.
-// Passt die Eingabe zu einer falschen Antwort der Frage, zählt deren Fehler (z. B. ln 3 stehen gelassen: „die Funktion selbst“
-// im freien Modus, hier „Konstante bleibt stehen“)
+// Passt die Eingabe zu einer falschen Antwort der Frage, zählt deren Fehler mit genau deren Erklärung (zwei Antworten können
+// denselben Fehler an verschiedenen Stellen haben; ln 3 stehen gelassen ist im freien Modus „die Funktion selbst“, hier
+// „Konstante bleibt stehen“)
 function derivativeEntries(step: GuidedStep, label: string): ExamEntries {
   const subject = step.subject!
-  const wrongs = step.choices.filter((c) => !c.correct && c.expr && c.errorRuleId)
+  const wrongs = step.choices.filter((c) => !c.correct && c.expr && c.errorRuleId && c.whyWrong)
   let context: FunctionAnswerContext | null = null
   return {
     groups: [{ shape: 'term', label, count: 1 }],
@@ -121,15 +140,16 @@ function derivativeEntries(step: GuidedStep, label: string): ExamEntries {
     check: (input) => {
       const latex = (input[0]?.[0] ?? '').trim()
       if (latex === '') return { kind: 'unreadable', title: 'Noch nichts eingetragen.', message: 'Tippe die Ableitung in das Kästchen.' }
-      context ??= prepareAnswerCheck(subject)
-      const verdict = checkAnswer(context, latex)
-      if (verdict.kind !== 'correct' && verdict.kind !== 'knownError' && verdict.kind !== 'unreadable') {
-        const typed = oddPowersAsRoots(verdict.answer)
-        const hit = wrongs.find((c) => sameFunction(c.expr!, typed, context!.points, 3))
-        const rule = hit && ERROR_RULES.find((r) => r.id === hit.errorRuleId)
-        const why = hit?.whyWrong ?? (rule ? { detailed: `${rule.name}. So sieht der Fehler allgemein aus: $${rule.wrongFormula}$.`, short: rule.name } : null)
-        if (rule && why) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why } }
+      if (!context) {
+        const base = prepareAnswerCheck(subject)
+        context = { ...base, points: checkPoints(subject, base.derivation.result, base.points) }
       }
+      const verdict = checkAnswer(context, latex)
+      if (verdict.kind === 'correct' || verdict.kind === 'unreadable') return derivativeFreeVerdict(verdict)
+      const typed = oddPowersAsRoots(verdict.answer)
+      const hit = wrongs.find((c) => sameFunction(c.expr!, typed, context!.points, 3))
+      const rule = hit && ERROR_RULES.find((r) => r.id === hit.errorRuleId)
+      if (hit && rule) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: hit.whyWrong! } }
       return derivativeFreeVerdict(verdict)
     },
   }
@@ -173,16 +193,18 @@ function planItems(f: Expr, prefix: string, seed: number, summand: Expr | null):
 }
 
 // Fragen zu einer Funktion (Ids mit dem Teil davor, z. B. „b-innen“, bei Summen mit der Nummer des Summanden: „c-1-u“, „c-2“).
-// Eine Summe zählt Summand für Summand: mit Regeln ineinander der ganze Rechenweg, sonst eine Frage (die Konstante einer Falle
-// einen halben Punkt); Zahlen und lineare Summanden fragt die App nicht ab
+// Eine Summe zählt Summand für Summand: mit Regeln ineinander der ganze Rechenweg, sonst eine Frage (eine Konstante oder ein
+// linearer Summand mit einer Konstanten der Falle wie ln 3 · x einen halben Punkt); Zahlen und lineare Summanden ohne Falle wie
+// 3x fragt die App nicht ab
 function functionItems(expr: Expr, part: string, seed: number): ExamItem[] {
   if (expr.kind !== 'add') return planItems(expr, part, seed, null)
   return expr.terms.flatMap((s, k) => {
-    if (isNumber(s) || isLinear(s)) return []
+    const linear = isLinear(s)
+    if (isNumber(s) || (linear && !subterms(s).some(isConstant))) return []
     const prefix = `${part}-${k + 1}`
-    if (!isConstant(s) && depthOf(derive(s)) >= 2) return planItems(s, prefix, seed + k + 1, s)
+    if (!isConstant(s) && !linear && depthOf(derive(s)) >= 2) return planItems(s, prefix, seed + k + 1, s)
     const step = singleStep(s, { level: 3, seed: seed + k + 1 }, `Leite den Summanden ${m(s)} ab.`)
-    return [itemOf(step, prefix, isConstant(s) ? 0.5 : 1, false, `\\left(${toLatex(s)}\\right)' =`)]
+    return [itemOf(step, prefix, isConstant(s) || linear ? 0.5 : 1, false, `\\left(${toLatex(s)}\\right)' =`)]
   })
 }
 
