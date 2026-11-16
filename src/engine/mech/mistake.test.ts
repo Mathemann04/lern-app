@@ -13,25 +13,33 @@ import type { PLoad, Pt, Unknown } from './planar.ts'
 // Math.sin), jeder falsche Wert aus der Beschreibung des Fehlers neu gerechnet, Folgewerte und Probe nachgerechnet.
 
 const n = ratToNumber
+const T = String.raw
 const ERSATZ_RULES = new Set(['tm-strecke-q0', 'tm-strecke-ort', 'tm-dreieck-mitte', 'tm-dreieck-seite', 'tm-dreieck-voll'])
 const close = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b))
-const anyClose = (v: number, candidates: readonly number[], tol = 1e-6) => candidates.some((c) => close(v, c, tol))
+// Wert eines Fehlers, wie er aus seiner Beschreibung folgt, und was die Erklärung dann sagen muss (z. B. welcher Anteil)
+type Candidate = { readonly value: number; readonly phrase?: string }
+const fits = (m: StaticsMistake, candidates: readonly Candidate[]) => candidates.some((c) => close(m.values[0].wrong, c.value) && (c.phrase === undefined || m.caption.includes(c.phrase)))
+// Fehler, die nicht von sich aus nur die Momentengleichung betreffen: Die Erklärung sagt, dass sie nur dort passieren
+// (sonst stimmten die weitergerechneten Werte und der Satz zur Probe nicht; Befund der Prüfung vom 16.11.2026)
+const SCOPED_RULES = new Set(['tm-drehsinn', 'tm-nicht-zerlegt', 'tm-komponenten-vertauscht', 'tm-lager-senkrecht', 'tm-seil-umlenkung'])
 
 const LAGER: MechTask[] = ([1, 2, 3] as Level[]).flatMap((level) =>
   LAGER_BLOCK_IDS.flatMap((block) => Array.from({ length: 50 }, (_, i) => buildLagerTask({ level, seed: blockSeed(block, i + 1) }))),
 )
 const FRAMES: FrameTask[] = MECH_BLOCK_IDS.flatMap((block) => Array.from({ length: 50 }, (_, i) => buildFrameTask({ level: 4, seed: blockSeed(block, i + 1) })))
 
-// Streckenlast numerisch: Betrag und Schwerpunkt
+// Streckenlast numerisch (Simpsonregel, für lineare Lasten bis auf Rundung genau): Betrag und Schwerpunkt; die
+// Mittelpunktregel war bei großen Lasten für die Toleranz zu ungenau
 function integrate(x1: number, x2: number, q: (x: number) => number): { readonly force: number; readonly at: number } {
-  const steps = 4000
-  const dx = (x2 - x1) / steps
+  const steps = 600
+  const h = (x2 - x1) / steps
   let f = 0
   let m = 0
-  for (let i = 0; i < steps; i++) {
-    const x = x1 + (i + 0.5) * dx
-    f += q(x) * dx
-    m += x * q(x) * dx
+  for (let i = 0; i <= steps; i++) {
+    const x = x1 + i * h
+    const w = i === 0 || i === steps ? 1 : i % 2 === 1 ? 4 : 2
+    f += (w * q(x) * h) / 3
+    m += (w * x * q(x) * h) / 3
   }
   return { force: f, at: m / f }
 }
@@ -50,7 +58,8 @@ function wrongResultants(rule: string, shape: 'rect' | 'rise' | 'fall', x1: numb
   throw new Error(rule)
 }
 
-function commonChecks(m: StaticsMistake | undefined, reactions: readonly string[], loads: number, targetName: string, context: string): asserts m is StaticsMistake {
+// loadName: wie die Erklärung die Last nennt, bei der der Fehler passiert (Nummer → Wort oder Formel)
+function commonChecks(m: StaticsMistake | undefined, reactions: readonly string[], loadName: (i: number) => string | null, targetName: string, context: string): asserts m is StaticsMistake {
   expect(m, context).toBeDefined()
   if (!m) return
   expect(MECH_ERROR_RULES.some((r) => r.id === m.rule), `${context} ${m.rule}`).toBe(true)
@@ -59,8 +68,10 @@ function commonChecks(m: StaticsMistake | undefined, reactions: readonly string[
   for (const v of m.values) expect(reactions, `${context} ${v.name}`).toContain(v.name)
   expect(new Set(m.values.map((v) => v.name)).size, context).toBe(m.values.length)
   if (m.load !== undefined) {
-    expect(m.load, context).toBeGreaterThanOrEqual(0)
-    expect(m.load, context).toBeLessThan(loads)
+    const name = loadName(m.load)
+    expect(name, context).not.toBeNull()
+    // Last, die rot wird, steht auch in der Erklärung (die falsche Ersatzkraft nennt immer die Streckenlast bzw. q_0)
+    if (name && m.kind === 'moment') expect(m.caption, `${context} ${m.caption}`).toContain(name)
   }
   expect(m.caption.startsWith('Rot: Wer '), `${context} ${m.caption}`).toBe(true)
   expect(m.caption, context).not.toMatch(/undefined|NaN|Infinity/)
@@ -78,18 +89,20 @@ function beamLoad(l: Load, xp: number): { readonly fy: number; readonly fx: numb
   return { fy: -r.force, fx: 0, m: (r.at - xp) * -r.force, at: r.at }
 }
 
-// Momentenpunkt, Faktor der gesuchten Größe und der andere Punkt der Momentengleichung
+// Momentenpunkt, Faktor der gesuchten Größe und der andere Punkt der Momentengleichung (Stelle und Name)
 function beamEquation(t: MechTask) {
   const s = t.beam.supports
-  if (s.kind === 'einspannung') return { xp: n(s.x), coef: 1, xOther: n(s.free.x), xq: n(s.free.x) }
+  if (s.kind === 'einspannung') return { xp: n(s.x), coef: 1, xOther: n(s.free.x), xq: n(s.free.x), p: s.name, other: s.free.name }
   const fest = n(s.fest.x)
   const los = n(s.los.x)
-  return t.target.kind === 'fest' ? { xp: los, coef: fest - los, xOther: fest, xq: fest } : { xp: fest, coef: los - fest, xOther: los, xq: los }
+  return t.target.kind === 'fest'
+    ? { xp: los, coef: fest - los, xOther: fest, xq: fest, p: s.los.name, other: s.fest.name }
+    : { xp: fest, coef: los - fest, xOther: los, xq: los, p: s.fest.name, other: s.los.name }
 }
 
 // falscher Wert der gesuchten Größe aus der Beschreibung des Fehlers in der Momentengleichung (Kandidaten)
-function beamMomentCandidates(t: MechTask, m: StaticsMistake): number[] {
-  const { xp, coef, xOther } = beamEquation(t)
+function beamMomentCandidates(t: MechTask, m: StaticsMistake): Candidate[] {
+  const { xp, coef, xOther, p: pn, other } = beamEquation(t)
   const L = n(t.beam.length)
   const parts = t.beam.loads.map((l) => beamLoad(l, xp))
   const total = parts.reduce((acc, x) => acc + x.m, 0)
@@ -97,7 +110,7 @@ function beamMomentCandidates(t: MechTask, m: StaticsMistake): number[] {
   if (m.load === undefined) {
     // Unbekannte mit der Balkenlänge als Hebelarm
     expect(m.rule).toBe('tm-hebelarm')
-    return [-total / (Math.sign(coef) * L)]
+    return [{ value: -total / (Math.sign(coef) * L), phrase: 'die ganze Balkenlänge als Hebelarm nimmt statt des Abstands der Lager' }]
   }
   const l = t.beam.loads[m.load]
   const p = parts[m.load]
@@ -105,20 +118,23 @@ function beamMomentCandidates(t: MechTask, m: StaticsMistake): number[] {
   const lever = Math.abs(p.at - xp)
   switch (m.rule) {
     case 'tm-drehsinn':
-      return [solveWith(2 * p.m)]
+      return [{ value: solveWith(2 * p.m) }]
     case 'tm-hebelarm':
-      return [Math.abs(p.at - xOther), L].map((a) => solveWith(p.m - sign * a * Math.abs(p.fy)))
+      return [
+        { value: solveWith(p.m - sign * Math.abs(p.at - xOther) * Math.abs(p.fy)), phrase: `von ${other} aus misst statt von ${pn}` },
+        { value: solveWith(p.m - sign * L * Math.abs(p.fy)), phrase: 'die ganze Balkenlänge als Hebelarm' },
+      ]
     case 'tm-ohne-hebelarm':
-      return [solveWith(p.m - sign * Math.abs(p.fy))]
+      return [{ value: solveWith(p.m - sign * Math.abs(p.fy)) }]
     case 'tm-nicht-zerlegt':
       expect(l.kind === 'force' && l.slope).toBeTruthy()
-      return [solveWith(p.m - sign * lever * Math.hypot(p.fx, p.fy))]
+      return [{ value: solveWith(p.m - sign * lever * Math.hypot(p.fx, p.fy)) }]
     case 'tm-komponenten-vertauscht':
       expect(l.kind === 'force' && l.slope).toBeTruthy()
-      return [solveWith(p.m - sign * lever * Math.abs(p.fx))]
+      return [{ value: solveWith(p.m - sign * lever * Math.abs(p.fx)) }]
     case 'tm-moment-mal-abstand':
       expect(l.kind).toBe('moment')
-      return [solveWith(p.m - Math.sign(p.m) * lever * Math.abs(p.m))]
+      return [{ value: solveWith(p.m - Math.sign(p.m) * lever * Math.abs(p.m)) }]
     default:
       throw new Error(`unerwarteter Fehler ${m.rule}`)
   }
@@ -168,7 +184,11 @@ describe('Typischen Fehler zeigen, Stufen 1 bis 3', () => {
     for (const t of LAGER) {
       const id = formatTaskNumber(t.ref)
       expect(t.statics.mistake, id).toBeUndefined()
-      commonChecks(t.resultStatics.mistake, (t.resultStatics.reactions ?? []).map((r) => r.label), t.beam.loads.length, t.target.name, id)
+      const beamLoadName = (i: number) => {
+        const l = t.beam.loads[i]
+        return l === undefined ? null : l.kind === 'line' ? (l.shape === 'rect' ? 'Streckenlast' : 'Dreieckslast') : `$${l.name}$`
+      }
+      commonChecks(t.resultStatics.mistake, (t.resultStatics.reactions ?? []).map((r) => r.label), beamLoadName, t.target.name, id)
       const m = t.resultStatics.mistake
       expect(m.values[0].right, id).toBe(n(t.target.value))
       expect(Math.abs(m.values[0].wrong - m.values[0].right), id).toBeGreaterThan(1e-9)
@@ -184,7 +204,8 @@ describe('Typischen Fehler zeigen, Stufen 1 bis 3', () => {
       if (m.kind !== 'moment') continue
       seen++
       const id = `${formatTaskNumber(t.ref)} ${m.rule}`
-      expect(anyClose(m.values[0].wrong, beamMomentCandidates(t, m)), `${id} ${m.values[0].wrong}`).toBe(true)
+      expect(fits(m, beamMomentCandidates(t, m)), `${id} ${m.values[0].wrong} ${m.caption}`).toBe(true)
+      if (SCOPED_RULES.has(m.rule)) expect(m.caption, id).toContain(T`Wer in $\sum M^{(${beamEquation(t).p})} = 0$`)
       if (t.ref.level === 1) continue
       const { wrong } = beamReactions(t, m)
       const { xq } = beamEquation(t)
@@ -290,7 +311,7 @@ const pointOf = (t: FrameTask, name: string) => t.names.find((x) => x.name === n
 const round2 = (v: number) => Math.round(v * 100) / 100
 
 // falscher Wert der gesuchten Größe aus der Beschreibung des Fehlers (Kandidaten)
-function frameMomentCandidates(t: FrameTask, m: StaticsMistake): number[] {
+function frameMomentCandidates(t: FrameTask, m: StaticsMistake): Candidate[] {
   const p = pointOf(t, t.target.about)
   const q = pointOf(t, t.target.probe)
   const target = t.solution.unknowns.find((u) => u.name === t.target.name)!
@@ -304,48 +325,56 @@ function frameMomentCandidates(t: FrameTask, m: StaticsMistake): number[] {
     // Fehler bei der gesuchten Lagerkraft selbst: anderer Faktor vor ihr
     const dx = target.at.x - p.x
     const dy = target.at.y - p.y
-    if (m.rule === 'tm-lager-senkrecht') return [-total / (dx * (arm.fy >= -1e-9 ? 1 : -1))]
+    if (m.rule === 'tm-lager-senkrecht') return [{ value: -total / (dx * (arm.fy >= -1e-9 ? 1 : -1)) }]
     if (m.rule === 'tm-komponenten-vertauscht') {
-      const out: number[] = []
-      if (Math.abs(arm.ay) > 1e-9) out.push(-total / (coef - arm.ay + sign(arm.ay) * Math.abs(dx * arm.fx)))
-      if (Math.abs(arm.ax) > 1e-9) out.push(-total / (coef - arm.ax + sign(arm.ax) * Math.abs(dy * arm.fy)))
+      // bei zwei Anteilen nennt die Erklärung den vertauschten
+      const two = Math.abs(arm.ay) > 1e-9 && Math.abs(arm.ax) > 1e-9
+      const out: Candidate[] = []
+      if (Math.abs(arm.ay) > 1e-9) out.push({ value: -total / (coef - arm.ay + sign(arm.ay) * Math.abs(dx * arm.fx)), ...(two ? { phrase: 'beim senkrechten Anteil' } : {}) })
+      if (Math.abs(arm.ax) > 1e-9) out.push({ value: -total / (coef - arm.ax + sign(arm.ax) * Math.abs(dy * arm.fy)), ...(two ? { phrase: 'beim waagrechten Anteil' } : {}) })
       return out
     }
-    if (m.rule === 'tm-hebelarm-schraeg') return [-total / (sign(coef) * round2(Math.hypot(dx, dy)))]
+    if (m.rule === 'tm-hebelarm-schraeg') return [{ value: -total / (sign(coef) * round2(Math.hypot(dx, dy))) }]
     throw new Error(`unerwarteter Fehler ohne Last ${m.rule}`)
   }
   const l = t.frame.loads[m.load]
   const x = parts[m.load]
   const dx = x.at.x - p.x
   const dy = x.at.y - p.y
-  const nonzero = (vs: readonly number[]) => vs.filter((v) => Math.abs(v) > 1e-9)
+  // Anteile mit Moment; bei zwei Anteilen nennt die Erklärung den betroffenen
+  const two = Math.abs(x.my) > 1e-9 && Math.abs(x.mx) > 1e-9
+  const named = (word: string, comp: 'y' | 'x') => (two ? { phrase: `${word} ${comp === 'y' ? 'senkrechten' : 'waagrechten'} Anteil` } : {})
+  const both = (f: (part: number, comp: 'y' | 'x') => Candidate) => [
+    ...(Math.abs(x.my) > 1e-9 ? [f(x.my, 'y')] : []),
+    ...(Math.abs(x.mx) > 1e-9 ? [f(x.mx, 'x')] : []),
+  ]
   switch (m.rule) {
     case 'tm-drehsinn':
-      return nonzero([x.my, x.mx, x.m]).map((part) => solveWith(2 * part))
+      return Math.abs(x.m) > 1e-9 ? [{ value: solveWith(2 * x.m) }] : both((part, comp) => ({ value: solveWith(2 * part), ...named('des', comp) }))
     case 'tm-hebelarm': {
       const at = l.kind === 'line' ? x.at.x : l.kind === 'moment' ? NaN : l.at.x
-      return [solveWith(x.my - sign(x.my) * Math.abs(at - q.x) * Math.abs(x.fy))]
+      return [{ value: solveWith(x.my - sign(x.my) * Math.abs(at - q.x) * Math.abs(x.fy)), phrase: `${two ? 'des senkrechten Anteils ' : ''}${l.kind === 'line' ? '' : `von $${l.name}$ `}von ${t.target.probe} aus misst statt von ${t.target.about}` }]
     }
     case 'tm-ohne-hebelarm':
-      return [solveWith(x.my - sign(x.my) * Math.abs(x.fy)), solveWith(x.mx - sign(x.mx) * Math.abs(x.fx))]
+      return both((part, comp) => ({ value: solveWith(part - sign(part) * Math.abs(comp === 'y' ? x.fy : x.fx)), ...named('den', comp) }))
     case 'tm-moment-mal-abstand':
-      return [solveWith(x.m - sign(x.m) * Math.abs(dx) * Math.abs(x.m))]
+      return [{ value: solveWith(x.m - sign(x.m) * Math.abs(dx) * Math.abs(x.m)) }]
     case 'tm-nicht-zerlegt': {
       const F = Math.hypot(x.fx, x.fy)
       const sy = Math.abs(x.fy) < 1e-9 ? 1 : sign(x.fy)
-      return [solveWith(x.my + x.mx - sign(dx * sy) * Math.abs(dx) * F)]
+      return [{ value: solveWith(x.my + x.mx - sign(dx * sy) * Math.abs(dx) * F) }]
     }
     case 'tm-komponenten-vertauscht':
-      return nonzero([x.my, x.mx]).map((part) => solveWith(part - sign(part) * (part === x.my ? Math.abs(dx * x.fx) : Math.abs(dy * x.fy))))
+      return both((part, comp) => ({ value: solveWith(part - sign(part) * (comp === 'y' ? Math.abs(dx * x.fx) : Math.abs(dy * x.fy))), ...named('beim', comp) }))
     case 'tm-waagrecht-ohne-moment':
-      return [solveWith(x.mx)]
+      return [{ value: solveWith(x.mx) }]
     case 'tm-hebelarm-schraeg': {
       const h = round2(Math.hypot(dx, dy))
-      return nonzero([x.my, x.mx]).map((part) => solveWith(part - sign(part) * h * (part === x.my ? Math.abs(x.fy) : Math.abs(x.fx))))
+      return both((part, comp) => ({ value: solveWith(part - sign(part) * h * Math.abs(comp === 'y' ? x.fy : x.fx)) }))
     }
     case 'tm-seil-umlenkung': {
       expect(l.kind).toBe('rope')
-      return [solveWith(x.my + x.mx - -dx * (l.kind === 'rope' ? l.magnitude : 0))]
+      return [{ value: solveWith(x.my + x.mx - -dx * (l.kind === 'rope' ? l.magnitude : 0)) }]
     }
     default:
       throw new Error(`unerwarteter Fehler ${m.rule}`)
@@ -424,7 +453,11 @@ describe('Typischen Fehler zeigen, Stufe 4', () => {
     for (const t of FRAMES) {
       const id = formatTaskNumber(t.ref)
       expect(t.statics.mistake, id).toBeUndefined()
-      commonChecks(t.resultStatics.mistake, (t.resultStatics.reactions ?? []).map((r) => r.label), t.frame.loads.length, t.target.name, id)
+      const frameLoadName = (i: number) => {
+        const l = t.frame.loads[i]
+        return l === undefined ? null : l.kind === 'line' ? (l.shape === 'rect' ? 'Streckenlast' : 'Dreieckslast') : `$${l.name}$`
+      }
+      commonChecks(t.resultStatics.mistake, (t.resultStatics.reactions ?? []).map((r) => r.label), frameLoadName, t.target.name, id)
       const m = t.resultStatics.mistake
       expect(m.values[0].right, id).toBeCloseTo(t.target.value, 9)
       // als Antworten verschieden (wie bei den Auswahlen: mindestens 2 % und 0,02)
@@ -439,7 +472,8 @@ describe('Typischen Fehler zeigen, Stufe 4', () => {
       if (m.kind !== 'moment') continue
       seen++
       const id = `${formatTaskNumber(t.ref)} ${m.rule}`
-      expect(anyClose(m.values[0].wrong, frameMomentCandidates(t, m)), `${id} ${m.values[0].wrong}`).toBe(true)
+      expect(fits(m, frameMomentCandidates(t, m)), `${id} ${m.values[0].wrong} ${m.caption}`).toBe(true)
+      if (SCOPED_RULES.has(m.rule)) expect(m.caption, id).toContain(T`Wer in $\sum M^{(${t.target.about})} = 0$`)
       const { right } = frameValues(t, m)
       const expected = frameExpected(t, m)
       // beim eingespannten Tragwerk hängen die Kräfte nicht vom Moment ab

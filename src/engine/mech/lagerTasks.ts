@@ -419,8 +419,10 @@ function wrongEquations(beam: Beam, eq: MomentEq, rng: Rng): Wrong[] {
     const t = eq.terms[i]
     const l = eq.sources[i]!
     if (t.kind !== 'product' || l.kind !== 'force' || !l.slope) continue
-    add(replace(i, { ...t, b: l.slope.magnitude }), 'tm-nicht-zerlegt', T`die schräge Kraft $${l.name}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, l)
-    if (!ratEq(ratAbs(l.fx), t.b)) add(replace(i, { ...t, b: ratAbs(l.fx) }), 'tm-komponenten-vertauscht', T`bei $${l.name}$ den waagrechten Anteil statt des senkrechten ansetzt`, l)
+    // nur in der Momentengleichung (die Werte sind mit richtigen Kräftegleichungen weitergerechnet; wer überall so rechnet,
+    // bekäme andere Werte, und die Probe ginge auf: Befund der unabhängigen Prüfung vom 16.11.2026)
+    add(replace(i, { ...t, b: l.slope.magnitude }), 'tm-nicht-zerlegt', T`in $\sum M^{(${p})} = 0$ die schräge Kraft $${l.name}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, l)
+    if (!ratEq(ratAbs(l.fx), t.b)) add(replace(i, { ...t, b: ratAbs(l.fx) }), 'tm-komponenten-vertauscht', T`in $\sum M^{(${p})} = 0$ bei $${l.name}$ den waagrechten Anteil statt des senkrechten ansetzt`, l)
   }
   // Einzelmoment mit Abstand malgenommen
   for (const i of loadIdx) {

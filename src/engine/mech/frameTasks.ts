@@ -355,10 +355,10 @@ function genFrame(geo: Rng, mag: Rng, ing: ReadonlySet<MechBlock>, main: MechBlo
 
 // ---------------------------------------------------------------- Gleichungen als Liste von Gliedern
 
-// Glied einer Momentengleichung: Unbekannte mit Hebelarm und Winkelfunktion, Last als Hebelarm mal Betrag mal
-// Winkelfunktion (bare: ohne Hebelarm, typischer Fehler), Einzelmoment
+// Glied einer Momentengleichung: Unbekannte mit Hebelarm und Winkelfunktion (comp: Anteil einer schrägen Lagerkraft),
+// Last als Hebelarm mal Betrag mal Winkelfunktion (bare: ohne Hebelarm, typischer Fehler), Einzelmoment
 type Term =
-  | { readonly kind: 'unknown'; readonly sign: 1 | -1; readonly lever: number; readonly name: string; readonly trig: Trig | null; readonly moment?: boolean }
+  | { readonly kind: 'unknown'; readonly sign: 1 | -1; readonly lever: number; readonly name: string; readonly trig: Trig | null; readonly moment?: boolean; readonly comp?: 'x' | 'y' }
   | { readonly kind: 'load'; readonly sign: 1 | -1; readonly lever: number; readonly mag: number; readonly trig: Trig | null; readonly src: number; readonly comp: 'x' | 'y'; readonly bare?: boolean }
   | { readonly kind: 'moment'; readonly value: number; readonly src: number }
 
@@ -402,8 +402,8 @@ function unknownTerms(u: Unknown, p: Pt): Term[] {
   const cy = component(u.dir, 'y')
   const cx = component(u.dir, 'x')
   const out: Term[] = []
-  if (!near(dx, 0) && cy.sign !== 0) out.push({ kind: 'unknown', sign: sgn(dx * cy.sign), lever: Math.abs(dx), name: u.name, trig: cy.trig })
-  if (!near(dy, 0) && cx.sign !== 0) out.push({ kind: 'unknown', sign: sgn(-dy * cx.sign), lever: Math.abs(dy), name: u.name, trig: cx.trig })
+  if (!near(dx, 0) && cy.sign !== 0) out.push({ kind: 'unknown', sign: sgn(dx * cy.sign), lever: Math.abs(dx), name: u.name, trig: cy.trig, comp: 'y' })
+  if (!near(dy, 0) && cx.sign !== 0) out.push({ kind: 'unknown', sign: sgn(-dy * cx.sign), lever: Math.abs(dy), name: u.name, trig: cx.trig, comp: 'x' })
   return out
 }
 
@@ -557,14 +557,19 @@ function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
   const loadIdx = idx.filter((i) => eq[i].kind !== 'unknown')
   const p = c.p.at
   const pn = c.p.name
-  // Name eines Glieds: die Last, bei zwei Gliedern derselben Last ihr Anteil („des senkrechten Anteils von $F_2$“)
+  // Name eines Glieds: die Last bzw. Lagerkraft, bei zwei Gliedern derselben Kraft ihr Anteil („des senkrechten Anteils
+  // von $F_2$“; bei der Lagerkraft fehlte das: Befund der unabhängigen Prüfung vom 16.11.2026)
+  const componentWords = (comp: 'x' | 'y', of: string) => {
+    const word = comp === 'y' ? 'senkrechten' : 'waagrechten'
+    return { of: `des ${word} Anteils ${of}`, subject: `den ${word} Anteil ${of}` }
+  }
   const part = (t: Term): { readonly of: string; readonly subject: string } => {
-    if (t.kind === 'unknown') return { of: T`von $${t.name}$`, subject: T`$${t.name}$` }
-    const words = frameLoadWords(c.frame.loads[t.src])
-    if (t.kind === 'load' && eq.filter((x) => x.kind === 'load' && x.src === t.src).length > 1) {
-      const comp = t.comp === 'y' ? 'senkrechten' : 'waagrechten'
-      return { of: `des ${comp} Anteils ${words.of}`, subject: `den ${comp} Anteil ${words.of}` }
+    if (t.kind === 'unknown') {
+      const two = eq.filter((x) => x.kind === 'unknown' && x.name === t.name).length > 1
+      return two && t.comp ? componentWords(t.comp, T`von $${t.name}$`) : { of: T`von $${t.name}$`, subject: T`$${t.name}$` }
     }
+    const words = frameLoadWords(c.frame.loads[t.src])
+    if (t.kind === 'load' && eq.filter((x) => x.kind === 'load' && x.src === t.src).length > 1) return componentWords(t.comp, words.of)
     return words
   }
   const srcOf = (t: Term) => (t.kind === 'unknown' ? undefined : t.src)
@@ -574,13 +579,16 @@ function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
     if (!near(dx, 0)) {
       const rest = eq.filter((t) => t.kind !== 'unknown')
       const up = component(c.target.dir, 'y').sign >= 0 ? 1 : -1
+      // nur in der Momentengleichung (die übrigen Werte sind mit richtigen Kräftegleichungen weitergerechnet; wer überall
+      // so rechnet, bekäme andere Werte, und die Probe ginge auf: Befund der unabhängigen Prüfung vom 16.11.2026)
       const kind = c.target.support.kind
+      const inEq = T`in $\sum M^{(${pn})} = 0$`
       const how =
         kind === 'pendel'
-          ? T`die Kraft $${c.target.name}$ der Pendelstütze senkrecht ansetzt statt längs der Stütze`
+          ? T`${inEq} die Kraft $${c.target.name}$ der Pendelstütze senkrecht ansetzt statt längs der Stütze`
           : kind === 'seil'
-            ? T`die Seilkraft $${c.target.name}$ senkrecht ansetzt statt längs des Seils`
-            : T`die Lagerkraft $${c.target.name}$ senkrecht ansetzt statt quer zur schrägen Gleitfläche`
+            ? T`${inEq} die Seilkraft $${c.target.name}$ senkrecht ansetzt statt längs des Seils`
+            : T`${inEq} die Lagerkraft $${c.target.name}$ senkrecht ansetzt statt quer zur schrägen Gleitfläche`
       add(special, [{ kind: 'unknown', sign: sgn(dx * up), lever: Math.abs(dx), name: c.target.name, trig: null }, ...rest], 'tm-lager-senkrecht', how)
     }
   }
@@ -590,7 +598,7 @@ function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
     if ((t.kind === 'load' || t.kind === 'unknown') && t.trig && t.trig.deg !== 45) {
       const w = part(t)
       const at = w.subject.startsWith('den ') ? `beim ${w.subject.slice(4)}` : `bei ${w.subject}`
-      add(special, replace(i, [{ ...t, trig: { ...t.trig, fn: t.trig.fn === 'sin' ? 'cos' : 'sin' } }]), 'tm-komponenten-vertauscht', `${at} Sinus und Kosinus vertauscht`, srcOf(t))
+      add(special, replace(i, [{ ...t, trig: { ...t.trig, fn: t.trig.fn === 'sin' ? 'cos' : 'sin' } }]), 'tm-komponenten-vertauscht', T`in $\sum M^{(${pn})} = 0$ ${at} Sinus und Kosinus vertauscht`, srcOf(t))
       break
     }
   }
@@ -623,7 +631,7 @@ function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
     const others = eq.filter((t) => !(t.kind === 'load' && t.src === s))
     const first = eq.findIndex((t) => t.kind === 'load' && t.src === s)
     const term: Term = { kind: 'load', sign: sgn(dx * (sy === 0 ? 1 : sy)), lever: Math.abs(dx), mag: l.magnitude, trig: null, src: s, comp: 'y' }
-    add(special, [...others.slice(0, first), term, ...others.slice(first)], 'tm-nicht-zerlegt', T`die schräge Kraft $${l.name}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, s)
+    add(special, [...others.slice(0, first), term, ...others.slice(first)], 'tm-nicht-zerlegt', T`in $\sum M^{(${pn})} = 0$ die schräge Kraft $${l.name}$ nicht zerlegt und mit ihrem ganzen Betrag ansetzt`, s)
     break
   }
   // Gewicht über die Rolle senkrecht am Tragwerk angesetzt
@@ -635,7 +643,7 @@ function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
       const others = eq.filter((t) => !(t.kind === 'load' && t.src === ropeIdx))
       const first = Math.max(0, eq.findIndex((t) => t.kind === 'load' && t.src === ropeIdx))
       const term: Term = { kind: 'load', sign: sgn(-dx), lever: Math.abs(dx), mag: l.magnitude, trig: null, src: ropeIdx, comp: 'y' }
-      add(special, [...others.slice(0, first), term, ...others.slice(first)], 'tm-seil-umlenkung', T`das Gewicht $${l.name}$ senkrecht am Tragwerk ansetzt statt in Seilrichtung`, ropeIdx)
+      add(special, [...others.slice(0, first), term, ...others.slice(first)], 'tm-seil-umlenkung', T`in $\sum M^{(${pn})} = 0$ das Gewicht $${l.name}$ senkrecht am Tragwerk ansetzt statt in Seilrichtung`, ropeIdx)
     }
   }
   // Einspannmoment vergessen
