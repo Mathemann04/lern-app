@@ -56,7 +56,7 @@ describe('Funktionen, freier Modus', () => {
 
   it('zieht Nummern mit Baustein und hat eine Form', () => {
     const seed = nextFunctionSeed(2, new Set(['umkehr']))
-    expect(Math.floor(seed / 1_000_000)).toBe(59)
+    expect(Math.floor(seed / 1_000_000)).toBe(62)
     expect(functionForm({ level: 2, seed })).toMatch(/^2:/)
   })
 })

@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c und 1b-3 fertig (16.11.2026), als Nächstes Schritt 2 (Freischneiden).
+1b-2b, 1b-2c, 1b-3 und 2a fertig (16.11.2026), als Nächstes Schritt 2b (Freischneiden: Stufe 3 und „Pfeile setzen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -222,7 +222,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 1b-2c, 34 Fehler; der freie Modus erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2a, 45 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -244,6 +244,11 @@ je Schritt.
   (Bedingung falsch herum: ein Auflager drückt, ein Seil zieht), `tm-grenze-anderes-lager` (Bedingung am Festlager),
   `tm-grenze-umgedreht` (Ungleichung beim Teilen durch eine negative Zahl nicht umgedreht), `tm-lastfall-vergessen`,
   `tm-lastfall-vorzeichen` (Lastfälle abgezogen statt addiert).
+- Freischneiden (Schritt 2a, eigener Katalog `tm-frei`): `tm-frei-zwei` (einwertiges Lager mit zwei Kräften),
+  `tm-frei-richtung` (nicht senkrecht zur Fläche bzw. nicht längs der Stütze), `tm-frei-ecke` (an Ecke oder Kante senkrecht zum
+  falschen Teil), `tm-frei-seil-druck`, `tm-frei-eigene` (Kraft, die das Teil selbst ausübt), `tm-frei-vergessen`,
+  `tm-frei-einspannung` (ohne Moment), `tm-frei-moment` (Moment an einem drehbaren Lager), `tm-frei-lager-bleibt` (Lager nicht
+  entfernt), `tm-frei-rolle` (Seilkraft über die Rolle senkrecht), `tm-frei-wertigkeit` (Wertigkeit falsch gezählt).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -354,7 +359,21 @@ dunkel), Pull Request.
      hinüber“: Die Lagerkräfte ändern sich nicht). Der Verlauf des Biegemoments kommt mit Schritt 6 dazu.
 2. **Freischneiden:** Tätigkeit mit den Bausteinen Lager, Seile, Rollen und Federn, glatte Berührung, Gelenke; geführt mit
    Bildern als Antworten, frei mit Pfeilen; „Vom echten Ding zum Modell“; Animation „Lager lösen“. Danach beginnen die
-   Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
+   Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden. Der Schritt ist geteilt (Entscheidung 16.11.2026):
+   - **2a:** Tätigkeit „Freischneiden“ (orange) mit den Bausteinen Lager; Seile, Rollen und Federn; glatte Berührung, Stufen 1
+     und 2 geführt mit Bildern als Antworten, „Lager lösen“, Lernkarten und Fehler. **Gebaut (16.11.2026):** Stufe 1: ein
+     Lager oder eine Berührung (Festlager, Loslager auch schräg, Einspannung am Balken oder Mast, Pendelstütze, Seil, Feder,
+     Seil über eine feste Rolle mit Gewicht, glatte Auflage, schräge glatte Fläche, glatte Wand, Kante): „Welche Kräfte
+     überträgt … auf den Balken?“ mit vier Ausschnitten am Lager, dann die Wertigkeit (nicht beim Seil über die Rolle).
+     Stufe 2: Balken, Winkel oder schräger Balken mit zwei Lagern und ein bis drei Lasten: erst das besondere Lager, dann
+     „Welches Freikörperbild des ganzen Balkens ist richtig?“ (am Handy untereinander). Falsche Bilder aus elf Fehlern
+     `tm-frei-…`, nie gleichwertig; das Modell ist immer gültig (statisch bestimmt, Seil zieht, Berührung drückt). Am Ergebnis
+     das Freikörperbild mit „Lager lösen“. Drei Lernkarten; freier Modus noch nicht (Knopf „Frei“: kommt bald).
+   - **2b:** Stufe 3 (Seil über Rolle, Berührung, Gewicht und schräges Lager zusammen; „Welcher Pfeil ist falsch?“ antippen)
+     und der freie Modus „Pfeile setzen“ (Eingabe allgemein unter `src/ui/draw/`, auch für Physik).
+   - **2c:** Stufen 4 und 5 mit dem Baustein „Gelenke und mehrere Teile“ (zwei und drei Teile, gegengleiche Zwischenkräfte,
+     ganzes System gegen getrennte Teile, Walzen aufeinander, Leiter mit Seil).
+   - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
    Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit

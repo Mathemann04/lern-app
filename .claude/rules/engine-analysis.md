@@ -80,7 +80,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   15 %, eigenes Bild `figure`; etwa 60 ms, darum erst beim Drücken). Freier Modus: `FreeVerdict.answer` aus
   `check/derivativeFree.ts` (mit `oddPowersAsRoots`). Tests `analysis/tangent.test.ts`.
 - Tätigkeit „Funktionen“ (M13 Schritt 5a-1; 5a geteilt: 5a-2 Klausuraufgabe, 5a-3 „Definitionsbereich und Wertemenge“, 5a-4
-  Bild „Spiegeln“): Gebiet `funktionen-graphen` (pink, Bild `inverse`), Tätigkeit `funktionen`, Baustein `umkehr` (Code 59,
+  Bild „Spiegeln“): Gebiet `funktionen-graphen` (pink, Bild `inverse`), Tätigkeit `funktionen`, Baustein `umkehr` (Code 62; der Zufall nimmt nur den Startwert ohne Code,
   `FUNCTION_BLOCKS`, Gruppe `fkt-bausteine`), Engine `analysis/functionEngine.ts` (an `ui/courseEngines.ts`; frei: $f^{-1}(x)$
   eintippen, Tastatur `inverse`, `checkInverseAnswer`: gleichwertig an `samplesIn(W_f)`, y statt x → `fkt-not-swapped`,
   `wrongInverses` → deren Fehler, f selbst → Hinweis).

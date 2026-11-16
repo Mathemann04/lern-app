@@ -52,7 +52,9 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“
   funktionen: FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“
-  'tm-lager': MECH_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  // Freischneiden (M11 Schritt 2a): Fehler mit Vorsilbe „tm-frei-“
+  'tm-frei': MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],
   // Physik (M10): Denkfehler der Wissensfragen „phys-mis-“ (als Aussage) und Rechenfehler „phys-“ (als Formel) je Tätigkeit
   'phys-einheiten': [

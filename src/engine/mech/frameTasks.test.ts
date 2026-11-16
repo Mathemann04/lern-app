@@ -272,7 +272,7 @@ describe('Lagerkräfte Stufe 4: Schritte und Fehler', () => {
       for (const e of card.examples) {
         if (!('mech' in e)) throw new Error(`${card.id}: kein Mechanik-Beispiel`)
         expect(e.mech.level).toBe(4)
-        expect(shows[card.id](task(e.mech.block, e.mech.seed)), `${card.id} ${e.mech.block}.4-${e.mech.seed}`).toBe(true)
+        expect(shows[card.id](task(e.mech.block as MechBlock, e.mech.seed)), `${card.id} ${e.mech.block}.4-${e.mech.seed}`).toBe(true)
       }
     }
   })

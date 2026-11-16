@@ -79,17 +79,14 @@ test('Funktionen: Lernkarte mit Rechenweg', async ({ page }) => {
 
 test('Frei: Umkehrfunktion eintippen, „x und y nicht vertauscht“ erkannt', async ({ page }) => {
   const errors = collectErrors(page)
-  // umkehr.1-2: f(x) = -2(1 - x) - 6, f^{-1}(x) = \frac{x + 8}{2}
-  await page.goto('./#/frei/funktionen/umkehr.1-2')
+  // umkehr.1-7: f(x) = \frac{3 - x}{5}, f^{-1}(x) = 3 - 5x
+  await page.goto('./#/frei/funktionen/umkehr.1-7')
   const field = page.locator('math-field[data-ready]').first()
   await expect(async () => {
     await field.focus()
     await expect(field).toBeFocused({ timeout: 500 })
   }).toPass()
-  // im Bruch: nach dem Nenner mit dem Pfeil hinaus
-  await page.keyboard.type('y/2')
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.type('+4')
+  await page.keyboard.type('3-5y')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText(/nicht vertauscht/).first()).toBeVisible()
   await expect(async () => {
@@ -98,9 +95,7 @@ test('Frei: Umkehrfunktion eintippen, „x und y nicht vertauscht“ erkannt', a
   }).toPass()
   await page.keyboard.press('Control+A')
   await page.keyboard.press('Backspace')
-  await page.keyboard.type('x/2')
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.type('+4')
+  await page.keyboard.type('3-5x')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expectCleanPage(page, 'Umkehrfunktion frei')

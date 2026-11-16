@@ -40,6 +40,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-lager', title: 'Lager' },
   // Lagerkräfte, Stufe 4 (M11 Schritt 1b-1)
   { id: 'tm-tragwerk', title: 'Tragwerke' },
+  // Tätigkeit „Freischneiden“ (M11 Schritt 2a)
+  { id: 'tm-schnitt', title: 'Lager und Kontakte' },
   // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
   { id: 'abl-funktionen', title: 'Funktionen' },
   { id: 'abl-regeln', title: 'Regeln' },
@@ -213,6 +215,25 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
 }
 
+// Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
+// zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Gelenke und mehrere
+// Teile (Stufen 4 und 5) und „Vom echten Ding zum Modell“ kommen mit den Schritten 2c und 2d.
+export const FREI_BLOCKS: readonly Block[] = [
+  { id: 'lagerarten', title: 'Lager', note: 'Festlager, Loslager auch schräg, Einspannung, Pendelstütze; Wertigkeit', group: 'tm-schnitt' },
+  { id: 'seilefedern', title: 'Seile, Rollen und Federn', note: 'Seil nur auf Zug, Seil über eine feste Rolle, Feder', group: 'tm-schnitt' },
+  { id: 'kontakt', title: 'Glatte Berührung', note: 'senkrecht zur Berührfläche, nur Druck; Ecke an der Wand, Balken auf einer Kante', group: 'tm-schnitt' },
+]
+
+const FREI_SINGLE = ['lagerarten', 'seilefedern', 'kontakt']
+
+export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: FREI_SINGLE,
+  2: FREI_SINGLE,
+  3: [],
+  4: [],
+  5: [],
+}
+
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2
 // „Einheiten prüfen“ und „Temperatur“, seit 1b-1 „Signifikante Stellen“; die übrigen Bausteine zum Messen folgen. Jede
 // Aufgabe gehört zu genau einem Baustein, Nummern wie in Chemie (ohne Baustein in der Nummer, engine/quiz/numbers.ts).
@@ -319,6 +340,10 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   schraeglager: 56,
   seil: 57,
   rahmen: 58,
+  // Tätigkeit „Freischneiden“ (M11 Schritt 2a): „lagerarten.1-4711“ usw.
+  lagerarten: 59,
+  seilefedern: 60,
+  kontakt: 61,
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion („umkehr.3-4711“)
-  umkehr: 59,
+  umkehr: 62,
 }

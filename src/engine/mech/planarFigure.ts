@@ -17,6 +17,12 @@ export type PlanarSupport =
   | { readonly kind: 'einspannung'; readonly at: Pt; readonly wall: 'left' | 'right' | 'down' }
   // anchor: Gelenk am Boden bzw. Aufhängung des Seils; angle: Winkel im Bild (null: senkrecht)
   | { readonly kind: 'pendel' | 'seil'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
+  // Feder (Schritt 2a) vom Tragwerk zum anderen Ende am Boden oder an der Decke
+  | { readonly kind: 'feder'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
+  // glatte Berührung (Schritt 2a): normal = Richtung der Kraft auf das Tragwerk, senkrecht zur Fläche; tilt: Neigung der
+  // Fläche gegen die Waagrechte (Winkel im Bild); corner: Kante eines Klotzes, auf der das Tragwerk liegt (dann steht die
+  // Kraft senkrecht zum Tragwerk, normal sagt die Richtung)
+  | { readonly kind: 'kontakt'; readonly at: Pt; readonly normal: number; readonly tilt?: FigAngle; readonly corner?: boolean }
 
 export type PlanarLoad =
   | { readonly kind: 'force'; readonly at: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
@@ -44,6 +50,11 @@ export type PlanarFigure = {
   readonly reactions?: readonly PlanarReaction[]
   // nur im Freikörperbild: typischer Fehler zum Einblenden (Schritt 1b-2b, mistake.ts)
   readonly mistake?: StaticsMistake
+  // nur im Freikörperbild (Schritt 2a): die Lager, die „Lager lösen“ verschwinden lässt, während an ihrer Stelle die
+  // Lagerkräfte wachsen
+  readonly release?: readonly PlanarSupport[]
+  // Bild als Antwort (Schritt 2a): ohne Maßketten und Achsenkreuz, Namen kleiner
+  readonly compact?: boolean
 }
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)

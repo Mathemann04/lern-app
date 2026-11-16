@@ -260,6 +260,20 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <rect x="28" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
     </>
   ),
+  // Freischneiden (M11 Schritt 2a): Balken ohne Lager, an ihrer Stelle die Kraftpfeile; das Festlager gestrichelt als Umriss
+  freebody: () => (
+    <>
+      <rect x="5" y="15" width="38" height="7" rx="2" className="fill-tone-500" />
+      <rect x="5" y="15" width="38" height="2.5" rx="1.25" className="fill-tone-300" />
+      <path d="M8.5 25.5 4 34h9z" className="stroke-tone-300" strokeWidth="1.6" strokeDasharray="2.5 2" strokeLinejoin="round" fill="none" />
+      <path d="M8.5 42V29" className="stroke-tone-700" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M8.5 24.5 4.5 30.5h8z" className="fill-tone-700" />
+      <path d="M38.5 42V29" className="stroke-tone-700" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M38.5 24.5 34.5 30.5h8z" className="fill-tone-700" />
+      <path d="M1.5 9.5h10" className="stroke-tone-600" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M16 9.5 10 5.5v8z" className="fill-tone-600" />
+    </>
+  ),
   // Aufbau der Materie: Kern mit drei Elektronenbahnen (vereinfachtes Bild, wie es Chemiebücher zeigen)
   atom: () => (
     <>

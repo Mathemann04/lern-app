@@ -5,7 +5,7 @@ import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import type { Explanation } from '../explain/texts.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ONE, ZERO, isOne, isZero, rat, ratAbs, ratDiv, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
-import { type Level, type TaskRef } from '../tasks/taskNumber.ts'
+import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import {
   type Analysis,
@@ -1109,7 +1109,9 @@ function outerMobius(units: readonly Unit[], displays: readonly Expr[]): Frac | 
 // ---------------------------------------------------------------- Einstieg
 
 export function buildInverseTask(ref: TaskRef, family?: InverseFamily): InverseTask {
-  const rng = createRng(`funktionen:umkehr:${ref.level}:${ref.seed}`)
+  // Zufall aus dem Startwert ohne die Nummer des Bausteins: „umkehr.3-4711“ bleibt dieselbe Aufgabe, auch wenn sich die
+  // Nummer in BLOCK_CODES je ändern müsste (beim Zusammenführen der Spuren kam sie schon einmal doppelt vor)
+  const rng = createRng(`funktionen:umkehr:${ref.level}:${seedBlock(ref.seed)?.s ?? ref.seed}`)
   const fams = INVERSE_FAMILIES[ref.level]
   const chosen = family ?? pick(rng, fams)
   for (let attempt = 0; attempt < 400; attempt++) {
