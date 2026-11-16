@@ -1,6 +1,7 @@
 import { type Derivation, PLACEHOLDER, allNodes } from '../derive/derive.ts'
 import { type ImplicitDerivation, type SolveMistake, implicitResult, sortedEquation } from '../derive/implicit.ts'
 import { type WrongAnswer, constantAsVariable, symbolicExponent } from '../derive/errorRules.ts'
+import { type PrepareKind, type PrepareLaw, type Prepared } from '../derive/prepare.ts'
 import { RULES, type RuleId } from '../derive/rules.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { finalForm } from '../expr/finalForm.ts'
@@ -907,4 +908,99 @@ export function explainConstantKept(constant: Expr): Explanation {
     detailed: `Eine Zahl ohne $x$ (eine Konstante) fällt beim Ableiten weg, sie bleibt nicht stehen. Ihre Ableitung ist $0$: ${tex(chain(prime(constant), '0'))}.`,
     short: `Konstante: ${tex(chain(prime(constant), '0'))}.`,
   }
+}
+
+// --- Vorher umformen (M13 Schritt 4a-3) ---
+// Schritt „Umformen“: Logarithmengesetze bzw. Wurzeln und Brüche als Potenzen. Die Erklärungen nennen die Gesetze, die in
+// der Aufgabe vorkommen; „Warum ist das falsch?“ nennt den Fehler und das richtige Gesetz, nicht die umgeformte Funktion.
+
+const LAW_SENTENCE: Record<PrepareLaw, string> = {
+  'ln-produkt': 'Der Logarithmus eines Produkts ist die Summe der Logarithmen: $\\ln(a \\cdot b) = \\ln a + \\ln b$.',
+  'ln-quotient': 'Der Logarithmus eines Bruchs ist die Differenz: $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$.',
+  'ln-potenz': 'Ein Exponent kommt als Faktor vor den Logarithmus: $\\ln(a^{k}) = k \\cdot \\ln a$.',
+  'ln-wurzel': 'Eine Wurzel ist eine Potenz mit Bruch als Exponent: $\\ln\\sqrt[n]{a} = \\frac{1}{n} \\cdot \\ln a$.',
+  'ln-e': '$\\ln$ und $e$ heben sich auf: $\\ln(e^{u}) = u$.',
+  'potenz-nenner': 'Ein $x^n$ im Nenner wird zu einer Potenz mit negativem Exponenten: $\\frac{c}{x^{n}} = c \\cdot x^{-n}$.',
+  'potenz-wurzel': 'Eine Wurzel ist eine Potenz mit Bruch als Exponent: $\\sqrt[n]{x^{m}} = x^{\\frac{m}{n}}$.',
+  'potenz-produkt': 'Bei gleicher Basis werden die Exponenten addiert: $x^{a} \\cdot x^{b} = x^{a + b}$.',
+  'bruch-teilen': 'Steht im Nenner nur ein Glied, teilst du jeden Summanden des Zählers einzeln: $\\frac{a + b}{c} = \\frac{a}{c} + \\frac{b}{c}$.',
+  'potenz-klammer':
+    'Steht oben nur eine Zahl, schreibst du die Klammer im Nenner mit negativem Exponenten: $\\frac{c}{(2x + 1)^{n}} = c \\cdot (2x + 1)^{-n}$. Dann reicht die Kettenregel, die Quotientenregel brauchst du nicht.',
+}
+
+export function explainPrepare(kind: PrepareKind, prepared: Prepared): Explanation {
+  const intro =
+    kind === 'ln'
+      ? 'Zerlege den Logarithmus vor dem Ableiten. Dann leitest du nur noch einfache Logarithmen und die Hochzahlen ab, statt Ketten- und Produktregel ineinander.'
+      : 'Schreibe Wurzeln und Brüche vor dem Ableiten als Potenzen. Dann reicht die Potenzregel, die Quotientenregel brauchst du nicht.'
+  const result = tex(`f(x) = ${toLatex(prepared.result)}`)
+  return {
+    detailed: [intro, ...prepared.laws.map((l) => LAW_SENTENCE[l]), `Umgeformt: ${result}.`].join('\n'),
+    short: result,
+  }
+}
+
+export function hintPrepare(kind: PrepareKind): string {
+  return kind === 'ln'
+    ? 'Zerlege den Logarithmus: Aus einem Produkt wird eine Summe, aus einem Bruch eine Differenz, ein Exponent kommt als Faktor nach vorne, und $\\ln(e^{u}) = u$. Ein Logarithmus einer Summe bleibt, wie er ist.'
+    : 'Schreibe jede Wurzel und jedes $x$ im Nenner als Potenz: $\\frac{1}{x^{n}} = x^{-n}$ und $\\sqrt[n]{x^{m}} = x^{\\frac{m}{n}}$. Einen Bruch mit nur einem Glied im Nenner teilst du vorher auf.'
+}
+
+// Tipp für die ganze Aufgabe im freien Modus: erst umformen, dann die Regel der umgeformten Funktion
+export function prepareRuleHint(kind: PrepareKind, inner: Explanation): Explanation {
+  const first = kind === 'ln' ? 'Forme zuerst mit den Logarithmengesetzen um.' : 'Schreibe zuerst Wurzeln und Brüche als Potenzen.'
+  return { detailed: `${first} Danach: ${inner.detailed}`, short: `${first} ${inner.short}` }
+}
+
+const PREPARE_MISTAKE_TEXTS: Record<string, Explanation> = {
+  'umf-ln-produkt-mal': {
+    detailed: 'Der Logarithmus eines Produkts ist die Summe der Logarithmen, nicht ihr Produkt: $\\ln(a \\cdot b) = \\ln a + \\ln b$. Aus Malnehmen im Logarithmus wird Addieren.',
+    short: '$\\ln(a \\cdot b) = \\ln a + \\ln b$, nicht $\\ln a \\cdot \\ln b$.',
+  },
+  'umf-ln-quotient-geteilt': {
+    detailed: 'Der Logarithmus eines Bruchs ist die Differenz der Logarithmen, nicht ihr Bruch: $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$. Aus Teilen im Logarithmus wird Abziehen.',
+    short: '$\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$, nicht $\\frac{\\ln a}{\\ln b}$.',
+  },
+  'umf-ln-quotient-plus': {
+    detailed: 'Beim Bruch wird der Logarithmus des Nenners abgezogen, nicht addiert: $\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b$. Addiert wird nur beim Produkt.',
+    short: 'Nenner: $- \\ln b$.',
+  },
+  'umf-ln-potenz-hoch': {
+    detailed: 'Der Exponent kommt als Faktor vor den Logarithmus: $\\ln(a^{k}) = k \\cdot \\ln a$. Er bleibt nicht als Hochzahl am Logarithmus stehen; $(\\ln a)^{k}$ ist etwas anderes.',
+    short: '$\\ln(a^{k}) = k \\cdot \\ln a$, nicht $(\\ln a)^{k}$.',
+  },
+  'umf-ln-wurzel-faktor': {
+    detailed: 'Eine $n$-te Wurzel ist die Potenz mit dem Exponenten $\\frac{1}{n}$: $\\sqrt[n]{a} = a^{\\frac{1}{n}}$. Vor den Logarithmus kommt deshalb $\\frac{1}{n}$, nicht $n$: $\\ln\\sqrt[n]{a} = \\frac{1}{n} \\cdot \\ln a$.',
+    short: '$\\ln\\sqrt[n]{a} = \\frac{1}{n} \\cdot \\ln a$.',
+  },
+  'umf-ln-summe-zerlegt': {
+    detailed: 'Für eine Summe im Logarithmus gibt es kein Gesetz: $\\ln(a + b)$ ist nicht $\\ln a + \\ln b$. Zerlegen darfst du nur Produkte, Brüche, Potenzen und Wurzeln; der Logarithmus einer Summe bleibt stehen und wird mit der Kettenregel abgeleitet.',
+    short: '$\\ln(a + b)$ bleibt stehen.',
+  },
+  'umf-potenz-vorzeichen': {
+    detailed: 'Holst du eine Potenz aus dem Nenner nach oben, bekommt ihr Exponent ein Minus: $\\frac{1}{x^{n}} = x^{-n}$. Ohne das Minus stünde die Potenz noch im Nenner.',
+    short: '$\\frac{1}{x^{n}} = x^{-n}$.',
+  },
+  'umf-potenz-wurzel-kehrwert': {
+    detailed: 'Bei einer Wurzel steht der Exponent unter der Wurzel im Zähler und die Wurzelzahl im Nenner: $\\sqrt[n]{x^{m}} = x^{\\frac{m}{n}}$. Die Quadratwurzel ist die Wurzel mit $n = 2$.',
+    short: '$\\sqrt[n]{x^{m}} = x^{\\frac{m}{n}}$.',
+  },
+  'umf-potenz-produkt-mal': {
+    detailed: 'Bei gleicher Basis werden die Exponenten addiert, nicht malgenommen: $x^{a} \\cdot x^{b} = x^{a + b}$. Malgenommen wird nur bei einer Potenz von einer Potenz, $\\left(x^{a}\\right)^{b} = x^{a \\cdot b}$.',
+    short: '$x^{a} \\cdot x^{b} = x^{a + b}$.',
+  },
+  'umf-potenz-zahl-nenner': {
+    detailed: 'Nur die Potenz von $x$ kommt mit negativem Exponenten nach oben. Eine Zahl $a$ im Nenner bleibt ein Teiler: $\\frac{c}{a \\cdot x^{n}} = \\frac{c}{a} \\cdot x^{-n}$.',
+    short: 'Die Zahl im Nenner bleibt ein Teiler: $\\frac{c}{a \\cdot x^{n}} = \\frac{c}{a} \\cdot x^{-n}$.',
+  },
+  'umf-bruch-nur-erster': {
+    detailed: 'Beim Aufteilen wird jeder Summand des Zählers durch den Nenner geteilt, nicht nur der erste: $\\frac{a + b}{c} = \\frac{a}{c} + \\frac{b}{c}$.',
+    short: '$\\frac{a + b}{c} = \\frac{a}{c} + \\frac{b}{c}$.',
+  },
+}
+
+export function explainPrepareMistake(id: string): Explanation {
+  const text = PREPARE_MISTAKE_TEXTS[id]
+  if (!text) throw new Error(`Kein Text zum Fehler beim Umformen: ${id}`)
+  return text
 }

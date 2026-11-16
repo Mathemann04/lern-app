@@ -100,3 +100,9 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     lässt). Konstanter Faktor wie $\ln 3$ (`isTrapFactor`): in Fragen und Mustern nicht genannt, beim Einsetzen die falsche
     Antwort $c' \cdot \text{Rest} + c \cdot (\ldots)$ (`FACTOR_ERRORS`). Regelwahl bei einer Summe: erst Regeln, die erst für
     einen Summanden drankommen (`laterRules`), dann bis drei Regeln, die nirgends vorkommen
+  - Vorher umformen (M13 Schritt 4a-3): `planPrepared` (Aufgaben mit `prepare`): erst `prepareStep` „Umformen“ (Frage nach den
+    umgeformten Summanden, Antworten nur diese Summanden, falsche aus `prepareMistakes` mit `errorRuleId` `umf-…`, verschiedene
+    zuerst, `focus` sicher dabei; „Bisher“ die ganze umgeformte Funktion; Karte `umformen-ln` bzw. `rewrite`), dann
+    `planForExpression` der umgeformten Funktion; Ergebnis ist deren Ableitung, `ruleHint` mit `prepareRuleHint`. Ohne falsche
+    Antwort fällt das Umformen weg (Aufgabe wie ohne)
+

@@ -1,12 +1,13 @@
 import { allNodes, derive } from '../derive/derive.ts'
 import { errorRule, wrongAnswers } from '../derive/errorRules.ts'
 import { deriveImplicit, implicitWrongAnswers } from '../derive/implicit.ts'
+import { type PrepareKind, prepareMistake } from '../derive/prepare.ts'
 import type { RuleId } from '../derive/rules.ts'
 import type { Equation, Expr } from '../expr/types.ts'
 import { planGuidedTask } from '../guided/plan.ts'
 import type { Rng } from '../random/rng.ts'
 import { type DerivativeTask, generateDerivativeTask } from './derivativeTerms.ts'
-import { type DerivBlock, type DerivTrap, derivativeMains, derivativePlan, derivativeTrap } from './derivativeRecipes.ts'
+import { type DerivBlock, type DerivPrepare, type DerivTrap, derivativeMains, derivativePlan, derivativePrepare, derivativeTrap } from './derivativeRecipes.ts'
 import { type Level, MAX_SEED, type TaskRef, blockSeed } from './taskNumber.ts'
 
 // Gezieltes Üben: Aufgaben, in denen ein bestimmter typischer Fehler passieren kann.
@@ -88,8 +89,30 @@ const TRAP_OF_ERROR: Partial<Record<string, DerivTrap>> = {
 // So viele Nummern werden bei einer Falle höchstens vorab angesehen (ohne zu bauen)
 const TRAP_LOOKUPS = 6000
 
+// Fehler beim Umformen vor dem Ableiten (M13 Schritt 4a-3): nur Nummern mit Summand zum Umformen dieser Art prüfen
+const PREPARE_OF_KIND: Readonly<Record<PrepareKind, DerivPrepare>> = { ln: 'ln-zerlegen', potenz: 'potenz-schreiben' }
+
+function findPrepared(errorId: string, kind: DerivPrepare, levels: readonly Level[], rng: Rng): TaskRef | null {
+  for (const level of levels) {
+    if (level < 3) continue
+    const mains = derivativeMains(level)
+    let checks = 0
+    for (let i = 0; i < TRAP_LOOKUPS && checks < CHECKS_PER_LEVEL; i++) {
+      const [main, s] = [rng.pick(mains), rng.int(1, MAX_SEED)]
+      const entry = derivativePlan(main, level, s)
+      if (!entry || derivativePrepare(entry, main, level, s) !== kind) continue
+      checks++
+      const ref = { level, seed: blockSeed(main, s) }
+      if (shownInPlan(ref, errorId)) return ref
+    }
+  }
+  return null
+}
+
 // Sucht eine passende Aufgabe, zuerst in der ersten der genannten Stufen
 export function findTaskWithError(errorId: string, levels: readonly Level[], rng: Rng): TaskRef | null {
+  const mistake = prepareMistake(errorId)
+  if (mistake) return findPrepared(errorId, PREPARE_OF_KIND[mistake.kind], levels, rng)
   const rule = errorRule(errorId).rule
   // implizite Fehler an Regeln wie Produkt oder Konstante gibt es nur beim impliziten Ableiten
   const own = errorId.startsWith('implicit-') ? 'implizit' : BLOCK_OF_RULE[rule]

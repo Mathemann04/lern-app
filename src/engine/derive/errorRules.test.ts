@@ -33,6 +33,7 @@ import { LEVELS, blockSeed, formatTaskNumber } from '../tasks/taskNumber.ts'
 import { allNodes, derive } from './derive.ts'
 import { deriveImplicit, implicitWrongAnswers } from './implicit.ts'
 import { ERROR_RULES, wrongAnswers } from './errorRules.ts'
+import { PREPARE_MISTAKES, type PrepareKind, prepareMistakes } from './prepare.ts'
 
 const x2 = pow(x, num(2))
 
@@ -120,6 +121,33 @@ describe('Fehlerkatalog: Beispiele', () => {
         else expect(segment.text, rule.id).not.toMatch(/(^|\s)([xy]|ln)(\s|$)/)
       }
     }
+  })
+})
+
+// Fehler beim Umformen vor dem Ableiten (M13 Schritt 4a-3, Katalog in docs/PLAN-M1.md): je Fehler die falsch umgeformten
+// Summanden, wie sie im Schritt „Umformen“ als Antwort stehen
+describe('Fehlerkatalog: Umformen', () => {
+  const x3 = pow(x, num(3))
+  it.each<[string, Expr, PrepareKind, string]>([
+    ['umf-ln-produkt-mal', ln(mul(x3, exp(mul(num(2), x)))), 'ln', '3\\ln x \\cdot 2x'],
+    ['umf-ln-quotient-geteilt', ln(div(x3, add(x2, num(1)))), 'ln', '\\frac{3\\ln x}{\\ln(x^{2} + 1)}'],
+    ['umf-ln-quotient-plus', ln(div(x3, add(x2, num(1)))), 'ln', '3\\ln x + \\ln(x^{2} + 1)'],
+    ['umf-ln-potenz-hoch', ln(mul(x3, exp(mul(num(2), x)))), 'ln', '(\\ln x)^{3} + 2x'],
+    ['umf-ln-wurzel-faktor', ln(sqrt(add(x2, num(1)))), 'ln', '2\\ln(x^{2} + 1)'],
+    ['umf-ln-summe-zerlegt', ln(sqrt(add(x2, num(4)))), 'ln', '\\frac{1}{2}\\ln(x^{2}) + \\frac{1}{2}\\ln 4'],
+    ['umf-potenz-vorzeichen', div(num(5), x3), 'potenz', '5x^{3}'],
+    ['umf-potenz-wurzel-kehrwert', div(num(2), sqrt(x3)), 'potenz', '2x^{-\\frac{2}{3}}'],
+    ['umf-potenz-produkt-mal', mul(num(3), x, sqrt(x)), 'potenz', '3x^{\\frac{1}{2}}'],
+    ['umf-potenz-zahl-nenner', div(num(1), mul(num(3), x2)), 'potenz', '3x^{-2}'],
+    ['umf-bruch-nur-erster', div(add(x2, mul(num(-3), x), num(2)), sqrt(x)), 'potenz', 'x^{\\frac{3}{2}} - 3x + 2'],
+  ])('%s', (id, f, kind, expected) => {
+    const wrong = prepareMistakes(f, kind).filter((w) => w.mistake.id === id)
+    expect(wrong.map((w) => toLatex(add(...w.parts.map((p) => p.to))))).toContain(expected)
+  })
+
+  it('deckt jeden Fehler beim Umformen mit einem Beispiel ab', () => {
+    expect(PREPARE_MISTAKES.length).toBe(11)
+    for (const m of PREPARE_MISTAKES) expect(latexProblem(m.wrongFormula, { checkUgly: false }), m.id).toBeNull()
   })
 })
 

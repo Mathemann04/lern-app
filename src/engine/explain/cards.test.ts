@@ -8,6 +8,7 @@ import { findChemTaskWithError } from '../chem/focus.ts'
 import { lightValues } from '../chem/generators/light.ts'
 import { formatLatex } from '../quantity/numberDe.ts'
 import { ERROR_RULES } from '../derive/errorRules.ts'
+import { PREPARE_MISTAKES, prepare } from '../derive/prepare.ts'
 import { ERRORS_BY_COURSE } from '../errorCatalog.ts'
 import { allNodes, derive } from '../derive/derive.ts'
 import { deriveImplicit, implicitCurvePoints, implicitResult } from '../derive/implicit.ts'
@@ -39,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isLimitExample, isMechExample, isPhysExample, isVectorExample,
+  isLimitExample, isMechExample, isPhysExample, isPreparedExample, isVectorExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -47,7 +48,9 @@ import { parseRichText } from './richText.ts'
 
 // Aufgabe eines Beispiels als Text (Chemie) bzw. als LaTeX (Mathe)
 const latexOf = (e: CardExample): string =>
-  isVectorExample(e)
+  isPreparedExample(e)
+    ? `umformen:${toLatex(e.prepared)}`
+    : isVectorExample(e)
     ? `vector:${e.vector.kind}:${e.vector.level}-${e.vector.seed}`
     : isLimitExample(e)
     ? `limit:${e.limit.kind}:${e.limit.level}-${e.limit.seed}`
@@ -78,7 +81,7 @@ const MECH_CARDS = cardsInTopic('mechanik')
 // Physik (M10): Karten mit Formeln, Beispiele aus dem Baukasten der Rechnungen (Tests in phys/einheiten.test.ts)
 const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
@@ -190,7 +193,33 @@ describe('Lernkarten: Katalog', () => {
 })
 
 describe('Lernkarten: durchgerechnete Beispiele', () => {
-  const examples = DERIVATIVE_CARDS.flatMap((card) => card.examples.map((e) => [card.id, latexOf(e), card, derivativeExample(e)] as const))
+  const examples = DERIVATIVE_CARDS.flatMap((card) => card.examples.filter((e) => !isPreparedExample(e)).map((e) => [card.id, latexOf(e), card, derivativeExample(e)] as const))
+
+  // Vorher umformen (M13 Schritt 4a-3): erst die umgeformte Funktion mit demselben Wert, dann ihr Rechenweg; das Ergebnis passt
+  // zur numerischen Ableitung der Aufgabe selbst
+  const prepared = DERIVATIVE_CARDS.flatMap((card) => card.examples.filter(isPreparedExample).map((e) => [card.id, latexOf(e), e] as const))
+  it('hat Beispiele mit Umformen auf den Karten zum Umformen', () => {
+    expect(prepared.map(([id]) => id)).toEqual(expect.arrayContaining(['umformen-ln', 'rewrite']))
+  })
+  it.each(prepared)('%s: %s', (id, _latex, e) => {
+    const done = prepare(e.prepared, e.laws)!
+    expect(done, id).not.toBeNull()
+    const example = cardExample(e)
+    expect(example.lines[0].latex).toBe(`f(x) = ${toLatex(done.result)}`)
+    expect(compareAt(valueOf(done.result), valueOf(e.prepared))).toBeGreaterThanOrEqual(3)
+    const compared = compareAt(valueOf(example.result), (at) => (isStableAt(e.prepared, at) ? numericDerivative(e.prepared, at) : null))
+    expect(compared).toBeGreaterThanOrEqual(3)
+    expect(example.lines.at(-1)!.latex.endsWith(` = ${toLatex(derive(done.result).result)}`)).toBe(true)
+    for (const line of example.lines) {
+      expectRenderable(line.label, id)
+      expect(latexProblem(line.latex, { checkUgly: false }), line.latex).toBeNull()
+    }
+  })
+
+  it('zeigt jeden Fehler beim Umformen auf einer Karte', () => {
+    const shown = new Set(CARDS.flatMap((c) => c.errors))
+    expect(PREPARE_MISTAKES.filter((m) => !shown.has(m.id)).map((m) => m.id)).toEqual([])
+  })
 
   it('hat je Karte mindestens zwei verschiedene Beispiele', () => {
     for (const card of CARDS) {

@@ -1,3 +1,4 @@
+import type { PrepareKind } from '../derive/prepare.ts'
 import { RULES, type RuleId } from '../derive/rules.ts'
 import { key, subterms } from '../expr/compare.ts'
 import {
@@ -109,8 +110,13 @@ export type ChemCardExample = {
   readonly lines: readonly { readonly label: string; readonly latex?: string }[]
 }
 
+// Beispiel mit Umformen vor dem Ableiten (M13 Schritt 4a-3): erst die Logarithmengesetze bzw. Wurzeln und Brüche als
+// Potenzen, dann ableiten (example.ts)
+export type PreparedCardExample = { readonly prepared: Expr; readonly laws: PrepareKind }
+export const isPreparedExample = (e: CardExample): e is PreparedCardExample => 'prepared' in e
+
 // Beispiel einer Mathe-Karte, von der Engine durchgerechnet (example.ts)
-export type MathCardExample = Expr | Equation | FractionTask | RearrangeTask
+export type MathCardExample = Expr | Equation | FractionTask | RearrangeTask | PreparedCardExample
 
 // Beispiel einer Vektor-Karte (M7): eine Aufgabe des Baukastens (Art, Stufe, Startwert), von der Engine mit Bild gerechnet
 // picture 'step': statt des Bildes zum Ergebnis das Bild des ersten Schritts, das erst nach der Antwort erscheint
@@ -209,8 +215,23 @@ export const CARDS: readonly Card[] = [
     formulas: ['\\frac{1}{x^n} = x^{-n}', '\\sqrt{x} = x^{\\frac{1}{2}}', '\\sqrt[n]{x^m} = x^{\\frac{m}{n}}'],
     memo: 'Erst als Potenz schreiben, dann mit der Potenzregel ableiten.',
     note: 'Ein $x^n$ im Nenner bekommt einen negativen Exponenten, eine Wurzel einen Bruch als Exponenten.',
-    examples: [div(num(1), x3), sqrt(x), root(x2, 3)],
-    errors: ['power-root-factor-forgotten', 'power-fraction-numerator-only', 'power-sign-forgotten'],
+    examples: [
+      div(num(1), x3),
+      sqrt(x),
+      root(x2, 3),
+      // vorher umformen wie in der Klausur (M13 Schritt 4a-3): aufteilen, dann als Potenzen
+      { prepared: add(div(add(x2, mul(num(-3), x), num(2)), sqrt(x)), div(num(1), mul(num(4), x3))), laws: 'potenz' },
+    ],
+    errors: [
+      'power-root-factor-forgotten',
+      'power-fraction-numerator-only',
+      'power-sign-forgotten',
+      'umf-potenz-vorzeichen',
+      'umf-potenz-wurzel-kehrwert',
+      'umf-potenz-produkt-mal',
+      'umf-potenz-zahl-nenner',
+      'umf-bruch-nur-erster',
+    ],
   },
   {
     id: 'constant-factor',
@@ -259,6 +280,30 @@ export const CARDS: readonly Card[] = [
     note: 'Das gilt für $x > 0$, denn nur dort ist $\\ln x$ definiert.',
     examples: [mul(num(4), ln(x)), sub(x3, ln(x)), ln(mul(num(5), x))],
     errors: ['ln-like-exp', 'ln-reciprocal-of-ln'],
+  },
+  {
+    // M13 Schritt 4a-3: wie in der Klausur erst zerlegen, dann ableiten (keine eigene Regel der Engine)
+    id: 'umformen-ln',
+    topic: 'ableitungen',
+    title: 'Vorher umformen: Logarithmengesetze',
+    level: 3,
+    rules: [],
+    formulas: [
+      '\\ln(a \\cdot b) = \\ln a + \\ln b',
+      '\\ln\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b',
+      '\\ln(a^{k}) = k \\cdot \\ln a',
+      '\\ln\\sqrt[n]{a} = \\frac{1}{n} \\cdot \\ln a',
+      '\\ln(e^{u}) = u',
+    ],
+    memo: 'Steht im Logarithmus ein Produkt, ein Bruch, eine Potenz oder eine Wurzel, zerlegst du ihn vor dem Ableiten. Dann leitest du nur noch einfache Logarithmen ab.',
+    note: 'Die Gesetze gelten, wenn alle Teile im Logarithmus positiv sind. Für eine Summe gibt es kein Gesetz: $\\ln(x^2 + 4)$ bleibt stehen und wird mit der Kettenregel abgeleitet.',
+    when: 'Du brauchst es, wenn im Logarithmus mehr steht als eine Summe, z. B. $\\ln(x^3 e^{2x})$ oder $\\ln\\sqrt{x^2 + 1}$. Ohne Umformen bräuchtest du Ketten- und Produktregel ineinander.',
+    examples: [
+      { prepared: ln(mul(x3, exp(mul(num(2), x)))), laws: 'ln' },
+      { prepared: ln(div(sqrt(x), add(x2, num(4)))), laws: 'ln' },
+      { prepared: ln(sqrt(mul(pow(add(mul(num(2), x), num(1)), num(3)), exp(sub(x2, num(1)))))), laws: 'ln' },
+    ],
+    errors: ['umf-ln-produkt-mal', 'umf-ln-quotient-geteilt', 'umf-ln-quotient-plus', 'umf-ln-potenz-hoch', 'umf-ln-wurzel-faktor', 'umf-ln-summe-zerlegt'],
   },
   {
     id: 'sin-cos',
@@ -487,6 +532,7 @@ export function cardForRule(rule: RuleId): Card | undefined {
 
 // Beispiel als ein Term: Gleichung als linke minus rechte Seite, Bruchaufgabe als ihr Term
 function exampleTerm(e: MathCardExample): Expr {
+  if (isPreparedExample(e)) return e.prepared
   if (isRearrangeExample(e)) return sub(e.equation.lhs, e.equation.rhs)
   if (isFractionExample(e)) return taskExpr(e)
   return isEquation(e) ? sub(e.lhs, e.rhs) : e

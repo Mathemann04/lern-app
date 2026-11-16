@@ -1,5 +1,6 @@
 import { type Derivation, derive } from '../derive/derive.ts'
 import { DEPENDENT, deriveImplicit, implicitCurvePoints } from '../derive/implicit.ts'
+import { prepare as prepareExpr } from '../derive/prepare.ts'
 import { contains } from '../expr/compare.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { equationToLatex, toLatex } from '../expr/print.ts'
@@ -33,7 +34,16 @@ import {
 import { type Rng, createRng } from '../random/rng.ts'
 import { rat } from '../rational.ts'
 import type { DerivativeTask } from './derivativeTerms.ts'
-import { type DerivBlock, type DerivEntry, type DerivFnBlock, type DerivTrap, derivativePlan, derivativeTrap } from './derivativeRecipes.ts'
+import {
+  type DerivBlock,
+  type DerivEntry,
+  type DerivFnBlock,
+  type DerivPrepare,
+  type DerivTrap,
+  derivativePlan,
+  derivativePrepare,
+  derivativeTrap,
+} from './derivativeRecipes.ts'
 import type { Level } from './taskNumber.ts'
 
 // Baukasten der Aufgaben zum Ableiten mit Bausteinen (M13 Schritt 4a-1): Zu einer Nummer „kette.3-4711“ wählt
@@ -133,7 +143,11 @@ export function derivativeProfile(task: DerivativeTask): DerivProfile {
     const first = derive(task.expr)
     depth = Math.max(walk(first, acc, false), walk(derive(first.result), acc, false))
   } else {
-    depth = walk(derive(task.expr), acc, false)
+    // vor dem Ableiten umgeformt (M13 Schritt 4a-3): Tiefe und Bausteine der umgeformten Funktion, dazu der Baustein der
+    // Gesetze (Logarithmus bzw. Potenzen); was im Logarithmus steht (x³, e^{2x}), wird nicht abgeleitet
+    const prepared = task.prepare ? prepareExpr(task.expr, task.prepare) : null
+    depth = walk(derive(prepared?.result ?? task.expr), acc, false)
+    if (prepared) acc.blocks.add(task.prepare === 'ln' ? 'log' : 'potenzen')
   }
   return { blocks: acc.blocks, depth, linearInners: acc.linearInners }
 }
@@ -753,10 +767,114 @@ function withTrap(c: Ctx, task: DerivativeTask, trap: DerivTrap): DerivativeTask
   }
 }
 
+// ------------------------------------------------------------------ Vorher umformen (M13 Schritt 4a-3)
+
+// Faktor im Logarithmus, dessen Logarithmus einfach wird: x³, √x, e^{2x}, (2x + 1)³, √(x² + 4), 3. Gerade Potenzen von x
+// nicht: ln(x²) = 2 ln x gilt nur für x > 0 (der Definitionsbereich würde kleiner)
+type LnFactor = 'x' | 'e' | 'lin' | 'quad' | 'zahl'
+function lnFactor(c: Ctx, kind: LnFactor): Expr {
+  const { rng } = c
+  switch (kind) {
+    case 'x':
+      return rng.pick<() => Expr>([() => x, () => xPow(3), () => xPow(3), () => xPow(5), () => sqrt(x), () => sqrt(xPow(3))])()
+    case 'e':
+      // e^{x²} nur mit Potenzen (abgeleitet braucht x² die Potenzregel)
+      return exp(c.combo.includes('potenzen') && rng.chance(0.3) ? add(xPow(2), num(sign(rng) * rng.int(1, 5))) : linInner(rng, true))
+    case 'lin': {
+      const l = linInner(rng, false, true)
+      return rng.pick<() => Expr>([() => l, () => pow(l, num(rng.pick([3, 3, 4, 5]))), () => sqrt(l), () => root(l, 3)])()
+    }
+    case 'quad': {
+      const q = add(xPow(2), num(rng.int(1, 9)))
+      return rng.chance(0.5) ? q : rng.chance(0.7) ? sqrt(q) : pow(q, num(rng.int(2, 3)))
+    }
+    case 'zahl':
+      return num(rng.pick([2, 3, 4, 5, 7]))
+  }
+}
+
+// Reihenfolge im Produkt wie üblich: Zahl, x-Potenz, Klammer, e-Funktion (3x^3\sqrt{2x + 1}e^{2x})
+const LN_FACTOR_ORDER: readonly LnFactor[] = ['zahl', 'x', 'lin', 'quad', 'e']
+const inOrder = (pairs: Array<[LnFactor, Expr]>) => [...pairs].sort((a, b) => LN_FACTOR_ORDER.indexOf(a[0]) - LN_FACTOR_ORDER.indexOf(b[0])).map(([, e]) => e)
+
+// Logarithmus eines Produkts, eines Bruchs oder einer Wurzel daraus: \ln(x^3e^{2x}), \ln\frac{\sqrt{x}}{x^2 + 4}, \ln\sqrt{xe^{x}}
+function lnToSplit(c: Ctx): Expr {
+  const { rng } = c
+  const has = (b: DerivBlock) => c.combo.includes(b)
+  const kinds: LnFactor[] = ['x', 'e', ...(has('kette') ? (['lin'] as const) : []), ...(has('kette') && has('potenzen') ? (['quad'] as const) : [])]
+  const [a, b, d] = rng.shuffle(kinds)
+  const factor = (k: LnFactor): [LnFactor, Expr] => [k, lnFactor(c, k)]
+  const shape = rng.pick(['produkt', 'produkt', 'bruch', 'bruch', 'wurzel', 'zahl'] as const)
+  switch (shape) {
+    case 'produkt':
+      return ln(mul(...inOrder([factor(a), factor(b), ...(d && rng.chance(0.25) ? [factor(d)] : [])])))
+    case 'zahl':
+      return ln(mul(...inOrder([factor('zahl'), factor(a), ...(rng.chance(0.5) ? [factor(b)] : [])])))
+    case 'bruch': {
+      const top = d && rng.chance(0.35) ? mul(...inOrder([factor(a), factor(d)])) : lnFactor(c, a)
+      return ln(div(top, lnFactor(c, b)))
+    }
+    case 'wurzel': {
+      const inner = rng.chance(0.6) ? mul(...inOrder([factor(a), factor(b)])) : div(lnFactor(c, a), lnFactor(c, b))
+      return ln(rng.chance(0.75) ? sqrt(inner) : root(inner, 3))
+    }
+  }
+}
+
+// Wurzeln und Brüche, die man als Potenz schreibt: \frac{5}{x^3}, \frac{4}{\sqrt{x}}, \frac{1}{3x^2}, 2x\sqrt{x},
+// \frac{x^2 - 3x + 2}{\sqrt{x}} (aufteilen), mit Kettenregel \frac{5}{(2x + 1)^3}
+function powersToWrite(c: Ctx): Expr {
+  const { rng } = c
+  const n = rng.int(2, 4)
+  const k = rng.int(1, 9)
+  const options: Array<() => Expr> = [
+    () => div(num(k), xPow(n)),
+    () => div(num(k), sqrt(x)),
+    () => div(num(k), sqrt(xPow(rng.pick([3, 5])))),
+    // Zahl im Nenner, gekürzt (nie \frac{5}{5x^2} oder \frac{2}{4\sqrt{x}}; Befund der unabhängigen Prüfung)
+    () => {
+      const [top, bottom] = rng.pick([[1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 5], [3, 2], [3, 4], [3, 5], [4, 3], [4, 5], [5, 2], [5, 3], [5, 4]])
+      return div(num(top), mul(num(bottom), rng.chance(0.5) ? xPow(n) : sqrt(x)))
+    },
+    () => mul(...(rng.chance(0.4) ? [num(rng.int(2, 6))] : []), rng.chance(0.5) ? x : xPow(rng.int(2, 3)), sqrt(x)),
+    () => div(add(xPow(2), times(sign(rng) * rng.int(1, 6), x), num(sign(rng) * rng.int(1, 9))), sqrt(x)),
+    () => div(add(xPow(3), rng.chance(0.5) ? times(sign(rng) * rng.int(1, 6), x) : num(sign(rng) * rng.int(1, 9))), xPow(rng.int(1, 2))),
+  ]
+  if (c.combo.includes('kette')) options.push(() => div(num(k), pow(linInner(rng, false, true), num(n))), () => div(num(k), sqrt(linInner(rng, false, true))))
+  return rng.pick(options)()
+}
+
+// Den Summanden zum Umformen in eine gebaute Aufgabe einbauen (vor einer Zahl am Ende); null, wenn es hier nicht geht
+function withPrepare(c: Ctx, task: DerivativeTask, kind: DerivPrepare): DerivativeTask | null {
+  if (task.kind !== 'function') return null
+  const { rng } = c
+  const terms = task.expr.kind === 'add' ? [...task.expr.terms] : [task.expr]
+  const summand = signed(rng, kind === 'ln-zerlegen' ? lnToSplit(c) : powersToWrite(c), 0.3)
+  const numbers = terms.length > 1 && isPlainNumber(terms.at(-1)!) ? terms.splice(-1) : []
+  const expr = rng.chance(0.5) ? add(summand, ...terms, ...numbers) : add(...terms, summand, ...numbers)
+  return { kind: 'function', expr, prepare: kind === 'ln-zerlegen' ? 'ln' : 'potenz' }
+}
+
+// Hat die umgeformte Funktion überall dort, wo die Aufgabe definiert ist, denselben Wert? Sonst verkleinerte das Umformen den
+// Definitionsbereich (ln((x − 1)(x + 2)) ist auch für x < −2 definiert, ln(x − 1) + ln(x + 2) nicht)
+function sameOnDomain(f: Expr, g: Expr): boolean {
+  let defined = 0
+  for (const p of TAME_GRID) {
+    const fv = evaluate(f, p)
+    if (!Number.isFinite(fv)) continue
+    defined++
+    const gv = evaluate(g, p)
+    if (!Number.isFinite(gv) || Math.abs(fv - gv) > 1e-8 * Math.max(1, Math.abs(fv))) return false
+  }
+  return defined >= 20
+}
+
 // ------------------------------------------------------------------ Prüfen und bauen
 
 // Höchstlänge der Aufgabe und des Ergebnisses (LaTeX-Zeichen) je Stufe; das Handy verkleinert lange Formeln (FitWidth)
 const MAX_TASK = [0, 64, 72, 80, 92, 104]
+// Aufgaben zum Umformen dürfen etwas länger sein: Der Summand im Logarithmus wird danach kurz
+const PREPARE_EXTRA = 16
 const MAX_RESULT = [0, 150, 190, 230, 300, 360]
 
 // Steckt eine entartete Verkettung im Term (e^{ln …}, ln(e^{…}), sin(arcsin …), √(x²), (e^x)^3 …)?
@@ -1015,10 +1133,15 @@ function agrees(f: Expr, df: Expr, points: readonly Record<string, number>[]): b
 // Ist die Aufgabe brauchbar? Bausteine und Stufe wie geplant, auf einem echten Bereich definiert, nicht zu lang
 export function isGoodDerivative(task: DerivativeTask, entry: DerivEntry, level: Level, rng: Rng): boolean {
   const term = task.kind === 'implicit' ? null : task.expr
-  if (term && (degenerate(term) || wild(term))) return false
+  // Vorher umformen (M13 Schritt 4a-3): Abgeleitet wird die umgeformte Funktion (work); sie gilt im ganzen Definitionsbereich
+  // der Aufgabe. Ohne Umformen ist work die Aufgabe selbst, und alles läuft wie vorher
+  const prepared = task.kind === 'function' && task.prepare ? prepareExpr(task.expr, task.prepare) : null
+  if (task.kind === 'function' && task.prepare && (!prepared || !sameOnDomain(task.expr, prepared.result))) return false
+  const work = prepared?.result ?? term
+  if (term && (degenerate(work!) || wild(term) || (prepared && wild(work!)))) return false
   if (task.kind === 'implicit' && (degenerate(task.equation.lhs) || degenerate(task.equation.rhs))) return false
   const latex = task.kind === 'implicit' ? equationToLatex(task.equation) : toLatex(task.expr)
-  if (latex.length > MAX_TASK[level]) return false
+  if (latex.length > MAX_TASK[level] + (prepared ? PREPARE_EXTRA : 0)) return false
   let profile
   try {
     profile = derivativeProfile(task)
@@ -1027,13 +1150,14 @@ export function isGoodDerivative(task: DerivativeTask, entry: DerivEntry, level:
   }
   if (!sameSet(profile.blocks, entry.combo) || levelOfProfile(profile) !== level) return false
   if (task.kind === 'implicit') return goodImplicit(task.equation, level)
-  const first = derive(term!)
+  const first = derive(work!)
   const results = task.kind === 'second' ? [first.result, derive(first.result).result] : [first.result]
   if (toLatex(results.at(-1)!).length > MAX_RESULT[level]) return false
-  const points = samplePoints([term!, ...results], rng, 20)
+  const points = samplePoints(prepared ? [term!, work!, ...results] : [term!, ...results], rng, 20)
   // auch jeder Summand für sich (bei e^{(2x + 7)(5x - 5)^3} + 3e^x trägt sonst der zweite die Werte, der erste Schritt nicht)
-  const summands = term!.kind === 'add' ? term!.terms : []
-  if (points.length < 20 || !tame([term!, ...summands, ...results])) return false
+  const summands = work!.kind === 'add' ? work!.terms : []
+  if (points.length < 20 || !tame([term!, ...(prepared ? [work!] : []), ...summands, ...results])) return false
+  // die Ableitung der umgeformten Funktion passt auch zur Aufgabe selbst
   if (!agrees(term!, first.result, points) || (task.kind === 'second' && !agrees(first.result, results[1], points))) return false
   // Die (zweite) Ableitung ist nicht überall 0
   return points.some((p) => Math.abs(evaluate(results.at(-1)!, p)) > 1e-6)
@@ -1051,8 +1175,13 @@ function goodImplicit(equation: Equation, level: Level): boolean {
   return slopes.length >= 8 && Math.max(...slopes) - Math.min(...slopes) > 1e-6 * Math.max(1, ...slopes.map(Math.abs))
 }
 
-// trap: Falle der Aufgabe (M13 Schritt 4a-2), null ohne Falle
-export type BlockDerivativeTask = { readonly task: DerivativeTask; readonly entry: DerivEntry; readonly trap: DerivTrap | null }
+// trap: Falle der Aufgabe (M13 Schritt 4a-2), null ohne Falle; prepare: Summand zum Umformen (M13 Schritt 4a-3)
+export type BlockDerivativeTask = {
+  readonly task: DerivativeTask
+  readonly entry: DerivEntry
+  readonly trap: DerivTrap | null
+  readonly prepare: DerivPrepare | null
+}
 
 const MAX_TRIES = 400
 
@@ -1062,23 +1191,28 @@ export function buildBlockDerivative(main: DerivBlock, level: Level, s: number):
   const entry = derivativePlan(main, level, s)
   if (!entry) throw new Error(`Kein Bauplan für ${main} in Stufe ${level}`)
   const trap = derivativeTrap(entry, main, level, s)
-  return { task: buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`), trap), entry, trap }
+  // Umformen steht wie die Falle vorher fest, nur bei Nummern ohne Falle (seit M13 Schritt 4a-3)
+  const prepare = derivativePrepare(entry, main, level, s)
+  return { task: buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`), trap, prepare), entry, trap, prepare }
 }
 
-// Aufgabe zu einem Bauplan mit Belegung (auch für Tests, die jede Belegung bauen), wahlweise mit Falle
-export function buildFromEntry(entry: DerivEntry, rng: Rng, trap: DerivTrap | null = null): DerivativeTask {
+// Aufgabe zu einem Bauplan mit Belegung (auch für Tests, die jede Belegung bauen), wahlweise mit Falle oder Summand zum
+// Umformen
+export function buildFromEntry(entry: DerivEntry, rng: Rng, trap: DerivTrap | null = null, prepare: DerivPrepare | null = null): DerivativeTask {
   const level = entry.recipe.level
   const build = BUILDERS[entry.recipe.id]
   const ctx: Ctx = { rng, fill: entry.fill, level, combo: entry.combo }
   let last: DerivativeTask | null = null
   for (let i = 0; i < MAX_TRIES; i++) {
     const built = build(ctx)
-    const task = trap ? withTrap(ctx, built, trap) : built
+    const task = trap ? withTrap(ctx, built, trap) : prepare ? withPrepare(ctx, built, prepare) : built
     if (!task) continue
     last = task
     if (isGoodDerivative(task, entry, level, rng)) return task
   }
-  throw new Error(`Keine Aufgabe für ${entry.recipe.id} (${entry.fill.join(', ')}${trap ? `, Falle ${trap}` : ''}) nach ${MAX_TRIES} Versuchen: ${last ? describe(last) : ''}`)
+  throw new Error(
+    `Keine Aufgabe für ${entry.recipe.id} (${entry.fill.join(', ')}${trap ? `, Falle ${trap}` : ''}${prepare ? `, umformen ${prepare}` : ''}) nach ${MAX_TRIES} Versuchen: ${last ? describe(last) : ''}`,
+  )
 }
 
 const describe = (task: DerivativeTask) => (task.kind === 'implicit' ? equationToLatex(task.equation) : toLatex(task.expr))

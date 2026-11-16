@@ -6,6 +6,7 @@ import { numericImplicitDerivative } from '../check/curve.ts'
 import { compareValues, numericDerivative } from '../check/numeric.ts'
 import { derive, allNodes } from '../derive/derive.ts'
 import { constantAsVariable, symbolicExponent } from '../derive/errorRules.ts'
+import { prepare, prepareMistakes } from '../derive/prepare.ts'
 import { key } from '../expr/compare.ts'
 import { deriveImplicit, implicitCurvePoints, implicitResult } from '../derive/implicit.ts'
 import { cardById, cardForRule } from '../explain/cards.ts'
@@ -25,7 +26,19 @@ import { parseLatex } from '../parse/latex.ts'
 import { createRng } from '../random/rng.ts'
 import { prepareDerivativeFree } from '../check/derivativeFree.ts'
 import { buildBlockDerivative, buildFromEntry, derivativeProfile, levelOfProfile } from './derivativeKit.ts'
-import { DERIV_BLOCK_IDS, DERIV_TRAPS, type DerivTrap, derivEntries, derivativePlan, derivativeTrap, trapsFor } from './derivativeRecipes.ts'
+import {
+  DERIV_BLOCK_IDS,
+  DERIV_PREPARES,
+  DERIV_TRAPS,
+  type DerivPrepare,
+  type DerivTrap,
+  derivEntries,
+  derivativePlan,
+  derivativePrepare,
+  derivativeTrap,
+  preparesFor,
+  trapsFor,
+} from './derivativeRecipes.ts'
 import type { DerivativeTask } from './derivativeTerms.ts'
 import { type Level, blockSeed, formatTaskNumber } from './taskNumber.ts'
 import { formOfLatex, varietyStats } from './variety.ts'
@@ -183,6 +196,18 @@ function numbersWithTrap(level: Level, trap: DerivTrap, count: number) {
   return found
 }
 
+// Nummern mit Summand zum Umformen dieser Art (M13 Schritt 4a-3), ohne die Aufgaben zu bauen
+function numbersWithPrepare(level: Level, kind: DerivPrepare, count: number) {
+  const found: Array<{ main: (typeof DERIV_BLOCK_IDS)[number]; s: number }> = []
+  for (let s = 1; s <= 3000 && found.length < count; s++) {
+    for (const main of DERIV_BLOCK_IDS) {
+      const entry = derivativePlan(main, level, s)
+      if (entry && derivativePrepare(entry, main, level, s) === kind && found.length < count) found.push({ main, s })
+    }
+  }
+  return found
+}
+
 export function derivativeKitTests(level: Level) {
   const entries = derivEntries(level)
 
@@ -250,11 +275,86 @@ export function derivativeKitTests(level: Level) {
     expect(traps / tasks).toBeLessThan(0.4)
     for (const main of ['kette', 'produkt', 'winkel'] as const) {
       for (let s = 1; s <= 8; s++) {
-        const { task, entry, trap } = buildBlockDerivative(main, level, s)
-        if (trap) continue
+        const { task, entry, trap, prepare: kind } = buildBlockDerivative(main, level, s)
+        if (trap || kind) continue
         expect(latexOf(task)).toBe(latexOf(buildFromEntry(entry, createRng(`ableiten:${main}:${level}:${s}`))))
       }
     }
+  })
+
+  // Vorher umformen (M13 Schritt 4a-3): jede Belegung mit jeder passenden Art baubar, Bausteine und Stufe wie ohne, die
+  // Umformung gilt im ganzen Definitionsbereich der Aufgabe, ihre Ableitung passt zur Aufgabe
+  it.runIf(level >= 3).each(DERIV_PREPARES)('baut jede Belegung mit Umformen %s, Bausteine und Stufe wie ohne', (kind) => {
+    let built = 0
+    for (const [i, entry] of entries.entries()) {
+      if (!preparesFor(entry.combo).includes(kind)) continue
+      const context = `${entry.recipe.id} (${entry.fill.join(', ')}), umformen ${kind}`
+      const task = buildFromEntry(entry, createRng(`umformen-test:${level}:${i}:${kind}`), null, kind)
+      if (task.kind !== 'function' || !task.prepare) throw new Error(`${context}: keine Aufgabe zum Umformen`)
+      const done = prepare(task.expr, task.prepare)
+      expect(done, `${context}: ${latexOf(task)}`).not.toBeNull()
+      // geführt gibt es den Schritt „Umformen“: mindestens ein typischer Fehler unterscheidet sich deutlich
+      expect(prepareMistakes(task.expr, task.prepare).length, `${context}: ${latexOf(task)}`).toBeGreaterThan(0)
+      const profile = derivativeProfile(task)
+      expect([...profile.blocks].sort(), context).toEqual([...entry.combo].sort())
+      expect(levelOfProfile(profile), context).toBe(level)
+      if (built++ % 4 === 0) {
+        checkTask(task, context)
+        expectDerivative(task.expr, derive(done!.result).result, `${context} umgeformt`)
+      }
+    }
+    expect(built).toBeGreaterThan(5)
+  })
+
+  it.runIf(level >= 3)('führt geführt und frei durch Aufgaben mit Umformen, erkennt Fehler beim Umformen', () => {
+    let named = 0
+    let tried = 0
+    for (const kind of DERIV_PREPARES) {
+      for (const { main, s } of numbersWithPrepare(level, kind, 3)) {
+        const ref = { level, seed: blockSeed(main, s) }
+        const number = formatTaskNumber(ref)
+        const { task, prepare: built } = buildBlockDerivative(main, level, s)
+        expect(built, number).toBe(kind)
+        if (task.kind !== 'function' || !task.prepare) throw new Error(`${number}: keine Aufgabe zum Umformen`)
+        const plan = planGuidedTask(ref)
+        expect(plan.steps[0].id, number).toBe('umformen')
+        // „Warum ist das falsch?“ verrät die richtige Umformung nicht
+        const solution = plan.steps[0].choices.find((c) => c.correct)!.content.slice(1, -1)
+        for (const c of plan.steps[0].choices.filter((ch) => !ch.correct)) {
+          for (const text of [c.whyWrong!.detailed, c.whyWrong!.short]) expect(text, `${number} ${c.errorRuleId}`).not.toContain(solution)
+        }
+        expect(plan.steps[0].established, number).toBe(`f(x) = ${toLatex(prepare(task.expr, task.prepare)!.result)}`)
+        for (const step of plan.steps) checkStep(step, false, `${number} ${step.title}`)
+        const free = prepareDerivativeFree(ref)
+        expect(free.check(toLatex(plan.result!)).kind, number).toBe('correct')
+        // die Aufgabe selbst ohne Umformen abgeleitet zählt auch
+        expect(free.check(toLatex(derive(task.expr).result)).kind, number).toBe('correct')
+        // falsch umgeformt und dann richtig abgeleitet: Der Fehler beim Umformen wird genannt (außer ein typischer Fehler beim
+        // Ableiten ergibt zufällig dasselbe)
+        for (const w of prepareMistakes(task.expr, task.prepare)) {
+          const verdict = free.check(toLatex(derive(w.result).result))
+          expect(verdict.kind, `${number} ${w.mistake.id}`).toBe('wrong')
+          tried++
+          if ('error' in verdict && verdict.error?.id === w.mistake.id) named++
+        }
+      }
+    }
+    expect(named / tried).toBeGreaterThan(0.8)
+  })
+
+  it.runIf(level >= 3)('gibt unter den Nummern ohne Falle etwa jeder dritten einen Summanden zum Umformen', () => {
+    let prepared = 0
+    let tasks = 0
+    for (const main of DERIV_BLOCK_IDS) {
+      for (let s = 1; s <= 300; s++) {
+        const entry = derivativePlan(main, level, s)!
+        if (preparesFor(entry.combo).length === 0 || derivativeTrap(entry, main, level, s)) continue
+        tasks++
+        if (derivativePrepare(entry, main, level, s)) prepared++
+      }
+    }
+    expect(prepared / tasks).toBeGreaterThan(0.25)
+    expect(prepared / tasks).toBeLessThan(0.35)
   })
 
   it.each(DERIV_BLOCK_IDS)('hat mit Hauptbaustein %s unter 200 Aufgaben mindestens 100 Formen, keine öfter als 3 %%', (main) => {

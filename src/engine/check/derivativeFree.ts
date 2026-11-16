@@ -1,8 +1,11 @@
-import { explainError, explainSolveMistake } from '../explain/texts.ts'
+import { derive } from '../derive/derive.ts'
+import { type PrepareKind, type PrepareMistake, partsSum, prepare, prepareMistakes } from '../derive/prepare.ts'
+import { explainError, explainPrepareMistake, explainSolveMistake } from '../explain/texts.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import type { Expr } from '../expr/types.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
-import { type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck, prepareSecondCheck } from './answer.ts'
+import { type FunctionAnswerContext, type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck, prepareSecondCheck, sameFunction } from './answer.ts'
+import { clearlyDifferent } from './numeric.ts'
 import type { FreeTask, FreeVerdict } from './freeTask.ts'
 
 // Freier Modus beim Ableiten: die Prüfung aus answer.ts mit den Rückmeldungen für die Oberfläche
@@ -71,15 +74,42 @@ export function needsConstantKeys(e: Expr): boolean {
   }
 }
 
+// Vorher umformen (M13 Schritt 4a-3): geprüft wird gegen die Ableitung der umgeformten Funktion, mit den typischen Fehlern
+// beim Ableiten nach dem Umformen; dazu die Fehler beim Umformen selbst (die Ableitung einer falsch umgeformten Funktion)
+type PreparedCheck = { readonly mistakes: ReadonlyArray<{ readonly mistake: PrepareMistake; readonly derivative: Expr }> }
+
+function preparedCheck(f: Expr, kind: PrepareKind): { context: FunctionAnswerContext; extra: PreparedCheck } | null {
+  const prepared = prepare(f, kind)
+  if (!prepared) return null
+  const context = prepareAnswerCheck(prepared.result)
+  // nur Fehler, deren umgeformte Summanden eine andere Ableitung haben (die übrigen Summanden verdecken sonst den Unterschied)
+  const correctPart = derive(partsSum(prepared.parts)).result
+  const mistakes = prepareMistakes(f, kind)
+    .filter(({ parts }) => clearlyDifferent(correctPart, derive(partsSum(parts)).result, context.points))
+    .map(({ mistake, result }) => ({ mistake, derivative: derive(result).result }))
+  return { context, extra: { mistakes } }
+}
+
 export function prepareDerivativeFree(ref: TaskRef): FreeTask {
   const { task } = generateDerivativeTask(ref)
-  const context = task.kind === 'function' ? prepareAnswerCheck(task.expr) : task.kind === 'second' ? prepareSecondCheck(task.expr) : prepareImplicitCheck(task.equation)
+  const prepared = task.kind === 'function' && task.prepare ? preparedCheck(task.expr, task.prepare) : null
+  const context =
+    prepared?.context ??
+    (task.kind === 'function' ? prepareAnswerCheck(task.expr) : task.kind === 'second' ? prepareSecondCheck(task.expr) : prepareImplicitCheck(task.equation))
   // implizit bleibt y auf der Tastatur
   const constants = task.kind !== 'implicit' && needsConstantKeys(task.expr)
   return {
     answerLabel: task.kind === 'function' ? "f'(x) =" : task.kind === 'second' ? "f''(x) =" : "y' =",
     inputLabel: task.kind === 'second' ? 'Deine zweite Ableitung' : 'Deine Ableitung',
     keyboard: constants ? { kind: 'derivative', constants } : { kind: 'derivative' },
-    check: (latex) => derivativeFreeVerdict(checkAnswer(context, latex), task.kind === 'second'),
+    check: (latex) => {
+      const verdict = checkAnswer(context, latex)
+      // ein Fehler beim Umformen sagt mehr als „bis auf einen Faktor“ (typische Fehler beim Ableiten gehen vor)
+      if (prepared && (verdict.kind === 'wrong' || verdict.kind === 'wrongFactor' || verdict.kind === 'wrongSign')) {
+        const hit = prepared.extra.mistakes.find(({ derivative }) => sameFunction(derivative, verdict.answer, prepared.context.points, 3))
+        if (hit) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: hit.mistake.id, name: hit.mistake.name, why: explainPrepareMistake(hit.mistake.id) } }
+      }
+      return derivativeFreeVerdict(verdict, task.kind === 'second')
+    },
   }
 }
