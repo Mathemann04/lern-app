@@ -1656,3 +1656,41 @@ Neue Entscheidungen unten anfügen.
     zweiten Aufgabe eine falsche Ersatzkraft. Stufe 1 nennt nur die gesuchte Größe, ohne Satz zur Probe.
   - **Überall, wo das Freikörperbild steht:** geführt beim Ergebnis, frei nach „Richtig!“ und am Ende des Lösungswegs, auf
     den Lernkarten. Die Spielwiese „Last verschieben“ bleibt Schritt 1b-3.
+- 16.11.2026: M10 Schritt 1a-2 (Spur B, von Hand gestartet, obwohl Spur B laut SPUREN.md pausiert ist: Die geplante Aufgabe
+  wurde ausdrücklich ausgelöst, darum lief die Sitzung nach dem üblichen Ablauf). Entscheidungen:
+  - **Einheiten prüfen aus Gesetzen:** 35 Gesetze (Kinematik, Kräfte, Energie, Drehbewegung, Druck) als Größe gleich Zahl
+    mal Produkt aus Größen mit Hochzahlen (`phys/formulas.ts`). Die Engine stellt jedes nach jeder Größe um, schreibt die
+    Formel wie in den Unterlagen ($t = \sqrt{\frac{2h}{g}}$, $T = 2\pi\sqrt{\frac{m}{k}}$) und rechnet die Einheit als
+    Hochzahlen je Basiseinheit. So gibt es 108 Formeln statt einer Handvoll. Drehung starrer Körper (Trägheitsmoment,
+    Drehimpuls) bleibt draußen, bis die Folien da sind.
+  - **Stufe aus der Formel:** Grundlagen ohne Newton, Joule, Watt, Pascal und Hertz, ohne Wurzel, höchstens ein Quadrat
+    einer einfachen Einheit (ein Schritt); Vertiefung mit Wurzel und Quadraten oder genau einer Größe in abgeleiteter
+    Einheit, deren Basiseinheiten der Text nennt (Schritte „Einheiten einsetzen“ und „Ergebnis“); Klausurniveau mit dem
+    Schritt „In Basiseinheiten“ und „Welche Formel kann stimmen?“ (falsche Formeln: umgedreht, eine Größe auf der falschen
+    Seite, Quadrat oder Wurzel vergessen; nur solche mit falscher Einheit).
+  - **Welcher Fehler zählt:** Ergeben zwei typische Fehler dieselbe falsche Einheit, zählt der beim Einsetzen (Formelzeichen
+    als Einheit, falsche Seite, Hochzahl nur an einem Teil, Wurzel, Einheit verwechselt) vor dem beim Zusammenzählen
+    (Quadrat am Meter, Hochzahl der Sekunde, Gramm): Er erklärt genauer, woher die Antwort kommt.
+  - **Winkel:** $\mathrm{rad/s}$ wird eingesetzt, wie es dasteht; in Basiseinheiten fällt der Radiant weg ($\mathrm{1/s}$),
+    die Erklärung sagt warum.
+  - **Temperatur:** Celsius und Kelvin, Celsius und Fahrenheit (Grundlagen ein Schritt, ab Vertiefung erst der Ansatz),
+    Temperaturänderungen und auf Klausurniveau Fahrenheit und Kelvin über Celsius. Alle Werte gehen genau auf (höchstens zwei
+    Nachkommastellen); Fahrenheit-Angaben sind so gewählt, dass Celsius genau herauskommt. Änderungen werden als Betrag
+    gefragt („Um wie viel Kelvin sinkt die Temperatur?“).
+  - **Bild „drei Skalen“** (neu, im Plan nicht genannt): Kelvin, Celsius und Fahrenheit nebeneinander, gleiche Höhe für
+    dieselbe Temperatur, Festpunkte auf jeder Skala; die gefragte Skala zeigt ein Fragezeichen bis zur Antwort, nach dem
+    Ansatz noch nicht den Wert (der ist die Antwort des nächsten Schritts). Kein Abspielen.
+  - **Gleiche Anteile der Bausteine:** Die Rechenarten jedes Bausteins haben zusammen den Anteil 3 je Stufe, damit bei
+    „Alle“ jeder Baustein gleich oft drankommt.
+  - **Abwechslung:** Formen wie bisher unter den ersten 200 Aufgaben eines Bausteins (mindestens 65), den Anteil der
+    häufigsten Form aber an 400 Aufgaben gemessen (höchstens 5 %). Seit sich vier Bausteine die Nummern teilen, lag eine
+    Umrechnung bei 200 Aufgaben zufällig bei 5,5 % (11 von 200); bei 400 sind es 4 %. Die Kennzahlen selbst bleiben.
+  - **Nach der unabhängigen Prüfung:** Zurückführen ohne Kreis (das Joule nicht über das Watt, das Newton nicht über die
+    Gravitationskonstante); der Zwischenschritt „In Basiseinheiten“ entfällt, wenn seine Antwort schon das Ergebnis wäre.
+    Falsche Ansätze, die denselben Wert ergeben (bei $0\,{}^\circ\mathrm{C}$ oder $32\,{}^\circ\mathrm{F}$), fallen weg.
+    „Warum ist das falsch?“ verrät bei sechs Fragen nicht mehr die Antwort (eigene Texte an den Antworten), drei Texte
+    passen jetzt zur falschen Antwort (neuer Denkfehler „nur auf die Zahlen geachtet“). Bei „Welche Formel kann stimmen?“
+    steht jedes Zeichen mit Name und Einheit dabei, sonst lassen sich Zeichen wie $M$ (Drehmoment oder Masse?) falsch lesen;
+    bei den anderen Aufgaben die Einheit der Konstanten $k$, $d$ und $G$. Temperaturen als Zahlenwertgleichung wie in der
+    Vorlesung ($T/\mathrm{K} = \vartheta/{}^\circ\mathrm{C} + 273{,}15$), weil $T = \vartheta + 273{,}15$ Größen mit
+    verschiedenen Einheiten addierte. $1\,\mathrm{Hz} = \frac{1}{\mathrm{s}}$ statt „$1\,\mathrm{1/s}$“.

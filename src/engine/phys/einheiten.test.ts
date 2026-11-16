@@ -20,12 +20,14 @@ import { FORMULAS, ITEMS } from './generators/vorsaetze.ts'
 import { convertValue, dimOf, normalizeUnit, sameDim, unit, unitLatex } from './units.ts'
 
 // M10 Schritt 1a: Tätigkeit „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“ und „Vorsätze und
-// Zehnerpotenzen“. Gegenrechnung mit einer eigenen Tabelle der Faktoren (Kommazahlen, unabhängig von units.ts),
+// Zehnerpotenzen“ (seit 1a-2 auch „Einheiten prüfen“ und „Temperatur“: hier Nummern, Auswahl, Abwechslung und Fragen, die
+// Rechnungen in pruefen.test.ts und temperatur.test.ts). Gegenrechnung mit einer eigenen Tabelle der Faktoren (Kommazahlen, unabhängig von units.ts),
 // Ketten kürzen sich, falsche Antworten nie gleich der richtigen, jede Fehlerregel kommt vor und steht auf einer Karte,
 // Katalogbeispiele, Abwechslung je Baustein und Stufe, Fragensammlung.
 
 const COURSE = 'phys-einheiten'
 const LEVELS: readonly Level[] = [1, 2, 3]
+const PARTS = ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur']
 const T = String.raw
 
 // Faktoren zur SI-Einheit, unabhängig nachgeschlagen (Meile, Zoll, Seemeile nach Definition)
@@ -290,18 +292,24 @@ describe('Einheiten: Katalogbeispiele', () => {
   })
   it('jede Größe der Formelaufgaben kommt vor (auch Massen in Gramm)', () => {
     const seen = new Set<string>()
-    for (const calc of calcs(3, 600)) if (calc.form.startsWith('vorsatz-formel')) seen.add(calc.form.split(':').slice(2).join(':'))
+    for (const calc of calcs(3, 1600)) if (calc.form.startsWith('vorsatz-formel')) seen.add(calc.form.split(':').slice(2).join(':'))
     for (const spec of FORMULAS)
       for (const a of spec.a ?? [undefined])
         for (const b of spec.b) expect(seen.has(`${spec.id}:${a ? a.p + a.base : ''}:${b.p}${b.base}`), `${spec.id} ${a?.p ?? ''}${a?.base ?? ''} ${b.p}${b.base}`).toBe(true)
   })
 
   it('Vorzeichen der Hochzahl und groß und klein: 550 nm mit 10⁹, 75 mW als Megawatt', () => {
+    // gezielt die Größen „licht“ (Wellenlänge in nm) und „led“ (Leistung in mW) bauen: In zufälligen Nummern kommen sie
+    // seit Schritt 1a-2 (vier Bausteine teilen sich die Nummern) zu selten vor
     const found = new Map<string, Set<string>>()
-    for (const level of LEVELS)
-      for (const calc of calcs(level, 400))
-        for (const step of calc.task.steps)
-          for (const c of step.choices) if (c.errorRuleId) found.set(`${calc.task.functionLatex}|${c.errorRuleId}`, (found.get(`${calc.task.functionLatex}|${c.errorRuleId}`) ?? new Set()).add(c.content))
+    for (const kind of ['vorsatz-potenz', 'vorsatz-ablesen'])
+      for (const sub of ['licht', 'led'])
+        for (let seed = 1; seed <= 120; seed++) {
+          const calc = physCardExample(COURSE, kind, 1, seed, sub)
+          if (!calc) continue
+          for (const step of calc.task.steps)
+            for (const c of step.choices) if (c.errorRuleId) found.set(`${calc.task.functionLatex}|${c.errorRuleId}`, (found.get(`${calc.task.functionLatex}|${c.errorRuleId}`) ?? new Set()).add(c.content))
+        }
     const has = (given: string, rule: string, content: string) => [...found.entries()].some(([k, v]) => k.startsWith(given) && k.endsWith(`|${rule}`) && v.has(content))
     // 550 nm: 10⁹ statt 10⁻⁹
     expect(has(T`550\,\mathrm{nm}`, 'phys-vorsatz-vorzeichen', T`$5{,}5 \cdot 10^{11}\,\mathrm{m}$`) || has(T`550\,\mathrm{nm}`, 'phys-vorsatz-vorzeichen', T`$\frac{10^{9}\,\mathrm{m}}{1\,\mathrm{nm}}$`)).toBe(true)
@@ -324,7 +332,7 @@ describe('Einheiten: Nummern, Auswahl, Abwechslung', () => {
 
   it('neue Nummern: nur Aufgaben der angekreuzten Bausteine, drei von vier sind Rechnungen', () => {
     for (const level of LEVELS) {
-      for (const part of ['umrechnen', 'vorsaetze']) {
+      for (const part of PARTS) {
         const random = createRng(`auswahl:${level}:${part}`)
         const e = physCourseEngine(COURSE, () => random.next())
         let calcCount = 0
@@ -344,16 +352,20 @@ describe('Einheiten: Nummern, Auswahl, Abwechslung', () => {
     }
   })
 
-  // Kennzahlen aus docs/PLAN-M2b.md, für Physik je Baustein und Stufe (docs/PLAN-M10.md „Abwechslung“)
-  it.each(LEVELS.flatMap((level) => ['umrechnen', 'vorsaetze'].map((part) => [level, part] as const)))('Stufe %i, %s: viele Formen, keine zu häufig', (level, part) => {
+  // Kennzahlen aus docs/PLAN-M2b.md, für Physik je Baustein und Stufe (docs/PLAN-M10.md „Abwechslung“). Formen unter den
+  // ersten 200 Aufgaben; der Anteil der häufigsten Form an 400 Aufgaben gemessen, damit weniger Zufall darin steckt
+  // (docs/ENTSCHEIDUNGEN.md, 16.11.2026: Seit vier Bausteine sich die Nummern teilen, schwankte er bei 200 um die Grenze)
+  it.each(LEVELS.flatMap((level) => PARTS.map((part) => [level, part] as const)))('Stufe %i, %s: viele Formen, keine zu häufig', (level, part) => {
     const forms: string[] = []
-    for (let i = 0; forms.length < 200 && i < 2000; i++) {
+    for (let i = 0; forms.length < 400 && i < 4000; i++) {
       const ref = { level, seed: GENERATED_MIN + i * 104729 }
       if (PHYS_CALCS.generatorOf(COURSE, ref)!.part !== part) continue
       forms.push(calcForm(PHYS_CALCS.generatedCalc(COURSE, ref)!))
     }
-    const { distinct, maxShare } = varietyStats(forms)
-    // Physik: Form = Umrechnung bzw. Vorsatz × Situation × Lücke × Reihenfolge (docs/ENTSCHEIDUNGEN.md, 15.11.2026)
+    const { distinct } = varietyStats(forms.slice(0, 200))
+    const { maxShare } = varietyStats(forms)
+    // Physik: Form = Umrechnung bzw. Vorsatz × Situation × Lücke × Reihenfolge, Formel × Situation, Umrechnung × Situation
+    // (docs/ENTSCHEIDUNGEN.md, 15. und 16.11.2026)
     const goal = { distinct: 65, maxShare: 0.05 }
     expect(distinct, `${distinct} Formen`).toBeGreaterThanOrEqual(goal.distinct)
     expect(maxShare).toBeLessThanOrEqual(goal.maxShare)
@@ -403,6 +415,7 @@ describe('Einheiten: Katalog und Lernkarten', () => {
         expectRenderable(m.why.detailed, m.id)
         expectRenderable(m.why.short, m.id)
         expectRenderable(m.wrongText, m.id)
+        expectRenderable(m.name, m.id)
         expect(m.id.startsWith('phys-mis-')).toBe(true)
       }
       for (const id of used) expect(topic.misconceptions.some((m) => m.id === id), id).toBe(true)
@@ -469,7 +482,7 @@ describe('Einheiten: Fragensammlung', () => {
 
   it('Stufen mit Fragen haben Fragen zu beiden Bausteinen oder Rechnungen dazu', () => {
     for (const level of LEVELS) {
-      for (const part of ['umrechnen', 'vorsaetze']) {
+      for (const part of PARTS) {
         const questions = bank.questions.filter((q) => q.level === level && q.part === part)
         const generators = physGenerators(COURSE).filter((g) => g.part === part && (g.weights[level] ?? 0) > 0)
         expect(questions.length + generators.length, `${level} ${part}`).toBeGreaterThan(0)

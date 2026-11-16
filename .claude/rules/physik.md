@@ -45,10 +45,24 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Zehnerpotenzen, in SI ausrechnen, passender Vorsatz; Gramm zählt drei Zehnerpotenzen zum Kilogramm). Eine falsche
   Antwort mit anderem Vorsatz ist immer eine andere Größe (gleiche Zahl), nie dieselbe Größe anders geschrieben.
 - Fehler `phys/errorRules.ts` (`course` je Tätigkeit, in `errorCatalog.ts` unter `phys-einheiten`), Fragen
-  `phys/bank/einheiten.ts` (Nummern Stufe · 100 + n, Umrechnen ab 1, Vorsätze ab 21), Denkfehler
+  `phys/bank/einheiten.ts` (Nummern Stufe · 100 + n, Umrechnen ab 1, Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61), Denkfehler
   `phys/misconceptions/einheiten.ts` und `einheitenWhy.ts` (die Erklärung verrät nie die Antwort einer Frage, in der der
   Denkfehler vorkommt; sonst eigene `why` an der Antwort). Lernkarten `explain/physCards.ts`, Ordner je Tätigkeit
   (`phys-einheiten`), Beispiele `{ phys: { course, kind, level, seed, sub } }`, gezeigt von `CardBody.tsx` mit Kette.
-- Tests: `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
+- Baustein „Einheiten prüfen“ (1a-2): `phys/formulas.ts` (Größen `QTY` mit Zeichen und Einheit, Gesetze `LAWS` als
+  lhs = k · Π Größe^Hochzahl mit Situationen und `say`; `solveFor` stellt nach jeder Größe um, `written` schreibt mit Wurzel
+  und Faktor davor wie 2π√…, `rhsLatex`/`formulaLatex` in der Reihenfolge `ORDER` (m g h, G m₁ m₂), `substLatex` setzt
+  Einheiten ein, `substDim` rechnet Hochzahlen, Fehlerfassungen über `Substitution` (andere Einheit, umgedreht) und
+  `firstAtomOnly`/`noRoot`; `formulaLevel`). Generator `generators/pruefen.ts`: Rechenarten `einheit-formel` (Pool je Stufe,
+  `usable`), `einheit-basis` (`BASIS_TASKS`), `formel-pruefen` (`candidates`, `CHECK_POOL`); Reihenfolge der Fehler in
+  `resultWrongs` zählt (erste Regel gewinnt). `units.ts`: `baseUnit`, `baseUnitOfDim` (kg, m, s … ohne rad).
+- Baustein „Temperatur“ (1a-2): `phys/thermo.ts` (`convertTemp`, `convertDelta` exakt, `tempLatex` mit `{}^\circ`, Bild-Daten
+  `thermoFigure` mit `shown`, `asked`, `reveal`), Generator `generators/temperatur.ts` (`SITUATIONS` je Skala, `CHANGES`;
+  Rechenarten `temp-kelvin`, `temp-fahrenheit` mit Schritt `ansatz`, `temp-differenz`, `temp-kette`). Bild
+  `ui/phys/ThermoScales.tsx` über `GuidedStep.thermo` (Lernkarte: `asked: null`, alles sichtbar). In Vorlagen nie `${}`
+  schreiben (`$…${}^\circ$` wird zur Einsetzung); im Fließtext nie das Wort „null“ klein.
+- Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
+  Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
+  mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
   Schritte und Texte, jede Regel kommt vor und steht auf einer Karte, Abwechslung je Baustein und Stufe: mindestens 65
-  Formen unter 200, keine über 5 %), `phys/guessing.test.ts` (Ratefallen wie Chemie), Browser-Test `e2e/physik.spec.ts`.
+  Formen unter 200, keine über 5 % an 400 gemessen), `phys/guessing.test.ts` (Ratefallen wie Chemie), Browser-Test `e2e/physik.spec.ts`.
