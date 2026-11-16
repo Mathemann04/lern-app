@@ -2,6 +2,7 @@
 paths:
   - "src/engine/analysis/**"
   - "src/engine/explain/limitCards.ts"
+  - "src/engine/explain/functionCards.ts"
 ---
 
 # Notizen: Analysis-Engine und Tätigkeit „Grenzwerte“ (M13 ab Schritt 3a)
@@ -78,3 +79,29 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   typischer Fehler `tangentMistake` (aus `wrongAnswers`, Gewicht `derive/typicality.ts`, rot auf 30 % bzw. das meiste Rot ab
   15 %, eigenes Bild `figure`; etwa 60 ms, darum erst beim Drücken). Freier Modus: `FreeVerdict.answer` aus
   `check/derivativeFree.ts` (mit `oddPowersAsRoots`). Tests `analysis/tangent.test.ts`.
+- Tätigkeit „Funktionen“ (M13 Schritt 5a-1; 5a geteilt: 5a-2 Klausuraufgabe, 5a-3 „Definitionsbereich und Wertemenge“, 5a-4
+  Bild „Spiegeln“): Gebiet `funktionen-graphen` (pink, Bild `inverse`), Tätigkeit `funktionen`, Baustein `umkehr` (Code 59,
+  `FUNCTION_BLOCKS`, Gruppe `fkt-bausteine`), Engine `analysis/functionEngine.ts` (an `ui/courseEngines.ts`; frei: $f^{-1}(x)$
+  eintippen, Tastatur `inverse`, `checkInverseAnswer`: gleichwertig an `samplesIn(W_f)`, y statt x → `fkt-not-swapped`,
+  `wrongInverses` → deren Fehler, f selbst → Hinweis).
+  - `analysis/interval.ts`: Grenzen `Pt` (Zahl, `exp` = e^r, `ln` = ln r, ±∞), Intervalle, Mengen (`normalizeSet`,
+    `setLatex`: ℝ, ℝ \ {c}, ]a, b[ \ {c}, sonst ∪; Mengenklammern als `\left\{…\right\}`, sonst meldet `latexChecks` „Faktor 1“).
+  - `analysis/chain.ts`: `Unit` von innen nach außen (lin mit `first` für „3 + 2e^x“, exp, ln, sqrt, cube, cbrt, recip, mob
+    = (au + b)/(cu + d), square mit Ast); `chainExpr` (Kehrwert mit Faktor danach in den Zähler), `chainValue` (Gegenprobe),
+    `analyze` (Stücke mit Richtung, Grund jeder Grenze `Cause` ln/sqrt/recip/given, `injective`; mob zerlegt in lin, recip,
+    lin; null bei Grenzen, die keine einfache Zahl sind), rechte Seiten `Frac` (p·t + q)/(r·t + s) mit Baustein t in y
+    (`fracExpr`: ganze Zahlen, möglichst wenig Minus vorn; `powerOf`: (N/S)^n als N^n/S^n, (−u)² = u²), `invertUnit`,
+    `stepCondition` (für „Wertemenge über die Umkehrfunktion“), `monotonyText(units, split)` (bei Polstelle „auf jedem Teil“).
+  - `analysis/inverseTasks.ts`: Familien je Stufe `INVERSE_FAMILIES` (Liste mit Wiederholung = häufiger), `BUILDERS`,
+    `buildInverse` (Filter: injektiv, einfache Grenzen, kürzbare Brüche verboten `lowestTerms`, Länge, Gegenprobe; Bausteine
+    „mal 1 plus 0“ fallen weg), Schritte `definition` (Stufe 4/5), `monotonie` (Stufe 4), `wertemenge` (Stufe 3/4 vorher, 5
+    danach; nicht bei W = ℝ), `aufloesen-k` (`solveSteps`: Segmente je Baustein, lin(1, b) und Schritte mit weniger als zwei
+    Fehlern gehen im inneren auf, der innerste im äußeren; falsche Antworten `unitWrongs` mit `level` (ln einer Summe springt
+    eine Ebene tiefer), weitergerechnet bis zum Ende = `wrongInverses`; kein Bruch direkt im Bruch `hasNestedFrac`), mob in drei
+    Schritten `bruch-mal`, `bruch-ausklammern`, `bruch-teilen` (`mobSteps`, nur mit einfacher rechter Seite), `tauschen`
+    (Kehrwert und −f in schöner Form über `outerMobius`), `bereiche` (`domainWrongs`, `rangeWrongs`: Lücke nur bei einzelnen
+    Stellen, „nur ein Teil“ bei mehreren Teilen). Fehler `fkt-…` (42) in `analysis/functionErrorRules.ts`, Karten in
+    `explain/functionCards.ts` (Beispiele `{ fkt: { family, level, seed } }`, in `CardBody.tsx` als `TaskLines`).
+  - Tests: `analysis/inverseTasks.test.ts` (Bereiche exakt an Beispielen; je Stufe 200 Aufgaben: f^{-1}(f(x)) = x, Bereiche innen
+    und außen, richtige Gleichungen gelten auf dem Graphen, falsche verfehlen ihn, lesbar, Abwechslung, Fehler und Karten),
+    `analysis/functionEngine.test.ts` (frei), `e2e/functions.spec.ts`.

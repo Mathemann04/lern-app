@@ -1883,3 +1883,29 @@ Neue Entscheidungen unten anfügen.
   - **Kennwerte abgeglichen** mit dem Periodensystem von PubChem (frei zugänglich, NIH): Schmelztemperaturen alle gleich,
     Dichten auf drei Ziffern gleich bis auf Kupfer (PubChem 8,933, CRC Handbook 8,96 bei 20 °C). Die App bleibt bei 8,96,
     der Unterschied (0,3 %) liegt weit unter der Toleranz; die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.
+- 16.11.2026: M13 Schritt 5a-1 (Tätigkeit „Funktionen“ mit dem Baustein „Umkehrfunktion“, Spur A). Entscheidungen:
+  - **Schritt 5a geteilt** in 5a-1 (Tätigkeit mit dem Baustein „Umkehrfunktion“), 5a-2 (Klausuraufgabe „Umkehrfunktion“),
+    5a-3 (Baustein „Definitionsbereich und Wertemenge“) und 5a-4 (Bild „Spiegeln“), weil der Schritt sehr groß ist. Die
+    Klausuraufgabe kommt vor dem zweiten Baustein und dem Bild, weil der Klausurmodus Vorrang hat (wie bei 4b); die
+    Umkehrfunktion zuerst, weil sie Definitionsbereich, Monotonie und Wertemenge schon enthält.
+  - **Eigenes Gebiet „Funktionen“** (pink, zwischen Grundlagen und Differentialrechnung) mit der Id `funktionen-graphen`, weil
+    Ids von Gebieten und Tätigkeiten verschieden sein müssen; die Tätigkeit heißt `funktionen`. Der Klausur-Überblick führt
+    bei Aufgabe 3 schon mit „Bausteine üben“ zur Tätigkeit (Bild und Farbe dort jetzt pink).
+  - **Intervalle mit nach außen gedrehten Klammern** ($\left]0, 2\right[$, $\left[1, \infty\right[$), wie auf den neueren
+    Übungsblättern und in der Handschrift der Vorlesung; das Skript schreibt meist runde Klammern. Lücken als
+    $\mathbb{R} \setminus \left\{2\right\}$ bzw. $\left]-2, \infty\right[ \setminus \left\{-1\right\}$, getrennte Teile mit $\cup$.
+  - **Funktionen als Verkettung umkehrbarer Bausteine** statt über die Umstell-Engine: Die Umstell-Engine nimmt alle Buchstaben
+    als positiv an; bei Umkehrfunktionen kann $y$ jedes Vorzeichen haben, und Definitions- und Wertebereich müssen exakt
+    stimmen. Die Verkettung liefert beides aus denselben Bausteinen, der Rechenweg ist derselbe wie beim Umstellen (von
+    außen nach innen).
+  - **Stufen:** Monotonie als eigene Frage nur in Stufe 4 (wie in der Klausur „zeigen Sie, dass $f$ umkehrbar ist“); in
+    Stufe 5 folgt die Wertemenge aus den Bedingungen beim Auflösen („Wertemenge über die Umkehrfunktion“ im Plan). Funktionen
+    mit Parameter kommen mit der Klausuraufgabe (5a-2), weil die Grenzen dann vom Parameter abhängen.
+  - **Frei nur die Umkehrfunktion eintippen**, jede gleichwertige Form zählt (geprüft an Stellen aus $W_f$); Definitions- und
+    Wertebereich stehen danach beim Ergebnis. Eigene Tastatur mit dritter Wurzel.
+  - **Nach der unabhängigen Prüfung** (10 000 Aufgaben nachgerechnet, Mathematik ohne Befund): zwei neue Fehler mit eigenem
+    Text, „Durch den Nenner geteilt statt mit ihm malgenommen“ (vorher fälschlich „mal statt geteilt“) und „Nur die Werte eines
+    Teils des Definitionsbereichs angegeben“ (vorher „ausgeschlossenen Wert übersehen“ auch bei fehlenden Intervallen); fehlt
+    beim Definitionsbereich ein ganzes Stück, heißt der Fehler „Bedingung des Logarithmus vergessen“ (Ergebnis ℝ ohne die
+    Polstellen); Monotonie-Erklärungen sagen bei einer Polstelle „auf jedem Teil“; kein „mal 1“ mehr in Tipps; der Text zu
+    „Grenzwert als Wert genommen“ gilt nur für streng monotone Funktionen und nennt auch Polstellen.

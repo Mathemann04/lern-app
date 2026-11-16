@@ -57,11 +57,13 @@ import { EQS_CARD_LIST } from './eqsCards.ts'
 import { INV_CARD_LIST } from './invCards.ts'
 import { MGL_CARD_LIST } from './mglCards.ts'
 import { LIMIT_CARD_LIST } from './limitCards.ts'
+import { FUNCTION_CARD_LIST } from './functionCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
+import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -86,6 +88,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'vektoren', title: 'Vektoren', description: 'Rechnen, Länge, Skalarprodukt, Projektion, Kräfte, Kreuzprodukt, Spatprodukt, Basis' },
   { id: 'geraden', title: 'Geraden und Ebenen', description: 'Parameterform, Punktprobe, Koordinatenform, Hessesche Normalform, Spurpunkte, Lage, Abstände, Schnittwinkel' },
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
+  { id: 'funktionen', title: 'Funktionen', description: 'Umkehrfunktion, auflösen von außen nach innen, e-Funktion und Logarithmus, Wurzeln, Monotonie, Definitionsbereich und Wertemenge' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
@@ -130,6 +133,9 @@ export type VectorCardExample = { readonly vector: { readonly kind: VectorKind; 
 // Beispiel einer Grenzwert-Karte (M13 Schritt 3a): eine Aufgabe des Baukastens (Baustein, Art, Stufe, Startwert)
 export type LimitCardExample = { readonly limit: { readonly block: LimitBlock; readonly kind: LimitKind; readonly level: Level; readonly seed: number } }
 
+// Beispiel einer Karte der Tätigkeit „Funktionen“ (M13 Schritt 5a-1): eine Aufgabe des Baukastens (Familie, Stufe, Startwert)
+export type FunctionCardExample = { readonly fkt: { readonly family: InverseFamily; readonly level: Level; readonly seed: number } }
+
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
 export type MechCardExample = { readonly mech: { readonly block: MechBlock; readonly level: Level; readonly seed: number } }
 
@@ -140,12 +146,13 @@ export type PhysCardExample = { readonly phys: { readonly course: string; readon
 // Beispiel einer Karte der Werkstoffkunde (M5): eine Rechnung des Baukastens wie bei Physik (wk/engine.ts, wkCardExample)
 export type WkCardExample = { readonly wk: { readonly course: string; readonly kind: string; readonly level: Level; readonly seed: number; readonly sub?: string } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | MechCardExample | PhysCardExample | WkCardExample
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
 export const isVectorExample = (e: CardExample): e is VectorCardExample => 'vector' in e
 export const isLimitExample = (e: CardExample): e is LimitCardExample => 'limit' in e
+export const isFunctionExample = (e: CardExample): e is FunctionCardExample => 'fkt' in e
 export const isMechExample = (e: CardExample): e is MechCardExample => 'mech' in e
 export const isPhysExample = (e: CardExample): e is PhysCardExample => 'phys' in e
 export const isWkExample = (e: CardExample): e is WkCardExample => 'wk' in e
@@ -505,6 +512,7 @@ export const CARDS: readonly Card[] = [
   ...INV_CARD_LIST,
   ...MGL_CARD_LIST,
   ...LIMIT_CARD_LIST,
+  ...FUNCTION_CARD_LIST,
   ...MECH_CARD_LIST,
   ...PHYS_CARD_LIST,
   ...WK_CARD_LIST,
@@ -551,7 +559,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 

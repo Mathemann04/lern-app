@@ -210,3 +210,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   (`task.resultTangent`), im freien Modus in der Rückmeldung mit `verdict.answer`, auf Lernkarten unter dem Rechenweg. Gitter und
   Zahlen an den Achsen gemeinsam mit `FunctionGraph` in `ui/draw/graphAxes.ts`. Formeln in Texten mit `$ {…}$` (Klammern: KaTeX
   bricht nicht am ≈ um); nie `` `$${'{'}…` `` schreiben, daraus machte der Build ungültigen Code.
+- Seit M13 Schritt 5a-1 das Gebiet „Funktionen“ (`funktionen-graphen`, Ton `pink`, Bild `inverse`: Kurve und Spiegelbild an der
+  gestrichelten Winkelhalbierenden) mit der Tätigkeit „Funktionen“; im freien Modus Tastatur `inverse` (`INVERSE_KEYBOARD`: x,
+  Hochzahlen, Klammern, √, ∛, e hoch, ln). Lernkarten-Beispiele `{ fkt: … }` zeigt `CardBody.tsx` als Rechenweg. Browser-Test
+  `e2e/functions.spec.ts` (Brüche in MathLive: nach dem Nenner mit „ArrowRight“ hinaus, sonst landet alles im Nenner).

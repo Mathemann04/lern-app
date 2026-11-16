@@ -97,6 +97,15 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <circle cx="27" cy="19.5" r="3.4" className="fill-tone-100 stroke-tone-800" strokeWidth="2.2" />
     </>
   ),
+  // Funktionen (M13 Schritt 5a-1): Kurve und ihr Spiegelbild an der Winkelhalbierenden (gestrichelt)
+  inverse: () => (
+    <>
+      <Card />
+      <path d="M9 37 37 9" className="stroke-tone-400" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 3.5" />
+      <path d="M15 35C16 26 24 21 36 20" className="stroke-tone-500" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M11 31C20 30 25 22 26 10" className="stroke-tone-700" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+    </>
+  ),
   // Potenzen, Wurzeln, Logarithmen: Quadrate, die immer größer werden
   powers: () => (
     <>

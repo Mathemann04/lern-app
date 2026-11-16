@@ -2,7 +2,7 @@ import type { FreeTask } from '../engine/check/freeTask.ts'
 import type { GuidedTaskBase } from '../engine/guided/types.ts'
 import type { Level, TaskRef } from '../engine/tasks/taskNumber.ts'
 import type { StaticsFigure } from '../engine/mech/figure.ts'
-import { DERIVATIVES, FRACTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
+import { DERIVATIVES, FRACTIONS, FUNCTIONS, LIMITS, LINES, MATRICES, MECH_LAGER, REARRANGE, VECTORS, isChemCourse, isPhysCourse, isWkCourse } from './catalog.ts'
 
 // Engine je Thema für den geführten und den freien Modus, erst bei Bedarf geladen (Ladezeit;
 // offline liegt sie ohnehin schon auf dem Gerät): Mathe-Engines und für alle Chemie-Themen die
@@ -118,6 +118,17 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.limitForm,
       nextSeed: (level, _shown, parts) => engine.nextLimitSeed(level, parts),
       exampleLatex: engine.limitExampleLatex,
+    }
+  },
+  // Funktionen (M13 Schritt 5a-1): eigene Engine (engine/analysis/functionEngine.ts)
+  [FUNCTIONS]: async () => {
+    const engine = await import('../engine/analysis/functionEngine.ts')
+    return {
+      planGuidedTask: (ref) => engine.planFunctionTask(ref),
+      prepareFree: engine.prepareFunctionFree,
+      formOf: engine.functionForm,
+      nextSeed: (level, _shown, parts) => engine.nextFunctionSeed(level, parts),
+      exampleLatex: engine.functionExampleLatex,
     }
   },
   // Lagerkräfte (M11 Schritt 1a): eigene Engine (engine/mech/)
