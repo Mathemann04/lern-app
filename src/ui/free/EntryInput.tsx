@@ -35,7 +35,7 @@ function boxLabel(group: EntryGroup, entry: number): string {
     case 'inequality':
       return 'Dein Ergebnis'
     case 'term':
-      return 'Deine Ableitung'
+      return group.name ?? 'Deine Ableitung'
     case 'choice':
       return 'Deine Antwort'
     case 'param': {

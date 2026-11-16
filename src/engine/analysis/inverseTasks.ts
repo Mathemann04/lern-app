@@ -42,7 +42,7 @@ import {
   withConst,
 } from './chain.ts'
 import { functionErrorRule } from './functionErrorRules.ts'
-import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval, isAll, normalizeSet, ptEq, ptLatex, ptNum, ptRat, samplesIn, sameSet, setLatex } from './interval.ts'
+import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval, isAll, normalizeSet, ptEq, ptLatex, ptNum, ptRat, ptSideLatex, samplesIn, sameSet, setLatex } from './interval.ts'
 
 // Baustein „Umkehrfunktion“ der Tätigkeit „Funktionen“ (M13 Schritt 5a-1, docs/PLAN-M13.md): Familien von Funktionen je
 // Stufe, gebaut als Verkettung (chain.ts). Rechenweg wie in der Vorlesung: (Definitionsbereich, Monotonie, Wertemenge,)
@@ -225,10 +225,13 @@ const BUILDERS: Readonly<Record<InverseFamily, (rng: Rng) => Built>> = {
   recipRoot: (rng) => ({ units: [...inner(rng, ['x+m', 'x', 'kx+m', 'm-x', 'kx']), SQRT, ...recipShift(rng, nz(rng, -6, 6), 0.8)] }),
   // c/(L)³ + b
   recipCube: (rng) => ({ units: [...inner(rng, ['x+m', 'x', 'm-x', 'kx+m']), CUBE, ...recipShift(rng, nz(rng, -6, 6), 0.8)] }),
-  // c/(a − b·e^{±x}) (+ d): Lücke bei x = ±ln(a/b)
+  // c/(a − b·e^{±x}) bzw. c/(b·e^{±x} − a) (+ d): Lücke bei x = ±ln(a/b)
   logisticGap: (rng) => {
     const k = pick(rng, [1, -1])
-    return { units: [...(k === 1 ? [] : [lin(R(-1))]), EXP, lin(R(-rng.int(1, 3)), R(rng.int(1, 4))), recip(R(nz(rng, -8, 8))), ...shift(rng, 0.3)] }
+    const b = rng.int(1, 3)
+    const a = rng.int(1, 4)
+    const den = rng.chance(0.5) ? lin(R(-b), R(a)) : lin(R(b), R(-a))
+    return { units: [...(k === 1 ? [] : [lin(R(-1))]), EXP, den, recip(R(nz(rng, -8, 8))), ...shift(rng, 0.5)] }
   },
   // c/ln(L) (+ b)
   recipLn: (rng) => ({ units: [...inner(rng, ['x+m', 'x+m', 'x', 'm-x', 'kx+m']), LN, ...recipShift(rng, nz(rng, -6, 6), 0.5)] }),
@@ -681,9 +684,10 @@ const minusLead = (f: Frac) => (isZero(f.p) ? ratSign(f.q) < 0 : ratSign(f.p) < 
 
 // ---------------------------------------------------------------- Bereiche: falsche Antworten
 
-type SetWrong = { readonly set: IntervalSet; readonly rule: string }
+export type SetWrong = { readonly set: IntervalSet; readonly rule: string }
 
-function rangeWrongs(W: IntervalSet, D: IntervalSet): SetWrong[] {
+// auch für die Klausuraufgabe „Umkehrfunktion“ (mathExam/inverseFunction.ts): Werte der Antworten für Folgefehler
+export function rangeWrongs(W: IntervalSet, D: IntervalSet): SetWrong[] {
   const out: SetWrong[] = []
   // Grenzwert am Rand als Wert genommen: offene endliche Grenzen (außer Lücken zwischen zwei Teilen) geschlossen
   const hole = (p: Interval['lo']) => W.some((i, k) => k > 0 && ptEq(W[k - 1].hi, p) && ptEq(i.lo, p))
@@ -713,7 +717,8 @@ function rangeWrongs(W: IntervalSet, D: IntervalSet): SetWrong[] {
   return out.filter((w) => !sameSet(w.set, W))
 }
 
-function domainWrongs(a: Analysis, expBeforeRecip = false): SetWrong[] {
+// negExp: e^{−x} innen (die Lücke liegt bei −ln c; ohne ln gelöst: −x = c)
+export function domainWrongs(a: Analysis, expBeforeRecip = false, negExp = false): SetWrong[] {
   const D = a.domain
   const out: SetWrong[] = []
   const toggle = (cause: 'ln' | 'sqrt', rule: string) => {
@@ -761,8 +766,15 @@ function domainWrongs(a: Analysis, expBeforeRecip = false): SetWrong[] {
       const w = withHole(k, ptRat(ratNeg(p.r)))
       if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
     }
+    // ln c statt −ln c (bzw. umgekehrt)
+    if (p.kind === 'ln') {
+      const w = withHole(k, { kind: 'ln', r: ratDiv(ONE, p.r) })
+      if (w) out.push({ set: w, rule: 'fkt-dom-zero-sign' })
+    }
     if (p.kind === 'ln' || (p.kind === 'rat' && isZero(p.r) && expBeforeRecip)) {
-      const w = withHole(k, p.kind === 'ln' ? ptRat(p.r) : ptRat(ONE))
+      // e^{x} = c ohne ln: x = c; bei e^{−x} = c: x = −c (die Lücke liegt bei ln(1/c))
+      const c = p.kind === 'ln' ? (negExp ? ratNeg(ratDiv(ONE, p.r)) : p.r) : negExp ? ratNeg(ONE) : ONE
+      const w = withHole(k, ptRat(c))
       if (w) out.push({ set: w, rule: 'fkt-dom-exp-solve' })
     }
   }
@@ -787,6 +799,10 @@ function domainWrongs(a: Analysis, expBeforeRecip = false): SetWrong[] {
 }
 
 // ---------------------------------------------------------------- Aufgabe bauen
+
+// Antwort „Definitions- und Wertebereich der Umkehrfunktion“ (auch in der Klausuraufgabe mit eigenen Werten, Folgefehler)
+export const inverseRangesContent = (dInv: IntervalSet, wInv: IntervalSet, askD = true, askW = true): string =>
+  [askD ? math(`D_{f^{-1}} = ${setLatex(dInv)}`) : '', askW ? math(`W_{f^{-1}} = ${setLatex(wInv)}`) : ''].filter(Boolean).join(', ')
 
 function stageInstruction(level: Level, given: boolean): string {
   if (level <= 2) return 'Bestimme die Umkehrfunktion $f^{-1}$.'
@@ -850,7 +866,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
 
   // Definitionsbereich (Stufe 4 und 5)
   if (withDomain) {
-    const wrongs = distinctFirst(domainWrongs(a, expInDenominator(units)).map((w) => ({ content: math(`D_f = ${set(w.set)}`), rule: w.rule })))
+    const wrongs = distinctFirst(domainWrongs(a, expInDenominator(units), negExponent(units)).map((w) => ({ content: math(`D_f = ${set(w.set)}`), rule: w.rule })))
     const conds = domainConditions(units, displays)
     steps.push(
       choiceStep(rng, {
@@ -922,13 +938,12 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     const both = level >= 3
     const askD = both || !isAll(W)
     const askW = both || !askD
-    const pair = (dInv: IntervalSet, wInv: IntervalSet) =>
-      [askD ? math(`D_{f^{-1}} = ${set(dInv)}`) : '', askW ? math(`W_{f^{-1}} = ${set(wInv)}`) : ''].filter(Boolean).join(', ')
+    const pair = (dInv: IntervalSet, wInv: IntervalSet) => inverseRangesContent(dInv, wInv, askD, askW)
     const wrongs: { content: string; rule: string }[] = []
     if (!sameSet(D, W)) wrongs.push({ content: pair(D, W), rule: 'fkt-swap-domains' })
     if (askD && !isAll(W) && formulaEverywhere(inverseX)) wrongs.push({ content: pair([interval(MINUS_INF, false, PLUS_INF, false)], D), rule: 'fkt-domain-formula' })
     if (askD) for (const w of rangeWrongs(W, D)) if (w.rule !== 'fkt-range-domain') wrongs.push({ content: pair(w.set, D), rule: w.rule })
-    if (askW && !given) for (const w of domainWrongs(a, expInDenominator(units))) wrongs.push({ content: pair(W, w.set), rule: w.rule })
+    if (askW && !given) for (const w of domainWrongs(a, expInDenominator(units), negExponent(units))) wrongs.push({ content: pair(W, w.set), rule: w.rule })
     const lineD = `D_{f^{-1}} = W_f = ${set(W)}`
     const lineW = `W_{f^{-1}} = D_f = ${set(D)}`
     const line = [askD ? lineD : '', askW ? lineW : ''].filter(Boolean).join(',\\quad ')
@@ -995,7 +1010,13 @@ function lowestTerms(units: readonly Unit[]): boolean {
 }
 
 // e-Funktion innen, Kehrwert außen: Der Nenner wird 0 bei e^{…} = c
-const expInDenominator = (units: readonly Unit[]) => {
+// e^{−x} ganz innen
+export const negExponent = (units: readonly Unit[]) => {
+  const [first, second] = units
+  return first?.kind === 'lin' && isOne(ratNeg(first.a)) && isZero(first.b) && second?.kind === 'exp'
+}
+
+export const expInDenominator = (units: readonly Unit[]) => {
   const e = units.findIndex((u) => u.kind === 'exp')
   const r = units.findIndex((u) => u.kind === 'recip' || u.kind === 'mob')
   return e !== -1 && r > e
@@ -1019,7 +1040,7 @@ function rangeReason(a: Analysis): string {
   // Wert bzw. Grenzwert an einem Rand eines Stücks
   const end = (x: Interval['lo'], xIn: boolean, value: Interval['lo'], side: '+' | '-') => {
     if (xIn) return /\\frac/.test(ptLatex(x)) ? `$f\\left(${ptLatex(x)}\\right) = ${ptLatex(value)}$` : `$f(${ptLatex(x)}) = ${ptLatex(value)}$`
-    const to = x.kind === 'inf' ? ptLatex(x) : `${ptLatex(x)}^${side}`
+    const to = ptSideLatex(x, side === '+' ? 1 : -1)
     return `für $x \\to ${to}$ geht $f(x) \\to ${ptLatex(value)}$`
   }
   const parts = a.pieces.map((p) => [end(p.x.lo, p.x.loIn, p.dir > 0 ? p.y.lo : p.y.hi, '+'), end(p.x.hi, p.x.hiIn, p.dir > 0 ? p.y.hi : p.y.lo, '-')].join(', '))

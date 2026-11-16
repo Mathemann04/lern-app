@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test'
-import { entryAnswer, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
+import { entryAnswer, examState, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
 import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
 
@@ -21,7 +21,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, acht mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, neun mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -30,7 +30,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, acht mit Klausuraufgabe, „Ba
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(8)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(9)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -72,8 +72,9 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // M13 Schritt 1b und 1c: Gleichungssystem mit Parameter (10), Matrizen (12), Vektoren mit Parameter (9), Geraden und Ebenen
 // (11), je in jeder Form einmal; seit Schritt 3c Grenzwert mit L'Hospital (7): Stelle ≠ 0 mit π, zwei Grenzwerte (auch mit
 // 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞; seit Schritt 4b-1 Ableitungen (4): mit Summen, Fallen und
-// ausgelassenem u'
+// ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch
 for (const [no, seeds] of [
+  [3, [1, 2, 7, 8, 13]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
   [12, [1, 3, 5]],
@@ -206,6 +207,60 @@ test('Ableitungen: Ableitung eintippen, gleichwertige Form zählt, typischer Feh
   await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
   await expect(page.getByText('Warum ist das falsch?').first()).toBeVisible()
   await expectCleanPage(page, 'Ableitungen Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 5a-2a: Umkehrfunktion eintippen (Tastatur der Umkehrfunktion); Definitions- und Wertebereich von f⁻¹ rechnen mit
+// der eigenen Wertemenge weiter (Folgefehler)
+test('Umkehrfunktion: eintippen, mit eigener Wertemenge weitergerechnet zählt als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 2
+  const task = mathExamTask(3, seed)!
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  const rangeId = ids.find((id) => id.endsWith('-wertemenge'))!
+  const rangesId = ids.find((id) => id.endsWith('-bereiche'))!
+  const inverseId = ids.find((id) => id.endsWith('-umkehrfunktion'))!
+  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
+  answers[rangeId] = truth.get(rangeId)!.build.options.find((o) => o.id !== truth.get(rangeId)!.option.id)!.id
+  const own = examState(task, answers).find((s) => s.item.id === rangesId)!.build!
+  expect(own.expected).not.toBe(own.correct)
+  answers[rangesId] = own.expected
+  // anders geschrieben als in der Lösung
+  const inverseLatex = truth.get(inverseId)!.option.content.replace(/^\$f\^\{-1\}\(x\) = /, '').replace(/\$$/, '')
+  const typed = `\\frac{${inverseLatex} + ${inverseLatex}}{2}`
+  answers[inverseId] = entryAnswer([[typed]])
+  const expected = gradeExam(task, answers).points
+  expect(expected).toBe(totalPoints(task) - 1)
+  await page.goto(`./#/klausur/mathe/aufgabe/3/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Umkehrfunktion', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    if (id === inverseId) {
+      await item.getByRole('button', { name: 'Eintippen' }).click()
+      const field = item.locator('math-field[data-ready][aria-label="Deine Umkehrfunktion"]')
+      await expect(field).toBeVisible()
+      await field.evaluate((el, value) => {
+        ;(el as HTMLElement & { value: string }).value = value
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }, typed)
+      await item.getByRole('button', { name: 'Übernehmen' }).click()
+      await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+      continue
+    }
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build } = examState(task, answers).find((s) => s.item.id === id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build!.options.findIndex((o) => o.id === answers[id])).click()
+  }
+  await expectCleanPage(page, 'Umkehrfunktion beantwortet')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)')).toBeVisible()
+  await expectCleanPage(page, 'Umkehrfunktion Auswertung')
   expect(errors).toEqual([])
 })
 

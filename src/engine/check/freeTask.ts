@@ -57,6 +57,9 @@ export type EntryGroup = {
   readonly params?: readonly string[]
   // Matrix (M7 Schritt 8a): Zahl der Spalten, die Kästchen Zeile für Zeile
   readonly cols?: number
+  // Name des Kästchens für Vorlesehilfen, wo der übliche nicht passt (term: sonst „Deine Ableitung“; M13 Schritt 5a-2a:
+  // „Deine Umkehrfunktion“)
+  readonly name?: string
 }
 
 export type FreeTask = {
@@ -100,7 +103,7 @@ export type FreeTask = {
 // Pfeile setzen (M11 Schritt 2b-2, allgemein, auch für Physik): Eine Möglichkeit ist eine Wirkungslinie (oder ein Moment)
 // mit zwei Richtungssinnen. Antippen schaltet wie die Orbital-Kästchen der Chemie: kein Pfeil → erster Sinn → zweiter
 // Sinn → kein Pfeil. senses: Richtungen in Grad gegen den Uhrzeigersinn ab der x-Achse (null beim Moment: erst gegen, dann
-// im Uhrzeigersinn); word steht auf dem Knopf (Text, z. B. „waagrecht“, „∥ Seil“, „Moment“), speech und senseWords lesen
+// im Uhrzeigersinn); word steht auf dem Knopf (Text mit Formeln, z. B. „waagrecht“, „$\parallel$ Seil“, „Moment“), speech und senseWords lesen
 // Vorlesehilfen vor („waagrecht in A“, „nach rechts“)
 export type ArrowOption = {
   readonly id: string

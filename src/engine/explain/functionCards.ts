@@ -98,4 +98,22 @@ export const FUNCTION_CARD_LIST: readonly Card[] = [
     examples: [{ fkt: { family: 'logistic', level: 3, seed: 1 } }, { fkt: { family: 'mobExp', level: 5, seed: 2 } }],
     errors: ['fkt-range-closed', 'fkt-range-gap', 'fkt-range-piece', 'fkt-range-half', 'fkt-range-side', 'fkt-range-domain'],
   },
+  {
+    // M13 Schritt 5a-2a: Klausuraufgabe „Umkehrfunktion“, Verhalten an den Rändern
+    id: 'fkt-rand',
+    topic: 'funktionen',
+    title: 'Verhalten an den Rändern',
+    level: 4,
+    rules: [],
+    formulas: [
+      r`e^{u} \to 0 \ \text{für}\ u \to -\infty,\qquad e^{u} \to \infty \ \text{für}\ u \to \infty`,
+      r`\ln u \to -\infty \ \text{für}\ u \to 0^+,\qquad \ln u \to \infty \ \text{für}\ u \to \infty`,
+      r`\frac{c}{u} \to 0 \ \text{für}\ u \to \pm\infty,\qquad \frac{c}{u} \to \pm\infty \ \text{für}\ u \to 0`,
+    ],
+    memo: 'Gehe von innen nach außen: Wohin geht der innerste Teil, wohin dann der nächste? Zum Schluss kommt die Zahl dazu, um die $f$ verschoben ist. An einer Definitionslücke rechnest du links und rechts getrennt; geht ein Nenner gegen 0, entscheidet sein Vorzeichen über $+\\infty$ oder $-\\infty$.',
+    note: 'Prüfe mit einer Zahl: knapp neben der Lücke (z. B. $x = 2{,}001$) oder eine sehr große bzw. sehr kleine Zahl einsetzen. Aus den Grenzwerten an den Rändern und der Monotonie folgt die Wertemenge; ein Grenzwert wird nie angenommen (offene Klammer).',
+    when: 'Wenn das Verhalten an den Rändern des Definitionsbereichs gefragt ist, und für die Wertemenge.',
+    examples: [{ fkt: { family: 'logisticGap', level: 4, seed: 2 } }, { fkt: { family: 'recipLn', level: 4, seed: 1 } }],
+    errors: ['fkt-edge-shift', 'fkt-edge-ln-zero', 'fkt-edge-factor-sign', 'fkt-edge-exp-dir', 'fkt-edge-recip-inf'],
+  },
 ]
