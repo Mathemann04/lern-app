@@ -1579,6 +1579,16 @@ Neue Entscheidungen unten anfügen.
     zweimal dieselbe Funktion im Produkt ($\tanh x \cdot \tanh x$ ginge auch mit der Kettenregel). Bei der zweiten Ableitung
     erkennt der freie Modus $f'$ und $f$ vor den typischen Fehlern. Spätere Regeln nennen nur Teile, die in der Aufgabe
     stehen. Gezieltes Üben nimmt nur Aufgaben, deren Schrittplan den Fehler wirklich zeigt.
+- 15.11.2026: M11 Schritt 1b in drei Teile geteilt (zu groß für eine Sitzung, Plan erlaubt das Teilen): 1b-1 schräge
+  Lager, Seile, Winkel und Rahmen in Stufe 4; 1b-2 freier Modus, Stufe 5, „Typischen Fehler zeigen“, Ziffern-Tipp; 1b-3
+  Spielwiese. Stufe 4 rechnet mit Kommazahlen (eigene Engine `mech/planar.ts` und `mech/frameTasks.ts`, Stufen 1 bis 3
+  bleiben exakt in `model.ts`): Winkel von 30°, 45° und 60° gehen nur mit Taschenrechner auf, und der ist in der Klausur
+  erlaubt. Ergebnisse auf zwei Stellen gerundet; alle Zahlen in den Gleichungen sind genau (Dreieckslasten nur mit
+  Längen in Vielfachen von 1,5 m und geradem $q_0$), sonst wiche das selbst gerechnete Ergebnis in der letzten Stelle
+  von der Antwort ab. Die neuen Bausteine kommen wie im Stufenplan erst ab Stufe 4 vor. Pendelstütze und Seil heißen $S$
+  (wie Stabkräfte, als Zug angesetzt), das Loslager auch schräg $F_B$. Richtung einer Lagerkraft als Winkel gegen den
+  Uhrzeigersinn ab der positiven $x$-Achse (wie bei den Vektoren). Ein Seil als Lager zeigt nach außen nach oben, damit
+  es nicht durch die Lastpfeile läuft. Die Feder kommt mit dem Freischneiden (Schritt 2).
 - 16.11.2026: M13 Schritt 4a-2 (Spur A). Entscheidungen:
   - **Geteilt:** „Vorher umformen“ (ln zerlegen, Wurzeln als Potenzen, $\ln(e^{\ldots})$) kommt in einen eigenen Schritt 4a-3,
     weil es im geführten Modus einen neuen Schritt „Umformen“ mit eigenen Fehlern braucht. 4a-2 enthält die übrigen Fallen

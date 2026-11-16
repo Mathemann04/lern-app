@@ -4,7 +4,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ZERO, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
-import { type StaticsFigure, beamFigure } from './figure.ts'
+import { type BeamFigure, beamFigure } from './figure.ts'
 import {
   type Beam,
   type ForceLoad,
@@ -41,8 +41,8 @@ export type LagerTarget = 'los' | 'fest' | 'einspannung'
 
 export type MechTask = GuidedTaskBase & {
   readonly target: { readonly kind: LagerTarget; readonly name: string; readonly value: Rational }
-  readonly statics: StaticsFigure
-  readonly resultStatics: StaticsFigure
+  readonly statics: BeamFigure
+  readonly resultStatics: BeamFigure
   readonly beam: Beam
   readonly reactions: Reactions
   readonly blocks: readonly LagerBlock[]
@@ -554,7 +554,7 @@ function lineStep(load: LineLoad, rng: Rng): GuidedStep | null {
   const wrongs: Wrong[] = [{ content: fmt(load.q0, res.x), rule: 'tm-strecke-q0' }]
   if (load.shape === 'rect') {
     wrongs.push({ content: fmt(res.force, load.x1), rule: 'tm-strecke-ort' })
-    wrongs.push({ content: fmt(load.q0, load.x1), rule: 'tm-strecke-q0' })
+    wrongs.push({ content: fmt(res.force, load.x2), rule: 'tm-strecke-ort' })
   } else {
     const mid = ratDiv(ratAdd(load.x1, load.x2), r(2))
     const third = load.shape === 'rise' ? ratAdd(load.x1, ratDiv(len, r(3))) : ratSub(load.x2, ratDiv(len, r(3)))

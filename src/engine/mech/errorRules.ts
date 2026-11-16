@@ -76,7 +76,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Schräge Kraft nicht zerlegt',
     wrongFormula: T`\sum M^{(A)}\colon\ 6\,F_B - 4\cdot 5 = 0\ \text{statt}\ 4\cdot 4`,
     why: {
-      detailed: T`Eine schräge Kraft steht nie mit ihrem ganzen Betrag in einer Gleichung, sondern mit ihren **Anteilen**: In $\sum F_y$ und in der Momentengleichung zählt der senkrechte Anteil, in $\sum F_x$ der waagrechte. Der waagrechte Anteil liegt auf der Balkenachse und hat um jeden Punkt der Achse den Hebelarm null. Zerlege die Kraft zuerst mit dem Steigungsdreieck (waagrechte Seite $h$, senkrechte Seite $v$): $F_x = F\frac{h}{\sqrt{h^2+v^2}}$, $F_y = F\frac{v}{\sqrt{h^2+v^2}}$.`,
+      detailed: T`Eine schräge Kraft steht nie mit ihrem ganzen Betrag in einer Gleichung, sondern mit ihren **Anteilen**: In $\sum F_y$ zählt der senkrechte Anteil, in $\sum F_x$ der waagrechte, und in der Momentengleichung jeder Anteil mit seinem eigenen Hebelarm. Am waagrechten Balken liegt der waagrechte Anteil auf der Balkenachse und hat um jeden Punkt der Achse den Hebelarm null. Zerlege die Kraft zuerst: mit dem Steigungsdreieck (waagrechte Seite $h$, senkrechte Seite $v$) $F_x = F\frac{h}{\sqrt{h^2+v^2}}$, $F_y = F\frac{v}{\sqrt{h^2+v^2}}$, mit einem Winkel $\alpha$ zur Waagrechten $F_x = F\cos\alpha$, $F_y = F\sin\alpha$.`,
       short: 'Erst zerlegen: In die Gleichung kommt der passende Anteil.',
     },
   },
@@ -123,8 +123,8 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Bekannte Lagerkraft mit falschem Vorzeichen eingesetzt',
     wrongFormula: T`\sum F_y\colon\ F_{Ay} - F_B - 8 = 0`,
     why: {
-      detailed: T`Alle Lagerkräfte sind in **positiver** Achsrichtung angenommen. In der Summe stehen sie darum mit Plus, und eingesetzt wird ihr Ergebnis **mit** Vorzeichen. Lasten nach unten zählen negativ.`,
-      short: 'Lagerkräfte mit Plus ansetzen, Ergebnis mit Vorzeichen einsetzen.',
+      detailed: T`Jede Lagerkraft steht in der Summe mit dem Vorzeichen ihrer **angenommenen** Richtung: Festlager und Loslager am waagrechten Balken in positiver Achsrichtung, also mit Plus, eine schräge Lagerkraft mit den Vorzeichen ihrer Anteile. Eingesetzt wird ihr Ergebnis **mit** seinem Vorzeichen. Lasten nach unten zählen negativ.`,
+      short: 'Angenommene Richtung in der Summe, Ergebnis mit Vorzeichen einsetzen.',
     },
   },
   {
@@ -141,8 +141,8 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Waagrechten Anteil vergessen',
     wrongFormula: T`F_{Ax} = 0\ \text{trotz schräger Kraft}`,
     why: {
-      detailed: T`Eine schräge Kraft hat einen **waagrechten** Anteil. Den muss das Lager aufnehmen, das waagrechte Kräfte überträgt: das Festlager oder die Einspannung (ein Loslager überträgt nur eine Kraft senkrecht zur Gleitfläche). Darum ist die waagrechte Lagerkraft dann nicht null.`,
-      short: 'Den waagrechten Anteil nimmt das Festlager bzw. die Einspannung auf.',
+      detailed: T`Eine schräge Kraft hat einen **waagrechten** Anteil, und der gehört in $\sum F_x$. Aufnehmen müssen ihn die Lager, die waagrechte Kräfte übertragen: das Festlager oder die Einspannung, dazu ein schräges Lager mit seinem waagrechten Anteil (ein Loslager auf waagrechtem Boden überträgt nur eine senkrechte Kraft). Fehlt der Anteil in der Summe, stimmt die waagrechte Lagerkraft nicht.`,
+      short: 'Der waagrechte Anteil gehört in die Summe der waagrechten Kräfte.',
     },
   },
   {
@@ -198,6 +198,70 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     why: {
       detailed: T`Der Schwerpunkt liegt dort, wo **mehr** Last ist: ein Drittel der Länge vom **hohen** Ende, also zwei Drittel vom spitzen Ende entfernt.`,
       short: 'Ein Drittel vom hohen, nicht vom spitzen Ende.',
+    },
+  },
+  // ---------------------------------------------------------------- Stufe 4: schräge Lager, Seile, Winkel und Rahmen (Schritt 1b-1)
+  {
+    id: 'tm-lager-senkrecht',
+    name: 'Kraft eines schrägen Lagers senkrecht angesetzt',
+    wrongFormula: T`\sum M^{(A)}\colon\ 4\,F_B - 3\cdot 6 = 0\ \text{statt}\ 4\,F_B\cos 30^\circ - 3\cdot 6 = 0`,
+    why: {
+      detailed: T`Ein Loslager überträgt nur eine Kraft **senkrecht zu seiner Gleitfläche**, eine Pendelstütze und ein Seil nur eine Kraft **längs** ihrer Richtung. Ist die Gleitfläche, die Stütze oder das Seil geneigt, ist auch die Lagerkraft schräg: Zerlege sie mit dem Winkel aus dem Bild in ihre Anteile und setze in jede Gleichung den passenden Anteil ein, in die Momentengleichung jeden mit seinem eigenen Hebelarm.`,
+      short: 'Die Lagerkraft ist schräg: erst zerlegen.',
+    },
+  },
+  {
+    id: 'tm-waagrecht-ohne-moment',
+    name: 'Waagrechten Anteil ohne Moment angesetzt',
+    wrongFormula: T`\sum M^{(A)}\colon\ 4\,F_B - 2\cdot 6 = 0\ \text{(waagrechte Last in 3 m Höhe fehlt)}`,
+    why: {
+      detailed: T`Am Winkel oder am Rahmen greifen Kräfte **über oder unter** dem Momentenpunkt an. Dann hat auch ein waagrechter Anteil einen Hebelarm: den senkrechten Abstand seiner Wirkungslinie vom Punkt, also den Höhenunterschied. Sein Moment um den Momentenpunkt $P$ ist $-(y - y_P)\,F_x$; eine Kraft nach rechts **über** dem Punkt dreht im Uhrzeigersinn.`,
+      short: 'Auch ein waagrechter Anteil hat einen Hebelarm: die Höhe.',
+    },
+  },
+  {
+    id: 'tm-hebelarm-schraeg',
+    name: 'Hebelarm schräg gemessen',
+    wrongFormula: T`M^{(A)} = -3{,}61\cdot 6\ \text{statt}\ -3\cdot 6`,
+    why: {
+      detailed: T`Der Hebelarm ist der **senkrechte** Abstand der Wirkungslinie vom Momentenpunkt, nicht die schräge Verbindung vom Punkt zum Angriffspunkt. Für einen senkrechten Anteil ist das der waagrechte Abstand, für einen waagrechten Anteil der Höhenunterschied. Beide liest du an den Maßketten ab.`,
+      short: 'Hebelarm senkrecht zur Wirkungslinie messen.',
+    },
+  },
+  {
+    id: 'tm-seil-umlenkung',
+    name: 'Gewicht am Seil senkrecht am Tragwerk angesetzt',
+    wrongFormula: T`G\ \text{senkrecht nach unten am Tragwerk statt in Seilrichtung}`,
+    why: {
+      detailed: T`Eine feste, reibungsfreie Rolle lenkt das Seil nur um: Die Seilkraft ist auf beiden Seiten gleich groß ($S = G$), wirkt am Tragwerk aber **in Richtung des Seils**, zur Rolle hin, nicht senkrecht nach unten. Schneide das Seil am Tragwerk durch und setze dort $G$ in Seilrichtung an, mit beiden Anteilen.`,
+      short: 'Am Tragwerk zieht das Seil in Seilrichtung.',
+    },
+  },
+  {
+    id: 'tm-betrag-summe',
+    name: 'Anteile addiert statt mit Pythagoras',
+    wrongFormula: T`F = \lvert F_x\rvert + \lvert F_y\rvert`,
+    why: {
+      detailed: T`Die Anteile $F_x$ und $F_y$ einer Lagerkraft stehen **senkrecht** aufeinander. Die ganze Kraft ist die Diagonale des Rechtecks aus beiden, ihr Betrag kommt aus dem Satz des Pythagoras: $F = \sqrt{F_x^2 + F_y^2}$. Er ist immer kleiner als die Summe der Beträge.`,
+      short: 'Betrag mit Pythagoras, nicht als Summe.',
+    },
+  },
+  {
+    id: 'tm-winkel-vertauscht',
+    name: 'Winkel zur falschen Achse',
+    wrongFormula: T`\tan\alpha' = \frac{\lvert F_x\rvert}{\lvert F_y\rvert}`,
+    why: {
+      detailed: T`Der Winkel $\alpha$ wird von der **waagrechten** $x$-Achse aus gemessen. Im Dreieck aus den Anteilen liegt ihm der senkrechte Anteil gegenüber: $\tan\alpha' = \frac{\lvert F_y\rvert}{\lvert F_x\rvert}$. Mit dem Kehrwert bekommst du den Winkel zur Senkrechten.`,
+      short: 'Gegenkathete ist der senkrechte Anteil.',
+    },
+  },
+  {
+    id: 'tm-winkel-quadrant',
+    name: 'Quadrant nicht beachtet',
+    wrongFormula: T`\alpha = \alpha'\ \text{obwohl}\ F_x < 0`,
+    why: {
+      detailed: T`Mit $\arctan$ bekommst du nur den spitzen Winkel $\alpha'$ zur $x$-Achse. In welchem Viertel (Quadranten) die Kraft liegt, sagen die **Vorzeichen** ihrer Anteile: links oben $\alpha = 180^\circ - \alpha'$, links unten $180^\circ + \alpha'$, rechts unten $360^\circ - \alpha'$. Eine kleine Skizze der beiden Anteile zeigt die Richtung.`,
+      short: 'Den Quadranten aus den Vorzeichen der Anteile bestimmen.',
     },
   },
   // ---------------------------------------------------------------- Probe

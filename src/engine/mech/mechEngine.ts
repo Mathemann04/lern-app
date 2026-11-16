@@ -2,27 +2,37 @@ import type { FreeTask } from '../check/freeTask.ts'
 import type { GuidedTaskBase } from '../guided/types.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed } from '../tasks/taskNumber.ts'
 import type { StaticsFigure } from './figure.ts'
-import { LAGER_BLOCK_IDS, type LagerBlock, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
+import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
+import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 
-// Engine der Tätigkeit „Lagerkräfte“ (M11 Schritt 1a) für die Oberfläche (ui/courseEngines.ts). Nummern mit Baustein
-// („einzelkraft.2-4711“); in Stufe 2 und 3 nimmt eine Aufgabe manchmal weitere Bausteine dazu, darum zieht nextSeed so
-// lange, bis alle Bausteine der Aufgabe angekreuzt sind. Den freien Modus gibt es ab Schritt 1b.
+// Engine der Tätigkeit „Lagerkräfte“ (M11) für die Oberfläche (ui/courseEngines.ts). Stufen 1 bis 3 rechnen exakt am
+// waagrechten Balken (lagerTasks.ts, Schritt 1a), Stufe 4 mit echten Zahlen an Balken, Winkeln und Rahmen
+// (frameTasks.ts, Schritt 1b-1). Nummern mit Baustein („einzelkraft.2-4711“); ab Stufe 2 nimmt eine Aufgabe manchmal
+// weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Den freien Modus
+// gibt es ab Schritt 1b-2.
 
-export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildLagerTask(ref)
-export const lagerForm = (ref: TaskRef): string => buildLagerTask(ref).form
-export const lagerExampleFigure = (ref: TaskRef): StaticsFigure => buildLagerTask(ref).statics
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask => (ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref))
+export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
+
+export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildMechTask(ref)
+export const lagerForm = (ref: TaskRef): string => buildMechTask(ref).form
+export const lagerExampleFigure = (ref: TaskRef): StaticsFigure => buildMechTask(ref).statics
+
+// Bausteine, die es in der Stufe gibt
+const blocksAt = (level: Level): readonly MechBlock[] => (level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS)
 
 export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number {
-  const chosen = LAGER_BLOCK_IDS.filter((id) => !parts || parts.has(id))
-  const pool: readonly LagerBlock[] = chosen.length > 0 ? chosen : LAGER_BLOCK_IDS
+  const all = blocksAt(level)
+  const chosen = all.filter((id) => !parts || parts.has(id))
+  const pool: readonly MechBlock[] = chosen.length > 0 ? chosen : all
   for (let i = 0; i < 200; i++) {
     const block = pool[Math.floor(Math.random() * pool.length)]
     const seed = blockSeed(block, randomSeed())
-    if (lagerTaskBlocks({ level, seed }).every((b) => pool.includes(b))) return seed
+    if (mechTaskBlocks({ level, seed }).every((b) => pool.includes(b))) return seed
   }
   return blockSeed(pool[0], randomSeed())
 }
 
 export function prepareLagerFree(_ref: TaskRef): FreeTask {
-  throw new Error('Den freien Modus der Lagerkräfte gibt es ab M11 Schritt 1b.')
+  throw new Error('Den freien Modus der Lagerkräfte gibt es ab M11 Schritt 1b-2.')
 }
