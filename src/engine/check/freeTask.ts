@@ -55,6 +55,9 @@ export type EntryGroup = {
   readonly params?: readonly string[]
   // Matrix (M7 Schritt 8a): Zahl der Spalten, die Kästchen Zeile für Zeile
   readonly cols?: number
+  // Name des Kästchens für Vorlesehilfen, wo der übliche nicht passt (term: sonst „Deine Ableitung“; M13 Schritt 5a-2a:
+  // „Deine Umkehrfunktion“)
+  readonly name?: string
 }
 
 export type FreeTask = {

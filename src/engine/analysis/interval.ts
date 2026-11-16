@@ -62,8 +62,17 @@ export function ptExpr(p: Pt): Expr {
 
 export function ptLatex(p: Pt): string {
   if (p.kind === 'inf') return p.sign > 0 ? '\\infty' : '-\\infty'
-  if (p.kind === 'ln') return p.r.d === 1n ? `\\ln ${p.r.n}` : `\\ln${toLatex(num(p.r))}`
+  // ln einer ganzen Zahl, ln 1/n als −ln n (wie man es schreibt; M13 Schritt 5a-2a), sonst ln eines Bruchs
+  if (p.kind === 'ln') return p.r.d === 1n ? `\\ln ${p.r.n}` : p.r.n === 1n ? `-\\ln ${p.r.d}` : `\\ln${toLatex(num(p.r))}`
   return toLatex(ptExpr(p))
+}
+
+// Stelle mit Seite für einseitige Grenzwerte: 3^{-}, \left(\ln 2\right)^{+}, \left(-2\right)^{-}; ±∞ ohne Seite
+export function ptSideLatex(p: Pt, side: 1 | -1): string {
+  const base = ptLatex(p)
+  if (p.kind === 'inf') return base
+  const sup = side < 0 ? '^{-}' : '^{+}'
+  return /^\d+$/.test(base) ? `${base}${sup}` : `\\left(${base}\\right)${sup}`
 }
 
 // ---------------------------------------------------------------- Intervalle

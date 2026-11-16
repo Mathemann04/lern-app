@@ -1126,7 +1126,7 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
-        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr'] }, where: 'Funktionen, Umkehrfunktion', ready: false },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr'] }, where: 'Funktionen, Umkehrfunktion', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
         { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },

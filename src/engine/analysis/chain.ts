@@ -162,14 +162,15 @@ const rn = (r: Rational) => Number(r.n) / Number(r.d)
 
 // ---------------------------------------------------------------- Definitions- und Wertebereich
 
-// Bausteine für die Rechnung mit Bereichen: Der Bruch (au + b)/(cu + d) ist a/c + ((bc − ad)/c)/(cu + d)
-type Layer =
+// Bausteine für die Rechnung mit Bereichen: Der Bruch (au + b)/(cu + d) ist a/c + ((bc − ad)/c)/(cu + d); auch für die
+// Grenzwerte an den Rändern (edges.ts, M13 Schritt 5a-2a)
+export type Layer =
   | { readonly kind: 'lin'; readonly a: Rational; readonly b: Rational }
   | { readonly kind: 'exp' | 'ln' | 'sqrt' | 'cube' | 'cbrt' }
   | { readonly kind: 'recip'; readonly c: Rational }
   | { readonly kind: 'square'; readonly branch: 1 | -1 }
 
-function layersOf(u: Unit): Layer[] {
+export function layersOf(u: Unit): Layer[] {
   if (u.kind !== 'mob') return [u]
   return [
     { kind: 'lin', a: u.c, b: u.d },
@@ -194,7 +195,7 @@ function allowedOf(l: Layer): IntervalSet {
   }
 }
 
-function dirOf(l: Layer): 1 | -1 {
+export function dirOf(l: Layer): 1 | -1 {
   switch (l.kind) {
     case 'lin':
       return ratSign(l.a) > 0 ? 1 : -1
@@ -207,12 +208,17 @@ function dirOf(l: Layer): 1 | -1 {
   }
 }
 
+// Baustein −u (mal −1, nichts dazu)
+const isMinusOne = (l: Extract<Layer, { kind: 'lin' }>) => isOne(ratNeg(l.a)) && isZero(l.b)
+
 // Bild einer Stelle (side 1: Grenze von oben genähert, −1: von unten); null, wenn es keine einfache genaue Zahl ist
-function imagePt(l: Layer, p: Pt, side: 1 | -1): Pt | null {
+export function imagePt(l: Layer, p: Pt, side: 1 | -1): Pt | null {
   switch (l.kind) {
     case 'lin':
       if (p.kind === 'inf') return { kind: 'inf', sign: (p.sign * ratSign(l.a)) as 1 | -1 }
       if (p.kind === 'rat') return ptRat(ratAdd(ratMul(l.a, p.r), l.b))
+      // −ln r = ln(1/r) (Lücke von c/(a − b e^{−x}), M13 Schritt 5a-2a)
+      if (p.kind === 'ln' && isMinusOne(l)) return ptLnOf(ratDiv(ONE, p.r))
       return isOne(l.a) && isZero(l.b) ? p : null
     case 'exp':
       if (p.kind === 'inf') return p.sign > 0 ? PLUS_INF : PT_ZERO
@@ -250,6 +256,7 @@ function preimagePt(l: Layer, v: Pt): Pt | null {
   switch (l.kind) {
     case 'lin':
       if (v.kind === 'inf') return { kind: 'inf', sign: (v.sign * ratSign(l.a)) as 1 | -1 }
+      if (v.kind === 'ln' && isMinusOne(l)) return ptLnOf(ratDiv(ONE, v.r))
       return v.kind === 'rat' ? ptRat(ratDiv(ratSub(v.r, l.b), l.a)) : null
     case 'exp':
       return imagePt({ kind: 'ln' }, v, 1)

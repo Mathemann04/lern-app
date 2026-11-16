@@ -130,3 +130,12 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Stellen mit aussagekräftigen Werten der Ableitung `checkPoints`; passt die Eingabe zu einer falschen Antwort der Frage, deren
   Fehler und Erklärung, `grade.ts` wählt bei gleichem Fehler die Antwort mit dieser Erklärung). Zwischenspeicher für 100 Nummern (Bauen etwa 0,15 s). Tests in `derivatives.test.ts` (nicht in den gemeinsamen von
   `mathExam.test.ts`): Gegenprobe numerisch am Term der Frage und an der angezeigten Funktion, Fallen, Bausteine, Eintippen.
+- Aufgabe 3 `inverseFunction.ts` (M13 Schritt 5a-2a, „Umkehrfunktion“, ohne Parameter; mit Parameter kommt 5a-2b): Familie
+  einmal je Nummer aus `EXAM_FAMILIES` (logisticGap, logistic, recipLn, negLn je doppelt, expDecay, mob, expRecip, mobExp),
+  `buildInverse(rng, 4, family)` aus `analysis/inverseTasks.ts` (nichts mit vorgegebenem Bereich), Ränder aus
+  `analysis/edges.ts` (`edgeSteps`). Teile mit Buchstaben der Reihe nach: Definitionsbereich (`-definition`, nur wenn nicht ℝ),
+  Ränder (`-rand`, `-luecke`), `-monotonie` (Auftrag neutral), `-wertemenge` (nur wenn nicht ℝ), `-aufloesen-k`/`-bruch-…` (½)
+  und `-umkehrfunktion` (`final`, Kästchen `term` mit `name` „Deine Umkehrfunktion“, Tastatur `inverse`, `checkInverseAnswer`
+  mit den falschen Antworten der Frage zuerst), `-bereiche` (`dependsOn` Definitionsbereich und Wertemenge, `expected` =
+  `inverseRangesContent(eigenes W, eigenes D)`). Antworten zu Bereichen tragen `value: { set }` (`setOf`). Fragen der Teile mit
+  einer Frage kurz („Was ist $D_f$?“). Tests in `inverseFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).

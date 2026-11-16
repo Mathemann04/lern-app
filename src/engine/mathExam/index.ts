@@ -1,3 +1,4 @@
+import { FUNCTION_ERROR_RULES } from '../analysis/functionErrorRules.ts'
 import { LIMIT_ERROR_RULES } from '../analysis/limitErrorRules.ts'
 import { ERROR_RULES as DERIVE_ERROR_RULES } from '../derive/errorRules.ts'
 import type { Explanation } from '../explain/texts.ts'
@@ -11,10 +12,12 @@ import { VEC_EXAM_TASK, buildVectorExam } from './vectors.ts'
 import { GEO_EXAM_TASK, buildGeometryExam } from './geometry.ts'
 import { LIMIT_EXAM_TASK, buildLimitExam } from './limit.ts'
 import { DERIV_EXAM_TASK, buildDerivativeExam } from './derivatives.ts'
+import { INVERSE_FN_EXAM_TASK, buildInverseFunctionExam } from './inverseFunction.ts'
 
 // Klausuraufgaben Mathematik MB1 zum Üben (M13, #/klausur/mathe/aufgabe/<N>); die Nummern sind die der Bausteine im
 // Klausur-Überblick (ui/catalog.ts, exam am Fach), ein Test vergleicht beides
 export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask>> = {
+  [INVERSE_FN_EXAM_TASK]: buildInverseFunctionExam,
   [DERIV_EXAM_TASK]: buildDerivativeExam,
   [LIMIT_EXAM_TASK]: buildLimitExam,
   [INV_EXAM_TASK]: buildInverseExam,
@@ -27,12 +30,14 @@ export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask
 
 export const mathExamTask = (task: number, seed: number): ExamTask | null => MATH_EXAM_TASKS[task]?.(seed) ?? null
 
-// Name und „Warum ist das falsch?" eines typischen Fehlers für die Auswertung: Vektoren, Geraden und Matrizen, Grenzwerte
-// und (beim Ableiten von Zähler und Nenner) Fehler aus „Ableiten“. Deren Text hängt an der Stelle; die Antwort trägt ihn
-// selbst (why), hier steht nur der Fehler allgemein.
+// Name und „Warum ist das falsch?" eines typischen Fehlers für die Auswertung: Vektoren, Geraden und Matrizen, Grenzwerte,
+// Funktionen (Umkehrfunktion, Bereiche, Ränder) und (beim Ableiten von Zähler und Nenner) Fehler aus „Ableiten“. Deren Text
+// hängt an der Stelle; die Antwort trägt ihn selbst (why), hier steht nur der Fehler allgemein.
 export function mathErrorInfo(id: string): { name: string; why?: Explanation } | null {
   const limit = LIMIT_ERROR_RULES.find((r) => r.id === id)
   if (limit) return { name: limit.name, why: limit.why }
+  const fkt = FUNCTION_ERROR_RULES.find((r) => r.id === id)
+  if (fkt) return { name: fkt.name, why: fkt.why }
   const derive = DERIVE_ERROR_RULES.find((r) => r.id === id)
   if (derive) return { name: derive.name, why: { detailed: `${derive.name}. So sieht der Fehler allgemein aus: $${derive.wrongFormula}$.`, short: derive.name } }
   try {
