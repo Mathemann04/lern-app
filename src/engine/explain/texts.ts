@@ -1,11 +1,12 @@
 import { type Derivation, PLACEHOLDER, allNodes } from '../derive/derive.ts'
 import { type ImplicitDerivation, type SolveMistake, implicitResult, sortedEquation } from '../derive/implicit.ts'
-import type { WrongAnswer } from '../derive/errorRules.ts'
+import { type WrongAnswer, constantAsVariable, symbolicExponent } from '../derive/errorRules.ts'
 import { RULES, type RuleId } from '../derive/rules.ts'
+import { evaluate } from '../expr/evaluate.ts'
 import { finalForm } from '../expr/finalForm.ts'
 import { equationToLatex, toLatex } from '../expr/print.ts'
 import { substitute } from '../expr/substitute.ts'
-import { type Expr, asRational, fn, ln, mulDot, num, pow } from '../expr/types.ts'
+import { type Expr, E, asRational, fn, ln, mulDot, num, pow, variable } from '../expr/types.ts'
 import { type Rational, ONE, isInteger, ratSign, ratSub } from '../rational.ts'
 import { chain, m, prime, tex } from './format.ts'
 
@@ -20,6 +21,16 @@ const numLatex = (r: Rational) => toLatex(num(r))
 const factorLatex = (r: Rational) => (ratSign(r) < 0 ? `(${numLatex(r)})` : numLatex(r))
 
 export const exponentOf = (node: Derivation) => (node.parts.exponent ? asRational(node.parts.exponent) : null)
+
+// Ungefährer Wert einer festen Zahl wie ln 3 als Formel mit Dezimalkomma: 1{,}10 (Fallen der Klausur, M13 Schritt 4a-2)
+export function approxLatex(c: Expr): string {
+  const v = evaluate(c, {})
+  return v.toFixed(2).replace('.', '{,}')
+}
+
+// „$\ln 3$ sieht aus wie eine Funktion, ist aber eine feste Zahl, etwa $1{,}10$: Es kommt kein $x$ darin vor."
+const trapNumberSentence = (c: Expr, v: string) =>
+  `${m(c)} sieht aus wie eine Funktion, ist aber eine feste Zahl, etwa ${tex(approxLatex(c))}: Es kommt kein $${v}$ darin vor.`
 
 const isMinusOne = (e: Expr) => {
   const c = asRational(e)
@@ -61,6 +72,10 @@ export const BASIC_SENTENCE: Partial<Record<RuleId, string>> = {
 function factorSentence(node: Derivation): string {
   const { factor, rest, divisor } = node.parts
   if (isMinusOne(factor!)) return `Das Minuszeichen vor ${m(rest!)} bleibt beim Ableiten einfach stehen.`
+  // Falle der Klausur: ln 3, π², e^π als Faktor
+  if (!divisor && constantAsVariable(factor!)) {
+    return `${trapNumberSentence(factor!, node.variable)} Als Faktor bleibt sie beim Ableiten einfach stehen (Faktorregel), abgeleitet wird nur ${m(rest!)}.`
+  }
   if (divisor) return `Durch ${m(factor!)} wird nur geteilt. Diese feste Zahl bleibt beim Ableiten stehen (Faktorregel).`
   return `Die Zahl ${m(factor!)} ist ein Faktor: Sie wird mit ${m(rest!)} malgenommen. Nach der Faktorregel bleibt ein solcher Faktor beim Ableiten einfach stehen, abgeleitet wird nur ${m(rest!)}.`
 }
@@ -70,6 +85,7 @@ function describe(node: Derivation): string[] {
   switch (node.rule) {
     case 'constant':
       return [
+        ...(constantAsVariable(node.input) ? [trapNumberSentence(node.input, node.variable)] : []),
         `Eine Zahl ohne $x$ (eine Konstante) ändert sich nicht, wenn sich $x$ ändert. Deshalb ist ihre Ableitung $0$: ${tex(chain(prime(node.input), '0'))}.`,
       ]
     case 'constantFactor':
@@ -85,6 +101,13 @@ function describe(node: Derivation): string[] {
     case 'power': {
       const n = exponentOf(node)
       if (node.input.kind === 'var') return [`Die Ableitung von ${m(node.input)} ist $1$.`]
+      const c = n ? null : symbolicExponent(node)
+      if (c) {
+        // x^e, x^π: Falle der Klausur (M13 Schritt 4a-2)
+        return [
+          `Potenzregel, auch mit dem Exponenten ${m(c)}: Er ist eine feste Zahl, etwa ${tex(approxLatex(c))}. Du holst ihn als Faktor nach vorne und ziehst vom Exponenten $1$ ab: ${tex(chain(prime(node.input), node.result))}.`,
+        ]
+      }
       if (!n) return [`Potenzregel: ${tex(RULES.power.formula)}.`]
       const sentences = [
         `Potenzregel: Du holst den Exponenten (die Hochzahl) ${tex(numLatex(n))} als Faktor nach vorne und ziehst vom Exponenten $1$ ab: ${tex(chain(prime(node.input), powerRuleWithNumbers(node, n), node.result))}.`,
@@ -102,13 +125,20 @@ function describe(node: Derivation): string[] {
     case 'sum':
       // ohne die Formel (u + v)' = u' + v': u steht bei der Kettenregel schon für die innere Funktion
       return ['Summenregel: Du leitest jeden Summanden einzeln ab.', ...node.children.flatMap(describe)]
+    case 'tan': {
+      // gleichwertig 1 + tan² (so steht es in den Lösungen der Klausuren, M13 Schritt 4a-2)
+      const v = node.variable
+      return [
+        `${BASIC_SENTENCE.tan} ${tex(chain(prime(node.input), node.result))}.`,
+        `Gleichwertig ist ${tex(`1 + \\tan^2 ${v}`)}, denn ${tex(`\\frac{1}{\\cos^2 ${v}} = \\frac{\\cos^2 ${v} + \\sin^2 ${v}}{\\cos^2 ${v}} = 1 + \\tan^2 ${v}`)}.`,
+      ]
+    }
     case 'exp':
     case 'ln':
     case 'sin':
     case 'cos':
     case 'expBase':
     case 'logBase':
-    case 'tan':
     case 'arctan':
     case 'arcsin':
     case 'arccos':
@@ -200,6 +230,8 @@ export function keepFactorNote(factors: readonly Derivation[]): string {
     .map(({ parts }) => {
       if (isMinusOne(parts.factor!)) return 'Das Minuszeichen davor bleibt stehen.'
       if (parts.divisor) return `Der Teiler ${m(parts.factor!)} bleibt stehen.`
+      // Falle der Klausur: ln 3, π² sehen aus wie Funktionen (M13 Schritt 4a-2)
+      if (constantAsVariable(parts.factor!)) return `Der Faktor ${m(parts.factor!)} davor ist eine feste Zahl, etwa ${tex(approxLatex(parts.factor!))}, und bleibt stehen.`
       return `Der Faktor ${m(parts.factor!)} davor bleibt stehen.`
     })
     .join(' ')
@@ -233,7 +265,9 @@ export function explainAssembly(root: Derivation, factors: readonly Derivation[]
 // --- Tipps (vor dem Antworten) ---
 
 export function hintFor(node: Derivation): string {
-  if (node.rule === 'constant') return 'Ändert sich eine Zahl ohne $x$, wenn sich $x$ ändert?'
+  if (node.rule === 'constant') {
+    return constantAsVariable(node.input) ? `Kommt in ${m(node.input)} ein $${node.variable}$ vor?` : 'Ändert sich eine Zahl ohne $x$, wenn sich $x$ ändert?'
+  }
   const core = withoutFactors(node)
   const factor = core === node ? '' : isMinusOne(node.parts.factor!) ? ' Das Minuszeichen davor bleibt einfach stehen.' : ' Ein Faktor davor bleibt einfach stehen.'
   switch (core.rule) {
@@ -241,9 +275,12 @@ export function hintFor(node: Derivation): string {
       return core.input.kind === 'root'
         ? 'Schreibe die Wurzel zuerst als Potenz: $\\sqrt[n]{x^m} = x^{\\frac{m}{n}}$. Dann hilft die Potenzregel.'
         : 'Schreibe den Bruch zuerst als Potenz: $\\frac{1}{x^n} = x^{-n}$. Dann hilft die Potenzregel.'
-    case 'power':
+    case 'power': {
       if (core.input.kind === 'var') return `Schreibe $${core.variable}$ als $${core.variable}^1$ und nutze die Potenzregel.${factor}`
+      const c = exponentOf(core) ? null : symbolicExponent(core)
+      if (c) return `Potenzregel: ${tex(RULES.power.formula)}. Der Exponent ${m(c)} ist nur eine feste Zahl.${factor}`
       return `Potenzregel: ${tex(RULES.power.formula)}.${factor}`
+    }
     case 'exp':
       return `Die e-Funktion hat beim Ableiten eine besondere Eigenschaft.${factor}`
     case 'ln':
@@ -594,10 +631,14 @@ const ERROR_TEXTS: Record<string, (c: ErrorContext) => Explanation> = {
       short: `$1$ ganz abziehen: ${step}.`,
     }
   },
-  'power-exponent-not-multiplied': ({ n, rightIs }) => ({
-    detailed: `Du hast nur $1$ vom Exponenten abgezogen. Bei der Potenzregel kommt der Exponent ${tex(numLatex(n!))} vorher als Faktor nach vorne.${rightIs}`,
-    short: `Exponent ${tex(numLatex(n!))} als Faktor vergessen.`,
-  }),
+  'power-exponent-not-multiplied': ({ node, n, rightIs }) => {
+    // seit M13 Schritt 4a-2 auch x^e: der Exponent als Formel
+    const exponent = n ? numLatex(n) : toLatex(node.parts.exponent!)
+    return {
+      detailed: `Du hast nur $1$ vom Exponenten abgezogen. Bei der Potenzregel kommt der Exponent ${tex(exponent)} vorher als Faktor nach vorne.${rightIs}`,
+      short: `Exponent ${tex(exponent)} als Faktor vergessen.`,
+    }
+  },
   'factor-forgotten': ({ node, input }) => {
     const { factor, rest, divisor } = node.parts
     // Regel mit den Termen der Aufgabe, ohne das Ergebnis vorwegzunehmen
@@ -778,6 +819,48 @@ const ERROR_TEXTS: Record<string, (c: ErrorContext) => Explanation> = {
   'implicit-constant-side-kept': ({ input }) => ({
     detailed: `Auch die andere Seite der Gleichung wird abgeleitet. ${m(input)} ist eine feste Zahl, ihre Ableitung ist $0$.`,
     short: `Auch rechts ableiten: ${tex(chain(prime(input), '0'))}.`,
+  }),
+  // --- Fallen wie in der Klausur (M13 Schritt 4a-2)
+  'abl-konstante-abgeleitet': ({ input, node }) => ({
+    detailed: `${trapNumberSentence(input, node.variable)} Eine feste Zahl ändert sich nicht, wenn sich $${node.variable}$ ändert, ihre Ableitung ist immer $0$: $(c)' = 0$. Du hast ${m(input)} abgeleitet, als stünde dort $${node.variable}$.`,
+    short: `${m(input)} ist eine feste Zahl: $(c)' = 0$.`,
+  }),
+  'abl-konstanter-faktor-abgeleitet': ({ node }) => {
+    const c = node.parts.factor!
+    return {
+      detailed: `${trapNumberSentence(c, node.variable)} Als Faktor bleibt sie beim Ableiten einfach stehen (Faktorregel): ${tex(RULES.constantFactor.formula)}. Du hast die Produktregel genommen und ${m(c)} dabei wie $${node.variable}$ abgeleitet. Mit der Produktregel ginge es auch, aber dann ist ${tex(`\\left(${toLatex(c)}\\right)' = 0`)}.`,
+      short: `${m(c)} ist eine feste Zahl: ${tex(RULES.constantFactor.formula)}.`,
+    }
+  },
+  'abl-potenz-wie-exponentialfunktion': ({ node }) => {
+    const c = node.parts.exponent!
+    return {
+      detailed: `Bei ${m(node.input)} steht $${node.variable}$ unten in der Basis, oben steht die feste Zahl ${m(c)}. Das ist eine Potenz, keine Exponentialfunktion: Es gilt die Potenzregel ${tex(RULES.power.formula)}, auch für einen Exponenten wie ${m(c)}. Die Regel ${tex(RULES.expBase.formula)} gilt nur, wenn $x$ oben im Exponenten steht.`,
+      short: `Potenz, keine Exponentialfunktion: ${tex(RULES.power.formula)}.`,
+    }
+  },
+  'abl-x-hoch-e-wie-e-funktion': ({ node }) => ({
+    detailed: `${m(node.input)} ist nicht die e-Funktion: Hier steht $${node.variable}$ unten in der Basis, oben die feste Zahl $e$, etwa ${tex(approxLatex(E))}. Unverändert bleibt beim Ableiten nur $e^x$. Für ${m(node.input)} gilt die Potenzregel ${tex(RULES.power.formula)}.`,
+    short: `Potenz, nicht $e^x$: ${tex(RULES.power.formula)}.`,
+  }),
+  'abl-quadrat-im-argument': ({ node }) => {
+    const { input } = node
+    if (input.kind !== 'fn' || input.arg.kind !== 'pow') throw new Error('abl-quadrat-im-argument erwartet z. B. sin(x²)')
+    const v = variable(node.variable)
+    const other = pow(fn(input.name, v), input.arg.exp)
+    const meant = `\\left(${toLatex(fn(input.name, v))}\\right)^{${toLatex(input.arg.exp)}}`
+    return {
+      detailed: `Achtung, Schreibweise: Bei ${m(input)} steckt ${m(input.arg)} in der Funktion. Das ist etwas anderes als ${tex(`${toLatex(other)} = ${meant}`)}, wo die Funktion selbst die Potenz hat. Hier brauchst du die Kettenregel mit der inneren Funktion ${m(input.arg)}: ${CHAIN_RULE}.`,
+      short: `Bei ${m(input)} steckt ${m(input.arg)} innen: Kettenregel.`,
+    }
+  },
+  'abl-tan-wie-tanh': () => ({
+    detailed: "Beim Tangens steht ein Plus: $(\\tan x)' = \\frac{1}{\\cos^2 x} = 1 + \\tan^2 x$. Das Minus gehört zum Tangens hyperbolicus: $(\\tanh x)' = 1 - \\tanh^2 x$.",
+    short: "Plus: $(\\tan x)' = 1 + \\tan^2 x$.",
+  }),
+  'abl-tan-klammer': ({ node }) => ({
+    detailed: `Mit $(\\tan u)' = 1 + \\tan^2 u$ wird die ganze Summe $1 + \\tan^2 u$ mit der inneren Ableitung malgenommen, nicht nur $\\tan^2 u$: ${tex("\\bigl(\\tan(g(x))\\bigr)' = \\bigl(1 + \\tan^2(g(x))\\bigr) \\cdot g'(x)")}. Die Klammer darf nicht fehlen. Innen steckt hier ${m(node.parts.inner!)}.`,
+    short: `Klammer: ${tex("\\bigl(1 + \\tan^2 u\\bigr) \\cdot u'")}.`,
   }),
   'notation-power-on-name': ({ input }) => {
     // \sin^2 x bedeutet (\sin x)^2: außen die Potenz, innen der Sinus

@@ -453,6 +453,19 @@ ausprobieren".
 | implizit | $x$ wie eine feste Zahl behandelt (Produktregel bei $xy$ vergessen) | $(x \cdot y)' = x \cdot y'$ |
 | implizit | Zahl auf der anderen Seite nicht abgeleitet | $(25)' = 25$ |
 
+Fallen wie in der Klausur (M13 Schritt 4a-2, Vorsilbe `abl-`; dazu gelten „Exponent nicht verringert“ und „Exponent nicht als
+Faktor nach vorne geholt“ jetzt auch für $x^e$ und $x^\pi$: $(x^e)' = e x^e$ bzw. $x^{e-1}$):
+
+| Regel | Typischer Fehler | Beispiel (falsch) |
+| --- | --- | --- |
+| Konstante | Konstante wie $x$ abgeleitet | $(\ln 3)' = \frac{1}{3}$, $(\pi^2)' = 2\pi$ |
+| Faktor | konstanten Faktor wie $x$ abgeleitet (Produktregel) | $(\pi^2 \sin x)' = 2\pi \sin x + \pi^2 \cos x$ |
+| Potenz | $x^e$ wie eine Exponentialfunktion abgeleitet | $(x^e)' = x^e \ln x$ |
+| Potenz | $x^e$ wie die e-Funktion behandelt | $(x^e)' = x^e$ |
+| Schreibweise | $\sin(x^2)$ als $\sin^2 x$ gelesen | $\bigl(\sin(x^2)\bigr)' = 2\sin x \cos x$ |
+| $\tan$ | Vorzeichen wie beim $\tanh$ | $(\tan x)' = 1 - \tan^2 x$ |
+| $\tan$ | Klammer um $1 + \tan^2$ vergessen | $\bigl(\tan(3x)\bigr)' = 1 + \tan^2(3x) \cdot 3$ |
+
 ## Beispiel: So sieht eine geführte Aufgabe aus
 
 Aufgabe: $f(x) = x^2 e^x$

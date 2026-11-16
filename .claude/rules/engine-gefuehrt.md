@@ -92,3 +92,11 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     `rootNegative` als „Wie geht es weiter?“ mit „Keine Lösung“, „Beide Seiten quadrieren“ (`eq-root-negative-squared`) und
     „Das Minus weglassen“; am Ende steht das Ergebnis bzw. $\mathbb{L} = \{\,\}$ unter „Bisher“; Lernkarte
     `rearrange-number-equation`
+  - Ableiten seit M13 Schritt 4a-2, bessere falsche Antworten: `typicality` (3 sehr typisch inkl. aller `abl-` außer
+    `abl-tan-wie-tanh`, 1 selten `RARE`, sonst 2), `atThisPlace` (Fehler an linearen Teilen, `isHandwork`, nur wenn der Schritt
+    selbst linear ist), `pickWrong(…, weighted)`: erst verschiedene typische (Gewicht ≥ 2, die mit 3 zuerst), dann derselbe
+    typische Fehler an anderer Stelle, dann seltene; gleiche Zufallszüge wie vorher. Konstanter Summand: $0$, stehen gelassen
+    (`explainConstantKept`) und wie $x$ abgeleitet (`constantMistakes`, weil sich die Ableitung $0$ nicht an Stellen vergleichen
+    lässt). Konstanter Faktor wie $\ln 3$ (`isTrapFactor`): in Fragen und Mustern nicht genannt, beim Einsetzen die falsche
+    Antwort $c' \cdot \text{Rest} + c \cdot (\ldots)$ (`FACTOR_ERRORS`). Regelwahl bei einer Summe: erst Regeln, die erst für
+    einen Summanden drankommen (`laterRules`), dann bis drei Regeln, die nirgends vorkommen

@@ -71,7 +71,12 @@ test('Tätigkeit „Einheiten und Messwerte“: zwei Bausteine, drei Stufen mit 
   const levels = page.getByRole('radio', { name: /^(Grundlagen|Vertiefung|Klausurniveau):/ })
   await expect(levels).toHaveCount(3)
   for (const i of [0, 1, 2]) await expect(levels.nth(i)).toBeEnabled()
-  await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
+  // Beispiel aus der Auswahl, zufällig gezogen: eine Rechnung mit Formel oder eine Wissensfrage, die nicht immer eine Formel
+  // hat (z. B. „Welche Zehnerpotenz gehört zu welchem Vorsatz?“); vorher wartete der Test auf eine Formel und scheiterte
+  // bei einer solchen Frage
+  const example = page.getByTestId('example')
+  await expect(example).not.toContainText('Wird geladen')
+  await expect(example.locator('.text-pretty')).not.toBeEmpty()
   await expect(page.getByText('kommt bald')).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Einheiten')
   // nur Vorsätze: Knopf zum Üben nennt einen Baustein

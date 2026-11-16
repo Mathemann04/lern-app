@@ -191,3 +191,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `estimate` fehlen im Lösungsweg; Knopf „Ziffern zeigen“ (`FreeTask.digits`, Kasten `data-testid="digits-hint"`, Ziffern
   in Kästchen, zählt nicht als Hilfe). `EntryInput.tsx`: mehrere einzelne Zahlen (nur `number`) stehen in einem Raster,
   Gleichheitszeichen und Kästchen untereinander.
+- Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
+  `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
+  Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).

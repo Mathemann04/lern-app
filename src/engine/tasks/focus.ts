@@ -6,7 +6,7 @@ import type { Equation, Expr } from '../expr/types.ts'
 import { planGuidedTask } from '../guided/plan.ts'
 import type { Rng } from '../random/rng.ts'
 import { type DerivativeTask, generateDerivativeTask } from './derivativeTerms.ts'
-import { type DerivBlock, derivativeMains } from './derivativeRecipes.ts'
+import { type DerivBlock, type DerivTrap, derivativeMains, derivativePlan, derivativeTrap } from './derivativeRecipes.ts'
 import { type Level, MAX_SEED, type TaskRef, blockSeed } from './taskNumber.ts'
 
 // Gezieltes Üben: Aufgaben, in denen ein bestimmter typischer Fehler passieren kann.
@@ -76,16 +76,37 @@ const BLOCK_OF_RULE: Partial<Record<RuleId, DerivBlock>> = {
   dependent: 'implizit',
 }
 
+// Fehler, die nur mit einer Falle der Klausur vorkommen (M13 Schritt 4a-2): nur Nummern mit dieser Falle prüfen. Ob eine
+// Nummer die Falle hat, steht ohne Bauen fest (derivativeTrap); so ist die Suche trotz seltener Fallen schnell.
+const TRAP_OF_ERROR: Partial<Record<string, DerivTrap>> = {
+  'abl-konstante-abgeleitet': 'konstante',
+  'abl-konstanter-faktor-abgeleitet': 'faktor',
+  'abl-potenz-wie-exponentialfunktion': 'x-hoch-e',
+  'abl-x-hoch-e-wie-e-funktion': 'x-hoch-e',
+  'abl-quadrat-im-argument': 'quadrat',
+}
+// So viele Nummern werden bei einer Falle höchstens vorab angesehen (ohne zu bauen)
+const TRAP_LOOKUPS = 6000
+
 // Sucht eine passende Aufgabe, zuerst in der ersten der genannten Stufen
 export function findTaskWithError(errorId: string, levels: readonly Level[], rng: Rng): TaskRef | null {
   const rule = errorRule(errorId).rule
   // implizite Fehler an Regeln wie Produkt oder Konstante gibt es nur beim impliziten Ableiten
   const own = errorId.startsWith('implicit-') ? 'implizit' : BLOCK_OF_RULE[rule]
+  const trap = TRAP_OF_ERROR[errorId]
   for (const level of levels) {
+    if (trap && level < 3) continue
     const mains = own ? [own] : derivativeMains(level)
     let checks = 0
-    for (let i = 0; i < TRIES_PER_LEVEL && checks < CHECKS_PER_LEVEL; i++) {
-      const ref = { level, seed: blockSeed(rng.pick(mains), rng.int(1, MAX_SEED)) }
+    let tries = 0
+    for (let i = 0; i < (trap ? TRAP_LOOKUPS : TRIES_PER_LEVEL) && tries < TRIES_PER_LEVEL && checks < CHECKS_PER_LEVEL; i++) {
+      const [main, s] = [rng.pick(mains), rng.int(1, MAX_SEED)]
+      if (trap) {
+        const entry = derivativePlan(main, level, s)
+        if (!entry || derivativeTrap(entry, main, level, s) !== trap) continue
+      }
+      tries++
+      const ref = { level, seed: blockSeed(main, s) }
       const { task } = generateDerivativeTask(ref)
       const result = checkTask(task, errorId)
       if (result === 'possible' && shownInPlan(ref, errorId)) return ref
