@@ -200,3 +200,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).
 - Seit M13 Schritt 4b-1 die Kästchen-Form `term` (`EntryGroup`, ein ganzer Term, bisher Ableitungen in der Klausuraufgabe 4):
   Name darüber in `FitWidth`, Kästchen über die ganze Breite, Name für Vorlesehilfen „Deine Ableitung“ (`EntryInput.tsx`).
+- Seit M11 Schritt 1b-3 Spielwiesen: `#/spielwiese/<thema>` (`routes.ts`, nur Themen mit `playground` im Katalog, Bereich
+  Start), Seite `ui/mech/PlaygroundPage.tsx` (lädt `App.tsx` erst bei Bedarf), Kachel mit Bild `playground` unter dem Üben auf
+  der Seite der Tätigkeit (`ActivityScreen.tsx`). Einzelheiten in `.claude/rules/mechanik.md`.

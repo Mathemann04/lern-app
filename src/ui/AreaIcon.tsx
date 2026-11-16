@@ -234,6 +234,23 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <rect x="28" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
     </>
   ),
+  // Spielwiese (M11 Schritt 1b-3): derselbe Balken, die Kraft mit einem Doppelpfeil darüber, der sagt: verschieben
+  playground: () => (
+    <>
+      <path d="M8 6.5h20" className="stroke-tone-400" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M5 6.5 10 3v7zM31 6.5 26 3v7z" className="fill-tone-400" />
+      <path d="M18 11v4.5" className="stroke-tone-600" strokeWidth="3" strokeLinecap="round" />
+      <path d="M13 14h10l-5 5.5z" className="fill-tone-600" />
+      <rect x="5" y="20" width="38" height="7" rx="2" className="fill-tone-500" />
+      <rect x="5" y="20" width="38" height="2.5" rx="1.25" className="fill-tone-300" />
+      <path d="M12 27 7 36h10z" className="fill-tone-700" />
+      <path d="M36 27 31.5 33.5h9z" className="fill-tone-700" />
+      <circle cx="33.5" cy="35.2" r="1.7" className="fill-tone-700" />
+      <circle cx="38.5" cy="35.2" r="1.7" className="fill-tone-700" />
+      <rect x="4" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
+      <rect x="28" y="37.5" width="16" height="2.5" rx="1.25" className="fill-tone-300" />
+    </>
+  ),
   // Aufbau der Materie: Kern mit drei Elektronenbahnen (vereinfachtes Bild, wie es Chemiebücher zeigen)
   atom: () => (
     <>

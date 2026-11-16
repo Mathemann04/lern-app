@@ -37,6 +37,8 @@ const MockExamPage = lazy(() => import('./ui/exam/MockExamPage.tsx'))
 const ExamOverviewPage = lazy(() => import('./ui/exam/ExamOverviewPage.tsx'))
 // „Wiederholen" über alle Themen eines Fachs: lädt die Engine des Themas der fälligen Frage
 const ReviewPage = lazy(() => import('./ui/ReviewPage.tsx'))
+// Spielwiese einer Tätigkeit (M11 Schritt 1b-3): eigener Teil mit der Engine der Mechanik
+const PlaygroundPage = lazy(() => import('./ui/mech/PlaygroundPage.tsx'))
 
 export function App() {
   const pwa = usePwa()
@@ -131,6 +133,7 @@ function toneOf(route: Route): Tone | undefined {
     case 'course':
       return courseTone(route.id)
     case 'practice':
+    case 'playground':
       return courseTone(route.course)
     case 'cards': {
       const found = route.folder ? courseOfCards(route.folder) : undefined
@@ -176,6 +179,8 @@ function Page({ route }: { route: Route }) {
       return <ExamOverviewPage key={route.subject} subject={route.subject} />
     case 'review':
       return <ReviewPage key={route.subject} subject={route.subject} />
+    case 'playground':
+      return <PlaygroundPage key={route.course} course={route.course} />
     case 'home':
       return <HomeScreen />
   }

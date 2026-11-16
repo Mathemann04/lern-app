@@ -64,6 +64,8 @@ export type Route =
   // heute fällige Wiederholung über alle Themen eines Fachs (S11): #/wiederholen/chemie wählt die am längsten fällige
   // Frage und leitet zur Aufgabe mit ?wiederholen=chemie weiter; ist nichts fällig, „Für heute ist alles wiederholt"
   | { readonly page: 'review'; readonly subject: string }
+  // Spielwiese einer Tätigkeit (M11 Schritt 1b-3): #/spielwiese/tm-lager; nur Themen mit playground im Katalog
+  | { readonly page: 'playground'; readonly course: string }
 
 // Geführt: #/ueben/brueche/2-4711, frei: #/frei/ableiten/2-4711,
 // gezielt: #/ueben/ableiten/2-4711?fokus=cos-sign, in der Mischung:
@@ -124,6 +126,11 @@ export function parseRoute(fullPath: string): Route {
   if (overview) {
     const subject = examSubjectOf(overview[1])
     return subject ? { page: 'examOverview', subject: subject.id } : { page: 'home' }
+  }
+  const playground = /^\/spielwiese\/([a-z-]+)$/.exec(path)
+  if (playground) {
+    const found = courseById(playground[1])
+    return found && found.course.playground && isCourseAvailable(found.course) ? { page: 'playground', course: found.course.id } : { page: 'home' }
   }
   const review = /^\/wiederholen\/([a-z]+)$/.exec(path)
   if (review) {
@@ -192,6 +199,7 @@ export const examOverviewHref = (subject: string) => `#/klausur/${subject}`
 export const reviewHref = (subject: string) => `#/wiederholen/${subject}`
 export const galleryHref = (course?: string) => (course ? `#/galerie/${course}` : '#/galerie')
 export const courseHref = (id: string) => `#/thema/${id}`
+export const playgroundHref = (course: string) => `#/spielwiese/${course}`
 
 // Ordner der Lernkarten (in explain/cards.ts „topic"); eine Karte: cardHref in cards/cardRoute.ts
 export const cardFolderHref = (topic: string) => `#/karten/${topic}`
@@ -209,6 +217,7 @@ export function sectionOf(route: Route): Section | null {
     case 'mix':
     case 'examOverview':
     case 'review':
+    case 'playground':
       return 'home'
     // Deckblatt der Probeklausur zum Start, die Klausur selbst zu keinem Bereich
     case 'mock':

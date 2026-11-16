@@ -1810,6 +1810,29 @@ Neue Entscheidungen unten anfügen.
     der Hochzahl“ ergibt dieselbe Zahl wie „Faktor falsch herum“).
   - **Bild „drei Skalen“ auch frei**, aber nur, wenn es allein die gegebene Skala zeigt (sonst verriete es ein
     Zwischenergebnis). Tipp im freien Modus: der Tipp des ersten Schritts.
+- 16.11.2026: M11 Schritt 1b-3 (Spielwiese „Last verschieben“, Spur C). Entscheidungen:
+  - **Wo:** eigene Seite `#/spielwiese/tm-lager`, erreichbar über eine Kachel unter dem Üben auf der Seite der Tätigkeit
+    „Lagerkräfte“ (`playground` im Katalog; weitere Spielwiesen anderer Tätigkeiten, etwa am Fachwerk, kommen genauso dazu).
+    Nichts wird gespeichert und nichts zählt als Fortschritt (Vorrang des Nutzers: Funktion und Lerneffekt zuerst).
+  - **Sechs Spielwiesen statt einer:** Einzelkraft, schräge Kraft, Einzelmoment, Streckenlast, Einspannung und „Lager
+    verschieben“ (Wunsch in docs/MECHANIK.md: „Last oder Lager mit dem Finger verschieben“). Jede zeigt eine Einsicht, die in
+    der Klausur trägt: Hebelarm und Kragarm, nur das Festlager nimmt waagrechte Kräfte auf, ein Einzelmoment wirkt überall
+    gleich, es zählt nur die Ersatzkraft, das Einspannmoment wächst mit dem Abstand, ein Lager unter der Last trägt alles.
+  - **Schritte von 0,1 m**, alle Stellungen rechnet die Engine im Voraus (genau, wie die Bilder mit Regler bei den Vektoren).
+    Beim Verschieben des Lagers kommen Brüche wie 12/4,3 vor: dort auf zwei Stellen gerundet und mit „≈“.
+  - **Zwei Bilder untereinander, gleicher Maßstab:** oben das Tragwerk mit Lagern und Maßkette (das bewegliche Teil in der
+    Farbe der Tätigkeit, im Bild ziehen oder antippen), darunter die wirklichen Lagerkräfte maßstäblich in ihrer wirklichen
+    Richtung. Diese Pfeile tragen nur ihren Betrag, keinen Namen: Ein Name am Pfeil heißt in der App „so angenommen“, das
+    Vorzeichen in der Gleichung folgt aus dem Pfeil (docs/MECHANIK.md „Vorzeichen“); ein Pfeil nach unten mit „$F_{Ay}$“ und
+    dem Wert $-1\,\mathrm{kN}$ wäre doppelt verneint (Befund der unabhängigen Prüfung). Namen und Vorzeichen stehen darunter,
+    angesetzt wie in den Aufgaben, mit „nach unten: andersherum als angenommen“ bei einem Minus.
+  - **Regler, „−“ und „+“** (je 0,1 m) für genaues Treffen; beim Ziehen im Bild rasten Lager und Balkenenden ein (eine
+    Stellung daneben zählt noch).
+  - **Aufträge „Probier das“** (zwei bis drei je Spielwiese, mit Erklärung danach): „Schieb … so, dass …“ wird erst abgehakt,
+    wenn die Stellung einen Moment stehen bleibt, sonst hakte schnelles Ziehen über den ganzen Balken alles nebenbei ab;
+    „einmal ganz hinüber“ (Einzelmoment, schräge Kraft) sofort, wenn beide Enden gezeigt waren.
+  - **Nicht in diesem Schritt:** der Verlauf des Biegemoments (kommt mit den Schnittgrößen, Schritt 6) und die Spielwiese am
+    Fachwerk (Schritt 5b).
 - 16.11.2026: M5 Schritt 1b (Werkstoffkunde, Spur D: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“ und Abgleich der
   Kennwerte). Entscheidungen:
   - **Wieder von Hand gestartet:** Die geplante Aufgabe der Spur D ist ausgeschaltet, lief aber um 07:51 Uhr außerhalb ihres

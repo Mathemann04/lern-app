@@ -17,8 +17,12 @@ export type FigureLoad =
   | { readonly kind: 'moment'; readonly x: number; readonly ccw: boolean; readonly label: string }
   | { readonly kind: 'line'; readonly x1: number; readonly x2: number; readonly q1: number; readonly q2: number; readonly label: string }
 
-// Lagerkraft im Freikörperbild: Richtung x, y oder Moment, Name (in positiver Richtung angenommen)
-export type FigureReaction = { readonly x: number; readonly dir: 'x' | 'y' | 'm'; readonly label: string }
+// Lagerkraft im Freikörperbild: Richtung x, y oder Moment, Name (in positiver Richtung angenommen). Mit value (Spielwiese,
+// Schritt 1b-3) steht der Pfeil in seiner wirklichen Richtung und maßstäblich (BeamFigure.forceScale), bei null ohne Pfeil.
+export type FigureReaction = { readonly x: number; readonly dir: 'x' | 'y' | 'm'; readonly label: string; readonly value?: number }
+
+// Ersatzkraft einer Streckenlast (Spielwiese): gestrichelt nach unten, Betrag in kN
+export type FigureResultant = { readonly x: number; readonly force: number; readonly label: string }
 
 // Waagrechter Balken (Stufen 1 bis 3); ab Stufe 4 ein ebenes Tragwerk (planarFigure.ts)
 export type BeamFigure = {
@@ -27,11 +31,19 @@ export type BeamFigure = {
   readonly supports: readonly FigureSupport[]
   readonly loads: readonly FigureLoad[]
   readonly points: readonly { readonly x: number; readonly name: string }[]
-  // Stellen der Maßkette (aufsteigend), Abstände in m
+  // Stellen der Maßkette (aufsteigend), Abstände in m; leer: ohne Maßkette (Freikörperbild der Spielwiese)
   readonly dims: readonly number[]
   readonly reactions?: readonly FigureReaction[]
   // nur im Freikörperbild: typischer Fehler zum Einblenden (Schritt 1b-2b, mistake.ts)
   readonly mistake?: StaticsMistake
+  // Spielwiese (Schritt 1b-3, playground.ts): das Teil zum Verschieben (Nummer in loads bzw. supports), in der Farbe der
+  // Tätigkeit
+  readonly move?: { readonly kind: 'load' | 'support'; readonly index: number }
+  // Spielwiese: Kräfte maßstäblich, Pfeillänge = Betrag (kN) mal forceScale mal die größte Pfeillänge; Momente der Lager
+  // ebenso mit momentScale (kN·m) als Größe des Bogens
+  readonly forceScale?: number
+  readonly momentScale?: number
+  readonly resultants?: readonly FigureResultant[]
 }
 
 const n = ratToNumber
