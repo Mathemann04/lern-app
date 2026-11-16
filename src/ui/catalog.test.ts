@@ -6,6 +6,8 @@ import { toLatex } from '../engine/expr/print.ts'
 import { EMPTY_SOLUTION_LATEX } from '../engine/guided/rearrangePlan.ts'
 import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
+import { physCourseEngine } from '../engine/phys/engine.ts'
+import { ratDiv } from '../engine/rational.ts'
 import {
   ATOMBAU,
   AVAILABLE_COURSES,
@@ -18,6 +20,7 @@ import {
   isAreaAvailable,
   isChemCourse,
   isFreeAt,
+  isPhysCourse,
   isMixAvailable,
   levelCount,
   levelName,
@@ -64,6 +67,20 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
           if (!isFreeAt(course, l.level)) continue
           const freeTask = chem.planGuidedTask({ level: l.level, seed: chem.nextSeed(l.level, undefined, undefined, true) })
           expect(freeTask.steps.some((s) => s.numeric), `${course.id} ${l.level}`).toBe(true)
+        }
+        continue
+      }
+      // Physik frei (M10 Schritt 1a-3): genau die Stufen mit Rechnungen zum Eintippen, dort gilt die Lösung als richtig (in einer
+      // passenden Einheit, wenn man sie antippt); weitere Tests in engine/phys/free.test.ts
+      if (isPhysCourse(course.id)) {
+        const phys = physCourseEngine(course.id)
+        for (const l of course.levels.filter((x) => x.available)) {
+          expect(isFreeAt(course, l.level), `${course.id} ${l.level}`).toBe(course.free && phys.hasFree(l.level))
+          if (!isFreeAt(course, l.level)) continue
+          const free = phys.prepareFree({ level: l.level, seed: phys.nextSeed(l.level, undefined, undefined, true) })
+          const { answer } = free.quantity!
+          const unit = answer.units?.find((u) => u.factor) ?? null
+          expect(free.checkQuantity!(unit ? ratDiv(answer.value, unit.factor!) : answer.value, unit?.id ?? null).kind, `${course.id} ${l.level}`).toBe('correct')
         }
         continue
       }

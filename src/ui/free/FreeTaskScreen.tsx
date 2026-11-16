@@ -20,6 +20,9 @@ import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar 
 import { type ExplanationMode, useExplanationMode } from '../task/explanationMode.ts'
 import { EntryInput } from './EntryInput.tsx'
 import { MathInput } from './MathInput.tsx'
+import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
+import { ThermoScales } from '../phys/ThermoScales.tsx'
+import type { Rational } from '../../engine/rational.ts'
 
 // Freier Modus: das Ergebnis selbst eintippen. Die Engine des Themas (engine) prüft auf
 // Gleichwertigkeit und ob das Ergebnis fertig ist, erkennt typische Fehler und kann den Lösungsweg
@@ -32,10 +35,11 @@ type Props = { course: string; engine: CourseEngine; taskRef: TaskRef; focus?: s
 export default function FreeTaskScreen({ course, engine, taskRef, focus = null, mix = null }: Props) {
   const { level, seed } = taskRef
   const { free, plan } = useMemo(() => {
-    // Den freien Modus gibt es nur für Aufgaben mit Term und Ergebnis (Mathe) oder mit Kästchen (Vektoren)
+    // Den freien Modus gibt es nur für Aufgaben mit Term und Ergebnis (Mathe), mit Kästchen (Vektoren) oder mit einer Größe
+    // als Ergebnis (Physik)
     const plan = engine.planGuidedTask({ level, seed })
     const free = engine.prepareFree({ level, seed })
-    if (!free.entries && !free.drag && !isMathTask(plan)) throw new Error(`Aufgabe ${level}-${seed} hat keinen freien Modus`)
+    if (!free.entries && !free.drag && !free.quantity && !isMathTask(plan)) throw new Error(`Aufgabe ${level}-${seed} hat keinen freien Modus`)
     return { free, plan }
   }, [engine, level, seed])
   const { mode, detail, cycle } = useExplanationMode()
@@ -43,6 +47,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
   // Eingabe in Kästchen: je Teil und Eintrag (in einer Ref, damit Enter im letzten Feld den neuesten Stand prüft)
   const entriesRef = useRef<string[][]>(free.entries?.map((g) => Array.from({ length: g.count }, () => '')) ?? [])
   const [verdict, setVerdict] = useState<FreeVerdict | null>(null)
+  // Zahl der Prüfungen: Bei Größen (Physik) erscheint jede Rückmeldung neu, auch wenn sie gleich lautet
+  const [checks, setChecks] = useState(0)
   // Zieh-Aufgabe (M7 Schritt 2b): Stelle im Bild; bei Aufgaben mit Ergebnis nur zum Ausprobieren
   const firstDrag = plan.steps[0]?.drag
   const [dragAt, setDragAt] = useState<readonly number[]>(() => firstDrag?.start ?? [])
@@ -73,6 +79,17 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       submittedRef.current = value
       result = free.check(value)
     }
+    judged(result)
+  }
+
+  // Größe mit Einheit (Physik, M10 Schritt 1a-3): Zahl über den Ziffernblock, Einheit fest oder angetippt
+  function submitQuantity(value: Rational, unit: string | null) {
+    judged(free.checkQuantity!(value, unit))
+  }
+
+  // Rückmeldung zeigen und für den Fortschritt zählen
+  function judged(result: FreeVerdict) {
+    setChecks((n) => n + 1)
     setVerdict(result)
     const t = tally.current
     if (result.kind === 'correct') {
@@ -124,9 +141,13 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       ) : (
         plan.steps[0]?.drawing && <VectorFigure drawing={plan.steps[0].drawing} />
       )}
+      {/* Bild „drei Skalen“ (Physik, Temperatur): die gefragte Skala mit Fragezeichen bis zur richtigen Antwort */}
+      {free.quantity?.thermo && <ThermoScales figure={free.quantity.thermo} solved={solved} />}
 
       <section className="space-y-3" aria-label="Deine Antwort">
-        {free.drag ? null : free.entries ? (
+        {free.drag ? null : free.quantity ? (
+          <NumberAnswer answer={free.quantity.answer} label={free.quantity.label} disabled={solved} onSubmit={(value, _text, unit) => submitQuantity(value, unit)} />
+        ) : free.entries ? (
           <EntryInput
             groups={free.entries}
             keyboard={free.keyboard}
@@ -158,7 +179,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             />
           </div>
         )}
-        {!solved && (
+        {/* Der Ziffernblock hat seinen eigenen Knopf „Prüfen“ */}
+        {!solved && !free.quantity && (
           <div className="flex gap-3">
             <button
               type="button"
@@ -185,6 +207,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
         {verdict && (
           // Zieh-Aufgabe ohne eindeutiges Ergebnis: die Rechnung mit der eigenen Stelle statt eines Ergebnisses
           <Feedback
+            key={free.quantity ? checks : undefined}
             verdict={verdict}
             resultLatex={free.drag ? '' : (plan.resultLatex ?? '')}
             resultNote={plan.resultNote}

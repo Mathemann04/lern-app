@@ -1557,8 +1557,9 @@ export const SUBJECTS: readonly Subject[] = [
             tone: 'cyan',
             cards: PHYS_EINHEITEN,
             levels: einheitenLevels,
-            free: false,
-            focus: false,
+            // frei (M10 Schritt 1a-3): Ergebnis als Zahl mit Einheit; Rechnungen mit anderem Ergebnis und Wissensfragen geführt
+            free: true,
+            focus: true,
             parts: blockParts(EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS),
             blockCombos: splitCombos(EINHEITEN_PLAYABLE_COMBOS),
           },

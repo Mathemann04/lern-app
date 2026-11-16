@@ -1,11 +1,13 @@
 import { type Page, expect, test } from '@playwright/test'
-import { PHYS_CALCS } from '../src/engine/phys/engine.ts'
+import { PHYS_CALCS, physCourseEngine } from '../src/engine/phys/engine.ts'
+import { formatText } from '../src/engine/quantity/numberDe.ts'
+import { type Rational, parseDecimal, ratDiv, ratMul } from '../src/engine/rational.ts'
 import type { Level } from '../src/engine/tasks/taskNumber.ts'
 
 // Physik 1 (M10 Schritt 1a-1 und 1a-2): Seite des Fachs nach Teilen der Vorlesung (kommende Tätigkeiten blass), Tätigkeit
 // „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“, „Vorsätze und Zehnerpotenzen“, „Einheiten prüfen“ und
 // „Temperatur“ in drei benannten Stufen, Aufgaben geführt mit den Bildern „Einheiten kürzen“ und „drei Skalen“, Lernkarten
-// mit Beispiel
+// mit Beispiel. Schritt 1a-3: frei rechnen (Zahl über den Ziffernblock, Einheit fest oder zum Antippen) und gezielt üben
 
 // erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
 function seedOf(kind: string, level: Level): string {
@@ -71,7 +73,7 @@ test('Fach „Physik 1“: Tätigkeiten nach Teilen der Vorlesung, kommende blas
   expect(errors).toEqual([])
 })
 
-test('Tätigkeit „Einheiten und Messwerte“: vier Bausteine, drei Stufen mit Namen, Beispiel, frei kommt noch', async ({ page }) => {
+test('Tätigkeit „Einheiten und Messwerte“: vier Bausteine, drei Stufen mit Namen, Beispiel, geführt und frei', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/phys-einheiten')
   await expect(page.getByRole('heading', { name: 'Einheiten und Messwerte', level: 1 })).toBeVisible()
@@ -86,7 +88,9 @@ test('Tätigkeit „Einheiten und Messwerte“: vier Bausteine, drei Stufen mit 
   const example = page.getByTestId('example')
   await expect(example).not.toContainText('Wird geladen')
   await expect(example.locator('.text-pretty')).not.toBeEmpty()
-  await expect(page.getByText('kommt bald')).toBeVisible()
+  // frei üben gibt es seit Schritt 1a-3
+  await expect(page.getByText('kommt bald')).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: /^Frei/ })).toBeEnabled()
   await expectCleanPage(page, 'Tätigkeit Einheiten')
   // nur Vorsätze: Knopf zum Üben nennt einen Baustein
   await page.getByRole('button', { name: 'Nur Vorsätze und Zehnerpotenzen', exact: true }).click()
@@ -199,5 +203,145 @@ test('Lernkarte „Einheiten umrechnen“ zeigt ein Beispiel mit gekürzter Kett
   await expect(page.getByRole('heading', { name: /Einheiten umrechnen/ })).toBeVisible()
   await expect(page.getByTestId('unit-chain')).toHaveAttribute('data-struck', 'true')
   await expectCleanPage(page, 'Karte Umrechnen')
+  expect(errors).toEqual([])
+})
+
+// --- Schritt 1a-3: frei rechnen und gezielt üben ---
+
+const engine = physCourseEngine('phys-einheiten')
+
+// Nummer als Aufgabe
+function refOf(kind: string, level: Level) {
+  const seed = Number(seedOf(kind, level).split('-')[1])
+  return { level, seed }
+}
+
+// Zahl als Tastenfolge, gerundet auf drei gültige Ziffern: „4,32 · 10⁴“ → 4 , 3 2 ·10ⁿ 4
+function keysOf(value: Rational): string[] {
+  const sup: Record<string, string> = { '⁻': '-', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' }
+  const [mantissa, power] = formatText(value).split(' · 10')
+  const keys: string[] = []
+  for (const c of mantissa) keys.push(c === ',' ? 'Komma' : c === '-' ? 'Minus' : c)
+  if (power) {
+    keys.push('mal zehn hoch')
+    for (const c of [...power].map((s) => sup[s])) keys.push(c === '-' ? 'Minus' : c)
+  }
+  return keys
+}
+
+const pad = (page: Page) => page.getByRole('group', { name: 'Zahl eingeben' })
+
+async function typeNumber(page: Page, value: Rational) {
+  for (let i = 0; i < 16; i++) await pad(page).getByRole('button', { name: 'Löschen' }).click()
+  for (const key of keysOf(value)) await pad(page).getByRole('button', { name: key, exact: true }).click()
+}
+
+const check = (page: Page) => pad(page).getByRole('button', { name: 'Prüfen' }).click()
+
+test('Frei rechnen mit fester Einheit: typischer Fehler, „fast“, richtig, dann der Lösungsweg', async ({ page }) => {
+  const errors = collectErrors(page)
+  const ref = refOf('umrechnen', 1)
+  const answer = engine.prepareFree(ref).quantity!.answer
+  await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
+  await expect(pad(page)).toBeVisible()
+  await expect(page.getByText('Tippe das Ergebnis ein.')).toBeVisible()
+  // die Einheit nennt die Aufgabe: keine Knöpfe dafür, keine Auswahl-Antworten
+  await expect(page.getByRole('group', { name: 'Einheit' })).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Antworten' })).toHaveCount(0)
+  await expectCleanPage(page, 'frei Umrechnen')
+
+  await typeNumber(page, answer.wrongs[0].value)
+  await check(page)
+  await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Typischer Fehler:/)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByRole('button', { name: 'Warum ist das falsch?' })).toHaveCount(0)
+
+  await typeNumber(page, ratMul(answer.value, parseDecimal('1,02')!))
+  await check(page)
+  await expect(page.getByText('Fast: Prüfe deine Rundung.')).toBeVisible()
+
+  await typeNumber(page, answer.value)
+  await check(page)
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(pad(page).getByRole('button', { name: 'Prüfen' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Lösungsweg ansehen' }).click()
+  await expect(page.getByRole('region', { name: 'Lösungsweg' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Nächste Aufgabe' })).toHaveAttribute('href', /#\/frei\/phys-einheiten\/1/)
+  await expectCleanPage(page, 'frei Umrechnen gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Frei mit Einheit zum Antippen: erst Zahl und Einheit, andere Größe genannt, Einheit mit Vorsatz zählt', async ({ page }) => {
+  const errors = collectErrors(page)
+  const ref = refOf('vorsatz-formel', 3)
+  const answer = engine.prepareFree(ref).quantity!.answer
+  const units = answer.units!
+  const other = units.find((u) => !u.factor)!
+  const prefixed = units.find((u) => u.factor && u.latex !== answer.unit)!
+  await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
+  await expect(page.getByText('Tippe das Ergebnis ein und wähle die Einheit.')).toBeVisible()
+  const unitButtons = page.getByRole('group', { name: 'Einheit' }).getByRole('button')
+  await expect(unitButtons).toHaveCount(units.length)
+  await expectCleanPage(page, 'frei mit Einheit')
+
+  // ohne Einheit lässt sich nicht prüfen
+  await typeNumber(page, ratDiv(answer.value, prefixed.factor!))
+  await expect(page.getByTestId('read-as')).toContainText('die Einheit fehlt noch')
+  await expect(pad(page).getByRole('button', { name: 'Prüfen' })).toBeDisabled()
+
+  // Einheit einer anderen Größe: ausdrücklich genannt
+  await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: other.words, exact: true }).click()
+  await check(page)
+  await expect(page.getByText('Falsche Einheit.')).toBeVisible()
+  await expect(page.getByText(/^Gesucht ist/)).toBeVisible()
+
+  // dieselbe Zahl mit der passenden Einheit mit Vorsatz
+  const button = page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: prefixed.words, exact: true })
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await check(page)
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('number-field')).toBeVisible()
+  await expectCleanPage(page, 'frei mit Einheit gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Temperatur frei: Bild „drei Skalen“ mit Fragezeichen, nach der richtigen Antwort der Wert', async ({ page }) => {
+  const errors = collectErrors(page)
+  const ref = refOf('temp-kelvin', 1)
+  const answer = engine.prepareFree(ref).quantity!.answer
+  await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
+  const figure = page.getByTestId('thermo-scales')
+  await expect(figure).toHaveAttribute('data-solved', 'false')
+  await expect(figure.locator('[data-label="?"]')).toHaveCount(1)
+  await typeNumber(page, answer.value)
+  await check(page)
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(figure).toHaveAttribute('data-solved', 'true')
+  await expect(figure.locator('[data-label="?"]')).toHaveCount(0)
+  await expectCleanPage(page, 'frei Temperatur')
+  expect(errors).toEqual([])
+})
+
+test('Frei: Aufgaben ohne Zahl als Ergebnis (Einheit einer Formel) gehen geführt', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto(`./#/frei/phys-einheiten/${seedOf('einheit-formel', 2)}`)
+  await expect(answers(page).first()).toBeVisible()
+  await expect(pad(page)).toHaveCount(0)
+  await solveWholeTask(page)
+  expect(errors).toEqual([])
+})
+
+test('Gezielt üben von der Lernkarte aus: Aufgabe mit diesem Fehler, Hinweis oben', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-umrechnen')
+  const link = page.getByRole('link', { name: 'Gezielt üben' }).first()
+  await expect(link).toBeVisible()
+  await link.click()
+  await expect(page).toHaveURL(/#\/ueben\/phys-einheiten\/\d-\d+\?fokus=phys-/)
+  await expect(page.getByText(/^Gezielt üben:/)).toBeVisible()
+  await expect(page.locator('#question')).toBeVisible()
+  await expectCleanPage(page, 'gezielt üben')
   expect(errors).toEqual([])
 })

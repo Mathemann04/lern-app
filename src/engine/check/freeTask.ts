@@ -1,5 +1,8 @@
 import type { Explanation } from '../explain/texts.ts'
 import type { DragStep } from '../linalg/drag.ts'
+import type { ThermoFigure } from '../phys/thermo.ts'
+import type { NumericAnswer } from '../quantity/judge.ts'
+import type { Rational } from '../rational.ts'
 
 // Freier Modus, für alle Themen gleich: Die Engine eines Themas bereitet eine Aufgabe vor und
 // prüft jede Eingabe; die Oberfläche (ui/free/) kennt nur diese Typen. Texte mit $…$-Formeln.
@@ -69,6 +72,12 @@ export type FreeTask = {
   // Ziffern-Tipp (M11 Schritt 1b-2a): je gesuchter Größe die Ziffern des Ergebnisses ohne Komma, Einheit und führende
   // Nullen, dazu das Vorzeichen, wie die „Lösungsstellen“ der Übungsblätter; label ist LaTeX, z. B. F_{Ax}
   readonly digits?: readonly { readonly label: string; readonly negative: boolean; readonly digits: string }[]
+  // Größe mit Einheit (Physik, M10 Schritt 1a-3): Zahl über den Ziffernblock (ui/numeric/NumberAnswer.tsx), Einheit fest oder
+  // zum Antippen (answer.units); label (LaTeX) steht vor der Zahl, z. B. „f =“, leer ohne. thermo: Bild „drei Skalen“ unter der
+  // Aufgabe (nur, wenn es keinen Zwischenschritt verrät). checkQuantity prüft Zahl und gewählte Einheit (null: feste Einheit).
+  // keyboard und check sind dann ohne Bedeutung.
+  readonly quantity?: { readonly label: string; readonly answer: NumericAnswer; readonly thermo?: ThermoFigure }
+  checkQuantity?(value: Rational, unit: string | null): FreeVerdict
 }
 
 // Eingabe des Knopfs „Keine Lösung" (leere Menge)

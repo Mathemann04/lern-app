@@ -30,6 +30,12 @@ describe('Üben', () => {
     // Umstellen (M3, Schritt 9): Fehler beim Betrag gibt es nur in Stufe 5
     expect(await newTaskHref('umstellen', 'guided', 2, 'eq-abs-root')).toMatch(/^#\/ueben\/umstellen\/5-\d+\?fokus=eq-abs-root$/)
     expect(knownFocus('umstellen', 'eq-sign-not-flipped')).toBe('eq-sign-not-flipped')
+    // Physik (M10 Schritt 1a-3): Rechenfehler und Denkfehler; „Mit 273 statt 273,15“ gibt es nur bei Temperaturen
+    expect(knownFocus('phys-einheiten', 'phys-temp-273')).toBe('phys-temp-273')
+    expect(knownFocus('phys-einheiten', 'cos-sign')).toBeNull()
+    expect(await newTaskHref('phys-einheiten', 'free', 1, 'phys-temp-273')).toMatch(/^#\/frei\/phys-einheiten\/[1-3]-\d+\?fokus=phys-temp-273$/)
+    // Denkfehler: eine Wissensfrage (Nummer ab 500000)
+    expect(await newTaskHref('phys-einheiten', 'guided', 2, 'phys-mis-faktor-egal')).toMatch(/^#\/ueben\/phys-einheiten\/[1-3]-5\d{5}\?fokus=phys-mis-faktor-egal$/)
   })
 })
 

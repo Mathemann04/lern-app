@@ -106,8 +106,11 @@ function ResolvedPractice({ course, mode, taskRef, focus, mix, review }: Resolve
   }, [wrongLevel, course, actual, taskRef.seed, mode, focus, mix, review])
   if (actual === null) return <MissingTask course={course} level={taskRef.level} mode={mode} mix={mix} review={review} />
   if (wrongLevel) return null
-  // Chemie frei (S8b), später Physik: derselbe Bildschirm wie geführt, Zahlen werden eingetippt
-  if (mode === 'free' && isQuizCourse(course)) return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
+  // Chemie frei (S8b): derselbe Bildschirm wie geführt, Zahlen werden eingetippt. Physik (M10 Schritt 1a-3): Rechnungen mit
+  // Zahl als Ergebnis im Bildschirm des freien Modus (Ergebnis mit Einheit eintippen, Lösungsweg aufdecken), alles andere wie
+  // in Chemie
+  if (mode === 'free' && isQuizCourse(course) && !engine.hasFreeTask?.(taskRef))
+    return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
   if (mode === 'free') {
     return (
       <Suspense fallback={<p className="text-zinc-500">Mathe-Tastatur wird geladen …</p>}>

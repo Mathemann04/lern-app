@@ -32,6 +32,9 @@ export type CourseEngine = {
   exampleFigure?(ref: TaskRef): StaticsFigure
   // Beispiel als Text mit Formeln (Physik, M10: Situation und Aufgabe); hat Vorrang vor beiden
   exampleText?(ref: TaskRef): string
+  // Physik (M10 Schritt 1a-3): Gibt es die Aufgabe im freien Modus (Bildschirm des freien Modus mit prepareFree)? Sonst geht
+  // sie auch im freien Modus wie in Chemie im geführten Bildschirm
+  hasFreeTask?(ref: TaskRef): boolean
 }
 
 const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
