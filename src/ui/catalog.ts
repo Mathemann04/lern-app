@@ -1007,19 +1007,19 @@ const einheitenLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz',
+    title: 'ein Faktor zum Kürzen, ein Vorsatz als Zehnerpotenz, Einheit einer einfachen Formel, Kelvin und Fahrenheit',
     examples: [String.raw`72\,\mathrm{km/h} = \;?\;\mathrm{m/s}`, String.raw`4{,}7\,\mathrm{\mu s} = \;?\;\mathrm{s}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln',
+    title: 'Flächen, Volumen, Drehzahl und Dichte, Vorsatz wechseln, Einheiten einsetzen, Fahrenheit, Temperaturänderungen',
     examples: [String.raw`2{,}5\,\mathrm{cm^2} = \;?\;\mathrm{m^2}`, String.raw`1400\,\mathrm{U/min} = \;?\;\mathrm{rad/s}`],
   },
   {
     level: 3,
     available: true,
-    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln einsetzen',
+    title: 'quadrierte Zeit, alle Faktoren selbst, Vorsätze in Formeln, welche Formel kann stimmen?, Fahrenheit und Kelvin',
     examples: [String.raw`19\,440\,\mathrm{km/h^2} = \;?\;\mathrm{m/s^2}`, String.raw`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}}`],
   },
 ]
@@ -1552,7 +1552,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_EINHEITEN,
             title: 'Einheiten und Messwerte',
-            description: 'Einheiten umrechnen, Vorsätze und Zehnerpotenzen; bald auch Temperatur und Messwerte',
+            description: 'Einheiten umrechnen, Vorsätze, Einheiten prüfen, Temperatur; bald auch Messwerte',
             icon: 'units',
             tone: 'cyan',
             cards: PHYS_EINHEITEN,

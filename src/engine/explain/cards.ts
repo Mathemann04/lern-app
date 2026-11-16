@@ -88,7 +88,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
-  { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen' },
+  { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },

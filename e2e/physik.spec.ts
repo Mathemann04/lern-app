@@ -1,8 +1,17 @@
 import { type Page, expect, test } from '@playwright/test'
+import { PHYS_CALCS } from '../src/engine/phys/engine.ts'
+import type { Level } from '../src/engine/tasks/taskNumber.ts'
 
-// Physik 1 (M10 Schritt 1a-1): Seite des Fachs nach Teilen der Vorlesung (kommende Tätigkeiten blass), Tätigkeit
-// „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“ und „Vorsätze und Zehnerpotenzen“ in drei benannten
-// Stufen, Aufgaben geführt mit dem Bild „Einheiten kürzen“, Lernkarte mit Beispiel
+// Physik 1 (M10 Schritt 1a-1 und 1a-2): Seite des Fachs nach Teilen der Vorlesung (kommende Tätigkeiten blass), Tätigkeit
+// „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“, „Vorsätze und Zehnerpotenzen“, „Einheiten prüfen“ und
+// „Temperatur“ in drei benannten Stufen, Aufgaben geführt mit den Bildern „Einheiten kürzen“ und „drei Skalen“, Lernkarten
+// mit Beispiel
+
+// erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
+function seedOf(kind: string, level: Level): string {
+  for (let seed = 10001; seed < 12000; seed++) if (PHYS_CALCS.generatorOf('phys-einheiten', { level, seed })?.kind === kind) return `${level}-${seed}`
+  throw new Error(`Keine Aufgabe ${kind} in Stufe ${level}`)
+}
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -62,11 +71,11 @@ test('Fach „Physik 1“: Tätigkeiten nach Teilen der Vorlesung, kommende blas
   expect(errors).toEqual([])
 })
 
-test('Tätigkeit „Einheiten und Messwerte“: zwei Bausteine, drei Stufen mit Namen, Beispiel, frei kommt noch', async ({ page }) => {
+test('Tätigkeit „Einheiten und Messwerte“: vier Bausteine, drei Stufen mit Namen, Beispiel, frei kommt noch', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/phys-einheiten')
   await expect(page.getByRole('heading', { name: 'Einheiten und Messwerte', level: 1 })).toBeVisible()
-  for (const name of ['Einheiten umrechnen', 'Vorsätze und Zehnerpotenzen']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Einheiten umrechnen', 'Vorsätze und Zehnerpotenzen', 'Einheiten prüfen', 'Temperatur']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expect(page.getByText('Wie schwer?')).toBeVisible()
   const levels = page.getByRole('radio', { name: /^(Grundlagen|Vertiefung|Klausurniveau):/ })
   await expect(levels).toHaveCount(3)
@@ -129,6 +138,58 @@ test('Aufgaben aller drei Stufen lassen sich lösen (Umrechnen und Vorsätze)', 
       await expectCleanPage(page, `${level}-${seed} fertig`)
     }
   }
+  expect(errors).toEqual([])
+})
+
+test('Temperatur: Bild „drei Skalen“ mit Fragezeichen auf der gefragten Skala, nach der Antwort der Wert', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('temp-kelvin', 1)}`)
+  const figure = page.getByTestId('thermo-scales')
+  await expect(figure).toBeVisible()
+  await expect(figure).toHaveAttribute('data-solved', 'false')
+  await expect(figure.locator('[data-label="?"]')).toHaveCount(1)
+  await expectCleanPage(page, 'Temperatur')
+  const count = await answers(page).count()
+  for (let i = 0; i < count; i++) {
+    await answers(page).nth(i).click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await correctFeedback(page).isVisible()) break
+  }
+  await expect(figure).toHaveAttribute('data-solved', 'true')
+  await expect(figure.locator('[data-label="?"]')).toHaveCount(0)
+  // Klausurniveau: Fahrenheit und Kelvin über Celsius, drei Schritte; nach dem Ansatz bleibt das Fragezeichen
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('temp-kette', 3)}`)
+  await expect(page.getByTestId('thermo-scales')).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Temperatur Klausurniveau')
+  expect(errors).toEqual([])
+})
+
+test('Einheiten prüfen: Einheit einer Formel und „Welche Formel kann stimmen?“ lassen sich lösen', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  for (const [kind, level] of [
+    ['einheit-formel', 2],
+    ['einheit-basis', 3],
+    ['formel-pruefen', 3],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, kind)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `${kind} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Temperatur“ zeigt die drei Skalen mit allen Werten', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-temperatur')
+  await expect(page.getByRole('heading', { name: /Kelvin und Grad Celsius/ })).toBeVisible()
+  const figure = page.getByTestId('thermo-scales').first()
+  await expect(figure).toBeVisible()
+  await expect(figure.locator('[data-label="?"]')).toHaveCount(0)
+  await expectCleanPage(page, 'Karte Temperatur')
   expect(errors).toEqual([])
 })
 

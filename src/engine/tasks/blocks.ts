@@ -198,18 +198,20 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
 }
 
-// Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a „Einheiten umrechnen“ und „Vorsätze“; „Einheiten
-// prüfen“, „Temperatur“ und die Bausteine zum Messen folgen. Jede Aufgabe gehört zu genau einem Baustein, Nummern wie in
-// Chemie (ohne Baustein in der Nummer, engine/quiz/numbers.ts).
+// Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2
+// „Einheiten prüfen“ und „Temperatur“; die Bausteine zum Messen folgen. Jede Aufgabe gehört zu genau einem Baustein, Nummern
+// wie in Chemie (ohne Baustein in der Nummer, engine/quiz/numbers.ts).
 export const EINHEITEN_BLOCKS: readonly Block[] = [
   { id: 'umrechnen', title: 'Einheiten umrechnen', note: 'km/h, Zeit, Flächen, Volumen, Drehzahl, Dichte, alte Einheiten', group: 'phys-einheiten' },
   { id: 'vorsaetze', title: 'Vorsätze und Zehnerpotenzen', note: 'Kilo bis Piko, Vorsatz wechseln, in Formeln einsetzen', group: 'phys-einheiten' },
+  { id: 'pruefen', title: 'Einheiten prüfen', note: 'SI-Basiseinheiten, Einheit einer Formel, welche Formel kann stimmen?', group: 'phys-einheiten' },
+  { id: 'temperatur', title: 'Temperatur', note: 'Kelvin, Celsius, Fahrenheit, Temperaturänderungen', group: 'phys-einheiten' },
 ]
 
 export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umrechnen', 'vorsaetze'],
-  2: ['umrechnen', 'vorsaetze'],
-  3: ['umrechnen', 'vorsaetze'],
+  1: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur'],
+  2: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur'],
+  3: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur'],
   4: [],
   5: [],
 }
