@@ -130,6 +130,79 @@ test('falsche Gleichung zeigt „Warum ist das falsch?“ mit eigenem Text', asy
   expect(errors).toEqual([])
 })
 
+// Freier Modus (Schritt 1b-2a): alle Lagerkräfte eintippen, typischer Fehler mit Folgefehler, Ziffern-Tipp, Lösungsweg
+
+async function typeInto(page: Page, label: string, text: string) {
+  const field = page.locator(`math-field[data-ready][aria-label="${label}"]`)
+  // Fokus notfalls erneut setzen (wie in vectors.spec.ts: bei GitHub ging er unter Last manchmal verloren)
+  await expect(async () => {
+    await field.focus()
+    await expect(field).toBeFocused({ timeout: 1000 })
+  }).toPass({ timeout: 10_000 })
+  await page.keyboard.press('Control+A')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.type(text)
+}
+
+test('Lagerkräfte frei, Stufe 2: typischer Fehler mit Folgefehler, Ziffern-Tipp, dann richtig mit Freikörperbild', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // F_B = 7, F_Ay = 1, F_Ax = 0; Drehsinn vergessen gäbe F_B = 31/3
+  await page.goto('./#/frei/tm-lager/streckenlast.2-22')
+  await expect(page.getByTestId('statics')).toHaveCount(1)
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(3)
+  await expectCleanPage(page, 'frei Stufe 2')
+  await typeInto(page, 'Dein Ergebnis von Teil 1', '10,33')
+  // mit dem falschen F_B richtig weitergerechnet: 1 − (10,33 − 7)
+  await typeInto(page, 'Dein Ergebnis von Teil 2', '-2,33')
+  await typeInto(page, 'Dein Ergebnis von Teil 3', '0')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Drehsinn vergessen.')).toBeVisible()
+  await expect(page.getByText(/richtig weitergerechnet/)).toBeVisible()
+  await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
+  // Ziffern-Tipp: 7, 1, 0
+  await page.getByRole('button', { name: 'Ziffern zeigen' }).click()
+  const digits = page.getByTestId('digits-hint').getByTestId('digits')
+  await expect(digits).toHaveCount(3)
+  await expect(digits.nth(0)).toHaveText('7')
+  await expect(digits.nth(1)).toHaveText('1')
+  await expect(digits.nth(2)).toHaveText('0')
+  await expectCleanPage(page, 'frei Stufe 2 mit Ziffern')
+  await typeInto(page, 'Dein Ergebnis von Teil 1', '7')
+  await typeInto(page, 'Dein Ergebnis von Teil 2', '1')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
+  // Lösungsweg ohne Schätzen bis zum Ergebnis
+  await page.getByRole('button', { name: 'Lösungsweg ansehen' }).click()
+  const path = page.getByRole('region', { name: 'Lösungsweg' })
+  await expect(path).toBeVisible()
+  await expect(path.getByText('Erst schätzen')).toHaveCount(0)
+  for (let i = 0; i < 10 && !(await path.getByLabel('Ergebnis').isVisible()); i++)
+    await page.getByRole('button', { name: /^(Nächster Schritt|Ergebnis zeigen)$/ }).click()
+  await expect(path.getByLabel('Ergebnis').getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
+  await expectCleanPage(page, 'frei Stufe 2 gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Lagerkräfte frei, Stufe 4: Kräfte, Betrag und Winkel eintippen, Winkel um 360° gedreht zählt nicht', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // F_B = 23,5; F_Ay = 4,25; F_Ax = 20,35; F_A = 20,79; α = 11,8°
+  await page.goto('./#/frei/tm-lager/schraeglager.4-3')
+  await expect(page.locator('[data-testid="statics"][data-kind="planar"]')).toHaveCount(1)
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(5)
+  for (const [i, v] of ['23,5', '4,25', '20,35', '20,79', '371,8'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Fast: Die Richtung stimmt.')).toBeVisible()
+  await typeInto(page, 'Dein Ergebnis von Teil 5', '11,8')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })).toBeVisible()
+  await expectCleanPage(page, 'frei Stufe 4 gelöst')
+  expect(errors).toEqual([])
+})
+
 test('Lernkarte „Momente am Winkel und am Rahmen“ zeigt ein Beispiel der Stufe 4 mit Bild', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/karten/mechanik/tm-rahmen')

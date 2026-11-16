@@ -186,6 +186,11 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   10^k, Zahlen mit Dezimalkomma, Namen als KaTeX darüber; mehrere Ausschnitte: „Hineinzoomen“ fährt sie stetig an,
   `data-view` am Bild = erreichter Ausschnitt; „Bewegung reduzieren“ springt zum letzten; „Typischen Fehler zeigen“).
   Im Lernbildschirm beim Ergebnis (`task.resultGraph`), auf Lernkarten unter dem Rechenweg.
+- Seit M11 Schritt 1b-2a im freien Modus (`FreeTaskScreen.tsx`): Bild des Tragwerks (`plan.statics`) unter der Aufgabe,
+  beim Ergebnis und am Ende des Lösungswegs das Freikörperbild (`resultStatics`, dort auch `resultText`), Schritte mit
+  `estimate` fehlen im Lösungsweg; Knopf „Ziffern zeigen“ (`FreeTask.digits`, Kasten `data-testid="digits-hint"`, Ziffern
+  in Kästchen, zählt nicht als Hilfe). `EntryInput.tsx`: mehrere einzelne Zahlen (nur `number`) stehen in einem Raster,
+  Gleichheitszeichen und Kästchen untereinander.
 - Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
   `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
   Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).

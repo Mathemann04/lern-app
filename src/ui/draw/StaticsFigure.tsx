@@ -181,8 +181,11 @@ function loadShape({ load, X, labels }: { load: FigureLoad; X: (x: number) => nu
     if (TOP - y < 7) continue
     arrows.push(<Arrow key={i} x1={x} y1={y} x2={x} y2={TOP} color={C.line} head={5.5} width={1.2} />)
   }
-  const highX = load.q1 >= load.q2 ? x1 : x2
-  labels.push({ x: load.q1 === load.q2 ? (x1 + x2) / 2 : highX, y: TOP - h - 9, tex: load.label })
+  // Rechteck: Name über der Mitte; Dreieck: links neben dem hohen Ende (rechts davon stünde der Name einer Einzelkraft an
+  // derselben Stelle, beide übereinander: Fehler vom 16.11.2026)
+  if (load.q1 === load.q2) labels.push({ x: (x1 + x2) / 2, y: TOP - h - 9, tex: load.label })
+  else if (load.q1 > load.q2) labels.push({ x: x1 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r' })
+  else labels.push({ x: x2 - 4, y: TOP - h - 9, tex: load.label, anchor: 'r' })
   return (
     <g data-load="line">
       <path d={`M${r1(x1)} ${r1(topAt(x1))}L${r1(x2)} ${r1(topAt(x2))}`} stroke={C.line} strokeWidth={1.6} />
