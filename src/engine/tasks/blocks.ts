@@ -47,6 +47,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'abl-regeln', title: 'Regeln' },
   // Physik, Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a)
   { id: 'phys-einheiten', title: 'Einheiten' },
+  // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
+  { id: 'fkt-bausteine', title: 'Funktionen' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -145,6 +147,19 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   3: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
   4: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
   5: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
+}
+
+// Funktionen (M13 Schritt 5a-1): bisher „Umkehrfunktion“; „Definitionsbereich und Wertemenge“ und „Graph ablesen“ folgen
+export const FUNCTION_BLOCKS: readonly Block[] = [
+  { id: 'umkehr', title: 'Umkehrfunktion', note: 'umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen, mit e, ln, Wurzeln und Brüchen', group: 'fkt-bausteine' },
+]
+
+export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['umkehr'],
+  2: ['umkehr'],
+  3: ['umkehr'],
+  4: ['umkehr'],
+  5: ['umkehr'],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -331,4 +346,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   lagerarten: 59,
   seilefedern: 60,
   kontakt: 61,
+  // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion („umkehr.3-4711“)
+  umkehr: 62,
 }

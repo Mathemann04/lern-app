@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1 und 4b-2 fertig (15./16.11.2026), als Nächstes Schritt 5a.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2 und 5a-1 fertig (15./16.11.2026), als Nächstes Schritt 5a-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -310,7 +310,16 @@ Pull Request.
      - **4b-2:** Bild „Tangente und Steigung“ (beschrieben oben im Abschnitt zu „Ableiten“). **Fertig** (16.11.2026), Einzelheiten
        unten unter „Bild Tangente und Steigung: so gebaut“.
 5. **Tätigkeit „Funktionen“**
-   - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
+   - **5a** (geteilt am 16.11.2026, weil der Schritt sehr groß ist; die Klausuraufgabe vor dem neuen Baustein und dem Bild,
+     weil der Klausurmodus Vorrang hat):
+     - **5a-1:** Tätigkeit „Funktionen“ mit dem Baustein „Umkehrfunktion“ in fünf Stufen, geführt und frei, Lernkarten,
+       typische Fehler. **Fertig** (16.11.2026), Einzelheiten unten unter „Umkehrfunktion: so gebaut“.
+     - **5a-2:** Klausuraufgabe „Umkehrfunktion“ (Definitionsbereich, Randverhalten, Monotonie zeigen, Wertemenge,
+       Umkehrfunktion mit Definitions- und Wertebereich; auch mit Parameter wie in älteren Klausuren).
+     - **5a-3:** Baustein „Definitionsbereich und Wertemenge“ (Bedingungen aufschreiben, Ungleichungen lösen, auch quadratisch
+       und mit Vorzeichen von Brüchen, schneiden; Wertemenge über die Ränder und über die Umkehrfunktion).
+     - **5a-4:** Bild „Spiegeln“ (der Graph spiegelt sich an $y = x$, Definitions- und Wertebereich als farbige Balken tauschen
+       die Achse; „Typischen Fehler zeigen“: an der $x$-Achse gespiegelt).
    - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
@@ -467,6 +476,60 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   die numerische Ableitung, nichts außerhalb des Definitionsbereichs, rot genau dort, wo der Unterschied zu sehen ist, ein
   falsches Vorzeichen immer rot im Bild, der typische Fehler im Bild, jedes Beispiel der Lernkarten; Browser-Test in
   `e2e/derivatives.spec.ts`.
+
+## Umkehrfunktion: so gebaut (Schritt 5a-1)
+
+- **Tätigkeit „Funktionen“** (pink, neues Gebiet „Funktionen“ zwischen Grundlagen und Differentialrechnung, Bild: Kurve und
+  Spiegelbild an der gestrichelten Winkelhalbierenden), bisher ein Baustein „Umkehrfunktion“ (Nummern `umkehr.3-4711`);
+  „Definitionsbereich und Wertemenge“ und „Graph ablesen“ kommen dazu. Im Klausur-Überblick führt Aufgabe 3 mit „Bausteine
+  üben“ dorthin (die Klausuraufgabe kommt mit 5a-2).
+- **Funktionen als Verkettung** (`analysis/chain.ts`): von innen nach außen aus Bausteinen, die sich umkehren lassen
+  ($a u + b$, $e^{u}$, $\ln u$, $\sqrt{u}$, $u^3$, $\sqrt[3]{u}$, $\frac{c}{u}$, $\frac{a u + b}{c u + d}$, $u^2$ für $u \ge 0$
+  bzw. $u \le 0$). Daraus rechnet die Engine Formel, Definitions- und Wertebereich exakt (Grenzen als Zahl, $e^{r}$, $\ln r$
+  oder $\pm\infty$; Stücke, auf denen alles streng monoton ist), die Richtung der Monotonie und die Umkehrfunktion von außen
+  nach innen. Jede rechte Seite beim Auflösen ist ein Bruch $\frac{p t + q}{r t + s}$ mit einem Baustein $t$ in $y$, so stehen
+  Ergebnisse ohne Bruch im Bruch da ($\frac{(8 - x)^2}{20}$ statt $\frac{\left(\frac{8 - x}{2}\right)^2}{5}$).
+- **Stufen** (Familien in `analysis/inverseTasks.ts`): 1 lineare Funktionen (auch $a(x + m) + b$ und $\frac{ax + b}{d}$),
+  Wurzeln, dritte Potenzen und dritte Wurzeln; 2 mit $e$ oder $\ln$; 3 Brüche ($\frac{c}{x - a} + b$,
+  $\frac{ax + b}{cx + d}$, $\frac{c}{a + b e^{kx}}$, $\frac{c}{\sqrt{\ldots}}$, $\frac{c}{(\ldots)^3}$); 4 wie in der Klausur
+  ($\frac{c}{a \pm b e^{\pm x}}$ auch mit Lücke, $\frac{c}{\ln(x + a)}$, $c \ln(a - x) + b$, $d - c e^{-kx}$, Bruch, Parabel
+  mit eingeschränktem Definitionsbereich); 5 verschachtelt ($\frac{a e^{x} + b}{c e^{x} + d}$, $\ln\frac{x + a}{c(x - b)}$,
+  $e^{\frac{c}{x - a}}$, $\sqrt{a \ln x + b}$, $\ln(a e^{x} + b)$, $c e^{\sqrt{x}} + b$, $\sqrt[3]{e^{x} - a}$,
+  $\ln(\sqrt{x} + a)$). Keine Brüche, die sich kürzen lassen, keine Zähler oder Nenner mit lauter Minus.
+- **Rechenweg** (geführt): Stufe 4 und 5 Definitionsbereich (wenn nicht $\mathbb{R}$ und nicht vorgegeben); Stufe 4
+  „Umkehrbar?“ (Monotonie von innen nach außen, bei einer Polstelle auf jedem Teil, und die Werte der Teile überschneiden sich
+  nicht); Stufe 3 und 4 die Wertemenge über die Ränder; dann von außen nach innen auflösen (je Baustein ein Schritt; „plus eine
+  Zahl“ und Schritte mit weniger als zwei typischen Fehlern gehen im nächsten auf; ein Bruch $\frac{a u + b}{c u + d}$ in drei
+  Schritten: Nenner beseitigen, sortieren und ausklammern, teilen); Stufe 5 die Wertemenge danach über die Bedingungen beim
+  Auflösen; $x$ und $y$ vertauschen; Definitions- und Wertebereich der Umkehrfunktion (bis Stufe 2 nur der Teil, der nicht
+  $\mathbb{R}$ ist). Die Erklärungen nennen die Bedingungen, die Grenzwerte an den Rändern und die Monotonie in Worten.
+- **Frei:** $f^{-1}(x)$ eintippen (Tastatur mit $x$, Hochzahlen, Klammern, $\sqrt{\ }$, $\sqrt[3]{\ }$, $e^{\square}$, $\ln$);
+  jede gleichwertige Form zählt, geprüft an Stellen aus $W_f$. Erkannt werden: $x$ und $y$ nicht vertauscht, der Kehrwert, an
+  der $x$-Achse gespiegelt und jeder falsche Schritt beim Auflösen, weitergerechnet bis zum Ende.
+- **Katalog der typischen Fehler** (Vorsilbe `fkt-`, 42, mit Text und Karte): Vorzeichen beim Herüberbringen, nur einen Teil
+  geteilt, mal statt geteilt, Minus vor der gesuchten Größe vergessen, Zähler und Nenner vertauscht, mit dem Zähler
+  malgenommen, Kehrwert einer Summe gliedweise, nur einen Summanden mit dem Nenner malgenommen, durch den Nenner geteilt,
+  Klammer beim Ausklammern vergessen; Logarithmus einer Summe zerlegt, $e$ hoch einer Summe gliedweise, durch $e$ geteilt,
+  mit $e$ malgenommen, $\ln\frac{a}{b}$ als $\frac{\ln a}{\ln b}$; dieselbe Rechnung statt der Umkehrung, Hochzahl als Faktor,
+  Potenz oder Wurzel gliedweise, beide Vorzeichen der Wurzel behalten, falsches Vorzeichen gewählt; $x$ und $y$ nicht
+  vertauscht, Umkehrfunktion mit dem Kehrwert verwechselt, an der $x$-Achse gespiegelt, Definitions- und Wertebereich nicht
+  getauscht, Definitionsbereich aus der Formel; beim Definitionsbereich $\ge$ statt $>$ beim $\ln$, $>$ statt $\ge$ bei der
+  Wurzel, Ungleichung falsch herum, Nennerbedingung vergessen, Nullstelle des Nenners mit falschem Vorzeichen, $e^{x} = c$
+  ohne $\ln$ gelöst, Bedingung von $\ln$ oder Wurzel vergessen; bei der Wertemenge Grenzwert als Wert, ausgeschlossenen Wert
+  übersehen, nur ein Teil, nur eine Grenze, falsche Seite, Definitionsbereich statt Wertemenge; bei der Monotonie falsche
+  Richtung, wegen einer Asymptote bzw. des Definitionsbereichs für nicht umkehrbar gehalten, über eine Polstelle hinweg für
+  monoton gehalten.
+- **Lernkarten** (Ordner „Funktionen“): Umkehrfunktion, von außen nach innen auflösen, e-Funktion und Logarithmus, Wurzeln und
+  Potenzen, Monotonie, Definitionsbereich, Wertemenge; Beispiele sind Aufgaben des Baukastens mit Rechenweg.
+- **Intervalle** wie auf den neueren Übungsblättern mit nach außen gedrehten Klammern: $\left]0, 2\right[$,
+  $\left[1, \infty\right[$, $\mathbb{R} \setminus \left\{2\right\}$, $\left]-2, \infty\right[ \setminus \left\{-1\right\}$.
+- **Tests** (`analysis/inverseTasks.test.ts`, `functionEngine.test.ts`): je Stufe 200 Aufgaben; Umkehrfunktion,
+  Definitions- und Wertebereich mit Kommazahlen an der angezeigten Funktion (innen und außen); jede richtige Gleichung gilt
+  für die Punkte des Graphen, jede falsche verfehlt einen; Formeln lesbar, kein Bruch im Bruch; Abwechslung (100 Formen unter
+  200, keine über 3 %); jeder Fehler kommt vor und steht auf einer Karte; frei: richtig auch umgeformt, typische Fehler
+  erkannt. Browser-Test `e2e/functions.spec.ts`. Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (Mathematik ohne
+  Befund); behoben wurden falsch benannte Fehler (Nenner geteilt statt malgenommen, fehlender Teil statt fehlender Stelle),
+  „mal 1“ in Tipps und die Monotonie über eine Polstelle hinweg in der Erklärung.
 
 ## Bekannte Risiken
 

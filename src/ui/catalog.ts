@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -27,6 +27,8 @@ export type AreaIcon =
   | 'matrices'
   // Grenzwerte (M13 Schritt 3a): Kurve läuft auf ein Loch zu, gestrichelt zur Achse
   | 'limit'
+  // Funktionen (M13 Schritt 5a-1): Kurve und ihr Spiegelbild an der Winkelhalbierenden
+  | 'inverse'
   | 'powers'
   | 'atom'
   | 'nucleus'
@@ -223,6 +225,8 @@ export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
 export const MATRICES = 'matrizen'
 export const LIMITS = 'grenzwerte'
+// Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen
+export const FUNCTIONS = 'funktionen'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
 // seit Schritt 2a
@@ -542,6 +546,45 @@ const limitLevels: LevelPreview[] = [
     name: 'Profi',
     title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion, erst kürzen, dann Pol',
     examples: [String.raw`\lim_{x \to 0} (1 + 2x)^{\frac{1}{x}}`, String.raw`\lim_{x \to 0} \frac{e^{2x} - 1 + ax}{x^2}`],
+  },
+]
+
+// Funktionen (M13 Schritt 5a-1, Baustein „Umkehrfunktion“): Stufe = Verschachtelung
+const functionLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren',
+    examples: [String.raw`f(x) = 3x - 2`, String.raw`f(x) = \sqrt{2x + 1} - 3`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion',
+    examples: [String.raw`f(x) = 2e^{x - 1} + 3`, String.raw`f(x) = \ln(3 - x) + 1`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen',
+    examples: [String.raw`f(x) = \frac{3}{x - 1} + 2`, String.raw`f(x) = \frac{2x + 1}{x - 3}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich',
+    examples: [String.raw`f(x) = \frac{4}{2 + e^{-x}}`, String.raw`f(x) = \frac{2}{\ln(x + 1)}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion',
+    examples: [String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`, String.raw`f(x) = \ln\left(\frac{x + 1}{x - 2}\right)`],
   },
 ]
 
@@ -1077,7 +1120,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
     title: 'Mathematik MB1',
-    description: 'Vereinfachen, Gleichungen umstellen, Grenzwerte, Ableiten und Vektoren',
+    description: 'Vereinfachen, Gleichungen umstellen, Funktionen, Grenzwerte, Ableiten und Vektoren',
     icon: 'derivative',
     tone: 'blue',
     activities: true,
@@ -1089,7 +1132,7 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
-        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr'] }, where: 'Funktionen, Umkehrfunktion', ready: false },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
         { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
@@ -1135,6 +1178,29 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: blockParts(REARRANGE_BLOCKS, REARRANGE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(REARRANGE_PLAYABLE_COMBOS),
+          },
+        ],
+      },
+      {
+        // Gebiet „Funktionen“ (M13 Schritt 5a-1); die Id unterscheidet sich von der Tätigkeit
+        id: 'funktionen-graphen',
+        title: 'Funktionen',
+        description: 'Umkehrfunktion, Definitionsbereich und Wertemenge, Graphen ablesen',
+        icon: 'inverse',
+        tone: 'pink',
+        courses: [
+          {
+            id: FUNCTIONS,
+            title: 'Funktionen',
+            description: 'Umkehrfunktionen Schritt für Schritt: umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen',
+            icon: 'inverse',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: functionLevels,
+            free: true,
+            focus: false,
+            parts: blockParts(FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(FUNCTION_PLAYABLE_COMBOS),
           },
         ],
       },
