@@ -212,6 +212,12 @@ export function planForExpression(f: Expr, ref: TaskRef, focus?: string): Guided
   }
 }
 
+// Ein Term in einem einzigen Schritt, mit falschen Antworten aus typischen Fehlern irgendwo darin (Klausuraufgabe
+// „Ableitungen“, M13 Schritt 4b-1: ein Summand ohne Regeln ineinander, z. B. x^e, ln 3, tan(3x))
+export function singleStep(f: Expr, ref: TaskRef, question: string): GuidedStep {
+  return derivativeStep(derive(f), { title: 'Ableitung', question }, { rng: createRng(`geführt:${ref.level}:${ref.seed}:1`) })
+}
+
 // Fester Faktor, der wie eine Funktion aussieht (ln 3, π², e^π; Falle der Klausur, M13 Schritt 4a-2): Die Fragen nennen ihn
 // nicht, sonst verrieten sie, dass er stehen bleibt; die Antworten enthalten ihn, eine falsche leitet ihn wie x ab
 export const isTrapFactor = (f: Derivation) => f.rule === 'constantFactor' && !f.parts.divisor && constantAsVariable(f.parts.factor!) !== null

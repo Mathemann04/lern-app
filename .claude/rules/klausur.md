@@ -116,3 +116,16 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   (`limitEntries`: Tastatur `limit`, `checkLimitAnswer` aus `limitEngine.ts`, `exact` für halbe Punkte bei ungekürzt).
   `mathErrorInfo` kennt auch `lim-…` und die Fehler aus „Ableiten“ (deren Text trägt die Antwort selbst). Tests in
   `mathExam.test.ts` (Gegenprobe an der angezeigten Funktion mit Kommazahlen, Arten und Anteile, Eintippen mit π).
+- Aufgabe 4 `derivatives.ts` (M13 Schritt 4b-1, „Ableitungen“): drei Funktionen $f(x)$ aus dem Baukasten „Ableiten“
+  (`derivEntries` mit `EXAM_DERIV_BLOCKS`, `buildFromEntry`): a) Stufe 3, b), c) Stufe 4, drei verschiedene Baupläne, Hauptregel
+  nicht dreimal gleich (`shapeOf`), keine andere Basis als $e$ (`otherBase`), reine Zahlen als Summand weg (`withoutNumbers`).
+  Fallen: eine Funktion sicher mit `konstante`/`faktor`/`x-hoch-e`, in 35 % eine zweite beliebige. Bauplan und Fallen je Versuch
+  (`planFunctions`), ein Teil wird mit demselben Bauplan bis zu 8-mal neu gebaut (`buildPart`), bis jede Frage drei Antworten hat.
+  Fragen aus `planForExpression(…, Stufe 3)` ohne `regel`; Schritte mit weniger als drei Antworten fallen weg (außer dem Ergebnis),
+  der Satz mit u und v aus einer ausgelassenen Frage nach u' kommt vor die nächste Frage. Ids `a-u`, `a-v`, `a-aussen`,
+  `a-innen`, `a-ergebnis` (`final`); Summe: je Summand mit Tiefe ≥ 2 der ganze Rechenweg (`a-1-u` … `a-1-ergebnis`, nicht `final`,
+  f'(x) in Frage und Lösungsweg durch $\left(\ldots\right)'$ ersetzt), sonst eine Frage `a-2` (`singleStep` aus `guided/plan.ts`,
+  Konstante 0,5 Punkte); lineare Summanden ohne Frage. Eintippen: `derivativeEntries` (Form `term`, Tastatur `derivative`,
+  `checkAnswer` wie im freien Modus, erst beim Prüfen vorbereitet; passt die Eingabe zu einer falschen Antwort der Frage, deren
+  Fehler). Zwischenspeicher für 100 Nummern (Bauen etwa 0,15 s). Tests in `derivatives.test.ts` (nicht in den gemeinsamen von
+  `mathExam.test.ts`): Gegenprobe numerisch am Term der Frage und an der angezeigten Funktion, Fallen, Bausteine, Eintippen.

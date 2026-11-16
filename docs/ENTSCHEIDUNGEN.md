@@ -1656,3 +1656,22 @@ Neue Entscheidungen unten anfügen.
     zweiten Aufgabe eine falsche Ersatzkraft. Stufe 1 nennt nur die gesuchte Größe, ohne Satz zur Probe.
   - **Überall, wo das Freikörperbild steht:** geführt beim Ergebnis, frei nach „Richtig!“ und am Ende des Lösungswegs, auf
     den Lernkarten. Die Spielwiese „Last verschieben“ bleibt Schritt 1b-3.
+
+- 16.11.2026: M13 Schritt 4b-1 (Klausuraufgabe „Ableitungen“, Spur A). Entscheidungen:
+  - **Schritt 4b geteilt:** erst die Klausuraufgabe (4b-1), dann das Bild „Tangente und Steigung“ (4b-2); beide Teile sind groß,
+    und der Klausurmodus hat Vorrang (Wunsch des Nutzers: „der wichtigste Punkt“).
+  - **Wie in der Klausur:** drei Funktionen, alle $f(x)$ (die Fragen des Rechenwegs sprechen von $f'(x)$), a) zwei Regeln
+    ineinander, b) und c) drei. Nur die Bausteine der Altklausuren (arctan, arcsin, tan, ln, Wurzeln, $e$ hoch, Produkt,
+    Quotient, Kette); keine Hyperbelfunktionen, nicht logarithmisch oder implizit, keine zweite Ableitung, keine andere Basis
+    als $e$ (kein $\log_2 x$, kein $10^x$; $\pi^x$ bleibt als Falle). Diese Stoffe bleiben in der Tätigkeit „Ableiten“. In
+    jeder Aufgabe eine Konstante als Falle (wie in jeder Altklausur). „Vorher umformen“ kommt in der Klausuraufgabe nicht vor
+    (in der Übersicht der Altklausuren nicht genannt; geübt wird es in der Tätigkeit).
+  - **Keine Frage „Welche Regel?“:** In der Klausur schreibt man sie nicht hin, und die Fragen danach nennen die Regel ohnehin
+    („Setze in die Produktregel ein“); sie verrieten die Antwort.
+  - **Feiner Rechenweg wie in Stufe 3** (bei der Kette äußere und innere Ableitung einzeln), auch für Funktionen der Stufe 4:
+    So gibt es Teilpunkte wie bei einer Korrektur von Hand. Eine Summe zählt Summand für Summand (ein Summand mit Regeln
+    ineinander mit seinem ganzen Rechenweg), ohne Ergebnis des Teils, sonst gäbe ein richtiges Ergebnis die Punkte für eine
+    falsch abgeleitete Konstante. Lineare Summanden und Schritte ohne zwei typische Fehler (wie $u = x$) fragt die App nicht ab.
+  - **Punkte:** je Schritt 1, die Konstante einer Falle 0,5; zusammen 6 bis 11 (Altklausuren 5 bis 11).
+  - **Eintippen** ganzer Ableitungen in ein breites Kästchen mit der Tastatur des freien Modus; jede gleichwertige Form zählt
+    (Vereinfachen ist nicht verlangt).

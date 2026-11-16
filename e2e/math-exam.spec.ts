@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test'
-import { totalPoints, truthOf } from '../src/engine/exam/grade.ts'
+import { entryAnswer, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
 import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
 
@@ -21,7 +21,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, sieben mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, acht mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -30,7 +30,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, sieben mit Klausuraufgabe, „
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(7)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(8)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -71,8 +71,10 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 
 // M13 Schritt 1b und 1c: Gleichungssystem mit Parameter (10), Matrizen (12), Vektoren mit Parameter (9), Geraden und Ebenen
 // (11), je in jeder Form einmal; seit Schritt 3c Grenzwert mit L'Hospital (7): Stelle ≠ 0 mit π, zwei Grenzwerte (auch mit
-// 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞
+// 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞; seit Schritt 4b-1 Ableitungen (4): mit Summen, Fallen und
+// ausgelassenem u'
 for (const [no, seeds] of [
+  [4, [3, 5]],
   [10, [1, 4, 11, 12]],
   [12, [1, 3, 5]],
   [9, [1, 3, 4]],
@@ -155,6 +157,50 @@ test('Grenzwert mit L’Hospital: Grenzwert eintippen, richtig gibt den ganzen T
   await page.getByRole('button', { name: 'Ja, abgeben' }).click()
   await expect(page.getByTestId('exam-score')).toHaveText('4 von 4 Punkten')
   await expectCleanPage(page, 'Grenzwert Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 4b-1: ganze Ableitungen eintippen (breites Kästchen mit der Tastatur des freien Modus); richtig in anderer Form
+// zählt, ein typischer Fehler wird in der Auswertung erklärt
+test('Ableitungen: Ableitung eintippen, gleichwertige Form zählt, typischer Fehler wird erklärt', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 3
+  const task = mathExamTask(4, seed)!
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  const typable = ids.filter((id) => truth.get(id)!.build.entries)
+  const rightId = typable.at(-1)!
+  const wrongId = typable.find((id) => id !== rightId && truth.get(id)!.build.options.some((o) => o.errorRuleId))!
+  const latexOf = (content: string) => content.replace(/^\$/, '').replace(/\$$/, '')
+  const rightLatex = latexOf(truth.get(rightId)!.option.content)
+  const wrongLatex = latexOf(truth.get(wrongId)!.build.options.find((o) => o.errorRuleId)!.content)
+  const expected = gradeExam(task, { [rightId]: entryAnswer([[rightLatex]]), [wrongId]: entryAnswer([[wrongLatex]]) }).points
+  await page.goto(`./#/klausur/mathe/aufgabe/4/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Ableitungen', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  for (const [id, latex] of [
+    [rightId, rightLatex],
+    [wrongId, wrongLatex],
+  ] as const) {
+    const item = page.getByTestId('exam-item').nth(ids.indexOf(id))
+    await item.getByRole('button', { name: 'Eintippen' }).click()
+    const field = item.locator('math-field[data-ready][aria-label="Deine Ableitung"]')
+    await expect(field).toBeVisible()
+    // ganze Formel auf einmal (Tippen mit der Tastatur des Laptops setzte Klammern als Zeichen)
+    await field.evaluate((el, value) => {
+      ;(el as HTMLElement & { value: string }).value = value
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }, latex)
+    await item.getByRole('button', { name: 'Übernehmen' }).click()
+    await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+  }
+  await expectCleanPage(page, 'Ableitungen eingetippt')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
+  await expect(page.getByText('Warum ist das falsch?').first()).toBeVisible()
+  await expectCleanPage(page, 'Ableitungen Auswertung')
   expect(errors).toEqual([])
 })
 

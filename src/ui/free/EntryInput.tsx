@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { EntryGroup, KeyboardSpec } from '../../engine/check/freeTask.ts'
+import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { MathInput } from './MathInput.tsx'
 
@@ -33,6 +34,8 @@ function boxLabel(group: EntryGroup, entry: number): string {
     case 'number':
     case 'inequality':
       return 'Dein Ergebnis'
+    case 'term':
+      return 'Deine Ableitung'
     case 'choice':
       return 'Deine Antwort'
     case 'param': {
@@ -288,6 +291,17 @@ export function EntryInput({ groups, keyboard, readOnly, marks, markTone, onInpu
                     {box(gi, ei, 'w-32 sm:w-40')}
                   </div>
                 ))}
+              </div>
+            )
+          case 'term':
+            // ein ganzer Term (M13 Schritt 4b-1, Ableitungen): Name darüber (lange Namen setzen sich kleiner), Kästchen so breit
+            // wie die Seite
+            return (
+              <div key={gi} className="min-w-0 space-y-2">
+                <FitWidth className="text-2xl" min={0.6}>
+                  <Formula tex={group.label} />
+                </FitWidth>
+                {box(gi, 0, 'w-full')}
               </div>
             )
         }

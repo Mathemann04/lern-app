@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 und 4a-2 fertig (15./16.11.2026), als Nächstes Schritt 4a-3.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3 und 4b-1 fertig (15./16.11.2026), als Nächstes Schritt 4b-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -304,7 +304,10 @@ Pull Request.
        Wurzel zerlegen, $\ln(e^{\ldots})$ vereinfachen; im geführten Modus ein eigener Schritt „Umformen“ mit typischen Fehlern
        bei den Logarithmengesetzen, danach ableiten. **Fertig** (16.11.2026), Einzelheiten unten unter „Vorher umformen: so
        gebaut“.
-   - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.
+   - **4b** (geteilt am 16.11.2026, weil beide Teile groß sind; die Klausuraufgabe zuerst, weil der Klausurmodus Vorrang hat):
+     - **4b-1:** Klausuraufgabe „Ableitungen“ (Baustein „Drei verschachtelte Ableitungen“). **Fertig** (16.11.2026),
+       Einzelheiten unten unter „Klausuraufgabe Ableitungen: so gebaut“.
+     - **4b-2:** Bild „Tangente und Steigung“ (beschrieben oben im Abschnitt zu „Ableiten“).
 5. **Tätigkeit „Funktionen“**
    - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
    - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
@@ -417,6 +420,28 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Ableitung einer falsch umgeformten Funktion wird als dieser Fehler beim Umformen erkannt.
 - **Lernkarten:** neue Karte „Vorher umformen: Logarithmengesetze“, die Karte „Wurzeln und Brüche“ mit den Fehlern beim Schreiben
   als Potenz; Beispiele zeigen erst die Umformung, dann den Rechenweg. Gezieltes Üben sucht Nummern mit der passenden Art.
+
+## Klausuraufgabe Ableitungen: so gebaut (Schritt 4b-1)
+
+- **Aufgabe 4** (`mathExam/derivatives.ts`): „Bestimme die Ableitungen der drei Funktionen. Vereinfachen ist nicht verlangt.“
+  mit $f(x)$ in a), b), c), gebaut mit dem Baukasten der Tätigkeit „Ableiten“: a) zwei Regeln ineinander (Stufe 3), b) und c)
+  drei (Stufe 4), drei verschiedene Baupläne, nie dreimal dieselbe Hauptregel. Nur die Bausteine der Klausur: Potenzen und
+  Wurzeln, $e$ hoch, $\ln$, Winkel- und Arkusfunktionen, Produkt, Quotient, Kette (keine Hyperbelfunktionen, nicht
+  logarithmisch oder implizit, keine zweite Ableitung, keine Basis außer $e$). In jeder Aufgabe eine Konstante als Falle
+  ($\ln 3$ als Summand, $\pi^2$ als Faktor oder $x^e$), in gut jeder dritten eine zweite Falle in einer anderen Funktion.
+  Reine Zahlen als Summand fallen weg. 6 bis 11 Punkte, meist 8 bis 10 (Altklausuren 5 bis 11).
+- **Fragen:** die Schritte des geführten Modus im feinen Rechenweg (bei der Kette äußere und innere Ableitung einzeln), ohne
+  „Welche Regel?“ (das schreibt man in der Klausur nicht hin, und die Fragen danach nennen die Regel). Je Schritt 1 Punkt,
+  die Konstante einer Falle 0,5. Das Ergebnis $f'(x)$ (eingesetzt in die Regel) ist das Ergebnis des Teils: richtig gibt den
+  ganzen Teil. Eine Summe zählt Summand für Summand: mit Regeln ineinander der ganze Rechenweg des Summanden (die Ableitung heißt
+  dort $\left(\ldots\right)'$), sonst eine Frage „Leite den Summanden … ab.“; lineare Summanden fragt die App nicht ab.
+  Schritte ohne zwei typische Fehler (z. B. $u = x$) fallen weg; ihr Satz mit $u$ und $v$ kommt vor die nächste Frage.
+- **Eintippen:** jede Ableitung nach $x$ in ein breites Kästchen (Form `term`) mit der Tastatur des freien Modus, geprüft wie
+  dort (jede gleichwertige Form zählt, typische Fehler werden erkannt; passt die Eingabe zu einer falschen Antwort der Frage,
+  zählt deren Fehler, z. B. $\ln 3$ stehen gelassen). Die äußere Ableitung nach $u$ nur zum Auswählen.
+- **Tests** (`derivatives.test.ts`, eigene Datei, weil das Bauen dauert): Punkte, Lesbarkeit, Gegenprobe jedes Schritts an dem
+  Term in seiner Frage und der ganzen Ableitung an der angezeigten Funktion (numerisch, ohne Engine), falsche Antworten nie
+  gleichwertig, Fallen und Bausteine, keine Frage verrät eine frühere Antwort, Abwechslung, Eintippen, Punkte bei Folgefehlern.
 
 ## Bekannte Risiken
 
