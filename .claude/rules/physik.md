@@ -72,6 +72,21 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   `nextSeed` frei nur aus der Auswahl (sonst geführt). `PracticePage`: Physik frei nur mit `hasFreeTask`, sonst geführter
   Bildschirm; gezielt üben in Physik immer geführt. Gezielt üben `phys/focus.ts` (`physFinder` in `ui/practice.ts`).
   Tests `phys/free.test.ts`, `phys/focus.test.ts`, Browser-Tests am Ende von `e2e/physik.spec.ts`.
+- Baustein „Signifikante Stellen“ (1b-1, Id `stellen`): `phys/digits.ts` (Messwert `Measured` = Ziffern mit Komma und
+  Hochzahl, `measured('0,0450')`/`'3,20e-4'`; `significantMask`, `maskWith` für die Zählfehler `COUNT_RULES`, `zeroKinds`,
+  `markedLatex` mit `\underline`, `writeDigits` ohne Zehnerpotenz nur, wo eindeutig, `roundTo` exakt bei 5 auf oder `cut`,
+  `roundToDecimals`, `displayOf` acht Ziffern, `rangeOf` mit den Bereichsfehlern, `fixedLatex`), `phys/numberLine.ts` (Bild
+  „Zahlenstrahl“ `rangeLine`/`roundLine`, gezeichnet von `ui/phys/NumberLine.tsx` über `GuidedStep.numberLine`, nur nach der
+  Antwort; Lernkarte zeigt es fertig). Generator `generators/stellen.ts`: `READINGS` (Messwerte je Situation, Stufe aus der
+  Art der Nullen), `CONVERTED` (Umrechnen mit Vorsatz, Klausurniveau), `ROUND_SITUATIONS` (Formel mit `#Zeichen`, Text mit
+  `@Zeichen`, Schlüssel ohne Backslash und Leerzeichen: `\bar v` → `barv`; `exact` genaue Zahl, `pi`, `middle` =
+  Zwischenergebnis im Klausurniveau, `linked` = Werte paarweise); Rechenarten `stellen-zaehlen`, `genauigkeit`, `runden`, kein
+  freier Modus. Falsche Antworten aus `powerWrongs`, `convertWrongs`, `roundWrongs` (Reihenfolge = Vorrang). Gezielt üben:
+  Zählen und Zehnerpotenz nur mit Werten, in denen der Fehler vorkommt; Runden zieht neu, bis er dasteht (`ROUND_RULE_LEVELS`).
+  Fragen ab Nummer 1101 (Hunderterstelle = Stufe), Karten `phys-stellen`, `phys-genauigkeit`, `phys-runden`. Tests
+  `phys/stellen.test.ts` (Gegenrechnung mit Kommazahlen und eigenen Formeln je Situation, keine falsche Antwort
+  gleichwertig, Katalogbeispiele, Bild passt). Hinweis für Skripte: in Python nie `\frac` in normalen Zeichenketten
+  (wird zum Steuerzeichen), immer `r"""…"""`.
 - Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
   Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,

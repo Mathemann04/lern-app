@@ -5,7 +5,7 @@ import { readNumber } from '../quantity/numberDe.ts'
 import { GENERATED_MAX, GENERATED_MIN, decodeSeed, questionSeed } from '../quiz/numbers.ts'
 import { type Rational, parseDecimal, ratDiv, ratMul } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
-import { PHYS_CALCS, physCourseEngine, physGenerators } from './engine.ts'
+import { PHYS_CALCS, physCardExample, physCourseEngine, physGenerators } from './engine.ts'
 import { physErrorRule } from './errorRules.ts'
 import { hasPhysFree } from './free.ts'
 import { kindOf, physNumeric, unitChoices } from './quantity.ts'
@@ -208,12 +208,11 @@ describe('Einheiten zum Antippen und Toleranz', () => {
   })
 
   it('Temperaturen: richtig bis 0,5 % oder 0,05 Grad, ein vergessenes „+ 32“ ist auch bei 600 °C ein Fehler', () => {
-    const ref = refs(3, 3000).find((r) => {
-      if (PHYS_CALCS.generatorOf(COURSE, r)?.kind !== 'temp-fahrenheit') return false
-      return PHYS_CALCS.generatedCalc(COURSE, r)!.task.functionLatex!.startsWith('600\\,')
-    })
-    expect(ref, '600 °C kommt auf Klausurniveau vor').toBeDefined()
-    const answer = resultOf(PHYS_CALCS.generatedCalc(COURSE, ref!)!.task.steps).numeric!
+    // die Bremsscheibe mit 600 °C (Situation „bremse“), gebaut wie ein Beispiel auf einer Lernkarte; nicht über die
+    // Nummern gesucht, die sich mit jedem neuen Baustein verschieben
+    const task = Array.from({ length: 40 }, (_, seed) => physCardExample(COURSE, 'temp-fahrenheit', 3, seed, 'bremse')?.task).find((t) => t?.functionLatex?.startsWith('600\\,'))
+    expect(task, '600 °C kommt auf Klausurniveau vor').toBeDefined()
+    const answer = resultOf(task!.steps).numeric!
     const d = (t: string) => parseDecimal(t)!
     expect(judgeNumber(d('1112'), answer).kind).toBe('correct')
     // auf drei gültige Ziffern gerundet

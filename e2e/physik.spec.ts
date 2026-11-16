@@ -7,7 +7,8 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 // Physik 1 (M10 Schritt 1a-1 und 1a-2): Seite des Fachs nach Teilen der Vorlesung (kommende Tätigkeiten blass), Tätigkeit
 // „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“, „Vorsätze und Zehnerpotenzen“, „Einheiten prüfen“ und
 // „Temperatur“ in drei benannten Stufen, Aufgaben geführt mit den Bildern „Einheiten kürzen“ und „drei Skalen“, Lernkarten
-// mit Beispiel. Schritt 1a-3: frei rechnen (Zahl über den Ziffernblock, Einheit fest oder zum Antippen) und gezielt üben
+// mit Beispiel. Schritt 1a-3: frei rechnen (Zahl über den Ziffernblock, Einheit fest oder zum Antippen) und gezielt üben.
+// Schritt 1b-1: Baustein „Signifikante Stellen“ mit dem Bild „Zahlenstrahl“ nach der Antwort
 
 // erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
 function seedOf(kind: string, level: Level): string {
@@ -73,11 +74,11 @@ test('Fach „Physik 1“: Tätigkeiten nach Teilen der Vorlesung, kommende blas
   expect(errors).toEqual([])
 })
 
-test('Tätigkeit „Einheiten und Messwerte“: vier Bausteine, drei Stufen mit Namen, Beispiel, geführt und frei', async ({ page }) => {
+test('Tätigkeit „Einheiten und Messwerte“: fünf Bausteine, drei Stufen mit Namen, Beispiel, geführt und frei', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/phys-einheiten')
   await expect(page.getByRole('heading', { name: 'Einheiten und Messwerte', level: 1 })).toBeVisible()
-  for (const name of ['Einheiten umrechnen', 'Vorsätze und Zehnerpotenzen', 'Einheiten prüfen', 'Temperatur']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Einheiten umrechnen', 'Vorsätze und Zehnerpotenzen', 'Einheiten prüfen', 'Temperatur', 'Signifikante Stellen']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expect(page.getByText('Wie schwer?')).toBeVisible()
   const levels = page.getByRole('radio', { name: /^(Grundlagen|Vertiefung|Klausurniveau):/ })
   await expect(levels).toHaveCount(3)
@@ -183,6 +184,59 @@ test('Einheiten prüfen: Einheit einer Formel und „Welche Formel kann stimmen?
     await solveWholeTask(page)
     await expectCleanPage(page, `${kind} fertig`)
   }
+  expect(errors).toEqual([])
+})
+
+// eine Antwort nach der anderen, bis eine richtig ist
+async function answerCorrectly(page: Page) {
+  const count = await answers(page).count()
+  for (let i = 0; i < count; i++) {
+    const button = answers(page).nth(i)
+    if (await button.isDisabled()) continue
+    await button.click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await correctFeedback(page).isVisible()) return
+  }
+}
+
+test('Signifikante Stellen: Zahlenstrahl erst nach der Antwort, Aufgaben aller Stufen lassen sich lösen', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  for (const [kind, shape] of [
+    ['genauigkeit', 'bereich'],
+    ['runden', 'runden'],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, 1)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expect(page.getByTestId('number-line')).toHaveCount(0)
+    await answerCorrectly(page)
+    await expect(page.getByTestId('number-line')).toHaveAttribute('data-kind', shape)
+    await expectCleanPage(page, `Zahlenstrahl ${kind}`)
+  }
+  for (const [kind, level] of [
+    ['stellen-zaehlen', 1],
+    ['stellen-zaehlen', 2],
+    ['stellen-zaehlen', 3],
+    ['genauigkeit', 2],
+    ['genauigkeit', 3],
+    ['runden', 2],
+    ['runden', 3],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `${kind} ${level}`)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `${kind} ${level} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Ergebnis sinnvoll runden“ zeigt den Zahlenstrahl', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-runden')
+  await expect(page.getByRole('heading', { name: 'Ergebnis sinnvoll runden' })).toBeVisible()
+  await expect(page.getByTestId('number-line').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Runden')
   expect(errors).toEqual([])
 })
 
