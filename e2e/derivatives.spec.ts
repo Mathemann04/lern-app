@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 import { derive } from '../src/engine/derive/derive.ts'
+import { wrongAnswers } from '../src/engine/derive/errorRules.ts'
 import { toLatex } from '../src/engine/expr/print.ts'
 import { prepare, prepareMistakes } from '../src/engine/derive/prepare.ts'
 import { prepareDerivativeFree } from '../src/engine/check/derivativeFree.ts'
@@ -304,5 +305,84 @@ test('Vorher umformen frei: falsch zerlegter Logarithmus wird benannt, die Ablei
   await expectCleanPage(page, 'frei falsch umgeformt')
   await answer(result)
   await expect(feedback).toContainText('Richtig!')
+  expect(errors).toEqual([])
+})
+
+// Bild „Tangente und Steigung“ (M13 Schritt 4b-2): beim Ergebnis geführt (Tangente laufen lassen, Regler, typischer Fehler
+// rot), frei mit der eigenen Ableitung (rot, wo sie nicht passt; richtig ohne Rot) und auf der Lernkarte
+const TANGENT_NUMBER = 'kette.3-7'
+function tangentAnswers(): { wrong: string; result: string } {
+  const { task } = buildBlockDerivative('kette', 3, 7)
+  if (task.kind !== 'function') throw new Error('keine Funktion')
+  const wrong = wrongAnswers(task.expr).find((w) => w.errorRule.id === 'chain-inner-forgotten')
+  if (!wrong) throw new Error('kein Fehler „innere Ableitung vergessen“')
+  return { wrong: toLatex(wrong.result), result: toLatex(derive(task.expr).result) }
+}
+
+test('Bild „Tangente und Steigung“ beim Ergebnis: Tangente läuft, Regler, typischer Fehler rot', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  await page.goto(`./#/ueben/ableiten/${TANGENT_NUMBER}`)
+  await solveWholeTask(page, 'f′(x)')
+  const graph = page.getByTestId('result').getByTestId('tangent-graph')
+  await expect(graph).toBeVisible()
+  await expect(graph.locator('[data-curve="f"]').first()).toBeVisible()
+  await expect(graph.locator('[data-curve="d"]').first()).toBeAttached()
+  await expect(graph.getByTestId('tangent-line')).toBeAttached()
+  await expect(graph).toHaveAttribute('data-playing', 'false')
+  // Tangente laufen lassen: läuft von links los, steht am Ende ganz rechts
+  await graph.getByRole('button', { name: 'Tangente laufen lassen' }).click()
+  await expect(graph).toHaveAttribute('data-playing', 'true')
+  await expect(graph).toHaveAttribute('data-playing', 'false', { timeout: 15_000 })
+  const last = Number(await graph.getByTestId('tangent-slider').getAttribute('max'))
+  await expect(graph).toHaveAttribute('data-index', String(last))
+  // Regler: an den Anfang, dann drei Stellen weiter
+  const slider = graph.getByTestId('tangent-slider')
+  await slider.focus()
+  await page.keyboard.press('Home')
+  await expect(graph).toHaveAttribute('data-index', '0')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+  await expect(graph).toHaveAttribute('data-index', '3')
+  await expect(graph.getByTestId('tangent-readout')).toContainText('Steigung der Tangente')
+  // typischer Fehler: rot, wo er nicht zur Steigung passt
+  await expect(graph.locator('[data-fits]')).toHaveCount(0)
+  await graph.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(graph.locator('[data-fits="false"]').first()).toBeAttached()
+  await expect(graph).toContainText('typischen Fehler')
+  await expectCleanPage(page, 'Tangente geführt')
+  await graph.getByRole('button', { name: 'Fehler ausblenden' }).click()
+  await expect(graph.locator('[data-fits]')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('Bild „Tangente und Steigung“ frei: eigene Ableitung rot, wo sie nicht passt; richtig ohne Rot; Lernkarte', async ({ page }) => {
+  const errors = collectErrors(page)
+  const { wrong, result } = tangentAnswers()
+  await page.goto(`./#/frei/ableiten/${TANGENT_NUMBER}`)
+  await expect(page.locator('math-field[data-ready]')).toBeVisible()
+  const answer = async (latex: string) =>
+    page.evaluate((value) => {
+      const mf = document.querySelector('math-field') as HTMLElement & { value: string; executeCommand: (c: string) => void }
+      mf.value = value
+      mf.executeCommand('commit')
+    }, latex)
+  const feedback = page.locator('[aria-live="polite"]')
+  const graph = feedback.getByTestId('tangent-graph')
+  await answer(wrong)
+  await expect(graph).toBeVisible()
+  await expect(graph.locator('[data-fits="false"]').first()).toBeAttached()
+  await expect(graph).toContainText('rot, wo sie nicht passt')
+  // ohne eigenen Knopf für den typischen Fehler: Das Bild zeigt die eigene Ableitung
+  await expect(graph.getByRole('button', { name: 'Typischen Fehler zeigen' })).toHaveCount(0)
+  await expectCleanPage(page, 'Tangente frei falsch')
+  await answer(result)
+  await expect(feedback).toContainText('Richtig!')
+  await expect(graph.locator('[data-fits="false"]')).toHaveCount(0)
+  await expect(graph.locator('[data-fits="true"]').first()).toBeAttached()
+  await expect(graph).toContainText('liegt überall')
+  await expectCleanPage(page, 'Tangente frei richtig')
+  await page.goto('./#/karten/ableitungen/chain')
+  await expect(page.getByLabel('Beispiel').getByTestId('tangent-graph')).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Kettenregel')
   expect(errors).toEqual([])
 })

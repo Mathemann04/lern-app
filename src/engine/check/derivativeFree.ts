@@ -4,7 +4,7 @@ import { explainError, explainPrepareMistake, explainSolveMistake } from '../exp
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import type { Expr } from '../expr/types.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
-import { type FunctionAnswerContext, type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck, prepareSecondCheck, sameFunction } from './answer.ts'
+import { type FunctionAnswerContext, type Verdict, checkAnswer, oddPowersAsRoots, prepareAnswerCheck, prepareImplicitCheck, prepareSecondCheck, sameFunction } from './answer.ts'
 import { clearlyDifferent } from './numeric.ts'
 import type { FreeTask, FreeVerdict } from './freeTask.ts'
 
@@ -104,12 +104,15 @@ export function prepareDerivativeFree(ref: TaskRef): FreeTask {
     keyboard: constants ? { kind: 'derivative', constants } : { kind: 'derivative' },
     check: (latex) => {
       const verdict = checkAnswer(context, latex)
+      // die gelesene Ableitung für das Bild „Tangente und Steigung“ (M13 Schritt 4b-2), nicht beim impliziten Ableiten; x^{1/3}
+      // wie bei der Prüfung als dritte Wurzel (sonst fehlte der Graph links von 0)
+      const answer = verdict.kind !== 'unreadable' && task.kind !== 'implicit' ? { answer: oddPowersAsRoots(verdict.answer) } : {}
       // ein Fehler beim Umformen sagt mehr als „bis auf einen Faktor“ (typische Fehler beim Ableiten gehen vor)
       if (prepared && (verdict.kind === 'wrong' || verdict.kind === 'wrongFactor' || verdict.kind === 'wrongSign')) {
         const hit = prepared.extra.mistakes.find(({ derivative }) => sameFunction(derivative, verdict.answer, prepared.context.points, 3))
-        if (hit) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: hit.mistake.id, name: hit.mistake.name, why: explainPrepareMistake(hit.mistake.id) } }
+        if (hit) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: hit.mistake.id, name: hit.mistake.name, why: explainPrepareMistake(hit.mistake.id) }, ...answer }
       }
-      return derivativeFreeVerdict(verdict, task.kind === 'second')
+      return { ...derivativeFreeVerdict(verdict, task.kind === 'second'), ...answer }
     },
   }
 }

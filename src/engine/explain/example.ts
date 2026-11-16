@@ -1,3 +1,4 @@
+import type { TangentInput } from '../analysis/tangent.ts'
 import { type Derivation, PLACEHOLDER, derive } from '../derive/derive.ts'
 import { deriveImplicit, implicitResult, sortedEquation } from '../derive/implicit.ts'
 import { type PrepareKind, prepare } from '../derive/prepare.ts'
@@ -25,6 +26,14 @@ export type WorkedExample = {
   // Die letzte Zeile endet mit dem Ergebnis
   readonly lines: readonly ExampleLine[]
   readonly result: Expr
+}
+
+// Bild „Tangente und Steigung“ zu einem Beispiel beim Ableiten (M13 Schritt 4b-2): Funktion und ihre Ableitung (result aus
+// cardExample); nicht bei Brüchen, beim Umstellen und beim impliziten Ableiten
+export function exampleTangent(e: MathCardExample, result: Expr): TangentInput | null {
+  if (isPreparedExample(e)) return { f: e.prepared, d: result }
+  if (isFractionExample(e) || isRearrangeExample(e) || isEquation(e)) return null
+  return { f: e, d: result }
 }
 
 // Beispiel einer Lernkarte, beim Ableiten, bei Brüchen und beim Umstellen. Chemie-Beispiele
