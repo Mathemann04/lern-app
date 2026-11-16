@@ -1,6 +1,6 @@
-import { type Page, expect, test } from '@playwright/test'
+import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a): Fach mit den Tätigkeiten „Freischneiden“ und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1): Fach mit den Tätigkeiten „Freischneiden“ und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -189,7 +189,7 @@ test('falsche Gleichung zeigt „Warum ist das falsch?“ mit eigenem Text', asy
 // Freischneiden (Schritt 2a): Tätigkeit mit drei Bausteinen, Stufen 1 und 2 mit Bildern als Antworten, „Warum ist das
 // falsch?“ mit eigenem Text, am Schluss das Freikörperbild mit „Lager lösen“
 
-test('Freischneiden: Tätigkeit mit drei Bausteinen, Beispielbild, Stufen 1 und 2 spielbar', async ({ page }) => {
+test('Freischneiden: Tätigkeit mit drei Bausteinen, Beispielbild, Stufen 1 bis 3 spielbar', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mechanik')
   await page.getByRole('link', { name: /Freischneiden/ }).click()
@@ -200,8 +200,8 @@ test('Freischneiden: Tätigkeit mit drei Bausteinen, Beispielbild, Stufen 1 und 
   await expect(example.locator('.katex').first()).toBeVisible()
   const levels = page.getByRole('radio', { name: /^Stufe \d/ })
   await expect(levels).toHaveCount(5)
-  for (const i of [0, 1]) await expect(levels.nth(i)).toBeEnabled()
-  for (const i of [2, 3, 4]) await expect(levels.nth(i)).toBeDisabled()
+  for (const i of [0, 1, 2]) await expect(levels.nth(i)).toBeEnabled()
+  for (const i of [3, 4]) await expect(levels.nth(i)).toBeDisabled()
   await expectCleanPage(page, 'Tätigkeit Freischneiden')
   expect(errors).toEqual([])
 })
@@ -241,6 +241,99 @@ test('Freischneiden: falsches Bild zeigt „Warum ist das falsch?“ mit eigenem
   await expect(wrongFeedback(page)).toBeVisible()
   await expect(page.getByText(/einwertig|Festlager|Moment|entfernen|Lager|Kraft/).first()).toBeVisible()
   await expectCleanPage(page, 'Freischneiden falsch')
+  expect(errors).toEqual([])
+})
+
+// Stufe 3 (Schritt 2b-1): „Welcher Pfeil ist falsch?“ im Bild antippen (oder als Knopf), dann den Anschluss richtig
+// freischneiden; der gefundene Pfeil wird rot, am Schluss das richtige Freikörperbild
+
+// Stelle im Bild (relativ zum Bild), an der ein Antippen beim Pfeil mit diesem Namen ankommt: auf seiner Fläche gesucht, wie
+// ein Finger sie träfe (oben liegende Flächen anderer Pfeile zählen mit); null, wenn der Pfeil nirgends anzutippen ist
+async function tapPoint(figure: Locator, name: string) {
+  await figure.scrollIntoViewIfNeeded()
+  return figure.evaluate((fig, label) => {
+    const svg = fig.querySelector('svg')!.getBoundingClientRect()
+    for (const el of fig.querySelectorAll(`[data-taps] [data-tap="${CSS.escape(label)}"]`)) {
+      const g = el as SVGGeometryElement
+      const m = g.getScreenCTM()
+      if (!m) continue
+      const pts: DOMPoint[] = []
+      if (g.tagName === 'circle' && g.getAttribute('fill') === 'transparent') {
+        const b = g.getBBox()
+        pts.push(new DOMPoint(b.x + b.width / 2, b.y + b.height / 2))
+      } else for (const f of [0.5, 0.7, 0.3, 0.85, 0.15]) pts.push(g.getPointAtLength(g.getTotalLength() * f))
+      for (const p of pts) {
+        const x = m.a * p.x + m.c * p.y + m.e
+        const y = m.b * p.x + m.d * p.y + m.f
+        if (document.elementFromPoint(x, y)?.getAttribute('data-tap') === label) return { x: x - svg.left, y: y - svg.top }
+      }
+    }
+    return null
+  }, name)
+}
+
+for (const [block, seed] of [
+  ['lagerarten', 2],
+  ['seilefedern', 1],
+  ['kontakt', 6],
+] as const)
+  test(`Freischneiden Stufe 3, ${block}.3-${seed}: falschen Pfeil im Bild antippen, dann richtig freischneiden`, async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-frei/${block}.3-${seed}`)
+    await expect(page.locator('#question')).toHaveText('Welcher Pfeil ist falsch?')
+    // Bild der Aufgabe und Freikörperbild zum Prüfen
+    await expect(page.getByTestId('statics')).toHaveCount(2)
+    const check = page.getByRole('figure', { name: 'Freikörperbild prüfen' })
+    const names = check.locator('[data-taps] circle[r="14"]')
+    const count = await names.count()
+    expect(count).toBeGreaterThanOrEqual(4)
+    await expect(answers(page)).toHaveCount(count)
+    await expectCleanPage(page, `${block}.3 Pfeile`)
+    // jeder Pfeil lässt sich irgendwo antippen, und dort kommt das Antippen bei ihm an
+    const labels = await names.evaluateAll((els) => els.map((e) => e.getAttribute('data-tap') ?? ''))
+    for (const name of labels) expect(await tapPoint(check, name), name).not.toBeNull()
+    // im Bild antippen, bis der falsche Pfeil gefunden ist; eine falsche Wahl erklärt, warum dieser Pfeil stimmt
+    for (const name of labels) {
+      if (await correctFeedback(page).isVisible()) break
+      // nach einer falschen Wahl rollt die Seite zur Rückmeldung; click wartet, bis das Bild still steht
+      const wrongBefore = await answers(page).and(page.getByLabel('Falsche Antwort')).count()
+      const at = await tapPoint(check, name)
+      await check.locator('svg').click({ position: at! })
+      // das Antippen zählt: richtig, oder eine falsche Antwort mehr
+      await expect(async () => {
+        const solved = await correctFeedback(page).isVisible()
+        expect(solved || (await answers(page).and(page.getByLabel('Falsche Antwort')).count()) === wrongBefore + 1).toBe(true)
+      }).toPass({ timeout: 5000 })
+      if (await wrongFeedback(page).isVisible()) {
+        await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+        await expect(page.getByText(/stimmt\./).first()).toBeVisible()
+      }
+    }
+    await expect(correctFeedback(page)).toBeVisible()
+    await expect(check).toHaveAttribute('data-found', /.+/)
+    await expect(check.locator('[data-bad]').first()).toBeVisible()
+    await expect(check.locator('[data-taps]')).toHaveCount(1)
+    await expect(check.locator('[data-taps] [data-tap]')).toHaveCount(0)
+    await expectCleanPage(page, `${block}.3 gefunden`)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    // richtig freischneiden: Ausschnitte als Antworten
+    await expect(answers(page).first().getByTestId('statics-choice')).toBeVisible()
+    await expect(answers(page)).toHaveCount(4)
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result.locator('[data-reaction]').first()).toBeVisible()
+    await expectCleanPage(page, `${block}.3 fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Lernkarte „Freikörperbild prüfen“ zeigt ein Beispiel der Stufe 3 mit dem falschen Pfeil in Rot', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-pruefen')
+  await expect(page.getByRole('heading', { name: 'Freikörperbild prüfen: Pfeil für Pfeil' })).toBeVisible()
+  const wrong = page.getByRole('figure', { name: 'Freikörperbild mit einem falschen Pfeil (rot)' }).first()
+  await expect(wrong).toBeVisible()
+  await expect(wrong.locator('[data-bad]').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte prüfen')
   expect(errors).toEqual([])
 })
 

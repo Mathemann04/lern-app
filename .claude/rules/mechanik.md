@@ -145,8 +145,8 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   Pfeilrichtung, Aufträge).
 - Freischneiden (Schritt 2a): Tätigkeit `tm-frei` (`MECH_FREI`, orange, Bild `freebody`, vor `tm-lager` im Katalog, Ordner der
   Lernkarten `mechanik` geteilt, darum Farbe des Gebiets über `cardsTone`), Bausteine `lagerarten`, `seilefedern`, `kontakt`
-  (Codes 59 bis 61, Gruppe `tm-schnitt`, `FREI_BLOCKS`, `FREI_PLAYABLE_COMBOS` nur Stufen 1 und 2), freier Modus noch nicht
-  (`free: false`, `prepareFreiFree` wirft). `mechEngine.ts`: `buildMechTask` baut bei Nummern mit diesen Bausteinen eine
+  (Codes 59 bis 61, Gruppe `tm-schnitt`, `FREI_BLOCKS`, `FREI_PLAYABLE_COMBOS` Stufen 1 bis 3, in Stufe 3 auch Paare), freier
+  Modus noch nicht (`free: false`, `prepareFreiFree` wirft; kommt mit Schritt 2b-2). `mechEngine.ts`: `buildMechTask` baut bei Nummern mit diesen Bausteinen eine
   Aufgabe zum Freischneiden (auch für Lernkarten), `planFreiTask`, `freiForm`, `nextFreiSeed` (ein Baustein je Aufgabe).
   `mech/freeBody.ts`: Anschluss `Joint` (`fest`, `los` auch schräg mit `tilt`, `einspannung` mit `wall`, `pendel`, `seil`,
   `feder`, `kontakt` mit `surface` flat/slope/wall, `kante`, `rolle` = Seil über eine feste Rolle als Last), `dir` = Richtung der
@@ -163,9 +163,27 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/freeBodyTasks.test.ts` (Freikörperbild aus der Lagertabelle mit der Richtung aus dem Bild, Gleichgewicht mit Cramer,
   falsche nie gleichwertig, Flächen schneiden das Teil nicht, Fehler, Karten, Abwechslung), Browser-Test in
   `e2e/mechanik.spec.ts`.
+- Stufe 3 (Schritt 2b-1): `makeScene3` in `freeBodyTasks.ts` (Gestalten `PLANS3` je Hauptbaustein mit Gewicht: `geo3Fest`
+  Festlager und ein besonderer Anschluss, wahlweise Seil über eine Rolle `ropeAt` (schräg weg vom Anschluss) oder Gewicht $G$
+  in der Mitte; `geo3Drei` drei einwertige Lager, das mittlere bei 2 m bis L − 2 m schräg zum ferneren Ende; `geo3Leiter`
+  schräger Balken mit $G$; keine Einspannung). Bausteine `blocksOf` aus den besonderen Anschlüssen (`BLOCK_OF`), ein Fehler am
+  Festlager nimmt „Lager“ dazu, höchstens zwei. `FreiScene` hat `rope` (Seil über die Rolle, Name = nächster Buchstabe nach
+  den Lagern), `blocks`, `slip`; `special` = Anschluss mit dem falschen Pfeil. Falscher Pfeil aus `singleSlips` (`freeBody.ts`:
+  Fehler, bei denen genau ein Pfeil anders ist, ersetzt mit gleichem Namen oder ein Moment dazu; `sameArrow` wie `jointKey`),
+  nie längs des Teils mitten auf dem Teil (`alongPart`). `buildLoads` mit `LoadExtras` (nur Stufe 3: `first`, `busy`, `ups`,
+  `wide` = schräge Kräfte 1,5 m weg von anderen Lasten); ohne sie wie Schritt 2a (alte Nummern unverändert). Schritte
+  `arrowStep` (Id `pfeil`, Bild `statics` = Freikörperbild mit dem Fehler, Antworten alle Pfeile mit `Choice.arrow`, erst
+  Lagerkräfte, dann Lasten sortiert; falsche Wahl ohne Fehlerregel mit `rightWhy` „$X$ stimmt. …“, verrät den falschen nie) und
+  `detailStep(…, shown)` (der gezeigte Fehler unter den falschen Bildern). Karte `tm-pruefen` (Stufe 3). `nextFreiSeed` zieht
+  in Stufe 3, bis alle Bausteine angekreuzt sind (`freiTaskBlocks` baut dazu die Aufgabe). Tests: Stufe 3 in
+  `freeBodyTasks.test.ts` (genau ein Pfeil gegen die Lagertabelle falsch, Antworten, Folgeschritt, nicht längs des Teils,
+  Bausteine, Richtungswörter), Browser-Test mit Antippen an echten Stellen (`tapPoint`).
 - Bilder seit Schritt 2a (`PlanarFigure.tsx`): Lager `feder` (Zickzack, Boden oder Decke am anderen Ende), `kontakt` (glatte
   Fläche mit „glatt“, schräg als Keil mit Winkel unten, `corner` = Kante eines schraffierten Klotzes); `compact` (Bild als
   Antwort: ohne Maßketten und Achsenkreuz, Namen kleiner, `data-testid="statics-choice"`); `release` mit Knopf „Lager lösen“
   (`data-testid="release-play"`, `data-release` running/done; Lager verblassen, Lagerkräfte wachsen, Namen zuletzt; bei
   „Bewegung reduzieren“ sofort fertig); Bilder höchstens 1,35-fach (Antwort 1,1-fach) und höchstens 320 px (150 px) hoch;
   Name der senkrechten Lagerkraft auf der Seite ohne schräg abwärts laufenden Stab; Punktname außerhalb eines Drehpfeils.
+  Seit 2b-1: Ein Pfeil, der auf einem Stab läge (`along`), steht auf der anderen Seite des Punkts (`pushes`, auch für die
+  Punktnamen in `occupied`); Antippen über `ArrowTap` (`tap` an `StaticsFigure`): unsichtbare Flächen `TapAreas` mit
+  `data-tap` (Ringe, Streckenlasten, Namen, darüber die Pfeile), `found` färbt den gefundenen Pfeil rot (`data-found`).

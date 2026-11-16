@@ -40,6 +40,9 @@ export type Choice = {
   readonly drawing?: VectorDrawing
   // Antwort als Bild eines Tragwerks (M11 Schritt 2a, Freikörperbild wählen); content beschreibt es in Worten
   readonly statics?: StaticsFigure
+  // Antwort ist ein Pfeil im Bild des Schritts (step.statics), Name wie im Bild (M11 Schritt 2b-1, „Welcher Pfeil ist
+  // falsch?“): Er lässt sich auch im Bild antippen
+  readonly arrow?: string
 }
 
 export type GuidedStep = {

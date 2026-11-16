@@ -3,7 +3,7 @@ import type { GuidedTaskBase } from '../guided/types.ts'
 import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import type { StaticsFigure } from './figure.ts'
-import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, isFreiBlock } from './freeBodyTasks.ts'
+import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
@@ -15,7 +15,8 @@ import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTask
 // (frameTasks.ts, Schritt 1b-1). Nummern mit Baustein („einzelkraft.2-4711“); ab Stufe 2 nimmt eine Aufgabe manchmal
 // weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus seit
 // Schritt 1b-2a (free.ts): alle gesuchten Größen eintippen. Stufe 5 rechnet mit Buchstaben (letterTasks.ts, Schritt 1b-2c),
-// frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts).
+// frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts; Stufe 3
+// „Welcher Pfeil ist falsch?“ seit Schritt 2b-1).
 
 // Nummern mit einem Baustein des Freischneidens (Schritt 2a) bauen eine Aufgabe zum Freischneiden (auch für Lernkarten)
 const isFreiRef = (ref: TaskRef) => {
@@ -59,13 +60,20 @@ export const planFreiTask = (ref: TaskRef): GuidedTaskBase => buildFreiTask(ref)
 export const freiForm = (ref: TaskRef): string => buildFreiTask(ref).form
 export const freiExampleFigure = (ref: TaskRef): StaticsFigure => buildFreiTask(ref).statics
 
-// Jede Aufgabe übt genau einen Baustein: erst ein angekreuzter Baustein (jeder gleich oft), dann eine Nummer
+// Erst ein angekreuzter Baustein (jeder gleich oft), dann eine Nummer. Stufen 1 und 2 üben genau diesen Baustein; in Stufe 3
+// nimmt eine Aufgabe manchmal einen zweiten dazu (Schritt 2b-1), darum dort ziehen, bis alle ihre Bausteine angekreuzt sind
 export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number {
   const playable = FREI_BLOCK_IDS.filter((b) => FREI_PLAYABLE_COMBOS[level].includes(b))
   const all: readonly FreiBlock[] = playable.length > 0 ? playable : FREI_BLOCK_IDS
   const chosen = all.filter((b) => !parts || parts.has(b))
   const pool = chosen.length > 0 ? chosen : all
-  return blockSeed(pool[Math.floor(Math.random() * pool.length)], randomSeed())
+  const draw = () => blockSeed(pool[Math.floor(Math.random() * pool.length)], randomSeed())
+  if (level !== 3) return draw()
+  for (let i = 0; i < 200; i++) {
+    const seed = draw()
+    if (freiTaskBlocks({ level, seed }).every((b) => pool.includes(b))) return seed
+  }
+  return draw()
 }
 
 // Einen freien Modus gibt es erst mit Schritt 2b („Pfeile setzen“); der Katalog bietet ihn nicht an

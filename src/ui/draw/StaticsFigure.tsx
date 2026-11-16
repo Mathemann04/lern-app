@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react'
 import type { BeamFigure, FigureLoad, FigureReaction, FigureResultant, FigureSupport, StaticsFigure as Figure } from '../../engine/mech/figure.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { type Highlight, PlanarStatics } from './PlanarFigure.tsx'
+import { type ArrowTap, type Highlight, PlanarStatics } from './PlanarFigure.tsx'
 import { STATICS_MARGIN, STATICS_W } from './staticsLayout.ts'
 
 // Tragwerk als Bild (M11, docs/PLAN-M11.md „Bilder“): Balken, Lager wie im Skript (Festlager direkt auf der Schraffur,
@@ -392,17 +392,18 @@ function fittingDims(texts: readonly { readonly x: number; readonly half: number
   return shown
 }
 
-type Props = { figure: Figure; label?: string }
+// tap: Pfeile zum Antippen (nur ebene Tragwerke, Schritt 2b-1)
+type Props = { figure: Figure; label?: string; tap?: ArrowTap }
 
 // Balken (Stufen 1 bis 3) oder ebenes Tragwerk (ab Stufe 4, PlanarFigure.tsx); mit typischem Fehler darunter der Knopf
 // „Typischen Fehler zeigen“ und, eingeblendet, die Erklärung
-export function StaticsFigure({ figure, label }: Props) {
+export function StaticsFigure({ figure, label, tap }: Props) {
   // gilt nur für dieses Bild: Bei einer neuen Aufgabe ist der Fehler wieder ausgeblendet
   const [shownFor, setShownFor] = useState<Figure | null>(null)
   const mistake = figure.mistake
   const shown = mistake !== undefined && shownFor === figure
   const bad: Highlight = shown ? { names: new Set(mistake.values.map((v) => v.name)), load: mistake.load } : null
-  const picture = figure.kind === 'planar' ? <PlanarStatics figure={figure} label={label} bad={bad} /> : <BeamStatics figure={figure} label={label} bad={bad} />
+  const picture = figure.kind === 'planar' ? <PlanarStatics figure={figure} label={label} bad={bad} tap={tap} /> : <BeamStatics figure={figure} label={label} bad={bad} />
   if (!mistake) return picture
   return (
     <div className="space-y-2">

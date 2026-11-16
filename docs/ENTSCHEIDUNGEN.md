@@ -1960,6 +1960,31 @@ Neue Entscheidungen unten anfügen.
     beide Tätigkeiten teilen sich den Ordner, er trägt deshalb die Farbe des Gebiets.
   - **„Lager lösen“** am Freikörperbild des Ergebnisses (auch auf den Lernkarten): Die Lager verblassen, die Lagerkräfte
     wachsen an ihrer Stelle, zuletzt erscheinen die Namen; bei „Bewegung reduzieren“ ohne Animation.
+- 16.11.2026: M11 Schritt 2b-1 (Freischneiden, Stufe 3, Spur C). Entscheidungen:
+  - **Schritt 2b geteilt:** 2b-1 Stufe 3 mit „Welcher Pfeil ist falsch?“, 2b-2 der freie Modus „Pfeile setzen“ (Eingabe
+    allgemein unter `src/ui/draw/`, auch für Physik). Grund: Schritt 2a allein brauchte fast drei Stunden, das Besetzt-Schild
+    läuft nach drei Stunden ab.
+  - **Stufe 3 „Kombiniert“:** zwei besondere Anschlüsse in einer Aufgabe (z. B. schräges Loslager und Seil über eine Rolle,
+    oder drei einwertige Lager ohne Festlager: Loslager, schräges Loslager und Pendelstütze bzw. glatte Auflage, glatte schräge
+    Fläche und Seil), dazu das Gewicht $G$ des Balkens (nie zusammen mit einem Seil über eine Rolle, dort heißt das Gewicht
+    $G$). Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten; sie kommt nur dran, wenn beide angekreuzt sind.
+  - **Zwei Schritte:** erst „Welcher Pfeil ist falsch?“ im Freikörperbild (genau ein Pfeil ist falsch, aus einem typischen
+    Fehler: falsche Richtung, Seil auf Druck, Kraft des Teils selbst, Moment an einem drehbaren Lager, Kraft am Seil über die
+    Rolle senkrecht), dann den Anschluss richtig freischneiden (vier Ausschnitte, der gezeigte Fehler ist dabei). Nicht
+    dabei: Fehler, bei denen etwas fehlt (nicht anzutippen), und „zwei Kräfte statt einer“ (dann hießen zwei Pfeile anders).
+  - **Antippen im Bild** oder den Namen als Knopf wählen (Knöpfe in einem Raster, mindestens 44 px). Wer einen richtigen Pfeil
+    wählt, liest, warum dieser stimmt, ohne dass der falsche verraten wird; diese Wahl hat keinen eigenen typischen Fehler
+    (sie ist kein Fehler aus den Unterlagen), zählt aber als Fehlversuch. Der gefundene Pfeil wird rot.
+  - **Keine Einspannung in Stufe 3:** Ihre typischen Fehler lassen etwas weg; es gäbe keinen falschen Pfeil an ihr, und die
+    Antwort wäre immer dieselbe (Befund der unabhängigen Prüfung).
+  - **Fehler am Festlager** (Moment an einem drehbaren Lager) übt die Lager: Die Aufgabe gehört dann auch zum Baustein „Lager“
+    (Befund der unabhängigen Prüfung); nie mehr als zwei Bausteine.
+  - **Bilder:** Ein Pfeil, der auf einem Teil läge, steht auf der anderen Seite des Punkts (dieselbe Kraft, einmal drückend,
+    einmal ziehend gezeichnet; gilt für alle ebenen Tragwerke). Mitten auf einem Teil ist der falsche Pfeil nie einer längs des
+    Teils. Schräge Kräfte halten in Stufe 3 1,5 m Abstand zu anderen Lasten, keine Last steht unter einem Seil nach oben oder
+    unter der Rolle (in Stufe 2 kann sich eine schräge Kraft noch mit einer Nachbarlast kreuzen; das ändern hieße, alte
+    Nummern gäben andere Aufgaben, darum später zusammen mit 2c). Beim Antippen liegen die Pfeile über den Namen: Ein Name, der
+    auf einem anderen Pfeil steht, nimmt diesem das Antippen nicht weg.
 - 16.11.2026: M13 Schritt 5a-1 (Tätigkeit „Funktionen“ mit dem Baustein „Umkehrfunktion“, Spur A). Entscheidungen:
   - **Schritt 5a geteilt** in 5a-1 (Tätigkeit mit dem Baustein „Umkehrfunktion“), 5a-2 (Klausuraufgabe „Umkehrfunktion“),
     5a-3 (Baustein „Definitionsbereich und Wertemenge“) und 5a-4 (Bild „Spiegeln“), weil der Schritt sehr groß ist. Die

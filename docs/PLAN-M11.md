@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3 und 2a fertig (16.11.2026), als Nächstes Schritt 2b (Freischneiden: Stufe 3 und „Pfeile setzen“).
+1b-2b, 1b-2c, 1b-3, 2a und 2b-1 fertig (16.11.2026), als Nächstes Schritt 2b-2 (Freischneiden: freier Modus „Pfeile setzen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -369,8 +369,22 @@ dunkel), Pull Request.
      „Welches Freikörperbild des ganzen Balkens ist richtig?“ (am Handy untereinander). Falsche Bilder aus elf Fehlern
      `tm-frei-…`, nie gleichwertig; das Modell ist immer gültig (statisch bestimmt, Seil zieht, Berührung drückt). Am Ergebnis
      das Freikörperbild mit „Lager lösen“. Drei Lernkarten; freier Modus noch nicht (Knopf „Frei“: kommt bald).
-   - **2b:** Stufe 3 (Seil über Rolle, Berührung, Gewicht und schräges Lager zusammen; „Welcher Pfeil ist falsch?“ antippen)
-     und der freie Modus „Pfeile setzen“ (Eingabe allgemein unter `src/ui/draw/`, auch für Physik).
+   - **2b** ist geteilt (Entscheidung 16.11.2026):
+   - **2b-1:** Stufe 3 (Seil über Rolle, Berührung, Gewicht und schräges Lager zusammen; „Welcher Pfeil ist falsch?“ antippen).
+     **Gebaut (16.11.2026):** Gestalten mit zwei besonderen Anschlüssen: Festlager und schräges Loslager, Pendelstütze, Seil,
+     Feder oder glatte schräge Fläche, oft dazu ein Seil über eine Rolle; drei einwertige Lager ohne Festlager (Loslager,
+     schräges Loslager, Pendelstütze bzw. Seil; glatte Auflage, glatte schräge Fläche, Seil bzw. Pendelstütze); schräger Balken
+     mit Gewicht $G$ an glatter Wand oder auf einer Kante; Winkel mit Rolle. Eine Aufgabe hat einen Hauptbaustein und manchmal
+     einen zweiten. Schritt 1: „Welcher Pfeil ist falsch?“ im Freikörperbild, genau ein Pfeil falsch (typischer Fehler mit
+     einem Pfeil: falsche Richtung, Seil auf Druck, Kraft des Teils selbst, Ecke, Moment an einem drehbaren Lager, Seil über die
+     Rolle senkrecht), im Bild antippen oder den Namen wählen; ein richtiger Pfeil erklärt, warum er stimmt; der gefundene wird
+     rot. Schritt 2: den Anschluss richtig freischneiden (vier Ausschnitte, der gezeigte Fehler ist dabei). Am Ergebnis das
+     Freikörperbild mit „Lager lösen“. Neue Lernkarte „Freikörperbild prüfen: Pfeil für Pfeil“ (zeigt das geprüfte Bild mit
+     dem falschen Pfeil in Rot). Keine neuen Fehler. Keine Einspannung in Stufe 3 (ihre Fehler lassen etwas weg).
+   - **2b-2:** der freie Modus „Pfeile setzen“ in den Stufen 1 bis 3 (Eingabe allgemein unter `src/ui/draw/`, auch für Physik):
+     je Anschluss Kräfte und Momente aus einer Leiste unter dem Bild wählen wie im Entwurf, das Bild zeigt sie sofort; die
+     Richtung darf frei angenommen werden, Seile nur als Zug, glatte Berührung nur als Druck; Prüfen erkennt die typischen
+     Fehler je Anschluss.
    - **2c:** Stufen 4 und 5 mit dem Baustein „Gelenke und mehrere Teile“ (zwei und drei Teile, gegengleiche Zwischenkräfte,
      ganzes System gegen getrennte Teile, Walzen aufeinander, Leiter mit Seil).
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
@@ -413,6 +427,9 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
   Schritt 1a, die alle Tätigkeiten nutzen, und Tests, die Bild und Aufgabe vergleichen.
 - **Pfeile setzen am Handy** ist fummelig. Darum wie im Entwurf: Pfeile aus einer Leiste unter dem Bild wählen, das Bild
   zeigt sie sofort; Ziehen mit dem Finger nur als Zusatz.
+- **Pfeile antippen** (seit Schritt 2b-1): Namen stehen manchmal auf einem anderen Pfeil; darum liegen die Flächen der Pfeile
+  über denen der Namen, und dieselben Antworten gibt es als Knöpfe. In Stufe 2 kann sich eine schräge Kraft noch mit einer
+  Nachbarlast kreuzen (Stufe 3 hält 1,5 m Abstand); das wird mit Schritt 2c behoben.
 - **Räumliche Bilder** sind schwer zu lesen. Darum feste Schrägansicht, achsparallele Teile, Achsenkreuz immer dabei;
   drehbar wie die Vektorbilder aus M7 erst, wenn Zeit bleibt.
 - **Ohne Altklausur ist das Klausurniveau geschätzt** (nach den Blättern). Kommt eine Altklausur, wird der

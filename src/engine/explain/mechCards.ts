@@ -52,6 +52,20 @@ export const MECH_CARD_LIST: readonly Card[] = [
     examples: [{ mech: { block: 'kontakt', level: 1, seed: 2 } }, { mech: { block: 'kontakt', level: 1, seed: 5 } }],
     errors: ['tm-frei-ecke'],
   },
+  // Stufe 3 (Schritt 2b-1): „Welcher Pfeil ist falsch?“
+  {
+    id: 'tm-pruefen',
+    topic: 'mechanik',
+    title: 'Freikörperbild prüfen: Pfeil für Pfeil',
+    level: 3,
+    rules: [],
+    formulas: [T`\text{je Anschluss: genau seine Kräfte}`, T`\text{Seil zieht, glatte Fläche drückt}`],
+    memo: 'Prüfe ein Freikörperbild Anschluss für Anschluss mit dem Bild der Aufgabe daneben. Ist jedes Lager entfernt und durch genau seine Kräfte ersetzt? Stimmt die Richtung: senkrecht zur Gleitfläche oder Berührfläche, längs einer Stütze, eines Seils oder einer Feder? Zieht jedes Seil, drückt jede glatte Fläche? Ein Moment nur dort, wo das Drehen verhindert wird. Am Seil über eine feste Rolle zieht die Kraft in Seilrichtung. Zuletzt die Lasten: Alle sind da, so wie gegeben.',
+    note: 'Ein falscher Pfeil fällt beim Rechnen nicht immer auf: Mit einem falschen Freikörperbild lassen sich die Gleichungen trotzdem lösen, nur stimmt das Ergebnis nicht. Darum lohnt sich der Blick, bevor die erste Gleichung dasteht. Zum Schluss zählen: In der Ebene drei unbekannte Lagergrößen, so viele wie Gleichgewichtsbedingungen.',
+    when: 'Bevor du mit einem Freikörperbild rechnest, und bei jeder Aufgabe mit mehreren Lagern, Seilen und Berührungen.',
+    examples: [{ mech: { block: 'seilefedern', level: 3, seed: 1 } }, { mech: { block: 'kontakt', level: 3, seed: 2 } }],
+    errors: [],
+  },
   {
     id: 'tm-gleichgewicht',
     topic: 'mechanik',

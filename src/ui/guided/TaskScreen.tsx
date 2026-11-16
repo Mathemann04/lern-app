@@ -307,6 +307,18 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
   const lastWrong = step.choices.find((c) => c.id === wrongPicks.at(-1))
   // Antworten als Bilder (M7, „Bild wählen“; M11 Schritt 2a: Freikörperbilder) in zwei Spalten
   const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics)
+  // Antworten sind Pfeile im Bild (M11 Schritt 2b-1): im Bild antippen oder als kurze Knöpfe in einem Raster
+  const arrows = step.statics !== undefined && step.choices.length > 0 && step.choices.every((c) => c.arrow !== undefined)
+  const tap = arrows
+    ? {
+        labels: new Set(step.choices.filter((c) => !solved && !wrongPicks.includes(c.id)).map((c) => c.arrow!)),
+        onTap: (name: string) => {
+          const hit = step.choices.find((c) => c.arrow === name)
+          if (hit) pick(hit)
+        },
+        found: solved ? (step.choices.find((c) => c.correct)?.arrow ?? null) : null,
+      }
+    : undefined
 
   return (
     <section className="animate-step-in space-y-5" aria-labelledby="question">
@@ -324,7 +336,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.chain && <UnitChain key={step.id} chain={step.chain} solved={solved} />}
       {step.thermo && <ThermoScales key={step.id} figure={step.thermo} solved={solved} />}
       {step.numberLine && solved && <NumberLine key={step.id} figure={step.numberLine} />}
-      {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} />}
+      {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} tap={tap} />}
+      {arrows && !solved && <p className="text-sm text-zinc-600">Tippe den Pfeil im Bild an oder wähle seinen Namen.</p>}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 
       {step.drag && step.drawing ? (
@@ -352,7 +365,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       ) : step.multi ? (
         <MultiAnswers choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : (
-      <div className={pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
+      <div className={arrows ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
         {step.choices.map((choice) => {
           const isWrong = wrongPicks.includes(choice.id)
           const isEstimate = step.estimate !== undefined
@@ -365,7 +378,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
               aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.drawing || choice.statics ? choice.content.replace(/\$/g, '') : undefined}
-              className={`flex w-full items-center gap-3 rounded-2xl border-2 ${pictures ? 'px-2 py-2' : 'px-4 py-3'} text-left transition-colors ${
+              className={`flex w-full items-center rounded-2xl border-2 ${arrows ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
                   : isChosen
