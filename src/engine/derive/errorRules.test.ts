@@ -212,6 +212,9 @@ describe('falsche Ergebnisse aller Aufgaben', () => {
   })
 
   // Die Fallen der Klausur stehen nur in Aufgaben mit Baustein ab Stufe 3 (M13 Schritt 4a-2)
+  // Rechnet 720 Aufgaben mit allen falschen Antworten durch: allein etwa 45 s, auf den GitHub-Rechnern neben den anderen
+  // Testdateien zeitweise über 60 s (16.11.2026 auf main und in #184 rot). Deshalb eigene Zeitgrenze wie bei anderen
+  // schweren Tests; der Test selbst bleibt unverändert.
   it('Fallen: falsche Ergebnisse sind nie zufällig richtig', () => {
     let traps = 0
     for (const level of [3, 4, 5] as const) {
@@ -238,7 +241,7 @@ describe('falsche Ergebnisse aller Aufgaben', () => {
       }
     }
     expect(traps).toBeGreaterThan(50)
-  })
+  }, 180_000)
 
   it('nutzt jede Fehlerregel in mindestens einer Aufgabe', () => {
     const unused = ERROR_RULES.map((r) => r.id).filter((id) => !seen.has(id))
