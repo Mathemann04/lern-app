@@ -105,4 +105,5 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     zuerst, `focus` sicher dabei; „Bisher“ die ganze umgeformte Funktion; Karte `umformen-ln` bzw. `rewrite`), dann
     `planForExpression` der umgeformten Funktion; Ergebnis ist deren Ableitung, `ruleHint` mit `prepareRuleHint`. Ohne falsche
     Antwort fällt das Umformen weg (Aufgabe wie ohne)
-
+  - Klausuraufgabe „Ableitungen“ (M13 Schritt 4b-1): `singleStep(f, ref, question)` baut einen einzelnen Ableitungsschritt
+    (wie ein Summand der Summe) für Summanden ohne Regeln ineinander; die übrigen Fragen kommen aus `planForExpression`

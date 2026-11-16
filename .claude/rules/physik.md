@@ -61,6 +61,17 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Rechenarten `temp-kelvin`, `temp-fahrenheit` mit Schritt `ansatz`, `temp-differenz`, `temp-kette`). Bild
   `ui/phys/ThermoScales.tsx` über `GuidedStep.thermo` (Lernkarte: `asked: null`, alles sichtbar). In Vorlagen nie `${}`
   schreiben (`$…${}^\circ$` wird zur Einsetzung); im Fließtext nie das Wort „null“ klein.
+- Frei rechnen (1a-3): nur das Ergebnis eintippen, im Bildschirm des freien Modus (`FreeTaskScreen`, `FreeTask.quantity` mit
+  `checkQuantity`, gebaut von `phys/free.ts` aus dem letzten Schritt mit `numeric`; Lösungsweg aus den geführten Schritten).
+  `phys/quantity.ts`: `physNumeric` (Fehlerwerte mit Texten der Physik, fällt weg, was eingetippt richtig wäre oder einem
+  früheren zu nah liegt; Optionen `units`, `tolerance`, `also`), `unitChoices` (Knöpfe: gleiche Größe mit Faktor, andere
+  Größe mit Hinweis „Gesucht ist …“, Namen `KINDS`/`kindOf`), `TEMPERATURE_TOLERANCE` (0,5 % oder 0,05 Grad). Urteil
+  `judgeQuantity` in `quantity/judge.ts` (`units`, `tolerance` an `NumericAnswer`). Rechenarten mit Zahl als Ergebnis tragen
+  `free: true` und `numeric` im letzten Schritt (`answerLabel` am Task für „f =“); Fehler früherer Schritte weitergerechnet
+  (`carried`, `viaRounded` in `temperatur.ts`). Engine: `hasFreeTask`, `prepareFree`, `ruleHint` aus dem ersten Schritt,
+  `nextSeed` frei nur aus der Auswahl (sonst geführt). `PracticePage`: Physik frei nur mit `hasFreeTask`, sonst geführter
+  Bildschirm; gezielt üben in Physik immer geführt. Gezielt üben `phys/focus.ts` (`physFinder` in `ui/practice.ts`).
+  Tests `phys/free.test.ts`, `phys/focus.test.ts`, Browser-Tests am Ende von `e2e/physik.spec.ts`.
 - Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
   Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,

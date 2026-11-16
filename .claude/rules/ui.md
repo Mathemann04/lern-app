@@ -191,6 +191,12 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `estimate` fehlen im Lösungsweg; Knopf „Ziffern zeigen“ (`FreeTask.digits`, Kasten `data-testid="digits-hint"`, Ziffern
   in Kästchen, zählt nicht als Hilfe). `EntryInput.tsx`: mehrere einzelne Zahlen (nur `number`) stehen in einem Raster,
   Gleichheitszeichen und Kästchen untereinander.
+- Seit M10 Schritt 1a-3 (Physik frei): `ui/numeric/NumberAnswer.tsx` mit `label` vor der Zahl und Einheiten zum Antippen
+  (`answer.units`: Gruppe „Einheit“, Knöpfe mit `aria-pressed` und Namen in Worten wie „Kilohertz“; „Prüfen“ erst mit Zahl und
+  Einheit; `onSubmit(value, text, unit)`). `FreeTaskScreen` zeigt bei `FreeTask.quantity` den Ziffernblock statt MathLive
+  (ohne eigenen Knopf „Prüfen“), das Bild „drei Skalen“ (`quantity.thermo`) und baut die Rückmeldung je Prüfung neu auf.
 - Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
   `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
   Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).
+- Seit M13 Schritt 4b-1 die Kästchen-Form `term` (`EntryGroup`, ein ganzer Term, bisher Ableitungen in der Klausuraufgabe 4):
+  Name darüber in `FitWidth`, Kästchen über die ganze Breite, Name für Vorlesehilfen „Deine Ableitung“ (`EntryInput.tsx`).

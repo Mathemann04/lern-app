@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-2 fertig** (16.11.2026); als Nächstes 1a-3.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1a-3 fertig** (16.11.2026); als Nächstes 1b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -283,8 +283,18 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        50 Situationen und 14 Änderungen, alle Werte gehen genau auf. Bild „drei Skalen“ (Kelvin, Celsius, Fahrenheit
        nebeneinander, Fragezeichen auf der gefragten Skala bis zur Antwort, bei Änderungen eine Klammer). 13 Wissensfragen
        (auch SI-Basiseinheiten), 20 Rechenfehler, 19 Denkfehler, fünf Lernkarten.
-     - **1a-3:** Freier Modus: Zahl und Einheit eintippen (Knöpfe für die Einheit, jede passende Einheit zählt),
-       gezielt üben.
+     - **1a-3 (fertig, 16.11.2026):** Freier Modus im Bildschirm des freien Modus von Mathe: nur das Ergebnis eintippen,
+       die Zahl über den Ziffernblock der Chemie. Nennt die Aufgabe die Einheit („in m/s“, „in Kelvin“), steht sie fest;
+       sonst wählt man sie über Knöpfe (Vorsatz ablesen: die Einheiten der Auswahl; Formeln mit Vorsätzen: SI-Einheit,
+       passender Vorsatz, ein weiterer Vorsatz und die Einheit einer Angabe). Jede passende Einheit zählt, eine Einheit einer
+       anderen Größe nennt die App („Gesucht ist eine Energie, W ist die Einheit einer Leistung.“). Geprüft wie in Chemie (1 %,
+       „fast“ bis 4 %, typische Fehler mit Namen, auch die Fehler früherer Schritte weitergerechnet); Temperaturen mit
+       eigener Toleranz (0,5 % oder 0,05 Grad: mit 1 % gälte bei 600 °C das vergessene „+ 32“ als Rundungsfrage), mit dem
+       gerundeten Zwischenwert in Grad Celsius weitergerechnet ist richtig, eine Abnahme zählt auch mit Vorzeichen. Bild „drei
+       Skalen“ auch frei, wenn es keinen Zwischenschritt verrät. Danach Lösungsweg aufdecken, Tipp aus dem ersten Schritt.
+       Rechnungen ohne Zahl als Ergebnis (Einheit einer Formel) und Wissensfragen gehen auch frei geführt; hat die Auswahl
+       nichts zum Eintippen (nur „Einheiten prüfen“), kommen ihre Aufgaben geführt. Gezielt üben (Lernkarten, Fortschritt)
+       immer geführt: Dort steht der Fehler sicher unter den Antworten.
    - **1b:** Bausteine signifikante Stellen, Messreihen, Messabweichungen, Skalare und Vektoren; Bilder Zielscheiben,
      Gauß-Kurve, Pfeilkette.
 2. **Bewegungen**

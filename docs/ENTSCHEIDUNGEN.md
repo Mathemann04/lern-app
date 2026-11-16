@@ -1757,6 +1757,59 @@ Neue Entscheidungen unten anfügen.
     angestrichen, beim Grenzfall auch die Grenze aus einer falschen Lagerkraft. Kein Ziffern-Tipp (Terme haben keine Ziffern).
   - **Nicht in diesem Schritt:** mehrteilige Tragwerke (Dreigelenkbogen, Gelenkrahmen, Stehleiter) und Ausnahmewinkel
     (Determinante null) kommen mit Schritt 3 (mehrteilige Tragwerke und Bestimmtheit), wo sie hingehören.
+
+- 16.11.2026: M13 Schritt 4b-1 (Klausuraufgabe „Ableitungen“, Spur A). Entscheidungen:
+  - **Schritt 4b geteilt:** erst die Klausuraufgabe (4b-1), dann das Bild „Tangente und Steigung“ (4b-2); beide Teile sind groß,
+    und der Klausurmodus hat Vorrang (Wunsch des Nutzers: „der wichtigste Punkt“).
+  - **Wie in der Klausur:** drei Funktionen, alle $f(x)$ (die Fragen des Rechenwegs sprechen von $f'(x)$), a) zwei Regeln
+    ineinander, b) und c) drei. Nur die Bausteine der Altklausuren (arctan, arcsin, tan, ln, Wurzeln, $e$ hoch, Produkt,
+    Quotient, Kette); keine Hyperbelfunktionen, nicht logarithmisch oder implizit, keine zweite Ableitung, keine andere Basis
+    als $e$ (kein $\log_2 x$, kein $10^x$; $\pi^x$ bleibt als Falle). Diese Stoffe bleiben in der Tätigkeit „Ableiten“. In
+    jeder Aufgabe eine Konstante als Falle (wie in jeder Altklausur). „Vorher umformen“ kommt in der Klausuraufgabe nicht vor
+    (in der Übersicht der Altklausuren nicht genannt; geübt wird es in der Tätigkeit).
+  - **Keine Frage „Welche Regel?“:** In der Klausur schreibt man sie nicht hin, und die Fragen danach nennen die Regel ohnehin
+    („Setze in die Produktregel ein“); sie verrieten die Antwort.
+  - **Feiner Rechenweg wie in Stufe 3** (bei der Kette äußere und innere Ableitung einzeln), auch für Funktionen der Stufe 4:
+    So gibt es Teilpunkte wie bei einer Korrektur von Hand. Eine Summe zählt Summand für Summand (ein Summand mit Regeln
+    ineinander mit seinem ganzen Rechenweg), ohne Ergebnis des Teils, sonst gäbe ein richtiges Ergebnis die Punkte für eine
+    falsch abgeleitete Konstante. Lineare Summanden ohne Falle (wie $3x$) und Schritte ohne zwei typische Fehler (wie $u = x$)
+    fragt die App nicht ab.
+  - **Punkte:** je Schritt 1, die Konstante einer Falle 0,5; zusammen 5 bis 11 wie in den Altklausuren, meist 8 bis 10.
+  - **Unabhängige Prüfung** (drei Befunde, behoben): Eingetippte Ableitungen von Teilen wie $e^{(5x - 1)^5}$ wurden an Stellen
+    mit Werten 0 oder unendlich geprüft, dann zählte nur die Form der Engine (jetzt dicht abgesuchte Stellen mit
+    aussagekräftigen Werten); bei zwei Antworten mit demselben Fehler stand die Erklärung der anderen da (jetzt genau die der
+    eingetippten, kleine Ergänzung in `exam/grade.ts`); die Falle $\ln 3 \cdot x$ in einem linearen Summanden wurde nie
+    abgefragt (jetzt eine eigene Frage mit 0,5 Punkten).
+  - **Eintippen** ganzer Ableitungen in ein breites Kästchen mit der Tastatur des freien Modus; jede gleichwertige Form zählt
+    (Vereinfachen ist nicht verlangt).
+
+- 16.11.2026: M10 Schritt 1a-3 (Physik frei rechnen und gezielt üben, Spur B; von Hand gestartet wie 1a-2: Die geplante
+  Aufgabe ist ausgeschaltet und wurde ausdrücklich ausgelöst). Entscheidungen:
+  - **Frei im Bildschirm des freien Modus, nicht wie Chemie:** Wie im freigegebenen Entwurf tippt man nur das Ergebnis ein,
+    danach lässt sich der Lösungsweg aufdecken (`FreeTaskScreen`, Eingabe `FreeTask.quantity`). Chemie tippt jede Zahl eines
+    Schritts im geführten Bildschirm; in Physik sollen die Schritte wie in der Klausur selbst gefunden werden.
+  - **Einheit fest oder zum Antippen:** Nennt die Aufgabe die Einheit („Wie viel ist das in m/s?“), steht sie fest; Knöpfe
+    gäbe es sonst auch für die Einheit der Angabe, und 72 km/h wäre „richtig“. Knöpfe gibt es bisher bei „Vorsatz ablesen“
+    (die Einheiten der Auswahl) und bei Formeln mit Vorsätzen (SI-Einheit, passender Vorsatz, ein Vorsatz weiter weg, die
+    Einheit einer Angabe als andere Größe). Mit den Bewegungen kommen die meisten Knöpfe dazu.
+  - **Toleranz bei Temperaturen:** 0,5 % oder 0,05 Grad (der größere Wert), „fast“ bis zum Vierfachen. Mit 1 % gälte bei
+    600 °C das vergessene „+ 32“ (1080 °F statt 1112 °F) als Rundungsfrage, und 286 K für 288,15 K als richtig. 0,5 % ist so
+    viel, wie ein auf drei gültige Ziffern gerundeter Wert höchstens danebenliegt. Mit „273“ statt „273,15“ gerechnet ist
+    eingetippt richtig (293 K sind 293,15 K auf drei gültige Ziffern); geführt bleibt es ein Fehler.
+  - **Weitergerechnet:** Fehler eines früheren Schritts zählen eingetippt als typischer Fehler, wenn man danach richtig
+    weiterrechnet (Fahrenheit über Celsius nach Kelvin). Mit der auf drei gültige Ziffern gerundeten Temperatur in Grad
+    Celsius weitergerechnet ist richtig (Plan: „Rechnen mit Taschenrechner“). Ergeben zwei Fehler dieselbe Zahl, nennt die App
+    den ersten der Rechnung (bei Formeln mit Vorsätzen „nicht umgerechnet“ vor „M und m verwechselt“).
+  - **Temperaturänderung:** Im freien Modus steht nur „ΔT =“ vor dem Feld; sinkt die Temperatur, zählt die Änderung deshalb
+    auch mit Vorzeichen (Endwert minus Anfangswert), sonst nur positiv.
+  - **Was nicht frei geht:** Wissensfragen und Rechnungen ohne Zahl als Ergebnis („Einheiten prüfen“) kommen auch im freien
+    Modus geführt. Hat die Auswahl nichts zum Eintippen (nur „Einheiten prüfen“), kommen ihre Aufgaben geführt, nie Aufgaben
+    eines Bausteins, der nicht angekreuzt ist.
+  - **Gezielt üben immer geführt** (Lernkarten und Fortschritt): Dort steht der Fehler sicher unter den Antworten. Eingetippt
+    ließe sich nicht jeder erkennen (Befund der unabhängigen Prüfung: „273 statt 273,15“ ist gerundet richtig, „Vorzeichen
+    der Hochzahl“ ergibt dieselbe Zahl wie „Faktor falsch herum“).
+  - **Bild „drei Skalen“ auch frei**, aber nur, wenn es allein die gegebene Skala zeigt (sonst verriete es ein
+    Zwischenergebnis). Tipp im freien Modus: der Tipp des ersten Schritts.
 - 16.11.2026: M5 Schritt 1b (Werkstoffkunde, Spur D: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“ und Abgleich der
   Kennwerte). Entscheidungen:
   - **Wieder von Hand gestartet:** Die geplante Aufgabe der Spur D ist ausgeschaltet, lief aber um 07:51 Uhr außerhalb ihres

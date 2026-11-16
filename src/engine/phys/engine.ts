@@ -5,6 +5,7 @@ import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topi
 import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
+import { physFreeTask } from './free.ts'
 import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
 import { TEMPERATUR_GENERATORS } from './generators/temperatur.ts'
 import { UMRECHNEN_GENERATORS } from './generators/umrechnen.ts'
@@ -42,14 +43,37 @@ export const physGenerators = (course: string): readonly PhysGenerator[] => GENE
 export type PhysCourseEngine = QuizCourseEngine & {
   // Beispiel aus der Auswahl auf der Seite der Tätigkeit: Aufgabe als Text mit Formeln
   exampleText(ref: TaskRef): string
+  // Gibt es die Aufgabe frei (M10 Schritt 1a-3: Rechnung mit einer Zahl als Ergebnis)? Wissensfragen und Rechnungen mit
+  // anderem Ergebnis (eine Einheit, eine Formel) gehen auch im freien Modus geführt
+  hasFreeTask(ref: TaskRef): boolean
 }
 
 export function physCourseEngine(course: string, random: () => number = Math.random): PhysCourseEngine {
   const topic = physTopic(course)
   if (!topic) throw new Error(`Keine Physik-Tätigkeit ${course}`)
   const engine = topicEngine(topic, random, { calcs: PHYS_CALCS, calcShare: PHYS_CALC_SHARE })
+  const hasFreeTask = (ref: TaskRef) => isPhysCalc(ref.seed) && PHYS_CALCS.generatorOf(course, ref)?.free === true
+  // Rechnungen mit dem Tipp für den freien Modus: dem Tipp ihres ersten Schritts (dort beginnt der Rechenweg)
+  const planGuidedTask = (ref: TaskRef, focus?: string) => {
+    const task = engine.planGuidedTask(ref, focus)
+    if (!isPhysCalc(ref.seed) || task.ruleHint) return task
+    const hint = task.steps[0].hint
+    return { ...task, ruleHint: { detailed: hint, short: hint } }
+  }
   return {
     ...engine,
+    planGuidedTask,
+    prepareFree(ref) {
+      if (!hasFreeTask(ref)) throw new Error(`Aufgabe ${ref.level}-${ref.seed} hat keinen freien Modus`)
+      return physFreeTask(planGuidedTask(ref))
+    },
+    hasFreeTask,
+    // frei: nur Rechnungen mit Zahl als Ergebnis; hat die Auswahl keine (etwa nur „Einheiten prüfen“), geht es mit ihren
+    // Aufgaben geführt weiter, nie mit Bausteinen, die nicht angekreuzt sind
+    nextSeed(level, shown, parts, free) {
+      const freeInSelection = PHYS_CALCS.generatorsOf(course, level).some((g) => g.free && (!parts || parts.has(g.part)))
+      return engine.nextSeed(level, shown, parts, free && freeInSelection)
+    },
     exampleText(ref) {
       const task = engine.planGuidedTask(ref)
       if (!task.functionLatex) return task.steps[0].question

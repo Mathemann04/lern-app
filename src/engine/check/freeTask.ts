@@ -1,5 +1,8 @@
 import type { Explanation } from '../explain/texts.ts'
 import type { DragStep } from '../linalg/drag.ts'
+import type { ThermoFigure } from '../phys/thermo.ts'
+import type { NumericAnswer } from '../quantity/judge.ts'
+import type { Rational } from '../rational.ts'
 
 // Freier Modus, für alle Themen gleich: Die Engine eines Themas bereitet eine Aufgabe vor und
 // prüft jede Eingabe; die Oberfläche (ui/free/) kennt nur diese Typen. Texte mit $…$-Formeln.
@@ -34,9 +37,10 @@ export type KeyboardSpec =
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")
 // Seit Schritt 2: choice (Auswahl unter options, eine Antwort) und inequality (Zeichen < oder > aus options, dann ein
-// Kästchen); suffix steht hinter dem Kästchen einer Zahl (z. B. ^\circ)
+// Kästchen); suffix steht hinter dem Kästchen einer Zahl (z. B. ^\circ). Seit M13 Schritt 4b-1: term (ein breites Kästchen
+// für einen ganzen Term, z. B. eine Ableitung; der Name steht darüber)
 export type EntryGroup = {
-  readonly shape: 'vector' | 'point' | 'number' | 'solutions' | 'choice' | 'inequality' | 'param' | 'equation' | 'matrix'
+  readonly shape: 'vector' | 'point' | 'number' | 'solutions' | 'choice' | 'inequality' | 'param' | 'equation' | 'matrix' | 'term'
   readonly label: string
   readonly count: number
   readonly options?: readonly string[]
@@ -69,6 +73,12 @@ export type FreeTask = {
   // Ziffern-Tipp (M11 Schritt 1b-2a): je gesuchter Größe die Ziffern des Ergebnisses ohne Komma, Einheit und führende
   // Nullen, dazu das Vorzeichen, wie die „Lösungsstellen“ der Übungsblätter; label ist LaTeX, z. B. F_{Ax}
   readonly digits?: readonly { readonly label: string; readonly negative: boolean; readonly digits: string }[]
+  // Größe mit Einheit (Physik, M10 Schritt 1a-3): Zahl über den Ziffernblock (ui/numeric/NumberAnswer.tsx), Einheit fest oder
+  // zum Antippen (answer.units); label (LaTeX) steht vor der Zahl, z. B. „f =“, leer ohne. thermo: Bild „drei Skalen“ unter der
+  // Aufgabe (nur, wenn es keinen Zwischenschritt verrät). checkQuantity prüft Zahl und gewählte Einheit (null: feste Einheit).
+  // keyboard und check sind dann ohne Bedeutung.
+  readonly quantity?: { readonly label: string; readonly answer: NumericAnswer; readonly thermo?: ThermoFigure }
+  checkQuantity?(value: Rational, unit: string | null): FreeVerdict
 }
 
 // Eingabe des Knopfs „Keine Lösung" (leere Menge)
