@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseDecimal, rat } from '../rational.ts'
-import { type NumericAnswer, judgeNumber } from './judge.ts'
+import { type NumericAnswer, judgeNumber, judgeQuantity } from './judge.ts'
 import { readNumber } from './numberDe.ts'
 
 const d = (t: string) => parseDecimal(t)!
@@ -63,5 +63,46 @@ describe('Urteil über eine eingetippte Zahl (docs/CHEMIE.md §7)', () => {
     const zero: NumericAnswer = { value: rat(0), unit: '', wrongs: [] }
     expect(judgeNumber(rat(0), zero).kind).toBe('correct')
     expect(judgeNumber(d('0.001'), zero).kind).toBe('wrong')
+  })
+
+  it('eigene Toleranz (Physik, Temperaturen): der größere Wert aus Anteil und Betrag, „fast“ bis zum Vierfachen', () => {
+    const t: NumericAnswer = { value: d('1112'), unit: '', tolerance: { share: 0.005, absolute: 0.05 }, wrongs: [{ rule: 'plus-32-vergessen', value: rat(1080) }] }
+    expect(judgeNumber(d('1110'), t).kind).toBe('correct')
+    expect(judgeNumber(d('1106'), t).kind).toBe('close')
+    expect(judgeNumber(d('1081'), t)).toEqual({ kind: 'error', rule: 'plus-32-vergessen' })
+    expect(judgeNumber(d('1000'), t).kind).toBe('wrong')
+    // bei 0 zählt der Betrag
+    const zero: NumericAnswer = { value: rat(0), unit: '', tolerance: { share: 0.005, absolute: 0.05 }, wrongs: [] }
+    expect(judgeNumber(d('0.05'), zero).kind).toBe('correct')
+    expect(judgeNumber(d('-0.1'), zero).kind).toBe('close')
+    expect(judgeNumber(d('0.3'), zero).kind).toBe('wrong')
+  })
+})
+
+describe('Urteil über Zahl und Einheit (Physik, M10 Schritt 1a-3)', () => {
+  const answer: NumericAnswer = {
+    value: d('750'),
+    unit: '\\mathrm{m}',
+    wrongs: [{ rule: 'km-h', value: d('9720') }],
+    units: [
+      { id: 'm', latex: '\\mathrm{m}', words: 'Meter', factor: rat(1) },
+      { id: 'km', latex: '\\mathrm{km}', words: 'Kilometer', factor: rat(1000) },
+      { id: 's', latex: '\\mathrm{s}', words: 'Sekunde', factor: null, note: 'Gesucht ist eine Länge.' },
+    ],
+  }
+
+  it('jede passende Einheit zählt, Fehler auch in anderer Einheit, Einheit einer anderen Größe eigens', () => {
+    expect(judgeQuantity(d('750'), 'm', answer)).toEqual({ kind: 'correct' })
+    expect(judgeQuantity(d('0.75'), 'km', answer)).toEqual({ kind: 'correct' })
+    expect(judgeQuantity(d('0.75'), 'm', answer)).toEqual({ kind: 'wrong' })
+    expect(judgeQuantity(d('9.72'), 'km', answer)).toEqual({ kind: 'error', rule: 'km-h' })
+    expect(judgeQuantity(d('750'), 's', answer)).toEqual({ kind: 'unit', note: 'Gesucht ist eine Länge.' })
+    expect(() => judgeQuantity(d('750'), null, answer)).toThrow()
+  })
+
+  it('ohne Einheiten zum Antippen zählt nur die Zahl', () => {
+    const fixed: NumericAnswer = { value: d('20'), unit: '\\mathrm{m/s}', wrongs: [] }
+    expect(judgeQuantity(d('20'), null, fixed)).toEqual({ kind: 'correct' })
+    expect(judgeQuantity(d('72'), null, fixed)).toEqual({ kind: 'wrong' })
   })
 })

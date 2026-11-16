@@ -5,6 +5,7 @@ import { type Rational, parseDecimal, rat, ratDiv, ratMul } from '../../rational
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
 import { type ChainFactor, type ChainStep, type UnitChain, buildChain, chainValue, equalityTex, flipped, linkTex, pow10Tex, prefixEquality } from '../chain.ts'
+import { physNumeric, unitChoices } from '../quantity.ts'
 import { type Unit, atomOf, prefixById, unit, unitLatex } from '../units.ts'
 import { type PhysCalc, type PhysGenerator, type WrongValue, physChoices } from './shared.ts'
 
@@ -176,6 +177,8 @@ function chainTask(kind: 'potenz' | 'wechsel', level: Level, rng: Rng, ref: Task
     established: T`${givenTex} = ${resultTex}`,
     cards,
     chain: chainWith([], true),
+    // frei (M10 Schritt 1a-3): Zahl eintippen, die Einheit nennt die Aufgabe
+    numeric: physNumeric(correct, wrongResults, unitLatex(target)),
   }
   return {
     task: {
@@ -199,16 +202,22 @@ function toPrefixTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, item
   const k = expOf(item.p)
   const givenTex = T`${given(value)} \cdot ${pow10Tex(k)}\,${unitLatex(unit(item.base))}`
   const right = withPrefix(value, item.p, item.base, 10)
+  const wrongPrefixes: string[] = []
   const wrong: WrongValue[] = wrongExponents(item.p).flatMap((w) => {
     const p = [...Object.keys(NEIGHBORS)].find((id) => expOf(id) === w.k)
     if (!p) return []
+    wrongPrefixes.push(p)
     const tex = withPrefix(value, p, item.base, 10)
-    return [{ rule: w.rule, key: tex, content: `$${tex}$` }]
+    return [{ rule: w.rule, key: tex, content: `$${tex}$`, value: ratMul(value, pow10(w.k)) }]
   })
   const choices = physChoices(rng, { key: right, content: `$${right}$` }, wrong, focus)
   if (choices.length < 3) return null
   const prefix = prefixById(item.p)!
   const cards = ['phys-vorsaetze']
+  // frei (M10 Schritt 1a-3): Zahl eintippen und die Einheit mit Vorsatz antippen (der richtige und die falschen der Auswahl,
+  // nach Größe geordnet); jede passende zählt, auch 250 ps für 0,25 ns. Werte in der Einheit ohne Vorsatz
+  const units = [item.p, ...wrongPrefixes].sort((a, b) => expOf(b) - expOf(a)).map((p) => p + item.base)
+  const numeric = physNumeric(ratMul(value, pow10(k)), wrong, unitLatex(unit(item.base)), { units: unitChoices(item.base, units) })
   return {
     task: {
       ref,
@@ -228,6 +237,7 @@ function toPrefixTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, item
           },
           established: T`${givenTex} = ${right}`,
           cards,
+          numeric,
         },
       ],
       cards,
@@ -251,6 +261,10 @@ type FormulaSpec = {
   readonly a?: readonly Operand[]
   readonly b: readonly Operand[]
   readonly text: string
+  // frei (M10 Schritt 1a-3): Einheit einer anderen Größe unter den Knöpfen (die einer Angabe) und, wenn genauer als der
+  // Name aus der Einheit, der Name der gesuchten Größe mit Artikel
+  readonly other: string
+  readonly asked?: string
 }
 
 export const FORMULAS: readonly FormulaSpec[] = [
@@ -270,6 +284,7 @@ export const FORMULAS: readonly FormulaSpec[] = [
       { sym: 't', p: 'k', base: 's', values: ['1,2', '3,6'] },
     ],
     text: T`Ein Gerät setzt die Energie $W$ in der Zeit $t$ um. Berechne die Leistung $P = \frac{W}{t}$.`,
+    other: 'J',
   },
   {
     id: 'energie',
@@ -287,6 +302,7 @@ export const FORMULAS: readonly FormulaSpec[] = [
       { sym: 't', p: 'k', base: 's', values: ['3,6', '7,2'] },
     ],
     text: T`Ein Puls mit der Leistung $P$ dauert die Zeit $t$. Berechne die Energie $E = P \cdot t$.`,
+    other: 'W',
   },
   {
     id: 'arbeit',
@@ -304,6 +320,8 @@ export const FORMULAS: readonly FormulaSpec[] = [
       { sym: 's', p: 'c', base: 'm', values: ['40', '25'] },
     ],
     text: T`Eine Kraft $F$ verschiebt einen Körper um die Strecke $s$ in ihrer Richtung. Berechne die Arbeit $W = F \cdot s$.`,
+    other: 'N',
+    asked: 'eine Arbeit',
   },
   {
     id: 'frequenz',
@@ -318,6 +336,7 @@ export const FORMULAS: readonly FormulaSpec[] = [
       { sym: 'T', p: 'k', base: 's', values: ['2', '4'] },
     ],
     text: T`Eine Schwingung hat die Periodendauer $T$. Berechne die Frequenz $f = \frac{1}{T}$.`,
+    other: 's',
   },
   {
     id: 'kraft',
@@ -331,6 +350,7 @@ export const FORMULAS: readonly FormulaSpec[] = [
     ],
     b: [{ sym: 'a', p: '', base: 'm/s^2', values: ['4', '9,81', '120', '2,5'] }],
     text: T`Ein Körper mit der Masse $m$ wird mit $a$ beschleunigt. Berechne die Kraft $F = m \cdot a$.`,
+    other: 'kg',
   },
 ]
 
@@ -401,7 +421,8 @@ function formulaTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, formu
   if (spec.op === 'inv') siWrongValues.push({ rule: 'phys-potenz-addiert', value: ratMul(ratDiv(rat(1), vb), pow10(eb)) })
   for (const v of variants) siWrongValues.push({ rule: v.rule, value: combine(va, v.ka, vb, v.kb) })
   const siCorrect = siResult(correct)
-  const siChoices = physChoices(rng, { key: siCorrect, content: `$${siCorrect}$` }, tolerantWrongs(correct, siWrongValues, siResult), focus)
+  const siWrong = tolerantWrongs(correct, siWrongValues, siResult)
+  const siChoices = physChoices(rng, { key: siCorrect, content: `$${siCorrect}$` }, siWrong, focus)
   if (siChoices.length < 3) return null
 
   // Schritt 3: mit passendem Vorsatz (gleiche Zahl, anderer Vorsatz ist eine andere Größe)
@@ -417,6 +438,20 @@ function formulaTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, formu
   for (const { p, rule } of others) finalWrong.push({ rule, key: withP(p), content: `$${withP(p)}$` })
   const finalChoices = physChoices(rng, { key: final, content: `$${final}$` }, finalWrong, focus)
   if (finalChoices.length < 3) return null
+
+  // frei (M10 Schritt 1a-3): das Ergebnis mit einer Einheit zum Antippen. Jede passende zählt: die SI-Einheit, der passende
+  // Vorsatz und einer weiter weg von SI (bei SI selbst Milli und Kilo), dazu die Einheit einer Angabe (andere Größe).
+  // Fehlerwerte in SI: erst die der Rechnung, dann die falschen Vorsätze
+  const step = PREFIX_STEPS.indexOf(prefix)
+  const outward = step === PREFIX_STEPS.indexOf('') ? ['m', 'k'] : [PREFIX_STEPS[step > PREFIX_STEPS.indexOf('') ? step + 1 : step - 1] ?? PREFIX_STEPS[step > PREFIX_STEPS.indexOf('') ? step - 1 : step + 1]]
+  const sameKind = PREFIX_STEPS.filter((p) => p === '' || p === prefix || outward.includes(p))
+  const prefixValue = (p: string) => ratMul(inPrefix, pow10(p === '' ? 0 : expOf(p)))
+  const numeric = physNumeric(
+    correct,
+    [...siWrong, ...others.map(({ p, rule }) => ({ rule, value: prefixValue(p) }))],
+    unitLatex(unit(spec.base)),
+    { units: unitChoices(spec.base, [...sameKind.map((p) => p + spec.base), spec.other], spec.asked) },
+  )
 
   const kTotal = spec.op === 'mul' ? ea + eb : spec.op === 'div' ? ea - eb : -eb
   const steps: GuidedStep[] = [
@@ -458,6 +493,7 @@ function formulaTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, formu
       },
       established: T`${spec.sym} = ${final}`,
       cards,
+      numeric,
     },
   ]
   return {
@@ -469,6 +505,7 @@ function formulaTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, formu
       steps,
       cards,
       resultLatex: T`${spec.sym} = ${final}`,
+      answerLabel: spec.sym,
     },
     form: `vorsatz-formel:${level}:${spec.id}:${a ? a.p + a.base : ''}:${b.p}${b.base}`,
     substance: spec.id,
@@ -481,6 +518,7 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
   {
     kind: 'vorsatz-potenz',
     part: 'vorsaetze',
+    free: true,
     weights: { 1: 2, 2: 1 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein', 'phys-faktor-falsch-herum'],
     generate: (level, rng, ref, focus) => chainTask('potenz', level, rng, ref, focus),
@@ -489,6 +527,7 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
   {
     kind: 'vorsatz-ablesen',
     part: 'vorsaetze',
+    free: true,
     weights: { 1: 1 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein'],
     generate: (level, rng, ref, focus) => toPrefixTask(level, rng, ref, focus),
@@ -497,6 +536,7 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
   {
     kind: 'vorsatz-wechsel',
     part: 'vorsaetze',
+    free: true,
     weights: { 2: 2, 3: 1 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein', 'phys-faktor-falsch-herum', 'phys-vorsatz-richtung'],
     generate: (level, rng, ref, focus) => chainTask('wechsel', level, rng, ref, focus),
@@ -505,6 +545,7 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
   {
     kind: 'vorsatz-formel',
     part: 'vorsaetze',
+    free: true,
     weights: { 3: 2 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein', 'phys-potenz-addiert', 'phys-vorsatz-nicht-umgerechnet'],
     generate: (level, rng, ref, focus) => formulaTask(level, rng, ref, focus),
