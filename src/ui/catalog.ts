@@ -538,7 +538,7 @@ const limitLevels: LevelPreview[] = [
   },
 ]
 
-// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1, frei seit 1b-2a): Stufe 5 kommt mit Schritt 1b-2c
+// Lagerkräfte (M11 Schritt 1a, Stufe 4 seit Schritt 1b-1, frei seit 1b-2a, Stufe 5 mit Buchstaben seit 1b-2c)
 const lagerLevels: LevelPreview[] = [
   {
     level: 1,
@@ -568,7 +568,13 @@ const lagerLevels: LevelPreview[] = [
     title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung',
     examples: [String.raw`4\,F_B\cos 30^\circ - 2\cdot 6 = 0`, String.raw`F_A = \sqrt{F_{Ax}^2 + F_{Ay}^2}`],
   },
-  { level: 5, available: false, name: 'Profi', title: 'Profi – mehrteilig und mit Grenzfällen (kommt bald)', examples: [] },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – alles mit Buchstaben: Lagerkräfte als Term mit Einheitenprobe, Grenzfall „Wann hebt das Lager ab?“, Lastfälle überlagern',
+    examples: [String.raw`F_B = \frac{3}{4}F + \frac{1}{2}q_0\,a`, String.raw`F \le 2\,q_0\,a`, String.raw`F_B = \underbrace{\tfrac{5}{4}F}_{\text{Lastfall 1}} + \underbrace{\tfrac{M_0}{l}}_{\text{Lastfall 2}}`],
+  },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)
@@ -1613,7 +1619,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
-            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, mit Bild',
+            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild',
             icon: 'statics',
             tone: 'cyan',
             cards: 'mechanik',

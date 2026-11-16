@@ -96,3 +96,29 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
 - Tests: `mech/lagerTasks.test.ts` (Gleichgewicht mit Kommazahlen um vier Punkte, Streckenlast numerisch integriert,
   Gleichungen und Werte der Antworten nachgerechnet, falsche nie gleich, Schritte je Stufe, jeder Fehler kommt vor und
   steht auf einer Karte, Bilder, Ziehen, Abwechslung je Stufe und Baustein), Browser-Test `e2e/mechanik.spec.ts`.
+- Stufe 5 „Profi“ (Schritt 1b-2c), alles mit Buchstaben: `mech/letters.ts` (Terme `Poly` = Summe von Gliedern `Mono`
+  Zahl·Buchstabe·Länge^pow mit Buchstaben `F`, `G`, `q` = $q_0$, `M` = $M_0$; `FORCE_POW` sagt die Hochzahl in einer Kraft:
+  F, G 0, q 1, M −1, im Moment je eins mehr; `pDim` = Einheitenprobe; `pTex` mit `\frac`, klein `\tfrac`; `lenTex`,
+  `lenText` für Längen in a bzw. l). `mech/letterTasks.ts`: eigenes Modell `SFrame` (Koordinaten in Rasterschritten, ein
+  Schritt = `scale` mal a bzw. l; Richtungen `SDir` mit genauen Anteilen, achsparallel oder Steigungsdreieck 3 : 4 bzw.
+  4 : 3, schräge Seite 5), `solveExact` (Gauß-Jordan mit Brüchen, rechts Terme), `numericFrame` (Zahlen statt Buchstaben,
+  für Bild und Gegenprobe mit `solveFrame`). Arten `allgemein`, `grenzfall` (nicht mit Einspannung), `ueberlagern`, Anteil
+  vorab mit eigenem Zufall `tm-lager5-art`, geht eine Art nicht, die nächste. Bausteine wie Stufe 4 (`frameTaskBlocks` mit
+  Stufe 5). Kräfte F mit verschiedenen Vielfachen (Namen = Wert im Bild, z. B. $2F$); keine Einzellast unter einer
+  Streckenlast. Grenzfall: Kraft F am Kragarm hinter dem Festlager bzw. nach oben neben dem zweiten Lager, Gewicht G im Feld;
+  `limitOf` sucht einen Buchstaben (F oder G), der gegen alle anderen wirkt; Schritte `bedingung` und `grenze`. Überlagern:
+  `splitCases` (F gegen den Rest, sonst geteilt), Schritte `lastfall-1`, `lastfall-2` (je `GuidedStep.statics`, ein Bild nur
+  mit den Lasten des Lastfalls), `summe`. Lastfälle mit Worten: Name `F_B\,{\scriptsize\text{(Lastfall 1)}}`, unter „Bisher“
+  „Lastfall 1:“ (nie $F_B^{(1)}$, docs/MECHANIK.md). Seil als Lager außerhalb des Grenzfalls immer mit positiven Gliedern.
+  Falsche Antworten wie Stufe 4 (`wrongEquations`), dazu `tm-einheit` (`unitSlip`, `einheitWhy` mit der Längeneinheit),
+  Einzelmoment mit Abstand malgenommen als $2a\cdot M_0$ (falsche Einheit). „Typischen Fehler zeigen“: `letterMistake`
+  (Momentengleichung, Lastfall oder Ersatzkraft; Erklärung nennt Einheitenprobe, Probe oder „merkt das nicht“). Bild:
+  `letterFigure` über `frameFigure` mit `dimLabelsX/Y` (Maßkette in a bzw. l, in `PlanarFigure.tsx` in KaTeX-Schrift) und
+  `FigAngle.slope` (Steigungsdreieck statt Winkelbogen, an Seil und Pendelstütze `upright`, am Seil über die Rolle ein Stück
+  längs des Seils), schräges Loslager `slope` der Gleitfläche. Frei: `mech/letterFree.ts` (Vergleich an vier Stellen
+  `ENVS`, jede gleichwertige Form; Folgefehler `follow` linear und `limitFollow` beim Grenzfall; „Fast“ bis 1 % der Summe der
+  Beträge der Glieder; `hasDim` Einheitenprobe → `tm-einheit`; fremde Buchstaben nicht lesbar; Tastatur `rearrange` mit
+  den Buchstaben der Aufgabe, ohne Ziffern-Tipp). Lernkarten `tm-buchstaben`, `tm-grenzfall`, `tm-ueberlagern`. Tests:
+  `mech/letterTasks.test.ts` (Gegenprobe mit Zahlen und eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen,
+  Grenzfall und Überlagern mit `solveFrame`, Einheiten, Seile, Fehler, Karten, Bilder, Bausteine, Abwechslung),
+  `mech/letterFree.test.ts`.

@@ -318,6 +318,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.falk && <FalkScheme key={step.id} falk={step.falk} done={solved} />}
       {step.sarrus && <SarrusScheme key={step.id} sarrus={step.sarrus} done={solved} />}
       {step.chain && <UnitChain key={step.id} chain={step.chain} solved={solved} />}
+      {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} />}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 
       {step.drag && step.drawing ? (

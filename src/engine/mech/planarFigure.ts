@@ -6,12 +6,14 @@ import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar
 // entfernt und durch die Lagerkräfte ersetzt (Festlager und Einspannung in positiver Achsrichtung, Loslager drückend,
 // Pendelstütze und Seil ziehend); ein Seil über eine Rolle ist dort durchgeschnitten und zieht mit G in Seilrichtung.
 
-export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number }
+// slope: statt eines Winkels ein Steigungsdreieck mit den Seiten h (waagrecht) und v (senkrecht), Stufe 5 (Schritt 1b-2c)
+export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number; readonly slope?: { readonly h: number; readonly v: number } }
 
 export type PlanarSupport =
   | { readonly kind: 'fest'; readonly at: Pt }
-  // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden)
-  | { readonly kind: 'los'; readonly at: Pt; readonly normal: number }
+  // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden); slope: Steigungsdreieck der
+  // Gleitfläche (Stufe 5)
+  | { readonly kind: 'los'; readonly at: Pt; readonly normal: number; readonly slope?: { readonly h: number; readonly v: number } }
   | { readonly kind: 'einspannung'; readonly at: Pt; readonly wall: 'left' | 'right' | 'down' }
   // anchor: Gelenk am Boden bzw. Aufhängung des Seils; angle: Winkel im Bild (null: senkrecht)
   | { readonly kind: 'pendel' | 'seil'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
@@ -36,6 +38,9 @@ export type PlanarFigure = {
   // Stellen der waagrechten und der senkrechten Maßkette (aufsteigend); senkrecht nur, wenn das Tragwerk Höhe hat
   readonly dimsX: readonly number[]
   readonly dimsY: readonly number[]
+  // Beschriftung der Abschnitte der Maßketten mit Buchstaben (Stufe 5: a, 2a, l/4); ohne Angabe in m
+  readonly dimLabelsX?: readonly string[]
+  readonly dimLabelsY?: readonly string[]
   readonly reactions?: readonly PlanarReaction[]
   // nur im Freikörperbild: typischer Fehler zum Einblenden (Schritt 1b-2b, mistake.ts)
   readonly mistake?: StaticsMistake

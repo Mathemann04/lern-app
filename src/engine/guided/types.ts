@@ -85,6 +85,8 @@ export type GuidedStep = {
   // Umrechnungskette unter der Frage (Physik, M10 Schritt 1a): Faktoren mit dem Wert 1, eine Lücke bis zur Antwort; danach
   // „Einheiten kürzen“ zum Abspielen. Das Ergebnis der Kette erscheint erst nach der Antwort
   readonly chain?: UnitChain
+  // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
+  readonly statics?: StaticsFigure
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
   // Wahl und vergleicht am Schluss. truth: Id der Antwort, die stimmt; label: was stimmt (Text mit Formeln)
   readonly estimate?: { readonly truth: string; readonly label: string }
