@@ -2038,3 +2038,35 @@ Neue Entscheidungen unten anfügen.
   - **Nach der unabhängigen Prüfung** (12 000 Aufgaben nachgerechnet, alle Grenzwerte, Bereiche und Umkehrfunktionen ohne
     Befund): Bei „Wachstum falsch verglichen“ hat das falsche Unendlich jetzt das Vorzeichen des Bruchs (vorher bei negativem
     Faktor im Nenner manchmal das andere).
+- 16.11.2026: M11 Schritt 2b-2 (Freischneiden frei: „Pfeile setzen“, Spur C). Entscheidungen:
+  - **Leiste wie im Entwurf, je Anschluss eine Gruppe Kacheln** unter dem Bild, an jedem Anschluss dieselben Möglichkeiten:
+    waagrecht, senkrecht, die schrägen Linien, die der Anschluss vorgibt („⊥ Gleitfläche“, „∥ Gleitfläche“, „∥ Seil“, „⊥ Seil“,
+    „∥ Stütze“, „⊥ Feder“, „⊥ Fläche“, bei glatter Berührung auch „⊥ Balken“), und ein Moment. So verrät die Leiste nichts: An
+    einem Festlager kann man auch ein Moment setzen, an einem Loslager auch zwei Kräfte, an einer Kante gibt es neben
+    „⊥ Balken“ auch „∥ Balken“ (sonst wäre die eine schräge Kachel schon die Antwort; Befund der unabhängigen Prüfung). Kurze
+    Wörter mit ⊥ und ∥ (als Formel gesetzt), weil ganze Sätze am Handy drei Zeilen je Anschluss bräuchten; die Vorlesehilfe
+    liest sie aus („senkrecht zur Gleitfläche in B“).
+  - **Antippen schaltet** wie die Orbital-Kästchen der Chemie (der Plan für Physik will dasselbe): Pfeil, umgedreht, weg.
+    Erster Sinn nach oben bzw. nach rechts, beim Moment gegen den Uhrzeigersinn, also die positive Richtung wie im Skript.
+    Bei Seil und glatter Berührung, wo die Richtung zählt, zeigt der erste Pfeil je Aufgabe zufällig in die eine oder die
+    andere Richtung: Nach oben zuerst wäre dort fast immer schon richtig gewesen, und „zieht oder drückt?“ fiele weg (Befund
+    der unabhängigen Prüfung).
+  - **Das Bild zeigt jede Wahl sofort:** Pfeile blau auf der Seite des Lagers (dort, wo es war), damit ein Pfeil beim
+    Umdrehen nicht springt (für beide Richtungen einer Linie dieselbe Seite, auch genau in der Mitte des Tragwerks); quer
+    dazu außen am Ende des Teils, und nie auf dem Teil, wenn es eine andere Seite gibt. Lager, an
+    denen schon ein Pfeil steht, nur noch blass und ohne ihre Beschriftung („glatt“, Winkel stießen sonst mit den Pfeilen
+    zusammen). Der Ausschnitt rechnet alle möglichen Pfeile mit ein und bleibt beim Antippen gleich; die Namen der Punkte
+    stehen wie im Bild der Aufgabe, außer dort könnte ein Pfeil stehen. Keine Winkel an den gesetzten Pfeilen (den zeigt das
+    blasse Lager). Ein Pfeil, der auf einem Balken liegt (waagrecht an einem Lager mitten unter dem Balken), bekommt einen
+    hellen Rand und seinen Namen neben sich; das gilt auch für die Freikörperbilder des geführten Modus.
+  - **Prüfen je Anschluss** mit den Fehlern des geführten Modus (ohne „Lager stehen gelassen“: das Lager verschwindet von
+    selbst, und „Wertigkeit“: hier wird nicht gezählt). Ein Anschluss ohne Pfeil ist „noch nicht fertig“ wie ein leeres
+    Kästchen bei den Lagerkräften und zählt nicht als Fehler; rot umrandet sind nur die falschen Anschlüsse. Am Seil über
+    die Rolle heißt nur ein Pfeil senkrecht nach unten „Seilkraft senkrecht angesetzt“, nach oben ist es eine falsche
+    Richtung; bei drei Kräften an einem einwertigen Lager sagt ein Satz, dass es sogar drei sind (Befunde der unabhängigen
+    Prüfung). Andersherum angenommene Lagerkräfte und Momente sind richtig; ein Satz sagt, dass ein negatives Ergebnis dann
+    nur „andersherum“ heißt.
+  - **Gemeinsame Teile nur ergänzt:** `FreeTask` hat `arrows`, `checkArrows`, `instruction` (Stufe 3 heißt geführt „Prüfe
+    …“) und `solution` (Lösungsweg je Anschluss statt der geführten Schritte); der Katalog hat `freeHint`, damit die Wahl
+    „Frei“ bei dieser Tätigkeit „Pfeile selbst setzen“ statt „Selbst eintippen“ sagt. Die Leiste liegt allgemein in
+    `ui/draw/ArrowPalette.tsx`, das Bild liefert die Engine des Fachs (für Physik später ein eigenes).

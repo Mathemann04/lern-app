@@ -1,6 +1,8 @@
 import type { Explanation } from '../explain/texts.ts'
 import type { Expr } from '../expr/types.ts'
+import type { GuidedStep } from '../guided/types.ts'
 import type { DragStep } from '../linalg/drag.ts'
+import type { StaticsFigure } from '../mech/figure.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { Rational } from '../rational.ts'
@@ -87,6 +89,42 @@ export type FreeTask = {
   // keyboard und check sind dann ohne Bedeutung.
   readonly quantity?: { readonly label: string; readonly answer: NumericAnswer; readonly thermo?: ThermoFigure }
   checkQuantity?(value: Rational, unit: string | null): FreeVerdict
+  // Pfeile setzen (M11 Schritt 2b-2): je Gruppe (Anschluss) Kräfte und Momente aus einer Leiste unter dem Bild; das Bild
+  // zeigt sie sofort. checkArrows prüft alle zusammen, marks im Urteil je Gruppe ein Eintrag. keyboard und check sind dann
+  // ohne Bedeutung
+  readonly arrows?: ArrowSetting
+  checkArrows?(choice: ArrowChoice): FreeVerdict
+  // Arbeitsauftrag im freien Modus, wenn er anders lautet als im geführten (Freischneiden Stufe 3: geführt „Prüfe …“)
+  readonly instruction?: string
+  // „Lösungsweg aufdecken“ im freien Modus, wenn er anders verläuft als der geführte (Pfeile setzen: je Anschluss ein Schritt)
+  readonly solution?: readonly GuidedStep[]
+}
+
+// Pfeile setzen (M11 Schritt 2b-2, allgemein, auch für Physik): Eine Möglichkeit ist eine Wirkungslinie (oder ein Moment)
+// mit zwei Richtungssinnen. Antippen schaltet wie die Orbital-Kästchen der Chemie: kein Pfeil → erster Sinn → zweiter
+// Sinn → kein Pfeil. senses: Richtungen in Grad gegen den Uhrzeigersinn ab der x-Achse (null beim Moment: erst gegen, dann
+// im Uhrzeigersinn); word steht auf dem Knopf (Text mit Formeln, z. B. „waagrecht“, „$\parallel$ Seil“, „Moment“), speech und senseWords lesen
+// Vorlesehilfen vor („waagrecht in A“, „nach rechts“)
+export type ArrowOption = {
+  readonly id: string
+  readonly word: string
+  readonly speech: string
+  readonly senses: readonly [number, number] | null
+  readonly senseWords: readonly [string, string]
+}
+
+// title: Text mit Formeln, z. B. „$A$: Festlager“
+export type ArrowGroup = { readonly id: string; readonly title: string; readonly options: readonly ArrowOption[] }
+
+// gewählte Pfeile: je Möglichkeit 0 (kein Pfeil), 1 (erster Sinn) oder 2 (zweiter Sinn); fehlt eine, ist sie 0
+export type ArrowChoice = Readonly<Record<string, 0 | 1 | 2>>
+
+export type ArrowSetting = {
+  readonly groups: readonly ArrowGroup[]
+  // Satz über der Leiste (Text mit Formeln)
+  readonly prompt: string
+  // Bild mit den gewählten Pfeilen (Mechanik: Tragwerk, Lager blass, wo schon ein Pfeil steht; Ausschnitt fest)
+  figure(choice: ArrowChoice): StaticsFigure
 }
 
 // Eingabe des Knopfs „Keine Lösung" (leere Menge)

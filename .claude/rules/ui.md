@@ -222,3 +222,10 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   gestrichelten Winkelhalbierenden) mit der Tätigkeit „Funktionen“; im freien Modus Tastatur `inverse` (`INVERSE_KEYBOARD`: x,
   Hochzahlen, Klammern, √, ∛, e hoch, ln). Lernkarten-Beispiele `{ fkt: … }` zeigt `CardBody.tsx` als Rechenweg. Browser-Test
   `e2e/functions.spec.ts` (Brüche in MathLive: nach dem Nenner mit „ArrowRight“ hinaus, sonst landet alles im Nenner).
+- Seit M11 Schritt 2b-2 im freien Modus „Pfeile setzen“ (`FreeTask.arrows`, `checkArrows`): `FreeTaskScreen.tsx` zeigt statt des
+  Bilds der Aufgabe `arrows.figure(choice)` („Dein Freikörperbild“), darunter `arrows.prompt` und die Leiste
+  `ui/draw/ArrowPalette.tsx` (allgemein, auch für Physik: je Gruppe ein `fieldset` mit Kacheln `min-h-14`, Antippen schaltet
+  kein Pfeil → Pfeil → umgedreht → kein Pfeil, Zeichen der Richtung als kleines SVG, gewählt in `--vec-a`; markierte Gruppen
+  nach dem Prüfen rot bzw. gelb). Die Wahl wird ohne Reihenfolge verglichen (`arrowKey`), damit die Rückmeldung bleibt,
+  solange sich nichts ändert. `FreeTask.instruction` ersetzt den Arbeitsauftrag, `FreeTask.solution` den Lösungsweg (dort
+  auch Bilder eines Tragwerks als Antwort, `answer.statics`). `Course.freeHint` ersetzt „Selbst eintippen“ in `ModeSwitch`.

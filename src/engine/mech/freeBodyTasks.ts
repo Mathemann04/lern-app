@@ -57,7 +57,7 @@ export type FreiScene = {
 }
 
 // alle Anschlüsse: Lager und das Seil über die Rolle
-const allOf = (scene: FreiScene): readonly Joint[] => (scene.rope ? [...scene.joints, scene.rope] : scene.joints)
+export const allOf = (scene: FreiScene): readonly Joint[] => (scene.rope ? [...scene.joints, scene.rope] : scene.joints)
 
 const T = String.raw
 const P = (x: number, y: number): Pt => ({ x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 })
@@ -687,7 +687,7 @@ function caseOf(j: Joint): CaseKind {
 }
 
 // Bezeichnung des Anschlusses mit Artikel (Nominativ) und Ort
-function whatOf(j: Joint): string {
+export function whatOf(j: Joint): string {
   const at = `in $${j.name}$`
   switch (caseOf(j)) {
     case 'fest':
@@ -718,7 +718,7 @@ function whatOf(j: Joint): string {
   }
 }
 
-const partName = (scene: FreiScene) => (scene.shape === 'winkel' ? 'Winkel' : scene.shape === 'mast' ? 'Mast' : 'Balken')
+export const partName = (scene: FreiScene) => (scene.shape === 'winkel' ? 'Winkel' : scene.shape === 'mast' ? 'Mast' : 'Balken')
 
 // Was der Anschluss überträgt, kurz (Text mit Formeln)
 export function arrowsPhrase(j: Joint): string {
@@ -746,7 +746,7 @@ export function arrowsPhrase(j: Joint): string {
 }
 
 // Warum die richtige Antwort stimmt
-function ruleText(j: Joint, scene: FreiScene): string {
+export function ruleText(j: Joint, scene: FreiScene): string {
   const n = j.name
   const f = forceName(j)
   const part = partName(scene)
@@ -795,7 +795,7 @@ function dirWord(theta: number): string {
   return `schräg nach ${u.y > 0 ? 'oben' : 'unten'} ${u.x > 0 ? 'rechts' : 'links'}`
 }
 
-function describe(arrows: readonly FArrow[], keep: boolean): string {
+export function describe(arrows: readonly FArrow[], keep: boolean): string {
   const parts = arrows.map((a) => (a.kind === 'moment' ? `$${a.label}$` : `$${a.label}$ ${dirWord(a.theta)}`))
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}` : parts[0]
   return keep ? `${list}, das Lager ist noch eingezeichnet` : list
@@ -825,12 +825,12 @@ function pickWrongs(rng: Rng, cands: readonly Cand[], first: readonly Cand[] = [
   return out
 }
 
-const CARD_FREI = 'tm-freischneiden'
+export const CARD_FREI = 'tm-freischneiden'
 const CARD_WERT = 'tm-wertigkeit'
 const CARD_GLATT = 'tm-glatt'
 const CARD_ROLLE = 'tm-rolle'
 
-const cardsOf = (j: Joint) => (j.kind === 'kontakt' || j.kind === 'kante' ? [CARD_GLATT] : j.kind === 'rolle' ? [CARD_ROLLE] : [CARD_WERT])
+export const cardsOf = (j: Joint) => (j.kind === 'kontakt' || j.kind === 'kante' ? [CARD_GLATT] : j.kind === 'rolle' ? [CARD_ROLLE] : [CARD_WERT])
 
 // shown (Stufe 3): der Fehler, den das Freikörperbild davor gezeigt hat; er steht sicher unter den falschen Bildern
 function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number, shown?: Variant): GuidedStep {
@@ -853,7 +853,7 @@ function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number,
   }
 }
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // ---------------------------------------------------------------- Stufe 3: „Welcher Pfeil ist falsch?“ (Schritt 2b-1)
 

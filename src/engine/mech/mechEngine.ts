@@ -2,6 +2,7 @@ import type { FreeTask } from '../check/freeTask.ts'
 import type { GuidedTaskBase } from '../guided/types.ts'
 import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
+import { prepareArrowTask } from './arrowFree.ts'
 import type { StaticsFigure } from './figure.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
@@ -16,7 +17,7 @@ import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTask
 // weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus seit
 // Schritt 1b-2a (free.ts): alle gesuchten Größen eintippen. Stufe 5 rechnet mit Buchstaben (letterTasks.ts, Schritt 1b-2c),
 // frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts; Stufe 3
-// „Welcher Pfeil ist falsch?“ seit Schritt 2b-1).
+// „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts).
 
 // Nummern mit einem Baustein des Freischneidens (Schritt 2a) bauen eine Aufgabe zum Freischneiden (auch für Lernkarten)
 const isFreiRef = (ref: TaskRef) => {
@@ -76,7 +77,5 @@ export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number 
   return draw()
 }
 
-// Einen freien Modus gibt es erst mit Schritt 2b („Pfeile setzen“); der Katalog bietet ihn nicht an
-export function prepareFreiFree(): FreeTask {
-  throw new Error('Freischneiden hat noch keinen freien Modus')
-}
+// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts)
+export const prepareFreiFree = (ref: TaskRef): FreeTask => prepareArrowTask(buildFreiTask(ref))

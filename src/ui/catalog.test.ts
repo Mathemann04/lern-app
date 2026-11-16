@@ -89,9 +89,10 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
       if (course.free) {
         const free = engine.prepareFree({ level, seed })
         // Vektoren (M7 Schritt 1b): Eingabe in Kästchen, eigene Tests in engine/linalg/vectorFree.test.ts; Zieh-Aufgaben
-        // ohne eindeutiges Ergebnis (Schritt 2b, die Nummer ist zufällig) werden gezogen, Tests in dragTasks.test.ts
-        if (free.entries || free.drag) {
-          expect(free.entries ? free.checkEntries : free.checkDrag, course.id).toBeDefined()
+        // ohne eindeutiges Ergebnis (Schritt 2b, die Nummer ist zufällig) werden gezogen, Tests in dragTasks.test.ts; Pfeile
+        // setzen (M11 Schritt 2b-2), Tests in engine/mech/arrowFree.test.ts
+        if (free.entries || free.drag || free.arrows) {
+          expect(free.entries ? free.checkEntries : free.drag ? free.checkDrag : free.checkArrows, course.id).toBeDefined()
           continue
         }
         if (!isMathTask(plan)) throw new Error(`${course.id}: freier Modus ohne Ergebnis als Term`)

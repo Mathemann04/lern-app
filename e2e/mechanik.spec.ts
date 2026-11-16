@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1): Fach mit den Tätigkeiten „Freischneiden“ und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -325,6 +325,109 @@ for (const [block, seed] of [
     await expectCleanPage(page, `${block}.3 fertig`)
     expect(errors).toEqual([])
   })
+
+// Freier Modus „Pfeile setzen“ (Schritt 2b-2): je Anschluss Kacheln unter dem Bild, Antippen schaltet an, dreht um, nimmt
+// weg; das Bild zeigt die Pfeile sofort (Lager dort blass), Prüfen erkennt die typischen Fehler je Anschluss
+
+const tile = (page: Page, id: string) => page.locator(`[data-option="${id}"]`)
+async function tapTile(page: Page, id: string, times = 1) {
+  for (let i = 0; i < times; i++) await tile(page, id).click()
+}
+// so oft antippen, bis der Pfeil in diese Richtung zeigt (bei Seil und glatter Berührung kommt je Aufgabe zufällig zuerst
+// die eine oder die andere Richtung)
+async function setTile(page: Page, id: string, sense: string) {
+  for (let i = 0; i < 3 && !(await tile(page, id).getAttribute('aria-label'))?.endsWith(`: ${sense}`); i++) await tile(page, id).click()
+  await expect(tile(page, id)).toHaveAttribute('aria-label', new RegExp(`: ${sense}$`))
+}
+
+test('Freischneiden frei, Stufe 3: Pfeile setzen, „Bisher richtig“, typischer Fehler, dann richtig mit Lösungsweg', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // A Festlager, B schräges Loslager (Gleitfläche um 60° geneigt), C Seil über eine feste Rolle
+  await page.goto('./#/frei/tm-frei/seilefedern.3-1')
+  await expect(page.getByText('Schneide den Balken frei', { exact: true })).toBeVisible()
+  const figure = page.getByRole('figure', { name: 'Dein Freikörperbild' })
+  await expect(figure).toBeVisible()
+  await expect(figure.locator('[data-reaction]')).toHaveCount(0)
+  await expect(figure.locator('[data-ghost]')).toHaveCount(0)
+  await expect(page.getByTestId('arrow-palette').locator('fieldset')).toHaveCount(3)
+  await expectCleanPage(page, 'Pfeile setzen leer')
+  // nichts gesetzt: zählt nicht
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Noch keine Pfeile gesetzt.')).toBeVisible()
+  // A: waagrecht nach rechts, senkrecht zweimal (nach unten); das Lager wird blass
+  await tapTile(page, 'A:h')
+  await expect(tile(page, 'A:h')).toHaveAttribute('aria-pressed', 'true')
+  await expect(figure.locator('[data-reaction]')).toHaveCount(1)
+  await expect(figure.locator('[data-ghost]')).toHaveCount(1)
+  await tapTile(page, 'A:v', 2)
+  await expect(tile(page, 'A:v')).toHaveAttribute('aria-label', 'senkrecht in A: nach unten')
+  await expect(figure.locator('[data-reaction][data-theta="270"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Bisher richtig.')).toBeVisible()
+  await expect(page.locator('[data-group][data-marked="amber"]')).toHaveCount(2)
+  // B längs der Gleitfläche (falsche Richtung), C: das Seil drückt (zweimal antippen)
+  await tapTile(page, 'B:quer')
+  await setTile(page, 'C:eigen', 'nach unten rechts')
+  await expect(page.getByText('Bisher richtig.')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Lagerkraft in der falschen Richtung angesetzt.')).toBeVisible()
+  // Formeln (KaTeX) stehen doppelt im Text: nur die Wörter prüfen
+  await expect(page.getByText(/Er steckt in .*Auch in .*stimmt es noch nicht\./)).toBeVisible()
+  await expect(page.locator('[data-group][data-marked="red"]')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/senkrecht zu seiner Gleitfläche/)).toBeVisible()
+  await expectCleanPage(page, 'Pfeile setzen falsch')
+  // richtig: B senkrecht zur Gleitfläche, C zieht zur Rolle hin
+  await tapTile(page, 'B:quer', 2)
+  await tapTile(page, 'B:eigen')
+  await setTile(page, 'C:eigen', 'nach oben links')
+  await expect(figure.locator('[data-reaction]')).toHaveCount(4)
+  await expect(figure.locator('[data-ghost] [data-load="rope"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(page.getByText(/andersherum angenommen als üblich/)).toBeVisible()
+  await expect(tile(page, 'A:h')).toBeDisabled()
+  const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+  await expect(result.locator('[data-reaction]').first()).toBeVisible()
+  await expect(page.getByTestId('release-play')).toBeVisible()
+  await expectCleanPage(page, 'Pfeile setzen richtig')
+  // Lösungsweg: je Anschluss ein Schritt mit Ausschnitt, dann das Freikörperbild
+  await page.getByRole('button', { name: 'Lösungsweg ansehen' }).click()
+  const path = page.getByRole('region', { name: 'Lösungsweg' })
+  for (let i = 0; i < 6 && !(await path.getByLabel('Ergebnis').isVisible()); i++) await page.getByRole('button', { name: /^(Nächster Schritt|Ergebnis zeigen)$/ }).click()
+  await expect(path.getByText('Freischneiden in C')).toBeVisible()
+  // je Anschluss ein Ausschnitt, am Ende das ganze Freikörperbild
+  await expect(path.getByTestId('statics-choice')).toHaveCount(3)
+  await expect(path.getByTestId('statics')).toHaveCount(1)
+  await expectCleanPage(page, 'Pfeile setzen Lösungsweg')
+  expect(errors).toEqual([])
+})
+
+test('Freischneiden frei, Stufe 1: von der Seite der Tätigkeit „Pfeile selbst setzen“, ein Anschluss, Moment ist falsch', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/tm-frei')
+  await page.getByRole('radio', { name: /^Stufe 1/ }).check({ force: true })
+  await page.getByText('Pfeile selbst setzen').click()
+  await page.getByRole('link', { name: /^Stufe 1 frei üben/ }).click()
+  await expect(page).toHaveURL(/#\/frei\/tm-frei\/[a-z]+\.1-\d+$/)
+  await expect(page.getByTestId('arrow-palette').locator('fieldset')).toHaveCount(1)
+  await expectCleanPage(page, 'Pfeile setzen Stufe 1')
+  // ein Moment ist nur an einer Einspannung richtig: hier entweder falsch oder (Einspannung) noch nicht fertig
+  await page.goto('./#/frei/tm-frei/lagerarten.1-3')
+  await expect(page.getByText(/Schneide den Balken in .* frei/)).toBeVisible()
+  await tapTile(page, 'B:m')
+  await expect(page.getByRole('figure', { name: 'Dein Freikörperbild' }).locator('[data-reaction="m"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Moment an einem drehbaren Lager angesetzt.')).toBeVisible()
+  // Pendelstütze: eine Kraft längs der Stütze, die Richtung ist frei
+  await tapTile(page, 'B:m', 2)
+  await tapTile(page, 'B:eigen', 2)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expectCleanPage(page, 'Pfeile setzen Stufe 1 richtig')
+  expect(errors).toEqual([])
+})
 
 test('Lernkarte „Freikörperbild prüfen“ zeigt ein Beispiel der Stufe 3 mit dem falschen Pfeil in Rot', async ({ page }) => {
   const errors = collectErrors(page)
