@@ -17,7 +17,8 @@ import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
-import { cardExample } from '../../engine/explain/example.ts'
+import { TangentGraph } from '../draw/TangentGraph.tsx'
+import { cardExample, exampleTangent } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { useProgress } from '../../state/progress.ts'
 import { useSettings } from '../../state/settings.ts'
@@ -119,6 +120,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
 // Von der Engine durchgerechnet (Mathe)
 function WorkedExample({ example: e }: { example: MathCardExample }) {
   const example = useMemo(() => cardExample(e), [e])
+  // Ableiten (M13 Schritt 4b-2): Bild „Tangente und Steigung“ unter dem Rechenweg
+  const tangent = useMemo(() => exampleTangent(e, example.result), [e, example])
   return (
     <>
       <FitWidth className="text-xl">
@@ -134,6 +137,7 @@ function WorkedExample({ example: e }: { example: MathCardExample }) {
           </li>
         ))}
       </ol>
+      {tangent && <TangentGraph input={tangent} />}
     </>
   )
 }

@@ -104,12 +104,14 @@ export function prepareDerivativeFree(ref: TaskRef): FreeTask {
     keyboard: constants ? { kind: 'derivative', constants } : { kind: 'derivative' },
     check: (latex) => {
       const verdict = checkAnswer(context, latex)
+      // die gelesene Ableitung für das Bild „Tangente und Steigung“ (M13 Schritt 4b-2), nicht beim impliziten Ableiten
+      const answer = verdict.kind !== 'unreadable' && task.kind !== 'implicit' ? { answer: verdict.answer } : {}
       // ein Fehler beim Umformen sagt mehr als „bis auf einen Faktor“ (typische Fehler beim Ableiten gehen vor)
       if (prepared && (verdict.kind === 'wrong' || verdict.kind === 'wrongFactor' || verdict.kind === 'wrongSign')) {
         const hit = prepared.extra.mistakes.find(({ derivative }) => sameFunction(derivative, verdict.answer, prepared.context.points, 3))
-        if (hit) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: hit.mistake.id, name: hit.mistake.name, why: explainPrepareMistake(hit.mistake.id) } }
+        if (hit) return { kind: 'wrong', title: 'Nicht ganz.', error: { id: hit.mistake.id, name: hit.mistake.name, why: explainPrepareMistake(hit.mistake.id) }, ...answer }
       }
-      return derivativeFreeVerdict(verdict, task.kind === 'second')
+      return { ...derivativeFreeVerdict(verdict, task.kind === 'second'), ...answer }
     },
   }
 }

@@ -1,5 +1,6 @@
 import { type Derivation, PLACEHOLDER, allNodes, derive } from '../derive/derive.ts'
-import { type WrongAnswer, constantAsVariable, constantMistakes, symbolicExponent, wrongAnswers } from '../derive/errorRules.ts'
+import { type WrongAnswer, constantAsVariable, constantMistakes, wrongAnswers } from '../derive/errorRules.ts'
+import { typicality } from '../derive/typicality.ts'
 import { type PrepareKind, type PrepareWrong, type Prepared, partsSum, prepare, prepareMistakes } from '../derive/prepare.ts'
 import {
   DEPENDENT,
@@ -82,7 +83,9 @@ export function planGuidedTask(ref: TaskRef, focus?: string): GuidedTask {
   const { task } = generateDerivativeTask(ref)
   if (task.kind === 'implicit') return planImplicit(task.equation, ref, focus)
   if (task.kind === 'second') return planSecond(task.expr, ref, focus)
-  return task.prepare ? planPrepared(task.expr, task.prepare, ref, focus) : planForExpression(task.expr, ref, focus)
+  const planned = task.prepare ? planPrepared(task.expr, task.prepare, ref, focus) : planForExpression(task.expr, ref, focus)
+  // Bild „Tangente und Steigung“ beim Ergebnis (M13 Schritt 4b-2); bei „Vorher umformen“ die Funktion, wie sie dasteht
+  return { ...planned, resultTangent: { f: task.expr, d: planned.result } }
 }
 
 // --- Vorher umformen (M13 Schritt 4a-3): zuerst der Schritt „Umformen“ (Logarithmengesetze bzw. Wurzeln und Brüche als
@@ -168,6 +171,8 @@ export function planSecond(f: Expr, ref: TaskRef, focus?: string): GuidedTask {
     ruleHint: SECOND_RULE_HINT,
     result: second.result,
     resultLatex: `f''(x) = ${toLatex(second.result)}`,
+    // Bild „Tangente und Steigung“ (M13 Schritt 4b-2): oben f', unten f''
+    resultTangent: { f: first.result, d: second.result, names: ["f'", "f''"] },
     cards: cardIdsFor([...allNodes(first), ...allNodes(second)].map((n) => n.rule)),
   }
 }
@@ -506,35 +511,8 @@ function typicalWrong(expr: Expr, derivation: Derivation, keep: (answer: WrongAn
 // dieser Stelle passieren kann. Fehler im Handwerkszeug ((x)' = x, (x + 4)' = 5 tief in einem Produkt) zählen nur, wenn der
 // Schritt selbst danach fragt; Fehler, die in Klausuren oft vorkommen, gehen vor, seltene füllen nur auf.
 
-// Wie typisch ein Fehler ist: 3 sehr oft (innere Ableitung vergessen, Vorzeichen im Zähler der Quotientenregel, Sinus und
-// Kosinus, Schreibweise sin² x, die Fallen der Klausur „abl-“), 1 selten oder sofort als falsch zu erkennen (Exponent nicht
-// verringert, Konstante bleibt stehen, Potenzregel bei e hoch, äußere Ableitung an der falschen Stelle, innere Ableitung
-// eingesetzt, mit der inneren Funktion malgenommen), sonst 2
-const VERY_TYPICAL = new Set(['chain-inner-forgotten', 'quotient-numerator-swapped', 'sin-sign', 'cos-sign', 'notation-power-on-name'])
-const RARE = new Set([
-  'power-exponent-not-reduced',
-  'constant-summand-kept',
-  'exp-power-rule',
-  'exp-base-power-rule',
-  'chain-outer-wrong-argument',
-  'chain-inner-derivative-substituted',
-  'chain-times-inner-function',
-])
-
-export function typicality(answer: WrongAnswer): number {
-  const id = answer.errorRule.id
-  // beim Tangens ist das Minus wie bei tanh eine Verwechslung wie andere auch
-  if (id === 'abl-tan-wie-tanh') return 2
-  if (id.startsWith('abl-') || VERY_TYPICAL.has(id)) return 3
-  // bei x^e liegt e · x^e nahe (Falle der Klausur)
-  if (id === 'power-exponent-not-reduced' && symbolicExponent(answer.node)) return 2
-  // bei einer Wurzel (Exponent ½) ergibt „1 nur vom Zähler abgezogen“ eine Zahl ohne Wurzel: fällt sofort auf
-  if (id === 'power-fraction-numerator-only') {
-    const n = answer.node.parts.exponent ? asRational(answer.node.parts.exponent) : null
-    return n && n.n === 1n ? 1 : 2
-  }
-  return RARE.has(id) ? 1 : 2
-}
+// Wie typisch ein Fehler ist: seit Schritt 4b-2 in derive/typicality.ts (auch für das Bild „Tangente und Steigung“)
+export { typicality }
 
 // Ist der Teilterm Handwerkszeug, also linear wie x, 3x, 3x − 1 oder 5 − x?
 function isLinearIn(e: Expr, v: string): boolean {

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { GraphColor, GraphFigure, GraphLine, GraphView, Pt } from '../../engine/analysis/graph.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
+import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
 
 // Graphen (M13 Schritt 3b): Achsen, Gitter, Kurven aus den Stützstellen der Engine, Linien, Punkte (hohl = Lücke) und
 // Namen als KaTeX darüber. Mehrere Ausschnitte (views): „Hineinzoomen“ fährt sie nacheinander an, die Ausschnitte gehen
@@ -21,7 +22,6 @@ const W = 320
 const H = 220
 const STEP_MS = 1300
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Ausschnitt zwischen zwei Ausschnitten: Mitte linear, Breite und Höhe geometrisch
 function between(u: GraphView, v: GraphView, p: number): GraphView {
@@ -38,18 +38,6 @@ function viewAt(views: readonly GraphView[], t: number): GraphView {
   if (t >= last) return views[last]
   const i = Math.floor(t)
   return between(views[i], views[i + 1], ease(t - i))
-}
-
-// schöner Abstand der Gitterlinien: 1, 2 oder 5 mal eine Zehnerpotenz, etwa n Linien
-function niceStep(span: number, n: number): number {
-  const raw = span / n
-  const e = Math.pow(10, Math.floor(Math.log10(raw)))
-  const m = raw / e
-  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e
-}
-const tickText = (x: number, step: number) => {
-  const digits = Math.max(0, -Math.floor(Math.log10(step)))
-  return (Math.abs(x) < step / 1e6 ? 0 : x).toFixed(digits).replace('.', ',').replace('-', '−')
 }
 
 export function FunctionGraph({ graph }: { graph: GraphFigure }) {
