@@ -9,7 +9,7 @@ import { equationToLatex, toLatex } from '../expr/print.ts'
 import { samplePoints } from '../expr/sample.ts'
 import { createRng } from '../random/rng.ts'
 import { type DerivativeTask, generateDerivativeTask, templatesForLevel } from './derivativeTerms.ts'
-import { LEVELS, formatTaskNumber, parseTaskNumber } from './taskNumber.ts'
+import { LEVELS, blockSeed, formatTaskNumber, parseTaskNumber } from './taskNumber.ts'
 
 const SEEDS_PER_LEVEL = 400
 
@@ -64,6 +64,25 @@ describe.each(LEVELS)('Stufe %i', (level) => {
         expect(closeEnough(original, evaluate(pretty, point)), `${toLatex(pretty)} bei ${point.x}`).toBe(true)
       }
     }
+  })
+})
+
+// Fallen (M13 Schritt 4a-2) stehen vorher fest: Nummern ohne Falle bauen dieselbe Aufgabe wie vor dem Schritt
+describe('Nummern mit Baustein ohne Falle', () => {
+  it.each<[string, string]>([
+    ['kette.3-1', '(5 - x)e^{-x + 4} - 4e^{x}'],
+    ['kette.3-2', '4\\sqrt{e^{x^{2} + 3} + 3} - 2'],
+    ['quotient.3-1', '\\frac{5\\ln(x^{3} + 6)}{2x - 8}'],
+    ['produkt.4-1', '\\ln((4x - 1)^{5})\\arctan x'],
+    ['produkt.4-2', 'e^{x(2x - 3)^{5}}'],
+    ['log.4-2', '\\sin(\\log_{10}(\\operatorname{arsinh}(4x + 7)))'],
+    ['winkel.5-1', '-x^{\\arctan(\\ln(\\sin(5x - 6)))}'],
+    ['exp.5-2', '2(x + 4)^{e^{\\cos(\\log_{2}(3x + 2))}}'],
+  ])('%s', (number, latex) => {
+    const [block, rest] = number.split('.')
+    const [level, s] = rest.split('-').map(Number)
+    const ref = { level: level as 3, seed: blockSeed(block as 'kette', s) }
+    expect(latexOf(generateDerivativeTask(ref).task)).toBe(latex)
   })
 })
 

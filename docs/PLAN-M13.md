@@ -1,7 +1,7 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c und 4a-1 fertig (15.11.2026), als Nächstes Schritt 4a-2.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 und 4a-2 fertig (15./16.11.2026), als Nächstes Schritt 4a-3.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -296,8 +296,13 @@ Pull Request.
    - **4a** (geteilt am 15.11.2026, weil der Schritt sehr groß ist):
      - **4a-1:** Bausteine in zwei Gruppen, Stufen neu verteilt, zweite Ableitung, bessere falsche Antworten bei der
        Regelwahl. **Fertig** (15.11.2026), Einzelheiten unten unter „Ableiten mit Bausteinen: so gebaut“.
-     - **4a-2:** Fallen wie in der Klausur (Konstanten, $x^{e}$, $\sin(x^2)$ neben $\sin^2 x$, $\tan' = 1 + \tan^2$, vorher
-       umformen) und bessere falsche Antworten in den Rechenschritten (jede aus einem typischen Fehler an genau dieser Stelle).
+     - **4a-2:** Fallen wie in der Klausur (Konstanten, $x^{e}$, $\sin(x^2)$ neben $\sin^2 x$, $\tan' = 1 + \tan^2$) und bessere
+       falsche Antworten in den Rechenschritten (jede aus einem typischen Fehler an genau dieser Stelle). **Fertig**
+       (16.11.2026), Einzelheiten unten unter „Fallen und bessere falsche Antworten: so gebaut“. Geteilt am 16.11.2026: „vorher
+       umformen“ kommt in 4a-3, weil es einen neuen Schritt im geführten Modus braucht.
+     - **4a-3:** Vorher umformen wie in der Klausur: Wurzeln und Brüche als Potenzen, ln von Produkt, Quotient, Potenz und
+       Wurzel zerlegen, $\ln(e^{\ldots})$ vereinfachen; im geführten Modus ein eigener Schritt „Umformen“ mit typischen Fehlern
+       bei den Logarithmengesetzen, danach ableiten.
    - **4b:** Bild „Tangente und Steigung“, Klausuraufgabe „Drei verschachtelte Ableitungen“.
 5. **Tätigkeit „Funktionen“**
    - **5a:** Definitionsbereich und Wertemenge, Umkehrfunktion mit Bild „Spiegeln“, Klausuraufgabe „Umkehrfunktion“.
@@ -365,6 +370,31 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests:** jede Belegung jedes Bauplans zweimal gebaut und gegen einen Differenzenquotienten geprüft (implizit an
   Punkten der Kurve), je Stufe und Hauptbaustein mindestens 100 Formen unter 200 Aufgaben, keine öfter als 3 %, geführt und
   frei; im Browser die Seite mit beiden Gruppen, „nur“, der gesperrte Knopf und die zweite Ableitung.
+
+## Fallen und bessere falsche Antworten: so gebaut (Schritt 4a-2)
+
+- **Fallen** (`DerivTrap` in `derivativeRecipes.ts`): ab Stufe 3 bekommen 35 % der Nummern bei „Leite ab“ eine Falle (nicht
+  implizit, nicht die zweite Ableitung), gewählt mit eigenem Zufall vor dem Bauen; Nummern ohne Falle bauen dieselbe Aufgabe
+  wie vorher. Arten: **Konstante** als Summand ($\ln 3$, $\pi^2$, $e^{\pi}$, $\sqrt{2}$, $\arctan\sqrt{\pi}$ …; ersetzt eine
+  reine Zahl), **Faktor** (dieselben Konstanten vor einem Summanden oder der ganzen Aufgabe, mit Malpunkt), **$x^e$** ($x^e$,
+  $x^\pi$, ohne Potenzen $\pi^x$), **Quadrat** ($\sin^2 x$ neben $\sin(x^2)$, auch $\cos$, $\sinh$, $\cosh$), **Tangens**
+  ($\tan(kx + b)$ als Summand). Eine Falle bringt keinen neuen Baustein: $x^e$ nur mit Potenzen oder e-Funktion, das Quadrat
+  nur mit Kettenregel, Potenzen und Winkel- oder Hyperbelfunktionen, der Tangens nur mit Winkelfunktionen. Gewichte:
+  Konstante 3, Faktor, $x^e$ und Quadrat 2, Tangens 1.
+- **Typische Fehler** (`abl-`): Konstante wie $x$ abgeleitet, konstanter Faktor wie $x$ abgeleitet (Produktregel), $x^e$ wie
+  eine Exponentialfunktion, $x^e$ wie die e-Funktion, $\sin(x^2)$ als $\sin^2 x$ gelesen, $\tan' = 1 - \tan^2$ wie bei
+  $\tanh$, Klammer um $1 + \tan^2$ vergessen; „Exponent nicht verringert“ und „Exponent nicht als Faktor“ auch für $x^e$.
+- **Geführt:** Ein konstanter Summand ist ein eigener Schritt mit $0$, „stehen gelassen“ und „wie $x$ abgeleitet“. Ein
+  konstanter Faktor steht nicht in der Frage („Setze in die Produktregel ein“ ohne $\pi^2$), eine falsche Antwort leitet ihn mit
+  der Produktregel ab. Die Erklärungen nennen den Wert ($\ln 3$ etwa $1{,}10$) und die gleichwertige Form $1 + \tan^2$.
+- **Bessere falsche Antworten:** Fehler im Handwerkszeug ($(x)' = x$, $(x + 4)' = 5$ tief in einem Produkt) nur, wenn der Schritt
+  selbst danach fragt. Gewicht je Fehler: 3 sehr typisch (innere Ableitung vergessen, Zähler der Quotientenregel vertauscht,
+  Vorzeichen bei sin und cos, Schreibweise $\sin^2 x$, die Fallen), 1 selten oder sofort als falsch zu erkennen (Exponent nicht
+  verringert, Konstante bleibt stehen, Potenzregel bei $e^{\ldots}$, äußere Ableitung an der falschen Stelle, innere Ableitung
+  eingesetzt, mit der inneren Funktion malgenommen), sonst 2. Gewählt werden erst verschiedene typische Fehler (die mit 3
+  zuerst), dann derselbe typische Fehler an anderer Stelle, seltene nur zum Auffüllen. Bei einer Summe bietet die Regelwahl
+  Regeln an, die erst für einen Summanden drankommen.
+- **Frei:** Bei Aufgaben mit $e$ oder $\pi$ als Zahl hat die Tastatur die Tasten $e$ und $\pi$ statt $y$ und Komma.
 
 ## Bekannte Risiken
 

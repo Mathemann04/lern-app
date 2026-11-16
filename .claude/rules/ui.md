@@ -186,3 +186,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   10^k, Zahlen mit Dezimalkomma, Namen als KaTeX darüber; mehrere Ausschnitte: „Hineinzoomen“ fährt sie stetig an,
   `data-view` am Bild = erreichter Ausschnitt; „Bewegung reduzieren“ springt zum letzten; „Typischen Fehler zeigen“).
   Im Lernbildschirm beim Ergebnis (`task.resultGraph`), auf Lernkarten unter dem Rechenweg.
+- Seit M13 Schritt 4a-2 hat die Tastatur beim Ableiten bei Aufgaben mit $e$ oder $\pi$ als Zahl (`KeyboardSpec.constants`,
+  `needsConstantKeys` in `check/derivativeFree.ts`) die Tasten $e$ und $\pi$ statt $y$ und Komma (`derivativeKeyboard(true)`);
+  Browser-Test in `e2e/derivatives.spec.ts` (Tasten über `data-keycap-value`).

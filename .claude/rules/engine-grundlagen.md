@@ -62,7 +62,10 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
     Namen mit Zeichen als Formel, z. B. `$y$ wie …`), implizites Ableiten
     (`implicit.ts`: beide Seiten ableiten, nach y' auflösen, typische Fehler
     beim Ableiten und Auflösen); `wrongAnswers` rechnet seit M13 Schritt 4a-1 nur den Weg zur Fehlerstelle neu (`Reuse` in
-    `derive`, der Rest kommt aus dem richtigen Rechenweg) und vergleicht Wertelisten (`compareValueLists` in `numeric.ts`)
+    `derive`, der Rest kommt aus dem richtigen Rechenweg) und vergleicht Wertelisten (`compareValueLists` in `numeric.ts`);
+    seit Schritt 4a-2 die Fallen der Klausur mit Vorsilbe `abl-` (`constantAsVariable`: Konstante wie $x$ abgeleitet, nur die
+    äußere Regel, die Basis einer Potenz wie $x$; `symbolicExponent` für $x^e$, $x^\pi$; `constantMistakes` für eine Konstante
+    allein), Texte mit dem Wert der Konstanten (`approxLatex`, Dezimalkomma) und $1 + \tan^2$ als gleichwertige Form
   - `check/numeric.ts`: numerische Vergleiche und numerische Ableitung als
     unabhängige Gegenprobe; `check/curve.ts`: Punkte auf einer Kurve
     (Newton) und ihre Steigung als Gegenprobe beim impliziten Ableiten;

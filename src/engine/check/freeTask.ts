@@ -22,7 +22,8 @@ export type FreeVerdict = {
 // Bausteinen e^x, ln, sin, cos, tan und bei Wurzeln √; beim Umstellen die Buchstaben der Aufgabe
 // (bis zu sieben) und bei Wurzeln √
 export type KeyboardSpec =
-  | { readonly kind: 'derivative' }
+  // constants: Tasten e und π statt y und Komma (Aufgaben mit x^e, π², ln π …, M13 Schritt 4a-2)
+  | { readonly kind: 'derivative'; readonly constants?: boolean }
   | { readonly kind: 'fraction'; readonly letters: readonly string[]; readonly blocks: boolean; readonly root: boolean; readonly imag?: boolean; readonly hyperbolic?: boolean }
   | { readonly kind: 'rearrange'; readonly letters: readonly string[]; readonly root: boolean; readonly exp?: boolean; readonly trig?: boolean; readonly pi?: boolean }
   // Vektoren (M7): Zahlen, Brüche, Wurzeln, Klammern, Komma

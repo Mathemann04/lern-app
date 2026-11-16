@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { simplify } from '../expr/display.ts'
 import { toLatex } from '../expr/print.ts'
-import { type Expr, add, eq, exp, fn, mul, num, pow, root, sin, sqrt, x, y } from '../expr/types.ts'
+import { type Expr, E, PI, add, cos, eq, exp, fn, ln, mul, mulDot, num, pow, root, sin, sqrt, tan, x, y } from '../expr/types.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
 import { LEVELS } from '../tasks/taskNumber.ts'
 import { type Verdict, checkAnswer, prepareAnswerCheck, prepareImplicitCheck } from './answer.ts'
+import { needsConstantKeys } from './derivativeFree.ts'
 
 function verdict(task: Expr, latex: string): Verdict {
   return checkAnswer(prepareAnswerCheck(task), latex)
@@ -29,6 +30,53 @@ describe('Beispiel aus dem Plan: x² eˣ', () => {
 })
 
 // M6 Schritt 4c: \sqrt[3]{x} gilt auch für x < 0, x^{\frac{1}{3}} nicht; die Potenzschreibweise wie im Buch zählt trotzdem
+describe('Fallen wie in der Klausur (M13 Schritt 4a-2)', () => {
+  it('Konstante als Summand und x^e: richtig und die typischen Fehler', () => {
+    const task = add(mul(num(3), pow(x, E)), ln(num(3)))
+    expect(verdict(task, '3e x^{e-1}').kind).toBe('correct')
+    expect(errorOf(verdict(task, '3e x^{e-1}+\\frac{1}{3}'))).toContain('abl-konstante-abgeleitet')
+    expect(errorOf(verdict(task, '3e x^{e-1}+\\ln 3'))).toContain('constant-summand-kept')
+    expect(errorOf(verdict(task, '3x^e\\ln x'))).toContain('abl-potenz-wie-exponentialfunktion')
+    expect(errorOf(verdict(task, '3x^e'))).toContain('abl-x-hoch-e-wie-e-funktion')
+  })
+
+  it('Konstante als Faktor: bleibt stehen, sonst der Fehler mit der Produktregel', () => {
+    const task = mulDot(pow(PI, num(2)), sin(mul(num(3), x)))
+    expect(verdict(task, '3\\pi^2\\cos(3x)').kind).toBe('correct')
+    expect(errorOf(verdict(task, '2\\pi\\sin(3x)+3\\pi^2\\cos(3x)'))).toContain('abl-konstanter-faktor-abgeleitet')
+  })
+
+  it('Tangens: 1 + tan² zählt als richtig, ohne Klammer nicht', () => {
+    const task = tan(mul(num(3), x))
+    for (const latex of ['\\frac{3}{\\cos^2(3x)}', '(1+\\tan^2(3x))\\cdot 3', '3+3\\tan^2(3x)']) expect(verdict(task, latex).kind, latex).toBe('correct')
+    expect(errorOf(verdict(task, '1+\\tan^2(3x)\\cdot 3'))).toContain('abl-tan-klammer')
+    expect(errorOf(verdict(task, '(1-\\tan^2(3x))\\cdot 3'))).toContain('abl-tan-wie-tanh')
+  })
+
+  it('Tastatur mit e und π nur, wenn die Aufgabe sie als Zahl braucht', () => {
+    expect(needsConstantKeys(add(pow(x, E), sin(x)))).toBe(true)
+    expect(needsConstantKeys(mulDot(pow(PI, num(2)), sin(x)))).toBe(true)
+    expect(needsConstantKeys(ln(PI))).toBe(true)
+    expect(needsConstantKeys(exp(PI))).toBe(true)
+    expect(needsConstantKeys(add(exp(mul(num(2), x)), ln(num(3))))).toBe(false)
+    expect(needsConstantKeys(mul(pow(x, num(2)), exp(x)))).toBe(false)
+  })
+
+  it('sin(x²) neben sin² x: die Verwechslung wird benannt', () => {
+    const task = add(pow(sin(x), num(2)), sin(pow(x, num(2))))
+    expect(verdict(task, '2\\sin x\\cos x+2x\\cos(x^2)').kind).toBe('correct')
+    expect(errorOf(verdict(task, '4\\sin x\\cos x'))).toContain('abl-quadrat-im-argument')
+    expect(errorOf(verdict(task, '4x\\cos(x^2)'))).toContain('notation-power-on-name')
+    // bei cos und cosh gibt „innere Ableitung eingesetzt“ denselben Wert; benannt wird die Falle
+    const cosTask = add(pow(cos(x), num(2)), cos(pow(x, num(2))))
+    const cosVerdict = verdict(cosTask, '-4\\sin x\\cos x')
+    expect(cosVerdict.kind === 'knownError' && cosVerdict.wrong.errorRule.id).toBe('abl-quadrat-im-argument')
+    const coshTask = add(pow(fn('cosh', x), num(2)), fn('cosh', pow(x, num(2))))
+    const coshVerdict = verdict(coshTask, '4\\sinh x\\cosh x')
+    expect(coshVerdict.kind === 'knownError' && coshVerdict.wrong.errorRule.id).toBe('abl-quadrat-im-argument')
+  })
+})
+
 describe('dritte Wurzel: Ableitung als Potenz oder als Wurzel', () => {
   it.each<[Expr, string]>([
     [root(x, 3), '\\frac{1}{3}x^{-\\frac{2}{3}}'],

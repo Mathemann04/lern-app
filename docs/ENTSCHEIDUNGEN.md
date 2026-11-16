@@ -1589,3 +1589,26 @@ Neue Entscheidungen unten anfügen.
   (wie Stabkräfte, als Zug angesetzt), das Loslager auch schräg $F_B$. Richtung einer Lagerkraft als Winkel gegen den
   Uhrzeigersinn ab der positiven $x$-Achse (wie bei den Vektoren). Ein Seil als Lager zeigt nach außen nach oben, damit
   es nicht durch die Lastpfeile läuft. Die Feder kommt mit dem Freischneiden (Schritt 2).
+- 16.11.2026: M13 Schritt 4a-2 (Spur A). Entscheidungen:
+  - **Geteilt:** „Vorher umformen“ (ln zerlegen, Wurzeln als Potenzen, $\ln(e^{\ldots})$) kommt in einen eigenen Schritt 4a-3,
+    weil es im geführten Modus einen neuen Schritt „Umformen“ mit eigenen Fehlern braucht. 4a-2 enthält die übrigen Fallen
+    und die besseren falschen Antworten.
+  - **Fallen als fester Anteil:** Ab Stufe 3 bekommen 35 % der Nummern bei „Leite ab“ eine Falle (in jeder Klausur ist etwa eine
+    von drei Funktionen eine Falle). Sie steht vor dem Bauen mit eigenem Zufall fest, damit Nummern ohne Falle dieselbe
+    Aufgabe bauen wie vorher (Test mit acht Nummern aus der Zeit davor). Implizit und zweite Ableitung bekommen keine Falle.
+  - **Keine neuen Bausteine durch eine Falle:** Konstanten wie $\ln 3$ zählen nicht als Logarithmus, $x^e$ gibt es nur, wenn
+    Potenzen angekreuzt sind (sonst $\pi^x$ mit der e-Funktion), $\sin^2 x$ neben $\sin(x^2)$ nur mit Kettenregel und Potenzen.
+  - **Konstante „wie $x$ abgeleitet“:** Die Zahl, von der die Konstante abhängt, wird wie $x$ behandelt, nur mit der äußeren
+    Regel: $(\ln 3)' = \frac{1}{3}$, $(\pi^2)' = 2\pi$, $(e^{\pi})' = \pi e^{\pi - 1}$ (die Basis wie $x$; „$e^{\pi}$ bleibt“ ist
+    schon der Fehler „Konstante bleibt stehen“), $(\arctan\sqrt{\pi})' = \frac{1}{\pi + 1}$.
+  - **Konstanter Faktor im geführten Modus:** Die Frage beim Einsetzen nennt ihn nicht (sonst stünde die Lösung der Falle in
+    der Frage), die Antworten enthalten ihn. Er steht mit Malpunkt da ($\pi^2 \cdot \sin(3x)$), damit $e^{2} \cdot x$ nicht wie
+    $e^{2x}$ aussieht.
+  - **$\tan' = 1 + \tan^2$:** Die Engine rechnet weiter mit $\frac{1}{\cos^2}$; die Erklärungen und die Lernkarte nennen
+    $1 + \tan^2$ als gleichwertig, der freie Modus nimmt beides. Neue Fehler: $1 - \tan^2$ (wie bei $\tanh$) und die vergessene
+    Klammer bei $\bigl(1 + \tan^2 u\bigr) \cdot u'$.
+  - **Bessere falsche Antworten:** Gewichte je Fehler (3 sehr typisch, 2 üblich, 1 selten oder sofort zu erkennen, Liste in
+    docs/PLAN-M13.md), Fehler im Handwerkszeug (lineare Teile wie $x$ oder $x + 4$) nur, wenn der Schritt selbst danach fragt.
+    Ein typischer Fehler an zweiter Stelle (innere Ableitung bei zwei Ketten vergessen) geht vor einem seltenen.
+  - **Tastatur:** Bei Aufgaben mit $e$ oder $\pi$ als Zahl ersetzen die Tasten $e$ und $\pi$ die Tasten $y$ (nur implizit
+    gebraucht) und Komma (beim Ableiten fast nie gebraucht); sonst bleibt die Tastatur, wie sie war.

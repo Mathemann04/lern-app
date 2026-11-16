@@ -7,6 +7,8 @@ import { sampleEnvs, samplePoints } from '../expr/sample.ts'
 import {
   type Equation,
   type Expr,
+  E,
+  PI,
   add,
   eq,
   cos,
@@ -27,7 +29,7 @@ import {
 } from '../expr/types.ts'
 import { createRng } from '../random/rng.ts'
 import { generateDerivativeTask } from '../tasks/derivativeTerms.ts'
-import { LEVELS } from '../tasks/taskNumber.ts'
+import { LEVELS, blockSeed, formatTaskNumber } from '../tasks/taskNumber.ts'
 import { allNodes, derive } from './derive.ts'
 import { deriveImplicit, implicitWrongAnswers } from './implicit.ts'
 import { ERROR_RULES, wrongAnswers } from './errorRules.ts'
@@ -80,6 +82,16 @@ describe('Fehlerkatalog: Beispiele', () => {
     ['arsinh-arcosh', fn('arsinh', x), '\\frac{1}{\\sqrt{x^{2} - 1}}'],
     ['arcosh-arsinh', fn('arcosh', x), '\\frac{1}{\\sqrt{x^{2} + 1}}'],
     ['artanh-arctan', fn('artanh', x), '\\frac{1}{x^{2} + 1}'],
+    // Fallen wie in der Klausur (M13 Schritt 4a-2); x^e und x^π auch bei den alten Potenzfehlern
+    ['abl-konstante-abgeleitet', add(x2, ln(num(3))), '2x + \\frac{1}{3}'],
+    ['abl-konstanter-faktor-abgeleitet', mul(pow(PI, num(2)), sin(x)), '2\\pi\\sin x + \\pi^{2}\\cos x'],
+    ['abl-potenz-wie-exponentialfunktion', pow(x, E), 'x^{e}\\ln x'],
+    ['abl-x-hoch-e-wie-e-funktion', pow(x, E), 'x^{e}'],
+    ['abl-quadrat-im-argument', sin(x2), '2\\sin x \\cdot \\cos x'],
+    ['abl-tan-wie-tanh', tan(x), '1 - \\tan^{2} x'],
+    ['abl-tan-klammer', tan(mul(num(3), x)), '3\\tan^{2}(3x) + 1'],
+    ['power-exponent-not-reduced', pow(x, E), 'ex^{e}'],
+    ['power-exponent-not-multiplied', pow(x, PI), 'x^{\\pi - 1}'],
   ])('%s', (id, expr, expected) => {
     const answers = wrongAnswers(expr).filter((w) => w.errorRule.id === id || w.alsoMatches.some((r) => r.id === id))
     expect(answers.map((w) => toLatex(w.result))).toContain(expected)
@@ -98,7 +110,7 @@ describe('Fehlerkatalog: Beispiele', () => {
 
   it('deckt jede Fehlerregel mit einem Beispiel ab', () => {
     // Schutz davor, eine neue Regel ohne Beispiel hinzuzufügen
-    expect(ERROR_RULES.length).toBe(47)
+    expect(ERROR_RULES.length).toBe(54)
   })
 
   it('setzt Zeichen in den Namen als Formel: kein einzelnes x, y oder „ln a" als Text', () => {
@@ -169,6 +181,35 @@ describe('falsche Ergebnisse aller Aufgaben', () => {
         expect(vsCorrect.differing / vsCorrect.compared, context).toBeGreaterThanOrEqual(0.25)
       }
     }
+  })
+
+  // Die Fallen der Klausur stehen nur in Aufgaben mit Baustein ab Stufe 3 (M13 Schritt 4a-2)
+  it('Fallen: falsche Ergebnisse sind nie zufällig richtig', () => {
+    let traps = 0
+    for (const level of [3, 4, 5] as const) {
+      for (const main of ['potenzen', 'winkel', 'kette', 'produkt', 'exp', 'hyperbel'] as const) {
+        for (let s = 1; s <= 40; s++) {
+          const ref = { level, seed: blockSeed(main, s) }
+          const { task } = generateDerivativeTask(ref)
+          if (task.kind !== 'function') continue
+          const correct = derive(task.expr)
+          const answers = wrongAnswers(task.expr, correct)
+          const points = samplePoints([task.expr, correct.result], createRng(`gegenprobe:${formatTaskNumber(ref)}`), 60)
+          for (const w of answers) {
+            if (!w.errorRule.id.startsWith('abl-') && !w.alsoMatches.some((r) => r.id.startsWith('abl-'))) continue
+            traps++
+            seen.add(w.errorRule.id)
+            for (const r of w.alsoMatches) seen.add(r.id)
+            const context = `${formatTaskNumber(ref)}: ${toLatex(task.expr)} → ${toLatex(w.result)} (${w.errorRule.id})`
+            expect(latexProblem(toLatex(w.result)), context).toBeNull()
+            const vsCorrect = compareValues(correct.result, w.result, points)
+            expect(vsCorrect.compared, context).toBeGreaterThanOrEqual(8)
+            expect(vsCorrect.differing / vsCorrect.compared, context).toBeGreaterThanOrEqual(0.25)
+          }
+        }
+      }
+    }
+    expect(traps).toBeGreaterThan(50)
   })
 
   it('nutzt jede Fehlerregel in mindestens einer Aufgabe', () => {

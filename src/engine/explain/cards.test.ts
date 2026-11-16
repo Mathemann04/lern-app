@@ -175,7 +175,8 @@ describe('Lernkarten: Katalog', () => {
   it('verrät in einer Aufgabe kein Ergebnis: Beispiele, die Teil der Aufgabe sind, fallen weg', () => {
     const factorCard = cardById('constant-factor')!
     const task = add(mul(num(4), pow(x, num(3))), neg(div(num(2), x)))
-    expect(examplesFor(factorCard, task).map(latexOf)).toEqual(['-2x^{5}', '\\frac{x^{4}}{8}'])
+    // seit M13 Schritt 4a-2 mit einer Konstanten wie π² als Faktor
+    expect(examplesFor(factorCard, task).map(latexOf)).toEqual(['-2x^{5}', '\\frac{x^{4}}{8}', '\\pi^{2} \\cdot \\sin x'])
     expect(examplesFor(factorCard)).toBe(factorCard.examples)
     // Für jede Karte bleibt mindestens ein Beispiel
     expect(examplesFor(cardById('tan')!, add(mul(num(3), tan(x)), tan(mul(num(2), x)))).length).toBeGreaterThan(0)
