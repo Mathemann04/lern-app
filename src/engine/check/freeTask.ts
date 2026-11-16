@@ -1,4 +1,5 @@
 import type { Explanation } from '../explain/texts.ts'
+import type { Expr } from '../expr/types.ts'
 import type { DragStep } from '../linalg/drag.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
@@ -19,6 +20,8 @@ export type FreeVerdict = {
   readonly explanation?: Explanation
   // Eingabe in Kästchen (FreeTask.entries): je Teil und Eintrag, ob das Kästchen markiert wird (falsch, leer, nicht fertig)
   readonly marks?: readonly (readonly boolean[])[]
+  // die gelesene Eingabe als Term (Ableiten, M13 Schritt 4b-2: ihr Graph im Bild „Tangente und Steigung“)
+  readonly answer?: Expr
 }
 
 // Bildschirm-Tastatur: beim Ableiten alle Funktionen, bei Brüchen die Buchstaben der Aufgabe, bei
