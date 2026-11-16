@@ -1,4 +1,5 @@
-import type { Card } from './cards.ts'
+import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
+import type { Card, ChemCardExample } from './cards.ts'
 
 // Lernkarten der Werkstoffkunde (M5), ein Ordner je Thema; seit Schritt 1a „Werkstoffgruppen“ (wk-gruppen). Wissenskarten
 // wie in Chemie (Beispiele als Text), Karten mit Rechnungen zeigen Rechnungen des Baukastens (wk/engine.ts, wkCardExample).
@@ -6,6 +7,24 @@ import type { Card } from './cards.ts'
 
 const T = String.raw
 const GRUPPEN = 'wk-gruppen'
+const ZUSTAND = 'wk-zustandsdiagramme'
+
+// Beispiel zum Ablesen (Schritt 2a): Feld, Konode und Anteile rechnet die Engine (engine/wk/phaseDiagram.ts); Kurzname wie
+// in der Vorlesung (Grundmetall und Gew.-% des zweiten Elements), bei erfundenen Systemen der Anteil von B. Zahlen zu
+// Konode und Anteilen nur bei erfundenen Systemen: Bei echten sind nur die Eckwerte echt, die Linien vereinfacht.
+function readingExample(systemId: string, c0: number, t: number): ChemCardExample {
+  const system = phaseSystemById(systemId)!
+  const state = stateAt(diagramOf(system), c0, t)!
+  const de = (x: number) => (Math.round(x * 10) / 10).toFixed(1).replace('.', '{,}')
+  const alloy = system.source ? (c0 <= 50 ? `${system.a}${system.b}${c0}` : `${system.b}${system.a}${100 - c0}`) : T`einer Legierung mit $${c0}\,\%$ B`
+  const lines = [{ label: `Feld: $${state.field.latex}$ (${state.field.name})` }]
+  if (state.phases.length === 2) {
+    const [l, r] = state.phases
+    lines.push({ label: T`Konode: $c_{${l.phase.latex}} = ${de(l.c)}\,\%$ und $c_{${r.phase.latex}} = ${de(r.c)}\,\%$ ${system.b}` })
+    lines.push({ label: T`Anteile: $w_{${l.phase.latex}} = ${de(100 * l.w)}\,\%$ und $w_{${r.phase.latex}} = ${de(100 * r.w)}\,\%$` })
+  }
+  return { chemTask: T`Was liegt bei ${alloy} bei $${t}\,^\circ\mathrm{C}$ vor?`, lines }
+}
 
 export const WK_CARD_LIST: readonly Card[] = [
   {
@@ -204,5 +223,71 @@ Mögliche wichtigste Anforderungen: Gewicht, Festigkeit, Steifigkeit, Korrosion,
       },
     ],
     errors: ['wk-mis-keramik-leiter', 'wk-mis-metall-isoliert', 'wk-mis-nebensache'],
+  },
+  // ---------------------------------------------------------------- Zustandsdiagramme lesen (Schritt 2a)
+  {
+    id: 'wk-zd-felder',
+    topic: ZUSTAND,
+    title: 'Felder und Linien',
+    level: 1,
+    figures: ['wk-zd:ag-cu'],
+    rules: [],
+    formulas: [],
+    memo: 'Ein Zustandsdiagramm zeigt für jede Zusammensetzung und Temperatur, welche Phasen vorliegen. Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Die Solvus zeigt, wie viel ein Mischkristall im festen Zustand höchstens lösen kann.',
+    note: T`Waagrecht steht der Anteil des rechten Stoffs in Gewichtsprozent, senkrecht die Temperatur. Kurznamen nennen das Grundmetall und den Anteil des zweiten Elements: AgCu28 ist Silber mit 28 % Kupfer, CuNi25 Kupfer mit 25 % Nickel.
+Eine Phase ist ein in sich gleichartiger Bestandteil, etwa die Schmelze $S$ oder ein Mischkristall $\alpha$ oder $\beta$. Ein Feld mit einem Zeichen hat eine Phase, ein Feld wie $S + \alpha$ zwei Phasen nebeneinander.
+Die Solvus heißt auch Löslichkeitslinie oder Segregatlinie. Die eutektische Waagrechte darf man auch Soliduslinie nennen: Zwischen ihren Enden verläuft die Solidus genau auf ihr.
+Das Diagramm gilt nur im Gleichgewicht: bei Normaldruck, sehr langsamer Temperaturänderung und ohne Verunreinigungen. Kühlt man schnell ab, weicht das Gefüge davon ab.`,
+    when: 'Wenn du ablesen sollst, was bei einer Legierung und Temperatur vorliegt.',
+    examples: [readingExample('ag-cu', 20, 900), readingExample('ab-rand-1', 30, 600)],
+    errors: [],
+  },
+  {
+    id: 'wk-zd-konode',
+    topic: ZUSTAND,
+    title: 'Zustand ablesen und Konode',
+    level: 2,
+    figures: ['wk-zd:ab-linse-1,anfassen'],
+    rules: [],
+    formulas: [T`w_S = \frac{c_\alpha - c_0}{c_\alpha - c_S}`, T`w_\alpha = \frac{c_0 - c_S}{c_\alpha - c_S}`],
+    memo: 'Liegt der Punkt in einem Feld mit zwei Phasen, zieht man durch ihn eine Waagrechte bis zu den Grenzen des Felds: die Konode. Ihre Enden, nach unten auf die Achse gelotet, sind die Zusammensetzungen der beiden Phasen; die Legierung selbst liegt dazwischen.',
+    note: T`Die Schmelze liegt am Ende auf der Liquidus ($c_S$), die Kristalle am Ende auf der Solidus oder Solvus ($c_\alpha$). Die ersten Kristalle beim Abkühlen haben deshalb nicht die Zusammensetzung der Legierung, sondern die der Solidus bei dieser Temperatur.
+Beim weiteren Abkühlen wandern Schmelze und Kristalle entlang Liquidus und Solidus. Wie viel von jeder Phase da ist, sagt das Hebelgesetz: Die Formeln oben gelten für $S + \alpha$ mit der Schmelze links (mehr dazu im Thema „Hebelgesetz und Gefüge“).
+Ist ein Stoff im festen Zustand unlöslich, endet die Konode auf der Achse des reinen Stoffs. Bei Fe-Pb braucht man keine Konode: Die Anteile der Phasen sind die Massenanteile von Fe und Pb.
+In einem Feld mit nur einer Phase gibt es keine Konode: Die Phase hat die Zusammensetzung der Legierung.`,
+    when: 'Wenn nach den Zusammensetzungen oder Anteilen der Phasen bei einer Temperatur gefragt ist.',
+    examples: [readingExample('ab-linse-1', 60, 1000), readingExample('ab-peritektisch-1', 60, 850)],
+    errors: [],
+  },
+  {
+    id: 'wk-zd-typen',
+    topic: ZUSTAND,
+    title: 'Typen von Zweistoffsystemen',
+    level: 1,
+    figures: ['wk-zd:typen'],
+    rules: [],
+    formulas: [],
+    memo: 'Wie gut sich zwei Stoffe flüssig und fest ineinander lösen, bestimmt die Form des Diagramms. Den Typ erkennt man an den Waagrechten und an der Form der Liquidus.',
+    note: T`Zwei durchgehende Waagrechten bei den Schmelztemperaturen beider Stoffe: flüssig und fest unmischbar wie Öl und Wasser (Fe-Pb; die Fe-Schmelze ist leichter und liegt oben).
+Eine Linse ohne Waagrechte: flüssig und fest vollständig mischbar (Cu-Ni). Dafür brauchen beide Stoffe dasselbe Gitter und ähnlich große Atome.
+Eine Liquidus wie ein V und darunter eine Waagrechte unter beiden Schmelztemperaturen über die ganze Breite: eutektisch, fest unmischbar (Bi-Cd).
+Die eutektische Waagrechte endet vor den Achsen, darunter grenzen Solvuslinien die Mischkristalle ab: eutektisch mit begrenzter Löslichkeit im festen Zustand (Ag-Cu).
+Eine Waagrechte zwischen den beiden Schmelztemperaturen, die Liquidus hat kein Minimum: peritektisch.
+Ein Sonderfall sind intermetallische Phasen wie $\ce{CuAl2}$: eigenes Gitter, feste Zusammensetzung, fast immer spröde.`,
+    when: 'Wenn du bestimmen sollst, zu welchem Typ ein Diagramm gehört.',
+    examples: [
+      {
+        chemTask: 'Ein Diagramm hat unter beiden Schmelztemperaturen eine Waagrechte, die vor den Achsen endet, und darunter zwei Solvuslinien. Welcher Typ ist das?',
+        lines: [
+          { label: 'Waagrechte unter beiden Schmelztemperaturen: eutektisch' },
+          { label: 'Ende vor den Achsen und Solvuslinien: begrenzt löslich im festen Zustand (Randlöslichkeit)' },
+        ],
+      },
+      {
+        chemTask: 'Ein Diagramm zeigt nur eine Linse zwischen den beiden Schmelztemperaturen. Was folgt daraus?',
+        lines: [{ label: 'Vollständig mischbar, flüssig und fest' }, { label: 'Beide Stoffe haben dasselbe Gitter und ähnlich große Atome' }],
+      },
+    ],
+    errors: [],
   },
 ]

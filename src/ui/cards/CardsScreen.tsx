@@ -23,7 +23,10 @@ export function CardsPage({ folder, card }: { folder: string | null; card: strin
 // Ordner der Lernkarten nach Fach und Gebiet wie auf der Startseite (je spielbarem Thema ein Ordner)
 const FOLDER_GROUPS = SUBJECTS.flatMap((subject) =>
   subject.areas.flatMap((area) => {
-    const topics = area.courses.flatMap((course) => (isCourseAvailable(course) && course.cards ? [topicById(course.cards)!] : []))
+    // Ordner spielbarer Themen; ein Thema, das noch kommt, zeigt seinen Ordner, sobald es Karten hat (Werkstoffkunde seit M5 2a)
+    const topics = area.courses.flatMap((course) =>
+      course.cards && (isCourseAvailable(course) || cardsInTopic(course.cards).length > 0) ? [topicById(course.cards)!] : [],
+    )
     return topics.length > 0 ? [{ subject, area, topics }] : []
   }),
 )

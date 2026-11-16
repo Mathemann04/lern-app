@@ -90,6 +90,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
+  { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },

@@ -74,7 +74,10 @@ Frage.
   „Richtwert der Vorlesung“; $k_y$ und Korngrößen in Aufgaben heißen „angenommen“; Versetzungsdichten nur als
   Größenordnung. Die Weltstahlerzeugung nur als Trend aus frei zugänglichen Daten (mit Quelle).
 - **Zweistoffsysteme:** fiktive Systeme A–B mit berechenbaren Linien; echte Systeme (Cu-Ni, Ag-Cu, Bi-Cd, Al-Cu, Fe-Pb)
-  nur mit Eckwerten aus einem Tabellenwerk und eigener, vereinfachter Linienform, als vereinfacht gekennzeichnet.
+  nur mit Eckwerten aus einem Tabellenwerk und eigener, vereinfachter Linienform, als vereinfacht gekennzeichnet. Zur
+  Linienform gehört auch der Verlauf der Solvus unter $T_E$ (schematisch). Bei echten Systemen fragt die App nur Eckwerte
+  und den Typ ab; Werte, die man an den vereinfachten Linien abliest (Konode, Anteile), nur bei erfundenen Systemen (seit
+  M5 Schritt 2a, docs/ENTSCHEIDUNGEN.md).
 
 ## 4. Festlegungen, wo die Quellen sich widersprechen
 

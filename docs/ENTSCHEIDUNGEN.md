@@ -1862,3 +1862,21 @@ Neue Entscheidungen unten anfügen.
   - **Kennwerte abgeglichen** mit dem Periodensystem von PubChem (frei zugänglich, NIH): Schmelztemperaturen alle gleich,
     Dichten auf drei Ziffern gleich bis auf Kupfer (PubChem 8,933, CRC Handbook 8,96 bei 20 °C). Die App bleibt bei 8,96,
     der Unterschied (0,3 %) liegt weit unter der Toleranz; die PubChem-Werte stehen als Gegenprobe in `materials.test.ts`.
+- 16.11.2026: M5 Schritt 2a (Werkstoffkunde, Spur D: Engine für Zweistoffsysteme und Zustandsdiagramm zum Anfassen).
+  Entscheidungen:
+  - **Schritt 2 geteilt** in 2a (Engine, Bild, Lernkarten), 2b (Thema spielbar mit Ablesefragen) und 2c (Antippen und
+    Beschriften), weil Sitzungen am Nutzungslimit abbrachen; jeder Teil lässt sich einzeln ausprobieren.
+  - **Lernkarten vor dem Thema:** Der Ordner eines Themas, das noch „kommt bald“, steht unter den Lernkarten, sobald es
+    Karten hat. So lässt sich das Diagramm zum Anfassen schon jetzt nutzen (Kapitel 5 läuft gerade in der Vorlesung).
+  - **Linien als Zusammensetzung über der Temperatur** mit einer Wölbung, nicht als Polygon: So kennt die Engine zu jeder
+    Temperatur die Enden der Konode exakt, und die Tests (lückenlos, Massenbilanz, Linienenden) gelten genau.
+  - **Eckwerte der echten Systeme:** Ag-Cu nach der frei zugänglichen Bewertung von NIST (779 °C, 28,4 % Cu, Grenzen
+    8,3 % Cu in Ag und 7,5 % Ag in Cu). Ältere Tabellen und docs/WERKSTOFFKUNDE.md nennen 28,1 %, 8,8 % und 8 %; die App
+    fragt deshalb keine genauen Löslichkeiten echter Systeme ab. Bi-Cd: 146 °C und 40 % Cd (tec-science, DoITPoMS),
+    Schmelztemperaturen 271 und 321 °C aus derselben Quelle; Bi und Cd kommen erst mit einem Abgleich mit PubChem in die
+    Kennwerttabelle (der Abruf war in der automatischen Sitzung gesperrt).
+  - **Zahlen aus vereinfachten Bildern:** Konode und Anteile mit Zahlen zeigen die Lernkarten nur an erfundenen Systemen;
+    bei echten Systemen sind nur die Eckwerte echt, das Diagramm zum Anfassen sagt dort „Werte aus dem vereinfachten Bild
+    abgelesen“. Unbeschriftete Diagramme für „Welcher Typ?“ kommen in 2b nur aus erfundenen Systemen.
+  - **Schieberegler statt Ziehen** (wie im Plan), Startpunkt unter dem Namen des ersten Felds mit Schmelze und Kristallen,
+    Namen der Felder über der Konode mit Rand in der Grundfarbe, damit sie lesbar bleiben.

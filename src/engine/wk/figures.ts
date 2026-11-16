@@ -1,6 +1,7 @@
 import { formatLatex, formatText } from '../quantity/numberDe.ts'
 import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
+import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 
 const T = String.raw
 
@@ -15,6 +16,11 @@ const T = String.raw
 //   Aufgabe in g/cm³ als Marke) und „kg“ (zweite Zahlenreihe in kg/m³).
 // - „wk-zeit“: Zeitstrahl in zwei Reihen, Zeitalter nach dem Werkstoff und Epochen nach Kultur und Technik, ohne Jahreszahlen
 //   (Regeln §5). Zusatz „ueberlappung“ hebt Eisenzeit und Antike hervor.
+// - „wk-zd:<System>“ (Schritt 2a): Zustandsdiagramm eines Zweistoffsystems aus engine/wk/phaseDiagram.ts mit Namen der
+//   Felder und farbigen Linien. Zusätze: „leer“ (ohne Namen, Linien einfarbig; die Unterschrift verrät den Typ nicht),
+//   „p<c>@<T>“ (Punkt, z. B. p30@800, nicht auf einer Linie), „konode“ (Konode durch den Punkt, nur im Zweiphasenfeld),
+//   „anfassen“ (Schieberegler für Legierung und Temperatur, Feld, Konode und Anteile wandern mit). „wk-zd:typen“: zum
+//   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -340,17 +346,88 @@ function timelineFigure(id: string, args: readonly string[]): TimelineFigure | n
   return { kind: 'timeline', id, caption, description, rows: ROWS, periods, overlap }
 }
 
+// ---------------------------------------------------------------- Zustandsdiagramme
+
+export type PhaseFigure = {
+  readonly kind: 'phase'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // gezeigte Systeme: eines, bei „typen“ je Typ ein Beispiel zum Umschalten
+  readonly systems: readonly string[]
+  readonly labeled: boolean
+  readonly point: Pt | null
+  readonly tie: boolean
+  readonly interactive: boolean
+}
+
+// Beispiele der Vorlesung je Typ (echte Systeme vereinfacht; das Peritektikum zeigt die Vorlesung nur schematisch)
+export const TYPE_EXAMPLES: readonly string[] = ['fe-pb', 'cu-ni', 'bi-cd', 'ag-cu', 'ab-peritektisch-1']
+
+const AXES_TEXT = 'Waagrecht steht der Anteil des rechten Stoffs in Gewichtsprozent, senkrecht die Temperatur.'
+
+function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
+  const [first, ...rest] = args
+  if (first === 'typen') {
+    if (rest.length > 0) return null
+    return {
+      kind: 'phase',
+      id,
+      caption: `Die fünf Typen von Zweistoffsystemen mit je einem Beispiel: echte Systeme vereinfacht (Eckwerte aus Tabellen, Linien selbst gezeichnet), das peritektische erfunden. ${AXES_TEXT} Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.`,
+      description: 'Zustandsdiagramm zum Umschalten zwischen den fünf Typen, mit Schiebereglern für Legierung und Temperatur.',
+      systems: TYPE_EXAMPLES,
+      labeled: true,
+      point: null,
+      tie: true,
+      interactive: true,
+    }
+  }
+  const system = first === undefined ? undefined : phaseSystemById(first)
+  if (!system) return null
+  let [labeled, point, tie, interactive] = [true, null as Pt | null, false, false]
+  for (const token of rest) {
+    const p = /^p(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(token)
+    if (token === 'leer') labeled = false
+    else if (token === 'konode') tie = true
+    else if (token === 'anfassen') interactive = true
+    else if (p) point = { c: Number(p[1]), t: Number(p[2]) }
+    else return null
+  }
+  const d = diagramOf(system)
+  const state = point ? stateAt(d, point.c, point.t) : null
+  if (point && !state) return null
+  if (tie && state?.phases.length !== 2) return null
+  const name = systemName(system)
+  const what = !labeled
+    ? `Zustandsdiagramm eines Zweistoffsystems ${name}, ohne Namen der Felder und Linien.`
+    : system.source
+      ? `Zustandsdiagramm ${name}, ${DIAGRAM_TYPE_NAMES[system.type]}; vereinfacht: Eckwerte aus Tabellen, Linien selbst gezeichnet.`
+      : `Zustandsdiagramm eines erfundenen Systems ${name}, ${DIAGRAM_TYPE_NAMES[system.type]}.`
+  const pointText = point ? ` Der Punkt markiert die Legierung mit $${deLatex(point.c)}\\,\\%$ ${system.b} bei $${deLatex(point.t)}\\,^\\circ\\mathrm{C}$.` : ''
+  const tieText = tie ? ' Die Konode durch den Punkt reicht waagrecht bis zu den Grenzen des Felds.' : ''
+  const touchText = interactive ? ' Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.' : ''
+  const lines = [...new Set(d.lines.map((l) => LINE_NAMES[l.kind]))]
+  const description = labeled
+    ? `Zustandsdiagramm ${name}. Felder: ${listDe(d.fields.map((f) => f.name))}. Linien: ${listDe(lines)}.${state ? ` Der Punkt liegt im Feld ${state.field.name}.` : ''}`
+    : `Zustandsdiagramm ${name} ohne Beschriftung mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.`
+  return { kind: 'phase', id, caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}`, description, systems: [system.id], labeled, point, tie, interactive }
+}
+
+// Zahl mit Dezimalkomma für Formeln (höchstens eine Nachkommastelle)
+const deLatex = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', '{,}'))
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
   const name = colon < 0 ? id : id.slice(0, colon)
   const args = colon < 0 ? [] : id.slice(colon + 1).split(',')
   if (args.some((a) => a === '')) return undefined
-  const build = name === 'wk-baum' ? treeFigure : name === 'wk-dichte' ? densityFigure : name === 'wk-zeit' ? timelineFigure : null
+  const build =
+    name === 'wk-baum' ? treeFigure : name === 'wk-dichte' ? densityFigure : name === 'wk-zeit' ? timelineFigure : name === 'wk-zd' ? phaseFigure : null
   return build?.(id, args) ?? undefined
 }

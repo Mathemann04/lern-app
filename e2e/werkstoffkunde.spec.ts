@@ -147,3 +147,41 @@ test('Lernkarte „Leicht- und Schwermetalle“ mit einer Rechnung als Beispiel'
   await expectCleanPage(page, 'Karte')
   expect(errors).toEqual([])
 })
+
+test('Zustandsdiagramme (Schritt 2a): Ordner der Lernkarten vor dem Thema, Diagramm zum Anfassen mit Schiebereglern', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Der Ordner steht unter den Lernkarten, obwohl man das Thema noch nicht üben kann
+  await page.goto('./#/karten')
+  await page.getByRole('link', { name: /Werkstoffkunde: Zustandsdiagramme lesen/ }).click()
+  await page.getByRole('link', { name: /Typen von Zweistoffsystemen/ }).click()
+  const figure = page.locator('[data-testid="phase-figure"]')
+  await expect(figure).toHaveAttribute('data-system', 'fe-pb')
+  await expectCleanPage(page, 'Karte Typen')
+
+  // Umschalten auf Bi-Cd: Startpunkt im Feld mit Schmelze und Bi-Kristallen, Konode sichtbar
+  await page.getByRole('button', { name: /eutektisch.*Bi-Cd/ }).click()
+  await expect(figure).toHaveAttribute('data-system', 'bi-cd')
+  await expect(page.getByRole('button', { name: /eutektisch.*Bi-Cd/ })).toHaveAttribute('aria-pressed', 'true')
+  const svg = figure.locator('svg[role="img"]')
+  await expect(svg).toHaveAttribute('data-field', 'S+A')
+  await expect(figure.locator('[data-testid="phase-tie"]')).toBeVisible()
+
+  // Schieberegler: über die Liquidus in die Schmelze (eine Phase, keine Konode), dann unter die eutektische Waagrechte
+  await figure.getByRole('slider', { name: 'Temperatur' }).fill('300')
+  await expect(svg).toHaveAttribute('data-field', 'S')
+  await expect(figure.locator('[data-testid="phase-tie"]')).toHaveCount(0)
+  await expect(figure.locator('[data-testid="phase-readout"]')).toContainText('Eine Phase')
+  await figure.getByRole('slider', { name: 'Temperatur' }).fill('100')
+  await expect(svg).toHaveAttribute('data-field', 'A+B')
+  await expect(figure.locator('[data-testid="phase-readout"]')).toContainText('Bi- und Cd-Kristalle')
+  await figure.getByRole('slider', { name: 'Legierung' }).fill('0')
+  await expect(figure.locator('[data-testid="phase-readout"]')).toContainText('Reines Bi')
+  await expectCleanPage(page, 'Karte Typen nach dem Verschieben')
+
+  // Karte „Felder und Linien“: beschriftetes Diagramm Ag-Cu mit Namen der Felder und Erklärung der Linien
+  await page.goto('./#/karten/wk-zustandsdiagramme/wk-zd-felder')
+  await expect(page.locator('[data-testid="phase-figure"] [data-label="alpha+beta"]')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Linien' })).toContainText('Solvuslinie')
+  await expectCleanPage(page, 'Karte Felder und Linien')
+  expect(errors).toEqual([])
+})
