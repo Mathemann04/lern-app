@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a
-fertig (16.11.2026), als Nächstes Schritt 1b-2b.
+und 1b-2b fertig (16.11.2026), als Nächstes Schritt 1b-2c.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -314,7 +314,15 @@ dunkel), Pull Request.
      Komma, Einheit und Nullen am Anfang, dazu positiv, negativ oder null). „Lösungsweg aufdecken“ zeigt die Schritte des
      geführten Modus ohne das Schätzen, am Ende das Freikörperbild. Nebenbei: $q_0$ beim Dreieck links neben dem hohen
      Ende (stand über dem Namen einer Einzelkraft).
-   - **1b-2b:** „Typischen Fehler zeigen“: das Ergebnis eines typischen Fehlers rot im Freikörperbild.
+   - **1b-2b:** „Typischen Fehler zeigen“: das Ergebnis eines typischen Fehlers rot im Freikörperbild. **Gebaut
+     (16.11.2026):** Knopf unter dem Freikörperbild (geführt beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf den
+     Lernkarten). Rot werden die Lagerkräfte, die mit dem Fehler anders herauskämen, und die Last, bei der er passiert; die
+     Werte stehen in der Erklärung darunter (im Bild nur Namen wie seit 1a). Je Aufgabe ein Fehler mit eigenem Zufall: aus der
+     Momentengleichung (alle Fehler des Schritts „Gleichung aufstellen“, mit $\sum F_y = 0$ bzw. $\sum F_x = 0$ richtig
+     weitergerechnet, die Probe um den anderen Punkt geht nicht auf: „Übrig bleibt ein Moment von …“) oder eine falsche
+     Ersatzkraft der Streckenlast ($q_0$ ohne Länge, am Rand statt in der Mitte, Dreieck in der Mitte, vom niedrigen Ende,
+     $q_0\,l$), überall gleich eingesetzt: Die Probe merkt das nicht, und die Erklärung sagt es. Fehler am Modell einer Kraft
+     (nicht zerlegt, Anteile vertauscht, Lagerkraft senkrecht, Gewicht senkrecht) heißen „in $\sum M^{(A)} = 0$ …“.
    - **1b-2c:** Stufe 5 (mit Buchstaben, Grenzfälle wie „wann hebt B ab“, Lastfälle überlagern), frei als Term in $F$, $a$,
      $q_0$, $l$.
    - **1b-3:** Spielwiese „Last verschieben“.

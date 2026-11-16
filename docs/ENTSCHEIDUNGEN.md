@@ -1623,3 +1623,19 @@ Neue Entscheidungen unten anfügen.
     Ein typischer Fehler an zweiter Stelle (innere Ableitung bei zwei Ketten vergessen) geht vor einem seltenen.
   - **Tastatur:** Bei Aufgaben mit $e$ oder $\pi$ als Zahl ersetzen die Tasten $e$ und $\pi$ die Tasten $y$ (nur implizit
     gebraucht) und Komma (beim Ableiten fast nie gebraucht); sonst bleibt die Tastatur, wie sie war.
+- 16.11.2026: M11 Schritt 1b-2b („Typischen Fehler zeigen“, Spur C). Entscheidungen:
+  - **Im Bild nur Farbe, Werte darunter:** Mit eingeblendetem Fehler werden die Lagerkräfte, die anders herauskämen, und die
+    Last, bei der der Fehler passiert, rot; die Namen bleiben, die falschen Werte stehen in der Erklärung unter dem Bild
+    („Rot: Wer …, bekommt $F_B = 3\,\mathrm{kN}$ statt $5\,\mathrm{kN}$ …“). Im Entwurf standen die Werte im Bild; seit
+    Schritt 1a trägt das Freikörperbild nur Namen, weil Werte an die Lasten stießen. So springt beim Umschalten nichts.
+  - **Zwei Arten von Fehlern:** ein Fehler in der Momentengleichung (eine der falschen Gleichungen des Schritts „Gleichung
+    aufstellen“, die übrigen Gleichungen richtig weitergerechnet; dann geht die Probe um den anderen Punkt nicht auf, die
+    Erklärung nennt, was als Moment übrig bleibt) oder eine falsche Ersatzkraft der Streckenlast, überall gleich eingesetzt
+    (dann geht die Probe trotzdem auf, und die Erklärung sagt das: Eine Probe findet keine Fehler im Modell). Fehler wie
+    „schräge Kraft nicht zerlegt“ oder „Lagerkraft senkrecht angesetzt“ heißen in der Erklärung ausdrücklich „in
+    $\sum M^{(A)} = 0$ …“: Wer sie überall macht, bekäme andere Werte, und die Probe ginge auf (Befund der unabhängigen
+    Prüfung). Bei der Dreieckslast kommt „Ersatzkraft in der Mitte“ doppelt so oft dran wie die anderen (häufigster Fehler).
+  - **Welcher Fehler:** je Nummer ein eigener Zufall (die Aufgaben selbst bleiben dieselben); mit Streckenlast in etwa jeder
+    zweiten Aufgabe eine falsche Ersatzkraft. Stufe 1 nennt nur die gesuchte Größe, ohne Satz zur Probe.
+  - **Überall, wo das Freikörperbild steht:** geführt beim Ergebnis, frei nach „Richtig!“ und am Ende des Lösungswegs, auf
+    den Lernkarten. Die Spielwiese „Last verschieben“ bleibt Schritt 1b-3.
