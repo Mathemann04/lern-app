@@ -1,7 +1,9 @@
 import type { GuidedStep } from '../../guided/types.ts'
+import { roundSignificant } from '../../quantity/numberDe.ts'
 import { type Rational, parseDecimal, rat, ratAdd, ratEq, ratMul, ratSub, ratToNumber } from '../../rational.ts'
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
+import { TEMPERATURE_TOLERANCE, physNumeric } from '../quantity.ts'
 import { type Scale, type ThermoFigure, SCALE_NAME, ZERO_C, convertDelta, convertTemp, tempLatex, tempNumber, thermoFigure, unitTex } from '../thermo.ts'
 import { type PhysCalc, type PhysGenerator, type WrongValue, physChoices } from './shared.ts'
 
@@ -283,8 +285,21 @@ const HINT: Readonly<Record<string, string>> = {
   FC: T`$32\,{}^\circ\mathrm{F}$ sind $0\,{}^\circ\mathrm{C}$; erst den Nullpunkt abziehen, dann die Grade umrechnen.`,
 }
 
-// Ergebnis-Schritt einer Umrechnung
-function resultStep(id: string, title: string, value: Rational, from: Scale, to: Scale, rng: Rng, focus: string | undefined, figure: ThermoFigure, cards: readonly string[]): GuidedStep | null {
+// Ergebnis-Schritt einer Umrechnung; frei (M10 Schritt 1a-3) mit den Fehlerwerten der Auswahl und extra (Fehler eines
+// Schritts davor, richtig weitergerechnet)
+function resultStep(
+  id: string,
+  title: string,
+  value: Rational,
+  from: Scale,
+  to: Scale,
+  rng: Rng,
+  focus: string | undefined,
+  figure: ThermoFigure,
+  cards: readonly string[],
+  extra: readonly WrongValue[] = [],
+  also: readonly Rational[] = [],
+): GuidedStep | null {
   const result = convertTemp(value, from, to)
   const right = tempLatex(result, to)
   const choices = physChoices(rng, { key: right, content: `$${right}$` }, conversionWrongs(value, from, to), focus)
@@ -299,8 +314,16 @@ function resultStep(id: string, title: string, value: Rational, from: Scale, to:
     established: T`${SYMBOL[to]} = ${right}`,
     cards,
     thermo: figure,
+    numeric: physNumeric(result, [...conversionWrongs(value, from, to), ...extra], UNIT_PLAIN[to], { tolerance: TEMPERATURE_TOLERANCE, also }),
   }
 }
+
+// Fehler des ersten Schritts einer Kette (über Celsius), richtig in die Zielskala weitergerechnet
+const carried = (wrong: readonly WrongValue[], to: Scale): WrongValue[] => wrong.flatMap((w) => (w.value ? [wrongTemp(w.rule, convertTemp(w.value, 'C', to), to)] : []))
+
+// frei: mit der auf drei gültige Ziffern gerundeten Temperatur in Grad Celsius weitergerechnet ist auch richtig (Rechnen mit
+// Taschenrechner, docs/PLAN-M10.md)
+const viaRounded = (celsius: Rational, to: Scale): Rational[] => [convertTemp(roundSignificant(celsius).value, 'C', to)]
 
 // Ansatz der Fahrenheit-Rechnung (Vertiefung, Klausurniveau)
 function setupStep(value: Rational, from: 'C' | 'F', rng: Rng, focus: string | undefined, figure: ThermoFigure): GuidedStep | null {
@@ -352,6 +375,7 @@ function kelvinTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
       steps: [step],
       cards,
       resultLatex: T`${given} = ${tempLatex(convertTemp(value, s.scale, to), to)}`,
+      answerLabel: SYMBOL[to],
     },
     form: `temp-kelvin:${level}:${s.scale}${to}`,
     substance: s.id,
@@ -385,6 +409,7 @@ function fahrenheitTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, su
       steps,
       cards,
       resultLatex: T`${given} = ${tempLatex(convertTemp(value, from, to), to)}`,
+      answerLabel: SYMBOL[to],
     },
     form: `temp-fahrenheit:${level}:${from}${to}`,
     substance: s.id,
@@ -404,12 +429,36 @@ function chainTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: s
       ? [
           setupStep(value, 'F', rng, focus, thermoFigure([value], 'F', ['F'], 'C', false)),
           resultStep('celsius', 'In Grad Celsius', value, 'F', 'C', rng, focus, thermoFigure([value], 'F', ['F'], 'C'), [TEMP_CARDS.fahrenheit]),
-          resultStep('ergebnis', 'In Kelvin', D(celsius), 'C', 'K', rng, focus, thermoFigure([value], 'F', ['F', 'C'], 'K'), [TEMP_CARDS.kelvin]),
+          resultStep(
+            'ergebnis',
+            'In Kelvin',
+            D(celsius),
+            'C',
+            'K',
+            rng,
+            focus,
+            thermoFigure([value], 'F', ['F', 'C'], 'K'),
+            [TEMP_CARDS.kelvin],
+            carried(conversionWrongs(value, 'F', 'C'), 'K'),
+            viaRounded(celsius, 'K'),
+          ),
         ]
       : [
           resultStep('celsius', 'In Grad Celsius', value, 'K', 'C', rng, focus, thermoFigure([value], 'K', ['K'], 'C'), [TEMP_CARDS.kelvin]),
           setupStep(D(celsius), 'C', rng, focus, thermoFigure([value], 'K', ['K', 'C'], 'F', false)),
-          resultStep('ergebnis', 'In Grad Fahrenheit', D(celsius), 'C', 'F', rng, focus, thermoFigure([value], 'K', ['K', 'C'], 'F'), [TEMP_CARDS.fahrenheit]),
+          resultStep(
+            'ergebnis',
+            'In Grad Fahrenheit',
+            D(celsius),
+            'C',
+            'F',
+            rng,
+            focus,
+            thermoFigure([value], 'K', ['K', 'C'], 'F'),
+            [TEMP_CARDS.fahrenheit],
+            carried(conversionWrongs(value, 'K', 'C'), 'F'),
+            viaRounded(celsius, 'F'),
+          ),
         ]
   if (steps.some((x) => x === null)) return null
   const given = tempLatex(value, s.scale)
@@ -422,6 +471,7 @@ function chainTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: s
       steps: steps as GuidedStep[],
       cards,
       resultLatex: T`${given} = ${tempLatex(convertTemp(value, s.scale, to), to)}`,
+      answerLabel: SYMBOL[to],
     },
     form: `temp-kette:${level}:${s.scale}${to}`,
     substance: s.id,
@@ -445,7 +495,7 @@ function changeTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
   const steps: GuidedStep[] = []
 
   // Schritt mit einer Änderung von from nach target
-  const changeStep = (id: string, title: string, d: Rational, from: Scale, target: Scale, wrong: WrongValue[], shown: readonly Scale[]): GuidedStep | null => {
+  const changeStep = (id: string, title: string, d: Rational, from: Scale, target: Scale, wrong: WrongValue[], shown: readonly Scale[], extra: readonly WrongValue[] = []): GuidedStep | null => {
     const result = convertDelta(d, from, target)
     const right = tempLatex(result, target)
     const choices = physChoices(rng, { key: right, content: `$${right}$` }, wrong, focus)
@@ -466,25 +516,22 @@ function changeTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
       established: T`${deltaSym(target)} = ${right}`,
       cards,
       thermo: figure(shown, target),
+      // frei (M10 Schritt 1a-3); sinkt die Temperatur, ist die Änderung mit Vorzeichen auch richtig (Endwert minus Anfangswert,
+      // im freien Modus steht nur „ΔT =“ vor dem Feld)
+      numeric: physNumeric(result, [...wrong, ...extra], UNIT_PLAIN[target], { tolerance: TEMPERATURE_TOLERANCE, also: rising ? [] : [ratMul(rat(-1), result)] }),
     }
   }
 
   if (c.scale === 'F') {
     // Klausurniveau: erst die Änderung in Grad Celsius, dann in Kelvin
     const inC = convertDelta(delta, 'F', 'C')
-    const step1 = changeStep(
-      'celsius',
-      'In Grad Celsius',
-      delta,
-      'F',
-      'C',
-      [
-        wrongTemp('phys-temp-differenz-32', ratMul(rat(5, 9), ratSub(delta, rat(32))), 'C'),
-        wrongTemp('phys-temp-kehrwert', ratMul(rat(9, 5), delta), 'C'),
-        wrongTemp('phys-temp-absolut', convertTemp(b, 'F', 'C'), 'C'),
-      ],
-      ['F'],
-    )
+    const celsiusWrong = [
+      wrongTemp('phys-temp-differenz-32', ratMul(rat(5, 9), ratSub(delta, rat(32))), 'C'),
+      wrongTemp('phys-temp-kehrwert', ratMul(rat(9, 5), delta), 'C'),
+      wrongTemp('phys-temp-absolut', convertTemp(b, 'F', 'C'), 'C'),
+    ]
+    const step1 = changeStep('celsius', 'In Grad Celsius', delta, 'F', 'C', celsiusWrong, ['F'])
+    // frei: Eine Änderung ist in Kelvin so groß wie in Grad Celsius, die Fehler des ersten Schritts bleiben dieselbe Zahl
     const step2 = changeStep(
       'ergebnis',
       'In Kelvin',
@@ -493,6 +540,7 @@ function changeTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
       'K',
       [wrongTemp('phys-temp-differenz-273', ratAdd(inC, ZERO_C), 'K'), wrongTemp('phys-temp-absolut', convertTemp(b, 'F', 'K'), 'K'), wrongTemp('phys-temp-absolut', convertTemp(a, 'F', 'K'), 'K')],
       ['F', 'C'],
+      celsiusWrong.map((w) => wrongTemp(w.rule, w.value!, 'K')),
     )
     if (!step1 || !step2) return null
     steps.push(step1, step2)
@@ -540,6 +588,7 @@ function changeTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
       steps,
       cards,
       resultLatex: T`${deltaSym(target)} = ${tempLatex(convertDelta(delta, c.scale, target), target)}`,
+      answerLabel: deltaSym(target),
     },
     form: `temp-differenz:${level}:${c.scale}${target}`,
     substance: c.id,
@@ -562,6 +611,7 @@ export const TEMPERATUR_RULES = [
 export const TEMPERATUR_GENERATORS: readonly PhysGenerator[] = [
   {
     kind: 'temp-kelvin',
+    free: true,
     part: 'temperatur',
     weights: { 1: 1.8, 2: 0.5 },
     errors: ['phys-temp-273', 'phys-temp-vorzeichen', 'phys-temp-gleich'],
@@ -570,6 +620,7 @@ export const TEMPERATUR_GENERATORS: readonly PhysGenerator[] = [
   },
   {
     kind: 'temp-fahrenheit',
+    free: true,
     part: 'temperatur',
     weights: { 1: 1.2, 2: 1.5, 3: 0.5 },
     errors: FAHRENHEIT_RULES,
@@ -578,6 +629,7 @@ export const TEMPERATUR_GENERATORS: readonly PhysGenerator[] = [
   },
   {
     kind: 'temp-differenz',
+    free: true,
     part: 'temperatur',
     weights: { 2: 1, 3: 1 },
     errors: ['phys-temp-differenz-273', 'phys-temp-differenz-32', 'phys-temp-absolut', 'phys-temp-kehrwert'],
@@ -586,6 +638,7 @@ export const TEMPERATUR_GENERATORS: readonly PhysGenerator[] = [
   },
   {
     kind: 'temp-kette',
+    free: true,
     part: 'temperatur',
     weights: { 3: 1.5 },
     errors: [...FAHRENHEIT_RULES, 'phys-temp-273', 'phys-temp-vorzeichen', 'phys-temp-gleich'],

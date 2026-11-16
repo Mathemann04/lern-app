@@ -5,6 +5,7 @@ import { type Rational, parseDecimal, rat, ratEq } from '../../rational.ts'
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
 import { type ChainFactor, type ChainLink, type ChainStep, type Equality, type UnitChain, buildChain, chainValue, equality, equalityTex, flipped, linkTex, linkUnit, pow10Tex, sideLatex } from '../chain.ts'
+import { physNumeric } from '../quantity.ts'
 import { type Unit, atomOf, factor, normalizeUnit, unit, unitLatex } from '../units.ts'
 import { type PhysCalc, type PhysGenerator, type WrongValue, physChoices } from './shared.ts'
 
@@ -608,6 +609,8 @@ export function conversionTask(conv: Conversion, level: Level, rng: Rng, ref: Ta
     established: T`${givenQuantity} ${exact ? '=' : T`\approx`} ${resultQuantity}`,
     cards,
     chain: chainWith([], true),
+    // frei (M10 Schritt 1a-3): Zahl eintippen, die Einheit nennt die Aufgabe
+    numeric: physNumeric(correct, wrongResults, unitLatex(target)),
   }
 
   const gapKey = gaps.length === plain.length ? 'alle' : gaps.join('+')
@@ -640,6 +643,7 @@ export const UMRECHNEN_GENERATORS: readonly PhysGenerator[] = [
     part: 'umrechnen',
     weights: { 1: 3, 2: 3, 3: 3 },
     errors: RULES,
+    free: true,
     generate,
     example(level, rng, sub) {
       const conv = CONVERSIONS.find((c) => c.id === sub) ?? rng.pick(CONVERSIONS.filter((c) => c.levels.includes(level)))
