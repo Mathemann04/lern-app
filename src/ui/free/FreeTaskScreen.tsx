@@ -11,6 +11,8 @@ import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { CardSheetButton, TaskCardLinks } from '../cards/CardSheet.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
+import { TangentGraph } from '../draw/TangentGraph.tsx'
+import type { TangentInput } from '../../engine/analysis/tangent.ts'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import type { CourseEngine } from '../courseEngines.ts'
@@ -213,6 +215,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             resultNote={plan.resultNote}
             resultDrawing={free.drag ? undefined : plan.resultDrawing}
             resultStatics={plan.resultStatics}
+            tangent={plan.resultTangent}
             detail={detail}
             mode={mode}
           />
@@ -313,11 +316,13 @@ type FeedbackProps = {
   resultNote?: string
   resultDrawing?: VectorDrawing
   resultStatics?: StaticsFigureData
+  // Bild „Tangente und Steigung“ (Ableiten, M13 Schritt 4b-2) mit der eigenen Ableitung
+  tangent?: TangentInput
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -358,6 +363,8 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
             Warum ist das falsch?
           </button>
         ))}
+      {/* Graph der eigenen Ableitung neben der Steigung der Tangente: rot, wo er nicht passt */}
+      {tangent && verdict.answer && <TangentGraph input={tangent} user={verdict.answer} wrong={verdict.kind !== 'correct'} />}
     </Box>
   )
 }

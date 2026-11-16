@@ -107,3 +107,5 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     Antwort fällt das Umformen weg (Aufgabe wie ohne)
   - Klausuraufgabe „Ableitungen“ (M13 Schritt 4b-1): `singleStep(f, ref, question)` baut einen einzelnen Ableitungsschritt
     (wie ein Summand der Summe) für Summanden ohne Regeln ineinander; die übrigen Fragen kommen aus `planForExpression`
+  - Seit M13 Schritt 4b-2 steht `typicality` in `derive/typicality.ts` (plan.ts gibt es weiter); `planGuidedTask` und `planSecond`
+    setzen `resultTangent` (Bild „Tangente und Steigung“, `.claude/rules/engine-analysis.md`)

@@ -67,3 +67,14 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Minus im Nenner ab.
   Formschritte bekommen `result: formResultOf(v)` (0, 1 oder anderes); `limitTestKit.ts` prüft, dass keine falsche Antwort
   „der Grenzwert ist …“ mit dem richtigen Ergebnis behauptet.
+- Bild „Tangente und Steigung“ (Schritt 4b-2, Ableiten): `analysis/tangent.ts`. Eingabe `TangentInput` (`f` oben, `d` unten,
+  `names`, bei der zweiten Ableitung `domain` = f der Aufgabe) als `GuidedTaskBase.resultTangent` (gesetzt in `guided/plan.ts`,
+  `planGuidedTask` und `planSecond`, nicht implizit) und auf Lernkarten über `exampleTangent` (`explain/example.ts`). Das Bild
+  rechnet erst die Oberfläche (`tangentFigure`, etwa 10 ms): Ausschnitt `chooseWindow` (Raster −6 bis 6, Breiten 4 bis 0,2 um 0,
+  92 % definiert, höchstens 6 bzw. 8 Hoch- und Tiefpunkte, Streuung und Lage des mittleren Werts `MEDIAN_MIN`), Höhe
+  `panelView` (3 % bis 97 %, Achse dazu, wenn nah), Kurven `sampleTangentCurve` (Pole über den Wert in der Mitte erkannt), Spur
+  `track` (121 Stellen, Berührpunkt im Bild), alles nur, wo f (und `domain`) definiert ist (`curves`). Eigene Ableitung
+  `UserAnswer` → `overlay` (Höhe unten für beide, `pieces` mit `fits`, `values`, `mismatch` = Anteil sichtbar rot, `missing`);
+  typischer Fehler `tangentMistake` (aus `wrongAnswers`, Gewicht `derive/typicality.ts`, rot auf 30 % bzw. das meiste Rot ab
+  15 %, eigenes Bild `figure`; etwa 60 ms, darum erst beim Drücken). Freier Modus: `FreeVerdict.answer` aus
+  `check/derivativeFree.ts` (mit `oddPowersAsRoots`). Tests `analysis/tangent.test.ts`.

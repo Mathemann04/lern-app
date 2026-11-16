@@ -9,7 +9,7 @@ die Sitzungen stündlich von selbst (seit 15.11.2026, 17 Uhr; vorher alle zwei S
 
 | Spur | Fach | Plan | Jetzt | Danach |
 |---|---|---|---|---|
-| A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 4b-1 fertig (16.11.2026, Klausuraufgabe Ableitungen), als Nächstes 4b-2 (Bild „Tangente und Steigung“), dann 5a | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
+| A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 4b-2 fertig (16.11.2026, Bild „Tangente und Steigung“), als Nächstes 5a (Funktionen: Definitionsbereich, Umkehrfunktion), dann 5b | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
 | B | Physik 1 mit Chemie (einmal am Tag) | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 Schritt 1a-3 fertig (16.11.2026, von Hand gestartet), als Nächstes 1b, dann 2 (Reihenfolge: Einheiten, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus, …) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) (freigegeben) | M11 Schritt 2a fertig (16.11.2026, Freischneiden Stufen 1 und 2), als Nächstes 2b (Stufe 3 und „Pfeile setzen“), dann 2c, 2d, 3 | M11 bauen, mit Klausurmodus; danach läuft Spur D |
 | D | Werkstoffkunde (einmal am Tag) | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (freigegeben 15.11.2026) | M5 Schritt 1b fertig (16.11.2026, von Hand gestartet: Bilder „Baum“, „Dichte-Skala“, „Zeitstrahl“, Kennwerte abgeglichen), als Nächstes 2 (Zustandsdiagramme lesen) | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
