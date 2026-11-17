@@ -4,7 +4,8 @@ import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { prepareArrowTask } from './arrowFree.ts'
 import type { StaticsFigure } from './figure.ts'
-import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
+import { PARTS_BLOCK, type PartsTask, buildPartsTask } from './freeBodyParts.ts'
+import { FREI_BLOCK_IDS, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
@@ -17,15 +18,24 @@ import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTask
 // weitere Bausteine dazu, darum zieht nextSeed so lange, bis alle Bausteine der Aufgabe angekreuzt sind. Freier Modus seit
 // Schritt 1b-2a (free.ts): alle gesuchten Größen eintippen. Stufe 5 rechnet mit Buchstaben (letterTasks.ts, Schritt 1b-2c),
 // frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts; Stufe 3
-// „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts).
+// „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts; Stufe 4 mit zwei Teilen und
+// einem Gelenk seit Schritt 2c-1, freeBodyParts.ts).
+
+// alle Bausteine des Freischneidens: die Anschlüsse (Stufen 1 bis 3) und „Gelenke und mehrere Teile“ (ab Stufe 4)
+const FREI_ALL: readonly string[] = [...FREI_BLOCK_IDS, PARTS_BLOCK]
 
 // Nummern mit einem Baustein des Freischneidens (Schritt 2a) bauen eine Aufgabe zum Freischneiden (auch für Lernkarten)
 const isFreiRef = (ref: TaskRef) => {
   const sb = seedBlock(ref.seed)
-  return sb !== null && isFreiBlock(sb.block)
+  return sb !== null && (isFreiBlock(sb.block) || sb.block === PARTS_BLOCK)
 }
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask =>
-  isFreiRef(ref) ? buildFreiTask(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
+
+// Freischneiden: Stufen 1 bis 3 ein Teil (freeBodyTasks.ts), ab Stufe 4 zwei Teile mit Gelenk (freeBodyParts.ts)
+export const buildFrei = (ref: TaskRef): FreiTask | PartsTask => (ref.level >= 4 ? buildPartsTask(ref) : buildFreiTask(ref))
+const freiBlocksOf = (ref: TaskRef): readonly string[] => (ref.level >= 4 ? buildPartsTask(ref).blocks : freiTaskBlocks(ref))
+
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask =>
+  isFreiRef(ref) ? buildFrei(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
 export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
 
 export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildMechTask(ref)
@@ -57,25 +67,31 @@ export function prepareLagerFree(ref: TaskRef): FreeTask {
 
 // ---------------------------------------------------------------- Freischneiden (Schritt 2a)
 
-export const planFreiTask = (ref: TaskRef): GuidedTaskBase => buildFreiTask(ref)
-export const freiForm = (ref: TaskRef): string => buildFreiTask(ref).form
-export const freiExampleFigure = (ref: TaskRef): StaticsFigure => buildFreiTask(ref).statics
+export const planFreiTask = (ref: TaskRef): GuidedTaskBase => buildFrei(ref)
+export const freiForm = (ref: TaskRef): string => buildFrei(ref).form
+export const freiExampleFigure = (ref: TaskRef): StaticsFigure => buildFrei(ref).statics
 
-// Erst ein angekreuzter Baustein (jeder gleich oft), dann eine Nummer. Stufen 1 und 2 üben genau diesen Baustein; in Stufe 3
-// nimmt eine Aufgabe manchmal einen zweiten dazu (Schritt 2b-1), darum dort ziehen, bis alle ihre Bausteine angekreuzt sind
+// Erst ein angekreuzter Baustein, der in der Stufe allein vorkommt (jeder gleich oft; in Stufe 4 nur „Gelenke“), dann eine
+// Nummer. Stufen 1 und 2 üben genau diesen Baustein; ab Stufe 3 nimmt eine Aufgabe manchmal weitere dazu (Schritt 2b-1, in
+// Stufe 4 die Bausteine ihrer besonderen Lager), darum dort ziehen, bis alle ihre Bausteine angekreuzt sind
 export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number {
-  const playable = FREI_BLOCK_IDS.filter((b) => FREI_PLAYABLE_COMBOS[level].includes(b))
-  const all: readonly FreiBlock[] = playable.length > 0 ? playable : FREI_BLOCK_IDS
+  const playable = FREI_ALL.filter((b) => FREI_PLAYABLE_COMBOS[level].includes(b))
+  const all: readonly string[] = playable.length > 0 ? playable : FREI_BLOCK_IDS
   const chosen = all.filter((b) => !parts || parts.has(b))
   const pool = chosen.length > 0 ? chosen : all
   const draw = () => blockSeed(pool[Math.floor(Math.random() * pool.length)], randomSeed())
-  if (level !== 3) return draw()
+  if (level < 3) return draw()
+  // ohne angekreuzten spielbaren Baustein wie bisher: jede Aufgabe
+  const allowed = (b: string) => !parts || chosen.length === 0 || parts.has(b)
   for (let i = 0; i < 200; i++) {
     const seed = draw()
-    if (freiTaskBlocks({ level, seed }).every((b) => pool.includes(b))) return seed
+    if (freiBlocksOf({ level, seed }).every(allowed)) return seed
   }
   return draw()
 }
 
-// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts)
-export const prepareFreiFree = (ref: TaskRef): FreeTask => prepareArrowTask(buildFreiTask(ref))
+// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufe 4 frei kommt mit Schritt 2c-3 (im Katalog free: false)
+export function prepareFreiFree(ref: TaskRef): FreeTask {
+  if (ref.level >= 4) throw new Error('Freischneiden frei: Stufe 4 kommt mit Schritt 2c-3')
+  return prepareArrowTask(buildFreiTask(ref))
+}

@@ -212,3 +212,21 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   Lagertabelle aus dem Bild der Aufgabe, Wörter der Kacheln gegen die Lage im Bild, jede Wahl an einem Anschluss gegen die
   Tabelle und der genannte Fehler gegen das Gesetzte, jeder Fehler des geführten Modus wird genau so erkannt, erster Sinn
   bei Seil und Berührung etwa halb richtig, Bild und Seite der Pfeile, Lösungsweg), Browser-Test in `e2e/mechanik.spec.ts`.
+- Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `mech/freeBodyParts.ts`, Baustein `gelenke` (`PARTS_BLOCK`, Code 63, Gruppe
+  `tm-teile`, nur Stufe 4; `FREI_PLAYABLE_COMBOS[4]` mit den Bausteinen der besonderen Lager, auch drei). `mechEngine.ts`:
+  `buildFrei` (ab Stufe 4 `buildPartsTask`), `nextFreiSeed` ab Stufe 3 bis alle Bausteine angekreuzt; `prepareFreiFree` wirft ab
+  Stufe 4 (Katalog `free: false` bis Schritt 2c-3). Gestalten `PLANS4` (`geoEinspannung`, `geoDrei`, `geoHaengt`, `geoRahmen`,
+  `geoBogen`, `geoMast`; Teil 0 links, Lager mit Teil `PJoint`), Lasten `placeLoad` (je Teil mindestens eine, nicht näher als 1,5 m
+  am Gelenk und an einer Einspannung, 1,25 m am Festlager, sonst 1 m; Streckenlast 1 m vom Gelenk; schräg nur auf Stäben ab 3,5 m),
+  Spiegeln tauscht die Teile. `solveParts`: sechs Gleichungen (Gelenkkräfte positiv an Teil 0, gegengleich an Teil 1), `cond` =
+  |det| nach Normieren, gültig ab `PARTS_COND_MIN` 0,005, Seil und glatte Fläche über 0,2. `PartsScene`: `positive` (Teil mit
+  Gelenkkräften in Achsrichtung), `asked` (Schritt 2), `gap`/`pieceGap` (`gapFor`: Lücke ≥ `GAP_PX` 90 Bildpunkte mit
+  `figureScale` aus `planarFigure.ts`, denselben Maßstab nutzt `PlanarFigure.tsx`). Bilder: `partsSceneFigure` (mit `hinges`),
+  `wholeFigure` (`inner`: Fehler mit Gelenkkräften), `partsFigure` (rechter Teil um `gap` verschoben, `hinge`-Modus `richtig`,
+  `gleich`, `moment`, `einteil`), `piecesFigure` (Stücke am Gelenk). Schritte `ganz`, `gelenk` (Bild der Frage `statics`), `teile`;
+  falsche Bilder über `pickWrongs` mit Schlüssel `sceneKey`; Fehler `PARTS_RULES` (`tm-frei-innen`, `-gleich`, `-gelenk-moment`,
+  `-ein-teil`), Karte `tm-gelenk`. `PlanarFigure.tsx`: `hinges` als Ring `data-hinge`, Reaktion `beside` (Name neben der Mitte,
+  auf einem Stab auf der anderen Seite), `large` (Antwort bis 1,25-fach, 200 px hoch, 340 px breit). Tests:
+  `mech/freeBodyParts.test.ts` (Gleichgewicht mit eigenem Gauß aus den Bildern, Lagertabelle je Teil, gegengleich, Bedeutung der
+  Bilder, Lücke in Bildpunkten, Bausteine, Abwechslung), Browser-Test in `e2e/mechanik.spec.ts`. Seit 2c-1 halten schräge Kräfte
+  auch in Stufen 1 und 2 1,5 m Abstand (`crowded` in `freeBodyTasks.ts`).

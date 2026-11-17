@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -42,6 +42,19 @@ async function showMistake(page: Page, context: string) {
   await page.getByRole('button', { name: 'Fehler ausblenden' }).click()
   await expect(caption).toHaveCount(0)
   await expect(result.locator('[data-bad]')).toHaveCount(0)
+}
+
+// den aktuellen Schritt lösen (ohne „Weiter“)
+async function solveStep(page: Page) {
+  if (await correctFeedback(page).isVisible()) return
+  const count = await answers(page).count()
+  for (let i = 0; i < count; i++) {
+    const button = answers(page).nth(i)
+    if (await button.isDisabled()) continue
+    await button.click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await correctFeedback(page).isVisible()) return
+  }
 }
 
 async function solveWholeTask(page: Page) {
@@ -189,20 +202,98 @@ test('falsche Gleichung zeigt „Warum ist das falsch?“ mit eigenem Text', asy
 // Freischneiden (Schritt 2a): Tätigkeit mit drei Bausteinen, Stufen 1 und 2 mit Bildern als Antworten, „Warum ist das
 // falsch?“ mit eigenem Text, am Schluss das Freikörperbild mit „Lager lösen“
 
-test('Freischneiden: Tätigkeit mit drei Bausteinen, Beispielbild, Stufen 1 bis 3 spielbar', async ({ page }) => {
+test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, Stufen 1 bis 4 spielbar', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mechanik')
   await page.getByRole('link', { name: /Freischneiden/ }).click()
   await expect(page.getByRole('heading', { name: 'Freischneiden', level: 1 })).toBeVisible()
-  for (const name of ['Lager', 'Seile, Rollen und Federn', 'Glatte Berührung']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Lager', 'Seile, Rollen und Federn', 'Glatte Berührung', 'Gelenke und mehrere Teile'])
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   const example = page.getByTestId('statics').first()
   await expect(example).toBeVisible()
   await expect(example.locator('.katex').first()).toBeVisible()
   const levels = page.getByRole('radio', { name: /^Stufe \d/ })
   await expect(levels).toHaveCount(5)
-  for (const i of [0, 1, 2]) await expect(levels.nth(i)).toBeEnabled()
-  for (const i of [3, 4]) await expect(levels.nth(i)).toBeDisabled()
+  for (const i of [0, 1, 2, 3]) await expect(levels.nth(i)).toBeEnabled()
+  await expect(levels.nth(4)).toBeDisabled()
+  // Stufe 4: Beispielbild mit Gelenk
+  await levels.nth(3).check({ force: true })
+  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(1)
   await expectCleanPage(page, 'Tätigkeit Freischneiden')
+  expect(errors).toEqual([])
+})
+
+// Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk. Ganzes Tragwerk (Bilder als Antworten), im Gelenk trennen (Bild der Frage mit
+// den Kräften am einen Teil, Ausschnitte als Antworten), getrennte Teile, am Schluss das Bild der getrennten Teile mit „Lager
+// lösen“
+
+for (const seed of [2, 6, 13])
+  test(`Freischneiden Stufe 4, gelenke.4-${seed}: ganzes Tragwerk, im Gelenk trennen, getrennte Teile`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-frei/gelenke.4-${seed}`)
+    await expect(page.locator('#question')).toHaveText('Welches Freikörperbild des ganzen Tragwerks ist richtig?')
+    // Bild der Aufgabe mit dem Gelenk, die Antworten sind ganze Freikörperbilder (auch sie mit dem Gelenk)
+    await expect(page.getByTestId('statics')).toHaveCount(1)
+    await expect(page.getByTestId('statics').locator('[data-hinge]')).toHaveCount(1)
+    await expect(answers(page)).toHaveCount(4)
+    await expect(answers(page).first().getByTestId('statics-choice').locator('[data-hinge]')).toHaveCount(1)
+    await expectCleanPage(page, `gelenke.4-${seed} ganz`)
+    // der Reihe nach wählen, bis es stimmt; die erste falsche Wahl zeigt „Warum ist das falsch?“ mit eigenem Text
+    let explained = false
+    for (let i = 0; i < 4; i++) {
+      await answers(page).nth(i).click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+      if (!explained) {
+        await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+        // der Text steht im Kasten der Rückmeldung (nicht nur in der Aufgabe, die immer von Gelenk und Lagern spricht)
+        const box = page.locator('div').filter({ has: wrongFeedback(page) }).last()
+        await expect(box).toContainText(/Gelenk|Lager|Kraft|Moment|Seil|Fläche|Last/)
+        await expect(box.getByRole('button', { name: 'Warum ist das falsch?' })).toHaveCount(0)
+        explained = true
+      }
+    }
+    await expect(correctFeedback(page)).toBeVisible()
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    // im Gelenk trennen: Bild der Frage mit zwei Stücken, Antworten sind Stücke eines Teils
+    await expect(page.locator('#question')).toContainText('Welche Kräfte wirken in')
+    await expect(page.getByRole('figure', { name: 'Im Gelenk trennen' })).toBeVisible()
+    await expect(page.getByRole('figure', { name: 'Im Gelenk trennen' }).locator('[data-reaction]')).toHaveCount(2)
+    await expect(answers(page)).toHaveCount(4)
+    await expectCleanPage(page, `gelenke.4-${seed} Gelenk`)
+    await solveStep(page)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.locator('#question')).toHaveText('Welches Freikörperbild der beiden Teile ist richtig?')
+    await expect(answers(page)).toHaveCount(4)
+    await expectCleanPage(page, `gelenke.4-${seed} Teile`)
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result).toHaveAttribute('data-release', 'done')
+    // vier Lagergrößen und vier Gelenkkräfte (an jedem Teil zwei)
+    await expect(result.locator('[data-reaction]')).toHaveCount(8)
+    await page.getByTestId('release-play').click()
+    await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
+    await expect(page.getByText('Gelenke: im Gelenk trennen')).toBeVisible()
+    await expectCleanPage(page, `gelenke.4-${seed} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Freischneiden Stufe 4: „Frei“ geht geführt weiter (Pfeile setzen an zwei Teilen kommt noch)', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/frei/tm-frei/gelenke.4-1')
+  await expect(page.locator('#question')).toHaveText('Welches Freikörperbild des ganzen Tragwerks ist richtig?')
+  await expect(answers(page)).toHaveCount(4)
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Gelenke: im Gelenk trennen“ zeigt ein Beispiel mit Gelenk und die getrennten Teile', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-gelenk')
+  await expect(page.getByRole('heading', { name: 'Gelenke: im Gelenk trennen' })).toBeVisible()
+  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(1)
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' }).first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Gelenke')
   expect(errors).toEqual([])
 })
 

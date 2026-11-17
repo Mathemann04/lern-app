@@ -232,6 +232,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 5a-2b hat die Tastatur der Umkehrfunktion bei Funktionen mit Parameter dessen Taste neben $x$
   (`KeyboardSpec` `{ kind: 'inverse', param: 'a' | 'k' }`, `inverseKeyboard(param)` in `ui/free/keyboard.ts`); Browser-Test in
   `e2e/math-exam.spec.ts` („Umkehrfunktion mit Parameter“, Taste über `.MLK__keycap` mit dem Text `a`).
+- Seit M11 Schritt 2c-1 dürfen Bilder eines Tragwerks als Antwort größer sein (`PlanarFigure.large`: bis 200 px hoch und 340 px
+  breit statt 150 und 300; zwei Teile nebeneinander wären sonst zu klein), Gelenke zwischen Teilen sind Ringe (`hinges`,
+  `data-hinge`); Einzelheiten in `.claude/rules/mechanik.md`.
 - Seit M13 Schritt 5a-3 das Bild „Bedingungen auf der Zahlengerade“ `ui/draw/SetLines.tsx` (`task.resultSets` beim Ergebnis, auf
   Lernkarten unter dem Rechenweg; reines HTML: Zeilen mit Balken in `--vec-a`, letzte Zeile $D_f$ in `accent-600`, gefüllte und
   leere Punkte, Stellen in gleichen Abständen, `data-testid="set-lines"`, `data-row`). Mathe-Engines dürfen `hasFreeTask` setzen:

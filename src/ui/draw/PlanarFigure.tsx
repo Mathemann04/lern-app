@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import type { FigAngle, PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport } from '../../engine/mech/planarFigure.ts'
+import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, figureScale } from '../../engine/mech/planarFigure.ts'
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
 
@@ -118,6 +118,8 @@ function Ground({ x1, x2, y, side = 1 }: { x1: number; x2: number; y: number; si
 }
 
 const Hinge = ({ c }: { c: V }) => <circle cx={r1(c.x)} cy={r1(c.y)} r={HALF} fill={C.surface} stroke={C.beam} strokeWidth={1.8} />
+// Gelenk zwischen zwei Teilen (Schritt 2c-1): etwas größer als der Bolzen eines Lagers, damit der Ring um den Stab sichtbar ist
+const PartHinge = ({ c }: { c: V }) => <circle cx={r1(c.x)} cy={r1(c.y)} r={4.6} fill={C.surface} stroke={C.beam} strokeWidth={2} data-hinge="" />
 
 // Hilfslinie (waagrecht bzw. senkrecht) am Scheitel at, spitz zur Richtung line
 const helperOf = (line: V, angle: FigAngle): V => (angle.ref === 'h' ? { x: line.x >= 0 ? 1 : -1, y: 0 } : { x: 0, y: line.y >= 0 ? 1 : -1 })
@@ -604,7 +606,11 @@ function reaction(re: PlanarReaction, c: Ctx, bad = false): ReactNode {
   // er auf dem Stab
   const n1 = { x: -away.y, y: away.x }
   const side = Math.abs(away.x) > 0.3 ? (n1.y >= 0 ? n1 : { x: -n1.x, y: -n1.y }) : { x: p.x >= c.center.x ? 1 : -1, y: 0 }
-  const at = along(from, to, c) ? add({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, side, 13) : add(far, away, 12)
+  // beside (Gelenkkräfte getrennter Teile, Schritt 2c-1): neben der Mitte, damit zwei Pfeile in der Lücke Platz haben; läge der
+  // Name dort auf einem Stab (schräger Stab unter dem Pfeil), auf der anderen Seite
+  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  let at = re.beside || along(from, to, c) ? add(mid, side, 13) : add(far, away, 12)
+  if (re.beside && c.members.some(([a, b]) => segDist(at, a, b) < 10)) at = add(mid, side, -13)
   labelled(c, { ...at, tex: re.label, kind: 'unknown', bad }, { d: seg(from, to) })
   return (
     <g data-reaction={re.kind} data-bad={mark} data-theta={Math.round(re.theta)}>
@@ -808,7 +814,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const maxY = Math.max(...ys)
   const spanX = Math.max(1, Math.max(...xs) - minX)
   const spanY = Math.max(...ys) - Math.min(...ys)
-  const s = Math.min(250 / spanX, spanY > 0.01 ? 150 / spanY : Infinity, 70)
+  const s = figureScale(spanX, spanY)
   const X = (p: Pt): V => ({ x: s * (p.x - minX), y: s * (maxY - p.y) })
   const box = new Box()
   const labels: Label[] = []
@@ -938,12 +944,14 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const pad = 6
   const vb = { x: box.x1 - pad, y: box.y1 - pad, w: box.x2 - box.x1 + 2 * pad, h: box.y2 - box.y1 + 2 * pad }
   // nie größer als 1,35-fach (Bild als Antwort: 1,1-fach) und nie höher als 320 px (als Antwort 150 px): Ein schmales, hohes
-  // Tragwerk würde sonst auf die ganze Breite aufgeblasen (Schritt 2a)
-  const maxWidth = Math.round(Math.min(vb.w * (compact ? 1.1 : 1.35), (vb.w * (compact ? 150 : 320)) / vb.h))
+  // Tragwerk würde sonst auf die ganze Breite aufgeblasen (Schritt 2a). Antworten mit zwei Teilen (Schritt 2c-1) bis 1,25-fach
+  // und 200 px hoch: Sonst wären die Teile so klein, dass ihre Namen sich drängen
+  const large = compact && figure.large === true
+  const maxWidth = Math.round(Math.min(vb.w * (large ? 1.25 : compact ? 1.1 : 1.35), (vb.w * (large ? 200 : compact ? 150 : 320)) / vb.h))
   const opacityOf = (l: Label) => (l.group === 'release' ? fadeOut(t) : l.group === 'reaction' && release.length > 0 ? fadeIn(t) : 1)
   const picture = (
     <figure
-      className={`relative mx-auto w-full ${compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
+      className={`relative mx-auto w-full ${large ? 'max-w-[340px]' : compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
       data-testid={compact ? 'statics-choice' : 'statics'}
       data-kind="planar"
       data-mistake={bad && !tap?.found ? 'on' : undefined}
@@ -958,6 +966,9 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
           const b = X(m.b)
           return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
         })}
+        {(figure.hinges ?? []).map((h, i) => (
+          <PartHinge key={`h${i}`} c={X(h)} />
+        ))}
         {supports}
         {released}
         {ghosted.length > 0 && (

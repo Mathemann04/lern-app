@@ -42,6 +42,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tm-tragwerk', title: 'Tragwerke' },
   // Tätigkeit „Freischneiden“ (M11 Schritt 2a)
   { id: 'tm-schnitt', title: 'Lager und Kontakte' },
+  // Freischneiden, Stufe 4 (M11 Schritt 2c-1)
+  { id: 'tm-teile', title: 'Mehrere Teile' },
   // Tätigkeit „Ableiten“ (M13 Schritt 4a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
   { id: 'abl-funktionen', title: 'Funktionen' },
   { id: 'abl-regeln', title: 'Regeln' },
@@ -219,22 +221,27 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
 // zweites Lager ist kein Baustein, sondern immer dabei (wie Fest- und Loslager bei den Lagerkräften). Stufe 3 (Schritt 2b-1)
-// kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Gelenke und mehrere Teile (Stufen 4 und 5)
-// und „Vom echten Ding zum Modell“ kommen mit den Schritten 2c und 2d.
+// kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk,
+// immer mit dem Baustein „Gelenke und mehrere Teile“, dazu die Bausteine ihrer besonderen Lager (Einspannung, Pendelstütze,
+// schräges Loslager, Seil, Feder, glatte Fläche; ein Fest- oder Loslager zählt nicht). Stufe 5 und „Vom echten Ding zum Modell“
+// kommen mit den Schritten 2c-2 und 2d.
 export const FREI_BLOCKS: readonly Block[] = [
   { id: 'lagerarten', title: 'Lager', note: 'Festlager, Loslager auch schräg, Einspannung, Pendelstütze; Wertigkeit', group: 'tm-schnitt' },
   { id: 'seilefedern', title: 'Seile, Rollen und Federn', note: 'Seil nur auf Zug, Seil über eine feste Rolle, Feder', group: 'tm-schnitt' },
   { id: 'kontakt', title: 'Glatte Berührung', note: 'senkrecht zur Berührfläche, nur Druck; Ecke an der Wand, Balken auf einer Kante', group: 'tm-schnitt' },
+  { id: 'gelenke', title: 'Gelenke und mehrere Teile', note: 'ganzes Tragwerk oder im Gelenk getrennt, gegengleiche Gelenkkräfte', group: 'tm-teile' },
 ]
 
 const FREI_SINGLE = ['lagerarten', 'seilefedern', 'kontakt']
 const FREI_PAIRS = ['lagerarten+seilefedern', 'lagerarten+kontakt', 'seilefedern+kontakt']
+// Stufe 4: Gelenke allein oder mit den Bausteinen der besonderen Lager (mit Einspannung auch zwei, etwa Einspannung und Seil)
+const FREI4 = ['gelenke', 'lagerarten+gelenke', 'seilefedern+gelenke', 'kontakt+gelenke', 'lagerarten+seilefedern+gelenke', 'lagerarten+kontakt+gelenke']
 
 export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: FREI_SINGLE,
   2: FREI_SINGLE,
   3: [...FREI_SINGLE, ...FREI_PAIRS],
-  4: [],
+  4: FREI4,
   5: [],
 }
 
@@ -350,6 +357,8 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   kontakt: 61,
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion („umkehr.3-4711“)
   umkehr: 62,
+  // Freischneiden, Stufe 4 (M11 Schritt 2c-1): „gelenke.4-4711“
+  gelenke: 63,
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,

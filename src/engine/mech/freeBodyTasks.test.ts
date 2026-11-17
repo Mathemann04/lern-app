@@ -6,6 +6,7 @@ import { type Level, blockSeed, formatTaskNumber, parseTaskNumber } from '../tas
 import { varietyStats } from '../tasks/variety.ts'
 import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
+import { PARTS_RULES } from './freeBodyParts.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
@@ -269,7 +270,9 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
   })
 
   it('jede falsche Antwort nennt einen Fehler mit eigenem Text; jeder Fehler kommt vor, steht auf einer Karte und im Katalog', () => {
-    const own = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
+    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts)
+    const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
@@ -282,8 +285,8 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
         }
     expect([...seen].sort()).toEqual(own.map((r) => r.id).sort())
     const onCards = new Set(MECH_CARD_LIST.flatMap((c) => c.errors))
-    for (const r of own) expect(onCards.has(r.id), r.id).toBe(true)
-    expect(ERRORS_BY_COURSE['tm-frei'].map((e) => e.id).sort()).toEqual(own.map((r) => r.id).sort())
+    for (const r of all) expect(onCards.has(r.id), r.id).toBe(true)
+    expect(ERRORS_BY_COURSE['tm-frei'].map((e) => e.id).sort()).toEqual(all.map((r) => r.id).sort())
     expect(ERRORS_BY_COURSE['tm-lager'].some((e) => e.id.startsWith('tm-frei-'))).toBe(false)
   })
 
@@ -460,7 +463,8 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
     expect(buildFreiTask(ref).form).toBe(buildFreiTask({ ...ref }).form)
     expect(freiTaskBlocks(ref)).toEqual(['kontakt'])
     for (const b of FREI_BLOCKS) expect(BLOCK_CODES[b.id]).toBeGreaterThan(58)
-    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS])
+    // dazu „Gelenke und mehrere Teile“ ab Stufe 4 (Schritt 2c-1)
+    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS, 'gelenke'])
   })
 
   it('neue Nummer: nur angekreuzte Bausteine, nur spielbare Stufen im Katalog', () => {
@@ -474,7 +478,25 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
         }
       }
     }
-    expect(FREI_PLAYABLE_COMBOS[4]).toEqual([])
+    // Stufe 4 nur mit Gelenken (freeBodyParts.test.ts), Stufe 5 kommt mit Schritt 2c-2
+    expect(FREI_PLAYABLE_COMBOS[4].every((c) => c.split('+').includes('gelenke'))).toBe(true)
+    expect(FREI_PLAYABLE_COMBOS[5]).toEqual([])
+  })
+
+  it('eine schräge Kraft hält 1,5 m Abstand zu anderen Lasten auf derselben Höhe (ihr Pfeil kreuzte sie sonst, seit Schritt 2c-1 in allen Stufen)', () => {
+    for (const t of SAMPLE) {
+      const loads = t.scene.loads
+      for (const l of loads) {
+        if (l.kind !== 'force' || l.dir.given === null) continue
+        for (const o of loads) {
+          if (o === l || o.kind === 'rope') continue
+          if (o.kind === 'line') {
+            if (Math.abs(o.y - l.at.y) > 1e-9) continue
+            expect(o.x2 <= l.at.x - 1.5 + 1e-9 || o.x1 >= l.at.x + 1.5 - 1e-9, formatTaskNumber(t.ref)).toBe(true)
+          } else if (Math.abs(o.at.y - l.at.y) < 1e-9) expect(Math.abs(o.at.x - l.at.x), formatTaskNumber(t.ref)).toBeGreaterThanOrEqual(1.5 - 1e-9)
+        }
+      }
+    }
   })
 
   it('Stufe 3: die Mengen der Bausteine im Katalog sind genau die, die vorkommen; jeder Baustein auch allein', () => {
