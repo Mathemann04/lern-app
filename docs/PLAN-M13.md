@@ -1,7 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 und 5a-2a fertig (15./16.11.2026), als Nächstes Schritt 5a-2b.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1, 5a-2a, 5a-2b und 5a-3 fertig (15. bis
+17.11.2026), als Nächstes Schritt 5a-4.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -323,9 +324,11 @@ Pull Request.
          $a, k > 0$): Grenzen, Grenzwerte und Umkehrfunktion mit dem Buchstaben, Gegenprobe für mehrere Werte des Parameters.
          **Fertig** (16.11.2026), Einzelheiten unten unter „Klausuraufgabe mit Parameter: so gebaut“.
      - **5a-3:** Baustein „Definitionsbereich und Wertemenge“ (Bedingungen aufschreiben, Ungleichungen lösen, auch quadratisch
-       und mit Vorzeichen von Brüchen, schneiden; Wertemenge über die Ränder und über die Umkehrfunktion).
+       und mit Vorzeichen von Brüchen, schneiden; Wertemenge über die Ränder und über die Umkehrfunktion). **Fertig**
+       (17.11.2026), Einzelheiten unten unter „Definitionsbereich und Wertemenge: so gebaut“.
      - **5a-4:** Bild „Spiegeln“ (der Graph spiegelt sich an $y = x$, Definitions- und Wertebereich als farbige Balken tauschen
-       die Achse; „Typischen Fehler zeigen“: an der $x$-Achse gespiegelt).
+       die Achse; „Typischen Fehler zeigen“: an der $x$-Achse gespiegelt). Graph mit der Wertemenge als Balken an der $y$-Achse
+       auch beim Ergebnis der Aufgaben zur Wertemenge aus 5a-3.
    - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
@@ -608,6 +611,44 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   ein älterer Fehler: Die falsche Antwort „$D_{f^{-1}} = \mathbb{R}$“ hieß auch dann „Definitionsbereich aus der Formel
   bestimmt“, wenn die Formel an einer Stelle fehlt ($e^{\frac{1}{x}} - a$ bei $x = 0$); jetzt prüft ein feines Raster und
   jede Grenze von $W_f$ genau.
+
+## Definitionsbereich und Wertemenge: so gebaut (Schritt 5a-3)
+
+- **Baustein** `bereiche` (Code 70, Nummern `bereiche.3-4711`, `analysis/domainTasks.ts`) in der Tätigkeit „Funktionen“. 60 %
+  der Aufgaben fragen nach dem Definitionsbereich (Baukasten aus Teilen mit Bedingungen), 40 % nach Definitionsbereich und
+  Wertemenge (Familien der Umkehrfunktion, `buildRangeTask` in `inverseTasks.ts`).
+- **Bedingungen:** Wurzel $\ge 0$, Logarithmus $> 0$, Nenner $\ne 0$, Wurzel im Nenner $> 0$, Logarithmus im Nenner $> 0$ und
+  $\ne 1$, $\ln\lvert u\rvert$: $u \ne 0$. Inneres linear (sieben Formen), quadratisch mit ganzen Nullstellen ($x^2 - c^2$,
+  $c^2 - x^2$, $(x - p)(x - q)$ ausmultipliziert, $x(x - p)$, mit Faktor) oder ein Bruch aus zwei linearen Termen.
+- **Stufen:** 1 eine lineare Bedingung (Wurzel, Logarithmus, Nenner, auch mit $x$ oder $x^2$ davor oder daneben); 2 zwei
+  Bedingungen (Summe, Produkt, Bruch, $\frac{c}{(x - p)(x - q)}$); 3 quadratisch oder Vorzeichen eines Bruchs, oft mit einer
+  zweiten Bedingung; 4 wie in der Klausur: Logarithmus oder Wurzel im Nenner, Logarithmus eines Betrags, bis drei Bedingungen;
+  5 verschachtelt mit e und ln ($\ln(\ln u)$, $\sqrt{\ln u}$, $\sqrt{k - \ln x}$, $\sqrt{c - e^{\pm x}}$, $\frac{c}{e^{\pm x} - d}$,
+  $\ln(e^{\pm x} - c)$, $\ln(c - \sqrt{x})$), oft mit einem zweiten Teil. Wertemenge: 1 Wurzeln, 2 e-Funktion und Brüche,
+  3 Brüche und $\frac{c}{a + b\,e^{kx}}$, 4 wie in der Klausuraufgabe mit den Grenzwerten an den Rändern (`edgeSteps`), 5 über die
+  Umkehrfunktion (auflösen, dann: Für welche $y$ geht das?).
+- **Rechenweg:** Bedingungen (eine: „Welche Bedingung?“, dann gleich $D_f$), jede Ungleichung einzeln (nur mit mindestens zwei
+  typischen Fehlern, sonst steht die Lösung in der Erklärung), schneiden. Die Engine löst exakt (`analysis/signChart.ts`:
+  Vorzeichenschema für Polynome bis Grad 2 und Brüche, Schnitt, Vereinigung, Lösung als Ungleichung wie „$x < -2$ oder
+  $x \ge 1$“). Erklärungen nennen die Nullstellen, die Öffnung der Parabel bzw. das Vorzeichen in jedem Stück.
+- **Bild „Bedingungen auf der Zahlengerade“** (`resultSets`, `ui/draw/SetLines.tsx`) beim Ergebnis und auf den Lernkarten: je
+  Bedingung eine Zeile mit ihrer Lösung (blau), darunter $D_f$ in der Farbe des Gebiets; Stellen in gleichen Abständen, gefüllte
+  und leere Punkte.
+- **Typische Fehler** (16 neue, `DOMAIN_ERROR_IDS`): Wurzel im Nenner $\ge 0$, $\ln$ im Nenner $\ne 0$ statt $\ne 1$, Betrag
+  übersehen, vereinigt statt geschnitten, falsche Art von Bedingung; Grenze mit falschem Vorzeichen, nicht durch die Zahl vor $x$
+  geteilt, nur eine Nullstelle, innen und außen vertauscht, Nullstelle des Nenners mitgenommen, nur den Zähler betrachtet,
+  Vorzeichen im Schema vertauscht, $\ln u > 0$ wie $u > 0$, $\ln x \le k$ ohne $e$, $\sqrt{x} > c$ ohne Quadrieren, Verschiebung
+  der Werte vergessen; dazu die Fehler zum Definitionsbereich und zur Wertemenge aus 5a-1. Lernkarten „Definitionsbereich:
+  Bedingungen aufschreiben und schneiden“ und „Ungleichungen lösen: linear, quadratisch, Brüche“.
+- **Frei:** Aufgaben dieses Bausteins laufen im freien Modus geführt (`hasFunctionFreeTask`); Mengen eintippen ist vorgemerkt.
+- **Tests** (`analysis/signChart.test.ts`, `analysis/domainTasks.test.ts`): Lösungsmengen gegen das Vorzeichen an vielen
+  Stellen; je Stufe 200 Aufgaben: $D_f$ an der angezeigten Funktion (Raster, dicht an jeder Grenze, ganze Grenzen genau), jede
+  Bedingung, Schnitt und Bild; jede Liste von Bedingungen nachgerechnet an ihren Formeln (die richtige beschreibt genau $D_f$,
+  jede falsche eine andere Menge, an Bruch-Grenzen genau); Wertemenge an Werten der Funktion bis $10^{300}$ (Grenzen werden
+  erreicht oder angenähert); Abwechslung; jeder neue Fehler kommt vor und steht auf einer Karte. Browser-Test in
+  `e2e/functions.spec.ts`. Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (Mathematik ohne Befund); behoben wurden
+  Fehlernamen mit „Nenner“ ohne Nenner, gleichwertige „falsche“ Listen bei $\sqrt{1 - \ln x}$ und $\ln(2 - \sqrt{x})$, falsch
+  benannte Fehler beim Schneiden und eine Prüfung der Wertemenge, die nichts prüfte.
 
 ## Bekannte Risiken
 

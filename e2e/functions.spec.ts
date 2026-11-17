@@ -101,3 +101,44 @@ test('Frei: Umkehrfunktion eintippen, „x und y nicht vertauscht“ erkannt', a
   await expectCleanPage(page, 'Umkehrfunktion frei')
   expect(errors).toEqual([])
 })
+
+// M13 Schritt 5a-3: Baustein „Definitionsbereich und Wertemenge“
+test('Definitionsbereich und Wertemenge: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführt, Zahlengerade beim Ergebnis', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/funktionen')
+  await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Wertemenge', exact: true })).toBeChecked()
+  // [Stufe, Nummer, Definitionsbereich (mit Zahlengerade) oder Wertemenge]
+  const cases: readonly (readonly [number, number, boolean])[] = [
+    [1, 1, true],
+    [2, 2, true],
+    [3, 2, true],
+    [4, 4, true],
+    [5, 5, true],
+    [4, 1, false],
+    [5, 1, false],
+  ]
+  for (const [level, seed, sets] of cases) {
+    await page.goto(`./#/ueben/funktionen/bereiche.${level}-${seed}`)
+    await solveWholeTask(page)
+    await expect(page.getByTestId('result').locator('.katex').first()).toBeVisible()
+    if (sets) {
+      await expect(page.getByTestId('set-lines')).toBeVisible()
+      await expect(page.getByTestId('set-lines').locator('[data-row="result"]')).toHaveCount(1)
+    }
+    await expectCleanPage(page, `Definitionsbereich und Wertemenge Stufe ${level}-${seed}`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Definitionsbereich: im freien Modus geführt, Lernkarte mit Zahlengerade', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/frei/funktionen/bereiche.2-2')
+  await expect(page.getByRole('group', { name: 'Antworten' })).toBeVisible()
+  await expect(page.locator('math-field')).toHaveCount(0)
+  await page.goto('./#/karten/funktionen/fkt-bedingungen')
+  await expect(page.getByRole('heading', { name: 'Definitionsbereich: Bedingungen aufschreiben und schneiden' })).toBeVisible()
+  await expect(page.getByTestId('set-lines').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Bedingungen')
+  expect(errors).toEqual([])
+})

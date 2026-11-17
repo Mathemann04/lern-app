@@ -11,6 +11,7 @@ import { UnitChain } from '../phys/UnitChain.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
+import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
 import type { GuidedTaskBase } from '../../engine/guided/types.ts'
 import { buildVectorTask } from '../../engine/linalg/vectorTasks.ts'
 import { blockSeed } from '../../engine/tasks/taskNumber.ts'
@@ -20,6 +21,7 @@ import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
+import { SetLines } from '../draw/SetLines.tsx'
 import { cardExample, exampleTangent } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { useProgress } from '../../state/progress.ts'
@@ -193,9 +195,18 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
+// seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“
 function FunctionExample({ example }: { example: FunctionCardExample }) {
-  const task = useMemo(() => buildInverseTask({ level: example.fkt.level, seed: blockSeed('umkehr', example.fkt.seed) }, example.fkt.family), [example])
-  return <TaskLines task={task} />
+  const task = useMemo(() => {
+    const e = example.fkt
+    return e.family === 'bereiche' ? buildDomainTask({ level: e.level, seed: blockSeed('bereiche', e.seed) }, e.kind) : buildInverseTask({ level: e.level, seed: blockSeed('umkehr', e.seed) }, e.family)
+  }, [example])
+  return (
+    <>
+      <TaskLines task={task} />
+      {task.resultSets && <SetLines figure={task.resultSets} />}
+    </>
+  )
 }
 
 // Technische Mechanik (M11): Aufgabe des Baukastens mit Bild, Rechenweg und Freikörperbild, von der Engine gerechnet

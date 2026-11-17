@@ -135,3 +135,29 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   `checkInverseAnswer` mit Parameter (`checkWithParam`: vier Werte `PARAM_TRIES`, je Stellen aus $W_f$ bei diesem Wert).
   `formulaEverywhere(e, W)` (für `fkt-domain-formula`): feines Raster und jede Grenze von $W_f$ genau (seit der Prüfung 5a-2b).
   Tests `param.test.ts`, `inverseParam.test.ts`, Familien mit Parameter auch in `edges.test.ts`.
+- Baustein „Definitionsbereich und Wertemenge“ (M13 Schritt 5a-3): Id `bereiche`, Code 70 (Spur A nimmt neue Codes ab 70),
+  `analysis/domainTasks.ts` (`buildDomainTask(ref, kind?)`, Zufall ohne den Code wie bei `umkehr`; `RANGE_SHARE` 40 %
+  Wertemenge, sonst Definitionsbereich). `functionEngine.ts` verteilt nach dem Baustein der Nummer (`buildFunctionTask`,
+  `hasFunctionFreeTask`: `bereiche` nur geführt; `prepareFunctionFree` wirft dort).
+  - `analysis/signChart.ts`: `Poly` (Brüche, Grad ≤ 2), `polyRoots` (null bei irrationalen), `solveSign(N, D, rel)`
+    (Vorzeichenschema, Nennernullstellen nie dabei), `intersectSets`, `unionSets`, `intersectAll`, `hasIsolatedPoint`,
+    `inequalityLatex` („x < -2 \text{ oder } x \ge 1“, „x \ne a \text{ und } x \ne b“, sonst x ∈ Menge), `boundaryPoints`,
+    `setLinesFigure` (Bild „Zahlengerade“: je Zeile Stücke und Punkte gefüllt/leer/keine Grenze).
+  - Definitionsbereich: Teile mit Bedingungen (`Cond`: Art `Kind` sqrt/ln/den/sqrtDen/lnOne/abs, Latex, Rechnung `lhs rel rhs`,
+    Lösung `set`, `solveText`, Fehler beim Lösen `solveWrongs`, beim Aufschreiben `alts` mit null = vergessen). `baseCond`
+    löst linear (Fehler: falsch herum `fkt-dom-side`, Zahl ohne Gegenrechnung herüber = (rhs + b)/a, beim Nenner
+    `fkt-dom-zero-sign`, sonst `fkt-ugl-sign`, nicht geteilt), quadratisch (innen/außen, eine Nullstelle, Vorzeichen) und
+    Brüche (Pol mitgenommen, nur Zähler, Schema vertauscht). Verschachtelt (Stufe 5) mit `customCond(…, within)`: Lösung und
+    Fehler nur, wo der Term definiert ist ($\sqrt{1 - \ln x}$: $0 < x \le e$). Stufen in `level1` bis `level5` (Vorlagen in
+    `template`, Form `Stufe:D:Vorlage:Minus:Gestalt`). Filter: $D_f$ nicht leer, nicht ℝ, ohne einzelne Punkte, Grenzen bis 30,
+    keine Doppelbrüche (`fracInFrac`), f auf $D_f$ nicht konstant.
+  - Schritte (`domainSteps`): eine Bedingung `bedingung` + `definition`; sonst `bedingungen`, `loesen-k` (nur mit mindestens zwei
+    Fehlern), `schneiden`. Falsche Listen nur, wenn ihr Schnitt nicht $D_f$ ist und keine Bedingung doppelt steht; beim Schneiden
+    Vereinigung, ersetzte Bedingungen und Lösungsfehler, aber kein Fehler, der dasselbe ergibt wie „Bedingung vergessen“.
+    Bedingungen in Texten als `$ {…}$` (kein Umbruch in der Formel). Karten `fkt-bedingungen`, `fkt-ungleichungen`.
+  - Wertemenge: `buildRangeTask(rng, level, family)` in `inverseTasks.ts` (gemeinsame Vorbereitung `prepareChain`,
+    `domainStep`; `RANGE_FAMILIES` je Stufe; Stufe 4 mit `edgeSteps`, Stufe 5 mit `solveSteps` und `rangeStep(…, inverseY)`;
+    zusätzliche falsche Wertemenge „Verschiebung vergessen“ `fkt-range-shift` über `shiftForgotten`).
+  - Fehler `DOMAIN_ERROR_IDS` (16) in `functionErrorRules.ts`; Beispiele der Karten `{ fkt: { family: 'bereiche', kind, level,
+    seed } }`. Tests `signChart.test.ts`, `domainTasks.test.ts` (Bedeutung jeder Liste von Bedingungen an ihren Formeln, an
+    Bruch-Grenzen genau mit `exactAt`; Wertemenge an Werten der Funktion bis 10^300), Browser-Test in `e2e/functions.spec.ts`.

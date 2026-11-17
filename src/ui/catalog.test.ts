@@ -85,8 +85,9 @@ describe('Aufbau der App (Fächer, Gebiete, Themen)', () => {
         }
         continue
       }
-      // freier Modus: das Ergebnis des geführten Modus (Mathe-Engine) gilt als richtig
-      if (course.free) {
+      // freier Modus: das Ergebnis des geführten Modus (Mathe-Engine) gilt als richtig; Aufgaben ohne freien Modus (hasFreeTask
+      // sagt nein, seit M13 Schritt 5a-3: Definitionsbereich und Wertemenge) laufen dort geführt (PracticePage.tsx)
+      if (course.free && engine.hasFreeTask?.({ level, seed }) !== false) {
         const free = engine.prepareFree({ level, seed })
         // Vektoren (M7 Schritt 1b): Eingabe in Kästchen, eigene Tests in engine/linalg/vectorFree.test.ts; Zieh-Aufgaben
         // ohne eindeutiges Ergebnis (Schritt 2b, die Nummer ist zufällig) werden gezogen, Tests in dragTasks.test.ts; Pfeile

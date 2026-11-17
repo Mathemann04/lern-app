@@ -9,20 +9,28 @@ import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../t
 import { functionErrorRule } from './functionErrorRules.ts'
 import { type IntervalSet, samplesIn, samplesInAt } from './interval.ts'
 import { type InverseTask, buildInverseTask } from './inverseTasks.ts'
+import { type DomainTask, buildDomainTask } from './domainTasks.ts'
 import { PARAM_REF, paramEnv } from './param.ts'
 
-// Engine der Tätigkeit „Funktionen“ (M13 Schritt 5a-1) für die Oberfläche (ui/courseEngines.ts): bisher der Baustein
-// „Umkehrfunktion“ (Nummern „umkehr.3-4711“), später „Definitionsbereich und Wertemenge“ und „Graph ablesen“. Freier
-// Modus: die Umkehrfunktion f^{-1}(x) eintippen; jede gleichwertige Form zählt (geprüft im Definitionsbereich von f^{-1}).
+// Engine der Tätigkeit „Funktionen“ (M13 Schritt 5a-1) für die Oberfläche (ui/courseEngines.ts): Bausteine
+// „Umkehrfunktion“ (Nummern „umkehr.3-4711“) und seit M13 Schritt 5a-3 „Definitionsbereich und Wertemenge“
+// („bereiche.3-4711“, domainTasks.ts); später „Graph ablesen“. Freier Modus: die Umkehrfunktion f^{-1}(x) eintippen; jede
+// gleichwertige Form zählt (geprüft im Definitionsbereich von f^{-1}). Aufgaben zu Definitionsbereich und Wertemenge gehen
+// im freien Modus geführt (hasFunctionFreeTask), wie Wissensfragen in Chemie.
 
-export const FUNCTION_BLOCK_IDS = ['umkehr'] as const
+export const FUNCTION_BLOCK_IDS = ['umkehr', 'bereiche'] as const
 export type FunctionBlock = (typeof FUNCTION_BLOCK_IDS)[number]
 
-export function buildFunctionTask(ref: TaskRef): InverseTask {
-  // bisher nur ein Baustein; Nummern ohne Baustein bauen ebenfalls eine Umkehrfunktion
-  void seedBlock(ref.seed)
-  return buildInverseTask(ref)
+export type FunctionTask = InverseTask | DomainTask
+const isDomainRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === 'bereiche'
+
+export function buildFunctionTask(ref: TaskRef): FunctionTask {
+  // Nummern ohne Baustein bauen eine Umkehrfunktion
+  return isDomainRef(ref) ? buildDomainTask(ref) : buildInverseTask(ref)
 }
+
+// Gibt es die Aufgabe im freien Modus? (Definitionsbereich und Wertemenge: nein, geführt)
+export const hasFunctionFreeTask = (ref: TaskRef): boolean => !isDomainRef(ref)
 
 export const planFunctionTask = (ref: TaskRef): GuidedTaskBase => buildFunctionTask(ref)
 export const functionForm = (ref: TaskRef): string => buildFunctionTask(ref).form
@@ -130,7 +138,9 @@ function checkWithParam(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongIn
 }
 
 export function prepareFunctionFree(ref: TaskRef): FreeTask {
-  const task = buildFunctionTask(ref)
+  // Definitionsbereich und Wertemenge haben (noch) keinen freien Modus: Die Oberfläche fragt vorher hasFunctionFreeTask
+  if (isDomainRef(ref)) throw new Error('Definitionsbereich und Wertemenge gibt es nur geführt')
+  const task = buildInverseTask(ref)
   return {
     answerLabel: 'f^{-1}(x) =',
     inputLabel: 'Deine Umkehrfunktion',
