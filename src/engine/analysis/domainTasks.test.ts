@@ -10,6 +10,7 @@ import { type Rational, rat, ratAbs, ratAdd, ratDiv, ratMul, ratNeg, ratPowInt, 
 import { LEVELS, type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { type DomainTask, buildDomainTask } from './domainTasks.ts'
+import { hasFunctionFreeTask, planFunctionTask, prepareFunctionFree } from './functionEngine.ts'
 import { DOMAIN_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
 import { type IntervalSet, inSet, ptNum, samplesIn, setLatex } from './interval.ts'
 import { inequalityLatex } from './signChart.ts'
@@ -375,6 +376,15 @@ describe('Fehler und Lernkarten', () => {
       }
     }
     expect(count).toBeGreaterThanOrEqual(5)
+  })
+
+  it('im freien Modus geführt: hasFunctionFreeTask sagt nein, nur die Umkehrfunktion hat eine Eingabe', () => {
+    for (const level of LEVELS) {
+      expect(hasFunctionFreeTask({ level, seed: blockSeed('bereiche', 5) })).toBe(false)
+      expect(hasFunctionFreeTask({ level, seed: blockSeed('umkehr', 5) })).toBe(true)
+      expect(() => prepareFunctionFree({ level, seed: blockSeed('bereiche', 5) })).toThrow()
+      expect(planFunctionTask({ level, seed: blockSeed('bereiche', 5) }).steps.length).toBeGreaterThan(0)
+    }
   })
 
   it('dieselbe Nummer baut dieselbe Aufgabe', () => {
