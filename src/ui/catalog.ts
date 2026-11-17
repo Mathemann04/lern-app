@@ -237,6 +237,8 @@ export const MECH_FREI = 'tm-frei'
 export const PHYS_EINHEITEN = 'phys-einheiten'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
 export const WK_GRUPPEN = 'wk-gruppen'
+// seit Schritt 2b-1
+export const WK_ZUSTAND = 'wk-zustandsdiagramme'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1090,6 +1092,39 @@ const gruppenParts: CoursePart[] = [
   { id: 'geschichte', title: 'Geschichte und Bronze', levels: [1, 2, 3] },
 ]
 
+// Zustandsdiagramme lesen (M5 Schritt 2b-1): Ableseaufgaben aus der Engine (engine/wk/generators/zustand.ts) und
+// Wissensfragen (engine/wk/bank/zustand.ts)
+const zustandLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Begriffe, Typ eines Diagramms erkennen, Feld im beschrifteten Diagramm ablesen, Kurznamen wie CuNi25',
+    examples: [String.raw`F = K - P + 1`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Felder und Linien ohne Namen deuten, Konode ablesen, Abkühlkurve aus dem Diagramm, Phasenregel, Peritektikum',
+    examples: [String.raw`S + \alpha \to \beta`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Unbeschriftetes Diagramm deuten wie auf dem Aufgabenblatt: Typ, Feld, Konode oder Abkühlkurve',
+    examples: [String.raw`c_0 = 30\,\%\ \mathrm{B}, \quad T = 600\,^\circ\mathrm{C}`],
+  },
+]
+
+// Unterthemen der Zustandsdiagramme (Zuordnung der Fragen und Ableseaufgaben, part)
+const zustandParts: CoursePart[] = [
+  { id: 'begriffe', title: 'Begriffe und Gültigkeit', levels: [1, 2, 3] },
+  { id: 'typen', title: 'Diagrammtypen', levels: [1, 2, 3] },
+  { id: 'felder-linien', title: 'Felder und Linien', levels: [1, 2, 3] },
+  { id: 'zustand-konode', title: 'Zustand und Konode', levels: [1, 2, 3] },
+  { id: 'abkuehlkurven', title: 'Abkühlkurven', levels: [2, 3] },
+  { id: 'peritektikum', title: 'Peritektikum und intermetallische Phasen', levels: [1, 2, 3] },
+]
+
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
 // aus der Auswahl, die Formeln hier zeigt die Galerie
 const einheitenLevels: LevelPreview[] = [
@@ -1543,7 +1578,7 @@ export const SUBJECTS: readonly Subject[] = [
     // spielbares Thema stehen auf der Seite des Fachs unter „Demnächst“
     id: 'werkstoffkunde',
     title: 'Werkstoffkunde',
-    description: 'Werkstoffgruppen; bald Eigenschaften, Prüfung, Gefüge, Zustandsdiagramme und Stahl',
+    description: 'Werkstoffgruppen und Zustandsdiagramme; bald Eigenschaften, Prüfung, Gefüge und Stahl',
     icon: 'material',
     tone: 'cyan',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
@@ -1603,8 +1638,18 @@ export const SUBJECTS: readonly Subject[] = [
         tone: 'rose',
         courses: [
           comingSoon('wk-erstarrung', 'Erstarrung', 'Keimbildung, Gussgefüge, Abkühlkurven', 'phaseDiagram'),
-          // Üben kommt mit Schritt 2b; die Lernkarten (mit dem Diagramm zum Anfassen) gibt es seit Schritt 2a
-          { ...comingSoon('wk-zustandsdiagramme', 'Zustandsdiagramme lesen', 'Felder, Linien und Typen von Zweistoffsystemen', 'phaseDiagram'), cards: 'wk-zustandsdiagramme' },
+          // spielbar seit Schritt 2b-1 (Lernkarten mit dem Diagramm zum Anfassen seit 2a)
+          {
+            id: WK_ZUSTAND,
+            title: 'Zustandsdiagramme lesen',
+            description: 'Typen von Zweistoffsystemen, Felder und Linien ablesen, Konode, Abkühlkurven, Peritektikum',
+            icon: 'phaseDiagram',
+            cards: WK_ZUSTAND,
+            levels: zustandLevels,
+            free: false,
+            focus: true,
+            parts: zustandParts,
+          },
           comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
         ],
       },

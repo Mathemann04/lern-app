@@ -133,6 +133,9 @@ export type Diagram = {
 // Abstand, ab dem ein Punkt nicht mehr auf einer Linie liegt (in % bzw. °C)
 const EPS = 1e-7
 
+// Abstand der Striche auf der Temperaturachse (höchstens neun Striche), für Bilder und Ablesefragen (Schritt 2b-1)
+export const temperatureStep = (s: PhaseSystem): number => [50, 100, 200, 500].find((x) => (s.tMax - s.tMin) / x <= 8) ?? 1000
+
 // ---------------------------------------------------------------- Linien
 
 export function cAt(k: Curve, t: number): number {
@@ -642,6 +645,42 @@ export const PHASE_SYSTEMS: readonly PhaseSystem[] = [
     betaMin: 55,
     tMin: 0,
     tMax: 1300,
+  },
+  // seit Schritt 2b-1: je ein weiteres erfundenes System für mehr Abwechslung in den Ableseaufgaben
+  { id: 'ab-unmischbar-3', type: 'immiscible', a: 'A', b: 'B', tA: 650, tB: 1250, tMin: 0, tMax: 1400 },
+  { id: 'ab-linse-3', type: 'lens', a: 'A', b: 'B', tA: 1050, tB: 1450, width: 40, tMin: 900, tMax: 1550 },
+  { id: 'ab-eutektisch-3', type: 'eutectic', a: 'A', b: 'B', tA: 600, tB: 900, tE: 350, cE: 45, tMin: 0, tMax: 1000 },
+  {
+    id: 'ab-rand-3',
+    type: 'eutecticSolubility',
+    a: 'A',
+    b: 'B',
+    tA: 1000,
+    tB: 800,
+    tE: 600,
+    cE: 55,
+    alphaMax: 18,
+    betaMax: 88,
+    alphaMin: 6,
+    betaMin: 96,
+    tMin: 200,
+    tMax: 1100,
+  },
+  {
+    id: 'ab-peritektisch-3',
+    type: 'peritectic',
+    a: 'A',
+    b: 'B',
+    tA: 1100,
+    tB: 500,
+    tP: 800,
+    alphaP: 25,
+    betaP: 50,
+    liquidP: 75,
+    alphaMin: 15,
+    betaMin: 60,
+    tMin: 0,
+    tMax: 1200,
   },
   {
     id: 'ab-peritektisch-2',

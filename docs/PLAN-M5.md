@@ -1,7 +1,8 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
-2a fertig** (16.11.2026). Nächster Schritt: 2b (Thema „Zustandsdiagramme lesen“ spielbar, Ablesefragen).
+2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026). Nächster Schritt: 2b-2 (Wissensfragen der Zustandsdiagramme auf
+15 je Stufe, Erstarrungsintervall).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -358,11 +359,17 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Temperatur, Feld, Konode und Anteile wandern mit; Umschalter zwischen den fünf Typen). Lernkarten-Ordner
      „Zustandsdiagramme lesen“ mit drei Karten (Felder und Linien, Zustand ablesen und Konode, Typen); der Ordner steht schon
      unter den Lernkarten, das Thema selbst noch auf „kommt bald“.
-   - **2b:** Thema spielbar in drei Stufen: Ablesefragen aus der Engine (Feld bei Legierung und Temperatur, Typ eines
-     unbeschrifteten Diagramms, Linie benennen, Konodenenden, Abkühlkurve), Wissensfragen der sechs Unterthemen mit
-     Denkfehlern und Texten, gezieltes Üben, Bild im Ergebnis. Unbeschriftete Diagramme für „Welcher Typ?“ nur aus erfundenen
-     Systemen (die echten verraten sich über den Namen); Zahlen zu Konode und Anteilen nur bei erfundenen Systemen (bei den
-     echten sind nur die Eckwerte echt). Wird bei Bedarf weiter geteilt.
+   - **2b-1 (fertig, 17.11.2026):** Thema spielbar in drei Stufen mit sechs Unterthemen (Begriffe und Gültigkeit,
+     Diagrammtypen, Felder und Linien, Zustand und Konode, Abkühlkurven, Peritektikum und intermetallische Phasen).
+     Ableseaufgaben aus der Engine (`wk/generators/zustand.ts`, jede zweite neue Aufgabe): Kurzname, Typ eines
+     unbeschrifteten Diagramms (Vertiefung mit Merkmal), Feld bei Legierung und Temperatur (Grundlagen beschriftet über die
+     Achsen, Vertiefung unbeschriftet mit Punkt), Beginn und Ende der Erstarrung, Linie benennen, Konode, Abkühlkurve in
+     Worten, auf Klausurniveau „Deuten“ (Typ, Feld, Konode oder Abkühlkurve); nur erfundene Systeme (15, je Typ drei). 25
+     Wissensfragen, 37 Denkfehler, 29 Ablesefehler, drei neue Lernkarten (Begriffe, Abkühlkurve, Peritektikum), gezieltes
+     Üben, Bild im Ergebnis (beschriftet mit Punkt und Konode).
+   - **2b-2:** Wissensfragen auf mindestens 15 je Stufe (vor allem Zustand und Konode, Abkühlkurven, Diagramm aus
+     Abkühlkurven, Erstarrungsweg in Worten, Al-Cu und Al₂Cu), auf Klausurniveau das Erstarrungsintervall
+     $\Delta T = T_\text{Liq} - T_\text{Sol}$ als Ableseaufgabe.
    - **2c:** neue Fragearten „Im Bild antippen“ und „Beschriften“ (allgemein in `src/ui/guided/`, auch für Physik und
      Mechanik), im Thema eingesetzt; Abkühlkurve als Bild.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
@@ -426,8 +433,9 @@ zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zu
 ## Katalog der Rechenfehler
 
 Wird je Schritt gefüllt: Rechenart, Id `wk-…`, Fehler, Katalogbeispiel (Regel aus CLAUDE.md, „Fehlerregeln“).
-Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUNDE.md. Die Katalogbeispiele prüft
-`src/engine/wk/gruppen.test.ts` („Katalogbeispiele“).
+Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUNDE.md. Die Katalogbeispiele prüfen
+`src/engine/wk/gruppen.test.ts` und (Ablesefehler der Zustandsdiagramme, seit 2b-1) `src/engine/wk/zustand.test.ts`
+(„Katalogbeispiele“).
 
 | Rechenart | Id | Fehler | Katalogbeispiel |
 | --- | --- | --- | --- |
@@ -444,6 +452,29 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Bronze | `wk-anteile-vertauscht` | Anteil des Kupfers statt des Zinns | $w_\text{Sn} = \frac{9}{10}$ |
 | Bronze | `wk-anteil-mal-statt-geteilt` | rückwärts mit dem Anteil malgenommen | $m = w_\text{Sn} \cdot m_\text{Sn}$ |
 | Bronze | `wk-nur-kupfer` | nur das Kupfer statt des ganzen Stücks | $m = 9 \cdot m_\text{Sn}$ |
+| Feld ablesen | `wk-zd-achse-a` | Achse von rechts gelesen (Anteil von A) | $c_0 = 30\,\%$ B, abgelesen bei $70\,\%$ |
+| Feld ablesen | `wk-zd-hoehe` | auf der falschen Höhe abgelesen | Feld über oder unter dem Punkt |
+| Feld ablesen | `wk-zd-nur-eine-phase` | nur eine Phase eines Zweiphasenfelds | $S + \alpha \to \alpha$ |
+| Feld ablesen | `wk-zd-zwei-statt-eine` | zweite Phase im Einphasenfeld | $\alpha \to \alpha + \beta$ |
+| Feld ablesen | `wk-zd-seite` | linke und rechte Seite ($\alpha$ und $\beta$) verwechselt | $S + \alpha \to S + \beta$ |
+| Feld ablesen | `wk-zd-waagrechte` | Seite der eutektischen Waagrechten verwechselt | $T < T_E \to S + \alpha$ |
+| Feld, Abkühlkurve | `wk-zd-gemeinsame-schmelze` | gemeinsame Schmelze unmischbarer Stoffe | $S_\mathrm{A} + S_\mathrm{B} \to S$ |
+| Temperatur | `wk-zd-liquidus-solidus` | Liquidus und Solidus vertauscht | $T_\text{Liq} \leftrightarrow T_\text{Sol}$ |
+| Temperatur | `wk-zd-schmelzpunkt-rein` | Schmelztemperatur des reinen Stoffs statt der Liquidus | $T_\text{Liq}(c_0) = T_\mathrm{A}$ |
+| Typ erkennen | `wk-zd-typ-unmischbar`, `-linse`, `-eutektisch`, `-rand`, `-peritektisch` | für diesen Typ gehalten (je falsch gewähltem Typ) | Linse $\to$ „unmischbar“ |
+| Linie benennen | `wk-zd-linie-liquidus`, `-solidus`, `-solvus` | für diese Linie gehalten | Solidus $\to$ „Liquidus“ |
+| Linie benennen | `wk-zd-eu-peri` | Eutektikum und Peritektikum vertauscht | $S \to \alpha + \beta \leftrightarrow S + \alpha \to \beta$ |
+| Konode | `wk-zd-konode-vertauscht` | Enden der Konode vertauscht | $c_S \leftrightarrow c_\alpha$ |
+| Konode | `wk-zd-konode-legierung` | Zusammensetzung der Legierung statt der Phase | $c_S = c_0$ |
+| Kurzname | `wk-zd-kurzname-anteil` | Zahl dem Grundmetall zugeordnet | CuNi25 $\to 25\,\%$ Cu |
+| Kurzname | `wk-zd-kurzname-atom` | Zahl als Atomprozent gelesen | CuNi25 $\to 25$ At.-% Ni |
+| Abkühlkurve | `wk-zd-ak-halt-im-intervall` | Haltepunkt, obwohl über einen Bereich erstarrt | Knick → Knick wird Haltepunkt |
+| Abkühlkurve | `wk-zd-ak-primaer-vergessen` | Beginn an der Liquidus übersehen | Knick → Haltepunkt wird Haltepunkt |
+| Abkühlkurve | `wk-zd-ak-eutektisch-mit-knick` | eutektische Legierung mit Knick | $c_0 = c_E$: Knick → Haltepunkt |
+| Abkühlkurve | `wk-zd-ak-solvus-vergessen` | Ausscheidung an der Solvus übersehen | schwacher Knick fehlt |
+| Abkühlkurve | `wk-zd-ak-solvus-erfunden` | Ausscheidung ohne Schnitt mit der Solvus | schwacher Knick zu viel |
+| Abkühlkurve | `wk-zd-ak-eutektikum-ohne-waagrechte` | Eutektikum, obwohl die Senkrechte die Waagrechte nicht trifft | $c_0 < c_{\alpha,\max}$: Haltepunkt bei $T_E$ |
+| Abkühlkurve | `wk-zd-ak-waagrechte-uebersehen` | Haltepunkt auf der Waagrechten übersehen | Knick → Haltepunkt wird Knick → Knick |
 
 ## Offene Fragen an den Nutzer
 

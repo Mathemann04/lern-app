@@ -19,7 +19,8 @@ const T = String.raw
 // - „wk-zd:<System>“ (Schritt 2a): Zustandsdiagramm eines Zweistoffsystems aus engine/wk/phaseDiagram.ts mit Namen der
 //   Felder und farbigen Linien. Zusätze: „leer“ (ohne Namen, Linien einfarbig; die Unterschrift verrät den Typ nicht),
 //   „p<c>@<T>“ (Punkt, z. B. p30@800, nicht auf einer Linie), „konode“ (Konode durch den Punkt, nur im Zweiphasenfeld),
-//   „anfassen“ (Schieberegler für Legierung und Temperatur, Feld, Konode und Anteile wandern mit). „wk-zd:typen“: zum
+//   „anfassen“ (Schieberegler für Legierung und Temperatur, Feld, Konode und Anteile wandern mit), „l-<Linie>“ (eine Linie
+//   dick hervorgehoben, Id aus phaseDiagram.ts, z. B. l-solvus-a; Schritt 2b-1). „wk-zd:typen“: zum
 //   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
@@ -359,6 +360,8 @@ export type PhaseFigure = {
   readonly point: Pt | null
   readonly tie: boolean
   readonly interactive: boolean
+  // hervorgehobene Linie (Id aus phaseDiagram.ts), z. B. für „Wie heißt die Linie?“ (Schritt 2b-1)
+  readonly highlight: string | null
 }
 
 // Beispiele der Vorlesung je Typ (echte Systeme vereinfacht; das Peritektikum zeigt die Vorlesung nur schematisch)
@@ -380,20 +383,24 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
       point: null,
       tie: true,
       interactive: true,
+      highlight: null,
     }
   }
   const system = first === undefined ? undefined : phaseSystemById(first)
   if (!system) return null
-  let [labeled, point, tie, interactive] = [true, null as Pt | null, false, false]
+  let [labeled, point, tie, interactive, highlight] = [true, null as Pt | null, false, false, null as string | null]
   for (const token of rest) {
     const p = /^p(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(token)
+    const l = /^l-([a-z-]+)$/.exec(token)
     if (token === 'leer') labeled = false
     else if (token === 'konode') tie = true
     else if (token === 'anfassen') interactive = true
     else if (p) point = { c: Number(p[1]), t: Number(p[2]) }
+    else if (l) highlight = l[1]
     else return null
   }
   const d = diagramOf(system)
+  if (highlight && !d.lines.some((line) => line.id === highlight)) return null
   const state = point ? stateAt(d, point.c, point.t) : null
   if (point && !state) return null
   if (tie && state?.phases.length !== 2) return null
@@ -406,11 +413,12 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   const pointText = point ? ` Der Punkt markiert die Legierung mit $${deLatex(point.c)}\\,\\%$ ${system.b} bei $${deLatex(point.t)}\\,^\\circ\\mathrm{C}$.` : ''
   const tieText = tie ? ' Die Konode durch den Punkt reicht waagrecht bis zu den Grenzen des Felds.' : ''
   const touchText = interactive ? ' Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.' : ''
+  const highlightText = highlight ? ' Eine Linie ist dick hervorgehoben.' : ''
   const lines = [...new Set(d.lines.map((l) => LINE_NAMES[l.kind]))]
   const description = labeled
     ? `Zustandsdiagramm ${name}. Felder: ${listDe(d.fields.map((f) => f.name))}. Linien: ${listDe(lines)}.${state ? ` Der Punkt liegt im Feld ${state.field.name}.` : ''}`
     : `Zustandsdiagramm ${name} ohne Beschriftung mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.`
-  return { kind: 'phase', id, caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}`, description, systems: [system.id], labeled, point, tie, interactive }
+  return { kind: 'phase', id, caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}${highlightText}`, description, systems: [system.id], labeled, point, tie, interactive, highlight }
 }
 
 // Zahl mit Dezimalkomma für Formeln (höchstens eine Nachkommastelle)

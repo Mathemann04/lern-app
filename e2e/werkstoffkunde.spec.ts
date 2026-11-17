@@ -185,3 +185,70 @@ test('Zustandsdiagramme (Schritt 2a): Ordner der Lernkarten vor dem Thema, Diagr
   await expectCleanPage(page, 'Karte Felder und Linien')
   expect(errors).toEqual([])
 })
+
+test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufgaben mit Diagramm in allen Stufen', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/gebiet/wk-zustand')
+  await page.getByRole('link', { name: /^Zustandsdiagramme lesen/ }).click()
+  await expect(page).toHaveURL(/#\/thema\/wk-zustandsdiagramme$/)
+  await expect(page.getByRole('heading', { name: 'Zustandsdiagramme lesen', level: 1 })).toBeVisible()
+  for (const name of ['Begriffe und Gültigkeit', 'Diagrammtypen', 'Felder und Linien', 'Zustand und Konode', 'Peritektikum und intermetallische Phasen']) {
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  }
+  await expectCleanPage(page, 'Thema')
+
+  // Grundlagen: Feld im beschrifteten Diagramm über die Achsen suchen; im Ergebnis der Punkt im Diagramm
+  await page.goto('./#/ueben/wk-zustandsdiagramme/1-10000')
+  const figure = page.locator('[data-testid="phase-figure"]').first()
+  await expect(figure).toHaveAttribute('data-system', 'ab-peritektisch-3')
+  await expect(figure.locator('[data-label]').first()).toBeVisible()
+  await expect(figure.locator('[data-point]')).toHaveCount(0)
+  await expectCleanPage(page, 'Feld ablesen')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="phase-figure"] [data-point="90@300"]')).toBeVisible()
+  await expectCleanPage(page, 'Feld ablesen gelöst')
+
+  // Vertiefung: Linie hervorgehoben, ohne Namen der Felder; eine falsche Antwort erklärt den Fehler
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10001')
+  await expect(page.locator('[data-testid="phase-figure"] [data-highlight="true"]')).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
+  const names = await answers(page).allTextContents()
+  await answers(page).nth(names.findIndex((t) => !t.includes('Liquiduslinie'))).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/Solidus|Solvus/).first()).toBeVisible()
+  await solveWholeTask(page)
+
+  // Vertiefung: Punkt im unbeschrifteten Diagramm; auch die Vorlesehilfe nennt das Feld nicht
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10000')
+  const svg = page.locator('[data-testid="phase-figure"] svg[role="img"]').first()
+  await expect(svg).toHaveAttribute('aria-label', /Punkt: 80 % B bei 1000 °C\.$/)
+  await solveWholeTask(page)
+
+  // Klausurniveau (Typ, Feld, Abkühlkurve im unbeschrifteten Diagramm): Das Diagramm steht in jedem Schritt
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10000')
+  for (let step = 0; step < 3; step++) {
+    await expect(page.locator('#question')).toBeVisible()
+    await expect(page.locator('[data-testid="phase-figure"]')).toHaveCount(1)
+    await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      await answers(page).nth(i).click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+    }
+    await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-point="40@1050"]')).toBeVisible()
+
+  // Abkühlkurve und Temperatur durch alle Schritte
+  for (const ref of ['2-10009', '1-10003']) {
+    await page.goto(`./#/ueben/wk-zustandsdiagramme/${ref}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `Aufgabe ${ref}`)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `Aufgabe ${ref} gelöst`)
+  }
+  expect(errors).toEqual([])
+})

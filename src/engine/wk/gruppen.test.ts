@@ -290,7 +290,7 @@ describe('Werkstoffgruppen: Rechnungen', () => {
     const seen = new Set<string>()
     for (const level of [2, 3] as const) for (const calc of calcsAt(level, 400)) for (const s of calc.task.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    for (const rule of WK_ERROR_RULES) {
+    for (const rule of WK_ERROR_RULES.filter((r) => r.course === COURSE)) {
       expect(seen.has(rule.id), `${rule.id} kommt nicht vor`).toBe(true)
       expect(onCards.has(rule.id), `${rule.id} auf keiner Karte`).toBe(true)
       expectRenderable(rule.name, rule.id)
@@ -302,7 +302,7 @@ describe('Werkstoffgruppen: Rechnungen', () => {
 
   it('gezielt üben: zu jedem Fehler und Denkfehler gibt es eine Aufgabe, in der er als Antwort steht', () => {
     const rng = createRng('wk-fokus')
-    for (const id of [...WK_ERROR_RULES.map((r) => r.id), ...misconceptions.map((m) => m.id)]) {
+    for (const id of [...WK_ERROR_RULES.filter((r) => r.course === COURSE).map((r) => r.id), ...misconceptions.map((m) => m.id)]) {
       const ref = findWkTaskWithError(COURSE, id, [3, 2, 1], rng)
       expect(ref, id).not.toBeNull()
       const decoded = decodeSeed(ref!.seed)
