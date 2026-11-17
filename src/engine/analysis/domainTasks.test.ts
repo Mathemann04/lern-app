@@ -139,7 +139,7 @@ function exactAt(e: Expr, x: Rational): Rational | 'undef' | null {
 // Liste von Bedingungen aus einer Antwort („$ {x + 2 \ge 0}$ und $ {5 - x > 0}$“) als Prüfungen an einer Stelle: Term
 // definiert und Bedingung erfüllt
 const REL = /\\ge|\\le|\\ne|>|</
-function conditionsOf(content: string): ((x: number) => boolean)[] {
+function conditionsOf(content: string): ((x: number, exact?: Rational) => boolean)[] {
   return parseRichText(content)
     .flat()
     .filter((seg) => seg.kind === 'math')
