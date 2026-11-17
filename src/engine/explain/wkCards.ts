@@ -1,3 +1,4 @@
+import { coolingLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
 import type { Card, ChemCardExample } from './cards.ts'
 
@@ -24,6 +25,15 @@ function readingExample(systemId: string, c0: number, t: number): ChemCardExampl
     lines.push({ label: T`Anteile: $w_{${l.phase.latex}} = ${de(100 * l.w)}\,\%$ und $w_{${r.phase.latex}} = ${de(100 * r.w)}\,\%$` })
   }
   return { chemTask: T`Was liegt bei ${alloy} bei $${t}\,^\circ\mathrm{C}$ vor?`, lines }
+}
+
+// Beispiel zur Abkühlkurve (Schritt 2b-1): Knicke und Haltepunkte rechnet die Engine (coolingEvents), nur erfundene Systeme
+function coolingExample(systemId: string, c0: number): ChemCardExample {
+  const system = phaseSystemById(systemId)!
+  return {
+    chemTask: T`Was zeigt die Abkühlkurve der Legierung mit $${c0}\,\%$ B im erfundenen System ${system.a}-${system.b} (Bild oben)?`,
+    lines: coolingLines(diagramOf(system), c0).map((label) => ({ label })),
+  }
 }
 
 export const WK_CARD_LIST: readonly Card[] = [
@@ -240,7 +250,26 @@ Die Solvus heißt auch Löslichkeitslinie oder Segregatlinie. Die eutektische Wa
 Das Diagramm gilt nur im Gleichgewicht: bei Normaldruck, sehr langsamer Temperaturänderung und ohne Verunreinigungen. Kühlt man schnell ab, weicht das Gefüge davon ab.`,
     when: 'Wenn du ablesen sollst, was bei einer Legierung und Temperatur vorliegt.',
     examples: [readingExample('ag-cu', 20, 900), readingExample('ab-rand-1', 30, 600)],
-    errors: [],
+    errors: [
+      'wk-mis-zd-achse',
+      'wk-mis-zd-liquidus-solidus',
+      'wk-mis-zd-solvus-solidus',
+      'wk-mis-zd-mk-gemisch',
+      'wk-mis-zd-loeslichkeit-steigt',
+      'wk-mis-zd-eutektikum-ohne-waagrechte',
+      'wk-mis-zd-ausscheidung-weich',
+      'wk-zd-achse-a',
+      'wk-zd-hoehe',
+      'wk-zd-liquidus-solidus',
+      'wk-zd-schmelzpunkt-rein',
+      'wk-zd-nur-eine-phase',
+      'wk-zd-zwei-statt-eine',
+      'wk-zd-seite',
+      'wk-zd-waagrechte',
+      'wk-zd-linie-liquidus',
+      'wk-zd-linie-solidus',
+      'wk-zd-linie-solvus',
+    ],
   },
   {
     id: 'wk-zd-konode',
@@ -257,7 +286,7 @@ Ist ein Stoff im festen Zustand unlöslich, endet die Konode auf der Achse des r
 In einem Feld mit nur einer Phase gibt es keine Konode: Die Phase hat die Zusammensetzung der Legierung.`,
     when: 'Wenn nach den Zusammensetzungen oder Anteilen der Phasen bei einer Temperatur gefragt ist.',
     examples: [readingExample('ab-linse-1', 60, 1000), readingExample('ab-peritektisch-1', 60, 850)],
-    errors: [],
+    errors: ['wk-mis-zd-erste-kristalle', 'wk-mis-zd-konode-enden', 'wk-mis-zd-rein-zuerst', 'wk-mis-zd-konode-senkrecht', 'wk-zd-konode-vertauscht', 'wk-zd-konode-legierung'],
   },
   {
     id: 'wk-zd-typen',
@@ -288,6 +317,114 @@ Ein Sonderfall sind intermetallische Phasen wie $\ce{CuAl2}$: eigenes Gitter, fe
         lines: [{ label: 'Vollständig mischbar, flüssig und fest' }, { label: 'Beide Stoffe haben dasselbe Gitter und ähnlich große Atome' }],
       },
     ],
-    errors: [],
+    errors: [
+      'wk-mis-zd-form-typ',
+      'wk-mis-zd-unmischbar-linse',
+      'wk-mis-zd-gemeinsame-schmelze',
+      'wk-mis-zd-gitter-verschieden',
+      'wk-mis-zd-loeslich-schmelzpunkt',
+      'wk-mis-zd-metalle-immer',
+      'wk-mis-zd-einlagerung',
+      'wk-mis-zd-randloeslichkeit',
+      'wk-zd-typ-unmischbar',
+      'wk-zd-typ-linse',
+      'wk-zd-typ-eutektisch',
+      'wk-zd-typ-rand',
+      'wk-zd-typ-peritektisch',
+      'wk-zd-gemeinsame-schmelze',
+      'wk-zd-eu-peri',
+    ],
+  },
+  // ---------------------------------------------------------------- Zustandsdiagramme lesen (Schritt 2b-1)
+  {
+    id: 'wk-zd-begriffe',
+    topic: ZUSTAND,
+    title: 'Begriffe, Gültigkeit und Kurznamen',
+    level: 1,
+    rules: [],
+    formulas: [T`F = K - P + 1`],
+    memo: 'Ein Zustandsdiagramm zeigt, welche Phasen eine Legierung bei jeder Zusammensetzung und Temperatur im Gleichgewicht hat. Eine Phase ist ein in sich gleichartiger Bestandteil, etwa eine Schmelze oder ein Mischkristall.',
+    note: T`Das Diagramm gilt nur im Gleichgewicht: bei Normaldruck, sehr langsamer Temperaturänderung, ohne Verunreinigungen und ohne äußere Einflüsse wie Spannungen oder Magnetfelder. Ein schnell abgekühltes Gussteil kann deshalb ein anderes Gefüge haben.
+Eine Legierung ist ein Gemisch mehrerer Elemente mit metallischem Charakter. Viele gleich aufgebaute Körner bilden zusammen eine Phase, und ein Mischkristall aus zwei Elementen ist ebenfalls nur eine. Das Eutektikum ist ein Gefüge aus zwei Phasen.
+Phasenregel: allgemein $F = K - P + 2$ mit der Zahl der Stoffe $K$ und der Phasen $P$; bei konstantem Druck wie in den Zustandsdiagrammen $F = K - P + 1$. Im Zweistoffsystem hat ein Feld mit einer Phase $F = 2$, eins mit zwei Phasen $F = 1$, eine Waagrechte mit drei Phasen $F = 0$.
+Kurznamen: vorn das Grundmetall, dahinter das zweite Element mit seinem Anteil in Gewichtsprozent. CuNi25 ist Kupfer mit $25\,\%$ Nickel, der Rest von $75\,\%$ ist Kupfer.`,
+    when: 'Wenn du Begriffe klären, die Phasenregel anwenden oder einen Kurznamen lesen sollst.',
+    examples: [
+      {
+        chemTask: 'Wie viele Freiheitsgrade hat ein Zweistoffsystem bei konstantem Druck auf der eutektischen Waagrechten?',
+        lines: [{ label: 'Drei Phasen liegen zugleich vor: Schmelze, α und β' }, { label: 'Phasenregel', latex: T`F = 2 - 3 + 1 = 0` }],
+      },
+      {
+        chemTask: 'Woraus besteht die Legierung AgCu28?',
+        lines: [{ label: 'Grundmetall vorn: Silber' }, { label: 'Die Zahl gehört zum Kupfer: 28 % Cu, also 72 % Ag (Gewichtsprozent)' }],
+      },
+    ],
+    errors: [
+      'wk-mis-zd-schnell',
+      'wk-mis-zd-gueltigkeit',
+      'wk-mis-zd-phase-korn',
+      'wk-mis-zd-eutektikum-phase',
+      'wk-mis-zd-phase-element',
+      'wk-mis-zd-phase-abschnitt',
+      'wk-mis-zd-phasenregel-2',
+      'wk-mis-zd-phasenregel-linie',
+      'wk-mis-zd-kurzname',
+      'wk-zd-kurzname-anteil',
+      'wk-zd-kurzname-atom',
+    ],
+  },
+  {
+    id: 'wk-zd-abkuehlkurve',
+    topic: ZUSTAND,
+    title: 'Abkühlkurve aus dem Diagramm',
+    level: 2,
+    figures: ['wk-zd:ab-rand-1'],
+    rules: [],
+    formulas: [],
+    memo: 'Zieh bei der Legierung eine Senkrechte von oben nach unten. Wo sie eine gebogene Linie schneidet, knickt die Abkühlkurve; auf einer Waagrechten bleibt die Temperatur eine Zeit lang stehen (Haltepunkt); an einer Solvus knickt sie nur schwach.',
+    note: T`Beim Erstarren wird Kristallisationswärme frei. Erstarrt etwas bei einer festen Temperatur, hält diese Wärme die Temperatur auf: ein Haltepunkt. Erstarrt eine Legierung über einen Bereich, wird die Kurve nur flacher: Knicke an Beginn und Ende.
+Reiner Stoff: ein Haltepunkt. Linse: zwei Knicke. Genau eutektische Zusammensetzung: nur ein Haltepunkt. Neben dem eutektischen Punkt: ein Knick (Primärkristalle), dann ein Haltepunkt (der Rest wird Eutektikum). Flüssig und fest unmischbar: zwei Haltepunkte. Im Randfeld: zwei Knicke und, wenn die Senkrechte die Solvus schneidet, ein schwacher Knick; ein Eutektikum gibt es dort nicht.
+Umgekehrt baut man ein Diagramm aus Abkühlkurven: Die oberen Knicke ergeben die Liquidus, die unteren die Solidus, die Haltepunkte der reinen Stoffe sind die Endpunkte der Linien.`,
+    when: 'Wenn du die Abkühlkurve einer Legierung aus dem Diagramm ablesen oder ein Diagramm aus Abkühlkurven bauen sollst.',
+    examples: [coolingExample('ab-rand-1', 30), coolingExample('ab-rand-1', 10)],
+    errors: [
+      'wk-mis-zd-keine-waerme',
+      'wk-mis-zd-legierung-intervall',
+      'wk-mis-zd-eutektisch-primaer',
+      'wk-mis-zd-eutektikum-hoch',
+      'wk-zd-ak-halt-im-intervall',
+      'wk-zd-ak-primaer-vergessen',
+      'wk-zd-ak-eutektisch-mit-knick',
+      'wk-zd-ak-solvus-vergessen',
+      'wk-zd-ak-solvus-erfunden',
+      'wk-zd-ak-eutektikum-ohne-waagrechte',
+      'wk-zd-ak-waagrechte-uebersehen',
+    ],
+  },
+  {
+    id: 'wk-zd-peritektikum',
+    topic: ZUSTAND,
+    title: 'Peritektikum und intermetallische Phasen',
+    level: 1,
+    figures: ['wk-zd:ab-peritektisch-1'],
+    rules: [],
+    formulas: [T`S + \alpha \to \beta`],
+    memo: 'Auf der peritektischen Waagrechten reagiert die Schmelze mit einer schon vorhandenen festen Phase zu einer neuen. Die Waagrechte liegt zwischen den beiden Schmelztemperaturen, und die Liquidus hat keinen tiefsten Punkt.',
+    note: T`Die neue Phase β wächst als Hülle um die alte Phase α, die sich dabei auflöst: alte Phase als Kern, neue als Hülle. Felder: $S$, $\alpha + S$, $\beta + S$, $\alpha$, $\beta$ und $\alpha + \beta$.
+Zum Vergleich das Eutektikum: Dort zerfällt eine Schmelze bei einer Temperatur in zwei feste Phasen ($S \to \alpha + \beta$), und die Waagrechte liegt unter beiden Schmelztemperaturen.
+Intermetallische Phasen wie $\ce{CuAl2}$ (auch θ-Phase) haben ein eigenes Gitter und eine feste Zusammensetzung und sind fast immer spröde. Scheiden sie sich fein aus einem Mischkristall aus, behindern sie die Versetzungen und machen die Legierung fester.
+Presst man einen Aluminium- und einen Kupferblock warm aneinander, wachsen an der Grenze durch Diffusion Schichten intermetallischer Phasen, umso dicker, je länger und heißer.`,
+    when: 'Wenn eine Waagrechte zwischen den Schmelztemperaturen liegt oder nach intermetallischen Phasen gefragt ist.',
+    examples: [
+      {
+        chemTask: 'Eine Legierung trifft beim Abkühlen die peritektische Waagrechte. Was geschieht dort?',
+        lines: [{ label: 'Schmelze und α-Mischkristalle reagieren', latex: T`S + \alpha \to \beta` }, { label: 'β wächst als Hülle um die α-Kristalle, die Temperatur bleibt so lange stehen (Haltepunkt)' }],
+      },
+      {
+        chemTask: T`Ist $\ce{CuAl2}$ ein Mischkristall oder eine intermetallische Phase?`,
+        lines: [{ label: 'Feste Zusammensetzung mit eigenem Gitter: eine intermetallische Phase' }, { label: 'Deshalb ist sie spröde; fein ausgeschieden macht sie Aluminium fester' }],
+      },
+    ],
+    errors: ['wk-mis-zd-peri-unter', 'wk-mis-zd-eu-peri', 'wk-mis-zd-peri-fest', 'wk-mis-zd-intermetallisch-duktil', 'wk-mis-zd-intermetallisch-beliebig'],
   },
 ]

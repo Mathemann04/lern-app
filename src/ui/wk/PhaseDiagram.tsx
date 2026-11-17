@@ -7,6 +7,7 @@ import {
   LINE_NAMES,
   LINE_NAMES_DATIVE,
   type LineKind,
+  type PhaseSystem,
   type PointState,
   type Pt,
   cAt,
@@ -20,6 +21,7 @@ import {
   stateAt,
   systemName,
   tRange,
+  temperatureStep,
 } from '../../engine/wk/phaseDiagram.ts'
 import { RichText } from '../RichText.tsx'
 
@@ -57,7 +59,15 @@ export function PhaseDiagramView({ figure }: { figure: PhaseFigure }) {
   return (
     <div className="space-y-3" data-testid="phase-figure" data-system={systemId}>
       {figure.systems.length > 1 && <TypePicker systems={figure.systems} current={systemId} onChoose={choose} />}
-      <PhaseSvg d={d} labeled={figure.labeled} point={point} tie={figure.tie || figure.interactive} guides={figure.interactive} label={figure.description} />
+      <PhaseSvg
+        d={d}
+        labeled={figure.labeled}
+        point={point}
+        tie={figure.tie || figure.interactive}
+        guides={figure.interactive}
+        highlight={figure.highlight}
+        label={figure.description}
+      />
       {figure.labeled && <LineLegend d={d} />}
       {figure.interactive && point && <PhaseControls d={d} point={point} onChange={setPoint} />}
     </div>
@@ -106,15 +116,31 @@ function lineStyle(kind: LineKind, labeled: boolean): { stroke?: string; classNa
   return { stroke: 'var(--vec-c)', dash: '5 3' }
 }
 
-// Schritte der Temperaturachse: höchstens neun Striche
-function temperatureTicks(lo: number, hi: number): number[] {
-  const step = [50, 100, 200, 500].find((x) => (hi - lo) / x <= 8) ?? 1000
+// Striche der Temperaturachse: höchstens neun (Abstand aus der Engine, damit Ablesefragen dasselbe Raster nutzen)
+function temperatureTicks(s: PhaseSystem): number[] {
+  const step = temperatureStep(s)
   const ticks: number[] = []
-  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t)
+  for (let t = Math.ceil(s.tMin / step) * step; t <= s.tMax; t += step) ticks.push(t)
   return ticks
 }
 
-function PhaseSvg({ d, labeled, point, tie, guides, label }: { d: Diagram; labeled: boolean; point: Pt | null; tie: boolean; guides: boolean; label: string }) {
+function PhaseSvg({
+  d,
+  labeled,
+  point,
+  tie,
+  guides,
+  highlight,
+  label,
+}: {
+  d: Diagram
+  labeled: boolean
+  point: Pt | null
+  tie: boolean
+  guides: boolean
+  highlight: string | null
+  label: string
+}) {
   const s = d.system
   const clip = useId()
   const px = (c: number) => X0 + (c / 100) * (X1 - X0)
@@ -123,7 +149,9 @@ function PhaseSvg({ d, labeled, point, tie, guides, label }: { d: Diagram; label
   const spots = useMemo(() => (labeled ? labelSpots(d) : {}), [d, labeled])
   const state = point ? stateAt(d, point.c, point.t) : null
   const ends = tie && state?.phases.length === 2 ? state.phases : null
-  const ariaLabel = point ? `${label} Punkt: ${point.c} % ${s.b} bei ${point.t} °C${state ? `, im Feld ${state.field.name}` : ', auf einer Linie'}.` : label
+  // ohne Beschriftung nennt auch die Vorlesehilfe das Feld nicht (sonst verriete sie die Antwort einer Ablesefrage)
+  const where = !labeled ? '' : state ? `, im Feld ${state.field.name}` : ', auf einer Linie'
+  const ariaLabel = point ? `${label} Punkt: ${point.c} % ${s.b} bei ${point.t} °C${where}.` : label
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="mx-auto block h-auto w-full max-w-md" data-field={state?.field.id ?? ''}>
       <defs>
@@ -158,7 +186,7 @@ function PhaseSvg({ d, labeled, point, tie, guides, label }: { d: Diagram; label
         {`Anteil ${s.b} in Gew.-%`}
       </text>
       {/* Temperaturachse */}
-      {temperatureTicks(s.tMin, s.tMax).map((t) => (
+      {temperatureTicks(s).map((t) => (
         <g key={`y${t}`}>
           <line x1={X0 - 5} x2={X0} y1={py(t)} y2={py(t)} stroke="var(--vec-axis)" strokeWidth={1.2} />
           <text x={X0 - 8} y={py(t) + 4} fontSize={11} textAnchor="end" className="fill-zinc-600">
@@ -170,9 +198,19 @@ function PhaseSvg({ d, labeled, point, tie, guides, label }: { d: Diagram; label
         T in °C
       </text>
       {/* Linien */}
-      {d.lines.map((l) => {
-        const style = lineStyle(l.kind, labeled)
-        const common = { stroke: style.stroke, className: style.className, strokeWidth: 2.2, strokeDasharray: style.dash, fill: 'none', 'data-line': l.kind }
+      {/* die hervorgehobene Linie zuletzt, dick in der Farbe des Punkts */}
+      {[...d.lines.filter((l) => l.id !== highlight), ...d.lines.filter((l) => l.id === highlight)].map((l) => {
+        const marked = l.id === highlight
+        const style = marked ? { stroke: 'var(--vec-b)' } : lineStyle(l.kind, labeled)
+        const common = {
+          stroke: style.stroke,
+          className: style.className,
+          strokeWidth: marked ? 4.4 : 2.2,
+          strokeDasharray: style.dash,
+          fill: 'none',
+          'data-line': l.kind,
+          'data-highlight': marked ? 'true' : undefined,
+        }
         if (isCurveLine(l)) {
           const [lo, hi] = tRange(l.curve)
           const pts = sampleCurve(l.curve, hi, lo, 40)

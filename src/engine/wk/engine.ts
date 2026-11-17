@@ -5,10 +5,14 @@ import type { Explanation, Misconception, MisconceptionName, QuestionBank } from
 import { createRng } from '../random/rng.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { GRUPPEN_BANK } from './bank/gruppen.ts'
+import { ZUSTAND_BANK } from './bank/zustand.ts'
 import { GRUPPEN_GENERATORS } from './generators/gruppen.ts'
 import type { WkGenerator } from './generators/shared.ts'
+import { ZUSTAND_GENERATORS } from './generators/zustand.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
 import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
+import { ZUSTAND_MISCONCEPTIONS } from './misconceptions/zustand.ts'
+import { ZUSTAND_WHY } from './misconceptions/zustandWhy.ts'
 
 // Engine der Werkstoffkunde (M5, Themen „wk-…“) für die Oberfläche (ui/courseEngines.ts): die allgemeine Engine für
 // Wissensfragen und Rechnungen (quiz/topicEngine.ts) mit den Rechnungen der Werkstoffkunde. Viel Wissen, wenige
@@ -16,15 +20,20 @@ import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
 // Aufgabennummern wie Chemie und Physik (quiz/numbers.ts).
 
 export const WK_CALC_SHARE = 0.25
+// Ausnahme „Zustandsdiagramme lesen“ (Schritt 2b-1): Dort tragen die Ableseaufgaben aus dem Diagramm das Thema (Kern der
+// Klausuraufgabe), jede zweite neue Aufgabe ist eine davon
+export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdiagramme': 0.5 }
 
 const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
+  'wk-zustandsdiagramme': ZUSTAND_GENERATORS,
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
 
 const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }[] = [
   { bank: GRUPPEN_BANK, misconceptions: GRUPPEN_MISCONCEPTIONS, why: GRUPPEN_WHY },
+  { bank: ZUSTAND_BANK, misconceptions: ZUSTAND_MISCONCEPTIONS, why: ZUSTAND_WHY },
 ]
 
 export const WK_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
@@ -40,7 +49,7 @@ export const wkGenerators = (course: string): readonly WkGenerator[] => GENERATO
 export function wkCourseEngine(course: string, random: () => number = Math.random): QuizCourseEngine {
   const topic = wkTopic(course)
   if (!topic) throw new Error(`Kein Thema ${course} in Werkstoffkunde`)
-  return topicEngine(topic, random, { calcs: WK_CALCS, calcShare: WK_CALC_SHARE })
+  return topicEngine(topic, random, { calcs: WK_CALCS, calcShare: WK_CALC_SHARES[course] ?? WK_CALC_SHARE })
 }
 
 // Beispiel für eine Lernkarte: Rechnung einer Rechenart (kind) mit festem Zufall, wahlweise mit Untertyp (sub)

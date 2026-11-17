@@ -21,6 +21,7 @@ import { PHYS_ERROR_RULES } from './phys/errorRules.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
+import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -65,6 +66,10 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'wk-gruppen': [
     ...GRUPPEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...WK_ERROR_RULES.filter((r) => r.course === 'wk-gruppen').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'wk-zustandsdiagramme': [
+    ...ZUSTAND_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zustandsdiagramme').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(

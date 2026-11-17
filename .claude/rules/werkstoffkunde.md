@@ -96,5 +96,30 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   überdecken das Diagramm ohne Überlappung, Linienenden an besonderen Punkten, Anteile 0 bis 100 % mit Massenbilanz, auf der
   Grenze 100 %, auf Waagrechten kein Zustand; Gefüge unter T_E gleich Hebel darüber; Abkühlkurven je Typ; Eckwerte),
   Bildtests in `wk/figures.test.ts`, Browser-Test in `e2e/werkstoffkunde.spec.ts` (Ordner, Umschalten, Schieberegler).
-- Noch nicht gebaut: Thema „Zustandsdiagramme lesen“ zum Üben (Schritt 2b), Fragearten „Im Bild antippen“ und „Beschriften“
-  und die Abkühlkurve als Bild (2c), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Thema „Zustandsdiagramme lesen“ (`wk-zustandsdiagramme`, Schritt 2b-1, `WK_ZUSTAND` im Katalog): Unterthemen `begriffe`,
+  `typen`, `felder-linien`, `zustand-konode`, `abkuehlkurven` (ab Vertiefung), `peritektikum`; Anteil der Ableseaufgaben 0,5
+  (`WK_CALC_SHARES` in `engine.ts`, sonst `WK_CALC_SHARE`). Wissensfragen `bank/zustand.ts` (Ids `wk-zd-…`, 25 Fragen, Test
+  verlangt bis 2b-2 mindestens 8 je Stufe), Denkfehler `misconceptions/zustand.ts` (`wk-mis-zd-…`, 37) mit `zustandWhy.ts`.
+  Ableseaufgaben `generators/zustand.ts` nur mit erfundenen Systemen (`READING_SYSTEMS`; mit Punkt, Linie oder Konode ohne
+  den unmischbaren Typ): `kurzname` (G), `typ` (G, V mit Schritt `merkmal`, `TYPE_FEATURES`), `feld` (G beschriftet, Punkt
+  über die Achsen: falsche Felder aus `locateWrongs`; V unbeschriftet mit Punkt: `conceptWrongs`), `temperatur` (G, Beginn
+  oder Ende der Erstarrung, `solidification`, `temperatureWrongs`), `linie` (V, Bild-Zusatz `l-<Linie>`, `lineWrongs`; nie
+  „Soliduslinie“ als falsche Antwort bei einer Waagrechten), `konode` (V mit Punkt eine Phase, K erst Feld, dann beide
+  Enden; `tieWrongs`), `abkuehlkurve` (V beschriftet, K ohne Namen; Folge wie „Knick → Haltepunkt“, `coolingText`,
+  falsche aus `coolingWrongs`, Legierungen aus `coolingAlloys`), `deuten` (K: Typ, Feld, dann Konode oder Abkühlkurve).
+  Punkte aus `readingSpots(system, drawn)` (5-%-Raster, über die Achsen 5 % und 6 % der Spanne Abstand zu Linien,
+  eingezeichnet 2,5 % und 3 %); Antworten mindestens einen Strich auseinander (10 % bzw. `temperatureStep`); Antworten mit
+  Feldern als Zeichen, Name in `caption`. Form mit Lage der Legierung (`links`/`rechts`). 29 Ablesefehler `wk-zd-…` in
+  `errorRulesZustand.ts` (in `WK_ERROR_RULES`), je falsch gewähltem Typ (`typeRule`) und Linie ein eigener.
+- Bild „Zustandsdiagramm“ seit 2b-1: Zusatz `l-<Linie>` (dick in `--vec-b`, `data-highlight`); ohne Beschriftung nennt die
+  Vorlesehilfe das Feld des Punkts nicht. `temperatureStep(system)` in `phaseDiagram.ts` (Striche der Temperaturachse, auch
+  für `PhaseDiagram.tsx`). 15 Systeme: je Typ drei erfundene `ab-…-1` bis `-3` und die vier echten.
+- Lernkarten seit 2b-1 zusätzlich `wk-zd-begriffe` (Gültigkeit, Phase, Phasenregel $F = K - P + 1$, Kurznamen),
+  `wk-zd-abkuehlkurve` (Beispiele aus `coolingLines`), `wk-zd-peritektikum` (mit intermetallischen Phasen); alle
+  Denk- und Ablesefehler stehen auf den sechs Karten des Ordners.
+- Tests `wk/zustand.test.ts`: Sammlung, verbotene richtige Antworten, Ableseaufgaben mit unabhängiger Gegenprobe (Punkt im
+  Umriss des Felds, Ende der Konode an der Feldgrenze, Abkühlkurve und Temperaturen durch Abtasten der Senkrechten),
+  Katalogbeispiele je Ablesefehler, gezieltes Üben, Abwechslung (60 Formen unter 200 je Stufe); Browser-Test in
+  `e2e/werkstoffkunde.spec.ts` („Zustandsdiagramme lesen (Schritt 2b-1)“, Aufgaben `1-10000`, `2-10001` usw.).
+- Noch nicht gebaut: Wissensfragen auf 15 je Stufe und Erstarrungsintervall (2b-2), Fragearten „Im Bild antippen“ und
+  „Beschriften“ und die Abkühlkurve als Bild (2c), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

@@ -2148,3 +2148,28 @@ Neue Entscheidungen unten anfügen.
     „falsche“ Listen von Bedingungen gleichwertig zur richtigen (jetzt gilt die Lösung nur, wo $\ln x$ bzw. $\sqrt{x}$ existiert:
     $0 < x \le e$); beim Schneiden trug ein Fehler, der dasselbe ergibt wie „Bedingung vergessen“, einen anderen Namen; Tests
     prüfen jetzt die Bedeutung der Listen und die Wertemenge an Werten der Funktion.
+- 17.11.2026: M5 Schritt 2b-1 (Werkstoffkunde, Spur D: Thema „Zustandsdiagramme lesen“ spielbar mit Ableseaufgaben).
+  Entscheidungen:
+  - **Schritt 2b geteilt** in 2b-1 (Ableseaufgaben aus der Engine, erste 25 Wissensfragen, Thema spielbar) und 2b-2
+    (Wissensfragen auf mindestens 15 je Stufe, Erstarrungsintervall auf Klausurniveau), damit jeder Teil sicher in eine
+    automatische Sitzung passt. Bis dahin prüft der Test mindestens acht Fragen je Stufe.
+  - **Jede zweite Aufgabe eine Ableseaufgabe** (sonst in Werkstoffkunde jede vierte Rechnung): Ablesen am Diagramm ist der Kern
+    der Klausuraufgabe zu Kapitel 5, und die Engine erzeugt dafür beliebig viele verschiedene Aufgaben (`WK_CALC_SHARES`).
+  - **Sieben Arten von Ableseaufgaben:** Kurzname (Grundlagen), Typ erkennen (Grundlagen; Vertiefung mit „Woran erkennst du
+    das?“), Feld ablesen (Grundlagen im beschrifteten Diagramm über die Achsen, Vertiefung im unbeschrifteten mit Punkt),
+    Temperatur von Beginn oder Ende der Erstarrung (Grundlagen), Linie benennen (Vertiefung, Linie dick hervorgehoben), Konode
+    (Vertiefung mit Punkt; Klausurniveau ohne Namen, erst das Feld, dann beide Enden), Abkühlkurve in Worten (Vertiefung mit
+    Namen, Klausurniveau ohne) und „Deuten“ wie auf dem Aufgabenblatt (Klausurniveau: Typ, Feld, dann Konode oder Abkühlkurve).
+  - **Nur erfundene Systeme** in Ableseaufgaben (Regeln §3): Echte Systeme verraten ihren Typ über den Namen, und an ihren
+    vereinfachten Linien abgelesene Werte wären nicht echt. Dafür gibt es je Typ ein drittes erfundenes System (15 statt 10).
+  - **Sicher ablesbar:** Punkte, die man über die Achsen sucht, liegen mindestens 5 % und 6 % der Temperaturspanne von jeder
+    Linie entfernt, eingezeichnete Punkte 2,5 % und 3 %. Antworten zum Auswählen liegen mindestens einen Strich der Achse
+    auseinander (10 % bzw. ein Temperaturstrich, Regeln §6); Werte an gebogenen Linien heißen „etwa“ und sind auf ganze Prozent
+    bzw. 10 °C gerundet. Abkühlkurven nur für Legierungen, deren Knicke und Haltepunkte im Bild weit genug auseinanderliegen,
+    nicht knapp neben besonderen Zusammensetzungen (genau eutektisch schon).
+  - **Antworten als Zeichen** ($S + \alpha$) mit dem Namen in einer Zusatzzeile, wie im beschrifteten Bild; Abkühlkurven als
+    Folge „Knick → Haltepunkt“. „Soliduslinie“ ist bei einer Waagrechten nie eine falsche Antwort (Regeln §4).
+  - **29 Ablesefehler** mit Katalogbeispiel (Katalog in PLAN-M5), je falsch gewähltem Typ und je falsch gewählter Linie ein
+    eigener, damit „Warum ist das falsch?“ genau das Merkmal des gewählten Typs bzw. der gewählten Linie erklärt.
+  - **Vorlesehilfe:** Im unbeschrifteten Diagramm nennt die Beschreibung des Bilds das Feld des Punkts nicht mehr (sie verriet
+    sonst die Antwort).
