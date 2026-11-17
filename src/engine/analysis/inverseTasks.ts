@@ -45,6 +45,7 @@ import { functionErrorRule } from './functionErrorRules.ts'
 import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval, isAll, normalizeSet, ptEq, ptLatex, ptNum, ptRat, ptSc, ptSideLatex, samplesIn, sameSet, setLatex } from './interval.ts'
 import { type ParamName, type Sc, ParamError, isPar, isRat, param, paramEnv, scAdd, scDiv, scExpr, scIsMinusOne, scIsOne, scIsUnit, scIsZero, scLead, scMul, scNeg, scSign } from './param.ts'
 import { paramConsistent, paramOfUnits } from './paramCheck.ts'
+import { edgeSteps } from './edges.ts'
 
 // Baustein „Umkehrfunktion“ der Tätigkeit „Funktionen“ (M13 Schritt 5a-1, docs/PLAN-M13.md): Familien von Funktionen je
 // Stufe, gebaut als Verkettung (chain.ts). Rechenweg wie in der Vorlesung: (Definitionsbereich, Monotonie, Wertemenge,)
@@ -913,7 +914,23 @@ function formulaEverywhere(e: Expr, W: IntervalSet): boolean {
   return true
 }
 
-export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omit<InverseTask, 'ref'> | null {
+// Gemeinsame Vorbereitung für die Umkehrfunktion und die Wertemenge (M13 Schritt 5a-3): Bausteine, Untersuchung, Formeln,
+// Gegenprobe; null, wenn die Funktion nicht passt
+type Prepared = {
+  readonly units: readonly Unit[]
+  readonly given?: Interval
+  readonly givenLatex?: string
+  readonly a: Analysis
+  readonly displays: readonly Expr[]
+  readonly fExpr: Expr
+  readonly fLatex: string
+  readonly inverseY: Frac
+  readonly inverseX: Expr
+  readonly invLatex: string
+  readonly paramName: ParamName | null
+}
+
+function prepareChain(rng: Rng, family: InverseFamily): Prepared | null {
   const built = BUILDERS[family](rng)
   // Bausteine ohne Wirkung (mal 1 plus 0) fallen weg
   const units = built.units.filter((u) => !(u.kind === 'lin' && scIsOne(u.a) && scIsZero(u.b)))
@@ -950,11 +967,35 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     const fx = chainValue(units, x)
     if (!(Math.abs(fx - y) <= 1e-6 * Math.max(1, Math.abs(y)))) return null
   }
+  return { units, ...(given ? { given } : {}), ...(built.givenLatex ? { givenLatex: built.givenLatex } : {}), a, displays, fExpr, fLatex, inverseY, inverseX, invLatex, paramName }
+}
 
+// Definitionsbereich einer Verkettung als Frage (Umkehrfunktion Stufe 4 und 5, Wertemenge in jeder Stufe)
+function domainStep(rng: Rng, units: readonly Unit[], displays: readonly Expr[], a: Analysis): GuidedStep {
+  const D = a.domain
+  const wrongs = distinctFirst(domainWrongs(a, expInDenominator(units), negExponent(units)).map((w) => ({ content: math(`D_f = ${set(w.set)}`), rule: w.rule })))
+  const conds = domainConditions(units, displays)
+  return choiceStep(rng, {
+    id: 'definition',
+    title: 'Definitionsbereich',
+    question: 'Bestimme den Definitionsbereich $D_f$.',
+    correct: math(`D_f = ${set(D)}`),
+    wrongs,
+    hint: 'Schreibe die Bedingungen auf: Argument eines Logarithmus $> 0$, unter einer Wurzel $\\ge 0$, Nenner $\\ne 0$.',
+    explanation: { detailed: `Bedingungen: ${conds}. Zusammen: $D_f = ${set(D)}$.`, short: `$D_f = ${set(D)}$` },
+    established: [`D_f = ${set(D)}`],
+    cards: [FKT_CARD.definition],
+  })
+}
+
+export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omit<InverseTask, 'ref'> | null {
+  const pre = prepareChain(rng, family)
+  if (!pre) return null
+  const { units, given, a, displays, fExpr, fLatex, inverseY, inverseX, invLatex, paramName } = pre
   const D = a.domain
   const W = a.range
   const steps: GuidedStep[] = []
-  const fLine = built.givenLatex ? `f(x) = ${fLatex},\\quad ${built.givenLatex}` : `f(x) = ${fLatex}`
+  const fLine = pre.givenLatex ? `f(x) = ${fLatex},\\quad ${pre.givenLatex}` : `f(x) = ${fLatex}`
   const withDomain = level >= 4 && !given && !isAll(D)
   const withMono = level === 4
   const rangeFirst = level === 3 || level === 4
@@ -962,23 +1003,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
   let established: string[] = []
 
   // Definitionsbereich (Stufe 4 und 5)
-  if (withDomain) {
-    const wrongs = distinctFirst(domainWrongs(a, expInDenominator(units), negExponent(units)).map((w) => ({ content: math(`D_f = ${set(w.set)}`), rule: w.rule })))
-    const conds = domainConditions(units, displays)
-    steps.push(
-      choiceStep(rng, {
-        id: 'definition',
-        title: 'Definitionsbereich',
-        question: 'Bestimme den Definitionsbereich $D_f$.',
-        correct: math(`D_f = ${set(D)}`),
-        wrongs,
-        hint: 'Schreibe die Bedingungen auf: Argument eines Logarithmus $> 0$, unter einer Wurzel $\\ge 0$, Nenner $\\ne 0$.',
-        explanation: { detailed: `Bedingungen: ${conds}. Zusammen: $D_f = ${set(D)}$.`, short: `$D_f = ${set(D)}$` },
-        established: [`D_f = ${set(D)}`],
-        cards: [FKT_CARD.definition],
-      }),
-    )
-  }
+  if (withDomain) steps.push(domainStep(rng, units, displays, a))
   // Monotonie (Stufe 4)
   if (withMono) steps.push(monotonyStep(rng, units, a))
   // Wertemenge vor dem Auflösen (Stufe 3 und 4)
@@ -1074,7 +1099,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
   return {
     family,
     instruction: stageInstruction(level, !!given),
-    ...(built.givenLatex ? { note: `Definitionsbereich: $${built.givenLatex}$.` } : {}),
+    ...(pre.givenLatex ? { note: `Definitionsbereich: $${pre.givenLatex}$.` } : {}),
     steps,
     cards,
     functionLatex: fLine,
@@ -1151,9 +1176,10 @@ function rangeReason(a: Analysis): string {
   return `$f$ ist ${a.pieces.length > 1 ? 'auf jedem Teil ' : ''}streng monoton; ${parts.join('; ')}.`
 }
 
-function rangeStep(rng: Rng, units: readonly Unit[], a: Analysis, inverseY: Frac | null): GuidedStep {
+// extra: weitere falsche Wertemengen (Baustein „Definitionsbereich und Wertemenge“: Verschiebung vergessen), vorn
+function rangeStep(rng: Rng, units: readonly Unit[], a: Analysis, inverseY: Frac | null, extra: readonly SetWrong[] = []): GuidedStep {
   const W = a.range
-  const wrongs = rangeWrongs(W, a.domain).map((w) => ({ content: math(`W_f = ${set(w.set)}`), rule: w.rule }))
+  const wrongs = [...extra, ...rangeWrongs(W, a.domain)].filter((w, i, all) => !sameSet(w.set, W) && all.findIndex((v) => sameSet(v.set, w.set)) === i).map((w) => ({ content: math(`W_f = ${set(w.set)}`), rule: w.rule }))
   let detailed: string
   if (inverseY) {
     // Bedingungen beim Auflösen
@@ -1229,6 +1255,58 @@ function outerMobius(units: readonly Unit[], displays: readonly Expr[]): Frac | 
     else if (u.kind === 'mob') f = { p: scAdd(scMul(u.a, f.p), scMul(u.b, f.r)), q: scAdd(scMul(u.a, f.q), scMul(u.b, f.s)), r: scAdd(scMul(u.c, f.p), scMul(u.d, f.r)), s: scAdd(scMul(u.c, f.q), scMul(u.d, f.s)), t: f.t }
   }
   return f
+}
+
+// ---------------------------------------------------------------- Wertemenge (M13 Schritt 5a-3)
+
+// Aufgaben zur Wertemenge im Baustein „Definitionsbereich und Wertemenge“ (domainTasks.ts): dieselben Familien, aber nur
+// Definitionsbereich (wenn nicht ℝ) und Wertemenge; Stufe 4 mit den Grenzwerten an den Rändern (edges.ts), Stufe 5 über die
+// Umkehrfunktion (erst auflösen, dann: Für welche y geht das?)
+export const RANGE_FAMILIES: Readonly<Record<Level, readonly InverseFamily[]>> = {
+  1: ['root', 'root', 'exp'],
+  2: ['exp', 'exp', 'recip', 'root', 'recipRoot'],
+  3: ['recip', 'mob', 'mob', 'logistic', 'logistic', 'recipRoot', 'recipCube'],
+  4: ['logistic', 'logisticGap', 'logisticGap', 'recipLn', 'recipLn', 'negLn', 'expDecay'],
+  5: ['mobExp', 'mobExp', 'lnMob', 'expRecip', 'sqrtLn', 'lnExp', 'expSqrt', 'lnSqrt'],
+}
+
+export type RangeTask = {
+  readonly family: InverseFamily
+  readonly steps: readonly GuidedStep[]
+  readonly fLatex: string
+  readonly expr: Expr
+  readonly domain: IntervalSet
+  readonly range: IntervalSet
+}
+
+// Wertemenge, wenn die Verschiebung um d am Ende vergessen wird (√(…) + d, e^{…} + d, c/(…) + d)
+function shiftForgotten(units: readonly Unit[], given?: Interval): SetWrong[] {
+  const last = units.at(-1)
+  if (!last || last.kind !== 'lin' || scIsZero(last.b) || units.length < 2) return []
+  const rest = scIsOne(last.a) ? units.slice(0, -1) : [...units.slice(0, -1), lin(last.a, ZERO)]
+  const b = analyze(rest, given)
+  return b ? [{ set: b.range, rule: 'fkt-range-shift' }] : []
+}
+
+export function buildRangeTask(rng: Rng, level: Level, family: InverseFamily): RangeTask | null {
+  const pre = prepareChain(rng, family)
+  if (!pre || pre.given || pre.paramName) return null
+  const { units, a, displays, fLatex, inverseY } = pre
+  if (isAll(a.range)) return null
+  const steps: GuidedStep[] = []
+  if (!isAll(a.domain)) steps.push(domainStep(rng, units, displays, a))
+  if (level === 4) {
+    const edges = edgeSteps(rng, units, a)
+    if (!edges) return null
+    steps.push(...edges.steps)
+  }
+  if (level === 5) {
+    const solve = solveSteps(rng, units, displays, samplesIn(a.range, 4), true, [`y = ${fLatex}`])
+    steps.push(...solve.steps, rangeStep(rng, units, a, inverseY, shiftForgotten(units)))
+  } else {
+    steps.push(rangeStep(rng, units, a, null, shiftForgotten(units)))
+  }
+  return { family, steps, fLatex, expr: pre.fExpr, domain: a.domain, range: a.range }
 }
 
 // ---------------------------------------------------------------- Einstieg

@@ -33,7 +33,8 @@ export type CourseEngine = {
   // Beispiel als Text mit Formeln (Physik, M10: Situation und Aufgabe); hat Vorrang vor beiden
   exampleText?(ref: TaskRef): string
   // Physik (M10 Schritt 1a-3): Gibt es die Aufgabe im freien Modus (Bildschirm des freien Modus mit prepareFree)? Sonst geht
-  // sie auch im freien Modus wie in Chemie im geführten Bildschirm
+  // sie auch im freien Modus wie in Chemie im geführten Bildschirm. Mathe (M13 Schritt 5a-3): ohne Angabe gibt es jede
+  // Aufgabe frei; „Funktionen“ sagt nein bei Definitionsbereich und Wertemenge
   hasFreeTask?(ref: TaskRef): boolean
 }
 
@@ -129,6 +130,8 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.functionForm,
       nextSeed: (level, _shown, parts) => engine.nextFunctionSeed(level, parts),
       exampleLatex: engine.functionExampleLatex,
+      // Definitionsbereich und Wertemenge (M13 Schritt 5a-3) gehen im freien Modus geführt
+      hasFreeTask: engine.hasFunctionFreeTask,
     }
   },
   // Lagerkräfte (M11 Schritt 1a): eigene Engine (engine/mech/)
