@@ -2092,3 +2092,36 @@ Neue Entscheidungen unten anfügen.
     Erklärungen und Eintippen): „$D_{f^{-1}} = \mathbb{R}$, aus der Formel bestimmt“ als falsche Antwort nur noch, wenn die Formel
     der Umkehrfunktion wirklich überall definiert ist (vorher fehlte sie manchmal an einer Stelle, die das grobe Raster
     übersprang; betraf auch ältere Familien).
+- 17.11.2026: M11 Schritt 2c-1 (Freischneiden Stufe 4: zwei Teile mit Gelenk, Spur C). Entscheidungen:
+  - **Schritt 2c geteilt:** 2c-1 Stufe 4 geführt, 2c-2 Stufe 5 (drei Teile, Walzen aufeinander, Leiter mit Seil), 2c-3 der
+    freie Modus „Pfeile setzen“ an mehreren Teilen. Alles zusammen wäre für eine Sitzung zu groß gewesen. Bis 2c-3 steht in
+    Stufe 4 im Katalog `free: false`: „Frei“ geht dort geführt weiter.
+  - **Drei Schritte wie im Skript:** erst das Freikörperbild des ganzen Tragwerks (das Gelenk bleibt zu; der Fehler
+    „Gelenkkräfte eingezeichnet“ ist immer unter den falschen Bildern), dann „Im Gelenk trennen“ (am einen Teil sind die
+    Gelenkkräfte gegeben, gesucht die am anderen), dann das Bild der getrennten Teile. Die Erklärung des ersten Schritts zählt
+    vier Unbekannte gegen drei Gleichungen: Darum trennt man im Gelenk.
+  - **Namen:** Gelenk $G$, Gelenkkräfte $F_{Gx}$, $F_{Gy}$ (docs/MECHANIK.md), an beiden Teilen gleich benannt. Weil $G$ das
+    Gelenk ist, gibt es in Stufe 4 kein Gewicht $G$ und kein Seil über eine Rolle (dessen Gewicht heißt $G$).
+  - **Richtung der Gelenkkräfte:** An einem Teil zeigen sie in positive Achsrichtung, am anderen entgegengesetzt; welcher Teil,
+    wählt der Zufall je Aufgabe, und dieselbe Wahl gilt im zweiten und dritten Schritt und am Ergebnis. Die andere, ebenso
+    richtige Wahl kommt nie als falsche Antwort vor (ein Test prüft das).
+  - **Gestalten:** Gelenkträger (mit Einspannung; auf drei Lagern; ein Teil im Festlager, der im Gelenk am anderen hängt),
+    Dreigelenkrahmen und -bogen auf zwei Festlagern, eingespannter Mast mit angehängtem Balken oder schrägem Stab. Statisch
+    bestimmt geprüft mit sechs Gleichungen; „beinahe beweglich“ heißt ein Maß unter 0,005 (die Determinante nach Normieren;
+    Gelenkträger auf senkrechten Lagern liegen bauartbedingt bei 0,01 bis 0,06, die anderen über 0,05, ein bewegliches
+    Tragwerk bei 0).
+  - **Bausteine:** Jede Aufgabe der Stufe 4 hat „Gelenke und mehrere Teile“, dazu die Bausteine ihrer besonderen Lager
+    (Einspannung, Pendelstütze und schräges Loslager: Lager; Seil und Feder; glatte Flächen); Fest- und einfaches Loslager
+    zählen wie bisher nicht. Mit Einspannung sind es manchmal drei Bausteine (etwa Einspannung und Seil). Neue Gruppe „Mehrere
+    Teile“ (für 2d und später auch die Lagerkräfte mit Gelenk).
+  - **Bilder:** Das Gelenk ist ein kleiner Kreis über den Stäben. Im Bild der getrennten Teile ist der rechte Teil so weit
+    verschoben, dass zwei waagrechte Gelenkkräfte in der Lücke Platz haben (mindestens 90 Bildpunkte, berechnet mit demselben
+    Maßstab wie das Bild, `figureScale`); ihre Namen stehen neben dem Pfeil statt dahinter, auf einem schrägen Stab auf der
+    anderen Seite. Antworten mit zwei Teilen dürfen größer sein (bis 200 statt 150 Bildpunkte hoch), Lasten halten mehr
+    Abstand (Gelenk 1,5 m, Einspannung 1,5 m, Festlager 1,25 m, sonst 1 m), schräge Kräfte nur auf Stäben ab 3,5 m.
+  - **Stufen 1 und 2:** Schräge Kräfte halten jetzt auch dort 1,5 m Abstand zu anderen Lasten (vorher kreuzten sich die Pfeile
+    manchmal). Betroffen waren etwa 6 % der Nummern in Stufe 1 und 17 % in Stufe 2; nur sie zeigen jetzt eine andere Aufgabe.
+  - **Nach der unabhängigen Prüfung** (ohne Befund in der Mechanik, 2400 Aufgaben nachgerechnet): Der Satz „Sie heißen gleich,
+    weil es dieselben Kräfte sind“ heißt jetzt „weil sie zu derselben Wechselwirkung gehören: gleicher Betrag, entgegengesetzte
+    Richtung“ (er widersprach sonst dem „gegengleich“); zwei Browser-Prüfungen, die nicht scheitern konnten, prüfen jetzt den
+    Text der Rückmeldung und die Zahl der Pfeile.

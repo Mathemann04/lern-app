@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), als Nächstes Schritt 2c (Freischneiden Stufen 4 und 5: Gelenke
-und mehrere Teile).
+1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), als Nächstes Schritt 2c-2 (Freischneiden
+Stufe 5: drei Teile, Walzen aufeinander, Leiter mit Seil).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -225,7 +225,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2a, 45 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2c-1, 49 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -252,6 +252,9 @@ je Schritt.
   falschen Teil), `tm-frei-seil-druck`, `tm-frei-eigene` (Kraft, die das Teil selbst ausübt), `tm-frei-vergessen`,
   `tm-frei-einspannung` (ohne Moment), `tm-frei-moment` (Moment an einem drehbaren Lager), `tm-frei-lager-bleibt` (Lager nicht
   entfernt), `tm-frei-rolle` (Seilkraft über die Rolle senkrecht), `tm-frei-wertigkeit` (Wertigkeit falsch gezählt).
+- Freischneiden Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `tm-frei-innen` (Gelenkkräfte am ganzen Tragwerk eingezeichnet),
+  `tm-frei-gleich` (Gelenkkräfte an beiden Teilen gleich gerichtet), `tm-frei-gelenk-moment` (Moment im Gelenk),
+  `tm-frei-ein-teil` (Gelenkkräfte nur an einem Teil).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -400,8 +403,27 @@ dunkel), Pull Request.
      Rolle senkrecht; leere Anschlüsse heißen „Bisher richtig, in $B$ fehlt noch etwas“ (zählt nicht als Fehler), Gruppen mit
      Fehler rot umrandet. Andersherum angenommene Lagerkräfte gelten und bekommen einen Satz dazu. Lösungsweg je Anschluss
      mit dem Ausschnitt, am Ende das Freikörperbild mit „Lager lösen“. Keine neuen Fehler und Karten.
-   - **2c:** Stufen 4 und 5 mit dem Baustein „Gelenke und mehrere Teile“ (zwei und drei Teile, gegengleiche Zwischenkräfte,
-     ganzes System gegen getrennte Teile, Walzen aufeinander, Leiter mit Seil).
+   - **2c** ist geteilt (Entscheidung 17.11.2026): Stufen 4 und 5 mit dem Baustein „Gelenke und mehrere Teile“.
+   - **2c-1:** Stufe 4 geführt: zwei Teile mit Gelenk, ganzes System gegen getrennte Teile, gegengleiche Zwischenkräfte.
+     **Gebaut (17.11.2026):** Baustein „Gelenke und mehrere Teile“ (`gelenke`, Code 63, eigene Gruppe „Mehrere Teile“, nur ab
+     Stufe 4). Sechs Gestalten: Gelenkträger mit Einspannung, Gelenkträger auf drei Lagern, Teil im Festlager, das im Gelenk
+     am anderen hängt, Dreigelenkrahmen (Winkel, schräger Stab oder Festlager auf einem Absatz), Dreigelenkbogen aus zwei
+     schrägen Stäben, eingespannter Mast mit angehängtem Balken oder schrägem Stab; besondere Lager aus den anderen Bausteinen
+     (Einspannung, Pendelstütze, schräges Loslager, Seil, Feder, glatte Auflage oder Fläche), gespiegelt, je Teil mindestens
+     eine Last, keine Last am Gelenk. Immer statisch bestimmt (sechs Gleichungen, eigene Rechnung, nicht beinahe beweglich),
+     Seil zieht, glatte Fläche drückt. Drei Schritte: „Ganzes Tragwerk“ (Freikörperbild des Ganzen mit geschlossenem Gelenk
+     unter vier, immer mit dem Fehler „Gelenkkräfte eingezeichnet“), „Im Gelenk trennen“ (Bild mit den Gelenkkräften am einen
+     Teil, gesucht die am anderen: gegengleich, kein Moment; Antworten als Ausschnitte), „Getrennte Teile“ (beide Teile
+     nebeneinander mit Lücke, je Teil seine Lager und Lasten, im Gelenk $F_{Gx}$, $F_{Gy}$ gegengleich). An welchem Teil die
+     Gelenkkräfte in positive Achsrichtung zeigen, wählt der Zufall; die andere Wahl ist nie eine falsche Antwort. Am Ergebnis
+     das Bild der getrennten Teile mit „Lager lösen“. Vier neue Fehler, Lernkarte „Gelenke: im Gelenk trennen“. Bilder: Gelenk
+     als Kreis, Antworten mit zwei Teilen größer (bis 200 px hoch), Namen waagrechter Gelenkkräfte neben dem Pfeil. Frei noch
+     nicht (Knopf „Frei“ geht geführt weiter). Nebenbei: Schräge Kräfte halten jetzt auch in den Stufen 1 und 2 1,5 m Abstand
+     zu anderen Lasten (vorher kreuzten sich die Pfeile manchmal).
+   - **2c-2:** Stufe 5: drei Teile (zwei Gelenke), Walzen aufeinander, Leiter mit Seil (Stehleiter), Streckenlast über dem
+     Gelenk geteilt.
+   - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5): je Teil die Gelenkkräfte setzen,
+     Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk und Kräfte nur an einem Teil.
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
@@ -444,8 +466,11 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
   zeigt sie sofort (seit Schritt 2b-2, Kacheln mindestens 56 px hoch); Ziehen mit dem Finger nur als Zusatz, bisher nicht
   nötig.
 - **Pfeile antippen** (seit Schritt 2b-1): Namen stehen manchmal auf einem anderen Pfeil; darum liegen die Flächen der Pfeile
-  über denen der Namen, und dieselben Antworten gibt es als Knöpfe. In Stufe 2 kann sich eine schräge Kraft noch mit einer
-  Nachbarlast kreuzen (Stufe 3 hält 1,5 m Abstand); das wird mit Schritt 2c behoben.
+  über denen der Namen, und dieselben Antworten gibt es als Knöpfe. Schräge Kräfte halten seit Schritt 2c-1 in allen Stufen
+  1,5 m Abstand zu anderen Lasten (vorher kreuzten sie sich in den Stufen 1 und 2 manchmal).
+- **Zwei Teile in einem Bild** (seit Schritt 2c-1) sind klein, weil eine Lücke dazwischen liegt. Darum Lasten weiter weg von
+  Gelenk und Lagern als in den Stufen 1 bis 3 und Antworten mit zwei Teilen größer; an einer Einspannung unten am Mast drängen
+  sich die Namen trotzdem etwas.
 - **Räumliche Bilder** sind schwer zu lesen. Darum feste Schrägansicht, achsparallele Teile, Achsenkreuz immer dabei;
   drehbar wie die Vektorbilder aus M7 erst, wenn Zeit bleibt.
 - **Ohne Altklausur ist das Klausurniveau geschätzt** (nach den Blättern). Kommt eine Altklausur, wird der
