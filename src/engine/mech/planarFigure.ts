@@ -33,8 +33,17 @@ export type PlanarLoad =
 
 // Lagerkraft im Freikörperbild: x, y (positive Achsrichtung), m (gegen den Uhrzeigersinn), push (zeigt auf den Punkt zu,
 // Loslager), pull (zeigt vom Punkt weg, Pendelstütze und Seil); theta: Richtung der Kraft; cw: Moment im Uhrzeigersinn
-// (selbst gesetzte Pfeile, Schritt 2b-2)
-export type PlanarReaction = { readonly at: Pt; readonly kind: 'x' | 'y' | 'm' | 'push' | 'pull'; readonly theta: number; readonly label: string; readonly angle: FigAngle | null; readonly cw?: boolean }
+// (selbst gesetzte Pfeile, Schritt 2b-2); beside: Name neben der Mitte des Pfeils statt hinter seinem freien Ende (Gelenkkräfte
+// zwischen getrennten Teilen, Schritt 2c-1: Dort stehen zwei waagrechte Pfeile in der Lücke zwischen den Teilen)
+export type PlanarReaction = {
+  readonly at: Pt
+  readonly kind: 'x' | 'y' | 'm' | 'push' | 'pull'
+  readonly theta: number
+  readonly label: string
+  readonly angle: FigAngle | null
+  readonly cw?: boolean
+  readonly beside?: boolean
+}
 
 export type PlanarFigure = {
   readonly kind: 'planar'
@@ -62,7 +71,16 @@ export type PlanarFigure = {
   readonly ghosts?: readonly PlanarSupport[]
   readonly ghostLoads?: readonly PlanarLoad[]
   readonly reserve?: readonly PlanarReaction[]
+  // Gelenke zwischen zwei Teilen (Schritt 2c-1): kleiner Kreis über den Stäben, wie der Bolzen eines Festlagers
+  readonly hinges?: readonly Pt[]
+  // Bild als Antwort, das größer sein darf als andere (Schritt 2c-1: Tragwerke aus zwei Teilen, auch getrennt nebeneinander);
+  // sonst wären die Namen an den kleinen Teilen zu gedrängt
+  readonly large?: boolean
 }
+
+// Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit und 150 px hoch, je Meter höchstens
+// 70 px. Hier, damit die Engine die Lücke zwischen getrennten Teilen in Metern so wählen kann, dass sie im Bild breit genug ist
+export const figureScale = (spanX: number, spanY: number) => Math.min(250 / Math.max(1, spanX), spanY > 0.01 ? 150 / spanY : Infinity, 70)
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
 

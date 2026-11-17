@@ -630,7 +630,8 @@ const lagerLevels: LevelPreview[] = [
 ]
 
 // Freischneiden (M11 Schritt 2a): Stufen 1 und 2 geführt mit Bildern als Antworten; Stufe 3 mit „Welcher Pfeil ist falsch?“
-// und dem freien Modus „Pfeile setzen“ kommt mit Schritt 2b, die Stufen 4 und 5 (Gelenke, mehrere Teile) mit Schritt 2c
+// und dem freien Modus „Pfeile setzen“ seit Schritt 2b; Stufe 4 (zwei Teile mit Gelenk) seit Schritt 2c-1, frei noch nicht
+// (kommt mit Schritt 2c-3); Stufe 5 mit Schritt 2c-2
 const freiLevels: LevelPreview[] = [
   {
     level: 1,
@@ -653,7 +654,15 @@ const freiLevels: LevelPreview[] = [
     title: 'Kombiniert – Seil über Rolle, glatte Berührung, Gewicht und schräges Lager zusammen: Welcher Pfeil im Freikörperbild ist falsch? Dann richtig freischneiden',
     examples: [String.raw`F_{Ax},\ F_{Ay},\ F_B,\ G`, String.raw`F_A,\ S,\ F_C`],
   },
-  { level: 4, available: false, name: 'Klausur', title: 'Klausur – zwei Teile mit Gelenk, gegengleiche Kräfte im Gelenk (kommt noch)', examples: [] },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – zwei Teile mit Gelenk: Freikörperbild des ganzen Tragwerks, gegengleiche Kräfte im Gelenk, die getrennten Teile',
+    examples: [String.raw`F_{Gx},\ F_{Gy}\ \text{gegengleich}`, String.raw`\text{ganz: } F_{Ax},\ F_{Ay},\ F_{Bx},\ F_{By}`],
+    // Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
+    free: false,
+  },
   { level: 5, available: false, name: 'Profi', title: 'Profi – drei Teile, Walzen aufeinander, Leiter mit Seil (kommt noch)', examples: [] },
 ]
 
@@ -1725,7 +1734,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_FREI,
             title: 'Freischneiden',
-            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
             icon: 'freebody',
             tone: 'orange',
             cards: 'mechanik',

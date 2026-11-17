@@ -18,7 +18,7 @@ export const FREI_BLOCK_IDS = ['lagerarten', 'seilefedern', 'kontakt'] as const
 export type FreiBlock = (typeof FREI_BLOCK_IDS)[number]
 export const isFreiBlock = (id: string): id is FreiBlock => (FREI_BLOCK_IDS as readonly string[]).includes(id)
 
-type CaseKind = 'fest' | 'los' | 'losschraeg' | 'einspannung' | 'pendel' | 'seil' | 'feder' | 'rolle' | 'auflage' | 'schraeg' | 'wand' | 'kante'
+export type CaseKind = 'fest' | 'los' | 'losschraeg' | 'einspannung' | 'pendel' | 'seil' | 'feder' | 'rolle' | 'auflage' | 'schraeg' | 'wand' | 'kante'
 
 const CASES: Readonly<Record<FreiBlock, readonly CaseKind[]>> = {
   lagerarten: ['fest', 'los', 'losschraeg', 'einspannung', 'pendel'],
@@ -60,18 +60,18 @@ export type FreiScene = {
 export const allOf = (scene: FreiScene): readonly Joint[] => (scene.rope ? [...scene.joints, scene.rope] : scene.joints)
 
 const T = String.raw
-const P = (x: number, y: number): Pt => ({ x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 })
-const add = (p: Pt, theta: number, len: number): Pt => {
+export const P = (x: number, y: number): Pt => ({ x: Math.round(x * 1e6) / 1e6, y: Math.round(y * 1e6) / 1e6 })
+export const add = (p: Pt, theta: number, len: number): Pt => {
   const u = unit(theta)
   return P(p.x + u.x * len, p.y + u.y * len)
 }
 
-function jointOf(kind: JointKind, at: Pt, dir: Direction, into: number, inner: boolean, extra: Partial<Joint> = {}): Joint {
+export function jointOf(kind: JointKind, at: Pt, dir: Direction, into: number, inner: boolean, extra: Partial<Joint> = {}): Joint {
   return { kind, name: '', at, dir, tilt: 0, into, inner, ...extra }
 }
 
 // schräge Richtung: Winkel zur Waagrechten (h) oder Senkrechten (v), sx/sy die Vorzeichen der Anteile
-function slanted(rng: Rng, sx: 1 | -1, sy: 1 | -1): { dir: Direction; tag: string } {
+export function slanted(rng: Rng, sx: 1 | -1, sy: 1 | -1): { dir: Direction; tag: string } {
   const ref = rng.chance(0.5) ? 'h' : 'v'
   const deg = rng.pick([30, 45, 60])
   return { dir: angledDir(ref, deg, sx, sy), tag: `${ref}${deg}${sx > 0 ? 'r' : 'l'}` }
@@ -79,14 +79,14 @@ function slanted(rng: Rng, sx: 1 | -1, sy: 1 | -1): { dir: Direction; tag: strin
 
 // Pendelstütze bzw. Feder nach unten, Seil bzw. Feder nach oben: senkrecht oder schräg
 // (nach oben immer nach außen: über dem Teil stehen die Lasten)
-function strut(rng: Rng, sy: 1 | -1, outward: 1 | -1, vertical: number): { dir: Direction; tag: string } {
+export function strut(rng: Rng, sy: 1 | -1, outward: 1 | -1, vertical: number): { dir: Direction; tag: string } {
   if (rng.chance(vertical)) return { dir: axisDir(sy > 0 ? 90 : 270), tag: sy > 0 ? 'auf' : 'ab' }
   const s = slanted(rng, sy > 0 || rng.chance(0.6) ? outward : outward > 0 ? -1 : 1, sy)
   return { dir: s.dir, tag: `${sy > 0 ? 'auf' : 'ab'}${s.tag}` }
 }
 
 // Der besondere Anschluss am Punkt at (ins Teil hinein: into)
-function specialJoint(rng: Rng, kind: CaseKind, at: Pt, into: number, inner: boolean, outward: 1 | -1): { joint: Joint; tag: string } {
+export function specialJoint(rng: Rng, kind: CaseKind, at: Pt, into: number, inner: boolean, outward: 1 | -1): { joint: Joint; tag: string } {
   switch (kind) {
     case 'fest':
       return { joint: jointOf('fest', at, axisDir(90), into, inner), tag: 'fest' }
@@ -341,7 +341,7 @@ function buildLoads(rng: Rng, geo: Geo, count: number, extras: LoadExtras = {}):
 
 // Namen: eine Kraft F, mehrere F_1, F_2, … von links nach rechts (bei gleichem x von unten nach oben); mehrere Momente
 // ebenso M_1, M_2 (nach dem Spiegeln)
-function nameLoads(loads: readonly PLoad[]): PLoad[] {
+export function nameLoads(loads: readonly PLoad[]): PLoad[] {
   const byPlace = (p: PLoad, q: PLoad) => (p.kind !== 'line' && q.kind !== 'line' ? p.at.x - q.at.x || p.at.y - q.at.y : 0)
   const forces = loads.filter((l) => l.kind === 'force' && l.name === 'F').sort(byPlace)
   const moments = loads.filter((l) => l.kind === 'moment').sort(byPlace)
@@ -354,8 +354,8 @@ function nameLoads(loads: readonly PLoad[]): PLoad[] {
 
 // ---------------------------------------------------------------- Spiegeln und Namen
 
-const mirrorTheta = (t: number) => (((180 - t) % 360) + 360) % 360
-const mirrorDir = (d: Direction): Direction => ({ theta: mirrorTheta(d.theta), given: d.given })
+export const mirrorTheta = (t: number) => (((180 - t) % 360) + 360) % 360
+export const mirrorDir = (d: Direction): Direction => ({ theta: mirrorTheta(d.theta), given: d.given })
 
 function mirrorGeo(geo: Geo, built: Built): { geo: Geo; built: Built } {
   const xs = geo.members.flatMap(([a, b]) => [a.x, b.x])
@@ -383,6 +383,21 @@ function mirrorGeo(geo: Geo, built: Built): { geo: Geo; built: Built } {
 
 // ---------------------------------------------------------------- Szene
 
+// Liegt eine schräge Kraft näher als 1,5 m an einer anderen Last auf derselben Höhe? Ihr Pfeil reicht seitlich über die
+// Nachbarn und kreuzte sie im Bild (Stufe 3 hält den Abstand schon beim Setzen, `wide`)
+export function crowded(loads: readonly PLoad[]): boolean {
+  return loads.some(
+    (l) =>
+      l.kind === 'force' &&
+      l.dir.given !== null &&
+      loads.some((o) => {
+        if (o === l || o.kind === 'rope') return false
+        if (o.kind === 'line') return Math.abs(o.y - l.at.y) < 1e-9 && o.x1 < l.at.x + 1.5 - 1e-9 && o.x2 > l.at.x - 1.5 + 1e-9
+        return Math.abs(o.at.y - l.at.y) < 1e-9 && Math.abs(o.at.x - l.at.x) < 1.5 - 1e-9
+      }),
+  )
+}
+
 export function makeScene(rng: Rng, block: FreiBlock, level: number): FreiScene | null {
   const kind = rng.pick(CASES[block])
   const geo0 = geometry(rng, kind, level)
@@ -390,6 +405,8 @@ export function makeScene(rng: Rng, block: FreiBlock, level: number): FreiScene 
   for (let tries = 0; tries < 25; tries++) {
     const built0 = buildLoads(rng, geo0, count)
     if (!built0) continue
+    // seit Schritt 2c-1 auch in den Stufen 1 und 2 (nur diese Nummern bekommen eine andere Aufgabe)
+    if (crowded(built0.loads)) continue
     const flip = rng.chance(0.5)
     const { geo, built } = flip ? mirrorGeo(geo0, built0) : { geo: geo0, built: built0 }
     // Namen von links nach rechts (bei gleichem x von unten nach oben)
@@ -410,7 +427,7 @@ export function makeScene(rng: Rng, block: FreiBlock, level: number): FreiScene 
 // ---------------------------------------------------------------- Stufe 3 (Schritt 2b-1): Anschlüsse kombiniert
 
 // Baustein eines Anschlusses, wenn er ein besonderer ist (ein Festlager als Partner zählt nicht)
-const BLOCK_OF: Readonly<Record<CaseKind, FreiBlock>> = {
+export const BLOCK_OF: Readonly<Record<CaseKind, FreiBlock>> = {
   fest: 'lagerarten',
   los: 'lagerarten',
   losschraeg: 'lagerarten',
@@ -526,7 +543,7 @@ const PLANS3: Readonly<Record<FreiBlock, readonly Plan3[]>> = {
   ],
 }
 
-function weighted<X extends { readonly weight: number }>(rng: Rng, xs: readonly X[]): X {
+export function weighted<X extends { readonly weight: number }>(rng: Rng, xs: readonly X[]): X {
   let r = rng.next() * xs.reduce((s, x) => s + x.weight, 0)
   for (const x of xs) {
     r -= x.weight
@@ -680,7 +697,7 @@ export function detailFigure(j: Joint, arrows: readonly FArrow[], keep: boolean)
 // ---------------------------------------------------------------- Texte
 
 // Art des Anschlusses aus ihm selbst (Fläche, Neigung), wie die Fälle der Bausteine
-function caseOf(j: Joint): CaseKind {
+export function caseOf(j: Joint): CaseKind {
   if (j.kind === 'los') return j.tilt > 0 ? 'losschraeg' : 'los'
   if (j.kind === 'kontakt') return j.surface === 'slope' ? 'schraeg' : j.surface === 'wall' ? 'wand' : 'auflage'
   return j.kind
@@ -803,13 +820,13 @@ export function describe(arrows: readonly FArrow[], keep: boolean): string {
 
 // ---------------------------------------------------------------- Schritte
 
-const choice = (id: string, content: string, correct: boolean, figure: PlanarFigure, rule?: string): Choice =>
+export const choice = (id: string, content: string, correct: boolean, figure: PlanarFigure, rule?: string): Choice =>
   rule ? { id, content, correct, statics: figure, errorRuleId: rule, whyWrong: mechErrorRule(rule).why } : { id, content, correct, statics: figure }
 
-type Cand = { readonly content: string; readonly figure: PlanarFigure; readonly rule: string; readonly key: string }
+export type Cand = { readonly content: string; readonly figure: PlanarFigure; readonly rule: string; readonly key: string }
 
 // drei falsche Bilder: erst verschiedene Fehler (first zuerst), dann die übrigen
-function pickWrongs(rng: Rng, cands: readonly Cand[], first: readonly Cand[] = []): Cand[] {
+export function pickWrongs(rng: Rng, cands: readonly Cand[], first: readonly Cand[] = []): Cand[] {
   const out: Cand[] = []
   const rules = new Set<string>()
   const keys = new Set<string>()

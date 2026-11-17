@@ -429,6 +429,43 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'In Seilrichtung, zur Rolle hin.',
     },
   },
+  // ---------------------------------------------------------------- Freischneiden Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk
+  {
+    id: 'tm-frei-innen',
+    name: 'Gelenkkräfte am ganzen Tragwerk eingezeichnet',
+    wrongFormula: T`\text{ganzes Tragwerk: } F_{Gx},\ F_{Gy}\ \text{in } G`,
+    why: {
+      detailed: T`Am ganzen Tragwerk ist das Gelenk **innen**: Seine Kräfte wirken zwischen den beiden Teilen, auf jeden Teil eine, gegengleich. Am Ganzen heben sie sich auf, darum stehen sie nicht in seinem Freikörperbild. Dort stehen nur die Lagerkräfte und die Lasten; die Gelenkkräfte erscheinen erst, wenn du im Gelenk trennst.`,
+      short: 'Innere Kräfte gehören nicht ins Bild des Ganzen.',
+    },
+  },
+  {
+    id: 'tm-frei-gleich',
+    name: 'Gelenkkräfte an beiden Teilen gleich gerichtet',
+    wrongFormula: T`F_{Gx}\ \text{an beiden Teilen nach rechts}`,
+    why: {
+      detailed: T`Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet, für $F_{Gx}$ und für $F_{Gy}$. Darum heißen sie an beiden Teilen gleich. Gleich gerichtet höben sie sich am ganzen Tragwerk nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
+      short: 'Am anderen Teil gegengleich.',
+    },
+  },
+  {
+    id: 'tm-frei-gelenk-moment',
+    name: 'Moment im Gelenk angesetzt',
+    wrongFormula: T`\text{Gelenk } G\colon\ F_{Gx},\ F_{Gy},\ M_G`,
+    why: {
+      detailed: T`Ein Gelenk lässt die beiden Teile gegeneinander **drehen**: Es überträgt zwei Kräfte, aber **kein Moment** (Wertigkeit 2, wie ein Festlager). Ein Moment überträgt erst eine starre Verbindung, etwa eine Ecke, an der die Teile fest verbunden sind.`,
+      short: 'Ein Gelenk überträgt kein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-ein-teil',
+    name: 'Gelenkkräfte nur an einem Teil eingezeichnet',
+    wrongFormula: T`F_{Gx},\ F_{Gy}\ \text{nur am linken Teil}`,
+    why: {
+      detailed: T`Schneidest du im Gelenk, entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Gelenkkräfte, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er im Gelenk gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
+      short: 'An beiden Teilen, gegengleich.',
+    },
+  },
 ]
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))
