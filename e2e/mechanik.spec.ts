@@ -247,7 +247,10 @@ for (const seed of [2, 6, 13])
       if (await correctFeedback(page).isVisible()) break
       if (!explained) {
         await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
-        await expect(page.getByText(/Gelenk|Lager|Kraft|Moment|Seil|Fläche|Last/).first()).toBeVisible()
+        // der Text steht im Kasten der Rückmeldung (nicht nur in der Aufgabe, die immer von Gelenk und Lagern spricht)
+        const box = page.locator('div').filter({ has: wrongFeedback(page) }).last()
+        await expect(box).toContainText(/Gelenk|Lager|Kraft|Moment|Seil|Fläche|Last/)
+        await expect(box.getByRole('button', { name: 'Warum ist das falsch?' })).toHaveCount(0)
         explained = true
       }
     }
@@ -267,8 +270,8 @@ for (const seed of [2, 6, 13])
     await solveWholeTask(page)
     const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
     await expect(result).toHaveAttribute('data-release', 'done')
-    // vier Gelenkkräfte: an jedem Teil zwei
-    await expect(result.locator('[data-reaction]').first()).toBeVisible()
+    // vier Lagergrößen und vier Gelenkkräfte (an jedem Teil zwei)
+    await expect(result.locator('[data-reaction]')).toHaveCount(8)
     await page.getByTestId('release-play').click()
     await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
     await expect(page.getByText('Gelenke: im Gelenk trennen')).toBeVisible()

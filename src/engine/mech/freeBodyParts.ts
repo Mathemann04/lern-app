@@ -762,7 +762,7 @@ function hingeStep(rng: Rng, scene: PartsScene): GuidedStep {
     choices,
     hint: 'Wechselwirkung: Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere auf ihn zurück aus. Und ein Gelenk lässt die Teile gegeneinander drehen.',
     explanation: {
-      detailed: `Das Gelenk überträgt zwei Kräfte, aber kein Moment, denn es lässt die Teile gegeneinander drehen. Nach dem Wechselwirkungsprinzip wirken auf die beiden Teile gleich große, entgegengesetzte Kräfte: Am ${sideDat(asked)} Teil sind es ${content(r)}. Sie heißen an beiden Teilen gleich, weil es dieselben Kräfte sind.`,
+      detailed: `Das Gelenk überträgt zwei Kräfte, aber kein Moment, denn es lässt die Teile gegeneinander drehen. Nach dem Wechselwirkungsprinzip wirken auf die beiden Teile gleich große, entgegengesetzte Kräfte: Am ${sideDat(asked)} Teil sind es ${content(r)}. Sie heißen an beiden Teilen gleich, weil sie zu derselben Wechselwirkung gehören: gleicher Betrag, entgegengesetzte Richtung.`,
       short: `gegengleich: ${content(r)}`,
     },
     established: [T`\text{in } G\text{: gegengleich}`],
@@ -788,7 +788,7 @@ function partsStep(rng: Rng, scene: PartsScene): GuidedStep {
     question: 'Welches Freikörperbild der beiden Teile ist richtig?',
     choices,
     pictureColumns: 1,
-    hint: 'Jeder Teil bekommt seine eigenen Lager und Lasten. Im Gelenk stehen an beiden Teilen dieselben Kräfte, gegengleich.',
+    hint: 'Jeder Teil bekommt seine eigenen Lager und Lasten. Im Gelenk stehen an beiden Teilen gleich große Kräfte mit denselben Namen, gegengleich.',
     explanation: {
       detailed: `Getrennt: ${partText(0)}; ${partText(1)}. Die Lasten bleiben an ihrem Teil. Je Teil drei Gleichgewichtsbedingungen, zusammen sechs, für sechs Unbekannte: Das Tragwerk ist statisch bestimmt.`,
       short: `${partText(0)}; ${partText(1)}`,
