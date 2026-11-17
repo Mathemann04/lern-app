@@ -7,6 +7,7 @@ import type { JordanFigure } from '../linalg/jordan.ts'
 import type { SarrusFigure } from '../linalg/sarrus.ts'
 import type { VectorDrawing } from '../linalg/figures.ts'
 import type { GraphFigure } from '../analysis/graph.ts'
+import type { SetLinesFigure } from '../analysis/signChart.ts'
 import type { TangentInput } from '../analysis/tangent.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
@@ -182,6 +183,9 @@ export type GuidedTaskBase = {
   readonly resultDrawing?: VectorDrawing
   // Graph zum Ergebnis (M13 Schritt 3b, Grenzwerte), z. B. „Hineinzoomen“
   readonly resultGraph?: GraphFigure
+  // Bild „Bedingungen auf der Zahlengerade“ zum Ergebnis (M13 Schritt 5a-3, Definitionsbereich): je Bedingung ihre Lösung,
+  // darunter der Schnitt
+  readonly resultSets?: SetLinesFigure
   // Bild „Tangente und Steigung“ zum Ergebnis (M13 Schritt 4b-2, Ableiten): Funktion und Ableitung; das Bild rechnet
   // engine/analysis/tangent.ts erst beim Zeigen (im freien Modus mit der eigenen Ableitung)
   readonly resultTangent?: TangentInput

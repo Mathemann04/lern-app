@@ -551,41 +551,42 @@ const limitLevels: LevelPreview[] = [
   },
 ]
 
-// Funktionen (M13 Schritt 5a-1, Baustein „Umkehrfunktion“): Stufe = Verschachtelung
+// Funktionen (M13 Schritt 5a-1, Bausteine „Umkehrfunktion“ und seit Schritt 5a-3 „Definitionsbereich und Wertemenge“):
+// Stufe = Verschachtelung
 const functionLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren',
+    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren; Definitionsbereich mit einer Bedingung, Wertemenge einer Wurzel',
     examples: [String.raw`f(x) = 3x - 2`, String.raw`f(x) = \sqrt{2x + 1} - 3`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion',
+    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion; zwei Bedingungen lösen und schneiden',
     examples: [String.raw`f(x) = 2e^{x - 1} + 3`, String.raw`f(x) = \ln(3 - x) + 1`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen',
+    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen; quadratische Ungleichungen, Vorzeichen von Brüchen',
     examples: [String.raw`f(x) = \frac{3}{x - 1} + 2`, String.raw`f(x) = \frac{2x + 1}{x - 3}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich',
+    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern',
     examples: [String.raw`f(x) = \frac{4}{2 + e^{-x}}`, String.raw`f(x) = \frac{2}{\ln(x + 1)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion',
+    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander',
     examples: [String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`, String.raw`f(x) = \ln\left(\frac{x + 1}{x - 2}\right)`],
   },
 ]
@@ -1134,7 +1135,7 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktionen“', ready: false },
-        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr'] }, where: 'Funktionen, Umkehrfunktion', ready: true },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
         { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
@@ -1194,7 +1195,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: FUNCTIONS,
             title: 'Funktionen',
-            description: 'Umkehrfunktionen Schritt für Schritt: umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen',
+            description: 'Umkehrfunktionen Schritt für Schritt, Definitionsbereich und Wertemenge: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern',
             icon: 'inverse',
             tone: 'pink',
             cards: 'funktionen',

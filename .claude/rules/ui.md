@@ -232,3 +232,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 5a-2b hat die Tastatur der Umkehrfunktion bei Funktionen mit Parameter dessen Taste neben $x$
   (`KeyboardSpec` `{ kind: 'inverse', param: 'a' | 'k' }`, `inverseKeyboard(param)` in `ui/free/keyboard.ts`); Browser-Test in
   `e2e/math-exam.spec.ts` („Umkehrfunktion mit Parameter“, Taste über `.MLK__keycap` mit dem Text `a`).
+- Seit M13 Schritt 5a-3 das Bild „Bedingungen auf der Zahlengerade“ `ui/draw/SetLines.tsx` (`task.resultSets` beim Ergebnis, auf
+  Lernkarten unter dem Rechenweg; reines HTML: Zeilen mit Balken in `--vec-a`, letzte Zeile $D_f$ in `accent-600`, gefüllte und
+  leere Punkte, Stellen in gleichen Abständen, `data-testid="set-lines"`, `data-row`). Mathe-Engines dürfen `hasFreeTask` setzen:
+  sagt es nein, zeigt `PracticePage.tsx` die Aufgabe auch im freien Modus geführt (bisher nur Chemie und Physik).

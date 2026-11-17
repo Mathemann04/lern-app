@@ -292,11 +292,11 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
   },
   {
     id: 'fkt-dom-exp-solve',
-    name: '$e^{x} = c$ ohne Logarithmus gelöst',
+    name: '$e^{x} = c$ (bzw. $e^{x} > c$) ohne Logarithmus gelöst',
     wrongFormula: r`\frac{1}{2 - e^{x}}\colon\ D = \mathbb{R} \setminus \left\{2\right\}`,
     why: {
-      detailed: r`Der Nenner wird 0, wenn $e^{x} = c$ ist. Diese Gleichung löst der Logarithmus: $x = \ln c$ (und $e^{x} = 1$ gilt für $x = 0$). Die Zahl $c$ selbst ist nicht die Stelle.`,
-      short: r`$e^{x} = c \Leftrightarrow x = \ln c$.`,
+      detailed: r`Den Exponenten holt der **Logarithmus** herunter: $e^{x} = c \Leftrightarrow x = \ln c$ (und $e^{x} = 1$ gilt für $x = 0$). Ebenso bei Ungleichungen: Weil $\ln$ steigt, bleibt das Zeichen, $e^{x} > c \Leftrightarrow x > \ln c$ (für $c > 0$). Die Zahl $c$ selbst ist nicht die Stelle bzw. Grenze.`,
+      short: r`$e^{x} = c \Leftrightarrow x = \ln c$, ebenso mit $<$ und $>$.`,
     },
   },
   {
@@ -308,7 +308,153 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
       short: r`$\ln$: Argument $> 0$, Wurzel: Radikand $\ge 0$.`,
     },
   },
+  // ---------------------------------------------------------------- Definitionsbereich: Bedingungen (M13 Schritt 5a-3)
+  {
+    id: 'fkt-dom-root-den',
+    name: 'Wurzel im Nenner: $\\ge 0$ statt $> 0$',
+    wrongFormula: r`\frac{1}{\sqrt{x - 2}}\colon\ x - 2 \ge 0`,
+    why: {
+      detailed: r`Eine Wurzel allein darf 0 sein, im **Nenner** aber nicht: $\sqrt{0} = 0$ und durch 0 darf man nicht teilen. Steht die Wurzel im Nenner, muss der Radikand also echt größer als 0 sein ($> 0$, Grenze ausgeschlossen).`,
+      short: r`Wurzel im Nenner: Radikand $> 0$.`,
+    },
+  },
+  {
+    id: 'fkt-dom-ln-den-zero',
+    name: '$\\ln$ im Nenner: Argument $\\ne 0$ statt $\\ne 1$',
+    wrongFormula: r`\frac{3}{\ln(x + 2)}\colon\ x + 2 > 0,\ x + 2 \ne 0`,
+    why: {
+      detailed: r`Der Nenner ist der **Logarithmus**, nicht sein Argument. Er wird 0, wo $\ln u = 0$ ist, und das ist bei $u = 1$ ($\ln 1 = 0$). Die Bedingung heißt also Argument $\ne 1$; dass das Argument nicht 0 ist, sagt schon die Bedingung $> 0$.`,
+      short: r`$\ln u = 0$ für $u = 1$: Argument $\ne 1$.`,
+    },
+  },
+  {
+    id: 'fkt-dom-abs',
+    name: 'Betrag übersehen: $\\ln\\lvert u\\rvert$ verlangt nur $u \\ne 0$',
+    wrongFormula: r`\ln\lvert x - 3\rvert\colon\ x - 3 > 0`,
+    why: {
+      detailed: r`Ein Betrag ist nie negativ: $\lvert u\rvert > 0$ gilt für **jedes** $u \ne 0$, auch für negative $u$. Beim Logarithmus eines Betrags fällt also nur die Stelle weg, an der $u = 0$ ist; links davon ist $f$ auch definiert.`,
+      short: r`$\lvert u\rvert > 0 \Leftrightarrow u \ne 0$.`,
+    },
+  },
+  {
+    id: 'fkt-dom-union',
+    name: 'Lösungsmengen vereinigt statt geschnitten',
+    wrongFormula: r`\sqrt{x + 2} + \ln(5 - x)\colon\ D = \mathbb{R}`,
+    why: {
+      detailed: r`Damit $f(x)$ definiert ist, müssen **alle** Bedingungen zugleich gelten, nicht nur eine davon. Zu $D_f$ gehören also nur die $x$, die in jeder Lösungsmenge liegen (Schnitt). Zeichne die Lösungen untereinander auf eine Zahlengerade und nimm, was überall markiert ist.`,
+      short: r`Alle Bedingungen zugleich: schneiden, nicht vereinigen.`,
+    },
+  },
+  {
+    id: 'fkt-dom-cond-kind',
+    name: 'Falsche Art von Bedingung',
+    wrongFormula: r`\frac{2}{x - 4}\colon\ x - 4 > 0`,
+    why: {
+      detailed: r`Jede Stelle hat ihre eigene Bedingung: Ein **Nenner** darf nur nicht 0 sein ($\ne 0$, negativ ist erlaubt), **unter einer Wurzel** muss $\ge 0$ stehen, das **Argument eines Logarithmus** muss $> 0$ sein. Schau, was um das $x$ herum steht.`,
+      short: r`Nenner $\ne 0$, Wurzel $\ge 0$, $\ln$: $> 0$.`,
+    },
+  },
+  // ---------------------------------------------------------------- Ungleichungen lösen (M13 Schritt 5a-3)
+  {
+    id: 'fkt-ugl-sign',
+    name: 'Grenze mit falschem Vorzeichen',
+    wrongFormula: r`x + 2 \ge 0 \;\Rightarrow\; x \ge 2`,
+    why: {
+      detailed: r`Bringe die Zahl mit der **Gegenrechnung** auf die andere Seite: Aus $+2$ wird $-2$. Probe: An der Grenze muss der Term genau 0 werden; setze die Grenze ein und prüfe.`,
+      short: r`Gegenrechnung; Probe: an der Grenze wird der Term 0.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-factor',
+    name: 'Nicht durch die Zahl vor $x$ geteilt',
+    wrongFormula: r`2x - 6 \ge 0 \;\Rightarrow\; x \ge 6`,
+    why: {
+      detailed: r`Nach dem Herüberbringen steht noch eine Zahl vor $x$. Teile **beide Seiten** durch sie (bei einem Bruch wie $\frac{x}{2}$: mal 2), sonst ist die Grenze falsch. Ist die Zahl negativ, dreht sich dabei das Zeichen um.`,
+      short: r`Zum Schluss durch die Zahl vor $x$ teilen.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-one-root',
+    name: 'Nur eine Nullstelle berücksichtigt',
+    wrongFormula: r`x^{2} - 9 \ge 0 \;\Rightarrow\; x \ge 3`,
+    why: {
+      detailed: r`Ein quadratischer Term hat oft **zwei** Nullstellen, beim Wurzelziehen gibt es $\pm$: $x^2 = 9$ für $x = 3$ **und** $x = -3$. Beide Stellen teilen die Zahlengerade; prüfe das Vorzeichen in jedem Stück, auch links der kleineren.`,
+      short: r`Beide Nullstellen: Wurzelziehen gibt $\pm$.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-quad-side',
+    name: 'Innen und außen vertauscht',
+    wrongFormula: r`x^{2} - 4 > 0 \;\Rightarrow\; -2 < x < 2`,
+    why: {
+      detailed: r`Eine nach oben geöffnete Parabel liegt **außerhalb** ihrer Nullstellen über der $x$-Achse und dazwischen darunter; nach unten geöffnet ist es umgekehrt. Prüfe mit einer Zahl, z. B. $x = 0$: Erfüllt sie die Ungleichung?`,
+      short: r`Prüfe mit einer Zahl zwischen den Nullstellen.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-pole',
+    name: 'Nullstelle des Nenners mitgenommen',
+    wrongFormula: r`\frac{x - 1}{x + 2} \ge 0 \;\Rightarrow\; x \le -2 \text{ oder } x \ge 1`,
+    why: {
+      detailed: r`Wo der **Nenner** 0 wird, ist der Bruch gar nicht definiert, auch wenn die Ungleichung $\ge 0$ heißt. Diese Stelle gehört nie zur Lösung; nur eine Nullstelle des Zählers kann bei $\ge$ dazugehören.`,
+      short: r`Nullstelle des Nenners: immer ausgeschlossen.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-num-only',
+    name: 'Nur den Zähler betrachtet',
+    wrongFormula: r`\frac{x - 1}{x + 2} \ge 0 \;\Rightarrow\; x \ge 1`,
+    why: {
+      detailed: r`Ein Bruch ist positiv, wenn Zähler und Nenner **dasselbe** Vorzeichen haben, also auch, wenn beide negativ sind. Wer nur den Zähler ansieht (oder mit dem Nenner malnimmt, ohne sein Vorzeichen zu beachten), verliert einen Fall. Mache ein Vorzeichenschema mit den Nullstellen von Zähler und Nenner.`,
+      short: r`Vorzeichen von Zähler **und** Nenner: Schema machen.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-chart',
+    name: 'Vorzeichen im Schema vertauscht',
+    wrongFormula: r`\frac{x - 1}{x + 2} \ge 0 \;\Rightarrow\; -2 < x \le 1`,
+    why: {
+      detailed: r`Im Vorzeichenschema gehören die Stücke dazu, in denen der Bruch das **gefragte** Vorzeichen hat ($> 0$: plus, $< 0$: minus). Setze in jedem Stück eine Zahl ein und bestimme das Vorzeichen von Zähler und Nenner.`,
+      short: r`Mit einer Zahl je Stück das Vorzeichen prüfen.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-ln-one',
+    name: '$\\ln u > 0$ wie $u > 0$ gelöst',
+    wrongFormula: r`\ln(x - 1) > 0 \;\Rightarrow\; x - 1 > 0`,
+    why: {
+      detailed: r`Der Logarithmus ist 0 bei $u = 1$ ($\ln 1 = 0$), nicht bei $u = 0$. Weil $\ln$ steigt, gilt $\ln u > 0$ genau für $u > 1$ (und $\ln u \ge 0$ für $u \ge 1$). Zwischen 0 und 1 ist der Logarithmus negativ.`,
+      short: r`$\ln u > 0 \Leftrightarrow u > 1$.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-ln-solve',
+    name: '$\\ln x \\le k$ ohne $e$ gelöst',
+    wrongFormula: r`\ln x \le 2 \;\Rightarrow\; x \le 2`,
+    why: {
+      detailed: r`Den Logarithmus macht die **e-Funktion** rückgängig: Nimm auf beiden Seiten $e$ hoch. Weil die e-Funktion steigt, bleibt das Zeichen: $\ln x \le k \Leftrightarrow x \le e^{k}$. Die Zahl $k$ selbst ist nicht die Grenze.`,
+      short: r`$\ln x \le k \Leftrightarrow x \le e^{k}$.`,
+    },
+  },
+  {
+    id: 'fkt-ugl-root-solve',
+    name: '$\\sqrt{x} > c$ ohne Quadrieren gelöst',
+    wrongFormula: r`\sqrt{x} > 2 \;\Rightarrow\; x > 2`,
+    why: {
+      detailed: r`Die Wurzel macht man mit dem **Quadrat** rückgängig. Beide Seiten sind nicht negativ, darum bleibt das Zeichen beim Quadrieren: $\sqrt{x} > c \Leftrightarrow x > c^{2}$ (für $c \ge 0$).`,
+      short: r`Quadrieren: $\sqrt{x} > c \Leftrightarrow x > c^{2}$.`,
+    },
+  },
   // ---------------------------------------------------------------- Wertemenge
+  {
+    id: 'fkt-range-shift',
+    name: 'Verschiebung der Werte vergessen',
+    wrongFormula: r`\sqrt{x - 1} + 3\colon\ W = \left[0, \infty\right[`,
+    why: {
+      detailed: r`Eine Zahl, die am Ende dazukommt, verschiebt **alle** Werte: $\sqrt{u}$ hat die Werte ab 0, $\sqrt{u} + 3$ die Werte ab 3. Ebenso ein Faktor davor: Er streckt die Werte (und spiegelt sie bei einem Minus). Bestimme die Werte des inneren Teils und rechne die äußeren Schritte auf die Grenzen an.`,
+      short: r`Äußere Zahl auf die Grenzen der Werte anrechnen.`,
+    },
+  },
   {
     id: 'fkt-range-closed',
     name: 'Grenzwert am Rand als Funktionswert genommen',
@@ -452,6 +598,27 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
 // Fehler am Rand des Definitionsbereichs: kommen bisher nur in der Klausuraufgabe vor (analysis/edges.ts), nicht in den
 // Aufgaben der Tätigkeit; Tests in edges.test.ts
 export const EDGE_ERROR_IDS: ReadonlySet<string> = new Set(['fkt-edge-shift', 'fkt-edge-ln-zero', 'fkt-edge-factor-sign', 'fkt-edge-exp-dir', 'fkt-edge-recip-inf'])
+
+// Fehler beim Aufschreiben und Lösen der Bedingungen (M13 Schritt 5a-3) und „Verschiebung vergessen“: kommen nur im Baustein
+// „Definitionsbereich und Wertemenge“ vor (domainTasks.ts); Tests in domainTasks.test.ts
+export const DOMAIN_ERROR_IDS: ReadonlySet<string> = new Set([
+  'fkt-dom-root-den',
+  'fkt-dom-ln-den-zero',
+  'fkt-dom-abs',
+  'fkt-dom-union',
+  'fkt-dom-cond-kind',
+  'fkt-ugl-sign',
+  'fkt-ugl-factor',
+  'fkt-ugl-one-root',
+  'fkt-ugl-quad-side',
+  'fkt-ugl-pole',
+  'fkt-ugl-num-only',
+  'fkt-ugl-chart',
+  'fkt-ugl-ln-one',
+  'fkt-ugl-ln-solve',
+  'fkt-ugl-root-solve',
+  'fkt-range-shift',
+])
 
 export function functionErrorRule(id: string): FunctionErrorRule {
   const found = FUNCTION_ERROR_RULES.find((e) => e.id === id)

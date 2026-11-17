@@ -135,8 +135,13 @@ export type VectorCardExample = { readonly vector: { readonly kind: VectorKind; 
 // Beispiel einer Grenzwert-Karte (M13 Schritt 3a): eine Aufgabe des Baukastens (Baustein, Art, Stufe, Startwert)
 export type LimitCardExample = { readonly limit: { readonly block: LimitBlock; readonly kind: LimitKind; readonly level: Level; readonly seed: number } }
 
-// Beispiel einer Karte der Tätigkeit „Funktionen“ (M13 Schritt 5a-1): eine Aufgabe des Baukastens (Familie, Stufe, Startwert)
-export type FunctionCardExample = { readonly fkt: { readonly family: InverseFamily; readonly level: Level; readonly seed: number } }
+// Beispiel einer Karte der Tätigkeit „Funktionen“ (M13 Schritt 5a-1): eine Aufgabe des Baukastens (Familie, Stufe, Startwert);
+// seit Schritt 5a-3 auch aus dem Baustein „Definitionsbereich und Wertemenge“ (family 'bereiche' mit der Art der Aufgabe)
+export type FunctionCardExample = {
+  readonly fkt:
+    | { readonly family: InverseFamily; readonly level: Level; readonly seed: number }
+    | { readonly family: 'bereiche'; readonly kind: 'definition' | 'wertemenge'; readonly level: Level; readonly seed: number }
+}
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
 // block: Baustein der Lagerkräfte oder (seit Schritt 2a) des Freischneidens

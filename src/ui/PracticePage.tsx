@@ -110,8 +110,9 @@ function ResolvedPractice({ course, mode, taskRef, focus, mix, review }: Resolve
   // Chemie frei (S8b): derselbe Bildschirm wie geführt, Zahlen werden eingetippt. Physik (M10 Schritt 1a-3): Rechnungen mit
   // Zahl als Ergebnis im Bildschirm des freien Modus (Ergebnis mit Einheit eintippen, Lösungsweg aufdecken), alles andere wie
   // in Chemie
-  if (mode === 'free' && isQuizCourse(course) && !engine.hasFreeTask?.(taskRef))
-    return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
+  // Mathe (M13 Schritt 5a-3): Aufgaben ohne freien Modus (hasFreeTask sagt nein) ebenfalls geführt
+  const noFree = isQuizCourse(course) ? !engine.hasFreeTask?.(taskRef) : engine.hasFreeTask?.(taskRef) === false
+  if (mode === 'free' && noFree) return <GuidedPractice course={course} engine={engine} taskRef={taskRef} focus={focus} mix={mix} review={review} free />
   if (mode === 'free') {
     return (
       <Suspense fallback={<p className="text-zinc-500">Mathe-Tastatur wird geladen …</p>}>

@@ -149,17 +149,19 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   5: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
 }
 
-// Funktionen (M13 Schritt 5a-1): bisher „Umkehrfunktion“; „Definitionsbereich und Wertemenge“ und „Graph ablesen“ folgen
+// Funktionen (M13 Schritt 5a-1): „Umkehrfunktion“, seit Schritt 5a-3 „Definitionsbereich und Wertemenge“; „Graph ablesen“
+// folgt
 export const FUNCTION_BLOCKS: readonly Block[] = [
   { id: 'umkehr', title: 'Umkehrfunktion', note: 'umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen, mit e, ln, Wurzeln und Brüchen', group: 'fkt-bausteine' },
+  { id: 'bereiche', title: 'Definitionsbereich und Wertemenge', note: 'Bedingungen aufschreiben, Ungleichungen lösen (auch quadratisch und mit Brüchen), schneiden; Wertemenge über die Ränder und über die Umkehrfunktion', group: 'fkt-bausteine' },
 ]
 
 export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umkehr'],
-  2: ['umkehr'],
-  3: ['umkehr'],
-  4: ['umkehr'],
-  5: ['umkehr'],
+  1: ['umkehr', 'bereiche'],
+  2: ['umkehr', 'bereiche'],
+  3: ['umkehr', 'bereiche'],
+  4: ['umkehr', 'bereiche'],
+  5: ['umkehr', 'bereiche'],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -348,4 +350,7 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   kontakt: 61,
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion („umkehr.3-4711“)
   umkehr: 62,
+  // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
+  // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
+  bereiche: 70,
 }

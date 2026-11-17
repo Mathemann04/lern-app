@@ -2092,3 +2092,26 @@ Neue Entscheidungen unten anfügen.
     Erklärungen und Eintippen): „$D_{f^{-1}} = \mathbb{R}$, aus der Formel bestimmt“ als falsche Antwort nur noch, wenn die Formel
     der Umkehrfunktion wirklich überall definiert ist (vorher fehlte sie manchmal an einer Stelle, die das grobe Raster
     übersprang; betraf auch ältere Familien).
+- 17.11.2026: M13 Schritt 5a-3 (Baustein „Definitionsbereich und Wertemenge“, Spur A). Entscheidungen:
+  - **Zwei Arten von Aufgaben in einem Baustein:** Definitionsbereich aus einem Baukasten von Teilen mit Bedingungen (gut die
+    Hälfte, 60 %) und Wertemenge an den Funktionen der Umkehrfunktion (40 %, dieselben Familien, nur Definitionsbereich und
+    Wertemenge; Stufe 4 mit den Grenzwerten an den Rändern wie in der Klausuraufgabe, Stufe 5 über die Umkehrfunktion). So
+    entsteht für die Wertemenge kein zweiter Rechenweg, und Rechenweg, Fehler und Texte der Umkehrfunktion gelten weiter.
+  - **Rechenweg wie in den Unterlagen:** Bedingungen aufschreiben, jede Ungleichung einzeln lösen (nur, wenn es dafür mindestens
+    zwei typische Fehler gibt; sonst steht die Lösung in der Erklärung), schneiden. Bei nur einer Bedingung: welche Bedingung,
+    dann gleich $D_f$. Ungleichungen löst die Engine exakt über das Vorzeichenschema; quadratische nur mit rationalen
+    Nullstellen, Brüche aus zwei linearen Termen; mit e und ln nur, wo die Grenze $\ln c$ oder $e^{k}$ heißt.
+  - **Bild „Bedingungen auf der Zahlengerade“:** je Bedingung eine Zeile mit ihrer Lösung, darunter $D_f$; die Stellen in
+    gleichen Abständen wie beim Vorzeichenschema (nicht maßstäblich), gefüllter Punkt gehört dazu, leerer nicht. Es erscheint
+    beim Ergebnis und auf den Lernkarten; zur Wertemenge kommt das Bild mit Schritt 5a-4 (Balken an den Achsen).
+  - **Im freien Modus geführt:** Mengen eintippen gibt es noch nicht; Aufgaben dieses Bausteins laufen im freien Modus wie
+    Wissensfragen in Chemie im geführten Bildschirm (`hasFreeTask`). Ein Eingabefeld für Mengen (Intervalle oder Zahlengerade
+    zum Antippen) wäre ein eigener Schritt, vorgemerkt nach M13.
+  - **Nummer 70 für den Baustein:** Spur A nimmt neue Bausteinnummern ab 70, damit sie sich beim Zusammenführen nicht mit
+    neuen Nummern anderer Spuren überschneiden (62 musste schon einmal ausweichen).
+  - **Nach der unabhängigen Prüfung** (10 000 Aufgaben, Mathematik ohne Befund): Beim Logarithmus eines Betrags und bei
+    Ungleichungen mit $e^{x}$ hießen Fehler „Nullstelle des Nenners“, obwohl dort kein Nenner steht (jetzt „Grenze mit falschem
+    Vorzeichen“, der Text zu $e^{x} = c$ gilt auch für Ungleichungen); bei $\sqrt{1 - \ln x}$ und $\ln(2 - \sqrt{x})$ waren zwei
+    „falsche“ Listen von Bedingungen gleichwertig zur richtigen (jetzt gilt die Lösung nur, wo $\ln x$ bzw. $\sqrt{x}$ existiert:
+    $0 < x \le e$); beim Schneiden trug ein Fehler, der dasselbe ergibt wie „Bedingung vergessen“, einen anderen Namen; Tests
+    prüfen jetzt die Bedeutung der Listen und die Wertemenge an Werten der Funktion.
