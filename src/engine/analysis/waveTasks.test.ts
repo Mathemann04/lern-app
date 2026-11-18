@@ -10,7 +10,8 @@ import { varietyStats } from '../tasks/variety.ts'
 import { functionForm, hasFunctionFreeTask, nextFunctionSeed, planFunctionTask, prepareFunctionFree } from './functionEngine.ts'
 import { FUNCTION_ERROR_RULES, GRAPH_ERROR_IDS } from './functionErrorRules.ts'
 import { checkExpFunction, checkWaveEntries, hasOtherBase } from './waveFree.ts'
-import { type WaveKind, type WaveTask, buildWaveTask, pvNum } from './waveTasks.ts'
+import { type WaveKind, type WaveTask, buildWaveTask, eRhs, expRhs, pv, pvNum } from './waveTasks.ts'
+import { rat } from '../rational.ts'
 
 // Baustein „Graph ablesen“ (M13 Schritt 5b-1). Gegenprobe unabhängig von der Rechnung der Engine: Die Werte der richtigen
 // Antworten werden aus ihrem LaTeX gelesen und an der Kurve geprüft, die aus der Formel des Ergebnisses gelesen wird
@@ -532,6 +533,20 @@ describe('Engine der Tätigkeit und freier Modus', () => {
       follow++
     }
     expect(follow).toBeGreaterThan(20)
+  })
+
+  it('Werte mit ln 2 als Faktor oder Summand bleiben in den Formeln erhalten (eigene Werte in der Klausur, Befund der Prüfung)', () => {
+    const ln2 = pv(rat(1), 0, 1)
+    const k = pv(rat(-1, 2), 0, 1)
+    for (const [latex, want] of [
+      [eRhs(ln2, k, ln2), (x: number) => Math.LN2 * Math.exp((-Math.LN2 / 2) * x) + Math.LN2],
+      [eRhs(pv(rat(3)), k, pv(rat(-2), 0, 1)), (x: number) => 3 * Math.exp((-Math.LN2 / 2) * x) - 2 * Math.LN2],
+      [expRhs(ln2, pv(rat(2)), pv(rat(1))), (x: number) => Math.LN2 * Math.pow(2, 2 * x) + 1],
+    ] as const) {
+      const e = parseLatex(latex)
+      expect(e.ok, latex).toBe(true)
+      if (e.ok) for (const x of [-1.3, 0.4, 2.2]) expect(close(at(e.expr, x), want(x), 1e-12), latex).toBe(true)
+    }
   })
 
   it('Gleichung in e-Form: richtig nur mit e, die Kurve mit der Basis 2 ist noch nicht fertig, typische Fehler erkannt', () => {

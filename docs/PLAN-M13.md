@@ -809,7 +809,11 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   verdoppelt sich bei $\frac{1}{a}$ und vervierfacht sich bei $\frac{2}{a}$, $e^{kx}$ gleich $2^{ax}$, falsche Antworten passen nicht; Gitter,
   Ergebnis-Bild, Folgefehler, Schreibweisen mit $\ln 2$), `mathExam/graphReading.test.ts` (Gegenprobe an den gezeichneten Punkten in
   beiden Formen, Folgefehler gewählt und eingetippt, Basis 2 nicht fertig), Browser-Tests in `e2e/functions.spec.ts` und
-  `e2e/math-exam.spec.ts`.
+  `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 6000 Aufgaben der Tätigkeit, 6000 im freien Modus und 460
+  Klausuraufgaben mit allen Wahlen nach (Werte, falsche Antworten, Gitter, Bilder, Erklärungen und Folgefehler ohne Befund);
+  behoben wurden: Die Gleichung mit der Basis 2 gab in der Klausur 0 statt halbe Punkte, der Text zu „Faktor pro Einheit“
+  nannte bei $\lvert a\rvert = 1$ das Ergebnis, zwei Fehlertexte galten nur für wachsende Graphen, eigene Werte mit $\ln 2$ als
+  Faktor oder Summand gingen in der Gleichung verloren, und der Satz unter dem Bild nannte bei $a < 0$ eine negative Strecke.
 
 ## Bekannte Risiken
 

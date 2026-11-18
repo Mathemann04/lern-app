@@ -451,6 +451,11 @@ function expFunctionItem(s: ExpFunctionSpec): ExamItem {
       groups: [{ shape: 'term', label: 'f(x) =', count: 1, name: 'Deine Funktionsgleichung' }],
       keyboard: { kind: 'derivative', constants: true },
       check: (input) => checkExpFunction((input[0]?.[0] ?? '').trim(), target, s.scale, wrongs),
+      // dieselbe Kurve, nur noch mit der Basis 2 (nicht fertig): halbe Punkte (Befund der Prüfung: vorher 0 Punkte)
+      exact: (input) => {
+        const parsed = parseLatex((input[0]?.[0] ?? '').trim())
+        return parsed.ok && sameCurve(parsed.expr, target, s.scale)
+      },
     }
   }
   const entries = entriesFor(s.truth)

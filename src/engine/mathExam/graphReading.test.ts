@@ -346,6 +346,9 @@ describe('Klausuraufgabe Graph ablesen', () => {
       // die Gleichung noch mit der Basis 2: richtige Kurve, aber nicht fertig
       const fnEntries = truth.get('b-funktion')!.build.entries!
       expect(fnEntries.check([[`${r}\\cdot 2^{${a}x}+${b}`]]).kind, task.form).toBe('unfinished')
+      // … und gibt halbe Punkte (Befund der Prüfung: vorher 0)
+      const base2 = gradeExam(task, { ...truthAnswers(task), 'b-funktion': entryAnswer([[`${r}\\cdot 2^{${a}x}+${b}`]]) })
+      expect(base2.points, task.form).toBe(totalPoints(task) - 0.5)
       expect(fnEntries.check([[`${r}e^{${a}\\ln(2)x}+${b}`]]).kind, task.form).toBe('correct')
     }
     expect(checked).toBe(25)

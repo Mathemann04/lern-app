@@ -907,8 +907,8 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
     name: 'Faktor pro Einheit statt $a$ genommen',
     wrongFormula: r`\text{Abstand verdoppelt sich je Einheit} \;\Rightarrow\; a = 2`,
     why: {
-      detailed: r`Wächst $x$ um 1, wird $2^{ax}$ mit $2^{a}$ malgenommen. Verdoppelt sich der Abstand je Einheit, ist $2^{a} = 2$ und damit $a = 1$; halbiert er sich, ist $a = -1$. Gesucht ist der Exponent $a$, nicht der Faktor $2^{a}$.`,
-      short: r`Gesucht ist der Exponent $a$, nicht der Faktor $2^{a}$.`,
+      detailed: r`Wächst $x$ um 1, wird $2^{ax}$ mit dem Faktor $2^{a}$ malgenommen. Das ist der Faktor je Einheit, nicht $a$ selbst: Gesucht ist die Hochzahl $a$. Lies dazu die Stelle $x_1$ ab, an der der Abstand zur Asymptote doppelt so groß ist wie bei $x = 0$; dort ist $a \cdot x_1 = 1$.`,
+      short: r`Gesucht ist der Exponent $a$, nicht der Faktor $2^{a}$ je Einheit.`,
     },
   },
   {
@@ -925,7 +925,7 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
     name: '$2^{ax}$ als $e^{ax}$ geschrieben',
     wrongFormula: r`2^{3x} = e^{3x}`,
     why: {
-      detailed: r`Die Basis ändert sich: $2 = e^{\ln 2}$, also $2^{ax} = \left(e^{\ln 2}\right)^{ax} = e^{a \ln(2) x}$. Ohne den Faktor $\ln 2 \approx 0{,}69$ im Exponenten wächst $e^{ax}$ schneller als $2^{ax}$.`,
+      detailed: r`Die Basis ändert sich: $2 = e^{\ln 2}$, also $2^{ax} = \left(e^{\ln 2}\right)^{ax} = e^{a \ln(2) x}$. Ohne den Faktor $\ln 2 \approx 0{,}69$ im Exponenten ändert sich $e^{ax}$ schneller als $2^{ax}$.`,
       short: r`$2 = e^{\ln 2}$: $k = a \cdot \ln 2$.`,
     },
   },
@@ -943,7 +943,7 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
     name: '$\\ln 2$ durch $a$ geteilt',
     wrongFormula: r`2^{3x} = e^{\frac{\ln 2}{3}x}`,
     why: {
-      detailed: r`$\frac{\ln 2}{k}$ ist die Strecke, nach der sich $e^{kx}$ verdoppelt; $k$ selbst ist $a \cdot \ln 2$. Aus $2^{ax} = \left(e^{\ln 2}\right)^{ax}$ wird $a$ mit $\ln 2$ **malgenommen**.`,
+      detailed: r`$\frac{\ln 2}{\lvert k\rvert}$ ist die Strecke, nach der sich $e^{kx}$ verdoppelt bzw. halbiert; $k$ selbst ist $a \cdot \ln 2$. Aus $2^{ax} = \left(e^{\ln 2}\right)^{ax}$ wird $a$ mit $\ln 2$ **malgenommen**.`,
       short: r`$k = a \cdot \ln 2$, nicht $\frac{\ln 2}{a}$.`,
     },
   },

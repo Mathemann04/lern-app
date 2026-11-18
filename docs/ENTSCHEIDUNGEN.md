@@ -2267,3 +2267,7 @@ Neue Entscheidungen unten anfügen.
     aber nicht umgeschrieben: „nicht fertig“, halbe Punkte.
   - **Neuer typischer Fehler „Faktor pro Einheit statt $a$“** ($2^{a}$ statt $a$): Ohne ihn hätte die Frage nach $a$ bei $\lvert a\rvert = 1$
     zu wenige falsche Antworten ($\frac{1}{a} = a$). „$f$ verdoppelt statt des Abstands“ kommt nur, wo die Stelle auf dem Gitter liegt.
+  - **Nach der unabhängigen Prüfung** (6000 Aufgaben, 6000 im freien Modus, 460 Klausuraufgaben; Mathematik ohne Befund): Die
+    Gleichung mit der Basis 2 gibt jetzt halbe Punkte (vorher 0), „Faktor pro Einheit“ verrät das Ergebnis nicht mehr, die Texte
+    zu „$\ln 2$ vergessen“ und „$\ln 2$ durch $a$ geteilt“ gelten auch für fallende Graphen, eigene Werte mit $\ln 2$ bleiben in der
+    Gleichung erhalten, und unter dem Bild steht „die Strecke von $x = 0$ bis $x = \frac{1}{a}$“.

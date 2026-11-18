@@ -82,7 +82,9 @@ function tickLatex(v: PV): string {
 }
 
 // Faktor vor einem Term: 1 → '', −1 → '-', sonst die Zahl
+// (mit ln 2 in Klammern: \ln 2 e^{x} hieße \ln(2e^{x}); kommt nur bei eigenen Werten in der Klausur vor)
 function coefLatex(v: PV): string {
+  if (lnOf(v) !== 0) return `\\left(${pvLatex(v)}\\right)`
   if (ratEq(v.q, R(1)) && v.pi === 0) return ''
   if (ratEq(v.q, R(-1)) && v.pi === 0) return '-'
   return pvLatex(v)
@@ -98,7 +100,7 @@ function timesX(v: PV): string {
 // (in Formeln Brüche statt Dezimalzahlen: f(x) = \frac{3}{2}\cos x + \frac{1}{2})
 function plusLatex(v: PV): string {
   if (isZero(v.q)) return ''
-  const shown = pvLatex(pv(ratAbs(v.q), v.pi))
+  const shown = pvLatex(pv(ratAbs(v.q), v.pi, lnOf(v)))
   return ratSign(v.q) < 0 ? ` - ${shown}` : ` + ${shown}`
 }
 
@@ -865,7 +867,8 @@ type ExpData = Extract<WaveData, { kind: 'exp' }>
 
 // r · 2^{ax} + b als LaTeX (rechte Seite): 3 \cdot 2^{\frac{1}{2}x} - 1, 2^{-x} + 2, -2^{x} + 3
 export function expRhs(r: PV, a: PV, b: PV): string {
-  const pre = ratEq(r.q, R(1)) ? '' : ratEq(r.q, R(-1)) ? '-' : `${pvLatex(r)} \\cdot `
+  const c = coefLatex(r)
+  const pre = c === '' || c === '-' ? c : `${c} \\cdot `
   return `${pre}2^{${timesX(a)}}${plusLatex(b)}`
 }
 
@@ -1291,6 +1294,6 @@ function expResultGraph(t: ExpData, graph: GraphFigure, curve: Expr): GraphFigur
       { at: [0, b + r], color: 'r' },
       { at: [x1, b + 2 * r], color: 'r' },
     ],
-    caption: `Im Bild: gestrichelt die Asymptote $y = ${heightLatex(t.b)}$, orange $r = ${heightLatex(t.r)}$ (von der Asymptote bis zum Graphen bei $x = 0$) und $2r$ bei $x = ${x1Latex}$, violett die Strecke $\\frac{1}{a} = ${x1Latex}$.`,
+    caption: `Im Bild: gestrichelt die Asymptote $y = ${heightLatex(t.b)}$, orange $r = ${heightLatex(t.r)}$ (von der Asymptote bis zum Graphen bei $x = 0$) und $2r$ bei $x = ${x1Latex}$, violett die Strecke von $x = 0$ bis $x = \\frac{1}{a} = ${x1Latex}$.`,
   }
 }
