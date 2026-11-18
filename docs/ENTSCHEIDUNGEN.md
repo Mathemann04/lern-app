@@ -2201,3 +2201,9 @@ Neue Entscheidungen unten anfügen.
     letzten Kommazahl davor und dann senkrecht weiter bis zum Grenzwert bzw. über den Bildrand (vorher endete $\ln$ mitten im Bild,
     $\frac{1}{\ln}$ vor dem leeren Punkt); dieser letzte Strich liegt weniger als eine Kommazahl-Stelle neben der Kurve. Bei der
     Wertemenge zählt für die Höhe auch die Mitte jedes Stücks. Name $f$ nicht mehr auf $P$, einem Ende oder einer Asymptote.
+- 18.11.2026: Neue Namen in Mathe nach Skript und Lehrbuch (Nutzer): Gebiete „Algebra“ (statt „Grundlagen“) und „Lineare
+  Algebra“ (statt „Vektoren und Matrizen“), Tätigkeiten „Terme umformen“ (statt „Vereinfachen“) und „Gleichungen lösen“
+  (statt „Gleichungen umstellen“). „Terme umformen“ bekommt Themen zum Ankreuzen (Potenz-, Wurzel-, Logarithmengesetze,
+  Brüche, Ausklammern, Zerlegen …), damit man gezielt Algebra üben kann; gebaut als M13 Schritt 5c nach 5b (M6 Schritt 6
+  vorgezogen). Geraden, Parabeln und Polynomfunktionen für Einsteiger (mit „Funktionsterm aus Punkten“, Interpolation)
+  kommen nach den Klausuren in M9; sie sind kein Klausurstoff.
