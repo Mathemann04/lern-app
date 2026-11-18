@@ -566,7 +566,7 @@ function buildOscillation(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
       ...(o.scale === 'pi' ? [{ value: normRange(pvAdd(o.phi, pvDiv(step, o.omega)), TWO_PI), rule: 'fkt-gr-shift-phi' }] : []),
     ]
     const identity = kind === 'sin' ? '\\sin u = \\cos\\left(u - \\frac{\\pi}{2}\\right)' : '\\cos u = \\sin\\left(u + \\frac{\\pi}{2}\\right)'
-    const why = kind === 'sin' ? 'Der Kosinus erreicht seinen Hochpunkt eine Viertelperiode vor dem Sinus' : 'Der Sinus geht eine Viertelperiode nach dem Hochpunkt des Kosinus steigend durch die Ruhelage'
+    const why = kind === 'sin' ? 'Der Kosinus erreicht seinen Hochpunkt eine Viertelperiode vor dem Sinus' : 'Der Sinus erreicht seinen Hochpunkt eine Viertelperiode nach dem Kosinus'
     const wrap = pvEq(raw, psi) ? '' : ` Damit $-\\pi < \\psi \\le \\pi$ gilt, ${ratSign(raw.q) > 0 ? 'ziehst du $2\\pi$ ab' : 'addierst du $2\\pi$'}: $\\psi = ${pvLatex(psi)}$.`
     add(
       valueStep(rng, {
@@ -576,7 +576,7 @@ function buildOscillation(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
         hint: `Es gilt $${identity}$.`,
         explanation: {
           detailed: `${why}: $${identity}$. Mit $u = \\omega x + \\varphi$ wird daraus $A\\${other}\\left(\\omega x + \\varphi ${kind === 'sin' ? '-' : '+'} \\frac{\\pi}{2}\\right) + b$, also $\\psi = ${pvLatex(o.phi)} ${kind === 'sin' ? '-' : '+'} \\frac{\\pi}{2} = ${pvLatex(raw)}$.${wrap}`,
-          short: `$\\psi = \\varphi ${kind === 'sin' ? '-' : '+'} \\frac{\\pi}{2} = ${pvLatex(psi)}$`,
+          short: `$\\psi = \\varphi ${kind === 'sin' ? '-' : '+'} \\frac{\\pi}{2}${pvEq(raw, psi) ? '' : ratSign(raw.q) > 0 ? ' - 2\\pi' : ' + 2\\pi'} = ${pvLatex(psi)}$`,
         },
         name: '\\psi',
         value: psi,
@@ -851,14 +851,20 @@ function oscResultGraph(o: Osc, graph: GraphFigure, curve: Expr, steps: readonly
   // Hochpunkte im Bild (cos: p + nT, sin: p + T/4 + nT)
   const firstMax = o.kind === 'cos' ? p : p + T / 4
   const maxima: number[] = []
-  for (let n = -3; n <= 3; n++) if (inView(firstMax + n * T)) maxima.push(firstMax + n * T)
-  const minima = maxima.map((m) => m + T / 2).filter(inView)
+  const minima: number[] = []
+  for (let n = -4; n <= 4; n++) {
+    if (inView(firstMax + n * T)) maxima.push(firstMax + n * T)
+    if (inView(firstMax + T / 2 + n * T)) minima.push(firstMax + T / 2 + n * T)
+  }
+  minima.sort((u, w) => u - w)
+  // nicht am Rand des Bilds (dort wäre die Linie halb abgeschnitten)
+  const inner = maxima.filter((m) => m > v.x0 + (v.x1 - v.x0) * 0.04 && m < v.x1 - (v.x1 - v.x0) * 0.04)
   const has = (id: WaveStepId) => steps.includes(id)
   // die Ruhelage immer (Amplitude und Verschiebung beziehen sich auf sie)
   lines.push({ from: [v.x0, b], to: [v.x1, b], color: 'c', dashed: true, label: 'b', labelAt: [v.x0 + (v.x1 - v.x0) * 0.06, b] })
   parts.push(`gestrichelt die Ruhelage $y = ${heightLatex(o.b)}$`)
   if (has('amplitude') && maxima.length > 0) {
-    const m = maxima[maxima.length - 1]
+    const m = (inner.length > 0 ? inner : maxima)[(inner.length > 0 ? inner : maxima).length - 1]
     lines.push({ from: [m, b], to: [m, b + A], color: 'b', label: 'A' })
     parts.push(`orange die Amplitude $A = ${heightLatex(o.A)}$`)
   }

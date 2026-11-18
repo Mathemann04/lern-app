@@ -737,7 +737,10 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   jede richtige Antwort aus ihrem LaTeX gelesen und an der Kurve geprüft (höchster und tiefster Wert verfeinert, kleinste Periode,
   Hochpunkt bzw. steigender Durchgang, $\varphi$ und $\psi$ durch Vergleich der ganzen Kurve, Asymptoten als Grenzwerte,
   Symmetrie um den Wendepunkt), jede falsche passt nicht; Gitter, Zahlen an den Achsen und Ablesepunkte; Texte; Abwechslung;
-  Fehler und Karten; freier Modus mit Fehlern, Folgefehlern und Runden. Browser-Tests in `e2e/functions.spec.ts`.
+  Fehler und Karten; freier Modus mit Fehlern, Folgefehlern und Runden. Browser-Tests in `e2e/functions.spec.ts`. Die
+  unabhängige Prüfung rechnete 20 000 Aufgaben nach (Werte, falsche Antworten, Gitter, Zahlen in den Erklärungen und der freie
+  Modus ohne Befund); behoben wurden ein falscher Satz beim Wechsel vom Kosinus zum Sinus, die kurze Erklärung zu $\psi$ ohne das
+  Umrechnen um $2\pi$, die fehlende Periode im Ergebnis-Bild vieler Sinus-Aufgaben und die Amplitude am Bildrand.
 
 ## Bekannte Risiken
 

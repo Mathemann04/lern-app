@@ -2220,3 +2220,7 @@ Neue Entscheidungen unten anfügen.
     Folgefehler zählen nicht doppelt.
   - **Neuer typischer Fehler „Amplitude negativ angegeben“:** Ohne ihn hatte die Frage nach der Amplitude bei Ruhelage 0 zu
     wenige falsche Antworten, und die Falle der Klausur „Ruhelage 0“ kam nie vor (beim Testen bemerkt).
+  - **Nach der unabhängigen Prüfung** (20 000 Aufgaben; Mathematik, falsche Antworten, Gitter und freier Modus ohne Befund): Beim
+    Wechsel vom Kosinus zum Sinus heißt es jetzt richtig „Der Sinus erreicht seinen Hochpunkt eine Viertelperiode nach dem
+    Kosinus“; die kurze Erklärung zu $\psi$ nennt das Umrechnen um $2\pi$; das Ergebnis-Bild zeigt die Periode auch bei Sinus-Aufgaben
+    (Tiefpunkte wurden dort nicht gefunden) und die Amplitude nicht mehr am Bildrand.

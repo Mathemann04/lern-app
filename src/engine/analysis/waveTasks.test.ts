@@ -142,7 +142,15 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       if (psi !== null) {
         expect(psi > -Math.PI + 1e-12 && psi <= Math.PI + 1e-12, `${name}: ψ im Bereich`).toBe(true)
         expect(fits(d.kind === 'sin' ? Math.cos : Math.sin, psi), `${name}: ψ`).toBe(true)
+        // die kurze Erklärung ist eine wahre Gleichung: φ ± π/2 (± 2π) = ψ
+        const short = t.steps.find((x) => x.id === 'umrechnen')!.explanation.short.replace(/\$/g, '').split('=')
+        expect(close(num(short[1].replace('\\varphi', `(${phi})`)), psi), `${name}: ${short.join('=')}`).toBe(true)
       }
+      // Ergebnis-Bild: Periode als Strecke der Länge T, wenn nach T oder ω gefragt; Amplitude nicht am Rand
+      const lines = t.resultGraph.lines
+      if (t.steps.some((s) => s.id === 'periode' || s.id === 'kreisfrequenz')) expect(lines.some((l) => l.label === 'T' && close(l.to[0] - l.from[0], T)), `${name}: Periode im Bild`).toBe(true)
+      const v = t.resultGraph.views[0]
+      for (const l of lines.filter((x) => x.label === 'A')) expect(l.from[0] > v.x0 && l.from[0] < v.x1, `${name}: Amplitude im Bild`).toBe(true)
       // falsche Antworten: passen nicht zur Kurve
       for (const s of t.steps) {
         for (const ch of s.choices.filter((x) => !x.correct)) {
