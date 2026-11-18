@@ -942,9 +942,9 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   | `pot-verzaehlt` | einen Faktor zu wenig gezählt | $2^{5} = 16$ |
   | `pot-vorzeichen-basis` | $-a^{n}$ mit $(-a)^{n}$ verwechselt | $-3^{2} = 9$ |
   | `pot-gleiche-hoch-plus` | gleiche Hochzahl: Hochzahlen addiert | $2^{3} \cdot 5^{3} = 10^{6}$ |
-  | `pot-basen-plus` | gleiche Hochzahl: Basen addiert | $2^{3} \cdot 5^{3} = 7^{3}$ |
+  | `pot-basen-plus` | gleiche Hochzahl: Basen addiert bzw. abgezogen | $2^{3} \cdot 5^{3} = 7^{3}$ |
   | `pot-summe-hoch` | Summe wie ein Produkt zusammengefasst | $2^{n + 3} + 2^{n} = 2^{2n + 3}$ |
-  | `pot-ausklammern-eins` | beim Ausklammern die 1 vergessen | $2^{n + 3} - 2^{n} = 2^{n} \cdot 2^{3}$ |
+  | `pot-ausklammern-eins` | beim Ausklammern den Summanden mit der kleinsten Potenz vergessen (die 1 bzw. seine Zahl) | $2^{n + 3} - 2^{n} = 2^{n} \cdot 2^{3}$ |
   | `pot-ausklammern-hoch` | Hochzahlen in der Klammer nicht verkleinert | $2^{n + 3} - 2^{n} = 2^{n}\left(2^{n + 3} - 1\right)$ |
 
 - **Tests** `powers/powers.test.ts`: je Stufe 200 Aufgaben gegen eine Gegenprobe mit Zahlen (positive Buchstaben, $n = 2, 3, 5$), auch jeder
@@ -952,6 +952,14 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   3: 189, 4: 154, 5: 191 Formen unter 200, keine über 3 %); freier Modus erkennt jede falsche Antwort als benannten Fehler und jeden
   Zwischenstand als „noch nicht fertig“; jedes Katalogbeispiel ist wirklich falsch; jeder Fehler auf genau einer Karte, kommt in Aufgaben vor
   und lässt sich gezielt üben. Browser-Test `e2e/powers.spec.ts`.
+- **Nach der unabhängigen Prüfung** (eigene exakte Nachrechnung am LaTeX der Aufgaben, je Stufe 7000 Nummern und 20 000 verstreute, dazu
+  100 000 Aufgaben ohne Absturz): Ergebnisse und Zwischenstände stimmten überall. Behoben: Der Vergleich falscher Antworten hing von der
+  Reihenfolge der Basen ab (3 von 100 000 Aufgaben mit einer falschen Antwort vom selben Wert; jetzt exakt mit `monoEquals`); der freie
+  Modus verglich bei sehr kleinen Ergebnissen wie $\frac{1}{3^{4n + 12} u^{3}}$ nicht relativ (nahm auch $0$ an); $\frac{2^{3n + 3}}{4^{n}}$ und
+  $(x + 1)$ neben $(1 + x)$ galten als fertig; drei Fehlertexte passten nicht in jedem Fall („die 1 vergessen“ bei einer Zahl davor,
+  „bleibt positiv“ bei negativer Basis, „Basen addiert“ beim Teilen); eine Zahl wird mit der Potenz derselben Primzahl verrechnet
+  ($\frac{4 \cdot 3^{n - 1}}{3} = 4 \cdot 3^{n - 2}$); unnatürliche Klammern wie $\left(\frac{z^{-2}}{c\,z^{-2}}\right)^{2}$ auch in Zwischenständen
+  ausgefiltert. Tests dazu im Block „Funde der unabhängigen Prüfung“.
 
 ## Bekannte Risiken
 

@@ -435,7 +435,8 @@ function hasSillyParen(n: PNode): boolean {
 
 function acceptable(level: Level, root: PNode, solution: PowerSolution): boolean {
   const steps = solution.steps
-  if (steps.length < 2 || hasSillyParen(root)) return false
+  // auch Zwischenstände: nach dem Auflösen einer inneren Klammer kann oben und unten dieselbe Potenz stehen
+  if (steps.length < 2 || hasSillyParen(root) || steps.some((s) => hasSillyParen(s.whole))) return false
   if (steps.some((s) => s.wrongs.length < 2)) return false
   const latex = nodeLatex(root)
   if (latex.length > MAX_LATEX) return false

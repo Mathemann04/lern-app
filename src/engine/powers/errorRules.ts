@@ -177,7 +177,7 @@ export const POWER_ERROR_RULES: readonly PowerErrorRule[] = [
     name: 'Eine negative Hochzahl als Minus vor der Potenz gelesen',
     wrongFormula: '2^{-3} = -8',
     why: {
-      detailed: 'Eine negative Hochzahl macht nichts negativ, sie bedeutet den Kehrwert: $a^{-n} = \\frac{1}{a^{n}}$. Das Ergebnis bleibt also positiv, die Potenz wandert nur in den Nenner.',
+      detailed: 'Eine negative Hochzahl ändert das Vorzeichen nicht, sie bedeutet den Kehrwert: $a^{-n} = \\frac{1}{a^{n}}$. Die Potenz wandert nur in den Nenner; das Vorzeichen bleibt, wie es mit positiver Hochzahl wäre.',
       short: 'Negative Hochzahl heißt Kehrwert, nicht Minus: $a^{-n} = \\frac{1}{a^{n}}$.',
     },
   },
@@ -265,11 +265,11 @@ export const POWER_ERROR_RULES: readonly PowerErrorRule[] = [
   {
     id: 'pot-basen-plus',
     step: 'hochzahl',
-    name: 'Bei gleicher Hochzahl die Basen addiert statt malgenommen',
+    name: 'Bei gleicher Hochzahl die Basen addiert bzw. abgezogen statt malgenommen bzw. geteilt',
     wrongFormula: '2^{3} \\cdot 5^{3} = 7^{3}',
     why: {
-      detailed: 'Bei gleicher Hochzahl werden die Basen so verbunden, wie die Potenzen verbunden sind: malgenommen bzw. geteilt, $a^{n} \\cdot b^{n} = (a \\cdot b)^{n}$ und $\\frac{a^{n}}{b^{n}} = \\left(\\frac{a}{b}\\right)^{n}$.',
-      short: '$a^{n} \\cdot b^{n} = (a \\cdot b)^{n}$: Basen malnehmen, nicht addieren.',
+      detailed: 'Bei gleicher Hochzahl werden die Basen so verbunden, wie die Potenzen verbunden sind: malgenommen bzw. geteilt, $a^{n} \\cdot b^{n} = (a \\cdot b)^{n}$ und $\\frac{a^{n}}{b^{n}} = \\left(\\frac{a}{b}\\right)^{n}$. Addieren oder Abziehen der Basen gibt es dabei nicht.',
+      short: '$a^{n} b^{n} = (a b)^{n}$, $\\frac{a^{n}}{b^{n}} = \\left(\\frac{a}{b}\\right)^{n}$: Basen malnehmen bzw. teilen.',
     },
   },
   // --- Ausklammern (Stufe 4) ---
@@ -286,11 +286,11 @@ export const POWER_ERROR_RULES: readonly PowerErrorRule[] = [
   {
     id: 'pot-ausklammern-eins',
     step: 'ausklammern',
-    name: 'Beim Ausklammern die 1 in der Klammer vergessen',
+    name: 'Beim Ausklammern den Summand mit der kleinsten Potenz in der Klammer vergessen',
     wrongFormula: '2^{n + 3} - 2^{n} = 2^{n} \\cdot 2^{3}',
     why: {
-      detailed: 'Wird ein ganzer Summand ausgeklammert, bleibt an seiner Stelle eine 1 in der Klammer stehen: $a^{n + k} - a^{n} = a^{n}\\left(a^{k} - 1\\right)$, denn $a^{n} \\cdot 1 = a^{n}$.',
-      short: 'Wo der ganze Summand ausgeklammert wird, bleibt 1 stehen: $a^{n}\\left(a^{k} - 1\\right)$.',
+      detailed: 'Wird die Potenz eines Summanden ganz ausgeklammert, bleibt von ihm in der Klammer seine Zahl stehen, ohne Zahl eine 1: $a^{n + k} - a^{n} = a^{n}\\left(a^{k} - 1\\right)$ und $a^{n + k} + c \\cdot a^{n} = a^{n}\\left(a^{k} + c\\right)$. Probe: ausmultiplizieren.',
+      short: 'Vom ganz ausgeklammerten Summanden bleibt seine Zahl bzw. 1: $a^{n}\\left(a^{k} - 1\\right)$.',
     },
   },
   {

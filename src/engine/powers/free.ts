@@ -1,5 +1,6 @@
 import type { FreeVerdict } from '../check/freeTask.ts'
 import { key } from '../expr/compare.ts'
+import { normalize } from '../expr/normalize.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { toLatex } from '../expr/print.ts'
 import { type Expr, asRational } from '../expr/types.ts'
@@ -36,7 +37,8 @@ function sameValues(a: Expr, b: Expr, at: readonly Record<string, number>[]): bo
       if (Number.isFinite(u) !== Number.isFinite(v)) return false
       continue
     }
-    if (Math.abs(u - v) > 1e-9 * Math.max(1, Math.abs(u), Math.abs(v))) return false
+    // relativ vergleichen: Ergebnisse wie 1/(3^{4n + 12} u^3) sind sehr klein (Fund der Prüfung vom 19.11.2026)
+    if (u === 0 || v === 0 ? u !== v : Math.abs(u - v) > 1e-9 * Math.max(Math.abs(u), Math.abs(v))) return false
     compared++
   }
   return compared > 0
@@ -63,10 +65,11 @@ function variablesIn(e: Expr, into: Set<string> = new Set()): Set<string> {
 
 // --- fertig? ---
 
-type Problem = { readonly reason: 'basis' | 'negativ' | 'null' | 'zahlen' | 'klammer' | 'dezimal' | 'summe' | 'form'; readonly detail?: string }
+type Problem = { readonly reason: 'basis' | 'gleicheBasis' | 'negativ' | 'null' | 'zahlen' | 'klammer' | 'dezimal' | 'summe' | 'form'; readonly detail?: string }
 
 const UNFINISHED: Readonly<Record<Problem['reason'], (detail?: string) => string>> = {
   basis: (d) => `Fasse die Potenzen ${d ? `von $${d}$ ` : ''}zu einer Potenz zusammen: Jede Basis soll nur einmal vorkommen.`,
+  gleicheBasis: () => 'Schreibe die Zahlen als Potenzen derselben Primzahl, z. B. $4^{n} = 2^{2n}$, und fasse sie zusammen.',
   negativ: () => 'Schreibe das Ergebnis ohne negative Hochzahlen: $a^{-k} = \\frac{1}{a^{k}}$.',
   null: () => 'Eine Potenz mit der Hochzahl $0$ ist $1$. Lass sie weg.',
   zahlen: () => 'Rechne die Zahlen aus und kürze sie.',
@@ -100,8 +103,9 @@ function findProblem(e: Expr, sumsAllowed: boolean): Problem | null {
   const note = (p: Problem) => {
     problem ??= p
   }
+  // Summen in Normalform, damit (x + 1) und (1 + x) dieselbe Basis sind
   const addBase = (b: Expr) => {
-    const k = key(b)
+    const k = key(b.kind === 'add' ? normalize(b) : b)
     bases.set(k, (bases.get(k) ?? 0) + 1)
     if ((bases.get(k) ?? 0) === 2) note({ reason: 'basis', detail: toLatex(b) })
   }
@@ -166,6 +170,9 @@ function findProblem(e: Expr, sumsAllowed: boolean): Problem | null {
   // eine Zahl, die noch zu einer Potenz wie 2ⁿ gehört (\frac{23 \cdot 2^{n - 1}}{2})
   const shared = numberBases.find((b) => [...top, ...bottom].some((v) => gcd(v, b) !== 1n))
   if (shared !== undefined) note({ reason: 'basis', detail: `${shared}` })
+  // zwei Zahlen-Basen mit n und gemeinsamem Primfaktor (2^{3n} und 4^{n}): erst als Potenzen derselben Primzahl schreiben
+  const pair = numberBases.find((b, i) => numberBases.some((c, j) => j !== i && gcd(b, c) !== 1n))
+  if (pair !== undefined) note({ reason: 'gleicheBasis' })
   return problem
 }
 

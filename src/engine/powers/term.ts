@@ -346,10 +346,27 @@ export function finalNode(m: Mono): PNode {
   const sign = ratSign(m.coef) < 0 ? -1 : 1
   const top: PNode[] = []
   const bottom: PNode[] = []
-  const p = sign < 0 ? -m.coef.n : m.coef.n
+  let p = sign < 0 ? -m.coef.n : m.coef.n
+  let d = m.coef.d
+  // Primfaktoren der Zahl, die zu einer Potenz wie 3ⁿ gehören, in deren Hochzahl: 4 · 3ⁿ⁻¹ / 3 = 4 · 3ⁿ⁻²
+  const powers = new Map(m.powers)
+  for (const [key, power] of powers) {
+    if (power.base.kind !== 'int' || isConstExp(power.exp)) continue
+    const prime = power.base.value
+    let shift = 0n
+    while (p % prime === 0n) {
+      p /= prime
+      shift++
+    }
+    while (d % prime === 0n) {
+      d /= prime
+      shift--
+    }
+    if (shift !== 0n) powers.set(key, { base: power.base, exp: { c: rat(power.exp.c.n + shift * power.exp.c.d, power.exp.c.d), k: power.exp.k } })
+  }
   if (p !== 1n) top.push(nnum(p))
-  if (m.coef.d !== 1n) bottom.push(nnum(m.coef.d))
-  for (const { base, exp } of m.powers.values()) {
+  if (d !== 1n) bottom.push(nnum(d))
+  for (const { base, exp } of powers.values()) {
     if (isZeroExp(exp)) continue
     if (isNegativeExp(exp)) bottom.push(npow(base, { c: ratNeg(exp.c), k: ratNeg(exp.k) }))
     else top.push(npow(base, exp))

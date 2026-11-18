@@ -14,7 +14,8 @@ import { checkPowerAnswer } from './free.ts'
 import { POWER_STEP_CARDS, findPowerTaskWithError, planPowerTask, preparePowerFree } from './powerEngine.ts'
 import { solvePower } from './solve.ts'
 import { type PowerTask, buildPowerTaskFrom } from './tasks.ts'
-import { finalNode, intBase, letter, nfrac, nodeExpr, nodeLatex, nparen, npow, nprod, nnum, valueOf } from './term.ts'
+import { add, num, variable } from '../expr/types.ts'
+import { finalNode, intBase, letter, monoEquals, nfrac, nodeExpr, nodeLatex, nparen, npow, nprod, nnum, nsum, sumBase, valueOf } from './term.ts'
 
 // Potenzgesetze (M13 Schritt 5c-2a): Jede Aufgabe wird unabhängig von der exakten Rechnung (term.ts) mit expr/evaluate.ts
 // nachgerechnet, an Stellen mit positiven Buchstaben und natürlichem n.
@@ -33,7 +34,8 @@ function same(a: Expr, b: Expr): boolean {
   return ENVS.every((env) => {
     const u = evaluate(a, env)
     const v = evaluate(b, env)
-    return Number.isFinite(u) && Number.isFinite(v) && Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(u), Math.abs(v))
+    // relativ, damit auch sehr kleine Werte zählen
+    return Number.isFinite(u) && Number.isFinite(v) && (u === 0 || v === 0 ? u === v : Math.abs(u - v) <= 1e-9 * Math.max(Math.abs(u), Math.abs(v)))
   })
 }
 
@@ -213,5 +215,61 @@ describe('Potenzgesetze: Lernkarten und Oberfläche', () => {
     expect(free.keyboard.kind).toBe('fraction')
     const plan = planPowerTask({ level: 3, seed: 82_000_001 })
     expect(plan.note).toContain('positive Zahlen')
+  })
+})
+
+describe('Potenzgesetze: Funde der unabhängigen Prüfung (19.11.2026)', () => {
+  const taskOf = (root: ReturnType<typeof nfrac>, letters: string[], withN: boolean): PowerTask => ({ level: 5, family: 'profi', root, latex: nodeLatex(root), solution: solvePower(root), letters, withN })
+
+  it('keine falsche Antwort mit demselben Wert, auch wenn die Basen in anderer Reihenfolge stehen', () => {
+    // die Nummern der Prüfung und 2000 weitere der Stufe 5 (Summen haben keinen exakten Wert als Produkt: dort mit Zahlen)
+    for (const s of [1229, 3647, 774498, ...Array.from({ length: 2000 }, (_, i) => 5000 + i)]) {
+      const t = buildPowerTaskFrom(5, s)
+      const valueOrNull = (w: Parameters<typeof valueOf>[0]) => {
+        try {
+          return valueOf(w)
+        } catch {
+          return null
+        }
+      }
+      const result = valueOf(t.solution.result)
+      for (const step of t.solution.steps) {
+        for (const w of step.wrongs) {
+          const v = valueOrNull(w.whole)
+          const equal = v ? monoEquals(v, result) : same(nodeExpr(w.whole), nodeExpr(t.solution.result))
+          expect(equal, `${t.latex}: ${w.latex}`).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('vergleicht im freien Modus relativ: sehr kleine Ergebnisse', () => {
+    const u = letter('u')
+    const root = nfrac(nparen(nprod(npow(intBase(9), ex(2)), npow(u)), ex(-2)), nprod(npow(intBase(81), ex(1, 1)), npow(u)))
+    const t = taskOf(root, ['u'], true)
+    expect(nodeLatex(t.solution.result)).toBe("\\frac{1}{3^{4n + 12} \\cdot u^{3}}")
+    expect(checkPowerAnswer(t, '\\frac{1}{3^{4n+12}u^{3}}').kind).toBe('correct')
+    expect(checkPowerAnswer(t, '0').kind).toBe('wrong')
+    expect(checkPowerAnswer(t, '\\frac{1}{3^{4n+13}u^{3}}').kind).toBe('wrong')
+    expect(checkPowerAnswer(t, '\\frac{1}{3^{4n+12}u^{2}}').kind).toBe('wrong')
+  })
+
+  it('Zahlen-Basen mit n und gemeinsamem Primfaktor sind noch nicht fertig, (x + 1) und (1 + x) sind dieselbe Basis', () => {
+    const w = letter('w')
+    const t = taskOf(nfrac(npow(intBase(2), ex(3, 3)), nprod(npow(intBase(4), ex(0, 1)), npow(w, ex(3)))), ['w'], true)
+    expect(nodeLatex(t.solution.result)).toBe('\\frac{2^{n + 3}}{w^{3}}')
+    expect(checkPowerAnswer(t, '\\frac{2^{3n+3}}{4^{n} w^{3}}').kind).toBe('unfinished')
+    expect(checkPowerAnswer(t, '\\frac{2^{n+3}}{w^{3}}').kind).toBe('correct')
+    const x = variable('x')
+    const s = sumBase(add(x, num(1)))
+    const u = taskOf(nfrac(nprod(npow(s, ex(5)), npow(letter('x'), ex(2))), npow(s, ex(2))), ['x'], false)
+    expect(checkPowerAnswer(u, '\\frac{(x+1)^{5}}{(1+x)^{2}}x^{2}').kind).toBe('unfinished')
+    expect(checkPowerAnswer(u, 'x^{2}(1+x)^{3}').kind).toBe('correct')
+  })
+
+  it('verrechnet eine Zahl mit der Potenz derselben Primzahl: (3ⁿ⁺¹ − 3ⁿ⁻¹) / 6 = 4 · 3ⁿ⁻²', () => {
+    const three = intBase(3)
+    const root = nfrac(nsum({ sign: 1, node: npow(three, ex(1, 1)) }, { sign: -1, node: npow(three, ex(-1, 1)) }), nnum(6))
+    expect(nodeLatex(solvePower(root).result)).toBe('4 \\cdot 3^{n - 2}')
   })
 })

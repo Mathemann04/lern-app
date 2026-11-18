@@ -29,6 +29,7 @@ import {
   finalNode,
   flatten,
   intBase,
+  monoEquals,
   nfrac,
   nneg,
   nnum,
@@ -156,9 +157,8 @@ const intPow = (v: bigint, k: Exp): bigint => v ** BigInt(Number(k.c.n))
 // prüfen das unabhängig mit expr/evaluate.ts
 function sameValue(a: PNode, b: PNode): boolean {
   try {
-    const u = valueOf(a)
-    const v = valueOf(b)
-    return nodeLatex(finalNode(u)) === nodeLatex(finalNode(v))
+    // exakter Vergleich der Werte, unabhängig von der Reihenfolge der Basen (Fund der Prüfung vom 19.11.2026)
+    return monoEquals(valueOf(a), valueOf(b))
   } catch {
     return nodeLatex(a) === nodeLatex(b)
   }
