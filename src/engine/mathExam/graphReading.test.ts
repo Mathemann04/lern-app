@@ -238,6 +238,60 @@ describe('Klausuraufgabe Graph ablesen', () => {
     expect(checked).toBeGreaterThan(SEEDS.length / 2)
   })
 
+  it('nach einem Fehler ist keine andere Antwort gleichwertig zur erwarteten, und φ steht in ]−π, π] (Befunde der Prüfung)', () => {
+    // vorher: Mit falscher Amplitude war „falsche Richtung“ dieselbe Kurve wie die erwartete Gleichung (seed 2389), mit falscher
+    // Laufzeitdifferenz „geteilt statt malgenommen“ bis auf 2π der erwartete Phasenwinkel (seed 290); gewählt gab das keine
+    // Punkte, eingetippt volle. Mit ω = 4/π stand φ = 16/π da, außerhalb von ]−π, π] (seed 2053)
+    const shownValue = (content: string) => {
+      const parsed = parseLatex(rhsOf(content))
+      if (!parsed.ok) throw new Error(content)
+      return parsed.expr
+    }
+    let followed = 0
+    for (const seed of [...SEEDS, 290, 368, 1004, 1459, 2053, 2389]) {
+      const task = examTask(seed)
+      if (kindOf(task) === 'arctan') continue
+      const truth = truthOf(task)
+      const T = valueOf(truth.get('b-periode')!.option)
+      const items = itemsOf(task)
+      for (const [k, earlier] of items.entries()) {
+        for (const wrong of truth.get(earlier.id)!.build.options.filter((o) => o.errorRuleId)) {
+          let answers: Record<string, string> = { ...truthAnswers(task), [earlier.id]: wrong.id }
+          for (const later of items.slice(k + 1)) {
+            const build = examState(task, answers).find((s) => s.item.id === later.id)!.build!
+            answers = { ...answers, [later.id]: build.expected }
+            if (build.expected === build.correct) continue
+            followed++
+            const expected = build.options.find((o) => o.id === build.expected)!
+            expect(expected.errorRuleId, `${seed} ${wrong.content} → ${later.id}`).toBeUndefined()
+            if (slug(later.id) === 'funktion') {
+              const e = shownValue(expected.content)
+              for (const o of build.options.filter((x) => x !== expected)) {
+                const same = pointsOf(task).every(([x]) => Math.abs(evaluate(shownValue(o.content), { x }) - evaluate(e, { x })) < 1e-9)
+                expect(same, `${seed} ${wrong.content}: ${o.content} wie ${expected.content}`).toBe(false)
+              }
+              continue
+            }
+            const period = slug(later.id) === 'phase' ? 2 * Math.PI : null
+            const v = valueOf(expected)
+            for (const o of build.options.filter((x) => x !== expected)) {
+              const d = valueOf(o) - v
+              const same = period === null ? Math.abs(d) < 1e-9 : Math.abs(d / period - Math.round(d / period)) < 1e-9
+              expect(same, `${seed} ${wrong.content} → ${later.id}: ${o.content} wie ${expected.content}`).toBe(false)
+            }
+            if (slug(later.id) === 'phase') {
+              const shown = evaluate(shownValue(expected.content), {})
+              expect(shown > -Math.PI && shown <= Math.PI + 1e-12, `${seed}: ${expected.content}`).toBe(true)
+              expect(Math.abs((shown - v) / (2 * Math.PI) - Math.round((shown - v) / (2 * Math.PI))), expected.content).toBeLessThan(1e-9)
+            }
+          }
+        }
+      }
+      expect(T).toBeGreaterThan(0)
+    }
+    expect(followed).toBeGreaterThan(SEEDS.length)
+  })
+
   it('Werte eingetippter Zahlen für spätere Fragen: Brüche mal π hoch −1, 0 oder 1', () => {
     expect(pvOf(Math.PI / 2)).toEqual({ q: { n: 1n, d: 2n }, pi: 1 })
     expect(pvOf(-1.5)).toEqual({ q: { n: -3n, d: 2n }, pi: 0 })

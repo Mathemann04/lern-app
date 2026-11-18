@@ -90,7 +90,8 @@ function typedValue(input: readonly (readonly string[])[]): WaveValue | null {
 
 type WrongValue = { readonly value: PV; readonly rule: string }
 // erwarteter Wert aus den eigenen früheren Antworten, mit typischen Fehlern dazu und dem Lösungsweg
-type Follow = { readonly value: PV; readonly wrongs: readonly WrongValue[]; readonly explanation: Explanation }
+// shown: rechte Seite der Antwort, wenn sich der Wert in ]−π, π] nicht als Bruch mal π-Potenz schreiben lässt
+type Follow = { readonly value: PV; readonly wrongs: readonly WrongValue[]; readonly explanation: Explanation; readonly shown?: string }
 
 type ValueItemSpec = {
   readonly id: string
@@ -143,13 +144,15 @@ function valueItem(s: ValueItemSpec): ExamItem {
       const plain: ExamItemBuild = { options: base, expected: correct, correct, explanation: s.step.explanation, entries }
       const f = s.follow ? s.follow(chosen) : null
       if (!f || sameModulo(f.value, a.value, a.modulo)) return plain
-      const expected = contentOf(a, f.value)
-      // die erwartete Antwort trägt keinen Fehler (sie folgt richtig aus den eigenen Werten)
-      const options = base.some((o) => o.id === expected)
-        ? base.map((o) => (o.id === expected ? { id: o.id, content: o.content, value: o.value } : o))
-        : [...base, { id: expected, content: expected, value: { wave: f.value } satisfies WaveValue }]
+      // Eine falsche Antwort der richtigen Lösung mit demselben Wert (bis auf Vielfache von modulo) fällt weg, an ihre Stelle
+      // tritt die erwartete (Befund der Prüfung: gewählt gab sie sonst keine Punkte, eingetippt volle)
+      const expected = f.shown ? `$${a.name} = ${f.shown}$` : contentOf(a, f.value)
+      const kept = base.filter((o) => {
+        const v = valueOf(o)
+        return o.id !== expected && !(v !== null && sameModulo(v, f.value, a.modulo))
+      })
       return {
-        options,
+        options: [...kept, { id: expected, content: expected, value: { wave: f.value } satisfies WaveValue }],
         expected,
         correct,
         explanation: f.explanation,
@@ -203,8 +206,13 @@ function phaseFollow(shiftId: string, omegaId: string, shift: PV, omega: PV): (c
     const w = ownOmega ?? omega
     return attempt(() => {
       const raw = pvMul(w, s)
-      const phi = attempt(() => normRange(raw, TWO_PI)) ?? raw
-      const wrap = pvEq(raw, phi) ? '' : ` Damit $-\\pi < \\varphi \\le \\pi$ gilt, ${raw.q.n > 0n ? 'ziehst du Vielfache von $2\\pi$ ab' : 'addierst du Vielfache von $2\\pi$'}: $\\varphi = ${pvLatex(phi)}$.`
+      const normed = attempt(() => normRange(raw, TWO_PI))
+      // ohne π-Potenz 1 (z. B. 16/π) lässt sich der Wert nur als Rechnung in ]−π, π] bringen: \frac{16}{\pi} - 2\pi
+      const n = Math.ceil(pvNum(raw) / (2 * Math.PI) - 0.5)
+      const shown = normed || n === 0 ? null : `${pvLatex(raw)} ${n > 0 ? '-' : '+'} ${2 * Math.abs(n)}\\pi`
+      const phi = normed ?? raw
+      const moved = shown ?? (pvEq(raw, phi) ? null : pvLatex(phi))
+      const wrap = moved ? ` Damit $-\\pi < \\varphi \\le \\pi$ gilt, ${pvNum(raw) > 0 ? 'ziehst du Vielfache von $2\\pi$ ab' : 'addierst du Vielfache von $2\\pi$'}: $\\varphi = ${moved}$.` : ''
       const divided = attempt(() => pvDiv(s, w))
       const wrongs: WrongValue[] = [
         { value: s, rule: 'fkt-gr-shift-phi' },
@@ -212,7 +220,7 @@ function phaseFollow(shiftId: string, omegaId: string, shift: PV, omega: PV): (c
         { value: attempt(() => normRange(pvNeg(raw), TWO_PI)) ?? pvNeg(raw), rule: 'fkt-gr-shift-dir' },
       ]
       const line = `\\varphi = \\omega \\cdot \\frac{\\varphi}{\\omega} = ${pvLatex(w)} \\cdot ${parenNeg(s)} = ${pvLatex(raw)}`
-      return { value: phi, wrongs, explanation: { detailed: `Mit deinen Werten: $${line}$.${wrap}`, short: `$${line}$` } }
+      return { value: phi, wrongs, explanation: { detailed: `Mit deinen Werten: $${line}$.${wrap}`, short: `$${line}$` }, ...(shown ? { shown } : {}) }
     })
   }
 }
@@ -272,7 +280,8 @@ function functionItem(s: FunctionItemSpec): ExamItem {
   const ordered = [truth.right, ...truth.wrongs]
   const base: ExamOption[] = s.order.filter((i) => i < ordered.length).map((i) => ordered[i])
   const correct = truth.right.id
-  const entriesFor = (v: OscValues, shift: PV): ExamEntries => {
+  const baseExprs = new Map(base.map((o) => [o.id, exprOf(o.content.replace(/^\$f\(x\) = /, '').replace(/\$$/, ''))]))
+  const entriesFor =(v: OscValues, shift: PV): ExamEntries => {
     const target = exprOf(rhsOf(v))
     const wrongs: WaveFunctionWrong[] = functionWrongs(v, shift, period).map((w) => ({ expr: exprOf(w.rhs), rule: w.rule }))
     return {
@@ -308,9 +317,11 @@ function functionItem(s: FunctionItemSpec): ExamItem {
       if (!ownExpr || sameCurve(ownExpr, exprOf(rhsOf(s.truth)), period)) return plain
       const ownEntries = attempt(() => entriesFor(mine, attempt(() => pvDiv(mine.phi, mine.omega)) ?? s.shift))
       if (!ownEntries) return plain
-      const opts = base.some((o) => o.id === own) ? base.map((o) => (o.id === own ? { id: o.id, content: o.content } : o)) : [...base, { id: own, content: own }]
+      // eine falsche Antwort der richtigen Lösung mit derselben Kurve fällt weg, an ihre Stelle tritt die erwartete (Befund der
+      // Prüfung)
+      const kept = base.filter((o) => o.id !== own && (o.id === correct || !sameCurve(baseExprs.get(o.id)!, ownExpr, period)))
       return {
-        options: opts,
+        options: [...kept, { id: own, content: own }],
         expected: own,
         correct,
         explanation: { detailed: `Mit deinen Werten $A = ${heightLatex(mine.A)}$, $\\omega = ${pvLatex(mine.omega)}$, $\\varphi = ${pvLatex(mine.phi)}$ und $b = ${heightLatex(mine.b)}$: $${line(mine)}$.`, short: `$${line(mine)}$` },
