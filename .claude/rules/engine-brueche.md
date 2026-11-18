@@ -61,3 +61,5 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     falsche Reihenfolgen für die Fehler), `errorRules.ts` (typische Fehler,
     Ids `frac-…`; `freeOnly`: nur für die Diagnose im freien Modus).
     Buchstaben: alle Kleinbuchstaben außer $e$ und $i$
+  - Seit M13 Schritt 5c-1 hängt das Verzeichnis der Bausteine (`tasks/fractionIndex.ts`) an den Aufgaben: Ändert sich eine
+    Vorlage, der Baukasten oder `factorize`, `node scripts/fraction-index.ts` laufen lassen (Einzelheiten in `engine-aufgaben.md`).

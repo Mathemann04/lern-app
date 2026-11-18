@@ -26,3 +26,10 @@ Differentialrechnung: Man wendet sie mit Algebra an, sie folgen aber aus dem Gre
 
 Physik, Technische Mechanik und Werkstoffkunde bekommen dasselbe Schema; ihre Gebiete folgen den Kapiteln ihrer Skripte.
 Die Ids im Code bleiben, wo es geht, damit der Fortschritt auf dem Gerät erhalten bleibt.
+
+## Vorgemerkt aus M13
+
+- **Terme umformen** (M13 Schritt 5c-1): Die Bausteine gibt es, aber die Stufen bringen noch Stoff (Stufe 1 Zahlenbrüche bis Stufe 5
+  alles), und ein einzelner Baustein aus Stufe 5 hat wenige Formen (Differenzenquotienten 2, Hyperbelfunktionen 12 unter 200).
+  Hier: eigene Aufgaben je Baustein in allen Stufen (wie M6 Schritt 4 beim Umstellen), danach Stufen nach Verschachtelung mit den
+  Namen der anderen Tätigkeiten.

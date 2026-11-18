@@ -176,8 +176,8 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
         for (const level of part.levels) expect(course.levels.map((l) => l.level), part.id).toContain(level)
       }
     }
-    // Vereinfachen hat (noch) keine Bausteine, Ableiten seit M13 Schritt 4a-1
-    expect(courseById(FRACTIONS)!.course.parts).toBeUndefined()
+    // Bausteine bei Ableiten seit M13 Schritt 4a-1, bei Terme umformen seit 5c-1
+    expect(courseById(FRACTIONS)!.course.parts?.map((p) => p.id)).toEqual(['zahlenbrueche', 'produkte', 'ausklammern', 'zerlegen', 'doppelbrueche', 'dritte', 'wurzeln', 'expln', 'winkel', 'hyperbel', 'partialbruch', 'diffquot', 'grenzwert', 'teleskop', 'komplex'])
     expect(courseById(DERIVATIVES)!.course.parts?.map((p) => p.id)).toEqual(['potenzen', 'exp', 'log', 'winkel', 'arkus', 'hyperbel', 'produkt', 'quotient', 'kette', 'logarithmisch', 'implizit', 'zweite'])
   })
 
@@ -186,7 +186,9 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
     expect(partsAvailable(atombau, 1).map((p) => p.id)).toEqual(['stoffe', 'teilchen', 'isotope-ionen'])
     expect(partsAvailable(atombau, 2).map((p) => p.id)).toEqual(['teilchen', 'isotope-ionen', 'modelle', 'licht'])
     expect(partsAvailable(atombau, 3)).toHaveLength(5)
-    expect(partsAvailable(courseById(FRACTIONS)!.course, 1)).toEqual([])
+    // Terme umformen: in Stufe 1 nur Zahlenbrüche, auch als Doppelbruch
+    expect(partsAvailable(courseById(FRACTIONS)!.course, 1).map((p) => p.id)).toEqual(['zahlenbrueche', 'doppelbrueche'])
+    expect(partsAvailable(courseById('chem-ph')!.course, 1)).toEqual([])
   })
 
   it('hat die Mischung in Chemie 1 (nicht in Mathe) und findet Fächer und ihre Themen', () => {

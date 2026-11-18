@@ -259,3 +259,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   (blass gestrichelt), Hilfslinien der Stufe nur beim Halt, Liste `data-testid="build-steps"` (wächst mit, bleibt stehen); „Typischen
   Fehler zeigen“ springt ans Ende und zeigt `mistake.curves` (`data-curve="mistake"`). Der Stand gehört zu seinem `build` (ein anderer Graph beginnt von vorn, ohne Effekt).
   Browser-Tests in `e2e/functions.spec.ts`.
+- Seit M13 Schritt 5c-1 heißen Gebiete und Tätigkeiten wie in Skript und Lehrbuch: Gebiet „Algebra“ (Id `grundlagen`), „Lineare Algebra
+  und analytische Geometrie“ (`lineare-algebra`), Tätigkeiten „Terme umformen“ (`brueche`, orange) und „Gleichungen lösen“ (`umstellen`,
+  blau), Lernkarten-Ordner ebenso. „Terme umformen“ hat Bausteine (`ActivityScreen.tsx` statt `CourseScreen.tsx`), Stufen mit Kurznamen
+  Zahlen, Produkte, Summen, Zerlegen, Profi. `PartPicker.tsx` zeigt die Gruppen in der Reihenfolge ihrer Bausteine. Browser-Test
+  `e2e/fraction-blocks.spec.ts`.

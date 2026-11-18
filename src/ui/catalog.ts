@@ -1,5 +1,6 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { FRACTION_COMBOS } from '../engine/tasks/fractionCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -124,6 +125,9 @@ export type Course = {
   // Engine erzeugt, z. B. rearrangeCombos.ts). Eine Auswahl lässt sich üben, wenn eine dieser Mengen ganz angekreuzt ist;
   // die Seite heißt dann „Seite einer Tätigkeit" (ActivityScreen.tsx)
   readonly blockCombos?: Readonly<Partial<Record<Level, readonly (readonly string[])[]>>>
+  // Bausteine nur zum Ankreuzen, Aufgabennummern weiter ohne Baustein („3-4711“; Terme umformen, M13 Schritt 5c-1): Adressen wie
+  // „hyperbel.4-3“ gibt es dort nicht
+  readonly plainNumbers?: boolean
   // Knopf „nur“ wirkt nur in der eigenen Gruppe (Tätigkeiten, bei denen eine Aufgabe aus jeder Gruppe Bausteine braucht, wie
   // Ableiten mit Funktionen und Regeln, M13 Schritt 4a-1): „nur Kettenregel“ lässt die Funktionen, wie sie sind
   readonly onlyInGroup?: boolean
@@ -209,7 +213,7 @@ export type Subject = {
   // Klausur aus Bausteinen (M13, Mathe): Klausur-Karte auf der Seite des Fachs und Klausur-Überblick je Baustein; für die
   // Bausteine mit Klausuraufgabe „Klausuraufgabe üben" (#/klausur/<fach>/aufgabe/<N>). Ein Test vergleicht mit der Engine
   readonly examBlocks?: ExamBlocks
-  // Seite des Fachs zeigt die Themen als Tätigkeiten (M6, Mathe: Vereinfachen, Gleichungen umstellen, Ableiten) statt
+  // Seite des Fachs zeigt die Themen als Tätigkeiten (M6, Mathe: Terme umformen, Gleichungen lösen, Ableiten …) statt
   // der Gebiete; die Gebiete bleiben für alte Adressen
   readonly activities?: boolean
   // „Demnächst" auf der Seite des Fachs (sonst die Gebiete ohne spielbares Thema)
@@ -308,40 +312,47 @@ const derivativeLevels: LevelPreview[] = [
   },
 ]
 
+// Terme umformen (früher „Vereinfachen“): Die Stufen bringen vorerst noch Stoff (Stufe 1 Zahlenbrüche … Stufe 5 alles), darum
+// heißen sie kurz nach ihm statt wie bei den anderen Tätigkeiten (M13 Schritt 5c-1, docs/ENTSCHEIDUNGEN.md).
 const fractionLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
+    name: 'Zahlen',
     title: 'Zahlenbrüche: bis zu vier Brüche, Punkt vor Strich, Klammern, Dezimalzahlen',
     examples: [String.raw`\frac{3}{4} - \frac{2}{3} \cdot \frac{9}{8}`, String.raw`\left(\frac{5}{6} - 0{,}75\right) : \frac{7}{12}`, String.raw`\frac{\frac{3}{4} - \frac{1}{6}}{\frac{7}{8}}`],
   },
   {
     level: 2,
     available: true,
+    name: 'Produkte',
     title: 'Buchstaben in Produkten: Hauptnenner, über Kreuz kürzen, viele Buchstaben',
     examples: [String.raw`\frac{5}{6a^2b} - \frac{3}{4ab^3} + \frac{1}{3b}`, String.raw`\frac{12m^3n}{18mn^4} \cdot \frac{9n^2}{4m}`, String.raw`\frac{3x}{4y} : \frac{9x^2}{8y^3} - \frac{2}{3x}`],
   },
   {
     level: 3,
     available: true,
+    name: 'Summen',
     title: 'Summen in Zähler und Nenner: ausklammern, binomische Formeln, vertauschte Differenzen',
     examples: [String.raw`\frac{a^2 - b^2}{ab - b^2}`, String.raw`\frac{3}{2x - 6} - \frac{x}{x^2 - 9}`, String.raw`\frac{x^2 - 4}{3x} \cdot \frac{6x^2}{x^2 + 4x + 4}`],
   },
   {
     level: 4,
     available: true,
+    name: 'Zerlegen',
     title: 'Zerlegen: Zahl vorn, zwei Buchstaben, in Gruppen; Doppelbrüche, e-Funktion, ln, sin',
     examples: [String.raw`\frac{2x^2 - x - 3}{x^2 - 1}`, String.raw`\frac{ax - ay + bx - by}{x^2 - y^2}`, String.raw`\frac{\frac{1}{a} - \frac{1}{b}}{\frac{1}{a^2} - \frac{1}{b^2}}`],
   },
   {
     level: 5,
     available: true,
+    name: 'Profi',
     title: 'Profi: alles ineinander, Differenzenquotienten, dritte Potenzen, Wurzeln, Winkelfunktionen, e und ln, Partialbruchzerlegung, komplexe Zahlen, Grenzwerte, Teleskopsummen, Hyperbelfunktionen',
     examples: [String.raw`\frac{\sqrt{x+h} - \sqrt{x}}{h}`, String.raw`\frac{3 + 4\mathrm{i}}{1 - 2\mathrm{i}}`, String.raw`{\frac{2}{x^2 - 1} = \frac{1}{x - 1} - \frac{1}{x + 1}}`],
   },
 ]
 
-// Gleichungen umstellen (Plan M3): Stufen 1 bis 5 geführt und frei spielbar. Seit M6 (Schritt 3) heißt die Stufe nur
+// Gleichungen lösen (Plan M3, bis M13 Schritt 5c-1 „Gleichungen umstellen“): Stufen 1 bis 5 geführt und frei spielbar. Seit M6 (Schritt 3) heißt die Stufe nur
 // noch „wie verschachtelt"; was drankommt, sagen die angekreuzten Bausteine. Die Beispiele zeigt die Galerie, die Seite
 // der Tätigkeit zieht ein Beispiel aus der Auswahl.
 const rearrangeLevels: LevelPreview[] = [
@@ -1167,7 +1178,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
     title: 'Mathematik MB1',
-    description: 'Vereinfachen, Gleichungen umstellen, Funktionen, Grenzwerte, Ableiten und Vektoren',
+    description: 'Terme umformen, Gleichungen lösen, Funktionen, Grenzwerte, Ableiten, Vektoren und Matrizen',
     icon: 'derivative',
     tone: 'blue',
     activities: true,
@@ -1196,27 +1207,33 @@ export const SUBJECTS: readonly Subject[] = [
     },
     areas: [
       {
+        // Gebiet „Algebra“ (Name seit M13 Schritt 5c-1 wie in Skript und Lehrbuch, vorher „Grundlagen“; die Id bleibt)
         id: 'grundlagen',
-        title: 'Grundlagen',
-        description: 'Brüche, Gleichungen umstellen, Potenzen und Logarithmen',
+        title: 'Algebra',
+        description: 'Terme umformen und Gleichungen lösen',
         icon: 'basics',
         tone: 'orange',
         courses: [
           {
             id: FRACTIONS,
-            // Tätigkeit „Vereinfachen" (M6); bis Schritt 6 mit den Stufen der Brüche
-            title: 'Vereinfachen',
-            description: 'Brüche und Terme kürzen, zusammenfassen und zerlegen, vom Zahlenbruch bis zu Partialbrüchen und komplexen Zahlen',
+            // Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt): seit 5c-1 mit Bausteinen zu den
+            // Aufgaben, die es schon gibt (Stufen wie bisher)
+            title: 'Terme umformen',
+            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
             icon: 'fraction',
             cards: 'brueche',
             levels: fractionLevels,
             free: true,
             focus: true,
+            parts: blockParts(FRACTION_BLOCKS, FRACTION_COMBOS),
+            blockCombos: splitCombos(FRACTION_COMBOS),
+            plainNumbers: true,
           },
           {
             id: REARRANGE,
-            title: 'Gleichungen umstellen',
-            description: 'Nach einer Variablen auflösen: Bausteine ankreuzen, von Brüchen und Wurzeln bis quer durch die Mathematik',
+            // bis M13 Schritt 5c-1 „Gleichungen umstellen“ (die Id bleibt)
+            title: 'Gleichungen lösen',
+            description: 'Gleichungen lösen und Formeln umstellen: Bausteine ankreuzen, von Brüchen und Wurzeln bis quer durch die Mathematik',
             icon: 'rearrange',
             tone: 'blue',
             cards: 'umstellen',
@@ -1288,8 +1305,9 @@ export const SUBJECTS: readonly Subject[] = [
         ],
       },
       {
+        // bis M13 Schritt 5c-1 „Vektoren und Matrizen“ (die Id bleibt)
         id: 'lineare-algebra',
-        title: 'Vektoren und Matrizen',
+        title: 'Lineare Algebra und analytische Geometrie',
         description: 'Vektoren, Geraden und Ebenen, Matrizen und Gleichungssysteme',
         icon: 'vectors',
         tone: 'cyan',
@@ -1819,6 +1837,8 @@ export const SUBJECTS: readonly Subject[] = [
 export const isCourseAvailable = (course: Course) => course.levels.some((l) => l.available)
 // Tätigkeit mit Bausteinen (M6): eigene Seite „Was soll drankommen? / Wie verschachtelt?" (ActivityScreen.tsx)
 export const hasBlocks = (course: Course) => course.blockCombos !== undefined
+// Gibt es Aufgabennummern mit Baustein („exp.1-4711“)?
+export const hasBlockNumbers = (course: Course) => hasBlocks(course) && !course.plainNumbers
 export const isAreaAvailable = (area: Area) => area.courses.some(isCourseAvailable)
 // Fach mit mindestens einem spielbaren Gebiet: eigene Kachel und Seite; sonst „Demnächst"
 export const isSubjectAvailable = (subject: Subject) => subject.areas.some(isAreaAvailable)

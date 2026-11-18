@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1, 5b-2a und 5b-2b fertig
-(15. bis 18.11.2026), als Nächstes Schritt 5b-3 (Bild „Kurve aufbauen“).
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3 und 5c-1 fertig
+(15. bis 18.11.2026), als Nächstes Schritt 5c-2 (Potenz- und Wurzelgesetze).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -351,7 +351,8 @@ Pull Request.
    - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
      und Lehrbuch und „Terme umformen“ mit Bausteinen zum Ankreuzen. Vorschlag zum Teilen: **5c-1** Namen ändern und Bausteine
      für das, was „Vereinfachen“ heute kann; **5c-2** Potenz- und Wurzelgesetze (mit „Nenner rational machen“); **5c-3**
-     Logarithmengesetze, e und ln. Danach 6a.
+     Logarithmengesetze, e und ln. Danach 6a. **5c-1 fertig** (18.11.2026), Einzelheiten unten unter „Terme umformen mit
+     Bausteinen: so gebaut“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
@@ -846,6 +847,44 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   zwischen den Stufen; der Fehler ist die rote Kurve, deutlich anders, mit richtigen Sätzen, und fehlt nur, wo er kaum zu sehen
   wäre), `ui/draw/buildTimeline.test.ts` (Ablauf stetig, jede Stufe gehalten), `mathExam/graphReading.test.ts` (Klausuraufgabe),
   Browser-Tests in `e2e/functions.spec.ts` (Aufbau, Fehler während des Aufbaus, ganz abspielen, „Bewegung reduzieren“). Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (7598 mit Aufbau, 3637 mit Fehler: Stufen, Formeln, Richtungswörter, Zahlen, Hilfslinien, Ausschnitt, Gitter, Werte zwischen den Stufen, rote Kurve und Sätze ohne Befund); in 0,5 % der Aufgaben fehlt die Hilfslinie der Amplitude, weil der Hochpunkt von $A\cos x$ bzw. $A\sin x$ außerhalb des schmalen Bildes liegt (Satz und Formel stehen trotzdem da).
+
+## Terme umformen mit Bausteinen: so gebaut (Schritt 5c-1)
+
+- **Neue Namen** (nur Titel, Texte, Doku und Browser-Tests; die Ids bleiben, damit Fortschritt und Auswahl auf dem Gerät
+  bleiben): Gebiet „Grundlagen“ → „Algebra“ (`grundlagen`), „Vektoren und Matrizen“ → „Lineare Algebra und analytische
+  Geometrie“ (`lineare-algebra`), Tätigkeit „Vereinfachen“ → „Terme umformen“ (`brueche`), „Gleichungen umstellen“ →
+  „Gleichungen lösen“ (`umstellen`), ebenso die Ordner der Lernkarten. Die Gruppe „Grundlagen“ auf der Seite „Gleichungen lösen“
+  bleibt bis M14.
+- **15 Bausteine** in vier Gruppen (Tabelle „Vereinfachen“ in docs/PLAN-M6.md): Zahlen (Zahlenbrüche), Terme (Buchstaben in
+  Produkten, Ausklammern und binomische Formeln, Zerlegen, Doppelbrüche, Dritte Potenzen), Funktionen (Wurzeln, e-Funktion und
+  Logarithmus, Winkel- und Hyperbelfunktionen), Aus späteren Kapiteln (Partialbruchzerlegung, Differenzenquotienten, Grenzwerte,
+  Teleskopsummen, komplexe Zahlen). „Gesetze“ (Potenz-, Wurzel-, Logarithmengesetze) kommt mit 5c-2 und 5c-3.
+- **Zuordnung an der Aufgabe** (`tasks/fractionBlocks.ts`, wie beim Umstellen): Vorlagen der Stufe 5 mit eigenem Stoff haben
+  ihren Baustein, was erst beim Lösen entsteht, gehört dazu (beim Grenzwert zerlegen und kürzen). Alle anderen Aufgaben haben
+  genau einen von Zahlenbrüche, Buchstaben in Produkten, Ausklammern und binomische Formeln, Zerlegen: den höchsten, den ein
+  Zähler oder Nenner verlangt (Zerlegen, wenn die Zerlegung mehr als ein Ausklammern oder eine binomische Formel braucht). Dazu
+  „Doppelbrüche“, wenn ein Bruch in einem Bruch steht, „Dritte Potenzen“ bei einer Summe oder Differenz zweier dritter Potenzen
+  (in der Leiter wie eine binomische Formel) und die Funktionen, die in der Aufgabe stehen.
+- **Verzeichnis** wie beim Umstellen: `scripts/fraction-index.ts` (gut eine Minute) schreibt für die Nummern 1 bis 2000 (Stufen
+  1 bis 3), 3000 (Stufe 4) und 10 000 (Stufe 5) die Bausteine (`fractionIndex.ts`) und die Kombinationen (`fractionCombos.ts`, 2,
+  2, 1, 11 und 38 je Stufe) für die Seiten ohne Engine. Ziehen (`fractionPick.ts`): Passt jede Kombination der Stufe zur Auswahl,
+  eine beliebige Nummer wie bisher (mit Probe); sonst eine Nummer aus dem Verzeichnis, jede gleich oft, damit die Mischung der
+  Vorlagen bleibt.
+- **Stufen** bringen vorerst weiter ihren Stoff (1 Zahlenbrüche, 2 Buchstaben in Produkten, 3 Summen, 4 Zerlegen, 5 alles) und
+  heißen kurz danach („Zahlen“, „Produkte“, „Summen“, „Zerlegen“, „Profi“). Ein Baustein, den es in der Stufe nicht gibt, steht
+  blass mit „erst ab Stufe 4“; „Stufe 4 wählen“ springt hin.
+- **Grenzen:** Kreuzt man nur einen Baustein aus Stufe 5 an, sind die Aufgaben wenig abwechslungsreich, weil diese Vorlagen für
+  die Mischung der Stufe gebaut sind (unter 200 Aufgaben: Differenzenquotienten allein 2 Formen, Hyperbelfunktionen 12,
+  Winkelfunktionen 28, Teleskopsummen 30, e-Funktion und Logarithmus 62; die Bausteine der Terme 155 bis 200). Der Test hält die
+  heutigen Zahlen als Untergrenze fest. Abhilfe: eigene Aufgaben je Baustein in allen Stufen (wie M6 Schritt 4 beim Umstellen),
+  dann auch Stufen nach Verschachtelung; vorgemerkt nach den Klausuren (M14).
+- **Tests:** `tasks/fractionBlocks.test.ts` (Beispiele je Regel, an 750 erzeugten Aufgaben Bausteine gegen den Inhalt, Verzeichnis
+  vollständig und aktuell, Ziehen nur mit angekreuzten Bausteinen, Abwechslung je Baustein allein), Browser-Test
+  `e2e/fraction-blocks.spec.ts` (neue Namen, Gruppen, „nur Zerlegen“ mit „Stufe 4 wählen“, Stufe 5 mit zwei Funktionen).
+- **Nach der unabhängigen Prüfung** (alle Nummern des Verzeichnisses und je Stufe 3000 weitere nachgerechnet, 10 151 Ziehungen zu
+  zufälligen Auswahlen: nie ein nicht angekreuzter Baustein, Oberfläche und Engine einig): In gemischten Aufgaben der Stufe 5 fehlte
+  „Dritte Potenzen“ bei Nennern wie $x^3 - 27$ (180 von 10 000 Nummern standen nur unter „Zerlegen“); jetzt erkannt und im Test.
+  Adressen mit Baustein wie „hyperbel.4-3“ öffnen bei Terme umformen keine Aufgabe mehr (`plainNumbers`).
 
 ## Bekannte Risiken
 

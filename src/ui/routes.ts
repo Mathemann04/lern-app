@@ -7,7 +7,7 @@ import {
   courseById,
   examSubjectOf,
   examTaskOf,
-  hasBlocks,
+  hasBlockNumbers,
   mockInfoOf,
   isAreaAvailable,
   isCourseAvailable,
@@ -159,8 +159,8 @@ export function parseRoute(fullPath: string): Route {
     // Wiederholung nur ohne gezieltes Üben und Mischung
     const review = focus || mix ? null : reviewOf(params.get('wiederholen'), course)
     const ref = parseTaskNumber(number)
-    // Nummern mit Baustein („exp.1-4711") gibt es nur bei Tätigkeiten mit Bausteinen
-    if (ref && seedBlock(ref.seed) && !hasBlocks(found.course)) return { page: 'home' }
+    // Nummern mit Baustein („exp.1-4711") gibt es nur bei Tätigkeiten mit Bausteinen, nicht bei Terme umformen (plainNumbers)
+    if (ref && seedBlock(ref.seed) && !hasBlockNumbers(found.course)) return { page: 'home' }
     if (ref) return { page: 'practice', course, mode, level: ref.level, seed: ref.seed, focus, mix, review }
     if (/^[1-5]$/.test(number)) return { page: 'practice', course, mode, level: Number(number) as Level, seed: null, focus, mix, review }
   }

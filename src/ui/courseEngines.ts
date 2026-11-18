@@ -56,8 +56,20 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
     }
   },
   [FRACTIONS]: async () => {
-    const [plan, free, forms] = await Promise.all([import('../engine/guided/fractionPlan.ts'), import('../engine/check/fractionAnswer.ts'), import('../engine/tasks/forms.ts')])
-    return { planGuidedTask: plan.planFractionTask, prepareFree: free.prepareFractionFree, formOf: forms.fractionForm }
+    const [plan, free, forms, pick] = await Promise.all([
+      import('../engine/guided/fractionPlan.ts'),
+      import('../engine/check/fractionAnswer.ts'),
+      import('../engine/tasks/forms.ts'),
+      import('../engine/tasks/fractionPick.ts'),
+    ])
+    return {
+      planGuidedTask: plan.planFractionTask,
+      prepareFree: free.prepareFractionFree,
+      formOf: forms.fractionForm,
+      // Bausteine (M13 Schritt 5c-1): parts sind die angekreuzten, ohne Angabe alle
+      nextSeed: (level, _shown, parts) => pick.nextFractionSeed(level, parts),
+      exampleLatex: pick.fractionExampleLatex,
+    }
   },
   [REARRANGE]: async () => {
     const [plan, free, forms, pick, terms, task] = await Promise.all([

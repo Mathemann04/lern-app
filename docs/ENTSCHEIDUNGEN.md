@@ -2287,3 +2287,34 @@ Neue Entscheidungen unten anfügen.
     nur in der Form mit Klammer (ausmultipliziert käme $\pi^2$).
   - **Dauer:** je Stufe 1,3 s Übergang und 1 s Halt, zusammen höchstens gut 11 s; die Liste der Stufen bleibt danach stehen, damit
     man den Weg in Ruhe nachlesen kann.
+- 18.11.2026: M13 Schritt 5c-1 (neue Namen, „Terme umformen“ mit Bausteinen, Spur A). Entscheidungen:
+  - **Gebiet „Lineare Algebra und analytische Geometrie“** (wie in der berichtigten Skizze für M14), nicht nur „Lineare Algebra“.
+    Die Lernkarten-Ordner heißen wie die Tätigkeiten („Terme umformen“, „Gleichungen lösen“). Die Gruppe „Grundlagen“ auf der Seite
+    „Gleichungen lösen“ bleibt bis M14 (sie gehört zur Seite, nicht zu den Gebieten).
+  - **Bausteine für die Aufgaben, die es gibt** (wie M6 Schritt 3 beim Umstellen): abgelesen an der Aufgabe, Nummern und Aufgaben
+    unverändert, Verzeichnis der Nummern 1 bis N je Stufe. Neue Aufgaben je Baustein gehören nicht zu 5c-1.
+  - **Eine Leiter für die Terme:** Zahlenbrüche, Buchstaben in Produkten, Ausklammern und binomische Formeln, Zerlegen; je Aufgabe nur
+    der höchste. Sonst hätte „nur Zerlegen“ kaum Aufgaben (fast jede Aufgabe zum Zerlegen hat auch eine binomische Formel), und wer
+    zerlegt, klammert ohnehin aus. Der Zusatz unter „Zerlegen“ sagt das. Brüche, deren Zähler und Nenner nur Produkte sind, zählen
+    als „Buchstaben in Produkten“, auch in einer Summe wie $1 + \frac{1}{x}$ (Hauptnenner ist Handwerkszeug).
+  - **Vorlagen mit eigenem Stoff** (Partialbrüche, Grenzwerte, Teleskopsummen, komplexe Zahlen, Differenzenquotienten, dritte
+    Potenzen, Wurzeln, Winkel- und Hyperbelfunktionen) haben nur ihren Baustein, ohne die Leiter: Was erst beim Lösen entsteht,
+    gehört zu ihm (wie beim Umstellen). Was in der Aufgabe sichtbar ist, zählt aber mit: Doppelbrüche und andere Funktionen
+    (Differenzenquotient von $\sqrt{x}$ braucht „Wurzeln“). Die Vorlage „e und ln“ gilt als Vorlage von „e-Funktion und Logarithmus“
+    (wie die der Winkel- und Hyperbelfunktionen: Ausklammern und Zerlegen in Gruppen gehören dazu); steht dort $\sin x$ oder $\cos x$,
+    kommt „Winkelfunktionen“ dazu.
+  - **Dritte Potenzen auch in gemischten Aufgaben** (nach der unabhängigen Prüfung): Eine Summe oder Differenz zweier dritter Potenzen
+    wie $x^3 - 27$ bringt „Dritte Potenzen“ und zählt in der Leiter wie eine binomische Formel (sonst stünde sie unter „Zerlegen“, das
+    laut Zusatz anderes meint).
+  - **„e-Funktion und Logarithmus“ als ein Baustein** wie in der Tabelle in docs/PLAN-M6.md (in Bruchaufgaben stehen $e^x$ und
+    $\ln x$ wie Buchstaben da; die Gesetze kommen mit 5c-3).
+  - **Ziehen ohne Gewicht je Baustein:** jede passende Nummer des Verzeichnisses gleich oft, damit die abgestimmte Mischung der
+    Vorlagen bleibt (gleich oft je Baustein brächte z. B. die Hyperbelfunktionen mit ihren 12 Formen viel zu oft). Passt jede
+    Kombination der Stufe zur Auswahl, wie bisher eine beliebige Nummer (geprüft, ob sie wirklich nur angekreuzte hat).
+  - **Stufen behalten ihren Stoff** und heißen kurz danach (Zahlen, Produkte, Summen, Zerlegen, Profi) statt Einstieg bis Profi: Die
+    Namen der anderen Tätigkeiten beschreiben die Verschachtelung, das gilt hier erst mit eigenen Aufgaben je Baustein.
+  - **Wenig Abwechslung bei einem einzelnen Baustein aus Stufe 5** (Differenzenquotienten allein 2 Formen unter 200, Hyperbelfunktionen
+    12): bekannt und im Plan unter „Grenzen“; der Test hält die heutigen Zahlen als Untergrenze. Eigene Aufgaben je Baustein in allen
+    Stufen kommen nach den Klausuren (M14), weil sie für die Klausur nichts bringen.
+  - **Gruppen in der Reihenfolge ihrer Bausteine** (`PartPicker.tsx`), nicht in der Reihenfolge der Liste aller Gruppen: So stehen
+    „Zahlen“ und „Terme“ oben; bei den anderen Tätigkeiten ändert sich nichts.

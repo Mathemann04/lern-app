@@ -232,3 +232,13 @@ Teil der Mathe-Engine `src/engine/` (reines TypeScript, ohne React).
     `umf-` suchen nur unter Nummern mit der passenden Art (`findPrepared`). Tests in `derivativeKitTest.ts` (jede Belegung je
     Art, geführt und frei, Anteil 25 bis 35 %)
 
+  - Terme umformen mit Bausteinen (M13 Schritt 5c-1, Kurs `brueche`): `FRACTION_BLOCKS` in `blocks.ts` (Gruppen `tu-zahlen`,
+    `tu-terme`, dazu `funktionen` und `spaeter`; Codes 72 bis 81, vorerst ohne Nummern mit Baustein). `tasks/fractionBlocks.ts`
+    (`fractionTaskBlocks`: Vorlagen mit eigenem Stoff `OWN_BLOCK` haben ihren Baustein, sonst genau einer der Leiter
+    zahlenbrueche < produkte < ausklammern < zerlegen über `factorize` je Zähler und Nenner; dazu `doppelbrueche` und die
+    Funktionen der Aufgabe). Verzeichnis `scripts/fraction-index.ts` → `fractionIndex.ts` und `fractionCombos.ts` (Größen in
+    `fractionIndexFormat.ts`, Alphabet aus `rearrangeIndexFormat.ts`); **nach jeder Änderung an Vorlagen, Baukasten der Brüche,
+    Bruch-Engine oder `fractionBlocks.ts` neu erzeugen** (gut eine Minute; der Test meldet ein veraltetes Verzeichnis).
+    `tasks/fractionPick.ts`: `nextFractionSeed` (passt jede Kombination der Stufe, beliebige Nummer mit Probe, sonst gleich oft aus
+    dem Verzeichnis), `fractionPool`, `fractionExampleLatex`. Tests `fractionBlocks.test.ts` (auch Abwechslung je Baustein allein,
+    `NARROW` = heutige Untergrenzen der Vorlagen aus Stufe 5)

@@ -34,7 +34,8 @@ export function PartPicker({ course, level, settings, selectAll = false }: Props
     <div className="space-y-1">
       {grouped ? (
         <div className="space-y-4">
-          {BLOCK_GROUPS.filter((group) => parts.some((part) => part.group === group.id)).map((group) => (
+          {/* Gruppen in der Reihenfolge ihrer Bausteine (Terme umformen: erst Zahlen und Terme, dann Funktionen) */}
+          {[...new Set(parts.map((part) => part.group))].flatMap((id) => BLOCK_GROUPS.filter((group) => group.id === id)).map((group) => (
             <section key={group.id} aria-labelledby={`group-${group.id}`}>
               <h3 id={`group-${group.id}`} className="px-3 pb-1 text-sm font-semibold text-zinc-600">
                 {group.title}
