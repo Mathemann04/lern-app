@@ -23,8 +23,9 @@ import {
 // Was drankommt (S1b): angekreuzte Unterthemen und Auswahl der Mischung aus den Einstellungen
 
 const atombau = courseById(ATOMBAU)!.course
-// ohne Unterthemen und ohne Bausteine (Vereinfachen; Ableiten hat seit M13 Schritt 4a-1 Bausteine)
-const fractions = courseById(FRACTIONS)!.course
+// ohne Unterthemen und ohne Bausteine: alle Mathe-Tätigkeiten haben seit M13 Schritt 5c-1 Bausteine, darum „Terme
+// umformen“ ohne sie (früher „Vereinfachen“)
+const fractions: Course = { ...courseById(FRACTIONS)!.course, title: 'Vereinfachen', parts: undefined, blockCombos: undefined }
 const derivatives = courseById(DERIVATIVES)!.course
 const chemistry = subjectById('chemie')!
 const withSkip = (skip: readonly string[], course = ATOMBAU): Settings => ({ ...DEFAULT_SETTINGS, skipParts: { [course]: skip } })

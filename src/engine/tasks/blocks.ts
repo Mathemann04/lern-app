@@ -51,6 +51,10 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'phys-einheiten', title: 'Einheiten' },
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
   { id: 'fkt-bausteine', title: 'Funktionen' },
+  // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1, früher „Vereinfachen“); dazu die Gruppen „Funktionen“ und „Aus späteren
+  // Kapiteln“ von oben
+  { id: 'tu-zahlen', title: 'Zahlen' },
+  { id: 'tu-terme', title: 'Terme' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -184,6 +188,29 @@ export const DERIVATIVE_BLOCKS: readonly Block[] = [
   { id: 'logarithmisch', title: 'Logarithmisch ableiten', note: 'x in Basis und Hochzahl, wie x hoch x', group: 'abl-regeln' },
   { id: 'implizit', title: 'Implizit ableiten', note: 'Kurven als Gleichung in x und y', group: 'abl-regeln' },
   { id: 'zweite', title: 'Zweite Ableitung', group: 'abl-regeln' },
+]
+
+// Terme umformen (M13 Schritt 5c-1, docs/PLAN-M6.md „Bausteine je Tätigkeit“, Tabelle „Vereinfachen“): die Aufgaben, die
+// es schon gibt, mit ihren Bausteinen (fractionBlocks.ts liest sie an der Aufgabe ab). Hauptnenner, Kürzen, Punkt vor
+// Strich und Klammern sind Handwerkszeug. Von den vier ersten zählt je Aufgabe nur der höchste (wer zerlegt, klammert auch
+// aus). Ids wie beim Umstellen, wo es derselbe Stoff ist (wurzeln, winkel, hyperbel, grenzwert, komplex). Welche Mengen
+// zusammen vorkommen, steht in fractionCombos.ts (erzeugt von scripts/fraction-index.ts).
+export const FRACTION_BLOCKS: readonly Block[] = [
+  { id: 'zahlenbrueche', title: 'Zahlenbrüche', note: 'Punkt vor Strich, Klammern, Dezimalzahlen', group: 'tu-zahlen' },
+  { id: 'produkte', title: 'Buchstaben in Produkten', note: 'Hauptnenner, über Kreuz kürzen, viele Buchstaben', group: 'tu-terme' },
+  { id: 'ausklammern', title: 'Ausklammern und binomische Formeln', note: 'Summen in Zähler und Nenner, ausmultiplizieren, vertauschte Differenzen', group: 'tu-terme' },
+  { id: 'zerlegen', title: 'Zerlegen', note: 'Zahl vor dem Quadrat, zwei Buchstaben, in Gruppen; auch mit Ausklammern und binomischen Formeln', group: 'tu-terme' },
+  { id: 'doppelbrueche', title: 'Doppelbrüche', note: 'Brüche in Zähler und Nenner, auch Doppelbruch im Doppelbruch', group: 'tu-terme' },
+  { id: 'dritte', title: 'Dritte Potenzen', note: 'Summe und Differenz dritter Potenzen zerlegen', group: 'tu-terme' },
+  { id: 'wurzeln', title: 'Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'funktionen' },
+  { id: 'expln', title: 'e-Funktion und Logarithmus', note: 'e hoch 2x als Quadrat, mit Sinus und Kosinus gemischt', group: 'funktionen' },
+  { id: 'winkel', title: 'Winkelfunktionen', note: 'Sinus und Kosinus, ihre Quadrate ergeben zusammen 1', group: 'funktionen' },
+  { id: 'hyperbel', title: 'Hyperbelfunktionen', note: 'Sinus und Kosinus hyperbolicus, mit dem Gegenstück erweitern', group: 'funktionen' },
+  { id: 'partialbruch', title: 'Partialbruchzerlegung', note: 'auch mit doppeltem Faktor und mit Polynomdivision vorweg', group: 'spaeter' },
+  { id: 'diffquot', title: 'Differenzenquotienten', note: 'von Potenzen; mit Doppelbrüchen bzw. Wurzeln auch von Brüchen und Wurzeln', group: 'spaeter' },
+  { id: 'grenzwert', title: 'Grenzwerte', note: 'null durch null: zerlegen, kürzen, einsetzen; gegen unendlich: durch die höchste Potenz teilen', group: 'spaeter' },
+  { id: 'teleskop', title: 'Teleskopsummen', note: 'in Partialbrüche zerlegen, ausschreiben, wegheben, auch als Reihe', group: 'spaeter' },
+  { id: 'komplex', title: 'Komplexe Zahlen', note: 'teilen mit dem konjugiert Komplexen, Ergebnis mit Real- und Imaginärteil', group: 'spaeter' },
 ]
 
 // Feste Nummer je Baustein für Aufgabennummern mit Baustein wie „exp.1-4711" (M6 Schritt 4, taskNumber.ts). Gilt für alle
@@ -365,4 +392,16 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   bereiche: 70,
   // M13 Schritt 5b-1: Graph ablesen („ablesen.3-4711“)
   ablesen: 71,
+  // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1): vorerst nur für die Auswahl; die Aufgaben behalten ihre alten Nummern
+  // („3-4711“). Wurzeln, Winkel- und Hyperbelfunktionen, Grenzwerte und komplexe Zahlen haben ihre Nummer vom Umstellen.
+  zahlenbrueche: 72,
+  produkte: 73,
+  ausklammern: 74,
+  zerlegen: 75,
+  doppelbrueche: 76,
+  dritte: 77,
+  expln: 78,
+  partialbruch: 79,
+  diffquot: 80,
+  teleskop: 81,
 }

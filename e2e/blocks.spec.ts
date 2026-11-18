@@ -3,7 +3,7 @@ import { REARRANGE_BLOCKS } from '../src/engine/tasks/blocks.ts'
 import { indexedBlocks, rearrangePool, rearrangeSeedBlocks } from '../src/engine/tasks/rearrangePick.ts'
 import { parseTaskNumber } from '../src/engine/tasks/taskNumber.ts'
 
-// Gleichungen umstellen mit Bausteinen (M6 Schritte 3 und 4): ankreuzen, „nur", „Alle", „Keine", Stufe nach Verschachtelung,
+// Gleichungen lösen mit Bausteinen (M6 Schritte 3 und 4): ankreuzen, „nur", „Alle", „Keine", Stufe nach Verschachtelung,
 // Beispiel aus der Auswahl, gesperrter Knopf mit Hinweis, Aufgaben nur aus den angekreuzten Bausteinen
 
 function collectErrors(page: Page): string[] {
@@ -61,10 +61,10 @@ async function seed(page: Page, keep: readonly string[], level: number, attempts
   )
 }
 
-test('Seite „Gleichungen umstellen": Bausteine in Gruppen, Stufen, Beispiel, alles angekreuzt', async ({ page }) => {
+test('Seite „Gleichungen lösen": Bausteine in Gruppen, Stufen, Beispiel, alles angekreuzt', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/umstellen')
-  await expect(page.getByRole('heading', { name: 'Gleichungen umstellen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
   await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Grundlagen', 'Funktionen', 'Aus späteren Kapiteln'])
   await expect(blocks(page).getByRole('checkbox')).toHaveCount(17)
   for (const checkbox of await blocks(page).getByRole('checkbox').all()) await expect(checkbox).toBeChecked()

@@ -43,7 +43,7 @@ test('Gebiete und Tätigkeiten zeigen sich in ihrer eigenen Farbe', async ({ pag
   await page.goto('./#/thema/ableiten')
   const button = page.getByRole('link', { name: 'Stufe 1 geführt üben' })
   const violet = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
-  // In der Galerie: Ableiten violett wie auf seiner Seite, Vereinfachen orange
+  // In der Galerie: Ableiten violett wie auf seiner Seite, Terme umformen orange
   await page.goto('./#/galerie/ableiten')
   const newTasks = page.getByRole('button', { name: 'Neue Aufgaben' })
   expect(await newTasks.evaluate((el) => getComputedStyle(el).backgroundColor)).toEqual(violet)
@@ -54,9 +54,9 @@ test('Gebiete und Tätigkeiten zeigen sich in ihrer eigenen Farbe', async ({ pag
   await expect(page.getByRole('link', { name: /^Mathematik MB1/ })).toHaveAttribute('data-tone', 'blue')
   await expect(page.getByRole('link', { name: /^Chemie 1/ })).toHaveAttribute('data-tone', 'indigo')
   await expect(page.getByRole('region', { name: 'Los geht’s' })).toHaveAttribute('data-tone', 'violet')
-  // Tätigkeiten in ihrer Farbe: Vereinfachen orange, Gleichungen umstellen blau, Ableiten violett
+  // Tätigkeiten in ihrer Farbe: Terme umformen orange, Gleichungen lösen blau, Ableiten violett
   await page.goto('./#/fach/mathe')
-  await expect(page.getByRole('link', { name: /^Vereinfachen/ })).toHaveAttribute('data-tone', 'orange')
-  await expect(page.getByRole('link', { name: /^Gleichungen umstellen/ })).toHaveAttribute('data-tone', 'blue')
+  await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveAttribute('data-tone', 'orange')
+  await expect(page.getByRole('link', { name: /^Gleichungen lösen/ })).toHaveAttribute('data-tone', 'blue')
   await expect(page.getByRole('link', { name: /^Ableiten/ })).toHaveAttribute('data-tone', 'violet')
 })

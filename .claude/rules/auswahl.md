@@ -69,3 +69,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Ableiten (M13 Schritt 4a-1) hat zwei Gruppen, eine Aufgabe braucht aus beiden nur angekreuzte Bausteine; `onlyInGroup` am
   Thema: „nur“ kreuzt nur in der eigenen Gruppe ab, die andere Gruppe bleibt, wie sie ist (`PartRow` in `PartPicker.tsx`).
 
+  Terme umformen (M13 Schritt 5c-1): Bausteine aus `FRACTION_BLOCKS`, `blockCombos` aus `engine/tasks/fractionCombos.ts` (Verzeichnis
+  wie beim Umstellen), `nextSeed` über `fractionPick.ts`; die meisten Bausteine gibt es erst ab Stufe 4 oder 5 („erst ab Stufe 5“).

@@ -17,9 +17,9 @@ test('Galerie ist über die Einstellungen erreichbar, mit der Schreibweise der F
   await expect(page.getByRole('heading', { name: 'Formel-Galerie' })).toBeVisible()
   // Aufbau wie die Startseite: Fach, Gebiete, Themen
   await expect(page.getByRole('heading', { name: 'Mathematik MB1' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Grundlagen' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Algebra' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Differentialrechnung' })).toBeVisible()
-  for (const topic of ['Vereinfachen', 'Gleichungen umstellen', 'Ableiten']) await expect(page.getByRole('link', { name: new RegExp(`^${topic}`) })).toBeVisible()
+  for (const topic of ['Terme umformen', 'Gleichungen lösen', 'Ableiten']) await expect(page.getByRole('link', { name: new RegExp(`^${topic}`) })).toBeVisible()
   const notation = page.getByRole('region', { name: 'Schreibweise' })
   await expect(notation.locator('.katex')).toHaveCount(18)
   await expect(notation.getByRole('heading', { name: /In Stufe 5 von/ })).toBeVisible()
@@ -114,8 +114,8 @@ test('Implizite Aufgabe in der Galerie: y\', beide Seiten im Rechenweg, typische
 test('Galerie zeigt Bruchaufgaben der Stufen 1 bis 5 mit Rechenweg und typischen Fehlern', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/galerie')
-  await page.getByRole('link', { name: /^Vereinfachen/ }).click()
-  await expect(page.getByRole('heading', { name: 'Vereinfachen', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /^Terme umformen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
   await page.getByLabel('Rechenweg zeigen').check()
   await page.getByLabel('Typische Fehler zeigen').check()
 
@@ -165,8 +165,8 @@ test('Galerie zählt die Formen je Stufe der Brüche: mindestens 100, keine öft
 test('Galerie zeigt Umstell-Aufgaben der Stufen 1 bis 5 mit Rechenweg und typischen Fehlern', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/galerie')
-  await page.getByRole('link', { name: /^Gleichungen umstellen/ }).click()
-  await expect(page.getByRole('heading', { name: 'Gleichungen umstellen', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /^Gleichungen lösen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Gleichungen lösen', level: 1 })).toBeVisible()
   await page.getByLabel('Rechenweg zeigen').check()
   await page.getByLabel('Typische Fehler zeigen').check()
 

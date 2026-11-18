@@ -3,7 +3,7 @@ import type { Condition, RearrangeTask } from '../rearrange/task.ts'
 import { absOf, angleOf, argOf, derivativeOf, detOf, dotOf, integralOf, lengthOf, limitOf, odeOf, seriesOf, sumOf, theoremOf } from '../rearrange/tools/tool.ts'
 import type { Card } from './cards.ts'
 
-// Lernkarten im Ordner „Gleichungen umstellen". Die Beispiele sind Aufgaben der Umstell-Engine; den
+// Lernkarten im Ordner „Gleichungen lösen" (bis M13 Schritt 5c-1 „Gleichungen umstellen"). Die Beispiele sind Aufgaben der Umstell-Engine; den
 // Rechenweg dazu rechnet sie selbst (rearrangeExample.ts). Welche Karte zu welchem Schritt gehört,
 // entscheidet der Schrittplaner (guided/rearrangePlan.ts).
 

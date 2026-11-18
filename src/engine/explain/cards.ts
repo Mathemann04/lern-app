@@ -71,7 +71,7 @@ import { WHEN_NEEDED } from './texts.ts'
 // Lernkarten: je Regel die Formel, ein Merksatz, wann man sie braucht, Beispiele und die
 // typischen Fehler dazu. Die Beispiele rechnet die Engine (example.ts), nicht die Karte.
 // Texte mit Formeln im Format von richText.ts. Die Karten liegen in Ordnern nach Themen
-// (Ableiten hier, Brüche in fractionCards.ts, Gleichungen umstellen in rearrangeCards.ts, Chemie je
+// (Ableiten hier, Terme umformen in fractionCards.ts, Gleichungen lösen in rearrangeCards.ts, Chemie je
 // Thema in chem/); spätere Themen bekommen eigene Ordner. Chemie-Karten sind Wissenskarten: ihre
 // Beispiele stehen als Text da (ChemCardExample), Formeln dürfen fehlen.
 
@@ -84,8 +84,9 @@ export type Topic = {
 
 export const TOPICS: readonly Topic[] = [
   { id: 'ableitungen', title: 'Ableiten', description: 'Von der Potenzregel bis zum impliziten Ableiten' },
-  { id: 'brueche', title: 'Brüche', description: 'Kürzen, erweitern, Hauptnenner, mal und geteilt' },
-  { id: 'umstellen', title: 'Gleichungen umstellen', description: 'Gegenrechnung, Rüberbringen, Variable im Nenner, Ausklammern' },
+  // Namen seit M13 Schritt 5c-1 wie die Tätigkeiten (vorher „Brüche“ und „Gleichungen umstellen“); die Ids bleiben
+  { id: 'brueche', title: 'Terme umformen', description: 'Kürzen, erweitern, Hauptnenner, mal und geteilt, zerlegen, Doppelbrüche' },
+  { id: 'umstellen', title: 'Gleichungen lösen', description: 'Gegenrechnung, Rüberbringen, Variable im Nenner, Ausklammern' },
   { id: 'vektoren', title: 'Vektoren', description: 'Rechnen, Länge, Skalarprodukt, Projektion, Kräfte, Kreuzprodukt, Spatprodukt, Basis' },
   { id: 'geraden', title: 'Geraden und Ebenen', description: 'Parameterform, Punktprobe, Koordinatenform, Hessesche Normalform, Spurpunkte, Lage, Abstände, Schnittwinkel' },
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
