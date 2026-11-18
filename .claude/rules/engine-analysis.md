@@ -169,7 +169,9 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   `chooseView` (mit Umkehrfunktion Quadrat mit gleichen Grenzen für x und y, sonst wächst nur x und die Höhe folgt W_f und der
   Kurve ohne Pol-Nähe, `staticHeight`; Ursprung, Grenzen, besondere Punkte, Schnitt mit der y-Achse bis 8; wächst um 1,35,
   bis `MIN_LENGTH` Kurve zu sehen ist, `approaches` jede Asymptote auf 5 % und beim Spiegeln `pickPoint` einen Punkt findet),
-  `sampleCurve` (je Stück von D_f, dicht an offenen Rändern, verfeinert bis 0,6 % des Bildes, Bisektion bis zum Rand des Bereichs),
+  `samplePieces` (je monotones Stück, dicht an offenen Rändern bis zur letzten Kommazahl davor, verfeinert bis 0,6 % des Bildes,
+  Bisektion bis zum Rand des Bereichs; Abschluss an offenen Rändern: Grenzwert selbst bzw. Punkt auf der Asymptote jenseits des
+  Bildrands; seit der Prüfung muss jedes Stück im Ausschnitt zu sehen sein, `MIN_PIECE`, bis zu `STEPS` 12 Vergrößerungen),
   `barsOf` (Enden `in`/`out`/`cut`), `pickPoint` (drei Stufen `POINT_TIERS`), `pickLabel`, Fehler $-f$ (`mirror.mistake`), Sätze.
   Tests `analysis/mirror.test.ts` (unabhängig nachgeprüft: Kurve auf f über D_f, Spiegelpunkte auf $f^{-1}$, Balken, Asymptoten
   numerisch, Enden, P und P'; vor einem Pull Request einmal mit `PER_LEVEL` 300 laufen lassen).

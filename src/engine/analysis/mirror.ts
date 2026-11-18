@@ -67,35 +67,44 @@ const inner = (v: GraphView, [x, y]: Pt, margin: number) => x > v.x0 + margin * 
 
 // ---------------------------------------------------------------- Stützstellen
 
-// Stellen eines Stücks [a, b] (Grenzen schon im Ausschnitt): gleichmäßig und zu offenen Grenzen hin immer dichter
+// Stellen eines Stücks [a, b] (Grenzen schon im Ausschnitt): gleichmäßig und zu offenen Grenzen hin immer dichter, bis an die
+// kleinste Kommazahl neben der Grenze (sonst endete z. B. ln(x + 6) mitten im Bild statt am Rand)
 function baseXs(a: number, b: number, denseLo: boolean, denseHi: boolean): number[] {
   const xs: number[] = []
   const N = 160
   for (let i = 0; i <= N; i++) xs.push(i === N ? b : a + ((b - a) * i) / N)
   const w = b - a
-  for (let k = 1; k <= 120; k++) {
-    const d = w * Math.pow(10, -k / 20)
-    if (denseLo) xs.push(a + d)
-    if (denseHi) xs.push(b - d)
+  const approach = (from: number, sign: 1 | -1) => {
+    const tiny = Math.max(Math.abs(from) * Number.EPSILON * 2, 1e-300)
+    for (let k = 1, d = w; d > tiny; k++) {
+      d = w * Math.pow(10, k <= 160 ? -k / 10 : -16 - (k - 160))
+      const x = from + sign * Math.max(d, tiny)
+      if (x !== from) xs.push(x)
+    }
   }
-  return [...new Set(xs)].sort((u, v) => u - v)
+  if (denseLo) approach(a, 1)
+  if (denseHi) approach(b, -1)
+  return [...new Set(xs)].filter((x) => x >= a && x <= b).sort((u, v) => u - v)
 }
 
-// Kurve eines Stücks von D_f: Punkte mit endlichem Wert bis über den Rand des Bildes, dazwischen verfeinert, wo zwei Nachbarn
-// im Bild weit auseinander liegen (steile Stellen), und an einer Grenze genau bis zum Rand des Bereichs (Bisektion)
-function samplePiece(e: Expr, i: Interval, v: GraphView): Pt[][] {
+// Kurve eines monotonen Stücks: Punkte mit endlichem Wert bis über den Rand des Bildes, dazwischen verfeinert, wo zwei Nachbarn
+// im Bild weit auseinander liegen (steile Stellen), und bis zum Rand des Bereichs (Bisektion). An einem offenen Rand endet sie
+// genau: bei einem endlichen Grenzwert im Grenzpunkt selbst (dort steht der leere Punkt; 1/ln(x + 2) kommt der 0 so langsam
+// nahe, dass Kommazahlen sie nie erreichen), bei ±∞ auf der Asymptote jenseits des Bildrands. Beide Zusatzpunkte liegen
+// weniger als eine Kommazahl-Stelle neben der Kurve.
+function samplePiece(e: Expr, pc: MonotonePiece, v: GraphView): Pt[][] {
   const [w, h] = [width(v), height(v)]
-  const ilo = ptNum(i.lo)
-  const ihi = ptNum(i.hi)
+  const ilo = ptNum(pc.x.lo)
+  const ihi = ptNum(pc.x.hi)
   const a = Math.max(ilo, v.x0 - w * 0.05)
   const b = Math.min(ihi, v.x1 + w * 0.05)
   if (!(b > a)) return []
-  // offene Grenze: knapp daneben anfangen
-  const eps = (b - a) * 1e-9
-  const x0 = a === ilo && !i.loIn ? a + eps : a
-  const x1 = b === ihi && !i.hiIn ? b - eps : b
+  const [loOpen, hiOpen] = [a === ilo && !pc.x.loIn, b === ihi && !pc.x.hiIn]
   const inside = (y: number) => Number.isFinite(y) && y > v.y0 - 3 * h && y < v.y1 + 3 * h
-  const raw = baseXs(x0, x1, a === ilo, b === ihi).map((x): Pt => [x, value(e, x)])
+  const raw = baseXs(a, b, a === ilo, b === ihi)
+    .filter((x) => !(loOpen && x === a) && !(hiOpen && x === b))
+    .map((x): Pt => [x, value(e, x)])
+  if (raw.length < 2) return []
   const out: Pt[][] = []
   let current: Pt[] = []
   const flush = () => {
@@ -136,11 +145,17 @@ function samplePiece(e: Expr, i: Interval, v: GraphView): Pt[][] {
     current.push(p)
   }
   flush()
+  // Abschluss an offenen Rändern, wenn die Kurve bis zur letzten Stelle davor im Bereich bleibt
+  const closure = (x: number, limit: Bound): Pt => (limit.kind === 'inf' ? [x, limit.sign > 0 ? v.y1 + 3 * h : v.y0 - 3 * h] : [x, ptNum(limit)])
+  const [loLimit, hiLimit] = pc.dir > 0 ? [pc.y.lo, pc.y.hi] : [pc.y.hi, pc.y.lo]
+  if (loOpen && out.length > 0 && out[0][0] === raw[0]) out[0] = [closure(a, loLimit), ...out[0]]
+  if (hiOpen && out.length > 0 && out.at(-1)!.at(-1) === raw.at(-1)) out[out.length - 1] = [...out.at(-1)!, closure(b, hiLimit)]
   return out
 }
 
-export function sampleCurve(e: Expr, domain: IntervalSet, v: GraphView): Pt[][] {
-  return domain.flatMap((i) => samplePiece(e, i, v))
+// Kurve je monotones Stück
+export function samplePieces(o: MirrorInput, v: GraphView): Pt[][][] {
+  return o.pieces.map((pc) => samplePiece(o.f, pc, v))
 }
 
 // ---------------------------------------------------------------- Verhalten an den Rändern
@@ -207,9 +222,12 @@ function roundRange(lo: number, hi: number): [number, number] {
 }
 
 const GROW = 1.35
-// so viel Kurve muss mindestens zu sehen sein (in Breiten bzw. Höhen), sonst wird der Ausschnitt größer
+const STEPS = 12
+// so viel Kurve muss mindestens zu sehen sein (in Breiten bzw. Höhen), sonst wird der Ausschnitt größer; von jedem Stück
+// mindestens MIN_PIECE (sonst fehlte z. B. bei −2/ln(3x − 4) der rechte Ast, der Balken von W_f stünde ohne Kurve da)
 const MIN_LENGTH = 0.3
 const MIN_LENGTH_STATIC = 0.7
+const MIN_PIECE = 0.06
 // Schnitt mit der y-Achse nur, wenn er nicht weit weg ist
 const NEAR = 8
 
@@ -228,38 +246,48 @@ export function chooseView(o: MirrorInput, edges: Edges = edgesOf(o)): GraphView
   const [mx, my] = [Math.max(1, 0.3 * (xb - xa)), Math.max(1, 0.3 * (yb - ya))]
   let best: GraphView | null = null
   let bestScore = -1
-  for (let k = 0; k < 9; k++) {
+  // erster Ausschnitt, der alles erfüllt, nur dass P nah an einer Achse liegt (flache Kurven wie 2√(ln x − 2) − 2)
+  let relaxed: GraphView | null = null
+  for (let k = 0; k < STEPS; k++) {
     const g = Math.pow(GROW, k)
     const [x0, x1] = roundRange(xa - mx * g, xb + mx * g)
     const v = mirrored ? { x0, x1, y0: x0, y1: x1 } : staticHeight(o, edges, x0, x1, ya, yb, my)
-    const curve = sampleCurve(o.f, o.domain, v)
+    const pieces = samplePieces(o, v)
+    const curve = pieces.flat()
     const len = visibleLength(curve, v)
-    const near = approaches(curve, edges, v)
+    const near = approaches(curve, edges, v) && pieces.every((pc) => visibleLength(pc, v) >= MIN_PIECE)
     // beim Spiegeln braucht es einen Punkt P deutlich neben der Winkelhalbierenden und den Achsen (sonst klebt die Kurve z. B.
     // an der y-Achse wie −2√(3x) in [−1, 1])
     const point = !mirrored || pickPoint(curve, v, edges) !== null
     const minLength = mirrored ? MIN_LENGTH : MIN_LENGTH_STATIC
     if (len >= minLength && near && point) return v
+    if (!relaxed && len >= minLength && near && pickPoint(curve, v, edges, 1) !== null) relaxed = v
     const score = Math.min(len, minLength) + (near ? 1 : 0) + (point ? 0.5 : 0)
     if (score > bestScore + 0.05) {
       best = v
       bestScore = score
     }
   }
-  return best!
+  return relaxed ?? best!
 }
 
 // ohne Spiegeln: Höhe aus den Grenzen von W_f und den Werten der Kurve über [x0, x1], diese aber höchstens bis CAP-mal die
-// Spanne der Grenzen weiter (sonst würde eine e-Funktion alles flach drücken) und nicht dicht an einem Pol
+// Spanne der Grenzen weiter (sonst würde eine e-Funktion alles flach drücken) und nicht dicht an einem Pol; dazu von jedem
+// Stück der Wert in seiner Mitte (sonst bliebe ein schmales Stück neben einem Pol unsichtbar, z. B. 4/ln(4x + 4) auf ]−1, −3/4[)
 const CAP = 3
 function staticHeight(o: MirrorInput, e: Edges, x0: number, x1: number, ya: number, yb: number, my: number): GraphView {
   const cap = CAP * (yb - ya + 2)
   const probe: GraphView = { x0, x1, y0: ya - cap, y1: yb + cap }
   const nearPole = (x: number) => e.vertical.some((a) => Math.abs(x - a.at) < 0.15 * (x1 - x0))
-  const values = sampleCurve(o.f, o.domain, probe)
-    .flat()
+  const middles = o.pieces.map((pc) => {
+    const [a, b] = [Math.max(ptNum(pc.x.lo), x0), Math.min(ptNum(pc.x.hi), x1)]
+    return b > a ? value(o.f, (a + b) / 2) : NaN
+  })
+  const values = samplePieces(o, probe)
+    .flat(2)
     .filter(([x, y]) => x >= x0 && x <= x1 && y >= probe.y0 && y <= probe.y1 && !nearPole(x))
     .map(([, y]) => y)
+    .concat(middles.filter((y) => Number.isFinite(y) && Math.abs(y) <= FAR))
   const lo = Math.min(ya, ...values)
   const hi = Math.max(yb, ...values)
   const pad = Math.max(my * 0.5, 0.08 * (hi - lo))
@@ -335,7 +363,7 @@ function pickPoint(curve: readonly (readonly Pt[])[], v: GraphView, e: Edges, ti
   for (const seg of curve)
     for (const p of seg) {
       if (!inner(v, p, t.margin) || p.some((c) => Math.abs(c) < t.axes * size)) continue
-      if (e.horizontal.some((a) => Math.abs(p[1] - a.at) < t.asymptote * size) || e.vertical.some((a) => Math.abs(p[0] - a.at) < t.asymptote * size)) continue
+      if (nearEdge(p, e, t.asymptote * size, t.asymptote * size)) continue
       const off = Math.abs(p[1] - p[0]) / size
       if (off < t.off) continue
       const axes = tier === 0 ? 0 : Math.min(Math.abs(p[0]), Math.abs(p[1]), 0.1 * size) / size
@@ -348,21 +376,33 @@ function pickPoint(curve: readonly (readonly Pt[])[], v: GraphView, e: Edges, ti
   return best
 }
 
-// Stelle für den Namen f: auf der Kurve, gut im Bild, nicht an den Achsen (dort liegen die Balken), mit Spiegeln möglichst weit
-// weg von der Winkelhalbierenden (dort steht später f^{-1}) und nicht bei P
-function pickLabel(curve: readonly (readonly Pt[])[], v: GraphView, mirrored: boolean, avoid: Pt | null): Pt {
+// liegt p dicht an einer Asymptote oder einem Ende der Kurve (Abstand dx waagrecht, dy senkrecht)?
+function nearEdge(p: Pt, e: Edges, dx: number, dy: number): boolean {
+  return (
+    e.horizontal.some((a) => Math.abs(p[1] - a.at) < dy) ||
+    e.vertical.some((a) => Math.abs(p[0] - a.at) < dx) ||
+    e.ends.some((end) => Math.abs(p[0] - end.d) < dx && Math.abs(p[1] - end.y) < dy)
+  )
+}
+
+// Stelle für den Namen f: auf der Kurve, gut im Bild, nicht an den Achsen (dort liegen die Balken), nicht auf einer Asymptote
+// oder einem Ende, mit Spiegeln möglichst weit weg von der Winkelhalbierenden (dort steht später f^{-1}) und nicht bei P
+function pickLabel(curve: readonly (readonly Pt[])[], v: GraphView, e: Edges, mirrored: boolean, avoid: Pt | null): Pt {
   const [w, h] = [width(v), height(v)]
   let best: Pt | null = null
   let bestScore = -Infinity
   for (const seg of curve)
     for (const p of seg) {
       if (!inner(v, p, 0.07)) continue
-      const axes = Math.min(Math.abs(p[0]) / w, 0.08) + Math.min(Math.abs(p[1]) / h, 0.08)
+      const edgePenalty = nearEdge(p, e, 0.05 * w, 0.05 * h) ? 1 : 0
+      // Abstand von den Achsen (dort stehen auch die Namen der Balken)
+      const axes = Math.min(Math.abs(p[0]) / w, 0.1) + Math.min(Math.abs(p[1]) / h, 0.14)
       const off = mirrored ? Math.min(Math.abs(p[1] - p[0]) / w, 0.35) : 0
-      const far = avoid ? Math.min(Math.hypot((p[0] - avoid[0]) / w, (p[1] - avoid[1]) / h), 0.25) : 0
+      const dist = avoid ? Math.hypot((p[0] - avoid[0]) / w, (p[1] - avoid[1]) / h) : 0
+      const far = avoid ? Math.min(dist, 0.25) - (dist < 0.12 ? 1 : 0) : 0
       // ohne Spiegeln: lieber rechts im Bild
       const right = mirrored ? 0 : 0.2 * ((p[0] - v.x0) / w)
-      const score = off + far + 2 * axes + right
+      const score = off + far + 2 * axes + right - edgePenalty
       if (score > bestScore) {
         best = p
         bestScore = score
@@ -379,7 +419,7 @@ const listLatex = (xs: readonly string[]) => (xs.length === 1 ? xs[0] : `${xs.sl
 export function mirrorFigure(o: MirrorInput): MirrorFigure {
   const edges = edgesOf(o)
   const view = chooseView(o, edges)
-  const curve = sampleCurve(o.f, o.domain, view)
+  const curve = samplePieces(o, view).flat()
   const { ends, asymptotes } = endsAndAsymptotes(edges, view)
   const D = setLatex(o.domain)
   const W = setLatex(o.range)
@@ -390,7 +430,7 @@ export function mirrorFigure(o: MirrorInput): MirrorFigure {
       horizontal.length === 0 ? '' : horizontal.length === 1 ? ` Der gestrichelten Linie ${horizontal[0]} kommt er beliebig nahe, erreicht sie aber nie.` : ` Den gestrichelten Linien ${listLatex(horizontal)} kommt er beliebig nahe, erreicht sie aber nie.`
     return {
       ...common,
-      label: pickLabel(curve, view, false, null),
+      label: pickLabel(curve, view, edges, false, null),
       caption: `Blau der Graph von $f$. An der $x$-Achse ${unbroken(`D_f = ${D}`)}, an der $y$-Achse ${unbroken(`W_f = ${W}`)}: alle Höhen, die der Graph erreicht.${approach}`,
     }
   }
@@ -398,7 +438,7 @@ export function mirrorFigure(o: MirrorInput): MirrorFigure {
   const mistake = curve.map((seg) => seg.map(([x, y]): Pt => [x, -y]))
   return {
     ...common,
-    label: pickLabel(curve, view, true, point),
+    label: pickLabel(curve, view, edges, true, point),
     mirror: { point, mistake },
     caption: `Blau der Graph von $f$, an der $x$-Achse ${unbroken(`D_f = ${D}`)}, an der $y$-Achse ${unbroken(`W_f = ${W}`)}. Spiegle ihn an der Winkelhalbierenden $y = x$.`,
     mirroredCaption: `Violett der Graph von $f^{-1}$, das Spiegelbild an $y = x$: Aus jedem Punkt $P(a \\mid b)$ wird $P'(b \\mid a)$. Die Balken haben die Achse getauscht: ${unbroken(`D_{f^{-1}} = W_f = ${W}`)} und ${unbroken(`W_{f^{-1}} = D_f = ${D}`)}.`,

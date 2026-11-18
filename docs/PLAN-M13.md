@@ -679,7 +679,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   zu $(b \mid a)$ auf der Umkehrfunktion der Aufgabe; Balken decken genau $D_f$ bzw. $W_f$ mit den richtigen Enden; Asymptoten
   numerisch (Pol: $f$ ändert sich beim Annähern immer weiter; waagrecht: Grenze von $W_f$, die nicht angenommen wird); Enden
   der Kurve (voll genau dann, wenn der Rand dazugehört, Grenzwert wird angenähert und nicht angenommen); $P$ auf $f$, $P'$ auf
-  $f^{-1}$; der Fehler ist $-f$; Sätze lesbar; jedes Beispiel der Lernkarten. Browser-Tests in `e2e/functions.spec.ts`.
+  $f^{-1}$; der Fehler ist $-f$; Sätze lesbar; jedes Beispiel der Lernkarten. Browser-Tests in `e2e/functions.spec.ts`. Die
+  unabhängige Prüfung rechnete 5000 Aufgaben zur Umkehrfunktion und 3000 zur Wertemenge nach (Enden, Asymptoten, Balken,
+  Spiegelbild und Sätze ohne Befund); behoben wurden ein ganzer Ast außerhalb des Bildes (etwa 2 % der Aufgaben auf Stufe 4 und
+  5, z. B. $-\frac{2}{\ln(3x - 4)}$) und Kurven, die bei $\ln$ mitten im Bild bzw. bei $\frac{1}{\ln}$ vor dem leeren Punkt
+  endeten (Kommazahlen kommen nicht nah genug an den Rand: jetzt bis zur letzten Stelle davor, dann senkrecht bis zum Grenzwert
+  bzw. über den Bildrand). Tests prüfen jetzt jedes Stück von $D_f$ und das Ende an jeder Asymptote und jedem leeren Punkt.
 
 ## Bekannte Risiken
 

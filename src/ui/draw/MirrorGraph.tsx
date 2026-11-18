@@ -76,12 +76,13 @@ export function MirrorGraph({ input }: { input: MirrorInput }) {
     ...fig.rangeBars.map((b) => ({ bar: b, onX: false, color: COLOR.ran, kind: 'range' })),
   ]
 
-  // Namen der Balken: mittig am längsten sichtbaren Teil, über der x-Achse bzw. rechts der y-Achse (die Zahlen an den Achsen
-  // stehen auf der anderen Seite); am Rand innen
+  // Namen der Balken: am längsten sichtbaren Teil, über der x-Achse bzw. rechts der y-Achse (die Zahlen an den Achsen stehen auf
+  // der anderen Seite), an der x-Achse weiter rechts, an der y-Achse weiter oben (mittig lägen beide bei ℝ am Ursprung); am Rand
+  // innen
   const barLabel = (list: readonly Bar[], onX: boolean, tex: string, color: string) => {
     if (list.length === 0) return null
     const widest = [...list].sort((a, b) => b.to - b.from - (a.to - a.from))[0]
-    const mid = (widest.from + widest.to) / 2
+    const mid = widest.from + (widest.to - widest.from) * (onX ? 0.78 : 0.7)
     const [X, Y] = onX ? at([mid, 0]) : at([0, mid])
     return onX ? { x: X, y: Y < 24 ? Y + 24 : Y - 7, tex, color } : { x: X > S - 44 ? X - 24 : X + 24, y: Y + 8, tex, color }
   }

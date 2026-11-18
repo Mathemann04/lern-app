@@ -54,6 +54,29 @@ function expectBars(bars: readonly Bar[], s: IntervalSet, lo: number, hi: number
   }
 }
 
+// Abschluss eines Zugs an einem offenen Rand d von D_f: endlicher Grenzwert y (f kommt von einer Seite immer näher und nimmt ihn
+// nicht an) oder ±∞ (y jenseits des Bildrands, f wächst beim Annähern in diese Richtung)
+function expectLimit(f: Expr, domain: IntervalSet, range: IntervalSet, d: number, y: number, v: GraphView, context: string) {
+  const sides = ([1, -1] as const).filter((side) => inSet(domain, d + side * 1e-9))
+  const near = (side: 1 | -1, h: number) => at(f, d + side * h * Math.max(1, Math.abs(d)))
+  if (y > v.y1 || y < v.y0) {
+    // f ändert sich beim Annähern immer weiter in Richtung von y (auch langsam wie ln) oder wird zu groß für Kommazahlen
+    const ok = sides.some((side) => {
+      const [a, b, c] = [near(side, 1e-3), near(side, 1e-7), near(side, 1e-11)]
+      if (!Number.isFinite(b) || !Number.isFinite(c)) return Math.sign(Number.isFinite(b) ? c : b) === Math.sign(y) || Math.sign(a) === Math.sign(y)
+      return (b - a) * Math.sign(y) > 1 && (c - b) * Math.sign(y) > 1
+    })
+    expect(ok, `${context}: Pol in Richtung ${Math.sign(y)}`).toBe(true)
+  } else {
+    const ok = sides.some((side) => {
+      const [far, close] = [Math.abs(near(side, 1e-3) - y), Math.abs(near(side, 1e-9) - y)]
+      return close < far || close < 1e-9
+    })
+    expect(ok, `${context}: Grenzwert`).toBe(true)
+    expect(inSet(range, y), `${context}: Grenzwert wird nicht angenommen`).toBe(false)
+  }
+}
+
 function expectFigure(input: MirrorInput, fig: MirrorFigure, context: string) {
   const v = fig.view
   const { f, domain, range } = input
@@ -63,23 +86,65 @@ function expectFigure(input: MirrorInput, fig: MirrorFigure, context: string) {
   for (const b of finiteBounds(range)) expect(b >= v.y0 && b <= v.y1, `${context}: Grenze ${b} von W_f`).toBe(true)
   if (input.inverse) expect([v.x0, v.x1], `${context}: Quadrat`).toEqual([v.y0, v.y1])
 
-  // Kurve: auf f, nur über D_f, Werte in W_f; im Bild dicht genug für eine glatte Linie und lang genug zum Sehen
+  // Kurve: auf f, nur über D_f, Werte in W_f; im Bild dicht genug für eine glatte Linie und lang genug zum Sehen, und zwar auf
+  // jedem Stück von D_f (sonst stünde ein Balken ohne Kurve da). Ausnahme: der Abschluss an einem offenen Rand d von D_f, der
+  // Grenzwert selbst (endlich) oder ein Punkt auf der Asymptote x = d jenseits des Bildrands (±∞)
   const [w, h] = [v.x1 - v.x0, v.y1 - v.y0]
-  let visible = 0
+  const closure = (x: number) => !inSet(domain, x) && finiteBounds(domain).includes(x)
+  const visibleIn = domain.map(() => 0)
+  // Ausdehnung der sichtbaren Kurve je Stück (ein Stummel dicht an einer Asymptote zählt nicht als sichtbar)
+  const spanIn = domain.map(() => ({ x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }))
   for (const seg of fig.curve) {
     for (const [k, [x, y]] of seg.entries()) {
+      if (closure(x)) {
+        expect(k === 0 || k === seg.length - 1, `${context}: Abschluss bei ${x} am Ende eines Zugs`).toBe(true)
+        expectLimit(f, domain, range, x, y, v, `${context}: Abschluss (${x} | ${y})`)
+        // das Stück davor läuft senkrecht (die Kurve liegt dort weniger als eine Kommazahl-Stelle neben x = d)
+        const next = seg[k === 0 ? 1 : k - 1]
+        expect(Math.abs(next[0] - x), `${context}: Abschluss senkrecht`).toBeLessThan(1e-12 * Math.max(1, Math.abs(x)))
+        continue
+      }
       expect(inSet(domain, x), `${context}: x = ${x} in D_f`).toBe(true)
       expect(rel(at(f, x), y), `${context}: Punkt (${x} | ${y}) auf f`).toBeLessThan(1e-9)
       const nearBound = finiteBounds(range).some((b) => rel(b, y) < 1e-6)
       if (!nearBound) expect(inSet(range, y), `${context}: Wert ${y} in W_f`).toBe(true)
-      if (k > 0 && inView(v, seg[k]) && inView(v, seg[k - 1])) {
+      if (k > 0 && !closure(seg[k - 1][0]) && inView(v, seg[k]) && inView(v, seg[k - 1])) {
         const d = Math.hypot((x - seg[k - 1][0]) / w, (y - seg[k - 1][1]) / h)
         expect(d, `${context}: Lücke bei x = ${x}`).toBeLessThan(0.03)
-        visible += d
+        const piece = domain.findIndex((i) => inSet([i], x))
+        visibleIn[piece] += d
+        const sp = spanIn[piece]
+        ;[sp.x0, sp.x1, sp.y0, sp.y1] = [Math.min(sp.x0, x), Math.max(sp.x1, x), Math.min(sp.y0, y), Math.max(sp.y1, y)]
       }
     }
   }
-  expect(visible, `${context}: sichtbare Kurve`).toBeGreaterThan(0.25)
+  for (const [i, len] of visibleIn.entries()) {
+    expect(len, `${context}: sichtbare Kurve auf dem ${i + 1}. Stück von D_f`).toBeGreaterThan(0.05)
+    // in x mindestens 2 % des Stücks im Bild bzw. 1 % der Breite (ein Stummel senkrecht an einem Rand zählt nicht; steile Kurven
+    // wie 4 ln(5 − 5x) + 3 schon)
+    const sp = spanIn[i]
+    const [a, b] = [Math.max(ptNum(domain[i].lo), v.x0), Math.min(ptNum(domain[i].hi), v.x1)]
+    expect(sp.x1 - sp.x0, `${context}: Ausdehnung auf dem ${i + 1}. Stück von D_f`).toBeGreaterThanOrEqual(Math.min(0.02 * (b - a), 0.01 * w))
+  }
+  expect(
+    visibleIn.reduce((a, b) => a + b, 0),
+    `${context}: sichtbare Kurve`,
+  ).toBeGreaterThan(0.25)
+  // an jeder senkrechten Asymptote im Bild läuft die Kurve über den Bildrand hinaus (auch bei langsamem ln), an jedem Ende im
+  // Bild kommt sie bis an den Punkt
+  const pts = fig.curve.flat()
+  for (const a of fig.asymptotes.filter((a) => !a.horizontal)) {
+    for (const side of [1, -1] as const) {
+      const toInf = Math.abs(at(f, a.at + side * 1e-12 * Math.max(1, Math.abs(a.at)))) > Math.abs(at(f, a.at + side * 1e-3 * Math.max(1, Math.abs(a.at))))
+      if (!inSet(domain, a.at + side * 1e-9) || !toInf) continue
+      const reaches = pts.some(([x, y]) => (x - a.at) * side >= 0 && Math.abs(x - a.at) < 0.2 * w && (y > v.y1 || y < v.y0))
+      expect(reaches, `${context}: Kurve läuft an x = ${a.at} (Seite ${side}) aus dem Bild`).toBe(true)
+    }
+  }
+  for (const e of fig.ends) {
+    const reaches = pts.some(([x, y]) => Math.hypot((x - e.at[0]) / w, (y - e.at[1]) / h) < 1e-3)
+    expect(reaches, `${context}: Kurve reicht bis zum Ende (${e.at[0]} | ${e.at[1]})`).toBe(true)
+  }
 
   expectBars(fig.domainBars, domain, v.x0, v.x1, `${context}, D_f`)
   expectBars(fig.rangeBars, range, v.y0, v.y1, `${context}, W_f`)
@@ -161,13 +226,46 @@ describe('Bild „Spiegeln“ bei der Umkehrfunktion', () => {
         expect(rel(at(task.expr, P![0]), P![1]), `${context}: P auf f`).toBeLessThan(1e-9)
         expect(inView(fig.view, P!) && P![0] !== P![1], `${context}: P im Bild, nicht auf y = x`).toBe(true)
         expect(rel(at(inv, P![1]), P![0]), `${context}: P' auf f^{-1}`).toBeLessThan(1e-6)
-        for (const [x, y] of mirror.mistake.flat()) expect(rel(-at(task.expr, x), y), `${context}: −f`).toBeLessThan(1e-9)
+        for (const [x, y] of mirror.mistake.flat()) {
+          // Abschluss an einem offenen Rand: gespiegelter Abschluss von f
+          if (!inSet(task.analysis.domain, x)) expect(fig.curve.flat().some(([cx, cy]) => cx === x && cy === -y), `${context}: −f am Rand ${x}`).toBe(true)
+          else expect(rel(-at(task.expr, x), y), `${context}: −f`).toBeLessThan(1e-9)
+        }
         for (const text of [fig.mirroredCaption!, fig.mistakeCaption!]) expectRenderable(text, context)
         expect(fig.mirroredCaption).toContain(`D_{f^{-1}} = W_f = ${setLatex(task.analysis.range)}`)
         expect(fig.mirroredCaption).toContain(`W_{f^{-1}} = D_f = ${setLatex(task.analysis.domain)}`)
       }
     })
   }
+
+  // Befunde der unabhängigen Prüfung (18.11.2026): ein ganzer Ast außerhalb des Bildes (4-49, 5-251, 4-139, 5-197), Kurve endet
+  // bei ln mitten im Bild (2-68, 2-78, 2-313) bzw. vor dem leeren Punkt bei 1/ln (4-148)
+  it('frühere Befunde: jeder Ast zu sehen, Kurve bis zum Rand bzw. bis zum Ende', () => {
+    for (const [level, seed] of [
+      [4, 49],
+      [5, 251],
+      [4, 139],
+      [5, 197],
+      [2, 68],
+      [2, 78],
+      [2, 313],
+      [4, 148],
+    ] as const) {
+      const task = buildInverseTask({ level, seed: blockSeed('umkehr', seed) })
+      expectFigure(task.resultMirror!, mirrorFigure(task.resultMirror!), `umkehr.${level}-${seed}: ${task.functionLatex}`)
+    }
+    for (const [level, seed] of [
+      [5, 108],
+      [4, 210],
+      [4, 135],
+      [4, 649],
+      [4, 144],
+    ] as const) {
+      const task = buildDomainTask({ level, seed: blockSeed('bereiche', seed) })
+      expect(task.kind).toBe('wertemenge')
+      expectFigure(task.resultMirror!, mirrorFigure(task.resultMirror!), `bereiche.${level}-${seed}: ${task.functionLatex}`)
+    }
+  })
 
   it('Funktionen mit Parameter (nur in der Klausuraufgabe) bekommen kein Bild', () => {
     for (const family of ['logisticPar', 'gapPar', 'negLnPar', 'expDecayK'] as const) {

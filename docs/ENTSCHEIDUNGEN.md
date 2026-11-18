@@ -2195,3 +2195,9 @@ Neue Entscheidungen unten anfügen.
   - **Freier Modus:** das Bild erst nach einer richtigen Antwort und am Ende des Lösungswegs, ohne die eigene Eingabe als Kurve
     (das wäre ein eigener Schritt wie beim Ableiten). Funktionen mit Parameter bekommen kein Bild (gibt es nur in der
     Klausuraufgabe; der Graph hinge vom Wert des Parameters ab). Die Klausuraufgabe selbst zeigt das Bild nicht.
+  - **Nach der unabhängigen Prüfung** (5000 Aufgaben zur Umkehrfunktion, 3000 zur Wertemenge; Mathematik der Enden, Asymptoten,
+    Balken und des Spiegelbilds ohne Befund): Der Ausschnitt muss jetzt jedes Stück von $D_f$ zeigen (vorher fehlte in etwa 2 %
+    der Aufgaben auf Stufe 4 und 5 ein Ast, der Balken von $W_f$ stand ohne Kurve da). Die Kurve läuft an offenen Rändern bis zur
+    letzten Kommazahl davor und dann senkrecht weiter bis zum Grenzwert bzw. über den Bildrand (vorher endete $\ln$ mitten im Bild,
+    $\frac{1}{\ln}$ vor dem leeren Punkt); dieser letzte Strich liegt weniger als eine Kommazahl-Stelle neben der Kurve. Bei der
+    Wertemenge zählt für die Höhe auch die Mitte jedes Stücks. Name $f$ nicht mehr auf $P$, einem Ende oder einer Asymptote.
