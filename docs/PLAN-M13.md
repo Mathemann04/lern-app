@@ -340,6 +340,10 @@ Pull Request.
        $r\arctan(x - a) + b$ und $r \cdot 2^{ax} + b$ als $c\,e^{kx} + d$).
      - **5b-3:** Bild „Kurve aufbauen“ („Abspielen“ baut die Kurve aus $\cos x$ auf: strecken, stauchen, verschieben, heben;
        „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben).
+   - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
+     und Lehrbuch und „Terme umformen“ mit Bausteinen zum Ankreuzen. Vorschlag zum Teilen: **5c-1** Namen ändern und Bausteine
+     für das, was „Vereinfachen“ heute kann; **5c-2** Potenz- und Wurzelgesetze (mit „Nenner rational machen“); **5c-3**
+     Logarithmengesetze, e und ln. Danach 6a.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe

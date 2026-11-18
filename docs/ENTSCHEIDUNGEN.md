@@ -2201,6 +2201,19 @@ Neue Entscheidungen unten anfügen.
     letzten Kommazahl davor und dann senkrecht weiter bis zum Grenzwert bzw. über den Bildrand (vorher endete $\ln$ mitten im Bild,
     $\frac{1}{\ln}$ vor dem leeren Punkt); dieser letzte Strich liegt weniger als eine Kommazahl-Stelle neben der Kurve. Bei der
     Wertemenge zählt für die Höhe auch die Mitte jedes Stücks. Name $f$ nicht mehr auf $P$, einem Ende oder einer Asymptote.
+- 18.11.2026: Neue Namen in Mathe nach Skript und Lehrbuch (Nutzer): Gebiete „Algebra“ (statt „Grundlagen“) und „Lineare
+  Algebra“ (statt „Vektoren und Matrizen“), Tätigkeiten „Terme umformen“ (statt „Vereinfachen“) und „Gleichungen lösen“
+  (statt „Gleichungen umstellen“). „Terme umformen“ bekommt Themen zum Ankreuzen (Potenz-, Wurzel-, Logarithmengesetze,
+  Brüche, Ausklammern, Zerlegen …), damit man gezielt Algebra üben kann; gebaut als M13 Schritt 5c nach 5b (M6 Schritt 6
+  vorgezogen). Geraden, Parabeln und Polynomfunktionen für Einsteiger (mit „Funktionsterm aus Punkten“, Interpolation)
+  kommen nach den Klausuren in M9; sie sind kein Klausurstoff.
+- 18.11.2026: Neuer Meilenstein M14 (Nutzer, „sehr wichtig“, nach den Klausuren): die ganze App nach dem Schema von Chemie
+  (Gebiete, viele kleinere Themen, Unterthemen zum Ankreuzen, Mischen, Klausur-Karte) und mit genauen Fachbegriffen, damit
+  jemand mit Mathe-Studium sofort findet, was er sucht. Vorher nur die Umbenennungen aus M13 Schritt 5c.
+- 18.11.2026: Skizze der Mathe-Struktur für M14 formal berichtigt (docs/PLAN-M14.md): eigenes Gebiet „Grenzwerte und
+  Stetigkeit“ (L’Hospital bleibt in der Differentialrechnung), „Grundlagen“ nur noch für Mengen, Summenzeichen und
+  Trigonometrie, Gebiet „Lineare Algebra und analytische Geometrie“ (auch schon für die Umbenennung in M13 Schritt 5c).
+  Ableitungsregeln gehören zur Differentialrechnung, nicht zur Algebra.
 - 18.11.2026: M13 Schritt 5b-1 (Baustein „Graph ablesen“, Spur A). Entscheidungen:
   - **Schritt 5b geteilt** wie 5a: 5b-1 Baustein mit fünf Stufen, 5b-2 Klausuraufgabe, 5b-3 Bild „Kurve aufbauen“. Die
     Klausuraufgabe baut auf den Schritten des Bausteins auf; das Bild zum Abspielen ist eigene Zeichenarbeit.
