@@ -1,5 +1,6 @@
 import type { EntryGroup, FreeTask, FreeVerdict } from '../check/freeTask.ts'
 import { evaluate } from '../expr/evaluate.ts'
+import { subterms } from '../expr/compare.ts'
 import { variablesOf } from '../check/answer.ts'
 import type { Expr } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
@@ -7,9 +8,10 @@ import { functionErrorRule } from './functionErrorRules.ts'
 import { type WaveAnswer, type WaveTask, pvNum } from './waveTasks.ts'
 
 // Freier Modus im Baustein „Graph ablesen“ (M13 Schritt 5b-1): je gefragtem Wert ein Kästchen (b, A, T, ω, φ/ω, φ, ψ bzw.
-// b, r, a), Tastatur der Grenzwerte (Brüche, π). Gleichwertig sind dieselbe Zahl, bei der Laufzeitdifferenz auch plus
-// Vielfache von T, beim Phasenwinkel plus Vielfache von 2π. Folgefehler zählen nicht doppelt: Passt ω zur eigenen Periode,
-// φ zu eigener Laufzeitdifferenz und Kreisfrequenz oder ψ zum eigenen φ, wird nur der erste falsche Wert markiert.
+// b, r, a; seit 5b-2b bei r · 2^{ax} + b auch k = a · ln 2), Tastatur der Grenzwerte (Brüche, π, ln). Gleichwertig sind
+// dieselbe Zahl, bei der Laufzeitdifferenz auch plus Vielfache von T, beim Phasenwinkel plus Vielfache von 2π. Folgefehler
+// zählen nicht doppelt: Passt ω zur eigenen Periode, φ zu eigener Laufzeitdifferenz und Kreisfrequenz, ψ zum eigenen φ, r zur
+// eigenen Asymptote oder k zum eigenen a, wird nur der erste falsche Wert markiert.
 
 type Read = { readonly value: number | null; readonly problem: 'empty' | string | null }
 
@@ -62,6 +64,16 @@ export function checkWaveEntries(answers: readonly WaveAnswer[], input: readonly
       const w = typed('kreisfrequenz')
       const omega = w?.value ?? pvNum(answers.find((x) => x.step === 'kreisfrequenz')?.value ?? a.value)
       return c !== null && (!c.right || (w !== null && !w.right)) && sameAs(v, omega * c.value, 2 * Math.PI)
+    }
+    // r · 2^{ax} + b (Schritt 5b-2b): r = f(0) − b zur eigenen Asymptote, k = a · ln 2 zum eigenen a
+    if (a.step === 'startwert') {
+      const b = typed('asymptote')
+      const bRight = answers.find((x) => x.step === 'asymptote')
+      return b !== null && bRight !== undefined && !b.right && sameAs(v, pvNum(a.value) + pvNum(bRight.value) - b.value, null)
+    }
+    if (a.step === 'exponent') {
+      const av = typed('verdopplung')
+      return av !== null && !av.right && sameAs(v, av.value * Math.LN2, null)
     }
     if (a.step === 'umrechnen') {
       const phi = typed('phase')
@@ -116,7 +128,13 @@ export function prepareWaveFree(task: WaveTask): FreeTask {
 // einem besonderen Punkt (um ein krummes Stück verschoben). Passt die Eingabe zu einer falschen Antwort, zählt deren Fehler.
 export type WaveFunctionWrong = { readonly expr: Expr; readonly rule: string }
 
-export function checkWaveFunction(latex: string, target: Expr, period: number, wrongs: readonly WaveFunctionWrong[]): FreeVerdict {
+export function checkWaveFunction(
+  latex: string,
+  target: Expr,
+  period: number,
+  wrongs: readonly WaveFunctionWrong[],
+  hint = 'Prüfe Ruhelage, Amplitude, Periode und Verschiebung noch einmal am Graphen.',
+): FreeVerdict {
   if (latex.replace(/\\left|\\right|\s/g, '') === '') return { kind: 'unreadable', title: 'Noch nichts eingetragen.', message: 'Trage die rechte Seite von $f(x)$ ein.' }
   const parsed = parseLatex(latex)
   if (!parsed.ok) return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: parsed.message }
@@ -128,8 +146,24 @@ export function checkWaveFunction(latex: string, target: Expr, period: number, w
     const rule = functionErrorRule(hit.rule)
     return { kind: 'wrong', title: 'Noch nicht richtig.', error: { id: rule.id, name: rule.name, why: rule.why } }
   }
-  return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Prüfe Ruhelage, Amplitude, Periode und Verschiebung noch einmal am Graphen.' }
+  return { kind: 'wrong', title: 'Noch nicht richtig.', message: hint }
 }
+
+// Funktionsgleichung als c · e^{kx} + d (Klausuraufgabe „Graph ablesen“ mit r · 2^{ax} + b, M13 Schritt 5b-2b): richtig ist
+// jede Formel mit derselben Kurve (verglichen wie oben, scale statt der Periode: zweimal die Strecke bis zur Verdopplung).
+// Steht noch eine andere Basis als e mit x im Exponenten da (z. B. 3 \cdot 2^{x} - 1), ist die Kurve richtig, aber nicht
+// umgeschrieben: nicht fertig.
+export function checkExpFunction(latex: string, target: Expr, scale: number, wrongs: readonly WaveFunctionWrong[]): FreeVerdict {
+  const verdict = checkWaveFunction(latex, target, scale, wrongs, 'Prüfe Asymptote, Faktor und Exponent noch einmal am Graphen.')
+  if (verdict.kind !== 'correct') return verdict
+  const parsed = parseLatex(latex)
+  if (parsed.ok && hasOtherBase(parsed.expr)) return { kind: 'unfinished', title: 'Fast fertig.', message: 'Das ist die richtige Kurve. Schreibe sie noch mit der e-Funktion als $f(x) = c\\,e^{kx} + d$.' }
+  return verdict
+}
+
+// eine Potenz mit x im Exponenten und einer anderen Basis als e
+export const hasOtherBase = (e: Expr): boolean =>
+  subterms(e).some((t) => t.kind === 'pow' && !(t.base.kind === 'const' && t.base.name === 'e') && variablesOf(t.exp).has('x'))
 
 // gleiche Kurve: gleiche Werte an 25 Stellen über zwei Perioden (die Werte einer Schwingung sind klein, darum ein fester
 // Maßstab für die Abweichung)

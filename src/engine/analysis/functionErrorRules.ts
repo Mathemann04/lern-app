@@ -838,6 +838,115 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
       short: r`$a$ ist die $x$-Koordinate des Wendepunkts.`,
     },
   },
+  // ---------------------------------------------------------------- Graph ablesen: r · 2^{ax} + b (M13 Schritt 5b-2b)
+  {
+    id: 'fkt-gr-ex-b-zero',
+    name: 'Asymptote auf der $x$-Achse angenommen',
+    wrongFormula: r`f(x) = 2 \cdot 2^{x} - 1 \;\Rightarrow\; b = 0`,
+    why: {
+      detailed: r`Nur $2^{ax}$ allein nähert sich der $x$-Achse. Das „$+\,b$“ hebt den ganzen Graphen samt Asymptote um $b$ an: Die waagrechte Asymptote liegt bei $y = b$. Schau, welcher Höhe sich der Graph auf der flachen Seite nähert, und schreibe das $+\,b$ (bzw. $+\,d$) auch in die e-Form.`,
+      short: r`Die Asymptote liegt bei $y = b$, nicht automatisch auf der $x$-Achse.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-b-intercept',
+    name: 'Schnittpunkt mit der $y$-Achse als Asymptote genommen',
+    wrongFormula: r`f(0) = 1 \;\Rightarrow\; b = 1`,
+    why: {
+      detailed: r`Bei $x = 0$ ist $f(0) = r + b$: Dort ist der Graph noch um $r$ von der Asymptote entfernt. Die Asymptote ist die Höhe, der sich der Graph auf der flachen Seite immer weiter nähert, ohne sie zu erreichen.`,
+      short: r`$f(0) = r + b$; $b$ ist die Höhe der Asymptote.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-swap',
+    name: '$r$ und $b$ vertauscht',
+    wrongFormula: r`\text{Asymptote } y = 3,\ f(0) = 5 \;\Rightarrow\; r = 3`,
+    why: {
+      detailed: r`In $r \cdot 2^{ax} + b$ verschiebt $b$ nach oben: $b$ ist die Höhe der Asymptote. $r$ ist der Abstand des Graphen von der Asymptote bei $x = 0$, also $r = f(0) - b$.`,
+      short: r`$b$: Höhe der Asymptote; $r = f(0) - b$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-r-intercept',
+    name: '$f(0)$ als Faktor genommen, ohne $b$ abzuziehen',
+    wrongFormula: r`f(0) = 5,\ b = 3 \;\Rightarrow\; r = 5`,
+    why: {
+      detailed: r`Bei $x = 0$ ist $2^{0} = 1$, also $f(0) = r \cdot 1 + b$. Der Faktor ist deshalb nur der Abstand zur Asymptote: $r = f(0) - b$. Dasselbe gilt in der e-Form für $c$.`,
+      short: r`$f(0) = r + b$, also $r = f(0) - b$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-r-sign',
+    name: 'Vorzeichen von $r$ übersehen',
+    wrongFormula: r`\text{Graph unter der Asymptote} \;\Rightarrow\; r > 0`,
+    why: {
+      detailed: r`$2^{ax}$ ist immer positiv. Liegt der Graph **unterhalb** der Asymptote, muss der Faktor $r$ negativ sein (der Graph ist an der Asymptote gespiegelt); oberhalb ist $r$ positiv. Rechne $r = f(0) - b$ mit Vorzeichen.`,
+      short: r`Graph unterhalb der Asymptote: $r < 0$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-a-inverse',
+    name: 'Strecke bis zur Verdopplung als $a$ genommen',
+    wrongFormula: r`\text{Verdopplung nach } x_1 = 2 \;\Rightarrow\; a = 2`,
+    why: {
+      detailed: r`$2^{ax}$ verdoppelt sich, wenn der Exponent $a x$ um 1 wächst. Bei der Stelle $x_1$ mit doppeltem Abstand ist also $a \cdot x_1 = 1$: $a$ ist der **Kehrwert** der Strecke, $a = \frac{1}{x_1}$.`,
+      short: r`$a \cdot x_1 = 1$, also $a = \frac{1}{x_1}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-a-sign',
+    name: 'Wachstum und Abnahme verwechselt',
+    wrongFormula: r`\text{Abstand halbiert sich nach rechts} \;\Rightarrow\; a > 0`,
+    why: {
+      detailed: r`Bei $a > 0$ wird der Abstand zur Asymptote nach rechts immer größer, bei $a < 0$ immer kleiner. Liegt die flache Seite rechts, ist $a$ negativ, und das Vorzeichen geht auch in $k = a \cdot \ln 2$ mit.`,
+      short: r`Flache Seite rechts: $a < 0$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-a-factor',
+    name: 'Faktor pro Einheit statt $a$ genommen',
+    wrongFormula: r`\text{Abstand verdoppelt sich je Einheit} \;\Rightarrow\; a = 2`,
+    why: {
+      detailed: r`Wächst $x$ um 1, wird $2^{ax}$ mit $2^{a}$ malgenommen. Verdoppelt sich der Abstand je Einheit, ist $2^{a} = 2$ und damit $a = 1$; halbiert er sich, ist $a = -1$. Gesucht ist der Exponent $a$, nicht der Faktor $2^{a}$.`,
+      short: r`Gesucht ist der Exponent $a$, nicht der Faktor $2^{a}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-a-value',
+    name: 'Verdopplung von $f$ statt vom Abstand zur Asymptote gesucht',
+    wrongFormula: r`f(0) = 3,\ f(x^{*}) = 6 \;\Rightarrow\; a = \frac{1}{x^{*}}`,
+    why: {
+      detailed: r`Mit $2^{ax}$ verdoppelt sich nur der **Abstand** zur Asymptote $r \cdot 2^{ax}$, nicht der Wert $f(x)$ selbst: Das „$+\,b$“ bleibt gleich. Miss deshalb von der Asymptote aus und suche die Stelle, an der dieser Abstand doppelt so groß ist wie bei $x = 0$.`,
+      short: r`Verdoppelt wird der Abstand zur Asymptote, nicht $f(x)$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-k-noln',
+    name: '$2^{ax}$ als $e^{ax}$ geschrieben',
+    wrongFormula: r`2^{3x} = e^{3x}`,
+    why: {
+      detailed: r`Die Basis ändert sich: $2 = e^{\ln 2}$, also $2^{ax} = \left(e^{\ln 2}\right)^{ax} = e^{a \ln(2) x}$. Ohne den Faktor $\ln 2 \approx 0{,}69$ im Exponenten wächst $e^{ax}$ schneller als $2^{ax}$.`,
+      short: r`$2 = e^{\ln 2}$: $k = a \cdot \ln 2$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-k-div',
+    name: 'Durch $\\ln 2$ geteilt statt malgenommen',
+    wrongFormula: r`2^{3x} = e^{\frac{3}{\ln 2}x}`,
+    why: {
+      detailed: r`Aus $2 = e^{\ln 2}$ folgt $2^{ax} = e^{(\ln 2) \cdot a x}$: Die Potenzgesetze nehmen die Exponenten **mal**, $\left(e^{u}\right)^{v} = e^{u \cdot v}$. Geteilt wird nur, wenn man umgekehrt $e$ als Potenz von $2$ schreibt.`,
+      short: r`$\left(e^{\ln 2}\right)^{ax} = e^{a \ln(2) x}$: malnehmen.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ex-k-inverse',
+    name: '$\\ln 2$ durch $a$ geteilt',
+    wrongFormula: r`2^{3x} = e^{\frac{\ln 2}{3}x}`,
+    why: {
+      detailed: r`$\frac{\ln 2}{k}$ ist die Strecke, nach der sich $e^{kx}$ verdoppelt; $k$ selbst ist $a \cdot \ln 2$. Aus $2^{ax} = \left(e^{\ln 2}\right)^{ax}$ wird $a$ mit $\ln 2$ **malgenommen**.`,
+      short: r`$k = a \cdot \ln 2$, nicht $\frac{\ln 2}{a}$.`,
+    },
+  },
 ]
 
 // Fehler am Rand des Definitionsbereichs: kommen bisher nur in der Klausuraufgabe vor (analysis/edges.ts), nicht in den

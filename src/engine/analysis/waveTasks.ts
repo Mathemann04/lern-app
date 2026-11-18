@@ -15,38 +15,50 @@ import { type GraphFigure, type GraphLine, type GraphPoint, type GraphTick, type
 // x-Achse ist in Vielfachen von π geteilt (oder, bei ω mit π, in ganzen Zahlen), alle Punkte zum Ablesen liegen auf dem
 // Gitter. Falsche Antworten kommen aus den typischen Fehlern (functionErrorRules.ts, „fkt-gr-…“).
 
-// ---------------------------------------------------------------- Werte q · π^pi
+// ---------------------------------------------------------------- Werte q · π^pi (· (ln 2)^ln)
 
-export type PV = { readonly q: Rational; readonly pi: -1 | 0 | 1 }
+// seit M13 Schritt 5b-2b auch mit ln 2 hoch −1, 0 oder 1 (k = a · ln 2 bei r · 2^{ax} + b = r · e^{kx} + b); ln fehlt bei 0
+export type PV = { readonly q: Rational; readonly pi: -1 | 0 | 1; readonly ln?: -1 | 0 | 1 }
 
-export const pv = (q: Rational, pi: -1 | 0 | 1 = 0): PV => ({ q, pi: isZero(q) ? 0 : pi })
+export const pv = (q: Rational, pi: -1 | 0 | 1 = 0, ln: -1 | 0 | 1 = 0): PV => (isZero(q) ? { q, pi: 0 } : ln === 0 ? { q, pi } : { q, pi, ln })
 const R = (n: number, d = 1) => rat(n, d)
-export const pvNum = (v: PV): number => ratToNumber(v.q) * Math.pow(Math.PI, v.pi)
-export const pvNeg = (v: PV): PV => pv(ratNeg(v.q), v.pi)
-export const pvScale = (v: PV, r: Rational): PV => pv(ratMul(v.q, r), v.pi)
+export const lnOf = (v: PV): -1 | 0 | 1 => v.ln ?? 0
+export const pvNum = (v: PV): number => ratToNumber(v.q) * Math.pow(Math.PI, v.pi) * Math.pow(Math.LN2, lnOf(v))
+export const pvNeg = (v: PV): PV => pv(ratNeg(v.q), v.pi, lnOf(v))
+export const pvScale = (v: PV, r: Rational): PV => pv(ratMul(v.q, r), v.pi, lnOf(v))
 export function pvAdd(a: PV, b: PV): PV {
   if (isZero(a.q)) return b
   if (isZero(b.q)) return a
-  if (a.pi !== b.pi) throw new Error('Summe mit verschiedenen π-Potenzen')
-  return pv(ratAdd(a.q, b.q), a.pi)
+  if (a.pi !== b.pi || lnOf(a) !== lnOf(b)) throw new Error('Summe mit verschiedenen π- bzw. ln-2-Potenzen')
+  return pv(ratAdd(a.q, b.q), a.pi, lnOf(a))
 }
-const pvSub = (a: PV, b: PV): PV => pvAdd(a, pvNeg(b))
+export const pvSub = (a: PV, b: PV): PV => pvAdd(a, pvNeg(b))
 function piPow(p: number): -1 | 0 | 1 {
-  if (p !== -1 && p !== 0 && p !== 1) throw new Error('π-Potenz außerhalb von −1 bis 1')
+  if (p !== -1 && p !== 0 && p !== 1) throw new Error('π- bzw. ln-2-Potenz außerhalb von −1 bis 1')
   return p
 }
-export const pvDiv = (a: PV, b: PV): PV => pv(ratDiv(a.q, b.q), piPow(a.pi - b.pi))
-export const pvMul = (a: PV, b: PV): PV => pv(ratMul(a.q, b.q), piPow(a.pi + b.pi))
-export const pvEq = (a: PV, b: PV) => ratEq(a.q, b.q) && a.pi === b.pi
+export const pvDiv = (a: PV, b: PV): PV => pv(ratDiv(a.q, b.q), piPow(a.pi - b.pi), piPow(lnOf(a) - lnOf(b)))
+export const pvMul = (a: PV, b: PV): PV => pv(ratMul(a.q, b.q), piPow(a.pi + b.pi), piPow(lnOf(a) + lnOf(b)))
+export const pvEq = (a: PV, b: PV) => ratEq(a.q, b.q) && a.pi === b.pi && lnOf(a) === lnOf(b)
+export const LN2 = pv(R(1), 0, 1)
 
 const abs = (n: bigint) => (n < 0n ? -n : n)
 
-// LaTeX: \frac{3\pi}{4}, -\frac{\pi}{2}, 2\pi, \frac{1}{2\pi}, \frac{2}{3}; tfrac für Zahlen an den Achsen
+// LaTeX: \frac{3\pi}{4}, -\frac{\pi}{2}, 2\pi, \frac{1}{2\pi}, \frac{2}{3}; tfrac für Zahlen an den Achsen; mit ln 2:
+// \ln 2, \frac{\ln 2}{2}, -\frac{3}{2\ln 2} (nur ohne π)
 export function pvLatex(v: PV, frac = '\\frac'): string {
   if (isZero(v.q)) return '0'
   const neg = v.q.n < 0n ? '-' : ''
   const n = abs(v.q.n)
   const d = v.q.d
+  if (lnOf(v) !== 0) {
+    if (v.pi !== 0) throw new Error('π und ln 2 zusammen')
+    if (lnOf(v) === 1) {
+      const top = n === 1n ? '\\ln 2' : `${n}\\ln 2`
+      return d === 1n ? `${neg}${top}` : `${neg}${frac}{${top}}{${d}}`
+    }
+    return `${neg}${frac}{${n}}{${d === 1n ? '' : d}\\ln 2}`
+  }
   if (v.pi === 0) return d === 1n ? `${neg}${n}` : `${neg}${frac}{${n}}{${d}}`
   if (v.pi === 1) {
     const top = n === 1n ? '\\pi' : `${n}\\pi`
@@ -57,7 +69,7 @@ export function pvLatex(v: PV, frac = '\\frac'): string {
 
 // Höhen (Ruhelage, Amplitude) wie an der y-Achse mit Dezimalkomma: 1{,}5
 export function heightLatex(v: PV): string {
-  if (v.pi !== 0) return pvLatex(v)
+  if (v.pi !== 0 || lnOf(v) !== 0) return pvLatex(v)
   const dec = toDecimalString(v.q)
   return dec !== null && v.q.d <= 4n ? dec.replace(/[.,]/, '{,}') : pvLatex(v)
 }
@@ -111,8 +123,25 @@ export function sameModulo(a: PV, b: PV, period: PV | null): boolean {
 
 // ---------------------------------------------------------------- Aufgaben
 
-export type WaveKind = 'cos' | 'sin' | 'arctan'
-export type WaveStepId = 'ruhelage' | 'amplitude' | 'periode' | 'kreisfrequenz' | 'laufzeit' | 'phase' | 'umrechnen' | 'mitte' | 'faktor' | 'verschiebung' | 'funktion'
+export type WaveKind = 'cos' | 'sin' | 'arctan' | 'exp'
+export type WaveStepId =
+  | 'ruhelage'
+  | 'amplitude'
+  | 'periode'
+  | 'kreisfrequenz'
+  | 'laufzeit'
+  | 'phase'
+  | 'umrechnen'
+  | 'mitte'
+  | 'faktor'
+  | 'verschiebung'
+  | 'funktion'
+  // r · 2^{ax} + b (M13 Schritt 5b-2b): Asymptote b, Faktor r, a aus der Verdopplung, k = a · ln 2, f als c · e^{kx} + d
+  | 'asymptote'
+  | 'startwert'
+  | 'verdopplung'
+  | 'exponent'
+  | 'eform'
 
 // gefragter Wert eines Schritts (freier Modus, Tests): name als LaTeX, gleichwertig bis auf Vielfache von modulo
 export type WaveAnswer = {
@@ -144,6 +173,8 @@ export type WaveData =
       readonly psi?: PV
     }
   | { readonly kind: 'arctan'; readonly r: PV; readonly a: PV; readonly b: PV; readonly lo: PV; readonly hi: PV }
+  // r · 2^{ax} + b = r · e^{kx} + b mit k = a · ln 2; Gitter: Kästchen g breit (die Stelle x = 1/a liegt darauf), h hoch
+  | { readonly kind: 'exp'; readonly r: PV; readonly a: PV; readonly b: PV; readonly k: PV; readonly g: PV; readonly h: PV }
 
 export type WaveTask = GuidedTaskBase & {
   readonly kind: WaveKind
@@ -158,10 +189,12 @@ export type WaveTask = GuidedTaskBase & {
   readonly curve: Expr
 }
 
-export const WAVE_CARD = { schwingung: 'fkt-schwingung', phase: 'fkt-phase', arctan: 'fkt-arctan' } as const
+export const WAVE_CARD = { schwingung: 'fkt-schwingung', phase: 'fkt-phase', arctan: 'fkt-arctan', exp: 'fkt-exp-graph' } as const
 
-// Anteile je Stufe
+// Anteile je Stufe: Arkustangens ab Stufe 3 (Stufe 4 und 5 seit 5b-2b etwas seltener), r · 2^{ax} + b ab Stufe 4
 const ARCTAN_SHARE = 0.3
+const ARCTAN_SHARE_HIGH = 0.25
+const EXP_SHARE_HIGH = 0.2
 const INT_SCALE_SHARE = 0.25
 
 const OMEGA_PI: Readonly<Record<Level, readonly Rational[]>> = {
@@ -188,10 +221,15 @@ const INT_GRIDS = [R(1, 4), R(1, 2), R(1), R(2)]
 
 type Spec = { readonly kind: WaveKind; readonly steps: readonly WaveStepId[] }
 
+const arctanSteps = (level: Level): WaveStepId[] => (level <= 3 ? ['mitte', 'verschiebung'] : level === 4 ? ['mitte', 'faktor', 'verschiebung'] : ['mitte', 'faktor', 'verschiebung', 'funktion'])
+const expSteps = (level: Level): WaveStepId[] => (level <= 4 ? ['asymptote', 'startwert', 'verdopplung'] : ['asymptote', 'startwert', 'verdopplung', 'exponent', 'eform'])
+
 function specFor(rng: Rng, level: Level): Spec {
-  if (level >= 3 && rng.chance(ARCTAN_SHARE)) {
-    const steps: WaveStepId[] = level === 3 ? ['mitte', 'verschiebung'] : level === 4 ? ['mitte', 'faktor', 'verschiebung'] : ['mitte', 'faktor', 'verschiebung', 'funktion']
-    return { kind: 'arctan', steps }
+  // ein Zufallswert für die Art (Stufe 3 wie vor 5b-2b)
+  if (level >= 3) {
+    const r = rng.next()
+    if (r < (level === 3 ? ARCTAN_SHARE : ARCTAN_SHARE_HIGH)) return { kind: 'arctan', steps: arctanSteps(level) }
+    if (level >= 4 && r < ARCTAN_SHARE_HIGH + EXP_SHARE_HIGH) return { kind: 'exp', steps: expSteps(level) }
   }
   const kind: WaveKind = rng.chance(level === 5 ? 0.5 : 0.25) ? 'sin' : 'cos'
   switch (level) {
@@ -220,7 +258,7 @@ export function buildWaveTask(ref: TaskRef, kind?: WaveKind): WaveTask {
   const spec = specFor(rng, ref.level)
   const wanted = kind ? withKind(spec, kind, ref.level) : spec
   for (let attempt = 0; attempt < 200; attempt++) {
-    const t = wanted.kind === 'arctan' ? buildArctan(rng, ref, wanted) : buildOscillation(rng, ref, wanted)
+    const t = buildKind(rng, ref, wanted)
     if (t && t.steps.every((s) => s.choices.length >= 3)) return t
   }
   throw new Error(`Keine Aufgabe „Graph ablesen“ (Stufe ${ref.level}, ${ref.seed})`)
@@ -229,18 +267,22 @@ export function buildWaveTask(ref: TaskRef, kind?: WaveKind): WaveTask {
 // Aufgabe mit fester Art und festen Schritten, Zahlen aus rng (Klausuraufgabe „Graph ablesen“, M13 Schritt 5b-2a); null, wenn
 // die Zahlen nicht passen oder ein Schritt weniger als drei Antworten hat
 export function buildWaveWith(rng: Rng, ref: TaskRef, kind: WaveKind, steps: readonly WaveStepId[]): WaveTask | null {
-  const spec: Spec = { kind, steps }
-  const t = kind === 'arctan' ? buildArctan(rng, ref, spec) : buildOscillation(rng, ref, spec)
+  const t = buildKind(rng, ref, { kind, steps })
   return t && t.steps.every((s) => s.choices.length >= 3) ? t : null
 }
 
+const buildKind = (rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null =>
+  spec.kind === 'arctan' ? buildArctan(rng, ref, spec) : spec.kind === 'exp' ? buildExp(rng, ref, spec) : buildOscillation(rng, ref, spec)
+
 // gefragter Wert als LaTeX wie in den Antworten (Höhen mit Dezimalkomma wie an der y-Achse)
-export const waveValueLatex = (step: WaveStepId, v: PV): string => (step === 'ruhelage' || step === 'amplitude' ? heightLatex(v) : pvLatex(v))
+export const waveValueLatex = (step: WaveStepId, v: PV): string =>
+  step === 'ruhelage' || step === 'amplitude' || step === 'asymptote' || step === 'startwert' ? heightLatex(v) : pvLatex(v)
 
 function withKind(spec: Spec, kind: WaveKind, level: Level): Spec {
   if (kind === spec.kind) return spec
-  if (kind === 'arctan') return { kind, steps: level <= 3 ? ['mitte', 'verschiebung'] : level === 4 ? ['mitte', 'faktor', 'verschiebung'] : ['mitte', 'faktor', 'verschiebung', 'funktion'] }
-  if (spec.kind === 'arctan') return { kind, steps: level === 5 ? ['ruhelage', 'amplitude', 'kreisfrequenz', 'laufzeit', 'phase', 'umrechnen'] : ['kreisfrequenz', 'laufzeit', 'phase'] }
+  if (kind === 'arctan') return { kind, steps: arctanSteps(level) }
+  if (kind === 'exp') return { kind, steps: expSteps(level) }
+  if (spec.kind === 'arctan' || spec.kind === 'exp') return { kind, steps: level === 5 ? ['ruhelage', 'amplitude', 'kreisfrequenz', 'laufzeit', 'phase', 'umrechnen'] : ['kreisfrequenz', 'laufzeit', 'phase'] }
   return { kind, steps: spec.steps }
 }
 
@@ -806,6 +848,253 @@ function buildArctan(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
   }
 }
 
+// ---------------------------------------------------------------- r · 2^{ax} + b (M13 Schritt 5b-2b)
+
+// |a| mit der Breite eines Kästchens: x = 1/a liegt immer auf dem Gitter
+const EXP_A: readonly { readonly a: Rational; readonly g: Rational }[] = [
+  { a: R(1), g: R(1) },
+  { a: R(2), g: R(1, 2) },
+  { a: R(1, 2), g: R(1) },
+  { a: R(1, 3), g: R(1) },
+]
+const EXP_R: readonly Rational[] = [R(1), R(2), R(3), R(1, 2), R(3, 2)]
+// b nie 0: Die Asymptote liegt nicht auf der x-Achse (sonst fiele die Falle „b = 0“ weg)
+const EXP_B: readonly Rational[] = [R(1), R(2), R(3), R(4), R(-1), R(-2), R(-3), R(-4), R(1, 2), R(-1, 2), R(3, 2), R(-3, 2)]
+
+type ExpData = Extract<WaveData, { kind: 'exp' }>
+
+// r · 2^{ax} + b als LaTeX (rechte Seite): 3 \cdot 2^{\frac{1}{2}x} - 1, 2^{-x} + 2, -2^{x} + 3
+export function expRhs(r: PV, a: PV, b: PV): string {
+  const pre = ratEq(r.q, R(1)) ? '' : ratEq(r.q, R(-1)) ? '-' : `${pvLatex(r)} \\cdot `
+  return `${pre}2^{${timesX(a)}}${plusLatex(b)}`
+}
+
+// k·x im Exponenten: x\ln 2, -2x\ln 2, \frac{\ln 2}{2}x, \frac{x}{\ln 2}, ohne ln 2 wie timesX (\ln 2 x hieße \ln(2x))
+export function kxLatex(k: PV): string {
+  const l = lnOf(k)
+  if (l === 0) return timesX(k)
+  const neg = k.q.n < 0n ? '-' : ''
+  const n = abs(k.q.n)
+  const d = k.q.d
+  const nn = n === 1n ? '' : `${n}`
+  if (l === 1) return d === 1n ? `${neg}${nn}x\\ln 2` : `${neg}\\frac{${nn}\\ln 2}{${d}}x`
+  return `${neg}\\frac{${nn}x}{${d === 1n ? '' : d}\\ln 2}`
+}
+
+// c · e^{kx} + d als LaTeX (rechte Seite)
+export const eRhs = (c: PV, k: PV, d: PV): string => `${coefLatex(c)}e^{${kxLatex(k)}}${plusLatex(d)}`
+
+// q = 2^m mit ganzem m (|m| ≤ 4); sonst null
+function log2Of(q: Rational): number | null {
+  for (let m = -4; m <= 4; m++) if (ratEq(q, m >= 0 ? R(2 ** m) : R(1, 2 ** -m))) return m
+  return null
+}
+
+const parenHeight = (v: PV) => (v.q.n < 0n ? `\\left(${heightLatex(v)}\\right)` : heightLatex(v))
+
+function buildExp(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
+  const level = ref.level
+  const has = (id: WaveStepId) => spec.steps.includes(id)
+  const choice = rng.pick(EXP_A)
+  const a = pv(ratMul(choice.a, R(rng.chance(0.5) ? 1 : -1)))
+  const negR = level === 5 ? rng.chance(0.5) : rng.chance(0.25)
+  const r = pv(ratMul(rng.pick(EXP_R), R(negR ? -1 : 1)))
+  const b = pv(rng.pick(EXP_B))
+  const g = pv(choice.g)
+  const h = pv(r.q.d === 2n || b.q.d === 2n ? R(1, 2) : R(1))
+  // nicht zu hoch: der Graph bis zum dreifachen Abstand im Bild (Gitter höchstens etwa 16 Kästchen hoch)
+  const top = pvAdd(b, pvScale(r, R(3)))
+  if (Math.max(Math.abs(pvNum(b)), Math.abs(pvNum(top)), Math.abs(pvNum(b) - pvNum(top))) / pvNum(h) > 16) return null
+  const k = pvMul(a, LN2)
+  const data: ExpData = { kind: 'exp', r, a, b, k, g, h }
+  const f0 = pvAdd(r, b)
+  const twoR = pvScale(r, R(2))
+  const f1 = pvAdd(twoR, b)
+  const x1 = pvDiv(pv(R(1)), a)
+  const ax = timesX(a)
+  const growth = ratSign(a.q) > 0
+  const steps: GuidedStep[] = []
+  const answers: WaveAnswer[] = []
+  const add = (x: { step: GuidedStep; answer: WaveAnswer }) => {
+    steps.push(x.step)
+    answers.push(x.answer)
+  }
+  const cards = [WAVE_CARD.exp]
+
+  if (has('asymptote')) {
+    add(
+      valueStep(rng, {
+        id: 'asymptote',
+        title: 'Asymptote',
+        question: 'Wie groß ist $b$?',
+        hint: 'Auf einer Seite geht $2^{ax}$ gegen $0$. Dort nähert sich der Graph der waagrechten Asymptote $y = b$.',
+        explanation: {
+          detailed: `Für $x \\to ${growth ? '-\\infty' : '\\infty'}$ geht ${ax === 'x' ? '' : `$${ax}$ gegen $-\\infty$ und `}$2^{${ax}}$ gegen $0$: Von $r \\cdot 2^{ax} + b$ bleibt nur $b$ übrig. ${growth ? 'Links' : 'Rechts'} nähert sich der Graph der waagrechten Asymptote $y = ${heightLatex(b)}$, also $b = ${heightLatex(b)}$.`,
+          short: `Asymptote $y = ${heightLatex(b)}$, also $b = ${heightLatex(b)}$`,
+        },
+        name: 'b',
+        value: b,
+        modulo: null,
+        wrongs: [
+          { value: pv(R(0)), rule: 'fkt-gr-ex-b-zero' },
+          ...rng.shuffle([
+            { value: f0, rule: 'fkt-gr-ex-b-intercept' },
+            { value: r, rule: 'fkt-gr-ex-swap' },
+          ]),
+        ],
+        cards,
+        show: heightLatex,
+      }),
+    )
+  }
+
+  if (has('startwert')) {
+    const below = ratSign(r.q) < 0 ? ' Der Graph liegt unterhalb der Asymptote, darum ist $r$ negativ.' : ''
+    add(
+      valueStep(rng, {
+        id: 'startwert',
+        title: 'Faktor',
+        question: 'Wie groß ist $r$?',
+        hint: 'Setze $x = 0$ ein: $2^{0} = 1$, also $f(0) = r + b$. Lies $f(0)$ auf der $y$-Achse ab.',
+        explanation: {
+          detailed: `Bei $x = 0$ ist $2^{0} = 1$, also $f(0) = r + b$. Der Graph schneidet die $y$-Achse bei $f(0) = ${heightLatex(f0)}$. Also $r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$.${below}`,
+          short: `$r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$`,
+        },
+        name: 'r',
+        value: r,
+        modulo: null,
+        // geht der Graph durch den Ursprung, wäre „r = f(0)“ die Zahl 0: fällt weg
+        wrongs: rng.shuffle([
+          ...(isZero(f0.q) ? [] : [{ value: f0, rule: 'fkt-gr-ex-r-intercept' }]),
+          { value: pvNeg(r), rule: 'fkt-gr-ex-r-sign' },
+          { value: b, rule: 'fkt-gr-ex-swap' },
+        ]),
+        cards,
+        show: heightLatex,
+      }),
+    )
+  }
+
+  if (has('verdopplung')) {
+    // „f verdoppelt sich“ statt „der Abstand zur Asymptote“: f(x*) = 2 f(0) ⇔ 2^{a x*} = 2 + b/r; nur bei 2^m (m ≠ 0, 1)
+    const m = isZero(f0.q) ? null : log2Of(ratAdd(R(2), ratDiv(b.q, r.q)))
+    const viaF: WrongValue[] = m !== null && m !== 0 && m !== 1 ? [{ value: pvScale(a, R(1, m)), rule: 'fkt-gr-ex-a-value' }] : []
+    const others: WrongValue[] = [
+      ...(ratEq(ratAbs(a.q), R(1)) ? [] : [{ value: x1, rule: 'fkt-gr-ex-a-inverse' }]),
+      ...(a.q.d === 1n ? [{ value: pv(Number(a.q.n) > 0 ? R(2 ** Number(a.q.n)) : R(1, 2 ** -Number(a.q.n))), rule: 'fkt-gr-ex-a-factor' }] : []),
+    ]
+    const absR = pv(ratAbs(r.q))
+    const halves = growth ? '' : ` Nach rechts halbiert sich der Abstand alle $${pvLatex(pvNeg(x1))}$ Einheiten, darum ist $a$ negativ.`
+    add(
+      valueStep(rng, {
+        id: 'verdopplung',
+        title: 'Verdopplung',
+        question: 'Wie groß ist $a$?',
+        hint: 'Der Abstand des Graphen zur Asymptote ist $\\lvert r\\rvert \\cdot 2^{ax}$. Suche die Stelle $x_1$, an der er doppelt so groß ist wie bei $x = 0$: Dort ist $a \\cdot x_1 = 1$.',
+        explanation: {
+          detailed: `Der Abstand des Graphen zur Asymptote ist $\\lvert r\\rvert \\cdot 2^{ax}$. Bei $x = 0$ ist er $${heightLatex(absR)}$, doppelt so groß ($${heightLatex(pvScale(absR, R(2)))}$) ist er bei $x_1 = ${pvLatex(x1)}$: Dort ist $f(x_1) = ${heightLatex(f1)}$. Aus $2^{a x_1} = 2$ folgt $a \\cdot x_1 = 1$, also $a = \\frac{1}{x_1} = ${pvLatex(a)}$.${halves}`,
+          short: `Abstand doppelt so groß bei $x_1 = ${pvLatex(x1)}$, also $a = \\frac{1}{x_1} = ${pvLatex(a)}$`,
+        },
+        name: 'a',
+        value: a,
+        modulo: null,
+        // Vorzeichen zuerst (fällt „f verdoppelt“ damit zusammen, heißt der Fehler so), dann „f verdoppelt“, wenn es ihn gibt
+        wrongs: [{ value: pvNeg(a), rule: 'fkt-gr-ex-a-sign' }, ...viaF, ...rng.shuffle(others)],
+        cards,
+      }),
+    )
+  }
+
+  const kx = kxLatex(k)
+  if (has('exponent')) {
+    add(
+      valueStep(rng, {
+        id: 'exponent',
+        title: 'Umrechnen',
+        question: 'Schreibe $2^{ax}$ als $e^{kx}$: Wie groß ist $k$?',
+        hint: 'Schreibe die Basis $2$ als $e^{\\ln 2}$ und nutze $\\left(e^{u}\\right)^{v} = e^{u \\cdot v}$.',
+        explanation: {
+          detailed: `Wegen $2 = e^{\\ln 2}$ ist $2^{${ax}} = \\left(e^{\\ln 2}\\right)^{${ax}} = e^{${kx}}$. Also $k = a \\cdot \\ln 2 = ${pvLatex(k)}$.`,
+          short: `$k = a \\cdot \\ln 2 = ${pvLatex(k)}$`,
+        },
+        name: 'k',
+        value: k,
+        modulo: null,
+        wrongs: rng.shuffle([
+          { value: a, rule: 'fkt-gr-ex-k-noln' },
+          { value: pvDiv(a, LN2), rule: 'fkt-gr-ex-k-div' },
+          { value: pvDiv(LN2, a), rule: 'fkt-gr-ex-k-inverse' },
+        ]),
+        cards,
+      }),
+    )
+  }
+
+  const rhs = expRhs(r, a, b)
+  const eForm = eRhs(r, k, b)
+  if (has('eform')) {
+    const wrongs = rng
+      .shuffle([
+        { rhs: eRhs(r, a, b), rule: 'fkt-gr-ex-k-noln' },
+        { rhs: eRhs(r, pvDiv(a, LN2), b), rule: 'fkt-gr-ex-k-div' },
+        ...(isZero(f0.q) ? [] : [{ rhs: eRhs(f0, k, b), rule: 'fkt-gr-ex-r-intercept' }]),
+        { rhs: eRhs(r, k, pv(R(0))), rule: 'fkt-gr-ex-b-zero' },
+      ])
+      .slice(0, 3)
+    const choices: Choice[] = [
+      { id: 'richtig', content: `$f(x) = ${eForm}$`, correct: true },
+      ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: `$f(x) = ${w.rhs}$`, correct: false, errorRuleId: w.rule, whyWrong: functionErrorRule(w.rule).why })),
+    ]
+    steps.push({
+      id: 'eform',
+      title: 'e-Funktion',
+      question: 'Wie lautet $f(x)$ in der Form $c\\,e^{kx} + d$?',
+      choices: rng.shuffle(choices),
+      hint: 'Ersetze $2^{ax}$ durch $e^{kx}$ mit $k = a \\cdot \\ln 2$. Der Faktor davor und das „$+\\,b$“ bleiben: $c = r$, $d = b$.',
+      explanation: {
+        detailed: `Mit $2^{${ax}} = e^{${kx}}$ wird $f(x) = ${rhs} = ${eForm}$: $c = r = ${pvLatex(r)}$, $k = ${pvLatex(k)}$ und $d = b = ${pvLatex(b)}$.`,
+        short: `$f(x) = ${eForm}$`,
+      },
+      established: `f(x) = ${eForm}`,
+      cards,
+    })
+  }
+
+  const parsed = parseLatex(rhs)
+  if (!parsed.ok) throw new Error(`Formel nicht lesbar: ${rhs}`)
+  const curve = parsed.expr
+  const graph = expGraph(data, curve)
+  const toE = has('exponent') || has('eform')
+  const absA = ratAbs(a.q)
+  const shape = [
+    level,
+    'exp',
+    spec.steps.join(','),
+    ratSign(r.q) > 0 ? 'r+' : 'r-',
+    r.q.d === 1n ? (ratEq(ratAbs(r.q), R(1)) ? 'r1' : 'rn') : 'rf',
+    growth ? 'a+' : 'a-',
+    ratEq(absA, R(1)) ? 'a1' : ratEq(absA, R(2)) ? 'a2' : `a/${absA.d}`,
+    `${ratSign(b.q) > 0 ? 'b+' : 'b-'}${b.q.d === 1n ? 'n' : 'f'}`,
+  ].join(':')
+  return {
+    ref,
+    kind: 'exp',
+    form: `ablesen:${shape}`,
+    instruction: toE ? 'Lies am Graphen ab. Schreibe $f$ danach als $f(x) = c\\,e^{kx} + d$.' : 'Lies am Graphen ab.',
+    note: 'Die gestrichelte Linie ist eine waagrechte Asymptote.',
+    functionLatex: 'f(x) = r \\cdot 2^{ax} + b',
+    steps,
+    cards,
+    resultLatex: toE ? `f(x) = ${rhs} = ${eForm}` : `f(x) = ${rhs}`,
+    resultNote: answers.map((x) => `$${x.name} = ${waveValueLatex(x.step, x.value)}$`).join(', '),
+    graph,
+    resultGraph: expResultGraph(data, graph, curve),
+    answers,
+    data,
+    curve,
+  }
+}
+
 // ---------------------------------------------------------------- Bilder
 
 // Gitterlinien von from bis to (in Kästchen), Zahlen an jeder m-ten Linie (nicht bei 0), m so, dass Zahlen ≥ minPx auseinander
@@ -951,5 +1240,57 @@ function arctanResultGraph(t: { readonly r: PV; readonly a: PV; readonly b: PV; 
     lines,
     points: [{ at: [a, b], color: 'r' }],
     caption: `Im Bild: ${parts.join(', ')}.`,
+  }
+}
+
+// r · 2^{ax} + b: x von gut vier Abständen 1/a vor der Stelle x = 0 (Graph nahe der Asymptote) bis gut zwei dahinter (der
+// Graph verlässt das Bild nach oben bzw. unten); y mit 0, der Asymptote und dem dreifachen Abstand r
+function expGraph(t: ExpData, curve: Expr): GraphFigure {
+  const units = Math.round(pvNum(pvDiv(pv(ratAbs(pvDiv(pv(R(1)), t.a).q)), t.g)))
+  const growth = ratSign(t.a.q) > 0
+  const left = growth ? -(4 * units + 1) : -(2 * units + 1)
+  const right = growth ? 2 * units + 1 : 4 * units + 1
+  const g = pvNum(t.g)
+  const hNum = pvNum(t.h)
+  const b = pvNum(t.b)
+  const ys = [0, b, b + 3 * pvNum(t.r)]
+  const lo = Math.min(...ys)
+  const hi = Math.max(...ys)
+  const yLo = Math.floor(lo / hNum - 0.6)
+  const yHi = Math.ceil(hi / hNum + 0.6)
+  const view: GraphView = { x0: (left - 0.5) * g, x1: (right + 0.5) * g, y0: (lo / hNum - 0.6) * hNum, y1: (hi / hNum + 0.6) * hNum }
+  const xs = Array.from({ length: 481 }, (_, i) => view.x0 + ((view.x1 - view.x0) * i) / 480)
+  return {
+    curves: [{ color: 'a', segments: sampleCurve(curve, xs, 1e6), expr: curve }],
+    lines: [{ from: [view.x0, b], to: [view.x1, b], color: 'muted', dashed: true }],
+    points: [],
+    views: [view],
+    caption: `Ein Kästchen ist auf der $x$-Achse $${heightLatex(t.g)}$ breit, auf der $y$-Achse $${heightLatex(t.h)}$ hoch.`,
+    ticks: { x: ticksAlong(left, right, t.g, 320, 34), y: ticksAlong(yLo, yHi, t.h, 220, 22).filter((tk) => tk.at >= view.y0 && tk.at <= view.y1) },
+  }
+}
+
+// Ergebnis: Asymptote mit b, Abstand r bei x = 0 und 2r bei x = 1/a (orange), Strecke 1/a auf der Asymptote (violett)
+function expResultGraph(t: ExpData, graph: GraphFigure, curve: Expr): GraphFigure {
+  const v = graph.views[0]
+  const b = pvNum(t.b)
+  const r = pvNum(t.r)
+  const x1 = 1 / pvNum(t.a)
+  const x1Latex = pvLatex(pvDiv(pv(R(1)), t.a))
+  const lines: GraphLine[] = [
+    { from: [v.x0, b], to: [v.x1, b], color: 'c', dashed: true, label: 'b', labelAt: [x1 > 0 ? v.x0 + (v.x1 - v.x0) * 0.06 : v.x1 - (v.x1 - v.x0) * 0.06, b] },
+    { from: [0, b], to: [0, b + r], color: 'b', label: 'r' },
+    { from: [x1, b], to: [x1, b + 2 * r], color: 'b', label: '2r' },
+    { from: [0, b], to: [x1, b], color: 'r', label: '\\frac{1}{a}', labelAt: [x1 / 2, b] },
+  ]
+  return {
+    ...graph,
+    curves: [{ color: 'a', segments: graph.curves[0].segments, expr: curve, label: 'f' }],
+    lines,
+    points: [
+      { at: [0, b + r], color: 'r' },
+      { at: [x1, b + 2 * r], color: 'r' },
+    ],
+    caption: `Im Bild: gestrichelt die Asymptote $y = ${heightLatex(t.b)}$, orange $r = ${heightLatex(t.r)}$ (von der Asymptote bis zum Graphen bei $x = 0$) und $2r$ bei $x = ${x1Latex}$, violett die Strecke $\\frac{1}{a} = ${x1Latex}$.`,
   }
 }

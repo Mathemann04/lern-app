@@ -75,9 +75,10 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞; seit Schritt 4b-1 Ableitungen (4): mit Summen, Fallen und
 // ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch;
 // seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx};
-// seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens
+// seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens; seit 5b-2b
+// r · 2^{ax} + b
 for (const [no, seeds] of [
-  [2, [1, 9, 20]],
+  [2, [1, 9, 18, 20]],
   [3, [1, 3, 4, 7, 9, 22, 30, 32]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
@@ -220,7 +221,7 @@ test('Ableitungen: Ableitung eintippen, gleichwertige Form zählt, typischer Feh
 // Funktionsgleichung als Kosinus eingetippt (andere Form als in der Lösung) zählt, nach der Abgabe zeigt das Bild die Maße
 test('Graph ablesen: Graph auf dem Blatt, Funktionsgleichung als Kosinus eingetippt, nach der Abgabe die Maße im Bild', async ({ page }) => {
   const errors = collectErrors(page)
-  const seed = 18
+  const seed = 8
   const task = mathExamTask(2, seed)!
   expect(task.form).toContain('|sinFree|')
   const truth = truthOf(task)
@@ -436,5 +437,51 @@ test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formels
   await expect(page.getByTestId('overview-review-text')).toContainText('5 Klausuraufgaben kommen später wieder')
   await page.goto('./#/fach/mathe')
   await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })).toContainText(`zuletzt ${first} von 50 Punkten`)
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 5b-2b: Graph ablesen mit r · 2^{ax} + b: Asymptote gestrichelt auf dem Blatt, die Gleichung in e-Form anders
+// geschrieben eingetippt (a · ln(2) im Exponenten) zählt; mit der Basis 2 wäre sie noch nicht fertig
+test('Graph ablesen: r · 2^{ax} + b, Gleichung in e-Form eingetippt gibt alle Punkte', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 20
+  const task = mathExamTask(2, seed)!
+  expect(task.form).toContain('|exp|')
+  const truth = truthOf(task)
+  const value = (id: string) => (truth.get(id)!.option.value as { wave: PV }).wave
+  const paren = (v: PV) => `\\left(${pvLatex(v)}\\right)`
+  const typed = `${paren(value('a-startwert'))}e^{${paren(value('a-verdopplung'))}\\ln\\left(2\\right)x}+${paren(value('a-asymptote'))}`
+  const entries = truth.get('b-funktion')!.build.entries!
+  expect(entries.check([[typed]]).kind).toBe('correct')
+  expect(entries.check([[`${paren(value('a-startwert'))}\\cdot 2^{${paren(value('a-verdopplung'))}x}+${paren(value('a-asymptote'))}`]]).kind).toBe('unfinished')
+  await page.goto(`./#/klausur/mathe/aufgabe/2/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Graph ablesen', level: 1 })).toBeVisible()
+  const sheet = page.getByRole('region', { name: 'Aufgabe' })
+  await expect(sheet.getByTestId('function-graph')).toBeVisible()
+  await expect(sheet.getByText(/waagrechte Asymptote/)).toBeVisible()
+  await expectCleanPage(page, 'Graph ablesen, Exponentialfunktion')
+  const items = page.getByTestId('exam-item')
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
+    const { build, option } = truth.get(id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const fn = items.nth(ids.indexOf('b-funktion'))
+  await fn.getByRole('button', { name: 'Ändern' }).click()
+  const field = fn.locator('math-field[data-ready][aria-label="Deine Funktionsgleichung"]')
+  await expect(field).toBeVisible()
+  await field.evaluate((el, v) => {
+    ;(el as HTMLElement & { value: string }).value = v
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  }, typed)
+  await fn.getByRole('button', { name: 'Übernehmen' }).click()
+  await expect(fn.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  await expect(page.getByTestId('exam-score')).toHaveText('5 von 5 Punkten')
+  await expect(sheet.getByText(/^Im Bild:/)).toBeVisible()
+  await expectCleanPage(page, 'Graph ablesen, Exponentialfunktion Auswertung')
   expect(errors).toEqual([])
 })

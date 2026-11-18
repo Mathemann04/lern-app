@@ -9,7 +9,7 @@ import { LEVELS, type Level, blockSeed, seedBlock } from '../tasks/taskNumber.ts
 import { varietyStats } from '../tasks/variety.ts'
 import { functionForm, hasFunctionFreeTask, nextFunctionSeed, planFunctionTask, prepareFunctionFree } from './functionEngine.ts'
 import { FUNCTION_ERROR_RULES, GRAPH_ERROR_IDS } from './functionErrorRules.ts'
-import { checkWaveEntries } from './waveFree.ts'
+import { checkExpFunction, checkWaveEntries, hasOtherBase } from './waveFree.ts'
 import { type WaveKind, type WaveTask, buildWaveTask, pvNum } from './waveTasks.ts'
 
 // Baustein „Graph ablesen“ (M13 Schritt 5b-1). Gegenprobe unabhängig von der Rechnung der Engine: Die Werte der richtigen
@@ -83,7 +83,12 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       const d = t.data
       for (let i = 0; i < 40; i++) {
         const x = -7.3 + i * 0.41
-        const want = d.kind === 'arctan' ? pvNum(d.r) * Math.atan(x - pvNum(d.a)) + pvNum(d.b) : pvNum(d.A) * Math[d.kind](pvNum(d.omega) * x + pvNum(d.phi)) + pvNum(d.b)
+        const want =
+          d.kind === 'arctan'
+            ? pvNum(d.r) * Math.atan(x - pvNum(d.a)) + pvNum(d.b)
+            : d.kind === 'exp'
+              ? pvNum(d.r) * Math.pow(2, pvNum(d.a) * x) + pvNum(d.b)
+              : pvNum(d.A) * Math[d.kind](pvNum(d.omega) * x + pvNum(d.phi)) + pvNum(d.b)
         expect(close(at(rhs.expr, x), want, 1e-12), `${name} bei ${x}`).toBe(true)
         expect(close(at(t.curve, x), want, 1e-12), name).toBe(true)
       }
@@ -101,7 +106,7 @@ describe.each(LEVELS)('Stufe %i', (level) => {
   it('Schwingung: jede richtige Antwort passt zur Kurve, jede falsche nicht', () => {
     let checked = 0
     for (const t of tasks(level)) {
-      if (t.data.kind === 'arctan') continue
+      if (t.data.kind !== 'cos' && t.data.kind !== 'sin') continue
       checked++
       const name = `${t.resultLatex} (${t.ref.seed})`
       const xs = probeXs(t)
@@ -167,7 +172,64 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       }
     }
     if (level <= 2) expect(checked).toBe(200)
-    else expect(checked).toBeGreaterThan(100)
+    else expect(checked).toBeGreaterThan(level === 3 ? 100 : 80)
+  })
+
+  // M13 Schritt 5b-2b: r · 2^{ax} + b. Gegenprobe an der Kurve: b als Grenzwert auf der flachen Seite, r = f(0) − b, der
+  // Abstand zur Asymptote verdoppelt sich bei x = 1/a (und vervierfacht sich bei 2/a), e^{kx} = 2^{ax}, die e-Form
+  // beschreibt dieselbe Kurve; jede falsche Antwort passt nicht
+  it('r · 2^{ax} + b: Asymptote, Faktor, Verdopplung, Exponent und e-Form passen zur Kurve, falsche Antworten nicht', () => {
+    let checked = 0
+    for (const t of tasks(level)) {
+      if (t.data.kind !== 'exp') continue
+      checked++
+      const name = `${t.resultLatex} (${t.ref.seed})`
+      const f = (x: number) => at(t.curve, x)
+      const left = f(-200)
+      const right = f(200)
+      // auf der flachen Seite ist der Abstand zur Asymptote winzig, auf der anderen riesig
+      const flat = Math.abs(left) < Math.abs(right) ? left : right
+      const b = rightValue(t, 'asymptote')!
+      expect(close(b, flat, 1e-6), `${name}: b`).toBe(true)
+      expect(Math.abs(f(-200) - f(-150)) < 1e-9 || Math.abs(f(200) - f(150)) < 1e-9, `${name}: flache Seite`).toBe(true)
+      const r = rightValue(t, 'startwert')!
+      expect(close(r, f(0) - b), `${name}: r`).toBe(true)
+      const a = rightValue(t, 'verdopplung')!
+      expect(close(f(1 / a) - b, 2 * (f(0) - b)), `${name}: a`).toBe(true)
+      expect(close(f(2 / a) - b, 4 * (f(0) - b)), `${name}: a zweimal`).toBe(true)
+      const k = rightValue(t, 'exponent')
+      if (k !== null) for (const x of [-2.3, 0.7, 1.9]) expect(close(r * Math.exp(k * x) + b, f(x)), `${name}: k`).toBe(true)
+      for (const s of t.steps) {
+        for (const ch of s.choices.filter((c) => !c.correct)) {
+          const ctx = `${name}: ${s.id} ${ch.content}`
+          if (s.id === 'eform') {
+            const e = parseLatex(ch.content.replace(/\$/g, '').split('=')[1])
+            expect(e.ok, ctx).toBe(true)
+            if (e.ok) expect([-2.3, 0.7, 1.9].some((x) => !close(at(e.expr, x), f(x), 1e-9)), ctx).toBe(true)
+            continue
+          }
+          const v = valueOf(ch.content)
+          if (s.id === 'asymptote') expect(close(v, flat, 1e-6), ctx).toBe(false)
+          if (s.id === 'startwert') expect(close(v, f(0) - b), ctx).toBe(false)
+          if (s.id === 'verdopplung') expect(close(f(1 / v) - b, 2 * (f(0) - b), 1e-9), ctx).toBe(false)
+          if (s.id === 'exponent') expect([-2.3, 0.7, 1.9].every((x) => close(r * Math.exp(v * x) + b, f(x))), ctx).toBe(false)
+        }
+        if (s.id === 'eform') {
+          const right = parseLatex(s.choices.find((c) => c.correct)!.content.replace(/\$/g, '').split('=')[1])
+          expect(right.ok && [-2.3, 0.7, 1.9, 4.1].every((x) => close(at(right.expr, x), f(x), 1e-12)), name).toBe(true)
+          // in e-Form: keine andere Basis mit x im Exponenten
+          if (right.ok) expect(hasOtherBase(right.expr), name).toBe(false)
+        }
+      }
+      // Ergebnis-Bild: Asymptote, r bei x = 0, 2r bei x = 1/a, Strecke 1/a
+      const lines = t.resultGraph.lines
+      expect(lines.some((l) => l.label === 'b' && l.dashed && close(l.from[1], b)), name).toBe(true)
+      expect(lines.some((l) => l.label === 'r' && l.from[0] === 0 && close(l.to[1] - l.from[1], r)), name).toBe(true)
+      expect(lines.some((l) => l.label === '2r' && close(l.from[0], 1 / a) && close(l.to[1] - l.from[1], 2 * r)), name).toBe(true)
+      expect(lines.some((l) => l.label === '\\frac{1}{a}' && close(l.to[0] - l.from[0], 1 / a)), name).toBe(true)
+    }
+    if (level <= 3) expect(checked).toBe(0)
+    else expect(checked).toBeGreaterThan(25)
   })
 
   it('Arkustangens: Asymptoten als Grenzwerte, Wendepunkt, Faktor; falsche Antworten passen nicht', () => {
@@ -247,6 +309,16 @@ describe.each(LEVELS)('Stufe %i', (level) => {
         expect(close(step, 1), name).toBe(true)
         expect(v.y0 < pvNum(d.lo) && v.y1 > pvNum(d.hi), name).toBe(true)
         expect(isInt(pvNum(d.a)), name).toBe(true)
+      } else if (d.kind === 'exp') {
+        // Ablesepunkte (0 | r + b) und (1/a | 2r + b) auf dem Gitter und im Bild, die flache Seite mit mindestens drei Abständen 1/a
+        const x1 = 1 / pvNum(d.a)
+        expect(close(step, pvNum(d.g)), name).toBe(true)
+        expect(isInt(x1 / step), `${name}: 1/a auf dem Gitter`).toBe(true)
+        expect(v.x0 < Math.min(0, x1) && v.x1 > Math.max(0, x1), name).toBe(true)
+        expect(x1 > 0 ? v.x0 <= -3 * x1 : v.x1 >= -3 * x1, `${name}: flache Seite im Bild`).toBe(true)
+        const b = pvNum(d.b)
+        const r = pvNum(d.r)
+        for (const y of [b, b + r, b + 2 * r]) expect(v.y0 < y && v.y1 > y, `${name}: ${y} im Bild`).toBe(true)
       } else {
         const p = pvNum(d.p)
         const T = pvNum(d.T)
@@ -256,7 +328,7 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       }
       // Höhen zum Ablesen auf dem Gitter: höchster und tiefster Wert, Ruhelage bzw. Asymptoten und Mitte
       const yStep = t.graph.ticks!.y[1].at - t.graph.ticks!.y[0].at
-      const heights = d.kind === 'arctan' ? [d.lo, d.hi, d.b] : [d.b, { q: d.A.q, pi: 0 as const }]
+      const heights = d.kind === 'arctan' ? [d.lo, d.hi, d.b] : d.kind === 'exp' ? [d.b, d.r] : [d.b, { q: d.A.q, pi: 0 as const }]
       for (const h of heights) expect(isInt(pvNum(h) / yStep), `${name}: Höhe auf dem Gitter`).toBe(true)
     }
   })
@@ -286,19 +358,25 @@ describe.each(LEVELS)('Stufe %i', (level) => {
 })
 
 describe('Arten je Stufe', () => {
-  it('Stufe 1 und 2 nur Schwingungen, ab Stufe 3 auch Arkustangens; Sinus und Kosinus, x-Achse mit π und ganzzahlig', () => {
+  it('Stufe 1 und 2 nur Schwingungen, ab Stufe 3 auch Arkustangens, ab Stufe 4 auch r · 2^{ax} + b; x-Achse mit π und ganzzahlig', () => {
     const kinds = (level: Level) => new Set(tasks(level).map((t) => t.kind))
     expect([...kinds(1)].sort()).toEqual(['cos', 'sin'])
     expect([...kinds(2)].sort()).toEqual(['cos', 'sin'])
-    for (const level of [3, 4, 5] as const) expect([...kinds(level)].sort()).toEqual(['arctan', 'cos', 'sin'])
-    const scales = new Set(tasks(4).flatMap((t) => (t.data.kind === 'arctan' ? [] : [t.data.scale])))
+    expect([...kinds(3)].sort()).toEqual(['arctan', 'cos', 'sin'])
+    for (const level of [4, 5] as const) expect([...kinds(level)].sort()).toEqual(['arctan', 'cos', 'exp', 'sin'])
+    // r · 2^{ax} + b: wachsend und fallend, r über und unter der Asymptote, alle Beträge von a
+    const exps = [...tasks(4), ...tasks(5)].flatMap((t) => (t.data.kind === 'exp' ? [t.data] : []))
+    expect(new Set(exps.map((d) => Math.sign(pvNum(d.a)))).size).toBe(2)
+    expect(new Set(exps.map((d) => Math.sign(pvNum(d.r)))).size).toBe(2)
+    expect(new Set(exps.map((d) => Math.abs(pvNum(d.a)))).size).toBe(4)
+    const scales = new Set(tasks(4).flatMap((t) => (t.data.kind === 'cos' || t.data.kind === 'sin' ? [t.data.scale] : [])))
     expect([...scales].sort()).toEqual(['int', 'pi'])
     // die Falle der Klausur: Ruhelage 0
-    expect(tasks(4).some((t) => t.data.kind !== 'arctan' && pvNum(t.data.b) === 0)).toBe(true)
+    expect(tasks(4).some((t) => (t.data.kind === 'cos' || t.data.kind === 'sin') && pvNum(t.data.b) === 0)).toBe(true)
   })
 
   it('Lernkarten bauen die gewünschte Art', () => {
-    for (const kind of ['cos', 'sin', 'arctan'] as WaveKind[]) for (const level of LEVELS) expect(buildWaveTask({ level, seed: blockSeed('ablesen', 7) }, kind).kind).toBe(kind)
+    for (const kind of ['cos', 'sin', 'arctan', 'exp'] as WaveKind[]) for (const level of LEVELS) expect(buildWaveTask({ level, seed: blockSeed('ablesen', 7) }, kind).kind).toBe(kind)
   })
 })
 
@@ -306,7 +384,7 @@ describe('Fehler und Lernkarten', () => {
   it('jeder Fehler „Graph ablesen“ kommt in Aufgaben vor und steht auf einer Karte', () => {
     const used = new Set(LEVELS.flatMap((level) => tasks(level).flatMap((t) => t.steps.flatMap((s) => s.choices.map((c) => c.errorRuleId)))))
     const onCards = new Set(FUNCTION_CARD_LIST.flatMap((c) => c.errors))
-    expect(GRAPH_ERROR_IDS.size).toBe(27)
+    expect(GRAPH_ERROR_IDS.size).toBe(39)
     for (const id of GRAPH_ERROR_IDS) {
       expect(used.has(id), id).toBe(true)
       expect(onCards.has(id), id).toBe(true)
@@ -326,7 +404,7 @@ describe('Fehler und Lernkarten', () => {
         // das Beispiel zeigt Schritte, die zur Karte gehören
         expect(t.steps.some((s) => s.cards.includes(card.id)), card.id).toBe(true)
       }
-    expect(examples).toBe(6)
+    expect(examples).toBe(8)
   })
 
   it('Fehlertexte sind lesbar', () => {
@@ -391,7 +469,7 @@ describe('Engine der Tätigkeit und freier Modus', () => {
   it('Folgefehler zählen nicht doppelt; gerundete Werte heißen „fast“', () => {
     let follow = 0
     for (const t of tasks(4)) {
-      if (t.data.kind === 'arctan') continue
+      if (t.data.kind !== 'cos' && t.data.kind !== 'sin') continue
       const iT = t.answers.findIndex((a) => a.step === 'periode')
       const iW = t.answers.findIndex((a) => a.step === 'kreisfrequenz')
       const T = pvNum(t.answers[iT].value)
@@ -409,19 +487,77 @@ describe('Engine der Tätigkeit und freier Modus', () => {
       follow++
     }
     expect(follow).toBeGreaterThan(100)
-    const t = tasks(3).find((x) => x.data.kind !== 'arctan' && pvNum(x.data.phi) !== 0)!
+    const t = tasks(3).find((x) => (x.data.kind === 'cos' || x.data.kind === 'sin') && pvNum(x.data.phi) !== 0)!
     const iPhi = t.answers.findIndex((a) => a.step === 'phase')
     const rounded = t.answers.map((a, j) => [j === iPhi ? pvNum(a.value).toFixed(3).replace('.', '{,}') : latexOf(a.value)])
     const v = checkWaveEntries(t.answers, rounded)
     expect(v.kind).toBe('wrong')
     expect(v.message).toMatch(/genau/)
   })
+
+  it('r · 2^{ax} + b: r zur eigenen Asymptote und k zum eigenen a sind Folgefehler; k mit ln 2 in jeder Schreibweise', () => {
+    let follow = 0
+    for (const t of tasks(5)) {
+      if (t.data.kind !== 'exp') continue
+      const d = t.data
+      const idx = (step: string) => t.answers.findIndex((a) => a.step === step)
+      const exact = t.answers.map((a) => [latexOf(a.value)])
+      // k als Dezimalzahl mal ln 2 und als ln 2 durch Zahl
+      const iK = idx('exponent')
+      const kq = Number(d.k.q.n) / Number(d.k.q.d)
+      for (const typed of [`${String(kq).replace('.', '{,}')}\\ln 2`, `\\ln 2 \\cdot ${latexOf({ q: d.k.q, pi: 0 })}`]) {
+        const input = exact.map((e, i) => (i === iK ? [typed] : e))
+        expect(checkWaveEntries(t.answers, input).kind, `${t.resultLatex}: ${typed}`).toBe('correct')
+      }
+      // b = 0 (Asymptote auf der x-Achse) und dazu r = f(0): nur b markiert
+      const iB = idx('asymptote')
+      const iR = idx('startwert')
+      const f0 = pvNum(d.r) + pvNum(d.b)
+      const v1 = checkWaveEntries(t.answers, exact.map((e, i) => (i === iB ? ['0'] : i === iR ? [String(f0).replace('.', '{,}')] : e)))
+      expect(v1.kind, t.resultLatex).toBe('wrong')
+      expect(v1.marks![iB][0]).toBe(true)
+      expect(v1.marks![iR][0], `${t.resultLatex}: r ist Folgefehler`).toBe(false)
+      expect(v1.error?.id).toBe('fkt-gr-ex-b-zero')
+      // a mit falschem Vorzeichen und k dazu: nur a markiert
+      const iA = idx('verdopplung')
+      const negA = latexOf({ q: { n: -d.a.q.n, d: d.a.q.d }, pi: 0 })
+      const negK = latexOf({ q: { n: -d.k.q.n, d: d.k.q.d }, pi: 0, ln: 1 })
+      const v2 = checkWaveEntries(t.answers, exact.map((e, i) => (i === iA ? [negA] : i === iK ? [negK] : e)))
+      expect(v2.marks![iA][0]).toBe(true)
+      expect(v2.marks![iK][0], `${t.resultLatex}: k ist Folgefehler`).toBe(false)
+      expect(v2.error?.id).toBe('fkt-gr-ex-a-sign')
+      // k ohne ln 2: erkannt
+      const v3 = checkWaveEntries(t.answers, exact.map((e, i) => (i === iK ? [latexOf({ q: d.a.q, pi: 0 })] : e)))
+      expect(v3.error?.id, t.resultLatex).toBe('fkt-gr-ex-k-noln')
+      follow++
+    }
+    expect(follow).toBeGreaterThan(20)
+  })
+
+  it('Gleichung in e-Form: richtig nur mit e, die Kurve mit der Basis 2 ist noch nicht fertig, typische Fehler erkannt', () => {
+    const t = tasks(5).find((x) => x.data.kind === 'exp')!
+    const d = t.data
+    if (d.kind !== 'exp') throw new Error('keine Exponentialfunktion')
+    const scale = 2 / Math.abs(pvNum(d.a))
+    const eForm = t.resultLatex.split('=')[2]
+    const target = parseLatex(eForm)
+    if (!target.ok) throw new Error(eForm)
+    const noLn = parseLatex(t.resultLatex.split('=')[2].replace(/\\ln 2/g, '1'))
+    if (!noLn.ok) throw new Error('nicht lesbar')
+    const wrongs = [{ expr: noLn.expr, rule: 'fkt-gr-ex-k-noln' }]
+    expect(checkExpFunction(eForm, target.expr, scale, wrongs).kind).toBe('correct')
+    expect(checkExpFunction(t.resultLatex.split('=')[1], target.expr, scale, wrongs).kind).toBe('unfinished')
+    expect(checkExpFunction(t.resultLatex.split('=')[2].replace(/\\ln 2/g, '1'), target.expr, scale, wrongs).error?.id).toBe('fkt-gr-ex-k-noln')
+    expect(checkExpFunction('x', target.expr, scale, wrongs).kind).toBe('wrong')
+  })
 })
 
-// genaue Zahl als LaTeX (Bruch mal π hoch −1, 0 oder 1)
-function latexOf(v: { readonly q: { readonly n: bigint; readonly d: bigint }; readonly pi: -1 | 0 | 1 }): string {
+// genaue Zahl als LaTeX (Bruch mal π hoch −1, 0 oder 1, seit 5b-2b auch mal ln 2 hoch ±1)
+function latexOf(v: { readonly q: { readonly n: bigint; readonly d: bigint }; readonly pi: -1 | 0 | 1; readonly ln?: -1 | 0 | 1 }): string {
   const n = v.q.n
   const d = v.q.d
+  if (v.ln === 1) return `\\frac{${n}\\ln 2}{${d}}`
+  if (v.ln === -1) return `\\frac{${n}}{${d}\\ln 2}`
   if (v.pi === 0) return `\\frac{${n}}{${d}}`
   if (v.pi === 1) return `\\frac{${n}\\pi}{${d}}`
   return `\\frac{${n}}{${d}\\pi}`

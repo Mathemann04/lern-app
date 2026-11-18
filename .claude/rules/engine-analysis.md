@@ -197,3 +197,9 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Schritte, null bei weniger als drei Antworten), `waveValueLatex`, die Rechnungen mit `PV` (`pv`, `pvAdd`, `pvNeg`, `pvScale`,
   `pvDiv`, neu `pvMul`, `pvEq`, `normRange`, `TWO_PI`, `parenNeg`), `heightLatex`, `oscRhs`, `omegaCalc`. `waveFree.ts`:
   `checkWaveFunction(latex, Kurve, Periode, falsche)` (dieselbe Kurve an 25 Stellen über zwei Perioden, `sameCurve`).
+- Seit M13 Schritt 5b-2b Art `exp` ($r \cdot 2^{ax} + b$, Stufe 4 und 5, `specFor`: ein Zufallswert, Stufe 3 unverändert):
+  `buildExp` (`EXP_A` mit Kästchenbreite, `EXP_R`, `EXP_B` ohne 0), Schritte `asymptote`, `startwert`, `verdopplung`, Stufe 5
+  `exponent` (k = a ln 2) und `eform` (Wahl der Gleichung); `PV` mit `ln` (Potenz von ln 2, `lnOf`, `LN2`; `pvLatex` mit ln, nie
+  zusammen mit π), `expRhs`, `kxLatex` (nie `\ln 2 x`), `eRhs`, Bilder `expGraph`/`expResultGraph` (Linien `r`, `2r`,
+  `\frac{1}{a}`). Fehler `fkt-gr-ex-…` (12), Karte `fkt-exp-graph`. `waveFree.ts`: Folgefehler `startwert`/`exponent`,
+  `checkExpFunction` (Kurve wie `checkWaveFunction`, mit `hasOtherBase` „nicht fertig“), `checkWaveFunction(…, hint)`.

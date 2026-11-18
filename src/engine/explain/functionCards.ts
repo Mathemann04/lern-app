@@ -205,4 +205,18 @@ export const FUNCTION_CARD_LIST: readonly Card[] = [
     examples: [{ fkt: { family: 'ablesen', kind: 'arctan', level: 4, seed: 3 } }, { fkt: { family: 'ablesen', kind: 'arctan', level: 5, seed: 1 } }],
     errors: ['fkt-gr-at-asym', 'fkt-gr-at-pi', 'fkt-gr-at-half', 'fkt-gr-at-sign', 'fkt-gr-at-shift-sign', 'fkt-gr-at-swap', 'fkt-gr-at-none'],
   },
+  {
+    // M13 Schritt 5b-2b: r · 2^{ax} + b ablesen und als c · e^{kx} + d schreiben
+    id: 'fkt-exp-graph',
+    topic: 'funktionen',
+    title: 'Exponentialfunktion ablesen und umrechnen',
+    level: 4,
+    rules: [],
+    formulas: [r`f(x) = r \cdot 2^{ax} + b,\qquad f(0) = r + b`, r`\text{Abstand doppelt so groß bei } x_1 \;\Rightarrow\; a = \frac{1}{x_1}`, r`2^{ax} = \left(e^{\ln 2}\right)^{ax} = e^{kx},\qquad k = a \cdot \ln 2`],
+    memo: 'Auf der flachen Seite nähert sich der Graph der waagrechten Asymptote $y = b$. Bei $x = 0$ ist $2^{0} = 1$, darum ist $r = f(0) - b$ der Abstand des Graphen von der Asymptote (negativ, wenn der Graph darunter liegt). Dieser Abstand verdoppelt sich, wenn $ax$ um 1 wächst: Liegt der doppelte Abstand bei $x_1$, ist $a = \\frac{1}{x_1}$. Mit $2 = e^{\\ln 2}$ wird $f(x) = r\\,e^{kx} + b$ mit $k = a \\cdot \\ln 2$.',
+    note: 'Verdoppelt wird nur der Abstand zur Asymptote, nicht der Wert $f(x)$. Liegt die flache Seite rechts, halbiert sich der Abstand nach rechts, und $a$ ist negativ (die Stelle $x_1$ liegt dann links von $0$). Beim Umrechnen bleiben $c = r$ und $d = b$; nur der Exponent bekommt den Faktor $\\ln 2 \\approx 0{,}69$.',
+    when: 'Wenn ein Graph mit einer waagrechten Asymptote als $r \\cdot 2^{ax} + b$ gegeben ist, und wenn er danach als $c\\,e^{kx} + d$ geschrieben werden soll.',
+    examples: [{ fkt: { family: 'ablesen', kind: 'exp', level: 4, seed: 2 } }, { fkt: { family: 'ablesen', kind: 'exp', level: 5, seed: 1 } }],
+    errors: ['fkt-gr-ex-b-zero', 'fkt-gr-ex-b-intercept', 'fkt-gr-ex-swap', 'fkt-gr-ex-r-intercept', 'fkt-gr-ex-r-sign', 'fkt-gr-ex-a-inverse', 'fkt-gr-ex-a-sign', 'fkt-gr-ex-a-factor', 'fkt-gr-ex-a-value', 'fkt-gr-ex-k-noln', 'fkt-gr-ex-k-div', 'fkt-gr-ex-k-inverse'],
+  },
 ]

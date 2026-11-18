@@ -1,13 +1,15 @@
 import { functionErrorRule } from '../analysis/functionErrorRules.ts'
-import { type WaveFunctionWrong, checkWaveEntries, checkWaveFunction, sameCurve } from '../analysis/waveFree.ts'
+import { type WaveFunctionWrong, checkExpFunction, checkWaveEntries, checkWaveFunction, sameCurve } from '../analysis/waveFree.ts'
 import {
   type PV,
   type WaveAnswer,
   type WaveStepId,
   type WaveTask,
   TWO_PI,
+  LN2,
   WAVE_CARD,
   buildWaveWith,
+  eRhs,
   heightLatex,
   normRange,
   omegaCalc,
@@ -18,8 +20,10 @@ import {
   pvEq,
   pvLatex,
   pvMul,
+  pvAdd,
   pvNeg,
   pvNum,
+  pvSub,
   sameModulo,
   waveValueLatex,
 } from '../analysis/waveTasks.ts'
@@ -42,20 +46,37 @@ import { hasChoices, rationalOf } from './items.ts'
 // gleichwertigen Form) und r·arctan(x − a) + b. Folgefehler zählen nicht doppelt: ω zur eigenen Periode, φ zur eigenen
 // Laufzeitdifferenz und Kreisfrequenz, die Funktionsgleichung zu den eigenen Werten. Jeder Wert lässt sich eintippen
 // (Tastatur der Grenzwerte mit π und Brüchen), gleichwertig bis auf Vielfache von T bzw. 2π wie im freien Modus.
-// Noch nicht: r · 2^{ax} + b als c·e^{kx} + d (Schritt 5b-2b).
+// Seit Schritt 5b-2b auch r · 2^{ax} + b: Asymptote, Faktor, a aus der Verdopplung, dann als c · e^{kx} + d mit k = a · ln 2
+// (Folgefehler: r zur eigenen Asymptote, k zum eigenen a, die Gleichung zu den eigenen Werten; eintippen nur in e-Form fertig).
 
 export const GRAPH_EXAM_TASK = 2
 
-export type GraphExamKind = 'cos' | 'sinFree' | 'arctan'
-// in den Altklausuren zehnmal Kosinus mit vorgegebener Form, je einmal Sinus ohne Form und Arkustangens (dazu einmal
-// r · 2^{ax} + b, kommt mit Schritt 5b-2b); hier etwas öfter als einmal unter 13, damit sie beim Üben vorkommen
-export const GRAPH_EXAM_KINDS: readonly GraphExamKind[] = ['cos', 'cos', 'cos', 'cos', 'cos', 'cos', 'sinFree', 'arctan']
+export type GraphExamKind = 'cos' | 'sinFree' | 'arctan' | 'exp'
+// in den Altklausuren zehnmal Kosinus mit vorgegebener Form, je einmal Sinus ohne Form, Arkustangens und r · 2^{ax} + b; hier
+// etwas öfter als einmal unter 13, damit sie beim Üben vorkommen
+export const GRAPH_EXAM_KINDS: readonly GraphExamKind[] = ['cos', 'cos', 'cos', 'cos', 'cos', 'cos', 'sinFree', 'arctan', 'exp']
 
 const OSC_STEPS: readonly WaveStepId[] = ['ruhelage', 'amplitude', 'periode', 'kreisfrequenz', 'laufzeit', 'phase']
 const ARCTAN_STEPS: readonly WaveStepId[] = ['mitte', 'faktor', 'verschiebung']
+const EXP_STEPS: readonly WaveStepId[] = ['asymptote', 'startwert', 'verdopplung', 'exponent']
 
-// Punkte je Frage: Kosinus 4, Sinus ohne Form 5 (mit der Funktionsgleichung), Arkustangens 3
-const POINTS: Partial<Record<WaveStepId, number>> = { ruhelage: 0.5, amplitude: 0.5, periode: 1, kreisfrequenz: 0.5, laufzeit: 1, phase: 0.5, mitte: 1, faktor: 1, verschiebung: 1 }
+// Punkte je Frage: Kosinus 4, Sinus ohne Form 5 (mit der Funktionsgleichung), Arkustangens 3, r · 2^{ax} + b 5 (mit der
+// Gleichung in e-Form)
+const POINTS: Partial<Record<WaveStepId, number>> = {
+  ruhelage: 0.5,
+  amplitude: 0.5,
+  periode: 1,
+  kreisfrequenz: 0.5,
+  laufzeit: 1,
+  phase: 0.5,
+  mitte: 1,
+  faktor: 1,
+  verschiebung: 1,
+  asymptote: 1,
+  startwert: 1,
+  verdopplung: 1,
+  exponent: 1,
+}
 const FUNCTION_POINTS = 1
 
 // ---------------------------------------------------------------- Werte der Antworten
@@ -67,12 +88,16 @@ const valueOf = (option: ExamOption): PV | null => {
   return v && typeof v === 'object' && 'wave' in v ? v.wave : null
 }
 
-// Kommazahl → Bruch mal π hoch 0, 1 oder −1 (kleine Nenner); null sonst
+// Kommazahl → Bruch mal π hoch 0, 1 oder −1 bzw. mal ln 2 hoch 1 oder −1 (kleine Nenner); null sonst
 export function pvOf(x: number): PV | null {
   if (!Number.isFinite(x)) return null
   for (const p of [0, 1, -1] as const) {
     const q = rationalOf(x / Math.pow(Math.PI, p), 100)
     if (q) return pv(q, p)
+  }
+  for (const l of [1, -1] as const) {
+    const q = rationalOf(x / Math.pow(Math.LN2, l), 100)
+    if (q) return pv(q, 0, l)
   }
   return null
 }
@@ -332,6 +357,165 @@ function functionItem(s: FunctionItemSpec): ExamItem {
   }
 }
 
+// ---------------------------------------------------------------- r · 2^{ax} + b (M13 Schritt 5b-2b)
+
+// r aus der eigenen Asymptote: r = f(0) − b
+function startFollow(asymId: string, b: PV, r: PV): (chosen: Chosen) => Follow | null {
+  return (chosen) => {
+    const ownB = own(chosen, asymId, b)
+    if (!ownB) return null
+    return attempt(() => {
+      const f0 = pvAdd(r, b)
+      const value = pvSub(f0, ownB)
+      if (value.q.n === 0n) return null
+      const wrongs: WrongValue[] = [
+        { value: f0, rule: 'fkt-gr-ex-r-intercept' },
+        { value: pvNeg(value), rule: 'fkt-gr-ex-r-sign' },
+      ]
+      const minus = ownB.q.n < 0n ? `\\left(${heightLatex(ownB)}\\right)` : heightLatex(ownB)
+      const line = `r = f(0) - b = ${heightLatex(f0)} - ${minus} = ${heightLatex(value)}`
+      return { value, wrongs, explanation: { detailed: `Mit deiner Asymptote $y = ${heightLatex(ownB)}$: Bei $x = 0$ ist $f(0) = r + b = ${heightLatex(f0)}$, also $${line}$.`, short: `$${line}$` } }
+    })
+  }
+}
+
+// k aus dem eigenen a: k = a · ln 2
+function exponentFollow(aId: string, a: PV): (chosen: Chosen) => Follow | null {
+  return (chosen) => {
+    const ownA = own(chosen, aId, a)
+    if (!ownA) return null
+    return attempt(() => {
+      const value = pvMul(ownA, LN2)
+      const wrongs: WrongValue[] = [
+        { value: ownA, rule: 'fkt-gr-ex-k-noln' },
+        { value: pvDiv(ownA, LN2), rule: 'fkt-gr-ex-k-div' },
+        { value: pvDiv(LN2, ownA), rule: 'fkt-gr-ex-k-inverse' },
+      ]
+      const line = `k = a \\cdot \\ln 2 = ${pvLatex(ownA)} \\cdot \\ln 2 = ${pvLatex(value)}`
+      return { value, wrongs, explanation: { detailed: `Mit deinem $a = ${pvLatex(ownA)}$: Wegen $2 = e^{\\ln 2}$ ist $2^{ax} = e^{a \\ln(2) x}$, also $${line}$.`, short: `$${line}$` } }
+    })
+  }
+}
+
+type ExpValues = { readonly r: PV; readonly k: PV; readonly b: PV }
+
+// falsche Gleichungen aus typischen Fehlern (k ohne bzw. durch ln 2, c = f(0), d vergessen); nur mit anderer Kurve, höchstens drei
+function expFunctionWrongs(v: ExpValues, scale: number): { readonly rhs: string; readonly rule: string }[] {
+  const target = exprOf(eRhs(v.r, v.k, v.b))
+  const a = attempt(() => pvDiv(v.k, LN2))
+  const f0 = attempt(() => pvAdd(v.r, v.b))
+  const candidates = [
+    { rhs: a ? attempt(() => eRhs(v.r, a, v.b)) : null, rule: 'fkt-gr-ex-k-noln' },
+    { rhs: a ? attempt(() => eRhs(v.r, pvDiv(a, LN2), v.b)) : null, rule: 'fkt-gr-ex-k-div' },
+    { rhs: f0 && f0.q.n !== 0n && v.b.q.n !== 0n ? eRhs(f0, v.k, v.b) : null, rule: 'fkt-gr-ex-r-intercept' },
+    { rhs: v.b.q.n === 0n ? null : eRhs(v.r, v.k, pv(rat(0))), rule: 'fkt-gr-ex-b-zero' },
+  ]
+  const out: { rhs: string; rule: string }[] = []
+  const kept: Expr[] = [target]
+  for (const c of candidates) {
+    if (!c.rhs || out.length >= 3) continue
+    const e = exprOf(c.rhs)
+    if (kept.some((k) => sameCurve(k, e, scale))) continue
+    kept.push(e)
+    out.push({ rhs: c.rhs, rule: c.rule })
+  }
+  return out
+}
+
+type ExpFunctionSpec = {
+  readonly id: string
+  readonly truth: ExpValues
+  // Maßstab zum Vergleichen der Kurven: zweimal die Strecke bis zur Verdopplung
+  readonly scale: number
+  readonly ids: { readonly b: string; readonly r: string; readonly k: string }
+  readonly order: readonly number[]
+}
+
+function expFunctionItem(s: ExpFunctionSpec): ExamItem {
+  const show = (rhs: string) => `$f(x) = ${rhs}$`
+  const rhsOfExp = (v: ExpValues) => eRhs(v.r, v.k, v.b)
+  const ordered = [rhsOfExp(s.truth), ...expFunctionWrongs(s.truth, s.scale).map((w) => w.rhs)]
+  const rules = new Map(expFunctionWrongs(s.truth, s.scale).map((w) => [w.rhs, w.rule]))
+  const base: ExamOption[] = s.order
+    .filter((i) => i < ordered.length)
+    .map((i) => {
+      const rule = rules.get(ordered[i])
+      return { id: show(ordered[i]), content: show(ordered[i]), ...(rule ? { errorRuleId: rule, why: functionErrorRule(rule).why } : {}) }
+    })
+  const correct = show(rhsOfExp(s.truth))
+  const baseExprs = new Map(base.map((o) => [o.id, exprOf(o.content.replace(/^\$f\(x\) = /, '').replace(/\$$/, ''))]))
+  const entriesFor = (v: ExpValues): ExamEntries => {
+    const target = exprOf(rhsOfExp(v))
+    const wrongs: WaveFunctionWrong[] = expFunctionWrongs(v, s.scale).map((w) => ({ expr: exprOf(w.rhs), rule: w.rule }))
+    return {
+      groups: [{ shape: 'term', label: 'f(x) =', count: 1, name: 'Deine Funktionsgleichung' }],
+      keyboard: { kind: 'derivative', constants: true },
+      check: (input) => checkExpFunction((input[0]?.[0] ?? '').trim(), target, s.scale, wrongs),
+    }
+  }
+  const entries = entriesFor(s.truth)
+  const line = (v: ExpValues) => `f(x) = ${rhsOfExp(v)}`
+  const explanation: Explanation = {
+    detailed: `Mit $2^{ax} = e^{kx}$ bleiben der Faktor und die Asymptote: $c = r = ${pvLatex(s.truth.r)}$, $k = ${pvLatex(s.truth.k)}$ und $d = b = ${pvLatex(s.truth.b)}$, also $${line(s.truth)}$.`,
+    short: `$${line(s.truth)}$`,
+  }
+  return {
+    id: s.id,
+    title: 'Funktionsgleichung',
+    question: 'Wie lautet $f(x)$ in der Form $c\\,e^{kx} + d$?',
+    points: FUNCTION_POINTS,
+    dependsOn: [s.ids.b, s.ids.r, s.ids.k],
+    final: true,
+    paperFirst: true,
+    cards: [WAVE_CARD.exp],
+    build: (chosen): ExamItemBuild => {
+      const plain: ExamItemBuild = { options: base, expected: correct, correct, explanation, entries }
+      const pick = (id: string, right: PV) => valueOf(chosen(id)) ?? right
+      const mine: ExpValues = { b: pick(s.ids.b, s.truth.b), r: pick(s.ids.r, s.truth.r), k: pick(s.ids.k, s.truth.k) }
+      if (pvEq(mine.b, s.truth.b) && pvEq(mine.r, s.truth.r) && pvEq(mine.k, s.truth.k)) return plain
+      const own = attempt(() => show(rhsOfExp(mine)))
+      const ownExpr = attempt(() => exprOf(rhsOfExp(mine)))
+      // eigener Faktor 0 oder dieselbe Kurve wie richtig: wie richtig
+      if (!own || !ownExpr || mine.r.q.n === 0n || sameCurve(ownExpr, exprOf(rhsOfExp(s.truth)), s.scale)) return plain
+      const ownEntries = attempt(() => entriesFor(mine))
+      if (!ownEntries) return plain
+      const kept = base.filter((o) => o.id !== own && (o.id === correct || !sameCurve(baseExprs.get(o.id)!, ownExpr, s.scale)))
+      return {
+        options: [...kept, { id: own, content: own }],
+        expected: own,
+        correct,
+        explanation: { detailed: `Mit deinen Werten $r = ${pvLatex(mine.r)}$, $k = ${pvLatex(mine.k)}$ und $b = ${pvLatex(mine.b)}$: $c = r$, $d = b$, also $${line(mine)}$.`, short: `$${line(mine)}$` },
+        entries: ownEntries,
+        correctEntries: entries,
+      }
+    },
+  }
+}
+
+function expParts(t: WaveTask, order: readonly number[]): ExamPart[] {
+  const d = t.data
+  if (d.kind !== 'exp') throw new Error('keine Exponentialfunktion')
+  const step = (id: WaveStepId) => t.steps.find((x) => x.id === id)!
+  const answer = (id: WaveStepId) => t.answers.find((x) => x.step === id)!
+  const item = (part: string, id: WaveStepId, extra: Partial<ValueItemSpec> = {}) => valueItem({ id: `${part}-${id}`, step: step(id), answer: answer(id), ...extra })
+  const part = (id: string, prompt: string, items: readonly ExamItem[]): ExamPart => ({ id, prompt, points: items.reduce((sum, x) => sum + x.points, 0), items })
+  const fn = expFunctionItem({
+    id: 'b-funktion',
+    truth: { r: d.r, k: d.k, b: d.b },
+    scale: 2 / Math.abs(pvNum(d.a)),
+    ids: { b: 'a-asymptote', r: 'a-startwert', k: 'b-exponent' },
+    order,
+  })
+  return [
+    part('a', 'Bestimme $b$, $r$ und $a$.', [
+      item('a', 'asymptote'),
+      item('a', 'startwert', { dependsOn: ['a-asymptote'], follow: startFollow('a-asymptote', d.b, d.r) }),
+      item('a', 'verdopplung'),
+    ]),
+    part('b', 'Schreibe $f$ in der Form $f(x) = c\\,e^{kx} + d$.', [item('b', 'exponent', { dependsOn: ['a-verdopplung'], follow: exponentFollow('a-verdopplung', d.a) }), fn]),
+  ]
+}
+
 // ---------------------------------------------------------------- Aufgabe
 
 const NOTE_FORM = 'Dabei ist $A > 0$, $\\omega > 0$ und $-\\pi < \\varphi \\le \\pi$.'
@@ -341,7 +525,7 @@ function oscParts(t: WaveTask, free: boolean, order: readonly number[]): ExamPar
   const step = (id: WaveStepId) => t.steps.find((x) => x.id === id)!
   const answer = (id: WaveStepId) => t.answers.find((x) => x.step === id)!
   const d = t.data
-  if (d.kind === 'arctan') throw new Error('keine Schwingung')
+  if (d.kind !== 'cos' && d.kind !== 'sin') throw new Error('keine Schwingung')
   const item = (part: string, id: WaveStepId, extra: Partial<ValueItemSpec> = {}) => valueItem({ id: `${part}-${id}`, step: step(id), answer: answer(id), ...extra })
   const part = (id: string, prompt: string, items: readonly ExamItem[]): ExamPart => ({ id, prompt, points: items.reduce((s, x) => s + x.points, 0), items })
   const sinForm = 'Schreibe $f$ als $f(x) = A\\sin(\\omega x + \\varphi) + b$ mit $A > 0$, $\\omega > 0$ und $-\\pi < \\varphi \\le \\pi$.'
@@ -373,14 +557,15 @@ function arctanParts(t: WaveTask): ExamPart[] {
 
 function tryBuild(seed: number, attempt: number, kind: GraphExamKind): ExamTask | null {
   const rng = createRng(`mathe-klausur-${GRAPH_EXAM_TASK}:${seed}:${attempt}`)
-  const waveKind = kind === 'cos' ? 'cos' : kind === 'sinFree' ? 'sin' : 'arctan'
-  const t = buildWaveWith(rng, { level: 4, seed }, waveKind, kind === 'arctan' ? ARCTAN_STEPS : OSC_STEPS)
+  const waveKind = kind === 'cos' ? 'cos' : kind === 'sinFree' ? 'sin' : kind
+  const t = buildWaveWith(rng, { level: 4, seed }, waveKind, kind === 'arctan' ? ARCTAN_STEPS : kind === 'exp' ? EXP_STEPS : OSC_STEPS)
   if (!t) return null
   const order = rng.shuffle([0, 1, 2, 3])
-  const parts = kind === 'arctan' ? arctanParts(t) : oscParts(t, kind === 'sinFree', order)
+  const parts = kind === 'arctan' ? arctanParts(t) : kind === 'exp' ? expParts(t, order) : oscParts(t, kind === 'sinFree', order)
   const common = { title: 'Graph ablesen', graph: t.graph, resultGraph: t.resultGraph, parts, form: `abl2|${kind}|${t.form}` }
   if (kind === 'cos') return { ...common, intro: 'Die Abbildung zeigt den Graphen der Funktion', givenLatex: 'f(x) = A\\cos(\\omega x + \\varphi) + b', note: `${NOTE_FORM} ${NOTE_REASON}` }
   if (kind === 'sinFree') return { ...common, intro: 'Die Abbildung zeigt den Graphen einer Sinusschwingung $f$ mit Ruhelage.', givenLatex: '', note: NOTE_REASON }
+  if (kind === 'exp') return { ...common, intro: 'Die Abbildung zeigt den Graphen der Funktion', givenLatex: 'f(x) = r \\cdot 2^{ax} + b', note: `Die gestrichelte Linie ist eine waagrechte Asymptote. ${NOTE_REASON}` }
   return { ...common, intro: 'Die Abbildung zeigt den Graphen der Funktion', givenLatex: 'f(x) = r\\arctan(x - a) + b', note: `Die gestrichelten Linien sind waagrechte Asymptoten. ${NOTE_REASON}` }
 }
 
