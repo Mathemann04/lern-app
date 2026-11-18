@@ -203,3 +203,10 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   zusammen mit π), `expRhs`, `kxLatex` (nie `\ln 2 x`), `eRhs`, Bilder `expGraph`/`expResultGraph` (Linien `r`, `2r`,
   `\frac{1}{a}`). Fehler `fkt-gr-ex-…` (12), Karte `fkt-exp-graph`. `waveFree.ts`: Folgefehler `startwert`/`exponent`,
   `checkExpFunction` (Kurve wie `checkWaveFunction`, mit `hasOtherBase` „nicht fertig“), `checkWaveFunction(…, hint)`.
+- Seit M13 Schritt 5b-3 Bild „Kurve aufbauen“ (nur Schwingungen): `GraphFigure.build` (`GraphBuild` in `analysis/graph.ts`:
+  `base` cos/sin, `stages` mit `params` {A, omega, shift, b} für $A\,g(\omega(x + s)) + b$, `latex`, `title`, `text` (endet mit
+  `$y = …$`), `lines`/`points` je Stufe; eigener Ausschnitt `view` und Gitter `ticks`), `buildValue`, `buildParamsAt` (ein Wert je
+  Übergang, ω geometrisch), `buildSegments`. In `waveTasks.ts`: `oscBuild` (Stufen start, amplitude, period, shift, lift; leere
+  fallen weg, mit weniger als zwei Stufen null), `oscMistake` (`GraphMistake.curves`: rot $A\,g(\omega(x + \varphi)) + b$, ab
+  `MISTAKE_MIN_OFFSET` ein Achtel Periode Versatz), `factoredRhs` (ω vor der Klammer), `oscYStep`; beides in `oscResultGraph`, also
+  auch in der Klausuraufgabe 2. Tests `analysis/waveBuild.test.ts`.

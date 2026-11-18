@@ -346,7 +346,8 @@ Pull Request.
          frei, typische Fehler, Lernkarte) und in der Klausuraufgabe. **Fertig** (18.11.2026), Einzelheiten unten unter
          „Exponentialfunktion ablesen: so gebaut“.
      - **5b-3:** Bild „Kurve aufbauen“ („Abspielen“ baut die Kurve aus $\cos x$ auf: strecken, stauchen, verschieben, heben;
-       „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben).
+       „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben). **Fertig** (18.11.2026), Einzelheiten
+       unten unter „Bild Kurve aufbauen: so gebaut“.
    - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
      und Lehrbuch und „Terme umformen“ mit Bausteinen zum Ankreuzen. Vorschlag zum Teilen: **5c-1** Namen ändern und Bausteine
      für das, was „Vereinfachen“ heute kann; **5c-2** Potenz- und Wurzelgesetze (mit „Nenner rational machen“); **5c-3**
@@ -814,6 +815,37 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   behoben wurden: Die Gleichung mit der Basis 2 gab in der Klausur 0 statt halbe Punkte, der Text zu „Faktor pro Einheit“
   nannte bei $\lvert a\rvert = 1$ das Ergebnis, zwei Fehlertexte galten nur für wachsende Graphen, eigene Werte mit $\ln 2$ als
   Faktor oder Summand gingen in der Gleichung verloren, und der Satz unter dem Bild nannte bei $a < 0$ eine negative Strecke.
+
+## Bild Kurve aufbauen: so gebaut (Schritt 5b-3)
+
+- **Ein Bild:** kein zweites Bild, sondern der Knopf „Kurve aufbauen“ im Ergebnis-Bild mit den Maßen (`GraphFigure.build`,
+  Oberfläche `FunctionGraph`), also überall, wo es das Ergebnis-Bild einer Schwingung gibt: geführt, frei nach „Richtig!“ und am
+  Ende des Lösungswegs, auf den Lernkarten und nach der Abgabe der Klausuraufgabe „Graph ablesen“. Nur bei Schwingungen; der
+  Sinus baut aus $\sin x$ auf (die Aufgabe nennt die Sinusform), Arkustangens und $r \cdot 2^{ax} + b$ ohne Aufbau.
+- **Stufen** (`oscBuild` in `analysis/waveTasks.ts`): Start $\cos x$ (Amplitude 1, Periode $2\pi$), dann in $y$-Richtung mit dem
+  Faktor $A$ strecken bzw. stauchen, in $x$-Richtung mit dem Faktor $\frac{1}{\omega}$ stauchen bzw. strecken (mit der neuen Periode),
+  um $\frac{\varphi}{\omega}$ nach links bzw. rechts verschieben ($A\cos\left(\omega\left(x + \frac{\varphi}{\omega}\right)\right) =
+  A\cos(\omega x + \varphi)$), um $b$ nach oben bzw. unten verschieben. Erst stauchen, dann verschieben: Nur so ist die Verschiebung
+  $\frac{\varphi}{\omega}$. Stufen, die nichts ändern ($A = 1$, $\omega = 1$, $\varphi = 0$, $b = 0$), fallen weg; ist $f$ schon $\cos x$
+  bzw. $\sin x$, gibt es keinen Knopf. Je Stufe Überschrift, Satz mit Zahlen und die Formel $y = \ldots$ (alles aus den exakten
+  Werten), Hilfslinien: Amplitude orange an einem Hochpunkt, Periode violett von Hochpunkt zu Hochpunkt (sonst Tiefpunkt), die
+  Verschiebung vom Hochpunkt bzw. steigenden Durchgang bei $x = 0$ zu $x = -\frac{\varphi}{\omega}$, die Ruhelage gestrichelt.
+- **Ablauf** (`ui/draw/buildTimeline.ts`): Maße weg, der Ausschnitt wächst in 0,5 s auf die Höhe aller Stufen ($\cos x$ reicht von
+  $-1$ bis $1$; eigenes Gitter `build.ticks`), dann je Stufe 1,3 s Übergang (nur ein Wert wandert, $\omega$ auf der
+  Logarithmus-Skala; die Kurven rechnet `buildSegments` in `analysis/graph.ts`) und 1 s Halt mit den Hilfslinien; blass gestrichelt
+  das Ziel. Unter dem Bild wächst die Liste der Stufen (die gerade entstehende hervorgehoben) und bleibt nach dem Ende stehen;
+  Ausschnitt und Maße sind dann wieder wie vorher. Bei „Bewegung reduzieren“ gleich die ganze Liste ohne Animation.
+- **Typischer Fehler** (`oscMistake`): rot $A\cos(\omega(x + \varphi)) + b$, die rote Strecke $\varphi$ von $x = 0$ zum verschobenen
+  Hochpunkt (beim Sinus auf der Ruhelage, wenn dort nicht schon $\frac{\varphi}{\omega}$ liegt), der Satz mit beiden Verschiebungen,
+  der roten Gleichung (bei $\pi$ in $\omega$ nur in der Form mit Klammer, sonst stünde $\pi^2$ da) und der richtigen. Nur, wenn man
+  den Unterschied sieht: $\varphi \ne 0$, $\omega \ne 1$ und die rote Kurve um mindestens ein Achtel Periode versetzt (etwa die
+  Hälfte der Aufgaben). Drückt man ihn während des Aufbaus, springt der Aufbau ans Ende.
+- **Tests:** `analysis/waveBuild.test.ts` (je Stufe 200 Aufgaben: jede Stufe aus ihrem LaTeX gelesen gleich $A\,g(\omega(x + s)) + b$,
+  selbst gerechnet; letzte Stufe = Funktion der Aufgabe; je Stufe genau ein Wert anders, Reihenfolge; Richtungswörter, Faktoren,
+  Periode, Verschiebung und Ruhelage in den Sätzen; Hilfslinien auf der Kurve und im Bild; jede Stufe ganz im Ausschnitt; Werte
+  zwischen den Stufen; der Fehler ist die rote Kurve, deutlich anders, mit richtigen Sätzen, und fehlt nur, wo er kaum zu sehen
+  wäre), `ui/draw/buildTimeline.test.ts` (Ablauf stetig, jede Stufe gehalten), `mathExam/graphReading.test.ts` (Klausuraufgabe),
+  Browser-Tests in `e2e/functions.spec.ts` (Aufbau, Fehler während des Aufbaus, ganz abspielen, „Bewegung reduzieren“). Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (7598 mit Aufbau, 3637 mit Fehler: Stufen, Formeln, Richtungswörter, Zahlen, Hilfslinien, Ausschnitt, Gitter, Werte zwischen den Stufen, rote Kurve und Sätze ohne Befund); in 0,5 % der Aufgaben fehlt die Hilfslinie der Amplitude, weil der Hochpunkt von $A\cos x$ bzw. $A\sin x$ außerhalb des schmalen Bildes liegt (Satz und Formel stehen trotzdem da).
 
 ## Bekannte Risiken
 

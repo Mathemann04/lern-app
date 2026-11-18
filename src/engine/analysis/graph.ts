@@ -23,7 +23,8 @@ export type GraphCurve = {
 // labelAt: Ort des Namens (sonst bei 58 % bzw. 80 % der Breite, bei senkrechten Linien in der Mitte)
 export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt }
 export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string }
-export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string }
+// curves: rote Kurven des Fehlers (M13 Schritt 5b-3: Schwingung um φ statt um φ/ω verschoben)
+export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string; readonly curves?: readonly GraphCurve[] }
 
 // Gitterlinie mit fester Lage (M13 Schritt 5b-1, Graph ablesen: Vielfache von π); ohne latex ohne Zahl an der Achse
 export type GraphTick = { readonly at: number; readonly latex?: string }
@@ -40,6 +41,62 @@ export type GraphFigure = {
   readonly mistake?: GraphMistake
   // feste Gitterlinien mit Zahlen als LaTeX (sonst Abstand 1, 2 oder 5 mal eine Zehnerpotenz mit Dezimalzahlen)
   readonly ticks?: { readonly x: readonly GraphTick[]; readonly y: readonly GraphTick[] }
+  // „Kurve aufbauen“ (M13 Schritt 5b-3, Graph ablesen): die Kurve entsteht Stufe für Stufe aus cos x bzw. sin x
+  readonly build?: GraphBuild
+}
+
+// ---------------------------------------------------------------- Kurve aufbauen (M13 Schritt 5b-3)
+
+// y = A · g(ω(x + s)) + b mit g = cos bzw. sin. Jede Stufe ändert genau einen Wert, in der Reihenfolge A (in y-Richtung
+// strecken oder stauchen), ω (in x-Richtung), s (verschieben, erst nach dem Stauchen: so ist s = φ/ω), b (heben). Beim
+// Abspielen wandern die Werte von Stufe zu Stufe, ω auf der Logarithmus-Skala (das Stauchen sieht dann gleichmäßig aus).
+// Die Kurven dazwischen rechnet buildSegments, die Oberfläche rechnet nichts selbst.
+export type BuildBase = 'cos' | 'sin'
+export type BuildParams = { readonly A: number; readonly omega: number; readonly shift: number; readonly b: number }
+export type BuildStageId = 'start' | 'amplitude' | 'period' | 'shift' | 'lift'
+export type BuildStage = {
+  readonly id: BuildStageId
+  readonly params: BuildParams
+  // Funktion dieser Stufe als LaTeX (rechte Seite), z. B. 2\cos\left(3x\right)
+  readonly latex: string
+  // Überschrift und Satz (Text mit Formeln), der Satz endet mit $y = …$
+  readonly title: string
+  readonly text: string
+  // Hilfslinien und Punkte dieser Stufe (z. B. die Verschiebung), zu sehen, solange das Bild bei dieser Stufe hält
+  readonly lines: readonly GraphLine[]
+  readonly points: readonly GraphPoint[]
+}
+export type GraphBuild = {
+  readonly base: BuildBase
+  // stages[0] ist cos x bzw. sin x, die letzte Stufe die Funktion der Aufgabe; mindestens zwei Stufen
+  readonly stages: readonly BuildStage[]
+  // Ausschnitt während des Aufbaus (dieselbe x-Richtung, die Höhe reicht für jede Stufe) mit eigenem Gitter
+  readonly view: GraphView
+  readonly ticks: { readonly x: readonly GraphTick[]; readonly y: readonly GraphTick[] }
+}
+
+export const buildValue = (base: BuildBase, p: BuildParams, x: number): number => p.A * (base === 'cos' ? Math.cos : Math.sin)(p.omega * (x + p.shift)) + p.b
+
+// Werte an der Stelle t des Aufbaus (0 = erste Stufe, 1 = zweite, …; dazwischen auf dem Weg)
+export function buildParamsAt(build: GraphBuild, t: number): BuildParams {
+  const last = build.stages.length - 1
+  const c = Math.min(last, Math.max(0, t))
+  const i = Math.min(last - 1, Math.floor(c))
+  const p = c - i
+  const [u, v] = [build.stages[i].params, build.stages[i + 1].params]
+  const mix = (a: number, b: number) => a + (b - a) * p
+  return { A: mix(u.A, v.A), omega: u.omega * Math.pow(v.omega / u.omega, p), shift: mix(u.shift, v.shift), b: mix(u.b, v.b) }
+}
+
+// Kurve an der Stelle t des Aufbaus über die ganze Breite des Ausschnitts
+export function buildSegments(build: GraphBuild, t: number): Pt[][] {
+  const params = buildParamsAt(build, t)
+  const { x0, x1 } = build.view
+  const N = 480
+  return [Array.from({ length: N + 1 }, (_, i): Pt => {
+    const x = x0 + ((x1 - x0) * i) / N
+    return [x, buildValue(build.base, params, x)]
+  })]
 }
 
 // ---------------------------------------------------------------- Stützstellen

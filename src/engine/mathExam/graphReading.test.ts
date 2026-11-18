@@ -100,6 +100,23 @@ describe('Klausuraufgabe Graph ablesen', () => {
     }
   })
 
+  // M13 Schritt 5b-3: nach der Abgabe lässt sich die Schwingung aufbauen (Gegenprobe in analysis/waveBuild.test.ts)
+  it('Schwingungen: nach der Abgabe „Kurve aufbauen“ bis zur Funktion der Aufgabe, Arkustangens und e-Funktion ohne', () => {
+    let built = 0
+    for (const seed of SEEDS) {
+      const task = examTask(seed)
+      const build = task.resultGraph!.build
+      if (kindOf(task) === 'arctan' || kindOf(task) === 'exp') expect(build, task.form).toBeUndefined()
+      else if (build) {
+        built++
+        const e = parseLatex(build.stages.at(-1)!.latex)
+        if (!e.ok) throw new Error(build.stages.at(-1)!.latex)
+        for (const [x, y] of task.graph!.curves[0].segments.flat()) expect(Math.abs(evaluate(e.expr, { x }) - y), task.form).toBeLessThan(1e-9 * Math.max(1, Math.abs(y)))
+      }
+    }
+    expect(built).toBeGreaterThan(SEEDS.length / 2)
+  })
+
   it('Gegenprobe am Graphen: die richtigen Werte ergeben eine Formel durch alle gezeichneten Punkte, jede falsche Antwort nicht', () => {
     for (const seed of SEEDS) {
       const task = examTask(seed)
