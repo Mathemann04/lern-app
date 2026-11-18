@@ -73,8 +73,8 @@ test('Seite „Terme umformen“: Bausteine in Gruppen, alle angekreuzt, Stufen 
   const errors = collectErrors(page)
   await page.goto('./#/thema/brueche')
   await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
-  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Zahlen', 'Terme', 'Funktionen', 'Aus späteren Kapiteln'])
-  await expect(blocks(page).getByRole('checkbox')).toHaveCount(15)
+  await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Zahlen', 'Terme', 'Gesetze', 'Funktionen', 'Aus späteren Kapiteln'])
+  await expect(blocks(page).getByRole('checkbox')).toHaveCount(16)
   for (const title of ['Zahlenbrüche', 'Zerlegen', 'Doppelbrüche', 'Wurzeln', 'Partialbruchzerlegung', 'Komplexe Zahlen']) await expect(box(page, title)).toBeChecked()
   // in Stufe 1 nur Zahlenbrüche (auch als Doppelbruch), die übrigen erst später
   await expect(page.getByRole('radio', { name: /^Stufe 1: Zahlenbrüche/ })).toBeChecked()

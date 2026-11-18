@@ -1,6 +1,6 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
 import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
-import { FRACTION_COMBOS } from '../engine/tasks/fractionCombos.ts'
+import { POWER_BLOCK_ID, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -128,6 +128,8 @@ export type Course = {
   // Bausteine nur zum Ankreuzen, Aufgabennummern weiter ohne Baustein („3-4711“; Terme umformen, M13 Schritt 5c-1): Adressen wie
   // „hyperbel.4-3“ gibt es dort nicht
   readonly plainNumbers?: boolean
+  // … außer für diese Bausteine (eigene Engine, M13 Schritt 5c-2a: Potenzgesetze, „potenzgesetze.2-4711“)
+  readonly numberBlocks?: readonly string[]
   // Knopf „nur“ wirkt nur in der eigenen Gruppe (Tätigkeiten, bei denen eine Aufgabe aus jeder Gruppe Bausteine braucht, wie
   // Ableiten mit Funktionen und Regeln, M13 Schritt 4a-1): „nur Kettenregel“ lässt die Funktionen, wie sie sind
   readonly onlyInGroup?: boolean
@@ -1219,15 +1221,17 @@ export const SUBJECTS: readonly Subject[] = [
             // Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt): seit 5c-1 mit Bausteinen zu den
             // Aufgaben, die es schon gibt (Stufen wie bisher)
             title: 'Terme umformen',
-            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
+            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenzgesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
             icon: 'fraction',
             cards: 'brueche',
             levels: fractionLevels,
             free: true,
             focus: true,
-            parts: blockParts(FRACTION_BLOCKS, FRACTION_COMBOS),
-            blockCombos: splitCombos(FRACTION_COMBOS),
+            parts: blockParts(FRACTION_BLOCKS, TERM_COMBOS),
+            blockCombos: splitCombos(TERM_COMBOS),
             plainNumbers: true,
+            // seit M13 Schritt 5c-2a: Potenzgesetze mit eigener Engine und eigenen Nummern („potenzgesetze.2-4711“)
+            numberBlocks: [POWER_BLOCK_ID],
           },
           {
             id: REARRANGE,
@@ -1837,8 +1841,9 @@ export const SUBJECTS: readonly Subject[] = [
 export const isCourseAvailable = (course: Course) => course.levels.some((l) => l.available)
 // Tätigkeit mit Bausteinen (M6): eigene Seite „Was soll drankommen? / Wie verschachtelt?" (ActivityScreen.tsx)
 export const hasBlocks = (course: Course) => course.blockCombos !== undefined
-// Gibt es Aufgabennummern mit Baustein („exp.1-4711“)?
-export const hasBlockNumbers = (course: Course) => hasBlocks(course) && !course.plainNumbers
+// Gibt es Aufgabennummern mit Baustein („exp.1-4711“), bzw. mit diesem Baustein?
+export const hasBlockNumbers = (course: Course, block?: string) =>
+  hasBlocks(course) && (!course.plainNumbers || (block !== undefined && (course.numberBlocks ?? []).includes(block)))
 export const isAreaAvailable = (area: Area) => area.courses.some(isCourseAvailable)
 // Fach mit mindestens einem spielbaren Gebiet: eigene Kachel und Seite; sonst „Demnächst"
 export const isSubjectAvailable = (subject: Subject) => subject.areas.some(isAreaAvailable)

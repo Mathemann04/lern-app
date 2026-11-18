@@ -55,6 +55,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   // Kapiteln“ von oben
   { id: 'tu-zahlen', title: 'Zahlen' },
   { id: 'tu-terme', title: 'Terme' },
+  // seit M13 Schritt 5c-2a: Potenzgesetze (5c-2b Wurzelgesetze, 5c-3 Logarithmengesetze)
+  { id: 'tu-gesetze', title: 'Gesetze' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -202,6 +204,8 @@ export const FRACTION_BLOCKS: readonly Block[] = [
   { id: 'zerlegen', title: 'Zerlegen', note: 'Zahl vor dem Quadrat, zwei Buchstaben, in Gruppen; auch mit Ausklammern und binomischen Formeln', group: 'tu-terme' },
   { id: 'doppelbrueche', title: 'Doppelbrüche', note: 'Brüche in Zähler und Nenner, auch Doppelbruch im Doppelbruch', group: 'tu-terme' },
   { id: 'dritte', title: 'Dritte Potenzen', note: 'Summe und Differenz dritter Potenzen zerlegen', group: 'tu-terme' },
+  // M13 Schritt 5c-2a: eigene Engine (engine/powers/), Nummern mit Baustein („potenzgesetze.2-4711“), in allen Stufen
+  { id: 'potenzgesetze', title: 'Potenzgesetze', note: 'gleiche Basis, Klammern mit Hochzahl, negative Hochzahlen, n in der Hochzahl, ausklammern', group: 'tu-gesetze' },
   { id: 'wurzeln', title: 'Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'funktionen' },
   { id: 'expln', title: 'e-Funktion und Logarithmus', note: 'e hoch 2x als Quadrat, mit Sinus und Kosinus gemischt', group: 'funktionen' },
   { id: 'winkel', title: 'Winkelfunktionen', note: 'Sinus und Kosinus, ihre Quadrate ergeben zusammen 1', group: 'funktionen' },
@@ -404,4 +408,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   partialbruch: 79,
   diffquot: 80,
   teleskop: 81,
+  // M13 Schritt 5c-2a: Potenzgesetze („potenzgesetze.2-4711“); 83 bekommen die Wurzelgesetze (5c-2b)
+  potenzgesetze: 82,
 }

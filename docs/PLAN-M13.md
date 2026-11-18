@@ -352,7 +352,15 @@ Pull Request.
      und Lehrbuch und „Terme umformen“ mit Bausteinen zum Ankreuzen. Vorschlag zum Teilen: **5c-1** Namen ändern und Bausteine
      für das, was „Vereinfachen“ heute kann; **5c-2** Potenz- und Wurzelgesetze (mit „Nenner rational machen“); **5c-3**
      Logarithmengesetze, e und ln. Danach 6a. **5c-1 fertig** (18.11.2026), Einzelheiten unten unter „Terme umformen mit
-     Bausteinen: so gebaut“.
+     Bausteinen: so gebaut“. **5c-2 geteilt** (19.11.2026, weil der Schritt sehr groß ist):
+     - **5c-2a:** Baustein „Potenzgesetze“ in fünf Stufen, geführt und frei, typische Fehler, Lernkarten, eigene Engine
+       (`src/engine/powers/`). **Fertig** (19.11.2026), Einzelheiten unten unter „Potenzgesetze: so gebaut“.
+     - **5c-2b:** Baustein „Wurzelgesetze“: Wurzeln als Potenzen mit Bruch-Hochzahl ($\sqrt[3]{a^{2}} = a^{\frac{2}{3}}$), teilweise
+       Wurzel ziehen ($\sqrt{50} = 5\sqrt{2}$), Nenner rational machen (mit der Wurzel erweitern, auch dritte Wurzel und Buchstaben; bei
+       Summen mit dem Gegenstück), $\sqrt{c^{2}} = \lvert c\rvert$ nur mit positiven Buchstaben umgangen, in fünf Stufen.
+     - **5c-2c:** Bild „Faktoren zählen“: Potenzen als Reihe ihrer Faktoren ($a^{3} \cdot a^{2}$ = fünf Kästchen $a$); beim Teilen kürzen
+       sich Kästchen oben und unten paarweise weg, was unten übrig bleibt, ist die negative Hochzahl; „Typischen Fehler zeigen“:
+       Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
@@ -885,6 +893,65 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   zufälligen Auswahlen: nie ein nicht angekreuzter Baustein, Oberfläche und Engine einig): In gemischten Aufgaben der Stufe 5 fehlte
   „Dritte Potenzen“ bei Nennern wie $x^3 - 27$ (180 von 10 000 Nummern standen nur unter „Zerlegen“); jetzt erkannt und im Test.
   Adressen mit Baustein wie „hyperbel.4-3“ öffnen bei Terme umformen keine Aufgabe mehr (`plainNumbers`).
+
+## Potenzgesetze: so gebaut (Schritt 5c-2a)
+
+- **Baustein** „Potenzgesetze“ (Id `potenzgesetze`, Code 82) in der neuen Gruppe „Gesetze“ von „Terme umformen“, in jeder Stufe allein
+  spielbar. Eigene Engine `src/engine/powers/`; Nummern mit Baustein („potenzgesetze.2-4711“), alle anderen Nummern rechnet weiter
+  die Bruch-Engine. Mit anderen Bausteinen angekreuzt kommt er etwa so oft wie einer von ihnen dran.
+- **Stufen** wie die Kurznamen: 1 Zahlen (Potenzen einer Zahl, Zahlen als Potenzen derselben Primzahl wie $\frac{16^{-4} \cdot
+  32^{2}}{8^{-3}}$, gleiche Hochzahl $2^{3} \cdot 5^{3}$, negative Basen und $-3^{2}$, Hochzahl 0; „Berechne ohne Taschenrechner“), 2
+  Produkte (Buchstaben mit Zahlen, negative Hochzahlen, eine Klammer wie $\left(2x^{2}y^{-1}\right)^{3}$), 3 Summen ($n$ in der
+  Hochzahl, $(x + 1)$ als Basis, Brüche in Klammern, zwei Klammern), 4 Zerlegen (in Summen die kleinste Potenz ausklammern, dann
+  kürzen: $\frac{3^{n + 1} - 3^{n - 1}}{6 \cdot 3^{n - 1}}$, $\frac{x^{n + 3} + x^{n + 2}}{x^{2} + x^{3}}$), 5 Profi (Klammer in Klammer,
+  Zahlen und $n$ zusammen, Ausklammern mit Klammer im Nenner).
+- **Rechenweg** (`powers/solve.ts`), immer in dieser Reihenfolge: ausklammern, Klammern von innen nach außen auflösen, Zahlen als Potenzen
+  derselben Primzahl, je Basis zusammenfassen (gleiche Klammern oben und unten kürzen), Ergebnis (Zahlen ausrechnen und kürzen,
+  negative Hochzahlen in den Nenner, Hochzahl 0 weg). Gleiche Hochzahl hat einen eigenen ersten Schritt. Jede falsche Antwort ist ein
+  typischer Fehler an genau dieser Stelle, der ganze Term danach liegt bei (`whole`), damit der freie Modus den Fehler auch weitergerechnet
+  erkennt.
+- **Freier Modus** (`powers/free.ts`): Ergebnis eintippen, Tastatur mit den Buchstaben der Aufgabe und $n$; fertig wie in
+  docs/ENTSCHEIDUNGEN.md (19.11.2026).
+- **Lernkarten** (`explain/powerCards.ts`): „Potenzen mit gleicher Basis“, „Klammern mit Hochzahl“, „Negative Hochzahl und Hochzahl 0“,
+  „Zahlen als Potenzen, gleiche Hochzahl“, „Summen von Potenzen: ausklammern“; Beispiele sind Aufgaben des Baukastens.
+- **Typische Fehler** (Katalog, `powers/errorRules.ts`, je mit eigener Erklärung):
+
+  | Id | Fehler | Beispiel |
+  | --- | --- | --- |
+  | `pot-klammer-zahl` | Zahl in der Klammer nicht potenziert | $\left(2a^{3}\right)^{2} = 2a^{6}$ |
+  | `pot-klammer-zahl-mal` | Zahl in der Klammer mit der Hochzahl malgenommen | $\left(3a\right)^{4} = 12a^{4}$ |
+  | `pot-klammer-addiert` | Hochzahlen addiert statt malgenommen | $\left(a^{3}\right)^{2} = a^{5}$ |
+  | `pot-klammer-hoch-hoch` | Hochzahlen potenziert statt malgenommen | $\left(a^{3}\right)^{2} = a^{9}$ |
+  | `pot-klammer-teil` | nur den ersten Faktor potenziert | $\left(a^{2}b\right)^{3} = a^{6}b$ |
+  | `pot-klammer-nenner` | Nenner in der Klammer nicht potenziert | $\left(\frac{a^{2}}{b}\right)^{3} = \frac{a^{6}}{b}$ |
+  | `pot-klammer-minus` | Vorzeichen beim Malnehmen der Hochzahlen falsch | $\left(a^{-2}\right)^{-3} = a^{-6}$ |
+  | `pot-zahl-basis` | Zahl durch die Primzahl ersetzt, Hochzahl vergessen | $4^{3} = 2^{3}$ |
+  | `pot-mal-statt-plus` | gleiche Basen: Hochzahlen malgenommen | $a^{3} \cdot a^{4} = a^{12}$ |
+  | `pot-basen-mal` | Basen malgenommen, Hochzahlen addiert | $2^{3} \cdot 2^{4} = 4^{7}$ |
+  | `pot-geteilt-statt-minus` | Hochzahlen geteilt statt abgezogen | $\frac{a^{6}}{a^{2}} = a^{3}$ |
+  | `pot-nenner-plus` | Hochzahl aus dem Nenner addiert | $\frac{a^{5}}{a^{2}} = a^{7}$ |
+  | `pot-minus-uebersehen` | Minus einer negativen Hochzahl übersehen | $a^{5} \cdot a^{-2} = a^{7}$ |
+  | `pot-falsch-herum` | unten minus oben | $\frac{a^{2}}{a^{5}} = a^{3}$ |
+  | `pot-minus-klammer` | Hochzahl wie $n - 1$ nicht ganz abgezogen | $\frac{a^{2n}}{a^{n - 1}} = a^{n - 1}$ |
+  | `pot-negativ-minus` | negative Hochzahl als Minus gelesen | $2^{-3} = -8$ |
+  | `pot-negativ-zahl` | Zahl davor mit in den Nenner | $3a^{-2} = \frac{1}{3a^{2}}$ |
+  | `pot-negativ-bleibt` | im Nenner das Minus behalten | $a^{-4} = \frac{1}{a^{-4}}$ |
+  | `pot-null-null` | Hochzahl 0 ergibt 0 | $a^{0} = 0$ |
+  | `pot-null-basis` | Hochzahl 0 ergibt die Basis | $a^{0} = a$ |
+  | `pot-mal-hoch` | Basis mal Hochzahl | $2^{5} = 10$ |
+  | `pot-verzaehlt` | einen Faktor zu wenig gezählt | $2^{5} = 16$ |
+  | `pot-vorzeichen-basis` | $-a^{n}$ mit $(-a)^{n}$ verwechselt | $-3^{2} = 9$ |
+  | `pot-gleiche-hoch-plus` | gleiche Hochzahl: Hochzahlen addiert | $2^{3} \cdot 5^{3} = 10^{6}$ |
+  | `pot-basen-plus` | gleiche Hochzahl: Basen addiert | $2^{3} \cdot 5^{3} = 7^{3}$ |
+  | `pot-summe-hoch` | Summe wie ein Produkt zusammengefasst | $2^{n + 3} + 2^{n} = 2^{2n + 3}$ |
+  | `pot-ausklammern-eins` | beim Ausklammern die 1 vergessen | $2^{n + 3} - 2^{n} = 2^{n} \cdot 2^{3}$ |
+  | `pot-ausklammern-hoch` | Hochzahlen in der Klammer nicht verkleinert | $2^{n + 3} - 2^{n} = 2^{n}\left(2^{n + 3} - 1\right)$ |
+
+- **Tests** `powers/powers.test.ts`: je Stufe 200 Aufgaben gegen eine Gegenprobe mit Zahlen (positive Buchstaben, $n = 2, 3, 5$), auch jeder
+  Zwischenstand; keine falsche Antwort gleichwertig, je Schritt mindestens drei Antworten; Formeln lesbar; Abwechslung (Stufe 1: 139, 2: 188,
+  3: 189, 4: 154, 5: 191 Formen unter 200, keine über 3 %); freier Modus erkennt jede falsche Antwort als benannten Fehler und jeden
+  Zwischenstand als „noch nicht fertig“; jedes Katalogbeispiel ist wirklich falsch; jeder Fehler auf genau einer Karte, kommt in Aufgaben vor
+  und lässt sich gezielt üben. Browser-Test `e2e/powers.spec.ts`.
 
 ## Bekannte Risiken
 

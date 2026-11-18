@@ -159,8 +159,10 @@ export function parseRoute(fullPath: string): Route {
     // Wiederholung nur ohne gezieltes Üben und Mischung
     const review = focus || mix ? null : reviewOf(params.get('wiederholen'), course)
     const ref = parseTaskNumber(number)
-    // Nummern mit Baustein („exp.1-4711") gibt es nur bei Tätigkeiten mit Bausteinen, nicht bei Terme umformen (plainNumbers)
-    if (ref && seedBlock(ref.seed) && !hasBlockNumbers(found.course)) return { page: 'home' }
+    // Nummern mit Baustein („exp.1-4711") gibt es nur bei Tätigkeiten mit Bausteinen, bei Terme umformen (plainNumbers) nur für
+    // die Potenzgesetze (numberBlocks, M13 Schritt 5c-2a)
+    const own = ref ? seedBlock(ref.seed) : null
+    if (own && !hasBlockNumbers(found.course, own.block)) return { page: 'home' }
     if (ref) return { page: 'practice', course, mode, level: ref.level, seed: ref.seed, focus, mix, review }
     if (/^[1-5]$/.test(number)) return { page: 'practice', course, mode, level: Number(number) as Level, seed: null, focus, mix, review }
   }
