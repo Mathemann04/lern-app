@@ -20,9 +20,13 @@ export type GraphCurve = {
   // die Funktion selbst (für Tests: Stützstellen liegen auf ihr)
   readonly expr: Expr
 }
-export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string }
+// labelAt: Ort des Namens (sonst bei 58 % bzw. 80 % der Breite, bei senkrechten Linien in der Mitte)
+export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt }
 export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string }
 export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string }
+
+// Gitterlinie mit fester Lage (M13 Schritt 5b-1, Graph ablesen: Vielfache von π); ohne latex ohne Zahl an der Achse
+export type GraphTick = { readonly at: number; readonly latex?: string }
 
 export type GraphFigure = {
   readonly curves: readonly GraphCurve[]
@@ -34,6 +38,8 @@ export type GraphFigure = {
   readonly zoomedCaption?: string
   readonly playLabel?: string
   readonly mistake?: GraphMistake
+  // feste Gitterlinien mit Zahlen als LaTeX (sonst Abstand 1, 2 oder 5 mal eine Zehnerpotenz mit Dezimalzahlen)
+  readonly ticks?: { readonly x: readonly GraphTick[]; readonly y: readonly GraphTick[] }
 }
 
 // ---------------------------------------------------------------- Stützstellen

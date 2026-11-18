@@ -280,6 +280,8 @@ describe('Bild „Spiegeln“ bei der Umkehrfunktion', () => {
       for (const example of card.examples ?? []) {
         if (!('fkt' in example)) continue
         const e = example.fkt
+        // Graph ablesen (M13 Schritt 5b-1) hat ein eigenes Bild (waveTasks.test.ts)
+        if (e.family === 'ablesen') continue
         const task = e.family === 'bereiche' ? buildDomainTask({ level: e.level, seed: blockSeed('bereiche', e.seed) }, e.kind) : buildInverseTask({ level: e.level, seed: blockSeed('umkehr', e.seed) }, e.family)
         // Funktionen mit Parameter haben kein Bild (der Graph hinge vom Wert ab)
         const param = 'param' in task && task.param

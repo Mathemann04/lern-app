@@ -11,22 +11,26 @@ import { type IntervalSet, samplesIn, samplesInAt } from './interval.ts'
 import { type InverseTask, buildInverseTask } from './inverseTasks.ts'
 import { type DomainTask, buildDomainTask } from './domainTasks.ts'
 import { PARAM_REF, paramEnv } from './param.ts'
+import { prepareWaveFree } from './waveFree.ts'
+import { type WaveTask, buildWaveTask } from './waveTasks.ts'
 
 // Engine der Tätigkeit „Funktionen“ (M13 Schritt 5a-1) für die Oberfläche (ui/courseEngines.ts): Bausteine
 // „Umkehrfunktion“ (Nummern „umkehr.3-4711“) und seit M13 Schritt 5a-3 „Definitionsbereich und Wertemenge“
-// („bereiche.3-4711“, domainTasks.ts); später „Graph ablesen“. Freier Modus: die Umkehrfunktion f^{-1}(x) eintippen; jede
+// („bereiche.3-4711“, domainTasks.ts), seit Schritt 5b-1 „Graph ablesen“ („ablesen.3-4711“, waveTasks.ts; frei: die
+// gefragten Werte in Kästchen, waveFree.ts). Freier Modus: die Umkehrfunktion f^{-1}(x) eintippen; jede
 // gleichwertige Form zählt (geprüft im Definitionsbereich von f^{-1}). Aufgaben zu Definitionsbereich und Wertemenge gehen
 // im freien Modus geführt (hasFunctionFreeTask), wie Wissensfragen in Chemie.
 
-export const FUNCTION_BLOCK_IDS = ['umkehr', 'bereiche'] as const
+export const FUNCTION_BLOCK_IDS = ['umkehr', 'bereiche', 'ablesen'] as const
 export type FunctionBlock = (typeof FUNCTION_BLOCK_IDS)[number]
 
-export type FunctionTask = InverseTask | DomainTask
+export type FunctionTask = InverseTask | DomainTask | WaveTask
 const isDomainRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === 'bereiche'
+const isWaveRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === 'ablesen'
 
 export function buildFunctionTask(ref: TaskRef): FunctionTask {
   // Nummern ohne Baustein bauen eine Umkehrfunktion
-  return isDomainRef(ref) ? buildDomainTask(ref) : buildInverseTask(ref)
+  return isDomainRef(ref) ? buildDomainTask(ref) : isWaveRef(ref) ? buildWaveTask(ref) : buildInverseTask(ref)
 }
 
 // Gibt es die Aufgabe im freien Modus? (Definitionsbereich und Wertemenge: nein, geführt)
@@ -140,6 +144,7 @@ function checkWithParam(task: Pick<InverseTask, 'analysis' | 'result' | 'wrongIn
 export function prepareFunctionFree(ref: TaskRef): FreeTask {
   // Definitionsbereich und Wertemenge haben (noch) keinen freien Modus: Die Oberfläche fragt vorher hasFunctionFreeTask
   if (isDomainRef(ref)) throw new Error('Definitionsbereich und Wertemenge gibt es nur geführt')
+  if (isWaveRef(ref)) return prepareWaveFree(buildWaveTask(ref))
   const task = buildInverseTask(ref)
   return {
     answerLabel: 'f^{-1}(x) =',

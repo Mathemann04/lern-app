@@ -593,6 +593,251 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
       short: r`Riesiger Nenner, feste Zahl oben: Der Bruch wird winzig.`,
     },
   },
+  // ---------------------------------------------------------------- Graph ablesen (M13 Schritt 5b-1): Schwingungen
+  {
+    id: 'fkt-gr-rest-zero',
+    name: 'Ruhelage bzw. Mitte auf der $x$-Achse angenommen',
+    wrongFormula: r`y_{\max} = 3,\ y_{\min} = -1 \;\Rightarrow\; b = 0`,
+    why: {
+      detailed: r`Die $x$-Achse ist nur dann die Ruhelage, wenn die Kurve gleich weit nach oben und nach unten ausschlägt. Die Ruhelage liegt immer **in der Mitte** zwischen dem höchsten und dem tiefsten Wert: $b = \frac{y_{\max} + y_{\min}}{2}$. Beim Arkustangens liegt $b$ in der Mitte zwischen den beiden Asymptoten.`,
+      short: r`$b$ liegt in der Mitte zwischen oben und unten, nicht automatisch bei 0.`,
+    },
+  },
+  {
+    id: 'fkt-gr-rest-amp',
+    name: 'Halben Abstand statt der Mitte genommen',
+    wrongFormula: r`y_{\max} = 3,\ y_{\min} = -1 \;\Rightarrow\; b = \frac{3 - (-1)}{2}`,
+    why: {
+      detailed: r`Der **halbe Abstand** $\frac{y_{\max} - y_{\min}}{2}$ sagt, wie weit die Kurve ausschlägt (die Amplitude), nicht wo ihre Mitte liegt. Die Mitte ist der **Mittelwert** der beiden Höhen: $b = \frac{y_{\max} + y_{\min}}{2}$, mit Plus.`,
+      short: r`Mitte: $\frac{y_{\max} + y_{\min}}{2}$, mit Plus.`,
+    },
+  },
+  {
+    id: 'fkt-gr-rest-extreme',
+    name: 'Höchsten oder tiefsten Wert als Ruhelage genommen',
+    wrongFormula: r`y_{\max} = 3,\ y_{\min} = -1 \;\Rightarrow\; b = 3`,
+    why: {
+      detailed: r`Die Ruhelage ist die Höhe, um die die Kurve **schwingt**: Sie liegt genau zwischen Hoch- und Tiefpunkten, die Kurve geht dort in jeder Periode zweimal hindurch. Ein Hoch- oder Tiefpunkt ist der äußerste Ausschlag, nicht die Mitte.`,
+      short: r`Die Ruhelage liegt zwischen Hoch- und Tiefpunkten.`,
+    },
+  },
+  {
+    id: 'fkt-gr-amp-axis',
+    name: 'Amplitude bis zur $x$-Achse statt bis zur Ruhelage gemessen',
+    wrongFormula: r`b = 1,\ y_{\max} = 3 \;\Rightarrow\; A = 3`,
+    why: {
+      detailed: r`Die Amplitude misst den Ausschlag **von der Ruhelage aus**, nicht von der $x$-Achse. Liegt die Ruhelage nicht bei 0, ist die Höhe eines Hoch- oder Tiefpunkts nicht die Amplitude: $A = y_{\max} - b = b - y_{\min}$.`,
+      short: r`$A$ von der Ruhelage aus messen: $A = y_{\max} - b$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-amp-span',
+    name: 'Ganzen Abstand von Hoch- zu Tiefpunkt als Amplitude genommen',
+    wrongFormula: r`y_{\max} = 3,\ y_{\min} = -1 \;\Rightarrow\; A = 4`,
+    why: {
+      detailed: r`Die Kurve schlägt um $A$ nach oben **und** um $A$ nach unten aus. Zwischen höchstem und tiefstem Wert liegt also $2A$; die Amplitude ist die **Hälfte**: $A = \frac{y_{\max} - y_{\min}}{2}$.`,
+      short: r`Von oben bis unten ist es $2A$: halbieren.`,
+    },
+  },
+  {
+    id: 'fkt-gr-amp-rest',
+    name: 'Ruhelage als Amplitude genommen',
+    wrongFormula: r`b = 2,\ y_{\max} = 3 \;\Rightarrow\; A = 2`,
+    why: {
+      detailed: r`Die Ruhelage $b$ sagt, **wo** die Mitte der Schwingung liegt, die Amplitude $A$, **wie weit** die Kurve von dort ausschlägt. Lies $A$ als Abstand von der Ruhelage bis zu einem Hochpunkt ab.`,
+      short: r`$b$ ist die Mitte, $A$ der Ausschlag von der Mitte.`,
+    },
+  },
+  {
+    id: 'fkt-gr-amp-negative',
+    name: 'Amplitude negativ angegeben',
+    wrongFormula: r`\text{Tiefpunkt bei } x = 0 \;\Rightarrow\; A = -2`,
+    why: {
+      detailed: r`In $A\cos(\omega x + \varphi) + b$ ist $A > 0$ verlangt: Die Amplitude ist ein **Abstand** und damit positiv. Liegt bei $x = 0$ ein Tiefpunkt statt eines Hochpunkts, steckt das nicht in einem Minus vor $A$, sondern in der Verschiebung, also im Phasenwinkel $\varphi$.`,
+      short: r`$A > 0$: Ein Tiefpunkt bei 0 steckt in $\varphi$, nicht im Vorzeichen von $A$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-half-period',
+    name: 'Halbe Periode für die Periode gehalten',
+    wrongFormula: r`\text{Hochpunkt bis Tiefpunkt} = T`,
+    why: {
+      detailed: r`Nach einer Periode wiederholt sich die Kurve **ganz**: von einem Hochpunkt bis zum nächsten Hochpunkt. Vom Hoch- zum Tiefpunkt (oder zwischen zwei benachbarten Durchgängen durch die Ruhelage) ist es nur eine **halbe** Periode.`,
+      short: r`Periode: von Hochpunkt zu Hochpunkt, nicht zum Tiefpunkt.`,
+    },
+  },
+  {
+    id: 'fkt-gr-double-period',
+    name: 'Bis zum übernächsten Hochpunkt gemessen',
+    wrongFormula: r`\text{Hochpunkt bis übernächster Hochpunkt} = T`,
+    why: {
+      detailed: r`Die **primitive** Periode ist die kürzeste Strecke, nach der sich die Kurve wiederholt: bis zum **nächsten** Hochpunkt. Bis zum übernächsten sind es zwei Perioden.`,
+      short: r`Primitive Periode: bis zum nächsten Hochpunkt.`,
+    },
+  },
+  {
+    id: 'fkt-gr-quarter-period',
+    name: 'Viertelperiode für die Periode gehalten',
+    wrongFormula: r`\text{Hochpunkt bis Ruhelage} = T`,
+    why: {
+      detailed: r`Vom Hochpunkt bis zum nächsten Durchgang durch die Ruhelage ist es nur ein **Viertel** der Periode. Eine ganze Periode reicht von einem Hochpunkt bis zum nächsten Hochpunkt.`,
+      short: r`Hochpunkt bis Ruhelage ist nur $\frac{T}{4}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-omega-inverse',
+    name: '$\\omega$ als $\\frac{T}{2\\pi}$ statt $\\frac{2\\pi}{T}$ gerechnet',
+    wrongFormula: r`T = \pi \;\Rightarrow\; \omega = \frac{\pi}{2\pi}`,
+    why: {
+      detailed: r`In einer Periode muss das Argument $\omega x$ um genau $2\pi$ wachsen: $\omega \cdot T = 2\pi$, also $\omega = \frac{2\pi}{T}$. Je **kürzer** die Periode, desto **größer** ist $\omega$, nicht umgekehrt.`,
+      short: r`$\omega \cdot T = 2\pi$, also $\omega = \frac{2\pi}{T}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-omega-freq',
+    name: 'Frequenz $\\frac{1}{T}$ statt Kreisfrequenz genommen',
+    wrongFormula: r`T = 4 \;\Rightarrow\; \omega = \frac{1}{4}`,
+    why: {
+      detailed: r`$\frac{1}{T}$ ist die Frequenz $f$: wie viele Perioden auf eine Einheit kommen. In $\cos(\omega x + \varphi)$ steht die **Kreisfrequenz** $\omega = 2\pi f = \frac{2\pi}{T}$, denn in einer Periode wächst das Argument um $2\pi$.`,
+      short: r`Kreisfrequenz: $\omega = \frac{2\pi}{T}$, nicht $\frac{1}{T}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-omega-pi',
+    name: 'Mit $\\pi$ statt $2\\pi$ gerechnet',
+    wrongFormula: r`T = \pi \;\Rightarrow\; \omega = \frac{\pi}{T}`,
+    why: {
+      detailed: r`Eine volle Schwingung von $\cos$ und $\sin$ dauert $2\pi$, nicht $\pi$. Darum gilt $\omega \cdot T = 2\pi$ und $\omega = \frac{2\pi}{T}$.`,
+      short: r`Volle Schwingung: $2\pi$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-shift-dir',
+    name: 'In die falsche Richtung verschoben',
+    wrongFormula: r`\text{Hochpunkt bei } x = -\frac{\pi}{4} \;\Rightarrow\; \frac{\varphi}{\omega} = -\frac{\pi}{4}`,
+    why: {
+      detailed: r`Aus $\cos\left(\omega\left(x + \frac{\varphi}{\omega}\right)\right)$ folgt: Der Hochpunkt, der bei $\cos(\omega x)$ bei $x = 0$ liegt, wandert nach $x = -\frac{\varphi}{\omega}$. Ein **positives** $\frac{\varphi}{\omega}$ verschiebt also nach **links**. Liegt der Hochpunkt bei $x_0$, ist $\frac{\varphi}{\omega} = -x_0$ (Vorzeichen wechseln).`,
+      short: r`Hochpunkt bei $x_0$: $\frac{\varphi}{\omega} = -x_0$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-min-as-max',
+    name: 'Tiefpunkt statt Hochpunkt genommen',
+    wrongFormula: r`\text{Tiefpunkt bei } x_0 \;\Rightarrow\; \frac{\varphi}{\omega} = -x_0`,
+    why: {
+      detailed: r`Bei $A\cos(\omega x) + b$ mit $A > 0$ liegt bei $x = 0$ ein **Hochpunkt**; bei $A\sin(\omega x) + b$ geht die Kurve dort **steigend** durch die Ruhelage. Vergleiche mit genau diesem Punkt. Ein Tiefpunkt (bzw. ein fallender Durchgang) liegt eine halbe Periode daneben.`,
+      short: r`Mit dem Hochpunkt (bzw. steigenden Durchgang) vergleichen.`,
+    },
+  },
+  {
+    id: 'fkt-gr-ref-point',
+    name: 'Bezugspunkt von Sinus und Kosinus verwechselt',
+    wrongFormula: r`A\cos(\ldots)\colon\ \text{Durchgang durch die Ruhelage als Bezugspunkt}`,
+    why: {
+      detailed: r`Der **Kosinus** hat bei 0 seinen Hochpunkt, der **Sinus** geht bei 0 steigend durch die Ruhelage. Für die Form $A\cos(\omega x + \varphi) + b$ suchst du also einen Hochpunkt, für $A\sin(\omega x + \varphi) + b$ einen steigenden Durchgang durch die Ruhelage. Beide liegen eine Viertelperiode auseinander.`,
+      short: r`$\cos$: Hochpunkt bei 0; $\sin$: steigend durch die Ruhelage bei 0.`,
+    },
+  },
+  {
+    id: 'fkt-gr-shift-phi',
+    name: 'Laufzeitdifferenz und Phasenwinkel verwechselt (um $\\varphi$ statt um $\\frac{\\varphi}{\\omega}$ verschoben)',
+    wrongFormula: r`\frac{\varphi}{\omega} = \frac{\pi}{8},\ \omega = 2 \;\Rightarrow\; \varphi = \frac{\pi}{8}`,
+    why: {
+      detailed: r`Die Kurve ist um die **Laufzeitdifferenz** $\frac{\varphi}{\omega}$ verschoben, nicht um $\varphi$: $\cos(\omega x + \varphi) = \cos\left(\omega\left(x + \frac{\varphi}{\omega}\right)\right)$. Nur für $\omega = 1$ sind beide gleich. Den Phasenwinkel bekommst du mit $\varphi = \omega \cdot \frac{\varphi}{\omega}$.`,
+      short: r`Verschoben um $\frac{\varphi}{\omega}$; $\varphi = \omega \cdot \frac{\varphi}{\omega}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-phase-div',
+    name: 'Durch $\\omega$ geteilt statt malgenommen',
+    wrongFormula: r`\frac{\varphi}{\omega} = \frac{\pi}{8},\ \omega = 2 \;\Rightarrow\; \varphi = \frac{\pi}{16}`,
+    why: {
+      detailed: r`Die Laufzeitdifferenz ist $\frac{\varphi}{\omega}$, also $\varphi$ **geteilt** durch $\omega$. Um $\varphi$ zu bekommen, machst du das Teilen rückgängig: **mal** $\omega$.`,
+      short: r`$\varphi = \omega \cdot \frac{\varphi}{\omega}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-sin-cos-dir',
+    name: 'Beim Wechsel zwischen Sinus und Kosinus in die falsche Richtung verschoben',
+    wrongFormula: r`\sin u = \cos\left(u + \frac{\pi}{2}\right)`,
+    why: {
+      detailed: r`Der Kosinus erreicht seinen Hochpunkt eine Viertelperiode **vor** dem Sinus: $\sin u = \cos\left(u - \frac{\pi}{2}\right)$ und $\cos u = \sin\left(u + \frac{\pi}{2}\right)$. Prüfe mit $u = \frac{\pi}{2}$: $\sin\frac{\pi}{2} = 1 = \cos 0$.`,
+      short: r`$\sin u = \cos\left(u - \frac{\pi}{2}\right)$, $\cos u = \sin\left(u + \frac{\pi}{2}\right)$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-sin-cos-same',
+    name: 'Phasenwinkel beim Wechsel zwischen Sinus und Kosinus nicht geändert',
+    wrongFormula: r`A\sin(\omega x + \varphi) = A\cos(\omega x + \varphi)`,
+    why: {
+      detailed: r`Sinus und Kosinus haben dieselbe Form, sind aber um eine Viertelperiode gegeneinander verschoben. Beim Wechsel ändert sich der Phasenwinkel deshalb um $\frac{\pi}{2}$: $\sin u = \cos\left(u - \frac{\pi}{2}\right)$.`,
+      short: r`Wechsel zwischen $\sin$ und $\cos$: $\varphi$ ändert sich um $\frac{\pi}{2}$.`,
+    },
+  },
+  // ---------------------------------------------------------------- Graph ablesen: Arkustangens
+  {
+    id: 'fkt-gr-at-asym',
+    name: 'Eine Asymptote statt der Mitte als $b$ genommen',
+    wrongFormula: r`y = 0,\ y = \pi \text{ Asymptoten} \;\Rightarrow\; b = \pi`,
+    why: {
+      detailed: r`$\arctan(x - a)$ läuft von $-\frac{\pi}{2}$ bis $\frac{\pi}{2}$, symmetrisch um 0. Das „$+\,b$“ hebt diese Mitte an: $b$ liegt **genau zwischen** den beiden Asymptoten, auf der Höhe des Wendepunkts.`,
+      short: r`$b$ liegt in der Mitte zwischen den Asymptoten.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-pi',
+    name: 'Abstand der Asymptoten nicht durch $\\pi$ geteilt',
+    wrongFormula: r`\text{Abstand } 2\pi \;\Rightarrow\; r = 2\pi`,
+    why: {
+      detailed: r`$\arctan x$ überstreicht selbst schon die Höhe $\pi$. Der Faktor $r$ streckt sie auf $\lvert r\rvert \pi$. Den Faktor bekommst du also, indem du den Abstand der Asymptoten **durch $\pi$ teilst**.`,
+      short: r`$\lvert r\rvert = \frac{\text{Abstand}}{\pi}$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-half',
+    name: 'Durch $\\frac{\\pi}{2}$ statt durch $\\pi$ geteilt',
+    wrongFormula: r`\text{Abstand } \pi \;\Rightarrow\; r = \frac{\pi}{\frac{\pi}{2}}`,
+    why: {
+      detailed: r`$\arctan x$ geht von $-\frac{\pi}{2}$ bis $+\frac{\pi}{2}$: Zwischen den Asymptoten liegt also die Höhe $\pi$, nicht $\frac{\pi}{2}$. $\frac{\pi}{2}$ ist nur der Abstand von der Mitte bis zu **einer** Asymptote.`,
+      short: r`Zwischen den Asymptoten von $\arctan x$ liegt $\pi$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-sign',
+    name: 'Vorzeichen von $r$ übersehen',
+    wrongFormula: r`\text{fallender Graph} \;\Rightarrow\; r > 0`,
+    why: {
+      detailed: r`$\arctan$ ist streng **steigend**. Fällt der Graph, muss ein **negativer** Faktor $r$ ihn an der waagrechten Achse gespiegelt haben; steigt er, ist $r$ positiv. Schau also nach, ob die Kurve von links unten nach rechts oben läuft.`,
+      short: r`Fallender Graph: $r < 0$; steigender: $r > 0$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-shift-sign',
+    name: 'Verschiebung $a$ mit falschem Vorzeichen',
+    wrongFormula: r`\text{Wendepunkt bei } x = 2 \;\Rightarrow\; \arctan(x + 2)`,
+    why: {
+      detailed: r`In $\arctan(x - a)$ ist das Argument 0 bei $x = a$: Dort liegt der Wendepunkt. Ein Wendepunkt bei $x = 2$ gehört also zu $\arctan(x - 2)$, ein Minus in der Klammer verschiebt nach **rechts**.`,
+      short: r`$\arctan(x - a)$: Wendepunkt bei $x = a$.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-swap',
+    name: '$x$- und $y$-Wert des Wendepunkts vertauscht',
+    wrongFormula: r`\text{Wendepunkt } \left(2 \mid \tfrac{\pi}{4}\right) \;\Rightarrow\; a = \frac{\pi}{4}`,
+    why: {
+      detailed: r`Der Wendepunkt liegt bei $(a \mid b)$: $a$ ist die Verschiebung nach rechts (auf der $x$-Achse), $b$ die Verschiebung nach oben (auf der $y$-Achse).`,
+      short: r`Wendepunkt $(a \mid b)$: $a$ auf der $x$-Achse.`,
+    },
+  },
+  {
+    id: 'fkt-gr-at-none',
+    name: 'Verschiebung nach rechts oder links übersehen',
+    wrongFormula: r`\text{Wendepunkt bei } x = 2 \;\Rightarrow\; a = 0`,
+    why: {
+      detailed: r`$\arctan x$ hat seinen Wendepunkt bei $x = 0$. Liegt er im Bild woanders, ist der Graph nach rechts oder links verschoben: $a$ ist die $x$-Koordinate des Wendepunkts (in der Mitte zwischen den Asymptoten).`,
+      short: r`$a$ ist die $x$-Koordinate des Wendepunkts.`,
+    },
+  },
 ]
 
 // Fehler am Rand des Definitionsbereichs: kommen bisher nur in der Klausuraufgabe vor (analysis/edges.ts), nicht in den
@@ -619,6 +864,10 @@ export const DOMAIN_ERROR_IDS: ReadonlySet<string> = new Set([
   'fkt-ugl-root-solve',
   'fkt-range-shift',
 ])
+
+// Fehler beim Ablesen eines Graphen (M13 Schritt 5b-1): kommen nur im Baustein „Graph ablesen“ vor (waveTasks.ts); Tests in
+// waveTasks.test.ts
+export const GRAPH_ERROR_IDS: ReadonlySet<string> = new Set(FUNCTION_ERROR_RULES.filter((r) => r.id.startsWith('fkt-gr-')).map((r) => r.id))
 
 export function functionErrorRule(id: string): FunctionErrorRule {
   const found = FUNCTION_ERROR_RULES.find((e) => e.id === id)

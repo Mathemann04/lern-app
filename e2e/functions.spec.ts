@@ -185,3 +185,75 @@ test('Definitionsbereich: im freien Modus geführt, Lernkarte mit Zahlengerade',
   await expectCleanPage(page, 'Lernkarte Bedingungen')
   expect(errors).toEqual([])
 })
+
+// M13 Schritt 5b-1: Baustein „Graph ablesen“
+test('Graph ablesen: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführt, Graph als Aufgabe und mit Maßen beim Ergebnis', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/funktionen')
+  await expect(page.getByRole('checkbox', { name: 'Graph ablesen', exact: true })).toBeChecked()
+  // Schwingung mit π (Stufe 1, 4, 5), ganzzahlige x-Achse (Stufe 2), Arkustangens (Stufe 3, 5)
+  for (const [level, seed] of [
+    [1, 3],
+    [2, 3],
+    [3, 5],
+    [4, 1],
+    [5, 5],
+    [5, 3],
+  ]) {
+    await page.goto(`./#/ueben/funktionen/ablesen.${level}-${seed}`)
+    // der Graph ist die Aufgabe: Zahlen an den Achsen als Formeln
+    const graph = page.getByTestId('function-graph').first()
+    await expect(graph).toBeVisible()
+    await expect(graph.locator('[data-tick] .katex').first()).toBeVisible()
+    await solveWholeTask(page)
+    await expect(page.getByTestId('result').locator('.katex').first()).toBeVisible()
+    // beim Ergebnis derselbe Graph mit den abgelesenen Maßen
+    await expect(page.getByTestId('function-graph')).toHaveCount(2)
+    await expectCleanPage(page, `Graph ablesen Stufe ${level}-${seed}`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Graph ablesen frei: Werte in Kästchen, „Ruhelage auf der x-Achse“ erkannt, dann richtig', async ({ page }) => {
+  const errors = collectErrors(page)
+  // ablesen.1-3: f(x) = \frac{1}{2}\cos\left(x + \frac{\pi}{2}\right) - 1, gefragt b = -1 und A = \frac{1}{2}
+  await page.goto('./#/frei/funktionen/ablesen.1-3')
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  const box = (n: number) => page.locator(`math-field[aria-label="Dein Ergebnis von Teil ${n}"]`)
+  async function typeInto(n: number, text: string) {
+    const field = box(n)
+    await expect(async () => {
+      await field.focus()
+      await expect(field).toBeFocused({ timeout: 500 })
+    }).toPass()
+    await page.keyboard.press('Control+A')
+    await page.keyboard.press('Backspace')
+    await page.keyboard.type(text)
+  }
+  await typeInto(1, '0')
+  await typeInto(2, '1/2')
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.getByText(/Ruhelage bzw\. Mitte auf der/).first()).toBeVisible()
+  await typeInto(1, '-1')
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('function-graph')).toHaveCount(2)
+  await expectCleanPage(page, 'Graph ablesen frei')
+  expect(errors).toEqual([])
+})
+
+test('Graph ablesen: Lernkarten mit Graph und Rechenweg', async ({ page }) => {
+  const errors = collectErrors(page)
+  for (const [id, title] of [
+    ['fkt-schwingung', 'Schwingung ablesen: Ruhelage, Amplitude, Periode'],
+    ['fkt-phase', 'Laufzeitdifferenz und Phasenwinkel'],
+    ['fkt-arctan', 'Arkustangens-Graph ablesen'],
+  ]) {
+    await page.goto(`./#/karten/funktionen/${id}`)
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await expect(page.getByTestId('function-graph').first()).toBeVisible()
+    await expectCleanPage(page, `Lernkarte ${id}`)
+  }
+  expect(errors).toEqual([])
+})

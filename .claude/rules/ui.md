@@ -245,3 +245,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   nicht `toBeVisible`, weil ihre Box keine Höhe hat), `data-line="diagonal"`). „Spiegeln“ 2,4 s, Punkt (x, y) → (x + t(y − x),
   y + t(x − y)); $f$ `--vec-a`, $f^{-1}$ `--vec-r`, $D_f$ `--vec-c`, $W_f$ `--vec-b`; Namen der Balken über der x-Achse bzw. rechts
   der y-Achse (die Zahlen stehen gegenüber). Ohne `inverse` nur Graph und Balken, ohne Knöpfe.
+- Seit M13 Schritt 5b-1 (Graph ablesen) kann `FunctionGraph` feste Gitterlinien zeigen (`GraphFigure.ticks`: Lage und Zahl als
+  KaTeX, `data-tick`, Brüche 16 px, sonst 13 px, unter der x-Achse bzw. links der y-Achse) und Namen an einer festen Stelle
+  (`GraphLine.labelAt`). `task.graph` steht unter der Aufgabe (geführt in `TaskHeader`, frei unter `TaskIntro`); der freie Modus
+  zeigt `resultGraph` nach „Richtig!“ und am Ende des Lösungswegs.

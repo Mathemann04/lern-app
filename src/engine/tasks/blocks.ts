@@ -151,19 +151,20 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   5: ['kuerzen', 'hospital', 'umformen', 'einseitig'],
 }
 
-// Funktionen (M13 Schritt 5a-1): „Umkehrfunktion“, seit Schritt 5a-3 „Definitionsbereich und Wertemenge“; „Graph ablesen“
-// folgt
+// Funktionen (M13 Schritt 5a-1): „Umkehrfunktion“, seit Schritt 5a-3 „Definitionsbereich und Wertemenge“, seit Schritt 5b-1
+// „Graph ablesen“
 export const FUNCTION_BLOCKS: readonly Block[] = [
   { id: 'umkehr', title: 'Umkehrfunktion', note: 'umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen, mit e, ln, Wurzeln und Brüchen', group: 'fkt-bausteine' },
   { id: 'bereiche', title: 'Definitionsbereich und Wertemenge', note: 'Bedingungen aufschreiben, Ungleichungen lösen (auch quadratisch und mit Brüchen), schneiden; Wertemenge über die Ränder und über die Umkehrfunktion', group: 'fkt-bausteine' },
+  { id: 'ablesen', title: 'Graph ablesen', note: 'Schwingungen: Ruhelage, Amplitude, Periode, Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel, Sinus- und Kosinusform; Arkustangens mit Asymptoten', group: 'fkt-bausteine' },
 ]
 
 export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umkehr', 'bereiche'],
-  2: ['umkehr', 'bereiche'],
-  3: ['umkehr', 'bereiche'],
-  4: ['umkehr', 'bereiche'],
-  5: ['umkehr', 'bereiche'],
+  1: ['umkehr', 'bereiche', 'ablesen'],
+  2: ['umkehr', 'bereiche', 'ablesen'],
+  3: ['umkehr', 'bereiche', 'ablesen'],
+  4: ['umkehr', 'bereiche', 'ablesen'],
+  5: ['umkehr', 'bereiche', 'ablesen'],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -362,4 +363,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,
+  // M13 Schritt 5b-1: Graph ablesen („ablesen.3-4711“)
+  ablesen: 71,
 }

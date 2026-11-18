@@ -135,6 +135,7 @@ function TaskHeader({ course, mix, review, task, stepIndex }: { course: string; 
     <section className="space-y-3">
       <TaskIntro course={course} mix={mix} review={review} taskRef={task.ref} functionLatex={task.functionLatex} instruction={task.instruction} note={task.note} />
       {task.statics && <StaticsFigure figure={task.statics} />}
+      {task.graph && <FunctionGraph graph={task.graph} />}
       {established.length > 0 && (
         <div className="space-y-2 rounded-xl bg-zinc-50 px-4 py-3" aria-label="Bisher">
           <p className="text-sm text-zinc-500">Bisher</p>

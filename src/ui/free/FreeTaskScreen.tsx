@@ -15,6 +15,8 @@ import { TangentGraph } from '../draw/TangentGraph.tsx'
 import type { TangentInput } from '../../engine/analysis/tangent.ts'
 import type { MirrorInput } from '../../engine/analysis/mirror.ts'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
+import type { GraphFigure } from '../../engine/analysis/graph.ts'
+import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { ArrowPalette } from '../draw/ArrowPalette.tsx'
@@ -139,6 +141,8 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
         ) : (
           plan.statics && <StaticsFigure figure={plan.statics} />
         )}
+        {/* Graph ablesen (M13 Schritt 5b-1): Der Graph ist die Aufgabe */}
+        {plan.graph && <FunctionGraph graph={plan.graph} />}
       </section>
 
       {/* Bild zur Aufgabe (Vektoren): das des ersten Schritts, es zeigt nur Gegebenes */}
@@ -248,6 +252,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             resultStatics={plan.resultStatics}
             tangent={plan.resultTangent}
             mirror={plan.resultMirror}
+            graph={plan.resultGraph}
             detail={detail}
             mode={mode}
           />
@@ -333,6 +338,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultDrawing={plan.resultDrawing}
           resultStatics={plan.resultStatics}
           resultMirror={plan.resultMirror}
+          resultGraph={plan.resultGraph}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
         />
@@ -353,11 +359,13 @@ type FeedbackProps = {
   tangent?: TangentInput
   // Bild „Spiegeln“ (Umkehrfunktion, M13 Schritt 5a-4), wenn die Antwort stimmt
   mirror?: MirrorInput
+  // Graph mit den abgelesenen Maßen (Graph ablesen, M13 Schritt 5b-1), wenn die Antwort stimmt
+  graph?: GraphFigure
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, graph, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -378,6 +386,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {mirror && <MirrorGraph input={mirror} />}
+          {graph && <FunctionGraph graph={graph} />}
         </>
       )}
       {verdict.error && (
@@ -463,6 +472,7 @@ function SolutionPath({
   resultDrawing,
   resultStatics,
   resultMirror,
+  resultGraph,
   mode,
   onNext,
 }: {
@@ -474,6 +484,7 @@ function SolutionPath({
   resultDrawing?: VectorDrawing
   resultStatics?: StaticsFigureData
   resultMirror?: MirrorInput
+  resultGraph?: GraphFigure
   mode: ExplanationMode
   onNext: () => void
 }) {
@@ -514,6 +525,7 @@ function SolutionPath({
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {resultMirror && <MirrorGraph input={resultMirror} />}
+          {resultGraph && <FunctionGraph graph={resultGraph} />}
         </div>
       ) : (
         <button

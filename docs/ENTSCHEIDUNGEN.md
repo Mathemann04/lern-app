@@ -2201,3 +2201,22 @@ Neue Entscheidungen unten anfügen.
     letzten Kommazahl davor und dann senkrecht weiter bis zum Grenzwert bzw. über den Bildrand (vorher endete $\ln$ mitten im Bild,
     $\frac{1}{\ln}$ vor dem leeren Punkt); dieser letzte Strich liegt weniger als eine Kommazahl-Stelle neben der Kurve. Bei der
     Wertemenge zählt für die Höhe auch die Mitte jedes Stücks. Name $f$ nicht mehr auf $P$, einem Ende oder einer Asymptote.
+- 18.11.2026: M13 Schritt 5b-1 (Baustein „Graph ablesen“, Spur A). Entscheidungen:
+  - **Schritt 5b geteilt** wie 5a: 5b-1 Baustein mit fünf Stufen, 5b-2 Klausuraufgabe, 5b-3 Bild „Kurve aufbauen“. Die
+    Klausuraufgabe baut auf den Schritten des Bausteins auf; das Bild zum Abspielen ist eigene Zeichenarbeit.
+  - **Eindeutige Antworten:** $A > 0$, $\omega > 0$ und $-\pi < \varphi \le \pi$ stehen unter der Formel; die Laufzeitdifferenz
+    kommt vom Hochpunkt (Kosinus) bzw. steigenden Durchgang durch die Ruhelage (Sinus) mit $-\frac{T}{2} \le x_0 < \frac{T}{2}$. Im
+    freien Modus zählt aber jeder gleichwertige Wert ($\varphi + 2\pi$, $\frac{\varphi}{\omega} + T$).
+  - **Gitter aus der Periode:** Ein Kästchen ist $\frac{T}{k}$ breit ($k$ = 4, 6, 8 oder 12) und $\varphi$ ein Vielfaches von
+    $\frac{2\pi}{k}$, so liegen alle Punkte zum Ablesen auf Gitterlinien; der Satz unter dem Bild nennt die Breite eines
+    Kästchens, weil nicht jede Linie eine Zahl trägt. Zahlen an den Achsen mit $\pi$ als kleine Brüche in KaTeX.
+  - **Auch ganzzahlige $x$-Achse** (etwa jede vierte Aufgabe ab Stufe 2, $\omega = \frac{\pi}{4}$, $T = 8$): Die Klausur nimmt immer
+    Vielfache von $\pi$, aber so unterscheiden sich die Aufgaben nicht nur in den Zahlen, und es übt die Rechnung
+    $\omega = \frac{2\pi}{T}$ mit $\pi$ im Ergebnis.
+  - **Arkustangens** mit $b = \frac{m\pi}{4}$ und halben oder ganzen $r$: So liegen Asymptoten und Mitte auf einem Gitter in
+    Vielfachen von $\frac{\pi}{4}$. Ab Stufe 3, weil er in der Klausur seltener kommt. $r \cdot 2^{ax} + b$ (einmal in 16
+    Klausuren) kommt erst mit der Klausuraufgabe.
+  - **Freier Modus mit Kästchen** für die gefragten Werte (wie die Klausur fragt), nicht die ganze Funktion zum Eintippen;
+    Folgefehler zählen nicht doppelt.
+  - **Neuer typischer Fehler „Amplitude negativ angegeben“:** Ohne ihn hatte die Frage nach der Amplitude bei Ruhelage 0 zu
+    wenige falsche Antworten, und die Falle der Klausur „Ruhelage 0“ kam nie vor (beim Testen bemerkt).
