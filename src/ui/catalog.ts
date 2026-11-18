@@ -581,14 +581,14 @@ const functionLevels: LevelPreview[] = [
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern; ganze Schwingung ablesen wie in der Klausur',
+    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern; ganze Schwingung und Exponentialfunktion mit Basis 2 ablesen wie in der Klausur',
     examples: [String.raw`f(x) = \frac{4}{2 + e^{-x}}`, String.raw`f(x) = \frac{2}{\ln(x + 1)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander; Sinus- und Kosinusform ineinander, Arkustangens mit Vorzeichen',
+    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander; Sinus- und Kosinusform ineinander, Arkustangens mit Vorzeichen, Exponentialfunktion in die e-Funktion umrechnen',
     examples: [String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`, String.raw`f(x) = \ln\left(\frac{x + 1}{x - 2}\right)`],
   },
 ]
@@ -1239,7 +1239,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: FUNCTIONS,
             title: 'Funktionen',
-            description: 'Umkehrfunktionen Schritt für Schritt, Definitionsbereich und Wertemenge: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern; Schwingungen und Arkustangens am Graphen ablesen',
+            description: 'Umkehrfunktionen Schritt für Schritt, Definitionsbereich und Wertemenge: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern; Schwingungen, Arkustangens und Exponentialfunktionen am Graphen ablesen',
             icon: 'inverse',
             tone: 'pink',
             cards: 'funktionen',

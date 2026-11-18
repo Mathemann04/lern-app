@@ -192,14 +192,17 @@ test('Graph ablesen: Baustein auf der Seite, Aufgaben der Stufen 1 bis 5 geführ
   const errors = collectErrors(page)
   await page.goto('./#/thema/funktionen')
   await expect(page.getByRole('checkbox', { name: 'Graph ablesen', exact: true })).toBeChecked()
-  // Schwingung mit π (Stufe 1, 4, 5), ganzzahlige x-Achse (Stufe 2), Arkustangens (Stufe 3, 5)
+  // Schwingung mit π (Stufe 1, 4, 5), ganzzahlige x-Achse (Stufe 2), Arkustangens (Stufe 3, 5), seit 5b-2b r · 2^{ax} + b
+  // (Stufe 4 fallend mit x-Achse in Einheiten, Stufe 5 mit e-Form)
   for (const [level, seed] of [
     [1, 3],
     [2, 3],
     [3, 5],
     [4, 1],
+    [4, 4],
     [5, 5],
     [5, 3],
+    [5, 4],
   ]) {
     await page.goto(`./#/ueben/funktionen/ablesen.${level}-${seed}`)
     // der Graph ist die Aufgabe: Zahlen an den Achsen als Formeln
@@ -243,12 +246,42 @@ test('Graph ablesen frei: Werte in Kästchen, „Ruhelage auf der x-Achse“ erk
   expect(errors).toEqual([])
 })
 
+// M13 Schritt 5b-2b: r · 2^{ax} + b frei, mit k = a · ln 2
+test('Graph ablesen frei: r · 2^{ax} + b, „Asymptote auf der x-Achse“ erkannt, k mit ln 2 eingetippt, dann richtig', async ({ page }) => {
+  const errors = collectErrors(page)
+  // ablesen.5-4: f(x) = -2^{-2x} - 3 = -e^{-2x\ln 2} - 3, gefragt b = -3, r = -1, a = -2, k = -2\ln 2
+  await page.goto('./#/frei/funktionen/ablesen.5-4')
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  const box = (n: number) => page.locator(`math-field[aria-label="Dein Ergebnis von Teil ${n}"]`)
+  async function setBox(n: number, latex: string) {
+    const field = box(n)
+    await expect(field).toBeVisible()
+    await field.evaluate((el, v) => {
+      ;(el as HTMLElement & { value: string }).value = v
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }, latex)
+  }
+  await setBox(1, '0')
+  await setBox(2, '-1')
+  await setBox(3, '-2')
+  await setBox(4, '-2\\ln 2')
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.getByText(/Asymptote auf der/).first()).toBeVisible()
+  await setBox(1, '-3')
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('function-graph')).toHaveCount(2)
+  await expectCleanPage(page, 'Graph ablesen frei, Exponentialfunktion')
+  expect(errors).toEqual([])
+})
+
 test('Graph ablesen: Lernkarten mit Graph und Rechenweg', async ({ page }) => {
   const errors = collectErrors(page)
   for (const [id, title] of [
     ['fkt-schwingung', 'Schwingung ablesen: Ruhelage, Amplitude, Periode'],
     ['fkt-phase', 'Laufzeitdifferenz und Phasenwinkel'],
     ['fkt-arctan', 'Arkustangens-Graph ablesen'],
+    ['fkt-exp-graph', 'Exponentialfunktion ablesen und umrechnen'],
   ]) {
     await page.goto(`./#/karten/funktionen/${id}`)
     await expect(page.getByRole('heading', { name: title })).toBeVisible()

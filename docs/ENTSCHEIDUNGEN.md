@@ -2254,3 +2254,20 @@ Neue Entscheidungen unten anfügen.
     geteilt statt malgenommen).
   - **Graph auf dem Aufgabenblatt** als neues Feld `graph` der Klausuraufgabe (allgemein, auch für spätere Aufgaben wie
     Tangenten oder Kurvendiskussion); nach der Abgabe dasselbe Bild mit den Maßen wie beim Ergebnis in der Tätigkeit.
+- 18.11.2026: M13 Schritt 5b-2b ($r \cdot 2^{ax} + b$ ablesen, Spur A). Entscheidungen:
+  - **Ablesen über den Abstand zur Asymptote:** $b$ an der Asymptote, $r = f(0) - b$, $a = \frac{1}{x_1}$ an der Stelle $x_1$, an der
+    der Abstand doppelt so groß ist wie bei $x = 0$ (bei fallenden Graphen links von 0, mit dem Satz, dass er sich nach rechts
+    halbiert). Diese Stelle und $(0 \mid r + b)$ liegen immer auf dem Gitter; $\lvert a\rvert$ nur $1, 2, \frac{1}{2}, \frac{1}{3}$.
+  - **$b \ne 0$:** Die Asymptote liegt nie auf der $x$-Achse; so ist „$b = 0$“ (wie bei $2^{x}$) immer eine Falle.
+  - **Anteile:** Stufe 3 unverändert; Stufe 4 und 5 Arkustangens 25 % (vorher 30 %), Exponentialfunktion 20 %, Rest Schwingungen.
+    Klausuraufgabe: einmal unter neun Arten (in den Altklausuren einmal unter 13), damit sie beim Üben vorkommt.
+  - **Werte mit $\ln 2$:** `PV` bekommt eine Potenz von $\ln 2$ (−1, 0, 1) wie die von $\pi$; so rechnen Folgefehler und falsche
+    Antworten ($\frac{a}{\ln 2}$, $\frac{\ln 2}{a}$) exakt. $kx$ steht als $x\ln 2$ bzw. $\frac{\ln 2}{3}x$ da, nie als `\ln 2 x` (hieße $\ln(2x)$).
+  - **Klausur: 5 Punkte** (a) $b$, $r$, $a$ je 1; b) $k$ 1, Gleichung 1). Die Gleichung noch mit der Basis 2 ist die richtige Kurve,
+    aber nicht umgeschrieben: „nicht fertig“, halbe Punkte.
+  - **Neuer typischer Fehler „Faktor pro Einheit statt $a$“** ($2^{a}$ statt $a$): Ohne ihn hätte die Frage nach $a$ bei $\lvert a\rvert = 1$
+    zu wenige falsche Antworten ($\frac{1}{a} = a$). „$f$ verdoppelt statt des Abstands“ kommt nur, wo die Stelle auf dem Gitter liegt.
+  - **Nach der unabhängigen Prüfung** (6000 Aufgaben, 6000 im freien Modus, 460 Klausuraufgaben; Mathematik ohne Befund): Die
+    Gleichung mit der Basis 2 gibt jetzt halbe Punkte (vorher 0), „Faktor pro Einheit“ verrät das Ergebnis nicht mehr, die Texte
+    zu „$\ln 2$ vergessen“ und „$\ln 2$ durch $a$ geteilt“ gelten auch für fallende Graphen, eigene Werte mit $\ln 2$ bleiben in der
+    Gleichung erhalten, und unter dem Bild steht „die Strecke von $x = 0$ bis $x = \frac{1}{a}$“.

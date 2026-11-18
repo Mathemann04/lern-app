@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 und 5b-2a fertig (15.
-bis 18.11.2026), als Nächstes Schritt 5b-2b ($r \cdot 2^{ax} + b$ ablesen).
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1, 5b-2a und 5b-2b fertig
+(15. bis 18.11.2026), als Nächstes Schritt 5b-3 (Bild „Kurve aufbauen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -343,7 +343,8 @@ Pull Request.
          **Fertig** (18.11.2026), Einzelheiten unten unter „Klausuraufgabe Graph ablesen: so gebaut“.
        - **5b-2b:** $r \cdot 2^{ax} + b$ ablesen (waagrechte Asymptote, Wert bei $x = 0$, Verdopplung bzw. Halbierung am Gitter)
          und als $c\,e^{kx} + d$ schreiben ($k = a\ln 2$), als neue Art im Baustein „Graph ablesen“ (Stufe 4 und 5, geführt und
-         frei, typische Fehler, Lernkarte) und in der Klausuraufgabe.
+         frei, typische Fehler, Lernkarte) und in der Klausuraufgabe. **Fertig** (18.11.2026), Einzelheiten unten unter
+         „Exponentialfunktion ablesen: so gebaut“.
      - **5b-3:** Bild „Kurve aufbauen“ („Abspielen“ baut die Kurve aus $\cos x$ auf: strecken, stauchen, verschieben, heben;
        „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben).
    - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
@@ -780,6 +781,39 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Folgefehlern; behoben wurden: Nach einem Fehler konnte eine falsche Antwort gleichwertig zur erwarteten sein (gewählt keine
   Punkte, eingetippt volle; jetzt fällt sie weg und die erwartete steht an ihrer Stelle), und ein weitergerechneter Phasenwinkel
   ohne $\pi$ stand nicht in $]-\pi, \pi]$ (jetzt z. B. $\varphi = \frac{16}{\pi} - 2\pi$).
+
+## Exponentialfunktion ablesen: so gebaut (Schritt 5b-2b)
+
+- **Neue Art** `exp` im Baustein „Graph ablesen“ (`analysis/waveTasks.ts`, `buildExp`): $f(x) = r \cdot 2^{ax} + b$ mit
+  $\lvert a\rvert \in \{1, 2, \frac{1}{2}, \frac{1}{3}\}$ (wachsend oder fallend je zur Hälfte), $\lvert r\rvert \in \{1, 2, 3, \frac{1}{2},
+  \frac{3}{2}\}$ (negativ: Stufe 4 in einem Viertel, Stufe 5 in der Hälfte), $b \ne 0$ ganz oder halb (die Asymptote liegt nie auf
+  der $x$-Achse, damit die Falle „$b = 0$“ immer eine ist). Stufe 3 bleibt unverändert; Stufe 4 und 5: Arkustangens 25 %,
+  Exponentialfunktion 20 %, sonst Schwingungen.
+- **Bild:** Kästchen auf der $x$-Achse so breit, dass $x = \frac{1}{a}$ auf dem Gitter liegt ($\frac{1}{2}$ bei $\lvert a\rvert = 2$, sonst 1), auf
+  der flachen Seite gut vier Abstände $\frac{1}{a}$, auf der steilen gut zwei; Höhe bis zum dreifachen Abstand $r$, $y$-Gitter 1 oder
+  $\frac{1}{2}$, Asymptote gestrichelt. Beim Ergebnis: Asymptote mit $b$, orange $r$ bei $x = 0$ und $2r$ bei $x = \frac{1}{a}$, violett die
+  Strecke $\frac{1}{a}$, beide Ablesepunkte rot.
+- **Schritte:** `asymptote` ($b$; falsch: 0, $f(0)$, $r$), `startwert` ($r = f(0) - b$; falsch: $f(0)$, $-r$, $b$), `verdopplung`
+  ($a = \frac{1}{x_1}$, wo der Abstand zur Asymptote doppelt so groß ist wie bei 0; falsch: $-a$, $\frac{1}{a}$, $2^{a}$ bei ganzem $a$,
+  „$f$ verdoppelt“ statt des Abstands, wenn das auf dem Gitter liegt), Stufe 5 `exponent` ($k = a \ln 2$; falsch: $a$, $\frac{a}{\ln 2}$,
+  $\frac{\ln 2}{a}$) und `eform` (Gleichung $c\,e^{kx} + d$ wählen). Werte mit $\ln 2$: `PV` hat seit diesem Schritt eine Potenz von
+  $\ln 2$ (−1, 0, 1); $kx$ wird als $x\ln 2$ bzw. $\frac{\ln 2}{3}x$ geschrieben (nie `\ln 2 x`, das hieße $\ln(2x)$).
+- **Frei:** Kästchen $b$, $r$, $a$ (Stufe 5 auch $k$), Folgefehler $r$ zur eigenen Asymptote und $k$ zum eigenen $a$.
+- **Typische Fehler** (12, `fkt-gr-ex-…`, zusammen 39 in `GRAPH_ERROR_IDS`), Lernkarte `fkt-exp-graph` „Exponentialfunktion ablesen
+  und umrechnen“ mit zwei Beispielen.
+- **Klausuraufgabe 2** (`mathExam/graphReading.ts`): Art `exp` einmal unter neun (in den Altklausuren einmal unter 13); a) $b$, $r$, $a$
+  (je 1 Punkt, $r$ mit Folgefehler zur eigenen Asymptote), b) $k$ (1, Folgefehler zum eigenen $a$) und die Gleichung in e-Form (1,
+  `final`, aus den eigenen Werten). Eintippen: jede Schreibweise derselben Kurve, aber noch mit der Basis 2 nur „nicht fertig“
+  (`checkExpFunction`, halbe Punkte).
+- **Tests:** `analysis/waveTasks.test.ts` (Gegenprobe an der Kurve: $b$ als Grenzwert auf der flachen Seite, $r = f(0) - b$, der Abstand
+  verdoppelt sich bei $\frac{1}{a}$ und vervierfacht sich bei $\frac{2}{a}$, $e^{kx}$ gleich $2^{ax}$, falsche Antworten passen nicht; Gitter,
+  Ergebnis-Bild, Folgefehler, Schreibweisen mit $\ln 2$), `mathExam/graphReading.test.ts` (Gegenprobe an den gezeichneten Punkten in
+  beiden Formen, Folgefehler gewählt und eingetippt, Basis 2 nicht fertig), Browser-Tests in `e2e/functions.spec.ts` und
+  `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 6000 Aufgaben der Tätigkeit, 6000 im freien Modus und 460
+  Klausuraufgaben mit allen Wahlen nach (Werte, falsche Antworten, Gitter, Bilder, Erklärungen und Folgefehler ohne Befund);
+  behoben wurden: Die Gleichung mit der Basis 2 gab in der Klausur 0 statt halbe Punkte, der Text zu „Faktor pro Einheit“
+  nannte bei $\lvert a\rvert = 1$ das Ergebnis, zwei Fehlertexte galten nur für wachsende Graphen, eigene Werte mit $\ln 2$ als
+  Faktor oder Summand gingen in der Gleichung verloren, und der Satz unter dem Bild nannte bei $a < 0$ eine negative Strecke.
 
 ## Bekannte Risiken
 

@@ -154,3 +154,6 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Kästchen `term` „Deine Funktionsgleichung“, Tastatur `derivative` mit Konstanten, `checkWaveFunction`); Rechnungen, die aus π^−1…π^1
   hinausführen, fallen über `attempt` auf „ohne Folgefehler“ zurück. Form `abl2|Art|<Form der Tätigkeit>`. Tests in
   `graphReading.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`): Gegenprobe an den gezeichneten Punkten des Graphen.
+  Seit 5b-2b Art `exp` (einmal unter neun): `expParts` mit `a-asymptote`, `a-startwert` (`startFollow`), `a-verdopplung`,
+  `b-exponent` (`exponentFollow`), `b-funktion` (`expFunctionItem`, `final`, Kästchen `term`, `checkExpFunction`: Basis 2 nicht fertig),
+  5 Punkte; `pvOf` erkennt auch Vielfache von ln 2 und 1/ln 2.

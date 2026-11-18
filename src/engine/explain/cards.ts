@@ -141,8 +141,8 @@ export type FunctionCardExample = {
   readonly fkt:
     | { readonly family: InverseFamily; readonly level: Level; readonly seed: number }
     | { readonly family: 'bereiche'; readonly kind: 'definition' | 'wertemenge'; readonly level: Level; readonly seed: number }
-    // seit Schritt 5b-1: Graph ablesen (Art der Kurve)
-    | { readonly family: 'ablesen'; readonly kind: 'cos' | 'sin' | 'arctan'; readonly level: Level; readonly seed: number }
+    // seit Schritt 5b-1: Graph ablesen (Art der Kurve; exp seit 5b-2b)
+    | { readonly family: 'ablesen'; readonly kind: 'cos' | 'sin' | 'arctan' | 'exp'; readonly level: Level; readonly seed: number }
 }
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg

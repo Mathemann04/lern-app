@@ -22,7 +22,7 @@ const examTask = (seed: number) => mathExamTask(GRAPH_EXAM_TASK, seed)!
 const kindOf = (task: ExamTask) => task.form!.split('|')[1]
 const truthAnswers = (task: ExamTask): Record<string, string> => Object.fromEntries([...truthOf(task)].map(([id, t]) => [id, t.option.id]))
 const slug = (id: string) => id.slice(2)
-const num = (v: PV) => ratToNumber(v.q) * Math.pow(Math.PI, v.pi)
+const num = (v: PV) => ratToNumber(v.q) * Math.pow(Math.PI, v.pi) * Math.pow(Math.LN2, v.ln ?? 0)
 const valueOf = (o: ExamOption): number => num((o.value as { wave: PV }).wave)
 // rechte Seite einer Antwort wie „$T = \frac{2\pi}{3}$“ bzw. „$f(x) = …$“
 const rhsOf = (content: string) => /^\$[^=]+ = (.+)\$$/.exec(content.trim())![1]
@@ -45,9 +45,12 @@ function oscAt(kind: string, v: Values, x: number) {
 }
 function fits(task: ExamTask, v: Values): boolean {
   const kind = kindOf(task)
+  const near = (f: number, y: number) => Math.abs(f - y) <= 1e-6 * Math.max(1, Math.abs(y))
   return pointsOf(task).every(([x, y]) => {
+    // r · 2^{ax} + b: beide Formen, mit 2^{ax} und mit e^{kx}
+    if (kind === 'exp') return near(v.r * Math.pow(2, v.a * x) + v.b, y) && near(v.r * Math.exp(v.k * x) + v.b, y)
     const f = kind === 'arctan' ? v.r * Math.atan(x - v.a) + v.b : oscAt(kind === 'cos' ? 'cos' : 'sin', v, x)
-    return Math.abs(f - y) <= 1e-6 * Math.max(1, Math.abs(y))
+    return near(f, y)
   })
 }
 
@@ -55,18 +58,19 @@ function fits(task: ExamTask, v: Values): boolean {
 function valuesFrom(task: ExamTask, pick: (id: string) => number): Values {
   const id = (s: string) => itemsOf(task).find((it) => slug(it.id) === s)!.id
   if (kindOf(task) === 'arctan') return { r: pick(id('faktor')), a: pick(id('verschiebung')), b: pick(id('mitte')) }
+  if (kindOf(task) === 'exp') return { r: pick(id('startwert')), a: pick(id('verdopplung')), b: pick(id('asymptote')), k: pick(id('exponent')) }
   return { A: pick(id('amplitude')), b: pick(id('ruhelage')), omega: pick(id('kreisfrequenz')), phi: pick(id('phase')) }
 }
 
 describe('Klausuraufgabe Graph ablesen', () => {
   it('Punkte wie in der Klausur (3 bis 5), Teile je Art, Fragen vollständig und lesbar, alles richtig gibt alle Punkte', () => {
-    const POINTS: Record<string, number> = { cos: 4, sinFree: 5, arctan: 3 }
+    const POINTS: Record<string, number> = { cos: 4, sinFree: 5, arctan: 3, exp: 5 }
     for (const seed of SEEDS) {
       const task = examTask(seed)
       const kind = kindOf(task)
       expect(totalPoints(task), task.form).toBe(POINTS[kind])
       for (const part of task.parts) expect(part.items.reduce((s, it) => s + it.points, 0), `${task.form} ${part.id}`).toBe(part.points)
-      expect(task.parts.map((p) => p.id).join(''), task.form).toBe(kind === 'arctan' ? 'a' : 'abc')
+      expect(task.parts.map((p) => p.id).join(''), task.form).toBe(kind === 'arctan' ? 'a' : kind === 'exp' ? 'ab' : 'abc')
       expectRenderable(task.intro, task.form!)
       expectRenderable(task.note, task.form!)
       if (task.givenLatex) expect(latexProblem(task.givenLatex, { checkUgly: false }), task.givenLatex).toBeNull()
@@ -104,7 +108,7 @@ describe('Klausuraufgabe Graph ablesen', () => {
       const right = (id: string) => valueOf(truth.get(id)!.option)
       const v = valuesFrom(task, right)
       expect(fits(task, v), task.form).toBe(true)
-      if (kind !== 'arctan') {
+      if (kind === 'cos' || kind === 'sinFree') {
         expect(v.A, task.form).toBeGreaterThan(0)
         expect(v.omega, task.form).toBeGreaterThan(0)
         expect(v.phi > -Math.PI && v.phi <= Math.PI + 1e-12, task.form).toBe(true)
@@ -130,8 +134,8 @@ describe('Klausuraufgabe Graph ablesen', () => {
           expect(fits(task, valuesFrom(task, pick)), `${task.form} ${id}: ${o.content}`).toBe(false)
         }
       }
-      // Funktionsgleichung (Sinus ohne Form): richtig durch alle Punkte, falsch nicht
-      const fn = truth.get('c-funktion')
+      // Funktionsgleichung (Sinus ohne Form bzw. e-Form): richtig durch alle Punkte, falsch nicht
+      const fn = truth.get('c-funktion') ?? truth.get('b-funktion')
       if (fn) {
         for (const o of fn.build.options) {
           const parsed = parseLatex(rhsOf(o.content))
@@ -172,9 +176,12 @@ describe('Klausuraufgabe Graph ablesen', () => {
       const typed: Record<string, string> = {}
       for (const [id, { build, option }] of truth) {
         if (slug(id) === 'funktion') {
-          // als Kosinus geschrieben: sin u = cos(u − π/2)
+          // als Kosinus geschrieben: sin u = cos(u − π/2); e-Form mit a · ln(2) im Exponenten
           const v = valuesFrom(task, (x) => valueOf(truth.get(x)!.option))
-          typed[id] = entryAnswer([[`${v.A}\\cos\\left(${v.omega}x+${v.phi - Math.PI / 2}\\right)+${v.b}`]])
+          typed[id] =
+            kindOf(task) === 'exp'
+              ? entryAnswer([[`${v.r}e^{${v.a}\\ln(2)x}+${v.b}`]])
+              : entryAnswer([[`${v.A}\\cos\\left(${v.omega}x+${v.phi - Math.PI / 2}\\right)+${v.b}`]])
         } else typed[id] = entryAnswer([[rhsOf(option.content).replace(/\{,\}/g, '.')]])
         for (const wrong of build.options) {
           if (!wrong.errorRuleId) continue
@@ -203,7 +210,7 @@ describe('Klausuraufgabe Graph ablesen', () => {
     let checked = 0
     for (const seed of SEEDS) {
       const task = examTask(seed)
-      if (kindOf(task) === 'arctan') continue
+      if (kindOf(task) === 'arctan' || kindOf(task) === 'exp') continue
       const truth = truthOf(task)
       const wrongT = truth.get('b-periode')!.build.options.find((o) => o.errorRuleId)!
       const wrongShift = truth.get('c-laufzeit')!.build.options.find((o) => o.errorRuleId)!
@@ -252,7 +259,7 @@ describe('Klausuraufgabe Graph ablesen', () => {
       const task = examTask(seed)
       if (kindOf(task) === 'arctan') continue
       const truth = truthOf(task)
-      const T = valueOf(truth.get('b-periode')!.option)
+      const T = kindOf(task) === 'exp' ? 1 : valueOf(truth.get('b-periode')!.option)
       const items = itemsOf(task)
       for (const [k, earlier] of items.entries()) {
         for (const wrong of truth.get(earlier.id)!.build.options.filter((o) => o.errorRuleId)) {
@@ -297,6 +304,54 @@ describe('Klausuraufgabe Graph ablesen', () => {
     expect(pvOf(-1.5)).toEqual({ q: { n: -3n, d: 2n }, pi: 0 })
     expect(pvOf(3 / (2 * Math.PI))).toEqual({ q: { n: 3n, d: 2n }, pi: -1 })
     expect(pvOf(1.2345678)).toBeNull()
+    // seit 5b-2b: k = a · ln 2
+    expect(pvOf(Math.LN2 / 2)).toEqual({ q: { n: 1n, d: 2n }, pi: 0, ln: 1 })
+    expect(pvOf(-1 / (3 * Math.LN2))).toEqual({ q: { n: -1n, d: 3n }, pi: 0, ln: -1 })
+  })
+
+  // M13 Schritt 5b-2b: r · 2^{ax} + b
+  it('r · 2^{ax} + b: r zur eigenen Asymptote, k zum eigenen a, die e-Form zu den eigenen Werten; eintippen nur in e-Form fertig', () => {
+    let checked = 0
+    for (let seed = 1; seed <= 300 && checked < 25; seed++) {
+      const task = examTask(seed)
+      if (kindOf(task) !== 'exp') continue
+      checked++
+      const truth = truthOf(task)
+      const right = (id: string) => valueOf(truth.get(id)!.option)
+      const b = right('a-asymptote')
+      const r = right('a-startwert')
+      const a = right('a-verdopplung')
+      // Asymptote auf der x-Achse angenommen, dann alles mit den eigenen Werten weiter
+      const zero = truth.get('a-asymptote')!.build.options.find((o) => o.errorRuleId === 'fkt-gr-ex-b-zero')!
+      let answers: Record<string, string> = { ...truthAnswers(task), 'a-asymptote': zero.id }
+      for (const id of ['a-startwert', 'b-exponent', 'b-funktion']) answers = { ...answers, [id]: examState(task, answers).find((x) => x.item.id === id)!.build!.expected }
+      let states = examState(task, answers)
+      const at = (id: string) => states.find((x) => x.item.id === id)!
+      expect(valueOf(at('a-startwert').chosen!), task.form).toBeCloseTo(r + b, 9)
+      expect(at('a-startwert').build!.explanation.detailed).toMatch(/Mit deiner Asymptote/)
+      const own = parseLatex(rhsOf(at('b-funktion').build!.expected))
+      if (!own.ok) throw new Error('nicht lesbar')
+      for (const x of [-1.3, 0.4, 2.2]) expect(evaluate(own.expr, { x }), task.form).toBeCloseTo((r + b) * Math.pow(2, a * x), 9)
+      expect(gradeExam(task, answers).points, task.form).toBe(totalPoints(task) - 1)
+      // falsches Vorzeichen von a, k dazu
+      const sign = truth.get('a-verdopplung')!.build.options.find((o) => o.errorRuleId === 'fkt-gr-ex-a-sign')!
+      answers = { ...truthAnswers(task), 'a-verdopplung': sign.id }
+      for (const id of ['b-exponent', 'b-funktion']) answers = { ...answers, [id]: examState(task, answers).find((x) => x.item.id === id)!.build!.expected }
+      states = examState(task, answers)
+      expect(valueOf(at('b-exponent').chosen!), task.form).toBeCloseTo(-a * Math.LN2, 9)
+      expect(gradeExam(task, answers).points, task.form).toBe(totalPoints(task) - 1)
+      // eingetippt: r = f(0) zur eingetippten Asymptote 0 ist Folgefehler
+      const typed = gradeExam(task, { ...truthAnswers(task), 'a-asymptote': entryAnswer([['0']]), 'a-startwert': entryAnswer([[String(r + b)]]) })
+      expect(typed.parts.flatMap((p) => p.items).find((x) => x.item.id === 'a-startwert')!.status, task.form).toBe('folgefehler')
+      // die Gleichung noch mit der Basis 2: richtige Kurve, aber nicht fertig
+      const fnEntries = truth.get('b-funktion')!.build.entries!
+      expect(fnEntries.check([[`${r}\\cdot 2^{${a}x}+${b}`]]).kind, task.form).toBe('unfinished')
+      // … und gibt halbe Punkte (Befund der Prüfung: vorher 0)
+      const base2 = gradeExam(task, { ...truthAnswers(task), 'b-funktion': entryAnswer([[`${r}\\cdot 2^{${a}x}+${b}`]]) })
+      expect(base2.points, task.form).toBe(totalPoints(task) - 0.5)
+      expect(fnEntries.check([[`${r}e^{${a}\\ln(2)x}+${b}`]]).kind, task.form).toBe('correct')
+    }
+    expect(checked).toBe(25)
   })
 
   it('keine Frage zeigt das Ergebnis einer früheren Frage desselben Teils', () => {
