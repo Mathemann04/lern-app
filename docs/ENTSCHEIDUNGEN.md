@@ -2207,3 +2207,6 @@ Neue Entscheidungen unten anfügen.
   Brüche, Ausklammern, Zerlegen …), damit man gezielt Algebra üben kann; gebaut als M13 Schritt 5c nach 5b (M6 Schritt 6
   vorgezogen). Geraden, Parabeln und Polynomfunktionen für Einsteiger (mit „Funktionsterm aus Punkten“, Interpolation)
   kommen nach den Klausuren in M9; sie sind kein Klausurstoff.
+- 18.11.2026: Neuer Meilenstein M14 (Nutzer, „sehr wichtig“, nach den Klausuren): die ganze App nach dem Schema von Chemie
+  (Gebiete, viele kleinere Themen, Unterthemen zum Ankreuzen, Mischen, Klausur-Karte) und mit genauen Fachbegriffen, damit
+  jemand mit Mathe-Studium sofort findet, was er sucht. Vorher nur die Umbenennungen aus M13 Schritt 5c.
