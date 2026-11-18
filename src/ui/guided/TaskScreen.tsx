@@ -33,6 +33,7 @@ import { NumberLine } from '../phys/NumberLine.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
+import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
@@ -1113,6 +1114,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
           {task.resultSets && <SetLines figure={task.resultSets} />}
           {task.resultTangent && <TangentGraph input={task.resultTangent} />}
+          {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {task.steps
             .filter((st) => st.estimate && estimates[st.id])

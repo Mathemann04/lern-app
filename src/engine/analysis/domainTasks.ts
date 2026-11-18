@@ -954,6 +954,7 @@ function fromRange(t: RangeTask, level: Level): Omit<DomainTask, 'ref'> {
     range: t.range,
     conditions: [],
     resultLatex: isAll(t.domain) ? `W_f = ${setLatex(t.range)}` : `D_f = ${setLatex(t.domain)},\\quad W_f = ${setLatex(t.range)}`,
+    resultMirror: { f: t.expr, domain: t.domain, range: t.range, pieces: t.pieces, features: t.features },
     ruleHint: {
       short: 'Ränder untersuchen, Monotonie nutzen.',
       detailed: 'Bestimme den Definitionsbereich. Untersuche dann, wohin $f$ an den Rändern geht und ob $f$ steigt oder fällt; daraus folgt die Wertemenge. Ein Grenzwert am Rand ist kein Funktionswert.',

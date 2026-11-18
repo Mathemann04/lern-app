@@ -239,3 +239,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Lernkarten unter dem Rechenweg; reines HTML: Zeilen mit Balken in `--vec-a`, letzte Zeile $D_f$ in `accent-600`, gefüllte und
   leere Punkte, Stellen in gleichen Abständen, `data-testid="set-lines"`, `data-row`). Mathe-Engines dürfen `hasFreeTask` setzen:
   sagt es nein, zeigt `PracticePage.tsx` die Aufgabe auch im freien Modus geführt (bisher nur Chemie und Physik).
+- Seit M13 Schritt 5a-4 das Bild „Spiegeln“ `ui/draw/MirrorGraph.tsx` (SVG 300 × 300, quadratisch; `task.resultMirror` beim Ergebnis,
+  im freien Modus nach „Richtig!“ und am Ende des Lösungswegs, auf Lernkarten unter dem Rechenweg; `data-testid="mirror-graph"`,
+  `data-mirrored`, Kurven `data-curve` f/inverse/mistake, Balken `data-bar` domain/range (Linien: im Browser-Test `toBeAttached`,
+  nicht `toBeVisible`, weil ihre Box keine Höhe hat), `data-line="diagonal"`). „Spiegeln“ 2,4 s, Punkt (x, y) → (x + t(y − x),
+  y + t(x − y)); $f$ `--vec-a`, $f^{-1}$ `--vec-r`, $D_f$ `--vec-c`, $W_f$ `--vec-b`; Namen der Balken über der x-Achse bzw. rechts
+  der y-Achse (die Zahlen stehen gegenüber). Ohne `inverse` nur Graph und Balken, ohne Knöpfe.

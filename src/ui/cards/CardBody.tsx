@@ -22,6 +22,7 @@ import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
+import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { cardExample, exampleTangent } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { useProgress } from '../../state/progress.ts'
@@ -195,7 +196,8 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
-// seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“
+// seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“; seit 5a-4 mit dem Bild
+// „Spiegeln“ (Umkehrfunktion) bzw. dem Graphen mit den Balken (Wertemenge)
 function FunctionExample({ example }: { example: FunctionCardExample }) {
   const task = useMemo(() => {
     const e = example.fkt
@@ -205,6 +207,7 @@ function FunctionExample({ example }: { example: FunctionCardExample }) {
     <>
       <TaskLines task={task} />
       {task.resultSets && <SetLines figure={task.resultSets} />}
+      {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
     </>
   )
 }

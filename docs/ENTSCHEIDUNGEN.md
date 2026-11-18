@@ -2179,3 +2179,19 @@ Neue Entscheidungen unten anfügen.
   also etwa 10 pro Tag. Mindestens vier Läufe brachen mitten im Schritt am Limit ab (nichts gespeichert), dazu über 100
   Leerläufe „besetzt, Ende“. Die geplanten Aufgaben bleiben ausgeschaltet (nicht gelöscht, sonst wären ihre Sitzungen
   weg). Spuren, Pläne, Besetzt-Schild und die schnelle Prüfung bei GitHub bleiben.
+- 18.11.2026: M13 Schritt 5a-4 (Bild „Spiegeln“, Spur A). Entscheidungen:
+  - **Spiegeln als Umklappen:** Eine Kopie des Graphen klappt um die Winkelhalbierende wie ein Blatt Papier (jeder Punkt wandert
+    senkrecht über die Gerade, in der Mitte liegt alles auf $y = x$); das Original bleibt blau stehen, die Kopie wird violett
+    zu $f^{-1}$. So sieht man zugleich, dass $f^{-1}$ das Spiegelbild ist und dass aus $(a \mid b)$ der Punkt $(b \mid a)$ wird
+    ($P$ wandert sichtbar zu $P'$).
+  - **Die Balken klappen mit:** $D_f$ (blaugrün) und $W_f$ (orange) behalten ihre Farbe und liegen nach dem Spiegeln an der
+    anderen Achse; die Namen wechseln zu $D_{f^{-1}}$ und $W_{f^{-1}}$. Kopien der Balken wären übereinander zu liegen
+    gekommen.
+  - **Quadrat mit gleichem Maßstab** beim Spiegeln (sonst wäre das Spiegelbild schief); bei Aufgaben zur Wertemenge eigener
+    Maßstab je Achse, die Höhe folgt $W_f$ und der Kurve, damit kleine Wertemengen wie $\left]0, \frac{6}{5}\right[$ groß zu sehen
+    sind.
+  - **Enden und Asymptoten exakt aus den monotonen Stücken** der Engine statt aus Kommazahlen: Numerisch sah $\ln$ am Rand wie
+    ein Ende aus und $\frac{1}{\ln(x + 2)}$ endete bei $-0{,}04$ statt bei $0$.
+  - **Freier Modus:** das Bild erst nach einer richtigen Antwort und am Ende des Lösungswegs, ohne die eigene Eingabe als Kurve
+    (das wäre ein eigener Schritt wie beim Ableiten). Funktionen mit Parameter bekommen kein Bild (gibt es nur in der
+    Klausuraufgabe; der Graph hinge vom Wert des Parameters ab). Die Klausuraufgabe selbst zeigt das Bild nicht.

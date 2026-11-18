@@ -161,3 +161,15 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   - Fehler `DOMAIN_ERROR_IDS` (16) in `functionErrorRules.ts`; Beispiele der Karten `{ fkt: { family: 'bereiche', kind, level,
     seed } }`. Tests `signChart.test.ts`, `domainTasks.test.ts` (Bedeutung jeder Liste von Bedingungen an ihren Formeln, an
     Bruch-Grenzen genau mit `exactAt`; Wertemenge an Werten der Funktion bis 10^300), Browser-Test in `e2e/functions.spec.ts`.
+- Bild „Spiegeln“ (M13 Schritt 5a-4): `analysis/mirror.ts`. Eingabe `MirrorInput` (`f`, `inverse` = $f^{-1}$ in x oder ohne,
+  `domain`, `range`, `pieces` = monotone Stücke aus `analyze`, `features` aus `chainFeatures`: Inneres von $e^{u}$ bzw. $u^3$,
+  $\sqrt[3]{u}$ gleich 0, von $\ln u$ gleich 1, nur bis 30) als `GuidedTaskBase.resultMirror`: in `buildInverse` (nicht mit Parameter)
+  und bei der Wertemenge (`RangeTask.pieces`/`features`, `fromRange` in `domainTasks.ts`, ohne `inverse`). Das Bild rechnet erst
+  die Oberfläche (`mirrorFigure`, wenige ms): `edgesOf` (Enden, senkrechte und waagrechte Asymptoten exakt aus den Stücken),
+  `chooseView` (mit Umkehrfunktion Quadrat mit gleichen Grenzen für x und y, sonst wächst nur x und die Höhe folgt W_f und der
+  Kurve ohne Pol-Nähe, `staticHeight`; Ursprung, Grenzen, besondere Punkte, Schnitt mit der y-Achse bis 8; wächst um 1,35,
+  bis `MIN_LENGTH` Kurve zu sehen ist, `approaches` jede Asymptote auf 5 % und beim Spiegeln `pickPoint` einen Punkt findet),
+  `sampleCurve` (je Stück von D_f, dicht an offenen Rändern, verfeinert bis 0,6 % des Bildes, Bisektion bis zum Rand des Bereichs),
+  `barsOf` (Enden `in`/`out`/`cut`), `pickPoint` (drei Stufen `POINT_TIERS`), `pickLabel`, Fehler $-f$ (`mirror.mistake`), Sätze.
+  Tests `analysis/mirror.test.ts` (unabhängig nachgeprüft: Kurve auf f über D_f, Spiegelpunkte auf $f^{-1}$, Balken, Asymptoten
+  numerisch, Enden, P und P'; vor einem Pull Request einmal mit `PER_LEVEL` 300 laufen lassen).
