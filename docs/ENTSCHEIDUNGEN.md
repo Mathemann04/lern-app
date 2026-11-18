@@ -2237,3 +2237,20 @@ Neue Entscheidungen unten anfügen.
     Wechsel vom Kosinus zum Sinus heißt es jetzt richtig „Der Sinus erreicht seinen Hochpunkt eine Viertelperiode nach dem
     Kosinus“; die kurze Erklärung zu $\psi$ nennt das Umrechnen um $2\pi$; das Ergebnis-Bild zeigt die Periode auch bei Sinus-Aufgaben
     (Tiefpunkte wurden dort nicht gefunden) und die Amplitude nicht mehr am Bildrand.
+- 18.11.2026: M13 Schritt 5b-2a (Klausuraufgabe „Graph ablesen“, Spur A). Entscheidungen:
+  - **Schritt 5b-2 geteilt:** 5b-2a Kosinus, Sinus ohne Form und Arkustangens (alles mit den Schritten des Bausteins), 5b-2b
+    $r \cdot 2^{ax} + b$ als $c\,e^{kx} + d$. Die Exponentialfunktion braucht neue Rechenteile (Werte mit $\ln 2$, eigenes Bild,
+    eigene typische Fehler), und sie soll auch im Baustein der Tätigkeit vorkommen, damit „Bausteine üben“ sie übt.
+  - **Arten öfter als in den Altklausuren:** Kosinus 6 : Sinus ohne Form 1 : Arkustangens 1 (Klausur 10 : 1 : 1). Bei 10 : 1 : 1
+    sähe man die seltenen Arten beim Üben kaum; die Probeklausur nimmt später dieselbe Liste.
+  - **Punkte:** Kosinus 4 (½ für Ruhelage, Amplitude, Kreisfrequenz und Phasenwinkel, 1 für Periode und Laufzeitdifferenz,
+    weil man dort zwei Stellen ablesen und begründen muss), Sinus ohne Form 5 (dazu 1 für die Funktionsgleichung), Arkustangens 3;
+    so liegt alles in der Spanne der Altklausuren (3 bis 5).
+  - **„Begründe jeden Wert am Graphen“** steht als Hinweis auf dem Blatt; die Antworten nennen nur den Wert (mit Begründung
+    würden sie den Weg verraten), die Begründung steht im Lösungsweg.
+  - **Sinus ohne Form:** Die Fragen gehen über die Sinusform (die Frage zur Laufzeitdifferenz nennt sie), aber eingetippt zählt
+    jede Funktionsgleichung mit derselben Kurve, auch als Kosinus; erkannt werden die typischen Fehler (um $\varphi$ statt
+    $\frac{\varphi}{\omega}$ verschoben, falsche Richtung, Bezugspunkt von Sinus und Kosinus verwechselt, Ruhelage vergessen,
+    geteilt statt malgenommen).
+  - **Graph auf dem Aufgabenblatt** als neues Feld `graph` der Klausuraufgabe (allgemein, auch für spätere Aufgaben wie
+    Tangenten oder Kurvendiskussion); nach der Abgabe dasselbe Bild mit den Maßen wie beim Ergebnis in der Tätigkeit.

@@ -19,12 +19,12 @@ import { type GraphFigure, type GraphLine, type GraphPoint, type GraphTick, type
 
 export type PV = { readonly q: Rational; readonly pi: -1 | 0 | 1 }
 
-const pv = (q: Rational, pi: -1 | 0 | 1 = 0): PV => ({ q, pi: isZero(q) ? 0 : pi })
+export const pv = (q: Rational, pi: -1 | 0 | 1 = 0): PV => ({ q, pi: isZero(q) ? 0 : pi })
 const R = (n: number, d = 1) => rat(n, d)
 export const pvNum = (v: PV): number => ratToNumber(v.q) * Math.pow(Math.PI, v.pi)
-const pvNeg = (v: PV): PV => pv(ratNeg(v.q), v.pi)
-const pvScale = (v: PV, r: Rational): PV => pv(ratMul(v.q, r), v.pi)
-function pvAdd(a: PV, b: PV): PV {
+export const pvNeg = (v: PV): PV => pv(ratNeg(v.q), v.pi)
+export const pvScale = (v: PV, r: Rational): PV => pv(ratMul(v.q, r), v.pi)
+export function pvAdd(a: PV, b: PV): PV {
   if (isZero(a.q)) return b
   if (isZero(b.q)) return a
   if (a.pi !== b.pi) throw new Error('Summe mit verschiedenen π-Potenzen')
@@ -35,8 +35,9 @@ function piPow(p: number): -1 | 0 | 1 {
   if (p !== -1 && p !== 0 && p !== 1) throw new Error('π-Potenz außerhalb von −1 bis 1')
   return p
 }
-const pvDiv = (a: PV, b: PV): PV => pv(ratDiv(a.q, b.q), piPow(a.pi - b.pi))
-const pvEq = (a: PV, b: PV) => ratEq(a.q, b.q) && a.pi === b.pi
+export const pvDiv = (a: PV, b: PV): PV => pv(ratDiv(a.q, b.q), piPow(a.pi - b.pi))
+export const pvMul = (a: PV, b: PV): PV => pv(ratMul(a.q, b.q), piPow(a.pi + b.pi))
+export const pvEq = (a: PV, b: PV) => ratEq(a.q, b.q) && a.pi === b.pi
 
 const abs = (n: bigint) => (n < 0n ? -n : n)
 
@@ -55,7 +56,7 @@ export function pvLatex(v: PV, frac = '\\frac'): string {
 }
 
 // Höhen (Ruhelage, Amplitude) wie an der y-Achse mit Dezimalkomma: 1{,}5
-function heightLatex(v: PV): string {
+export function heightLatex(v: PV): string {
   if (v.pi !== 0) return pvLatex(v)
   const dec = toDecimalString(v.q)
   return dec !== null && v.q.d <= 4n ? dec.replace(/[.,]/, '{,}') : pvLatex(v)
@@ -90,7 +91,7 @@ function plusLatex(v: PV): string {
 }
 
 // v in den Bereich (−P/2, P/2] verschieben (P > 0, gleiche π-Potenz)
-function normRange(v: PV, period: PV): PV {
+export function normRange(v: PV, period: PV): PV {
   if (isZero(v.q)) return v
   const q = ratDiv(v.q, period.q)
   // n = ⌈q − 1/2⌉
@@ -225,6 +226,17 @@ export function buildWaveTask(ref: TaskRef, kind?: WaveKind): WaveTask {
   throw new Error(`Keine Aufgabe „Graph ablesen“ (Stufe ${ref.level}, ${ref.seed})`)
 }
 
+// Aufgabe mit fester Art und festen Schritten, Zahlen aus rng (Klausuraufgabe „Graph ablesen“, M13 Schritt 5b-2a); null, wenn
+// die Zahlen nicht passen oder ein Schritt weniger als drei Antworten hat
+export function buildWaveWith(rng: Rng, ref: TaskRef, kind: WaveKind, steps: readonly WaveStepId[]): WaveTask | null {
+  const spec: Spec = { kind, steps }
+  const t = kind === 'arctan' ? buildArctan(rng, ref, spec) : buildOscillation(rng, ref, spec)
+  return t && t.steps.every((s) => s.choices.length >= 3) ? t : null
+}
+
+// gefragter Wert als LaTeX wie in den Antworten (Höhen mit Dezimalkomma wie an der y-Achse)
+export const waveValueLatex = (step: WaveStepId, v: PV): string => (step === 'ruhelage' || step === 'amplitude' ? heightLatex(v) : pvLatex(v))
+
 function withKind(spec: Spec, kind: WaveKind, level: Level): Spec {
   if (kind === spec.kind) return spec
   if (kind === 'arctan') return { kind, steps: level <= 3 ? ['mitte', 'verschiebung'] : level === 4 ? ['mitte', 'faktor', 'verschiebung'] : ['mitte', 'faktor', 'verschiebung', 'funktion'] }
@@ -298,7 +310,7 @@ type Osc = {
   readonly scale: 'pi' | 'int'
 }
 
-const TWO_PI = pv(R(2), 1)
+export const TWO_PI = pv(R(2), 1)
 const PI = pv(R(1), 1)
 
 function pickOsc(rng: Rng, level: Level, kind: 'cos' | 'sin'): Osc | null {
@@ -318,7 +330,7 @@ function pickOsc(rng: Rng, level: Level, kind: 'cos' | 'sin'): Osc | null {
 }
 
 // f(x) = A cos(ωx + φ) + b als LaTeX (rechte Seite)
-function oscRhs(kind: 'cos' | 'sin', A: PV, omega: PV, phi: PV, b: PV): string {
+export function oscRhs(kind: 'cos' | 'sin', A: PV, omega: PV, phi: PV, b: PV): string {
   const inner = `${timesX(omega)}${plusLatex(phi)}`
   const fn = inner === 'x' ? `\\${kind} x` : `\\${kind}\\left(${inner}\\right)`
   return `${coefLatex(A)}${fn}${plusLatex(b)}`
@@ -338,7 +350,7 @@ function gridUnits(o: Osc, v: PV): number {
 }
 
 // Kreisfrequenz aus T: \frac{2\pi}{\pi} bzw. 2\pi \cdot \frac{2}{3\pi}
-function omegaCalc(T: PV, omega: PV): string {
+export function omegaCalc(T: PV, omega: PV): string {
   if (T.q.d === 1n) return `\\frac{2\\pi}{${pvLatex(T)}} = ${pvLatex(omega)}`
   return `2\\pi \\cdot ${pvLatex(pvDiv(pv(R(1)), T))} = ${pvLatex(omega)}`
 }
@@ -628,7 +640,7 @@ function buildOscillation(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
 }
 
 // Zahl mit Minus in Klammern (hinter einem Malpunkt)
-const parenNeg = (v: PV) => (v.q.n < 0n ? `\\left(${pvLatex(v)}\\right)` : pvLatex(v))
+export const parenNeg = (v: PV) => (v.q.n < 0n ? `\\left(${pvLatex(v)}\\right)` : pvLatex(v))
 
 // ---------------------------------------------------------------- Arkustangens
 

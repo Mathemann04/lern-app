@@ -1,6 +1,7 @@
 import type { EntryGroup, FreeTask, FreeVerdict } from '../check/freeTask.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { variablesOf } from '../check/answer.ts'
+import type { Expr } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { functionErrorRule } from './functionErrorRules.ts'
 import { type WaveAnswer, type WaveTask, pvNum } from './waveTasks.ts'
@@ -108,4 +109,36 @@ export function prepareWaveFree(task: WaveTask): FreeTask {
     checkEntries: (input) => checkWaveEntries(task.answers, input),
     check: (latex) => checkWaveEntries(task.answers, [[latex]]),
   }
+}
+
+// Funktionsgleichung eintippen (Klausuraufgabe „Graph ablesen“, Sinus ohne vorgegebene Form, M13 Schritt 5b-2a): richtig ist
+// jede Formel mit derselben Kurve, auch in Kosinusform. Verglichen wird an 25 Stellen über zwei Perioden, keine davon auf
+// einem besonderen Punkt (um ein krummes Stück verschoben). Passt die Eingabe zu einer falschen Antwort, zählt deren Fehler.
+export type WaveFunctionWrong = { readonly expr: Expr; readonly rule: string }
+
+export function checkWaveFunction(latex: string, target: Expr, period: number, wrongs: readonly WaveFunctionWrong[]): FreeVerdict {
+  if (latex.replace(/\\left|\\right|\s/g, '') === '') return { kind: 'unreadable', title: 'Noch nichts eingetragen.', message: 'Trage die rechte Seite von $f(x)$ ein.' }
+  const parsed = parseLatex(latex)
+  if (!parsed.ok) return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: parsed.message }
+  const others = [...variablesOf(parsed.expr)].filter((v) => v !== 'x')
+  if (others.length > 0) return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: `Schreibe $f(x)$ nur mit $x$ (und $\\pi$), ohne $${others[0]}$.` }
+  if (sameCurve(parsed.expr, target, period)) return { kind: 'correct', title: 'Richtig!' }
+  const hit = wrongs.find((w) => sameCurve(parsed.expr, w.expr, period))
+  if (hit) {
+    const rule = functionErrorRule(hit.rule)
+    return { kind: 'wrong', title: 'Noch nicht richtig.', error: { id: rule.id, name: rule.name, why: rule.why } }
+  }
+  return { kind: 'wrong', title: 'Noch nicht richtig.', message: 'Prüfe Ruhelage, Amplitude, Periode und Verschiebung noch einmal am Graphen.' }
+}
+
+// gleiche Kurve: gleiche Werte an 25 Stellen über zwei Perioden (die Werte einer Schwingung sind klein, darum ein fester
+// Maßstab für die Abweichung)
+export function sameCurve(a: Expr, b: Expr, period: number): boolean {
+  for (let i = 0; i <= 24; i++) {
+    const x = -period + (2 * period * i) / 24 + 0.1234567 * period
+    const u = evaluate(a, { x })
+    const v = evaluate(b, { x })
+    if (!Number.isFinite(u) || !Number.isFinite(v) || Math.abs(u - v) > 1e-9 * Math.max(1, Math.abs(v))) return false
+  }
+  return true
 }

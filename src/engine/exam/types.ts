@@ -1,3 +1,4 @@
+import type { GraphFigure } from '../analysis/graph.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
@@ -95,6 +96,9 @@ export type ExamTask = {
   readonly givenLatex: string
   // Werte, mit denen gerechnet wird
   readonly note: string
+  // Graph auf dem Aufgabenblatt (M13 Schritt 5b-2a, „Graph ablesen“) und nach der Abgabe mit den abgelesenen Maßen
+  readonly graph?: GraphFigure
+  readonly resultGraph?: GraphFigure
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string
