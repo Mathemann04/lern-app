@@ -845,7 +845,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Periode, Verschiebung und Ruhelage in den Sätzen; Hilfslinien auf der Kurve und im Bild; jede Stufe ganz im Ausschnitt; Werte
   zwischen den Stufen; der Fehler ist die rote Kurve, deutlich anders, mit richtigen Sätzen, und fehlt nur, wo er kaum zu sehen
   wäre), `ui/draw/buildTimeline.test.ts` (Ablauf stetig, jede Stufe gehalten), `mathExam/graphReading.test.ts` (Klausuraufgabe),
-  Browser-Tests in `e2e/functions.spec.ts` (Aufbau, Fehler während des Aufbaus, ganz abspielen, „Bewegung reduzieren“).
+  Browser-Tests in `e2e/functions.spec.ts` (Aufbau, Fehler während des Aufbaus, ganz abspielen, „Bewegung reduzieren“). Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (7598 mit Aufbau, 3637 mit Fehler: Stufen, Formeln, Richtungswörter, Zahlen, Hilfslinien, Ausschnitt, Gitter, Werte zwischen den Stufen, rote Kurve und Sätze ohne Befund); in 0,5 % der Aufgaben fehlt die Hilfslinie der Amplitude, weil der Hochpunkt von $A\cos x$ bzw. $A\sin x$ außerhalb des schmalen Bildes liegt (Satz und Formel stehen trotzdem da).
 
 ## Bekannte Risiken
 
