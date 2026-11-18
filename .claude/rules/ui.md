@@ -257,5 +257,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `ui/draw/buildTimeline.ts` (`buildMoment`: Ausschnitt wächst, je Stufe Übergang und Halt, Ausschnitt zurück; Test daneben),
   während des Aufbaus `data-build="run"` (sonst `idle`/`done`), `data-stage`, Kurven `data-curve="build"` (blau) und `"target"`
   (blass gestrichelt), Hilfslinien der Stufe nur beim Halt, Liste `data-testid="build-steps"` (wächst mit, bleibt stehen); „Typischen
-  Fehler zeigen“ springt ans Ende und zeigt `mistake.curves` (`data-curve="mistake"`). Ein neuer `graph` setzt alles zurück.
+  Fehler zeigen“ springt ans Ende und zeigt `mistake.curves` (`data-curve="mistake"`). Der Stand gehört zu seinem `build` (ein anderer Graph beginnt von vorn, ohne Effekt).
   Browser-Tests in `e2e/functions.spec.ts`.

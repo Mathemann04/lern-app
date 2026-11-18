@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { type GraphColor, type GraphFigure, type GraphLine, type GraphView, type Pt, buildSegments } from '../../engine/analysis/graph.ts'
+import { useEffect, useId, useRef, useState } from 'react'
+import { type GraphBuild, type GraphColor, type GraphFigure, type GraphLine, type GraphView, type Pt, buildSegments } from '../../engine/analysis/graph.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { buildDuration, buildMoment } from './buildTimeline.ts'
@@ -50,48 +50,41 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const [t, setT] = useState(0)
   const [showMistake, setShowMistake] = useState(false)
   const build = graph.build
-  // Kurve aufbauen: vergangene Zeit, solange es läuft; höchste erreichte Stufe (−1: noch nicht gestartet)
-  const [buildMs, setBuildMs] = useState<number | null>(null)
-  const [reached, setReached] = useState(-1)
+  // Kurve aufbauen: zu welchem Aufbau, vergangene Zeit, solange es läuft, und höchste erreichte Stufe
+  const [buildRun, setBuildRun] = useState<{ readonly of: GraphBuild; readonly ms: number | null; readonly reached: number } | null>(null)
   const frame = useRef<number | null>(null)
   const clip = useId()
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
   }, [])
-  // ein neuer Graph (z. B. nach der Abgabe in der Klausur) beginnt wieder von vorn
-  useEffect(() => {
+  // der Stand gehört zu einem Aufbau: Zeigt das Bild einen anderen Graphen (z. B. ein anderes Beispiel der Lernkarte), beginnt
+  // es wieder von vorn
+  const run = buildRun && buildRun.of === build ? buildRun : null
+  const buildMs = run?.ms ?? null
+  const reached = run?.reached ?? -1
+
+  function stopFrame() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     frame.current = null
-    setBuildMs(null)
-    setReached(-1)
-    setShowMistake(false)
-  }, [graph])
+  }
 
   function playBuild() {
     if (!build) return
-    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    stopFrame()
     const last = build.stages.length - 1
     setShowMistake(false)
     if (reducedMotion()) {
-      setBuildMs(null)
-      setReached(last)
+      setBuildRun({ of: build, ms: null, reached: last })
       return
     }
     const total = buildDuration(build.stages.length)
     const start = performance.now()
-    setBuildMs(0)
-    setReached(0)
+    setBuildRun({ of: build, ms: 0, reached: 0 })
     const tick = (now: number) => {
       const ms = now - start
-      if (ms >= total) {
-        frame.current = null
-        setBuildMs(null)
-        setReached(last)
-        return
-      }
-      setBuildMs(ms)
-      setReached((r) => Math.max(r, buildMoment(ms, build.stages.length).stage))
-      frame.current = requestAnimationFrame(tick)
+      const done = ms >= total
+      setBuildRun((r) => (r && r.of === build ? { of: build, ms: done ? null : ms, reached: done ? last : Math.max(r.reached, buildMoment(ms, build.stages.length).stage) } : r))
+      frame.current = done ? null : requestAnimationFrame(tick)
     }
     frame.current = requestAnimationFrame(tick)
   }
@@ -99,10 +92,8 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   function toggleMistake() {
     // der Fehler gehört zum fertigen Bild: ein laufender Aufbau springt ans Ende
     if (buildMs !== null && build) {
-      if (frame.current !== null) cancelAnimationFrame(frame.current)
-      frame.current = null
-      setBuildMs(null)
-      setReached(build.stages.length - 1)
+      stopFrame()
+      setBuildRun({ of: build, ms: null, reached: build.stages.length - 1 })
     }
     setShowMistake((v) => !v)
   }
@@ -137,7 +128,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const mistakeCurves = !moment && showMistake ? (graph.mistake?.curves ?? []) : []
 
   // feste Gitterlinien (Graph ablesen, M13 Schritt 5b-1) oder Abstand 1, 2, 5 mal 10^k
-  const grid = useMemo(() => {
+  const grid = (() => {
     if (ticks) {
       const xs = ticks.x.map((t) => t.at)
       const ys = ticks.y.map((t) => t.at)
@@ -150,7 +141,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     for (let x = Math.ceil(view.x0 / dx) * dx; x <= view.x1; x += dx) xs.push(x)
     for (let y = Math.ceil(view.y0 / dy) * dy; y <= view.y1; y += dy) ys.push(y)
     return { xs, ys, dx, dy }
-  }, [ticks, view.x0, view.x1, view.y0, view.y1])
+  })()
 
   const path = (seg: readonly Pt[]) => seg.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('')
   // Name einer Linie: die erste bei 58 %, die zweite bei 80 % der Breite (sonst lägen sie übereinander), wenn sie dort im Bild ist
