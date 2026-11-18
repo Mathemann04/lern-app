@@ -16,7 +16,7 @@ den Nutzer zugeschnitten: Maschinenbau, 1. Semester, THU, „Mathematik MB1".
   [docs/MECHANIK.md](docs/MECHANIK.md); alle Fächer und Prüfungen laut Modulhandbuch:
   [docs/STUDIENPLAN.md](docs/STUDIENPLAN.md)
 - Meilensteine und aktueller Stand: [docs/ROADMAP.md](docs/ROADMAP.md)
-- Laufender Plan: bis zu den Klausuren (Ende Januar) vier **Spuren** gleichzeitig, je eine Sitzung:
+- Laufender Plan: bis zu den Klausuren (Ende Januar) vier **Spuren**, Sitzungen von Hand nacheinander gestartet:
   A Mathe (M13, [docs/PLAN-M13.md](docs/PLAN-M13.md)), B Physik 1 mit Chemie (M10, M4), C Technische Mechanik
   (M11), D Werkstoffkunde (M5). Ablauf, nächster Schritt, Besetzt-Schild und Regeln je Spur:
   [docs/SPUREN.md](docs/SPUREN.md); Reihenfolge in docs/ROADMAP.md unter „Vorgemerkt“; feste Regeln für

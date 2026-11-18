@@ -2173,3 +2173,9 @@ Neue Entscheidungen unten anfügen.
     eigener, damit „Warum ist das falsch?“ genau das Merkmal des gewählten Typs bzw. der gewählten Linie erklärt.
   - **Vorlesehilfe:** Im unbeschrifteten Diagramm nennt die Beschreibung des Bilds das Feld des Punkts nicht mehr (sie verriet
     sonst die Antwort).
+- 18.11.2026: Wieder manuell statt geplanter Aufgaben (Nutzer). Zählung der übernommenen Bauschritte: manuell
+  (12. bis 14.11.) etwa 12 pro Tag mit Tests des Nutzers dazwischen; automatisch (15.11. 16 Uhr bis 17.11. 4:30 Uhr)
+  28 Schritte in 36 Stunden in vier Fächern, dann war das Kontingent leer und 33 Stunden lang geschah nichts, im Mittel
+  also etwa 10 pro Tag. Mindestens vier Läufe brachen mitten im Schritt am Limit ab (nichts gespeichert), dazu über 100
+  Leerläufe „besetzt, Ende“. Die geplanten Aufgaben bleiben ausgeschaltet (nicht gelöscht, sonst wären ihre Sitzungen
+  weg). Spuren, Pläne, Besetzt-Schild und die schnelle Prüfung bei GitHub bleiben.
