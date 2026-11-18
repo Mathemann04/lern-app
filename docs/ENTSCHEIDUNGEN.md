@@ -2271,3 +2271,19 @@ Neue Entscheidungen unten anfügen.
     Gleichung mit der Basis 2 gibt jetzt halbe Punkte (vorher 0), „Faktor pro Einheit“ verrät das Ergebnis nicht mehr, die Texte
     zu „$\ln 2$ vergessen“ und „$\ln 2$ durch $a$ geteilt“ gelten auch für fallende Graphen, eigene Werte mit $\ln 2$ bleiben in der
     Gleichung erhalten, und unter dem Bild steht „die Strecke von $x = 0$ bis $x = \frac{1}{a}$“.
+- 18.11.2026: M13 Schritt 5b-3 (Bild „Kurve aufbauen“, Spur A). Entscheidungen:
+  - **Kein zweites Bild:** „Kurve aufbauen“ ist ein Knopf im Ergebnis-Bild mit den Maßen. Zwei Bilder derselben Kurve stünden am
+    Handy untereinander; so gibt es das Aufbauen überall, wo das Ergebnis-Bild steht, auch nach der Abgabe der Klausuraufgabe.
+  - **Reihenfolge** $A$, $\omega$, $\frac{\varphi}{\omega}$, $b$ (wie im Plan: strecken, stauchen, verschieben, heben). Stauchen vor dem
+    Verschieben ist nötig, sonst wäre die Verschiebung nicht $\frac{\varphi}{\omega}$; genau daran hängt der typische Fehler.
+  - **Sinusform aus $\sin x$:** Die Aufgabe nennt die Sinusform, also baut das Bild aus $\sin x$ auf (nicht aus $\cos x$ mit einer
+    zusätzlichen Verschiebung um $\frac{\pi}{2}$, die in der Aufgabe nicht vorkommt).
+  - **Nur Schwingungen:** Arkustangens und $r \cdot 2^{ax} + b$ bekommen keinen Aufbau (nicht im Plan); die Technik
+    ($A \cdot g(\omega(x + s)) + b$) ließe sich später für sie nutzen.
+  - **Ausschnitt beim Aufbau:** Das Ergebnis-Bild bleibt wie die Aufgabe; nur während des Aufbaus wächst die Höhe (in einer halben
+    Sekunde), damit $\cos x$ und jede Stufe ganz zu sehen sind, und geht am Ende zurück.
+  - **Typischer Fehler nur, wo man ihn sieht:** ab einem Achtel Periode Versatz zwischen roter und richtiger Kurve (bei $\varphi = 0$
+    oder $\omega = 1$ gibt es ihn nicht); das ist etwa die Hälfte der Schwingungen. Bei $\pi$ in $\omega$ steht die rote Gleichung
+    nur in der Form mit Klammer (ausmultipliziert käme $\pi^2$).
+  - **Dauer:** je Stufe 1,3 s Übergang und 1 s Halt, zusammen höchstens gut 11 s; die Liste der Stufen bleibt danach stehen, damit
+    man den Weg in Ruhe nachlesen kann.

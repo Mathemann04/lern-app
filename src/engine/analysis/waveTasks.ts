@@ -6,7 +6,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber, toDecimalString } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { functionErrorRule } from './functionErrorRules.ts'
-import { type GraphFigure, type GraphLine, type GraphPoint, type GraphTick, type GraphView, sampleCurve } from './graph.ts'
+import { type BuildParams, type BuildStage, type GraphBuild, type GraphFigure, type GraphLine, type GraphMistake, type GraphPoint, type GraphTick, type GraphView, buildValue, sampleCurve } from './graph.ts'
 
 // Baustein „Graph ablesen“ der Tätigkeit „Funktionen“ (M13 Schritt 5b-1, Nummern „ablesen.3-4711“): Der Graph ist die
 // Aufgabe. Schwingungen A·cos(ωx + φ) + b bzw. A·sin(ωx + φ) + b (Ruhelage, Amplitude, primitive Periode, Kreisfrequenz,
@@ -1112,6 +1112,9 @@ function ticksAlong(from: number, to: number, step: PV, px: number, minPx: numbe
   return out
 }
 
+// Höhe eines Kästchens: 1 oder 1/2 (wenn A oder b halb ist)
+const oscYStep = (o: Osc): PV => pv(o.A.q.d === 2n || o.b.q.d === 2n ? R(1, 2) : R(1))
+
 // x-Ausschnitt: Ablesepunkt p, eine halbe Periode davor, eine Periode dahinter (+ Rand)
 function oscGraph(o: Osc, curve: Expr, j1: number, j2: number): GraphFigure {
   const pIdx = gridUnits(o, o.p)
@@ -1121,8 +1124,7 @@ function oscGraph(o: Osc, curve: Expr, j1: number, j2: number): GraphFigure {
   const x0 = left * dNum
   const x1 = right * dNum
   // y: Schritt 1 oder 1/2, die x-Achse immer im Bild
-  const halfSteps = o.A.q.d === 2n || o.b.q.d === 2n
-  const yStep = pv(halfSteps ? R(1, 2) : R(1))
+  const yStep = oscYStep(o)
   const yStepNum = pvNum(yStep)
   const hi = pvNum(o.b) + pvNum(o.A)
   const lo = pvNum(o.b) - pvNum(o.A)
@@ -1190,12 +1192,165 @@ function oscResultGraph(o: Osc, graph: GraphFigure, curve: Expr, steps: readonly
     if (Math.abs(p) > 1e-12) lines.push({ from: [0, b], to: [p, b], color: 'r', label: '\\frac{\\varphi}{\\omega}', labelAt: [p / 2, b] })
     parts.push(`der ${o.kind === 'cos' ? 'Hochpunkt' : 'steigende Durchgang durch die Ruhelage'} bei $x = ${pvLatex(o.p)}$, also $\\frac{\\varphi}{\\omega} = ${pvLatex(o.shift)}$`)
   }
+  const build = oscBuild(o, graph)
+  const mistake = oscMistake(o, graph, has('laufzeit') || has('phase') || has('umrechnen'))
   return {
     ...graph,
     curves: [{ color: 'a', segments: graph.curves[0].segments, expr: curve, label: 'f' }],
     lines,
     points,
     caption: parts.length > 0 ? `Im Bild: ${parts.join(', ')}.` : graph.caption,
+    ...(build ? { build } : {}),
+    ...(mistake ? { mistake } : {}),
+  }
+}
+
+// ---------------------------------------------------------------- Kurve aufbauen (M13 Schritt 5b-3)
+
+const ONE = pv(R(1))
+const ZERO = pv(R(0))
+const pvAbs = (v: PV) => pv(ratAbs(v.q), v.pi, lnOf(v))
+
+// A · g(ω(x + s)) + b mit dem ω vor der Klammer (bei ω = 1 oder s = 0 wie oscRhs)
+export function factoredRhs(kind: 'cos' | 'sin', A: PV, omega: PV, s: PV, b: PV): string {
+  if (pvEq(omega, ONE)) return oscRhs(kind, A, omega, s, b)
+  if (isZero(s.q)) return oscRhs(kind, A, omega, ZERO, b)
+  return `${coefLatex(A)}\\${kind}\\left(${coefLatex(omega)}\\left(x${plusLatex(s)}\\right)\\right)${plusLatex(b)}`
+}
+
+// Stellen first + n · period in [lo, hi]
+function along(first: number, period: number, lo: number, hi: number): number[] {
+  const out: number[] = []
+  for (let n = Math.ceil((lo - first) / period); first + n * period <= hi; n++) out.push(first + n * period)
+  return out
+}
+
+// Hochpunkte (cos: ω(x + s) = 2πn, sin: = π/2 + 2πn) bzw. Tiefpunkte einer Stufe in [lo, hi]
+function extremaOf(kind: 'cos' | 'sin', p: BuildParams, lo: number, hi: number, low: boolean): number[] {
+  const phase = (kind === 'cos' ? 0 : Math.PI / 2) + (low ? Math.PI : 0)
+  return along(phase / p.omega - p.shift, (2 * Math.PI) / p.omega, lo, hi)
+}
+
+// Stufen: cos x bzw. sin x, dann A, ω, s = φ/ω, b (Stufen, die nichts ändern, fallen weg); null, wenn f schon cos x bzw. sin x ist
+function oscBuild(o: Osc, graph: GraphFigure): GraphBuild | null {
+  const kind = o.kind
+  const fn = `\\${kind}`
+  const v = graph.views[0]
+  const width = v.x1 - v.x0
+  const mid = (v.x0 + v.x1) / 2
+  const nearest = (xs: number[]) => [...xs].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0]
+  const [A, w, s, b] = [pvNum(o.A), pvNum(o.omega), pvNum(o.shift), pvNum(o.b)]
+  const stages: BuildStage[] = [
+    { id: 'start', params: { A: 1, omega: 1, shift: 0, b: 0 }, latex: `${fn} x`, title: 'Start', text: `Amplitude $1$, Periode $2\\pi$: $y = ${fn} x$`, lines: [], points: [] },
+  ]
+  if (!pvEq(o.A, ONE)) {
+    const params = { A, omega: 1, shift: 0, b: 0 }
+    const latex = oscRhs(kind, o.A, ONE, ZERO, ZERO)
+    // Amplitude an einem Hochpunkt nahe der Mitte (sonst an einem Tiefpunkt nach unten)
+    const inner = (low: boolean) => extremaOf(kind, params, v.x0 + width * 0.06, v.x1 - width * 0.06, low)
+    const at = inner(false).length > 0 ? { x: nearest(inner(false)), y: A } : inner(true).length > 0 ? { x: nearest(inner(true)), y: -A } : null
+    stages.push({
+      id: 'amplitude',
+      params,
+      latex,
+      title: `In $y$-Richtung ${A > 1 ? 'strecken' : 'stauchen'}`,
+      text: `mit dem Faktor $${pvLatex(o.A)}$: $y = ${latex}$`,
+      lines: at ? [{ from: [at.x, 0], to: [at.x, at.y], color: 'b', label: 'A' }] : [],
+      points: [],
+    })
+  }
+  if (!pvEq(o.omega, ONE)) {
+    const params = { A, omega: w, shift: 0, b: 0 }
+    const latex = oscRhs(kind, o.A, o.omega, ZERO, ZERO)
+    const T = pvNum(o.T)
+    // eine Periode von Hochpunkt zu Hochpunkt (sonst Tiefpunkt zu Tiefpunkt), möglichst in der Mitte
+    const pairs = (low: boolean) =>
+      extremaOf(kind, params, v.x0 + width * 0.02, v.x1 - width * 0.02, low)
+        .filter((x) => x + T <= v.x1 - width * 0.02 + 1e-9)
+        .map((x) => ({ x, y: low ? -A : A }))
+    const all = [...pairs(false), ...pairs(true)]
+    const pair = all.length > 0 ? all.sort((a, c) => Math.abs(a.x + T / 2 - mid) - Math.abs(c.x + T / 2 - mid))[0] : null
+    stages.push({
+      id: 'period',
+      params,
+      latex,
+      title: `In $x$-Richtung ${w > 1 ? 'stauchen' : 'strecken'}`,
+      text: `mit dem Faktor $${pvLatex(pvDiv(ONE, o.omega))}$, Periode $${pvLatex(o.T)}$: $y = ${latex}$`,
+      lines: pair ? [{ from: [pair.x, pair.y], to: [pair.x + T, pair.y], color: 'r', label: 'T', labelAt: [pair.x + T / 2, pair.y] }] : [],
+      points: [],
+    })
+  }
+  if (!isZero(o.shift.q)) {
+    const params = { A, omega: w, shift: s, b: 0 }
+    const latex = oscRhs(kind, o.A, o.omega, o.phi, ZERO)
+    const factored = factoredRhs(kind, o.A, o.omega, o.shift, ZERO)
+    // der Hochpunkt (cos) bzw. steigende Durchgang (sin) bei x = 0 wandert nach x = −s
+    const y = kind === 'cos' ? A : 0
+    stages.push({
+      id: 'shift',
+      params,
+      latex,
+      title: `Nach ${s > 0 ? 'links' : 'rechts'} verschieben`,
+      text: `um $${pvLatex(pvAbs(o.shift))}$, also $\\frac{\\varphi}{\\omega} = ${pvLatex(o.shift)}$: $y = ${factored === latex ? latex : `${factored} = ${latex}`}$`,
+      lines: [{ from: [0, y], to: [-s, y], color: 'r', label: '\\frac{\\varphi}{\\omega}', labelAt: [-s / 2, y] }],
+      points: [{ at: [-s, y], color: 'r' }],
+    })
+  }
+  if (!isZero(o.b.q)) {
+    const latex = oscRhs(kind, o.A, o.omega, o.phi, o.b)
+    stages.push({
+      id: 'lift',
+      params: { A, omega: w, shift: s, b },
+      latex,
+      title: `Nach ${b > 0 ? 'oben' : 'unten'} verschieben`,
+      text: `um $${heightLatex(pvAbs(o.b))}$, Ruhelage $b = ${heightLatex(o.b)}$: $y = ${latex}$`,
+      lines: [{ from: [v.x0, b], to: [v.x1, b], color: 'c', dashed: true, label: 'b', labelAt: [v.x0 + width * 0.06, b] }],
+      points: [],
+    })
+  }
+  if (stages.length < 2) return null
+  // Höhe: jede Stufe ganz im Bild (cos x reicht von −1 bis 1), die x-Achse auch; Gitter wie beim Graphen der Aufgabe
+  const yStep = oscYStep(o)
+  const ys = pvNum(yStep)
+  const low = Math.min(0, -1, -A, b - A)
+  const high = Math.max(0, 1, A, b + A)
+  const view: GraphView = { x0: v.x0, x1: v.x1, y0: (low / ys - 0.6) * ys, y1: (high / ys + 0.6) * ys }
+  const yTicks = ticksAlong(Math.floor(low / ys - 0.6), Math.ceil(high / ys + 0.6), yStep, 220, 22).filter((t) => t.at >= view.y0 && t.at <= view.y1)
+  return { base: kind, stages, view, ticks: { x: graph.ticks!.x, y: yTicks } }
+}
+
+// Anteil einer Periode, um den die falsch verschobene Kurve gegen die richtige versetzt ist: (ω − 1)φ / 2π, Abstand zur
+// nächsten ganzen Zahl; ab einem Achtel sieht man den Fehler deutlich
+const MISTAKE_MIN_OFFSET = 1 / 8
+
+// Typischer Fehler: um φ statt um φ/ω verschoben, also A · g(ω(x + φ)) + b (rot); shiftShown: das Ergebnis-Bild zeigt die
+// Verschiebung φ/ω schon auf der Ruhelage
+function oscMistake(o: Osc, graph: GraphFigure, shiftShown: boolean): GraphMistake | null {
+  if (isZero(o.phi.q) || pvEq(o.omega, ONE)) return null
+  const [A, w, phi, b] = [pvNum(o.A), pvNum(o.omega), pvNum(o.phi), pvNum(o.b)]
+  const offset = ((w - 1) * phi) / (2 * Math.PI)
+  if (Math.abs(offset - Math.round(offset)) < MISTAKE_MIN_OFFSET) return null
+  const v = graph.views[0]
+  const wrongLatex = factoredRhs(o.kind, o.A, o.omega, o.phi, o.b)
+  const parsed = parseLatex(wrongLatex)
+  if (!parsed.ok) throw new Error(`Formel nicht lesbar: ${wrongLatex}`)
+  const params: BuildParams = { A, omega: w, shift: phi, b }
+  const xs = Array.from({ length: 481 }, (_, i) => v.x0 + ((v.x1 - v.x0) * i) / 480)
+  const segments = [xs.map((x): readonly [number, number] => [x, buildValue(o.kind, params, x)])]
+  // ausmultipliziert nur ohne π² (bei ganzzahliger x-Achse steckt π in ω und in φ)
+  const expanded = o.scale === 'pi' ? ` = ${oscRhs(o.kind, o.A, o.omega, pvMul(o.omega, o.phi), o.b)}` : ''
+  const right = factoredRhs(o.kind, o.A, o.omega, o.shift, o.b)
+  const dir = phi > 0 ? 'links' : 'rechts'
+  // Hochpunkt (cos) bzw. steigender Durchgang (sin) der roten Kurve: von x = 0 um φ verschoben. Die rote Strecke beim Kosinus
+  // oben, beim Sinus auf der Ruhelage (nur, wenn dort nicht schon φ/ω liegt)
+  const y = o.kind === 'cos' ? b + A : b
+  const inView = -phi > v.x0 + (v.x1 - v.x0) * 0.04 && -phi < v.x1 - (v.x1 - v.x0) * 0.04
+  const withLine = inView && (o.kind === 'cos' || !shiftShown)
+  return {
+    curves: [{ color: 'bad', segments, expr: parsed.expr }],
+    lines: withLine ? [{ from: [0, y], to: [-phi, y], color: 'bad', label: '\\varphi', labelAt: [-phi / 2, y] }] : [],
+    points: inView ? [{ at: [-phi, y], color: 'bad' }] : [],
+    caption: `Rot der typische Fehler: um $${pvLatex(pvAbs(o.phi))}$ statt um $${pvLatex(pvAbs(o.shift))}$ nach ${dir} verschoben, also um $\\varphi$ statt um $\\frac{\\varphi}{\\omega}$. Das ergibt $y = ${wrongLatex}${expanded}$, eine andere Kurve. Richtig ist $y = ${right}$: Das $\\omega$ vor dem $x$ wirkt auch auf die Verschiebung.`,
   }
 }
 

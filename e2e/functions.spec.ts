@@ -275,6 +275,56 @@ test('Graph ablesen frei: r · 2^{ax} + b, „Asymptote auf der x-Achse“ erkan
   expect(errors).toEqual([])
 })
 
+// M13 Schritt 5b-3: Bild „Kurve aufbauen“ beim Ergebnis
+test('Graph ablesen: Kurve aufbauen aus sin x und typischer Fehler um φ statt φ/ω', async ({ page }) => {
+  const errors = collectErrors(page)
+  // ablesen.4-2: f(x) = 4\sin\left(\pi x + \frac{\pi}{2}\right) + 2, alle fünf Stufen, φ/ω = 1/2
+  await page.goto('./#/ueben/funktionen/ablesen.4-2')
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  await solveWholeTask(page)
+  const graph = page.getByTestId('function-graph').nth(1)
+  await expect(graph).toHaveAttribute('data-build', 'idle')
+  await expect(graph.getByTestId('build-steps')).toHaveCount(0)
+  await graph.getByRole('button', { name: 'Kurve aufbauen' }).click()
+  await expect(graph).toHaveAttribute('data-build', 'run')
+  // während des Aufbaus: die wandernde Kurve und blass das Ziel, die Liste wächst
+  await expect(graph.locator('[data-curve="build"]')).toHaveCount(1)
+  await expect(graph.locator('[data-curve="target"]')).toHaveCount(1)
+  await expect(graph.getByTestId('build-steps').locator('li')).toHaveCount(2, { timeout: 5000 })
+  await expect(graph.getByTestId('build-steps')).toContainText('Richtung strecken')
+  await expect(graph.getByTestId('build-steps').locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Kurve aufbauen, während des Aufbaus')
+  // der Fehler gehört zum fertigen Bild: Der Aufbau springt ans Ende
+  await graph.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(graph).toHaveAttribute('data-build', 'done')
+  await expect(graph.getByTestId('build-steps').locator('li')).toHaveCount(5)
+  await expect(graph.locator('[data-curve="mistake"]')).toHaveCount(1)
+  await expect(graph.locator('[data-curve="build"]')).toHaveCount(0)
+  await expect(graph.getByText(/Rot der typische Fehler/)).toBeVisible()
+  await expectCleanPage(page, 'Kurve aufbauen, Fehler')
+  // noch einmal ganz abspielen: am Ende wieder das Ergebnis-Bild mit allen Stufen
+  await graph.getByRole('button', { name: 'Fehler ausblenden' }).click()
+  await graph.getByRole('button', { name: 'Kurve aufbauen' }).click()
+  await expect(graph).toHaveAttribute('data-build', 'run')
+  await expect(graph).toHaveAttribute('data-build', 'done', { timeout: 20000 })
+  await expect(graph.getByTestId('build-steps').locator('li')).toHaveCount(5)
+  await expect(graph.getByText(/^Im Bild:/)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Graph ablesen: Kurve aufbauen bei „Bewegung reduzieren“ ohne Animation', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/karten/funktionen/fkt-schwingung')
+  const graph = page.locator('[data-testid="function-graph"][data-build]').first()
+  await expect(graph).toHaveAttribute('data-build', 'idle')
+  await graph.getByRole('button', { name: 'Kurve aufbauen' }).click()
+  await expect(graph).toHaveAttribute('data-build', 'done')
+  await expect(graph.getByTestId('build-steps').locator('li').first()).toContainText('Start')
+  await expectCleanPage(page, 'Kurve aufbauen auf der Lernkarte')
+  expect(errors).toEqual([])
+})
+
 test('Graph ablesen: Lernkarten mit Graph und Rechenweg', async ({ page }) => {
   const errors = collectErrors(page)
   for (const [id, title] of [

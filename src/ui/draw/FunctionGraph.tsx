@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { GraphColor, GraphFigure, GraphLine, GraphView, Pt } from '../../engine/analysis/graph.ts'
+import { type GraphColor, type GraphFigure, type GraphLine, type GraphView, type Pt, buildSegments } from '../../engine/analysis/graph.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
+import { buildDuration, buildMoment } from './buildTimeline.ts'
 import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
 
 // Graphen (M13 Schritt 3b): Achsen, Gitter, Kurven aus den Stützstellen der Engine, Linien, Punkte (hohl = Lücke) und
@@ -9,6 +10,10 @@ import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
 // dabei stetig ineinander über (Breite und Höhe auf der Logarithmus-Skala). Teile mit phase k erscheinen ab Ausschnitt k.
 // Bei „Bewegung reduzieren“ springt das Bild gleich zum letzten Ausschnitt. „Typischen Fehler zeigen“ blendet rote
 // Teile ein (graph.mistake).
+// „Kurve aufbauen“ (graph.build, M13 Schritt 5b-3): Die Maße verschwinden, der Ausschnitt wächst auf die Höhe des Aufbaus,
+// dann entsteht die Kurve Stufe für Stufe aus cos x bzw. sin x (die Kurven rechnet die Engine, buildSegments), blass
+// gestrichelt das Ziel. Bei jeder Stufe hält das Bild mit ihren Hilfslinien, darunter wächst die Liste der Stufen. Zum
+// Schluss sind Ausschnitt und Maße wieder wie vorher, die Liste bleibt. Bei „Bewegung reduzieren“ gleich die ganze Liste.
 
 const COLORS: Record<GraphColor, string> = {
   a: 'var(--vec-a)',
@@ -44,11 +49,63 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const last = graph.views.length - 1
   const [t, setT] = useState(0)
   const [showMistake, setShowMistake] = useState(false)
+  const build = graph.build
+  // Kurve aufbauen: vergangene Zeit, solange es läuft; höchste erreichte Stufe (−1: noch nicht gestartet)
+  const [buildMs, setBuildMs] = useState<number | null>(null)
+  const [reached, setReached] = useState(-1)
   const frame = useRef<number | null>(null)
   const clip = useId()
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
   }, [])
+  // ein neuer Graph (z. B. nach der Abgabe in der Klausur) beginnt wieder von vorn
+  useEffect(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+    setBuildMs(null)
+    setReached(-1)
+    setShowMistake(false)
+  }, [graph])
+
+  function playBuild() {
+    if (!build) return
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    const last = build.stages.length - 1
+    setShowMistake(false)
+    if (reducedMotion()) {
+      setBuildMs(null)
+      setReached(last)
+      return
+    }
+    const total = buildDuration(build.stages.length)
+    const start = performance.now()
+    setBuildMs(0)
+    setReached(0)
+    const tick = (now: number) => {
+      const ms = now - start
+      if (ms >= total) {
+        frame.current = null
+        setBuildMs(null)
+        setReached(last)
+        return
+      }
+      setBuildMs(ms)
+      setReached((r) => Math.max(r, buildMoment(ms, build.stages.length).stage))
+      frame.current = requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+
+  function toggleMistake() {
+    // der Fehler gehört zum fertigen Bild: ein laufender Aufbau springt ans Ende
+    if (buildMs !== null && build) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      frame.current = null
+      setBuildMs(null)
+      setReached(build.stages.length - 1)
+    }
+    setShowMistake((v) => !v)
+  }
 
   function play() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
@@ -66,18 +123,24 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     frame.current = requestAnimationFrame(tick)
   }
 
-  const view = viewAt(graph.views, t)
+  const moment = build && buildMs !== null ? buildMoment(buildMs, build.stages.length) : null
+  const view = moment && build ? between(graph.views[0], build.view, moment.zoom) : viewAt(graph.views, t)
+  const ticks = moment && build ? build.ticks : graph.ticks
   const sx = (x: number) => ((x - view.x0) / (view.x1 - view.x0)) * W
   const sy = (y: number) => H - ((y - view.y0) / (view.y1 - view.y0)) * H
   const shown = (phase?: number) => (phase ?? 0) <= t + 1e-6
-  const lines = [...graph.lines.filter((l) => shown(l.phase)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
-  const points = [...graph.points.filter((p) => shown(p.phase)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
+  // beim Aufbau nur die Hilfslinien der Stufe, bei der das Bild gerade hält
+  const stageMarks = moment && build && moment.holding ? build.stages[moment.stage] : null
+  const lines = moment ? (stageMarks?.lines ?? []) : [...graph.lines.filter((l) => shown(l.phase)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
+  const points = moment ? (stageMarks?.points ?? []) : [...graph.points.filter((p) => shown(p.phase)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
+  const buildCurve = moment && build ? buildSegments(build, moment.t) : null
+  const mistakeCurves = !moment && showMistake ? (graph.mistake?.curves ?? []) : []
 
   // feste Gitterlinien (Graph ablesen, M13 Schritt 5b-1) oder Abstand 1, 2, 5 mal 10^k
   const grid = useMemo(() => {
-    if (graph.ticks) {
-      const xs = graph.ticks.x.map((t) => t.at)
-      const ys = graph.ticks.y.map((t) => t.at)
+    if (ticks) {
+      const xs = ticks.x.map((t) => t.at)
+      const ys = ticks.y.map((t) => t.at)
       return { xs, ys, dx: xs.length > 1 ? xs[1] - xs[0] : 1, dy: ys.length > 1 ? ys[1] - ys[0] : 1 }
     }
     const xs: number[] = []
@@ -87,7 +150,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     for (let x = Math.ceil(view.x0 / dx) * dx; x <= view.x1; x += dx) xs.push(x)
     for (let y = Math.ceil(view.y0 / dy) * dy; y <= view.y1; y += dy) ys.push(y)
     return { xs, ys, dx, dy }
-  }, [graph.ticks, view.x0, view.x1, view.y0, view.y1])
+  }, [ticks, view.x0, view.x1, view.y0, view.y1])
 
   const path = (seg: readonly Pt[]) => seg.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('')
   // Name einer Linie: die erste bei 58 %, die zweite bei 80 % der Breite (sonst lägen sie übereinander), wenn sie dort im Bild ist
@@ -102,7 +165,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     return { x: sx(x), y: sy(y), tex: l.label, color: COLORS[l.color] }
   }
   const labels = [
-    ...graph.curves.flatMap((c) => {
+    ...(moment ? [] : graph.curves).flatMap((c) => {
       if (!c.label) return []
       // Punkt der Kurve bei etwa 92 % der Breite
       const target = view.x0 + (view.x1 - view.x0) * 0.92
@@ -118,14 +181,14 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const xAxis = view.y0 <= 0 && view.y1 >= 0 ? sy(0) : null
   const yAxis = view.x0 <= 0 && view.x1 >= 0 ? sx(0) : null
   // Zahlen an festen Teilstrichen: unter der x-Achse (mittig), links der y-Achse (rechtsbündig; ganz links: rechts davon)
-  const tickLabels = graph.ticks
+  const tickLabels = ticks
     ? [
         ...(xAxis === null
           ? []
-          : graph.ticks.x.filter((t) => t.latex && sx(t.at) > 10 && sx(t.at) < W - 10).map((t) => ({ key: `x${t.at}`, x: sx(t.at), y: Math.min(H - 14, xAxis + 4), tex: t.latex!, transform: 'translate(-50%, 0)' }))),
+          : ticks.x.filter((t) => t.latex && sx(t.at) > 10 && sx(t.at) < W - 10).map((t) => ({ key: `x${t.at}`, x: sx(t.at), y: Math.min(H - 14, xAxis + 4), tex: t.latex!, transform: 'translate(-50%, 0)' }))),
         ...(yAxis === null
           ? []
-          : graph.ticks.y
+          : ticks.y
               .filter((t) => t.latex && sy(t.at) > 8 && sy(t.at) < H - 8)
               .map((t) => ({ key: `y${t.at}`, x: yAxis < 34 ? yAxis + 4 : yAxis - 4, y: sy(t.at), tex: t.latex!, transform: yAxis < 34 ? 'translate(0, -50%)' : 'translate(-100%, -50%)' }))),
       ]
@@ -133,7 +196,12 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const caption = showMistake && graph.mistake ? graph.mistake.caption : t >= last && graph.zoomedCaption ? graph.zoomedCaption : graph.caption
 
   return (
-    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="function-graph" data-view={Math.round(t)}>
+    <figure
+      className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3"
+      data-testid="function-graph"
+      data-view={Math.round(t)}
+      {...(build ? { 'data-build': moment ? 'run' : reached >= 0 ? 'done' : 'idle', 'data-stage': moment ? moment.stage : reached } : {})}
+    >
       <div className="relative mx-auto w-full max-w-sm" style={{ maxHeight: 'min(260px, 32dvh)', aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" aria-hidden>
           <defs>
@@ -150,7 +218,18 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             ))}
             {xAxis !== null && <line x1={0} x2={W} y1={xAxis} y2={xAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
             {yAxis !== null && <line y1={0} y2={H} x1={yAxis} x2={yAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
-            {graph.curves.map((c, i) => c.segments.map((seg, j) => <path key={`c${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS[c.color]} strokeWidth="2.5" strokeLinejoin="round" data-curve={i} />))}
+            {mistakeCurves.map((c, i) => c.segments.map((seg, j) => <path key={`m${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS[c.color]} strokeWidth="2.5" strokeLinejoin="round" data-curve="mistake" />))}
+            {/* beim Aufbau ist die fertige Kurve das blasse Ziel */}
+            {graph.curves.map((c, i) =>
+              c.segments.map((seg, j) =>
+                buildCurve ? (
+                  <path key={`c${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS.muted} strokeOpacity="0.7" strokeWidth="2" strokeDasharray="5 4" data-curve="target" />
+                ) : (
+                  <path key={`c${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS[c.color]} strokeWidth="2.5" strokeLinejoin="round" data-curve={i} />
+                ),
+              ),
+            )}
+            {buildCurve?.map((seg, j) => <path key={`b${j}`} d={path(seg)} fill="none" stroke={COLORS.a} strokeWidth="2.5" strokeLinejoin="round" data-curve="build" />)}
             {lines.map((l, i) => (
               <line key={`l${i}`} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={COLORS[l.color]} strokeWidth="2" strokeDasharray={l.dashed ? '6 4' : undefined} data-line={l.color} />
             ))}
@@ -159,7 +238,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             ))}
           </g>
           {xAxis !== null &&
-            !graph.ticks &&
+            !ticks &&
             grid.xs.map((x) =>
               Math.abs(x) < grid.dx / 2 || sx(x) < 16 || sx(x) > W - 16 ? null : (
                 <text key={`tx${x}`} x={sx(x)} y={Math.min(H - 3, xAxis + 13)} fontSize="10" textAnchor="middle" fill="var(--vec-axis)">
@@ -168,7 +247,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
               ),
             )}
           {yAxis !== null &&
-            !graph.ticks &&
+            !ticks &&
             grid.ys.map((y) =>
               Math.abs(y) < grid.dy / 2 || sy(y) < 8 || sy(y) > H - 8 ? null : (
                 <text key={`ty${y}`} x={Math.max(3, yAxis - 4)} y={sy(y) + 3.5} fontSize="10" textAnchor={yAxis - 4 < 20 ? 'start' : 'end'} fill="var(--vec-axis)">
@@ -200,8 +279,20 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
         ))}
       </div>
       <figcaption className="space-y-2">
-        {(last > 0 || graph.mistake) && (
+        {(last > 0 || graph.mistake || build) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {build && (
+              <button
+                type="button"
+                onClick={playBuild}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
+              >
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path d="M2 1.2v9.6L10.4 6z" fill="currentColor" />
+                </svg>
+                Kurve aufbauen
+              </button>
+            )}
             {last > 0 && (
               <button
                 type="button"
@@ -218,7 +309,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
               <button
                 type="button"
                 aria-pressed={showMistake}
-                onClick={() => setShowMistake((v) => !v)}
+                onClick={toggleMistake}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)] ${showMistake ? 'border-red-400 text-red-700' : 'border-zinc-300'}`}
               >
                 {showMistake ? 'Fehler ausblenden' : 'Typischen Fehler zeigen'}
@@ -226,7 +317,17 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             )}
           </div>
         )}
-        <RichText text={caption} className="block text-sm text-zinc-600 text-pretty" inline />
+        {build && reached >= 0 && (
+          // die Stufen, so weit der Aufbau gekommen ist; die gerade entstehende hervorgehoben
+          <ol className="space-y-1 text-sm text-zinc-700" data-testid="build-steps" aria-live="polite">
+            {build.stages.slice(0, reached + 1).map((s, i) => (
+              <li key={s.id} data-stage={s.id} className={`rounded-lg px-2 py-1 ${moment && moment.stage === i ? 'bg-accent-100 text-zinc-900' : ''}`}>
+                <RichText text={`**${i === 0 ? s.title : `${i}. ${s.title}`}** ${s.text}`} inline />
+              </li>
+            ))}
+          </ol>
+        )}
+        {!moment && <RichText text={caption} className="block text-sm text-zinc-600 text-pretty" inline />}
       </figcaption>
     </figure>
   )
