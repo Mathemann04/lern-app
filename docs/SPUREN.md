@@ -19,7 +19,7 @@ Schritte brachen am Limit ab, und niemand testete zwischendurch (Zählung in doc
 **Manuell:** Der Nutzer schreibt z. B. „Mach den nächsten Schritt von Spur A (Mathe) laut docs/SPUREN.md.“ Die
 Sitzung arbeitet den Ablauf unten ab (Schild, offene Fragen, ein Schritt, Pull Request, warten bis übernommen) und sagt am
 Ende, was sich ausprobieren lässt, welcher Schritt welcher Spur als Nächstes dran ist und welcher Aufwand dafür nötig ist:
-„Hoch“ als Regel, „Sehr hoch“ nur für Schritte, die neue Rechenteile der Engine oder neue Bilder bauen. Nach den Klausuren: M12
+„Hoch“ als Regel, „Sehr hoch“ nur für Schritte, die neue Rechenteile der Engine oder neue Bilder bauen. Nach den Klausuren: M14 (einheitliche Struktur wie Chemie, Wunsch des Nutzers), M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
