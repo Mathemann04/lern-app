@@ -8,7 +8,7 @@ import { parseLatex } from '../parse/latex.ts'
 import { LEVELS, type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { CBRT, EXP, LN, R, SQRT, type Unit, analyze, chainExpr, lin, mob, recip } from './chain.ts'
-import { DOMAIN_ERROR_IDS, EDGE_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
+import { DOMAIN_ERROR_IDS, EDGE_ERROR_IDS, FUNCTION_ERROR_RULES, GRAPH_ERROR_IDS } from './functionErrorRules.ts'
 import { inSet, ptNum, samplesIn, setLatex } from './interval.ts'
 import { INVERSE_FAMILIES, type InverseTask, buildInverseTask, hasNestedFrac } from './inverseTasks.ts'
 
@@ -175,7 +175,8 @@ describe('Fehler und Lernkarten', () => {
       // Fehler am Rand: bisher nur in der Klausuraufgabe (edges.test.ts)
       // Fehler am Rand: bisher nur in der Klausuraufgabe (edges.test.ts); Bedingungen und Ungleichungen: nur im Baustein
       // „Definitionsbereich und Wertemenge“ (domainTasks.test.ts)
-      if (!EDGE_ERROR_IDS.has(r.id) && !DOMAIN_ERROR_IDS.has(r.id)) expect(used.has(r.id), r.id).toBe(true)
+      // Graph ablesen: nur im Baustein „Graph ablesen“ (waveTasks.test.ts)
+      if (!EDGE_ERROR_IDS.has(r.id) && !DOMAIN_ERROR_IDS.has(r.id) && !GRAPH_ERROR_IDS.has(r.id)) expect(used.has(r.id), r.id).toBe(true)
       expect(onCards.has(r.id), r.id).toBe(true)
     }
     for (const id of onCards) expect(FUNCTION_ERROR_RULES.some((r) => r.id === id), id).toBe(true)
@@ -187,8 +188,9 @@ describe('Fehler und Lernkarten', () => {
     for (const card of FUNCTION_CARD_LIST) {
       for (const e of card.examples) {
         if (!('fkt' in e)) throw new Error('Beispiel ohne Aufgabe')
-        // Beispiele des Bausteins „Definitionsbereich und Wertemenge“ prüft domainTasks.test.ts
-        if (e.fkt.family === 'bereiche') continue
+        // Beispiele der Bausteine „Definitionsbereich und Wertemenge“ und „Graph ablesen“ prüfen domainTasks.test.ts und
+        // waveTasks.test.ts
+        if (e.fkt.family === 'bereiche' || e.fkt.family === 'ablesen') continue
         const t = buildInverseTask({ level: e.fkt.level, seed: blockSeed('umkehr', e.fkt.seed) }, e.fkt.family)
         expect(t.family).toBe(e.fkt.family)
       }

@@ -175,3 +175,21 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   `barsOf` (Enden `in`/`out`/`cut`), `pickPoint` (drei Stufen `POINT_TIERS`), `pickLabel`, Fehler $-f$ (`mirror.mistake`), Sätze.
   Tests `analysis/mirror.test.ts` (unabhängig nachgeprüft: Kurve auf f über D_f, Spiegelpunkte auf $f^{-1}$, Balken, Asymptoten
   numerisch, Enden, P und P'; vor einem Pull Request einmal mit `PER_LEVEL` 300 laufen lassen).
+- Baustein „Graph ablesen“ (M13 Schritt 5b-1; 5b geteilt: 5b-2 Klausuraufgabe, 5b-3 Bild „Kurve aufbauen“): Id `ablesen`, Code 71,
+  `analysis/waveTasks.ts` (`buildWaveTask(ref, kind?)`, Zufall `funktionen:ablesen:Stufe:Startwert`; Art und Schritte `specFor`
+  vorab, dann bis 200 Versuche nur für die Zahlen; `kind` für Lernkarten). Werte `PV` = Bruch mal π^−1/0/1 (`pvLatex`,
+  `pvNum`, `normRange` in ]−P/2, P/2], `sameModulo`). Schwingung `Osc`: ω aus `OMEGA_PI` bzw. `OMEGA_INT` (x-Achse ganzzahlig,
+  ω = qπ, Anteil `INT_SCALE_SHARE`), `k` Kästchen je Periode, Kästchen `d = T/k` (Filter: Nenner von d/π in `PI_GRID_DENS`, bei
+  ganzzahliger Achse d in `INT_GRIDS`), φ = 2πj/k, Ablesepunkt `p = −φ/ω` (Hochpunkt bzw. steigender Durchgang, immer auf dem
+  Gitter). Schritte (`valueStep`: falsche Werte bis auf `modulo` verschieden, höchstens drei, `WaveAnswer` mit allen falschen
+  Werten für den freien Modus) `ruhelage`, `amplitude`, `periode`, `kreisfrequenz` (ohne `periode` mit T in der Erklärung, Stufe 5
+  aus der halben Periode), `laufzeit` (modulo T), `phase` (modulo 2π; bei φ = 0 fallen Fehler zusammen, darum auch Tiefpunkt und
+  Bezugspunkt als Folgen), `umrechnen` (ψ der anderen Form); Arkustangens (`ARCTAN_SHARE` ab Stufe 3, r halb oder ganz, a ≠ 0,
+  b = mπ/4): `mitte`, `faktor`, `verschiebung`, Stufe 5 `funktion` (Formel wählen). Höhen mit Dezimalkomma (`heightLatex`,
+  `{,}`), in Formeln Brüche. Form `ablesen:Stufe:Art:Achse:Schritte:A:b:ω:k:φ` bzw. mit r, a, b. Bild `oscGraph`/`arctanGraph`
+  (`GraphFigure.ticks` mit `ticksAlong`: Zahl an jeder m-ten Linie, nicht bei 0), Ergebnis `oscResultGraph` (Ruhelage immer,
+  Amplitude, Periode zwischen Tief- bzw. Hochpunkten, Ablesepunkt mit gestrichelter Senkrechten, Verschiebung auf der Ruhelage)
+  bzw. `arctanResultGraph`. Frei `analysis/waveFree.ts` (`checkWaveEntries`: Kästchen je Wert, Tastatur `limit`, Folgefehler ω/φ/ψ,
+  „fast“ bei gerundeten Werten). Fehler `GRAPH_ERROR_IDS` (27, `fkt-gr-…`), Karten `fkt-schwingung`, `fkt-phase`, `fkt-arctan`
+  (Beispiele `{ fkt: { family: 'ablesen', kind, level, seed } }`). Tests `analysis/waveTasks.test.ts` (Antworten aus ihrem LaTeX
+  an der Kurve aus der Formel des Ergebnisses geprüft), Browser-Tests in `e2e/functions.spec.ts`.

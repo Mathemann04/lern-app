@@ -73,7 +73,13 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const lines = [...graph.lines.filter((l) => shown(l.phase)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
   const points = [...graph.points.filter((p) => shown(p.phase)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
 
+  // feste Gitterlinien (Graph ablesen, M13 Schritt 5b-1) oder Abstand 1, 2, 5 mal 10^k
   const grid = useMemo(() => {
+    if (graph.ticks) {
+      const xs = graph.ticks.x.map((t) => t.at)
+      const ys = graph.ticks.y.map((t) => t.at)
+      return { xs, ys, dx: xs.length > 1 ? xs[1] - xs[0] : 1, dy: ys.length > 1 ? ys[1] - ys[0] : 1 }
+    }
     const xs: number[] = []
     const ys: number[] = []
     const dx = niceStep(view.x1 - view.x0, 6)
@@ -81,12 +87,13 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     for (let x = Math.ceil(view.x0 / dx) * dx; x <= view.x1; x += dx) xs.push(x)
     for (let y = Math.ceil(view.y0 / dy) * dy; y <= view.y1; y += dy) ys.push(y)
     return { xs, ys, dx, dy }
-  }, [view.x0, view.x1, view.y0, view.y1])
+  }, [graph.ticks, view.x0, view.x1, view.y0, view.y1])
 
   const path = (seg: readonly Pt[]) => seg.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('')
   // Name einer Linie: die erste bei 58 %, die zweite bei 80 % der Breite (sonst lägen sie übereinander), wenn sie dort im Bild ist
   const lineLabel = (l: GraphLine, i: number) => {
     if (!l.label) return null
+    if (l.labelAt) return { x: sx(l.labelAt[0]), y: sy(l.labelAt[1]), tex: l.label, color: COLORS[l.color] }
     const [x0, y0] = l.from
     const [x1, y1] = l.to
     const x = l.from[0] === l.to[0] ? x0 : view.x0 + (view.x1 - view.x0) * (0.58 + 0.22 * (i % 2))
@@ -110,6 +117,19 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   ]
   const xAxis = view.y0 <= 0 && view.y1 >= 0 ? sy(0) : null
   const yAxis = view.x0 <= 0 && view.x1 >= 0 ? sx(0) : null
+  // Zahlen an festen Teilstrichen: unter der x-Achse (mittig), links der y-Achse (rechtsbündig; ganz links: rechts davon)
+  const tickLabels = graph.ticks
+    ? [
+        ...(xAxis === null
+          ? []
+          : graph.ticks.x.filter((t) => t.latex && sx(t.at) > 10 && sx(t.at) < W - 10).map((t) => ({ key: `x${t.at}`, x: sx(t.at), y: Math.min(H - 14, xAxis + 4), tex: t.latex!, transform: 'translate(-50%, 0)' }))),
+        ...(yAxis === null
+          ? []
+          : graph.ticks.y
+              .filter((t) => t.latex && sy(t.at) > 8 && sy(t.at) < H - 8)
+              .map((t) => ({ key: `y${t.at}`, x: yAxis < 34 ? yAxis + 4 : yAxis - 4, y: sy(t.at), tex: t.latex!, transform: yAxis < 34 ? 'translate(0, -50%)' : 'translate(-100%, -50%)' }))),
+      ]
+    : []
   const caption = showMistake && graph.mistake ? graph.mistake.caption : t >= last && graph.zoomedCaption ? graph.zoomedCaption : graph.caption
 
   return (
@@ -139,6 +159,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             ))}
           </g>
           {xAxis !== null &&
+            !graph.ticks &&
             grid.xs.map((x) =>
               Math.abs(x) < grid.dx / 2 || sx(x) < 16 || sx(x) > W - 16 ? null : (
                 <text key={`tx${x}`} x={sx(x)} y={Math.min(H - 3, xAxis + 13)} fontSize="10" textAnchor="middle" fill="var(--vec-axis)">
@@ -147,6 +168,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
               ),
             )}
           {yAxis !== null &&
+            !graph.ticks &&
             grid.ys.map((y) =>
               Math.abs(y) < grid.dy / 2 || sy(y) < 8 || sy(y) > H - 8 ? null : (
                 <text key={`ty${y}`} x={Math.max(3, yAxis - 4)} y={sy(y) + 3.5} fontSize="10" textAnchor={yAxis - 4 < 20 ? 'start' : 'end'} fill="var(--vec-axis)">
@@ -155,6 +177,17 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
               ),
             )}
         </svg>
+        {tickLabels.map((l) => (
+          <span
+            key={l.key}
+            // Brüche (\tfrac) größer, damit Zähler und Nenner lesbar bleiben
+            className={`pointer-events-none absolute whitespace-nowrap rounded bg-surface/80 px-px leading-none ${l.tex.includes('frac') ? 'text-[16px]' : 'text-[13px]'}`}
+            data-tick={l.key}
+            style={{ left: `${(l.x / W) * 100}%`, top: `${(l.y / H) * 100}%`, transform: l.transform, color: 'var(--vec-axis)' }}
+          >
+            <Formula tex={l.tex} />
+          </span>
+        ))}
         {labels.map((l, i) => (
           <span
             key={i}

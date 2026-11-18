@@ -12,6 +12,7 @@ import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
+import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
 import type { GuidedTaskBase } from '../../engine/guided/types.ts'
 import { buildVectorTask } from '../../engine/linalg/vectorTasks.ts'
 import { blockSeed } from '../../engine/tasks/taskNumber.ts'
@@ -197,17 +198,19 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
 // seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“; seit 5a-4 mit dem Bild
-// „Spiegeln“ (Umkehrfunktion) bzw. dem Graphen mit den Balken (Wertemenge)
+// „Spiegeln“ (Umkehrfunktion) bzw. dem Graphen mit den Balken (Wertemenge); seit 5b-1 Graph ablesen (der Graph mit den
+// abgelesenen Maßen steht unter dem Rechenweg, TaskLines)
 function FunctionExample({ example }: { example: FunctionCardExample }) {
   const task = useMemo(() => {
     const e = example.fkt
+    if (e.family === 'ablesen') return buildWaveTask({ level: e.level, seed: blockSeed('ablesen', e.seed) }, e.kind)
     return e.family === 'bereiche' ? buildDomainTask({ level: e.level, seed: blockSeed('bereiche', e.seed) }, e.kind) : buildInverseTask({ level: e.level, seed: blockSeed('umkehr', e.seed) }, e.family)
   }, [example])
   return (
     <>
       <TaskLines task={task} />
-      {task.resultSets && <SetLines figure={task.resultSets} />}
-      {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
+      {'resultSets' in task && task.resultSets && <SetLines figure={task.resultSets} />}
+      {'resultMirror' in task && task.resultMirror && <MirrorGraph input={task.resultMirror} />}
     </>
   )
 }

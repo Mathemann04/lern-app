@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1, 5a-2a, 5a-2b und 5a-3 fertig (15. bis
-17.11.2026), als Nächstes Schritt 5a-4.
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4 und 5b-1 fertig (15. bis
+18.11.2026), als Nächstes Schritt 5b-2 (Klausuraufgabe „Graph ablesen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -330,7 +330,16 @@ Pull Request.
        die Achse; „Typischen Fehler zeigen“: an der $x$-Achse gespiegelt). Graph mit der Wertemenge als Balken an der $y$-Achse
        auch beim Ergebnis der Aufgaben zur Wertemenge aus 5a-3. **Fertig** (18.11.2026), Einzelheiten unten unter „Bild
        Spiegeln: so gebaut“.
-   - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
+   - **5b** (geteilt am 18.11.2026 wie 5a, weil der Schritt sehr groß ist; die Klausuraufgabe vor dem Bild, weil der
+     Klausurmodus Vorrang hat):
+     - **5b-1:** Baustein „Graph ablesen“ (Schwingungen in Sinus- und Kosinusform, $r\arctan(x - a) + b$) in fünf Stufen,
+       geführt und frei, Lernkarten, typische Fehler; der Graph mit Gitter in Vielfachen von $\pi$ ist die Aufgabe, beim Ergebnis
+       mit den abgelesenen Maßen. **Fertig** (18.11.2026), Einzelheiten unten unter „Graph ablesen: so gebaut“.
+     - **5b-2:** Klausuraufgabe „Graph ablesen“ (Ruhelage, Amplitude, primitive Periode, Kreisfrequenz, Phasenwinkel,
+       Laufzeitdifferenz mit Begründung am Graphen; Falle „Ruhelage 0“; seltener Sinus ohne vorgegebene Form,
+       $r\arctan(x - a) + b$ und $r \cdot 2^{ax} + b$ als $c\,e^{kx} + d$).
+     - **5b-3:** Bild „Kurve aufbauen“ („Abspielen“ baut die Kurve aus $\cos x$ auf: strecken, stauchen, verschieben, heben;
+       „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben).
    - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
      und Lehrbuch und „Terme umformen“ mit Bausteinen zum Ankreuzen. Vorschlag zum Teilen: **5c-1** Namen ändern und Bausteine
      für das, was „Vereinfachen“ heute kann; **5c-2** Potenz- und Wurzelgesetze (mit „Nenner rational machen“); **5c-3**
@@ -689,6 +698,53 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   5, z. B. $-\frac{2}{\ln(3x - 4)}$) und Kurven, die bei $\ln$ mitten im Bild bzw. bei $\frac{1}{\ln}$ vor dem leeren Punkt
   endeten (Kommazahlen kommen nicht nah genug an den Rand: jetzt bis zur letzten Stelle davor, dann senkrecht bis zum Grenzwert
   bzw. über den Bildrand). Tests prüfen jetzt jedes Stück von $D_f$ und das Ende an jeder Asymptote und jedem leeren Punkt.
+
+## Graph ablesen: so gebaut (Schritt 5b-1)
+
+- **Baustein** `ablesen` (Code 71, Nummern `ablesen.3-4711`, `analysis/waveTasks.ts`) in der Tätigkeit „Funktionen“. Der Graph
+  ist die Aufgabe (`GuidedTaskBase.graph`, unter dem Arbeitsauftrag); oben steht die gesuchte Form, z. B.
+  $f(x) = A\cos(\omega x + \varphi) + b$, darunter $A > 0$, $\omega > 0$, $-\pi < \varphi \le \pi$.
+- **Werte exakt** als Bruch mal $\pi^{-1}$, $\pi^0$ oder $\pi^1$ (`PV`). Schwingung: $\omega$ aus einer Liste (Stufe 1: $1, 2,
+  \frac{1}{2}$; sonst bis $4$ und Brüche wie $\frac{2}{3}$, $\frac{4}{3}$), $\varphi = \frac{2\pi j}{k}$ mit $k$ Kästchen je Periode
+  (Stufe 1 und 2: 4 oder 8, sonst auch 6 und 12). Ein Kästchen ist $\frac{T}{k}$ breit: So liegen Hochpunkt bzw. steigender
+  Durchgang $x_0 = -\frac{\varphi}{\omega}$ und $x_0 + T$ immer auf dem Gitter. In etwa jeder vierten Aufgabe ab Stufe 2 ist die
+  $x$-Achse ganzzahlig und $\omega$ enthält $\pi$ (z. B. $\omega = \frac{\pi}{4}$, $T = 8$). Ruhelage und Amplitude ganz oder halb
+  ($b = 0$ öfter: Falle der Klausur), $y$-Gitter 1 oder $\frac{1}{2}$. Arkustangens: $r \in \{\frac{1}{2}, 1, \frac{3}{2}, 2\}$
+  (Stufe 4 und 5 auch negativ), $a$ ganz und nicht 0, $b = \frac{m\pi}{4}$; $y$-Gitter $\frac{\pi}{4}$, Asymptoten gestrichelt.
+- **Stufen:** 1 Ruhelage und/oder Amplitude; 2 Periode und Kreisfrequenz (manchmal mit Ruhelage oder Amplitude davor); 3
+  Kreisfrequenz, Laufzeitdifferenz, Phasenwinkel bzw. Arkustangens: $b$ und $a$; 4 wie in der Klausur alle sechs Werte bzw.
+  $b$, $r$, $a$; 5 dazu Sinus- und Kosinusform ineinander ($\psi$, die Hälfte in Sinusform gegeben), die Periode aus einer halben
+  Periode, bzw. Arkustangens mit der ganzen Funktion zum Auswählen. Arkustangens ab Stufe 3 in etwa 30 % der Aufgaben, Sinusform
+  in etwa einem Viertel (Stufe 5 die Hälfte). Art und Schritte stehen je Nummer vorab fest.
+- **Rechenweg:** je Wert ein Schritt mit Erklärung aus den Zahlen am Graphen ($y_{\max}$, $y_{\min}$, Lage zweier Hochpunkte bzw.
+  steigender Durchgänge, $\omega = \frac{2\pi}{T}$, $\frac{\varphi}{\omega} = -x_0$ mit $-\frac{T}{2} \le x_0 < \frac{T}{2}$,
+  $\varphi = \omega \cdot \frac{\varphi}{\omega}$, $\sin u = \cos\left(u - \frac{\pi}{2}\right)$ mit Umrechnen in $]-\pi, \pi]$;
+  Asymptoten, Mitte, $\lvert r\rvert \cdot \pi$ = Abstand, Wendepunkt $(a \mid b)$). Höhen mit Dezimalkomma wie an der Achse.
+- **Bild:** `FunctionGraph` mit festen Gitterlinien `GraphFigure.ticks` (Zahlen als KaTeX, Vielfache von $\pi$ als kleine Brüche,
+  an jeder m-ten Linie, mindestens 40 Bildpunkte auseinander) und Satz „Ein Kästchen ist … breit, … hoch.“ Beim Ergebnis
+  (`resultGraph`, auch im freien Modus und auf den Lernkarten): Ruhelage gestrichelt, Amplitude orange am rechten Hochpunkt,
+  Periode violett von Tiefpunkt zu Tiefpunkt (sonst Hochpunkt zu Hochpunkt), Ablesepunkt mit gestrichelter Senkrechten und die
+  Verschiebung $\frac{\varphi}{\omega}$ auf der Ruhelage; beim Arkustangens Wendepunkt und $\lvert r\rvert\pi$. Linien können ihren
+  Namen an einer festen Stelle tragen (`GraphLine.labelAt`).
+- **Frei:** je gefragtem Wert ein Kästchen (`waveFree.ts`, Tastatur der Grenzwerte mit $\pi$ und Brüchen); gleichwertig bis auf
+  Vielfache von $T$ bzw. $2\pi$; Folgefehler zählen nicht doppelt ($\omega$ zur eigenen Periode, $\varphi$ zu eigener
+  Laufzeitdifferenz, $\psi$ zum eigenen $\varphi$); typischer Fehler am ersten falschen Wert; gerundete Werte: „Gib den Wert genau
+  an“.
+- **Typische Fehler** (27, `fkt-gr-…`, `GRAPH_ERROR_IDS`): Ruhelage bei 0, halber Abstand statt Mitte, Hoch- oder Tiefpunkt als
+  Ruhelage; Amplitude bis zur $x$-Achse, ganzer Abstand, Ruhelage als Amplitude, negative Amplitude; halbe, doppelte und
+  Viertelperiode; $\omega = \frac{T}{2\pi}$, $\frac{1}{T}$, $\frac{\pi}{T}$; falsche Richtung, Tiefpunkt statt Hochpunkt, Bezugspunkt
+  von Sinus und Kosinus verwechselt, um $\varphi$ statt $\frac{\varphi}{\omega}$ verschoben, geteilt statt malgenommen, Wechsel
+  Sinus/Kosinus in die falsche Richtung oder ohne Änderung; Arkustangens: Asymptote statt Mitte, nicht durch $\pi$ bzw. durch
+  $\frac{\pi}{2}$ geteilt, Vorzeichen von $r$, Vorzeichen von $a$, $a$ und $b$ vertauscht, Verschiebung übersehen. Lernkarten
+  „Schwingung ablesen: Ruhelage, Amplitude, Periode“, „Laufzeitdifferenz und Phasenwinkel“, „Arkustangens-Graph ablesen“.
+- **Tests** (`analysis/waveTasks.test.ts`): je Stufe 200 Aufgaben; Formel des Ergebnisses gleich den Daten, Kurve im Bild auf ihr;
+  jede richtige Antwort aus ihrem LaTeX gelesen und an der Kurve geprüft (höchster und tiefster Wert verfeinert, kleinste Periode,
+  Hochpunkt bzw. steigender Durchgang, $\varphi$ und $\psi$ durch Vergleich der ganzen Kurve, Asymptoten als Grenzwerte,
+  Symmetrie um den Wendepunkt), jede falsche passt nicht; Gitter, Zahlen an den Achsen und Ablesepunkte; Texte; Abwechslung;
+  Fehler und Karten; freier Modus mit Fehlern, Folgefehlern und Runden. Browser-Tests in `e2e/functions.spec.ts`. Die
+  unabhängige Prüfung rechnete 20 000 Aufgaben nach (Werte, falsche Antworten, Gitter, Zahlen in den Erklärungen und der freie
+  Modus ohne Befund); behoben wurden ein falscher Satz beim Wechsel vom Kosinus zum Sinus, die kurze Erklärung zu $\psi$ ohne das
+  Umrechnen um $2\pi$, die fehlende Periode im Ergebnis-Bild vieler Sinus-Aufgaben und die Amplitude am Bildrand.
 
 ## Bekannte Risiken
 

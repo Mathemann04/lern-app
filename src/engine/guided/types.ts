@@ -182,6 +182,8 @@ export type GuidedTaskBase = {
   readonly resultFigure?: string
   // Vektor-Bild zum Ergebnis (M7), mit „Abspielen“
   readonly resultDrawing?: VectorDrawing
+  // Graph unter der Aufgabe (M13 Schritt 5b-1, Graph ablesen: Der Graph ist die Aufgabe)
+  readonly graph?: GraphFigure
   // Graph zum Ergebnis (M13 Schritt 3b, Grenzwerte), z. B. „Hineinzoomen“
   readonly resultGraph?: GraphFigure
   // Bild „Bedingungen auf der Zahlengerade“ zum Ergebnis (M13 Schritt 5a-3, Definitionsbereich): je Bedingung ihre Lösung,
