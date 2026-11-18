@@ -774,8 +774,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests** (`mathExam/graphReading.test.ts`): Punkte, Teile, Lesbarkeit, Karten; Gegenprobe am gezeichneten Graphen (die richtigen
   Werte ergeben eine Formel durch alle Punkte, jede falsche Antwort nicht, auch die falschen Funktionsgleichungen); Anteile der
   Arten, Falle Ruhelage 0; Eintippen (mit $\pi$, Funktionsgleichung als Kosinus, Fehler erkannt, gerundet falsch); Folgefehler
-  gewählt und eingetippt; keine Frage zeigt eine frühere Antwort; Abwechslung. Browser-Test „Graph ablesen“ in
-  `e2e/math-exam.spec.ts`.
+  gewählt und eingetippt; nach einem Fehler ist keine andere Antwort gleichwertig zur erwarteten; keine Frage zeigt eine frühere
+  Antwort; Abwechslung. Browser-Test „Graph ablesen“ in `e2e/math-exam.spec.ts`. Die unabhängige Prüfung las 2500 Aufgaben selbst
+  am gezeichneten Graphen ab (Werte, Gitter, Bild nach der Abgabe ohne Befund) und probierte über 70 000 Schreibweisen und Wege mit
+  Folgefehlern; behoben wurden: Nach einem Fehler konnte eine falsche Antwort gleichwertig zur erwarteten sein (gewählt keine
+  Punkte, eingetippt volle; jetzt fällt sie weg und die erwartete steht an ihrer Stelle), und ein weitergerechneter Phasenwinkel
+  ohne $\pi$ stand nicht in $]-\pi, \pi]$ (jetzt z. B. $\varphi = \frac{16}{\pi} - 2\pi$).
 
 ## Bekannte Risiken
 
