@@ -31,12 +31,9 @@ import {
 import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
 import { type MockInfo, type Subject, courseById, examTaskOf, mockInfoOf } from '../catalog.ts'
-import { FitWidth } from '../FitWidth.tsx'
-import { Formula } from '../Formula.tsx'
-import { RichText } from '../RichText.tsx'
 import { courseHref, examOverviewHref, examTaskHref, mockHref, subjectHref } from '../routes.ts'
 import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
-import { ModeSwitch, PartResultView, PartView } from './ExamParts.tsx'
+import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { ExamTools } from './ExamTools.tsx'
 import { MATH_LA_FORMULA_CARDS } from './formulaCards.ts'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
@@ -416,15 +413,7 @@ function TaskHeader({ subject, task, earned }: { subject: Subject; task: MockTas
         Aufgabe {task.no}: {taskTitle(subject, task.block)}
         <span className="ml-2 text-base font-medium text-zinc-500">{earned === undefined ? `${max} Punkte` : pointsOf(earned, max)}</span>
       </h1>
-      <section className="space-y-3 rounded-2xl bg-zinc-100 px-4 py-4" aria-label="Aufgabe">
-        <RichText text={task.task.intro} />
-        {task.task.givenLatex && (
-          <FitWidth className="text-xl">
-            <Formula tex={task.task.givenLatex} />
-          </FitWidth>
-        )}
-        <RichText text={task.task.note} className="text-sm text-zinc-600" />
-      </section>
+      <TaskGiven task={task.task} solved={earned !== undefined} />
     </div>
   )
 }

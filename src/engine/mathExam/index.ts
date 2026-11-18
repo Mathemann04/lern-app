@@ -13,10 +13,12 @@ import { GEO_EXAM_TASK, buildGeometryExam } from './geometry.ts'
 import { LIMIT_EXAM_TASK, buildLimitExam } from './limit.ts'
 import { DERIV_EXAM_TASK, buildDerivativeExam } from './derivatives.ts'
 import { INVERSE_FN_EXAM_TASK, buildInverseFunctionExam } from './inverseFunction.ts'
+import { GRAPH_EXAM_TASK, buildGraphExam } from './graphReading.ts'
 
 // Klausuraufgaben Mathematik MB1 zum Üben (M13, #/klausur/mathe/aufgabe/<N>); die Nummern sind die der Bausteine im
 // Klausur-Überblick (ui/catalog.ts, exam am Fach), ein Test vergleicht beides
 export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask>> = {
+  [GRAPH_EXAM_TASK]: buildGraphExam,
   [INVERSE_FN_EXAM_TASK]: buildInverseFunctionExam,
   [DERIV_EXAM_TASK]: buildDerivativeExam,
   [LIMIT_EXAM_TASK]: buildLimitExam,
@@ -31,7 +33,7 @@ export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask
 export const mathExamTask = (task: number, seed: number): ExamTask | null => MATH_EXAM_TASKS[task]?.(seed) ?? null
 
 // Name und „Warum ist das falsch?" eines typischen Fehlers für die Auswertung: Vektoren, Geraden und Matrizen, Grenzwerte,
-// Funktionen (Umkehrfunktion, Bereiche, Ränder) und (beim Ableiten von Zähler und Nenner) Fehler aus „Ableiten“. Deren Text
+// Funktionen (Umkehrfunktion, Bereiche, Ränder, Graph ablesen) und (beim Ableiten von Zähler und Nenner) Fehler aus „Ableiten“. Deren Text
 // hängt an der Stelle; die Antwort trägt ihn selbst (why), hier steht nur der Fehler allgemein.
 export function mathErrorInfo(id: string): { name: string; why?: Explanation } | null {
   const limit = LIMIT_ERROR_RULES.find((r) => r.id === id)

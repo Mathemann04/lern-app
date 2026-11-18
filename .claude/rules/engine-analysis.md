@@ -193,3 +193,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   „fast“ bei gerundeten Werten). Fehler `GRAPH_ERROR_IDS` (27, `fkt-gr-…`), Karten `fkt-schwingung`, `fkt-phase`, `fkt-arctan`
   (Beispiele `{ fkt: { family: 'ablesen', kind, level, seed } }`). Tests `analysis/waveTasks.test.ts` (Antworten aus ihrem LaTeX
   an der Kurve aus der Formel des Ergebnisses geprüft), Browser-Tests in `e2e/functions.spec.ts`.
+- Seit M13 Schritt 5b-2a (Klausuraufgabe 2): `waveTasks.ts` exportiert `buildWaveWith(rng, ref, kind, steps)` (feste Art und
+  Schritte, null bei weniger als drei Antworten), `waveValueLatex`, die Rechnungen mit `PV` (`pv`, `pvAdd`, `pvNeg`, `pvScale`,
+  `pvDiv`, neu `pvMul`, `pvEq`, `normRange`, `TWO_PI`, `parenNeg`), `heightLatex`, `oscRhs`, `omegaCalc`. `waveFree.ts`:
+  `checkWaveFunction(latex, Kurve, Periode, falsche)` (dieselbe Kurve an 25 Stellen über zwei Perioden, `sameCurve`).

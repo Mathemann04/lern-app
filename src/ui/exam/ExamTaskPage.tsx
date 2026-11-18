@@ -7,13 +7,10 @@ import { addExamPractice } from '../../state/examPractice.ts'
 import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
 import { type ExamTaskEntry, examTaskOf } from '../catalog.ts'
-import { FitWidth } from '../FitWidth.tsx'
-import { Formula } from '../Formula.tsx'
 import { recentForms, rememberForm } from '../recentForms.ts'
-import { RichText } from '../RichText.tsx'
 import { areaHref, examOverviewHref, examTaskHref } from '../routes.ts'
 import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
-import { ModeSwitch, PartResultView, PartView } from './ExamParts.tsx'
+import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
 // „Klausuraufgabe N üben" (Plan M4, S4c; Mathe seit M13): alle Teile einer Klausuraufgabe am Stück, ohne Zeit. Bis zur
@@ -98,15 +95,7 @@ function ExamTaskView({ subject, taskNo, seed, entry }: { subject: string; taskN
 
       {result && <Summary result={result} subject={subject} taskNo={taskNo} entry={entry} />}
 
-      <section className="space-y-3 rounded-2xl bg-zinc-100 px-4 py-4" aria-label="Aufgabe">
-        <RichText text={task.intro} />
-        {task.givenLatex && (
-          <FitWidth className="text-xl">
-            <Formula tex={task.givenLatex} />
-          </FitWidth>
-        )}
-        <RichText text={task.note} className="text-sm text-zinc-600" />
-      </section>
+      <TaskGiven task={task} solved={result !== null} />
 
       {task.parts.map((part) =>
         result ? (

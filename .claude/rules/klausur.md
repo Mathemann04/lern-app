@@ -143,3 +143,14 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Mit Parameter (`t.param`): `intro` „Gegeben ist für einen Parameter $a > 0$ die Funktion“, Tastatur `{ kind: 'inverse', param }`,
   Fragen zu den Rändern zusätzlich mit der Karte `fkt-parameter`; die Tests prüfen für vier Werte des Parameters
   (`valuesOf`), den Parameter erkennen sie an der Angabe (`paramOf`).
+- Aufgabe 2 `graphReading.ts` (M13 Schritt 5b-2a, „Graph ablesen“; 5b-2b bringt $r \cdot 2^{ax} + b$): Art einmal je Nummer aus
+  `GRAPH_EXAM_KINDS` (cos sechsmal, sinFree, arctan), Aufgabe aus `buildWaveWith(rng, { level: 4, seed }, Art, Schritte)` in
+  `analysis/waveTasks.ts`. Graph auf dem Blatt: `ExamTask.graph`/`resultGraph` (allgemein; `TaskGiven` in `ui/exam/ExamParts.tsx`
+  zeigt nach der Abgabe `resultGraph`, auch in der Probeklausur). Ids `a-ruhelage`, `a-amplitude`, `b-periode`, `b-kreisfrequenz`,
+  `c-laufzeit`, `c-phase`, bei sinFree `c-funktion` (`final`), bei arctan `a-mitte`, `a-faktor`, `a-verschiebung`; Punkte in
+  `POINTS` (cos 4, sinFree 5, arctan 3), alles `paperFirst`. Antworten tragen `value: { wave: PV }`; `valueItem` (Kästchen
+  `checkWaveEntries` mit einem Wert, `valueOf` über `pvOf`), Folgefehler `omegaFollow` (2π/T_eigen), `phaseFollow` (ω_eigen ·
+  (φ/ω)_eigen, `normRange`), `functionItem` (Gleichung aus den eigenen Werten, falsche aus `functionWrongs`, nur mit anderer Kurve,
+  Kästchen `term` „Deine Funktionsgleichung“, Tastatur `derivative` mit Konstanten, `checkWaveFunction`); Rechnungen, die aus π^−1…π^1
+  hinausführen, fallen über `attempt` auf „ohne Folgefehler“ zurück. Form `abl2|Art|<Form der Tätigkeit>`. Tests in
+  `graphReading.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`): Gegenprobe an den gezeichneten Punkten des Graphen.

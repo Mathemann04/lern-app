@@ -2,6 +2,7 @@ import { type Page, expect, test } from '@playwright/test'
 import { entryAnswer, examState, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
 import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
+import { type PV, pvLatex } from '../src/engine/analysis/waveTasks.ts'
 
 // Klausurmodus Mathe (M13 Schritt 1a): Klausur-Karte auf der Seite des Fachs, Klausur-Überblick mit allen 13 Bausteinen,
 // „Klausuraufgabe üben" mit Teilen, Punkten, Kontrollwert, „Auf Papier gelöst", Eintippen in Kästchen und Auswertung
@@ -21,7 +22,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, neun mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, zehn mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -30,7 +31,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, neun mit Klausuraufgabe, „Ba
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(9)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(10)
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -73,8 +74,10 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // (11), je in jeder Form einmal; seit Schritt 3c Grenzwert mit L'Hospital (7): Stelle ≠ 0 mit π, zwei Grenzwerte (auch mit
 // 0 · ∞ einseitig), ∞ − ∞, dreimal L'Hospital, 0 · ∞ mit zweimal ∞/∞; seit Schritt 4b-1 Ableitungen (4): mit Summen, Fallen und
 // ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch;
-// seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx}
+// seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx};
+// seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens
 for (const [no, seeds] of [
+  [2, [1, 9, 20]],
   [3, [1, 3, 4, 7, 9, 22, 30, 32]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
@@ -213,6 +216,53 @@ test('Ableitungen: Ableitung eintippen, gleichwertige Form zählt, typischer Feh
 
 // M13 Schritt 5a-2a: Umkehrfunktion eintippen (Tastatur der Umkehrfunktion); Definitions- und Wertebereich von f⁻¹ rechnen mit
 // der eigenen Wertemenge weiter (Folgefehler)
+// M13 Schritt 5b-2a: Graph ablesen, Sinus ohne vorgegebene Form: der Graph steht mit Gitter und Zahlen auf dem Blatt, die
+// Funktionsgleichung als Kosinus eingetippt (andere Form als in der Lösung) zählt, nach der Abgabe zeigt das Bild die Maße
+test('Graph ablesen: Graph auf dem Blatt, Funktionsgleichung als Kosinus eingetippt, nach der Abgabe die Maße im Bild', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 18
+  const task = mathExamTask(2, seed)!
+  expect(task.form).toContain('|sinFree|')
+  const truth = truthOf(task)
+  const value = (id: string) => (truth.get(id)!.option.value as { wave: PV }).wave
+  const paren = (v: PV) => `\\left(${pvLatex(v)}\\right)`
+  // sin u = cos(u − π/2)
+  const typed = `${paren(value('a-amplitude'))}\\cos\\left(${paren(value('b-kreisfrequenz'))}x+${paren(value('c-phase'))}-\\frac{\\pi}{2}\\right)+${paren(value('a-ruhelage'))}`
+  expect(truth.get('c-funktion')!.build.entries!.check([[typed]]).kind).toBe('correct')
+  await page.goto(`./#/klausur/mathe/aufgabe/2/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Graph ablesen', level: 1 })).toBeVisible()
+  const sheet = page.getByRole('region', { name: 'Aufgabe' })
+  await expect(sheet.getByTestId('function-graph')).toBeVisible()
+  await expect(sheet.locator('[data-tick]').first()).toBeAttached()
+  await expect(sheet.getByText(/Ein Kästchen ist/)).toBeVisible()
+  await expectCleanPage(page, 'Graph ablesen')
+  const items = page.getByTestId('exam-item')
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
+    const { build, option } = truth.get(id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  // die Funktionsgleichung anders geschrieben eintippen
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const fn = items.nth(ids.indexOf('c-funktion'))
+  await fn.getByRole('button', { name: 'Ändern' }).click()
+  const field = fn.locator('math-field[data-ready][aria-label="Deine Funktionsgleichung"]')
+  await expect(field).toBeVisible()
+  await field.evaluate((el, v) => {
+    ;(el as HTMLElement & { value: string }).value = v
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  }, typed)
+  await fn.getByRole('button', { name: 'Übernehmen' }).click()
+  await expect(fn.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  await expect(page.getByTestId('exam-score')).toHaveText('5 von 5 Punkten')
+  await expect(sheet.getByText(/^Im Bild:/)).toBeVisible()
+  await expectCleanPage(page, 'Graph ablesen Auswertung')
+  expect(errors).toEqual([])
+})
+
 test('Umkehrfunktion: eintippen, mit eigener Wertemenge weitergerechnet zählt als Folgefehler', async ({ page }) => {
   const errors = collectErrors(page)
   const seed = 2

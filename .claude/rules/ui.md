@@ -249,3 +249,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   KaTeX, `data-tick`, Brüche 16 px, sonst 13 px, unter der x-Achse bzw. links der y-Achse) und Namen an einer festen Stelle
   (`GraphLine.labelAt`). `task.graph` steht unter der Aufgabe (geführt in `TaskHeader`, frei unter `TaskIntro`); der freie Modus
   zeigt `resultGraph` nach „Richtig!“ und am Ende des Lösungswegs.
+- Seit M13 Schritt 5b-2a zeigen Klausuraufgaben die Ausgangslage über `TaskGiven` (`ui/exam/ExamParts.tsx`, für „Klausuraufgabe
+  üben“ und die Probeklausur): Text, Formel, Hinweis, darunter `ExamTask.graph` als `FunctionGraph`, nach der Abgabe
+  `resultGraph`. Browser-Test „Graph ablesen“ in `e2e/math-exam.spec.ts` (Graph im Bereich „Aufgabe“, Funktionsgleichung als
+  Kosinus eingetippt).

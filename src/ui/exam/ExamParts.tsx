@@ -11,18 +11,38 @@ import {
   numberAnswer,
   typedText,
 } from '../../engine/exam/grade.ts'
-import type { ExamAnswers, ExamPart } from '../../engine/exam/types.ts'
+import type { ExamAnswers, ExamPart, ExamTask } from '../../engine/exam/types.ts'
 import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
+import { Formula } from '../Formula.tsx'
 import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
 import { RichText } from '../RichText.tsx'
 import { points, pointsOf, typedContent } from './examText.ts'
 
 // Eingabe in Kästchen (Mathe, M13) erst bei Bedarf laden: Sie bringt die Mathe-Tastatur mit
 const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
+
+// Ausgangslage einer Klausuraufgabe auf dem Aufgabenblatt: Text, Angabe als Formel, Hinweise und (M13 Schritt 5b-2a, „Graph
+// ablesen“) der Graph, nach der Abgabe mit den abgelesenen Maßen
+export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean }) {
+  const graph = solved && task.resultGraph ? task.resultGraph : task.graph
+  return (
+    <section className="space-y-3 rounded-2xl bg-zinc-100 px-4 py-4" aria-label="Aufgabe">
+      <RichText text={task.intro} />
+      {task.givenLatex && (
+        <FitWidth className="text-xl">
+          <Formula tex={task.givenLatex} />
+        </FitWidth>
+      )}
+      <RichText text={task.note} className="text-sm text-zinc-600" />
+      {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
+    </section>
+  )
+}
 
 // Teile einer Klausuraufgabe zum Beantworten und in der Auswertung; gemeinsam für „Klausuraufgabe N üben"
 // (ExamTaskPage.tsx) und die Probeklausur (MockExamPage.tsx).

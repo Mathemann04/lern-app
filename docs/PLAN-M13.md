@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4 und 5b-1 fertig (15. bis
-18.11.2026), als Nächstes Schritt 5b-2 (Klausuraufgabe „Graph ablesen“).
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 und 5b-2a fertig (15.
+bis 18.11.2026), als Nächstes Schritt 5b-2b ($r \cdot 2^{ax} + b$ ablesen).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -335,9 +335,15 @@ Pull Request.
      - **5b-1:** Baustein „Graph ablesen“ (Schwingungen in Sinus- und Kosinusform, $r\arctan(x - a) + b$) in fünf Stufen,
        geführt und frei, Lernkarten, typische Fehler; der Graph mit Gitter in Vielfachen von $\pi$ ist die Aufgabe, beim Ergebnis
        mit den abgelesenen Maßen. **Fertig** (18.11.2026), Einzelheiten unten unter „Graph ablesen: so gebaut“.
-     - **5b-2:** Klausuraufgabe „Graph ablesen“ (Ruhelage, Amplitude, primitive Periode, Kreisfrequenz, Phasenwinkel,
-       Laufzeitdifferenz mit Begründung am Graphen; Falle „Ruhelage 0“; seltener Sinus ohne vorgegebene Form,
-       $r\arctan(x - a) + b$ und $r \cdot 2^{ax} + b$ als $c\,e^{kx} + d$).
+     - **5b-2** (geteilt am 18.11.2026, weil $r \cdot 2^{ax} + b$ neue Rechenteile in der Engine braucht): Klausuraufgabe „Graph
+       ablesen“ (Ruhelage, Amplitude, primitive Periode, Kreisfrequenz, Phasenwinkel, Laufzeitdifferenz mit Begründung am
+       Graphen; Falle „Ruhelage 0“; seltener Sinus ohne vorgegebene Form, $r\arctan(x - a) + b$ und $r \cdot 2^{ax} + b$ als
+       $c\,e^{kx} + d$).
+       - **5b-2a:** Kosinus mit vorgegebener Form, Sinus ohne vorgegebene Form und Arkustangens, der Graph auf dem Aufgabenblatt.
+         **Fertig** (18.11.2026), Einzelheiten unten unter „Klausuraufgabe Graph ablesen: so gebaut“.
+       - **5b-2b:** $r \cdot 2^{ax} + b$ ablesen (waagrechte Asymptote, Wert bei $x = 0$, Verdopplung bzw. Halbierung am Gitter)
+         und als $c\,e^{kx} + d$ schreiben ($k = a\ln 2$), als neue Art im Baustein „Graph ablesen“ (Stufe 4 und 5, geführt und
+         frei, typische Fehler, Lernkarte) und in der Klausuraufgabe.
      - **5b-3:** Bild „Kurve aufbauen“ („Abspielen“ baut die Kurve aus $\cos x$ auf: strecken, stauchen, verschieben, heben;
        „Typischen Fehler zeigen“: um $\varphi$ statt um $\frac{\varphi}{\omega}$ verschoben).
    - **5c: Algebra** (Wunsch des Nutzers, 18.11.2026; vorgezogen aus M6 Schritt 6, Einzelheiten dort): Namen wie in Skript
@@ -745,6 +751,31 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   unabhängige Prüfung rechnete 20 000 Aufgaben nach (Werte, falsche Antworten, Gitter, Zahlen in den Erklärungen und der freie
   Modus ohne Befund); behoben wurden ein falscher Satz beim Wechsel vom Kosinus zum Sinus, die kurze Erklärung zu $\psi$ ohne das
   Umrechnen um $2\pi$, die fehlende Periode im Ergebnis-Bild vieler Sinus-Aufgaben und die Amplitude am Bildrand.
+
+## Klausuraufgabe Graph ablesen: so gebaut (Schritt 5b-2a)
+
+- **Aufgabe 2** (`mathExam/graphReading.ts`, Titel „Graph ablesen“): Der Graph steht auf dem Aufgabenblatt (`ExamTask.graph`, nach
+  der Abgabe `resultGraph` mit den Maßen; Oberfläche `TaskGiven` in `ui/exam/ExamParts.tsx`, auch in der Probeklausur). Art einmal
+  je Nummer aus `GRAPH_EXAM_KINDS`: sechsmal Kosinus mit vorgegebener Form, je einmal Sinus ohne Form und Arkustangens (in den
+  Altklausuren 10 : 1 : 1, hier etwas öfter, damit die seltenen Arten beim Üben vorkommen). Zahlen wie in Stufe 4 der Tätigkeit
+  (`buildWaveWith` mit fester Art und festen Schritten), auch mit ganzzahliger $x$-Achse; Ruhelage 0 in etwa 18 % (Falle der Klausur).
+- **Teile:** Kosinus a) $b$, $A$ (je ½), b) $T$ (1), $\omega$ (½), c) $\frac{\varphi}{\omega}$ (1), $\varphi$ (½), 4 Punkte; Sinus ohne
+  Form dieselben Fragen, c) heißt „Gib eine Funktionsgleichung von $f$ an.“ (die Frage zur Laufzeitdifferenz nennt die Sinusform)
+  und endet mit $f(x)$ (1 Punkt, `final`), 5 Punkte; Arkustangens ein Teil mit $b$, $r$, $a$ (je 1), 3 Punkte. Alles zuerst auf
+  Papier, der Hinweis „Begründe jeden Wert am Graphen.“ steht auf dem Blatt; der Lösungsweg begründet am Graphen.
+- **Eintippen:** jeder Wert in einem Kästchen (Tastatur der Grenzwerte), geprüft wie im freien Modus der Tätigkeit
+  (`checkWaveEntries`: bis auf Vielfache von $T$ bzw. $2\pi$, typische Fehler, gerundet „Gib den Wert genau an“); die
+  Funktionsgleichung mit der Tastatur des Ableitens mit $\pi$ (`checkWaveFunction`: dieselbe Kurve an 25 Stellen über zwei
+  Perioden, auch als Kosinus; falsche Gleichungen aus typischen Fehlern werden erkannt).
+- **Folgefehler:** $\omega$ zur eigenen Periode, $\varphi$ zu eigener Laufzeitdifferenz und Kreisfrequenz (in $]-\pi, \pi]$
+  gebracht), $f(x)$ zu den eigenen Werten; mit Lösungsweg „Mit deiner Periode …“ bzw. „Mit deinen Werten …“. Eingetippte Werte
+  zählen als Bruch mal $\pi^{-1}$, $\pi^0$ oder $\pi^1$ (`pvOf`); führt eine Rechnung aus diesen Werten hinaus (z. B. $\pi^2$),
+  rechnet die Frage ohne Folgefehler.
+- **Tests** (`mathExam/graphReading.test.ts`): Punkte, Teile, Lesbarkeit, Karten; Gegenprobe am gezeichneten Graphen (die richtigen
+  Werte ergeben eine Formel durch alle Punkte, jede falsche Antwort nicht, auch die falschen Funktionsgleichungen); Anteile der
+  Arten, Falle Ruhelage 0; Eintippen (mit $\pi$, Funktionsgleichung als Kosinus, Fehler erkannt, gerundet falsch); Folgefehler
+  gewählt und eingetippt; keine Frage zeigt eine frühere Antwort; Abwechslung. Browser-Test „Graph ablesen“ in
+  `e2e/math-exam.spec.ts`.
 
 ## Bekannte Risiken
 
