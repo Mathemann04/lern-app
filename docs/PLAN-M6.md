@@ -298,7 +298,8 @@ Einzelheiten in docs/ENTSCHEIDUNGEN.md.
 #### Schritt 6: „Vereinfachen“ mit Bausteinen
 
 **Neu (Nutzer, 18.11.2026):** vorgezogen vor die Klausuren als M13 Schritt 5c, mit neuen Namen nach Skript und Lehrbuch:
-Gebiet „Grundlagen“ → **„Algebra“**, Gebiet „Vektoren und Matrizen“ → **„Lineare Algebra“**, Tätigkeit „Vereinfachen“ →
+Gebiet „Grundlagen“ → **„Algebra“**, Gebiet „Vektoren und Matrizen“ → **„Lineare Algebra und analytische Geometrie“** (Geraden und Ebenen sind analytische
+Geometrie; so heißt das Fach auch an Hochschulen, berichtigt am 18.11.2026), Tätigkeit „Vereinfachen“ →
 **„Terme umformen“** (Zerlegen und Partialbrüche machen nichts einfacher), Tätigkeit „Gleichungen umstellen“ → **„Gleichungen
 lösen“** (seit M6 Schritt 4b-3 auch Gleichungen mit Zahlen, Probe und „keine Lösung“; Lehrbuch 1.8 „Lösen von Gleichungen“).
 Die übrigen Namen bleiben (Funktionen, Differentialrechnung, Integralrechnung, Grenzwerte, Ableiten, Vektoren, Geraden und
