@@ -8,6 +8,7 @@ import type { SarrusFigure } from '../linalg/sarrus.ts'
 import type { VectorDrawing } from '../linalg/figures.ts'
 import type { GraphFigure } from '../analysis/graph.ts'
 import type { SetLinesFigure } from '../analysis/signChart.ts'
+import type { MirrorInput } from '../analysis/mirror.ts'
 import type { TangentInput } from '../analysis/tangent.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
@@ -189,6 +190,9 @@ export type GuidedTaskBase = {
   // Bild „Tangente und Steigung“ zum Ergebnis (M13 Schritt 4b-2, Ableiten): Funktion und Ableitung; das Bild rechnet
   // engine/analysis/tangent.ts erst beim Zeigen (im freien Modus mit der eigenen Ableitung)
   readonly resultTangent?: TangentInput
+  // Bild „Spiegeln“ zum Ergebnis (M13 Schritt 5a-4, Funktionen): Graph mit D_f und W_f als Balken, mit Umkehrfunktion zum
+  // Spiegeln an y = x; das Bild rechnet engine/analysis/mirror.ts erst beim Zeigen
+  readonly resultMirror?: MirrorInput
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
   readonly resultStatics?: StaticsFigure

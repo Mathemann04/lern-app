@@ -63,9 +63,44 @@ test('Umkehrfunktion: Aufgaben der Stufen 1, 3, 4 und 5 lassen sich geführt lö
     await page.goto(`./#/ueben/funktionen/umkehr.${level}-${seed}`)
     await solveWholeTask(page)
     await expect(page.getByTestId('result').locator('.katex').first()).toBeVisible()
+    // Bild „Spiegeln“ (M13 Schritt 5a-4) beim Ergebnis, noch nicht gespiegelt
+    await expect(page.getByTestId('mirror-graph')).toHaveAttribute('data-mirrored', '0')
     await expectCleanPage(page, `Umkehrfunktion Stufe ${level}`)
   }
   expect(errors).toEqual([])
+})
+
+// M13 Schritt 5a-4: Bild „Spiegeln“
+test('Umkehrfunktion: „Spiegeln“ klappt den Graphen an y = x um, „Typischen Fehler zeigen“ zeigt −f', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/funktionen/umkehr.3-3')
+  await solveWholeTask(page)
+  const graph = page.getByTestId('mirror-graph')
+  await expect(graph.locator('[data-curve="f"]').first()).toBeVisible()
+  await expect(graph.locator('[data-curve="inverse"]')).toHaveCount(0)
+  await expect(graph.locator('[data-bar="domain"]').first()).toBeAttached()
+  await expect(graph.locator('[data-bar="range"]').first()).toBeAttached()
+  await expect(graph.locator('[data-line="diagonal"]')).toHaveCount(1)
+  await graph.getByRole('button', { name: 'Spiegeln' }).click()
+  await expect(graph).toHaveAttribute('data-mirrored', '1', { timeout: 6000 })
+  await expect(graph.locator('[data-curve="inverse"]').first()).toBeVisible()
+  await expect(graph.getByText(/Balken haben die Achse getauscht/)).toBeVisible()
+  const mistake = graph.getByRole('button', { name: 'Typischen Fehler zeigen' })
+  await mistake.click()
+  await expect(graph.getByRole('button', { name: 'Fehler ausblenden' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(graph.locator('[data-curve="mistake"]').first()).toBeVisible()
+  await expect(graph.getByText(/nicht die Umkehrfunktion/)).toBeVisible()
+  await expectCleanPage(page, 'Bild Spiegeln')
+  expect(errors).toEqual([])
+})
+
+test('Umkehrfunktion: bei „Bewegung reduzieren“ springt „Spiegeln“ gleich ans Ende', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/ueben/funktionen/umkehr.2-1')
+  await solveWholeTask(page)
+  const graph = page.getByTestId('mirror-graph')
+  await graph.getByRole('button', { name: 'Spiegeln' }).click()
+  await expect(graph).toHaveAttribute('data-mirrored', '1', { timeout: 300 })
 })
 
 test('Funktionen: Lernkarte mit Rechenweg', async ({ page }) => {
@@ -73,6 +108,7 @@ test('Funktionen: Lernkarte mit Rechenweg', async ({ page }) => {
   await page.goto('./#/karten/funktionen/fkt-umkehr')
   await expect(page.getByRole('heading', { name: 'Umkehrfunktion: auflösen und tauschen' })).toBeVisible()
   await expect(page.getByLabel('Beispiel').locator('.katex').first()).toBeVisible()
+  await expect(page.getByTestId('mirror-graph').first()).toBeVisible()
   await expectCleanPage(page, 'Lernkarte Umkehrfunktion')
   expect(errors).toEqual([])
 })
@@ -98,6 +134,7 @@ test('Frei: Umkehrfunktion eintippen, „x und y nicht vertauscht“ erkannt', a
   await page.keyboard.type('3-5x')
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('mirror-graph')).toBeVisible()
   await expectCleanPage(page, 'Umkehrfunktion frei')
   expect(errors).toEqual([])
 })
@@ -125,6 +162,12 @@ test('Definitionsbereich und Wertemenge: Baustein auf der Seite, Aufgaben der St
     if (sets) {
       await expect(page.getByTestId('set-lines')).toBeVisible()
       await expect(page.getByTestId('set-lines').locator('[data-row="result"]')).toHaveCount(1)
+      await expect(page.getByTestId('mirror-graph')).toHaveCount(0)
+    } else {
+      // Wertemenge (M13 Schritt 5a-4): Graph mit D_f und W_f als Balken, ohne Spiegeln
+      const graph = page.getByTestId('mirror-graph')
+      await expect(graph.locator('[data-bar="range"]').first()).toBeAttached()
+      await expect(graph.getByRole('button', { name: 'Spiegeln' })).toHaveCount(0)
     }
     await expectCleanPage(page, `Definitionsbereich und Wertemenge Stufe ${level}-${seed}`)
   }

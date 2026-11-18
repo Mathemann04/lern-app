@@ -13,6 +13,8 @@ import { CardSheetButton, TaskCardLinks } from '../cards/CardSheet.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import type { TangentInput } from '../../engine/analysis/tangent.ts'
+import type { MirrorInput } from '../../engine/analysis/mirror.ts'
+import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { ArrowPalette } from '../draw/ArrowPalette.tsx'
@@ -245,6 +247,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             resultDrawing={free.drag ? undefined : plan.resultDrawing}
             resultStatics={plan.resultStatics}
             tangent={plan.resultTangent}
+            mirror={plan.resultMirror}
             detail={detail}
             mode={mode}
           />
@@ -329,6 +332,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultText={plan.resultLatex === undefined ? plan.resultText : undefined}
           resultDrawing={plan.resultDrawing}
           resultStatics={plan.resultStatics}
+          resultMirror={plan.resultMirror}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
         />
@@ -347,11 +351,13 @@ type FeedbackProps = {
   resultStatics?: StaticsFigureData
   // Bild „Tangente und Steigung“ (Ableiten, M13 Schritt 4b-2) mit der eigenen Ableitung
   tangent?: TangentInput
+  // Bild „Spiegeln“ (Umkehrfunktion, M13 Schritt 5a-4), wenn die Antwort stimmt
+  mirror?: MirrorInput
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -371,6 +377,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {resultNote && <RichText text={resultNote} className="text-zinc-700" />}
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
+          {mirror && <MirrorGraph input={mirror} />}
         </>
       )}
       {verdict.error && (
@@ -455,6 +462,7 @@ function SolutionPath({
   resultText,
   resultDrawing,
   resultStatics,
+  resultMirror,
   mode,
   onNext,
 }: {
@@ -465,6 +473,7 @@ function SolutionPath({
   resultText?: string
   resultDrawing?: VectorDrawing
   resultStatics?: StaticsFigureData
+  resultMirror?: MirrorInput
   mode: ExplanationMode
   onNext: () => void
 }) {
@@ -504,6 +513,7 @@ function SolutionPath({
           )}
           {resultDrawing && <VectorFigure drawing={resultDrawing} />}
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
+          {resultMirror && <MirrorGraph input={resultMirror} />}
         </div>
       ) : (
         <button

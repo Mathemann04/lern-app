@@ -46,6 +46,7 @@ import { type Interval, type IntervalSet, PLUS_INF, MINUS_INF, type Pt, interval
 import { type ParamName, type Sc, ParamError, isPar, isRat, param, paramEnv, scAdd, scDiv, scExpr, scIsMinusOne, scIsOne, scIsUnit, scIsZero, scLead, scMul, scNeg, scSign } from './param.ts'
 import { paramConsistent, paramOfUnits } from './paramCheck.ts'
 import { edgeSteps } from './edges.ts'
+import { type MonotonePiece, chainFeatures } from './mirror.ts'
 
 // Baustein „Umkehrfunktion“ der Tätigkeit „Funktionen“ (M13 Schritt 5a-1, docs/PLAN-M13.md): Familien von Funktionen je
 // Stufe, gebaut als Verkettung (chain.ts). Rechenweg wie in der Vorlesung: (Definitionsbereich, Monotonie, Wertemenge,)
@@ -1112,6 +1113,7 @@ export function buildInverse(rng: Rng, level: Level, family: InverseFamily): Omi
     result: inverseX,
     resultLatex,
     ...(resultNote ? { resultNote } : {}),
+    ...(paramName ? {} : { resultMirror: { f: fExpr, inverse: inverseX, domain: D, range: W, pieces: a.pieces, features: chainFeatures(units, D) } }),
     units,
     ...(given ? { given } : {}),
     analysis: a,
@@ -1277,6 +1279,9 @@ export type RangeTask = {
   readonly expr: Expr
   readonly domain: IntervalSet
   readonly range: IntervalSet
+  // monotone Stücke und besondere Punkte für das Bild (mirror.ts)
+  readonly pieces: readonly MonotonePiece[]
+  readonly features: readonly (readonly [number, number])[]
 }
 
 // Wertemenge, wenn die Verschiebung um d am Ende vergessen wird (√(…) + d, e^{…} + d, c/(…) + d)
@@ -1306,7 +1311,7 @@ export function buildRangeTask(rng: Rng, level: Level, family: InverseFamily): R
   } else {
     steps.push(rangeStep(rng, units, a, null, shiftForgotten(units)))
   }
-  return { family, steps, fLatex, expr: pre.fExpr, domain: a.domain, range: a.range }
+  return { family, steps, fLatex, expr: pre.fExpr, domain: a.domain, range: a.range, pieces: a.pieces, features: chainFeatures(units, a.domain) }
 }
 
 // ---------------------------------------------------------------- Einstieg

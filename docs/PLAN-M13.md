@@ -328,7 +328,8 @@ Pull Request.
        (17.11.2026), Einzelheiten unten unter „Definitionsbereich und Wertemenge: so gebaut“.
      - **5a-4:** Bild „Spiegeln“ (der Graph spiegelt sich an $y = x$, Definitions- und Wertebereich als farbige Balken tauschen
        die Achse; „Typischen Fehler zeigen“: an der $x$-Achse gespiegelt). Graph mit der Wertemenge als Balken an der $y$-Achse
-       auch beim Ergebnis der Aufgaben zur Wertemenge aus 5a-3.
+       auch beim Ergebnis der Aufgaben zur Wertemenge aus 5a-3. **Fertig** (18.11.2026), Einzelheiten unten unter „Bild
+       Spiegeln: so gebaut“.
    - **5b:** Graph ablesen (Schwingungen, $\arctan$) mit Bild „Kurve aufbauen“, Klausuraufgabe „Graph ablesen“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
@@ -649,6 +650,41 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   `e2e/functions.spec.ts`. Die unabhängige Prüfung rechnete 10 000 Aufgaben nach (Mathematik ohne Befund); behoben wurden
   Fehlernamen mit „Nenner“ ohne Nenner, gleichwertige „falsche“ Listen bei $\sqrt{1 - \ln x}$ und $\ln(2 - \sqrt{x})$, falsch
   benannte Fehler beim Schneiden und eine Prüfung der Wertemenge, die nichts prüfte.
+
+## Bild Spiegeln: so gebaut (Schritt 5a-4)
+
+- **Bild** (`analysis/mirror.ts`, Oberfläche `ui/draw/MirrorGraph.tsx`): Koordinatensystem als Quadrat mit demselben Maßstab und
+  denselben Grenzen auf beiden Achsen, der Graph von $f$ blau, $D_f$ als blaugrüner Balken an der $x$-Achse, $W_f$ als oranger
+  Balken an der $y$-Achse (voller Punkt: gehört dazu, leerer: nicht), Asymptoten gestrichelt, die Winkelhalbierende $y = x$
+  gestrichelt und ein Punkt $P$ auf $f$. „Spiegeln“ klappt in gut zwei Sekunden eine Kopie des Graphen um die Winkelhalbierende
+  wie ein Blatt Papier: Jeder Punkt wandert senkrecht über die Gerade, $P$ zu $P'$ (gestrichelter Weg, rechter Winkel). Die
+  Kopie ist violett der Graph von $f^{-1}$; die Balken klappen mit und liegen danach an der anderen Achse ($D_{f^{-1}} = W_f$,
+  $W_{f^{-1}} = D_f$), die Asymptoten auch. Darunter ein Satz mit beiden Bereichen. „Typischen Fehler zeigen“: rot $-f$ (an der
+  $x$-Achse gespiegelt) mit Erklärung. Bei „Bewegung reduzieren“ springt das Bild gleich ans Ende.
+- **Wo:** beim Ergebnis jeder Aufgabe „Umkehrfunktion“ (geführt), im freien Modus nach einer richtigen Antwort und am Ende des
+  Lösungswegs, auf den Lernkarten unter dem Rechenweg. Aufgaben zur Wertemenge (5a-3) zeigen denselben Graphen mit den Balken,
+  aber ohne Spiegeln, mit eigenem Maßstab auf jeder Achse und dem Satz „Der gestrichelten Linie $y = \ldots$ kommt er beliebig
+  nahe, erreicht sie aber nie.“ Kein Bild bei Funktionen mit Parameter (nur in der Klausuraufgabe; der Graph hinge vom Wert ab).
+- **Genau aus der Engine:** Enden der Kurve, senkrechte und waagrechte Asymptoten kommen aus den monotonen Stücken der Funktion
+  (`analyze` in `chain.ts`): endlicher Rand mit endlichem Wert = Ende (voll, wenn der Rand dazugehört), Wert $\pm\infty$ =
+  senkrechte Asymptote, Rand $\pm\infty$ mit endlichem Wert = waagrechte Asymptote. So erkennt das Bild auch langsames Verhalten
+  wie $\ln$ am Rand (kein Ende, sondern Asymptote) oder $\frac{1}{\ln(x + 2)} \to 0$.
+- **Ausschnitt:** enthält beide Achsen (für die Balken), jede Grenze von $D_f$ und $W_f$, besondere Punkte ($e^{0}$, $\ln 1$,
+  Wendepunkt von $u^3$ und $\sqrt[3]{u}$, Schnitt mit der $y$-Achse, wenn nah) und wächst, bis genug Kurve zu sehen ist, die Kurve
+  jeder Asymptote nahekommt (5 % des Ausschnitts) und es beim Spiegeln einen Punkt $P$ deutlich neben der Winkelhalbierenden und
+  den Achsen gibt. Bei der Wertemenge wächst nur die $x$-Richtung; die Höhe folgt den Grenzen von $W_f$ und den Werten der Kurve
+  (nicht dicht an einem Pol).
+- **Tests** (`analysis/mirror.test.ts`): je Stufe 80 Aufgaben zur Umkehrfunktion und 40 zur Wertemenge (vor dem Pull Request
+  einmal mit 300): Kurve auf $f$ und nur über $D_f$, Werte in $W_f$, dicht genug und lang genug; jeder Punkt $(a \mid b)$ wird
+  zu $(b \mid a)$ auf der Umkehrfunktion der Aufgabe; Balken decken genau $D_f$ bzw. $W_f$ mit den richtigen Enden; Asymptoten
+  numerisch (Pol: $f$ ändert sich beim Annähern immer weiter; waagrecht: Grenze von $W_f$, die nicht angenommen wird); Enden
+  der Kurve (voll genau dann, wenn der Rand dazugehört, Grenzwert wird angenähert und nicht angenommen); $P$ auf $f$, $P'$ auf
+  $f^{-1}$; der Fehler ist $-f$; Sätze lesbar; jedes Beispiel der Lernkarten. Browser-Tests in `e2e/functions.spec.ts`. Die
+  unabhängige Prüfung rechnete 5000 Aufgaben zur Umkehrfunktion und 3000 zur Wertemenge nach (Enden, Asymptoten, Balken,
+  Spiegelbild und Sätze ohne Befund); behoben wurden ein ganzer Ast außerhalb des Bildes (etwa 2 % der Aufgaben auf Stufe 4 und
+  5, z. B. $-\frac{2}{\ln(3x - 4)}$) und Kurven, die bei $\ln$ mitten im Bild bzw. bei $\frac{1}{\ln}$ vor dem leeren Punkt
+  endeten (Kommazahlen kommen nicht nah genug an den Rand: jetzt bis zur letzten Stelle davor, dann senkrecht bis zum Grenzwert
+  bzw. über den Bildrand). Tests prüfen jetzt jedes Stück von $D_f$ und das Ende an jeder Asymptote und jedem leeren Punkt.
 
 ## Bekannte Risiken
 
