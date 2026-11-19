@@ -255,7 +255,7 @@ function squaresStep(s: Situation, series: Series, rng: Rng, focus: string | und
     choices,
     hint: 'Ziehe von jedem Messwert den Mittelwert ab, quadriere jede Abweichung und addiere die Quadrate.',
     explanation: {
-      detailed: T`Die Abweichungen vom Mittelwert in $${s.unit}$ sind $${devs.join(T`;\ `)}$. Zusammen ergeben sie $0$: Abweichungen nach oben und nach unten heben sich auf. Darum wird jede quadriert, dann zählt jede positiv. Quadriert und addiert: $${sumSymbol(s.sym)} = ${right}$.`,
+      detailed: T`Die Abweichungen vom Mittelwert in $${s.unit}$ sind ${devs.map((d) => `$${d}$`).join('; ')}. Zusammen ergeben sie $0$: Abweichungen nach oben und nach unten heben sich auf. Darum wird jede quadriert, dann zählt jede positiv. Quadriert und addiert: $${sumSymbol(s.sym)} = ${right}$.`,
       short: T`$${sumSymbol(s.sym)} = ${right}$`,
     },
     established: T`${sumSymbol(s.sym)} = ${right}`,

@@ -2521,3 +2521,7 @@ Neue Entscheidungen unten anfügen.
     Verschiebung). „Rückweg“ heißt bei Linie und Ecken gleich: gegen die erste Teilstrecke auf derselben Achse. Die Frage zum Rückweg
     heißt „Mit welcher Verschiebung kommt … zurück?“ (vorher „bringt der Hund“). Der Test prüft jetzt auch bei Linie und Ecken jede
     falsche Antwort gegen den Wert ihres Fehlers und in allen Aufgaben, dass keine Antwort doppelt dasteht.
+  - **Nebenbei behoben (Messreihen, 1b-2a):** Die Erklärung der Abweichungsquadrate setzte die Liste der Abweichungen als eine einzige
+    Formel, die am Handy nicht umbrach (bei acht Messwerten 143 Pixel zu breit). Jetzt steht jede Abweichung als eigene Formel, getrennt
+    durch Semikolons. Aufgefallen ist es, weil der neue Baustein die Aufgabennummern verschoben hat und ein Browser-Test nun genau diese
+    Aufgabe traf.
