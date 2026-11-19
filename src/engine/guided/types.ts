@@ -15,6 +15,7 @@ import type { LadderFigure } from '../logs/ladder.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
+import type { MotionFigure } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
 import type { SeriesFigure } from '../phys/series.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
@@ -212,6 +213,9 @@ export type GuidedTaskBase = {
   // Bild „Faktoren zählen“ zum Ergebnis (M13 Schritt 5c-2c, Potenzgesetze ohne n): je Basis die Faktoren als Kästchen über und
   // unter dem Bruchstrich, „Kürzen“ streicht Paare weg (engine/powers/factorFigure.ts)
   readonly resultFactors?: FactorFigure
+  // Bild „Bewegung abspielen“ zum Ergebnis (Physik, M10 Schritt 2a-1): Körper auf der Strecke, x-t- und v-t-Diagramm wachsen
+  // beim Abspielen mit (engine/phys/motion.ts, ui/phys/MotionFigure.tsx)
+  readonly resultMotion?: MotionFigure
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure

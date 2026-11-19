@@ -1,4 +1,6 @@
 import { type ReactNode, useMemo, useRef, useState } from 'react'
+import type { MotionFigure as MotionFigureData } from '../../engine/phys/motion.ts'
+import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
 import { type GuidedStep, isMathTask } from '../../engine/guided/types.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
@@ -259,6 +261,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             factors={plan.resultFactors}
             ladder={plan.resultLadder}
             graph={plan.resultGraph}
+            motion={plan.resultMotion}
             detail={detail}
             mode={mode}
           />
@@ -347,6 +350,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultFactors={plan.resultFactors}
           resultLadder={plan.resultLadder}
           resultGraph={plan.resultGraph}
+          resultMotion={plan.resultMotion}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
         />
@@ -373,11 +377,13 @@ type FeedbackProps = {
   ladder?: LadderFigure
   // Graph mit den abgelesenen Maßen (Graph ablesen, M13 Schritt 5b-1), wenn die Antwort stimmt
   graph?: GraphFigure
+  // Bild „Bewegung abspielen“ (Physik, M10 Schritt 2a-1), wenn die Antwort stimmt
+  motion?: MotionFigureData
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -401,6 +407,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {factors && <FactorCount figure={factors} />}
           {ladder && <ExponentLadder figure={ladder} />}
           {graph && <FunctionGraph graph={graph} />}
+          {motion && <MotionFigure figure={motion} />}
         </>
       )}
       {verdict.error && (
@@ -489,6 +496,7 @@ function SolutionPath({
   resultFactors,
   resultLadder,
   resultGraph,
+  resultMotion,
   mode,
   onNext,
 }: {
@@ -503,6 +511,7 @@ function SolutionPath({
   resultFactors?: FactorFigure
   resultLadder?: LadderFigure
   resultGraph?: GraphFigure
+  resultMotion?: MotionFigureData
   mode: ExplanationMode
   onNext: () => void
 }) {
@@ -546,6 +555,7 @@ function SolutionPath({
           {resultFactors && <FactorCount figure={resultFactors} />}
           {resultLadder && <ExponentLadder figure={resultLadder} />}
           {resultGraph && <FunctionGraph graph={resultGraph} />}
+          {resultMotion && <MotionFigure figure={resultMotion} />}
         </div>
       ) : (
         <button
