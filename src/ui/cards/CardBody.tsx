@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
@@ -19,6 +19,7 @@ import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
 import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
+import { buildCurveTask } from '../../engine/curve/curveTasks.ts'
 import { planPowerTask } from '../../engine/powers/powerEngine.ts'
 import { planRootTask } from '../../engine/roots/rootEngine.ts'
 import { planLogTask } from '../../engine/logs/logEngine.ts'
@@ -126,6 +127,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <RootExample key={index} example={current} />
       ) : isLogExample(current) ? (
         <LogExample key={index} example={current} />
+      ) : isCurveExample(current) ? (
+        <CurveExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -244,6 +247,13 @@ function LogExample({ example }: { example: LogCardExample }) {
       {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
     </>
   )
+}
+
+// Funktion untersuchen (M13 Schritt 6a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
+function CurveExample({ example }: { example: CurveCardExample }) {
+  const { questions, level, seed } = example.unt
+  const task = useMemo(() => buildCurveTask({ level, seed: blockSeed(questions[0], seed) }, questions), [questions, level, seed])
+  return <TaskLines task={task} />
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet

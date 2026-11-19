@@ -279,3 +279,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   der Logarithmengesetze unter dem Rechenweg. `data-testid="exponent-ladder"` mit `data-state` start/run/done, `data-ladder`, Zeilen `data-row`
   term/total/right/wrong (`display: contents`, im Browser-Test die Pfeile darin prüfen), Pfeile `data-arrow` mit `data-from`/`data-to` (drei Stellen),
   Fehler `data-testid="ladder-mistake"` mit `data-rule`. Knöpfe „Aneinandersetzen“ bzw. „Abzählen“. Browser-Tests in `e2e/logs.spec.ts`.
+- Seit M13 Schritt 6a-1 die Tätigkeit „Funktion untersuchen“ (Ton `fuchsia`, Bild `curve` in `AreaIcon.tsx`: zwei Äste an einer gestrichelten
+  Polstelle, Kringel), nur geführt (`free: false`, „Frei kommt bald“). Lernkarten-Beispiele `{ unt: … }` als `TaskLines`. Browser-Test `e2e/curve.spec.ts`.
