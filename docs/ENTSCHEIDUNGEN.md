@@ -2544,3 +2544,36 @@ Neue Entscheidungen unten anfügen.
     Formel, die am Handy nicht umbrach (bei acht Messwerten 143 Pixel zu breit). Jetzt steht jede Abweichung als eigene Formel, getrennt
     durch Semikolons. Aufgefallen ist es, weil der neue Baustein die Aufgabennummern verschoben hat und ein Browser-Test nun genau diese
     Aufgabe traf.
+- 19.11.2026: M10 Schritt 2a-1 (Bewegungen: gleichförmige Bewegung, Spur B). Entscheidungen:
+  - **Schritt 2a geteilt** (wie 1a und 1b): 2a-1 gleichförmige Bewegung mit der neuen Tätigkeit „Bewegungen“ und dem Bild „Bewegung
+    abspielen“, 2a-2 beschleunigen und bremsen (Pfeil für $a$, Fläche unter der schrägen $v$-$t$-Geraden), 2a-3 freier Fall und
+    senkrechter Wurf (Achse nach oben, $a = -g$, von einer Höhe mit quadratischer Gleichung). Jeder Teil lässt sich einzeln ausprobieren.
+  - **Rechenweg der Vorlesung je Stufe:** Grundlagen „Formel wählen“ (schon nach dem Gesuchten aufgelöst) und „Einsetzen“ mit Einheiten,
+    die zueinander passen. Vertiefung „Formel wählen“ ($s = v \cdot t$ gegen Formeln mit $a$), „Allgemein umstellen“ und „Einsetzen“ mit
+    Umrechnen in SI in einem Schritt (die Antworten zeigen den eingesetzten Bruch mit Ergebnis, wie im Entwurf). Klausurniveau
+    „Achse und Art“ als Ortsfunktion $x(t) = x_0 + v\,t$ mit Vorzeichen, dazu Zeitspanne aus Uhrzeiten. „Gegeben und gesucht“ und
+    „Prüfen“ kommen erst mit dem Beschleunigen (2a-2), wo sie zählen („steht“ heißt $v = 0$, Vorzeichen der Beschleunigung); bei
+    gleichbleibender Geschwindigkeit wären sie nur Abschreiben.
+  - **Mittlere Geschwindigkeit und mittleres Tempo:** Nach der Festlegung im Plan ist die mittlere Geschwindigkeit Verschiebung durch
+    Gesamtzeit (mit Vorzeichen, zurück am Start $0$); Weg durch Gesamtzeit heißt in der App „mittleres Tempo“ (das Wort „Tempo“ für den
+    Betrag nutzen auch die Unterlagen). Pausen zählen zur Gesamtzeit.
+  - **Kilometer und Uhrzeiten auf dem Klausurniveau:** Die Achse zeigt immer zu größeren Kilometern, ihr Nullpunkt liegt bei Kilometer
+    $0$, die Zeit zählt ab der ersten Uhrzeit; das steht im Aufgabentext. Zeitspannen sind Vielfache von $3\,\mathrm{min}$ (genau in
+    Hundertsteln einer Stunde), damit „Zeit wie im Zehnersystem“ ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$) immer eine andere Zahl gibt.
+    Orte werden beim Eintippen auf $1\,\%$ der gefahrenen Strecke geprüft, nicht auf $1\,\%$ der Kilometerzahl (bei Kilometer 300 wäre
+    das sonst eine Toleranz von $3\,\mathrm{km}$, und Fehler fielen weg).
+  - **Bild „Bewegung abspielen“ erst beim Ergebnis** (wie im Entwurf: „Bild nach der Antwort“): Vorher verriete es Zeit, Ort oder
+    Geschwindigkeit. Ohne Abspielen zeigt es das Ende, damit es auch ruhig gelesen werden kann; „Abspielen“ (4,5 s), „Auf Anfang“ und
+    „Zeit verschieben“; bei „Bewegung reduzieren“ springt es ans Ende. Bei der mittleren Geschwindigkeit steht im $x$-$t$-Diagramm die
+    gestrichelte Gerade vom Start zum Ende (ihre Steigung ist $\bar v$), im $v$-$t$-Diagramm füllt sich die Fläche (unter der Achse beim
+    Rückweg). Pausen sind Stücke mit $v = 0$; Fahrten unter anderthalb Stunden zeigt das Bild in Minuten. Drei Formen des Körpers
+    (Fahrzeug, Mensch, Gegenstand), damit eine Schnecke nicht als Auto fährt. Gezeichnet in `ui/phys/MotionFigure.tsx`, gerechnet in
+    `engine/phys/motion.ts` (Stücke mit Beschleunigung, schon für 2a-2 und 2a-3 angelegt).
+  - **Gleich viele Situationen:** Erst wird die Situation gewählt, dann werden die Zahlen gezogen, bis sie passen (bis 40 Versuche).
+    Vorher überwogen Situationen, deren Zahlen fast immer passen (das Paket auf dem Förderband kam in den Grundlagen 5,5 % statt
+    höchstens 5 %).
+  - **Keine Zahlen, bei denen zwei Formeln gleich ausgehen:** Zeiten von genau $1\,\mathrm{h}$ in den Grundlagen und eine Laufkatze mit
+    genau $1\,\mathrm{m/s}$ fallen weg ($s \cdot t$ und $\frac{s}{t}$ wären dort gleich). Falsche Zeiten sind nie negativ oder null.
+  - **Wiederverwendet:** die Fehler „Zeit wie im Zehnersystem“ und „Vorsatz falsch übersetzt“ aus „Einheiten und Messwerte“ (sie stehen
+    jetzt auch auf den Karten der Bewegungen und in ihrer Fehlerstatistik); die Tests von „Einheiten und Messwerte“ prüfen Fehler und
+    Denkfehler nur noch je Tätigkeit.

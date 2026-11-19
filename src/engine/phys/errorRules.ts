@@ -17,6 +17,7 @@ export type PhysErrorRule = {
 
 const T = String.raw
 const EINHEITEN = 'phys-einheiten'
+const BEWEGUNG = 'phys-bewegung'
 
 export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   // ---------------------------------------------------------------- Einheiten umrechnen
@@ -1265,6 +1266,177 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: T`Den Durchmesser $2r$ erreicht die Verschiebung nur, wenn der Körper genau gegenüber vom Start steht. Prüfe im Bild, wo das Ende liegt, und rechne die Sehne zu genau diesem Winkel aus.`,
       short: 'Der Durchmesser gilt nur genau gegenüber vom Start.',
+    },
+  },
+  // ---------------------------------------------------------------- Bewegungen: gleichförmig (Schritt 2a-1)
+  {
+    id: 'phys-bew-kehrwert',
+    course: BEWEGUNG,
+    name: 'Formel falsch herum umgestellt (Kehrwert)',
+    wrongFormula: T`s = v \cdot t\colon\ t = \frac{v}{s}`,
+    why: {
+      detailed: T`Prüfe die Einheit: $\frac{\mathrm{m/s}}{\mathrm{m}} = \frac{1}{\mathrm{s}}$ ist keine Zeit. Beim Umstellen teilt man beide Seiten durch die Größe, die beim Gesuchten als Faktor steht; was gegeben ist, rutscht dabei nicht von selbst nach oben.`,
+      short: 'Einheit prüfen: Der Kehrwert hat die falsche Einheit.',
+    },
+  },
+  {
+    id: 'phys-bew-mal-statt-geteilt',
+    course: BEWEGUNG,
+    name: 'Mal und geteilt verwechselt',
+    wrongFormula: T`s = v \cdot t\colon\ t = s \cdot v`,
+    why: {
+      detailed: T`Steht die gesuchte Größe als Faktor in einem Produkt, teilt man durch den anderen Faktor; steht sie im Nenner, nimmt man mal. Die Einheit verrät den Fehler: $\mathrm{m} \cdot \mathrm{\frac{m}{s}} = \mathrm{\frac{m^2}{s}}$ ist weder eine Zeit noch eine Länge.`,
+      short: 'Einheit prüfen: Mal und geteilt geben verschiedene Einheiten.',
+    },
+  },
+  {
+    id: 'phys-bew-formel-beschleunigt',
+    course: BEWEGUNG,
+    name: 'Formel mit Beschleunigung bei gleichbleibender Geschwindigkeit',
+    wrongFormula: T`s = \frac{1}{2}\,a\,t^2`,
+    why: {
+      detailed: T`Gleichförmig heißt: Die Geschwindigkeit bleibt nach Betrag und Richtung gleich, die Beschleunigung ist $a = 0$. Formeln mit $a$ gehören zum Beschleunigen und Bremsen. Setzt man in sie $a = 0$ ein, bleibt nur die Formel der gleichförmigen Bewegung übrig.`,
+      short: T`Gleichförmig: $a = 0$, keine Formel mit Beschleunigung.`,
+    },
+  },
+  {
+    id: 'phys-bew-nicht-umgerechnet',
+    course: BEWEGUNG,
+    name: 'Einheiten vor dem Einsetzen nicht angeglichen',
+    wrongFormula: T`t = \frac{850\,\mathrm{m}}{72\,\mathrm{km/h}} \approx 11{,}8\,\mathrm{s}`,
+    why: {
+      detailed: T`Erst alle Angaben in SI-Einheiten umrechnen (Meter, Sekunden, Meter pro Sekunde), dann einsetzen. Mit gemischten Einheiten wie Meter und Kilometer pro Stunde kürzen sich die Einheiten nicht, und die Zahl liegt um einen Faktor wie 3,6, 60 oder 1000 daneben.`,
+      short: 'Vor dem Einsetzen alles in SI-Einheiten.',
+    },
+  },
+  {
+    id: 'phys-bew-kmh-mal',
+    course: BEWEGUNG,
+    name: T`$\mathrm{km/h}$ mal 3,6 statt durch 3,6`,
+    wrongFormula: T`72\,\mathrm{km/h} = 259\,\mathrm{m/s}`,
+    why: {
+      detailed: T`Es gilt $1\,\mathrm{m/s} = 3{,}6\,\mathrm{km/h}$: Ein Meter pro Sekunde ist schneller als ein Kilometer pro Stunde. In der schnelleren Einheit braucht dieselbe Geschwindigkeit eine kleinere Zahl, darum teilt man von $\mathrm{km/h}$ nach $\mathrm{m/s}$ durch 3,6. Von $\mathrm{m/s}$ nach $\mathrm{km/h}$ nimmt man mal 3,6.`,
+      short: T`Von $\mathrm{km/h}$ nach $\mathrm{m/s}$ wird die Zahl kleiner: durch 3,6.`,
+    },
+  },
+  {
+    id: 'phys-bew-einheit-ergebnis',
+    course: BEWEGUNG,
+    name: 'Einheit des Ergebnisses falsch gelesen',
+    wrongFormula: T`t = \frac{21\,\mathrm{km}}{84\,\mathrm{km/h}} = 0{,}25\,\mathrm{min}`,
+    why: {
+      detailed: T`Die Einheiten rechnet man mit wie die Zahlen: Kilometer durch Kilometer pro Stunde ergibt Stunden, weil sich die Kilometer kürzen und die Stunde aus dem Nenner des Nenners nach oben kommt. Kürze die Einheiten, dann steht die Einheit des Ergebnisses da.`,
+      short: 'Einheiten mitrechnen und kürzen.',
+    },
+  },
+  {
+    id: 'phys-bew-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Vorzeichen der Geschwindigkeit nicht nach der Achse gesetzt',
+    wrongFormula: T`\text{gegen die Achse: } x(t) = 142\,\mathrm{km} + 84\,\mathrm{\tfrac{km}{h}} \cdot t`,
+    why: {
+      detailed: T`Auf einer Achse zählt die Richtung: In Richtung der Achse ist $v$ positiv, gegen die Achse negativ. Fährt der Körper gegen die Achse, wird sein Ort mit der Zeit kleiner. Lege zuerst fest, wohin die Achse zeigt, und vergleiche damit die Fahrtrichtung.`,
+      short: T`Gegen die Achse ist $v$ negativ.`,
+    },
+  },
+  {
+    id: 'phys-bew-startort',
+    course: BEWEGUNG,
+    name: T`Startort $x_0$ vergessen`,
+    wrongFormula: T`x(t) = -84\,\mathrm{\tfrac{km}{h}} \cdot t`,
+    why: {
+      detailed: T`In $x(t) = x_0 + v\,t$ steht der Körper zur Zeit $t = 0$ am Startort $x_0$, nicht im Nullpunkt der Achse. Nur wenn er im Nullpunkt startet, fällt $x_0$ weg.`,
+      short: T`Bei $t = 0$ ist der Körper am Startort $x_0$.`,
+    },
+  },
+  {
+    id: 'phys-bew-startzeit',
+    course: BEWEGUNG,
+    name: T`Startzeit übersehen: Uhrzeit statt Zeitspanne eingesetzt`,
+    wrongFormula: T`10{:}57\ \text{Uhr}\colon\ t = 10{,}95\,\mathrm{h}`,
+    why: {
+      detailed: T`In $x(t) = x_0 + v\,t$ zählt $t$ ab dem Zeitpunkt, an dem der Körper bei $x_0$ ist. Eingesetzt wird darum die Zeitspanne seit diesem Zeitpunkt: Ende minus Start. Die Uhrzeit allein misst die Zeit seit Mitternacht.`,
+      short: 'Die Zeit zählt ab dem Start, nicht ab Mitternacht.',
+    },
+  },
+  {
+    id: 'phys-bew-ort-statt-verschiebung',
+    course: BEWEGUNG,
+    name: 'Ort statt Verschiebung genommen',
+    wrongFormula: T`\Delta x = x_2`,
+    why: {
+      detailed: T`Die Verschiebung ist die Änderung des Orts: $\Delta x = x_2 - x_1$, Ende minus Anfang. Der Ort allein hängt davon ab, wo der Nullpunkt der Achse liegt; die Verschiebung nicht.`,
+      short: T`$\Delta x = x_2 - x_1$.`,
+    },
+  },
+  {
+    id: 'phys-bew-differenz-vertauscht',
+    course: BEWEGUNG,
+    name: 'Verschiebung als Anfang minus Ende',
+    wrongFormula: T`\Delta x = x_1 - x_2`,
+    why: {
+      detailed: T`Das Zeichen $\Delta$ heißt immer „Ende minus Anfang“. Andersherum kippt das Vorzeichen und damit die Richtung: Aus einer Fahrt gegen die Achse wird eine Fahrt in Richtung der Achse.`,
+      short: 'Ende minus Anfang.',
+    },
+  },
+  {
+    id: 'phys-bew-mittel-der-geschwindigkeiten',
+    course: BEWEGUNG,
+    name: 'Mittelwert der Geschwindigkeiten statt Verschiebung durch Zeit',
+    wrongFormula: T`\bar v = \frac{v_1 + v_2}{2}`,
+    why: {
+      detailed: T`Die mittlere Geschwindigkeit ist Verschiebung durch Gesamtzeit: $\bar v = \frac{\Delta x}{\Delta t}$. Der einfache Mittelwert der Geschwindigkeiten stimmt nur, wenn alle Abschnitte gleich lange dauern. Meist dauert der langsame Abschnitt länger und zählt darum mehr.`,
+      short: T`$\bar v = \frac{\Delta x}{\Delta t}$, nicht der Mittelwert der Geschwindigkeiten.`,
+    },
+  },
+  {
+    id: 'phys-bew-wartezeit',
+    course: BEWEGUNG,
+    name: 'Pause nicht mitgezählt',
+    wrongFormula: T`\Delta t = t_1 + t_2 \text{ ohne die Pause}`,
+    why: {
+      detailed: 'Die Gesamtzeit läuft auch während einer Pause weiter. Die Pause zählt mit, obwohl der Körper dabei nicht vorankommt; darum ist die mittlere Geschwindigkeit mit Pause kleiner als ohne.',
+      short: 'Die Pause gehört zur Gesamtzeit.',
+    },
+  },
+  {
+    id: 'phys-bew-weg-statt-verschiebung',
+    course: BEWEGUNG,
+    name: 'Weg statt Verschiebung durch die Zeit geteilt',
+    wrongFormula: T`\bar v = \frac{s_1 + s_2}{\Delta t} \text{ bei Hin- und Rückweg}`,
+    why: {
+      detailed: T`Die mittlere Geschwindigkeit ist ein Vektor: Verschiebung durch Zeit. Was zurückgefahren wird, zieht man ab, und das Vorzeichen sagt die Richtung. Weg durch Zeit ist das mittlere Tempo, ein Skalar.`,
+      short: 'Mittlere Geschwindigkeit: Verschiebung durch Zeit.',
+    },
+  },
+  {
+    id: 'phys-bew-verschiebung-statt-weg',
+    course: BEWEGUNG,
+    name: 'Verschiebung statt Weg fürs mittlere Tempo',
+    wrongFormula: T`\text{Tempo} = \frac{|\Delta x|}{\Delta t} \text{ bei Hin- und Rückweg}`,
+    why: {
+      detailed: 'Das mittlere Tempo ist Weg durch Zeit: Jeder Abschnitt zählt voll, auch der Rückweg. Die Verschiebung misst nur die gerade Verbindung vom Start zum Ende.',
+      short: 'Mittleres Tempo: Weg durch Zeit.',
+    },
+  },
+  {
+    id: 'phys-bew-restzeit',
+    course: BEWEGUNG,
+    name: 'Gesamtzeit statt Restzeit',
+    wrongFormula: T`v_2 = \frac{s_2}{t_\mathrm{ges}}`,
+    why: {
+      detailed: T`Für den Rest der Strecke bleibt nur die Zeit, die nach dem ersten Teil (und einer Pause) übrig ist: $t_2 = t_\mathrm{ges} - t_1$. Die ganze Zeit ist schon zum Teil verbraucht.`,
+      short: 'Für den Rest bleibt nur die Restzeit.',
+    },
+  },
+  {
+    id: 'phys-bew-ganze-strecke',
+    course: BEWEGUNG,
+    name: 'Ganze Strecke statt Reststrecke',
+    wrongFormula: T`v_2 = \frac{s}{t_2}`,
+    why: {
+      detailed: T`In der Restzeit muss nur noch der Rest der Strecke geschafft werden: $s_2 = s - s_1$. Den ersten Teil hat der Körper schon hinter sich.`,
+      short: 'In der Restzeit nur noch der Rest der Strecke.',
     },
   },
 ]

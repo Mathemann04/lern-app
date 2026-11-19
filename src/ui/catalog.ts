@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -241,6 +241,8 @@ export const MECH_LAGER = 'tm-lager'
 export const MECH_FREI = 'tm-frei'
 // Physik (M10): Tätigkeiten mit der Vorsilbe „phys-“, Engine aus Wissensfragen und Rechnungen (engine/phys/)
 export const PHYS_EINHEITEN = 'phys-einheiten'
+// seit Schritt 2a-1
+export const PHYS_BEWEGUNG = 'phys-bewegung'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
 export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
@@ -1162,6 +1164,28 @@ const einheitenLevels: LevelPreview[] = [
   },
 ]
 
+// Physik, „Bewegungen“ (M10 Schritt 2a): drei Stufen wie Chemie, seit 2a-1 mit der gleichförmigen Bewegung
+const bewegungLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Strecke, Zeit oder Geschwindigkeit mit passenden Einheiten, mittlere Geschwindigkeit aus Strecken und Zeiten',
+    examples: [String.raw`t = \frac{s}{v}`, String.raw`\bar v = \frac{s_1 + s_2}{t_1 + t_2}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'erst umstellen, dann in SI umrechnen und einsetzen, Abschnitte mit verschiedenen Geschwindigkeiten und Pause',
+    examples: [String.raw`72\,\mathrm{km/h} = 20\,\mathrm{m/s}`, String.raw`\bar v = \frac{\Delta x}{\Delta t}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Kilometer und Uhrzeiten auf einer Achse, Hin- und Rückweg mit mittlerem Tempo, nötige Geschwindigkeit auf dem Rest',
+    examples: [String.raw`x(t) = x_0 + v\,t`, String.raw`v_2 = \frac{s - s_1}{t_\mathrm{ges} - t_1}`],
+  },
+]
+
 // Bausteine einer Tätigkeit als Kästchen: je Baustein die Stufen, in denen er in einer Aufgabe vorkommt
 function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, readonly string[]>>): CoursePart[] {
   return blocks.map((block) => ({
@@ -1718,7 +1742,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'physik',
     title: 'Physik 1',
-    description: 'Einheiten umrechnen und Vorsätze; bald Bewegungen, Kräfte, Würfe und mehr',
+    description: 'Einheiten und Messwerte, Bewegungen; bald Kräfte, Würfe und mehr',
     icon: 'units',
     tone: 'pink',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
@@ -1755,7 +1779,20 @@ export const SUBJECTS: readonly Subject[] = [
         icon: 'motion',
         tone: 'blue',
         courses: [
-          comingSoon('phys-bewegung', 'Bewegungen', 'gleichförmig, beschleunigt, Fall, einholen', 'motion', 'blue'),
+          {
+            id: PHYS_BEWEGUNG,
+            title: 'Bewegungen',
+            description: 'Gleichförmige Bewegung, Ortsfunktion mit Kilometern und Uhrzeiten, mittlere Geschwindigkeit; bald beschleunigt, Fall, einholen',
+            icon: 'motion',
+            tone: 'blue',
+            cards: PHYS_BEWEGUNG,
+            levels: bewegungLevels,
+            // frei (M10 Schritt 2a-1): Ergebnis als Zahl mit Einheit, Wissensfragen geführt
+            free: true,
+            focus: true,
+            parts: blockParts(BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(BEWEGUNG_PLAYABLE_COMBOS),
+          },
           comingSoon('phys-diagramme', 'Diagramme', 'Steigung, Fläche, Sekante und Tangente', 'diagram', 'sky'),
           comingSoon('phys-wurf', 'Würfe', 'waagerecht, schief, andere Landehöhe', 'throw', 'orange'),
           comingSoon('phys-drehung', 'Drehbewegungen', 'Bogenmaß, Drehzahl, Zahnräder, Bahnbeschleunigung', 'rotation', 'violet'),

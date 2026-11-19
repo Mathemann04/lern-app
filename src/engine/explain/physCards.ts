@@ -1,12 +1,13 @@
 import type { Card } from './cards.ts'
 
 // Lernkarten der Physik (M10), ein Ordner je Tätigkeit; seit Schritt 1a „Einheiten und Messwerte“ (seit 1b-1 mit den
-// signifikanten Stellen, seit 1b-2a mit den Messreihen, seit 1b-2b mit den Messabweichungen, seit 1b-3 mit Skalaren und Vektoren). Beispiele sind
+// signifikanten Stellen, seit 1b-2a mit den Messreihen, seit 1b-2b mit den Messabweichungen, seit 1b-3 mit Skalaren und Vektoren), seit Schritt 2a-1 „Bewegungen“. Beispiele sind
 // Rechnungen des Baukastens (Rechenart, Stufe, Startwert, Umrechnung bzw. Situation); den Rechenweg rechnet die Engine
 // (phys/engine.ts, physCardExample). Jeder typische Fehler und jeder Denkfehler der Aufgaben steht auf einer Karte.
 
 const T = String.raw
 const COURSE = 'phys-einheiten'
+const BEWEGUNG = 'phys-bewegung'
 
 export const PHYS_CARD_LIST: readonly Card[] = [
   {
@@ -504,6 +505,83 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-mis-verschiebung-null',
       'phys-mis-verschiebung-groesser',
       'phys-mis-verschiebung-letzte',
+    ],
+  },
+  // ---------------------------------------------------------------- Bewegungen (Schritt 2a-1), eigener Ordner
+  {
+    id: 'phys-gleichfoermig',
+    topic: BEWEGUNG,
+    title: 'Gleichförmige Bewegung',
+    level: 1,
+    rules: [],
+    formulas: [T`s = v \cdot t, \qquad t = \frac{s}{v}, \qquad v = \frac{s}{t}`, T`1\,\mathrm{m/s} = 3{,}6\,\mathrm{km/h}`],
+    memo: T`Gleichförmig heißt: Die Geschwindigkeit bleibt nach Betrag und Richtung gleich, die Beschleunigung ist $a = 0$. In gleichen Zeiten kommt der Körper gleich weit: $s = v \cdot t$. Erst allgemein nach der gesuchten Größe umstellen, dann alle Angaben in SI-Einheiten umrechnen (Meter, Sekunden, Meter pro Sekunde) und zuletzt einsetzen.`,
+    note: T`Prüfe am Ende die Einheit: $\frac{\mathrm{m}}{\mathrm{m/s}} = \mathrm{s}$ ist eine Zeit. Von $\mathrm{km/h}$ nach $\mathrm{m/s}$ wird die Zahl kleiner (durch 3,6). Die Masse des Körpers spielt keine Rolle.`,
+    when: 'Wenn sich ein Körper mit gleichbleibender Geschwindigkeit geradeaus bewegt, zum Beispiel ein Zug auf freier Strecke oder ein Förderband.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'gleichfoermig', level: 1, seed: 1, sub: 'lkw:t' } }, { phys: { course: BEWEGUNG, kind: 'gleichfoermig', level: 2, seed: 2, sub: 'radfahrerin:s' } }],
+    errors: [
+      'phys-bew-kehrwert',
+      'phys-bew-mal-statt-geteilt',
+      'phys-bew-formel-beschleunigt',
+      'phys-bew-nicht-umgerechnet',
+      'phys-bew-kmh-mal',
+      'phys-bew-einheit-ergebnis',
+      'phys-vorsatz-falsch',
+      'phys-mis-gleichfoermig-beschleunigt',
+      'phys-mis-proportional-falsch',
+      'phys-mis-quadratisch',
+      'phys-mis-geschw-zahl',
+      'phys-mis-masse-noetig',
+    ],
+  },
+  {
+    id: 'phys-ortsfunktion',
+    topic: BEWEGUNG,
+    title: 'Ortsfunktion auf einer Achse',
+    level: 3,
+    rules: [],
+    formulas: [T`x(t) = x_0 + v\,t`, T`\Delta x = x_2 - x_1, \qquad v = \frac{\Delta x}{\Delta t}`],
+    memo: T`Zuerst die Achse festlegen: Nullpunkt und Richtung wählt man frei, dann bleiben sie für die ganze Aufgabe. In Richtung der Achse ist $v$ positiv, dagegen negativ. $x_0$ ist der Ort bei $t = 0$, und $t$ zählt ab diesem Zeitpunkt. Die Verschiebung ist immer Ende minus Anfang.`,
+    note: T`Bei Uhrzeiten erst die Zeitspanne ausrechnen und in Stunden umrechnen: $45\,\mathrm{min} = 0{,}75\,\mathrm{h}$, nicht $0{,}45\,\mathrm{h}$. Das Vorzeichen von $v$ sagt die Richtung, nicht ob der Körper bremst, und auch nicht, wo er ist.`,
+    when: 'Wenn Orte als Kilometerangaben, Uhrzeiten oder eine Richtung gegen die Achse vorkommen; Grundlage fürs Einholen und Treffen.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'gleichfoermig', level: 3, seed: 3, sub: 'lkw:ort' } }, { phys: { course: BEWEGUNG, kind: 'gleichfoermig', level: 3, seed: 4, sub: 'gueterzug:geschwindigkeit' } }],
+    errors: [
+      'phys-bew-vorzeichen',
+      'phys-bew-startort',
+      'phys-bew-startzeit',
+      'phys-bew-ort-statt-verschiebung',
+      'phys-bew-differenz-vertauscht',
+      'phys-zeit-dezimal',
+      'phys-mis-negativ-langsamer',
+      'phys-mis-v-negativ-ort',
+      'phys-mis-ursprung-start',
+      'phys-mis-uhrzeit-einsetzen',
+      'phys-mis-ort-weg',
+    ],
+  },
+  {
+    id: 'phys-mittlere-geschwindigkeit',
+    topic: BEWEGUNG,
+    title: 'Mittlere Geschwindigkeit und mittleres Tempo',
+    level: 1,
+    rules: [],
+    formulas: [T`\bar v = \frac{\Delta x}{\Delta t} = \frac{\text{Verschiebung}}{\text{Gesamtzeit}}`, T`\text{mittleres Tempo} = \frac{\text{Weg}}{\text{Gesamtzeit}}`],
+    memo: T`Die mittlere Geschwindigkeit teilt die Verschiebung vom Start zum Ende durch die ganze Zeit dafür, Pausen eingeschlossen. Jeder Abschnitt zählt so viel, wie er dauert; darum ist sie meist nicht der Mittelwert der Geschwindigkeiten. Bei einem Rückweg zieht die Verschiebung ab, was zurückgefahren wird; das mittlere Tempo zählt den ganzen Weg.`,
+    note: T`Zurück am Start ist die mittlere Geschwindigkeit $0$, das mittlere Tempo nicht. Soll ein bestimmter Mittelwert herauskommen: erst die erlaubte Gesamtzeit $t_\mathrm{ges} = \frac{s}{\bar v}$, dann die Restzeit für den Rest der Strecke.`,
+    when: 'Bei Fahrten in Abschnitten mit verschiedenen Geschwindigkeiten, mit Pausen oder mit Hin- und Rückweg.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'mittlere-geschwindigkeit', level: 2, seed: 5, sub: 'lkw' } }, { phys: { course: BEWEGUNG, kind: 'mittlere-geschwindigkeit', level: 3, seed: 6, sub: 'rueckweg:radfahrerin' } }],
+    errors: [
+      'phys-bew-mittel-der-geschwindigkeiten',
+      'phys-bew-wartezeit',
+      'phys-bew-weg-statt-verschiebung',
+      'phys-bew-verschiebung-statt-weg',
+      'phys-bew-restzeit',
+      'phys-bew-ganze-strecke',
+      'phys-mis-mittel-arithmetisch',
+      'phys-mis-pause-zaehlt-nicht',
+      'phys-mis-mittel-zwischen',
+      'phys-mis-mittel-weg',
+      'phys-mis-mittel-null-stand',
     ],
   },
 ]

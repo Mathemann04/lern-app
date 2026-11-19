@@ -32,6 +32,7 @@ import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
+import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
@@ -1130,6 +1131,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultTangent && <TangentGraph input={task.resultTangent} />}
           {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
           {task.resultFactors && <FactorCount figure={task.resultFactors} />}
+          {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {task.steps
             .filter((st) => st.estimate && estimates[st.id])

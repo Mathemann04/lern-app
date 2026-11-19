@@ -134,3 +134,26 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
   Schritte und Texte, jede Regel kommt vor und steht auf einer Karte, Abwechslung je Baustein und Stufe: mindestens 65
   Formen unter 200, keine über 5 % an 400 gemessen), `phys/guessing.test.ts` (Ratefallen wie Chemie), Browser-Test `e2e/physik.spec.ts`.
+- Tätigkeit „Bewegungen“ (2a-1, Id `phys-bewegung`, blau, Gruppe `phys-bewegung`, `BEWEGUNG_BLOCKS` in `tasks/blocks.ts`; 2a-2 und 2a-3
+  bringen „Beschleunigen und Bremsen“ und „Fall und senkrechter Wurf“): eigene Fragensammlung `bank/bewegung.ts` (Nummern Stufe · 100 + n
+  ab 101), Denkfehler `misconceptions/bewegung.ts` und `bewegungWhy.ts`, Fehler `phys-bew-…` mit `course: BEWEGUNG`, Karten `phys-…` mit
+  `topic: BEWEGUNG` in `explain/physCards.ts`, Ordner `phys-bewegung` in `cards.ts`, Fehlerstatistik in `errorCatalog.ts` (dazu
+  `phys-zeit-dezimal` und `phys-vorsatz-falsch` aus „Einheiten und Messwerte“). Tests je Tätigkeit: `einheiten.test.ts` prüft Fehler und
+  Denkfehler nur noch von `phys-einheiten`, `bewegung.test.ts` die der Bewegungen.
+- Bewegungen `phys/motion.ts`: Bewegung als Stücke `MotionPiece` (t0, t1, x0, v0, a), `chainPieces`, `positionAt`, `velocityAt`,
+  `displacementOf`, `pathOf`; Zahlen `valueLatex` (drei gültige Ziffern mit Nullen am Ende), `givenLatex`, `qtyLatex`, `clockText`. Bild
+  „Bewegung abspielen“ `MotionFigure` (Einheiten des Bilds `xUnit`/`tUnit`/`vUnit` mit `vFactor`, `clock` für Uhrzeiten, `marks`, `secant`
+  für die Gerade vom Start zum Ende) als `task.resultMotion`, gezeichnet von `ui/phys/MotionFigure.tsx` (`data-testid="motion-figure"`
+  mit `data-state` start/run/pause/done, `motion-track`, `motion-readout`, `motion-xt`, `motion-vt`, `motion-slider`; Knöpfe „Abspielen“,
+  „Auf Anfang“, Regler „Zeit verschieben“; ohne Abspielen das Ende) im Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf Lernkarten.
+- Baustein „Gleichförmige Bewegung“ (2a-1, Id `gleichfoermig`) `generators/gleichfoermig.ts`: `MOVERS` (18 Situationen, Art `kmh`/`ms`/`mms`,
+  `pause` als Satz mit @ und #, `back` für Hin und zurück, `basicOnly`), `ROUTES` (9 Fahrten mit Kilometern). Rechenart `gleichfoermig`:
+  Stufe 1 `plainBasic` (Formel, einsetzen), 2 `plainDeeper` (Formel, umstellen, in SI einsetzen über `givenOf` mit den Umrechnungsfehlern),
+  3 `routeTask` (Varianten ort/zeit/geschwindigkeit; Achse zu größeren Kilometern im Text, Zeitspannen aus `SPANS`, Orte mit Toleranz
+  1 % der gefahrenen Strecke). Rechenart `mittlere-geschwindigkeit`: `meanBasic`, `meanDeeper` (Pause über `drawPause`: km/h in Minuten
+  mit Falle Zehnersystem, m/s in Sekunden), `meanBack` (Gesamtzeit, Verschiebung, $\bar v$, Tempo), `meanRest`. Antworten mit Zahlen über
+  `valueChoices` (6 % zur Lösung, 3 % untereinander, `scale` für Orte, `positive` für Zeiten). Erst Situation, dann Zahlen (`retry`), sonst
+  überwiegen Situationen mit oft passenden Zahlen. Gezielt üben: `GLEICH_LEVEL_RULES`, `MITTEL_LEVEL_RULES`, `MEAN_FOCUS_VARIANT`.
+  Aufgabentext endet mit der Frage (`exampleText` nimmt dann nur ihn). Tests `phys/bewegung.test.ts` (Werte aus dem Text gelesen und mit
+  eigener Tabelle in SI nachgerechnet, Fehlerwerte des letzten Schritts, Formeln, Bild passt, frei, gezielt, Abwechslung), Browser-Test
+  `e2e/physik-bewegung.spec.ts`.

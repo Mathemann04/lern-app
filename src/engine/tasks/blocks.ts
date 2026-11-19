@@ -49,6 +49,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'abl-regeln', title: 'Regeln' },
   // Physik, Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a)
   { id: 'phys-einheiten', title: 'Einheiten' },
+  // Physik, Tätigkeit „Bewegungen“ (M10 Schritt 2a)
+  { id: 'phys-bewegung', title: 'Bewegungen' },
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
   { id: 'fkt-bausteine', title: 'Funktionen' },
   // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1, früher „Vereinfachen“); dazu die Gruppen „Funktionen“ und „Aus späteren
@@ -300,6 +302,21 @@ export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, reado
   1: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen', 'verschiebungen'],
   2: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen', 'verschiebungen'],
   3: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen', 'verschiebungen'],
+  4: [],
+  5: [],
+}
+
+// Physik (M10): Tätigkeit „Bewegungen“. Seit Schritt 2a-1 „Gleichförmige Bewegung“ (Strecke, Zeit, Geschwindigkeit, Ortsfunktion
+// mit Kilometern und Uhrzeiten, mittlere Geschwindigkeit); 2a-2 bringt „Beschleunigen und Bremsen“, 2a-3 „Fall und
+// senkrechter Wurf“. Nummern wie in Chemie (ohne Baustein in der Nummer).
+export const BEWEGUNG_BLOCKS: readonly Block[] = [
+  { id: 'gleichfoermig', title: 'Gleichförmige Bewegung', note: 'Strecke, Zeit, Geschwindigkeit, Kilometer und Uhrzeiten, mittlere Geschwindigkeit', group: 'phys-bewegung' },
+]
+
+export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['gleichfoermig'],
+  2: ['gleichfoermig'],
+  3: ['gleichfoermig'],
   4: [],
   5: [],
 }

@@ -210,7 +210,8 @@ describe('Einheiten: Schritte und Fehler', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const calc of calcs(level, 400)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    for (const rule of PHYS_ERROR_RULES) {
+    // Fehler der anderen Tätigkeiten prüfen ihre eigenen Tests (seit Schritt 2a-1: phys/bewegung.test.ts)
+    for (const rule of PHYS_ERROR_RULES.filter((r) => r.course === COURSE)) {
       expect(seen.has(rule.id), `${rule.id} kommt nicht vor`).toBe(true)
       expect(onCards.has(rule.id), `${rule.id} steht auf keiner Karte`).toBe(true)
       expect(findError(rule.id)?.name).toBe(rule.name)
@@ -415,8 +416,8 @@ describe('Einheiten: Katalog und Lernkarten', () => {
   })
 
   it('jeder Denkfehler der Fragen steht auf einer Karte und hat eine Erklärung', () => {
-    const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
     for (const topic of PHYS_TOPICS) {
+      const onCards = new Set(cardsInTopic(topic.bank.course).flatMap((c) => c.errors))
       const used = new Set(topic.bank.questions.flatMap(misconceptionsIn))
       for (const m of topic.misconceptions) {
         expect(used.has(m.id), `${m.id} kommt in keiner Frage vor`).toBe(true)

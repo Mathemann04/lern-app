@@ -4,9 +4,11 @@ import { decodeSeed } from '../quiz/numbers.ts'
 import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topicEngine.ts'
 import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
+import { BEWEGUNG_BANK } from './bank/bewegung.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
 import { physFreeTask } from './free.ts'
 import { ABWEICHUNGEN_GENERATORS } from './generators/abweichungen.ts'
+import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
 import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
 import { STELLEN_GENERATORS } from './generators/stellen.ts'
@@ -15,6 +17,8 @@ import { UMRECHNEN_GENERATORS } from './generators/umrechnen.ts'
 import { VERSCHIEBUNGEN_GENERATORS } from './generators/verschiebungen.ts'
 import { VORSAETZE_GENERATORS } from './generators/vorsaetze.ts'
 import type { PhysGenerator } from './generators/shared.ts'
+import { BEWEGUNG_MISCONCEPTIONS } from './misconceptions/bewegung.ts'
+import { BEWEGUNG_WHY } from './misconceptions/bewegungWhy.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './misconceptions/einheiten.ts'
 import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 
@@ -26,12 +30,15 @@ export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS, ...ABWEICHUNGEN_GENERATORS, ...VERSCHIEBUNGEN_GENERATORS],
+  // seit Schritt 2a-1: Bewegungen (Baustein „Gleichförmige Bewegung“)
+  'phys-bewegung': [...GLEICHFOERMIG_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
 
 const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: readonly { id: string; name: string; wrongText: string }[]; readonly why: Readonly<Record<string, Explanation>> }[] = [
   { bank: EINHEITEN_BANK, misconceptions: EINHEITEN_MISCONCEPTIONS, why: EINHEITEN_WHY },
+  { bank: BEWEGUNG_BANK, misconceptions: BEWEGUNG_MISCONCEPTIONS, why: BEWEGUNG_WHY },
 ]
 
 export const PHYS_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
@@ -80,8 +87,9 @@ export function physCourseEngine(course: string, random: () => number = Math.ran
     },
     exampleText(ref) {
       const task = engine.planGuidedTask(ref)
-      // Rechnung ohne Formel (etwa „Zufällig oder systematisch?“): Situation und erste Frage
-      if (!task.functionLatex) return isPhysCalc(ref.seed) && task.note ? `${task.note} ${task.steps[0].question}` : task.steps[0].question
+      // Rechnung ohne Formel (etwa „Zufällig oder systematisch?“): Situation und erste Frage; steht die Frage schon in der
+      // Situation (Bewegungen, seit Schritt 2a-1), nur die Situation
+      if (!task.functionLatex) return isPhysCalc(ref.seed) && task.note ? (task.note.trim().endsWith('?') ? task.note : `${task.note} ${task.steps[0].question}`) : task.steps[0].question
       // Rechnung: Situation und die Frage des letzten Schritts („Wie viel ist das in m/s?“); bei Formeln die Angaben
       const last = task.steps.at(-1)!.question
       const asks = task.note?.includes('$') && last.endsWith('?') && !last.startsWith('Wie schreibt man das Ergebnis')

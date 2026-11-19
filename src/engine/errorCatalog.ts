@@ -21,6 +21,7 @@ import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
 import { FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
 import { MECH_ERROR_RULES } from './mech/errorRules.ts'
 import { PHYS_ERROR_RULES } from './phys/errorRules.ts'
+import { BEWEGUNG_MISCONCEPTIONS } from './phys/misconceptions/bewegung.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
@@ -66,6 +67,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'phys-einheiten': [
     ...EINHEITEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-einheiten').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  // seit Schritt 2a-1; dazu die Fehler beim Umrechnen aus „Einheiten und Messwerte“, die in Bewegungen vorkommen
+  'phys-bewegung': [
+    ...BEWEGUNG_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-bewegung' || r.id === 'phys-zeit-dezimal' || r.id === 'phys-vorsatz-falsch').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [
