@@ -72,4 +72,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Terme umformen (M13 Schritt 5c-1): Bausteine aus `FRACTION_BLOCKS`, `blockCombos` aus `engine/tasks/fractionCombos.ts` (Verzeichnis
   wie beim Umstellen), `nextSeed` über `fractionPick.ts`; die meisten Bausteine gibt es erst ab Stufe 4 oder 5 („erst ab Stufe 5“).
   Seit M13 Schritt 5c-2a dazu „Potenzgesetze“ (Gruppe „Gesetze“, eigene Engine, in jeder Stufe): `blockCombos` aus `termCombos.ts`,
-  `nextSeed` über `termPick.ts`, Nummern mit Baustein nur für ihn (`numberBlocks`); Einzelheiten in `engine-potenzen.md`.
+  `nextSeed` über `termPick.ts`, Nummern mit Baustein nur für ihn (`numberBlocks`); Einzelheiten in `engine-potenzen.md`. Ebenso seit 5c-2b
+  „Wurzelgesetze“ und seit 5c-3a „Logarithmengesetze“ (`OWN_ENGINE_BLOCKS` in `termCombos.ts`, `engine-wurzeln.md`, `engine-logarithmen.md`).

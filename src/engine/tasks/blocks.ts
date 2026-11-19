@@ -208,6 +208,8 @@ export const FRACTION_BLOCKS: readonly Block[] = [
   { id: 'potenzgesetze', title: 'Potenzgesetze', note: 'gleiche Basis, Klammern mit Hochzahl, negative Hochzahlen, n in der Hochzahl, ausklammern', group: 'tu-gesetze' },
   // M13 Schritt 5c-2b: eigene Engine (engine/roots/), Nummern mit Baustein („wurzelgesetze.2-4711“), in allen Stufen
   { id: 'wurzelgesetze', title: 'Wurzelgesetze', note: 'Wurzeln als Potenzen, teilweise Wurzel ziehen, Nenner rational machen, Summen mit Wurzeln, Wurzeln in Wurzeln', group: 'tu-gesetze' },
+  // M13 Schritt 5c-3a: eigene Engine (engine/logs/), Nummern mit Baustein („logarithmengesetze.2-4711“), in allen Stufen
+  { id: 'logarithmengesetze', title: 'Logarithmengesetze', note: 'Logarithmen von Zahlen, als Summe schreiben, zu einem Logarithmus zusammenfassen, e hoch ln', group: 'tu-gesetze' },
   { id: 'wurzeln', title: 'Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'funktionen' },
   { id: 'expln', title: 'e-Funktion und Logarithmus', note: 'e hoch 2x als Quadrat, mit Sinus und Kosinus gemischt', group: 'funktionen' },
   { id: 'winkel', title: 'Winkelfunktionen', note: 'Sinus und Kosinus, ihre Quadrate ergeben zusammen 1', group: 'funktionen' },
@@ -417,4 +419,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   potenzgesetze: 82,
   // M13 Schritt 5c-2b: Wurzelgesetze („wurzelgesetze.2-4711“)
   wurzelgesetze: 83,
+  // M13 Schritt 5c-3a: Logarithmengesetze („logarithmengesetze.2-4711“)
+  logarithmengesetze: 84,
 }

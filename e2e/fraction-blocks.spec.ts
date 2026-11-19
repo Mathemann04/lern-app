@@ -74,8 +74,8 @@ test('Seite „Terme umformen“: Bausteine in Gruppen, alle angekreuzt, Stufen 
   await page.goto('./#/thema/brueche')
   await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
   await expect(blocks(page).getByRole('heading', { level: 3 })).toHaveText(['Zahlen', 'Terme', 'Gesetze', 'Funktionen', 'Aus späteren Kapiteln'])
-  // 15 Bausteine aus Schritt 5c-1, dazu Potenzgesetze (5c-2a) und Wurzelgesetze (5c-2b)
-  await expect(blocks(page).getByRole('checkbox')).toHaveCount(17)
+  // 15 Bausteine aus Schritt 5c-1, dazu Potenzgesetze (5c-2a), Wurzelgesetze (5c-2b) und Logarithmengesetze (5c-3a)
+  await expect(blocks(page).getByRole('checkbox')).toHaveCount(18)
   for (const title of ['Zahlenbrüche', 'Zerlegen', 'Doppelbrüche', 'Wurzeln', 'Partialbruchzerlegung', 'Komplexe Zahlen']) await expect(box(page, title)).toBeChecked()
   // in Stufe 1 nur Zahlenbrüche (auch als Doppelbruch), die übrigen erst später
   await expect(page.getByRole('radio', { name: /^Stufe 1: Zahlenbrüche/ })).toBeChecked()
