@@ -269,3 +269,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   negative Hochzahl `--vec-b`, Fehler `--vec-bad`). `task.resultFactors` beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, Lernkarten der
   Potenzgesetze unter dem Rechenweg. `data-testid="factor-count"` mit `data-state` start/run/done, `data-panel`, `data-box` top/bottom mit
   `data-cancelled`, Fehler `data-testid="factor-mistake"` mit `data-rule`, Kästchen `data-box` extra/missing. Browser-Tests in `e2e/powers.spec.ts`.
+- Seit M13 Schritt 5c-3a hat die Tastatur der Brüche bei den Logarithmengesetzen die Tasten $e$, ln, lg und $\log_{a}$ (`KeyboardSpec`
+  `fraction` mit `logs: 'log'`, bei e hoch ln nur $e$ mit `logs: 'exp'`; `fractionKeyboard(…, logs)` in `ui/free/keyboard.ts`). Browser-Test
+  `e2e/logs.spec.ts`.
