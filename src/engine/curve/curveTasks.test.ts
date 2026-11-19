@@ -88,18 +88,31 @@ function numericPoints(f: Expr): { at: number; label: string }[] {
 }
 const pointsOfText = (content: string) => [...content.matchAll(/x = (-?\d+)\$ \(([NPH]\d?)\)/g)].map((m) => ({ at: Number(m[1]), label: m[2] }))
 // Schema aus der Tabelle: Kopfzeile mit den Stellen, Zeile f(x) mit ⊕/⊖ und N1, P2, H; Zeilen der Faktoren (ohne die von f)
-type ParsedScheme = { points: { at: number; label: string }[]; signs: number[]; rows: { label: string; cells: string[] }[] }
+// block: Nummer des Blocks zwischen zwei Strichen (0 Kopfzeile, dann Zähler, Nenner, f); vzw: Zeile unter f, je Stelle ja/nein
+type ParsedScheme = { points: { at: number; label: string }[]; signs: number[]; rows: { label: string; cells: string[]; block: number }[]; blocks: number; vzw: boolean[] | null }
 function parseScheme(latex: string): ParsedScheme {
-  const body = latex.replace(/^\$?\\begin\{array\}\{[^}]*\}/, '').replace(/\\end\{array\}\$?$/, '')
-  const lines = body.split('\\\\').map((l) => l.replace('\\hline', '').split('&').map((c) => c.trim()))
-  const head = lines[0]
-  const fLine = lines.find((l) => l[0] === 'f(x)')!
+  // „kein \\ VZW“ in smallmatrix ist keine neue Zeile der Tabelle
+  const body = latex
+    .replace(/^\$?\\begin\{array\}\{[^}]*\}/, '')
+    .replace(/\\end\{array\}\$?$/, '')
+    .replace(/\\begin\{smallmatrix\}(.*?)\\end\{smallmatrix\}/g, (_, inner: string) => inner.replaceAll('\\\\', ' '))
+  let block = 0
+  const lines = body.split('\\\\').map((l) => {
+    if (l.includes('\\hline')) block++
+    return { block, cells: l.replace('\\hline', '').split('&').map((c) => c.trim()) }
+  })
+  const head = lines[0].cells
+  const fIndex = lines.findIndex((l) => l.cells[0] === 'f(x)')
+  const fLine = lines[fIndex].cells
   const atCols = head.slice(1).map((c, i) => [c, i + 1] as const).filter((_, i) => i % 2 === 1)
   const sign = (c: string) => (c === '\\oplus' ? 1 : c === '\\ominus' ? -1 : Number.NaN)
+  const below = lines[fIndex + 1]?.cells
   return {
     points: atCols.map(([c, i]) => ({ at: Number(c), label: fLine[i].replace(/^\\text\{(.*)\}$/, '$1') })),
     signs: fLine.slice(1).filter((_, i) => i % 2 === 0).map(sign),
-    rows: lines.slice(1).filter((l) => l[0] !== 'f(x)' && l[0] !== '').map((l) => ({ label: l[0], cells: l.slice(1) })),
+    rows: lines.slice(1, fIndex).map((l) => ({ label: l.cells[0], cells: l.cells.slice(1), block: l.block })),
+    blocks: lines[fIndex].block,
+    vzw: below ? atCols.map(([, i]) => !below[i].includes('kein')) : null,
   }
 }
 // Stelle in der Mitte jedes Stücks
@@ -232,6 +245,10 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           // Stellen mit Art und Ordnung aus der angezeigten Funktion; jede falsche Liste weicht davon ab
           expect(pointsOfText(correct.content), id).toEqual(numericPoints(f))
           for (const w of wrongs) expect(pointsOfText(w.content), `${id} ${w.content}`).not.toEqual(numericPoints(f))
+          expect(step.explanation.detailed.endsWith(`Der Größe nach: ${correct.content}.`), id).toBe(true)
+          // davor jede Stelle mit Namen, z. B. „$x = 3$ Pol 1. Ordnung (P1)“
+          const named = [...step.explanation.detailed.replace(/Der Größe nach: .*$/, '').matchAll(/x = (-?\d+)\$ [^($]*\(([NPH]\d?)\)/g)].map((m) => ({ at: Number(m[1]), label: m[2] }))
+          expect(named.sort((u, v) => u.at - v.at), id).toEqual(numericPoints(f))
         } else if (step.id === 'vorzeichen') {
           // Schema: Stellen wie gerechnet, Vorzeichen in jedem Stück wie die angezeigte Funktion; jedes falsche Schema weicht ab
           const ok = parseScheme(correct.content)
@@ -250,6 +267,35 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
             const product = table.rows.reduce((acc, r) => acc * (r.cells[2 * k] === '\\oplus' ? 1 : -1), 1)
             expect(product, `${id} Stück ${k}`).toBe(ok.signs[k])
           }
+          // jede Zeile passt zu ihrem Faktor (Vorzeichen je Stück, 0 genau an seiner Nullstelle), und Zähler durch Nenner ist f mal
+          // eine positive Zahl
+          const pieces = piecesOf(ok.points)
+          for (const row of table.rows) {
+            const e = parse(row.label)
+            pieces.forEach((x, k) => expect(row.cells[2 * k], `${id} ${row.label}`).toBe(at(e, x) > 0 ? '\\oplus' : '\\ominus'))
+            ok.points.forEach((p, k) => expect(row.cells[2 * k + 1], `${id} ${row.label}`).toBe(Math.abs(at(e, p.at)) < 1e-12 ? '0' : ''))
+          }
+          const numBlock = table.blocks === 3 ? 1 : -1
+          const ratio = (x: number) => {
+            const value = (b: number) => table.rows.filter((r) => r.block === b).reduce((acc, r) => acc * at(parse(r.label), x), 1)
+            return value(numBlock) / value(table.blocks - 1) / at(f, x)
+          }
+          const r0 = ratio(SAMPLES[0])
+          expect(r0, id).toBeGreaterThan(0)
+          for (const x of SAMPLES) if (Number.isFinite(at(f, x)) && at(f, x) !== 0) expect(close(ratio(x), r0), `${id} bei ${x}`).toBe(true)
+          // Gang nach links: an jeder Stelle VZW wie an f, Vorzeichen links der Stelle wie f
+          const walk = [...step.explanation.detailed.matchAll(/bei \$x = (-?\d+)\$ \((.*?)\): (VZW|kein VZW), \$(\\oplus|\\ominus)\$/g)]
+          expect(walk.map((m) => Number(m[1])), id).toEqual(ok.points.map((p) => p.at).reverse())
+          for (const m of walk) {
+            const k = ok.points.findIndex((p) => p.at === Number(m[1]))
+            expect(m[3] === 'VZW', `${id} bei ${m[1]}`).toBe(signAt(f, pieces[k]) !== signAt(f, pieces[k + 1]))
+            expect(m[4], `${id} bei ${m[1]}`).toBe(signAt(f, pieces[k]) > 0 ? '\\oplus' : '\\ominus')
+          }
+          // unter „Bisher“ das Schema mit VZW bzw. kein VZW wie an f
+          const shown = parseScheme([step.established ?? []].flat()[0])
+          expect(shown.points, id).toEqual(ok.points)
+          expect(shown.signs, id).toEqual(ok.signs)
+          expect(shown.vzw, id).toEqual(ok.points.map((_, k) => signAt(f, pieces[k]) !== signAt(f, pieces[k + 1])))
           const lead = step.explanation.detailed.match(/f\(x\) \\approx (.*?)\$, (positiv|negativ)/)!
           const big = lead[1].split(' = ').at(-1)!
           expect(Math.sign(at(parse(big), 1000)), `${id} ${big}`).toBe(signAt(f, 1000))
@@ -270,6 +316,7 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           for (const seg of parseRichText(text).flat()) if (seg.kind === 'math') expect(latexProblem(seg.latex, { checkUgly: false }), text).toBeNull()
         }
       }
+      for (const line of [t.resultLatex!, ...t.steps.flatMap((step) => [step.established ?? []].flat())]) expect(latexProblem(line, { checkUgly: false }), line).toBeNull()
     }
   })
 
