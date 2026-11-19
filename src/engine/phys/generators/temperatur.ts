@@ -185,6 +185,25 @@ export const CHANGES: readonly Change[] = [
     ],
     text: 'Eine Probe wird aus einem Kältebad von @1 auf @2 erwärmt.',
   },
+  // seit Schritt 1b-2a (mehr Abwechslung in der Vertiefung: Änderungen in Kelvin kommen sonst zu oft dran)
+  {
+    id: 'reifen-d',
+    scale: 'K',
+    pairs: [
+      ['288', '318'],
+      ['283', '323'],
+    ],
+    text: 'Die Luft in einem Autoreifen erwärmt sich bei der Fahrt von @1 auf @2.',
+  },
+  {
+    id: 'gasflasche-d',
+    scale: 'K',
+    pairs: [
+      ['303', '278'],
+      ['298', '268'],
+    ],
+    text: 'Eine Gasflasche im Freien kühlt über Nacht von @1 auf @2 ab.',
+  },
   {
     id: 'chicago-d',
     scale: 'F',

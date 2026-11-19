@@ -208,4 +208,105 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Zahlen in Formeln wie ein Faktor oder eine Hochzahl sind genau festgelegt, nicht gemessen. Sie haben beliebig viele Stellen und begrenzen das Ergebnis nicht.',
     short: 'Genaue Zahlen in Formeln zählen nicht.',
   },
+  // Messreihen (Schritt 1b-2a)
+  'phys-mis-mittel-messwert': {
+    detailed: 'Der Mittelwert entsteht aus allen Messwerten zusammen: Summe durch Anzahl. Dabei kommt meist eine Zahl heraus, die so nie gemessen wurde.',
+    short: 'Der Mittelwert ist meist kein Messwert.',
+  },
+  'phys-mis-mittel-min-max': {
+    detailed: 'Die Mitte zwischen dem kleinsten und dem größten Wert hängt nur von zwei Messungen ab. Liegen die übrigen Werte eher oben oder eher unten, verschiebt sich der Mittelwert dorthin.',
+    short: 'In den Mittelwert gehen alle Messwerte ein.',
+  },
+  'phys-mis-mittel-summe': {
+    detailed: 'Die Summe ist groß, aber sie wird danach noch durch die Zahl der Messwerte geteilt.',
+    short: 'Nach dem Addieren wird noch geteilt.',
+  },
+  'phys-mis-sigma-spannweite': {
+    detailed: T`Der Abstand zwischen dem größten und dem kleinsten Wert hängt nur von zwei Messungen ab, oft von einem Ausreißer. In $\sigma$ gehen die Abweichungen aller Messwerte ein.`,
+    short: T`In $\sigma$ gehen alle Messwerte ein, nicht nur die beiden äußeren.`,
+  },
+  'phys-mis-sigma-wahrer-wert': {
+    detailed: T`Den wahren Wert kennt man nicht; aus einer Messreihe allein lässt sich nie sicher sagen, wie weit ihr Mittelwert davon entfernt ist. Überlege, woraus $\sigma$ berechnet wird.`,
+    short: T`$\sigma$ wird nur aus den Messwerten berechnet.`,
+  },
+  'phys-mis-sigma-systematisch': {
+    detailed: T`Sind alle Messwerte um denselben Betrag verschoben, verschiebt sich der Mittelwert mit, und die Abweichungen davon bleiben gleich. Eine solche Abweichung findet man nur durch Vergleich mit einem anderen Verfahren oder einem bekannten Wert.`,
+    short: T`Eine gleiche Verschiebung aller Werte ändert $\sigma$ nicht.`,
+  },
+  'phys-mis-abweichungen-mitteln': {
+    detailed: 'Mit Vorzeichen gleichen sich die Abweichungen nach oben und nach unten genau aus; ihr Durchschnitt ist immer 0, ganz gleich, wie stark die Werte streuen.',
+    short: 'Mit Vorzeichen heben sich die Abweichungen auf.',
+  },
+  'phys-mis-sigma-einzeln': {
+    detailed: T`Jeder Messwert hat seine eigene Abweichung vom Mittelwert, die einen eine größere, die anderen eine kleinere. $\sigma$ ist eine einzige Zahl für die ganze Messreihe.`,
+    short: T`$\sigma$ gilt für die ganze Reihe, nicht für jeden Wert.`,
+  },
+  'phys-mis-quadrat-einheit': {
+    detailed: 'Ohne Quadrat hätte eine Summe von Abweichungen schon die Einheit der Messwerte. Erst das Quadrat macht daraus die Einheit zum Quadrat, die Wurzel am Ende macht es rückgängig. Der Grund für das Quadrat liegt woanders.',
+    short: 'Die Einheit ist nicht der Grund für das Quadrat.',
+  },
+  'phys-mis-quadrat-wurzel': {
+    detailed: 'Die Wurzel am Ende macht das Quadrat nur rückgängig, damit die Einheit wieder stimmt. Sie ist die Folge des Quadrierens, nicht sein Grund.',
+    short: 'Die Wurzel folgt aus dem Quadrat, nicht umgekehrt.',
+  },
+  'phys-mis-quadrat-klein': {
+    detailed: T`Beim Quadrieren wachsen große Zahlen viel stärker als kleine: $3^2 = 9$, aber $1^2 = 1$. Große Abweichungen zählen also stärker.`,
+    short: 'Quadrieren betont große Abweichungen.',
+  },
+  'phys-mis-negativ-fehler': {
+    detailed: 'Werte unter dem Mittelwert sind genauso gute Messungen wie Werte darüber; zufällige Abweichungen gehen in beide Richtungen. Weglassen darf man keinen der Werte.',
+    short: 'Abweichungen nach unten sind keine Fehler.',
+  },
+  'phys-mis-erster-wert': {
+    detailed: 'In der Summe der Abweichungsquadrate stehen alle Messwerte. Nur der Teiler ist kleiner als ihre Anzahl; weggelassen wird kein Wert.',
+    short: 'Alle Messwerte zählen mit.',
+  },
+  'phys-mis-ausreisser': {
+    detailed: 'Für die Standardabweichung zählt jeder Messwert, auch der größte. Nur der Teiler unter der Summe ist um eins kleiner als die Zahl der Werte.',
+    short: 'Kein Wert wird weggelassen.',
+  },
+  'phys-mis-n-groesser': {
+    detailed: 'Ein größerer Nenner macht einen Bruch kleiner, nicht größer. Vergleiche, welcher der beiden Teiler größer ist.',
+    short: 'Größerer Nenner, kleinerer Bruch.',
+  },
+  'phys-mis-n-egal': {
+    detailed: T`Bei wenigen Messwerten macht der Teiler viel aus: Bei $n = 5$ ist $\frac{5}{4}$ ein Viertel mehr. Erst bei sehr vielen Messwerten wird der Unterschied klein.`,
+    short: 'Bei wenigen Werten macht der Teiler viel aus.',
+  },
+  'phys-mis-sigma-negativ': {
+    detailed: T`Die Quadrate sind nie negativ, ihre Summe auch nicht, und die Wurzel daraus ist eine Zahl $\geq 0$. Wo die einzelnen Werte liegen, spielt dafür keine Rolle.`,
+    short: T`$\sigma$ ist nie negativ.`,
+  },
+  'phys-mis-sigma-sinkt': {
+    detailed: T`Mehr Messungen zeigen genauer, wie stark die Werte streuen; $\sigma$ pendelt sich dabei auf einen festen Wert ein. Kleiner wird mit mehr Messungen die Unsicherheit des Mittelwerts, nicht die Streuung der einzelnen Werte.`,
+    short: T`$\sigma$ pendelt sich ein, statt immer weiter zu sinken.`,
+  },
+  'phys-mis-sigma-einheit': {
+    detailed: T`Die Summe der Abweichungsquadrate hat die Einheit zum Quadrat. Die Wurzel am Ende macht daraus wieder die Einheit der Messwerte.`,
+    short: 'Die Wurzel macht das Quadrat der Einheit rückgängig.',
+  },
+  'phys-mis-wurzel-zuerst': {
+    detailed: T`Die Wurzel steht über dem ganzen Bruch $\frac{\sum (x_i - \bar x)^2}{n - 1}$. Wer zuerst die Wurzel zieht und danach teilt, bekommt einen anderen Wert.`,
+    short: 'Die Wurzel gehört über den ganzen Bruch.',
+  },
+  'phys-mis-alle-im-bereich': {
+    detailed: T`Zufällig streuende Werte liegen nicht alle nah am Mittelwert; einige weichen stärker ab. Im Bereich $\bar x \pm \sigma$ liegt nur ein Teil von ihnen.`,
+    short: T`Nicht alle Werte liegen innerhalb von $\bar x \pm \sigma$.`,
+  },
+  'phys-mis-wahrer-wert-sicher': {
+    detailed: 'Über den wahren Wert gibt es aus einer Messreihe keine sichere Aussage, nur eine wahrscheinliche. Eine Abweichung, die bei jeder Messung gleich ist, sieht man in der Streuung gar nicht.',
+    short: 'Sicher ist bei Messungen nichts.',
+  },
+  'phys-mis-haelfte': {
+    detailed: T`Bei zufällig streuenden Werten liegen die meisten nah am Mittelwert. Überlege, ob dann wirklich nur die Hälfte in $\bar x \pm \sigma$ liegt.`,
+    short: 'Die meisten Werte liegen nah am Mittelwert.',
+  },
+  'phys-mis-sigma-verschiebung': {
+    detailed: T`$\sigma$ hängt nur von den Abweichungen vom Mittelwert ab. Überlege, was mit dem Mittelwert und mit jeder einzelnen Abweichung passiert, wenn alle Werte um denselben Betrag verschoben sind.`,
+    short: T`$\sigma$ hängt nur von den Abweichungen ab.`,
+  },
+  'phys-mis-mitteln-systematisch': {
+    detailed: 'Mitteln gleicht nur Abweichungen aus, die mal nach oben und mal nach unten gehen. Überlege, ob das auch für eine Abweichung gilt, die bei jeder Messung gleich ist.',
+    short: 'Mitteln hilft nur gegen zufällige Abweichungen.',
+  },
 }

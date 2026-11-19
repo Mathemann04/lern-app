@@ -13,6 +13,7 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
+import type { SeriesFigure } from '../phys/series.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
@@ -101,6 +102,9 @@ export type GuidedStep = {
   // Zahlenstrahl, der erst nach der Antwort erscheint (Physik, M10 Schritt 1b-1): Bereich einer gerundeten Angabe bzw. die
   // Anzeige des Taschenrechners zwischen den gerundeten Nachbarn
   readonly numberLine?: NumberLine
+  // Bild „Messreihe“ (Physik, M10 Schritt 1b-2a): Messwerte als Punkte, Mittelwert, Abweichungen, Band x̄ ± k·σ; was die
+  // Frage verriete (reveal), erscheint erst nach der Antwort
+  readonly series?: SeriesFigure
   // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
   readonly statics?: StaticsFigure
   // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)

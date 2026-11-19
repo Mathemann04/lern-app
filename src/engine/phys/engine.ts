@@ -6,6 +6,7 @@ import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
 import { physFreeTask } from './free.ts'
+import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
 import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
 import { STELLEN_GENERATORS } from './generators/stellen.ts'
 import { TEMPERATUR_GENERATORS } from './generators/temperatur.ts'
@@ -22,7 +23,7 @@ import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
-  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS],
+  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
