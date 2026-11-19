@@ -491,7 +491,7 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | --- | --- | --- |
   | `phys-abw-art-verwechselt` | zufällig und systematisch verwechselt | Waage zeigt ohne Last $4\,\mathrm{g}$: „zufällig“ |
   | `phys-abw-unbekannt-zufaellig` | unbekannte Größe für zufällig gehalten | „zufällig, weil man vorher nicht weiß, wie groß“ |
-  | `phys-abw-mitteln-hilft` | Mitteln gegen eine systematische Abweichung | Waage $4\,\mathrm{g}$ zu viel: „öfter messen und mitteln“ |
+  | `phys-abw-mitteln-hilft` | Mitteln gegen eine systematische Abweichung | Waage $4\,\mathrm{g}$ zu viel: „jedes Päckchen mehrmals wiegen und mitteln“ |
   | `phys-abw-zufall-vermeidbar` | zufällige Abweichung für vermeidbar gehalten | „mit Sorgfalt ganz vermeiden“ |
   | `phys-abw-ursache-bekannt` | bekannte Ursache für systematisch gehalten | Stoppen von Hand: „systematisch, weil die Ursache bekannt ist“ |
   | `phys-abw-mehr-stellen` | mehr Stellen gegen eine Verschiebung | Messschieber $0{,}05\,\mathrm{mm}$ zu viel: „mehr Stellen ablesen“ |

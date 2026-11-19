@@ -2448,3 +2448,9 @@ Neue Entscheidungen unten anfügen.
     mindestens 65 Formen vor (die Formeln haben nur 35 Formen). Seitdem kommen Formeln und Vorsatzwechsel gleich oft (1,5 zu 1,5 statt
     2 zu 1), und jede Verbindung aus Formel und Einheiten gleich oft statt jede Formel gleich oft. Der Test, dass jede Größe der
     Formelaufgaben vorkommt, zählt jetzt 400 Formelaufgaben statt aller Aufgaben unter 1600 Nummern.
+  - **Nach der unabhängigen Prüfung:** „Warum ist das falsch?“ bei der Abhilfe nennt die richtige Abhilfe nicht mehr (Mitteln,
+    mehr Stellen, Streichen, Vermeidbarkeit), Frage 1143 hat eigene Erklärungen zu „wahrer Wert“ und „Mitte zwischen kleinstem und
+    größtem Wert“. Die Antworten zur Art stehen je Aufgabe alle mit Doppelpunkt oder alle mit Komma (vorher war eine Antwort mit Komma
+    nie richtig); bei systematischen Abweichungen steht „mitteln“ in den Worten der Beschreibung (vorher war die einzige
+    zugeschnittene Antwort immer die richtige). Der schräge Zollstock liegt jetzt „jedes Mal im gleichen Winkel“ (sonst streuten auch
+    die Werte). In der Zuordnung „Was hilft wogegen?“ passt jede Abhilfe nur noch zu einer Zeile.

@@ -5,7 +5,7 @@ import type { Level } from '../tasks/taskNumber.ts'
 import { TARGET_CLASSES, type TargetFigure, classKey, drawTarget, insideShare, percentLatex, shareOf, targetStats } from './deviation.ts'
 import { physErrorRule } from './errorRules.ts'
 import { PHYS_CALCS, physGenerators } from './engine.ts'
-import { CLASS_TEXT, DEVICES, SCENARIOS, classOfKind, rangeWrongs, targetRule } from './generators/abweichungen.ts'
+import { ART_RIGHT, CLASS_TEXT, DEVICES, SCENARIOS, classOfKind, rangeWrongs, targetRule } from './generators/abweichungen.ts'
 import type { PhysCalc } from './generators/shared.ts'
 
 // M10 Schritt 1b-2b: Baustein „Messabweichungen“ (zufällig oder systematisch, Zielscheiben, Anteile unter der Gauß-Kurve, zwei
@@ -94,9 +94,15 @@ describe('Messabweichungen: Beschreibungen', () => {
         const sc = SCENARIOS.find((s) => s.id === calc.substance)!
         expect(calc.form, sc.id).toBe(`art:${level}:${sc.kind}`)
         if (level === 3) expect(sc.drift, sc.id).toBeFalsy()
-        // Art: richtige Antwort nennt die Art der Beschreibung
-        expect(correctOf(calc, 'art').content.startsWith(sc.kind === 'systematisch' ? 'Systematisch:' : 'Zufällig:')).toBe(true)
-        if (level >= 2) expect(correctOf(calc, 'abhilfe').content).toBe(sc.remedy ?? 'Öfter messen und mit dem Mittelwert der Messwerte weiterrechnen.')
+        // Art: richtige Antwort nennt die Art der Beschreibung; alle Antworten in derselben Schreibweise (Doppelpunkt oder Komma)
+        const art = calc.task.steps[0].choices
+        expect(ART_RIGHT[sc.kind]).toContain(correctOf(calc, 'art').content)
+        expect(new Set(art.map((c) => /^\S+:/.test(c.content))).size, calc.form).toBe(1)
+        if (level >= 2) {
+          expect(correctOf(calc, 'abhilfe').content).toBe(sc.remedy ?? 'Öfter messen und mit dem Mittelwert der Messwerte weiterrechnen.')
+          // systematisch: Mitteln steht als falsche Antwort in den Worten der Beschreibung
+          if (sc.kind === 'systematisch') expect(calc.task.steps[1].choices.find((c) => c.errorRuleId === 'phys-abw-mitteln-hilft')?.content ?? sc.average).toBe(sc.average)
+        }
       }
   })
 
@@ -360,8 +366,45 @@ describe('Messabweichungen: Katalogbeispiele', () => {
     const art = physGenerators(COURSE).find((g) => g.kind === 'abweichung-art')!
     const calc = art.example!(2, createRng('katalog-waage'), 'waage-ohne-last')!
     const step = calc.task.steps[0]
-    expect(step.choices.find((c) => c.errorRuleId === 'phys-abw-art-verwechselt')!.content.startsWith('Zufällig:')).toBe(true)
-    expect(calc.task.steps[1].choices.find((c) => c.errorRuleId === 'phys-abw-mitteln-hilft')!.content).toContain('Mittelwert')
+    expect(step.choices.find((c) => c.errorRuleId === 'phys-abw-art-verwechselt')!.content.startsWith('Zufällig')).toBe(true)
+    expect(calc.task.steps[1].choices.find((c) => c.errorRuleId === 'phys-abw-mitteln-hilft')!.content).toBe('Jedes Päckchen mehrmals wiegen und den Mittelwert nehmen.')
+  })
+  it('alle Regeln der Einordnung an zwei Beschreibungen: Waage ohne Last (systematisch), Stoppen von Hand (zufällig)', () => {
+    const art = physGenerators(COURSE).find((g) => g.kind === 'abweichung-art')!
+    const rules = (sub: string) => {
+      const out = new Map<string, string>()
+      // alle Antworten, auch die nicht gezogenen: mehrmals bauen
+      const rng = createRng(`katalog-${sub}`)
+      for (let i = 0; i < 40; i++) for (const s of art.example!(3, rng, sub)!.task.steps) for (const c of s.choices) if (c.errorRuleId) out.set(`${s.id}:${c.errorRuleId}`, c.content)
+      return out
+    }
+    const sys = rules('waage-ohne-last')
+    expect(sys.get('art:phys-abw-unbekannt-zufaellig')).toMatch(/^Zufällig.*weiß/)
+    expect(sys.get('art:phys-abw-mitteln-hilft')).toMatch(/^Systematisch.*mittelt/)
+    expect(sys.get('abhilfe:phys-abw-mehr-stellen')).toContain('mehr Stellen')
+    expect(sys.get('abhilfe:phys-abw-werte-streichen')).toContain('streichen')
+    expect(sys.get('wirkung:phys-abw-wirkung-vertauscht')).toContain('streuen stärker')
+    expect(sys.get('wirkung:phys-abw-sigma-verschoben')).toContain('um denselben Betrag')
+    const rnd = rules('stoppen-hand')
+    expect(rnd.get('art:phys-abw-zufall-vermeidbar')).toContain('ganz vermeiden')
+    expect(rnd.get('art:phys-abw-ursache-bekannt')).toMatch(/^Systematisch.*Ursache/)
+    expect(rnd.get('abhilfe:phys-abw-korrigieren-zufall')).toContain('korrigieren')
+    expect(rnd.get('wirkung:phys-abw-heben-sich-auf')).toContain('heben sich')
+    expect(rnd.get('wirkung:phys-abw-wirkung-vertauscht')).toContain('Mittelwert ist verschoben')
+  })
+  it('zwei Kurven: die schmale, hohe Kurve, „beide gleich“, „zeigt das Bild nicht“, die unverschobene und „beide“ sind falsch', () => {
+    for (const calc of calcsOf(2, 'vergleich')) {
+      const [a, b] = calc.task.steps[0].gauss!.curves
+      const narrow = a.sigma < b.sigma ? 'A' : 'B'
+      const wrong = (step: number, rule: string) => calc.task.steps[step].choices.find((c) => c.errorRuleId === rule)?.content
+      expect(wrong(0, 'phys-gauss-hoehe')).toBe(`Messreihe ${narrow}`)
+      expect(wrong(0, 'phys-gauss-gleich')).toBe('Beide gleich stark')
+      expect(wrong(0, 'phys-gauss-nicht-ablesbar')).toBe('Das zeigt das Bild nicht')
+      const truth = calc.task.steps[1].gauss!.truth!.at
+      const centered = [a, b].find((c) => Math.abs(c.mean - truth) < 1e-9)!
+      expect(wrong(1, 'phys-gauss-lage')).toBe(`Messreihe ${centered.name}`)
+      expect(wrong(1, 'phys-gauss-breite-systematisch')).toBe('Beide Messreihen')
+    }
   })
   it('jede neue Regel hat Namen, Beispiel und Text', () => {
     const ids = [...new Set(physGenerators(COURSE).filter((g) => g.part === 'abweichungen').flatMap((g) => g.errors))]

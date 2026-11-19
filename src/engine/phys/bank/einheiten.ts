@@ -1297,6 +1297,7 @@ const ZUFAELLIG = single({
     { id: 'f2', text: 'Sie verschiebt alle Messwerte um denselben Betrag in eine Richtung.', misconception: 'phys-mis-zufall-richtung' },
     { id: 'f3', text: 'Mit einem teuren Messgerät verschwindet sie vollständig.', misconception: 'phys-mis-zufall-vermeidbar' },
     { id: 'f4', text: 'Mitteln über viele Messungen macht sie nicht kleiner.', misconception: 'phys-mis-mitteln-nutzlos' },
+    { id: 'f5', text: 'Man rechnet sie heraus, indem man von allen Werten denselben Betrag abzieht.', misconception: 'phys-mis-korrigieren-zufall' },
   ],
   hint: 'Wie verhält sich eine zufällige Abweichung von einer Messung zur nächsten?',
   explanation: {
@@ -1353,10 +1354,26 @@ const GAUSS_MAXIMUM = single({
   prompt: 'Wo hat die Gauß-Kurve einer Messreihe ihr Maximum?',
   correct: { id: 'r', text: 'Beim Mittelwert der Messwerte.' },
   wrong: [
-    { id: 'f1', text: 'Immer beim wahren Wert der Größe.', misconception: 'phys-mis-mittel-wahr' },
+    {
+      id: 'f1',
+      text: 'Immer beim wahren Wert der Größe.',
+      misconception: 'phys-mis-mittel-wahr',
+      why: {
+        detailed: 'Wo die Kurve am höchsten ist, hängt nur von den gemessenen Werten ab. Zeigt ein Gerät bei jeder Messung zu viel an, liegen auch die häufigsten Werte daneben.',
+        short: 'Die Kurve zeigt die gemessenen Werte, nicht den wahren Wert.',
+      },
+    },
     { id: 'f2', text: 'Beim größten Messwert der Reihe.', misconception: 'phys-mis-gauss-max-gross' },
     { id: 'f3', text: T`Bei $\bar x + \sigma$, eine Standardabweichung über dem Mittelwert.`, misconception: 'phys-mis-gauss-max-sigma' },
-    { id: 'f4', text: 'Genau in der Mitte zwischen kleinstem und größtem Messwert.', misconception: 'phys-mis-mittel-min-max' },
+    {
+      id: 'f4',
+      text: 'Genau in der Mitte zwischen kleinstem und größtem Messwert.',
+      misconception: 'phys-mis-mittel-min-max',
+      why: {
+        detailed: 'Die Mitte zwischen kleinstem und größtem Wert hängt nur an zwei einzelnen Werten, die oft zufällig weit abweichen. Wo die Kurve am höchsten ist, bestimmen alle Werte zusammen.',
+        short: 'Zwei Randwerte bestimmen nicht das Maximum.',
+      },
+    },
   ],
   hint: 'Die Höhe der Kurve zeigt, wie häufig Messwerte in einem Bereich sind. Wo sind sie am häufigsten?',
   explanation: {
@@ -1481,17 +1498,16 @@ const ABHILFE_ZUORDNEN: MatchQuestion = {
     { id: 'a', left: T`Eine Waage zeigt ohne Last schon $2\,\mathrm{g}$ an.`, right: 'die Anzeige ohne Last auf 0 stellen' },
     { id: 'b', left: 'Ein Zeiger wird immer schräg von derselben Seite abgelesen.', right: 'senkrecht von vorn ablesen' },
     { id: 'c', left: 'Eine Zeit wird von Hand gestoppt, mal zu früh, mal zu spät.', right: 'oft messen und mitteln' },
-    { id: 'd', left: 'Ein Maßband aus Stahl wird in der prallen Sonne benutzt.', right: 'die Ausdehnung herausrechnen' },
-    { id: 'e', left: 'Die Anzeige eines Geräts wandert langsam, während es warm wird.', right: 'mit einem bekannten Wert vergleichen und korrigieren' },
+    { id: 'd', left: 'Ein Maßband aus Stahl wird in der prallen Sonne benutzt.', right: 'die Wärmeausdehnung des Bands herausrechnen' },
+    { id: 'e', left: 'Die Anzeige eines Geräts wandert langsam, während es warm wird.', right: 'das Gerät vor dem Messen warmlaufen lassen' },
   ],
   traps: [
     { pair: 'a', right: 'oft messen und mitteln', misconception: 'phys-mis-mitteln-systematisch' },
     { pair: 'e', right: 'oft messen und mitteln', misconception: 'phys-mis-mitteln-systematisch' },
-    { pair: 'c', right: 'mit einem bekannten Wert vergleichen und korrigieren', misconception: 'phys-mis-korrigieren-zufall' },
   ],
   hint: 'Steckt die Abweichung in jedem Wert gleich, oder schwankt sie? Gegen das eine hilft Mitteln, gegen das andere nur, die Ursache zu beseitigen oder zu korrigieren.',
   explanation: {
-    detailed: 'Gegen die schwankende Abweichung beim Stoppen hilft oft messen und mitteln. Gegen systematische Abweichungen hilft Mitteln nicht: Die Waage stellt man ohne Last auf 0, den Zeiger liest man senkrecht von vorn ab, die Ausdehnung des warmen Maßbands rechnet man heraus, und ein Gerät, dessen Anzeige wandert, vergleicht man zwischendurch mit einem bekannten Wert und korrigiert.',
+    detailed: 'Gegen die schwankende Abweichung beim Stoppen hilft oft messen und mitteln. Gegen systematische Abweichungen hilft Mitteln nicht: Die Waage stellt man ohne Last auf 0, den Zeiger liest man senkrecht von vorn ab, die Wärmeausdehnung des Maßbands rechnet man heraus, und ein Gerät, dessen Anzeige beim Warmwerden wandert, lässt man vor dem Messen warmlaufen.',
     short: 'Zufällig: mitteln. Systematisch: Ursache beseitigen oder korrigieren.',
   },
   cards: ['phys-messabweichung'],

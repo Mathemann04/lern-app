@@ -319,8 +319,8 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Zufällig heißt: unregelmäßig nach beiden Seiten.',
   },
   'phys-mis-mitteln-nutzlos': {
-    detailed: 'Abweichungen, die mal nach oben und mal nach unten gehen, gleichen sich im Mittelwert teilweise aus. Überlege, welche Art von Abweichung so aussieht.',
-    short: 'Im Mittelwert gleicht sich etwas aus.',
+    detailed: 'Überlege, was mit Abweichungen geschieht, die mal nach oben und mal nach unten gehen, wenn man viele Messwerte zusammen nimmt.',
+    short: 'Was geschieht beim Mitteln mit Abweichungen nach beiden Seiten?',
   },
   'phys-mis-streuung-systematisch': {
     detailed: 'Wie weit die Werte untereinander streuen, zeigt die zufällige Abweichung. Eine systematische Abweichung verschiebt alle Werte gemeinsam; man sieht sie nur im Vergleich mit dem wahren Wert.',

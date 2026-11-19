@@ -51,8 +51,10 @@ export type Scenario = {
   readonly text: string
   // warum diese Art (Erklärung des ersten Schritts)
   readonly why: string
-  // systematisch: was hilft (zufällig hilft immer oft messen und mitteln)
+  // systematisch: was hilft (zufällig hilft immer oft messen und mitteln) und, als falsche Antwort, mitteln in den Worten der
+  // Beschreibung (sonst wäre die einzige zugeschnittene Antwort immer die richtige)
   readonly remedy?: string
+  readonly average?: string
   // systematisch: Die Abweichung wandert mit der Zeit (Drift). Solche Fälle nicht im Klausurniveau, weil sich dann auch die
   // Streuung ändert
   readonly drift?: boolean
@@ -69,6 +71,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Eine Küchenwaage zeigt ohne Last schon $4\,\mathrm{g}$ an. Mit ihr werden nacheinander mehrere Päckchen gewogen.`,
     why: T`Jede Wägung ist um dieselben $4\,\mathrm{g}$ zu groß: Die Ursache liegt in der Waage und wirkt bei jeder Messung gleich.`,
     remedy: 'Die Anzeige vor dem Wiegen ohne Last auf 0 stellen.',
+    average: 'Jedes Päckchen mehrmals wiegen und den Mittelwert nehmen.',
   },
   {
     id: 'massband-sonne',
@@ -77,6 +80,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Ein Maßband aus Stahl stimmt bei $20\,{}^\circ\mathrm{C}$. Gemessen wird damit in praller Sonne; das Band ist viel wärmer und dadurch etwas länger.`,
     why: 'Am warmen Band liegen die Striche weiter auseinander. Jede Länge wird darum zu klein abgelesen, bei jeder Messung in dieselbe Richtung.',
     remedy: 'Bei der richtigen Temperatur messen oder die Ausdehnung herausrechnen.',
+    average: 'Jede Länge mehrmals messen und den Mittelwert nehmen.',
   },
   {
     id: 'schraeg-ablesen',
@@ -85,6 +89,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Der Zeiger eines Messgeräts steht ein Stück vor seiner Skala. Abgelesen wird bei jeder Messung schräg von rechts.',
     why: 'Wer immer von derselben Seite schräg auf den Zeiger schaut, liest jedes Mal gleich verschoben ab: feste Ursache, feste Richtung.',
     remedy: 'Senkrecht von vorn auf Zeiger und Skala schauen.',
+    average: 'Mehrmals ablesen und den Mittelwert der Anzeigen nehmen.',
   },
   {
     id: 'startschuss',
@@ -93,6 +98,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Bei einem 100-m-Lauf steht die Zeitnehmerin am Ziel. Sie startet ihre Stoppuhr erst, wenn der Knall der Startpistole bei ihr ankommt.',
     why: T`Der Schall braucht für die $100\,\mathrm{m}$ etwa $0{,}3\,\mathrm{s}$. Um diese Zeit startet die Uhr bei jedem Lauf zu spät, alle Zeiten sind zu kurz.`,
     remedy: 'Beim Lichtblitz oder Rauch der Pistole starten, nicht beim Knall.',
+    average: 'Jeden Lauf von mehreren Leuten am Ziel stoppen lassen und mitteln.',
   },
   {
     id: 'pendel-zaehlen',
@@ -101,6 +107,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Beim Stoppen von zehn Schwingungen eines Pendels zählt jemand beim Start der Uhr schon „eins“ und stoppt bei „zehn“.',
     why: 'So werden nur neun Schwingungen gestoppt statt zehn. Das passiert bei jeder Messung gleich, alle Zeiten sind zu kurz.',
     remedy: 'Beim Start der Uhr mit 0 zu zählen beginnen und bei zehn stoppen.',
+    average: 'Die zehn Schwingungen mehrmals stoppen und den Mittelwert nehmen.',
   },
   {
     id: 'meniskus',
@@ -109,6 +116,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Wasser bildet im Messzylinder eine nach unten gewölbte Oberfläche. Abgelesen wird jedes Mal an ihrem oberen Rand.',
     why: 'Der obere Rand liegt immer über dem richtigen Ablesepunkt. Jedes Volumen wird darum zu groß abgelesen.',
     remedy: 'Auf Augenhöhe am tiefsten Punkt der Wölbung ablesen.',
+    average: 'Jedes Volumen mehrmals ablesen und den Mittelwert nehmen.',
   },
   {
     id: 'thermometer-eiswasser',
@@ -117,6 +125,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Ein Thermometer zeigt in Eiswasser $1{,}5\,{}^\circ\mathrm{C}$ statt $0\,{}^\circ\mathrm{C}$. Mit ihm werden danach mehrere Proben gemessen.`,
     why: 'Das Thermometer zeigt zu viel an, bei jeder Messung in dieselbe Richtung. Die Ursache liegt im Gerät.',
     remedy: 'Das Thermometer mit bekannten Temperaturen prüfen und die Werte korrigieren.',
+    average: 'Jede Probe mehrmals messen und den Mittelwert nehmen.',
   },
   {
     id: 'messschieber',
@@ -125,6 +134,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Ein Messschieber zeigt bei geschlossenen Backen schon $0{,}05\,\mathrm{mm}$ an. Mit ihm werden mehrere Bolzen gemessen.`,
     why: T`Jede Länge ist um dieselben $0{,}05\,\mathrm{mm}$ zu groß: feste Ursache, bei jeder Messung gleich.`,
     remedy: 'Bei geschlossenen Backen auf 0 stellen oder den Wert abziehen.',
+    average: 'Jeden Bolzen mehrmals messen und den Mittelwert nehmen.',
   },
   {
     id: 'lineal-kante',
@@ -133,6 +143,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Bei einem alten Lineal beginnt die Skala erst $2\,\mathrm{mm}$ hinter der Kante. Gemessen wird trotzdem immer ab der Kante.`,
     why: T`Die ersten $2\,\mathrm{mm}$ fehlen in jeder Messung. Alle Längen sind um denselben Betrag zu klein.`,
     remedy: 'Ab der Null der Skala messen, nicht ab der Kante.',
+    average: 'Jede Länge mehrmals ab der Kante messen und mitteln.',
   },
   {
     id: 'tacho',
@@ -141,6 +152,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Am Fahrradtacho ist ein zu kleiner Reifenumfang eingestellt. Mit ihm wird die Länge mehrerer Strecken gemessen.',
     why: 'Der Tacho rechnet je Umdrehung mit einem zu kurzen Weg. Jede Strecke wird darum zu kurz angezeigt.',
     remedy: 'Den Reifenumfang nachmessen und richtig einstellen.',
+    average: 'Jede Strecke mehrmals abfahren und den Mittelwert nehmen.',
   },
   {
     id: 'batterie',
@@ -149,6 +161,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Während einer langen Messreihe wird die Batterie eines Messgeräts schwächer. Seine Anzeige sinkt dadurch langsam immer weiter, obwohl die Größe gleich bleibt.',
     why: 'Die Anzeige wandert langsam in eine Richtung (Drift). Das hat eine feste Ursache und lässt sich vorhersagen.',
     remedy: 'Die Batterie wechseln und zwischendurch einen bekannten Wert nachmessen.',
+    average: 'Möglichst viele Werte aufnehmen und alle zusammen mitteln.',
     drift: true,
   },
   {
@@ -158,6 +171,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Eine Waage erwärmt sich im Lauf des Vormittags. Ihre Anzeige wandert dabei langsam nach oben, obwohl immer dasselbe Stück auf ihr liegt.',
     why: 'Die Anzeige wandert mit der Wärme in eine Richtung (Drift). Die Ursache ist fest, die Abweichung vorhersagbar.',
     remedy: 'Die Waage warmlaufen lassen und mit einem Prüfgewicht kontrollieren.',
+    average: 'Das Stück möglichst oft wiegen und alle Werte mitteln.',
     drift: true,
   },
   {
@@ -167,6 +181,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: T`Eine Stoppuhr läuft etwas zu langsam: In einer echten Minute zählt sie nur $59\,\mathrm{s}$. Mit ihr werden mehrere Läufe gestoppt.`,
     why: 'Jede gestoppte Zeit ist im selben Verhältnis zu kurz: eine feste Ursache, eine feste Richtung.',
     remedy: 'Die Uhr mit einer genauen Uhr vergleichen und die Zeiten umrechnen.',
+    average: 'Jeden Lauf mehrmals stoppen und den Mittelwert nehmen.',
   },
   {
     id: 'thermometer-heraus',
@@ -175,6 +190,7 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Zum Ablesen wird ein Thermometer jedes Mal kurz aus dem heißen Wasser gezogen.',
     why: 'An der Luft kühlt es sofort ab. Jede Temperatur wird darum zu niedrig abgelesen.',
     remedy: 'Das Thermometer im Wasser lassen und dort ablesen.',
+    average: 'Mehrmals herausziehen, ablesen und den Mittelwert nehmen.',
   },
   {
     id: 'federwaage',
@@ -183,14 +199,16 @@ export const SCENARIOS: readonly Scenario[] = [
     text: 'Die Feder einer alten Federwaage ist ausgeleiert. Bei jeder Last dehnt sie sich weiter als eine neue Feder.',
     why: 'Die Waage zeigt bei jeder Last zu viel an, immer in dieselbe Richtung. Die Ursache liegt in der Feder.',
     remedy: 'Mit bekannten Gewichtsstücken prüfen und die Anzeige korrigieren.',
+    average: 'Jede Last mehrmals anhängen und den Mittelwert nehmen.',
   },
   {
     id: 'zollstock-schraeg',
     kind: 'systematisch',
     cause: 'verfahren',
-    text: 'Ein Zollstock wird zum Messen eines Bretts nie ganz gerade, sondern immer etwas schräg angelegt.',
+    text: 'Ein Zollstock wird zum Messen eines Bretts nie gerade angelegt, sondern jedes Mal im gleichen Winkel schräg.',
     why: 'Schräg ist der Weg über das Brett länger als das Brett selbst. Jede Messung fällt darum zu groß aus.',
     remedy: 'Den Zollstock gerade und dicht an der Kante anlegen.',
+    average: 'Das Brett mehrmals messen und den Mittelwert nehmen.',
   },
   // zufällig
   {
@@ -281,29 +299,31 @@ export const SCENARIOS: readonly Scenario[] = [
 
 type Option = { readonly rule: string; readonly text: string }
 
-// Antworten „Welche Art von Abweichung ist das?“, gleich lang, damit die Länge nichts verrät
-const ART = {
-  systematisch: 'Systematisch: Sie hat eine feste Ursache und verfälscht die Werte vorhersagbar.',
-  zufaellig: 'Zufällig: Sie ist bei jeder Messung anders und lässt sich nicht vorhersagen.',
-} as const
-const ART_WRONG: Readonly<Record<DeviationKind, readonly Option[]>> = {
+// Antworten „Welche Art von Abweichung ist das?“, gleich lang, damit die Länge nichts verrät; je zwei Schreibweisen (mit
+// Doppelpunkt oder mit Komma), in einer Aufgabe alle in derselben, damit die Form nichts verrät
+type Phrased = readonly [string, string]
+export const ART_RIGHT: Readonly<Record<DeviationKind, Phrased>> = {
+  systematisch: ['Systematisch: Sie hat eine feste Ursache und verfälscht die Werte vorhersagbar.', 'Systematisch, weil sie eine feste Ursache hat und die Werte vorhersagbar verfälscht.'],
+  zufaellig: ['Zufällig: Sie ist bei jeder Messung anders und lässt sich nicht vorhersagen.', 'Zufällig, weil sie bei jeder Messung anders ist und sich nicht vorhersagen lässt.'],
+}
+const ART_WRONG: Readonly<Record<DeviationKind, readonly { readonly rule: string; readonly texts: Phrased }[]>> = {
   systematisch: [
-    { rule: 'phys-abw-art-verwechselt', text: ART.zufaellig },
-    { rule: 'phys-abw-unbekannt-zufaellig', text: 'Zufällig, weil man vorher nicht weiß, wie groß sie bei der Messung ausfällt.' },
-    { rule: 'phys-abw-mitteln-hilft', text: 'Systematisch, und sie wird kleiner, wenn man über viele Messungen mittelt.' },
+    { rule: 'phys-abw-art-verwechselt', texts: ART_RIGHT.zufaellig },
+    { rule: 'phys-abw-unbekannt-zufaellig', texts: ['Zufällig: Man weiß vorher nicht, wie groß sie bei der nächsten Messung ausfällt.', 'Zufällig, weil man vorher nicht weiß, wie groß sie bei der Messung ausfällt.'] },
+    { rule: 'phys-abw-mitteln-hilft', texts: ['Systematisch: Sie wird kleiner, wenn man über viele Messungen mittelt.', 'Systematisch, und sie wird kleiner, wenn man über viele Messungen mittelt.'] },
   ],
   zufaellig: [
-    { rule: 'phys-abw-art-verwechselt', text: ART.systematisch },
-    { rule: 'phys-abw-zufall-vermeidbar', text: 'Zufällig, aber mit genug Sorgfalt lässt sie sich beim Messen ganz vermeiden.' },
-    { rule: 'phys-abw-ursache-bekannt', text: 'Systematisch, weil man ihre Ursache kennt und sie darum vorhersagen kann.' },
+    { rule: 'phys-abw-art-verwechselt', texts: ART_RIGHT.systematisch },
+    { rule: 'phys-abw-zufall-vermeidbar', texts: ['Zufällig: Mit genug Sorgfalt lässt sie sich beim Messen ganz vermeiden.', 'Zufällig, aber mit genug Sorgfalt lässt sie sich beim Messen ganz vermeiden.'] },
+    { rule: 'phys-abw-ursache-bekannt', texts: ['Systematisch: Man kennt ihre Ursache und kann sie darum vorhersagen.', 'Systematisch, weil man ihre Ursache kennt und sie darum vorhersagen kann.'] },
   ],
 }
 
 // „Was hilft gegen diese Abweichung?“
 const MITTELN = 'Öfter messen und mit dem Mittelwert der Messwerte weiterrechnen.'
 const ABHILFE_WRONG: Readonly<Record<DeviationKind, readonly Option[]>> = {
+  // mitteln steht bei systematischen Abweichungen in den Worten der Beschreibung (Scenario.average)
   systematisch: [
-    { rule: 'phys-abw-mitteln-hilft', text: MITTELN },
     { rule: 'phys-abw-mehr-stellen', text: 'Die Anzeige jedes Mal auf mehr Stellen genau ablesen.' },
     { rule: 'phys-abw-werte-streichen', text: 'Den größten und den kleinsten Messwert einfach streichen.' },
   ],
@@ -358,15 +378,21 @@ const ART_EXPLAIN: Readonly<Record<DeviationKind, string>> = {
 function artTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: string): PhysCalc | null {
   const pool = SCENARIOS.filter((s) => level < 3 || !s.drift)
   // gezielt üben: eine Beschreibung, in deren Antworten der Fehler vorkommt (kommt er in dieser Stufe nirgends vor, zählt er nicht)
-  const rulesOf = (s: Scenario) => [...ART_WRONG[s.kind], ...(level >= 2 ? ABHILFE_WRONG[s.kind] : []), ...(level >= 3 ? WIRKUNG_WRONG[s.kind] : [])].map((o) => o.rule)
+  const rulesOf = (s: Scenario) => [
+    ...ART_WRONG[s.kind].map((o) => o.rule),
+    ...(level >= 2 ? [...ABHILFE_WRONG[s.kind].map((o) => o.rule), ...(s.average ? ['phys-abw-mitteln-hilft'] : [])] : []),
+    ...(level >= 3 ? WIRKUNG_WRONG[s.kind].map((o) => o.rule) : []),
+  ]
   const fitting = focus ? pool.filter((s) => rulesOf(s).includes(focus)) : []
   const sc = pool.find((s) => s.id === sub) ?? rng.pick(fitting.length > 0 ? fitting : pool)
+  // Schreibweise der Antworten: mit Doppelpunkt oder mit Komma
+  const form = rng.int(0, 1)
   const steps: GuidedStep[] = []
   const art: GuidedStep = {
     id: 'art',
     title: 'Art der Abweichung',
     question: 'Welche Art von Abweichung ist das?',
-    choices: physChoices(rng, { key: ART[sc.kind], content: ART[sc.kind] }, optionsWrong(ART_WRONG[sc.kind]), focus),
+    choices: physChoices(rng, { key: ART_RIGHT[sc.kind][form], content: ART_RIGHT[sc.kind][form] }, ART_WRONG[sc.kind].map((o) => ({ rule: o.rule, key: o.texts[form], content: o.texts[form] })), focus),
     hint: 'Ist die Abweichung bei jeder Messung anders, oder wirkt sie jedes Mal auf dieselbe Weise?',
     explanation: { detailed: `${sc.why} ${ART_EXPLAIN[sc.kind]}`, short: sc.kind === 'systematisch' ? 'Systematisch: feste Ursache, vorhersagbar.' : 'Zufällig: jedes Mal anders, nicht vorhersagbar.' },
     cards: [ABWEICHUNGEN_CARDS.art],
@@ -378,7 +404,7 @@ function artTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: str
       id: 'abhilfe',
       title: 'Abhilfe',
       question: 'Was hilft gegen diese Abweichung?',
-      choices: physChoices(rng, { key: right, content: right }, optionsWrong(ABHILFE_WRONG[sc.kind]), focus),
+      choices: physChoices(rng, { key: right, content: right }, optionsWrong([...(sc.average ? [{ rule: 'phys-abw-mitteln-hilft', text: sc.average }] : []), ...ABHILFE_WRONG[sc.kind]]), focus),
       hint: sc.kind === 'systematisch' ? 'Die Abweichung hat eine feste Ursache und gleicht sich nicht von selbst aus. Was ändert daran etwas?' : 'Die Abweichung ist jedes Mal anders, mal nach oben, mal nach unten. Wie gleicht sich so etwas aus?',
       explanation:
         sc.kind === 'systematisch'
@@ -442,11 +468,11 @@ export function targetRule(truth: TargetClass, chosen: TargetClass): string {
 }
 export const ZIEL_RULES = ['phys-ziel-streuung', 'phys-ziel-versatz', 'phys-ziel-vertauscht'] as const
 
-function classExplanation(c: TargetClass): string {
+// cross: Das Kreuz am Schwerpunkt ist zu sehen (bei Scheiben als Antworten nicht)
+function classExplanation(c: TargetClass, cross: boolean): string {
   const spread = c.spread === 'klein' ? 'Die Treffer liegen eng beieinander: kleine zufällige Abweichung.' : 'Die Treffer liegen weit verstreut: große zufällige Abweichung.'
-  const offset = c.offset
-    ? 'Ihr Schwerpunkt (das Kreuz, er entspricht dem Mittelwert) liegt deutlich neben der Mitte, dem wahren Wert: große systematische Abweichung.'
-    : 'Ihr Schwerpunkt (das Kreuz, er entspricht dem Mittelwert) liegt in der Mitte, beim wahren Wert: keine systematische Abweichung.'
+  const center = cross ? 'Ihr Schwerpunkt (das Kreuz, er entspricht dem Mittelwert)' : 'Ihr Schwerpunkt (er entspricht dem Mittelwert)'
+  const offset = c.offset ? `${center} liegt deutlich neben der Mitte, dem wahren Wert: große systematische Abweichung.` : `${center} liegt in der Mitte, beim wahren Wert: keine systematische Abweichung.`
   return `${spread} ${offset}`
 }
 
@@ -472,7 +498,7 @@ function targetReadTask(rng: Rng, ref: TaskRef, focus?: string, sub?: string): P
           question: 'Was zeigt die Scheibe?',
           choices,
           hint: TARGET_HINT,
-          explanation: { detailed: classExplanation(cls), short: right },
+          explanation: { detailed: classExplanation(cls, true), short: right },
           cards: [ABWEICHUNGEN_CARDS.art],
           target,
         },
@@ -536,7 +562,7 @@ function targetPickTask(rng: Rng, ref: TaskRef, focus?: string, sub?: string): P
           question: 'Welche Scheibe passt zu diesem Gerät?',
           choices,
           hint: 'Streuen die Anzeigen stark oder kaum? Und liegen sie im Mittel beim wahren Wert oder daneben?',
-          explanation: { detailed: `Scheibe ${rightLabel}. ${classExplanation(cls)}`, short: `Scheibe ${rightLabel}: ${CLASS_TEXT[classKey(cls)]}` },
+          explanation: { detailed: `Scheibe ${rightLabel}. ${classExplanation(cls, false)}`, short: `Scheibe ${rightLabel}: ${CLASS_TEXT[classKey(cls)]}` },
           cards: [ABWEICHUNGEN_CARDS.art],
           pictureColumns: 2,
         },
@@ -740,7 +766,7 @@ function rangeStep(g: Normal, lo: Bound, hi: Bound, rng: Rng, focus: string | un
     title: 'Anteil im Bereich',
     question: `Welcher Anteil der Messwerte liegt etwa ${rangeTex(g, lo, hi)}?`,
     choices: shareChoices(rng, correct, rangeWrongs(lo, hi), focus),
-    hint: 'Drücke die Grenzen in Vielfachen von σ vom Mittelwert aus und setze den Bereich aus Streifen zusammen. Die Kurve ist symmetrisch.',
+    hint: T`Drücke die Grenzen in Vielfachen von $\sigma$ vom Mittelwert aus und setze den Bereich aus Teilen zusammen. Die Kurve ist symmetrisch.`,
     explanation: { detailed: shareExplanation(g, lo, hi), short: `Etwa ${percentText(correct)}.` },
     cards: [ABWEICHUNGEN_CARDS.anteile],
     gauss: figure,
@@ -940,7 +966,7 @@ function gaussHardTask(rng: Rng, ref: TaskRef, focus?: string, sub?: string): Ph
       title: T`Standardabweichung $\sigma$`,
       question: T`Wie groß ist die Standardabweichung $\sigma$?`,
       choices: physChoices(rng, { key: String(g.sigma), content: `$${sigmaTex}$` }, sigmaWrongs, focus),
-      hint: `Wie viele σ um den Mittelwert gehören zu ${factor === 2 ? '95 %' : '99,7 %'} der Messwerte?`,
+      hint: T`Wie viele $\sigma$ um den Mittelwert gehören zu ${factor === 2 ? '95 %' : '99,7 %'} der Messwerte?`,
       explanation: {
         detailed: T`In $${bar(sym)} \pm ${kSigma(factor)}$ liegen etwa ${factor === 2 ? '95 %' : '99,7 %'} der Messwerte. Die angegebene Unsicherheit ist also $${kSigma(factor)} = ${withUnit(valTex(u, d), g.s.unit)}$, und $\sigma = \frac{${withUnit(valTex(u, d), g.s.unit)}}{${factor}} = ${sigmaTex}$.`,
         short: T`$\sigma = ${sigmaTex}$`,
@@ -1088,7 +1114,7 @@ function compareTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?:
     ),
     hint: 'Beide Kurven beschreiben gleich viele Messwerte, die Fläche darunter ist gleich. Woran erkennst du dann die Streuung?',
     explanation: {
-      detailed: `Die Fläche unter beiden Kurven ist gleich groß, denn beide Reihen haben gleich viele Messwerte. Streuen die Werte stärker, verteilt sich die Fläche über einen breiteren Bereich, und die Kurve wird flacher. Kurve ${p.broad} ist breiter und flacher: ${reihe(p.broad)} streut stärker, ihr σ ist größer.`,
+      detailed: `Die Fläche unter beiden Kurven ist gleich groß, denn beide Reihen haben gleich viele Messwerte. Streuen die Werte stärker, verteilt sich die Fläche über einen breiteren Bereich, und die Kurve wird flacher. Kurve ${p.broad} ist breiter und flacher: ${reihe(p.broad)} streut stärker, ihr $\sigma$ ist größer.`,
       short: `${reihe(p.broad)}: breiter und flacher.`,
     },
     cards: [ABWEICHUNGEN_CARDS.gauss],

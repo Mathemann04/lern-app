@@ -742,7 +742,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Mitteln gegen eine systematische Abweichung',
     wrongFormula: T`\text{viele Messungen mitteln} \;\Rightarrow\; \text{systematische Abweichung weg}`,
     why: {
-      detailed: 'Mitteln gleicht nur aus, was mal nach oben und mal nach unten abweicht. Eine systematische Abweichung steckt in jedem Messwert gleich, also auch im Mittelwert. Gegen sie hilft nur, die Ursache zu beseitigen oder die Werte zu korrigieren, etwa nach einem Vergleich mit einem bekannten Wert oder mit einem anderen Verfahren.',
+      detailed: 'Mitteln gleicht nur aus, was mal nach oben und mal nach unten abweicht. Eine systematische Abweichung steckt in jedem Messwert gleich, also auch im Mittelwert, ganz gleich, wie oft man misst.',
       short: 'Mitteln hilft nicht gegen systematische Abweichungen.',
     },
   },
@@ -752,7 +752,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Zufällige Abweichung für vermeidbar gehalten',
     wrongFormula: T`\text{sorgfältig messen} \;\Rightarrow\; \text{keine zufällige Abweichung}`,
     why: {
-      detailed: 'Zufällige Abweichungen gibt es bei jeder Messung: Hand, Auge, Gerät und Umgebung sind nie ganz gleich. Mit Sorgfalt werden sie kleiner, aber nie ganz verschwinden. Man erfasst sie, indem man mehrmals misst, und verkleinert ihren Einfluss, indem man mittelt.',
+      detailed: 'Zufällige Abweichungen gibt es bei jeder Messung: Hand, Auge, Gerät und Umgebung sind nie ganz gleich. Mit Sorgfalt werden sie kleiner, aber sie verschwinden nie ganz.',
       short: 'Zufällige Abweichungen lassen sich nie ganz vermeiden.',
     },
   },
@@ -772,7 +772,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Mehr Stellen gegen eine systematische Abweichung',
     wrongFormula: T`0{,}05\,\mathrm{mm} \text{ zu viel} \;\Rightarrow\; \text{auf mehr Stellen ablesen}`,
     why: {
-      detailed: 'Mehr Stellen zeigen die Werte feiner, aber eine Verschiebung zeigen sie genauso mit. Eine systematische Abweichung verschwindet nur, wenn man ihre Ursache beseitigt oder die Werte um sie korrigiert.',
+      detailed: 'Mehr Stellen zeigen die Werte feiner, aber eine Verschiebung zeigen sie genauso mit: Jeder Wert bleibt so falsch wie vorher, nur mit mehr Ziffern.',
       short: 'Mehr Stellen beseitigen keine Verschiebung.',
     },
   },
@@ -782,8 +782,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Größten und kleinsten Messwert gestrichen',
     wrongFormula: T`\text{größten und kleinsten Wert streichen}`,
     why: {
-      detailed: 'Messwerte darf man nicht streichen, nur weil sie groß oder klein sind: Das verfälscht das Ergebnis. Zufällige Abweichungen werden durch Mitteln kleiner. Gegen eine systematische Abweichung hilft Streichen ohnehin nicht, sie steckt in allen Werten gleich.',
-      short: 'Nicht streichen: Zufälliges mitteln, Systematisches beseitigen.',
+      detailed: 'Messwerte darf man nicht streichen, nur weil sie groß oder klein sind: Das verfälscht das Ergebnis, und die Ursache der Abweichung bleibt, wie sie ist. Überlege, was die Abweichung von Messung zu Messung tut.',
+      short: 'Messwerte nicht einfach streichen.',
     },
   },
   {
