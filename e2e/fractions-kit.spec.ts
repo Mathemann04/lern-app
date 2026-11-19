@@ -65,7 +65,8 @@ test('Dezimalzahl zuerst als Bruch', async ({ page }) => {
 test('Abwechslung: zehn neue Aufgaben nacheinander mit verschiedener Form', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
     await page.goto('./#/ueben/brueche/1')
-    await expect(page).toHaveURL(/#\/ueben\/brueche\/1-\d+$/)
+    // seit M13 Schritt 5c-2a kommen auch Potenzgesetze dran (eigene Nummern)
+    await expect(page).toHaveURL(/#\/ueben\/brueche\/(potenzgesetze\.)?1-\d+$/)
     await expect(page.locator('#question')).toBeVisible()
   }
   const forms = await page.evaluate(() => (JSON.parse(localStorage.getItem('rechenweg-formen') ?? '{}') as Record<string, string[]>)['brueche:1'] ?? [])
