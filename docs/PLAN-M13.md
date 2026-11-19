@@ -1440,7 +1440,10 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests** (`curve/curveTasks.test.ts`): je Stufe und Frage 200 Aufgaben, gegen die angezeigte Funktion mit Kommazahlen geprüft
   (Lücken, Ordnung aus dem Wachstum an der Stelle, Nullstellen, Wert an der Lücke, jede Zerlegung und gekürzte Form; jede falsche
   Antwort hat einen anderen Wert), Formeln lesbar, Abwechslung (100 Formen unter 200, keine über 3 %), jeder Fehler kommt vor und
-  steht auf genau einer Karte, Ziehen nur mit angekreuzten Fragen; Browser-Test `e2e/curve.spec.ts`.
+  steht auf genau einer Karte, Ziehen nur mit angekreuzten Fragen; Browser-Test `e2e/curve.spec.ts`. Die unabhängige Prüfung rechnete
+  5 200 Aufgaben mit eigener Polynomrechnung nach (Mathematik ohne Befund); behoben: Beim Wert an der hebbaren Lücke rechneten die
+  Erklärung und „nur in den Zähler eingesetzt“ mit ungekürzten Zahlen statt mit der angezeigten Form, auf der Karte „Hebbare Lücke
+  oder Pol“ fehlten die Bedingungen $v(a) \ne 0$.
 
 ## Bekannte Risiken
 
