@@ -57,6 +57,9 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'tu-terme', title: 'Terme' },
   // seit M13 Schritt 5c-2a: Potenzgesetze (5c-2b Wurzelgesetze, 5c-3 Logarithmengesetze)
   { id: 'tu-gesetze', title: 'Gesetze' },
+  // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): eine Aufgabe braucht aus beiden Gruppen nur angekreuzte Bausteine
+  { id: 'unt-funktionen', title: 'Funktionen' },
+  { id: 'unt-fragen', title: 'Fragen' },
 ]
 
 // Gleichungen umstellen. „Lineare Gleichungen" sind die Aufgaben ganz ohne andere Bausteine (die Variable steht nur
@@ -171,6 +174,24 @@ export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
   3: ['umkehr', 'bereiche', 'ablesen'],
   4: ['umkehr', 'bereiche', 'ablesen'],
   5: ['umkehr', 'bereiche', 'ablesen'],
+}
+
+// Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (e-Funktion, ln und Polynome kommen mit Schritt 8),
+// Fragen „Definitionsbereich und Lücken“ und „Nullstellen mit Ordnung“ (Vorzeichen, Asymptoten, Monotonie … folgen). Bis Stufe 2
+// fragt eine Aufgabe eines von beiden, ab Stufe 3 auch beide zusammen (curve/curveTasks.ts, curvePlan)
+export const CURVE_BLOCKS: readonly Block[] = [
+  { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
+  { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke', group: 'unt-fragen' },
+  { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors', group: 'unt-fragen' },
+]
+
+const CURVE_SINGLE = ['gebrochen+luecken', 'gebrochen+nullstellen']
+export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: CURVE_SINGLE,
+  2: CURVE_SINGLE,
+  3: [...CURVE_SINGLE, 'gebrochen+luecken+nullstellen'],
+  4: [...CURVE_SINGLE, 'gebrochen+luecken+nullstellen'],
+  5: [...CURVE_SINGLE, 'gebrochen+luecken+nullstellen'],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -422,4 +443,8 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   wurzelgesetze: 83,
   // M13 Schritt 5c-3a: Logarithmengesetze („logarithmengesetze.2-4711“)
   logarithmengesetze: 84,
+  // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): die Frage, nach der die Nummer zuerst fragt („luecken.3-4711“,
+  // „nullstellen.3-4711“); „gebrochen“ hat keine eigenen Nummern
+  luecken: 86,
+  nullstellen: 87,
 }

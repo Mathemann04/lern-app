@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -28,6 +28,8 @@ export type AreaIcon =
   | 'matrices'
   // Grenzwerte (M13 Schritt 3a): Kurve läuft auf ein Loch zu, gestrichelt zur Achse
   | 'limit'
+  // Funktion untersuchen (M13 Schritt 6a-1): zwei Äste an einer gestrichelten Polstelle, ein Ast mit hebbarer Lücke
+  | 'curve'
   // Funktionen (M13 Schritt 5a-1): Kurve und ihr Spiegelbild an der Winkelhalbierenden
   | 'inverse'
   | 'powers'
@@ -235,6 +237,8 @@ export const MATRICES = 'matrizen'
 export const LIMITS = 'grenzwerte'
 // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen
 export const FUNCTIONS = 'funktionen'
+// Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): gebrochen-rationale Funktionen, Lücken, Pole und Nullstellen
+export const CURVE = 'untersuchen'
 // Technische Mechanik (M11): Tätigkeiten mit der Vorsilbe „tm-“
 export const MECH_LAGER = 'tm-lager'
 // seit Schritt 2a
@@ -563,6 +567,46 @@ const limitLevels: LevelPreview[] = [
     name: 'Profi',
     title: 'Profi – Parameter so wählen, dass der Grenzwert existiert, eins hoch unendlich über die e-Funktion, erst kürzen, dann Pol',
     examples: [String.raw`\lim_{x \to 0} (1 + 2x)^{\frac{1}{x}}`, String.raw`\lim_{x \to 0} \frac{e^{2x} - 1 + ax}{x^2}`],
+  },
+]
+
+// Funktion untersuchen (M13 Schritt 6a-1, gebrochen-rationale Funktionen: Lücken, Pole und Nullstellen): Stufe = wie verschachtelt
+// Zähler und Nenner dastehen
+const curveLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung',
+    examples: [String.raw`f(x) = \frac{x + 3}{(x + 1)(x - 2)^{2}}`, String.raw`f(x) = \frac{4(x - 4)}{(x + 4)(x - 4)}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – quadratische Zähler und Nenner zerlegen (x ausklammern, binomische Formeln, Vieta), kürzen, Ordnung nach dem Kürzen, Wert an einer hebbaren Lücke',
+    examples: [String.raw`f(x) = \frac{2x^{2} + 12x + 16}{(x + 2)(x + 1)}`, String.raw`f(x) = \frac{(x - 3)^{2}}{x^{2} + 2x - 8}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – dritten Grades mit x ausklammern, Zahl vor der höchsten Potenz, Faktor ohne Nullstelle, hebbare Lücke mit Wert 0; Lücken und Nullstellen zusammen',
+    examples: [String.raw`f(x) = \frac{3x}{x^{3} - x^{2} - 2x}`, String.raw`f(x) = \frac{-3(x + 2)(x + 1)^{2}}{3x^{2} + 12x + 12}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Nullstelle raten und Polynomdivision, ausmultiplizierte dritte Potenzen, teilweise zerlegt, (a − x) gegen (x − a) kürzen, Pole bis zur dritten Ordnung',
+    examples: [String.raw`f(x) = -\frac{x - 3}{x^{3} - 4x^{2} + x + 6}`, String.raw`f(x) = \frac{2(x + 2)(1 - x)(x - 3)}{(x + 3)(x^{2} + 3x - 4)}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Zähler und Nenner bis vierten Grades, auch ungeordnet, zwei gemeinsame Faktoren: hebbare Lücke und Pol nach dem Kürzen in einer Funktion',
+    examples: [String.raw`f(x) = \frac{(x - 1)^{3}(x - 2)}{x^{3} - 2x^{2} + x}`, String.raw`f(x) = \frac{2x^{3} + 12x^{2} + 24x + 16}{-x^{4} + 3x^{3}}`],
   },
 ]
 
@@ -1190,7 +1234,8 @@ export const SUBJECTS: readonly Subject[] = [
       points: 100,
       of: 16,
       blocks: [
-        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
+        // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, die Klausuraufgabe kommt mit 6b
+        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen'] }, where: 'Funktion untersuchen', ready: false },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['ablesen'] }, where: 'Funktionen, Graph ablesen', ready: true },
         { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
@@ -1276,7 +1321,7 @@ export const SUBJECTS: readonly Subject[] = [
       {
         id: 'differentialrechnung',
         title: 'Differentialrechnung',
-        description: 'Grenzwerte und Ableiten, vom Einstieg bis zum Profi',
+        description: 'Grenzwerte, Ableiten und Funktionen untersuchen, vom Einstieg bis zum Profi',
         icon: 'derivative',
         tone: 'blue',
         courses: [
@@ -1305,6 +1350,22 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: blockParts(DERIVATIVE_BLOCKS, DERIVATIVE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(DERIVATIVE_PLAYABLE_COMBOS),
+            onlyInGroup: true,
+          },
+          {
+            // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): bisher gebrochen-rationale Funktionen mit Lücken, Polen und
+            // Nullstellen, nur geführt; Vorzeichen, Asymptoten, Kurvendiskussion mit e und ln folgen
+            id: CURVE,
+            title: 'Funktion untersuchen',
+            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung',
+            icon: 'curve',
+            tone: 'fuchsia',
+            cards: 'untersuchen',
+            levels: curveLevels,
+            free: false,
+            focus: false,
+            parts: blockParts(CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(CURVE_PLAYABLE_COMBOS),
             onlyInGroup: true,
           },
         ],

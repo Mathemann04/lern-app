@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3 und 5c-1 fertig
-(15. bis 18.11.2026), als Nächstes Schritt 5c-2 (Potenz- und Wurzelgesetze).
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c
+und 6a-1 fertig (15. bis 19.11.2026), als Nächstes Schritt 6a-2 (Vorzeichenschema).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -385,7 +385,19 @@ Pull Request.
          eine Hochzahl streckt den Pfeil; „Typischen Fehler zeigen“: $\lg(u + v)$ landet nicht bei $\lg u + \lg v$. Beim Ergebnis der
          Aufgaben der Stufe 1 und auf den Lernkarten. **Fertig** (19.11.2026), Einzelheiten unten unter „Bild Hochzahlen-Leiter: so gebaut“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
-   - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
+   - **6a** (geteilt am 19.11.2026, weil der Schritt sehr groß ist: neue Tätigkeit, neue Engine und neues Bild):
+     - **6a-1:** Tätigkeit „Funktion untersuchen“ mit den Gruppen „Funktionen“ (bisher „Gebrochen-rational“) und „Fragen“
+       („Definitionsbereich und Lücken“: Definitionsbereich, hebbar oder Pol mit Ordnung, Wert an einer hebbaren Lücke;
+       „Nullstellen mit Ordnung“), fünf Stufen, geführt, Lernkarten, typische Fehler, eigene Engine (`src/engine/curve/`).
+       **Fertig** (19.11.2026), Einzelheiten unten unter „Lücken, Pole und Nullstellen: so gebaut“.
+     - **6a-2:** Frage „Vorzeichen“: Vorzeichenschema mit Nullstellen und Polen (Faktoren in Zeilen, ⊕ und ⊖, N1, P2, „VZW“ oder
+       „kein VZW“, Start rechts mit dem Vorzeichen des Leitterms), als dritte Frage in derselben Tätigkeit, ab Stufe 3 mit den
+       anderen Fragen zusammen; typische Fehler (Pol im Vorzeichenschema vergessen, Wechsel bei gerader Ordnung, Leitterm mit
+       falschem Vorzeichen), Lernkarte.
+     - **6a-3:** Bild „Graph entsteht mit“: nach jeder Antwort kommt das Merkmal ins Bild (Pol als gestrichelte Senkrechte,
+       hebbare Lücke als Kringel auf ihrem Wert, Nullstellen), das Vorzeichenschema liegt unter dem Graphen und färbt die Bereiche
+       über oder unter der Achse, zum Schluss die ganze Kurve; „Typischen Fehler zeigen“: hebbare Lücke als Pol, Pol im
+       Vorzeichenschema vergessen. Beim Ergebnis und auf den Lernkarten.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
      „Gebrochen-rationale Funktion untersuchen“.
 7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
@@ -1390,6 +1402,45 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   davor dreht den Pfeil um“ bzw. bei $-2\log_{3} 5$ „Die Zahl davor streckt den Pfeil, das Minus dreht ihn um“. Der Satz am Anfang galt nicht für
   Zahlen ohne Logarithmus; jetzt mit „Eine Zahl ohne Logarithmus ist der Pfeil bis zu dieser Potenz der Basis: $-2 = \lg\frac{1}{100}$.“ Neuer
   Test: Jede Gleichung in den Sätzen ist auf allen Seiten gleich, jede genannte Stelle passt zu ihrer Zahl.
+
+## Lücken, Pole und Nullstellen: so gebaut (Schritt 6a-1)
+
+- **Tätigkeit „Funktion untersuchen“** (fuchsia, Gebiet Differentialrechnung nach „Ableiten“, Bild: zwei Äste an einer gestrichelten
+  Polstelle, ein Ast mit Kringel). Zwei Gruppen wie bei „Ableiten“: Funktionen („Gebrochen-rational“; e-Funktion, ln und Polynome
+  kommen mit Schritt 8) und Fragen („Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“; „Vorzeichen“ kommt mit 6a-2).
+  Nummern `luecken.3-4711` und `nullstellen.3-4711` (die Frage, mit der die Aufgabe beginnt); bis Stufe 2 fragt eine Aufgabe eine
+  Frage, ab Stufe 3 etwa jede zweite beide, wenn beide angekreuzt sind. Im Klausur-Überblick führt Aufgabe 1 mit „Bausteine
+  üben“ hierher; die Klausuraufgabe kommt mit 6b.
+- **Funktionen** (`src/engine/curve/`): Zähler und Nenner als Zahl mal Linearfaktoren $(x - a)^m$ mit ganzen Nullstellen und
+  höchstens einem Faktor $x^{2} + q$ ohne Nullstelle. Daraus rechnet die Engine exakt Lücken (hebbar, wenn der Faktor oben mindestens
+  so oft steht wie unten, sonst Pol mit der Ordnung, die nach dem Kürzen unten bleibt), Nullstellen (nur aus $D_f$) mit Ordnung,
+  die gekürzte Form und den Wert an einer hebbaren Lücke. Wie die Funktion dasteht, ist eine eigene Schreibweise: zerlegt, mit der
+  Zahl ausmultipliziert ($2x - 6$), als $(a - x)$, ganz ausmultipliziert (auch aufsteigend geordnet), Zahl oder $x$ vor der Klammer,
+  ein Faktor vorn und der Rest ausmultipliziert.
+- **Stufen** (nur Verschachtelung): 1 zerlegt, ein bis zwei Stellen im Nenner, manchmal eine gemeinsame; 2 quadratisch
+  ausmultipliziert ($x$ ausklammern, binomische Formeln, Vieta, Zahl vor $x^2$), Pol nach dem Kürzen, Wert an der hebbaren Lücke;
+  3 dritten Grades mit $x$ ausklammern, $x^{2} + q$, hebbare Lücke mit Wert 0, beide Fragen zusammen; 4 Nullstelle raten und
+  Polynomdivision, ausmultiplizierte dritte Potenz, teilweise zerlegt, $(a - x)$ gegen $(x - a)$, Pole bis zur dritten Ordnung; 5 bis
+  vierten Grades, zwei gemeinsame Faktoren (hebbare Lücke und Pol nach dem Kürzen in einer Funktion).
+- **Rechenweg** wie im Skript: Nenner zerlegen, Definitionsbereich aus dem ungekürzten Bruch, Zähler zerlegen, kürzen (ab Stufe 2,
+  wenn es mindestens zwei typische Fehler gibt; sonst steht die gekürzte Form in der Erklärung), Art jeder Lücke, Wert an einer
+  hebbaren Lücke (ab Stufe 2), Nullstellen mit Ordnung. Beim Zerlegen bleiben Faktoren, die schon dastanden, vorn stehen; die
+  Erklärung rechnet jeden Teil vor (ausklammern, Nullstelle raten mit Polynomdivision, binomische Formel, Vieta mit Produkt und Summe).
+- **Typische Fehler** (Vorsilbe `unt-`, 28, je mit Text und Karte): Vorzeichen der Nullstelle eines Faktors, Vieta mit falscher Summe,
+  binomische Formeln verwechselt, $x^{2} + 4$ zerlegt, $x$ beim Ausklammern verloren, Zahl vor $x^n$ verloren, geratene Nullstelle mit
+  falschem Faktor abgespalten; Definitionsbereich nach dem Kürzen, Nullstellen des Zählers ausgeschlossen, bei $x^2 = a^2$ nur eine
+  Lösung; Faktor ganz weggekürzt trotz verschiedener Hochzahlen, Rest auf der falschen Seite, Minus bei $(a - x)$ vergessen, $0$ statt
+  $1$ nach dem Kürzen, Zahl verloren, $(x + a)$ gegen $(x - a)$ gekürzt, aus einer Summe gekürzt; hebbare Lücke als Pol und umgekehrt;
+  Hochzahl übersehen, Ordnung mit dem Grad des Nenners verwechselt, Ordnung vor dem Kürzen; $\frac{0}{0} = 1$, Wert $0$, „kein
+  Grenzwert“, nur in den Zähler eingesetzt; Lücke als Nullstelle, Nullstellen des Nenners als Nullstellen. „Nicht vollständig gekürzt“
+  ist keine falsche Antwort, weil der Wert derselbe bleibt.
+- **Lernkarten** (Ordner „Funktion untersuchen“): Zähler und Nenner zerlegen, Definitionsbereich, Kürzen, hebbare Lücke oder Pol,
+  Ordnung, Wert an einer hebbaren Lücke, Nullstellen; Beispiele sind Aufgaben des Baukastens mit Rechenweg.
+- **Frei:** vorerst geführt (wie „Definitionsbereich und Wertemenge“); Eintippen kommt mit der Klausuraufgabe in 6b.
+- **Tests** (`curve/curveTasks.test.ts`): je Stufe und Frage 200 Aufgaben, gegen die angezeigte Funktion mit Kommazahlen geprüft
+  (Lücken, Ordnung aus dem Wachstum an der Stelle, Nullstellen, Wert an der Lücke, jede Zerlegung und gekürzte Form; jede falsche
+  Antwort hat einen anderen Wert), Formeln lesbar, Abwechslung (100 Formen unter 200, keine über 3 %), jeder Fehler kommt vor und
+  steht auf genau einer Karte, Ziehen nur mit angekreuzten Fragen; Browser-Test `e2e/curve.spec.ts`.
 
 ## Bekannte Risiken
 

@@ -40,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
+  isCurveExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -66,6 +66,8 @@ const latexOf = (e: CardExample): string =>
     ? `pot:${e.pot.family}:${e.pot.level}-${e.pot.seed}`
     : isRootExample(e)
     ? `wg:${e.wg.family}:${e.wg.level}-${e.wg.seed}`
+    : isCurveExample(e)
+    ? `unt:${e.unt.questions.join('+')}:${e.unt.level}-${e.unt.seed}`
     : isLogExample(e)
     ? `log:${e.logs.family}:${e.logs.level}-${e.logs.seed}`
     : isChemExample(e)
@@ -89,7 +91,7 @@ const POWER_CARDS = cardsInTopic('brueche').filter((c) => OWN_ENGINE_CARD(c.id))
 const FRACTION_CARDS = cardsInTopic('brueche').filter((c) => !OWN_ENGINE_CARD(c.id))
 const REARRANGE_CARDS = cardsInTopic('umstellen')
 const VECTOR_CARDS = [...cardsInTopic('vektoren'), ...cardsInTopic('geraden'), ...cardsInTopic('matrizen')]
-const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...POWER_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte'), ...cardsInTopic('funktionen')]
+const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...POWER_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte'), ...cardsInTopic('funktionen'), ...cardsInTopic('untersuchen')]
 const CHEM_CARDS = CARDS.filter((c) => c.topic.startsWith('chem-'))
 // Technische Mechanik (M11): Karten mit Formeln wie in Mathe, Beispiele aus dem Baukasten der Lagerkräfte
 const MECH_CARDS = cardsInTopic('mechanik')
@@ -98,7 +100,7 @@ const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 
