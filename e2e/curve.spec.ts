@@ -1,7 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Funktion untersuchen (M13 Schritt 6a-1): Kachel auf der Mathe-Seite, Seite der Tätigkeit mit den Bausteinen in zwei Gruppen,
-// Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt weiter, Lernkarte mit Rechenweg, Klausur-Überblick führt hierher
+// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2): Kachel auf der Mathe-Seite, Seite der Tätigkeit mit den
+// Bausteinen in zwei Gruppen, Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt weiter, Lernkarte mit Rechenweg,
+// Klausur-Überblick führt hierher
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -48,6 +49,7 @@ test('Mathe-Seite zeigt die Kachel „Funktion untersuchen“, die Tätigkeit ha
   await expect(page.getByRole('checkbox', { name: 'Gebrochen-rational', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Lücken', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Nullstellen mit Ordnung', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).toBeChecked()
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Funktion untersuchen')
   expect(errors).toEqual([])
@@ -63,6 +65,8 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
     ['nullstellen.3-2', 3],
     ['luecken.4-44', 4],
     ['luecken.5-2', 5],
+    ['vorzeichen.1-1', 1],
+    ['vorzeichen.5-74', 5],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -82,12 +86,16 @@ test('„Selbst eintippen“ gibt es nicht, eine Adresse des freien Modus zeigt 
   expect(errors).toEqual([])
 })
 
-test('Lernkarte „Hebbare Lücke oder Pol“ zeigt einen Rechenweg der Engine, der Klausur-Überblick führt zur Tätigkeit', async ({ page }) => {
+test('Lernkarten „Hebbare Lücke oder Pol“ und „Vorzeichenschema“ zeigen einen Rechenweg der Engine, der Klausur-Überblick führt zur Tätigkeit', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/karten/untersuchen/unt-luecken')
   await expect(page.getByRole('heading', { name: 'Hebbare Lücke oder Pol' })).toBeVisible()
   await expect(page.getByText('Art der Lücke').first()).toBeVisible()
   await expectCleanPage(page, 'Karte')
+  await page.goto('./#/karten/untersuchen/unt-vorzeichen')
+  await expect(page.getByRole('heading', { name: 'Vorzeichenschema', level: 1 })).toBeVisible()
+  await expect(page.getByText('Stellen im Vorzeichenschema').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Vorzeichenschema')
   await page.goto('./#/klausur/mathe')
   await expect(page.getByText('Gebrochen-rationale Funktion untersuchen').first()).toBeVisible()
   expect(errors).toEqual([])

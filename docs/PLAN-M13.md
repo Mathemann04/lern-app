@@ -1,8 +1,8 @@
 # Plan für Meilenstein 13: Klausurmodus Mathematik 1
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
-bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c
-und 6a-1 fertig (15. bis 19.11.2026), als Nächstes Schritt 6a-2 (Vorzeichenschema).
+bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
+6a-1 und 6a-2 fertig (15. bis 19.11.2026), als Nächstes Schritt 6a-3 (Bild „Graph entsteht mit“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -393,7 +393,7 @@ Pull Request.
      - **6a-2:** Frage „Vorzeichen“: Vorzeichenschema mit Nullstellen und Polen (Faktoren in Zeilen, ⊕ und ⊖, N1, P2, „VZW“ oder
        „kein VZW“, Start rechts mit dem Vorzeichen des Leitterms), als dritte Frage in derselben Tätigkeit, ab Stufe 3 mit den
        anderen Fragen zusammen; typische Fehler (Pol im Vorzeichenschema vergessen, Wechsel bei gerader Ordnung, Leitterm mit
-       falschem Vorzeichen), Lernkarte.
+       falschem Vorzeichen), Lernkarte. **Fertig** (19.11.2026), Einzelheiten unten unter „Vorzeichenschema: so gebaut“.
      - **6a-3:** Bild „Graph entsteht mit“: nach jeder Antwort kommt das Merkmal ins Bild (Pol als gestrichelte Senkrechte,
        hebbare Lücke als Kringel auf ihrem Wert, Nullstellen), das Vorzeichenschema liegt unter dem Graphen und färbt die Bereiche
        über oder unter der Achse, zum Schluss die ganze Kurve; „Typischen Fehler zeigen“: hebbare Lücke als Pol, Pol im
@@ -1444,6 +1444,31 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   5 200 Aufgaben mit eigener Polynomrechnung nach (Mathematik ohne Befund); behoben: Beim Wert an der hebbaren Lücke rechneten die
   Erklärung und „nur in den Zähler eingesetzt“ mit ungekürzten Zahlen statt mit der angezeigten Form, auf der Karte „Hebbare Lücke
   oder Pol“ fehlten die Bedingungen $v(a) \ne 0$.
+
+## Vorzeichenschema: so gebaut (Schritt 6a-2)
+
+- **Frage „Vorzeichen“** (Baustein `vorzeichen`, Nummern `vorzeichen.3-4711`, Code 88) in der Gruppe „Fragen“: in jeder Stufe allein,
+  ab Stufe 3 in etwa jeder zweiten Nummer mit „Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“ oder beiden (beide doppelt
+  so oft). Nummern zu Lücken und Nullstellen fragen wie seit 6a-1, ihre Aufgaben bleiben gleich. Die Stufe sagt wie bisher nur, wie
+  verschachtelt die Funktion dasteht. Eine Aufgabe mit Vorzeichen hat mindestens einen Pol und zwei bis vier Stellen.
+- **Schritte:** Nenner und Zähler zerlegen wie bisher, dann „Stellen im Vorzeichenschema“ (fällt weg, wenn Lücken und Nullstellen
+  schon gefragt waren): alle Stellen der Größe nach mit N1, N2 (Nullstelle mit Ordnung), P1 bis P3 (Pol mit Ordnung) oder H
+  (hebbare Lücke; Zeichen der App, die Unterlagen kennen nur N und P). Dann „Vorzeichenschema“: vier Tabellen zum Auswählen (oben
+  die Stellen, darunter $f(x)$ mit $\oplus$ und $\ominus$ zwischen den Stellen und N1, P2, H an den Stellen). Die Erklärung beginnt
+  rechts mit dem Leitterm ($f(x) \approx \frac{-x^{3}}{2x^{2}} = -\frac{1}{2}x$), geht nach links (VZW nur bei ungerader Ordnung),
+  kontrolliert links mit $x \to -\infty$ und zeigt die Faktoren der gekürzten Form in Zeilen (eine negative Zahl als eigene Zeile,
+  $x^{2} + q$ immer $\oplus$). Unter „Bisher“ und beim Ergebnis steht das Schema mit einer Zeile „VZW“ bzw. „kein VZW“ (klein und
+  zweizeilig, damit es am Handy passt).
+- **Hebbare Lücke:** Es zählt die Hochzahl, die nach dem Kürzen im Zähler bleibt: meist keine (kein VZW), bei Wert 0 mit ungerader
+  Hochzahl wechselt $f$ dort das Vorzeichen.
+- **Typische Fehler** (drei neue, Karte „Vorzeichenschema“): ganz rechts mit dem falschen Vorzeichen begonnen (`unt-sign-lead`), auch
+  an einer Stelle gerader Ordnung gewechselt (`unt-sign-even-change`), Pol vergessen (`unt-sign-pole-forgotten`, auch bei den
+  Stellen). Dazu an dieser Stelle die schon bekannten: hebbare Lücke als Pol, Ordnung vor dem Kürzen, $x^{2} + q$ zerlegt, bei den
+  Stellen auch Vorzeichen der Nullstelle, Hochzahl übersehen, Nennernullstelle als Nullstelle, Lücke als Nullstelle, $x$ verloren.
+- **Tests** (`curve/curveTasks.test.ts`): je Stufe und Fragen 200 Aufgaben; die Stellen mit Art und Ordnung und das Vorzeichen in
+  jedem Stück werden an der angezeigten Funktion mit Kommazahlen nachgerechnet, jede falsche Liste und jedes falsche Schema weicht
+  davon ab; die Faktoren in Zeilen ergeben malgenommen die Zeile von $f$; Leitterm und Kontrolle links haben das Vorzeichen von
+  $f(\pm 1000)$. Katalogbeispiele lassen sich setzen. Browser-Test in `e2e/curve.spec.ts`.
 
 ## Bekannte Risiken
 

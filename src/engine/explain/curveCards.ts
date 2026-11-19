@@ -1,6 +1,6 @@
 import type { Card } from './cards.ts'
 
-// Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
+// Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card).
 
@@ -68,7 +68,7 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     formulas: [r`f(x) = \frac{(x - 2)^{2}}{(x + 1)^{3}}: \quad \text{Nullstelle 2. Ordnung bei } x = 2,\ \text{Pol 3. Ordnung bei } x = -1`],
     memo: 'Die Ordnung ist die Hochzahl des Linearfaktors im gekürzten Zähler (Nullstelle) bzw. im gekürzten Nenner (Pol).',
     note: 'Bei ungerader Ordnung wechselt $f$ dort das Vorzeichen, bei gerader nicht. Die Ordnung gehört zu einer Stelle, nicht zum ganzen Nenner; gezählt wird erst nach dem Kürzen.',
-    when: 'Wenn nach Nullstellen oder Polen „mit Ordnung“ gefragt ist; später fürs Vorzeichenschema.',
+    when: 'Wenn nach Nullstellen oder Polen „mit Ordnung“ gefragt ist, und fürs Vorzeichenschema.',
     examples: [{ unt: { questions: ['luecken'], level: 1, seed: 4 } }, { unt: { questions: ['nullstellen'], level: 2, seed: 1 } }],
     errors: ['unt-order-exponent', 'unt-order-degree', 'unt-order-before-cancel'],
   },
@@ -97,5 +97,21 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Bei der Frage nach den Nullstellen, nach dem Definitionsbereich.',
     examples: [{ unt: { questions: ['nullstellen'], level: 1, seed: 4 } }, { unt: { questions: ['nullstellen'], level: 3, seed: 2 } }],
     errors: ['unt-gap-as-zero', 'unt-den-as-zero'],
+  },
+  {
+    id: 'unt-vorzeichen',
+    topic: 'untersuchen',
+    title: 'Vorzeichenschema',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`x \to +\infty: \quad f(x) \approx \frac{a\,x^{n}}{b\,x^{m}} \quad (\text{Leitterm oben durch Leitterm unten})`,
+      r`(x - a)^{k} \text{ wechselt bei } x = a \text{ das Vorzeichen} \;\Leftrightarrow\; k \text{ ungerade}`,
+    ],
+    memo: 'Trage alle Nullstellen und Pole (und hebbare Lücken) der Größe nach ein, darunter N1, N2 bzw. P1, P2 mit der Ordnung oder H. Beginne ganz rechts mit dem Vorzeichen des Leitterms und geh nach links: An Stellen ungerader Ordnung wechselt das Vorzeichen (VZW), an Stellen gerader Ordnung nicht (kein VZW).',
+    note: 'Zur Kontrolle muss das Vorzeichen ganz links zum Leitterm für $x \\to -\\infty$ passen. Ein Faktor $(a - x)$ hat den Leitterm $-x$; $x^{2} + q$ ist immer positiv und ändert nichts. An einer hebbaren Lücke zählt die Hochzahl, die nach dem Kürzen im Zähler übrig bleibt (meist keine: kein VZW). Wer unsicher ist, schreibt jeden Faktor in eine eigene Zeile und multipliziert die Vorzeichen.',
+    when: 'Wenn gefragt ist, wo $f$ positiv oder negativ ist, und vor jeder Skizze einer gebrochen-rationalen Funktion.',
+    examples: [{ unt: { questions: ['vorzeichen'], level: 1, seed: 1 } }, { unt: { questions: ['luecken', 'nullstellen', 'vorzeichen'], level: 4, seed: 3 } }],
+    errors: ['unt-sign-lead', 'unt-sign-even-change', 'unt-sign-pole-forgotten'],
   },
 ]

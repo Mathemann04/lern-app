@@ -13,11 +13,19 @@ import { curveForm, nextCurveSeed } from './curveEngine.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask, curvePlan } from './curveTasks.ts'
 import { analyze, fnValue, sidePoly, writingPoly } from './rationalFn.ts'
 
-// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1). Die Gegenprobe rechnet nicht mit der Engine, sondern liest die
-// angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
+// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2). Die Gegenprobe rechnet nicht mit der
+// Engine, sondern liest die angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
 
 const PER_SET = 200
-const SETS: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['luecken', 'nullstellen']]
+const SETS: readonly (readonly CurveQuestion[])[] = [
+  ['luecken'],
+  ['nullstellen'],
+  ['vorzeichen'],
+  ['luecken', 'nullstellen'],
+  ['luecken', 'vorzeichen'],
+  ['nullstellen', 'vorzeichen'],
+  ['luecken', 'nullstellen', 'vorzeichen'],
+]
 const setsAt = (level: Level) => SETS.filter((qs) => qs.length === 1 || level >= 3)
 
 const tasksOf = (level: Level, qs: readonly CurveQuestion[], count = PER_SET): CurveTask[] =>
@@ -69,19 +77,59 @@ function fracParts(latex: string): { sign: number; num: string; den: string } | 
 const sides = (f: Expr, a: number, h: number) => (at(f, a + h) + at(f, a - h)) / 2
 const limitAt = (f: Expr, a: number) => (4 * sides(f, a, 0.01) - sides(f, a, 0.02)) / 3
 
+// Stellen fürs Vorzeichenschema aus der angezeigten Funktion: Lücken (Pol mit Ordnung oder hebbar) und Nullstellen mit Ordnung
+function numericPoints(f: Expr): { at: number; label: string }[] {
+  const excluded = excludedOf(f)
+  const zeros = Array.from({ length: 19 }, (_, i) => i - 9).filter((a) => !excluded.includes(a) && Math.abs(at(f, a)) < 1e-9)
+  return [
+    ...excluded.map((a) => ({ at: a, label: orderAt(f, a) < 0 ? `P${-orderAt(f, a)}` : 'H' })),
+    ...zeros.map((a) => ({ at: a, label: `N${orderAt(f, a)}` })),
+  ].sort((u, v) => u.at - v.at)
+}
+const pointsOfText = (content: string) => [...content.matchAll(/x = (-?\d+)\$ \(([NPH]\d?)\)/g)].map((m) => ({ at: Number(m[1]), label: m[2] }))
+// Schema aus der Tabelle: Kopfzeile mit den Stellen, Zeile f(x) mit ⊕/⊖ und N1, P2, H; Zeilen der Faktoren (ohne die von f)
+type ParsedScheme = { points: { at: number; label: string }[]; signs: number[]; rows: { label: string; cells: string[] }[] }
+function parseScheme(latex: string): ParsedScheme {
+  const body = latex.replace(/^\$?\\begin\{array\}\{[^}]*\}/, '').replace(/\\end\{array\}\$?$/, '')
+  const lines = body.split('\\\\').map((l) => l.replace('\\hline', '').split('&').map((c) => c.trim()))
+  const head = lines[0]
+  const fLine = lines.find((l) => l[0] === 'f(x)')!
+  const atCols = head.slice(1).map((c, i) => [c, i + 1] as const).filter((_, i) => i % 2 === 1)
+  const sign = (c: string) => (c === '\\oplus' ? 1 : c === '\\ominus' ? -1 : Number.NaN)
+  return {
+    points: atCols.map(([c, i]) => ({ at: Number(c), label: fLine[i].replace(/^\\text\{(.*)\}$/, '$1') })),
+    signs: fLine.slice(1).filter((_, i) => i % 2 === 0).map(sign),
+    rows: lines.slice(1).filter((l) => l[0] !== 'f(x)' && l[0] !== '').map((l) => ({ label: l[0], cells: l.slice(1) })),
+  }
+}
+// Stelle in der Mitte jedes Stücks
+const piecesOf = (pts: readonly { at: number }[]) =>
+  pts.length === 0 ? [0] : [pts[0].at - 1, ...pts.slice(1).map((p, k) => (pts[k].at + p.at) / 2), pts.at(-1)!.at + 1]
+const signAt = (f: Expr, x: number) => Math.sign(at(f, x))
+
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen'])
-    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toContain('gebrochen+luecken')
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen'])
+    for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
+    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length)
     expect(CURVE_PLAYABLE_COMBOS[2]).not.toContain('gebrochen+luecken+nullstellen')
-    expect(CURVE_PLAYABLE_COMBOS[3]).toContain('gebrochen+luecken+nullstellen')
   })
 
   it('fragt bis Stufe 2 eine Frage, ab Stufe 3 etwa jede zweite Nummer beide', () => {
     for (let s = 1; s <= 100; s++) expect(curvePlan('luecken', 2, s)).toEqual(['luecken'])
+    for (let s = 1; s <= 100; s++) expect(curvePlan('vorzeichen', 2, s)).toEqual(['vorzeichen'])
     const both = Array.from({ length: 400 }, (_, i) => curvePlan('nullstellen', 4, i + 1).length === 2).filter(Boolean).length
     expect(both).toBeGreaterThan(150)
     expect(both).toBeLessThan(250)
+    // Lücken und Nullstellen wie seit 6a-1; zum Vorzeichen kommen eine oder beide anderen Fragen
+    for (let s = 1; s <= 200; s++) {
+      expect(curvePlan('luecken', 3, s)).not.toContain('vorzeichen')
+      const plan = curvePlan('vorzeichen', 3, s)
+      expect(plan).toContain('vorzeichen')
+      expect(SETS.map((qs) => qs.join('+'))).toContain(plan.join('+'))
+    }
+    const plans = new Set(Array.from({ length: 200 }, (_, i) => curvePlan('vorzeichen', 5, i + 1).join('+')))
+    expect(plans).toEqual(new Set(['vorzeichen', 'luecken+vorzeichen', 'nullstellen+vorzeichen', 'luecken+nullstellen+vorzeichen']))
   })
 
   it('zieht nur Nummern, deren Fragen angekreuzt sind', () => {
@@ -92,8 +140,12 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
         expect(buildCurveTask({ level, seed: only }).questions).toEqual(['nullstellen'])
       }
     }
-    const blocks = new Set(Array.from({ length: 60 }, () => seedBlock(nextCurveSeed(3))?.block))
-    expect(blocks).toEqual(new Set(['luecken', 'nullstellen']))
+    for (let i = 0; i < 40; i++) {
+      const pair = nextCurveSeed(4, new Set(['gebrochen', 'luecken', 'vorzeichen']))
+      expect(buildCurveTask({ level: 4, seed: pair }).questions.every((q) => q === 'luecken' || q === 'vorzeichen')).toBe(true)
+    }
+    const blocks = new Set(Array.from({ length: 90 }, () => seedBlock(nextCurveSeed(3))?.block))
+    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen']))
   })
 
   it('baut dieselbe Nummer immer gleich', () => {
@@ -176,6 +228,35 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
         } else if (step.id === 'nullstellen') {
           const listed = [...correct.content.matchAll(/x = (-?\d+)\$ \((\d)\. Ordnung\)/g)].map((m) => [Number(m[1]), Number(m[2])])
           expect(listed, id).toEqual(t.analysis.zeros.map((z) => [z.at, z.order]))
+        } else if (step.id === 'stellen') {
+          // Stellen mit Art und Ordnung aus der angezeigten Funktion; jede falsche Liste weicht davon ab
+          expect(pointsOfText(correct.content), id).toEqual(numericPoints(f))
+          for (const w of wrongs) expect(pointsOfText(w.content), `${id} ${w.content}`).not.toEqual(numericPoints(f))
+        } else if (step.id === 'vorzeichen') {
+          // Schema: Stellen wie gerechnet, Vorzeichen in jedem Stück wie die angezeigte Funktion; jedes falsche Schema weicht ab
+          const ok = parseScheme(correct.content)
+          expect(ok.points, id).toEqual(numericPoints(f))
+          expect(ok.signs, id).toEqual(piecesOf(ok.points).map((x) => signAt(f, x)))
+          for (const w of wrongs) {
+            const e = parseScheme(w.content)
+            const same = JSON.stringify(e.points) === JSON.stringify(ok.points) && e.signs.every((v, k) => v === signAt(f, piecesOf(e.points)[k]))
+            expect(same, `${id} ${w.errorRuleId}`).toBe(false)
+          }
+          // Faktoren in Zeilen: gleiche f-Zeile, ihr Produkt ergibt f; Leitterm und Kontrolle links mit dem richtigen Vorzeichen
+          const table = parseScheme(step.explanation.detailed.split('\n')[1])
+          expect(table.points, id).toEqual(ok.points)
+          expect(table.signs, id).toEqual(ok.signs)
+          for (let k = 0; k < ok.signs.length; k++) {
+            const product = table.rows.reduce((acc, r) => acc * (r.cells[2 * k] === '\\oplus' ? 1 : -1), 1)
+            expect(product, `${id} Stück ${k}`).toBe(ok.signs[k])
+          }
+          const lead = step.explanation.detailed.match(/f\(x\) \\approx (.*?)\$, (positiv|negativ)/)!
+          const big = lead[1].split(' = ').at(-1)!
+          expect(Math.sign(at(parse(big), 1000)), `${id} ${big}`).toBe(signAt(f, 1000))
+          expect(lead[2], id).toBe(signAt(f, 1000) > 0 ? 'positiv' : 'negativ')
+          const left = step.explanation.detailed.match(/x \\to -\\infty\$ ist \$(.*?)\$ (positiv|negativ)/)!
+          expect(left[2], id).toBe(signAt(f, -1000) > 0 ? 'positiv' : 'negativ')
+          expect(Math.sign(at(parse(left[1]), -1000)), id).toBe(signAt(f, -1000))
         }
       }
     }
@@ -200,6 +281,16 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
 })
 
 describe('Funktion untersuchen: typische Fehler und Karten', () => {
+  it('Katalogbeispiele und Texte lassen sich setzen', () => {
+    for (const rule of CURVE_ERROR_RULES) {
+      expect(latexProblem(rule.wrongFormula, { checkUgly: false }), rule.id).toBeNull()
+      for (const text of [rule.name, rule.why.detailed, rule.why.short]) {
+        expect(text, rule.id).not.toMatch(/[\u0000-\u001f]/)
+        for (const seg of parseRichText(text).flat()) if (seg.kind === 'math') expect(latexProblem(seg.latex, { checkUgly: false }), rule.id).toBeNull()
+      }
+    }
+  })
+
   it('jeder Fehler kommt in den Aufgaben vor und steht auf genau einer Karte', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const qs of setsAt(level)) for (const t of tasksOf(level, qs, 120)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
