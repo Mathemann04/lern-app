@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-2a fertig** (19.11.2026); als Nächstes 1b-2b.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-2b fertig** (19.11.2026); als Nächstes 1b-3.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -323,9 +323,20 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
          der Messwerte. Mittelwert und Standardabweichung auch frei. Bild „Messreihe“: Punkte über der Nummer der Messung,
          Mittelwert als gestrichelte Linie (erst nach der Antwort), Abweichungen als Striche zur Linie, Band
          $\bar x \pm k\sigma$ (erst nach der Antwort). 9 Wissensfragen, 17 Rechenfehler, 25 Denkfehler, drei Lernkarten.
-       - **1b-2b:** Baustein „Messabweichungen“ (zufällig oder systematisch, Ursachen und Abhilfe, Gauß-Kurve mit
-         $\pm 1\sigma$, $2\sigma$, $3\sigma$ lesen, Anteile der Messwerte in einem Bereich); Bilder Zielscheiben (Streuung und
-         Versatz) und Gauß-Kurve.
+       - **1b-2b (fertig, 19.11.2026):** Baustein „Messabweichungen“ mit vier Rechenarten. „Zufällig oder systematisch?“ aus
+         28 eindeutigen Beschreibungen (16 systematisch, auch Drift, 12 zufällig; Ursachen Gerät, Umgebung, Verfahren, Ablesen):
+         Grundlagen die Art, Vertiefung dazu die Abhilfe, Klausurniveau dazu die Wirkung auf Mittelwert und $\sigma$ (ohne Drift);
+         nach der letzten Antwort die passende Zielscheibe. „Zielscheibe“: Grundlagen „Was zeigt die Scheibe?“ (vier Fälle aus
+         Streuung und Versatz), Vertiefung „Welche Scheibe passt?“ zu einem Gerät, das einen bekannten Wert misst (vier Scheiben
+         als Antworten). „Anteile unter der Gauß-Kurve“ mit der Faustregel der Vorlesung: Grundlagen $\bar x \pm k\sigma$ und
+         umgekehrt der Bereich zu 68, 95 oder 99,7 %; Vertiefung erst $\bar x \pm k\sigma$, dann eine Seite, ein Rand oder die
+         große Seite; Klausurniveau zwischen zwei Grenzen auf einer Seite, über den Mittelwert hinweg ungleich weit oder ein Rand,
+         dazu $\sigma$ aus einem Ergebnis für 95 bzw. 99,7 % und/oder die Anzahl unter $N$ Messwerten. „Zwei Gauß-Kurven“:
+         Grundlagen „Welche Reihe streut stärker?“, Vertiefung dazu „Welche hat eine systematische Abweichung?“ (wahrer Wert
+         gestrichelt), Klausurniveau dazu ihre Größe $\bar x - x_\mathrm{w}$ mit Vorzeichen. Bilder „Zielscheibe“ (Treffer
+         gezogen und nachgeprüft, Schwerpunkt als Kreuz erst nach der Antwort) und „Gauß-Kurve“ (Striche bei $\bar x + k\sigma$
+         mit Wert und Namen, eingefärbter Bereich, Anteile der Streifen nach der Antwort; zwei Kurven mit gleicher Fläche). Nur
+         geführt. 9 Wissensfragen, 29 Rechenfehler, 17 Denkfehler, drei Lernkarten.
      - **1b-3:** Baustein „Skalare und Vektoren“ (Verschiebungen nach Himmelsrichtungen); Bild Pfeilkette.
 2. **Bewegungen**
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
@@ -474,6 +485,45 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Quadrieren (Einheit, Wurzel, betont kleine Abweichungen) und für $n - 1$ (erster Wert, Ausreißer, $\sigma$ sonst größer,
   egal); Abweichungen nach unten als Messfehler; Wurzel vor dem Teilen; alle Werte, sicher der wahre Wert oder die Hälfte in
   $\bar x \pm \sigma$; Mitteln beseitigt auch systematische Abweichungen.
+
+  Seit Schritt 1b-2b (Katalogbeispiele in `phys/abweichungen.test.ts`):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-abw-art-verwechselt` | zufällig und systematisch verwechselt | Waage zeigt ohne Last $4\,\mathrm{g}$: „zufällig“ |
+  | `phys-abw-unbekannt-zufaellig` | unbekannte Größe für zufällig gehalten | „zufällig, weil man vorher nicht weiß, wie groß“ |
+  | `phys-abw-mitteln-hilft` | Mitteln gegen eine systematische Abweichung | Waage $4\,\mathrm{g}$ zu viel: „jedes Päckchen mehrmals wiegen und mitteln“ |
+  | `phys-abw-zufall-vermeidbar` | zufällige Abweichung für vermeidbar gehalten | „mit Sorgfalt ganz vermeiden“ |
+  | `phys-abw-ursache-bekannt` | bekannte Ursache für systematisch gehalten | Stoppen von Hand: „systematisch, weil die Ursache bekannt ist“ |
+  | `phys-abw-mehr-stellen` | mehr Stellen gegen eine Verschiebung | Messschieber $0{,}05\,\mathrm{mm}$ zu viel: „mehr Stellen ablesen“ |
+  | `phys-abw-werte-streichen` | größten und kleinsten Wert gestrichen | „größten und kleinsten Wert streichen“ |
+  | `phys-abw-korrigieren-zufall` | zufällige Abweichung durch Korrigieren beseitigt | Stoppen von Hand: „alle Werte um die Differenz korrigieren“ |
+  | `phys-abw-wirkung-vertauscht` | Wirkung vertauscht | systematisch: „$\sigma$ größer“ |
+  | `phys-abw-sigma-verschoben` | Standardabweichung mitverschoben | „Mittelwert und $\sigma$ um denselben Betrag verschoben“ |
+  | `phys-abw-heben-sich-auf` | Streuung hebt sich in $\sigma$ auf | zufällig: „keine Wirkung, die Abweichungen heben sich auf“ |
+  | `phys-ziel-streuung` | Streuung der Treffer falsch gelesen | eng beieinander: „große zufällige Abweichung“ |
+  | `phys-ziel-versatz` | Versatz falsch gelesen | gemeinsam neben der Mitte: „keine systematische Abweichung“ |
+  | `phys-ziel-vertauscht` | Streuung und Versatz verwechselt | weit gestreut um die Mitte: „klein und systematisch“ |
+  | `phys-anteil-sigma-verwechselt` | Anteile von $\sigma$, $2\sigma$, $3\sigma$ verwechselt | $\bar x \pm \sigma$: $95\,\%$ |
+  | `phys-anteil-gegenteil` | Anteil des übrigen Bereichs | $\bar x \pm \sigma$: $32\,\%$ |
+  | `phys-anteil-nicht-halbiert` | beide Seiten statt einer | $\bar x$ bis $\bar x + \sigma$: $68\,\%$ |
+  | `phys-anteil-innen` | nur $\bar x \pm k\sigma$ gezählt | über $\bar x + \sigma$: $68\,\%$ |
+  | `phys-anteil-ab-mitte` | nur ab dem Mittelwert gezählt | unter $\bar x + \sigma$: $34\,\%$ |
+  | `phys-anteil-einseitig` | Bereich nur auf einer Seite | 95 %: $\bar x$ bis $\bar x + 2\sigma$ |
+  | `phys-anteil-symmetrisch` | ungleich weite Grenzen wie gleich weite | $\bar x - \sigma$ bis $\bar x + 2\sigma$: $95\,\%$ |
+  | `phys-anzahl-prozent` | Prozentzahl als Anzahl | 16 % von 400: $16$ |
+  | `phys-gauss-hoehe` | höhere Kurve für mehr Streuung gehalten | die schmale, hohe Kurve gewählt |
+  | `phys-gauss-gleich` | gleich viele Werte für gleiche Streuung gehalten | „beide gleich stark“ |
+  | `phys-gauss-nicht-ablesbar` | Streuung für nicht ablesbar gehalten | „das zeigt das Bild nicht“ |
+  | `phys-gauss-lage` | systematische Abweichung nicht an der Lage abgelesen | die Kurve mit dem Maximum beim wahren Wert gewählt |
+  | `phys-gauss-breite-systematisch` | Breite für systematisch gehalten | „beide Messreihen“ |
+  | `phys-sys-vorzeichen` | Vorzeichen der systematischen Abweichung | $t_\mathrm{w} - \bar t$ statt $\bar t - t_\mathrm{w}$ |
+  | `phys-sys-streuung` | Streuung als systematische Abweichung | $\sigma$ der verschobenen Kurve |
+
+  Denkfehler der Wissensfragen seit 1b-2b: zufällige Abweichungen vermeidbar, mit fester Richtung; Mitteln nutzlos, Wirkung des
+  Mittelns vertauscht; Streuung für systematisch, Mittelwert für den wahren Wert gehalten; systematische Abweichung unveränderlich;
+  Ablesefehler immer zufällig, Abweichungen durch den Menschen immer systematisch; zufällige Abweichung herausgerechnet; Maximum der
+  Gauß-Kurve beim größten Wert oder bei $\bar x + \sigma$; höhere Kurve streut stärker, Höhe als Zahl der Werte, Breite und Lage
+  vermischt; kein Wert außerhalb von $\bar x \pm 3\sigma$; Anteil beider Ränder einem Rand zugeschrieben.
 - **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der

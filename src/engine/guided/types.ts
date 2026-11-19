@@ -13,6 +13,7 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
+import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
 import type { SeriesFigure } from '../phys/series.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
@@ -44,6 +45,8 @@ export type Choice = {
   readonly drawing?: VectorDrawing
   // Antwort als Bild eines Tragwerks (M11 Schritt 2a, Freikörperbild wählen); content beschreibt es in Worten
   readonly statics?: StaticsFigure
+  // Antwort als Zielscheibe (Physik, M10 Schritt 1b-2b, „Welche Scheibe passt?“); content beschreibt sie in Worten
+  readonly target?: TargetFigure
   // Antwort ist ein Pfeil im Bild des Schritts (step.statics), Name wie im Bild (M11 Schritt 2b-1, „Welcher Pfeil ist
   // falsch?“): Er lässt sich auch im Bild antippen
   readonly arrow?: string
@@ -106,6 +109,11 @@ export type GuidedStep = {
   // Bild „Messreihe“ (Physik, M10 Schritt 1b-2a): Messwerte als Punkte, Mittelwert, Abweichungen, Band x̄ ± k·σ; was die
   // Frage verriete (reveal), erscheint erst nach der Antwort
   readonly series?: SeriesFigure
+  // Zielscheibe unter der Frage (Physik, M10 Schritt 1b-2b): Treffer als Messwerte, Schwerpunkt erst nach der Antwort; mit
+  // after erscheint das ganze Bild erst nach der Antwort
+  readonly target?: TargetFigure
+  // Gauß-Kurve(n) unter der Frage (Physik, M10 Schritt 1b-2b): eingefärbter Bereich, Anteile der Streifen nach der Antwort
+  readonly gauss?: GaussFigure
   // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
   readonly statics?: StaticsFigure
   // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)

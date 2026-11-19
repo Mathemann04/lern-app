@@ -309,4 +309,73 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Mitteln gleicht nur Abweichungen aus, die mal nach oben und mal nach unten gehen. Überlege, ob das auch für eine Abweichung gilt, die bei jeder Messung gleich ist.',
     short: 'Mitteln hilft nur gegen zufällige Abweichungen.',
   },
+  // Messabweichungen (Schritt 1b-2b)
+  'phys-mis-zufall-vermeidbar': {
+    detailed: 'Hand, Auge, Gerät und Umgebung sind bei keiner Messung ganz gleich. Sorgfalt und bessere Geräte machen zufällige Abweichungen kleiner, ganz verschwinden sie nie.',
+    short: 'Zufällige Abweichungen gibt es bei jeder Messung.',
+  },
+  'phys-mis-zufall-richtung': {
+    detailed: 'Was alle Werte in dieselbe Richtung verschiebt, hat eine feste Ursache und lässt sich vorhersagen. Zufällig nennt man nur, was unregelmäßig nach beiden Seiten streut.',
+    short: 'Zufällig heißt: unregelmäßig nach beiden Seiten.',
+  },
+  'phys-mis-mitteln-nutzlos': {
+    detailed: 'Überlege, was mit Abweichungen geschieht, die mal nach oben und mal nach unten gehen, wenn man viele Messwerte zusammen nimmt.',
+    short: 'Was geschieht beim Mitteln mit Abweichungen nach beiden Seiten?',
+  },
+  'phys-mis-streuung-systematisch': {
+    detailed: 'Wie weit die Werte untereinander streuen, zeigt die zufällige Abweichung. Eine systematische Abweichung verschiebt alle Werte gemeinsam; man sieht sie nur im Vergleich mit dem wahren Wert.',
+    short: 'Streuung: zufällig. Gemeinsame Verschiebung: systematisch.',
+  },
+  'phys-mis-mittel-wahr': {
+    detailed: 'Der Mittelwert gleicht nur zufällige Abweichungen aus. Steckt in allen Werten dieselbe Verschiebung, steckt sie auch im Mittelwert; ob er beim wahren Wert liegt, zeigt erst ein Vergleich, etwa mit einem bekannten Wert.',
+    short: 'Eine Verschiebung aller Werte steckt auch im Mittelwert.',
+  },
+  'phys-mis-sys-unveraenderlich': {
+    detailed: 'Eine systematische Abweichung hat eine feste Ursache, sie kann sich aber mit den Bedingungen ändern, etwa wenn sich ein Gerät erwärmt. Manche Geräte zeigen auch bei kleinen Werten zu viel und bei großen zu wenig.',
+    short: 'Feste Ursache heißt nicht unveränderlich.',
+  },
+  'phys-mis-ablesen-zufaellig': {
+    detailed: 'Wer immer auf dieselbe falsche Weise abliest, etwa immer von derselben Seite schräg, macht jedes Mal denselben Fehler. Entscheidend ist, ob die Abweichung von Messung zu Messung schwankt oder jedes Mal gleich wirkt.',
+    short: 'Entscheidend ist, ob die Abweichung schwankt.',
+  },
+  'phys-mis-mensch-systematisch': {
+    detailed: 'Wer von Hand stoppt, reagiert mal schneller, mal langsamer. Entscheidend ist nicht, wer die Abweichung verursacht, sondern ob sie schwankt oder jedes Mal gleich wirkt.',
+    short: 'Entscheidend ist, ob die Abweichung schwankt.',
+  },
+  'phys-mis-mitteln-vertauscht': {
+    detailed: 'Mitteln gleicht aus, was mal nach oben, mal nach unten abweicht. Überlege, welche der beiden Abweichungen so ist und welche in jedem Wert gleich steckt.',
+    short: 'Mitteln gleicht nur aus, was nach beiden Seiten abweicht.',
+  },
+  'phys-mis-korrigieren-zufall': {
+    detailed: 'Denselben Betrag von allen Werten abzuziehen verschiebt nur alle Werte gemeinsam. Eine Abweichung, die bei jeder Messung anders ist, bleibt dabei, wie sie ist.',
+    short: 'Ein fester Abzug ändert die Streuung nicht.',
+  },
+  'phys-mis-gauss-max-gross': {
+    detailed: 'Die Höhe der Kurve zeigt, wie häufig Werte in einem Bereich vorkommen. Sehr große und sehr kleine Werte sind selten, dort ist die Kurve niedrig.',
+    short: 'Am Rand ist die Kurve niedrig: Dort sind Werte selten.',
+  },
+  'phys-mis-gauss-max-sigma': {
+    detailed: T`Bei $\bar x - \sigma$ und $\bar x + \sigma$ liegen die Wendepunkte der Kurve, dort ändert sie ihre Krümmung. Das Maximum liegt dort, wo Werte am häufigsten sind.`,
+    short: T`Bei $\bar x \pm \sigma$ liegen die Wendepunkte.`,
+  },
+  'phys-mis-gauss-hoehe': {
+    detailed: 'Die Fläche unter der Kurve steht für die Zahl der Messwerte. Verteilen sich gleich viele Werte über einen breiteren Bereich, muss die Kurve flacher werden.',
+    short: 'Gleiche Fläche: breiter heißt flacher.',
+  },
+  'phys-mis-gauss-flaeche': {
+    detailed: 'Die Zahl der Messwerte steckt in der Fläche unter der Kurve, nicht in ihrer Höhe. Eine breite, niedrige Kurve kann genauso viele Werte beschreiben wie eine schmale, hohe.',
+    short: 'Die Zahl der Werte steckt in der Fläche.',
+  },
+  'phys-mis-gauss-lage': {
+    detailed: T`Wo die Kurve liegt, zeigt der Mittelwert; wie breit sie ist, zeigt $\sigma$. Beides hängt nicht voneinander ab.`,
+    short: T`Lage: Mittelwert. Breite: $\sigma$.`,
+  },
+  'phys-mis-gauss-drei-sigma': {
+    detailed: T`In $\bar x \pm 3\sigma$ liegen fast alle Werte, aber nicht alle. Bei sehr vielen Messungen liegen einige wenige auch weiter draußen.`,
+    short: 'Fast alle heißt nicht alle.',
+  },
+  'phys-mis-gauss-ein-rand': {
+    detailed: T`Außerhalb von $\bar x \pm \sigma$ liegen etwa 32 % der Werte, aber auf beiden Seiten zusammen. Rechts über $\bar x + \sigma$ liegt nur ein Teil davon.`,
+    short: 'Außerhalb heißt: auf beiden Seiten zusammen.',
+  },
 }

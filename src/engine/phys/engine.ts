@@ -6,6 +6,7 @@ import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
 import { physFreeTask } from './free.ts'
+import { ABWEICHUNGEN_GENERATORS } from './generators/abweichungen.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
 import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
 import { STELLEN_GENERATORS } from './generators/stellen.ts'
@@ -23,7 +24,7 @@ import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
-  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS],
+  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS, ...ABWEICHUNGEN_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
@@ -78,7 +79,8 @@ export function physCourseEngine(course: string, random: () => number = Math.ran
     },
     exampleText(ref) {
       const task = engine.planGuidedTask(ref)
-      if (!task.functionLatex) return task.steps[0].question
+      // Rechnung ohne Formel (etwa „Zufällig oder systematisch?“): Situation und erste Frage
+      if (!task.functionLatex) return isPhysCalc(ref.seed) && task.note ? `${task.note} ${task.steps[0].question}` : task.steps[0].question
       // Rechnung: Situation und die Frage des letzten Schritts („Wie viel ist das in m/s?“); bei Formeln die Angaben
       const last = task.steps.at(-1)!.question
       const asks = task.note?.includes('$') && last.endsWith('?') && !last.startsWith('Wie schreibt man das Ergebnis')

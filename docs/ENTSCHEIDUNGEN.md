@@ -2453,6 +2453,37 @@ Neue Entscheidungen unten anfügen.
   - **Bild „Messreihe“** ohne Abspielen: Punkte über der Nummer der Messung, Mittelwert gestrichelt (`--vec-b`) erst nach der Antwort,
     Abweichungen als Striche zur Linie im Schritt „Abweichungsquadrate“, Band $\bar x \pm k\sigma$ erst nach der Antwort, seine Legende
     oben rechts, damit kein Punkt sie verdeckt.
+- 19.11.2026: M10 Schritt 1b-2b (Messabweichungen, Spur B). Entscheidungen:
+  - **Faustregel statt Tabelle:** Die Anteile unter der Gauß-Kurve rechnen mit den Werten der Vorlesung, 68 %, 95 % und 99,7 % für
+    $\bar x \pm \sigma$, $2\sigma$, $3\sigma$, je Seite also 34 %, 13,5 %, 2,35 % und ganz außen 0,15 %. Jeder Bereich, der sich daraus
+    zusammensetzen lässt, liegt höchstens 0,5 Prozentpunkte neben der echten Normalverteilung (Test). Die Fragen sagen „etwa“.
+    Darum nur geführt: Beim Eintippen ließe sich „2,3 %“ (Tabelle) nicht sauber von falschen Werten wie „0,3 %“ trennen.
+  - **Nur ganze Vielfache von $\sigma$:** Grenzen liegen immer bei $\bar x + k\sigma$ mit $k = -3$ bis $3$; Anzahlen nur dort, wo sie
+    ganz aufgehen (Zahl der Messwerte passend gewählt). Ein Ergebnis für 95 bzw. 99,7 % hat eine Unsicherheit mit einer
+    signifikanten Stelle und erster Ziffer 3 bis 9 (Regel der Messreihen, 1b-2a).
+  - **Zielscheibe als Bild einer Messreihe:** Mitte = wahrer Wert, Treffer = Messwerte, Schwerpunkt = Mittelwert. Die Treffer zieht die
+    Engine zufällig und prüft danach die Einordnung (Streuung um den Schwerpunkt höchstens 0,13 bzw. mindestens 0,2 Radien, Versatz
+    höchstens 0,03 bzw. mindestens 0,36), so gibt es keine Scheibe „dazwischen“. Das Kreuz am Schwerpunkt erscheint erst nach der
+    Antwort; bei „Zufällig oder systematisch?“ das ganze Bild erst danach (es verriete die Art).
+  - **Beschreibungen nur eindeutig** (PHYSIK.md): systematisch mit fester Ursache, die bei jeder Messung gleich wirkt, oder Drift;
+    zufällig mit Abweichungen, die unregelmäßig nach beiden Seiten gehen. Drift kommt im Klausurniveau nicht dran, weil die Frage
+    nach der Wirkung („Mittelwert verschoben, Streuung praktisch gleich“) für eine wandernde Anzeige nicht genau passt. Abhilfe bei
+    zufälligen Abweichungen immer „öfter messen und mitteln“; bei systematischen die eigene Abhilfe der Beschreibung.
+  - **Zwei Gauß-Kurven:** gleiche Fläche (gleich viele Messwerte), $\sigma$ im Verhältnis 2 bis 3; verschoben um ganze Striche, mindestens
+    zwei kleine $\sigma$, damit man den Versatz sicher sieht; Maxima und wahrer Wert liegen auf Strichen.
+  - **Rechnungen ohne Formel oben:** „Zufällig oder systematisch?“, Zielscheiben und der Kurvenvergleich haben keine Formel über den
+    Schritten, nur den Text zur Lage; der Test in `einheiten.test.ts` verlangt dann diesen Text. Das Beispiel auf der Seite der Tätigkeit
+    nennt bei solchen Rechnungen Lage und erste Frage.
+  - **Vorsätze im Klausurniveau:** Mit dem neuen Baustein verschoben sich die Nummern, und unter 200 Aufgaben kamen nur 62 statt
+    mindestens 65 Formen vor (die Formeln haben nur 35 Formen). Seitdem kommen Formeln und Vorsatzwechsel gleich oft (1,5 zu 1,5 statt
+    2 zu 1), und jede Verbindung aus Formel und Einheiten gleich oft statt jede Formel gleich oft. Der Test, dass jede Größe der
+    Formelaufgaben vorkommt, zählt jetzt 400 Formelaufgaben statt aller Aufgaben unter 1600 Nummern.
+  - **Nach der unabhängigen Prüfung:** „Warum ist das falsch?“ bei der Abhilfe nennt die richtige Abhilfe nicht mehr (Mitteln,
+    mehr Stellen, Streichen, Vermeidbarkeit), Frage 1143 hat eigene Erklärungen zu „wahrer Wert“ und „Mitte zwischen kleinstem und
+    größtem Wert“. Die Antworten zur Art stehen je Aufgabe alle mit Doppelpunkt oder alle mit Komma (vorher war eine Antwort mit Komma
+    nie richtig); bei systematischen Abweichungen steht „mitteln“ in den Worten der Beschreibung (vorher war die einzige
+    zugeschnittene Antwort immer die richtige). Der schräge Zollstock liegt jetzt „jedes Mal im gleichen Winkel“ (sonst streuten auch
+    die Werte). In der Zuordnung „Was hilft wogegen?“ passt jede Abhilfe nur noch zu einer Zeile.
 - 19.11.2026: M13 Schritt 5c-3b (Basiswechsel, vertauschte Basen, Abschätzen, Spur A). Entscheidungen:
   - **Gleicher Baustein, neue Arten** in Stufe 3 bis 5 (wie die Summen bei den Wurzelgesetzen), keine eigene Nummer. Die Gewichte sind so
     gewählt, dass keine Form öfter als 2,5 % vorkommt (Stufe 3: die neuen Arten je etwa jede siebte Aufgabe); alte Nummern der Stufen 3 bis 5

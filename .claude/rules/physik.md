@@ -100,6 +100,22 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   fein, null; `CASE_OF_RULE` für gezieltes Üben), `auswertung` (Stufe 3, k = 1, 2, 3 nach 68/95/99,7 %, fein nur mit k = 1).
   Falsche Antworten `meanWrongs`, `squareWrongs`, `sigmaWrongs`, `resultWrongs` (Reihenfolge = Vorrang), `roundResult`. Fragen ab
   1121, 1221, 1321, Karten `phys-mittelwert`, `phys-standardabweichung`, `phys-messergebnis`. Tests `phys/messreihen.test.ts`.
+- Baustein „Messabweichungen“ (1b-2b, Id `abweichungen`): `phys/deviation.ts` (Zielscheibe `TargetFigure` mit `hits` auf Radius 1,
+  `center`, `cls` = Streuung `klein`/`gross` × `offset`, `after` = ganzes Bild erst nach der Antwort; `drawTarget` zieht normal verteilt
+  mit Mindestabstand, verschiebt auf den Schwerpunkt und prüft `classOfHits` mit festen Grenzen; Anteile `STRIPS` in Hundertstel
+  Prozent 15/235/1350/3400 je Seite, `shareOf(lo, hi)` mit Grenzen in σ oder `null` = Rand, `insideShare`, `percentLatex`; Bild
+  `GaussFigure` mit Kurven gleicher Fläche `densityAt`, `ticks` mit `name`, `shade` mit `after`, `strips` 'after'/'always', `truth`;
+  Lernkarte `gaussAllShown`). Generator `generators/abweichungen.ts`: `SCENARIOS` (28, systematisch mit `remedy`, Drift mit `drift`, nicht
+  im Klausurniveau), Rechenarten `abweichung-art` (Schritte art, abhilfe, wirkung je Stufe; Zielscheibe am letzten Schritt mit `after`),
+  `zielscheibe` (Stufe 1 `targetReadTask`, Stufe 2 `targetPickTask` mit `Choice.target` A bis D, `DEVICES`), `gauss-anteil` (Stufe 1
+  innen/bereich, 2 innen + halb/rand/gross, 3 ring/schief/rand mit `sigma` aus einem Ergebnis für 95 bzw. 99,7 % und/oder `anzahl`;
+  `rangeWrongs` je Form des Bereichs, `shareExplanation`; Situationen `GAUSS_SITUATIONS` aus den Messreihen), `gauss-vergleich`
+  (streuung, versatz, betrag; `drawPair`). Gezielt üben: kommt der Fehler in der Stufe nicht vor, zählt er nicht (sonst endlos `null`).
+  Bilder `ui/phys/TargetFigure.tsx` (`data-class`, `data-center`, als Antwort `compact`) und `ui/phys/GaussCurve.tsx` (`data-shade`,
+  `data-strips`, `data-curves`) über `GuidedStep.target` und `GuidedStep.gauss`, auf Lernkarten der letzte Schritt. Fragen ab 1141,
+  1241, 1341, Karten `phys-messabweichung`, `phys-gauss-kurve`, `phys-gauss-anteile`. Tests `phys/abweichungen.test.ts` (Faustregel
+  gegen eigene Tabelle und echte Normalverteilung, Treffer nachgerechnet, Bild passt, Katalogbeispiele). Rechnungen ohne Formel oben
+  sind erlaubt, brauchen dann `note`.
 - Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
   Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
