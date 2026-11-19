@@ -2390,3 +2390,5 @@ Neue Entscheidungen unten anfügen.
     etwa jedes vierte Bild einen Fehler. Ein Fehler mit Hochzahl 1 ($t \cdot t = t$, $\frac{c^{4}}{c} = c^{4}$) wird nicht gezeigt.
   - **Lernkarte „Potenzen mit gleicher Basis“:** zuerst ein neues Beispiel ($\frac{2^{2} \cdot 2^{6}}{2^{5}}$), dessen Bild „Hochzahlen
     malgenommen“ zeigt; die bisherigen Beispiele bleiben dahinter.
+- 19.11.2026: Aufwand heißt in Claude Niedrig, Mittel, Hoch, Extra hoch, Maximal (Hinweis des Nutzers); „Sehr hoch“ gibt
+  es nicht. Empfehlungen nennen ab jetzt „Extra hoch“ statt „Sehr hoch“.
