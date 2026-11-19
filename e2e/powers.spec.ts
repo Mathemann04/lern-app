@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 import { powerErrorRule } from '../src/engine/powers/errorRules.ts'
+import { factorFigure } from '../src/engine/powers/factorFigure.ts'
 import { buildPowerTaskFrom } from '../src/engine/powers/tasks.ts'
 import { nodeLatex } from '../src/engine/powers/term.ts'
 
@@ -114,5 +115,56 @@ test('Lernkarte „Klammern mit Hochzahl“ mit durchgerechnetem Beispiel', asyn
   await expect(page.getByRole('heading', { name: 'Klammern mit Hochzahl' })).toBeVisible()
   await expect(page.getByText('Löse die Klammer auf', { exact: false }).or(page.getByText('Klammer auflösen')).first()).toBeVisible()
   await expectCleanPage(page, 'Karte')
+  expect(errors).toEqual([])
+})
+
+// Bild „Faktoren zählen“ (M13 Schritt 5c-2c): beim Ergebnis geführt, „Kürzen“ streicht die Paare, typischer Fehler, frei nach
+// „Richtig!“, Lernkarte, „Bewegung reduzieren“
+test('Bild „Faktoren zählen“: geführt kürzen und typischen Fehler zeigen', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  const task = buildPowerTaskFrom(3, 4)
+  const fig = factorFigure(task.solution)!
+  const pairs = fig.panels.reduce((s, p) => s + p.pairs, 0)
+  expect(pairs).toBeGreaterThan(0)
+  await page.goto('./#/ueben/brueche/potenzgesetze.3-4')
+  await solveWholeTask(page)
+  const figure = page.getByTestId('factor-count')
+  await expect(figure).toBeVisible()
+  await expect(figure).toHaveAttribute('data-state', 'start')
+  await expect(figure.locator('[data-panel]')).toHaveCount(fig.panels.length)
+  await expect(figure.locator('[data-box][data-cancelled="true"]')).toHaveCount(0)
+  await figure.getByRole('button', { name: 'Kürzen' }).click()
+  await expect(figure).toHaveAttribute('data-state', 'done', { timeout: 15_000 })
+  await expect(figure.locator('[data-box="top"][data-cancelled="true"]')).toHaveCount(pairs)
+  await expect(figure.locator('[data-box="bottom"][data-cancelled="true"]')).toHaveCount(pairs)
+  await figure.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(figure.getByTestId('factor-mistake')).toHaveAttribute('data-rule', fig.mistake!.rule)
+  await expect(figure.getByRole('button', { name: 'Fehler ausblenden' })).toHaveAttribute('aria-pressed', 'true')
+  await expectCleanPage(page, 'Faktoren zählen')
+  expect(errors).toEqual([])
+})
+
+test('Bild „Faktoren zählen“: frei nach „Richtig!“, auf der Lernkarte, ohne Bewegung gleich am Ende', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const task = buildPowerTaskFrom(2, 1)
+  expect(factorFigure(task.solution)).not.toBeNull()
+  await page.goto('./#/frei/brueche/potenzgesetze.2-1')
+  await expect(page.locator('math-field[data-ready]')).toBeVisible()
+  await enter(page, nodeLatex(task.solution.result))
+  await expect(feedback(page)).toContainText('Richtig!')
+  await expect(feedback(page).getByTestId('factor-count')).toBeVisible()
+  await expectCleanPage(page, 'frei')
+
+  await page.goto('./#/karten/brueche/pot-gleiche-basis')
+  const figure = page.getByTestId('factor-count').first()
+  await expect(figure).toBeVisible()
+  await figure.getByRole('button', { name: 'Kürzen' }).click()
+  await expect(figure).toHaveAttribute('data-state', 'done')
+  await figure.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(figure.getByTestId('factor-mistake')).toHaveAttribute('data-rule', 'pot-mal-statt-plus')
+  await expect(figure.locator('[data-box="extra"]').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte')
   expect(errors).toEqual([])
 })

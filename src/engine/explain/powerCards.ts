@@ -17,7 +17,8 @@ export const POWER_CARD_LIST: readonly Card[] = [
     memo: 'Bei gleicher Basis zählst du die Faktoren zusammen: Beim Malnehmen werden die Hochzahlen addiert, beim Teilen abgezogen, und zwar immer oben minus unten. Die Basis bleibt, wie sie ist.',
     note: 'Das Minus einer negativen Hochzahl rechnet mit: $\\frac{a^{5}}{a^{-2}} = a^{5 - (-2)} = a^{7}$. Hat die Hochzahl im Nenner zwei Teile wie $n - 1$, wird sie mit Klammer abgezogen. Mit verschiedenen Basen wie $a^{2} b^{3}$ lässt sich nichts zusammenfassen.',
     when: 'Sobald dieselbe Basis mehrmals vorkommt, oben, unten oder an beiden Stellen.',
-    examples: [{ pot: { level: 1, family: 'zahlen', seed: 1 } }, { pot: { level: 2, family: 'produkte', seed: 1 } }],
+    // seit M13 Schritt 5c-2c zuerst ein Beispiel, dessen Bild „Faktoren zählen“ den Fehler „Hochzahlen malgenommen“ zeigt
+    examples: [{ pot: { level: 1, family: 'zahlen', seed: 250 } }, { pot: { level: 1, family: 'zahlen', seed: 1 } }, { pot: { level: 2, family: 'produkte', seed: 1 } }],
     errors: ['pot-mal-statt-plus', 'pot-basen-mal', 'pot-geteilt-statt-minus', 'pot-nenner-plus', 'pot-minus-uebersehen', 'pot-falsch-herum', 'pot-minus-klammer'],
   },
   {

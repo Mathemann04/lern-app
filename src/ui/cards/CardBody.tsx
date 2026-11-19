@@ -28,6 +28,7 @@ import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
+import { FactorCount } from '../draw/FactorCount.tsx'
 import { cardExample, exampleTangent } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { useProgress } from '../../state/progress.ts'
@@ -208,7 +209,13 @@ function LimitExample({ example }: { example: LimitCardExample }) {
 function PowerExample({ example }: { example: PowerCardExample }) {
   const { level, family, seed } = example.pot
   const task = useMemo(() => planPowerTask({ level, seed: blockSeed('potenzgesetze', seed) }, undefined, family), [level, family, seed])
-  return <TaskLines task={task} />
+  // seit M13 Schritt 5c-2c mit dem Bild „Faktoren zählen“ unter dem Rechenweg (nur Aufgaben ohne n)
+  return (
+    <>
+      <TaskLines task={task} />
+      {task.resultFactors && <FactorCount figure={task.resultFactors} />}
+    </>
+  )
 }
 
 // Wurzelgesetze (M13 Schritt 5c-2b): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
