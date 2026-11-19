@@ -379,7 +379,7 @@ function artTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: str
       title: 'Abhilfe',
       question: 'Was hilft gegen diese Abweichung?',
       choices: physChoices(rng, { key: right, content: right }, optionsWrong(ABHILFE_WRONG[sc.kind]), focus),
-      hint: sc.kind === 'systematisch' ? 'Die Abweichung steckt in jedem Messwert gleich. Was ändert daran etwas?' : 'Die Abweichung ist jedes Mal anders, mal nach oben, mal nach unten. Wie gleicht sich so etwas aus?',
+      hint: sc.kind === 'systematisch' ? 'Die Abweichung hat eine feste Ursache und gleicht sich nicht von selbst aus. Was ändert daran etwas?' : 'Die Abweichung ist jedes Mal anders, mal nach oben, mal nach unten. Wie gleicht sich so etwas aus?',
       explanation:
         sc.kind === 'systematisch'
           ? { detailed: `Gegen eine systematische Abweichung hilft nur, die Ursache zu beseitigen oder die Werte um sie zu korrigieren: ${right} Mitteln hilft nicht, die Abweichung steckt in jedem Wert und damit auch im Mittelwert.`, short: right }
