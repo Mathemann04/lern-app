@@ -2390,5 +2390,30 @@ Neue Entscheidungen unten anfügen.
     etwa jedes vierte Bild einen Fehler. Ein Fehler mit Hochzahl 1 ($t \cdot t = t$, $\frac{c^{4}}{c} = c^{4}$) wird nicht gezeigt.
   - **Lernkarte „Potenzen mit gleicher Basis“:** zuerst ein neues Beispiel ($\frac{2^{2} \cdot 2^{6}}{2^{5}}$), dessen Bild „Hochzahlen
     malgenommen“ zeigt; die bisherigen Beispiele bleiben dahinter.
+- 19.11.2026: M13 Schritt 5c-3a (Logarithmengesetze, Spur A). Entscheidungen:
+  - **Schritt 5c-3 geteilt** wie 5c-2, weil er sehr groß ist: 5c-3a Logarithmengesetze mit einer Basis je Aufgabe (dieser Schritt),
+    5c-3b Basiswechsel, Produkt von Logarithmen mit vertauschten Basen und Abschätzen aus zwei gegebenen Werten, 5c-3c Bild
+    „Hochzahlen-Leiter“ (Plan in docs/PLAN-M13.md).
+  - **Eigene Engine** `src/engine/logs/` wie bei Potenz- und Wurzelgesetzen. Exakter Wert: Bruch zweier Polynome in den Logarithmen der
+    Primzahlen und Buchstaben, so sind auch falsche Antworten wie $\left(\ln x\right)^{3}$ oder $\frac{\ln x}{\ln y}$ exakt vergleichbar;
+    Antworten, die sich so nicht schreiben lassen ($\ln(x + y)$, $\sqrt{\ln u}$), vergleicht die Engine mit Zahlen.
+  - **Alle Buchstaben positiv** (Hinweis unter jeder Aufgabe mit Buchstaben), damit $\ln x^{2} = 2\ln x$ ohne Betrag gilt (Regel aus
+    CLAUDE.md: Vereinfachen darf den Definitionsbereich nie verkleinern).
+  - **Schreibweise:** $\ln x^{3}$ heißt $\ln(x^{3})$ wie in der Vorlesung ($\sin x^{2} = \sin(x^{2})$, docs/AUFGABENARTEN.md); Produkte
+    im Logarithmus mit Klammern, Brüche und Wurzeln ohne; die falsche Antwort $\left(\ln x\right)^{3}$ immer mit Klammern. $\lg$ für die
+    Basis $10$, $\ln$ für $e$, sonst $\log_{b}$.
+  - **Rechenweg** in fester Reihenfolge, ein Gesetz je Schritt: beim Zerlegen erst eine Wurzel um den ganzen Bruch vorziehen, dann
+    zerlegen, Hochzahlen vorziehen, Zahlen ausrechnen, Klammer auflösen, gleiche Logarithmen zusammenfassen; beim Zusammenfassen erst
+    Zahlen als Logarithmus ($2 = \lg 100$, $-2 = -\ln e^{2}$), Faktoren als Hochzahl (Klammern zuerst), dann zusammenfassen; bei e hoch
+    ln erst aufteilen ($e^{a + b} = e^{a} \cdot e^{b}$), dann $e^{k \ln u} = u^{k}$. In Stufe 1 rechnet man jeden Logarithmus einzeln aus
+    (Antwort nur die Zahl), die Zeile mit allen Werten steht beim Ergebnis.
+  - **Fertig** heißt je Auftrag: eine gekürzte Zahl (auch als Kommazahl); eine Summe von Logarithmen einzelner Buchstaben zur Basis der
+    Aufgabe, jeder nur einmal, höchstens eine Zahl; ein einziger Logarithmus ohne Faktor davor; ein Term ohne Logarithmus und ohne
+    negative Hochzahl. Bruch-Hochzahlen schreibt die Engine als Wurzel ($\sqrt[3]{x^{2}}$, $\sqrt{y^{3}}$).
+  - **Zwei Fehler mehr als geplant**, damit jeder Schritt mindestens zwei falsche Antworten hat: „Faktor als Hochzahl auf den
+    Logarithmus gesetzt“ ($3\ln x = \left(\ln x\right)^{3}$) und „Produkt in der Hochzahl wie eine Summe aufgeteilt“
+    ($e^{2\ln x} = e^{2} \cdot x$); „$\ln e$ mit $\ln 1$ verwechselt“ gilt auch für Potenzen von $e$ ($\ln e^{3} = 0$).
+  - **Abwechslung in Stufe 1:** Summen von Zahl-Logarithmen werden erst nach ihrer Form gewählt (acht Formen gleich oft), dann die
+    Zahlen; zwei Logarithmen ohne Faktor bekommen immer eine Zahl dazu. Potenzen wie $10^{2 - 2\lg 5}$ nur mit Ergebnis bis $300$.
 - 19.11.2026: Aufwand heißt in Claude Niedrig, Mittel, Hoch, Extra hoch, Maximal (Hinweis des Nutzers); „Sehr hoch“ gibt
   es nicht. Empfehlungen nennen ab jetzt „Extra hoch“ statt „Sehr hoch“.

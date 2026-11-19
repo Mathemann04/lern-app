@@ -73,7 +73,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   - Terme, Ableiten, Prüfen, Einlesen, Texte und Lernkarten:
     `.claude/rules/engine-grundlagen.md`
   - Schrittplaner für den geführten Modus: `.claude/rules/engine-gefuehrt.md`
-  - Brüche `fraction/`, Potenzgesetze `powers/`, Wurzelgesetze `roots/` (M13 5c-2): `engine-brueche.md`, `engine-potenzen.md`, `engine-wurzeln.md`
+  - Brüche `fraction/`, Potenzgesetze `powers/`, Wurzelgesetze `roots/`, Logarithmengesetze `logs/` (M13 5c-2, 5c-3): `engine-brueche.md`, `engine-potenzen.md`, `engine-wurzeln.md`, `engine-logarithmen.md`
   - Gleichungen umstellen `rearrange/`: `.claude/rules/engine-umstellen.md`
   - Aufgaben, Vorlagen, Baukästen, Abwechslung `tasks/`:
     `.claude/rules/engine-aufgaben.md`

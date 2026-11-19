@@ -1221,7 +1221,7 @@ export const SUBJECTS: readonly Subject[] = [
             // Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt): seit 5c-1 mit Bausteinen zu den
             // Aufgaben, die es schon gibt (Stufen wie bisher)
             title: 'Terme umformen',
-            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenz- und Wurzelgesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
+            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenz-, Wurzel- und Logarithmengesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
             icon: 'fraction',
             cards: 'brueche',
             levels: fractionLevels,
@@ -1230,8 +1230,8 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(FRACTION_BLOCKS, TERM_COMBOS),
             blockCombos: splitCombos(TERM_COMBOS),
             plainNumbers: true,
-            // seit M13 Schritt 5c-2a: Potenzgesetze, seit 5c-2b Wurzelgesetze mit eigener Engine und eigenen Nummern
-            // („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“)
+            // seit M13 Schritt 5c-2a: Potenzgesetze, seit 5c-2b Wurzelgesetze, seit 5c-3a Logarithmengesetze mit eigener Engine
+            // und eigenen Nummern („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“, „logarithmengesetze.2-4711“)
             numberBlocks: OWN_ENGINE_BLOCKS,
           },
           {

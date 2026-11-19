@@ -369,6 +369,21 @@ Pull Request.
        sich Kästchen oben und unten paarweise weg, was unten übrig bleibt, ist die negative Hochzahl; „Typischen Fehler zeigen“:
        Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten. **Fertig** (19.11.2026),
        Einzelheiten unten unter „Bild Faktoren zählen: so gebaut“.
+     - **5c-3** (geteilt am 19.11.2026 wie 5c-2, weil der Schritt sehr groß ist):
+       - **5c-3a:** Baustein „Logarithmengesetze“ mit einer Basis je Aufgabe: Logarithmen von Zahlen ohne Taschenrechner (Brüche,
+         Kommazahlen, Wurzeln, Basis als Potenz wie $\log_{4} 8$), als Summe schreiben, zu einem Logarithmus zusammenfassen, Zahl als
+         Logarithmus, e hoch ln ($e^{2\ln x - \ln y + 1} = \frac{e x^{2}}{y}$), Wurzel um den ganzen Bruch, vereinfachen; in fünf Stufen,
+         geführt und frei, typische Fehler, Lernkarten, eigene Engine (`src/engine/logs/`). **Fertig** (19.11.2026), Einzelheiten unten
+         unter „Logarithmengesetze: so gebaut“.
+       - **5c-3b:** Basiswechsel ($\log_{a} x = \frac{\ln x}{\ln a}$, Basen wie $4$ und $8$ auf $2$: $\log_{4} x = \frac{1}{2}\log_{2} x$),
+         Produkt zweier Logarithmen mit vertauschten Basen ($\log_{2} 9 \cdot \log_{3} 8 = 6$), Logarithmen aus zwei gegebenen Werten
+         abschätzen ($\lg 2 \approx 0{,}301$ und $\lg 3 \approx 0{,}477$: $\lg 12$, $\lg 1{,}5$, $\lg 5 = 1 - \lg 2$), Vorzeichen deuten; als neue
+         Familien in Stufe 3 bis 5 des Bausteins, mit eigenen typischen Fehlern (Basiswechsel falsch herum, $\frac{\ln a}{\ln b}$ als
+         $\ln\frac{a}{b}$) und Lernkarte.
+       - **5c-3c:** Bild „Hochzahlen-Leiter“: Zahlengerade mit den Potenzen der Basis in gleichen Abständen ($\frac{1}{100}$, $\frac{1}{10}$,
+         $1$, $10$, $100$ …), der Logarithmus einer Zahl ist ihre Stelle; „Malnehmen“ setzt zwei Pfeile aneinander (aus mal wird plus),
+         eine Hochzahl streckt den Pfeil; „Typischen Fehler zeigen“: $\lg(u + v)$ landet nicht bei $\lg u + \lg v$. Beim Ergebnis der
+         Aufgaben der Stufe 1 und auf den Lernkarten.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
@@ -1167,6 +1182,86 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Text zu „das Minus übersehen“ nur die erste, die falsche Zahl übersieht aber jedes Minus (etwa ein Drittel dieser Fehler, z. B.
   $\frac{10^{6} \cdot 10^{-4}}{10^{-1}}$); jetzt „die Kästchen aller Potenzen mit negativer Hochzahl ($10^{-1}$ und $10^{-4}$)“, Test dazu. Gibt es
   mehr als drei passende Basen (kam nie vor), sagt der Satz „Das Bild zeigt höchstens drei Basen.“ statt „zu viele Faktoren“.
+
+## Logarithmengesetze: so gebaut (Schritt 5c-3a)
+
+- **Baustein** „Logarithmengesetze“ (Id `logarithmengesetze`, Code 84) in der Gruppe „Gesetze“ von „Terme umformen“, in jeder Stufe
+  allein spielbar. Eigene Engine `src/engine/logs/`; Nummern mit Baustein („logarithmengesetze.2-4711“). Mit anderen Bausteinen
+  angekreuzt kommt jeder angekreuzte Baustein etwa gleich oft dran. Eine Basis je Aufgabe (ln am häufigsten, dann lg, dann $\log_{2}$,
+  $\log_{3}$, $\log_{5}$); alle Buchstaben stehen für positive Zahlen.
+- **Stufen** (Kurznamen der Tätigkeit): 1 Zahlen („Berechne ohne Taschenrechner“: zwei oder drei Logarithmen von Zahlen einzeln
+  ausrechnen, auch Brüche, Kommazahlen, Wurzeln, Potenzen von $e$ und eine Basis als Potenz wie $\log_{4} 8$; Logarithmen von Zahlen zu
+  einem zusammenfassen wie $\lg 30 - \lg 15 + \lg 50$ oder $2\log_{3} 6 - \log_{3} 4$; Potenzen wie $10^{2 - 2\lg 5}$, $e^{3\ln 5 - 2\ln 6}$),
+  2 Produkte („Schreibe als Summe von Logarithmen“: Produkte und Brüche aus Buchstaben mit Hochzahl oder Wurzel, Zahlen und Potenzen
+  von $e$, z. B. $\log_{2}\frac{16\sqrt{w^{3}}\sqrt{u}}{r^{4}}$), 3 Summen („Schreibe als einen Logarithmus“: Faktoren, Zahlen und
+  Logarithmen von Zahlen wie $\lg 4 + 2\lg x - \lg y - 2$; „Vereinfache“: $e^{2\ln x - \ln y + 1}$), 4 Zerlegen (Wurzel um den ganzen
+  Bruch wie $\ln\sqrt{\frac{y^{4} z}{e^{3}}}$, Brüche als Faktoren, Klammern wie $\frac{1}{3}\left(\log_{2} x - 2\log_{2} t\right) - 2\log_{2} y$,
+  Brüche in der Hochzahl von $e$), 5 Profi (vereinfachen wie $\ln\frac{u^{2}}{v^{2}} - 2\ln\frac{u}{\sqrt{v}}$, Wurzel um einen Bruch mit
+  demselben Buchstaben oben und unten, Klammern mit Zahl, alles ineinander). Unter 200 Aufgaben je Stufe 150, 174, 142, 167 und 154 Formen, keine über 3 %.
+- **Rechenweg** (`logs/solve.ts`), ein Gesetz je Schritt, jede Antwort der ganze Term danach: **zerlegen** (eine Wurzel um den ganzen
+  Bruch als Faktor vorziehen, zerlegen, Hochzahlen und Wurzeln vorziehen, Logarithmen von Zahlen ausrechnen, Klammer auflösen, gleiche
+  Logarithmen zusammenfassen), **zu einem Logarithmus** (Zahl als Logarithmus, $2 = \lg 100$; Faktoren als Hochzahl, Klammern zuerst;
+  innerste Summe zusammenfassen; am Ende bei Zahlen ausrechnen), **e hoch ln** (aufteilen mit $b^{m + k} = b^{m} \cdot b^{k}$, dann
+  $b^{k\log_{b} u} = u^{k}$ mit Zahlen ausgerechnet). In Stufe 1 rechnet man jeden Logarithmus einzeln aus (Antwort nur die Zahl), beim
+  Ergebnis steht die Zeile mit allen Werten. Jede falsche Antwort ist ein typischer Fehler an genau dieser Stelle mit anderem Wert, kein
+  Wert kommt in einer Aufgabe zweimal vor (der freie Modus nennt sonst einen anderen Fehler).
+- **Exakter Wert** (`logs/value.ts`): Bruch aus zwei Polynomen in den Logarithmen der Primzahlen und Buchstaben, $\ln e = 1$; so sind
+  auch $\left(\ln x\right)^{3}$, $\ln x \cdot \ln y$ und $\frac{\ln x}{\ln y}$ exakt vergleichbar, und $\lg 2 + \lg 5 = 1$ stimmt. Was sich so
+  nicht schreiben lässt ($\ln(x + y)$, $\sqrt{\ln u}$), vergleicht die Engine mit Zahlen.
+- **Freier Modus** (`logs/free.ts`): Ergebnis eintippen, Tastatur mit den Buchstaben der Aufgabe, $e$, ln, lg und $\log_{a}$ (bei e hoch
+  ln nur $e$). Fertig je nach Auftrag: eine gekürzte Zahl (auch als Kommazahl); eine Summe von Logarithmen einzelner Buchstaben zur Basis
+  der Aufgabe, jeder nur einmal, höchstens eine Zahl; ein einziger Logarithmus ohne Faktor davor; ein Term ohne Logarithmus und ohne
+  negative Hochzahl. Sonst „noch nicht fertig“ mit Grund (z. B. „Ziehe Hochzahlen und Wurzeln noch als Faktor vor den Logarithmus“).
+- **Lernkarten** (`explain/logCards.ts`): „Logarithmus einer Zahl“, „Produkt und Bruch im Logarithmus“, „Hochzahlen und Wurzeln im
+  Logarithmus“, „Klammern und gleiche Logarithmen“, „Potenz und Logarithmus heben sich auf“; Beispiele sind Aufgaben des Baukastens.
+- **Typische Fehler** (Katalog, `logs/errorRules.ts`, je mit eigener Erklärung):
+
+  | Id | Fehler | Beispiel |
+  | --- | --- | --- |
+  | `log-wert-teilen` | Logarithmus mit Teilen verwechselt | $\log_{2} 32 = 16$ |
+  | `log-wert-verzaehlt` | Einen Faktor zu wenig gezählt | $\log_{2} 32 = 4$ |
+  | `log-wert-minus` | Minus vergessen: Die Zahl ist kleiner als 1 | $\lg 0{,}01 = 2$ |
+  | `log-wert-dezimal` | Nur die Nullen hinter dem Komma gezählt | $\lg 0{,}001 = -2$ |
+  | `log-wert-wurzel` | Wurzelexponent und Hochzahl vertauscht | $\log_{2}\sqrt{8} = \frac{2}{3}$ |
+  | `log-wert-hochzahl` | Die Hochzahl unter der Wurzel vergessen | $\log_{5}\sqrt[3]{25} = \frac{1}{3}$ |
+  | `log-wert-kehrwert` | Kehrwert: Basis und Zahl vertauscht | $\log_{4} 8 = \frac{2}{3}$ |
+  | `log-wert-hoch1` | Die Hochzahl vergessen | $\ln e^{3} = 1$ |
+  | `log-wert-e` | $\ln e$ mit $\ln 1$ verwechselt | $\ln e = 0$ |
+  | `log-zer-mal` | Logarithmus eines Produkts als Produkt der Logarithmen | $\ln(x y) = \ln x \cdot \ln y$ |
+  | `log-zer-bruch` | Logarithmus eines Bruchs als Bruch der Logarithmen | $\ln\frac{x}{y} = \frac{\ln x}{\ln y}$ |
+  | `log-zer-plus` | Den Nenner mit Plus statt Minus | $\ln\frac{x}{y} = \ln x + \ln y$ |
+  | `log-zer-nenner` | Minus nur beim ersten Faktor im Nenner | $\ln\frac{x}{y z} = \ln x - \ln y + \ln z$ |
+  | `log-pot-hoch` | Hochzahl oder Wurzel auf den Logarithmus gezogen | $\ln x^{3} = \left(\ln x\right)^{3}$ |
+  | `log-pot-faktor` | Die Hochzahl in den Logarithmus malgenommen | $\ln x^{3} = \ln(3x)$ |
+  | `log-pot-wurzel` | Wurzelexponent als Faktor statt im Nenner | $\ln\sqrt{x} = 2\ln x$ |
+  | `log-pot-hochzahl` | Die Hochzahl unter der Wurzel vergessen | $\ln\sqrt[3]{x^{2}} = \frac{1}{3}\ln x$ |
+  | `log-aus-teil` | Nur den ersten Summanden in der Klammer malgenommen | $\frac{1}{2}\left(\ln x - \ln y\right) = \frac{1}{2}\ln x - \ln y$ |
+  | `log-aus-zahl` | Die Zahl in der Klammer nicht malgenommen | $\frac{1}{2}\left(3\ln x - 1\right) = \frac{3}{2}\ln x - 1$ |
+  | `log-aus-minus` | Minus vor der Klammer nur beim ersten Summanden | $-2\left(\ln x + \ln y\right) = -2\ln x + 2\ln y$ |
+  | `log-sam-vorzeichen` | Beim Zusammenfassen das Minus übersehen | $3\ln x - 2\ln x = 5\ln x$ |
+  | `log-sam-mal` | Die Faktoren malgenommen statt addiert | $3\ln x + 2\ln x = 6\ln x$ |
+  | `log-als-zahl` | Die Zahl selbst in den Logarithmus geschrieben | $2 = \lg 2$ |
+  | `log-als-mal` | Basis mal Zahl statt Basis hoch Zahl | $2 = \lg 20$ |
+  | `log-hin-faktor` | Den Faktor in den Logarithmus malgenommen | $2\ln x = \ln(2x)$ |
+  | `log-hin-hoch` | Den Faktor als Hochzahl auf den Logarithmus gesetzt | $3\ln x = \left(\ln x\right)^{3}$ |
+  | `log-hin-wurzel` | Bruch als Hochzahl: Zähler und Nenner vertauscht | $\frac{1}{2}\ln x = \ln x^{2}$ |
+  | `log-hin-hochzahl` | Den Zähler des Bruchs vergessen | $\frac{2}{3}\ln x = \ln\sqrt[3]{x}$ |
+  | `log-zus-summe` | Summe der Logarithmen als Logarithmus der Summe | $\ln x + \ln y = \ln(x + y)$ |
+  | `log-zus-minus` | Den abgezogenen Logarithmus in den Zähler geschrieben | $\ln x - \ln y = \ln(x y)$ |
+  | `log-zus-nenner` | Nach dem Minus alles in den Nenner | $\ln x - \ln y + \ln z = \ln\frac{x}{y z}$ |
+  | `log-zus-bruch` | Differenz der Logarithmen als Bruch der Logarithmen | $\ln x - \ln y = \frac{\ln x}{\ln y}$ |
+  | `log-auf-summe` | Summe in der Hochzahl als Summe von Potenzen | $e^{\ln x + 2} = e^{\ln x} + e^{2}$ |
+  | `log-auf-minus` | Minus in der Hochzahl übersehen | $e^{\ln x - \ln y} = e^{\ln x} \cdot e^{\ln y}$ |
+  | `log-umk-faktor` | Den Faktor vor dem Logarithmus mit malgenommen | $e^{2\ln x} = 2x$ |
+  | `log-umk-wurzel` | Bruch vor dem Logarithmus: Zähler und Nenner vertauscht | $e^{\frac{1}{2}\ln x} = x^{2}$ |
+  | `log-umk-produkt` | Das Produkt in der Hochzahl wie eine Summe aufgeteilt | $e^{2\ln x} = e^{2} \cdot x$ |
+  | `log-umk-potenz` | Potenz als Produkt gerechnet | $10^{2} = 20$ |
+
+- **Tests** `logs/logs.test.ts`: je Stufe 200 Aufgaben gegen eine Gegenprobe mit Zahlen und exakt, auch jeder Zwischenstand; keine falsche
+  Antwort gleichwertig, je Schritt mindestens drei Antworten, jeder falsche Wert nur einmal; Formeln lesbar; Ergebnis im freien Modus
+  richtig; Abwechslung; freier Modus erkennt jede falsche Antwort als genau ihren Fehler und jeden Zwischenstand als „noch nicht
+  fertig“; jedes Katalogbeispiel ist wirklich falsch; jeder Fehler auf genau einer Karte, kommt in Aufgaben vor und lässt sich gezielt
+  üben. Browser-Test `e2e/logs.spec.ts`.
 
 ## Bekannte Risiken
 

@@ -60,6 +60,7 @@ import { LIMIT_CARD_LIST } from './limitCards.ts'
 import { FUNCTION_CARD_LIST } from './functionCards.ts'
 import { POWER_CARD_LIST } from './powerCards.ts'
 import { ROOT_CARD_LIST } from './rootCards.ts'
+import { LOG_CARD_LIST } from './logCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
@@ -69,6 +70,7 @@ import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { PowerFamily } from '../powers/tasks.ts'
 import type { RootFamily } from '../roots/tasks.ts'
+import type { LogFamily } from '../logs/tasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -169,7 +171,11 @@ export type PowerCardExample = { readonly pot: { readonly level: Level; readonly
 // Rechenweg rechnet engine/roots/
 export type RootCardExample = { readonly wg: { readonly level: Level; readonly family: RootFamily; readonly seed: number } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample
+// Beispiel einer Karte zu den Logarithmengesetzen (M13 Schritt 5c-3a): eine Aufgabe des Baukastens, den Rechenweg rechnet
+// engine/logs/
+export type LogCardExample = { readonly logs: { readonly level: Level; readonly family: LogFamily; readonly seed: number } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -181,6 +187,7 @@ export const isPhysExample = (e: CardExample): e is PhysCardExample => 'phys' in
 export const isWkExample = (e: CardExample): e is WkCardExample => 'wk' in e
 export const isPowerExample = (e: CardExample): e is PowerCardExample => 'pot' in e
 export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
+export const isLogExample = (e: CardExample): e is LogCardExample => 'logs' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -527,6 +534,7 @@ export const CARDS: readonly Card[] = [
   ...FRACTION_CARD_LIST,
   ...POWER_CARD_LIST,
   ...ROOT_CARD_LIST,
+  ...LOG_CARD_LIST,
   ...REARRANGE_CARD_LIST,
   ...VECTOR_CARD_LIST,
   ...LINE_CARD_LIST,
@@ -586,7 +594,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 
