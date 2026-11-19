@@ -163,6 +163,38 @@ describe('Bild „Hochzahlen-Leiter“', () => {
     }
   })
 
+  it('Sätze rechnen richtig: jede Gleichung auf allen Seiten gleich, jede genannte Stelle passt zu ihrer Zahl', () => {
+    const value = (latex: string) => numberOf(latex.replace(/\\,/g, ''))
+    for (const { task, fig } of withFigure) {
+      const texts = [
+        ...fig.ladders.flatMap((l) => [l.startText, l.endText].map((text) => ({ text, base: l.base }))),
+        ...(fig.mistake ? [{ text: fig.mistake.text, base: fig.ladders.find((l) => l.key === fig.mistake!.key)!.base }] : []),
+      ]
+      for (const { text, base } of texts) {
+        for (const f of formulas(text)) {
+          const sides = f.split(' = ')
+          if (sides.length < 2) continue
+          const values = sides.map(value)
+          for (const v of values) expect(close(v, values[0], 1e-9), `${task.latex}: ${f}`).toBe(true)
+        }
+        // „$X$ steht an der Stelle $v$“ und „An der Stelle $v$ steht $X$“
+        for (const m of text.matchAll(/\$([^$]+)\$ steht an der Stelle \$([^$]+)\$/g)) {
+          expect(close(numberAt(base, value(m[2])), value(m[1].split(' = ')[0]), 1e-9), `${task.latex}: ${m[0]}`).toBe(true)
+        }
+        for (const m of text.matchAll(/An der Stelle \$([^$]+)\$ steht \$([^$]+)\$/g)) {
+          expect(close(numberAt(base, value(m[1])), value(m[2].split(' = ').at(-1)!), 1e-9), `${task.latex}: ${m[0]}`).toBe(true)
+        }
+      }
+      // jeder Satz zum Umdrehen nennt seinen Pfeil, und Zahlen ohne Logarithmus werden erklärt
+      for (const l of fig.ladders.filter((x) => x.mode === 'chain')) {
+        expect(l.endText).not.toMatch(/^Ein Minus dreht ihn/)
+        if (l.rows.some((r) => r.constant)) expect(l.startText, task.latex).toContain('Eine Zahl ohne Logarithmus ist der Pfeil')
+        const negative = l.rows.find((r) => !r.constant && r.label.startsWith('-'))
+        if (negative) expect(l.endText, task.latex).toContain(`$${negative.label} = `)
+      }
+    }
+  })
+
   it('typischer Fehler: falsche Gleichung wirklich falsch, richtiges und falsches Ende sichtbar verschieden, Zahlen an ihren Stellen', () => {
     const seen = new Set<string>()
     let count = 0

@@ -2560,3 +2560,5 @@ Neue Entscheidungen unten anfügen.
     (bei Nummer 3 wäre die Leiter mit dem Fehler zu lang).
   - **Bewegung aus einer reinen Ablauf-Rechnung** (wie „Kurve aufbauen“) mit `requestAnimationFrame`, nicht mit CSS-Übergängen: Ein umgedrehter
     Pfeil muss durch die Länge 0 laufen, mit Übergängen wäre er nur zur Seite gerutscht.
+  - **Nach der unabhängigen Prüfung** (10 000 Aufgaben, ohne Rechenfehler): Die Sätze zum Umdrehen nennen ihren Pfeil selbst, und der Satz am
+    Anfang erklärt Zahlen ohne Logarithmus ($2 = \log_{6} 36$); ein Test rechnet jetzt jede Gleichung in den Sätzen nach.

@@ -1384,6 +1384,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Seiten sind das richtige und das falsche Ende; jede Art Fehler kommt vor; Lernkarten. `ui/draw/ladderTimeline.test.ts`: Anfang, Ende, jeder
   Zwischenstand auf der Leiter, Zahl an einer Spitze nur dort, wo sie steht. Browser-Tests in `e2e/logs.spec.ts` (geführt aneinandersetzen und
   Fehler zeigen, frei nach „Richtig!“, Lernkarte mit „Bewegung reduzieren“).
+- **Nach der unabhängigen Prüfung** (10 000 Nummern der Stufe 1 mit eigener Rechnung und eigenem Einlesen des LaTeX: jede Pfeilspitze, jede
+  Zahl an den ganzen Stellen, jede Gleichung in den Sätzen, jeder typische Fehler und jeder Zwischenstand des Ablaufs; ohne Rechenfehler). Behoben:
+  „Ein Minus dreht ihn um“ stand nach dem Satz zum Strecken und meinte dann den falschen Pfeil oder stand allein ohne Bezug; jetzt „Ein Minus
+  davor dreht den Pfeil um“ bzw. bei $-2\log_{3} 5$ „Die Zahl davor streckt den Pfeil, das Minus dreht ihn um“. Der Satz am Anfang galt nicht für
+  Zahlen ohne Logarithmus; jetzt mit „Eine Zahl ohne Logarithmus ist der Pfeil bis zu dieser Potenz der Basis: $-2 = \lg\frac{1}{100}$.“ Neuer
+  Test: Jede Gleichung in den Sätzen ist auf allen Seiten gleich, jede genannte Stelle passt zu ihrer Zahl.
 
 ## Bekannte Risiken
 

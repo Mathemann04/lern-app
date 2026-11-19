@@ -334,6 +334,14 @@ function minusMistake(base: LogBase, terms: readonly ChainTerm[], power: boolean
   }
 }
 
+// Satz vor dem Ablauf; eine Zahl ohne Logarithmus ist der Pfeil bis zu ihrer Potenz der Basis: 2 = \log_{6} 36
+function startTextOf(base: LogBase, chain: readonly ChainTerm[], power: boolean): string {
+  const first = `Jeder Pfeil beginnt bei $1$, an der Stelle $0$. Der Pfeil eines Logarithmus${power ? ' in der Hochzahl' : ''} endet bei der Zahl darin, seine Länge ist der Logarithmus.`
+  const constant = chain.find((c) => c.row.constant)
+  if (!constant) return first
+  return `${first} Eine Zahl ohne Logarithmus ist der Pfeil bis zu dieser Potenz der Basis: $${constant.row.label} = ${lLatex(llog(base, anum(constant.number)))}$.`
+}
+
 function chainFigure(task: LogTask): LadderFigure | null {
   const root = task.root
   let base: LogBase
@@ -362,10 +370,14 @@ function chainFigure(task: LogTask): LadderFigure | null {
   const b0 = baseLatexOf(base)
   // Sätze nach dem Ablauf: strecken, umdrehen, aneinandersetzen
   const sentences: string[] = []
+  // (nach der unabhängigen Prüfung: jeder Satz nennt seinen Pfeil selbst, bei −2 auch das Strecken)
   const stretched = chain.find((c) => c.row.stretched && !c.row.constant && ratSign(c.t.c) > 0)
   if (stretched) sentences.push(`Die Zahl davor streckt den Pfeil: $${stretched.row.label} = ${lLatex(llog(base, anum(stretched.number)))}$.`)
   const turned = chain.find((c) => !c.row.constant && ratSign(c.t.c) < 0)
-  if (turned) sentences.push(`Ein Minus dreht ihn um: $${turned.row.label} = ${lLatex(llog(base, anum(turned.number)))}$.`)
+  if (turned) {
+    const what = isOne(ratAbs(turned.t.c)) ? 'Ein Minus davor dreht den Pfeil um' : 'Die Zahl davor streckt den Pfeil, das Minus dreht ihn um'
+    sentences.push(`${what}: $${turned.row.label} = ${lLatex(llog(base, anum(turned.number)))}$.`)
+  }
   const factors = `$${productLatex(chain.map((c) => c.number))} = ${ratLatex(number)}$`
   if (power) {
     sentences.push(`Aneinandergesetzt enden die Pfeile der Hochzahl bei ${factors}. Die Potenz ist die Zahl an dieser Stelle:\n$${task.latex} = ${ratLatex(number)}$`)
@@ -377,7 +389,7 @@ function chainFigure(task: LogTask): LadderFigure | null {
   const ladder = ladderOf(b0, base, rows, useMistake ? extra : [], {
     mode: 'chain',
     total: { to: end, number, tip: ratLatex(number) },
-    startText: `Jeder Pfeil beginnt bei $1$, an der Stelle $0$, und endet bei der Zahl im Logarithmus${power ? ' der Hochzahl' : ''}. Seine Länge ist der Logarithmus.`,
+    startText: startTextOf(base, chain, power),
     endText: sentences.join(' '),
   })
   return { ladders: [ladder], caption: captionOf([base], true), ...(useMistake ? { mistake: useMistake } : {}) }
