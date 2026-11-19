@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-2b fertig** (19.11.2026); als Nächstes 1b-3.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung); als Nächstes 2a-2.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -353,7 +353,25 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Abspielen Stück für Stück, Sehne nach der Antwort). 10 Wissensfragen, 26 Rechenfehler, 19 Denkfehler, vier Lernkarten.
 2. **Bewegungen**
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
-     Vorlesung; Bild „Bewegung abspielen“.
+     Vorlesung; Bild „Bewegung abspielen“. Geteilt (19.11.2026):
+     - **2a-1 (fertig, 19.11.2026):** Tätigkeit „Bewegungen“ (blau, Id `phys-bewegung`) mit dem Baustein „Gleichförmige Bewegung“
+       (Id `gleichfoermig`) und zwei Rechenarten aus 18 Situationen (Lkw, ICE, Radfahrerin, Wanderer, Frachtschiff, Flugzeug, Paket auf
+       dem Förderband, Drohne, Laufkatze, Schnecke, Ameise …) und neun Fahrten mit Kilometerangaben. „Gleichförmig“: Grundlagen Strecke,
+       Zeit oder Geschwindigkeit mit passenden Einheiten (Formel wählen, einsetzen); Vertiefung Formel $s = v \cdot t$ wählen, allgemein
+       umstellen, in SI umrechnen und einsetzen ($\mathrm{km/h}$, $\mathrm{min}$, $\mathrm{km}$, $\mathrm{cm}$); Klausurniveau Kilometer
+       und Uhrzeiten auf einer Achse zu größeren Kilometern: Ortsfunktion $x(t) = x_0 + v\,t$ mit Vorzeichen, Zeitspanne aus Uhrzeiten,
+       Ort zu einer Uhrzeit, Minuten bis zu einem Kilometer oder Geschwindigkeit aus zwei Beobachtungen. „Mittlere Geschwindigkeit“:
+       Grundlagen aus Strecken und Zeiten der Abschnitte; Vertiefung aus Strecken und Geschwindigkeiten, auch mit Pause; Klausurniveau
+       Hin- und Rückweg (Gesamtzeit, Verschiebung, mittlere Geschwindigkeit, mittleres Tempo) oder die nötige Geschwindigkeit auf dem Rest
+       der Strecke für einen vorgegebenen Mittelwert. Alles auch frei. Bild „Bewegung abspielen“ beim Ergebnis: Körper auf der Strecke mit
+       Pfeil für $v$, Anzeige von Zeit (oder Uhrzeit), Ort und Geschwindigkeit, $x$-$t$- und $v$-$t$-Diagramm wachsen beim Abspielen mit,
+       Fläche unter $v(t)$, bei der mittleren Geschwindigkeit die Gerade vom Start zum Ende; „Auf Anfang“, „Zeit verschieben“. 13
+       Wissensfragen, 18 Rechenfehler (dazu zwei aus „Einheiten und Messwerte“), 15 Denkfehler, drei Lernkarten.
+     - **2a-2:** Baustein „Beschleunigen und Bremsen“: die vier Grundformeln, „Gegeben und gesucht“ („aus dem Stand“, „steht“), Formel
+       wählen (die ohne die unbekannte Größe), allgemein umstellen, einsetzen, prüfen (Vorzeichen von $a$, Größenordnung), Faktorfragen
+       (doppelte Geschwindigkeit, vierfacher Bremsweg); Bild mit Pfeil für $a$ und schräger $v$-$t$-Geraden.
+     - **2a-3:** Baustein „Freier Fall und senkrechter Wurf“: Achse nach oben, $a = -g$, Fallzeit und Aufprallgeschwindigkeit, Gipfel,
+       Steig- und Flugzeit, auf Klausurniveau Wurf von einer Höhe mit quadratischer Gleichung und der sinnvollen Lösung; Bild senkrecht.
    - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
 3. **Kräfte**
    - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
@@ -579,6 +597,36 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der
   quadratischen Gleichung behalten; Startwert eines Abschnitts nicht übernommen.
+  Seit Schritt 2a-1 (Katalogbeispiele in `phys/bewegung.test.ts`; dort ergibt außerdem jede falsche Zahl im letzten Schritt genau den
+  Wert ihres Fehlers, nachgerechnet aus dem Aufgabentext):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-bew-kehrwert` | Formel falsch herum umgestellt (Kehrwert) | $s = v \cdot t$: $t = \frac{v}{s}$ |
+  | `phys-bew-mal-statt-geteilt` | Mal und geteilt verwechselt | $s = v \cdot t$: $t = s \cdot v$ |
+  | `phys-bew-formel-beschleunigt` | Formel mit Beschleunigung bei gleichbleibender Geschwindigkeit | $s = \frac{1}{2}\,a\,t^2$ |
+  | `phys-bew-nicht-umgerechnet` | Einheiten vor dem Einsetzen nicht angeglichen | $t = \frac{850\,\mathrm{m}}{72\,\mathrm{km/h}} \approx 11{,}8\,\mathrm{s}$ |
+  | `phys-bew-kmh-mal` | $\mathrm{km/h}$ mal 3,6 statt durch 3,6 | $72\,\mathrm{km/h} = 259\,\mathrm{m/s}$ |
+  | `phys-bew-einheit-ergebnis` | Einheit des Ergebnisses falsch gelesen | $\frac{21\,\mathrm{km}}{84\,\mathrm{km/h}} = 0{,}25\,\mathrm{min}$ |
+  | `phys-bew-vorzeichen` | Vorzeichen der Geschwindigkeit nicht nach der Achse gesetzt | gegen die Achse: $x(t) = 142\,\mathrm{km} + 84\,\mathrm{\tfrac{km}{h}} \cdot t$ |
+  | `phys-bew-startort` | Startort $x_0$ vergessen | $x(t) = -84\,\mathrm{\tfrac{km}{h}} \cdot t$ |
+  | `phys-bew-startzeit` | Startzeit übersehen: Uhrzeit statt Zeitspanne | 10:57 Uhr: $t = 10{,}95\,\mathrm{h}$ |
+  | `phys-bew-ort-statt-verschiebung` | Ort statt Verschiebung | $\Delta x = x_2$ |
+  | `phys-bew-differenz-vertauscht` | Verschiebung als Anfang minus Ende | $\Delta x = x_1 - x_2$ |
+  | `phys-bew-mittel-der-geschwindigkeiten` | Mittelwert der Geschwindigkeiten statt Verschiebung durch Zeit | $60\,\mathrm{km}$ mit $60$, $60\,\mathrm{km}$ mit $120\,\mathrm{km/h}$: $90$ statt $80\,\mathrm{km/h}$ |
+  | `phys-bew-wartezeit` | Pause nicht mitgezählt | $40\,\mathrm{km}$ in $60\,\mathrm{min}$ Fahrt und $10\,\mathrm{min}$ Pause: $40$ statt $34{,}3\,\mathrm{km/h}$ |
+  | `phys-bew-weg-statt-verschiebung` | Weg statt Verschiebung durch die Zeit | hin und zurück: $\bar v = \frac{s_1 + s_2}{\Delta t}$ |
+  | `phys-bew-rueckweg-vergessen` | Umkehrpunkt statt Ende: Rückweg bei der Verschiebung vergessen | $11\,\mathrm{m}$ hin, $11\,\mathrm{m}$ zurück: $\Delta x = 11\,\mathrm{m}$ |
+  | `phys-bew-verschiebung-statt-weg` | Verschiebung statt Weg fürs mittlere Tempo | $12\,\mathrm{km}$ hin und zurück: Tempo $0$ statt $16\,\mathrm{km/h}$ |
+  | `phys-bew-restzeit` | Gesamtzeit statt Restzeit | $120\,\mathrm{km}$ im Mittel mit $100\,\mathrm{km/h}$, $50\,\mathrm{km}$ mit $80$: $v_2 = 58{,}3$ statt $121{,}7\,\mathrm{km/h}$ |
+  | `phys-bew-ganze-strecke` | Ganze Strecke statt Reststrecke | dasselbe: $v_2 = 208{,}7\,\mathrm{km/h}$ |
+
+  Dazu aus „Einheiten und Messwerte“ `phys-zeit-dezimal` ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$, Pausen, Uhrzeiten) und
+  `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$). Denkfehler der Wissensfragen seit 2a-1: gleichförmig mit gleichmäßig
+  beschleunigt verwechselt; mittlere Geschwindigkeit als Mittelwert der Geschwindigkeiten, ohne Pausen, immer zwischen kleinster und
+  größter, als Weg durch Zeit, $0$ als Stillstand gelesen; negative Geschwindigkeit als Bremsen oder als Ort links vom Nullpunkt;
+  Nullpunkt muss am Start liegen; doppelte Geschwindigkeit, doppelte Zeit bzw. ein Viertel der Zeit; Geschwindigkeiten nur an der Zahl
+  verglichen; Uhrzeit für $t$ eingesetzt; Ort für den zurückgelegten Weg gehalten; Masse für Strecke, Zeit und Geschwindigkeit
+  gebraucht.
 - **Diagramme:** Sekante statt Tangente; Ortswert als Geschwindigkeit gelesen; Fläche und Steigung verwechselt; Startwert
   beim Integrieren vergessen; Fläche aus Rechtecken statt Trapezen.
 - **Würfe:** Weite mit der Höhe statt mit der Zeit gerechnet; sin und cos vertauscht; mit $\cos\varphi$ malgenommen statt

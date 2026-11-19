@@ -1,0 +1,25 @@
+import type { MisconceptionName } from '../../quiz/types.ts'
+
+// Typische Denkfehler der Tätigkeit „Bewegungen“ (M10 Schritt 2a): Name und falsche Aussage (für Fehlerstatistik und
+// Lernkarten). Die Erklärungen stehen in bewegungWhy.ts. Vorsilbe „phys-mis-“.
+
+const T = String.raw
+
+export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
+  // Gleichförmige Bewegung (Schritt 2a-1)
+  { id: 'phys-mis-gleichfoermig-beschleunigt', name: 'Gleichförmig mit gleichmäßig beschleunigt verwechselt', wrongText: 'Gleichförmig heißt: Die Geschwindigkeit nimmt gleichmäßig zu.' },
+  { id: 'phys-mis-mittel-arithmetisch', name: 'Mittlere Geschwindigkeit als Mittelwert der Geschwindigkeiten', wrongText: 'Die mittlere Geschwindigkeit ist immer der Mittelwert der Geschwindigkeiten.' },
+  { id: 'phys-mis-pause-zaehlt-nicht', name: 'Pausen bei der mittleren Geschwindigkeit nicht mitgezählt', wrongText: 'Pausen zählen bei der mittleren Geschwindigkeit nicht mit.' },
+  { id: 'phys-mis-mittel-zwischen', name: 'Mittlere Geschwindigkeit immer zwischen kleinster und größter', wrongText: 'Die mittlere Geschwindigkeit liegt immer zwischen der kleinsten und der größten Geschwindigkeit.' },
+  { id: 'phys-mis-mittel-weg', name: 'Mittlere Geschwindigkeit als Weg durch Zeit', wrongText: 'Die mittlere Geschwindigkeit ist immer der Weg durch die Zeit, auch bei Hin- und Rückweg.' },
+  { id: 'phys-mis-mittel-null-stand', name: 'Mittlere Geschwindigkeit $0$ als Stillstand gelesen', wrongText: 'Ist die mittlere Geschwindigkeit $0$, hat sich der Körper die ganze Zeit nicht bewegt.' },
+  { id: 'phys-mis-negativ-langsamer', name: 'Negative Geschwindigkeit als Bremsen gelesen', wrongText: 'Eine negative Geschwindigkeit heißt, dass der Körper langsamer wird.' },
+  { id: 'phys-mis-v-negativ-ort', name: 'Negative Geschwindigkeit als Ort links vom Nullpunkt', wrongText: 'Eine negative Geschwindigkeit heißt, dass der Körper links vom Nullpunkt ist.' },
+  { id: 'phys-mis-ursprung-start', name: 'Nullpunkt der Achse muss am Start liegen', wrongText: 'Der Nullpunkt der Achse muss dort liegen, wo der Körper startet.' },
+  { id: 'phys-mis-proportional-falsch', name: 'Bei doppelter Geschwindigkeit doppelte Zeit', wrongText: 'Bei doppelter Geschwindigkeit braucht man für dieselbe Strecke doppelt so lange.' },
+  { id: 'phys-mis-quadratisch', name: 'Bei gleichförmiger Bewegung quadratisch gerechnet', wrongText: 'Bei doppelter Geschwindigkeit braucht man für dieselbe Strecke nur ein Viertel der Zeit.' },
+  { id: 'phys-mis-geschw-zahl', name: 'Geschwindigkeiten nur an der Zahl verglichen', wrongText: 'Von zwei Geschwindigkeiten ist die mit der größeren Zahl die größere, egal in welcher Einheit.' },
+  { id: 'phys-mis-uhrzeit-einsetzen', name: T`Uhrzeit für $t$ eingesetzt`, wrongText: T`In $x(t) = x_0 + v\,t$ setzt man für $t$ die Uhrzeit ein.` },
+  { id: 'phys-mis-ort-weg', name: 'Ort für den zurückgelegten Weg gehalten', wrongText: T`Der Ort $x$ gibt immer an, wie weit der Körper schon gefahren ist.` },
+  { id: 'phys-mis-masse-noetig', name: 'Masse für Strecke, Zeit und Geschwindigkeit gebraucht', wrongText: 'Wie lange ein Körper für eine Strecke braucht, hängt bei gleicher Geschwindigkeit von seiner Masse ab.' },
+]
