@@ -185,11 +185,12 @@ const solveInverse = (w: Sym, x: Vals) => (w === 's' ? x.t / x.v : w === 't' ? x
 const solveSwapped = (w: Sym, x: Vals) => (w === 's' ? x.v / x.t : w === 't' ? x.s * x.v : x.s * x.t)
 
 const SYM_NAME: Readonly<Record<Sym, string>> = { s: 'die Strecke', t: 'die Zeit', v: 'die Geschwindigkeit' }
+const SYM_DATIVE: Readonly<Record<Sym, string>> = { s: 'der Strecke', t: 'der Zeit', v: 'der Geschwindigkeit' }
 
 const GLEICH_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   1: ['phys-bew-formel-beschleunigt', 'phys-bew-mal-statt-geteilt', 'phys-bew-kehrwert', 'phys-bew-einheit-ergebnis'],
-  2: ['phys-bew-formel-beschleunigt', 'phys-bew-mal-statt-geteilt', 'phys-bew-kehrwert', 'phys-bew-nicht-umgerechnet', 'phys-bew-kmh-mal', 'phys-zeit-dezimal', 'phys-vorsatz-falsch'],
-  3: ['phys-bew-vorzeichen', 'phys-bew-startort', 'phys-zeit-dezimal', 'phys-bew-startzeit', 'phys-bew-kehrwert', 'phys-bew-differenz-vertauscht', 'phys-bew-ort-statt-verschiebung'],
+  2: ['phys-bew-formel-beschleunigt', 'phys-bew-mal-statt-geteilt', 'phys-bew-kehrwert', 'phys-bew-nicht-umgerechnet', 'phys-bew-kmh-mal', 'phys-zeit-dezimal', 'phys-vorsatz-falsch', 'phys-bew-einheit-ergebnis'],
+  3: ['phys-bew-vorzeichen', 'phys-bew-startort', 'phys-zeit-dezimal', 'phys-bew-startzeit', 'phys-bew-kehrwert', 'phys-bew-differenz-vertauscht', 'phys-bew-ort-statt-verschiebung', 'phys-bew-einheit-ergebnis'],
   4: [],
   5: [],
 }
@@ -219,7 +220,7 @@ const formulaStepL1 = (rng: Rng, w: Sym, focus: string | undefined): GuidedStep 
     ),
     hint: T`Gleichförmig heißt: Die Geschwindigkeit bleibt gleich, es gibt keine Beschleunigung. Prüfe bei jeder Formel die Einheit: Kommt ${SYM_NAME[w]} heraus?`,
     explanation: {
-      detailed: T`Bei gleichbleibender Geschwindigkeit gilt $s = v \cdot t$: In jeder Sekunde kommt der Körper gleich weit. Nach ${SYM_NAME[w]} aufgelöst: $${f.right}$. Die Einheit passt: ${w === 's' ? T`$\mathrm{\frac{m}{s}} \cdot \mathrm{s} = \mathrm{m}$` : w === 't' ? T`$\frac{\mathrm{m}}{\mathrm{m/s}} = \mathrm{s}$` : T`$\frac{\mathrm{m}}{\mathrm{s}}$`}.`,
+      detailed: T`Bei gleichbleibender Geschwindigkeit gilt $s = v \cdot t$: In jeder Sekunde kommt der Körper gleich weit. Nach ${SYM_DATIVE[w]} aufgelöst: $${f.right}$. Die Einheit passt: ${w === 's' ? T`$\mathrm{\frac{m}{s}} \cdot \mathrm{s} = \mathrm{m}$` : w === 't' ? T`$\frac{\mathrm{m}}{\mathrm{m/s}} = \mathrm{s}$` : T`$\frac{\mathrm{m}}{\mathrm{s}}$`}.`,
       short: `$${f.right}$`,
     },
     established: f.right,
@@ -372,8 +373,9 @@ const siLatex = (g: Given, siUnit: string) => (g.convert === '' ? givenLatex(g.v
 // Vertiefung: Formel wählen, umstellen, in SI einsetzen
 function plainDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: string): PhysCalc | null {
   const [moverId, wantedSub] = (sub ?? '').split(':')
-  const m = pickMover(rng, 2, moverId || undefined, (x) => focus !== 'phys-bew-kmh-mal' || x.kind === 'kmh')
-  const forcedWanted: Sym | undefined = focus === 'phys-zeit-dezimal' ? rng.pick(['s', 'v'] as const) : focus === 'phys-vorsatz-falsch' || focus === 'phys-bew-kehrwert' ? rng.pick(['t', 'v'] as const) : undefined
+  const m = pickMover(rng, 2, moverId || undefined, (x) => (focus !== 'phys-bew-kmh-mal' && focus !== 'phys-bew-einheit-ergebnis') || x.kind === 'kmh')
+  const forcedWanted: Sym | undefined =
+    focus === 'phys-zeit-dezimal' ? rng.pick(['s', 'v'] as const) : focus === 'phys-bew-einheit-ergebnis' ? 't' : focus === 'phys-vorsatz-falsch' || focus === 'phys-bew-kehrwert' ? rng.pick(['t', 'v'] as const) : undefined
   const w: Sym = (['s', 't', 'v'] as const).find((x) => x === wantedSub) ?? forcedWanted ?? rng.pick(['s', 't', 'v'] as const)
   const fast = m.kind === 'kmh' ? m.speeds[0] >= 10 : m.speeds[0] >= 2
   const vTrue = rng.pick(m.speeds)
@@ -414,7 +416,9 @@ function plainDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: st
   const wrong: Wrong[] = []
   // nicht umgerechnet: die Zahlen, wie sie dastehen
   const rawResult = solveRight(w, raw)
-  wrong.push({ rule: 'phys-bew-nicht-umgerechnet', value: rawResult, content: line(rawTex, rawResult) })
+  // Kilometer mit Kilometern pro Stunde passen zueinander: Das Ergebnis stimmt dann in Stunden, falsch ist nur die Einheit
+  const consistent = w === 't' && gs?.unit === 'km' && gv?.unit === 'km/h'
+  wrong.push({ rule: consistent ? 'phys-bew-einheit-ergebnis' : 'phys-bew-nicht-umgerechnet', value: rawResult, content: line(rawTex, rawResult) })
   for (const [sym, g] of [['s', gs], ['t', gt], ['v', gv]] as const) {
     if (!g) continue
     for (const slip of g.slips) {
@@ -506,7 +510,7 @@ function plainDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: st
 type Variant = 'ort' | 'zeit' | 'geschwindigkeit'
 
 // Zeitspannen in Minuten: Vielfache von 3 min (genau in Hundertsteln einer Stunde), in Stunden gelesen nie wie im Zehnersystem
-const SPANS = [12, 15, 18, 21, 24, 27, 33, 36, 39, 42, 45, 48, 51, 54, 57, 66, 72, 78, 84, 96, 102, 108]
+const SPANS = [12, 15, 18, 21, 24, 27, 33, 36, 39, 42, 45, 48, 51, 54, 57, 72, 78, 84, 96, 102, 108]
 
 // „45 min“, „1 h 12 min“ als LaTeX
 const spanLatex = (minutes: number) => (minutes < 60 ? T`${minutes}\,\mathrm{min}` : T`${Math.floor(minutes / 60)}\,\mathrm{h}\;${minutes % 60}\,\mathrm{min}`)
@@ -539,7 +543,7 @@ function routeTask(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: stri
   const [routeId, variantSub] = (sub ?? '').split(':')
   const r = ROUTES.find((x) => x.id === routeId) ?? rng.pick(ROUTES)
   const forced: Variant | undefined =
-    focus === 'phys-bew-startzeit' ? rng.pick(['ort', 'geschwindigkeit'] as const) : focus === 'phys-bew-kehrwert' ? 'zeit' : focus === 'phys-bew-differenz-vertauscht' || focus === 'phys-bew-ort-statt-verschiebung' ? 'geschwindigkeit' : undefined
+    focus === 'phys-bew-startzeit' ? rng.pick(['ort', 'geschwindigkeit'] as const) : focus === 'phys-bew-kehrwert' || focus === 'phys-bew-einheit-ergebnis' ? 'zeit' : focus === 'phys-bew-differenz-vertauscht' || focus === 'phys-bew-ort-statt-verschiebung' ? 'geschwindigkeit' : undefined
   const variant: Variant = (['ort', 'zeit', 'geschwindigkeit'] as const).find((x) => x === variantSub) ?? forced ?? rng.pick(['ort', 'zeit', 'geschwindigkeit'] as const)
   const speed = rng.pick(r.speeds)
   const minutes = rng.pick(SPANS)
@@ -671,10 +675,10 @@ function routeTask(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: stri
     u = 'min'
     answer = 't'
     const showMin = (y: number) => T`t = ${qtyLatex(y, 'min')}`
+    // Fehler beim Umrechnen: im Zehnersystem gelesen oder die Zahl der Stunden als Minuten übernommen
     const minWrong: Wrong[] = [
       { rule: 'phys-zeit-dezimal', value: h * 100 },
-      { rule: 'phys-bew-kehrwert', value: (v / (x1 - x0)) * 60 },
-      { rule: 'phys-bew-startort', value: Math.abs(x1 / v) * 60 },
+      { rule: 'phys-bew-einheit-ergebnis', value: h },
     ]
     const { choices, kept } = valueChoices(rng, result, minWrong, showMin, focus)
     if (choices.length < 3) return null
@@ -796,7 +800,7 @@ const MITTEL_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
     'phys-zeit-dezimal',
     'phys-bew-weg-statt-verschiebung',
     'phys-bew-differenz-vertauscht',
-    'phys-bew-ort-statt-verschiebung',
+    'phys-bew-rueckweg-vergessen',
     'phys-bew-mittel-der-geschwindigkeiten',
     'phys-bew-verschiebung-statt-weg',
     'phys-bew-mal-statt-geteilt',
@@ -916,7 +920,7 @@ function meanBasic(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: stri
     task: {
       ref,
       instruction: 'Mittlere Geschwindigkeit',
-      note: `${m.who} ${m.verb} ${m.where} ${sequence(parts)}, jeweils gleichmäßig. Wie groß ist die mittlere Geschwindigkeit vom Start bis zum Ende?`,
+      note: `${m.who} ${m.verb} ${m.where} ${sequence(parts)}, jeweils gleichmäßig und in dieselbe Richtung. Wie groß ist die mittlere Geschwindigkeit vom Start bis zum Ende?`,
       steps,
       cards: [BEWEGUNG_CARDS.mittel],
       answerLabel: T`\bar v`,
@@ -1013,6 +1017,8 @@ function meanDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: str
       [
         { rule: 'phys-bew-wartezeit', value: drive },
         ...(p?.slip != null ? [{ rule: 'phys-zeit-dezimal', value: drive + p.slip }] : []),
+        // Zeiten der Abschnitte mit mal statt geteilt (Folgefehler aus dem Schritt davor)
+        { rule: 'phys-bew-mal-statt-geteilt', value: sections.reduce((a, x) => a + x.s * x.v, 0) + pauseT },
       ],
       showT,
       focus,
@@ -1050,7 +1056,7 @@ function meanDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: str
     choices,
     hint: T`$\bar v = \frac{\Delta x}{\Delta t}$: alle Strecken zusammen durch die ganze Zeit.`,
     explanation: {
-      detailed: T`$\bar v = \frac{\Delta x}{\Delta t} = \frac{${givenLatex(S, units.s)}}{${qtyLatex(total, tu)}} = ${qtyLatex(mean, u)}$. Der Mittelwert der Geschwindigkeiten (${qtyInline(plainMean, u)}) passt nicht: Langsame Abschnitte dauern länger und zählen mehr${pause > 0 ? ', und die Pause zählt mit' : ''}.`,
+      detailed: T`$\bar v = \frac{\Delta x}{\Delta t} = \frac{${givenLatex(S, units.s)}}{${qtyLatex(total, tu)}} = ${qtyLatex(mean, u)}$. Der Mittelwert der Geschwindigkeiten (${qtyInline(plainMean, u)}) passt nicht: Jeder Abschnitt zählt so viel, wie er dauert${pause > 0 ? ', und die Pause zählt mit' : ''}.`,
       short: `$${show(mean)}$`,
     },
     established: show(mean),
@@ -1143,7 +1149,7 @@ function meanBack(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: strin
   const dxWrong: Wrong[] = [
     { rule: 'phys-bew-weg-statt-verschiebung', value: path },
     { rule: 'phys-bew-differenz-vertauscht', value: -dx },
-    { rule: 'phys-bew-ort-statt-verschiebung', value: s1 },
+    { rule: 'phys-bew-rueckweg-vergessen', value: s1 },
   ]
   const dxChoices = valueChoices(rng, dx, dxWrong, showX, focus, { scale: path })
   if (dxChoices.choices.length < 3) return null
@@ -1257,7 +1263,9 @@ function meanRest(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: strin
   const s2 = S - s1
   const v2 = s2 / t2
   // erreichbar: höchstens doppelt so schnell wie der Mittelwert
-  if (v2 > 2 * vBar || v2 <= vBar) return null
+  if (v2 > 1.12 * Math.max(...m.speeds) || v2 <= vBar) return null
+  // gleich lange Teile: Dann stimmte der Mittelwert der Geschwindigkeiten zufällig (kein Lerneffekt)
+  if (Math.abs((2 * vBar - v1) / v2 - 1) < 0.08) return null
   const steps: GuidedStep[] = []
   const showT = (y: number) => T`t_\mathrm{ges} = ${qtyLatex(y, tu)}`
   const totalChoices = valueChoices(
@@ -1324,7 +1332,7 @@ function meanRest(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: strin
     choices,
     hint: T`Reststrecke durch Restzeit: $v_2 = \frac{s - s_1}{t_2}$.`,
     explanation: {
-      detailed: T`Reststrecke $s_2 = ${givenLatex(S, units.s)} - ${givenLatex(s1, units.s)} = ${givenLatex(s2, units.s)}$, also $v_2 = \frac{${givenLatex(s2, units.s)}}{${qtyLatex(t2, tu)}} = ${qtyLatex(v2, u)}$. Probe: $\frac{${givenLatex(S, units.s)}}{${qtyLatex(total, tu)}} = ${givenLatex(vBar, u)}$. Mit dem Mittelwert der Geschwindigkeiten ($${qtyLatex(2 * vBar - v1, u)}$) käme ${m.the} zu spät an.`,
+      detailed: T`Reststrecke $s_2 = ${givenLatex(S, units.s)} - ${givenLatex(s1, units.s)} = ${givenLatex(s2, units.s)}$, also $v_2 = \frac{${givenLatex(s2, units.s)}}{${qtyLatex(t2, tu)}} = ${qtyLatex(v2, u)}$. Probe: $\frac{${givenLatex(S, units.s)}}{${qtyLatex(total, tu)}} = ${givenLatex(vBar, u)}$. Der Mittelwert der Geschwindigkeiten ($${qtyLatex(2 * vBar - v1, u)}$) passt nicht: Die beiden Teile dauern verschieden lange.`,
       short: `$${showV(v2)}$`,
     },
     established: showV(v2),
@@ -1354,9 +1362,9 @@ function meanRest(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: strin
 
 const MEAN_FOCUS_VARIANT: Readonly<Record<string, 'rueckweg' | 'rest'>> = {
   'phys-bew-weg-statt-verschiebung': 'rueckweg',
+  'phys-bew-rueckweg-vergessen': 'rueckweg',
   'phys-bew-verschiebung-statt-weg': 'rueckweg',
   'phys-bew-differenz-vertauscht': 'rueckweg',
-  'phys-bew-ort-statt-verschiebung': 'rueckweg',
   'phys-bew-restzeit': 'rest',
   'phys-bew-ganze-strecke': 'rest',
 }
@@ -1398,4 +1406,4 @@ export const GLEICHFOERMIG_GENERATORS: readonly PhysGenerator[] = [
   },
 ]
 
-export { GLEICH_LEVEL_RULES, MITTEL_LEVEL_RULES }
+export { GLEICH_LEVEL_RULES, MITTEL_LEVEL_RULES, decimalSlip, givenOf, solveInverse, solveRight, solveSwapped }

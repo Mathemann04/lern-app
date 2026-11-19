@@ -575,6 +575,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-bew-wartezeit',
       'phys-bew-weg-statt-verschiebung',
       'phys-bew-verschiebung-statt-weg',
+      'phys-bew-rueckweg-vergessen',
       'phys-bew-restzeit',
       'phys-bew-ganze-strecke',
       'phys-mis-mittel-arithmetisch',

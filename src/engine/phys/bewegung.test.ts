@@ -17,7 +17,7 @@ import type { Level } from '../tasks/taskNumber.ts'
 import { PHYS_CALCS, physCardExample, physCourseEngine, physGenerators, physTopic } from './engine.ts'
 import { PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
-import { GLEICH_LEVEL_RULES, MITTEL_LEVEL_RULES } from './generators/gleichfoermig.ts'
+import { GLEICH_LEVEL_RULES, MITTEL_LEVEL_RULES, decimalSlip, givenOf, solveInverse, solveRight, solveSwapped } from './generators/gleichfoermig.ts'
 import { displacementOf, endOf, pathOf, positionAt, startOf } from './motion.ts'
 
 // M10 Schritt 2a-1: Tätigkeit „Bewegungen“, Baustein „Gleichförmige Bewegung“ mit den Rechenarten „gleichfoermig“ und
@@ -72,7 +72,14 @@ function calcs(level: Level, count: number, focus?: string): Calc[] {
 }
 
 // Gegenrechnung in SI: das Ergebnis und die Werte der typischen Fehler im letzten Schritt (soweit hier nachgerechnet)
-type Check = { readonly result: number; readonly wrong: Readonly<Record<string, number>>; readonly also?: { readonly mean?: number; readonly tempo?: number; readonly x0?: number; readonly x1?: number; readonly duration?: number } }
+type StepCheck = { readonly correct: number; readonly wrong: Readonly<Record<string, number>>; readonly scale?: number }
+type Check = {
+  readonly result: number
+  readonly wrong: Readonly<Record<string, number>>
+  readonly also?: { readonly mean?: number; readonly tempo?: number; readonly x0?: number; readonly x1?: number; readonly duration?: number }
+  // frühere Schritte mit Zahlen (Schritt-Id): richtiger Wert und Werte der Fehler, in den Einheiten der Aufgabe
+  readonly steps?: Readonly<Record<string, StepCheck>>
+}
 
 function recompute(calc: Calc): Check {
   const t = calc.task
@@ -88,7 +95,9 @@ function recompute(calc: Calc): Check {
     const val = (q: Q | undefined) => (q ? (level === 1 ? q.value : q.si) : 0)
     const raw = (q: Q | undefined) => q?.value ?? 0
     if (note.includes('Wie lange braucht')) {
-      const wrong: Record<string, number> = level === 1 ? { 'phys-bew-kehrwert': raw(speed) / raw(len), 'phys-bew-mal-statt-geteilt': raw(len) * raw(speed) } : { 'phys-bew-nicht-umgerechnet': raw(len) / raw(speed), 'phys-bew-kehrwert': val(speed) / val(len) }
+      // Kilometer mit km/h passen zueinander: unumgerechnet stimmt die Zahl in Stunden, falsch ist nur die Einheit
+      const unconverted = len.unit === 'km' && speed.unit === 'km/h' ? 'phys-bew-einheit-ergebnis' : 'phys-bew-nicht-umgerechnet'
+      const wrong: Record<string, number> = level === 1 ? { 'phys-bew-kehrwert': raw(speed) / raw(len), 'phys-bew-mal-statt-geteilt': raw(len) * raw(speed) } : { [unconverted]: raw(len) / raw(speed), 'phys-bew-kehrwert': val(speed) / val(len) }
       if (level === 2 && speed.unit === 'km/h') wrong['phys-bew-kmh-mal'] = len.si / (speed.value * 3.6)
       if (level === 2 && len.unit === 'km') wrong['phys-vorsatz-falsch'] = (len.value * 100) / speed.si
       if (level === 2 && len.unit === 'cm') wrong['phys-vorsatz-falsch'] = len.value / 10 / speed.si
@@ -139,7 +148,12 @@ function recompute(calc: Calc): Check {
     // zeit: Minuten bis zum zweiten Kilometer
     const h = (km[1] - km[0]) / v
     expect(h, `${calc.form}: Zeit nach dem Start`).toBeGreaterThan(0)
-    return { result: h * 60, wrong: { 'phys-zeit-dezimal': h * 100, 'phys-bew-kehrwert': (v / (km[1] - km[0])) * 60, 'phys-bew-startort': Math.abs(km[1] / v) * 60 }, also: { x0: km[0], x1: km[1], duration: h * 60 } }
+    return {
+      result: h * 60,
+      wrong: { 'phys-zeit-dezimal': h * 100, 'phys-bew-einheit-ergebnis': h },
+      also: { x0: km[0], x1: km[1], duration: h * 60 },
+      steps: { umstellen: { correct: h, wrong: { 'phys-bew-vorzeichen': -h, 'phys-bew-startort': km[1] / v, 'phys-bew-kehrwert': v / (km[1] - km[0]) } } },
+    }
   }
   // mittlere Geschwindigkeit: in den Einheiten der Aufgabe (km/h bzw. m/s), Pausen in Minuten oder Sekunden
   const lens = ofKind(qs, 'len')
@@ -168,7 +182,14 @@ function recompute(calc: Calc): Check {
     const t2 = total - s1 / v1 - pause
     const wrong: Record<string, number> = { 'phys-bew-mittel-der-geschwindigkeiten': 2 * vB - v1, 'phys-bew-restzeit': (S - s1) / total, 'phys-bew-ganze-strecke': S / t2 }
     if (pause > 0) wrong['phys-bew-wartezeit'] = (S - s1) / (total - s1 / v1)
-    return { result: (S - s1) / t2, wrong }
+    const rest: Record<string, number> = { 'phys-bew-restzeit': total, 'phys-bew-kehrwert': total - v1 / s1 - pause }
+    if (pause > 0) rest['phys-bew-wartezeit'] = total - s1 / v1
+    if (pauseSlip !== null) rest['phys-zeit-dezimal'] = total - s1 / v1 - pauseSlip
+    return {
+      result: (S - s1) / t2,
+      wrong,
+      steps: { gesamtzeit: { correct: total, wrong: { 'phys-bew-mal-statt-geteilt': S * vB, 'phys-bew-kehrwert': vB / S } }, restzeit: { correct: t2, wrong: rest } },
+    }
   }
   if (note.includes('zurück')) {
     const [s1, s2] = lens.map(inX)
@@ -178,7 +199,22 @@ function recompute(calc: Calc): Check {
     const wrong: Record<string, number> = { 'phys-bew-verschiebung-statt-weg': Math.abs(s1 - s2) / total, 'phys-bew-mittel-der-geschwindigkeiten': (v1 + v2) / 2 }
     if (pause > 0) wrong['phys-bew-wartezeit'] = (s1 + s2) / drive
     if (pauseSlip !== null) wrong['phys-zeit-dezimal'] = (s1 + s2) / (drive + pauseSlip)
-    return { result: (s1 + s2) / total, wrong, also: { mean: (s1 - s2) / total, tempo: (s1 + s2) / total } }
+    const dx = s1 - s2
+    const totalWrong: Record<string, number> = pause > 0 ? { 'phys-bew-wartezeit': drive, 'phys-bew-mal-statt-geteilt': s1 * v1 + s2 * v2 + pause } : { 'phys-bew-mal-statt-geteilt': s1 * v1 + s2 * v2, 'phys-bew-kehrwert': v1 / s1 + v2 / s2 }
+    if (pauseSlip !== null) totalWrong['phys-zeit-dezimal'] = drive + pauseSlip
+    const vWrong: Record<string, number> = { 'phys-bew-weg-statt-verschiebung': (s1 + s2) / total, 'phys-bew-mittel-der-geschwindigkeiten': (v1 + v2) / 2 }
+    if (dx !== 0) vWrong['phys-bew-differenz-vertauscht'] = -dx / total
+    if (dx !== 0 && pause > 0) vWrong['phys-bew-wartezeit'] = dx / drive
+    return {
+      result: (s1 + s2) / total,
+      wrong,
+      also: { mean: dx / total, tempo: (s1 + s2) / total },
+      steps: {
+        gesamtzeit: { correct: total, wrong: totalWrong },
+        verschiebung: { correct: dx, wrong: { 'phys-bew-weg-statt-verschiebung': s1 + s2, 'phys-bew-differenz-vertauscht': -dx, 'phys-bew-rueckweg-vergessen': s1 }, scale: s1 + s2 },
+        geschwindigkeit: { correct: dx / total, wrong: vWrong, scale: (s1 + s2) / total },
+      },
+    }
   }
   const s = lens.map(inX)
   const S = s.reduce((a, b) => a + b, 0)
@@ -190,7 +226,9 @@ function recompute(calc: Calc): Check {
   }
   if (pause > 0) wrong['phys-bew-wartezeit'] = S / drive
   if (pauseSlip !== null) wrong['phys-zeit-dezimal'] = S / (drive + pauseSlip)
-  return { result: S / (drive + pause), wrong, also: { mean: S / (drive + pause) } }
+  const totalWrong: Record<string, number> = { 'phys-bew-wartezeit': drive, 'phys-bew-mal-statt-geteilt': s.reduce((a, x, i) => a + x * vs[i], 0) + pause }
+  if (pauseSlip !== null) totalWrong['phys-zeit-dezimal'] = drive + pauseSlip
+  return { result: S / (drive + pause), wrong, also: { mean: S / (drive + pause) }, steps: pause > 0 ? { gesamtzeit: { correct: drive + pause, wrong: totalWrong } } : {} }
 }
 
 // Wert der Antwort zum Eintippen in der Einheit, in der die Gegenrechnung rechnet
@@ -219,6 +257,33 @@ describe('Bewegungen: Gegenrechnung', () => {
       }
     }
     expect(checkedWrong).toBeGreaterThan(300)
+  })
+
+  it.each(LEVELS)('Stufe %i: frühere Schritte mit Zahlen (Gesamtzeit, Restzeit, Verschiebung, Geschwindigkeit): richtige Antwort und Fehlerwerte nachgerechnet', (level) => {
+    // Zahl einer Antwort wie „$\\Delta t = 3{,}17\\,\\mathrm{h}$“ (angezeigt mit drei gültigen Ziffern)
+    const valueOf = (content: string) => {
+      const m = /= (-?[\d{},]+)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{[^}]*\}\$$/.exec(content)
+      return m ? num(m[1]) * 10 ** Number(m[2] ?? 0) : null
+    }
+    let checked = 0
+    for (const calc of calcs(level, 300)) {
+      const check = recompute(calc)
+      for (const step of calc.task.steps) {
+        const expected = check.steps?.[step.id]
+        if (!expected) continue
+        const scale = expected.scale ?? Math.abs(expected.correct)
+        const close = (a: number, b: number) => Math.abs(a - b) <= 0.006 * Math.max(Math.abs(b), scale)
+        for (const c of step.choices) {
+          const value = valueOf(c.content)
+          expect(value, `${calc.form} ${step.id}: ${c.content}`).not.toBeNull()
+          const target = c.correct ? expected.correct : expected.wrong[c.errorRuleId!]
+          expect(target, `${calc.form} ${step.id}: kein Wert für ${c.errorRuleId}`).toBeDefined()
+          expect(close(value!, target!), `${calc.form} ${step.id} ${c.errorRuleId ?? 'richtig'}: ${value} statt ${target}`).toBe(true)
+          checked++
+        }
+      }
+    }
+    if (level > 1) expect(checked).toBeGreaterThan(150)
   })
 
   it('Klausurniveau, Hin und zurück: die mittlere Geschwindigkeit im Ergebnis gleich der Gegenrechnung', () => {
@@ -352,43 +417,45 @@ describe('Bewegungen: Schritte und Fehler', () => {
 
 // Katalogbeispiele (docs/PLAN-M10.md, „Katalog der typischen Fehler“): Jeder Fehler ergibt genau diesen Wert
 describe('Bewegungen: Katalogbeispiele', () => {
-  it('Kehrwert, mal statt geteilt und Einheit des Ergebnisses: 21 km mit 84 km/h', () => {
-    expect(84 / 21).toBe(4)
-    expect(21 * 84).toBe(1764)
-    expect(21 / 84).toBe(0.25)
+  const none = { s: 0, t: 0, v: 0 }
+  it('Kehrwert und mal statt geteilt: 21 km mit 84 km/h', () => {
+    expect(solveRight('t', { ...none, s: 21, v: 84 })).toBe(0.25)
+    expect(solveInverse('t', { ...none, s: 21, v: 84 })).toBe(4)
+    expect(solveSwapped('t', { ...none, s: 21, v: 84 })).toBe(1764)
   })
   it('nicht umgerechnet: 850 m durch 72 km/h ergibt 11,8 statt 42,5 s; km/h mal 3,6: 72 km/h als 259 m/s', () => {
-    expect(Math.round((850 / 72) * 10) / 10).toBe(11.8)
-    expect(Math.round(850 / (72 / 3.6) * 10) / 10).toBe(42.5)
-    expect(Math.round(72 * 3.6)).toBe(259)
+    const s850 = givenOf(850, 'm')
+    const v72 = givenOf(72, 'km/h')
+    expect(Math.round(solveRight('t', { ...none, s: s850.value, v: v72.value }) * 10) / 10).toBe(11.8)
+    expect(Math.round(solveRight('t', { ...none, s: s850.si, v: v72.si }) * 10) / 10).toBe(42.5)
+    expect(v72.slips).toEqual([{ rule: 'phys-bew-kmh-mal', si: 72 * 3.6 }])
+    expect(Math.round(v72.slips[0].si)).toBe(259)
   })
-  it('Vorzeichen, Startort, Startzeit, Zeit wie im Zehnersystem: Lkw um 10:12 Uhr bei Kilometer 142 mit 84 km/h zu kleineren Kilometern', () => {
-    // in Aufgaben gerechnet: dieselbe Lage über die Rechenart, gezogen mit den Angaben des Katalogs
+  it('Zeit wie im Zehnersystem und Vorsatz: 45 min als 0,45 h, 2,5 min als 250 s, 1,2 km als 120 m', () => {
+    expect(decimalSlip(45)).toBe(0.45)
+    expect(decimalSlip(72)).toBe(1.12)
+    expect(givenOf(2.5, 'min').slips).toEqual([{ rule: 'phys-zeit-dezimal', si: 250 }])
+    expect(givenOf(1.2, 'km').slips).toEqual([{ rule: 'phys-vorsatz-falsch', si: 120 }])
+  })
+  it('Vorzeichen, Startort, Startzeit: Lkw um 10:12 Uhr bei Kilometer 142 mit 84 km/h zu kleineren Kilometern, gefragt für 10:57 Uhr', () => {
     const h = 45 / 60
     expect(142 - 84 * h).toBe(79)
     expect(142 + 84 * h).toBe(205)
     expect(-84 * h).toBe(-63)
     expect(10 + 57 / 60).toBeCloseTo(10.95, 9)
-    expect(142 - 84 * 0.45).toBeCloseTo(104.2, 9)
+    expect(142 - 84 * decimalSlip(45)).toBeCloseTo(104.2, 9)
   })
-  it('Mittelwert der Geschwindigkeiten: 60 km mit 60 km/h und 60 km mit 120 km/h ergibt 90 statt 80 km/h', () => {
+  it('Mittelwert der Geschwindigkeiten, Pause, Weg und Verschiebung, Rest der Strecke (Zahlen des Katalogs)', () => {
     expect((60 + 120) / 2).toBe(90)
     expect(120 / (60 / 60 + 60 / 120)).toBe(80)
-  })
-  it('Pause vergessen, Weg statt Verschiebung, Verschiebung statt Weg, Restzeit, ganze Strecke', () => {
-    // 20 km in 30 min, 10 min Pause, 20 km in 30 min
-    expect(40 / 1).toBe(40)
     expect(Math.round((40 / (70 / 60)) * 10) / 10).toBe(34.3)
-    // 12 km hin mit 24 km/h, 12 km zurück mit 12 km/h
     expect(24 / 1.5).toBe(16)
-    expect(0 / 1.5).toBe(0)
-    // 120 km im Mittel mit 100 km/h, die ersten 50 km mit 80 km/h
     const t2 = 120 / 100 - 50 / 80
     expect(Math.round((70 / t2) * 10) / 10).toBe(121.7)
     expect(Math.round((70 / 1.2) * 10) / 10).toBe(58.3)
     expect(Math.round((120 / t2) * 10) / 10).toBe(208.7)
   })
-  it('die Katalogformeln der Bewegungen lassen sich setzen und gehören zur Tätigkeit', () => {
+  it('die Katalogformeln der Bewegungen lassen sich setzen', () => {
     for (const rule of PHYS_ERROR_RULES.filter((r) => r.course === COURSE)) expect(latexProblem(rule.wrongFormula, { checkUgly: false }), rule.id).toBeNull()
   })
 })

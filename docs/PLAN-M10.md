@@ -366,7 +366,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        der Strecke für einen vorgegebenen Mittelwert. Alles auch frei. Bild „Bewegung abspielen“ beim Ergebnis: Körper auf der Strecke mit
        Pfeil für $v$, Anzeige von Zeit (oder Uhrzeit), Ort und Geschwindigkeit, $x$-$t$- und $v$-$t$-Diagramm wachsen beim Abspielen mit,
        Fläche unter $v(t)$, bei der mittleren Geschwindigkeit die Gerade vom Start zum Ende; „Auf Anfang“, „Zeit verschieben“. 13
-       Wissensfragen, 17 Rechenfehler (dazu zwei aus „Einheiten und Messwerte“), 15 Denkfehler, drei Lernkarten.
+       Wissensfragen, 18 Rechenfehler (dazu zwei aus „Einheiten und Messwerte“), 15 Denkfehler, drei Lernkarten.
      - **2a-2:** Baustein „Beschleunigen und Bremsen“: die vier Grundformeln, „Gegeben und gesucht“ („aus dem Stand“, „steht“), Formel
        wählen (die ohne die unbekannte Größe), allgemein umstellen, einsetzen, prüfen (Vorzeichen von $a$, Größenordnung), Faktorfragen
        (doppelte Geschwindigkeit, vierfacher Bremsweg); Bild mit Pfeil für $a$ und schräger $v$-$t$-Geraden.
@@ -615,6 +615,7 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-bew-mittel-der-geschwindigkeiten` | Mittelwert der Geschwindigkeiten statt Verschiebung durch Zeit | $60\,\mathrm{km}$ mit $60$, $60\,\mathrm{km}$ mit $120\,\mathrm{km/h}$: $90$ statt $80\,\mathrm{km/h}$ |
   | `phys-bew-wartezeit` | Pause nicht mitgezählt | $40\,\mathrm{km}$ in $60\,\mathrm{min}$ Fahrt und $10\,\mathrm{min}$ Pause: $40$ statt $34{,}3\,\mathrm{km/h}$ |
   | `phys-bew-weg-statt-verschiebung` | Weg statt Verschiebung durch die Zeit | hin und zurück: $\bar v = \frac{s_1 + s_2}{\Delta t}$ |
+  | `phys-bew-rueckweg-vergessen` | Umkehrpunkt statt Ende: Rückweg bei der Verschiebung vergessen | $11\,\mathrm{m}$ hin, $11\,\mathrm{m}$ zurück: $\Delta x = 11\,\mathrm{m}$ |
   | `phys-bew-verschiebung-statt-weg` | Verschiebung statt Weg fürs mittlere Tempo | $12\,\mathrm{km}$ hin und zurück: Tempo $0$ statt $16\,\mathrm{km/h}$ |
   | `phys-bew-restzeit` | Gesamtzeit statt Restzeit | $120\,\mathrm{km}$ im Mittel mit $100\,\mathrm{km/h}$, $50\,\mathrm{km}$ mit $80$: $v_2 = 58{,}3$ statt $121{,}7\,\mathrm{km/h}$ |
   | `phys-bew-ganze-strecke` | Ganze Strecke statt Reststrecke | dasselbe: $v_2 = 208{,}7\,\mathrm{km/h}$ |

@@ -29,14 +29,22 @@ const GLEICHFOERMIG = single({
   prompt: 'Wann heißt eine Bewegung gleichförmig?',
   correct: { id: 'r', text: 'Wenn die Geschwindigkeit nach Betrag und Richtung gleich bleibt.' },
   wrong: [
-    { id: 'f1', text: 'Wenn die Geschwindigkeit in jeder Sekunde um denselben Betrag zunimmt.', misconception: 'phys-mis-gleichfoermig-beschleunigt' },
+    {
+      id: 'f1',
+      text: 'Wenn die Geschwindigkeit in jeder Sekunde um denselben Betrag zunimmt.',
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: {
+        detailed: 'Wächst die Geschwindigkeit in jeder Sekunde um denselben Betrag, heißt die Bewegung gleichmäßig beschleunigt. Das ist eine andere Bewegung mit eigenem Namen.',
+        short: 'Das heißt gleichmäßig beschleunigt.',
+      },
+    },
     {
       id: 'f2',
       text: 'Wenn die Beschleunigung gleich bleibt, ganz gleich, wie groß sie ist.',
       misconception: 'phys-mis-gleichfoermig-beschleunigt',
       why: {
-        detailed: 'Eine gleichbleibende Beschleunigung, die nicht $0$ ist, ändert die Geschwindigkeit: Das ist gleichmäßig beschleunigt. Gleichförmig heißt, dass sich die Geschwindigkeit gar nicht ändert.',
-        short: 'Gleichförmig: Beschleunigung $0$.',
+        detailed: 'Eine gleichbleibende Beschleunigung, die nicht $0$ ist, ändert die Geschwindigkeit von Sekunde zu Sekunde. Eine solche Bewegung heißt gleichmäßig beschleunigt.',
+        short: 'Das heißt gleichmäßig beschleunigt.',
       },
     },
     { id: 'f3', text: 'Wenn die mittlere Geschwindigkeit vom Start bis zum Ende $0$ ist.', misconception: 'phys-mis-mittel-null-stand' },
@@ -79,7 +87,6 @@ const ZEICHEN: MatchQuestion = {
         short: T`$\Delta x$: Ende minus Anfang.`,
       },
     },
-    { pair: 'a', right: 'Ort zur Zeit $t$', misconception: 'phys-mis-ursprung-start', why: { detailed: T`$x_0$ ist der Ort zur Zeit $t = 0$, ein fester Wert. $x(t)$ ändert sich mit der Zeit.`, short: T`$x_0 = x(0)$, fest.` } },
   ],
   hint: 'Der Index 0 steht für den Anfang, das Δ für eine Änderung, der Strich über dem v für einen Mittelwert.',
   explanation: {
@@ -99,15 +106,31 @@ const VORZEICHEN = single({
   prompt: T`Ein Körper hat auf einer Achse die Geschwindigkeit $v = -3\,\mathrm{m/s}$. Was heißt das?`,
   correct: { id: 'r', text: T`Er bewegt sich mit $3\,\mathrm{m/s}$ gegen die Richtung der Achse.` },
   wrong: [
-    { id: 'f1', text: T`Er wird in jeder Sekunde um $3\,\mathrm{m/s}$ langsamer.`, misconception: 'phys-mis-negativ-langsamer' },
-    { id: 'f2', text: 'Er bremst gerade und steht gleich still.', misconception: 'phys-mis-negativ-langsamer' },
+    {
+      id: 'f1',
+      text: T`Er wird in jeder Sekunde um $3\,\mathrm{m/s}$ langsamer.`,
+      misconception: 'phys-mis-negativ-langsamer',
+      why: {
+        detailed: 'Wie sich die Geschwindigkeit mit der Zeit ändert, sagt die Beschleunigung. Gegeben ist hier nur die Geschwindigkeit selbst, zu einem Zeitpunkt.',
+        short: 'Das Ändern sagt die Beschleunigung.',
+      },
+    },
+    {
+      id: 'f2',
+      text: 'Er bremst gerade und steht gleich still.',
+      misconception: 'phys-mis-negativ-langsamer',
+      why: {
+        detailed: 'Bremsen erkennt man an der Beschleunigung, die gegen die Bewegung zeigt. Über die Beschleunigung sagt die Angabe aber nichts.',
+        short: 'Bremsen zeigt die Beschleunigung.',
+      },
+    },
     { id: 'f3', text: 'Er befindet sich links vom Nullpunkt der Achse, also bei einem negativen Ort.', misconception: 'phys-mis-v-negativ-ort' },
     {
       id: 'f4',
       text: T`Er ist langsamer als ein Körper mit $v = +2\,\mathrm{m/s}$.`,
       misconception: 'phys-mis-negativ-langsamer',
       why: {
-        detailed: T`Wie schnell ein Körper ist, sagt der Betrag: $3\,\mathrm{m/s}$ sind mehr als $2\,\mathrm{m/s}$. Das Minus sagt nur, in welche Richtung es geht.`,
+        detailed: T`Wie schnell ein Körper ist, sagt der Betrag der Geschwindigkeit: $3\,\mathrm{m/s}$ sind mehr als $2\,\mathrm{m/s}$.`,
         short: 'Fürs Tempo zählt der Betrag.',
       },
     },
@@ -185,7 +208,7 @@ const HAELFTEN = single({
   part: PART,
   title: 'Mittlere Geschwindigkeit',
   prompt: T`Ein Auto fährt $60\,\mathrm{km}$ mit $60\,\mathrm{km/h}$ und danach weitere $60\,\mathrm{km}$ mit $120\,\mathrm{km/h}$. Was gilt für seine mittlere Geschwindigkeit?`,
-  correct: { id: 'r', text: T`Sie ist kleiner als $90\,\mathrm{km/h}$, weil die langsame Hälfte der Strecke länger dauert.` },
+  correct: { id: 'r', text: T`Sie ist kleiner als $90\,\mathrm{km/h}$: Die langsame Hälfte dauert länger.` },
   wrong: [
     { id: 'f1', text: T`Sie ist genau $90\,\mathrm{km/h}$, der Mittelwert der beiden Geschwindigkeiten.`, misconception: 'phys-mis-mittel-arithmetisch' },
     {
@@ -193,11 +216,11 @@ const HAELFTEN = single({
       text: T`Sie ist größer als $90\,\mathrm{km/h}$, weil der schnelle Abschnitt mehr zählt.`,
       misconception: 'phys-mis-mittel-arithmetisch',
       why: {
-        detailed: 'Jeder Abschnitt zählt so viel, wie er dauert. Bei gleich langen Strecken dauert der schnelle Abschnitt kürzer, er zählt also weniger, nicht mehr.',
-        short: 'Der schnelle Abschnitt dauert kürzer und zählt weniger.',
+        detailed: 'Jeder Abschnitt zählt so viel, wie er dauert, nicht so viel, wie schnell er ist. Überlege, welcher der beiden gleich langen Abschnitte länger dauert.',
+        short: 'Jeder Abschnitt zählt so viel, wie er dauert.',
       },
     },
-    { id: 'f3', text: 'Sie lässt sich nur angeben, wenn man die Masse des Autos kennt.', misconception: 'phys-mis-masse-noetig' },
+    { id: 'f3', text: 'Sie lässt sich nur mit der Masse des Autos angeben.', misconception: 'phys-mis-masse-noetig' },
     {
       id: 'f4',
       text: 'Sie lässt sich nur angeben, wenn man die Uhrzeit des Starts kennt.',
@@ -225,7 +248,7 @@ const MITTEL_AUSSAGEN = multiAt(2)({
   prompt: 'Welche Aussagen über die mittlere Geschwindigkeit stimmen?',
   correct: [
     'Sie ist die Verschiebung durch die ganze Zeit vom Start bis zum Ende.',
-    'Eine Pause unterwegs macht sie kleiner.',
+    'Fährt der Körper immer in dieselbe Richtung, macht eine Pause sie kleiner.',
     'Wer am Ende wieder am Start ist, hat im Mittel die Geschwindigkeit $0$.',
     'Dauern alle Abschnitte gleich lange, ist sie der Mittelwert der Geschwindigkeiten.',
   ],
@@ -253,14 +276,22 @@ const NULLPUNKT = single({
   prompt: 'Ein Lkw ist um 9:00 Uhr bei Kilometer 120 und fährt zu größeren Kilometern. Wo darf der Nullpunkt der Achse liegen?',
   correct: { id: 'r', text: 'Überall: Man legt ihn einmal fest und behält ihn dann bei.' },
   wrong: [
-    { id: 'f1', text: 'Nur bei Kilometer 120, weil der Lkw dort startet.', misconception: 'phys-mis-ursprung-start' },
+    {
+      id: 'f1',
+      text: 'Nur bei Kilometer 120, weil der Lkw dort startet.',
+      misconception: 'phys-mis-ursprung-start',
+      why: {
+        detailed: 'Der Start ist ein bequemer Nullpunkt, aber die Bewegung hängt nicht davon ab: Verschiebt man den Nullpunkt, bleiben Verschiebung und Geschwindigkeit gleich.',
+        short: 'Verschiebung und Geschwindigkeit hängen nicht vom Nullpunkt ab.',
+      },
+    },
     {
       id: 'f2',
       text: 'Nur bei Kilometer 0, weil dort die Autobahn beginnt.',
       misconception: 'phys-mis-ursprung-start',
       why: {
-        detailed: 'Kilometer 0 ist bequem, aber nicht vorgeschrieben. Jeder Nullpunkt geht; er ändert nur den Startort in der Ortsfunktion, nicht die Verschiebung oder die Geschwindigkeit.',
-        short: 'Jeder Nullpunkt geht.',
+        detailed: 'Bei Kilometer 0 sind die Angaben schon Orte, das ist bequem. Verschiebt man den Nullpunkt, ändern sich aber weder die Verschiebung noch die Geschwindigkeit.',
+        short: 'Verschiebung und Geschwindigkeit hängen nicht vom Nullpunkt ab.',
       },
     },
     {
@@ -313,7 +344,7 @@ const PAUSE = single({
     },
     {
       id: 'f4',
-      text: T`Etwa $57{,}1\,\mathrm{km/h}$, weil man die Pause von der Fahrzeit abzieht.`,
+      text: T`Genau $48\,\mathrm{km/h}$, weil man die Pause von der Fahrzeit abzieht.`,
       misconception: 'phys-mis-pause-zaehlt-nicht',
       why: {
         detailed: 'Die Pause verlängert die Zeit vom Start bis zum Ende; abziehen darf man sie nicht. Teile durch die ganze Zeit, die vergeht.',
@@ -323,7 +354,7 @@ const PAUSE = single({
   ],
   hint: 'Wie viel Zeit vergeht vom Start bis zum Ende, alles zusammen?',
   explanation: {
-    detailed: T`Gesamtzeit $30 + 10 + 30 = 70\,\mathrm{min} \approx 1{,}17\,\mathrm{h}$, Strecke $40\,\mathrm{km}$: $\bar v = \frac{40\,\mathrm{km}}{1{,}17\,\mathrm{h}} \approx 34{,}3\,\mathrm{km/h}$. Ohne die Pause wären es $40\,\mathrm{km/h}$.`,
+    detailed: T`Gesamtzeit $30 + 10 + 30 = 70\,\mathrm{min} = \frac{7}{6}\,\mathrm{h}$, Strecke $40\,\mathrm{km}$: $\bar v = \frac{40\,\mathrm{km}}{\frac{7}{6}\,\mathrm{h}} \approx 34{,}3\,\mathrm{km/h}$. Ohne die Pause wären es $40\,\mathrm{km/h}$.`,
     short: T`$\bar v \approx 34{,}3\,\mathrm{km/h}$.`,
   },
   cards: [CARD.mittel],
@@ -336,34 +367,34 @@ const MASSE = single({
   fact: 'mass-irrelevant',
   part: PART,
   title: 'Spielt die Masse eine Rolle?',
-  prompt: T`Ein voll beladener und ein leerer Lkw fahren beide gleichmäßig mit $80\,\mathrm{km/h}$. Wer braucht für $40\,\mathrm{km}$ länger?`,
-  correct: { id: 'r', text: T`Keiner: Beide brauchen $30\,\mathrm{min}$.` },
+  prompt: T`Ein voll beladener Lkw fährt gleichmäßig mit $80\,\mathrm{km/h}$. Wie lange braucht er für $40\,\mathrm{km}$?`,
+  correct: { id: 'r', text: T`$30\,\mathrm{min}$, wie bei einem leeren Lkw mit derselben Geschwindigkeit.` },
   wrong: [
-    { id: 'f1', text: 'Der beladene, weil er schwerer ist.', misconception: 'phys-mis-masse-noetig' },
+    { id: 'f1', text: T`Länger als $30\,\mathrm{min}$, weil er schwerer ist als ein leerer Lkw.`, misconception: 'phys-mis-masse-noetig' },
+    { id: 'f2', text: 'Das lässt sich ohne seine Masse nicht berechnen.', misconception: 'phys-mis-masse-noetig' },
     {
-      id: 'f2',
-      text: 'Der leere, weil ihn der Fahrtwind stärker bremst.',
-      misconception: 'phys-mis-masse-noetig',
+      id: 'f3',
+      text: T`$2\,\mathrm{h}$, weil man die Geschwindigkeit durch die Strecke teilt.`,
+      misconception: 'phys-mis-proportional-falsch',
       why: {
-        detailed: 'Beide fahren gleichmäßig mit derselben Geschwindigkeit, so steht es in der Aufgabe. Was den Lkw bremst oder antreibt, ändert an der Zeit für die Strecke dann nichts.',
-        short: 'Gleiche Geschwindigkeit, gleiche Zeit.',
+        detailed: T`Geschwindigkeit durch Strecke hat die Einheit $\frac{\mathrm{km/h}}{\mathrm{km}} = \frac{1}{\mathrm{h}}$, das ist keine Zeit. Prüfe, welche Rechnung eine Zeit ergibt.`,
+        short: 'Die Einheit verrät es: keine Zeit.',
       },
     },
-    { id: 'f3', text: 'Das lässt sich ohne die beiden Massen nicht sagen.', misconception: 'phys-mis-masse-noetig' },
     {
       id: 'f4',
-      text: 'Der beladene, weil er für dieselbe Strecke mehr Kraft braucht.',
+      text: T`Kürzer als $30\,\mathrm{min}$, weil ihn seine große Masse in Schwung hält.`,
       misconception: 'phys-mis-masse-noetig',
       why: {
-        detailed: 'Kraft entscheidet darüber, wie schnell sich die Geschwindigkeit ändert. Hier bleibt sie gleich, und die Zeit hängt nur von Strecke und Geschwindigkeit ab.',
-        short: 'Kraft ändert die Geschwindigkeit; die ist hier fest.',
+        detailed: 'Bei gleichbleibender Geschwindigkeit ändert der Schwung nichts an der Zeit für eine Strecke. Er wird erst wichtig, wenn sich die Geschwindigkeit ändern soll.',
+        short: 'Schwung zählt erst beim Beschleunigen und Bremsen.',
       },
     },
   ],
   hint: T`Welche Größen stehen in $t = \frac{s}{v}$?`,
   explanation: {
-    detailed: T`$t = \frac{s}{v} = \frac{40\,\mathrm{km}}{80\,\mathrm{km/h}} = 0{,}5\,\mathrm{h} = 30\,\mathrm{min}$, für beide gleich. Die Masse steht in keiner Formel der Bewegung; sie kommt erst bei den Kräften dazu.`,
-    short: 'Beide brauchen 30 min.',
+    detailed: T`$t = \frac{s}{v} = \frac{40\,\mathrm{km}}{80\,\mathrm{km/h}} = 0{,}5\,\mathrm{h} = 30\,\mathrm{min}$, für einen beladenen wie für einen leeren Lkw. Die Masse steht in keiner Formel der Bewegung; sie kommt erst bei den Kräften dazu.`,
+    short: T`$30\,\mathrm{min}$.`,
   },
   cards: [CARD.gleich],
 })
@@ -380,7 +411,15 @@ const DOPPELT = single({
   prompt: 'Ein Zug fährt eine feste Strecke gleichmäßig. Wie ändert sich die Fahrzeit, wenn er doppelt so schnell fährt?',
   correct: { id: 'r', text: 'Sie halbiert sich, denn bei doppeltem Tempo reicht die halbe Zeit.' },
   wrong: [
-    { id: 'f1', text: 'Sie verdoppelt sich, weil Geschwindigkeit und Zeit zusammen wachsen.', misconception: 'phys-mis-proportional-falsch' },
+    {
+      id: 'f1',
+      text: 'Sie verdoppelt sich, weil Geschwindigkeit und Zeit zusammen wachsen.',
+      misconception: 'phys-mis-proportional-falsch',
+      why: {
+        detailed: T`Wer schneller fährt, braucht für dieselbe Strecke nicht mehr Zeit. Schreibe $t = \frac{s}{v}$ und prüfe, was ein größeres $v$ mit dem Bruch macht.`,
+        short: T`Prüfe mit $t = \frac{s}{v}$.`,
+      },
+    },
     { id: 'f2', text: 'Sie sinkt auf ein Viertel, weil die Geschwindigkeit im Quadrat zählt.', misconception: 'phys-mis-quadratisch' },
     { id: 'f3', text: 'Das hängt von der Masse ab, ein schwerer Zug braucht länger.', misconception: 'phys-mis-masse-noetig' },
     {
@@ -418,7 +457,7 @@ const HIN_ZURUECK = single({
       text: T`Mittlere Geschwindigkeit $16\,\mathrm{km/h}$, mittleres Tempo $0$.`,
       misconception: 'phys-mis-mittel-weg',
       why: {
-        detailed: 'Hier sind die beiden vertauscht. Die mittlere Geschwindigkeit teilt die Verschiebung durch die Zeit, das mittlere Tempo den Weg. Welche der beiden ist $0$, wenn man am Start ankommt?',
+        detailed: 'Die mittlere Geschwindigkeit teilt die Verschiebung durch die Zeit, das mittlere Tempo den Weg. Überlege für beide, wo die Fahrt endet und wie weit sie insgesamt war.',
         short: 'Geschwindigkeit: Verschiebung; Tempo: Weg.',
       },
     },

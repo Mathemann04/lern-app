@@ -2577,3 +2577,16 @@ Neue Entscheidungen unten anfügen.
   - **Wiederverwendet:** die Fehler „Zeit wie im Zehnersystem“ und „Vorsatz falsch übersetzt“ aus „Einheiten und Messwerte“ (sie stehen
     jetzt auch auf den Karten der Bewegungen und in ihrer Fehlerstatistik); die Tests von „Einheiten und Messwerte“ prüfen Fehler und
     Denkfehler nur noch je Tätigkeit.
+  - **Nach der unabhängigen Prüfung:** Alle nachgerechneten Aufgaben und Bilder stimmten; geändert wurden Texte und falsche Antworten.
+    Die Erklärung der Vertiefung sagt jetzt „Jeder Abschnitt zählt so viel, wie er dauert“ (vorher „langsame Abschnitte dauern länger“,
+    was in der Hälfte der Aufgaben nicht stimmte); beim Rest der Strecke kein „käme zu spät an“ mehr, und Aufgaben mit gleich langen Teilen
+    (dort stimmte der Mittelwert der Geschwindigkeiten zufällig) fallen weg; die nötige Geschwindigkeit liegt höchstens 12 % über der
+    größten der Situation (vorher bis zum Doppelten: Flugzeug mit Überschall). Den Umkehrpunkt statt des Endes nennt ein eigener Fehler
+    `phys-bew-rueckweg-vergessen`. Kilometer durch Kilometer pro Stunde ohne Umrechnen ist richtig in Stunden: Dort heißt der Fehler
+    „Einheit des Ergebnisses falsch gelesen“; im Schritt „In Minuten“ stehen nur noch Fehler beim Umrechnen. Die Texte zu Kehrwert, Formel
+    mit Beschleunigung und Einheit des Ergebnisses passen jetzt zu jeder Stelle und verraten das Ergebnis nicht. Grundlagen der mittleren
+    Geschwindigkeit nennen „in dieselbe Richtung“. Die Zeitspanne $66\,\mathrm{min}$ fällt weg (im Zehnersystem nur 3,6 % daneben).
+    Pausen in Sekunden gibt es jetzt auch in der Vertiefung. Wissensfragen: eigene Erklärungen an den Antworten, wo die allgemeine die
+    Lösung verriet (101, 103, 202, 204, 301, 302), Frage 206 neu gefragt (Zeit des beladenen Lkw), 205 mit der richtigen Zahl beim
+    Abziehen der Pause ($48\,\mathrm{km/h}$), 203 „Fährt der Körper immer in dieselbe Richtung, macht eine Pause sie kleiner“. Der Test
+    rechnet jetzt auch die falschen Antworten der früheren Schritte nach, und die Katalogbeispiele rufen die Teile des Erzeugers auf.

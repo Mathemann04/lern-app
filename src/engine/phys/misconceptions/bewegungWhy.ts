@@ -31,8 +31,8 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Null heißt nur: am Ende wieder am Start.',
   },
   'phys-mis-negativ-langsamer': {
-    detailed: 'Das Vorzeichen einer Geschwindigkeit sagt die Richtung auf der Achse: Minus heißt gegen die Achse. Ob ein Körper schneller oder langsamer wird, sagt die Beschleunigung, nicht das Vorzeichen von v.',
-    short: 'Das Vorzeichen von v sagt die Richtung.',
+    detailed: 'Ob ein Körper schneller oder langsamer wird, sagt die Beschleunigung, nicht das Vorzeichen der Geschwindigkeit. Ein Körper kann mit negativer Geschwindigkeit schneller werden und mit positiver bremsen.',
+    short: 'Schneller oder langsamer sagt die Beschleunigung.',
   },
   'phys-mis-v-negativ-ort': {
     detailed: T`Wo der Körper ist, sagt der Ort $x$; wohin er sich bewegt, sagt die Geschwindigkeit $v$. Ein Körper rechts vom Nullpunkt kann sich nach links bewegen und umgekehrt.`,

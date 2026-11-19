@@ -1275,8 +1275,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Formel falsch herum umgestellt (Kehrwert)',
     wrongFormula: T`s = v \cdot t\colon\ t = \frac{v}{s}`,
     why: {
-      detailed: T`Prüfe die Einheit: $\frac{\mathrm{m/s}}{\mathrm{m}} = \frac{1}{\mathrm{s}}$ ist keine Zeit. Beim Umstellen teilt man beide Seiten durch die Größe, die beim Gesuchten als Faktor steht; was gegeben ist, rutscht dabei nicht von selbst nach oben.`,
-      short: 'Einheit prüfen: Der Kehrwert hat die falsche Einheit.',
+      detailed: T`Prüfe die Einheit: Der Kehrwert hat auch die Einheit umgedreht, etwa $\frac{\mathrm{m/s}}{\mathrm{m}} = \frac{1}{\mathrm{s}}$ statt einer Zeit oder $\frac{\mathrm{s}}{\mathrm{m}}$ statt einer Geschwindigkeit. Beim Umstellen teilt man beide Seiten durch die Größe, die beim Gesuchten als Faktor steht; was gegeben ist, rutscht dabei nicht von selbst nach oben.`,
+      short: 'Einheit prüfen: Der Kehrwert hat die umgedrehte Einheit.',
     },
   },
   {
@@ -1295,7 +1295,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Formel mit Beschleunigung bei gleichbleibender Geschwindigkeit',
     wrongFormula: T`s = \frac{1}{2}\,a\,t^2`,
     why: {
-      detailed: T`Gleichförmig heißt: Die Geschwindigkeit bleibt nach Betrag und Richtung gleich, die Beschleunigung ist $a = 0$. Formeln mit $a$ gehören zum Beschleunigen und Bremsen. Setzt man in sie $a = 0$ ein, bleibt nur die Formel der gleichförmigen Bewegung übrig.`,
+      detailed: T`Gleichförmig heißt: Die Geschwindigkeit bleibt nach Betrag und Richtung gleich, die Beschleunigung ist $a = 0$. Formeln mit $a$ gehören zum Beschleunigen und Bremsen. Hier passen sie nicht: Mit $a = 0$ käme zum Beispiel $s = 0$ heraus, obwohl der Körper fährt.`,
       short: T`Gleichförmig: $a = 0$, keine Formel mit Beschleunigung.`,
     },
   },
@@ -1325,7 +1325,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Einheit des Ergebnisses falsch gelesen',
     wrongFormula: T`t = \frac{21\,\mathrm{km}}{84\,\mathrm{km/h}} = 0{,}25\,\mathrm{min}`,
     why: {
-      detailed: T`Die Einheiten rechnet man mit wie die Zahlen: Kilometer durch Kilometer pro Stunde ergibt Stunden, weil sich die Kilometer kürzen und die Stunde aus dem Nenner des Nenners nach oben kommt. Kürze die Einheiten, dann steht die Einheit des Ergebnisses da.`,
+      detailed: T`Die Einheiten rechnet man mit wie die Zahlen. Kürze sie im Bruch: Was übrig bleibt, ist die Einheit des Ergebnisses. Eine Zahl wechselt ihre Einheit nur mit einem Umrechnungsfaktor, nie von selbst.`,
       short: 'Einheiten mitrechnen und kürzen.',
     },
   },
@@ -1377,6 +1377,16 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: T`Das Zeichen $\Delta$ heißt immer „Ende minus Anfang“. Andersherum kippt das Vorzeichen und damit die Richtung: Aus einer Fahrt gegen die Achse wird eine Fahrt in Richtung der Achse.`,
       short: 'Ende minus Anfang.',
+    },
+  },
+  {
+    id: 'phys-bew-rueckweg-vergessen',
+    course: BEWEGUNG,
+    name: 'Umkehrpunkt statt Ende: Rückweg bei der Verschiebung vergessen',
+    wrongFormula: T`11\,\mathrm{m} \text{ hin}, 11\,\mathrm{m} \text{ zurück}\colon\ \Delta x = 11\,\mathrm{m}`,
+    why: {
+      detailed: 'Die Verschiebung reicht vom Start bis zum Ende, nicht bis zum Umkehrpunkt. Nach dem Umkehren geht es gegen die Achse zurück, und dieser Teil zählt mit dem anderen Vorzeichen.',
+      short: 'Die Verschiebung reicht bis zum Ende, nicht bis zum Umkehrpunkt.',
     },
   },
   {
