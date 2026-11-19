@@ -56,19 +56,22 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
     }
   },
   [FRACTIONS]: async () => {
-    const [plan, free, forms, pick, powers] = await Promise.all([
+    const [plan, free, forms, pick, powers, roots] = await Promise.all([
       import('../engine/guided/fractionPlan.ts'),
       import('../engine/check/fractionAnswer.ts'),
       import('../engine/tasks/forms.ts'),
       import('../engine/tasks/termPick.ts'),
       import('../engine/powers/powerEngine.ts'),
+      import('../engine/roots/rootEngine.ts'),
     ])
-    // Nummern mit dem Baustein „Potenzgesetze“ (M13 Schritt 5c-2a) rechnet engine/powers/, alle anderen die Bruch-Engine
+    // Nummern mit dem Baustein „Potenzgesetze“ (M13 Schritt 5c-2a) rechnet engine/powers/, mit „Wurzelgesetze“ (5c-2b)
+    // engine/roots/, alle anderen die Bruch-Engine
     const power = powers.isPowerRef
+    const root = roots.isRootRef
     return {
-      planGuidedTask: (ref, focus) => (power(ref) ? powers.planPowerTask(ref, focus) : plan.planFractionTask(ref, focus)),
-      prepareFree: (ref) => (power(ref) ? powers.preparePowerFree(ref) : free.prepareFractionFree(ref)),
-      formOf: (ref) => (power(ref) ? powers.powerForm(ref) : forms.fractionForm(ref)),
+      planGuidedTask: (ref, focus) => (power(ref) ? powers.planPowerTask(ref, focus) : root(ref) ? roots.planRootTask(ref, focus) : plan.planFractionTask(ref, focus)),
+      prepareFree: (ref) => (power(ref) ? powers.preparePowerFree(ref) : root(ref) ? roots.prepareRootFree(ref) : free.prepareFractionFree(ref)),
+      formOf: (ref) => (power(ref) ? powers.powerForm(ref) : root(ref) ? roots.rootTaskForm(ref) : forms.fractionForm(ref)),
       // Bausteine (M13 Schritt 5c-1): parts sind die angekreuzten, ohne Angabe alle
       nextSeed: (level, _shown, parts) => pick.nextTermSeed(level, parts),
       exampleLatex: pick.termExampleLatex,

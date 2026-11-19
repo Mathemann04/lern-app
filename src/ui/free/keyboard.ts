@@ -110,13 +110,14 @@ function withNumberPad(id: string, label: string, left: Key[][]): VirtualKeyboar
 const POWERS: Key[] = [{ latex: '#@^{2}' }, { latex: '#@^{#?}' }]
 const BRACKETS: Key[] = [{ label: '(', key: '(' }, { label: ')', key: ')' }]
 const ROOT: Key = { latex: '\\sqrt{#0}' }
+const NTH_ROOT: Key = { latex: '\\sqrt[#?]{#0}' }
 // imaginäre Einheit, aufrecht wie im Lehrbuch
 const IMAG: Key = { latex: '\\mathrm{i}', label: '<i>i</i>' }
 
 // Bildschirm-Tastatur für Brüche: links die Buchstaben der Aufgabe, Hochzahlen und Klammern (bei
 // Bausteinen auch e^x, ln, sin, cos, tan, bei Hyperbelfunktionen e^x, sinh, cosh, tanh, bei Wurzeln √,
-// bei komplexen Zahlen i)
-export function fractionKeyboard(letters: readonly string[], blocks: boolean, root = false, imag = false, hyperbolic = false): VirtualKeyboardLayout {
+// bei komplexen Zahlen i, bei den Wurzelgesetzen auch die n-te Wurzel)
+export function fractionKeyboard(letters: readonly string[], blocks: boolean, root = false, imag = false, hyperbolic = false, nthRoot = false): VirtualKeyboardLayout {
   return withNumberPad(
     'brueche',
     'Brüche',
@@ -127,7 +128,7 @@ export function fractionKeyboard(letters: readonly string[], blocks: boolean, ro
       BRACKETS,
       hyperbolic ? [{ latex: 'e^{#?}' }] : blocks ? [{ latex: 'e^{#?}' }, fnKey('ln')] : [],
       hyperbolic ? [fnKey('sinh'), fnKey('cosh'), fnKey('tanh')] : blocks ? [fnKey('sin'), fnKey('cos'), fnKey('tan')] : [],
-      root ? [ROOT] : [],
+      root ? (nthRoot ? [ROOT, NTH_ROOT] : [ROOT]) : [],
     ]),
   )
 }
@@ -195,7 +196,7 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
     case 'derivative':
       return [spec.constants ? derivativeKeyboard(true) : DERIVATIVE_KEYBOARD, MORE_FUNCTIONS_KEYBOARD]
     case 'fraction':
-      return [fractionKeyboard(spec.letters, spec.blocks, spec.root, spec.imag, spec.hyperbolic)]
+      return [fractionKeyboard(spec.letters, spec.blocks, spec.root, spec.imag, spec.hyperbolic, spec.nthRoot)]
     case 'rearrange': {
       const main = rearrangeKeyboard(spec.letters, spec.root, spec.exp, spec.pi)
       return spec.trig ? [main, REARRANGE_FUNCTIONS_KEYBOARD] : [main]

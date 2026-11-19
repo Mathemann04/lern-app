@@ -40,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isVectorExample, isWkExample,
+  isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isVectorExample, isWkExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -64,6 +64,8 @@ const latexOf = (e: CardExample): string =>
     ? `wk:${e.wk.kind}:${e.wk.sub ?? ''}:${e.wk.level}-${e.wk.seed}`
     : isPowerExample(e)
     ? `pot:${e.pot.family}:${e.pot.level}-${e.pot.seed}`
+    : isRootExample(e)
+    ? `wg:${e.wg.family}:${e.wg.level}-${e.wg.seed}`
     : isChemExample(e)
     ? e.chemTask
     : isRearrangeExample(e)
@@ -78,8 +80,9 @@ const latexOf = (e: CardExample): string =>
 // (Mathe: Beispiele rechnet die Engine) und Wissenskarten in Chemie (Beispiele als Text)
 const DERIVATIVE_CARDS = cardsInTopic('ableitungen')
 // Karten zu den Potenzgesetzen (M13 Schritt 5c-2a) liegen im selben Ordner, haben aber Aufgaben aus engine/powers/ als Beispiele
-const POWER_CARDS = cardsInTopic('brueche').filter((c) => c.id.startsWith('pot-'))
-const FRACTION_CARDS = cardsInTopic('brueche').filter((c) => !c.id.startsWith('pot-'))
+// … ebenso die Karten zu den Wurzelgesetzen (M13 Schritt 5c-2b) mit Aufgaben aus engine/roots/
+const POWER_CARDS = cardsInTopic('brueche').filter((c) => c.id.startsWith('pot-') || c.id.startsWith('wg-'))
+const FRACTION_CARDS = cardsInTopic('brueche').filter((c) => !c.id.startsWith('pot-') && !c.id.startsWith('wg-'))
 const REARRANGE_CARDS = cardsInTopic('umstellen')
 const VECTOR_CARDS = [...cardsInTopic('vektoren'), ...cardsInTopic('geraden'), ...cardsInTopic('matrizen')]
 const MATH_CARDS = [...DERIVATIVE_CARDS, ...FRACTION_CARDS, ...POWER_CARDS, ...REARRANGE_CARDS, ...VECTOR_CARDS, ...cardsInTopic('grenzwerte'), ...cardsInTopic('funktionen')]
@@ -91,7 +94,7 @@ const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 

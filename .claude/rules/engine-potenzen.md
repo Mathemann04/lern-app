@@ -13,8 +13,8 @@ Plan: docs/PLAN-M13.md, „Potenzgesetze: so gebaut“; Entscheidungen in docs/E
   Bruch-Engine nur Polynome kennt. `ui/courseEngines.ts` gibt Nummern mit diesem Baustein an `powers/powerEngine.ts` (`isPowerRef`), alle
   anderen an die Bruch-Engine; `catalog.ts`: `numberBlocks: ['potenzgesetze']` erlaubt trotz `plainNumbers` Adressen wie
   „potenzgesetze.2-4711“ (`hasBlockNumbers(course, block)` in `routes.ts`). Kombinationen für die Seiten `tasks/termCombos.ts`
-  (`TERM_COMBOS` = Verzeichnis der Brüche plus `potenzgesetze` in jeder Stufe), Ziehen `tasks/termPick.ts` (`nextTermSeed`: Anteil
-  1/(1 + angekreuzte Bruch-Bausteine der Stufe)), gezielt üben in `ui/practice.ts` (Fehler `pot-…` → `findPowerTaskWithError`).
+  (`TERM_COMBOS` = Verzeichnis der Brüche plus `potenzgesetze` und seit 5c-2b `wurzelgesetze` in jeder Stufe), Ziehen `tasks/termPick.ts`
+  (`nextTermSeed`: jeder angekreuzte Baustein der Stufe gleich oft), gezielt üben in `ui/practice.ts` (Fehler `pot-…` → `findPowerTaskWithError`).
 - `powers/exponent.ts`: Hochzahl `Exp` = c + k·n (Brüche), `expLatex` (n zuerst, „1 - n“ statt „-n + 1“), `isNegativeExp` (für jedes
   natürliche n negativ: k ≤ 0 und c + k < 0).
 - `powers/term.ts`: Aufgabe als Baum `PNode` (num, pow mit Basis Buchstabe/ganze Zahl/Summe, prod, frac, paren, neg, sum), `nodeLatex`
