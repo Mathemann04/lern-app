@@ -90,6 +90,8 @@ export type VectorDrawing = {
   readonly extent?: readonly (readonly number[])[]
   // Schieberegler für einen Parameter (Schritt 11c): Das Bild selbst ist frames[start]
   readonly slider?: DrawSlider
+  // Himmelsrichtungen an den Enden der Achsen (Physik, M10 Schritt 1b-3): N oben, O rechts, S unten, W links
+  readonly compass?: true
 }
 
 // Schieberegler (M7 Schritt 11c): je Stelle des Parameters ein fertiges Bild (gleicher Ausschnitt über extent), die

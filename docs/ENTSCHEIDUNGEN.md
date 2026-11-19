@@ -2484,3 +2484,29 @@ Neue Entscheidungen unten anfügen.
     nie richtig); bei systematischen Abweichungen steht „mitteln“ in den Worten der Beschreibung (vorher war die einzige
     zugeschnittene Antwort immer die richtige). Der schräge Zollstock liegt jetzt „jedes Mal im gleichen Winkel“ (sonst streuten auch
     die Werte). In der Zuordnung „Was hilft wogegen?“ passt jede Abhilfe nur noch zu einer Zeile.
+- 19.11.2026: M10 Schritt 1b-3 (Skalare und Vektoren, Spur B). Entscheidungen:
+  - **Richtung mit Himmelsrichtungen:** Die Richtung einer Verschiebung heißt immer „$\alpha$ nördlich (bzw. südlich) von Osten (bzw.
+    Westen)“, also als Winkel gegen die Ost-West-Linie mit $0^\circ < \alpha < 90^\circ$; den Winkel $\varphi$ gegen den Uhrzeigersinn von
+    Osten aus nennt die Erklärung. So zeigt die Antwort den Quadranten in Worten, und keine falsche Antwort ist nur eine andere
+    Schreibweise derselben Richtung (z. B. nie „$53{,}1^\circ$ westlich von Norden“ neben „$36{,}9^\circ$ nördlich von Westen“). Falsche
+    Richtungen liegen mindestens $3^\circ$ neben der richtigen; Aufgaben mit Richtung haben $\alpha$ zwischen $8^\circ$ und $82^\circ$ und
+    nicht fast $45^\circ$ (sonst fiele „Winkel gegen die falsche Achse“ mit der Lösung zusammen).
+  - **Erst die Richtung, dann der Betrag:** So ist der Betrag das Ergebnis, und der freie Modus fragt ihn ab (Zahl mit Einheit zum
+    Antippen). „Weg und Verschiebung“ bleibt geführt: Ist man wieder am Start, wäre das Ergebnis 0, und das lässt sich mit einer
+    Toleranz in Prozent nicht prüfen.
+  - **Zahlen:** Teilstrecken mit einer Nachkommastelle; Komponenten aus Teilstrecken entlang der Achsen genau mit einer
+    Nachkommastelle, sonst drei gültige Ziffern; Winkel auf $0{,}1^\circ$. Falsche Beträge mindestens 6 % neben der Lösung, falsche
+    Vektoren in einer Komponente mindestens 6 % des Betrags daneben.
+  - **Bild auf den Vektorbildern von Mathe (M7):** Die Pfeilkette ist ein Vektor-Bild (`linalg/figures.ts`) mit der neuen Angabe
+    `compass` (Himmelsrichtungen an den Enden der Achsen, nur wo die Achse mindestens 44 Pixel vom Ursprung aus reicht, damit sie
+    nicht in „Start“ steht). Kleine, ergänzende Änderung eines gemeinsamen Teils, ohne Wirkung auf Mathe. Auf einer Linie ist der
+    Rückweg etwas versetzt gezeichnet und die Verschiebung in einer eigenen Zeile darunter, sonst lägen die Pfeile übereinander.
+  - **Kreisbahn:** Start unten, gegen den Uhrzeigersinn; bei Uhrzeigern Start oben, im Uhrzeigersinn. Nach ganzen Runden zählt für die
+    Sehne nur der Rest. Bei $60^\circ$ ist die Sehne so lang wie der Radius; „Radius als Verschiebung“ fällt dort weg.
+  - **Klausurniveau ohne Straßenraster:** Situationen, in denen es nur nach Himmelsrichtungen geht (Taxi, Kurier, Lagerroboter,
+    Spielfigur, Laufkatze), kommen dort nicht dran, weil schräge Teilstrecken vorkommen. Eine Angabe in Metern nur bei Aufgaben in
+    Kilometern mit Teilstrecken bis $9\,\mathrm{km}$.
+  - **Gezielt üben:** Jede Rechenart kennt ihre Fehler je Stufe und zieht nur für diese neu, bis der Fehler dasteht (sonst käme in
+    einer Stufe ohne ihn nie eine Aufgabe); Fehler des Rückwegs oder der fehlenden Teilstrecke wählen gleich diese Variante.
+  - **Abwechslung:** Der Test der Kennzahlen in `einheiten.test.ts` misst jetzt auch diesen Baustein (65 Formen unter 200, keine über
+    5 %); er besteht in allen drei Stufen.

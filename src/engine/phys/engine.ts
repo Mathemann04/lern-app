@@ -12,6 +12,7 @@ import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
 import { STELLEN_GENERATORS } from './generators/stellen.ts'
 import { TEMPERATUR_GENERATORS } from './generators/temperatur.ts'
 import { UMRECHNEN_GENERATORS } from './generators/umrechnen.ts'
+import { VERSCHIEBUNGEN_GENERATORS } from './generators/verschiebungen.ts'
 import { VORSAETZE_GENERATORS } from './generators/vorsaetze.ts'
 import type { PhysGenerator } from './generators/shared.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './misconceptions/einheiten.ts'
@@ -24,7 +25,7 @@ import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
-  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS, ...ABWEICHUNGEN_GENERATORS],
+  'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS, ...ABWEICHUNGEN_GENERATORS, ...VERSCHIEBUNGEN_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

@@ -378,4 +378,81 @@ export const EINHEITEN_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Außerhalb von $\bar x \pm \sigma$ liegen etwa 32 % der Werte, aber auf beiden Seiten zusammen. Rechts über $\bar x + \sigma$ liegt nur ein Teil davon.`,
     short: 'Außerhalb heißt: auf beiden Seiten zusammen.',
   },
+  // Skalare und Vektoren (Schritt 1b-3)
+  'phys-mis-energie-vektor': {
+    detailed: 'Energie hat keine Richtung: Ein Akku speichert gleich viel Energie, wie man ihn auch dreht. Dass Energie von einem Körper auf einen anderen übergeht, beschreibt einen Vorgang, keine Richtung im Raum.',
+    short: 'Energie hat keine Richtung: ein Skalar.',
+  },
+  'phys-mis-temperatur-vektor': {
+    detailed: T`Ein Vorzeichen allein macht noch keinen Vektor. $-5\,{}^\circ\mathrm{C}$ heißt nur „unter dem Nullpunkt der Skala“, nicht „in eine Richtung“. Eine Temperatur ist mit Zahl und Einheit vollständig angegeben.`,
+    short: 'Vorzeichen ist nicht dasselbe wie Richtung.',
+  },
+  'phys-mis-masse-vektor': {
+    detailed: 'Nach unten zieht die Gewichtskraft, und die ist ein Vektor. Die Masse selbst hat keine Richtung: Ein Körper hat dieselbe Masse auf der Erde, auf dem Mond und in der Schwerelosigkeit.',
+    short: 'Die Gewichtskraft hat eine Richtung, die Masse nicht.',
+  },
+  'phys-mis-zeit-vektor': {
+    detailed: 'Dass die Zeit nur vorwärts läuft, ist keine Richtung im Raum. Eine Zeitspanne ist mit Zahl und Einheit vollständig angegeben, etwa 12 Sekunden: ein Skalar.',
+    short: 'Die Zeit hat keine Richtung im Raum.',
+  },
+  'phys-mis-betrag-negativ': {
+    detailed: 'Der Betrag ist die Länge des Pfeils, und eine Länge ist nie negativ. Die Richtung steckt in den Vorzeichen der Komponenten: Nach Westen ist die x-Komponente negativ, der Betrag bleibt positiv.',
+    short: 'Eine Länge ist nie negativ.',
+  },
+  'phys-mis-betrag-richtung': {
+    detailed: 'Der Betrag sagt nur, wie lang der Pfeil ist. Zwei Vektoren gleicher Länge können in ganz verschiedene Richtungen zeigen und haben trotzdem denselben Betrag.',
+    short: 'Der Betrag ist nur die Länge.',
+  },
+  'phys-mis-betrag-komponenten': {
+    detailed: T`Die Komponenten stehen senkrecht aufeinander, der Pfeil ist die Hypotenuse des Dreiecks aus beiden. Seine Länge kommt aus dem Satz des Pythagoras, nicht aus einer Summe; die Summe wäre ein Umweg erst entlang der einen, dann der anderen Achse.`,
+    short: 'Länge mit dem Satz des Pythagoras.',
+  },
+  'phys-mis-geschwindigkeit-skalar': {
+    detailed: 'Der Tacho zeigt nur den Betrag der Geschwindigkeit. Die Geschwindigkeit selbst hat auch eine Richtung: Ein Auto, das mit gleichem Tempo eine Kurve fährt, ändert seine Geschwindigkeit.',
+    short: 'Der Tacho zeigt nur den Betrag.',
+  },
+  'phys-mis-kraft-skalar': {
+    detailed: 'Eine Kraft wirkt immer in eine Richtung. Ob ein Seil mit 50 Newton nach oben oder zur Seite zieht, macht für den Körper einen großen Unterschied.',
+    short: 'Zur Kraft gehört eine Richtung.',
+  },
+  'phys-mis-reihenfolge': {
+    detailed: 'Vektoren addiert man je Achse, und bei einer Summe ist die Reihenfolge egal. Wer dieselben Teilstrecken in anderer Reihenfolge zurücklegt, nimmt einen anderen Weg, kommt aber am selben Punkt an.',
+    short: 'Bei einer Summe ist die Reihenfolge egal.',
+  },
+  'phys-mis-betrag-summe': {
+    detailed: 'Die Längen der Teilstrecken zusammen sind der Weg. Die Entfernung vom Start ist der Betrag der Summe der Verschiebungen; sie ist nur dann gleich der Summe der Längen, wenn alle Teilstrecken in dieselbe Richtung zeigen.',
+    short: 'Erst die Vektoren addieren, dann die Länge bilden.',
+  },
+  'phys-mis-immer-pythagoras': {
+    detailed: 'Der Satz des Pythagoras gilt nur, wenn die beiden Verschiebungen senkrecht aufeinander stehen. Bei anderen Winkeln rechnet man mit den Komponenten beider Pfeile.',
+    short: 'Pythagoras nur beim rechten Winkel.',
+  },
+  'phys-mis-betrag-differenz': {
+    detailed: 'Die längere minus die kürzere Teilstrecke stimmt nur, wenn beide genau gegeneinander zeigen. Bei allen anderen Richtungen bleibt mehr übrig; man rechnet mit den Komponenten.',
+    short: 'Abziehen nur bei genau entgegengesetzten Richtungen.',
+  },
+  'phys-mis-aufheben': {
+    detailed: 'Zwei Pfeile heben sich nur auf, wenn sie gleich lang sind und genau entgegengesetzt zeigen. Ist einer länger, bleibt immer ein Rest von mindestens dem Unterschied der Längen.',
+    short: 'Aufheben nur bei gleicher Länge.',
+  },
+  'phys-mis-weg-gleich-verschiebung': {
+    detailed: 'Der Weg zählt jedes Stück der Bahn voll, auch Umwege und Strecken zurück. Die Verschiebung misst nur die gerade Verbindung vom Start zum Ende. Gleich sind beide nur, wenn es ohne Umkehr geradeaus geht.',
+    short: 'Weg: alle Stücke. Verschiebung: Start bis Ende.',
+  },
+  'phys-mis-weg-verschiebung-vertauscht': {
+    detailed: 'Der Weg zählt alle Stücke der Bahn und kann darum nicht 0 sein, wenn sich etwas bewegt hat. Die Verschiebung verbindet nur Start und Ende; liegen beide am selben Ort, ist sie der Nullvektor.',
+    short: 'Der Weg wächst mit jedem Stück der Bahn.',
+  },
+  'phys-mis-verschiebung-null': {
+    detailed: 'Der Nullvektor als Verschiebung heißt nur: Das Ende liegt wieder am Start. Dazwischen kann der Körper eine lange Bahn zurückgelegt haben; das zeigt der Weg.',
+    short: 'Nullvektor heißt: zurück am Start.',
+  },
+  'phys-mis-verschiebung-groesser': {
+    detailed: 'Die Verschiebung ist die kürzeste Verbindung vom Start zum Ende, die gerade Strecke. Jede wirkliche Bahn ist mindestens so lang.',
+    short: 'Die gerade Strecke ist die kürzeste.',
+  },
+  'phys-mis-verschiebung-letzte': {
+    detailed: 'Die Verschiebung beginnt am Start, nicht dort, wo die letzte Teilstrecke beginnt. Alle Teilstrecken gehören dazu: Hintereinander gesetzt führen sie vom Start zum Ende.',
+    short: 'Alle Teilstrecken zählen, vom Start an.',
+  },
 }

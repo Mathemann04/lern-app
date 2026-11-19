@@ -27,7 +27,7 @@ import { convertValue, dimOf, normalizeUnit, sameDim, unit, unitLatex } from './
 
 const COURSE = 'phys-einheiten'
 const LEVELS: readonly Level[] = [1, 2, 3]
-const PARTS = ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen']
+const PARTS = ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'verschiebungen']
 const T = String.raw
 
 // Faktoren zur SI-Einheit, unabhängig nachgeschlagen (Meile, Zoll, Seemeile nach Definition)

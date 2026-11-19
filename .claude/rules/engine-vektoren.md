@@ -25,7 +25,8 @@ gezieltes Üben noch nicht (`focus: false`).
   `from` wandern die Ecken beim Abspielen an ihren Platz, Schritt 4b),
   Winkel `angles` (Bogen, bei 90° Quadrat; `anglePath` rechnet die Punkte, Radius wählt `VectorFigure` in Pixeln),
   Farben `a` blau, `b` orange, `r` Ergebnis violett, `c` blaugrün, `muted`, `bad`). `phase` > 0 erscheint beim
-  „Abspielen“ nacheinander, `slideFrom` lässt einen Pfeil an seinen Platz gleiten. Namen sind LaTeX ohne `$`.
+  „Abspielen“ nacheinander, `slideFrom` lässt einen Pfeil an seinen Platz gleiten. Namen sind LaTeX ohne `$`. Seit M10 Schritt 1b-3
+  (Physik) `compass`: Himmelsrichtungen N, O, S, W an den Achsenenden (`Grid` in `VectorFigure.tsx`, `data-compass`).
 - `linalg/taskKit.ts`: gemeinsame Teile beider Baukästen (Typen `VectorKind`, `VectorTask`, `Built`, Karten `CARD`,
   `choiceStep`, Zufallszahlen, Buchstaben, `pythagorean`, `connectStep`, Bilder-Hilfen).
 - `linalg/dotTasks.ts` (Schritt 2a): Baustein „Skalarprodukt und Winkel“, Arten in `DOT_KINDS_BY_LEVEL` (dot, classify,

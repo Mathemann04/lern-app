@@ -116,6 +116,19 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   1241, 1341, Karten `phys-messabweichung`, `phys-gauss-kurve`, `phys-gauss-anteile`. Tests `phys/abweichungen.test.ts` (Faustregel
   gegen eigene Tabelle und echte Normalverteilung, Treffer nachgerechnet, Bild passt, Katalogbeispiele). Rechnungen ohne Formel oben
   sind erlaubt, brauchen dann `note`.
+- Baustein „Skalare und Vektoren“ (1b-3, Id `verschiebungen`): `phys/displacement.ts` (Osten $+x$, Norden $+y$; `Heading` axis/diagonal/
+  angle mit `headingAngle`, `swappedAngle` = Winkel von der anderen Achse aus gelesen, `headingText`; `Bearing` = α gegen die
+  Ost-West-Linie mit `ref` O/W und `side` N/S, `bearingOf`, `bearingTex`, `bearingKey`; `componentLatex` genau mit einer Nachkommastelle
+  bei Zehnteln, sonst drei gültige Ziffern, `lengthLatex` drei gültige Ziffern ohne Zehnerpotenz, `columnLatex` als Spalte; Bilder
+  `chainDrawing(spec, stage)` mit Stufen gegeben/komponenten/richtung/fertig, `lineDrawing` (Rückweg versetzt, Verschiebung eigene
+  Zeile), `arcDrawing` (Uhrzeiger `clock`), alle als `VectorDrawing` mit `compass` und gleichem `extent`). Generator
+  `generators/verschiebungen.ts`: `TRIPS` (22, `axisOnly` nicht im Klausurniveau), Rechenart `verschiebung` (Varianten summe, rueckweg,
+  fehlt; Schritte schraeg (L3), komponenten bzw. rueckweg bzw. ansatz + komponenten, richtung (ab L2, bei fehlt erst L3), betrag mit
+  `numeric`, also frei), `weg-verschiebung` (linie L1/L2, eck L2, bogen L3 aus `ARCS`; nur geführt). Folgefehler über `slipsOf`
+  (Vorzeichen, sin/cos, Meter). Gezielt üben: `VERSCHIEBUNG_LEVEL_RULES`, `WEG_LEVEL_RULES`, `FOCUS_VARIANT`. Fragen 1161–1164,
+  1261–1264, 1361–1362, Karten `phys-skalar-vektor`, `phys-verschiebungen`, `phys-vektor-richtung`, `phys-weg-verschiebung` (Lernkarten
+  zeigen `task.resultDrawing`). Tests `phys/verschiebungen.test.ts` (Teilstrecken aus dem Aufgabentext gelesen und mit eigenen
+  Einheitsvektoren gerechnet; jede falsche Antwort = Wert ihres Fehlers; Bild passt und zeigt nichts vor der Antwort).
 - Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
   Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
