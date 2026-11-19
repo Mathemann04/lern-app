@@ -1,0 +1,763 @@
+import { polyAt, polyMul } from '../analysis/signChart.ts'
+import type { Explanation } from '../explain/texts.ts'
+import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
+import { type Rng, createRng } from '../random/rng.ts'
+import { type Rational, rat, ratDiv, ratEq, ratNeg } from '../rational.ts'
+import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
+import { formOfLatex } from '../tasks/variety.ts'
+import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
+import {
+  type Analysis,
+  type Gap,
+  type Lin,
+  type Piece,
+  type RationalFn,
+  type Side,
+  type Writing,
+  type Zero,
+  analyze,
+  canonical,
+  domainLatex,
+  expanded,
+  flippedAt,
+  fracLatex,
+  multOf,
+  needsFactoring,
+  outC,
+  piecePoly,
+  polyLatex,
+  ratLatex,
+  reducedValue,
+  rootsOf,
+  samePoly,
+  scaledAt,
+  sideDeg,
+  sidePoly,
+  split,
+  writingLatex,
+  writingPoly,
+  xOut,
+} from './rationalFn.ts'
+
+// Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, docs/PLAN-M13.md): gebrochen-rationale Funktionen mit den Fragen
+// „Definitionsbereich und Lücken“ (Baustein luecken: Definitionsbereich, Art jeder Lücke, hebbar oder Pol mit Ordnung, Wert an
+// einer hebbaren Lücke) und „Nullstellen mit Ordnung“ (Baustein nullstellen). Vorher werden Zähler und Nenner zerlegt und der
+// Bruch gekürzt, wie im Skript: Definitionsbereich aus der ungekürzten Form, Ordnungen nach dem Kürzen. Die Stufe sagt nur,
+// wie verschachtelt die Funktion dasteht (zerlegt, quadratisch ausmultipliziert, mit x ausklammern, Nullstelle raten, (a − x),
+// gemeinsame Faktoren). Ab Stufe 3 fragt eine Aufgabe beide Fragen, wenn beide angekreuzt sind (curvePlan).
+// Falsche Antworten kommen aus den typischen Fehlern (curveErrorRules.ts) an genau dieser Stelle.
+
+export type CurveQuestion = 'luecken' | 'nullstellen'
+export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen']
+
+export type CurveTask = GuidedTaskBase & {
+  readonly form: string
+  readonly functionLatex: string
+  readonly fn: RationalFn
+  readonly numWriting: Writing
+  readonly denWriting: Writing
+  readonly analysis: Analysis
+  readonly questions: readonly CurveQuestion[]
+}
+
+// Welche Fragen eine Nummer stellt, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen): ab Stufe 3 mit
+// BOTH_SHARE beide
+const BOTH_SHARE = 0.5
+export function curvePlan(main: CurveQuestion, level: Level, s: number): readonly CurveQuestion[] {
+  const rng = createRng(`untersuchen-plan:${main}:${level}:${s}`)
+  return level >= 3 && rng.chance(BOTH_SHARE) ? CURVE_QUESTIONS : [main]
+}
+
+// ---------------------------------------------------------------- Funktionen bauen
+
+type Style = 'canonical' | 'scaled' | 'flip' | 'expanded' | 'outC' | 'xOut' | 'split'
+type Spec = { readonly fn: RationalFn; readonly numW: Writing; readonly denW: Writing; readonly styles: readonly [Style, Style] }
+
+type Config = {
+  // Zahl der verschiedenen Nullstellen des Nenners bzw. eigener des Zählers (ohne gemeinsame)
+  readonly den: readonly [number, number]
+  readonly num: readonly [number, number]
+  readonly maxMult: number
+  readonly maxDeg: number
+  // Anteil mit gemeinsamen Faktoren und welche Arten (gleich oft, oben öfter, unten öfter); twoShared: Anteil mit zwei
+  readonly shared: number
+  readonly kinds: readonly ('equal' | 'numMore' | 'denMore')[]
+  readonly twoShared: number
+  readonly quad: number
+  readonly numLeads: readonly number[]
+  readonly denLeads: readonly number[]
+  readonly rootMax: number
+  readonly styles: readonly (readonly [Style, number])[]
+  readonly ascending: number
+  // mindestens eine Seite muss man zerlegen
+  readonly mustFactor: boolean
+  // höchster Grad, der nach dem Ausklammern von Zahl und x noch zu zerlegen ist (3: Nullstelle raten, erst ab Stufe 4)
+  readonly maxHidden: number
+}
+
+const CONFIGS: Readonly<Record<Level, Config>> = {
+  1: {
+    den: [1, 2], num: [0, 2], maxMult: 2, maxDeg: 3, shared: 0.35, kinds: ['equal'], twoShared: 0, quad: 0,
+    numLeads: [1, 1, 2, 3, -1, -2, 4, 5, -3], denLeads: [1, 1, 1, 1, 2],
+    rootMax: 5, styles: [['canonical', 6], ['scaled', 2], ['flip', 1]], ascending: 0, mustFactor: false, maxHidden: 2,
+  },
+  2: {
+    den: [1, 2], num: [0, 2], maxMult: 2, maxDeg: 2, shared: 0.5, kinds: ['equal', 'equal', 'numMore', 'denMore'], twoShared: 0, quad: 0.1,
+    numLeads: [1, 1, 1, 2, 3, -1, -2], denLeads: [1, 1, 1, 2, -1],
+    rootMax: 5, styles: [['canonical', 2], ['expanded', 4], ['outC', 1], ['xOut', 2]], ascending: 0, mustFactor: true, maxHidden: 2,
+  },
+  3: {
+    den: [1, 3], num: [0, 2], maxMult: 2, maxDeg: 3, shared: 0.55, kinds: ['equal', 'numMore', 'denMore'], twoShared: 0, quad: 0.2,
+    numLeads: [1, 1, 2, 3, -1, -2, -3], denLeads: [1, 1, 2, -1, 3],
+    rootMax: 4, styles: [['canonical', 1], ['expanded', 4], ['outC', 1], ['xOut', 2], ['flip', 1]], ascending: 0.15, mustFactor: true, maxHidden: 2,
+  },
+  4: {
+    den: [1, 3], num: [0, 3], maxMult: 3, maxDeg: 3, shared: 0.7, kinds: ['equal', 'equal', 'numMore', 'denMore'], twoShared: 0, quad: 0.15,
+    numLeads: [1, 1, 2, -1, -2, 3], denLeads: [1, 1, 1, 2, -1],
+    rootMax: 4, styles: [['canonical', 1], ['expanded', 5], ['split', 2], ['flip', 2], ['outC', 1]], ascending: 0.25, mustFactor: true, maxHidden: 3,
+  },
+  5: {
+    den: [2, 3], num: [1, 3], maxMult: 3, maxDeg: 4, shared: 0.9, kinds: ['equal', 'numMore', 'denMore'], twoShared: 0.5, quad: 0.15,
+    numLeads: [1, 2, -1, -2, 3, -3], denLeads: [1, 1, 2, -1],
+    rootMax: 3, styles: [['expanded', 5], ['split', 2], ['flip', 2], ['xOut', 2]], ascending: 0.3, mustFactor: true, maxHidden: 3,
+  },
+}
+
+function pickDistinct(rng: Rng, count: number, max: number, avoid: ReadonlySet<number>): number[] | null {
+  const pool = rng.shuffle(Array.from({ length: 2 * max + 1 }, (_, i) => i - max).filter((a) => !avoid.has(a)))
+  return pool.length >= count ? pool.slice(0, count) : null
+}
+
+function weighted<T>(rng: Rng, items: readonly (readonly [T, number])[]): T {
+  const total = items.reduce((s, [, w]) => s + w, 0)
+  let r = rng.next() * total
+  for (const [item, w] of items) {
+    r -= w
+    if (r < 0) return item
+  }
+  return items[items.length - 1][0]
+}
+
+const QUADS = [1, 4, 9, 2, 3]
+const multPick = (rng: Rng, max: number) => (rng.chance(0.62) ? 1 : max >= 3 && rng.chance(0.3) ? 3 : 2)
+
+// Schreibweise einer Seite im gewünschten Stil; null, wenn er nicht passt
+function writeSide(rng: Rng, s: Side, style: Style, cfg: Config): Writing | null {
+  const order = rng.chance(cfg.ascending) ? 'asc' : 'desc'
+  const nonzero = s.lins.filter((l) => l.root !== 0)
+  const hidden = (w: Writing) => w.pieces.every((p) => p.kind !== 'expanded' || hiddenDeg(p) <= cfg.maxHidden)
+  let w: Writing | null = null
+  switch (style) {
+    case 'canonical':
+      w = canonical(s)
+      break
+    case 'scaled':
+      w = nonzero.length > 0 ? scaledAt(s, rng.pick(nonzero).root) : null
+      break
+    case 'flip':
+      w = nonzero.some((l) => l.root > 0) ? flippedAt(s, rng.pick(nonzero.filter((l) => l.root > 0)).root) : null
+      break
+    case 'expanded':
+      w = sideDeg(s) >= 2 && sidePoly(s).filter((c) => c.n !== 0n).length >= 2 ? expanded(s, order) : null
+      break
+    case 'outC':
+      w = sideDeg(s) >= 2 && s.c !== 1 && s.lins.length > 0 ? outC(s, order) : null
+      break
+    case 'xOut':
+      w = xOut(s, order)
+      if (w && !w.pieces.some((p) => p.kind === 'expanded' && p.lins.length > 0 && sideDegOf(p) >= 2)) w = null
+      break
+    case 'split':
+      w = nonzero.length > 0 ? split(s, rng.pick(nonzero).root, order) : null
+      if (w && !needsFactoring(w)) w = null
+      break
+  }
+  return w && hidden(w) ? w : null
+}
+const sideDegOf = (p: Piece) => (p.kind === 'expanded' ? p.lins.reduce((d, l) => d + l.mult, 0) + (p.quad ? 2 : 0) : 0)
+// Grad nach dem Ausklammern einer Potenz von x (was man mit Raten, Vieta oder binomischen Formeln zerlegt)
+const hiddenDeg = (p: Piece) => (p.kind === 'expanded' ? p.lins.filter((l) => l.root !== 0).reduce((d, l) => d + l.mult, 0) + (p.quad ? 2 : 0) : 0)
+
+function randomSpec(rng: Rng, level: Level): Spec | null {
+  const cfg = CONFIGS[level]
+  const denCount = rng.int(cfg.den[0], cfg.den[1])
+  const denRoots = pickDistinct(rng, denCount, cfg.rootMax, new Set())
+  if (!denRoots) return null
+  const den: Lin[] = denRoots.map((root) => ({ root, mult: multPick(rng, cfg.maxMult) }))
+  const num: Lin[] = []
+  // gemeinsame Faktoren
+  if (rng.chance(cfg.shared)) {
+    const count = denRoots.length >= 2 && rng.chance(cfg.twoShared) ? 2 : 1
+    for (const root of rng.shuffle(denRoots).slice(0, count)) {
+      const d = den.find((l) => l.root === root)!
+      const kind = rng.pick(cfg.kinds)
+      if (kind === 'equal') num.push({ root, mult: d.mult })
+      else if (kind === 'numMore') num.push({ root, mult: d.mult + 1 })
+      else if (d.mult >= 2) num.push({ root, mult: d.mult - 1 })
+      else {
+        // unten öfter: Der Nenner bekommt den Faktor zweimal
+        den[den.indexOf(d)] = { root, mult: 2 }
+        num.push({ root, mult: 1 })
+      }
+    }
+  }
+  const own = pickDistinct(rng, rng.int(cfg.num[0], cfg.num[1]), cfg.rootMax, new Set(denRoots))
+  if (!own) return null
+  for (const root of own) num.push({ root, mult: multPick(rng, cfg.maxMult) })
+  const quadSide = rng.chance(cfg.quad) ? (rng.chance(0.5) ? 'num' : 'den') : null
+  const numSide: Side = { c: rng.pick(cfg.numLeads), lins: num, ...(quadSide === 'num' ? { quad: rng.pick(QUADS) } : {}) }
+  const denSide: Side = { c: rng.pick(cfg.denLeads), lins: den, ...(quadSide === 'den' ? { quad: rng.pick(QUADS) } : {}) }
+  if (sideDeg(numSide) > (level === 1 ? 3 : cfg.maxDeg + 1) || sideDeg(denSide) > cfg.maxDeg || sideDeg(denSide) === 0) return null
+  // Schreibweisen
+  const pickStyle = () => weighted(rng, cfg.styles)
+  let numStyle = sideDeg(numSide) === 0 ? 'canonical' : pickStyle()
+  let denStyle = pickStyle()
+  let numW = writeSide(rng, numSide, numStyle, cfg)
+  let denW = writeSide(rng, denSide, denStyle, cfg)
+  if (!numW) [numStyle, numW] = ['canonical', canonical(numSide)]
+  if (!denW) [denStyle, denW] = ['canonical', canonical(denSide)]
+  if (cfg.mustFactor && !needsFactoring(numW) && !needsFactoring(denW)) {
+    const w = writeSide(rng, denSide, 'expanded', cfg) ?? null
+    if (!w) return null
+    ;[denStyle, denW] = ['expanded', w]
+  }
+  return { fn: { num: numSide, den: denSide }, numW, denW, styles: [numStyle, denStyle] }
+}
+
+// ---------------------------------------------------------------- Zerlegen
+
+type Method = 'zahl' | 'x' | 'raten' | 'binom3' | 'binom' | 'vieta' | 'quad'
+type Chain = { readonly sentences: readonly string[]; readonly methods: readonly Method[]; readonly guessed: readonly number[]; readonly last: readonly number[] }
+
+const linLatex = (a: number) => (a === 0 ? 'x' : a > 0 ? `x - ${a}` : `x + ${-a}`)
+const xPow = (r: number) => (r === 1 ? 'x' : `x^{${r}}`)
+const roots = (lins: readonly Lin[]) => lins.flatMap((l) => Array.from({ length: l.mult }, () => l.root))
+const lins = (rs: readonly number[]): Lin[] => {
+  const out: Lin[] = []
+  for (const r of rs) {
+    const l = out.find((v) => v.root === r)
+    if (l) out[out.indexOf(l)] = { root: r, mult: l.mult + 1 }
+    else out.push({ root: r, mult: 1 })
+  }
+  return out
+}
+const polyOf = (rs: readonly number[], quad?: number) => sidePoly({ c: 1, lins: lins(rs), ...(quad ? { quad } : {}) })
+
+// Rechenweg beim Zerlegen eines ausmultiplizierten Stücks: Zahl ausklammern, x ausklammern, Nullstelle raten und teilen,
+// zum Schluss binomische Formel, Vieta oder x² + q
+function factorChain(p: Extract<Piece, { kind: 'expanded' }>): Chain {
+  const sentences: string[] = []
+  const methods: Method[] = []
+  const guessed: number[] = []
+  let rest = roots(p.lins)
+  let current = polyLatex(piecePoly(p), p.order)
+  if (p.k !== 1) {
+    const inner = polyLatex(polyOf(rest, p.quad))
+    sentences.push(`Zahl vor der höchsten Potenz ausklammern: $${current} = ${p.k === -1 ? '-' : p.k}(${inner})$.`)
+    methods.push('zahl')
+    current = inner
+  }
+  const r0 = rest.filter((a) => a === 0).length
+  if (r0 > 0) {
+    rest = rest.filter((a) => a !== 0)
+    const inner = polyLatex(polyOf(rest, p.quad))
+    sentences.push(`$${xPow(r0)}$ ausklammern: $${current} = ${xPow(r0)}(${inner})$.`)
+    methods.push('x')
+    current = inner
+  }
+  while (rest.length + (p.quad ? 2 : 0) >= 3) {
+    const r = [...new Set(rest)].sort((a, b) => Math.abs(a) - Math.abs(b) || b - a)[0]
+    const left = [...rest]
+    left.splice(left.indexOf(r), 1)
+    const q = polyLatex(polyOf(left, p.quad))
+    sentences.push(`Nullstelle raten: Für $x = ${r}$ ist $${current} = 0$. Polynomdivision: $(${current}) : (${linLatex(r)}) = ${q}$.`)
+    methods.push('raten')
+    guessed.push(r)
+    rest = left
+    current = q
+  }
+  if (p.quad && rest.length === 0) {
+    sentences.push(`$${current}$ ist immer positiv und hat keine Nullstelle; es bleibt so stehen.`)
+    methods.push('quad')
+  } else if (rest.length === 2) {
+    const [a, b] = [...rest].sort((u, v) => u - v)
+    const target = writingLatex(canonical({ c: 1, lins: lins(rest) }))
+    if (a === -b) {
+      sentences.push(`Dritte binomische Formel: $${current} = ${target}$.`)
+      methods.push('binom3')
+    } else if (a === b) {
+      sentences.push(`Binomische Formel: $${current} = ${target}$.`)
+      methods.push('binom')
+    } else {
+      sentences.push(`Vieta: zwei Zahlen mit dem Produkt $${a * b}$ und der Summe $${-(a + b)}$, also $${-a}$ und $${-b}$: $${current} = ${target}$.`)
+      methods.push('vieta')
+    }
+  }
+  return { sentences, methods, guessed, last: rest.length === 2 && !p.quad ? rest : [] }
+}
+
+const METHOD_HINT: Readonly<Record<Method, string>> = {
+  zahl: 'Klammere zuerst die Zahl vor der höchsten Potenz aus.',
+  x: 'Klammere zuerst die höchste Potenz von $x$ aus, die in jedem Glied steckt.',
+  raten: 'Rate eine Nullstelle $r$ (ein Teiler der Zahl ohne $x$, etwa $\\pm 1$, $\\pm 2$) und teile durch $(x - r)$.',
+  binom3: 'Denk an die dritte binomische Formel $a^2 - b^2 = (a - b)(a + b)$.',
+  binom: 'Denk an die binomischen Formeln $(a \\pm b)^2 = a^2 \\pm 2ab + b^2$.',
+  vieta: 'Suche zwei Zahlen, deren Produkt die Zahl ohne $x$ und deren Summe die Zahl vor $x$ ist.',
+  quad: '$x^2 + q$ mit $q > 0$ wird nie $0$.',
+}
+
+type Wrong = { readonly content: string; readonly rule: string }
+type SideWrong = { readonly side: Side; readonly rule: string }
+
+const expandedPieces = (w: Writing) => w.pieces.filter((p): p is Extract<Piece, { kind: 'expanded' }> => p.kind === 'expanded' && p.lins.length > 0)
+
+// falsche Zerlegungen der Seite: je Fehler die Seite, die herauskäme
+function factorWrongs(s: Side, w: Writing): SideWrong[] {
+  const out: SideWrong[] = []
+  const all = roots(s.lins)
+  const replace = (from: readonly number[], to: readonly number[], c = s.c, quad = s.quad): Side => {
+    const left = [...all]
+    for (const r of from) left.splice(left.indexOf(r), 1)
+    return { c, lins: lins([...left, ...to]), ...(quad ? { quad } : {}) }
+  }
+  for (const p of expandedPieces(w)) {
+    const hidden = roots(p.lins)
+    const chain = factorChain(p)
+    const nonzero = hidden.filter((a) => a !== 0)
+    if (nonzero.length > 0) out.push({ side: replace(nonzero, nonzero.map((a) => -a)), rule: 'unt-root-sign' })
+    if (chain.last.length === 2) {
+      const [a, b] = chain.last
+      if (a === -b) out.push({ side: replace([a, b], [Math.abs(a), Math.abs(a)]), rule: 'unt-binom-confused' })
+      else if (a === b) out.push({ side: replace([a, b], [a, -a]), rule: 'unt-binom-confused' })
+      else {
+        const pair = viétaPair(a, b)
+        if (pair) out.push({ side: replace([a, b], pair), rule: 'unt-vieta-pair' })
+      }
+    }
+    if (p.quad && Number.isInteger(Math.sqrt(p.quad))) {
+      const q = Math.sqrt(p.quad)
+      out.push({ side: { ...replace([], [q, -q]), quad: undefined }, rule: 'unt-sum-of-squares' })
+    }
+    if (hidden.includes(0)) out.push({ side: replace(hidden.filter((a) => a === 0), []), rule: 'unt-x-lost' })
+    if (p.k !== 1) out.push({ side: replace([], [], s.c / p.k), rule: 'unt-lead-lost' })
+    for (const r of chain.guessed) if (r !== 0) out.push({ side: replace([r], [-r]), rule: 'unt-guess-sign' })
+  }
+  const correct = sidePoly(s)
+  return out.filter((v) => Number.isInteger(v.side.c) && !samePoly(sidePoly(v.side), correct))
+}
+
+// zwei ganze Zahlen mit demselben Produkt wie a·b, aber anderer Summe (nicht nur mit umgedrehtem Vorzeichen)
+function viétaPair(a: number, b: number): [number, number] | null {
+  const q = a * b
+  const options: [number, number][] = []
+  for (let u = 1; u <= Math.abs(q); u++) {
+    if (q % u !== 0) continue
+    for (const [x, y] of [[u, q / u], [-u, -q / u]] as [number, number][]) {
+      const sum = x + y
+      if (sum === a + b || sum === -(a + b) || x > y) continue
+      options.push([x, y])
+    }
+  }
+  options.sort((p, r) => Math.abs(p[0] + p[1] - (a + b)) - Math.abs(r[0] + r[1] - (a + b)))
+  return options[0] ?? null
+}
+
+// ---------------------------------------------------------------- Schritte
+
+const math = (s: string) => `$${s}$`
+
+// verschiedene Fehler zuerst, höchstens drei falsche Antworten; mischt die Reihenfolge
+function choiceStep(rng: Rng, s: { id: string; title: string; question: string; correct: string; wrongs: readonly Wrong[]; hint: string; explanation: Explanation; established: readonly string[]; cards: readonly string[] }): GuidedStep {
+  const seen = new Set([s.correct])
+  const shuffled = rng.shuffle(s.wrongs)
+  const ordered = [...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) === i), ...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) !== i)]
+  const wrongs: Wrong[] = []
+  for (const w of ordered) {
+    if (seen.has(w.content) || wrongs.length >= 3) continue
+    seen.add(w.content)
+    wrongs.push(w)
+  }
+  const choices: Choice[] = [
+    { id: 'richtig', content: s.correct, correct: true },
+    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: w.content, correct: false, errorRuleId: w.rule, whyWrong: curveErrorRule(w.rule).why })),
+  ]
+  return { id: s.id, title: s.title, question: s.question, choices: rng.shuffle(choices), hint: s.hint, explanation: s.explanation, established: s.established, cards: s.cards }
+}
+
+const SIDE_NAME = { num: 'Zähler', den: 'Nenner' } as const
+
+// zerlegt, wie man es aufschreibt: Faktoren, die schon dastanden, bleiben vorn an ihrem Platz (nur x^k ganz vorn), der Rest
+// zerlegt dahinter. So verrät die Reihenfolge nicht, welche Zerlegung die richtige ist
+function factoredLike(w: Writing, s: Side): Writing {
+  const kept = w.pieces.filter((p) => p.kind !== 'expanded')
+  let rest: Side = s
+  for (const p of kept) {
+    if (p.kind === 'lin') {
+      const m = multOf(rest, p.root)
+      if (m < p.mult || p.k !== 1) return canonical(s)
+      rest = { ...rest, lins: rest.lins.map((l) => (l.root === p.root ? { ...l, mult: l.mult - p.mult } : l)).filter((l) => l.mult > 0) }
+    } else if (p.kind === 'quad') rest = { ...rest, quad: undefined }
+  }
+  const tail = canonical(rest)
+  const pieces = [...kept, ...tail.pieces]
+  const isX = (p: Piece) => p.kind === 'lin' && p.root === 0
+  return { c: tail.c, pieces: [...pieces.filter(isX), ...pieces.filter((p) => !isX(p))] }
+}
+
+function factorStep(rng: Rng, which: 'num' | 'den', s: Side, w: Writing): GuidedStep {
+  const chains = expandedPieces(w).map(factorChain)
+  const correct = writingLatex(factoredLike(w, s))
+  const given = writingLatex(w)
+  return choiceStep(rng, {
+    id: `zerlegen-${which === 'num' ? 'zaehler' : 'nenner'}`,
+    title: `${SIDE_NAME[which]} zerlegen`,
+    question: `Zerlege den ${SIDE_NAME[which]} $${given}$ so weit wie möglich in Faktoren.`,
+    correct: math(correct),
+    wrongs: factorWrongs(s, w).map((v) => ({ content: math(writingLatex(factoredLike(w, v.side))), rule: v.rule })),
+    hint: METHOD_HINT[chains[0]?.methods[0] ?? 'vieta'],
+    explanation: { detailed: `${chains.flatMap((c) => c.sentences).join(' ')} Zusammen: $${given} = ${correct}$.`, short: math(`${given} = ${correct}`) },
+    established: [`${given} = ${correct}`],
+    cards: [CURVE_CARD.zerlegen],
+  })
+}
+
+const hiddenRoots = (w: Writing) => expandedPieces(w).flatMap((p) => roots(p.lins))
+const sameSet = (a: readonly number[], b: readonly number[]) => {
+  const [u, v] = [[...new Set(a)].sort((x, y) => x - y), [...new Set(b)].sort((x, y) => x - y)]
+  return u.length === v.length && u.every((x, i) => x === v[i])
+}
+
+function domainStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
+  const excl = rootsOf(spec.fn.den)
+  const Dl = `D_f = ${domainLatex(excl)}`
+  const wrongs: Wrong[] = []
+  const add = (set: readonly number[], rule: string) => {
+    if (!sameSet(set, excl)) wrongs.push({ content: math(`D_f = ${domainLatex(set)}`), rule })
+  }
+  const hebbar = an.gaps.filter((g) => g.kind === 'hebbar').map((g) => g.at)
+  if (hebbar.length > 0) add(excl.filter((a) => !hebbar.includes(a)), 'unt-dom-cancelled')
+  add(excl.map((a) => -a), 'unt-root-sign')
+  const numRoots = rootsOf(spec.fn.num)
+  if (numRoots.length > 0) add(numRoots, 'unt-dom-numerator')
+  const hidden = hiddenRoots(spec.denW)
+  const pair = hidden.find((a) => a > 0 && hidden.includes(-a))
+  if (pair !== undefined) add(excl.filter((a) => a !== -pair), 'unt-dom-one-root')
+  if (spec.fn.den.quad && Number.isInteger(Math.sqrt(spec.fn.den.quad))) add([...excl, Math.sqrt(spec.fn.den.quad), -Math.sqrt(spec.fn.den.quad)], 'unt-sum-of-squares')
+  if (hidden.includes(0)) add(excl.filter((a) => a !== 0), 'unt-x-lost')
+  const denLatex = writingLatex(canonical(spec.fn.den))
+  const places = excl.length === 1 ? `$x = ${excl[0]}$` : `${excl.slice(0, -1).map((a) => `$x = ${a}$`).join(', ')} und $x = ${excl.at(-1)}$`
+  const noRoot = spec.fn.den.quad ? ` Der Faktor $x^{2} + ${spec.fn.den.quad}$ wird nie $0$.` : ''
+  return choiceStep(rng, {
+    id: 'definition',
+    title: 'Definitionsbereich',
+    question: 'Gib den Definitionsbereich $D_f$ an.',
+    correct: math(Dl),
+    wrongs,
+    hint: 'Der Nenner darf nicht $0$ werden. Lies die Stellen am ungekürzten Bruch ab, jeder Linearfaktor gibt eine.',
+    explanation: {
+      detailed: `Der Nenner $${denLatex}$ ist $0$ für ${places}.${noRoot} ${excl.length === 1 ? 'Diese Stelle fehlt' : 'Diese Stellen fehlen'} in $D_f$, auch wenn sich ein Faktor später wegkürzt: $${Dl}$.`,
+      short: math(Dl),
+    },
+    established: [Dl],
+    cards: [CURVE_CARD.definition],
+  })
+}
+
+// Wie ein Bruch aus zwei Seiten dasteht (ohne Faktoren zu kürzen): Zahlen gekürzt, Zähler und Nenner mit positiver Zahl, das
+// Vorzeichen vor dem Bruch; ohne Nenner steckt es in der Zahl vor den Klammern („-(x + 4)“, nie „-x + 4“)
+type Shown = { readonly sign: number; readonly num: Side; readonly den: Side; readonly hasDen: boolean }
+function shown(num: Side, den: Side): Shown {
+  const g = gcd(Math.abs(num.c), Math.abs(den.c))
+  const sign = Math.sign(num.c) * Math.sign(den.c)
+  const d: Side = { ...den, c: Math.abs(den.c) / g }
+  const hasDen = d.c !== 1 || d.lins.length > 0 || d.quad !== undefined
+  return { sign, num: { ...num, c: ((hasDen ? 1 : sign) * Math.abs(num.c)) / g }, den: d, hasDen }
+}
+function sidesLatex(num: Side, den: Side): string {
+  const s = shown(num, den)
+  if (!s.hasDen) return writingLatex(canonical(s.num))
+  const latex = fracLatex(canonical(s.num), canonical(s.den))
+  return s.sign > 0 ? latex : `-${latex}`
+}
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
+const fnLatexOf = (f: RationalFn) => sidesLatex(f.num, f.den)
+// gleiche Funktion? (über Kreuz malgenommen)
+const sameFn = (f: RationalFn, g: RationalFn) => samePoly(polyMul(sidePoly(f.num), sidePoly(g.den)), polyMul(sidePoly(g.num), sidePoly(f.den)))
+
+const setMult = (s: Side, root: number, mult: number): Side => ({ ...s, lins: [...s.lins.filter((l) => l.root !== root), ...(mult > 0 ? [{ root, mult }] : [])] })
+
+function cancelStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
+  const f = spec.fn
+  const red = an.reduced
+  const correct = `f(x) = ${fnLatexOf(red)}`
+  const wrongs: Wrong[] = []
+  const push = (g: RationalFn, rule: string) => {
+    if (!sameFn(g, red)) wrongs.push({ content: math(`f(x) = ${fnLatexOf(g)}`), rule })
+  }
+  for (const a of an.common) {
+    const m = multOf(f.num, a)
+    const n = multOf(f.den, a)
+    if (m !== n) {
+      push({ num: setMult(red.num, a, 0), den: setMult(red.den, a, 0) }, 'unt-cancel-power')
+      push({ num: setMult(red.num, a, n > m ? n - m : 0), den: setMult(red.den, a, m > n ? m - n : 0) }, 'unt-cancel-side')
+    }
+    const flips = [spec.numW, spec.denW].filter((w) => w.pieces.some((p) => p.kind === 'lin' && p.root === a && p.k === -1 && p.mult % 2 === 1)).length
+    if (flips === 1) push({ num: { ...red.num, c: -red.num.c }, den: red.den }, 'unt-cancel-minus')
+  }
+  // oben kürzt sich alles weg: 0 statt 1 stehen lassen
+  if (red.num.lins.length === 0 && !red.num.quad) wrongs.push({ content: math(`f(x) = \\frac{0}{${writingLatex(canonical({ ...red.den, c: Math.abs(red.den.c) }))}}`), rule: 'unt-cancel-zero' })
+  // die Zahl vor den Klammern verloren (oben bzw. unten)
+  if (Math.abs(red.num.c) !== 1 || Math.abs(red.den.c) !== 1) push({ num: { ...red.num, c: Math.sign(red.num.c) }, den: { ...red.den, c: Math.sign(red.den.c) } }, 'unt-cancel-lead')
+  // (x + a) gegen (x - a) gekürzt
+  const opposite = rootsOf(red.num).find((a) => a !== 0 && multOf(red.den, -a) > 0)
+  if (opposite !== undefined) push({ num: setMult(red.num, opposite, multOf(red.num, opposite) - 1), den: setMult(red.den, -opposite, multOf(red.den, -opposite) - 1) }, 'unt-cancel-sign')
+  // aus Summen gekürzt: (x - p)/(x - q) → p/q
+  const single = (s: Side) => s.c === 1 && !s.quad && s.lins.length === 1 && s.lins[0].mult === 1 && s.lins[0].root !== 0
+  if (single(red.num) && single(red.den)) wrongs.push({ content: math(`f(x) = ${ratLatex(ratDiv(rat(red.num.lins[0].root), rat(red.den.lins[0].root)))}`), rule: 'unt-cancel-sum' })
+  const factorOf = (a: number) => (a === 0 ? 'x' : `(${linLatex(a)})`)
+  const factors = an.common.map((a) => `${factorOf(a)}${Math.min(multOf(f.num, a), multOf(f.den, a)) > 1 ? `^{${Math.min(multOf(f.num, a), multOf(f.den, a))}}` : ''}`).join('')
+  const excl = rootsOf(f.den).map((a) => `x \\ne ${a}`).join(',\\ ')
+  return choiceStep(rng, {
+    id: 'kuerzen',
+    title: 'Kürzen',
+    question: 'Kürze den Bruch so weit wie möglich.',
+    correct: math(correct),
+    wrongs,
+    hint: 'Kürze nur Faktoren, die oben und unten stehen, und jeden nur so oft, wie er auf beiden Seiten vorkommt. $(a - x) = -(x - a)$.',
+    explanation: {
+      detailed: `Oben und unten steht $${factors}$: kürzen. Das gilt für $x \\in D_f$, also $${excl}$: $${correct}$.`,
+      short: math(correct),
+    },
+    established: [`${correct} \\quad (${excl})`],
+    cards: [CURVE_CARD.kuerzen],
+  })
+}
+
+const gapLabel = (g: Gap) => (g.kind === 'hebbar' ? 'hebbare Lücke' : `Pol ${g.order}. Ordnung`)
+
+function gapStep(rng: Rng, spec: Spec, g: Gap, k: number): GuidedStep {
+  const wrongs: Wrong[] = []
+  const add = (content: string, rule: string) => {
+    if (content !== gapLabel(g)) wrongs.push({ content, rule })
+  }
+  const denDeg = sideDeg(spec.fn.den)
+  if (g.kind === 'hebbar') {
+    add(`Pol ${g.denMult}. Ordnung`, 'unt-removable-as-pole')
+    add(`Nullstelle ${Math.max(1, g.numMult - g.denMult)}. Ordnung`, 'unt-gap-as-zero')
+  } else if (g.numMult > 0) {
+    add('hebbare Lücke', 'unt-pole-as-removable')
+    add(`Pol ${g.denMult}. Ordnung`, 'unt-order-before-cancel')
+    if (g.order >= 2) add('Pol 1. Ordnung', 'unt-order-exponent')
+  } else {
+    if (g.order >= 2) add('Pol 1. Ordnung', 'unt-order-exponent')
+    if (denDeg >= 2 && denDeg <= 4) add(`Pol ${denDeg}. Ordnung`, 'unt-order-degree')
+    add(`Nullstelle ${g.order}. Ordnung`, 'unt-den-as-zero')
+  }
+  const factor = g.at === 0 ? 'x' : `(${linLatex(g.at)})`
+  const pow = (k: number) => (k === 1 ? factor : `${factor}^{${k}}`)
+  const where = g.numMult === 0 ? `Im Zähler steht $${factor}$ nicht.` : `Der Faktor $${factor}$ steht im Nenner ${times(g.denMult)}, im Zähler ${times(g.numMult)}.`
+  const after =
+    g.kind === 'hebbar'
+      ? ' Er kürzt sich ganz aus dem Nenner weg; die gekürzte Form ist an dieser Stelle definiert: hebbare Lücke.'
+      : g.numMult === 0
+        ? ` Im Nenner steht $${pow(g.denMult)}$: Pol ${g.order}. Ordnung, ${g.order % 2 === 1 ? 'mit' : 'ohne'} Vorzeichenwechsel.`
+        : ` Nach dem Kürzen bleibt $${pow(g.order)}$ im Nenner: Pol ${g.order}. Ordnung, ${g.order % 2 === 1 ? 'mit' : 'ohne'} Vorzeichenwechsel.`
+  return choiceStep(rng, {
+    id: `luecke-${k + 1}`,
+    title: 'Art der Lücke',
+    question: `Was liegt bei $x = ${g.at}$ vor?`,
+    correct: gapLabel(g),
+    wrongs,
+    hint: 'Kürze zuerst. Verschwindet der Faktor ganz aus dem Nenner, ist die Lücke hebbar; sonst ist es ein Pol, seine Ordnung ist die Hochzahl, die im Nenner übrig bleibt.',
+    explanation: { detailed: `${where}${after}`, short: gapLabel(g) },
+    established: [`x = ${g.at}:\\ \\text{${gapLabel(g)}}`],
+    cards: [CURVE_CARD.luecken, CURVE_CARD.ordnung],
+  })
+}
+const times = (k: number) => (k === 1 ? 'einmal' : k === 2 ? 'zweimal' : k === 3 ? 'dreimal' : `${k}-mal`)
+
+function valueStep(rng: Rng, spec: Spec, an: Analysis, g: Gap, k: number): GuidedStep | null {
+  const v = reducedValue(spec.fn, g.at)
+  if (!v) return null
+  const red = an.reduced
+  // eingesetzt in Zähler und Nenner, wie die gekürzte Form dasteht (Befund der unabhängigen Prüfung)
+  const s = shown(red.num, red.den)
+  const zv = polyAt(sidePoly(s.num), rat(g.at))
+  const nv = polyAt(sidePoly(s.den), rat(g.at))
+  const wrongs: Wrong[] = []
+  const add = (w: Rational | null, rule: string, text?: string) => {
+    if (text) wrongs.push({ content: text, rule })
+    else if (w && !ratEq(w, v)) wrongs.push({ content: math(ratLatex(w)), rule })
+  }
+  add(rat(1), 'unt-value-one')
+  add(rat(0), 'unt-value-zero')
+  add(null, 'unt-value-none', 'Der Grenzwert existiert nicht.')
+  // nur in den Zähler eingesetzt (mit dem Minus davor); ohne Nenner gibt es diesen Fehler nicht
+  if (s.hasDen) add(s.sign < 0 ? ratNeg(zv) : zv, 'unt-value-numerator')
+  const red1 = fnLatexOf(red)
+  const quotient = s.hasDen ? `${s.sign < 0 ? '-' : ''}\\frac{${ratLatex(zv)}}{${ratLatex(nv)}}` : ratLatex(zv)
+  const valueLatex = ratLatex(v)
+  return choiceStep(rng, {
+    id: `wert-${k + 1}`,
+    title: 'Wert an der Lücke',
+    question: `Gegen welchen Wert geht $f(x)$ für $x \\to ${g.at}$?`,
+    correct: math(valueLatex),
+    wrongs,
+    hint: `Setze $x = ${g.at}$ in die gekürzte Form ein.`,
+    explanation: {
+      detailed: `Für $x \\ne ${g.at}$ ist $f(x) = ${red1}$. Diese Form ist bei $x = ${g.at}$ definiert; einsetzen: ${quotient === valueLatex ? `$${valueLatex}$` : `$${quotient} = ${valueLatex}$`}. Mit diesem Wert lässt sich die Lücke schließen (stetige Ergänzung).`,
+      short: math(`\\lim_{x \\to ${g.at}} f(x) = ${valueLatex}`),
+    },
+    established: [`\\lim_{x \\to ${g.at}} f(x) = ${valueLatex}`],
+    cards: [CURVE_CARD.wert],
+  })
+}
+
+const ordinal = (k: number) => `${k}. Ordnung`
+function zerosText(zs: readonly Zero[]): string {
+  if (zs.length === 0) return 'keine Nullstellen'
+  const parts = [...zs].sort((a, b) => a.at - b.at).map((z) => `$x = ${z.at}$ (${ordinal(z.order)})`)
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}`
+}
+const zerosLatex = (zs: readonly Zero[]) =>
+  zs.length === 0 ? '\\text{keine Nullstellen}' : `\\text{Nullstellen: } ${[...zs].sort((a, b) => a.at - b.at).map((z) => `x = ${z.at}\\ (\\text{${ordinal(z.order)}})`).join(',\\ ')}`
+
+function zerosStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
+  const f = spec.fn
+  const correct = zerosText(an.zeros)
+  const wrongs: Wrong[] = []
+  const add = (zs: readonly Zero[], rule: string) => {
+    const text = zerosText(zs)
+    if (text !== correct) wrongs.push({ content: text, rule })
+  }
+  const commonZeros = an.common.map((a) => ({ at: a, order: Math.max(1, multOf(f.num, a) - multOf(f.den, a)) }))
+  if (commonZeros.length > 0) add([...an.zeros, ...commonZeros], 'unt-gap-as-zero')
+  if (an.zeros.some((z) => z.order >= 2)) add(an.zeros.map((z) => ({ at: z.at, order: 1 })), 'unt-order-exponent')
+  add(an.zeros.map((z) => ({ at: -z.at, order: z.order })), 'unt-root-sign')
+  const denOnly = f.den.lins.filter((l) => multOf(f.num, l.root) === 0)
+  if (denOnly.length > 0) add(denOnly.map((l) => ({ at: l.root, order: l.mult })), 'unt-den-as-zero')
+  if (hiddenRoots(spec.numW).includes(0) && an.zeros.some((z) => z.at === 0)) add(an.zeros.filter((z) => z.at !== 0), 'unt-x-lost')
+  const numLatex = writingLatex(canonical(f.num))
+  const fromNum = rootsOf(f.num)
+  const out = an.common.length > 0 ? ` ${an.common.map((a) => `$x = ${a}$`).join(' und ')} ${an.common.length === 1 ? 'ist' : 'sind'} auch Nullstelle des Nenners und ${an.common.length === 1 ? 'gehört' : 'gehören'} nicht zu $D_f$: keine Nullstelle.` : ''
+  const detailed =
+    fromNum.length === 0
+      ? `Der Zähler $${numLatex}$ wird nie $0$: keine Nullstellen.`
+      : `Nullstellen kommen aus dem Zähler $${numLatex}$: ${fromNum.map((a) => `$x = ${a}$`).join(', ')}.${out} Die Ordnung ist die Hochzahl des Faktors: ${correct}.`
+  return choiceStep(rng, {
+    id: 'nullstellen',
+    title: 'Nullstellen',
+    question: 'Gib alle Nullstellen von $f$ mit ihrer Ordnung an.',
+    correct,
+    wrongs,
+    hint: 'Nullstellen kommen aus dem Zähler, aber nur Stellen aus $D_f$ zählen. Die Ordnung ist die Hochzahl des Faktors.',
+    explanation: { detailed, short: correct },
+    established: [zerosLatex(an.zeros)],
+    cards: [CURVE_CARD.nullstellen, CURVE_CARD.ordnung],
+  })
+}
+
+// ---------------------------------------------------------------- Aufgabe
+
+const MAX_LATEX = 72
+const MAX_COEF = 60
+
+function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): GuidedStep[] {
+  const gaps = questions.includes('luecken')
+  const zeros = questions.includes('nullstellen')
+  const steps: GuidedStep[] = []
+  if (needsFactoring(spec.denW)) steps.push(factorStep(rng, 'den', spec.fn.den, spec.denW))
+  if (gaps) steps.push(domainStep(rng, spec, an))
+  if (needsFactoring(spec.numW) && (zeros || an.common.length > 0)) steps.push(factorStep(rng, 'num', spec.fn.num, spec.numW))
+  if (gaps) {
+    if (an.common.length > 0 && level >= 2) {
+      const step = cancelStep(rng, spec, an)
+      if (step.choices.length >= 3) steps.push(step)
+    }
+    an.gaps.forEach((g, k) => {
+      steps.push(gapStep(rng, spec, g, k))
+      if (g.kind === 'hebbar' && level >= 2) {
+        const v = valueStep(rng, spec, an, g, k)
+        if (v) steps.push(v)
+      }
+    })
+  }
+  if (zeros) steps.push(zerosStep(rng, spec, an))
+  return steps
+}
+
+const INSTRUCTION: Readonly<Record<string, string>> = {
+  luecken: 'Bestimme den Definitionsbereich und die Art jeder Definitionslücke.',
+  nullstellen: 'Bestimme die Nullstellen von $f$ mit ihrer Ordnung.',
+  'luecken+nullstellen': 'Bestimme Definitionsbereich, Definitionslücken und Nullstellen von $f$.',
+}
+
+function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): string[] {
+  const lines: string[] = []
+  if (questions.includes('luecken')) {
+    lines.push(`D_f = ${domainLatex(rootsOf(spec.fn.den))}`)
+    for (const g of an.gaps) {
+      const v = g.kind === 'hebbar' && level >= 2 ? reducedValue(spec.fn, g.at) : null
+      lines.push(`x = ${g.at}:\\ \\text{${gapLabel(g)}}${v ? `,\\ f(x) \\to ${ratLatex(v)}` : ''}`)
+    }
+  }
+  if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros))
+  return lines
+}
+
+function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[]): boolean {
+  const { fn } = spec
+  if (questions.includes('luecken') && (an.gaps.length === 0 || an.gaps.length > 3)) return false
+  if (questions.includes('nullstellen') && rootsOf(fn.num).length === 0) return false
+  // nach dem Kürzen nicht konstant
+  if (sideDeg(an.reduced.num) === 0 && sideDeg(an.reduced.den) === 0) return false
+  for (const s of [fn.num, fn.den]) if (sidePoly(s).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
+  for (const w of [spec.numW, spec.denW]) for (const p of w.pieces) if (piecePoly(p).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
+  if (!samePoly(writingPoly(spec.numW), sidePoly(fn.num)) || !samePoly(writingPoly(spec.denW), sidePoly(fn.den))) throw new Error('Schreibweise passt nicht zur Funktion')
+  if (fracLatex(spec.numW, spec.denW).length > MAX_LATEX) return false
+  // keine zwei gleichen Faktoren x² + q oben und unten
+  return !(fn.num.quad && fn.den.quad)
+}
+
+export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQuestion[]): Omit<CurveTask, 'ref'> | null {
+  const spec = randomSpec(rng, level)
+  if (!spec) return null
+  const an = analyze(spec.fn)
+  if (!acceptable(spec, an, questions)) return null
+  const steps = stepsOf(rng, spec, an, questions, level)
+  if (steps.length === 0 || steps.some((s) => s.choices.length < 3)) return null
+  const fLatex = fracLatex(spec.numW, spec.denW)
+  const key = questions.join('+')
+  const pattern = [...an.gaps.map((g) => (g.kind === 'hebbar' ? `H${g.numMult - g.denMult}` : `P${g.order}${g.numMult > 0 ? 'k' : ''}`)), ...an.zeros.map((z) => `N${z.order}`)].join(',')
+  return {
+    instruction: INSTRUCTION[key],
+    steps,
+    cards: [...new Set(steps.flatMap((s) => s.cards))],
+    functionLatex: `f(x) = ${fLatex}`,
+    resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level).join(' \\\\ ')}\\end{gathered}`,
+    ruleHint: {
+      short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken und Nullstellen.',
+      detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors.',
+    },
+    fn: spec.fn,
+    numWriting: spec.numW,
+    denWriting: spec.denW,
+    analysis: an,
+    questions,
+    form: `${level}:${key}:${spec.styles.join('/')}:${pattern}:${formOfLatex(fLatex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`,
+  }
+}
+
+export function buildCurveTask(ref: TaskRef, questions?: readonly CurveQuestion[]): CurveTask {
+  const own = seedBlock(ref.seed)
+  const main: CurveQuestion = own?.block === 'nullstellen' ? 'nullstellen' : 'luecken'
+  const s = own?.s ?? ref.seed
+  const qs = questions ?? curvePlan(main, ref.level, s)
+  const rng = createRng(`untersuchen:${qs.join('+')}:${ref.level}:${s}`)
+  for (let attempt = 0; attempt < 600; attempt++) {
+    const t = buildCurve(rng, ref.level, qs)
+    if (t) return { ref, ...t }
+  }
+  throw new Error(`Keine Aufgabe „Funktion untersuchen“ (Stufe ${ref.level}, ${ref.seed})`)
+}
+

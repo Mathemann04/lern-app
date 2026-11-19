@@ -80,7 +80,7 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   - Vektoren `linalg/` und Bilder `src/ui/draw/` (M7): `.claude/rules/engine-vektoren.md`; Matrizen,
     Determinanten, Gauß (ab Schritt 8a): `.claude/rules/engine-matrizen.md`
 - Klausurmodus (`src/engine/exam/`, `src/engine/mathExam/`, `src/ui/exam/`, M13): `.claude/rules/klausur.md`; Analysis
-  und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`
+  und Tätigkeit „Grenzwerte“ (`src/engine/analysis/`, M13 ab Schritt 3a): `.claude/rules/engine-analysis.md`; Tätigkeit „Funktion untersuchen“ (`src/engine/curve/`, M13 ab 6a-1): `engine-untersuchen.md`
 - Speichern auf dem Gerät `src/state/`: `.claude/rules/state.md`
 - Technische Mechanik 1 (`src/engine/mech/`, `src/ui/draw/StaticsFigure.tsx`, M11): `.claude/rules/mechanik.md`; Physik 1 (`src/engine/phys/`, M10): `.claude/rules/physik.md`; Werkstoffkunde (`src/engine/wk/`, M5): `.claude/rules/werkstoffkunde.md`
 

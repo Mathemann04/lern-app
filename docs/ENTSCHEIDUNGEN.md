@@ -2608,6 +2608,26 @@ Neue Entscheidungen unten anfügen.
     Lösung verriet (101, 103, 202, 204, 301, 302), Frage 206 neu gefragt (Zeit des beladenen Lkw), 205 mit der richtigen Zahl beim
     Abziehen der Pause ($48\,\mathrm{km/h}$), 203 „Fährt der Körper immer in dieselbe Richtung, macht eine Pause sie kleiner“. Der Test
     rechnet jetzt auch die falschen Antworten der früheren Schritte nach, und die Katalogbeispiele rufen die Teile des Erzeugers auf.
+- 19.11.2026: M13 Schritt 6a-1 (Tätigkeit „Funktion untersuchen“, Spur A). Entscheidungen:
+  - **6a geteilt** in 6a-1 (Tätigkeit mit Lücken, Polen und Nullstellen), 6a-2 (Vorzeichenschema als dritte Frage) und 6a-3 (Bild
+    „Graph entsteht mit“): Tätigkeit, Engine und Bild zusammen wären für eine Sitzung zu groß.
+  - **Eigene Engine `src/engine/curve/`** statt `analysis/`: Die Notizen zu `analysis/` sind fast an der Grenze von 30 000 Zeichen;
+    eigene Notizen in `.claude/rules/engine-untersuchen.md`. Polynome aus `analysis/signChart.ts` (Brüche, jeder Grad).
+  - **Nur ganze Nullstellen** und höchstens ein Faktor $x^{2} + q$ ohne Nullstelle, wie in den Altklausuren (dort fast immer ganze
+    Nullstellen, die man raten kann); Brüche als Nullstellen erst, wenn sie gebraucht werden.
+  - **Zwei Gruppen wie bei „Ableiten“** schon jetzt, auch wenn „Funktionen“ erst einen Baustein hat: So bleibt die Auswahl gleich, wenn
+    e-Funktion, ln und Polynome (Schritt 8) dazukommen. Nummern tragen die Frage (Codes 86 und 87; 85 bleibt frei).
+  - **Beide Fragen ab Stufe 3** in etwa jeder zweiten Aufgabe (Plan: „3 zwei Merkmale zusammen“); bis Stufe 2 eine Frage je Aufgabe.
+  - **Hebbare Lücken auf allen Stufen**, obwohl seit WS 2019/20 keine mehr in der Klausur kamen: Ohne sie versteht man den Unterschied
+    zum Pol nicht, und sie kommen in Übungen und älteren Klausuren vor.
+  - **Nullstelle raten erst ab Stufe 4** (wie in der Klausur), bis Stufe 3 nur zerlegen mit $x$ ausklammern, binomischen Formeln und Vieta.
+  - **Kürzen als eigene Frage nur mit mindestens zwei typischen Fehlern**, sonst steht die gekürzte Form in der Erklärung der nächsten
+    Frage. „Nicht vollständig gekürzt“ ist keine falsche Antwort, weil der Wert derselbe bleibt (Regel: falsche Antworten nie
+    gleichwertig); dafür „0 statt 1“, „Zahl verloren“ und „$(x + a)$ gegen $(x - a)$ gekürzt“.
+  - **Zerlegung in der Reihenfolge, in der man schreibt:** Faktoren, die schon dastanden, bleiben vorn; sonst verriete die Reihenfolge
+    die richtige Antwort.
+  - **Vorerst nur geführt** (im freien Modus geführt wie „Definitionsbereich und Wertemenge“): Eintippen von Mengen und Ordnungen kommt
+    mit der Klausuraufgabe in 6b.
 - 19.11.2026: M10 Schritt 2a-2 (Bewegungen: Beschleunigen und Bremsen, Spur B). Entscheidungen:
   - **Rechenweg je Stufe:** Grundlagen nur aus dem Stand mit zwei Angaben in SI (die Formel steht schon aufgelöst zur Wahl, wie in 2a-1).
     Ab Vertiefung drei Angaben aus $v_0$, $v$, $a$, $t$, $s$; gewählt wird die Grundformel ohne die fünfte Größe (Frage der Mindmap

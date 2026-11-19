@@ -97,6 +97,16 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <circle cx="27" cy="19.5" r="3.4" className="fill-tone-100 stroke-tone-800" strokeWidth="2.2" />
     </>
   ),
+  // Funktion untersuchen (M13 Schritt 6a-1): zwei Äste an einer gestrichelten Polstelle, rechts eine hebbare Lücke als Kringel
+  curve: () => (
+    <>
+      <Card />
+      <path d="M24 8V40" className="stroke-tone-400" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 3.5" />
+      <path d="M8 32C14 31 18.5 28 20.5 10" className="stroke-tone-700" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path d="M27.5 38C29 27 33 24.5 40 23.5" className="stroke-tone-700" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <circle cx="33.5" cy="25.4" r="3.2" className="fill-tone-100 stroke-tone-800" strokeWidth="2.2" />
+    </>
+  ),
   // Funktionen (M13 Schritt 5a-1): Kurve und ihr Spiegelbild an der Winkelhalbierenden (gestrichelt)
   inverse: () => (
     <>

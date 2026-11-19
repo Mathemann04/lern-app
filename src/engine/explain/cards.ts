@@ -61,6 +61,7 @@ import { FUNCTION_CARD_LIST } from './functionCards.ts'
 import { POWER_CARD_LIST } from './powerCards.ts'
 import { ROOT_CARD_LIST } from './rootCards.ts'
 import { LOG_CARD_LIST } from './logCards.ts'
+import { CURVE_CARD_LIST } from './curveCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
@@ -71,6 +72,7 @@ import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { PowerFamily } from '../powers/tasks.ts'
 import type { RootFamily } from '../roots/tasks.ts'
 import type { LogFamily } from '../logs/tasks.ts'
+import type { CurveQuestion } from '../curve/curveTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -98,6 +100,8 @@ export const TOPICS: readonly Topic[] = [
   { id: 'matrizen', title: 'Matrizen und Gleichungssysteme', description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor, vertauschbar, Determinanten, Gauß-Verfahren, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, Inverse, Matrizengleichungen' },
   { id: 'funktionen', title: 'Funktionen', description: 'Umkehrfunktion, auflösen von außen nach innen, e-Funktion und Logarithmus, Wurzeln, Monotonie, Definitionsbereich und Wertemenge' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
+  // M13 Schritt 6a-1
+  { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen' },
@@ -176,7 +180,11 @@ export type RootCardExample = { readonly wg: { readonly level: Level; readonly f
 // engine/logs/
 export type LogCardExample = { readonly logs: { readonly level: Level; readonly family: LogFamily; readonly seed: number } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample
+// Beispiel einer Karte zu „Funktion untersuchen“ (M13 Schritt 6a-1): eine Aufgabe des Baukastens (Fragen, Stufe, Startwert), den
+// Rechenweg rechnet engine/curve/
+export type CurveCardExample = { readonly unt: { readonly questions: readonly CurveQuestion[]; readonly level: Level; readonly seed: number } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -189,6 +197,7 @@ export const isWkExample = (e: CardExample): e is WkCardExample => 'wk' in e
 export const isPowerExample = (e: CardExample): e is PowerCardExample => 'pot' in e
 export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
 export const isLogExample = (e: CardExample): e is LogCardExample => 'logs' in e
+export const isCurveExample = (e: CardExample): e is CurveCardExample => 'unt' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -549,6 +558,7 @@ export const CARDS: readonly Card[] = [
   ...MGL_CARD_LIST,
   ...LIMIT_CARD_LIST,
   ...FUNCTION_CARD_LIST,
+  ...CURVE_CARD_LIST,
   ...MECH_CARD_LIST,
   ...PHYS_CARD_LIST,
   ...WK_CARD_LIST,
@@ -595,7 +605,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 
