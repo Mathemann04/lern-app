@@ -337,7 +337,20 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
          gezogen und nachgeprüft, Schwerpunkt als Kreuz erst nach der Antwort) und „Gauß-Kurve“ (Striche bei $\bar x + k\sigma$
          mit Wert und Namen, eingefärbter Bereich, Anteile der Streifen nach der Antwort; zwei Kurven mit gleicher Fläche). Nur
          geführt. 9 Wissensfragen, 29 Rechenfehler, 17 Denkfehler, drei Lernkarten.
-     - **1b-3:** Baustein „Skalare und Vektoren“ (Verschiebungen nach Himmelsrichtungen); Bild Pfeilkette.
+     - **1b-3 (fertig, 19.11.2026):** Baustein „Skalare und Vektoren“ (Id `verschiebungen`) mit zwei Rechenarten aus 22 Situationen
+       (Wanderin, Segelboot, Paketdrohne, Taxi, Ameise, Lagerroboter …) und zehn Kreisbahnen. „Verschiebung“: Teilstrecken nach
+       Himmelsrichtungen hintereinander (Osten $+x$, Norden $+y$); Grundlagen zwei oder drei Teilstrecken entlang der Achsen,
+       Komponenten und Betrag; Vertiefung drei oder vier Teilstrecken mit Richtung („$36{,}9^\circ$ nördlich von Westen“), der Rückweg
+       $\vec r = -\vec s$ oder die fehlende Teilstrecke zu einem Ziel ($\vec s_2 = \vec s - \vec s_1$); Klausurniveau dazu schräge
+       Teilstrecken („in Richtung $30^\circ$ östlich von Norden“, erst zerlegen), Nebenrichtungen, eine Angabe in Metern und ein Ziel
+       mit Entfernung und Richtung. Der Betrag lässt sich auch frei eintippen (Richtung vor dem Betrag, damit der Betrag das Ergebnis
+       ist). „Weg und Verschiebung“: Grundlagen hin und zurück auf einer Linie (Weg, dann Verschiebung mit Richtung), Vertiefung dazu
+       Wege um Ecken und einmal um ein Rechteck, Klausurniveau ein Stück einer Kreisbahn (Bogen $\varphi \cdot r$, Sehne
+       $2r\sin\frac{\varphi}{2}$; Karussell, Kreisverkehr, Uhrzeiger, Riesenrad, Laufbahn, Windrad …), nur geführt. Bild „Pfeilkette“
+       auf den Vektorbildern von M7 mit Himmelsrichtungen an den Achsen: Teilstrecken als Kette, der gesuchte Pfeil mit gestrichelten
+       Komponenten erst nach der Antwort, der Winkel erst nach der Richtung, am Ende zum Abspielen und mit derselben Kette in
+       umgekehrter Reihenfolge (die Reihenfolge ist egal); dazu „Hin und zurück“ (Rückweg versetzt) und „Kreisbogen“ (Bogen beim
+       Abspielen Stück für Stück, Sehne nach der Antwort). 10 Wissensfragen, 26 Rechenfehler, 19 Denkfehler, vier Lernkarten.
 2. **Bewegungen**
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
      Vorlesung; Bild „Bewegung abspielen“.
@@ -518,6 +531,44 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-gauss-breite-systematisch` | Breite für systematisch gehalten | „beide Messreihen“ |
   | `phys-sys-vorzeichen` | Vorzeichen der systematischen Abweichung | $t_\mathrm{w} - \bar t$ statt $\bar t - t_\mathrm{w}$ |
   | `phys-sys-streuung` | Streuung als systematische Abweichung | $\sigma$ der verschobenen Kurve |
+
+  Seit Schritt 1b-3 (Katalogbeispiele in `phys/verschiebungen.test.ts`; dort ergibt außerdem jede falsche Antwort genau den Wert
+  ihres Fehlers, nachgerechnet aus dem Aufgabentext):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-vek-vorzeichen` | Westen oder Süden ohne Minus gezählt | $3{,}0\,\mathrm{km}$ nach Osten, $1{,}0\,\mathrm{km}$ nach Westen: $s_x = 4{,}0\,\mathrm{km}$ |
+  | `phys-vek-achsen-vertauscht` | Norden als x-Komponente | $3{,}0\,\mathrm{km}$ Osten, $4{,}0\,\mathrm{km}$ Norden: $(4{,}0;\ 3{,}0)\,\mathrm{km}$ |
+  | `phys-vek-gegenrichtung` | Verschiebung vom Ziel zum Start | $(-3{,}0;\ -4{,}0)\,\mathrm{km}$ statt $(3{,}0;\ 4{,}0)\,\mathrm{km}$ |
+  | `phys-vek-sin-cos` | sin und cos vertauscht | $5{,}0\,\mathrm{km}$, $30^\circ$ östlich von Norden: $s_x = 5{,}0\,\mathrm{km} \cdot \cos 30^\circ = 4{,}33\,\mathrm{km}$ |
+  | `phys-vek-gleiche-funktion` | dieselbe Winkelfunktion für beide Komponenten | $s_x = s\cos\alpha$, $s_y = s\cos\alpha$ |
+  | `phys-vek-betraege-addiert` | Beträge der Teilstrecken addiert | $3{,}0\,\mathrm{km}$ Osten, $4{,}0\,\mathrm{km}$ Norden: $7{,}0\,\mathrm{km}$ |
+  | `phys-vek-komponenten-addiert` | Komponenten addiert statt Pythagoras | $\lvert s_x \rvert + \lvert s_y \rvert$ |
+  | `phys-vek-wurzel-vergessen` | Wurzel vergessen | $s_x^2 + s_y^2 = 25$ |
+  | `phys-vek-pythagoras-minus` | Minus unter der Wurzel | $\sqrt{4{,}0^2 - 3{,}0^2} = 2{,}65$ |
+  | `phys-vek-quadrant` | Quadrant übersehen | $(-3{,}0;\ 4{,}0)$: $53{,}1^\circ$ südlich von Osten |
+  | `phys-vek-winkel-achse` | Winkel gegen die falsche Achse | $(3{,}0;\ 4{,}0)$: $36{,}9^\circ$ statt $53{,}1^\circ$ nördlich von Osten |
+  | `phys-vek-rueckweg-ohne-minus` | Rückweg ohne Minus | $\vec r = \vec s$ |
+  | `phys-vek-rueckweg-halb` | Minus nur an einer Komponente | $\vec r = (-s_x;\ s_y)$ |
+  | `phys-vek-differenz-addiert` | fehlende Verschiebung addiert | $\vec s_2 = \vec s + \vec s_1$ |
+  | `phys-vek-differenz-vertauscht` | Differenz falsch herum | $\vec s_2 = \vec s_1 - \vec s$ |
+  | `phys-vek-betraege-abgezogen` | Beträge abgezogen | $\lvert \vec s_2 \rvert = \lvert \vec s \rvert - \lvert \vec s_1 \rvert$ |
+  | `phys-weg-als-verschiebung` | Weg gleich dem Betrag der Verschiebung | $12{,}0\,\mathrm{km}$ hin, $5{,}0\,\mathrm{km}$ zurück: Weg $7{,}0\,\mathrm{km}$ |
+  | `phys-weg-rueckweg-vergessen` | Rückweg nicht mitgezählt | dasselbe: Weg $12{,}0\,\mathrm{km}$ |
+  | `phys-weg-rueckweg-abgezogen` | Rückwege vom Weg abgezogen | Weg $= \lvert s_x \rvert + \lvert s_y \rvert$ |
+  | `phys-vek-richtung-letzte` | Richtung der letzten Teilstrecke | dasselbe: $7{,}0\,\mathrm{km}$ nach Westen |
+  | `phys-vek-nur-letzte` | nur die letzte Teilstrecke | dasselbe: $5{,}0\,\mathrm{km}$ nach Westen |
+  | `phys-weg-umfang-pi-r` | Umfang als $\pi r$ | $r = 4{,}0\,\mathrm{m}$, Viertelrunde: $3{,}14\,\mathrm{m}$ statt $6{,}28\,\mathrm{m}$ |
+  | `phys-weg-ganze-runde` | ganzer Umfang statt des Bogens | Viertelrunde: $25{,}1\,\mathrm{m}$ |
+  | `phys-weg-grad` | Bogen mit Grad gerechnet | $90 \cdot 4{,}0\,\mathrm{m} = 360\,\mathrm{m}$ |
+  | `phys-weg-radius` | Radius als Verschiebung | Viertelrunde: $4{,}0\,\mathrm{m}$ statt $5{,}66\,\mathrm{m}$ |
+  | `phys-weg-durchmesser` | Durchmesser als Verschiebung | Viertelrunde: $8{,}0\,\mathrm{m}$ |
+
+  Dazu im Klausurniveau `phys-vorsatz-falsch` (eine Angabe in Metern mit $1\,\mathrm{km} = 100\,\mathrm{m}$ umgerechnet). Denkfehler der
+  Wissensfragen seit 1b-3: Energie, Temperatur, Masse oder Zeit für einen Vektor gehalten; Geschwindigkeit für einen Skalar, Kraft
+  nur durch ihren Betrag beschrieben; negativer Betrag, Betrag als Richtung oder als Summe der Komponenten; Reihenfolge der
+  Teilstrecken für wichtig gehalten; Betrag der Summe als Summe oder Differenz der Beträge, Pythagoras bei jedem Winkel, verschieden
+  lange Verschiebungen heben sich auf; Weg und Verschiebung gleich oder vertauscht, Nullvektor als „nicht bewegt“, Verschiebung
+  größer als der Weg, Verschiebung als letzte Teilstrecke.
 
   Denkfehler der Wissensfragen seit 1b-2b: zufällige Abweichungen vermeidbar, mit fester Richtung; Mitteln nutzlos, Wirkung des
   Mittelns vertauscht; Streuung für systematisch, Mittelwert für den wahren Wert gehalten; systematische Abweichung unveränderlich;

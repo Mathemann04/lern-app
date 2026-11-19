@@ -2503,3 +2503,44 @@ Neue Entscheidungen unten anfügen.
   - **Nach der unabhängigen Prüfung:** Die Näherung liegt höchstens 0,001 neben dem genauen Wert (vorher 0,002; bei $\ln 18^{3}$ galt sonst der
     Wert vom Taschenrechner als falsch), und im freien Modus zählt auch der genaue Wert. Erklärungen typischer Fehler nennen beim Abschätzen
     und Zerlegen keine Zahlen mehr, die in Aufgaben vorkommen (sie verrieten das Ergebnis des Schritts).
+- 19.11.2026: M10 Schritt 1b-3 (Skalare und Vektoren, Spur B). Entscheidungen:
+  - **Richtung mit Himmelsrichtungen:** Die Richtung einer Verschiebung heißt immer „$\alpha$ nördlich (bzw. südlich) von Osten (bzw.
+    Westen)“, also als Winkel gegen die Ost-West-Linie mit $0^\circ < \alpha < 90^\circ$; den Winkel $\varphi$ gegen den Uhrzeigersinn von
+    Osten aus nennt die Erklärung. So zeigt die Antwort den Quadranten in Worten, und keine falsche Antwort ist nur eine andere
+    Schreibweise derselben Richtung (z. B. nie „$53{,}1^\circ$ westlich von Norden“ neben „$36{,}9^\circ$ nördlich von Westen“). Falsche
+    Richtungen liegen mindestens $3^\circ$ neben der richtigen; Aufgaben mit Richtung haben $\alpha$ zwischen $8^\circ$ und $82^\circ$ und
+    nicht fast $45^\circ$ (sonst fiele „Winkel gegen die falsche Achse“ mit der Lösung zusammen).
+  - **Erst die Richtung, dann der Betrag:** So ist der Betrag das Ergebnis, und der freie Modus fragt ihn ab (Zahl mit Einheit zum
+    Antippen). „Weg und Verschiebung“ bleibt geführt: Ist man wieder am Start, wäre das Ergebnis 0, und das lässt sich mit einer
+    Toleranz in Prozent nicht prüfen.
+  - **Zahlen:** Teilstrecken mit einer Nachkommastelle; Komponenten aus Teilstrecken entlang der Achsen genau mit einer
+    Nachkommastelle, sonst drei gültige Ziffern; Winkel auf $0{,}1^\circ$. Falsche Beträge mindestens 6 % neben der Lösung, falsche
+    Vektoren in einer Komponente mindestens 6 % des Betrags daneben.
+  - **Bild auf den Vektorbildern von Mathe (M7):** Die Pfeilkette ist ein Vektor-Bild (`linalg/figures.ts`) mit der neuen Angabe
+    `compass` (Himmelsrichtungen an den Enden der Achsen, nur wo die Achse mindestens 44 Pixel vom Ursprung aus reicht, damit sie
+    nicht in „Start“ steht). Kleine, ergänzende Änderung eines gemeinsamen Teils, ohne Wirkung auf Mathe. Auf einer Linie ist der
+    Rückweg etwas versetzt gezeichnet und die Verschiebung in einer eigenen Zeile darunter, sonst lägen die Pfeile übereinander.
+  - **Kreisbahn:** Start unten, gegen den Uhrzeigersinn; bei Uhrzeigern Start oben, im Uhrzeigersinn. Nach ganzen Runden zählt für die
+    Sehne nur der Rest. Bei $60^\circ$ ist die Sehne so lang wie der Radius; „Radius als Verschiebung“ fällt dort weg.
+  - **Klausurniveau ohne Straßenraster:** Situationen, in denen es nur nach Himmelsrichtungen geht (Taxi, Kurier, Lagerroboter,
+    Spielfigur, Laufkatze), kommen dort nicht dran, weil schräge Teilstrecken vorkommen. Eine Angabe in Metern nur bei Aufgaben in
+    Kilometern mit Teilstrecken bis $9\,\mathrm{km}$.
+  - **Gezielt üben:** Jede Rechenart kennt ihre Fehler je Stufe und zieht nur für diese neu, bis der Fehler dasteht (sonst käme in
+    einer Stufe ohne ihn nie eine Aufgabe); Fehler des Rückwegs oder der fehlenden Teilstrecke wählen gleich diese Variante.
+  - **Abwechslung:** Der Test der Kennzahlen in `einheiten.test.ts` misst jetzt auch diesen Baustein (65 Formen unter 200, keine über
+    5 %); er besteht in allen drei Stufen.
+  - **Pfeilkette vor der ersten Antwort:** Sie zeigt nur die gegebenen Teilstrecken auf dem Gitter, so wie man sie selbst skizzieren
+    würde (Vorgehen der Vorlesung: erst ein Bild). In den Grundlagen lassen sich die Komponenten daran ablesen; das ist gewollt, denn
+    geübt wird gerade, welche Himmelsrichtung welches Vorzeichen gibt. Die Gesamtverschiebung, ihre Komponenten und der Winkel
+    erscheinen erst nach der Antwort.
+  - **Nach der unabhängigen Prüfung:** „Warum ist das falsch?“ verrät nichts mehr (Durchmesser bei einer ganzen Runde, $\pi r$ bei der
+    halben Runde, „ein Viertel davon“, „ergänzen sich zu $90^\circ$“, „zeigt dorthin“); die Fragen 1161, 1163, 1164, 1263 und 1264 haben
+    eigene Erklärungen an den Antworten, wo die allgemeine Erklärung des Denkfehlers die Lösung verraten hätte. Auf einer Linie
+    erscheinen gleiche Antworten mit verschiedenen Fehlern nur einmal (vorher zweimal, wenn die letzte Teilstrecke so lang war wie die
+    Verschiebung). „Rückweg“ heißt bei Linie und Ecken gleich: gegen die erste Teilstrecke auf derselben Achse. Die Frage zum Rückweg
+    heißt „Mit welcher Verschiebung kommt … zurück?“ (vorher „bringt der Hund“). Der Test prüft jetzt auch bei Linie und Ecken jede
+    falsche Antwort gegen den Wert ihres Fehlers und in allen Aufgaben, dass keine Antwort doppelt dasteht.
+  - **Nebenbei behoben (Messreihen, 1b-2a):** Die Erklärung der Abweichungsquadrate setzte die Liste der Abweichungen als eine einzige
+    Formel, die am Handy nicht umbrach (bei acht Messwerten 143 Pixel zu breit). Jetzt steht jede Abweichung als eigene Formel, getrennt
+    durch Semikolons. Aufgefallen ist es, weil der neue Baustein die Aufgabennummern verschoben hat und ein Browser-Test nun genau diese
+    Aufgabe traf.

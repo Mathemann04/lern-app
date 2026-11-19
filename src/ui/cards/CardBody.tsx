@@ -276,7 +276,7 @@ function MechExample({ example }: { example: MechCardExample }) {
 
 // Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette, bei Temperaturen den drei
 // Skalen mit allen Werten, bei Genauigkeit und Runden dem Zahlenstrahl, bei Messreihen dem Bild „Messreihe“, bei
-// Messabweichungen Zielscheibe bzw. Gauß-Kurve
+// Messabweichungen Zielscheibe bzw. Gauß-Kurve, bei Skalaren und Vektoren der fertigen Pfeilkette bzw. dem Kreisbogen
 function PhysExample({ example }: { example: PhysCardExample }) {
   const { course, kind, level, seed, sub } = example.phys
   const task = useMemo(() => physCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
@@ -297,6 +297,7 @@ function PhysExample({ example }: { example: PhysCardExample }) {
       {series && <SeriesChart figure={seriesAllShown(series)} solved />}
       {target && <TargetFigure figure={target} solved />}
       {gauss && <GaussCurve figure={gaussAllShown(gauss)} solved />}
+      {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
     </>
   )
 }

@@ -2,9 +2,9 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 
 // Wissensfragen der Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a), Bausteine „Einheiten umrechnen“, „Vorsätze
 // und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten), „Temperatur“, (Schritt 1b-1) „Signifikante
-// Stellen“, (Schritt 1b-2a) „Messreihen“ und (Schritt 1b-2b) „Messabweichungen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 +
+// Stellen“, (Schritt 1b-2a) „Messreihen“, (Schritt 1b-2b) „Messabweichungen“ und (Schritt 1b-3) „Skalare und Vektoren“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 +
 // laufende Nummer; Umrechnen ab 1, Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61; die Bausteine zum Messen ab 1000 +
-// Stufe · 100 (Hunderterstelle = Stufe): signifikante Stellen ab 1, Messreihen ab 21, Messabweichungen ab 41, später Skalare
+// Stufe · 100 (Hunderterstelle = Stufe): signifikante Stellen ab 1, Messreihen ab 21, Messabweichungen ab 41, Skalare
 // und Vektoren ab 61. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -1540,6 +1540,418 @@ const GAUSS_AUSSAGEN = multiAt(3)({
   cards: ['phys-gauss-kurve', 'phys-gauss-anteile'],
 })
 
+// ---------------------------------------------------------------- Skalare und Vektoren (Schritt 1b-3)
+
+const VEKTOR_WAEHLEN = single({
+  id: 'ph-e-vek-welcher',
+  no: 1161,
+  level: 1,
+  fact: 'vector-which',
+  part: 'verschiebungen',
+  title: 'Skalar oder Vektor?',
+  prompt: 'Welche dieser Größen ist ein Vektor?',
+  correct: { id: 'r', text: 'Die Kraft, mit der ein Seil an einer Kiste zieht.' },
+  wrong: [
+    { id: 'f1', text: 'Die Energie, die ein voll geladener Akku gespeichert hat.', misconception: 'phys-mis-energie-vektor' },
+    { id: 'f2', text: 'Die Temperatur draußen an einem kalten Wintermorgen.', misconception: 'phys-mis-temperatur-vektor' },
+    {
+      id: 'f3',
+      text: 'Die Masse einer Kiste.',
+      misconception: 'phys-mis-masse-vektor',
+      why: {
+        detailed: 'Eine Kiste hat dieselbe Masse auf der Erde, auf dem Mond und in der Schwerelosigkeit, ganz gleich, wie man sie dreht oder hält: Zur Masse gehört keine Richtung.',
+        short: 'Zur Masse gehört keine Richtung.',
+      },
+    },
+    { id: 'f4', text: 'Die Zeit, die ein Läufer für eine Runde braucht.', misconception: 'phys-mis-zeit-vektor' },
+  ],
+  hint: 'Ein Vektor braucht neben Zahl und Einheit eine Richtung. Bei welcher Größe ändert sich etwas, wenn sich nur die Richtung ändert?',
+  explanation: {
+    detailed: 'Eine Kraft wirkt immer in eine Richtung: Zieht das Seil nach oben oder zur Seite, bewegt sich die Kiste anders. Energie, Temperatur, Masse und Zeit sind mit Zahl und Einheit vollständig beschrieben; sie sind Skalare, auch wenn sie negativ sein oder sich ändern können.',
+    short: 'Die Kraft: Sie hat eine Richtung.',
+  },
+  cards: ['phys-skalar-vektor'],
+})
+
+const SKALAR_VEKTOR_ZUORDNEN: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-skalar-vektor',
+  no: 1162,
+  level: 1,
+  fact: 'match-scalar-vector',
+  part: 'verschiebungen',
+  title: 'Skalar oder Vektor?',
+  prompt: 'Ist die Größe ein Skalar oder ein Vektor?',
+  pairs: [
+    { id: 'a', left: 'Masse', right: 'Skalar' },
+    { id: 'b', left: 'Verschiebung', right: 'Vektor' },
+    { id: 'c', left: 'Temperatur', right: 'Skalar' },
+    { id: 'd', left: 'Geschwindigkeit', right: 'Vektor' },
+    { id: 'e', left: 'Energie', right: 'Skalar' },
+    { id: 'f', left: 'Beschleunigung', right: 'Vektor' },
+    { id: 'g', left: 'Zeit', right: 'Skalar' },
+    { id: 'h', left: 'Kraft', right: 'Vektor' },
+    { id: 'i', left: 'Weg', right: 'Skalar' },
+  ],
+  traps: [
+    { pair: 'e', right: 'Vektor', misconception: 'phys-mis-energie-vektor' },
+    { pair: 'c', right: 'Vektor', misconception: 'phys-mis-temperatur-vektor' },
+    { pair: 'd', right: 'Skalar', misconception: 'phys-mis-geschwindigkeit-skalar' },
+    { pair: 'a', right: 'Vektor', misconception: 'phys-mis-masse-vektor' },
+    { pair: 'h', right: 'Skalar', misconception: 'phys-mis-kraft-skalar' },
+    { pair: 'g', right: 'Vektor', misconception: 'phys-mis-zeit-vektor' },
+    {
+      pair: 'i',
+      right: 'Vektor',
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: {
+        detailed: 'Der Weg zählt nur, wie lang die Bahn ist, ohne Richtung. Die Verschiebung ist der Vektor vom Start zum Ende; das sind zwei verschiedene Größen.',
+        short: 'Der Weg hat keine Richtung.',
+      },
+    },
+  ],
+  hint: 'Frage bei jeder Größe: Gehört zur vollständigen Angabe eine Richtung?',
+  explanation: {
+    detailed: 'Vektoren haben Betrag und Richtung: Verschiebung, Geschwindigkeit, Beschleunigung und Kraft. Skalare sind mit Zahl und Einheit vollständig: Masse, Zeit, Temperatur, Energie und der Weg.',
+    short: 'Mit Richtung: Vektor. Ohne: Skalar.',
+  },
+  cards: ['phys-skalar-vektor'],
+}
+
+const BETRAG = single({
+  id: 'ph-e-vek-betrag',
+  no: 1163,
+  level: 1,
+  fact: 'vector-magnitude',
+  part: 'verschiebungen',
+  title: 'Betrag eines Vektors',
+  prompt: 'Was gilt für den Betrag eines Vektors?',
+  correct: { id: 'r', text: 'Er ist eine Zahl mit Einheit und nie negativ.' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Er ist negativ, wenn der Vektor nach Westen oder Süden zeigt.',
+      misconception: 'phys-mis-betrag-negativ',
+      why: {
+        detailed: 'Vergleiche einen Pfeil nach Westen mit einem gleich langen nach Osten. Was unterscheidet die beiden: ihre Länge oder etwas anderes? Und wo steckt dieser Unterschied?',
+        short: 'Was unterscheidet einen Pfeil nach Westen von einem gleich langen nach Osten?',
+      },
+    },
+    {
+      id: 'f2',
+      text: 'Er gibt an, in welche Richtung der Vektor zeigt.',
+      misconception: 'phys-mis-betrag-richtung',
+      why: {
+        detailed: 'Zwei Pfeile können in ganz verschiedene Richtungen zeigen und trotzdem denselben Betrag haben. Die Richtung steckt also nicht im Betrag.',
+        short: 'Gleicher Betrag, verschiedene Richtungen: Das geht.',
+      },
+    },
+    { id: 'f3', text: 'Er ist die Summe der beiden Komponenten mit ihren Vorzeichen.', misconception: 'phys-mis-betrag-komponenten' },
+    {
+      id: 'f4',
+      text: 'Er ist wieder ein Vektor, nur kürzer geschrieben.',
+      misconception: 'phys-mis-betrag-richtung',
+      why: {
+        detailed: 'Ein Vektor hat eine Richtung. Der Betrag beantwortet nur die Frage „wie lang?“; zwei Pfeile in verschiedene Richtungen können dieselbe Antwort haben.',
+        short: 'Der Betrag beantwortet nur: wie lang?',
+      },
+    },
+  ],
+  hint: 'Der Betrag ist die Länge des Pfeils.',
+  explanation: {
+    detailed: T`Der Betrag ist die Länge des Pfeils mit Einheit, zum Beispiel $5{,}0\,\mathrm{km}$. Eine Länge ist nie negativ, auch nicht bei einem Pfeil nach Westen: Die Richtung steckt in den Vorzeichen der Komponenten. Aus den Komponenten kommt der Betrag mit dem Satz des Pythagoras.`,
+    short: 'Länge des Pfeils: nie negativ.',
+  },
+  cards: ['phys-skalar-vektor'],
+})
+
+const HIN_UND_ZURUECK = single({
+  id: 'ph-e-vek-hin-zurueck',
+  no: 1164,
+  level: 1,
+  fact: 'way-there-and-back',
+  part: 'verschiebungen',
+  title: 'Hin und zurück',
+  prompt: T`Eine Schwimmerin schwimmt in einem $50\,\mathrm{m}$ langen Becken eine Bahn hin und wieder zurück zum Startblock. Was gilt für Weg und Verschiebung?`,
+  correct: { id: 'r', text: T`Der Weg ist $100\,\mathrm{m}$ lang, die Verschiebung ist der Nullvektor.` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Weg und Verschiebung sind beide $100\,\mathrm{m}$ lang.`,
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: {
+        detailed: 'Weg und Verschiebung messen Verschiedenes. Überlege für jede einzeln: Was zählt der Weg, und wovon hängt die Verschiebung ab?',
+        short: 'Weg und Verschiebung messen Verschiedenes.',
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Der Weg ist 0, die Verschiebung ist $100\,\mathrm{m}$ lang.`,
+      misconception: 'phys-mis-weg-verschiebung-vertauscht',
+      why: {
+        detailed: 'Der Weg zählt alle Stücke der Bahn; er kann nicht 0 sein, wenn jemand geschwommen ist. Die Verschiebung hängt nur davon ab, wo Start und Ende liegen.',
+        short: 'Der Weg zählt alle Stücke der Bahn.',
+      },
+    },
+    {
+      id: 'f3',
+      text: 'Sie hat sich insgesamt nicht bewegt, also sind Weg und Verschiebung 0.',
+      misconception: 'phys-mis-verschiebung-null',
+      why: {
+        detailed: 'Bewegt hat sich die Schwimmerin sehr wohl, zwei Bahnen lang. Prüfe Weg und Verschiebung einzeln: Was zählt der eine, was misst die andere?',
+        short: 'Weg und Verschiebung einzeln prüfen.',
+      },
+    },
+    {
+      id: 'f4',
+      text: T`Die Verschiebung ist $50\,\mathrm{m}$ lang, so lang wie die letzte Bahn.`,
+      misconception: 'phys-mis-verschiebung-letzte',
+      why: {
+        detailed: 'Die Verschiebung hängt nicht an der letzten Bahn, sondern nur daran, wo Start und Ende liegen.',
+        short: 'Es zählt, wo Start und Ende liegen.',
+      },
+    },
+  ],
+  hint: 'Der Weg zählt jede Bahn. Die Verschiebung zeigt vom Start zum Ende.',
+  explanation: {
+    detailed: T`Der Weg zählt beide Bahnen: $2 \cdot 50\,\mathrm{m} = 100\,\mathrm{m}$. Die Verschiebung zeigt vom Start zum Ende; beides ist derselbe Startblock, also ist sie der Nullvektor. Bewegt hat sich die Schwimmerin trotzdem: Das zeigt der Weg.`,
+    short: T`Weg $100\,\mathrm{m}$, Verschiebung $\vec 0$.`,
+  },
+  cards: ['phys-weg-verschiebung'],
+})
+
+const VEKTOR_AUSSAGEN = multiAt(2)({
+  id: 'ph-e-vek-aussagen',
+  no: 1261,
+  fact: 'vector-statements',
+  part: 'verschiebungen',
+  title: 'Skalare und Vektoren',
+  prompt: 'Wähle alle richtigen Aussagen über Skalare und Vektoren.',
+  correct: [
+    'Eine Verschiebung ist erst mit Betrag und Richtung vollständig angegeben.',
+    'Eine Temperatur kann negativ sein und ist trotzdem ein Skalar.',
+    'Die Geschwindigkeit ist ein Vektor, ihr Betrag ist ein Skalar.',
+    'Der Weg ist ein Skalar.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Energie ist ein Vektor, weil sie von einem Körper auf einen anderen übergeht.', misconception: 'phys-mis-energie-vektor' },
+    { id: 'f2', text: 'Eine Kraft ist durch ihren Betrag in Newton vollständig beschrieben.', misconception: 'phys-mis-kraft-skalar' },
+    { id: 'f3', text: 'Zeigt ein Vektor nach Süden, ist sein Betrag negativ.', misconception: 'phys-mis-betrag-negativ' },
+    { id: 'f4', text: 'Die Zeit ist ein Vektor, weil sie nur vorwärts läuft.', misconception: 'phys-mis-zeit-vektor' },
+  ],
+  hint: 'Vektor heißt: Zur Angabe gehört eine Richtung. Ein Vorzeichen oder ein Ablauf in der Zeit ist noch keine Richtung im Raum.',
+  explanation: {
+    detailed: 'Verschiebung, Geschwindigkeit und Kraft haben eine Richtung, sie sind Vektoren; ihr Betrag ist eine Länge bzw. ein Tempo bzw. eine Stärke und nie negativ. Energie, Zeit, Temperatur und der Weg sind Skalare, auch wenn eine Temperatur negativ sein kann.',
+    short: 'Richtung gehört dazu: Vektor; sonst Skalar.',
+  },
+  cards: ['phys-skalar-vektor'],
+})
+
+const REIHENFOLGE = single({
+  id: 'ph-e-vek-reihenfolge',
+  no: 1262,
+  level: 2,
+  fact: 'vector-order',
+  part: 'verschiebungen',
+  title: 'Reihenfolge der Teilstrecken',
+  prompt: T`Boot A fährt erst $3{,}0\,\mathrm{km}$ nach Osten und dann $2{,}0\,\mathrm{km}$ nach Norden. Boot B fährt vom selben Hafen aus dieselben Strecken in umgekehrter Reihenfolge. Wo kommen die Boote an?`,
+  correct: { id: 'r', text: 'Am selben Punkt: Bei einer Summe von Vektoren ist die Reihenfolge egal.' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'An verschiedenen Punkten, weil B zuerst nach Norden fährt.',
+      misconception: 'phys-mis-reihenfolge',
+      why: {
+        detailed: T`Beide Boote legen dieselben zwei Verschiebungen zurück. Rechne für jedes Boot je Achse: Was kommt für $s_x$ und $s_y$ heraus?`,
+        short: 'Rechne für beide Boote je Achse.',
+      },
+    },
+    {
+      id: 'f2',
+      text: 'B kommt weiter nördlich an, weil es die Strecke nach Norden zuerst fährt.',
+      misconception: 'phys-mis-reihenfolge',
+      why: {
+        detailed: 'Wann ein Boot nach Norden fährt, ändert nicht, wie weit es insgesamt nach Norden kommt. Zähle für beide Boote die Kilometer nach Norden zusammen.',
+        short: 'Zähle für beide die Kilometer nach Norden.',
+      },
+    },
+    {
+      id: 'f3',
+      text: 'Am selben Punkt, aber nur, weil die beiden Strecken senkrecht aufeinander stehen.',
+      misconception: 'phys-mis-immer-pythagoras',
+      why: {
+        detailed: 'Der rechte Winkel ist hier nicht der Grund. Überlege, was beim Addieren je Achse passiert, wenn die Strecken schräg zueinander stehen.',
+        short: 'Der rechte Winkel ist nicht der Grund.',
+      },
+    },
+    {
+      id: 'f4',
+      text: 'B ist näher am Hafen, weil es zuletzt die kürzere Strecke fährt.',
+      misconception: 'phys-mis-reihenfolge',
+      why: {
+        detailed: 'Wie weit ein Boot am Ende vom Hafen entfernt ist, hängt davon ab, wo es ankommt, nicht davon, welche Strecke es zuletzt gefahren ist. Rechne für beide Boote den Endpunkt aus.',
+        short: 'Rechne für beide Boote den Endpunkt aus.',
+      },
+    },
+  ],
+  hint: T`Schreibe beide Fahrten als Summe: $\vec s_1 + \vec s_2$ und $\vec s_2 + \vec s_1$.`,
+  explanation: {
+    detailed: T`Hintereinander gesetzt ergeben die Pfeile $\vec s_1 + \vec s_2$ bzw. $\vec s_2 + \vec s_1$, und beim Addieren ist die Reihenfolge egal: Je Achse werden dieselben Zahlen addiert, $s_x = 3{,}0\,\mathrm{km}$ und $s_y = 2{,}0\,\mathrm{km}$. Die beiden Fahrten bilden die Seiten eines Rechtecks, bei schrägen Strecken eines Parallelogramms.`,
+    short: 'Am selben Punkt.',
+  },
+  cards: ['phys-verschiebungen'],
+})
+
+const ENTFERNUNG_MOEGLICH = single({
+  id: 'ph-e-vek-moeglich',
+  no: 1263,
+  level: 2,
+  fact: 'vector-sum-range',
+  part: 'verschiebungen',
+  title: 'Wie weit vom Start?',
+  prompt: T`Jemand geht $3{,}0\,\mathrm{km}$ geradeaus, dreht sich und geht noch $5{,}0\,\mathrm{km}$ geradeaus. Die Richtungen sind unbekannt. Wie weit kann er danach vom Start entfernt sein?`,
+  correct: { id: 'r', text: T`Jede Entfernung von $2{,}0\,\mathrm{km}$ bis $8{,}0\,\mathrm{km}$, je nach den Richtungen.` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Immer genau $8{,}0\,\mathrm{km}$, weil sich die Strecken addieren.`,
+      misconception: 'phys-mis-betrag-summe',
+      why: {
+        detailed: 'So weit wäre er nur in einem besonderen Fall. Die Richtungen sind unbekannt: Probiere aus, was bei anderen Richtungen herauskommt.',
+        short: 'Probiere andere Richtungen aus.',
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Immer genau $5{,}83\,\mathrm{km}$, nach dem Satz des Pythagoras.`,
+      misconception: 'phys-mis-immer-pythagoras',
+      why: {
+        detailed: 'Der Satz des Pythagoras gilt nur, wenn die beiden Strecken senkrecht aufeinander stehen. Die Richtungen sind aber unbekannt.',
+        short: 'Pythagoras nur beim rechten Winkel.',
+      },
+    },
+    {
+      id: 'f3',
+      text: T`Jede Entfernung von $0$ bis $8{,}0\,\mathrm{km}$, je nach den Richtungen.`,
+      misconception: 'phys-mis-aufheben',
+      why: {
+        detailed: 'Ganz zurück zum Start käme er nur, wenn beide Strecken gleich lang wären und genau entgegengesetzt zeigten. Hier sind sie verschieden lang.',
+        short: 'Die Strecken sind verschieden lang.',
+      },
+    },
+    {
+      id: 'f4',
+      text: T`Immer genau $2{,}0\,\mathrm{km}$, die längere minus die kürzere Strecke.`,
+      misconception: 'phys-mis-betrag-differenz',
+      why: {
+        detailed: 'Auch das wäre nur ein besonderer Fall. Die Richtungen sind unbekannt: Probiere aus, was bei anderen Richtungen herauskommt.',
+        short: 'Probiere andere Richtungen aus.',
+      },
+    },
+  ],
+  hint: 'Probiere die Grenzfälle: Was passiert, wenn beide Strecken in dieselbe Richtung zeigen, und was, wenn sie genau gegeneinander zeigen?',
+  explanation: {
+    detailed: T`Zeigen beide Strecken in dieselbe Richtung, ist er $3{,}0 + 5{,}0 = 8{,}0\,\mathrm{km}$ entfernt, zeigen sie gegeneinander, $5{,}0 - 3{,}0 = 2{,}0\,\mathrm{km}$. Jeder Winkel dazwischen gibt eine Entfernung dazwischen; der Satz des Pythagoras gilt nur beim rechten Winkel. Ganz aufheben können sich die beiden nicht, weil sie verschieden lang sind.`,
+    short: T`Von $2{,}0$ bis $8{,}0\,\mathrm{km}$.`,
+  },
+  cards: ['phys-verschiebungen'],
+})
+
+const ENTFERNUNG_FALSCH = single({
+  id: 'ph-e-vek-fahrgast',
+  no: 1264,
+  level: 2,
+  fact: 'vector-sum-not-lengths',
+  part: 'verschiebungen',
+  title: 'Entfernung vom Start',
+  prompt: T`Ein Flugzeug fliegt $300\,\mathrm{km}$ nach Norden und dann $400\,\mathrm{km}$ nach Osten. Ein Fahrgast sagt: „Wir sind jetzt $700\,\mathrm{km}$ vom Start entfernt.“ Was stimmt?`,
+  correct: { id: 'r', text: T`Er hat die Strecken addiert; die Entfernung ist der Betrag der Summe, hier $500\,\mathrm{km}$.` },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Er hat recht, weil sich die Entfernungen addieren.',
+      misconception: 'phys-mis-betrag-summe',
+      why: {
+        detailed: 'Die beiden Strecken zeigen in verschiedene Richtungen. Zeichne sie als Pfeile hintereinander und überlege, wie lang die gerade Verbindung vom Start zum Ende ist.',
+        short: 'Zeichne die Pfeile hintereinander.',
+      },
+    },
+    { id: 'f2', text: T`Richtig wären $400\,\mathrm{km} - 300\,\mathrm{km} = 100\,\mathrm{km}$.`, misconception: 'phys-mis-betrag-differenz' },
+    { id: 'f3', text: 'Das hängt davon ab, ob das Flugzeug zuerst nach Norden oder zuerst nach Osten fliegt.', misconception: 'phys-mis-reihenfolge' },
+    {
+      id: 'f4',
+      text: 'Er hat recht, denn die Verschiebung ist immer so lang wie der Weg.',
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: {
+        detailed: 'Gleich lang sind Weg und Verschiebung nur, wenn es geradeaus in eine Richtung geht. Hier ändert das Flugzeug seine Richtung.',
+        short: 'Das Flugzeug ändert seine Richtung.',
+      },
+    },
+  ],
+  hint: 'Zeichne die beiden Strecken als Pfeile hintereinander. Wie lang ist der Pfeil vom Start zum Ende?',
+  explanation: {
+    detailed: T`$700\,\mathrm{km}$ ist der Weg. Die Entfernung vom Start ist der Betrag der Verschiebung; die beiden Strecken stehen senkrecht aufeinander, also $\sqrt{(300\,\mathrm{km})^2 + (400\,\mathrm{km})^2} = 500\,\mathrm{km}$.`,
+    short: T`$500\,\mathrm{km}$: Betrag der Summe.`,
+  },
+  cards: ['phys-verschiebungen'],
+})
+
+const WEG_AUSSAGEN = multiAt(3)({
+  id: 'ph-e-weg-aussagen',
+  no: 1361,
+  fact: 'way-statements',
+  part: 'verschiebungen',
+  title: 'Weg und Verschiebung',
+  prompt: 'Wähle alle richtigen Aussagen über Weg und Verschiebung.',
+  correct: [
+    'Der Weg ist nie kleiner als der Betrag der Verschiebung.',
+    'Nach einer ganzen Runde auf einer Kreisbahn ist die Verschiebung der Nullvektor, der Weg nicht.',
+    'Gleich sind beide nur, wenn es ohne Umkehr geradeaus in eine Richtung geht.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Der Betrag der Verschiebung kann größer sein als der Weg.', misconception: 'phys-mis-verschiebung-groesser' },
+    { id: 'f2', text: 'Ist die Verschiebung der Nullvektor, hat sich der Körper nicht bewegt.', misconception: 'phys-mis-verschiebung-null' },
+    { id: 'f3', text: 'Weg und Betrag der Verschiebung sind immer gleich groß.', misconception: 'phys-mis-weg-gleich-verschiebung' },
+    { id: 'f4', text: 'Nach einer halben Runde ist die Verschiebung so lang wie der halbe Umfang.', misconception: 'phys-mis-weg-gleich-verschiebung' },
+  ],
+  hint: 'Die Verschiebung ist die gerade Verbindung vom Start zum Ende, der Weg die ganze Bahn.',
+  explanation: {
+    detailed: 'Die gerade Verbindung ist die kürzeste: Der Weg ist darum nie kleiner als der Betrag der Verschiebung, gleich sind beide nur ohne Umkehr und ohne Kurve. Nach einer ganzen Runde ist man wieder am Start, die Verschiebung ist der Nullvektor; der Weg ist der Umfang. Nach einer halben Runde ist die Verschiebung der Durchmesser, kürzer als der halbe Umfang.',
+    short: 'Gerade Verbindung gegen ganze Bahn.',
+  },
+  cards: ['phys-weg-verschiebung'],
+})
+
+const KOMPONENTEN_WARUM = single({
+  id: 'ph-e-vek-komponenten',
+  no: 1362,
+  level: 3,
+  fact: 'components-why',
+  part: 'verschiebungen',
+  title: 'Warum Komponenten?',
+  prompt: 'Warum rechnet man bei Verschiebungen mit Komponenten?',
+  correct: { id: 'r', text: 'Weil sich Komponenten je Achse einfach addieren lassen, die Beträge aber nicht.' },
+  wrong: [
+    { id: 'f1', text: 'Weil man so den Weg erhält, den der Körper zurückgelegt hat.', misconception: 'phys-mis-weg-gleich-verschiebung' },
+    {
+      id: 'f2',
+      text: 'Weil die Reihenfolge der Teilstrecken nur in Komponenten keine Rolle spielt.',
+      misconception: 'phys-mis-reihenfolge',
+      why: {
+        detailed: 'Die Reihenfolge spielt beim Addieren von Vektoren nie eine Rolle, auch wenn man Pfeile zeichnet statt zu rechnen. Der Grund für Komponenten liegt woanders.',
+        short: 'Die Reihenfolge ist immer egal.',
+      },
+    },
+    { id: 'f3', text: 'Weil der Betrag eines Vektors die Summe seiner Komponenten ist.', misconception: 'phys-mis-betrag-komponenten' },
+    { id: 'f4', text: 'Weil eine Komponente nach Süden den Betrag negativ macht.', misconception: 'phys-mis-betrag-negativ' },
+  ],
+  hint: 'Was lässt sich bei zwei Pfeilen in verschiedene Richtungen einfach zusammenzählen, was nicht?',
+  explanation: {
+    detailed: T`Zeigen Pfeile in verschiedene Richtungen, ergibt die Summe ihrer Längen nicht die Länge der Summe. Je Achse dagegen addiert man einfach mit Vorzeichen: $s_x = s_{1,x} + s_{2,x}$, $s_y = s_{1,y} + s_{2,y}$. Erst am Ende kommen Betrag (Pythagoras) und Richtung ($\tan\alpha = \frac{|s_y|}{|s_x|}$) dazu.`,
+    short: 'Je Achse lässt sich einfach addieren.',
+  },
+  cards: ['phys-verschiebungen'],
+})
 const QUESTIONS: readonly Question[] = [
   FAKTOR_WERT,
   KMH,
@@ -1594,6 +2006,16 @@ const QUESTIONS: readonly Question[] = [
   MITTELN_BEIDES,
   ABHILFE_ZUORDNEN,
   GAUSS_AUSSAGEN,
+  VEKTOR_WAEHLEN,
+  SKALAR_VEKTOR_ZUORDNEN,
+  BETRAG,
+  HIN_UND_ZURUECK,
+  VEKTOR_AUSSAGEN,
+  REIHENFOLGE,
+  ENTFERNUNG_MOEGLICH,
+  ENTFERNUNG_FALSCH,
+  WEG_AUSSAGEN,
+  KOMPONENTEN_WARUM,
 ]
 
 export const EINHEITEN_BANK: QuestionBank = { course: 'phys-einheiten', questions: QUESTIONS, retired: [] }

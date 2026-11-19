@@ -11,7 +11,8 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 // Schritt 1b-1: Baustein „Signifikante Stellen“ mit dem Bild „Zahlenstrahl“ nach der Antwort. Schritt 1b-2a: Baustein
 // „Messreihen“ mit dem Bild „Messreihe“ (Mittelwert und Band erst nach der Antwort), auch frei. Schritt 1b-2b: Baustein
 // „Messabweichungen“ mit den Bildern „Zielscheibe“ (Schwerpunkt nach der Antwort, Scheiben als Antworten) und „Gauß-Kurve“
-// (Anteile der Streifen nach der Antwort)
+// (Anteile der Streifen nach der Antwort). Schritt 1b-3: Baustein „Skalare und Vektoren“ mit dem Bild „Pfeilkette“ (Windrose an den
+// Achsen, gesuchter Pfeil erst nach der Antwort), Weg und Verschiebung, frei den Betrag eintippen
 
 // erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
 function seedOf(kind: string, level: Level): string {
@@ -534,5 +535,73 @@ test('Gezielt üben von der Lernkarte aus: Aufgabe mit diesem Fehler, Hinweis ob
   await page.goto('./#/frei/phys-einheiten/1?fokus=phys-temp-273')
   await expect(page).toHaveURL(/#\/ueben\/phys-einheiten\/\d-\d+\?fokus=phys-temp-273$/)
   await expect(answers(page).first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Skalare und Vektoren: Pfeilkette mit Himmelsrichtungen, gesuchter Pfeil erst nach der Antwort, Aufgaben aller Stufen lassen sich lösen', async ({ page }) => {
+  test.setTimeout(180_000)
+  const errors = collectErrors(page)
+  // Grundlagen: Pfeilkette mit Windrose an den Achsen; die Gesamtverschiebung erscheint erst nach der Antwort
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('verschiebung', 1)}`)
+  const figure = page.getByTestId('vector-figure').first()
+  await expect(figure).toBeVisible()
+  expect(await figure.locator('[data-compass]').count()).toBeGreaterThanOrEqual(2)
+  await expect(figure).not.toContainText('vom Start zur Spitze des letzten Pfeils')
+  await expectCleanPage(page, 'Pfeilkette')
+  await answerCorrectly(page)
+  await expect(page.getByTestId('vector-figure').first()).toContainText('vom Start zur Spitze des letzten Pfeils')
+  for (const [kind, level] of [
+    ['verschiebung', 1],
+    ['verschiebung', 2],
+    ['verschiebung', 3],
+    ['weg-verschiebung', 1],
+    ['weg-verschiebung', 2],
+    ['weg-verschiebung', 3],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `${kind} ${level}`)
+    await solveWholeTask(page)
+    // Ergebnis mit dem fertigen Bild zum Abspielen
+    await expect(page.getByRole('button', { name: 'Abspielen' }).last()).toBeVisible()
+    await expectCleanPage(page, `${kind} ${level} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Skalare und Vektoren frei: Betrag eintippen, „Beträge addiert“ wird erkannt, Einheit zum Antippen', async ({ page }) => {
+  const errors = collectErrors(page)
+  const ref = refOf('verschiebung', 2)
+  const answer = engine.prepareFree(ref).quantity!.answer
+  const own = answer.units!.find((u) => u.latex === answer.unit)!
+  const added = answer.wrongs.find((w) => w.rule === 'phys-vek-betraege-addiert')
+  await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
+  await expect(pad(page)).toBeVisible()
+  // die Pfeilkette über der Eingabe, ohne die Gesamtverschiebung
+  await expect(page.getByTestId('vector-figure').first()).not.toContainText('vom Start zur Spitze des letzten Pfeils')
+  await expectCleanPage(page, 'frei Verschiebung')
+  await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: own.words, exact: true }).click()
+  if (added) {
+    await typeNumber(page, added.value)
+    await check(page)
+    await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Typischer Fehler:/)).toBeVisible()
+  }
+  await typeNumber(page, answer.value)
+  await check(page)
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Lernkarten „Verschiebungen addieren“ und „Weg und Verschiebung“ zeigen das fertige Bild', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-verschiebungen')
+  await expect(page.getByRole('heading', { name: 'Verschiebungen addieren' }).first()).toBeVisible()
+  await expect(page.getByTestId('vector-figure').first()).toContainText('vom Start zur Spitze des letzten Pfeils')
+  await expectCleanPage(page, 'Karte Verschiebungen')
+  await page.goto('./#/karten/phys-einheiten/phys-weg-verschiebung')
+  await expect(page.getByRole('heading', { name: 'Weg und Verschiebung' }).first()).toBeVisible()
+  await expect(page.getByTestId('vector-figure').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Weg')
   expect(errors).toEqual([])
 })

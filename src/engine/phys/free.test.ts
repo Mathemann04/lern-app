@@ -183,7 +183,7 @@ describe('Freier Modus der Physik: Auswahl der Aufgaben', () => {
     const free = physGenerators(COURSE)
       .filter((g) => g.free)
       .map((g) => g.kind)
-    expect(free.sort()).toEqual(['mittelwert', 'standardabweichung', 'temp-differenz', 'temp-fahrenheit', 'temp-kelvin', 'temp-kette', 'umrechnen', 'vorsatz-ablesen', 'vorsatz-formel', 'vorsatz-potenz', 'vorsatz-wechsel'])
+    expect(free.sort()).toEqual(['mittelwert', 'standardabweichung', 'temp-differenz', 'temp-fahrenheit', 'temp-kelvin', 'temp-kette', 'umrechnen', 'verschiebung', 'vorsatz-ablesen', 'vorsatz-formel', 'vorsatz-potenz', 'vorsatz-wechsel'])
   })
 })
 

@@ -1006,6 +1006,267 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Systematisch: Abstand des Maximums vom wahren Wert.',
     },
   },
+  // ---------------------------------------------------------------- Skalare und Vektoren (Schritt 1b-3)
+  {
+    id: 'phys-vek-vorzeichen',
+    course: EINHEITEN,
+    name: 'Westen oder Süden ohne Minus gezählt',
+    wrongFormula: T`3{,}0\,\mathrm{km} \text{ nach Osten}, 1{,}0\,\mathrm{km} \text{ nach Westen}\colon\ s_x = 4{,}0\,\mathrm{km}`,
+    why: {
+      detailed: T`Osten ist $+x$, Norden ist $+y$. Eine Teilstrecke nach Westen hat darum eine negative $x$-Komponente, eine nach Süden eine negative $y$-Komponente. Wer alle Teilstrecken positiv zählt, tut so, als ginge es nur nach Osten und Norden. Schreibe zu jeder Teilstrecke das Vorzeichen dazu, bevor du je Achse addierst.`,
+      short: T`Westen: $-x$, Süden: $-y$.`,
+    },
+  },
+  {
+    id: 'phys-vek-achsen-vertauscht',
+    course: EINHEITEN,
+    name: 'Norden als x-Komponente geschrieben',
+    wrongFormula: T`3{,}0\,\mathrm{km} \text{ nach Osten}, 4{,}0\,\mathrm{km} \text{ nach Norden}\colon\ \vec s = \begin{pmatrix} 4{,}0 \\ 3{,}0 \end{pmatrix}\mathrm{km}`,
+    why: {
+      detailed: T`In der Spalte steht oben die $x$-Komponente (Osten und Westen), unten die $y$-Komponente (Norden und Süden). Vertauscht zeigt der Pfeil in eine ganz andere Richtung. Ordne jede Teilstrecke zuerst ihrer Achse zu.`,
+      short: T`Oben $x$ (Osten), unten $y$ (Norden).`,
+    },
+  },
+  {
+    id: 'phys-vek-gegenrichtung',
+    course: EINHEITEN,
+    name: 'Verschiebung vom Ziel zum Start gerechnet',
+    wrongFormula: T`\vec s = \begin{pmatrix} -3{,}0 \\ -4{,}0 \end{pmatrix}\mathrm{km} \text{ statt } \begin{pmatrix} 3{,}0 \\ 4{,}0 \end{pmatrix}\mathrm{km}`,
+    why: {
+      detailed: T`Die Verschiebung zeigt vom Start zum Ziel, also in die Richtung, in die man gegangen ist. Mit beiden Vorzeichen umgedreht beschreibt der Pfeil den Weg zurück. Prüfe an einer Teilstrecke: Geht sie nach Osten, muss sie in der Summe mit Plus stehen.`,
+      short: 'Die Verschiebung zeigt vom Start zum Ziel.',
+    },
+  },
+  {
+    id: 'phys-vek-sin-cos',
+    course: EINHEITEN,
+    name: 'sin und cos vertauscht (Winkel von der anderen Achse aus gelesen)',
+    wrongFormula: T`5{,}0\,\mathrm{km}, 30^\circ \text{ östlich von Norden}\colon\ s_x = 5{,}0\,\mathrm{km} \cdot \cos 30^\circ`,
+    why: {
+      detailed: T`Der Kosinus gehört zur Komponente **entlang** der Richtung, von der aus der Winkel gemessen wird, der Sinus zur Komponente senkrecht dazu. Bei „$30^\circ$ östlich von Norden“ liegt der Winkel an der Nord-Richtung, bei „$30^\circ$ nördlich von Osten“ an der Ost-Richtung. Zeichne die Bezugsrichtung und den Winkel ein, bevor du rechnest.`,
+      short: 'Kosinus an der Bezugsrichtung, Sinus senkrecht dazu.',
+    },
+  },
+  {
+    id: 'phys-vek-gleiche-funktion',
+    course: EINHEITEN,
+    name: 'Für beide Komponenten dieselbe Winkelfunktion',
+    wrongFormula: T`s_x = s \cos\alpha, \quad s_y = s \cos\alpha`,
+    why: {
+      detailed: T`Die beiden Komponenten sind die Katheten eines rechtwinkligen Dreiecks mit der Teilstrecke als Hypotenuse. Die Kathete am Winkel ist $s \cos\alpha$, die gegenüber $s \sin\alpha$. Mit derselben Funktion für beide wäre der Pfeil nur bei $45^\circ$ richtig.`,
+      short: T`Eine Komponente mit $\cos$, die andere mit $\sin$.`,
+    },
+  },
+  {
+    id: 'phys-vek-betraege-addiert',
+    course: EINHEITEN,
+    name: 'Beträge der Teilstrecken addiert (Weg statt Verschiebung)',
+    wrongFormula: T`3{,}0\,\mathrm{km} \text{ nach Osten}, 4{,}0\,\mathrm{km} \text{ nach Norden}\colon\ |\vec s| = 7{,}0\,\mathrm{km}`,
+    why: {
+      detailed: T`Die Längen der Teilstrecken zusammen sind der **Weg**. Die Verschiebung ist die gerade Verbindung vom Start zum Ende; sie ist kürzer, sobald die Teilstrecken nicht alle in dieselbe Richtung zeigen. Vektoren addiert man komponentenweise, erst dann kommt der Betrag.`,
+      short: 'Erst die Komponenten addieren, dann den Betrag bilden.',
+    },
+  },
+  {
+    id: 'phys-vek-komponenten-addiert',
+    course: EINHEITEN,
+    name: 'Komponenten addiert statt Pythagoras',
+    wrongFormula: T`|\vec s| = |s_x| + |s_y|`,
+    why: {
+      detailed: T`$s_x$ und $s_y$ stehen senkrecht aufeinander, der Vektor ist die Hypotenuse des Dreiecks aus beiden. Seine Länge kommt aus dem Satz des Pythagoras: $|\vec s| = \sqrt{s_x^2 + s_y^2}$. Die Summe der Komponenten wäre der Umweg erst nach Osten, dann nach Norden.`,
+      short: T`$|\vec s| = \sqrt{s_x^2 + s_y^2}$.`,
+    },
+  },
+  {
+    id: 'phys-vek-wurzel-vergessen',
+    course: EINHEITEN,
+    name: 'Wurzel beim Betrag vergessen',
+    wrongFormula: T`|\vec s| = s_x^2 + s_y^2`,
+    why: {
+      detailed: T`$s_x^2 + s_y^2$ ist das **Quadrat** des Betrags, es hätte sogar die Einheit $\mathrm{km^2}$. Erst die Wurzel daraus ist die Länge des Pfeils. Prüfe die Größenordnung: Der Betrag ist nie größer als $|s_x| + |s_y|$.`,
+      short: T`Zum Schluss die Wurzel ziehen.`,
+    },
+  },
+  {
+    id: 'phys-vek-pythagoras-minus',
+    course: EINHEITEN,
+    name: 'Minus statt Plus unter der Wurzel',
+    wrongFormula: T`|\vec s| = \sqrt{|s_x^2 - s_y^2|}`,
+    why: {
+      detailed: T`Gesucht ist die Hypotenuse, die längste Seite des Dreiecks aus $s_x$ und $s_y$: $|\vec s| = \sqrt{s_x^2 + s_y^2}$. Mit Minus rechnet man eine Kathete aus Hypotenuse und anderer Kathete aus. Der Betrag muss größer sein als jede einzelne Komponente.`,
+      short: 'Hypotenuse: beide Quadrate addieren.',
+    },
+  },
+  {
+    id: 'phys-vek-quadrant',
+    course: EINHEITEN,
+    name: 'Quadrant übersehen',
+    wrongFormula: T`\arctan\frac{4{,}0}{-3{,}0} = -53{,}1^\circ\colon\ 53{,}1^\circ \text{ südlich von Osten}`,
+    why: {
+      detailed: T`Der Taschenrechner gibt mit $\arctan$ nur Winkel zwischen $-90^\circ$ und $90^\circ$, also immer eine Richtung mit Anteil nach Osten. Zeigt der Vektor nach Westen ($s_x < 0$), liegt er auf der anderen Seite. Lies die Himmelsrichtung an den Vorzeichen von $s_x$ und $s_y$ ab und miss den Winkel von dort.`,
+      short: 'Den Quadranten an den Vorzeichen der Komponenten ablesen.',
+    },
+  },
+  {
+    id: 'phys-vek-winkel-achse',
+    course: EINHEITEN,
+    name: 'Winkel gegen die falsche Achse',
+    wrongFormula: T`\tan\alpha = \frac{|s_x|}{|s_y|}`,
+    why: {
+      detailed: T`$\tan\alpha = \frac{|s_y|}{|s_x|}$ gibt den Winkel gegen die Ost-West-Linie. Mit dem Kehrwert erhältst du den Winkel gegen die Nord-Süd-Linie, also von der anderen Linie aus gemessen. Zeichne ein, von welcher Linie aus du misst, und welche Komponente dem Winkel gegenüberliegt.`,
+      short: T`Gegen die Ost-West-Linie: $\tan\alpha = \frac{|s_y|}{|s_x|}$.`,
+    },
+  },
+  {
+    id: 'phys-vek-rueckweg-ohne-minus',
+    course: EINHEITEN,
+    name: 'Rückweg ohne Minus',
+    wrongFormula: T`\vec r = \vec s \text{ statt } \vec r = -\vec s`,
+    why: {
+      detailed: T`Der Rückweg führt vom Ende zum Start, also genau entgegen der Gesamtverschiebung: $\vec r = -\vec s$. Beide Komponenten wechseln ihr Vorzeichen, der Betrag bleibt gleich.`,
+      short: T`Rückweg: $\vec r = -\vec s$.`,
+    },
+  },
+  {
+    id: 'phys-vek-rueckweg-halb',
+    course: EINHEITEN,
+    name: 'Minus nur an einer Komponente',
+    wrongFormula: T`\vec r = \begin{pmatrix} -s_x \\ s_y \end{pmatrix}`,
+    why: {
+      detailed: T`Ein Minus vor dem Vektor gilt für jede Komponente. Dreht man nur eine um, zeigt der Pfeil nicht zurück zum Start, sondern zu einem gespiegelten Punkt.`,
+      short: 'Das Minus gilt für beide Komponenten.',
+    },
+  },
+  {
+    id: 'phys-vek-differenz-addiert',
+    course: EINHEITEN,
+    name: 'Fehlende Verschiebung addiert statt abgezogen',
+    wrongFormula: T`\vec s_2 = \vec s + \vec s_1`,
+    why: {
+      detailed: T`Hintereinander gesetzt ergeben die Teilstrecken das Ganze: $\vec s_1 + \vec s_2 = \vec s$. Nach $\vec s_2$ umgestellt wird $\vec s_1$ abgezogen. Prüfe: Die bekannte Teilstrecke plus die gefundene muss genau zum Ziel führen.`,
+      short: T`$\vec s_1 + \vec s_2 = \vec s$ nach $\vec s_2$ umstellen.`,
+    },
+  },
+  {
+    id: 'phys-vek-differenz-vertauscht',
+    course: EINHEITEN,
+    name: 'Differenz falsch herum (vom Ziel zurück)',
+    wrongFormula: T`\vec s_2 = \vec s_1 - \vec s`,
+    why: {
+      detailed: T`Der fehlende Pfeil beginnt dort, wo die bekannten Teilstrecken enden, und zeigt zum Ziel: Ziel minus Ende der Kette. Falsch herum zeigt er vom Ziel weg, genau entgegengesetzt.`,
+      short: 'Ziel minus Bekanntes, nicht umgekehrt.',
+    },
+  },
+  {
+    id: 'phys-vek-betraege-abgezogen',
+    course: EINHEITEN,
+    name: 'Beträge abgezogen',
+    wrongFormula: T`|\vec s_2| = |\vec s| - |\vec s_1|`,
+    why: {
+      detailed: T`Beträge darf man nur abziehen, wenn alle Pfeile auf einer Linie in dieselbe Richtung zeigen. Sonst rechnet man mit den Komponenten: erst den fehlenden Vektor komponentenweise, dann seinen Betrag.`,
+      short: 'Mit Komponenten rechnen, nicht mit Beträgen.',
+    },
+  },
+  {
+    id: 'phys-weg-als-verschiebung',
+    course: EINHEITEN,
+    name: 'Weg gleich dem Betrag der Verschiebung gesetzt',
+    wrongFormula: T`12{,}0\,\mathrm{km} \text{ nach Osten}, 5{,}0\,\mathrm{km} \text{ zurück}\colon\ \text{Weg} = 7{,}0\,\mathrm{km}`,
+    why: {
+      detailed: T`Der Weg zählt jedes Stück der Bahn voll, auch die Stücke zurück und um Ecken. Die Verschiebung misst nur die gerade Verbindung vom Start zum Ende. Gleich sind beide nur, wenn es die ganze Zeit geradeaus in eine Richtung geht.`,
+      short: 'Der Weg zählt jede Teilstrecke voll.',
+    },
+  },
+  {
+    id: 'phys-weg-rueckweg-vergessen',
+    course: EINHEITEN,
+    name: 'Rückweg beim Weg nicht mitgezählt',
+    wrongFormula: T`12{,}0\,\mathrm{km} \text{ hin}, 5{,}0\,\mathrm{km} \text{ zurück}\colon\ \text{Weg} = 12{,}0\,\mathrm{km}`,
+    why: {
+      detailed: 'Auch die Strecke zurück wird gefahren, gelaufen oder geflogen und gehört zum Weg. Der Weg ist die Summe aller Teilstrecken, ganz gleich, in welche Richtung sie zeigen.',
+      short: 'Zum Weg gehören auch die Strecken zurück.',
+    },
+  },
+  {
+    id: 'phys-weg-rueckweg-abgezogen',
+    course: EINHEITEN,
+    name: 'Rückwege vom Weg abgezogen',
+    wrongFormula: T`\text{Weg} = |s_x| + |s_y|`,
+    why: {
+      detailed: T`Wer die Strecken zurück abzieht, rechnet mit Vorzeichen, also mit Komponenten der Verschiebung. Der Weg ist ein Skalar ohne Richtung: Jede Teilstrecke zählt mit ihrer vollen Länge.`,
+      short: 'Beim Weg wird nichts abgezogen.',
+    },
+  },
+  {
+    id: 'phys-vek-richtung-letzte',
+    course: EINHEITEN,
+    name: 'Richtung der letzten Teilstrecke genommen',
+    wrongFormula: T`12{,}0\,\mathrm{km} \text{ nach Osten}, 5{,}0\,\mathrm{km} \text{ nach Westen}\colon\ \vec s \text{ nach Westen}`,
+    why: {
+      detailed: 'Die Verschiebung zeigt vom Start zum Ende, nicht in die Richtung, in die man zuletzt gegangen ist. Addiere die Teilstrecken mit Vorzeichen und lies die Richtung am Vorzeichen der Summe ab.',
+      short: 'Richtung: vom Start zum Ende.',
+    },
+  },
+  {
+    id: 'phys-vek-nur-letzte',
+    course: EINHEITEN,
+    name: 'Nur die letzte Teilstrecke als Verschiebung',
+    wrongFormula: T`\vec s = \vec s_2`,
+    why: {
+      detailed: 'Die Verschiebung beginnt am Start, nicht dort, wo die letzte Teilstrecke beginnt. Alle Teilstrecken gehören dazu: Hintereinander gesetzt führen sie vom Start zum Ende.',
+      short: 'Alle Teilstrecken zählen, vom Start an.',
+    },
+  },
+  {
+    id: 'phys-weg-umfang-pi-r',
+    course: EINHEITEN,
+    name: T`Umfang als $\pi r$ statt $2\pi r$`,
+    wrongFormula: T`U = \pi r`,
+    why: {
+      detailed: T`Der Umfang eines Kreises ist $2\pi r$ oder $\pi d$; mit $\pi r$ fehlt der Faktor 2. Der Weg auf einem Stück der Bahn ist der passende Anteil des ganzen Umfangs.`,
+      short: T`Umfang: $2\pi r$.`,
+    },
+  },
+  {
+    id: 'phys-weg-ganze-runde',
+    course: EINHEITEN,
+    name: 'Ganzer Umfang statt des Bogens',
+    wrongFormula: T`\text{Viertelrunde}\colon\ \text{Weg} = 2\pi r`,
+    why: {
+      detailed: T`$2\pi r$ ist der Weg für eine ganze Runde. Für ein Stück der Runde zählt nur sein Anteil am Umfang. Mit dem Winkel im Bogenmaß: $\text{Weg} = \varphi \cdot r$.`,
+      short: 'Nur den Anteil der Runde nehmen.',
+    },
+  },
+  {
+    id: 'phys-weg-grad',
+    course: EINHEITEN,
+    name: 'Bogen mit dem Winkel in Grad gerechnet',
+    wrongFormula: T`\varphi = 90^\circ\colon\ \text{Weg} = 90 \cdot r`,
+    why: {
+      detailed: T`Die Formel $\text{Weg} = \varphi \cdot r$ gilt nur mit dem Winkel im Bogenmaß. Eine ganze Runde sind $2\pi$, nicht 360. Rechne den Winkel erst um oder nimm den Anteil am Umfang $2\pi r$.`,
+      short: T`$\varphi \cdot r$ nur im Bogenmaß.`,
+    },
+  },
+  {
+    id: 'phys-weg-radius',
+    course: EINHEITEN,
+    name: 'Radius als Verschiebung genommen',
+    wrongFormula: T`|\vec s| = r`,
+    why: {
+      detailed: 'Der Radius verbindet den Mittelpunkt mit dem Körper. Die Verschiebung verbindet aber zwei Punkte auf dem Kreis, den Start und das Ende. Sie hängt davon ab, wie weit der Körper gekommen ist.',
+      short: 'Verschiebung: vom Start zum Ende auf dem Kreis.',
+    },
+  },
+  {
+    id: 'phys-weg-durchmesser',
+    course: EINHEITEN,
+    name: 'Durchmesser als Verschiebung genommen',
+    wrongFormula: T`|\vec s| = 2r`,
+    why: {
+      detailed: T`Den Durchmesser $2r$ erreicht die Verschiebung nur, wenn der Körper genau gegenüber vom Start steht. Prüfe im Bild, wo das Ende liegt, und rechne die Sehne zu genau diesem Winkel aus.`,
+      short: 'Der Durchmesser gilt nur genau gegenüber vom Start.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

@@ -172,7 +172,7 @@ export function VectorFigure({ drawing: given, compact = false, label, drag: dra
       {...(space && !compact ? rotate : canPull ? pull : {})}
       data-testid={canPull ? 'drag-surface' : undefined}
     >
-      {view.grid && <Grid view={view} compact={compact} />}
+      {view.grid && <Grid view={view} compact={compact} compass={drawing.compass === true} />}
       {space && <Axes view={view} />}
       {drawing.polygons.map((poly, i) => {
         const q = progress(poly.phase)
@@ -379,10 +379,25 @@ function SliderControls({ slider, pos, onChange }: { slider: DrawSlider; pos: nu
   )
 }
 
-function Grid({ view, compact }: { view: View; compact: boolean }) {
+function Grid({ view, compact, compass }: { view: View; compact: boolean; compass: boolean }) {
   const g = view.grid!
   const [ox, oy] = view.project([0, 0])
   const lines = []
+  // Himmelsrichtungen (M10 Schritt 1b-3) an den Enden der Achsen, nur wo die Achse vom Ursprung aus weit genug reicht
+  const marks = []
+  if (compass && !compact) {
+    const letter = (key: string, x: number, y: number, anchor: 'start' | 'end') => (
+      <text key={key} x={x} y={y} textAnchor={anchor} className="fill-zinc-600 text-[12px] font-semibold" data-compass={key}>
+        {key}
+      </text>
+    )
+    // Abstand zum Ursprung: dort stehen oft Namen wie „Start“
+    const room = 44
+    if (oy > room) marks.push(letter('N', ox + 5, 12, 'start'))
+    if (view.height - oy > room) marks.push(letter('S', ox + 5, view.height - 4, 'start'))
+    if (view.width - ox > room) marks.push(letter('O', view.width - 3, oy - 5, 'end'))
+    if (ox > room) marks.push(letter('W', 3, oy - 5, 'start'))
+  }
   for (let x = Math.ceil(g.xmin); x <= g.xmax; x++) {
     if (x === 0 || x % g.step !== 0) continue
     const [px] = view.project([x, 0])
@@ -400,6 +415,7 @@ function Grid({ view, compact }: { view: View; compact: boolean }) {
       {lines}
       <line x1={ox} x2={ox} y1={0} y2={view.height} style={{ stroke: 'var(--vec-axis)' }} strokeWidth={1.4} />
       <line y1={oy} y2={oy} x1={0} x2={view.width} style={{ stroke: 'var(--vec-axis)' }} strokeWidth={1.4} />
+      {marks}
     </g>
   )
 }
