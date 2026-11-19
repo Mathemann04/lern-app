@@ -2,6 +2,8 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, rat } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { MAX_ROOT_INDEX, type RootRoute, type RootSolution, type RootTarget, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
+import { type SumFamily, SUM_FAMILIES, solveSumTask, sumRootFor } from './sumTasks.ts'
+import { type SExpr, polyEq, sexprLatex, sexprLetters, sumValue } from './sumTerm.ts'
 import { type Fac, type Flat, extractInt, flatLatex, fnum, fparen, fpow, froot, gcdOf, lettersOf, rootForm, valueOf } from './term.ts'
 
 // Baukasten der Wurzelgesetze (M13 Schritt 5c-2b): Familien je Stufe, jede setzt ihre Aufgaben aus Teilen zusammen (Anzahl und
@@ -12,10 +14,17 @@ import { type Fac, type Flat, extractInt, flatLatex, fnum, fparen, fpow, froot, 
 // Stufe 3 Summen der Hochzahlen: zwei Buchstaben, Klammern mit Hochzahl, Brüche unter der Wurzel
 // Stufe 4 Zerlegen: verschiedene Wurzelexponenten zu einer Wurzel, dritte und vierte Wurzel im Nenner, teilweise Wurzel ziehen
 // Stufe 5 Profi: Wurzeln in Wurzeln, Klammern um Brüche aus Wurzeln, alles zusammen
+// Seit 5c-2b-2 in Stufe 3 bis 5 auch Summen mit Wurzeln (sumTasks.ts): gleichartige Wurzeln, binomische Formeln, Gegenstück,
+// Summe unter der Wurzel.
 
-export type RootFamily = 'zahlwurzeln' | 'rational' | 'bruchhoch' | 'zahlpotenz' | 'alspotenz' | 'buchstabenwurzeln' | 'klammer' | 'wurzelform' | 'verschachtelt' | 'profi'
+type ProductFamily = 'zahlwurzeln' | 'rational' | 'bruchhoch' | 'zahlpotenz' | 'alspotenz' | 'buchstabenwurzeln' | 'klammer' | 'wurzelform' | 'verschachtelt' | 'profi'
+export type RootFamily = ProductFamily | SumFamily
 
+export const isSumFamily = (f: RootFamily): f is SumFamily => (SUM_FAMILIES as readonly string[]).includes(f)
+
+// Aufgabe mit Produkten und Brüchen (5c-2b-1)
 export type RootTask = {
+  readonly kind: 'produkt'
   readonly level: Level
   readonly family: RootFamily
   readonly root: Flat
@@ -25,6 +34,21 @@ export type RootTask = {
   readonly solution: RootSolution
   readonly letters: readonly string[]
 }
+
+// Aufgabe mit Summen (5c-2b-2); conditions: Bedingungen für das Erweitern mit dem Gegenstück wie „a \ne b“ (LaTeX)
+export type RootSumTask = {
+  readonly kind: 'summe'
+  readonly level: Level
+  readonly family: SumFamily
+  readonly root: SExpr
+  readonly latex: string
+  readonly target: 'wurzel'
+  readonly solution: RootSolution<SExpr>
+  readonly letters: readonly string[]
+  readonly conditions: readonly string[]
+}
+
+export type AnyRootTask = RootTask | RootSumTask
 
 type Built = { readonly root: Flat; readonly route: RootRoute; readonly target: RootTarget }
 
@@ -263,12 +287,12 @@ function profi(rng: Rng): Built {
 const LEVEL_FAMILIES: Record<Level, readonly RootFamily[]> = {
   1: ['zahlwurzeln', 'zahlwurzeln', 'zahlwurzeln', 'rational', 'bruchhoch', 'bruchhoch', 'zahlpotenz', 'zahlpotenz'],
   2: ['alspotenz', 'alspotenz', 'buchstabenwurzeln', 'rational'],
-  3: ['alspotenz', 'klammer', 'buchstabenwurzeln', 'rational'],
-  4: ['wurzelform', 'rational', 'buchstabenwurzeln', 'alspotenz'],
-  5: ['verschachtelt', 'verschachtelt', 'profi', 'klammer'],
+  3: ['alspotenz', 'klammer', 'buchstabenwurzeln', 'rational', 'gleichartig', 'binomisch', 'gegenstueck'],
+  4: ['wurzelform', 'rational', 'buchstabenwurzeln', 'alspotenz', 'gleichartig', 'binomisch', 'gegenstueck', 'ausklammern'],
+  5: ['verschachtelt', 'verschachtelt', 'profi', 'klammer', 'gleichartig', 'binomisch', 'gegenstueck', 'ausklammern'],
 }
 
-export function rootFor(rng: Rng, family: RootFamily, level: Level): Built {
+export function rootFor(rng: Rng, family: ProductFamily, level: Level): Built {
   switch (family) {
     case 'zahlwurzeln':
       return zahlwurzeln(rng)
@@ -347,11 +371,12 @@ function hasPlainPerfectRoot(t: Flat, numbers: boolean): boolean {
 
 export const ROOT_BLOCK_NAME = 'wurzelgesetze'
 
-export function buildRootTaskFrom(level: Level, s: number, family?: RootFamily): RootTask {
+export function buildRootTaskFrom(level: Level, s: number, family?: RootFamily): AnyRootTask {
   const rng = createRng(`${ROOT_BLOCK_NAME}:${level}:${s}`)
   // die Familie wird immer gezogen, damit eine Nummer mit und ohne Angabe der Familie dieselbe Aufgabe baut, wenn sie passt
   const picked = rng.pick(LEVEL_FAMILIES[level])
   const chosen = family ?? picked
+  if (isSumFamily(chosen)) return buildSumTask(rng, level, s, chosen)
   for (let attempt = 0; attempt < 400; attempt++) {
     const built = rootFor(rng, chosen, level)
     let solution: RootSolution
@@ -362,6 +387,7 @@ export function buildRootTaskFrom(level: Level, s: number, family?: RootFamily):
       continue
     }
     return {
+      kind: 'produkt',
       level,
       family: chosen,
       root: built.root,
@@ -376,3 +402,65 @@ export function buildRootTaskFrom(level: Level, s: number, family?: RootFamily):
 }
 
 export const rootTaskFamilies = (level: Level): readonly RootFamily[] => [...new Set(LEVEL_FAMILIES[level])]
+
+// --- Summen mit Wurzeln ---
+
+// Bedingungen aus dem Nenner nach dem Erweitern mit dem Gegenstück: a - b → a \ne b, x - 4 → x \ne 4
+function conditionsOf(solution: RootSolution<SExpr>): string[] {
+  const out: string[] = []
+  for (const step of solution.steps) {
+    const den = step.whole.den
+    if (step.kind !== 'gegenstueck' || !den || den.length !== 2 || sexprLetters({ num: den, den: null }).size === 0) continue
+    const plus = den.filter((t) => t.sign > 0)
+    const minus = den.filter((t) => t.sign < 0)
+    if (plus.length !== 1 || minus.length !== 1) continue
+    const condition = `${sexprLatex({ num: plus, den: null })} \\ne ${sexprLatex({ num: [{ ...minus[0], sign: 1 }], den: null })}`
+    if (!out.includes(condition)) out.push(condition)
+  }
+  return out
+}
+
+function acceptableSum(level: Level, family: SumFamily, root: SExpr, solution: RootSolution<SExpr>): boolean {
+  const steps = solution.steps
+  if (steps.length === 0 || steps.some((st) => st.wrongs.length < 2)) return false
+  // ein einziger Schritt nur mit mindestens drei falschen Antworten (z. B. Nenner mit dem Gegenstück erweitern)
+  if (steps.length === 1 && steps[0].wrongs.length < 3) return false
+  const latex = sexprLatex(root)
+  if (latex.length > MAX_LATEX) return false
+  if (steps.some((st) => st.correct.length > MAX_CHOICE || st.wrongs.some((w) => w.latex.length > MAX_CHOICE))) return false
+  if (steps.some((st) => biggestNumber(st.correct) > 2000 || st.wrongs.some((w) => biggestNumber(w.latex) > 20_000))) return false
+  const result = sexprLatex(solution.result)
+  if (result === latex || result === '0' || result === '1' || biggestNumber(result) > 150) return false
+  // kein Ergebnis, dessen Zähler gleich dem Nenner ist (\frac{p - x}{p - x}), und kein ungekürzter Bruch mit Buchstaben im Nenner
+  if (solution.result.den && polyEq(sumValue(solution.result.num), sumValue(solution.result.den))) return false
+  const letters = sexprLetters(root)
+  if (level === 3 && letters.size > 0) return false
+  // jede Familie zeigt ihren eigenen Schritt
+  if (!steps.some((st) => st.kind === FAMILY_STEP[family])) return false
+  return true
+}
+
+const FAMILY_STEP: Readonly<Record<SumFamily, RootSolution<SExpr>['steps'][number]['kind']>> = {
+  gleichartig: 'gleichartig',
+  binomisch: 'ausmultiplizieren',
+  gegenstueck: 'gegenstueck',
+  ausklammern: 'ausklammern',
+}
+
+function buildSumTask(rng: Rng, level: Level, s: number, family: SumFamily): RootSumTask {
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const root = sumRootFor(rng, family, level)
+    let solution: RootSolution<SExpr>
+    try {
+      solution = solveSumTask(root)
+      if (!acceptableSum(level, family, root, solution)) continue
+    } catch {
+      continue
+    }
+    return { kind: 'summe', level, family, root, latex: sexprLatex(root), target: 'wurzel', solution, letters: [...sexprLetters(root)].sort(), conditions: conditionsOf(solution) }
+  }
+  throw new Error(`Keine Aufgabe zu den Wurzelgesetzen gefunden (Stufe ${level}, ${s}, ${family})`)
+}
+
+export const isSumTask = (t: AnyRootTask): t is RootSumTask => t.kind === 'summe'
+export const isProductTask = (t: AnyRootTask): t is RootTask => t.kind === 'produkt'

@@ -1,5 +1,6 @@
 import type { FreeTask } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
+import type { Expr } from '../expr/types.ts'
 import type { Choice, GuidedStep, GuidedTask } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
@@ -7,8 +8,9 @@ import { formOfLatex } from '../tasks/variety.ts'
 import { type RootStepKind, rootErrorRule } from './errorRules.ts'
 import { checkRootAnswer } from './free.ts'
 import type { RStep } from './solve.ts'
-import { type RootFamily, type RootTask, ROOT_BLOCK_NAME, buildRootTaskFrom } from './tasks.ts'
-import { flatExpr, flatLatex } from './term.ts'
+import { type SExpr, sexprExpr, sexprLatex } from './sumTerm.ts'
+import { type AnyRootTask, type RootFamily, ROOT_BLOCK_NAME, buildRootTaskFrom } from './tasks.ts'
+import { type Flat, flatExpr, flatLatex } from './term.ts'
 
 // Baustein „Wurzelgesetze“ der Tätigkeit „Terme umformen“ (M13 Schritt 5c-2b): Nummern „wurzelgesetze.2-4711“. Die Oberfläche
 // (ui/courseEngines.ts) gibt Nummern mit diesem Baustein hierher, die Potenzgesetze an engine/powers/, alle anderen an die
@@ -18,7 +20,7 @@ export const ROOT_BLOCK = ROOT_BLOCK_NAME
 
 export const isRootRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === ROOT_BLOCK
 
-export function buildRootTask(ref: TaskRef, family?: RootFamily): RootTask {
+export function buildRootTask(ref: TaskRef, family?: RootFamily): AnyRootTask {
   return buildRootTaskFrom(ref.level, seedBlock(ref.seed)?.s ?? ref.seed, family)
 }
 
@@ -37,10 +39,14 @@ const HINTS: Readonly<Record<RootStepKind, string>> = {
   eine: 'Wurzeln mit gleichem Wurzelexponenten: $\\sqrt[n]{a} \\cdot \\sqrt[n]{b} = \\sqrt[n]{a b}$ und $\\frac{\\sqrt[n]{a}}{\\sqrt[n]{b}} = \\sqrt[n]{\\frac{a}{b}}$. Zahlen vor der Wurzel bleiben davor.',
   ziehen: 'Zerlege die Zahl unter der Wurzel in eine Potenz (bei der Quadratwurzel eine Quadratzahl) und einen Rest. Aus der Potenz ziehst du die Wurzel, der Rest bleibt darunter.',
   erweitern: 'Erweitere Zähler und Nenner mit einer Wurzel, die unter der Wurzel im Nenner eine volle Potenz ergänzt: bei $\\sqrt{b}$ mit $\\sqrt{b}$, bei $\\sqrt[3]{b}$ mit $\\sqrt[3]{b^{2}}$.',
-  kuerzen: 'Kürze Zahlen und Buchstaben vor der Wurzel gegen den Nenner. Was unter der Wurzel steht, bleibt.',
+  kuerzen: 'Kürze Zahlen und Buchstaben vor der Wurzel gegen den Nenner. Was unter der Wurzel steht, bleibt. Steht oben eine Summe, teilst du jeden Summanden.',
+  gleichartig: 'Gleichartige Wurzeln fasst du zusammen wie gleiche Buchstaben: $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$. Gleichartig heißt: gleicher Wurzelexponent, dasselbe darunter und dieselben Buchstaben davor. Zahlen ohne Wurzel fasst du für sich zusammen.',
+  ausmultiplizieren: 'Binomische Formeln: $(a \\pm b)^{2} = a^{2} \\pm 2ab + b^{2}$ und $(a + b)(a - b) = a^{2} - b^{2}$, sonst jeder Summand mit jedem. Dabei ist $\\left(c\\sqrt{a}\\right)^{2} = c^{2} a$ und $\\sqrt{a} \\cdot \\sqrt{b} = \\sqrt{a b}$.',
+  gegenstueck: 'Erweitere mit dem Gegenstück des Nenners, bei $\\sqrt{a} - \\sqrt{b}$ also mit $\\sqrt{a} + \\sqrt{b}$. Im Nenner gilt dann $(a + b)(a - b) = a^{2} - b^{2}$, ohne Wurzel.',
+  ausklammern: 'Aus einer Summe ziehst du die Wurzel nicht gliedweise: $\\sqrt{a + b} \\ne \\sqrt{a} + \\sqrt{b}$. Fasse unter der Wurzel erst zusammen oder klammere den gemeinsamen Faktor aus.',
 }
 
-function explanationOf(step: RStep): Explanation {
+function explanationOf(step: RStep<unknown>): Explanation {
   const result = `$${step.before} = ${step.correct}$`
   switch (step.kind) {
     case 'potenz':
@@ -86,10 +92,40 @@ function explanationOf(step: RStep): Explanation {
         short: `Mit $${step.detail ?? ''}$ erweitern: ${result}.`,
       }
     case 'kuerzen':
+      return step.detail
+        ? {
+            detailed: `Im Zähler steht eine Summe: Du teilst jeden Summanden durch $${step.detail}$, ebenso den Nenner. Gekürzt wird nur vor der Wurzel. So wird ${result}.`,
+            short: `Jeden Summanden durch $${step.detail}$ teilen: ${result}.`,
+          }
+        : {
+            detailed: `Gekürzt werden nur Zahlen und Buchstaben außerhalb der Wurzel. So wird ${result}.`,
+            short: `Außerhalb der Wurzel kürzen: ${result}.`,
+          }
+    case 'gleichartig':
       return {
-        detailed: `Gekürzt werden nur Zahlen und Buchstaben außerhalb der Wurzel. So wird ${result}.`,
-        short: `Außerhalb der Wurzel kürzen: ${result}.`,
+        detailed: `Gleichartige Wurzeln (gleicher Wurzelexponent, dasselbe darunter, dieselben Buchstaben davor) fasst du zusammen wie gleiche Buchstaben: Die Zahlen davor werden addiert, die Wurzel bleibt. Zahlen ohne Wurzel fasst du für sich zusammen.${step.detail ? ` Hier: $${step.detail}$.` : ''} So wird ${result}.`,
+        short: `$c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$: ${result}.`,
       }
+    case 'ausmultiplizieren':
+      return {
+        detailed: `Multipliziere mit der binomischen Formel bzw. jeden Summanden mit jedem aus${step.detail ? `: $${step.detail}$` : ''}. Wurzeln nimmst du dabei unter eine Wurzel, $\\sqrt{a} \\cdot \\sqrt{b} = \\sqrt{a b}$, und $\\left(c\\sqrt{a}\\right)^{2} = c^{2} a$. So wird ${result}.`,
+        short: `${step.detail ? `$${step.detail}$` : 'Jeder mit jedem'}: ${result}.`,
+      }
+    case 'gegenstueck':
+      return {
+        detailed: `Steht im Nenner eine Summe mit Wurzel, erweiterst du mit ihrem Gegenstück, also demselben Term mit dem anderen Vorzeichen in der Mitte${step.detail ? `, hier $${step.detail}$` : ''}. Im Nenner entsteht die dritte binomische Formel $(a + b)(a - b) = a^{2} - b^{2}$, und die Wurzel verschwindet. So wird ${result}.`,
+        short: `Mit ${step.detail ? `$${step.detail}$` : 'dem Gegenstück'} erweitern: ${result}.`,
+      }
+    case 'ausklammern':
+      return step.detail
+        ? {
+            detailed: `Aus einer Summe darfst du die Wurzel nicht gliedweise ziehen. Klammere unter der Wurzel den gemeinsamen Faktor $${step.detail}$ aus; aus ihm ziehst du danach die Wurzel. So wird ${result}.`,
+            short: `$${step.detail}$ ausklammern: ${result}.`,
+          }
+        : {
+            detailed: `Aus einer Summe darfst du die Wurzel nicht gliedweise ziehen. Fasse die gleichartigen Summanden unter der Wurzel erst zusammen. So wird ${result}.`,
+            short: `Unter der Wurzel zusammenfassen: ${result}.`,
+          }
   }
 }
 
@@ -104,15 +140,22 @@ export const ROOT_STEP_CARDS: Readonly<Record<RootStepKind, string>> = {
   ziehen: 'wg-teilweise',
   erweitern: 'wg-rational',
   kuerzen: 'wg-rational',
+  gleichartig: 'wg-summen',
+  ausklammern: 'wg-summen',
+  ausmultiplizieren: 'wg-binomisch',
+  gegenstueck: 'wg-gegenstueck',
 }
 
-function guidedStep(step: RStep, index: number, rng: Rng, focus?: string): GuidedStep {
+// Term zum Vergleich (Produkte: Flat, Summen: SExpr)
+const wholeExpr = (whole: unknown): Expr => ('num' in (whole as object) ? sexprExpr(whole as SExpr) : flatExpr(whole as Flat))
+
+function guidedStep(step: RStep<unknown>, index: number, rng: Rng, focus?: string): GuidedStep {
   const ordered = rng.shuffle(step.wrongs)
   const first = focus ? ordered.filter((w) => w.rule === focus) : []
   const wrongs = [...first, ...ordered.filter((w) => !first.includes(w))].slice(0, 3)
   const choices: Choice[] = [
-    { id: 'richtig', content: `$${step.correct}$`, correct: true, expr: flatExpr(step.whole) },
-    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: `$${w.latex}$`, correct: false, expr: flatExpr(w.whole), errorRuleId: w.rule, whyWrong: rootErrorRule(w.rule).why })),
+    { id: 'richtig', content: `$${step.correct}$`, correct: true, expr: wholeExpr(step.whole) },
+    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: `$${w.latex}$`, correct: false, expr: wholeExpr(w.whole), errorRuleId: w.rule, whyWrong: rootErrorRule(w.rule).why })),
   ]
   return {
     id: `${index + 1}-${step.id}`,
@@ -127,13 +170,19 @@ function guidedStep(step: RStep, index: number, rng: Rng, focus?: string): Guide
   }
 }
 
-export function rootInstruction(task: RootTask): string {
+export function rootInstruction(task: AnyRootTask): string {
+  if (task.kind === 'summe') return 'Vereinfache'
   if (task.target === 'potenz') return 'Schreibe als Potenz'
   if (task.target === 'zahl') return 'Berechne ohne Taschenrechner'
   return task.route === 'potenz' ? 'Vereinfache und schreibe mit einer Wurzel' : 'Vereinfache'
 }
 
-export function rootNote(task: RootTask): string {
+export function rootNote(task: AnyRootTask): string {
+  if (task.kind === 'summe') {
+    const conditions = task.conditions.length > 0 ? `, $${task.conditions.join('$, $')}$` : ''
+    const letters = task.letters.length > 0 ? ` Alle Buchstaben stehen für positive Zahlen${conditions}.` : ''
+    return `Ziehe die Wurzeln, so weit es geht, und fasse zusammen. Im Nenner soll keine Wurzel stehen.${letters}`
+  }
   const letters = task.letters.length > 0 ? ' Alle Buchstaben stehen für positive Zahlen.' : ''
   if (task.target === 'potenz') return `Schreibe das Ergebnis ohne Wurzeln und ohne negative Hochzahlen.${letters}`
   if (task.target === 'zahl') return 'Schreibe das Ergebnis als ganze Zahl oder als gekürzten Bruch.'
@@ -141,7 +190,25 @@ export function rootNote(task: RootTask): string {
   return `Ziehe die Wurzel, so weit es geht. Im Nenner soll keine Wurzel stehen.${letters}`
 }
 
-function ruleHintOf(task: RootTask): Explanation {
+const SUM_HINTS: Partial<Readonly<Record<RStep['kind'], string>>> = {
+  gegenstueck: 'erweitere mit dem Gegenstück des Nenners',
+  ausklammern: 'fasse unter der Wurzel zusammen oder klammere aus',
+  ausmultiplizieren: 'multipliziere die Klammern aus (binomische Formeln)',
+  ziehen: 'ziehe in jedem Summanden die Wurzel, so weit es geht',
+  gleichartig: 'fasse gleichartige Wurzeln und die Zahlen zusammen',
+  kuerzen: 'kürze jeden Summanden',
+}
+
+function ruleHintOf(task: AnyRootTask): Explanation {
+  if (task.kind === 'summe') {
+    const kinds = [...new Set(task.solution.steps.map((s) => s.kind))]
+    const text = kinds
+      .map((k) => SUM_HINTS[k] ?? '')
+      .filter((x) => x)
+      .join(', dann ')
+      .replace(/^./, (c) => c.toUpperCase())
+    return { detailed: `${text}.`, short: `${text}.` }
+  }
   const kinds = new Set(task.solution.steps.map((s) => s.kind))
   const parts: string[] = []
   if (kinds.has('eine')) parts.push('schreibe die Wurzeln als eine Wurzel')
@@ -161,21 +228,23 @@ function ruleHintOf(task: RootTask): Explanation {
 export function planRootTask(ref: TaskRef, focus?: string, family?: RootFamily): GuidedTask {
   const task = buildRootTask(ref, family)
   const s = seedBlock(ref.seed)?.s ?? ref.seed
-  const steps = task.solution.steps.map((step, i) => guidedStep(step, i, createRng(`wurzelgesetze-geführt:${ref.level}:${s}:${i}`), focus))
+  const steps = (task.solution.steps as readonly RStep<unknown>[]).map((step, i) => guidedStep(step, i, createRng(`wurzelgesetze-geführt:${ref.level}:${s}:${i}`), focus))
   return {
     ref,
     instruction: rootInstruction(task),
     note: rootNote(task),
-    expr: flatExpr(task.root),
+    expr: wholeExpr(task.root),
     functionLatex: task.latex,
     answerLabel: task.latex,
     steps,
     ruleHint: ruleHintOf(task),
-    result: flatExpr(task.solution.result),
-    resultLatex: `${task.latex} = ${flatLatex(task.solution.result)}`,
+    result: wholeExpr(task.solution.result),
+    resultLatex: `${task.latex} = ${rootResultLatex(task)}`,
     cards: [...new Set(steps.flatMap((st) => st.cards))],
   }
 }
+
+export const rootResultLatex = (task: AnyRootTask): string => (task.kind === 'summe' ? sexprLatex(task.solution.result) : flatLatex(task.solution.result))
 
 export function prepareRootFree(ref: TaskRef): FreeTask {
   const task = buildRootTask(ref)

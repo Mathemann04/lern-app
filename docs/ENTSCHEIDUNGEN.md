@@ -2358,3 +2358,21 @@ Neue Entscheidungen unten anfügen.
     App nennt nur den zweiten, sonst wüsste der freie Modus nicht, welchen Fehler er meldet.
   - **Mischung:** Potenz- und Wurzelgesetze kommen je mit dem Anteil $\frac{1}{k}$ dran ($k$ = alle angekreuzten Bausteine, die es in der
     Stufe gibt), also so oft wie jeder andere angekreuzte Baustein.
+- 19.11.2026: M13 Schritt 5c-2b-2 (Summen mit Wurzeln, Spur A). Entscheidungen:
+  - **Gleicher Baustein, neue Familien:** Summen kommen als vier Arten im Baustein „Wurzelgesetze“ in Stufe 3 bis 5 dazu (Stufe 3 nur
+    Zahlen), keine eigene Nummer; so bleiben Mischen, Lernkarten und gezieltes Üben unverändert.
+  - **Eigene Darstellung** `roots/sumTerm.ts` neben den Produkten: Bruch aus Summen. Exakter Wert als Summe von Gliedern; eine Wurzel aus
+    einer Summe ist ein eigener Baustein, nachdem der gemeinsame Faktor herausgezogen ist ($\sqrt{4a^{2}(1 + b)} = 2a\sqrt{1 + b}$). Weil
+    dabei Sonderfälle wie ein volles Quadrat unter der Wurzel denkbar sind, vergleicht die Engine falsche Antworten zusätzlich mit Zahlen.
+  - **Endform:** ausmultipliziert (auch ein Faktor vor einer Klammer), gleichartige Wurzeln und Zahlen zusammengefasst in der Reihenfolge
+    ihres ersten Auftretens, gekürzt, ohne Wurzel im Nenner. Gibt ein negativer Nenner sein Minus nach oben, rückt ein positiver Summand
+    nach vorn ($\frac{21\sqrt{11} - 42}{7}$). Im freien Modus zählen auch Summanden mit eigenem Nenner ($\frac{\sqrt{5}}{2} + \frac{\sqrt{3}}{2}$).
+  - **Volle Quadrate gleich gezogen:** Beim Ausmultiplizieren wird $\sqrt{3} \cdot \sqrt{3} = 3$ und $\sqrt{2} \cdot \sqrt{8} = 4$ sofort gerechnet,
+    teilweise gezogen wird erst im eigenen Schritt danach ($2\sqrt{12} \to 4\sqrt{3}$).
+  - **Ein Schritt reicht** nur mit mindestens drei falschen Antworten (z. B. $\frac{1}{\sqrt{5} - \sqrt{3}}$, $(\sqrt{a} + \sqrt{b})^{2}$); jede Art
+    zeigt immer ihren eigenen Schritt.
+  - **Bedingungen:** Mit Buchstaben im Nenner nennt der Hinweis die Bedingung aus dem neuen Nenner ($a \ne b$, $x \ne 4$), wie im Plan
+    („Erweitern mit $\sqrt{a} - \sqrt{b}$ nur für $a \ne b$“).
+  - **Falsche Antworten wie geschrieben:** „Zahlen unter der Wurzel mitaddiert“ zeigt den Radikanden ungezogen ($19\sqrt{12}$, nicht
+    $38\sqrt{3}$); beim teilweisen Ziehen gelten die Fehler aus 5c-2b-1 Summand für Summand. „Minus vor der Klammer nur beim ersten
+    Summanden“ zählt zu „Ein Minus beim Ausmultiplizieren verloren“.

@@ -12,8 +12,8 @@ import { formOfLatex, varietyStats } from '../tasks/variety.ts'
 import { ROOT_ERROR_RULES } from './errorRules.ts'
 import { checkRootAnswer, rootAnswerProblem } from './free.ts'
 import { ROOT_STEP_CARDS, findRootTaskWithError, planRootTask, prepareRootFree } from './rootEngine.ts'
-import { MAX_ROOT_INDEX, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
-import { type RootTask, buildRootTaskFrom } from './tasks.ts'
+import { MAX_ROOT_INDEX, type RStep, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
+import { type AnyRootTask, type RootTask, buildRootTaskFrom, isProductTask } from './tasks.ts'
 import { type Flat, flat, flatExpr, flatLatex, fnum, fparen, fpow, froot, powerForm, rootForm, valEquals, valueOf } from './term.ts'
 
 // Wurzelgesetze (M13 Schritt 5c-2b): Jede Aufgabe wird unabhängig von der exakten Rechnung (term.ts) mit expr/evaluate.ts
@@ -36,10 +36,13 @@ function same(a: Expr, b: Expr): boolean {
   })
 }
 
-const tasks = new Map<number, RootTask[]>(LEVELS.map((level) => [level, Array.from({ length: PER_LEVEL }, (_, i) => buildRootTaskFrom(level, i + 1))]))
+const tasks = new Map<number, AnyRootTask[]>(LEVELS.map((level) => [level, Array.from({ length: PER_LEVEL }, (_, i) => buildRootTaskFrom(level, i + 1))]))
 const all = [...tasks.values()].flat()
+// Schritte jeder Art von Aufgabe (Produkte und Summen, sums.test.ts prüft die Summen)
+const stepsOf = (t: AnyRootTask): readonly RStep<unknown>[] => t.solution.steps
 
 const taskOf = (root: Flat, route: 'potenz' | 'wurzel', target: 'potenz' | 'wurzel' | 'zahl', letters: string[] = []): RootTask => ({
+  kind: 'produkt',
   level: 2,
   family: 'alspotenz',
   root,
@@ -86,7 +89,9 @@ describe('Wurzelgesetze: Grundlagen', () => {
 })
 
 describe.each(LEVELS)('Wurzelgesetze: Stufe %i', (level) => {
-  const list = tasks.get(level)!
+  const everything = tasks.get(level)!
+  // Produkte und Brüche (5c-2b-1); Summen mit Wurzeln prüft sums.test.ts
+  const list = everything.filter(isProductTask)
 
   it('Ergebnis und jeder Zwischenstand haben den Wert der Aufgabe (Gegenprobe mit Zahlen)', () => {
     for (const t of list) {
@@ -126,7 +131,7 @@ describe.each(LEVELS)('Wurzelgesetze: Stufe %i', (level) => {
   })
 
   it('setzt jede Formel lesbar', () => {
-    for (const [i, t] of list.slice(0, 80).entries()) {
+    for (const [i, t] of everything.slice(0, 80).entries()) {
       const plan = planRootTask({ level, seed: 83_000_000 + i + 1 })
       expect(plan.functionLatex).toBe(t.latex)
       for (const latex of [plan.functionLatex, plan.resultLatex, ...plan.steps.flatMap((s) => [...(s.established as string[]), ...s.choices.map((c) => c.content.slice(1, -1))])]) {
@@ -136,7 +141,7 @@ describe.each(LEVELS)('Wurzelgesetze: Stufe %i', (level) => {
   })
 
   it(`bringt Abwechslung: unter ${PER_LEVEL} Aufgaben mindestens 100 Formen, keine öfter als 3 %`, () => {
-    const stats = varietyStats(list.map((t) => formOfLatex(t.latex)))
+    const stats = varietyStats(everything.map((t) => formOfLatex(t.latex)))
     expect(stats.distinct).toBeGreaterThanOrEqual(100)
     expect(stats.maxShare).toBeLessThanOrEqual(0.03)
   })
@@ -177,9 +182,9 @@ describe.each(LEVELS)('Wurzelgesetze: Stufe %i', (level) => {
 
 describe('Wurzelgesetze: typische Fehler', () => {
   it('jeder Fehler kommt in den Aufgaben vor und gehört zu seinem Schritt', () => {
-    const used = new Set(all.flatMap((t) => t.solution.steps.flatMap((s) => s.wrongs.map((w) => w.rule))))
+    const used = new Set(all.flatMap((t) => stepsOf(t).flatMap((s) => s.wrongs.map((w) => w.rule))))
     expect(ROOT_ERROR_RULES.map((r) => r.id).filter((id) => !used.has(id))).toEqual([])
-    for (const t of all) for (const s of t.solution.steps) for (const w of s.wrongs) expect(ROOT_ERROR_RULES.find((r) => r.id === w.rule)?.step, `${w.rule} in ${s.kind}`).toBe(s.kind)
+    for (const t of all) for (const s of stepsOf(t)) for (const w of s.wrongs) expect(ROOT_ERROR_RULES.find((r) => r.id === w.rule)?.step, `${w.rule} in ${s.kind}`).toBe(s.kind)
   })
 
   it('jedes Beispiel aus dem Katalog ist wirklich falsch, lesbar und erklärt', () => {
@@ -277,9 +282,10 @@ describe('Wurzelgesetze: Lernkarten und Oberfläche', () => {
   })
 
   it('freier Modus: Tastatur mit den Buchstaben der Aufgabe, Quadratwurzel und n-ter Wurzel', () => {
-    const free = prepareRootFree({ level: 3, seed: 83_000_001 })
+    const s = tasks.get(3)!.findIndex(isProductTask) + 1
+    const free = prepareRootFree({ level: 3, seed: 83_000_000 + s })
     expect(free.keyboard).toMatchObject({ kind: 'fraction', root: true, nthRoot: true })
-    const plan = planRootTask({ level: 3, seed: 83_000_001 })
+    const plan = planRootTask({ level: 3, seed: 83_000_000 + s })
     expect(plan.note).toContain('positive Zahlen')
   })
 })
