@@ -1283,11 +1283,11 @@ function timeTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Accelera
     title: 'Sinnvolle Lösung',
     question: `Welche Lösung ist die gesuchte Zeit?`,
     choices: pick.choices,
-    hint: mode === 'brems' ? T`Die Formel gilt nur, solange ${m.the} noch fährt: bis $t_B = \frac{v_0}{|a|}$.` : 'Die Uhr startet, wenn das Beschleunigen beginnt. Eine Zeit davor gehört nicht dazu.',
+    hint: mode === 'brems' ? T`Die Formel gilt nur, solange sich ${m.the} noch bewegt: bis $t_B = \frac{v_0}{|a|}$.` : 'Die Uhr startet, wenn das Beschleunigen beginnt. Eine Zeit davor gehört nicht dazu.',
     explanation: {
       detailed:
         mode === 'brems'
-          ? T`Beide Lösungen sind positiv. Die Formel gilt aber nur bis zum Stillstand bei $t_B = \frac{v_0}{|a|} = ${qtyLatex(tB, 's')}$; $t_1 \approx ${qtyLatex(r1, 's')}$ liegt danach und gehörte zu einem Fahrzeug, das rückwärts weiterführe. Also $${tShow(right)}$.`
+          ? T`Beide Lösungen sind positiv. Die Formel gilt aber nur bis zum Stillstand bei $t_B = \frac{v_0}{|a|} = ${qtyLatex(tB, 's')}$; $t_1 \approx ${qtyLatex(r1, 's')}$ liegt danach; sie beschriebe eine Bewegung rückwärts nach dem Anhalten. Also $${tShow(right)}$.`
           : T`Die Zeit läuft ab dem Beginn des Beschleunigens; die negative Lösung $t_2 \approx ${qtyLatex(r2, 's')}$ läge davor. Also $${tShow(right)}$.`,
       short: `$${tShow(right)}$`,
     },

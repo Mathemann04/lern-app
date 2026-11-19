@@ -2695,3 +2695,9 @@ Neue Entscheidungen unten anfügen.
     mit der neuen Aufgabenart anders verteilen.
   - **Texte „Warum ist das falsch?“** der neuen Fehler und Denkfehler nennen die Regel als Frage oder Hinweis, nicht die Antwort des Schritts
     (wie nach der Prüfung von 2a-2); Ratefallen der Fragen auf Klausurniveau ausgeglichen (die richtige war zu oft die längste).
+  - **Nach der unabhängigen Prüfung** (rund 6 200 Aufgaben nachgerechnet, ohne Rechenfehler): eigene Erklärungen an falschen Antworten der
+    Fragen 141, 241, 244, 324, 341 und 343 (die allgemeinen Texte der Denkfehler verrieten dort die richtige Antwort); die vertauschten Orte bei
+    der Fallzeit heißen „Rechenzeichen beim Umstellen nicht umgedreht“ statt „Anfangs- und Endgeschwindigkeit vertauscht“; „Bremsen mit $a > 0$“
+    sagt nicht mehr, die Zeit werde immer negativ (bei der Zeit bis zu einem Ort wird sie nur zu klein); die Lösung nach dem Stillstand heißt
+    überall $t_1$; „solange … noch fährt“ heißt „solange sich … noch bewegt“ (auch Gepard, Sprinterin, Paket). Neuer Test: Folgefehler bei zwei
+    Größen stehen oben als Antwort.

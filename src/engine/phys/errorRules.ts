@@ -1566,7 +1566,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Beim Bremsen mit $a > 0$ gerechnet`,
     wrongFormula: T`\text{Bremsen in Achsrichtung: } a = +6{,}5\,\mathrm{\tfrac{m}{s^2}}`,
     why: {
-      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen käme beim Bremsen eine negative Zeit oder ein negativer Bremsweg heraus.`,
+      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen wird der Körper in der Rechnung schneller statt langsamer: Zeiten und Wege stimmen nicht mehr, oft kommen sie sogar negativ heraus.`,
       short: 'Wohin zeigt die Änderung der Geschwindigkeit?',
     },
   },
@@ -1725,9 +1725,9 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     id: 'phys-bew-zweite-loesung',
     course: BEWEGUNG,
     name: 'Lösung nach dem Stillstand genommen',
-    wrongFormula: T`t_2 > t_B = \frac{v_0}{|a|}`,
+    wrongFormula: T`t_1 > t_B = \frac{v_0}{|a|}`,
     why: {
-      detailed: T`Beim Bremsen gilt $s = v_0\,t + \frac{1}{2}\,a\,t^2$ nur bis zum Stillstand, also bis $t_B = \frac{v_0}{|a|}$. Die größere Lösung liegt danach: Sie gehört zu einem Körper, der nach dem Anhalten mit derselben Beschleunigung rückwärts führe. Gesucht ist die Zeit vor dem Stillstand.`,
+      detailed: T`Beim Bremsen gilt $s = v_0\,t + \frac{1}{2}\,a\,t^2$ nur bis zum Stillstand, also bis $t_B = \frac{v_0}{|a|}$. Die größere Lösung liegt danach: Sie beschriebe einen Körper, der sich nach dem Anhalten mit derselben Beschleunigung rückwärts bewegte. Gesucht ist die Zeit vor dem Stillstand.`,
       short: 'Nur Zeiten bis zum Stillstand zählen.',
     },
   },

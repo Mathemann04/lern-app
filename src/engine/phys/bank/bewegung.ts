@@ -903,7 +903,12 @@ const BREMSEN_ZWEI_ZEITEN = single({
   prompt: T`Ein Auto fährt mit $20\,\mathrm{m/s}$ und bremst gleichmäßig mit $|a| = 5\,\mathrm{m/s^2}$. Für die Strecke $s = 30\,\mathrm{m}$ liefert $s = v_0\,t + \frac{1}{2}\,a\,t^2$ die Zeiten $t_1 = 6\,\mathrm{s}$ und $t_2 = 2\,\mathrm{s}$. Was gilt?`,
   correct: { id: 'r', text: T`Nach $2\,\mathrm{s}$; $6\,\mathrm{s}$ liegt nach dem Stillstand und zählt nicht.` },
   wrong: [
-    { id: 'f1', text: 'Beide stimmen: Es kommt zweimal an dieser Stelle vorbei, einmal vor und einmal nach dem Anhalten.', misconception: 'phys-mis-bremsen-rueckwaerts' },
+    {
+      id: 'f1',
+      text: 'Beide stimmen: Es kommt zweimal an dieser Stelle vorbei, einmal vor und einmal nach dem Anhalten.',
+      misconception: 'phys-mis-bremsen-rueckwaerts',
+      why: { detailed: 'Kommt das Auto nach dem Anhalten wirklich noch einmal an dieser Stelle vorbei? Überlege, was nach dem Stillstand passiert und wie lange das Bremsen dauert.', short: 'Was passiert nach dem Stillstand?' },
+    },
     {
       id: 'f2',
       text: T`Nur $6\,\mathrm{s}$ stimmt; beim Bremsen ist die größere Zeit die richtige.`,
@@ -955,8 +960,18 @@ const FALL_MASSE = single({
   prompt: 'Eine Stahlkugel und eine gleich große Holzkugel werden gleichzeitig aus derselben Höhe fallen gelassen. Den Luftwiderstand vernachlässigen wir. Was gilt?',
   correct: { id: 'r', text: 'Beide kommen gleichzeitig unten an.' },
   wrong: [
-    { id: 'f1', text: 'Die Stahlkugel kommt zuerst an, weil sie schwerer ist.', misconception: 'phys-mis-schwer-schneller' },
-    { id: 'f2', text: 'Ist die Stahlkugel zehnmal so schwer, fällt sie zehnmal so schnell.', misconception: 'phys-mis-schwer-schneller' },
+    {
+      id: 'f1',
+      text: 'Die Stahlkugel kommt zuerst an, weil sie schwerer ist.',
+      misconception: 'phys-mis-schwer-schneller',
+      why: { detailed: T`Schau in die Formel der Fallzeit, $t = \sqrt{\frac{2\,h}{g}}$: Welche Größen bestimmen sie, und kommt die Masse darin vor?`, short: 'Welche Größen bestimmen die Fallzeit?' },
+    },
+    {
+      id: 'f2',
+      text: 'Ist die Stahlkugel zehnmal so schwer, fällt sie zehnmal so schnell.',
+      misconception: 'phys-mis-schwer-schneller',
+      why: { detailed: T`Dann müsste die Masse in $v = g\,t$ oder $h = \frac{1}{2}\,g\,t^2$ vorkommen. Ohne Luftwiderstand ist das nicht so.`, short: 'Die Masse steht in keiner Formel des Falls.' },
+    },
     {
       id: 'f3',
       text: 'Die Holzkugel kommt zuerst an, weil sie leichter ist.',
@@ -1091,7 +1106,12 @@ const FALL_VORZEICHEN = single({
   prompt: T`Die Achse $z$ zeigt nach oben. Ein Stein fällt nach unten und wird dabei schneller. Welche Vorzeichen haben seine Geschwindigkeit $v$ und seine Beschleunigung $a$?`,
   correct: { id: 'r', text: T`$v < 0$ und $a < 0$` },
   wrong: [
-    { id: 'f1', text: T`$v < 0$ und $a > 0$, weil er schneller wird`, misconception: 'phys-mis-a-negativ-bremsen' },
+    {
+      id: 'f1',
+      text: T`$v < 0$ und $a > 0$, weil er schneller wird`,
+      misconception: 'phys-mis-a-negativ-bremsen',
+      why: { detailed: T`Das Vorzeichen von $a$ sagt, in welche Richtung die Beschleunigung zeigt, nicht ob der Körper schneller wird. Wohin zeigt die Fallbeschleunigung, verglichen mit der Achse?`, short: T`Vorzeichen von $a$: die Richtung.` },
+    },
     { id: 'f2', text: T`$v > 0$ und $a > 0$, weil er schneller wird`, misconception: 'phys-mis-unten-positiv' },
     {
       id: 'f3',
@@ -1183,7 +1203,12 @@ const VIERFACHE_HOEHE = single({
   prompt: T`Ein Stein fällt aus $5\,\mathrm{m}$ Höhe und trifft mit etwa $9{,}9\,\mathrm{m/s}$ auf. Mit welcher Geschwindigkeit trifft er aus $20\,\mathrm{m}$ Höhe auf (ohne Luftwiderstand)?`,
   correct: { id: 'r', text: T`etwa $19{,}8\,\mathrm{m/s}$` },
   wrong: [
-    { id: 'f1', text: T`etwa $39{,}6\,\mathrm{m/s}$`, misconception: 'phys-mis-v-linear-hoehe' },
+    {
+      id: 'f1',
+      text: T`etwa $39{,}6\,\mathrm{m/s}$`,
+      misconception: 'phys-mis-v-linear-hoehe',
+      why: { detailed: T`Wächst $v$ wirklich im selben Maß wie $h$? Löse $v^2 = 2\,g\,h$ nach $v$ auf und lies ab, wie $v$ von $h$ abhängt.`, short: T`Wie hängt $v$ von $h$ ab?` },
+    },
     {
       id: 'f2',
       text: T`etwa $158\,\mathrm{m/s}$`,
@@ -1221,7 +1246,12 @@ const NEGATIVE_LOESUNG = single({
   prompt: T`Ein Stein wird von einer Brücke senkrecht nach oben geworfen. Für den Aufprall auf dem Wasser liefert die quadratische Gleichung $t_1 \approx 3{,}2\,\mathrm{s}$ und $t_2 \approx -1{,}6\,\mathrm{s}$. Was gilt?`,
   correct: { id: 'r', text: T`Nach etwa $3{,}2\,\mathrm{s}$; $t_2$ liegt vor dem Abwurf und zählt nicht.` },
   wrong: [
-    { id: 'f1', text: T`Nach etwa $1{,}6\,\mathrm{s}$; bei einer Zeit nimmt man den Betrag der Lösung.`, misconception: 'phys-mis-negative-zeit-betrag' },
+    {
+      id: 'f1',
+      text: T`Nach etwa $1{,}6\,\mathrm{s}$; bei einer Zeit nimmt man den Betrag der Lösung.`,
+      misconception: 'phys-mis-negative-zeit-betrag',
+      why: { detailed: T`Der Betrag ist keine Lösung mehr: Setze $t = 1{,}6\,\mathrm{s}$ zur Probe in die Gleichung ein, dann kommt nicht $0$ heraus.`, short: 'Probe: Der Betrag löst die Gleichung nicht.' },
+    },
     {
       id: 'f2',
       text: T`Zweimal: nach $1{,}6\,\mathrm{s}$ und nach $3{,}2\,\mathrm{s}$, einmal für jede Lösung.`,
@@ -1285,8 +1315,18 @@ const ZWEI_ZEITEN = single({
   prompt: T`Ein Ball wird mit $12\,\mathrm{m/s}$ senkrecht nach oben geworfen. Für die Höhe $5\,\mathrm{m}$ über der Abwurfstelle liefert die quadratische Gleichung $t_1 \approx 1{,}9\,\mathrm{s}$ und $t_2 \approx 0{,}53\,\mathrm{s}$. Was bedeuten sie?`,
   correct: { id: 'r', text: T`Nach $0{,}53\,\mathrm{s}$ ist er auf dem Weg nach oben dort, nach $1{,}9\,\mathrm{s}$ auf dem Rückweg.` },
   wrong: [
-    { id: 'f1', text: T`Nur $0{,}53\,\mathrm{s}$ stimmt; die zweite Lösung ist ein Rechenfehler beim Lösen der quadratischen Gleichung.`, misconception: 'phys-mis-zwei-loesungen' },
-    { id: 'f2', text: T`Nur $1{,}9\,\mathrm{s}$ stimmt, denn bei zwei Lösungen zählt immer die größere Zeit.`, misconception: 'phys-mis-zwei-loesungen' },
+    {
+      id: 'f1',
+      text: T`Nur $0{,}53\,\mathrm{s}$ stimmt; die zweite Lösung ist ein Rechenfehler beim Lösen der quadratischen Gleichung.`,
+      misconception: 'phys-mis-zwei-loesungen',
+      why: { detailed: 'Setze die zweite Lösung zur Probe ein: Sie erfüllt die Gleichung genauso. Ein Rechenfehler ist sie also nicht. Überlege, wo der Ball zu dieser Zeit ist.', short: 'Probe: Auch die zweite Lösung passt.' },
+    },
+    {
+      id: 'f2',
+      text: T`Nur $1{,}9\,\mathrm{s}$ stimmt, denn bei zwei Lösungen zählt immer die größere Zeit.`,
+      misconception: 'phys-mis-zwei-loesungen',
+      why: { detailed: 'Eine Regel „die größere zählt“ gibt es nicht. Prüfe jede Lösung an der Situation: Wo ist der Ball zu dieser Zeit, und wohin fliegt er?', short: 'Jede Lösung an der Situation prüfen.' },
+    },
     {
       id: 'f3',
       text: T`Nach $1{,}9\,\mathrm{s}$ erreicht er den höchsten Punkt.`,

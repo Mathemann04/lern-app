@@ -457,7 +457,7 @@ export const DEEP: readonly DeepCase[] = [
     alts: [
       { rule: 'phys-bew-wurzel-vergessen', tex: T`t = \frac{2\,(z_0 - z)}{g}`, f: (e, g) => (2 * (e.z0 - e.z)) / g },
       { rule: 'phys-bew-halb-vergessen', tex: T`t = \sqrt{\frac{z_0 - z}{g}}`, f: (e, g) => root((e.z0 - e.z) / g) },
-      { rule: 'phys-bew-start-ende-vertauscht', tex: T`t = \sqrt{\frac{2\,(z - z_0)}{g}}`, f: (e, g) => root((2 * (e.z - e.z0)) / g) },
+      { rule: 'phys-bew-umstellen-vorzeichen', tex: T`t = \sqrt{\frac{2\,(z - z_0)}{g}}`, f: (e, g) => root((2 * (e.z - e.z0)) / g) },
       { rule: 'phys-bew-kehrwert', tex: T`t = \sqrt{\frac{g}{2\,(z_0 - z)}}`, f: (e, g) => root(g / (2 * (e.z0 - e.z))) },
     ],
   },

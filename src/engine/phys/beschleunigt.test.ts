@@ -536,6 +536,21 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
     }
   })
 
+  // seit 2a-3: Folgefehler im zweiten Teil nur aus Fehlern, die im ersten Teil als Antwort standen, oder aus Formeln zur Wahl
+  it('Klausurniveau, zwei Größen: jeder Fehler im zweiten Teil stand oben als Antwort oder als Formel zur Wahl', () => {
+    let checked = 0
+    for (const calc of calcs(3, 300)) {
+      if (!calc.form.includes(':zwei:')) continue
+      const shownRules = new Set(calc.task.steps.filter((s) => s.id === 'einsetzen-1' || s.id === 'formel-2').flatMap((s) => s.choices.map((c) => c.errorRuleId)))
+      for (const c of calc.task.steps.at(-1)!.choices) {
+        if (c.correct) continue
+        checked++
+        expect(shownRules.has(c.errorRuleId), `${calc.form}: ${c.errorRuleId} ${c.content}`).toBe(true)
+      }
+    }
+    expect(checked).toBeGreaterThan(100)
+  })
+
   it('jede Fehlerregel des Bausteins kommt vor und steht auf einer Lernkarte der Bewegungen; Name, Formel und Text lassen sich setzen', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const calc of calcs(level, 500)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
