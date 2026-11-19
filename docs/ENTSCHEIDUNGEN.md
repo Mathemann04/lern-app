@@ -2376,3 +2376,5 @@ Neue Entscheidungen unten anfügen.
   - **Falsche Antworten wie geschrieben:** „Zahlen unter der Wurzel mitaddiert“ zeigt den Radikanden ungezogen ($19\sqrt{12}$, nicht
     $38\sqrt{3}$); beim teilweisen Ziehen gelten die Fehler aus 5c-2b-1 Summand für Summand. „Minus vor der Klammer nur beim ersten
     Summanden“ zählt zu „Ein Minus beim Ausmultiplizieren verloren“.
+- 19.11.2026: Aufwand heißt in Claude Niedrig, Mittel, Hoch, Extra hoch, Maximal (Hinweis des Nutzers); „Sehr hoch“ gibt
+  es nicht. Empfehlungen nennen ab jetzt „Extra hoch“ statt „Sehr hoch“.
