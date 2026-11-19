@@ -4,6 +4,8 @@ import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
 import { type MotionBody, type MotionFigure, chainPieces, givenLatex, givenNumber, qtyLatex, valueLatex } from '../motion.ts'
 import { FREE_UNITS, type Given, type Wrong, cap, fewDecimals, givenOf, numericOf, retry, textChoices, valueChoices, valueText } from './gleichfoermig.ts'
 import type { PhysCalc, PhysGenerator } from './shared.ts'
+import { FALL_CARDS } from './fall.ts'
+import { quadRoots, rootsStep, termsLatex } from './quadratic.ts'
 
 // Baustein „Beschleunigen und Bremsen“ der Tätigkeit „Bewegungen“ (M10 Schritt 2a-2, docs/PHYSIK.md „Bewegungen geradeaus“),
 // zwei Rechenarten mit dem Rechenweg der Vorlesung (docs/PLAN-M10.md, „Rechnungen, geführt“):
@@ -460,6 +462,11 @@ export const BESCHL_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
     'phys-bew-kmh-mal',
     'phys-vorsatz-falsch',
     'phys-bew-reaktion-vergessen',
+    'phys-bew-zweite-loesung',
+    'phys-quad-negative-zeit',
+    'phys-quad-nenner',
+    'phys-quad-minus-b',
+    'phys-bew-formel-gleichfoermig',
   ],
   4: [],
   5: [],
@@ -1022,11 +1029,13 @@ function chainTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Acceler
     established: solvedY.right.tex,
     cards: [BESCHLEUNIGT_CARDS.formeln],
   })
-  // Fehler der ersten Größe mit ihren Werten weitergerechnet, dazu die falschen Formeln, die zur Wahl standen
+  // Fehler der ersten Größe, die dort zur Wahl standen, mit ihren Werten weitergerechnet, dazu die falschen Formeln, die zur
+  // Wahl standen (seit 2a-3: nur gezeigte Fehler der ersten Größe, sonst stand eine Folge da, deren Ursache nie zu sehen war)
   const yAlts = shownAlts(yAll, steps.at(-1))
   const known = fill(st.inputs.right)
+  const firstShown = (first.kept as InsertWrong[]).filter((k) => !k.sameValue && first.choices.some((c) => c.errorRuleId === k.rule && c.content === `$${show(x)(k.value)}$`))
   const yWrong: Wrong[] = [
-    ...(first.kept as InsertWrong[]).filter((k) => !k.sameValue).map((k) => ({ rule: k.rule, value: solvedY.right.f({ ...k.vals, [x]: k.value }) })),
+    ...firstShown.map((k) => ({ rule: k.rule, value: solvedY.right.f({ ...k.vals, [x]: k.value }) })),
     ...yAlts.map((a) => ({ rule: a.rule, value: a.f({ ...known, [x]: xValue }) })),
   ]
   const second = valueChoices(rng, result, yWrong, show(y), focus, { scale: Math.abs(result) })
@@ -1182,12 +1191,142 @@ function stopTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Accelera
   }
 }
 
+// ---------------------------------------------------------------- Klausurniveau: Zeit bis zu einem Ort (seit Schritt 2a-3)
+
+// s = v₀ t + ½ a t² nach t: quadratische Gleichung; beim Bremsen liegt die zweite Lösung nach dem Stillstand, beim
+// Beschleunigen vor dem Start
+function timeTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Accelerator, mode: Mode): PhysCalc | null {
+  const speeds = [...m.speeds].sort((x, y) => x - y)
+  const v0g = givenOf(rng.pick(mode === 'an' ? speeds.slice(0, -1) : speeds), SPEED_UNIT[m.kind])
+  const v0 = v0g.si
+  const aAbs = rng.pick(mode === 'an' ? m.accels : m.brakes)
+  const a = mode === 'an' ? aAbs : -aAbs
+  let s: number
+  if (mode === 'an') {
+    const tMax = (toSi(Math.max(...m.speeds), m.kind) - v0) / a
+    if (!(tMax > 1.5)) return null
+    const t0 = tMax * rng.pick([0.4, 0.5, 0.6, 0.7, 0.8])
+    s = Number((v0 * t0 + 0.5 * a * t0 * t0).toPrecision(2))
+  } else {
+    const sB = (v0 * v0) / (2 * aAbs)
+    s = Number((sB * rng.pick([0.3, 0.4, 0.5, 0.6, 0.7, 0.8])).toPrecision(2))
+    if (!(s < 0.95 * sB)) return null
+  }
+  const roots = quadRoots(a / 2, v0, -s)
+  if (!roots) return null
+  const [r1, r2] = roots
+  const right = mode === 'an' ? r1 : r2
+  const other = mode === 'an' ? r2 : r1
+  if (!(right > 1) || (mode === 'an' ? !(other < 0) : !(other > right))) return null
+  const q = complete({ v0, a, t: right })
+  if (!q || !near(q.s, s)) return null
+  const card = mode === 'brems' ? BESCHLEUNIGT_CARDS.bremsen : BESCHLEUNIGT_CARDS.formeln
+  const steps: GuidedStep[] = []
+  if (mode === 'brems') steps.push(axisStep(rng, m, aAbs, focus, card))
+  steps.push(formulaStep(rng, 'v', 't', ['v0', 'a', 's'], false, focus, BESCHLEUNIGT_CARDS.formeln))
+  const eq = (aa: number, vv: number) =>
+    `$${termsLatex([
+      { coef: aa / 2, power: 2 },
+      { coef: vv, power: 1 },
+      { coef: -s, power: 0 },
+    ])} = 0$`
+  const raw = v0g.value
+  const slips = v0g.slips
+  const conv = v0g.convert !== ''
+  steps.push({
+    id: 'ansatz',
+    title: 'Quadratische Gleichung',
+    question: T`Setze in SI-Einheiten ein und bringe alles auf eine Seite ($t$ in Sekunden). Welche Gleichung ergibt sich?`,
+    choices: textChoices(
+      rng,
+      eq(a, v0),
+      [
+        ...(mode === 'brems' ? [{ rule: 'phys-bew-bremsen-positiv', content: eq(-a, v0) }] : []),
+        { rule: 'phys-bew-halb-vergessen', content: eq(2 * a, v0) },
+        ...(conv ? [{ rule: 'phys-bew-nicht-umgerechnet', content: eq(a, raw) }] : []),
+        ...slips.map((x) => ({ rule: x.rule, content: eq(a, x.si) })),
+      ],
+      focus,
+    ),
+    hint: T`Setze $v_0$ in $\mathrm{m/s}$ und $a$ mit Vorzeichen in $s = v_0\,t + \frac{1}{2}\,a\,t^2$ ein und ziehe $s$ auf die andere Seite.`,
+    explanation: {
+      detailed: T`${conv ? `In SI-Einheiten: ${v0g.convert}. ` : ''}Mit $v_0 = ${qtyLatex(v0, 'm/s')}$, $a = ${qtyLatex(a, 'm/s^2')}$ und $s = ${givenLatex(s, 'm', 3)}$ wird aus $s = v_0\,t + \frac{1}{2}\,a\,t^2$ die Gleichung ${eq(a, v0)}, eine quadratische Gleichung in $t$.`,
+      short: eq(a, v0),
+    },
+    established: eq(a, v0).slice(1, -1),
+    cards: [FALL_CARDS.quadratisch],
+  })
+  const solved = rootsStep(rng, { a: a / 2, b: v0, c: -s, v: 't', focus, card: FALL_CARDS.quadratisch })
+  if (!solved) return null
+  steps.push(solved.step)
+  const rootOf = (aa: number, vv: number) => {
+    const r = quadRoots(aa / 2, vv, -s)
+    const pos = r ? [r[1], r[0]].filter((x) => x > 1e-9) : []
+    return pos.length > 0 ? pos[0] : Number.NaN
+  }
+  const tShow = (y: number) => T`t = ${qtyLatex(y, 's')}`
+  const wrong: Wrong[] = [
+    { rule: mode === 'an' ? 'phys-quad-negative-zeit' : 'phys-bew-zweite-loesung', value: other },
+    { rule: 'phys-quad-nenner', value: 2 * right },
+    { rule: 'phys-quad-minus-b', value: -other },
+    { rule: 'phys-bew-formel-gleichfoermig', value: s / v0 },
+    ...(mode === 'brems' ? [{ rule: 'phys-bew-bremsen-positiv', value: rootOf(-a, v0) }] : []),
+    { rule: 'phys-bew-halb-vergessen', value: rootOf(2 * a, v0) },
+    ...(conv ? [{ rule: 'phys-bew-nicht-umgerechnet', value: rootOf(a, raw) }] : []),
+    ...slips.map((x) => ({ rule: x.rule, value: rootOf(a, x.si) })),
+  ]
+  const pick = valueChoices(rng, right, wrong, tShow, focus, { scale: right })
+  if (pick.choices.length < 3) return null
+  const tB = v0 / aAbs
+  steps.push({
+    id: 'einsetzen',
+    title: 'Sinnvolle Lösung',
+    question: `Welche Lösung ist die gesuchte Zeit?`,
+    choices: pick.choices,
+    hint: mode === 'brems' ? T`Die Formel gilt nur, solange ${m.the} noch fährt: bis $t_B = \frac{v_0}{|a|}$.` : 'Die Uhr startet, wenn das Beschleunigen beginnt. Eine Zeit davor gehört nicht dazu.',
+    explanation: {
+      detailed:
+        mode === 'brems'
+          ? T`Beide Lösungen sind positiv. Die Formel gilt aber nur bis zum Stillstand bei $t_B = \frac{v_0}{|a|} = ${qtyLatex(tB, 's')}$; $t_1 \approx ${qtyLatex(r1, 's')}$ liegt danach und gehörte zu einem Fahrzeug, das rückwärts weiterführe. Also $${tShow(right)}$.`
+          : T`Die Zeit läuft ab dem Beginn des Beschleunigens; die negative Lösung $t_2 \approx ${qtyLatex(r2, 's')}$ läge davor. Also $${tShow(right)}$.`,
+      short: `$${tShow(right)}$`,
+    },
+    established: tShow(right),
+    cards: [FALL_CARDS.quadratisch],
+    numeric: numericOf(right, pick.kept, 's', FREE_UNITS.s),
+  })
+  if (steps.some((st) => st.choices.length < 3)) return null
+  if (focus && BESCHL_LEVEL_RULES[3].includes(focus) && !has(steps, focus)) return null
+  const g = (x: Given) => `$${givenLatex(x.value, x.unit, 3)}$`
+  const sTex = `$${givenLatex(s, 'm', 3)}$`
+  const note =
+    mode === 'an'
+      ? `${m.who} ${m.verb} ${m.where} mit ${g(v0g)} und beschleunigt dann gleichmäßig mit $${givenLatex(aAbs, 'm/s^2', 3)}$. Nach welcher Zeit hat ${m.the} ab dem Beginn des Beschleunigens ${sTex} zurückgelegt?`
+      : `${m.who} ${m.verb} ${m.where} mit ${g(v0g)} und bremst dann gleichmäßig. Die Verzögerung beträgt $${givenLatex(aAbs, 'm/s^2', 3)}$. Nach welcher Zeit hat ${m.the} beim Bremsen ${sTex} zurückgelegt?`
+  return {
+    task: {
+      ref,
+      instruction: mode === 'brems' ? 'Bremsen: Zeit bis zu einem Ort' : 'Beschleunigen: Zeit bis zu einem Ort',
+      note,
+      steps,
+      cards: [card, FALL_CARDS.quadratisch],
+      answerLabel: 't',
+      resultLatex: tShow(right),
+      resultMotion: figureOf(m, q),
+    },
+    form: `beschleunigt:3:zeit:${mode}`,
+    substance: m.id,
+  }
+}
+
 // ---------------------------------------------------------------- Rechenart „beschleunigt“
 
 const usable = (m: Accelerator, mode: Mode) => (mode === 'an' ? m.accels.length > 0 : m.brakes.length > 0)
 
 // gezielt üben: Fehler, die nur beim Bremsen oder nur in einer Art vorkommen
-const BRAKE_ONLY = new Set(['phys-bew-bremsen-positiv', 'phys-bew-gleichmaessig-a-null', 'phys-bew-vorzeichen'])
+const BRAKE_ONLY = new Set(['phys-bew-bremsen-positiv', 'phys-bew-gleichmaessig-a-null', 'phys-bew-vorzeichen', 'phys-bew-zweite-loesung'])
+// gezielt üben: Fehler, die nur bei der Zeit bis zu einem Ort vorkommen (Klausurniveau)
+const TIME_ONLY = new Set(['phys-bew-zweite-loesung', 'phys-quad-negative-zeit', 'phys-quad-nenner', 'phys-quad-minus-b'])
 
 function beschleunigtTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: string): PhysCalc | null {
   const [moverSub, ...rest] = (sub ?? '').split(':')
@@ -1206,7 +1345,15 @@ function beschleunigtTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, 
       return retry(() => stopTask(rng, ref, focus, m))
     }
   }
-  const mode: Mode = modeSub ?? (focus && BRAKE_ONLY.has(focus) ? 'brems' : rng.pick(['an', 'brems'] as const))
+  // seit Schritt 2a-3: Zeit bis zu einem Ort mit quadratischer Gleichung (etwa ein Viertel der übrigen Aufgaben)
+  const time = level === 3 && (rest[1] === 'zeit' || (!sub && (focus ? TIME_ONLY.has(focus) : rng.chance(0.25))))
+  const mode: Mode = modeSub ?? (focus === 'phys-quad-negative-zeit' ? 'an' : focus && BRAKE_ONLY.has(focus) ? 'brems' : rng.pick(['an', 'brems'] as const))
+  if (time) {
+    const kmhOnly = focus === 'phys-bew-kmh-mal' || focus === 'phys-bew-nicht-umgerechnet'
+    const pool = ACCELERATORS.filter((m) => usable(m, mode) && (!kmhOnly || m.kind === 'kmh'))
+    const m = pool.find((x) => x.id === moverSub) ?? rng.pick(pool)
+    return retry(() => timeTask(rng, ref, focus, m, mode))
+  }
   // gezielt üben: Fehler beim Umrechnen nur, wo es etwas umzurechnen gibt (km/h, bei Zügen km für lange Strecken)
   const kmOnly = focus === 'phys-vorsatz-falsch'
   const kmhOnly = focus === 'phys-bew-kmh-mal' || focus === 'phys-bew-nicht-umgerechnet'

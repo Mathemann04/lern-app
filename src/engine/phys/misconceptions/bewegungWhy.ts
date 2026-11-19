@@ -119,4 +119,53 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`$\mathrm{km/h}$ und $\mathrm{m/s}$ sind verschiedene Einheiten: Erst die Geschwindigkeit in $\mathrm{m/s}$ umrechnen, dann durch die Zeit teilen. $1\,\frac{\mathrm{km/h}}{\mathrm{s}}$ sind nur $\frac{1}{3{,}6}\,\mathrm{m/s^2}$.`,
     short: T`Erst $\mathrm{km/h}$ in $\mathrm{m/s}$ umrechnen.`,
   },
+  // Freier Fall und senkrechter Wurf (Schritt 2a-3)
+  'phys-mis-schwer-schneller': {
+    detailed: T`Ohne Luftwiderstand wird jeder Körper gleich stark beschleunigt, mit $g$. Die Masse kommt in den Formeln des freien Falls gar nicht vor. Dass im Alltag eine Feder langsamer fällt als ein Stein, liegt an der Luft.`,
+    short: 'Ohne Luft werden alle Körper gleich beschleunigt.',
+  },
+  'phys-mis-gipfel-a-null': {
+    detailed: 'Wäre die Beschleunigung irgendwo $0$, bliebe die Geschwindigkeit dort gleich: Ein Körper, der im höchsten Punkt kurz ruht, bliebe dann oben hängen. Nach dem Abwurf wirkt die ganze Zeit dieselbe Gewichtskraft.',
+    short: 'Mit $a = 0$ bliebe er oben hängen.',
+  },
+  'phys-mis-wurfkraft': {
+    detailed: 'Nach dem Abwurf schiebt nichts mehr in Wurfrichtung. Der Körper bewegt sich weiter, weil er schon eine Geschwindigkeit hat; die Gewichtskraft nach unten ändert sie dabei gleichmäßig.',
+    short: 'Nach dem Abwurf wirkt nur die Gewichtskraft.',
+  },
+  'phys-mis-g-geschwindigkeit': {
+    detailed: T`$g$ ist eine Beschleunigung, keine Geschwindigkeit und keine Strecke: Lies die Einheit $\mathrm{m/s^2}$ als $\frac{\mathrm{m/s}}{\mathrm{s}}$. Wie schnell der Körper ist und wie tief er gefallen ist, hängt von der Fallzeit ab.`,
+    short: T`$g$ ist eine Beschleunigung.`,
+  },
+  'phys-mis-unten-positiv': {
+    detailed: 'Auf einer Achse sagt das Vorzeichen die Richtung: mit der Achse positiv, gegen sie negativ. Wie schnell der Körper ist, steckt im Betrag, nicht im Vorzeichen.',
+    short: 'Das Vorzeichen sagt die Richtung.',
+  },
+  'phys-mis-geworfen-steiler': {
+    detailed: T`Nach dem Abwurf wirkt auf jeden Körper nur die Gewichtskraft, egal wie er losgeflogen ist. Die Steigung der $v$-$t$-Geraden ist die Beschleunigung; der Wurf legt nur den Startwert fest.`,
+    short: 'Der Wurf legt nur den Startwert fest.',
+  },
+  'phys-mis-steigen-kuerzer': {
+    detailed: T`Beim Steigen und beim Fallen wirkt dieselbe Beschleunigung. Zeichne die $v$-$t$-Gerade: Sie fällt gleichmäßig, und die Flächen über und unter der $t$-Achse sagen, wann der Körper wieder an der Abwurfstelle ist.`,
+    short: 'Steigen und Fallen: dieselbe Beschleunigung.',
+  },
+  'phys-mis-v-linear-hoehe': {
+    detailed: T`Die Aufprallgeschwindigkeit ist $v = \sqrt{2\,g\,h}$: Die Höhe steht unter einer Wurzel. Ein Faktor bei der Höhe wirkt darum nur mit seiner Wurzel auf die Geschwindigkeit.`,
+    short: T`$v$ wächst mit $\sqrt{h}$.`,
+  },
+  'phys-mis-negative-zeit-betrag': {
+    detailed: 'Die Uhr startet beim Abwurf. Eine negative Lösung gehört zu einem Zeitpunkt davor, an dem der Körper noch gar nicht auf dieser Bahn war; auch ihr Betrag beschreibt nichts, was bei diesem Wurf passiert.',
+    short: 'Negative Zeiten liegen vor dem Start.',
+  },
+  'phys-mis-zwei-loesungen': {
+    detailed: 'Zwei positive Lösungen können beide stimmen, etwa beim Wurf nach oben: Unter dem Gipfel kommt der Körper zweimal durch jede Höhe. Ob eine Lösung zählt, prüft man an der Situation, nicht an ihrer Größe.',
+    short: 'Jede Lösung an der Situation prüfen.',
+  },
+  'phys-mis-unten-schneller': {
+    detailed: 'Verfolge den nach oben geworfenen Stein: Wie schnell ist er, wenn er auf dem Rückweg wieder an der Abwurfstelle vorbeikommt? Ab dort unterscheidet sich seine Bewegung nicht mehr von der des anderen.',
+    short: 'Was gilt beim Vorbeiflug an der Abwurfstelle?',
+  },
+  'phys-mis-bremsen-rueckwaerts': {
+    detailed: 'Die Formeln des Bremsens gelten nur bis zum Stillstand. Danach steht das Fahrzeug; die Rechnung ginge dagegen weiter, als ob es mit derselben Beschleunigung rückwärts führe.',
+    short: 'Nach dem Stillstand gilt die Formel nicht mehr.',
+  },
 }

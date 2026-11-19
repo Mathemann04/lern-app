@@ -174,3 +174,23 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   321–323 (Teil `beschleunigt`), Karten `phys-beschleunigt`, `phys-bremsen`, `phys-bremsweg-faktor`. Tests `phys/beschleunigt.test.ts`
   (Angaben aus dem Text gelesen, eigene Formeln; Formeln zum Auswählen mit `parseLatexEquation` eingelesen und ausgewertet), `bewegung.test.ts`
   prüft nur noch `gleichfoermig`; Browser-Test `e2e/physik-beschleunigt.spec.ts`.
+  Seit 2a-3 auf Klausurniveau auch `timeTask` (Form `beschleunigt:3:zeit:<an|brems>`, Untertyp `<Fahrzeug>:<an|brems>:zeit`): $s = v_0\,t +
+  \frac{1}{2}\,a\,t^2$ als quadratische Gleichung, beim Bremsen die kleinere Lösung (`phys-bew-zweite-loesung`), beim Beschleunigen die positive
+  (`phys-quad-negative-zeit`); `TIME_ONLY` für gezieltes Üben. In `chainTask` werden Fehler der ersten Größe nur weitergerechnet, wenn sie dort
+  als Antwort standen.
+- Baustein „Freier Fall und senkrechter Wurf“ (2a-3, Id `fall`) `generators/fall.ts`, Rechenart `fall`: `FALLERS` (17 Situationen: `drop` =
+  Fall aus der Ruhe mit Höhen und Boden `BODEN`/`WASSER`, `up` = Wurf nach oben mit Prädikat `@` für „mit v₀“, `origin` Abwurfstelle/
+  Abschussstelle/Düse, `kmh` für Pfeil und Leuchtkugel; `high` = Wurf von einer Höhe mit `down`, ob auch nach unten; `mass` ablenkend), `G` =
+  9,81. Stufe 1 `BASIC` (elf Arten, Größen `h`, `t`, `v` bzw. `v0`, `ts`, `hs`, `tf`, Formel schon aufgelöst; Form `fall:1:<gegeben>-<gesucht>`).
+  Stufe 2 `DEEP` (neun Arten mit Achse $z$ nach oben: Grundformeln `BASE_Z` je fehlender Größe, `BASE_PLUS` als Fehler `phys-fall-plus-g`;
+  `axisStep` = eine Zeile mit allen Werten, jede falsche ändert genau einen; `topStep` „Höchster Punkt“; Umstellen mit Vorzeichen der Wurzel;
+  Form `fall:2:<Art>[:kmh][:m]`). Stufe 3 `highTask` (`zeit`, `aufprall`, `gipfel`, `marke` je `auf`/`ab`; Nullpunkt am Boden, `z0 = h`;
+  `ansatzStep` mit Zahlen ohne Einheiten, `rootsStep` aus `generators/quadratic.ts` mit `QUAD_SLIPS` `phys-quad-nenner` und `phys-quad-minus-b`,
+  dann „Sinnvolle Lösung“ mit weitergerechneten Fehlern) und `twoTimesTask` (`zwei:hinauf`/`zwei:zurueck`, zwei positive Lösungen). Angezeigte
+  Höhen mit bis zu drei Nachkommastellen, nie unter $0{,}2\,\mathrm{m}$. Gezielt üben: `FALL_LEVEL_RULES`, `firstOf` probiert die Arten
+  durch, bis der Fehler dasteht. Bild: `MotionFigure` mit `vertical`, `xName: 'z'`, `ground`, `platform`, Körper `ball`
+  (`ui/phys/MotionFigure.tsx`: Achse mit Pfeil nach oben, Marken links mit gestrichelten Hilfslinien, Turm, Boden schraffiert, Pfeile für $v$
+  und $a$ mittig auf Höhe des Körpers, `data-orientation="vertical"`, `data-pointing` up/down, `data-ground`, `data-platform`). Fragen 141–144,
+  241–244, 341–343 (dazu 324 im Teil `beschleunigt`), Karten `phys-freier-fall`, `phys-senkrechter-wurf`, `phys-zeit-quadratisch`. Tests
+  `phys/fall.test.ts` (Angaben aus dem Text gelesen, eigene Formeln, jeder Fehlerwert des letzten Schritts, Formeln mit `parseLatexEquation`
+  ausgewertet, Lösungen lösen die Gleichung, Bild passt), Browser-Test `e2e/physik-fall.spec.ts`.

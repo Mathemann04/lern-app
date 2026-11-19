@@ -2659,3 +2659,26 @@ Neue Entscheidungen unten anfügen.
     nach dem Weg, nicht nach der Zeit). Falsche Zahlen beim Einsetzen kommen nur von falschen Formeln, die auch zur Wahl standen; der Test
     rechnet jetzt jede falsche Zahl beim Einsetzen nach, auch die weitergerechneten Fehler im zweiten Teil. $v_0 = a\,t - v$ fällt weg (es
     war kein Vertauschen), dafür $v_0 = v - \frac{a}{t}$ als „mal statt geteilt“.
+- 19.11.2026: M10 Schritt 2a-3 (Bewegungen: Freier Fall und senkrechter Wurf, Spur B). Entscheidungen:
+  - **Schreibweise:** Höhe als $z$ (Folien und Formelsammlung), Achse nach oben, $a = -g$ mit $g = 9{,}81\,\mathrm{m/s^2}$; $h$ für die Fallhöhe,
+    $t_s$ und $h_s$ für den Gipfel, $t_F$ für die Flugzeit bis zurück zur Abwurfstelle, Index A für den Aufprall. Grundlagen rechnen mit
+    Beträgen ohne Achse (Formel schon aufgelöst, wie beim Anfahren aus dem Stand); ab Vertiefung immer mit Achse und Vorzeichen. Nullpunkt beim
+    Fall aus der Ruhe und beim Wurf von einer Höhe am Boden ($z_0 = h$), beim Wurf nach oben an der Abwurfstelle.
+  - **Vorzeichen nach einer Wurzel:** Beim Umstellen von $v^2 = v_0^2 - 2\,g\,(z - z_0)$ nach $v$ steht die Richtung in der Aufgabe
+    („auf dem Rückweg“, „beim Aufprall“); die Formel mit dem anderen Vorzeichen ist der Fehler `phys-fall-vorzeichen`.
+  - **Quadratische Gleichung:** Ansatz mit den Zahlen in SI-Einheiten ohne Einheiten in der Gleichung ($0 = 25 + 8\,t - 4{,}905\,t^2$, Hinweis
+    „$t$ in Sekunden“), gelöst mit der Lösungsformel für $a\,t^2 + b\,t + c = 0$ (die $pq$-Formel wäre gleichwertig). Typische
+    Fehler beim Lösen: nur durch $a$ geteilt (beide Lösungen doppelt), Minus vor $b$ vergessen (beide mit falschem Vorzeichen); ein
+    Vorzeichenfehler unter der Wurzel gäbe meist keine reelle Lösung und fehlt darum. Danach ein eigener Schritt „Sinnvolle Lösung“ mit den
+    weitergerechneten Fehlern. Die Zeit bis zu einem Ort kam in „Beschleunigen und Bremsen“ (Plan), nicht in den neuen Baustein.
+  - **Zahlen:** Angaben mit zwei gültigen Ziffern; gesuchte Höhen unter dem Gipfel nie unter $0{,}2\,\mathrm{m}$ (bei der Münze waren es sonst
+    Zentimeter) und mit allen Stellen angezeigt (vorher stand $0{,}06$ da, gerechnet wurde mit $0{,}064$). Pfeil und Leuchtkugel in
+    $\mathrm{km/h}$, damit auch hier umgerechnet wird.
+  - **Bild senkrecht:** Strecke als senkrechte Achse $z$ mit Pfeil nach oben, Boden schraffiert, Turm bzw. Brücke als graues Rechteck bei einer
+    Abwurfhöhe, Marken links mit gestrichelten Hilfslinien; die Pfeile für $v$ und $a$ stehen mittig auf Höhe des Körpers (vorher ragten sie
+    am Boden aus dem Bild). Das Bild endet zur gefragten Zeit (Aufprall, Gipfel, gesuchte Höhe), die Anzeige zeigt dann die Antwort.
+  - **Fund in 2a-2:** Bei zwei Größen nacheinander standen im zweiten Teil Folgefehler, deren Ursache im ersten Teil gar nicht zur Wahl
+    stand (bei schon aufgelösten Formeln); jetzt nur noch Folgen von Fehlern, die dort als Antwort standen. Aufgefallen, weil sich die Nummern
+    mit der neuen Aufgabenart anders verteilen.
+  - **Texte „Warum ist das falsch?“** der neuen Fehler und Denkfehler nennen die Regel als Frage oder Hinweis, nicht die Antwort des Schritts
+    (wie nach der Prüfung von 2a-2); Ratefallen der Fragen auf Klausurniveau ausgeglichen (die richtige war zu oft die längste).

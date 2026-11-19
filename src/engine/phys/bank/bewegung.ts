@@ -2,7 +2,8 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 
 // Wissensfragen der Tätigkeit „Bewegungen“ (M10 Schritt 2a), seit Schritt 2a-1 Baustein „Gleichförmige Bewegung“ (Id
 // „gleichfoermig“: gleichbleibende Geschwindigkeit, Vorzeichen auf der Achse, Ortsfunktion, mittlere Geschwindigkeit und
-// mittleres Tempo), seit 2a-2 „Beschleunigen und Bremsen“ (Id „beschleunigt“, Nummern ab 21). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
+// mittleres Tempo), seit 2a-2 „Beschleunigen und Bremsen“ (Id „beschleunigt“, Nummern ab 21), seit 2a-3 „Freier Fall und senkrechter
+// Wurf“ (Id „fall“, Nummern ab 41). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
 // gleichförmige Bewegung ab 1. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -891,6 +892,422 @@ const ORDNEN_BREMSWEG: OrderQuestion = {
   cards: [CARD_B.faktor],
 }
 
+// Zeit bis zu einem Ort beim Bremsen (seit Schritt 2a-3, Teil „Beschleunigen und Bremsen“)
+const BREMSEN_ZWEI_ZEITEN = single({
+  id: 'ph-b-bremsen-zwei-zeiten',
+  no: 324,
+  level: 3,
+  fact: 'brake-two-times',
+  part: BESCHL,
+  title: 'Zwei Zeiten beim Bremsen',
+  prompt: T`Ein Auto fährt mit $20\,\mathrm{m/s}$ und bremst gleichmäßig mit $|a| = 5\,\mathrm{m/s^2}$. Für die Strecke $s = 30\,\mathrm{m}$ liefert $s = v_0\,t + \frac{1}{2}\,a\,t^2$ die Zeiten $t_1 = 6\,\mathrm{s}$ und $t_2 = 2\,\mathrm{s}$. Was gilt?`,
+  correct: { id: 'r', text: T`Nach $2\,\mathrm{s}$; $6\,\mathrm{s}$ liegt nach dem Stillstand und zählt nicht.` },
+  wrong: [
+    { id: 'f1', text: 'Beide stimmen: Es kommt zweimal an dieser Stelle vorbei, einmal vor und einmal nach dem Anhalten.', misconception: 'phys-mis-bremsen-rueckwaerts' },
+    {
+      id: 'f2',
+      text: T`Nur $6\,\mathrm{s}$ stimmt; beim Bremsen ist die größere Zeit die richtige.`,
+      misconception: 'phys-mis-zwei-loesungen',
+      why: {
+        detailed: 'Welche Lösung zählt, entscheidet nicht ihre Größe, sondern die Situation: Die Formel des Bremsens gilt nur, solange das Auto noch fährt.',
+        short: 'Prüfen, ob das Auto da noch fährt.',
+      },
+    },
+    {
+      id: 'f3',
+      text: T`Nach $4\,\mathrm{s}$, dem Mittelwert der beiden Zeiten.`,
+      misconception: 'phys-mis-bremsen-rueckwaerts',
+      why: {
+        detailed: 'Der Mittelwert zweier Lösungen ist selbst keine Lösung der Gleichung. Setze ihn zur Probe ein: Es kommt nicht die gesuchte Strecke heraus.',
+        short: 'Der Mittelwert ist keine Lösung.',
+      },
+    },
+    {
+      id: 'f4',
+      text: 'Keine von beiden: Beim Bremsen kann es nur eine Lösung geben.',
+      misconception: 'phys-mis-zwei-loesungen',
+      why: {
+        detailed: 'Die quadratische Gleichung hat hier zwei Lösungen, und beide erfüllen sie. Man muss entscheiden, welche zur Bewegung gehört.',
+        short: 'Die Gleichung hat zwei Lösungen.',
+      },
+    },
+  ],
+  hint: 'Wann steht das Auto still? Bis dahin gilt die Formel.',
+  explanation: {
+    detailed: T`Das Auto steht nach $t_B = \frac{v_0}{|a|} = \frac{20\,\mathrm{m/s}}{5\,\mathrm{m/s^2}} = 4\,\mathrm{s}$. Die Formel gilt nur bis dahin; $t_1 = 6\,\mathrm{s}$ beschriebe ein Auto, das nach dem Anhalten rückwärts weiterbeschleunigte. Also $t = 2\,\mathrm{s}$. Probe: $20 \cdot 2 - 2{,}5 \cdot 2^2 = 30$.`,
+    short: T`Stillstand nach $4\,\mathrm{s}$: Es zählt $t = 2\,\mathrm{s}$.`,
+  },
+  cards: [CARD_B.bremsen, 'phys-zeit-quadratisch'],
+})
+
+// ---------------------------------------------------------------- Freier Fall und senkrechter Wurf (Schritt 2a-3), Nummern ab 41
+
+const FALL = 'fall'
+const CARD_F = { fall: 'phys-freier-fall', wurf: 'phys-senkrechter-wurf', quadratisch: 'phys-zeit-quadratisch' } as const
+
+const FALL_MASSE = single({
+  id: 'ph-b-fall-masse',
+  no: 141,
+  level: 1,
+  fact: 'fall-mass',
+  part: FALL,
+  title: 'Schwer und leicht',
+  prompt: 'Eine Stahlkugel und eine gleich große Holzkugel werden gleichzeitig aus derselben Höhe fallen gelassen. Den Luftwiderstand vernachlässigen wir. Was gilt?',
+  correct: { id: 'r', text: 'Beide kommen gleichzeitig unten an.' },
+  wrong: [
+    { id: 'f1', text: 'Die Stahlkugel kommt zuerst an, weil sie schwerer ist.', misconception: 'phys-mis-schwer-schneller' },
+    { id: 'f2', text: 'Ist die Stahlkugel zehnmal so schwer, fällt sie zehnmal so schnell.', misconception: 'phys-mis-schwer-schneller' },
+    {
+      id: 'f3',
+      text: 'Die Holzkugel kommt zuerst an, weil sie leichter ist.',
+      misconception: 'phys-mis-schwer-schneller',
+      why: { detailed: 'Leichter heißt nicht schneller: Ohne Luftwiderstand spielt die Masse für die Fallbewegung gar keine Rolle.', short: 'Die Masse spielt keine Rolle.' },
+    },
+    {
+      id: 'f4',
+      text: 'Die Stahlkugel trifft mit größerer Geschwindigkeit auf.',
+      misconception: 'phys-mis-schwer-schneller',
+      why: { detailed: T`Die Aufprallgeschwindigkeit $v = \sqrt{2\,g\,h}$ hängt nur von der Fallhöhe ab, nicht von der Masse.`, short: T`$v = \sqrt{2\,g\,h}$ ohne Masse.` },
+    },
+  ],
+  hint: T`Schau in $h = \frac{1}{2}\,g\,t^2$: Kommt die Masse darin vor?`,
+  explanation: {
+    detailed: T`Ohne Luftwiderstand werden alle Körper gleich stark beschleunigt, mit $g = 9{,}81\,\mathrm{m/s^2}$. Die Fallzeit $t = \sqrt{\frac{2\,h}{g}}$ hängt nur von der Höhe ab: Beide Kugeln kommen gleichzeitig und gleich schnell unten an. Im Alltag bremst die Luft leichte, große Körper stärker; darum fällt eine Feder langsamer.`,
+    short: 'Ohne Luftwiderstand fallen beide gleich.',
+  },
+  cards: [CARD_F.fall],
+})
+
+const GIPFEL = multiAt(1)({
+  id: 'ph-b-gipfel',
+  no: 142,
+  fact: 'top-point',
+  part: FALL,
+  title: 'Im höchsten Punkt',
+  prompt: 'Ein Ball wird senkrecht nach oben geworfen (ohne Luftwiderstand). Welche Aussagen stimmen für den höchsten Punkt?',
+  correct: [T`Seine Geschwindigkeit ist dort für einen Augenblick $0$.`, T`Seine Beschleunigung ist dort $9{,}81\,\mathrm{m/s^2}$ nach unten, wie überall auf dem Weg.`],
+  wrong: [
+    { id: 'f1', text: T`Seine Beschleunigung ist dort $0$.`, misconception: 'phys-mis-gipfel-a-null' },
+    { id: 'f2', text: 'Dort ist die Kraft aufgebraucht, mit der er nach oben geworfen wurde.', misconception: 'phys-mis-wurfkraft' },
+    { id: 'f3', text: 'Weil er dort kurz stillsteht, wirkt auf ihn keine Beschleunigung.', misconception: 'phys-mis-v-null-a-null' },
+  ],
+  hint: 'Was ist im höchsten Punkt anders als sonst, und was bleibt auf dem ganzen Weg gleich?',
+  explanation: {
+    detailed: T`Im höchsten Punkt kehrt der Ball um: Für einen Augenblick ist $v = 0$. Die Beschleunigung ist auf dem ganzen Weg $g$ nach unten; wäre sie im Gipfel $0$, bliebe der Ball dort oben hängen. Nach dem Abwurf wirkt nur noch die Gewichtskraft, keine Kraft nach oben.`,
+    short: T`$v = 0$, aber $a$ bleibt $g$ nach unten.`,
+  },
+  cards: [CARD_F.wurf],
+})
+
+const G_BEDEUTUNG = single({
+  id: 'ph-b-g-bedeutung',
+  no: 143,
+  level: 1,
+  fact: 'g-meaning',
+  part: FALL,
+  title: 'Was heißt g?',
+  prompt: T`Ein Stein fällt aus der Ruhe. Was bedeutet $g = 9{,}81\,\mathrm{m/s^2}$ für ihn?`,
+  correct: { id: 'r', text: T`Seine Geschwindigkeit wächst in jeder Sekunde um $9{,}81\,\mathrm{m/s}$.` },
+  wrong: [
+    { id: 'f1', text: T`Er fällt die ganze Zeit mit $9{,}81\,\mathrm{m/s}$.`, misconception: 'phys-mis-g-geschwindigkeit' },
+    {
+      id: 'f2',
+      text: T`Er fällt in jeder Sekunde $9{,}81\,\mathrm{m}$ tief.`,
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: {
+        detailed: 'Gleich viel Weg in jeder Sekunde hieße gleichbleibende Geschwindigkeit. Beim Fall wird der Stein immer schneller und legt in jeder Sekunde mehr Weg zurück als in der davor.',
+        short: 'Der Weg je Sekunde wächst.',
+      },
+    },
+    {
+      id: 'f3',
+      text: T`Er fällt in der ersten Sekunde $9{,}81\,\mathrm{m}$ tief.`,
+      misconception: 'phys-mis-g-geschwindigkeit',
+      why: {
+        detailed: T`In der ersten Sekunde wächst die Geschwindigkeit von $0$ auf $9{,}81\,\mathrm{m/s}$; im Mittel ist der Stein nur halb so schnell. Den Weg liefert $h = \frac{1}{2}\,g\,t^2$.`,
+        short: T`Weg: $h = \frac{1}{2}\,g\,t^2$.`,
+      },
+    },
+    { id: 'f4', text: 'Ein schwerer Stein würde stärker beschleunigt als ein leichter.', misconception: 'phys-mis-schwer-schneller' },
+  ],
+  hint: T`Lies die Einheit: $\mathrm{m/s^2} = \frac{\mathrm{m/s}}{\mathrm{s}}$.`,
+  explanation: {
+    detailed: T`$g$ ist eine Beschleunigung: Die Geschwindigkeit wächst je Sekunde um $9{,}81\,\mathrm{m/s}$, nach $1\,\mathrm{s}$ auf $9{,}81\,\mathrm{m/s}$, nach $2\,\mathrm{s}$ auf $19{,}6\,\mathrm{m/s}$. Der Weg wächst dagegen mit $t^2$: In der ersten Sekunde sind es nur $4{,}9\,\mathrm{m}$. Ohne Luftwiderstand gilt das für jeden Körper.`,
+    short: T`$v$ wächst je Sekunde um $9{,}81\,\mathrm{m/s}$.`,
+  },
+  cards: [CARD_F.fall],
+})
+
+const DOPPELTE_FALLZEIT = single({
+  id: 'ph-b-fall-doppelte-zeit',
+  no: 144,
+  level: 1,
+  fact: 'fall-double-time',
+  part: FALL,
+  title: 'Doppelte Fallzeit',
+  prompt: T`Ein Stein fällt aus der Ruhe in der ersten Sekunde etwa $4{,}9\,\mathrm{m}$ tief. Wie tief ist er nach zwei Sekunden gefallen?`,
+  correct: { id: 'r', text: T`etwa $19{,}6\,\mathrm{m}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`etwa $9{,}8\,\mathrm{m}$`,
+      misconception: 'phys-mis-weg-linear-zeit',
+      why: { detailed: 'Doppelt so tief hieße gleich viel Weg in jeder Sekunde. Der Stein wird aber schneller: In der zweiten Sekunde fällt er weiter als in der ersten.', short: 'In der zweiten Sekunde fällt er weiter.' },
+    },
+    {
+      id: 'f2',
+      text: T`etwa $14{,}7\,\mathrm{m}$`,
+      misconception: 'phys-mis-weg-linear-zeit',
+      why: { detailed: 'So weit fällt er allein in der zweiten Sekunde, weil er dann im Mittel schneller ist. Gefragt ist die ganze Strecke seit dem Loslassen.', short: 'Gefragt ist die ganze Strecke.' },
+    },
+    {
+      id: 'f3',
+      text: T`etwa $4{,}9\,\mathrm{m}$, wie in der ersten Sekunde`,
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: { detailed: 'Gleich viel Weg in jeder Sekunde gälte nur ohne Beschleunigung. Und gefragt ist die ganze Strecke seit dem Loslassen, nicht nur die zweite Sekunde.', short: 'Mit Beschleunigung wächst der Weg je Sekunde.' },
+    },
+    {
+      id: 'f4',
+      text: T`etwa $9{,}81\,\mathrm{m}$, denn $g = 9{,}81\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-g-geschwindigkeit',
+      why: { detailed: T`$g$ ist keine Strecke, sondern die Zunahme der Geschwindigkeit je Sekunde. Den Weg liefert $h = \frac{1}{2}\,g\,t^2$.`, short: T`$g$ ist keine Strecke.` },
+    },
+  ],
+  hint: T`Der Weg wächst beim Fall aus der Ruhe mit dem Quadrat der Zeit: $h = \frac{1}{2}\,g\,t^2$.`,
+  explanation: {
+    detailed: T`Aus $h = \frac{1}{2}\,g\,t^2$: Bei doppelter Zeit wird die Strecke viermal so groß, $4 \cdot 4{,}9\,\mathrm{m} \approx 19{,}6\,\mathrm{m}$. Nachgerechnet: $\frac{1}{2} \cdot 9{,}81\,\mathrm{m/s^2} \cdot (2\,\mathrm{s})^2 = 19{,}6\,\mathrm{m}$.`,
+    short: T`Viermal so tief: $19{,}6\,\mathrm{m}$.`,
+  },
+  cards: [CARD_F.fall],
+})
+
+const FALL_VORZEICHEN = single({
+  id: 'ph-b-fall-vorzeichen',
+  no: 241,
+  level: 2,
+  fact: 'fall-signs',
+  part: FALL,
+  title: 'Vorzeichen beim Fall',
+  prompt: T`Die Achse $z$ zeigt nach oben. Ein Stein fällt nach unten und wird dabei schneller. Welche Vorzeichen haben seine Geschwindigkeit $v$ und seine Beschleunigung $a$?`,
+  correct: { id: 'r', text: T`$v < 0$ und $a < 0$` },
+  wrong: [
+    { id: 'f1', text: T`$v < 0$ und $a > 0$, weil er schneller wird`, misconception: 'phys-mis-a-negativ-bremsen' },
+    { id: 'f2', text: T`$v > 0$ und $a > 0$, weil er schneller wird`, misconception: 'phys-mis-unten-positiv' },
+    {
+      id: 'f3',
+      text: T`$v > 0$ und $a < 0$`,
+      misconception: 'phys-mis-unten-positiv',
+      why: { detailed: T`Das Vorzeichen von $v$ sagt, in welche Richtung sich der Stein auf der Achse bewegt. Er fällt nach unten, gegen die Achse.`, short: 'Er bewegt sich gegen die Achse.' },
+    },
+    {
+      id: 'f4',
+      text: T`$v < 0$ und $a = 0$, weil $g$ konstant ist`,
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: { detailed: T`Konstant heißt hier: $a$ ändert sich nicht. Null ist $a$ deshalb nicht, sonst würde der Stein nicht schneller.`, short: T`Konstant heißt nicht $a = 0$.` },
+    },
+  ],
+  hint: 'Das Vorzeichen sagt die Richtung auf der Achse, nicht ob der Körper schneller oder langsamer wird.',
+  explanation: {
+    detailed: T`Der Stein bewegt sich nach unten, gegen die Achse: $v < 0$. Die Fallbeschleunigung zeigt ebenfalls nach unten: $a = -g < 0$. Haben $v$ und $a$ dasselbe Vorzeichen, wird ein Körper schneller, auch wenn beide negativ sind.`,
+    short: T`Beide zeigen nach unten: $v < 0$, $a < 0$.`,
+  },
+  cards: [CARD_F.wurf],
+})
+
+const WURF_SYMMETRIE = multiAt(2)({
+  id: 'ph-b-wurf-symmetrie',
+  no: 242,
+  fact: 'throw-symmetry',
+  part: FALL,
+  title: 'Hinauf und zurück',
+  prompt: 'Ein Ball wird senkrecht nach oben geworfen und an der Abwurfstelle wieder gefangen (ohne Luftwiderstand). Welche Aussagen stimmen?',
+  correct: ['Hinauf dauert es genauso lange wie zurück.', 'An der Abwurfstelle ist er wieder so schnell wie beim Abwurf, nun nach unten.', T`Auf der ganzen Flugbahn ist $a = -g$, wenn die Achse nach oben zeigt.`],
+  wrong: [
+    { id: 'f1', text: 'Das Zurückfallen dauert länger als das Steigen.', misconception: 'phys-mis-steigen-kuerzer' },
+    {
+      id: 'f2',
+      text: 'An der Abwurfstelle ist er schneller als beim Abwurf, weil er ja fällt.',
+      misconception: 'phys-mis-steigen-kuerzer',
+      why: { detailed: 'Ohne Luftwiderstand ist der Rückweg das Spiegelbild des Wegs hinauf: Was der Ball beim Steigen an Geschwindigkeit verliert, gewinnt er beim Fallen bis zur Abwurfstelle genau zurück.', short: 'Rückweg und Hinweg sind spiegelgleich.' },
+    },
+    { id: 'f3', text: T`Beim Steigen ist $a = +g$, beim Fallen $a = -g$.`, misconception: 'phys-mis-a-in-bewegungsrichtung' },
+  ],
+  hint: T`Zeichne das $v$-$t$-Diagramm: eine Gerade, die bei $+v_0$ beginnt und mit der Steigung $-g$ fällt.`,
+  explanation: {
+    detailed: T`Mit $a = -g$ fällt die $v$-$t$-Gerade gleichmäßig: Nach $t_s = \frac{v_0}{g}$ ist $v = 0$ (Gipfel), nach $2\,t_s$ ist $v = -v_0$. Die Flächen über und unter der $t$-Achse sind dann gleich groß, der Ball ist wieder an der Abwurfstelle. Hinauf und zurück dauert gleich lange.`,
+    short: T`Spiegelgleich: $t_s$ hinauf, $t_s$ zurück, unten $-v_0$.`,
+  },
+  cards: [CARD_F.wurf],
+})
+
+const VT_WURF_UNTEN = single({
+  id: 'ph-b-vt-wurf-unten',
+  no: 243,
+  level: 2,
+  fact: 'vt-throw-down',
+  part: FALL,
+  title: 'v-t-Gerade beim Wurf nach unten',
+  prompt: T`Die Achse zeigt nach oben. Wie sieht die $v$-$t$-Gerade eines Steins aus, der senkrecht nach unten geworfen wird?`,
+  correct: { id: 'r', text: T`Sie beginnt unter der $t$-Achse und fällt mit der Steigung $-9{,}81\,\mathrm{m/s^2}$.` },
+  wrong: [
+    { id: 'f1', text: T`Sie beginnt über der $t$-Achse und fällt mit der Steigung $-9{,}81\,\mathrm{m/s^2}$.`, misconception: 'phys-mis-unten-positiv' },
+    { id: 'f2', text: T`Sie beginnt unter der $t$-Achse und fällt steiler als die eines fallen gelassenen Steins.`, misconception: 'phys-mis-geworfen-steiler' },
+    {
+      id: 'f3',
+      text: T`Sie beginnt unter der $t$-Achse und steigt mit der Steigung $+9{,}81\,\mathrm{m/s^2}$.`,
+      misconception: 'phys-mis-a-negativ-bremsen',
+      why: { detailed: T`Der Stein wird schneller, aber nach unten: $v$ wird immer negativer. Die Steigung der $v$-$t$-Geraden ist die Beschleunigung, und die zeigt nach unten.`, short: 'Die Steigung ist die Beschleunigung, nach unten.' },
+    },
+    {
+      id: 'f4',
+      text: T`Sie beginnt unter der $t$-Achse und bleibt waagerecht, weil der Stein schon Schwung hat.`,
+      misconception: 'phys-mis-wurfkraft',
+      why: { detailed: 'Nach dem Abwurf wirkt die Gewichtskraft weiter und beschleunigt den Stein nach unten. Waagerecht wäre die Gerade nur ohne Beschleunigung.', short: 'Die Gewichtskraft beschleunigt weiter.' },
+    },
+  ],
+  hint: T`Der Startwert der $v$-$t$-Geraden ist $v_0$ mit Vorzeichen, ihre Steigung die Beschleunigung.`,
+  explanation: {
+    detailed: T`Nach unten geworfen heißt auf einer Achse nach oben $v_0 < 0$: Die Gerade beginnt unter der $t$-Achse. Ihre Steigung ist $a = -g$, genau wie beim fallen gelassenen und beim nach oben geworfenen Stein; alle drei Geraden sind parallel.`,
+    short: T`Start unter der Achse, Steigung $-g$.`,
+  },
+  cards: [CARD_F.wurf],
+})
+
+const VIERFACHE_HOEHE = single({
+  id: 'ph-b-vierfache-hoehe',
+  no: 244,
+  level: 2,
+  fact: 'four-times-height',
+  part: FALL,
+  title: 'Vierfache Fallhöhe',
+  prompt: T`Ein Stein fällt aus $5\,\mathrm{m}$ Höhe und trifft mit etwa $9{,}9\,\mathrm{m/s}$ auf. Mit welcher Geschwindigkeit trifft er aus $20\,\mathrm{m}$ Höhe auf (ohne Luftwiderstand)?`,
+  correct: { id: 'r', text: T`etwa $19{,}8\,\mathrm{m/s}$` },
+  wrong: [
+    { id: 'f1', text: T`etwa $39{,}6\,\mathrm{m/s}$`, misconception: 'phys-mis-v-linear-hoehe' },
+    {
+      id: 'f2',
+      text: T`etwa $158\,\mathrm{m/s}$`,
+      misconception: 'phys-mis-v-linear-hoehe',
+      why: { detailed: T`Die Geschwindigkeit wächst mit der Höhe nicht quadratisch, sondern langsamer: In $v = \sqrt{2\,g\,h}$ steht die Höhe unter einer Wurzel.`, short: 'Die Höhe steht unter einer Wurzel.' },
+    },
+    {
+      id: 'f3',
+      text: T`etwa $9{,}9\,\mathrm{m/s}$, weil er immer gleich stark beschleunigt wird`,
+      misconception: 'phys-mis-g-geschwindigkeit',
+      why: { detailed: 'Gleich stark beschleunigt heißt nicht gleich schnell: Aus größerer Höhe fällt er länger und wird dabei schneller.', short: 'Länger fallen heißt schneller werden.' },
+    },
+    {
+      id: 'f4',
+      text: T`etwa $14{,}0\,\mathrm{m/s}$`,
+      misconception: 'phys-mis-v-linear-hoehe',
+      why: { detailed: T`Das wäre das $\sqrt{2}$-fache, passend zu doppelter Höhe. Hier ist die Höhe aber viermal so groß.`, short: 'Die Höhe ist viermal so groß.' },
+    },
+  ],
+  hint: T`$v = \sqrt{2\,g\,h}$: Um welchen Faktor wächst die Wurzel, wenn $h$ viermal so groß wird?`,
+  explanation: {
+    detailed: T`Aus $v = \sqrt{2\,g\,h}$ folgt: Viermal so hoch gibt $\sqrt{4} = 2$-mal so schnell, also etwa $2 \cdot 9{,}9\,\mathrm{m/s} = 19{,}8\,\mathrm{m/s}$. Nachgerechnet: $\sqrt{2 \cdot 9{,}81\,\mathrm{m/s^2} \cdot 20\,\mathrm{m}} = 19{,}8\,\mathrm{m/s}$.`,
+    short: T`$\sqrt{4} = 2$: etwa $19{,}8\,\mathrm{m/s}$.`,
+  },
+  cards: [CARD_F.fall],
+})
+
+const NEGATIVE_LOESUNG = single({
+  id: 'ph-b-negative-loesung',
+  no: 341,
+  level: 3,
+  fact: 'negative-root',
+  part: FALL,
+  title: 'Negative Lösung',
+  prompt: T`Ein Stein wird von einer Brücke senkrecht nach oben geworfen. Für den Aufprall auf dem Wasser liefert die quadratische Gleichung $t_1 \approx 3{,}2\,\mathrm{s}$ und $t_2 \approx -1{,}6\,\mathrm{s}$. Was gilt?`,
+  correct: { id: 'r', text: T`Nach etwa $3{,}2\,\mathrm{s}$; $t_2$ liegt vor dem Abwurf und zählt nicht.` },
+  wrong: [
+    { id: 'f1', text: T`Nach etwa $1{,}6\,\mathrm{s}$; bei einer Zeit nimmt man den Betrag der Lösung.`, misconception: 'phys-mis-negative-zeit-betrag' },
+    {
+      id: 'f2',
+      text: T`Zweimal: nach $1{,}6\,\mathrm{s}$ und nach $3{,}2\,\mathrm{s}$, einmal für jede Lösung.`,
+      misconception: 'phys-mis-negative-zeit-betrag',
+      why: { detailed: 'Eine negative Zeit liegt vor dem Abwurf; ihr Betrag beschreibt keinen zweiten Aufprall.', short: 'Der Betrag beschreibt keinen Aufprall.' },
+    },
+    {
+      id: 'f3',
+      text: T`$t_2$ ist die Zeit bis zum höchsten Punkt, nur mit Minus.`,
+      misconception: 'phys-mis-negative-zeit-betrag',
+      why: { detailed: T`Den höchsten Punkt liefert $v = 0$, nicht die Gleichung für den Aufprall. Eine Lösung mit Minus gehört zu einer Zeit vor dem Abwurf.`, short: T`Gipfel: aus $v = 0$.` },
+    },
+    {
+      id: 'f4',
+      text: T`Nach $4{,}8\,\mathrm{s}$, denn $3{,}2 + 1{,}6 = 4{,}8$.`,
+      misconception: 'phys-mis-negative-zeit-betrag',
+      why: { detailed: T`Die Uhr startet beim Abwurf. Was vor $t = 0$ läge, wird nicht dazugezählt.`, short: 'Nichts vor dem Abwurf dazuzählen.' },
+    },
+  ],
+  hint: 'Die Uhr startet beim Abwurf. Was bedeutet dann eine negative Zeit?',
+  explanation: {
+    detailed: T`Die Ortsfunktion ist eine Parabel, die man auch vor dem Abwurf weiterdenken kann. $t_2 < 0$ ist der Zeitpunkt, zu dem ein Stein auf derselben Bahn vom Wasser aus hätte starten müssen. Für diesen Wurf zählt nur $t_1 \approx 3{,}2\,\mathrm{s}$.`,
+    short: T`Nur $t_1 \approx 3{,}2\,\mathrm{s}$ zählt.`,
+  },
+  cards: [CARD_F.quadratisch],
+})
+
+const ZWEI_STEINE = multiAt(3)({
+  id: 'ph-b-zwei-steine',
+  no: 342,
+  fact: 'two-stones',
+  part: FALL,
+  title: 'Hinauf oder hinunter geworfen',
+  prompt: T`Von einer Brücke wird ein Stein mit $v_0$ senkrecht nach oben geworfen, ein zweiter mit gleich großer Geschwindigkeit senkrecht nach unten (ohne Luftwiderstand). Welche Aussagen stimmen?`,
+  correct: ['Beide treffen mit gleich großer Geschwindigkeit auf das Wasser.', 'Der nach oben geworfene braucht länger bis zum Wasser.', 'Kommt der erste wieder an der Brücke vorbei, ist er so schnell wie der zweite beim Abwurf.'],
+  wrong: [
+    { id: 'f1', text: 'Der nach unten geworfene trifft schneller auf das Wasser.', misconception: 'phys-mis-unten-schneller' },
+    {
+      id: 'f2',
+      text: 'Beide brauchen gleich lange bis zum Wasser.',
+      misconception: 'phys-mis-unten-schneller',
+      why: { detailed: 'Der nach oben geworfene fliegt erst hinauf und wieder zurück; erst danach beginnt der Weg, den der zweite sofort nimmt.', short: 'Der erste fliegt erst hinauf und zurück.' },
+    },
+    { id: 'f3', text: 'Der nach oben geworfene trifft langsamer auf, weil er erst abbremsen musste.', misconception: 'phys-mis-unten-schneller' },
+  ],
+  hint: 'Was gilt für den ersten Stein, wenn er auf dem Rückweg wieder an der Brücke vorbeikommt?',
+  explanation: {
+    detailed: T`Der erste Stein ist auf dem Rückweg an der Brücke wieder $v_0$ schnell, nach unten, genau wie der zweite beim Abwurf. Ab dort fliegen beide gleich weiter und treffen mit derselben Geschwindigkeit $-\sqrt{v_0^2 + 2\,g\,h}$ auf. Der erste braucht dafür aber zusätzlich die Zeit hinauf und zurück, $\frac{2\,v_0}{g}$.`,
+    short: 'Gleich schnell, aber der erste später.',
+  },
+  cards: [CARD_F.quadratisch, CARD_F.wurf],
+})
+
+const ZWEI_ZEITEN = single({
+  id: 'ph-b-zwei-zeiten',
+  no: 343,
+  level: 3,
+  fact: 'two-times',
+  part: FALL,
+  title: 'Zwei positive Lösungen',
+  prompt: T`Ein Ball wird mit $12\,\mathrm{m/s}$ senkrecht nach oben geworfen. Für die Höhe $5\,\mathrm{m}$ über der Abwurfstelle liefert die quadratische Gleichung $t_1 \approx 1{,}9\,\mathrm{s}$ und $t_2 \approx 0{,}53\,\mathrm{s}$. Was bedeuten sie?`,
+  correct: { id: 'r', text: T`Nach $0{,}53\,\mathrm{s}$ ist er auf dem Weg nach oben dort, nach $1{,}9\,\mathrm{s}$ auf dem Rückweg.` },
+  wrong: [
+    { id: 'f1', text: T`Nur $0{,}53\,\mathrm{s}$ stimmt; die zweite Lösung ist ein Rechenfehler beim Lösen der quadratischen Gleichung.`, misconception: 'phys-mis-zwei-loesungen' },
+    { id: 'f2', text: T`Nur $1{,}9\,\mathrm{s}$ stimmt, denn bei zwei Lösungen zählt immer die größere Zeit.`, misconception: 'phys-mis-zwei-loesungen' },
+    {
+      id: 'f3',
+      text: T`Nach $1{,}9\,\mathrm{s}$ erreicht er den höchsten Punkt.`,
+      misconception: 'phys-mis-zwei-loesungen',
+      why: { detailed: T`Den höchsten Punkt liefert $v = 0$, also $t_s = \frac{v_0}{g}$. Die Gleichung hier fragt nach der Höhe $5\,\mathrm{m}$.`, short: T`Gipfel: aus $v = 0$.` },
+    },
+    {
+      id: 'f4',
+      text: T`Zwischen $0{,}53\,\mathrm{s}$ und $1{,}9\,\mathrm{s}$ bleibt er in dieser Höhe stehen.`,
+      misconception: 'phys-mis-gipfel-a-null',
+      why: { detailed: T`Der Ball bleibt nie stehen: Er steigt weiter bis zum Gipfel und fällt dann zurück. Nur im Gipfel ist $v$ für einen Augenblick $0$.`, short: 'Der Ball bleibt nie stehen.' },
+    },
+  ],
+  hint: 'Unterhalb des Gipfels kommt der Ball zweimal durch jede Höhe.',
+  explanation: {
+    detailed: T`Der Ball steigt bis zum Gipfel nach $t_s = \frac{12}{9{,}81}\,\mathrm{s} \approx 1{,}2\,\mathrm{s}$ in $7{,}3\,\mathrm{m}$ Höhe und fällt dann zurück. Die Höhe $5\,\mathrm{m}$ erreicht er zweimal: hinauf nach $0{,}53\,\mathrm{s}$, zurück nach $1{,}9\,\mathrm{s}$. Beide Lösungen sind sinnvoll; welche gemeint ist, sagt die Frage.`,
+    short: 'Hinauf und zurück: beide stimmen.',
+  },
+  cards: [CARD_F.quadratisch],
+})
+
 const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHNELLSTE, ORDNEN, HAELFTEN, MITTEL_AUSSAGEN, NULLPUNKT, PAUSE, MASSE, DOPPELT, HIN_ZURUECK, KILOMETER,
   BESCHL_BEDEUTUNG,
   AUS_DEM_STAND,
@@ -902,6 +1319,18 @@ const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHN
   ANHALTEWEG_DOPPELT,
   UMKEHR,
   ORDNEN_BREMSWEG,
+  BREMSEN_ZWEI_ZEITEN,
+  FALL_MASSE,
+  GIPFEL,
+  G_BEDEUTUNG,
+  DOPPELTE_FALLZEIT,
+  FALL_VORZEICHEN,
+  WURF_SYMMETRIE,
+  VT_WURF_UNTEN,
+  VIERFACHE_HOEHE,
+  NEGATIVE_LOESUNG,
+  ZWEI_STEINE,
+  ZWEI_ZEITEN,
 ]
 
 export const BEWEGUNG_BANK: QuestionBank = { course: 'phys-bewegung', questions: QUESTIONS, retired: [] }
