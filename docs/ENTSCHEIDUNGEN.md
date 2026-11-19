@@ -2659,6 +2659,19 @@ Neue Entscheidungen unten anfügen.
     nach dem Weg, nicht nach der Zeit). Falsche Zahlen beim Einsetzen kommen nur von falschen Formeln, die auch zur Wahl standen; der Test
     rechnet jetzt jede falsche Zahl beim Einsetzen nach, auch die weitergerechneten Fehler im zweiten Teil. $v_0 = a\,t - v$ fällt weg (es
     war kein Vertauschen), dafür $v_0 = v - \frac{a}{t}$ als „mal statt geteilt“.
+- 19.11.2026: M13 Schritt 6a-2 (Frage „Vorzeichen“ in „Funktion untersuchen“, Spur A). Entscheidungen:
+  - **Zeichen „H“ für eine hebbare Lücke** im Vorzeichenschema neben N1, N2 und P1 bis P3 aus den Unterlagen: $f$ ist dort nicht
+    definiert, also gehört die Stelle ins Schema. Es zählt die Hochzahl, die nach dem Kürzen im Zähler bleibt (meist kein VZW).
+  - **Das ganze Schema als Antwort** (vier Tabellen zum Auswählen) statt einzelner Fragen „Vorzeichen rechts?“ und „VZW?“: Diese
+    hätten nur zwei Antworten. Jede falsche Tabelle kommt aus einem typischen Fehler und ist als Ganzes falsch (Test).
+  - **„Stellen im Vorzeichenschema“ als eigene Frage**, außer Lücken und Nullstellen waren in derselben Aufgabe schon gefragt.
+  - **Nummern zu Lücken und Nullstellen bleiben gleich:** Kombinationen mit dem Vorzeichen kommen nur über Nummern zum Vorzeichen
+    (dort mit Lücken, Nullstellen oder beiden, beide doppelt so oft). Mit allen drei Fragen angekreuzt fragt so etwa jede dritte
+    Aufgabe nach dem Vorzeichen.
+  - **Faktoren in Zeilen nur in der Erklärung**, die Antworten zeigen nur die Zeile von $f$: Vier große Tabellen untereinander wären
+    am Handy zu lang. „VZW“ und „kein VZW“ stehen unter „Bisher“ und beim Ergebnis, klein und zweizeilig, damit die Tabelle passt.
+  - **Mindestens ein Pol und zwei bis vier Stellen** je Aufgabe mit Vorzeichen (Plan: „mit Nullstellen und Polen“; mehr Stellen
+    machen die Tabelle am Handy zu breit).
 - 19.11.2026: M10 Schritt 2a-3 (Bewegungen: Freier Fall und senkrechter Wurf, Spur B). Entscheidungen:
   - **Schreibweise:** Höhe als $z$ (Folien und Formelsammlung), Achse nach oben, $a = -g$ mit $g = 9{,}81\,\mathrm{m/s^2}$; $h$ für die Fallhöhe,
     $t_s$ und $h_s$ für den Gipfel, $t_F$ für die Flugzeit bis zurück zur Abwurfstelle, Index A für den Aufprall. Grundlagen rechnen mit

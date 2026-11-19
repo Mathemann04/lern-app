@@ -8,12 +8,12 @@ paths:
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“),
-Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“.
+Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“ und „Vorzeichenschema: so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
-  `unt-funktionen` (`gebrochen`, ohne Nummern) und `unt-fragen` (`luecken` Code 86, `nullstellen` Code 87; 85 frei gelassen),
-  `CURVE_PLAYABLE_COMBOS` (Stufe 1, 2 einzeln, ab 3 auch beide). Im Klausur-Überblick Aufgabe 1 mit `practice` hierher (`ready: false`
+  `unt-funktionen` (`gebrochen`, ohne Nummern) und `unt-fragen` (`luecken` Code 86, `nullstellen` Code 87, `vorzeichen` Code 88; 85
+  frei gelassen), `CURVE_PLAYABLE_COMBOS` (Stufe 1, 2 einzeln, ab 3 alle Mengen). Im Klausur-Überblick Aufgabe 1 mit `practice` hierher (`ready: false`
   bis zur Klausuraufgabe in 6b).
 - `curve/rationalFn.ts`: `Side` = Zahl `c` · Linearfaktoren `Lin` (ganze Nullstelle, Hochzahl) · höchstens ein `quad` ($x^2 + q$, $q > 0$);
   `RationalFn` = Zähler und Nenner; `analyze` (Lücken `Gap` hebbar oder Pol mit Ordnung nach dem Kürzen, `numMult`/`denMult` vor dem
@@ -30,14 +30,25 @@ Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“.
   `nullstellen`. `factorChain` (Zahl ausklammern, $x^r$ ausklammern, Nullstelle raten mit Polynomdivision, binomisch/Vieta/$x^2 + q$)
   für Erklärung, Tipp und Fehler; `factoredLike` lässt schon dastehende Faktoren vorn. Falsche Antworten nur aus typischen Fehlern
   (`factorWrongs`, `domainStep`, `cancelStep` mit `sameFn` über Kreuz, `gapStep`, `valueStep`, `zerosStep`), höchstens drei, verschiedene
-  Fehler zuerst (`choiceStep`). `curvePlan(main, level, s)` (eigener Zufall, ab Stufe 3 `BOTH_SHARE` beide Fragen), `buildCurveTask(ref,
-  questions?)`. Form `Stufe:Fragen:Stile:Muster der Lücken und Nullstellen:formOfLatex`.
+  Fehler zuerst (`choiceStep`). `curvePlan(main, level, s)` (eigener Zufall, ab Stufe 3 `BOTH_SHARE` mehrere: `luecken`/`nullstellen`
+  immer beide wie seit 6a-1, `vorzeichen` mit `WITH_SIGNS`), `buildCurveTask(ref, questions?)`. Fragen immer in der Reihenfolge von
+  `CURVE_QUESTIONS` (Schlüssel wie `luecken+vorzeichen`). Form `Stufe:Fragen:Stile:Muster der Lücken und Nullstellen (mit Vorzeichen
+  dazu R+/R−):formOfLatex`.
+- Vorzeichen (6a-2): `curve/signScheme.ts` (`SignPoint` mit `mark` N/P/H, `order`, `change`; `signPoints`, `rightSign` = Vorzeichen von
+  `num.c · den.c`, `schemeOf(points, right)` von rechts nach links, `sameScheme`, `pointsText`/`pointsLatex`, `schemeLatex(s, vzw)`
+  als `array` mit Zeile `f(x)`, mit `vzw` die Zeile VZW/kein VZW als `smallmatrix`, `factorTableLatex` (gekürzte Form, negative Zahl als
+  Zeile, Linearfaktoren, $x^2 + q$), `leadTerm` (Quotient der Leitterme, gekürzt, Vorzeichen rechts und links)). In `curveTasks.ts`:
+  `pointsStep` (`stellen`, nur ohne `luecken`+`nullstellen`), `schemeStep` (`vorzeichen`), falsche Antworten `pointWrongs` und
+  `schemeWrongs` (dieselbe Liste der Stellen bzw. dasselbe Schema nur mit einem Fehler, `squaresSplit` für $x^2 + q$). `acceptable`:
+  mit Vorzeichen mindestens ein Pol und 2 bis `MAX_SIGN_POINTS` (4) Stellen. Die Erklärung des Schemas hat zwei Absätze (Text, dann
+  die Tabelle); der Test liest die Tabelle aus dem zweiten.
 - `curve/curveEngine.ts` (an `ui/courseEngines.ts`): `nextCurveSeed` (erst eine angekreuzte Frage, dann Nummern, deren Fragen alle
   angekreuzt sind), `hasCurveFreeTask` immer nein (frei = geführt), `curveExampleLatex`.
-- Fehler `CURVE_ERROR_RULES` (28, Vorsilbe `unt-`, Feld `card`) in `curve/curveErrorRules.ts`, Katalog `untersuchen` in
-  `errorCatalog.ts`; sieben Karten in `explain/curveCards.ts` (Beispiele `{ unt: { questions, level, seed } }`, `isCurveExample`, in
+- Fehler `CURVE_ERROR_RULES` (31, Vorsilbe `unt-`, Feld `card`; seit 6a-2 `unt-sign-…`) in `curve/curveErrorRules.ts`, Katalog
+  `untersuchen` in `errorCatalog.ts`; acht Karten in `explain/curveCards.ts` (seit 6a-2 `unt-vorzeichen`) (Beispiele `{ unt: { questions, level, seed } }`, `isCurveExample`, in
   `CardBody.tsx` als `TaskLines`). Jeder Fehler steht auf genau der Karte aus seinem Feld `card`.
 - Tests `curve/curveTasks.test.ts`: je Stufe und Fragen 200 Aufgaben gegen die angezeigte Funktion (Parser, Kommazahlen): Lücken,
   Ordnung aus dem Wachstum (Schritte 10⁻² und 10⁻³; kleinere verlieren Stellen bei ausmultiplizierten dritten Potenzen), Wert an der
-  Lücke mit Richardson, Zerlegungen und gekürzte Formen, jede falsche Antwort mit anderem Wert; Formeln setzbar; Abwechslung; Fehler und
-  Karten; Ziehen. Browser-Test `e2e/curve.spec.ts`.
+  Lücke mit Richardson, Zerlegungen und gekürzte Formen, jede falsche Antwort mit anderem Wert; Stellen und Vorzeichen je Stück
+  (`numericPoints`, `parseScheme`, `piecesOf`), Faktoren-Tabelle, Leitterm; Formeln setzbar; Abwechslung; Fehler und Karten;
+  Katalogbeispiele; Ziehen. Browser-Test `e2e/curve.spec.ts`.

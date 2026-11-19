@@ -6,6 +6,7 @@ import { type Rational, rat, ratDiv, ratEq, ratNeg } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
+import { type SignPoint, type SignScheme, factorTableLatex, leadTerm, pointLabel, pointsLatex, pointsText, rightSign, sameScheme, schemeLatex, schemeOf, signLatex, signPoints } from './signScheme.ts'
 import {
   type Analysis,
   type Gap,
@@ -41,14 +42,15 @@ import {
 
 // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, docs/PLAN-M13.md): gebrochen-rationale Funktionen mit den Fragen
 // „Definitionsbereich und Lücken“ (Baustein luecken: Definitionsbereich, Art jeder Lücke, hebbar oder Pol mit Ordnung, Wert an
-// einer hebbaren Lücke) und „Nullstellen mit Ordnung“ (Baustein nullstellen). Vorher werden Zähler und Nenner zerlegt und der
+// einer hebbaren Lücke), „Nullstellen mit Ordnung“ (Baustein nullstellen) und seit Schritt 6a-2 „Vorzeichen“ (Baustein
+// vorzeichen: Stellen mit N1, P2, H, dann das Vorzeichenschema, signScheme.ts). Vorher werden Zähler und Nenner zerlegt und der
 // Bruch gekürzt, wie im Skript: Definitionsbereich aus der ungekürzten Form, Ordnungen nach dem Kürzen. Die Stufe sagt nur,
 // wie verschachtelt die Funktion dasteht (zerlegt, quadratisch ausmultipliziert, mit x ausklammern, Nullstelle raten, (a − x),
-// gemeinsame Faktoren). Ab Stufe 3 fragt eine Aufgabe beide Fragen, wenn beide angekreuzt sind (curvePlan).
+// gemeinsame Faktoren). Ab Stufe 3 fragt etwa jede zweite Aufgabe mehrere Fragen, wenn sie angekreuzt sind (curvePlan).
 // Falsche Antworten kommen aus den typischen Fehlern (curveErrorRules.ts) an genau dieser Stelle.
 
-export type CurveQuestion = 'luecken' | 'nullstellen'
-export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen']
+export type CurveQuestion = 'luecken' | 'nullstellen' | 'vorzeichen'
+export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen']
 
 export type CurveTask = GuidedTaskBase & {
   readonly form: string
@@ -61,11 +63,16 @@ export type CurveTask = GuidedTaskBase & {
 }
 
 // Welche Fragen eine Nummer stellt, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen): ab Stufe 3 mit
-// BOTH_SHARE beide
+// BOTH_SHARE mehrere. Nummern zu Lücken und Nullstellen fragen dann beide wie seit Schritt 6a-1 (so bleiben ihre Aufgaben gleich),
+// Nummern zum Vorzeichen fragen dazu Lücken, Nullstellen oder beide (beide doppelt so oft)
 const BOTH_SHARE = 0.5
+const WITH_SIGNS: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['luecken', 'nullstellen'], ['luecken', 'nullstellen']]
 export function curvePlan(main: CurveQuestion, level: Level, s: number): readonly CurveQuestion[] {
   const rng = createRng(`untersuchen-plan:${main}:${level}:${s}`)
-  return level >= 3 && rng.chance(BOTH_SHARE) ? CURVE_QUESTIONS : [main]
+  if (level < 3 || !rng.chance(BOTH_SHARE)) return [main]
+  if (main !== 'vorzeichen') return ['luecken', 'nullstellen']
+  const others = rng.pick(WITH_SIGNS)
+  return CURVE_QUESTIONS.filter((q) => q === 'vorzeichen' || others.includes(q))
 }
 
 // ---------------------------------------------------------------- Funktionen bauen
@@ -657,18 +664,129 @@ function zerosStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
   })
 }
 
+// ---------------------------------------------------------------- Vorzeichen
+
+const isqrt = (q: number) => (Number.isInteger(Math.sqrt(q)) ? Math.sqrt(q) : null)
+const replacePoint = (pts: readonly SignPoint[], at: number, p: SignPoint) => pts.map((v) => (v.at === at ? p : v))
+const mark = (at: number, m: SignPoint['mark'], order: number): SignPoint => ({ at, mark: m, order, change: order % 2 === 1 })
+// x² + q als (x − √q)(x + √q) zerlegt: zwei Stellen mehr, oben Nullstellen, unten Pole (nur, wo noch keine Stelle liegt)
+function squaresSplit(spec: Spec, pts: readonly SignPoint[]): SignPoint[] | null {
+  for (const [side, m] of [[spec.fn.num, 'N'], [spec.fn.den, 'P']] as const) {
+    const q = side.quad ? isqrt(side.quad) : null
+    if (q !== null && !pts.some((p) => Math.abs(p.at) === q)) return [...pts, mark(-q, m, 1), mark(q, m, 1)].sort((a, b) => a.at - b.at)
+  }
+  return null
+}
+
+// falsche Listen der Stellen: je Fehler die Stellen, die herauskämen
+function pointWrongs(spec: Spec, an: Analysis, pts: readonly SignPoint[]): { readonly points: readonly SignPoint[]; readonly rule: string }[] {
+  const out: { points: readonly SignPoint[]; rule: string }[] = []
+  const add = (points: readonly SignPoint[], rule: string) => out.push({ points: [...points].sort((a, b) => a.at - b.at), rule })
+  add(pts.filter((p) => p.mark !== 'P'), 'unt-sign-pole-forgotten')
+  add(pts.map((p) => ({ ...p, at: -p.at })), 'unt-root-sign')
+  if (pts.some((p) => p.mark !== 'H' && p.order >= 2)) add(pts.map((p) => (p.mark === 'H' ? p : mark(p.at, p.mark, 1))), 'unt-order-exponent')
+  add(pts.map((p) => (p.mark === 'P' ? mark(p.at, 'N', p.order) : p)), 'unt-den-as-zero')
+  for (const g of an.gaps) {
+    if (g.kind === 'hebbar') {
+      add(replacePoint(pts, g.at, mark(g.at, 'P', g.denMult)), 'unt-removable-as-pole')
+      add(replacePoint(pts, g.at, mark(g.at, 'N', Math.max(1, g.numMult - g.denMult))), 'unt-gap-as-zero')
+    } else if (g.numMult > 0) add(replacePoint(pts, g.at, mark(g.at, 'P', g.denMult)), 'unt-order-before-cancel')
+  }
+  const squares = squaresSplit(spec, pts)
+  if (squares) add(squares, 'unt-sum-of-squares')
+  if (hiddenRoots(spec.numW).includes(0) && pts.some((p) => p.at === 0 && p.mark === 'N')) add(pts.filter((p) => p.at !== 0), 'unt-x-lost')
+  if (hiddenRoots(spec.denW).includes(0) && pts.some((p) => p.at === 0 && p.mark === 'P')) add(pts.filter((p) => p.at !== 0), 'unt-x-lost')
+  const correct = pointsText(pts)
+  return out.filter((w) => pointsText(w.points) !== correct)
+}
+
+const gapText = (g: Gap) => (g.kind === 'hebbar' ? `$x = ${g.at}$ hebbare Lücke (H)` : `$x = ${g.at}$ Pol ${g.order}. Ordnung (P${g.order})`)
+const listText = (parts: readonly string[]) => (parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}`)
+
+function pointsStep(rng: Rng, spec: Spec, an: Analysis, pts: readonly SignPoint[]): GuidedStep {
+  const correct = pointsText(pts)
+  const zeros = an.zeros.length === 0 ? 'Der Zähler hat keine Nullstelle in $D_f$.' : `Aus dem gekürzten Zähler, nur aus $D_f$: ${listText(an.zeros.map((z) => `$x = ${z.at}$ Nullstelle ${z.order}. Ordnung (N${z.order})`))}.`
+  return choiceStep(rng, {
+    id: 'stellen',
+    title: 'Stellen im Vorzeichenschema',
+    question: 'Welche Stellen gehören ins Vorzeichenschema? (N: Nullstelle, P: Pol, H: hebbare Lücke; die Zahl ist die Ordnung.)',
+    correct,
+    wrongs: pointWrongs(spec, an, pts).map((w) => ({ content: pointsText(w.points), rule: w.rule })),
+    hint: 'Ins Vorzeichenschema gehören die Nullstellen des Nenners (Pole und hebbare Lücken) und die Nullstellen des Zählers aus $D_f$. Kürze zuerst: Die Ordnung ist die Hochzahl, die danach übrig bleibt.',
+    explanation: {
+      detailed: `Aus dem Nenner: ${listText(an.gaps.map(gapText))}. ${zeros} Der Größe nach: ${correct}.`,
+      short: correct,
+    },
+    established: [pointsLatex(pts)],
+    cards: [CURVE_CARD.vorzeichen, CURVE_CARD.ordnung],
+  })
+}
+
+// falsche Vorzeichenschemata: je Fehler das ganze Schema, das herauskäme
+function schemeWrongs(spec: Spec, an: Analysis, pts: readonly SignPoint[], correct: SignScheme): { readonly scheme: SignScheme; readonly rule: string }[] {
+  const right = correct.signs.at(-1)!
+  const out: { scheme: SignScheme; rule: string }[] = []
+  const add = (points: readonly SignPoint[], rule: string, start = right) => out.push({ scheme: schemeOf(points, start), rule })
+  add(pts, 'unt-sign-lead', right === 1 ? -1 : 1)
+  if (pts.some((p) => p.mark !== 'H' && !p.change)) add(pts.map((p) => (p.mark === 'H' ? p : { ...p, change: true })), 'unt-sign-even-change')
+  add(pts.filter((p) => p.mark !== 'P'), 'unt-sign-pole-forgotten')
+  for (const g of an.gaps) {
+    if (g.kind === 'hebbar') add(replacePoint(pts, g.at, mark(g.at, 'P', g.denMult)), 'unt-removable-as-pole')
+    else if (g.numMult > 0) add(replacePoint(pts, g.at, mark(g.at, 'P', g.denMult)), 'unt-order-before-cancel')
+  }
+  const squares = squaresSplit(spec, pts)
+  if (squares) add(squares, 'unt-sum-of-squares')
+  return out.filter((w) => !sameScheme(w.scheme, correct))
+}
+
+const factorAt = (a: number) => (a === 0 ? 'x' : `(${linLatex(a)})`)
+function walkText(p: SignPoint, sign: 1 | -1): string {
+  const where =
+    p.mark !== 'H'
+      ? pointLabel(p)
+      : p.order === 0
+        ? 'H, der Faktor kürzt sich ganz weg'
+        : `H, im gekürzten Zähler bleibt $${factorAt(p.at)}${p.order > 1 ? `^{${p.order}}` : ''}$`
+  return `bei $x = ${p.at}$ (${where}): ${p.change ? 'VZW' : 'kein VZW'}, $${signLatex(sign)}$`
+}
+
+function schemeStep(rng: Rng, spec: Spec, an: Analysis, pts: readonly SignPoint[]): GuidedStep {
+  const scheme = schemeOf(pts, rightSign(spec.fn))
+  const lead = leadTerm(spec.fn)
+  const approx = lead.reduced === lead.quotient ? lead.quotient : `${lead.quotient} = ${lead.reduced}`
+  const walk = pts.map((p, k) => walkText(p, scheme.signs[k])).reverse()
+  const sign = (s: 1 | -1) => (s === 1 ? 'positiv' : 'negativ')
+  const latex = schemeLatex(scheme)
+  return choiceStep(rng, {
+    id: 'vorzeichen',
+    title: 'Vorzeichenschema',
+    question: 'Welches Vorzeichenschema hat $f$?',
+    correct: math(latex),
+    wrongs: schemeWrongs(spec, an, pts, scheme).map((w) => ({ content: math(schemeLatex(w.scheme)), rule: w.rule })),
+    hint: 'Beginne ganz rechts mit dem Vorzeichen des Leitterms (höchste Potenz oben durch höchste Potenz unten, mit den Zahlen davor). Nach links wechselt das Vorzeichen nur an Stellen ungerader Ordnung.',
+    explanation: {
+      detailed: `Ganz rechts, für große $x$, zählen nur die höchsten Potenzen: $f(x) \\approx ${approx}$, ${sign(lead.right)}, also $${signLatex(lead.right)}$. Nach links wechselt das Vorzeichen nur an Stellen ungerader Ordnung: ${walk.join('; ')}. Kontrolle links: Für $x \\to -\\infty$ ist $${lead.reduced}$ ${sign(lead.left)}, wie im Schema. Mit den Faktoren in Zeilen:\n$${factorTableLatex(spec.fn, scheme, an)}$`,
+      short: math(latex),
+    },
+    established: [schemeLatex(scheme, true)],
+    cards: [CURVE_CARD.vorzeichen],
+  })
+}
+
 // ---------------------------------------------------------------- Aufgabe
 
 const MAX_LATEX = 72
 const MAX_COEF = 60
+const MAX_SIGN_POINTS = 4
 
 function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): GuidedStep[] {
   const gaps = questions.includes('luecken')
   const zeros = questions.includes('nullstellen')
+  const signs = questions.includes('vorzeichen')
   const steps: GuidedStep[] = []
   if (needsFactoring(spec.denW)) steps.push(factorStep(rng, 'den', spec.fn.den, spec.denW))
   if (gaps) steps.push(domainStep(rng, spec, an))
-  if (needsFactoring(spec.numW) && (zeros || an.common.length > 0)) steps.push(factorStep(rng, 'num', spec.fn.num, spec.numW))
+  if (needsFactoring(spec.numW) && (zeros || signs || an.common.length > 0)) steps.push(factorStep(rng, 'num', spec.fn.num, spec.numW))
   if (gaps) {
     if (an.common.length > 0 && level >= 2) {
       const step = cancelStep(rng, spec, an)
@@ -683,6 +801,12 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
     })
   }
   if (zeros) steps.push(zerosStep(rng, spec, an))
+  if (signs) {
+    // Stellen mit Art und Ordnung, wenn sie nicht schon aus Lücken und Nullstellen feststehen; dann das Schema
+    const pts = signPoints(spec.fn, an)
+    if (!(gaps && zeros)) steps.push(pointsStep(rng, spec, an, pts))
+    steps.push(schemeStep(rng, spec, an, pts))
+  }
   return steps
 }
 
@@ -690,6 +814,10 @@ const INSTRUCTION: Readonly<Record<string, string>> = {
   luecken: 'Bestimme den Definitionsbereich und die Art jeder Definitionslücke.',
   nullstellen: 'Bestimme die Nullstellen von $f$ mit ihrer Ordnung.',
   'luecken+nullstellen': 'Bestimme Definitionsbereich, Definitionslücken und Nullstellen von $f$.',
+  vorzeichen: 'Stelle das Vorzeichenschema von $f$ auf.',
+  'luecken+vorzeichen': 'Bestimme Definitionsbereich und Definitionslücken von $f$ und stelle das Vorzeichenschema auf.',
+  'nullstellen+vorzeichen': 'Bestimme die Nullstellen von $f$ mit ihrer Ordnung und stelle das Vorzeichenschema auf.',
+  'luecken+nullstellen+vorzeichen': 'Bestimme Definitionsbereich, Definitionslücken und Nullstellen von $f$ und stelle das Vorzeichenschema auf.',
 }
 
 function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): string[] {
@@ -702,6 +830,7 @@ function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion
     }
   }
   if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros))
+  if (questions.includes('vorzeichen')) lines.push(schemeLatex(schemeOf(signPoints(spec.fn, an), rightSign(spec.fn)), true))
   return lines
 }
 
@@ -709,6 +838,11 @@ function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[
   const { fn } = spec
   if (questions.includes('luecken') && (an.gaps.length === 0 || an.gaps.length > 3)) return false
   if (questions.includes('nullstellen') && rootsOf(fn.num).length === 0) return false
+  // Vorzeichen: mindestens ein Pol und zwei bis vier Stellen
+  if (questions.includes('vorzeichen')) {
+    const pts = signPoints(fn, an)
+    if (!pts.some((p) => p.mark === 'P') || pts.length < 2 || pts.length > MAX_SIGN_POINTS) return false
+  }
   // nach dem Kürzen nicht konstant
   if (sideDeg(an.reduced.num) === 0 && sideDeg(an.reduced.den) === 0) return false
   for (const s of [fn.num, fn.den]) if (sidePoly(s).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
@@ -728,7 +862,11 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
   if (steps.length === 0 || steps.some((s) => s.choices.length < 3)) return null
   const fLatex = fracLatex(spec.numW, spec.denW)
   const key = questions.join('+')
-  const pattern = [...an.gaps.map((g) => (g.kind === 'hebbar' ? `H${g.numMult - g.denMult}` : `P${g.order}${g.numMult > 0 ? 'k' : ''}`)), ...an.zeros.map((z) => `N${z.order}`)].join(',')
+  const pattern = [
+    ...an.gaps.map((g) => (g.kind === 'hebbar' ? `H${g.numMult - g.denMult}` : `P${g.order}${g.numMult > 0 ? 'k' : ''}`)),
+    ...an.zeros.map((z) => `N${z.order}`),
+    ...(questions.includes('vorzeichen') ? [rightSign(spec.fn) > 0 ? 'R+' : 'R-'] : []),
+  ].join(',')
   return {
     instruction: INSTRUCTION[key],
     steps,
@@ -736,8 +874,8 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     functionLatex: `f(x) = ${fLatex}`,
     resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level).join(' \\\\ ')}\\end{gathered}`,
     ruleHint: {
-      short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken und Nullstellen.',
-      detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors.',
+      short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken, Nullstellen und Vorzeichen.',
+      detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors. Fürs Vorzeichenschema alle Stellen der Größe nach eintragen, rechts mit dem Vorzeichen des Leitterms beginnen und nur an Stellen ungerader Ordnung wechseln.',
     },
     fn: spec.fn,
     numWriting: spec.numW,
@@ -750,7 +888,7 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
 
 export function buildCurveTask(ref: TaskRef, questions?: readonly CurveQuestion[]): CurveTask {
   const own = seedBlock(ref.seed)
-  const main: CurveQuestion = own?.block === 'nullstellen' ? 'nullstellen' : 'luecken'
+  const main: CurveQuestion = CURVE_QUESTIONS.find((q) => q === own?.block) ?? 'luecken'
   const s = own?.s ?? ref.seed
   const qs = questions ?? curvePlan(main, ref.level, s)
   const rng = createRng(`untersuchen:${qs.join('+')}:${ref.level}:${s}`)
