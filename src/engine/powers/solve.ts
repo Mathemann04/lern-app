@@ -74,7 +74,9 @@ export type PStep = {
   readonly wholeAnswer?: boolean
 }
 
-export type PowerSolution = { readonly steps: readonly PStep[]; readonly result: PNode }
+// combineStart: der Term vor dem Zusammenfassen je Basis (Klammern aufgelöst, Zahlen als Potenzen derselben Primzahl); daraus
+// rechnet das Bild „Faktoren zählen“ (factorFigure.ts) seine Kästchen
+export type PowerSolution = { readonly steps: readonly PStep[]; readonly result: PNode; readonly combineStart: PNode }
 
 // --- Hilfen ---
 
@@ -764,6 +766,6 @@ export function solvePower(root: PNode): PowerSolution {
       whole: result,
     })
   }
-  return { steps, result }
+  return { steps, result, combineStart: cur }
 }
 

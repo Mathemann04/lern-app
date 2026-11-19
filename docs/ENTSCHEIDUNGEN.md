@@ -2376,3 +2376,17 @@ Neue Entscheidungen unten anfügen.
   - **Falsche Antworten wie geschrieben:** „Zahlen unter der Wurzel mitaddiert“ zeigt den Radikanden ungezogen ($19\sqrt{12}$, nicht
     $38\sqrt{3}$); beim teilweisen Ziehen gelten die Fehler aus 5c-2b-1 Summand für Summand. „Minus vor der Klammer nur beim ersten
     Summanden“ zählt zu „Ein Minus beim Ausmultiplizieren verloren“.
+- 19.11.2026: M13 Schritt 5c-2c (Bild „Faktoren zählen“, Spur A). Entscheidungen:
+  - **Bild vom Zusammenfassen:** Grundlage ist der Term nach dem Auflösen der Klammern und dem Umschreiben der Zahlen
+    (`PowerSolution.combineStart`), weil die Kästchen die Hochzahlen je Basis zählen; das Auflösen der Klammern zeigt das Bild nicht.
+  - **Negative Hochzahl:** Ihre Kästchen stehen auf der anderen Seite des Bruchstrichs, der Name der Potenz orange. So gilt immer: oben
+    minus unten ist die Hochzahl, und was unten übrig bleibt, ist die negative Hochzahl (wie im Plan).
+  - **Grenzen:** je Reihe höchstens 12 Kästchen (Summen als Basis 6), höchstens drei Tafeln; nur Basen, bei denen etwas geschieht. Zu große
+    Basen fallen mit einem Satz weg; Zahlen ohne Potenz derselben Basis fehlen. Ohne passende Basis kein Bild (etwa jede zehnte Aufgabe
+    ohne $n$, vor allem große Hochzahlen in Stufe 1).
+  - **Drei typische Fehler statt einem:** „Hochzahlen malgenommen“ (Plan) passt nur in etwa jeder zwanzigsten Aufgabe, weil zwei Potenzen
+    mit Hochzahl ab 2 auf derselben Seite stehen müssen. Darum, wenn er nicht passt, „Hochzahlen geteilt“ (zu wenige Kästchen) oder „das
+    Minus übersehen“ (Kästchen auf der falschen Seite); beide gibt es schon als falsche Antworten im Schritt „Zusammenfassen“. Damit hat
+    etwa jedes vierte Bild einen Fehler. Ein Fehler mit Hochzahl 1 ($t \cdot t = t$, $\frac{c^{4}}{c} = c^{4}$) wird nicht gezeigt.
+  - **Lernkarte „Potenzen mit gleicher Basis“:** zuerst ein neues Beispiel ($\frac{2^{2} \cdot 2^{6}}{2^{5}}$), dessen Bild „Hochzahlen
+    malgenommen“ zeigt; die bisherigen Beispiele bleiben dahinter.

@@ -367,7 +367,8 @@ Pull Request.
          (19.11.2026), Einzelheiten unten unter „Summen mit Wurzeln: so gebaut“.
      - **5c-2c:** Bild „Faktoren zählen“: Potenzen als Reihe ihrer Faktoren ($a^{3} \cdot a^{2}$ = fünf Kästchen $a$); beim Teilen kürzen
        sich Kästchen oben und unten paarweise weg, was unten übrig bleibt, ist die negative Hochzahl; „Typischen Fehler zeigen“:
-       Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten.
+       Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten. **Fertig** (19.11.2026),
+       Einzelheiten unten unter „Bild Faktoren zählen: so gebaut“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
@@ -1130,6 +1131,37 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   „dieselben Buchstaben davor“); „Malgenommen statt addiert“ und „Ein Minus übersehen“ gelten in den Texten jetzt auch für Zahlen,
   „Ein Minus beim Ausmultiplizieren verloren“ erklärt das Minus vor der Klammer; Beispiele auf Karten, im Katalog und in Fehlertexten
   mit Zahlen, die in keiner Aufgabe vorkommen ($\sqrt{13}$, $\sqrt{98}$, $\sqrt{36 + 64}$), damit sie nie die Lösung einer Aufgabe verraten.
+
+## Bild Faktoren zählen: so gebaut (Schritt 5c-2c)
+
+- **Grundlage** (`powers/factorFigure.ts`, Oberfläche `ui/draw/FactorCount.tsx`): der Term vor dem Zusammenfassen
+  (`PowerSolution.combineStart`: Klammern aufgelöst, Zahlen als Potenzen derselben Primzahl). Das Bild zeigt also das Zusammenfassen je
+  Basis, nicht das Auflösen der Klammern. Je Basis eine Tafel „Faktoren $a$“: oben die Kästchen des Zählers, unten die des Nenners, über
+  bzw. unter jeder Reihe mit Klammer die Potenzen, aus denen sie stammen. Eine Potenz mit negativer Hochzahl legt ihre Kästchen auf die
+  andere Seite des Bruchstrichs, ihr Name steht orange da ($a^{-2} = \frac{1}{a^{2}}$). Steht oben nichts, steht dort $1$. Die Kästchen
+  stehen in Spalten, damit oben und unten Paare bilden; Summen als Basis stehen ohne Klammer im Kästchen (das Kästchen ist die Klammer).
+- **Kürzen:** Der Knopf „Kürzen“ streicht Paar für Paar von links durch (0,38 s je Paar, Tafel für Tafel), was übrig bleibt, wird violett.
+  Unter jeder Tafel vorher „Oben 8, unten 5.“, danach „Oben 8, unten 5: Oben bleiben drei, $2^{8 - 5} = 2^{3}$.“ (unten übrig:
+  $a^{2 - 5} = a^{-3} = \frac{1}{a^{3}}$; alles weg: $a^{0} = 1$; nur oben bzw. nur unten: „Oben 5 Faktoren $b$: $b^{5}$.“). Ohne Paare
+  gibt es keinen Knopf, bei „Bewegung reduzieren“ springt das Bild ans Ende.
+- **Welche Basen:** nur die, bei denen etwas geschieht (mehrere Potenzen oder eine negative Hochzahl), höchstens drei Tafeln, je Reihe
+  höchstens 12 Kästchen (Summen 6). Zu große Basen fallen weg mit dem Satz „Die Potenzen von $t$ haben zu viele Faktoren für das Bild.“;
+  Zahlen ohne Potenz derselben Basis (wie $9$ in $9s^{-4}$) fehlen, $a^{0}$ steht als Satz unter der Tafel. Bleibt keine Basis, gibt es
+  kein Bild. Anteil der Aufgaben ohne $n$ mit Bild (je 1000 Nummern): Stufe 1 83 %, Stufe 2 fast alle, Stufe 3 91 %, Stufe 5 93 %
+  (Stufe 4 hat immer $n$).
+- **Typischer Fehler** (Knopf „Typischen Fehler zeigen“, unter der passenden Tafel: falsche Gleichung rot, eine Reihe Kästchen, zu viele
+  rot, fehlende rot gestrichelt, Text): zuerst wie geplant „Hochzahlen malgenommen“ (zwei Potenzen ab Hochzahl 2 auf derselben Seite,
+  $2^{2} \cdot 2^{6} = 2^{12}$ statt acht Kästchen). Weil das nur in etwa jeder zwanzigsten Aufgabe passt, sonst „Hochzahlen geteilt“
+  ($\frac{y^{8}}{y^{2}} = y^{4}$, nach dem Kürzen bleiben aber sechs) oder „das Minus übersehen“ ($s^{-4} \cdot s^{5} = s^{9}$: die Kästchen von
+  $s^{-4}$ auf der falschen Seite). So hat etwa jedes vierte Bild einen Fehler. Die Lernkarte „Potenzen mit gleicher Basis“ zeigt zuerst
+  $\frac{2^{2} \cdot 2^{6}}{2^{5}}$ mit „Hochzahlen malgenommen“.
+- **Wo:** beim Ergebnis (`task.resultFactors`), im freien Modus nach „Richtig!“ und am Ende des Lösungswegs, auf den Lernkarten unter dem
+  Rechenweg; nie bei Aufgaben mit $n$.
+- **Tests** `powers/factorFigure.test.ts` (je Stufe 300 Aufgaben): Anteil mit Bild, nie mit $n$; exakter Wert gleich, wenn jede Basis durch
+  ihre Tafel ersetzt wird; Hochzahl der Tafel wie im Ergebnis; Zählungen, orange genau bei negativer Hochzahl, Grenzen; Sätze mit den
+  Zahlen und der Hochzahl, alle Formeln setzbar; falsche Gleichung des Fehlers an zwei Stellen falsch, ihre linke Seite gleich Basis hoch
+  der richtigen Zahl, alle drei Fehler kommen vor; Beispiele der Lernkarten. Browser-Tests in `e2e/powers.spec.ts` (geführt kürzen und
+  Fehler zeigen, frei nach „Richtig!“, Lernkarte mit „Bewegung reduzieren“).
 
 ## Bekannte Risiken
 
