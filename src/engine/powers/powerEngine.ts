@@ -5,6 +5,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { type PowerStepKind, powerErrorRule } from './errorRules.ts'
+import { factorFigure } from './factorFigure.ts'
 import { checkPowerAnswer } from './free.ts'
 import type { PStep } from './solve.ts'
 import { type PowerFamily, type PowerTask, buildPowerTaskFrom } from './tasks.ts'
@@ -141,6 +142,8 @@ export function planPowerTask(ref: TaskRef, focus?: string, family?: PowerFamily
   const s = seedBlock(ref.seed)?.s ?? ref.seed
   const steps = task.solution.steps.map((step, i) => guidedStep(step, i, createRng(`potenzgesetze-geführt:${ref.level}:${s}:${i}`), focus))
   const resultLatex = nodeLatex(task.solution.result)
+  // Bild „Faktoren zählen“ nur ohne n (Kästchen lassen sich nur für feste Hochzahlen zählen)
+  const factors = task.withN ? null : factorFigure(task.solution)
   return {
     ref,
     instruction: powerInstruction(task),
@@ -152,6 +155,7 @@ export function planPowerTask(ref: TaskRef, focus?: string, family?: PowerFamily
     ruleHint: ruleHintOf(task),
     result: nodeExpr(task.solution.result),
     resultLatex: `${task.latex} = ${resultLatex}`,
+    ...(factors ? { resultFactors: factors } : {}),
     cards: [...new Set(steps.flatMap((st) => st.cards))],
   }
 }

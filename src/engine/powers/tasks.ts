@@ -192,7 +192,7 @@ function sameExponentTask(rng: Rng): { root: PNode; solution: PowerSolution } {
     whole,
   }
   const later = solvePower(whole)
-  return { root, solution: { steps: [first, ...later.steps], result: later.result } }
+  return { root, solution: { steps: [first, ...later.steps], result: later.result, combineStart: later.combineStart } }
 }
 
 function signTask(rng: Rng): PNode {

@@ -264,3 +264,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   blau), Lernkarten-Ordner ebenso. „Terme umformen“ hat Bausteine (`ActivityScreen.tsx` statt `CourseScreen.tsx`), Stufen mit Kurznamen
   Zahlen, Produkte, Summen, Zerlegen, Profi. `PartPicker.tsx` zeigt die Gruppen in der Reihenfolge ihrer Bausteine. Browser-Test
   `e2e/fraction-blocks.spec.ts`.
+- Seit M13 Schritt 5c-2c das Bild „Faktoren zählen“ `ui/draw/FactorCount.tsx` (reines HTML: je Tafel ein CSS-Raster mit gleich breiten Spalten,
+  `minmax(2em, 1fr)` in `w-max` und `FitWidth`, damit oben und unten Paare stehen; Kästchen `--vec-a`, übrig nach dem Kürzen `--vec-r`,
+  negative Hochzahl `--vec-b`, Fehler `--vec-bad`). `task.resultFactors` beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, Lernkarten der
+  Potenzgesetze unter dem Rechenweg. `data-testid="factor-count"` mit `data-state` start/run/done, `data-panel`, `data-box` top/bottom mit
+  `data-cancelled`, Fehler `data-testid="factor-mistake"` mit `data-rule`, Kästchen `data-box` extra/missing. Browser-Tests in `e2e/powers.spec.ts`.

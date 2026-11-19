@@ -35,3 +35,8 @@ Plan: docs/PLAN-M13.md, „Potenzgesetze: so gebaut“; Entscheidungen in docs/E
   (Beispiele `{ pot: { level, family, seed } }`, `isPowerExample`, in `CardBody.tsx` als `TaskLines`), Karte je Schritt `POWER_STEP_CARDS`.
 - Tests `powers/powers.test.ts`, Browser-Test `e2e/powers.spec.ts`. Nach Änderungen an den Baukästen die Abwechslung prüfen (Stufe 1 und 4
   liegen nahe an 3 %).
+- Bild „Faktoren zählen“ (Schritt 5c-2c): `powers/factorFigure.ts` (`factorFigure(solution)`, aus `PowerSolution.combineStart`, dem Term vor dem
+  Zusammenfassen): je Basis eine Tafel `FactorPanel` (Gruppen `top`/`bottom`, negative Hochzahl `moved` auf der anderen Seite, `pairs`,
+  `exponent`, Sätze), Grenzen `MAX_BOXES` 12 bzw. `MAX_SUM_BOXES` 6, höchstens 3 Tafeln, zu große Basen in `dropped`; `mistake` in dieser
+  Reihenfolge `pot-mal-statt-plus`, `pot-geteilt-statt-minus`, `pot-minus-uebersehen` (Hochzahlen `right`/`wrong`, negativ = unten). Nur ohne
+  n, `planPowerTask` setzt `resultFactors`. Tests `powers/factorFigure.test.ts`, Oberfläche `ui/draw/FactorCount.tsx`.
