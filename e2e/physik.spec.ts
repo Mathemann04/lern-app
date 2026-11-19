@@ -8,7 +8,8 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 // „Einheiten und Messwerte“ mit den Bausteinen „Einheiten umrechnen“, „Vorsätze und Zehnerpotenzen“, „Einheiten prüfen“ und
 // „Temperatur“ in drei benannten Stufen, Aufgaben geführt mit den Bildern „Einheiten kürzen“ und „drei Skalen“, Lernkarten
 // mit Beispiel. Schritt 1a-3: frei rechnen (Zahl über den Ziffernblock, Einheit fest oder zum Antippen) und gezielt üben.
-// Schritt 1b-1: Baustein „Signifikante Stellen“ mit dem Bild „Zahlenstrahl“ nach der Antwort
+// Schritt 1b-1: Baustein „Signifikante Stellen“ mit dem Bild „Zahlenstrahl“ nach der Antwort. Schritt 1b-2a: Baustein
+// „Messreihen“ mit dem Bild „Messreihe“ (Mittelwert und Band erst nach der Antwort), auch frei
 
 // erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
 function seedOf(kind: string, level: Level): string {
@@ -231,6 +232,53 @@ test('Signifikante Stellen: Zahlenstrahl erst nach der Antwort, Aufgaben aller S
   expect(errors).toEqual([])
 })
 
+// Schritt 1b-2a: Baustein „Messreihen“ mit dem Bild „Messreihe“
+test('Messreihen: Mittelwert und Band erst nach der Antwort, Aufgaben aller Stufen lassen sich lösen', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('mittelwert', 1)}`)
+  const chart = page.getByTestId('series-chart')
+  await expect(chart).toHaveAttribute('data-mean', 'hidden')
+  await expectCleanPage(page, 'Mittelwert')
+  await answerCorrectly(page)
+  await expect(chart).toHaveAttribute('data-mean', 'shown')
+  // Standardabweichung: die Abweichungen als Striche zur Linie, im nächsten Schritt das Band erst nach der Antwort
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('standardabweichung', 2)}`)
+  await expect(page.getByTestId('series-chart')).toHaveAttribute('data-deviations', 'shown')
+  await answerCorrectly(page)
+  await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  await expect(page.getByTestId('series-chart')).toHaveAttribute('data-band', 'hidden')
+  await answerCorrectly(page)
+  await expect(page.getByTestId('series-chart')).toHaveAttribute('data-band', 'shown')
+  await expectCleanPage(page, 'Standardabweichung')
+  for (const [kind, level] of [
+    ['mittelwert', 2],
+    ['standardabweichung', 1],
+    ['standardabweichung', 3],
+    ['messergebnis', 1],
+    ['messergebnis', 2],
+    ['auswertung', 3],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `${kind} ${level}`)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `${kind} ${level} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Standardabweichung“ zeigt die Messreihe mit Band', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-standardabweichung')
+  await expect(page.getByRole('heading', { name: 'Standardabweichung', exact: true }).first()).toBeVisible()
+  const chart = page.getByTestId('series-chart').first()
+  await expect(chart).toBeVisible()
+  await expect(chart).toHaveAttribute('data-band', 'shown')
+  await expectCleanPage(page, 'Karte Standardabweichung')
+  expect(errors).toEqual([])
+})
+
 test('Lernkarte „Ergebnis sinnvoll runden“ zeigt den Zahlenstrahl', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/karten/phys-einheiten/phys-runden')
@@ -270,10 +318,10 @@ function refOf(kind: string, level: Level) {
   return { level, seed }
 }
 
-// Zahl als Tastenfolge, gerundet auf drei gültige Ziffern: „4,32 · 10⁴“ → 4 , 3 2 ·10ⁿ 4
-function keysOf(value: Rational): string[] {
+// Zahl als Tastenfolge, gerundet auf drei (oder significant) gültige Ziffern: „4,32 · 10⁴“ → 4 , 3 2 ·10ⁿ 4
+function keysOf(value: Rational, significant = 3): string[] {
   const sup: Record<string, string> = { '⁻': '-', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' }
-  const [mantissa, power] = formatText(value).split(' · 10')
+  const [mantissa, power] = formatText(value, { significant }).split(' · 10')
   const keys: string[] = []
   for (const c of mantissa) keys.push(c === ',' ? 'Komma' : c === '-' ? 'Minus' : c)
   if (power) {
@@ -285,9 +333,9 @@ function keysOf(value: Rational): string[] {
 
 const pad = (page: Page) => page.getByRole('group', { name: 'Zahl eingeben' })
 
-async function typeNumber(page: Page, value: Rational) {
+async function typeNumber(page: Page, value: Rational, significant = 3) {
   for (let i = 0; i < 16; i++) await pad(page).getByRole('button', { name: 'Löschen' }).click()
-  for (const key of keysOf(value)) await pad(page).getByRole('button', { name: key, exact: true }).click()
+  for (const key of keysOf(value, significant)) await pad(page).getByRole('button', { name: key, exact: true }).click()
 }
 
 const check = (page: Page) => pad(page).getByRole('button', { name: 'Prüfen' }).click()
@@ -323,6 +371,24 @@ test('Frei rechnen mit fester Einheit: typischer Fehler, „fast“, richtig, da
   await expect(page.getByRole('region', { name: 'Lösungsweg' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Nächste Aufgabe' })).toHaveAttribute('href', /#\/frei\/phys-einheiten\/1/)
   await expectCleanPage(page, 'frei Umrechnen gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Frei: Mittelwert einer Messreihe eintippen, typischer Fehler wird genannt', async ({ page }) => {
+  const errors = collectErrors(page)
+  const ref = refOf('mittelwert', 1)
+  const answer = engine.prepareFree(ref).quantity!.answer
+  await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
+  await expect(pad(page)).toBeVisible()
+  await expectCleanPage(page, 'frei Mittelwert')
+  // mit allen Ziffern: Beim Mittelwert ist die Toleranz ein Fünftel der letzten Stelle der Messwerte
+  await typeNumber(page, answer.wrongs[0].value, 8)
+  await check(page)
+  await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Typischer Fehler:/)).toBeVisible()
+  await typeNumber(page, answer.value, 8)
+  await check(page)
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
 
