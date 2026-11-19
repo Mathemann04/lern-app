@@ -416,10 +416,41 @@ describe('Skalare und Vektoren: Weg und Verschiebung', () => {
           expect(shown.endsWith(`nach ${dir}`), where).toBe(true)
         }
         for (const c of weg.choices.filter((x) => !x.correct)) expect(Math.abs(lengthOf(c.content) - total), where).toBeGreaterThan(0.05 * total)
+        // falsche Wege: Betrag der Verschiebung, Rückwege (gegen eine frühere Teilstrecke) weggelassen oder abgezogen
+        const dirs = legs.map((l) => Object.entries(DIR).find(([, d]) => Math.abs(d[0] * l.v[0] + d[1] * l.v[1] - l.length) < 1e-9)![0])
+        const opposite: Readonly<Record<string, string>> = { Osten: 'Westen', Westen: 'Osten', Norden: 'Süden', Süden: 'Norden' }
+        // Rückweg: gegen die erste Teilstrecke auf derselben Achse
+        const forward = legs.filter((_, i) => dirs.find((d) => d === dirs[i] || d === opposite[dirs[i]]) === dirs[i]).reduce((a, l) => a + l.length, 0)
+        for (const c of weg.choices.filter((x) => !x.correct)) {
+          const options: Readonly<Record<string, number>> = { 'phys-weg-als-verschiebung': len(end), 'phys-weg-rueckweg-vergessen': forward, 'phys-weg-rueckweg-abgezogen': Math.abs(end[0]) + Math.abs(end[1]) }
+          expect(nearly(lengthOf(c.content), options[c.errorRuleId!]), `${where} ${c.errorRuleId}`).toBe(true)
+        }
+        // falsche Verschiebungen: Weg, Komponenten addiert, Wurzel vergessen, Richtung oder Länge der letzten Teilstrecke
+        const last = legs.at(-1)!
+        for (const c of shift.choices.filter((x) => !x.correct)) {
+          const x = lengthOf(c.content)
+          const to = /nach (\S+)$/.exec(c.content)?.[1]
+          const options: Readonly<Record<string, number>> = {
+            'phys-vek-betraege-addiert': total,
+            'phys-vek-komponenten-addiert': Math.abs(end[0]) + Math.abs(end[1]),
+            'phys-vek-wurzel-vergessen': end[0] ** 2 + end[1] ** 2,
+            'phys-vek-richtung-letzte': len(end),
+            'phys-vek-nur-letzte': last.length,
+          }
+          expect(nearly(x, options[c.errorRuleId!]), `${where} ${c.errorRuleId}: ${c.content}`).toBe(true)
+          // auf einer Linie steht die Richtung dabei
+          if (calc.form.includes(':linie:') && (c.errorRuleId === 'phys-vek-richtung-letzte' || c.errorRuleId === 'phys-vek-nur-letzte')) expect(to, where).toBe(dirs.at(-1))
+        }
         // die Verschiebung ist nie länger als der Weg
         expect(len(end)).toBeLessThanOrEqual(total + 1e-9)
       }
     expect(arcs).toBeGreaterThan(40)
+  })
+
+  it('keine Antwort steht in einem Schritt doppelt da (auch nicht mit verschiedenen Fehlern)', () => {
+    for (const level of LEVELS)
+      for (const calc of partCalcs(level, 900))
+        for (const step of calc.task.steps) expect(new Set(step.choices.map((c) => c.content)).size, `${calc.form} ${step.id}`).toBe(step.choices.length)
   })
 
   it('Aufbau: Grundlagen hin und zurück auf einer Linie, Vertiefung dazu um Ecken, Klausurniveau auf der Kreisbahn; mal wieder am Start', () => {

@@ -1554,7 +1554,15 @@ const VEKTOR_WAEHLEN = single({
   wrong: [
     { id: 'f1', text: 'Die Energie, die ein voll geladener Akku gespeichert hat.', misconception: 'phys-mis-energie-vektor' },
     { id: 'f2', text: 'Die Temperatur draußen an einem kalten Wintermorgen.', misconception: 'phys-mis-temperatur-vektor' },
-    { id: 'f3', text: 'Die Masse einer Kiste.', misconception: 'phys-mis-masse-vektor' },
+    {
+      id: 'f3',
+      text: 'Die Masse einer Kiste.',
+      misconception: 'phys-mis-masse-vektor',
+      why: {
+        detailed: 'Eine Kiste hat dieselbe Masse auf der Erde, auf dem Mond und in der Schwerelosigkeit, ganz gleich, wie man sie dreht oder hält: Zur Masse gehört keine Richtung.',
+        short: 'Zur Masse gehört keine Richtung.',
+      },
+    },
     { id: 'f4', text: 'Die Zeit, die ein Läufer für eine Runde braucht.', misconception: 'phys-mis-zeit-vektor' },
   ],
   hint: 'Ein Vektor braucht neben Zahl und Einheit eine Richtung. Bei welcher Größe ändert sich etwas, wenn sich nur die Richtung ändert?',
@@ -1667,7 +1675,15 @@ const HIN_UND_ZURUECK = single({
   prompt: T`Eine Schwimmerin schwimmt in einem $50\,\mathrm{m}$ langen Becken eine Bahn hin und wieder zurück zum Startblock. Was gilt für Weg und Verschiebung?`,
   correct: { id: 'r', text: T`Der Weg ist $100\,\mathrm{m}$ lang, die Verschiebung ist der Nullvektor.` },
   wrong: [
-    { id: 'f1', text: T`Weg und Verschiebung sind beide $100\,\mathrm{m}$ lang.`, misconception: 'phys-mis-weg-gleich-verschiebung' },
+    {
+      id: 'f1',
+      text: T`Weg und Verschiebung sind beide $100\,\mathrm{m}$ lang.`,
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: {
+        detailed: 'Weg und Verschiebung messen Verschiedenes. Überlege für jede einzeln: Was zählt der Weg, und wovon hängt die Verschiebung ab?',
+        short: 'Weg und Verschiebung messen Verschiedenes.',
+      },
+    },
     {
       id: 'f2',
       text: T`Der Weg ist 0, die Verschiebung ist $100\,\mathrm{m}$ lang.`,
@@ -1686,7 +1702,15 @@ const HIN_UND_ZURUECK = single({
         short: 'Weg und Verschiebung einzeln prüfen.',
       },
     },
-    { id: 'f4', text: T`Die Verschiebung ist $50\,\mathrm{m}$ lang, so lang wie die letzte Bahn.`, misconception: 'phys-mis-verschiebung-letzte' },
+    {
+      id: 'f4',
+      text: T`Die Verschiebung ist $50\,\mathrm{m}$ lang, so lang wie die letzte Bahn.`,
+      misconception: 'phys-mis-verschiebung-letzte',
+      why: {
+        detailed: 'Die Verschiebung hängt nicht an der letzten Bahn, sondern nur daran, wo Start und Ende liegen.',
+        short: 'Es zählt, wo Start und Ende liegen.',
+      },
+    },
   ],
   hint: 'Der Weg zählt jede Bahn. Die Verschiebung zeigt vom Start zum Ende.',
   explanation: {
@@ -1788,8 +1812,24 @@ const ENTFERNUNG_MOEGLICH = single({
   prompt: T`Jemand geht $3{,}0\,\mathrm{km}$ geradeaus, dreht sich und geht noch $5{,}0\,\mathrm{km}$ geradeaus. Die Richtungen sind unbekannt. Wie weit kann er danach vom Start entfernt sein?`,
   correct: { id: 'r', text: T`Jede Entfernung von $2{,}0\,\mathrm{km}$ bis $8{,}0\,\mathrm{km}$, je nach den Richtungen.` },
   wrong: [
-    { id: 'f1', text: T`Immer genau $8{,}0\,\mathrm{km}$, weil sich die Strecken addieren.`, misconception: 'phys-mis-betrag-summe' },
-    { id: 'f2', text: T`Immer genau $5{,}83\,\mathrm{km}$, nach dem Satz des Pythagoras.`, misconception: 'phys-mis-immer-pythagoras' },
+    {
+      id: 'f1',
+      text: T`Immer genau $8{,}0\,\mathrm{km}$, weil sich die Strecken addieren.`,
+      misconception: 'phys-mis-betrag-summe',
+      why: {
+        detailed: 'So weit wäre er nur in einem besonderen Fall. Die Richtungen sind unbekannt: Probiere aus, was bei anderen Richtungen herauskommt.',
+        short: 'Probiere andere Richtungen aus.',
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Immer genau $5{,}83\,\mathrm{km}$, nach dem Satz des Pythagoras.`,
+      misconception: 'phys-mis-immer-pythagoras',
+      why: {
+        detailed: 'Der Satz des Pythagoras gilt nur, wenn die beiden Strecken senkrecht aufeinander stehen. Die Richtungen sind aber unbekannt.',
+        short: 'Pythagoras nur beim rechten Winkel.',
+      },
+    },
     {
       id: 'f3',
       text: T`Jede Entfernung von $0$ bis $8{,}0\,\mathrm{km}$, je nach den Richtungen.`,
@@ -1799,7 +1839,15 @@ const ENTFERNUNG_MOEGLICH = single({
         short: 'Die Strecken sind verschieden lang.',
       },
     },
-    { id: 'f4', text: T`Immer genau $2{,}0\,\mathrm{km}$, die längere minus die kürzere Strecke.`, misconception: 'phys-mis-betrag-differenz' },
+    {
+      id: 'f4',
+      text: T`Immer genau $2{,}0\,\mathrm{km}$, die längere minus die kürzere Strecke.`,
+      misconception: 'phys-mis-betrag-differenz',
+      why: {
+        detailed: 'Auch das wäre nur ein besonderer Fall. Die Richtungen sind unbekannt: Probiere aus, was bei anderen Richtungen herauskommt.',
+        short: 'Probiere andere Richtungen aus.',
+      },
+    },
   ],
   hint: 'Probiere die Grenzfälle: Was passiert, wenn beide Strecken in dieselbe Richtung zeigen, und was, wenn sie genau gegeneinander zeigen?',
   explanation: {
@@ -1819,10 +1867,26 @@ const ENTFERNUNG_FALSCH = single({
   prompt: T`Ein Flugzeug fliegt $300\,\mathrm{km}$ nach Norden und dann $400\,\mathrm{km}$ nach Osten. Ein Fahrgast sagt: „Wir sind jetzt $700\,\mathrm{km}$ vom Start entfernt.“ Was stimmt?`,
   correct: { id: 'r', text: T`Er hat die Strecken addiert; die Entfernung ist der Betrag der Summe, hier $500\,\mathrm{km}$.` },
   wrong: [
-    { id: 'f1', text: 'Er hat recht, weil sich die Entfernungen addieren.', misconception: 'phys-mis-betrag-summe' },
+    {
+      id: 'f1',
+      text: 'Er hat recht, weil sich die Entfernungen addieren.',
+      misconception: 'phys-mis-betrag-summe',
+      why: {
+        detailed: 'Die beiden Strecken zeigen in verschiedene Richtungen. Zeichne sie als Pfeile hintereinander und überlege, wie lang die gerade Verbindung vom Start zum Ende ist.',
+        short: 'Zeichne die Pfeile hintereinander.',
+      },
+    },
     { id: 'f2', text: T`Richtig wären $400\,\mathrm{km} - 300\,\mathrm{km} = 100\,\mathrm{km}$.`, misconception: 'phys-mis-betrag-differenz' },
     { id: 'f3', text: 'Das hängt davon ab, ob das Flugzeug zuerst nach Norden oder zuerst nach Osten fliegt.', misconception: 'phys-mis-reihenfolge' },
-    { id: 'f4', text: 'Er hat recht, denn die Verschiebung ist immer so lang wie der Weg.', misconception: 'phys-mis-weg-gleich-verschiebung' },
+    {
+      id: 'f4',
+      text: 'Er hat recht, denn die Verschiebung ist immer so lang wie der Weg.',
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: {
+        detailed: 'Gleich lang sind Weg und Verschiebung nur, wenn es geradeaus in eine Richtung geht. Hier ändert das Flugzeug seine Richtung.',
+        short: 'Das Flugzeug ändert seine Richtung.',
+      },
+    },
   ],
   hint: 'Zeichne die beiden Strecken als Pfeile hintereinander. Wie lang ist der Pfeil vom Start zum Ende?',
   explanation: {

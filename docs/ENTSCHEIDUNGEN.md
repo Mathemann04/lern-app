@@ -2510,3 +2510,14 @@ Neue Entscheidungen unten anfügen.
     einer Stufe ohne ihn nie eine Aufgabe); Fehler des Rückwegs oder der fehlenden Teilstrecke wählen gleich diese Variante.
   - **Abwechslung:** Der Test der Kennzahlen in `einheiten.test.ts` misst jetzt auch diesen Baustein (65 Formen unter 200, keine über
     5 %); er besteht in allen drei Stufen.
+  - **Pfeilkette vor der ersten Antwort:** Sie zeigt nur die gegebenen Teilstrecken auf dem Gitter, so wie man sie selbst skizzieren
+    würde (Vorgehen der Vorlesung: erst ein Bild). In den Grundlagen lassen sich die Komponenten daran ablesen; das ist gewollt, denn
+    geübt wird gerade, welche Himmelsrichtung welches Vorzeichen gibt. Die Gesamtverschiebung, ihre Komponenten und der Winkel
+    erscheinen erst nach der Antwort.
+  - **Nach der unabhängigen Prüfung:** „Warum ist das falsch?“ verrät nichts mehr (Durchmesser bei einer ganzen Runde, $\pi r$ bei der
+    halben Runde, „ein Viertel davon“, „ergänzen sich zu $90^\circ$“, „zeigt dorthin“); die Fragen 1161, 1163, 1164, 1263 und 1264 haben
+    eigene Erklärungen an den Antworten, wo die allgemeine Erklärung des Denkfehlers die Lösung verraten hätte. Auf einer Linie
+    erscheinen gleiche Antworten mit verschiedenen Fehlern nur einmal (vorher zweimal, wenn die letzte Teilstrecke so lang war wie die
+    Verschiebung). „Rückweg“ heißt bei Linie und Ecken gleich: gegen die erste Teilstrecke auf derselben Achse. Die Frage zum Rückweg
+    heißt „Mit welcher Verschiebung kommt … zurück?“ (vorher „bringt der Hund“). Der Test prüft jetzt auch bei Linie und Ecken jede
+    falsche Antwort gegen den Wert ihres Fehlers und in allen Aufgaben, dass keine Antwort doppelt dasteht.

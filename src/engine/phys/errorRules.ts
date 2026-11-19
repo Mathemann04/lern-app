@@ -1113,7 +1113,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Winkel gegen die falsche Achse',
     wrongFormula: T`\tan\alpha = \frac{|s_x|}{|s_y|}`,
     why: {
-      detailed: T`$\tan\alpha = \frac{|s_y|}{|s_x|}$ gibt den Winkel gegen die Ost-West-Linie. Mit dem Kehrwert erhältst du den Winkel gegen die Nord-Süd-Linie; beide ergänzen sich zu $90^\circ$. Zeichne ein, von welcher Linie aus du misst.`,
+      detailed: T`$\tan\alpha = \frac{|s_y|}{|s_x|}$ gibt den Winkel gegen die Ost-West-Linie. Mit dem Kehrwert erhältst du den Winkel gegen die Nord-Süd-Linie, also von der anderen Linie aus gemessen. Zeichne ein, von welcher Linie aus du misst, und welche Komponente dem Winkel gegenüberliegt.`,
       short: T`Gegen die Ost-West-Linie: $\tan\alpha = \frac{|s_y|}{|s_x|}$.`,
     },
   },
@@ -1203,7 +1203,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Richtung der letzten Teilstrecke genommen',
     wrongFormula: T`12{,}0\,\mathrm{km} \text{ nach Osten}, 5{,}0\,\mathrm{km} \text{ nach Westen}\colon\ \vec s \text{ nach Westen}`,
     why: {
-      detailed: 'Die Verschiebung zeigt vom Start zum Ende, nicht in die Richtung, in die man zuletzt gegangen ist. Liegt das Ende noch auf der Seite des ersten Wegs, zeigt sie dorthin.',
+      detailed: 'Die Verschiebung zeigt vom Start zum Ende, nicht in die Richtung, in die man zuletzt gegangen ist. Addiere die Teilstrecken mit Vorzeichen und lies die Richtung am Vorzeichen der Summe ab.',
       short: 'Richtung: vom Start zum Ende.',
     },
   },
@@ -1223,7 +1223,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Umfang als $\pi r$ statt $2\pi r$`,
     wrongFormula: T`U = \pi r`,
     why: {
-      detailed: T`Der Umfang eines Kreises ist $2\pi r$ oder $\pi d$. Mit $\pi r$ fehlt die Hälfte: Das ist nur der halbe Umfang. Der Weg auf einem Stück der Bahn ist der passende Anteil von $2\pi r$.`,
+      detailed: T`Der Umfang eines Kreises ist $2\pi r$ oder $\pi d$; mit $\pi r$ fehlt der Faktor 2. Der Weg auf einem Stück der Bahn ist der passende Anteil des ganzen Umfangs.`,
       short: T`Umfang: $2\pi r$.`,
     },
   },
@@ -1233,7 +1233,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Ganzer Umfang statt des Bogens',
     wrongFormula: T`\text{Viertelrunde}\colon\ \text{Weg} = 2\pi r`,
     why: {
-      detailed: T`$2\pi r$ ist der Weg für eine ganze Runde. Für ein Stück der Runde zählt nur der passende Anteil, etwa ein Viertel davon bei einer Viertelrunde. Mit dem Winkel im Bogenmaß: $\text{Weg} = \varphi \cdot r$.`,
+      detailed: T`$2\pi r$ ist der Weg für eine ganze Runde. Für ein Stück der Runde zählt nur sein Anteil am Umfang. Mit dem Winkel im Bogenmaß: $\text{Weg} = \varphi \cdot r$.`,
       short: 'Nur den Anteil der Runde nehmen.',
     },
   },
@@ -1263,8 +1263,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Durchmesser als Verschiebung genommen',
     wrongFormula: T`|\vec s| = 2r`,
     why: {
-      detailed: T`Den Durchmesser $2r$ erreicht die Verschiebung nur, wenn der Körper genau gegenüber vom Start steht, also nach einer halben Runde. Sonst ist die Sehne kürzer; nach ganzen Runden ist sie der Nullvektor.`,
-      short: 'Den Durchmesser gibt es nur nach einer halben Runde.',
+      detailed: T`Den Durchmesser $2r$ erreicht die Verschiebung nur, wenn der Körper genau gegenüber vom Start steht. Prüfe im Bild, wo das Ende liegt, und rechne die Sehne zu genau diesem Winkel aus.`,
+      short: 'Der Durchmesser gilt nur genau gegenüber vom Start.',
     },
   },
 ]

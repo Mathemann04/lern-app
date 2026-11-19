@@ -463,7 +463,7 @@ function backStep(plan: Plan, rng: Rng, focus: string | undefined, spec: ChainSp
   return {
     id: 'rueckweg',
     title: 'Rückweg',
-    question: T`Welche Verschiebung $\vec r$ bringt ${plan.trip.the} vom Ende auf direktem Weg zurück zum Start?`,
+    question: T`Mit welcher Verschiebung $\vec r$ kommt ${plan.trip.the} vom Ende auf direktem Weg zurück zum Start?`,
     choices,
     hint: T`Erst die Gesamtverschiebung $\vec s$ vom Start zum Ende. Der Rückweg zeigt genau entgegengesetzt.`,
     explanation: {
@@ -828,9 +828,10 @@ function lineTask(level: Level, rng: Rng, ref: TaskRef, focus: string | undefine
   const right = said(Math.abs(net), closed ? null : dirOf(net))
   const last = legs.at(-1)!
   const wrong: WrongValue[] = [
-    { rule: 'phys-vek-betraege-addiert', key: 'weg', content: said(total, closed ? main : dirOf(net)) },
-    ...(!closed && last.to !== dirOf(net) ? [{ rule: 'phys-vek-richtung-letzte', key: 'letzte-richtung', content: said(Math.abs(net), last.to) }] : []),
-    { rule: 'phys-vek-nur-letzte', key: 'nur-letzte', content: said(last.len, last.to) },
+    { rule: 'phys-vek-betraege-addiert', key: said(total, closed ? main : dirOf(net)), content: said(total, closed ? main : dirOf(net)) },
+    ...(!closed && last.to !== dirOf(net) ? [{ rule: 'phys-vek-richtung-letzte', key: said(Math.abs(net), last.to), content: said(Math.abs(net), last.to) }] : []),
+    // gleich lang wie die Verschiebung und in Richtung der letzten Teilstrecke: derselbe Text, die erste Regel zählt
+    { rule: 'phys-vek-nur-letzte', key: said(last.len, last.to), content: said(last.len, last.to) },
   ].filter((w) => w.content !== right)
   const choices = physChoices(rng, { key: right, content: right }, wrong, focus)
   if (choices.length < 3) return null
@@ -886,8 +887,8 @@ function cornerTask(level: Level, rng: Rng, ref: TaskRef, focus: string | undefi
   } else shaped = axisLegs(rng, trip, rng.pick([3, 4]), true)
   if (!shaped) return null
   const sdirs = shaped.map((l) => (l.heading.kind === 'axis' ? l.heading.to : 'O'))
-  // Rückweg: eine Teilstrecke gegen eine frühere
-  const isBack = sdirs.map((d, i) => sdirs.slice(0, i).includes(OPPOSITE[d]))
+  // Rückweg: eine Teilstrecke gegen die erste Teilstrecke auf derselben Achse (wie auf einer Linie)
+  const isBack = sdirs.map((d) => sdirs.find((x) => x === d || x === OPPOSITE[d]) === OPPOSITE[d])
   if (!isBack.some(Boolean)) return null
   const vs = shaped.map(legVec)
   const end = sum(vs)
