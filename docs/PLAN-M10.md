@@ -1,8 +1,8 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung), **2a-2 fertig** (19.11.2026, beschleunigen und bremsen); als
-Nächstes 2a-3.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung), **2a-2 fertig** (19.11.2026, beschleunigen und bremsen), **2a-3 fertig** (19.11.2026, Fall und senkrechter Wurf); als
+Nächstes 2b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -383,10 +383,24 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        in der Anzeige, schräger $v$-$t$-Geraden und Parabel im $x$-$t$-Diagramm; beim Anhalteweg zwei Abschnitte. 10 Wissensfragen, 18
        Rechenfehler (dazu sechs aus 2a-1 und „Einheiten und Messwerte“), 13 Denkfehler, drei Lernkarten. Die Zeit bis zu einem Ort mit
        quadratischer Gleichung (zweite Lösung nach dem Stillstand) kommt mit 2a-3, zusammen mit dem Wurf von einer Höhe.
-     - **2a-3:** Baustein „Freier Fall und senkrechter Wurf“: Achse nach oben, $a = -g$, Fallzeit und Aufprallgeschwindigkeit, Gipfel,
-       Steig- und Flugzeit, auf Klausurniveau Wurf von einer Höhe mit quadratischer Gleichung und der sinnvollen Lösung; Bild senkrecht.
-       Dazu in „Beschleunigen und Bremsen“ auf Klausurniveau die Zeit bis zu einem Ort ($s = v_0\,t + \frac{1}{2}\,a\,t^2$ nach $t$, beim
-       Bremsen liegt die zweite Lösung nach dem Stillstand, beim Anfahren vor dem Start).
+     - **2a-3 (fertig, 19.11.2026):** Baustein „Freier Fall und senkrechter Wurf“ (Id `fall`) mit einer Rechenart aus 17 Situationen
+       (Stein in den Brunnen, Apfel, Schraube vom Gerüst, Tropfen von der Dachrinne, Stahlkugel vom Turm, Ball, Pfeil, Jonglierball,
+       Münze, Leuchtkugel, Tropfen einer Fontäne, Schlüsselbund vom Balkon, Stein von der Klippe, Sandsack aus dem Ballon, Hammer vom
+       Flachdach, Tennisball beim Aufschlag, Murmel aus dem Fenster). Grundlagen: freier Fall aus der Ruhe (Fallhöhe, Fallzeit,
+       Aufprallgeschwindigkeit als Betrag) und Wurf nach oben (Steigzeit, Gipfelhöhe, Flugzeit, Abwurfgeschwindigkeit), Formel schon
+       aufgelöst wählen, einsetzen; elf Arten. Vertiefung: Achse $z$ nach oben mit $a = -g$; Schritte „Achse und Werte“ bzw. „Höchster
+       Punkt“ ($v = 0$, $a$ bleibt $-g$), Grundformel wählen, allgemein umstellen (mit der Wurzel, deren Vorzeichen zur Richtung passt),
+       einsetzen und prüfen; neun Arten: Aufprallgeschwindigkeit mit Vorzeichen, Fallzeit, Fallhöhe aus der Aufprallgeschwindigkeit
+       (auch $\mathrm{km/h}$), Steigzeit, Steighöhe, nötige Abwurfgeschwindigkeit, Flugzeit, Geschwindigkeit in einer Höhe hinauf oder
+       zurück; Pfeil und Leuchtkugel in $\mathrm{km/h}$, manchmal eine Masse als ablenkende Angabe. Klausurniveau: Wurf von einer Höhe nach
+       oben oder unten (Nullpunkt am Boden, $z_0 = h$): Ansatz mit Zahlen, quadratische Gleichung mit der Lösungsformel lösen, sinnvolle
+       Lösung (die negative liegt vor dem Abwurf); gefragt Aufprallzeit, Aufprallgeschwindigkeit (mit Probe $-\sqrt{v_0^2 + 2\,g\,z_0}$),
+       Zeit bis zu einer Höhe oder höchster Punkt über dem Boden; dazu Wurf nach oben mit zwei positiven Lösungen (hinauf oder zurück). In
+       „Beschleunigen und Bremsen“ auf Klausurniveau die Zeit bis zu einem Ort ($s = v_0\,t + \frac{1}{2}\,a\,t^2$ nach $t$; beim Bremsen
+       liegt die zweite Lösung nach dem Stillstand, beim Beschleunigen vor dem Start). Alles auch frei. Bild „Bewegung abspielen“
+       senkrecht: Achse $z$ mit Pfeil nach oben, Boden, Turm bzw. Brücke bei einer Abwurfhöhe, Marken (Abwurf, Gipfel, gesuchte Höhe),
+       Pfeil für $v$ nach oben oder unten, Pfeil für $a$ immer nach unten, $z$-$t$-Parabel und fallende $v$-$t$-Gerade. 12 Wissensfragen
+       (11 zum Fall, eine zum Bremsen), 10 Rechenfehler (dazu 15 aus 2a-1 und 2a-2), 12 Denkfehler, drei Lernkarten.
    - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
 3. **Kräfte**
    - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
@@ -666,6 +680,29 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Bremszeit wächst mit dem Quadrat; Bremsweg nur nach der Geschwindigkeit; aus dem Stand doppelte Zeit, doppelter Weg;
   $\bar v = \frac{v_0 + v}{2}$ bei jeder Bewegung; „aus dem Stand“ als $a = 0$; ganzer Anhalteweg mit dem Quadrat; Reaktionsweg unabhängig
   von der Geschwindigkeit; $\mathrm{km/h}$ pro Sekunde als $\mathrm{m/s^2}$.
+
+  Seit Schritt 2a-3 (Katalogbeispiele in `phys/fall.test.ts`; dort werden die Angaben aus dem Aufgabentext gelesen, Ergebnis und jeder
+  Fehlerwert des letzten Schritts mit eigenen Formeln nachgerechnet und jede Formel zum Auswählen mit dem Formel-Leser ausgewertet):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-fall-plus-g` | Achse nach oben, aber mit $a = +g$ gerechnet | Ball mit $12\,\mathrm{m/s}$ nach oben, nach $0{,}5\,\mathrm{s}$: $v = 16{,}9$ statt $7{,}10\,\mathrm{m/s}$ |
+  | `phys-fall-gipfel-a-null` | Im höchsten Punkt $a = 0$ statt $v = 0$ | Gipfel: $a = 0$ |
+  | `phys-fall-steig-flug` | Steigzeit und Flugzeit verwechselt | $v_0 = 14\,\mathrm{m/s}$: $t_F = 1{,}43$ statt $2{,}85\,\mathrm{s}$ |
+  | `phys-fall-vorzeichen` | Vorzeichen der Geschwindigkeit nicht nach der Richtung gesetzt (Achse nach oben) | aus $20\,\mathrm{m}$ Höhe: $v = +19{,}8$ statt $-19{,}8\,\mathrm{m/s}$ |
+  | `phys-fall-abwurfhoehe-vergessen` | Abwurfhöhe vergessen | von $20\,\mathrm{m}$ mit $6\,\mathrm{m/s}$ nach oben: höchster Punkt $1{,}83$ statt $21{,}8\,\mathrm{m}$ |
+  | `phys-quad-negative-zeit` | Negative Lösung der quadratischen Gleichung genommen | von $25\,\mathrm{m}$ mit $8\,\mathrm{m/s}$ nach oben: $t = -1{,}58$ statt $3{,}22\,\mathrm{s}$ |
+  | `phys-quad-nenner` | In der Lösungsformel nur durch $a$ statt durch $2\,a$ geteilt | dasselbe: $6{,}43$ statt $3{,}22\,\mathrm{s}$ |
+  | `phys-quad-minus-b` | Minus vor $b$ in der Lösungsformel vergessen | dasselbe: $1{,}58$ statt $3{,}22\,\mathrm{s}$ |
+  | `phys-quad-andere-loesung` | Die andere Lösung genommen (hinauf statt zurück oder umgekehrt) | $12\,\mathrm{m/s}$ nach oben, zurück in $5\,\mathrm{m}$ Höhe: $0{,}533$ statt $1{,}91\,\mathrm{s}$ |
+  | `phys-bew-zweite-loesung` | Lösung nach dem Stillstand genommen | $20\,\mathrm{m/s}$, $|a| = 5\,\mathrm{m/s^2}$, $30\,\mathrm{m}$: $6$ statt $2\,\mathrm{s}$ |
+
+  Dazu aus 2a-1 und 2a-2 `phys-bew-wurzel-vergessen`, `-halb-vergessen`, `-quadrat-vergessen`, `-kehrwert`, `-mal-statt-geteilt`,
+  `-formel-verwechselt`, `-formel-unbekannte`, `-formel-gleichfoermig` (auch $t = \frac{z}{v_0}$ beim Wurf), `-stand-a-null` („aus der
+  Ruhe“ als $a = 0$), `-start-ende-vertauscht`, `-umstellen-vorzeichen`, `-wurzel-einzeln`, `-ohne-v0`, `-nicht-umgerechnet`, `-kmh-mal`.
+  Denkfehler der Wissensfragen seit 2a-3: schwere Körper fallen schneller; im Gipfel $a = 0$; nach dem Abwurf eine Kraft in
+  Wurfrichtung; $g$ als Geschwindigkeit oder Strecke; nach unten positiv auf einer Achse nach oben; geworfener Körper stärker
+  beschleunigt; Steigen und Fallen verschieden lang; Aufprallgeschwindigkeit wächst wie die Höhe; negative Zeit als Betrag; von zwei
+  positiven Lösungen eine falsch; nach unten geworfen schneller unten; Formeln des Bremsens auch nach dem Stillstand.
 
   Dazu aus „Einheiten und Messwerte“ `phys-zeit-dezimal` ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$, Pausen, Uhrzeiten) und
   `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$). Denkfehler der Wissensfragen seit 2a-1: gleichförmig mit gleichmäßig

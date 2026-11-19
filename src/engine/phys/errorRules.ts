@@ -1566,7 +1566,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Beim Bremsen mit $a > 0$ gerechnet`,
     wrongFormula: T`\text{Bremsen in Achsrichtung: } a = +6{,}5\,\mathrm{\tfrac{m}{s^2}}`,
     why: {
-      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen käme beim Bremsen eine negative Zeit oder ein negativer Bremsweg heraus.`,
+      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen wird der Körper in der Rechnung schneller statt langsamer: Zeiten und Wege stimmen nicht mehr, oft kommen sie sogar negativ heraus.`,
       short: 'Wohin zeigt die Änderung der Geschwindigkeit?',
     },
   },
@@ -1628,6 +1628,107 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: 'Steht eine Größe im Nenner, wirkt ihr Faktor umgekehrt: Wird sie größer, wird das Ergebnis kleiner. Steht sie im Zähler, wirkt er in dieselbe Richtung. Prüfe, wo die Größe in der Formel steht.',
       short: 'Im Nenner wirkt ein Faktor umgekehrt.',
+    },
+  },
+  // ---------------------------------------------------------------- Freier Fall und senkrechter Wurf (Schritt 2a-3)
+  {
+    id: 'phys-fall-plus-g',
+    course: BEWEGUNG,
+    name: T`Achse nach oben, aber mit $a = +g$ gerechnet`,
+    wrongFormula: T`v = v_0 + g\,t`,
+    why: {
+      detailed: T`Die Fallbeschleunigung zeigt immer nach unten, beim Steigen wie beim Fallen. Ihr Vorzeichen richtet sich danach, ob sie mit der Achse oder gegen sie zeigt, nicht danach, ob der Körper schneller oder langsamer wird.`,
+      short: 'Vorzeichen von $a$: mit oder gegen die Achse?',
+    },
+  },
+  {
+    id: 'phys-fall-gipfel-a-null',
+    course: BEWEGUNG,
+    name: T`Im höchsten Punkt $a = 0$ statt $v = 0$`,
+    wrongFormula: T`\text{Gipfel: } a = 0`,
+    why: {
+      detailed: T`Wäre die Beschleunigung im höchsten Punkt $0$, änderte sich die Geschwindigkeit dort nicht mehr, und der Körper bliebe oben hängen. Die Gewichtskraft wirkt auf dem ganzen Weg gleich. Überlege, welche Größe sich beim Umkehren für einen Augenblick aufhebt.`,
+      short: 'Mit $a = 0$ bliebe er oben hängen.',
+    },
+  },
+  {
+    id: 'phys-fall-steig-flug',
+    course: BEWEGUNG,
+    name: 'Steigzeit und Flugzeit verwechselt',
+    wrongFormula: T`t_F = \frac{v_0}{g}`,
+    why: {
+      detailed: 'Die Steigzeit reicht nur bis zum höchsten Punkt, die Flugzeit bis zurück zur Abwurfstelle. Ohne Luftwiderstand dauert der Rückweg so lange wie der Weg hinauf. Lies genau, nach welcher Zeit gefragt ist.',
+      short: 'Steigzeit: bis zum Gipfel. Flugzeit: bis zurück.',
+    },
+  },
+  {
+    id: 'phys-fall-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Vorzeichen der Geschwindigkeit nicht nach der Richtung gesetzt (Achse nach oben)',
+    wrongFormula: T`\text{nach unten: } v = +14\,\mathrm{m/s}`,
+    why: {
+      detailed: 'Auf einer Achse zählt das Vorzeichen die Richtung: mit der Achse positiv, gegen sie negativ. Nach einer Wurzel sind beide Vorzeichen möglich; welches passt, sagt die Richtung, in die sich der Körper gerade bewegt.',
+      short: 'Vorzeichen nach der Bewegungsrichtung.',
+    },
+  },
+  {
+    id: 'phys-fall-abwurfhoehe-vergessen',
+    course: BEWEGUNG,
+    name: 'Abwurfhöhe vergessen',
+    wrongFormula: T`z_0 = 0 \text{ statt } z_0 = h`,
+    why: {
+      detailed: T`Liegt der Nullpunkt der Achse am Boden, startet der Körper nicht bei $z = 0$. Die Höhe der Abwurfstelle gehört in die Ortsfunktion und zählt auch beim höchsten Punkt über dem Boden mit.`,
+      short: 'Die Abwurfhöhe zählt mit.',
+    },
+  },
+  {
+    id: 'phys-quad-negative-zeit',
+    course: BEWEGUNG,
+    name: 'Negative Lösung der quadratischen Gleichung genommen',
+    wrongFormula: T`t = -1{,}58\,\mathrm{s}`,
+    why: {
+      detailed: T`Die Uhr startet beim Abwurf bzw. beim Start, $t = 0$; gesucht ist eine Zeit danach. Eine negative Lösung gehört zu einem Zeitpunkt davor: Die Formel passt dort rechnerisch, der Körper war aber noch gar nicht auf dieser Bahn. Auch ihr Betrag ist keine Lösung.`,
+      short: 'Nur Zeiten nach dem Start zählen.',
+    },
+  },
+  {
+    id: 'phys-quad-nenner',
+    course: BEWEGUNG,
+    name: T`In der Lösungsformel nur durch $a$ statt durch $2\,a$ geteilt`,
+    wrongFormula: T`t = \frac{-b \pm \sqrt{b^2 - 4\,a\,c}}{a}`,
+    why: {
+      detailed: T`Die Lösungsformel für $a\,t^2 + b\,t + c = 0$ lautet $t = \frac{-b \pm \sqrt{b^2 - 4\,a\,c}}{2\,a}$. Mit nur $a$ im Nenner werden beide Lösungen doppelt so groß. Probe: Eine Lösung, in die Gleichung eingesetzt, muss $0$ ergeben.`,
+      short: T`Im Nenner steht $2\,a$.`,
+    },
+  },
+  {
+    id: 'phys-quad-minus-b',
+    course: BEWEGUNG,
+    name: T`Minus vor $b$ in der Lösungsformel vergessen`,
+    wrongFormula: T`t = \frac{b \pm \sqrt{b^2 - 4\,a\,c}}{2\,a}`,
+    why: {
+      detailed: T`Der Zähler der Lösungsformel beginnt mit $-b$: $t = \frac{-b \pm \sqrt{b^2 - 4\,a\,c}}{2\,a}$. Ohne das Minus kommen beide Lösungen mit falschem Vorzeichen heraus. Achte auch auf das Vorzeichen von $b$ selbst. Probe: Eine Lösung, eingesetzt, muss $0$ ergeben.`,
+      short: T`Der Zähler beginnt mit $-b$.`,
+    },
+  },
+  {
+    id: 'phys-quad-andere-loesung',
+    course: BEWEGUNG,
+    name: 'Die andere Lösung genommen (hinauf statt zurück oder umgekehrt)',
+    wrongFormula: T`t_1 \text{ statt } t_2`,
+    why: {
+      detailed: 'Beim Wurf nach oben kommt der Körper zweimal durch jede Höhe unter dem Gipfel: einmal auf dem Weg nach oben (die kleinere Zeit), einmal auf dem Rückweg (die größere). Beide Lösungen sind sinnvoll; welche gesucht ist, sagt die Frage.',
+      short: 'Kleinere Zeit hinauf, größere zurück.',
+    },
+  },
+  {
+    id: 'phys-bew-zweite-loesung',
+    course: BEWEGUNG,
+    name: 'Lösung nach dem Stillstand genommen',
+    wrongFormula: T`t_1 > t_B = \frac{v_0}{|a|}`,
+    why: {
+      detailed: T`Beim Bremsen gilt $s = v_0\,t + \frac{1}{2}\,a\,t^2$ nur bis zum Stillstand, also bis $t_B = \frac{v_0}{|a|}$. Die größere Lösung liegt danach: Sie beschriebe einen Körper, der sich nach dem Anhalten mit derselben Beschleunigung rückwärts bewegte. Gesucht ist die Zeit vor dem Stillstand.`,
+      short: 'Nur Zeiten bis zum Stillstand zählen.',
     },
   },
 ]

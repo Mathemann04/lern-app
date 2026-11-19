@@ -1213,20 +1213,20 @@ const bewegungLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Strecke, Zeit oder Geschwindigkeit mit passenden Einheiten, mittlere Geschwindigkeit, Anfahren aus dem Stand',
+    title: 'Strecke, Zeit oder Geschwindigkeit mit passenden Einheiten, mittlere Geschwindigkeit, Anfahren aus dem Stand, freier Fall',
     examples: [String.raw`t = \frac{s}{v}`, String.raw`s = \frac{1}{2}\,a\,t^2`],
   },
   {
     level: 2,
     available: true,
-    title: 'erst umstellen, dann in SI einsetzen, Abschnitte mit Pause, Bremsen mit Vorzeichen, Faktorfragen',
+    title: 'erst umstellen, dann in SI einsetzen, Abschnitte mit Pause, Bremsen mit Vorzeichen, Faktorfragen, Wurf mit Achse nach oben',
     examples: [String.raw`72\,\mathrm{km/h} = 20\,\mathrm{m/s}`, String.raw`v^2 = v_0^2 + 2\,a\,s`],
   },
   {
     level: 3,
     available: true,
-    title: 'Kilometer und Uhrzeiten, Hin- und Rückweg, Rest der Strecke, zwei Größen nacheinander, Anhalteweg',
-    examples: [String.raw`x(t) = x_0 + v\,t`, String.raw`s_A = v_0\,t_R + \frac{v_0^2}{2\,|a|}`],
+    title: 'Kilometer und Uhrzeiten, Hin- und Rückweg, zwei Größen nacheinander, Anhalteweg, Wurf von einer Höhe mit quadratischer Gleichung',
+    examples: [String.raw`s_A = v_0\,t_R + \frac{v_0^2}{2\,|a|}`, String.raw`0 = z_0 + v_0\,t - \frac{1}{2}\,g\,t^2`],
   },
 ]
 
@@ -1843,7 +1843,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_BEWEGUNG,
             title: 'Bewegungen',
-            description: 'Gleichförmige Bewegung, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg; bald Fall und einholen',
+            description: 'Gleichförmige Bewegung, mittlere Geschwindigkeit, Beschleunigen und Bremsen, freier Fall und senkrechter Wurf; bald einholen',
             icon: 'motion',
             tone: 'blue',
             cards: PHYS_BEWEGUNG,

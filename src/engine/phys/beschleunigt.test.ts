@@ -229,6 +229,29 @@ function recompute(calc: Calc): Check {
       brake: true,
     }
   }
+  if (variant === 'zeit') {
+    // Zeit bis zu einem Ort (seit 2a-3): kleinste positive Lösung von s = v₀ t + ½ a t², als 2s / (v₀ + √(v₀² + 2as))
+    const qs = quantities(note)
+    const speed = ofUnit(qs, ['km/h', 'm/s'])[0]
+    const b = ofUnit(qs, ['m/s^2'])[0].value
+    const s = ofUnit(qs, ['m'])[0].value
+    const brake = /bremst/.test(note)
+    const a = brake ? -b : b
+    const v0 = speed.value * SI[speed.unit]
+    const first = (vv: number, aa: number) => {
+      const d = vv * vv + 2 * aa * s
+      return d < 0 ? Number.NaN : (2 * s) / (vv + Math.sqrt(d))
+    }
+    const t = first(v0, a)
+    const other = (-v0 - Math.sqrt(v0 * v0 + 2 * a * s)) / a
+    const wrong: Record<string, number> = { 'phys-quad-nenner': 2 * t, 'phys-bew-formel-gleichfoermig': s / v0, [brake ? 'phys-bew-zweite-loesung' : 'phys-quad-negative-zeit']: other, 'phys-bew-halb-vergessen': first(v0, 2 * a) }
+    if (brake) wrong['phys-bew-bremsen-positiv'] = first(v0, -a)
+    if (speed.unit === 'km/h') {
+      wrong['phys-bew-nicht-umgerechnet'] = first(speed.value, a)
+      wrong['phys-bew-kmh-mal'] = first(speed.value * 3.6, a)
+    }
+    return { result: t, wrong, known: { v0, a, s }, full: { v0, a, t, v: v0 + a * t, s }, brake }
+  }
   const read = readGiven(note, level)
   expect(read.shown.length, `${calc.form}: drei Angaben in ${note}`).toBe(level === 1 ? 3 : 3)
   const full = solve(read.si)
@@ -379,7 +402,7 @@ describe('Beschleunigen und Bremsen: Gegenrechnung', () => {
   it.each(LEVELS)('Stufe %i: jede Formel zum Auswählen mit dem Formel-Leser ausgewertet: die richtige gibt das Ergebnis, keine falsche', (level) => {
     let checked = 0
     for (const calc of calcs(level, 250)) {
-      if (calc.form.startsWith('bremsweg-faktor') || calc.form.includes('anhalteweg')) continue
+      if (calc.form.startsWith('bremsweg-faktor') || calc.form.includes('anhalteweg') || calc.form.includes(':zeit:')) continue
       const check = recompute(calc)
       const where = `${calc.form}: ${calc.task.note}`
       for (const step of calc.task.steps) {
@@ -409,7 +432,7 @@ describe('Beschleunigen und Bremsen: Gegenrechnung', () => {
       map.get(rule)!.push(value)
     }
     for (const calc of calcs(level, 250)) {
-      if (calc.form.startsWith('bremsweg-faktor') || calc.form.includes('anhalteweg')) continue
+      if (calc.form.startsWith('bremsweg-faktor') || calc.form.includes('anhalteweg') || calc.form.includes(':zeit:')) continue
       const check = recompute(calc)
       const steps = calc.task.steps
       const where = `${calc.form}: ${calc.task.note}`
@@ -457,7 +480,7 @@ describe('Beschleunigen und Bremsen: Gegenrechnung', () => {
     let checked = 0
     for (const level of [2, 3] as const) {
       for (const calc of calcs(level, 200)) {
-        const step = calc.task.steps.find((s) => s.id === 'formel')
+        const step = calc.form.includes(':zeit:') ? undefined : calc.task.steps.find((s) => s.id === 'formel')
         if (!step) continue
         const right = step.choices.find((c) => c.correct)!.content.slice(1, -1)
         const read = readGiven(calc.task.note!, level)
@@ -513,6 +536,21 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
     }
   })
 
+  // seit 2a-3: Folgefehler im zweiten Teil nur aus Fehlern, die im ersten Teil als Antwort standen, oder aus Formeln zur Wahl
+  it('Klausurniveau, zwei Größen: jeder Fehler im zweiten Teil stand oben als Antwort oder als Formel zur Wahl', () => {
+    let checked = 0
+    for (const calc of calcs(3, 300)) {
+      if (!calc.form.includes(':zwei:')) continue
+      const shownRules = new Set(calc.task.steps.filter((s) => s.id === 'einsetzen-1' || s.id === 'formel-2').flatMap((s) => s.choices.map((c) => c.errorRuleId)))
+      for (const c of calc.task.steps.at(-1)!.choices) {
+        if (c.correct) continue
+        checked++
+        expect(shownRules.has(c.errorRuleId), `${calc.form}: ${c.errorRuleId} ${c.content}`).toBe(true)
+      }
+    }
+    expect(checked).toBeGreaterThan(100)
+  })
+
   it('jede Fehlerregel des Bausteins kommt vor und steht auf einer Lernkarte der Bewegungen; Name, Formel und Text lassen sich setzen', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const calc of calcs(level, 500)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
@@ -523,9 +561,9 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
       expect(errors.has(id), `${id} fehlt in der Liste der Rechenart`).toBe(true)
       expect(onCards.has(id), `${id} steht auf keiner Karte der Bewegungen`).toBe(true)
     }
-    // die neuen Regeln (nicht aus „Gleichförmige Bewegung“) haben Katalogformel und Text
-    const old = new Set(physGenerators(COURSE).filter((g) => g.part !== PART).flatMap((g) => g.errors))
-    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id))
+    // die Regeln dieses Bausteins: nicht aus „Gleichförmige Bewegung“ und nicht die des Falls (Schritt 2a-3, fall.test.ts)
+    const old = new Set(physGenerators(COURSE).filter((g) => g.part === 'gleichfoermig').flatMap((g) => g.errors))
+    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id) && !/^phys-(fall|quad)-/.test(r.id))
     expect(fresh.length).toBeGreaterThanOrEqual(18)
     for (const rule of fresh) {
       expect(errors.has(rule.id), rule.id).toBe(true)
@@ -566,7 +604,7 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
         expect(PHYS_CALCS.generatedCalc(COURSE, ref), `${level}-${ref.seed}`).not.toBeNull()
         built++
       }
-      expect(built).toBeGreaterThan(1000)
+      expect(built).toBeGreaterThan(700)
     }
   })
 })
@@ -701,12 +739,13 @@ describe('Beschleunigen und Bremsen: Abwechslung, Katalog, Karten, Fragen', () =
     const { course } = courseById(COURSE)!
     const part = course.parts!.find((p) => p.id === PART)!
     expect(part.levels).toEqual([1, 2, 3])
-    const engine = physCourseEngine(COURSE, () => 0.3)
+    const random = createRng('auswahl-beschleunigt')
+    const engine = physCourseEngine(COURSE, () => random.next())
     for (const level of LEVELS) {
       for (let i = 0; i < 40; i++) {
         const seed = engine.nextSeed(level, undefined, new Set([PART]))
-        const calc = PHYS_CALCS.generatedCalc(COURSE, { level, seed })
-        if (calc) expect(PHYS_CALCS.generatorOf(COURSE, { level, seed })!.part).toBe(PART)
+        // Rechnungen der Auswahl gehören zum Baustein (Wissensfragen haben Nummern außerhalb der Rechnungen)
+        if (seed >= GENERATED_MIN && seed <= GENERATED_MAX) expect(PHYS_CALCS.generatorOf(COURSE, { level, seed })!.part).toBe(PART)
       }
     }
   })

@@ -10,7 +10,8 @@ import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.
 // die Fläche unter v(t) füllt sich. Abspielen nur auf Knopfdruck; mit „Bewegung reduzieren“ springt das Bild ans Ende.
 // Ohne Abspielen zeigt es das Ende (alles sichtbar), mit dem Regler „Zeit verschieben“ jede Stelle. Seit Schritt 2a-2 mit
 // Beschleunigung (figure.aUnit): ein zweiter Pfeil für a unter dem Pfeil für v (beim Bremsen gegen die Bewegung), a in der
-// Anzeige, die v-t-Kurve schräg.
+// Anzeige, die v-t-Kurve schräg. Seit Schritt 2a-3 auch senkrecht (figure.vertical): Achse z nach oben mit Pfeil, Boden und
+// Turm, Marken links, Pfeile für v und a rechts neben dem Körper (nach oben bzw. unten).
 
 const T = String.raw
 const W = 320
@@ -197,15 +198,85 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
       {content}
     </svg>
   )
+  const xName = figure.xName ?? 'x'
   const timeText = figure.clock !== undefined ? T`${clockOf(figure.clock + t)}\ \text{Uhr}` : T`t = ${shown(t, tr.step / 10)}\,\mathrm{${figure.tUnit}}`
-  const xText = T`x = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
+  const xText = T`${xName} = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
   const vText = T`v = ${shown(v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
   const aText = T`a = ${shown(aShown, aMax * (figure.aFactor ?? 1) >= 1 ? 0.01 : 0.001)}\,\mathrm{${figure.aUnit ?? ''}}`
   const sliderValue = Math.round(((t - t0) / (t1 - t0)) * 1000)
   const ariaTime = figure.clock !== undefined ? `${clockOf(figure.clock + t).replace('{:}', ':')} Uhr` : `${shown(t, tr.step / 10).replace('{,}', ',')} ${figure.tUnit}`
 
+  // seit Schritt 2a-3: senkrechte Strecke (Fall und Wurf), Achse z nach oben, Boden und Turm, Pfeile neben dem Körper
+  const VT = 26
+  const VB = 184
+  const AX = 160
+  const zY = (zz: number) => VB - ((zz - xr.lo) / (xr.hi - xr.lo)) * (VB - VT)
+  const up = v > 1e-9
+  const vArrow = (Math.abs(v) / vMax) * 40
+  const aArrowV = hasA && Math.abs(accel) > 1e-12 ? Math.max(14, (Math.abs(accel) / aMax) * 40) : 0
+  const ballY = zY(x)
+  const LABEL_X = 88
+  // senkrechter Pfeil neben dem Körper, mittig auf seiner Höhe (so ragt er am Boden und oben nicht aus dem Bild)
+  const upright = (px: number, len: number, dirUp: boolean, color: string, width: number, name: string, head: number) => {
+    const s = dirUp ? -1 : 1
+    const tail = ballY - (s * len) / 2
+    const tip = ballY + (s * len) / 2
+    return (
+      <>
+        <line x1={px} x2={px} y1={tail} y2={tip - s * (head - 2)} stroke={color} strokeWidth={width} strokeLinecap="round" />
+        <polygon points={`${px},${tip} ${px - head / 2},${tip - s * head} ${px + head / 2},${tip - s * head}`} fill={color} />
+        <text x={px + 8} y={ballY + 4} fontSize="13" fontStyle="italic" fill={color} fontFamily="KaTeX_Math, serif">
+          {name}
+        </text>
+      </>
+    )
+  }
+  const verticalTrack = (
+    <svg viewBox={`0 0 ${W} 210`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Achse nach oben: ${figure.name} bei ${xName} = ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track" data-orientation="vertical">
+      {figure.marks.map((m) => (
+        <line key={`guide-${m.at}-${m.label}`} x1={LABEL_X + 4} x2={AX - 6} y1={zY(m.at)} y2={zY(m.at)} stroke="var(--vec-grid)" strokeWidth="1" strokeDasharray="2 3" />
+      ))}
+      {figure.platform !== undefined && (
+        <rect x={AX - 42} y={zY(figure.platform)} width={32} height={Math.max(0, zY(figure.ground ?? xr.lo) - zY(figure.platform))} className="fill-zinc-200 stroke-zinc-400" strokeWidth="1" data-platform="true" />
+      )}
+      <line x1={AX} x2={AX} y1={VB + 6} y2={VT - 12} stroke="var(--vec-axis)" strokeWidth="1.5" strokeDasharray="3 3" />
+      <polygon points={`${AX},${VT - 18} ${AX - 4},${VT - 10} ${AX + 4},${VT - 10}`} fill="var(--vec-axis)" />
+      <text x={AX + 8} y={VT - 10} fontSize="13" fontStyle="italic" fill="var(--vec-axis)" fontFamily="KaTeX_Math, serif">
+        {xName}
+      </text>
+      {figure.ground !== undefined && (
+        <g data-ground="true">
+          <line x1={AX - 66} x2={AX + 90} y1={zY(figure.ground)} y2={zY(figure.ground)} stroke="var(--vec-axis)" strokeWidth="2.5" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <line key={i} x1={AX - 58 + i * 16} x2={AX - 66 + i * 16} y1={zY(figure.ground!) + 1} y2={zY(figure.ground!) + 8} stroke="var(--vec-axis)" strokeWidth="1" />
+          ))}
+        </g>
+      )}
+      {figure.marks.map((m) => (
+        <g key={`${m.at}-${m.label}`} data-mark={m.label}>
+          <line x1={AX - 5} x2={AX + 5} y1={zY(m.at)} y2={zY(m.at)} stroke="var(--vec-axis)" strokeWidth="1.5" />
+          <text x={LABEL_X} y={zY(m.at) + 3.5} fontSize="10" textAnchor="end" className="fill-zinc-600">
+            {m.label}
+          </text>
+        </g>
+      ))}
+      <circle cx={AX} cy={ballY} r={7} fill="var(--vec-a)" data-body={figure.body} />
+      {vArrow > 2 && (
+        <g data-arrow="v" data-pointing={up ? 'up' : 'down'}>
+          {upright(AX + 22, Math.max(vArrow, 12), up, 'var(--vec-a)', 3, 'v', 9)}
+        </g>
+      )}
+      {aArrowV > 0 && (
+        <g data-arrow="a" data-pointing={accel > 0 ? 'up' : 'down'} data-direction={(accel > 0) === (Math.abs(v) > 1e-9 ? v > 0 : figure.pieces[0].v0 > 0) ? 'mit' : 'gegen'}>
+          {upright(AX + 54, aArrowV, accel > 0, 'var(--vec-b)', 2.5, 'a', 8)}
+        </g>
+      )}
+    </svg>
+  )
+
   return (
     <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} aria-label={figure.words}>
+      {figure.vertical ? verticalTrack : (
       <svg viewBox={`0 0 ${W} ${92 + dy}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
         <line x1={12} x2={W - 12} y1={66 + dy} y2={66 + dy} stroke="var(--vec-axis)" strokeWidth="2" />
         {figure.marks.map((m) => (
@@ -229,6 +300,8 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
               <circle cx={0} cy={40} r={5} fill="var(--vec-a)" />
               <path d="M 0 45 L 0 56 M 0 56 L -5 65 M 0 56 L 5 65 M 0 49 L -6 53 M 0 49 L 6 53" stroke="var(--vec-a)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
             </>
+          ) : figure.body === 'ball' ? (
+            <circle cx={0} cy={57} r={7} fill="var(--vec-a)" />
           ) : (
             <rect x={-8} y={50} width={16} height={14} rx={3} fill="var(--vec-a)" />
           )}
@@ -252,6 +325,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
           </g>
         )}
       </svg>
+      )}
       <div className="mx-auto flex w-full max-w-sm flex-wrap justify-between gap-x-3" data-testid="motion-readout">
         <Formula tex={timeText} />
         <Formula tex={xText} />
@@ -259,7 +333,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         {hasA && <Formula tex={aText} />}
       </div>
       <div className="mx-auto w-full max-w-sm space-y-1">
-        {panel(`x in ${figure.xUnit}`, xr, yx, 'motion-xt', (
+        {panel(`${xName} in ${figure.xUnit}`, xr, yx, 'motion-xt', (
           <>
             <polyline points={curve(xAt, yx, t1)} fill="none" stroke="var(--vec-a)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
             {figure.secant && done && (

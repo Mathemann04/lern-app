@@ -53,7 +53,7 @@ export const pathOf = (pieces: readonly MotionPiece[]) => pieces.reduce((sum, p)
 // ---------------------------------------------------------------- Bild „Bewegung abspielen“
 
 // Gestalt des Körpers: Fahrzeug (Kasten mit Rädern), Mensch oder Tier (Punkt mit Kopf), kleiner Gegenstand (Kasten)
-export type MotionBody = 'vehicle' | 'person' | 'object'
+export type MotionBody = 'vehicle' | 'person' | 'object' | 'ball'
 
 export type MotionFigure = {
   readonly body: MotionBody
@@ -79,6 +79,12 @@ export type MotionFigure = {
   // ist a in aUnit (Kurzschreibweise wie „m/s^2“)
   readonly aUnit?: string
   readonly aFactor?: number
+  // seit Schritt 2a-3 (Fall und senkrechter Wurf): Strecke senkrecht, Achse nach oben mit dem Namen xName („z“), Boden bei
+  // ground (dicke Linie), Abwurfstelle auf einem Turm bei platform
+  readonly vertical?: true
+  readonly xName?: string
+  readonly ground?: number
+  readonly platform?: number
 }
 
 // Beschleunigung zur Zeit t (im Stück zu dieser Zeit, am Ende im letzten)

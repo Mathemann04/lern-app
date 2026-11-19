@@ -36,4 +36,17 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-anhalteweg-quadratisch', name: 'Ganzer Anhalteweg mit dem Quadrat der Geschwindigkeit', wrongText: 'Bei doppelter Geschwindigkeit wird auch der ganze Anhalteweg viermal so lang.' },
   { id: 'phys-mis-reaktion-fest', name: 'Reaktionsweg unabhängig von der Geschwindigkeit', wrongText: 'Der Reaktionsweg ist immer gleich lang, egal wie schnell man fährt.' },
   { id: 'phys-mis-kmh-pro-s', name: T`$\mathrm{km/h}$ pro Sekunde als $\mathrm{m/s^2}$ gelesen`, wrongText: T`$\mathrm{km/h}$ pro Sekunde ist dasselbe wie $\mathrm{m/s^2}$.` },
+  // Freier Fall und senkrechter Wurf (Schritt 2a-3)
+  { id: 'phys-mis-schwer-schneller', name: 'Schwere Körper fallen schneller', wrongText: 'Ohne Luftwiderstand fällt ein schwerer Körper schneller als ein leichter.' },
+  { id: 'phys-mis-gipfel-a-null', name: T`Im höchsten Punkt ist $a = 0$`, wrongText: 'Im höchsten Punkt eines Wurfs ist die Beschleunigung $0$.' },
+  { id: 'phys-mis-wurfkraft', name: 'Nach dem Abwurf wirkt eine Kraft in Wurfrichtung', wrongText: 'Solange ein geworfener Körper steigt, wirkt auf ihn eine Kraft nach oben, die nach und nach nachlässt.' },
+  { id: 'phys-mis-g-geschwindigkeit', name: T`$g$ als Geschwindigkeit oder Strecke gelesen`, wrongText: T`Im freien Fall ist ein Körper immer $9{,}81\,\mathrm{m/s}$ schnell.` },
+  { id: 'phys-mis-unten-positiv', name: 'Geschwindigkeit nach unten positiv (Achse nach oben)', wrongText: 'Auf einer Achse nach oben ist die Geschwindigkeit eines fallenden oder nach unten geworfenen Körpers positiv.' },
+  { id: 'phys-mis-geworfen-steiler', name: 'Geworfener Körper wird stärker beschleunigt', wrongText: T`Ein geworfener Körper hat eine steilere $v$-$t$-Gerade als ein fallen gelassener.` },
+  { id: 'phys-mis-steigen-kuerzer', name: 'Steigen und Zurückfallen dauern verschieden lang', wrongText: 'Ohne Luftwiderstand dauert das Steigen kürzer als das Zurückfallen zur Abwurfstelle.' },
+  { id: 'phys-mis-v-linear-hoehe', name: 'Aufprallgeschwindigkeit wächst wie die Fallhöhe', wrongText: 'Aus doppelter Höhe trifft ein Körper mit doppelter Geschwindigkeit auf.' },
+  { id: 'phys-mis-negative-zeit-betrag', name: 'Negative Lösung als Zeit mit Betrag genommen', wrongText: 'Kommt für eine Zeit eine negative Lösung heraus, nimmt man einfach ihren Betrag.' },
+  { id: 'phys-mis-zwei-loesungen', name: 'Von zwei positiven Lösungen ist immer eine falsch', wrongText: 'Hat die quadratische Gleichung zwei positive Lösungen, ist eine davon ein Rechenfehler.' },
+  { id: 'phys-mis-unten-schneller', name: 'Nach unten geworfen trifft schneller auf als nach oben geworfen', wrongText: 'Von einer Brücke gleich schnell geworfen, trifft ein nach unten geworfener Stein schneller auf als ein nach oben geworfener.' },
+  { id: 'phys-mis-bremsen-rueckwaerts', name: 'Formeln des Bremsens auch nach dem Stillstand', wrongText: 'Die Formeln des Bremsens gelten auch nach dem Stillstand weiter.' },
 ]

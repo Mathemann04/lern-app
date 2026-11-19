@@ -331,16 +331,18 @@ export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, reado
 
 // Physik (M10): Tätigkeit „Bewegungen“. Seit Schritt 2a-1 „Gleichförmige Bewegung“ (Strecke, Zeit, Geschwindigkeit, Ortsfunktion
 // mit Kilometern und Uhrzeiten, mittlere Geschwindigkeit), seit 2a-2 „Beschleunigen und Bremsen“ (vier Grundformeln, Bremsen mit
-// Vorzeichen, Anhalteweg, Faktorfragen); 2a-3 bringt „Fall und senkrechter Wurf“. Nummern wie in Chemie (ohne Baustein in der Nummer).
+// Vorzeichen, Anhalteweg, Faktorfragen), seit 2a-3 „Freier Fall und senkrechter Wurf“ (Achse nach oben, Gipfel, Wurf von einer Höhe
+// mit quadratischer Gleichung). Nummern wie in Chemie (ohne Baustein in der Nummer).
 export const BEWEGUNG_BLOCKS: readonly Block[] = [
   { id: 'gleichfoermig', title: 'Gleichförmige Bewegung', note: 'Strecke, Zeit, Geschwindigkeit, Kilometer und Uhrzeiten, mittlere Geschwindigkeit', group: 'phys-bewegung' },
   { id: 'beschleunigt', title: 'Beschleunigen und Bremsen', note: 'die vier Grundformeln, Bremsweg und Anhalteweg, doppelte Geschwindigkeit', group: 'phys-bewegung' },
+  { id: 'fall', title: 'Freier Fall und senkrechter Wurf', note: 'Fallzeit und Aufprall, Gipfel, Steig- und Flugzeit, Wurf von einer Höhe', group: 'phys-bewegung' },
 ]
 
 export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['gleichfoermig', 'beschleunigt'],
-  2: ['gleichfoermig', 'beschleunigt'],
-  3: ['gleichfoermig', 'beschleunigt'],
+  1: ['gleichfoermig', 'beschleunigt', 'fall'],
+  2: ['gleichfoermig', 'beschleunigt', 'fall'],
+  3: ['gleichfoermig', 'beschleunigt', 'fall'],
   4: [],
   5: [],
 }
