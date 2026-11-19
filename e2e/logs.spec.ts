@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 import { logErrorRule } from '../src/engine/logs/errorRules.ts'
+import { ladderFigure } from '../src/engine/logs/ladder.ts'
 import { buildLogTaskFrom } from '../src/engine/logs/tasks.ts'
 import { tLatex } from '../src/engine/logs/term.ts'
 
@@ -203,5 +204,55 @@ test('5c-3b frei: Kommazahl beim Abschätzen, Zerlegung noch nicht fertig, Lernk
   await expect(page.getByRole('heading', { name: 'Basiswechsel' })).toBeVisible()
   await expect(page.locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Karte Basiswechsel')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 5c-3c: Bild „Hochzahlen-Leiter“ beim Ergebnis der Stufe 1: geführt aneinandersetzen und typischen Fehler zeigen,
+// frei nach „Richtig!“, auf der Lernkarte mit „Bewegung reduzieren“ gleich am Ende
+const level1Seed = (pick: (t: ReturnType<typeof buildLogTaskFrom>) => boolean) => Array.from({ length: 200 }, (_, i) => i + 1).find((s) => pick(buildLogTaskFrom(1, s)))!
+
+test('Bild „Hochzahlen-Leiter“: geführt aneinandersetzen, typischen Fehler zeigen', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  const seed = level1Seed((t) => t.family === 'zahlsumme' && ladderFigure(t)?.mistake?.rule === 'log-zus-summe')
+  const fig = ladderFigure(buildLogTaskFrom(1, seed))!
+  await page.goto(`./#/ueben/brueche/logarithmengesetze.1-${seed}`)
+  await solveWholeTask(page)
+  const figure = page.getByTestId('exponent-ladder')
+  await expect(figure).toHaveAttribute('data-state', 'start')
+  await expect(figure.locator('[data-row="term"]')).toHaveCount(fig.ladders[0].rows.length)
+  await expect(figure.locator('[data-row="total"] [data-arrow]')).toHaveCount(0)
+  await figure.getByRole('button', { name: 'Aneinandersetzen' }).click()
+  await expect(figure).toHaveAttribute('data-state', 'run')
+  await expect(figure).toHaveAttribute('data-state', 'done', { timeout: 15_000 })
+  await expect(figure.locator('[data-row="total"] [data-arrow]')).toHaveAttribute('data-to', fig.ladders[0].total!.to.toFixed(3))
+  await expect(figure).toContainText('Aneinandergesetzt enden die Pfeile')
+  await figure.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(figure.getByTestId('ladder-mistake')).toHaveAttribute('data-rule', 'log-zus-summe')
+  await expect(figure.locator('[data-row="wrong"] [data-arrow]')).toHaveCount(1)
+  await expectCleanPage(page, 'Hochzahlen-Leiter')
+  expect(errors).toEqual([])
+})
+
+test('Bild „Hochzahlen-Leiter“: frei nach „Richtig!“, auf der Lernkarte ohne Bewegung gleich am Ende', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const seed = level1Seed((t) => t.family === 'werte' && ladderFigure(t) !== null)
+  const task = buildLogTaskFrom(1, seed)
+  await page.goto(`./#/frei/brueche/logarithmengesetze.1-${seed}`)
+  await expect(page.locator('math-field[data-ready]')).toBeVisible()
+  await enter(page, tLatex(task.solution.result))
+  await expect(feedback(page)).toContainText('Richtig!')
+  await expect(feedback(page).getByTestId('exponent-ladder')).toBeVisible()
+  await expectCleanPage(page, 'frei')
+
+  await page.goto('./#/karten/brueche/log-zahl')
+  const figure = page.getByTestId('exponent-ladder').first()
+  await expect(figure).toBeVisible()
+  await figure.getByRole('button', { name: 'Abzählen' }).click()
+  await expect(figure).toHaveAttribute('data-state', 'done')
+  await figure.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(figure.getByTestId('ladder-mistake')).toHaveAttribute('data-rule', ladderFigure(buildLogTaskFrom(1, 2, 'werte'))!.mistake!.rule)
+  await expectCleanPage(page, 'Lernkarte')
   expect(errors).toEqual([])
 })

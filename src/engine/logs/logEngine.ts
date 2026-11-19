@@ -7,6 +7,7 @@ import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../t
 import { formOfLatex } from '../tasks/variety.ts'
 import { type LogStepKind, logErrorRule } from './errorRules.ts'
 import { checkLogAnswer } from './free.ts'
+import { ladderFigure } from './ladder.ts'
 import { type LStep, knownLine } from './solve.ts'
 import { type LogFamily, type LogTask, buildLogTaskFrom, isChangeFamily } from './tasks.ts'
 import { isL, ratLatex, tExpr, tLatex, termsOf } from './term.ts'
@@ -221,6 +222,8 @@ export function planLogTask(ref: TaskRef, focus?: string, family?: LogFamily): G
   const line = valuesLine(task)
   // Abschätzen: genaue Zerlegung, dann der Näherungswert
   const split = task.target === 'naeherung' ? task.solution.steps.find((st) => st.kind === 'zahlzerlegen') : undefined
+  // Bild „Hochzahlen-Leiter“ (5c-3c): nur Stufe 1 (Logarithmen von Zahlen, zusammenfassen, Potenz mit Logarithmen in der Hochzahl)
+  const ladder = ref.level === 1 ? ladderFigure(task) : null
   return {
     ref,
     instruction: logInstruction(task),
@@ -233,6 +236,7 @@ export function planLogTask(ref: TaskRef, focus?: string, family?: LogFamily): G
     result: tExpr(task.solution.result),
     resultLatex: split ? `${task.latex} = ${split.correct} \\approx ${resultLatex}` : line ? `${task.latex} = ${line} = ${resultLatex}` : `${task.latex} = ${resultLatex}`,
     cards: [...new Set(steps.flatMap((st) => st.cards))],
+    ...(ladder ? { resultLadder: ladder } : {}),
   }
 }
 

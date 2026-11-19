@@ -272,3 +272,10 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 5c-3a hat die Tastatur der Brüche bei den Logarithmengesetzen die Tasten $e$, ln, lg und $\log_{a}$ (`KeyboardSpec`
   `fraction` mit `logs: 'log'`, bei e hoch ln nur $e$ mit `logs: 'exp'`; `fractionKeyboard(…, logs)` in `ui/free/keyboard.ts`). Browser-Test
   `e2e/logs.spec.ts`.
+- Seit M13 Schritt 5c-3c das Bild „Hochzahlen-Leiter“ `ui/draw/ExponentLadder.tsx` (reines HTML: CSS-Raster mit Namen links und Bahn rechts,
+  Breite in em, `useFit` setzt es nur beim ersten Zeichnen und beim Drehen kleiner, nicht in jedem Bild des Ablaufs; Pfeile `--vec-a`, „zusammen“
+  `--vec-r`, Fehler `--vec-bad`/`--vec-muted`). Ablauf `ui/draw/ladderTimeline.ts` (reine Rechnung mit Test: `ladderStart`, `ladderMoment(figure, ms)`,
+  `ladderDuration`), gezeichnet mit `requestAnimationFrame`. `task.resultLadder` beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, Lernkarten
+  der Logarithmengesetze unter dem Rechenweg. `data-testid="exponent-ladder"` mit `data-state` start/run/done, `data-ladder`, Zeilen `data-row`
+  term/total/right/wrong (`display: contents`, im Browser-Test die Pfeile darin prüfen), Pfeile `data-arrow` mit `data-from`/`data-to` (drei Stellen),
+  Fehler `data-testid="ladder-mistake"` mit `data-rule`. Knöpfe „Aneinandersetzen“ bzw. „Abzählen“. Browser-Tests in `e2e/logs.spec.ts`.
