@@ -1,7 +1,7 @@
 import type { Explanation } from '../explain/texts.ts'
 
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
-// docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -25,6 +25,7 @@ export const CURVE_CARD = {
   ordnung: 'unt-ordnung',
   wert: 'unt-hebbar-wert',
   nullstellen: 'unt-nullstellen',
+  vorzeichen: 'unt-vorzeichen',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -314,6 +315,37 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Nullstellen kommen aus dem Zähler.`,
     },
     card: CURVE_CARD.nullstellen,
+  },
+  // ---------------------------------------------------------------- Vorzeichenschema (Schritt 6a-2)
+  {
+    id: 'unt-sign-lead',
+    name: 'Ganz rechts mit dem falschen Vorzeichen begonnen',
+    wrongFormula: r`f(x) = \frac{2 - x}{x + 1}:\ \text{rechts } \oplus`,
+    why: {
+      detailed: r`Ganz rechts, für große $x$, bestimmen nur die **höchsten Potenzen** das Vorzeichen: der Leitterm des Zählers durch den Leitterm des Nenners, mit den Zahlen davor. Ein Faktor $(a - x)$ hat den Leitterm $-x$, ein Minus vor dem Bruch oder vor der höchsten Potenz zählt mit. Erst wenn der Anfang rechts stimmt, geht es nach links weiter.`,
+      short: r`Rechts: Vorzeichen von Leitterm oben durch Leitterm unten.`,
+    },
+    card: CURVE_CARD.vorzeichen,
+  },
+  {
+    id: 'unt-sign-even-change',
+    name: 'Auch an einer Stelle gerader Ordnung das Vorzeichen gewechselt',
+    wrongFormula: r`f(x) = \frac{(x - 1)^{2}}{x + 2}:\ \text{VZW bei } x = 1`,
+    why: {
+      detailed: r`Ein Faktor $(x - a)^k$ wechselt bei $x = a$ sein Vorzeichen nur, wenn $k$ **ungerade** ist; $(x - a)^2$ ist links und rechts von $a$ positiv. Darum wechselt $f$ nur an Stellen ungerader Ordnung (VZW), an Stellen gerader Ordnung nicht (kein VZW), bei Nullstellen und bei Polen.`,
+      short: r`VZW nur bei ungerader Ordnung.`,
+    },
+    card: CURVE_CARD.vorzeichen,
+  },
+  {
+    id: 'unt-sign-pole-forgotten',
+    name: 'Einen Pol im Vorzeichenschema vergessen',
+    wrongFormula: r`f(x) = \frac{x - 1}{x + 2}:\ \text{nur die Stelle } x = 1`,
+    why: {
+      detailed: r`Ins Vorzeichenschema gehören **alle** Stellen, an denen sich das Vorzeichen ändern kann: die Nullstellen des Zählers **und** die des Nenners. Auch an einem Pol wechselt $f$ das Vorzeichen, wenn seine Ordnung ungerade ist, und dort ist $f$ nicht definiert.`,
+      short: r`Nullstellen und Pole eintragen.`,
+    },
+    card: CURVE_CARD.vorzeichen,
   },
 ]
 
