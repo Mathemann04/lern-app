@@ -5,10 +5,10 @@ paths:
   - "src/engine/explain/logCards.ts"
 ---
 
-# Notizen: Mathe-Engine – Logarithmengesetze (M13 Schritt 5c-3a, 5c-3b)
+# Notizen: Mathe-Engine – Logarithmengesetze (M13 Schritt 5c-3a, 5c-3b, 5c-3c)
 
 Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“ und „Basiswechsel und Abschätzen: so gebaut“; Entscheidungen in
-docs/ENTSCHEIDUNGEN.md (19.11.2026). Das Bild „Hochzahlen-Leiter“ kommt mit 5c-3c.
+docs/ENTSCHEIDUNGEN.md (19.11.2026); Bild „Hochzahlen-Leiter“ (5c-3c) unten.
 
 - Baustein `logarithmengesetze` (Code 84, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), eigene Engine wie
   Potenz- und Wurzelgesetze: `ui/courseEngines.ts` (`isLogRef`), `tasks/termCombos.ts` (`OWN_ENGINE_BLOCKS`), `tasks/termPick.ts`,
@@ -52,3 +52,11 @@ docs/ENTSCHEIDUNGEN.md (19.11.2026). Das Bild „Hochzahlen-Leiter“ kommt mit 
   mit Test ändern.
 - `free.ts`: `checkEstimate` (±0,0015 um Näherung oder genauen Wert, falsche Antworten auch über `approxOf`), Gründe `einsetzen`, `loggleich`; Tastatur mit Komma (`comma` in `KeyboardSpec` `fraction`,
   `fractionKeyboard(…, comma)`). Karten `log-basis` und `log-schaetzen`.
+- Bild „Hochzahlen-Leiter“ (5c-3c): `logs/ladder.ts` (`ladderFigure(task)`, nur Familien `werte`, `zahlsumme`, `umkehrzahl`; `planLogTask` setzt
+  `resultLadder` nur bei Stufe 1). `Ladder` je Basis (`lo`/`hi` ganze Stellen, `ticks` mit `tickLatex`, höchstens `MAX_SPAN` 10 Abschnitte, sonst
+  `dropped` bzw. kein Bild), `LadderRow` mit drei Ständen: Anfang (`start`, `startTip`, `startLabel` = Logarithmus ohne Faktor), gestreckt (`length`,
+  `stretchTip`, `label` = Glied der Aufgabe), aneinander (`from`, `to`, `chainTip` = Produkt bis hier). `mode` `count` (werte, jeder Pfeil einzeln)
+  oder `chain` (eine Leiter, `total` = Ende und Zahl dort). Stellen sind Kommazahlen nur zum Zeichnen, Zahlen exakt (`number`, `value`).
+  Fehler `LadderMistake` (`right`, `wrong` als Pfeil-Stücke): `log-zus-summe`/`log-auf-summe` (zwei Glieder mit Plus, beim Zusammenfassen nur mit
+  Faktor 1), sonst `log-zus-minus`/`log-auf-minus`, bei `werte` ein Wert aus `numberMistakes` (Reihenfolge `VALUE_MISTAKES`); Abstand der Enden
+  mindestens `MIN_MISTAKE_GAP`. Tests `logs/ladder.test.ts`; Oberfläche und Ablauf in `.claude/rules/ui.md`.

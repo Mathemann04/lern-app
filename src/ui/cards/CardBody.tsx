@@ -33,6 +33,7 @@ import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
+import { ExponentLadder } from '../draw/ExponentLadder.tsx'
 import { FactorCount } from '../draw/FactorCount.tsx'
 import { cardExample, exampleTangent } from '../../engine/explain/example.ts'
 import type { Expr } from '../../engine/expr/types.ts'
@@ -233,10 +234,16 @@ function RootExample({ example }: { example: RootCardExample }) {
 }
 
 // Logarithmengesetze (M13 Schritt 5c-3a): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
+// seit M13 Schritt 5c-3c mit dem Bild „Hochzahlen-Leiter“ unter dem Rechenweg (Beispiele der Stufe 1)
 function LogExample({ example }: { example: LogCardExample }) {
   const { level, family, seed } = example.logs
   const task = useMemo(() => planLogTask({ level, seed: blockSeed('logarithmengesetze', seed) }, undefined, family), [level, family, seed])
-  return <TaskLines task={task} />
+  return (
+    <>
+      <TaskLines task={task} />
+      {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
+    </>
+  )
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet

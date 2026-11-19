@@ -2544,6 +2544,24 @@ Neue Entscheidungen unten anfügen.
     Formel, die am Handy nicht umbrach (bei acht Messwerten 143 Pixel zu breit). Jetzt steht jede Abweichung als eigene Formel, getrennt
     durch Semikolons. Aufgefallen ist es, weil der neue Baustein die Aufgabennummern verschoben hat und ein Browser-Test nun genau diese
     Aufgabe traf.
+- 19.11.2026: M13 Schritt 5c-3c (Bild „Hochzahlen-Leiter“, Spur A). Entscheidungen:
+  - **Erst strecken, dann aneinandersetzen:** Am Anfang zeigt jeder Pfeil nur den Logarithmus der Zahl (ihre Stelle), dann streckt die Zahl
+    davor den Pfeil bzw. ein Minus dreht ihn um, erst danach rücken die Pfeile aneinander. Jeder Pfeil hat eine eigene Zeile (wie eine Treppe),
+    damit sich keine Pfeile überdecken; zum Schluss der violette Pfeil „zusammen“.
+  - **„Abzählen“ beim Einzeln-Ausrechnen** (zwei Drittel der Stufe 1): Dort wird nichts zusammengefasst, also gibt es nichts aneinanderzusetzen.
+    Stattdessen wächst jeder Pfeil Abschnitt für Abschnitt (jeder Abschnitt heißt mal die Basis); je Basis eine eigene Leiter, höchstens drei.
+  - **Typischer Fehler:** Der geplante („$\lg(u + v)$ landet nicht bei $\lg u + \lg v$“, bei Potenzen „Summe in der Hochzahl als Summe von
+    Potenzen“) braucht zwei Glieder mit Plus und passt nur bei etwa jeder dritten Aufgabe zum Zusammenfassen und zur Potenz. Sonst zeigt das
+    Bild das übersehene Minus, beim Einzeln-Ausrechnen einen falschen Wert aus dem Rechenweg (wie bei „Faktoren zählen“ Ersatzfehler, damit
+    fast jedes Bild einen Fehler hat).
+  - **Höchstens 10 Abschnitte je Leiter** (am Handy noch lesbar, das Bild wird kleiner gesetzt). Längere fallen weg; das trifft vor allem die
+    Basis 2 mit Faktoren 2 und 3 (6 bis 10 % der Aufgaben zum Zusammenfassen und zur Potenz ohne Bild).
+  - **Lernkarte „Potenz und Logarithmus heben sich auf“:** Beispiel der Stufe 1 jetzt Nummer 2 statt 3, damit der geplante Fehler zu sehen ist
+    (bei Nummer 3 wäre die Leiter mit dem Fehler zu lang).
+  - **Bewegung aus einer reinen Ablauf-Rechnung** (wie „Kurve aufbauen“) mit `requestAnimationFrame`, nicht mit CSS-Übergängen: Ein umgedrehter
+    Pfeil muss durch die Länge 0 laufen, mit Übergängen wäre er nur zur Seite gerutscht.
+  - **Nach der unabhängigen Prüfung** (10 000 Aufgaben, ohne Rechenfehler): Die Sätze zum Umdrehen nennen ihren Pfeil selbst, und der Satz am
+    Anfang erklärt Zahlen ohne Logarithmus ($2 = \log_{6} 36$); ein Test rechnet jetzt jede Gleichung in den Sätzen nach.
 - 19.11.2026: M10 Schritt 2a-1 (Bewegungen: gleichförmige Bewegung, Spur B). Entscheidungen:
   - **Schritt 2a geteilt** (wie 1a und 1b): 2a-1 gleichförmige Bewegung mit der neuen Tätigkeit „Bewegungen“ und dem Bild „Bewegung
     abspielen“, 2a-2 beschleunigen und bremsen (Pfeil für $a$, Fläche unter der schrägen $v$-$t$-Geraden), 2a-3 freier Fall und
