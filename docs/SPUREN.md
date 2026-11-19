@@ -4,14 +4,14 @@ Wunsch des Nutzers (15.11.2026): Alle vier Klausuren des 1. Semesters liegen zwi
 12.02.2027 (Mathematik 1, Physik 1 mit Chemie, Technische Mechanik 1, Werkstoffkunde). Nacheinander reicht die
 Zeit nicht, deshalb gibt es bis dahin vier **Spuren**, je Fach eine. **Seit 18.11.2026 startet der Nutzer jede Sitzung
 selbst** (eine nach der anderen, vor allem Mathe und Mechanik); die geplanten Aufgaben sind ausgeschaltet. Grund: Vier
-automatische Spuren auf „Sehr hoch“ brauchten das Kontingent in anderthalb Tagen auf, danach stand alles; mehrere
+automatische Spuren auf „Extra hoch“ brauchten das Kontingent in anderthalb Tagen auf, danach stand alles; mehrere
 Schritte brachen am Limit ab, und niemand testete zwischendurch (Zählung in docs/ENTSCHEIDUNGEN.md, 18.11.2026).
 
 ## Die Spuren
 
 | Spur | Fach | Plan | Jetzt | Danach |
 |---|---|---|---|---|
-| A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 5c-2b-2 fertig (19.11.2026, Summen mit Wurzeln in Stufe 3 bis 5 der „Wurzelgesetze“: gleichartige Wurzeln, binomische Formeln, Gegenstück, Summe unter der Wurzel), als Nächstes 5c-2c (Bild „Faktoren zählen“; „Sehr hoch“, neues Bild), dann 5c-3, 6a | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
+| A | Mathematik 1 | [PLAN-M13.md](PLAN-M13.md) (freigegeben) | M13 Schritt 5c-2b-2 fertig (19.11.2026, Summen mit Wurzeln in Stufe 3 bis 5 der „Wurzelgesetze“: gleichartige Wurzeln, binomische Formeln, Gegenstück, Summe unter der Wurzel), als Nächstes 5c-2c (Bild „Faktoren zählen“; „Extra hoch“, neues Bild), dann 5c-3, 6a | M13 fertig: anhalten und den Nutzer fragen; dann läuft Spur B |
 | B | Physik 1 mit Chemie | [PHYSIK.md](PHYSIK.md) → [PLAN-M10.md](PLAN-M10.md) (freigegeben 15.11.2026); Chemie: [PLAN-M4.md](PLAN-M4.md) | M10 Schritt 1b-1 fertig (16.11.2026, signifikante Stellen), als Nächstes 1b-2 (Messreihen, Messabweichungen), dann 1b-3, dann 2 (Reihenfolge: Einheiten, Bewegungen, Kräfte, Diagramme, Würfe, Klausurmodus, …) | M10 bauen, mit Klausurmodus; Chemie N3 und N4, sobald der Nutzer die Skripte hochlädt; N2b bis N2f und N5, wenn M10 auf etwas wartet |
 | C | Technische Mechanik 1 | [MECHANIK.md](MECHANIK.md) → [PLAN-M11.md](PLAN-M11.md) (freigegeben) | M11 Schritt 2c-1 fertig (17.11.2026, Freischneiden Stufe 4: zwei Teile mit Gelenk), als Nächstes 2c-2 (Stufe 5: drei Teile, Walzen, Leiter mit Seil), dann 2c-3 (frei an mehreren Teilen), 2d, 3 | M11 bauen, mit Klausurmodus; danach läuft Spur D |
 | D | Werkstoffkunde | [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) → [PLAN-M5.md](PLAN-M5.md) (freigegeben 15.11.2026) | M5 Schritt 2b-1 fertig (17.11.2026, Thema „Zustandsdiagramme lesen“ spielbar mit Ableseaufgaben aus der Engine), als Nächstes 2b-2 (Wissensfragen auf 15 je Stufe, Erstarrungsintervall), dann 2c | M5 bauen; Kapitel 8 bis 15, sobald sie erscheinen |
@@ -19,7 +19,7 @@ Schritte brachen am Limit ab, und niemand testete zwischendurch (Zählung in doc
 **Manuell:** Der Nutzer schreibt z. B. „Mach den nächsten Schritt von Spur A (Mathe) laut docs/SPUREN.md.“ Die
 Sitzung arbeitet den Ablauf unten ab (Schild, offene Fragen, ein Schritt, Pull Request, warten bis übernommen) und sagt am
 Ende, was sich ausprobieren lässt, welcher Schritt welcher Spur als Nächstes dran ist und welcher Aufwand dafür nötig ist:
-„Hoch“ als Regel, „Sehr hoch“ nur für Schritte, die neue Rechenteile der Engine oder neue Bilder bauen. Nach den Klausuren: M14 (einheitliche Struktur wie Chemie, Wunsch des Nutzers), M12
+„Hoch“ als Regel, „Extra hoch“ nur für Schritte, die neue Rechenteile der Engine oder neue Bilder bauen. Nach den Klausuren: M14 (einheitliche Struktur wie Chemie, Wunsch des Nutzers), M12
 (Nachschlagewerk), M6b (Bilder in Mathe), Rest von M6, M9. Was ein Fach davon für die Klausur braucht, baut
 seine Spur selbst. Die Prüfung der Chemie-Unterlagen macht der Nutzer selbst (Unterlagen hochladen).
 
