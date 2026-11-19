@@ -171,7 +171,8 @@ test('5c-3b geführt: abschätzen (Vorzeichen), vertauschte Basen, Basiswechsel'
 
   const change = seedOf(3, 'basiswechsel')
   await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${change}`)
-  await expect(page.getByText(`zur Basis`)).toBeVisible()
+  await expect(page.getByText('Schreibe als einen Logarithmus zur Basis')).toBeVisible()
+  await expect(page.getByText('Wechsle zur Basis', { exact: true })).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Basiswechsel')
   expect(errors).toEqual([])
