@@ -32,7 +32,8 @@ export type FreeVerdict = {
 export type KeyboardSpec =
   // constants: Tasten e und π statt y und Komma (Aufgaben mit x^e, π², ln π …, M13 Schritt 4a-2)
   | { readonly kind: 'derivative'; readonly constants?: boolean }
-  | { readonly kind: 'fraction'; readonly letters: readonly string[]; readonly blocks: boolean; readonly root: boolean; readonly imag?: boolean; readonly hyperbolic?: boolean }
+  // nthRoot: auch die Taste für die n-te Wurzel (Wurzelgesetze, M13 Schritt 5c-2b)
+  | { readonly kind: 'fraction'; readonly letters: readonly string[]; readonly blocks: boolean; readonly root: boolean; readonly imag?: boolean; readonly hyperbolic?: boolean; readonly nthRoot?: boolean }
   | { readonly kind: 'rearrange'; readonly letters: readonly string[]; readonly root: boolean; readonly exp?: boolean; readonly trig?: boolean; readonly pi?: boolean }
   // Vektoren (M7): Zahlen, Brüche, Wurzeln, Klammern, Komma
   | { readonly kind: 'vector' }

@@ -355,9 +355,15 @@ Pull Request.
      Bausteinen: so gebaut“. **5c-2 geteilt** (19.11.2026, weil der Schritt sehr groß ist):
      - **5c-2a:** Baustein „Potenzgesetze“ in fünf Stufen, geführt und frei, typische Fehler, Lernkarten, eigene Engine
        (`src/engine/powers/`). **Fertig** (19.11.2026), Einzelheiten unten unter „Potenzgesetze: so gebaut“.
-     - **5c-2b:** Baustein „Wurzelgesetze“: Wurzeln als Potenzen mit Bruch-Hochzahl ($\sqrt[3]{a^{2}} = a^{\frac{2}{3}}$), teilweise
-       Wurzel ziehen ($\sqrt{50} = 5\sqrt{2}$), Nenner rational machen (mit der Wurzel erweitern, auch dritte Wurzel und Buchstaben; bei
-       Summen mit dem Gegenstück), $\sqrt{c^{2}} = \lvert c\rvert$ nur mit positiven Buchstaben umgangen, in fünf Stufen.
+     - **5c-2b** (geteilt am 19.11.2026, weil der Schritt sehr groß ist; Summen mit Wurzeln brauchen eine eigene Rechnung):
+       - **5c-2b-1:** Baustein „Wurzelgesetze“ für Produkte und Brüche: Wurzeln als Potenzen mit Bruch-Hochzahl
+         ($\sqrt[3]{a^{2}} = a^{\frac{2}{3}}$), Wurzeln malnehmen und teilen, teilweise Wurzel ziehen ($\sqrt{50} = 5\sqrt{2}$), Nenner
+         rational machen mit einer Wurzel (auch dritte und vierte Wurzel und Buchstaben), Wurzeln in Wurzeln, $\sqrt{c^{2}} = \lvert c\rvert$
+         mit positiven Buchstaben umgangen, in fünf Stufen, geführt und frei, typische Fehler, Lernkarten, eigene Engine
+         (`src/engine/roots/`). **Fertig** (19.11.2026), Einzelheiten unten unter „Wurzelgesetze: so gebaut“.
+       - **5c-2b-2:** Summen mit Wurzeln: gleichartige Wurzeln zusammenfassen ($\sqrt{12} + \sqrt{27} = 5\sqrt{3}$), binomische Formeln
+         mit Wurzeln, Nenner rational machen mit dem Gegenstück (dritte binomische Formel, auch mit Buchstaben; Erweitern mit
+         $\sqrt{a} - \sqrt{b}$ nur für $a \ne b$), Summe unter der Wurzel erst ausklammern; als neue Familien in Stufe 3 bis 5.
      - **5c-2c:** Bild „Faktoren zählen“: Potenzen als Reihe ihrer Faktoren ($a^{3} \cdot a^{2}$ = fünf Kästchen $a$); beim Teilen kürzen
        sich Kästchen oben und unten paarweise weg, was unten übrig bleibt, ist die negative Hochzahl; „Typischen Fehler zeigen“:
        Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten.
@@ -960,6 +966,84 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   „bleibt positiv“ bei negativer Basis, „Basen addiert“ beim Teilen); eine Zahl wird mit der Potenz derselben Primzahl verrechnet
   ($\frac{4 \cdot 3^{n - 1}}{3} = 4 \cdot 3^{n - 2}$); unnatürliche Klammern wie $\left(\frac{z^{-2}}{c\,z^{-2}}\right)^{2}$ auch in Zwischenständen
   ausgefiltert. Tests dazu im Block „Funde der unabhängigen Prüfung“.
+
+## Wurzelgesetze: so gebaut (Schritt 5c-2b-1)
+
+- **Baustein** „Wurzelgesetze“ (Id `wurzelgesetze`, Code 83) in der Gruppe „Gesetze“ von „Terme umformen“, in jeder Stufe allein
+  spielbar. Eigene Engine `src/engine/roots/`; Nummern mit Baustein („wurzelgesetze.2-4711“). Mit anderen Bausteinen angekreuzt kommt
+  jeder angekreuzte Baustein etwa gleich oft dran (Potenz- und Wurzelgesetze je mit dem Anteil $\frac{1}{k}$, $k$ = angekreuzte Bausteine
+  der Stufe).
+- **Stufen** (Kurznamen der Tätigkeit): 1 Zahlen (Wurzeln malnehmen und teilen wie $\frac{\sqrt{8} \cdot \sqrt{6}}{\sqrt{3}}$, Nenner
+  rational machen, Potenzen mit Bruch-Hochzahl ausrechnen wie $\frac{8^{\frac{2}{3}} \cdot 9^{-\frac{1}{2}}}{16^{\frac{3}{4}}}$, Wurzeln und
+  Potenzen derselben Primzahl zu einer Wurzel), 2 Produkte (ein Buchstabe „als Potenz schreiben“ wie $\frac{\sqrt{a} \cdot
+  \sqrt[3]{a^{2}}}{\sqrt[6]{a}}$, Wurzeln mit Zahlen und Buchstaben malnehmen, Nenner rational mit Buchstaben), 3 Summen der Hochzahlen
+  (zwei Buchstaben, Klammern mit Hochzahl wie $\left(\sqrt[3]{a^{2}b}\right)^{6}$, Brüche unter der Wurzel), 4 Zerlegen (verschiedene
+  Wurzelexponenten zu einer Wurzel, dritte und vierte Wurzel im Nenner, erst teilweise ziehen), 5 Profi (Wurzeln in Wurzeln wie
+  $\sqrt{a\sqrt{a}}$, Klammern um Brüche aus Potenzen, alles zusammen). Unter 200 Aufgaben je Stufe 152, 163, 184, 183, 188 Formen,
+  keine über 3 %.
+- **Zwei Rechenwege** (`roots/solve.ts`, die Familie der Aufgabe wählt): **Wurzelweg** bei gleichem Wurzelexponenten: unter eine Wurzel
+  schreiben (Radikand ausgerechnet und gekürzt), teilweise Wurzel ziehen (Bruch unter der Wurzel in Zähler- und Nennerwurzel), Nenner
+  rational machen (erweitern mit der kleinsten Ergänzung zur vollen Potenz, $\sqrt[3]{4}$ mit $\sqrt[3]{2}$), kürzen. **Potenzweg**:
+  Wurzeln von innen nach außen als Potenzen, Klammern auflösen, Zahlen als Potenzen ihrer Primzahl, je Basis zusammenfassen (Brüche
+  addieren), Ergebnis in der verlangten Form: „Schreibe als Potenz“ (ohne Wurzel, negative Hochzahlen im Nenner), „Berechne ohne
+  Taschenrechner“ (eine Zahl) oder mit einer Wurzel (`rootForm`: ganze Faktoren vor die Wurzel, Wurzelexponent = kleinstes gemeinsames
+  Vielfaches der Nenner, Nenner ohne Wurzel, $x^{-\frac{1}{3}} = \frac{\sqrt[3]{x^{2}}}{x}$). Jede Antwort ist der ganze Term nach dem
+  Schritt, jede falsche Antwort ein typischer Fehler an dieser Stelle mit anderem Wert.
+- **Exakter Wert** (`roots/term.ts`, `Val`): Vorzeichen und Hochzahlen (Brüche) je Primzahl und Buchstabe. Zwei Terme sind gleich, wenn
+  diese Hochzahlen gleich sind (eindeutige Zerlegung, Buchstaben positiv); so vergleicht die Engine falsche Antworten exakt.
+- **Freier Modus** (`roots/free.ts`): Ergebnis eintippen, Tastatur mit den Buchstaben der Aufgabe, $\sqrt{\;}$ und $\sqrt[n]{\;}$
+  (`KeyboardSpec.nthRoot`). Fertig je nach Auftrag: als Potenz ohne Wurzel und ohne negative Hochzahl; sonst höchstens eine Wurzel, nicht
+  im Nenner, nichts mehr zu ziehen, kein Bruch unter der Wurzel, Wurzelexponent und Hochzahlen nicht mehr kürzbar ($\sqrt[4]{4}$),
+  keine Bruch-Hochzahl, Zahlen gekürzt.
+- **Lernkarten** (`explain/rootCards.ts`): „Wurzeln als Potenzen“, „Rechnen mit Bruch-Hochzahlen“, „Wurzeln malnehmen und teilen“,
+  „Teilweise Wurzel ziehen“, „Nenner rational machen“; Beispiele sind Aufgaben des Baukastens.
+- **Typische Fehler** (Katalog, `roots/errorRules.ts`, je mit eigener Erklärung):
+
+  | Id | Fehler | Beispiel |
+  | --- | --- | --- |
+  | `wg-pot-kehrwert` | Wurzelexponent und Hochzahl vertauscht | $\sqrt[3]{a^{2}} = a^{\frac{3}{2}}$ |
+  | `wg-pot-minus` | Die Wurzel als negative Hochzahl geschrieben | $\sqrt{a} = a^{-\frac{1}{2}}$ |
+  | `wg-pot-hoch` | Die Hochzahl unter der Wurzel vergessen | $\sqrt[3]{a^{2}} = a^{\frac{1}{3}}$ |
+  | `wg-pot-zahl` | Die Zahl unter der Wurzel nicht mitgezogen | $\sqrt{4a} = 4a^{\frac{1}{2}}$ |
+  | `wg-pot-teil` | Nur den ersten Faktor unter der Wurzel umgeschrieben | $\sqrt{a^{2}b} = a b$ |
+  | `wg-zus-bruch` | Bei den Bruch-Hochzahlen Zähler und Nenner addiert | $a^{\frac{1}{2}} \cdot a^{\frac{1}{3}} = a^{\frac{2}{5}}$ |
+  | `wg-zus-gleichnamig` | Beim Gleichnamigmachen die Zähler nicht erweitert | $a^{\frac{3}{4}} \cdot a^{\frac{1}{6}} = a^{\frac{4}{12}}$ |
+  | `wg-zus-mal` | Hochzahlen malgenommen statt addiert | $a^{\frac{1}{2}} \cdot a^{\frac{2}{3}} = a^{\frac{1}{3}}$ |
+  | `wg-zus-nennerplus` | Hochzahl aus dem Nenner addiert statt abgezogen | $\frac{a^{\frac{3}{4}}}{a^{\frac{1}{2}}} = a^{\frac{5}{4}}$ |
+  | `wg-klammer-addiert` | Hochzahlen addiert statt malgenommen | $\left(a^{\frac{2}{3}}\right)^{6} = a^{\frac{20}{3}}$ |
+  | `wg-klammer-teil` | Nur den ersten Faktor in der Klammer potenziert | $\left(a^{\frac{1}{2}} b^{\frac{1}{3}}\right)^{6} = a^{3} b^{\frac{1}{3}}$ |
+  | `wg-klammer-zahl` | Die Zahl in der Klammer nicht potenziert | $\left(4a^{\frac{1}{2}}\right)^{\frac{3}{2}} = 4a^{\frac{3}{4}}$ |
+  | `wg-basis-hoch` | Zahl durch die Primzahl ersetzt, Hochzahl vergessen | $8^{\frac{2}{3}} = 2^{\frac{2}{3}}$ |
+  | `wg-basis-addiert` | Beim Umschreiben die Hochzahlen addiert | $8^{\frac{2}{3}} = 2^{\frac{11}{3}}$ |
+  | `wg-basis-mal` | Basis mal Hochzahl gerechnet | $8^{\frac{2}{3}} = \frac{16}{3}$ |
+  | `wg-erg-negativ-minus` | Negative Hochzahl als Minus gelesen | $a^{-\frac{1}{2}} = -a^{\frac{1}{2}}$ |
+  | `wg-erg-negativ-weg` | Das Minus der Hochzahl übersehen | $2^{-1} \cdot 3^{-1} = 6$ |
+  | `wg-erg-mal-hoch` | Basis mal Hochzahl statt Potenz | $2^{3} = 6$ |
+  | `wg-erg-kehrwert` | Beim Schreiben als Wurzel Wurzelexponent und Hochzahl vertauscht | $a^{\frac{2}{3}} = \sqrt{a^{3}}$ |
+  | `wg-erg-hoch-vergessen` | Den Zähler der Hochzahl vergessen | $a^{\frac{2}{3}} = \sqrt[3]{a}$ |
+  | `wg-eine-plus` | Unter der Wurzel addiert statt malgenommen | $\sqrt{8} \cdot \sqrt{2} = \sqrt{10}$ |
+  | `wg-eine-mal` | Beim Teilen die Zahlen unter der Wurzel malgenommen | $\frac{\sqrt{8}}{\sqrt{2}} = \sqrt{16}$ |
+  | `wg-eine-ohne` | Die Wurzel weggelassen | $\sqrt{8} \cdot \sqrt{2} = 16$ |
+  | `wg-eine-index` | Wurzelexponenten addiert | $\sqrt{8} \cdot \sqrt{2} = \sqrt[4]{16}$ |
+  | `wg-eine-koeff` | Zahl vor der Wurzel ohne Hochzahl unter die Wurzel geholt | $2\sqrt{3} \cdot \sqrt{6} = \sqrt{36}$ |
+  | `wg-teil-quadrat` | Den Faktor herausgeholt, ohne die Wurzel aus ihm zu ziehen | $\sqrt{72} = 36\sqrt{2}$ |
+  | `wg-teil-halbiert` | Wurzel ziehen mit Teilen verwechselt | $\sqrt{72} = 18\sqrt{2}$ |
+  | `wg-teil-rest` | Den Rest ohne Wurzel herausgeholt | $\sqrt{72} = 12$ |
+  | `wg-teil-restweg` | Den Rest unter der Wurzel vergessen | $\sqrt{72} = 6$ |
+  | `wg-teil-index` | Den Wurzelexponenten vergessen | $\sqrt[3]{54} = 3\sqrt{2}$ |
+  | `wg-teil-bruch` | Nur im Zähler die Wurzel gezogen | $\sqrt{\frac{4}{3}} = \frac{2}{3}$ |
+  | `wg-erw-nurnenner` | Nur den Nenner erweitert | $\frac{2}{\sqrt{3}} = \frac{2}{3}$ |
+  | `wg-erw-hoch` | Die Wurzel aus dem Nenner nach oben geschrieben | $\frac{2}{\sqrt{3}} = 2\sqrt{3}$ |
+  | `wg-erw-quadrat` | Wurzel mal Wurzel als Quadrat gerechnet | $\frac{2}{\sqrt{3}} = \frac{2\sqrt{3}}{9}$ |
+  | `wg-erw-wieq` | Bei der dritten Wurzel wie bei der Quadratwurzel erweitert | $\frac{2}{\sqrt[3]{4}} = \frac{2\sqrt[3]{4}}{4}$ |
+  | `wg-kuerzen-radikand` | Gegen die Zahl unter der Wurzel gekürzt | $\frac{6\sqrt{3}}{3} = 6$ |
+  | `wg-kuerzen-beide` | Doppelt gekürzt: vor und unter der Wurzel | $\frac{6\sqrt{3}}{3} = 2$ |
+  | `wg-kuerzen-abgezogen` | Abgezogen statt geteilt | $\frac{6\sqrt{3}}{3} = 3\sqrt{3}$ |
+
+- **Tests** `roots/roots.test.ts`: je Stufe 200 Aufgaben gegen eine Gegenprobe mit Zahlen, auch jeder Zwischenstand; keine falsche Antwort
+  gleichwertig, je Schritt mindestens drei Antworten; Ergebnis in der verlangten Form; Formeln lesbar; Abwechslung; freier Modus erkennt
+  jede falsche Antwort als benannten Fehler und jeden Zwischenstand als „noch nicht fertig“; jedes Katalogbeispiel ist wirklich falsch;
+  jeder Fehler auf genau einer Karte, kommt in Aufgaben vor und lässt sich gezielt üben. Browser-Test `e2e/roots.spec.ts`.
 
 ## Bekannte Risiken
 

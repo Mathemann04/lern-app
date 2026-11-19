@@ -55,8 +55,8 @@ test('Von der Startseite über Mathe zu „Terme umformen" (Brüche) und eine Au
   await expectCleanPage(page, 'Thema Brüche')
 
   await page.getByRole('link', { name: 'Stufe 1 geführt üben' }).click()
-  // alle Bausteine angekreuzt: auch Potenzgesetze (seit M13 Schritt 5c-2a, eigene Nummern)
-  await expect(page).toHaveURL(/#\/ueben\/brueche\/(potenzgesetze\.)?1-\d+$/)
+  // alle Bausteine angekreuzt: auch Potenz- und Wurzelgesetze (seit M13 Schritt 5c-2a bzw. 5c-2b, eigene Nummern)
+  await expect(page).toHaveURL(/#\/ueben\/brueche\/((potenz|wurzel)gesetze\.)?1-\d+$/)
   await solveWholeTask(page)
   await expect(page.getByTestId('result')).toBeVisible()
   await expectCleanPage(page, 'Aufgabe gelöst')

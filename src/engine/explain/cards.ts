@@ -59,6 +59,7 @@ import { MGL_CARD_LIST } from './mglCards.ts'
 import { LIMIT_CARD_LIST } from './limitCards.ts'
 import { FUNCTION_CARD_LIST } from './functionCards.ts'
 import { POWER_CARD_LIST } from './powerCards.ts'
+import { ROOT_CARD_LIST } from './rootCards.ts'
 import { MECH_CARD_LIST } from './mechCards.ts'
 import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
@@ -67,6 +68,7 @@ import type { PartsBlock } from '../mech/freeBodyParts.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { PowerFamily } from '../powers/tasks.ts'
+import type { RootFamily } from '../roots/tasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -163,7 +165,11 @@ export type WkCardExample = { readonly wk: { readonly course: string; readonly k
 // Rechenweg rechnet engine/powers/
 export type PowerCardExample = { readonly pot: { readonly level: Level; readonly family: PowerFamily; readonly seed: number } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample
+// Beispiel einer Karte zu den Wurzelgesetzen (M13 Schritt 5c-2b): eine Aufgabe des Baukastens (Stufe, Familie, Startwert), den
+// Rechenweg rechnet engine/roots/
+export type RootCardExample = { readonly wg: { readonly level: Level; readonly family: RootFamily; readonly seed: number } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -174,6 +180,7 @@ export const isMechExample = (e: CardExample): e is MechCardExample => 'mech' in
 export const isPhysExample = (e: CardExample): e is PhysCardExample => 'phys' in e
 export const isWkExample = (e: CardExample): e is WkCardExample => 'wk' in e
 export const isPowerExample = (e: CardExample): e is PowerCardExample => 'pot' in e
+export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -519,6 +526,7 @@ export const CARDS: readonly Card[] = [
   },
   ...FRACTION_CARD_LIST,
   ...POWER_CARD_LIST,
+  ...ROOT_CARD_LIST,
   ...REARRANGE_CARD_LIST,
   ...VECTOR_CARD_LIST,
   ...LINE_CARD_LIST,
@@ -578,7 +586,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 

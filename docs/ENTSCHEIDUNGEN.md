@@ -2339,3 +2339,22 @@ Neue Entscheidungen unten anfügen.
     vorkommt, keine negative Hochzahl und keine Hochzahl 0 dasteht, Zahlen ausgerechnet und gekürzt sind (auch nicht $\frac{23 \cdot 2^{n -
     1}}{2}$), keine Klammer mit Hochzahl um ein Produkt und, wo das Ergebnis keine Summe hat, keine Summe mehr. $4^{n}$ und $2^{2n}$ zählen
     beide als fertig.
+- 19.11.2026: M13 Schritt 5c-2b-1 (Wurzelgesetze, Spur A). Entscheidungen:
+  - **5c-2b geteilt:** 5c-2b-1 Wurzeln in Produkten und Brüchen, 5c-2b-2 Summen mit Wurzeln (gleichartige Wurzeln, binomische Formeln,
+    Gegenstück). Summen brauchen eine eigene Rechnung mit Summen von Wurzeln; so kommt der größere Teil schneller zum Ausprobieren.
+  - **Eigene Engine** `src/engine/roots/` neben `powers/`: Wurzeln als eigene Faktoren (Index, Radikand), exakter Wert als Hochzahlen
+    (Brüche) je Primzahl und Buchstabe. Die Potenz-Engine kennt keine Zahlen mit Bruch-Hochzahl und keine Wurzeln; sie umzubauen hätte
+    5c-2a gefährdet. Nummern „wurzelgesetze.2-4711“ (Code 83), Fehler mit Vorsilbe „wg-“ (die Bruch-Engine hat schon „wurzel-…“).
+  - **Zwei Rechenwege:** Bei gleichem Wurzelexponenten rechnet die App wie im Skript mit Wurzeln (unter eine Wurzel, teilweise ziehen,
+    erweitern, kürzen), bei verschiedenen Wurzelexponenten und Wurzeln in Wurzeln über Potenzen mit Bruch-Hochzahl. Welcher Weg, legt
+    die Familie der Aufgabe fest; der Arbeitsauftrag sagt die verlangte Form („Schreibe als Potenz“, „Berechne ohne Taschenrechner“,
+    „Vereinfache“, „… und schreibe mit einer Wurzel“).
+  - **Endform mit einer Wurzel:** ganze Faktoren vor die Wurzel, eine Wurzel mit dem kleinsten gemeinsamen Vielfachen der Nenner als
+    Wurzelexponent ($\sqrt{2} \cdot \sqrt[3]{3} = \sqrt[6]{72}$), Nenner ohne Wurzel. Erweitert wird mit der kleinsten Ergänzung zur
+    vollen Potenz ($\frac{2}{\sqrt[3]{4}}$ mit $\sqrt[3]{2}$), nicht mit der ganzen Wurzel hoch $n - 1$.
+  - **Kein Betrag:** Alle Buchstaben stehen für positive Zahlen (Hinweis unter jeder Aufgabe mit Buchstaben), so gilt
+    $\sqrt{a^{2}} = a$ ohne Fallunterscheidung, wie im Plan.
+  - **Gleicher Wert, zwei Fehler:** „Im Nenner das Minus behalten“ ($\frac{1}{a^{-q}}$) hat denselben Wert wie „Minus übersehen“; die
+    App nennt nur den zweiten, sonst wüsste der freie Modus nicht, welchen Fehler er meldet.
+  - **Mischung:** Potenz- und Wurzelgesetze kommen je mit dem Anteil $\frac{1}{k}$ dran ($k$ = alle angekreuzten Bausteine, die es in der
+    Stufe gibt), also so oft wie jeder andere angekreuzte Baustein.

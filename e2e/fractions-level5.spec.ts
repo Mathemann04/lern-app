@@ -403,8 +403,8 @@ test('Gezielt üben: „Die vorderen Brüche mit weggestrichen" von der Lernkart
 test('Stufe 5: zehn neue Aufgaben nacheinander mit verschiedener Form', async ({ page }) => {
   for (let i = 0; i < 10; i++) {
     await page.goto('./#/ueben/brueche/5')
-    // seit M13 Schritt 5c-2a kommen auch Potenzgesetze dran (eigene Nummern)
-    await expect(page).toHaveURL(/#\/ueben\/brueche\/(potenzgesetze\.)?5-\d+$/)
+    // seit M13 Schritt 5c-2a bzw. 5c-2b kommen auch Potenz- und Wurzelgesetze dran (eigene Nummern)
+    await expect(page).toHaveURL(/#\/ueben\/brueche\/((potenz|wurzel)gesetze\.)?5-\d+$/)
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Aufgabe ${i + 1}`)
   }

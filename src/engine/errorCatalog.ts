@@ -4,6 +4,7 @@ import { ERROR_RULES } from './derive/errorRules.ts'
 import { PREPARE_MISTAKES } from './derive/prepare.ts'
 import { FRACTION_ERROR_RULES } from './fraction/errorRules.ts'
 import { POWER_ERROR_RULES } from './powers/errorRules.ts'
+import { ROOT_ERROR_RULES } from './roots/errorRules.ts'
 import { REARRANGE_ERROR_RULES } from './rearrange/errorRules.ts'
 import { VECTOR_ERROR_RULES } from './linalg/errorRules.ts'
 import { LINE_ERROR_RULES } from './linalg/lineErrorRules.ts'
@@ -44,7 +45,7 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
   ableiten: [...ERROR_RULES, ...PREPARE_MISTAKES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
   // seit M13 Schritt 5c-2a dazu die Potenzgesetze (Vorsilbe „pot-“)
-  brueche: [...FRACTION_ERROR_RULES, ...POWER_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
+  brueche: [...FRACTION_ERROR_RULES, ...[...POWER_ERROR_RULES, ...ROOT_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))],
   vektoren: VECTOR_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Geraden und Ebenen (M7 Schritt 6): eigene Fehler und die aus „Vektoren“, die dort mitrechnen (Verbindungsvektor, Kreuzprodukt, Länge)
   geraden: [...LINE_ERROR_RULES, ...VECTOR_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),

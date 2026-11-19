@@ -1,6 +1,6 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
 import { type Block, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
-import { POWER_BLOCK_ID, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
+import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 
@@ -128,7 +128,7 @@ export type Course = {
   // Bausteine nur zum Ankreuzen, Aufgabennummern weiter ohne Baustein („3-4711“; Terme umformen, M13 Schritt 5c-1): Adressen wie
   // „hyperbel.4-3“ gibt es dort nicht
   readonly plainNumbers?: boolean
-  // … außer für diese Bausteine (eigene Engine, M13 Schritt 5c-2a: Potenzgesetze, „potenzgesetze.2-4711“)
+  // … außer für diese Bausteine (eigene Engine, M13 Schritt 5c-2a: Potenzgesetze, „potenzgesetze.2-4711“; 5c-2b: Wurzelgesetze)
   readonly numberBlocks?: readonly string[]
   // Knopf „nur“ wirkt nur in der eigenen Gruppe (Tätigkeiten, bei denen eine Aufgabe aus jeder Gruppe Bausteine braucht, wie
   // Ableiten mit Funktionen und Regeln, M13 Schritt 4a-1): „nur Kettenregel“ lässt die Funktionen, wie sie sind
@@ -1221,7 +1221,7 @@ export const SUBJECTS: readonly Subject[] = [
             // Tätigkeit „Terme umformen“ (M6, bis M13 Schritt 5c-1 „Vereinfachen“; die Id bleibt): seit 5c-1 mit Bausteinen zu den
             // Aufgaben, die es schon gibt (Stufen wie bisher)
             title: 'Terme umformen',
-            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenzgesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
+            description: 'Bausteine ankreuzen: Zahlenbrüche, ausklammern, zerlegen, Doppelbrüche, Potenz- und Wurzelgesetze, Wurzeln, e und ln, Winkelfunktionen bis zu Partialbrüchen, Grenzwerten und komplexen Zahlen',
             icon: 'fraction',
             cards: 'brueche',
             levels: fractionLevels,
@@ -1230,8 +1230,9 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(FRACTION_BLOCKS, TERM_COMBOS),
             blockCombos: splitCombos(TERM_COMBOS),
             plainNumbers: true,
-            // seit M13 Schritt 5c-2a: Potenzgesetze mit eigener Engine und eigenen Nummern („potenzgesetze.2-4711“)
-            numberBlocks: [POWER_BLOCK_ID],
+            // seit M13 Schritt 5c-2a: Potenzgesetze, seit 5c-2b Wurzelgesetze mit eigener Engine und eigenen Nummern
+            // („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“)
+            numberBlocks: OWN_ENGINE_BLOCKS,
           },
           {
             id: REARRANGE,
