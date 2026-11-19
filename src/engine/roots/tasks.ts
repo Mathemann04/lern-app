@@ -1,7 +1,7 @@
 import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, rat } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
-import { type RootRoute, type RootSolution, type RootTarget, anyRoot, solveRoot } from './solve.ts'
+import { MAX_ROOT_INDEX, type RootRoute, type RootSolution, type RootTarget, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
 import { type Fac, type Flat, extractInt, flatLatex, fnum, fparen, fpow, froot, gcdOf, lettersOf, rootForm, valueOf } from './term.ts'
 
 // Baukasten der Wurzelgesetze (M13 Schritt 5c-2b): Familien je Stufe, jede setzt ihre Aufgaben aus Teilen zusammen (Anzahl und
@@ -83,7 +83,7 @@ function rational(rng: Rng, level: Level): Built {
   if (twoRoots) bot.push(froot(k, radicand(false)))
   const top: Fac[] = []
   if (rng.chance(0.8)) top.push(fnum(rng.pick(level === 1 ? [2, 3, 4, 6, 8, 9, 10, 12, 15, 18] : [2, 3, 4, 6, 8, 9, 12])))
-  if (letters.length > 0 && rng.chance(0.6)) top.push(fpow(rng.pick(letters), rng.int(1, 3)))
+  if (letters.length > 0 && rng.chance(0.7)) top.push(fpow(rng.pick(letters), rng.int(1, 3)))
   if (rng.chance(0.3)) top.push(froot(k, [fnum(rng.pick(k === 2 ? [2, 3, 5, 6] : [2, 3, 4]))]))
   if (top.length === 0) top.push(fnum(1))
   return { root: { sign: 1, top, bot }, route: 'wurzel', target: 'wurzel' }
@@ -94,7 +94,7 @@ const PRIME_POWERS: Readonly<Record<number, readonly number[]>> = { 2: [2, 4, 8,
 
 function bruchhoch(rng: Rng): Built {
   const primes = rng.chance(0.55) ? [rng.pick([2, 2, 3])] : rng.shuffle([2, 3, 5]).slice(0, 2)
-  const count = rng.chance(0.55) ? 2 : 3
+  const count = rng.pick([2, 3, 3])
   const items: { fac: Fac; top: boolean }[] = []
   for (let i = 0; i < count; i++) {
     const p = primes[i % primes.length]
@@ -104,8 +104,9 @@ function bruchhoch(rng: Rng): Built {
     const t = rng.pick([-3, -2, -1, 1, 1, 2, 2, 3, 4, 5])
     const e = rat(t, j)
     let fac: Fac
-    const kind = e.d > 1n && e.n > 0n ? rng.pick(['potenz', 'potenz', 'wurzel', 'klammer'] as const) : 'potenz'
-    if (kind === 'wurzel') fac = froot(Number(e.d), [fpow(c, rat(e.n))])
+    const kind = i > 0 && rng.chance(0.15) ? 'zahl' : e.d > 1n && e.n > 0n ? rng.pick(['potenz', 'potenz', 'wurzel', 'klammer'] as const) : 'potenz'
+    if (kind === 'zahl') fac = fnum(c)
+    else if (kind === 'wurzel') fac = froot(Number(e.d), [fpow(c, rat(e.n))])
     else if (kind === 'klammer') fac = fparen([froot(Number(e.d), [fnum(c)])], [], rat(e.n))
     else fac = fpow(c, e)
     items.push({ fac, top: i === 0 || rng.chance(0.6) })
@@ -144,10 +145,10 @@ function letterRoot(rng: Rng, names: readonly string[], k: number, maxExp: numbe
 // Als Potenz schreiben (Potenzweg): Wurzeln mit verschiedenen Wurzelexponenten, Potenzen mit Bruch-Hochzahl
 function alspotenz(rng: Rng, level: Level): Built {
   const names = distinctLetters(rng, level >= 3 ? 2 : 1)
-  const count = rng.chance(0.55) ? 2 : 3
+  const count = rng.chance(0.45) ? 2 : 3
   const items: { fac: Fac; top: boolean }[] = []
   for (let i = 0; i < count; i++) {
-    const kind = rng.pick(['wurzel', 'wurzel', 'wurzel', 'potenz', 'bruch'] as const)
+    const kind = rng.pick(['wurzel', 'wurzel', 'potenz', 'bruch'] as const)
     const use = level >= 3 ? (rng.chance(0.5) ? names : [rng.pick(names)]) : names
     let fac: Fac
     if (kind === 'wurzel') fac = letterRoot(rng, use, rng.pick([2, 2, 3, 3, 4, 5, 6]), 5)
@@ -166,7 +167,7 @@ function alspotenz(rng: Rng, level: Level): Built {
 function buchstabenwurzeln(rng: Rng, level: Level): Built {
   const k = level >= 4 ? rng.pick([2, 3, 3]) : level >= 3 ? rng.pick([2, 2, 3]) : rng.pick([2, 2, 2, 3])
   const names = distinctLetters(rng, level >= 3 ? 2 : 1)
-  const count = rng.chance(0.65) ? 2 : 3
+  const count = rng.chance(0.55) ? 2 : 3
   const items: { fac: Fac; top: boolean }[] = []
   for (let i = 0; i < count; i++) {
     const inner: Fac[] = []
@@ -176,7 +177,7 @@ function buchstabenwurzeln(rng: Rng, level: Level): Built {
   }
   const root = arrange(rng, items)
   const coef: Fac[] = []
-  if (rng.chance(0.35)) coef.push(fnum(rng.int(2, 5)))
+  if (rng.chance(0.45)) coef.push(fnum(rng.int(2, 5)))
   if (rng.chance(0.3)) coef.push(fpow(rng.pick(names), rng.int(1, 2)))
   return { root: { sign: 1, top: [...coef, ...root.top], bot: root.bot }, route: 'wurzel', target: 'wurzel' }
 }
@@ -208,7 +209,7 @@ function wurzelform(rng: Rng): Built {
   const names = distinctLetters(rng, rng.chance(0.6) ? 1 : 2)
   const count = rng.chance(0.5) ? 2 : 3
   const items: { fac: Fac; top: boolean }[] = []
-  const indices = rng.shuffle([2, 3, 4, 5, 6]).slice(0, count)
+  const indices = rng.shuffle(rng.chance(0.2) ? [2, 3, 5] : [2, 3, 4, 6]).slice(0, count)
   for (let i = 0; i < count; i++) {
     const use = names.length === 1 ? names : rng.chance(0.5) ? names : [rng.pick(names)]
     items.push({ fac: letterRoot(rng, use, indices[i], 4), top: i === 0 || rng.chance(0.6) })
@@ -242,9 +243,12 @@ function profi(rng: Rng): Built {
   for (let i = 0; i < count; i++) {
     const top: Fac[] = []
     const bot: Fac[] = []
-    if (rng.chance(0.7)) top.push(fnum(rng.pick(radicandsFor(k).filter((v) => v <= 50))))
+    const n = rng.chance(0.7) ? rng.pick(radicandsFor(k).filter((v) => v <= 50)) : 1
+    if (n > 1) top.push(fnum(n))
+    // Zahl im Nenner vorn und teilerfremd zur Zahl oben (sonst stünde ein kürzbarer Bruch unter der Wurzel)
+    const d = rng.chance(0.25) ? rng.pick([2, 3, 5].filter((x) => n % x !== 0)) : undefined
+    if (d) bot.push(fnum(d))
     for (const l of names) if (rng.chance(0.6)) (rng.chance(0.75) ? top : bot).push(fpow(l, rng.int(1, 5)))
-    if (rng.chance(0.25)) bot.push(fnum(rng.pick([2, 3, 5])))
     if (top.length === 0) top.push(fpow(names[0], rng.int(1, 4)))
     items.push({ fac: froot(k, top, bot), top: i === 0 || rng.chance(0.55) })
   }
@@ -307,6 +311,7 @@ function acceptable(level: Level, built: Built, solution: RootSolution): boolean
   if (steps.some((s) => biggestNumber(s.correct) > 5000 || s.wrongs.some((w) => biggestNumber(w.latex) > 50_000))) return false
   const result = flatLatex(solution.result)
   if (biggestNumber(result) > (level === 1 ? 200 : 120)) return false
+  if (steps.some((s) => maxRootIndex(s.correct) > MAX_ROOT_INDEX)) return false
   if (result === latex) return false
   // Ergebnis in der verlangten Form (Wurzelweg: so, wie die Engine sie schreibt)
   if (built.route === 'wurzel' && result !== flatLatex(rootForm(valueOf(built.root)))) return false

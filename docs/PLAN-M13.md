@@ -979,8 +979,8 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   \sqrt[3]{a^{2}}}{\sqrt[6]{a}}$, Wurzeln mit Zahlen und Buchstaben malnehmen, Nenner rational mit Buchstaben), 3 Summen der Hochzahlen
   (zwei Buchstaben, Klammern mit Hochzahl wie $\left(\sqrt[3]{a^{2}b}\right)^{6}$, Brüche unter der Wurzel), 4 Zerlegen (verschiedene
   Wurzelexponenten zu einer Wurzel, dritte und vierte Wurzel im Nenner, erst teilweise ziehen), 5 Profi (Wurzeln in Wurzeln wie
-  $\sqrt{a\sqrt{a}}$, Klammern um Brüche aus Potenzen, alles zusammen). Unter 200 Aufgaben je Stufe 152, 163, 184, 183, 188 Formen,
-  keine über 3 %.
+  $\sqrt{a\sqrt{a}}$, Klammern um Brüche aus Potenzen, alles zusammen). Unter 200 Aufgaben je Stufe 140, 165, 189, 188, 181 Formen,
+  keine über 2,5 %.
 - **Zwei Rechenwege** (`roots/solve.ts`, die Familie der Aufgabe wählt): **Wurzelweg** bei gleichem Wurzelexponenten: unter eine Wurzel
   schreiben (Radikand ausgerechnet und gekürzt), teilweise Wurzel ziehen (Bruch unter der Wurzel in Zähler- und Nennerwurzel), Nenner
   rational machen (erweitern mit der kleinsten Ergänzung zur vollen Potenz, $\sqrt[3]{4}$ mit $\sqrt[3]{2}$), kürzen. **Potenzweg**:
@@ -1044,6 +1044,14 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   gleichwertig, je Schritt mindestens drei Antworten; Ergebnis in der verlangten Form; Formeln lesbar; Abwechslung; freier Modus erkennt
   jede falsche Antwort als benannten Fehler und jeden Zwischenstand als „noch nicht fertig“; jedes Katalogbeispiel ist wirklich falsch;
   jeder Fehler auf genau einer Karte, kommt in Aufgaben vor und lässt sich gezielt üben. Browser-Test `e2e/roots.spec.ts`.
+- **Nach der unabhängigen Prüfung** (52 000 Nummern je Stufe zweimal unabhängig nachgerechnet, auch am gesetzten LaTeX: Mathematik ohne
+  Fund). Behoben: „Negative Hochzahl als Minus gelesen“ und „Minus übersehen“ kamen auch, wo gar keine negative Hochzahl dastand
+  (jetzt nur für Potenzen, die oben mit Minus in der Hochzahl stehen); derselbe falsche Wert in zwei Schritten ließ den freien Modus
+  einen anderen Fehler nennen als den geführten (jetzt gehört jeder falsche Wert einer Aufgabe zu genau einem Fehler, Test vergleicht
+  die Namen); ein Schritt änderte nur den Malpunkt ($2 \cdot t$ statt $2t$); falsche Antworten mit Wurzelexponenten bis 1273 und
+  Ergebnisse mit 60. Wurzeln (jetzt höchstens 12, Wurzelexponenten 2, 3, 4, 6 bzw. 2, 3, 5); der freie Modus nahm $a^{\frac{14}{12}}$,
+  $a^{1 + \frac{1}{6}}$ und $\sqrt{2 \cdot 3}$ als fertig an; kürzbare Brüche unter der Wurzel in Aufgaben der Stufe 5 wie
+  $\sqrt{\frac{8w}{2}}$.
 
 ## Bekannte Risiken
 

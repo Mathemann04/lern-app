@@ -23,13 +23,14 @@ Brüche) ist gebaut, 5c-2b-2 (Summen mit Wurzeln: gleichartige Wurzeln, binomisc
   ungekürzt, Wurzeln mit gekürztem Radikanden): `eine`, `ziehen` (Bruch unter der Wurzel → Zähler- und Nennerwurzel), `erweitern`
   (`completion`: kleinste Ergänzung zur vollen Potenz), `kuerzen`. Potenzweg (`solvePowerRoute`): `potenz` (innerste Wurzeln zuerst),
   `zusammenfassen` (je Basis, auch unter einer Wurzel; `detail` = Rechnung der Hochzahlen), `klammer`, `basis`, `ergebnis` (Form nach
-  `target`: potenz, zahl, wurzel). Jeder Fehler ist ein Modus der Umformung (`…Mode`); `buildStep` behält nur falsche Antworten mit
-  anderem Wert (exakt) und anderer Formel.
+  `target`: potenz, zahl, wurzel; Minus-Fehler nur für Potenzen, die oben mit negativer Hochzahl dastehen). Jeder Fehler ist ein Modus
+  der Umformung (`…Mode`); `buildStep` behält nur falsche Antworten mit anderem Wert (exakt), anderer Formel und einem Wert, den
+  kein früherer Schritt derselben Aufgabe schon als falsche Antwort hatte (`used`): So nennt der freie Modus denselben Fehler.
 - `roots/tasks.ts`: Familien je Stufe `LEVEL_FAMILIES` (zahlwurzeln, rational, bruchhoch, zahlpotenz; alspotenz, buchstabenwurzeln;
   klammer; wurzelform; verschachtelt, profi), `buildRootTaskFrom(level, s, family?)` (Zufall `wurzelgesetze:Stufe:s`), Filter
   `acceptable` (mindestens zwei Schritte mit je zwei falschen Antworten, Längen, Zahlen, Endform wie `rootForm`, keine Wurzel aus einer
-  vollen Potenz eines Buchstaben). Stufe 1 liegt mit der Abwechslung bei genau 3 %: Nach Änderungen an den Familien den Test laufen
-  lassen; Gewichte stehen in `LEVEL_FAMILIES`.
+  vollen Potenz eines Buchstaben, Wurzelexponenten höchstens `MAX_ROOT_INDEX` = 12). Stufe 1 und 2 liegen mit der Abwechslung bei
+  2,5 % (Grenze 3 %): Nach Änderungen an den Familien den Test laufen lassen; Gewichte stehen in `LEVEL_FAMILIES`.
 - `roots/free.ts` (`checkRootAnswer`): Vergleich an Stellen mit positiven Buchstaben; `findProblem` je `target` (Gründe in `UNFINISHED`).
   Tastatur `fraction` mit `root` und `nthRoot` (Taste $\sqrt[n]{\;}$, `ui/free/keyboard.ts`).
 - `roots/errorRules.ts`: 38 Fehler `wg-…` mit Schritt (`step` muss zum Schritt passen, Test), in `errorCatalog.ts` bei `brueche`. Karten

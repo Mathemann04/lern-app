@@ -60,10 +60,16 @@ export type RootSolution = { readonly steps: readonly RStep[]; readonly result: 
 
 type Candidate = { readonly rule: string; readonly make: () => Flat | null }
 
-function buildStep(kind: RootStepKind, index: number, before: Flat, after: Flat, candidates: readonly Candidate[], target: RootTarget, detail?: string): RStep {
+// Wurzelexponenten über 12 schreibt niemand: solche falschen Antworten fallen weg
+export const MAX_ROOT_INDEX = 12
+export const maxRootIndex = (latex: string) => Math.max(2, ...[...latex.matchAll(/\\sqrt\[(\d+)\]/g)].map((m) => Number(m[1])))
+
+// used: Werte der falschen Antworten aus früheren Schritten derselben Aufgabe. Jeder falsche Wert gehört so zu genau einem Fehler,
+// und der freie Modus nennt bei einer Eingabe denselben Fehler wie der geführte.
+function buildStep(kind: RootStepKind, index: number, before: Flat, after: Flat, candidates: readonly Candidate[], target: RootTarget, used: Val[], detail?: string): RStep {
   const correct = flatLatex(after)
   const value = valueOf(after)
-  const seen: Val[] = [value]
+  const seen: Val[] = [value, ...used]
   const latexSeen = new Set([correct, flatLatex(before)])
   const wrongs: RWrong[] = []
   for (const c of candidates) {
@@ -81,8 +87,9 @@ function buildStep(kind: RootStepKind, index: number, before: Flat, after: Flat,
       continue
     }
     const latex = flatLatex(whole)
-    if (latexSeen.has(latex) || seen.some((s) => valEquals(s, v))) continue
+    if (latexSeen.has(latex) || seen.some((s) => valEquals(s, v)) || maxRootIndex(latex) > MAX_ROOT_INDEX) continue
     seen.push(v)
+    used.push(v)
     latexSeen.add(latex)
     wrongs.push({ rule: c.rule, latex, whole })
   }
@@ -437,12 +444,24 @@ function mapExps(v: Val, f: (key: string, e: Rational) => Rational | null): Val 
   return changed ? { sign: v.sign, exps } : null
 }
 
-function ergebnisCandidates(v: Val, target: RootTarget): Candidate[] {
+// Basen, die oben mit negativer Hochzahl dastehen (nur bei ihnen kann man das Minus falsch lesen oder übersehen)
+function shownNegative(cur: Flat): Set<string> {
+  const keys = new Set<string>()
+  for (const f of cur.top) {
+    if (f.kind !== 'pow' || ratSign(f.exp) >= 0) continue
+    if (typeof f.base === 'string') keys.add(`L:${f.base}`)
+    else for (const [p] of factorize(f.base)) keys.add(`P:${p}`)
+  }
+  return keys
+}
+
+function ergebnisCandidates(v: Val, target: RootTarget, cur: Flat): Candidate[] {
   const out: Candidate[] = []
   const form = formOf(target)
-  const negatives = [...v.exps.values()].some((e) => ratSign(e) < 0)
+  const shown = shownNegative(cur)
+  const negatives = [...v.exps].some(([key, e]) => ratSign(e) < 0 && shown.has(key))
   if (negatives) {
-    const flipped = () => mapExps(v, (_k, e) => (ratSign(e) < 0 ? ratNeg(e) : null))
+    const flipped = () => mapExps(v, (key, e) => (ratSign(e) < 0 && shown.has(key) ? ratNeg(e) : null))
     out.push({
       rule: 'wg-erg-negativ-minus',
       make: () => {
@@ -500,6 +519,7 @@ function mulVal(a: Val, b: Val): Val {
 
 export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
   const steps: RStep[] = []
+  const used: Val[] = []
   let cur = root
   for (let guard = 0; guard < 12; guard++) {
     const i = steps.length
@@ -509,7 +529,7 @@ export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
       const before = cur
       const modes: ZusMode[] = ['bruch', 'gleichnamig', 'mal', 'nennerplus']
       const candidates = modes.map((m) => ({ rule: `wg-zus-${m}`, make: () => (combineFlat(before, m, []).applied ? combineFlat(before, m, []).flat : null) }))
-      steps.push(buildStep('zusammenfassen', i, before, after, candidates, target, calcs.join(',\\quad ')))
+      steps.push(buildStep('zusammenfassen', i, before, after, candidates, target, used, calcs.join(',\\quad ')))
       cur = after
       continue
     }
@@ -518,7 +538,7 @@ export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
       const after = convertRoots(cur, 'ok')
       const modes: PotMode[] = ['kehrwert', 'minus', 'hoch', 'zahl', 'teil']
       const candidates = modes.map((m) => ({ rule: `wg-pot-${m}`, make: () => potenzWrong(before, m) }))
-      steps.push(buildStep('potenz', i, before, after, candidates, target))
+      steps.push(buildStep('potenz', i, before, after, candidates, target, used))
       cur = after
       continue
     }
@@ -527,7 +547,7 @@ export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
       const after = expandParen(cur, 'ok').flat
       const modes: ParenMode[] = ['addiert', 'teil', 'zahl']
       const candidates = modes.map((m) => ({ rule: `wg-klammer-${m}`, make: () => (parenApplies(before, m) ? expandParen(before, m).flat : null) }))
-      steps.push(buildStep('klammer', i, before, after, candidates, target))
+      steps.push(buildStep('klammer', i, before, after, candidates, target, used))
       cur = after
       continue
     }
@@ -536,7 +556,7 @@ export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
       const after = rewriteBases(cur, 'ok').flat
       const modes: BasisMode[] = ['hoch', 'addiert', 'mal']
       const candidates = modes.map((m) => ({ rule: `wg-basis-${m}`, make: () => (rewriteBases(before, m).applied ? rewriteBases(before, m).flat : null) }))
-      steps.push(buildStep('basis', i, before, after, candidates, target))
+      steps.push(buildStep('basis', i, before, after, candidates, target, used))
       cur = after
       continue
     }
@@ -545,7 +565,7 @@ export function solvePowerRoute(root: Flat, target: RootTarget): RootSolution {
   const value = valueOf(cur)
   const result = formOf(target)(value)
   if (flatLatex(result) !== flatLatex(cur)) {
-    steps.push(buildStep('ergebnis', steps.length, cur, result, ergebnisCandidates(value, target), target))
+    steps.push(buildStep('ergebnis', steps.length, cur, result, ergebnisCandidates(value, target, cur), target, used))
   }
   return { steps, result }
 }
@@ -905,12 +925,13 @@ function ziehenDetail(s: RState): string {
 
 export function solveRootRoute(root: Flat): RootSolution {
   const steps: RStep[] = []
+  const used: Val[] = []
   let s = toRState(root)
   if (s.roots.length === 0 || s.roots.some((r) => r.index !== s.roots[0].index)) throw new Error('Wurzelweg braucht Wurzeln mit gleichem Index')
   let cur = root
   const push = (kind: RootStepKind, next: RState, candidates: Candidate[], detail?: string) => {
     const after = fromRState(next)
-    steps.push(buildStep(kind, steps.length, cur, after, candidates, 'wurzel', detail))
+    steps.push(buildStep(kind, steps.length, cur, after, candidates, 'wurzel', used, detail))
     cur = after
     s = next
   }

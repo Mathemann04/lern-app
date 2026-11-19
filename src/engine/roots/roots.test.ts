@@ -12,7 +12,7 @@ import { formOfLatex, varietyStats } from '../tasks/variety.ts'
 import { ROOT_ERROR_RULES } from './errorRules.ts'
 import { checkRootAnswer, rootAnswerProblem } from './free.ts'
 import { ROOT_STEP_CARDS, findRootTaskWithError, planRootTask, prepareRootFree } from './rootEngine.ts'
-import { anyRoot, solveRoot } from './solve.ts'
+import { MAX_ROOT_INDEX, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
 import { type RootTask, buildRootTaskFrom } from './tasks.ts'
 import { type Flat, flat, flatExpr, flatLatex, fnum, fparen, fpow, froot, powerForm, rootForm, valEquals, valueOf } from './term.ts'
 
@@ -141,16 +141,35 @@ describe.each(LEVELS)('Wurzelgesetze: Stufe %i', (level) => {
     expect(stats.maxShare).toBeLessThanOrEqual(0.03)
   })
 
-  it('freier Modus: das Ergebnis ist richtig, falsche Antworten sind falsch und benannt, Zwischenstände noch nicht fertig', () => {
+  it('freier Modus: das Ergebnis ist richtig, falsche Antworten sind falsch und mit demselben Fehler benannt wie geführt', () => {
     for (const t of list.slice(0, 100)) {
       expect(checkRootAnswer(t, flatLatex(t.solution.result)).kind, t.latex).toBe('correct')
       for (const step of t.solution.steps) {
         for (const w of step.wrongs) {
           const verdict = checkRootAnswer(t, w.latex)
           expect(verdict.kind, `${t.latex}: ${w.latex}`).toBe('wrong')
-          expect(verdict.error?.id, `${t.latex}: ${w.latex}`).toBeDefined()
+          expect(verdict.error?.id, `${t.latex}: ${w.latex}`).toBe(w.rule)
         }
+      }
+    }
+  })
+
+  it('freier Modus: jeder Zwischenstand ist richtig gerechnet, aber noch nicht fertig; kein Schritt ändert nur die Schreibweise', () => {
+    for (const t of list) {
+      let before = t.latex
+      for (const step of t.solution.steps) {
+        expect(step.correct.replace(/ \\cdot /g, ''), `${t.latex}: ${step.id}`).not.toBe(before.replace(/ \\cdot /g, ''))
         if (step.correct !== flatLatex(t.solution.result)) expect(checkRootAnswer(t, step.correct).kind, `${t.latex}: ${step.id} ${step.correct}`).toBe('unfinished')
+        before = step.correct
+      }
+    }
+  })
+
+  it(`keine Wurzel mit einem Wurzelexponenten über ${MAX_ROOT_INDEX}; ein Minus der Hochzahl als Fehler nur, wo eins dasteht`, () => {
+    for (const t of list) {
+      for (const step of t.solution.steps) {
+        for (const latex of [step.correct, ...step.wrongs.map((w) => w.latex)]) expect(maxRootIndex(latex), `${t.latex}: ${latex}`).toBeLessThanOrEqual(MAX_ROOT_INDEX)
+        if (step.wrongs.some((w) => w.rule.startsWith('wg-erg-negativ'))) expect(step.before, `${t.latex}: ${step.id}`).toMatch(/\^\{-/)
       }
     }
   })
@@ -188,10 +207,18 @@ describe('Wurzelgesetze: typische Fehler', () => {
     expect(checkRootAnswer(u, 'a^{\\frac{1}{2}}a^{\\frac{2}{3}}').kind).toBe('unfinished')
     expect(checkRootAnswer(u, 'a^{\\frac{3}{5}}').error?.id).toBe('wg-zus-bruch')
     expect(checkRootAnswer(u, 'b^{\\frac{7}{6}}').kind).toBe('unreadable')
+    // Funde der unabhängigen Prüfung (19.11.2026): ungekürzte Hochzahlen und Zahlen unter der Wurzel sind noch nicht fertig
+    expect(checkRootAnswer(u, 'a^{\\frac{14}{12}}').kind).toBe('unfinished')
+    expect(checkRootAnswer(u, 'a^{1+\\frac{1}{6}}').kind).toBe('unfinished')
+    expect(checkRootAnswer(u, 'a^{7/6}').kind).toBe('correct')
+    const z = taskOf(flat([froot(2, [fnum(2)]), froot(2, [fnum(3)])]), 'wurzel', 'wurzel')
+    expect(checkRootAnswer(z, '\\sqrt{6}').kind).toBe('correct')
+    expect(checkRootAnswer(z, '\\sqrt{2\\cdot 3}').kind).toBe('unfinished')
     const w = taskOf(flat([froot(2, [fpow('a')]), froot(3, [fpow('a')])]), 'potenz', 'wurzel', ['a'])
     expect(checkRootAnswer(w, '\\sqrt[6]{a^{5}}').kind).toBe('correct')
     expect(checkRootAnswer(w, 'a^{\\frac{5}{6}}').kind).toBe('unfinished')
     expect(checkRootAnswer(w, '\\sqrt[12]{a^{10}}').kind).toBe('unfinished')
+    expect(checkRootAnswer(w, 'a^{\\frac{6}{6}}\\sqrt[6]{a^{-1}}').kind).toBe('unfinished')
   })
 
   it('zählt Wurzeln mit kürzbarem Wurzelexponenten und Brüche unter der Wurzel als unfertig', () => {

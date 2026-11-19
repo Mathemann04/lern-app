@@ -60,7 +60,8 @@ export function facLatex(f: Fac): string {
 function needsDot(prev: Fac, f: Fac): boolean {
   if (startsWithDigit(f)) return true
   if (prev.kind === 'root' || prev.kind === 'paren') return true
-  if (prev.kind === 'pow' && (!isLetterBase(prev.base) || !isInteger(prev.exp))) return true
+  // eine Zahl mit Hochzahl 1 steht wie eine Zahl da (2t, nicht 2 \cdot t)
+  if (prev.kind === 'pow' && ((!isLetterBase(prev.base) && !isOne(prev.exp)) || !isInteger(prev.exp))) return true
   if (prev.kind === 'pow' && f.kind === 'pow' && prev.base === f.base) return true
   return false
 }

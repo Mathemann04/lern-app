@@ -66,7 +66,7 @@ function hasDecimal(e: Expr): boolean {
 
 // --- fertig? ---
 
-type Reason = 'wurzel' | 'negativ' | 'basis' | 'klammer' | 'zahlen' | 'dezimal' | 'nenner' | 'bruchhoch' | 'eine' | 'ziehen' | 'bruchunter' | 'index' | 'kuerzen' | 'form'
+type Reason = 'wurzel' | 'negativ' | 'basis' | 'klammer' | 'zahlen' | 'dezimal' | 'nenner' | 'bruchhoch' | 'eine' | 'ziehen' | 'bruchunter' | 'index' | 'kuerzen' | 'hochzahl' | 'form'
 
 const UNFINISHED: Readonly<Record<Reason, string>> = {
   wurzel: 'Schreibe die Wurzeln als Potenzen mit Bruch-Hochzahl: $\\sqrt[n]{a^{m}} = a^{\\frac{m}{n}}$.',
@@ -82,6 +82,7 @@ const UNFINISHED: Readonly<Record<Reason, string>> = {
   bruchunter: 'Unter der Wurzel steht ein Bruch: Ziehe die Wurzel aus Zähler und Nenner und mache den Nenner rational.',
   index: 'Wurzelexponent und Hochzahlen unter der Wurzel lassen sich noch kürzen, z. B. $\\sqrt[4]{a^{2}} = \\sqrt{a}$.',
   kuerzen: 'Kürze den Bruch noch.',
+  hochzahl: 'Schreibe die Hochzahl als einen gekürzten Bruch, z. B. $a^{\\frac{7}{6}}$ statt $a^{\\frac{14}{12}}$ oder $a^{1 + \\frac{1}{6}}$.',
   form: 'Fasse noch weiter zusammen.',
 }
 
@@ -94,24 +95,44 @@ function constValue(e: Expr): number | null {
 
 const isWhole = (v: number) => Math.abs(v - Math.round(v)) < 1e-9
 
+// Steht die Hochzahl als Zahl oder gekürzter Bruch da (auch mit Minus)? \\frac{14}{12}, \\frac{6}{6} und 1 + \\frac{1}{6} nicht
+function tidyExponent(e: Expr): boolean {
+  const x = e.kind === 'neg' ? e.arg : e
+  if (x.kind === 'num') return true
+  if (x.kind === 'div' && x.num.kind === 'num' && x.den.kind === 'num') {
+    const a = x.num.value
+    const b = x.den.value
+    return isInteger(a) && isInteger(b) && b.n > 1n && gcd(a.n, b.n) === 1n
+  }
+  return false
+}
+
 // Radikand als Produkt aus einer natürlichen Zahl und Buchstaben mit ganzen Hochzahlen; null bei einem Bruch oder anderem
-function radicandParts(e: Expr): { num: bigint; letters: Map<string, number> } | 'bruch' | null {
+function radicandParts(e: Expr): { num: bigint; letters: Map<string, number>; repeated: boolean; twice: boolean } | 'bruch' | null {
   const letters = new Map<string, number>()
   let n = 1n
+  // mehr als eine Zahl, eine Zahl mit Hochzahl oder ein Buchstabe zweimal: noch nicht ausgerechnet
+  let repeated = false
+  let twice = false
+  let numbers = 0
   const walk = (x: Expr): boolean | 'bruch' => {
     if (x.kind === 'num') {
       const r = x.value
       if (!isInteger(r) || r.n <= 0n) return false
       n *= r.n
+      if (r.n > 1n && ++numbers > 1) repeated = true
       return true
     }
     if (x.kind === 'var') {
+      if (letters.has(x.name)) twice = true
       letters.set(x.name, (letters.get(x.name) ?? 0) + 1)
       return true
     }
     if (x.kind === 'pow' && x.base.kind === 'var') {
       const v = constValue(x.exp)
       if (v === null || !isWhole(v) || v <= 0) return false
+      if (letters.has(x.base.name)) twice = true
+      if (!tidyExponent(x.exp) || x.exp.kind !== 'num') repeated = true
       letters.set(x.base.name, (letters.get(x.base.name) ?? 0) + Math.round(v))
       return true
     }
@@ -120,6 +141,7 @@ function radicandParts(e: Expr): { num: bigint; letters: Map<string, number> } |
       const r = x.base.value
       if (v === null || !isWhole(v) || v <= 0 || !isInteger(r)) return false
       n *= r.n ** BigInt(Math.round(v))
+      repeated = true
       return true
     }
     if (x.kind === 'mul') {
@@ -134,7 +156,7 @@ function radicandParts(e: Expr): { num: bigint; letters: Map<string, number> } |
   }
   const r = walk(e)
   if (r === 'bruch') return 'bruch'
-  return r ? { num: n, letters } : null
+  return r ? { num: n, letters, repeated, twice } : null
 }
 
 function findProblem(e: Expr, target: RootTask['target']): Reason | null {
@@ -175,6 +197,7 @@ function findProblem(e: Expr, target: RootTask['target']): Reason | null {
           return
         }
         if (v < 0) note('negativ')
+        if (!tidyExponent(x.exp)) note('hochzahl')
         if (x.base.kind === 'var') {
           if (!isWhole(v) && target !== 'potenz') note('bruchhoch')
           letters[side].set(x.base.name, (letters[side].get(x.base.name) ?? 0) + 1)
@@ -204,6 +227,8 @@ function findProblem(e: Expr, target: RootTask['target']): Reason | null {
           note('form')
           return
         }
+        if (parts.repeated) note('zahlen')
+        if (parts.twice) note('basis')
         const k = x.index
         if (extractInt(parts.num, k).out > 1n || [...parts.letters.values()].some((m) => m >= k)) note('ziehen')
         // Wurzelexponent und alle Hochzahlen mit gemeinsamem Teiler (\sqrt[4]{a^{2}}, \sqrt[6]{8})
