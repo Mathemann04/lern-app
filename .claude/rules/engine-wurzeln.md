@@ -7,8 +7,8 @@ paths:
 
 # Notizen: Mathe-Engine – Wurzelgesetze (M13 Schritt 5c-2b)
 
-Plan: docs/PLAN-M13.md, „Wurzelgesetze: so gebaut“; Entscheidungen in docs/ENTSCHEIDUNGEN.md (19.11.2026). Teil 5c-2b-1 (Produkte und
-Brüche) ist gebaut, 5c-2b-2 (Summen mit Wurzeln: gleichartige Wurzeln, binomische Formeln, Gegenstück) folgt.
+Plan: docs/PLAN-M13.md, „Wurzelgesetze: so gebaut“ und „Summen mit Wurzeln: so gebaut“; Entscheidungen in docs/ENTSCHEIDUNGEN.md
+(19.11.2026). Teil 5c-2b-1 (Produkte und Brüche) und 5c-2b-2 (Summen mit Wurzeln) sind gebaut.
 
 - Baustein `wurzelgesetze` (Code 83, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), eigene Engine wie die
   Potenzgesetze. `ui/courseEngines.ts` gibt Nummern mit diesem Baustein an `roots/rootEngine.ts` (`isRootRef`); `tasks/termCombos.ts`
@@ -33,7 +33,17 @@ Brüche) ist gebaut, 5c-2b-2 (Summen mit Wurzeln: gleichartige Wurzeln, binomisc
   2,5 % (Grenze 3 %): Nach Änderungen an den Familien den Test laufen lassen; Gewichte stehen in `LEVEL_FAMILIES`.
 - `roots/free.ts` (`checkRootAnswer`): Vergleich an Stellen mit positiven Buchstaben; `findProblem` je `target` (Gründe in `UNFINISHED`).
   Tastatur `fraction` mit `root` und `nthRoot` (Taste $\sqrt[n]{\;}$, `ui/free/keyboard.ts`).
-- `roots/errorRules.ts`: 38 Fehler `wg-…` mit Schritt (`step` muss zum Schritt passen, Test), in `errorCatalog.ts` bei `brueche`. Karten
+- **Summen (5c-2b-2):** `roots/sumTerm.ts` (Darstellung `SExpr` = Bruch aus Summen `SSum` von Summanden `STerm` mit Vorzeichen, Zahl
+  `coef` und Faktoren `SF`: letter, root mit Radikand als Summe, group mit Hochzahl 1 oder 2; LaTeX, `sexprExpr` für die Gegenprobe;
+  exakter Wert `Poly` = Glieder mit Schlüssel, Wurzel aus einer Summe als Baustein „S:…“ nach dem gemeinsamen Faktor (`polyRoot`,
+  Speicher `ATOMS`), `svalueEquals` über Kreuz; `polyToSum`/`gliedTerm` zeigen ein Glied mit `rootForm`). `roots/sumSolve.ts`
+  (`solveSum`: gegenstueck, ausklammern, ausmultiplizieren, ziehen, gleichartig, kuerzen; jeder Fehler ein Modus; `buildSumStep` wie
+  `buildStep`, dazu Vergleich mit Zahlen). `roots/sumTasks.ts` (Familien gleichartig, binomisch, gegenstueck, ausklammern). In
+  `tasks.ts`: `RootTask` (kind 'produkt') und `RootSumTask` (kind 'summe', `conditions` wie `a \ne b`), `AnyRootTask`, `isSumTask`;
+  `acceptableSum` (ein Schritt nur mit drei falschen Antworten, die Familie zeigt ihren Schritt, `FAMILY_STEP`). `RStep<T>` und
+  `RootSolution<T>` sind generisch (Flat bzw. SExpr); `rootEngine.ts` vergleicht über `wholeExpr`, `rootResultLatex`. Freier Modus
+  `findSumProblem` in `free.ts` (Gründe ausmultiplizieren, gleichartig, summeunter, gegenstueck). Tests `roots/sums.test.ts`.
+- `roots/errorRules.ts`: 60 Fehler `wg-…` (22 davon für Summen: `wg-sum-`, `wg-bin-`, `wg-gegen-`, `wg-aus-`, `wg-kuerzen-summand`) mit Schritt (`step` muss zum Schritt passen, Test), in `errorCatalog.ts` bei `brueche`. Karten
   `explain/rootCards.ts` (Beispiele `{ wg: { level, family, seed } }`, `isRootExample`, `CardBody.tsx` als `TaskLines`), Karte je
-  Schritt `ROOT_STEP_CARDS`. Zwei Fehler mit demselben Wert gehen nicht (der freie Modus könnte sie nicht unterscheiden).
+  Schritt `ROOT_STEP_CARDS` (Summen: `wg-summen`, `wg-binomisch`, `wg-gegenstueck`). Zwei Fehler mit demselben Wert gehen nicht (der freie Modus könnte sie nicht unterscheiden).
 - Tests `roots/roots.test.ts`, Browser-Test `e2e/roots.spec.ts`.

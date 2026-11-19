@@ -207,7 +207,7 @@ export const FRACTION_BLOCKS: readonly Block[] = [
   // M13 Schritt 5c-2a: eigene Engine (engine/powers/), Nummern mit Baustein („potenzgesetze.2-4711“), in allen Stufen
   { id: 'potenzgesetze', title: 'Potenzgesetze', note: 'gleiche Basis, Klammern mit Hochzahl, negative Hochzahlen, n in der Hochzahl, ausklammern', group: 'tu-gesetze' },
   // M13 Schritt 5c-2b: eigene Engine (engine/roots/), Nummern mit Baustein („wurzelgesetze.2-4711“), in allen Stufen
-  { id: 'wurzelgesetze', title: 'Wurzelgesetze', note: 'Wurzeln als Potenzen, teilweise Wurzel ziehen, Nenner rational machen, Wurzeln in Wurzeln', group: 'tu-gesetze' },
+  { id: 'wurzelgesetze', title: 'Wurzelgesetze', note: 'Wurzeln als Potenzen, teilweise Wurzel ziehen, Nenner rational machen, Summen mit Wurzeln, Wurzeln in Wurzeln', group: 'tu-gesetze' },
   { id: 'wurzeln', title: 'Wurzeln', note: 'kürzen, Wurzel im Nenner beseitigen, auch mit zwei Wurzeln', group: 'funktionen' },
   { id: 'expln', title: 'e-Funktion und Logarithmus', note: 'e hoch 2x als Quadrat, mit Sinus und Kosinus gemischt', group: 'funktionen' },
   { id: 'winkel', title: 'Winkelfunktionen', note: 'Sinus und Kosinus, ihre Quadrate ergeben zusammen 1', group: 'funktionen' },

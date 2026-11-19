@@ -363,7 +363,8 @@ Pull Request.
          (`src/engine/roots/`). **Fertig** (19.11.2026), Einzelheiten unten unter „Wurzelgesetze: so gebaut“.
        - **5c-2b-2:** Summen mit Wurzeln: gleichartige Wurzeln zusammenfassen ($\sqrt{12} + \sqrt{27} = 5\sqrt{3}$), binomische Formeln
          mit Wurzeln, Nenner rational machen mit dem Gegenstück (dritte binomische Formel, auch mit Buchstaben; Erweitern mit
-         $\sqrt{a} - \sqrt{b}$ nur für $a \ne b$), Summe unter der Wurzel erst ausklammern; als neue Familien in Stufe 3 bis 5.
+         $\sqrt{a} - \sqrt{b}$ nur für $a \ne b$), Summe unter der Wurzel erst ausklammern; als neue Familien in Stufe 3 bis 5. **Fertig**
+         (19.11.2026), Einzelheiten unten unter „Summen mit Wurzeln: so gebaut“.
      - **5c-2c:** Bild „Faktoren zählen“: Potenzen als Reihe ihrer Faktoren ($a^{3} \cdot a^{2}$ = fünf Kästchen $a$); beim Teilen kürzen
        sich Kästchen oben und unten paarweise weg, was unten übrig bleibt, ist die negative Hochzahl; „Typischen Fehler zeigen“:
        Hochzahlen malgenommen (zu viele Kästchen). Beim Ergebnis der Aufgaben ohne $n$ und auf den Lernkarten.
@@ -1052,6 +1053,74 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Ergebnisse mit 60. Wurzeln (jetzt höchstens 12, Wurzelexponenten 2, 3, 4, 6 bzw. 2, 3, 5); der freie Modus nahm $a^{\frac{14}{12}}$,
   $a^{1 + \frac{1}{6}}$ und $\sqrt{2 \cdot 3}$ als fertig an; kürzbare Brüche unter der Wurzel in Aufgaben der Stufe 5 wie
   $\sqrt{\frac{8w}{2}}$.
+
+## Summen mit Wurzeln: so gebaut (Schritt 5c-2b-2)
+
+- **Vier neue Familien** im Baustein „Wurzelgesetze“ (`roots/sumTasks.ts`), dieselben Nummern wie bisher: Stufe 3 (nur Zahlen)
+  gleichartig, binomisch, gegenstueck; Stufe 4 und 5 dazu ausklammern, mit Buchstaben und dritten Wurzeln. In Stufe 3 bis 5 ist jetzt
+  gut ein Drittel bis die Hälfte der Aufgaben eine Summe. Unter 200 Aufgaben je Stufe 147, 172, 170 Formen, keine über 2,5 %.
+  - **gleichartig:** zwei bis vier Summanden $c\sqrt{s^{2} r}$ mit verschiedenen Radikanden, nach dem teilweisen Ziehen gleichartig
+    ($\sqrt{12} + \sqrt{27}$), manchmal eine zweite Wurzel, die stehen bleibt; ab Stufe 4 mit Buchstaben ($\sqrt{20v^{3}} - 2\sqrt{20v}$)
+    und dritten Wurzeln ($\sqrt[3]{16} + \sqrt[3]{54}$).
+  - **binomisch:** $(u \pm v)^{2}$, $(u + v)(u - v)$ mit Zusatzsummand, Faktor vor der Klammer ($\sqrt{3}\left(\sqrt{8} - \sqrt{18}\right)$),
+    zwei Klammern mit derselben Wurzel ($(2 + \sqrt{3})(1 - \sqrt{3})$); ab Stufe 4 mit Buchstaben ($(\sqrt{a} + \sqrt{b})^{2}$), in Stufe 5
+    mit einem Summanden, der zum gemischten Glied passt ($(\sqrt{3} + \sqrt{2})^{2} - \sqrt{24}$), und $(\sqrt{a} + \sqrt{b})^{2} - (\sqrt{a} - \sqrt{b})^{2}$.
+  - **gegenstueck:** Nenner $\sqrt{p} \pm \sqrt{q}$, $c\sqrt{p} \pm \sqrt{q}$, $a \pm \sqrt{p}$; im Zähler eine Zahl (oft ein Vielfaches des neuen
+    Nenners, dann wird gekürzt), eine Wurzel oder das Gegenstück bzw. der Nenner selbst; ab Stufe 4 mit Buchstaben ($\frac{t}{\sqrt{c} - \sqrt{t}}$,
+    $\frac{\sqrt{a} + \sqrt{b}}{\sqrt{a} - \sqrt{b}}$). Der Hinweis unter der Aufgabe nennt die Bedingung des Erweiterns, z. B. $a \ne b$ oder
+    $x \ne 4$ (aus dem neuen Nenner).
+  - **ausklammern:** gleichartige Summanden unter der Wurzel ($\sqrt{18x^{2} + 32x^{2}}$) oder ein gemeinsamer Faktor aus Quadratzahl und
+    Quadrat eines Buchstaben ($\sqrt{4a^{2} + 4a^{2}b}$, $\sqrt{x^{3} + x^{2}}$); in Stufe 5 oft mit einem gleichartigen Summanden
+    ($\sqrt{4q^{2} + 20q^{2}z} + 3q\sqrt{1 + 5z}$).
+- **Darstellung** (`roots/sumTerm.ts`): Bruch aus Summen, jeder Summand mit Vorzeichen, Zahl und Faktoren (Buchstaben, Wurzeln aus einer
+  Summe, Klammern, auch im Quadrat); eine Klammer allein steht ohne Klammer unter der Wurzel ($\sqrt{1 + b}$).
+- **Exakter Wert:** Summe von Gliedern, jedes eine rationale Zahl mal Potenzen von Primzahlen (Hochzahl zwischen 0 und 1), Buchstaben und
+  Wurzeln aus Summen (eigener Baustein, nach dem gemeinsamen Faktor: $\sqrt{4a^{2}(1 + b)} = 2a\sqrt{1 + b}$). Zwei Brüche sind gleich, wenn
+  über Kreuz malgenommen dieselben Glieder herauskommen; zusätzlich vergleicht die Engine jede falsche Antwort mit Zahlen.
+- **Rechenweg** (`roots/sumSolve.ts`), immer in dieser Reihenfolge, nur die nötigen Schritte: mit dem Gegenstück erweitern (eine Zahl im
+  Zähler gleich hineinmultipliziert, sonst als Klammer; im Nenner $a^{2} - b^{2}$ ausgerechnet, ein Nenner 1 fällt weg, ein negativer gibt
+  sein Minus nach oben), unter der Wurzel zusammenfassen oder ausklammern, ausmultiplizieren (binomische Formeln, jeder mit jedem; Wurzeln
+  unter eine Wurzel, volle Quadrate gleich gezogen, $\sqrt{3} \cdot \sqrt{3} = 3$), in jedem Summanden teilweise ziehen, gleichartige
+  Wurzeln und Zahlen zusammenfassen (Reihenfolge des ersten Auftretens), jeden Summanden kürzen. Ein einziger Schritt reicht nur mit
+  mindestens drei falschen Antworten (z. B. $\frac{1}{\sqrt{5} - \sqrt{3}}$); jede Familie zeigt ihren eigenen Schritt.
+- **Freier Modus** (`checkRootAnswer`): fertig heißt ausmultipliziert, in jedem Summanden nichts mehr zu ziehen, nichts Gleichartiges
+  mehr, keine Wurzel im Nenner, gekürzt, unter einer Wurzel aus einer Summe nichts mehr zusammenzufassen oder auszuklammern; Summanden
+  mit eigenem Nenner wie $\frac{\sqrt{5}}{2} + \frac{\sqrt{3}}{2}$ zählen. Vier neue Hinweise (ausmultiplizieren, gleichartige zusammenfassen,
+  Summe unter der Wurzel, Gegenstück).
+- **Lernkarten:** „Wurzeln addieren“ (gleichartig und Summe unter der Wurzel), „Binomische Formeln mit Wurzeln“, „Nenner rational mit
+  dem Gegenstück“; „Nur einen Summanden gekürzt“ steht auf „Nenner rational machen“.
+- **Typische Fehler** (Katalog, `roots/errorRules.ts`; beim Ziehen gelten die Fehler aus 5c-2b-1 Summand für Summand):
+
+  | Id | Fehler | Beispiel |
+  | --- | --- | --- |
+  | `wg-sum-radikand` | Die Zahlen unter der Wurzel mitaddiert | $2\sqrt{3} + 3\sqrt{3} = 5\sqrt{6}$ |
+  | `wg-sum-mal` | Die Zahlen vor der Wurzel malgenommen statt addiert | $2\sqrt{3} + 3\sqrt{3} = 6\sqrt{3}$ |
+  | `wg-sum-vorzeichen` | Ein Minus übersehen | $5\sqrt{2} - 2\sqrt{2} = 7\sqrt{2}$ |
+  | `wg-sum-eins` | Die 1 vor einer Wurzel vergessen | $3\sqrt{5} + \sqrt{5} = 3\sqrt{5}$ |
+  | `wg-sum-ungleich` | Verschiedene Wurzeln zusammengefasst | $2\sqrt{3} + 3\sqrt{2} = 5\sqrt{3}$ |
+  | `wg-sum-zahl` | Zahl und Wurzel zusammengefasst | $5 + 2\sqrt{6} = 7\sqrt{6}$ |
+  | `wg-bin-gemischt` | Das gemischte Glied vergessen | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + 2$ |
+  | `wg-bin-zwei` | Beim gemischten Glied die 2 vergessen | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + \sqrt{6} + 2$ |
+  | `wg-bin-formel` | Die falsche binomische Formel genommen | $\left(\sqrt{5} + 2\right)\left(\sqrt{5} - 2\right) = 5 - 4\sqrt{5} + 4$ |
+  | `wg-bin-zahl` | Die Zahl beim Quadrieren nicht quadriert | $\left(2\sqrt{3}\right)^{2} = 6$ |
+  | `wg-bin-vorzeichen` | Ein Minus beim Ausmultiplizieren verloren (auch: Minus vor der Klammer nur beim ersten Summanden) | $\left(\sqrt{5} - \sqrt{2}\right)^{2} = 5 + 2\sqrt{10} + 2$ |
+  | `wg-bin-teil` | Nicht jeden Summanden mit jedem malgenommen | $\sqrt{3}\left(\sqrt{12} - \sqrt{3}\right) = 6 - \sqrt{3}$ |
+  | `wg-bin-plus` | Beim Malnehmen die Zahlen unter der Wurzel addiert | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + 2\sqrt{5} + 2$ |
+  | `wg-gegen-gleich` | Mit dem Nenner selbst statt mit dem Gegenstück erweitert | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{\sqrt{5} - \sqrt{3}}{2}$ |
+  | `wg-gegen-plus` | Im Nenner addiert statt abgezogen | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{\sqrt{5} + \sqrt{3}}{8}$ |
+  | `wg-gegen-nurnenner` | Nur den Nenner mit dem Gegenstück malgenommen | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{1}{2}$ |
+  | `wg-gegen-zahl` | Im Nenner eine Zahl nicht quadriert | $\frac{1}{4 + \sqrt{3}} = 4 - \sqrt{3}$ |
+  | `wg-aus-gliedweise` | Die Wurzel aus jedem Summanden einzeln gezogen | $\sqrt{9x^{2} + 16x^{2}} = 3x + 4x$ |
+  | `wg-aus-hoch` | Beim Zusammenfassen die Hochzahlen addiert | $\sqrt{9x^{2} + 16x^{2}} = \sqrt{25x^{4}}$ |
+  | `wg-aus-eins` | Beim Ausklammern die 1 vergessen | $\sqrt{4a^{2} + 4a^{2}b} = \sqrt{4a^{2}b}$ |
+  | `wg-aus-teil` | Nur aus einem Summanden ausgeklammert | $\sqrt{4a^{2} + 4a^{2}b} = \sqrt{4a^{2}\left(1 + 4a^{2}b\right)}$ |
+  | `wg-kuerzen-summand` | Nur einen Summanden gekürzt | $\frac{8 + 2\sqrt{15}}{2} = 4 + 2\sqrt{15}$ |
+
+- **Tests** `roots/sums.test.ts`: Beispiele aus dem Skript; je Stufe alle Summen unter 400 Nummern exakt und mit Zahlen gegengeprüft, auch
+  jeder Zwischenstand; keine falsche Antwort gleichwertig; jede Familie zeigt ihren Schritt, Ergebnis ohne Klammern und ohne Wurzel im
+  Nenner; Formeln lesbar; freier Modus nennt denselben Fehler wie geführt, Zwischenstände sind „noch nicht fertig“; Bedingungen bei
+  Buchstaben im Nenner; jeder neue Fehler kommt vor. Browser-Tests in `e2e/roots.spec.ts` (binomische Formel geführt, Gegenstück frei,
+  Lernkarte).
 
 ## Bekannte Risiken
 

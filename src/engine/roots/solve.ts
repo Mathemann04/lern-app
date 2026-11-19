@@ -38,23 +38,24 @@ export type RootRoute = 'potenz' | 'wurzel'
 // Verlangte Endform: Potenz (ohne Wurzeln), Wurzel (Nenner ohne Wurzel), Zahl (ohne Buchstaben, wie Wurzel)
 export type RootTarget = 'potenz' | 'wurzel' | 'zahl'
 
-export type RWrong = { readonly rule: string; readonly latex: string; readonly whole: Flat }
+// whole: der ganze Term nach dem Schritt (Flat bei Produkten und Brüchen, SExpr bei Summen mit Wurzeln, sumTerm.ts)
+export type RWrong<T = Flat> = { readonly rule: string; readonly latex: string; readonly whole: T }
 
-export type RStep = {
+export type RStep<T = Flat> = {
   readonly id: string
   readonly kind: RootStepKind
   readonly title: string
   readonly question: string
   readonly before: string
   readonly correct: string
-  readonly wrongs: readonly RWrong[]
-  readonly whole: Flat
+  readonly wrongs: readonly RWrong<T>[]
+  readonly whole: T
   // Nebenrechnung für die Erklärung (LaTeX), z. B. „\sqrt{72} = \sqrt{36 \cdot 2} = 6\sqrt{2}“ oder die Hochzahlen
   readonly detail?: string
   readonly target: RootTarget
 }
 
-export type RootSolution = { readonly steps: readonly RStep[]; readonly result: Flat }
+export type RootSolution<T = Flat> = { readonly steps: readonly RStep<T>[]; readonly result: T }
 
 // --- Schritt bauen: falsche Antworten mit anderem Wert, jede Formel nur einmal ---
 
@@ -97,7 +98,7 @@ function buildStep(kind: RootStepKind, index: number, before: Flat, after: Flat,
   return { id: `${kind}-${index + 1}`, kind, title, question: `${question}: $${flatLatex(before)}$`, before: flatLatex(before), correct, wrongs, whole: after, detail, target }
 }
 
-const TEXTS: Readonly<Record<RootStepKind, (target: RootTarget) => { title: string; question: string }>> = {
+export const TEXTS: Readonly<Record<RootStepKind, (target: RootTarget) => { title: string; question: string }>> = {
   potenz: () => ({ title: 'Wurzeln als Potenzen', question: 'Schreibe die Wurzeln als Potenzen' }),
   zusammenfassen: () => ({ title: 'Hochzahlen zusammenfassen', question: 'Fasse die Potenzen mit gleicher Basis zusammen' }),
   klammer: () => ({ title: 'Klammer auflösen', question: 'Löse die Klammer mit der Hochzahl auf' }),
@@ -112,6 +113,10 @@ const TEXTS: Readonly<Record<RootStepKind, (target: RootTarget) => { title: stri
   ziehen: () => ({ title: 'Teilweise Wurzel ziehen', question: 'Ziehe die Wurzel, so weit es geht' }),
   erweitern: () => ({ title: 'Nenner rational machen', question: 'Erweitere so, dass im Nenner keine Wurzel mehr steht' }),
   kuerzen: () => ({ title: 'Kürzen', question: 'Kürze' }),
+  gleichartig: () => ({ title: 'Gleichartige Wurzeln zusammenfassen', question: 'Fasse gleichartige Wurzeln und die Zahlen zusammen' }),
+  ausmultiplizieren: () => ({ title: 'Ausmultiplizieren', question: 'Multipliziere die Klammern aus' }),
+  gegenstueck: () => ({ title: 'Mit dem Gegenstück erweitern', question: 'Erweitere mit dem Gegenstück des Nenners' }),
+  ausklammern: () => ({ title: 'Unter der Wurzel ausklammern', question: 'Klammere unter der Wurzel aus' }),
 }
 
 // ====================================================================================================================

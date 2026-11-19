@@ -5,7 +5,8 @@ import type { Expr } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { isInteger } from '../rational.ts'
 import { rootErrorRule } from './errorRules.ts'
-import type { RootTask } from './tasks.ts'
+import { sexprExpr } from './sumTerm.ts'
+import type { AnyRootTask, RootTask } from './tasks.ts'
 import { extractInt, flatExpr } from './term.ts'
 
 // Freier Modus der Wurzelgesetze (M13 Schritt 5c-2b): das Ergebnis eintippen. Gleichwertig heißt: dieselben Werte an Stellen mit
@@ -13,6 +14,8 @@ import { extractInt, flatExpr } from './term.ts'
 // - „Schreibe als Potenz“: keine Wurzel, jede Basis nur einmal, keine negativen Hochzahlen, Zahlen ausgerechnet
 // - sonst (Wurzelform): höchstens eine Wurzel, nicht im Nenner, nichts mehr zu ziehen, kein Bruch unter der Wurzel, keine Bruch-
 //   oder negativen Hochzahlen, Zahlen ausgerechnet und gekürzt
+// - Summen mit Wurzeln (5c-2b-2): Klammern ausmultipliziert, in jedem Summanden die Wurzel gezogen, gleichartige Wurzeln und Zahlen
+//   zusammengefasst, keine Wurzel im Nenner, gekürzt, unter einer Wurzel aus einer Summe nichts mehr zusammenzufassen oder zu ziehen
 // Ein falsches Ergebnis, das genau zu einem typischen Fehler passt (die falschen Antworten des geführten Modus), wird benannt.
 
 const LETTER_VALUES = [1.37, 0.71, 1.93, 2.47, 0.53, 1.61, 0.87]
@@ -66,7 +69,27 @@ function hasDecimal(e: Expr): boolean {
 
 // --- fertig? ---
 
-type Reason = 'wurzel' | 'negativ' | 'basis' | 'klammer' | 'zahlen' | 'dezimal' | 'nenner' | 'bruchhoch' | 'eine' | 'ziehen' | 'bruchunter' | 'index' | 'kuerzen' | 'hochzahl' | 'form'
+type Reason =
+  | 'wurzel'
+  | 'negativ'
+  | 'basis'
+  | 'klammer'
+  | 'zahlen'
+  | 'dezimal'
+  | 'nenner'
+  | 'bruchhoch'
+  | 'eine'
+  | 'ziehen'
+  | 'bruchunter'
+  | 'index'
+  | 'kuerzen'
+  | 'hochzahl'
+  | 'form'
+  // Summen mit Wurzeln
+  | 'ausmultiplizieren'
+  | 'gleichartig'
+  | 'summeunter'
+  | 'gegenstueck'
 
 const UNFINISHED: Readonly<Record<Reason, string>> = {
   wurzel: 'Schreibe die Wurzeln als Potenzen mit Bruch-Hochzahl: $\\sqrt[n]{a^{m}} = a^{\\frac{m}{n}}$.',
@@ -84,6 +107,10 @@ const UNFINISHED: Readonly<Record<Reason, string>> = {
   kuerzen: 'Kürze den Bruch noch.',
   hochzahl: 'Schreibe die Hochzahl als einen gekürzten Bruch, z. B. $a^{\\frac{7}{6}}$ statt $a^{\\frac{14}{12}}$ oder $a^{1 + \\frac{1}{6}}$.',
   form: 'Fasse noch weiter zusammen.',
+  ausmultiplizieren: 'Multipliziere die Klammern noch aus.',
+  gleichartig: 'Fasse gleichartige Wurzeln und die Zahlen noch zusammen.',
+  summeunter: 'Unter der Wurzel steht eine Summe, die sich noch zusammenfassen oder ausklammern lässt. Ziehe danach die Wurzel, so weit es geht.',
+  gegenstueck: 'Im Nenner steht noch eine Wurzel: Erweitere mit dem Gegenstück des Nenners.',
 }
 
 const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b))
@@ -269,9 +296,199 @@ function factorPairs(n: bigint): Array<[bigint, number]> {
   return out
 }
 
+// --- fertig? Summen mit Wurzeln ---
+
+const hasKind = (e: Expr, kind: Expr['kind']): boolean =>
+  e.kind === kind || Object.values(e).some((child) => (Array.isArray(child) ? child.some((c) => c && typeof c === 'object' && 'kind' in c && hasKind(c as Expr, kind)) : child && typeof child === 'object' && 'kind' in child && hasKind(child as Expr, kind)))
+
+// Summanden einer Summe (Minus davor zählt nicht)
+function summands(e: Expr): Expr[] {
+  if (e.kind === 'add') return e.terms.flatMap(summands)
+  if (e.kind === 'neg') return summands(e.arg)
+  return [e]
+}
+
+// Monom unter einer Wurzel aus einer Summe: Zahl und Buchstaben mit ganzen Hochzahlen
+function monomial(e: Expr): { c: bigint; letters: Map<string, number> } | null {
+  const letters = new Map<string, number>()
+  let c = 1n
+  const walk = (x: Expr): boolean => {
+    if (x.kind === 'num') {
+      if (!isInteger(x.value) || x.value.n <= 0n) return false
+      c *= x.value.n
+      return true
+    }
+    if (x.kind === 'var') {
+      letters.set(x.name, (letters.get(x.name) ?? 0) + 1)
+      return true
+    }
+    if (x.kind === 'pow' && x.base.kind === 'var') {
+      const v = constValue(x.exp)
+      if (v === null || !isWhole(v) || v <= 0) return false
+      letters.set(x.base.name, (letters.get(x.base.name) ?? 0) + Math.round(v))
+      return true
+    }
+    if (x.kind === 'mul') return x.factors.every(walk)
+    return false
+  }
+  return walk(e) ? { c, letters } : null
+}
+
+const lettersKey = (m: ReadonlyMap<string, number>) =>
+  [...m]
+    .filter(([, e]) => e !== 0)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([l, e]) => `${l}${e}`)
+    .join('')
+
+// Wurzel aus einer Summe: nichts mehr zusammenzufassen und kein gemeinsamer Faktor, aus dem sich die Wurzel ziehen lässt
+function sumRadicandProblem(arg: Expr, k: number): { problem: Reason | null; key: string } {
+  const terms = summands(arg).map(monomial)
+  if (terms.some((t) => t === null)) return { problem: 'form', key: '' }
+  const list = terms as { c: bigint; letters: Map<string, number> }[]
+  const keys = list.map((t) => lettersKey(t.letters))
+  if (new Set(keys).size < keys.length) return { problem: 'summeunter', key: '' }
+  let g = 0n
+  for (const t of list) g = gcd(g, t.c)
+  const names = new Set(list.flatMap((t) => [...t.letters.keys()]))
+  const minExp = [...names].map((l) => Math.min(...list.map((t) => t.letters.get(l) ?? 0)))
+  if (extractInt(g, k).out > 1n || minExp.some((e) => e >= k)) return { problem: 'summeunter', key: '' }
+  const signs = (arg.kind === 'add' ? arg.terms : [arg]).map((t) => (t.kind === 'neg' ? '-' : '+'))
+  return { problem: null, key: `S${k}:${list.map((t, i) => `${signs[i] ?? '+'}${t.c}${lettersKey(t.letters)}`).sort().join('')}` }
+}
+
+type TermInfo = { readonly problem: Reason | null; readonly key: string; readonly coef: bigint; readonly den: bigint }
+
+// ein Summand: Zahl, Buchstaben mit ganzen Hochzahlen, höchstens eine Wurzel, wahlweise durch eine Zahl geteilt
+function analyzeSummand(e: Expr): TermInfo {
+  let coef = 1n
+  let den = 1n
+  const letters = new Map<string, number>()
+  const roots: string[] = []
+  let problem: Reason | null = null
+  const note = (r: Reason) => {
+    problem ??= r
+  }
+  const walk = (x: Expr, below: boolean) => {
+    switch (x.kind) {
+      case 'num': {
+        const r = x.value
+        const n = r.n < 0n ? -r.n : r.n
+        if (below) den *= n
+        else {
+          coef *= n
+          den *= r.d
+        }
+        return
+      }
+      case 'neg':
+        walk(x.arg, below)
+        return
+      case 'var':
+        if (below) note('form')
+        letters.set(x.name, (letters.get(x.name) ?? 0) + 1)
+        return
+      case 'mul':
+        x.factors.forEach((f) => walk(f, below))
+        return
+      case 'div':
+        if (below) {
+          note('form')
+          return
+        }
+        walk(x.num, false)
+        if (hasKind(x.den, 'root')) note('gegenstueck')
+        else if (x.den.kind !== 'num') note('form')
+        else walk(x.den, true)
+        return
+      case 'add':
+        note('ausmultiplizieren')
+        return
+      case 'pow': {
+        if (x.base.kind === 'add' || (x.base.kind === 'mul' && hasKind(x.base, 'add'))) {
+          note('ausmultiplizieren')
+          return
+        }
+        const v = constValue(x.exp)
+        if (v === null || x.base.kind !== 'var') {
+          note(x.base.kind === 'num' ? 'zahlen' : 'form')
+          return
+        }
+        if (v < 0) note('negativ')
+        else if (!isWhole(v)) note('bruchhoch')
+        else if (!tidyExponent(x.exp)) note('hochzahl')
+        if (below) note('form')
+        letters.set(x.base.name, (letters.get(x.base.name) ?? 0) + Math.round(v))
+        return
+      }
+      case 'root': {
+        if (below) note('gegenstueck')
+        if (x.arg.kind === 'add') {
+          const r = sumRadicandProblem(x.arg, x.index)
+          if (r.problem) note(r.problem)
+          roots.push(r.key)
+          return
+        }
+        if (hasKind(x.arg, 'add')) {
+          // Produkt mit einer Summe unter der Wurzel: erst den Faktor davor ziehen, sonst ausmultiplizieren
+          const factors = x.arg.kind === 'mul' ? x.arg.factors : [x.arg]
+          const outside = factors.filter((f) => f.kind !== 'add')
+          const m = outside.length === 0 ? { c: 1n, letters: new Map<string, number>() } : monomial(outside.length === 1 ? outside[0] : { kind: 'mul', factors: outside })
+          if (m && (extractInt(m.c, x.index).out > 1n || [...m.letters.values()].some((e) => e >= x.index))) note('ziehen')
+          else note('ausmultiplizieren')
+          return
+        }
+        const parts = radicandParts(x.arg)
+        if (parts === 'bruch') note('bruchunter')
+        else if (parts === null) note('form')
+        else {
+          if (parts.repeated) note('zahlen')
+          if (parts.twice) note('basis')
+          const k = x.index
+          if (extractInt(parts.num, k).out > 1n || [...parts.letters.values()].some((m) => m >= k)) note('ziehen')
+          let g = BigInt(k)
+          for (const m of parts.letters.values()) g = gcd(g, BigInt(m))
+          for (const [, m] of factorPairs(parts.num)) g = gcd(g, BigInt(m))
+          if (g > 1n && (parts.letters.size > 0 || parts.num > 1n)) note('index')
+          roots.push(`${k}:${parts.num}${lettersKey(parts.letters)}`)
+        }
+        return
+      }
+      default:
+        note('form')
+    }
+  }
+  walk(e, false)
+  if (roots.length > 1) note('eine')
+  if (den > 1n && gcd(coef, den) > 1n) note('kuerzen')
+  return { problem, key: `${lettersKey(letters)}|${roots.join(',')}`, coef, den }
+}
+
+function findSumProblem(e: Expr): Reason | null {
+  if (hasDecimal(e)) return 'dezimal'
+  const x = e.kind === 'neg' ? e.arg : e
+  const top = x.kind === 'div' ? x.num : x
+  const bottom = x.kind === 'div' ? x.den : null
+  if (bottom) {
+    if (hasKind(bottom, 'root')) return 'gegenstueck'
+    if (bottom.kind === 'pow' || (bottom.kind === 'mul' && hasKind(bottom, 'add'))) return 'ausmultiplizieren'
+    if (bottom.kind === 'neg') return 'form'
+  }
+  const infos = summands(top).map(analyzeSummand)
+  for (const info of infos) if (info.problem) return info.problem
+  const keys = infos.map((i) => i.key)
+  if (new Set(keys).size < keys.length) return 'gleichartig'
+  if (bottom && bottom.kind === 'num' && isInteger(bottom.value) && bottom.value.n > 1n) {
+    let g = bottom.value.n
+    for (const i of infos) g = gcd(g, i.coef)
+    if (g > 1n) return 'kuerzen'
+  }
+  return null
+}
+
 // --- Urteil ---
 
-export function checkRootAnswer(task: RootTask, latex: string): FreeVerdict {
+export function checkRootAnswer(task: AnyRootTask, latex: string): FreeVerdict {
   const parsed = parseLatex(latex)
   if (!parsed.ok) return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: parsed.message }
   const answer = parsed.expr
@@ -280,19 +497,20 @@ export function checkRootAnswer(task: RootTask, latex: string): FreeVerdict {
     return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: `In der Aufgabe kommt $${foreign[0]}$ nicht vor. Verwende nur die Buchstaben der Aufgabe.` }
   }
   const at = envs(task.letters)
-  const result = flatExpr(task.solution.result)
+  const exprOf = (whole: unknown): Expr => (task.kind === 'summe' ? sexprExpr(whole as Parameters<typeof sexprExpr>[0]) : flatExpr(whole as RootTask['root']))
+  const result = exprOf(task.solution.result)
   if (sameValues(answer, result, at)) {
-    const problem = findProblem(answer, task.target)
+    const problem = task.kind === 'summe' ? findSumProblem(answer) : findProblem(answer, task.target)
     if (problem) return { kind: 'unfinished', title: 'Richtig gerechnet, aber noch nicht fertig.', message: UNFINISHED[problem] }
     return { kind: 'correct', title: 'Richtig!' }
   }
-  const own = flatExpr(task.root)
+  const own = exprOf(task.root)
   if (sameValues(answer, own, at) && key(answer) === key(own)) {
     return { kind: 'wrong', title: 'Das ist die Aufgabe selbst.', message: 'Forme die Aufgabe um, bis sie in der verlangten Form dasteht.' }
   }
-  for (const step of task.solution.steps) {
+  for (const step of task.solution.steps as ReadonlyArray<{ readonly wrongs: ReadonlyArray<{ readonly rule: string; readonly whole: unknown }> }>) {
     for (const w of step.wrongs) {
-      if (sameValues(answer, flatExpr(w.whole), at)) {
+      if (sameValues(answer, exprOf(w.whole), at)) {
         const rule = rootErrorRule(w.rule)
         return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: rule.why } }
       }
@@ -307,4 +525,4 @@ export function checkRootAnswer(task: RootTask, latex: string): FreeVerdict {
 }
 
 // nur für Tests: ist dieser Term schon fertig?
-export const rootAnswerProblem = (task: RootTask, e: Expr) => findProblem(e, task.target)
+export const rootAnswerProblem = (task: AnyRootTask, e: Expr) => (task.kind === 'summe' ? findSumProblem(e) : findProblem(e, task.target))
