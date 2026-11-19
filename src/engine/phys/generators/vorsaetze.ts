@@ -366,8 +366,12 @@ function bestPrefix(value: Rational): string {
   return PREFIX_STEPS.find((p) => (p === '' ? 0 : expOf(p)) === k) ?? ''
 }
 
+// jede Verbindung aus Formel und Einheiten der Angaben gleich oft (seit 1b-2b; vorher jede Formel gleich oft, dann kamen die
+// Verbindungen von Formeln mit wenigen Einheiten zu oft dran)
+const FORMULA_POOL: readonly FormulaSpec[] = FORMULAS.flatMap((f) => Array.from({ length: (f.a?.length ?? 1) * f.b.length }, () => f))
+
 function formulaTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, formulaId?: string): PhysCalc | null {
-  const spec = FORMULAS.find((f) => f.id === formulaId) ?? rng.pick(FORMULAS)
+  const spec = FORMULAS.find((f) => f.id === formulaId) ?? rng.pick(FORMULA_POOL)
   const a = spec.a ? rng.pick(spec.a) : undefined
   const b = rng.pick(spec.b)
   const va = a ? parseDecimal(rng.pick(a.values))! : rat(1)
@@ -537,7 +541,9 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
     kind: 'vorsatz-wechsel',
     part: 'vorsaetze',
     free: true,
-    weights: { 2: 2, 3: 1 },
+    // Klausurniveau seit 1b-2b gleich oft wie „vorsatz-formel“ (vorher 1 zu 2): Die Formeln haben nur 35 Formen, so kamen
+    // unter 200 Aufgaben oft weniger als 65 verschiedene vor
+    weights: { 2: 2, 3: 1.5 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein', 'phys-faktor-falsch-herum', 'phys-vorsatz-richtung'],
     generate: (level, rng, ref, focus) => chainTask('wechsel', level, rng, ref, focus),
     example: (level, rng, sub) => chainTask('wechsel', level, rng, { level, seed: 1 }, undefined, sub),
@@ -546,7 +552,7 @@ export const VORSAETZE_GENERATORS: readonly PhysGenerator[] = [
     kind: 'vorsatz-formel',
     part: 'vorsaetze',
     free: true,
-    weights: { 3: 2 },
+    weights: { 3: 1.5 },
     errors: ['phys-vorsatz-vorzeichen', 'phys-vorsatz-nachbar', 'phys-gross-klein', 'phys-potenz-addiert', 'phys-vorsatz-nicht-umgerechnet'],
     generate: (level, rng, ref, focus) => formulaTask(level, rng, ref, focus),
     example: (level, rng, sub) => formulaTask(level, rng, { level, seed: 1 }, undefined, sub),

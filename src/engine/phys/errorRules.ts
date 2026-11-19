@@ -715,6 +715,297 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: T`68 %: $\sigma$, 95 %: $2\sigma$, 99,7 %: $3\sigma$.`,
     },
   },
+  // ---------------------------------------------------------------- Messabweichungen (Schritt 1b-2b)
+  {
+    id: 'phys-abw-art-verwechselt',
+    course: EINHEITEN,
+    name: 'Zufällige und systematische Abweichung verwechselt',
+    wrongFormula: T`\text{Waage zeigt ohne Last } 4\,\mathrm{g} \;\Rightarrow\; \text{zufällig}`,
+    why: {
+      detailed: 'Entscheidend ist, wie die Abweichung von Messung zu Messung aussieht. Zufällig heißt: jedes Mal anders, mal nach oben, mal nach unten, nicht vorhersagbar. Systematisch heißt: Sie hat eine feste Ursache und wirkt bei jeder Messung auf dieselbe Weise, meist in dieselbe Richtung. Lies die Beschreibung noch einmal: Schwankt die Abweichung unregelmäßig, oder wirkt sie jedes Mal gleich?',
+      short: 'Zufällig: jedes Mal anders. Systematisch: feste Ursache, vorhersagbar.',
+    },
+  },
+  {
+    id: 'phys-abw-unbekannt-zufaellig',
+    course: EINHEITEN,
+    name: 'Unbekannte Größe der Abweichung für zufällig gehalten',
+    wrongFormula: T`\text{Größe vorher unbekannt} \;\Rightarrow\; \text{zufällig}`,
+    why: {
+      detailed: 'Auch eine systematische Abweichung kennt man oft nicht, bevor man nach ihr sucht. Zufällig ist eine Abweichung erst, wenn sie von Messung zu Messung unregelmäßig schwankt. Wirkt sie jedes Mal auf dieselbe Weise, ist sie systematisch, auch wenn ihre Größe noch unbekannt ist.',
+      short: 'Unbekannt heißt nicht zufällig.',
+    },
+  },
+  {
+    id: 'phys-abw-mitteln-hilft',
+    course: EINHEITEN,
+    name: 'Mitteln gegen eine systematische Abweichung',
+    wrongFormula: T`\text{viele Messungen mitteln} \;\Rightarrow\; \text{systematische Abweichung weg}`,
+    why: {
+      detailed: 'Mitteln gleicht nur aus, was mal nach oben und mal nach unten abweicht. Eine systematische Abweichung steckt in jedem Messwert gleich, also auch im Mittelwert. Gegen sie hilft nur, die Ursache zu beseitigen oder die Werte zu korrigieren, etwa nach einem Vergleich mit einem bekannten Wert oder mit einem anderen Verfahren.',
+      short: 'Mitteln hilft nicht gegen systematische Abweichungen.',
+    },
+  },
+  {
+    id: 'phys-abw-zufall-vermeidbar',
+    course: EINHEITEN,
+    name: 'Zufällige Abweichung für vermeidbar gehalten',
+    wrongFormula: T`\text{sorgfältig messen} \;\Rightarrow\; \text{keine zufällige Abweichung}`,
+    why: {
+      detailed: 'Zufällige Abweichungen gibt es bei jeder Messung: Hand, Auge, Gerät und Umgebung sind nie ganz gleich. Mit Sorgfalt werden sie kleiner, aber nie ganz verschwinden. Man erfasst sie, indem man mehrmals misst, und verkleinert ihren Einfluss, indem man mittelt.',
+      short: 'Zufällige Abweichungen lassen sich nie ganz vermeiden.',
+    },
+  },
+  {
+    id: 'phys-abw-ursache-bekannt',
+    course: EINHEITEN,
+    name: 'Bekannte Ursache für systematisch gehalten',
+    wrongFormula: T`\text{Ursache bekannt} \;\Rightarrow\; \text{systematisch}`,
+    why: {
+      detailed: 'Auch eine zufällige Abweichung kann eine bekannte Ursache haben, etwa die Reaktion beim Stoppen von Hand. Systematisch ist sie erst, wenn sie bei jeder Messung auf dieselbe Weise wirkt. Schwankt sie mal nach oben, mal nach unten, lässt sie sich trotz bekannter Ursache nicht vorhersagen.',
+      short: 'Bekannte Ursache heißt nicht systematisch.',
+    },
+  },
+  {
+    id: 'phys-abw-mehr-stellen',
+    course: EINHEITEN,
+    name: 'Mehr Stellen gegen eine systematische Abweichung',
+    wrongFormula: T`0{,}05\,\mathrm{mm} \text{ zu viel} \;\Rightarrow\; \text{auf mehr Stellen ablesen}`,
+    why: {
+      detailed: 'Mehr Stellen zeigen die Werte feiner, aber eine Verschiebung zeigen sie genauso mit. Eine systematische Abweichung verschwindet nur, wenn man ihre Ursache beseitigt oder die Werte um sie korrigiert.',
+      short: 'Mehr Stellen beseitigen keine Verschiebung.',
+    },
+  },
+  {
+    id: 'phys-abw-werte-streichen',
+    course: EINHEITEN,
+    name: 'Größten und kleinsten Messwert gestrichen',
+    wrongFormula: T`\text{größten und kleinsten Wert streichen}`,
+    why: {
+      detailed: 'Messwerte darf man nicht streichen, nur weil sie groß oder klein sind: Das verfälscht das Ergebnis. Zufällige Abweichungen werden durch Mitteln kleiner. Gegen eine systematische Abweichung hilft Streichen ohnehin nicht, sie steckt in allen Werten gleich.',
+      short: 'Nicht streichen: Zufälliges mitteln, Systematisches beseitigen.',
+    },
+  },
+  {
+    id: 'phys-abw-korrigieren-zufall',
+    course: EINHEITEN,
+    name: 'Zufällige Abweichung durch Korrigieren beseitigt',
+    wrongFormula: T`\text{alle Werte um denselben Betrag korrigieren}`,
+    why: {
+      detailed: 'Um einen festen Betrag zu korrigieren hilft nur gegen eine Abweichung, die bei jeder Messung gleich ist. Eine zufällige Abweichung ist bei jeder Messung anders; eine Korrektur verschiebt nur alle Werte, und ihre Streuung bleibt, wie sie ist.',
+      short: 'Korrigieren hilft nur gegen systematische Abweichungen.',
+    },
+  },
+  {
+    id: 'phys-abw-wirkung-vertauscht',
+    course: EINHEITEN,
+    name: 'Wirkung von zufälliger und systematischer Abweichung vertauscht',
+    wrongFormula: T`\text{systematisch} \;\Rightarrow\; \sigma \text{ größer}`,
+    why: {
+      detailed: T`Eine systematische Abweichung verschiebt alle Werte gemeinsam und damit den Mittelwert; die Abstände der Werte untereinander bleiben, also auch $\sigma$. Eine zufällige Abweichung lässt die Werte stärker streuen; im Mittelwert gleicht sie sich weitgehend aus.`,
+      short: 'Systematisch: Mittelwert verschoben. Zufällig: stärkere Streuung.',
+    },
+  },
+  {
+    id: 'phys-abw-sigma-verschoben',
+    course: EINHEITEN,
+    name: 'Standardabweichung mitverschoben',
+    wrongFormula: T`\bar m + 4\,\mathrm{g}, \quad \sigma + 4\,\mathrm{g}`,
+    why: {
+      detailed: T`$\sigma$ hängt nur davon ab, wie weit die Werte von ihrem eigenen Mittelwert abweichen. Eine Verschiebung ist kein Betrag, den man zu $\sigma$ addiert: Wird jeder Wert verschoben, wandert der Mittelwert mit, und die Abweichungen vom Mittelwert bleiben dieselben.`,
+      short: T`$\sigma$ misst nur die Abweichungen vom eigenen Mittelwert.`,
+    },
+  },
+  {
+    id: 'phys-abw-heben-sich-auf',
+    course: EINHEITEN,
+    name: T`Streuung hebt sich in $\sigma$ auf`,
+    wrongFormula: T`\sum (x_i - \bar x) = 0 \;\Rightarrow\; \sigma \text{ bleibt gleich}`,
+    why: {
+      detailed: T`Mit Vorzeichen heben sich die Abweichungen tatsächlich auf, darum quadriert man sie für $\sigma$. Größere Abweichungen nach beiden Seiten ergeben größere Quadrate. Nur im Mittelwert gleichen sie sich weitgehend aus.`,
+      short: 'Die Quadrate heben sich nicht auf.',
+    },
+  },
+  {
+    id: 'phys-ziel-streuung',
+    course: EINHEITEN,
+    name: 'Streuung der Treffer falsch gelesen',
+    wrongFormula: T`\text{Treffer eng beieinander} \;\Rightarrow\; \text{große zufällige Abweichung}`,
+    why: {
+      detailed: 'Die zufällige Abweichung zeigt sich daran, wie weit die Treffer **untereinander** auseinanderliegen, nicht daran, wo sie liegen. Schau nur auf die Gruppe: Liegen die Treffer eng beieinander oder weit verstreut?',
+      short: 'Zufällig: Wie weit liegen die Treffer untereinander auseinander?',
+    },
+  },
+  {
+    id: 'phys-ziel-versatz',
+    course: EINHEITEN,
+    name: 'Versatz der Treffer falsch gelesen',
+    wrongFormula: T`\text{Treffer gemeinsam neben der Mitte} \;\Rightarrow\; \text{keine systematische Abweichung}`,
+    why: {
+      detailed: 'Die systematische Abweichung zeigt sich am Schwerpunkt der Treffer, also am Mittelwert: Liegt er neben der Mitte, dem wahren Wert, sind alle Treffer gemeinsam verschoben. Wie weit die Treffer untereinander streuen, spielt dafür keine Rolle.',
+      short: 'Systematisch: Liegt der Schwerpunkt neben der Mitte?',
+    },
+  },
+  {
+    id: 'phys-ziel-vertauscht',
+    course: EINHEITEN,
+    name: 'Streuung und Versatz verwechselt',
+    wrongFormula: T`\text{Treffer weit gestreut} \;\Rightarrow\; \text{systematisch}`,
+    why: {
+      detailed: 'Beantworte zwei Fragen getrennt. Wie weit liegen die Treffer untereinander auseinander? Das ist die zufällige Abweichung. Wie weit liegt ihr Schwerpunkt von der Mitte? Das ist die systematische. Eine Scheibe kann beides zeigen, nur eins davon oder keins.',
+      short: 'Streuung: zufällig. Versatz des Schwerpunkts: systematisch.',
+    },
+  },
+  {
+    id: 'phys-anteil-sigma-verwechselt',
+    course: EINHEITEN,
+    name: T`Anteile von $\sigma$, $2\sigma$ und $3\sigma$ verwechselt`,
+    wrongFormula: T`\bar x \pm \sigma:\ 95\,\%`,
+    why: {
+      detailed: T`Merke die drei Bereiche: In $\bar x \pm \sigma$ liegen etwa 68 % der Messwerte, in $\bar x \pm 2\sigma$ etwa 95 %, in $\bar x \pm 3\sigma$ etwa 99,7 %. Zähle zuerst, wie viele $\sigma$ die Grenzen vom Mittelwert entfernt sind.`,
+      short: T`68 % in $\bar x \pm \sigma$, 95 % in $\bar x \pm 2\sigma$, 99,7 % in $\bar x \pm 3\sigma$.`,
+    },
+  },
+  {
+    id: 'phys-anteil-gegenteil',
+    course: EINHEITEN,
+    name: 'Anteil des übrigen Bereichs genommen',
+    wrongFormula: T`\bar x - \sigma \text{ bis } \bar x + \sigma:\ 32\,\%`,
+    why: {
+      detailed: 'Das ist der Anteil des übrigen Bereichs: Gefragter Bereich und Rest ergeben zusammen 100 %. Prüfe, welcher Bereich gefragt ist, und rechne mit seinen Grenzen.',
+      short: 'Gefragt ist der Bereich selbst, nicht der Rest.',
+    },
+  },
+  {
+    id: 'phys-anteil-nicht-halbiert',
+    course: EINHEITEN,
+    name: 'Beide Seiten gezählt statt einer',
+    wrongFormula: T`\bar x \text{ bis } \bar x + \sigma:\ 68\,\%`,
+    why: {
+      detailed: 'Die Anteile 68 %, 95 % und 99,7 % gelten für beide Seiten des Mittelwerts zusammen. Die Gauß-Kurve ist symmetrisch, auf einer Seite liegt also nur die Hälfte davon.',
+      short: 'Die Kurve ist symmetrisch: Eine Seite ist die Hälfte.',
+    },
+  },
+  {
+    id: 'phys-anteil-innen',
+    course: EINHEITEN,
+    name: T`Nur den Bereich $\bar x \pm k\sigma$ gezählt`,
+    wrongFormula: T`\text{über } \bar x + \sigma:\ 68\,\%`,
+    why: {
+      detailed: T`Der gefragte Bereich ist ein anderer als $\bar x \pm k\sigma$. Setze ihn aus Teilen zusammen: Was außerhalb von $\bar x \pm k\sigma$ liegt, teilt sich gleich auf beide Ränder auf, und jede Hälfte der Kurve bis zum Mittelwert enthält 50 %.`,
+      short: 'Setze den gefragten Bereich aus Teilen zusammen.',
+    },
+  },
+  {
+    id: 'phys-anteil-ab-mitte',
+    course: EINHEITEN,
+    name: 'Nur ab dem Mittelwert gezählt',
+    wrongFormula: T`\text{unter } \bar x + \sigma:\ 34\,\%`,
+    why: {
+      detailed: 'Der Bereich beginnt nicht beim Mittelwert. Zähle nur, was er wirklich umfasst: Reicht er über den Mittelwert hinaus, gehört der Teil auf der anderen Seite dazu (eine ganze Hälfte sind 50 %); liegt er ganz auf einer Seite, fällt der Teil zwischen Mittelwert und innerer Grenze weg.',
+      short: 'Zähle genau die Teile, die der Bereich umfasst.',
+    },
+  },
+  {
+    id: 'phys-anteil-einseitig',
+    course: EINHEITEN,
+    name: 'Bereich nur auf einer Seite des Mittelwerts',
+    wrongFormula: T`95\,\%:\ \bar x \text{ bis } \bar x + 2\sigma`,
+    why: {
+      detailed: T`Die 68 %, 95 % und 99,7 % liegen auf beiden Seiten des Mittelwerts zusammen. Der Bereich reicht darum gleich weit nach unten wie nach oben: von $\bar x - k\sigma$ bis $\bar x + k\sigma$.`,
+      short: 'Der Bereich liegt symmetrisch um den Mittelwert.',
+    },
+  },
+  {
+    id: 'phys-anteil-symmetrisch',
+    course: EINHEITEN,
+    name: 'Ungleich weite Grenzen wie gleich weite behandelt',
+    wrongFormula: T`\bar x - \sigma \text{ bis } \bar x + 2\sigma:\ 95\,\%`,
+    why: {
+      detailed: 'Die Grenzen liegen verschieden weit vom Mittelwert entfernt. Teile den Bereich am Mittelwert: Jede Seite bekommt die Hälfte des Anteils für ihren eigenen Abstand, dann addierst du beide.',
+      short: 'Am Mittelwert teilen, jede Seite für sich.',
+    },
+  },
+  {
+    id: 'phys-anzahl-prozent',
+    course: EINHEITEN,
+    name: 'Prozentzahl als Anzahl genommen',
+    wrongFormula: T`16\,\% \text{ von } 400 \;\Rightarrow\; 16`,
+    why: {
+      detailed: 'Ein Anteil in Prozent ist noch keine Anzahl. Die Anzahl ist der Anteil mal die Zahl aller Messwerte: Prozentzahl durch 100, mal die Anzahl aller Werte.',
+      short: 'Anzahl = Anteil mal Zahl aller Messwerte.',
+    },
+  },
+  {
+    id: 'phys-gauss-hoehe',
+    course: EINHEITEN,
+    name: 'Höhere Kurve für die mit mehr Streuung gehalten',
+    wrongFormula: T`\text{höhere Kurve} \;\Rightarrow\; \text{größere Streuung}`,
+    why: {
+      detailed: 'Beide Kurven beschreiben gleich viele Messwerte, die Fläche darunter ist gleich. Streuen die Werte stärker, verteilt sich diese Fläche über einen breiteren Bereich, und die Kurve wird flacher. Die Streuung liest du an der Breite ab, nicht an der Höhe.',
+      short: 'Mehr Streuung: breiter und flacher.',
+    },
+  },
+  {
+    id: 'phys-gauss-gleich',
+    course: EINHEITEN,
+    name: 'Gleich viele Messwerte für gleiche Streuung gehalten',
+    wrongFormula: T`n_A = n_B \;\Rightarrow\; \sigma_A = \sigma_B`,
+    why: {
+      detailed: 'Die Zahl der Messwerte steckt in der Fläche unter der Kurve, die Streuung in ihrer Breite. Gleich viele Messwerte können ganz verschieden stark streuen.',
+      short: 'Fläche: Zahl der Werte. Breite: Streuung.',
+    },
+  },
+  {
+    id: 'phys-gauss-nicht-ablesbar',
+    course: EINHEITEN,
+    name: 'Streuung für nicht ablesbar gehalten',
+    wrongFormula: T`\text{ohne Zahlen} \;\Rightarrow\; \text{Streuung nicht ablesbar}`,
+    why: {
+      detailed: T`Die Breite der Gauß-Kurve zeigt die Streuung: Ihre Wendepunkte liegen bei $\bar x - \sigma$ und $\bar x + \sigma$. Welche von zwei Kurven breiter ist, siehst du ohne Rechnung.`,
+      short: T`Die Breite der Kurve zeigt $\sigma$.`,
+    },
+  },
+  {
+    id: 'phys-gauss-lage',
+    course: EINHEITEN,
+    name: 'Systematische Abweichung nicht an der Lage abgelesen',
+    wrongFormula: T`\text{Maximum beim wahren Wert} \;\Rightarrow\; \text{systematisch}`,
+    why: {
+      detailed: 'Eine systematische Abweichung verschiebt den Mittelwert und damit das Maximum der Kurve. Vergleiche, wo das Maximum jeder Kurve liegt und wo der wahre Wert. Breite und Höhe zeigen nur die zufällige Streuung.',
+      short: 'Systematisch: Maximum neben dem wahren Wert.',
+    },
+  },
+  {
+    id: 'phys-gauss-breite-systematisch',
+    course: EINHEITEN,
+    name: 'Breite für eine systematische Abweichung gehalten',
+    wrongFormula: T`\text{breite Kurve} \;\Rightarrow\; \text{systematische Abweichung}`,
+    why: {
+      detailed: 'Die Breite einer Kurve zeigt, wie stark die Werte zufällig streuen. Eine systematische Abweichung erkennst du nur daran, dass das Maximum neben dem wahren Wert liegt; eine Kurve kann breit sein und trotzdem genau beim wahren Wert liegen.',
+      short: 'Breite: zufällig. Lage: systematisch.',
+    },
+  },
+  {
+    id: 'phys-sys-vorzeichen',
+    course: EINHEITEN,
+    name: 'Systematische Abweichung mit falschem Vorzeichen',
+    wrongFormula: T`t_\mathrm{w} - \bar t`,
+    why: {
+      detailed: 'Die systematische Abweichung ist Mittelwert minus wahrer Wert: positiv, wenn das Gerät im Mittel zu viel anzeigt, negativ, wenn es zu wenig anzeigt. Prüfe am Bild, auf welcher Seite des wahren Werts das Maximum liegt.',
+      short: 'Abweichung = Mittelwert minus wahrer Wert.',
+    },
+  },
+  {
+    id: 'phys-sys-streuung',
+    course: EINHEITEN,
+    name: 'Streuung als systematische Abweichung genommen',
+    wrongFormula: T`\sigma_A \text{ als systematische Abweichung}`,
+    why: {
+      detailed: 'Wie breit die Kurve ist, zeigt die zufällige Streuung. Die systematische Abweichung ist der Abstand des Maximums, also des Mittelwerts, vom wahren Wert.',
+      short: 'Systematisch: Abstand des Maximums vom wahren Wert.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

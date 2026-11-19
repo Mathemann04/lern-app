@@ -47,7 +47,7 @@ export const MESSREIHEN_CARDS = { mittelwert: 'phys-mittelwert', sigma: 'phys-st
 
 const COUNT_WORDS = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht']
 
-type Situation = {
+export type Situation = {
   readonly id: string
   // # steht für die Zahl der Messungen als Wort („fünf“), etwa in „#mal“
   readonly text: string

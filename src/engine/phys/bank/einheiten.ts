@@ -2,9 +2,9 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 
 // Wissensfragen der Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a), Bausteine „Einheiten umrechnen“, „Vorsätze
 // und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten), „Temperatur“, (Schritt 1b-1) „Signifikante
-// Stellen“ und (Schritt 1b-2a) „Messreihen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 +
+// Stellen“, (Schritt 1b-2a) „Messreihen“ und (Schritt 1b-2b) „Messabweichungen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 +
 // laufende Nummer; Umrechnen ab 1, Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61; die Bausteine zum Messen ab 1000 +
-// Stufe · 100 (Hunderterstelle = Stufe): signifikante Stellen ab 1, Messreihen ab 21, später Messabweichungen ab 41, Skalare
+// Stufe · 100 (Hunderterstelle = Stufe): signifikante Stellen ab 1, Messreihen ab 21, Messabweichungen ab 41, später Skalare
 // und Vektoren ab 61. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -1281,6 +1281,249 @@ const VERSCHOBEN = single({
   cards: ['phys-standardabweichung', 'phys-mittelwert'],
 })
 
+// ---------------------------------------------------------------- Messabweichungen (Schritt 1b-2b)
+
+const ZUFAELLIG = single({
+  id: 'ph-e-abw-zufaellig',
+  no: 1141,
+  level: 1,
+  fact: 'random-deviation',
+  part: 'abweichungen',
+  title: 'Zufällige Abweichung',
+  prompt: 'Was gilt für eine zufällige Messabweichung?',
+  correct: { id: 'r', text: 'Sie ist nicht vorhersagbar, und Mitteln macht sie kleiner.' },
+  wrong: [
+    { id: 'f1', text: 'Mit genug Sorgfalt lässt sie sich beim Messen ganz vermeiden.', misconception: 'phys-mis-zufall-vermeidbar' },
+    { id: 'f2', text: 'Sie verschiebt alle Messwerte um denselben Betrag in eine Richtung.', misconception: 'phys-mis-zufall-richtung' },
+    { id: 'f3', text: 'Mit einem teuren Messgerät verschwindet sie vollständig.', misconception: 'phys-mis-zufall-vermeidbar' },
+    { id: 'f4', text: 'Mitteln über viele Messungen macht sie nicht kleiner.', misconception: 'phys-mis-mitteln-nutzlos' },
+  ],
+  hint: 'Wie verhält sich eine zufällige Abweichung von einer Messung zur nächsten?',
+  explanation: {
+    detailed: 'Zufällige Abweichungen sind bei jeder Messung anders, mal nach oben, mal nach unten, und lassen sich nicht vorhersagen. Ganz vermeiden lassen sie sich nie, auch nicht mit Sorgfalt oder einem teuren Gerät. Weil sie nach beiden Seiten gehen, gleichen sie sich im Mittelwert vieler Messungen teilweise aus.',
+    short: 'Nicht vorhersagbar, nie ganz vermeidbar, Mitteln macht sie kleiner.',
+  },
+  cards: ['phys-messabweichung'],
+})
+
+const ZIELSCHEIBE_ZUORDNEN: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-zielscheibe',
+  no: 1142,
+  level: 1,
+  fact: 'match-target',
+  part: 'abweichungen',
+  title: 'Zielscheibe als Bild einer Messreihe',
+  prompt: 'Eine Zielscheibe zeigt eine Messreihe. Was bedeutet jedes Merkmal?',
+  pairs: [
+    { id: 'a', left: 'Mitte der Scheibe', right: 'wahrer Wert' },
+    { id: 'b', left: 'Schwerpunkt der Treffer', right: 'Mittelwert' },
+    { id: 'c', left: 'Treffer liegen weit verstreut', right: 'große zufällige Abweichung' },
+    { id: 'd', left: 'Treffer liegen gemeinsam neben der Mitte', right: 'systematische Abweichung' },
+    { id: 'e', left: 'ein einzelner Treffer', right: 'ein Messwert' },
+  ],
+  traps: [
+    { pair: 'c', right: 'systematische Abweichung', misconception: 'phys-mis-streuung-systematisch' },
+    { pair: 'b', right: 'wahrer Wert', misconception: 'phys-mis-mittel-wahr' },
+    {
+      pair: 'd',
+      right: 'große zufällige Abweichung',
+      misconception: 'phys-mis-streuung-systematisch',
+      why: {
+        detailed: 'Treffer, die gemeinsam neben der Mitte liegen, sind alle in dieselbe Richtung verschoben, auch wenn sie eng beieinanderliegen. Zufällige Abweichungen dagegen streuen nach allen Seiten.',
+        short: 'Gemeinsam verschoben ist nicht dasselbe wie gestreut.',
+      },
+    },
+  ],
+  hint: 'Die Mitte ist der Wert, den man treffen will. Was zeigt dann, wie die Treffer untereinander liegen, und was, wo sie gemeinsam liegen?',
+  explanation: {
+    detailed: 'Die Mitte steht für den wahren Wert, jeder Treffer für einen Messwert, ihr Schwerpunkt für den Mittelwert. Wie weit die Treffer untereinander streuen, zeigt die zufällige Abweichung; liegen sie gemeinsam neben der Mitte, ist die Messung systematisch verschoben.',
+    short: 'Streuung: zufällig. Gemeinsam neben der Mitte: systematisch.',
+  },
+  cards: ['phys-messabweichung'],
+}
+
+const GAUSS_MAXIMUM = single({
+  id: 'ph-e-gauss-maximum',
+  no: 1143,
+  level: 1,
+  fact: 'gauss-maximum',
+  part: 'abweichungen',
+  title: 'Maximum der Gauß-Kurve',
+  prompt: 'Wo hat die Gauß-Kurve einer Messreihe ihr Maximum?',
+  correct: { id: 'r', text: 'Beim Mittelwert der Messwerte.' },
+  wrong: [
+    { id: 'f1', text: 'Immer beim wahren Wert der Größe.', misconception: 'phys-mis-mittel-wahr' },
+    { id: 'f2', text: 'Beim größten Messwert der Reihe.', misconception: 'phys-mis-gauss-max-gross' },
+    { id: 'f3', text: T`Bei $\bar x + \sigma$, eine Standardabweichung über dem Mittelwert.`, misconception: 'phys-mis-gauss-max-sigma' },
+    { id: 'f4', text: 'Genau in der Mitte zwischen kleinstem und größtem Messwert.', misconception: 'phys-mis-mittel-min-max' },
+  ],
+  hint: 'Die Höhe der Kurve zeigt, wie häufig Messwerte in einem Bereich sind. Wo sind sie am häufigsten?',
+  explanation: {
+    detailed: T`Zufällig streuende Messwerte liegen am häufigsten nahe beim Mittelwert, nach beiden Seiten werden sie seltener. Dort hat die Kurve ihr Maximum. Beim wahren Wert liegt es nur, wenn die Messung keine systematische Abweichung hat; bei $\bar x \pm \sigma$ liegen die Wendepunkte.`,
+    short: 'Beim Mittelwert.',
+  },
+  cards: ['phys-gauss-kurve'],
+})
+
+const SYSTEMATISCH_AUSSAGEN = multiAt(2)({
+  id: 'ph-e-abw-systematisch',
+  no: 1241,
+  fact: 'systematic-statements',
+  part: 'abweichungen',
+  title: 'Systematische Abweichungen',
+  prompt: 'Wähle alle richtigen Aussagen über systematische Messabweichungen.',
+  correct: [
+    'Unter gleichen Bedingungen wirkt sie bei jeder Messung gleich.',
+    'Mitteln vieler Messungen macht sie nicht kleiner.',
+    'Man findet sie, indem man mit einem bekannten Wert oder einem anderen Verfahren vergleicht.',
+    'Sie kann sich mit der Zeit ändern, etwa wenn ein Gerät warm wird.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Man erkennt sie an einer großen Standardabweichung.', misconception: 'phys-mis-sigma-systematisch' },
+    { id: 'f2', text: 'Mitteln über viele Messungen beseitigt sie.', misconception: 'phys-mis-mitteln-systematisch' },
+    { id: 'f3', text: 'Sie ist immer gleich groß und hat bei jedem Messwert dasselbe Vorzeichen.', misconception: 'phys-mis-sys-unveraenderlich' },
+  ],
+  hint: 'Denke an eine Waage, die ohne Last schon etwas anzeigt, und an eine Waage, die sich langsam erwärmt.',
+  explanation: {
+    detailed: 'Eine systematische Abweichung hat eine feste Ursache und wirkt unter gleichen Bedingungen jedes Mal gleich. Darum steckt sie auch im Mittelwert, Mitteln hilft nicht. Ändern sich die Bedingungen, kann sie sich ändern, etwa als Drift beim Erwärmen. In der Streuung sieht man sie nicht; man findet sie nur durch einen Vergleich mit einem bekannten Wert oder einem anderen Verfahren.',
+    short: 'Feste Ursache, steckt im Mittelwert, nur durch Vergleich zu finden.',
+  },
+  cards: ['phys-messabweichung'],
+})
+
+const ART_ZUORDNEN: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-abweichung',
+  no: 1242,
+  level: 2,
+  fact: 'match-deviation-kind',
+  part: 'abweichungen',
+  title: 'Zufällig oder systematisch?',
+  prompt: 'Ist die Abweichung zufällig oder systematisch?',
+  pairs: [
+    { id: 'a', left: 'Eine Zeit wird von Hand gestoppt, mal etwas zu früh, mal etwas zu spät.', right: 'zufällig' },
+    { id: 'b', left: T`Eine Waage zeigt ohne Last schon $4\,\mathrm{g}$ an.`, right: 'systematisch' },
+    { id: 'c', left: 'Ein Zeiger wird immer schräg von derselben Seite abgelesen.', right: 'systematisch' },
+    { id: 'd', left: 'Die letzte Ziffer einer Anzeige springt unregelmäßig hin und her.', right: 'zufällig' },
+    { id: 'e', left: 'Ein Thermometer wird zum Ablesen jedes Mal aus dem heißen Wasser gezogen.', right: 'systematisch' },
+    { id: 'f', left: 'Ein Zeiger steht zwischen zwei Strichen; die letzte Stelle wird jedes Mal neu geschätzt.', right: 'zufällig' },
+  ],
+  traps: [
+    { pair: 'c', right: 'zufällig', misconception: 'phys-mis-ablesen-zufaellig' },
+    { pair: 'a', right: 'systematisch', misconception: 'phys-mis-mensch-systematisch' },
+    { pair: 'e', right: 'zufällig', misconception: 'phys-mis-ablesen-zufaellig' },
+  ],
+  hint: 'Schwankt die Abweichung von Messung zu Messung, oder wirkt sie jedes Mal gleich?',
+  explanation: {
+    detailed: 'Zufällig sind das Stoppen von Hand und die springende oder geschätzte letzte Stelle: Sie schwanken nach beiden Seiten. Systematisch sind die Waage, die ohne Last schon etwas anzeigt, das Ablesen immer von derselben Seite und das Thermometer, das an der Luft jedes Mal abkühlt: Sie wirken bei jeder Messung gleich.',
+    short: 'Schwankt: zufällig. Wirkt jedes Mal gleich: systematisch.',
+  },
+  cards: ['phys-messabweichung'],
+}
+
+const GAUSS_BREIT = single({
+  id: 'ph-e-gauss-breit',
+  no: 1243,
+  level: 2,
+  fact: 'gauss-width',
+  part: 'abweichungen',
+  title: 'Breite und flache Gauß-Kurve',
+  prompt: 'Zwei Gauß-Kurven beschreiben gleich viele Messwerte. Kurve A ist niedriger und breiter als Kurve B, beide haben ihr Maximum an derselben Stelle. Was folgt daraus?',
+  correct: { id: 'r', text: T`Die Messwerte von A streuen stärker als die von B, ihr $\sigma$ ist größer.` },
+  wrong: [
+    { id: 'f1', text: 'Die Messwerte von B streuen stärker, weil ihre Kurve höher ist.', misconception: 'phys-mis-gauss-hoehe' },
+    { id: 'f2', text: 'Reihe A hat weniger Messwerte, weil ihre Kurve niedriger ist.', misconception: 'phys-mis-gauss-flaeche' },
+    { id: 'f3', text: 'Reihe A hat eine systematische Abweichung, weil sie breiter ist.', misconception: 'phys-mis-streuung-systematisch' },
+    { id: 'f4', text: 'Der Mittelwert von A ist kleiner, weil ihre Kurve breiter ist.', misconception: 'phys-mis-gauss-lage' },
+  ],
+  hint: 'Gleich viele Messwerte heißt gleiche Fläche unter der Kurve. Was passiert mit der Höhe, wenn sich die Fläche über einen breiteren Bereich verteilt?',
+  explanation: {
+    detailed: T`Gleich viele Messwerte bedeuten gleich viel Fläche unter beiden Kurven. Verteilt sich diese Fläche breiter, wird die Kurve flacher. A ist also breiter, weil ihre Werte stärker streuen; ihr $\sigma$ ist größer. Über die Lage des Mittelwerts oder eine systematische Abweichung sagt die Breite nichts.`,
+    short: T`A streut stärker: $\sigma_A > \sigma_B$.`,
+  },
+  cards: ['phys-gauss-kurve'],
+})
+
+const MITTELN_BEIDES = single({
+  id: 'ph-e-mitteln-beides',
+  no: 1341,
+  level: 3,
+  fact: 'averaging-both',
+  part: 'abweichungen',
+  title: 'Zwei Abweichungen zugleich',
+  prompt: T`Eine Waage zeigt immer $3\,\mathrm{g}$ zu viel an, und ihre Anzeige schwankt zusätzlich zufällig. Was erreicht man, wenn man sehr oft wiegt und den Mittelwert bildet?`,
+  correct: { id: 'r', text: T`Die Schwankung im Mittelwert wird kleiner, die $3\,\mathrm{g}$ bleiben.` },
+  wrong: [
+    { id: 'f1', text: 'Beide Abweichungen verschwinden fast ganz aus dem Mittelwert.', misconception: 'phys-mis-mitteln-systematisch' },
+    { id: 'f2', text: 'Nichts, denn Mitteln macht keine der beiden Abweichungen kleiner.', misconception: 'phys-mis-mitteln-nutzlos' },
+    { id: 'f3', text: T`Die $3\,\mathrm{g}$ verschwinden im Mittelwert, die Schwankung bleibt.`, misconception: 'phys-mis-mitteln-vertauscht' },
+    { id: 'f4', text: T`$\sigma$ wird mit jeder Messung kleiner, bis es ganz verschwindet.`, misconception: 'phys-mis-sigma-sinkt' },
+  ],
+  hint: 'Welche der beiden Abweichungen geht mal nach oben, mal nach unten, und welche steckt in jedem Wert gleich?',
+  explanation: {
+    detailed: T`Die zufällige Schwankung geht nach beiden Seiten und gleicht sich im Mittelwert vieler Messungen weitgehend aus. Die $3\,\mathrm{g}$ stecken in jedem einzelnen Wert und darum auch im Mittelwert. Sie verschwinden nur, wenn man die Waage richtig einstellt oder sie von jedem Wert abzieht. $\sigma$ selbst sinkt mit mehr Messungen nicht, es pendelt sich ein.`,
+    short: T`Mitteln verkleinert nur den zufälligen Anteil; die $3\,\mathrm{g}$ bleiben.`,
+  },
+  cards: ['phys-messabweichung'],
+})
+
+const ABHILFE_ZUORDNEN: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-abhilfe',
+  no: 1342,
+  level: 3,
+  fact: 'match-remedy',
+  part: 'abweichungen',
+  title: 'Was hilft wogegen?',
+  prompt: 'Was hilft gegen welche Abweichung?',
+  pairs: [
+    { id: 'a', left: T`Eine Waage zeigt ohne Last schon $2\,\mathrm{g}$ an.`, right: 'die Anzeige ohne Last auf 0 stellen' },
+    { id: 'b', left: 'Ein Zeiger wird immer schräg von derselben Seite abgelesen.', right: 'senkrecht von vorn ablesen' },
+    { id: 'c', left: 'Eine Zeit wird von Hand gestoppt, mal zu früh, mal zu spät.', right: 'oft messen und mitteln' },
+    { id: 'd', left: 'Ein Maßband aus Stahl wird in der prallen Sonne benutzt.', right: 'die Ausdehnung herausrechnen' },
+    { id: 'e', left: 'Die Anzeige eines Geräts wandert langsam, während es warm wird.', right: 'mit einem bekannten Wert vergleichen und korrigieren' },
+  ],
+  traps: [
+    { pair: 'a', right: 'oft messen und mitteln', misconception: 'phys-mis-mitteln-systematisch' },
+    { pair: 'e', right: 'oft messen und mitteln', misconception: 'phys-mis-mitteln-systematisch' },
+    { pair: 'c', right: 'mit einem bekannten Wert vergleichen und korrigieren', misconception: 'phys-mis-korrigieren-zufall' },
+  ],
+  hint: 'Steckt die Abweichung in jedem Wert gleich, oder schwankt sie? Gegen das eine hilft Mitteln, gegen das andere nur, die Ursache zu beseitigen oder zu korrigieren.',
+  explanation: {
+    detailed: 'Gegen die schwankende Abweichung beim Stoppen hilft oft messen und mitteln. Gegen systematische Abweichungen hilft Mitteln nicht: Die Waage stellt man ohne Last auf 0, den Zeiger liest man senkrecht von vorn ab, die Ausdehnung des warmen Maßbands rechnet man heraus, und ein Gerät, dessen Anzeige wandert, vergleicht man zwischendurch mit einem bekannten Wert und korrigiert.',
+    short: 'Zufällig: mitteln. Systematisch: Ursache beseitigen oder korrigieren.',
+  },
+  cards: ['phys-messabweichung'],
+}
+
+const GAUSS_AUSSAGEN = multiAt(3)({
+  id: 'ph-e-gauss-aussagen',
+  no: 1343,
+  fact: 'gauss-statements',
+  part: 'abweichungen',
+  title: 'Gauß-Kurve',
+  prompt: 'Wähle alle richtigen Aussagen über die Gauß-Kurve einer Messreihe mit zufällig streuenden Werten.',
+  correct: [
+    'Sie ist symmetrisch zum Mittelwert.',
+    T`Je größer $\sigma$, desto breiter und flacher ist sie.`,
+    T`Zwischen $\bar x$ und $\bar x + \sigma$ liegen etwa 34 % der Messwerte.`,
+    T`Ihre Wendepunkte liegen bei $\bar x - \sigma$ und $\bar x + \sigma$.`,
+  ],
+  wrong: [
+    { id: 'f1', text: T`Außerhalb von $\bar x \pm 3\sigma$ liegt nie ein Messwert.`, misconception: 'phys-mis-gauss-drei-sigma' },
+    { id: 'f2', text: 'Je höher die Kurve, desto stärker streuen die Werte.', misconception: 'phys-mis-gauss-hoehe' },
+    { id: 'f3', text: T`Über $\bar x + \sigma$ liegen etwa 32 % der Messwerte.`, misconception: 'phys-mis-gauss-ein-rand' },
+    { id: 'f4', text: 'Ihr Maximum liegt immer beim wahren Wert.', misconception: 'phys-mis-mittel-wahr' },
+  ],
+  hint: 'Denke an die Faustregel 68 %, 95 %, 99,7 % und daran, dass die Fläche unter der Kurve für alle Messwerte steht.',
+  explanation: {
+    detailed: T`Die Kurve ist symmetrisch zum Mittelwert, dort liegt ihr Maximum, ihre Wendepunkte liegen bei $\bar x \pm \sigma$. In $\bar x \pm \sigma$ liegen etwa 68 %, auf jeder Seite also 34 %; außerhalb liegen 32 %, davon die Hälfte über $\bar x + \sigma$. In $\bar x \pm 3\sigma$ liegen etwa 99,7 %, nicht alle. Gleich viele Werte heißen gleiche Fläche: Ein größeres $\sigma$ macht die Kurve breiter und flacher. Den wahren Wert trifft das Maximum nur ohne systematische Abweichung.`,
+    short: T`Symmetrisch, Wendepunkte bei $\bar x \pm \sigma$, je Seite 34 % bis $\sigma$.`,
+  },
+  cards: ['phys-gauss-kurve', 'phys-gauss-anteile'],
+})
+
 const QUESTIONS: readonly Question[] = [
   FAKTOR_WERT,
   KMH,
@@ -1326,6 +1569,15 @@ const QUESTIONS: readonly Question[] = [
   AUSWERTEN_ORDNEN,
   BEREICH,
   VERSCHOBEN,
+  ZUFAELLIG,
+  ZIELSCHEIBE_ZUORDNEN,
+  GAUSS_MAXIMUM,
+  SYSTEMATISCH_AUSSAGEN,
+  ART_ZUORDNEN,
+  GAUSS_BREIT,
+  MITTELN_BEIDES,
+  ABHILFE_ZUORDNEN,
+  GAUSS_AUSSAGEN,
 ]
 
 export const EINHEITEN_BANK: QuestionBank = { course: 'phys-einheiten', questions: QUESTIONS, retired: [] }

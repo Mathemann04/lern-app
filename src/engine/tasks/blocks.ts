@@ -280,8 +280,8 @@ export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly s
 }
 
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2
-// „Einheiten prüfen“ und „Temperatur“, seit 1b-1 „Signifikante Stellen“, seit 1b-2a „Messreihen“; die übrigen Bausteine zum
-// Messen folgen. Jede
+// „Einheiten prüfen“ und „Temperatur“, seit 1b-1 „Signifikante Stellen“, seit 1b-2a „Messreihen“, seit 1b-2b
+// „Messabweichungen“; „Skalare und Vektoren“ folgt. Jede
 // Aufgabe gehört zu genau einem Baustein, Nummern wie in Chemie (ohne Baustein in der Nummer, engine/quiz/numbers.ts).
 export const EINHEITEN_BLOCKS: readonly Block[] = [
   { id: 'umrechnen', title: 'Einheiten umrechnen', note: 'km/h, Zeit, Flächen, Volumen, Drehzahl, Dichte, alte Einheiten', group: 'phys-einheiten' },
@@ -290,12 +290,13 @@ export const EINHEITEN_BLOCKS: readonly Block[] = [
   { id: 'temperatur', title: 'Temperatur', note: 'Kelvin, Celsius, Fahrenheit, Temperaturänderungen', group: 'phys-einheiten' },
   { id: 'stellen', title: 'Signifikante Stellen', note: 'Stellen zählen, Genauigkeit einer Angabe, Ergebnis sinnvoll runden', group: 'phys-einheiten' },
   { id: 'messreihen', title: 'Messreihen', note: 'Mittelwert, Standardabweichung, Ergebnis mit Unsicherheit', group: 'phys-einheiten' },
+  { id: 'abweichungen', title: 'Messabweichungen', note: 'zufällig oder systematisch, Zielscheibe, Gauß-Kurve, Anteile', group: 'phys-einheiten' },
 ]
 
 export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen'],
-  2: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen'],
-  3: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen'],
+  1: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen'],
+  2: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen'],
+  3: ['umrechnen', 'vorsaetze', 'pruefen', 'temperatur', 'stellen', 'messreihen', 'abweichungen'],
   4: [],
   5: [],
 }

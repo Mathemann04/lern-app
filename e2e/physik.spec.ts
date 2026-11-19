@@ -9,7 +9,9 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 // „Temperatur“ in drei benannten Stufen, Aufgaben geführt mit den Bildern „Einheiten kürzen“ und „drei Skalen“, Lernkarten
 // mit Beispiel. Schritt 1a-3: frei rechnen (Zahl über den Ziffernblock, Einheit fest oder zum Antippen) und gezielt üben.
 // Schritt 1b-1: Baustein „Signifikante Stellen“ mit dem Bild „Zahlenstrahl“ nach der Antwort. Schritt 1b-2a: Baustein
-// „Messreihen“ mit dem Bild „Messreihe“ (Mittelwert und Band erst nach der Antwort), auch frei
+// „Messreihen“ mit dem Bild „Messreihe“ (Mittelwert und Band erst nach der Antwort), auch frei. Schritt 1b-2b: Baustein
+// „Messabweichungen“ mit den Bildern „Zielscheibe“ (Schwerpunkt nach der Antwort, Scheiben als Antworten) und „Gauß-Kurve“
+// (Anteile der Streifen nach der Antwort)
 
 // erste Aufgabennummer einer Rechenart (die Engine aus src/ rechnet sie aus; neue Rechenarten verschieben die Nummern)
 function seedOf(kind: string, level: Level): string {
@@ -265,6 +267,71 @@ test('Messreihen: Mittelwert und Band erst nach der Antwort, Aufgaben aller Stuf
     await solveWholeTask(page)
     await expectCleanPage(page, `${kind} ${level} fertig`)
   }
+  expect(errors).toEqual([])
+})
+
+// Schritt 1b-2b: Baustein „Messabweichungen“ mit den Bildern „Zielscheibe“ und „Gauß-Kurve“
+test('Messabweichungen: Zielscheibe und Gauß-Kurve verraten nichts vor der Antwort, Aufgaben aller Stufen lassen sich lösen', async ({ page }) => {
+  test.setTimeout(180_000)
+  const errors = collectErrors(page)
+  // Zielscheibe lesen: Schwerpunkt erst nach der Antwort
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('zielscheibe', 1)}`)
+  const target = page.getByTestId('target-figure')
+  await expect(target).toHaveAttribute('data-center', 'hidden')
+  await expectCleanPage(page, 'Zielscheibe')
+  await answerCorrectly(page)
+  await expect(target).toHaveAttribute('data-center', 'shown')
+  // Zufällig oder systematisch: die passende Scheibe erst nach der Antwort
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('abweichung-art', 1)}`)
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(page.getByTestId('target-figure')).toHaveCount(0)
+  await answerCorrectly(page)
+  await expect(page.getByTestId('target-figure')).toBeVisible()
+  // Welche Scheibe passt? Vier Scheiben als Antworten
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('zielscheibe', 2)}`)
+  await expect(answers(page)).toHaveCount(4)
+  await expect(page.getByRole('group', { name: 'Antworten' }).getByTestId('target-figure')).toHaveCount(4)
+  await expectCleanPage(page, 'Scheibe wählen')
+  // Gauß-Kurve: eingefärbter Bereich gleich, Anteile der Streifen erst nach der Antwort
+  await page.goto(`./#/ueben/phys-einheiten/${seedOf('gauss-anteil', 2)}`)
+  const curve = page.getByTestId('gauss-curve')
+  await expect(curve).toHaveAttribute('data-shade', 'shown')
+  await expect(curve).toHaveAttribute('data-strips', 'hidden')
+  await answerCorrectly(page)
+  await expect(curve).toHaveAttribute('data-strips', 'shown')
+  await expectCleanPage(page, 'Gauß-Kurve')
+  for (const [kind, level] of [
+    ['abweichung-art', 2],
+    ['abweichung-art', 3],
+    ['zielscheibe', 2],
+    ['gauss-anteil', 1],
+    ['gauss-anteil', 3],
+    ['gauss-vergleich', 1],
+    ['gauss-vergleich', 3],
+  ] as const) {
+    await page.goto(`./#/ueben/phys-einheiten/${seedOf(kind, level)}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expectCleanPage(page, `${kind} ${level}`)
+    await solveWholeTask(page)
+    await expectCleanPage(page, `${kind} ${level} fertig`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarten der Messabweichungen zeigen Zielscheibe und Gauß-Kurve', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/phys-einheiten/phys-messabweichung')
+  await expect(page.getByRole('heading', { name: 'Zufällige und systematische Abweichungen' }).first()).toBeVisible()
+  await expect(page.getByTestId('target-figure').first()).toBeVisible()
+  await expect(page.getByTestId('target-figure').first()).toHaveAttribute('data-center', 'shown')
+  await expectCleanPage(page, 'Karte Messabweichungen')
+  await page.goto('./#/karten/phys-einheiten/phys-gauss-anteile')
+  await expect(page.getByRole('heading', { name: 'Anteile unter der Gauß-Kurve' }).first()).toBeVisible()
+  await expect(page.getByTestId('gauss-curve').first()).toHaveAttribute('data-strips', 'shown')
+  await expectCleanPage(page, 'Karte Anteile')
+  await page.goto('./#/karten/phys-einheiten/phys-gauss-kurve')
+  await expect(page.getByTestId('gauss-curve').first()).toHaveAttribute('data-curves', '2')
+  await expectCleanPage(page, 'Karte Gauß-Kurve')
   expect(errors).toEqual([])
 })
 
