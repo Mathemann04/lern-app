@@ -57,6 +57,8 @@ describe('parseRoute', () => {
     expect(parseRoute('/ueben/brueche/9')).toEqual({ page: 'home' })
     // Terme umformen hat seit M13 Schritt 5c-1 Bausteine, aber keine Nummern mit Baustein
     expect(parseRoute('/ueben/brueche/hyperbel.4-3')).toEqual({ page: 'home' })
+    // außer den Potenzgesetzen (eigene Engine, M13 Schritt 5c-2a)
+    expect(parseRoute('/ueben/brueche/potenzgesetze.2-17')).toMatchObject({ page: 'practice', course: 'brueche', level: 2, seed: 82_000_017 })
     expect(parseRoute('/ueben/ableiten/exp.1-3')).toMatchObject({ page: 'practice', course: 'ableiten', level: 1 })
     expect(parseRoute('/ueben/gibt-es-nicht/1')).toEqual({ page: 'home' })
     expect(parseRoute('/ueben/umstellen/2-5')).toEqual({ page: 'practice', course: 'umstellen', mode: 'guided', level: 2, seed: 5, focus: null, mix: null, review: null })

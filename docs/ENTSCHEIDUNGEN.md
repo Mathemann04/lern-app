@@ -2318,3 +2318,24 @@ Neue Entscheidungen unten anfügen.
     Stufen kommen nach den Klausuren (M14), weil sie für die Klausur nichts bringen.
   - **Gruppen in der Reihenfolge ihrer Bausteine** (`PartPicker.tsx`), nicht in der Reihenfolge der Liste aller Gruppen: So stehen
     „Zahlen“ und „Terme“ oben; bei den anderen Tätigkeiten ändert sich nichts.
+- 19.11.2026: M13 Schritt 5c-2a (Potenzgesetze, Spur A). Entscheidungen:
+  - **5c-2 geteilt** wie frühere große Schritte: 5c-2a Potenzgesetze, 5c-2b Wurzelgesetze mit „Nenner rational machen“, 5c-2c Bild
+    „Faktoren zählen“. Die Engine rechnet schon mit Bruch-Hochzahlen, 5c-2b baut darauf auf.
+  - **Eigene Engine** `src/engine/powers/` statt der Bruch-Engine: Diese rechnet mit Polynomen (nur Hochzahlen ab 0, ohne $n$);
+    Potenzgesetze brauchen negative Hochzahlen, Hochzahlen mit $n$ und Zahlen als Potenzen ($4^{n} = 2^{2n}$). Eingehängt in „Terme
+    umformen“ über Nummern mit Baustein („potenzgesetze.2-4711“, Code 82, `numberBlocks` im Katalog); alle anderen Nummern bleiben
+    ohne Baustein und bei der Bruch-Engine.
+  - **Stufen wie die Namen der Tätigkeit:** 1 Zahlen (nur Zahlen, „Berechne ohne Taschenrechner“), 2 Produkte (Buchstaben, eine Klammer),
+    3 Summen ($n$ in der Hochzahl, Summen wie $(x + 1)$ als Basis, Brüche in Klammern), 4 Zerlegen (gleiche Potenz ausklammern, kürzen),
+    5 Profi (alles ineinander). So passt der Baustein in jede Stufe.
+  - **Negativ heißt „für jedes natürliche $n$ negativ“:** $3 - 4n$ wandert als $4n - 3$ in den Nenner, $1 - n$ und $2 - n$ bleiben oben.
+    Freier Modus und Rechenweg nutzen dieselbe Regel.
+  - **Mischung mit den Bruch-Bausteinen:** Potenzgesetze kommen mit dem Anteil $\frac{1}{1 + k}$ dran ($k$ = angekreuzte Bausteine der
+    Brüche, die es in der Stufe gibt), also etwa so oft wie ein anderer angekreuzter Baustein.
+  - **Neue typische Fehler aus der Durchsicht der Rechenwege:** „einen Faktor zu wenig gezählt“ ($2^{5} = 16$) und „Hochzahlen potenziert
+    statt malgenommen“ ($\left(a^{3}\right)^{2} = a^{9}$), sonst fehlte bei Schritten wie „Rechne aus: $10^{3}$“ eine zweite plausible
+    falsche Antwort. Passen zwei Fehler zur selben falschen Eingabe, nennt der freie Modus den ersten des Rechenwegs.
+  - **Prüfung im freien Modus:** gleichwertig an Stellen mit positiven Buchstaben und $n = 2, 3, 5$; fertig, wenn jede Basis einmal
+    vorkommt, keine negative Hochzahl und keine Hochzahl 0 dasteht, Zahlen ausgerechnet und gekürzt sind (auch nicht $\frac{23 \cdot 2^{n -
+    1}}{2}$), keine Klammer mit Hochzahl um ein Produkt und, wo das Ergebnis keine Summe hat, keine Summe mehr. $4^{n}$ und $2^{2n}$ zählen
+    beide als fertig.

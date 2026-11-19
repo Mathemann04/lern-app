@@ -76,7 +76,8 @@ for (const level of [3, 4]) {
   test(`Stufe ${level}: zehn neue Aufgaben nacheinander mit verschiedener Form`, async ({ page }) => {
     for (let i = 0; i < 10; i++) {
       await page.goto(`./#/ueben/brueche/${level}`)
-      await expect(page).toHaveURL(new RegExp(`#/ueben/brueche/${level}-\\d+$`))
+      // seit M13 Schritt 5c-2a kommen auch Potenzgesetze dran (eigene Nummern)
+      await expect(page).toHaveURL(new RegExp(`#/ueben/brueche/(potenzgesetze\\.)?${level}-\\d+$`))
       await expect(page.locator('#question')).toBeVisible()
       await expectCleanPage(page, `Aufgabe ${i + 1}`)
     }

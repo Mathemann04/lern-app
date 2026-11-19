@@ -28,7 +28,11 @@ function levelsNear(course: Course, level: Level): Level[] {
 type Finder = (errorId: string, levels: readonly Level[], rng: Rng) => TaskRef | null
 const FINDERS: Readonly<Record<string, () => Promise<Finder>>> = {
   [DERIVATIVES]: async () => (await import('../engine/tasks/focus.ts')).findTaskWithError,
-  [FRACTIONS]: async () => (await import('../engine/tasks/fractionFocus.ts')).findFractionTaskWithError,
+  // Fehler der Potenzgesetze (Vorsilbe „pot-“, M13 Schritt 5c-2a) sucht engine/powers/, alle anderen die Bruch-Engine
+  [FRACTIONS]: async () => {
+    const [fractions, powers] = await Promise.all([import('../engine/tasks/fractionFocus.ts'), import('../engine/powers/powerEngine.ts')])
+    return (errorId, levels, rng) => (errorId.startsWith('pot-') ? powers.findPowerTaskWithError(errorId, levels, rng) : fractions.findFractionTaskWithError(errorId, levels, rng))
+  },
   [REARRANGE]: async () => (await import('../engine/tasks/rearrangeFocus.ts')).findRearrangeTaskWithError,
 }
 

@@ -56,19 +56,22 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
     }
   },
   [FRACTIONS]: async () => {
-    const [plan, free, forms, pick] = await Promise.all([
+    const [plan, free, forms, pick, powers] = await Promise.all([
       import('../engine/guided/fractionPlan.ts'),
       import('../engine/check/fractionAnswer.ts'),
       import('../engine/tasks/forms.ts'),
-      import('../engine/tasks/fractionPick.ts'),
+      import('../engine/tasks/termPick.ts'),
+      import('../engine/powers/powerEngine.ts'),
     ])
+    // Nummern mit dem Baustein „Potenzgesetze“ (M13 Schritt 5c-2a) rechnet engine/powers/, alle anderen die Bruch-Engine
+    const power = powers.isPowerRef
     return {
-      planGuidedTask: plan.planFractionTask,
-      prepareFree: free.prepareFractionFree,
-      formOf: forms.fractionForm,
+      planGuidedTask: (ref, focus) => (power(ref) ? powers.planPowerTask(ref, focus) : plan.planFractionTask(ref, focus)),
+      prepareFree: (ref) => (power(ref) ? powers.preparePowerFree(ref) : free.prepareFractionFree(ref)),
+      formOf: (ref) => (power(ref) ? powers.powerForm(ref) : forms.fractionForm(ref)),
       // Bausteine (M13 Schritt 5c-1): parts sind die angekreuzten, ohne Angabe alle
-      nextSeed: (level, _shown, parts) => pick.nextFractionSeed(level, parts),
-      exampleLatex: pick.fractionExampleLatex,
+      nextSeed: (level, _shown, parts) => pick.nextTermSeed(level, parts),
+      exampleLatex: pick.termExampleLatex,
     }
   },
   [REARRANGE]: async () => {

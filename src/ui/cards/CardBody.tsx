@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
@@ -13,6 +13,7 @@ import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
 import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
+import { planPowerTask } from '../../engine/powers/powerEngine.ts'
 import type { GuidedTaskBase } from '../../engine/guided/types.ts'
 import { buildVectorTask } from '../../engine/linalg/vectorTasks.ts'
 import { blockSeed } from '../../engine/tasks/taskNumber.ts'
@@ -109,6 +110,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <PhysExample key={index} example={current} />
       ) : isWkExample(current) ? (
         <WkExample key={index} example={current} />
+      ) : isPowerExample(current) ? (
+        <PowerExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -193,6 +196,13 @@ function VectorExample({ example }: { example: VectorCardExample }) {
 // Grenzwerte (M13 Schritt 3a): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
 function LimitExample({ example }: { example: LimitCardExample }) {
   const task = useMemo(() => buildLimitTask({ level: example.limit.level, seed: blockSeed(example.limit.block, example.limit.seed) }, example.limit.kind), [example])
+  return <TaskLines task={task} />
+}
+
+// Potenzgesetze (M13 Schritt 5c-2a): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
+function PowerExample({ example }: { example: PowerCardExample }) {
+  const { level, family, seed } = example.pot
+  const task = useMemo(() => planPowerTask({ level, seed: blockSeed('potenzgesetze', seed) }, undefined, family), [level, family, seed])
   return <TaskLines task={task} />
 }
 

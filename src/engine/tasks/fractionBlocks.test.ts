@@ -11,6 +11,7 @@ import { fractionIndexSize, fractionIndexedBlocks, fractionPool, nextFractionSee
 import { FRACTION_TEMPLATES, generateFractionTask } from './fractionTerms.ts'
 import { fractionForm } from './forms.ts'
 import { INDEX_ALPHABET } from './rearrangeIndexFormat.ts'
+import { TERM_COMBOS } from './termCombos.ts'
 import { type Level, LEVELS } from './taskNumber.ts'
 
 // Bausteine von „Terme umformen“ (M13 Schritt 5c-1): abgelesen an der Aufgabe, Verzeichnis (scripts/fraction-index.ts),
@@ -143,7 +144,8 @@ describe('Verzeichnis der Aufgaben von „Terme umformen“ nach Bausteinen', ()
   it('jeder Baustein kommt in mindestens einer Stufe allein vor (die Seite der Tätigkeit kann ihn mit „nur“ üben)', () => {
     for (const block of FRACTION_BLOCKS) {
       if (block.id === 'doppelbrueche') continue
-      expect(LEVELS.some((level) => FRACTION_COMBOS[level].includes(block.id)), block.id).toBe(true)
+      // seit M13 Schritt 5c-2a mit den Potenzgesetzen (eigene Engine, in jeder Stufe allein)
+      expect(LEVELS.some((level) => TERM_COMBOS[level].includes(block.id)), block.id).toBe(true)
     }
   })
 })
