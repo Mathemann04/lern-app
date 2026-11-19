@@ -318,10 +318,10 @@ function refOf(kind: string, level: Level) {
   return { level, seed }
 }
 
-// Zahl als Tastenfolge, gerundet auf drei gültige Ziffern: „4,32 · 10⁴“ → 4 , 3 2 ·10ⁿ 4
-function keysOf(value: Rational): string[] {
+// Zahl als Tastenfolge, gerundet auf drei (oder significant) gültige Ziffern: „4,32 · 10⁴“ → 4 , 3 2 ·10ⁿ 4
+function keysOf(value: Rational, significant = 3): string[] {
   const sup: Record<string, string> = { '⁻': '-', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' }
-  const [mantissa, power] = formatText(value).split(' · 10')
+  const [mantissa, power] = formatText(value, { significant }).split(' · 10')
   const keys: string[] = []
   for (const c of mantissa) keys.push(c === ',' ? 'Komma' : c === '-' ? 'Minus' : c)
   if (power) {
@@ -333,9 +333,9 @@ function keysOf(value: Rational): string[] {
 
 const pad = (page: Page) => page.getByRole('group', { name: 'Zahl eingeben' })
 
-async function typeNumber(page: Page, value: Rational) {
+async function typeNumber(page: Page, value: Rational, significant = 3) {
   for (let i = 0; i < 16; i++) await pad(page).getByRole('button', { name: 'Löschen' }).click()
-  for (const key of keysOf(value)) await pad(page).getByRole('button', { name: key, exact: true }).click()
+  for (const key of keysOf(value, significant)) await pad(page).getByRole('button', { name: key, exact: true }).click()
 }
 
 const check = (page: Page) => pad(page).getByRole('button', { name: 'Prüfen' }).click()
@@ -381,11 +381,12 @@ test('Frei: Mittelwert einer Messreihe eintippen, typischer Fehler wird genannt'
   await page.goto(`./#/frei/phys-einheiten/${ref.level}-${ref.seed}`)
   await expect(pad(page)).toBeVisible()
   await expectCleanPage(page, 'frei Mittelwert')
-  await typeNumber(page, answer.wrongs[0].value)
+  // mit allen Ziffern: Beim Mittelwert ist die Toleranz ein Fünftel der letzten Stelle der Messwerte
+  await typeNumber(page, answer.wrongs[0].value, 8)
   await check(page)
   await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
   await expect(page.getByText(/^Typischer Fehler:/)).toBeVisible()
-  await typeNumber(page, answer.value)
+  await typeNumber(page, answer.value, 8)
   await check(page)
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
