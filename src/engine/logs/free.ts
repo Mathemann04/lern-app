@@ -6,13 +6,15 @@ import { type Expr, asRational } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { isInteger, ratRoot } from '../rational.ts'
 import { logErrorRule } from './errorRules.ts'
-import type { LogTask } from './tasks.ts'
+import { approxOf } from './solve.ts'
+import { type LogTask, isSwapFamily } from './tasks.ts'
 import { type LogBase, logName, tExpr } from './term.ts'
 
 // Freier Modus der Logarithmengesetze (M13 Schritt 5c-3a): das Ergebnis eintippen. Gleichwertig heißt: dieselben Werte an
 // Stellen mit positiven Buchstaben. Fertig heißt je nach Auftrag: eine gekürzte Zahl; eine Summe von Logarithmen einzelner
 // Buchstaben (zur Basis der Aufgabe, jeder nur einmal) und höchstens einer Zahl; ein einziger Logarithmus ohne Faktor davor;
-// ein Term ohne Logarithmus und ohne negative Hochzahlen. Ein falsches Ergebnis, das zu einem typischen Fehler passt (die
+// ein Term ohne Logarithmus und ohne negative Hochzahlen; beim Abschätzen (5c-3b) eine Kommazahl, die bis auf ±0,0015 zum
+// Ergebnis mit den gegebenen Werten passt. Ein falsches Ergebnis, das zu einem typischen Fehler passt (die
 // falschen Antworten des geführten Modus, richtig weitergerechnet), wird benannt.
 
 const LETTER_VALUES = [1.37, 0.71, 1.93, 2.47, 0.53, 1.61, 0.87]
@@ -63,9 +65,11 @@ function variablesIn(e: Expr, into: Set<string> = new Set()): Set<string> {
 
 // --- fertig? ---
 
-type Reason = 'rechnen' | 'kuerzen' | 'logzahl' | 'zerlegen' | 'vorziehen' | 'gleich' | 'zahlen' | 'zahlform' | 'klammer' | 'basis' | 'einlog' | 'faktor' | 'imlog' | 'auflösen' | 'negativ' | 'doppelt' | 'form'
+type Reason = 'einsetzen' | 'loggleich' | 'rechnen' | 'kuerzen' | 'logzahl' | 'zerlegen' | 'vorziehen' | 'gleich' | 'zahlen' | 'zahlform' | 'klammer' | 'basis' | 'einlog' | 'faktor' | 'imlog' | 'auflösen' | 'negativ' | 'doppelt' | 'form'
 
 const UNFINISHED: Readonly<Record<Reason, (base: string) => string>> = {
+  einsetzen: () => 'Setze die gegebenen Werte ein und rechne zu einer Kommazahl aus.',
+  loggleich: () => 'Schreibe alle Logarithmen mit derselben Basis, die Zahlen als Potenzen, und kürze.',
   rechnen: () => 'Rechne alles zu einer Zahl zusammen.',
   kuerzen: () => 'Kürze den Bruch noch.',
   logzahl: () => 'Rechne die Logarithmen der Zahlen noch aus, z. B. $\\lg 100 = 2$ oder $\\ln e = 1$.',
@@ -272,7 +276,11 @@ function potenzProblem(e: Expr): Reason | null {
 function findProblem(e: Expr, task: LogTask): Reason | null {
   switch (task.target) {
     case 'zahl':
+      if (isSwapFamily(task.family) && containsLog(e)) return 'loggleich'
       return zahlProblem(e)
+    case 'naeherung':
+      if (containsLog(e) || containsE(e)) return 'einsetzen'
+      return isPlainNumber(e) ? null : 'rechnen'
     case 'summe':
       return summeProblem(e, task.base ?? 'e')
     case 'einlog':
@@ -293,6 +301,7 @@ export function checkLogAnswer(task: LogTask, latex: string): FreeVerdict {
   if (foreign.length > 0) {
     return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: `In der Aufgabe kommt $${foreign[0]}$ nicht vor. Verwende nur die Buchstaben der Aufgabe.` }
   }
+  if (task.target === 'naeherung') return checkEstimate(task, answer)
   const at = envs(task.letters)
   const result = tExpr(task.solution.result)
   // die Aufgabe selbst, so eingelesen, wie sie dasteht
@@ -316,6 +325,41 @@ export function checkLogAnswer(task: LogTask, latex: string): FreeVerdict {
   }
   const minus: Expr = { kind: 'neg', arg: result }
   if (task.target !== 'potenz' && sameValues(answer, minus, at)) return { kind: 'wrong', title: 'Fast!', message: 'Bis auf das Vorzeichen stimmt es. Prüfe, wo ein Minus hingehört.' }
+  return {
+    kind: 'wrong',
+    title: 'Das stimmt noch nicht.',
+    message: 'Rechne noch einmal nach. Wenn du nicht weiterkommst, helfen dir der Tipp, der Lösungsweg oder der geführte Modus.',
+  }
+}
+
+// Abschätzen (5c-3b): Kommazahl gegen das Ergebnis mit den gegebenen Werten oder den genauen Wert (bis ±0,0015, also auch der Wert vom
+// Taschenrechner); falsche Antworten des geführten Modus ebenso, genau oder mit den gegebenen Werten gerechnet (die Werte liegen
+// mindestens 0,005 auseinander, tasks.ts)
+const TOLERANCE = 0.0015
+
+function checkEstimate(task: LogTask, answer: Expr): FreeVerdict {
+  const a = evaluate(answer, {})
+  if (!Number.isFinite(a)) return { kind: 'wrong', title: 'Das stimmt noch nicht.', message: 'Rechne noch einmal nach.' }
+  const asShown = parseLatex(task.latex)
+  if (asShown.ok && key(answer) === key(asShown.expr)) return { kind: 'unfinished', title: 'Das ist noch die Aufgabe selbst.', message: 'Zerlege die Zahl und setze die gegebenen Werte ein.' }
+  const r = evaluate(tExpr(task.solution.result), {})
+  const exact = evaluate(tExpr(task.root), {})
+  if (Math.abs(a - r) <= TOLERANCE || Math.abs(a - exact) <= TOLERANCE) {
+    const problem = findProblem(answer, task)
+    if (problem) return { kind: 'unfinished', title: 'Richtig gerechnet, aber noch nicht fertig.', message: UNFINISHED[problem](logName(task.base ?? 10)) }
+    return { kind: 'correct', title: 'Richtig!' }
+  }
+  for (const step of task.solution.steps) {
+    if (step.interval) continue
+    for (const w of step.wrongs) {
+      const values = [evaluate(tExpr(w.whole), {}), approxOf(w.whole, task.base ?? 10)]
+      if (values.some((v) => v !== null && Math.abs(a - v) <= TOLERANCE)) {
+        const rule = logErrorRule(w.rule)
+        return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: rule.why } }
+      }
+    }
+  }
+  if (Math.abs(a + r) <= TOLERANCE) return { kind: 'wrong', title: 'Fast!', message: 'Bis auf das Vorzeichen stimmt es. Ist die Zahl im Logarithmus kleiner als $1$, ist das Ergebnis negativ.' }
   return {
     kind: 'wrong',
     title: 'Das stimmt noch nicht.',

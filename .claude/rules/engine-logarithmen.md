@@ -5,10 +5,10 @@ paths:
   - "src/engine/explain/logCards.ts"
 ---
 
-# Notizen: Mathe-Engine – Logarithmengesetze (M13 Schritt 5c-3a)
+# Notizen: Mathe-Engine – Logarithmengesetze (M13 Schritt 5c-3a, 5c-3b)
 
-Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“; Entscheidungen in docs/ENTSCHEIDUNGEN.md (19.11.2026). Basiswechsel und
-„aus zwei Werten abschätzen“ kommen mit 5c-3b, das Bild mit 5c-3c.
+Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“ und „Basiswechsel und Abschätzen: so gebaut“; Entscheidungen in
+docs/ENTSCHEIDUNGEN.md (19.11.2026). Das Bild „Hochzahlen-Leiter“ kommt mit 5c-3c.
 
 - Baustein `logarithmengesetze` (Code 84, Gruppe `tu-gesetze`) der Tätigkeit „Terme umformen“ (Kurs `brueche`), eigene Engine wie
   Potenz- und Wurzelgesetze: `ui/courseEngines.ts` (`isLogRef`), `tasks/termCombos.ts` (`OWN_ENGINE_BLOCKS`), `tasks/termPick.ts`,
@@ -34,7 +34,21 @@ Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“; Entscheidungen in d
 - `logs/free.ts` (`checkLogAnswer`): Vergleich an Stellen mit positiven Buchstaben; „noch nicht fertig“ je Ziel (`UNFINISHED`);
   falsche Antworten, die an den Stellen nicht definiert sind (ln(x − y), √(ln u)), über die Normalform erkannt. Tastatur `fraction`
   mit `logs: 'log'` (e, ln, lg, log_a) bzw. `'exp'` (e).
-- `logs/errorRules.ts`: 39 Fehler `log-…` mit Schritt (Test). Karten `explain/logCards.ts` (Beispiele `{ logs: { level, family, seed } }`,
+- `logs/errorRules.ts`: 64 Fehler `log-…` mit Schritt (Test; 39 seit 5c-3a, 25 seit 5c-3b). Karten `explain/logCards.ts` (Beispiele `{ logs: { level, family, seed } }`,
   `isLogExample`, `CardBody.tsx` als `TaskLines`), Karte je Schritt `LOG_STEP_CARDS` (log-zahl, log-produkt, log-potenz, log-klammer,
-  log-umkehr). Tests `logs/logs.test.ts`, Browser-Test `e2e/logs.spec.ts`. `logEngine.ts` merkt sich die zuletzt gebauten Aufgaben
+  log-umkehr, seit 5c-3b log-basis, log-schaetzen). Tests `logs/logs.test.ts`, Browser-Test `e2e/logs.spec.ts`. `logEngine.ts` merkt sich die zuletzt gebauten Aufgaben
   (`BUILT`), weil Stufe 5 bis zu 0,15 s je Aufgabe braucht.
+- 5c-3b: `solveLog(root, route, opts)` mit `LogOptions` (`target` Zielbasis, `units` Bausteine 2, 3, 5, 10, 'e'); Wege `wechsel`
+  (Basiswechsel zur kleinsten Basis, dann wie `zusammen`), `vertauscht` (wechsel zu ln, `zahlzerlegen`, `kuerzen`), `abschaetzen`
+  (`estimateStep` nur bei lg: Antworten sind Ungleichungen, `LStep.interval`, `whole` bleibt die Aufgabe; dann `zahlzerlegen`, `einsetzen`
+  mit `KNOWN_LOGS`). `decompose(arg, units)`: mit 10 und ohne 5 wird 5 = 10 · 2⁻¹. Fehler dieser Schritte mit `sys` (überall, wo sie passen).
+  `mapLogs` geht seit 5c-3b auch in `lmul` und `lfrac`; `L` `rat` mit `dec` ist der Näherungswert (Kommazahl). Beim Einsetzen vergleicht
+  `makeStep` mit Toleranz (`near`) und prüft keine früheren Werte (`used`), der freie Modus nennt dann den früheren Fehler.
+- `tasks.ts`: `optionsFor(family, root)`; Familien `basiswechsel*`, `vertauscht*`, `abschaetzen*` (`isChangeFamily` usw.), Ziel `naeherung`
+  (`estimateOk`: drei Stellen, höchstens 0,001 am genauen Wert, falsche Werte genau und mit `approxOf` gleich oder mindestens 0,005
+  auseinander). Ohne Buchstaben ab Stufe 2 nur
+  vertauschte Basen und Abschätzen; vertauschte Basen dürfen längere Antworten haben (`MAX_SWAP_CHOICE`). Abschätzen zieht die Art einmal
+  und versucht neue Zahlen (sonst gehen Wurzeln unter). Abwechslung der Stufen 3 bis 5 liegt bei 2,5 %: Gewichte in `LEVEL_FAMILIES` nur
+  mit Test ändern.
+- `free.ts`: `checkEstimate` (±0,0015 um Näherung oder genauen Wert, falsche Antworten auch über `approxOf`), Gründe `einsetzen`, `loggleich`; Tastatur mit Komma (`comma` in `KeyboardSpec` `fraction`,
+  `fractionKeyboard(…, comma)`). Karten `log-basis` und `log-schaetzen`.
