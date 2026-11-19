@@ -544,6 +544,177 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Genaue Zahlen in Formeln zählen nicht.',
     },
   },
+  // ---------------------------------------------------------------- Messreihen (Schritt 1b-2a)
+  {
+    id: 'phys-mittel-n-minus-1',
+    course: EINHEITEN,
+    name: 'Mittelwert durch $n - 1$ geteilt',
+    wrongFormula: T`\bar t = \frac{2{,}60\,\mathrm{s}}{4} = 0{,}65\,\mathrm{s}`,
+    why: {
+      detailed: T`Der Mittelwert ist die Summe aller Messwerte geteilt durch ihre Anzahl $n$. Durch $n - 1$ teilt man erst bei der Standardabweichung. Prüfe dein Ergebnis: Der Mittelwert liegt immer zwischen dem kleinsten und dem größten Messwert.`,
+      short: 'Mittelwert: Summe durch die Anzahl $n$.',
+    },
+  },
+  {
+    id: 'phys-mittel-min-max',
+    course: EINHEITEN,
+    name: 'Mitte zwischen kleinstem und größtem Wert genommen',
+    wrongFormula: T`\bar t = \frac{0{,}49\,\mathrm{s} + 0{,}58\,\mathrm{s}}{2} = 0{,}535\,\mathrm{s}`,
+    why: {
+      detailed: 'Die Mitte zwischen dem kleinsten und dem größten Wert hängt nur von zwei Messungen ab; alle anderen gehen nicht ein, und ein einzelner Ausreißer verschiebt sie stark. Für den Mittelwert addierst du alle Messwerte und teilst durch ihre Anzahl.',
+      short: 'Alle Messwerte addieren, nicht nur die beiden äußeren.',
+    },
+  },
+  {
+    id: 'phys-mittel-wert-vergessen',
+    course: EINHEITEN,
+    name: 'Einen Messwert beim Addieren vergessen',
+    wrongFormula: T`\bar t = \frac{2{,}09\,\mathrm{s}}{5} = 0{,}418\,\mathrm{s}`,
+    why: {
+      detailed: 'In der Summe fehlt ein Messwert, geteilt wurde aber durch alle. Dann liegt der Mittelwert meist unter allen Messwerten, und das kann nicht sein. Zähle nach: Die Summe hat so viele Summanden, wie es Messwerte gibt.',
+      short: 'So viele Summanden, wie es Messwerte gibt.',
+    },
+  },
+  {
+    id: 'phys-sigma-ohne-quadrat',
+    course: EINHEITEN,
+    name: 'Abweichungen ohne Quadrat addiert',
+    wrongFormula: T`\sum (t_i - \bar t) = 0`,
+    why: {
+      detailed: 'Abweichungen nach oben und nach unten heben sich genau auf: Ihre Summe ist beim Mittelwert immer $0$ und sagt nichts darüber, wie stark die Werte streuen. Darum wird jede Abweichung erst quadriert; dann zählt jede positiv.',
+      short: 'Die Abweichungen heben sich auf: erst quadrieren.',
+    },
+  },
+  {
+    id: 'phys-sigma-betraege',
+    course: EINHEITEN,
+    name: 'Beträge statt Quadrate addiert',
+    wrongFormula: T`\sum |t_i - \bar t| = 0{,}12\,\mathrm{s}`,
+    why: {
+      detailed: 'Beträge machen die Abweichungen zwar positiv, aber für die Standardabweichung werden sie quadriert: So zählen große Abweichungen stärker. Die Summe hat dann die Einheit zum Quadrat; die Wurzel am Ende macht daraus wieder die Einheit der Messwerte.',
+      short: 'Die Abweichungen werden quadriert, nicht nur positiv gemacht.',
+    },
+  },
+  {
+    id: 'phys-sigma-werte-quadriert',
+    course: EINHEITEN,
+    name: 'Messwerte statt Abweichungen quadriert',
+    wrongFormula: T`\sum t_i^2 = 1{,}357\,\mathrm{s^2}`,
+    why: {
+      detailed: 'Quadriert werden die Abweichungen vom Mittelwert, nicht die Messwerte selbst. Sonst hängt die Zahl davon ab, wie groß die Messwerte sind, und nicht davon, wie weit sie auseinanderliegen. Ziehe zuerst von jedem Messwert den Mittelwert ab.',
+      short: 'Erst den Mittelwert abziehen, dann quadrieren.',
+    },
+  },
+  {
+    id: 'phys-sigma-durch-n',
+    course: EINHEITEN,
+    name: 'Durch $n$ statt durch $n - 1$ geteilt',
+    wrongFormula: T`\sigma = \sqrt{\frac{0{,}0050\,\mathrm{s^2}}{5}} \approx 0{,}0316\,\mathrm{s}`,
+    why: {
+      detailed: 'Für die Standardabweichung einer Messreihe teilt man die Summe der Abweichungsquadrate durch $n - 1$ (so in Vorlesung und Lehrbuch). Der Mittelwert stammt aus denselben Messwerten und liegt ihnen deshalb besonders nah; mit $n$ würde die Streuung zu klein geschätzt.',
+      short: 'Bei $\\sigma$ durch $n - 1$ teilen.',
+    },
+  },
+  {
+    id: 'phys-sigma-ohne-wurzel',
+    course: EINHEITEN,
+    name: 'Wurzel vergessen',
+    wrongFormula: T`\frac{0{,}0050\,\mathrm{s^2}}{4} = 0{,}00125\,\mathrm{s^2}`,
+    why: {
+      detailed: 'Ohne Wurzel steht noch das Quadrat da: Die Einheit wäre die Einheit der Messwerte zum Quadrat. Die Standardabweichung hat die Einheit der Messwerte selbst, darum ziehst du am Ende die Wurzel aus dem ganzen Bruch.',
+      short: 'Am Ende die Wurzel ziehen.',
+    },
+  },
+  {
+    id: 'phys-sigma-klammer',
+    course: EINHEITEN,
+    name: 'Wurzel nur über der Summe (Klammer vergessen)',
+    wrongFormula: T`\frac{\sqrt{0{,}0050\,\mathrm{s^2}}}{4} \approx 0{,}0177\,\mathrm{s}`,
+    why: {
+      detailed: 'Die Wurzel gehört über den ganzen Bruch: erst durch $n - 1$ teilen, dann aus dem Ergebnis die Wurzel ziehen. Im Taschenrechner dafür eine Klammer setzen: $\\sqrt{(\\text{Summe} : (n - 1))}$.',
+      short: 'Die Wurzel gehört über den ganzen Bruch.',
+    },
+  },
+  {
+    id: 'phys-sigma-mittlere-abweichung',
+    course: EINHEITEN,
+    name: 'Mittlere Abweichung statt Standardabweichung',
+    wrongFormula: T`\frac{0{,}12\,\mathrm{s}}{5} = 0{,}024\,\mathrm{s}`,
+    why: {
+      detailed: 'Der Mittelwert der Beträge der Abweichungen ist ein anderes Maß für die Streuung. Die Standardabweichung quadriert die Abweichungen, teilt ihre Summe durch $n - 1$ und zieht dann die Wurzel.',
+      short: 'Quadrate, durch $n - 1$, Wurzel.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-alle-ziffern',
+    course: EINHEITEN,
+    name: 'Alle Ziffern der Anzeige übernommen',
+    wrongFormula: T`t = (0{,}52 \pm 0{,}035355339)\,\mathrm{s}`,
+    why: {
+      detailed: 'Die Unsicherheit ist selbst nur ungefähr bekannt. Sie bekommt eine signifikante Stelle, und der Mittelwert endet an derselben Stelle; alle weiteren Ziffern der Anzeige wären geraten.',
+      short: 'Unsicherheit auf eine Stelle, Mittelwert auf dieselbe Stelle.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-wert-zu-genau',
+    course: EINHEITEN,
+    name: 'Mittelwert genauer angegeben als die Unsicherheit',
+    wrongFormula: T`t = (0{,}520 \pm 0{,}04)\,\mathrm{s}`,
+    why: {
+      detailed: 'Die letzte Stelle des Mittelwerts gehört an dieselbe Stelle wie die Ziffer der Unsicherheit. Ziffern dahinter sind durch die Messung nicht gedeckt, denn schon die Stelle davor ist unsicher.',
+      short: 'Der Mittelwert endet an der Stelle der Unsicherheit.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-null-fehlt',
+    course: EINHEITEN,
+    name: 'Null am Ende des Mittelwerts weggelassen',
+    wrongFormula: T`t = (0{,}5 \pm 0{,}04)\,\mathrm{s}`,
+    why: {
+      detailed: 'Der Taschenrechner lässt Nullen am Ende weg. Im Ergebnis zeigt die letzte Stelle aber, wie genau der Mittelwert bekannt ist: Endet er vor der Stelle der Unsicherheit, füllst du mit Nullen bis dorthin auf.',
+      short: 'Mit Nullen bis zur Stelle der Unsicherheit auffüllen.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-wert-zu-grob',
+    course: EINHEITEN,
+    name: 'Mittelwert zu grob gerundet',
+    wrongFormula: T`l = (124{,}4 \pm 0{,}06)\,\mathrm{mm}`,
+    why: {
+      detailed: 'Der Mittelwert ist genauer bekannt als nur bis zu dieser Stelle. Er wird auf dieselbe Stelle gerundet wie die Unsicherheit, nicht gröber; sonst geht Information aus der Messung verloren.',
+      short: 'Auf die Stelle der Unsicherheit runden, nicht gröber.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-abgeschnitten',
+    course: EINHEITEN,
+    name: 'Abgeschnitten statt gerundet',
+    wrongFormula: T`t = (0{,}52 \pm 0{,}03)\,\mathrm{s}`,
+    why: {
+      detailed: 'Wer Ziffern einfach weglässt, rundet immer ab. Schau auf die erste Ziffer, die wegfällt: Ab einer $5$ wird aufgerundet. Eine zu kleine Unsicherheit täuscht eine genauere Messung vor.',
+      short: 'Runden, nicht abschneiden.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-messstelle',
+    course: EINHEITEN,
+    name: 'Unsicherheit auf die letzte Stelle der Messwerte gerundet',
+    wrongFormula: T`l = (124{,}36 \pm 0{,}01)\,\mathrm{mm}`,
+    why: {
+      detailed: 'Wie viele Stellen die Unsicherheit bekommt, hängt nicht von der Anzeige der Messwerte ab, sondern von ihr selbst: eine signifikante Stelle. Streuen die Werte weniger als die letzte angezeigte Stelle, steht die Unsicherheit weiter hinten, und der Mittelwert bekommt diese Stelle auch.',
+      short: 'Die Unsicherheit bekommt eine signifikante Stelle, egal wie die Messwerte angezeigt werden.',
+    },
+  },
+  {
+    id: 'phys-unsicherheit-faktor',
+    course: EINHEITEN,
+    name: 'Faktor vor $\\sigma$ verwechselt',
+    wrongFormula: T`95\,\%:\quad t = (0{,}52 \pm 0{,}04)\,\mathrm{s}`,
+    why: {
+      detailed: T`Im Bereich $\bar x \pm \sigma$ liegen etwa 68 % der Messwerte, in $\bar x \pm 2\sigma$ etwa 95 %, in $\bar x \pm 3\sigma$ etwa 99,7 %. Prüfe, welchen Anteil die Aufgabe verlangt, und nimm $\sigma$ mal den passenden Faktor.`,
+      short: T`68 %: $\sigma$, 95 %: $2\sigma$, 99,7 %: $3\sigma$.`,
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

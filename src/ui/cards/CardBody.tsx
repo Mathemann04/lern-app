@@ -6,6 +6,8 @@ import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
 import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { NumberLine } from '../phys/NumberLine.tsx'
+import { SeriesChart } from '../phys/SeriesChart.tsx'
+import { seriesAllShown } from '../../engine/phys/series.ts'
 import { wkCardExample } from '../../engine/wk/engine.ts'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -270,7 +272,7 @@ function MechExample({ example }: { example: MechCardExample }) {
 }
 
 // Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette, bei Temperaturen den drei
-// Skalen mit allen Werten, bei Genauigkeit und Runden dem Zahlenstrahl
+// Skalen mit allen Werten, bei Genauigkeit und Runden dem Zahlenstrahl, bei Messreihen dem Bild „Messreihe“
 function PhysExample({ example }: { example: PhysCardExample }) {
   const { course, kind, level, seed, sub } = example.phys
   const task = useMemo(() => physCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
@@ -278,12 +280,14 @@ function PhysExample({ example }: { example: PhysCardExample }) {
   const chain = task.steps.at(-1)?.chain
   const thermo = task.steps.at(-1)?.thermo
   const line = task.steps.at(-1)?.numberLine
+  const series = task.steps.findLast((s) => s.series)?.series
   return (
     <>
       <TaskLines task={task} />
       {chain && <UnitChain chain={chain} solved />}
       {thermo && <ThermoScales figure={thermoAllKnown(thermo)} solved />}
       {line && <NumberLine figure={line} />}
+      {series && <SeriesChart figure={seriesAllShown(series)} solved />}
     </>
   )
 }

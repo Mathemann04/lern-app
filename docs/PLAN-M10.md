@@ -1,7 +1,7 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-1 fertig** (16.11.2026); als Nächstes 1b-2.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 1b-2a fertig** (19.11.2026); als Nächstes 1b-2b.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -311,6 +311,21 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Runden nicht (eine Prüfung der Ziffern kommt bei Bedarf später).
      - **1b-2:** Bausteine „Messreihen“ (Mittelwert, Standardabweichung, Ergebnis mit Unsicherheit) und „Messabweichungen“
        (zufällig oder systematisch, Gauß-Kurve); Bilder Messreihe als Punkte mit Mittelwert, Zielscheiben, Gauß-Kurve.
+       Geteilt (19.11.2026):
+       - **1b-2a (fertig, 19.11.2026):** Baustein „Messreihen“ mit vier Rechenarten aus 29 Messsituationen (Stoppuhr von
+         Hand, Messschieber, Bügelmessschraube, Waage, Laser, Barometer …). „Mittelwert“ (Grundlagen vier oder fünf Werte,
+         Vertiefung sechs bis acht); „Standardabweichung“ mit $n - 1$ (Grundlagen aus der Summe der Abweichungsquadrate,
+         Vertiefung aus Messwerten und Mittelwert über die Abweichungsquadrate, Klausurniveau ganz aus den Messwerten);
+         „Ergebnis mit Unsicherheit“ aus der Anzeige des Taschenrechners (Unsicherheit auf eine signifikante Stelle,
+         Mittelwert auf dieselbe Stelle; Vertiefung erst die Unsicherheit, auch mit Nullen am Ende des Mittelwerts, mit
+         einer Unsicherheit vor der letzten angezeigten Stelle bei Stoppuhr von Hand oder dahinter bei fast gleichen
+         Werten); auf Klausurniveau „Messreihe auswerten“ bis zum Bereich $\bar x \pm k\sigma$ für etwa 68, 95 oder 99,7 %
+         der Messwerte. Mittelwert und Standardabweichung auch frei. Bild „Messreihe“: Punkte über der Nummer der Messung,
+         Mittelwert als gestrichelte Linie (erst nach der Antwort), Abweichungen als Striche zur Linie, Band
+         $\bar x \pm k\sigma$ (erst nach der Antwort). 9 Wissensfragen, 17 Rechenfehler, 25 Denkfehler, drei Lernkarten.
+       - **1b-2b:** Baustein „Messabweichungen“ (zufällig oder systematisch, Ursachen und Abhilfe, Gauß-Kurve mit
+         $\pm 1\sigma$, $2\sigma$, $3\sigma$ lesen, Anteile der Messwerte in einem Bereich); Bilder Zielscheiben (Streuung und
+         Versatz) und Gauß-Kurve.
      - **1b-3:** Baustein „Skalare und Vektoren“ (Verschiebungen nach Himmelsrichtungen); Bild Pfeilkette.
 2. **Bewegungen**
    - **2a:** gleichförmig, beschleunigen und bremsen, Fall und senkrechter Wurf mit dem geführten Rechenweg der
@@ -429,6 +444,36 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   zugeschrieben, immer auf feste Stellen gerundet, nach der genauesten Angabe gerundet, Zwischenergebnisse gleich gerundet,
   Anzeige für das Ergebnis gehalten, Nullen am Ende einer ganzen Zahl für eindeutig gehalten, Ziffern gestrichen statt
   gerundet, genaue Zahlen wie Messwerte gezählt.
+
+  Seit Schritt 1b-2a (Katalogbeispiele in `phys/messreihen.test.ts`, Messreihe $0{,}52$; $0{,}49$; $0{,}50$; $0{,}58$;
+  $0{,}51\,\mathrm{s}$, wo nichts anderes steht):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-mittel-n-minus-1` | Mittelwert durch $n - 1$ geteilt | $\frac{2{,}60\,\mathrm{s}}{4} = 0{,}65\,\mathrm{s}$ |
+  | `phys-mittel-min-max` | Mitte zwischen kleinstem und größtem Wert | $0{,}535\,\mathrm{s}$ |
+  | `phys-mittel-wert-vergessen` | einen Messwert beim Addieren vergessen | $\frac{2{,}09\,\mathrm{s}}{5} = 0{,}418\,\mathrm{s}$ |
+  | `phys-sigma-ohne-quadrat` | Abweichungen ohne Quadrat addiert | $\sum (t_i - \bar t) = 0$ |
+  | `phys-sigma-betraege` | Beträge statt Quadrate | $0{,}12\,\mathrm{s}$ |
+  | `phys-sigma-werte-quadriert` | Messwerte statt Abweichungen quadriert | $1{,}357\,\mathrm{s^2}$ |
+  | `phys-sigma-durch-n` | durch $n$ statt $n - 1$ | $0{,}0316\,\mathrm{s}$ |
+  | `phys-sigma-ohne-wurzel` | Wurzel vergessen | $0{,}00125\,\mathrm{s^2}$ |
+  | `phys-sigma-klammer` | Wurzel nur über der Summe | $0{,}0177\,\mathrm{s}$ |
+  | `phys-sigma-mittlere-abweichung` | mittlere Abweichung statt $\sigma$ | $0{,}024\,\mathrm{s}$ |
+  | `phys-unsicherheit-alle-ziffern` | alle Ziffern der Anzeige | $(0{,}52 \pm 0{,}035355339)\,\mathrm{s}$ |
+  | `phys-unsicherheit-wert-zu-genau` | Mittelwert genauer als die Unsicherheit | $(0{,}520 \pm 0{,}04)\,\mathrm{s}$ |
+  | `phys-unsicherheit-null-fehlt` | Null am Ende des Mittelwerts weggelassen | $0{,}45$ bis $0{,}54\,\mathrm{s}$: $(0{,}5 \pm 0{,}04)\,\mathrm{s}$ |
+  | `phys-unsicherheit-wert-zu-grob` | Mittelwert zu grob gerundet | $(124{,}4 \pm 0{,}06)\,\mathrm{mm}$ |
+  | `phys-unsicherheit-abgeschnitten` | abgeschnitten statt gerundet | $(0{,}52 \pm 0{,}03)\,\mathrm{s}$ |
+  | `phys-unsicherheit-messstelle` | Unsicherheit auf die letzte Stelle der Messwerte | $(124{,}36 \pm 0{,}01)$ statt $(124{,}358 \pm 0{,}008)\,\mathrm{mm}$ |
+  | `phys-unsicherheit-faktor` | Faktor vor $\sigma$ verwechselt | 95 %: $(0{,}52 \pm 0{,}04)$ statt $(0{,}52 \pm 0{,}08)\,\mathrm{s}$ |
+
+  Denkfehler der Wissensfragen seit 1b-2a: Mittelwert für einen Messwert gehalten, als Mitte zwischen kleinstem und größtem
+  Wert, größer als alle Werte; Standardabweichung als Abstand von größtem und kleinstem Wert, als sicherer Abstand zum wahren
+  Wert, als Maß für eine gleiche Abweichung aller Werte, als Abweichung jedes Werts, negativ, mit der Einheit zum Quadrat,
+  sinkt mit mehr Messungen, ändert sich bei Verschiebung aller Werte; Abweichungen mit Vorzeichen gemittelt; Gründe fürs
+  Quadrieren (Einheit, Wurzel, betont kleine Abweichungen) und für $n - 1$ (erster Wert, Ausreißer, $\sigma$ sonst größer,
+  egal); Abweichungen nach unten als Messfehler; Wurzel vor dem Teilen; alle Werte, sicher der wahre Wert oder die Hälfte in
+  $\bar x \pm \sigma$; Mitteln beseitigt auch systematische Abweichungen.
 - **Bewegungen:** km/h nicht umgerechnet; Bremsen mit $a > 0$; $\frac12$ vergessen; $v^2 = 2ax$ ohne $v_0$; Startzeit
   $t_0$ übersehen; Mittelwert der Geschwindigkeiten statt Verschiebung durch Gesamtzeit; Wartezeit vergessen; Wurzel
   vergessen; $+g$ bei Achse nach oben; Steigzeit und Flugzeit verwechselt; Masse eingesetzt; unpassende Lösung der

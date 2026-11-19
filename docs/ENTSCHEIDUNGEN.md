@@ -2422,3 +2422,34 @@ Neue Entscheidungen unten anfügen.
     Zahlen; zwei Logarithmen ohne Faktor bekommen immer eine Zahl dazu. Potenzen wie $10^{2 - 2\lg 5}$ nur mit Ergebnis bis $300$.
 - 19.11.2026: Aufwand heißt in Claude Niedrig, Mittel, Hoch, Extra hoch, Maximal (Hinweis des Nutzers); „Sehr hoch“ gibt
   es nicht. Empfehlungen nennen ab jetzt „Extra hoch“ statt „Sehr hoch“.
+- 19.11.2026: M10 Schritt 1b-2a (Messreihen, Spur B). Entscheidungen:
+  - **Schritt geteilt:** 1b-2 bringt zwei Bausteine und drei neue Bilder; in einer Sitzung ging das nicht sicher. 1b-2a ist
+    „Messreihen“ mit dem Bild „Messreihe“, 1b-2b „Messabweichungen“ mit Zielscheiben und Gauß-Kurve.
+  - **Standardabweichung mit $n - 1$** wie in Vorlesung und Lehrbuch, Zeichen $\sigma$ wie in der Vorlesung. Das Ergebnis steht in der
+    Form der Vorlesung $\bar x \pm k\sigma$; die Aufgaben fragen nach dem Bereich, in dem etwa 68, 95 oder 99,7 % der Messwerte liegen,
+    nicht nach der Unsicherheit des Mittelwerts ($\frac{\sigma}{\sqrt n}$ steht nur im Lehrbuch).
+  - **Runden des Ergebnisses:** Unsicherheit auf eine signifikante Stelle, Mittelwert auf dieselbe Stelle. Weil manche Praktika die
+    Unsicherheit immer aufrunden und bei einer 1 oder 2 vorn zwei Stellen schreiben, nimmt die App nur Unsicherheiten, bei denen
+    Runden und Aufrunden dasselbe ergeben, deren erste Ziffer 3 bis 9 ist und die nicht schon nur eine Ziffer haben; so gibt es genau
+    eine richtige Schreibweise. Eine Unsicherheit mit zwei Stellen kommt darum auch nie als falsche Antwort vor. Die Stelle liegt nie
+    vor dem Komma (sonst wären Nullen am Ende mehrdeutig). Steht die Unsicherheit eines Klausurergebnisses $k\sigma$ an einer anderen
+    Stelle, wenn man mit dem auf drei Ziffern gerundeten $\sigma$ weiterrechnet, kommt die Messreihe nicht dran.
+  - **Vier Fälle der Rundung** kommen gezielt vor: Unsicherheit an der letzten Stelle der Messwerte, eine Stelle davor (Stoppuhr von
+    Hand zeigt Hundertstel, gemessen wird viel ungenauer; Situationen mit `wide`), eine Stelle dahinter (fast gleiche Werte eines feinen
+    Geräts; `fine`) und Mittelwert mit Nullen am Ende (der Taschenrechner lässt sie weg).
+  - **Mittelwert genau:** Messreihen mit Messwerten im Text haben einen Mittelwert, der mit höchstens einer Stelle mehr als die Messwerte
+    genau aufgeht; so stehen Mittelwert und Abweichungen ohne Rundung da. Vertiefung bei der Standardabweichung: Mittelwert mit den
+    Stellen der Messwerte (glatte Abweichungen).
+  - **Frei** gibt es Mittelwert und Standardabweichung; das Ergebnis mit Unsicherheit nur geführt, weil die Toleranz beim Eintippen das
+    Runden nicht prüft (wie bei den signifikanten Stellen). Beim Mittelwert gilt nicht 1 %, sondern höchstens ein Fünftel der letzten
+    Stelle der Messwerte (unabhängige Prüfung: Oft streut die ganze Messreihe um weniger als 1 %, dann zählte schon ein einzelner
+    Messwert als richtig). Auf die Stellen der Messwerte gerundet heißt es „Fast: Prüfe deine Rundung“. Die Mitte zwischen kleinstem
+    und größtem Wert steht nur unter den Antworten, wenn sie weiter als diese Toleranz vom Mittelwert entfernt ist.
+  - **Stoppuhr von Hand bei 100 m:** nur mit großer Streuung (σ einige Zehntel Sekunden); wenige Hundertstel wären unrealistisch.
+  - **Gezielt üben** sucht je Stufe jetzt 300 statt 80 Nummern: Mit mehr Rechenarten fand es seltene Fehler anderer Bausteine sonst
+    nicht mehr sicher (gebaut wird nur, wo die Rechenart den Fehler kennt, darum kaum langsamer).
+  - **Temperatur:** zwei Änderungen in Kelvin dazu (Autoreifen, Gasflasche). Mit dem neuen Baustein verschoben sich die Nummern, und eine
+    Änderung in Kelvin kam in der Vertiefung zu oft dran (6 % statt höchstens 5 %).
+  - **Bild „Messreihe“** ohne Abspielen: Punkte über der Nummer der Messung, Mittelwert gestrichelt (`--vec-b`) erst nach der Antwort,
+    Abweichungen als Striche zur Linie im Schritt „Abweichungsquadrate“, Band $\bar x \pm k\sigma$ erst nach der Antwort, seine Legende
+    oben rechts, damit kein Punkt sie verdeckt.

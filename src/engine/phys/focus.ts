@@ -9,7 +9,9 @@ import { PHYS_CALCS, physTopic } from './engine.ts'
 // steht (der Plan zeigt ihn dann sicher). Rechenfehler: eine erzeugte Rechnung, in der er als Antwort vorkommt (mit dem
 // Fehler im Fokus steht er dort sicher unter den Antworten). levels: zuerst die gewählte Stufe, dann die nächstgelegenen.
 
-const ATTEMPTS = 80
+// je Stufe so viele Nummern (billig: gebaut wird nur, wo die Rechenart den Fehler kennt); seit 1b-2a mehr, weil sich die
+// Nummern auf mehr Rechenarten verteilen
+const ATTEMPTS = 300
 
 export function findPhysTaskWithError(course: string, errorId: string, levels: readonly Level[], rng: Rng): TaskRef | null {
   const topic = physTopic(course)

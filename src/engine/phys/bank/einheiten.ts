@@ -1,11 +1,11 @@
 import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Einheiten und Messwerte“ (M10 Schritt 1a), Bausteine „Einheiten umrechnen“, „Vorsätze
-// und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten), „Temperatur“ und (Schritt 1b-1) „Signifikante
-// Stellen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 + laufende Nummer; Umrechnen ab 1,
-// Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61; die Bausteine zum Messen ab 1000 + Stufe · 100 (Hunderterstelle = Stufe):
-// signifikante Stellen ab 1, später Messreihen ab 21, Messabweichungen ab 41, Skalare und Vektoren ab 61. Nie neu vergeben,
-// gelöschte kommen in retired.
+// und Zehnerpotenzen“, „Einheiten prüfen“ (mit den SI-Basiseinheiten), „Temperatur“, (Schritt 1b-1) „Signifikante
+// Stellen“ und (Schritt 1b-2a) „Messreihen“. In eigenen Worten nach docs/PHYSIK.md („Grundlagen“). Nummern: Stufe · 100 +
+// laufende Nummer; Umrechnen ab 1, Vorsätze ab 21, Prüfen ab 41, Temperatur ab 61; die Bausteine zum Messen ab 1000 +
+// Stufe · 100 (Hunderterstelle = Stufe): signifikante Stellen ab 1, Messreihen ab 21, später Messabweichungen ab 41, Skalare
+// und Vektoren ab 61. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
 
@@ -1054,6 +1054,233 @@ const GENAUE_ZAHL = single({
   cards: ['phys-runden'],
 })
 
+// ---------------------------------------------------------------- Messreihen (Schritt 1b-2a, ab 1021)
+
+const MITTEL_LAGE = single({
+  id: 'ph-e-mittel-lage',
+  no: 1121,
+  level: 1,
+  fact: 'mean-between',
+  part: 'messreihen',
+  title: 'Wo liegt der Mittelwert?',
+  prompt: 'Wo liegt der Mittelwert einer Messreihe?',
+  correct: { id: 'r', text: 'Immer zwischen dem kleinsten und dem größten Messwert.' },
+  wrong: [
+    { id: 'f1', text: 'Immer genau auf einem der Messwerte.', misconception: 'phys-mis-mittel-messwert' },
+    { id: 'f2', text: 'Genau in der Mitte zwischen dem kleinsten und dem größten Messwert.', misconception: 'phys-mis-mittel-min-max' },
+    { id: 'f3', text: 'Über dem größten Messwert, weil alle Werte addiert werden.', misconception: 'phys-mis-mittel-summe' },
+    { id: 'f4', text: 'Beim Messwert, der am häufigsten vorkommt.', misconception: 'phys-mis-mittel-messwert' },
+  ],
+  hint: 'Was passiert, wenn du die Summe durch die Zahl der Messwerte teilst?',
+  explanation: {
+    detailed: 'Der Mittelwert ist die Summe aller Messwerte geteilt durch ihre Anzahl. Er kann darum nie größer sein als der größte und nie kleiner als der kleinste Messwert. Meist trifft er keinen Messwert genau, und meist liegt er auch nicht genau in der Mitte zwischen dem kleinsten und dem größten Wert, denn in ihn gehen alle Messwerte ein.',
+    short: 'Zwischen dem kleinsten und dem größten Messwert.',
+  },
+  cards: ['phys-mittelwert'],
+})
+
+const SIGMA_BEDEUTUNG = single({
+  id: 'ph-e-sigma-bedeutung',
+  no: 1122,
+  level: 1,
+  fact: 'sigma-meaning',
+  part: 'messreihen',
+  title: 'Was sagt die Standardabweichung?',
+  prompt: T`Was gibt die Standardabweichung $\sigma$ einer Messreihe an?`,
+  correct: { id: 'r', text: 'Wie weit die Messwerte typischerweise um ihren Mittelwert streuen.' },
+  wrong: [
+    { id: 'f1', text: 'Um wie viel der größte und der kleinste Messwert auseinanderliegen.', misconception: 'phys-mis-sigma-spannweite' },
+    { id: 'f2', text: 'Wie weit der Mittelwert sicher vom wahren Wert entfernt ist.', misconception: 'phys-mis-sigma-wahrer-wert' },
+    { id: 'f3', text: 'Wie groß die systematische Abweichung des Messgeräts ist.', misconception: 'phys-mis-sigma-systematisch' },
+    { id: 'f4', text: 'Den Durchschnitt der Abweichungen vom Mittelwert, mit Vorzeichen.', misconception: 'phys-mis-abweichungen-mitteln' },
+  ],
+  hint: T`Aus welchen Zahlen wird $\sigma$ berechnet, und was misst die Formel damit?`,
+  explanation: {
+    detailed: T`$\sigma$ wird aus den Abweichungen der Messwerte von ihrem Mittelwert berechnet. Liegen die Werte eng beieinander, ist $\sigma$ klein; streuen sie stark, ist $\sigma$ groß. Über den wahren Wert und über eine Abweichung, die bei jeder Messung gleich ist, sagt $\sigma$ nichts.`,
+    short: T`$\sigma$ misst die Streuung um den Mittelwert.`,
+  },
+  cards: ['phys-standardabweichung'],
+})
+
+const ZEICHEN_MESSREIHE: MatchQuestion = {
+  kind: 'match',
+  id: 'ph-e-zuordnen-messreihe',
+  no: 1123,
+  level: 1,
+  fact: 'match-series-symbols',
+  part: 'messreihen',
+  title: 'Zeichen einer Messreihe',
+  prompt: 'Was bedeutet jedes Zeichen bei der Auswertung einer Messreihe?',
+  pairs: [
+    { id: 'a', left: T`$\bar x$`, right: 'Mittelwert' },
+    { id: 'b', left: T`$\sigma$`, right: 'Standardabweichung' },
+    { id: 'c', left: T`$n$`, right: 'Zahl der Messwerte' },
+    { id: 'd', left: T`$x_i - \bar x$`, right: 'Abweichung eines Messwerts' },
+    { id: 'e', left: T`$x_i$`, right: 'ein einzelner Messwert' },
+  ],
+  traps: [
+    { pair: 'b', right: 'Abweichung eines Messwerts', misconception: 'phys-mis-sigma-einzeln' },
+    { pair: 'd', right: 'Standardabweichung', misconception: 'phys-mis-sigma-einzeln' },
+    { pair: 'a', right: 'ein einzelner Messwert', misconception: 'phys-mis-mittel-messwert' },
+  ],
+  hint: T`Der Strich über dem $x$ steht für einen Durchschnitt; der Index $i$ zählt die Messungen durch.`,
+  explanation: {
+    detailed: T`$\bar x$ ist der Mittelwert, $x_i$ der $i$-te Messwert, $n$ die Zahl der Messwerte. $x_i - \bar x$ ist die Abweichung eines einzelnen Werts vom Mittelwert; sie ist für jeden Wert anders. $\sigma$ fasst alle Abweichungen zu einer Zahl für die ganze Messreihe zusammen.`,
+    short: T`$\bar x$ Mittelwert, $\sigma$ Standardabweichung der ganzen Reihe.`,
+  },
+  cards: ['phys-mittelwert', 'phys-standardabweichung'],
+}
+
+const QUADRAT_WARUM = single({
+  id: 'ph-e-quadrat-warum',
+  no: 1221,
+  level: 2,
+  fact: 'why-square',
+  part: 'messreihen',
+  title: 'Warum quadrieren?',
+  prompt: 'Warum quadriert man die Abweichungen vom Mittelwert, bevor man sie addiert?',
+  correct: { id: 'r', text: 'Weil sich Abweichungen nach oben und unten sonst aufheben.' },
+  wrong: [
+    { id: 'f1', text: 'Weil die Standardabweichung sonst die falsche Einheit hätte.', misconception: 'phys-mis-quadrat-einheit' },
+    { id: 'f2', text: 'Weil man am Ende die Wurzel zieht und dafür ein Quadrat braucht.', misconception: 'phys-mis-quadrat-wurzel' },
+    { id: 'f3', text: 'Weil kleine Abweichungen dadurch stärker zählen als große.', misconception: 'phys-mis-quadrat-klein' },
+    { id: 'f4', text: 'Weil Abweichungen nach unten Messfehler sind und so wegfallen.', misconception: 'phys-mis-negativ-fehler' },
+  ],
+  hint: 'Addiere einmal die Abweichungen ohne Quadrat. Was kommt heraus?',
+  explanation: {
+    detailed: T`Ohne Quadrat ergeben die Abweichungen vom Mittelwert zusammen immer $0$: Die Werte darüber und darunter gleichen sich genau aus. Quadriert zählt jede Abweichung positiv, große stärker als kleine. Die Wurzel am Ende macht die Einheit wieder zur Einheit der Messwerte.`,
+    short: 'Sonst heben sich die Abweichungen auf.',
+  },
+  cards: ['phys-standardabweichung'],
+})
+
+const N_MINUS_1 = single({
+  id: 'ph-e-n-minus-1',
+  no: 1222,
+  level: 2,
+  fact: 'why-n-minus-1',
+  part: 'messreihen',
+  title: 'Warum durch n − 1?',
+  prompt: T`Warum teilt man bei der Standardabweichung einer Messreihe durch $n - 1$ und nicht durch $n$?`,
+  correct: { id: 'r', text: T`Weil der Mittelwert aus denselben Werten stammt; $n - 1$ gleicht das aus.` },
+  wrong: [
+    { id: 'f1', text: 'Weil der erste Messwert nur zum Einstellen des Geräts dient und darum nicht mitzählt.', misconception: 'phys-mis-erster-wert' },
+    { id: 'f2', text: 'Weil man den größten Messwert als Ausreißer weglässt und nur die übrigen zählt.', misconception: 'phys-mis-ausreisser' },
+    { id: 'f3', text: T`Weil $\sigma$ mit $n$ im Nenner zu groß würde.`, misconception: 'phys-mis-n-groesser' },
+    { id: 'f4', text: T`Weil es egal ist: Mit $n$ kommt dasselbe heraus.`, misconception: 'phys-mis-n-egal' },
+  ],
+  hint: 'Der Mittelwert wird aus denselben Messwerten berechnet. Liegt er ihnen näher oder ferner als der wahre Wert?',
+  explanation: {
+    detailed: T`Der Mittelwert stammt aus denselben Messwerten und liegt ihnen darum besonders nah; die Abweichungen von ihm fallen etwas kleiner aus als die vom wahren Wert, den man nicht kennt. Mit $n - 1$ im Nenner wird $\sigma$ ein wenig größer und gleicht das aus. Alle Messwerte zählen mit; bei vielen Werten ist der Unterschied klein.`,
+    short: T`$n - 1$ gleicht aus, dass der Mittelwert aus denselben Werten stammt.`,
+  },
+  cards: ['phys-standardabweichung'],
+})
+
+const SIGMA_AUSSAGEN = multiAt(2)({
+  id: 'ph-e-sigma-aussagen',
+  no: 1223,
+  fact: 'sigma-statements',
+  part: 'messreihen',
+  title: 'Standardabweichung',
+  prompt: T`Wähle alle richtigen Aussagen über die Standardabweichung $\sigma$ einer Messreihe.`,
+  correct: [
+    T`$\sigma$ hat dieselbe Einheit wie die Messwerte.`,
+    T`Streuen die Messwerte stärker, wird $\sigma$ größer.`,
+    'Die Abweichungen vom Mittelwert ergeben zusammen immer 0.',
+    T`Für $\sigma$ braucht man mindestens zwei Messwerte.`,
+  ],
+  wrong: [
+    { id: 'f1', text: T`$\sigma$ wird negativ, wenn die meisten Werte unter dem Mittelwert liegen.`, misconception: 'phys-mis-sigma-negativ' },
+    { id: 'f2', text: T`Mit mehr Messungen wird $\sigma$ immer kleiner.`, misconception: 'phys-mis-sigma-sinkt' },
+    { id: 'f3', text: T`$\sigma$ hat die Einheit der Messwerte zum Quadrat.`, misconception: 'phys-mis-sigma-einheit' },
+    { id: 'f4', text: T`Liegen alle Messwerte über dem wahren Wert, zeigt $\sigma$ das an.`, misconception: 'phys-mis-sigma-systematisch' },
+  ],
+  hint: T`Denke an die Rechnung: Quadrate, Summe, durch $n - 1$, Wurzel.`,
+  explanation: {
+    detailed: T`Die Wurzel macht aus der Einheit zum Quadrat wieder die Einheit der Messwerte, und sie ist nie negativ. Mit $n - 1 = 0$ ginge die Rechnung nicht, darum braucht es mindestens zwei Werte. $\sigma$ misst die Streuung der Werte, sie sinkt nicht einfach mit mehr Messungen, sondern pendelt sich ein. Sind alle Werte gleich weit verschoben, merkt $\sigma$ davon nichts.`,
+    short: T`$\sigma \geq 0$, Einheit der Messwerte, misst nur die Streuung.`,
+  },
+  cards: ['phys-standardabweichung'],
+})
+
+const AUSWERTEN_ORDNEN: OrderQuestion = {
+  kind: 'order',
+  id: 'ph-e-ordnen-auswertung',
+  no: 1321,
+  level: 3,
+  fact: 'order-evaluation',
+  part: 'messreihen',
+  title: 'Schritte der Auswertung',
+  prompt: 'Bringe die Schritte der Auswertung einer Messreihe in die richtige Reihenfolge.',
+  items: [
+    { id: 'i1', text: 'Mittelwert bilden' },
+    { id: 'i2', text: 'Abweichungen vom Mittelwert bilden' },
+    { id: 'i3', text: 'Abweichungen quadrieren und addieren' },
+    { id: 'i4', text: T`durch $n - 1$ teilen` },
+    { id: 'i5', text: 'Wurzel ziehen' },
+    { id: 'i6', text: 'Unsicherheit auf eine Stelle runden, Mittelwert auf dieselbe Stelle' },
+  ],
+  first: 'zuerst',
+  last: 'zuletzt',
+  traps: [
+    { kind: 'swap', before: 'i5', after: 'i4', misconception: 'phys-mis-wurzel-zuerst' },
+    { kind: 'swap', before: 'i6', after: 'i5', misconception: 'phys-mis-zu-frueh' },
+  ],
+  hint: 'Was brauchst du, um die Abweichungen zu bilden? Und wann darfst du runden?',
+  explanation: {
+    detailed: T`Erst der Mittelwert, denn die Abweichungen beziehen sich auf ihn. Dann jede Abweichung quadrieren, alle addieren, durch $n - 1$ teilen und aus dem Ganzen die Wurzel ziehen: $\sigma = \sqrt{\frac{\sum (x_i - \bar x)^2}{n - 1}}$. Gerundet wird erst ganz am Ende, wenn das Ergebnis dasteht.`,
+    short: 'Mittelwert, Abweichungen, Quadrate, durch n − 1, Wurzel, runden.',
+  },
+  cards: ['phys-standardabweichung', 'phys-messergebnis'],
+}
+
+const BEREICH = single({
+  id: 'ph-e-bereich-sigma',
+  no: 1322,
+  level: 3,
+  fact: 'one-sigma-range',
+  part: 'messreihen',
+  title: 'Bereich um den Mittelwert',
+  prompt: T`Eine Messreihe ergibt $t = (0{,}52 \pm 0{,}04)\,\mathrm{s}$ in der Form $\bar t \pm \sigma$. Was heißt das für die Messwerte?`,
+  correct: { id: 'r', text: T`Etwa zwei Drittel davon liegen zwischen $0{,}48\,\mathrm{s}$ und $0{,}56\,\mathrm{s}$.` },
+  wrong: [
+    { id: 'f1', text: T`Alle Messwerte liegen zwischen $0{,}48\,\mathrm{s}$ und $0{,}56\,\mathrm{s}$.`, misconception: 'phys-mis-alle-im-bereich' },
+    { id: 'f2', text: T`Der wahre Wert liegt ganz sicher zwischen $0{,}48\,\mathrm{s}$ und $0{,}56\,\mathrm{s}$.`, misconception: 'phys-mis-wahrer-wert-sicher' },
+    { id: 'f3', text: T`Genau die Hälfte der Messwerte liegt zwischen $0{,}48\,\mathrm{s}$ und $0{,}56\,\mathrm{s}$.`, misconception: 'phys-mis-haelfte' },
+    { id: 'f4', text: T`Jeder Messwert weicht um genau $0{,}04\,\mathrm{s}$ vom Mittelwert ab.`, misconception: 'phys-mis-sigma-einzeln' },
+  ],
+  hint: T`Streuen die Werte zufällig, wie viele liegen dann ungefähr im Bereich $\bar x \pm \sigma$, wie viele in $\bar x \pm 2\sigma$?`,
+  explanation: {
+    detailed: T`Streuen die Messwerte zufällig, liegen etwa 68 %, also rund zwei Drittel, im Bereich $\bar t \pm \sigma$, hier von $0{,}48\,\mathrm{s}$ bis $0{,}56\,\mathrm{s}$. Etwa ein Drittel liegt außerhalb. Im Bereich $\bar t \pm 2\sigma$ wären es etwa 95 %. Sicher ist nichts davon, und einzelne Werte weichen verschieden weit ab.`,
+    short: T`Etwa 68 % der Werte liegen in $\bar x \pm \sigma$.`,
+  },
+  cards: ['phys-messergebnis'],
+})
+
+const VERSCHOBEN = single({
+  id: 'ph-e-alle-verschoben',
+  no: 1323,
+  level: 3,
+  fact: 'shift-keeps-sigma',
+  part: 'messreihen',
+  title: 'Alle Zeiten zu kurz',
+  prompt: T`Die Stoppuhr startet bei jeder Messung einer Reihe $0{,}10\,\mathrm{s}$ zu spät, alle Zeiten sind darum genau $0{,}10\,\mathrm{s}$ zu kurz. Was bewirkt das bei der Auswertung?`,
+  correct: { id: 'r', text: T`Der Mittelwert ist $0{,}10\,\mathrm{s}$ zu klein, $\sigma$ bleibt gleich.` },
+  wrong: [
+    { id: 'f1', text: T`Der Mittelwert stimmt, nur $\sigma$ wird um $0{,}10\,\mathrm{s}$ größer.`, misconception: 'phys-mis-sigma-verschiebung' },
+    { id: 'f2', text: T`Beide werden um $0{,}10\,\mathrm{s}$ kleiner.`, misconception: 'phys-mis-sigma-verschiebung' },
+    { id: 'f3', text: 'Nichts, weil sich der Fehler über viele Messungen herausmittelt.', misconception: 'phys-mis-mitteln-systematisch' },
+    { id: 'f4', text: T`Der Mittelwert ist zu klein, und $\sigma$ wird kleiner, weil die Werte enger beieinanderliegen.`, misconception: 'phys-mis-sigma-verschiebung' },
+  ],
+  hint: 'Was passiert mit den Abweichungen vom Mittelwert, wenn alle Werte und damit auch der Mittelwert gleich weit verschoben sind?',
+  explanation: {
+    detailed: T`Sind alle Zeiten um denselben Betrag zu kurz, ist auch ihr Mittelwert um $0{,}10\,\mathrm{s}$ zu klein. Die Abweichungen vom Mittelwert bleiben aber dieselben, darum ändert sich $\sigma$ nicht. Eine Abweichung, die bei jeder Messung gleich ist, verschwindet auch durch noch so viele Messungen nicht.`,
+    short: T`Nur der Mittelwert verschiebt sich, $\sigma$ bleibt.`,
+  },
+  cards: ['phys-standardabweichung', 'phys-mittelwert'],
+})
+
 const QUESTIONS: readonly Question[] = [
   FAKTOR_WERT,
   KMH,
@@ -1090,6 +1317,15 @@ const QUESTIONS: readonly Question[] = [
   STELLEN_AUSSAGEN,
   MEHRDEUTIG,
   GENAUE_ZAHL,
+  MITTEL_LAGE,
+  SIGMA_BEDEUTUNG,
+  ZEICHEN_MESSREIHE,
+  QUADRAT_WARUM,
+  N_MINUS_1,
+  SIGMA_AUSSAGEN,
+  AUSWERTEN_ORDNEN,
+  BEREICH,
+  VERSCHOBEN,
 ]
 
 export const EINHEITEN_BANK: QuestionBank = { course: 'phys-einheiten', questions: QUESTIONS, retired: [] }
