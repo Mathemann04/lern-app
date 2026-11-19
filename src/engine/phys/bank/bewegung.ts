@@ -2,7 +2,7 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 
 // Wissensfragen der Tätigkeit „Bewegungen“ (M10 Schritt 2a), seit Schritt 2a-1 Baustein „Gleichförmige Bewegung“ (Id
 // „gleichfoermig“: gleichbleibende Geschwindigkeit, Vorzeichen auf der Achse, Ortsfunktion, mittlere Geschwindigkeit und
-// mittleres Tempo). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
+// mittleres Tempo), seit 2a-2 „Beschleunigen und Bremsen“ (Id „beschleunigt“, Nummern ab 21). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
 // gleichförmige Bewegung ab 1. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -505,6 +505,403 @@ const KILOMETER = multiAt(3)({
   cards: [CARD.ort],
 })
 
-const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHNELLSTE, ORDNEN, HAELFTEN, MITTEL_AUSSAGEN, NULLPUNKT, PAUSE, MASSE, DOPPELT, HIN_ZURUECK, KILOMETER]
+// ---------------------------------------------------------------- Beschleunigen und Bremsen (Schritt 2a-2), Nummern ab 21
+
+const BESCHL = 'beschleunigt'
+const CARD_B = { formeln: 'phys-beschleunigt', bremsen: 'phys-bremsen', faktor: 'phys-bremsweg-faktor' } as const
+
+const BESCHL_BEDEUTUNG = single({
+  id: 'ph-b-beschl-bedeutung',
+  no: 121,
+  level: 1,
+  fact: 'acceleration-meaning',
+  part: BESCHL,
+  title: 'Was heißt Beschleunigung?',
+  prompt: T`Ein Körper bewegt sich mit der konstanten Beschleunigung $a = 2\,\mathrm{m/s^2}$. Was heißt das?`,
+  correct: { id: 'r', text: T`In jeder Sekunde ändert sich seine Geschwindigkeit um $2\,\mathrm{m/s}$.` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Er ist $2\,\mathrm{m/s}$ schnell.`,
+      misconception: 'phys-mis-a-gross-schnell',
+      why: {
+        detailed: T`Die Einheit verrät es: $\mathrm{m/s^2}$ ist keine Geschwindigkeit. Wie schnell der Körper gerade ist, lässt sich aus $a$ allein nicht ablesen.`,
+        short: T`$\mathrm{m/s^2}$ ist keine Geschwindigkeit.`,
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Er legt in jeder Sekunde $2\,\mathrm{m}$ zurück.`,
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: {
+        detailed: 'Gleich viel Weg in jeder Sekunde hieße: gleichbleibende Geschwindigkeit, also gar keine Beschleunigung. Mit einer Beschleunigung ändert sich der Weg je Sekunde von Sekunde zu Sekunde.',
+        short: 'Gleicher Weg je Sekunde hieße: keine Beschleunigung.',
+      },
+    },
+    { id: 'f3', text: 'Er bewegt sich in die Richtung, in die die Beschleunigung zeigt.', misconception: 'phys-mis-a-in-bewegungsrichtung' },
+    {
+      id: 'f4',
+      text: T`Steht er gerade still, ist auch seine Beschleunigung $0$.`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: {
+        detailed: 'Ein Körper, der gerade anfährt, steht im ersten Augenblick still und kommt trotzdem in Bewegung. Die Beschleunigung ist konstant, also auch dann nicht null.',
+        short: 'Auch beim Anfahren aus dem Stand gilt die Beschleunigung.',
+      },
+    },
+  ],
+  hint: T`Lies die Einheit: $\mathrm{m/s^2} = \frac{\mathrm{m/s}}{\mathrm{s}}$, also Geschwindigkeit je Zeit.`,
+  explanation: {
+    detailed: T`Die Beschleunigung ist die Änderung der Geschwindigkeit je Zeit, $a = \frac{\Delta v}{\Delta t}$. $2\,\mathrm{m/s^2}$ heißt: In jeder Sekunde wird der Körper um $2\,\mathrm{m/s}$ schneller (oder langsamer, wenn $a$ gegen die Bewegung zeigt). Wie schnell er gerade ist, sagt $a$ nicht.`,
+    short: T`Je Sekunde ändert sich $v$ um $2\,\mathrm{m/s}$.`,
+  },
+  cards: [CARD_B.formeln],
+})
+
+const AUS_DEM_STAND = multiAt(1)({
+  id: 'ph-b-aus-dem-stand',
+  no: 122,
+  fact: 'start-from-rest',
+  part: BESCHL,
+  title: 'Aus dem Stand',
+  prompt: 'Ein Körper beschleunigt gleichmäßig aus dem Stand. Welche Aussagen stimmen?',
+  correct: [
+    T`Nach der Zeit $t$ ist er $v = a\,t$ schnell.`,
+    T`Bis dahin ist er $s = \frac{1}{2}\,a\,t^2$ weit gekommen.`,
+    'Seine mittlere Geschwindigkeit ist halb so groß wie seine Endgeschwindigkeit.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'In der doppelten Zeit kommt er doppelt so weit.', misconception: 'phys-mis-weg-linear-zeit' },
+    { id: 'f2', text: T`Am Anfang ist seine Beschleunigung $0$, weil er noch steht.`, misconception: 'phys-mis-stand-a-null' },
+    { id: 'f3', text: 'Er legt in jeder Sekunde gleich viel Weg zurück.', misconception: 'phys-mis-gleichfoermig-beschleunigt' },
+  ],
+  hint: T`Aus dem Stand ist $v_0 = 0$. Zeichne das $v$-$t$-Diagramm: eine Gerade durch den Ursprung.`,
+  explanation: {
+    detailed: T`Mit $v_0 = 0$ wird aus $v = v_0 + a\,t$ einfach $v = a\,t$. Die Fläche unter der $v$-$t$-Geraden ist ein Dreieck: $s = \frac{1}{2}\,v\,t = \frac{1}{2}\,a\,t^2$. Die mittlere Geschwindigkeit ist $\frac{0 + v}{2}$, halb so groß wie die Endgeschwindigkeit. In doppelter Zeit kommt der Körper viermal so weit.`,
+    short: T`$v = a\,t$, $s = \frac{1}{2}\,a\,t^2$, $\bar v = \frac{v}{2}$.`,
+  },
+  cards: [CARD_B.formeln],
+})
+
+const EINHEIT_A = single({
+  id: 'ph-b-null-auf-hundert',
+  no: 123,
+  level: 1,
+  fact: 'zero-to-hundred',
+  part: BESCHL,
+  title: 'Von 0 auf 100',
+  prompt: T`Ein Auto beschleunigt in $10\,\mathrm{s}$ gleichmäßig von $0$ auf $100\,\mathrm{km/h}$. Wie groß ist seine Beschleunigung?`,
+  correct: { id: 'r', text: T`$2{,}78\,\mathrm{m/s^2}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`$10\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-kmh-pro-s',
+      why: {
+        detailed: T`Hier wurden $\mathrm{km/h}$ pro Sekunde einfach als $\mathrm{m/s^2}$ genommen. Erst die Geschwindigkeit in $\mathrm{m/s}$ umrechnen, dann durch die Zeit teilen.`,
+        short: T`Erst in $\mathrm{m/s}$ umrechnen.`,
+      },
+    },
+    {
+      id: 'f2',
+      text: T`$36\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-kmh-pro-s',
+      why: {
+        detailed: T`Von $\mathrm{km/h}$ nach $\mathrm{m/s}$ wird die Zahl kleiner: Man teilt durch 3,6, nicht mal 3,6. Erst dann durch die Zeit teilen.`,
+        short: T`$\mathrm{km/h}$ durch 3,6 ergibt $\mathrm{m/s}$.`,
+      },
+    },
+    {
+      id: 'f3',
+      text: T`$27{,}8\,\mathrm{m/s}$`,
+      misconception: 'phys-mis-a-gross-schnell',
+      why: {
+        detailed: T`Das ist die Endgeschwindigkeit, keine Beschleunigung: Die Einheit ist $\mathrm{m/s}$, nicht $\mathrm{m/s^2}$. Gefragt ist, wie schnell sich die Geschwindigkeit ändert.`,
+        short: 'Das ist eine Geschwindigkeit.',
+      },
+    },
+    {
+      id: 'f4',
+      text: T`$1{,}39\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-mittel-immer',
+      why: {
+        detailed: T`Hier wurde die mittlere Geschwindigkeit durch die Zeit geteilt. Die Beschleunigung ist die Änderung der Geschwindigkeit durch die Zeit: $a = \frac{v - v_0}{t}$.`,
+        short: T`$a = \frac{\Delta v}{\Delta t}$, nicht $\frac{\bar v}{t}$.`,
+      },
+    },
+  ],
+  hint: T`Erst $100\,\mathrm{km/h}$ in $\mathrm{m/s}$ umrechnen, dann $a = \frac{\Delta v}{\Delta t}$.`,
+  explanation: {
+    detailed: T`$100\,\mathrm{km/h} = \frac{100}{3{,}6}\,\mathrm{m/s} \approx 27{,}8\,\mathrm{m/s}$. Die Änderung in $10\,\mathrm{s}$: $a = \frac{27{,}8\,\mathrm{m/s}}{10\,\mathrm{s}} \approx 2{,}78\,\mathrm{m/s^2}$.`,
+    short: T`$a \approx 2{,}78\,\mathrm{m/s^2}$.`,
+  },
+  cards: [CARD_B.formeln],
+})
+
+const RICHTUNG_A = single({
+  id: 'ph-b-richtung-a',
+  no: 124,
+  level: 1,
+  fact: 'braking-direction',
+  part: BESCHL,
+  title: 'Wohin zeigt die Beschleunigung?',
+  prompt: 'Ein Auto fährt nach rechts und bremst gleichmäßig. In welche Richtung zeigt seine Beschleunigung?',
+  correct: { id: 'r', text: 'Nach links, gegen die Bewegung.' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Nach rechts: Die Beschleunigung zeigt immer in Fahrtrichtung.',
+      misconception: 'phys-mis-a-in-bewegungsrichtung',
+      why: {
+        detailed: 'Die Beschleunigung zeigt dorthin, wohin sich die Geschwindigkeit ändert, nicht unbedingt in Fahrtrichtung. Überlege, wie sich die Geschwindigkeit beim Bremsen ändert.',
+        short: 'Wohin ändert sich die Geschwindigkeit?',
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Nirgendwohin: Beim gleichmäßigen Bremsen ist $a = 0$.`,
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: {
+        detailed: T`„Gleichmäßig“ heißt: $a$ bleibt gleich. $a = 0$ hieße gleichförmig, dann würde das Auto gar nicht langsamer.`,
+        short: T`Gleichmäßig: $a$ konstant, nicht $0$.`,
+      },
+    },
+    { id: 'f3', text: T`Nach rechts, aber mit negativem Wert, weil das Auto langsamer wird.`, misconception: 'phys-mis-a-negativ-bremsen' },
+    { id: 'f4', text: T`Kurz vor dem Stillstand gar nicht mehr, weil das Auto dann fast steht.`, misconception: 'phys-mis-v-null-a-null' },
+  ],
+  hint: T`Die Beschleunigung zeigt, wohin sich die Geschwindigkeit ändert.`,
+  explanation: {
+    detailed: T`Die Geschwindigkeit zeigt nach rechts und wird kleiner; ihre Änderung zeigt also nach links. Auf einer Achse nach rechts ist dann $v > 0$ und $a < 0$, bis das Auto steht.`,
+    short: 'Gegen die Bewegung.',
+  },
+  cards: [CARD_B.bremsen],
+})
+
+const DOPPELT_SCHNELL = multiAt(2)({
+  id: 'ph-b-doppelt-schnell',
+  no: 221,
+  fact: 'braking-double-speed',
+  part: BESCHL,
+  title: 'Doppelt so schnell bremsen',
+  prompt: T`Ein Auto bremst einmal von $50\,\mathrm{km/h}$ und einmal von $100\,\mathrm{km/h}$ bis zum Stillstand, beide Male mit derselben Verzögerung. Welche Aussagen stimmen für die schnellere Fahrt?`,
+  correct: ['Das Bremsen dauert doppelt so lange.', 'Der Bremsweg ist viermal so lang.', 'Die mittlere Geschwindigkeit beim Bremsen ist doppelt so groß.'],
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Der Bremsweg ist doppelt so lang.',
+      misconception: 'phys-mis-bremsweg-linear',
+      why: {
+        detailed: 'Bei der schnelleren Fahrt dauert das Bremsen länger, und das Auto ist dabei im Mittel auch schneller. Beides verlängert den Bremsweg; überlege, wie die beiden Faktoren zusammenkommen.',
+        short: 'Länger und im Mittel schneller: zwei Faktoren.',
+      },
+    },
+    {
+      id: 'f2',
+      text: 'Das Bremsen dauert viermal so lange.',
+      misconception: 'phys-mis-bremszeit-quadratisch',
+      why: {
+        detailed: 'Bei gleicher Verzögerung nimmt die Geschwindigkeit in jeder Sekunde um gleich viel ab. Überlege, wie viele Sekunden es dauert, bis die doppelte Geschwindigkeit abgebaut ist.',
+        short: 'Je Sekunde nimmt die Geschwindigkeit um gleich viel ab.',
+      },
+    },
+    { id: 'f3', text: 'Die Beschleunigung ist doppelt so groß, weil das Auto schneller ist.', misconception: 'phys-mis-a-gross-schnell' },
+  ],
+  hint: T`Bremszeit $t_B = \frac{v_0}{|a|}$, Bremsweg $s_B = \frac{v_0^2}{2\,|a|}$, mittlere Geschwindigkeit $\frac{v_0}{2}$.`,
+  explanation: {
+    detailed: T`Mit gleicher Verzögerung: $t_B = \frac{v_0}{|a|}$ wächst wie $v_0$, also doppelt so lange. Im Mittel ist das Auto $\frac{v_0}{2}$ schnell, auch das doppelt. Der Bremsweg ist mittlere Geschwindigkeit mal Zeit: $2 \cdot 2 = 4$-mal so lang, wie $s_B = \frac{v_0^2}{2\,|a|}$ sagt.`,
+    short: 'Doppelte Zeit, vierfacher Bremsweg.',
+  },
+  cards: [CARD_B.faktor],
+})
+
+const VORZEICHEN_A = multiAt(2)({
+  id: 'ph-b-vorzeichen-a',
+  no: 222,
+  fact: 'acceleration-sign',
+  part: BESCHL,
+  title: 'Vorzeichen von v und a',
+  prompt: 'Die Achse zeigt nach rechts. Welche Aussagen stimmen?',
+  correct: [
+    T`Ein Auto fährt nach rechts und bremst: $v > 0$ und $a < 0$.`,
+    T`Ein Auto fährt nach links und bremst: $v < 0$ und $a > 0$.`,
+    T`Ein Auto fährt nach links und wird schneller: $v < 0$ und $a < 0$.`,
+  ],
+  wrong: [
+    { id: 'f1', text: T`Ist $a < 0$, wird das Auto immer langsamer.`, misconception: 'phys-mis-a-negativ-bremsen' },
+    { id: 'f2', text: 'Die Beschleunigung zeigt immer in Fahrtrichtung.', misconception: 'phys-mis-a-in-bewegungsrichtung' },
+    { id: 'f3', text: T`Steht das Auto gerade still, ist auch $a = 0$.`, misconception: 'phys-mis-v-null-a-null' },
+  ],
+  hint: T`Vorzeichen sagen Richtungen auf der Achse. Langsamer wird ein Körper, wenn $v$ und $a$ in verschiedene Richtungen zeigen.`,
+  explanation: {
+    detailed: T`$v$ zeigt in Fahrtrichtung, $a$ dorthin, wohin sich $v$ ändert. Zeigen beide gleich, wird das Auto schneller, auch wenn beide negativ sind; zeigen sie entgegengesetzt, bremst es. Im Augenblick des Anfahrens ist $v = 0$, aber $a \neq 0$.`,
+    short: T`Bremsen: $v$ und $a$ mit verschiedenen Vorzeichen.`,
+  },
+  cards: [CARD_B.bremsen],
+})
+
+const MITTEL_FORMEL = single({
+  id: 'ph-b-mittel-formel',
+  no: 223,
+  level: 2,
+  fact: 'mean-velocity-constant-a',
+  part: BESCHL,
+  title: 'Mittlere Geschwindigkeit beim Beschleunigen',
+  prompt: T`Wann gilt $s = \frac{v_0 + v}{2}\,t$?`,
+  correct: { id: 'r', text: 'Wenn die Beschleunigung während der ganzen Zeit gleich bleibt.' },
+  wrong: [
+    { id: 'f1', text: T`Bei jeder Fahrt, deren Anfangs- und Endgeschwindigkeit man kennt.`, misconception: 'phys-mis-mittel-immer' },
+    {
+      id: 'f2',
+      text: T`Auch mit einer Pause unterwegs, solange $v_0$ und $v$ stimmen.`,
+      misconception: 'phys-mis-mittel-immer',
+      why: {
+        detailed: T`Während einer Pause ist $v = 0$; die Geschwindigkeit ändert sich also nicht gleichmäßig. Die Formel braucht eine konstante Beschleunigung von Anfang bis Ende.`,
+        short: 'Mit Pause ist die Beschleunigung nicht konstant.',
+      },
+    },
+    {
+      id: 'f3',
+      text: 'Nur bei gleichbleibender Geschwindigkeit.',
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: {
+        detailed: T`Bei gleichbleibender Geschwindigkeit stimmt die Formel zwar ($v_0 = v$), aber nicht nur dann: Sie gilt auch beim gleichmäßigen Beschleunigen und Bremsen.`,
+        short: 'Sie gilt nicht nur dann.',
+      },
+    },
+    {
+      id: 'f4',
+      text: 'Nur, wenn der Körper aus dem Stand anfährt.',
+      misconception: 'phys-mis-stand-a-null',
+      why: {
+        detailed: T`Aus dem Stand ist $v_0 = 0$, das ist nur ein Sonderfall. Die Formel gilt mit jedem $v_0$, solange die Beschleunigung gleich bleibt.`,
+        short: T`$v_0 = 0$ ist nur ein Sonderfall.`,
+      },
+    },
+  ],
+  hint: T`Die Fläche unter der $v$-$t$-Kurve ist die Strecke. Wann ist sie ein Trapez?`,
+  explanation: {
+    detailed: T`$\frac{v_0 + v}{2}$ ist die mittlere Geschwindigkeit nur, wenn $v$ gleichmäßig wächst oder abnimmt: Dann ist die $v$-$t$-Kurve eine Gerade und die Fläche darunter ein Trapez mit der Fläche $\frac{v_0 + v}{2}\,t$. Allgemein gilt nur $\bar v = \frac{\Delta x}{\Delta t}$.`,
+    short: 'Nur bei konstanter Beschleunigung.',
+  },
+  cards: [CARD_B.formeln],
+})
+
+const ANHALTEWEG_DOPPELT = single({
+  id: 'ph-b-anhalteweg-doppelt',
+  no: 321,
+  level: 3,
+  fact: 'stopping-distance-double',
+  part: BESCHL,
+  title: 'Anhalteweg bei doppelter Geschwindigkeit',
+  prompt: T`Bei $50\,\mathrm{km/h}$ sind Reaktionsweg und Bremsweg eines Autos je $14\,\mathrm{m}$ lang. Wie lang ist der Anhalteweg bei $100\,\mathrm{km/h}$ mit derselben Reaktionszeit und derselben Verzögerung?`,
+  correct: { id: 'r', text: T`$84\,\mathrm{m}$` },
+  wrong: [
+    { id: 'f1', text: T`$112\,\mathrm{m}$`, misconception: 'phys-mis-anhalteweg-quadratisch' },
+    {
+      id: 'f2',
+      text: T`$56\,\mathrm{m}$`,
+      misconception: 'phys-mis-bremsweg-linear',
+      why: {
+        detailed: 'Hier wurde der ganze Anhalteweg einfach verdoppelt. Der Reaktionsweg wächst zwar wie die Geschwindigkeit, der Bremsweg aber stärker: Beim Bremsen ist das Auto länger und im Mittel schneller unterwegs.',
+        short: 'Der Bremsweg wächst stärker als die Geschwindigkeit.',
+      },
+    },
+    { id: 'f3', text: T`$70\,\mathrm{m}$`, misconception: 'phys-mis-reaktion-fest' },
+    {
+      id: 'f4',
+      text: T`$42\,\mathrm{m}$`,
+      misconception: 'phys-mis-bremsweg-nur-v',
+      why: {
+        detailed: 'Hier blieb der Bremsweg gleich. Mit derselben Verzögerung braucht das schnellere Auto aber länger, bis es steht, und ist dabei im Mittel schneller.',
+        short: 'Auch der Bremsweg ändert sich.',
+      },
+    },
+  ],
+  hint: T`Getrennt rechnen: Reaktionsweg $s_R = v_0 \cdot t_R$, Bremsweg $s_B = \frac{v_0^2}{2\,|a|}$.`,
+  explanation: {
+    detailed: T`Der Reaktionsweg wächst wie $v_0$: $2 \cdot 14\,\mathrm{m} = 28\,\mathrm{m}$. Der Bremsweg wächst wie $v_0^2$: $4 \cdot 14\,\mathrm{m} = 56\,\mathrm{m}$. Zusammen $84\,\mathrm{m}$, also sechsmal so viel wie jeder Teil vorher, aber nicht viermal der ganze Anhalteweg.`,
+    short: T`$28\,\mathrm{m} + 56\,\mathrm{m} = 84\,\mathrm{m}$.`,
+  },
+  cards: [CARD_B.bremsen, CARD_B.faktor],
+})
+
+const UMKEHR = multiAt(3)({
+  id: 'ph-b-umkehr',
+  no: 322,
+  fact: 'turning-point',
+  part: BESCHL,
+  title: 'Hinauf und wieder herunter',
+  prompt: 'Ein Wagen rollt eine Rampe hinauf, wird dabei gleichmäßig langsamer, kehrt um und rollt wieder herunter; die Beschleunigung bleibt die ganze Zeit gleich. Die Achse zeigt die Rampe hinauf. Welche Aussagen stimmen?',
+  correct: [T`Im Umkehrpunkt ist $v = 0$, aber $a \neq 0$.`, T`$a$ ist die ganze Zeit negativ.`, T`Beim Herunterrollen ist $v < 0$, und der Wagen wird schneller.`],
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Im Umkehrpunkt ist auch $a = 0$, weil der Wagen kurz steht.`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: {
+        detailed: 'Kurz vor dem Umkehrpunkt rollt der Wagen hinauf, kurz danach herunter. Überlege, ob sich seine Geschwindigkeit dabei ändert, und lies noch einmal, was die Aufgabe über die Beschleunigung sagt.',
+        short: 'Ändert sich die Geschwindigkeit im Umkehrpunkt?',
+      },
+    },
+    {
+      id: 'f2',
+      text: T`Beim Herunterrollen ist $a > 0$, weil der Wagen schneller wird.`,
+      misconception: 'phys-mis-a-negativ-bremsen',
+      why: {
+        detailed: T`Ob ein Körper schneller wird, hängt nicht vom Vorzeichen von $a$ allein ab, sondern davon, ob $v$ und $a$ dasselbe Vorzeichen haben. Bleibt die Beschleunigung gleich, behält sie auch ihr Vorzeichen.`,
+        short: T`Schneller heißt: $v$ und $a$ mit gleichem Vorzeichen.`,
+      },
+    },
+    { id: 'f3', text: 'Die Beschleunigung zeigt erst die Rampe hinauf und dann hinunter, wie die Bewegung.', misconception: 'phys-mis-a-in-bewegungsrichtung' },
+  ],
+  hint: T`$a$ bleibt gleich, also auch sein Vorzeichen. Wann haben $v$ und $a$ dasselbe Vorzeichen?`,
+  explanation: {
+    detailed: T`Hinauf ist $v > 0$, der Wagen wird langsamer: $a < 0$. Die Beschleunigung bleibt gleich, also ist $a$ auch im Umkehrpunkt und beim Herunterrollen negativ. Im Umkehrpunkt ist $v = 0$, ändert sich aber gerade. Herunter ist $v < 0$ wie $a$: Der Wagen wird schneller.`,
+    short: T`$a < 0$ die ganze Zeit, im Umkehrpunkt nur $v = 0$.`,
+  },
+  cards: [CARD_B.bremsen],
+})
+
+const ORDNEN_BREMSWEG: OrderQuestion = {
+  kind: 'order',
+  id: 'ph-b-ordnen-bremsweg',
+  no: 323,
+  level: 3,
+  fact: 'order-braking-distances',
+  part: BESCHL,
+  title: 'Bremswege vergleichen',
+  prompt: 'Alle bremsen gleichmäßig bis zum Stillstand. Ordne nach dem Bremsweg.',
+  items: [
+    { id: 'rad', text: T`Fahrrad: $18\,\mathrm{km/h}$, Verzögerung $3\,\mathrm{m/s^2}$` },
+    { id: 'nass', text: T`Auto auf nasser Straße: $60\,\mathrm{km/h}$, Verzögerung $4\,\mathrm{m/s^2}$` },
+    { id: 'trocken', text: T`Auto auf trockener Straße: $100\,\mathrm{km/h}$, Verzögerung $8\,\mathrm{m/s^2}$` },
+    { id: 'lkw', text: T`Lkw: $90\,\mathrm{km/h}$, Verzögerung $5\,\mathrm{m/s^2}$` },
+    { id: 'zug', text: T`Regionalzug: $120\,\mathrm{km/h}$, Verzögerung $1{,}2\,\mathrm{m/s^2}$` },
+  ],
+  first: 'kürzester Bremsweg',
+  last: 'längster Bremsweg',
+  traps: [
+    { kind: 'swap', before: 'trocken', after: 'nass', misconception: 'phys-mis-bremsweg-linear' },
+    { kind: 'swap', before: 'lkw', after: 'trocken', misconception: 'phys-mis-bremsweg-nur-v' },
+  ],
+  hint: T`Bremsweg $s_B = \frac{v_0^2}{2\,|a|}$, Geschwindigkeiten vorher in $\mathrm{m/s}$.`,
+  explanation: {
+    detailed: T`Mit $s_B = \frac{v_0^2}{2\,|a|}$: Fahrrad $4{,}17\,\mathrm{m}$, Auto nass $34{,}7\,\mathrm{m}$, Auto trocken $48{,}2\,\mathrm{m}$, Lkw $62{,}5\,\mathrm{m}$, Zug $463\,\mathrm{m}$. Das langsamere Auto auf nasser Straße kommt auf einem kürzeren Weg zum Stehen als das schnellere auf trockener, obwohl seine Verzögerung nur halb so groß ist: Die Geschwindigkeit zählt im Quadrat. Und der Lkw mit $90\,\mathrm{km/h}$ braucht mehr als das Auto mit $100\,\mathrm{km/h}$.`,
+    short: T`Nach $\frac{v_0^2}{2\,|a|}$ vergleichen.`,
+  },
+  cards: [CARD_B.faktor],
+}
+
+const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHNELLSTE, ORDNEN, HAELFTEN, MITTEL_AUSSAGEN, NULLPUNKT, PAUSE, MASSE, DOPPELT, HIN_ZURUECK, KILOMETER,
+  BESCHL_BEDEUTUNG,
+  AUS_DEM_STAND,
+  EINHEIT_A,
+  RICHTUNG_A,
+  DOPPELT_SCHNELL,
+  VORZEICHEN_A,
+  MITTEL_FORMEL,
+  ANHALTEWEG_DOPPELT,
+  UMKEHR,
+  ORDNEN_BREMSWEG,
+]
 
 export const BEWEGUNG_BANK: QuestionBank = { course: 'phys-bewegung', questions: QUESTIONS, retired: [] }

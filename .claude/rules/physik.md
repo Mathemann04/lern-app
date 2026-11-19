@@ -157,3 +157,20 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Aufgabentext endet mit der Frage (`exampleText` nimmt dann nur ihn). Tests `phys/bewegung.test.ts` (Werte aus dem Text gelesen und mit
   eigener Tabelle in SI nachgerechnet, Fehlerwerte des letzten Schritts, Formeln, Bild passt, frei, gezielt, Abwechslung), Browser-Test
   `e2e/physik-bewegung.spec.ts`.
+- Baustein „Beschleunigen und Bremsen“ (2a-2, Id `beschleunigt`) `generators/beschleunigt.ts`: Größen `Sym` v0, v, a, t, s in SI (`Q5`, beim
+  Bremsen a < 0), `complete` rechnet aus drei Größen die übrigen; `ACCELERATORS` (19 Situationen: `start` als Satzteil mit „aus dem Stand“,
+  `speeds` in km/h oder m/s, `accels`, `brakes` als Beträge, `mass` als ablenkende Angabe, `driver` für den Anhalteweg, `km` für lange
+  Bremswege, `road` für nasse Straße). Grundformeln `BASE` je fehlender Größe, `SOLVED[fehlend][gesucht]` mit `right` und `alts` (typische
+  Fehler als Formel mit Wert; `isolated` = schon aufgelöst), `REST` für die Grundlagen aus dem Stand (zwölf Arten). Rechenart `beschleunigt`:
+  Stufe 1 `restTask`, 2 `deeperTask` (`COMBOS`), 3 `chainTask` (`CHAINS`: erst x mit der Formel ohne y, dann y mit `SOLVED[my][y]`; Fehler der
+  ersten Größe mit ihren Werten `vals` weitergerechnet) oder `stopTask` (Anhalteweg, etwa 30 %). Schritte `standStep` (nur bei „aus dem
+  Stand“/„bis zum Stillstand“), `axisStep` (nur beim Bremsen), `formulaStep`, `rearrangeStep`, Einsetzen mit `insertWrongs` (nicht
+  umgerechnet, Umrechnungsfehler für alle Angaben einer Einheit zugleich, Bremsen mit a > 0, falsch umgestellt); falsche Formeln, die mit den
+  Werten der Aufgabe auf 1 % dasselbe ergeben, fallen weg (`alike`), jeder Schritt braucht drei Antworten. Text `accelText` (Masse zuletzt
+  vor der Frage), Frage `askOf`. Rechenart `bremsweg-faktor`: `FACTOR_KINDS` (Abhängigkeit als Hochzahlen, falsche mit `faktor-linear`,
+  `-quadrat`, `-kehrwert`), Schritte „Wie hängt es ab?“ (nur Proportionalitäten, die Formel steht in der Frage), Stufe 3 „Faktor“, Ergebnis;
+  Rechenweg mit Brüchen der angegebenen Zahlen; nasse Straße nur als Anteil in Prozent `WET_SHARES` (keine zweite Verzögerung neben dem gerundeten alten Wert). Falsche Zahlen beim Einsetzen nur aus falschen Formeln, die zur Wahl standen (`shownAlts`). Bild: `accelFigure` mit `aUnit`/`aFactor` (`MotionFigure` zeichnet dann den Pfeil
+  `data-arrow="a"` mit `data-direction` mit/gegen, `--vec-b`, und $a$ in der Anzeige; ohne `aUnit` wie in 2a-1). Fragen 121–124, 221–223,
+  321–323 (Teil `beschleunigt`), Karten `phys-beschleunigt`, `phys-bremsen`, `phys-bremsweg-faktor`. Tests `phys/beschleunigt.test.ts`
+  (Angaben aus dem Text gelesen, eigene Formeln; Formeln zum Auswählen mit `parseLatexEquation` eingelesen und ausgewertet), `bewegung.test.ts`
+  prüft nur noch `gleichfoermig`; Browser-Test `e2e/physik-beschleunigt.spec.ts`.
