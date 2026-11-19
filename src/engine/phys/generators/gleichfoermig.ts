@@ -29,11 +29,11 @@ export const BEWEGUNG_CARDS = {
 } as const
 
 // Zahl mit drei gültigen Ziffern als Text („21,0“) für Beschriftungen im Bild
-const valueText = (x: number) => givenNumber(Number(x.toPrecision(3)), 3).replace('{,}', ',')
+export const valueText = (x: number) => givenNumber(Number(x.toPrecision(3)), 3).replace('{,}', ',')
 // Kommazahl als Bruch, auch kleine Werte mit zwölf gültigen Ziffern (für Toleranz und freien Modus)
-const toRat = (x: number) => parseDecimal(x.toFixed(Math.min(20, Math.max(9, 12 - Math.floor(Math.log10(Math.abs(x) || 1))))))!
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+export const toRat = (x: number) => parseDecimal(x.toFixed(Math.min(20, Math.max(9, 12 - Math.floor(Math.log10(Math.abs(x) || 1))))))!
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+export const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 // ---------------------------------------------------------------- Situationen
 
@@ -112,7 +112,7 @@ export const ROUTES: readonly Route[] = [
 
 // ---------------------------------------------------------------- Antworten mit Zahlen
 
-type Wrong = {
+export type Wrong = {
   readonly rule: string
   readonly value: number
   // Antwort als Text mit Formeln (sonst der Wert)
@@ -124,7 +124,7 @@ type Wrong = {
 // Antworten mit Zahlen: falsche Werte mindestens 6 % neben der Lösung und 3 % auseinander (wie in Chemie), gemessen an den
 // angezeigten Werten und an scale (Orte: an der zurückgelegten Strecke, sonst am Betrag der Lösung). Leer, wenn zu wenige
 // übrig bleiben, damit der Aufrufer neu zieht.
-function valueChoices(rng: Rng, correct: number, wrong: readonly Wrong[], show: (x: number) => string, focus: string | undefined, opts: { readonly content?: string; readonly scale?: number; readonly positive?: true } = {}): { choices: Choice[]; kept: Wrong[] } {
+export function valueChoices(rng: Rng, correct: number, wrong: readonly Wrong[], show: (x: number) => string, focus: string | undefined, opts: { readonly content?: string; readonly scale?: number; readonly positive?: true } = {}): { choices: Choice[]; kept: Wrong[] } {
   const scale = opts.scale ?? Math.abs(correct)
   const far = (a: number, b: number, share: number) => (scale < 1e-12 ? Math.abs(shownValue(a) - shownValue(b)) > 1e-9 : Math.abs(shownValue(a) - shownValue(b)) >= share * scale)
   const kept: Wrong[] = []
@@ -142,12 +142,12 @@ function valueChoices(rng: Rng, correct: number, wrong: readonly Wrong[], show: 
 }
 
 // Antworten als Formeln oder Sätze (ohne Zahlen)
-function textChoices(rng: Rng, correct: string, wrong: readonly { rule: string; content: string }[], focus: string | undefined): Choice[] {
+export function textChoices(rng: Rng, correct: string, wrong: readonly { rule: string; content: string }[], focus: string | undefined): Choice[] {
   return physChoices(rng, { key: correct, content: correct }, wrong.map((w) => ({ rule: w.rule, key: w.content, content: w.content })), focus)
 }
 
 // Zahl für den freien Modus: richtiger Wert und die Werte der typischen Fehler (ohne die mit gleichem Wert)
-function numericOf(correct: number, kept: readonly Wrong[], u: string, options: readonly string[] | null, tolerance?: { share: number; absolute: number }) {
+export function numericOf(correct: number, kept: readonly Wrong[], u: string, options: readonly string[] | null, tolerance?: { share: number; absolute: number }) {
   return physNumeric(
     toRat(correct),
     kept.filter((w) => !w.sameValue).map((w) => ({ rule: w.rule, value: toRat(w.value) })),
@@ -156,7 +156,7 @@ function numericOf(correct: number, kept: readonly Wrong[], u: string, options: 
   )
 }
 
-const FREE_UNITS: Readonly<Record<string, readonly string[]>> = {
+export const FREE_UNITS: Readonly<Record<string, readonly string[]>> = {
   s: ['s', 'min', 'h', 'm'],
   h: ['h', 'min', 's', 'km'],
   min: ['min', 's', 'h', 'm'],
@@ -166,6 +166,8 @@ const FREE_UNITS: Readonly<Record<string, readonly string[]>> = {
   'm/s': ['m/s', 'km/h', 'm'],
   'km/h': ['km/h', 'm/s', 'km'],
   'mm/s': ['mm/s', 'cm/s', 'm/s', 'mm'],
+  // seit Schritt 2a-2: Beschleunigung
+  'm/s^2': ['m/s^2', 'm/s', 's'],
 }
 
 // ---------------------------------------------------------------- Formeln der gleichförmigen Bewegung
@@ -269,7 +271,7 @@ const TIMES: Readonly<Record<Kind, readonly number[]>> = {
   mms: [20, 30, 40, 45, 60, 80, 90, 120],
 }
 
-const fewDecimals = (x: number, d: number) => Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-6
+export const fewDecimals = (x: number, d: number) => Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-6
 
 function pickMover(rng: Rng, level: Level, sub: string | undefined, filter: (m: Mover) => boolean = () => true): Mover {
   const pool = MOVERS.filter((m) => (level === 1 || !m.basicOnly) && filter(m))
@@ -336,7 +338,7 @@ function plainBasic(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: str
 // ---------------------------------------------------------------- Vertiefung: Einheiten umrechnen
 
 // Angabe einer Größe in einer Einheit mit Umrechnung in SI und den typischen Fehlern beim Umrechnen
-type Given = {
+export type Given = {
   readonly value: number
   readonly unit: string
   readonly si: number
@@ -408,6 +410,8 @@ function plainDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: st
   const result = solveRight(w, si)
   const u = SI_UNIT[w]
   if (!(result > 0) || !Number.isFinite(result)) return null
+  // falsch umgestellt darf nicht zufällig dasselbe ergeben (etwa mal statt geteilt bei v = 1 m/s, also 3,6 km/h)
+  if (w !== 's' && [solveInverse(w, si), solveSwapped(w, si)].some((y) => Math.abs(y - result) <= 0.01 * result)) return null
   // Einsetzen mit Werten in SI: Bruch bzw. Produkt mit Einheiten
   const expr = (vals: { s?: string; t?: string; v?: string }) => (w === 's' ? T`${vals.v} \cdot ${vals.t}` : w === 't' ? T`\frac{${vals.s}}{${vals.v}}` : T`\frac{${vals.s}}{${vals.t}}`)
   const siTex = { s: gs ? siLatex(gs, 'm') : '', t: gt ? siLatex(gt, 's') : '', v: gv ? siLatex(gv, 'm/s') : '' }
@@ -771,7 +775,7 @@ function routeTask(rng: Rng, ref: TaskRef, focus: string | undefined, sub?: stri
 
 // Erst die Situation wählen, dann die Zahlen bis zu einer brauchbaren Aufgabe: So kommt jede Situation gleich oft dran, auch
 // wenn ihre Zahlen öfter verworfen werden (sonst überwogen die Situationen, deren Zahlen fast immer passen)
-function retry(attempt: () => PhysCalc | null): PhysCalc | null {
+export function retry(attempt: () => PhysCalc | null): PhysCalc | null {
   for (let i = 0; i < 40; i++) {
     const calc = attempt()
     if (calc) return calc

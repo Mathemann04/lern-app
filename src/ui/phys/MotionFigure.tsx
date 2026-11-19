@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { type MotionFigure as MotionFigureData, endOf, positionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
+import { type MotionFigure as MotionFigureData, accelerationAt, endOf, positionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.ts'
@@ -8,7 +8,9 @@ import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.
 // v, darunter die Anzeige von Zeit (oder Uhrzeit), Ort und Geschwindigkeit, dann das x-t- und das v-t-Diagramm. Beim
 // Abspielen fährt der Körper die Strecke ab, und beide Kurven wachsen mit; die ganze Kurve steht blass gestrichelt dahinter,
 // die Fläche unter v(t) füllt sich. Abspielen nur auf Knopfdruck; mit „Bewegung reduzieren“ springt das Bild ans Ende.
-// Ohne Abspielen zeigt es das Ende (alles sichtbar), mit dem Regler „Zeit verschieben“ jede Stelle.
+// Ohne Abspielen zeigt es das Ende (alles sichtbar), mit dem Regler „Zeit verschieben“ jede Stelle. Seit Schritt 2a-2 mit
+// Beschleunigung (figure.aUnit): ein zweiter Pfeil für a unter dem Pfeil für v (beim Bremsen gegen die Bewegung), a in der
+// Anzeige, die v-t-Kurve schräg.
 
 const T = String.raw
 const W = 320
@@ -68,7 +70,11 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     const xr = axisRange(Math.min(...xs, ...marks), Math.max(...xs, ...marks))
     const vr = axisRange(Math.min(0, ...vs), Math.max(0, ...vs))
     const tr = { lo: t0, hi: t1, step: niceStep(t1 - t0, 5) }
-    return { xr, vr, tr, vMax: Math.max(...vs.map(Math.abs), 1e-9), back: vs.some((x) => x < -1e-9), ahead: vs.some((x) => x > 1e-9) }
+    const aMax = Math.max(...figure.pieces.map((p) => Math.abs(p.a)), 1e-12)
+    // Platz für die Pfeile auf der Seite, in die sie zeigen (auch a gegen die Bewegung)
+    const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && figure.pieces.some((p) => p.a < -1e-12))
+    const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && figure.pieces.some((p) => p.a > 1e-12))
+    return { xr, vr, tr, vMax: Math.max(...vs.map(Math.abs), 1e-9), aMax, back, ahead }
   }, [figure, t0, t1])
 
   function stop() {
@@ -99,7 +105,10 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     frame.current = requestAnimationFrame(tick)
   }
 
-  const { xr, vr, tr, vMax, back, ahead } = geometry
+  const { xr, vr, tr, vMax, aMax, back, ahead } = geometry
+  const hasA = figure.aUnit !== undefined
+  const accel = accelerationAt(figure.pieces, t)
+  const aShown = accel * (figure.aFactor ?? 1)
   const x = positionAt(figure.pieces, t)
   const v = velocityAt(figure.pieces, t) * figure.vFactor
   const done = t >= t1 - 1e-9
@@ -113,6 +122,12 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const bodyX = roadX(x)
   const facing = v < -1e-9 ? -1 : 1
   const arrowLen = (Math.abs(v) / vMax) * ARROW
+  // mit Beschleunigung: alles 10 nach unten, v-Pfeil höher, a-Pfeil darunter (Name neben der Spitze)
+  const dy = hasA ? 10 : 0
+  const vY = hasA ? 16 : 24
+  const aY = 34
+  const aDir = accel < -1e-12 ? -1 : 1
+  const aLen = hasA && Math.abs(accel) > 1e-12 ? Math.max(14, (Math.abs(accel) / aMax) * ARROW) : 0
   // Diagramme
   const PL = 44
   const PR = 10
@@ -185,22 +200,23 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const timeText = figure.clock !== undefined ? T`${clockOf(figure.clock + t)}\ \text{Uhr}` : T`t = ${shown(t, tr.step / 10)}\,\mathrm{${figure.tUnit}}`
   const xText = T`x = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
   const vText = T`v = ${shown(v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
+  const aText = T`a = ${shown(aShown, aMax * (figure.aFactor ?? 1) >= 1 ? 0.01 : 0.001)}\,\mathrm{${figure.aUnit ?? ''}}`
   const sliderValue = Math.round(((t - t0) / (t1 - t0)) * 1000)
   const ariaTime = figure.clock !== undefined ? `${clockOf(figure.clock + t).replace('{:}', ':')} Uhr` : `${shown(t, tr.step / 10).replace('{,}', ',')} ${figure.tUnit}`
 
   return (
     <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} aria-label={figure.words}>
-      <svg viewBox={`0 0 ${W} 92`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
-        <line x1={12} x2={W - 12} y1={66} y2={66} stroke="var(--vec-axis)" strokeWidth="2" />
+      <svg viewBox={`0 0 ${W} ${92 + dy}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
+        <line x1={12} x2={W - 12} y1={66 + dy} y2={66 + dy} stroke="var(--vec-axis)" strokeWidth="2" />
         {figure.marks.map((m) => (
           <g key={`${m.at}-${m.label}`} data-mark={m.label}>
-            <line x1={roadX(m.at)} x2={roadX(m.at)} y1={62} y2={72} stroke="var(--vec-axis)" strokeWidth="1.5" />
-            <text x={Math.min(W - 24, Math.max(24, roadX(m.at)))} y={86} fontSize="10" textAnchor="middle" className="fill-zinc-600">
+            <line x1={roadX(m.at)} x2={roadX(m.at)} y1={62 + dy} y2={72 + dy} stroke="var(--vec-axis)" strokeWidth="1.5" />
+            <text x={Math.min(W - 24, Math.max(24, roadX(m.at)))} y={86 + dy} fontSize="10" textAnchor="middle" className="fill-zinc-600">
               {m.label}
             </text>
           </g>
         ))}
-        <g transform={`translate(${bodyX.toFixed(1)} 0) scale(${facing} 1)`} data-body={figure.body}>
+        <g transform={`translate(${bodyX.toFixed(1)} ${dy}) scale(${facing} 1)`} data-body={figure.body}>
           {figure.body === 'vehicle' ? (
             <>
               <rect x={-16} y={46} width={32} height={13} rx={3} fill="var(--vec-a)" />
@@ -219,10 +235,19 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         </g>
         {arrowLen > 2 && (
           <g data-arrow="v">
-            <line x1={bodyX} x2={bodyX + facing * Math.max(arrowLen - 7, 0)} y1={24} y2={24} stroke="var(--vec-a)" strokeWidth="3" strokeLinecap="round" />
-            <polygon points={`${bodyX + facing * arrowLen},24 ${bodyX + facing * (arrowLen - 9)},19 ${bodyX + facing * (arrowLen - 9)},29`} fill="var(--vec-a)" />
-            <text x={bodyX + (facing * arrowLen) / 2} y={16} fontSize="13" fontStyle="italic" textAnchor="middle" fill="var(--vec-a)" fontFamily="KaTeX_Math, serif">
+            <line x1={bodyX} x2={bodyX + facing * Math.max(arrowLen - 7, 0)} y1={vY} y2={vY} stroke="var(--vec-a)" strokeWidth="3" strokeLinecap="round" />
+            <polygon points={`${bodyX + facing * arrowLen},${vY} ${bodyX + facing * (arrowLen - 9)},${vY - 5} ${bodyX + facing * (arrowLen - 9)},${vY + 5}`} fill="var(--vec-a)" />
+            <text x={bodyX + (facing * arrowLen) / 2} y={vY - 8} fontSize="13" fontStyle="italic" textAnchor="middle" fill="var(--vec-a)" fontFamily="KaTeX_Math, serif">
               v
+            </text>
+          </g>
+        )}
+        {aLen > 0 && (
+          <g data-arrow="a" data-direction={aDir === Math.sign(Math.abs(v) > 1e-9 ? v : figure.pieces[0].v0 || 1) ? 'mit' : 'gegen'}>
+            <line x1={bodyX} x2={bodyX + aDir * (aLen - 6)} y1={aY} y2={aY} stroke="var(--vec-b)" strokeWidth="2.5" strokeLinecap="round" />
+            <polygon points={`${bodyX + aDir * aLen},${aY} ${bodyX + aDir * (aLen - 8)},${aY - 4.5} ${bodyX + aDir * (aLen - 8)},${aY + 4.5}`} fill="var(--vec-b)" />
+            <text x={bodyX + aDir * (aLen + 4)} y={aY + 4} fontSize="13" fontStyle="italic" textAnchor={aDir > 0 ? 'start' : 'end'} fill="var(--vec-b)" fontFamily="KaTeX_Math, serif">
+              a
             </text>
           </g>
         )}
@@ -231,6 +256,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         <Formula tex={timeText} />
         <Formula tex={xText} />
         <Formula tex={vText} />
+        {hasA && <Formula tex={aText} />}
       </div>
       <div className="mx-auto w-full max-w-sm space-y-1">
         {panel(`x in ${figure.xUnit}`, xr, yx, 'motion-xt', (

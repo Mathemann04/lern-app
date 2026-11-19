@@ -2628,6 +2628,37 @@ Neue Entscheidungen unten anfügen.
     die richtige Antwort.
   - **Vorerst nur geführt** (im freien Modus geführt wie „Definitionsbereich und Wertemenge“): Eintippen von Mengen und Ordnungen kommt
     mit der Klausuraufgabe in 6b.
+- 19.11.2026: M10 Schritt 2a-2 (Bewegungen: Beschleunigen und Bremsen, Spur B). Entscheidungen:
+  - **Rechenweg je Stufe:** Grundlagen nur aus dem Stand mit zwei Angaben in SI (die Formel steht schon aufgelöst zur Wahl, wie in 2a-1).
+    Ab Vertiefung drei Angaben aus $v_0$, $v$, $a$, $t$, $s$; gewählt wird die Grundformel ohne die fünfte Größe (Frage der Mindmap
+    „Welche Größe kennst du nicht und brauchst du auch nicht?“). „Gegeben und gesucht“ kommt nur, wo „aus dem Stand“ oder „bis zum
+    Stillstand“ im Text steht, „Achse und Art“ nur beim Bremsen (beim Anfahren wäre das Vorzeichen nur Abschreiben).
+  - **Prüfen im Schritt „Einsetzen und prüfen“:** Der Schritt mit der Zahl muss der letzte sein (freier Modus). Darum stecken Vorzeichen
+    und Einheit in den falschen Antworten (Bremsen mit $a > 0$ gibt eine negative Zeit oder einen negativen Bremsweg) und in einem Satz
+    „Probe: …“ der Erklärung. Ein Grenzfall der allgemeinen Lösung als eigener Schritt kommt später, wenn er in einer Aufgabe zählt.
+  - **Verzögerung als Betrag:** Der Text nennt beim Bremsen die Verzögerung (positiv); eingesetzt wird $a = -|a|$ auf der Achse in
+    Bewegungsrichtung. Gefragt wird $a$ immer „auf einer Achse in Bewegungsrichtung“, damit das Vorzeichen eindeutig ist.
+  - **Klausurniveau:** zwei gesuchte Größen nacheinander (die zweite mit der ersten, Fehler der ersten weitergerechnet) und der Anhalteweg
+    (Reaktionsweg gleichförmig, dann Bremsweg). Die Zeit bis zu einem Ort mit quadratischer Gleichung kommt mit 2a-3, wo der Wurf von einer
+    Höhe dieselbe Rechnung braucht (pq-Formel, sinnvolle Lösung); so wird sie einmal gebaut und zweimal genutzt.
+  - **Faktorfragen als eigene Rechenart** (Vertiefung eine Änderung, Klausurniveau zwei): Die Antwort zur Abhängigkeit zeigt nur
+    $s_B \sim \frac{v_0^2}{|a|}$, die Formel steht in der Frage (sonst wäre die richtige Antwort immer die längste).
+  - **Zahlen:** Zeiten und Strecken in der Aufgabe mit zwei gültigen Ziffern, gerechnet wird mit diesen gerundeten Angaben; Bewegungen
+    unter anderthalb Sekunden fallen weg. Ein Fehler beim Umrechnen trifft alle Angaben dieser Einheit zugleich (beide Geschwindigkeiten
+    mal 3,6), sonst gäbe es zwei verschiedene falsche Zahlen mit demselben Fehler.
+  - **Bild:** derselbe „Bewegung abspielen“ wie in 2a-1, dazu ein zweiter Pfeil für $a$ (andere Farbe, kürzer, Name neben der Spitze) und
+    $a$ in der Anzeige. Beim Anhalteweg zwei Stücke (waagerechte Stufe, dann fallende Gerade); bei Faktorfragen die neue Situation, aus der
+    Antwort gerechnet, damit Bild und Antwort dieselbe Zahl zeigen.
+  - **Fund in 2a-1:** Bei $3{,}6\,\mathrm{km/h} = 1\,\mathrm{m/s}$ (Wanderer) ergab „mal statt geteilt“ dieselbe Zeit wie die Lösung; solche
+    Zahlen fallen jetzt weg. Aufgefallen, weil die Nummern sich mit dem neuen Baustein anders verteilen.
+  - **Nach der unabhängigen Prüfung** (über 1500 Aufgaben nachgerechnet, ohne Rechenfehler): Bei Faktorfragen mit nasser Straße steht
+    die Verzögerung nicht mehr als Zahl im Text, sondern ihr Anteil („nur $60\,\%$ so groß“); vorher widersprachen sich der gerundete
+    alte Wert und die beiden Verzögerungen um bis zu 4 %. Die Texte „Warum ist das falsch?“ nennen keine richtige Formel mehr und beim
+    Bremsen nicht das richtige Vorzeichen (sie verrieten sonst die Antwort des Schritts); eigene Erklärungen an den Antworten der Fragen
+    121, 123, 124 und 322, allgemeine Erklärungen der Denkfehler ohne die Lösung. Frage 323 heißt „Bremswege vergleichen“ (geordnet wird
+    nach dem Weg, nicht nach der Zeit). Falsche Zahlen beim Einsetzen kommen nur von falschen Formeln, die auch zur Wahl standen; der Test
+    rechnet jetzt jede falsche Zahl beim Einsetzen nach, auch die weitergerechneten Fehler im zweiten Teil. $v_0 = a\,t - v$ fällt weg (es
+    war kein Vertauschen), dafür $v_0 = v - \frac{a}{t}$ als „mal statt geteilt“.
 - 19.11.2026: M13 Schritt 6a-2 (Frage „Vorzeichen“ in „Funktion untersuchen“, Spur A). Entscheidungen:
   - **Zeichen „H“ für eine hebbare Lücke** im Vorzeichenschema neben N1, N2 und P1 bis P3 aus den Unterlagen: $f$ ist dort nicht
     definiert, also gehört die Stelle ins Schema. Es zählt die Hochzahl, die nach dem Kürzen im Zähler bleibt (meist kein VZW).

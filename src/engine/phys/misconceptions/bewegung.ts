@@ -22,4 +22,18 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-uhrzeit-einsetzen', name: T`Uhrzeit für $t$ eingesetzt`, wrongText: T`In $x(t) = x_0 + v\,t$ setzt man für $t$ die Uhrzeit ein.` },
   { id: 'phys-mis-ort-weg', name: 'Ort für den zurückgelegten Weg gehalten', wrongText: T`Der Ort $x$ gibt immer an, wie weit der Körper schon gefahren ist.` },
   { id: 'phys-mis-masse-noetig', name: 'Masse für Strecke, Zeit und Geschwindigkeit gebraucht', wrongText: 'Wie lange ein Körper für eine Strecke braucht, hängt bei gleicher Geschwindigkeit von seiner Masse ab.' },
+  // Beschleunigen und Bremsen (Schritt 2a-2)
+  { id: 'phys-mis-a-gross-schnell', name: 'Große Beschleunigung mit großer Geschwindigkeit verwechselt', wrongText: 'Ein Körper mit großer Beschleunigung ist auch schnell.' },
+  { id: 'phys-mis-v-null-a-null', name: T`Wo $v = 0$ ist, auch $a = 0$`, wrongText: 'Wenn die Geschwindigkeit $0$ ist, ist auch die Beschleunigung $0$.' },
+  { id: 'phys-mis-a-negativ-bremsen', name: 'Negative Beschleunigung heißt immer langsamer werden', wrongText: 'Eine negative Beschleunigung heißt immer, dass der Körper langsamer wird.' },
+  { id: 'phys-mis-a-in-bewegungsrichtung', name: 'Beschleunigung zeigt immer in Bewegungsrichtung', wrongText: 'Die Beschleunigung zeigt immer in die Richtung, in die sich der Körper bewegt.' },
+  { id: 'phys-mis-bremsweg-linear', name: 'Bei doppelter Geschwindigkeit doppelter Bremsweg', wrongText: 'Bei doppelter Geschwindigkeit ist der Bremsweg doppelt so lang.' },
+  { id: 'phys-mis-bremszeit-quadratisch', name: 'Bremszeit wächst mit dem Quadrat der Geschwindigkeit', wrongText: 'Bei doppelter Geschwindigkeit dauert das Bremsen viermal so lange.' },
+  { id: 'phys-mis-bremsweg-nur-v', name: 'Bremsweg nur nach der Geschwindigkeit beurteilt', wrongText: 'Wer schneller fährt, hat immer den längeren Bremsweg.' },
+  { id: 'phys-mis-weg-linear-zeit', name: 'Aus dem Stand: doppelte Zeit, doppelter Weg', wrongText: 'Aus dem Stand kommt ein Körper in der doppelten Zeit doppelt so weit.' },
+  { id: 'phys-mis-mittel-immer', name: T`$\bar v = \frac{v_0 + v}{2}$ bei jeder Bewegung`, wrongText: 'Die mittlere Geschwindigkeit ist immer der Mittelwert von Anfangs- und Endgeschwindigkeit.' },
+  { id: 'phys-mis-stand-a-null', name: T`„Aus dem Stand“ als $a = 0$ gelesen`, wrongText: '„Aus dem Stand“ heißt: Am Anfang ist die Beschleunigung $0$.' },
+  { id: 'phys-mis-anhalteweg-quadratisch', name: 'Ganzer Anhalteweg mit dem Quadrat der Geschwindigkeit', wrongText: 'Bei doppelter Geschwindigkeit wird auch der ganze Anhalteweg viermal so lang.' },
+  { id: 'phys-mis-reaktion-fest', name: 'Reaktionsweg unabhängig von der Geschwindigkeit', wrongText: 'Der Reaktionsweg ist immer gleich lang, egal wie schnell man fährt.' },
+  { id: 'phys-mis-kmh-pro-s', name: T`$\mathrm{km/h}$ pro Sekunde als $\mathrm{m/s^2}$ gelesen`, wrongText: T`$\mathrm{km/h}$ pro Sekunde ist dasselbe wie $\mathrm{m/s^2}$.` },
 ]

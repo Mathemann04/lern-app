@@ -66,4 +66,57 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Für Strecke, Zeit und Geschwindigkeit braucht man keine Masse: $t = \frac{s}{v}$ gilt für ein Blatt Papier wie für einen Güterzug. Die Masse spielt erst eine Rolle, wenn nach Kräften gefragt ist.`,
     short: 'Die Masse kommt erst bei Kräften ins Spiel.',
   },
+  // Beschleunigen und Bremsen (Schritt 2a-2)
+  'phys-mis-a-gross-schnell': {
+    detailed: T`Die Beschleunigung sagt, wie schnell sich die Geschwindigkeit ändert, nicht wie groß sie ist. Ein Auto, das an der Ampel anfährt, hat eine große Beschleunigung bei kleiner Geschwindigkeit; ein ICE auf freier Strecke ist sehr schnell, mit $a = 0$.`,
+    short: T`$a$ sagt, wie schnell sich $v$ ändert.`,
+  },
+  'phys-mis-v-null-a-null': {
+    detailed: T`$v$ sagt, wie schnell ein Körper gerade ist, $a$, wie schnell sich das ändert. Auch in einem Augenblick mit $v = 0$ kann sich die Geschwindigkeit gerade ändern.`,
+    short: T`$v = 0$ heißt nicht $a = 0$.`,
+  },
+  'phys-mis-a-negativ-bremsen': {
+    detailed: T`Das Vorzeichen von $a$ sagt nur die Richtung auf der Achse. Langsamer wird ein Körper, wenn $a$ und $v$ entgegengesetzte Vorzeichen haben; haben sie dasselbe Vorzeichen, wird er schneller, auch wenn beide negativ sind.`,
+    short: T`Bremsen: $a$ und $v$ mit verschiedenen Vorzeichen.`,
+  },
+  'phys-mis-a-in-bewegungsrichtung': {
+    detailed: 'Die Beschleunigung zeigt in die Richtung, in die sich die Geschwindigkeit ändert. Wohin sich der Körper gerade bewegt, entscheidet das nicht allein.',
+    short: 'Die Beschleunigung zeigt, wohin sich die Geschwindigkeit ändert.',
+  },
+  'phys-mis-bremsweg-linear': {
+    detailed: T`Wer schneller fährt, bremst länger und ist dabei im Mittel auch schneller: Beides verlängert den Bremsweg. Darum steht die Geschwindigkeit im Quadrat in $s_B = \frac{v_0^2}{2\,|a|}$.`,
+    short: T`$s_B = \frac{v_0^2}{2\,|a|}$: Die Geschwindigkeit steht im Quadrat.`,
+  },
+  'phys-mis-bremszeit-quadratisch': {
+    detailed: T`Bei gleicher Verzögerung nimmt die Geschwindigkeit in jeder Sekunde um gleich viel ab. Die Bremszeit ist darum $t_B = \frac{v_0}{|a|}$, ohne Quadrat. Ins Quadrat kommt die Geschwindigkeit erst beim Bremsweg.`,
+    short: T`$t_B = \frac{v_0}{|a|}$: kein Quadrat.`,
+  },
+  'phys-mis-bremsweg-nur-v': {
+    detailed: T`Der Bremsweg hängt von der Geschwindigkeit und von der Verzögerung ab: $s_B = \frac{v_0^2}{2\,|a|}$. Auf nasser Straße oder mit schwachen Bremsen kann ein langsameres Fahrzeug einen längeren Bremsweg haben als ein schnelleres. Vergleiche $\frac{v_0^2}{2\,|a|}$, nicht nur $v_0$.`,
+    short: 'Auch die Verzögerung zählt.',
+  },
+  'phys-mis-weg-linear-zeit': {
+    detailed: T`Beim Beschleunigen wird der Körper immer schneller: In der zweiten Hälfte der Zeit kommt er weiter als in der ersten. Die Strecke wächst darum stärker als die Zeit.`,
+    short: 'Die Strecke wächst stärker als die Zeit.',
+  },
+  'phys-mis-mittel-immer': {
+    detailed: T`Der Mittelwert aus Anfangs- und Endgeschwindigkeit ist nicht bei jeder Bewegung die mittlere Geschwindigkeit: Mit einer Pause oder einem ungleichmäßigen Anfahren kommt etwas anderes heraus. Allgemein gilt $\bar v = \frac{\Delta x}{\Delta t}$.`,
+    short: T`Allgemein gilt $\bar v = \frac{\Delta x}{\Delta t}$.`,
+  },
+  'phys-mis-stand-a-null': {
+    detailed: T`„Aus dem Stand“ sagt etwas über die Geschwindigkeit am Anfang: $v_0 = 0$. Die Beschleunigung ist dabei nicht $0$, sonst käme der Körper nie in Bewegung.`,
+    short: T`Aus dem Stand: $v_0 = 0$, nicht $a = 0$.`,
+  },
+  'phys-mis-anhalteweg-quadratisch': {
+    detailed: 'Der Anhalteweg besteht aus Reaktionsweg und Bremsweg. Nur der Bremsweg hängt vom Quadrat der Geschwindigkeit ab; in der Reaktionszeit fährt man gleichförmig, der Reaktionsweg wächst einfach mit der Geschwindigkeit.',
+    short: 'Reaktionsweg und Bremsweg wachsen verschieden.',
+  },
+  'phys-mis-reaktion-fest': {
+    detailed: T`Gleich bleibt die Reaktionszeit, nicht der Reaktionsweg. In dieser Zeit fährt man gleichförmig weiter: $s_R = v_0 \cdot t_R$. Wer schneller fährt, kommt in derselben Zeit weiter.`,
+    short: T`$s_R = v_0 \cdot t_R$ wächst mit $v_0$.`,
+  },
+  'phys-mis-kmh-pro-s': {
+    detailed: T`$\mathrm{km/h}$ und $\mathrm{m/s}$ sind verschiedene Einheiten: Erst die Geschwindigkeit in $\mathrm{m/s}$ umrechnen, dann durch die Zeit teilen. $1\,\frac{\mathrm{km/h}}{\mathrm{s}}$ sind nur $\frac{1}{3{,}6}\,\mathrm{m/s^2}$.`,
+    short: T`Erst $\mathrm{km/h}$ in $\mathrm{m/s}$ umrechnen.`,
+  },
 }

@@ -1,7 +1,8 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung); als Nächstes 2a-2.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung), **2a-2 fertig** (19.11.2026, beschleunigen und bremsen); als
+Nächstes 2a-3.
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -367,11 +368,25 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Pfeil für $v$, Anzeige von Zeit (oder Uhrzeit), Ort und Geschwindigkeit, $x$-$t$- und $v$-$t$-Diagramm wachsen beim Abspielen mit,
        Fläche unter $v(t)$, bei der mittleren Geschwindigkeit die Gerade vom Start zum Ende; „Auf Anfang“, „Zeit verschieben“. 13
        Wissensfragen, 18 Rechenfehler (dazu zwei aus „Einheiten und Messwerte“), 15 Denkfehler, drei Lernkarten.
-     - **2a-2:** Baustein „Beschleunigen und Bremsen“: die vier Grundformeln, „Gegeben und gesucht“ („aus dem Stand“, „steht“), Formel
-       wählen (die ohne die unbekannte Größe), allgemein umstellen, einsetzen, prüfen (Vorzeichen von $a$, Größenordnung), Faktorfragen
-       (doppelte Geschwindigkeit, vierfacher Bremsweg); Bild mit Pfeil für $a$ und schräger $v$-$t$-Geraden.
+     - **2a-2 (fertig, 19.11.2026):** Baustein „Beschleunigen und Bremsen“ (Id `beschleunigt`) mit zwei Rechenarten aus 19 Situationen
+       (Auto, Motorrad, Lkw, Bus, Straßenbahn, ICE, Güterzug, U-Bahn, Radfahrerin, E-Scooter, Sprinterin, Skifahrer im Auslauf, Flugzeug
+       beim Start und bei der Landung, Paket auf dem Förderband, Laufkatze, Rennwagen, Gepard, Inlineskaterin). „Beschleunigt“: Grundlagen aus
+       dem Stand ($v_0 = 0$), zwei Angaben in SI, gesucht eine der beiden anderen (zwölf Arten; Formel schon aufgelöst wählen, einsetzen);
+       Vertiefung drei Angaben aus $v_0$, $v$, $a$, $t$, $s$ mit $\mathrm{km/h}$ und bei Zügen $\mathrm{km}$, manchmal eine Masse als ablenkende
+       Angabe; Schritte „Gegeben und gesucht“ (nur bei „aus dem Stand“ oder „bis zum Stillstand“), „Achse und Art“ (nur beim Bremsen: Achse in
+       Bewegungsrichtung, $a < 0$, die Verzögerung ist der Betrag), „Formel wählen“ (die Grundformel ohne die Größe, die man weder kennt noch
+       braucht), „Allgemein umstellen“ (wo nötig), „Einsetzen und prüfen“ (Vorzeichen, Einheit; Geschwindigkeiten auch in $\mathrm{km/h}$);
+       Klausurniveau zwei gesuchte Größen nacheinander (die zweite mit der ersten, zwölf Wege) oder der Anhalteweg aus Reaktionsweg und
+       Bremsweg. „Bremsweg-Faktor“ (Vertiefung und Klausurniveau): Faktorfragen ohne neu einzusetzen (Bremsweg und Bremszeit bei anderer
+       Geschwindigkeit oder Verzögerung, aus dem Stand Strecke in anderer Zeit und Geschwindigkeit nach anderer Strecke; Klausurniveau zwei
+       Änderungen mit Schritt „Faktor“). Alles auch frei. Bild „Bewegung abspielen“ mit Pfeil für $a$ (beim Bremsen gegen die Bewegung), $a$
+       in der Anzeige, schräger $v$-$t$-Geraden und Parabel im $x$-$t$-Diagramm; beim Anhalteweg zwei Abschnitte. 10 Wissensfragen, 18
+       Rechenfehler (dazu sechs aus 2a-1 und „Einheiten und Messwerte“), 13 Denkfehler, drei Lernkarten. Die Zeit bis zu einem Ort mit
+       quadratischer Gleichung (zweite Lösung nach dem Stillstand) kommt mit 2a-3, zusammen mit dem Wurf von einer Höhe.
      - **2a-3:** Baustein „Freier Fall und senkrechter Wurf“: Achse nach oben, $a = -g$, Fallzeit und Aufprallgeschwindigkeit, Gipfel,
        Steig- und Flugzeit, auf Klausurniveau Wurf von einer Höhe mit quadratischer Gleichung und der sinnvollen Lösung; Bild senkrecht.
+       Dazu in „Beschleunigen und Bremsen“ auf Klausurniveau die Zeit bis zu einem Ort ($s = v_0\,t + \frac{1}{2}\,a\,t^2$ nach $t$, beim
+       Bremsen liegt die zweite Lösung nach dem Stillstand, beim Anfahren vor dem Start).
    - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
 3. **Kräfte**
    - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
@@ -619,6 +634,38 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-bew-verschiebung-statt-weg` | Verschiebung statt Weg fürs mittlere Tempo | $12\,\mathrm{km}$ hin und zurück: Tempo $0$ statt $16\,\mathrm{km/h}$ |
   | `phys-bew-restzeit` | Gesamtzeit statt Restzeit | $120\,\mathrm{km}$ im Mittel mit $100\,\mathrm{km/h}$, $50\,\mathrm{km}$ mit $80$: $v_2 = 58{,}3$ statt $121{,}7\,\mathrm{km/h}$ |
   | `phys-bew-ganze-strecke` | Ganze Strecke statt Reststrecke | dasselbe: $v_2 = 208{,}7\,\mathrm{km/h}$ |
+
+  Seit Schritt 2a-2 (Katalogbeispiele in `phys/beschleunigt.test.ts`; dort ergibt außerdem jede falsche Zahl beim Umrechnen, beim
+  Vorzeichen, beim Anhalteweg und bei den Faktorfragen genau den Wert ihres Fehlers, und jede Formel zum Auswählen wird mit dem
+  Formel-Leser der App eingelesen und nachgerechnet):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-bew-halb-vergessen` | Faktor $\frac{1}{2}$ bzw. $2$ vergessen | aus dem Stand $2{,}5\,\mathrm{m/s^2}$, $8\,\mathrm{s}$: $s = a\,t^2 = 160$ statt $80\,\mathrm{m}$ |
+  | `phys-bew-quadrat-vergessen` | Quadrat vergessen | dasselbe: $s = \frac{1}{2}\,a\,t = 10\,\mathrm{m}$ |
+  | `phys-bew-wurzel-vergessen` | Wurzel vergessen | $v = 2\,a\,s = 400$ statt $\sqrt{400}\,\mathrm{m/s} = 20\,\mathrm{m/s}$ |
+  | `phys-bew-formel-verwechselt` | Formeln für Geschwindigkeit und Weg verwechselt | $v = \frac{1}{2}\,a\,t^2 = 80$ statt $20\,\mathrm{m/s}$ |
+  | `phys-bew-formel-gleichfoermig` | Formel der gleichförmigen Bewegung beim Beschleunigen | aus dem Stand auf $20\,\mathrm{m/s}$ in $8\,\mathrm{s}$: $s = v \cdot t = 160$ statt $80\,\mathrm{m}$ |
+  | `phys-bew-formel-unbekannte` | Formel mit einer weiteren Unbekannten gewählt | $v_0$, $v$, $s$ gegeben, $t$ gesucht: $v = v_0 + a\,t$ |
+  | `phys-bew-ohne-v0` | Anfangsgeschwindigkeit vergessen | von $20$ auf $30\,\mathrm{m/s}$ auf $125\,\mathrm{m}$: $a = \frac{v^2}{2\,s} = 3{,}6$ statt $2{,}0\,\mathrm{m/s^2}$ |
+  | `phys-bew-wurzel-einzeln` | Wurzel aus einer Summe gliedweise gezogen | $v = v_0 + \sqrt{2\,a\,s} = 42{,}4$ statt $30\,\mathrm{m/s}$ |
+  | `phys-bew-differenz-quadrat` | Quadrat der Differenz statt Differenz der Quadrate | $a = \frac{(v - v_0)^2}{2\,s} = 0{,}4$ statt $2{,}0\,\mathrm{m/s^2}$ |
+  | `phys-bew-umstellen-vorzeichen` | Beim Umstellen das Rechenzeichen nicht umgedreht | $v_0 = v + a\,t = 40$ statt $20\,\mathrm{m/s}$ |
+  | `phys-bew-start-ende-vertauscht` | Anfangs- und Endgeschwindigkeit vertauscht | $a = \frac{v_0^2 - v^2}{2\,s} = -2{,}0$ statt $2{,}0\,\mathrm{m/s^2}$ |
+  | `phys-bew-bremsen-positiv` | Beim Bremsen mit $a > 0$ gerechnet | von $72\,\mathrm{km/h}$ mit $6{,}5\,\mathrm{m/s^2}$: $s = -30{,}8$ statt $30{,}8\,\mathrm{m}$ |
+  | `phys-bew-gleichmaessig-a-null` | „Gleichmäßig“ als $a = 0$ gelesen | gleichmäßig bremsen: $a = 0$ |
+  | `phys-bew-stand-a-null` | „Aus dem Stand“ oder „bis zum Stillstand“ als $a = 0$ gelesen | aus dem Stand: $a = 0$ |
+  | `phys-bew-reaktion-vergessen` | Reaktionsweg vergessen | $90\,\mathrm{km/h}$, $1{,}0\,\mathrm{s}$, $6{,}5\,\mathrm{m/s^2}$: $48{,}1$ statt $73{,}1\,\mathrm{m}$ |
+  | `phys-bew-faktor-linear` | Mit dem Faktor statt mit seinem Quadrat bzw. seiner Wurzel gerechnet | $14\,\mathrm{m}$ bei $50\,\mathrm{km/h}$, bei $100\,\mathrm{km/h}$: $28$ statt $56\,\mathrm{m}$ |
+  | `phys-bew-faktor-quadrat` | Quadriert, wo die Größe nur einfach vorkommt | Bremszeit $2{,}0\,\mathrm{s}$, doppelte Geschwindigkeit: $8{,}0$ statt $4{,}0\,\mathrm{s}$ |
+  | `phys-bew-faktor-kehrwert` | Faktor falsch herum angewendet | $14\,\mathrm{m}$, doppelte Verzögerung: $28$ statt $7\,\mathrm{m}$ |
+
+  Dazu aus 2a-1 `phys-bew-kehrwert`, `phys-bew-mal-statt-geteilt`, `phys-bew-nicht-umgerechnet`, `phys-bew-kmh-mal`, `phys-bew-vorzeichen`
+  ($v_0 < 0$ beim Bremsen) und aus „Einheiten und Messwerte“ `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$ beim Bremsweg eines
+  Zugs). Denkfehler der Wissensfragen seit 2a-2: große Beschleunigung als große Geschwindigkeit; wo $v = 0$, auch $a = 0$; negative
+  Beschleunigung heißt immer langsamer; Beschleunigung zeigt immer in Bewegungsrichtung; doppelte Geschwindigkeit, doppelter Bremsweg;
+  Bremszeit wächst mit dem Quadrat; Bremsweg nur nach der Geschwindigkeit; aus dem Stand doppelte Zeit, doppelter Weg;
+  $\bar v = \frac{v_0 + v}{2}$ bei jeder Bewegung; „aus dem Stand“ als $a = 0$; ganzer Anhalteweg mit dem Quadrat; Reaktionsweg unabhängig
+  von der Geschwindigkeit; $\mathrm{km/h}$ pro Sekunde als $\mathrm{m/s^2}$.
 
   Dazu aus „Einheiten und Messwerte“ `phys-zeit-dezimal` ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$, Pausen, Uhrzeiten) und
   `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$). Denkfehler der Wissensfragen seit 2a-1: gleichförmig mit gleichmäßig

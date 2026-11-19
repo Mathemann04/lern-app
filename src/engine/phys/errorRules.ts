@@ -1449,6 +1449,187 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'In der Restzeit nur noch der Rest der Strecke.',
     },
   },
+  // ---------------------------------------------------------------- Beschleunigen und Bremsen (Schritt 2a-2)
+  {
+    id: 'phys-bew-halb-vergessen',
+    course: BEWEGUNG,
+    name: T`Faktor $\frac{1}{2}$ bzw. $2$ vergessen`,
+    wrongFormula: T`s = a\,t^2 \text{ statt } s = \frac{1}{2}\,a\,t^2`,
+    why: {
+      detailed: T`Aus dem Stand wächst die Geschwindigkeit gleichmäßig von $0$ an; im Mittel ist der Körper nur halb so schnell wie am Ende. Die Fläche unter der schrägen $v$-$t$-Geraden ist ein Dreieck, kein Rechteck. Darum steckt in den Formeln der beschleunigten Bewegung ein Faktor $\frac{1}{2}$ oder $2$; prüfe, wo er hingehört.`,
+      short: T`Die Fläche unter der $v$-$t$-Geraden ist ein Dreieck.`,
+    },
+  },
+  {
+    id: 'phys-bew-quadrat-vergessen',
+    course: BEWEGUNG,
+    name: 'Quadrat vergessen',
+    wrongFormula: T`s = \frac{1}{2}\,a\,t \text{ statt } s = \frac{1}{2}\,a\,t^2`,
+    why: {
+      detailed: T`Mit der Zeit wächst auch die Geschwindigkeit, darum steht beim Beschleunigen eine Größe im Quadrat. Ohne das Quadrat stimmt die Einheit nicht: $\mathrm{m/s^2} \cdot \mathrm{s}$ ist eine Geschwindigkeit und keine Länge, $\frac{\mathrm{m/s}}{\mathrm{m}}$ keine Beschleunigung.`,
+      short: 'Einheit prüfen: Das Quadrat fehlt.',
+    },
+  },
+  {
+    id: 'phys-bew-wurzel-vergessen',
+    course: BEWEGUNG,
+    name: 'Wurzel vergessen',
+    wrongFormula: T`v = 2\,a\,s \text{ statt } v = \sqrt{2\,a\,s}`,
+    why: {
+      detailed: T`Aus der Gleichung kommt erst das Quadrat der gesuchten Größe heraus. Die Einheit zeigt es: $\mathrm{m/s^2} \cdot \mathrm{m} = \mathrm{m^2/s^2}$ ist keine Geschwindigkeit, $\frac{\mathrm{m}}{\mathrm{m/s^2}} = \mathrm{s^2}$ keine Zeit.`,
+      short: 'Am Ende fehlt die Wurzel: Einheit prüfen.',
+    },
+  },
+  {
+    id: 'phys-bew-formel-verwechselt',
+    course: BEWEGUNG,
+    name: 'Formeln für Geschwindigkeit und Weg verwechselt',
+    wrongFormula: T`v = \frac{1}{2}\,a\,t^2`,
+    why: {
+      detailed: T`Eine der Formeln liefert die Geschwindigkeit, die andere den Weg. Die Einheit hilft beim Unterscheiden: $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$ ist eine Geschwindigkeit, $\mathrm{m/s^2} \cdot \mathrm{s^2} = \mathrm{m}$ eine Länge.`,
+      short: 'Einheit prüfen: Geschwindigkeit oder Länge?',
+    },
+  },
+  {
+    id: 'phys-bew-formel-gleichfoermig',
+    course: BEWEGUNG,
+    name: 'Formel der gleichförmigen Bewegung beim Beschleunigen',
+    wrongFormula: T`\text{aus dem Stand: } s = v \cdot t`,
+    why: {
+      detailed: T`$s = v \cdot t$ gilt nur, wenn die Geschwindigkeit die ganze Zeit gleich bleibt. Beim Beschleunigen und Bremsen ändert sie sich; dann zählt die mittlere Geschwindigkeit während dieser Zeit, nicht die am Anfang oder am Ende.`,
+      short: 'Mit Beschleunigung zählt die mittlere Geschwindigkeit.',
+    },
+  },
+  {
+    id: 'phys-bew-formel-unbekannte',
+    course: BEWEGUNG,
+    name: 'Formel mit einer weiteren Unbekannten gewählt',
+    wrongFormula: T`v_0, v, s \text{ gegeben, } t \text{ gesucht: } v = v_0 + a\,t`,
+    why: {
+      detailed: 'In dieser Formel steht noch eine Größe, die weder gegeben noch gesucht ist. Mit einer Gleichung lässt sich nur eine Unbekannte bestimmen. Frage dich: Welche Größe kenne ich nicht und brauche ich auch nicht? Jede der vier Grundformeln kommt ohne genau eine der fünf Größen aus; nimm die, in der diese fehlt.',
+      short: 'Nimm die Formel ohne die Größe, die du nicht kennst und nicht brauchst.',
+    },
+  },
+  {
+    id: 'phys-bew-ohne-v0',
+    course: BEWEGUNG,
+    name: 'Anfangsgeschwindigkeit vergessen',
+    wrongFormula: T`v^2 = 2\,a\,s \text{ bei } v_0 \neq 0`,
+    why: {
+      detailed: T`Ohne $v_0$ gelten die Formeln nur aus dem Stand, wenn $v_0 = 0$ ist. Ist der Körper am Anfang schon unterwegs, gehört seine Anfangsgeschwindigkeit in die Formel.`,
+      short: T`Nur aus dem Stand fällt $v_0$ weg.`,
+    },
+  },
+  {
+    id: 'phys-bew-wurzel-einzeln',
+    course: BEWEGUNG,
+    name: 'Wurzel aus einer Summe gliedweise gezogen',
+    wrongFormula: T`\sqrt{v_0^2 + 2\,a\,s} = v_0 + \sqrt{2\,a\,s}`,
+    why: {
+      detailed: T`Die Wurzel einer Summe ist nicht die Summe der Wurzeln: $\sqrt{9 + 16} = 5$, aber $\sqrt{9} + \sqrt{16} = 7$. Rechne erst alles unter der Wurzel zu einer Zahl zusammen und ziehe dann die Wurzel.`,
+      short: 'Erst die Summe unter der Wurzel ausrechnen, dann die Wurzel ziehen.',
+    },
+  },
+  {
+    id: 'phys-bew-differenz-quadrat',
+    course: BEWEGUNG,
+    name: 'Quadrat der Differenz statt Differenz der Quadrate',
+    wrongFormula: T`v^2 - v_0^2 = (v - v_0)^2`,
+    why: {
+      detailed: T`$v^2 - v_0^2$ ist nicht $(v - v_0)^2$: Ausmultipliziert ist $(v - v_0)^2 = v^2 - 2\,v\,v_0 + v_0^2$. Quadriere jede Geschwindigkeit für sich und ziehe dann ab.`,
+      short: 'Erst quadrieren, dann abziehen.',
+    },
+  },
+  {
+    id: 'phys-bew-umstellen-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Beim Umstellen das Rechenzeichen nicht umgedreht',
+    wrongFormula: T`v = v_0 + a\,t\colon\ v_0 = v + a\,t`,
+    why: {
+      detailed: T`Bringt man einen Summanden auf die andere Seite, zieht man ihn auf beiden Seiten ab (oder zählt ihn dazu): Sein Rechenzeichen dreht sich um. Probe: Setze die umgestellte Formel in die Grundformel ein; es muss auf beiden Seiten dasselbe stehen.`,
+      short: 'Auf die andere Seite: Rechenzeichen umdrehen.',
+    },
+  },
+  {
+    id: 'phys-bew-start-ende-vertauscht',
+    course: BEWEGUNG,
+    name: 'Anfangs- und Endgeschwindigkeit vertauscht',
+    wrongFormula: T`a = \frac{v_0 - v}{t}`,
+    why: {
+      detailed: T`$v_0$ ist die Geschwindigkeit am Anfang, $v$ die am Ende. Lies im Text, ob eine Angabe den Anfang oder das Ende beschreibt. Eine Änderung ist immer Ende minus Anfang; andersherum dreht sich das Vorzeichen um, und Anfahren sähe aus wie Bremsen.`,
+      short: 'Anfang und Ende nicht verwechseln.',
+    },
+  },
+  {
+    id: 'phys-bew-bremsen-positiv',
+    course: BEWEGUNG,
+    name: T`Beim Bremsen mit $a > 0$ gerechnet`,
+    wrongFormula: T`\text{Bremsen in Achsrichtung: } a = +6{,}5\,\mathrm{\tfrac{m}{s^2}}`,
+    why: {
+      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen käme beim Bremsen eine negative Zeit oder ein negativer Bremsweg heraus.`,
+      short: 'Wohin zeigt die Änderung der Geschwindigkeit?',
+    },
+  },
+  {
+    id: 'phys-bew-gleichmaessig-a-null',
+    course: BEWEGUNG,
+    name: T`„Gleichmäßig“ als $a = 0$ gelesen`,
+    wrongFormula: T`\text{mit konstantem } a \text{ bremsen: } a = 0`,
+    why: {
+      detailed: T`„Gleichmäßig bremsen“ heißt: Die Geschwindigkeit nimmt in jeder Sekunde um gleich viel ab, $a$ bleibt gleich, ist aber nicht $0$. Mit $a = 0$ wäre die Bewegung gleichförmig, und es würde gar nicht gebremst.`,
+      short: T`Gleichmäßig: $a$ konstant, nicht $0$.`,
+    },
+  },
+  {
+    id: 'phys-bew-stand-a-null',
+    course: BEWEGUNG,
+    name: T`„Aus dem Stand“ oder „bis zum Stillstand“ als $a = 0$ gelesen`,
+    wrongFormula: T`\text{aus dem Stand: } a = 0`,
+    why: {
+      detailed: T`„Aus dem Stand“ und „bis zum Stillstand“ sagen etwas über eine Geschwindigkeit, am Anfang oder am Ende. Die Beschleunigung ist dabei nicht $0$: Sonst käme der Körper nie in Bewegung bzw. würde nie langsamer.`,
+      short: 'Stand und Stillstand betreffen eine Geschwindigkeit.',
+    },
+  },
+  {
+    id: 'phys-bew-reaktion-vergessen',
+    course: BEWEGUNG,
+    name: 'Reaktionsweg vergessen',
+    wrongFormula: T`s_A = s_B`,
+    why: {
+      detailed: T`Während der Reaktionszeit wird noch nicht gebremst: Der Körper fährt gleichförmig mit $v_0$ weiter. Der Anhalteweg besteht aus zwei Abschnitten, Reaktionsweg und Bremsweg.`,
+      short: 'Anhalteweg: Reaktionsweg plus Bremsweg.',
+    },
+  },
+  {
+    id: 'phys-bew-faktor-linear',
+    course: BEWEGUNG,
+    name: 'Mit dem Faktor statt mit seinem Quadrat bzw. seiner Wurzel gerechnet',
+    wrongFormula: T`2 \cdot v_0\colon\ 2 \cdot s_B`,
+    why: {
+      detailed: 'Ein Faktor wirkt mit der Hochzahl, mit der die Größe in der Formel steht: Steht sie im Quadrat, zählt das Quadrat des Faktors; steht sie unter einer Wurzel, die Wurzel. Schreibe die Formel der gesuchten Größe auf und lies die Hochzahl ab.',
+      short: 'Hochzahl in der Formel ablesen.',
+    },
+  },
+  {
+    id: 'phys-bew-faktor-quadrat',
+    course: BEWEGUNG,
+    name: 'Quadriert, wo die Größe nur einfach vorkommt',
+    wrongFormula: T`2 \cdot v_0\colon\ 4 \cdot t_B`,
+    why: {
+      detailed: 'Steht eine Größe in der Formel nur einfach (Hochzahl 1), wirkt ihr Faktor auch nur einfach. Quadriert wird nur, wo die Formel ein Quadrat hat. Schreibe die Formel der gesuchten Größe auf und lies die Hochzahl ab.',
+      short: 'Nur quadrieren, wo die Formel ein Quadrat hat.',
+    },
+  },
+  {
+    id: 'phys-bew-faktor-kehrwert',
+    course: BEWEGUNG,
+    name: 'Faktor falsch herum angewendet',
+    wrongFormula: T`2 \cdot |a|\colon\ 2 \cdot s_B`,
+    why: {
+      detailed: 'Steht eine Größe im Nenner, wirkt ihr Faktor umgekehrt: Wird sie größer, wird das Ergebnis kleiner. Steht sie im Zähler, wirkt er in dieselbe Richtung. Prüfe, wo die Größe in der Formel steht.',
+      short: 'Im Nenner wirkt ein Faktor umgekehrt.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))
