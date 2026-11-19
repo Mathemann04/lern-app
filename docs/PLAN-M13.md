@@ -1468,7 +1468,10 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests** (`curve/curveTasks.test.ts`): je Stufe und Fragen 200 Aufgaben; die Stellen mit Art und Ordnung und das Vorzeichen in
   jedem Stück werden an der angezeigten Funktion mit Kommazahlen nachgerechnet, jede falsche Liste und jedes falsche Schema weicht
   davon ab; die Faktoren in Zeilen ergeben malgenommen die Zeile von $f$; Leitterm und Kontrolle links haben das Vorzeichen von
-  $f(\pm 1000)$. Katalogbeispiele lassen sich setzen. Browser-Test in `e2e/curve.spec.ts`.
+  $f(\pm 1000)$; jede Zeile der Faktoren passt zu ihrem Faktor, Zähler durch Nenner ist $f$ mal eine positive Zahl; der Gang nach
+  links und die Zeile VZW/kein VZW unter „Bisher“ stimmen an jeder Stelle. Katalogbeispiele, „Bisher“ und Ergebnis lassen sich
+  setzen. Browser-Test in `e2e/curve.spec.ts`. Die unabhängige Prüfung rechnete 7 102 Aufgaben mit eigener Polynomrechnung nach
+  (Mathematik und Regeln ohne Befund); ergänzt wurden die Tests für Faktoren-Tabelle, Gang nach links und VZW-Zeile.
 
 ## Bekannte Risiken
 
