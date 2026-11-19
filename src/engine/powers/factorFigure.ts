@@ -73,6 +73,7 @@ const MAX_PANELS = 3
 
 const WORDS = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
 const countWord = (n: number) => (n < WORDS.length ? WORDS[n] : `${n}`)
+const listOf = (items: readonly string[]) => (items.length === 1 ? items[0] : `${items.slice(0, -1).join(', ')} und ${items[items.length - 1]}`)
 
 function boxLatexOf(b: PBase): string {
   if (b.kind === 'letter') return b.name
@@ -220,6 +221,9 @@ function mistakeOf(panels: readonly FactorPanel[], atoms: readonly Atom[], bases
     const wrongLatex = `${written} = ${signedPow(name, wrong)}`
     const where = right > 0 ? 'oben' : 'unten'
     const n = Math.abs(wrong)
+    // die falsche Rechnung übersieht das Minus jeder negativen Hochzahl der Basis, also alle nennen
+    const movedLatex = [...new Set(moved.map((g) => g.latex))]
+    const movedText = moved.length === 1 ? `von $${moved[0].latex}$` : `aller Potenzen mit negativer Hochzahl (${listOf(movedLatex.map((l) => `$${l}$`))})`
     return {
       key: p.key,
       boxLatex: p.boxLatex,
@@ -227,7 +231,7 @@ function mistakeOf(panels: readonly FactorPanel[], atoms: readonly Atom[], bases
       right,
       wrong,
       wrongLatex,
-      text: `Typischer Fehler: das Minus übersehen, $${wrongLatex}$. Dann blieben die Kästchen von $${moved[0].latex}$ auf der Seite, auf der die Potenz steht, und am Ende ${n === 1 ? 'bliebe' : 'blieben'} ${where} ${n} statt ${Math.abs(right)} Kästchen $${name}$. Eine negative Hochzahl heißt aber: Die Faktoren gehören auf die andere Seite des Bruchstrichs.`,
+      text: `Typischer Fehler: das Minus übersehen, $${wrongLatex}$. Dann blieben die Kästchen ${movedText} auf der Seite, auf der ${moved.length === 1 ? 'die Potenz steht' : 'sie stehen'}, und am Ende ${n === 1 ? 'bliebe' : 'blieben'} ${where} ${n} statt ${Math.abs(right)} Kästchen $${name}$. Eine negative Hochzahl heißt aber: Die Faktoren gehören auf die andere Seite des Bruchstrichs.`,
     }
   }
   return undefined
@@ -259,20 +263,24 @@ export function factorFigure(solution: PowerSolution): FactorFigure | null {
   const bases = new Map(atoms.map((a) => [a.key, a.base]))
   const candidates: FactorPanel[] = []
   const dropped: string[] = []
+  let overflow = false
   for (const key of keys) {
     const own = atoms.filter((a) => a.key === key)
     // nur Basen, bei denen etwas geschieht: mehrere Potenzen oder eine negative Hochzahl
     if (own.length < 2 && !own.some((a) => a.e < 0)) continue
     const panel = panelOf(key, own)
     if (panel.topCount + panel.bottomCount === 0) continue
-    if (fits(panel, own[0].base) && candidates.length < MAX_PANELS) candidates.push(panel)
-    else dropped.push(`$${panel.nameLatex}$`)
+    if (!fits(panel, own[0].base)) dropped.push(`$${panel.nameLatex}$`)
+    else if (candidates.length < MAX_PANELS) candidates.push(panel)
+    else overflow = true
   }
   if (candidates.length === 0) return null
   const mistake = mistakeOf(candidates, atoms, bases)
-  const droppedText =
-    dropped.length === 0
-      ? undefined
-      : `Die Potenzen von ${dropped.length === 1 ? dropped[0] : `${dropped.slice(0, -1).join(', ')} und ${dropped[dropped.length - 1]}`} haben zu viele Faktoren für das Bild.`
+  const droppedText = [
+    dropped.length === 0 ? '' : `Die Potenzen von ${listOf(dropped)} haben zu viele Faktoren für das Bild.`,
+    overflow ? `Das Bild zeigt höchstens ${countWord(MAX_PANELS)} Basen.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   return { panels: candidates, caption: captionOf(candidates), ...(droppedText ? { dropped: droppedText } : {}), ...(mistake ? { mistake } : {}) }
 }

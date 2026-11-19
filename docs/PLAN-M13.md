@@ -1162,6 +1162,11 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Zahlen und der Hochzahl, alle Formeln setzbar; falsche Gleichung des Fehlers an zwei Stellen falsch, ihre linke Seite gleich Basis hoch
   der richtigen Zahl, alle drei Fehler kommen vor; Beispiele der Lernkarten. Browser-Tests in `e2e/powers.spec.ts` (geführt kürzen und
   Fehler zeigen, frei nach „Richtig!“, Lernkarte mit „Bewegung reduzieren“).
+- **Nach der unabhängigen Prüfung** (eigene Nachrechnung am Term, je 20 000 Aufgaben der Stufen 1, 2, 3 und 5, dazu Stufe 4 auf Abstürze):
+  Tafeln, Kästchen, Paare, Hochzahlen, Sätze, Wert und Ergebnis stimmten überall. Behoben: Bei mehreren negativen Hochzahlen nannte der
+  Text zu „das Minus übersehen“ nur die erste, die falsche Zahl übersieht aber jedes Minus (etwa ein Drittel dieser Fehler, z. B.
+  $\frac{10^{6} \cdot 10^{-4}}{10^{-1}}$); jetzt „die Kästchen aller Potenzen mit negativer Hochzahl ($10^{-1}$ und $10^{-4}$)“, Test dazu. Gibt es
+  mehr als drei passende Basen (kam nie vor), sagt der Satz „Das Bild zeigt höchstens drei Basen.“ statt „zu viele Faktoren“.
 
 ## Bekannte Risiken
 

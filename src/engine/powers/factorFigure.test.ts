@@ -165,6 +165,28 @@ describe('Bild „Faktoren zählen“', () => {
     }
   })
 
+  // Fund der unabhängigen Prüfung: Bei mehreren negativen Hochzahlen nannte der Text nur die erste, die falsche Zahl übersieht aber
+  // jedes Minus (Stufe 1, Nummer 20: 10^6 · 10^-4 / 10^-1, falsch 6 + 4 − 1 = 9)
+  it('„Minus übersehen“ nennt jede Potenz mit negativer Hochzahl, die falsche Zahl übersieht jedes Minus', () => {
+    const minus = withFigure.filter((t) => t.fig.mistake?.rule === 'pot-minus-uebersehen')
+    expect(minus.some((t) => fig2moved(t.fig).length >= 2)).toBe(true)
+    for (const { task, fig } of minus) {
+      const m = fig.mistake!
+      const panel = fig.panels.find((p) => p.key === m.key)!
+      const moved = fig2moved(fig)
+      for (const g of moved) expect(m.text, task.latex).toContain(`$${g.latex}$`)
+      if (moved.length >= 2) expect(m.text, task.latex).toContain('aller Potenzen mit negativer Hochzahl')
+      // jedes Minus übersehen: die Kästchen jeder Gruppe zählen auf der Seite, auf der die Potenz steht
+      const sideOf = (g: { moved: boolean }, upper: boolean) => (g.moved ? !upper : upper)
+      const written = [...panel.top.map((g) => [g, sideOf(g, true)] as const), ...panel.bottom.map((g) => [g, sideOf(g, false)] as const)]
+      expect(written.reduce((s, [g, up]) => s + (up ? g.count : -g.count), 0), task.latex).toBe(m.wrong)
+    }
+    function fig2moved(f: FactorFigure) {
+      const p = f.panels.find((q) => q.key === f.mistake!.key)!
+      return [...p.top, ...p.bottom].filter((g) => g.moved)
+    }
+  })
+
   it('Lernkarten: „Potenzen mit gleicher Basis“ zeigt „Hochzahlen malgenommen“, „Negative Hochzahl“ Kästchen auf der anderen Seite', () => {
     const figuresOf = (id: string) =>
       POWER_CARD_LIST.find((c) => c.id === id)!.examples.map((e) => {
