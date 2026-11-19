@@ -290,6 +290,8 @@ describe('Messabweichungen: zwei Gauß-Kurven', () => {
         const broad = a.sigma > b.sigma ? 'A' : 'B'
         expect(Math.max(a.sigma, b.sigma) / Math.min(a.sigma, b.sigma)).toBeGreaterThanOrEqual(1.9)
         expect(correctOf(calc, 'streuung').content).toBe(`Messreihe ${broad}`)
+        // σ als Formel (einmal stand dort „sigma“ als Text, weil der Backslash in einer normalen Zeichenkette verschwand)
+        expect(calc.task.steps[0].explanation.detailed).toContain('$\\sigma$')
         // gleiche Fläche: Höhe des Maximums umgekehrt wie σ
         expect((1 / a.sigma) * a.sigma).toBeCloseTo((1 / b.sigma) * b.sigma, 10)
         if (level === 1) {

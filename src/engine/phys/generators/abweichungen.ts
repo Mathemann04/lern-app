@@ -1114,7 +1114,7 @@ function compareTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?:
     ),
     hint: 'Beide Kurven beschreiben gleich viele Messwerte, die Fläche darunter ist gleich. Woran erkennst du dann die Streuung?',
     explanation: {
-      detailed: `Die Fläche unter beiden Kurven ist gleich groß, denn beide Reihen haben gleich viele Messwerte. Streuen die Werte stärker, verteilt sich die Fläche über einen breiteren Bereich, und die Kurve wird flacher. Kurve ${p.broad} ist breiter und flacher: ${reihe(p.broad)} streut stärker, ihr $\sigma$ ist größer.`,
+      detailed: T`Die Fläche unter beiden Kurven ist gleich groß, denn beide Reihen haben gleich viele Messwerte. Streuen die Werte stärker, verteilt sich die Fläche über einen breiteren Bereich, und die Kurve wird flacher. Kurve ${p.broad} ist breiter und flacher: ${reihe(p.broad)} streut stärker, ihr $\sigma$ ist größer.`,
       short: `${reihe(p.broad)}: breiter und flacher.`,
     },
     cards: [ABWEICHUNGEN_CARDS.gauss],
