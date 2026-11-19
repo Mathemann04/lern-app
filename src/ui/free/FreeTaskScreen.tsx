@@ -15,8 +15,10 @@ import { TangentGraph } from '../draw/TangentGraph.tsx'
 import type { TangentInput } from '../../engine/analysis/tangent.ts'
 import type { MirrorInput } from '../../engine/analysis/mirror.ts'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
+import { ExponentLadder } from '../draw/ExponentLadder.tsx'
 import { FactorCount } from '../draw/FactorCount.tsx'
 import type { FactorFigure } from '../../engine/powers/factorFigure.ts'
+import type { LadderFigure } from '../../engine/logs/ladder.ts'
 import type { GraphFigure } from '../../engine/analysis/graph.ts'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
@@ -255,6 +257,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             tangent={plan.resultTangent}
             mirror={plan.resultMirror}
             factors={plan.resultFactors}
+            ladder={plan.resultLadder}
             graph={plan.resultGraph}
             detail={detail}
             mode={mode}
@@ -342,6 +345,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultStatics={plan.resultStatics}
           resultMirror={plan.resultMirror}
           resultFactors={plan.resultFactors}
+          resultLadder={plan.resultLadder}
           resultGraph={plan.resultGraph}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
@@ -365,13 +369,15 @@ type FeedbackProps = {
   mirror?: MirrorInput
   // Bild „Faktoren zählen“ (Potenzgesetze ohne n, M13 Schritt 5c-2c), wenn die Antwort stimmt
   factors?: FactorFigure
+  // Bild „Hochzahlen-Leiter“ (Logarithmengesetze Stufe 1, M13 Schritt 5c-3c), wenn die Antwort stimmt
+  ladder?: LadderFigure
   // Graph mit den abgelesenen Maßen (Graph ablesen, M13 Schritt 5b-1), wenn die Antwort stimmt
   graph?: GraphFigure
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, graph, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -393,6 +399,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {mirror && <MirrorGraph input={mirror} />}
           {factors && <FactorCount figure={factors} />}
+          {ladder && <ExponentLadder figure={ladder} />}
           {graph && <FunctionGraph graph={graph} />}
         </>
       )}
@@ -480,6 +487,7 @@ function SolutionPath({
   resultStatics,
   resultMirror,
   resultFactors,
+  resultLadder,
   resultGraph,
   mode,
   onNext,
@@ -493,6 +501,7 @@ function SolutionPath({
   resultStatics?: StaticsFigureData
   resultMirror?: MirrorInput
   resultFactors?: FactorFigure
+  resultLadder?: LadderFigure
   resultGraph?: GraphFigure
   mode: ExplanationMode
   onNext: () => void
@@ -535,6 +544,7 @@ function SolutionPath({
           {resultStatics && <StaticsFigure figure={resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {resultMirror && <MirrorGraph input={resultMirror} />}
           {resultFactors && <FactorCount figure={resultFactors} />}
+          {resultLadder && <ExponentLadder figure={resultLadder} />}
           {resultGraph && <FunctionGraph graph={resultGraph} />}
         </div>
       ) : (

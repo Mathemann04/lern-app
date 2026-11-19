@@ -383,7 +383,7 @@ Pull Request.
        - **5c-3c:** Bild „Hochzahlen-Leiter“: Zahlengerade mit den Potenzen der Basis in gleichen Abständen ($\frac{1}{100}$, $\frac{1}{10}$,
          $1$, $10$, $100$ …), der Logarithmus einer Zahl ist ihre Stelle; „Malnehmen“ setzt zwei Pfeile aneinander (aus mal wird plus),
          eine Hochzahl streckt den Pfeil; „Typischen Fehler zeigen“: $\lg(u + v)$ landet nicht bei $\lg u + \lg v$. Beim Ergebnis der
-         Aufgaben der Stufe 1 und auf den Lernkarten.
+         Aufgaben der Stufe 1 und auf den Lernkarten. **Fertig** (19.11.2026), Einzelheiten unten unter „Bild Hochzahlen-Leiter: so gebaut“.
 6. **Tätigkeit „Funktion untersuchen“, gebrochen-rational**
    - **6a:** Lücken, Pole, Nullstellen mit Ordnung, Vorzeichenschema, Graph entsteht mit.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
@@ -1349,6 +1349,47 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   keine Erklärung die richtige Antwort ihres Schritts enthält); „wird der Logarithmus kleiner“ heißt jetzt „dem Betrag nach kleiner“ (für
   Zahlen unter 1 ist er negativ); falsche Antworten, die mit den gegebenen Werten gerechnet sind, erkennt der freie Modus jetzt auch.
   Tests im Block „Basiswechsel und Abschätzen: Funde der unabhängigen Prüfung“.
+
+## Bild Hochzahlen-Leiter: so gebaut (Schritt 5c-3c)
+
+- **Grundlage** (`logs/ladder.ts`, Oberfläche `ui/draw/ExponentLadder.tsx`, Ablauf `ui/draw/ladderTimeline.ts`): je Basis eine Zahlengerade,
+  an jeder ganzen Stelle $k$ die Potenz $b^{k}$ ($\frac{1}{100}$, $\frac{1}{10}$, $1$, $10$, $100$; bei $e$: $\frac{1}{e}$, $1$, $e$, $e^{2}$; ab
+  $10\,000$ als Potenz), darunter die Stelle selbst, senkrecht die Sprossen der Leiter. Über der Zahlengerade je Logarithmus der Aufgabe eine
+  Zeile mit einem Pfeil von der Stelle $0$ (der Zahl $1$) bis zu seiner Zahl, an der Spitze die Zahl. Höchstens 10 Abschnitte je Leiter, mindestens
+  zwei; kurze Leitern werden breiter gezogen, am Handy wird alles zusammen kleiner gesetzt.
+- **Logarithmen einzeln ausrechnen** (`werte`): je Basis eine Leiter, Knopf „Abzählen“: Jeder Pfeil wächst Schritt für Schritt (0,33 s je
+  Abschnitt) bis zu seiner Zahl, ein Pfeil nach dem anderen. Unter der Leiter je Logarithmus „$\sqrt[4]{32} = 2^{\frac{5}{4}}$ steht an der Stelle
+  $\frac{5}{4}$: $\log_{2}\sqrt[4]{32} = \frac{5}{4}$.“ Die Zahl vor dem Logarithmus bleibt Rechnung (der Pfeil zeigt den Logarithmus ohne sie).
+- **Zusammenfassen und Potenz mit Logarithmen in der Hochzahl** (`zahlsumme`, `umkehrzahl`): eine Leiter, am Anfang jeder Pfeil von $1$ zur Zahl
+  im Logarithmus. Knopf „Aneinandersetzen“: Zuerst streckt die Zahl davor den Pfeil, ein Minus dreht ihn um (0,8 s, der Name wird zum Glied der
+  Aufgabe, an der Spitze steht die Potenz, z. B. $2\log_{3} 15$ bis $225$, $-\log_{6} 14$ bis $\frac{1}{14}$), dann rückt jeder Pfeil an das Ende
+  des vorigen (an der Spitze das Produkt bis hier), zum Schluss wächst violett der Pfeil „zusammen“. Eine Zahl ohne Logarithmus ist gleich ihr
+  Pfeil ($2$ bis $36 = 6^{2}$). Danach „Ein Minus dreht ihn um: …“, „Aneinandergesetzt enden die Pfeile bei $3 \cdot \frac{1}{14} \cdot 28 \cdot 36 = 216$,
+  an der Stelle $3$:“ und die ganze Rechnung in einer eigenen Zeile; bei der Potenz „Die Potenz ist die Zahl an dieser Stelle“.
+- **Typischer Fehler** (Knopf „Typischen Fehler zeigen“, unter der Leiter: falsche Gleichung rot, „richtig“ grau und „falsch“ rot auf derselben
+  Leiter, Satz mit den Zahlen): wie geplant zuerst „Summe der Logarithmen als Logarithmus der Summe“ (`log-zus-summe`, $\lg 20 + \lg 65$ endet bei
+  $1300$, $20 + 65 = 85$ steht woanders) bzw. bei der Potenz „Summe in der Hochzahl als Summe von Potenzen“ (`log-auf-summe`). Das braucht zwei Glieder
+  mit Plus (beim Zusammenfassen ohne Zahl davor), also etwa jede dritte dieser Aufgaben; sonst das übersehene Minus (`log-zus-minus`,
+  `log-auf-minus`: der abgezogene Pfeil zeigt nach rechts). Beim Einzeln-Ausrechnen ein falscher Wert aus dem Rechenweg als roter Pfeil („An der Stelle
+  $2$ steht $10^{2} = 100$, nicht $0{,}01$.“; Reihenfolge Minus vergessen, Kehrwert, Wurzel vertauscht, Hochzahl unter der Wurzel, Faktor zu wenig, …).
+  Richtiges und falsches Ende liegen mindestens einen Viertel-Abschnitt auseinander.
+- **Wie oft** (je 3000 Nummern der Stufe 1): Bild bei fast allen Aufgaben „einzeln ausrechnen“, 94 % beim Zusammenfassen, 90 % bei der Potenz (sonst
+  wäre die Leiter länger als 10 Abschnitte); typischer Fehler bei allen bzw. 92 % und 83 % davon.
+- **Wo:** beim Ergebnis (`task.resultLadder`), im freien Modus nach „Richtig!“ und am Ende des Lösungswegs, auf den Lernkarten unter dem Rechenweg
+  (Beispiele der Stufe 1; „Potenz und Logarithmus heben sich auf“ zeigt jetzt die Nummer 2, damit der geplante Fehler zu sehen ist). Bei „Bewegung
+  reduzieren“ springt das Bild ans Ende.
+- **Tests** `logs/ladder.test.ts` (1200 Aufgaben der Stufe 1): Anteil mit Bild, nie in Stufe 2 bis 5; Potenzen an den ganzen Stellen eingelesen
+  und nachgerechnet; jede Zahl an einer Pfeilspitze eingelesen und mit Math.log an ihrer Stelle verglichen; Längen unabhängig aus den Gliedern der
+  Aufgabe, Ende der Kette gleich dem Ergebnis; Werte gleich denen im Rechenweg; alle Formeln setzbar; falsche Gleichung wirklich falsch, ihre
+  Seiten sind das richtige und das falsche Ende; jede Art Fehler kommt vor; Lernkarten. `ui/draw/ladderTimeline.test.ts`: Anfang, Ende, jeder
+  Zwischenstand auf der Leiter, Zahl an einer Spitze nur dort, wo sie steht. Browser-Tests in `e2e/logs.spec.ts` (geführt aneinandersetzen und
+  Fehler zeigen, frei nach „Richtig!“, Lernkarte mit „Bewegung reduzieren“).
+- **Nach der unabhängigen Prüfung** (10 000 Nummern der Stufe 1 mit eigener Rechnung und eigenem Einlesen des LaTeX: jede Pfeilspitze, jede
+  Zahl an den ganzen Stellen, jede Gleichung in den Sätzen, jeder typische Fehler und jeder Zwischenstand des Ablaufs; ohne Rechenfehler). Behoben:
+  „Ein Minus dreht ihn um“ stand nach dem Satz zum Strecken und meinte dann den falschen Pfeil oder stand allein ohne Bezug; jetzt „Ein Minus
+  davor dreht den Pfeil um“ bzw. bei $-2\log_{3} 5$ „Die Zahl davor streckt den Pfeil, das Minus dreht ihn um“. Der Satz am Anfang galt nicht für
+  Zahlen ohne Logarithmus; jetzt mit „Eine Zahl ohne Logarithmus ist der Pfeil bis zu dieser Potenz der Basis: $-2 = \lg\frac{1}{100}$.“ Neuer
+  Test: Jede Gleichung in den Sätzen ist auf allen Seiten gleich, jede genannte Stelle passt zu ihrer Zahl.
 
 ## Bekannte Risiken
 

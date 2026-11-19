@@ -69,7 +69,7 @@ export const LOG_CARD_LIST: readonly Card[] = [
     memo: 'Potenz und Logarithmus zur selben Basis heben sich auf. Steht in der Hochzahl eine Summe, teilst du die Potenz zuerst in ein Produkt auf; ein Faktor vor dem Logarithmus wird dabei zur Hochzahl.',
     note: 'Genauso gilt $\\log_{b} b^{u} = u$, zum Beispiel $\\ln e^{x} = x$. Eine Zahl in der Hochzahl bleibt als Potenz stehen ($e^{2}$) oder wird ausgerechnet ($10^{2} = 100$).',
     when: 'Wenn in der Hochzahl einer Potenz ein Logarithmus zur selben Basis steht, etwa $e^{\\ldots \\ln \\ldots}$ oder $10^{\\ldots \\lg \\ldots}$.',
-    examples: [{ logs: { level: 3, family: 'umkehr', seed: 4 } }, { logs: { level: 1, family: 'umkehrzahl', seed: 3 } }, { logs: { level: 4, family: 'umkehrtief', seed: 3 } }],
+    examples: [{ logs: { level: 3, family: 'umkehr', seed: 4 } }, { logs: { level: 1, family: 'umkehrzahl', seed: 2 } }, { logs: { level: 4, family: 'umkehrtief', seed: 3 } }],
     errors: ['log-auf-summe', 'log-auf-minus', 'log-umk-faktor', 'log-umk-wurzel', 'log-umk-produkt', 'log-umk-potenz'],
   },
   {

@@ -11,6 +11,7 @@ import type { SetLinesFigure } from '../analysis/signChart.ts'
 import type { MirrorInput } from '../analysis/mirror.ts'
 import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
+import type { LadderFigure } from '../logs/ladder.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -211,6 +212,9 @@ export type GuidedTaskBase = {
   // Bild „Faktoren zählen“ zum Ergebnis (M13 Schritt 5c-2c, Potenzgesetze ohne n): je Basis die Faktoren als Kästchen über und
   // unter dem Bruchstrich, „Kürzen“ streicht Paare weg (engine/powers/factorFigure.ts)
   readonly resultFactors?: FactorFigure
+  // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
+  // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
+  readonly resultLadder?: LadderFigure
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
   readonly resultStatics?: StaticsFigure
