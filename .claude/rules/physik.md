@@ -87,6 +87,18 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   `phys/stellen.test.ts` (Gegenrechnung mit Kommazahlen und eigenen Formeln je Situation, keine falsche Antwort
   gleichwertig, Katalogbeispiele, Bild passt). Hinweis für Skripte: in Python nie `\frac` in normalen Zeichenketten
   (wird zum Steuerzeichen), immer `r"""…"""`.
+- Baustein „Messreihen“ (1b-2a, Id `messreihen`): `phys/series.ts` (Messreihe `Series` = exakte Werte mit Nachkommastellen,
+  `seriesOf(ints, d)`; `meanOf`, `squareSumOf`, `absSumOf`, `valueSquareSumOf`, `sqrtOf` auf 24 Ziffern, `sigmaOf` mit n − 1;
+  `fixedOf` feste Nachkommastellen gerundet oder `cut`, `roundedUncertainty` eine Stelle, nur wenn Runden = Aufrunden, erste Ziffer
+  3 bis 9, Stelle ≤ 0; `resultLatex` „(x ± u)\,Einheit“; Bild-Daten `seriesFigure` mit `reveal` 'mean'/'band'/null, `words` und
+  `solvedWords`, Lernkarte `seriesAllShown`). Bild `ui/phys/SeriesChart.tsx` über `GuidedStep.series` (`data-mean`, `data-band`,
+  `data-deviations`), auf Lernkarten der letzte Schritt mit Bild. Generator `generators/messreihen.ts`: `SITUATIONS` (29, `#` = Zahl
+  als Wort, `spread` normale Streuung mit σ etwa 3 bis 9 Einheiten der letzten Stelle, `wide` Stoppuhr von Hand, `fine` feines
+  Gerät), `drawInts` (Mittelwert genau mit `exact` 'zero'/'d'/'d1'); Rechenarten `mittelwert` (frei), `standardabweichung` (frei;
+  Stufe 1 aus der Summe, 2 mit Mittelwert, 3 aus den Messwerten), `messergebnis` (Stufe 1 und 2, Fälle `ResultCase` gleich, grob,
+  fein, null; `CASE_OF_RULE` für gezieltes Üben), `auswertung` (Stufe 3, k = 1, 2, 3 nach 68/95/99,7 %, fein nur mit k = 1).
+  Falsche Antworten `meanWrongs`, `squareWrongs`, `sigmaWrongs`, `resultWrongs` (Reihenfolge = Vorrang), `roundResult`. Fragen ab
+  1121, 1221, 1321, Karten `phys-mittelwert`, `phys-standardabweichung`, `phys-messergebnis`. Tests `phys/messreihen.test.ts`.
 - Tests: `phys/pruefen.test.ts` (jede Formel mit Zahlen nachgerechnet, Einheit unabhängig über Einheitenwechsel: alle
   Größen mit 2^Hochzahl malnehmen, falsche Einheiten nie gleich, Katalogbeispiele), `phys/temperatur.test.ts` (Gegenrechnung
   mit Kommazahlen, Bild passt, Katalogbeispiele, Zahlen der Wissensfragen), `phys/einheiten.test.ts` (Gegenrechnung mit eigener Tabelle der Faktoren, Ketten kürzen sich, Katalogbeispiele,
