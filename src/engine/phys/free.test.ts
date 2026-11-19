@@ -80,15 +80,14 @@ describe('Freier Modus der Physik: Antwort zum Eintippen', () => {
           expect(w.why?.detailed, `${where}: ${w.rule}`).toBe(physErrorRule(w.rule).why.detailed)
         }
         // die falschen Antworten der Auswahl: eingetippt ein typischer Fehler; richtig nur, was auf drei gültige Ziffern gerundet
-        // gleich ist (273 statt 273,15) oder bei eng beieinander liegenden Messwerten innerhalb der Toleranz (die Mitte zwischen
-        // kleinstem und größtem Wert statt des Mittelwerts, Schritt 1b-2a)
+        // gleich ist (273 statt 273,15)
         for (const c of step.choices.filter((x) => !x.correct)) {
           const q = quantityOf(c.content)
           if (!q) continue
           const id = units.length > 0 ? (units.find((u) => u.latex === q.unit)?.id ?? null) : null
           if (units.length > 0 && id === null) continue
           const verdict = judgeQuantity(q.value, id, answer)
-          if (verdict.kind === 'correct') expect(['phys-temp-273', 'phys-mittel-min-max'], `${where}: ${c.content}`).toContain(c.errorRuleId)
+          if (verdict.kind === 'correct') expect(c.errorRuleId, `${where}: ${c.content}`).toBe('phys-temp-273')
           else expect(verdict.kind, `${where}: ${c.content}`).toBe('error')
         }
         // Einheiten anderer Größen: ausdrücklich genannt, mit beiden Namen

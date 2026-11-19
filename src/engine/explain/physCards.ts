@@ -299,7 +299,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     memo: T`Die Unsicherheit bekommt eine signifikante Stelle, der Mittelwert wird auf dieselbe Stelle gerundet. Endet der Mittelwert früher, füllst du mit Nullen auf. Klammer und Einheit gelten für beide Zahlen.`,
     note: T`Im Bereich $\bar x \pm \sigma$ liegen etwa 68 % der Messwerte, in $\bar x \pm 2\sigma$ etwa 95 %, in $\bar x \pm 3\sigma$ etwa 99,7 %. Manche Praktika runden die Unsicherheit immer auf und geben ihr bei einer 1 oder 2 vorn zwei Stellen; die Aufgaben hier sind so gewählt, dass beide Regeln dasselbe ergeben.`,
     when: 'Bei jedem Messergebnis aus einer Messreihe.',
-    examples: [{ phys: { course: COURSE, kind: 'messergebnis', level: 1, seed: 35, sub: 'reaktion' } }, { phys: { course: COURSE, kind: 'auswertung', level: 3, seed: 36, sub: 'sprint' } }],
+    examples: [{ phys: { course: COURSE, kind: 'messergebnis', level: 1, seed: 35, sub: 'reaktion' } }, { phys: { course: COURSE, kind: 'auswertung', level: 3, seed: 36, sub: 'pendel' } }],
     errors: [
       'phys-unsicherheit-alle-ziffern',
       'phys-unsicherheit-wert-zu-genau',

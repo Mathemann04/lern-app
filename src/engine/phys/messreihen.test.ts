@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GENERATED_MIN } from '../quiz/numbers.ts'
 import { parseDecimal, ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
+import { judgeNumber } from '../quantity/judge.ts'
 import { physErrorRule } from './errorRules.ts'
 import { PHYS_CALCS } from './engine.ts'
 import { SITUATIONS, meanWrongs, resultWrongs, roundResult, sigmaWrongs, squareWrongs } from './generators/messreihen.ts'
@@ -10,8 +11,9 @@ import { absSumOf, meanOf, seriesOf, sigmaOf, squareSumOf, valueSquareSumOf } fr
 
 // M10 Schritt 1b-2a: Baustein „Messreihen“ (Mittelwert, Standardabweichung, Ergebnis mit Unsicherheit, ganze Auswertung).
 // Gegenrechnung mit Kommazahlen (unabhängig von series.ts), Rundung des Ergebnisses nach beiden Regeln (runden und
-// aufrunden), Katalogbeispiele der Fehler, Bild „Messreihe“ passt zur Aufgabe, Aufbau je Stufe. Allgemeines (Schritte,
-// Texte, Karten, Abwechslung, freier Modus) prüfen einheiten.test.ts und free.test.ts.
+// aufrunden), Katalogbeispiele der Fehler, Bild „Messreihe“ passt zur Aufgabe, Aufbau je Stufe, Toleranz beim Eintippen des
+// Mittelwerts. Allgemeines (Schritte, Texte, Karten, Abwechslung, Auswahl, freier Modus) prüfen einheiten.test.ts und
+// free.test.ts.
 
 const COURSE = 'phys-einheiten'
 const LEVELS: readonly Level[] = [1, 2, 3]
@@ -161,6 +163,29 @@ describe('Messreihen: Gegenrechnung mit Kommazahlen', () => {
             } else if (step.id !== 'unsicherheit') expect(answerNumber(c.content), `${calc.form} ${step.id} ${c.content}`).not.toBe(answerNumber(right))
           }
         }
+  })
+})
+
+describe('Messreihen: frei eintippen', () => {
+  it('Mittelwert: richtig nur der Mittelwert selbst, ein einzelner Messwert nie; auf die Stellen der Messwerte gerundet „fast“', () => {
+    let checked = 0
+    for (const level of [1, 2] as const)
+      for (const calc of calcsOf(level, 'mittelwert')) {
+        const answer = calc.task.steps[0].numeric!
+        const s = SITUATIONS.find((x) => x.id === calc.substance)!
+        const { numbers } = valuesOf(calc)
+        const m = ratToNumber(answer.value)
+        expect(judgeNumber(answer.value, answer).kind).toBe('correct')
+        for (const x of numbers) if (Math.abs(x - m) > 0.2 * 10 ** -s.decimals + 1e-12) expect(judgeNumber(parseDecimal(x.toFixed(s.decimals).replace('.', ','))!, answer).kind, `${calc.form} ${x}`).not.toBe('correct')
+        // gerundet: richtig oder „fast“, außer der gerundete Wert ist genau ein typischer Fehler (etwa die Mitte zwischen kleinstem
+        // und größtem Wert)
+        const rounded = parseDecimal(m.toFixed(s.decimals).replace('.', ','))!
+        const verdict = judgeNumber(rounded, answer)
+        if (verdict.kind === 'error') expect(answer.wrongs.some((w) => Math.abs(ratToNumber(w.value) - ratToNumber(rounded)) <= answer.tolerance!.absolute + 1e-12), calc.form).toBe(true)
+        else expect(['correct', 'close'], calc.form).toContain(verdict.kind)
+        checked++
+      }
+    expect(checked).toBeGreaterThan(60)
   })
 })
 

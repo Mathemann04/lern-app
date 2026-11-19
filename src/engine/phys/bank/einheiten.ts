@@ -1073,7 +1073,7 @@ const MITTEL_LAGE = single({
   ],
   hint: 'Was passiert, wenn du die Summe durch die Zahl der Messwerte teilst?',
   explanation: {
-    detailed: 'Der Mittelwert ist die Summe aller Messwerte geteilt durch ihre Anzahl. Er kann darum nie größer sein als der größte und nie kleiner als der kleinste Messwert. Meist trifft er keinen Messwert genau, und die Mitte zwischen dem kleinsten und dem größten Wert ist er nur, wenn die Werte gleichmäßig verteilt liegen.',
+    detailed: 'Der Mittelwert ist die Summe aller Messwerte geteilt durch ihre Anzahl. Er kann darum nie größer sein als der größte und nie kleiner als der kleinste Messwert. Meist trifft er keinen Messwert genau, und meist liegt er auch nicht genau in der Mitte zwischen dem kleinsten und dem größten Wert, denn in ihn gehen alle Messwerte ein.',
     short: 'Zwischen dem kleinsten und dem größten Messwert.',
   },
   cards: ['phys-mittelwert'],

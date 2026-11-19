@@ -2397,9 +2397,11 @@ Neue Entscheidungen unten anfügen.
     genau aufgeht; so stehen Mittelwert und Abweichungen ohne Rundung da. Vertiefung bei der Standardabweichung: Mittelwert mit den
     Stellen der Messwerte (glatte Abweichungen).
   - **Frei** gibt es Mittelwert und Standardabweichung; das Ergebnis mit Unsicherheit nur geführt, weil die Toleranz beim Eintippen das
-    Runden nicht prüft (wie bei den signifikanten Stellen). „Mitte zwischen kleinstem und größtem Wert“ liegt bei eng beieinander
-    liegenden Werten oft innerhalb der Toleranz von 1 %: Geführt bleibt sie eine falsche Antwort, eingetippt zählt sie dann als richtig
-    (wie 273 statt 273,15 K; `free.test.ts` kennt beide Ausnahmen).
+    Runden nicht prüft (wie bei den signifikanten Stellen). Beim Mittelwert gilt nicht 1 %, sondern höchstens ein Fünftel der letzten
+    Stelle der Messwerte (unabhängige Prüfung: Oft streut die ganze Messreihe um weniger als 1 %, dann zählte schon ein einzelner
+    Messwert als richtig). Auf die Stellen der Messwerte gerundet heißt es „Fast: Prüfe deine Rundung“. Die Mitte zwischen kleinstem
+    und größtem Wert steht nur unter den Antworten, wenn sie weiter als diese Toleranz vom Mittelwert entfernt ist.
+  - **Stoppuhr von Hand bei 100 m:** nur mit großer Streuung (σ einige Zehntel Sekunden); wenige Hundertstel wären unrealistisch.
   - **Gezielt üben** sucht je Stufe jetzt 300 statt 80 Nummern: Mit mehr Rechenarten fand es seltene Fehler anderer Bausteine sonst
     nicht mehr sicher (gebaut wird nur, wo die Rechenart den Fehler kennt, darum kaum langsamer).
   - **Temperatur:** zwei Änderungen in Kelvin dazu (Autoreifen, Gasflasche). Mit dem neuen Baustein verschoben sich die Nummern, und eine

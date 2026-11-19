@@ -94,7 +94,8 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   `solvedWords`, Lernkarte `seriesAllShown`). Bild `ui/phys/SeriesChart.tsx` über `GuidedStep.series` (`data-mean`, `data-band`,
   `data-deviations`), auf Lernkarten der letzte Schritt mit Bild. Generator `generators/messreihen.ts`: `SITUATIONS` (29, `#` = Zahl
   als Wort, `spread` normale Streuung mit σ etwa 3 bis 9 Einheiten der letzten Stelle, `wide` Stoppuhr von Hand, `fine` feines
-  Gerät), `drawInts` (Mittelwert genau mit `exact` 'zero'/'d'/'d1'); Rechenarten `mittelwert` (frei), `standardabweichung` (frei;
+  Gerät), `drawInts` (Mittelwert genau mit `exact` 'zero'/'d'/'d1'); Rechenarten `mittelwert` (frei mit eigener Toleranz: ein
+  Fünftel der letzten Stelle der Messwerte), `standardabweichung` (frei;
   Stufe 1 aus der Summe, 2 mit Mittelwert, 3 aus den Messwerten), `messergebnis` (Stufe 1 und 2, Fälle `ResultCase` gleich, grob,
   fein, null; `CASE_OF_RULE` für gezieltes Üben), `auswertung` (Stufe 3, k = 1, 2, 3 nach 68/95/99,7 %, fein nur mit k = 1).
   Falsche Antworten `meanWrongs`, `squareWrongs`, `sigmaWrongs`, `resultWrongs` (Reihenfolge = Vorrang), `roundResult`. Fragen ab

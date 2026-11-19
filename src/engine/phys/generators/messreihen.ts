@@ -1,6 +1,6 @@
 import type { GuidedStep } from '../../guided/types.ts'
 import { formatLatex } from '../../quantity/numberDe.ts'
-import { type Rational, rat, ratAdd, ratDiv, ratMul, ratSub, ratToNumber } from '../../rational.ts'
+import { type Rational, rat, ratAbs, ratAdd, ratCmp, ratDiv, ratMul, ratSub, ratToNumber } from '../../rational.ts'
 import type { Rng } from '../../random/rng.ts'
 import type { Level, TaskRef } from '../../tasks/taskNumber.ts'
 import { tolerantWrongs } from '../../quiz/calc.ts'
@@ -75,7 +75,7 @@ export const SITUATIONS: readonly Situation[] = [
   { id: 'fallzeit', text: 'Eine Kugel fällt #mal aus derselben Höhe; die Fallzeit wird jedes Mal von Hand gestoppt.', sym: 't', plain: 't', unit: S, unitPlain: 's', decimals: 2, center: [40, 65], spread: [5, 14] },
   { id: 'pendel', text: 'Die Schwingungsdauer eines Fadenpendels wird #mal gestoppt.', sym: 'T', plain: 'T', unit: S, unitPlain: 's', decimals: 2, center: [120, 220], spread: [5, 14] },
   { id: 'reaktion', text: 'Bei einem Reaktionstest wird die Reaktionszeit einer Person #mal gemessen.', sym: 't', plain: 't', unit: S, unitPlain: 's', decimals: 2, center: [20, 32], spread: [5, 12] },
-  { id: 'sprint', text: 'Eine Läuferin läuft #mal die 100 Meter; ihre Zeiten werden von Hand gestoppt.', sym: 't', plain: 't', unit: S, unitPlain: 's', decimals: 2, center: [1240, 1480], spread: [5, 14], wide: [55, 120] },
+  { id: 'sprint', text: 'Eine Läuferin läuft #mal die 100 Meter; ihre Zeiten werden von Hand gestoppt.', sym: 't', plain: 't', unit: S, unitPlain: 's', decimals: 2, center: [1240, 1480], wide: [55, 120] },
   { id: 'modellauto', text: 'Ein Modellauto fährt #mal eine Runde auf seiner Bahn; die Rundenzeit wird gestoppt.', sym: 't', plain: 't', unit: S, unitPlain: 's', decimals: 1, center: [80, 160], spread: [5, 14] },
   { id: 'stab', text: 'Die Länge eines Metallstabs wird #mal mit dem Messschieber gemessen.', sym: 'l', plain: 'l', unit: MM, unitPlain: 'mm', decimals: 2, center: [12000, 15000], spread: [5, 14], fine: true },
   { id: 'draht', text: 'Der Durchmesser eines Drahts wird an # Stellen mit der Bügelmessschraube gemessen.', sym: 'd', plain: 'd', unit: MM, unitPlain: 'mm', decimals: 3, center: [480, 820], spread: [5, 14], fine: true },
@@ -199,7 +199,12 @@ function meanStep(s: Situation, series: Series, rng: Rng, focus: string | undefi
     const exact = ratMul(r, pow10(D)).d === 1n
     return withUnit(fixedTex(r, exact ? D : series.decimals + 1), s.unit)
   }
-  const wrongs = meanWrongs(series)
+  // frei: richtig höchstens ein Fünftel der letzten Stelle der Messwerte daneben (1 % wäre viel zu grob: Oft streut die ganze
+  // Messreihe um weniger); auf die Stellen der Messwerte gerundet heißt es dann „Fast: Prüfe deine Rundung“
+  const tolerance = { share: 0, absolute: 0.2 * 10 ** -series.decimals }
+  // die Mitte zwischen kleinstem und größtem Wert nur, wenn sie deutlich daneben liegt
+  const close = ratMul(rat(2), pow10(-series.decimals - 1))
+  const wrongs = meanWrongs(series).filter((w) => ratCmp(ratAbs(ratSub(w.value, mean)), close) > 0)
   const wrong: WrongValue[] = wrongs.map((w) => ({ rule: w.rule, key: tex(w.value), content: `$${tex(w.value)}$`, value: w.value }))
   const right = tex(mean)
   const choices = physChoices(rng, { key: right, content: `$${right}$` }, wrong, focus)
@@ -219,7 +224,7 @@ function meanStep(s: Situation, series: Series, rng: Rng, focus: string | undefi
     established: T`${bar(s.sym)} = ${right}`,
     cards: [MESSREIHEN_CARDS.mittelwert],
     series: seriesFigure(series, s.plain, s.unitPlain, { mean: true, reveal: 'mean' }, D),
-    ...(free ? { numeric: physNumeric(mean, wrongs, s.unit) } : {}),
+    ...(free ? { numeric: physNumeric(mean, wrongs, s.unit, { tolerance }) } : {}),
   }
 }
 
