@@ -2,7 +2,7 @@ import { polyAt, polyMul } from '../analysis/signChart.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
-import { type Rational, rat, ratDiv, ratEq } from '../rational.ts'
+import { type Rational, rat, ratDiv, ratEq, ratNeg } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
@@ -463,15 +463,21 @@ function domainStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
   })
 }
 
-// Bruch aus zwei Seiten, Zahlen gekürzt (ohne Faktoren zu kürzen); Vorzeichen vor den Bruch
-function sidesLatex(num: Side, den: Side): string {
+// Wie ein Bruch aus zwei Seiten dasteht (ohne Faktoren zu kürzen): Zahlen gekürzt, Zähler und Nenner mit positiver Zahl, das
+// Vorzeichen vor dem Bruch; ohne Nenner steckt es in der Zahl vor den Klammern („-(x + 4)“, nie „-x + 4“)
+type Shown = { readonly sign: number; readonly num: Side; readonly den: Side; readonly hasDen: boolean }
+function shown(num: Side, den: Side): Shown {
   const g = gcd(Math.abs(num.c), Math.abs(den.c))
   const sign = Math.sign(num.c) * Math.sign(den.c)
-  const d = canonical({ ...den, c: Math.abs(den.c) / g })
-  // ohne Nenner: das Minus in die Zahl vor den Klammern („-(x + 4)“, nie „-x + 4“)
-  if (d.c === 1 && d.pieces.length === 0) return writingLatex(canonical({ ...num, c: (sign * Math.abs(num.c)) / g }))
-  const latex = fracLatex(canonical({ ...num, c: Math.abs(num.c) / g }), d)
-  return sign > 0 ? latex : `-${latex}`
+  const d: Side = { ...den, c: Math.abs(den.c) / g }
+  const hasDen = d.c !== 1 || d.lins.length > 0 || d.quad !== undefined
+  return { sign, num: { ...num, c: ((hasDen ? 1 : sign) * Math.abs(num.c)) / g }, den: d, hasDen }
+}
+function sidesLatex(num: Side, den: Side): string {
+  const s = shown(num, den)
+  if (!s.hasDen) return writingLatex(canonical(s.num))
+  const latex = fracLatex(canonical(s.num), canonical(s.den))
+  return s.sign > 0 ? latex : `-${latex}`
 }
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
 const fnLatexOf = (f: RationalFn) => sidesLatex(f.num, f.den)
@@ -574,8 +580,10 @@ function valueStep(rng: Rng, spec: Spec, an: Analysis, g: Gap, k: number): Guide
   const v = reducedValue(spec.fn, g.at)
   if (!v) return null
   const red = an.reduced
-  const zv = polyAt(sidePoly(red.num), rat(g.at))
-  const nv = polyAt(sidePoly(red.den), rat(g.at))
+  // eingesetzt in Zähler und Nenner, wie die gekürzte Form dasteht (Befund der unabhängigen Prüfung)
+  const s = shown(red.num, red.den)
+  const zv = polyAt(sidePoly(s.num), rat(g.at))
+  const nv = polyAt(sidePoly(s.den), rat(g.at))
   const wrongs: Wrong[] = []
   const add = (w: Rational | null, rule: string, text?: string) => {
     if (text) wrongs.push({ content: text, rule })
@@ -584,9 +592,10 @@ function valueStep(rng: Rng, spec: Spec, an: Analysis, g: Gap, k: number): Guide
   add(rat(1), 'unt-value-one')
   add(rat(0), 'unt-value-zero')
   add(null, 'unt-value-none', 'Der Grenzwert existiert nicht.')
-  if (!ratEq(nv, rat(1))) add(zv, 'unt-value-numerator')
+  // nur in den Zähler eingesetzt (mit dem Minus davor); ohne Nenner gibt es diesen Fehler nicht
+  if (s.hasDen) add(s.sign < 0 ? ratNeg(zv) : zv, 'unt-value-numerator')
   const red1 = fnLatexOf(red)
-  const quotient = ratEq(nv, rat(1)) ? ratLatex(zv) : `\\frac{${ratLatex(zv)}}{${ratLatex(nv)}}`
+  const quotient = s.hasDen ? `${s.sign < 0 ? '-' : ''}\\frac{${ratLatex(zv)}}{${ratLatex(nv)}}` : ratLatex(zv)
   const valueLatex = ratLatex(v)
   return choiceStep(rng, {
     id: `wert-${k + 1}`,

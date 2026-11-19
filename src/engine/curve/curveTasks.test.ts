@@ -48,6 +48,23 @@ function orderAt(f: Expr, a: number): number {
   const v2 = Math.abs(at(f, a + h2)) + Math.abs(at(f, a - h2))
   return Math.round(Math.log(v1 / v2) / Math.log(h1 / h2))
 }
+// „-\frac{A}{B}“ bzw. „\frac{A}{B}“ als Ganzes: Vorzeichen, Zähler und Nenner; sonst null
+function fracParts(latex: string): { sign: number; num: string; den: string } | null {
+  const sign = latex.startsWith('-') ? -1 : 1
+  const rest = latex.replace(/^-/, '')
+  if (!rest.startsWith('\\frac{')) return null
+  const group = (from: number): number => {
+    let depth = 0
+    for (let i = from; i < rest.length; i++) {
+      if (rest[i] === '{') depth++
+      else if (rest[i] === '}' && --depth === 0) return i
+    }
+    return -1
+  }
+  const endA = group(5)
+  const endB = group(endA + 1)
+  return endB === rest.length - 1 ? { sign, num: rest.slice(6, endA), den: rest.slice(endA + 2, endB) } : null
+}
 // Grenzwert an einer hebbaren Lücke: Mittel der Seiten mit Richardson (Fehler h hoch 4; kleine h verlieren Stellen)
 const sides = (f: Expr, a: number, h: number) => (at(f, a + h) + at(f, a - h)) / 2
 const limitAt = (f: Expr, a: number) => (4 * sides(f, a, 0.01) - sides(f, a, 0.02)) / 3
@@ -139,7 +156,19 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           }
         } else if (step.id.startsWith('wert')) {
           const a = Number(step.question.match(/x \\to (-?\d+)/)![1])
-          expect(close(at(parse(formulaOf(correct.content)), 0), limitAt(f, a), 1e-4), `${id} ${correct.content}`).toBe(true)
+          const v = at(parse(formulaOf(correct.content)), 0)
+          expect(close(v, limitAt(f, a), 1e-4), `${id} ${correct.content}`).toBe(true)
+          // die Erklärung setzt in die angezeigte gekürzte Form ein; „nur in den Zähler eingesetzt“ passt zu dieser Form
+          const reduced = step.explanation.detailed.match(/ist \$f\(x\) = (.*?)\$\. Diese Form/)![1]
+          expect(close(at(parse(reduced), a), v), `${id} ${reduced}`).toBe(true)
+          const parts = fracParts(reduced)
+          const inserted = step.explanation.detailed.match(/einsetzen: \$(.*?)\$\./)![1].split(' = ')[0]
+          expect(close(at(parse(inserted), 0), v), `${id} ${inserted}`).toBe(true)
+          if (parts) expect(close(at(parse(fracParts(inserted)!.num), 0), at(parse(parts.num), a)), `${id} ${inserted}`).toBe(true)
+          for (const w of wrongs.filter((c) => c.errorRuleId === 'unt-value-numerator')) {
+            expect(parts, `${id}: ohne Nenner kein „nur in den Zähler“`).not.toBeNull()
+            expect(close(at(parse(formulaOf(w.content)), 0), parts!.sign * at(parse(parts!.num), a)), `${id} ${w.content}`).toBe(true)
+          }
         } else if (step.id.startsWith('luecke')) {
           const a = Number(step.question.match(/x = (-?\d+)/)![1])
           const k = orderAt(f, a)

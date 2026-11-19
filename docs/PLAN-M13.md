@@ -1426,7 +1426,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   wenn es mindestens zwei typische Fehler gibt; sonst steht die gekürzte Form in der Erklärung), Art jeder Lücke, Wert an einer
   hebbaren Lücke (ab Stufe 2), Nullstellen mit Ordnung. Beim Zerlegen bleiben Faktoren, die schon dastanden, vorn stehen; die
   Erklärung rechnet jeden Teil vor (ausklammern, Nullstelle raten mit Polynomdivision, binomische Formel, Vieta mit Produkt und Summe).
-- **Typische Fehler** (Vorsilbe `unt-`, 28, je mit Text und Karte): Vorzeichen der Nullstelle eines Faktors, Vieta mit falscher Summe,
+- **Typische Fehler** (Vorsilbe `unt-`, 28, je mit Text, Katalogbeispiel und Karte in `curve/curveErrorRules.ts`, in dieser Reihenfolge): Vorzeichen der Nullstelle eines Faktors, Vieta mit falscher Summe,
   binomische Formeln verwechselt, $x^{2} + 4$ zerlegt, $x$ beim Ausklammern verloren, Zahl vor $x^n$ verloren, geratene Nullstelle mit
   falschem Faktor abgespalten; Definitionsbereich nach dem Kürzen, Nullstellen des Zählers ausgeschlossen, bei $x^2 = a^2$ nur eine
   Lösung; Faktor ganz weggekürzt trotz verschiedener Hochzahlen, Rest auf der falschen Seite, Minus bei $(a - x)$ vergessen, $0$ statt

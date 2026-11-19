@@ -52,7 +52,7 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     title: 'Hebbare Lücke oder Pol',
     level: 1,
     rules: [],
-    formulas: [r`\frac{(x - a)\,u(x)}{(x - a)\,v(x)}: \text{ hebbare Lücke bei } x = a`, r`\frac{u(x)}{(x - a)^{k}\,v(x)},\ u(a) \ne 0: \text{ Pol } k\text{-ter Ordnung}`],
+    formulas: [r`\frac{(x - a)\,u(x)}{(x - a)\,v(x)} \text{ mit } v(a) \ne 0: \text{ hebbare Lücke bei } x = a`, r`\frac{u(x)}{(x - a)^{k}\,v(x)} \text{ mit } u(a) \ne 0,\ v(a) \ne 0: \text{ Pol } k\text{-ter Ordnung}`],
     memo: 'An jeder Nullstelle des Nenners hat $f$ eine Definitionslücke. Kürze zuerst: Verschwindet der Faktor ganz aus dem Nenner, ist die Lücke hebbar, $f$ bleibt dort endlich. Bleibt er im Nenner, ist es ein Pol: $f$ wächst dort über alle Grenzen.',
     note: 'Steht der Faktor oben mindestens so oft wie unten, ist die Lücke hebbar. Steht er unten öfter, ist es ein Pol, auch wenn er oben auch vorkommt. Im Graphen ist eine hebbare Lücke ein leerer Kreis, ein Pol eine senkrechte Asymptote.',
     when: 'Bei der Frage nach der Art jeder Definitionslücke.',
