@@ -2608,3 +2608,26 @@ Neue Entscheidungen unten anfügen.
     Lösung verriet (101, 103, 202, 204, 301, 302), Frage 206 neu gefragt (Zeit des beladenen Lkw), 205 mit der richtigen Zahl beim
     Abziehen der Pause ($48\,\mathrm{km/h}$), 203 „Fährt der Körper immer in dieselbe Richtung, macht eine Pause sie kleiner“. Der Test
     rechnet jetzt auch die falschen Antworten der früheren Schritte nach, und die Katalogbeispiele rufen die Teile des Erzeugers auf.
+- 19.11.2026: M10 Schritt 2a-2 (Bewegungen: Beschleunigen und Bremsen, Spur B). Entscheidungen:
+  - **Rechenweg je Stufe:** Grundlagen nur aus dem Stand mit zwei Angaben in SI (die Formel steht schon aufgelöst zur Wahl, wie in 2a-1).
+    Ab Vertiefung drei Angaben aus $v_0$, $v$, $a$, $t$, $s$; gewählt wird die Grundformel ohne die fünfte Größe (Frage der Mindmap
+    „Welche Größe kennst du nicht und brauchst du auch nicht?“). „Gegeben und gesucht“ kommt nur, wo „aus dem Stand“ oder „bis zum
+    Stillstand“ im Text steht, „Achse und Art“ nur beim Bremsen (beim Anfahren wäre das Vorzeichen nur Abschreiben).
+  - **Prüfen im Schritt „Einsetzen und prüfen“:** Der Schritt mit der Zahl muss der letzte sein (freier Modus). Darum stecken Vorzeichen
+    und Einheit in den falschen Antworten (Bremsen mit $a > 0$ gibt eine negative Zeit oder einen negativen Bremsweg) und in einem Satz
+    „Probe: …“ der Erklärung. Ein Grenzfall der allgemeinen Lösung als eigener Schritt kommt später, wenn er in einer Aufgabe zählt.
+  - **Verzögerung als Betrag:** Der Text nennt beim Bremsen die Verzögerung (positiv); eingesetzt wird $a = -|a|$ auf der Achse in
+    Bewegungsrichtung. Gefragt wird $a$ immer „auf einer Achse in Bewegungsrichtung“, damit das Vorzeichen eindeutig ist.
+  - **Klausurniveau:** zwei gesuchte Größen nacheinander (die zweite mit der ersten, Fehler der ersten weitergerechnet) und der Anhalteweg
+    (Reaktionsweg gleichförmig, dann Bremsweg). Die Zeit bis zu einem Ort mit quadratischer Gleichung kommt mit 2a-3, wo der Wurf von einer
+    Höhe dieselbe Rechnung braucht (pq-Formel, sinnvolle Lösung); so wird sie einmal gebaut und zweimal genutzt.
+  - **Faktorfragen als eigene Rechenart** (Vertiefung eine Änderung, Klausurniveau zwei): Die Antwort zur Abhängigkeit zeigt nur
+    $s_B \sim \frac{v_0^2}{|a|}$, die Formel steht in der Frage (sonst wäre die richtige Antwort immer die längste).
+  - **Zahlen:** Zeiten und Strecken in der Aufgabe mit zwei gültigen Ziffern, gerechnet wird mit diesen gerundeten Angaben; Bewegungen
+    unter anderthalb Sekunden fallen weg. Ein Fehler beim Umrechnen trifft alle Angaben dieser Einheit zugleich (beide Geschwindigkeiten
+    mal 3,6), sonst gäbe es zwei verschiedene falsche Zahlen mit demselben Fehler.
+  - **Bild:** derselbe „Bewegung abspielen“ wie in 2a-1, dazu ein zweiter Pfeil für $a$ (andere Farbe, kürzer, Name neben der Spitze) und
+    $a$ in der Anzeige. Beim Anhalteweg zwei Stücke (waagerechte Stufe, dann fallende Gerade); bei Faktorfragen die neue Situation, aus der
+    Antwort gerechnet, damit Bild und Antwort dieselbe Zahl zeigen.
+  - **Fund in 2a-1:** Bei $3{,}6\,\mathrm{km/h} = 1\,\mathrm{m/s}$ (Wanderer) ergab „mal statt geteilt“ dieselbe Zeit wie die Lösung; solche
+    Zahlen fallen jetzt weg. Aufgefallen, weil die Nummern sich mit dem neuen Baustein anders verteilen.

@@ -62,10 +62,16 @@ function expectRenderable(text: string, context: string) {
   for (const segment of parseRichText(text).flat()) if (segment.kind === 'math') expect(latexProblem(segment.latex, { checkUgly: false }), `${context}: ${segment.latex}`).toBeNull()
 }
 
+// seit Schritt 2a-2 hat die Tätigkeit zwei Bausteine: Hier nur „Gleichförmige Bewegung“ (Beschleunigen und Bremsen in
+// beschleunigt.test.ts)
+const PART = 'gleichfoermig'
+const ofPart = (ref: { level: Level; seed: number }) => PHYS_CALCS.generatorOf(COURSE, ref)?.part === PART
+
 function calcs(level: Level, count: number, focus?: string): Calc[] {
   const out: Calc[] = []
   for (let i = 0; out.length < count && i < count * 20; i++) {
     const ref = { level, seed: GENERATED_MIN + ((31 + i * 7919) % (GENERATED_MAX - GENERATED_MIN)) }
+    if (!ofPart(ref)) continue
     out.push(PHYS_CALCS.generatedCalc(COURSE, ref, focus)!)
   }
   return out
@@ -377,7 +383,8 @@ describe('Bewegungen: Schritte und Fehler', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const calc of calcs(level, 400)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    const rules = PHYS_ERROR_RULES.filter((r) => r.course === COURSE)
+    const own = new Set(physGenerators(COURSE).filter((g) => g.part === PART).flatMap((g) => g.errors))
+    const rules = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && own.has(r.id))
     expect(rules.length).toBeGreaterThanOrEqual(15)
     for (const rule of rules) {
       expect(seen.has(rule.id), `${rule.id} kommt nicht vor`).toBe(true)
@@ -514,6 +521,7 @@ describe('Bewegungen: freier Modus', () => {
   it.each(LEVELS)('Stufe %i: jede Rechnung frei; Lösung in jeder passenden Einheit richtig, jeder Fehlerwert ist sein Fehler', (level) => {
     for (let i = 0; i < 150; i++) {
       const ref = { level, seed: GENERATED_MIN + ((77 + i * 104729) % (GENERATED_MAX - GENERATED_MIN)) }
+      if (!ofPart(ref)) continue
       expect(engine.hasFreeTask(ref), `${level}-${ref.seed}`).toBe(true)
       const free = engine.prepareFree(ref)
       const answer = free.quantity!.answer
@@ -557,7 +565,10 @@ describe('Bewegungen: Nummern, Auswahl, Abwechslung', () => {
   // Kennzahlen wie bei „Einheiten und Messwerte“ (docs/PLAN-M2b.md, für Physik je Baustein und Stufe)
   it.each(LEVELS)('Stufe %i: viele Formen, keine zu häufig', (level) => {
     const forms: string[] = []
-    for (let i = 0; forms.length < 400 && i < 4000; i++) forms.push(calcForm(PHYS_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + ((i * 104729) % (GENERATED_MAX - GENERATED_MIN)) })!))
+    for (let i = 0; forms.length < 400 && i < 4000; i++) {
+      const ref = { level, seed: GENERATED_MIN + ((i * 104729) % (GENERATED_MAX - GENERATED_MIN)) }
+      if (ofPart(ref)) forms.push(calcForm(PHYS_CALCS.generatedCalc(COURSE, ref)!))
+    }
     const { distinct } = varietyStats(forms.slice(0, 200))
     const { maxShare } = varietyStats(forms)
     expect(distinct, `${distinct} Formen`).toBeGreaterThanOrEqual(65)

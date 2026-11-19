@@ -75,6 +75,16 @@ export type MotionFigure = {
   readonly caption: string
   // gestrichelte Gerade vom Start zum Ende im x-t-Diagramm (Steigung = mittlere Geschwindigkeit)
   readonly secant?: true
+  // seit Schritt 2a-2 (Beschleunigen und Bremsen): Pfeil für a am Körper und a in der Anzeige; a in xUnit/tUnit² mal aFactor
+  // ist a in aUnit (Kurzschreibweise wie „m/s^2“)
+  readonly aUnit?: string
+  readonly aFactor?: number
+}
+
+// Beschleunigung zur Zeit t (im Stück zu dieser Zeit, am Ende im letzten)
+export const accelerationAt = (pieces: readonly MotionPiece[], t: number) => {
+  for (const p of pieces) if (t < p.t1) return p.a
+  return pieces[pieces.length - 1].a
 }
 
 // ---------------------------------------------------------------- Zahlen

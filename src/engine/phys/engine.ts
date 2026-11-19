@@ -8,6 +8,7 @@ import { BEWEGUNG_BANK } from './bank/bewegung.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
 import { physFreeTask } from './free.ts'
 import { ABWEICHUNGEN_GENERATORS } from './generators/abweichungen.ts'
+import { BESCHLEUNIGT_GENERATORS } from './generators/beschleunigt.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
 import { PRUEFEN_GENERATORS } from './generators/pruefen.ts'
@@ -30,8 +31,8 @@ export const PHYS_CALC_SHARE = 0.75
 
 const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   'phys-einheiten': [...UMRECHNEN_GENERATORS, ...VORSAETZE_GENERATORS, ...PRUEFEN_GENERATORS, ...TEMPERATUR_GENERATORS, ...STELLEN_GENERATORS, ...MESSREIHEN_GENERATORS, ...ABWEICHUNGEN_GENERATORS, ...VERSCHIEBUNGEN_GENERATORS],
-  // seit Schritt 2a-1: Bewegungen (Baustein „Gleichförmige Bewegung“)
-  'phys-bewegung': [...GLEICHFOERMIG_GENERATORS],
+  // seit Schritt 2a-1: Bewegungen (Baustein „Gleichförmige Bewegung“), seit 2a-2 „Beschleunigen und Bremsen“
+  'phys-bewegung': [...GLEICHFOERMIG_GENERATORS, ...BESCHLEUNIGT_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
