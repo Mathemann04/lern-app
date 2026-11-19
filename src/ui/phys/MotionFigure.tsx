@@ -190,7 +190,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
 
   return (
     <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} aria-label={figure.words}>
-      <svg viewBox={`0 0 ${W} 92`} className="h-auto w-full" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
+      <svg viewBox={`0 0 ${W} 92`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
         <line x1={12} x2={W - 12} y1={66} y2={66} stroke="var(--vec-axis)" strokeWidth="2" />
         {figure.marks.map((m) => (
           <g key={`${m.at}-${m.label}`} data-mark={m.label}>
@@ -227,7 +227,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
           </g>
         )}
       </svg>
-      <div className="flex flex-wrap justify-between gap-x-3" data-testid="motion-readout">
+      <div className="mx-auto flex w-full max-w-sm flex-wrap justify-between gap-x-3" data-testid="motion-readout">
         <Formula tex={timeText} />
         <Formula tex={xText} />
         <Formula tex={vText} />
