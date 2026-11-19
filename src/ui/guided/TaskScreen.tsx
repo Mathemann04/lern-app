@@ -30,6 +30,7 @@ import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { UnitChain } from '../phys/UnitChain.tsx'
 import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { NumberLine } from '../phys/NumberLine.tsx'
+import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
@@ -339,6 +340,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.chain && <UnitChain key={step.id} chain={step.chain} solved={solved} />}
       {step.thermo && <ThermoScales key={step.id} figure={step.thermo} solved={solved} />}
       {step.numberLine && solved && <NumberLine key={step.id} figure={step.numberLine} />}
+      {step.series && <SeriesChart key={step.id} figure={step.series} solved={solved} />}
       {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} tap={tap} />}
       {arrows && !solved && <p className="text-sm text-zinc-600">Tippe den Pfeil im Bild an oder wähle seinen Namen.</p>}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}

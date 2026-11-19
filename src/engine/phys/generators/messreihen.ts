@@ -382,6 +382,12 @@ function resultStep(s: Situation, series: Series, r: Rounding, rng: Rng, focus: 
     r.kind === 'null'
       ? ` Der Taschenrechner lässt Nullen am Ende weg; im Ergebnis ${D - zeros === 1 ? 'gehört eine Null' : 'gehören Nullen'} dazu, denn so genau ist der Mittelwert bekannt.`
       : ''
+  const meanPart =
+    measuredLatex(shown) === measuredLatex(r.mean)
+      ? T`Der Mittelwert $${measuredLatex(shown)}$ endet schon an dieser Stelle.`
+      : r.kind === 'null'
+        ? T`Bis zu dieser Stelle schreibst du auch den Mittelwert: $${measuredLatex(shown)} = ${measuredLatex(r.mean)}$.`
+        : T`Auf dieselbe Stelle rundest du den Mittelwert: $${measuredLatex(shown)} \approx ${measuredLatex(r.mean)}$.`
   const uncPart = o.known
     ? T`Die Unsicherheit $${measuredLatex(r.unc)}\,${s.unit}$ steht ${placeName(D)}.`
     : T`${kText}Die Unsicherheit rundest du auf eine signifikante Stelle: $${uTex} \approx ${measuredLatex(r.unc)}$ (die nächste Ziffer ist eine $${nextDigit(r.u, r.place)}$). Sie steht ${placeName(D)}.`
@@ -394,7 +400,7 @@ function resultStep(s: Situation, series: Series, r: Rounding, rng: Rng, focus: 
       ? 'Runde den Mittelwert auf dieselbe Stelle wie die Unsicherheit.'
       : 'Runde zuerst die Unsicherheit auf eine signifikante Stelle, dann den Mittelwert auf dieselbe Stelle.',
     explanation: {
-      detailed: T`${uncPart} Auf dieselbe Stelle rundest du den Mittelwert: $${measuredLatex(shown)} \approx ${measuredLatex(r.mean)}$.${zeroNote} Ergebnis: $${s.sym} = ${right}$.`,
+      detailed: T`${uncPart} ${meanPart}${zeroNote} Ergebnis: $${s.sym} = ${right}$.`,
       short: T`$${s.sym} = ${right}$`,
     },
     established: T`${s.sym} = ${right}`,

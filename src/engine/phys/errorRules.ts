@@ -649,7 +649,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     id: 'phys-unsicherheit-alle-ziffern',
     course: EINHEITEN,
     name: 'Alle Ziffern der Anzeige übernommen',
-    wrongFormula: T`t = (0{,}52 \pm 0{,}0353553)\,\mathrm{s}`,
+    wrongFormula: T`t = (0{,}52 \pm 0{,}035355339)\,\mathrm{s}`,
     why: {
       detailed: 'Die Unsicherheit ist selbst nur ungefähr bekannt. Sie bekommt eine signifikante Stelle, und der Mittelwert endet an derselben Stelle; alle weiteren Ziffern der Anzeige wären geraten.',
       short: 'Unsicherheit auf eine Stelle, Mittelwert auf dieselbe Stelle.',

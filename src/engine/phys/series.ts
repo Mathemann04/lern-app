@@ -125,18 +125,21 @@ export type SeriesFigure = {
   readonly band?: { readonly from: number; readonly to: number; readonly k: number; readonly label: string }
   // erscheint erst nach der Antwort
   readonly reveal: 'mean' | 'band' | null
-  // Beschreibung für Vorlesehilfen
+  // Beschreibung für Vorlesehilfen, vor und nach der Antwort
   readonly words: string
+  readonly solvedWords: string
 }
 
 // Zahl mit Dezimalkomma und d Nachkommastellen (Beschriftung)
 const label = (x: number, d: number) => x.toFixed(d).replace('.', ',').replace(/^-(0,?0*)$/, '$1')
 
-// gut lesbare Striche (Abstand 1, 2 oder 5 mal 10^k), etwa vier bis sechs im Ausschnitt
+// gut lesbare Striche (Abstand 1, 2 oder 5 mal 10^k), etwa drei bis sechs im Ausschnitt
 function ticksOf(lo: number, hi: number): { at: number; label: string }[] {
-  const raw = (hi - lo) / 4
-  const mag = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 5, 10].map((f) => f * mag).find((x) => x >= raw * 0.999)!
+  const mag = 10 ** Math.floor(Math.log10(hi - lo))
+  // vom größten Abstand abwärts der erste mit mindestens drei Strichen
+  const steps = [5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01].map((f) => f * mag)
+  const count = (step: number) => Math.floor(hi / step + 1e-9) - Math.ceil(lo / step - 1e-9) + 1
+  const step = steps.find((x) => count(x) >= 3)!
   const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
   const out: { at: number; label: string }[] = []
   for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi + 1e-9; i++) out.push({ at: i * step, label: label(i * step, d) })
@@ -166,10 +169,11 @@ export function seriesFigure(s: Series, sym: string, unit: string, show: SeriesS
   const bar = `${sym}̄`
   const meanLabel = `${bar} = ${label(mean, meanDecimals)} ${unit}`
   const kName = band ? (band.k === 1 ? 'σ' : `${band.k}σ`) : ''
-  const parts = [`Messreihe mit ${values.length} Werten zwischen ${label(Math.min(...values), s.decimals)} und ${label(Math.max(...values), s.decimals)} ${unit}`]
-  if (show.mean) parts.push(`Mittelwert ${label(mean, meanDecimals)} ${unit} als Linie`)
-  if (show.deviations) parts.push('die Abweichungen als Striche zur Linie, nach oben und nach unten')
-  if (band) parts.push(`Band ${bar} ± ${kName} von ${label(band.from, meanDecimals)} bis ${label(band.to, meanDecimals)} ${unit}`)
+  const parts: { text: string; hidden: boolean }[] = [{ text: `Messreihe mit ${values.length} Werten zwischen ${label(Math.min(...values), s.decimals)} und ${label(Math.max(...values), s.decimals)} ${unit}`, hidden: false }]
+  if (show.mean) parts.push({ text: `Mittelwert ${label(mean, meanDecimals)} ${unit} als Linie`, hidden: show.reveal === 'mean' })
+  if (show.deviations) parts.push({ text: 'die Abweichungen als Striche zur Linie, nach oben und nach unten', hidden: show.reveal === 'mean' })
+  if (band) parts.push({ text: `Band ${bar} ± ${kName} von ${label(band.from, meanDecimals)} bis ${label(band.to, meanDecimals)} ${unit}`, hidden: show.reveal === 'band' })
+  const words = (all: boolean) => `${parts.filter((p) => all || !p.hidden).map((p) => p.text).join('; ')}.`
   return {
     points: values.map((at, i) => ({ at, label: valueText(s.values[i], s.decimals) })),
     from,
@@ -181,12 +185,13 @@ export function seriesFigure(s: Series, sym: string, unit: string, show: SeriesS
     ...(show.deviations ? { deviations: true } : {}),
     ...(band ? { band: { ...band, label: `${bar} ± ${kName}` } } : {}),
     reveal: show.reveal,
-    words: `${parts.join('; ')}.`,
+    words: words(false),
+    solvedWords: words(true),
   }
 }
 
 // alles sichtbar (Lernkarte)
-export const seriesAllShown = (f: SeriesFigure): SeriesFigure => ({ ...f, reveal: null })
+export const seriesAllShown = (f: SeriesFigure): SeriesFigure => ({ ...f, reveal: null, words: f.solvedWords })
 
 // Rundung mit drei gültigen Ziffern wie im Rechenweg (Zwischenergebnisse): für die Prüfung, dass das Ergebnis auch mit dem
 // gerundeten σ gleich herauskommt
