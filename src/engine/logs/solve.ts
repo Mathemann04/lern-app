@@ -1,5 +1,5 @@
 import { evaluate } from '../expr/evaluate.ts'
-import { type Rational, ONE, isInteger, isOne, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratPow, ratSign } from '../rational.ts'
+import { type Rational, ONE, ZERO, isInteger, isOne, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratPow, ratSign, ratSub, ratToNumber, toDecimalString } from '../rational.ts'
 import { LOG_ERROR_RULES, type LogStepKind } from './errorRules.ts'
 import {
   type A,
@@ -10,6 +10,7 @@ import {
   type T,
   AE,
   LONE,
+  aLatex,
   abpow,
   afrac,
   anum,
@@ -19,6 +20,8 @@ import {
   fromTerms,
   isConst,
   isL,
+  isNumberArg,
+  lnA,
   lLatex,
   llog,
   logName,
@@ -35,16 +38,19 @@ import {
   tLatex,
   term,
   termsOf,
+  valueL,
   valueOf,
 } from './term.ts'
-import { lvEquals } from './value.ts'
+import { lvEquals, lvRational } from './value.ts'
 
 // Rechenweg der Logarithmengesetze (M13 Schritt 5c-3a). Jeder Schritt ist eine Umformung des ganzen Terms; sie läuft einmal
 // richtig und je typischem Fehler (errorRules.ts) einmal mit diesem Fehler an der ersten passenden Stelle. Jede Antwort ist der
 // ganze Term nach dem Schritt (whole), bei „Logarithmen einzeln ausrechnen“ nur der Wert des Logarithmus. Drei Wege:
 // zerlegen (Hochzahl außen vorziehen, zerlegen, Hochzahlen vorziehen, Zahlen ausrechnen, Klammer auflösen, zusammenfassen),
 // zu einem Logarithmus (Zahl als Logarithmus, Faktoren als Hochzahl, zusammenfassen, Zahl ausrechnen) und e hoch ln (aufteilen,
-// e hoch ln auflösen).
+// e hoch ln auflösen). Seit Schritt 5c-3b drei weitere: Basiswechsel zur kleinsten Basis, dann zu einem Logarithmus;
+// vertauschte Basen (Basiswechsel zu ln, Zahlen als Potenzen, kürzen) und abschätzen (mit Zehnerpotenzen eingrenzen, Zahlen in
+// 2, 3 und 10 bzw. e zerlegen, gegebene Werte einsetzen).
 
 export type LWrong = { readonly rule: string; readonly latex: string; readonly whole: T }
 
@@ -62,11 +68,20 @@ export type LStep = {
   readonly wrongs: readonly LWrong[]
   // Antwort ist nur der Wert eines Logarithmus (Logarithmen einzeln ausrechnen)
   readonly part?: boolean
+  // Abschätzen (5c-3b): Die Antworten sind Ungleichungen wie 1 < \lg 12 < 2, der Term bleibt (whole = before); because
+  // nennt die Zehnerpotenzen um die Zahl
+  readonly interval?: { readonly because: string }
 }
 
 export type LogSolution = { readonly steps: readonly LStep[]; readonly result: T }
 
-export type LogRoute = 'zerlegen' | 'zusammen' | 'umkehr' | 'werte'
+export type LogRoute = 'zerlegen' | 'zusammen' | 'umkehr' | 'werte' | 'wechsel' | 'vertauscht' | 'abschaetzen'
+
+// Bausteine beim Zerlegen von Zahlen: Primzahlen, 10 (bei lg und Zehnerpotenzen) und e
+export type Unit = 2 | 3 | 5 | 10 | 'e'
+
+// Angaben zum Weg (5c-3b): Zielbasis beim Basiswechsel, Bausteine beim Zerlegen von Zahlen
+export type LogOptions = { readonly target?: LogBase; readonly units?: readonly Unit[] }
 
 // --- Fehler an einer Stelle ---
 
@@ -75,6 +90,13 @@ type Ctx = { readonly mode: string | null; applied: boolean }
 // Fehler hier anwenden? Nur einmal je Antwort, an der ersten Stelle, an der er passt
 function err(ctx: Ctx, rule: string, ok: boolean): boolean {
   if (ctx.mode !== rule || ctx.applied || !ok) return false
+  ctx.applied = true
+  return true
+}
+
+// Fehler überall anwenden, wo er passt (ein Irrtum über eine Regel, etwa beim Basiswechsel)
+function sys(ctx: Ctx, rule: string, ok: boolean): boolean {
+  if (ctx.mode !== rule || !ok) return false
   ctx.applied = true
   return true
 }
@@ -100,6 +122,9 @@ function mapLogs(l: L, f: (log: LogNode) => L | null): L {
       const r = f(t.l)
       out.push(...(r ? place(t.c, r) : [t]))
     } else if (t.l.k === 'sum') out.push(...place(t.c, mapLogs(t.l, f)))
+    // Produkte und Brüche von Logarithmen (5c-3b): jeden Faktor, Zähler und Nenner
+    else if (t.l.k === 'lmul') out.push(term(t.c, { k: 'lmul', fs: t.l.fs.map((x) => mapLogs(x, f)) }))
+    else if (t.l.k === 'lfrac') out.push(term(t.c, { k: 'lfrac', num: mapLogs(t.l.num, f), den: mapLogs(t.l.den, f) }))
     else out.push(t)
   }
   return fromTerms(out)
@@ -539,6 +564,330 @@ function containsBpow(a: A): boolean {
   return false
 }
 
+// --- Basiswechsel (5c-3b) ---
+
+// B = b^k mit ganzer Hochzahl k ≥ 1? Dann k
+export function powerOf(B: number, b: number): number | null {
+  let x = B
+  let k = 0
+  while (x > 1 && x % b === 0) {
+    x /= b
+    k++
+  }
+  return x === 1 && k >= 1 ? k : null
+}
+
+// Zu ln (vertauschte Basen: log_a u = ln u / ln a) oder zur kleinsten Basis b (log_{b^k} u = (1/k) log_b u). Ein Irrtum über die
+// Regel betrifft jeden Logarithmus, deshalb gelten die Fehler hier überall (sys)
+function wechsel(target: LogBase) {
+  return (t: T, ctx: Ctx): T | null => {
+    if (!isL(t)) return null
+    // „ln weggekürzt“ nur, wenn in jedem Logarithmus eine Zahl steht (sonst bliebe ein Rest mit ln stehen)
+    const allNumbers = logsOf(t).every((x) => x.arg.k === 'num')
+    return mapLogs(t, (log) => {
+      const B = log.base
+      if (B === target || B === 'e') return null
+      const arg = log.arg
+      if (target === 'e') {
+        if (sys(ctx, 'log-bas-kehrwert', true)) return { k: 'lfrac', num: llog('e', anum(B)), den: llog('e', arg) }
+        if (sys(ctx, 'log-bas-bruch', true)) return llog('e', combineArgs([arg], [anum(B)]))
+        if (sys(ctx, 'log-bas-ln', allNumbers)) return lrat(ratDiv((arg as { v: Rational }).v, rat(B)))
+        return { k: 'lfrac', num: llog('e', arg), den: llog('e', anum(B)) }
+      }
+      const k = powerOf(B, target)
+      if (k === null || k < 2) return null
+      if (sys(ctx, 'log-bas-kehrwert', true)) return { k: 'lfrac', num: lrat(k), den: llog(target, arg) }
+      if (sys(ctx, 'log-bas-mal', true)) return lsum([term(k, llog(target, arg))])
+      if (sys(ctx, 'log-bas-bruch', true)) return llog(target, combineArgs([arg], [anum(B)]))
+      if (sys(ctx, 'log-bas-gleich', true)) return llog(target, arg)
+      return lsum([term(rat(1, k), llog(target, arg))])
+    })
+  }
+}
+
+// alle Logarithmen eines Terms (auch in Klammern, Produkten und Brüchen)
+function logsOf(l: L): LogNode[] {
+  switch (l.k) {
+    case 'log':
+      return [l]
+    case 'sum':
+      return l.terms.flatMap((x) => logsOf(x.l))
+    case 'lmul':
+      return l.fs.flatMap(logsOf)
+    case 'lfrac':
+      return [...logsOf(l.num), ...logsOf(l.den)]
+    case 'lpow':
+    case 'lroot':
+      return logsOf(l.l)
+    default:
+      return []
+  }
+}
+
+// --- Zahlen in Potenzen zerlegen (5c-3b) ---
+
+type Part = { readonly unit: Unit; readonly x: Rational }
+
+// Zahl (auch Bruch, Kommazahl, Wurzel, mit e) als Produkt von Potenzen der Bausteine: 12 = 2² · 3, mit 10 als Baustein (und
+// ohne 5) 5 = 10 · 2⁻¹ und 0,6 = 2 · 3 · 10⁻¹; null, wenn ein anderer Faktor übrig bleibt
+export function decompose(a: A, units: readonly Unit[]): Part[] | null {
+  if (!isNumberArg(a)) return null
+  const v = lnA(a)
+  if (!v || v.den.size !== 1 || !isOne(v.den.get('') ?? ZERO)) return null
+  if ([...v.num.keys()].some((key) => !['', 'p2', 'p3', 'p5'].includes(key))) return null
+  const get = (key: string): Rational => v.num.get(key) ?? ZERO
+  let x2 = get('p2')
+  let x5 = get('p5')
+  let x10: Rational = ZERO
+  if (units.includes(10) && !units.includes(5)) {
+    x10 = x5
+    x2 = ratSub(x2, x5)
+    x5 = ZERO
+  }
+  const parts = ([
+    { unit: 2, x: x2 },
+    { unit: 3, x: get('p3') },
+    { unit: 5, x: x5 },
+    { unit: 10, x: x10 },
+    { unit: 'e', x: get('') },
+  ] as Part[]).filter((p) => !isZero(p.x))
+  return parts.every((p) => units.includes(p.unit)) ? parts : null
+}
+
+const unitArg = (u: Unit): A => (u === 'e' ? AE : anum(u))
+// Glied eines Bausteins: Logarithmus der Basis selbst ist 1 (lg 10, ln e)
+const partTerm = (base: LogBase, p: Part): LTerm => (p.unit === base ? term(p.x, LONE) : term(p.x, llog(base, unitArg(p.unit))))
+// positive Glieder zuerst: 1 - \lg 2, \lg 2 + \lg 3 - 1
+const ordered = (ts: readonly LTerm[]): LTerm[] => [...ts.filter((t) => ratSign(t.c) > 0), ...ts.filter((t) => ratSign(t.c) < 0)]
+
+// Bruch aus zwei Logarithmen mit Faktor: ganze Zahlen davor (\frac{\frac{2}{3} \ln 5}{2 \ln 5} → \frac{2 \ln 5}{6 \ln 5})
+function wholeCoefficients(l: L): L {
+  if (l.k === 'lmul') return { k: 'lmul', fs: l.fs.map(wholeCoefficients) }
+  if (l.k !== 'lfrac') return l
+  const single = (x: L): LTerm | null => (x.k === 'log' || x.k === 'lpow' ? term(1, x) : x.k === 'sum' && x.terms.length === 1 && x.terms[0].l.k !== 'rat' ? x.terms[0] : null)
+  const top = single(l.num)
+  const bottom = single(l.den)
+  if (!top || !bottom || (isInteger(top.c) && isInteger(bottom.c))) return l
+  const lcm = (a: bigint, b: bigint): bigint => (a * b) / gcdBig(a, b)
+  const f = rat(lcm(top.c.d, bottom.c.d))
+  return { k: 'lfrac', num: fromTerms([term(ratMul(top.c, f), top.l)]), den: fromTerms([term(ratMul(bottom.c, f), bottom.l)]) }
+}
+
+const gcdBig = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdBig(b, a % b))
+
+function zahlzerlegen(units: readonly Unit[]) {
+  return (t: T, ctx: Ctx): T | null => {
+    const out = zahlzerlegenRaw(units)(t, ctx)
+    return out && isL(out) ? wholeCoefficients(out) : out
+  }
+}
+
+function zahlzerlegenRaw(units: readonly Unit[]) {
+  return (t: T, ctx: Ctx): T | null => {
+    if (!isL(t) || t.k === 'rat') return null
+    // Bruch zweier Logarithmen derselben Basis als Logarithmus des Bruchs (\frac{\ln 27}{\ln 9} = \ln 3)
+    if (t.k === 'lfrac' && t.num.k === 'log' && t.den.k === 'log' && t.num.base === t.den.base && sys(ctx, 'log-zz-quotient', decompose(t.num.arg, units) !== null)) {
+      return llog(t.num.base, combineArgs([t.num.arg], [t.den.arg]))
+    }
+    return mapLogs(t, (log) => {
+      if (numberLogValue(log.base, log.arg) !== null) return null
+      const parts = decompose(log.arg, units)
+      if (!parts) return null
+      const terms = parts.map((p) => partTerm(log.base, p))
+      const logs = terms.filter((x) => !isConst(x))
+      const consts = terms.filter(isConst)
+      const pos = ordered(terms).filter((x) => ratSign(x.c) > 0)
+      const neg = ordered(terms).filter((x) => ratSign(x.c) < 0)
+      const sign = (c: Rational): number => ratSign(c)
+      if (sys(ctx, 'log-zz-mal', pos.filter((x) => !isConst(x)).length >= 2)) {
+        const factors = pos.filter((x) => !isConst(x)).map((x) => fromTerms([x]))
+        return fromTerms([term(1, { k: 'lmul', fs: factors }), ...pos.filter(isConst), ...neg])
+      }
+      if (sys(ctx, 'log-zz-hoch', logs.some((x) => isInteger(x.c) && ratAbs(x.c).n >= 2n))) {
+        return fromTerms(ordered(terms).map((x) => (!isConst(x) && isInteger(x.c) && ratAbs(x.c).n >= 2n ? term(sign(x.c), { k: 'lpow', l: x.l, n: Number(ratAbs(x.c).n) }) : x)))
+      }
+      if (sys(ctx, 'log-zz-hochzahl', logs.some((x) => ratAbs(x.c).n >= 2n))) {
+        return fromTerms(ordered(terms).map((x) => (!isConst(x) && ratAbs(x.c).n >= 2n ? term(rat(sign(x.c), x.c.d), x.l) : x)))
+      }
+      if (sys(ctx, 'log-zz-faktor', logs.length === 1 && consts.length === 0 && isInteger(logs[0].c) && logs[0].c.n >= 2n && logs[0].l.k === 'log')) {
+        const l = logs[0].l as LogNode
+        return llog(l.base, l.arg.k === 'num' ? anum(ratMul(logs[0].c, l.arg.v)) : aprod([anum(logs[0].c), l.arg]))
+      }
+      if (sys(ctx, 'log-zz-wurzel', log.arg.k === 'root' && logs.some((x) => !isInteger(x.c)))) {
+        return fromTerms(ordered(terms).map((x) => (isConst(x) || isInteger(x.c) ? x : term(ratDiv(rat(sign(x.c)), ratAbs(x.c)), x.l))))
+      }
+      if (sys(ctx, 'log-zz-bruch', pos.length >= 1 && neg.some((x) => !isConst(x)) && terms.every((x) => isInteger(x.c)))) {
+        return { k: 'lfrac', num: fromTerms(pos), den: fromTerms(neg.map((x) => term(ratNeg(x.c), x.l))) }
+      }
+      if (sys(ctx, 'log-zz-vorzeichen', neg.length >= 1)) return fromTerms(ordered(terms.map((x) => term(ratNeg(x.c), x.l))))
+      // lg 10 als 10 stehen gelassen (nur bei lg: 10 ist eine Zahl, e nicht)
+      if (sys(ctx, 'log-zz-basis', log.base === 10 && consts.length >= 1)) return fromTerms(ordered(terms).map((x) => (isConst(x) ? term(ratMul(x.c, rat(10)), LONE) : x)))
+      return fromTerms(ordered(terms))
+    })
+  }
+}
+
+// --- Logarithmen kürzen (5c-3b) ---
+
+// Zahl vor einem Logarithmus: \ln 3 → 1, 2 \ln 3 → 2
+function coefOf(l: L): Rational | null {
+  if (l.k === 'log') return ONE
+  if (l.k === 'rat') return l.v
+  if (l.k === 'sum' && l.terms.length === 1 && l.terms[0].l.k === 'log') return l.terms[0].c
+  return null
+}
+
+function kuerzen(t: T, ctx: Ctx): T | null {
+  if (!isL(t) || (t.k !== 'lmul' && t.k !== 'lfrac')) return null
+  const v = valueL(t)
+  const r = v ? lvRational(v) : null
+  if (r === null) return null
+  const factors = t.k === 'lmul' ? t.fs : [t]
+  const parts = factors.map((f) => (f.k === 'lfrac' ? { top: coefOf(f.num), bottom: coefOf(f.den) } : { top: coefOf(f), bottom: ONE as Rational | null }))
+  const known = parts.every((p) => p.top !== null && p.bottom !== null && !isZero(p.bottom))
+  const each = known ? parts.map((p) => ratDiv(p.top!, p.bottom!)) : []
+  if (sys(ctx, 'log-kurz-plus', known && factors.length >= 2)) return lrat(each.reduce((a, b) => ratAdd(a, b), ZERO))
+  if (sys(ctx, 'log-kurz-geteilt', known && factors.length >= 2)) return lrat(each.slice(1).reduce((a, b) => ratDiv(a, b), each[0]))
+  if (sys(ctx, 'log-kurz-nenner', known && parts.some((p) => !isOne(p.bottom!)))) return lrat(parts.reduce((a, p) => ratMul(a, p.top!), ONE))
+  if (sys(ctx, 'log-kurz-kehrwert', !isZero(r) && !isOne(ratAbs(r)))) return lrat(ratDiv(ONE, r))
+  return lrat(r)
+}
+
+// --- Mit Zehnerpotenzen abschätzen (5c-3b, „Vorzeichen deuten“) ---
+
+// 10^k als Zahl: 100, 1, 0{,}01
+function tenPower(k: number): string {
+  if (k >= 0) return `1${'0'.repeat(k)}`
+  return `0{,}${'0'.repeat(-k - 1)}1`
+}
+
+// Zwischen welchen ganzen Zahlen liegt lg x? Nur bei lg einer Zahl, die keine Zehnerpotenz ist
+function estimateStep(index: number, root: T): LStep | null {
+  if (!isL(root) || root.k !== 'log' || root.base !== 10 || !isNumberArg(root.arg)) return null
+  const v = evaluate(tExpr(root), {})
+  if (!Number.isFinite(v) || Math.abs(v - Math.round(v)) < 1e-9) return null
+  const k = Math.floor(v)
+  const name = tLatex(root)
+  const chain = (lo: number | string, hi: number | string) => `${lo} < ${name} < ${hi}`
+  const correct = chain(k, k + 1)
+  const below = v < 0
+  const wrongs: LWrong[] = [{ rule: 'log-sch-zahl', latex: chain(tenPower(k), tenPower(k + 1)), whole: root }]
+  wrongs.push({ rule: 'log-sch-stelle', latex: below ? chain(k - 1, k) : chain(k + 1, k + 2), whole: root })
+  if (below) wrongs.push({ rule: 'log-sch-vorzeichen', latex: chain(-k - 1, -k), whole: root })
+  const x = aLatex(root.arg)
+  const because = `10^{${k}} = ${tenPower(k)} < ${x} < ${tenPower(k + 1)} = 10^{${k + 1}}`
+  return { kind: 'schaetzen', id: `${index + 1}-schaetzen`, title: 'Abschätzen', question: `Zwischen welchen ganzen Zahlen liegt $${name}$?`, before: name, correct, whole: root, wrongs, interval: { because } }
+}
+
+// --- Gegebene Werte einsetzen (5c-3b) ---
+
+// Näherungswerte aus der Aufgabe: lg 2 ≈ 0,301, lg 3 ≈ 0,477, ln 2 ≈ 0,693, ln 3 ≈ 1,099
+export const KNOWN_LOGS: Readonly<Record<'10' | 'e', Readonly<Record<2 | 3, Rational>>>> = {
+  10: { 2: rat(301, 1000), 3: rat(477, 1000) },
+  e: { 2: rat(693, 1000), 3: rat(1099, 1000) },
+}
+
+// Wert eines Terms mit den gegebenen Näherungswerten (lg 2 ≈ 0,301 usw.), so wie man ihn ohne Taschenrechner ausrechnet; null, wenn
+// ein anderer Logarithmus vorkommt. Damit erkennt der freie Modus auch falsche Antworten, die mit den gegebenen Werten gerechnet sind
+export function approxOf(t: T, base: LogBase): number | null {
+  if (!isL(t) || (base !== 10 && base !== 'e')) return null
+  const known = KNOWN_LOGS[base === 10 ? '10' : 'e']
+  const go = (l: L): number | null => {
+    switch (l.k) {
+      case 'rat':
+        return ratToNumber(l.v)
+      case 'log': {
+        if (l.base !== base) return null
+        const a = l.arg
+        if (a.k === 'num' && isInteger(a.v)) {
+          const n = Number(a.v.n)
+          if (n === 2 || n === 3) return ratToNumber(known[n])
+          if (n === 1) return 0
+          if (base === 10 && n === 10) return 1
+        }
+        return base === 'e' && a.k === 'e' ? 1 : null
+      }
+      case 'sum': {
+        let s = 0
+        for (const x of l.terms) {
+          const v = go(x.l)
+          if (v === null) return null
+          s += ratToNumber(x.c) * v
+        }
+        return s
+      }
+      case 'lmul': {
+        let p = 1
+        for (const f of l.fs) {
+          const v = go(f)
+          if (v === null) return null
+          p *= v
+        }
+        return p
+      }
+      case 'lpow': {
+        const v = go(l.l)
+        return v === null ? null : v ** l.n
+      }
+      case 'lroot': {
+        const v = go(l.l)
+        return v === null || v < 0 ? null : v ** (1 / l.n)
+      }
+      case 'lfrac': {
+        const top = go(l.num)
+        const bottom = go(l.den)
+        return top === null || bottom === null || bottom === 0 ? null : top / bottom
+      }
+    }
+  }
+  return go(t)
+}
+
+type Flat = { readonly c: Rational; readonly unit: 2 | 3 | null }
+
+// Summe aus c · log 2, c · log 3 und Zahlen (auch in Klammern), sonst null
+function flatTerms(l: L, base: LogBase, factor: Rational = ONE): Flat[] | null {
+  const out: Flat[] = []
+  for (const x of termsOf(l)) {
+    const c = ratMul(factor, x.c)
+    if (x.l.k === 'rat') out.push({ c: ratMul(c, x.l.v), unit: null })
+    else if (x.l.k === 'sum') {
+      const inner = flatTerms(x.l, base, c)
+      if (!inner) return null
+      out.push(...inner)
+    } else if (x.l.k === 'log' && x.l.base === base && x.l.arg.k === 'num' && (ratEq(x.l.arg.v, rat(2)) || ratEq(x.l.arg.v, rat(3)))) {
+      out.push({ c, unit: Number(x.l.arg.v.n) as 2 | 3 })
+    } else return null
+  }
+  return out
+}
+
+function einsetzen(base: LogBase) {
+  return (t: T, ctx: Ctx): T | null => {
+    if (!isL(t) || (base !== 10 && base !== 'e')) return null
+    const flat = flatTerms(t, base)
+    if (!flat || !flat.some((f) => f.unit !== null)) return null
+    const known = KNOWN_LOGS[base === 10 ? '10' : 'e']
+    const logs = flat.filter((f) => f.unit !== null)
+    let value = (f: Flat, swap = false): Rational => (f.unit === null ? f.c : ratMul(f.c, known[swap ? (f.unit === 2 ? 3 : 2) : f.unit]))
+    if (sys(ctx, 'log-ein-faktor', logs.some((f) => !isOne(ratAbs(f.c))))) value = (f) => (f.unit === null ? f.c : ratMul(rat(ratSign(f.c)), known[f.unit]))
+    else if (sys(ctx, 'log-ein-tausch', logs.some((f) => f.unit === 2) && logs.some((f) => f.unit === 3))) {
+      const plain = value
+      value = (f) => plain(f, true)
+    } else if (sys(ctx, 'log-ein-zahl', flat.some((f) => f.unit === null && !isZero(f.c)))) {
+      const plain = value
+      value = (f) => (f.unit === null ? ZERO : plain(f))
+    } else if (sys(ctx, 'log-ein-minus', flat.some((f) => ratSign(f.c) < 0))) {
+      const plain = value
+      value = (f) => ratAbs(plain(f))
+    }
+    return lrat(
+      flat.reduce((s, f) => ratAdd(s, value(f)), ZERO),
+      true,
+    )
+  }
+}
+
 // --- Vergleich ---
 
 const ENVS = [0, 1, 2].map((i) => {
@@ -572,7 +921,7 @@ function baseOf(t: T): LogBase {
   return baseOfSum(t) ?? 'e'
 }
 
-const TEXTS: Readonly<Record<LogStepKind, { readonly title: string; readonly question: (b: LogBase) => string }>> = {
+const TEXTS: Readonly<Record<LogStepKind, { readonly title: string; readonly question: (b: LogBase, o: LogOptions) => string }>> = {
   zerlegen: { title: 'Zerlegen', question: () => 'Zerlege den Logarithmus von Produkt und Bruch in eine Summe' },
   vorziehen: { title: 'Hochzahl vorziehen', question: () => 'Ziehe Hochzahlen und Wurzeln als Faktor vor den Logarithmus' },
   zahlen: { title: 'Logarithmus einer Zahl', question: () => 'Rechne die Logarithmen der Zahlen aus' },
@@ -584,28 +933,54 @@ const TEXTS: Readonly<Record<LogStepKind, { readonly title: string; readonly que
   // Buchstaben m und k in der Regel (a und b kommen in Aufgaben vor); die Aufgabe steht nach dem ersten „: $“ (eigene Zeile)
   aufteilen: { title: 'Potenz aufteilen', question: (b) => `Teile die Potenz auf (mit $${baseLetter(b)}^{m + k} = ${baseLetter(b)}^{m} \\cdot ${baseLetter(b)}^{k}$ und $${baseLetter(b)}^{m - k} = \\frac{${baseLetter(b)}^{m}}{${baseLetter(b)}^{k}}$)` },
   umkehr: { title: 'Potenz und Logarithmus', question: (b) => `Wende $${baseLetter(b)}^{k ${logName(b)} u} = u^{k}$ an` },
+  // seit 5c-3b
+  wechsel: { title: 'Basiswechsel', question: (_b, o) => (o.target === undefined || o.target === 'e' ? 'Schreibe jeden Logarithmus mit $\\ln$' : `Wechsle zur Basis $${o.target}$`) },
+  zahlzerlegen: { title: 'Zahlen zerlegen', question: (_b, o) => `Schreibe die Zahlen als Potenzen von ${unitList(o.units ?? [])} und zerlege` },
+  kuerzen: { title: 'Kürzen', question: () => 'Kürze die Logarithmen' },
+  schaetzen: { title: 'Abschätzen', question: () => 'Zwischen welchen ganzen Zahlen liegt der Logarithmus?' },
+  einsetzen: { title: 'Werte einsetzen', question: (b) => `Setze ${knownLine(b)} ein` },
+}
+
+// $2$, $3$ und $10$
+function unitList(units: readonly Unit[]): string {
+  const names = units.map((u) => `$${u}$`)
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`
+}
+
+// gegebene Werte, z. B. $\lg 2 \approx 0{,}301$ und $\lg 3 \approx 0{,}477$
+export function knownLine(b: LogBase): string {
+  const known = KNOWN_LOGS[b === 10 ? '10' : 'e']
+  const dec = (r: Rational) => (toDecimalString(r) ?? '').replace(',', '{,}')
+  return `$${logName(b)} 2 \\approx ${dec(known[2])}$ und $${logName(b)} 3 \\approx ${dec(known[3])}$`
 }
 
 const RULES_OF = (kind: LogStepKind): readonly string[] => LOG_ERROR_RULES.filter((r) => r.step === kind).map((r) => r.id)
 
-function makeStep(kind: LogStepKind, index: number, before: T, transform: Transform, used: T[]): LStep | null {
+// Näherungswerte (5c-3b) gelten als gleich, wenn sie sich erst in der dritten Stelle nach dem Komma um weniger als 2 unterscheiden
+const numberOf = (t: T): number => evaluate(tExpr(t), {})
+const near = (a: T, b: T): boolean => Math.abs(numberOf(a) - numberOf(b)) < 0.002
+
+function makeStep(kind: LogStepKind, index: number, before: T, transform: Transform, used: T[], opts: LogOptions = {}): LStep | null {
   const whole = transform(before, { mode: null, applied: false })
   if (!whole || tLatex(whole) === tLatex(before)) return null
   const correct = tLatex(whole)
   const wrongs: LWrong[] = []
   const latexes = new Set([correct])
+  // Beim Einsetzen sind die Werte Näherungen: Ein Fehler wie „die Zahl vor dem Logarithmus vergessen“ führt auf denselben Wert wie
+  // „die Hochzahl beim Zerlegen vergessen“; er bleibt als Antwort, der freie Modus nennt dann den früheren Fehler
+  const approx = kind === 'einsetzen'
   for (const rule of RULES_OF(kind)) {
     const ctx: Ctx = { mode: rule, applied: false }
     const w = transform(before, ctx)
     if (!w || !ctx.applied) continue
     const latex = tLatex(w)
-    if (latexes.has(latex) || sameValue(w, whole) || used.some((u) => sameValue(u, w))) continue
+    if (latexes.has(latex) || (approx ? near(w, whole) || wrongs.some((x) => near(x.whole, w)) : sameValue(w, whole) || used.some((u) => sameValue(u, w)))) continue
     latexes.add(latex)
     wrongs.push({ rule, latex, whole: w })
-    used.push(w)
+    if (!approx) used.push(w)
   }
   const b = baseOf(before)
-  return { kind, id: `${index + 1}-${kind}`, title: TEXTS[kind].title, question: `${TEXTS[kind].question(b)}: $${tLatex(before)}$`, before: tLatex(before), correct, whole, wrongs }
+  return { kind, id: `${index + 1}-${kind}`, title: TEXTS[kind].title, question: `${TEXTS[kind].question(b, opts)}: $${tLatex(before)}$`, before: tLatex(before), correct, whole, wrongs }
 }
 
 // Logarithmen einzeln ausrechnen: Antwort ist der Wert, falsche Antworten die typischen falschen Werte
@@ -625,7 +1000,7 @@ function valueStep(index: number, before: T, used: T[]): LStep | null {
   return { kind: 'zahlen', id: `${index + 1}-wert`, title: 'Logarithmus einer Zahl', question: `Rechne aus: $${logLatex}$`, before: logLatex, correct: ratLatex(value), whole, wrongs, part: true }
 }
 
-const ROUTES: Readonly<Record<Exclude<LogRoute, 'werte'>, readonly (readonly [LogStepKind, Transform])[]>> = {
+const ROUTES: Readonly<Record<'zerlegen' | 'zusammen' | 'umkehr', readonly (readonly [LogStepKind, Transform])[]>> = {
   zerlegen: [
     ['vorziehen', vorziehen(true)],
     ['zerlegen', zerlegen],
@@ -646,22 +1021,52 @@ const ROUTES: Readonly<Record<Exclude<LogRoute, 'werte'>, readonly (readonly [Lo
   ],
 }
 
-export function solveLog(root: T, route: LogRoute): LogSolution {
+// Wege mit Angaben (5c-3b): Zielbasis und Bausteine kommen aus der Aufgabe
+function routeOf(route: Exclude<LogRoute, 'werte'>, opts: LogOptions): readonly (readonly [LogStepKind, Transform])[] {
+  const units = opts.units ?? [2, 3, 5]
+  switch (route) {
+    case 'wechsel':
+      return [['wechsel', wechsel(opts.target ?? 2)], ...ROUTES.zusammen]
+    case 'vertauscht':
+      return [
+        ['wechsel', wechsel(opts.target ?? 'e')],
+        ['zahlzerlegen', zahlzerlegen(units)],
+        ['kuerzen', kuerzen],
+      ]
+    case 'abschaetzen':
+      return [
+        ['zahlzerlegen', zahlzerlegen(units)],
+        ['einsetzen', einsetzen(opts.target ?? 10)],
+      ]
+    default:
+      return ROUTES[route]
+  }
+}
+
+export function solveLog(root: T, route: LogRoute, opts: LogOptions = {}): LogSolution {
   const steps: LStep[] = []
   const used: T[] = []
   let current = root
+  // Abschätzen: zuerst mit Zehnerpotenzen eingrenzen (der Term bleibt)
+  if (route === 'abschaetzen') {
+    const first = estimateStep(0, root)
+    if (first) steps.push(first)
+  }
+  const list = route === 'werte' ? [] : routeOf(route, opts)
   for (let guard = 0; guard < 12; guard++) {
     let step: LStep | null = null
     if (route === 'werte') step = valueStep(steps.length, current, used)
     else {
-      for (const [kind, transform] of ROUTES[route]) {
-        step = makeStep(kind, steps.length, current, transform, used)
+      for (const [kind, transform] of list) {
+        step = makeStep(kind, steps.length, current, transform, used, opts)
         if (step) break
       }
     }
     if (!step) break
     steps.push(step)
     current = step.whole
+    // eine Zahl ist fertig (auch der Näherungswert beim Abschätzen)
+    if (isL(current) && current.k === 'rat') break
   }
   return { steps, result: current }
 }

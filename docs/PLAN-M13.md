@@ -379,7 +379,7 @@ Pull Request.
          Produkt zweier Logarithmen mit vertauschten Basen ($\log_{2} 9 \cdot \log_{3} 8 = 6$), Logarithmen aus zwei gegebenen Werten
          abschätzen ($\lg 2 \approx 0{,}301$ und $\lg 3 \approx 0{,}477$: $\lg 12$, $\lg 1{,}5$, $\lg 5 = 1 - \lg 2$), Vorzeichen deuten; als neue
          Familien in Stufe 3 bis 5 des Bausteins, mit eigenen typischen Fehlern (Basiswechsel falsch herum, $\frac{\ln a}{\ln b}$ als
-         $\ln\frac{a}{b}$) und Lernkarte.
+         $\ln\frac{a}{b}$) und Lernkarte. **Fertig** (19.11.2026), Einzelheiten unten unter „Basiswechsel und Abschätzen: so gebaut“.
        - **5c-3c:** Bild „Hochzahlen-Leiter“: Zahlengerade mit den Potenzen der Basis in gleichen Abständen ($\frac{1}{100}$, $\frac{1}{10}$,
          $1$, $10$, $100$ …), der Logarithmus einer Zahl ist ihre Stelle; „Malnehmen“ setzt zwei Pfeile aneinander (aus mal wird plus),
          eine Hochzahl streckt den Pfeil; „Typischen Fehler zeigen“: $\lg(u + v)$ landet nicht bei $\lg u + \lg v$. Beim Ergebnis der
@@ -1273,6 +1273,82 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Stufe 5 baute langsam (nur jede zwanzigste rohe Profi-Aufgabe passte): Die Wurzel steht jetzt vorn im Nenner, beim Zusammenfassen
   gibt es den Fehler „Zähler und Nenner addiert“, die zuletzt gebauten Aufgaben bleiben gemerkt (im Mittel 18 ms je Aufgabe auf
   Stufe 5). Tests dazu im Block „Funde der unabhängigen Prüfung“.
+
+## Basiswechsel und Abschätzen: so gebaut (Schritt 5c-3b)
+
+- **Drei neue Arten** im Baustein „Logarithmengesetze“, keine eigene Nummer (wie die Summen bei den Wurzelgesetzen): Stufe 3 bekommt
+  `basiswechsel` und `vertauscht` (je etwa jede siebte Aufgabe), Stufe 4 `abschaetzen`, `vertauschttief`, `basiswechseltief`, Stufe 5
+  `abschaetzenprofi`, `vertauschtprofi`, `basiswechselprofi`. Die übrigen Arten bleiben, kommen aber seltener dran; alte Nummern der Stufen 3
+  bis 5 bauen deshalb zum Teil andere Aufgaben (wie bei 5c-2b-2).
+- **Basiswechsel** (Weg `wechsel`): zuerst alle Logarithmen zur kleinsten Basis ($\log_{b^{k}} u = \frac{1}{k}\log_{b} u$; Basen 2 mit 4, 8, 16,
+  3 mit 9, 27, 5 mit 25, $\lg$ mit $\log_{100}$), dann wie „zu einem Logarithmus“ (Zahl als Logarithmus, Faktoren als Hochzahl,
+  zusammenfassen). Auftrag „Schreibe als einen Logarithmus zur Basis $2$“. Ab Stufe 4 Brüche als Faktor und Zahlen, in Stufe 5 Klammern und
+  derselbe Buchstabe zu zwei Basen ($\log_{25} s - 3\log_{5} s$); manchmal ein Bruch oder Produkt im Logarithmus ($\log_{4}\frac{x}{y}$).
+- **Vertauschte Basen** (Weg `vertauscht`): Produkte $\log_{p^{i}} q^{j} \cdot \log_{q^{k}} p^{l}$ aus zwei Bausteinen von 2, 3, 5 und 10 (10 nur als
+  $\lg$), drei Faktoren als Kette über 2, 3 und 5, Brüche $\frac{\log_{b} q^{j}}{\log_{b} q^{k}}$ (auch $\lg$, $\ln$). Ab Stufe 3 Kehrwerte
+  ($\log_{3}\frac{1}{8}$), ab Stufe 4 Wurzeln ($\log_{16}\sqrt{27}$). Schritte: mit $\ln$ schreiben (Produkte; bei Brüchen derselben Basis
+  entfällt das), Zahlen als Potenzen der Bausteine mit Hochzahl als Faktor (ganze Zahlen vor den Logarithmen: $\frac{3\ln 3}{8\ln 2}$ statt
+  eines Doppelbruchs), kürzen. Ergebnis eine gekürzte Zahl, nicht 1, höchstens 60.
+- **Abschätzen** (Weg `abschaetzen`): $\lg$ (etwa zwei Drittel) mit $\lg 2 \approx 0{,}301$, $\lg 3 \approx 0{,}477$ oder $\ln$ mit
+  $\ln 2 \approx 0{,}693$, $\ln 3 \approx 1{,}099$ (Hinweis unter der Aufgabe). Zahlen aus 2, 3 und 5 (bei $\ln$ ohne 5, dafür mit $e$) als ganze
+  Zahl, Potenz ($6^{3}$), Kommazahl, Bruch, Wurzel, mit Zehnerpotenz wie in der Technik ($4{,}5 \cdot 10^{3}$); Stufe 5 mit vielen Nullen,
+  Wurzeln aus Brüchen und Kommazahlen, $\ln\sqrt{\frac{e}{6}}$. Schritte: bei $\lg$ zuerst „Zwischen welchen ganzen Zahlen liegt $\lg x$?“
+  (Antworten sind Ungleichungen, „Vorzeichen deuten“: bei Zahlen unter 1 immer die falsche Antwort mit positivem Vorzeichen), dann in
+  Potenzen von 2, 3 und 10 bzw. $e$ zerlegen ($\lg 5 = 1 - \lg 2$), dann einsetzen. Das Ergebnis hat höchstens drei Stellen nach dem Komma
+  (nur Aufgaben, bei denen es mit den gegebenen Werten aufgeht) und liegt höchstens 0,001 neben dem genauen Wert. Ergebnis-Zeile
+  $\lg 12 = 2\lg 2 + \lg 3 \approx 1{,}079$. Jede Art wird einmal gezogen und mit neuen Zahlen versucht, bis die Aufgabe passt, damit
+  seltene Arten nicht untergehen.
+- **Freier Modus:** vertauschte Basen wie „Zahl“ (mit Logarithmen: „Schreibe alle Logarithmen mit derselben Basis, die Zahlen als Potenzen,
+  und kürze.“). Abschätzen: Kommazahl bis $\pm 0{,}0015$ neben dem Ergebnis oder dem genauen Wert (also auch der Wert vom Taschenrechner); mit
+  Logarithmen „Setze die gegebenen Werte ein“; falsche Antworten werden mit derselben Toleranz erkannt, genau oder mit den gegebenen Werten
+  gerechnet (`approxOf`; sie liegen mindestens 0,005 auseinander, sonst baut der Zufall eine neue Aufgabe). Die Tastatur hat beim Abschätzen ein Komma (`KeyboardSpec` `fraction` mit `comma`).
+- **Einsetzen und frühere Fehler:** „Die Zahl vor dem Logarithmus vergessen“ ergibt oft denselben Wert wie „Die Hochzahl beim Zerlegen
+  vergessen“. Er bleibt als Antwort im Schritt „Werte einsetzen“; der freie Modus nennt dann den früheren Fehler.
+- **Lernkarten** „Basiswechsel“ (Schritte Basiswechsel und Kürzen) und „Logarithmen von Zahlen zerlegen und abschätzen“ (Zerlegen,
+  Abschätzen, Einsetzen).
+- **Typische Fehler** (Katalog, `logs/errorRules.ts`):
+
+  | Id | Fehler | Beispiel |
+  | --- | --- | --- |
+  | `log-bas-kehrwert` | Basiswechsel falsch herum | $\log_{2} 9 = \frac{\ln 2}{\ln 9}$ |
+  | `log-bas-bruch` | Bruch der Logarithmen als Logarithmus eines Bruchs | $\log_{2} 9 = \ln\frac{9}{2}$ |
+  | `log-bas-ln` | Das ln weggekürzt | $\frac{\ln 9}{\ln 2} = \frac{9}{2}$ |
+  | `log-bas-mal` | Mit der Hochzahl der Basis malgenommen statt geteilt | $\log_{4} x = 2\log_{2} x$ |
+  | `log-bas-gleich` | Nur die Basis ausgetauscht | $\log_{4} x = \log_{2} x$ |
+  | `log-zz-quotient` | Bruch der Logarithmen als Logarithmus des Bruchs | $\frac{\ln 27}{\ln 9} = \ln 3$ |
+  | `log-zz-mal` | Logarithmus eines Produkts als Produkt der Logarithmen | $\lg 6 = \lg 2 \cdot \lg 3$ |
+  | `log-zz-hoch` | Hochzahl auf den Logarithmus gezogen | $\ln 9 = \left(\ln 3\right)^{2}$ |
+  | `log-zz-hochzahl` | Die Hochzahl beim Zerlegen vergessen | $\lg 12 = \lg 2 + \lg 3$ |
+  | `log-zz-faktor` | Die Hochzahl in den Logarithmus malgenommen | $\ln 9 = \ln 6$ |
+  | `log-zz-wurzel` | Wurzelexponent als Faktor statt im Nenner | $\ln\sqrt{6} = 2\ln 2 + 2\ln 3$ |
+  | `log-zz-bruch` | Logarithmus eines Bruchs als Bruch der Logarithmen | $\lg 1{,}5 = \frac{\lg 3}{\lg 2}$ |
+  | `log-zz-vorzeichen` | Zähler und Nenner vertauscht: Das Vorzeichen stimmt nicht | $\lg 0{,}6 = 1 - \lg 2 - \lg 3$ |
+  | `log-zz-basis` | Den Logarithmus der Basis nicht ausgerechnet | $\lg 5 = 10 - \lg 2$ |
+  | `log-kurz-plus` | Die Zahlen addiert statt malgenommen | $\frac{2\ln 3}{\ln 2} \cdot \frac{3\ln 2}{\ln 3} = 5$ |
+  | `log-kurz-geteilt` | Die Zahlen geteilt statt malgenommen | $\frac{2\ln 3}{\ln 2} \cdot \frac{3\ln 2}{\ln 3} = \frac{2}{3}$ |
+  | `log-kurz-nenner` | Die Zahlen im Nenner vergessen | $\frac{3\ln 3}{2\ln 2} \cdot \frac{3\ln 2}{2\ln 3} = 9$ |
+  | `log-kurz-kehrwert` | Zähler und Nenner vertauscht | $\frac{3\ln 3}{2\ln 3} = \frac{2}{3}$ |
+  | `log-sch-zahl` | Die Zehnerpotenzen statt ihrer Hochzahlen genannt | $10 < \lg 12 < 100$ |
+  | `log-sch-stelle` | Um eine Zehnerpotenz verschätzt | $2 < \lg 12 < 3$ |
+  | `log-sch-vorzeichen` | Vorzeichen falsch: Zahlen unter 1 haben einen negativen Logarithmus | $0 < \lg 0{,}6 < 1$ |
+  | `log-ein-faktor` | Die Zahl vor dem Logarithmus vergessen | $2\lg 2 + \lg 3 \approx 0{,}301 + 0{,}477$ |
+  | `log-ein-tausch` | Die gegebenen Werte vertauscht | $2\lg 2 + \lg 3 \approx 2 \cdot 0{,}477 + 0{,}301$ |
+  | `log-ein-zahl` | Die Zahl ohne Logarithmus vergessen | $1 - \lg 2 \approx -0{,}301$ |
+  | `log-ein-minus` | Das Minus übersehen | $1 - \lg 2 \approx 1{,}301$ |
+
+  Fehler beim Basiswechsel, Zerlegen, Kürzen und Einsetzen gelten überall, wo sie passen (ein Irrtum über die Regel betrifft jeden
+  Logarithmus der Aufgabe), die übrigen wie bisher an der ersten passenden Stelle.
+- **Tests** in `logs/logs.test.ts` (Block „Basiswechsel, vertauschte Basen und Abschätzen“, dazu die Tests je Stufe: Näherung bis 0,002,
+  Ungleichungen, freier Modus mit Toleranz, Katalogbeispiele mit „<“ und „≈“), Browser-Tests in `e2e/logs.spec.ts`. Abwechslung unter
+  200 Aufgaben: Stufe 3 140, Stufe 4 161, Stufe 5 158 Formen, keine über 2,5 %.
+- **Nach der unabhängigen Prüfung** (980 Aufgaben der neuen Arten, jeder Wert, jede falsche Antwort, jede Ungleichung und jede Näherung
+  unabhängig nachgerechnet, das gesetzte LaTeX wieder eingelesen; sonst ohne Fund). Behoben: Bei wenigen Aufgaben wie $\ln 18^{3}$ lag die
+  Näherung 0,0019 neben dem genauen Wert, dann galten der genaue Wert vom Taschenrechner und der Zwischenstand im freien Modus als falsch
+  (jetzt höchstens 0,001, und der genaue Wert zählt auch); vier Erklärungen nannten Beispiele aus echten Aufgaben ($1 < \lg 12 < 2$,
+  $12 = 2^{2} \cdot 3$, „zweistellige Zahl“, $3^{2} = 9$) und verrieten so das Ergebnis des Schritts (jetzt allgemein, ein Test prüft, dass
+  keine Erklärung die richtige Antwort ihres Schritts enthält); „wird der Logarithmus kleiner“ heißt jetzt „dem Betrag nach kleiner“ (für
+  Zahlen unter 1 ist er negativ); falsche Antworten, die mit den gegebenen Werten gerechnet sind, erkennt der freie Modus jetzt auch.
+  Tests im Block „Basiswechsel und Abschätzen: Funde der unabhängigen Prüfung“.
 
 ## Bekannte Risiken
 

@@ -117,11 +117,13 @@ const IMAG: Key = { latex: '\\mathrm{i}', label: '<i>i</i>' }
 // Bildschirm-Tastatur für Brüche: links die Buchstaben der Aufgabe, Hochzahlen und Klammern (bei
 // Bausteinen auch e^x, ln, sin, cos, tan, bei Hyperbelfunktionen e^x, sinh, cosh, tanh, bei Wurzeln √,
 // bei komplexen Zahlen i, bei den Wurzelgesetzen auch die n-te Wurzel, bei den Logarithmengesetzen e, ln, lg und log_a)
-export function fractionKeyboard(letters: readonly string[], blocks: boolean, root = false, imag = false, hyperbolic = false, nthRoot = false, logs?: 'log' | 'exp'): VirtualKeyboardLayout {
+export function fractionKeyboard(letters: readonly string[], blocks: boolean, root = false, imag = false, hyperbolic = false, nthRoot = false, logs?: 'log' | 'exp', comma = false): VirtualKeyboardLayout {
   return withNumberPad(
     'brueche',
     'Brüche',
     flowKeys([
+      // Kommazahlen (Abschätzen bei den Logarithmengesetzen, M13 Schritt 5c-3b)
+      comma ? [{ label: ',', key: ',' }] : [],
       imag ? [IMAG] : [],
       ...letters.map((l) => [l]),
       logs === 'log' ? [{ latex: 'e' }, fnKey('ln'), fnKey('lg'), LOG_KEY] : logs === 'exp' ? [{ latex: 'e' }] : [],
@@ -197,7 +199,7 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
     case 'derivative':
       return [spec.constants ? derivativeKeyboard(true) : DERIVATIVE_KEYBOARD, MORE_FUNCTIONS_KEYBOARD]
     case 'fraction':
-      return [fractionKeyboard(spec.letters, spec.blocks, spec.root, spec.imag, spec.hyperbolic, spec.nthRoot, spec.logs)]
+      return [fractionKeyboard(spec.letters, spec.blocks, spec.root, spec.imag, spec.hyperbolic, spec.nthRoot, spec.logs, spec.comma)]
     case 'rearrange': {
       const main = rearrangeKeyboard(spec.letters, spec.root, spec.exp, spec.pi)
       return spec.trig ? [main, REARRANGE_FUNCTIONS_KEYBOARD] : [main]

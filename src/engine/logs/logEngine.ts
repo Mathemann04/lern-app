@@ -7,8 +7,8 @@ import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../t
 import { formOfLatex } from '../tasks/variety.ts'
 import { type LogStepKind, logErrorRule } from './errorRules.ts'
 import { checkLogAnswer } from './free.ts'
-import type { LStep } from './solve.ts'
-import { type LogFamily, type LogTask, buildLogTaskFrom } from './tasks.ts'
+import { type LStep, knownLine } from './solve.ts'
+import { type LogFamily, type LogTask, buildLogTaskFrom, isChangeFamily } from './tasks.ts'
 import { isL, ratLatex, tExpr, tLatex, termsOf } from './term.ts'
 
 // Baustein „Logarithmengesetze“ der Tätigkeit „Terme umformen“ (M13 Schritt 5c-3a): Nummern „logarithmengesetze.2-4711“. Die
@@ -49,6 +49,11 @@ const HINTS: Readonly<Record<LogStepKind, string>> = {
   zusammenfassen: 'Plus wird zu mal, minus zu geteilt: $\\log u + \\log v - \\log w = \\log\\frac{u \\cdot v}{w}$. Was abgezogen wird, kommt in den Nenner.',
   aufteilen: 'Eine Summe in der Hochzahl wird zum Produkt, eine Differenz zum Bruch: $b^{m + k} = b^{m} \\cdot b^{k}$, $b^{m - k} = \\frac{b^{m}}{b^{k}}$.',
   umkehr: 'Potenz und Logarithmus zur selben Basis heben sich auf: $b^{\\log_{b} u} = u$. Ein Faktor davor wird zur Hochzahl: $b^{k \\log_{b} u} = u^{k}$.',
+  wechsel: 'Basiswechsel: $\\log_{a} u = \\frac{\\ln u}{\\ln a}$, allgemein $\\log_{a} u = \\frac{\\log_{b} u}{\\log_{b} a}$. Oben steht der Logarithmus der Zahl, unten der der alten Basis. Ist die alte Basis eine Potenz der neuen, $a = b^{k}$, so ist $\\log_{b} a = k$.',
+  zahlzerlegen: 'Zerlege jede Zahl in Potenzen der Bausteine aus der Frage; eine $5$ ist $\\frac{10}{2}$, eine Kommazahl ein Bruch mit einer Zehnerpotenz im Nenner. Dann wird aus mal plus, aus geteilt minus, und die Hochzahlen kommen als Faktor davor. Der Logarithmus der Basis selbst ist $1$.',
+  kuerzen: 'Gleiche Logarithmen im Zähler und im Nenner kürzen sich weg wie gleiche Faktoren. Die Zahlen davor bleiben auf ihrer Seite des Bruchstrichs und werden malgenommen.',
+  schaetzen: 'Suche die Zehnerpotenzen links und rechts der Zahl: Aus $10^{k} < x < 10^{k + 1}$ folgt $k < \\lg x < k + 1$. Für Zahlen zwischen $0$ und $1$ ist $k$ negativ.',
+  einsetzen: 'Setze für jeden Logarithmus den gegebenen Wert ein, nimm ihn mit der Zahl davor mal und rechne die Zahlen mit ihrem Vorzeichen dazu.',
 }
 
 const WHY: Readonly<Record<LogStepKind, string>> = {
@@ -62,10 +67,19 @@ const WHY: Readonly<Record<LogStepKind, string>> = {
   zusammenfassen: 'Logarithmen derselben Basis mit Plus werden zum Logarithmus des Produkts, abgezogene kommen in den Nenner: $\\log u + \\log v - \\log w = \\log\\frac{u \\cdot v}{w}$.',
   aufteilen: 'Eine Summe in der Hochzahl wird zu einem Produkt von Potenzen, eine Differenz zu einem Bruch: $b^{m + k} = b^{m} \\cdot b^{k}$, $b^{m - k} = \\frac{b^{m}}{b^{k}}$.',
   umkehr: 'Potenz und Logarithmus zur selben Basis heben sich auf, $b^{\\log_{b} u} = u$; ein Faktor vor dem Logarithmus wird zur Hochzahl, $b^{k \\log_{b} u} = \\left(b^{\\log_{b} u}\\right)^{k} = u^{k}$.',
+  wechsel: 'Aus $u = a^{\\log_{a} u}$ folgt mit dem Logarithmus zur Basis $b$ auf beiden Seiten $\\log_{b} u = \\log_{a} u \\cdot \\log_{b} a$, also $\\log_{a} u = \\frac{\\log_{b} u}{\\log_{b} a}$. Bei $a = b^{k}$ ist $\\log_{b} a = k$, also $\\log_{b^{k}} u = \\frac{1}{k}\\log_{b} u$.',
+  zahlzerlegen: 'Mit den Gesetzen wird der Logarithmus einer Zahl zu einer Summe aus Logarithmen ihrer Bausteine: aus mal wird plus, aus geteilt minus, Hochzahlen und Wurzeln kommen als Faktor davor. $\\lg 10 = 1$ und $\\ln e = 1$ werden zu Zahlen.',
+  kuerzen: 'Ein Logarithmus wie $\\ln 3$ ist eine feste Zahl ungleich $0$. Steht er im Zähler und im Nenner, kürzt er sich weg; übrig bleiben die Zahlen davor.',
+  schaetzen: 'Der Logarithmus wächst mit der Zahl. Liegt die Zahl zwischen zwei benachbarten Zehnerpotenzen, liegt ihr Logarithmus zwischen deren Hochzahlen.',
+  einsetzen: 'Mit den gegebenen Näherungswerten wird aus der Zerlegung eine Zahl. Weil die Werte gerundet sind, ist auch das Ergebnis nur auf etwa drei Stellen nach dem Komma genau.',
 }
 
 function explanationOf(step: LStep): Explanation {
-  const line = `$${step.before} = ${step.correct}$`
+  if (step.interval) {
+    const line = `$${step.interval.because}$, also $${step.correct}$`
+    return { detailed: `${WHY[step.kind]} Hier ist ${line}.`, short: `${line}.` }
+  }
+  const line = `$${step.before} ${step.kind === 'einsetzen' ? '\\approx' : '='} ${step.correct}$`
   return { detailed: `${WHY[step.kind]} So wird ${line}.`, short: line }
 }
 
@@ -81,18 +95,31 @@ export const LOG_STEP_CARDS: Readonly<Record<LogStepKind, string>> = {
   sammeln: 'log-klammer',
   aufteilen: 'log-umkehr',
   umkehr: 'log-umkehr',
+  // seit 5c-3b
+  wechsel: 'log-basis',
+  kuerzen: 'log-basis',
+  zahlzerlegen: 'log-schaetzen',
+  schaetzen: 'log-schaetzen',
+  einsetzen: 'log-schaetzen',
 }
 
 // Zeilen für „Bisher“: beim einzeln Ausrechnen der Logarithmus mit seinem Wert, sonst der ganze Term
-const establishedOf = (step: LStep): string[] => (step.part ? [`${step.before} = ${step.correct}`] : [`= ${step.correct}`])
+// beim Abschätzen die Ungleichung, beim Einsetzen mit ≈; nach der Ungleichung wieder mit der Aufgabe vorn (sonst läse man -1 = …)
+function establishedOf(step: LStep, afterInterval: boolean): string[] {
+  if (step.interval) return [step.correct]
+  if (step.part || afterInterval) return [`${step.before} = ${step.correct}`]
+  return [`${step.kind === 'einsetzen' ? '\\approx' : '='} ${step.correct}`]
+}
 
-function guidedStep(step: LStep, index: number, rng: Rng, focus?: string): GuidedStep {
+function guidedStep(step: LStep, index: number, rng: Rng, focus?: string, afterInterval = false): GuidedStep {
   const ordered = rng.shuffle(step.wrongs)
   const first = focus ? ordered.filter((w) => w.rule === focus) : []
   const wrongs = [...first, ...ordered.filter((w) => !first.includes(w))].slice(0, 3)
+  // beim Abschätzen sind die Antworten Ungleichungen ohne eigenen Term
+  const exprOf = (t: LStep['whole']) => (step.interval ? {} : { expr: tExpr(t) })
   const choices: Choice[] = [
-    { id: 'richtig', content: `$${step.correct}$`, correct: true, expr: tExpr(step.whole) },
-    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: `$${w.latex}$`, correct: false, expr: tExpr(w.whole), errorRuleId: w.rule, whyWrong: logErrorRule(w.rule).why })),
+    { id: 'richtig', content: `$${step.correct}$`, correct: true, ...exprOf(step.whole) },
+    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: `$${w.latex}$`, correct: false, ...exprOf(w.whole), errorRuleId: w.rule, whyWrong: logErrorRule(w.rule).why })),
   ]
   return {
     id: `${index + 1}-${step.id}`,
@@ -102,7 +129,7 @@ function guidedStep(step: LStep, index: number, rng: Rng, focus?: string): Guide
     choices: rng.shuffle(choices),
     hint: HINTS[step.kind],
     explanation: explanationOf(step),
-    established: establishedOf(step),
+    established: establishedOf(step, afterInterval),
     cards: [LOG_STEP_CARDS[step.kind]],
   }
 }
@@ -111,10 +138,12 @@ export function logInstruction(task: LogTask): string {
   switch (task.target) {
     case 'zahl':
       return 'Berechne ohne Taschenrechner'
+    case 'naeherung':
+      return 'Berechne näherungsweise ohne Taschenrechner'
     case 'summe':
       return task.family === 'vereinfachen' ? 'Vereinfache' : 'Schreibe als Summe von Logarithmen'
     case 'einlog':
-      return 'Schreibe als einen Logarithmus'
+      return isChangeFamily(task.family) ? `Schreibe als einen Logarithmus zur Basis $${task.base}$` : 'Schreibe als einen Logarithmus'
     case 'potenz':
       return 'Vereinfache'
   }
@@ -124,12 +153,16 @@ export function logNote(task: LogTask): string {
   switch (task.target) {
     case 'zahl':
       return 'Schreibe das Ergebnis als ganze Zahl oder als gekürzten Bruch.'
+    case 'naeherung':
+      return `Gegeben: ${knownLine(task.base ?? 10)}. Schreibe das Ergebnis als Kommazahl mit drei Stellen nach dem Komma.`
     case 'summe':
       return task.family === 'vereinfachen'
         ? 'Alle Buchstaben stehen für positive Zahlen. Schreibe das Ergebnis als Summe von Logarithmen einzelner Buchstaben, jeden nur einmal.'
         : 'Alle Buchstaben stehen für positive Zahlen. Logarithmen von Zahlen rechnest du aus; am Ende steht jeder Buchstabe in einem eigenen Logarithmus.'
     case 'einlog':
-      return 'Alle Buchstaben stehen für positive Zahlen. Am Ende steht ein einziger Logarithmus ohne Faktor davor.'
+      return isChangeFamily(task.family)
+        ? `Alle Buchstaben stehen für positive Zahlen. Wechsle zuerst zur Basis $${task.base}$; am Ende steht ein einziger Logarithmus ohne Faktor davor.`
+        : 'Alle Buchstaben stehen für positive Zahlen. Am Ende steht ein einziger Logarithmus ohne Faktor davor.'
     case 'potenz':
       return 'Alle Buchstaben stehen für positive Zahlen. Schreibe das Ergebnis ohne Logarithmus und ohne negative Hochzahlen.'
   }
@@ -146,6 +179,11 @@ const RULE_HINT_PARTS: Readonly<Record<LogStepKind, string>> = {
   zusammenfassen: 'fasse zu einem Logarithmus zusammen',
   aufteilen: 'teile die Potenz in ein Produkt bzw. einen Bruch auf',
   umkehr: 'löse Potenz und Logarithmus mit $b^{k \\log_{b} u} = u^{k}$ auf',
+  wechsel: 'wechsle die Basis mit $\\log_{a} u = \\frac{\\log_{b} u}{\\log_{b} a}$',
+  zahlzerlegen: 'schreibe die Zahlen als Potenzen und zerlege',
+  kuerzen: 'kürze gleiche Logarithmen',
+  schaetzen: 'grenze mit Zehnerpotenzen ab',
+  einsetzen: 'setze die gegebenen Werte ein',
 }
 
 function ruleHintOf(task: LogTask): Explanation {
@@ -178,9 +216,11 @@ function valuesLine(task: LogTask): string | null {
 export function planLogTask(ref: TaskRef, focus?: string, family?: LogFamily): GuidedTask {
   const task = buildLogTask(ref, family)
   const s = seedBlock(ref.seed)?.s ?? ref.seed
-  const steps = task.solution.steps.map((step, i) => guidedStep(step, i, createRng(`logarithmengesetze-geführt:${ref.level}:${s}:${i}`), focus))
+  const steps = task.solution.steps.map((step, i) => guidedStep(step, i, createRng(`logarithmengesetze-geführt:${ref.level}:${s}:${i}`), focus, i > 0 && task.solution.steps[i - 1].interval !== undefined))
   const resultLatex = tLatex(task.solution.result)
   const line = valuesLine(task)
+  // Abschätzen: genaue Zerlegung, dann der Näherungswert
+  const split = task.target === 'naeherung' ? task.solution.steps.find((st) => st.kind === 'zahlzerlegen') : undefined
   return {
     ref,
     instruction: logInstruction(task),
@@ -191,7 +231,7 @@ export function planLogTask(ref: TaskRef, focus?: string, family?: LogFamily): G
     steps,
     ruleHint: ruleHintOf(task),
     result: tExpr(task.solution.result),
-    resultLatex: line ? `${task.latex} = ${line} = ${resultLatex}` : `${task.latex} = ${resultLatex}`,
+    resultLatex: split ? `${task.latex} = ${split.correct} \\approx ${resultLatex}` : line ? `${task.latex} = ${line} = ${resultLatex}` : `${task.latex} = ${resultLatex}`,
     cards: [...new Set(steps.flatMap((st) => st.cards))],
   }
 }
@@ -201,7 +241,16 @@ export function prepareLogFree(ref: TaskRef): FreeTask {
   return {
     answerLabel: '=',
     inputLabel: 'Dein Ergebnis',
-    keyboard: { kind: 'fraction', letters: task.letters, blocks: false, root: task.target !== 'zahl', nthRoot: task.target !== 'zahl', logs: task.target !== 'zahl' && task.target !== 'potenz' ? 'log' : task.target === 'potenz' ? 'exp' : undefined },
+    keyboard: {
+      kind: 'fraction',
+      letters: task.letters,
+      blocks: false,
+      root: task.target !== 'zahl' && task.target !== 'naeherung',
+      nthRoot: task.target !== 'zahl' && task.target !== 'naeherung',
+      logs: task.target === 'summe' || task.target === 'einlog' ? 'log' : task.target === 'potenz' ? 'exp' : undefined,
+      // Abschätzen: Kommazahl eintippen (5c-3b)
+      ...(task.target === 'naeherung' ? { comma: true } : {}),
+    },
     check: (latex) => checkLogAnswer(task, latex),
   }
 }

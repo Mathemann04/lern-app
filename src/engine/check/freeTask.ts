@@ -34,7 +34,7 @@ export type KeyboardSpec =
   | { readonly kind: 'derivative'; readonly constants?: boolean }
   // nthRoot: auch die Taste für die n-te Wurzel (Wurzelgesetze, M13 Schritt 5c-2b); logs: Tasten ln, lg, log_a und e ('log')
   // bzw. nur e ('exp') bei den Logarithmengesetzen (M13 Schritt 5c-3a)
-  | { readonly kind: 'fraction'; readonly letters: readonly string[]; readonly blocks: boolean; readonly root: boolean; readonly imag?: boolean; readonly hyperbolic?: boolean; readonly nthRoot?: boolean; readonly logs?: 'log' | 'exp' }
+  | { readonly kind: 'fraction'; readonly letters: readonly string[]; readonly blocks: boolean; readonly root: boolean; readonly imag?: boolean; readonly hyperbolic?: boolean; readonly nthRoot?: boolean; readonly logs?: 'log' | 'exp'; readonly comma?: boolean }
   | { readonly kind: 'rearrange'; readonly letters: readonly string[]; readonly root: boolean; readonly exp?: boolean; readonly trig?: boolean; readonly pi?: boolean }
   // Vektoren (M7): Zahlen, Brüche, Wurzeln, Klammern, Komma
   | { readonly kind: 'vector' }

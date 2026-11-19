@@ -1,6 +1,6 @@
 import type { Card } from './cards.ts'
 
-// Lernkarten zu den Logarithmengesetzen (M13 Schritt 5c-3a) im Ordner „Terme umformen“. Beispiele sind Aufgaben des Baukastens
+// Lernkarten zu den Logarithmengesetzen (M13 Schritt 5c-3a, Basiswechsel und Abschätzen seit 5c-3b) im Ordner „Terme umformen“. Beispiele sind Aufgaben des Baukastens
 // (engine/logs/tasks.ts: Stufe, Familie und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler „log-…“ steht
 // auf genau einer Karte; welche Karte ein Schritt zeigt, steht in LOG_STEP_CARDS (logs/logEngine.ts).
 
@@ -71,5 +71,31 @@ export const LOG_CARD_LIST: readonly Card[] = [
     when: 'Wenn in der Hochzahl einer Potenz ein Logarithmus zur selben Basis steht, etwa $e^{\\ldots \\ln \\ldots}$ oder $10^{\\ldots \\lg \\ldots}$.',
     examples: [{ logs: { level: 3, family: 'umkehr', seed: 4 } }, { logs: { level: 1, family: 'umkehrzahl', seed: 3 } }, { logs: { level: 4, family: 'umkehrtief', seed: 3 } }],
     errors: ['log-auf-summe', 'log-auf-minus', 'log-umk-faktor', 'log-umk-wurzel', 'log-umk-produkt', 'log-umk-potenz'],
+  },
+  {
+    id: 'log-basis',
+    topic: 'brueche',
+    title: 'Basiswechsel',
+    level: 3,
+    rules: [],
+    formulas: [r`\log_{a} u = \frac{\ln u}{\ln a}`, r`\log_{a} u = \frac{\log_{b} u}{\log_{b} a}`, r`\log_{b^{k}} u = \frac{1}{k} \log_{b} u`, r`\log_{a} b \cdot \log_{b} c = \log_{a} c`],
+    memo: 'Beim Basiswechsel teilst du durch den Logarithmus der alten Basis: oben die Zahl, unten die Basis. So lassen sich Logarithmen verschiedener Basen zusammenfassen, malnehmen und kürzen.',
+    note: 'Ist die alte Basis eine Potenz der neuen, wird es einfach: $\\log_{4} x = \\frac{\\log_{2} x}{\\log_{2} 4} = \\frac{1}{2}\\log_{2} x$. Bei Produkten mit vertauschten Basen wie $\\log_{2} 9 \\cdot \\log_{3} 8$ schreibst du alles mit $\\ln$, die Zahlen als Potenzen, und kürzt. $\\frac{\\ln u}{\\ln a}$ ist ein Bruch aus zwei Logarithmen, nicht $\\ln\\frac{u}{a}$, und $\\ln$ lässt sich nicht kürzen.',
+    when: 'Wenn Logarithmen verschiedener Basen in einer Aufgabe stehen, und für den Taschenrechner, der nur $\\ln$ und $\\lg$ kennt.',
+    examples: [{ logs: { level: 3, family: 'basiswechsel', seed: 1 } }, { logs: { level: 3, family: 'vertauscht', seed: 2 } }, { logs: { level: 4, family: 'vertauschttief', seed: 3 } }],
+    errors: ['log-bas-kehrwert', 'log-bas-bruch', 'log-bas-ln', 'log-bas-mal', 'log-bas-gleich', 'log-kurz-plus', 'log-kurz-geteilt', 'log-kurz-nenner', 'log-kurz-kehrwert'],
+  },
+  {
+    id: 'log-schaetzen',
+    topic: 'brueche',
+    title: 'Logarithmen von Zahlen zerlegen und abschätzen',
+    level: 3,
+    rules: [],
+    formulas: [r`\lg 12 = \lg\left(2^{2} \cdot 3\right) = 2\lg 2 + \lg 3`, r`\lg 5 = \lg\frac{10}{2} = 1 - \lg 2`, r`10^{k} < x < 10^{k + 1} \implies k < \lg x < k + 1`],
+    memo: 'Zerlege die Zahl in Potenzen von Zahlen, deren Logarithmus du kennst, etwa $2$, $3$ und $10$. Aus mal wird plus, aus geteilt minus, Hochzahlen kommen als Faktor davor; dann setzt du die gegebenen Werte ein.',
+    note: 'Schätze zuerst mit Zehnerpotenzen ab, das ist zugleich die Probe: $\\lg 12$ liegt zwischen $1$ und $2$, weil $10 < 12 < 100$. Zahlen zwischen $0$ und $1$ haben einen negativen Logarithmus, zum Beispiel $\\lg 0{,}6 < 0$. Der Logarithmus der Basis ist $1$: $\\lg 10 = 1$, $\\ln e = 1$.',
+    when: 'Wenn ein Logarithmus ohne Taschenrechner aus gegebenen Werten wie $\\lg 2 \\approx 0{,}301$ berechnet werden soll, und wenn Zahlen in Logarithmen als Potenzen geschrieben werden, um zu kürzen.',
+    examples: [{ logs: { level: 4, family: 'abschaetzen', seed: 2 } }, { logs: { level: 4, family: 'abschaetzen', seed: 4 } }, { logs: { level: 3, family: 'vertauscht', seed: 1 } }],
+    errors: ['log-zz-mal', 'log-zz-hoch', 'log-zz-hochzahl', 'log-zz-faktor', 'log-zz-wurzel', 'log-zz-bruch', 'log-zz-vorzeichen', 'log-zz-basis', 'log-zz-quotient', 'log-sch-zahl', 'log-sch-stelle', 'log-sch-vorzeichen', 'log-ein-faktor', 'log-ein-tausch', 'log-ein-zahl', 'log-ein-minus'],
   },
 ]
