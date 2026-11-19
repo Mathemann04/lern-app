@@ -214,7 +214,7 @@ export const SOLVED: Readonly<Record<Missing, Partial<Readonly<Record<Sym, Solve
       right: { tex: T`v_0 = v - a\,t`, f: (q) => q.v - q.a * q.t },
       alts: [
         { rule: 'phys-bew-umstellen-vorzeichen', tex: T`v_0 = v + a\,t`, f: (q) => q.v + q.a * q.t },
-        { rule: 'phys-bew-start-ende-vertauscht', tex: T`v_0 = a\,t - v`, f: (q) => q.a * q.t - q.v },
+        { rule: 'phys-bew-mal-statt-geteilt', tex: T`v_0 = v - \frac{a}{t}`, f: (q) => q.v - q.a / q.t },
       ],
     },
     a: {
@@ -887,7 +887,10 @@ function setup(rng: Rng, m: Accelerator, mode: Mode, unknown: readonly Sym[], ma
 // vals: die Werte, mit denen der Fehler rechnet (Klausurniveau: mit ihnen geht es im zweiten Teil weiter)
 type InsertWrong = Wrong & { readonly vals: Q5 }
 
-function insertWrongs(f: F, solved: Solved, st: Setup, w: Sym): InsertWrong[] {
+// falsche Formeln, die zur Wahl standen (sonst alle: schon aufgelöste Formeln stehen nicht zur Wahl)
+const shownAlts = (alts: readonly Alt[], step: GuidedStep | undefined) => (step ? alts.filter((a) => step.choices.some((c) => c.content === `$${a.tex}$`)) : alts)
+
+function insertWrongs(f: F, alts: readonly Alt[], st: Setup, w: Sym): InsertWrong[] {
   const out: InsertWrong[] = []
   const { inputs, mode, q } = st
   const right = fill(inputs.right)
@@ -897,7 +900,7 @@ function insertWrongs(f: F, solved: Solved, st: Setup, w: Sym): InsertWrong[] {
     if (inputs.right.a !== undefined) out.push({ rule: 'phys-bew-bremsen-positiv', value: f.f({ ...right, a: -right.a }), vals: { ...right, a: -right.a } })
     else if (w === 'a') out.push({ rule: 'phys-bew-bremsen-positiv', value: -q.a, vals: right })
   }
-  for (const alt of solved.alts) out.push({ rule: alt.rule, value: alt.f(right), vals: right })
+  for (const alt of alts) out.push({ rule: alt.rule, value: alt.f(right), vals: right })
   return out
 }
 
@@ -915,8 +918,9 @@ function deeperTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Accele
   if (zero) steps.push(standStep(rng, zero.sym as 'v0' | 'v', m, focus, BESCHLEUNIGT_CARDS.formeln))
   if (mode === 'brems') steps.push(axisStep(rng, m, shown.find((x) => x.sym === 'a')?.given.value ?? null, focus, card))
   steps.push(formulaStep(rng, missing, w, shown.map((x) => x.sym), q.v0 === 0, focus, BESCHLEUNIGT_CARDS.formeln))
-  if (!solved.isolated) steps.push(rearrangeStep(rng, missing, w, solved, q, focus, BESCHLEUNIGT_CARDS.formeln))
-  const wrong = insertWrongs(solved.right, solved, st, w)
+  const rearranged = solved.isolated ? undefined : rearrangeStep(rng, missing, w, solved, q, focus, BESCHLEUNIGT_CARDS.formeln)
+  if (rearranged) steps.push(rearranged)
+  const wrong = insertWrongs(solved.right, shownAlts(solved.alts, rearranged), st, w)
   const { choices, kept } = valueChoices(rng, result, wrong, show(w), focus, { scale: Math.abs(result) })
   if (choices.length < 3) return null
   steps.push({
@@ -988,8 +992,9 @@ function chainTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Acceler
   if (zero) steps.push(standStep(rng, zero.sym as 'v0' | 'v', m, focus, BESCHLEUNIGT_CARDS.formeln))
   if (mode === 'brems') steps.push(axisStep(rng, m, shown.find((s) => s.sym === 'a')?.given.value ?? null, focus, card))
   steps.push(formulaStep(rng, mx, x, shown.map((s) => s.sym), q.v0 === 0, focus, BESCHLEUNIGT_CARDS.formeln))
-  if (!solvedX.isolated) steps.push(rearrangeStep(rng, mx, x, solvedX, q, focus, BESCHLEUNIGT_CARDS.formeln))
-  const xWrong = insertWrongs(solvedX.right, solvedX, st, x)
+  const rearranged = solvedX.isolated ? undefined : rearrangeStep(rng, mx, x, solvedX, q, focus, BESCHLEUNIGT_CARDS.formeln)
+  if (rearranged) steps.push(rearranged)
+  const xWrong = insertWrongs(solvedX.right, shownAlts(solvedX.alts, rearranged), st, x)
   const first = valueChoices(rng, xValue, xWrong, show(x), focus, { scale: Math.abs(xValue) })
   if (first.choices.length < 3) return null
   steps.push({
@@ -1003,12 +1008,12 @@ function chainTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Acceler
     cards: [card],
   })
   // zweite Formel: schon nach y aufgelöst, mit den Fehlern beim Umstellen
-  const yAlts = solvedY.alts.filter((a) => !alike(a.f(q), result) || !Number.isFinite(a.f(q)))
+  const yAll = solvedY.alts.filter((a) => !alike(a.f(q), result) || !Number.isFinite(a.f(q)))
   steps.push({
     id: 'formel-2',
     title: 'Zweite Größe',
     question: T`Jetzt ist auch $${TEX[x]}$ bekannt. Welche Formel liefert $${TEX[y]}$?`,
-    choices: textChoices(rng, `$${solvedY.right.tex}$`, yAlts.map((a) => ({ rule: a.rule, content: `$${a.tex}$` })), focus),
+    choices: textChoices(rng, `$${solvedY.right.tex}$`, yAll.map((a) => ({ rule: a.rule, content: `$${a.tex}$` })), focus),
     hint: T`Nimm eine Grundformel mit $${TEX[y]}$ und $${TEX[x]}$, in der sonst nur Gegebenes steht, und stelle sie nach $${TEX[y]}$ um.`,
     explanation: {
       detailed: T`In $${BASE[my]}$ stehen $${TEX[y]}$, das eben berechnete $${TEX[x]}$ und gegebene Größen. Nach $${TEX[y]}$ umgestellt: $${solvedY.right.tex}$.`,
@@ -1017,7 +1022,8 @@ function chainTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Acceler
     established: solvedY.right.tex,
     cards: [BESCHLEUNIGT_CARDS.formeln],
   })
-  // Fehler der ersten Größe mit ihren Werten weitergerechnet, dazu falsch umgestellt
+  // Fehler der ersten Größe mit ihren Werten weitergerechnet, dazu die falschen Formeln, die zur Wahl standen
+  const yAlts = shownAlts(yAll, steps.at(-1))
   const known = fill(st.inputs.right)
   const yWrong: Wrong[] = [
     ...(first.kept as InsertWrong[]).filter((k) => !k.sameValue).map((k) => ({ rule: k.rule, value: solvedY.right.f({ ...k.vals, [x]: k.value }) })),
@@ -1380,6 +1386,8 @@ const ratioOf = (factors: readonly Factor[], ratios: Readonly<Record<string, num
 // Zeiten und Strecken mit einfachem Faktor
 const speedPairs = (m: Accelerator) => m.speeds.flatMap((v1) => m.speeds.filter((v2) => fewDecimals(v2 / v1, 2) && Math.abs(v2 / v1 - 1) >= 0.2).map((v2) => [v1, v2] as const))
 const SCALE = [2, 3, 0.5, 1.5, 4, 2.5]
+// Verzögerung auf nasser Straße in Prozent der trockenen
+const WET_SHARES = [50, 60, 70, 75, 80]
 const ROOT_SCALE = [4, 9, 0.25, 2.25, 16]
 
 // Bild zur Faktorfrage: die zweite Situation (Bremsen mit den neuen Werten bis zum Stillstand oder Anfahren aus dem Stand)
@@ -1420,27 +1428,26 @@ function factorTask(rng: Rng, ref: TaskRef, focus: string | undefined, kind: Fac
     if (speeds.length === 0) return null
     const [v1, v2Pick] = rng.pick(speeds)
     const v2 = changesV ? v2Pick : v1
-    const brakes = [...m.brakes].sort((x, y) => x - y)
-    const a1 = changesA ? brakes.at(-1)! : rng.pick(brakes)
-    const softer = brakes.filter((x) => x <= 0.8 * a1)
-    if (changesA && softer.length === 0) return null
-    const a2 = changesA ? rng.pick(softer) : a1
+    // die Verzögerung selbst steht nicht im Text (sonst widerspräche ihr der gerundete alte Wert), auf nasser Straße nur ihr Anteil
+    const a1 = rng.pick(m.brakes)
+    const share = changesA ? rng.pick(WET_SHARES) : 100
     const v1Si = toSi(v1, m.kind)
     const v2Si = toSi(v2, m.kind)
-    ratios = { [VB]: v2Si / v1Si, [AB]: a2 / a1 }
-    pairs = { [VB]: [v1, v2], [AB]: [a1, a2] }
+    ratios = { [VB]: v2Si / v1Si, [AB]: share / 100 }
+    pairs = { [VB]: [v1, v2], [AB]: [100, share] }
     const isWay = kind.target.unit === 'm'
     q1 = Number((isWay ? (v1Si * v1Si) / (2 * a1) : v1Si / a1).toPrecision(2))
     const q1Tex = givenLatex(q1, kind.target.unit, 2)
     const vTex = (v: number) => givenLatex(v, unitV)
     const what = isWay ? `kommt ${m.the} nach $${q1Tex}$ zum Stehen` : `dauert eine Vollbremsung $${q1Tex}$`
     const askOld = isWay ? 'Wie lang ist der Bremsweg' : 'Wie lange dauert die Vollbremsung'
+    const wet = `Auf nasser Straße ist die Verzögerung nur $${share}\\,\\%$ so groß.`
     if (changesV && changesA) {
-      note = `Bei $${vTex(v1)}$ auf trockener Straße ${what}; die Verzögerung ist dabei $${givenLatex(a1, 'm/s^2')}$. Auf nasser Straße sind es nur $${givenLatex(a2, 'm/s^2')}$. ${askOld} dann bei $${vTex(v2)}$?`
+      note = `${m.who} ${m.verb} ${m.where}. Bei $${vTex(v1)}$ auf trockener Straße ${what}. ${wet} ${askOld} dann bei $${vTex(v2)}$?`
     } else if (changesV) {
       note = `${m.who} ${m.verb} ${m.where}. Bei $${vTex(v1)}$ ${what}. ${askOld} bei $${vTex(v2)}$ mit derselben Verzögerung?`
     } else {
-      note = `Auf trockener Straße kommt ${m.the} von $${vTex(v1)}$ aus nach $${q1Tex}$ zum Stehen; die Verzögerung ist dabei $${givenLatex(a1, 'm/s^2')}$. Auf nasser Straße sind es nur $${givenLatex(a2, 'm/s^2')}$. Wie lang ist der Bremsweg dann bei derselben Geschwindigkeit?`
+      note = `${m.who} ${m.verb} ${m.where}. Auf trockener Straße kommt ${m.the} von $${vTex(v1)}$ aus nach $${q1Tex}$ zum Stehen. ${wet} Wie lang ist der Bremsweg dann bei derselben Geschwindigkeit?`
     }
     // Bild mit dem Ergebnis (gerundeter alter Wert mal Faktor), damit Bild und Antwort zusammenpassen
     const result = q1 * ratioOf(kind.factors, ratios)

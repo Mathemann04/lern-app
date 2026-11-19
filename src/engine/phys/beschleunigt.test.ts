@@ -198,7 +198,15 @@ function formulaValue(content: string, k: Known): { wanted: Sym; value: number }
 }
 
 // Gegenrechnung einer Rechnung „beschleunigt“: Ergebnis (in SI) und Werte typischer Fehler im letzten Schritt
-type Check = { readonly result: number; readonly wrong: Readonly<Record<string, number>>; readonly known: Known; readonly full: Record<Sym, number>; readonly brake: boolean; readonly first?: { readonly sym: Sym; readonly value: number; readonly wrong: Readonly<Record<string, number>> } }
+type Check = {
+  readonly result: number
+  readonly wrong: Readonly<Record<string, number>>
+  readonly known: Known
+  readonly full: Record<Sym, number>
+  readonly brake: boolean
+  readonly read?: Read
+  readonly first?: { readonly sym: Sym; readonly value: number; readonly wrong: Readonly<Record<string, number>> }
+}
 
 function recompute(calc: Calc): Check {
   const note = calc.task.note!
@@ -240,10 +248,10 @@ function recompute(calc: Calc): Check {
   if (level < 3) {
     const w = level === 1 ? WANTED_TEX[calc.task.answerLabel!] : askedOf(note)
     expect(WANTED_TEX[calc.task.answerLabel!], calc.form).toBe(w)
-    return { result: full[w], wrong: errorsOf(w), known: read.si, full, brake: read.brake }
+    return { result: full[w], wrong: errorsOf(w), known: read.si, full, brake: read.brake, read }
   }
   const [x, y] = askedPair(note)
-  return { result: full[y], wrong: {}, known: read.si, full, brake: read.brake, first: { sym: x, value: full[x], wrong: errorsOf(x) } }
+  return { result: full[y], wrong: {}, known: read.si, full, brake: read.brake, read, first: { sym: x, value: full[x], wrong: errorsOf(x) } }
 }
 
 function recomputeFactor(calc: Calc): Check {
@@ -251,10 +259,12 @@ function recomputeFactor(calc: Calc): Check {
   const id = calc.form.split(':')[2]
   const qs = quantities(note)
   const speeds = ofUnit(qs, ['km/h', 'm/s'])
-  const accels = ofUnit(qs, ['m/s^2'])
   const times = ofUnit(qs, ['s'])
   const lens = ofUnit(qs, ['m'])
   const ratio = (list: readonly Q[]) => list[1].value / list[0].value
+  // „Auf nasser Straße ist die Verzögerung nur $60\,\%$ so groß.“
+  const share = /nur \$(\d+)\\,\\%\$ so groß/.exec(note)
+  const accels: readonly Q[] = share ? [{ value: 100, unit: '%', at: 0 }, { value: Number(share[1]), unit: '%', at: 0 }] : []
   // Ergebnis: alter Wert mal Faktor; Fehler mit anderen Hochzahlen
   const of = (old: number, parts: readonly (readonly [number, number])[]) => old * parts.reduce((k, [r, e]) => k * r ** e, 1)
   let old: number
@@ -386,6 +396,57 @@ describe('Beschleunigen und Bremsen: Gegenrechnung', () => {
           if (c.correct) expect(near(f.value, check.full[f.wanted], 1e-6), `${where}: ${c.content} gibt ${f.value} statt ${check.full[f.wanted]}`).toBe(true)
           else expect(Number.isFinite(f.value) && near(f.value, check.full[f.wanted], 0.01), `${where}: ${c.content} ist gleichwertig`).toBe(false)
         }
+      }
+    }
+    expect(checked).toBeGreaterThan(200)
+  })
+
+  it.each(LEVELS)('Stufe %i: falsche Zahlen beim Einsetzen sind der Wert ihrer falschen Formel oder ihres früheren Fehlers', (level) => {
+    let checked = 0
+    const addTo = (map: Map<string, number[]>, rule: string, value: number) => {
+      if (!Number.isFinite(value)) return
+      if (!map.has(rule)) map.set(rule, [])
+      map.get(rule)!.push(value)
+    }
+    for (const calc of calcs(level, 250)) {
+      if (calc.form.startsWith('bremsweg-faktor') || calc.form.includes('anhalteweg')) continue
+      const check = recompute(calc)
+      const steps = calc.task.steps
+      const where = `${calc.form}: ${calc.task.note}`
+      // Werte, die eine falsche Antwort haben darf: Fehler beim Umrechnen und beim Vorzeichen, falsch umgestellte Formel
+      const cand = new Map<string, number[]>()
+      for (const [rule, value] of Object.entries(level === 3 ? check.first!.wrong : check.wrong)) addTo(cand, rule, value)
+      const formulas = steps.find((s) => s.id === (level === 1 ? 'formel' : 'umstellen'))
+      if (formulas) for (const c of formulas.choices) if (!c.correct) addTo(cand, c.errorRuleId!, formulaValue(c.content, check.known)!.value)
+      const insert = steps.find((s) => s.id === (level === 3 ? 'einsetzen-1' : 'einsetzen'))!
+      for (const c of insert.choices) {
+        const list = cand.get(c.errorRuleId ?? '')
+        if (c.correct || !list) continue
+        checked++
+        expect(list.some((v) => shownClose(valueOf(c.content), v)), `${where}: ${c.errorRuleId} ${c.content} statt ${list.join(' oder ')}`).toBe(true)
+      }
+      if (level < 3) continue
+      // zweite Größe: falsche zweite Formel mit richtiger erster Größe, oder ein Fehler der ersten Größe weitergerechnet
+      const x = check.first!.sym
+      const read = check.read!
+      const second = steps.find((s) => s.id === 'formel-2')!
+      const right = second.choices.find((c) => c.correct)!.content
+      const candY = new Map<string, number[]>()
+      for (const c of second.choices) if (!c.correct) addTo(candY, c.errorRuleId!, formulaValue(c.content, { ...check.known, [x]: check.first!.value })!.value)
+      const knownOf = (rule: string): Known =>
+        rule === 'phys-bew-nicht-umgerechnet' ? read.raw : rule === 'phys-bew-kmh-mal' ? read.kmhSlip! : rule === 'phys-vorsatz-falsch' ? read.kmSlip! : rule === 'phys-bew-bremsen-positiv' && read.si.a !== undefined ? { ...read.si, a: -read.si.a } : read.si
+      for (const [rule, values] of cand) for (const xv of values) addTo(candY, rule, formulaValue(right, { ...knownOf(rule), [x]: xv })!.value)
+      // Fehler der ersten Größe aus schon aufgelösten Formeln: mit der angezeigten (gerundeten) Zahl weitergerechnet, darum 3 %
+      const loose = new Map<string, number[]>()
+      for (const c of insert.choices) if (!c.correct) addTo(loose, c.errorRuleId!, formulaValue(right, { ...knownOf(c.errorRuleId!), [x]: valueOf(c.content) })!.value)
+      for (const c of steps.at(-1)!.choices) {
+        const list = candY.get(c.errorRuleId ?? '')
+        const rough = loose.get(c.errorRuleId ?? '')
+        if (c.correct || (!list && !rough)) continue
+        checked++
+        const value = valueOf(c.content)
+        const ok = (list ?? []).some((v) => shownClose(value, v)) || (rough ?? []).some((v) => Math.abs(value - v) <= 0.03 * Math.abs(v))
+        expect(ok, `${where}: zweite Größe ${c.errorRuleId} ${c.content} statt ${[...(list ?? []), ...(rough ?? [])].join(' oder ')}`).toBe(true)
       }
     }
     expect(checked).toBeGreaterThan(200)

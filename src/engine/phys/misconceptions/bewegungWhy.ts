@@ -72,7 +72,7 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     short: T`$a$ sagt, wie schnell sich $v$ ändert.`,
   },
   'phys-mis-v-null-a-null': {
-    detailed: T`$v$ sagt, wie schnell ein Körper gerade ist, $a$, wie schnell sich das ändert. Im Augenblick des Anfahrens oder in einem Umkehrpunkt ist $v = 0$, aber die Geschwindigkeit ändert sich gerade: $a \neq 0$.`,
+    detailed: T`$v$ sagt, wie schnell ein Körper gerade ist, $a$, wie schnell sich das ändert. Auch in einem Augenblick mit $v = 0$ kann sich die Geschwindigkeit gerade ändern.`,
     short: T`$v = 0$ heißt nicht $a = 0$.`,
   },
   'phys-mis-a-negativ-bremsen': {
@@ -80,7 +80,7 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     short: T`Bremsen: $a$ und $v$ mit verschiedenen Vorzeichen.`,
   },
   'phys-mis-a-in-bewegungsrichtung': {
-    detailed: 'Die Beschleunigung zeigt in die Richtung, in die sich die Geschwindigkeit ändert. Wird ein Körper schneller, ist das die Bewegungsrichtung; bremst er, zeigt sie gegen die Bewegung; in einer Kurve zeigt sie zur Seite.',
+    detailed: 'Die Beschleunigung zeigt in die Richtung, in die sich die Geschwindigkeit ändert. Wohin sich der Körper gerade bewegt, entscheidet das nicht allein.',
     short: 'Die Beschleunigung zeigt, wohin sich die Geschwindigkeit ändert.',
   },
   'phys-mis-bremsweg-linear': {
@@ -96,12 +96,12 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Auch die Verzögerung zählt.',
   },
   'phys-mis-weg-linear-zeit': {
-    detailed: T`Beim Beschleunigen wird der Körper immer schneller: In der zweiten Hälfte der Zeit kommt er weiter als in der ersten. Die Strecke wächst darum stärker als die Zeit, $s = \frac{1}{2}\,a\,t^2$.`,
-    short: T`Aus dem Stand: $s = \frac{1}{2}\,a\,t^2$.`,
+    detailed: T`Beim Beschleunigen wird der Körper immer schneller: In der zweiten Hälfte der Zeit kommt er weiter als in der ersten. Die Strecke wächst darum stärker als die Zeit.`,
+    short: 'Die Strecke wächst stärker als die Zeit.',
   },
   'phys-mis-mittel-immer': {
-    detailed: T`$\bar v = \frac{v_0 + v}{2}$ gilt nur, wenn die Beschleunigung die ganze Zeit gleich bleibt: Dann wächst $v$ gleichmäßig, und die Fläche unter der $v$-$t$-Kurve ist ein Trapez. Mit Pausen oder ungleichmäßigem Beschleunigen gilt allgemein nur $\bar v = \frac{\Delta x}{\Delta t}$.`,
-    short: 'Nur bei konstanter Beschleunigung.',
+    detailed: T`Der Mittelwert aus Anfangs- und Endgeschwindigkeit ist nicht bei jeder Bewegung die mittlere Geschwindigkeit: Mit einer Pause oder einem ungleichmäßigen Anfahren kommt etwas anderes heraus. Allgemein gilt $\bar v = \frac{\Delta x}{\Delta t}$.`,
+    short: T`Allgemein gilt $\bar v = \frac{\Delta x}{\Delta t}$.`,
   },
   'phys-mis-stand-a-null': {
     detailed: T`„Aus dem Stand“ sagt etwas über die Geschwindigkeit am Anfang: $v_0 = 0$. Die Beschleunigung ist dabei nicht $0$, sonst käme der Körper nie in Bewegung.`,

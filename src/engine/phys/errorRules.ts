@@ -1456,8 +1456,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Faktor $\frac{1}{2}$ bzw. $2$ vergessen`,
     wrongFormula: T`s = a\,t^2 \text{ statt } s = \frac{1}{2}\,a\,t^2`,
     why: {
-      detailed: T`Aus dem Stand wächst die Geschwindigkeit gleichmäßig von $0$ an; im Mittel ist der Körper nur halb so schnell wie am Ende. Die Fläche unter der schrägen $v$-$t$-Geraden ist ein Dreieck, kein Rechteck: Darum stehen in $s = \frac{1}{2}\,a\,t^2$, $s = \frac{v_0 + v}{2}\,t$ und $v^2 = v_0^2 + 2\,a\,s$ die Faktoren $\frac{1}{2}$ bzw. $2$.`,
-      short: T`Die Fläche unter der $v$-$t$-Geraden ist ein Dreieck: mit $\frac{1}{2}$.`,
+      detailed: T`Aus dem Stand wächst die Geschwindigkeit gleichmäßig von $0$ an; im Mittel ist der Körper nur halb so schnell wie am Ende. Die Fläche unter der schrägen $v$-$t$-Geraden ist ein Dreieck, kein Rechteck. Darum steckt in den Formeln der beschleunigten Bewegung ein Faktor $\frac{1}{2}$ oder $2$; prüfe, wo er hingehört.`,
+      short: T`Die Fläche unter der $v$-$t$-Geraden ist ein Dreieck.`,
     },
   },
   {
@@ -1466,7 +1466,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Quadrat vergessen',
     wrongFormula: T`s = \frac{1}{2}\,a\,t \text{ statt } s = \frac{1}{2}\,a\,t^2`,
     why: {
-      detailed: T`In $s = \frac{1}{2}\,a\,t^2$ steht die Zeit im Quadrat, in $v^2 = v_0^2 + 2\,a\,s$ die Geschwindigkeit. Ohne das Quadrat stimmt die Einheit nicht: $\mathrm{m/s^2} \cdot \mathrm{s}$ ist eine Geschwindigkeit, erst $\mathrm{m/s^2} \cdot \mathrm{s^2}$ eine Länge.`,
+      detailed: T`Mit der Zeit wächst auch die Geschwindigkeit, darum steht beim Beschleunigen eine Größe im Quadrat. Ohne das Quadrat stimmt die Einheit nicht: $\mathrm{m/s^2} \cdot \mathrm{s}$ ist eine Geschwindigkeit und keine Länge, $\frac{\mathrm{m/s}}{\mathrm{m}}$ keine Beschleunigung.`,
       short: 'Einheit prüfen: Das Quadrat fehlt.',
     },
   },
@@ -1476,7 +1476,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Wurzel vergessen',
     wrongFormula: T`v = 2\,a\,s \text{ statt } v = \sqrt{2\,a\,s}`,
     why: {
-      detailed: T`$v^2 = 2\,a\,s$ bzw. $t^2 = \frac{2\,s}{a}$ liefern erst das Quadrat der gesuchten Größe; am Ende fehlt die Wurzel. Die Einheit zeigt es: $\mathrm{m/s^2} \cdot \mathrm{m} = \mathrm{m^2/s^2}$ ist keine Geschwindigkeit, $\frac{\mathrm{m}}{\mathrm{m/s^2}} = \mathrm{s^2}$ keine Zeit.`,
+      detailed: T`Aus der Gleichung kommt erst das Quadrat der gesuchten Größe heraus. Die Einheit zeigt es: $\mathrm{m/s^2} \cdot \mathrm{m} = \mathrm{m^2/s^2}$ ist keine Geschwindigkeit, $\frac{\mathrm{m}}{\mathrm{m/s^2}} = \mathrm{s^2}$ keine Zeit.`,
       short: 'Am Ende fehlt die Wurzel: Einheit prüfen.',
     },
   },
@@ -1486,7 +1486,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Formeln für Geschwindigkeit und Weg verwechselt',
     wrongFormula: T`v = \frac{1}{2}\,a\,t^2`,
     why: {
-      detailed: T`Aus dem Stand gibt $v = a\,t$ die Geschwindigkeit und $s = \frac{1}{2}\,a\,t^2$ den Weg. Die Einheit hilft beim Unterscheiden: $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$ ist eine Geschwindigkeit, $\mathrm{m/s^2} \cdot \mathrm{s^2} = \mathrm{m}$ eine Länge.`,
+      detailed: T`Eine der Formeln liefert die Geschwindigkeit, die andere den Weg. Die Einheit hilft beim Unterscheiden: $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$ ist eine Geschwindigkeit, $\mathrm{m/s^2} \cdot \mathrm{s^2} = \mathrm{m}$ eine Länge.`,
       short: 'Einheit prüfen: Geschwindigkeit oder Länge?',
     },
   },
@@ -1496,8 +1496,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Formel der gleichförmigen Bewegung beim Beschleunigen',
     wrongFormula: T`\text{aus dem Stand: } s = v \cdot t`,
     why: {
-      detailed: T`$s = v \cdot t$ gilt nur, wenn die Geschwindigkeit die ganze Zeit gleich bleibt. Beim Beschleunigen und Bremsen ändert sie sich; zählen darf nur die mittlere Geschwindigkeit $\bar v = \frac{v_0 + v}{2}$, also $s = \frac{v_0 + v}{2}\,t$.`,
-      short: T`Mit Beschleunigung: $s = \frac{v_0 + v}{2}\,t$.`,
+      detailed: T`$s = v \cdot t$ gilt nur, wenn die Geschwindigkeit die ganze Zeit gleich bleibt. Beim Beschleunigen und Bremsen ändert sie sich; dann zählt die mittlere Geschwindigkeit während dieser Zeit, nicht die am Anfang oder am Ende.`,
+      short: 'Mit Beschleunigung zählt die mittlere Geschwindigkeit.',
     },
   },
   {
@@ -1516,7 +1516,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Anfangsgeschwindigkeit vergessen',
     wrongFormula: T`v^2 = 2\,a\,s \text{ bei } v_0 \neq 0`,
     why: {
-      detailed: T`$v^2 = 2\,a\,s$, $v = a\,t$ und $s = \frac{1}{2}\,a\,t^2$ gelten nur aus dem Stand. Ist der Körper am Anfang schon unterwegs, gehört $v_0$ dazu: $v^2 = v_0^2 + 2\,a\,s$, $v = v_0 + a\,t$, $s = v_0\,t + \frac{1}{2}\,a\,t^2$.`,
+      detailed: T`Ohne $v_0$ gelten die Formeln nur aus dem Stand, wenn $v_0 = 0$ ist. Ist der Körper am Anfang schon unterwegs, gehört seine Anfangsgeschwindigkeit in die Formel.`,
       short: T`Nur aus dem Stand fällt $v_0$ weg.`,
     },
   },
@@ -1556,8 +1556,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Anfangs- und Endgeschwindigkeit vertauscht',
     wrongFormula: T`a = \frac{v_0 - v}{t}`,
     why: {
-      detailed: T`$v_0$ ist die Geschwindigkeit am Anfang, $v$ die am Ende: „Aus dem Stand“ betrifft $v_0$, „bis zum Stillstand“ $v$. Eine Änderung ist immer Ende minus Anfang, $\Delta v = v - v_0$; andersherum dreht sich das Vorzeichen um, und Anfahren sähe aus wie Bremsen.`,
-      short: T`Änderung: Ende minus Anfang, $v - v_0$.`,
+      detailed: T`$v_0$ ist die Geschwindigkeit am Anfang, $v$ die am Ende. Lies im Text, ob eine Angabe den Anfang oder das Ende beschreibt. Eine Änderung ist immer Ende minus Anfang; andersherum dreht sich das Vorzeichen um, und Anfahren sähe aus wie Bremsen.`,
+      short: 'Anfang und Ende nicht verwechseln.',
     },
   },
   {
@@ -1566,8 +1566,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Beim Bremsen mit $a > 0$ gerechnet`,
     wrongFormula: T`\text{Bremsen in Achsrichtung: } a = +6{,}5\,\mathrm{\tfrac{m}{s^2}}`,
     why: {
-      detailed: T`Mit der Achse in Bewegungsrichtung ist die Geschwindigkeit positiv. Beim Bremsen wird sie kleiner, die Beschleunigung zeigt gegen die Bewegung: $a < 0$. Die Verzögerung im Text ist nur ihr Betrag. Mit $a > 0$ käme beim Bremsen eine negative Zeit oder ein negativer Bremsweg heraus.`,
-      short: T`Bremsen in Achsrichtung: $a < 0$.`,
+      detailed: T`Die Verzögerung im Text ist nur ein Betrag; auf der Achse zählt die Richtung. Überlege, wohin die Änderung der Geschwindigkeit zeigt, wenn der Körper langsamer wird. Mit dem falschen Vorzeichen käme beim Bremsen eine negative Zeit oder ein negativer Bremsweg heraus.`,
+      short: 'Wohin zeigt die Änderung der Geschwindigkeit?',
     },
   },
   {

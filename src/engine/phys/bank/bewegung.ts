@@ -520,7 +520,15 @@ const BESCHL_BEDEUTUNG = single({
   prompt: T`Ein Körper bewegt sich mit der konstanten Beschleunigung $a = 2\,\mathrm{m/s^2}$. Was heißt das?`,
   correct: { id: 'r', text: T`In jeder Sekunde ändert sich seine Geschwindigkeit um $2\,\mathrm{m/s}$.` },
   wrong: [
-    { id: 'f1', text: T`Er ist $2\,\mathrm{m/s}$ schnell.`, misconception: 'phys-mis-a-gross-schnell' },
+    {
+      id: 'f1',
+      text: T`Er ist $2\,\mathrm{m/s}$ schnell.`,
+      misconception: 'phys-mis-a-gross-schnell',
+      why: {
+        detailed: T`Die Einheit verrät es: $\mathrm{m/s^2}$ ist keine Geschwindigkeit. Wie schnell der Körper gerade ist, lässt sich aus $a$ allein nicht ablesen.`,
+        short: T`$\mathrm{m/s^2}$ ist keine Geschwindigkeit.`,
+      },
+    },
     {
       id: 'f2',
       text: T`Er legt in jeder Sekunde $2\,\mathrm{m}$ zurück.`,
@@ -531,7 +539,15 @@ const BESCHL_BEDEUTUNG = single({
       },
     },
     { id: 'f3', text: 'Er bewegt sich in die Richtung, in die die Beschleunigung zeigt.', misconception: 'phys-mis-a-in-bewegungsrichtung' },
-    { id: 'f4', text: T`Steht er gerade still, ist auch seine Beschleunigung $0$.`, misconception: 'phys-mis-v-null-a-null' },
+    {
+      id: 'f4',
+      text: T`Steht er gerade still, ist auch seine Beschleunigung $0$.`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: {
+        detailed: 'Ein Körper, der gerade anfährt, steht im ersten Augenblick still und kommt trotzdem in Bewegung. Die Beschleunigung ist konstant, also auch dann nicht null.',
+        short: 'Auch beim Anfahren aus dem Stand gilt die Beschleunigung.',
+      },
+    },
   ],
   hint: T`Lies die Einheit: $\mathrm{m/s^2} = \frac{\mathrm{m/s}}{\mathrm{s}}$, also Geschwindigkeit je Zeit.`,
   explanation: {
@@ -576,7 +592,15 @@ const EINHEIT_A = single({
   prompt: T`Ein Auto beschleunigt in $10\,\mathrm{s}$ gleichmäßig von $0$ auf $100\,\mathrm{km/h}$. Wie groß ist seine Beschleunigung?`,
   correct: { id: 'r', text: T`$2{,}78\,\mathrm{m/s^2}$` },
   wrong: [
-    { id: 'f1', text: T`$10\,\mathrm{m/s^2}$`, misconception: 'phys-mis-kmh-pro-s' },
+    {
+      id: 'f1',
+      text: T`$10\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-kmh-pro-s',
+      why: {
+        detailed: T`Hier wurden $\mathrm{km/h}$ pro Sekunde einfach als $\mathrm{m/s^2}$ genommen. Erst die Geschwindigkeit in $\mathrm{m/s}$ umrechnen, dann durch die Zeit teilen.`,
+        short: T`Erst in $\mathrm{m/s}$ umrechnen.`,
+      },
+    },
     {
       id: 'f2',
       text: T`$36\,\mathrm{m/s^2}$`,
@@ -623,7 +647,15 @@ const RICHTUNG_A = single({
   prompt: 'Ein Auto fährt nach rechts und bremst gleichmäßig. In welche Richtung zeigt seine Beschleunigung?',
   correct: { id: 'r', text: 'Nach links, gegen die Bewegung.' },
   wrong: [
-    { id: 'f1', text: 'Nach rechts: Die Beschleunigung zeigt immer in Fahrtrichtung.', misconception: 'phys-mis-a-in-bewegungsrichtung' },
+    {
+      id: 'f1',
+      text: 'Nach rechts: Die Beschleunigung zeigt immer in Fahrtrichtung.',
+      misconception: 'phys-mis-a-in-bewegungsrichtung',
+      why: {
+        detailed: 'Die Beschleunigung zeigt dorthin, wohin sich die Geschwindigkeit ändert, nicht unbedingt in Fahrtrichtung. Überlege, wie sich die Geschwindigkeit beim Bremsen ändert.',
+        short: 'Wohin ändert sich die Geschwindigkeit?',
+      },
+    },
     {
       id: 'f2',
       text: T`Nirgendwohin: Beim gleichmäßigen Bremsen ist $a = 0$.`,
@@ -801,7 +833,15 @@ const UMKEHR = multiAt(3)({
   prompt: 'Ein Wagen rollt eine Rampe hinauf, wird dabei gleichmäßig langsamer, kehrt um und rollt wieder herunter; die Beschleunigung bleibt die ganze Zeit gleich. Die Achse zeigt die Rampe hinauf. Welche Aussagen stimmen?',
   correct: [T`Im Umkehrpunkt ist $v = 0$, aber $a \neq 0$.`, T`$a$ ist die ganze Zeit negativ.`, T`Beim Herunterrollen ist $v < 0$, und der Wagen wird schneller.`],
   wrong: [
-    { id: 'f1', text: T`Im Umkehrpunkt ist auch $a = 0$, weil der Wagen kurz steht.`, misconception: 'phys-mis-v-null-a-null' },
+    {
+      id: 'f1',
+      text: T`Im Umkehrpunkt ist auch $a = 0$, weil der Wagen kurz steht.`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: {
+        detailed: 'Kurz vor dem Umkehrpunkt rollt der Wagen hinauf, kurz danach herunter. Überlege, ob sich seine Geschwindigkeit dabei ändert, und lies noch einmal, was die Aufgabe über die Beschleunigung sagt.',
+        short: 'Ändert sich die Geschwindigkeit im Umkehrpunkt?',
+      },
+    },
     {
       id: 'f2',
       text: T`Beim Herunterrollen ist $a > 0$, weil der Wagen schneller wird.`,
@@ -828,7 +868,7 @@ const ORDNEN_BREMSWEG: OrderQuestion = {
   level: 3,
   fact: 'order-braking-distances',
   part: BESCHL,
-  title: 'Wer steht zuerst?',
+  title: 'Bremswege vergleichen',
   prompt: 'Alle bremsen gleichmäßig bis zum Stillstand. Ordne nach dem Bremsweg.',
   items: [
     { id: 'rad', text: T`Fahrrad: $18\,\mathrm{km/h}$, Verzögerung $3\,\mathrm{m/s^2}$` },
@@ -845,7 +885,7 @@ const ORDNEN_BREMSWEG: OrderQuestion = {
   ],
   hint: T`Bremsweg $s_B = \frac{v_0^2}{2\,|a|}$, Geschwindigkeiten vorher in $\mathrm{m/s}$.`,
   explanation: {
-    detailed: T`Mit $s_B = \frac{v_0^2}{2\,|a|}$: Fahrrad $4{,}17\,\mathrm{m}$, Auto nass $34{,}7\,\mathrm{m}$, Auto trocken $48{,}2\,\mathrm{m}$, Lkw $62{,}5\,\mathrm{m}$, Zug $463\,\mathrm{m}$. Das langsamere Auto auf nasser Straße steht früher als das schnellere auf trockener, obwohl seine Verzögerung nur halb so groß ist: Die Geschwindigkeit zählt im Quadrat. Und der Lkw mit $90\,\mathrm{km/h}$ braucht mehr als das Auto mit $100\,\mathrm{km/h}$.`,
+    detailed: T`Mit $s_B = \frac{v_0^2}{2\,|a|}$: Fahrrad $4{,}17\,\mathrm{m}$, Auto nass $34{,}7\,\mathrm{m}$, Auto trocken $48{,}2\,\mathrm{m}$, Lkw $62{,}5\,\mathrm{m}$, Zug $463\,\mathrm{m}$. Das langsamere Auto auf nasser Straße kommt auf einem kürzeren Weg zum Stehen als das schnellere auf trockener, obwohl seine Verzögerung nur halb so groß ist: Die Geschwindigkeit zählt im Quadrat. Und der Lkw mit $90\,\mathrm{km/h}$ braucht mehr als das Auto mit $100\,\mathrm{km/h}$.`,
     short: T`Nach $\frac{v_0^2}{2\,|a|}$ vergleichen.`,
   },
   cards: [CARD_B.faktor],

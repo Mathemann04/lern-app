@@ -169,7 +169,7 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Werten der Aufgabe auf 1 % dasselbe ergeben, fallen weg (`alike`), jeder Schritt braucht drei Antworten. Text `accelText` (Masse zuletzt
   vor der Frage), Frage `askOf`. Rechenart `bremsweg-faktor`: `FACTOR_KINDS` (Abhängigkeit als Hochzahlen, falsche mit `faktor-linear`,
   `-quadrat`, `-kehrwert`), Schritte „Wie hängt es ab?“ (nur Proportionalitäten, die Formel steht in der Frage), Stufe 3 „Faktor“, Ergebnis;
-  Rechenweg mit Brüchen der angegebenen Zahlen. Bild: `accelFigure` mit `aUnit`/`aFactor` (`MotionFigure` zeichnet dann den Pfeil
+  Rechenweg mit Brüchen der angegebenen Zahlen; nasse Straße nur als Anteil in Prozent `WET_SHARES` (keine zweite Verzögerung neben dem gerundeten alten Wert). Falsche Zahlen beim Einsetzen nur aus falschen Formeln, die zur Wahl standen (`shownAlts`). Bild: `accelFigure` mit `aUnit`/`aFactor` (`MotionFigure` zeichnet dann den Pfeil
   `data-arrow="a"` mit `data-direction` mit/gegen, `--vec-b`, und $a$ in der Anzeige; ohne `aUnit` wie in 2a-1). Fragen 121–124, 221–223,
   321–323 (Teil `beschleunigt`), Karten `phys-beschleunigt`, `phys-bremsen`, `phys-bremsweg-faktor`. Tests `phys/beschleunigt.test.ts`
   (Angaben aus dem Text gelesen, eigene Formeln; Formeln zum Auswählen mit `parseLatexEquation` eingelesen und ausgewertet), `bewegung.test.ts`

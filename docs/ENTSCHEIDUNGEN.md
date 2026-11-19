@@ -2631,3 +2631,11 @@ Neue Entscheidungen unten anfügen.
     Antwort gerechnet, damit Bild und Antwort dieselbe Zahl zeigen.
   - **Fund in 2a-1:** Bei $3{,}6\,\mathrm{km/h} = 1\,\mathrm{m/s}$ (Wanderer) ergab „mal statt geteilt“ dieselbe Zeit wie die Lösung; solche
     Zahlen fallen jetzt weg. Aufgefallen, weil die Nummern sich mit dem neuen Baustein anders verteilen.
+  - **Nach der unabhängigen Prüfung** (über 1500 Aufgaben nachgerechnet, ohne Rechenfehler): Bei Faktorfragen mit nasser Straße steht
+    die Verzögerung nicht mehr als Zahl im Text, sondern ihr Anteil („nur $60\,\%$ so groß“); vorher widersprachen sich der gerundete
+    alte Wert und die beiden Verzögerungen um bis zu 4 %. Die Texte „Warum ist das falsch?“ nennen keine richtige Formel mehr und beim
+    Bremsen nicht das richtige Vorzeichen (sie verrieten sonst die Antwort des Schritts); eigene Erklärungen an den Antworten der Fragen
+    121, 123, 124 und 322, allgemeine Erklärungen der Denkfehler ohne die Lösung. Frage 323 heißt „Bremswege vergleichen“ (geordnet wird
+    nach dem Weg, nicht nach der Zeit). Falsche Zahlen beim Einsetzen kommen nur von falschen Formeln, die auch zur Wahl standen; der Test
+    rechnet jetzt jede falsche Zahl beim Einsetzen nach, auch die weitergerechneten Fehler im zweiten Teil. $v_0 = a\,t - v$ fällt weg (es
+    war kein Vertauschen), dafür $v_0 = v - \frac{a}{t}$ als „mal statt geteilt“.
