@@ -6,6 +6,7 @@ import { type Expr, asRational } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { isInteger, ratRoot } from '../rational.ts'
 import { logErrorRule } from './errorRules.ts'
+import { approxOf } from './solve.ts'
 import { type LogTask, isSwapFamily } from './tasks.ts'
 import { type LogBase, logName, tExpr } from './term.ts'
 
@@ -331,8 +332,9 @@ export function checkLogAnswer(task: LogTask, latex: string): FreeVerdict {
   }
 }
 
-// Abschätzen (5c-3b): Kommazahl gegen das Ergebnis mit den gegebenen Werten (bis ±0,0015, also auch der genaue Wert vom
-// Taschenrechner); falsche Antworten des geführten Modus ebenso (die Werte liegen mindestens 0,005 auseinander, tasks.ts)
+// Abschätzen (5c-3b): Kommazahl gegen das Ergebnis mit den gegebenen Werten oder den genauen Wert (bis ±0,0015, also auch der Wert vom
+// Taschenrechner); falsche Antworten des geführten Modus ebenso, genau oder mit den gegebenen Werten gerechnet (die Werte liegen
+// mindestens 0,005 auseinander, tasks.ts)
 const TOLERANCE = 0.0015
 
 function checkEstimate(task: LogTask, answer: Expr): FreeVerdict {
@@ -341,7 +343,8 @@ function checkEstimate(task: LogTask, answer: Expr): FreeVerdict {
   const asShown = parseLatex(task.latex)
   if (asShown.ok && key(answer) === key(asShown.expr)) return { kind: 'unfinished', title: 'Das ist noch die Aufgabe selbst.', message: 'Zerlege die Zahl und setze die gegebenen Werte ein.' }
   const r = evaluate(tExpr(task.solution.result), {})
-  if (Math.abs(a - r) <= TOLERANCE) {
+  const exact = evaluate(tExpr(task.root), {})
+  if (Math.abs(a - r) <= TOLERANCE || Math.abs(a - exact) <= TOLERANCE) {
     const problem = findProblem(answer, task)
     if (problem) return { kind: 'unfinished', title: 'Richtig gerechnet, aber noch nicht fertig.', message: UNFINISHED[problem](logName(task.base ?? 10)) }
     return { kind: 'correct', title: 'Richtig!' }
@@ -349,7 +352,8 @@ function checkEstimate(task: LogTask, answer: Expr): FreeVerdict {
   for (const step of task.solution.steps) {
     if (step.interval) continue
     for (const w of step.wrongs) {
-      if (Math.abs(a - evaluate(tExpr(w.whole), {})) <= TOLERANCE) {
+      const values = [evaluate(tExpr(w.whole), {}), approxOf(w.whole, task.base ?? 10)]
+      if (values.some((v) => v !== null && Math.abs(a - v) <= TOLERANCE)) {
         const rule = logErrorRule(w.rule)
         return { kind: 'wrong', title: 'Nicht ganz.', error: { id: rule.id, name: rule.name, why: rule.why } }
       }

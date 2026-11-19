@@ -1295,13 +1295,13 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Wurzeln aus Brüchen und Kommazahlen, $\ln\sqrt{\frac{e}{6}}$. Schritte: bei $\lg$ zuerst „Zwischen welchen ganzen Zahlen liegt $\lg x$?“
   (Antworten sind Ungleichungen, „Vorzeichen deuten“: bei Zahlen unter 1 immer die falsche Antwort mit positivem Vorzeichen), dann in
   Potenzen von 2, 3 und 10 bzw. $e$ zerlegen ($\lg 5 = 1 - \lg 2$), dann einsetzen. Das Ergebnis hat höchstens drei Stellen nach dem Komma
-  (nur Aufgaben, bei denen es mit den gegebenen Werten aufgeht) und liegt höchstens 0,002 neben dem genauen Wert. Ergebnis-Zeile
+  (nur Aufgaben, bei denen es mit den gegebenen Werten aufgeht) und liegt höchstens 0,001 neben dem genauen Wert. Ergebnis-Zeile
   $\lg 12 = 2\lg 2 + \lg 3 \approx 1{,}079$. Jede Art wird einmal gezogen und mit neuen Zahlen versucht, bis die Aufgabe passt, damit
   seltene Arten nicht untergehen.
 - **Freier Modus:** vertauschte Basen wie „Zahl“ (mit Logarithmen: „Schreibe alle Logarithmen mit derselben Basis, die Zahlen als Potenzen,
-  und kürze.“). Abschätzen: Kommazahl bis $\pm 0{,}0015$ neben dem Ergebnis (auch der Wert vom Taschenrechner); mit Logarithmen „Setze die
-  gegebenen Werte ein“; falsche Antworten werden mit derselben Toleranz erkannt (sie liegen mindestens 0,005 auseinander, sonst baut der
-  Zufall eine neue Aufgabe). Die Tastatur hat beim Abschätzen ein Komma (`KeyboardSpec` `fraction` mit `comma`).
+  und kürze.“). Abschätzen: Kommazahl bis $\pm 0{,}0015$ neben dem Ergebnis oder dem genauen Wert (also auch der Wert vom Taschenrechner); mit
+  Logarithmen „Setze die gegebenen Werte ein“; falsche Antworten werden mit derselben Toleranz erkannt, genau oder mit den gegebenen Werten
+  gerechnet (`approxOf`; sie liegen mindestens 0,005 auseinander, sonst baut der Zufall eine neue Aufgabe). Die Tastatur hat beim Abschätzen ein Komma (`KeyboardSpec` `fraction` mit `comma`).
 - **Einsetzen und frühere Fehler:** „Die Zahl vor dem Logarithmus vergessen“ ergibt oft denselben Wert wie „Die Hochzahl beim Zerlegen
   vergessen“. Er bleibt als Antwort im Schritt „Werte einsetzen“; der freie Modus nennt dann den früheren Fehler.
 - **Lernkarten** „Basiswechsel“ (Schritte Basiswechsel und Kürzen) und „Logarithmen von Zahlen zerlegen und abschätzen“ (Zerlegen,
@@ -1340,7 +1340,15 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Logarithmus der Aufgabe), die übrigen wie bisher an der ersten passenden Stelle.
 - **Tests** in `logs/logs.test.ts` (Block „Basiswechsel, vertauschte Basen und Abschätzen“, dazu die Tests je Stufe: Näherung bis 0,002,
   Ungleichungen, freier Modus mit Toleranz, Katalogbeispiele mit „<“ und „≈“), Browser-Tests in `e2e/logs.spec.ts`. Abwechslung unter
-  200 Aufgaben: Stufe 3 140, Stufe 4 160, Stufe 5 159 Formen, keine über 2,5 %.
+  200 Aufgaben: Stufe 3 140, Stufe 4 161, Stufe 5 158 Formen, keine über 2,5 %.
+- **Nach der unabhängigen Prüfung** (980 Aufgaben der neuen Arten, jeder Wert, jede falsche Antwort, jede Ungleichung und jede Näherung
+  unabhängig nachgerechnet, das gesetzte LaTeX wieder eingelesen; sonst ohne Fund). Behoben: Bei wenigen Aufgaben wie $\ln 18^{3}$ lag die
+  Näherung 0,0019 neben dem genauen Wert, dann galten der genaue Wert vom Taschenrechner und der Zwischenstand im freien Modus als falsch
+  (jetzt höchstens 0,001, und der genaue Wert zählt auch); vier Erklärungen nannten Beispiele aus echten Aufgaben ($1 < \lg 12 < 2$,
+  $12 = 2^{2} \cdot 3$, „zweistellige Zahl“, $3^{2} = 9$) und verrieten so das Ergebnis des Schritts (jetzt allgemein, ein Test prüft, dass
+  keine Erklärung die richtige Antwort ihres Schritts enthält); „wird der Logarithmus kleiner“ heißt jetzt „dem Betrag nach kleiner“ (für
+  Zahlen unter 1 ist er negativ); falsche Antworten, die mit den gegebenen Werten gerechnet sind, erkennt der freie Modus jetzt auch.
+  Tests im Block „Basiswechsel und Abschätzen: Funde der unabhängigen Prüfung“.
 
 ## Bekannte Risiken
 

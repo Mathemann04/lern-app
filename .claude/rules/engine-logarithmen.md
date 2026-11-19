@@ -45,9 +45,10 @@ docs/ENTSCHEIDUNGEN.md (19.11.2026). Das Bild „Hochzahlen-Leiter“ kommt mit 
   `mapLogs` geht seit 5c-3b auch in `lmul` und `lfrac`; `L` `rat` mit `dec` ist der Näherungswert (Kommazahl). Beim Einsetzen vergleicht
   `makeStep` mit Toleranz (`near`) und prüft keine früheren Werte (`used`), der freie Modus nennt dann den früheren Fehler.
 - `tasks.ts`: `optionsFor(family, root)`; Familien `basiswechsel*`, `vertauscht*`, `abschaetzen*` (`isChangeFamily` usw.), Ziel `naeherung`
-  (`estimateOk`: drei Stellen, 0,002 am genauen Wert, falsche Werte gleich oder mindestens 0,005 auseinander). Ohne Buchstaben ab Stufe 2 nur
+  (`estimateOk`: drei Stellen, höchstens 0,001 am genauen Wert, falsche Werte genau und mit `approxOf` gleich oder mindestens 0,005
+  auseinander). Ohne Buchstaben ab Stufe 2 nur
   vertauschte Basen und Abschätzen; vertauschte Basen dürfen längere Antworten haben (`MAX_SWAP_CHOICE`). Abschätzen zieht die Art einmal
   und versucht neue Zahlen (sonst gehen Wurzeln unter). Abwechslung der Stufen 3 bis 5 liegt bei 2,5 %: Gewichte in `LEVEL_FAMILIES` nur
   mit Test ändern.
-- `free.ts`: `checkEstimate` (±0,0015), Gründe `einsetzen`, `loggleich`; Tastatur mit Komma (`comma` in `KeyboardSpec` `fraction`,
+- `free.ts`: `checkEstimate` (±0,0015 um Näherung oder genauen Wert, falsche Antworten auch über `approxOf`), Gründe `einsetzen`, `loggleich`; Tastatur mit Komma (`comma` in `KeyboardSpec` `fraction`,
   `fractionKeyboard(…, comma)`). Karten `log-basis` und `log-schaetzen`.

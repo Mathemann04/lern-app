@@ -473,7 +473,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Mit der Hochzahl der Basis malgenommen statt geteilt',
     wrongFormula: r`\log_{4} x = 2\log_{2} x`,
     why: {
-      detailed: r`Beim Basiswechsel wird durch den Logarithmus der alten Basis **geteilt**: $\log_{b^{k}} u = \frac{\log_{b} u}{\log_{b} b^{k}} = \frac{\log_{b} u}{k}$. Eine größere Basis braucht eine kleinere Hochzahl, deshalb wird der Logarithmus kleiner, nicht größer.`,
+      detailed: r`Beim Basiswechsel wird durch den Logarithmus der alten Basis **geteilt**: $\log_{b^{k}} u = \frac{\log_{b} u}{\log_{b} b^{k}} = \frac{\log_{b} u}{k}$. Eine größere Basis braucht eine kleinere Hochzahl, deshalb wird der Logarithmus dem Betrag nach kleiner, nicht größer.`,
       short: r`$\log_{b^{k}} u = \frac{1}{k}\log_{b} u$: geteilt durch $k$.`,
     },
   },
@@ -525,7 +525,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Die Hochzahl beim Zerlegen vergessen',
     wrongFormula: r`\lg 12 = \lg 2 + \lg 3`,
     why: {
-      detailed: r`Zerlege die Zahl ganz in Potenzen und zähle jeden Faktor: $12 = 2 \cdot 2 \cdot 3 = 2^{2} \cdot 3$. Die Hochzahl kommt dann als Faktor vor den Logarithmus, $\log u^{k} = k \cdot \log u$. Probe: Das Produkt der Faktoren muss wieder die Zahl ergeben.`,
+      detailed: r`Zerlege die Zahl ganz in Primfaktoren und zähle jeden Faktor, der mehrmals vorkommt: $u \cdot u \cdot u = u^{3}$. Die Hochzahl kommt dann als Faktor vor den Logarithmus, $\log u^{k} = k \cdot \log u$. Probe: Das Produkt der Faktoren muss wieder die Zahl ergeben.`,
       short: r`Jeden Faktor zählen: $\log u^{k} = k \cdot \log u$.`,
     },
   },
@@ -535,7 +535,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Die Hochzahl in den Logarithmus malgenommen',
     wrongFormula: r`\ln 9 = \ln 6`,
     why: {
-      detailed: r`$u^{k}$ ist $u$ $k$-mal mit sich selbst malgenommen, nicht $k \cdot u$: $3^{2} = 9$, aber $2 \cdot 3 = 6$. Die Hochzahl kommt als Faktor vor den Logarithmus: $\log u^{k} = k \cdot \log u$.`,
+      detailed: r`$u^{k}$ ist $u$ $k$-mal mit sich selbst malgenommen, $u \cdot u \cdot \ldots \cdot u$, nicht $k \cdot u$. Die Hochzahl kommt als Faktor vor den Logarithmus: $\log u^{k} = k \cdot \log u$.`,
       short: r`$\log u^{k} = k \cdot \log u$, nicht $\log(k \cdot u)$.`,
     },
   },
@@ -555,7 +555,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Logarithmus eines Bruchs als Bruch der Logarithmen',
     wrongFormula: r`\lg 1{,}5 = \frac{\lg 3}{\lg 2}`,
     why: {
-      detailed: r`Aus geteilt wird **minus**: $\log\frac{u}{v} = \log u - \log v$. Schreibe eine Kommazahl erst als Bruch, zum Beispiel $0{,}6 = \frac{6}{10}$, und ziehe den Logarithmus des Nenners ab.`,
+      detailed: r`Aus geteilt wird **minus**: $\log\frac{u}{v} = \log u - \log v$. Schreibe eine Kommazahl erst als Bruch mit einer Zehnerpotenz im Nenner und ziehe den Logarithmus des Nenners ab.`,
       short: r`$\log\frac{u}{v} = \log u - \log v$, nicht $\frac{\log u}{\log v}$.`,
     },
   },
@@ -627,7 +627,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Die Zehnerpotenzen statt ihrer Hochzahlen genannt',
     wrongFormula: r`10 < \lg 12 < 100`,
     why: {
-      detailed: r`Der Logarithmus ist die **Hochzahl**: Aus $10^{1} < 12 < 10^{2}$ folgt $1 < \lg 12 < 2$. Die Zehnerpotenzen selbst sind die Grenzen für die Zahl, nicht für ihren Logarithmus.`,
+      detailed: r`Der Logarithmus ist die **Hochzahl**: Aus $10^{k} < x < 10^{k + 1}$ folgt $k < \lg x < k + 1$. Die Zehnerpotenzen selbst sind die Grenzen für die Zahl, nicht für ihren Logarithmus.`,
       short: r`Aus $10^{k} < x < 10^{k + 1}$ folgt $k < \lg x < k + 1$.`,
     },
   },
@@ -637,7 +637,7 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     name: 'Um eine Zehnerpotenz verschätzt',
     wrongFormula: r`2 < \lg 12 < 3`,
     why: {
-      detailed: r`Suche die Zehnerpotenz **direkt unter** der Zahl, $10^{k} < x < 10^{k + 1}$, und zähle ihre Hochzahl genau: Eine zweistellige Zahl liegt zwischen $10^{1} = 10$ und $10^{2} = 100$; eine Zahl wie $0{,}045$ zwischen $10^{-2} = 0{,}01$ und $10^{-1} = 0{,}1$.`,
+      detailed: r`Suche die Zehnerpotenz **direkt unter** der Zahl, $10^{k} < x < 10^{k + 1}$, und zähle ihre Hochzahl genau: $10^{2} = 100$ hat zwei Nullen, $10^{-2} = 0{,}01$ hat die $1$ an der zweiten Stelle nach dem Komma.`,
       short: r`Die Zehnerpotenz direkt unter der Zahl gibt die untere Grenze: $10^{k} < x < 10^{k + 1}$.`,
     },
   },

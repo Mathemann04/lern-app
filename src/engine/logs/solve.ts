@@ -1,5 +1,5 @@
 import { evaluate } from '../expr/evaluate.ts'
-import { type Rational, ONE, ZERO, isInteger, isOne, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratPow, ratSign, ratSub, toDecimalString } from '../rational.ts'
+import { type Rational, ONE, ZERO, isInteger, isOne, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratPow, ratSign, ratSub, ratToNumber, toDecimalString } from '../rational.ts'
 import { LOG_ERROR_RULES, type LogStepKind } from './errorRules.ts'
 import {
   type A,
@@ -785,6 +785,62 @@ function estimateStep(index: number, root: T): LStep | null {
 export const KNOWN_LOGS: Readonly<Record<'10' | 'e', Readonly<Record<2 | 3, Rational>>>> = {
   10: { 2: rat(301, 1000), 3: rat(477, 1000) },
   e: { 2: rat(693, 1000), 3: rat(1099, 1000) },
+}
+
+// Wert eines Terms mit den gegebenen Näherungswerten (lg 2 ≈ 0,301 usw.), so wie man ihn ohne Taschenrechner ausrechnet; null, wenn
+// ein anderer Logarithmus vorkommt. Damit erkennt der freie Modus auch falsche Antworten, die mit den gegebenen Werten gerechnet sind
+export function approxOf(t: T, base: LogBase): number | null {
+  if (!isL(t) || (base !== 10 && base !== 'e')) return null
+  const known = KNOWN_LOGS[base === 10 ? '10' : 'e']
+  const go = (l: L): number | null => {
+    switch (l.k) {
+      case 'rat':
+        return ratToNumber(l.v)
+      case 'log': {
+        if (l.base !== base) return null
+        const a = l.arg
+        if (a.k === 'num' && isInteger(a.v)) {
+          const n = Number(a.v.n)
+          if (n === 2 || n === 3) return ratToNumber(known[n])
+          if (n === 1) return 0
+          if (base === 10 && n === 10) return 1
+        }
+        return base === 'e' && a.k === 'e' ? 1 : null
+      }
+      case 'sum': {
+        let s = 0
+        for (const x of l.terms) {
+          const v = go(x.l)
+          if (v === null) return null
+          s += ratToNumber(x.c) * v
+        }
+        return s
+      }
+      case 'lmul': {
+        let p = 1
+        for (const f of l.fs) {
+          const v = go(f)
+          if (v === null) return null
+          p *= v
+        }
+        return p
+      }
+      case 'lpow': {
+        const v = go(l.l)
+        return v === null ? null : v ** l.n
+      }
+      case 'lroot': {
+        const v = go(l.l)
+        return v === null || v < 0 ? null : v ** (1 / l.n)
+      }
+      case 'lfrac': {
+        const top = go(l.num)
+        const bottom = go(l.den)
+        return top === null || bottom === null || bottom === 0 ? null : top / bottom
+      }
+    }
+  }
+  return go(t)
 }
 
 type Flat = { readonly c: Rational; readonly unit: 2 | 3 | null }

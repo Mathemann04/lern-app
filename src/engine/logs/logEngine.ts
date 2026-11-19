@@ -50,7 +50,7 @@ const HINTS: Readonly<Record<LogStepKind, string>> = {
   aufteilen: 'Eine Summe in der Hochzahl wird zum Produkt, eine Differenz zum Bruch: $b^{m + k} = b^{m} \\cdot b^{k}$, $b^{m - k} = \\frac{b^{m}}{b^{k}}$.',
   umkehr: 'Potenz und Logarithmus zur selben Basis heben sich auf: $b^{\\log_{b} u} = u$. Ein Faktor davor wird zur Hochzahl: $b^{k \\log_{b} u} = u^{k}$.',
   wechsel: 'Basiswechsel: $\\log_{a} u = \\frac{\\ln u}{\\ln a}$, allgemein $\\log_{a} u = \\frac{\\log_{b} u}{\\log_{b} a}$. Oben steht der Logarithmus der Zahl, unten der der alten Basis. Ist die alte Basis eine Potenz der neuen, $a = b^{k}$, so ist $\\log_{b} a = k$.',
-  zahlzerlegen: 'Zerlege jede Zahl in Potenzen, etwa $12 = 2^{2} \\cdot 3$ oder $5 = \\frac{10}{2}$. Dann wird aus mal plus, aus geteilt minus, und die Hochzahlen kommen als Faktor davor. Der Logarithmus der Basis selbst ist $1$.',
+  zahlzerlegen: 'Zerlege jede Zahl in Potenzen der Bausteine aus der Frage; eine $5$ ist $\\frac{10}{2}$, eine Kommazahl ein Bruch mit einer Zehnerpotenz im Nenner. Dann wird aus mal plus, aus geteilt minus, und die Hochzahlen kommen als Faktor davor. Der Logarithmus der Basis selbst ist $1$.',
   kuerzen: 'Gleiche Logarithmen im Zähler und im Nenner kürzen sich weg wie gleiche Faktoren. Die Zahlen davor bleiben auf ihrer Seite des Bruchstrichs und werden malgenommen.',
   schaetzen: 'Suche die Zehnerpotenzen links und rechts der Zahl: Aus $10^{k} < x < 10^{k + 1}$ folgt $k < \\lg x < k + 1$. Für Zahlen zwischen $0$ und $1$ ist $k$ negativ.',
   einsetzen: 'Setze für jeden Logarithmus den gegebenen Wert ein, nimm ihn mit der Zahl davor mal und rechne die Zahlen mit ihrem Vorzeichen dazu.',

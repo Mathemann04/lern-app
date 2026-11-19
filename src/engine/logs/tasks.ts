@@ -2,7 +2,7 @@ import { evaluate } from '../expr/evaluate.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ONE, isInteger, rat, ratMul, ratPow, ratRoot, ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
-import { type LogOptions, type LogRoute, type LogSolution, type Unit, powerOf, solveLog } from './solve.ts'
+import { type LogOptions, type LogRoute, type LogSolution, type Unit, approxOf, powerOf, solveLog } from './solve.ts'
 import {
   type A,
   type LTerm,
@@ -791,22 +791,25 @@ function acceptable(level: Level, family: LogFamily, root: T, solution: LogSolut
   return true
 }
 
-// Abschätzen (5c-3b): Ergebnis mit höchstens drei Stellen nach dem Komma nahe am genauen Wert; falsche Werte weit genug davon und
-// voneinander entfernt (gleich oder mindestens 0,005 auseinander), damit der freie Modus sie sicher erkennt
+// Abschätzen (5c-3b): Ergebnis mit höchstens drei Stellen nach dem Komma höchstens 0,001 neben dem genauen Wert (dann trifft auch der
+// gerundete Wert vom Taschenrechner); falsche Werte, genau oder mit den gegebenen Werten gerechnet, weit genug davon und voneinander
+// entfernt (gleich oder mindestens 0,005 auseinander), damit der freie Modus sie sicher erkennt
 function estimateOk(root: T, solution: LogSolution): boolean {
   const r = solution.result
   if (!isL(r) || r.k !== 'rat' || !r.dec || 1000n % r.v.d !== 0n) return false
   const exact = evaluate(tExpr(root), {})
   const approx = ratToNumber(r.v)
-  if (!Number.isFinite(exact) || Math.abs(approx - exact) > 0.002 || Math.abs(approx) > 20) return false
+  if (!Number.isFinite(exact) || Math.abs(approx - exact) > 0.001 || Math.abs(approx) > 20) return false
   // das Abschätzen kommt nur bei lg vor und gehört bei lg dazu
   if (isL(root) && root.k === 'log' && root.base === 10 && solution.steps[0].kind !== 'schaetzen') return false
-  const values = solution.steps.filter((s) => !s.interval).flatMap((s) => s.wrongs.map((w) => evaluate(tExpr(w.whole), {})))
-  if (values.some((v) => !Number.isFinite(v) || Math.abs(v - exact) < 0.01 || Math.abs(v) > 1000)) return false
-  for (let i = 0; i < values.length; i++) {
-    for (let j = i + 1; j < values.length; j++) {
-      const d = Math.abs(values[i] - values[j])
-      if (d >= 0.002 && d < 0.005) return false
+  const base = isL(root) && root.k === 'log' ? root.base : 10
+  const wrongs = solution.steps.filter((s) => !s.interval).flatMap((s) => s.wrongs)
+  const values = wrongs.flatMap((w, i) => [evaluate(tExpr(w.whole), {}), approxOf(w.whole, base)].filter((v): v is number => v !== null).map((v) => ({ i, v })))
+  if (values.some(({ v }) => !Number.isFinite(v) || Math.abs(v - exact) < 0.01 || Math.abs(v - approx) < 0.01 || Math.abs(v) > 1000)) return false
+  for (const a of values) {
+    for (const b of values) {
+      const d = Math.abs(a.v - b.v)
+      if (a.i < b.i && d >= 0.002 && d < 0.005) return false
     }
   }
   return true

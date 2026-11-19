@@ -2469,3 +2469,6 @@ Neue Entscheidungen unten anfügen.
   - **Zwei Lernkarten statt einer** (Plan: „Lernkarte“): „Basiswechsel“ und „Logarithmen von Zahlen zerlegen und abschätzen“, weil der
     Schritt „Zahlen zerlegen“ auch bei vertauschten Basen vorkommt.
   - **Ganze Zahlen vor den Logarithmen** in Brüchen ($\frac{3\ln 3}{8\ln 2}$ statt $\frac{\frac{3}{2}\ln 3}{4\ln 2}$); ein Minus steht im Zähler.
+  - **Nach der unabhängigen Prüfung:** Die Näherung liegt höchstens 0,001 neben dem genauen Wert (vorher 0,002; bei $\ln 18^{3}$ galt sonst der
+    Wert vom Taschenrechner als falsch), und im freien Modus zählt auch der genaue Wert. Erklärungen typischer Fehler nennen beim Abschätzen
+    und Zerlegen keine Zahlen mehr, die in Aufgaben vorkommen (sie verrieten das Ergebnis des Schritts).

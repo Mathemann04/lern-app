@@ -9,10 +9,10 @@ import { rat } from '../rational.ts'
 import { seedBlock } from '../tasks/taskNumber.ts'
 import { nextTermSeed } from '../tasks/termPick.ts'
 import { formOfLatex, varietyStats } from '../tasks/variety.ts'
-import { LOG_ERROR_RULES } from './errorRules.ts'
+import { LOG_ERROR_RULES, logErrorRule } from './errorRules.ts'
 import { checkLogAnswer } from './free.ts'
 import { LOG_STEP_CARDS, findLogTaskWithError, planLogTask, prepareLogFree } from './logEngine.ts'
-import { type LStep, decompose, solveLog } from './solve.ts'
+import { type LStep, approxOf, decompose, solveLog } from './solve.ts'
 import { type LogTask, TARGET, buildLogTaskFrom, logTaskFamilies } from './tasks.ts'
 import { AE, afrac, anum, apow, aprod, aroot, avar, llog, lsum, tExpr, tLatex, term, valueOf } from './term.ts'
 import { lvEquals, lvRational } from './value.ts'
@@ -163,9 +163,10 @@ describe.each(LEVELS)('Logarithmengesetze: Stufe %i', (level) => {
   it('freier Modus: das Ergebnis ist richtig, falsche Antworten (weitergerechnet) sind falsch und benannt', () => {
     for (const t of list.slice(0, 100)) {
       expect(checkLogAnswer(t, tLatex(t.solution.result)).kind, t.latex).toBe('correct')
-      // beim Abschätzen nennt der freie Modus den ersten Fehler mit (fast) demselben Wert
+      // beim Abschätzen nennt der freie Modus den ersten Fehler mit (fast) demselben Wert, genau oder mit den gegebenen Werten gerechnet
       const wrongs = t.solution.steps.filter((x) => !x.interval).flatMap((x) => x.wrongs)
-      const expected = (w: (typeof wrongs)[number]) => (t.target === 'naeherung' ? wrongs.find((x) => Math.abs(numberOf(tExpr(x.whole)) - numberOf(tExpr(w.whole))) <= 0.0015)!.rule : w.rule)
+      const candidates = (x: (typeof wrongs)[number]) => [numberOf(tExpr(x.whole)), approxOf(x.whole, t.base ?? 10)].filter((v): v is number => v !== null)
+      const expected = (w: (typeof wrongs)[number]) => (t.target === 'naeherung' ? wrongs.find((x) => candidates(x).some((v) => Math.abs(v - numberOf(tExpr(w.whole))) <= 0.0015))!.rule : w.rule)
       for (const step of t.solution.steps) {
         if (step.interval) continue
         for (const w of step.wrongs) {
@@ -436,5 +437,57 @@ describe('Logarithmengesetze: Basiswechsel, vertauschte Basen und Abschätzen (M
     const change = all.find((t) => t.family === 'basiswechsel')!
     const changePlan = planLogTask({ level: 3, seed: 84_000_000 + (tasks.get(3)!.indexOf(change) + 1) })
     expect(changePlan.instruction).toBe(`Schreibe als einen Logarithmus zur Basis $${change.base}$`)
+  })
+})
+
+describe('Basiswechsel und Abschätzen: Funde der unabhängigen Prüfung (19.11.2026)', () => {
+  const estimates = all.filter((t) => t.target === 'naeherung')
+  const comma = (v: number) => v.toFixed(3).replace('.', '{,}')
+
+  it('jede Abschätz-Aufgabe: Näherung höchstens 0,001 daneben, Taschenrechnerwert richtig, Zerlegung noch nicht fertig', () => {
+    expect(estimates.length).toBeGreaterThan(30)
+    for (const t of estimates) {
+      const exact = numberOf(tExpr(t.root))
+      expect(Math.abs(numberOf(tExpr(t.solution.result)) - exact), t.latex).toBeLessThanOrEqual(0.001)
+      expect(checkLogAnswer(t, comma(exact)).kind, `${t.latex}: ${comma(exact)}`).toBe('correct')
+      const split = t.solution.steps.find((x) => x.kind === 'zahlzerlegen')!
+      expect(checkLogAnswer(t, tLatex(split.whole)).kind, `${t.latex}: ${split.correct}`).toBe('unfinished')
+    }
+    // ln 18³: 3 · 0,693 + 6 · 1,099 = 8,673 lag 0,0019 neben dem genauen Wert 8,671 (Stufe 4, Nummer 246); weitere Nummern
+    for (const [level, family] of [[4, 'abschaetzen'], [5, 'abschaetzenprofi']] as const) {
+      for (let seed = 201; seed <= 400; seed++) {
+        const t = buildLogTaskFrom(level, seed, family)
+        expect(Math.abs(numberOf(tExpr(t.solution.result)) - numberOf(tExpr(t.root))), t.latex).toBeLessThanOrEqual(0.001)
+      }
+    }
+  })
+
+  it('falsche Antworten, mit den gegebenen Werten gerechnet, nennt der freie Modus als Fehler', () => {
+    for (const t of estimates) {
+      for (const step of t.solution.steps.filter((x) => !x.interval)) {
+        for (const w of step.wrongs) {
+          const v = approxOf(w.whole, t.base ?? 10)
+          if (v === null) continue
+          const verdict = checkLogAnswer(t, comma(v))
+          expect(verdict.kind, `${t.latex}: ${w.rule} ${comma(v)}`).toBe('wrong')
+          expect(verdict.error, `${t.latex}: ${w.rule} ${comma(v)}`).toBeDefined()
+        }
+      }
+    }
+  })
+
+  it('„Warum ist das falsch?“ verrät nicht die richtige Antwort des Schritts', () => {
+    const fresh = all.filter((t) => /^(basiswechsel|vertauscht|abschaetzen)/.test(t.family))
+    for (const t of fresh) {
+      for (const step of t.solution.steps) {
+        if (step.correct.length < 5) continue
+        for (const w of step.wrongs) {
+          const why = logErrorRule(w.rule).why
+          expect(why.detailed.includes(step.correct) || why.short.includes(step.correct), `${t.latex}: ${w.rule} nennt ${step.correct}`).toBe(false)
+        }
+      }
+    }
+    // die gemeldeten Beispiele: lg 12 im Abschätzen und beim Zerlegen
+    for (const id of ['log-sch-zahl', 'log-zz-hochzahl', 'log-sch-stelle', 'log-zz-faktor']) expect(logErrorRule(id).why.detailed, id).not.toMatch(/12|3\^\{2\} = 9|zweistellig/)
   })
 })
