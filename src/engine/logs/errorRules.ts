@@ -245,6 +245,16 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
       short: r`$a \log u + b \log u = (a + b)\log u$: Faktoren addieren.`,
     },
   },
+  {
+    id: 'log-sam-bruch',
+    step: 'sammeln',
+    name: 'Bei den Brüchen vor den Logarithmen Zähler und Nenner addiert',
+    wrongFormula: r`\frac{1}{2}\ln x + \frac{1}{3}\ln x = \frac{2}{5}\ln x`,
+    why: {
+      detailed: r`Brüche addiert man erst, wenn sie denselben Nenner haben: $\frac{a}{b} + \frac{c}{d} = \frac{a \cdot d + c \cdot b}{b \cdot d}$. Zähler und Nenner einzeln zu addieren ergibt einen anderen Wert.`,
+      short: r`Erst gleichnamig machen: $\frac{a}{b} + \frac{c}{d} = \frac{a d + c b}{b d}$.`,
+    },
+  },
   // --- Zahl als Logarithmus ---
   {
     id: 'log-als-zahl',

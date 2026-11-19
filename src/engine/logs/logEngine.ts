@@ -18,8 +18,18 @@ export const LOG_BLOCK = 'logarithmengesetze'
 
 export const isLogRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === LOG_BLOCK
 
+// Die zuletzt gebauten Aufgaben bleiben gemerkt: geführter und freier Modus und die Form fragen dieselbe Nummer mehrmals an
+const BUILT = new Map<string, LogTask>()
+
 export function buildLogTask(ref: TaskRef, family?: LogFamily): LogTask {
-  return buildLogTaskFrom(ref.level, seedBlock(ref.seed)?.s ?? ref.seed, family)
+  const s = seedBlock(ref.seed)?.s ?? ref.seed
+  const id = `${ref.level}:${s}:${family ?? ''}`
+  const known = BUILT.get(id)
+  if (known) return known
+  const task = buildLogTaskFrom(ref.level, s, family)
+  BUILT.set(id, task)
+  if (BUILT.size > 60) BUILT.delete(BUILT.keys().next().value!)
+  return task
 }
 
 export const nextLogSeed = (): number => blockSeed(LOG_BLOCK, randomSeed())

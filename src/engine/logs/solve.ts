@@ -13,6 +13,7 @@ import {
   abpow,
   afrac,
   anum,
+  aroot,
   aprod,
   asumOf,
   fromTerms,
@@ -181,7 +182,8 @@ export function numberMistakes(base: LogBase, arg: A, v: Rational): { readonly r
   // Logarithmus mit Teilen verwechselt: log₂ 32 = 32 : 2
   if (plain && base !== 'e' && isInteger(arg.v) && !arg.dec && arg.v.n % BigInt(base) === 0n) out.push({ rule: 'log-wert-teilen', value: rat(arg.v.n / BigInt(base)) })
   // einen Faktor zu wenig gezählt
-  if (plain && isInteger(v) && (v.n >= 2n || v.n <= -3n)) out.push({ rule: 'log-wert-verzaehlt', value: rat(v.n > 0n ? v.n - 1n : v.n + 1n) })
+  // (bei Kommazahlen heißt dieser Fehler „nur die Nullen hinter dem Komma gezählt“)
+  if (plain && !arg.dec && isInteger(v) && (v.n >= 2n || v.n <= -3n)) out.push({ rule: 'log-wert-verzaehlt', value: rat(v.n > 0n ? v.n - 1n : v.n + 1n) })
   // Minus vergessen (Zahl kleiner als 1)
   if (ratSign(v) < 0) out.push({ rule: 'log-wert-minus', value: ratNeg(v) })
   // nur die Nullen hinter dem Komma gezählt
@@ -287,6 +289,8 @@ function sammeln(t: T, ctx: Ctx): T | null {
       const mixed = members.some((x) => ratSign(x.c) > 0) && members.some((x) => ratSign(x.c) < 0)
       if (err(ctx, 'log-sam-vorzeichen', mixed)) c = members.reduce((s, x) => ratAdd(s, ratAbs(x.c)), rat(0))
       else if (err(ctx, 'log-sam-mal', true)) c = members.reduce((s, x) => ratMul(s, x.c), rat(1))
+      // Brüche falsch addiert: Zähler plus Zähler durch Nenner plus Nenner
+      else if (err(ctx, 'log-sam-bruch', members.some((x) => !isInteger(x.c)))) c = rat(members.reduce((s, x) => s + x.c.n, 0n), members.reduce((s, x) => s + x.c.d, 0n))
     } else c = members.reduce((s, x) => ratAdd(s, ratMul(x.c, (x.l as { v: Rational }).v)), rat(0))
     idx.forEach((i, j) => (out[i] = j === 0 ? term(c, key === '#' ? LONE : members[0].l) : null))
   }
@@ -343,6 +347,9 @@ export function powA(u: A, r: Rational): A {
   if (u.k === 'num') {
     const v = ratPow(u.v, r)
     if (v) return anum(v)
+    // Zahl unter der Wurzel ausgerechnet: ∛(3²) = ∛9
+    const p = ratPow(u.v, rat(r.n))
+    if (p) return aroot(Number(r.d), anum(p))
   }
   // Produkt oder Bruch: ganze Hochzahl auf jeden Faktor, bei einem Bruch die Wurzel um das Ganze (\sqrt[3]{\frac{x}{y^{2}}})
   if (u.k === 'prod' || u.k === 'frac') {
@@ -574,7 +581,8 @@ const TEXTS: Readonly<Record<LogStepKind, { readonly title: string; readonly que
   alslog: { title: 'Zahl als Logarithmus', question: (b) => `Schreibe die Zahl als Logarithmus zur Basis $${baseLetter(b)}$` },
   hineinziehen: { title: 'Faktor als Hochzahl', question: () => 'Schreibe die Faktoren vor den Logarithmen als Hochzahl' },
   zusammenfassen: { title: 'Zu einem Logarithmus', question: () => 'Fasse zu einem Logarithmus zusammen' },
-  aufteilen: { title: 'Potenz aufteilen', question: (b) => `Teile die Potenz auf: $${baseLetter(b)}^{a + b} = ${baseLetter(b)}^{a} \\cdot ${baseLetter(b)}^{b}$, $${baseLetter(b)}^{a - b} = \\frac{${baseLetter(b)}^{a}}{${baseLetter(b)}^{b}}$` },
+  // Buchstaben m und k in der Regel (a und b kommen in Aufgaben vor); die Aufgabe steht nach dem ersten „: $“ (eigene Zeile)
+  aufteilen: { title: 'Potenz aufteilen', question: (b) => `Teile die Potenz auf (mit $${baseLetter(b)}^{m + k} = ${baseLetter(b)}^{m} \\cdot ${baseLetter(b)}^{k}$ und $${baseLetter(b)}^{m - k} = \\frac{${baseLetter(b)}^{m}}{${baseLetter(b)}^{k}}$)` },
   umkehr: { title: 'Potenz und Logarithmus', question: (b) => `Wende $${baseLetter(b)}^{k ${logName(b)} u} = u^{k}$ an` },
 }
 

@@ -230,3 +230,55 @@ describe('Logarithmengesetze: Lernkarten und Oberfläche', () => {
     for (const t of all) expect(t.target).toBe(TARGET[t.family])
   })
 })
+
+describe('Logarithmengesetze: Funde der unabhängigen Prüfung (19.11.2026)', () => {
+  const taskOf = (root: LogTask['root'], route: Parameters<typeof solveLog>[1], family: LogTask['family'], target: LogTask['target'], letters: string[], base: LogTask['base']): LogTask => ({ level: 3, family, root, latex: tLatex(root), solution: solveLog(root, route), letters, target, base })
+
+  it('lg 0,001 = −2 heißt „nur die Nullen hinter dem Komma gezählt“, nicht „einen Faktor zu wenig“', () => {
+    const root = lsum([term(1, llog(10, anum(rat(1, 1000), true))), term(1, llog(4, anum(8)))])
+    const [first] = solveLog(root, 'werte').steps
+    expect(first.wrongs.find((w) => w.latex === '-2')?.rule).toBe('log-wert-dezimal')
+    expect(first.wrongs.map((w) => w.rule)).not.toContain('log-wert-verzaehlt')
+  })
+
+  it('freier Modus: Zahlen müssen ausgerechnet und gekürzt sein, gleiche Buchstaben zusammengefasst', () => {
+    const sum = taskOf(llog(2, afrac(aprod([anum(8), apow(avar('x'), 3)]), aroot(2, avar('y')))), 'zerlegen', 'zerlegen', 'summe', ['x', 'y'], 2)
+    expect(checkLogAnswer(sum, '\\frac{6}{2}+3\\log_{2}(x)-\\frac{1}{2}\\log_{2}(y)').kind).toBe('unfinished')
+    expect(checkLogAnswer(sum, '\\sqrt{9}+3\\log_{2}(x)-\\frac{1}{2}\\log_{2}(y)').kind).toBe('unfinished')
+    expect(checkLogAnswer(sum, '3+3\\log_{2}(x)-\\frac{2}{4}\\log_{2}(y)').kind).toBe('unfinished')
+    expect(checkLogAnswer(sum, '3+\\frac{6\\log_{2}(x)}{2}-\\frac{\\log_{2}(y)}{2}').kind).toBe('unfinished')
+    expect(checkLogAnswer(sum, '3+3\\log_{2}(x)-0{,}5\\log_{2}(y)').kind).toBe('correct')
+    // e hoch ln: ⅟e · …
+    const power = taskOf({ k: 'bpow', base: 'e', exp: lsum([term(2, llog('e', avar('x'))), term(-1, llog('e', avar('y'))), term(1, { k: 'rat', v: rat(1) })]) }, 'umkehr', 'umkehr', 'potenz', ['x', 'y'], 'e')
+    expect(tLatex(power.solution.result)).toBe('\\frac{e x^{2}}{y}')
+    expect(checkLogAnswer(power, '\\frac{ex^2}{y}').kind).toBe('correct')
+    expect(checkLogAnswer(power, '\\frac{2ex^2}{2y}').kind).toBe('unfinished')
+    expect(checkLogAnswer(power, 'ex^2y^{-1}').kind).toBe('unfinished')
+    expect(checkLogAnswer(power, '\\frac{ex^3}{xy}').kind).toBe('unfinished')
+    const one = taskOf(lsum([term(2, llog('e', avar('x'))), term(-1, llog('e', avar('y')))]), 'zusammen', 'zusammen', 'einlog', ['x', 'y'], 'e')
+    expect(checkLogAnswer(one, '\\ln\\frac{x^3}{xy}').kind).toBe('unfinished')
+    expect(checkLogAnswer(one, '\\ln(x^2y^{-1})').kind).toBe('unfinished')
+    expect(checkLogAnswer(one, '\\ln\\frac{3x^2}{3y}').kind).toBe('unfinished')
+    expect(checkLogAnswer(one, '\\ln\\frac{x^2}{y}').kind).toBe('correct')
+    // die Aufgabe selbst ist noch nicht fertig
+    expect(checkLogAnswer(one, one.latex)).toMatchObject({ kind: 'unfinished', title: 'Das ist noch die Aufgabe selbst.' })
+  })
+
+  it('freier Modus: ein negativer Bruch zählt mit dem Minus vorn, oben oder unten', () => {
+    const t = taskOf(lsum([term(1, llog(10, anum(rat(1, 1000), true))), term(1, llog(4, anum(8)))]), 'werte', 'werte', 'zahl', [], null)
+    expect(tLatex(t.solution.result)).toBe('-\\frac{3}{2}')
+    for (const input of ['-\\frac{3}{2}', '\\frac{-3}{2}', '\\frac{3}{-2}', '-1{,}5']) expect(checkLogAnswer(t, input).kind, input).toBe('correct')
+    expect(checkLogAnswer(t, '\\frac{-6}{4}').kind).toBe('unfinished')
+  })
+
+  it('„Potenz aufteilen“ nennt die Regel mit m und k (a und b sind Buchstaben der Aufgaben), die Aufgabe in eigener Zeile', () => {
+    for (const s of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+      const plan = planLogTask({ level: 3, seed: 84_000_000 + s })
+      for (const step of plan.steps.filter((x) => x.title === 'Potenz aufteilen')) {
+        expect(step.question).toContain('^{m + k}')
+        expect(step.question).not.toContain('^{a + b}')
+        expect(step.question.split('\n').at(-1)).toMatch(/^\$.*\$$/)
+      }
+    }
+  })
+})

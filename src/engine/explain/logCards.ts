@@ -57,7 +57,7 @@ export const LOG_CARD_LIST: readonly Card[] = [
     note: 'Ein Minus vor der Klammer dreht jedes Vorzeichen in der Klammer um. Verschiedene Logarithmen wie $\\ln u$ und $\\ln v$ lassen sich so nicht zusammenfassen.',
     when: 'Wenn eine Wurzel um den ganzen Bruch steht oder ein Faktor vor einem Logarithmus eines Produkts, und am Ende, wenn derselbe Logarithmus mehrmals dasteht.',
     examples: [{ logs: { level: 4, family: 'zerlegentief', seed: 3 } }, { logs: { level: 5, family: 'vereinfachen', seed: 2 } }],
-    errors: ['log-aus-teil', 'log-aus-zahl', 'log-aus-minus', 'log-sam-vorzeichen', 'log-sam-mal'],
+    errors: ['log-aus-teil', 'log-aus-zahl', 'log-aus-minus', 'log-sam-vorzeichen', 'log-sam-mal', 'log-sam-bruch'],
   },
   {
     id: 'log-umkehr',

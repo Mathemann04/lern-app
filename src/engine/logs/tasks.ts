@@ -115,7 +115,8 @@ function numberAtom(b: LogBase, k: Rational): A {
 function letterTaskNumber(rng: Rng, b: LogBase): A {
   if (b === 'e') return numberAtom('e', rng.pick([rat(2), rat(3), rat(2), rat(1, 2), rat(4)]))
   const max = b === 10 ? 3 : b === 2 ? 5 : b === 3 ? 4 : 3
-  return numberAtom(b, rat(rng.int(1, max)))
+  // ab b²: log_b b hat keine typischen falschen Werte
+  return numberAtom(b, rat(rng.int(2, max)))
 }
 
 // Buchstabe mit Hochzahl: x, x³, √x, ∛(x²) …
@@ -297,8 +298,9 @@ function combineTask(rng: Rng, fractions = false): T {
   // manchmal der Logarithmus einer Zahl, die keine Potenz der Basis ist: lg 4 + 2 lg x − lg y = lg(4x² / y)
   if (rng.chance(0.3)) terms.splice(rng.int(0, terms.length), 0, term(rng.pick([1, 1, 2, -1]), llog(b, anum(otherNumber(rng, b)))))
   // Stufe 4: mindestens ein Bruch als Faktor
+  // (nur bei Buchstaben: ⅔ ln 3 ergäbe eine Wurzel aus einer Zahl)
   if (fractions && terms.every((t) => isInteger(t.c))) {
-    const i = rng.int(0, terms.length - 1)
+    const i = rng.pick(terms.map((t, j) => (t.l.k === 'log' && t.l.arg.k === 'var' ? j : -1)).filter((j) => j >= 0))
     terms[i] = term(ratMul(rng.pick([rat(1, 2), rat(1, 3), rat(2, 3)]), rat(terms[i].c.n < 0n ? -1 : 1)), terms[i].l)
   }
   if (terms[0].c.n < 0n) terms.reverse()
@@ -343,19 +345,18 @@ function rootTask(rng: Rng, profi: boolean): T {
   const names = distinctLetters(rng, rng.pick(profi ? [1, 2, 2] : [2, 2, 3]))
   const top: A[] = []
   const bottom: A[] = []
-  ;(rng.chance(0.7) ? top : bottom).push(letterTaskNumber(rng, b))
+  ;(profi || rng.chance(0.7) ? top : bottom).push(letterTaskNumber(rng, b))
   names.forEach((x, i) => {
     const f = factor(x, rng.pick(INT_EXPS))
     ;(i === 0 || rng.chance(0.5) ? top : bottom).push(f)
   })
-  // Profi: derselbe Buchstabe noch einmal mit Wurzel auf der anderen Seite (\frac{x^{3}}{\sqrt{x}}): am Ende gleiche Logarithmen
-  // mit verschiedenen Vorzeichen zusammenfassen
-  if (profi) (top.some((f) => lettersOfA(f) === names[0]) ? bottom : top).push(factor(names[0], rng.pick([rat(1, 2), rat(1, 3), rat(2, 3)])))
+  // Profi: derselbe Buchstabe noch einmal mit Wurzel im Nenner (\frac{x^{3}}{\sqrt{x}}): am Ende gleiche Logarithmen mit
+  // verschiedenen Vorzeichen zusammenfassen. Die Wurzel steht vorn im Nenner, sonst hätte „Minus nur beim ersten Faktor im Nenner“
+  // oft denselben Wert wie „Minus übersehen“ beim Zusammenfassen, und eine der beiden falschen Antworten fiele weg
+  if (profi) bottom.unshift(factor(names[0], rng.pick([rat(1, 2), rat(1, 3), rat(2, 3)])))
   if (top.length === 0) top.push(bottom.pop()!)
   return llog(b, aroot(n, arrange(top, bottom)))
 }
-
-const lettersOfA = (a: A): string => [...lettersOf(a)].join('')
 
 // --- Stufe 5: vereinfachen ---
 

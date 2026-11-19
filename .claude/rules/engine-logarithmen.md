@@ -34,6 +34,7 @@ Plan: docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“; Entscheidungen in d
 - `logs/free.ts` (`checkLogAnswer`): Vergleich an Stellen mit positiven Buchstaben; „noch nicht fertig“ je Ziel (`UNFINISHED`);
   falsche Antworten, die an den Stellen nicht definiert sind (ln(x − y), √(ln u)), über die Normalform erkannt. Tastatur `fraction`
   mit `logs: 'log'` (e, ln, lg, log_a) bzw. `'exp'` (e).
-- `logs/errorRules.ts`: 38 Fehler `log-…` mit Schritt (Test). Karten `explain/logCards.ts` (Beispiele `{ logs: { level, family, seed } }`,
+- `logs/errorRules.ts`: 39 Fehler `log-…` mit Schritt (Test). Karten `explain/logCards.ts` (Beispiele `{ logs: { level, family, seed } }`,
   `isLogExample`, `CardBody.tsx` als `TaskLines`), Karte je Schritt `LOG_STEP_CARDS` (log-zahl, log-produkt, log-potenz, log-klammer,
-  log-umkehr). Tests `logs/logs.test.ts`, Browser-Test `e2e/logs.spec.ts`.
+  log-umkehr). Tests `logs/logs.test.ts`, Browser-Test `e2e/logs.spec.ts`. `logEngine.ts` merkt sich die zuletzt gebauten Aufgaben
+  (`BUILT`), weil Stufe 5 bis zu 0,15 s je Aufgabe braucht.

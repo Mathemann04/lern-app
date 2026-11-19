@@ -2410,9 +2410,14 @@ Neue Entscheidungen unten anfügen.
   - **Fertig** heißt je Auftrag: eine gekürzte Zahl (auch als Kommazahl); eine Summe von Logarithmen einzelner Buchstaben zur Basis der
     Aufgabe, jeder nur einmal, höchstens eine Zahl; ein einziger Logarithmus ohne Faktor davor; ein Term ohne Logarithmus und ohne
     negative Hochzahl. Bruch-Hochzahlen schreibt die Engine als Wurzel ($\sqrt[3]{x^{2}}$, $\sqrt{y^{3}}$).
-  - **Zwei Fehler mehr als geplant**, damit jeder Schritt mindestens zwei falsche Antworten hat: „Faktor als Hochzahl auf den
-    Logarithmus gesetzt“ ($3\ln x = \left(\ln x\right)^{3}$) und „Produkt in der Hochzahl wie eine Summe aufgeteilt“
-    ($e^{2\ln x} = e^{2} \cdot x$); „$\ln e$ mit $\ln 1$ verwechselt“ gilt auch für Potenzen von $e$ ($\ln e^{3} = 0$).
+  - **Drei Fehler mehr als geplant**, damit jeder Schritt mindestens zwei falsche Antworten hat: „Faktor als Hochzahl auf den
+    Logarithmus gesetzt“ ($3\ln x = \left(\ln x\right)^{3}$), „Produkt in der Hochzahl wie eine Summe aufgeteilt“
+    ($e^{2\ln x} = e^{2} \cdot x$) und beim Zusammenfassen gleicher Logarithmen „Zähler und Nenner addiert“
+    ($\frac{1}{2}\ln x + \frac{1}{3}\ln x = \frac{2}{5}\ln x$, wie bei den Wurzelgesetzen); „$\ln e$ mit $\ln 1$ verwechselt“ gilt auch für
+    Potenzen von $e$ ($\ln e^{3} = 0$).
+  - **Nach der unabhängigen Prüfung:** Im freien Modus zählen ungekürzte Zahlen, doppelte Buchstaben und negative Hochzahlen auch im
+    Logarithmus als „noch nicht fertig“; ein negativer Bruch darf das Minus vorn, oben oder unten haben. Die zuletzt gebauten Aufgaben
+    bleiben gemerkt (geführter und freier Modus fragen dieselbe Nummer mehrmals an).
   - **Abwechslung in Stufe 1:** Summen von Zahl-Logarithmen werden erst nach ihrer Form gewählt (acht Formen gleich oft), dann die
     Zahlen; zwei Logarithmen ohne Faktor bekommen immer eine Zahl dazu. Potenzen wie $10^{2 - 2\lg 5}$ nur mit Ergebnis bis $300$.
 - 19.11.2026: Aufwand heißt in Claude Niedrig, Mittel, Hoch, Extra hoch, Maximal (Hinweis des Nutzers); „Sehr hoch“ gibt

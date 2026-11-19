@@ -4,7 +4,7 @@ import { evaluate } from '../expr/evaluate.ts'
 import { normalize } from '../expr/normalize.ts'
 import { type Expr, asRational } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
-import { isInteger } from '../rational.ts'
+import { isInteger, ratRoot } from '../rational.ts'
 import { logErrorRule } from './errorRules.ts'
 import type { LogTask } from './tasks.ts'
 import { type LogBase, logName, tExpr } from './term.ts'
@@ -63,7 +63,7 @@ function variablesIn(e: Expr, into: Set<string> = new Set()): Set<string> {
 
 // --- fertig? ---
 
-type Reason = 'rechnen' | 'kuerzen' | 'logzahl' | 'zerlegen' | 'vorziehen' | 'gleich' | 'zahlen' | 'klammer' | 'basis' | 'einlog' | 'faktor' | 'imlog' | 'auflösen' | 'negativ' | 'doppelt' | 'form'
+type Reason = 'rechnen' | 'kuerzen' | 'logzahl' | 'zerlegen' | 'vorziehen' | 'gleich' | 'zahlen' | 'zahlform' | 'klammer' | 'basis' | 'einlog' | 'faktor' | 'imlog' | 'auflösen' | 'negativ' | 'doppelt' | 'form'
 
 const UNFINISHED: Readonly<Record<Reason, (base: string) => string>> = {
   rechnen: () => 'Rechne alles zu einer Zahl zusammen.',
@@ -73,6 +73,7 @@ const UNFINISHED: Readonly<Record<Reason, (base: string) => string>> = {
   vorziehen: () => 'Ziehe Hochzahlen und Wurzeln noch als Faktor vor den Logarithmus.',
   gleich: () => 'Fasse gleiche Logarithmen noch zusammen.',
   zahlen: () => 'Fasse die Zahlen noch zu einer zusammen.',
+  zahlform: () => 'Rechne die Zahlen ganz aus und kürze die Brüche.',
   klammer: () => 'Löse die Klammer noch auf.',
   basis: (b) => `Schreibe nur Logarithmen zur Basis der Aufgabe ($${b}$).`,
   einlog: () => 'Fasse alles zu einem einzigen Logarithmus zusammen.',
@@ -122,27 +123,56 @@ function summands(e: Expr): Expr[] {
 // Zahl ohne Buchstaben und ohne Logarithmus? (auch Brüche, Minus)
 const isNumberExpr = (e: Expr): boolean => !containsLog(e) && !containsVar(e)
 
-// Logarithmus in einem Summanden: c · log u, log u / c, -log u
-function logPart(e: Expr): Expr | null {
-  if (isLogExpr(e)) return e
-  if (e.kind === 'neg') return logPart(e.arg)
-  if (e.kind === 'mul') {
-    const logs = e.factors.filter((f) => !isNumberExpr(f))
-    return logs.length === 1 ? logPart(logs[0]) : null
-  }
-  if (e.kind === 'div' && isNumberExpr(e.den)) return logPart(e.num)
+const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b))
+const absInt = (v: bigint): bigint => (v < 0n ? -v : v)
+
+// ganze Zahl (auch mit Minus) oder null
+function intOf(e: Expr): bigint | null {
+  if (e.kind === 'num' && isInteger(e.value) && !e.decimal) return e.value.n
+  if (e.kind === 'neg' && e.arg.kind === 'num' && isInteger(e.arg.value) && !e.arg.decimal) return -e.arg.value.n
   return null
+}
+
+// fertig geschriebene Zahl: ganze Zahl, Kommazahl oder gekürzter Bruch (das Minus vorn, oben oder unten)
+function isPlainNumber(e: Expr): boolean {
+  if (e.kind === 'num') return true
+  if (e.kind === 'neg') return e.arg.kind !== 'neg' && isPlainNumber(e.arg)
+  if (e.kind === 'div') {
+    const n = intOf(e.num)
+    const d = intOf(e.den)
+    return n !== null && d !== null && absInt(d) > 1n && gcd(absInt(n), absInt(d)) === 1n
+  }
+  return false
 }
 
 function zahlProblem(e: Expr): Reason | null {
   if (containsLog(e) || containsE(e)) return 'logzahl'
+  if (isPlainNumber(e)) return null
   const plain = e.kind === 'neg' ? e.arg : e
-  if (plain.kind === 'num') return null
-  if (plain.kind === 'div' && plain.num.kind === 'num' && plain.den.kind === 'num') {
-    const r = asRational(plain)
-    return r && r.d === (asRational(plain.den)?.n ?? 0n) ? null : 'kuerzen'
-  }
+  if (plain.kind === 'div' && intOf(plain.num) !== null && intOf(plain.den) !== null) return 'kuerzen'
   return 'rechnen'
+}
+
+// Logarithmus in einem Summanden (c · log u, log u / c, -log u) und ob die Zahl davor fertig geschrieben ist
+function logPart(e: Expr): { readonly log: Expr; readonly coefOk: boolean } | null {
+  if (isLogExpr(e)) return { log: e, coefOk: true }
+  if (e.kind === 'neg') return logPart(e.arg)
+  if (e.kind === 'mul') {
+    const logs = e.factors.filter((f) => !isNumberExpr(f))
+    const numbers = e.factors.filter(isNumberExpr)
+    const inner = logs.length === 1 ? logPart(logs[0]) : null
+    return inner && { log: inner.log, coefOk: inner.coefOk && numbers.length <= 1 && numbers.every(isPlainNumber) }
+  }
+  if (e.kind === 'div' && isNumberExpr(e.den)) {
+    const inner = logPart(e.num)
+    const d = intOf(e.den)
+    if (!inner) return null
+    // \frac{3 \ln x}{2}: Zahl oben und unten gekürzt
+    const top = e.num.kind === 'mul' ? e.num.factors.filter(isNumberExpr) : []
+    const c = top.length === 1 ? intOf(top[0]) : top.length === 0 ? 1n : null
+    return { log: inner.log, coefOk: inner.coefOk && d !== null && d > 1n && c !== null && gcd(absInt(c), d) === 1n }
+  }
+  return null
 }
 
 function summeProblem(e: Expr, base: LogBase): Reason | null {
@@ -150,13 +180,15 @@ function summeProblem(e: Expr, base: LogBase): Reason | null {
   let constants = 0
   for (const s of summands(e)) {
     if (isNumberExpr(s)) {
+      if (!isPlainNumber(s)) return 'zahlform'
       constants++
       continue
     }
     const inner = s.kind === 'neg' ? s.arg : s
     if (inner.kind === 'mul' && inner.factors.some((f) => f.kind === 'add')) return 'klammer'
-    const log = logPart(s)
-    if (!log) return 'form'
+    const part = logPart(s)
+    if (!part) return 'form'
+    const { log } = part
     if (baseOfLog(log) !== base) return 'basis'
     const arg = argOfLog(log)
     if (isNumberExpr(arg)) return 'logzahl'
@@ -165,29 +197,25 @@ function summeProblem(e: Expr, base: LogBase): Reason | null {
     if (arg.kind !== 'var') return 'form'
     if (seen.has(arg.name)) return 'gleich'
     seen.add(arg.name)
+    if (!part.coefOk) return 'zahlform'
   }
   return constants > 1 ? 'zahlen' : null
 }
 
-function einlogProblem(e: Expr, base: LogBase): Reason | null {
-  if (summands(e).length > 1) return 'einlog'
-  const plain = e.kind === 'neg' ? e.arg : e
-  if (!isLogExpr(plain)) return logPart(plain) ? 'faktor' : 'form'
-  if (e.kind === 'neg') return 'faktor'
-  if (baseOfLog(plain) !== base) return 'basis'
-  if (containsLog(argOfLog(plain))) return 'imlog'
-  return null
-}
-
-function potenzProblem(e: Expr): Reason | null {
-  if (containsLog(e)) return 'auflösen'
+// Produkt und Bruch aus Zahlen, e und Buchstaben: jeder Buchstabe einmal, oben und unten höchstens eine Zahl, gekürzt, keine
+// negative Hochzahl, keine Potenz einer Zahl und keine Wurzel aus einer vollen Potenz
+function monomialProblem(e: Expr): Reason | null {
   const letters = new Map<string, number>()
+  const numbers: Record<'top' | 'bottom', bigint[]> = { top: [], bottom: [] }
   let problem: Reason | null = null
-  let numbers = 0
-  const walk = (x: Expr) => {
+  const walk = (x: Expr, side: 'top' | 'bottom') => {
     switch (x.kind) {
       case 'num':
-        if (!(x.value.n === 1n && x.value.d === 1n)) numbers++
+        if (!isInteger(x.value)) {
+          if (x.decimal) return
+          numbers[side].push(x.value.n)
+          numbers[side === 'top' ? 'bottom' : 'top'].push(x.value.d)
+        } else if (x.value.n !== 1n) numbers[side].push(x.value.n)
         return
       case 'const':
         letters.set('e', (letters.get('e') ?? 0) + 1)
@@ -196,30 +224,49 @@ function potenzProblem(e: Expr): Reason | null {
         letters.set(x.name, (letters.get(x.name) ?? 0) + 1)
         return
       case 'mul':
-        x.factors.forEach(walk)
+        x.factors.forEach((f) => walk(f, side))
         return
       case 'div':
-        walk(x.num)
-        walk(x.den)
+        walk(x.num, side)
+        walk(x.den, side === 'top' ? 'bottom' : 'top')
         return
       case 'root':
-        walk(x.arg)
+        if (x.arg.kind === 'num' && ratRoot(x.arg.value, x.index) !== null) problem ??= 'zahlform'
+        walk(x.arg, side)
         return
       case 'pow': {
         const r = asRational(x.exp)
         if (!r) problem ??= 'auflösen'
         else if (r.n < 0n) problem ??= 'negativ'
-        walk(x.base)
+        if (x.base.kind === 'num') problem ??= 'zahlform'
+        walk(x.base, side)
         return
       }
       default:
         problem ??= 'form'
     }
   }
-  walk(e)
+  walk(e, 'top')
   if (problem) return problem
-  if ([...letters.values()].some((n) => n > 1) || numbers > 2) return 'doppelt'
+  if ([...letters.values()].some((n) => n > 1) || numbers.top.length > 1 || numbers.bottom.length > 1) return 'doppelt'
+  if (numbers.top.length === 1 && numbers.bottom.length === 1 && gcd(numbers.top[0], numbers.bottom[0]) !== 1n) return 'kuerzen'
   return null
+}
+
+function einlogProblem(e: Expr, base: LogBase): Reason | null {
+  if (summands(e).length > 1) return 'einlog'
+  const plain = e.kind === 'neg' ? e.arg : e
+  if (!isLogExpr(plain)) return logPart(plain) ? 'faktor' : 'form'
+  if (e.kind === 'neg') return 'faktor'
+  if (baseOfLog(plain) !== base) return 'basis'
+  const arg = argOfLog(plain)
+  if (containsLog(arg)) return 'imlog'
+  return monomialProblem(arg)
+}
+
+function potenzProblem(e: Expr): Reason | null {
+  if (containsLog(e)) return 'auflösen'
+  return monomialProblem(e)
 }
 
 function findProblem(e: Expr, task: LogTask): Reason | null {
@@ -248,13 +295,14 @@ export function checkLogAnswer(task: LogTask, latex: string): FreeVerdict {
   }
   const at = envs(task.letters)
   const result = tExpr(task.solution.result)
+  // die Aufgabe selbst, so eingelesen, wie sie dasteht
+  const asShown = parseLatex(task.latex)
+  if (asShown.ok && key(answer) === key(asShown.expr)) return { kind: 'unfinished', title: 'Das ist noch die Aufgabe selbst.', message: 'Forme sie mit den Logarithmengesetzen um.' }
   if (sameValues(answer, result, at)) {
     const problem = findProblem(answer, task)
     if (problem) return { kind: 'unfinished', title: 'Richtig gerechnet, aber noch nicht fertig.', message: UNFINISHED[problem](logName(task.base ?? 'e')) }
     return { kind: 'correct', title: 'Richtig!' }
   }
-  const root = tExpr(task.root)
-  if (key(answer) === key(root)) return { kind: 'wrong', title: 'Das ist die Aufgabe selbst.', message: 'Forme die Aufgabe mit den Logarithmengesetzen um.' }
   // falsche Antworten, die an den Prüfstellen nicht definiert sind (ln(x − y), √(ln u)), erkennt die Form
   const normal = key(normalize(answer))
   for (const step of task.solution.steps) {

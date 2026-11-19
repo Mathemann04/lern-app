@@ -1197,7 +1197,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Logarithmen von Zahlen wie $\lg 4 + 2\lg x - \lg y - 2$; „Vereinfache“: $e^{2\ln x - \ln y + 1}$), 4 Zerlegen (Wurzel um den ganzen
   Bruch wie $\ln\sqrt{\frac{y^{4} z}{e^{3}}}$, Brüche als Faktoren, Klammern wie $\frac{1}{3}\left(\log_{2} x - 2\log_{2} t\right) - 2\log_{2} y$,
   Brüche in der Hochzahl von $e$), 5 Profi (vereinfachen wie $\ln\frac{u^{2}}{v^{2}} - 2\ln\frac{u}{\sqrt{v}}$, Wurzel um einen Bruch mit
-  demselben Buchstaben oben und unten, Klammern mit Zahl, alles ineinander). Unter 200 Aufgaben je Stufe 150, 174, 142, 167 und 154 Formen, keine über 3 %.
+  demselben Buchstaben oben und unten, Klammern mit Zahl, alles ineinander). Unter 200 Aufgaben je Stufe 150, 174, 142, 165 und 157 Formen, keine über 3 %.
 - **Rechenweg** (`logs/solve.ts`), ein Gesetz je Schritt, jede Antwort der ganze Term danach: **zerlegen** (eine Wurzel um den ganzen
   Bruch als Faktor vorziehen, zerlegen, Hochzahlen und Wurzeln vorziehen, Logarithmen von Zahlen ausrechnen, Klammer auflösen, gleiche
   Logarithmen zusammenfassen), **zu einem Logarithmus** (Zahl als Logarithmus, $2 = \lg 100$; Faktoren als Hochzahl, Klammern zuerst;
@@ -1240,6 +1240,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   | `log-aus-minus` | Minus vor der Klammer nur beim ersten Summanden | $-2\left(\ln x + \ln y\right) = -2\ln x + 2\ln y$ |
   | `log-sam-vorzeichen` | Beim Zusammenfassen das Minus übersehen | $3\ln x - 2\ln x = 5\ln x$ |
   | `log-sam-mal` | Die Faktoren malgenommen statt addiert | $3\ln x + 2\ln x = 6\ln x$ |
+  | `log-sam-bruch` | Bei den Brüchen vor den Logarithmen Zähler und Nenner addiert | $\frac{1}{2}\ln x + \frac{1}{3}\ln x = \frac{2}{5}\ln x$ |
   | `log-als-zahl` | Die Zahl selbst in den Logarithmus geschrieben | $2 = \lg 2$ |
   | `log-als-mal` | Basis mal Zahl statt Basis hoch Zahl | $2 = \lg 20$ |
   | `log-hin-faktor` | Den Faktor in den Logarithmus malgenommen | $2\ln x = \ln(2x)$ |
@@ -1262,6 +1263,16 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   richtig; Abwechslung; freier Modus erkennt jede falsche Antwort als genau ihren Fehler und jeden Zwischenstand als „noch nicht
   fertig“; jedes Katalogbeispiel ist wirklich falsch; jeder Fehler auf genau einer Karte, kommt in Aufgaben vor und lässt sich gezielt
   üben. Browser-Test `e2e/logs.spec.ts`.
+- **Nach der unabhängigen Prüfung** (22 500 Aufgaben aller Stufen, jeder Schritt, jede falsche Antwort und das Ergebnis dreifach
+  nachgerechnet: eigene Rechnung, Termbaum und das gesetzte LaTeX wieder eingelesen; Mathematik und Schreibweise ohne Fund, keine
+  falsche Antwort gleichwertig, kein Absturz). Behoben: $\lg 0{,}001 = -2$ hieß „einen Faktor zu wenig gezählt“ statt „nur die Nullen
+  hinter dem Komma gezählt“; der freie Modus nahm ungekürzte Zahlen ($\frac{4}{2}$, $\frac{72}{2eu}$), doppelte Buchstaben im
+  Logarithmus ($\ln\frac{z^{3}}{z \ldots}$) und negative Hochzahlen im Logarithmus als fertig an und $\frac{-37}{12}$ nicht; die Regel
+  beim Aufteilen hieß $e^{a + b}$, obwohl $a$ und $b$ in Aufgaben vorkommen (jetzt $m$ und $k$, die Aufgabe in eigener Zeile); Zahlen
+  unter Wurzeln werden ausgerechnet ($\sqrt[3]{9}$ statt $\sqrt[3]{3^{2}}$), Brüche als Faktor nur vor Logarithmen von Buchstaben.
+  Stufe 5 baute langsam (nur jede zwanzigste rohe Profi-Aufgabe passte): Die Wurzel steht jetzt vorn im Nenner, beim Zusammenfassen
+  gibt es den Fehler „Zähler und Nenner addiert“, die zuletzt gebauten Aufgaben bleiben gemerkt (im Mittel 18 ms je Aufgabe auf
+  Stufe 5). Tests dazu im Block „Funde der unabhängigen Prüfung“.
 
 ## Bekannte Risiken
 
