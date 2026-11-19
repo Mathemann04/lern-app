@@ -423,7 +423,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-kuerzen-summand',
     step: 'kuerzen',
     name: 'Nur einen Summanden gekürzt',
-    wrongFormula: '\\frac{8 + 2\\sqrt{15}}{2} = 4 + 2\\sqrt{15}',
+    wrongFormula: '\\frac{8 + 2\\sqrt{17}}{2} = 4 + 2\\sqrt{17}',
     why: {
       detailed: 'Den Nenner kürzt du gegen den **ganzen** Zähler. Steht oben eine Summe, teilst du jeden Summanden durch dieselbe Zahl: $\\frac{c \\cdot u + c \\cdot v}{c} = u + v$. Geht das nicht bei allen Summanden, darfst du nicht kürzen.',
       short: 'Bei einer Summe im Zähler jeden Summanden teilen: $\\frac{c u + c v}{c} = u + v$.',
@@ -434,37 +434,37 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-sum-radikand',
     step: 'gleichartig',
     name: 'Die Zahlen unter der Wurzel mitaddiert',
-    wrongFormula: '2\\sqrt{3} + 3\\sqrt{3} = 5\\sqrt{6}',
+    wrongFormula: '2\\sqrt{13} + 3\\sqrt{13} = 5\\sqrt{26}',
     why: {
-      detailed: 'Gleichartige Wurzeln fasst du zusammen wie gleiche Buchstaben, $2x + 3x = 5x$: Die Wurzel bleibt, wie sie ist, und nur die Zahlen davor werden addiert, $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$. Unter der Wurzel wird nichts addiert, denn $\\sqrt{a} + \\sqrt{b} \\ne \\sqrt{a + b}$.',
+      detailed: 'Gleichartige Wurzeln fasst du zusammen wie gleiche Buchstaben, $c\\,x + d\\,x = (c + d)\\,x$: Die Wurzel bleibt, wie sie ist, und nur die Zahlen davor werden addiert, $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$. Unter der Wurzel wird nichts addiert, denn $\\sqrt{a} + \\sqrt{b} \\ne \\sqrt{a + b}$.',
       short: '$c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$: Die Wurzel bleibt.',
     },
   },
   {
     id: 'wg-sum-mal',
     step: 'gleichartig',
-    name: 'Die Zahlen vor der Wurzel malgenommen statt addiert',
-    wrongFormula: '2\\sqrt{3} + 3\\sqrt{3} = 6\\sqrt{3}',
+    name: 'Malgenommen statt addiert',
+    wrongFormula: '2\\sqrt{13} + 3\\sqrt{13} = 6\\sqrt{13}',
     why: {
-      detailed: 'In einer Summe werden die Zahlen vor gleichartigen Wurzeln **addiert**: $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$, so wie $2x + 3x = 5x$. Malnehmen gehört zum Produkt, nicht zur Summe.',
-      short: 'Bei Plus die Zahlen vor der Wurzel addieren, nicht malnehmen.',
+      detailed: 'In einer Summe wird **addiert**: Zahlen mit Zahlen und die Zahlen vor gleichartigen Wurzeln, $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$, so wie bei gleichen Buchstaben $c\\,x + d\\,x = (c + d)\\,x$. Malnehmen gehört zum Produkt, nicht zur Summe.',
+      short: 'Bei Plus addieren, nicht malnehmen, auch vor gleichartigen Wurzeln.',
     },
   },
   {
     id: 'wg-sum-vorzeichen',
     step: 'gleichartig',
     name: 'Ein Minus übersehen',
-    wrongFormula: '5\\sqrt{2} - 2\\sqrt{2} = 7\\sqrt{2}',
+    wrongFormula: '5\\sqrt{13} - 2\\sqrt{13} = 7\\sqrt{13}',
     why: {
-      detailed: 'Das Vorzeichen gehört zur Zahl vor der Wurzel: $c\\sqrt{a} - d\\sqrt{a} = (c - d)\\sqrt{a}$. Steht vor einem Summanden ein Minus, wird seine Zahl abgezogen.',
-      short: 'Das Minus gehört zur Zahl davor: $c\\sqrt{a} - d\\sqrt{a} = (c - d)\\sqrt{a}$.',
+      detailed: 'Steht vor einem Summanden ein Minus, wird er abgezogen, bei Zahlen genauso wie bei gleichartigen Wurzeln. Das Vorzeichen gehört zur Zahl davor: $c\\sqrt{a} - d\\sqrt{a} = (c - d)\\sqrt{a}$.',
+      short: 'Ein Minus heißt abziehen: $c\\sqrt{a} - d\\sqrt{a} = (c - d)\\sqrt{a}$.',
     },
   },
   {
     id: 'wg-sum-eins',
     step: 'gleichartig',
     name: 'Die 1 vor einer Wurzel vergessen',
-    wrongFormula: '3\\sqrt{5} + \\sqrt{5} = 3\\sqrt{5}',
+    wrongFormula: '3\\sqrt{13} + \\sqrt{13} = 3\\sqrt{13}',
     why: {
       detailed: 'Steht vor einer Wurzel keine Zahl, ist es die $1$: $\\sqrt{a} = 1 \\cdot \\sqrt{a}$. Sie zählt beim Zusammenfassen mit, $c\\sqrt{a} + \\sqrt{a} = (c + 1)\\sqrt{a}$.',
       short: 'Vor $\\sqrt{a}$ steht eine $1$, sie zählt mit.',
@@ -474,9 +474,9 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-sum-ungleich',
     step: 'gleichartig',
     name: 'Verschiedene Wurzeln zusammengefasst',
-    wrongFormula: '2\\sqrt{3} + 3\\sqrt{2} = 5\\sqrt{3}',
+    wrongFormula: '2\\sqrt{13} + 3\\sqrt{11} = 5\\sqrt{13}',
     why: {
-      detailed: 'Zusammenfassen darfst du nur **gleichartige** Wurzeln: gleicher Wurzelexponent und dasselbe darunter. $\\sqrt{3}$ und $\\sqrt{2}$ sind so verschieden wie $x$ und $y$; solche Summanden bleiben nebeneinander stehen.',
+      detailed: 'Zusammenfassen darfst du nur **gleichartige** Wurzeln: gleicher Wurzelexponent, dasselbe unter der Wurzel und dieselben Buchstaben davor. Verschiedene Wurzeln sind so verschieden wie $x$ und $y$; solche Summanden bleiben nebeneinander stehen.',
       short: 'Nur Wurzeln mit demselben Radikanden zusammenfassen.',
     },
   },
@@ -484,7 +484,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-sum-zahl',
     step: 'gleichartig',
     name: 'Zahl und Wurzel zusammengefasst',
-    wrongFormula: '5 + 2\\sqrt{6} = 7\\sqrt{6}',
+    wrongFormula: '9 + 2\\sqrt{13} = 11\\sqrt{13}',
     why: {
       detailed: 'Eine Zahl ohne Wurzel und eine Wurzel sind nicht gleichartig, so wie sich $5 + 2x$ nicht zu $7x$ zusammenfassen lässt. Zahlen fasst du mit Zahlen zusammen, gleichartige Wurzeln mit gleichartigen Wurzeln.',
       short: 'Zahlen und Wurzeln bleiben getrennte Summanden.',
@@ -495,7 +495,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-gemischt',
     step: 'ausmultiplizieren',
     name: 'Das gemischte Glied vergessen',
-    wrongFormula: '\\left(\\sqrt{3} + \\sqrt{2}\\right)^{2} = 3 + 2',
+    wrongFormula: '\\left(\\sqrt{13} + \\sqrt{2}\\right)^{2} = 13 + 2',
     why: {
       detailed: 'Das Quadrat einer Summe ist nicht die Summe der Quadrate. Es gilt die binomische Formel $(a + b)^{2} = a^{2} + 2ab + b^{2}$: Das gemischte Glied $2ab$ gehört dazu.',
       short: '$(a + b)^{2} = a^{2} + 2ab + b^{2}$, mit gemischtem Glied.',
@@ -505,7 +505,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-zwei',
     step: 'ausmultiplizieren',
     name: 'Beim gemischten Glied die 2 vergessen',
-    wrongFormula: '\\left(\\sqrt{3} + \\sqrt{2}\\right)^{2} = 3 + \\sqrt{6} + 2',
+    wrongFormula: '\\left(\\sqrt{13} + \\sqrt{2}\\right)^{2} = 13 + \\sqrt{26} + 2',
     why: {
       detailed: 'Das gemischte Glied entsteht zweimal: $(a + b)(a + b) = a^{2} + ab + ba + b^{2}$. Darum steht es mit der $2$ da, $2ab$.',
       short: 'Das gemischte Glied heißt $2ab$, nicht $ab$.',
@@ -515,7 +515,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-formel',
     step: 'ausmultiplizieren',
     name: 'Die falsche binomische Formel genommen',
-    wrongFormula: '\\left(\\sqrt{5} + 2\\right)\\left(\\sqrt{5} - 2\\right) = 5 - 4\\sqrt{5} + 4',
+    wrongFormula: '\\left(\\sqrt{13} + 2\\right)\\left(\\sqrt{13} - 2\\right) = 13 - 4\\sqrt{13} + 4',
     why: {
       detailed: 'Plus mal Minus mit denselben Gliedern ist die dritte binomische Formel, $(a + b)(a - b) = a^{2} - b^{2}$, ohne gemischtes Glied. Ein Quadrat rechnest du mit der ersten bzw. zweiten Formel, $(a \\pm b)^{2} = a^{2} \\pm 2ab + b^{2}$.',
       short: '$(a + b)(a - b) = a^{2} - b^{2}$, aber $(a \\pm b)^{2} = a^{2} \\pm 2ab + b^{2}$.',
@@ -525,7 +525,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-zahl',
     step: 'ausmultiplizieren',
     name: 'Die Zahl beim Quadrieren nicht quadriert',
-    wrongFormula: '\\left(2\\sqrt{3}\\right)^{2} = 6',
+    wrongFormula: '\\left(2\\sqrt{13}\\right)^{2} = 26',
     why: {
       detailed: 'Beim Quadrieren wird jeder Faktor quadriert, auch die Zahl vor der Wurzel: $\\left(c\\sqrt{a}\\right)^{2} = c^{2} \\cdot a$. Ebenso wird eine Zahl ohne Wurzel quadriert, aus $b$ wird $b^{2}$.',
       short: '$\\left(c\\sqrt{a}\\right)^{2} = c^{2} \\cdot a$: Auch die Zahl wird quadriert.',
@@ -535,17 +535,17 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-vorzeichen',
     step: 'ausmultiplizieren',
     name: 'Ein Minus beim Ausmultiplizieren verloren',
-    wrongFormula: '\\left(\\sqrt{5} - \\sqrt{2}\\right)^{2} = 5 + 2\\sqrt{10} + 2',
+    wrongFormula: '\\left(\\sqrt{13} - \\sqrt{2}\\right)^{2} = 13 + 2\\sqrt{26} + 2',
     why: {
-      detailed: 'Plus mal Minus gibt Minus. In $(a - b)^{2} = a^{2} - 2ab + b^{2}$ steht das gemischte Glied mit Minus, in $(a + b)(a - b) = a^{2} - b^{2}$ das zweite Quadrat. Achte bei jedem Produkt auf das Vorzeichen.',
-      short: 'Plus mal Minus gibt Minus: $(a - b)^{2} = a^{2} - 2ab + b^{2}$.',
+      detailed: 'Plus mal Minus gibt Minus. In $(a - b)^{2} = a^{2} - 2ab + b^{2}$ steht das gemischte Glied mit Minus, in $(a + b)(a - b) = a^{2} - b^{2}$ das zweite Quadrat. Ein Minus vor einer Klammer ändert das Vorzeichen **jedes** Summanden darin: $-(u + v) = -u - v$. Achte bei jedem Produkt auf das Vorzeichen.',
+      short: 'Plus mal Minus gibt Minus, und ein Minus vor der Klammer gilt für jeden Summanden.',
     },
   },
   {
     id: 'wg-bin-teil',
     step: 'ausmultiplizieren',
     name: 'Nicht jeden Summanden mit jedem malgenommen',
-    wrongFormula: '\\sqrt{3}\\left(\\sqrt{12} - \\sqrt{3}\\right) = 6 - \\sqrt{3}',
+    wrongFormula: '\\sqrt{7}\\left(\\sqrt{28} - \\sqrt{7}\\right) = 14 - \\sqrt{7}',
     why: {
       detailed: 'Beim Ausmultiplizieren nimmst du **jeden** Summanden der einen Klammer mit **jedem** der anderen mal, $(a + b)(c + d) = ac + ad + bc + bd$, und einen Faktor vor der Klammer mit jedem Summanden darin, $a(c + d) = ac + ad$.',
       short: 'Jeder mit jedem: $a(c + d) = ac + ad$.',
@@ -555,7 +555,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-bin-plus',
     step: 'ausmultiplizieren',
     name: 'Beim Malnehmen die Zahlen unter der Wurzel addiert',
-    wrongFormula: '\\left(\\sqrt{3} + \\sqrt{2}\\right)^{2} = 3 + 2\\sqrt{5} + 2',
+    wrongFormula: '\\left(\\sqrt{13} + \\sqrt{2}\\right)^{2} = 13 + 2\\sqrt{15} + 2',
     why: {
       detailed: 'Wurzeln mit gleichem Wurzelexponenten nimmst du mal, indem du die Zahlen darunter **malnimmst**: $\\sqrt{a} \\cdot \\sqrt{b} = \\sqrt{a \\cdot b}$. Ein Gesetz mit Plus unter der Wurzel gibt es nicht.',
       short: '$\\sqrt{a} \\cdot \\sqrt{b} = \\sqrt{a b}$, nicht $\\sqrt{a + b}$.',
@@ -566,7 +566,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-gegen-gleich',
     step: 'gegenstueck',
     name: 'Mit dem Nenner selbst statt mit dem Gegenstück erweitert',
-    wrongFormula: '\\frac{1}{\\sqrt{5} - \\sqrt{3}} = \\frac{\\sqrt{5} - \\sqrt{3}}{2}',
+    wrongFormula: '\\frac{1}{\\sqrt{13} - \\sqrt{11}} = \\frac{\\sqrt{13} - \\sqrt{11}}{2}',
     why: {
       detailed: 'Das Gegenstück hat in der Mitte das andere Vorzeichen: Zu $\\sqrt{a} - \\sqrt{b}$ gehört $\\sqrt{a} + \\sqrt{b}$. Nur dann entsteht im Nenner die dritte binomische Formel, $\\left(\\sqrt{a} - \\sqrt{b}\\right)\\left(\\sqrt{a} + \\sqrt{b}\\right) = a - b$, ohne Wurzel. Mit dem Nenner selbst entstünde $\\left(\\sqrt{a} - \\sqrt{b}\\right)^{2}$, und darin bleibt eine Wurzel.',
       short: 'Mit dem Gegenstück erweitern: zu $\\sqrt{a} - \\sqrt{b}$ gehört $\\sqrt{a} + \\sqrt{b}$.',
@@ -576,7 +576,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-gegen-plus',
     step: 'gegenstueck',
     name: 'Im Nenner addiert statt abgezogen',
-    wrongFormula: '\\frac{1}{\\sqrt{5} - \\sqrt{3}} = \\frac{\\sqrt{5} + \\sqrt{3}}{8}',
+    wrongFormula: '\\frac{1}{\\sqrt{13} - \\sqrt{11}} = \\frac{\\sqrt{13} + \\sqrt{11}}{24}',
     why: {
       detailed: 'Im Nenner steht die dritte binomische Formel, $(a - b)(a + b) = a^{2} - b^{2}$: Zwischen den beiden Quadraten steht ein Minus, auch wenn im Gegenstück ein Plus steht.',
       short: '$(a - b)(a + b) = a^{2} - b^{2}$, mit Minus.',
@@ -586,7 +586,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-gegen-nurnenner',
     step: 'gegenstueck',
     name: 'Nur den Nenner mit dem Gegenstück malgenommen',
-    wrongFormula: '\\frac{1}{\\sqrt{5} - \\sqrt{3}} = \\frac{1}{2}',
+    wrongFormula: '\\frac{1}{\\sqrt{13} - \\sqrt{11}} = \\frac{1}{2}',
     why: {
       detailed: 'Erweitern heißt Zähler **und** Nenner mit dem Gegenstück malnehmen. Nimmst du nur den Nenner mal, ändert sich der Wert des Bruchs.',
       short: 'Zähler und Nenner mit dem Gegenstück malnehmen.',
@@ -596,7 +596,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-gegen-zahl',
     step: 'gegenstueck',
     name: 'Im Nenner eine Zahl nicht quadriert',
-    wrongFormula: '\\frac{1}{4 + \\sqrt{3}} = 4 - \\sqrt{3}',
+    wrongFormula: '\\frac{1}{6 + \\sqrt{3}} = \\frac{6 - \\sqrt{3}}{3}',
     why: {
       detailed: 'Im Nenner entsteht $a^{2} - b^{2}$: Jedes Glied wird quadriert, auch eine Zahl ohne Wurzel und die Zahl vor einer Wurzel, $\\left(c\\sqrt{a}\\right)^{2} = c^{2} \\cdot a$.',
       short: 'Im Nenner $a^{2} - b^{2}$: auch Zahlen quadrieren.',
@@ -607,9 +607,9 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-aus-gliedweise',
     step: 'ausklammern',
     name: 'Die Wurzel aus jedem Summanden einzeln gezogen',
-    wrongFormula: '\\sqrt{9x^{2} + 16x^{2}} = 3x + 4x',
+    wrongFormula: '\\sqrt{36x^{2} + 64x^{2}} = 6x + 8x',
     why: {
-      detailed: 'Für Summen gibt es kein Wurzelgesetz: $\\sqrt{a + b} \\ne \\sqrt{a} + \\sqrt{b}$, z. B. ist $\\sqrt{9 + 16} = \\sqrt{25}$, aber $\\sqrt{9} + \\sqrt{16} = 7$. Fasse unter der Wurzel erst zusammen oder klammere einen gemeinsamen Faktor aus; die Wurzel ziehst du nur aus einem Produkt.',
+      detailed: 'Für Summen gibt es kein Wurzelgesetz: $\\sqrt{a + b} \\ne \\sqrt{a} + \\sqrt{b}$, z. B. ist $\\sqrt{36 + 64} = \\sqrt{100} = 10$, aber $\\sqrt{36} + \\sqrt{64} = 14$. Fasse unter der Wurzel erst zusammen oder klammere einen gemeinsamen Faktor aus; die Wurzel ziehst du nur aus einem Produkt.',
       short: '$\\sqrt{a + b} \\ne \\sqrt{a} + \\sqrt{b}$: erst zusammenfassen oder ausklammern.',
     },
   },
@@ -617,7 +617,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-aus-hoch',
     step: 'ausklammern',
     name: 'Beim Zusammenfassen die Hochzahlen addiert',
-    wrongFormula: '\\sqrt{9x^{2} + 16x^{2}} = \\sqrt{25x^{4}}',
+    wrongFormula: '\\sqrt{36x^{2} + 64x^{2}} = \\sqrt{100x^{4}}',
     why: {
       detailed: 'Gleiche Potenzen addierst du wie gleiche Buchstaben: Die Zahlen davor werden addiert, die Hochzahl bleibt, $c \\cdot x^{n} + d \\cdot x^{n} = (c + d)\\,x^{n}$. Hochzahlen werden nur beim Malnehmen addiert.',
       short: '$c x^{n} + d x^{n} = (c + d)\\,x^{n}$: Die Hochzahl bleibt.',
@@ -627,7 +627,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-aus-eins',
     step: 'ausklammern',
     name: 'Beim Ausklammern die 1 vergessen',
-    wrongFormula: '\\sqrt{4a^{2} + 4a^{2}b} = \\sqrt{4a^{2}b}',
+    wrongFormula: '\\sqrt{49a^{2} + 49a^{2}b} = \\sqrt{49a^{2}b}',
     why: {
       detailed: 'Klammerst du einen Summanden ganz aus, bleibt an seiner Stelle eine $1$ stehen: $c + c \\cdot d = c\\,(1 + d)$. Probe: Ausmultipliziert muss wieder der Radikand dastehen.',
       short: '$c + c d = c\\,(1 + d)$: Die $1$ bleibt stehen.',
@@ -637,7 +637,7 @@ export const ROOT_ERROR_RULES: readonly RootErrorRule[] = [
     id: 'wg-aus-teil',
     step: 'ausklammern',
     name: 'Nur aus einem Summanden ausgeklammert',
-    wrongFormula: '\\sqrt{4a^{2} + 4a^{2}b} = \\sqrt{4a^{2}\\left(1 + 4a^{2}b\\right)}',
+    wrongFormula: '\\sqrt{49a^{2} + 49a^{2}b} = \\sqrt{49a^{2}\\left(1 + 49a^{2}b\\right)}',
     why: {
       detailed: 'Beim Ausklammern teilst du **jeden** Summanden durch den gemeinsamen Faktor: $c \\cdot u + c \\cdot v = c\\,(u + v)$. Probe: Ausmultipliziert muss wieder der Radikand dastehen.',
       short: 'Jeden Summanden durch den Faktor teilen: $c u + c v = c\\,(u + v)$.',

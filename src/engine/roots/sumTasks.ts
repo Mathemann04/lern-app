@@ -173,8 +173,8 @@ function gegenstueck(rng: Rng, level: Level): SExpr {
     const v = rng.chance(0.6) ? letterRoot(1, b) : numTerm(rng.int(1, 3))
     const den = [u, signed(v, minus)]
     if (kind === 'buchstabenquadrat') {
-      const top = rng.chance(0.6) ? [u, signed(v, !minus)] : [u, signed(v, minus)]
-      return { num: top, den }
+      // Zähler: das Gegenstück (nie der Nenner selbst, das wäre 1)
+      return { num: [u, signed(v, !minus)], den }
     }
     const top = rng.pick([() => [numTerm(rng.int(1, 6))], () => [u], () => [sterm(rng.int(2, 3), [sletter(a)])], () => [sterm(1, [sletter(b)])]])()
     return { num: v.facs.length === 0 && top[0].facs.some((f) => f.kind === 'letter' && f.name === b) ? [numTerm(rng.int(2, 6))] : top, den }
@@ -201,9 +201,12 @@ function gegenstueck(rng: Rng, level: Level): SExpr {
   const den = [u, signed(v, minus)]
   const d = Math.abs(square(u) - square(v))
   if (kind === 'quadrat') {
-    // Zähler: Gegenstück oder Nenner selbst (dann steht oben ein Quadrat bzw. die dritte binomische Formel)
-    const top = rng.chance(0.6) ? [u, signed(v, !minus)] : [u, signed(v, minus)]
-    return { num: top, den }
+    // Zähler: das Gegenstück (dann steht oben ein Quadrat) oder eine andere Summe mit derselben Wurzel (dann jeder mit jedem);
+    // nie der Nenner selbst, das wäre 1
+    if (rng.chance(0.65)) return { num: [u, signed(v, !minus)], den }
+    const root = u.facs.length > 0 ? u : v
+    const other = numTerm(rng.pick([1, 2, 3, 4, 5].filter((x) => ![u, v].some((t) => t.facs.length === 0 && t.coef === BigInt(x)))))
+    return { num: rng.chance(0.5) ? [root, signed(other, rng.chance(0.5))] : [other, signed(root, rng.chance(0.5))], den }
   }
   if (kind === 'wurzel') {
     // Wurzel im Zähler, oft dieselbe wie im Nenner: \frac{\sqrt{3}}{\sqrt{3} - 1}

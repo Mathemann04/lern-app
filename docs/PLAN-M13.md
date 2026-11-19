@@ -1058,7 +1058,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 
 - **Vier neue Familien** im Baustein „Wurzelgesetze“ (`roots/sumTasks.ts`), dieselben Nummern wie bisher: Stufe 3 (nur Zahlen)
   gleichartig, binomisch, gegenstueck; Stufe 4 und 5 dazu ausklammern, mit Buchstaben und dritten Wurzeln. In Stufe 3 bis 5 ist jetzt
-  gut ein Drittel bis die Hälfte der Aufgaben eine Summe. Unter 200 Aufgaben je Stufe 147, 172, 170 Formen, keine über 2,5 %.
+  gut ein Drittel bis die Hälfte der Aufgaben eine Summe. Unter 200 Aufgaben je Stufe 150, 173, 170 Formen, keine über 2,5 %.
   - **gleichartig:** zwei bis vier Summanden $c\sqrt{s^{2} r}$ mit verschiedenen Radikanden, nach dem teilweisen Ziehen gleichartig
     ($\sqrt{12} + \sqrt{27}$), manchmal eine zweite Wurzel, die stehen bleibt; ab Stufe 4 mit Buchstaben ($\sqrt{20v^{3}} - 2\sqrt{20v}$)
     und dritten Wurzeln ($\sqrt[3]{16} + \sqrt[3]{54}$).
@@ -1093,34 +1093,43 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 
   | Id | Fehler | Beispiel |
   | --- | --- | --- |
-  | `wg-sum-radikand` | Die Zahlen unter der Wurzel mitaddiert | $2\sqrt{3} + 3\sqrt{3} = 5\sqrt{6}$ |
-  | `wg-sum-mal` | Die Zahlen vor der Wurzel malgenommen statt addiert | $2\sqrt{3} + 3\sqrt{3} = 6\sqrt{3}$ |
-  | `wg-sum-vorzeichen` | Ein Minus übersehen | $5\sqrt{2} - 2\sqrt{2} = 7\sqrt{2}$ |
-  | `wg-sum-eins` | Die 1 vor einer Wurzel vergessen | $3\sqrt{5} + \sqrt{5} = 3\sqrt{5}$ |
-  | `wg-sum-ungleich` | Verschiedene Wurzeln zusammengefasst | $2\sqrt{3} + 3\sqrt{2} = 5\sqrt{3}$ |
-  | `wg-sum-zahl` | Zahl und Wurzel zusammengefasst | $5 + 2\sqrt{6} = 7\sqrt{6}$ |
-  | `wg-bin-gemischt` | Das gemischte Glied vergessen | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + 2$ |
-  | `wg-bin-zwei` | Beim gemischten Glied die 2 vergessen | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + \sqrt{6} + 2$ |
-  | `wg-bin-formel` | Die falsche binomische Formel genommen | $\left(\sqrt{5} + 2\right)\left(\sqrt{5} - 2\right) = 5 - 4\sqrt{5} + 4$ |
-  | `wg-bin-zahl` | Die Zahl beim Quadrieren nicht quadriert | $\left(2\sqrt{3}\right)^{2} = 6$ |
-  | `wg-bin-vorzeichen` | Ein Minus beim Ausmultiplizieren verloren (auch: Minus vor der Klammer nur beim ersten Summanden) | $\left(\sqrt{5} - \sqrt{2}\right)^{2} = 5 + 2\sqrt{10} + 2$ |
-  | `wg-bin-teil` | Nicht jeden Summanden mit jedem malgenommen | $\sqrt{3}\left(\sqrt{12} - \sqrt{3}\right) = 6 - \sqrt{3}$ |
-  | `wg-bin-plus` | Beim Malnehmen die Zahlen unter der Wurzel addiert | $\left(\sqrt{3} + \sqrt{2}\right)^{2} = 3 + 2\sqrt{5} + 2$ |
-  | `wg-gegen-gleich` | Mit dem Nenner selbst statt mit dem Gegenstück erweitert | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{\sqrt{5} - \sqrt{3}}{2}$ |
-  | `wg-gegen-plus` | Im Nenner addiert statt abgezogen | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{\sqrt{5} + \sqrt{3}}{8}$ |
-  | `wg-gegen-nurnenner` | Nur den Nenner mit dem Gegenstück malgenommen | $\frac{1}{\sqrt{5} - \sqrt{3}} = \frac{1}{2}$ |
-  | `wg-gegen-zahl` | Im Nenner eine Zahl nicht quadriert | $\frac{1}{4 + \sqrt{3}} = 4 - \sqrt{3}$ |
-  | `wg-aus-gliedweise` | Die Wurzel aus jedem Summanden einzeln gezogen | $\sqrt{9x^{2} + 16x^{2}} = 3x + 4x$ |
-  | `wg-aus-hoch` | Beim Zusammenfassen die Hochzahlen addiert | $\sqrt{9x^{2} + 16x^{2}} = \sqrt{25x^{4}}$ |
-  | `wg-aus-eins` | Beim Ausklammern die 1 vergessen | $\sqrt{4a^{2} + 4a^{2}b} = \sqrt{4a^{2}b}$ |
-  | `wg-aus-teil` | Nur aus einem Summanden ausgeklammert | $\sqrt{4a^{2} + 4a^{2}b} = \sqrt{4a^{2}\left(1 + 4a^{2}b\right)}$ |
-  | `wg-kuerzen-summand` | Nur einen Summanden gekürzt | $\frac{8 + 2\sqrt{15}}{2} = 4 + 2\sqrt{15}$ |
+  | `wg-sum-radikand` | Die Zahlen unter der Wurzel mitaddiert | $2\sqrt{13} + 3\sqrt{13} = 5\sqrt{26}$ |
+  | `wg-sum-mal` | Malgenommen statt addiert (Zahlen und Zahlen vor Wurzeln) | $2\sqrt{13} + 3\sqrt{13} = 6\sqrt{13}$ |
+  | `wg-sum-vorzeichen` | Ein Minus übersehen | $5\sqrt{13} - 2\sqrt{13} = 7\sqrt{13}$ |
+  | `wg-sum-eins` | Die 1 vor einer Wurzel vergessen | $3\sqrt{13} + \sqrt{13} = 3\sqrt{13}$ |
+  | `wg-sum-ungleich` | Verschiedene Wurzeln zusammengefasst | $2\sqrt{13} + 3\sqrt{11} = 5\sqrt{13}$ |
+  | `wg-sum-zahl` | Zahl und Wurzel zusammengefasst | $9 + 2\sqrt{13} = 11\sqrt{13}$ |
+  | `wg-bin-gemischt` | Das gemischte Glied vergessen | $\left(\sqrt{13} + \sqrt{2}\right)^{2} = 13 + 2$ |
+  | `wg-bin-zwei` | Beim gemischten Glied die 2 vergessen | $\left(\sqrt{13} + \sqrt{2}\right)^{2} = 13 + \sqrt{26} + 2$ |
+  | `wg-bin-formel` | Die falsche binomische Formel genommen | $\left(\sqrt{13} + 2\right)\left(\sqrt{13} - 2\right) = 13 - 4\sqrt{13} + 4$ |
+  | `wg-bin-zahl` | Die Zahl beim Quadrieren nicht quadriert | $\left(2\sqrt{13}\right)^{2} = 26$ |
+  | `wg-bin-vorzeichen` | Ein Minus beim Ausmultiplizieren verloren (auch: Minus vor der Klammer nur beim ersten Summanden) | $\left(\sqrt{13} - \sqrt{2}\right)^{2} = 13 + 2\sqrt{26} + 2$ |
+  | `wg-bin-teil` | Nicht jeden Summanden mit jedem malgenommen | $\sqrt{7}\left(\sqrt{28} - \sqrt{7}\right) = 14 - \sqrt{7}$ |
+  | `wg-bin-plus` | Beim Malnehmen die Zahlen unter der Wurzel addiert | $\left(\sqrt{13} + \sqrt{2}\right)^{2} = 13 + 2\sqrt{15} + 2$ |
+  | `wg-gegen-gleich` | Mit dem Nenner selbst statt mit dem Gegenstück erweitert | $\frac{1}{\sqrt{13} - \sqrt{11}} = \frac{\sqrt{13} - \sqrt{11}}{2}$ |
+  | `wg-gegen-plus` | Im Nenner addiert statt abgezogen | $\frac{1}{\sqrt{13} - \sqrt{11}} = \frac{\sqrt{13} + \sqrt{11}}{24}$ |
+  | `wg-gegen-nurnenner` | Nur den Nenner mit dem Gegenstück malgenommen | $\frac{1}{\sqrt{13} - \sqrt{11}} = \frac{1}{2}$ |
+  | `wg-gegen-zahl` | Im Nenner eine Zahl nicht quadriert | $\frac{1}{6 + \sqrt{3}} = \frac{6 - \sqrt{3}}{3}$ |
+  | `wg-aus-gliedweise` | Die Wurzel aus jedem Summanden einzeln gezogen | $\sqrt{36x^{2} + 64x^{2}} = 6x + 8x$ |
+  | `wg-aus-hoch` | Beim Zusammenfassen die Hochzahlen addiert | $\sqrt{36x^{2} + 64x^{2}} = \sqrt{100x^{4}}$ |
+  | `wg-aus-eins` | Beim Ausklammern die 1 vergessen | $\sqrt{49a^{2} + 49a^{2}b} = \sqrt{49a^{2}b}$ |
+  | `wg-aus-teil` | Nur aus einem Summanden ausgeklammert | $\sqrt{49a^{2} + 49a^{2}b} = \sqrt{49a^{2}\left(1 + 49a^{2}b\right)}$ |
+  | `wg-kuerzen-summand` | Nur einen Summanden gekürzt | $\frac{8 + 2\sqrt{17}}{2} = 4 + 2\sqrt{17}$ |
 
 - **Tests** `roots/sums.test.ts`: Beispiele aus dem Skript; je Stufe alle Summen unter 400 Nummern exakt und mit Zahlen gegengeprüft, auch
   jeder Zwischenstand; keine falsche Antwort gleichwertig; jede Familie zeigt ihren Schritt, Ergebnis ohne Klammern und ohne Wurzel im
-  Nenner; Formeln lesbar; freier Modus nennt denselben Fehler wie geführt, Zwischenstände sind „noch nicht fertig“; Bedingungen bei
-  Buchstaben im Nenner; jeder neue Fehler kommt vor. Browser-Tests in `e2e/roots.spec.ts` (binomische Formel geführt, Gegenstück frei,
-  Lernkarte).
+  Nenner, nie 1, auch für den freien Modus fertig; Formeln lesbar; freier Modus nennt denselben Fehler wie geführt, Zwischenstände sind
+  „noch nicht fertig“; Bedingungen bei Buchstaben im Nenner; jeder neue Fehler kommt vor; keine Aufgabe steht so auf einer Karte oder im
+  Katalog, kein Fehlertext nennt das Ergebnis seines Schritts. Browser-Tests in `e2e/roots.spec.ts` (binomische Formel geführt,
+  Gegenstück frei, Lernkarte).
+- **Nach der unabhängigen Prüfung** (4344 Summen unter den Nummern 1 bis 3000 je Stufe mit eigenem Auswerter nachgerechnet: alle Werte
+  richtig, alle Bedingungen richtig). Behoben: Aufgaben mit Zähler gleich Nenner (Ergebnis 1 oder $\frac{p - x}{p - x}$); der freie Modus
+  nahm ungekürzte Brüche mit Buchstaben im Nenner als fertig an ($\frac{8\sqrt{t} - 8}{2t - 2}$), lehnte Summanden mit demselben
+  Buchstaben-Nenner ab und nannte bei einer Wurzel allein im Nenner das Gegenstück; „Verschiedene Wurzeln zusammengefasst“ fasste auch
+  $a\sqrt{a}$ und $\sqrt{a}$ zusammen (jetzt nur verschiedene Wurzeln mit demselben Teil davor; „gleichartig“ heißt in allen Texten auch
+  „dieselben Buchstaben davor“); „Malgenommen statt addiert“ und „Ein Minus übersehen“ gelten in den Texten jetzt auch für Zahlen,
+  „Ein Minus beim Ausmultiplizieren verloren“ erklärt das Minus vor der Klammer; Beispiele auf Karten, im Katalog und in Fehlertexten
+  mit Zahlen, die in keiner Aufgabe vorkommen ($\sqrt{13}$, $\sqrt{98}$, $\sqrt{36 + 64}$), damit sie nie die Lösung einer Aufgabe verraten.
 
 ## Bekannte Risiken
 

@@ -374,7 +374,8 @@ function combine(s: SSum, mode: GMode): { sum: SSum; applied: boolean } {
   const coefs = groups.map((g) => {
     const cs = g.members.map((x) => x.c)
     const many = g.members.length >= 2
-    if (mode === 'mal' && many) {
+    // malgenommen statt addiert: bei Wurzeln und bei Zahlen (nicht bei Buchstaben allein)
+    if (mode === 'mal' && many && (g.root || g.m.size === 0)) {
       applied = true
       return cs.reduce((a, b) => ratMul(a, b), ONE)
     }
@@ -390,11 +391,13 @@ function combine(s: SSum, mode: GMode): { sum: SSum; applied: boolean } {
   })
   const firstRoot = groups.findIndex((g) => g.root)
   const numberIndex = groups.findIndex((g) => g.m.size === 0)
-  if (mode === 'ungleich' && groups.filter((g) => g.root).length >= 2) {
+  // verschiedene Wurzeln mit demselben Teil davor (2\sqrt{3} und 3\sqrt{2}, nicht a\sqrt{a} und \sqrt{a}) zur ersten zusammengefasst
+  const merged = firstRoot >= 0 ? groups.map((g, i) => g.root && outsideOf(g.m) === outsideOf(groups[firstRoot].m) && (i === firstRoot || radicalOf(g.m) !== radicalOf(groups[firstRoot].m))) : []
+  if (mode === 'ungleich' && merged.filter((x) => x).length >= 2) {
     applied = true
-    const total = sumOf(groups.map((g, i) => (g.root ? coefs[i] : rat(0))))
+    const total = sumOf(groups.map((_g, i) => (merged[i] ? coefs[i] : rat(0))))
     groups.forEach((g, i) => {
-      if (!g.root) out.push(...likeTerm(coefs[i], g.m))
+      if (!merged[i]) out.push(...likeTerm(coefs[i], g.m))
       else if (i === firstRoot) out.push(...likeTerm(total, g.m))
     })
     return { sum: out, applied }
@@ -412,6 +415,17 @@ function combine(s: SSum, mode: GMode): { sum: SSum; applied: boolean } {
     out.push(...likeTerm(coefs[i], g.m, raw ? g.members.length : 1))
   })
   return { sum: out, applied }
+}
+
+// Teil vor der Wurzel (Buchstaben) und die Wurzel selbst eines Glieds, als LaTeX
+function outsideOf(m: Glied['m']): string {
+  return termBodyLatex({ ...gliedTerm({ c: ONE, m }), facs: gliedTerm({ c: ONE, m }).facs.filter((f) => f.kind !== 'root') })
+}
+function radicalOf(m: Glied['m']): string {
+  return gliedTerm({ c: ONE, m })
+    .facs.filter((f) => f.kind === 'root')
+    .map((f) => termBodyLatex(sterm(1, [f])))
+    .join('')
 }
 
 const needsCombining = (s: SSum) => likeGroups(s).some((g) => g.members.length >= 2)

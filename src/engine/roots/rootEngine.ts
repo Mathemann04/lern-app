@@ -40,7 +40,7 @@ const HINTS: Readonly<Record<RootStepKind, string>> = {
   ziehen: 'Zerlege die Zahl unter der Wurzel in eine Potenz (bei der Quadratwurzel eine Quadratzahl) und einen Rest. Aus der Potenz ziehst du die Wurzel, der Rest bleibt darunter.',
   erweitern: 'Erweitere Zähler und Nenner mit einer Wurzel, die unter der Wurzel im Nenner eine volle Potenz ergänzt: bei $\\sqrt{b}$ mit $\\sqrt{b}$, bei $\\sqrt[3]{b}$ mit $\\sqrt[3]{b^{2}}$.',
   kuerzen: 'Kürze Zahlen und Buchstaben vor der Wurzel gegen den Nenner. Was unter der Wurzel steht, bleibt. Steht oben eine Summe, teilst du jeden Summanden.',
-  gleichartig: 'Gleichartige Wurzeln fasst du zusammen wie gleiche Buchstaben: $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$. Zahlen ohne Wurzel fasst du für sich zusammen, verschiedene Wurzeln bleiben stehen.',
+  gleichartig: 'Gleichartige Wurzeln fasst du zusammen wie gleiche Buchstaben: $c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$. Gleichartig heißt: gleicher Wurzelexponent, dasselbe darunter und dieselben Buchstaben davor. Zahlen ohne Wurzel fasst du für sich zusammen.',
   ausmultiplizieren: 'Binomische Formeln: $(a \\pm b)^{2} = a^{2} \\pm 2ab + b^{2}$ und $(a + b)(a - b) = a^{2} - b^{2}$, sonst jeder Summand mit jedem. Dabei ist $\\left(c\\sqrt{a}\\right)^{2} = c^{2} a$ und $\\sqrt{a} \\cdot \\sqrt{b} = \\sqrt{a b}$.',
   gegenstueck: 'Erweitere mit dem Gegenstück des Nenners, bei $\\sqrt{a} - \\sqrt{b}$ also mit $\\sqrt{a} + \\sqrt{b}$. Im Nenner gilt dann $(a + b)(a - b) = a^{2} - b^{2}$, ohne Wurzel.',
   ausklammern: 'Aus einer Summe ziehst du die Wurzel nicht gliedweise: $\\sqrt{a + b} \\ne \\sqrt{a} + \\sqrt{b}$. Fasse unter der Wurzel erst zusammen oder klammere den gemeinsamen Faktor aus.',
@@ -103,7 +103,7 @@ function explanationOf(step: RStep<unknown>): Explanation {
           }
     case 'gleichartig':
       return {
-        detailed: `Gleichartige Wurzeln (gleicher Wurzelexponent, dasselbe darunter) fasst du zusammen wie gleiche Buchstaben: Die Zahlen davor werden addiert, die Wurzel bleibt. Zahlen ohne Wurzel fasst du für sich zusammen.${step.detail ? ` Hier: $${step.detail}$.` : ''} So wird ${result}.`,
+        detailed: `Gleichartige Wurzeln (gleicher Wurzelexponent, dasselbe darunter, dieselben Buchstaben davor) fasst du zusammen wie gleiche Buchstaben: Die Zahlen davor werden addiert, die Wurzel bleibt. Zahlen ohne Wurzel fasst du für sich zusammen.${step.detail ? ` Hier: $${step.detail}$.` : ''} So wird ${result}.`,
         short: `$c\\sqrt{a} + d\\sqrt{a} = (c + d)\\sqrt{a}$: ${result}.`,
       }
     case 'ausmultiplizieren':

@@ -4,12 +4,13 @@ import { latexProblem } from '../expr/latexChecks.ts'
 import type { Expr } from '../expr/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { formOfLatex } from '../tasks/variety.ts'
+import { ROOT_CARD_LIST } from '../explain/rootCards.ts'
 import { ROOT_ERROR_RULES } from './errorRules.ts'
 import { checkRootAnswer, rootAnswerProblem } from './free.ts'
 import { planRootTask, rootNote } from './rootEngine.ts'
 import { solveSum } from './sumSolve.ts'
 import { SUM_FAMILIES } from './sumTasks.ts'
-import { type SExpr, negate, sexprExpr, sexprLatex, sexprValue, sgroup, sletter, sroot, srootOf, sterm, svalueEquals } from './sumTerm.ts'
+import { type SExpr, negate, polyEq, sexprExpr, sexprLatex, sexprValue, sgroup, sletter, sroot, srootOf, sterm, sumValue, svalueEquals } from './sumTerm.ts'
 import { type RootSumTask, buildRootTaskFrom, isSumTask, rootTaskFamilies } from './tasks.ts'
 
 // Summen mit Wurzeln (M13 Schritt 5c-2b-2): Jede Aufgabe wird zweimal geprüft, exakt (sumTerm.ts: Glieder mit Bruch-Hochzahlen)
@@ -150,6 +151,13 @@ describe.each(LEVELS)('Summen mit Wurzeln: Stufe %i', (level) => {
       expect(result, t.latex).not.toMatch(/\\left\(/)
       if (t.solution.result.den) expect(sexprLatex({ num: t.solution.result.den, den: null }), t.latex).not.toMatch(/sqrt/)
       if (level === 3) expect(t.letters, t.latex).toEqual([])
+      // Fund der unabhängigen Prüfung (19.11.2026): nie Zähler gleich Nenner (Ergebnis 1 oder \frac{p - x}{p - x})
+      expect(result, t.latex).not.toBe('1')
+      if (t.solution.result.den) expect(polyEq(sumValue(t.solution.result.num), sumValue(t.solution.result.den)), t.latex).toBe(false)
+      // das Ergebnis ist auch für den freien Modus fertig (gekürzt, auch mit Buchstaben im Nenner)
+      const parsed = parseLatex(result)
+      if (!parsed.ok) throw new Error(result)
+      expect(rootAnswerProblem(t, parsed.expr), t.latex).toBeNull()
     }
   })
 
@@ -228,5 +236,29 @@ describe('Summen mit Wurzeln: Texte, Bedingungen, freier Modus', () => {
     expect(problem('2a\\sqrt{1 + b}')).toBeNull()
     expect(problem('\\sqrt{4a^{2}\\left(1 + b\\right)}')).toBe('ziehen')
     expect(problem('5 + 2\\sqrt{6}')).toBeNull()
+    // Funde der unabhängigen Prüfung (19.11.2026): mit Buchstaben im Nenner gekürzt? eigene Nenner? eine Wurzel allein im Nenner?
+    expect(problem('\\frac{8\\sqrt{t} - 8}{2t - 2}')).toBe('kuerzen')
+    expect(problem('\\frac{4t\\sqrt{t} - 4t}{t^{2} - t}')).toBe('kuerzen')
+    expect(problem('\\frac{6a^{2}\\sqrt{1 + a}}{a}')).toBe('kuerzen')
+    expect(problem('\\frac{\\sqrt{p} + \\sqrt{x}}{\\sqrt{p} + \\sqrt{x}}')).toBe('gegenstueck')
+    expect(problem('\\frac{p - x}{p - x}')).toBe('kuerzen')
+    expect(problem('\\frac{4\\sqrt{t} - 4}{t - 1}')).toBeNull()
+    expect(problem('\\frac{2q\\sqrt{q}}{q - t} - \\frac{2q\\sqrt{t}}{q - t}')).toBeNull()
+    expect(problem('\\frac{2q\\sqrt{q}}{q - t} - \\frac{2q\\sqrt{t}}{q + t}')).toBe('form')
+    expect(problem('3 - \\frac{4}{\\sqrt{2}}')).toBe('nenner')
+  })
+
+  it('verrät die Lösung nicht: keine Aufgabe steht so auf einer Karte oder im Katalog, kein Fehlertext nennt das Ergebnis des Schritts', () => {
+    const shown = [...ROOT_CARD_LIST.flatMap((c) => [...c.formulas, c.memo, c.note ?? '']), ...ROOT_ERROR_RULES.flatMap((r) => [r.wrongFormula, r.why.detailed, r.why.short])]
+    for (const t of all) {
+      for (const text of shown) expect(text.includes(`${t.latex} =`), `${t.latex} in ${text}`).toBe(false)
+      for (const step of t.solution.steps) {
+        const texts = step.wrongs.flatMap((w) => {
+          const rule = ROOT_ERROR_RULES.find((r) => r.id === w.rule)!
+          return [rule.why.detailed, rule.why.short]
+        })
+        for (const text of texts) expect(text.includes(`$${step.correct}$`) || text.includes(`= ${step.correct}$`), `${step.correct} in ${text}`).toBe(false)
+      }
+    }
   })
 })

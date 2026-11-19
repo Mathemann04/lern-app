@@ -357,7 +357,15 @@ function sumRadicandProblem(arg: Expr, k: number): { problem: Reason | null; key
   return { problem: null, key: `S${k}:${list.map((t, i) => `${signs[i] ?? '+'}${t.c}${lettersKey(t.letters)}`).sort().join('')}` }
 }
 
-type TermInfo = { readonly problem: Reason | null; readonly key: string; readonly coef: bigint; readonly den: bigint }
+// letters: Buchstaben vor der Wurzel; letterDen: eigener Nenner aus Buchstaben (\frac{2q\sqrt{q}}{q - t})
+type TermInfo = {
+  readonly problem: Reason | null
+  readonly key: string
+  readonly coef: bigint
+  readonly den: bigint
+  readonly letters: ReadonlyMap<string, number>
+  readonly letterDen: Expr | null
+}
 
 // ein Summand: Zahl, Buchstaben mit ganzen Hochzahlen, höchstens eine Wurzel, wahlweise durch eine Zahl geteilt
 function analyzeSummand(e: Expr): TermInfo {
@@ -366,6 +374,7 @@ function analyzeSummand(e: Expr): TermInfo {
   const letters = new Map<string, number>()
   const roots: string[] = []
   let problem: Reason | null = null
+  let letterDen: Expr | null = null
   const note = (r: Reason) => {
     problem ??= r
   }
@@ -397,9 +406,10 @@ function analyzeSummand(e: Expr): TermInfo {
           return
         }
         walk(x.num, false)
-        if (hasKind(x.den, 'root')) note('gegenstueck')
-        else if (x.den.kind !== 'num') note('form')
-        else walk(x.den, true)
+        if (hasKind(x.den, 'root')) note(hasKind(x.den, 'add') ? 'gegenstueck' : 'nenner')
+        else if (x.den.kind === 'num') walk(x.den, true)
+        else if (letterDen === null) letterDen = x.den
+        else note('form')
         return
       case 'add':
         note('ausmultiplizieren')
@@ -461,7 +471,22 @@ function analyzeSummand(e: Expr): TermInfo {
   walk(e, false)
   if (roots.length > 1) note('eine')
   if (den > 1n && gcd(coef, den) > 1n) note('kuerzen')
-  return { problem, key: `${lettersKey(letters)}|${roots.join(',')}`, coef, den }
+  return { problem, key: `${lettersKey(letters)}|${roots.join(',')}`, coef, den, letters, letterDen }
+}
+
+// Zähler und Nenner mit Buchstaben: gemeinsame Zahl, gemeinsamer Buchstabe in allen Summanden oder Zähler ein Vielfaches des Nenners
+function cancellable(top: readonly TermInfo[], bottom: Expr, whole: Expr): boolean {
+  const lower = summands(bottom).map(analyzeSummand)
+  const all = [...top, ...lower]
+  let g = 0n
+  for (const i of all) g = gcd(g, i.coef)
+  if (g > 1n) return true
+  const names = new Set(all.flatMap((i) => [...i.letters.keys()]))
+  if ([...names].some((l) => all.every((i) => (i.letters.get(l) ?? 0) >= 1))) return true
+  // Zähler ein Vielfaches des Nenners: der Bruch ist eine Zahl
+  const at = envs([...variablesIn(whole)])
+  const values = at.map((env) => evaluate(whole, env))
+  return values.every((v) => Number.isFinite(v) && Math.abs(v - values[0]) <= 1e-9 * Math.max(1, Math.abs(v)))
 }
 
 function findSumProblem(e: Expr): Reason | null {
@@ -470,12 +495,15 @@ function findSumProblem(e: Expr): Reason | null {
   const top = x.kind === 'div' ? x.num : x
   const bottom = x.kind === 'div' ? x.den : null
   if (bottom) {
-    if (hasKind(bottom, 'root')) return 'gegenstueck'
+    if (hasKind(bottom, 'root')) return hasKind(bottom, 'add') ? 'gegenstueck' : 'nenner'
     if (bottom.kind === 'pow' || (bottom.kind === 'mul' && hasKind(bottom, 'add'))) return 'ausmultiplizieren'
     if (bottom.kind === 'neg') return 'form'
   }
   const infos = summands(top).map(analyzeSummand)
   for (const info of infos) if (info.problem) return info.problem
+  // Summanden mit eigenem Nenner aus Buchstaben: alle mit demselben, dann wie ein gemeinsamer Bruch
+  const own = infos.map((i) => (i.letterDen ? key(i.letterDen) : null))
+  if (own.some((d) => d !== null) && (bottom !== null || own.some((d) => d !== own[0]))) return 'form'
   const keys = infos.map((i) => i.key)
   if (new Set(keys).size < keys.length) return 'gleichartig'
   if (bottom && bottom.kind === 'num' && isInteger(bottom.value) && bottom.value.n > 1n) {
@@ -483,6 +511,8 @@ function findSumProblem(e: Expr): Reason | null {
     for (const i of infos) g = gcd(g, i.coef)
     if (g > 1n) return 'kuerzen'
   }
+  const letterBottom = bottom && bottom.kind !== 'num' ? bottom : (infos[0]?.letterDen ?? null)
+  if (letterBottom && cancellable(infos, letterBottom, x)) return 'kuerzen'
   return null
 }
 

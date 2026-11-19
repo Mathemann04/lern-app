@@ -3,7 +3,7 @@ import { type Rational, rat } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { MAX_ROOT_INDEX, type RootRoute, type RootSolution, type RootTarget, anyRoot, maxRootIndex, solveRoot } from './solve.ts'
 import { type SumFamily, SUM_FAMILIES, solveSumTask, sumRootFor } from './sumTasks.ts'
-import { type SExpr, sexprLatex, sexprLetters } from './sumTerm.ts'
+import { type SExpr, polyEq, sexprLatex, sexprLetters, sumValue } from './sumTerm.ts'
 import { type Fac, type Flat, extractInt, flatLatex, fnum, fparen, fpow, froot, gcdOf, lettersOf, rootForm, valueOf } from './term.ts'
 
 // Baukasten der Wurzelgesetze (M13 Schritt 5c-2b): Familien je Stufe, jede setzt ihre Aufgaben aus Teilen zusammen (Anzahl und
@@ -430,7 +430,9 @@ function acceptableSum(level: Level, family: SumFamily, root: SExpr, solution: R
   if (steps.some((st) => st.correct.length > MAX_CHOICE || st.wrongs.some((w) => w.latex.length > MAX_CHOICE))) return false
   if (steps.some((st) => biggestNumber(st.correct) > 2000 || st.wrongs.some((w) => biggestNumber(w.latex) > 20_000))) return false
   const result = sexprLatex(solution.result)
-  if (result === latex || result === '0' || biggestNumber(result) > 150) return false
+  if (result === latex || result === '0' || result === '1' || biggestNumber(result) > 150) return false
+  // kein Ergebnis, dessen Zähler gleich dem Nenner ist (\frac{p - x}{p - x}), und kein ungekürzter Bruch mit Buchstaben im Nenner
+  if (solution.result.den && polyEq(sumValue(solution.result.num), sumValue(solution.result.den))) return false
   const letters = sexprLetters(root)
   if (level === 3 && letters.size > 0) return false
   // jede Familie zeigt ihren eigenen Schritt
