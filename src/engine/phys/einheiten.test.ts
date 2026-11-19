@@ -156,7 +156,10 @@ describe('Einheiten: Schritte und Fehler', () => {
       for (const calc of calcs(level, 150)) {
         const t = calc.task
         expectRenderable(t.note ?? '', calc.form)
-        expect(latexProblem(t.functionLatex!, { checkUgly: false })).toBeNull()
+        // Rechnungen ohne Formel oben (seit 1b-2b, etwa „Zufällig oder systematisch?“) haben immer einen Text zur Lage
+        if (t.functionLatex === undefined) expect(t.note, calc.form).toBeTruthy()
+        else expect(latexProblem(t.functionLatex, { checkUgly: false })).toBeNull()
+        if (t.resultText) expectRenderable(t.resultText, calc.form)
         for (const step of t.steps) {
           expect(step.choices.filter((c) => c.correct)).toHaveLength(1)
           expect(step.choices.length, `${calc.form} ${step.id}`).toBeGreaterThanOrEqual(3)
@@ -292,7 +295,13 @@ describe('Einheiten: Katalogbeispiele', () => {
   })
   it('jede Größe der Formelaufgaben kommt vor (auch Massen in Gramm)', () => {
     const seen = new Set<string>()
-    for (const calc of calcs(3, 1600)) if (calc.form.startsWith('vorsatz-formel')) seen.add(calc.form.split(':').slice(2).join(':'))
+    // nur Nummern der Formelaufgaben bauen (seit 1b-2b teilen sich mehr Rechenarten die Nummern), 400 Stück
+    for (let i = 0, found = 0; found < 400 && i < 20000; i++) {
+      const ref = { level: 3 as Level, seed: GENERATED_MIN + i * 7919 }
+      if (PHYS_CALCS.generatorOf(COURSE, ref)?.kind !== 'vorsatz-formel') continue
+      found++
+      seen.add(PHYS_CALCS.generatedCalc(COURSE, ref)!.form.split(':').slice(2).join(':'))
+    }
     for (const spec of FORMULAS)
       for (const a of spec.a ?? [undefined])
         for (const b of spec.b) expect(seen.has(`${spec.id}:${a ? a.p + a.base : ''}:${b.p}${b.base}`), `${spec.id} ${a?.p ?? ''}${a?.base ?? ''} ${b.p}${b.base}`).toBe(true)
