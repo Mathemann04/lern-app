@@ -141,3 +141,66 @@ test('Lernkarte „Produkt und Bruch im Logarithmus“ mit durchgerechnetem Beis
   await expectCleanPage(page, 'Karte')
   expect(errors).toEqual([])
 })
+
+// M13 Schritt 5c-3b: Abschätzen mit Zehnerpotenzen und gegebenen Werten, vertauschte Basen, Basiswechsel; frei mit Kommazahl
+const seedOf = (level: 3 | 4 | 5, family: string, pick: (t: ReturnType<typeof buildLogTaskFrom>) => boolean = () => true) =>
+  Array.from({ length: 400 }, (_, i) => i + 1).find((s) => {
+    const t = buildLogTaskFrom(level, s)
+    return t.family === family && pick(t)
+  })!
+
+test('5c-3b geführt: abschätzen (Vorzeichen), vertauschte Basen, Basiswechsel', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = collectErrors(page)
+  const estimate = seedOf(4, 'abschaetzen', (t) => t.base === 10 && t.solution.steps[0].wrongs.some((w) => w.rule === 'log-sch-vorzeichen'))
+  await page.goto(`./#/ueben/brueche/logarithmengesetze.4-${estimate}`)
+  await expect(page.getByText('Berechne näherungsweise ohne Taschenrechner')).toBeVisible()
+  await expect(page.getByText('Zwischen welchen ganzen Zahlen liegt')).toBeVisible()
+  await solveWholeTask(page)
+  await expect(page.getByTestId('result')).toBeVisible()
+  await expectCleanPage(page, 'Abschätzen')
+
+  await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${seedOf(3, 'vertauscht')}`)
+  await expect(page.getByText('Berechne ohne Taschenrechner')).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Vertauschte Basen')
+
+  await page.goto(`./#/ueben/brueche/logarithmengesetze.5-${seedOf(5, 'vertauschtprofi', (t) => t.root.k === 'lmul' && t.root.fs.length === 3)}`)
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Drei Faktoren')
+
+  const change = seedOf(3, 'basiswechsel')
+  await page.goto(`./#/ueben/brueche/logarithmengesetze.3-${change}`)
+  await expect(page.getByText(`zur Basis`)).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Basiswechsel')
+  expect(errors).toEqual([])
+})
+
+test('5c-3b frei: Kommazahl beim Abschätzen, Zerlegung noch nicht fertig, Lernkarte „Basiswechsel“', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = seedOf(4, 'abschaetzen', (t) => t.base === 10)
+  const task = buildLogTaskFrom(4, seed)
+  const split = task.solution.steps.find((s) => s.kind === 'zahlzerlegen')!
+  await page.goto(`./#/frei/brueche/logarithmengesetze.4-${seed}`)
+  const field = page.locator('math-field[data-ready]')
+  await expect(field).toBeVisible()
+  await expect(page.getByText('Gegeben:')).toBeVisible()
+  // am Handy hat die Tastatur ein Komma
+  if (test.info().project.name === 'handy') {
+    await field.tap()
+    await expect(field).toBeFocused()
+    await expect(page.locator('.MLK__keycap').filter({ visible: true, hasText: /^,$/ })).toHaveCount(1)
+  }
+  await enter(page, tLatex(split.whole))
+  await expect(feedback(page)).toContainText('Richtig gerechnet, aber noch nicht fertig.')
+  await enter(page, tLatex(task.solution.result))
+  await expect(feedback(page)).toContainText('Richtig!')
+  await expectCleanPage(page, 'Abschätzen frei')
+
+  await page.goto('./#/karten/brueche/log-basis')
+  await expect(page.getByRole('heading', { name: 'Basiswechsel' })).toBeVisible()
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Basiswechsel')
+  expect(errors).toEqual([])
+})

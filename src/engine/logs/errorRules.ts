@@ -1,11 +1,27 @@
 import type { Explanation } from '../explain/texts.ts'
 
-// Typische Fehler bei den Logarithmengesetzen (M13 Schritt 5c-3a), Vorsilbe „log-“. Jeder Fehler hat ein Beispiel aus dem
+// Typische Fehler bei den Logarithmengesetzen (M13 Schritt 5c-3a, Basiswechsel und Abschätzen seit 5c-3b), Vorsilbe „log-“. Jeder Fehler hat ein Beispiel aus dem
 // Katalog (docs/PLAN-M13.md, „Logarithmengesetze: so gebaut“) und eine eigene Erklärung, die das Gesetz zeigt, aber nie das
 // Ergebnis des Schritts verrät. step sagt, in welchem Schritt des Rechenwegs der Fehler als falsche Antwort vorkommt
 // (solve.ts); die Reihenfolge hier ist die Reihenfolge der falschen Antworten.
 
-export type LogStepKind = 'zerlegen' | 'vorziehen' | 'zahlen' | 'ausmultiplizieren' | 'sammeln' | 'alslog' | 'hineinziehen' | 'zusammenfassen' | 'aufteilen' | 'umkehr'
+export type LogStepKind =
+  | 'zerlegen'
+  | 'vorziehen'
+  | 'zahlen'
+  | 'ausmultiplizieren'
+  | 'sammeln'
+  | 'alslog'
+  | 'hineinziehen'
+  | 'zusammenfassen'
+  | 'aufteilen'
+  | 'umkehr'
+  // seit 5c-3b: Basiswechsel, Zahlen in Potenzen zerlegen, Logarithmen kürzen, mit Zehnerpotenzen abschätzen, Werte einsetzen
+  | 'wechsel'
+  | 'zahlzerlegen'
+  | 'kuerzen'
+  | 'schaetzen'
+  | 'einsetzen'
 
 export type LogErrorRule = {
   readonly id: string
@@ -418,6 +434,262 @@ export const LOG_ERROR_RULES: readonly LogErrorRule[] = [
     why: {
       detailed: r`$b^{k}$ heißt $b$ $k$-mal mit sich selbst malgenommen, nicht $b \cdot k$. Bei $e^{k}$ bleibt die Potenz einfach stehen.`,
       short: r`$b^{k} = b \cdot b \cdot \ldots \cdot b$, nicht $b \cdot k$.`,
+    },
+  },
+  // --- Basiswechsel (5c-3b) ---
+  {
+    id: 'log-bas-kehrwert',
+    step: 'wechsel',
+    name: 'Basiswechsel falsch herum',
+    wrongFormula: r`\log_{2} 9 = \frac{\ln 2}{\ln 9}`,
+    why: {
+      detailed: r`Beim Basiswechsel steht der Logarithmus der **Zahl** oben und der der **Basis** unten: $\log_{a} u = \frac{\ln u}{\ln a}$, allgemein $\log_{a} u = \frac{\log_{b} u}{\log_{b} a}$. Probe: $\log_{2} 8 = \frac{\ln 8}{\ln 2} = \frac{3\ln 2}{\ln 2} = 3$.`,
+      short: r`$\log_{a} u = \frac{\ln u}{\ln a}$: die Zahl oben, die Basis unten.`,
+    },
+  },
+  {
+    id: 'log-bas-bruch',
+    step: 'wechsel',
+    name: 'Bruch der Logarithmen als Logarithmus eines Bruchs',
+    wrongFormula: r`\log_{2} 9 = \ln\frac{9}{2}`,
+    why: {
+      detailed: r`Der Basiswechsel ergibt einen **Bruch aus zwei Logarithmen**, $\log_{a} u = \frac{\ln u}{\ln a}$. Das ist etwas anderes als der Logarithmus eines Bruchs: $\ln\frac{u}{a} = \ln u - \ln a$, aber $\frac{\ln u}{\ln a}$ lässt sich nicht so zusammenfassen.`,
+      short: r`$\frac{\ln u}{\ln a}$ ist nicht $\ln\frac{u}{a}$.`,
+    },
+  },
+  {
+    id: 'log-bas-ln',
+    step: 'wechsel',
+    name: 'Das ln weggekürzt',
+    wrongFormula: r`\frac{\ln 9}{\ln 2} = \frac{9}{2}`,
+    why: {
+      detailed: r`$\ln$ ist kein Faktor, sondern eine Funktion: In $\frac{\ln u}{\ln a}$ darf man $\ln$ nicht kürzen. Kürzen kannst du nur gleiche Logarithmen, zum Beispiel $\frac{3\ln 2}{\ln 2} = 3$; dazu schreibst du die Zahlen als Potenzen.`,
+      short: r`$\ln$ ist kein Faktor: $\frac{\ln u}{\ln a} \neq \frac{u}{a}$.`,
+    },
+  },
+  {
+    id: 'log-bas-mal',
+    step: 'wechsel',
+    name: 'Mit der Hochzahl der Basis malgenommen statt geteilt',
+    wrongFormula: r`\log_{4} x = 2\log_{2} x`,
+    why: {
+      detailed: r`Beim Basiswechsel wird durch den Logarithmus der alten Basis **geteilt**: $\log_{b^{k}} u = \frac{\log_{b} u}{\log_{b} b^{k}} = \frac{\log_{b} u}{k}$. Eine größere Basis braucht eine kleinere Hochzahl, deshalb wird der Logarithmus kleiner, nicht größer.`,
+      short: r`$\log_{b^{k}} u = \frac{1}{k}\log_{b} u$: geteilt durch $k$.`,
+    },
+  },
+  {
+    id: 'log-bas-gleich',
+    step: 'wechsel',
+    name: 'Nur die Basis ausgetauscht',
+    wrongFormula: r`\log_{4} x = \log_{2} x`,
+    why: {
+      detailed: r`Mit einer anderen Basis ändert sich der Wert: $\log_{4} 16 = 2$, aber $\log_{2} 16 = 4$. Deshalb teilst du beim Wechsel durch den Logarithmus der alten Basis: $\log_{a} u = \frac{\log_{b} u}{\log_{b} a}$.`,
+      short: r`$\log_{a} u = \frac{\log_{b} u}{\log_{b} a}$: Die Basis allein auszutauschen ändert den Wert.`,
+    },
+  },
+  // --- Zahlen in Potenzen zerlegen (5c-3b) ---
+  // zuerst: führt bei Brüchen wie \frac{\ln 27}{\ln 9} oft auf denselben Wert wie „Hochzahl auf den Logarithmus gezogen“
+  {
+    id: 'log-zz-quotient',
+    step: 'zahlzerlegen',
+    name: 'Bruch der Logarithmen als Logarithmus des Bruchs',
+    wrongFormula: r`\frac{\ln 27}{\ln 9} = \ln 3`,
+    why: {
+      detailed: r`Für einen Bruch aus zwei Logarithmen gibt es kein Gesetz wie für den Logarithmus eines Bruchs: $\frac{\log u}{\log v}$ ist nicht $\log\frac{u}{v}$. Schreibe die Zahlen als Potenzen derselben Zahl, ziehe die Hochzahlen vor und kürze dann den gleichen Logarithmus.`,
+      short: r`$\frac{\log u}{\log v} \neq \log\frac{u}{v}$: erst als Potenzen schreiben, dann kürzen.`,
+    },
+  },
+  {
+    id: 'log-zz-mal',
+    step: 'zahlzerlegen',
+    name: 'Logarithmus eines Produkts als Produkt der Logarithmen',
+    wrongFormula: r`\lg 6 = \lg 2 \cdot \lg 3`,
+    why: {
+      detailed: r`Aus mal wird **plus**: $\log(u \cdot v) = \log u + \log v$. Zerlege die Zahl in Faktoren und schreibe für jeden Faktor einen eigenen Logarithmus mit Plus.`,
+      short: r`$\log(u \cdot v) = \log u + \log v$, nicht $\log u \cdot \log v$.`,
+    },
+  },
+  {
+    id: 'log-zz-hoch',
+    step: 'zahlzerlegen',
+    name: 'Hochzahl auf den Logarithmus gezogen',
+    wrongFormula: r`\ln 9 = \left(\ln 3\right)^{2}`,
+    why: {
+      detailed: r`Die Hochzahl einer Zahl kommt als **Faktor** vor den Logarithmus: $\log u^{k} = k \cdot \log u$. $\left(\log u\right)^{k}$ wäre der ganze Logarithmus $k$-mal mit sich selbst malgenommen.`,
+      short: r`$\log u^{k} = k \cdot \log u$, nicht $\left(\log u\right)^{k}$.`,
+    },
+  },
+  {
+    id: 'log-zz-hochzahl',
+    step: 'zahlzerlegen',
+    name: 'Die Hochzahl beim Zerlegen vergessen',
+    wrongFormula: r`\lg 12 = \lg 2 + \lg 3`,
+    why: {
+      detailed: r`Zerlege die Zahl ganz in Potenzen und zähle jeden Faktor: $12 = 2 \cdot 2 \cdot 3 = 2^{2} \cdot 3$. Die Hochzahl kommt dann als Faktor vor den Logarithmus, $\log u^{k} = k \cdot \log u$. Probe: Das Produkt der Faktoren muss wieder die Zahl ergeben.`,
+      short: r`Jeden Faktor zählen: $\log u^{k} = k \cdot \log u$.`,
+    },
+  },
+  {
+    id: 'log-zz-faktor',
+    step: 'zahlzerlegen',
+    name: 'Die Hochzahl in den Logarithmus malgenommen',
+    wrongFormula: r`\ln 9 = \ln 6`,
+    why: {
+      detailed: r`$u^{k}$ ist $u$ $k$-mal mit sich selbst malgenommen, nicht $k \cdot u$: $3^{2} = 9$, aber $2 \cdot 3 = 6$. Die Hochzahl kommt als Faktor vor den Logarithmus: $\log u^{k} = k \cdot \log u$.`,
+      short: r`$\log u^{k} = k \cdot \log u$, nicht $\log(k \cdot u)$.`,
+    },
+  },
+  {
+    id: 'log-zz-wurzel',
+    step: 'zahlzerlegen',
+    name: 'Wurzelexponent als Faktor statt im Nenner',
+    wrongFormula: r`\ln\sqrt{6} = 2\ln 2 + 2\ln 3`,
+    why: {
+      detailed: r`Eine Wurzel ist eine Potenz mit Bruch-Hochzahl: $\sqrt[n]{u} = u^{\frac{1}{n}}$, also $\log\sqrt[n]{u} = \frac{1}{n}\log u$. Der Wurzelexponent kommt in den **Nenner**.`,
+      short: r`$\log\sqrt[n]{u} = \frac{1}{n}\log u$.`,
+    },
+  },
+  {
+    id: 'log-zz-bruch',
+    step: 'zahlzerlegen',
+    name: 'Logarithmus eines Bruchs als Bruch der Logarithmen',
+    wrongFormula: r`\lg 1{,}5 = \frac{\lg 3}{\lg 2}`,
+    why: {
+      detailed: r`Aus geteilt wird **minus**: $\log\frac{u}{v} = \log u - \log v$. Schreibe eine Kommazahl erst als Bruch, zum Beispiel $0{,}6 = \frac{6}{10}$, und ziehe den Logarithmus des Nenners ab.`,
+      short: r`$\log\frac{u}{v} = \log u - \log v$, nicht $\frac{\log u}{\log v}$.`,
+    },
+  },
+  {
+    id: 'log-zz-vorzeichen',
+    step: 'zahlzerlegen',
+    name: 'Zähler und Nenner vertauscht: Das Vorzeichen stimmt nicht',
+    wrongFormula: r`\lg 0{,}6 = 1 - \lg 2 - \lg 3`,
+    why: {
+      detailed: r`Was im Nenner steht, wird **abgezogen**: $\log\frac{u}{v} = \log u - \log v$. Prüfe das Vorzeichen: Bei einer Basis größer als $1$ ist der Logarithmus einer Zahl größer als $1$ positiv und der einer Zahl zwischen $0$ und $1$ negativ.`,
+      short: r`$\log\frac{u}{v} = \log u - \log v$; Zahlen unter $1$ haben einen negativen Logarithmus.`,
+    },
+  },
+  {
+    id: 'log-zz-basis',
+    step: 'zahlzerlegen',
+    name: 'Den Logarithmus der Basis nicht ausgerechnet',
+    wrongFormula: r`\lg 5 = 10 - \lg 2`,
+    why: {
+      detailed: r`Der Logarithmus der Basis selbst ist $1$: $\lg 10 = 1$, weil $10^{1} = 10$. Die $10$ bleibt also nicht als Zahl stehen, sondern wird zu ihrer Hochzahl.`,
+      short: r`$\lg 10 = 1$, nicht $10$.`,
+    },
+  },
+  // --- Logarithmen kürzen (5c-3b) ---
+  {
+    id: 'log-kurz-plus',
+    step: 'kuerzen',
+    name: 'Die Zahlen addiert statt malgenommen',
+    wrongFormula: r`\frac{2\ln 3}{\ln 2} \cdot \frac{3\ln 2}{\ln 3} = 5`,
+    why: {
+      detailed: r`Zwischen den Brüchen steht ein **Malpunkt**. Nach dem Kürzen bleiben die Zahlen vor den Logarithmen übrig, und die werden malgenommen, nicht addiert.`,
+      short: r`Nach dem Kürzen die Zahlen malnehmen, nicht addieren.`,
+    },
+  },
+  {
+    id: 'log-kurz-geteilt',
+    step: 'kuerzen',
+    name: 'Die Zahlen geteilt statt malgenommen',
+    wrongFormula: r`\frac{2\ln 3}{\ln 2} \cdot \frac{3\ln 2}{\ln 3} = \frac{2}{3}`,
+    why: {
+      detailed: r`Zwischen den Brüchen steht ein **Malpunkt**, kein Geteilt. Kürze gleiche Logarithmen oben und unten weg und nimm die übrigen Zahlen mal.`,
+      short: r`Zwischen den Brüchen steht mal: Die Zahlen werden malgenommen.`,
+    },
+  },
+  {
+    id: 'log-kurz-nenner',
+    step: 'kuerzen',
+    name: 'Die Zahlen im Nenner vergessen',
+    wrongFormula: r`\frac{3\ln 3}{2\ln 2} \cdot \frac{3\ln 2}{2\ln 3} = 9`,
+    why: {
+      detailed: r`Beim Kürzen fallen nur die gleichen Logarithmen weg. Die Zahlen vor den Logarithmen im **Nenner** bleiben stehen und kommen in den Nenner des Ergebnisses.`,
+      short: r`Nur die Logarithmen kürzen sich; die Zahlen im Nenner bleiben.`,
+    },
+  },
+  {
+    id: 'log-kurz-kehrwert',
+    step: 'kuerzen',
+    name: 'Zähler und Nenner vertauscht',
+    wrongFormula: r`\frac{3\ln 3}{2\ln 3} = \frac{2}{3}`,
+    why: {
+      detailed: r`Nach dem Kürzen bleibt jede Zahl auf ihrer Seite des Bruchstrichs: Was oben vor dem Logarithmus stand, steht oben, was unten stand, unten.`,
+      short: r`Jede Zahl bleibt auf ihrer Seite des Bruchstrichs.`,
+    },
+  },
+  // --- Mit Zehnerpotenzen abschätzen (5c-3b, „Vorzeichen deuten“) ---
+  {
+    id: 'log-sch-zahl',
+    step: 'schaetzen',
+    name: 'Die Zehnerpotenzen statt ihrer Hochzahlen genannt',
+    wrongFormula: r`10 < \lg 12 < 100`,
+    why: {
+      detailed: r`Der Logarithmus ist die **Hochzahl**: Aus $10^{1} < 12 < 10^{2}$ folgt $1 < \lg 12 < 2$. Die Zehnerpotenzen selbst sind die Grenzen für die Zahl, nicht für ihren Logarithmus.`,
+      short: r`Aus $10^{k} < x < 10^{k + 1}$ folgt $k < \lg x < k + 1$.`,
+    },
+  },
+  {
+    id: 'log-sch-stelle',
+    step: 'schaetzen',
+    name: 'Um eine Zehnerpotenz verschätzt',
+    wrongFormula: r`2 < \lg 12 < 3`,
+    why: {
+      detailed: r`Suche die Zehnerpotenz **direkt unter** der Zahl, $10^{k} < x < 10^{k + 1}$, und zähle ihre Hochzahl genau: Eine zweistellige Zahl liegt zwischen $10^{1} = 10$ und $10^{2} = 100$; eine Zahl wie $0{,}045$ zwischen $10^{-2} = 0{,}01$ und $10^{-1} = 0{,}1$.`,
+      short: r`Die Zehnerpotenz direkt unter der Zahl gibt die untere Grenze: $10^{k} < x < 10^{k + 1}$.`,
+    },
+  },
+  {
+    id: 'log-sch-vorzeichen',
+    step: 'schaetzen',
+    name: 'Vorzeichen falsch: Zahlen unter 1 haben einen negativen Logarithmus',
+    wrongFormula: r`0 < \lg 0{,}6 < 1`,
+    why: {
+      detailed: r`Zahlen zwischen $0$ und $1$ liegen zwischen negativen Zehnerpotenzen, etwa $10^{-1} = 0{,}1$ und $10^{0} = 1$. Ihr Logarithmus ist deshalb **negativ**: $\lg x < 0$ für $0 < x < 1$.`,
+      short: r`Für $0 < x < 1$ ist $\lg x < 0$.`,
+    },
+  },
+  // --- Gegebene Werte einsetzen (5c-3b) ---
+  {
+    id: 'log-ein-faktor',
+    step: 'einsetzen',
+    name: 'Die Zahl vor dem Logarithmus vergessen',
+    wrongFormula: r`2\lg 2 + \lg 3 \approx 0{,}301 + 0{,}477`,
+    why: {
+      detailed: r`Die Zahl vor dem Logarithmus ist ein Faktor: $k \lg 2 \approx k \cdot 0{,}301$. Nimm den gegebenen Wert also mit der Zahl davor mal.`,
+      short: r`$k \lg 2 \approx k \cdot 0{,}301$: mit dem Faktor malnehmen.`,
+    },
+  },
+  {
+    id: 'log-ein-tausch',
+    step: 'einsetzen',
+    name: 'Die gegebenen Werte vertauscht',
+    wrongFormula: r`2\lg 2 + \lg 3 \approx 2 \cdot 0{,}477 + 0{,}301`,
+    why: {
+      detailed: r`Achte darauf, welcher Wert zu welcher Zahl gehört: Der Logarithmus von $2$ ist kleiner als der von $3$, weil $2 < 3$.`,
+      short: r`Der Logarithmus von $2$ ist der kleinere der beiden Werte.`,
+    },
+  },
+  {
+    id: 'log-ein-zahl',
+    step: 'einsetzen',
+    name: 'Die Zahl ohne Logarithmus vergessen',
+    wrongFormula: r`1 - \lg 2 \approx -0{,}301`,
+    why: {
+      detailed: r`Auch die Zahlen, die beim Zerlegen aus $\lg 10 = 1$ oder $\ln e = 1$ entstanden sind, gehören zum Ergebnis. Rechne sie mit ihrem Vorzeichen dazu.`,
+      short: r`Die Zahl aus $\lg 10 = 1$ bzw. $\ln e = 1$ gehört dazu.`,
+    },
+  },
+  {
+    id: 'log-ein-minus',
+    step: 'einsetzen',
+    name: 'Das Minus übersehen',
+    wrongFormula: r`1 - \lg 2 \approx 1{,}301`,
+    why: {
+      detailed: r`Ein Logarithmus mit Minus davor wird **abgezogen**. Rechne jeden Summanden mit seinem Vorzeichen; die Probe mit dem Abschätzen hilft: Ist die Zahl kleiner als $1$, muss das Ergebnis negativ sein.`,
+      short: r`Mit Vorzeichen rechnen: Abgezogenes bleibt abgezogen.`,
     },
   },
 ]

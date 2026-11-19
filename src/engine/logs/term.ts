@@ -26,13 +26,15 @@ export type LTerm = { readonly c: Rational; readonly l: L }
 
 export type L =
   | { readonly k: 'log'; readonly base: LogBase; readonly arg: A }
-  | { readonly k: 'rat'; readonly v: Rational }
+  // dec: als Kommazahl geschrieben (Näherungswert beim Abschätzen, M13 Schritt 5c-3b)
+  | { readonly k: 'rat'; readonly v: Rational; readonly dec?: boolean }
   // Summe mit Faktoren; eine Zahl ist ein Glied mit l = 1, eine Summe als Glied steht in Klammern
   | { readonly k: 'sum'; readonly terms: readonly LTerm[] }
-  // nur in falschen Antworten
+  // Produkt (seit 5c-3b auch in Aufgaben: \log_{2} 9 \cdot \log_{3} 8), sonst nur in falschen Antworten
   | { readonly k: 'lmul'; readonly fs: readonly L[] }
   | { readonly k: 'lpow'; readonly l: L; readonly n: number }
   | { readonly k: 'lroot'; readonly l: L; readonly n: number }
+  // Bruch (seit 5c-3b nach dem Basiswechsel auch in Rechenwegen: \frac{\ln 9}{\ln 2})
   | { readonly k: 'lfrac'; readonly num: L; readonly den: L }
 
 export type T = A | L
@@ -61,7 +63,7 @@ export function asumOf(terms: readonly { readonly sign: 1 | -1; readonly a: A }[
 
 export const LONE: L = { k: 'rat', v: ONE }
 export const llog = (base: LogBase, arg: A): L => ({ k: 'log', base, arg })
-export const lrat = (v: Rational | number): L => ({ k: 'rat', v: typeof v === 'number' ? rat(v) : v })
+export const lrat = (v: Rational | number, decimal = false): L => ({ k: 'rat', v: typeof v === 'number' ? rat(v) : v, ...(decimal ? { dec: true } : {}) })
 export const lsum = (terms: readonly LTerm[]): L => ({ k: 'sum', terms })
 export const term = (c: Rational | number, l: L): LTerm => ({ c: typeof c === 'number' ? rat(c) : c, l })
 
@@ -168,11 +170,12 @@ export function lLatex(l: L): string {
     case 'log':
       return logLatex(l)
     case 'rat':
-      return ratLatex(l.v)
+      return l.dec ? numLatex(l) : ratLatex(l.v)
     case 'sum':
       return l.terms.map((t, i) => (i === 0 ? (termSign(t) < 0 ? '-' : '') : termSign(t) < 0 ? ' - ' : ' + ') + termBody(t)).join('')
     case 'lmul':
-      return l.fs.map((f) => (f.k === 'sum' ? `\\left(${lLatex(f)}\\right)` : lLatex(f))).join(' \\cdot ')
+      // ein einzelnes Glied mit positivem Faktor ohne Klammer: 2 \lg 2 \cdot \lg 3
+      return l.fs.map((f) => (f.k === 'sum' && !(f.terms.length === 1 && termSign(f.terms[0]) > 0) ? `\\left(${lLatex(f)}\\right)` : lLatex(f))).join(' \\cdot ')
     case 'lpow':
       return `\\left(${lLatex(l.l)}\\right)^{${l.n}}`
     case 'lroot':
@@ -217,7 +220,7 @@ export function lExpr(l: L): Expr {
     case 'log':
       return l.base === 'e' ? ln(aExpr(l.arg)) : log(num(l.base), aExpr(l.arg))
     case 'rat':
-      return ratExpr(l.v)
+      return l.dec ? dec(l.v) : ratExpr(l.v)
     case 'sum':
       return add(...l.terms.map((t) => (t.l.k === 'rat' ? ratExpr(ratMul(t.c, t.l.v)) : isOne(t.c) ? lExpr(t.l) : mul(ratExpr(t.c), lExpr(t.l)))))
     case 'lmul':

@@ -2453,3 +2453,19 @@ Neue Entscheidungen unten anfügen.
   - **Bild „Messreihe“** ohne Abspielen: Punkte über der Nummer der Messung, Mittelwert gestrichelt (`--vec-b`) erst nach der Antwort,
     Abweichungen als Striche zur Linie im Schritt „Abweichungsquadrate“, Band $\bar x \pm k\sigma$ erst nach der Antwort, seine Legende
     oben rechts, damit kein Punkt sie verdeckt.
+- 19.11.2026: M13 Schritt 5c-3b (Basiswechsel, vertauschte Basen, Abschätzen, Spur A). Entscheidungen:
+  - **Gleicher Baustein, neue Arten** in Stufe 3 bis 5 (wie die Summen bei den Wurzelgesetzen), keine eigene Nummer. Die Gewichte sind so
+    gewählt, dass keine Form öfter als 2,5 % vorkommt (Stufe 3: die neuen Arten je etwa jede siebte Aufgabe); alte Nummern der Stufen 3 bis 5
+    bauen zum Teil andere Aufgaben.
+  - **Vorzeichen deuten** als eigener erster Schritt beim Abschätzen mit $\lg$: „Zwischen welchen ganzen Zahlen liegt $\lg x$?“ mit
+    Ungleichungen als Antworten; bei $\ln$ entfällt er (Potenzen von $e$ kennt man nicht auswendig). Das Vorzeichen kommt zusätzlich als Fehler
+    beim Zerlegen vor (Zähler und Nenner vertauscht).
+  - **Näherung:** Nur Zahlen, bei denen das Ergebnis mit den gegebenen dreistelligen Werten auf drei Stellen nach dem Komma aufgeht
+    ($\lg\sqrt{12}$ fällt weg); im freien Modus zählt alles bis $\pm 0{,}0015$, auch der genaue Wert.
+  - **Basiswechsel zur kleinsten Basis** bei Basen, die Potenzen voneinander sind; zu $\ln$ bei vertauschten Basen. Ein Basiswechsel
+    „rückwärts“ ($\frac{\ln x}{\ln 2} = \log_{2} x$) kommt nicht vor: Seine typischen Fehler ließen sich nicht als Term schreiben.
+  - **Fehler über eine Regel** (Basiswechsel falsch herum, Hochzahl auf den Logarithmus gezogen, gegebene Werte vertauscht) gelten in einer
+    falschen Antwort überall, wo sie passen, nicht nur an der ersten Stelle.
+  - **Zwei Lernkarten statt einer** (Plan: „Lernkarte“): „Basiswechsel“ und „Logarithmen von Zahlen zerlegen und abschätzen“, weil der
+    Schritt „Zahlen zerlegen“ auch bei vertauschten Basen vorkommt.
+  - **Ganze Zahlen vor den Logarithmen** in Brüchen ($\frac{3\ln 3}{8\ln 2}$ statt $\frac{\frac{3}{2}\ln 3}{4\ln 2}$); ein Minus steht im Zähler.

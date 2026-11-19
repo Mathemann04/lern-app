@@ -3,7 +3,7 @@ import { LOG_CARD_LIST } from '../explain/logCards.ts'
 import { evaluate } from '../expr/evaluate.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
 import type { Expr } from '../expr/types.ts'
-import { parseLatexEquation } from '../parse/latex.ts'
+import { parseLatex, parseLatexEquation } from '../parse/latex.ts'
 import { createRng } from '../random/rng.ts'
 import { rat } from '../rational.ts'
 import { seedBlock } from '../tasks/taskNumber.ts'
@@ -12,8 +12,8 @@ import { formOfLatex, varietyStats } from '../tasks/variety.ts'
 import { LOG_ERROR_RULES } from './errorRules.ts'
 import { checkLogAnswer } from './free.ts'
 import { LOG_STEP_CARDS, findLogTaskWithError, planLogTask, prepareLogFree } from './logEngine.ts'
-import { solveLog } from './solve.ts'
-import { type LogTask, TARGET, buildLogTaskFrom } from './tasks.ts'
+import { type LStep, decompose, solveLog } from './solve.ts'
+import { type LogTask, TARGET, buildLogTaskFrom, logTaskFamilies } from './tasks.ts'
 import { AE, afrac, anum, apow, aprod, aroot, avar, llog, lsum, tExpr, tLatex, term, valueOf } from './term.ts'
 import { lvEquals, lvRational } from './value.ts'
 
@@ -37,6 +37,11 @@ function same(a: Expr, b: Expr): boolean {
     return Number.isFinite(u) && Number.isFinite(v) && Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(u), Math.abs(v))
   })
 }
+
+// Abschätzen (5c-3b): Das Ergebnis ist ein Näherungswert, der genaue Wert ist der der Aufgabe
+const numberOf = (e: Expr): number => evaluate(e, ENVS[0])
+const exactOf = (t: LogTask): Expr => (t.target === 'naeherung' ? tExpr(t.root) : tExpr(t.solution.result))
+const isApprox = (step: LStep): boolean => step.kind === 'einsetzen'
 
 const tasks = new Map<number, LogTask[]>(LEVELS.map((level) => [level, Array.from({ length: PER_LEVEL }, (_, i) => buildLogTaskFrom(level, i + 1))]))
 const all = [...tasks.values()].flat()
@@ -79,25 +84,58 @@ describe.each(LEVELS)('Logarithmengesetze: Stufe %i', (level) => {
 
   it('Ergebnis und jeder Zwischenstand haben den Wert der Aufgabe (exakt und mit Zahlen)', () => {
     for (const t of list) {
-      const result = tExpr(t.solution.result)
-      expect(same(tExpr(t.root), result), t.latex).toBe(true)
-      expect(lvEquals(valueOf(t.root)!, valueOf(t.solution.result)!), t.latex).toBe(true)
-      for (const step of t.solution.steps) expect(same(tExpr(step.whole), result), `${t.latex}: ${step.id}`).toBe(true)
+      const result = exactOf(t)
+      if (t.target === 'naeherung') {
+        // Näherung mit lg 2 ≈ 0,301 usw.: bis auf 0,002 der genaue Wert, höchstens drei Stellen nach dem Komma
+        expect(Math.abs(numberOf(tExpr(t.solution.result)) - numberOf(result)), t.latex).toBeLessThan(0.002)
+        expect(tLatex(t.solution.result), t.latex).toMatch(/^-?\d+(\{,\}\d{1,3})?$/)
+      } else {
+        expect(same(tExpr(t.root), result), t.latex).toBe(true)
+        expect(lvEquals(valueOf(t.root)!, valueOf(t.solution.result)!), t.latex).toBe(true)
+      }
+      for (const step of t.solution.steps) {
+        if (isApprox(step)) expect(Math.abs(numberOf(tExpr(step.whole)) - numberOf(result)), `${t.latex}: ${step.id}`).toBeLessThan(0.002)
+        else expect(same(tExpr(step.whole), result), `${t.latex}: ${step.id}`).toBe(true)
+      }
+    }
+  })
+
+  it('Abschätzen: Die richtige Ungleichung enthält den Wert, keine falsche', () => {
+    for (const t of list) {
+      for (const step of t.solution.steps.filter((x) => x.interval)) {
+        const v = numberOf(tExpr(t.root))
+        const bounds = (latex: string) => latex.split('<').map((x) => x.trim())
+        const inside = (latex: string) => {
+          const [lo, , hi] = bounds(latex)
+          const num = (x: string) => Number(x.replace('{,}', '.'))
+          return num(lo) < v && v < num(hi)
+        }
+        expect(inside(step.correct), `${t.latex}: ${step.correct}`).toBe(true)
+        expect(step.wrongs.length, t.latex).toBeGreaterThanOrEqual(2)
+        for (const w of step.wrongs) expect(inside(w.latex), `${t.latex}: ${w.latex}`).toBe(false)
+        // Vorzeichen deuten: Bei Zahlen unter 1 ist der Logarithmus negativ, und die falsche Antwort mit positivem Vorzeichen ist dabei
+        if (v < 0) expect(step.wrongs.map((w) => w.rule), t.latex).toContain('log-sch-vorzeichen')
+      }
     }
   })
 
   it('keine falsche Antwort ist gleichwertig zur richtigen; je Schritt mindestens drei Antworten, keine doppelt', () => {
     for (const t of list) {
-      const result = tExpr(t.solution.result)
+      const result = exactOf(t)
       const seen: Expr[] = []
       for (const step of t.solution.steps) {
         expect(step.wrongs.length, `${t.latex}: ${step.id}`).toBeGreaterThanOrEqual(2)
         const latexes = [step.correct, ...step.wrongs.map((w) => w.latex)]
         expect(new Set(latexes).size, `${t.latex}: ${step.id}`).toBe(latexes.length)
+        // Abschätzen: eigener Test oben
+        if (step.interval) continue
         for (const w of step.wrongs) {
           const e = tExpr(w.whole)
           expect(same(e, result), `${t.latex}: ${step.id} ${w.rule} ${w.latex}`).toBe(false)
-          // jeder falsche Wert gehört zu genau einem Fehler (sonst nennte der freie Modus einen anderen)
+          if (t.target === 'naeherung') expect(Math.abs(numberOf(e) - numberOf(result)), `${t.latex}: ${w.latex}`).toBeGreaterThan(0.005)
+          // jeder falsche Wert gehört zu genau einem Fehler (sonst nennte der freie Modus einen anderen); beim Einsetzen darf ein Wert
+          // wie bei einem früheren Fehler herauskommen, dann nennt der freie Modus den früheren (Test unten)
+          if (isApprox(step)) continue
           expect(seen.some((x) => same(x, e)), `${t.latex}: ${w.rule} doppelt`).toBe(false)
           seen.push(e)
         }
@@ -125,11 +163,15 @@ describe.each(LEVELS)('Logarithmengesetze: Stufe %i', (level) => {
   it('freier Modus: das Ergebnis ist richtig, falsche Antworten (weitergerechnet) sind falsch und benannt', () => {
     for (const t of list.slice(0, 100)) {
       expect(checkLogAnswer(t, tLatex(t.solution.result)).kind, t.latex).toBe('correct')
+      // beim Abschätzen nennt der freie Modus den ersten Fehler mit (fast) demselben Wert
+      const wrongs = t.solution.steps.filter((x) => !x.interval).flatMap((x) => x.wrongs)
+      const expected = (w: (typeof wrongs)[number]) => (t.target === 'naeherung' ? wrongs.find((x) => Math.abs(numberOf(tExpr(x.whole)) - numberOf(tExpr(w.whole))) <= 0.0015)!.rule : w.rule)
       for (const step of t.solution.steps) {
+        if (step.interval) continue
         for (const w of step.wrongs) {
           const verdict = checkLogAnswer(t, tLatex(w.whole))
           expect(verdict.kind, `${t.latex}: ${w.latex}`).toBe('wrong')
-          expect(verdict.error?.id, `${t.latex}: ${w.latex}`).toBe(w.rule)
+          expect(verdict.error?.id, `${t.latex}: ${w.latex}`).toBe(expected(w))
         }
         // ein Zwischenstand ist richtig gerechnet, aber noch nicht fertig (außer er ist schon das Ergebnis)
         if (tLatex(step.whole) !== tLatex(t.solution.result)) expect(checkLogAnswer(t, tLatex(step.whole)).kind, `${t.latex}: ${tLatex(step.whole)}`).toBe('unfinished')
@@ -145,7 +187,27 @@ describe('Logarithmengesetze: typische Fehler', () => {
   })
 
   it('jedes Beispiel aus dem Katalog ist wirklich falsch, und der Fehler passt zu seinem Schritt', () => {
+    const value = (latex: string) => {
+      const p = parseLatex(latex)
+      if (!p.ok) throw new Error(latex)
+      return evaluate(p.expr, ENVS[0])
+    }
     for (const rule of LOG_ERROR_RULES) {
+      // Abschätzen (5c-3b): Ungleichung, in der der Wert nicht liegt
+      if (rule.wrongFormula.includes('<')) {
+        const [lo, mid, hi] = rule.wrongFormula.split('<')
+        const v = value(mid)
+        expect(value(lo) < v && v < value(hi), rule.id).toBe(false)
+        expect(latexProblem(rule.wrongFormula, { checkUgly: false }), rule.id).toBeNull()
+        continue
+      }
+      // Einsetzen (5c-3b): „≈“ mit einem Wert, der nicht stimmt
+      if (rule.wrongFormula.includes('\\approx')) {
+        const [lhs, rhs] = rule.wrongFormula.split('\\approx')
+        expect(Math.abs(value(lhs) - value(rhs)), rule.id).toBeGreaterThan(0.01)
+        expect(latexProblem(rule.wrongFormula, { checkUgly: false }), rule.id).toBeNull()
+        continue
+      }
       const parsed = parseLatexEquation(rule.wrongFormula)
       if (!parsed.ok || !parsed.lhs) throw new Error(`${rule.id}: ${rule.wrongFormula}`)
       const { lhs, rhs } = parsed
@@ -280,5 +342,99 @@ describe('Logarithmengesetze: Funde der unabhängigen Prüfung (19.11.2026)', ()
         expect(step.question.split('\n').at(-1)).toMatch(/^\$.*\$$/)
       }
     }
+  })
+})
+
+describe('Logarithmengesetze: Basiswechsel, vertauschte Basen und Abschätzen (M13 Schritt 5c-3b)', () => {
+  it('vertauschte Basen wie im Plan: log₂ 9 · log₃ 8 = 6 über ln, Potenzen und Kürzen', () => {
+    const root = { k: 'lmul', fs: [llog(2, anum(9)), llog(3, anum(8))] } as const
+    const solution = solveLog(root, 'vertauscht', { target: 'e', units: [2, 3] })
+    expect(solution.steps.map((s) => s.kind)).toEqual(['wechsel', 'zahlzerlegen', 'kuerzen'])
+    expect(solution.steps[0].correct).toBe('\\frac{\\ln 9}{\\ln 2} \\cdot \\frac{\\ln 8}{\\ln 3}')
+    expect(solution.steps[1].correct).toBe('\\frac{2 \\ln 3}{\\ln 2} \\cdot \\frac{3 \\ln 2}{\\ln 3}')
+    expect(tLatex(solution.result)).toBe('6')
+    // Basiswechsel falsch herum und ln a / ln b als ln(a/b) (Plan)
+    expect(solution.steps[0].wrongs.map((w) => [w.rule, w.latex])).toEqual([
+      ['log-bas-kehrwert', '\\frac{\\ln 2}{\\ln 9} \\cdot \\frac{\\ln 3}{\\ln 8}'],
+      ['log-bas-bruch', '\\ln\\frac{9}{2} \\cdot \\ln\\frac{8}{3}'],
+      ['log-bas-ln', '\\frac{9}{2} \\cdot \\frac{8}{3}'],
+    ])
+    expect(solution.steps[2].wrongs.map((w) => w.latex)).toContain('5')
+  })
+
+  it('Basiswechsel zur kleinsten Basis: log₄ x = ½ log₂ x, dann zu einem Logarithmus', () => {
+    const root = lsum([term(1, llog(4, avar('x'))), term(3, llog(2, avar('y')))])
+    const solution = solveLog(root, 'wechsel', { target: 2 })
+    expect(solution.steps.map((s) => s.kind)).toEqual(['wechsel', 'hineinziehen', 'zusammenfassen'])
+    expect(solution.steps[0].correct).toBe('\\frac{1}{2} \\log_{2} x + 3 \\log_{2} y')
+    expect(solution.steps[0].wrongs.map((w) => w.rule)).toEqual(['log-bas-kehrwert', 'log-bas-bruch', 'log-bas-mal', 'log-bas-gleich'])
+    expect(tLatex(solution.result)).toBe('\\log_{2}\\left(\\sqrt{x} y^{3}\\right)')
+  })
+
+  it('abschätzen wie im Plan: lg 12, lg 1,5 und lg 5 = 1 − lg 2, zuerst mit Zehnerpotenzen eingrenzen', () => {
+    const run = (arg: ReturnType<typeof anum>) => solveLog(llog(10, arg), 'abschaetzen', { target: 10, units: [2, 3, 10] })
+    const twelve = run(anum(12))
+    expect(twelve.steps.map((s) => s.kind)).toEqual(['schaetzen', 'zahlzerlegen', 'einsetzen'])
+    expect(twelve.steps[0].correct).toBe('1 < \\lg 12 < 2')
+    expect(twelve.steps[1].correct).toBe('2 \\lg 2 + \\lg 3')
+    expect(tLatex(twelve.result)).toBe('1{,}079')
+    expect(run(anum(rat(3, 2), true)).steps[1].correct).toBe('\\lg 3 - \\lg 2')
+    expect(run(anum(5)).steps[1].correct).toBe('1 - \\lg 2')
+    expect(tLatex(run(anum(5)).result)).toBe('0{,}699')
+    // Vorzeichen deuten: lg 0,6 ist negativ
+    const small = run(anum(rat(6, 10), true))
+    expect(small.steps[0].correct).toBe('-1 < \\lg 0{,}6 < 0')
+    expect(small.steps[0].wrongs.find((w) => w.rule === 'log-sch-vorzeichen')?.latex).toBe('0 < \\lg 0{,}6 < 1')
+    expect(small.steps[1].wrongs.find((w) => w.rule === 'log-zz-vorzeichen')?.latex).toBe('1 - \\lg 2 - \\lg 3')
+    expect(tLatex(small.result)).toBe('-0{,}222')
+  })
+
+  it('zerlegt Zahlen in Bausteine: mit 10 und ohne 5 wird aus 5 der Bruch 10/2', () => {
+    const parts = (v: ReturnType<typeof rat>, units: Parameters<typeof decompose>[1]) => decompose(anum(v), units)?.map((p) => [p.unit, Number(p.x.n) / Number(p.x.d)])
+    expect(parts(rat(45), [2, 3, 10])).toEqual([
+      [2, -1],
+      [3, 2],
+      [10, 1],
+    ])
+    expect(parts(rat(100), [2, 10])).toEqual([[10, 2]])
+    expect(parts(rat(7), [2, 3, 10])).toBeUndefined()
+    expect(parts(rat(1, 9), [2, 3])).toEqual([[3, -2]])
+  })
+
+  it('freier Modus beim Abschätzen: Kommazahl bis auf ±0,0015, Zerlegung noch nicht fertig, typische Fehler benannt', () => {
+    const root = llog(10, anum(12))
+    const t: LogTask = { level: 4, family: 'abschaetzen', root, latex: tLatex(root), solution: solveLog(root, 'abschaetzen', { target: 10, units: [2, 3, 10] }), letters: [], target: 'naeherung', base: 10 }
+    for (const input of ['1{,}079', '1,079', '1{,}08', '1{,}0792']) expect(checkLogAnswer(t, input).kind, input).toBe('correct')
+    expect(checkLogAnswer(t, '2\\lg 2+\\lg 3').kind).toBe('unfinished')
+    expect(checkLogAnswer(t, '2\\cdot 0{,}301+0{,}477').kind).toBe('unfinished')
+    expect(checkLogAnswer(t, '\\lg 12')).toMatchObject({ kind: 'unfinished', title: 'Das ist noch die Aufgabe selbst.' })
+    expect(checkLogAnswer(t, '0{,}778').error?.id).toBe('log-zz-hochzahl')
+    expect(checkLogAnswer(t, '1{,}255').error?.id).toBe('log-ein-tausch')
+    expect(checkLogAnswer(t, '-1{,}079').title).toBe('Fast!')
+    expect(prepareLogFree({ level: 4, seed: 84_000_001 }).keyboard).toBeDefined()
+  })
+
+  it('freier Modus bei vertauschten Basen: Zwischenstand mit Logarithmen ist noch nicht fertig', () => {
+    const root = { k: 'lmul', fs: [llog(2, anum(9)), llog(3, anum(8))] } as const
+    const t: LogTask = { level: 3, family: 'vertauscht', root, latex: tLatex(root), solution: solveLog(root, 'vertauscht', { target: 'e', units: [2, 3] }), letters: [], target: 'zahl', base: null }
+    expect(checkLogAnswer(t, '6').kind).toBe('correct')
+    expect(checkLogAnswer(t, '\\frac{2\\ln 3}{\\ln 2}\\cdot\\frac{3\\ln 2}{\\ln 3}')).toMatchObject({ kind: 'unfinished' })
+    expect(checkLogAnswer(t, '12').error?.id).toBe('log-bas-ln')
+    expect(checkLogAnswer(t, '\\frac{1}{6}').error?.id).toBe('log-bas-kehrwert')
+  })
+
+  it('jede neue Familie kommt in ihrer Stufe vor, mit Aufgabe, Hinweis und Tastatur', () => {
+    expect(logTaskFamilies(3)).toEqual(expect.arrayContaining(['basiswechsel', 'vertauscht']))
+    expect(logTaskFamilies(4)).toEqual(expect.arrayContaining(['abschaetzen', 'vertauschttief', 'basiswechseltief']))
+    expect(logTaskFamilies(5)).toEqual(expect.arrayContaining(['abschaetzenprofi', 'vertauschtprofi', 'basiswechselprofi']))
+    const families = new Set(all.map((t) => t.family))
+    for (const f of ['basiswechsel', 'vertauscht', 'abschaetzen', 'vertauschttief', 'basiswechseltief', 'abschaetzenprofi', 'vertauschtprofi', 'basiswechselprofi']) expect(families, f).toContain(f)
+    const estimate = all.find((t) => t.family === 'abschaetzen' && t.base === 10)!
+    const plan = planLogTask({ level: 4, seed: 84_000_000 + (tasks.get(4)!.indexOf(estimate) + 1) })
+    expect(plan.note).toContain('0{,}301')
+    expect(plan.resultLatex).toContain('\\approx')
+    const change = all.find((t) => t.family === 'basiswechsel')!
+    const changePlan = planLogTask({ level: 3, seed: 84_000_000 + (tasks.get(3)!.indexOf(change) + 1) })
+    expect(changePlan.instruction).toBe(`Schreibe als einen Logarithmus zur Basis $${change.base}$`)
   })
 })
