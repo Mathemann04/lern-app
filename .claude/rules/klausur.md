@@ -167,3 +167,12 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
   Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
   für 100 Nummern. Tests in `rationalFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).
+- Aufgabe 5 `tangents.ts` (M13 Schritt 7c, „Tangenten“): `examPick(seed)` (Art mit Stufe aus `EXAM_TANGENT_KINDS`, Funktion aus `TANGENT_FAMILIES`,
+  eigener Zufall), `buildTangentTask(ref, family, kind)` aus `curve/tangentTasks.ts` (Versuche mit anderer Nummer, bis die Art passt und `hasChoices`).
+  Teile je Art in `examOf` (`partsOf`: Gruppen von Schritt-Ids mit Auftrag, Ids `a-ableitung`, `a-stellen`, `b-art`, `c-tangenten`, `d-punkt`,
+  `d-gleichung` …; ein Schritt ohne Teil wirft). Punkte je Schritt in `POINTS`, `final` für `gleichung`, `stellen`, `beruehrstellen`, `stellen-par`,
+  `parameter`; alles `paperFirst`, `typed: false`; neutrale Fragen `QUESTIONS` (art, tangenten-p). Eintippen über `ENTRIES`: `termEntries` mit
+  `TermEntryOptions` (Tastatur `derivative` mit Konstanten, `TERM_SAMPLES`; `readTerm` nimmt „t(x) =“, „f'(x) =“ davor weg), `listEntries` für Stellen
+  und Berührstellen (`u =`), `numberEntries` für $a$; falsche Antworten aus dem Text der Antworten gelesen (`termOf`, `valuesAfter`). `resultGraph` der
+  Tätigkeit, Form `tan5|<Art>|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. Tests in `tangents.test.ts` (nicht in den gemeinsamen von
+  `mathExam.test.ts`).

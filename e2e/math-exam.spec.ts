@@ -22,7 +22,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, elf mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, zwölf mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -31,8 +31,9 @@ test('Klausur-Karte und Überblick: 13 Bausteine, elf mit Klausuraufgabe, „Bau
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(11)
-  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(12)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
@@ -77,10 +78,12 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // ausgelassenem u'; seit Schritt 5a-2a Umkehrfunktion (3): ln(a − x), Lücke bei e hoch, Bruch, ohne Lücke, e hoch einem Bruch;
 // seit Schritt 5a-2b auch mit Parameter: a/(1 + e^{−x}), c/ln(x + a) mit Lücke bei 1 − a, c/(b·e^{x} − a), d − c·e^{−kx};
 // seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens; seit 5b-2b
-// r · 2^{ax} + b; seit 6b-2 gebrochen-rationale Funktion (1): schräg, y = 0, hebbare Lücke mit waagrechter Asymptote, Pol bei 0
+// r · 2^{ax} + b; seit 6b-2 gebrochen-rationale Funktion (1): schräg, y = 0, hebbare Lücke mit waagrechter Asymptote, Pol bei 0;
+// seit 7c Tangenten (5): e hoch x mal sin, beides, durch einen Punkt, Funktionenschar, Punktprobe, parallel
 for (const [no, seeds] of [
   [1, [1, 2, 4, 20]],
   [2, [1, 9, 18, 20]],
+  [5, [1, 9, 7, 16, 32, 15]],
   [3, [1, 3, 4, 7, 9, 22, 30, 32]],
   [4, [3, 5]],
   [10, [1, 4, 11, 12]],
@@ -243,7 +246,8 @@ test('Graph ablesen: Graph auf dem Blatt, Funktionsgleichung als Kosinus eingeti
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
   for (const [i, id] of ids.entries()) {
     const item = items.nth(i)
-    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
     const { build, option } = truth.get(id)!
     await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
   }
@@ -466,7 +470,8 @@ test('Graph ablesen: r · 2^{ax} + b, Gleichung in e-Form eingetippt gibt alle P
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
   for (const [i, id] of ids.entries()) {
     const item = items.nth(i)
-    await item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' }).click()
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
     const { build, option } = truth.get(id)!
     await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
   }
@@ -545,5 +550,56 @@ test('Gebrochen-rationale Funktion: Stellen und Asymptote eintippen, Vorzeichens
   await expect(sketch.locator('[data-asymptote]').first()).toBeAttached()
   await expect(sketch.locator('[data-mark="y-intercept"]')).toBeAttached()
   await expectCleanPage(page, 'gebrochen-rational Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 7c: Tangenten. Ableitung eingetippt (anders geschrieben), Stellen mit falschem Vorzeichen eingetippt (typischer Fehler,
+// das Ergebnis von a) ist falsch, also nur die Punkte der Ableitung), Rest ausgewählt; nach der Abgabe der Graph mit den Tangenten
+test('Tangenten: Ableitung und Stellen eintippen, typischer Fehler erkannt, nach der Abgabe der Graph', async ({ page }) => {
+  const errors = collectErrors(page)
+  // f(x) = −x³ − 3x² + 24x + 1, f'(x) = −3x² − 6x + 24, waagrechte Tangenten bei −4 und 2
+  const seed = 26
+  const task = mathExamTask(5, seed)!
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  expect(ids).toEqual(['a-ableitung', 'a-stellen', 'b-art', 'c-tangenten'])
+  const typed: Record<string, [string, string]> = { 'a-ableitung': ['-3(x^{2} + 2x - 8)', 'Deine Ableitung'], 'a-stellen': ['4; -2', 'Stellen mit waagrechter Tangente'] }
+  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
+  for (const [id, [latex]] of Object.entries(typed)) answers[id] = entryAnswer([[latex]])
+  const state = examState(task, answers).find((s) => s.item.id === 'a-stellen')!
+  expect(state.chosen?.errorRuleId).toBe('unt-root-sign')
+  const expected = gradeExam(task, answers).points
+  expect(expected).toBe(totalPoints(task) - 1.5)
+  await page.goto(`./#/klausur/mathe/aufgabe/5/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Tangenten', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    if (typed[id]) {
+      const [latex, name] = typed[id]
+      await item.getByRole('button', { name: 'Eintippen' }).click()
+      const field = item.locator(`math-field[data-ready][aria-label="${name}"]`)
+      await expect(field).toBeVisible()
+      await field.evaluate((el, value) => {
+        ;(el as HTMLElement & { value: string }).value = value
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      }, latex)
+      await item.getByRole('button', { name: 'Übernehmen' }).click()
+      await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+      continue
+    }
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expectCleanPage(page, 'Tangenten beantwortet')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
+  await expect(page.getByText('Warum ist das falsch?').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
+  await expectCleanPage(page, 'Tangenten Auswertung')
   expect(errors).toEqual([])
 })

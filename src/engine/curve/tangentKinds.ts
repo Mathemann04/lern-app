@@ -275,7 +275,12 @@ function touchStep(rng: Rng, s: Through): GuidedStep {
   const wrongs: Wrong[] = []
   const negs = us.map((u) => -u)
   if (!negs.every((u) => us.includes(u))) wrongs.push({ content: xsText([...negs].sort((a, b) => a - b), 'u'), rule: 'unt-root-sign' })
-  if (us.length >= 2) wrongs.push({ content: xsText(us.filter((_, i) => i !== rng.int(0, us.length - 1)), 'u'), rule: 'unt-tan-p-one' })
+  if (us.length >= 2) {
+    // eine Lösung vergessen: genau eine Stelle fällt weg (vorher zog filter je Stelle eine neue Zahl, so fielen manchmal beide oder keine weg;
+    // Befund der Prüfung zu 7c). Gleich viele Zahlen gezogen wie vorher, damit die Nummern dieselben Aufgaben bauen
+    const draws = us.map(() => rng.int(0, us.length - 1))
+    wrongs.push({ content: xsText(us.filter((_, i) => i !== draws[0]), 'u'), rule: 'unt-tan-p-one' })
+  }
   wrongs.push({ content: `$u = ${px}$`, rule: 'unt-tan-p-touch' })
   const flipped = touchPoly(fn, px, evRational(py)!, true)
   const fr = flipped ? rationalRoots(flipped) : null
