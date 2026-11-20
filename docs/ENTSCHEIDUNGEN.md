@@ -2788,3 +2788,28 @@ Neue Entscheidungen unten anfügen.
     nie nahe“, aber die Kurve kann die falsche Gerade schneiden); die Erklärung der senkrechten Asymptoten nennt keine Hochzahl mehr (die
     Ordnung fragt danach das Vorzeichenschema); geteilt wird ohne gemeinsamen Zahlenfaktor und mit positivem Leitkoeffizienten im Nenner wie
     im Schritt „Kürzen“; bei waagrechter Asymptote ohne Divisionsschritt steht die Division in der Erklärung der Annäherung.
+- 20.11.2026: M10 Schritt 2b-2 (Baustein „Bewegung in Abschnitten“, Spur B). Entscheidungen:
+  - **Ein Baustein, zwei Rechenarten:** „abschnitte“ (Abschnitte mit Beschleunigung, Endwerte als Startwerte) und „fahrt-grenzen“ (gleichförmige
+    Abschnitte mit Tempovorgabe und Höchstwert des Fahrzeugs). Beide gehören in PHYSIK.md zu „Fahrt in Abschnitten“; als eigene Bausteine wären sie
+    in der Auswahl zu klein. Die mittlere Geschwindigkeit über Abschnitte mit gegebenen Strecken und Geschwindigkeiten bleibt in „Gleichförmige
+    Bewegung“ (2a-1); hier kommt sie nur mit zwei Grenzen und beim Trapez dazu.
+  - **Stufen:** Grundlagen zwei Abschnitte in SI, die Formeln im Tipp; Vertiefung drei Abschnitte (anfahren, gleichförmig, bremsen) mit $\mathrm{km/h}$;
+    Klausurniveau senkrecht (Fallschirmsprung „Fall, Bremsen, gleichmäßiges Sinken“ wie in PHYSIK.md, Rakete mit Antrieb) und die Höchstgeschwindigkeit
+    aus Abstand und Fahrzeit (quadratische Gleichung; die größere Lösung passt nie, weil Anfahren und Bremsen dann länger als die Fahrzeit dauerten).
+    Fahrt mit zwei Grenzen: zwei, drei oder vier Abschnitte, auf Klausurniveau zwei Fahrzeuge und ein späterer Start („um die Wartezeit
+    verschieben“ aus PHYSIK.md).
+  - **Diagramme als Skizzen zum Antippen** (`Choice.motionSketch`, kleines Bild ohne Zahlen `ui/phys/MotionSketch.tsx`, im Lernbildschirm wie die
+    anderen Bilder als Antworten in zwei Spalten): ab Vertiefung der erste Schritt, „zuerst skizzieren“ wie im Vorgehen der Vorlesung. Falsche
+    Skizzen kommen aus typischen Fehlern: Form des Orts oder von $a$ an der $v$-Achse, beim Bremsen steigend, Bremsen beim Fallen mit $a < 0$, beim
+    Sinken $-g$, nach Brennschluss $0$, beim Fallen $+g$. Die Skizze des Fallschirms hat schematische Dauern (die Sinkzeit ist sonst zwanzigmal so
+    lang wie der Rest); echte Zeiten zeigt das Bild beim Ergebnis.
+  - **Bild:** `MotionFigure.sections` (Grenzen gestrichelt, Nummern, laufender Abschnitt in der Anzeige) und `aPanel` (drittes Diagramm $a$-$t$ als
+    Stufen in `--vec-b`, der Farbe des Pfeils für $a$). Bei der Fahrt mit zwei Grenzen kein $a$-$t$-Diagramm: Die Treppe im $v$-$t$-Diagramm springt,
+    das Anfahren ist laut Aufgabe vernachlässigt (steht so im Text und in der Bildunterschrift).
+  - **Zwei Körper senkrecht (Treffen in der Luft) nicht gebaut** (war in 2b-1 „bei Bedarf“ vorgemerkt): Das wäre Einholen mit Fall und Wurf, nichts
+    Neues zu Abschnitten.
+  - **Zahlen:** Im freien Fall des Fallschirmsprungs ohne Luftwiderstand (steht im Text); Bremsen am Schirm höchstens etwa $7\,g$, gleichmäßiges
+    Sinken beginnt höchstens bei 70 % der Absprunghöhe. Zweimal beschleunigen: Die zweite Dauer ist so gewählt, dass am Ende etwa die
+    Reisegeschwindigkeit erreicht ist (sonst wären Auto und Sprinterin oft unglaubhaft schnell geworden).
+  - **Tests anderer Bausteine:** Mit einem weiteren Baustein teilen sich mehr Rechenarten die Aufgabennummern; „Beschleunigen und Bremsen“ und
+    „Freier Fall“ sehen darum mehr Nummern an (wie schon in 2b-1).

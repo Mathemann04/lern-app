@@ -420,8 +420,8 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Schnittpunkt mit Hilfslinien (erst, wenn die Zeit dort ist), späterer Start als waagerechtes Stück (wer erst bei $t_0$ vorbeikommt, ist vorher schon unterwegs); das Bild läuft etwas über das
        Treffen hinaus. 12 Wissensfragen, 12 Rechenfehler (dazu 13 aus 2a-1 bis 2a-3 und „Einheiten und Messwerte“), 10 Denkfehler, drei
        Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) kommen bei Bedarf mit 2b-2.
-     - **2b-2:** Bewegung in mehreren Abschnitten (Fall, Bremsen, gleichmäßiges Sinken; Endwerte eines Abschnitts sind Startwerte des
-       nächsten), Fahrt in Abschnitten mit zwei Grenzen; $a$-$t$-, $v$-$t$-, $x$-$t$-Diagramm der Abschnitte.
+     - **2b-2 (fertig, 20.11.2026):** Baustein „Bewegung in Abschnitten“ (Id `abschnitte`) mit zwei Rechenarten, alles auch frei. „abschnitte“: Grundlagen zwei Abschnitte in SI (anfahren und gleichförmig weiter, gleichförmig und bremsen, anfahren und sofort bremsen, zweimal verschieden stark beschleunigen; Endwert, Strecke je Abschnitt, Gesamtstrecke, Bremszeit, Bremsweg oder Endgeschwindigkeit) aus 12 Situationen (S-Bahn, Straßenbahn, U-Bahn, Auto, Radfahrerin, Sprinterin, Lagerroboter, Regionalzug, Motorrad, Inlineskaterin, Linienbus, Aufzug senkrecht); Vertiefung drei Abschnitte mit $\mathrm{km/h}$, zuerst die Skizze „Welches $v$-$t$-Diagramm passt?“ (vier kleine Diagramme als Antworten: richtig, Form des Orts, Form von $a$, beim Bremsen steigend), dann Anfahren und Bremsen über $a$ oder die Dauer, Gesamtstrecke, Gesamtzeit aus dem Abstand oder mittlere Geschwindigkeit; Klausurniveau senkrecht mit Achse $z$ nach oben: Fallschirmsprung (fünf Situationen; freier Fall, Bremsen über eine Dauer oder Strecke, gleichmäßiges Sinken; gefragt Gesamtzeit, Beschleunigung beim Bremsen mit Vorzeichen oder Absprunghöhe aus der Gesamtzeit) und Rakete (vier Situationen; Antrieb, dann nur Schwerkraft; Gipfel, Steigzeit, Aufprallgeschwindigkeit, Flugzeit), jeweils zuerst „Welches $a$-$t$-Diagramm passt?“, dazu die Höchstgeschwindigkeit aus Abstand und Fahrzeit (Ansatz, quadratische Gleichung, die zweite Lösung passt nicht in die Fahrzeit). „fahrt-grenzen“: Fahrt in gleichförmigen Abschnitten mit Tempovorgabe und Höchstwert des Fahrzeugs (13 Abschnittsarten auf Straße, Schiene und Wasser, 11 Fahrzeuge), je Abschnitt die kleinere Grenze; Grundlagen zwei, Vertiefung drei oder vier Abschnitte (einer in Metern), gefragt Gesamtzeit oder mittlere Geschwindigkeit; Klausurniveau zwei Fahrzeuge auf derselben Strecke, das schnellere startet später: Vorsprung bei der Ankunft oder höchstens spätere Abfahrt. Bild „Bewegung abspielen“ mit den Grenzen der Abschnitte (gestrichelt, Nummern, laufender Abschnitt in der Anzeige) und dem neuen $a$-$t$-Diagramm (Stufen); Fahrt mit zwei Grenzen als Streckenzug und Treppe, auf Klausurniveau mit zwei Fahrzeugen. 12 Wissensfragen, 25 Rechenfehler (dazu 12 aus 2a-1 bis 2a-3 und „Einheiten und Messwerte“), 12 Denkfehler, vier Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) bleiben weg: Sie kämen nur mit Fall und Wurf
+       zusammen, und das deckt 2a-3 schon ab.
      - **2b-3:** Bewegungsfunktionen: Ortsfunktion als Polynom ableiten (mittlere und momentane Geschwindigkeit, Beschleunigung),
        Geschwindigkeit integrieren mit Startort, Messpunkte zu einer Bewegungsgleichung.
 3. **Kräfte**
@@ -751,6 +751,45 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Körpers zählt; Treffpunkt immer in der Mitte; Schnittpunkt im $x$-$t$-Diagramm als gleiche Geschwindigkeit; späterer Start ohne Zeitversatz;
   für jeden Körper eine eigene Uhr; beim Einholen gleich schnell; Abstand schrumpft sofort nach dem Anfahren; Ortsfunktion des Anfahrenden auch
   vor seinem Start.
+
+  Seit Schritt 2b-2 (Katalogbeispiele in `phys/abschnitte.test.ts`; dort werden die Angaben aus dem Aufgabentext gelesen und das
+  Ergebnis mit eigenen Formeln nachgerechnet, bei der Fahrt mit zwei Grenzen Längen und Höchstwerte in ihrer Reihenfolge):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-abs-ort-statt-v` | Strecke statt Geschwindigkeit ausgerechnet | $1{,}5\,\mathrm{m/s^2}$ zwölf Sekunden: $108$ statt $18\,\mathrm{m/s}$ |
+  | `phys-abs-a-weiter` | Beschleunigung des vorigen Abschnitts weitergerechnet | dann $20\,\mathrm{s}$ gleichförmig: $660$ statt $360\,\mathrm{m}$ |
+  | `phys-abs-zeit-ab-start` | Zeit ab Start statt Dauer des Abschnitts | $18\,\mathrm{m/s} \cdot 32\,\mathrm{s} = 576$ statt $360\,\mathrm{m}$ |
+  | `phys-abs-abschnitt-vergessen` | Einen Abschnitt nicht mitgezählt | $s = s_2$ statt $s_1 + s_2$ |
+  | `phys-abs-ganz-gleichfoermig` | Mit der Höchstgeschwindigkeit über die ganze Zeit | $20\,\mathrm{m/s}$, $100\,\mathrm{s}$: $2000$ statt $1600\,\mathrm{m}$ |
+  | `phys-abs-ganz-beschleunigt` | Mit der ersten Beschleunigung über die ganze Zeit | $s = \frac{1}{2}\,a_1\,(t_1 + t_2)^2$ |
+  | `phys-abs-startwert` | Startwert des Abschnitts nicht übernommen | $v_2 = a_2\,t_2 = 8$ statt $26\,\mathrm{m/s}$ |
+  | `phys-abs-reststrecke` | Ganze Strecke statt Strecke des Abschnitts | $\frac{1600\,\mathrm{m}}{20\,\mathrm{m/s}} = 80$ statt $60\,\mathrm{s}$ |
+  | `phys-abs-strecke-statt-ort` | Zurückgelegte Strecke statt Höhe | $z_2 = s_1 + s_2$ statt $H - s_1 - s_2$ |
+  | `phys-abs-diagramm-ort` | Form des $x$-$t$-Diagramms an der $v$-Achse | Skizze „steigt immer weiter“ |
+  | `phys-abs-diagramm-a` | Form des $a$-$t$-Diagramms an der $v$-Achse | Skizze mit Stufen |
+  | `phys-abs-diagramm-v` | Form des $v$-$t$-Diagramms an der $a$-Achse | Rakete: schräge Geraden statt Stufen |
+  | `phys-abs-diagramm-bremsen` | Beim Bremsen steigende $v$-$t$-Gerade | Skizze „steigt weiter“ |
+  | `phys-abs-bremsen-negativ` | Bremsen immer mit $a < 0$, auch beim Fallen | Schirm: $-12{,}6$ statt $+12{,}6\,\mathrm{m/s^2}$ |
+  | `phys-abs-sinken-g` | Beim gleichmäßigen Sinken mit $a = -g$ | Skizze mit $-g$ im dritten Abschnitt |
+  | `phys-abs-brennschluss-a-null` | Nach Brennschluss $a = 0$ | Skizze mit $0$ nach Brennschluss |
+  | `phys-abs-gipfel-brennschluss` | Höchsten Punkt schon beim Brennschluss | $40\,\mathrm{m/s^2}$, $1{,}5\,\mathrm{s}$: $45$ statt $228\,\mathrm{m}$ |
+  | `phys-abs-symmetrie` | Rückweg wie der Aufstieg nach Brennschluss | dasselbe: Aufprall $-60$ statt $-67{,}0\,\mathrm{m/s}$, Fall $6{,}1$ statt $6{,}8\,\mathrm{s}$ |
+  | `phys-abs-endwert-null` | Bis zum Stillstand gerechnet | Schirm: $12{,}8$ statt $12{,}6\,\mathrm{m/s^2}$ |
+  | `phys-abs-zu-schnell` | Lösung genommen, die nicht in die Fahrzeit passt | $d = 1200\,\mathrm{m}$, $T = 80\,\mathrm{s}$: $60$ statt $20\,\mathrm{m/s}$ |
+  | `phys-abs-groessere-grenze` | Die größere der beiden Grenzen | Traktor $40\,\mathrm{km/h}$: $3{,}6$ statt $4{,}65\,\mathrm{min}$ |
+  | `phys-abs-nur-limit` | Nur die Vorgabe der Strecke | dasselbe: $4{,}2\,\mathrm{min}$ |
+  | `phys-abs-nur-hoechstwert` | Nur den Höchstwert des Fahrzeugs | dasselbe: $4{,}05\,\mathrm{min}$ |
+  | `phys-abs-startversatz` | Späteren Start nicht mitgezählt | $30$ und $36\,\mathrm{min}$, $4\,\mathrm{min}$ später: $6$ statt $2\,\mathrm{min}$ |
+  | `phys-abs-startversatz-vorzeichen` | Späteren Start zum Vorsprung dazugezählt | dasselbe: $10\,\mathrm{min}$ |
+
+  Dazu aus 2a-1 bis 2a-3 `phys-bew-mal-statt-geteilt`, `-kehrwert`, `-halb-vergessen`, `-quadrat-vergessen`, `-formel-gleichfoermig` (mit
+  End- statt mittlerer Geschwindigkeit), `-nicht-umgerechnet`, `-kmh-mal`, `-einheit-ergebnis`, `-mittel-der-geschwindigkeiten`, `-vorzeichen`,
+  `-differenz-quadrat`, `-wurzel-vergessen`, `-umstellen-vorzeichen`, `phys-fall-plus-g`, `phys-quad-nenner`, `-minus-b` und aus „Einheiten
+  und Messwerte“ `phys-zeit-dezimal`. Denkfehler der Wissensfragen seit 2b-2: jeder Abschnitt beginnt wieder im Stand; Geschwindigkeit
+  springt an der Grenze; Beschleunigung kann nicht springen; $a$-$t$- wie $v$-$t$-Diagramm; Bremsen heißt immer $a < 0$; beim
+  gleichmäßigen Sinken noch $-g$; nach Brennschluss steigt die Rakete nicht weiter; ohne Antrieb gleichförmig weiter; Aufprall so schnell
+  wie beim Brennschluss; von zwei Höchstgeschwindigkeiten gilt die größere; Angaben passen immer zusammen; Strecke an der Höhe des
+  $v$-$t$-Diagramms abgelesen.
 
   Dazu aus „Einheiten und Messwerte“ `phys-zeit-dezimal` ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$, Pausen, Uhrzeiten) und
   `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$). Denkfehler der Wissensfragen seit 2a-1: gleichförmig mit gleichmäßig

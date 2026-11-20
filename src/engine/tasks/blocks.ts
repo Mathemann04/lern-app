@@ -353,12 +353,13 @@ export const BEWEGUNG_BLOCKS: readonly Block[] = [
   { id: 'beschleunigt', title: 'Beschleunigen und Bremsen', note: 'die vier Grundformeln, Bremsweg und Anhalteweg, doppelte Geschwindigkeit', group: 'phys-bewegung' },
   { id: 'fall', title: 'Freier Fall und senkrechter Wurf', note: 'Fallzeit und Aufprall, Gipfel, Steig- und Flugzeit, Wurf von einer Höhe', group: 'phys-bewegung' },
   { id: 'einholen', title: 'Einholen und Treffen', note: 'zwei Körper, Ortsfunktionen gleichsetzen, späterer Start, Anfahren aus dem Stand, Fahrplan', group: 'phys-bewegung' },
+  { id: 'abschnitte', title: 'Bewegung in Abschnitten', note: 'anfahren, gleichförmig, bremsen; Fallschirm und Rakete; Fahrt mit zwei Grenzen; Diagramme der Abschnitte', group: 'phys-bewegung' },
 ]
 
 export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
-  2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
-  3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
+  1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
+  2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
+  3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
   4: [],
   5: [],
 }

@@ -3,7 +3,8 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 // Wissensfragen der Tätigkeit „Bewegungen“ (M10 Schritt 2a), seit Schritt 2a-1 Baustein „Gleichförmige Bewegung“ (Id
 // „gleichfoermig“: gleichbleibende Geschwindigkeit, Vorzeichen auf der Achse, Ortsfunktion, mittlere Geschwindigkeit und
 // mittleres Tempo), seit 2a-2 „Beschleunigen und Bremsen“ (Id „beschleunigt“, Nummern ab 21), seit 2a-3 „Freier Fall und senkrechter
-// Wurf“ (Id „fall“, Nummern ab 41), seit 2b-1 „Einholen und Treffen“ (Id „einholen“, Nummern ab 61). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
+// Wurf“ (Id „fall“, Nummern ab 41), seit 2b-1 „Einholen und Treffen“ (Id „einholen“, Nummern ab 61), seit 2b-2 „Bewegung in
+// Abschnitten“ (Id „abschnitte“, Nummern ab 81). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
 // gleichförmige Bewegung ab 1. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -1775,6 +1776,467 @@ const ANFAHREN_AUSSAGEN = multiAt(3)({
   cards: [CARD_E.anfahren],
 })
 
+// ---------------------------------------------------------------- Bewegung in Abschnitten (Schritt 2b-2), Nummern ab 81
+
+const ABS = 'abschnitte'
+const CARD_A = { abschnitte: 'phys-abschnitte', diagramme: 'phys-abschnitte-diagramme', senkrecht: 'phys-abschnitte-senkrecht', grenzen: 'phys-fahrt-grenzen' } as const
+
+const ABS_STARTWERT = single({
+  id: 'ph-b-abs-startwert',
+  no: 181,
+  level: 1,
+  fact: 'section-start-value',
+  part: ABS,
+  title: 'Startwert des nächsten Abschnitts',
+  prompt: T`Ein Bus fährt aus dem Stand an und ist nach $10\,\mathrm{s}$ genau $12\,\mathrm{m/s}$ schnell. Danach fährt er mit gleichbleibender Geschwindigkeit weiter. Mit welcher Geschwindigkeit beginnt der zweite Abschnitt?`,
+  correct: { id: 'r', text: T`mit $12\,\mathrm{m/s}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`mit $0\,\mathrm{m/s}$, weil ein neuer Abschnitt beginnt`,
+      misconception: 'phys-mis-startwert-null',
+      why: { detailed: 'Der Bus hält an der Grenze nicht an. Wie schnell ist er im letzten Augenblick des Anfahrens?', short: 'Der Bus hält an der Grenze nicht an.' },
+    },
+    {
+      id: 'f2',
+      text: T`mit $6\,\mathrm{m/s}$, der mittleren Geschwindigkeit beim Anfahren`,
+      misconception: 'phys-mis-v-springt',
+      why: { detailed: 'Die mittlere Geschwindigkeit beschreibt das ganze Anfahren, nicht sein Ende. Am Ende des Anfahrens ist der Bus schneller als im Mittel.', short: 'Gefragt ist das Ende, nicht der Mittelwert.' },
+    },
+    {
+      id: 'f3',
+      text: 'Das lässt sich ohne die Dauer des zweiten Abschnitts nicht sagen.',
+      misconception: 'phys-mis-startwert-null',
+      why: { detailed: 'Der Startwert hängt nur davon ab, wie der erste Abschnitt endet. Was danach geschieht, ändert ihn nicht.', short: 'Der Startwert hängt nur vom Ende des ersten Abschnitts ab.' },
+    },
+    {
+      id: 'f4',
+      text: T`mit $1{,}2\,\mathrm{m/s}$, so stark wurde er beschleunigt`,
+      misconception: 'phys-mis-at-wie-vt',
+      why: { detailed: T`$1{,}2\,\mathrm{m/s^2}$ wäre eine Beschleunigung: So viel kommt in jeder Sekunde dazu. Gefragt ist die Geschwindigkeit selbst.`, short: 'Gefragt ist die Geschwindigkeit, nicht ihre Änderung.' },
+    },
+  ],
+  hint: 'Wie schnell ist der Bus im Augenblick, in dem er aufhört zu beschleunigen?',
+  explanation: {
+    detailed: T`Der Endwert des ersten Abschnitts ist der Startwert des zweiten: Der Bus ist am Ende des Anfahrens $12\,\mathrm{m/s}$ schnell und fährt mit genau dieser Geschwindigkeit weiter. Ohne Stoß springt die Geschwindigkeit nicht.`,
+    short: 'Endwert des einen = Startwert des nächsten.',
+  },
+  cards: [CARD_A.abschnitte],
+})
+
+const ABS_GLEICH_VT = single({
+  id: 'ph-b-abs-gleich-vt',
+  no: 182,
+  level: 1,
+  fact: 'section-uniform-vt',
+  part: ABS,
+  title: T`Gleichförmig im $v$-$t$-Diagramm`,
+  prompt: T`Wie sieht ein Abschnitt, in dem ein Auto mit gleichbleibender Geschwindigkeit fährt, im $v$-$t$-Diagramm aus?`,
+  correct: { id: 'r', text: 'als waagerechte Strecke über der Zeitachse' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'als steigende Gerade',
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: { detailed: 'Eine steigende Gerade hieße: Das Auto wird in jeder Sekunde um gleich viel schneller. Was sagt „gleichbleibend“?', short: 'Eine steigende Gerade hieße: immer schneller.' },
+    },
+    {
+      id: 'f2',
+      text: 'als Strecke auf der Zeitachse',
+      misconception: 'phys-mis-at-wie-vt',
+      why: { detailed: T`Auf der Zeitachse liegt im $v$-$t$-Diagramm nur, wer steht. Das Auto fährt aber. Was auf der Zeitachse liegen kann, ist seine Beschleunigung, im $a$-$t$-Diagramm.`, short: 'Das Auto steht nicht.' },
+    },
+    {
+      id: 'f3',
+      text: 'als Parabel',
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: { detailed: T`Eine Parabel gehört zum Ort eines Körpers, der gleichmäßig beschleunigt. Hier ändert sich die Geschwindigkeit gar nicht.`, short: 'Hier ändert sich die Geschwindigkeit nicht.' },
+    },
+    {
+      id: 'f4',
+      text: 'als senkrechter Strich',
+      misconception: 'phys-mis-v-springt',
+      why: { detailed: 'Ein senkrechter Strich hieße: in einem einzigen Augenblick viele Geschwindigkeiten. Der Abschnitt dauert aber eine Weile.', short: 'Der Abschnitt dauert eine Weile.' },
+    },
+  ],
+  hint: 'Was ändert sich an der Geschwindigkeit, während die Zeit vergeht?',
+  explanation: {
+    detailed: T`Bleibt die Geschwindigkeit gleich, hat die Kurve im $v$-$t$-Diagramm in diesem Abschnitt überall dieselbe Höhe: eine waagerechte Strecke über der Zeitachse. Im $x$-$t$-Diagramm ist derselbe Abschnitt eine schräge Gerade, im $a$-$t$-Diagramm liegt er auf der Achse.`,
+    short: 'Waagerecht, auf der Höhe der Geschwindigkeit.',
+  },
+  cards: [CARD_A.diagramme],
+})
+
+const ABS_GRENZE = single({
+  id: 'ph-b-abs-grenze',
+  no: 183,
+  level: 1,
+  fact: 'two-limits-smaller',
+  part: ABS,
+  title: 'Zwei Grenzen',
+  prompt: T`Ein Traktor schafft höchstens $40\,\mathrm{km/h}$. Auf der Landstraße sind $100\,\mathrm{km/h}$ erlaubt. Wie schnell fährt er dort höchstens?`,
+  correct: { id: 'r', text: T`$40\,\mathrm{km/h}$` },
+  wrong: [
+    { id: 'f1', text: T`$100\,\mathrm{km/h}$`, misconception: 'phys-mis-groessere-grenze' },
+    {
+      id: 'f2',
+      text: T`$70\,\mathrm{km/h}$, das Mittel aus beiden`,
+      misconception: 'phys-mis-groessere-grenze',
+      why: { detailed: 'Ein Mittelwert ist keine Grenze. Prüfe: Darf er so schnell fahren, und kann er es?', short: 'Darf er so schnell, und kann er es?' },
+    },
+    {
+      id: 'f3',
+      text: T`$60\,\mathrm{km/h}$, der Unterschied`,
+      misconception: 'phys-mis-groessere-grenze',
+      why: { detailed: 'Der Unterschied der beiden Werte ist keine Geschwindigkeit, die irgendwo gilt. Prüfe jede Grenze für sich.', short: 'Prüfe jede Grenze für sich.' },
+    },
+    {
+      id: 'f4',
+      text: T`$140\,\mathrm{km/h}$, beide zusammen`,
+      misconception: 'phys-mis-groessere-grenze',
+      why: { detailed: 'Zwei Grenzen addieren sich nicht. Jede für sich sagt, wie schnell es höchstens geht.', short: 'Grenzen addieren sich nicht.' },
+    },
+  ],
+  hint: 'Er darf nicht schneller als erlaubt, und er kann nicht schneller, als der Motor schafft.',
+  explanation: {
+    detailed: T`Beide Grenzen gelten zugleich: erlaubt sind $100\,\mathrm{km/h}$, der Traktor schafft aber nur $40\,\mathrm{km/h}$. Es gilt die kleinere Grenze.`,
+    short: 'Die kleinere Grenze gilt.',
+  },
+  cards: [CARD_A.grenzen],
+})
+
+const ABS_FLAECHE = single({
+  id: 'ph-b-abs-flaeche',
+  no: 184,
+  level: 1,
+  fact: 'steps-area',
+  part: ABS,
+  title: 'Strecke aus der Treppe',
+  prompt: T`Eine Radfahrerin fährt $20\,\mathrm{s}$ lang mit $5\,\mathrm{m/s}$ und dann $10\,\mathrm{s}$ lang mit $8\,\mathrm{m/s}$. Welche Strecke legt sie zurück?`,
+  correct: { id: 'r', text: T`$180\,\mathrm{m}$` },
+  wrong: [
+    { id: 'f1', text: T`$195\,\mathrm{m}$`, misconception: 'phys-mis-mittel-arithmetisch' },
+    {
+      id: 'f2',
+      text: T`$240\,\mathrm{m}$`,
+      misconception: 'phys-mis-flaeche-hoehe',
+      why: { detailed: T`Mit $8\,\mathrm{m/s}$ fährt sie nur im zweiten Abschnitt. Jeder Abschnitt hat seine eigene Höhe in der Treppe.`, short: 'Jeder Abschnitt hat seine eigene Höhe.' },
+    },
+    {
+      id: 'f3',
+      text: T`$13\,\mathrm{m}$`,
+      misconception: 'phys-mis-flaeche-hoehe',
+      why: { detailed: 'Geschwindigkeiten zusammenzählen gibt keine Strecke; die Zeit fehlt. Wie weit kommt sie in jedem Abschnitt?', short: 'Die Zeit fehlt.' },
+    },
+    {
+      id: 'f4',
+      text: T`$150\,\mathrm{m}$`,
+      misconception: 'phys-mis-flaeche-hoehe',
+      why: { detailed: T`Mit $5\,\mathrm{m/s}$ fährt sie nur im ersten Abschnitt. Im zweiten ist die Stufe höher.`, short: 'Im zweiten Abschnitt ist die Stufe höher.' },
+    },
+  ],
+  hint: T`Im $v$-$t$-Diagramm ist das eine Treppe aus zwei Stufen. Die Strecke ist die Fläche darunter.`,
+  explanation: {
+    detailed: T`Erster Abschnitt: $5\,\mathrm{m/s} \cdot 20\,\mathrm{s} = 100\,\mathrm{m}$, zweiter: $8\,\mathrm{m/s} \cdot 10\,\mathrm{s} = 80\,\mathrm{m}$, zusammen $180\,\mathrm{m}$. Das sind die Flächen der beiden Stufen.`,
+    short: T`$100\,\mathrm{m} + 80\,\mathrm{m} = 180\,\mathrm{m}$`,
+  },
+  cards: [CARD_A.grenzen],
+})
+
+const ABS_AT_FORM = single({
+  id: 'ph-b-abs-at-form',
+  no: 281,
+  level: 2,
+  fact: 'section-at-steps',
+  part: ABS,
+  title: T`Das $a$-$t$-Diagramm einer Fahrt`,
+  prompt: T`Eine S-Bahn fährt gleichmäßig an, fährt gleichförmig und bremst gleichmäßig bis zum Stillstand. Wie sieht ihr $a$-$t$-Diagramm aus?`,
+  correct: { id: 'r', text: 'drei Stufen: über, auf und unter der Achse' },
+  wrong: [
+    { id: 'f1', text: 'steigende Gerade, waagerechte Strecke, fallende Gerade', misconception: 'phys-mis-at-wie-vt' },
+    {
+      id: 'f2',
+      text: T`ohne Sprünge: $a$ steigt allmählich an und fällt allmählich wieder`,
+      misconception: 'phys-mis-a-stetig',
+      why: { detailed: T`„Gleichmäßig“ heißt: In jedem Abschnitt ist $a$ konstant. Zwischen den Abschnitten ändert es sich schlagartig.`, short: T`In jedem Abschnitt ist $a$ konstant.` },
+    },
+    {
+      id: 'f3',
+      text: 'drei Stufen, alle über der Achse',
+      misconception: 'phys-mis-a-in-bewegungsrichtung',
+      why: { detailed: T`Beim Bremsen ändert sich die Geschwindigkeit gegen die Fahrtrichtung. Fährt die S-Bahn in Achsrichtung, welches Vorzeichen hat $a$ dann?`, short: 'Wohin ändert sich die Geschwindigkeit beim Bremsen?' },
+    },
+    {
+      id: 'f4',
+      text: 'eine Stufe über der Achse, die nach dem Anfahren bis zum Bremsen auf ihrer Höhe bleibt',
+      misconception: 'phys-mis-gleichfoermig-beschleunigt',
+      why: { detailed: 'Im mittleren Abschnitt bleibt die Geschwindigkeit gleich. Wird die S-Bahn dort noch beschleunigt?', short: 'Im mittleren Abschnitt bleibt die Geschwindigkeit gleich.' },
+    },
+  ],
+  hint: T`Überlege für jeden Abschnitt: Ändert sich $v$, und wenn ja, gleichmäßig und in welche Richtung?`,
+  explanation: {
+    detailed: T`Beim gleichmäßigen Anfahren ist $a$ konstant und positiv, beim gleichförmigen Fahren $0$, beim gleichmäßigen Bremsen konstant und negativ. Das gibt drei waagerechte Stufen, an den Grenzen springt $a$. Das $v$-$t$-Diagramm ist dagegen ein Trapez ohne Sprünge.`,
+    short: T`Drei Stufen: positiv, $0$, negativ.`,
+  },
+  cards: [CARD_A.diagramme],
+})
+
+const ABS_WIDERSPRUCH = single({
+  id: 'ph-b-abs-widerspruch',
+  no: 282,
+  level: 2,
+  fact: 'contradicting-data',
+  part: ABS,
+  title: 'Passen die Angaben?',
+  prompt: T`In einer Aufgabe steht: Ein Auto beschleunigt aus dem Stand $10\,\mathrm{s}$ lang gleichmäßig mit $2\,\mathrm{m/s^2}$ auf $25\,\mathrm{m/s}$. Was fällt auf?`,
+  correct: { id: 'r', text: 'Die Angaben widersprechen sich; man sollte nachfragen.' },
+  wrong: [
+    { id: 'f1', text: T`Nichts; das Auto ist am Ende $25\,\mathrm{m/s}$ schnell.`, misconception: 'phys-mis-angaben-passen' },
+    {
+      id: 'f2',
+      text: T`Das Auto muss vorher schon $5\,\mathrm{m/s}$ schnell gewesen sein.`,
+      misconception: 'phys-mis-angaben-passen',
+      why: { detailed: T`„Aus dem Stand“ legt den Startwert fest. Prüfe, ob die übrigen Angaben dazu passen.`, short: '„Aus dem Stand“ legt den Startwert fest.' },
+    },
+    {
+      id: 'f3',
+      text: T`Nichts; die Beschleunigung ist eben $2{,}5\,\mathrm{m/s^2}$.`,
+      misconception: 'phys-mis-angaben-passen',
+      why: { detailed: 'Die Beschleunigung steht ausdrücklich im Text. Wer sie stillschweigend ändert, übersieht, dass zwei Angaben nicht zusammenpassen.', short: 'Zwei Angaben passen nicht zusammen.' },
+    },
+    {
+      id: 'f4',
+      text: T`Das Auto braucht für $25\,\mathrm{m/s}$ eben $12{,}5\,\mathrm{s}$; man rechnet einfach mit $12{,}5\,\mathrm{s}$ statt $10\,\mathrm{s}$ weiter.`,
+      misconception: 'phys-mis-angaben-passen',
+      why: { detailed: 'Welche der Angaben falsch ist, lässt sich aus der Aufgabe nicht entscheiden. Wer stillschweigend eine ändert, rechnet womöglich mit der falschen.', short: 'Welche Angabe falsch ist, lässt sich nicht entscheiden.' },
+    },
+  ],
+  hint: T`Rechne mit drei der vier Angaben die vierte aus und vergleiche.`,
+  explanation: {
+    detailed: T`Aus dem Stand gilt $v = a\,t = 2\,\mathrm{m/s^2} \cdot 10\,\mathrm{s} = 20\,\mathrm{m/s}$, nicht $25\,\mathrm{m/s}$. Die Aufgabe enthält eine Angabe zu viel, und die widerspricht den anderen; man sollte nachfragen, statt mit einer davon zu rechnen.`,
+    short: 'Eine Angabe zu viel, und sie widerspricht.',
+  },
+  cards: [CARD_A.diagramme],
+})
+
+const ABS_TRAPEZ = single({
+  id: 'ph-b-abs-trapez',
+  no: 283,
+  level: 2,
+  fact: 'trapezoid-distance',
+  part: ABS,
+  title: 'Fläche unter dem Trapez',
+  prompt: T`Eine U-Bahn beschleunigt in $20\,\mathrm{s}$ gleichmäßig auf $20\,\mathrm{m/s}$, fährt $60\,\mathrm{s}$ gleichförmig und bremst in $20\,\mathrm{s}$ gleichmäßig bis zum Stillstand. Welche Strecke legt sie zurück?`,
+  correct: { id: 'r', text: T`$1600\,\mathrm{m}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`$2000\,\mathrm{m}$`,
+      misconception: 'phys-mis-flaeche-hoehe',
+      why: { detailed: T`So weit käme sie, wenn sie die ganzen $100\,\mathrm{s}$ mit $20\,\mathrm{m/s}$ führe. Beim Anfahren und Bremsen ist sie aber langsamer.`, short: 'Beim Anfahren und Bremsen ist sie langsamer.' },
+    },
+    {
+      id: 'f2',
+      text: T`$1200\,\mathrm{m}$`,
+      misconception: 'phys-mis-startwert-null',
+      why: { detailed: 'Auch beim Anfahren und beim Bremsen kommt die U-Bahn voran. Diese Abschnitte zählen mit.', short: 'Anfahren und Bremsen zählen mit.' },
+    },
+    { id: 'f3', text: T`$1000\,\mathrm{m}$`, misconception: 'phys-mis-mittel-arithmetisch' },
+    {
+      id: 'f4',
+      text: T`$1400\,\mathrm{m}$`,
+      misconception: 'phys-mis-flaeche-hoehe',
+      why: { detailed: 'Zur Fläche unter dem Trapez gehören beide Dreiecke, das vom Anfahren und das vom Bremsen.', short: 'Beide Dreiecke gehören dazu.' },
+    },
+  ],
+  hint: T`Zeichne das $v$-$t$-Diagramm: ein Trapez. Die Strecke ist seine Fläche.`,
+  explanation: {
+    detailed: T`Anfahren: $\frac{20\,\mathrm{m/s}}{2} \cdot 20\,\mathrm{s} = 200\,\mathrm{m}$, gleichförmig: $20\,\mathrm{m/s} \cdot 60\,\mathrm{s} = 1200\,\mathrm{m}$, Bremsen wieder $200\,\mathrm{m}$. Zusammen $1600\,\mathrm{m}$, die Fläche des Trapezes.`,
+    short: T`$200\,\mathrm{m} + 1200\,\mathrm{m} + 200\,\mathrm{m} = 1600\,\mathrm{m}$`,
+  },
+  cards: [CARD_A.diagramme],
+})
+
+const ABS_GRENZE_AUSSAGEN = multiAt(2)({
+  id: 'ph-b-abs-grenze-aussagen',
+  no: 284,
+  fact: 'section-boundary-facts',
+  part: ABS,
+  title: 'An der Grenze zweier Abschnitte',
+  prompt: 'Ein Fahrzeug fährt erst gleichmäßig an und dann gleichförmig weiter (ohne Stoß). Was gilt an der Grenze der beiden Abschnitte?',
+  correct: ['Der Ort am Ende des ersten Abschnitts ist der Ort am Anfang des zweiten.', 'Die Geschwindigkeit am Ende des ersten Abschnitts ist die am Anfang des zweiten.'],
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Die Beschleunigung ist auf beiden Seiten der Grenze gleich.',
+      misconception: 'phys-mis-a-stetig',
+      why: { detailed: 'Erst wird das Fahrzeug schneller, dann nicht mehr. Kann die Beschleunigung dann auf beiden Seiten gleich sein?', short: 'Erst schneller werden, dann nicht mehr.' },
+    },
+    {
+      id: 'f2',
+      text: T`Der zweite Abschnitt beginnt wieder bei $v = 0$.`,
+      misconception: 'phys-mis-startwert-null',
+      why: { detailed: 'Das Fahrzeug hält an der Grenze nicht an. Mit welcher Geschwindigkeit fährt es weiter?', short: 'Das Fahrzeug hält nicht an.' },
+    },
+    {
+      id: 'f3',
+      text: 'An der Grenze springt die Geschwindigkeit auf einen neuen Wert.',
+      misconception: 'phys-mis-v-springt',
+      why: { detailed: 'Für einen Sprung der Geschwindigkeit bräuchte es einen Stoß. Hier wird nur der Antrieb anders eingestellt.', short: 'Ohne Stoß kein Sprung.' },
+    },
+  ],
+  hint: 'Was kann sich in einem Augenblick schlagartig ändern, was nicht?',
+  explanation: {
+    detailed: 'Ort und Geschwindigkeit ändern sich ohne Stoß nie sprunghaft: Die Endwerte des ersten Abschnitts sind die Startwerte des zweiten. Die Beschleunigung dagegen springt hier, von einem festen Wert auf $0$.',
+    short: 'Ort und Geschwindigkeit gehen weiter, die Beschleunigung springt.',
+  },
+  cards: [CARD_A.abschnitte],
+})
+
+const ABS_BREMSEN_FALL = single({
+  id: 'ph-b-abs-bremsen-fall',
+  no: 381,
+  level: 3,
+  fact: 'braking-fall-sign',
+  part: ABS,
+  title: 'Bremsen beim Fallen',
+  prompt: T`Ein Fallschirmspringer fällt nach unten und wird nach dem Öffnen des Schirms langsamer. Die Achse $z$ zeigt nach oben. Welches Vorzeichen hat seine Beschleunigung beim Bremsen?`,
+  correct: { id: 'r', text: 'positiv' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'negativ, weil er bremst',
+      misconception: 'phys-mis-bremsen-immer-negativ',
+      why: { detailed: T`„Bremsen“ sagt nur, dass der Betrag von $v$ kleiner wird. Hier ist $v$ negativ: Wird ein negativer Wert näher an $0$ gebracht, wird er dann größer oder kleiner?`, short: T`Was passiert mit einem negativen $v$, das näher an $0$ rückt?` },
+    },
+    {
+      id: 'f2',
+      text: 'negativ, weil er sich nach unten bewegt',
+      misconception: 'phys-mis-a-in-bewegungsrichtung',
+      why: { detailed: T`Die Beschleunigung zeigt, wohin sich die Geschwindigkeit ändert, nicht, wohin sich der Körper bewegt. Er fällt weiter, wird aber langsamer.`, short: 'Entscheidend ist die Änderung, nicht die Bewegung.' },
+    },
+    {
+      id: 'f3',
+      text: T`$-g$, wie im freien Fall`,
+      misconception: 'phys-mis-sinken-beschleunigt',
+      why: { detailed: T`Mit $-g$ würde er immer schneller fallen. Am Schirm bremst der Luftwiderstand stärker, als die Schwerkraft beschleunigt.`, short: T`Mit $-g$ würde er schneller.` },
+    },
+    {
+      id: 'f4',
+      text: T`$a = 0$, weil er weiter nach unten fällt`,
+      misconception: 'phys-mis-sinken-beschleunigt',
+      why: { detailed: T`Er wird langsamer; seine Geschwindigkeit ändert sich also. Kann $a$ dann $0$ sein?`, short: 'Seine Geschwindigkeit ändert sich.' },
+    },
+  ],
+  hint: T`Die Geschwindigkeit ist negativ und ihr Betrag wird kleiner. In welche Richtung ändert sie sich also?`,
+  explanation: {
+    detailed: T`Seine Geschwindigkeit ist negativ (nach unten), ihr Betrag wird kleiner, zum Beispiel von $-40\,\mathrm{m/s}$ auf $-5\,\mathrm{m/s}$. Der Wert wächst also: Die Änderung zeigt nach oben, $a$ ist positiv.`,
+    short: T`$v$ wächst von $-40$ auf $-5$: $a > 0$.`,
+  },
+  cards: [CARD_A.senkrecht],
+})
+
+const ABS_SINKEN = single({
+  id: 'ph-b-abs-sinken',
+  no: 382,
+  level: 3,
+  fact: 'steady-sinking',
+  part: ABS,
+  title: 'Gleichmäßig sinken',
+  prompt: T`Am offenen Schirm sinkt eine Springerin gleichmäßig mit $5\,\mathrm{m/s}$. Wie groß ist ihre Beschleunigung?`,
+  correct: { id: 'r', text: T`$a = 0$` },
+  wrong: [
+    { id: 'f1', text: T`$a = -g$`, misconception: 'phys-mis-sinken-beschleunigt' },
+    {
+      id: 'f2',
+      text: T`$a = -5\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-at-wie-vt',
+      why: { detailed: T`$5\,\mathrm{m/s}$ ist eine Geschwindigkeit. Die Beschleunigung sagt, wie schnell sich diese Geschwindigkeit ändert.`, short: 'Das ist eine Geschwindigkeit, keine Beschleunigung.' },
+    },
+    {
+      id: 'f3',
+      text: T`$a = +g$, weil der Schirm nach oben zieht`,
+      misconception: 'phys-mis-sinken-beschleunigt',
+      why: { detailed: T`Mit $a = +g$ würde sie immer langsamer und stiege schließlich wieder. Sie sinkt aber gleichmäßig.`, short: 'Sie sinkt gleichmäßig.' },
+    },
+    {
+      id: 'f4',
+      text: T`$a = -\frac{g}{2}$, weil der Schirm die Hälfte abfängt`,
+      misconception: 'phys-mis-sinken-beschleunigt',
+      why: { detailed: 'Mit einer Beschleunigung würde sie schneller oder langsamer. Sie sinkt aber gleichmäßig.', short: 'Sie sinkt gleichmäßig.' },
+    },
+  ],
+  hint: '„Gleichmäßig sinken“: Was tut die Geschwindigkeit?',
+  explanation: {
+    detailed: T`Gleichmäßig sinken heißt: Die Geschwindigkeit bleibt bei $5\,\mathrm{m/s}$ nach unten. Ändert sie sich nicht, ist $a = 0$; Luftwiderstand und Schwerkraft gleichen sich aus.`,
+    short: T`Gleichbleibende Geschwindigkeit: $a = 0$.`,
+  },
+  cards: [CARD_A.senkrecht],
+})
+
+const ABS_BRENNSCHLUSS = single({
+  id: 'ph-b-abs-brennschluss',
+  no: 383,
+  level: 3,
+  fact: 'rocket-summit',
+  part: ABS,
+  title: 'Wann ist die Rakete am höchsten?',
+  prompt: T`Eine Modellrakete wird $2\,\mathrm{s}$ lang senkrecht nach oben angetrieben und fliegt dann ohne Antrieb weiter. Wann erreicht sie ihren höchsten Punkt?`,
+  correct: { id: 'r', text: T`wenn ihre Geschwindigkeit $0$ ist, einige Sekunden nach Brennschluss` },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'im Augenblick des Brennschlusses',
+      misconception: 'phys-mis-brennschluss-gipfel',
+      why: { detailed: 'Beim Brennschluss ist sie schnell nach oben unterwegs. Was muss geschehen, bevor sie umkehren kann?', short: 'Sie ist beim Brennschluss schnell nach oben unterwegs.' },
+    },
+    {
+      id: 'f2',
+      text: T`nach genau $4\,\mathrm{s}$, doppelt so spät wie der Brennschluss`,
+      misconception: 'phys-mis-brennschluss-gipfel',
+      why: { detailed: 'Die Zeit bis zum Gipfel hängt davon ab, wie schnell sie beim Brennschluss ist und wie stark die Schwerkraft sie bremst, nicht von der Dauer des Antriebs allein.', short: 'Es kommt auf die Geschwindigkeit beim Brennschluss an.' },
+    },
+    { id: 'f3', text: 'nie, ohne Antrieb fliegt sie gleichförmig weiter', misconception: 'phys-mis-ohne-antrieb-gleichfoermig' },
+    {
+      id: 'f4',
+      text: T`wenn ihre Beschleunigung $0$ ist`,
+      misconception: 'phys-mis-gipfel-a-null',
+    },
+  ],
+  hint: 'Was geschieht mit ihrer Geschwindigkeit nach Brennschluss, und wann kehrt sie um?',
+  explanation: {
+    detailed: T`Nach Brennschluss ist sie schnell nach oben unterwegs; die Schwerkraft bremst sie mit $a = -g$. Am höchsten Punkt ist $v = 0$, danach fällt sie. Bei $v_1$ beim Brennschluss dauert das noch $\frac{v_1}{g}$.`,
+    short: T`Am Gipfel ist $v = 0$, später als der Brennschluss.`,
+  },
+  cards: [CARD_A.senkrecht],
+})
+
+const ABS_RAKETE_AUSSAGEN = multiAt(3)({
+  id: 'ph-b-abs-rakete-aussagen',
+  no: 384,
+  fact: 'rocket-facts',
+  part: ABS,
+  title: 'Rakete nach Brennschluss',
+  prompt: T`Eine Rakete steigt senkrecht, der Antrieb läuft $2\,\mathrm{s}$; danach fliegt sie ohne Antrieb und ohne Luftwiderstand. Die Achse $z$ zeigt nach oben. Welche Aussagen stimmen?`,
+  correct: [T`Nach Brennschluss ist $a = -g$, beim Steigen wie beim Fallen.`, T`Im $v$-$t$-Diagramm hat die Kurve beim Brennschluss einen Knick, aber keinen Sprung.`],
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Nach Brennschluss ist $a = 0$.`,
+      misconception: 'phys-mis-ohne-antrieb-gleichfoermig',
+      why: { detailed: T`Mit $a = 0$ flöge sie gleichförmig immer weiter nach oben. Ohne Antrieb fehlt aber nur eine der Kräfte.`, short: 'Ohne Antrieb fehlt nur eine Kraft.' },
+    },
+    { id: 'f2', text: T`Im höchsten Punkt ist $a = 0$.`, misconception: 'phys-mis-gipfel-a-null' },
+    { id: 'f3', text: 'Beim Aufprall ist sie so schnell wie beim Brennschluss.', misconception: 'phys-mis-aufprall-wie-brennschluss' },
+  ],
+  hint: 'Welche Kraft wirkt nach Brennschluss noch? Und kann sich die Geschwindigkeit in einem Augenblick ändern?',
+  explanation: {
+    detailed: T`Nach Brennschluss wirkt nur die Schwerkraft: $a = -g$ die ganze Zeit, auch im Gipfel. Die Geschwindigkeit springt beim Brennschluss nicht, nur ihre Steigung ändert sich (Knick). Weil der Boden tiefer liegt als die Stelle des Brennschlusses, schlägt sie schneller auf, als sie beim Brennschluss war.`,
+    short: T`$a = -g$ nach Brennschluss; Knick, kein Sprung.`,
+  },
+  cards: [CARD_A.senkrecht],
+})
+
 const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHNELLSTE, ORDNEN, HAELFTEN, MITTEL_AUSSAGEN, NULLPUNKT, PAUSE, MASSE, DOPPELT, HIN_ZURUECK, KILOMETER,
   BESCHL_BEDEUTUNG,
   AUS_DEM_STAND,
@@ -1810,6 +2272,18 @@ const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHN
   GROESSTER_ABSTAND,
   VOR_DEM_START,
   ANFAHREN_AUSSAGEN,
+  ABS_STARTWERT,
+  ABS_GLEICH_VT,
+  ABS_GRENZE,
+  ABS_FLAECHE,
+  ABS_AT_FORM,
+  ABS_WIDERSPRUCH,
+  ABS_TRAPEZ,
+  ABS_GRENZE_AUSSAGEN,
+  ABS_BREMSEN_FALL,
+  ABS_SINKEN,
+  ABS_BRENNSCHLUSS,
+  ABS_RAKETE_AUSSAGEN,
 ]
 
 export const BEWEGUNG_BANK: QuestionBank = { course: 'phys-bewegung', questions: QUESTIONS, retired: [] }

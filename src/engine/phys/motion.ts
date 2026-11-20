@@ -91,7 +91,27 @@ export type MotionFigure = {
   readonly idx?: string
   readonly second?: SecondBody
   readonly meet?: { readonly t: number; readonly x: number }
+  // seit Schritt 2b-2 (Bewegung in Abschnitten): Grenzen der Abschnitte (Zeiten in tUnit, ohne Anfang und Ende) als gestrichelte
+  // Linien mit den Nummern der Abschnitte in allen Diagrammen; aPanel: dazu das a-t-Diagramm unter dem v-t-Diagramm (braucht aUnit)
+  readonly sections?: readonly number[]
+  readonly aPanel?: true
 }
+
+// Skizze eines Diagramms als Antwort (seit Schritt 2b-2, „Welches v-t-Diagramm passt?“): Kurve der Größe shape (Ort,
+// Geschwindigkeit oder Beschleunigung) aus den Stücken, an der senkrechten Achse der Name axis, ohne Zahlen; Grenzen der
+// Abschnitte gestrichelt. Eine falsche Skizze zeigt z. B. die Form des x-t-Diagramms an einer v-Achse.
+export type MotionSketch = {
+  readonly axis: 'x' | 'z' | 'v' | 'a'
+  readonly shape: 'x' | 'v' | 'a'
+  readonly pieces: readonly MotionPiece[]
+  readonly sections: readonly number[]
+}
+
+// Wert der Größe shape zur Zeit t im Stück p
+export const sketchValue = (p: MotionPiece, shape: MotionSketch['shape'], t: number) => (shape === 'x' ? pieceX(p, t) : shape === 'v' ? pieceV(p, t) : p.a)
+
+// Nummer des Abschnitts zur Zeit t (ab 1) bei den Grenzen sections
+export const sectionAt = (sections: readonly number[], t: number) => 1 + sections.filter((b) => t >= b - 1e-9).length
 
 export type SecondBody = {
   readonly body: MotionBody

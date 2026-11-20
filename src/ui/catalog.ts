@@ -1843,7 +1843,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_BEWEGUNG,
             title: 'Bewegungen',
-            description: 'Gleichförmige Bewegung, mittlere Geschwindigkeit, Beschleunigen und Bremsen, freier Fall und senkrechter Wurf, Einholen und Treffen',
+            description: 'Gleichförmige Bewegung, mittlere Geschwindigkeit, Beschleunigen und Bremsen, freier Fall und senkrechter Wurf, Einholen und Treffen, Bewegung in Abschnitten',
             icon: 'motion',
             tone: 'blue',
             cards: PHYS_BEWEGUNG,

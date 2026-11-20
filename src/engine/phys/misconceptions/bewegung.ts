@@ -60,4 +60,17 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-einholen-gleich-schnell', name: 'Beim Einholen sind beide gleich schnell', wrongText: 'In dem Augenblick, in dem einer den anderen einholt, sind beide gleich schnell.' },
   { id: 'phys-mis-abstand-start', name: 'Abstand schrumpft sofort nach dem Anfahren', wrongText: 'Fährt der Verfolger aus dem Stand los, wird der Abstand sofort kleiner.' },
   { id: 'phys-mis-parabel-vor-start', name: 'Ortsfunktion des Anfahrenden auch vor seinem Start benutzt', wrongText: 'Die Ortsfunktion eines Körpers, der aus dem Stand anfährt, gilt auch vor seinem Start.' },
+  // Bewegung in Abschnitten (Schritt 2b-2)
+  { id: 'phys-mis-startwert-null', name: 'Jeder Abschnitt beginnt wieder im Stand', wrongText: 'Ein neuer Abschnitt einer Bewegung beginnt immer mit der Geschwindigkeit $0$.' },
+  { id: 'phys-mis-v-springt', name: 'Geschwindigkeit springt an der Grenze zweier Abschnitte', wrongText: 'An der Grenze zweier Abschnitte springt die Geschwindigkeit auf einen neuen Wert.' },
+  { id: 'phys-mis-a-stetig', name: 'Beschleunigung kann nicht springen', wrongText: 'Auch die Beschleunigung ändert sich an der Grenze zweier Abschnitte nie sprunghaft.' },
+  { id: 'phys-mis-at-wie-vt', name: T`$a$-$t$-Diagramm wie das $v$-$t$-Diagramm`, wrongText: T`Das $a$-$t$-Diagramm hat dieselbe Form wie das $v$-$t$-Diagramm.` },
+  { id: 'phys-mis-bremsen-immer-negativ', name: T`Bremsen heißt immer $a < 0$`, wrongText: T`Wer langsamer wird, hat immer eine negative Beschleunigung, egal wohin die Achse zeigt.` },
+  { id: 'phys-mis-sinken-beschleunigt', name: T`Beim gleichmäßigen Sinken wirkt noch $a = -g$`, wrongText: T`Wer gleichmäßig am Schirm sinkt, wird weiter mit $g$ beschleunigt.` },
+  { id: 'phys-mis-brennschluss-gipfel', name: 'Nach Brennschluss steigt die Rakete nicht weiter', wrongText: 'Sobald der Antrieb aus ist, steigt eine Rakete nicht mehr weiter.' },
+  { id: 'phys-mis-ohne-antrieb-gleichfoermig', name: 'Ohne Antrieb fliegt ein Körper gleichförmig weiter', wrongText: 'Ohne Antrieb fliegt eine Rakete mit gleichbleibender Geschwindigkeit weiter, auch nach oben.' },
+  { id: 'phys-mis-aufprall-wie-brennschluss', name: 'Aufprall so schnell wie beim Brennschluss', wrongText: 'Eine Rakete schlägt genau so schnell auf, wie sie beim Brennschluss war.' },
+  { id: 'phys-mis-groessere-grenze', name: 'Von zwei Höchstgeschwindigkeiten gilt die größere', wrongText: 'Gelten für eine Fahrt zwei Höchstgeschwindigkeiten, darf man die größere fahren.' },
+  { id: 'phys-mis-angaben-passen', name: 'Angaben einer Aufgabe passen immer zusammen', wrongText: 'Was in einer Aufgabe steht, passt immer zusammen; man muss nichts nachprüfen.' },
+  { id: 'phys-mis-flaeche-hoehe', name: T`Strecke an der Höhe des $v$-$t$-Diagramms abgelesen`, wrongText: T`Die Strecke liest man im $v$-$t$-Diagramm an der Höhe der Kurve ab.` },
 ]

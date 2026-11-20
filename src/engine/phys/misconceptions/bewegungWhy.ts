@@ -209,4 +209,53 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Die Formeln des Bremsens gelten nur bis zum Stillstand. Danach steht das Fahrzeug; die Rechnung ginge dagegen weiter, als ob es mit derselben Beschleunigung rückwärts führe.',
     short: 'Nach dem Stillstand gilt die Formel nicht mehr.',
   },
+  // Bewegung in Abschnitten (Schritt 2b-2)
+  'phys-mis-startwert-null': {
+    detailed: 'Eine Bewegung beginnt an der Grenze zweier Abschnitte nicht von vorn. Frage dich: Wo ist der Körper in diesem Augenblick, und wie schnell ist er da gerade?',
+    short: 'An der Grenze beginnt nichts von vorn.',
+  },
+  'phys-mis-v-springt': {
+    detailed: 'Damit die Geschwindigkeit in einem Augenblick springt, bräuchte es einen Stoß. Ohne Stoß ändert sie sich nur allmählich, auch wenn sich die Beschleunigung schlagartig ändert.',
+    short: 'Ohne Stoß springt die Geschwindigkeit nicht.',
+  },
+  'phys-mis-a-stetig': {
+    detailed: T`Die Beschleunigung hängt an den Kräften, und die können sich schlagartig ändern: Antrieb aus, Bremse an, Schirm auf. Im $a$-$t$-Diagramm sind die Grenzen der Abschnitte darum oft Stufen.`,
+    short: 'Kräfte können sich schlagartig ändern.',
+  },
+  'phys-mis-at-wie-vt': {
+    detailed: T`Das $a$-$t$-Diagramm zeigt, wie schnell sich $v$ ändert, nicht $v$ selbst. Überlege für jeden Abschnitt: Ändert sich $v$ gleichmäßig, gar nicht oder in die andere Richtung?`,
+    short: T`$a$ zeigt die Änderung von $v$, nicht $v$.`,
+  },
+  'phys-mis-bremsen-immer-negativ': {
+    detailed: T`Das Vorzeichen von $a$ hängt an der Achse: Zeigt die Änderung der Geschwindigkeit in Achsrichtung, ist $a$ positiv. Langsamer werden heißt nur, dass der Betrag von $v$ kleiner wird. Überlege, in welche Richtung sich $v$ dabei ändert.`,
+    short: T`Das Vorzeichen von $a$ richtet sich nach der Achse.`,
+  },
+  'phys-mis-sinken-beschleunigt': {
+    detailed: T`Ob ein Körper beschleunigt wird, siehst du daran, ob sich seine Geschwindigkeit ändert, nicht daran, ob er sich bewegt oder ob die Schwerkraft wirkt. Am offenen Schirm wirkt außer der Schwerkraft auch der Luftwiderstand.`,
+    short: 'Beschleunigung heißt: Die Geschwindigkeit ändert sich.',
+  },
+  'phys-mis-brennschluss-gipfel': {
+    detailed: 'Beim Brennschluss bewegt sich die Rakete schnell nach oben. Sie kehrt erst um, wenn die Schwerkraft diese Geschwindigkeit ganz aufgezehrt hat, und das dauert eine Weile.',
+    short: 'Beim Brennschluss ist sie noch schnell nach oben unterwegs.',
+  },
+  'phys-mis-ohne-antrieb-gleichfoermig': {
+    detailed: 'Ohne Antrieb fehlt nur eine Kraft. Die Schwerkraft wirkt weiter und ändert die Geschwindigkeit, beim Steigen wie beim Fallen.',
+    short: 'Die Schwerkraft wirkt weiter.',
+  },
+  'phys-mis-aufprall-wie-brennschluss': {
+    detailed: 'Ohne Antrieb ist ein Körper beim Fallen nur auf derselben Höhe so schnell wie beim Steigen. Der Brennschluss liegt aber über dem Boden, und bis zum Boden fällt die Rakete weiter.',
+    short: 'Der Boden liegt tiefer als der Brennschluss.',
+  },
+  'phys-mis-groessere-grenze': {
+    detailed: 'Zwei Grenzen gelten zugleich, und jede muss eingehalten werden. Die Vorgabe der Strecke sagt, wie schnell man darf, der Höchstwert des Fahrzeugs, wie schnell es kann.',
+    short: 'Jede Grenze muss eingehalten werden.',
+  },
+  'phys-mis-angaben-passen': {
+    detailed: 'Eine Aufgabe kann mehr Angaben enthalten, als man braucht, und die können sich widersprechen. Rechne nach, ob sie zusammenpassen, bevor du eine davon benutzt.',
+    short: 'Angaben nachprüfen, bevor man sie benutzt.',
+  },
+  'phys-mis-flaeche-hoehe': {
+    detailed: T`Im $v$-$t$-Diagramm ist die Strecke die Fläche unter der Kurve: in jedem Abschnitt Höhe mal Breite (beim Anfahren und Bremsen ein Dreieck), nicht die Höhe allein.`,
+    short: 'Strecke ist Fläche, nicht Höhe.',
+  },
 }
