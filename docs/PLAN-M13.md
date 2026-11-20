@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
 bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
-6a-1 und 6a-2 fertig (15. bis 19.11.2026), als Nächstes Schritt 6a-3 (Bild „Graph entsteht mit“).
+6a-1 bis 6a-3, 6b-1 und 6b-2 fertig (15. bis 20.11.2026), als Nächstes Schritt 6b-3 (Skizze wählen, „Herauszoomen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -405,7 +405,7 @@ Pull Request.
        (waagrecht, $y = 0$ oder schräg), Annäherung von oben oder unten mit Begründung; typische Fehler, Lernkarten, im Bild die Asymptote
        und die Enden der Kurve. **Fertig** (20.11.2026), Einzelheiten unten unter „Asymptoten: so gebaut“.
      - **6b-2:** Klausuraufgabe „Gebrochen-rationale Funktion untersuchen“ (alle Fragen mit Punkten, Achsenabschnitt, Eintippen von Mengen,
-       Stellen und Asymptoten).
+       Stellen und Asymptoten). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“.
      - **6b-3:** Skizze wählen (passenden Graphen aus vier) und Bild „Herauszoomen“ (die Kurve schmiegt sich an die schräge Asymptote).
 7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
    Klausuraufgabe „Tangenten“.
@@ -1543,6 +1543,38 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   senkrechten Asymptoten nannte die Ordnung der Pole, die das Vorzeichenschema danach fragt, die Division teilte manchmal mit einem
   gemeinsamen Zahlenfaktor (Rest ungekürzt), bei waagrechter Asymptote ohne Divisionsschritt fehlte der Rechenweg zum Rest. Tests dafür
   ergänzt.
+
+## Klausuraufgabe gebrochen-rationale Funktion: so gebaut (Schritt 6b-2)
+
+- **Aufgabe 1** (`mathExam/rationalFunction.ts`): Funktion aus dem Baukasten der Tätigkeit in Stufe 4 (gut zwei Drittel) oder 5 mit eigener Einstellung
+  für die Klausur (`examConfig`: mindestens eine eigene Nullstelle im Zähler, gemeinsamer Faktor nur für eine hebbare Lücke, sonst höchstens „unten
+  öfter“). Plan je Nummer: Asymptote schräg 60 %, waagrecht 25 %, $y = 0$ 15 %; hebbare Lücke in etwa jeder fünften (nur ältere Klausuren);
+  meist eine doppelte Nullstelle. Geht der Plan nicht auf (hebbare Lücke, doppelte Nullstelle und $y = 0$ passen in Stufe 4 nicht zusammen), erst
+  ohne Wunsch zur doppelten Nullstelle, dann ohne hebbare Lücke. 8 bis 12 Punkte (meist 10 bis 11), alles zuerst auf Papier.
+- **Teile wie in der Klausur:** a) Nenner zerlegen (1), Definitionsbereich (1), kürzen (½, wenn es den Schritt gibt), Art aller Lücken in einer Frage (1;
+  falsch ist jeweils eine Lücke mit dem typischen Fehler ihres Schritts, die Frage nennt keine Stelle), Wert an der hebbaren Lücke (½); b) Zähler zerlegen
+  (1), Nullstellen mit Ordnung (1), Schnittpunkt mit der $y$-Achse (½); c) senkrechte Asymptoten (½), Polynomdivision (1), Asymptote (1), Annäherung (1);
+  d) Vorzeichenschema (2). Fragen ohne frühere Ergebnisse desselben Teils: Wert „an der hebbaren Lücke“ ohne Stelle, Division ohne die gekürzte Form,
+  Annäherung ohne die Asymptote.
+- **Eintippen** (`mathExam/curveEntries.ts`, Tastatur `curve` mit Semikolon, $x$, Hochzahlen, Klammern; Hinweis über den Kästchen): $D_f$ als
+  „$\mathbb{R} \setminus \{\ldots\}$“, Nullstellen jede so oft wie ihre Ordnung ($7; 7; -8$, wie $x_{1,2} = 7$ in den Musterlösungen), senkrechte
+  Asymptoten, mehrere Stellen mit Semikolon (Komma und `{,}` zählen auch), Reihenfolge egal; $f(0)$ und der Wert an der hebbaren Lücke als Zahl
+  (ungekürzt halbe Punkte); die Asymptote als Term in $x$. Erkannt werden die Fehler der falschen Antworten (gleiche Werte).
+- **Folgefehler:** Das Vorzeichenschema in d) rechnet mit den eigenen Ordnungen aus a) (Art der Lücken) und b) (Nullstellen, auch eingetippt) weiter.
+- **Schnittpunkt mit der $y$-Achse** auch in der Tätigkeit: Schritt „achse“ nach den Nullstellen (eigener Zufall aus der Funktion, die übrigen Schritte
+  bleiben gleich), $S_y\left(0 \mid f(0)\right)$ oder „kein Schnittpunkt, denn $0 \notin D_f$“ (Pol oder hebbare Lücke bei 0); vier neue typische Fehler
+  (Quotient der Leitkoeffizienten, Minus beim Einsetzen verloren, nur den Zähler ausgerechnet, Schnittpunkt an einer Lücke) und an dieser Stelle die
+  bekannten „Nullstellen des Zählers ausgeschlossen“ und „Nenner-Nullstelle als Nullstelle“; Lernkarte „Schnittpunkt mit der $y$-Achse“; im Bild der
+  Punkt auf der $y$-Achse.
+- **Bild:** nach der Abgabe die ganze Kurve („Graph entsteht mit“ beim Ergebnis, mit Schema, Asymptote und Schnittpunkt).
+- **Tests** (`mathExam/rationalFunction.test.ts`): Gegenprobe an der angezeigten Funktion mit Kommazahlen (Lücken mit Art und Ordnung, Nullstellen mit
+  Ordnung, $f(0)$, Pole, Asymptote, Vorzeichen in jedem Stück), Eintippen (richtig gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler
+  erkannt, andere Reihenfolge, Komma), halbe Punkte bei ungekürzt, Folgefehler in d), keine Frage zeigt ein früheres Ergebnis desselben Teils, Anteile
+  wie in den Altklausuren, Abwechslung; in der Tätigkeit $f(0)$ gegen die angezeigte Funktion und der Punkt im Bild; Browser-Test in
+  `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 1 500 Klausuraufgaben und 4 800 Aufgaben der Tätigkeit mit eigener exakter Rechnung nach
+  (Mathematik, falsche Antworten, etwa 18 000 eingetippte Fehler und 9 000 Folgefehler ohne Befund); behoben: Eine eingetippte Nullstelle, die keine
+  ganze Zahl ist, erschien im Schema von d) als Kommazahl mit Punkt (jetzt bleibt d) beim richtigen Schema); ergänzt: Test für den Folgefehler aus
+  den Nullstellen, gewählt und eingetippt.
 
 ## Bekannte Risiken
 

@@ -8,13 +8,13 @@ paths:
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe, 6b-3 Skizze und „Herauszoomen“), Einzelheiten unter „… : so gebaut“.
+6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
   `unt-funktionen` (`gebrochen`, ohne Nummern) und `unt-fragen` (`luecken` Code 86, `nullstellen` Code 87, `vorzeichen` Code 88; 85
-  frei gelassen), `CURVE_PLAYABLE_COMBOS` (Stufe 1, 2 einzeln, ab 3 alle Mengen). Im Klausur-Überblick Aufgabe 1 mit `practice` hierher (`ready: false`
-  bis zur Klausuraufgabe in 6b).
+  frei gelassen), `CURVE_PLAYABLE_COMBOS` (Stufe 1, 2 einzeln, ab 3 alle Mengen). Im Klausur-Überblick Aufgabe 1 mit `practice` hierher (seit 6b-2
+  `ready: true`, die Klausuraufgabe steht in `mathExam/rationalFunction.ts`).
 - `curve/rationalFn.ts`: `Side` = Zahl `c` · Linearfaktoren `Lin` (ganze Nullstelle, Hochzahl) · höchstens ein `quad` ($x^2 + q$, $q > 0$);
   `RationalFn` = Zähler und Nenner; `analyze` (Lücken `Gap` hebbar oder Pol mit Ordnung nach dem Kürzen, `numMult`/`denMult` vor dem
   Kürzen; Nullstellen `Zero` nur aus $D_f$; gekürzte Form `reduced`; `common`), `reducedValue` (Wert an der hebbaren Lücke, exakt).
@@ -44,8 +44,8 @@ Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-
   die Tabelle); der Test liest die Tabelle aus dem zweiten.
 - `curve/curveEngine.ts` (an `ui/courseEngines.ts`): `nextCurveSeed` (erst eine angekreuzte Frage, dann Nummern, deren Fragen alle
   angekreuzt sind), `hasCurveFreeTask` immer nein (frei = geführt), `curveExampleLatex`.
-- Fehler `CURVE_ERROR_RULES` (31, Vorsilbe `unt-`, Feld `card`; seit 6a-2 `unt-sign-…`) in `curve/curveErrorRules.ts`, Katalog
-  `untersuchen` in `errorCatalog.ts`; acht Karten in `explain/curveCards.ts` (seit 6a-2 `unt-vorzeichen`) (Beispiele `{ unt: { questions, level, seed } }`, `isCurveExample`, in
+- Fehler `CURVE_ERROR_RULES` (49, Vorsilbe `unt-`, Feld `card`; seit 6a-2 `unt-sign-…`, 6b-1 `unt-asy-…`/`unt-div-…`, 6b-2 `unt-yint-…`) in `curve/curveErrorRules.ts`, Katalog
+  `untersuchen` in `errorCatalog.ts`; zwölf Karten in `explain/curveCards.ts` (seit 6a-2 `unt-vorzeichen`, 6b-2 `unt-achsenabschnitt`) (Beispiele `{ unt: { questions, level, seed } }`, `isCurveExample`, in
   `CardBody.tsx` als `TaskLines`). Jeder Fehler steht auf genau der Karte aus seinem Feld `card`.
 - Tests `curve/curveTasks.test.ts`: je Stufe und Fragen 200 Aufgaben gegen die angezeigte Funktion (Parser, Kommazahlen): Lücken,
   Ordnung aus dem Wachstum (Schritte 10⁻² und 10⁻³; kleinere verlieren Stellen bei ausmultiplizierten dritten Potenzen), Wert an der
@@ -69,3 +69,8 @@ Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-
   `annaeherung` → `approach` (ends), Ergebnis mit Asymptote; `SketchInput.asy` → `sketchFigure(fn, true)` (Rand ≥ 4, Kreuzungen im Ausschnitt,
   Höhe mit Asymptote und f an den Rändern), `END_SHARE`; Fehler `lead-only`. Oberfläche: Gerade `data-asymptote`, Enden `data-curve="ends"`,
   Fehler `data-mistake="asymptote"`.
+- Schnittpunkt mit der y-Achse (6b-2): Schritt `achse` (`interceptStep`, nach `nullstellen`, nur mit der Frage `nullstellen`, eigener Zufall
+  `untersuchen-achse:<Funktion>`, null unter drei Antworten; dann nennt auch der Arbeitsauftrag ihn nicht). `yInterceptOf`, `yInterceptLatex`,
+  `NO_Y_INTERCEPT`. Fehler `unt-yint-lead`, `-sign`, `-numerator`, `-gap` (Karte `unt-achsenabschnitt`), dazu `unt-dom-numerator`, `unt-den-as-zero`. Bild:
+  `SketchStage.yAxis`/`freshY` (nur mit $0 \in D_f$ und $f(0) \ne 0$), Oberfläche `data-mark="y-intercept"`. Klausuraufgabe 1: `buildCurve(…, asyKind,
+  exam)` mit `ExamCurve` (`examConfig`), Notizen in `klausur.md`.

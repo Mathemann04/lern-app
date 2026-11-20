@@ -1,7 +1,7 @@
 import type { Card } from './cards.ts'
 
 // Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten, Polynomdivision und
-// Annäherung seit 6b-1) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
+// Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card).
 
@@ -165,5 +165,18 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Nach einer waagrechten oder schrägen Asymptote, vor der Skizze.',
     examples: [{ unt: { questions: ['asymptoten'], level: 1, seed: 2 } }, { unt: { questions: ['asymptoten'], level: 4, seed: 1 } }],
     errors: ['unt-asy-side', 'unt-asy-side-left', 'unt-asy-side-from-f'],
+  },
+  {
+    id: 'unt-achsenabschnitt',
+    topic: 'untersuchen',
+    title: 'Schnittpunkt mit der $y$-Achse',
+    level: 1,
+    rules: [],
+    formulas: [r`0 \in D_f: \quad S_y\left(0 \mid f(0)\right)`, r`f(x) = \frac{(x - 1)(x + 4)}{2(x + 2)}: \quad f(0) = \frac{(-1) \cdot 4}{2 \cdot 2} = -1`],
+    memo: 'Die $y$-Achse ist die Stelle $x = 0$. Setze $0$ in Zähler und Nenner ein, dann teilen. In einem Faktor $(x - a)$ bleibt $-a$, ausmultipliziert bleibt die Zahl ohne $x$.',
+    note: 'Gehört $0$ nicht zu $D_f$ (Pol oder hebbare Lücke bei $x = 0$), gibt es keinen Schnittpunkt mit der $y$-Achse. Ist $x = 0$ eine Nullstelle, ist der Schnittpunkt der Ursprung.',
+    when: 'Nach den Nullstellen, vor den Asymptoten; für die Skizze ein Punkt mehr.',
+    examples: [{ unt: { questions: ['nullstellen'], level: 2, seed: 1 } }, { unt: { questions: ['nullstellen'], level: 3, seed: 1 } }],
+    errors: ['unt-yint-lead', 'unt-yint-sign', 'unt-yint-numerator', 'unt-yint-gap'],
   },
 ]

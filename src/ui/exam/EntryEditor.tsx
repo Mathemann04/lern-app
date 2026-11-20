@@ -18,6 +18,7 @@ export default function EntryEditor({ build, initial, onSubmit, onCancel }: { bu
   }
   return (
     <div className="space-y-3 rounded-2xl border border-zinc-200 p-3" data-testid="entry-editor" style={{ marginBottom: keyboardHeight }}>
+      {build.entries!.hint && <RichText text={build.entries!.hint} className="text-sm text-zinc-600" />}
       <EntryInput
         groups={groups}
         keyboard={build.entries!.keyboard}

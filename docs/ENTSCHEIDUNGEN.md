@@ -2788,6 +2788,29 @@ Neue Entscheidungen unten anfügen.
     nie nahe“, aber die Kurve kann die falsche Gerade schneiden); die Erklärung der senkrechten Asymptoten nennt keine Hochzahl mehr (die
     Ordnung fragt danach das Vorzeichenschema); geteilt wird ohne gemeinsamen Zahlenfaktor und mit positivem Leitkoeffizienten im Nenner wie
     im Schritt „Kürzen“; bei waagrechter Asymptote ohne Divisionsschritt steht die Division in der Erklärung der Annäherung.
+- 20.11.2026: M13 Schritt 6b-2 (Klausuraufgabe 1 „Gebrochen-rationale Funktion untersuchen“, Spur A). Entscheidungen:
+  - **Teile wie in den Altklausuren** a) Definitionsbereich und Lücken, b) Nullstellen und Achsenabschnitt, c) Asymptoten mit Annäherung, d)
+    Vorzeichenschema; die Skizze kommt als eigener Teil mit 6b-3. Punkte je Frage geschätzt (zerlegen, $D_f$, Lücken, Nullstellen, Division,
+    Asymptote, Annäherung je 1, Kürzen, Wert an der hebbaren Lücke, $f(0)$, senkrechte Asymptoten je ½, Schema 2), zusammen 8 bis 12.
+  - **Art aller Lücken in einer Frage** statt je Lücke: Die Fragen „Was liegt bei $x = 1$ vor?“ verrieten sonst den Definitionsbereich im selben Teil.
+    Aus demselben Grund fragt die Klausuraufgabe den Wert „an der hebbaren Lücke“ ohne Stelle, die Division ohne die gekürzte Form und die Annäherung
+    ohne die Asymptote.
+  - **Senkrechte Asymptoten in der Klausuraufgabe als eigene Frage** (½ Punkt), obwohl a) die Pole schon kennt: In der Klausur gehören sie zu „alle
+    Asymptoten“, und so lassen sich Stellen eintippen. In der Tätigkeit bleibt es wie in 6b-1 (nur ohne „Definitionsbereich und Lücken“).
+  - **Hebbare Lücke in etwa jeder fünften Aufgabe** (nur bis WS 2019/20 in der Klausur, danach nicht mehr), sonst gemeinsame Faktoren nur so, dass nach
+    dem Kürzen ein Pol bleibt; meist eine doppelte Nullstelle, meist schräge Asymptote (wie in den Altklausuren).
+  - **Eintippen von Stellen:** mehrere mit Semikolon (das Komma ist das Dezimalkomma; Komma und `{,}` zählen trotzdem als Trenner, weil alle Stellen
+    ganze Zahlen sind), eigene Tastatur mit Semikolon-Taste, Hinweis über den Kästchen (`ExamEntries.hint`). Nullstellen mit Ordnung tippt man wie in
+    den Musterlösungen ($x_{1,2} = 7$) jede so oft, wie ihre Ordnung ist. Art und Ordnung der Lücken, Division, Annäherung und Schema nur zum Auswählen.
+  - **Folgefehler nur im Vorzeichenschema** (aus den eigenen Ordnungen in a) und b)); die übrigen Fragen hängen an der Funktion selbst.
+  - **Achsenabschnitt auch in der Tätigkeit** als Schritt nach den Nullstellen: Jeder typische Fehler muss in den Aufgaben vorkommen und auf einer Karte
+    stehen, und „Bausteine üben“ soll alles üben, was die Klausuraufgabe fragt. Eigener Zufall aus der Funktion, damit alle Nummern dieselbe Funktion
+    und dieselben übrigen Schritte behalten; ohne drei verschiedene Antworten fällt der Schritt weg (dann nennt ihn auch der Arbeitsauftrag nicht).
+  - **Nach der Abgabe die ganze Kurve** („Graph entsteht mit“ beim Ergebnis) unter der Angabe, wie beim Graph ablesen.
+  - **Nach der unabhängigen Prüfung** (1 500 Klausuraufgaben und 4 800 Aufgaben der Tätigkeit mit eigener exakter Rechnung nachgerechnet, ohne
+    mathematischen Befund): Eine eingetippte Nullstelle, die keine ganze Zahl ist, gibt keinen Folgefehler mehr im Vorzeichenschema (vorher stand
+    dort eine Kommazahl mit Punkt); Test für den Folgefehler aus den Nullstellen ergänzt. Bewusst nicht geändert: Nach einer falschen Division in c)
+    gibt es für Asymptote und Annäherung keine Folgefehler-Punkte, wie bei den anderen Klausuraufgaben mit Rechenschritten.
 - 20.11.2026: M10 Schritt 2b-2 (Baustein „Bewegung in Abschnitten“, Spur B). Entscheidungen:
   - **Ein Baustein, zwei Rechenarten:** „abschnitte“ (Abschnitte mit Beschleunigung, Endwerte als Startwerte) und „fahrt-grenzen“ (gleichförmige
     Abschnitte mit Tempovorgabe und Höchstwert des Fahrzeugs). Beide gehören in PHYSIK.md zu „Fahrt in Abschnitten“; als eigene Bausteine wären sie
