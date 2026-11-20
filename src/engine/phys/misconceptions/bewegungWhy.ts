@@ -262,6 +262,55 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Eine Grenze ist ein Höchstwert, den man nicht überschreiten darf oder kann. Zwei Grenzen rechnet man nicht zusammen; man prüft jede für sich.',
     short: 'Jede Grenze für sich prüfen.',
   },
+  // Bewegungsfunktionen (Schritt 2b-3)
+  'phys-mis-mittel-gleich-momentan': {
+    detailed: T`Die momentane Geschwindigkeit gilt in einem Augenblick: die Steigung der Tangente im $x$-$t$-Diagramm, der Wert von $v(t)$. Die mittlere fasst eine ganze Zeitspanne zusammen: Verschiebung durch Zeitspanne, die Steigung der Sekante. Nur bei gleichförmiger Bewegung sind beide gleich.`,
+    short: 'Tangente und Sekante sind verschieden.',
+  },
+  'phys-mis-ableitung-a': {
+    detailed: T`Einmal abgeleitet gibt der Ort die Geschwindigkeit, $v = \dot x$. Erst die Ableitung der Geschwindigkeit ist die Beschleunigung, $a = \dot v = \ddot x$: zweimal ableiten.`,
+    short: T`Einmal ableiten gibt $v$, zweimal $a$.`,
+  },
+  'phys-mis-ableiten-integrieren': {
+    detailed: T`Die Geschwindigkeit ist die Änderungsrate des Orts, also seine Ableitung. Integrieren geht den umgekehrten Weg: von der Geschwindigkeit zurück zum Ort, wie die Fläche unter $v(t)$.`,
+    short: T`Von $x$ zu $v$ ableiten, zurück integrieren.`,
+  },
+  'phys-mis-koeffizient-a': {
+    detailed: T`In $x(t) = x_0 + v_0\,t + \frac{1}{2}\,a\,t^2$ steht vor $t^2$ die halbe Beschleunigung. Zweimal ableiten zeigt es: Aus $c\,t^2$ wird $2\,c\,t$, dann $2\,c$.`,
+    short: T`Vor $t^2$ steht $\frac{a}{2}$.`,
+  },
+  'phys-mis-konstante-egal': {
+    detailed: 'Die Geschwindigkeit sagt nur, wie sich der Ort ändert. Wo der Körper startet, steckt allein in der Konstante. Ohne sie gälte die Bewegungsgleichung nur für einen Start am Nullpunkt.',
+    short: 'Die Konstante ist der Startwert.',
+  },
+  'phys-mis-startwerte-vertauscht': {
+    detailed: T`Die Konstante hat die Einheit der Größe, zu der man integriert: Beim Integrieren von $v(t)$ zum Ort ist das ein Ort, der Startort $x_0$. Die Startgeschwindigkeit $v_0$ kommt beim Integrieren von $a(t)$ zu $v(t)$ dazu.`,
+    short: 'Die Konstante hat die Einheit der neuen Größe.',
+  },
+  'phys-mis-gerade-ursprung': {
+    detailed: T`Durch den Nullpunkt geht die Gerade nur, wenn der Körper bei $t = 0$ am Nullpunkt der Achse war. Wo der Nullpunkt liegt, legt man selbst fest; der Körper kann bei $t = 0$ überall sein.`,
+    short: 'Der Startort muss nicht 0 sein.',
+  },
+  'phys-mis-achsenabschnitt-steigung': {
+    detailed: T`Im $x$-$t$-Diagramm ist die Steigung der Geraden die Geschwindigkeit und der Achsenabschnitt der Startort bei $t = 0$. Die Einheiten zeigen es: Der Achsenabschnitt hat die Einheit von $x$, also $\mathrm{m}$.`,
+    short: 'Steigung = Geschwindigkeit, Achsenabschnitt = Startort.',
+  },
+  'phys-mis-ort-gleich-tempo': {
+    detailed: T`Der Ort sagt, wo ein Körper ist, die Geschwindigkeit, wie schnell sich das ändert. Ein Körper kann weit weg vom Nullpunkt stillstehen. Im $x$-$t$-Diagramm ist die Geschwindigkeit die Steigung, nicht die Höhe der Kurve.`,
+    short: 'Geschwindigkeit ist Steigung, nicht Höhe.',
+  },
+  'phys-mis-a-v-durch-t': {
+    detailed: T`$\frac{v}{t}$ ist höchstens die mittlere Beschleunigung seit einem Start aus dem Stand. Ändert sich die Beschleunigung oder war der Körper schon unterwegs, gilt das nicht. Die Beschleunigung zu einer Zeit ist die Ableitung $a(t) = \dot v(t)$.`,
+    short: T`$a(t) = \dot v(t)$.`,
+  },
+  'phys-mis-umkehr-nullpunkt': {
+    detailed: T`Den Nullpunkt der Achse legt man selbst fest; der Körper weiß davon nichts. Er kehrt dort um, wo seine Geschwindigkeit das Vorzeichen wechselt: $v = 0$.`,
+    short: T`Umkehr heißt $v = 0$, nicht $x = 0$.`,
+  },
+  'phys-mis-weg-gleich-verschiebung': {
+    detailed: 'Die Verschiebung vergleicht nur Anfang und Ende; was ein Körper zurückfährt, zieht sie wieder ab. Der Weg zählt jedes Stück voll. Mit einer Umkehr ist der Weg darum länger als der Betrag der Verschiebung.',
+    short: 'Mit Umkehr ist der Weg länger.',
+  },
   'phys-mis-flaeche-hoehe': {
     detailed: T`Im $v$-$t$-Diagramm ist die Strecke die Fläche unter der Kurve: in jedem Abschnitt Höhe mal Breite (beim Anfahren und Bremsen ein Dreieck), nicht die Höhe allein.`,
     short: 'Strecke ist Fläche, nicht Höhe.',

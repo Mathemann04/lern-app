@@ -13,14 +13,17 @@ export type MotionPiece = {
   // Beginn und Ende des Stücks
   readonly t0: number
   readonly t1: number
-  // Ort und Geschwindigkeit am Beginn, Beschleunigung (gleichförmig 0)
+  // Ort und Geschwindigkeit am Beginn, Beschleunigung (gleichförmig 0); bei j die Beschleunigung am Beginn
   readonly x0: number
   readonly v0: number
   readonly a: number
+  // seit Schritt 2b-3 (Bewegungsfunktionen): Ruck, die Beschleunigung ändert sich gleichmäßig (Ort als Polynom dritten Grades)
+  readonly j?: number
 }
 
-export const pieceX = (p: MotionPiece, t: number) => p.x0 + p.v0 * (t - p.t0) + 0.5 * p.a * (t - p.t0) ** 2
-export const pieceV = (p: MotionPiece, t: number) => p.v0 + p.a * (t - p.t0)
+export const pieceX = (p: MotionPiece, t: number) => p.x0 + p.v0 * (t - p.t0) + 0.5 * p.a * (t - p.t0) ** 2 + ((p.j ?? 0) / 6) * (t - p.t0) ** 3
+export const pieceV = (p: MotionPiece, t: number) => p.v0 + p.a * (t - p.t0) + 0.5 * (p.j ?? 0) * (t - p.t0) ** 2
+export const pieceA = (p: MotionPiece, t: number) => p.a + (p.j ?? 0) * (t - p.t0)
 
 // Stücke hintereinander: Das Ende eines Stücks ist der Anfang des nächsten (Ort und Zeit; die Geschwindigkeit darf springen)
 export function chainPieces(start: { readonly t: number; readonly x: number }, parts: readonly { readonly duration: number; readonly v: number; readonly a?: number }[]): MotionPiece[] {
@@ -90,11 +93,17 @@ export type MotionFigure = {
   // im x-t-Diagramm, erscheint, sobald die Zeit dort ist). Mit aUnit bekommt jeder Körper mit a ≠ 0 seinen Pfeil für a.
   readonly idx?: string
   readonly second?: SecondBody
-  readonly meet?: { readonly t: number; readonly x: number }
+  readonly meet?: { readonly t: number; readonly x: number; readonly label?: string }
   // seit Schritt 2b-2 (Bewegung in Abschnitten): Grenzen der Abschnitte (Zeiten in tUnit, ohne Anfang und Ende) als gestrichelte
   // Linien mit den Nummern der Abschnitte in allen Diagrammen; aPanel: dazu das a-t-Diagramm unter dem v-t-Diagramm (braucht aUnit)
   readonly sections?: readonly number[]
   readonly aPanel?: true
+  // seit Schritt 2b-3 (Bewegungsfunktionen): Messpunkte als Punkte im x-t- bzw. v-t-Diagramm (immer sichtbar, Farbe --vec-b);
+  // Tangente an die x-t-Kurve zur Zeit tangent (Steigung = momentane Geschwindigkeit, erscheint, sobald die Zeit dort ist);
+  // Sekante zwischen zwei Zeiten (secantSpan statt vom Start zum Ende); meet mit eigenem Namen (label, sonst „Treffpunkt“)
+  readonly points?: readonly { readonly panel: 'x' | 'v'; readonly t: number; readonly value: number }[]
+  readonly tangent?: number
+  readonly secantSpan?: { readonly from: number; readonly to: number }
 }
 
 // Skizze eines Diagramms als Antwort (seit Schritt 2b-2, „Welches v-t-Diagramm passt?“): Kurve der Größe shape (Ort,
@@ -108,7 +117,7 @@ export type MotionSketch = {
 }
 
 // Wert der Größe shape zur Zeit t im Stück p
-export const sketchValue = (p: MotionPiece, shape: MotionSketch['shape'], t: number) => (shape === 'x' ? pieceX(p, t) : shape === 'v' ? pieceV(p, t) : p.a)
+export const sketchValue = (p: MotionPiece, shape: MotionSketch['shape'], t: number) => (shape === 'x' ? pieceX(p, t) : shape === 'v' ? pieceV(p, t) : pieceA(p, t))
 
 // Nummer des Abschnitts zur Zeit t (ab 1) bei den Grenzen sections
 export const sectionAt = (sections: readonly number[], t: number) => 1 + sections.filter((b) => t >= b - 1e-9).length
@@ -122,8 +131,9 @@ export type SecondBody = {
 
 // Beschleunigung zur Zeit t (im Stück zu dieser Zeit, am Ende im letzten)
 export const accelerationAt = (pieces: readonly MotionPiece[], t: number) => {
-  for (const p of pieces) if (t < p.t1) return p.a
-  return pieces[pieces.length - 1].a
+  for (const p of pieces) if (t < p.t1) return pieceA(p, Math.max(t, p.t0))
+  const last = pieces[pieces.length - 1]
+  return pieceA(last, last.t1)
 }
 
 // ---------------------------------------------------------------- Zahlen

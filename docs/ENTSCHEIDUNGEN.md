@@ -2841,3 +2841,38 @@ Neue Entscheidungen unten anfügen.
     (vorher unter „Faktor $\frac{1}{2}$ vergessen“, obwohl einer dazukommt); beim Sinken heißt die halbe Strecke „bis zum Stillstand gerechnet“
     statt „Faktor vergessen“; eine Antwort der Frage 383 bekommt eine eigene Erklärung (die des Denkfehlers verriet die Lösung); Denkfehler
     passend zugeordnet, dafür zwei neue: „zwei Grenzen miteinander verrechnet“ und „Anfahren und Bremsen ohne Strecke“.
+- 20.11.2026: M10 Schritt 2b-3 (Baustein „Bewegungsfunktionen“, Spur B). Entscheidungen:
+  - **Ein Baustein, drei Rechenarten:** „ortsfunktion“ (ableiten), „integrieren“ (mit Startwert) und „messpunkte“ (Gerade durch Messwerte); in
+    PHYSIK.md drei Zeilen, in der Auswahl als ein Baustein, weil alle drei mit einer Bewegungsgleichung als Funktion der Zeit arbeiten. Mit 2b-3 ist
+    Schritt 2 („Bewegungen“) fertig.
+  - **Schreibweise:** Funktionen mit Zahlen ohne Einheiten an den Beiwerten, dahinter „($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$)“, wie in
+    Übungsaufgaben üblich; mit Einheiten an jedem Beiwert ($\mathrm{m/s^3}$ …) wurden die Formeln am Handy zu lang. Ergebnisse wie bisher mit
+    drei gültigen Ziffern und Einheit. Messwerte als kleine Tabelle (eine Zeile Zeiten, eine Zeile Werte) in einer eigenen Zeile der Aufgabe.
+  - **Rechnen mit Polynomen** in eigener kleiner Datei `phys/polynomial.ts` (Beiwerte als Liste, ableiten, integrieren, typische Fehler als falsch
+    umgeformte Polynome), nicht mit der Ableiten-Engine von Mathe: Deren Fehlerregeln und Texte gehören zu Mathe, hier braucht es Texte der
+    Physik (Startort, Einheit, Tangente) und Kommazahlen. Später nutzbar für Diagramme (Schritt 4) und Drehwinkel als Funktion (Schritt 7).
+  - **Stufen:** Grundlagen mit $t^2$ (konstante Beschleunigung), Vertiefung mit $t^3$ (Beschleunigung ändert sich), Klausurniveau mit Bedingung
+    ($v = 0$ für den Umkehrpunkt, $a = 0$ für die größte Geschwindigkeit) und quadratischer Gleichung bzw. zweimal integrieren. Umkehrpunkte nie bei
+    $x = 0$ (sonst sähe der Denkfehler „Umkehr am Nullpunkt“ richtig aus); Ergebnisse nie genau $0$ (die Toleranz im freien Modus ist relativ).
+  - **Situationen mit Maßstab:** 15 Körper, je einer mit Faktor für Orte, Geschwindigkeiten und Beschleunigungen (Spielzeuglok und Mähroboter klein,
+    Messwagen und Prüfschlitten groß); glaubhaft heißt im Zeitfenster höchstens $15\,\mathrm{m/s}$ und $10\,\mathrm{m/s^2}$ mal Maßstab. Menschen
+    (Radfahrerin, Inlineskaterin, Sprinter) fahren und laufen nie rückwärts und kommen darum beim Umkehrpunkt nicht vor.
+  - **Bild:** „Bewegung abspielen“ kann jetzt einen Ruck (`MotionPiece.j`: Beschleunigung ändert sich gleichmäßig, Ort mit $t^3$), dazu Tangente
+    (`tangent`, erscheint, sobald die Zeit dort ist), Sekante zwischen zwei Zeiten (`secantSpan`, mit Punkten an den Enden, über der Kurve, damit sie bei
+    fast gerader Kurve sichtbar bleibt), Messpunkte als Kreise (`points`) und einen Namen am markierten Punkt (`meet.label`, z. B. „Umkehrpunkt“).
+    Messpunkte einer gleichförmigen Bewegung ohne $a$-$t$-Diagramm.
+  - **Fehler:** „Startort vergessen“ (Messpunkte) und „Konstante vergessen“ (Integrieren) sind eine Regel `phys-fkt-startwert-vergessen`: beides ist
+    der fehlende Startwert der Bewegungsgleichung. „In die falsche Funktion eingesetzt“ (`phys-fkt-falsche-funktion`) deckt Ort statt
+    Geschwindigkeit, Geschwindigkeit statt Beschleunigung und umgekehrt ab. Eigene Regeln statt der älteren, wo deren Text nicht passte: Steigung
+    falsch herum (`phys-fkt-steigung-kehrwert` statt „Formel falsch herum umgestellt“), Mittel der Endwerte (`phys-fkt-mittel-der-endwerte`: stimmt nur
+    bei konstanter Beschleunigung, nicht „Abschnitte gleich lang“).
+  - **Nicht gebaut:** Drehwinkel als Funktion (kommt mit Schritt 7), Funktionen als Vektor (bei Bedarf mit den Würfen), Messwerte mit Streuung und
+    Ausgleichsgerade (die Vorlesung nimmt Punkte, die genau auf der Geraden liegen).
+  - **Nach der unabhängigen Prüfung** (4500 Aufgaben mit eigener Rechnung aus dem Aufgabentext, Wissensfragen nachgerechnet: keine Rechenfehler):
+    Wo die Geschwindigkeit negativ sein kann (Vertiefung „momentan“, Klausurniveau „zweimal integrieren“), heißt die Frage jetzt „Welche
+    Geschwindigkeit $v(t_1)$ …?“ statt „Wie schnell …?“, und der Betrag ist der typische Fehler `phys-bew-vorzeichen` (frei wurde er vorher als
+    „falsch“ gewertet). Die Fehlertexte der Bedingungen ($v = 0$, $a = 0$, $x = 0$) nennen die richtige Bedingung nicht mehr, sondern fragen
+    nach ihr; jede falsche Antwort der 13 neuen Wissensfragen hat eine eigene Erklärung, die die Antwort nicht verrät. „Am schnellsten“ heißt
+    jetzt „Geschwindigkeit am größten“ (ohne Zeitfenster wächst der Betrag irgendwann über alle Grenzen). „Startwert vergessen“ erklärt
+    auch $v_0$; kein doppeltes Minus mehr in den Erklärungen; Lernkarte „Umkehrpunkt“: „sonst kehrte er nicht um“ (mit $v = a = 0$ hält
+    ein Körper bei $t^3$ nur kurz an). Katalogbeispiele für alle 33 Regeln.

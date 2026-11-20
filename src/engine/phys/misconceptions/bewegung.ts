@@ -75,4 +75,17 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-rampen-ohne-strecke', name: 'Anfahren und Bremsen ohne Strecke', wrongText: 'Beim Anfahren und Bremsen kommt ein Fahrzeug kaum voran; zählen muss nur die Fahrt mit voller Geschwindigkeit.' },
   { id: 'phys-mis-grenzen-verrechnet', name: 'Zwei Grenzen miteinander verrechnet', wrongText: 'Gelten zwei Höchstgeschwindigkeiten, fährt man mit ihrem Mittelwert, ihrem Unterschied oder ihrer Summe.' },
   { id: 'phys-mis-flaeche-hoehe', name: T`Strecke an der Höhe des $v$-$t$-Diagramms abgelesen`, wrongText: T`Die Strecke liest man im $v$-$t$-Diagramm an der Höhe der Kurve ab.` },
+  // Bewegungsfunktionen (Schritt 2b-3)
+  { id: 'phys-mis-mittel-gleich-momentan', name: 'Mittlere und momentane Geschwindigkeit verwechselt', wrongText: 'Die mittlere Geschwindigkeit über eine Zeitspanne ist dasselbe wie die Geschwindigkeit an ihrem Ende.' },
+  { id: 'phys-mis-ableitung-a', name: 'Erste Ableitung des Orts als Beschleunigung gelesen', wrongText: T`Leitet man $x(t)$ einmal ab, erhält man die Beschleunigung.` },
+  { id: 'phys-mis-ableiten-integrieren', name: 'Ableiten und Integrieren verwechselt', wrongText: 'Vom Ort zur Geschwindigkeit kommt man durch Integrieren.' },
+  { id: 'phys-mis-koeffizient-a', name: T`Zahl vor $t^2$ als Beschleunigung gelesen`, wrongText: T`In $x(t)$ ist die Zahl vor $t^2$ die Beschleunigung.` },
+  { id: 'phys-mis-konstante-egal', name: 'Konstante beim Integrieren weggelassen', wrongText: 'Die Konstante beim Integrieren ändert nichts Wichtiges; man kann sie weglassen.' },
+  { id: 'phys-mis-startwerte-vertauscht', name: 'Startort und Startgeschwindigkeit verwechselt', wrongText: T`Integriert man $v(t)$ zum Ort, ist die Konstante die Startgeschwindigkeit $v_0$.` },
+  { id: 'phys-mis-gerade-ursprung', name: 'Gerade durch Messpunkte immer durch den Nullpunkt', wrongText: 'Eine Gerade durch Messpunkte einer Bewegung geht immer durch den Nullpunkt.' },
+  { id: 'phys-mis-achsenabschnitt-steigung', name: 'Achsenabschnitt und Steigung verwechselt', wrongText: T`Der Achsenabschnitt der Geraden im $x$-$t$-Diagramm ist die Geschwindigkeit.` },
+  { id: 'phys-mis-ort-gleich-tempo', name: 'Großer Ort heißt große Geschwindigkeit', wrongText: 'Wo der Ort eines Körpers groß ist, ist auch seine Geschwindigkeit groß.' },
+  { id: 'phys-mis-a-v-durch-t', name: T`Beschleunigung immer als $\frac{v}{t}$`, wrongText: T`Die Beschleunigung zu einer Zeit ist immer die Geschwindigkeit durch die Zeit.` },
+  { id: 'phys-mis-umkehr-nullpunkt', name: 'Umkehr am Nullpunkt der Achse', wrongText: T`Ein Körper kehrt dort um, wo sein Ort $x = 0$ ist.` },
+  { id: 'phys-mis-weg-gleich-verschiebung', name: 'Weg bei einer Umkehr wie die Verschiebung', wrongText: 'Auch wenn ein Körper unterwegs umkehrt, ist sein Weg der Betrag der Verschiebung.' },
 ]
