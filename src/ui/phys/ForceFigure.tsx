@@ -1,5 +1,5 @@
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
-import { dir, onBox, tipOf } from '../../engine/phys/forces.ts'
+import { dir, onBox, spanLabel, sub, tipOf } from '../../engine/phys/forces.ts'
 import { Formula } from '../Formula.tsx'
 
 // Freikörperbild (Physik, M10 Schritt 3a-1): Szene mit Unterlage, Körper, Seilen und Rollen, die Kräfte als Pfeile. Zum Antippen
@@ -53,6 +53,10 @@ export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Pro
     if (p.kind === 'wedge') textLabels.push({ at: wedgeLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: 'wedge' })
     if (p.kind === 'motion') textLabels.push({ at: p.label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `m-${p.tex}` })
     if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${p.tex}` })
+    // seit Schritt 3a-3: Namen in Kugeln und neben Maßlinien, frei stehende Namen
+    if (p.kind === 'ball' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.7rem]', key: `k-${p.tex}-${p.center.x}` })
+    if (p.kind === 'span') textLabels.push({ at: spanLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `s-${p.tex}` })
+    if (p.kind === 'label') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${p.tex}-${p.at.x}` })
   }
   return (
     <figure
@@ -221,6 +225,24 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
       )
     case 'rod':
       return <line data-prop="rod" x1={P(p.from).x} y1={P(p.from).y} x2={P(p.to).x} y2={P(p.to).y} stroke="var(--color-zinc-500)" strokeWidth={6} strokeLinecap="round" />
+    case 'span': {
+      // Maßlinie mit kurzen Endstrichen quer zur Linie
+      const d = sub(p.to, p.from)
+      const l = Math.hypot(d.x, d.y) || 1
+      const n = { x: (-d.y / l) * 5, y: (d.x / l) * 5 }
+      const tick = (q: Pt) => (
+        <line x1={P({ x: q.x - n.x, y: q.y - n.y }).x} y1={P({ x: q.x - n.x, y: q.y - n.y }).y} x2={P({ x: q.x + n.x, y: q.y + n.y }).x} y2={P({ x: q.x + n.x, y: q.y + n.y }).y} stroke="var(--color-zinc-600)" strokeWidth={1.2} />
+      )
+      return (
+        <g data-prop="span" data-span={p.tex}>
+          <line x1={P(p.from).x} y1={P(p.from).y} x2={P(p.to).x} y2={P(p.to).y} stroke="var(--color-zinc-600)" strokeWidth={1.2} />
+          {tick(p.from)}
+          {tick(p.to)}
+        </g>
+      )
+    }
+    case 'label':
+      return null
     case 'motion': {
       const tip = { x: p.from.x + dir(p.angle).x * p.length, y: p.from.y + dir(p.angle).y * p.length }
       const back = (k: number) => ({ x: tip.x + dir(p.angle + 180 + k).x * 7, y: tip.y + dir(p.angle + 180 + k).y * 7 })

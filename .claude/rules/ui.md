@@ -293,3 +293,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
   `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
   (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
+- Seit M10 Schritt 3a-3 zeigt der freie Modus (`FreeTaskScreen.tsx`) auch `resultForces` (Kräftebild, `ui/phys/ForceFigure.tsx`) nach „Richtig!“ und
+  am Ende des Lösungswegs; `ForceFigure` kennt Maßlinien (`span`, `data-span`) und frei stehende Namen (`label`), Einzelheiten in `physik-kraefte.md`.

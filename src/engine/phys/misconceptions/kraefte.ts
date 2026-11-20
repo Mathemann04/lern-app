@@ -28,4 +28,11 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-gleichfoermig-antrieb-null', name: 'Bei gleichbleibender Geschwindigkeit keine Antriebskraft', wrongText: 'Fährt ein Auto gleichmäßig schnell, braucht es keine Antriebskraft mehr.' },
   { id: 'phys-mis-resultierende-groesste', name: 'Größte Kraft für die resultierende gehalten', wrongText: 'Die resultierende Kraft ist die größte der Kräfte, die auf den Körper wirken.' },
   { id: 'phys-mis-betraege-addiert', name: 'Kräfte ohne Richtung addiert', wrongText: 'Die resultierende Kraft ist immer die Summe aller Kräfte, egal wohin sie zeigen.' },
+  // Gewicht und Gravitation (Schritt 3a-3)
+  { id: 'phys-mis-masse-ort', name: 'Masse hängt vom Ort ab', wrongText: 'Auf dem Mond hat ein Körper weniger Masse als auf der Erde.' },
+  { id: 'phys-mis-weltraum-schwerelos', name: 'Im Weltraum wirkt keine Gravitation', wrongText: 'In der Raumstation wirkt keine Gewichtskraft mehr, darum schweben die Astronauten.' },
+  { id: 'phys-mis-abstand-linear', name: 'Anziehung fällt einfach mit dem Abstand', wrongText: 'Bei doppeltem Abstand ziehen sich zwei Körper halb so stark an.' },
+  { id: 'phys-mis-r-oberflaeche', name: 'Abstand von der Oberfläche statt vom Mittelpunkt', wrongText: 'Im Gravitationsgesetz ist r die Höhe über dem Boden bzw. der Abstand der Oberflächen.' },
+  { id: 'phys-mis-federwaage-masse', name: 'Federwaage zeigt überall die Masse', wrongText: 'Eine Federwaage zeigt auf dem Mond dieselbe Masse an wie auf der Erde.' },
+  { id: 'phys-mis-g-nur-masse', name: 'g hängt nur von der Masse des Himmelskörpers ab', wrongText: 'Ein Planet mit der Masse der Erde hat an seiner Oberfläche dasselbe g wie die Erde, egal wie groß er ist.' },
 ]
