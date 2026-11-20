@@ -3116,3 +3116,14 @@ Neue Entscheidungen unten anfügen.
     Gravitation“ (Zentimeter nicht umgerechnet, Kraft um $10^{-13}\,\mathrm{N}$), weil durch die neuen Aufgaben dort andere Aufgaben gezogen werden.
   - **Denkfehler-Namen:** `phys-mis-pythagoras-jeder-winkel` ist neu, weil es `phys-mis-immer-pythagoras` schon mit anderem Namen bei den
     Verschiebungen gibt.
+  - **Nach der unabhängigen Prüfung** (1200 Aufgaben mit eigenen Formeln nachgerechnet, Knoten und Schlepper mit eigenem Gleichungssystem: alle
+    richtigen Antworten und die Zahlen der Wissensfragen stimmen): Bildunterschrift zu vertauschten Winkeln berichtigt (das Krafteck schließt sich
+    dann weder waagerecht noch senkrecht); beim Gleichgewicht kommt die Regel „Haltekraft in Richtung der resultierenden“ vor „Vorzeichen“ (zeigen
+    beide Kräfte nach links, haben beide denselben Wert, und die Antwort trug die unpassende Erklärung); die Texte zu „Minus im Kosinussatz“,
+    „Plus und Minus im Pythagoras vertauscht“, „Pythagoras bei schrägen Kräften“, „geteilt statt malgenommen“, „Last nur einem Seil zugerechnet“ und
+    „Winkel der Seile vertauscht“ nennen die richtige Formel nicht mehr (sie stand sonst im Formelschritt schon da); Treideln im Bild „längs und quer
+    zum Kanal“; zwei falsche Richtungen mit derselben Richtung ($-28{,}6^\circ$ und $331^\circ$) gibt es nicht mehr; Lasten an zwei Ketten, die oben
+    an einem Haken zusammenlaufen (Kran, Schild, Container, Bild am Nagel), haben ein eigenes Bild mit Ketten von den Ecken zum Haken statt eines
+    Knotens; das Betonteil am Kran mit zwei verschieden langen Ketten ist durch eine Glocke an einem Ring mit zwei Ketten ersetzt (dort gibt es
+    wirklich einen Knoten); beim Durchhang ist der Winkel gegen die Senkrechte mit dem Tangens der Fehler „Seiten im Tangens vertauscht“, mit dem
+    Sinus „Sinus und Kosinus vertauscht“; zwei ungenaue Sätze (Seilkraft „ein Vielfaches“ der Gewichtskraft; „trägt fast die ganze Lampe“).

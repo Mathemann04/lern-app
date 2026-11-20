@@ -3027,7 +3027,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Plus und Minus im Pythagoras vertauscht',
     wrongFormula: T`F_2 = \sqrt{F_\mathrm{res}^2 + F_1^2}`,
     why: {
-      detailed: T`Im rechtwinkligen Dreieck ist die Diagonale, hier die resultierende Kraft, die längste Seite: $F_\mathrm{res}^2 = F_1^2 + F_2^2$. Für die Diagonale addiert man die Quadrate; für eine der beiden Kräfte zieht man das Quadrat der anderen vom Quadrat der Diagonale ab.`,
+      detailed: T`Im rechtwinkligen Dreieck ist die Diagonale, hier die resultierende Kraft, die längste Seite. Prüfe deine Formel daran: Die Diagonale muss länger herauskommen als jede der beiden Kräfte, eine der beiden Kräfte kürzer als die Diagonale.`,
       short: 'Die Diagonale ist die längste Seite.',
     },
   },
@@ -3037,8 +3037,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Pythagoras, obwohl die Kräfte nicht senkrecht aufeinander stehen',
     wrongFormula: T`F_\mathrm{res} = \sqrt{F_1^2 + F_2^2}`,
     why: {
-      detailed: T`Der Pythagoras gilt nur, wenn die Kräfte einen rechten Winkel bilden. Schließen sie einen anderen Winkel $\varphi$ ein, kommt das Glied $2\,F_1\,F_2\cos\varphi$ dazu (Formel der Formelsammlung): Bei spitzem Winkel wird die resultierende Kraft größer, bei stumpfem kleiner.`,
-      short: T`Bei $\varphi \neq 90^\circ$ fehlt $2\,F_1\,F_2\cos\varphi$.`,
+      detailed: T`Der Pythagoras gilt nur, wenn die Kräfte einen rechten Winkel bilden. Bei einem anderen Winkel $\varphi$ zählt er mit: Bei spitzem Winkel ziehen die Kräfte mehr in dieselbe Richtung, die resultierende Kraft wird größer; bei stumpfem kleiner.`,
+      short: 'Der Pythagoras gilt nur im rechten Winkel.',
     },
   },
   {
@@ -3047,8 +3047,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Minus im Kosinussatz mit dem Winkel zwischen den Kräften',
     wrongFormula: T`F_\mathrm{res} = \sqrt{F_1^2 + F_2^2 - 2\,F_1\,F_2\cos\varphi}`,
     why: {
-      detailed: T`Mit dem Winkel $\varphi$ **zwischen** den Kräften heißt die Formel $F_\mathrm{res} = \sqrt{F_1^2 + F_2^2 + 2\,F_1\,F_2\cos\varphi}$. Das Minus gehört zum Kosinussatz im Krafteck, dessen Innenwinkel $180^\circ - \varphi$ ist. Mit Minus rechnet man die Länge der anderen Diagonale aus. Probe: Für $\varphi = 0^\circ$ muss $F_1 + F_2$ herauskommen.`,
-      short: T`Mit dem Winkel zwischen den Kräften: Plus.`,
+      detailed: T`Der Kosinussatz mit Minus gilt im Dreieck mit dessen Innenwinkel. Im Krafteck liegt der resultierenden Kraft aber der Winkel $180^\circ - \varphi$ gegenüber, nicht der Winkel $\varphi$ zwischen den Kräften. Mit Minus und $\varphi$ rechnet man die Länge der anderen Diagonale aus. Probe: Zeigen beide Kräfte in dieselbe Richtung ($\varphi = 0^\circ$), muss $F_1 + F_2$ herauskommen.`,
+      short: T`Probe mit $\varphi = 0^\circ$: Es muss $F_1 + F_2$ herauskommen.`,
     },
   },
   {
@@ -3077,7 +3077,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Durch die Winkelfunktion geteilt statt malgenommen (oder umgekehrt)',
     wrongFormula: T`F_x = \frac{F}{\cos\alpha}`,
     why: {
-      detailed: T`Eine Komponente ist kürzer als die Kraft: $F_x = F\cos\alpha$. Umgekehrt ist eine schräge Seilkraft größer als ihr senkrechter Anteil, der die Last trägt: Dort teilt man durch die Winkelfunktion. Prüfe, welche Größe die Hypotenuse ist; sie ist die längste.`,
+      detailed: T`Eine Komponente ist kürzer als die Kraft selbst, die Hypotenuse. Umgekehrt ist eine schräge Seilkraft größer als ihr senkrechter Anteil, der die Last trägt. Sinus und Kosinus sind höchstens 1: Prüfe, ob deine Formel die längste Seite des Dreiecks auch am längsten macht.`,
       short: 'Welche Größe ist die Hypotenuse?',
     },
   },
@@ -3124,11 +3124,11 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   {
     id: 'phys-zl-arctan-kehrwert',
     course: KRAEFTE,
-    name: 'Komponenten im Tangens vertauscht',
+    name: 'Seiten im Tangens vertauscht (Winkel gegen die falsche Achse)',
     wrongFormula: T`\gamma = \arctan\frac{F_x}{F_y}`,
     why: {
-      detailed: T`Gegen die $x$-Achse gilt $\tan\gamma = \frac{F_y}{F_x}$: Gegenkathete durch Ankathete. Mit $\frac{F_x}{F_y}$ bekommt man den Winkel gegen die $y$-Achse.`,
-      short: T`$\tan\gamma = \frac{F_y}{F_x}$.`,
+      detailed: T`Im Tangens steht die Gegenkathete über der Ankathete. Gegen die $x$-Achse ist das $\frac{F_y}{F_x}$; beim durchhängenden Seil der Durchhang über der halben Spannweite. Mit dem Kehrwert bekommt man den Winkel gegen die andere Achse, die Senkrechte.`,
+      short: 'Gegenkathete über Ankathete.',
     },
   },
   {
@@ -3147,7 +3147,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Last nur einem Seil zugerechnet',
     wrongFormula: T`F_\mathrm{S} = \frac{F_\mathrm{G}}{\sin\alpha}`,
     why: {
-      detailed: T`Die Last hängt an zwei Seilen bzw. Seilhälften, und beide tragen mit ihrem senkrechten Anteil: $2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$. Ohne die $2$ trüge ein Seil die ganze Last allein.`,
+      detailed: T`Die Last hängt an zwei Seilen bzw. Seilhälften, und beide tragen mit ihrem senkrechten Anteil zusammen die Gewichtskraft. Ohne den Faktor $2$ trüge ein Seil die ganze Last allein.`,
       short: 'Zwei Seile tragen gemeinsam.',
     },
   },
@@ -3187,8 +3187,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Winkel der beiden Seile vertauscht',
     wrongFormula: T`F_1 = \frac{F_\mathrm{G}\cos\alpha}{\sin(\alpha + \beta)}`,
     why: {
-      detailed: T`Löst man die beiden Gleichungen, steht im Zähler die Winkelfunktion des **anderen** Seils. Das passt zur Anschauung: Das steilere Seil, bzw. das Seil näher an der Zugrichtung, trägt mehr. Probe mit einem Grenzfall: Zeigt Seil 2 genau in die Richtung, in der die Last gehalten oder gezogen werden soll, muss Seil 1 gar nichts tragen.`,
-      short: 'Im Zähler steht der Winkel des anderen Seils.',
+      detailed: T`Die beiden Winkel stehen an der falschen Stelle. Prüfe mit einem Grenzfall: Zeigt Seil 2 genau in die Richtung, in der die Last gehalten oder gezogen werden soll, muss Seil 1 gar nichts tragen. Und das steilere Seil, bzw. das Seil näher an der Zugrichtung, trägt mehr.`,
+      short: 'Probe mit einem Grenzfall.',
     },
   },
   {

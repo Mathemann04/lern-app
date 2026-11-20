@@ -978,7 +978,7 @@ const ZL_ZWEI_SEILE = single({
   ],
   hint: T`Waagerecht: $F_1\cos 60^\circ = F_2\cos 20^\circ$. Welche Kraft muss größer sein?`,
   explanation: {
-    detailed: T`Waagerecht heben sich die Anteile auf: $F_1\cos 60^\circ = F_2\cos 20^\circ$, also $F_1 = F_2 \cdot \frac{\cos 20^\circ}{\cos 60^\circ} \approx 1{,}9\,F_2$. Das steile Seil zieht fast doppelt so stark; mit $F_1 = \frac{F_\mathrm{G}\cos 20^\circ}{\sin 80^\circ} \approx 0{,}95\,F_\mathrm{G}$ trägt es fast die ganze Lampe.`,
+    detailed: T`Waagerecht heben sich die Anteile auf: $F_1\cos 60^\circ = F_2\cos 20^\circ$, also $F_1 = F_2 \cdot \frac{\cos 20^\circ}{\cos 60^\circ} \approx 1{,}9\,F_2$. Das steile Seil zieht fast doppelt so stark: $F_1 = \frac{F_\mathrm{G}\cos 20^\circ}{\sin 80^\circ} \approx 0{,}95\,F_\mathrm{G}$; senkrecht trägt es $F_1 \sin 60^\circ \approx 0{,}83\,F_\mathrm{G}$, den größten Teil der Lampe.`,
     short: 'Das steilere Seil trägt mehr.',
   },
   cards: [CARD.seile],

@@ -289,7 +289,7 @@ function candidates(calc: Calc, stepId: string): Record<string, number[]> | null
     }
     const angles: [string, number][] = [
       ['halbe-spannweite', deg(inv(g.h / span))],
-      ['sin-cos', 90 - angle],
+      [tan ? 'arctan-kehrwert' : 'sin-cos', 90 - angle],
       ['phys-vorsatz-nicht-umgerechnet', deg(inv((2 * raw.h) / span))],
     ]
     if (stepId === 'winkel') {

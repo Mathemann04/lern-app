@@ -106,7 +106,7 @@ const factorOf = (unit: string) => (unit === '°' ? 1 : UNIT_FACTOR[unit])
 function numberStep(rng: Rng, o: NumberSpec, free: boolean): { step: GuidedStep; kept: Wrong[] } {
   const k = factorOf(o.unit)
   const show = showOf(o)
-  const wrongs = o.unit === '°' ? o.wrongs.filter((w) => angleGap(w.value, o.si) > 0.5) : o.wrongs
+  const wrongs = o.unit === '°' ? o.wrongs.filter((w, i) => angleGap(w.value, o.si) > 0.5 && o.wrongs.slice(0, i).every((v) => angleGap(v.value, w.value) > 0.5)) : o.wrongs
   const { choices, kept } = valueChoices(
     rng,
     o.si / k,
@@ -569,7 +569,14 @@ function komponenteTask(rng: Rng, ref: TaskRef, focus: string | undefined, refKi
   const value = F * TRIG[fr](th)
   const card = [ZERLEGEN_CARDS.komponenten]
   const note = `${s.text.replace('{F}', forceGiven('F', F, u)).replace('{ANG}', angText)} ${c === 'x' ? s.askX : s.askY}`
-  const drawingSpec = { force: { name: 'F', size: F, angle: s.down ? -a : a, color: 'a' as const }, ref: refKind, angleName: sym, names: ['F_x', 'F_y'] as const, axisNames: ['x', 'y'] as const }
+  const drawingSpec = {
+    force: { name: 'F', size: F, angle: s.down ? -a : a, color: 'a' as const },
+    ref: refKind,
+    angleName: sym,
+    names: ['F_x', 'F_y'] as const,
+    axisNames: ['x', 'y'] as const,
+    ...(s.id === 'treideln' ? { words: { ref: 'gegen den Kanal (Blick von oben)', x: 'längs des Kanals', y: 'quer zum Kanal' } } : {}),
+  }
   const refWord = refKind === 'h' ? (s.id === 'treideln' ? 'zum Kanal' : 'zur Waagerechten') : 'zur Senkrechten'
   const formel = formulaStep(
     rng,
@@ -810,11 +817,12 @@ function componentSteps(rng: Rng, fs: readonly Comp[], names: readonly { readonl
     const sym = axis === 'x' ? target.x : target.y
     const pre = sign === -1 ? '-\\left(' : ''
     const post = sign === -1 ? '\\right)' : ''
+    // beim Gleichgewicht die Regel „Richtung der resultierenden“ zuerst: Zeigen beide Kräfte nach links (unten), hat „Vorzeichen“ denselben Wert
     const wrongs: Wrong[] = [
+      ...(sign === -1 ? [{ rule: 'phys-zl-gleichgewicht-richtung', value: -right * k }] : []),
       { rule: 'phys-zl-sin-cos', value: sign * sumX(fs, other(f)) * k },
       { rule: 'phys-zl-vorzeichen', value: sign * sumAbs(fs, f) * k },
       { rule: 'phys-zl-bogenmass', value: sign * sumRad(fs, f) * k },
-      ...(sign === -1 ? [{ rule: 'phys-zl-gleichgewicht-richtung', value: -right * k }] : []),
     ]
     return valueStep(rng, {
       id: `komponente-${axis}`,
@@ -1183,6 +1191,8 @@ type Hang = {
   readonly gap?: { readonly spans: readonly number[]; readonly sags: readonly number[]; readonly sagUnit: 'm' | 'cm'; readonly line: string }
   // größte Kraft je Seil (Stufe 2, Höchstlast), in unit
   readonly limits?: readonly number[]
+  // zwei Ketten von der Last zu einem Haken darüber (kein Knoten): eigenes Bild
+  readonly sling?: true
 }
 
 export const HANGS: readonly Hang[] = [
@@ -1271,6 +1281,7 @@ export const HANGS: readonly Hang[] = [
     massUnit: 'kg',
     masses: [2, 3, 4, 5],
     limits: [60, 80, 100, 120],
+    sling: true,
   },
   {
     id: 'haengematte',
@@ -1305,6 +1316,7 @@ export const HANGS: readonly Hang[] = [
     massUnit: 't',
     masses: [1.2, 1.5, 2, 2.4],
     limits: [15, 20, 25, 30],
+    sling: true,
   },
   {
     id: 'lampion',
@@ -1357,6 +1369,7 @@ export const HANGS: readonly Hang[] = [
     massUnit: 'kg',
     masses: [12, 15, 18, 20],
     limits: [150, 200, 250, 300],
+    sling: true,
   },
   {
     id: 'kronleuchter',
@@ -1391,6 +1404,7 @@ export const HANGS: readonly Hang[] = [
     massUnit: 't',
     masses: [2, 2.5, 3, 4],
     limits: [25, 30, 40, 50],
+    sling: true,
   },
 ]
 
@@ -1429,7 +1443,8 @@ function seilTask(rng: Rng, ref: TaskRef, focus: string | undefined, ask: 'seil'
   const k = UNIT_FACTOR[u]
   const t = TRIG[fr](th)
   const card = [ZERLEGEN_CARDS.seile]
-  const given = knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [S, S], weight: FG }, 'given')
+  const sling = s.sling ? ({ sling: true } as const) : {}
+  const given = knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [S, S], weight: FG, ...sling }, 'given')
   const steps: GuidedStep[] = []
   let note: string
   let FGv: number
@@ -1544,7 +1559,7 @@ function seilTask(rng: Rng, ref: TaskRef, focus: string | undefined, ask: 'seil'
       cards: card,
       answerLabel: result.sym,
       resultLatex: T`${result.sym} = ${qtyLatex(result.value, u)}`,
-      resultDrawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [S, S], weight: FG, sizes: [FSv, FSv, FGv], mistake: hangMistake(FGv, u, FSv) }, 'done'),
+      resultDrawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [S, S], weight: FG, sizes: [FSv, FSv, FGv], mistake: hangMistake(FGv, u, FSv), ...sling }, 'done'),
       resultNote: 'Seilkräfte und Gewichtskraft aneinandergelegt ergeben ein geschlossenes Krafteck: Die Last hängt in Ruhe.',
     },
     form: `zl:1:seil:${ask}:${refKind}`,
@@ -1553,7 +1568,7 @@ function seilTask(rng: Rng, ref: TaskRef, focus: string | undefined, ask: 'seil'
 }
 
 // Stufe 2: Seil mit Durchhang (Masse, Winkel aus den Maßen, Seilkraft)
-export const DURCHHANG_RULES = ['phys-grav-masse-gewicht', 'phys-grav-mal-geteilt', 'phys-kb-masse-nicht-kg', 'phys-zl-halbe-spannweite', 'phys-zl-sin-cos', 'phys-vorsatz-nicht-umgerechnet', 'phys-zl-winkel-vergessen', 'phys-zl-zwei-vergessen']
+export const DURCHHANG_RULES = ['phys-grav-masse-gewicht', 'phys-grav-mal-geteilt', 'phys-kb-masse-nicht-kg', 'phys-zl-halbe-spannweite', 'phys-zl-sin-cos', 'phys-zl-arctan-kehrwert', 'phys-vorsatz-nicht-umgerechnet', 'phys-zl-winkel-vergessen', 'phys-zl-zwei-vergessen']
 
 function durchhangTask(rng: Rng, ref: TaskRef, focus: string | undefined, geometry: 'tan' | 'sin', fixed?: Hang): PhysCalc | null {
   const s = fixed ?? rng.pick(HANGS.filter((h) => h.gap))
@@ -1597,7 +1612,7 @@ function durchhangTask(rng: Rng, ref: TaskRef, focus: string | undefined, geomet
   const fComp = geometry === 'tan' ? (x: number) => 90 - atanD(x) : acosD
   const angleWrongs: Wrong[] = [
     { rule: 'phys-zl-halbe-spannweite', value: fRight(sag / span) },
-    { rule: 'phys-zl-sin-cos', value: fComp(ratio) },
+    { rule: geometry === 'tan' ? 'phys-zl-arctan-kehrwert' : 'phys-zl-sin-cos', value: fComp(ratio) },
     ...(gap.sagUnit === 'cm' && (geometry === 'tan' || (2 * sagRaw) / span < 1) ? [{ rule: 'phys-vorsatz-nicht-umgerechnet', value: fRight((2 * sagRaw) / span) }] : []),
   ]
   const fName = geometry === 'tan' ? 'tan' : 'sin'
@@ -1635,7 +1650,7 @@ function durchhangTask(rng: Rng, ref: TaskRef, focus: string | undefined, geomet
     unit: 'N',
     wrongs: fWrongs,
     hint: HINT_HANG(T`\alpha`, 'sin'),
-    detailed: T`Senkrecht tragen beide Hälften zusammen die Last: $2\,${S}\sin\alpha = ${FG}$, also $${S} = \frac{${FG}}{2\sin\alpha} = \frac{${qtyLatex(FGv, 'N')}}{2 \cdot \sin ${angleLatex(alpha)}} = ${qtyLatex(FSv, 'N')}$. Das ist ein Vielfaches der Gewichtskraft: Je straffer ein Seil, desto größer die Kraft darin.`,
+    detailed: T`Senkrecht tragen beide Hälften zusammen die Last: $2\,${S}\sin\alpha = ${FG}$, also $${S} = \frac{${FG}}{2\sin\alpha} = \frac{${qtyLatex(FGv, 'N')}}{2 \cdot \sin ${angleLatex(alpha)}} = ${qtyLatex(FSv, 'N')}$. Jede Seilhälfte zieht stärker, als die halbe Last wiegt: Je straffer ein Seil, desto größer die Kraft darin.`,
     cards: card,
     focus,
   })
@@ -1692,7 +1707,7 @@ function hoechstlastTask(rng: Rng, ref: TaskRef, focus: string | undefined, ask:
       hint: HINT_HANG(sym, fr),
       detailed: T`${DETAIL_HANG(sym, fr)} Mit der größten Seilkraft: $${FG} = 2\,${SM}\,${fn(fr)}${sym}$.`,
       cards: card,
-      drawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [SM, SM], weight: FG }, 'given'),
+      drawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [SM, SM], weight: FG, ...(s.sling ? { sling: true as const } : {}) }, 'given'),
     },
     focus,
   )
@@ -1758,7 +1773,7 @@ function hoechstlastTask(rng: Rng, ref: TaskRef, focus: string | undefined, ask:
       cards: card,
       answerLabel: resultSym,
       resultLatex: resultText,
-      resultDrawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [SM, SM], weight: FG, sizes: [Fmax, Fmax, FGv], mistake: hangMistake(FGv, u, Fmax) }, 'done'),
+      resultDrawing: knotDrawing({ alpha, beta: alpha, ref: refKind, angleNames: [sym, sym], names: [SM, SM], weight: FG, sizes: [Fmax, Fmax, FGv], mistake: hangMistake(FGv, u, Fmax), ...(s.sling ? { sling: true as const } : {}) }, 'done'),
       resultNote: 'Bei der größten Last ziehen beide Seile mit ihrer größten Kraft; das Krafteck schließt sich gerade noch.',
     },
     form: `zl:2:hoechstlast:${ask}:${refKind}`,
@@ -1784,7 +1799,7 @@ export const UNEVENS: readonly Uneven[] = [
   { id: 'lautsprecher', scene: 'Ein Lautsprecher hängt in einer Halle an zwei Seilen, die zu zwei Trägern führen: Seil 1 nach links, Seil 2 nach rechts.', the: 'der Lautsprecher', massUnit: 'kg', masses: [30, 40, 45, 60], rope: 'Seil' },
   { id: 'ladenschild', scene: 'Ein Ladenschild hängt an zwei Drahtseilen, die zu zwei Haken an der Hauswand führen: Seil 1 nach links, Seil 2 nach rechts.', the: 'das Schild', massUnit: 'kg', masses: [15, 18, 20, 25], rope: 'Seil' },
   { id: 'ampel', scene: 'Eine Ampel hängt an zwei Seilen zwischen zwei verschieden hohen Masten: Seil 1 führt nach links, Seil 2 nach rechts.', the: 'die Ampel', massUnit: 'kg', masses: [20, 25, 30, 35], rope: 'Seil' },
-  { id: 'betonteil', scene: 'Ein Kran hält ein Betonteil an zwei verschieden langen Ketten, die oben am Haken zusammenlaufen: Kette 1 führt nach links oben, Kette 2 nach rechts oben.', the: 'das Betonteil', massUnit: 't', masses: [0.8, 1.2, 1.5, 2], rope: 'Kette' },
+  { id: 'glocke', scene: 'Eine Glocke hängt in einem Turm an einem Ring, von dem zwei Ketten zu zwei Balken führen: Kette 1 nach links, Kette 2 nach rechts.', the: 'die Glocke', massUnit: 'kg', masses: [250, 400, 500, 800], rope: 'Kette' },
 ]
 
 export const UNSYM_RULES = ['phys-zl-sin-cos', 'phys-zl-vorzeichen', 'phys-zl-gegebene-kraft-vergessen', 'phys-zl-seile-vertauscht', 'phys-zl-gleich-angenommen', 'phys-grav-masse-gewicht', 'phys-zl-bogenmass']
@@ -1898,7 +1913,7 @@ function unsymTask(rng: Rng, ref: TaskRef, focus: string | undefined, asked: 1 |
           names: ['F_1', 'F_2'],
           weight: FG,
           sizes: [F1, F2, FGv],
-          mistake: { sizes: vertauscht, caption: T`Typischer Fehler (rot): Mit vertauschten Winkeln heben sich die waagerechten Anteile zwar auf, senkrecht fehlt aber ein Stück: Das Krafteck schließt sich nicht. Das steilere Seil trägt mehr.` },
+          mistake: { sizes: vertauscht, caption: T`Typischer Fehler (rot): Mit vertauschten Winkeln schließt sich das Krafteck nicht; es bleibt eine Lücke. Das steilere Seil trägt mehr.` },
         },
         'done',
       ),

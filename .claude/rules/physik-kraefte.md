@@ -102,7 +102,7 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   `phys-krafteck`, `phys-last-zwei-seile`. Bilder `phys/forceSum.ts` als `VectorDrawing` mit `scene` (gezeichnet von `ui/draw/VectorFigure.tsx`, also
   `data-testid="vector-figure"`): `pairDrawing` (Parallelogramm, Fehler `sum`/`diagonal`), `componentDrawing`, `polygonDrawing` (Krafteck rechts daneben,
   nur der Bogen der Ergebniskraft), `knotDrawing` (Krafteck darunter bei flachen Seilen unter 40°, sonst daneben; Fehler als Krafteck, das sich nicht
-  schließt), `sagDrawing` (Maße, flache Seile steiler gezeichnet), `towDrawing`. Erster Schritt: `drawing` nur mit Gegebenem (unbekannte Seilkräfte gleich
+  schließt; mit `sling` eigenes Bild `slingDrawing` für Ketten von den Ecken der Last zu einem Haken, `Hang.sling`), `sagDrawing` (Maße, flache Seile steiler gezeichnet), `towDrawing`. Erster Schritt: `drawing` nur mit Gegebenem (unbekannte Seilkräfte gleich
   lang, „nicht maßstäblich“), Ergebnis `resultDrawing` mit Phasen. Tests `phys/zerlegen.test.ts` (Angaben samt Gradzahlen aus dem Text, eigene Vektorsummen,
   Knoten und Schlepper mit der Cramerschen Regel, Formeln und Ansätze mit `parseLatexEquation` eingesetzt, jeder falsche Wert jedes Schritts seinem Fehler
   zugeordnet, Krafteck schließt sich), `kraefte.test.ts` prüft die Fehler ohne `phys-zl-`; Browser-Test `e2e/physik-zerlegen.spec.ts`. Im Fließtext nie

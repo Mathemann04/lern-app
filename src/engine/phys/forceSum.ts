@@ -120,6 +120,9 @@ export type ComponentSpec = {
   readonly names: readonly [string, string]
   // Achsen: waagerecht (x) und senkrecht (y), wenn die Aufgabe so heißt
   readonly axisNames: readonly [string, string]
+  // Worte für den Bezug des Winkels und die beiden Richtungen (sonst Waagerechte bzw. Senkrechte, waagerecht und senkrecht);
+  // Treideln: Winkel mit dem Kanal, längs und quer (Blick von oben)
+  readonly words?: { readonly ref: string; readonly x: string; readonly y: string }
 }
 
 export function componentDrawing(spec: ComponentSpec, stage: 'given' | 'done'): VectorDrawing {
@@ -139,9 +142,10 @@ export function componentDrawing(spec: ComponentSpec, stage: 'given' | 'done'): 
     arrows.push({ from: O, to: fx, color: 'c', label: spec.names[0], phase: 1 }, { from: O, to: fy, color: 'c', label: spec.names[1], phase: 1 })
     segments.push({ from: fx, to: f, color: 'muted', dashed: true, phase: 1 }, { from: fy, to: f, color: 'muted', dashed: true, phase: 1 })
   }
+  const words = spec.words ?? { ref: spec.ref === 'h' ? 'gegen die Waagerechte' : 'gegen die Senkrechte', x: 'waagerecht', y: 'senkrecht' }
   const caption = done
-    ? `Abspielen: Die Kraft $${spec.force.name}$ zerfällt in ihre Komponenten $${spec.names[0]}$ (waagerecht) und $${spec.names[1]}$ (senkrecht); die Kraft ist die Diagonale des Rechtecks aus beiden.`
-    : `Die Kraft $${spec.force.name}$ mit dem Winkel $${spec.angleName}$ gegen die ${spec.ref === 'h' ? 'Waagerechte' : 'Senkrechte'}.`
+    ? `Abspielen: Die Kraft $${spec.force.name}$ zerfällt in ihre Komponenten $${spec.names[0]}$ (${words.x}) und $${spec.names[1]}$ (${words.y}); die Kraft ist die Diagonale des Rechtecks aus beiden.`
+    : `Die Kraft $${spec.force.name}$ mit dem Winkel $${spec.angleName}$ ${words.ref}.`
   return { dim: 2, scene: true, arrows, points: [{ at: O }], segments, polygons: [], angles, caption, extent: [O, f, [reach, 0], [-0.6, 0]] }
 }
 
@@ -222,9 +226,12 @@ export type KnotSpec = {
   readonly sizes?: readonly [number, number, number]
   // typischer Fehler: falsche Seilkräfte; das Krafteck mit ihnen schließt sich nicht
   readonly mistake?: { readonly sizes: readonly [number, number]; readonly caption: string }
+  // zwei Ketten von den Ecken der Last zu einem Haken darüber (Kran, Schild, Bild am Nagel): kein Knoten, die Kräfte greifen an der Last an
+  readonly sling?: true
 }
 
 export function knotDrawing(spec: KnotSpec, stage: 'given' | 'done'): VectorDrawing {
+  if (spec.sling) return slingDrawing(spec, stage)
   const u1 = dirOf(180 - spec.alpha)
   const u2 = dirOf(spec.beta)
   const down: V2 = [0, -1]
@@ -298,6 +305,87 @@ export function knotDrawing(spec: KnotSpec, stage: 'given' | 'done'): VectorDraw
   } else {
     const ropes = spec.names[0] === spec.names[1] ? `die Seilkraft $${spec.names[0]}$ längs jedes Seils` : `die Seilkräfte $${spec.names[0]}$ und $${spec.names[1]}$ längs der Seile`
     parts.push(`Kräfte am Knoten: $${spec.weight}$ nach unten, ${ropes} (Pfeile nicht maßstäblich).`)
+  }
+  return { dim: 2, scene: true, arrows, points, segments, polygons, angles, caption: parts.join(' '), extent, ...(mistake ? { mistake } : {}) }
+}
+
+// Last an zwei gleich geneigten Ketten, die oben an einem Haken zusammenlaufen: Kette 1 von der linken Ecke nach rechts oben, Kette 2 von der
+// rechten Ecke nach links oben; die Kettenkräfte greifen an den Ecken an, die Gewichtskraft in der Mitte. Krafteck rechts daneben.
+function slingDrawing(spec: KnotSpec, stage: 'given' | 'done'): VectorDrawing {
+  const alpha = spec.alpha
+  const u1 = dirOf(alpha)
+  const u2 = dirOf(180 - alpha)
+  const down: V2 = [0, -1]
+  const done = stage === 'done' && spec.sizes !== undefined
+  const k = spec.sizes ? LONG / Math.max(...spec.sizes, ...(spec.mistake?.sizes ?? [])) : 0
+  const [l1, l2, lg] = spec.sizes && done ? spec.sizes.map((s) => s * k) : [2.6, 2.6, 2.6]
+  // halbe Breite zwischen den Ecken so, dass die Ketten länger sind als die Pfeile
+  const a = (Math.max(l1, l2) + 0.6) * Math.cos(alpha * RAD)
+  const H: V2 = [0, a * Math.tan(alpha * RAD)]
+  const A1: V2 = [-a, 0]
+  const A2: V2 = [a, 0]
+  const C: V2 = [0, -0.5]
+  const arrows: DrawArrow[] = [
+    { from: A1, to: plus(A1, times(u1, l1)), color: 'a', label: spec.names[0] },
+    { from: A2, to: plus(A2, times(u2, l2)), color: 'b', label: spec.names[1] },
+    { from: C, to: plus(C, times(down, lg)), color: 'c', label: spec.weight },
+  ]
+  const segments: DrawSegment[] = [
+    { from: A1, to: H, color: 'muted' },
+    { from: A2, to: H, color: 'muted' },
+    // Seil des Krans bzw. Nagel über dem Haken
+    { from: H, to: plus(H, [0, 0.9]), color: 'muted' },
+  ]
+  const polygons: DrawPolygon[] = [
+    {
+      points: [
+        [-a - 0.4, 0],
+        [a + 0.4, 0],
+        [a + 0.4, -1],
+        [-a - 0.4, -1],
+      ],
+      color: 'muted',
+    },
+  ]
+  const points: DrawPoint[] = [{ at: H, color: 'muted' }, { at: A1 }, { at: A2 }]
+  const angles: DrawAngle[] = []
+  if (spec.ref === 'v') {
+    segments.push({ from: H, to: plus(H, [0, -H[1]]), color: 'muted', dashed: true })
+    angles.push({ at: H, u: [0, -1.5], v: minus(A1, H), color: 'muted', label: spec.angleNames[0] }, { at: H, u: [0, -1.5], v: minus(A2, H), color: 'muted', label: spec.angleNames[1] })
+  } else {
+    angles.push({ at: A1, u: [1.5, 0], v: times(u1, 1.5), color: 'muted', label: spec.angleNames[0] }, { at: A2, u: [-1.5, 0], v: times(u2, 1.5), color: 'muted', label: spec.angleNames[1] })
+  }
+  const extent: V2[] = [A1, A2, plus(H, [0, 0.9]), [-a - 0.4, -1], plus(C, times(down, lg)), plus(A1, times(u1, l1)), plus(A2, times(u2, l2))]
+  const parts: string[] = []
+  let mistake: VectorDrawing['mistake']
+  if (done) {
+    const wide = Math.max(l1, ...(spec.mistake ? spec.mistake.sizes.map((m) => m * k) : [])) * Math.cos(alpha * RAD)
+    const P: V2 = [a + 1.4 + wide, 0]
+    const g = plus(P, times(down, lg))
+    const c1 = plus(g, times(u1, l1))
+    arrows.push(
+      { from: P, to: g, color: 'c', slideFrom: C, phase: 1 },
+      { from: g, to: c1, color: 'a', slideFrom: A1, phase: 2 },
+      { from: c1, to: plus(c1, times(u2, l2)), color: 'b', slideFrom: A2, phase: 3 },
+    )
+    extent.push(P, g, c1)
+    parts.push(`Kräfte an der Last im Verhältnis ihrer Beträge. Abspielen: Die drei Kräfte werden rechts aneinandergelegt; im Gleichgewicht schließt sich das Krafteck, ihre Summe ist $\\vec 0$.`)
+    if (spec.mistake) {
+      const m2 = plus(g, times(u2, spec.mistake.sizes[1] * k))
+      const m1 = plus(m2, times(u1, spec.mistake.sizes[0] * k))
+      mistake = {
+        arrows: [
+          { from: g, to: m2, color: 'bad' },
+          { from: m2, to: m1, color: 'bad' },
+        ],
+        segments: [{ from: m1, to: P, color: 'bad', dashed: true }],
+        caption: spec.mistake.caption,
+      }
+      extent.push(m2, m1)
+    }
+  } else {
+    const ropes = spec.names[0] === spec.names[1] ? `an jeder Ecke die Kraft $${spec.names[0]}$ längs der Kette` : `die Kräfte $${spec.names[0]}$ und $${spec.names[1]}$ längs der Ketten`
+    parts.push(`Kräfte an der Last: $${spec.weight}$ nach unten, ${ropes} zum Haken (Pfeile nicht maßstäblich).`)
   }
   return { dim: 2, scene: true, arrows, points, segments, polygons, angles, caption: parts.join(' '), extent, ...(mistake ? { mistake } : {}) }
 }
