@@ -11,10 +11,39 @@ import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.
 // Ohne Abspielen zeigt es das Ende (alles sichtbar), mit dem Regler „Zeit verschieben“ jede Stelle. Seit Schritt 2a-2 mit
 // Beschleunigung (figure.aUnit): ein zweiter Pfeil für a unter dem Pfeil für v (beim Bremsen gegen die Bewegung), a in der
 // Anzeige, die v-t-Kurve schräg. Seit Schritt 2a-3 auch senkrecht (figure.vertical): Achse z nach oben mit Pfeil, Boden und
-// Turm, Marken links, Pfeile für v und a rechts neben dem Körper (nach oben bzw. unten).
+// Turm, Marken links, Pfeile für v und a rechts neben dem Körper (nach oben bzw. unten). Seit Schritt 2b-1 mit zweitem Körper
+// (figure.second): zwei Spuren übereinander (der zweite in --vec-c), darüber eine Zeile mit den Namen, in beiden Diagrammen zwei
+// Kurven, im x-t-Diagramm der Treffpunkt (figure.meet) als Schnittpunkt mit Hilfslinien, sobald die Zeit dort ist.
 
 const T = String.raw
 const W = 320
+const COLOR_A = 'var(--vec-a)'
+const COLOR_B = 'var(--vec-c)'
+
+// Gestalt eines Körpers um (0, 0) auf der Straße bei y = 66 (Fahrzeug, Mensch oder Tier, Ball, Gegenstand)
+function BodyShape({ body, color }: { body: MotionFigureData['body']; color: string }) {
+  if (body === 'vehicle')
+    return (
+      <>
+        <rect x={-16} y={46} width={32} height={13} rx={3} fill={color} />
+        <path d="M -10 46 L -6 38 L 6 38 L 11 46 Z" fill={color} opacity="0.55" />
+        <circle cx={-9} cy={61} r={4.5} className="fill-zinc-700" />
+        <circle cx={9} cy={61} r={4.5} className="fill-zinc-700" />
+      </>
+    )
+  if (body === 'person')
+    return (
+      <>
+        <circle cx={0} cy={40} r={5} fill={color} />
+        <path d="M 0 45 L 0 56 M 0 56 L -5 65 M 0 56 L 5 65 M 0 49 L -6 53 M 0 49 L 6 53" stroke={color} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      </>
+    )
+  if (body === 'ball') return <circle cx={0} cy={57} r={7} fill={color} />
+  return <rect x={-8} y={50} width={16} height={14} rx={3} fill={color} />
+}
+
+// Name eines Körpers ohne Artikel („der Lkw“ → „Lkw“)
+const plainName = (name: string) => name.replace(/^(der|die|das) /, '')
 const DURATION_MS = 4500
 const STEPS = 400
 
@@ -61,20 +90,23 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const geometry = useMemo(() => {
     const xs: number[] = []
     const vs: number[] = []
-    for (let i = 0; i <= STEPS; i++) {
-      const tt = t0 + ((t1 - t0) * i) / STEPS
-      xs.push(positionAt(figure.pieces, tt))
-      vs.push(velocityAt(figure.pieces, tt) * figure.vFactor)
+    const all = [figure.pieces, ...(figure.second ? [figure.second.pieces] : [])]
+    for (const pieces of all) {
+      for (let i = 0; i <= STEPS; i++) {
+        const tt = t0 + ((t1 - t0) * i) / STEPS
+        xs.push(positionAt(pieces, tt))
+        vs.push(velocityAt(pieces, tt) * figure.vFactor)
+      }
+      for (const p of pieces) vs.push(p.v0 * figure.vFactor)
     }
-    for (const p of figure.pieces) vs.push(p.v0 * figure.vFactor)
     const marks = figure.marks.map((m) => m.at)
     const xr = axisRange(Math.min(...xs, ...marks), Math.max(...xs, ...marks))
     const vr = axisRange(Math.min(0, ...vs), Math.max(0, ...vs))
     const tr = { lo: t0, hi: t1, step: niceStep(t1 - t0, 5) }
-    const aMax = Math.max(...figure.pieces.map((p) => Math.abs(p.a)), 1e-12)
+    const aMax = Math.max(...all.flat().map((p) => Math.abs(p.a)), 1e-12)
     // Platz für die Pfeile auf der Seite, in die sie zeigen (auch a gegen die Bewegung)
-    const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && figure.pieces.some((p) => p.a < -1e-12))
-    const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && figure.pieces.some((p) => p.a > 1e-12))
+    const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a < -1e-12))
+    const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a > 1e-12))
     return { xr, vr, tr, vMax: Math.max(...vs.map(Math.abs), 1e-9), aMax, back, ahead }
   }, [figure, t0, t1])
 
@@ -139,6 +171,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const yx = yOf(xr)
   const yv = yOf(vr)
   const curve = (f: (tt: number) => number, y: (val: number) => number, until: number) => {
+    // f: Wert zur Zeit tt
     const pts: string[] = []
     for (let i = 0; i <= STEPS; i++) {
       const tt = t0 + ((t1 - t0) * i) / STEPS
@@ -149,8 +182,8 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     return pts.join(' ')
   }
   // v-t: je Stück eine eigene Linie (Sprünge ohne senkrechte Striche)
-  const vPieces = (until: number) =>
-    figure.pieces
+  const vPieces = (until: number, pieces = figure.pieces) =>
+    pieces
       .filter((p) => p.t0 < until + 1e-12)
       .map((p) => {
         const end = Math.min(p.t1, until)
@@ -168,6 +201,12 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   })()
   const xAt = (tt: number) => positionAt(figure.pieces, tt)
   const vAt = (tt: number) => velocityAt(figure.pieces, tt) * figure.vFactor
+  // zweiter Körper (seit Schritt 2b-1)
+  const second = figure.second
+  const x2At = (tt: number) => (second ? positionAt(second.pieces, tt) : 0)
+  const v2At = (tt: number) => (second ? velocityAt(second.pieces, tt) * figure.vFactor : 0)
+  const meet = figure.meet
+  const met = meet !== undefined && t >= meet.t - 1e-9 * Math.max(1, Math.abs(meet.t))
   const panel = (label: string, r: { lo: number; hi: number; step: number }, y: (val: number) => number, testId: string, content: ReactNode) => (
     <svg viewBox={`0 0 ${W} ${PT + PH + 30}`} className="h-auto w-full" role="img" aria-label={label} data-testid={testId}>
       {gridLines(r.lo, r.hi, r.step).map((g) => (
@@ -199,9 +238,13 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     </svg>
   )
   const xName = figure.xName ?? 'x'
+  const sub = (idx: string | undefined) => (idx ? T`_\mathrm{${idx}}` : '')
   const timeText = figure.clock !== undefined ? T`${clockOf(figure.clock + t)}\ \text{Uhr}` : T`t = ${shown(t, tr.step / 10)}\,\mathrm{${figure.tUnit}}`
   const xText = T`${xName} = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
-  const vText = T`v = ${shown(v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
+  const vText = T`v${second ? sub(figure.idx) : ''} = ${shown(v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
+  const x1Text = T`${xName}${sub(figure.idx)} = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
+  const x2Text = T`${xName}${sub(second?.idx)} = ${shown(x2At(t), xr.step / 10)}\,\mathrm{${figure.xUnit}}`
+  const v2Text = T`v${sub(second?.idx)} = ${shown(v2At(t), vr.step / 10)}\,\mathrm{${figure.vUnit}}`
   const aText = T`a = ${shown(aShown, aMax * (figure.aFactor ?? 1) >= 1 ? 0.01 : 0.001)}\,\mathrm{${figure.aUnit ?? ''}}`
   const sliderValue = Math.round(((t - t0) / (t1 - t0)) * 1000)
   const ariaTime = figure.clock !== undefined ? `${clockOf(figure.clock + t).replace('{:}', ':')} Uhr` : `${shown(t, tr.step / 10).replace('{,}', ',')} ${figure.tUnit}`
@@ -274,9 +317,82 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     </svg>
   )
 
+  // seit Schritt 2b-1: zwei Spuren übereinander, je Körper Pfeil für v (und a, wenn er beschleunigt)
+  const LANE = 64 + dy
+  // Blickrichtung: nach der Geschwindigkeit, im Stand nach der ersten Bewegung
+  const facingOf = (pieces: typeof figure.pieces, vNow: number) => {
+    if (Math.abs(vNow) > 1e-9) return Math.sign(vNow)
+    const p = pieces.find((q) => Math.abs(q.v0) > 1e-12 || Math.abs(q.a) > 1e-12)
+    return p ? Math.sign(p.v0 || p.a) || 1 : 1
+  }
+  const lanes = second
+    ? [
+        { pieces: figure.pieces, body: figure.body, name: figure.name, idx: figure.idx ?? '1', color: COLOR_A },
+        { pieces: second.pieces, body: second.body, name: second.name, idx: second.idx, color: COLOR_B },
+      ]
+    : []
+  const twoLaneTrack = (
+    <svg viewBox={`0 0 ${W} ${92 + dy + LANE}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}, ${second?.name ?? ''} bei ${shown(x2At(t), xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track" data-lanes="2">
+      {lanes.map((lane, k) => {
+        const off = k * LANE
+        const lx = roadX(positionAt(lane.pieces, t))
+        const lv = velocityAt(lane.pieces, t) * figure.vFactor
+        const la = accelerationAt(lane.pieces, t)
+        const face = facingOf(lane.pieces, lv)
+        const len = (Math.abs(lv) / vMax) * ARROW
+        const aL = hasA && Math.abs(la) > 1e-12 ? Math.max(14, (Math.abs(la) / aMax) * ARROW) : 0
+        const ad = la < 0 ? -1 : 1
+        return (
+          <g key={lane.idx} data-lane={lane.idx}>
+            <line x1={12} x2={W - 12} y1={66 + dy + off} y2={66 + dy + off} stroke="var(--vec-axis)" strokeWidth="2" />
+            <g transform={`translate(${lx.toFixed(1)} ${dy + off}) scale(${face} 1)`} data-body={lane.body}>
+              <BodyShape body={lane.body} color={lane.color} />
+            </g>
+            {len > 2 && (
+              <g data-arrow="v">
+                <line x1={lx} x2={lx + face * Math.max(len - 7, 0)} y1={vY + off} y2={vY + off} stroke={lane.color} strokeWidth="3" strokeLinecap="round" />
+                <polygon points={`${lx + face * len},${vY + off} ${lx + face * (len - 9)},${vY + off - 5} ${lx + face * (len - 9)},${vY + off + 5}`} fill={lane.color} />
+              </g>
+            )}
+            {aL > 0 && (
+              <g data-arrow="a" data-direction={ad === face ? 'mit' : 'gegen'}>
+                <line x1={lx} x2={lx + ad * (aL - 6)} y1={aY + off} y2={aY + off} stroke="var(--vec-b)" strokeWidth="2.5" strokeLinecap="round" />
+                <polygon points={`${lx + ad * aL},${aY + off} ${lx + ad * (aL - 8)},${aY + off - 4.5} ${lx + ad * (aL - 8)},${aY + off + 4.5}`} fill="var(--vec-b)" />
+                <text x={lx + ad * (aL + 4)} y={aY + off + 4} fontSize="13" fontStyle="italic" textAnchor={ad > 0 ? 'start' : 'end'} fill="var(--vec-b)" fontFamily="KaTeX_Math, serif">
+                  a
+                </text>
+              </g>
+            )}
+          </g>
+        )
+      })}
+      {figure.marks.map((m) => (
+        <g key={`${m.at}-${m.label}`} data-mark={m.label}>
+          <line x1={roadX(m.at)} x2={roadX(m.at)} y1={62 + dy + LANE} y2={72 + dy + LANE} stroke="var(--vec-axis)" strokeWidth="1.5" />
+          <text x={Math.min(W - 24, Math.max(24, roadX(m.at)))} y={86 + dy + LANE} fontSize="10" textAnchor="middle" className="fill-zinc-600">
+            {m.label}
+          </text>
+        </g>
+      ))}
+      {meet && met && <line x1={roadX(meet.x)} x2={roadX(meet.x)} y1={10} y2={70 + dy + LANE} stroke="var(--vec-b)" strokeWidth="1.5" strokeDasharray="4 3" data-meet="true" />}
+    </svg>
+  )
+  const legend = second && (
+    <div className="mx-auto flex w-full max-w-sm flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-700" data-testid="motion-legend">
+      {lanes.map((lane) => (
+        <span key={lane.idx} className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-full" style={{ background: lane.color }} aria-hidden="true" />
+          <Formula tex={T`\mathrm{${lane.idx}}`} />
+          <span>{plainName(lane.name)}</span>
+        </span>
+      ))}
+    </div>
+  )
+
   return (
-    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} aria-label={figure.words}>
-      {figure.vertical ? verticalTrack : (
+    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} data-bodies={second ? 2 : 1} data-met={meet ? String(met) : undefined} aria-label={figure.words}>
+      {legend}
+      {figure.vertical ? verticalTrack : second ? twoLaneTrack : (
       <svg viewBox={`0 0 ${W} ${92 + dy}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
         <line x1={12} x2={W - 12} y1={66 + dy} y2={66 + dy} stroke="var(--vec-axis)" strokeWidth="2" />
         {figure.marks.map((m) => (
@@ -326,12 +442,24 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         )}
       </svg>
       )}
-      <div className="mx-auto flex w-full max-w-sm flex-wrap justify-between gap-x-3" data-testid="motion-readout">
-        <Formula tex={timeText} />
-        <Formula tex={xText} />
-        <Formula tex={vText} />
-        {hasA && <Formula tex={aText} />}
-      </div>
+      {second ? (
+        <div className="mx-auto w-full max-w-sm" data-testid="motion-readout">
+          <Formula tex={timeText} />
+          <div className="grid grid-cols-2 gap-x-3">
+            <Formula tex={x1Text} />
+            <Formula tex={vText} />
+            <Formula tex={x2Text} />
+            <Formula tex={v2Text} />
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto flex w-full max-w-sm flex-wrap justify-between gap-x-3" data-testid="motion-readout">
+          <Formula tex={timeText} />
+          <Formula tex={xText} />
+          <Formula tex={vText} />
+          {hasA && <Formula tex={aText} />}
+        </div>
+      )}
       <div className="mx-auto w-full max-w-sm space-y-1">
         {panel(`${xName} in ${figure.xUnit}`, xr, yx, 'motion-xt', (
           <>
@@ -340,12 +468,33 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
               <line x1={tx(t0)} y1={yx(xAt(t0))} x2={tx(t1)} y2={yx(xAt(t1))} stroke="var(--vec-b)" strokeWidth="2" strokeDasharray="6 4" data-secant="true" />
             )}
             <polyline points={curve(xAt, yx, t)} fill="none" stroke="var(--vec-a)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            {second && (
+              <g data-curve="second">
+                <polyline points={curve(x2At, yx, t1)} fill="none" stroke={COLOR_B} strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
+                <polyline points={curve(x2At, yx, t)} fill="none" stroke={COLOR_B} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            )}
+            {meet && met && (
+              <g data-meet="true">
+                <line x1={tx(meet.t)} x2={tx(meet.t)} y1={yx(meet.x)} y2={PT + PH} stroke="var(--vec-b)" strokeWidth="1.5" strokeDasharray="4 3" />
+                <line x1={PL} x2={tx(meet.t)} y1={yx(meet.x)} y2={yx(meet.x)} stroke="var(--vec-b)" strokeWidth="1.5" strokeDasharray="4 3" />
+                <circle cx={tx(meet.t)} cy={yx(meet.x)} r={6} fill="none" stroke="var(--vec-b)" strokeWidth="2.5" />
+                <text x={tx(meet.t) + (tx(meet.t) > W - 90 ? -9 : 9)} y={yx(meet.x) + (yx(meet.x) < PT + 20 ? 16 : -8)} fontSize="11" textAnchor={tx(meet.t) > W - 90 ? 'end' : 'start'} fill="var(--vec-b)">
+                  Treffpunkt
+                </text>
+              </g>
+            )}
+            {second && <circle cx={tx(t)} cy={yx(x2At(t))} r={4.5} fill={COLOR_B} className="stroke-zinc-50" strokeWidth="2" />}
             <circle cx={tx(t)} cy={yx(x)} r={4.5} fill="var(--vec-a)" className="stroke-zinc-50" strokeWidth="2" />
           </>
         ))}
         {panel(`v in ${figure.vUnit}`, vr, yv, 'motion-vt', (
           <>
-            <polygon points={area} fill="var(--vec-a)" opacity="0.16" data-area="true" />
+            {!second && <polygon points={area} fill="var(--vec-a)" opacity="0.16" data-area="true" />}
+            {second &&
+              vPieces(t1, second.pieces).map(({ p, d }) => <path key={`full2${p.t0}`} d={d} fill="none" stroke={COLOR_B} strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />)}
+            {second && vPieces(t, second.pieces).map(({ p, d }) => <path key={`done2${p.t0}`} d={d} fill="none" stroke={COLOR_B} strokeWidth="3" strokeLinecap="round" />)}
+            {second && <circle cx={tx(t)} cy={yv(v2At(t))} r={4.5} fill={COLOR_B} className="stroke-zinc-50" strokeWidth="2" />}
             {vPieces(t1).map(({ p, d }) => (
               <path key={`full${p.t0}`} d={d} fill="none" stroke="var(--vec-a)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
             ))}

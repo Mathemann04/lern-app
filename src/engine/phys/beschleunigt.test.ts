@@ -561,9 +561,10 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
       expect(errors.has(id), `${id} fehlt in der Liste der Rechenart`).toBe(true)
       expect(onCards.has(id), `${id} steht auf keiner Karte der Bewegungen`).toBe(true)
     }
-    // die Regeln dieses Bausteins: nicht aus „Gleichförmige Bewegung“ und nicht die des Falls (Schritt 2a-3, fall.test.ts)
+    // die Regeln dieses Bausteins: nicht aus „Gleichförmige Bewegung“, nicht die des Falls (Schritt 2a-3, fall.test.ts) und nicht die
+    // von „Einholen und Treffen“ (Schritt 2b-1, einholen.test.ts)
     const old = new Set(physGenerators(COURSE).filter((g) => g.part === 'gleichfoermig').flatMap((g) => g.errors))
-    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id) && !/^phys-(fall|quad)-/.test(r.id))
+    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id) && !/^phys-(fall|quad|ein)-/.test(r.id))
     expect(fresh.length).toBeGreaterThanOrEqual(18)
     for (const rule of fresh) {
       expect(errors.has(rule.id), rule.id).toBe(true)
@@ -701,7 +702,8 @@ describe('Beschleunigen und Bremsen: freier Modus', () => {
   const engine = physCourseEngine(COURSE)
   it.each(LEVELS)('Stufe %i: jede Rechnung frei; Lösung in jeder passenden Einheit richtig, jeder Fehlerwert ist sein Fehler, gerundet richtig', (level) => {
     let seen = 0
-    for (let i = 0; i < 400; i++) {
+    // seit Schritt 2b-1 teilen sich mehr Bausteine die Nummern: mehr Nummern ansehen
+    for (let i = 0; i < 600; i++) {
       const ref = { level, seed: GENERATED_MIN + ((77 + i * 104729) % (GENERATED_MAX - GENERATED_MIN)) }
       if (!ofPart(ref)) continue
       seen++

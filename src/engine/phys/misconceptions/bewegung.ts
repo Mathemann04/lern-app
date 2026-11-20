@@ -49,4 +49,15 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-zwei-loesungen', name: 'Von zwei positiven Lösungen ist immer eine falsch', wrongText: 'Hat die quadratische Gleichung zwei positive Lösungen, ist eine davon ein Rechenfehler.' },
   { id: 'phys-mis-unten-schneller', name: 'Nach unten geworfen trifft schneller auf als nach oben geworfen', wrongText: 'Von einer Brücke gleich schnell geworfen, trifft ein nach unten geworfener Stein schneller auf als ein nach oben geworfener.' },
   { id: 'phys-mis-bremsen-rueckwaerts', name: 'Formeln des Bremsens auch nach dem Stillstand', wrongText: 'Die Formeln des Bremsens gelten auch nach dem Stillstand weiter.' },
+  // Einholen und Treffen (Schritt 2b-1)
+  { id: 'phys-mis-relativ-summe', name: 'Hintereinander mit der Summe der Geschwindigkeiten gerechnet', wrongText: 'Auch wenn zwei Körper in dieselbe Richtung fahren, kommen sie sich mit der Summe ihrer Geschwindigkeiten näher.' },
+  { id: 'phys-mis-relativ-differenz', name: 'Entgegen mit dem Unterschied der Geschwindigkeiten gerechnet', wrongText: 'Kommen sich zwei Körper entgegen, zählt nur der Unterschied ihrer Geschwindigkeiten.' },
+  { id: 'phys-mis-relativ-einer', name: 'Nur die Geschwindigkeit eines Körpers zählt', wrongText: 'Wie schnell sich der Abstand zweier Körper ändert, hängt nur vom schnelleren ab.' },
+  { id: 'phys-mis-treffpunkt-mitte', name: 'Treffpunkt immer in der Mitte', wrongText: 'Zwei Körper, die gleichzeitig aufeinander zu starten, treffen sich immer in der Mitte.' },
+  { id: 'phys-mis-schnittpunkt-geschwindigkeit', name: T`Schnittpunkt im $x$-$t$-Diagramm als gleiche Geschwindigkeit gelesen`, wrongText: T`Schneiden sich zwei Kurven im $x$-$t$-Diagramm, sind beide dort gleich schnell.` },
+  { id: 'phys-mis-spaeter-start-t', name: 'Späterer Start ohne Zeitversatz', wrongText: 'Startet ein Körper später, setzt man in seine Ortsfunktion trotzdem einfach $t$ ein.' },
+  { id: 'phys-mis-eigene-uhr', name: 'Für jeden Körper eine eigene Uhr', wrongText: 'Beim Gleichsetzen darf jeder Körper seinen eigenen Nullpunkt und seine eigene Uhr haben.' },
+  { id: 'phys-mis-einholen-gleich-schnell', name: 'Beim Einholen sind beide gleich schnell', wrongText: 'In dem Augenblick, in dem einer den anderen einholt, sind beide gleich schnell.' },
+  { id: 'phys-mis-abstand-start', name: 'Abstand schrumpft sofort nach dem Anfahren', wrongText: 'Fährt der Verfolger aus dem Stand los, wird der Abstand sofort kleiner.' },
+  { id: 'phys-mis-parabel-vor-start', name: 'Ortsfunktion des Anfahrenden auch vor seinem Start benutzt', wrongText: 'Die Ortsfunktion eines Körpers, der aus dem Stand anfährt, gilt auch vor seinem Start.' },
 ]

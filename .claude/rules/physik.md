@@ -194,3 +194,20 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   241–244, 341–343 (dazu 324 im Teil `beschleunigt`), Karten `phys-freier-fall`, `phys-senkrechter-wurf`, `phys-zeit-quadratisch`. Tests
   `phys/fall.test.ts` (Angaben aus dem Text gelesen, eigene Formeln, jeder Fehlerwert des letzten Schritts, Formeln mit `parseLatexEquation`
   ausgewertet, Lösungen lösen die Gleichung, Bild passt), Browser-Test `e2e/physik-fall.spec.ts`.
+- Baustein „Einholen und Treffen“ (2b-1, Id `einholen`) `generators/einholen.ts`, zwei Rechenarten: `einholen` (frei) und `fahrplan` (nur Stufe 3,
+  nicht frei, endet mit der Uhrzeit). Körper `Agent` (who/the/acc/dat/gen, Index `idx` für $x_\mathrm{L}$, Fürwörter über den Artikel). `PAIRS`
+  (16 gleichförmige Paare, `mode` treffen/einholen, `unit` kmh = km, h, km/h und Verzögerung in min bzw. ms = m, s, m/s; `kmhIn` eine
+  Geschwindigkeit in km/h zum Umrechnen; `mark` für „an der Brücke vorbei“; `timetable` für den Fahrplan). Fälle `CONFIGS` treffen,
+  treffen-spaeter, vorsprung, spaeter (erster Körper bei 0 ab t = 0, zweiter $x_2$ mit Formel, falschen Ortsfunktionen `x2Alts` und
+  allgemeinen Lösungen `tAlts`, je mit Wert). Stufe 1 `basicTask` (Fragen zeit, weg-a, weg-b, geschwindigkeit, abstand), Stufe 2 `deepTask`
+  (Ortsfunktionen, gleichsetzen, einsetzen, dann ort/weg-b/fahrzeit), Stufe 3 `startTask` mit `STARTERS` (11 Szenen ampel/vorsprung/entgegen,
+  `scene` mit {v} {a} {d} {start}, `vmax` glaubhaft) und `distanceTask` (größter Abstand). Treffzeit `meetRoot(c0, cv, h, τ)` = größere Lösung
+  von h (t − τ)² = c0 + cv t. Zwei Ortsfunktionen stehen untereinander in einem `aligned` (`twoLines`), sonst brach die Formel am Handy um.
+  Folgefehler nur aus Antworten, die vorher wirklich dastanden (`shownKept`), eigene Fehler eines Schritts vor weitergerechneten mit
+  derselben Regel (`carry`). Gezielt üben: `EINHOLEN_LEVEL_RULES`, `FAHRPLAN_RULES`. Bild: `MotionFigure` mit `idx`, `second` (Körper, Name,
+  Index, eigene Stücke über dieselbe Zeit) und `meet` (Zeit und Ort in den Einheiten des Bilds; km/h-Aufgaben in min); `ui/phys/MotionFigure.tsx`
+  zeichnet dann zwei Spuren (`data-lanes="2"`, `data-lane`, zweiter Körper `--vec-c`), Namen darüber (`motion-legend`), Anzeige in zwei Spalten,
+  zwei Kurven je Diagramm, Treffpunkt `data-meet` erst ab der Treffzeit (`data-met` am Bild), ohne Fläche unter v(t). Fragen 161–164, 261–264,
+  361–364, Karten `phys-treffen`, `phys-ortsfunktionen-gleichsetzen`, `phys-einholen-anfahren`. Tests `phys/einholen.test.ts` (Angaben aus dem
+  Text gelesen, auch die Reihenfolge der Platzhalter einer Szene; Formeln mit `\mathrm`-Index für den Formel-Leser zu `v_X` umgeschrieben),
+  Browser-Test `e2e/physik-einholen.spec.ts`.

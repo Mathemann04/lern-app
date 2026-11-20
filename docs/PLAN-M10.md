@@ -401,7 +401,29 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        senkrecht: Achse $z$ mit Pfeil nach oben, Boden, Turm bzw. Brücke bei einer Abwurfhöhe, Marken (Abwurf, Gipfel, gesuchte Höhe),
        Pfeil für $v$ nach oben oder unten, Pfeil für $a$ immer nach unten, $z$-$t$-Parabel und fallende $v$-$t$-Gerade. 12 Wissensfragen
        (11 zum Fall, eine zum Bremsen), 10 Rechenfehler (dazu 15 aus 2a-1 und 2a-2), 12 Denkfehler, drei Lernkarten.
-   - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild.
+   - **2b:** einholen und treffen, Abschnitte, Bewegungsfunktionen; zwei Körper im Bild. Geteilt (20.11.2026):
+     - **2b-1 (fertig, 20.11.2026):** Baustein „Einholen und Treffen“ (Id `einholen`) mit zwei Rechenarten. „Einholen“ (alle Stufen, auch
+       frei) aus 16 Paaren gleichförmiger Körper (Güterzug und ICE, Radfahrerin und Wanderer, Frachtschiff und Motorboot, Joggerin und Läufer,
+       Lagerroboter und Gabelstapler, Auto und Lkw, Hund und Joggerin, Drohne und Läufer …) und 11 Szenen mit Anfahren aus dem Stand (Moped an
+       der Ampel, Streifenwagen, ICE im Bahnhof, Gepard und Hase, Bus und Radfahrerin, Motorboot am Steg …). Grundlagen: beide starten
+       gleichzeitig, aufeinander zu oder hintereinander; Formel schon aufgelöst wählen ($t = \frac{d}{v_1 + v_2}$ bzw. $\frac{d}{v_1 - v_2}$),
+       einsetzen; gefragt Zeit, Strecke eines Körpers, die Geschwindigkeit des anderen aus der Zeit der Begegnung oder der Abstand nach einer
+       Zeit. Vertiefung: Ortsfunktionen mit einem Nullpunkt und einer Uhr (Abstand $d$, späterer Start mit $t - t_0$), gleichsetzen und
+       allgemein nach $t$ auflösen, umrechnen (Minuten in Stunden, $\mathrm{km/h}$ in $\mathrm{m/s}$) und einsetzen; gefragt Zeit, Treffpunkt,
+       Strecke des zweiten Körpers oder seine Fahrzeit. Klausurniveau: einer fährt aus dem Stand an (an der Ampel auch $t_0$ später), der andere
+       gleichförmig hinterher, voraus oder entgegen: Ortsfunktionen mit Zahlen, gleichsetzen (Klammer $(t - t_0)^2$ ausmultiplizieren),
+       quadratische Gleichung lösen, sinnvolle Lösung (die andere liegt vor dem Start, bei $0$ oder ist negativ); gefragt Zeit, Treffpunkt,
+       Geschwindigkeit beim Einholen oder der größte Abstand davor (wenn beide gleich schnell sind). „Fahrplan“ (nur Klausurniveau, nur
+       geführt): Abfahrtszeiten zweier Züge, Schiffe oder Autos, Zeitversatz in Stunden, Ortsfunktionen mit Zahlen und Einheiten, Treffzeit,
+       Uhrzeit oder Ort. Bild „Bewegung abspielen“ mit zwei Körpern: zwei Spuren übereinander (der zweite in Blaugrün), Namen mit Index
+       darüber, Anzeige beider Orte und Geschwindigkeiten, in beiden Diagrammen zwei Kurven, im $x$-$t$-Diagramm der Treffpunkt als
+       Schnittpunkt mit Hilfslinien (erst, wenn die Zeit dort ist), späterer Start als waagerechtes Stück; das Bild läuft etwas über das
+       Treffen hinaus. 12 Wissensfragen, 12 Rechenfehler (dazu 13 aus 2a-1 bis 2a-3 und „Einheiten und Messwerte“), 10 Denkfehler, drei
+       Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) kommen bei Bedarf mit 2b-2.
+     - **2b-2:** Bewegung in mehreren Abschnitten (Fall, Bremsen, gleichmäßiges Sinken; Endwerte eines Abschnitts sind Startwerte des
+       nächsten), Fahrt in Abschnitten mit zwei Grenzen; $a$-$t$-, $v$-$t$-, $x$-$t$-Diagramm der Abschnitte.
+     - **2b-3:** Bewegungsfunktionen: Ortsfunktion als Polynom ableiten (mittlere und momentane Geschwindigkeit, Beschleunigung),
+       Geschwindigkeit integrieren mit Startort, Messpunkte zu einer Bewegungsgleichung.
 3. **Kräfte**
    - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
@@ -703,6 +725,32 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Wurfrichtung; $g$ als Geschwindigkeit oder Strecke; nach unten positiv auf einer Achse nach oben; geworfener Körper stärker
   beschleunigt; Steigen und Fallen verschieden lang; Aufprallgeschwindigkeit wächst wie die Höhe; negative Zeit als Betrag; von zwei
   positiven Lösungen eine falsch; nach unten geworfen schneller unten; Formeln des Bremsens auch nach dem Stillstand.
+
+  Seit Schritt 2b-1 (Katalogbeispiele in `phys/einholen.test.ts`; dort werden die Angaben aus dem Aufgabentext gelesen, Ergebnis und die
+  Fehlerwerte des letzten Schritts mit eigenen Formeln nachgerechnet, Formeln und Ortsfunktionen zum Auswählen mit dem Formel-Leser
+  ausgewertet: die richtigen Ortsfunktionen treffen sich zur nachgerechneten Zeit, die falschen nicht):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-ein-relativ-summe` | Geschwindigkeiten addiert, obwohl beide in dieselbe Richtung fahren | Auto $120\,\mathrm{km/h}$ hinter Lkw $80\,\mathrm{km/h}$, $2\,\mathrm{km}$: $0{,}6$ statt $3\,\mathrm{min}$ |
+  | `phys-ein-relativ-differenz` | Geschwindigkeiten abgezogen, obwohl beide aufeinander zu fahren | Güterzug $80$, ICE $200\,\mathrm{km/h}$, $14\,\mathrm{km}$: $7$ statt $3\,\mathrm{min}$ |
+  | `phys-ein-nur-einer` | Nur die Bewegung eines Körpers berücksichtigt | dasselbe: $\frac{14\,\mathrm{km}}{80\,\mathrm{km/h}} = 10{,}5\,\mathrm{min}$ |
+  | `phys-ein-zeitversatz-vergessen` | Späteren Start nicht berücksichtigt: $t$ statt $t - t_0$ | $x_\mathrm{A}(t) = v_\mathrm{A}\,t$ |
+  | `phys-ein-zeitversatz-vorzeichen` | Späterer Start mit $t + t_0$ statt $t - t_0$ | $x_\mathrm{A}(t) = v_\mathrm{A}\,(t + t_0)$ |
+  | `phys-ein-falsche-uhr` | Zeit ab dem Start des anderen Körpers gezählt | Auto $3\,\mathrm{min}$ später: Fahrzeit $9$ statt $6\,\mathrm{min}$ |
+  | `phys-ein-anderer-koerper` | Strecke des anderen Körpers genommen | Güterzug und ICE wie oben: $s_\mathrm{G} = 10$ statt $4\,\mathrm{km}$ |
+  | `phys-ein-binom` | Klammer $(t - t_0)^2$ falsch ausmultipliziert | $(t - 4)^2 = t^2 - 16$ |
+  | `phys-ein-start-loesung` | Lösung beim oder vor dem Start genommen | Radfahrer $5\,\mathrm{m/s}$, Motorrad $1{,}5\,\mathrm{m/s^2}$ vier Sekunden später: $1{,}19$ statt $13{,}5\,\mathrm{s}$ |
+  | `phys-ein-gleich-schnell` | Beim Einholen gleich schnell angenommen | Auto aus dem Stand holt Lkw mit $15\,\mathrm{m/s}$ ein: $15$ statt $30\,\mathrm{m/s}$ |
+  | `phys-ein-abstand-treffpunkt` | Größten Abstand beim Treffpunkt gesucht | $x_\mathrm{A} = x_\mathrm{L}$, also $\Delta x = 0$ |
+  | `phys-ein-abstand-start` | Größten Abstand beim Anfahren gesucht | $\Delta x_\text{max}$ bei $t = t_0$ |
+
+  Dazu aus 2a-1 bis 2a-3 `phys-bew-vorzeichen` (Gegenverkehr mit $+v$), `-startort` (Abstand bzw. Vorsprung vergessen), `-kehrwert`,
+  `-mal-statt-geteilt`, `-halb-vergessen`, `-umstellen-vorzeichen`, `-nicht-umgerechnet` (auch Minuten als Stunden), `-kmh-mal`, `-startzeit`
+  (Uhrzeit als $t_0$), `phys-quad-nenner`, `-minus-b`, `-negative-zeit` und aus „Einheiten und Messwerte“ `phys-zeit-dezimal`. Denkfehler der
+  Wissensfragen seit 2b-1: hintereinander mit der Summe, entgegen mit dem Unterschied der Geschwindigkeiten; nur die Geschwindigkeit eines
+  Körpers zählt; Treffpunkt immer in der Mitte; Schnittpunkt im $x$-$t$-Diagramm als gleiche Geschwindigkeit; späterer Start ohne Zeitversatz;
+  für jeden Körper eine eigene Uhr; beim Einholen gleich schnell; Abstand schrumpft sofort nach dem Anfahren; Ortsfunktion des Anfahrenden auch
+  vor seinem Start.
 
   Dazu aus „Einheiten und Messwerte“ `phys-zeit-dezimal` ($45\,\mathrm{min} = 0{,}45\,\mathrm{h}$, Pausen, Uhrzeiten) und
   `phys-vorsatz-falsch` ($1\,\mathrm{km} = 100\,\mathrm{m}$). Denkfehler der Wissensfragen seit 2a-1: gleichförmig mit gleichmäßig

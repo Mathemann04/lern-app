@@ -319,9 +319,12 @@ describe('Freier Fall und senkrechter Wurf: Gegenrechnung', () => {
       const eq = /Löse \$(.*) = 0\$/.exec(roots.question)![1]
       const parsed = parseLatexEquation(`${eq} = 0`)
       if (!parsed.ok || !parsed.lhs) throw new Error(eq)
-      // die angezeigten Lösungen (drei gültige Ziffern) machen die Gleichung fast null
+      // die angezeigten Lösungen (drei gültige Ziffern) machen die Gleichung fast null; seit Schritt 2b-1 zählt dabei auch, wie steil
+      // die Parabel dort ist (Rundung auf drei Ziffern verschiebt t um bis zu 0,5 %, bei großer Steigung ändert das den Wert merklich)
       const scale = Math.max(...[...eq.matchAll(/(\d+(?:\{,\}\d+)?)/g)].map((m) => num(m[1])))
-      for (const t of [t1, t2]) expect(Math.abs(evaluate(parsed.lhs, { t })), `${calc.form}: ${eq} mit ${t}`).toBeLessThan(0.03 * scale)
+      const lhs = parsed.lhs
+      const slope = (t: number) => Math.abs(evaluate(lhs, { t: t + 1e-4 }) - evaluate(lhs, { t: t - 1e-4 })) / 2e-4
+      for (const t of [t1, t2]) expect(Math.abs(evaluate(lhs, { t })), `${calc.form}: ${eq} mit ${t}`).toBeLessThan(0.03 * scale + slope(t) * 0.006 * Math.abs(t))
       checked++
     }
     expect(checked).toBeGreaterThan(150)

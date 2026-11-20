@@ -2701,3 +2701,25 @@ Neue Entscheidungen unten anfügen.
     sagt nicht mehr, die Zeit werde immer negativ (bei der Zeit bis zu einem Ort wird sie nur zu klein); die Lösung nach dem Stillstand heißt
     überall $t_1$; „solange … noch fährt“ heißt „solange sich … noch bewegt“ (auch Gepard, Sprinterin, Paket). Neuer Test: Folgefehler bei zwei
     Größen stehen oben als Antwort.
+- 20.11.2026: M10 Schritt 2b-1 (Bewegungen: Einholen und Treffen, Spur B). Entscheidungen:
+  - **Schritt 2b geteilt** wie 2a: 2b-1 Einholen und Treffen (mit dem Bild für zwei Körper), 2b-2 Bewegung in Abschnitten, 2b-3
+    Bewegungsfunktionen. Je Sitzung ein Teil; jeder lässt sich für sich ausprobieren.
+  - **Rechenweg je Stufe:** Grundlagen mit der schon aufgelösten Formel ($t = \frac{d}{v_1 + v_2}$ bzw. $\frac{d}{v_1 - v_2}$), weil beide
+    gleichzeitig starten; ab Vertiefung immer der Weg der Vorlesung (ein Nullpunkt, eine Uhr, beide Ortsfunktionen, gleichsetzen, erst allgemein,
+    dann mit Zahlen); auf Klausurniveau Ortsfunktionen gleich mit Zahlen (wie beim Wurf von einer Höhe), dann quadratische Gleichung mit
+    Lösungsformel und „Sinnvolle Lösung“. Der größte Abstand vor dem Einholen (bei gleicher Geschwindigkeit) und die Geschwindigkeit beim
+    Einholen kamen dazu, weil sie typische Klausurfragen sind und den häufigsten Denkfehler („beim Einholen gleich schnell“) treffen.
+  - **Schreibweise:** Index nach dem Körper ($x_\mathrm{R}$, $v_\mathrm{M}$), Abstand bzw. Vorsprung $d$, späterer Start $t_0$, Fahrzeit des
+    später gestarteten $t - t_0$, Abstand $\Delta x$. Aufgaben mit $\mathrm{km/h}$ und Kilometern rechnen in Kilometern und Stunden (Ergebnis
+    zusätzlich in Minuten), mit Metern in SI.
+  - **Fahrplan als eigene Rechenart** nur auf Klausurniveau und nur geführt: Die Antwort ist eine Uhrzeit, keine Zahl mit Einheit. Uhrzeiten auf
+    3 Minuten genau, damit $t_0$ in Stunden aufgeht und die Begegnung auf eine ganze Minute fällt.
+  - **Glaubhafte Zahlen:** Wer aus dem Stand anfährt, ist beim Treffen höchstens so schnell wie sein Höchstwert (`vmax`, z. B. Moped
+    $12{,}5\,\mathrm{m/s}$); falsche Abstände dürfen negativ sein (so rechnet, wer den Fehler macht), falsche Zeiten nur dort, wo die negative Lösung selbst der Fehler ist.
+  - **Bild mit zwei Körpern:** zwei Spuren übereinander statt einer gemeinsamen Straße (bei Gegenverkehr würden sich die Körper sonst
+    überdecken), Namen mit Index oben, der zweite Körper in Blaugrün (`--vec-c`; Violett wäre im Dunkeln vom Blau kaum zu unterscheiden), keine
+    Fläche unter $v(t)$ (zwei Flächen übereinander wären unlesbar). Das Bild läuft ein Viertel über den Treffpunkt hinaus, damit der Schnittpunkt
+    der Kurven sichtbar ist; der Treffpunkt erscheint erst, wenn die Zeit dort ist.
+  - **Fund in 2a-3:** Ein Test des Wurfs prüfte die angezeigten Lösungen einer quadratischen Gleichung nur mit fester Toleranz; bei steiler
+    Parabel verschiebt schon die Rundung auf drei Ziffern den Wert stärker. Jetzt zählt die Steigung mit. Aufgefallen, weil sich die Nummern mit
+    dem neuen Baustein anders verteilen.

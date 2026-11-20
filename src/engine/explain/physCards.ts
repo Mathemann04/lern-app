@@ -1,7 +1,7 @@
 import type { Card } from './cards.ts'
 
 // Lernkarten der Physik (M10), ein Ordner je Tätigkeit; seit Schritt 1a „Einheiten und Messwerte“ (seit 1b-1 mit den
-// signifikanten Stellen, seit 1b-2a mit den Messreihen, seit 1b-2b mit den Messabweichungen, seit 1b-3 mit Skalaren und Vektoren), seit Schritt 2a-1 „Bewegungen“. Beispiele sind
+// signifikanten Stellen, seit 1b-2a mit den Messreihen, seit 1b-2b mit den Messabweichungen, seit 1b-3 mit Skalaren und Vektoren), seit Schritt 2a-1 „Bewegungen“ (seit 2b-1 mit Einholen und Treffen). Beispiele sind
 // Rechnungen des Baukastens (Rechenart, Stufe, Startwert, Umrechnung bzw. Situation); den Rechenweg rechnet die Engine
 // (phys/engine.ts, physCardExample). Jeder typische Fehler und jeder Denkfehler der Aufgaben steht auf einer Karte.
 
@@ -729,6 +729,65 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-mis-zwei-loesungen',
       'phys-mis-unten-schneller',
       'phys-mis-bremsen-rueckwaerts',
+    ],
+  },
+  // Einholen und Treffen (Schritt 2b-1)
+  {
+    id: 'phys-treffen',
+    topic: BEWEGUNG,
+    title: 'Treffen und Einholen: wie schnell der Abstand schrumpft',
+    level: 1,
+    rules: [],
+    formulas: [T`\text{aufeinander zu: } t = \frac{d}{v_1 + v_2}`, T`\text{hinterher: } t = \frac{d}{v_1 - v_2}`, T`s_1 = v_1 \cdot t`],
+    memo: T`Bewegen sich zwei Körper aufeinander zu, verkürzen beide den Abstand: Er schrumpft in jeder Zeiteinheit um $v_1 + v_2$. Fährt einer hinter dem anderen her, holt er nur um den Unterschied $v_1 - v_2$ auf. Die Zeit bis zum Treffen ist der Abstand $d$ geteilt durch diese Geschwindigkeit; die Strecke jedes Körpers ist seine eigene Geschwindigkeit mal diese Zeit.`,
+    note: T`Probe: Beim Treffen ergeben die Strecken beider Körper zusammen den Abstand $d$, beim Einholen ist ihr Unterschied der Vorsprung. Wer gleich schnell hinterherfährt, holt nie auf. Die Formeln gelten, wenn beide gleichzeitig starten und gleichförmig fahren.`,
+    when: 'Wenn zwei Körper gleichzeitig starten und sich gleichförmig bewegen, aufeinander zu oder hintereinander her.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'einholen', level: 1, seed: 21, sub: 'zuege:zeit' } }, { phys: { course: BEWEGUNG, kind: 'einholen', level: 1, seed: 22, sub: 'autobahn:weg-a' } }],
+    errors: [
+      'phys-ein-relativ-summe',
+      'phys-ein-relativ-differenz',
+      'phys-ein-nur-einer',
+      'phys-ein-anderer-koerper',
+      'phys-mis-relativ-summe',
+      'phys-mis-relativ-differenz',
+      'phys-mis-relativ-einer',
+      'phys-mis-treffpunkt-mitte',
+      'phys-mis-schnittpunkt-geschwindigkeit',
+    ],
+  },
+  {
+    id: 'phys-ortsfunktionen-gleichsetzen',
+    topic: BEWEGUNG,
+    title: 'Zwei Ortsfunktionen gleichsetzen: ein Nullpunkt, eine Uhr',
+    level: 2,
+    rules: [],
+    formulas: [T`x_1(t) = x_2(t)`, T`\text{später gestartet: } x_2(t) = x_{0,2} \pm v_2\,(t - t_0)`],
+    memo: T`Lege für beide Körper dieselbe Achse und dieselbe Uhr fest. Dann bekommt jeder seine Ortsfunktion: Startort, Geschwindigkeit mit Vorzeichen nach der Achse, und wer erst bei $t_0$ startet, ist zur Zeit $t$ nur $t - t_0$ lang unterwegs. Am Treffpunkt sind beide zur selben Zeit am selben Ort: $x_1(t) = x_2(t)$, nach $t$ auflösen. Den Ort liefert $t$, eingesetzt in eine der beiden Ortsfunktionen.`,
+    note: T`Jede Zeit zählt ab $t = 0$ der gemeinsamen Uhr: Die Fahrzeit des später gestarteten ist $t - t_0$, eine Uhrzeit ist die Uhrzeit bei $t = 0$ plus $t$. Probe: Bei $t = t_0$ steht der später gestartete noch an seinem Startpunkt. Im $x$-$t$-Diagramm ist der Treffpunkt der Schnittpunkt der beiden Kurven.`,
+    when: 'Bei Treffen und Einholen mit späterem Start, verschiedenen Startorten oder Abfahrtszeiten aus einem Fahrplan.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'einholen', level: 2, seed: 23, sub: 'autobahn:spaeter:ort' } }, { phys: { course: BEWEGUNG, kind: 'fahrplan', level: 3, seed: 24, sub: 'zuege:uhrzeit' } }],
+    errors: ['phys-ein-zeitversatz-vergessen', 'phys-ein-zeitversatz-vorzeichen', 'phys-ein-falsche-uhr', 'phys-mis-spaeter-start-t', 'phys-mis-eigene-uhr'],
+  },
+  {
+    id: 'phys-einholen-anfahren',
+    topic: BEWEGUNG,
+    title: 'Einholen aus dem Stand: quadratische Gleichung und größter Abstand',
+    level: 3,
+    rules: [],
+    formulas: [T`v_1\,t = \frac{1}{2}\,a\,(t - t_0)^2`, T`(t - t_0)^2 = t^2 - 2\,t_0\,t + t_0^2`, T`\Delta x_\text{max} \text{ bei } v_2 = v_1`],
+    memo: T`Fährt einer aus dem Stand an, ist seine Ortsfunktion eine Parabel, die des gleichförmigen eine Gerade. Gleichsetzen gibt eine quadratische Gleichung in $t$ mit zwei Lösungen; sinnvoll ist nur die nach dem Start des Anfahrenden. Vorher ist der Abstand einmal am größten: wenn beide gleich schnell sind.`,
+    note: T`Startet der Anfahrende im selben Augenblick am selben Ort, ist die andere Lösung $t = 0$, und beim Einholen ist er doppelt so schnell wie der andere: Bis dahin haben beide dieselbe mittlere Geschwindigkeit. Gleich schnell sind beide beim Einholen nie.`,
+    when: 'Wenn ein Körper aus dem Stand beschleunigt und einen gleichförmigen einholt oder ihm begegnet, etwa an einer Ampel.',
+    examples: [{ phys: { course: BEWEGUNG, kind: 'einholen', level: 3, seed: 25, sub: 'moped:zeit:kmh' } }, { phys: { course: BEWEGUNG, kind: 'einholen', level: 3, seed: 26, sub: 'gepard:abstand:ms' } }],
+    errors: [
+      'phys-ein-binom',
+      'phys-ein-start-loesung',
+      'phys-ein-gleich-schnell',
+      'phys-ein-abstand-treffpunkt',
+      'phys-ein-abstand-start',
+      'phys-mis-einholen-gleich-schnell',
+      'phys-mis-abstand-start',
+      'phys-mis-parabel-vor-start',
     ],
   },
 ]

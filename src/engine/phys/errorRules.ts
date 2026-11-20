@@ -1731,6 +1731,127 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Nur Zeiten bis zum Stillstand zählen.',
     },
   },
+  // ---------------------------------------------------------------- Einholen und Treffen (Schritt 2b-1)
+  {
+    id: 'phys-ein-relativ-summe',
+    course: BEWEGUNG,
+    name: 'Geschwindigkeiten addiert, obwohl beide in dieselbe Richtung fahren',
+    wrongFormula: T`t = \frac{2\,\mathrm{km}}{120\,\mathrm{km/h} + 80\,\mathrm{km/h}} = 0{,}6\,\mathrm{min}`,
+    why: {
+      detailed: T`Fahren beide in dieselbe Richtung, fährt der Vordere ein Stück davon, während der Hintere aufholt. Der Abstand schrumpft darum nur um den Unterschied der Geschwindigkeiten. Addieren darf man sie nur, wenn sich beide entgegenkommen. Probe: Wäre der Vordere gleich schnell, käme der Hintere nie heran.`,
+      short: 'Dieselbe Richtung: nur der Unterschied zählt.',
+    },
+  },
+  {
+    id: 'phys-ein-relativ-differenz',
+    course: BEWEGUNG,
+    name: 'Geschwindigkeiten abgezogen, obwohl beide aufeinander zu fahren',
+    wrongFormula: T`t = \frac{14\,\mathrm{km}}{200\,\mathrm{km/h} - 80\,\mathrm{km/h}} = 7\,\mathrm{min}`,
+    why: {
+      detailed: T`Kommen sich zwei Körper entgegen, verkürzen beide den Abstand: In jeder Zeiteinheit wird er um den Weg des einen und den Weg des anderen kleiner. Die Geschwindigkeiten zählen also zusammen. Abziehen darf man sie nur, wenn beide in dieselbe Richtung fahren.`,
+      short: 'Entgegen: beide verkürzen den Abstand.',
+    },
+  },
+  {
+    id: 'phys-ein-nur-einer',
+    course: BEWEGUNG,
+    name: 'Nur die Bewegung eines Körpers berücksichtigt',
+    wrongFormula: T`t = \frac{14\,\mathrm{km}}{80\,\mathrm{km/h}} = 10{,}5\,\mathrm{min}`,
+    why: {
+      detailed: 'Beim Treffen und Einholen bewegen sich beide Körper. Rechnet man nur mit einem, tut man so, als stünde der andere still. Frage dich: Um wie viel ändert sich der Abstand zwischen beiden in jeder Zeiteinheit?',
+      short: 'Beide bewegen sich.',
+    },
+  },
+  {
+    id: 'phys-ein-zeitversatz-vergessen',
+    course: BEWEGUNG,
+    name: T`Späteren Start nicht berücksichtigt: $t$ statt $t - t_0$`,
+    wrongFormula: T`x_\mathrm{A}(t) = v_\mathrm{A}\,t \text{ statt } v_\mathrm{A}\,(t - t_0)`,
+    why: {
+      detailed: T`Beide Ortsfunktionen brauchen dieselbe Uhr. Startet ein Körper erst bei $t_0$, ist er zur Zeit $t$ erst $t - t_0$ lang unterwegs. Mit $t$ allein tut man so, als wäre er gleichzeitig gestartet. Probe: Bei $t = t_0$ muss er noch an seinem Startpunkt sein.`,
+      short: T`Wer bei $t_0$ startet, ist $t - t_0$ lang unterwegs.`,
+    },
+  },
+  {
+    id: 'phys-ein-zeitversatz-vorzeichen',
+    course: BEWEGUNG,
+    name: T`Späterer Start mit $t + t_0$ statt $t - t_0$`,
+    wrongFormula: T`x_\mathrm{A}(t) = v_\mathrm{A}\,(t + t_0)`,
+    why: {
+      detailed: T`Wer später startet, ist kürzer unterwegs als die Uhr anzeigt, nicht länger. Probe: Setze $t = t_0$ ein. Die Klammer muss dann $0$ ergeben, denn in diesem Augenblick fährt der Körper erst los.`,
+      short: T`Probe: Bei $t = t_0$ muss die Klammer $0$ sein.`,
+    },
+  },
+  {
+    id: 'phys-ein-falsche-uhr',
+    course: BEWEGUNG,
+    name: 'Zeit ab dem Start des anderen Körpers gezählt',
+    wrongFormula: T`\text{Auto 3 min später gestartet: Fahrzeit } 9\,\mathrm{min} \text{ statt } 6\,\mathrm{min}`,
+    why: {
+      detailed: T`Die Uhr in den Ortsfunktionen startet mit dem ersten Körper. Der zweite ist erst ab $t_0$ unterwegs: Seine eigene Fahrzeit ist $t - t_0$, und eine Uhrzeit rechnet man ab dem Zeitpunkt, zu dem $t = 0$ ist. Sag dir bei jeder Zeit dazu, ab wann sie zählt.`,
+      short: 'Ab wann zählt diese Zeit?',
+    },
+  },
+  {
+    id: 'phys-ein-anderer-koerper',
+    course: BEWEGUNG,
+    name: 'Strecke des anderen Körpers genommen',
+    wrongFormula: T`s_\mathrm{G} = v_\mathrm{I} \cdot t = 10\,\mathrm{km} \text{ statt } 4\,\mathrm{km}`,
+    why: {
+      detailed: 'Bis zum Treffen fahren beide gleich lange, aber jeder mit seiner eigenen Geschwindigkeit und, wenn einer später startet, auch verschieden lange. Prüfe, nach welchem Körper gefragt ist und von welchem Startpunkt aus gemessen wird.',
+      short: 'Welcher Körper, ab welchem Startpunkt?',
+    },
+  },
+  {
+    id: 'phys-ein-binom',
+    course: BEWEGUNG,
+    name: T`Klammer $(t - t_0)^2$ falsch ausmultipliziert`,
+    wrongFormula: T`(t - 4)^2 = t^2 - 16`,
+    why: {
+      detailed: T`Eine Differenz im Quadrat hat drei Glieder: $(t - t_0)^2 = t^2 - 2\,t_0\,t + t_0^2$. Das gemischte Glied $-2\,t_0\,t$ fehlt leicht oder bekommt nur einmal $t_0$; das letzte Glied ist positiv. Probe: Setze eine Zahl für $t$ ein, links und rechts muss dasselbe herauskommen.`,
+      short: T`$(t - t_0)^2 = t^2 - 2\,t_0\,t + t_0^2$`,
+    },
+  },
+  {
+    id: 'phys-ein-start-loesung',
+    course: BEWEGUNG,
+    name: 'Lösung beim oder vor dem Start genommen',
+    wrongFormula: T`t = 1{,}19\,\mathrm{s} \text{ statt } 13{,}5\,\mathrm{s} \;(t_0 = 4\,\mathrm{s})`,
+    why: {
+      detailed: T`Die Ortsfunktion eines Körpers, der aus dem Stand anfährt, gilt erst ab seinem Start. Davor steht er; die Parabel beschreibt dort keine echte Bewegung. Eine Lösung vor $t_0$ ist darum kein Treffen, und $t = 0$ ist nur der Augenblick, in dem beide am Nullpunkt sind, bevor einer losfährt.`,
+      short: 'Die Parabel gilt erst ab dem Start.',
+    },
+  },
+  {
+    id: 'phys-ein-gleich-schnell',
+    course: BEWEGUNG,
+    name: 'Beim Einholen gleich schnell angenommen',
+    wrongFormula: T`v_\mathrm{A} = v_\mathrm{L} = 15\,\mathrm{m/s} \text{ statt } 30\,\mathrm{m/s}`,
+    why: {
+      detailed: 'Wer von hinten einholt, muss in diesem Augenblick schneller sein als der andere; sonst käme er nicht heran. Gleich schnell sind beide früher: Das ist der Augenblick, in dem der Abstand am größten ist. Die Geschwindigkeit beim Einholen rechnet man aus der Zeit des Einholens.',
+      short: 'Beim Einholen ist der Einholende schneller.',
+    },
+  },
+  {
+    id: 'phys-ein-abstand-treffpunkt',
+    course: BEWEGUNG,
+    name: 'Größten Abstand beim Treffpunkt gesucht',
+    wrongFormula: T`x_\mathrm{A} = x_\mathrm{L} \;\Rightarrow\; \Delta x = 0`,
+    why: {
+      detailed: T`Am selben Ort ist der Abstand $0$, also am kleinsten. Der Abstand wächst, solange der Vordere schneller ist, und schrumpft, sobald der Hintere schneller ist. Am größten ist er beim Wechsel dazwischen.`,
+      short: 'Am Treffpunkt ist der Abstand $0$.',
+    },
+  },
+  {
+    id: 'phys-ein-abstand-start',
+    course: BEWEGUNG,
+    name: 'Größten Abstand beim Anfahren gesucht',
+    wrongFormula: T`\Delta x_\text{max} \text{ bei } t = t_0`,
+    why: {
+      detailed: 'Wer aus dem Stand anfährt, ist am Anfang noch langsamer als der andere. Der Abstand wächst also nach dem Anfahren noch eine Weile weiter. Er hört erst auf zu wachsen, wenn sich das ändert.',
+      short: 'Nach dem Anfahren wächst der Abstand noch.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))
