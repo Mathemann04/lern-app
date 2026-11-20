@@ -1768,7 +1768,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Späteren Start nicht berücksichtigt: $t$ statt $t - t_0$`,
     wrongFormula: T`x_\mathrm{A}(t) = v_\mathrm{A}\,t \text{ statt } v_\mathrm{A}\,(t - t_0)`,
     why: {
-      detailed: T`Beide Ortsfunktionen brauchen dieselbe Uhr. Startet ein Körper erst bei $t_0$, ist er zur Zeit $t$ erst $t - t_0$ lang unterwegs. Mit $t$ allein tut man so, als wäre er gleichzeitig gestartet. Probe: Bei $t = t_0$ muss er noch an seinem Startpunkt sein.`,
+      detailed: T`Beide Ortsfunktionen brauchen dieselbe Uhr. Startet ein Körper erst bei $t_0$, ist er zur Zeit $t$ erst $t - t_0$ lang unterwegs. Mit $t$ allein tut man so, als wäre er gleichzeitig gestartet. Probe: Bei $t = t_0$ muss er gerade an seinem Startpunkt sein.`,
       short: T`Wer bei $t_0$ startet, ist $t - t_0$ lang unterwegs.`,
     },
   },
@@ -1778,7 +1778,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Späterer Start mit $t + t_0$ statt $t - t_0$`,
     wrongFormula: T`x_\mathrm{A}(t) = v_\mathrm{A}\,(t + t_0)`,
     why: {
-      detailed: T`Wer später startet, ist kürzer unterwegs als die Uhr anzeigt, nicht länger. Probe: Setze $t = t_0$ ein. Die Klammer muss dann $0$ ergeben, denn in diesem Augenblick fährt der Körper erst los.`,
+      detailed: T`Wer später startet, ist kürzer unterwegs als die Uhr anzeigt, nicht länger. Probe: Setze $t = t_0$ ein. Die Klammer muss dann $0$ ergeben, denn in diesem Augenblick ist der Körper gerade an seinem Startpunkt.`,
       short: T`Probe: Bei $t = t_0$ muss die Klammer $0$ sein.`,
     },
   },
@@ -1838,7 +1838,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Größten Abstand beim Treffpunkt gesucht',
     wrongFormula: T`x_\mathrm{A} = x_\mathrm{L} \;\Rightarrow\; \Delta x = 0`,
     why: {
-      detailed: T`Am selben Ort ist der Abstand $0$, also am kleinsten. Der Abstand wächst, solange der Vordere schneller ist, und schrumpft, sobald der Hintere schneller ist. Am größten ist er beim Wechsel dazwischen.`,
+      detailed: T`Am selben Ort ist der Abstand $0$, also am kleinsten. Überlege, wann der Abstand wächst und wann er schrumpft: Was muss für die beiden Geschwindigkeiten gelten?`,
       short: 'Am Treffpunkt ist der Abstand $0$.',
     },
   },

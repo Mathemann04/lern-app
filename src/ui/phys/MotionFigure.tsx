@@ -241,10 +241,10 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const sub = (idx: string | undefined) => (idx ? T`_\mathrm{${idx}}` : '')
   const timeText = figure.clock !== undefined ? T`${clockOf(figure.clock + t)}\ \text{Uhr}` : T`t = ${shown(t, tr.step / 10)}\,\mathrm{${figure.tUnit}}`
   const xText = T`${xName} = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
-  const vText = T`v${second ? sub(figure.idx) : ''} = ${shown(v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
+  const vText = T`v${second ? sub(figure.idx) : ''} = ${shown(second ? Math.abs(v) : v, vr.step / 10)}\,\mathrm{${figure.vUnit}}`
   const x1Text = T`${xName}${sub(figure.idx)} = ${shown(x, xr.step / 10)}\,\mathrm{${figure.xUnit}}`
   const x2Text = T`${xName}${sub(second?.idx)} = ${shown(x2At(t), xr.step / 10)}\,\mathrm{${figure.xUnit}}`
-  const v2Text = T`v${sub(second?.idx)} = ${shown(v2At(t), vr.step / 10)}\,\mathrm{${figure.vUnit}}`
+  const v2Text = T`v${sub(second?.idx)} = ${shown(Math.abs(v2At(t)), vr.step / 10)}\,\mathrm{${figure.vUnit}}`
   const aText = T`a = ${shown(aShown, aMax * (figure.aFactor ?? 1) >= 1 ? 0.01 : 0.001)}\,\mathrm{${figure.aUnit ?? ''}}`
   const sliderValue = Math.round(((t - t0) / (t1 - t0)) * 1000)
   const ariaTime = figure.clock !== undefined ? `${clockOf(figure.clock + t).replace('{:}', ':')} Uhr` : `${shown(t, tr.step / 10).replace('{,}', ',')} ${figure.tUnit}`

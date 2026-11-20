@@ -417,7 +417,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        geführt): Abfahrtszeiten zweier Züge, Schiffe oder Autos, Zeitversatz in Stunden, Ortsfunktionen mit Zahlen und Einheiten, Treffzeit,
        Uhrzeit oder Ort. Bild „Bewegung abspielen“ mit zwei Körpern: zwei Spuren übereinander (der zweite in Blaugrün), Namen mit Index
        darüber, Anzeige beider Orte und Geschwindigkeiten, in beiden Diagrammen zwei Kurven, im $x$-$t$-Diagramm der Treffpunkt als
-       Schnittpunkt mit Hilfslinien (erst, wenn die Zeit dort ist), späterer Start als waagerechtes Stück; das Bild läuft etwas über das
+       Schnittpunkt mit Hilfslinien (erst, wenn die Zeit dort ist), späterer Start als waagerechtes Stück (wer erst bei $t_0$ vorbeikommt, ist vorher schon unterwegs); das Bild läuft etwas über das
        Treffen hinaus. 12 Wissensfragen, 12 Rechenfehler (dazu 13 aus 2a-1 bis 2a-3 und „Einheiten und Messwerte“), 10 Denkfehler, drei
        Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) kommen bei Bedarf mit 2b-2.
      - **2b-2:** Bewegung in mehreren Abschnitten (Fall, Bremsen, gleichmäßiges Sinken; Endwerte eines Abschnitts sind Startwerte des

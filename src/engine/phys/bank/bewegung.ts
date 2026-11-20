@@ -1363,7 +1363,12 @@ const ANNAEHERUNG = single({
   prompt: T`Zwei Radfahrer fahren auf einer geraden Straße aufeinander zu, der eine mit $15\,\mathrm{km/h}$, der andere mit $20\,\mathrm{km/h}$. Um wie viel wird ihr Abstand in jeder Stunde kleiner?`,
   correct: { id: 'r', text: T`um $35\,\mathrm{km}$` },
   wrong: [
-    { id: 'f1', text: T`um $5\,\mathrm{km}$`, misconception: 'phys-mis-relativ-differenz' },
+    {
+      id: 'f1',
+      text: T`um $5\,\mathrm{km}$`,
+      misconception: 'phys-mis-relativ-differenz',
+      why: { detailed: 'Den Unterschied der Geschwindigkeiten braucht man, wenn einer dem anderen hinterherfährt. Hier fahren beide aufeinander zu: Wie weit kommt jeder in einer Stunde?', short: 'Wie weit kommt jeder in einer Stunde?' },
+    },
     { id: 'f2', text: T`um $20\,\mathrm{km}$`, misconception: 'phys-mis-relativ-einer' },
     {
       id: 'f3',
@@ -1529,7 +1534,12 @@ const SPAETER_START = single({
       misconception: 'phys-mis-spaeter-start-t',
       why: { detailed: T`Prüfe die Einheiten: $v_\mathrm{A}\,t$ ist eine Länge, $10\,\mathrm{min}$ eine Zeit. Beides lässt sich nicht voneinander abziehen. Die Zeitverschiebung gehört zu $t$.`, short: 'Länge minus Zeit geht nicht.' },
     },
-    { id: 'f4', text: T`$x_\mathrm{A}(t) = v_\mathrm{A}\,(t - 8{:}10\,\text{Uhr})$`, misconception: 'phys-mis-uhrzeit-einsetzen' },
+    {
+      id: 'f4',
+      text: T`$x_\mathrm{A}(t) = v_\mathrm{A}\,(t - 8{:}10\,\text{Uhr})$`,
+      misconception: 'phys-mis-uhrzeit-einsetzen',
+      why: { detailed: T`$t$ ist eine Zeitspanne auf der gemeinsamen Uhr, keine Uhrzeit. Von einer Zeitspanne lässt sich keine Uhrzeit abziehen. Welcher Wert von $t$ gehört zu 8:10 Uhr?`, short: T`$t$ ist eine Zeitspanne, keine Uhrzeit.` },
+    },
   ],
   hint: T`Bei $t = 10\,\mathrm{min}$ steht das Auto noch an der Haltestelle.`,
   explanation: {
@@ -1549,12 +1559,17 @@ const NEGATIVE_EINHOLZEIT = single({
   prompt: T`Zwei Läufer bewegen sich gleichförmig in dieselbe Richtung; der vordere ist schneller. Wer die Ortsfunktionen gleichsetzt, bekommt $t = -40\,\mathrm{s}$. Was heißt das?`,
   correct: { id: 'r', text: T`Nach dem Start holt keiner den anderen ein; am selben Ort wären sie $40\,\mathrm{s}$ vor dem Start gewesen.` },
   wrong: [
-    { id: 'f1', text: T`Der hintere holt den vorderen nach $40\,\mathrm{s}$ ein; das Minus kommt nur von der Achse.`, misconception: 'phys-mis-negative-zeit-betrag' },
+    {
+      id: 'f1',
+      text: T`Der hintere holt den vorderen nach $40\,\mathrm{s}$ ein; das Minus kommt nur von der Achse.`,
+      misconception: 'phys-mis-negative-zeit-betrag',
+      why: { detailed: 'Das Minus steht vor einer Zeit, nicht vor einem Ort oder einer Geschwindigkeit. Eine negative Zeit liegt vor dem Start; ihr Betrag beschreibt nichts, was nach dem Start geschieht.', short: 'Das Minus gehört zur Zeit.' },
+    },
     {
       id: 'f2',
       text: 'Das ist sicher ein Rechenfehler: Eine Zeit kann nicht negativ sein.',
       misconception: 'phys-mis-negative-zeit-betrag',
-      why: { detailed: 'Negative Zeiten gibt es: Sie liegen vor dem Zeitpunkt, an dem die Uhr auf null steht. Ob die Rechnung stimmt, zeigt eine Probe; was die Zahl bedeutet, zeigt die Situation.', short: 'Negative Zeiten liegen vor dem Nullpunkt der Uhr.' },
+      why: { detailed: 'Negative Zeiten gibt es: Sie liegen vor dem Zeitpunkt, an dem die Uhr auf $0$ steht. Ob die Rechnung stimmt, zeigt eine Probe; was die Zahl bedeutet, zeigt die Situation.', short: 'Negative Zeiten liegen vor dem Nullpunkt der Uhr.' },
     },
     {
       id: 'f3',
@@ -1587,8 +1602,18 @@ const IM_AUGENBLICK = single({
   prompt: 'Ein Moped holt einen Radfahrer ein; beide fahren gleichförmig in dieselbe Richtung. Was gilt in dem Augenblick, in dem das Moped den Radfahrer einholt?',
   correct: { id: 'r', text: 'Beide sind am selben Ort, und das Moped ist schneller.' },
   wrong: [
-    { id: 'f1', text: 'Beide sind am selben Ort und gleich schnell.', misconception: 'phys-mis-einholen-gleich-schnell' },
-    { id: 'f2', text: 'Beide sind gleich weit gefahren.', misconception: 'phys-mis-ort-weg' },
+    {
+      id: 'f1',
+      text: 'Beide sind am selben Ort und gleich schnell.',
+      misconception: 'phys-mis-einholen-gleich-schnell',
+      why: { detailed: 'Beide fahren gleichförmig, ihre Geschwindigkeiten ändern sich also nie. Vergleiche, wie schnell jeder schon vor dem Einholen gewesen sein muss.', short: 'Die Geschwindigkeiten ändern sich nie.' },
+    },
+    {
+      id: 'f2',
+      text: 'Das Moped ist dort langsamer als der Radfahrer.',
+      misconception: 'phys-mis-einholen-gleich-schnell',
+      why: { detailed: 'Vergleiche, wo das Moped kurz vor und kurz nach dem Einholen ist. Was muss dafür für die Geschwindigkeiten gelten?', short: 'Vorher und nachher vergleichen.' },
+    },
     {
       id: 'f3',
       text: 'Das Moped wird langsamer, bis es so schnell ist wie der Radfahrer.',
@@ -1599,12 +1624,12 @@ const IM_AUGENBLICK = single({
       id: 'f4',
       text: 'Der Abstand zwischen beiden ist dort am größten.',
       misconception: 'phys-mis-einholen-gleich-schnell',
-      why: { detailed: 'Am selben Ort ist der Abstand null. Überlege, wie er sich davor und danach verändert.', short: 'Am selben Ort ist der Abstand null.' },
+      why: { detailed: 'Überlege, wie sich der Abstand kurz vor und kurz nach dem Einholen verändert.', short: 'Wie ändert sich der Abstand?' },
     },
   ],
   hint: 'Was ändert sich, wenn das Moped den Radfahrer einholt, und was nicht?',
   explanation: {
-    detailed: 'Einholen heißt: zur selben Zeit am selben Ort. Kurz vorher war das Moped hinten, kurz danach ist es vorn; das geht nur, weil es schneller ist. Gleich weit gefahren sind beide nur, wenn sie am selben Ort gestartet sind.',
+    detailed: 'Einholen heißt: zur selben Zeit am selben Ort; der Abstand ist dort $0$. Kurz vorher war das Moped hinten, kurz danach ist es vorn; das geht nur, weil es schneller ist. Weil beide gleichförmig fahren, war das Moped schon die ganze Zeit schneller.',
     short: 'Selber Ort, das Moped ist schneller.',
   },
   cards: [CARD_E.orte],
@@ -1632,7 +1657,7 @@ const DOPPELT_BEIM_EINHOLEN = single({
       id: 'f4',
       text: T`$60\,\mathrm{m/s}$`,
       misconception: 'phys-mis-einholen-gleich-schnell',
-      why: { detailed: 'Beim Anfahren aus dem Stand wächst die Geschwindigkeit gleichmäßig von null an. Wie schnell ist der Körper dann im Mittel, verglichen mit seiner Endgeschwindigkeit?', short: 'Mittel und Ende beim Anfahren vergleichen.' },
+      why: { detailed: 'Beim Anfahren aus dem Stand wächst die Geschwindigkeit gleichmäßig von $0$ an. Wie schnell ist der Körper dann im Mittel, verglichen mit seiner Endgeschwindigkeit?', short: 'Mittel und Ende beim Anfahren vergleichen.' },
     },
   ],
   hint: 'Bis zum Einholen fahren beide gleich lange und gleich weit. Was heißt das für ihre mittleren Geschwindigkeiten?',
@@ -1653,7 +1678,12 @@ const GROESSTER_ABSTAND = single({
   prompt: 'Ein Streifenwagen fährt aus dem Stand los, als ein Motorrad mit gleichbleibender Geschwindigkeit an ihm vorbeifährt, und beschleunigt gleichmäßig hinterher. Wann ist der Abstand zwischen beiden am größten?',
   correct: { id: 'r', text: 'wenn der Streifenwagen so schnell ist wie das Motorrad' },
   wrong: [
-    { id: 'f1', text: 'im Augenblick des Anfahrens', misconception: 'phys-mis-abstand-start' },
+    {
+      id: 'f1',
+      text: 'im Augenblick des Anfahrens',
+      misconception: 'phys-mis-abstand-start',
+      why: { detailed: 'Überlege, wer kurz nach dem Anfahren schneller ist und was das für den Abstand bedeutet.', short: 'Wer ist kurz nach dem Anfahren schneller?' },
+    },
     {
       id: 'f2',
       text: 'kurz bevor der Streifenwagen das Motorrad einholt',
@@ -1664,13 +1694,13 @@ const GROESSTER_ABSTAND = single({
       id: 'f3',
       text: 'wenn beide am selben Ort sind',
       misconception: 'phys-mis-schnittpunkt-geschwindigkeit',
-      why: { detailed: 'Am selben Ort ist der Abstand null, also am kleinsten. Gesucht ist der Augenblick, in dem er aufhört zu wachsen.', short: 'Am selben Ort ist der Abstand null.' },
+      why: { detailed: 'Am selben Ort ist der Abstand $0$, also am kleinsten. Gesucht ist der Augenblick, in dem er aufhört zu wachsen.', short: 'Am selben Ort ist der Abstand $0$.' },
     },
     {
       id: 'f4',
       text: 'wenn der Streifenwagen halb so schnell ist wie das Motorrad',
       misconception: 'phys-mis-abstand-start',
-      why: { detailed: 'Solange der Streifenwagen langsamer ist als das Motorrad, wächst der Abstand weiter. Wann hört er auf zu wachsen?', short: 'Wann hört der Abstand auf zu wachsen?' },
+      why: { detailed: 'Bei halber Geschwindigkeit fährt das Motorrad dem Streifenwagen noch davon. Was passiert in diesem Augenblick mit dem Abstand?', short: 'Was passiert gerade mit dem Abstand?' },
     },
   ],
   hint: 'Solange das Motorrad schneller ist, wächst der Abstand. Wann ändert sich das?',
@@ -1691,8 +1721,18 @@ const VOR_DEM_START = single({
   prompt: T`Ein Radfahrer fährt mit $5\,\mathrm{m/s}$ an einer Ampel vorbei; $4\,\mathrm{s}$ später fährt dort ein Motorrad aus dem Stand los und beschleunigt mit $1{,}5\,\mathrm{m/s^2}$. Die Zeit $t$ zählt ab dem Radfahrer an der Ampel. Die quadratische Gleichung für das Einholen liefert $t_1 \approx 13{,}5\,\mathrm{s}$ und $t_2 \approx 1{,}2\,\mathrm{s}$. Was bedeutet $t_2$?`,
   correct: { id: 'r', text: T`Nichts Wirkliches: Bis $4\,\mathrm{s}$ steht das Motorrad noch, seine Parabel gilt dort nicht.` },
   wrong: [
-    { id: 'f1', text: 'Das Motorrad überholt den Radfahrer zweimal.', misconception: 'phys-mis-zwei-loesungen' },
-    { id: 'f2', text: T`Das Motorrad holt den Radfahrer schon nach $1{,}2\,\mathrm{s}$ ein.`, misconception: 'phys-mis-parabel-vor-start' },
+    {
+      id: 'f1',
+      text: 'Das Motorrad überholt den Radfahrer zweimal.',
+      misconception: 'phys-mis-parabel-vor-start',
+      why: { detailed: 'Überholen heißt: erst hinten, dann vorn. Prüfe für jede Lösung, wo das Motorrad zu dieser Zeit wirklich ist und ob es schon fährt.', short: 'Prüfe jede Lösung an der Situation.' },
+    },
+    {
+      id: 'f2',
+      text: T`Das Motorrad holt den Radfahrer schon nach $1{,}2\,\mathrm{s}$ ein.`,
+      misconception: 'phys-mis-parabel-vor-start',
+      why: { detailed: 'Lies im Text nach, wann das Motorrad losfährt, und vergleiche mit dieser Zeit.', short: 'Wann fährt das Motorrad los?' },
+    },
     {
       id: 'f3',
       text: T`Nach $1{,}2\,\mathrm{s}$ ist der Abstand am größten.`,

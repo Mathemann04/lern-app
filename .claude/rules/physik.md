@@ -205,8 +205,8 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   von h (t − τ)² = c0 + cv t. Zwei Ortsfunktionen stehen untereinander in einem `aligned` (`twoLines`), sonst brach die Formel am Handy um.
   Folgefehler nur aus Antworten, die vorher wirklich dastanden (`shownKept`), eigene Fehler eines Schritts vor weitergerechneten mit
   derselben Regel (`carry`). Gezielt üben: `EINHOLEN_LEVEL_RULES`, `FAHRPLAN_RULES`. Bild: `MotionFigure` mit `idx`, `second` (Körper, Name,
-  Index, eigene Stücke über dieselbe Zeit) und `meet` (Zeit und Ort in den Einheiten des Bilds; km/h-Aufgaben in min); `ui/phys/MotionFigure.tsx`
-  zeichnet dann zwei Spuren (`data-lanes="2"`, `data-lane`, zweiter Körper `--vec-c`), Namen darüber (`motion-legend`), Anzeige in zwei Spalten,
+  Index, eigene Stücke über dieselbe Zeit; in `linearFigure` mit `passing` schon vor $t_0$ unterwegs, sonst steht er bis $t_0$) und `meet` (Zeit und Ort in den Einheiten des Bilds; km/h-Aufgaben in min); `ui/phys/MotionFigure.tsx`
+  zeichnet dann zwei Spuren (`data-lanes="2"`, `data-lane`, zweiter Körper `--vec-c`), Namen darüber (`motion-legend`), Anzeige in zwei Spalten (Tempo ohne Vorzeichen),
   zwei Kurven je Diagramm, Treffpunkt `data-meet` erst ab der Treffzeit (`data-met` am Bild), ohne Fläche unter v(t). Fragen 161–164, 261–264,
   361–364, Karten `phys-treffen`, `phys-ortsfunktionen-gleichsetzen`, `phys-einholen-anfahren`. Tests `phys/einholen.test.ts` (Angaben aus dem
   Text gelesen, auch die Reihenfolge der Platzhalter einer Szene; Formeln mit `\mathrm`-Index für den Formel-Leser zu `v_X` umgeschrieben),

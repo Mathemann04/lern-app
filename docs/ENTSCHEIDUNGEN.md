@@ -2723,3 +2723,12 @@ Neue Entscheidungen unten anfügen.
   - **Fund in 2a-3:** Ein Test des Wurfs prüfte die angezeigten Lösungen einer quadratischen Gleichung nur mit fester Toleranz; bei steiler
     Parabel verschiebt schon die Rundung auf drei Ziffern den Wert stärker. Jetzt zählt die Steigung mit. Aufgefallen, weil sich die Nummern mit
     dem neuen Baustein anders verteilen.
+  - **Nach der unabhängigen Prüfung** (alle Formeln, Lösungen und Zahlen nachgerechnet, ohne Rechenfehler): Wer in der Vertiefung erst bei
+    $t_0$ an einer Stelle vorbeikommt, ist vorher schon unterwegs (im Bild hinter dem Nullpunkt, Gerade unter der Zeitachse), statt dort zu
+    stehen; Erklärungen und Fahrzeit sagen dazu „ab dem Augenblick, in dem … an der Brücke ist“. Eigene Bildunterschrift beim Gegenverkehr
+    aus dem Stand (der Abstand schrumpft von Anfang an), Hinweis auf die Gerade unter der Zeitachse; die Anzeige im Bild zeigt bei zwei Körpern
+    das Tempo ohne Vorzeichen, wie $v_\mathrm{I}$ in den Aufgaben. Eigene Erklärungen an falschen Antworten der Fragen 161, 262, 263, 264, 362
+    und 363 (die allgemeinen verrieten dort die Antwort), Frage 363 mit passendem Denkfehler, Frage 264 mit einer immer falschen Antwort statt
+    „gleich weit gefahren“. Folgefehler nur aus Formeln, die wirklich zur Wahl standen (verglichen am Inhalt, nicht an der Regel). Sätze:
+    „vom Start des Güterzugs“, „Der Hund läuft … lang“, „…, bis der ICE ihn einholt“, „auf einer zweigleisigen Strecke“, $v = a\,t$ ohne
+    $t_0$, wo es keinen späteren Start gibt. Neue Tests: Bildunterschrift je Fall, Bild beim Vorbeikommen, Satzbau der Bildbeschreibung.

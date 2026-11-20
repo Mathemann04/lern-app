@@ -119,10 +119,10 @@ export const PAIRS: readonly Pair[] = [
   // hintereinander
   { id: 'autobahn', mode: 'einholen', a: AUTO, b: LKW, unit: 'kmh', va: [100, 110, 120, 130], vb: [72, 80, 85, 90], gaps: [0.5, 1, 1.5, 2, 2.5, 3, 4], delays: [1, 2, 3, 4, 5], where: 'auf der Autobahn', mark: { at: 'an einer Ausfahrt', def: 'an der Ausfahrt', dat: 'der Ausfahrt' }, timetable: { from: 'Lindenau', to: 'Eichstedt', gaps: [] } },
   { id: 'wanderweg', mode: 'einholen', a: RADFAHRER, b: WANDERER, unit: 'kmh', va: [15, 16, 18, 20, 24], vb: [4, 4.5, 5, 6], gaps: [1, 1.5, 2, 2.5, 3, 4], delays: [10, 12, 15, 20, 30], where: 'auf einem geraden Wanderweg', mark: { at: 'an einer Bank', def: 'an der Bank', dat: 'der Bank' } },
-  { id: 'gleise', mode: 'einholen', a: ICE, b: GUETERZUG, unit: 'kmh', va: [200, 220, 240, 250], vb: [80, 90, 100], gaps: [5, 6, 8, 10, 12, 15, 20], delays: [3, 4, 5, 6, 8, 10], where: 'auf zwei parallelen Gleisen', mark: { at: 'an einem Stellwerk', def: 'am Stellwerk', dat: 'dem Stellwerk' }, timetable: { from: 'Altdorf', to: 'Neuburg', gaps: [] } },
+  { id: 'gleise', mode: 'einholen', a: ICE, b: GUETERZUG, unit: 'kmh', va: [200, 220, 240, 250], vb: [80, 90, 100], gaps: [5, 6, 8, 10, 12, 15, 20], delays: [3, 4, 5, 6, 8, 10], where: 'auf einer zweigleisigen Strecke', mark: { at: 'an einem Stellwerk', def: 'am Stellwerk', dat: 'dem Stellwerk' }, timetable: { from: 'Altdorf', to: 'Neuburg', gaps: [] } },
   { id: 'fluss', mode: 'einholen', a: MOTORBOOT, b: FRACHTSCHIFF, unit: 'kmh', va: [30, 36, 40, 45], vb: [12, 15, 18], gaps: [2, 3, 4, 5, 6], delays: [5, 6, 10, 12, 15], where: 'auf einem geraden Flussabschnitt', mark: { at: 'an einer Brücke', def: 'an der Brücke', dat: 'der Brücke' }, timetable: { from: 'Altheim', to: 'Bergen', gaps: [] } },
   { id: 'hund', mode: 'einholen', a: HUND, b: JOGGERIN, unit: 'ms', va: [5, 6, 7, 8], vb: [2.5, 3, 3.5], gaps: [20, 24, 30, 36, 40, 50, 60], delays: [4, 5, 6, 8, 10, 12], where: 'auf einem geraden Weg im Park', mark: { at: 'an einem Baum', def: 'am Baum', dat: 'dem Baum' }, kmhIn: 'b' },
-  { id: 'drohne', mode: 'einholen', a: DROHNE, b: LAEUFER, unit: 'ms', va: [8, 10, 12], vb: [4, 4.5, 5], gaps: [20, 30, 40, 50, 60], delays: [3, 4, 5, 6, 8], where: 'über einer geraden Laufstrecke', mark: { at: 'an einer Fahne', def: 'an der Fahne', dat: 'der Fahne' }, kmhIn: 'b' },
+  { id: 'drohne', mode: 'einholen', a: DROHNE, b: LAEUFER, unit: 'ms', va: [8, 10, 12], vb: [4, 4.5, 5], gaps: [20, 30, 40, 50, 60], delays: [3, 4, 5, 6, 8], where: 'auf einer geraden Laufstrecke', mark: { at: 'an einer Fahne', def: 'an der Fahne', dat: 'der Fahne' }, kmhIn: 'b' },
   { id: 'rennrad', mode: 'einholen', a: RENNRAD, b: SKATERIN, unit: 'ms', va: [8, 9, 10], vb: [4, 4.5, 5, 5.5], gaps: [50, 60, 80, 100, 120, 150], delays: [8, 10, 12, 15, 20], where: 'auf einem langen Radweg', mark: { at: 'an einer Laterne', def: 'an der Laterne', dat: 'der Laterne' }, kmhIn: 'a' },
   { id: 'traktor', mode: 'einholen', a: AUTO, b: TRAKTOR, unit: 'kmh', va: [60, 70, 80, 90], vb: [24, 30, 36, 40], gaps: [0.5, 1, 1.5, 2, 3], delays: [1, 2, 3, 4, 5], where: 'auf einer geraden Landstraße', mark: { at: 'an einem Ortsschild', def: 'am Ortsschild', dat: 'dem Ortsschild' } },
 ]
@@ -139,8 +139,8 @@ const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => s
 // Fürwörter nach dem Geschlecht (am Artikel erkannt)
 const fem = (g: Agent) => g.the.startsWith('die ')
 const pron = (g: Agent) => (fem(g) ? 'sie' : g.the.startsWith('das ') ? 'es' : 'er')
+const pronAcc = (g: Agent) => (fem(g) ? 'sie' : g.the.startsWith('das ') ? 'es' : 'ihn')
 const possDat = (g: Agent) => (fem(g) ? 'ihrem' : 'seinem')
-const possNom = (g: Agent) => (fem(g) ? 'ihre' : 'seine')
 const possDatF = (g: Agent) => (fem(g) ? 'ihrer' : 'seiner')
 const vs = (g: Agent) => T`v_\mathrm{${g.idx}}`
 const xs = (g: Agent) => T`x_\mathrm{${g.idx}}`
@@ -161,7 +161,10 @@ type Lane = { readonly agent: Agent; readonly pieces: readonly MotionPiece[] }
 
 const CAPTION_LINEAR = T`Im $x$-$t$-Diagramm sind beide Bewegungen Geraden. Wo sie sich schneiden, sind beide zur selben Zeit am selben Ort: Das ist der Treffpunkt. Das $v$-$t$-Diagramm zeigt nur, wie schnell jeder ist, keinen Treffpunkt.`
 const CAPTION_DELAY = T` Wer später startet, steht bis $t_0$ still; seine Gerade beginnt erst dort.`
+const CAPTION_PASS = T` Wer erst bei $t_0$ am Nullpunkt vorbeikommt, ist vorher noch dahinter: Seine Gerade beginnt unter der Zeitachse und kreuzt sie bei $t_0$.`
+const CAPTION_AGAINST = T` Wer gegen die Achse fährt, hat im $v$-$t$-Diagramm eine Gerade unter der Zeitachse.`
 const CAPTION_START = T`Die Gerade des gleichförmigen und die Parabel des anfahrenden Körpers schneiden sich im Treffpunkt. Im $v$-$t$-Diagramm schneiden sich ihre Geraden dort, wo beide gleich schnell sind: Bis dahin wächst der Abstand, danach schrumpft er.`
+const CAPTION_START_AGAINST = T`Die Gerade des gleichförmigen und die Parabel des anfahrenden Körpers schneiden sich im Treffpunkt. Weil sie sich entgegenkommen, schrumpft der Abstand von Anfang an; im $v$-$t$-Diagramm liegt die Gerade des Entgegenkommenden unter der Zeitachse.`
 
 function pairFigure(o: {
   readonly first: Lane
@@ -194,15 +197,18 @@ function pairFigure(o: {
   }
 }
 
-// gleichförmige Körper: erster bei 0 ab t = 0, zweiter bei s2 ab t0 (davor still), Richtung sign; Zeiten in h bzw. s
-function linearFigure(first: Agent, second: Agent, v: { readonly v1: number; readonly v2: number; readonly s2: number; readonly sign: 1 | -1; readonly t0: number }, meet: number, unit: Unit, words: string, clock?: number): MotionFigure {
+// gleichförmige Körper: erster bei 0 ab t = 0, zweiter bei s2 ab t0 (davor still; mit passing ist er schon unterwegs und kommt
+// bei t0 an s2 vorbei), Richtung sign; Zeiten in h bzw. s. zero: Name des Nullpunkts im Bild
+function linearFigure(first: Agent, second: Agent, v: { readonly v1: number; readonly v2: number; readonly s2: number; readonly sign: 1 | -1; readonly t0: number; readonly passing?: true }, meet: number, unit: Unit, words: string, clock?: number, zero = 'Start'): MotionFigure {
   // im Bild: km und min bzw. m und s
   const k = unit === 'kmh' ? 60 : 1
   const end = meet * 1.25
   const p1 = chainPieces({ t: 0, x: 0 }, [{ duration: end * k, v: v.v1 / k }])
-  const p2 = chainPieces({ t: 0, x: v.s2 }, [...(v.t0 > 0 ? [{ duration: v.t0 * k, v: 0 }] : []), { duration: (end - v.t0) * k, v: (v.sign * v.v2) / k }])
+  const p2 = v.passing
+    ? chainPieces({ t: 0, x: v.s2 - v.sign * v.v2 * v.t0 }, [{ duration: end * k, v: (v.sign * v.v2) / k }])
+    : chainPieces({ t: 0, x: v.s2 }, [...(v.t0 > 0 ? [{ duration: v.t0 * k, v: 0 }] : []), { duration: (end - v.t0) * k, v: (v.sign * v.v2) / k }])
   const xMeet = v.v1 * meet
-  const marks = [{ at: 0, label: 'Start' }, ...(v.s2 !== 0 ? [{ at: v.s2, label: `${valueText(v.s2)} ${UNITS[unit].x}` }] : [])]
+  const marks = [{ at: 0, label: zero }, ...(v.s2 !== 0 ? [{ at: v.s2, label: `${valueText(v.s2)} ${UNITS[unit].x}` }] : [])]
   return pairFigure({
     first: { agent: first, pieces: p1 },
     second: { agent: second, pieces: p2 },
@@ -210,7 +216,7 @@ function linearFigure(first: Agent, second: Agent, v: { readonly v1: number; rea
     unit,
     marks,
     words,
-    caption: CAPTION_LINEAR + (v.t0 > 0 ? CAPTION_DELAY : ''),
+    caption: CAPTION_LINEAR + (v.passing ? CAPTION_PASS : v.t0 > 0 ? CAPTION_DELAY : '') + (v.sign < 0 ? CAPTION_AGAINST : ''),
     ...(clock !== undefined ? { clock } : {}),
   })
 }
@@ -417,7 +423,7 @@ function basicText(p: Pair, ask: BasicAsk, g: { d: string; va: string; vb: strin
   const q: Readonly<Record<BasicAsk, string>> = {
     zeit: `Nach welcher Zeit holt ${a.the} ${b.acc} ein?`,
     'weg-a': `Welche Strecke legt ${a.the} bis zum Einholen zurück?`,
-    'weg-b': `Welche Strecke legt ${b.the} bis dahin zurück?`,
+    'weg-b': `Welche Strecke legt ${b.the} zurück, bis ${a.the} ${pronAcc(b)} einholt?`,
     geschwindigkeit: '',
     abstand: `Wie groß ist der Abstand zwischen beiden nach $${g.t1}$ noch?`,
   }
@@ -500,7 +506,7 @@ function basicTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, a
         choices: wc.choices,
         hint: T`Jeder Körper fährt die ganze Zeit $t$ mit seiner eigenen Geschwindigkeit.`,
         explanation: {
-          detailed: T`${cap(who.the)} fährt $t = ${qtyLatex(t, u.t)}$ lang mit $${givenLatex(v, u.v)}$: $${sTex(who)} = ${vs(who)} \cdot t = ${qtyLatex(way, u.x)}$. ${toward ? T`Zusammen mit der Strecke ${other.gen} ergibt das den Abstand $d$.` : T`${cap(other.the)} kommt in derselben Zeit $${qtyLatex(ov * t, u.x)}$ weit; der Unterschied ist der Vorsprung $d$.`}`,
+          detailed: T`${cap(who.the)} ${who.verb} $t = ${qtyLatex(t, u.t)}$ lang mit $${givenLatex(v, u.v)}$: $${sTex(who)} = ${vs(who)} \cdot t = ${qtyLatex(way, u.x)}$. ${toward ? T`Zusammen mit der Strecke ${other.gen} ergibt das den Abstand $d$.` : T`${cap(other.the)} kommt in derselben Zeit $${qtyLatex(ov * t, u.x)}$ weit; der Unterschied ist der Vorsprung $d$.`}`,
           short: `$${wShow(way)}$`,
         },
         established: wShow(way),
@@ -541,7 +547,7 @@ function basicTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, a
       choices: vc.choices,
       hint: T`Rechne erst $\frac{d}{t}$ aus: So schnell wird der Abstand kleiner.`,
       explanation: {
-        detailed: T`$\frac{d}{t} = \frac{${g.d}}{${g.t}} = ${qtyLatex(d / t, u.v)}$; davon ${toward ? T`schafft ${known.the} $${givenLatex(kv, u.v)}$, also $${vs(who)} = ${qtyLatex(d / t, u.v)} - ${givenLatex(kv, u.v)}$` : T`ist ${who.the} um $${qtyLatex(d / t, u.v)}$ schneller als ${known.the}, also $${vs(who)} = ${qtyLatex(d / t, u.v)} + ${givenLatex(kv, u.v)}$`} $= ${qtyLatex(want, u.v)}$.`,
+        detailed: T`$\frac{d}{t} = \frac{${g.d}}{${g.t}} = ${qtyLatex(d / t, u.v)}$; ${toward ? T`davon schafft ${known.the} $${givenLatex(kv, u.v)}$, also $${vs(who)} = ${qtyLatex(d / t, u.v)} - ${givenLatex(kv, u.v)}$` : T`um so viel ist ${who.the} schneller als ${known.the}, also $${vs(who)} = ${qtyLatex(d / t, u.v)} + ${givenLatex(kv, u.v)}$`} $= ${qtyLatex(want, u.v)}$.`,
         short: `$${show(want)}$`,
       },
       established: show(want),
@@ -597,7 +603,7 @@ function basicTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, a
       answerLabel: label,
       resultLatex: show(result),
       ...(resultNote ? { resultNote } : {}),
-      resultMotion: linearFigure(a, b, { v1: va, v2: vb, s2: d, sign: toward ? -1 : 1, t0: 0 }, tMeet, p.unit, `${a.the} und ${b.the} ${toward ? 'begegnen sich' : 'sind am selben Ort'} nach ${valueText(tMeet)} ${u.t}, ${valueText(va * tMeet)} ${u.x} von ${a.gen} Start entfernt.`),
+      resultMotion: linearFigure(a, b, { v1: va, v2: vb, s2: d, sign: toward ? -1 : 1, t0: 0 }, tMeet, p.unit, `${a.the} und ${b.the} ${toward ? 'begegnen sich' : 'sind am selben Ort'} nach ${valueText(tMeet)} ${u.t}, ${valueText(va * tMeet)} ${u.x} vom Start ${a.gen} entfernt.`),
     },
     form: `einholen:1:${p.mode}:${ask}`,
     substance: p.id,
@@ -636,7 +642,7 @@ function deepText(p: Pair, c: Config, ask: DeepAsk, first: Agent, second: Agent,
     const q: Readonly<Record<DeepAsk, string>> = {
       zeit: `Nach welcher Zeit holt ${first.the} ${second.acc} ein?`,
       ort: `Welche Strecke legt ${first.the} bis zum Einholen zurück?`,
-      'weg-b': `Welche Strecke legt ${second.the} bis dahin zurück?`,
+      'weg-b': `Welche Strecke legt ${second.the} zurück, bis ${first.the} ${pronAcc(second)} einholt?`,
       fahrzeit: '',
     }
     return `${second.who} ${second.verb} ${p.where} gleichmäßig mit $${g.v2}$. In diesem Augenblick ist ${low(first.who)} $${g.d}$ hinter ${second.dat} und ${first.verb} gleichmäßig mit $${g.v1}$ in dieselbe Richtung. ${q[ask]}`
@@ -681,6 +687,13 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
   const x2Alts = spec.x2Alts(s)
   const toward = c === 'treffen' || c === 'treffen-spaeter'
   const symbols = [d > 0 ? `$d$ für den ${toward ? 'Abstand' : 'Vorsprung'}` : '', delayed ? '$t_0$ für den späteren Start' : ''].filter(Boolean).join(' und ')
+  // wie sich der zweite Körper bewegt (Erklärung der Ortsfunktionen)
+  const secondText: Readonly<Record<Config, string>> = {
+    treffen: T`${cap(second.the)} startet bei $x = d$ und bewegt sich gegen die Achse, also mit $-${s.v2}$`,
+    'treffen-spaeter': T`${cap(second.the)} startet erst bei $t_0$ an der Stelle $x = d$ und bewegt sich dann gegen die Achse, also mit $-${s.v2}$; bis $t_0$ steht ${pron(second)}, darum steht in ${possDatF(second)} Ortsfunktion $t - t_0$ (sie gilt ab $t_0$)`,
+    vorsprung: T`${cap(second.the)} ist bei $t = 0$ schon bei $x = d$ und bewegt sich ebenfalls in Richtung der Achse`,
+    spaeter: T`${cap(second.the)} kommt erst bei $t = t_0$ am Nullpunkt vorbei, ebenfalls in Richtung der Achse; vorher ist ${pron(second)} noch dahinter, bei negativem $x$. Darum steht dort $t - t_0$`,
+  }
   steps.push({
     id: 'ortsfunktionen',
     title: 'Ortsfunktionen',
@@ -691,9 +704,9 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
       [...x2Alts.map((w) => ({ rule: w.rule, content: pairTex(w.tex) })), ...(toward ? [{ rule: 'phys-bew-vorzeichen', content: pairTex(spec.x2(s), T`${xs(first)}(t) = -${s.v1}\,t`) }] : [])],
       focus,
     ),
-    hint: `Ein Nullpunkt und eine Uhr für beide. Wo ist ${second.the} bei $t = 0$, in welche Richtung bewegt ${pron(second)} sich${delayed ? ', und ab wann' : ''}?`,
+    hint: `Ein Nullpunkt und eine Uhr für beide. Wo ist ${second.the} bei $t = 0$, in welche Richtung bewegt ${pron(second)} sich${c === 'spaeter' ? `, und wann kommt ${pron(second)} am Nullpunkt vorbei` : delayed ? ', und ab wann' : ''}?`,
     explanation: {
-      detailed: T`${cap(first.the)} startet im Nullpunkt in Richtung der Achse: $${x1}$. ${cap(second.the)} ${c === 'spaeter' ? 'kommt an derselben Stelle vorbei' : T`startet bei $x = d$`}${toward ? T` und bewegt sich gegen die Achse, also mit $-${s.v2}$` : ' und bewegt sich in Richtung der Achse'}${delayed ? T`; ${possNom(second)} Bewegung beginnt erst bei $t_0$, darum steht dort $t - t_0$` : ''}: $${xs(second)}(t) = ${spec.x2(s)}$.`,
+      detailed: T`${cap(first.the)} ${toward ? 'startet im Nullpunkt in Richtung der Achse' : T`ist bei $t = 0$ im Nullpunkt und bewegt sich in Richtung der Achse`}: $${x1}$. ${secondText[c]}: $${xs(second)}(t) = ${spec.x2(s)}$.`,
       short: pairTex(spec.x2(s)),
     },
     established: T`${x1},\ ${xs(second)}(t) = ${spec.x2(s)}`,
@@ -721,15 +734,16 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
   ]
   const converts = inputs.filter((x) => x.convert !== '').map((x) => x.convert)
   const tShow = (x: number) => timeShow(x, p.unit)
-  const shownT = new Set(steps.flatMap((st) => st.choices.map((ch) => ch.errorRuleId)))
+  // weitergerechnet werden nur Formeln, die wirklich zur Wahl standen (gleiche Regel kann mehrere Formeln haben)
+  const shownT = new Set(steps.flatMap((st) => st.choices.map((ch) => ch.content)))
   const tWrong: Wrong[] = [
-    ...tAlts.filter((w) => shownT.has(w.rule)).map((w) => ({ rule: w.rule, value: w.f(vals) })),
-    ...x2Alts.filter((w) => shownT.has(w.rule)).map((w) => ({ rule: w.rule, value: w.f(vals) })),
+    ...tAlts.filter((w) => shownT.has(`$${w.tex}$`)).map((w) => ({ rule: w.rule, value: w.f(vals) })),
+    ...x2Alts.filter((w) => shownT.has(pairTex(w.tex))).map((w) => ({ rule: w.rule, value: w.f(vals) })),
     ...inputs.flatMap((x) => x.slips.map((sl) => ({ rule: sl.rule, value: spec.t({ ...vals, [x.name]: sl.si }) }))),
   ]
   const tc = valueChoices(rng, t, tWrong, tShow, focus, { positive: true })
   if (tc.choices.length < 3) return null
-  const uShow = (x: Given, tu: string) => (x.convert === '' ? givenLatex(x.value, x.unit === 'km/h-plain' ? 'km/h' : x.unit, 3) : qtyLatex(x.si, tu))
+  const uShow = (x: Given, tu: string) => (x.convert === '' ? givenLatex(x.value, x.unit, 3) : qtyLatex(x.si, tu))
   const ins: Readonly<Record<Config, string>> = {
     treffen: T`\frac{${g.d}}{${uShow(g1, u.v)} + ${uShow(g2, u.v)}}`,
     'treffen-spaeter': T`\frac{${g.d} + ${uShow(g2, u.v)} \cdot ${uShow(gt0, u.t)}}{${uShow(g1, u.v)} + ${uShow(g2, u.v)}}`,
@@ -754,6 +768,8 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
   let answerLabel = 't'
   let resultNote: string | undefined
   const tKept = shownKept(tc).filter((k) => k.value > vals.t0)
+  // ab wann die Uhr zählt
+  const zeroText = c === 'spaeter' ? `dem Augenblick, in dem ${first.the} ${p.mark!.def} ist` : `dem Start ${first.gen}`
   if (ask === 'ort') {
     const x = v1 * t
     const show = (y: number) => T`x = ${qtyLatex(y, u.x)}`
@@ -823,9 +839,9 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
       title: 'Fahrzeit',
       question: `Wie lange ist ${second.the} ${c === 'spaeter' ? `ab ${p.mark!.dat}` : 'ab dem eigenen Start'} bis dahin unterwegs?`,
       choices: fc.choices,
-      hint: `$t$ zählt ab dem Start ${first.gen}. ${cap(second.the)} kommt erst bei $t_0$ dazu.`,
+      hint: `$t$ zählt ab ${zeroText}. ${cap(second.the)} kommt erst bei $t_0$ dazu.`,
       explanation: {
-        detailed: T`Die Uhr läuft ab dem Start ${first.gen}; ${second.the} ist erst ab $t_0 = ${qtyLatex(vals.t0, u.t)}$ dabei: $t - t_0 = ${qtyLatex(t, u.t)} - ${qtyLatex(vals.t0, u.t)} = ${qtyLatex(dt, u.t)}$${kmh ? T`, also $${qtyLatex(dt * 60, 'min')}$` : ''}.`,
+        detailed: T`Die Uhr läuft ab ${zeroText}; ${second.the} ist erst ab $t_0 = ${qtyLatex(vals.t0, u.t)}$ ${c === 'spaeter' ? `an ${p.mark!.dat}` : 'unterwegs'}: $t - t_0 = ${qtyLatex(t, u.t)} - ${qtyLatex(vals.t0, u.t)} = ${qtyLatex(dt, u.t)}$${kmh ? T`, also $${qtyLatex(dt * 60, 'min')}$` : ''}.`,
         short: `$${show(dt)}$`,
       },
       established: show(dt),
@@ -834,7 +850,7 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
     })
     resultLatex = show(dt)
     answerLabel = 't - t_0'
-    resultNote = `Erst $${tShow(t)}$ ab dem Start ${first.gen}, dann $${show(dt)}$.`
+    resultNote = `Erst $${tShow(t)}$ ab ${zeroText}, dann $${show(dt)}$.`
   }
   if (steps.some((st) => st.choices.length < 3)) return null
   if (ownFocus(2, focus) && !has(steps, focus!)) return null
@@ -849,7 +865,16 @@ function deepTask(rng: Rng, ref: TaskRef, focus: string | undefined, p: Pair, c:
       answerLabel,
       resultLatex,
       ...(resultNote ? { resultNote } : {}),
-      resultMotion: linearFigure(first, second, { v1, v2, s2: spec.s2(vals), sign: spec.sign, t0: vals.t0 }, t, p.unit, `${first.the} und ${second.the} sind nach ${valueText(kmh ? t * 60 : t)} ${kmh ? 'min' : 's'} am selben Ort, ${valueText(xMeet)} ${u.x} vom Nullpunkt entfernt.`),
+      resultMotion: linearFigure(
+        first,
+        second,
+        { v1, v2, s2: spec.s2(vals), sign: spec.sign, t0: vals.t0, ...(c === 'spaeter' ? { passing: true as const } : {}) },
+        t,
+        p.unit,
+        `${first.the} und ${second.the} sind nach ${valueText(kmh ? t * 60 : t)} ${kmh ? 'min' : 's'} am selben Ort, ${valueText(xMeet)} ${u.x} vom Nullpunkt entfernt.`,
+        undefined,
+        c === 'spaeter' ? cap(p.mark!.dat.replace(/^(der|dem) /, '')) : 'Start',
+      ),
     },
     form: `einholen:2:${c}:${ask}`,
     substance: p.id,
@@ -1117,7 +1142,8 @@ function startTask(rng: Rng, ref: TaskRef, focus: string | undefined, st: Starte
       : []),
   ]
   const choices1 = textChoices(rng, right1, wrong1, focus)
-  const shown1 = new Set(choices1.map((ch) => ch.errorRuleId))
+  // weitergerechnet werden nur Antworten, die wirklich zur Wahl standen (eine Regel kann mehrere haben)
+  const shown1 = new Set(choices1.map((ch) => ch.content))
   steps.push({
     id: 'ortsfunktionen',
     title: 'Ortsfunktionen',
@@ -1149,7 +1175,7 @@ function startTask(rng: Rng, ref: TaskRef, focus: string | undefined, st: Starte
     wrong2.push({ rule: 'phys-bew-startort', content: eqTex(h, B, 0), b: B, c: 0 })
   }
   const choices2 = textChoices(rng, eqTex(h, B, C), wrong2, focus)
-  const shown2 = new Set(choices2.map((ch) => ch.errorRuleId))
+  const shown2 = new Set(choices2.map((ch) => ch.content))
   steps.push({
     id: 'gleichung',
     title: 'Gleichsetzen',
@@ -1176,8 +1202,8 @@ function startTask(rng: Rng, ref: TaskRef, focus: string | undefined, st: Starte
     { rule: 'phys-quad-minus-b', value: -r2 },
     // Fehler der ersten beiden Schritte weitergerechnet (nur die, die dort zur Wahl standen), sinnvolle Lösung > 0
     ...[
-      ...wrong1.filter((w) => shown1.has(w.rule)).map((w) => ({ rule: w.rule, value: w.f() })),
-      ...wrong2.filter((w) => shown2.has(w.rule)).map((w) => {
+      ...wrong1.filter((w) => shown1.has(w.content)).map((w) => ({ rule: w.rule, value: w.f() })),
+      ...wrong2.filter((w) => shown2.has(w.content)).map((w) => {
         const r = quadRoots(w.h2 ?? h, w.b, w.c)
         return { rule: w.rule, value: r ? r[0] : Number.NaN }
       }),
@@ -1255,7 +1281,7 @@ function startTask(rng: Rng, ref: TaskRef, focus: string | undefined, st: Starte
       choices: vc.choices,
       hint: T`Aus dem Stand: $v = a\,t$, gezählt ab dem eigenen Start.`,
       explanation: {
-        detailed: T`$${vs(s)} = a\,(t - t_0) = ${aText} \cdot ${qtyLatex(t - tau, 's')} = ${qtyLatex(vS, 'm/s')}$${useKmh ? T`, also $${qtyLatex(vS * 3.6, 'km/h')}$` : ''}.${st.mode === 'ampel' && tau === 0 ? T` Genau doppelt so schnell wie ${c.the}: Beide legen in derselben Zeit denselben Weg zurück, also hat ${s.the} dieselbe mittlere Geschwindigkeit $\frac{0 + ${vs(s)}}{2} = ${vs(c)}$.` : ''}`,
+        detailed: T`$${vs(s)} = ${tau > 0 ? T`a\,(t - t_0)` : T`a\,t`} = ${aText} \cdot ${qtyLatex(t - tau, 's')} =${qtyLatex(vS, 'm/s')}$${useKmh ? T`, also $${qtyLatex(vS * 3.6, 'km/h')}$` : ''}.${st.mode === 'ampel' && tau === 0 ? T` Genau doppelt so schnell wie ${c.the}: Beide legen in derselben Zeit denselben Weg zurück, also hat ${s.the} dieselbe mittlere Geschwindigkeit $\frac{0 + ${vs(s)}}{2} = ${vs(c)}$.` : ''}`,
         short: `$${show(vS)}$`,
       },
       established: show(vS),
@@ -1297,7 +1323,7 @@ function startFigure(st: Starter, m: { readonly v: number; readonly c0: number; 
     unit: 'si',
     marks,
     words,
-    caption: CAPTION_START,
+    caption: st.mode === 'entgegen' ? CAPTION_START_AGAINST : CAPTION_START,
     accel: true,
   })
 }

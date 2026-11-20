@@ -182,11 +182,11 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Gleiche Zeit, aber verschiedene Wege.',
   },
   'phys-mis-schnittpunkt-geschwindigkeit': {
-    detailed: T`Im $x$-$t$-Diagramm steht oben der Ort. Wo sich zwei Kurven schneiden, haben beide denselben Ort zur selben Zeit. Die Geschwindigkeit ist die Steigung; gleich schnell sind beide dort, wo ihre Kurven gleich steil sind, oder im $v$-$t$-Diagramm am Schnittpunkt.`,
-    short: T`Oben steht im $x$-$t$-Diagramm der Ort.`,
+    detailed: T`Im $x$-$t$-Diagramm ist die Geschwindigkeit die Steigung einer Kurve. Gleich schnell sind zwei Körper dort, wo ihre Kurven gleich steil sind; vergleiche, wie steil sie an einem Schnittpunkt sind.`,
+    short: 'Geschwindigkeit ist die Steigung.',
   },
   'phys-mis-spaeter-start-t': {
-    detailed: T`Beide Körper brauchen dieselbe Uhr. Wer erst bei $t_0$ startet, ist zur Zeit $t$ noch nicht so lange unterwegs, wie die Uhr anzeigt. Probe: Setze $t = t_0$ ein; dann muss er noch an seinem Startpunkt stehen.`,
+    detailed: T`Beide Körper brauchen dieselbe Uhr. Wer erst bei $t_0$ startet, ist zur Zeit $t$ noch nicht so lange unterwegs, wie die Uhr anzeigt. Probe: Setze $t = t_0$ ein; dann muss er gerade an seinem Startpunkt sein.`,
     short: T`Probe mit $t = t_0$.`,
   },
   'phys-mis-eigene-uhr': {

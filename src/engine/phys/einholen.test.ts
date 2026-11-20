@@ -532,14 +532,28 @@ describe('Einholen und Treffen: Bild „Bewegung abspielen“ mit zwei Körpern 
       expect(near(meet.x, check.xMeet, 1e-6), `${where}: Ort ${meet.x} statt ${check.xMeet}`).toBe(true)
       expect(near(positionAt(fig.pieces, meet.t), meet.x, 1e-6), `${where}: erster nicht am Treffpunkt`).toBe(true)
       expect(near(positionAt(second.pieces, meet.t), meet.x, 1e-6), `${where}: zweiter nicht am Treffpunkt`).toBe(true)
-      // Startorte, späterer Start (bis dahin steht der zweite)
+      // Startorte; späterer Start: Wer losfährt, steht bis t₀; wer erst bei t₀ an der Stelle vorbeikommt, ist vorher schon unterwegs
       expect(near(fig.pieces[0].x0, check.x1, 1e-9), where).toBe(true)
-      expect(near(second.pieces[0].x0, check.x2, 1e-9), where).toBe(true)
+      const passing = calc.form.startsWith('einholen:2:spaeter')
       if (check.t0 > 0) {
         const t0 = check.t0 * check.tFactor
-        expect(velocityAt(second.pieces, t0 * 0.5), where).toBe(0)
-        expect(near(positionAt(second.pieces, t0), check.x2, 1e-9), where).toBe(true)
-      }
+        expect(Math.abs(positionAt(second.pieces, t0) - check.x2), `${where}: bei t₀ nicht am Startpunkt`).toBeLessThan(1e-9 * Math.max(1, Math.abs(check.xMeet)))
+        const linear = !calc.form.startsWith('einholen:3')
+        if (passing) {
+          expect(velocityAt(second.pieces, t0 * 0.5), where).toBeGreaterThan(0)
+          expect(second.pieces[0].x0, where).toBeLessThan(check.x2)
+          expect(fig.caption, where).toContain('vorbeikommt')
+        } else {
+          expect(velocityAt(second.pieces, t0 * 0.5), where).toBe(0)
+          expect(near(second.pieces[0].x0, check.x2, 1e-9), where).toBe(true)
+          if (linear) expect(fig.caption, where).toContain('steht bis')
+        }
+      } else expect(near(second.pieces[0].x0, check.x2, 1e-9), where).toBe(true)
+      // Bildunterschrift je Fall: gleich schnell nur beim Einholen aus dem Stand, Gegenverkehr unter der Zeitachse
+      const against = second.pieces.some((p) => p.v0 < 0)
+      if (calc.form.startsWith('einholen:3')) expect(fig.caption.includes('gleich schnell'), where).toBe(!calc.form.includes(':entgegen'))
+      if (against) expect(fig.caption, where).toContain('unter der Zeitachse')
+      expect(fig.words, where).not.toMatch(/von (des|der|dem) \S+ Start/)
       // beide über dieselbe Zeit, das Bild läuft über den Treffpunkt hinaus
       expect(near(endOf(fig.pieces), endOf(second.pieces), 1e-9), where).toBe(true)
       expect(endOf(fig.pieces), where).toBeGreaterThan(meet.t)
