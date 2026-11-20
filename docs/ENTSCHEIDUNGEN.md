@@ -2701,3 +2701,31 @@ Neue Entscheidungen unten anfügen.
     sagt nicht mehr, die Zeit werde immer negativ (bei der Zeit bis zu einem Ort wird sie nur zu klein); die Lösung nach dem Stillstand heißt
     überall $t_1$; „solange … noch fährt“ heißt „solange sich … noch bewegt“ (auch Gepard, Sprinterin, Paket). Neuer Test: Folgefehler bei zwei
     Größen stehen oben als Antwort.
+- 20.11.2026: M13 Schritt 6a-3 (Bild „Graph entsteht mit“ in „Funktion untersuchen“, Spur A). Entscheidungen:
+  - **Bild erst nach der Antwort**, in der grünen Rückmeldung unter der Erklärung und über „Weiter“ (dort rollt die Seite nach der
+    Antwort hin): Vor der Antwort verriete es sie, und über den Antworten schöbe es sie am Handy aus dem Bild. Nur Schritte mit einem
+    neuen Merkmal haben ein Bild (Definitionsbereich, Art jeder Lücke, Wert an der hebbaren Lücke, Nullstellen, Stellen, Schema), nicht
+    das Zerlegen und Kürzen.
+  - **Nichts vor seinem Schritt:** Die Höhe einer hebbaren Lücke kommt erst mit ihrem Wert bzw. beim Ergebnis (vorher nur ein Strich mit
+    „H“ an der Achse), weil der Kringel sonst das Vorzeichen in seinem Feld verriete; die Kurve erst beim Ergebnis; keine Stummel an den
+    Nullstellen (Durchgang oder Berührung zeigten die Richtung, also das Schema).
+  - **Kein Einblenden von selbst** (Animationen nur auf Knopfdruck): Neues hat einen blassen Hof, die Zahl der Stelle ist fett. Beim
+    Ergebnis „Nachzeichnen“ (die Kurve wächst in 2,6 s von links nach rechts, bei „Bewegung reduzieren“ steht sie gleich da).
+  - **Schema unter dem Bild wie die Tabelle:** oben die Stellen, darunter N1, P2, H und dazwischen $\oplus$ bzw. $\ominus$ als kleine
+    Zeichen (Kreise mit Plus oder Minus statt Schriftzeichen, die nicht jede Schrift hat). Die Felder färben das Bild über der Achse
+    (blaugrün) bzw. darunter (orange). Das Schema beim Ergebnis nur, wenn danach gefragt war; Pole, Lücken und Nullstellen immer (sonst
+    ließe sich die Kurve nicht lesen).
+  - **Ausschnitt:** alle Stellen und die $y$-Achse mit Rand, Höhe symmetrisch um die $x$-Achse (Felder darüber und darunter gleich groß),
+    aus dem mittleren Betrag abseits der Pole; jeder breite Ast mindestens auf einem Zehntel seiner Breite zu sehen. Ein schmaler Ast
+    zwischen zwei nahen Polen darf ganz über bzw. unter dem Bild liegen (die Höhe wüchse sonst so sehr, dass alles andere flach wird):
+    Dann zeigt ein Pfeil die Richtung, und der Satz darunter sagt es (etwa 8 % der Aufgaben). Lineare Achse statt gestauchter, damit
+    schräge Asymptoten in 6b gerade bleiben.
+  - **Typischer Fehler beim Ergebnis:** mit Vorzeichenschema der vergessene Pol ungerader Ordnung (der rechteste, dann ist links davon
+    alles falsch; die Felder des falschen Schemas rot, die Kurve liegt sichtbar außerhalb), sonst die hebbare Lücke als Pol (rot
+    gestrichelt); ohne passende Stelle kein Knopf. Ein Pol gerader Ordnung zu vergessen ändert das Schema nicht und fehlt darum.
+  - **Nach der unabhängigen Prüfung** (10 200 Aufgaben mit eigener exakter Polynomrechnung nachgerechnet: Stellen, Ordnungen, Kringel,
+    Felder, Sätze, Reihenfolge, Fehler und Kurve ohne Befund): Ohne Nullstelle heißt es „keine Nullstelle, denn keine Nullstelle des
+    Zählers liegt in $D_f$“ statt „die Kurve trifft die Achse nirgends“ (an einer hebbaren Lücke mit Wert 0 kommt sie ihr beliebig nahe);
+    der Browser-Test zu „Bewegung reduzieren“ liest den Zustand jetzt einmal, statt zu warten, bis die Animation vorbei wäre. Bewusst so
+    gelassen: Der Ausschnitt steht von Anfang an fest (aus allen Stellen), damit das Bild zwischen den Schritten nicht springt; dass er
+    über die schon gezeigten Stellen hinausreicht, verrät keine bestimmte Stelle.

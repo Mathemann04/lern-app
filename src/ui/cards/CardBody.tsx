@@ -32,6 +32,7 @@ import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
+import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { ExponentLadder } from '../draw/ExponentLadder.tsx'
@@ -253,7 +254,13 @@ function LogExample({ example }: { example: LogCardExample }) {
 function CurveExample({ example }: { example: CurveCardExample }) {
   const { questions, level, seed } = example.unt
   const task = useMemo(() => buildCurveTask({ level, seed: blockSeed(questions[0], seed) }, questions), [questions, level, seed])
-  return <TaskLines task={task} />
+  // seit M13 Schritt 6a-3 mit dem Bild „Graph entsteht mit“ (alle Merkmale und die Kurve) unter dem Rechenweg
+  return (
+    <>
+      <TaskLines task={task} />
+      {task.resultSketch && <CurveSketch input={task.resultSketch} />}
+    </>
+  )
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
