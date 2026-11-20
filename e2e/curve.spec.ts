@@ -1,6 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Bild „Graph entsteht mit“ seit 6a-3): Kachel auf der
+// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Bild „Graph entsteht mit“ seit 6a-3, Asymptoten seit 6b-1): Kachel auf der
 // Mathe-Seite, Seite der Tätigkeit mit den Bausteinen in zwei Gruppen, Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt
 // weiter, Lernkarte mit Rechenweg und Bild, Klausur-Überblick führt hierher
 
@@ -50,6 +50,7 @@ test('Mathe-Seite zeigt die Kachel „Funktion untersuchen“, die Tätigkeit ha
   await expect(page.getByRole('checkbox', { name: 'Definitionsbereich und Lücken', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Nullstellen mit Ordnung', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Asymptoten und Randverhalten', exact: true })).toBeChecked()
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Funktion untersuchen')
   expect(errors).toEqual([])
@@ -67,6 +68,9 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
     ['luecken.5-2', 5],
     ['vorzeichen.1-1', 1],
     ['vorzeichen.5-74', 5],
+    ['asymptoten.1-2', 1],
+    ['asymptoten.3-1', 3],
+    ['asymptoten.5-2', 5],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -140,6 +144,51 @@ test('Bild „Graph entsteht mit“ bei „Bewegung reduzieren“: Nachzeichnen 
   await result.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
   await expect(result.locator('[data-mistake="pole"]')).toBeAttached()
   await expect(result.getByText('als Pol', { exact: false })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Asymptoten: Polynomdivision, Asymptote und Enden der Kurve im Bild, typischer Fehler „nur die Leitterme“', async ({ page }) => {
+  test.setTimeout(60_000)
+  const errors = collectErrors(page)
+  // f(x) = −2(x − 1)² / (x − 3): senkrecht x = 3, Polynomdivision, schräge Asymptote y = −2x − 2, Annäherung
+  await page.goto('./#/ueben/untersuchen/asymptoten.1-2')
+  const seen = { division: false, line: false, ends: false }
+  for (let step = 0; step < 30; step++) {
+    if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
+    await expect(page.locator('#question')).toBeVisible()
+    if (await page.getByText('Teile mit Polynomdivision', { exact: false }).isVisible()) seen.division = true
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      const button = answers(page).nth(i)
+      if (await button.isDisabled()) continue
+      await button.click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+    }
+    const sketch = page.getByTestId('curve-sketch')
+    if ((await sketch.count()) > 0) {
+      await expect(sketch.locator('[data-curve="f"]')).toHaveCount(0)
+      if ((await sketch.locator('[data-asymptote]').count()) > 0) seen.line = true
+      if ((await sketch.locator('[data-curve="ends"]').count()) > 0) seen.ends = true
+      await expectCleanPage(page, `Bild nach Schritt ${step + 1}`)
+    }
+    await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  }
+  expect(seen).toEqual({ division: true, line: true, ends: true })
+  const result = page.getByTestId('result').getByTestId('curve-sketch')
+  await expect(result).toBeVisible()
+  await expect(result.locator('[data-asymptote]')).toBeAttached()
+  await expect(result.locator('[data-curve="f"]').first()).toBeAttached()
+  await result.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(result.locator('[data-mistake="asymptote"]')).toBeAttached()
+  await expect(result.getByText('nur die höchsten Potenzen geteilt', { exact: false })).toBeVisible()
+  await expectCleanPage(page, 'Ergebnis mit Asymptote')
+  // Lernkarte „Polynomdivision“ mit Rechenweg der Engine und Bild
+  await page.goto('./#/karten/untersuchen/unt-polynomdivision')
+  await expect(page.getByRole('heading', { name: 'Polynomdivision: Polynom plus Rest' })).toBeVisible()
+  await expect(page.getByText('Polynomdivision', { exact: true }).first()).toBeVisible()
+  await expect(page.getByTestId('curve-sketch').first().locator('[data-asymptote]')).toBeAttached()
+  await expectCleanPage(page, 'Karte Polynomdivision')
   expect(errors).toEqual([])
 })
 

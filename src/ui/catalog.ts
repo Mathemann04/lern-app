@@ -579,7 +579,7 @@ const curveLevels: LevelPreview[] = [
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema',
+    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten',
     examples: [String.raw`f(x) = \frac{x + 3}{(x + 1)(x - 2)^{2}}`, String.raw`f(x) = \frac{4(x - 4)}{(x + 4)(x - 4)}`],
   },
   {
@@ -1259,7 +1259,7 @@ export const SUBJECTS: readonly Subject[] = [
       of: 16,
       blocks: [
         // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, die Klausuraufgabe kommt mit 6b
-        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen'] }, where: 'Funktion untersuchen', ready: false },
+        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Funktion untersuchen', ready: false },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['ablesen'] }, where: 'Funktionen, Graph ablesen', ready: true },
         { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
@@ -1378,10 +1378,10 @@ export const SUBJECTS: readonly Subject[] = [
           },
           {
             // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): bisher gebrochen-rationale Funktionen mit Lücken, Polen,
-            // Nullstellen und seit 6a-2 dem Vorzeichenschema, nur geführt; Asymptoten, Kurvendiskussion mit e und ln folgen
+            // Nullstellen, seit 6a-2 dem Vorzeichenschema und seit 6b-1 Asymptoten, nur geführt; Kurvendiskussion mit e und ln folgt
             id: CURVE,
             title: 'Funktion untersuchen',
-            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema',
+            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten mit Polynomdivision',
             icon: 'curve',
             tone: 'fuchsia',
             cards: 'untersuchen',

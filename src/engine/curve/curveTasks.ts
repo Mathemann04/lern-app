@@ -1,12 +1,13 @@
-import { polyAt, polyMul } from '../analysis/signChart.ts'
+import { type Poly, lead, polyAdd, polyAt, polyMul, polyScale } from '../analysis/signChart.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
-import { type Rational, rat, ratDiv, ratEq, ratNeg } from '../rational.ts'
+import { type Rational, isInteger, rat, ratDiv, ratEq, ratNeg, ratSign } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
+import { type Asymptote, type AsyKind, asymptoteLatex, asymptoteOf, isZeroPoly, leadTermLatex, polyDivide, ratPolyLatex, restLeadLatex, splitLatex, termLatex } from './asymptote.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
-import { sketchMistake, sketchStages } from './sketch.ts'
+import { asyCrossings, sketchMistake, sketchStages } from './sketch.ts'
 import { type SignPoint, type SignScheme, factorTableLatex, leadTerm, pointLabel, pointsLatex, pointsText, rightSign, sameScheme, schemeLatex, schemeOf, signLatex, signPoints } from './signScheme.ts'
 import {
   type Analysis,
@@ -47,11 +48,14 @@ import {
 // vorzeichen: Stellen mit N1, P2, H, dann das Vorzeichenschema, signScheme.ts). Vorher werden Zähler und Nenner zerlegt und der
 // Bruch gekürzt, wie im Skript: Definitionsbereich aus der ungekürzten Form, Ordnungen nach dem Kürzen. Die Stufe sagt nur,
 // wie verschachtelt die Funktion dasteht (zerlegt, quadratisch ausmultipliziert, mit x ausklammern, Nullstelle raten, (a − x),
-// gemeinsame Faktoren). Ab Stufe 3 fragt etwa jede zweite Aufgabe mehrere Fragen, wenn sie angekreuzt sind (curvePlan).
+// gemeinsame Faktoren). Ab Stufe 3 fragt etwa jede zweite Aufgabe mehrere Fragen, wenn sie angekreuzt sind (curvePlan). Seit Schritt
+// 6b-1 die Frage „Asymptoten und Randverhalten“ (Baustein asymptoten: senkrechte Asymptoten, Polynomdivision, Asymptote für
+// x → ±∞, Annäherung von oben oder unten, asymptote.ts); welcher Gradunterschied kommt, steht je Nummer vorab fest (asyKindOf).
 // Falsche Antworten kommen aus den typischen Fehlern (curveErrorRules.ts) an genau dieser Stelle.
 
-export type CurveQuestion = 'luecken' | 'nullstellen' | 'vorzeichen'
-export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen']
+// Reihenfolge nur hinten ergänzen: Sie bestimmt die Schlüssel wie „luecken+vorzeichen“ und damit den Zufall der Nummern
+export type CurveQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten'
+export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']
 
 export type CurveTask = GuidedTaskBase & {
   readonly form: string
@@ -68,13 +72,26 @@ export type CurveTask = GuidedTaskBase & {
 // Nummern zum Vorzeichen fragen dazu Lücken, Nullstellen oder beide (beide doppelt so oft)
 const BOTH_SHARE = 0.5
 const WITH_SIGNS: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['luecken', 'nullstellen'], ['luecken', 'nullstellen']]
+// Nummern zu den Asymptoten (Schritt 6b-1): dazu Lücken, Nullstellen, Vorzeichen, Lücken und Vorzeichen oder alles (wie in der Klausur)
+const WITH_ASYMPTOTES: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['vorzeichen'], ['luecken', 'vorzeichen'], ['luecken', 'nullstellen', 'vorzeichen']]
 export function curvePlan(main: CurveQuestion, level: Level, s: number): readonly CurveQuestion[] {
   const rng = createRng(`untersuchen-plan:${main}:${level}:${s}`)
   if (level < 3 || !rng.chance(BOTH_SHARE)) return [main]
-  if (main !== 'vorzeichen') return ['luecken', 'nullstellen']
-  const others = rng.pick(WITH_SIGNS)
-  return CURVE_QUESTIONS.filter((q) => q === 'vorzeichen' || others.includes(q))
+  if (main === 'luecken' || main === 'nullstellen') return ['luecken', 'nullstellen']
+  const others = rng.pick(main === 'vorzeichen' ? WITH_SIGNS : WITH_ASYMPTOTES)
+  return CURVE_QUESTIONS.filter((q) => q === main || others.includes(q))
 }
+
+// Gradunterschied je Nummer mit Asymptoten (eigener Zufall): bis Stufe 2 alle drei Arten etwa gleich oft, darüber meist schräg wie in
+// der Klausur
+const ASY_WEIGHTS: Readonly<Record<Level, readonly (readonly [AsyKind, number])[]>> = {
+  1: [['null', 35], ['waagrecht', 35], ['schraeg', 30]],
+  2: [['null', 25], ['waagrecht', 35], ['schraeg', 40]],
+  3: [['null', 20], ['waagrecht', 30], ['schraeg', 50]],
+  4: [['null', 15], ['waagrecht', 25], ['schraeg', 60]],
+  5: [['null', 15], ['waagrecht', 25], ['schraeg', 60]],
+}
+export const asyKindOf = (level: Level, s: number): AsyKind => weighted(createRng(`untersuchen-asymptote:${level}:${s}`), ASY_WEIGHTS[level])
 
 // ---------------------------------------------------------------- Funktionen bauen
 
@@ -774,7 +791,239 @@ function schemeStep(rng: Rng, spec: Spec, an: Analysis, pts: readonly SignPoint[
   })
 }
 
+// ---------------------------------------------------------------- Asymptoten (Schritt 6b-1)
+
+const listOf = (xs: readonly number[]) => listText([...xs].sort((a, b) => a - b).map((a) => `$x = ${a}$`))
+const verticalText = (xs: readonly number[]) => (xs.length === 0 ? 'keine senkrechte Asymptote' : listOf(xs))
+const verticalLatex = (poles: readonly number[]) =>
+  poles.length === 0 ? '\\text{keine senkrechte Asymptote}' : `\\text{senkrechte Asymptote${poles.length > 1 ? 'n' : ''}: } ${poles.map((a) => `x = ${a}`).join(',\\ ')}`
+const polesOf = (an: Analysis) => an.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)
+
+// senkrechte Asymptoten (nur, wenn „Definitionsbereich und Lücken“ nicht gefragt ist; sonst stehen die Pole schon fest)
+function verticalStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
+  const poles = polesOf(an)
+  const correct = verticalText(poles)
+  const wrongs: Wrong[] = []
+  const add = (xs: readonly number[], rule: string) => {
+    if (!sameSet(xs, poles)) wrongs.push({ content: verticalText([...new Set(xs)]), rule })
+  }
+  if (an.gaps.some((g) => g.kind === 'hebbar')) add(an.gaps.map((g) => g.at), 'unt-removable-as-pole')
+  if (an.zeros.length > 0) add(an.zeros.map((z) => z.at), 'unt-asy-vertical-zeros')
+  add(poles.map((a) => -a), 'unt-root-sign')
+  if (hiddenRoots(spec.denW).includes(0) && poles.includes(0)) add(poles.filter((a) => a !== 0), 'unt-x-lost')
+  const q = spec.fn.den.quad ? isqrt(spec.fn.den.quad) : null
+  if (q !== null) add([...poles, q, -q], 'unt-sum-of-squares')
+  const gapsText = an.gaps
+    .map((g) =>
+      g.kind === 'pol'
+        ? // ohne Hochzahl: Die Ordnung fragt später das Vorzeichenschema (Befund der unabhängigen Prüfung)
+          `Bei $x = ${g.at}$ bleibt der Faktor $${factorAt(g.at)}$ nach dem Kürzen im Nenner: Pol, $\\lvert f(x)\\rvert$ wächst über alle Grenzen.`
+        : `Bei $x = ${g.at}$ kürzt sich $${factorAt(g.at)}$ ganz weg: hebbare Lücke, dort ist keine Asymptote.`,
+    )
+    .join(' ')
+  return choiceStep(rng, {
+    id: 'senkrecht',
+    title: 'Senkrechte Asymptoten',
+    question: 'Wo hat $f$ senkrechte Asymptoten?',
+    correct,
+    wrongs,
+    hint: 'Senkrechte Asymptoten liegen an den Polen: Nullstellen des Nenners, deren Faktor sich nicht ganz wegkürzt.',
+    explanation: { detailed: `Senkrechte Asymptoten liegen an den Polen. ${gapsText} Also: ${correct}.`, short: correct },
+    established: [verticalLatex(poles)],
+    cards: [CURVE_CARD.asymptoten, CURVE_CARD.luecken],
+  })
+}
+
+// Wert einer Zerlegung h + R/N als ein Polynom h·N + R (zwei Zerlegungen sind gleich viel wert, wenn es gleich ist)
+const splitValue = (h: Poly, r: Poly, den: Poly) => polyAdd(polyMul(h, den), r)
+
+// Gekürzt und ausmultipliziert, wie es in der Polynomdivision dasteht
+const reducedFracLatex = (asy: Asymptote) => `\\frac{${ratPolyLatex(asy.num)}}{${ratPolyLatex(asy.den)}}`
+const reducedNote = (spec: Spec, an: Analysis, asy: Asymptote) =>
+  an.common.length > 0
+    ? `Gekürzt und ausmultipliziert ist $f(x) = ${reducedFracLatex(asy)}$ (für $${rootsOf(spec.fn.den).map((a) => `x \\ne ${a}`).join(',\\ ')}$). `
+    : `Ausmultipliziert ist $f(x) = ${reducedFracLatex(asy)}$. `
+
+// Rechenweg der Polynomdivision in Sätzen
+function divisionSentences(asy: Asymptote): string {
+  const { steps } = polyDivide(asy.num, asy.den)
+  const parts = steps.map(
+    (st) =>
+      `$${leadTermLatex(st.before)} : ${leadTermLatex(asy.den)} = ${termLatex(st.term)}$, mal Nenner: $${termLatex(st.term)} \\cdot (${ratPolyLatex(asy.den)}) = ${ratPolyLatex(st.product)}$, abziehen: Rest $${ratPolyLatex(st.after)}$.`,
+  )
+  return `Polynomdivision $(${ratPolyLatex(asy.num)}) : (${ratPolyLatex(asy.den)})$:\n${parts.join('\n')}\nDer Rest hat einen kleineren Grad als der Nenner: fertig.`
+}
+
+// Polynomdivision f = h + R/N; null, wenn es weniger als zwei typische Fehler gibt (dann steht sie in der Erklärung der Asymptote)
+function divisionStep(rng: Rng, spec: Spec, an: Analysis, asy: Asymptote): GuidedStep | null {
+  const correct = `f(x) = ${splitLatex(asy.h, asy.rest, asy.den)}`
+  const value = splitValue(asy.h, asy.rest, asy.den)
+  const wrongs: Wrong[] = []
+  for (const [mode, rule] of [['sign', 'unt-div-sign'], ['lead', 'unt-div-lead']] as const) {
+    const d = polyDivide(asy.num, asy.den, mode)
+    if (!samePoly(splitValue(d.q, d.r, asy.den), value) && !isZeroPoly(d.r)) wrongs.push({ content: math(`f(x) = ${splitLatex(d.q, d.r, asy.den)}`), rule })
+  }
+  if (ratSign(lead(asy.rest)) < 0) wrongs.push({ content: math(`f(x) = ${splitLatex(asy.h, polyScale(asy.rest, rat(-1)), asy.den)}`), rule: 'unt-div-rest-sign' })
+  const step = choiceStep(rng, {
+    id: 'division',
+    title: 'Polynomdivision',
+    question: `${reducedNote(spec, an, asy)}Teile mit Polynomdivision: $(${ratPolyLatex(asy.num)}) : (${ratPolyLatex(asy.den)})$.`,
+    correct: math(correct),
+    wrongs,
+    hint: 'Teile die höchste Potenz des Rests durch die höchste Potenz des Nenners, multipliziere das Ergebnis mit dem ganzen Nenner und ziehe es ab. Wiederhole, bis der Rest einen kleineren Grad hat als der Nenner.',
+    explanation: { detailed: `${divisionSentences(asy)} Also $${correct}$.`, short: math(correct) },
+    established: [correct],
+    cards: [CURVE_CARD.division],
+  })
+  return step.choices.length >= 3 ? step : null
+}
+
+// Leitkoeffizient, wie er vorn steht, wenn eine Seite aufsteigend dasteht (für „vordere Zahlen geteilt“); sonst null
+function firstCoef(w: Writing): Rational | null {
+  if (w.pieces.length !== 1 || w.pieces[0].kind !== 'expanded' || w.pieces[0].order !== 'asc') return null
+  const p = writingPoly(w)
+  const k = p.findIndex((c) => ratSign(c) !== 0)
+  return k >= 0 && k < p.length - 1 ? p[k] : null
+}
+
+const NO_ASYMPTOTE = 'keine Asymptote, $\\lvert f(x)\\rvert \\to \\infty$'
+
+function asymptoteStep(rng: Rng, spec: Spec, an: Analysis, asy: Asymptote, withDivision: boolean): GuidedStep {
+  const correct = asymptoteLatex(asy.h)
+  const ab = ratDiv(lead(asy.num), lead(asy.den))
+  const wrongs: Wrong[] = []
+  const add = (h: Poly, rule: string) => {
+    if (!samePoly(h, asy.h)) wrongs.push({ content: math(asymptoteLatex(h)), rule })
+  }
+  // Grade wie in der angezeigten Funktion (ihr Unterschied ist derselbe wie nach dem Kürzen), passend zum Quotienten der Leitterme
+  const n = sideDeg(spec.fn.num)
+  const m = sideDeg(spec.fn.den)
+  const lt = leadTerm(spec.fn)
+  const approx = lt.reduced === lt.quotient ? lt.quotient : `${lt.quotient} = ${lt.reduced}`
+  let detailed: string
+  if (asy.kind === 'null') {
+    add([ab], 'unt-asy-degree')
+    wrongs.push({ content: NO_ASYMPTOTE, rule: 'unt-asy-swapped' })
+    detailed = `Der Zählergrad ${n} ist kleiner als der Nennergrad ${m}: Für große $\\lvert x\\rvert$ wächst der Nenner schneller, $f(x) \\approx ${approx} \\to 0$. Waagrechte Asymptote: die $x$-Achse, $${correct}$.`
+  } else if (asy.kind === 'waagrecht') {
+    add([], 'unt-asy-degree')
+    add([ratDiv(rat(1), ab)], 'unt-asy-inverted')
+    const flipped = [spec.numW, spec.denW].some((w) => w.pieces.some((p) => p.kind === 'lin' && p.k < 0))
+    if (ratSign(ab) < 0 || flipped) add([ratNeg(ab)], 'unt-asy-lead-sign')
+    const fn = firstCoef(spec.numW)
+    const fd = firstCoef(spec.denW)
+    if (fn || fd) add([ratDiv(fn ?? lead(asy.num), fd ?? lead(asy.den))], 'unt-asy-first-coef')
+    detailed = `Zählergrad und Nennergrad sind gleich (${n}): Für große $\\lvert x\\rvert$ zählen nur die höchsten Potenzen, $f(x) \\approx ${approx}$. Waagrechte Asymptote: $${correct}$ (Leitkoeffizient oben durch Leitkoeffizient unten).`
+  } else {
+    add([rat(0), ab], 'unt-asy-lead-only')
+    wrongs.push({ content: math(`y = ${splitLatex(asy.h, asy.rest, asy.den)}`), rule: 'unt-asy-with-rest' })
+    add([ab], 'unt-asy-degree')
+    add([], 'unt-asy-swapped')
+    const division = withDivision ? '' : `${reducedNote(spec, an, asy)}${divisionSentences(asy)} `
+    detailed = `Der Zählergrad ${n} ist um $1$ größer als der Nennergrad ${m}: schräge Asymptote. ${division}Aus $f(x) = ${splitLatex(asy.h, asy.rest, asy.den)}$: Der Rest hat einen kleineren Grad als der Nenner und geht für $x \\to \\pm\\infty$ gegen $0$. Also nähert sich $f$ der Geraden $${correct}$.`
+  }
+  return choiceStep(rng, {
+    id: 'asymptote',
+    title: 'Asymptote für x gegen unendlich',
+    question: 'Welche Asymptote hat $f$ für $x \\to \\pm\\infty$?',
+    correct: math(correct),
+    wrongs,
+    hint: 'Vergleiche Zählergrad und Nennergrad: kleiner gibt $y = 0$, gleich den Quotienten der Leitkoeffizienten, um $1$ größer eine schräge Gerade aus der Polynomdivision (ohne den Rest).',
+    explanation: { detailed, short: math(correct) },
+    established: [`\\text{${asyName(asy.kind)}: } ${correct}`],
+    cards: [CURVE_CARD.asymptoten, ...(asy.kind === 'schraeg' && !withDivision ? [CURVE_CARD.division] : [])],
+  })
+}
+const asyName = (k: AsyKind) => (k === 'schraeg' ? 'schräge Asymptote' : 'waagrechte Asymptote')
+
+const sideWord = (s: 1 | -1) => (s > 0 ? 'oben' : 'unten')
+export const approachText = (right: 1 | -1, left: 1 | -1) => `für $x \\to +\\infty$ von ${sideWord(right)}, für $x \\to -\\infty$ von ${sideWord(left)}`
+const approachLatex = (right: 1 | -1, left: 1 | -1) => `x \\to +\\infty:\\ \\text{von ${sideWord(right)}},\\quad x \\to -\\infty:\\ \\text{von ${sideWord(left)}}`
+
+function approachStep(rng: Rng, spec: Spec, an: Analysis, asy: Asymptote, divisionShown: boolean): GuidedStep {
+  const { right, left } = asy
+  const flip = (s: 1 | -1) => (s > 0 ? -1 : 1) as 1 | -1
+  const correct = approachText(right, left)
+  const wrongs: Wrong[] = [
+    { content: approachText(flip(right), flip(left)), rule: 'unt-asy-side' },
+    { content: approachText(right, flip(left)), rule: 'unt-asy-side-left' },
+  ]
+  // y = 0: der Leitterm der angezeigten Funktion wie bei der Frage nach der Asymptote; sonst der Leitterm des Rests
+  const lt = leadTerm(spec.fn)
+  const r = asy.kind === 'null' ? { quotient: lt.quotient, reduced: lt.reduced } : restLeadLatex(asy.rest, asy.den)
+  if (asy.kind !== 'null') wrongs.push({ content: approachText(lt.right, lt.left), rule: 'unt-asy-side-from-f' })
+  const approx = r.quotient === r.reduced ? r.reduced : `${r.quotient} = ${r.reduced}`
+  const asyLatex = asymptoteLatex(asy.h)
+  const single = asy.h.filter((c) => ratSign(c) !== 0).length === 1 && ratSign(lead(asy.h)) > 0
+  const minusH = single ? ratPolyLatex(asy.h) : `(${ratPolyLatex(asy.h)})`
+  const sides = `Für $x \\to +\\infty$ ist das ${right > 0 ? 'positiv: Die Kurve liegt über' : 'negativ: Die Kurve liegt unter'} der Asymptote (von ${sideWord(right)}), für $x \\to -\\infty$ ${left > 0 ? 'positiv: darüber' : 'negativ: darunter'} (von ${sideWord(left)}).`
+  const detailed =
+    asy.kind === 'null'
+      ? `Die Asymptote ist $y = 0$, also entscheidet das Vorzeichen von $f$ selbst. Für große $\\lvert x\\rvert$ ist $f(x) \\approx ${approx}$. ${sides}`
+      : `${divisionShown ? '' : `${reducedNote(spec, an, asy)}${divisionSentences(asy)} Also $f(x) = ${splitLatex(asy.h, asy.rest, asy.den)}$.\n`}Der Abstand zur Asymptote ist der Rest der Polynomdivision: $f(x) - ${minusH} = ${splitLatex([], asy.rest, asy.den)}$. Für große $\\lvert x\\rvert$ ist er $\\approx ${approx}$. ${sides}`
+  return choiceStep(rng, {
+    id: 'annaeherung',
+    title: 'Annäherung an die Asymptote',
+    question: `Von welcher Seite nähert sich der Graph der Asymptote $${asyLatex}$?`,
+    correct,
+    wrongs,
+    hint: 'Entscheidend ist das Vorzeichen des Rests $f(x) - h(x)$ für große $\\lvert x\\rvert$: Leitterm oben durch Leitterm unten. Positiv heißt von oben. Links ist $x$ negativ.',
+    explanation: { detailed, short: correct },
+    established: [approachLatex(right, left)],
+    cards: [CURVE_CARD.annaeherung, ...(divisionShown ? [] : [CURVE_CARD.division])],
+  })
+}
+
+function asymptoteSteps(rng: Rng, spec: Spec, an: Analysis, gapsAsked: boolean): GuidedStep[] {
+  const asy = asymptoteOf(spec.fn, an)!
+  const out: GuidedStep[] = []
+  if (!gapsAsked) out.push(verticalStep(rng, spec, an))
+  // schräg: erst teilen, dann ablesen; waagrecht: erst die Leitkoeffizienten, dann teilen (für den Rest); y = 0: ohne Teilen. Ohne eigenen
+  // Schritt steht die Division in der Erklärung der Asymptote (schräg) bzw. der Annäherung (waagrecht)
+  let divisionShown = asy.kind === 'null'
+  if (asy.kind === 'schraeg') {
+    const div = divisionStep(rng, spec, an, asy)
+    if (div) out.push(div)
+    out.push(asymptoteStep(rng, spec, an, asy, div !== null))
+    divisionShown = true
+  } else {
+    out.push(asymptoteStep(rng, spec, an, asy, false))
+    if (asy.kind === 'waagrecht') {
+      const div = divisionStep(rng, spec, an, asy)
+      if (div) out.push(div)
+      divisionShown = div !== null
+    }
+  }
+  out.push(approachStep(rng, spec, an, asy, divisionShown))
+  return out
+}
+
+// Bedingungen an Aufgaben mit Asymptoten: gewünschte Art, mindestens ein Pol, einfache Zahlen in der Division (bis Stufe 2 ganze im
+// Polynom h), kurze Formeln, und die Kurve schneidet ihre Asymptote nur nah bei den Stellen (sonst zeigte das Bild am Rand die falsche
+// Seite)
+const MAX_H_NUM = 20
+const MAX_DIV_COEF = 120
+const MAX_SPLIT_LATEX = 80
+const MAX_CROSSING = 8
+function asymptoteAcceptable(fn: RationalFn, an: Analysis, kind: AsyKind, level: Level): boolean {
+  const asy = asymptoteOf(fn, an)
+  if (!asy || asy.kind !== kind || !an.gaps.some((g) => g.kind === 'pol')) return false
+  if (asy.h.some((c) => c.d > 3n || (level <= 2 && !isInteger(c)) || Math.abs(Number(c.n)) > MAX_H_NUM)) return false
+  const { steps } = polyDivide(asy.num, asy.den)
+  for (const st of steps) for (const p of [st.product, st.after]) if (p.some((c) => !isInteger(c) && c.d > 3n) || p.some((c) => Math.abs(Number(c.n)) > MAX_DIV_COEF)) return false
+  if (asy.rest.some((c) => !isInteger(c) || Math.abs(Number(c.n)) > MAX_COEF)) return false
+  if (splitLatex(asy.h, asy.rest, asy.den).length > MAX_SPLIT_LATEX) return false
+  return asyCrossings(asy).every((x) => Math.abs(x) <= MAX_CROSSING)
+}
+
 // ---------------------------------------------------------------- Aufgabe
+
+// Art der Asymptote und Seiten der Annäherung für die Form (nur mit der Frage)
+function asymptotePattern(fn: RationalFn, an: Analysis, questions: readonly CurveQuestion[]): string[] {
+  if (!questions.includes('asymptoten')) return []
+  const asy = asymptoteOf(fn, an)!
+  return [`A${asy.kind[0]}${asy.right > 0 ? '+' : '-'}${asy.left > 0 ? '+' : '-'}`]
+}
 
 const MAX_LATEX = 72
 const MAX_COEF = 60
@@ -784,6 +1033,7 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
   const gaps = questions.includes('luecken')
   const zeros = questions.includes('nullstellen')
   const signs = questions.includes('vorzeichen')
+  const asym = questions.includes('asymptoten')
   const steps: GuidedStep[] = []
   if (needsFactoring(spec.denW)) steps.push(factorStep(rng, 'den', spec.fn.den, spec.denW))
   if (gaps) steps.push(domainStep(rng, spec, an))
@@ -802,6 +1052,8 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
     })
   }
   if (zeros) steps.push(zerosStep(rng, spec, an))
+  // Asymptoten wie in der Klausur vor dem Vorzeichenschema (Schritt 6b-1)
+  if (asym) steps.push(...asymptoteSteps(rng, spec, an, gaps))
   if (signs) {
     // Stellen mit Art und Ordnung, wenn sie nicht schon aus Lücken und Nullstellen feststehen; dann das Schema
     const pts = signPoints(spec.fn, an)
@@ -819,6 +1071,12 @@ const INSTRUCTION: Readonly<Record<string, string>> = {
   'luecken+vorzeichen': 'Bestimme Definitionsbereich und Definitionslücken von $f$ und stelle das Vorzeichenschema auf.',
   'nullstellen+vorzeichen': 'Bestimme die Nullstellen von $f$ mit ihrer Ordnung und stelle das Vorzeichenschema auf.',
   'luecken+nullstellen+vorzeichen': 'Bestimme Definitionsbereich, Definitionslücken und Nullstellen von $f$ und stelle das Vorzeichenschema auf.',
+  asymptoten: 'Bestimme alle Asymptoten von $f$ und von welcher Seite sich der Graph für $x \\to \\pm\\infty$ nähert.',
+  'luecken+asymptoten': 'Bestimme Definitionsbereich, Definitionslücken und Asymptoten von $f$ mit der Annäherung für $x \\to \\pm\\infty$.',
+  'nullstellen+asymptoten': 'Bestimme die Nullstellen von $f$ mit ihrer Ordnung und alle Asymptoten mit der Annäherung für $x \\to \\pm\\infty$.',
+  'vorzeichen+asymptoten': 'Bestimme alle Asymptoten von $f$ mit der Annäherung für $x \\to \\pm\\infty$ und stelle das Vorzeichenschema auf.',
+  'luecken+vorzeichen+asymptoten': 'Bestimme Definitionsbereich, Definitionslücken und Asymptoten von $f$ und stelle das Vorzeichenschema auf.',
+  'luecken+nullstellen+vorzeichen+asymptoten': 'Untersuche $f$: Definitionsbereich, Definitionslücken, Nullstellen, Asymptoten und Vorzeichenschema.',
 }
 
 function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): string[] {
@@ -831,11 +1089,15 @@ function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion
     }
   }
   if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros))
+  if (questions.includes('asymptoten')) {
+    const asy = asymptoteOf(spec.fn, an)!
+    lines.push(verticalLatex(polesOf(an)), `\\text{${asyName(asy.kind)}: } ${asymptoteLatex(asy.h)}`, approachLatex(asy.right, asy.left))
+  }
   if (questions.includes('vorzeichen')) lines.push(schemeLatex(schemeOf(signPoints(spec.fn, an), rightSign(spec.fn)), true))
   return lines
 }
 
-function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[]): boolean {
+function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level, asyKind?: AsyKind): boolean {
   const { fn } = spec
   if (questions.includes('luecken') && (an.gaps.length === 0 || an.gaps.length > 3)) return false
   if (questions.includes('nullstellen') && rootsOf(fn.num).length === 0) return false
@@ -846,6 +1108,7 @@ function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[
   }
   // nach dem Kürzen nicht konstant
   if (sideDeg(an.reduced.num) === 0 && sideDeg(an.reduced.den) === 0) return false
+  if (questions.includes('asymptoten') && !asymptoteAcceptable(fn, an, asyKind ?? 'null', level)) return false
   for (const s of [fn.num, fn.den]) if (sidePoly(s).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
   for (const w of [spec.numW, spec.denW]) for (const p of w.pieces) if (piecePoly(p).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
   if (!samePoly(writingPoly(spec.numW), sidePoly(fn.num)) || !samePoly(writingPoly(spec.denW), sidePoly(fn.den))) throw new Error('Schreibweise passt nicht zur Funktion')
@@ -854,18 +1117,19 @@ function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[
   return !(fn.num.quad && fn.den.quad)
 }
 
-export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQuestion[]): Omit<CurveTask, 'ref'> | null {
+export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQuestion[], asyKind?: AsyKind): Omit<CurveTask, 'ref'> | null {
   const spec = randomSpec(rng, level)
   if (!spec) return null
   const an = analyze(spec.fn)
-  if (!acceptable(spec, an, questions)) return null
+  if (!acceptable(spec, an, questions, level, asyKind)) return null
   const plain = stepsOf(rng, spec, an, questions, level)
   if (plain.length === 0 || plain.some((s) => s.choices.length < 3)) return null
+  const asym = questions.includes('asymptoten')
   // Bild „Graph entsteht mit“ (Schritt 6a-3): nach jeder Antwort das neue Merkmal, beim Ergebnis die ganze Kurve
   const stages = sketchStages(spec.fn, an, plain, questions)
   const steps = plain.map((s, i) => {
     const stage = stages.steps[i]
-    return stage ? { ...s, sketch: { fn: spec.fn, stage } } : s
+    return stage ? { ...s, sketch: { fn: spec.fn, stage, ...(asym ? { asy: true as const } : {}) } } : s
   })
   const mistake = sketchMistake(spec.fn, an, questions)
   const fLatex = fracLatex(spec.numW, spec.denW)
@@ -874,6 +1138,7 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     ...an.gaps.map((g) => (g.kind === 'hebbar' ? `H${g.numMult - g.denMult}` : `P${g.order}${g.numMult > 0 ? 'k' : ''}`)),
     ...an.zeros.map((z) => `N${z.order}`),
     ...(questions.includes('vorzeichen') ? [rightSign(spec.fn) > 0 ? 'R+' : 'R-'] : []),
+    ...asymptotePattern(spec.fn, an, questions),
   ].join(',')
   return {
     instruction: INSTRUCTION[key],
@@ -881,10 +1146,10 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fLatex}`,
     resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level).join(' \\\\ ')}\\end{gathered}`,
-    resultSketch: { fn: spec.fn, stage: stages.result, ...(mistake ? { mistake } : {}) },
+    resultSketch: { fn: spec.fn, stage: stages.result, ...(mistake ? { mistake } : {}), ...(asym ? { asy: true as const } : {}) },
     ruleHint: {
-      short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken, Nullstellen und Vorzeichen.',
-      detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors. Fürs Vorzeichenschema alle Stellen der Größe nach eintragen, rechts mit dem Vorzeichen des Leitterms beginnen und nur an Stellen ungerader Ordnung wechseln.',
+      short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken, Nullstellen, Asymptoten und Vorzeichen.',
+      detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors. Senkrechte Asymptoten liegen an den Polen; für $x \\to \\pm\\infty$ entscheidet der Gradvergleich, bei schrägen Asymptoten die Polynomdivision, die Seite das Vorzeichen des Rests. Fürs Vorzeichenschema alle Stellen der Größe nach eintragen, rechts mit dem Vorzeichen des Leitterms beginnen und nur an Stellen ungerader Ordnung wechseln.',
     },
     fn: spec.fn,
     numWriting: spec.numW,
@@ -901,8 +1166,9 @@ export function buildCurveTask(ref: TaskRef, questions?: readonly CurveQuestion[
   const s = own?.s ?? ref.seed
   const qs = questions ?? curvePlan(main, ref.level, s)
   const rng = createRng(`untersuchen:${qs.join('+')}:${ref.level}:${s}`)
+  const asyKind = qs.includes('asymptoten') ? asyKindOf(ref.level, s) : undefined
   for (let attempt = 0; attempt < 600; attempt++) {
-    const t = buildCurve(rng, ref.level, qs)
+    const t = buildCurve(rng, ref.level, qs, asyKind)
     if (t) return { ref, ...t }
   }
   throw new Error(`Keine Aufgabe „Funktion untersuchen“ (Stufe ${ref.level}, ${ref.seed})`)

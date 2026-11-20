@@ -11,9 +11,10 @@ import { varietyStats } from '../tasks/variety.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { curveForm, nextCurveSeed } from './curveEngine.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask, curvePlan } from './curveTasks.ts'
+import { asymptoteOf } from './asymptote.ts'
 import { analyze, fnValue, sidePoly, writingPoly } from './rationalFn.ts'
 
-// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2). Die Gegenprobe rechnet nicht mit der
+// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten seit 6b-1). Die Gegenprobe rechnet nicht mit der
 // Engine, sondern liest die angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
 
 const PER_SET = 200
@@ -25,6 +26,13 @@ const SETS: readonly (readonly CurveQuestion[])[] = [
   ['luecken', 'vorzeichen'],
   ['nullstellen', 'vorzeichen'],
   ['luecken', 'nullstellen', 'vorzeichen'],
+  // Schritt 6b-1
+  ['asymptoten'],
+  ['luecken', 'asymptoten'],
+  ['nullstellen', 'asymptoten'],
+  ['vorzeichen', 'asymptoten'],
+  ['luecken', 'vorzeichen', 'asymptoten'],
+  ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten'],
 ]
 const setsAt = (level: Level) => SETS.filter((qs) => qs.length === 1 || level >= 3)
 
@@ -119,10 +127,22 @@ function parseScheme(latex: string): ParsedScheme {
 const piecesOf = (pts: readonly { at: number }[]) =>
   pts.length === 0 ? [0] : [pts[0].at - 1, ...pts.slice(1).map((p, k) => (pts[k].at + p.at) / 2), pts.at(-1)!.at + 1]
 const signAt = (f: Expr, x: number) => Math.sign(at(f, x))
+// Liste „$x = -1$ und $x = 3$“ bzw. „keine senkrechte Asymptote“
+const xsOfText = (content: string) => [...content.matchAll(/x = (-?\d+)\$/g)].map((m) => Number(m[1]))
+// Pole der angezeigten Funktion: Lücken, an denen |f| wächst
+const polesOf = (f: Expr) => excludedOf(f).filter((a) => orderAt(f, a) < 0)
+// Seiten der Annäherung aus dem Text „für $x \to +\infty$ von oben, für $x \to -\infty$ von unten“
+function sidesOfText(content: string): [number, number] {
+  const m = /\+\\infty\$ von (oben|unten), für \$x \\to -\\infty\$ von (oben|unten)$/.exec(content)
+  if (!m) throw new Error(`keine Seiten: ${content}`)
+  return [m[1] === 'oben' ? 1 : -1, m[2] === 'oben' ? 1 : -1]
+}
+const BIG = [1e3, 1e4, 1e5]
+const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen'])
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'])
     for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
     for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length)
     expect(CURVE_PLAYABLE_COMBOS[2]).not.toContain('gebrochen+luecken+nullstellen')
@@ -143,6 +163,11 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
     }
     const plans = new Set(Array.from({ length: 200 }, (_, i) => curvePlan('vorzeichen', 5, i + 1).join('+')))
     expect(plans).toEqual(new Set(['vorzeichen', 'luecken+vorzeichen', 'nullstellen+vorzeichen', 'luecken+nullstellen+vorzeichen']))
+    // Asymptoten (6b-1): allein bis Stufe 2, darüber mit Lücken, Nullstellen, Vorzeichen, Lücken und Vorzeichen oder allem
+    for (let s = 1; s <= 100; s++) expect(curvePlan('asymptoten', 2, s)).toEqual(['asymptoten'])
+    const asyPlans = new Set(Array.from({ length: 300 }, (_, i) => curvePlan('asymptoten', 4, i + 1).join('+')))
+    expect(asyPlans).toEqual(new Set(['asymptoten', 'luecken+asymptoten', 'nullstellen+asymptoten', 'vorzeichen+asymptoten', 'luecken+vorzeichen+asymptoten', 'luecken+nullstellen+vorzeichen+asymptoten']))
+    for (const plan of asyPlans) expect(SETS.map((qs) => qs.join('+'))).toContain(plan)
   })
 
   it('zieht nur Nummern, deren Fragen angekreuzt sind', () => {
@@ -158,7 +183,11 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
       expect(buildCurveTask({ level: 4, seed: pair }).questions.every((q) => q === 'luecken' || q === 'vorzeichen')).toBe(true)
     }
     const blocks = new Set(Array.from({ length: 90 }, () => seedBlock(nextCurveSeed(3))?.block))
-    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen']))
+    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']))
+    for (let i = 0; i < 40; i++) {
+      const asy = nextCurveSeed(3, new Set(['gebrochen', 'asymptoten', 'nullstellen']))
+      expect(buildCurveTask({ level: 3, seed: asy }).questions.every((q) => q === 'asymptoten' || q === 'nullstellen')).toBe(true)
+    }
   })
 
   it('baut dieselbe Nummer immer gleich', () => {
@@ -249,6 +278,56 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           // davor jede Stelle mit Namen, z. B. „$x = 3$ Pol 1. Ordnung (P1)“
           const named = [...step.explanation.detailed.replace(/Der Größe nach: .*$/, '').matchAll(/x = (-?\d+)\$ [^($]*\(([NPH]\d?)\)/g)].map((m) => ({ at: Number(m[1]), label: m[2] }))
           expect(named.sort((u, v) => u.at - v.at), id).toEqual(numericPoints(f))
+        } else if (step.id === 'senkrecht') {
+          // genau die Pole der angezeigten Funktion; jede falsche Liste weicht ab
+          expect(xsOfText(correct.content), id).toEqual(polesOf(f))
+          for (const w of wrongs) expect(xsOfText(w.content), `${id} ${w.content}`).not.toEqual(polesOf(f))
+          // keine Ordnung (Hochzahl) in der Erklärung: Die fragt später das Vorzeichenschema
+          expect(step.explanation.detailed, id).not.toMatch(/\^\{/)
+        } else if (step.id === 'division') {
+          // f = h + R/N an allen Stellen der Funktion; jede falsche Zerlegung hat einen anderen Wert
+          const ok = parse(formulaOf(correct.content))
+          for (const x of SAMPLES) if (Number.isFinite(at(f, x))) expect(close(at(ok, x), at(f, x)), `${id} ${correct.content}`).toBe(true)
+          for (const w of wrongs) {
+            const e = parse(formulaOf(w.content))
+            expect(SAMPLES.some((x) => Number.isFinite(at(f, x)) && !close(at(e, x), at(f, x))), `${id} ${w.content}`).toBe(true)
+          }
+          expect(step.explanation.detailed.endsWith(`Also ${correct.content}.`), id).toBe(true)
+          // geteilt wird die gekürzte Form ohne gemeinsame Zahl, der Nenner mit positivem Leitkoeffizienten (wie im Schritt „Kürzen“)
+          const asy = asymptoteOf(t.fn)!
+          const ints = [...asy.num, ...asy.den].map((c) => Number(c.n))
+          expect([...asy.num, ...asy.den].every((c) => c.d === 1n), id).toBe(true)
+          expect(ints.reduce((g, v) => gcdOf(g, Math.abs(v)), 0), id).toBe(1)
+          expect(Number(asy.den.at(-1)!.n), id).toBeGreaterThan(0)
+        } else if (step.id === 'asymptote') {
+          // f − Asymptote geht für x → ±∞ gegen 0, und die Asymptote ist eine Gerade (höchstens Grad 1)
+          const asy = parse(correct.content.replace(/^\$y = |\$$/g, ''))
+          for (const X of BIG) for (const x of [X, -X]) expect(Math.abs(at(f, x) - at(asy, x)), `${id} ${correct.content} bei ${x}`).toBeLessThan(200 / X)
+          expect(close(at(asy, 3.37) - 2 * at(asy, 2.37) + at(asy, 1.37), 0), id).toBe(true)
+          for (const w of wrongs) {
+            if (w.errorRuleId === 'unt-asy-with-rest') {
+              // die Funktion selbst: keine Gerade
+              const e = parse(w.content.replace(/^\$y = |\$$/g, ''))
+              expect(Math.abs(at(e, 3.37) - 2 * at(e, 2.37) + at(e, 1.37)), `${id} ${w.content}`).toBeGreaterThan(1e-6)
+            } else if (w.content.startsWith('$y = ')) {
+              const e = parse(w.content.replace(/^\$y = |\$$/g, ''))
+              expect(Math.abs(at(f, 1e5) - at(e, 1e5)) + Math.abs(at(f, -1e5) - at(e, -1e5)), `${id} ${w.content}`).toBeGreaterThan(0.1)
+            } else expect(w.errorRuleId, `${id} ${w.content}`).toBe('unt-asy-swapped')
+          }
+        } else if (step.id === 'annaeherung') {
+          // Seite = Vorzeichen von f − Asymptote für große x, rechts und links
+          const asyStep = t.steps.find((s) => s.id === 'asymptote')!
+          const asy = parse(asyStep.choices.find((c) => c.correct)!.content.replace(/^\$y = |\$$/g, ''))
+          const [right, left] = sidesOfText(correct.content)
+          for (const X of BIG) {
+            expect(Math.sign(at(f, X) - at(asy, X)), `${id} rechts`).toBe(right)
+            expect(Math.sign(at(f, -X) - at(asy, -X)), `${id} links`).toBe(left)
+          }
+          for (const w of wrongs) expect(sidesOfText(w.content), `${id} ${w.content}`).not.toEqual([right, left])
+          // die Erklärung nennt den Rest bzw. f mit dem richtigen Vorzeichen für große x
+          const approx = step.explanation.detailed.match(/\\approx (.*?)\$/)![1].split(' = ').at(-1)!
+          expect(Math.sign(at(parse(approx), 1000)), `${id} ${approx}`).toBe(right)
+          expect(Math.sign(at(parse(approx), -1000)), `${id} ${approx}`).toBe(left)
         } else if (step.id === 'vorzeichen') {
           // Schema: Stellen wie gerechnet, Vorzeichen in jedem Stück wie die angezeigte Funktion; jedes falsche Schema weicht ab
           const ok = parseScheme(correct.content)
@@ -305,6 +384,17 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           expect(Math.sign(at(parse(left[1]), -1000)), id).toBe(signAt(f, -1000))
         }
       }
+    }
+  })
+
+  it.each(setsAt(level).filter((qs) => qs.includes('asymptoten')).map((qs) => [qs.join('+'), qs] as const))('%s: der Rest kommt immer mit dem Rechenweg der Polynomdivision', (_name, qs) => {
+    for (const t of tasksOf(level, qs)) {
+      const asy = asymptoteOf(t.fn)!
+      if (asy.kind === 'null') continue
+      // eigener Schritt oder in der Erklärung der Asymptote (schräg) bzw. der Annäherung (waagrecht), vor dem ersten Rest
+      const div = t.steps.find((s) => s.id === 'division')
+      const where = t.steps.find((s) => s.id === (asy.kind === 'schraeg' ? 'asymptote' : 'annaeherung'))!
+      expect(div !== undefined || where.explanation.detailed.includes('Polynomdivision $('), `${t.functionLatex} (${t.ref.seed})`).toBe(true)
     }
   })
 

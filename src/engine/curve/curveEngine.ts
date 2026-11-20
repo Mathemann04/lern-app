@@ -4,8 +4,8 @@ import { type Level, MAX_SEED, type TaskRef, blockSeed, randomSeed } from '../ta
 import { type CurveQuestion, CURVE_QUESTIONS, buildCurveTask, curvePlan } from './curveTasks.ts'
 
 // Engine der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1) für die Oberfläche (ui/courseEngines.ts). Nummern tragen die
-// Frage, mit der sie beginnen („luecken.3-4711“, „nullstellen.3-4711“, seit 6a-2 „vorzeichen.3-4711“); ab Stufe 3 fragt eine Nummer
-// auch mehrere (curvePlan).
+// Frage, mit der sie beginnen („luecken.3-4711“, „nullstellen.3-4711“, seit 6a-2 „vorzeichen.3-4711“, seit 6b-1
+// „asymptoten.3-4711“); ab Stufe 3 fragt eine Nummer auch mehrere (curvePlan).
 // Einen freien Modus gibt es noch nicht: Die Aufgaben gehen auch dort geführt (hasCurveFreeTask), wie bei Definitionsbereich und
 // Wertemenge.
 

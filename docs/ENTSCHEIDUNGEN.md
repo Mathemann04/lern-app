@@ -2760,3 +2760,31 @@ Neue Entscheidungen unten anfügen.
     „gleich weit gefahren“. Folgefehler nur aus Formeln, die wirklich zur Wahl standen (verglichen am Inhalt, nicht an der Regel). Sätze:
     „vom Start des Güterzugs“, „Der Hund läuft … lang“, „…, bis der ICE ihn einholt“, „auf einer zweigleisigen Strecke“, $v = a\,t$ ohne
     $t_0$, wo es keinen späteren Start gibt. Neue Tests: Bildunterschrift je Fall, Bild beim Vorbeikommen, Satzbau der Bildbeschreibung.
+- 20.11.2026: M13 Schritt 6b-1 (Frage „Asymptoten und Randverhalten“ in „Funktion untersuchen“, Spur A). Entscheidungen:
+  - **6b geteilt** in 6b-1 (Frage mit Engine, Fehlern, Karten und Bild), 6b-2 (Klausuraufgabe) und 6b-3 (Skizze wählen, „Herauszoomen“): zusammen
+    zu groß für eine Sitzung. Die Klausuraufgabe vor Skizze und „Herauszoomen“, weil der Klausurmodus Vorrang hat.
+  - **Code 89** für den neuen Baustein (85 bleibt frei wie in 6a-1 entschieden); die Frage steht hinten in `CURVE_QUESTIONS`, damit die
+    Schlüssel und damit alle bisherigen Nummern dieselbe Aufgabe bauen (Test: alle alten Tests unverändert grün).
+  - **Nur Gradunterschiede bis 1** ($y = 0$, waagrecht, schräg). Das Skript nennt allgemein das Polynom $h$ als Asymptote, in Übungen und
+    Altklausuren kommt aber nur die Gerade vor; eine Parabel als Näherungskurve folgt nur, wenn sie gebraucht wird.
+  - **Reihenfolge der Schritte:** schräg erst teilen, dann die Asymptote ablesen; waagrecht erst über die Leitkoeffizienten (der schnelle Weg
+    der Vorlesung), dann teilen für den Rest, den die Annäherung braucht; bei $y = 0$ ohne Division (der Rest ist $f$ selbst). Asymptoten vor
+    dem Vorzeichenschema wie in den Musterlösungen.
+  - **Senkrechte Asymptoten als eigene Frage nur ohne „Definitionsbereich und Lücken“**: Mit dieser Frage stehen die Pole schon fest, die Frage
+    wäre nur Abschreiben.
+  - **Division der gekürzten Form, ausmultipliziert:** gleiche Asymptote, kleinere Zahlen; die Frage nennt die gekürzte Form. Brüche in $h$ erst ab
+    Stufe 3 (Leitkoeffizient 2 oder 3 im Nenner), der Rest hat über dem Nenner immer ganze Zahlen.
+  - **„Nicht fertig geteilt“ ist keine falsche Antwort** (ein Rest mit zu hohem Grad ist gleichwertig zur Funktion); dafür Vorzeichenfehler beim
+    Abziehen, nur mit der höchsten Potenz zurückmultipliziert und das Minus vor dem Rest verloren.
+  - **Die Kurve kreuzt ihre Asymptote nur nah bei den Stellen** (bis $\lvert x\rvert = 8$): Weiter außen zeigte das Bild an den Rändern die falsche
+    Seite; der Ausschnitt nimmt diese Stellen mit auf.
+  - **Bild:** Pole nach den senkrechten Asymptoten ohne Ordnung („P“), weil das Vorzeichenschema sie später fragt; die Enden der Kurve erst nach
+    der Frage zur Annäherung, die ganze Kurve erst beim Ergebnis. Mit Asymptote ist der Ausschnitt breiter (Rand mindestens 4), sonst lagen die
+    Enden noch weit weg von der Geraden. Typischer Fehler im Bild nur bei schräger Asymptote mit Achsenabschnitt (die Gerade aus den Leittermen
+    liegt dann sichtbar daneben); sonst wie bisher.
+  - **Nach der unabhängigen Prüfung** (8 000 Aufgaben mit eigener exakter Polynomrechnung nachgerechnet: senkrechte Asymptoten, Division mit
+    jedem Teilschritt, Asymptote, Seiten der Annäherung, Ergebnis, Bild und falsche Antworten ohne Befund; 6 950 alte Nummern unverändert):
+    Der Text zum Fehler „nur die Leitterme“ sagt jetzt, dass der Abstand für $x \to \pm\infty$ gegen die Verschiebung geht (vorher „kommt ihr
+    nie nahe“, aber die Kurve kann die falsche Gerade schneiden); die Erklärung der senkrechten Asymptoten nennt keine Hochzahl mehr (die
+    Ordnung fragt danach das Vorzeichenschema); geteilt wird ohne gemeinsamen Zahlenfaktor und mit positivem Leitkoeffizienten im Nenner wie
+    im Schritt „Kürzen“; bei waagrechter Asymptote ohne Divisionsschritt steht die Division in der Erklärung der Annäherung.

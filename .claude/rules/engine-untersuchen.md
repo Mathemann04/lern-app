@@ -7,8 +7,8 @@ paths:
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
-Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“),
-Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“, „Vorzeichenschema: so gebaut“ und „Bild Graph entsteht mit: so gebaut“.
+Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
+6b-1 Asymptoten, 6b-2 Klausuraufgabe, 6b-3 Skizze und „Herauszoomen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -59,3 +59,13 @@ Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“, „Vorzeichen
   Schema ohne ihn) bzw. `hole-as-pole`. `buildCurve` hängt `GuidedStep.sketch` und `resultSketch` an (`SketchInput` = `fn`, `stage`, `mistake`).
   `sketchFigure(fn)` (erst in der Oberfläche): `view` (symmetrisch, `HEIGHT_QUANTILE`, `BRANCH_VISIBLE`, `NARROW`, `BRANCH_CAP`), `curve` (gekürzte
   Form, an Polen getrennt, bis 6-mal über den Rand), `poles`, `hidden` (schmale Äste ganz außerhalb, Pfeil). Tests `curve/sketch.test.ts`.
+- Asymptoten (6b-1): Baustein `asymptoten` (Code 89), hinten in `CURVE_QUESTIONS` (Schlüssel der alten Nummern bleiben); `curvePlan` mit
+  `WITH_ASYMPTOTES`, `asyKindOf(level, s)` (eigener Zufall, `ASY_WEIGHTS`) → `buildCurve(…, asyKind)`, `asymptoteAcceptable` (Art, Pol, Zahlen,
+  `asyCrossings` bis 8). `curve/asymptote.ts`: `asymptoteOf` (gekürzte Form, `h`, `rest` über `den`, `right`/`left`; null bei Unterschied > 1),
+  `polyDivide(a, b, mode)` (ok/sign/lead für die Fehler), `ratPolyLatex` (Brüche), `splitLatex` (h ± R/N), `restLeadLatex`. Schritte in
+  `curveTasks.ts`: `senkrecht` (nur ohne `luecken`), `division` (null bei unter drei Antworten, dann in der Erklärung von `asymptote`),
+  `asymptote`, `annaeherung` (`approachText`); Reihenfolge in `asymptoteSteps`. 14 Fehler `unt-asy-…`/`unt-div-…`, Karten `unt-asymptoten`,
+  `unt-polynomdivision`, `unt-annaeherung`. Bild: `senkrecht` → Pole mit `order` 0, `asymptote` → `SketchStage.asymptote` (`freshAsy` line),
+  `annaeherung` → `approach` (ends), Ergebnis mit Asymptote; `SketchInput.asy` → `sketchFigure(fn, true)` (Rand ≥ 4, Kreuzungen im Ausschnitt,
+  Höhe mit Asymptote und f an den Rändern), `END_SHARE`; Fehler `lead-only`. Oberfläche: Gerade `data-asymptote`, Enden `data-curve="ends"`,
+  Fehler `data-mistake="asymptote"`.
