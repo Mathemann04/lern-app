@@ -107,6 +107,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen, freier Fall, senkrechter Wurf, quadratische Gleichung in der Zeit, Einholen und Treffen, Bewegung in Abschnitten, Fahrt mit zwei Grenzen, Ortsfunktion ableiten, Geschwindigkeit integrieren, Umkehrpunkt, Messpunkte' },
+  { id: 'phys-kraefte', title: 'Physik: Kräfte', description: 'Freikörperbild, Kräfte an Berührstellen, Gewichtskraft, Normalkraft, Reibung, Seilkraft, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },

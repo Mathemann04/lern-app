@@ -1,0 +1,318 @@
+// Freikörperbild (Physik, M10 Schritt 3a-1): Szene und Kräfte als reine Daten. Die Szene zeigt Unterlage, Körper, Seile und
+// Rollen; die Kräfte stehen als Pfeile an ihrem Angriffspunkt. Im Lernbildschirm schaltet man Pfeile an und aus
+// (ui/phys/ForceFigure.tsx), beim Ergebnis und auf Lernkarten stehen nur die richtigen.
+//
+// Koordinaten in Bildpunkten mit y nach oben (das Bild dreht sie um), Winkel in Grad gegen die x-Achse, gegen den
+// Uhrzeigersinn (0 = nach rechts, 90 = nach oben).
+
+export type Pt = { readonly x: number; readonly y: number }
+
+export type SceneProp =
+  // waagrechte Unterlage (Boden, Tisch, Ladefläche), schraffiert darunter
+  | { readonly kind: 'floor'; readonly y: number; readonly x0: number; readonly x1: number }
+  // Decke, schraffiert darüber
+  | { readonly kind: 'ceiling'; readonly y: number; readonly x0: number; readonly x1: number }
+  // senkrechte Wand, schraffiert auf der Seite side (vom Körper weg)
+  | { readonly kind: 'wall'; readonly x: number; readonly y0: number; readonly y1: number; readonly side: 'left' | 'right' }
+  // schiefe Ebene als Dreieck; Winkel am Fuß (corner) mit Bogen und Namen
+  | { readonly kind: 'wedge'; readonly points: readonly Pt[]; readonly corner: Pt; readonly from: number; readonly to: number; readonly tex: string }
+  // Kiste, Klotz, Buch …: Rechteck um center, gedreht um angle; main = der freigeschnittene Körper (kräftig), sonst blass
+  | { readonly kind: 'box'; readonly center: Pt; readonly w: number; readonly h: number; readonly angle: number; readonly main: boolean; readonly tex?: string }
+  // Ball oder Kugel
+  | { readonly kind: 'ball'; readonly center: Pt; readonly r: number; readonly main: boolean }
+  // Seil oder Kabel als Linienzug
+  | { readonly kind: 'rope'; readonly points: readonly Pt[] }
+  // feste Rolle mit Halterung zum Punkt mount
+  | { readonly kind: 'pulley'; readonly center: Pt; readonly r: number; readonly mount: Pt }
+  // Rad (Lkw)
+  | { readonly kind: 'wheel'; readonly center: Pt; readonly r: number }
+  // Kabine eines Aufzugs (Rahmen)
+  | { readonly kind: 'cabin'; readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number }
+  // Stange, mit der eine Hand drückt
+  | { readonly kind: 'rod'; readonly from: Pt; readonly to: Pt }
+  // Flugbahn, gestrichelt
+  | { readonly kind: 'path'; readonly points: readonly Pt[] }
+  // Bewegung (v) oder Beschleunigung (a) des Körpers als dünner Pfeil neben ihm: keine Kraft
+  | { readonly kind: 'motion'; readonly from: Pt; readonly angle: number; readonly length: number; readonly tex: string; readonly label: Pt }
+
+// Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
+export type ArrowTone = 'a' | 'b' | 'c' | 'r'
+
+export type ForceArrow = {
+  // Id der Antwort im Schritt (Choice.id)
+  readonly id: string
+  // Name als LaTeX, z. B. F_\mathrm{G}
+  readonly tex: string
+  readonly from: Pt
+  readonly angle: number
+  readonly length: number
+  readonly tone: ArrowTone
+  // Mitte des Namens
+  readonly label: Pt
+}
+
+export type ForceFigure = {
+  readonly props: readonly SceneProp[]
+  readonly arrows: readonly ForceArrow[]
+  // Ausschnitt: x, y = linke untere Ecke
+  readonly view: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+  // der freigeschnittene Körper in Worten (für Vorlesehilfen), z. B. „das Buch“
+  readonly body: string
+  // nur diese Pfeile zeigen (Ergebnis: die richtigen); ohne Angabe alle zum Antippen
+  readonly shown?: readonly string[]
+}
+
+export const G = 9.81
+
+export const rad = (deg: number) => (deg * Math.PI) / 180
+export const dir = (deg: number): Pt => ({ x: Math.cos(rad(deg)), y: Math.sin(rad(deg)) })
+export const add = (p: Pt, v: Pt, k = 1): Pt => ({ x: p.x + v.x * k, y: p.y + v.y * k })
+export const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y })
+export const len = (v: Pt) => Math.hypot(v.x, v.y)
+export const tipOf = (a: Pick<ForceArrow, 'from' | 'angle' | 'length'>): Pt => add(a.from, dir(a.angle), a.length)
+// Winkel auf [0, 360)
+export const norm360 = (deg: number) => ((deg % 360) + 360) % 360
+// kleinster Unterschied zweier Richtungen in Grad
+export const angleGap = (a: number, b: number) => {
+  const d = Math.abs(norm360(a) - norm360(b))
+  return Math.min(d, 360 - d)
+}
+
+// Punkt an der Stelle (u, v) eines um angle gedrehten Rechtecks um center: u längs, v quer (in Bildpunkten)
+export const onBox = (center: Pt, angle: number, u: number, v: number): Pt => add(add(center, dir(angle), u), dir(angle + 90), v)
+
+// Abstand eines Punkts von einer Strecke
+export function pointSegment(p: Pt, a: Pt, b: Pt): number {
+  const ab = sub(b, a)
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / (ab.x * ab.x + ab.y * ab.y || 1)))
+  return len(sub(p, add(a, ab, t)))
+}
+
+// Kleinster Abstand zweier Pfeile (als Strecken), ohne die ersten 6 Bildpunkte am gemeinsamen Angriffspunkt: Pfeile, die
+// am selben Punkt in verschiedene Richtungen beginnen, kreuzen sich dort nicht im Sinn des Bilds
+export function arrowGap(a: Pick<ForceArrow, 'from' | 'angle' | 'length'>, b: Pick<ForceArrow, 'from' | 'angle' | 'length'>): number {
+  const shared = len(sub(a.from, b.from)) < 1
+  const skip = shared ? 6 : 0
+  const a0 = add(a.from, dir(a.angle), skip)
+  const b0 = add(b.from, dir(b.angle), skip)
+  const a1 = tipOf(a)
+  const b1 = tipOf(b)
+  // Strecken schneiden sich? (dann Abstand 0)
+  const cross = (o: Pt, p: Pt, q: Pt) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x)
+  const d1 = cross(a0, a1, b0)
+  const d2 = cross(a0, a1, b1)
+  const d3 = cross(b0, b1, a0)
+  const d4 = cross(b0, b1, a1)
+  if (d1 * d2 < 0 && d3 * d4 < 0) return 0
+  return Math.min(pointSegment(a0, b0, b1), pointSegment(a1, b0, b1), pointSegment(b0, a0, a1), pointSegment(b1, a0, a1))
+}
+
+// Halbe Größe eines Namens im Bild (KaTeX in etwa 14 px): Breite nach der Zahl der Zeichen im Index
+export function labelHalf(tex: string): Pt {
+  const visible = tex
+    .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\[a-z]+/g, '')
+    .replace(/[{}_^\s]/g, '')
+  return { x: 4 + visible.length * 4.2, y: 9 }
+}
+
+// Körper der Szene (Kiste, Ball) als gedrehte Rechtecke: Namen weichen ihnen aus, Pfeile ragen aus ihnen heraus
+export type Body = { readonly center: Pt; readonly w: number; readonly h: number; readonly angle: number }
+export const bodiesOf = (props: readonly SceneProp[]): Body[] =>
+  props.flatMap((p): Body[] => (p.kind === 'box' ? [{ center: p.center, w: p.w, h: p.h, angle: p.angle }] : p.kind === 'ball' ? [{ center: p.center, w: 2 * p.r, h: 2 * p.r, angle: 0 }] : []))
+
+// Lage eines Punkts im Rechteck des Körpers: u längs, v quer
+const local = (p: Pt, b: Body) => {
+  const d = sub(p, b.center)
+  const e = dir(b.angle)
+  return { u: d.x * e.x + d.y * e.y, v: -d.x * e.y + d.y * e.x }
+}
+// Liegt p im Körper (mit Rand margin, negativ: echt innen)?
+export const inBody = (p: Pt, b: Body, margin = 0) => {
+  const q = local(p, b)
+  return Math.abs(q.u) <= b.w / 2 + margin && Math.abs(q.v) <= b.h / 2 + margin
+}
+// Weg vom Punkt bis zum Rand des Körpers, in dem er echt innen liegt (sonst 0)
+export function exitDistance(from: Pt, angle: number, bodies: readonly Body[]): number {
+  let best = 0
+  for (const b of bodies) {
+    if (!inBody(from, b, -1)) continue
+    const q = local(from, b)
+    const d = dir(angle - b.angle)
+    const tu = d.x === 0 ? Infinity : ((Math.sign(d.x) * b.w) / 2 - q.u) / d.x
+    const tv = d.y === 0 ? Infinity : ((Math.sign(d.y) * b.h) / 2 - q.v) / d.y
+    best = Math.max(best, Math.min(Math.abs(tu), Math.abs(tv)))
+  }
+  return best
+}
+
+// Überdeckt das Rechteck eines Namens (Mitte p, halbe Größe half) einen Körper?
+function boxHitsBody(p: Pt, half: Pt, b: Body): boolean {
+  const corners = [-1, 1].flatMap((i) => [-1, 1].map((j) => ({ x: p.x + i * half.x, y: p.y + j * half.y })))
+  if ([p, ...corners].some((c) => inBody(c, b, 1))) return true
+  const hw = b.w / 2
+  const hh = b.h / 2
+  const bc = [onBox(b.center, b.angle, -hw, -hh), onBox(b.center, b.angle, hw, -hh), onBox(b.center, b.angle, hw, hh), onBox(b.center, b.angle, -hw, hh), b.center]
+  return bc.some((c) => Math.abs(c.x - p.x) <= half.x && Math.abs(c.y - p.y) <= half.y)
+}
+
+// Namen an die Spitze der Pfeile setzen: etwas hinter die Spitze, dann einander, den Pfeilen und den Körpern ausweichen (quer
+// zur Richtung, abwechselnd links und rechts, immer weiter weg), bis nichts mehr überlappt
+export function placeLabels(arrows: readonly Omit<ForceArrow, 'label'>[], bodies: readonly Body[] = []): ForceArrow[] {
+  const placed: ForceArrow[] = []
+  for (const a of arrows) {
+    const half = labelHalf(a.tex)
+    const tip = tipOf(a)
+    const ahead = add(tip, dir(a.angle), half.y + 3)
+    const tries: Pt[] = [ahead]
+    for (let k = 1; k <= 8; k++) {
+      for (const side of [1, -1]) tries.push(add(add(tip, dir(a.angle + side * 90), half.x + 2 + 7 * (k - 1)), dir(a.angle), -6))
+      tries.push(add(ahead, dir(a.angle), 7 * k))
+    }
+    const free = (p: Pt) =>
+      placed.every((o) => Math.abs(o.label.x - p.x) >= half.x + labelHalf(o.tex).x || Math.abs(o.label.y - p.y) >= half.y + labelHalf(o.tex).y) &&
+      [...placed, a].every((o) => !boxHitsArrow(p, half, o)) &&
+      arrows.every((o) => !boxHitsArrow(p, half, o))
+    // endet der Pfeil in einem Körper, darf sein Name dort stehen (sonst stünde er weit weg von der Spitze)
+    const clear = (p: Pt) => free(p) && bodies.filter((b) => !inBody(tip, b)).every((b) => !boxHitsBody(p, half, b))
+    const label = tries.find(clear) ?? tries.find(free) ?? ahead
+    placed.push({ ...a, label })
+  }
+  return placed
+}
+
+// Liegt eine Strecke (Pfeil) im Rechteck um p (mit 2 Bildpunkten Rand)?
+export function boxHitsArrow(p: Pt, half: Pt, a: Pick<ForceArrow, 'from' | 'angle' | 'length'>): boolean {
+  const steps = 12
+  for (let i = 0; i <= steps; i++) {
+    const q = add(a.from, dir(a.angle), (a.length * i) / steps)
+    if (Math.abs(q.x - p.x) < half.x + 2 && Math.abs(q.y - p.y) < half.y + 2) return true
+  }
+  return false
+}
+
+// Punkte eines Teils der Szene (für den Ausschnitt)
+export function propPoints(p: SceneProp): Pt[] {
+  switch (p.kind) {
+    case 'floor':
+      return [
+        { x: p.x0, y: p.y },
+        { x: p.x1, y: p.y - 10 },
+      ]
+    case 'ceiling':
+      return [
+        { x: p.x0, y: p.y },
+        { x: p.x1, y: p.y + 10 },
+      ]
+    case 'wall':
+      return [
+        { x: p.x + (p.side === 'left' ? -10 : 10), y: p.y0 },
+        { x: p.x, y: p.y1 },
+      ]
+    case 'wedge':
+      return [...p.points]
+    case 'box': {
+      const hw = p.w / 2
+      const hh = p.h / 2
+      return [onBox(p.center, p.angle, -hw, -hh), onBox(p.center, p.angle, hw, -hh), onBox(p.center, p.angle, hw, hh), onBox(p.center, p.angle, -hw, hh)]
+    }
+    case 'ball':
+    case 'wheel':
+      return [add(p.center, { x: -p.r, y: -p.r }), add(p.center, { x: p.r, y: p.r })]
+    case 'rope':
+    case 'path':
+      return [...p.points]
+    case 'pulley':
+      return [add(p.center, { x: -p.r, y: -p.r }), add(p.center, { x: p.r, y: p.r }), p.mount]
+    case 'cabin':
+      return [
+        { x: p.x0, y: p.y0 },
+        { x: p.x1, y: p.y1 },
+      ]
+    case 'rod':
+      return [p.from, p.to]
+    case 'motion':
+      return [p.from, add(p.from, dir(p.angle), p.length), add(p.label, { x: -8, y: -8 }), add(p.label, { x: 8, y: 8 })]
+  }
+}
+
+// Ausschnitt um Szene, Pfeile und Namen mit Rand
+export function viewOf(props: readonly SceneProp[], arrows: readonly ForceArrow[], margin = 10): ForceFigure['view'] {
+  const pts: Pt[] = props.flatMap(propPoints)
+  for (const a of arrows) {
+    const half = labelHalf(a.tex)
+    pts.push(a.from, tipOf(a), add(a.label, { x: -half.x, y: -half.y }), add(a.label, { x: half.x, y: half.y }))
+  }
+  const xs = pts.map((p) => p.x)
+  const ys = pts.map((p) => p.y)
+  const x = Math.min(...xs) - margin
+  const y = Math.min(...ys) - margin
+  return { x, y, w: Math.max(...xs) + margin - x, h: Math.max(...ys) + margin - y }
+}
+
+// Waagrecht spiegeln (x → −x): Szene und Pfeile; Winkel θ → 180° − θ
+export function mirrorProp(p: SceneProp): SceneProp {
+  const m = (q: Pt): Pt => ({ x: -q.x, y: q.y })
+  switch (p.kind) {
+    case 'floor':
+    case 'ceiling':
+      return { ...p, x0: -p.x1, x1: -p.x0 }
+    case 'wall':
+      return { ...p, x: -p.x, side: p.side === 'left' ? 'right' : 'left' }
+    case 'wedge':
+      return { ...p, points: p.points.map(m), corner: m(p.corner), from: norm360(180 - p.to), to: norm360(180 - p.from) }
+    case 'box':
+      return { ...p, center: m(p.center), angle: norm360(-p.angle) }
+    case 'ball':
+    case 'wheel':
+      return { ...p, center: m(p.center) }
+    case 'rope':
+    case 'path':
+      return { ...p, points: p.points.map(m) }
+    case 'pulley':
+      return { ...p, center: m(p.center), mount: m(p.mount) }
+    case 'cabin':
+      return { ...p, x0: -p.x1, x1: -p.x0 }
+    case 'rod':
+      return { ...p, from: m(p.from), to: m(p.to) }
+    case 'motion':
+      return { ...p, from: m(p.from), angle: norm360(180 - p.angle), label: m(p.label) }
+  }
+}
+
+// Pfeil der Bewegung (v) neben den Körper setzen, wo er keinen Kraftpfeil, keinen Namen und keinen Körper berührt: von der
+// Stelle der Szene aus quer und längs verschoben, die erste freie Stelle (sonst bleibt er, wo er ist)
+export const MOTION_GAP = 10
+
+export function motionClear(m: Extract<SceneProp, { kind: 'motion' }>, arrows: readonly ForceArrow[], bodies: readonly Body[]): boolean {
+  const seg = { from: m.from, angle: m.angle, length: m.length }
+  const half = { x: 6, y: 8 }
+  const tip = add(m.from, dir(m.angle), m.length)
+  const inside = [m.from, add(m.from, dir(m.angle), m.length / 2), tip, m.label].some((q) => bodies.some((b) => inBody(q, b, 4)))
+  return (
+    !inside &&
+    arrows.every((a) => {
+      const h = labelHalf(a.tex)
+      return (
+        arrowGap(seg, a) >= MOTION_GAP &&
+        !boxHitsArrow(m.label, half, a) &&
+        !boxHitsArrow(a.label, h, seg) &&
+        (Math.abs(a.label.x - m.label.x) >= h.x + half.x + 2 || Math.abs(a.label.y - m.label.y) >= h.y + half.y + 2)
+      )
+    })
+  )
+}
+
+export function placeMotion(props: readonly SceneProp[], arrows: readonly ForceArrow[]): SceneProp[] {
+  const bodies = bodiesOf(props)
+  return props.map((p) => {
+    if (p.kind !== 'motion') return p
+    for (const k of [0, 14, -14, 28, -28, 42, -42, 56, -56, 70, -70])
+      for (const t of [0, 24, -24, 48, -48]) {
+        const shift = add(add({ x: 0, y: 0 }, dir(p.angle + 90), k), dir(p.angle), t)
+        const m = { ...p, from: add(p.from, shift), label: add(p.label, shift) }
+        if (motionClear(m, arrows, bodies)) return m
+      }
+    return p
+  })
+}

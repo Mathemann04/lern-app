@@ -2933,3 +2933,55 @@ Neue Entscheidungen unten anfügen.
     rechnen aber die Stelle nicht mehr vor. Doppeltes Vorzeichen im Rechenweg und die lange waagrechte Tangente bei $x = 0$ behoben, Tests dazu.
     Mehr Abwechslung bei $e^{\pm x}$ mal Winkelfunktion (vorher nur 20 verschiedene Funktionen); Parabeln jetzt auch mit waagrechter Tangente
     (Stelle nie 0, neuer Fehler „nicht durch die Zahl vor $x$ geteilt“), vorher fielen sie dort mangels dritter Antwort immer weg.
+- 20.11.2026: M10 Schritt 3a-1 (Tätigkeit „Kräfte“ mit Freikörperbild zum Antippen und Newtons Axiomen, Spur B). Entscheidungen:
+  - **Schritt 3a geteilt** wie 2a und 2b: 3a-1 Freikörperbild und Newtons Axiome (neue Eingabe, neues Bild, Tätigkeit „Kräfte“), 3a-2 Kraft
+    und Beschleunigung ($\sum F = m\,a$ mit den Bewegungsgleichungen, Brems- und Antriebskraft, Faktorfragen; damit auch frei), 3a-3 Gewicht und
+    Gravitation (Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz). Grund: Die neue Eingabe mit Bild, Prüfung und
+    Gegenprobe ist allein schon ein voller Schritt.
+  - **Eingabe wie im freigegebenen Entwurf** („Freikörperbild antippen“): Pfeile im Bild und Zeilen der Liste schalten dieselbe Wahl, einmal
+    „Prüfen“, danach je Kraft „richtig“, „gehört nicht dazu“ mit Begründung, „vergessen“ mit Begründung oder „richtig weggelassen“; die Begründung
+    steht gleich da (wie im Entwurf), nicht hinter „Warum ist das falsch?“. Technisch ein Schritt mit `multi` (wie „Wähle alle richtigen“) und dem
+    Bild `forces`; vergessene Kräfte zählen als eigener Fehler (`Choice.missedRuleId`, z. B. „Normalkraft vergessen“), damit auch sie in der
+    Fehlerstatistik und beim gezielten Üben stehen. Freikörperbilder sind erzeugte Aufgaben: keine Wiederholung, darum ohne den Satz „Die Frage
+    kommt später noch einmal“.
+  - **Eigenes Bild statt der Zeichnung der Mechanik:** Spur C zeichnet Tragwerke (Balken, Lager, Gelenke) und lässt Pfeile mit Richtung setzen;
+    Physik braucht Körper auf Unterlagen, an Seilen, auf der schiefen Ebene, im Aufzug, auf dem Lkw und nur Pfeile zum An- und Abwählen. Darum
+    `ui/phys/ForceFigure.tsx` mit Daten aus `engine/phys/forces.ts` (Szene, Pfeile, Namen, Ausschnitt). Was beide brauchen (Namen mit Lichthof
+    über dem Bild, Pfeilspitzen), ist gleich gemacht.
+  - **Pfeile wie im Entwurf:** am Angriffspunkt (Gewichtskraft im Schwerpunkt, Normal- und Reibungskraft an der Berührfläche, Seilkraft am
+    Seil), nur die Kraft der Stange endet an der Fläche, auf die sie drückt. Länge im Verhältnis der Beträge, mindestens 24 Bildpunkte; ein Pfeil,
+    der im Körper beginnt, ragt mindestens 14 Bildpunkte heraus. Falsche Pfeile, die einen anderen fast verdecken würden (fast parallel und
+    dichter als 7 Bildpunkte), kommen in dieser Aufgabe nicht vor. Namen weichen einander, den Pfeilen und den Körpern aus; der Pfeil der
+    Bewegung ($v$) sucht sich einen freien Platz. Gleich benannte Pfeile (zwei Mal $F_\mathrm{N}$, einmal richtig, einmal senkrecht nach oben)
+    sind Absicht: Gefragt ist die Richtung, die Zeile darunter nennt sie in Worten.
+  - **Zeilen nennen, wer auf wen wirkt** („von der Erde auf das Buch, senkrecht nach unten“, „vom Buch auf den Tisch“): So lässt sich jede
+    falsche Kraft am Text erkennen (Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft von etwas, das nicht berührt). Kräfte ohne
+    Urheber (Kraft in Bewegungsrichtung, Trägheitskraft) stehen nur mit ihrer Richtung da: dass niemand sie ausübt, ist der Fehler.
+  - **Baukasten:** 14 Szenen, je Stufe vier bis fünf, alle auch gespiegelt (links und rechts in den Texten mit). Grundlagen: liegt, hängt,
+    fliegt nach dem Wurf, gleitet auf glattem Eis. Vertiefung: schiefe Ebene (haftet; rutscht gleichförmig oder schneller), gezogene Kiste
+    (waagrecht oder schräg, gleichförmig oder schneller), Klotz an der Wand, Lampe an zwei Seilen. Klausurniveau: Kiste auf dem anfahrenden oder
+    bremsenden Lkw, Stapel (unterer oder oberer Körper), Klotz und Gewichtsstück über eine Rolle (mit oder ohne Reibung, einer der beiden
+    Körper), Aufzug (vier Fälle aus Fahrtrichtung und Beschleunigung), Schlitten oder Kiste am Seil den Hang hinauf. Je Aufgabe alle richtigen
+    und ein bis drei falsche Kräfte, höchstens sechs Zeilen. Ab Vertiefung folgt „Resultierende Kraft“ (das richtige Bild steht darüber), auf
+    Klausurniveau bei Aufzug und Rolle „Kräfte vergleichen“ ($F_\mathrm{N}$ mit $F_\mathrm{G}$ bzw. $F_\mathrm{S}$ mit $F_{\mathrm{G},2}$).
+  - **Gegenprobe:** Jede Szene rechnet die Beträge der richtigen Kräfte aus Masse, Winkel, Reibungszahl und Beschleunigung; der Test zerlegt sie
+    selbst und prüft $\sum \vec F = m\,\vec a$ in allen Szenen und Fällen. Haft- und Gleitreibung bleiben unter $1{,}0 \cdot F_\mathrm{N}$.
+  - **Newtons Axiome:** Wissensfragen (Trägheitsprinzip, Zuordnen der drei Axiome, Kraft und Gegenkraft, Pferd und Wagen, Inertialsysteme,
+    Zusammenstoß, Waage im freien Fall) und die Rechenart „Gegenkraft“ auf denselben Szenen: Welche Kraft ist die Gegenkraft? Falsch sind die
+    Kraft, die sie im Gleichgewicht aufhebt (Gewicht und Normalkraft), die Gegenkraft einer anderen Kraft und „es gibt keine“; ab Vertiefung
+    Betrag und Richtung („kleiner, weil die Erde viel schwerer ist“, „nur in Ruhe gleich groß“). Auf Stufe 1 auch die gezogene Kiste, damit es
+    genug verschiedene Aufgaben gibt.
+  - **Noch nicht frei:** Die Tätigkeit hat bis 3a-2 kein Ergebnis zum Eintippen („Frei kommt bald“). Antworten der Fragen sind so lang
+    gewählt, dass die richtige mal die längste, mal die kürzeste, meist in der Mitte ist (Test „Ratefallen“).
+  - **Nach der unabhängigen Prüfung** (alle 14 Szenen mit eigener Rechnung: keine falsche oder fehlende Kraft, Richtungen und Antworten
+    richtig): Die falsche Antwort „Kraft im Gleichgewicht“ bei der Gegenkraft bekommt eine eigene Begründung (beide wirken auf denselben
+    Körper; Gleichgewicht nur, wo er wirklich ruht). „Größer und kleiner nach der Fahrtrichtung“ gibt es nur noch beim Bremsen; sonst heißt der
+    Fehler „Die Kraft gegen die Beschleunigung für die größere gehalten“ (`phys-fk-vergleich-gegen`). Begründungen von Denkfehlern verraten
+    keine Antwort mehr; wo der allgemeine Text es täte (Pferd und Wagen, Zusammenstoß, Waage im Aufzug, Kiste auf dem Lkw), haben die
+    Antworten eine eigene Begründung mit einer Frage statt der Lösung, und beim Auto mit gleichbleibender Geschwindigkeit passt der neue
+    Denkfehler „nur bremsende oder antreibende Kräfte als resultierende gesehen“. Bei der Gegenkraft verrät Schritt 1 ab Vertiefung nicht mehr
+    Betrag und Richtung (die fragt Schritt 2). Die falsche Seilkraft bei zwei Seilen gehört jetzt zu einem Seil (vorher war sie als Summe beider
+    eigentlich wahr). „Wirkt“ bei nur einer Kraft; Gleiter auf der Luftkissenbahn durch ein Glas auf der Theke ersetzt (er schwebt, es gäbe keine
+    Berührung); beim Wagen „Rollreibung“. Neue Tests: Richtung der richtigen Antwort zur resultierenden Kraft gegen die Beschleunigung der
+    Szene, Vergleich gegen die Beträge, Lage und Betrag jedes falschen Pfeils nach seinem Fehler, Gegenkraft vertauscht die Körper,
+    Katalogbeispiele.

@@ -1,0 +1,73 @@
+import type { Explanation } from '../../quiz/types.ts'
+
+// „Warum ist das falsch?“ je Denkfehler der Tätigkeit „Kräfte“ (Ids wie in kraefte.ts). Die Texte nennen die Regel, verraten
+// aber nicht die Antwort einer Frage, in der der Denkfehler vorkommt.
+
+const T = String.raw
+
+export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
+  'phys-mis-fk-eigene-kraefte': {
+    detailed: 'Ein Freikörperbild zeigt nur, was **auf** den freigeschnittenen Körper wirkt: Kräfte, die andere Körper auf ihn ausüben. Was er selbst auf seine Unterlage oder ein Seil ausübt, wirkt auf diese Körper und gehört in deren Bild.',
+    short: 'Nur Kräfte auf den Körper, nicht die, die er ausübt.',
+  },
+  'phys-mis-ruhe-keine-kraft': {
+    detailed: 'Auch auf einen ruhenden Körper wirken Kräfte, sie heben sich nur auf. Und auf jeden Körper mit Masse wirkt die Gewichtskraft, ob er ruht, rollt oder fliegt.',
+    short: 'Kräfte heben sich in Ruhe auf, sie fehlen nicht.',
+  },
+  'phys-mis-bewegung-braucht-kraft': {
+    detailed: 'Nach dem 1. Axiom (Trägheitsprinzip) behält ein Körper ohne resultierende Kraft seine Geschwindigkeit, nach Betrag und Richtung. Dass Dinge im Alltag stehen bleiben, liegt an Reibung und Luftwiderstand: Das sind Kräfte, die bremsen.',
+    short: 'Ohne Kraft ändert sich die Bewegung nicht.',
+  },
+  'phys-mis-gleichgewicht-paar': {
+    detailed: 'Kraft und Gegenkraft nach dem 3. Axiom gehören zur selben Wechselwirkung zweier Körper und wirken auf **verschiedene** Körper. Zwei Kräfte auf denselben Körper, die sich aufheben, sind Gleichgewicht (1. Axiom), kein Paar nach dem 3. Axiom.',
+    short: 'Gleichgewicht: ein Körper. actio und reactio: zwei Körper.',
+  },
+  'phys-mis-gegenkraft-groesser': {
+    detailed: T`Nach dem 3. Axiom gilt immer $\vec F_{1 \to 2} = -\vec F_{2 \to 1}$: Beide Körper üben gleich große Kräfte aufeinander aus, egal wie schwer oder schnell sie sind. Unterschiedlich ist nur die Wirkung: Der leichtere Körper wird stärker beschleunigt, $a = F/m$.`,
+    short: 'Kraft und Gegenkraft sind immer gleich groß.',
+  },
+  'phys-mis-paar-hebt-auf': {
+    detailed: 'Kraft und Gegenkraft wirken auf verschiedene Körper, darum können sie sich nie aufheben. Ob sich ein Körper bewegt, entscheiden alle Kräfte auf **diesen einen** Körper.',
+    short: 'Sie wirken auf verschiedene Körper und heben sich nie auf.',
+  },
+  'phys-mis-paar-nur-ruhe': {
+    detailed: 'Das 3. Axiom gilt immer: in Ruhe, in Bewegung und beim Beschleunigen. Es hängt weder an der Geschwindigkeit noch an der Masse der Körper.',
+    short: 'actio gleich reactio gilt immer.',
+  },
+  'phys-mis-traegheitskraft-echt': {
+    detailed: 'Von außen betrachtet (im ruhenden Bezugssystem) gibt es keine Trägheitskraft; dort wirken nur Kräfte, die andere Körper ausüben. Eine Trägheitskraft rechnet nur, wer im beschleunigten System mitfährt (d’Alembert).',
+    short: 'Trägheitskräfte gibt es nur im mitbeschleunigten System.',
+  },
+  'phys-mis-normal-gleich-gewicht': {
+    detailed: 'Die Normalkraft ist so groß, wie die Fläche drücken muss. Nur wenn der Körper waagrecht aufliegt, sonst nichts senkrecht zur Fläche wirkt und er nicht senkrecht zur Fläche beschleunigt, ist sie so groß wie die Gewichtskraft. Auf der schiefen Ebene, im beschleunigten Aufzug oder mit einer Last obendrauf ist sie anders.',
+    short: 'Die Normalkraft ist so groß wie nötig, nicht immer gleich der Gewichtskraft.',
+  },
+  'phys-mis-reibung-gegen-fahrt': {
+    detailed: 'Reibung wirkt gegen das Rutschen der beiden Berührflächen gegeneinander, nicht gegen die Fahrtrichtung. Frage dich, wohin der Körper relativ zu seiner Unterlage ohne Reibung rutschen würde.',
+    short: 'Reibung wirkt gegen das Rutschen auf der Unterlage.',
+  },
+  'phys-mis-kraft-proportional-v': {
+    detailed: T`Nach dem 2. Axiom bestimmt die resultierende Kraft die Beschleunigung, $\sum \vec F = m\,\vec a$, nicht die Geschwindigkeit. Eine Kraft ändert die Geschwindigkeit; wie schnell ein Körper schon ist, spielt dafür keine Rolle.`,
+    short: 'Kraft ändert die Geschwindigkeit, sie hängt nicht an ihr.',
+  },
+  'phys-mis-inertialsystem-ruht': {
+    detailed: 'Inertialsysteme sind die Bezugssysteme ohne Beschleunigung. Auch ein System, das sich bewegt, kann eines sein: Entscheidend ist, ob es beschleunigt.',
+    short: 'Inertialsystem: unbeschleunigt.',
+  },
+  'phys-mis-inertial-beschleunigt': {
+    detailed: 'Ein Bezugssystem, das bremst, anfährt oder sich dreht, ist beschleunigt. Darin gilt das Trägheitsprinzip nicht ohne Trägheitskräfte: Ein Ball rollt im bremsenden Zug los, ohne dass ein Körper ihn anstößt.',
+    short: 'Beschleunigte Systeme sind keine Inertialsysteme.',
+  },
+  'phys-mis-hangabtrieb-eigene-kraft': {
+    detailed: T`Die Hangabtriebskraft ist der Anteil der Gewichtskraft längs der Ebene, $F_\mathrm{H} = F_\mathrm{G} \sin\alpha$. Sie wirkt nicht zusätzlich: Wer sie neben die Gewichtskraft zeichnet, zählt dieselbe Kraft zweimal.`,
+    short: 'Der Hangabtrieb ist ein Teil der Gewichtskraft.',
+  },
+  'phys-mis-fahrtrichtung': {
+    detailed: 'Wie stark ein Boden oder eine Waage drückt, hängt an der Beschleunigung, nicht an der Richtung der Fahrt. Fahrt und Beschleunigung können in entgegengesetzte Richtungen zeigen; stelle das 2. Axiom längs der Beschleunigung auf.',
+    short: 'Es zählt die Richtung der Beschleunigung.',
+  },
+  'phys-mis-res-einzelkraft': {
+    detailed: 'Die resultierende Kraft ist die Summe aller Kräfte auf den Körper. Wer nur die bremsenden oder nur die antreibenden Kräfte ansieht, übersieht die anderen; ob sie gegen die Fahrt zeigt, verrät erst die Änderung der Geschwindigkeit.',
+    short: 'Resultierende: Summe aller Kräfte.',
+  },
+}

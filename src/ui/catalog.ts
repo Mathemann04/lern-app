@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -247,6 +247,8 @@ export const MECH_FREI = 'tm-frei'
 export const PHYS_EINHEITEN = 'phys-einheiten'
 // seit Schritt 2a-1
 export const PHYS_BEWEGUNG = 'phys-bewegung'
+// seit Schritt 3a-1
+export const PHYS_KRAEFTE = 'phys-kraefte'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
 export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
@@ -1230,6 +1232,28 @@ const bewegungLevels: LevelPreview[] = [
   },
 ]
 
+// Physik, „Kräfte“ (M10 Schritt 3a): drei Stufen wie Chemie, seit 3a-1 mit Freikörperbild und Newtons Axiomen
+const kraefteLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft',
+    examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N}`, String.raw`\vec F_{1 \to 2} = -\vec F_{2 \to 1}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft',
+    examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N},\ F_\mathrm{RH}`, String.raw`\textstyle\sum \vec F = \vec 0`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen',
+    examples: [String.raw`\textstyle\sum \vec F = m\,\vec a`, String.raw`F_\mathrm{N} = m\,(g + a)`],
+  },
+]
+
 // Bausteine einer Tätigkeit als Kästchen: je Baustein die Stufen, in denen er in einer Aufgabe vorkommt
 function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, readonly string[]>>): CoursePart[] {
   return blocks.map((block) => ({
@@ -1804,7 +1828,7 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'physik',
     title: 'Physik 1',
-    description: 'Einheiten und Messwerte, Bewegungen; bald Kräfte, Würfe und mehr',
+    description: 'Einheiten und Messwerte, Bewegungen, Kräfte; bald Würfe und mehr',
     icon: 'units',
     tone: 'pink',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
@@ -1867,7 +1891,20 @@ export const SUBJECTS: readonly Subject[] = [
         icon: 'forces',
         tone: 'rose',
         courses: [
-          comingSoon('phys-kraefte', 'Kräfte', 'Newton, schiefe Ebene, Reibung, Seile, Federn', 'forces', 'rose'),
+          {
+            id: PHYS_KRAEFTE,
+            title: 'Kräfte',
+            description: 'Freikörperbild zum Antippen, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft; bald Kraft und Beschleunigung, Gewicht, schiefe Ebene, Reibung, Seile, Federn',
+            icon: 'forces',
+            tone: 'rose',
+            cards: PHYS_KRAEFTE,
+            levels: kraefteLevels,
+            // frei kommt mit Schritt 3a-2 (Kraft und Beschleunigung, Ergebnis als Zahl mit Einheit)
+            free: false,
+            focus: true,
+            parts: blockParts(KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(KRAEFTE_PLAYABLE_COMBOS),
+          },
           comingSoon('phys-impuls', 'Impuls und Stöße', 'Impulserhaltung, Kraftstoß, Rückstoß', 'momentum', 'indigo'),
           comingSoon('phys-energie', 'Arbeit und Energie', 'sobald die Folien da sind', 'energy', 'emerald'),
           comingSoon('phys-starr', 'Drehung starrer Körper', 'sobald die Folien da sind', 'rigid', 'fuchsia'),

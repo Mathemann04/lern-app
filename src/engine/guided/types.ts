@@ -17,6 +17,7 @@ import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
+import type { ForceFigure } from '../phys/forces.ts'
 import type { MotionFigure, MotionSketch } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
 import type { SeriesFigure } from '../phys/series.ts'
@@ -56,6 +57,10 @@ export type Choice = {
   readonly arrow?: string
   // Antwort als Skizze eines Diagramms (Physik, M10 Schritt 2b-2, „Welches v-t-Diagramm passt?“); content beschreibt sie in Worten
   readonly motionSketch?: MotionSketch
+  // Freikörperbild (Physik, M10 Schritt 3a-1): eine richtige Kraft, die nicht gewählt wurde, gilt als vergessen; dann zählt
+  // dieser Fehler (z. B. „Normalkraft vergessen“), und whyMissed sagt, warum sie dazugehört
+  readonly missedRuleId?: string
+  readonly whyMissed?: Explanation
   // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
   readonly curveSketch?: SketchChoice
 }
@@ -127,6 +132,10 @@ export type GuidedStep = {
   // Bild „Graph entsteht mit“ (M13 Schritt 6a-3, Funktion untersuchen): erscheint erst nach der Antwort, mit dem Merkmal, das der
   // Schritt geklärt hat (engine/curve/sketch.ts)
   readonly sketch?: SketchInput
+  // Freikörperbild zum Antippen (Physik, M10 Schritt 3a-1): mit multi; je Antwort ein Pfeil im Bild (gleiche Id), Pfeile im
+  // Bild und Zeilen der Liste schalten dieselbe Wahl. Nach dem Prüfen steht bei jeder Kraft „richtig“, „gehört nicht dazu“,
+  // „vergessen“ oder „richtig weggelassen“
+  readonly forces?: ForceFigure
   // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)
   readonly pictureColumns?: 1 | 2
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
@@ -225,6 +234,8 @@ export type GuidedTaskBase = {
   // Bild „Bewegung abspielen“ zum Ergebnis (Physik, M10 Schritt 2a-1): Körper auf der Strecke, x-t- und v-t-Diagramm wachsen
   // beim Abspielen mit (engine/phys/motion.ts, ui/phys/MotionFigure.tsx)
   readonly resultMotion?: MotionFigure
+  // Physik (M10 Schritt 3a-1): das fertige Freikörperbild beim Ergebnis (nur die richtigen Kräfte)
+  readonly resultForces?: ForceFigure
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure
