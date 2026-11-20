@@ -411,7 +411,7 @@ describe('Freier Fall und senkrechter Wurf: Schritte und Fehler', () => {
   it('ohne Fokus gibt jede Nummer eine Aufgabe (keine Situation, deren Zahlen nie passen)', () => {
     for (const level of LEVELS) {
       let built = 0
-      for (let i = 0; i < 3600; i++) {
+      for (let i = 0; i < 4200; i++) {
         const ref = refAt(level, i)
         if (!ofPart(ref)) continue
         expect(PHYS_CALCS.generatedCalc(COURSE, ref), `${level}-${ref.seed}`).not.toBeNull()
@@ -486,7 +486,7 @@ describe('Freier Fall und senkrechter Wurf: freier Modus', () => {
   const engine = physCourseEngine(COURSE)
   it.each(LEVELS)('Stufe %i: jede Rechnung frei; Lösung in jeder passenden Einheit richtig, jeder Fehlerwert ist sein Fehler, gerundet richtig', (level) => {
     let seen = 0
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 700; i++) {
       const ref = { level, seed: GENERATED_MIN + ((91 + i * 104729) % (GENERATED_MAX - GENERATED_MIN)) }
       if (!ofPart(ref)) continue
       seen++

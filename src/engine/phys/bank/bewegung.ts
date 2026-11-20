@@ -4,7 +4,7 @@ import type { MatchQuestion, MultiChoice, OrderQuestion, Question, QuestionBank,
 // „gleichfoermig“: gleichbleibende Geschwindigkeit, Vorzeichen auf der Achse, Ortsfunktion, mittlere Geschwindigkeit und
 // mittleres Tempo), seit 2a-2 „Beschleunigen und Bremsen“ (Id „beschleunigt“, Nummern ab 21), seit 2a-3 „Freier Fall und senkrechter
 // Wurf“ (Id „fall“, Nummern ab 41), seit 2b-1 „Einholen und Treffen“ (Id „einholen“, Nummern ab 61), seit 2b-2 „Bewegung in
-// Abschnitten“ (Id „abschnitte“, Nummern ab 81). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
+// Abschnitten“ (Id „abschnitte“, Nummern ab 81), seit 2b-3 „Bewegungsfunktionen“ (Id „funktionen“, Nummern ab 91). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“). Nummern: Stufe · 100 + laufende Nummer;
 // gleichförmige Bewegung ab 1. Nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
@@ -2238,6 +2238,407 @@ const ABS_RAKETE_AUSSAGEN = multiAt(3)({
   cards: [CARD_A.senkrecht],
 })
 
+// ---------------------------------------------------------------- Bewegungsfunktionen (Schritt 2b-3, Nummern ab 91)
+
+const FKT = 'funktionen'
+const CARD_FKT = { ableiten: 'phys-ort-ableiten', mittel: 'phys-mittel-momentan', umkehr: 'phys-umkehrpunkt', integrieren: 'phys-geschwindigkeit-integrieren', messpunkte: 'phys-messpunkte' } as const
+
+const FKT_ABLEITUNG = single({
+  id: 'ph-b-fkt-ableitung',
+  no: 191,
+  level: 1,
+  fact: 'derivative-velocity',
+  part: FKT,
+  title: 'Was die Ableitung des Orts angibt',
+  prompt: T`Der Ort eines Körpers ist als Funktion $x(t)$ gegeben. Was gibt ihre Ableitung $\dot x(t)$ an?`,
+  correct: { id: 'r', text: 'die Geschwindigkeit des Körpers in jedem Augenblick' },
+  wrong: [
+    { id: 'f1', text: 'die mittlere Geschwindigkeit des Körpers seit dem Start', misconception: 'phys-mis-mittel-gleich-momentan' },
+    { id: 'f2', text: 'die Beschleunigung des Körpers in jedem Augenblick', misconception: 'phys-mis-ableitung-a' },
+    { id: 'f3', text: 'den Weg, den der Körper bis dahin zurückgelegt hat', misconception: 'phys-mis-ableiten-integrieren' },
+    {
+      id: 'f4',
+      text: 'den Ort des Körpers, nur in anderer Einheit',
+      misconception: 'phys-mis-ort-gleich-tempo',
+      why: { detailed: T`Die Ableitung sagt, wie schnell sich $x$ ändert, nicht, wo der Körper ist. Ihre Einheit ist $\mathrm{m/s}$.`, short: 'Ableitung heißt Änderungsrate.' },
+    },
+  ],
+  hint: T`Die Ableitung ist die Änderungsrate: Um wie viel ändert sich der Ort je Sekunde?`,
+  explanation: {
+    detailed: T`$\dot x(t)$ ist die Änderungsrate des Orts in einem Augenblick: die momentane Geschwindigkeit $v(t)$, im $x$-$t$-Diagramm die Steigung der Tangente. Noch einmal abgeleitet ergibt sich die Beschleunigung.`,
+    short: T`$\dot x(t) = v(t)$`,
+  },
+  cards: [CARD_FKT.ableiten],
+})
+
+const FKT_KOEFFIZIENT = single({
+  id: 'ph-b-fkt-koeffizient',
+  no: 192,
+  level: 1,
+  fact: 'quadratic-coefficient',
+  part: FKT,
+  title: T`Beschleunigung aus $x(t)$`,
+  prompt: T`Ein Wagen hat den Ort $x(t) = 3\,t^2 + 2$ ($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$). Wie groß ist seine Beschleunigung?`,
+  correct: { id: 'r', text: T`$6\,\mathrm{m/s^2}$, zu jeder Zeit` },
+  wrong: [
+    { id: 'f1', text: T`$3\,\mathrm{m/s^2}$, zu jeder Zeit`, misconception: 'phys-mis-koeffizient-a' },
+    {
+      id: 'f2',
+      text: T`$6\,t\,\mathrm{m/s^2}$, mit der Zeit wachsend`,
+      misconception: 'phys-mis-ableitung-a',
+      why: { detailed: T`$6\,t$ ist die erste Ableitung, also die Geschwindigkeit. Für die Beschleunigung leitet man noch einmal ab.`, short: 'Das ist erst die Geschwindigkeit.' },
+    },
+    {
+      id: 'f3',
+      text: T`$0\,\mathrm{m/s^2}$, weil er bei $t = 0$ steht`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: { detailed: T`Bei $t = 0$ ist zwar $v = 0$, aber der Wagen fährt gerade an: Seine Geschwindigkeit wächst. Ruhe heißt nicht, dass $a = 0$ ist.`, short: T`Auch beim Anfahren aus dem Stand ist $a \ne 0$.` },
+    },
+    {
+      id: 'f4',
+      text: T`$1{,}5\,\mathrm{m/s^2}$, zu jeder Zeit`,
+      misconception: 'phys-mis-koeffizient-a',
+      why: { detailed: T`Vor $t^2$ steht die halbe Beschleunigung. Die Beschleunigung ist also das Doppelte der Zahl vor $t^2$, nicht die Hälfte.`, short: T`Vor $t^2$ steht $\frac{a}{2}$.` },
+    },
+  ],
+  hint: T`Leite $x(t)$ zweimal ab. Oder vergleiche mit $x(t) = x_0 + v_0\,t + \frac{1}{2}\,a\,t^2$.`,
+  explanation: {
+    detailed: T`$v(t) = \dot x(t) = 6\,t$ und $a(t) = \dot v(t) = 6\,\mathrm{m/s^2}$. Vor $t^2$ steht die halbe Beschleunigung: $\frac{a}{2} = 3$.`,
+    short: T`$a = 2 \cdot 3\,\mathrm{m/s^2} = 6\,\mathrm{m/s^2}$`,
+  },
+  cards: [CARD_FKT.ableiten],
+})
+
+const FKT_KONSTANTE = single({
+  id: 'ph-b-fkt-konstante',
+  no: 193,
+  level: 1,
+  fact: 'integration-constant',
+  part: FKT,
+  title: 'Die Konstante beim Integrieren',
+  prompt: T`Aus der Geschwindigkeit $v(t)$ eines Körpers soll sein Ort $x(t)$ werden. Beim Integrieren kommt eine Konstante dazu. Was bedeutet sie?`,
+  correct: { id: 'r', text: T`den Ort des Körpers bei $t = 0$, also seinen Startort` },
+  wrong: [
+    { id: 'f1', text: 'nichts Wichtiges, man kann sie meist weglassen', misconception: 'phys-mis-konstante-egal' },
+    { id: 'f2', text: T`die Geschwindigkeit des Körpers bei $t = 0$`, misconception: 'phys-mis-startwerte-vertauscht' },
+    {
+      id: 'f3',
+      text: 'einen kleinen Rundungsfehler des Integrierens',
+      misconception: 'phys-mis-konstante-egal',
+      why: { detailed: 'Beim Integrieren wird nichts gerundet. Die Konstante steht für etwas, das die Geschwindigkeit nicht verrät.', short: 'Integrieren rundet nicht.' },
+    },
+    {
+      id: 'f4',
+      text: 'den Ort des Körpers am Ende seiner Bewegung',
+      misconception: 'phys-mis-konstante-egal',
+      why: { detailed: T`Setze $t = 0$ in $x(t)$ ein: Alle Glieder mit $t$ werden $0$, übrig bleibt nur die Konstante. Zu welcher Zeit gehört sie also?`, short: T`Setze $t = 0$ ein.` },
+    },
+  ],
+  hint: T`Setze $t = 0$ in $x(t)$ ein. Was bleibt übrig?`,
+  explanation: {
+    detailed: T`Die Geschwindigkeit sagt nur, wie sich der Ort ändert. Wo der Körper startet, steckt in der Konstante: Bei $t = 0$ fallen alle anderen Glieder weg, also ist sie $x(0) = x_0$.`,
+    short: T`Konstante $= x(0) = x_0$`,
+  },
+  cards: [CARD_FKT.integrieren],
+})
+
+const FKT_ACHSENABSCHNITT = single({
+  id: 'ph-b-fkt-achsenabschnitt',
+  no: 194,
+  level: 1,
+  fact: 'intercept-start',
+  part: FKT,
+  title: 'Achsenabschnitt der Messgeraden',
+  prompt: T`Die Messpunkte eines gleichförmig fahrenden Wagens liegen im $x$-$t$-Diagramm auf einer Geraden. Sie schneidet die $x$-Achse bei $12\,\mathrm{m}$. Was bedeutet das?`,
+  correct: { id: 'r', text: T`Bei $t = 0$ war der Wagen am Ort $12\,\mathrm{m}$.` },
+  wrong: [
+    { id: 'f1', text: T`Der Wagen fährt mit $12\,\mathrm{m/s}$.`, misconception: 'phys-mis-achsenabschnitt-steigung' },
+    {
+      id: 'f2',
+      text: T`Der Wagen ist bis zur Messung $12\,\mathrm{m}$ gefahren.`,
+      misconception: 'phys-mis-ort-weg',
+      why: { detailed: T`Der Achsenabschnitt gehört zu $t = 0$, also zum Anfang, nicht zu einer späteren Messung. Und ein Ort sagt nicht, wie weit der Wagen gefahren ist.`, short: T`Er gehört zu $t = 0$.` },
+    },
+    { id: 'f3', text: 'Die Messung ist falsch, denn die Gerade muss durch den Nullpunkt gehen.', misconception: 'phys-mis-gerade-ursprung' },
+    {
+      id: 'f4',
+      text: T`Seine Geschwindigkeit ist $12\,\mathrm{m}$ durch seine Fahrzeit.`,
+      misconception: 'phys-mis-achsenabschnitt-steigung',
+      why: { detailed: 'Die Geschwindigkeit ist die Steigung der Geraden, aus zwei Punkten. Der Achsenabschnitt sagt nur, wo der Wagen zu Beginn war, nicht, wie schnell er ist.', short: 'Die Geschwindigkeit ist die Steigung.' },
+    },
+  ],
+  hint: T`Der Achsenabschnitt ist der Wert der Geraden bei $t = 0$.`,
+  explanation: {
+    detailed: T`Für die Gerade $x(t) = v\,t + x_0$ ist der Achsenabschnitt $x_0$, der Ort bei $t = 0$: Der Wagen startete bei $12\,\mathrm{m}$. Die Geschwindigkeit ist die Steigung.`,
+    short: T`$x_0 = 12\,\mathrm{m}$`,
+  },
+  cards: [CARD_FKT.messpunkte],
+})
+
+const FKT_FALLENDE_GERADE = single({
+  id: 'ph-b-fkt-fallend',
+  no: 195,
+  level: 1,
+  fact: 'falling-line',
+  part: FKT,
+  title: 'Eine fallende Ortsfunktion',
+  prompt: T`Der Ort einer Drohne ist $x(t) = 20 - 4\,t$ ($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$). Was folgt daraus?`,
+  correct: { id: 'r', text: T`Sie fliegt gleichmäßig mit $4\,\mathrm{m/s}$ gegen die Achse.` },
+  wrong: [
+    { id: 'f1', text: 'Sie wird langsamer, weil ihr Ort immer kleiner wird.', misconception: 'phys-mis-negativ-langsamer' },
+    { id: 'f2', text: T`Sie fliegt gleichmäßig mit $20\,\mathrm{m/s}$ in Richtung der Achse.`, misconception: 'phys-mis-achsenabschnitt-steigung' },
+    {
+      id: 'f3',
+      text: T`Sie fliegt nach $1\,\mathrm{s}$ mit $16\,\mathrm{m/s}$.`,
+      misconception: 'phys-mis-ort-gleich-tempo',
+      why: { detailed: T`$16\,\mathrm{m}$ ist ihr Ort nach $1\,\mathrm{s}$, keine Geschwindigkeit. Wie schnell sie ist, zeigt die Zahl vor $t$.`, short: 'Das ist ihr Ort.' },
+    },
+    {
+      id: 'f4',
+      text: T`Sie kehrt bei $t = 5\,\mathrm{s}$ um, weil dort $x = 0$ ist.`,
+      misconception: 'phys-mis-umkehr-nullpunkt',
+    },
+  ],
+  hint: T`Die Zahl vor $t$ ist die Geschwindigkeit, mit Vorzeichen.`,
+  explanation: {
+    detailed: T`$v(t) = \dot x(t) = -4\,\mathrm{m/s}$, zu jeder Zeit gleich: gleichförmig mit $4\,\mathrm{m/s}$, und das Minus heißt gegen die Achse. Bei $t = 5\,\mathrm{s}$ fliegt sie einfach am Nullpunkt vorbei.`,
+    short: T`$v = -4\,\mathrm{m/s}$`,
+  },
+  cards: [CARD_FKT.messpunkte],
+})
+
+const FKT_MITTEL_MOMENTAN = single({
+  id: 'ph-b-fkt-mittel-momentan',
+  no: 291,
+  level: 2,
+  fact: 'mean-vs-instant',
+  part: FKT,
+  title: 'Mittlere und momentane Geschwindigkeit',
+  prompt: T`Ein Körper hat den Ort $x(t) = t^3$ ($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$). Ist seine mittlere Geschwindigkeit von $0$ bis $2\,\mathrm{s}$ gleich seiner Geschwindigkeit bei $2\,\mathrm{s}$?`,
+  correct: { id: 'r', text: T`Nein: im Mittel $4\,\mathrm{m/s}$, bei $2\,\mathrm{s}$ aber $12\,\mathrm{m/s}$.` },
+  wrong: [
+    { id: 'f1', text: T`Ja: beide sind $4\,\mathrm{m/s}$.`, misconception: 'phys-mis-mittel-gleich-momentan' },
+    {
+      id: 'f2',
+      text: T`Ja: beide sind $12\,\mathrm{m/s}$.`,
+      misconception: 'phys-mis-mittel-gleich-momentan',
+      why: { detailed: T`$12\,\mathrm{m/s}$ ist er erst am Ende schnell; am Anfang steht er. Im Mittel ist er langsamer: Verschiebung durch Zeitspanne.`, short: 'Am Anfang steht er.' },
+    },
+    { id: 'f3', text: T`Nein: im Mittel $6\,\mathrm{m/s}$, das Mittel aus $0$ und $12\,\mathrm{m/s}$.`, misconception: 'phys-mis-mittel-arithmetisch' },
+    {
+      id: 'f4',
+      text: T`Nein: im Mittel $8\,\mathrm{m/s}$, bei $2\,\mathrm{s}$ aber $12\,\mathrm{m/s}$.`,
+      misconception: 'phys-mis-ort-gleich-tempo',
+      why: { detailed: T`$8\,\mathrm{m}$ ist der Ort bei $2\,\mathrm{s}$, keine Geschwindigkeit. Die Verschiebung muss noch durch die Zeitspanne geteilt werden.`, short: 'Das ist der Ort.' },
+    },
+  ],
+  hint: T`Mittel: $\frac{x(2) - x(0)}{2\,\mathrm{s}}$. Momentan: $v(t) = 3\,t^2$ bei $t = 2\,\mathrm{s}$.`,
+  explanation: {
+    detailed: T`$\bar v = \frac{8\,\mathrm{m} - 0}{2\,\mathrm{s}} = 4\,\mathrm{m/s}$, die Steigung der Sekante. $v(2\,\mathrm{s}) = 3 \cdot 2^2\,\mathrm{m/s} = 12\,\mathrm{m/s}$, die Steigung der Tangente. Weil er immer schneller wird, ist er am Ende schneller als im Mittel.`,
+    short: T`$\bar v = 4\,\mathrm{m/s}$, $v(2\,\mathrm{s}) = 12\,\mathrm{m/s}$`,
+  },
+  cards: [CARD_FKT.mittel],
+})
+
+const FKT_TANGENTE = single({
+  id: 'ph-b-fkt-tangente',
+  no: 292,
+  level: 2,
+  fact: 'tangent-slope',
+  part: FKT,
+  title: T`Tangente im $x$-$t$-Diagramm`,
+  prompt: T`Im $x$-$t$-Diagramm eines Körpers wird bei $t_1$ die Tangente an die Kurve gezeichnet. Was ist ihre Steigung?`,
+  correct: { id: 'r', text: T`die Geschwindigkeit des Körpers im Augenblick $t_1$` },
+  wrong: [
+    { id: 'f1', text: T`die mittlere Geschwindigkeit von $t = 0$ bis $t_1$`, misconception: 'phys-mis-mittel-gleich-momentan' },
+    { id: 'f2', text: T`die Beschleunigung des Körpers im Augenblick $t_1$`, misconception: 'phys-mis-ableitung-a' },
+    { id: 'f3', text: T`der Ort des Körpers im Augenblick $t_1$`, misconception: 'phys-mis-ort-gleich-tempo' },
+    {
+      id: 'f4',
+      text: T`der Weg des Körpers von $t = 0$ bis $t_1$`,
+      misconception: 'phys-mis-ableiten-integrieren',
+      why: { detailed: T`Einen Weg liest man im $v$-$t$-Diagramm als Fläche ab. Eine Steigung im $x$-$t$-Diagramm ist eine Änderungsrate des Orts.`, short: 'Steigung heißt Änderungsrate.' },
+    },
+  ],
+  hint: 'Die Steigung sagt, um wie viel sich der Ort je Sekunde ändert, genau an dieser Stelle.',
+  explanation: {
+    detailed: T`Die Steigung der Tangente ist die Ableitung $\dot x(t_1) = v(t_1)$, die momentane Geschwindigkeit. Die Steigung einer Sekante zwischen zwei Punkten wäre die mittlere Geschwindigkeit.`,
+    short: T`Steigung der Tangente $= v(t_1)$`,
+  },
+  cards: [CARD_FKT.mittel],
+})
+
+const FKT_A_AUS_V = single({
+  id: 'ph-b-fkt-a-aus-v',
+  no: 293,
+  level: 2,
+  fact: 'acceleration-from-velocity',
+  part: FKT,
+  title: T`Beschleunigung aus $v(t)$`,
+  prompt: T`Ein Schlitten hat die Geschwindigkeit $v(t) = 3\,t^2 + 2$ ($t$ in $\mathrm{s}$, $v$ in $\mathrm{m/s}$). Wie groß ist seine Beschleunigung bei $t = 2\,\mathrm{s}$?`,
+  correct: { id: 'r', text: T`$12\,\mathrm{m/s^2}$` },
+  wrong: [
+    { id: 'f1', text: T`$7\,\mathrm{m/s^2}$`, misconception: 'phys-mis-a-v-durch-t' },
+    { id: 'f2', text: T`$3\,\mathrm{m/s^2}$`, misconception: 'phys-mis-koeffizient-a' },
+    {
+      id: 'f3',
+      text: T`$14\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-ableitung-a',
+      why: { detailed: T`$14$ ist der Wert von $v(t)$ bei $2\,\mathrm{s}$, eine Geschwindigkeit in $\mathrm{m/s}$. Die Beschleunigung ist die Ableitung der Geschwindigkeit.`, short: 'Das ist die Geschwindigkeit.' },
+    },
+    {
+      id: 'f4',
+      text: T`$6\,\mathrm{m/s^2}$`,
+      misconception: 'phys-mis-koeffizient-a',
+      why: { detailed: T`$6$ ist die Zahl vor $t$ in der Ableitung $6\,t$. Die Beschleunigung bei $t = 2\,\mathrm{s}$ ist der Wert von $6\,t$ dort.`, short: T`Setze $t = 2\,\mathrm{s}$ in $6\,t$ ein.` },
+    },
+  ],
+  hint: T`Leite $v(t)$ ab und setze $t = 2\,\mathrm{s}$ ein.`,
+  explanation: {
+    detailed: T`$a(t) = \dot v(t) = 6\,t$, also $a(2\,\mathrm{s}) = 12\,\mathrm{m/s^2}$. Die Beschleunigung wächst mit der Zeit; $\frac{v}{t} = 7\,\mathrm{m/s^2}$ wäre nur ein Mittelwert, und auch der nur aus dem Stand.`,
+    short: T`$a(2\,\mathrm{s}) = 12\,\mathrm{m/s^2}$`,
+  },
+  cards: [CARD_FKT.ableiten],
+})
+
+const FKT_AUSSAGEN = multiAt(2)({
+  id: 'ph-b-fkt-aussagen',
+  no: 294,
+  fact: 'polynomial-facts',
+  part: FKT,
+  title: 'Ein Körper mit drei Ableitungen',
+  prompt: T`Ein Körper hat den Ort $x(t) = t^3 - 6\,t^2 + 9\,t$ ($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$). Welche Aussagen stimmen?`,
+  correct: [T`Bei $t = 1\,\mathrm{s}$ und bei $t = 3\,\mathrm{s}$ steht er einen Augenblick lang still.`, T`Bei $t = 2\,\mathrm{s}$ ist seine Beschleunigung $0$.`, T`Bei $t = 0$ ist er $9\,\mathrm{m/s}$ schnell.`],
+  wrong: [
+    { id: 'f1', text: T`Bei $t = 0$ steht er still, weil dort $x = 0$ ist.`, misconception: 'phys-mis-ort-gleich-tempo' },
+    { id: 'f2', text: T`Bei $t = 1\,\mathrm{s}$ ist auch seine Beschleunigung $0$.`, misconception: 'phys-mis-v-null-a-null' },
+    { id: 'f3', text: T`Seine Beschleunigung ist immer $-6\,\mathrm{m/s^2}$, die Zahl vor $t^2$.`, misconception: 'phys-mis-koeffizient-a' },
+    { id: 'f4', text: T`Er kehrt nur dort um, wo $x = 0$ ist.`, misconception: 'phys-mis-umkehr-nullpunkt' },
+  ],
+  hint: T`$v(t) = 3\,t^2 - 12\,t + 9 = 3\,(t - 1)(t - 3)$ und $a(t) = 6\,t - 12$.`,
+  explanation: {
+    detailed: T`$v(t) = 3\,(t - 1)(t - 3)$ ist bei $1\,\mathrm{s}$ und $3\,\mathrm{s}$ gleich $0$: zwei Umkehrpunkte. $a(t) = 6\,t - 12$ ist bei $2\,\mathrm{s}$ gleich $0$, bei $1\,\mathrm{s}$ aber $-6\,\mathrm{m/s^2}$. Bei $t = 0$ ist $v = 9\,\mathrm{m/s}$, obwohl $x = 0$ ist.`,
+    short: T`$v = 0$ bei $1$ und $3\,\mathrm{s}$, $a = 0$ bei $2\,\mathrm{s}$.`,
+  },
+  cards: [CARD_FKT.umkehr],
+})
+
+const FKT_UMKEHR = single({
+  id: 'ph-b-fkt-umkehr',
+  no: 391,
+  level: 3,
+  fact: 'turning-point',
+  part: FKT,
+  title: 'Was im Umkehrpunkt gilt',
+  prompt: T`Ein Wagen hat die Geschwindigkeit $v(t) = 6 - 2\,t$ ($t$ in $\mathrm{s}$, $v$ in $\mathrm{m/s}$). Was gilt bei $t = 3\,\mathrm{s}$?`,
+  correct: { id: 'r', text: T`Er kehrt um: $v = 0$, aber $a = -2\,\mathrm{m/s^2}$.` },
+  wrong: [
+    { id: 'f1', text: T`Er bleibt stehen: $v = 0$ und auch $a = 0$.`, misconception: 'phys-mis-v-null-a-null' },
+    { id: 'f2', text: T`Er ist am Nullpunkt: $x = 0$, darum kehrt er um.`, misconception: 'phys-mis-umkehr-nullpunkt' },
+    {
+      id: 'f3',
+      text: T`Er ist am schnellsten: $a = -2\,\mathrm{m/s^2}$ wirkt am stärksten.`,
+      misconception: 'phys-mis-a-gross-schnell',
+      why: { detailed: T`Die Beschleunigung ist hier zu jeder Zeit gleich. Bei $t = 3\,\mathrm{s}$ ist $v = 0$: Er ist dort am langsamsten.`, short: T`Bei $t = 3\,\mathrm{s}$ ist $v = 0$.` },
+    },
+    { id: 'f4', text: T`Er kehrt um, und ab da ist $a = +2\,\mathrm{m/s^2}$.`, misconception: 'phys-mis-a-in-bewegungsrichtung' },
+  ],
+  hint: T`Setze $t = 3\,\mathrm{s}$ in $v(t)$ ein, und leite $v(t)$ für $a$ ab.`,
+  explanation: {
+    detailed: T`$v(3\,\mathrm{s}) = 6 - 6 = 0$, vorher positiv, danach negativ: Er kehrt um. $a(t) = \dot v(t) = -2\,\mathrm{m/s^2}$ zu jeder Zeit; ohne Beschleunigung bliebe er nach dem Anhalten stehen. Wo er dabei ist, sagt $v(t)$ allein nicht.`,
+    short: T`$v = 0$, $a = -2\,\mathrm{m/s^2}$: Umkehr.`,
+  },
+  cards: [CARD_FKT.umkehr],
+})
+
+const FKT_WEG = single({
+  id: 'ph-b-fkt-weg',
+  no: 392,
+  level: 3,
+  fact: 'path-with-turn',
+  part: FKT,
+  title: 'Weg mit Umkehr',
+  prompt: T`Eine Kugel rollt in einer Rinne hinauf und wieder zurück. Bei $t = 0$ ist sie bei $x = 0$, sie kehrt bei $x = 4\,\mathrm{m}$ um, und am Ende der Messung ist sie bei $x = 1\,\mathrm{m}$. Welchen Weg hat sie zurückgelegt?`,
+  correct: { id: 'r', text: T`$7\,\mathrm{m}$` },
+  wrong: [
+    { id: 'f1', text: T`$1\,\mathrm{m}$`, misconception: 'phys-mis-weg-gleich-verschiebung' },
+    {
+      id: 'f2',
+      text: T`$4\,\mathrm{m}$`,
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: { detailed: 'Nach der Umkehr rollt sie weiter, zurück bis zum Ende der Messung. Auch dieses Stück zählt zum Weg.', short: 'Der Rückweg zählt mit.' },
+    },
+    { id: 'f3', text: T`$5\,\mathrm{m}$`, misconception: 'phys-mis-ort-weg' },
+    {
+      id: 'f4',
+      text: T`$3\,\mathrm{m}$`,
+      misconception: 'phys-mis-weg-gleich-verschiebung',
+      why: { detailed: 'Das ist nur der Rückweg. Hinauf bis zur Umkehr ist sie auch gerollt.', short: 'Der Hinweg zählt mit.' },
+    },
+  ],
+  hint: 'Teile am Umkehrpunkt: hinauf und zurück, jedes Stück mit seinem Betrag.',
+  explanation: {
+    detailed: T`Hinauf $4\,\mathrm{m}$, zurück von $4\,\mathrm{m}$ auf $1\,\mathrm{m}$, also $3\,\mathrm{m}$: zusammen $7\,\mathrm{m}$. Die Verschiebung ist nur $1\,\mathrm{m}$.`,
+    short: T`$4\,\mathrm{m} + 3\,\mathrm{m} = 7\,\mathrm{m}$`,
+  },
+  cards: [CARD_FKT.umkehr],
+})
+
+const FKT_SCHNELLSTE = single({
+  id: 'ph-b-fkt-schnellste',
+  no: 393,
+  level: 3,
+  fact: 'fastest-point',
+  part: FKT,
+  title: 'Wo ein Körper am schnellsten ist',
+  prompt: T`Die Geschwindigkeit eines Körpers wächst erst und nimmt dann wieder ab. Woran erkennt man die Zeit, zu der er am schnellsten ist?`,
+  correct: { id: 'r', text: T`Dort ist $a = 0$, am Gipfel der $v$-$t$-Kurve.` },
+  wrong: [
+    { id: 'f1', text: T`Dort ist $x$ am größten, am Gipfel der $x$-$t$-Kurve.`, misconception: 'phys-mis-ort-gleich-tempo' },
+    { id: 'f2', text: T`Dort ist $a$ am größten, am Gipfel der $a$-$t$-Kurve.`, misconception: 'phys-mis-a-gross-schnell' },
+    {
+      id: 'f3',
+      text: T`Dort ist $v = 0$, an der Nullstelle der $v$-$t$-Kurve.`,
+      misconception: 'phys-mis-v-null-a-null',
+      why: { detailed: T`Bei $v = 0$ steht er still, dort ist er am langsamsten. Gesucht ist der Gipfel von $v(t)$.`, short: T`Bei $v = 0$ steht er.` },
+    },
+    {
+      id: 'f4',
+      text: T`Dort ist $x = 0$, am Nullpunkt der Achse.`,
+      misconception: 'phys-mis-umkehr-nullpunkt',
+      why: { detailed: 'Den Nullpunkt der Achse legt man selbst fest. Mit der Geschwindigkeit hat er nichts zu tun.', short: 'Den Nullpunkt legt man selbst fest.' },
+    },
+  ],
+  hint: 'Bis zu diesem Augenblick wird er schneller, danach langsamer. Was gilt dort für die Änderung der Geschwindigkeit?',
+  explanation: {
+    detailed: T`Am Gipfel der $v$-$t$-Kurve hört $v$ auf zu wachsen: Ihre Steigung ist $0$, und diese Steigung ist die Beschleunigung. Also $a(t) = 0$ lösen, dann $v$ dort ausrechnen.`,
+    short: T`$a(t) = 0$`,
+  },
+  cards: [CARD_FKT.umkehr],
+})
+
+const FKT_ZWEIMAL = multiAt(3)({
+  id: 'ph-b-fkt-zweimal',
+  no: 394,
+  fact: 'integrate-twice',
+  part: FKT,
+  title: 'Zweimal integrieren',
+  prompt: T`Gegeben ist die Beschleunigung $a(t)$ eines Körpers; gesucht ist sein Ort $x(t)$. Welche Aussagen stimmen?`,
+  correct: [T`Man braucht zwei Startwerte: $v_0$ und $x_0$.`, T`Die Konstante beim ersten Integrieren hat die Einheit $\mathrm{m/s}$.`, T`Leitet man das Ergebnis zweimal ab, muss wieder $a(t)$ herauskommen.`],
+  wrong: [
+    { id: 'f1', text: 'Die Konstanten darf man weglassen, wenn nur ein Ort gesucht ist.', misconception: 'phys-mis-konstante-egal' },
+    { id: 'f2', text: T`Beim ersten Integrieren kommt der Startort $x_0$ dazu.`, misconception: 'phys-mis-startwerte-vertauscht' },
+    { id: 'f3', text: T`Man leitet $a(t)$ zweimal ab, dann erhält man $x(t)$.`, misconception: 'phys-mis-ableiten-integrieren' },
+    { id: 'f4', text: T`Vor $t^2$ steht in $x(t)$ dieselbe Zahl wie in $a(t)$ ohne $t$.`, misconception: 'phys-mis-koeffizient-a' },
+  ],
+  hint: T`Erst von $a$ zu $v$, dann von $v$ zu $x$: Bei jedem Schritt kommt ein Startwert dazu.`,
+  explanation: {
+    detailed: T`$v(t) = \int a\,\mathrm{d}t + v_0$ und $x(t) = \int v\,\mathrm{d}t + x_0$: zwei Konstanten, die erste in $\mathrm{m/s}$, die zweite in $\mathrm{m}$. Aus der Zahl $a_0$ in $a(t)$ wird in $x(t)$ das Glied $\frac{a_0}{2}\,t^2$. Probe: zweimal ableiten.`,
+    short: T`Zwei Startwerte: $v_0$, dann $x_0$.`,
+  },
+  cards: [CARD_FKT.integrieren],
+})
+
 const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHNELLSTE, ORDNEN, HAELFTEN, MITTEL_AUSSAGEN, NULLPUNKT, PAUSE, MASSE, DOPPELT, HIN_ZURUECK, KILOMETER,
   BESCHL_BEDEUTUNG,
   AUS_DEM_STAND,
@@ -2285,6 +2686,19 @@ const QUESTIONS: readonly Question[] = [GLEICHFOERMIG, ZEICHEN, VORZEICHEN, SCHN
   ABS_SINKEN,
   ABS_BRENNSCHLUSS,
   ABS_RAKETE_AUSSAGEN,
+  FKT_ABLEITUNG,
+  FKT_KOEFFIZIENT,
+  FKT_KONSTANTE,
+  FKT_ACHSENABSCHNITT,
+  FKT_FALLENDE_GERADE,
+  FKT_MITTEL_MOMENTAN,
+  FKT_TANGENTE,
+  FKT_A_AUS_V,
+  FKT_AUSSAGEN,
+  FKT_UMKEHR,
+  FKT_WEG,
+  FKT_SCHNELLSTE,
+  FKT_ZWEIMAL,
 ]
 
 export const BEWEGUNG_BANK: QuestionBank = { course: 'phys-bewegung', questions: QUESTIONS, retired: [] }

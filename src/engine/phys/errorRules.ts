@@ -2113,6 +2113,338 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Die Wartezeit kostet Vorsprung.',
     },
   },
+
+  // ---------------------------------------------------------------- Bewegungsfunktionen (Schritt 2b-3)
+  {
+    id: 'phys-fkt-hochzahl-nicht-vor',
+    course: BEWEGUNG,
+    name: 'Beim Ableiten die Hochzahl nicht als Faktor davorgeschrieben',
+    wrongFormula: T`(2\,t^3)' = 2\,t^2`,
+    why: {
+      detailed: T`Beim Ableiten kommt die Hochzahl als Faktor nach vorn, erst dann wird sie um $1$ kleiner: $(c\,t^n)' = n\,c\,t^{n-1}$. Nur die Hochzahl zu verringern reicht nicht. Prüfe jedes Glied: Steht vor dem neuen Glied die alte Hochzahl mal der alten Zahl?`,
+      short: T`$(c\,t^n)' = n\,c\,t^{n-1}$: Die Hochzahl kommt als Faktor nach vorn.`,
+    },
+  },
+  {
+    id: 'phys-fkt-hochzahl-bleibt',
+    course: BEWEGUNG,
+    name: 'Beim Ableiten die Hochzahl nicht verringert',
+    wrongFormula: T`(2\,t^3)' = 6\,t^3`,
+    why: {
+      detailed: T`Nach dem Ableiten ist die Hochzahl um $1$ kleiner: $(c\,t^n)' = n\,c\,t^{n-1}$. Bleibt sie gleich, stimmt die Einheit nicht mehr: Aus einem Ort in $\mathrm{m}$ wird beim Ableiten nach der Zeit eine Größe in $\mathrm{m/s}$, also muss eine Potenz von $t$ wegfallen.`,
+      short: 'Nach dem Ableiten ist die Hochzahl um 1 kleiner.',
+    },
+  },
+  {
+    id: 'phys-fkt-konstante-bleibt',
+    course: BEWEGUNG,
+    name: 'Beim Ableiten das Glied ohne t stehen gelassen',
+    wrongFormula: T`(t^2 + 5)' = 2\,t + 5`,
+    why: {
+      detailed: T`Ein Glied ohne $t$ ändert sich mit der Zeit nicht; seine Ableitung ist $0$. Beim Ort ist das der Startort: Wo ein Körper startet, sagt nichts darüber, wie schnell er ist. Er fällt beim Ableiten weg.`,
+      short: T`Ein Glied ohne $t$ fällt beim Ableiten weg.`,
+    },
+  },
+  {
+    id: 'phys-fkt-integriert-statt-abgeleitet',
+    course: BEWEGUNG,
+    name: 'Integriert statt abgeleitet',
+    wrongFormula: T`v(t) = \int x(t)\,\mathrm{d}t`,
+    why: {
+      detailed: T`Vom Ort zur Geschwindigkeit und von der Geschwindigkeit zur Beschleunigung geht es durch **Ableiten**: $v = \dot x$, $a = \dot v$. Integrieren geht den umgekehrten Weg. Beim Ableiten werden die Hochzahlen kleiner, beim Integrieren größer.`,
+      short: T`Von $x$ zu $v$ zu $a$: ableiten.`,
+    },
+  },
+  {
+    id: 'phys-fkt-abgeleitet-statt-integriert',
+    course: BEWEGUNG,
+    name: 'Abgeleitet statt integriert',
+    wrongFormula: T`x(t) = \dot v(t) + x_0`,
+    why: {
+      detailed: T`Von der Beschleunigung zur Geschwindigkeit und von der Geschwindigkeit zum Ort geht es durch **Integrieren**: Die Fläche unter $v(t)$ ist die Verschiebung. Ableiten geht den umgekehrten Weg. Beim Integrieren werden die Hochzahlen größer.`,
+      short: T`Von $a$ zu $v$ zu $x$: integrieren.`,
+    },
+  },
+  {
+    id: 'phys-fkt-nicht-geteilt',
+    course: BEWEGUNG,
+    name: 'Beim Integrieren nicht durch die neue Hochzahl geteilt',
+    wrongFormula: T`\int 6\,t^2\,\mathrm{d}t = 6\,t^3`,
+    why: {
+      detailed: T`Beim Integrieren wird die Hochzahl um $1$ größer, und man teilt durch die **neue** Hochzahl: $c\,t^n \to \frac{c}{n + 1}\,t^{n+1}$. Probe: Leite dein Ergebnis ab. Es muss wieder die Funktion ergeben, von der du ausgegangen bist.`,
+      short: T`$c\,t^n \to \frac{c}{n + 1}\,t^{n+1}$; Probe durch Ableiten.`,
+    },
+  },
+  {
+    id: 'phys-fkt-startwert-vergessen',
+    course: BEWEGUNG,
+    name: 'Startwert vergessen (Startort bzw. Startgeschwindigkeit)',
+    wrongFormula: T`x(t) = v\,t \text{ statt } x(t) = v\,t + x_0`,
+    why: {
+      detailed: T`Die Geschwindigkeit sagt nur, wie sich der Ort ändert, nicht, wo der Körper startet. Darum gehört zur Bewegungsgleichung immer ein Startwert: beim Integrieren die Konstante, bei einer Geraden durch Messpunkte der Achsenabschnitt. Ohne ihn liegt der Start bei $x = 0$, und das steht nirgends.`,
+      short: 'Der Startwert gehört in die Bewegungsgleichung.',
+    },
+  },
+  {
+    id: 'phys-fkt-startwerte-vertauscht',
+    course: BEWEGUNG,
+    name: 'Startort und Startgeschwindigkeit vertauscht',
+    wrongFormula: T`v(t) = \int a\,\mathrm{d}t + x_0`,
+    why: {
+      detailed: T`Wer zweimal integriert, braucht zwei Startwerte, und jeder gehört zu seiner Größe: Zur Geschwindigkeit kommt die Startgeschwindigkeit $v_0$ (in $\mathrm{m/s}$), zum Ort der Startort $x_0$ (in $\mathrm{m}$). Die Einheiten zeigen, welcher wohin passt.`,
+      short: T`$v_0$ zur Geschwindigkeit, $x_0$ zum Ort.`,
+    },
+  },
+  {
+    id: 'phys-fkt-konstante-am-start',
+    course: BEWEGUNG,
+    name: 'Bekannten Ort als Konstante genommen, obwohl er nicht zu t = 0 gehört',
+    wrongFormula: T`x(2\,\mathrm{s}) = 10\,\mathrm{m} \Rightarrow C = 10\,\mathrm{m}`,
+    why: {
+      detailed: T`Die Konstante ist der Ort bei $t = 0$. Ist der Ort zu einer anderen Zeit bekannt, setzt man diese Zeit in $x(t)$ ein und setzt das Ergebnis gleich dem bekannten Ort; erst daraus folgt $C$.`,
+      short: T`$C$ ist der Ort bei $t = 0$, nicht bei $t_1$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-konstante-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Konstante mit falschem Vorzeichen bestimmt',
+    wrongFormula: T`F(t_1) + C = x_1 \Rightarrow C = x_1 + F(t_1)`,
+    why: {
+      detailed: T`Aus $F(t_1) + C = x_1$ folgt $C = x_1 - F(t_1)$: Was auf der einen Seite dazugezählt wird, wird auf der anderen abgezogen. Probe: Setze $C$ ein und prüfe, ob bei $t_1$ der bekannte Ort herauskommt.`,
+      short: T`$C = x_1 - F(t_1)$; Probe mit dem bekannten Ort.`,
+    },
+  },
+  {
+    id: 'phys-fkt-quadrat-vergessen',
+    course: BEWEGUNG,
+    name: 'Beim Einsetzen die Hochzahl vergessen',
+    wrongFormula: T`x(3) = 2 \cdot 3 + 4 \text{ statt } 2 \cdot 3^2 + 4`,
+    why: {
+      detailed: T`In $x(t)$ steht $t^2$: Die eingesetzte Zeit wird erst ins Quadrat genommen und dann mit der Zahl davor malgenommen. Rechne zuerst die Potenz aus, dann das Produkt, zuletzt die Summe.`,
+      short: 'Erst die Potenz, dann mal die Zahl davor.',
+    },
+  },
+  {
+    id: 'phys-fkt-quadrat-als-doppelt',
+    course: BEWEGUNG,
+    name: T`$t^2$ als $2\,t$ gerechnet`,
+    wrongFormula: T`3^2 = 6`,
+    why: {
+      detailed: T`Ein Quadrat heißt: die Zahl mit sich selbst malnehmen, $t^2 = t \cdot t$, nicht $2 \cdot t$. Nur bei $t = 2$ kommt beides auf dasselbe hinaus.`,
+      short: T`$t^2 = t \cdot t$, nicht $2 \cdot t$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-startort-mitgezaehlt',
+    course: BEWEGUNG,
+    name: 'Ort statt zurückgelegter Strecke',
+    wrongFormula: T`s = x(t_1) \text{ statt } x(t_1) - x(0)`,
+    why: {
+      detailed: T`$x(t_1)$ sagt, wo der Körper ist, gemessen vom Nullpunkt der Achse. Gestartet ist er aber nicht am Nullpunkt, sondern bei $x(0)$. Die Strecke seit dem Start ist der Unterschied der beiden Orte.`,
+      short: T`Strecke = Ort am Ende minus Startort.`,
+    },
+  },
+  {
+    id: 'phys-fkt-falsche-funktion',
+    course: BEWEGUNG,
+    name: 'In die Funktion einer anderen Größe eingesetzt',
+    wrongFormula: T`v(t_1) = x(t_1)`,
+    why: {
+      detailed: T`Jede Größe hat ihre eigene Funktion: $x(t)$ gibt den Ort, $v(t)$ die Geschwindigkeit, $a(t)$ die Beschleunigung. Der Wert der einen ist nicht der Wert der anderen; ein großer Ort heißt nicht, dass der Körper schnell ist. Setze in die Funktion der gesuchten Größe ein, die Einheit zeigt, welche das ist.`,
+      short: 'In die Funktion der gesuchten Größe einsetzen.',
+    },
+  },
+  {
+    id: 'phys-fkt-mittel-statt-momentan',
+    course: BEWEGUNG,
+    name: 'Mittlere statt momentaner Geschwindigkeit',
+    wrongFormula: T`v(t_1) = \frac{x(t_1) - x(0)}{t_1}`,
+    why: {
+      detailed: T`Verschiebung durch Zeit gibt die **mittlere** Geschwindigkeit über die ganze Zeitspanne, im $x$-$t$-Diagramm die Steigung der Sekante. Gefragt ist die Geschwindigkeit in einem Augenblick: die Steigung der Tangente, also der Wert der Ableitung $v(t) = \dot x(t)$ zu dieser Zeit.`,
+      short: 'Momentan heißt: Ableitung zu dieser Zeit, nicht Mittelwert.',
+    },
+  },
+  {
+    id: 'phys-fkt-momentan-statt-mittel',
+    course: BEWEGUNG,
+    name: 'Momentane statt mittlerer Geschwindigkeit',
+    wrongFormula: T`\bar v = v(t_2)`,
+    why: {
+      detailed: T`Die momentane Geschwindigkeit gilt nur in einem Augenblick. Die mittlere fasst die ganze Zeitspanne zusammen: Verschiebung durch Zeitspanne, im $x$-$t$-Diagramm die Steigung der Sekante zwischen den beiden Punkten.`,
+      short: T`$\bar v = \frac{\Delta x}{\Delta t}$ über die ganze Zeitspanne.`,
+    },
+  },
+  {
+    id: 'phys-fkt-mittel-der-endwerte',
+    course: BEWEGUNG,
+    name: 'Mittelwert der Geschwindigkeiten an den Enden genommen',
+    wrongFormula: T`\bar v = \frac{v(t_1) + v(t_2)}{2}`,
+    why: {
+      detailed: T`Der Mittelwert der beiden Geschwindigkeiten an den Enden stimmt nur, wenn die Geschwindigkeit gleichmäßig zunimmt, also bei konstanter Beschleunigung. Steht $t^3$ in $x(t)$, ist $v(t)$ eine Parabel, und dazwischen ist der Körper schneller oder langsamer. Rechne mit $\bar v = \frac{x(t_2) - x(t_1)}{t_2 - t_1}$.`,
+      short: T`Nur bei konstantem $a$; sonst $\bar v = \frac{\Delta x}{\Delta t}$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-nur-endort',
+    course: BEWEGUNG,
+    name: 'Nur den Endort statt der Verschiebung genommen',
+    wrongFormula: T`\Delta x = x(t_2)`,
+    why: {
+      detailed: T`Die Verschiebung ist der Unterschied der Orte am Ende und am Anfang der Zeitspanne: $\Delta x = x(t_2) - x(t_1)$. Der Ort allein misst vom Nullpunkt der Achse aus, nicht von dort, wo der Körper bei $t_1$ war.`,
+      short: T`$\Delta x = x(t_2) - x(t_1)$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-differenz-falsch-herum',
+    course: BEWEGUNG,
+    name: 'Unterschied falsch herum gebildet',
+    wrongFormula: T`\Delta x = x(t_1) - x(t_2)`,
+    why: {
+      detailed: T`Ein Unterschied ist immer „später minus früher“: $\Delta x = x(t_2) - x(t_1)$ mit $t_2 > t_1$. Falsch herum stimmt der Betrag, aber das Vorzeichen nicht, und gerade das Vorzeichen sagt, ob sich der Körper in Richtung der Achse oder gegen sie bewegt hat.`,
+      short: 'Später minus früher.',
+    },
+  },
+  {
+    id: 'phys-fkt-durch-endzeit',
+    course: BEWEGUNG,
+    name: 'Durch die Endzeit statt durch die Zeitspanne geteilt',
+    wrongFormula: T`\bar v = \frac{\Delta x}{t_2} \text{ statt } \frac{\Delta x}{t_2 - t_1}`,
+    why: {
+      detailed: T`Die Verschiebung $\Delta x$ geschieht zwischen $t_1$ und $t_2$, also in der Zeitspanne $t_2 - t_1$. Teilt man durch $t_2$, zählt die Zeit vor $t_1$ mit, in der diese Verschiebung gar nicht stattfand.`,
+      short: T`Durch die Zeitspanne $t_2 - t_1$ teilen.`,
+    },
+  },
+  {
+    id: 'phys-fkt-koeffizient-als-a',
+    course: BEWEGUNG,
+    name: T`Zahl vor $t^2$ als Beschleunigung genommen`,
+    wrongFormula: T`x(t) = 1{,}5\,t^2 \Rightarrow a = 1{,}5\,\mathrm{m/s^2}`,
+    why: {
+      detailed: T`In $x(t) = x_0 + v_0\,t + \frac{1}{2}\,a\,t^2$ steht vor $t^2$ nur die **halbe** Beschleunigung. Sicher geht es mit zweimal Ableiten: Aus $c\,t^2$ wird erst $2\,c\,t$, dann $2\,c$.`,
+      short: T`Vor $t^2$ steht $\frac{a}{2}$; zweimal ableiten.`,
+    },
+  },
+  {
+    id: 'phys-fkt-v-durch-t',
+    course: BEWEGUNG,
+    name: T`Beschleunigung als $\frac{v}{t}$ gerechnet`,
+    wrongFormula: T`a = \frac{v(t_1)}{t_1}`,
+    why: {
+      detailed: T`$\frac{v}{t}$ ist die mittlere Beschleunigung seit dem Start, und auch das nur, wenn der Körper aus dem Stand losfuhr. Die Beschleunigung zu einer Zeit ist die Ableitung der Geschwindigkeit: $a(t) = \dot v(t)$.`,
+      short: T`$a(t) = \dot v(t)$, nicht $\frac{v}{t}$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-bedingung-a',
+    course: BEWEGUNG,
+    name: T`Umkehrpunkt mit $a = 0$ gesucht`,
+    wrongFormula: T`\text{Umkehr: } a(t) = 0`,
+    why: {
+      detailed: T`Im Umkehrpunkt wechselt die Bewegung die Richtung: Die Geschwindigkeit wechselt das Vorzeichen und ist einen Augenblick lang $0$. Die Beschleunigung ist dort meist nicht $0$, sie ist es ja, die den Körper umkehren lässt. Bedingung: $v(t) = 0$.`,
+      short: T`Umkehr heißt $v = 0$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-bedingung-v',
+    course: BEWEGUNG,
+    name: T`Größte Geschwindigkeit mit $v = 0$ gesucht`,
+    wrongFormula: T`v_\text{max}\colon\ v(t) = 0`,
+    why: {
+      detailed: T`Bei $v = 0$ steht der Körper still, er ist dort am langsamsten. Am schnellsten ist er, wo $v(t)$ aufhört zu wachsen, also am Gipfel der $v$-$t$-Kurve. Dort ist ihre Steigung $0$, und die Steigung von $v(t)$ ist die Beschleunigung: $a(t) = 0$.`,
+      short: T`Größte Geschwindigkeit heißt $a = 0$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-bedingung-x',
+    course: BEWEGUNG,
+    name: T`Bedingung beim Ort gesucht ($x = 0$)`,
+    wrongFormula: T`\text{Umkehr: } x(t) = 0`,
+    why: {
+      detailed: T`$x = 0$ heißt nur: Der Körper ist am Nullpunkt der Achse, und den hat man selbst gewählt. Ob er dort umkehrt oder am schnellsten ist, sagt das nicht. Umkehr heißt $v = 0$, größte Geschwindigkeit heißt $a = 0$.`,
+      short: T`$x = 0$ ist nur der Nullpunkt der Achse.`,
+    },
+  },
+  {
+    id: 'phys-fkt-spaetere-umkehr',
+    course: BEWEGUNG,
+    name: 'Die spätere Umkehr statt der ersten genommen',
+    wrongFormula: T`t_\mathrm{U} = t_2 \text{ statt } t_1 < t_2`,
+    why: {
+      detailed: T`Hat $v(t) = 0$ zwei positive Lösungen, kehrt der Körper zweimal um: bei der kleineren Zeit zum ersten Mal, bei der größeren wieder zurück in die alte Richtung. Gefragt ist die erste, also die kleinere Zeit.`,
+      short: 'Zum ersten Mal: die kleinere Zeit.',
+    },
+  },
+  {
+    id: 'phys-fkt-weg-gleich-verschiebung',
+    course: BEWEGUNG,
+    name: 'Weg mit Umkehr wie die Verschiebung gerechnet',
+    wrongFormula: T`s = |x(t_2) - x(0)|`,
+    why: {
+      detailed: T`Kehrt der Körper unterwegs um, hebt sich ein Teil der Verschiebung auf: Was er zurückfährt, zieht sie wieder ab. Der Weg zählt aber jedes Stück voll. Teile darum am Umkehrpunkt und zähle beide Stücke mit ihrem Betrag zusammen.`,
+      short: 'Am Umkehrpunkt teilen, beide Stücke zählen.',
+    },
+  },
+  {
+    id: 'phys-fkt-weg-ohne-rueckweg',
+    course: BEWEGUNG,
+    name: 'Nur den Weg bis zur Umkehr gezählt',
+    wrongFormula: T`s = |x(t_\mathrm{U}) - x(0)|`,
+    why: {
+      detailed: T`Nach der Umkehr ist der Körper nicht stehen geblieben; er fährt bis zum Ende der Zeitspanne zurück. Auch dieses Stück gehört zum Weg: $|x(t_2) - x(t_\mathrm{U})|$ kommt dazu.`,
+      short: 'Der Rückweg zählt mit.',
+    },
+  },
+  {
+    id: 'phys-fkt-ursprungsgerade',
+    course: BEWEGUNG,
+    name: 'Gerade durch den Nullpunkt angenommen',
+    wrongFormula: T`v = \frac{x_\mathrm{B}}{t_\mathrm{B}}`,
+    why: {
+      detailed: T`Ein Wert durch seine Zeit ist nur dann die Steigung, wenn die Gerade durch den Nullpunkt geht, wenn also der Startwert $0$ ist. Hier ist er es nicht. Die Steigung kommt aus zwei Messpunkten: Unterschied der Werte durch Unterschied der Zeiten.`,
+      short: 'Steigung aus zwei Punkten: Unterschied durch Unterschied.',
+    },
+  },
+  {
+    id: 'phys-fkt-steigung-kehrwert',
+    course: BEWEGUNG,
+    name: T`Steigung falsch herum: $\frac{\Delta t}{\Delta x}$`,
+    wrongFormula: T`v = \frac{\Delta t}{\Delta x}`,
+    why: {
+      detailed: T`Die Steigung ist „hoch durch rüber“: Unterschied der Werte auf der senkrechten Achse durch Unterschied der Zeiten auf der waagerechten. Falsch herum hat das Ergebnis die umgedrehte Einheit, etwa $\mathrm{s/m}$ statt $\mathrm{m/s}$.`,
+      short: T`Steigung $= \frac{\Delta x}{\Delta t}$; Einheit prüfen.`,
+    },
+  },
+  {
+    id: 'phys-fkt-erster-messwert',
+    course: BEWEGUNG,
+    name: 'Ersten Messwert als Startwert genommen',
+    wrongFormula: T`x_0 = x_\mathrm{A} \text{ bei } t_\mathrm{A} \ne 0`,
+    why: {
+      detailed: T`Der Startwert ist der Wert bei $t = 0$, der Achsenabschnitt der Geraden. Der erste Messpunkt liegt aber später. Von ihm aus geht man auf der Geraden um seine Zeit zurück: $x_0 = x_\mathrm{A} - v\,t_\mathrm{A}$.`,
+      short: T`Startwert bei $t = 0$, nicht beim ersten Messpunkt.`,
+    },
+  },
+  {
+    id: 'phys-fkt-achsenabschnitt-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Achsenabschnitt in die falsche Richtung gerechnet',
+    wrongFormula: T`x_0 = x_\mathrm{A} + v\,t_\mathrm{A}`,
+    why: {
+      detailed: T`Von $t_\mathrm{A}$ zurück nach $t = 0$ geht es auf der Geraden rückwärts in der Zeit: Was in dieser Zeit dazukam, wird abgezogen. Aus $x_\mathrm{A} = v\,t_\mathrm{A} + x_0$ folgt $x_0 = x_\mathrm{A} - v\,t_\mathrm{A}$.`,
+      short: T`$x_0 = x_\mathrm{A} - v\,t_\mathrm{A}$.`,
+    },
+  },
+  {
+    id: 'phys-fkt-steigung-achsenabschnitt-vertauscht',
+    course: BEWEGUNG,
+    name: 'Steigung und Achsenabschnitt vertauscht',
+    wrongFormula: T`x(t) = x_0\,t + v`,
+    why: {
+      detailed: T`In der Geraden $x(t) = v\,t + x_0$ steht die Steigung vor $t$ und der Achsenabschnitt allein. Die Einheiten zeigen es: $v\,t$ ist in $\mathrm{m/s} \cdot \mathrm{s} = \mathrm{m}$, und $x_0$ ist schon in $\mathrm{m}$.`,
+      short: T`$x(t) = v\,t + x_0$: Steigung vor $t$.`,
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

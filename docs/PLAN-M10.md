@@ -422,8 +422,22 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) kommen bei Bedarf mit 2b-2.
      - **2b-2 (fertig, 20.11.2026):** Baustein „Bewegung in Abschnitten“ (Id `abschnitte`) mit zwei Rechenarten, alles auch frei. „abschnitte“: Grundlagen zwei Abschnitte in SI (anfahren und gleichförmig weiter, gleichförmig und bremsen, anfahren und sofort bremsen, zweimal verschieden stark beschleunigen; Endwert, Strecke je Abschnitt, Gesamtstrecke, Bremszeit, Bremsweg oder Endgeschwindigkeit) aus 12 Situationen (S-Bahn, Straßenbahn, U-Bahn, Auto, Radfahrerin, Sprinterin, Lagerroboter, Regionalzug, Motorrad, Inlineskaterin, Linienbus, Aufzug senkrecht); Vertiefung drei Abschnitte mit $\mathrm{km/h}$, zuerst die Skizze „Welches $v$-$t$-Diagramm passt?“ (vier kleine Diagramme als Antworten: richtig, Form des Orts, Form von $a$, beim Bremsen steigend), dann Anfahren und Bremsen über $a$ oder die Dauer, Gesamtstrecke, Gesamtzeit aus dem Abstand oder mittlere Geschwindigkeit; Klausurniveau senkrecht mit Achse $z$ nach oben: Fallschirmsprung (fünf Situationen; freier Fall, Bremsen über eine Dauer oder Strecke, gleichmäßiges Sinken; gefragt Gesamtzeit, Beschleunigung beim Bremsen mit Vorzeichen oder Absprunghöhe aus der Gesamtzeit) und Rakete (vier Situationen; Antrieb, dann nur Schwerkraft; Gipfel, Steigzeit, Aufprallgeschwindigkeit, Flugzeit), jeweils zuerst „Welches $a$-$t$-Diagramm passt?“, dazu die Höchstgeschwindigkeit aus Abstand und Fahrzeit (Ansatz, quadratische Gleichung, die zweite Lösung passt nicht in die Fahrzeit). „fahrt-grenzen“: Fahrt in gleichförmigen Abschnitten mit Tempovorgabe und Höchstwert des Fahrzeugs (13 Abschnittsarten auf Straße, Schiene und Wasser, 11 Fahrzeuge), je Abschnitt die kleinere Grenze; Grundlagen zwei, Vertiefung drei oder vier Abschnitte (einer in Metern), gefragt Gesamtzeit oder mittlere Geschwindigkeit; Klausurniveau zwei Fahrzeuge auf derselben Strecke, das schnellere startet später: Vorsprung bei der Ankunft oder höchstens spätere Abfahrt. Bild „Bewegung abspielen“ mit den Grenzen der Abschnitte (gestrichelt, Nummern, laufender Abschnitt in der Anzeige) und dem neuen $a$-$t$-Diagramm (Stufen); Fahrt mit zwei Grenzen als Streckenzug und Treppe, auf Klausurniveau mit zwei Fahrzeugen. 12 Wissensfragen, 26 Rechenfehler (dazu 12 aus 2a-1 bis 2a-3 und „Einheiten und Messwerte“), 14 Denkfehler, vier Lernkarten. Zwei Körper senkrecht (Treffen in der Luft) bleiben weg: Sie kämen nur mit Fall und Wurf
        zusammen, und das deckt 2a-3 schon ab.
-     - **2b-3:** Bewegungsfunktionen: Ortsfunktion als Polynom ableiten (mittlere und momentane Geschwindigkeit, Beschleunigung),
-       Geschwindigkeit integrieren mit Startort, Messpunkte zu einer Bewegungsgleichung.
+     - **2b-3 (fertig, 20.11.2026):** Baustein „Bewegungsfunktionen“ (Id `funktionen`) mit drei Rechenarten aus 15 Situationen (Lagerroboter,
+       Laufkatze, Modellauto, Messwagen, Radfahrerin, Spielzeuglok, Gabelstapler, Stahlkugel in der Rinne, Inlineskaterin, Kameradrohne, Elektrokarren,
+       Prüfschlitten, Standseilbahn, Mähroboter, Sprinter; Menschen fahren und laufen nie rückwärts), alles auch frei. Funktionen mit Zahlen und dem
+       Zusatz „($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$)“. „ortsfunktion“: Grundlagen $x(t)$ quadratisch: Ort und Strecke seit dem Start, Geschwindigkeit
+       (Funktion $v(t)$ wählen, einsetzen) oder Beschleunigung (noch einmal ableiten); Vertiefung $x(t)$ mit $t^3$: mittlere Geschwindigkeit zwischen zwei
+       Zeiten (Verschiebung, dann durch die Zeitspanne; Sekante im Bild), momentane Geschwindigkeit (Tangente) oder Beschleunigung zu einer Zeit
+       ($v(t)$, $a(t)$, einsetzen); Klausurniveau Umkehrpunkt (Bedingung $v = 0$ wählen, quadratische Gleichung, sinnvolle Lösung: die negative liegt vor
+       dem Start bzw. die erste von zwei Umkehrungen; Zeit, Ort oder Weg mit Umkehr) oder größte Geschwindigkeit (Bedingung $a = 0$). „integrieren“:
+       Grundlagen $v(t)$ linear mit Startort (Ort oder Strecke), Vertiefung $v(t)$ quadratisch, auch mit bekanntem Ort zu späterer Zeit (Konstante $C$
+       bestimmen), Klausurniveau $a(t)$ linear mit $v_0$ und $x_0$ (zweimal integrieren). „messpunkte“: Tabelle mit Messwerten; Grundlagen drei Punkte
+       einer gleichförmigen Bewegung (Steigung, Achsenabschnitt, Vorhersage), Vertiefung vier Punkte, auch gegen die Achse, mit Bewegungsgleichung (Ort
+       oder Zeit vorhersagen), Klausurniveau Messpunkte der Geschwindigkeit bei gleichbleibender Beschleunigung, dann Ortsfunktion und Ort. Bild
+       „Bewegung abspielen“ mit $x$-$t$-, $v$-$t$- und $a$-$t$-Diagramm, jetzt auch mit sich gleichmäßig ändernder Beschleunigung (Ruck: gekrümmte
+       $v$-$t$-Kurve, schräges $a$-$t$-Diagramm), Tangente, Sekante zwischen zwei Zeiten, Umkehrpunkt und Messpunkten als Kreise. 13 Wissensfragen,
+       33 Rechenfehler (dazu sechs aus 2a-1 bis 2b-2), 12 Denkfehler, fünf Lernkarten. Drehwinkel als Funktion der Zeit kommt mit den Drehbewegungen
+       (Schritt 7), Funktionen als Vektor bei Bedarf mit den Würfen.
 3. **Kräfte**
    - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
@@ -799,6 +813,52 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Nullpunkt muss am Start liegen; doppelte Geschwindigkeit, doppelte Zeit bzw. ein Viertel der Zeit; Geschwindigkeiten nur an der Zahl
   verglichen; Uhrzeit für $t$ eingesetzt; Ort für den zurückgelegten Weg gehalten; Masse für Strecke, Zeit und Geschwindigkeit
   gebraucht.
+
+  Seit Schritt 2b-3 (Katalogbeispiele in `phys/funktionen.test.ts`; dort werden Funktion, Zeiten, Startwerte und Messwerte aus dem
+  Aufgabentext gelesen und unabhängig nachgerechnet: Ableitung als Differenzenquotient, Integrale mit der Simpsonregel, Umkehrpunkte durch
+  Absuchen, Weg als Integral über $|v|$):
+  | Regel | Name | Katalogbeispiel |
+  | --- | --- | --- |
+  | `phys-fkt-hochzahl-nicht-vor` | Beim Ableiten die Hochzahl nicht als Faktor davorgeschrieben | $(2\,t^3)' = 2\,t^2$ |
+  | `phys-fkt-hochzahl-bleibt` | Beim Ableiten die Hochzahl nicht verringert | $(2\,t^3)' = 6\,t^3$ |
+  | `phys-fkt-konstante-bleibt` | Beim Ableiten das Glied ohne $t$ stehen gelassen | $(t^2 + 5)' = 2\,t + 5$ |
+  | `phys-fkt-integriert-statt-abgeleitet` | Integriert statt abgeleitet | $v(t) = \int x(t)\,\mathrm{d}t$ |
+  | `phys-fkt-abgeleitet-statt-integriert` | Abgeleitet statt integriert | $x(t) = \dot v(t) + x_0$ |
+  | `phys-fkt-nicht-geteilt` | Beim Integrieren nicht durch die neue Hochzahl geteilt | $\int 6\,t^2\,\mathrm{d}t = 6\,t^3$ statt $2\,t^3$ |
+  | `phys-fkt-startwert-vergessen` | Startwert vergessen (Startort bzw. Startgeschwindigkeit) | $x(t) = v\,t$ statt $v\,t + x_0$ |
+  | `phys-fkt-startwerte-vertauscht` | Startort und Startgeschwindigkeit vertauscht | $v(t) = \int a\,\mathrm{d}t + x_0$ |
+  | `phys-fkt-konstante-am-start` | Bekannten Ort als Konstante genommen | $v(t) = 2\,t + 3$, $x(2\,\mathrm{s}) = 10\,\mathrm{m}$: $C = 10$ statt $0\,\mathrm{m}$ |
+  | `phys-fkt-konstante-vorzeichen` | Konstante mit falschem Vorzeichen | dasselbe: $C = 20\,\mathrm{m}$ |
+  | `phys-fkt-quadrat-vergessen` | Beim Einsetzen die Hochzahl vergessen | $x(t) = 2\,t^2 + 4$ bei $3\,\mathrm{s}$: $10$ statt $22\,\mathrm{m}$ |
+  | `phys-fkt-quadrat-als-doppelt` | $t^2$ als $2\,t$ gerechnet | dasselbe: $16$ statt $22\,\mathrm{m}$ |
+  | `phys-fkt-startort-mitgezaehlt` | Ort statt zurückgelegter Strecke | dasselbe: $22$ statt $18\,\mathrm{m}$ |
+  | `phys-fkt-falsche-funktion` | In die Funktion einer anderen Größe eingesetzt | $v(t_1) = x(t_1)$ |
+  | `phys-fkt-mittel-statt-momentan` | Mittlere statt momentaner Geschwindigkeit | $v(t_1) = \frac{x(t_1) - x(0)}{t_1}$ |
+  | `phys-fkt-momentan-statt-mittel` | Momentane statt mittlerer Geschwindigkeit | $x = t^3$ von $1$ bis $3\,\mathrm{s}$: $27$ statt $13\,\mathrm{m/s}$ |
+  | `phys-fkt-mittel-der-endwerte` | Mittelwert der Geschwindigkeiten an den Enden | dasselbe: $15$ statt $13\,\mathrm{m/s}$ |
+  | `phys-fkt-nur-endort` | Nur den Endort statt der Verschiebung | dasselbe: $\Delta x = 27$ statt $26\,\mathrm{m}$ |
+  | `phys-fkt-differenz-falsch-herum` | Unterschied falsch herum gebildet | dasselbe: $-26$ statt $26\,\mathrm{m}$ |
+  | `phys-fkt-durch-endzeit` | Durch die Endzeit statt durch die Zeitspanne geteilt | dasselbe: $8{,}67$ statt $13\,\mathrm{m/s}$ |
+  | `phys-fkt-koeffizient-als-a` | Zahl vor $t^2$ als Beschleunigung | $x = 1{,}5\,t^2$: $1{,}5$ statt $3\,\mathrm{m/s^2}$ |
+  | `phys-fkt-v-durch-t` | Beschleunigung als $\frac{v}{t}$ | $v = 3\,t^2 + 2$ bei $2\,\mathrm{s}$: $7$ statt $12\,\mathrm{m/s^2}$ |
+  | `phys-fkt-bedingung-a` | Umkehrpunkt mit $a = 0$ gesucht | Umkehr: $a(t) = 0$ |
+  | `phys-fkt-bedingung-v` | Größte Geschwindigkeit mit $v = 0$ gesucht | $v_\text{max}$: $v(t) = 0$ |
+  | `phys-fkt-bedingung-x` | Bedingung beim Ort gesucht | Umkehr: $x(t) = 0$ |
+  | `phys-fkt-spaetere-umkehr` | Die spätere Umkehr statt der ersten | $v = 3\,(t - 1)(t - 4)$: $4$ statt $1\,\mathrm{s}$ |
+  | `phys-fkt-weg-gleich-verschiebung` | Weg mit Umkehr wie die Verschiebung | $0 \to 4\,\mathrm{m} \to 1\,\mathrm{m}$: $1$ statt $7\,\mathrm{m}$ |
+  | `phys-fkt-weg-ohne-rueckweg` | Nur den Weg bis zur Umkehr gezählt | dasselbe: $4$ statt $7\,\mathrm{m}$ |
+  | `phys-fkt-ursprungsgerade` | Gerade durch den Nullpunkt angenommen | $(2\,\mathrm{s} \mid 9\,\mathrm{m})$, $(6\,\mathrm{s} \mid 21\,\mathrm{m})$: $3{,}5$ statt $3\,\mathrm{m/s}$ |
+  | `phys-fkt-steigung-kehrwert` | Steigung falsch herum | dasselbe: $0{,}333$ statt $3\,\mathrm{m/s}$ |
+  | `phys-fkt-erster-messwert` | Ersten Messwert als Startwert | dasselbe: $x_0 = 9$ statt $3\,\mathrm{m}$ |
+  | `phys-fkt-achsenabschnitt-vorzeichen` | Achsenabschnitt in die falsche Richtung | dasselbe: $x_0 = 15$ statt $3\,\mathrm{m}$ |
+  | `phys-fkt-steigung-achsenabschnitt-vertauscht` | Steigung und Achsenabschnitt vertauscht | $x(t) = 5\,t + 2$ statt $2\,t + 5$ |
+
+  Dazu aus 2a-1 bis 2b-2 `phys-bew-vorzeichen` (fallende Messgerade mit $+v$), `-mal-statt-geteilt`, `-halb-vergessen` (Ortsfunktion aus
+  Messpunkten der Geschwindigkeit), `phys-quad-nenner`, `-minus-b`, `-negative-zeit` (Umkehrpunkt). Denkfehler der Wissensfragen seit 2b-3:
+  mittlere und momentane Geschwindigkeit verwechselt; erste Ableitung als Beschleunigung; Ableiten und Integrieren verwechselt; Zahl vor
+  $t^2$ als Beschleunigung; Konstante beim Integrieren weggelassen; Startort und Startgeschwindigkeit verwechselt; Gerade durch Messpunkte
+  immer durch den Nullpunkt; Achsenabschnitt als Geschwindigkeit; großer Ort heißt große Geschwindigkeit; Beschleunigung immer $\frac{v}{t}$;
+  Umkehr am Nullpunkt; Weg bei Umkehr wie die Verschiebung.
 - **Diagramme:** Sekante statt Tangente; Ortswert als Geschwindigkeit gelesen; Fläche und Steigung verwechselt; Startwert
   beim Integrieren vergessen; Fläche aus Rechtecken statt Trapezen.
 - **Würfe:** Weite mit der Höhe statt mit der Zeit gerechnet; sin und cos vertauscht; mit $\cos\varphi$ malgenommen statt
