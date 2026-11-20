@@ -12,6 +12,7 @@ import type { MirrorInput } from '../analysis/mirror.ts'
 import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
+import type { SketchInput } from '../curve/sketch.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -118,6 +119,9 @@ export type GuidedStep = {
   readonly gauss?: GaussFigure
   // Bild eines Tragwerks unter der Frage (M11 Schritt 1b-2c: ein Lastfall beim Überlagern)
   readonly statics?: StaticsFigure
+  // Bild „Graph entsteht mit“ (M13 Schritt 6a-3, Funktion untersuchen): erscheint erst nach der Antwort, mit dem Merkmal, das der
+  // Schritt geklärt hat (engine/curve/sketch.ts)
+  readonly sketch?: SketchInput
   // Antworten als Bilder: am Handy in einer Spalte statt in zwei (M11 Schritt 2a, ganze Freikörperbilder)
   readonly pictureColumns?: 1 | 2
   // Erst schätzen (M11): nicht bewertet, jede Antwort zählt (alle choices sind correct); die Oberfläche merkt sich die
@@ -219,6 +223,9 @@ export type GuidedTaskBase = {
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure
+  // Bild „Graph entsteht mit“ zum Ergebnis (M13 Schritt 6a-3, Funktion untersuchen): alle Merkmale und die ganze Kurve, mit
+  // „Typischen Fehler zeigen“ (engine/curve/sketch.ts)
+  readonly resultSketch?: SketchInput
   // Bild eines Tragwerks (M11): unter der Aufgabe bzw. zum Ergebnis (Freikörperbild mit den Lagerkräften)
   readonly statics?: StaticsFigure
   readonly resultStatics?: StaticsFigure

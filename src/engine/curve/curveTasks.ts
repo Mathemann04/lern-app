@@ -6,6 +6,7 @@ import { type Rational, rat, ratDiv, ratEq, ratNeg } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
+import { sketchMistake, sketchStages } from './sketch.ts'
 import { type SignPoint, type SignScheme, factorTableLatex, leadTerm, pointLabel, pointsLatex, pointsText, rightSign, sameScheme, schemeLatex, schemeOf, signLatex, signPoints } from './signScheme.ts'
 import {
   type Analysis,
@@ -858,8 +859,15 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
   if (!spec) return null
   const an = analyze(spec.fn)
   if (!acceptable(spec, an, questions)) return null
-  const steps = stepsOf(rng, spec, an, questions, level)
-  if (steps.length === 0 || steps.some((s) => s.choices.length < 3)) return null
+  const plain = stepsOf(rng, spec, an, questions, level)
+  if (plain.length === 0 || plain.some((s) => s.choices.length < 3)) return null
+  // Bild „Graph entsteht mit“ (Schritt 6a-3): nach jeder Antwort das neue Merkmal, beim Ergebnis die ganze Kurve
+  const stages = sketchStages(spec.fn, an, plain, questions)
+  const steps = plain.map((s, i) => {
+    const stage = stages.steps[i]
+    return stage ? { ...s, sketch: { fn: spec.fn, stage } } : s
+  })
+  const mistake = sketchMistake(spec.fn, an, questions)
   const fLatex = fracLatex(spec.numW, spec.denW)
   const key = questions.join('+')
   const pattern = [
@@ -873,6 +881,7 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fLatex}`,
     resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level).join(' \\\\ ')}\\end{gathered}`,
+    resultSketch: { fn: spec.fn, stage: stages.result, ...(mistake ? { mistake } : {}) },
     ruleHint: {
       short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken, Nullstellen und Vorzeichen.',
       detailed: 'Zerlege Zähler und Nenner in Faktoren. Der Definitionsbereich kommt aus dem ungekürzten Nenner. Kürze dann: Verschwindet ein Faktor aus dem Nenner, ist die Lücke hebbar, sonst ist es ein Pol. Nullstellen kommen aus dem gekürzten Zähler, aber nur aus $D_f$; die Ordnung ist die Hochzahl des Faktors. Fürs Vorzeichenschema alle Stellen der Größe nach eintragen, rechts mit dem Vorzeichen des Leitterms beginnen und nur an Stellen ungerader Ordnung wechseln.',

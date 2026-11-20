@@ -38,6 +38,7 @@ import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
+import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { ExponentLadder } from '../draw/ExponentLadder.tsx'
 import { FactorCount } from '../draw/FactorCount.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
@@ -509,6 +510,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
             )}
             {dragLines && !revealed && <RichText text={dragLines} className="text-zinc-800" />}
             {(mode !== 'off' || revealed) && <RichText text={step.explanation[mode === 'off' ? 'short' : mode]} className="text-zinc-800" />}
+            {/* Funktion untersuchen (M13 Schritt 6a-3): das Merkmal, das dieser Schritt geklärt hat, kommt ins Bild */}
+            {step.sketch && <CurveSketch key={step.id} input={step.sketch} />}
             <button
               type="button"
               onClick={onNext}
@@ -1131,6 +1134,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultSets && <SetLines figure={task.resultSets} />}
           {task.resultTangent && <TangentGraph input={task.resultTangent} />}
           {task.resultMirror && <MirrorGraph input={task.resultMirror} />}
+          {task.resultSketch && <CurveSketch input={task.resultSketch} />}
           {task.resultFactors && <FactorCount figure={task.resultFactors} />}
           {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
           {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
