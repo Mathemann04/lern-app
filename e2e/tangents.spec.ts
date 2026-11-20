@@ -2,7 +2,7 @@ import { type Page, expect, test } from '@playwright/test'
 
 // Tangenten (M13 Schritt 7a) in der Tätigkeit „Funktion untersuchen“: neue Bausteine zum Ankreuzen, Aufgaben aller Stufen geführt
 // lösen, beim Ergebnis der Graph mit den Tangenten (und dem typischen Fehler), Lernkarte, Klausur-Überblick führt hierher; seit 7b die
-// weiteren Arten (durch einen Punkt, parallel, Funktionenschar, Punktprobe)
+// weiteren Arten (durch einen Punkt, parallel, Funktionenschar, Punktprobe); seit 7d das Bild „Berührstelle ziehen“
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -113,14 +113,58 @@ test('Tangenten 7b: durch einen Punkt, parallel, Funktionenschar und Punktprobe 
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(text).first()).toBeVisible()
     await solveWholeTask(page, number)
-    const graph = page.getByTestId('function-graph')
+    // durch einen Punkt: seit 7d „Berührstelle ziehen“ statt des festen Bilds
+    const graph = page.getByTestId(number === 'tangenten.3-5' ? 'touch-graph' : 'function-graph')
     await expect(graph).toBeVisible()
     await expect(graph.locator('[data-label]').filter({ hasText: label }).first()).toBeAttached()
     await expectCleanPage(page, `${number} gelöst`)
   }
   await page.goto('./#/karten/untersuchen/unt-tan-durch')
   await expect(page.getByRole('heading', { name: 'Tangente durch einen Punkt außerhalb', level: 1 })).toBeVisible()
-  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  await expect(page.getByTestId('touch-graph').first()).toBeVisible()
   await expectCleanPage(page, 'Karte Tangente durch einen Punkt')
+  expect(errors).toEqual([])
+})
+
+test('Tangenten 7d: Berührstelle ziehen, bis die Tangente P trifft; Regler, Abfahren und typischer Fehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  // gebrochen-rational mit Pol zwischen den beiden Berührstellen
+  await page.goto('./#/ueben/untersuchen/tangenten.3-54')
+  await solveWholeTask(page, 'tangenten.3-54')
+  const fig = page.getByTestId('touch-graph')
+  await expect(fig).toBeVisible()
+  await expect(fig.getByTestId('touch-count')).toContainText('0 von 2')
+  await expect(fig.locator('[data-line="miss"]')).toBeAttached()
+  const hits = (await fig.getAttribute('data-hits'))!.split(',')
+  expect(hits).toHaveLength(2)
+  // mit dem Regler zur ersten Berührstelle: Die Tangente trifft P und bleibt stehen
+  await fig.getByTestId('touch-slider').fill(hits[0])
+  await expect(fig.getByTestId('touch-readout')).toContainText('Getroffen')
+  await expect(fig.getByTestId('touch-tangent')).toHaveAttribute('data-hit', 'true')
+  await expect(fig.locator('[data-line="miss"]')).toHaveCount(0)
+  await expect(fig.getByTestId('touch-count')).toContainText('1 von 2')
+  // im Bild ziehen: rastet an der zweiten Berührstelle ein
+  const surface = fig.getByTestId('touch-surface')
+  await surface.scrollIntoViewIfNeeded()
+  const box = (await surface.boundingBox())!
+  const at = Number((await fig.getAttribute('data-hit-at'))!.split(',')[1])
+  await page.mouse.move(box.x + (at > 0.85 ? at - 0.08 : at + 0.08) * box.width, box.y + box.height / 2)
+  await page.mouse.down()
+  await expect(fig).not.toHaveAttribute('data-index', hits[1])
+  await page.mouse.move(box.x + (at + 0.01) * box.width, box.y + box.height / 2, { steps: 6 })
+  await page.mouse.up()
+  await expect(fig).toHaveAttribute('data-index', hits[1])
+  await expect(fig.getByTestId('touch-count')).toContainText('beide Tangenten')
+  await expect(fig.locator('[data-line="found"]')).toHaveCount(2)
+  await fig.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(fig.locator('[data-line="mistake"]')).toBeAttached()
+  await expectCleanPage(page, 'Berührstelle ziehen')
+  // Abfahren bei „Bewegung reduzieren“: gleich alle gefunden
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/karten/untersuchen/unt-tan-durch')
+  const card = page.getByTestId('touch-graph').first()
+  await expect(card).toHaveAttribute('data-found', '0')
+  await card.getByRole('button', { name: 'Abfahren' }).click()
+  await expect(card).toHaveAttribute('data-found', (await card.getAttribute('data-hits'))!.split(',').length.toString())
   expect(errors).toEqual([])
 })

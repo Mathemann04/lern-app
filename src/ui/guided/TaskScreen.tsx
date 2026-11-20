@@ -41,6 +41,7 @@ import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
+import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { MirrorGraph } from '../draw/MirrorGraph.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
@@ -1158,7 +1159,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultNote && <RichText text={task.resultNote} className="text-zinc-600" />}
           {task.resultFigure && <FigureById id={task.resultFigure} />}
           {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
-          {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+          {task.resultTouch ? <TouchGraph input={task.resultTouch} /> : task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
           {task.resultSets && <SetLines figure={task.resultSets} />}
           {task.resultTangent && <TangentGraph input={task.resultTangent} />}
           {task.resultMirror && <MirrorGraph input={task.resultMirror} />}

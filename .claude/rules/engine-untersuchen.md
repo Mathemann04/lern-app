@@ -4,13 +4,14 @@ paths:
   - "src/engine/explain/curveCards.ts"
   - "e2e/curve.spec.ts"
   - "e2e/tangents.spec.ts"
+  - "src/ui/draw/TouchGraph.tsx"
 ---
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“
-fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
+fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“ fertig), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -113,3 +114,9 @@ fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle zie
   (`ParamFn` mit u, du, v, dv, Schreibweisen mit a, `at(a)` → `TFn`), Schritte `ableitung-a`, `punkt-a`, `parameter`, dann `gleichung`. `liegt`: Schritte
   wie „stelle“ plus `liegt`. In `tangentFns.ts` dazu `polyTFn`, `polyExpTFn`, `quot1Of`, `expPlusC`, `evDiv`, `lineLatex(m, b, v)`. 14 Fehler (Karten
   `unt-tan-durch`, `unt-tan-parallel`, `unt-tan-parameter`, zwei auf `unt-tangente`). Tests `curve/tangentKinds.test.ts`.
+- Berührstelle ziehen (7d): `curve/touchDrag.ts`. `touchInput(graph, f, d, p, tangents)` aus dem Bild zum Ergebnis von `buildThrough` (Ausschnitt,
+  Kurve, Pole = gestrichelte Linien, Fehler; je Tangente `TouchTangent` mit u, y, m, b, Namen und Gleichung, `line` = Strecke mit gleichem Namen) →
+  `KindBuilt.resultTouch` → `TangentTask`/`GuidedTaskBase.resultTouch` und `ExamTask.resultTouch`; die Oberfläche zeigt es statt `resultGraph`.
+  `touchFigure` (erst beim Zeigen): Spur `TouchState` (u, y, m, `miss` = t_u(x_P) − y_P, `hit`), `TOUCH_STEPS` 240, nur B im Bild, Berührstellen exakt
+  eingefügt, `start`; `nearestIndex`, `snapIndex` (`TOUCH_SNAP` 4, nur beim Ziehen), `touchMoment`/`touchDuration` (`TOUCH_TRAVEL_MS`, `TOUCH_PAUSE_MS`).
+  Tests `curve/touchDrag.test.ts`.

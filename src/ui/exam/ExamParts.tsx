@@ -20,6 +20,7 @@ import { type SketchChoice, sketchLabel } from '../../engine/curve/sketchChoice.
 import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
+import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { NumberAnswer } from '../numeric/NumberAnswer.tsx'
@@ -42,7 +43,8 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
         </FitWidth>
       )}
       <RichText text={task.note} className="text-sm text-zinc-600" />
-      {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
+      {/* Tangente durch einen Punkt (M13 Schritt 7d): nach der Abgabe „Berührstelle ziehen“ statt des festen Bilds */}
+      {solved && task.resultTouch ? <TouchGraph input={task.resultTouch} /> : graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
       {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
       {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
     </section>

@@ -295,3 +295,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
 - Seit M10 Schritt 3a-3 zeigt der freie Modus (`FreeTaskScreen.tsx`) auch `resultForces` (Kräftebild, `ui/phys/ForceFigure.tsx`) nach „Richtig!“ und
   am Ende des Lösungswegs; `ForceFigure` kennt Maßlinien (`span`, `data-span`) und frei stehende Namen (`label`), Einzelheiten in `physik-kraefte.md`.
+- Seit M13 Schritt 7d das Bild „Berührstelle ziehen“ `ui/draw/TouchGraph.tsx` (SVG 320 × 240, `task.resultTouch` statt `resultGraph`, auch Lernkarte und
+  `TaskGiven`): `data-testid="touch-graph"` mit `data-index`, `data-hits`, `data-hit-at`, `data-found`, `data-state`; Fläche `touch-surface` (Ziehen, `touch-action:
+  pan-y`), Regler `touch-slider`, `touch-count`, `touch-readout`, Linien `data-line` miss/found/mistake. Notizen in `engine-untersuchen.md`.

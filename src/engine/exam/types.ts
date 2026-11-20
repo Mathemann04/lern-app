@@ -1,6 +1,7 @@
 import type { GraphFigure } from '../analysis/graph.ts'
 import type { SketchInput } from '../curve/sketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
+import type { TouchInput } from '../curve/touchDrag.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
@@ -107,6 +108,8 @@ export type ExamTask = {
   readonly resultGraph?: GraphFigure
   // Bild „Graph entsteht mit“ nach der Abgabe (M13 Schritt 6b-2, gebrochen-rationale Funktion): die ganze Kurve mit allen Merkmalen
   readonly resultSketch?: SketchInput
+  // Bild „Berührstelle ziehen“ nach der Abgabe (M13 Schritt 7d, Tangente durch einen Punkt außerhalb), statt resultGraph
+  readonly resultTouch?: TouchInput
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string

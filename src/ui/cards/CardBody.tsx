@@ -33,6 +33,7 @@ import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
+import { TouchGraph } from '../draw/TouchGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { SetLines } from '../draw/SetLines.tsx'
@@ -382,7 +383,7 @@ function TaskLines({ task }: { task: GuidedTaskBase }) {
           <Formula tex={task.resultLatex} />
         </FitWidth>
       )}
-      {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
+      {task.resultTouch ? <TouchGraph input={task.resultTouch} /> : task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
     </>
   )
 }

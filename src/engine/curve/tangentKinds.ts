@@ -49,6 +49,7 @@ import {
   termExpr,
 } from './tangentFns.ts'
 import { type TangentLine, type TangentPoint, tangentGraph } from './tangentGraph.ts'
+import { type TouchInput, touchInput } from './touchDrag.ts'
 import { type Wrong, choiceStep, derivStep, equationStep, evOk, linX, math, paren, pointLatex, pointStep, powerTimes, sameTerm } from './tangentSteps.ts'
 
 // Weitere Arten der Frage „Tangenten“ (M13 Schritt 7b, docs/PLAN-M13.md „Tangenten: weitere Arten: so gebaut“), ab Stufe 3:
@@ -73,6 +74,8 @@ export type KindBuilt = {
   readonly functionLatex: string
   readonly resultLatex: string
   readonly resultGraph: GraphFigure
+  // „durch“ (seit 7d): Bild „Berührstelle ziehen“, zeigt die Oberfläche statt resultGraph
+  readonly resultTouch?: TouchInput
   readonly ruleHint: Explanation
   readonly fn: TFn
   readonly g?: TFn
@@ -372,12 +375,15 @@ function buildThrough(rng: Rng, level: Level, family: TangentFamily): KindBuilt 
   const pLine = mp && !evIsZero(mp) ? { m: mp, b: evSub(py, evScale(mp, rat(px))) } : null
   const mistake = mp && pLine && !lines.some((l) => sameLine(l, pLine)) ? { line: { m: evNumber(mp), b: evNumber(py) - evNumber(mp) * px }, caption: `Rot: die Gerade durch $P$ mit der Steigung $f'(${px})$. Sie berührt den Graphen nicht: $P$ ist kein Punkt des Graphen, die Steigung gehört zur Berührstelle.` } : undefined
   const caption = n === 1 ? 'Durch $P$ geht genau eine Tangente; sie berührt den Graphen in $B$.' : `Durch $P$ gehen ${n === 2 ? 'zwei' : 'drei'} Tangenten; jede berührt den Graphen in ihrem eigenen Punkt.`
+  const resultGraph = tangentGraph(fn, graphLines, points, caption, mistake ? { mistake } : {})
+  const touches = us.map((u, i) => ({ u, y: evNumber(ys[i]), m: evNumber(ms[i]), b: evNumber(lines[i].b), name: tName(i, n), pointName: bName(i, n), latex: `${tName(i, n)}(x) = ${lineLatex(lines[i].m, lines[i].b)}` }))
   return {
     instruction: `Bestimme alle Tangenten an den Graphen von $f$, die durch den Punkt $P\\left(${px} \\mid ${pyL}\\right)$ gehen. $P$ liegt nicht auf dem Graphen.`,
     steps,
     functionLatex: `f(x) = ${fn.f.latex}`,
     resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex}`, ...us.map((u, i) => `${pt(bName(i, n), u, ys[i])}\\colon\\ ${tName(i, n)}(x) = ${lineLatex(lines[i].m, lines[i].b)}`)].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: tangentGraph(fn, graphLines, points, caption, mistake ? { mistake } : {}),
+    resultGraph,
+    resultTouch: touchInput(resultGraph, fn.f, fn.d, { x: px, y: evNumber(py), latex: pt('P', px, py) }, touches),
     ruleHint: {
       short: 'Tangente an der unbekannten Stelle $u$: $t(x) = f\'(u)\\,(x - u) + f(u)$; $P$ einsetzen und nach $u$ auflösen.',
       detailed: 'Weil $P$ nicht auf dem Graphen liegt, ist die Berührstelle unbekannt. Nenne sie $u$: Die Tangente dort ist $t(x) = f\'(u)\\,(x - u) + f(u)$. $P$ liegt auf ihr, wenn $t(x_P) = y_P$ ist. Diese Gleichung in $u$ lösen; jede Lösung gibt eine Tangente.',
