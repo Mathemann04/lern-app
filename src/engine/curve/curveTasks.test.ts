@@ -19,6 +19,9 @@ import { VISIBLE_SHARE, type SketchChoice, choiceFigure, sketchLabel, variantVal
 // Engine, sondern liest die angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
 
 const PER_SET = 200
+// Die Gegenprobe mit Skizze in Stufe 4 und 5 braucht allein schon etwa 40 s; bei GitHub laufen alle Testdateien gleichzeitig, dann
+// reichten die üblichen 60 s nicht (Lauf zu PR #239). Kein Abschalten, nur mehr Zeit für diesen einen Test.
+const SLOW_TIMEOUT = 180_000
 const SETS: readonly (readonly CurveQuestion[])[] = [
   ['luecken'],
   ['nullstellen'],
@@ -502,7 +505,7 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
         }
       }
     }
-  })
+  }, SLOW_TIMEOUT)
 
   it.each(setsAt(level).filter((qs) => qs.includes('asymptoten')).map((qs) => [qs.join('+'), qs] as const))('%s: der Rest kommt immer mit dem Rechenweg der Polynomdivision', (_name, qs) => {
     for (const t of tasksOf(level, qs)) {
