@@ -8,7 +8,7 @@ paths:
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“), Einzelheiten unter „… : so gebaut“.
+6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -74,3 +74,14 @@ Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-
   `NO_Y_INTERCEPT`. Fehler `unt-yint-lead`, `-sign`, `-numerator`, `-gap` (Karte `unt-achsenabschnitt`), dazu `unt-dom-numerator`, `unt-den-as-zero`. Bild:
   `SketchStage.yAxis`/`freshY` (nur mit $0 \in D_f$ und $f(0) \ne 0$), Oberfläche `data-mark="y-intercept"`. Klausuraufgabe 1: `buildCurve(…, asyKind,
   exam)` mit `ExamCurve` (`examConfig`), Notizen in `klausur.md`.
+- Skizze (6b-3): Baustein `skizze` (Code 90), hinten in `CURVE_QUESTIONS`; `curvePlan` mit `WITH_SKETCH`; braucht `asyKind` (wie Asymptoten) und
+  `asymptoteAcceptable`, mindestens einen Pol, höchstens vier Stellen; Schritt `skizze` zuletzt (`sketchStep`, immer vier Antworten, sonst lehnt
+  `buildCurve` die Funktion ab), Erklärung `sketchExplanation`, Form mit `S<Fehler>`; Ergebnis mit Asymptote (`asy`), Annäherung in zwei Zeilen
+  (`approachLines`). `curve/sketchChoice.ts`: `SketchVariant` (right, mirror, flip mit zwei `FlipPoint`, hole-pole, side, line), `variantValue`
+  (Faktor `blend` s(t) bzw. 1/s(t) in der Umgebung `eps` einer Stelle, außen ±1; `smooth` für die Übergänge an den Enden), `choiceFigure` (Ausschnitt
+  aus `sketchView(fn, true)`, Kurve über `traceCurve`, Kringel, Bereich `wrong`), `sketchFeatures`/`describeSketch` (Text der Antwort),
+  `sketchCandidates` (sichtbar: `VISIBLE_SHARE` 15 % der Höhe; außen dieselbe Seite der x-Achse, geprüft bis zum Zehntausendfachen der
+  Bildbreite), `pickSketchWrongs` (verschiedene Fehler, mirror zuletzt, untereinander verschieden: `sketchesApart`), `sketchLabel` (Vorlesetext). Fehler `unt-sketch-sign`, `-zero-order`, `-pole-order`, `-field` (Karte `unt-skizze`), dazu bekannte (`unt-removable-as-pole`,
+  `unt-asy-side`, `unt-asy-degree`, `-inverted`, `-lead-only`). `Choice.curveSketch`/`ExamOption.curveSketch` → `ui/draw/CurveChoice.tsx`.
+  „Herauszoomen“: `sketch.ts` `sketchView`/`traceCurve` (aus `sketchFigure` herausgelöst), `ZOOM_FACTORS` 1, 4, 16, `zoomViews`, `edgeGap`,
+  `zoomCaption` (vergleicht nur, wenn der Abstand außen kleiner ist). Klausur: Teil e) `e-skizze` (Notizen in `klausur.md`).

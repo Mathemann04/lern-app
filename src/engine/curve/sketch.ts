@@ -65,7 +65,7 @@ export type SketchInput = {
   readonly asy?: true
 }
 
-export type SketchQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten'
+export type SketchQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten' | 'skizze'
 
 const asymptoteData = (a: Asymptote): SketchAsymptote => ({ coefs: a.h.map(ratToNumber), latex: asymptoteLatex(a.h) })
 
@@ -95,7 +95,8 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
   let asymptote: SketchAsymptote | undefined
   let approach: SketchStage['approach']
   let yAxis: SketchStage['yAxis']
-  const asy = questions.includes('asymptoten') ? asymptoteOf(fn, an) : null
+  // die Asymptote gehört auch zur Skizze (Schritt 6b-3); vor dem Ergebnis kommt sie nur mit ihrer Frage ins Bild
+  const asy = questions.includes('asymptoten') || questions.includes('skizze') ? asymptoteOf(fn, an) : null
   // Schnittpunkt mit der y-Achse als Punkt (nur mit 0 in D_f und f(0) ≠ 0)
   const y0 = yPointOf(fn)
   const out: (SketchStage | null)[] = []
@@ -317,6 +318,13 @@ const BRANCH_CAP = 3
 // Ausschnitt: alle Stellen und die y-Achse mit Rand; die Höhe symmetrisch um die x-Achse (Felder darüber und darunter gleich
 // groß), nach den Werten der Kurve abseits der Pole, so dass jeder Ast zu sehen ist und jeder Kringel deutlich im Bild liegt
 export function sketchFigure(fn: RationalFn, withAsymptote = false): SketchFigure {
+  const { view, poles } = sketchView(fn, withAsymptote)
+  const red = analyze(fn).reduced
+  return { view, poles, ...traceCurve((x) => fnValue(red, x), poles, view) }
+}
+
+// Ausschnitt des Bilds (seit Schritt 6b-3 auch für die Skizzen zum Auswählen und als Anfang von „Herauszoomen“)
+export function sketchView(fn: RationalFn, withAsymptote = false): { readonly view: GraphView; readonly poles: readonly number[] } {
   const an = analyze(fn)
   const red = an.reduced
   const poles = an.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)
@@ -351,11 +359,25 @@ export function sketchFigure(fn: RationalFn, withAsymptote = false): SketchFigur
   const asyEdges = asy ? [polyValue(asy.h, x0), polyValue(asy.h, x1), at(x0), at(x1)].map((v) => Math.abs(v) * 1.25) : []
   const base = Math.max(typical * HEIGHT_ROOM, ...holes.map((v) => v * 1.35), ...asyEdges, 1e-3)
   const Y = Math.max(base, need.wide * 1.1, Math.min(need.narrow * 1.1, base * BRANCH_CAP))
-  // Stützstellen: gleichmäßig und zu den Polen hin immer dichter, damit die Kurve über den Rand hinausläuft
-  const xs = new Set<number>(uniform)
+  return { view: { x0, x1, y0: -Y, y1: Y }, poles }
+}
+
+// Kurve im Ausschnitt: Stützstellen gleichmäßig und zu den Polen (und zu den Stellen in dense) hin immer dichter, damit die Kurve
+// über den Rand hinausläuft; Stücke neu an jedem Pol, Werte weit außerhalb fallen weg. Dazu die Äste ganz außerhalb des Bildes
+export function traceCurve(at: (x: number) => number, poles: readonly number[], view: GraphView, dense: readonly number[] = []): Pick<SketchFigure, 'curve' | 'hidden'> {
+  const { x0, x1 } = view
+  const w = x1 - x0
+  const Y = view.y1
+  const xs = new Set<number>(Array.from({ length: N_UNIFORM + 1 }, (_, i) => x0 + (w * i) / N_UNIFORM).filter((x) => !poles.includes(x)))
   for (const p of poles)
     for (let k = 0; k <= 150; k++) {
       const d = w * 0.25 * Math.pow(10, -k / 30)
+      if (p - d > x0) xs.add(p - d)
+      if (p + d < x1) xs.add(p + d)
+    }
+  for (const p of dense)
+    for (let k = 0; k <= 40; k++) {
+      const d = w * 0.06 * Math.pow(10, -k / 20)
       if (p - d > x0) xs.add(p - d)
       if (p + d < x1) xs.add(p + d)
     }
@@ -378,10 +400,57 @@ export function sketchFigure(fn: RationalFn, withAsymptote = false): SketchFigur
   })
   if (current.length > 1) curve.push(current)
   // Äste ganz außerhalb des Bildes: Pfeil nach oben bzw. unten
+  const cuts = [x0, ...poles.filter((p) => p > x0 && p < x1).sort((a, b) => a - b), x1]
   const hidden: { from: number; to: number; side: 1 | -1 }[] = []
   for (let k = 0; k + 1 < cuts.length; k++) {
-    const inside = sortedXs.map((x, i) => [x, values[i]] as const).filter(([x]) => x > cuts[k] && x < cuts[k + 1])
+    const inside = sortedXs.map((x, i) => [x, values[i]] as const).filter(([x, y]) => x > cuts[k] && x < cuts[k + 1] && Number.isFinite(y))
     if (inside.length > 0 && inside.every(([, y]) => Math.abs(y) > Y)) hidden.push({ from: cuts[k], to: cuts[k + 1], side: inside[0][1] > 0 ? 1 : -1 })
   }
-  return { view: { x0, x1, y0: -Y, y1: Y }, curve, poles, hidden }
+  return { curve, hidden }
+}
+
+// ---------------------------------------------------------------- Herauszoomen (Schritt 6b-3)
+
+// Ausschnitte beim Herauszoomen: der Ausschnitt des Bilds, dann viermal und sechzehnmal so breit um dieselbe Mitte. Die Höhe bleibt,
+// bis die Asymptote am Rand höher liegt (schräg: dann wächst sie mit, damit die Gerade im Bild bleibt)
+export const ZOOM_FACTORS: readonly number[] = [1, 4, 16]
+export function zoomViews(fn: RationalFn): GraphView[] {
+  const asy = asymptoteOf(fn)
+  const { view } = sketchView(fn, true)
+  const cx = (view.x0 + view.x1) / 2
+  const w = view.x1 - view.x0
+  return ZOOM_FACTORS.map((k) => {
+    if (k === 1) return view
+    const [x0, x1] = [cx - (w * k) / 2, cx + (w * k) / 2]
+    const Y = Math.max(view.y1, ...(asy ? [polyValue(asy.h, x0), polyValue(asy.h, x1)].map((v) => Math.abs(v) * 1.25) : []))
+    return { x0, x1, y0: -Y, y1: Y }
+  })
+}
+
+// Abstand der Kurve zur Asymptote am rechten Rand eines Ausschnitts (f − h, positiv: darüber)
+export function edgeGap(fn: RationalFn, view: GraphView): number {
+  const an = analyze(fn)
+  const asy = asymptoteOf(fn, an)
+  return fnValue(an.reduced, view.x1) - (asy ? polyValue(asy.h, view.x1) : 0)
+}
+
+// Zahl mit Dezimalkomma auf zwei geltende Ziffern; sehr kleine als „weniger als 0,001“
+function gapLatex(d: number): string {
+  const a = Math.abs(d)
+  if (a < 0.001) return 'weniger als $0{,}001$'
+  const digits = Math.max(0, 1 - Math.floor(Math.log10(a)))
+  return `$${a.toFixed(digits).replace('.', '{,}')}$`
+}
+
+// Satz nach dem Herauszoomen: Abstand am rechten Rand; der Vergleich mit dem ersten Ausschnitt nur, wenn er dort größer war (nahe bei
+// einer Nullstelle kann sich die Kurve erst noch entfernen, bevor sie sich anschmiegt)
+export function zoomCaption(fn: RationalFn): string {
+  const views = zoomViews(fn)
+  const [first, last] = [views[0], views.at(-1)!]
+  const [d0, d1] = [edgeGap(fn, first), edgeGap(fn, last)]
+  const asy = asymptoteOf(fn)
+  const line = !asy || asy.kind === 'null' ? 'der $x$-Achse' : 'der Asymptote'
+  const where = (d: number) => (d > 0 ? 'über' : 'unter')
+  const before = Math.abs(d1) < Math.abs(d0) ? `, im ersten Ausschnitt ($x \\approx ${Math.round(first.x1)}$) waren es noch ${gapLatex(d0)}` : ''
+  return `Herausgezoomt: Am rechten Rand ($x \\approx ${Math.round(last.x1)}$) liegt die Kurve nur noch ${gapLatex(d1)} ${where(d1)} ${line}${before}. Für $x \\to \\pm\\infty$ geht der Abstand gegen $0$: Die Kurve schmiegt sich an.`
 }

@@ -1,7 +1,7 @@
 import type { Card } from './cards.ts'
 
 // Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten, Polynomdivision und
-// Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
+// Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2, Skizze seit 6b-3) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card).
 
@@ -178,5 +178,23 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Nach den Nullstellen, vor den Asymptoten; für die Skizze ein Punkt mehr.',
     examples: [{ unt: { questions: ['nullstellen'], level: 2, seed: 1 } }, { unt: { questions: ['nullstellen'], level: 3, seed: 1 } }],
     errors: ['unt-yint-lead', 'unt-yint-sign', 'unt-yint-numerator', 'unt-yint-gap'],
+  },
+  {
+    id: 'unt-skizze',
+    topic: 'untersuchen',
+    title: 'Skizze aus den Merkmalen',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`\text{N1, N3: durch die Achse}`,
+      r`\text{N2: berührt die Achse}`,
+      r`\text{P1, P3: Äste entgegengesetzt}`,
+      r`\text{P2: beide Äste gleich}`,
+    ],
+    memo: 'Erst alles einzeichnen, was feststeht: Pole und Asymptote gestrichelt, Nullstellen als Punkte, hebbare Lücken als Kringel, die Felder des Vorzeichenschemas. Dann die Kurve: in jedem Feld auf der richtigen Seite der $x$-Achse (ganz rechts mit dem Vorzeichen des Leitterms), an den Polen nach oben oder unten weg, außen an die Asymptote heran, von der Seite, die der Rest der Polynomdivision sagt.',
+    note: 'Eine waagrechte oder schräge Asymptote darf die Kurve schneiden, eine senkrechte nie. Weit außen schmiegt sie sich an die Asymptote an: Das zeigt beim Ergebnis der Knopf „Herauszoomen“.',
+    when: 'Zum Schluss der Untersuchung, wenn Lücken, Nullstellen, Asymptoten und Vorzeichen feststehen.',
+    examples: [{ unt: { questions: ['skizze'], level: 1, seed: 1 } }, { unt: { questions: ['vorzeichen', 'asymptoten', 'skizze'], level: 4, seed: 1 } }],
+    errors: ['unt-sketch-sign', 'unt-sketch-zero-order', 'unt-sketch-pole-order', 'unt-sketch-field'],
   },
 ]

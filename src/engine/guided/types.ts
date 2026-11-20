@@ -13,6 +13,7 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -55,6 +56,8 @@ export type Choice = {
   readonly arrow?: string
   // Antwort als Skizze eines Diagramms (Physik, M10 Schritt 2b-2, „Welches v-t-Diagramm passt?“); content beschreibt sie in Worten
   readonly motionSketch?: MotionSketch
+  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
+  readonly curveSketch?: SketchChoice
 }
 
 export type GuidedStep = {

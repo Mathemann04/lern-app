@@ -8,6 +8,7 @@ import { formOfLatex } from '../tasks/variety.ts'
 import { type Asymptote, type AsyKind, asymptoteLatex, asymptoteOf, isZeroPoly, leadTermLatex, polyDivide, ratPolyLatex, restLeadLatex, splitLatex, termLatex } from './asymptote.ts'
 import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
 import { asyCrossings, sketchMistake, sketchStages } from './sketch.ts'
+import { type SketchVariant, describeSketch, pickSketchWrongs, sketchCandidates, sketchFeatures } from './sketchChoice.ts'
 import { type SignPoint, type SignScheme, factorTableLatex, leadTerm, pointLabel, pointsLatex, pointsText, rightSign, sameScheme, schemeLatex, schemeOf, signLatex, signPoints } from './signScheme.ts'
 import {
   type Analysis,
@@ -54,8 +55,8 @@ import {
 // Falsche Antworten kommen aus den typischen Fehlern (curveErrorRules.ts) an genau dieser Stelle.
 
 // Reihenfolge nur hinten ergänzen: Sie bestimmt die Schlüssel wie „luecken+vorzeichen“ und damit den Zufall der Nummern
-export type CurveQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten'
-export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']
+export type CurveQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten' | 'skizze'
+export const CURVE_QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']
 
 export type CurveTask = GuidedTaskBase & {
   readonly form: string
@@ -74,11 +75,13 @@ const BOTH_SHARE = 0.5
 const WITH_SIGNS: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['luecken', 'nullstellen'], ['luecken', 'nullstellen']]
 // Nummern zu den Asymptoten (Schritt 6b-1): dazu Lücken, Nullstellen, Vorzeichen, Lücken und Vorzeichen oder alles (wie in der Klausur)
 const WITH_ASYMPTOTES: readonly (readonly CurveQuestion[])[] = [['luecken'], ['nullstellen'], ['vorzeichen'], ['luecken', 'vorzeichen'], ['luecken', 'nullstellen', 'vorzeichen']]
+// Nummern zur Skizze (Schritt 6b-3): dazu Vorzeichen, Asymptoten, beides oder alles (wie in der Klausur, doppelt so oft)
+const WITH_SKETCH: readonly (readonly CurveQuestion[])[] = [['vorzeichen'], ['asymptoten'], ['vorzeichen', 'asymptoten'], ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten'], ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']]
 export function curvePlan(main: CurveQuestion, level: Level, s: number): readonly CurveQuestion[] {
   const rng = createRng(`untersuchen-plan:${main}:${level}:${s}`)
   if (level < 3 || !rng.chance(BOTH_SHARE)) return [main]
   if (main === 'luecken' || main === 'nullstellen') return ['luecken', 'nullstellen']
-  const others = rng.pick(main === 'vorzeichen' ? WITH_SIGNS : WITH_ASYMPTOTES)
+  const others = rng.pick(main === 'vorzeichen' ? WITH_SIGNS : main === 'skizze' ? WITH_SKETCH : WITH_ASYMPTOTES)
   return CURVE_QUESTIONS.filter((q) => q === main || others.includes(q))
 }
 
@@ -1019,6 +1022,8 @@ const asyName = (k: AsyKind) => (k === 'schraeg' ? 'schräge Asymptote' : 'waagr
 const sideWord = (s: 1 | -1) => (s > 0 ? 'oben' : 'unten')
 export const approachText = (right: 1 | -1, left: 1 | -1) => `für $x \\to +\\infty$ von ${sideWord(right)}, für $x \\to -\\infty$ von ${sideWord(left)}`
 const approachLatex = (right: 1 | -1, left: 1 | -1) => `x \\to +\\infty:\\ \\text{von ${sideWord(right)}},\\quad x \\to -\\infty:\\ \\text{von ${sideWord(left)}}`
+// beim Ergebnis in zwei Zeilen (in einer passte es am Handy nicht in die Breite)
+const approachLines = (right: 1 | -1, left: 1 | -1) => [`x \\to +\\infty:\\ \\text{von ${sideWord(right)}}`, `x \\to -\\infty:\\ \\text{von ${sideWord(left)}}`]
 
 function approachStep(rng: Rng, spec: Spec, an: Analysis, asy: Asymptote, divisionShown: boolean): GuidedStep {
   const { right, left } = asy
@@ -1098,11 +1103,62 @@ function asymptoteAcceptable(fn: RationalFn, an: Analysis, kind: AsyKind, level:
 
 // ---------------------------------------------------------------- Aufgabe
 
+// falsche Skizzen für die Form (nur mit der Frage)
+const sketchPattern = (steps: readonly GuidedStep[]) => {
+  const st = steps.find((x) => x.id === 'skizze')
+  return st ? [`S${st.choices.flatMap((c) => (c.errorRuleId ? [c.errorRuleId.replace('unt-', '')] : [])).sort().join('/')}`] : []
+}
+
 // Art der Asymptote und Seiten der Annäherung für die Form (nur mit der Frage)
 function asymptotePattern(fn: RationalFn, an: Analysis, questions: readonly CurveQuestion[]): string[] {
   if (!questions.includes('asymptoten')) return []
   const asy = asymptoteOf(fn, an)!
   return [`A${asy.kind[0]}${asy.right > 0 ? '+' : '-'}${asy.left > 0 ? '+' : '-'}`]
+}
+
+// ---------------------------------------------------------------- Skizze (Schritt 6b-3)
+
+const branch = (s: 1 | -1) => (s > 0 ? 'oben' : 'unten')
+// Merkmal für Merkmal, woran man die passende Skizze erkennt
+function sketchExplanation(spec: Spec, an: Analysis): Explanation {
+  const f = sketchFeatures(spec.fn, { kind: 'right' }, an)
+  const lines = f.points.map((p, k) => {
+    if (p.kind === 'hole') return `Hebbare Lücke bei $x = ${p.at}$: Die Kurve läuft ohne Sprung durch, nur der Punkt $\\left(${p.at} \\mid ${ratLatex(p.value)}\\right)$ fehlt (Kringel).`
+    const [l, r] = [f.signs[k], f.signs[k + 1]]
+    if (p.kind === 'zero')
+      return `Nullstelle ${p.order}. Ordnung bei $x = ${p.at}$: ${p.order % 2 === 1 ? 'Die Kurve geht durch die $x$-Achse.' : 'Die Kurve berührt die $x$-Achse nur.'}`
+    return `Pol ${p.order}. Ordnung bei $x = ${p.at}$: ${l === r ? `Beide Äste gehen nach ${branch(l)}.` : `Links geht der Ast nach ${branch(l)}, rechts nach ${branch(r)}.`}`
+  })
+  const asy = asymptoteOf(spec.fn, an)!
+  const where = asy.kind === 'null' ? 'die $x$-Achse' : `$ {${f.asymptoteLatex}}$`
+  lines.push(`Für $x \\to \\pm\\infty$ nähert sich die Kurve ${where}: ${approachText(f.right, f.left)}.`)
+  lines.push(`Ganz rechts liegt die Kurve ${f.signs.at(-1)! > 0 ? 'über' : 'unter'} der $x$-Achse (Vorzeichen des Leitterms). Nur eine der Skizzen hat alle diese Merkmale.`)
+  return { detailed: lines.join('\n'), short: 'Pole, Nullstellen mit Ordnung, Asymptote mit Annäherung und Vorzeichen ganz rechts vergleichen.' }
+}
+
+function sketchStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
+  const wrongs = pickSketchWrongs(rng, sketchCandidates(spec.fn, an), spec.fn)
+  const variants: SketchVariant[] = [{ kind: 'right' }, ...wrongs]
+  const seen = new Set<string>()
+  const choices: Choice[] = []
+  variants.forEach((v, i) => {
+    const content = describeSketch(sketchFeatures(spec.fn, v, an))
+    if (seen.has(content)) return
+    seen.add(content)
+    const curveSketch = { fn: spec.fn, variant: v }
+    choices.push(v.kind === 'right' ? { id: 'richtig', content, correct: true, curveSketch } : { id: `falsch-${i}`, content, correct: false, errorRuleId: v.rule, whyWrong: curveErrorRule(v.rule).why, curveSketch })
+  })
+  const cards = [CURVE_CARD.skizze, ...wrongs.map((v) => (v.kind === 'right' ? CURVE_CARD.skizze : curveErrorRule(v.rule).card))]
+  return {
+    id: 'skizze',
+    title: 'Skizze',
+    question: 'Welche Skizze passt zu $f$?',
+    choices: rng.shuffle(choices),
+    hint: 'Geh die Merkmale durch: Wo liegen Pole und Nullstellen, und ist ihre Ordnung gerade (kein Vorzeichenwechsel) oder ungerade? Welche Asymptote, und von welcher Seite kommt die Kurve? Ganz rechts hat $f$ das Vorzeichen des Leitterms.',
+    explanation: sketchExplanation(spec, an),
+    established: [],
+    cards: [...new Set(cards)],
+  }
 }
 
 const MAX_LATEX = 72
@@ -1114,10 +1170,11 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
   const zeros = questions.includes('nullstellen')
   const signs = questions.includes('vorzeichen')
   const asym = questions.includes('asymptoten')
+  const sketch = questions.includes('skizze')
   const steps: GuidedStep[] = []
   if (needsFactoring(spec.denW)) steps.push(factorStep(rng, 'den', spec.fn.den, spec.denW))
   if (gaps) steps.push(domainStep(rng, spec, an))
-  if (needsFactoring(spec.numW) && (zeros || signs || an.common.length > 0)) steps.push(factorStep(rng, 'num', spec.fn.num, spec.numW))
+  if (needsFactoring(spec.numW) && (zeros || signs || sketch || an.common.length > 0)) steps.push(factorStep(rng, 'num', spec.fn.num, spec.numW))
   if (gaps) {
     if (an.common.length > 0 && level >= 2) {
       const step = cancelStep(rng, spec, an)
@@ -1145,6 +1202,8 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
     if (!(gaps && zeros)) steps.push(pointsStep(rng, spec, an, pts))
     steps.push(schemeStep(rng, spec, an, pts))
   }
+  // Skizze wählen (Schritt 6b-3) zum Schluss, wenn alle Merkmale feststehen
+  if (sketch) steps.push(sketchStep(rng, spec, an))
   return steps
 }
 
@@ -1162,6 +1221,11 @@ const INSTRUCTION: Readonly<Record<string, string>> = {
   'vorzeichen+asymptoten': 'Bestimme alle Asymptoten von $f$ mit der Annäherung für $x \\to \\pm\\infty$ und stelle das Vorzeichenschema auf.',
   'luecken+vorzeichen+asymptoten': 'Bestimme Definitionsbereich, Definitionslücken und Asymptoten von $f$ und stelle das Vorzeichenschema auf.',
   'luecken+nullstellen+vorzeichen+asymptoten': 'Untersuche $f$: Definitionsbereich, Definitionslücken, Nullstellen, Asymptoten und Vorzeichenschema.',
+  skizze: 'Welche Skizze zeigt den Graphen von $f$?',
+  'vorzeichen+skizze': 'Stelle das Vorzeichenschema von $f$ auf und wähle die passende Skizze.',
+  'asymptoten+skizze': 'Bestimme alle Asymptoten von $f$ mit der Annäherung für $x \\to \\pm\\infty$ und wähle die passende Skizze.',
+  'vorzeichen+asymptoten+skizze': 'Bestimme alle Asymptoten von $f$, stelle das Vorzeichenschema auf und wähle die passende Skizze.',
+  'luecken+nullstellen+vorzeichen+asymptoten+skizze': 'Untersuche $f$: Definitionsbereich, Definitionslücken, Nullstellen, Asymptoten und Vorzeichenschema, dann die Skizze.',
 }
 
 function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level, withIntercept: boolean): string[] {
@@ -1176,9 +1240,28 @@ function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion
   if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros), ...(withIntercept ? [yInterceptLatex(spec.fn)] : []))
   if (questions.includes('asymptoten')) {
     const asy = asymptoteOf(spec.fn, an)!
-    lines.push(verticalLatex(polesOf(an)), `\\text{${asyName(asy.kind)}: } ${asymptoteLatex(asy.h)}`, approachLatex(asy.right, asy.left))
+    lines.push(verticalLatex(polesOf(an)), `\\text{${asyName(asy.kind)}: } ${asymptoteLatex(asy.h)}`, ...approachLines(asy.right, asy.left))
   }
   if (questions.includes('vorzeichen')) lines.push(schemeLatex(schemeOf(signPoints(spec.fn, an), rightSign(spec.fn)), true))
+  if (questions.includes('skizze')) {
+    // Stellen je Art in einer Zeile, wenn sie nicht schon dastehen
+    if (!questions.includes('vorzeichen') && !(questions.includes('luecken') && questions.includes('nullstellen'))) {
+      const pts = signPoints(spec.fn, an)
+      const kinds = [
+        ['P', 'Pole'],
+        ['N', 'Nullstellen'],
+        ['H', 'hebbare Lücken'],
+      ] as const
+      for (const [mark, name] of kinds) {
+        const of = pts.filter((p) => p.mark === mark)
+        if (of.length > 0) lines.push(`\\text{${name}: } ${of.map((p) => `x = ${p.at}${mark === 'H' ? '' : `\\ (\\text{${pointLabel(p)}})`}`).join(',\\ ')}`)
+      }
+    }
+    if (!questions.includes('asymptoten')) {
+      const asy = asymptoteOf(spec.fn, an)!
+      lines.push(`\\text{${asy.kind === 'null' ? 'Asymptote' : asyName(asy.kind)}: } ${asymptoteLatex(asy.h)}`, ...approachLines(asy.right, asy.left))
+    }
+  }
   return lines
 }
 
@@ -1193,7 +1276,12 @@ function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[
   }
   // nach dem Kürzen nicht konstant
   if (sideDeg(an.reduced.num) === 0 && sideDeg(an.reduced.den) === 0) return false
-  if (questions.includes('asymptoten') && !asymptoteAcceptable(fn, an, asyKind ?? 'null', level)) return false
+  if ((questions.includes('asymptoten') || questions.includes('skizze')) && !asymptoteAcceptable(fn, an, asyKind ?? 'null', level)) return false
+  // Skizze (Schritt 6b-3): mindestens ein Pol, höchstens vier Stellen
+  if (questions.includes('skizze')) {
+    const pts = signPoints(fn, an)
+    if (!pts.some((p) => p.mark === 'P') || pts.length > MAX_SIGN_POINTS) return false
+  }
   for (const s of [fn.num, fn.den]) if (sidePoly(s).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
   for (const w of [spec.numW, spec.denW]) for (const p of w.pieces) if (piecePoly(p).some((c) => Math.abs(Number(c.n)) > MAX_COEF)) return false
   if (!samePoly(writingPoly(spec.numW), sidePoly(fn.num)) || !samePoly(writingPoly(spec.denW), sidePoly(fn.den))) throw new Error('Schreibweise passt nicht zur Funktion')
@@ -1210,8 +1298,9 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
   const an = analyze(spec.fn)
   if (!acceptable(spec, an, questions, level, asyKind)) return null
   const plain = stepsOf(rng, spec, an, questions, level, exam !== undefined)
-  if (plain.length === 0 || plain.some((s) => s.choices.length < 3)) return null
-  const asym = questions.includes('asymptoten')
+  // die Skizze immer aus vier (Schritt 6b-3)
+  if (plain.length === 0 || plain.some((s) => s.choices.length < (s.id === 'skizze' ? 4 : 3))) return null
+  const asym = questions.includes('asymptoten') || questions.includes('skizze')
   // Bild „Graph entsteht mit“ (Schritt 6a-3): nach jeder Antwort das neue Merkmal, beim Ergebnis die ganze Kurve
   const stages = sketchStages(spec.fn, an, plain, questions)
   const steps = plain.map((s, i) => {
@@ -1226,6 +1315,7 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     ...an.zeros.map((z) => `N${z.order}`),
     ...(questions.includes('vorzeichen') ? [rightSign(spec.fn) > 0 ? 'R+' : 'R-'] : []),
     ...asymptotePattern(spec.fn, an, questions),
+    ...sketchPattern(steps),
   ].join(',')
   const withIntercept = plain.some((s) => s.id === 'achse')
   return {
@@ -1254,7 +1344,7 @@ export function buildCurveTask(ref: TaskRef, questions?: readonly CurveQuestion[
   const s = own?.s ?? ref.seed
   const qs = questions ?? curvePlan(main, ref.level, s)
   const rng = createRng(`untersuchen:${qs.join('+')}:${ref.level}:${s}`)
-  const asyKind = qs.includes('asymptoten') ? asyKindOf(ref.level, s) : undefined
+  const asyKind = qs.includes('asymptoten') || qs.includes('skizze') ? asyKindOf(ref.level, s) : undefined
   for (let attempt = 0; attempt < 600; attempt++) {
     const t = buildCurve(rng, ref.level, qs, asyKind)
     if (t) return { ref, ...t }

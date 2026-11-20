@@ -9,6 +9,7 @@ export function fromStep(step: GuidedStep, id: string, title: string, points: nu
     content: c.content,
     ...(c.errorRuleId ? { errorRuleId: c.errorRuleId } : {}),
     ...(c.figure ? { figure: c.figure } : {}),
+    ...(c.curveSketch ? { curveSketch: c.curveSketch } : {}),
     ...(!c.correct && c.whyWrong ? { why: c.whyWrong } : {}),
   }))
   const right = step.choices.find((c) => c.correct)!.content
