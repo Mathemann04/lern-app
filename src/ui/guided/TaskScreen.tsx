@@ -35,6 +35,8 @@ import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { MotionSketch } from '../phys/MotionSketch.tsx'
+import { ForceFigure } from '../phys/ForceFigure.tsx'
+import { ForcePick } from '../phys/ForcePick.tsx'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
@@ -309,7 +311,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
     const wrongPicked = step.choices.filter((c) => !c.correct && selected.includes(c.id))
     const missed = step.choices.filter((c) => c.correct && !selected.includes(c.id))
     const clean = wrongPicked.length === 0 && missed.length === 0
-    for (const rule of new Set(wrongPicked.flatMap((c) => (c.errorRuleId ? [c.errorRuleId] : [])))) recordError(rule)
+    // Freikörperbild (M10 Schritt 3a-1): auch vergessene Kräfte zählen als ihr Fehler („Normalkraft vergessen“)
+    const rules = [...wrongPicked.flatMap((c) => (c.errorRuleId ? [c.errorRuleId] : [])), ...missed.flatMap((c) => (c.missedRuleId ? [c.missedRuleId] : []))]
+    for (const rule of new Set(rules)) recordError(rule)
     if (!clean) onMistake()
     setMultiResult({ clean })
     setSolved(true)
@@ -351,6 +355,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       {step.target && <TargetFigure key={step.id} figure={step.target} solved={solved} />}
       {step.gauss && <GaussCurve key={step.id} figure={step.gauss} solved={solved} />}
       {step.statics && <StaticsFigure key={step.id} figure={step.statics} label={step.title} tap={tap} />}
+      {step.forces && !step.multi && <ForceFigure key={step.id} figure={step.forces} />}
       {arrows && !solved && <p className="text-sm text-zinc-600">Tippe den Pfeil im Bild an oder wähle seinen Namen.</p>}
       {step.jordan && solved && <JordanScheme key={step.id} jordan={step.jordan} />}
 
@@ -376,6 +381,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         <OrderAnswers order={step.order} checked={multiResult !== null} onCheck={checkOrder} />
       ) : step.match ? (
         <MatchAnswers match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
+      ) : step.forces && step.multi ? (
+        <ForcePick figure={step.forces} choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : step.multi ? (
         <MultiAnswers choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : (
@@ -470,8 +477,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
             <p className="text-zinc-800">
               {step.order
                 ? 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
-                : `Oben steht bei jeder ${step.match ? 'Zeile' : 'Aussage'}, was richtig war.`}{' '}
-              Die Frage kommt später noch einmal.
+                : `Oben steht bei jeder ${step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
+              {/* Freikörperbilder sind erzeugte Aufgaben ohne Wiederholung (nur Wissensfragen kommen wieder) */}
+              {!step.forces && ' Die Frage kommt später noch einmal.'}
             </p>
             {orderTraps.map((t, i) => (
               <OrderTrapWhy key={i} trap={t} detail={detail} />
@@ -1100,7 +1108,9 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
         <p className="text-zinc-600">
           {mistakes === 0
             ? 'Alles beim ersten Versuch richtig.'
-            : task.steps.some((st) => st.multi)
+            : task.steps.some((st) => st.forces && st.multi)
+              ? 'Nicht alles beim ersten Versuch richtig.'
+              : task.steps.some((st) => st.multi)
               ? 'Nicht alles richtig angekreuzt.'
               : task.steps.some((st) => st.match)
                 ? 'Nicht alles richtig zugeordnet.'
@@ -1124,7 +1134,9 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
                   <RichText text={task.resultQuestion} className="text-zinc-800" />
                 </div>
               )}
-              <p className="text-sm text-zinc-600">{task.steps.some((st) => st.multi)
+              <p className="text-sm text-zinc-600">{task.steps.some((st) => st.forces && st.multi)
+                  ? 'Lösung'
+                  : task.steps.some((st) => st.multi)
                   ? 'Richtige Aussagen'
                   : task.steps.some((st) => st.match)
                     ? 'Richtige Zuordnung'
@@ -1144,6 +1156,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultSketch && <CurveSketch input={task.resultSketch} />}
           {task.resultFactors && <FactorCount figure={task.resultFactors} />}
           {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
+          {task.resultForces && <ForceFigure figure={task.resultForces} label={`Freikörperbild: ${task.resultForces.body}`} />}
           {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}
           {task.steps

@@ -51,6 +51,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'phys-einheiten', title: 'Einheiten' },
   // Physik, Tätigkeit „Bewegungen“ (M10 Schritt 2a)
   { id: 'phys-bewegung', title: 'Bewegungen' },
+  // Physik, Tätigkeit „Kräfte“ (M10 Schritt 3a)
+  { id: 'phys-kraefte', title: 'Kräfte' },
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
   { id: 'fkt-bausteine', title: 'Funktionen' },
   // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1, früher „Vereinfachen“); dazu die Gruppen „Funktionen“ und „Aus späteren
@@ -361,6 +363,21 @@ export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
   1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
   2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
   3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
+  4: [],
+  5: [],
+}
+
+// Physik (M10): Tätigkeit „Kräfte“. Seit Schritt 3a-1 „Freikörperbild“ (Kräfte antippen, resultierende Kraft, auf Klausurniveau
+// Aufzug, Rolle, Lkw und Stapel) und „Newtons Axiome“ (Trägheitsprinzip, F = m a, Kraft und Gegenkraft). Nummern wie in Chemie.
+export const KRAEFTE_BLOCKS: readonly Block[] = [
+  { id: 'freikoerper', title: 'Freikörperbild', note: 'Kräfte antippen, Gegenkraft und Hangabtrieb erkennen, resultierende Kraft, Aufzug und Rolle', group: 'phys-kraefte' },
+  { id: 'axiome', title: 'Newtons Axiome', note: 'Trägheitsprinzip, Kraft und Beschleunigung, Kraft und Gegenkraft, Inertialsystem', group: 'phys-kraefte' },
+]
+
+export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['freikoerper', 'axiome'],
+  2: ['freikoerper', 'axiome'],
+  3: ['freikoerper', 'axiome'],
   4: [],
   5: [],
 }

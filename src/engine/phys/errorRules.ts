@@ -18,6 +18,7 @@ export type PhysErrorRule = {
 const T = String.raw
 const EINHEITEN = 'phys-einheiten'
 const BEWEGUNG = 'phys-bewegung'
+const KRAEFTE = 'phys-kraefte'
 
 export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   // ---------------------------------------------------------------- Einheiten umrechnen
@@ -2443,6 +2444,268 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: T`In der Geraden $x(t) = v\,t + x_0$ steht die Steigung vor $t$ und der Achsenabschnitt allein. Die Einheiten zeigen es: $v\,t$ ist in $\mathrm{m/s} \cdot \mathrm{s} = \mathrm{m}$, und $x_0$ ist schon in $\mathrm{m}$.`,
       short: T`$x(t) = v\,t + x_0$: Steigung vor $t$.`,
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: Freikörperbild (Schritt 3a-1)
+  {
+    id: 'phys-fk-gegenkraft',
+    course: KRAEFTE,
+    name: 'Gegenkraft auf die Unterlage ins Freikörperbild gezeichnet',
+    wrongFormula: T`F'_\mathrm{N} \text{ im Bild des Buchs}`,
+    why: {
+      detailed: T`Die Gegenkraft $F'_\mathrm{N}$ übt der Körper auf seine Unterlage aus; sie wirkt auf die Unterlage, nicht auf den Körper. Ins Freikörperbild gehören nur Kräfte **auf** den freigeschnittenen Körper. Kraft und Gegenkraft nach dem 3. Axiom wirken immer auf verschiedene Körper.`,
+      short: 'Die Gegenkraft wirkt auf die Unterlage, nicht auf den Körper.',
+    },
+  },
+  {
+    id: 'phys-fk-anderer-koerper',
+    course: KRAEFTE,
+    name: 'Kraft auf einen anderen Körper eingezeichnet',
+    wrongFormula: T`F_{\mathrm{G},2} \text{ im Bild von Körper 1}`,
+    why: {
+      detailed: 'Diese Kraft wirkt auf einen anderen Körper, zum Beispiel die Gewichtskraft der oberen Kiste oder die Seilkraft an der Kabine. Ins Freikörperbild gehören nur Kräfte, die auf den freigeschnittenen Körper wirken; was ein anderer Körper erfährt, kommt in dessen eigenes Bild.',
+      short: 'Nur Kräfte auf den freigeschnittenen Körper.',
+    },
+  },
+  {
+    id: 'phys-fk-ohne-beruehrung',
+    course: KRAEFTE,
+    name: 'Kraft von etwas, das den Körper nicht berührt',
+    wrongFormula: T`F_\mathrm{Hand} \text{ nach dem Abwurf}`,
+    why: {
+      detailed: 'Ohne Berührung wirkt auf einen Körper nur die Gewichtskraft. Jede andere Kraft braucht eine Berührstelle: eine Unterlage, ein Seil, eine Stange, eine Wand. Was den Körper nicht berührt (die Hand nach dem Wurf, die Decke über dem Seil, der Motor des Lkw), übt keine Kraft auf ihn aus.',
+      short: 'Ohne Berührung wirkt nur die Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-fk-bewegungskraft',
+    course: KRAEFTE,
+    name: 'Kraft in Bewegungsrichtung eingezeichnet',
+    wrongFormula: T`F_\mathrm{B} \text{ in Bewegungsrichtung}`,
+    why: {
+      detailed: 'Eine Bewegung braucht keine Kraft, nur eine Änderung der Bewegung (1. Axiom, Trägheitsprinzip). Ein Körper bewegt sich weiter, weil er träge ist. Kein anderer Körper übt eine „Kraft in Bewegungsrichtung“ aus, auch nicht nach einem Wurf.',
+      short: 'Bewegung braucht keine Kraft, nur eine Änderung der Bewegung.',
+    },
+  },
+  {
+    id: 'phys-fk-hangabtrieb-doppelt',
+    course: KRAEFTE,
+    name: 'Hangabtrieb zusätzlich zur Gewichtskraft',
+    wrongFormula: T`F_\mathrm{G} \text{ und } F_\mathrm{H} \text{ im selben Bild}`,
+    why: {
+      detailed: T`Die Hangabtriebskraft $F_\mathrm{H} = F_\mathrm{G} \sin\alpha$ ist der Anteil der Gewichtskraft längs der Ebene, keine eigene Kraft. Neben $F_\mathrm{G}$ gezeichnet zählt sie doppelt. Zerlegt wird erst beim Rechnen, und dann statt $F_\mathrm{G}$.`,
+      short: 'Der Hangabtrieb ist ein Teil der Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-fk-normal-senkrecht',
+    course: KRAEFTE,
+    name: 'Normalkraft senkrecht nach oben statt senkrecht zur Fläche',
+    wrongFormula: T`F_\mathrm{N} \uparrow \text{ auf der schiefen Ebene}`,
+    why: {
+      detailed: '„Normal“ heißt senkrecht zur Fläche: Die Normalkraft steht senkrecht auf der Fläche, die drückt. Auf einer schiefen Ebene zeigt sie darum schräg von der Ebene weg, an einer Wand waagrecht von der Wand weg; senkrecht nach oben nur auf einer waagrechten Unterlage.',
+      short: 'Die Normalkraft steht senkrecht auf der Fläche.',
+    },
+  },
+  {
+    id: 'phys-fk-gewicht-schraeg',
+    course: KRAEFTE,
+    name: 'Gewichtskraft senkrecht zur Ebene statt senkrecht nach unten',
+    wrongFormula: T`F_\mathrm{G} \perp \text{Ebene}`,
+    why: {
+      detailed: T`Die Gewichtskraft zeigt immer senkrecht nach unten, zum Erdmittelpunkt, egal wie die Unterlage liegt. Senkrecht zur Ebene zeigt nur ihr Anteil $F_{\mathrm{G},\perp} = F_\mathrm{G} \cos\alpha$.`,
+      short: 'Die Gewichtskraft zeigt immer senkrecht nach unten.',
+    },
+  },
+  {
+    id: 'phys-fk-reibung-richtung',
+    course: KRAEFTE,
+    name: 'Reibung in die falsche Richtung',
+    wrongFormula: T`F_\mathrm{RG} \text{ in Bewegungsrichtung}`,
+    why: {
+      detailed: 'Reibung wirkt gegen die Bewegung relativ zur Unterlage: Gleitreibung gegen das Rutschen, Haftreibung gegen das Rutschen, das ohne sie einsetzen würde. Frage dich: Wohin würde der Körper ohne Reibung rutschen? Die Reibung zeigt in die andere Richtung, beim anfahrenden Lkw deshalb sogar in Fahrtrichtung.',
+      short: 'Reibung wirkt gegen das (drohende) Rutschen.',
+    },
+  },
+  {
+    id: 'phys-fk-reibung-ohne-grund',
+    course: KRAEFTE,
+    name: 'Reibung, wo keine wirkt',
+    wrongFormula: T`F_\mathrm{RH} \text{ beim Buch auf dem Tisch}`,
+    why: {
+      detailed: T`Die Haftreibung ist nur so groß wie nötig, um ein Rutschen zu verhindern. Zieht oder schiebt nichts längs der Fläche, ist sie $0$. Auf einer glatten Fläche (Reibung vernachlässigbar) gibt es auch keine Gleitreibung.`,
+      short: 'Ohne Grund zum Rutschen keine Reibung.',
+    },
+  },
+  {
+    id: 'phys-fk-traegheitskraft',
+    course: KRAEFTE,
+    name: 'Trägheitskraft im ruhenden Bezugssystem',
+    wrongFormula: T`F_\mathrm{T} = -m\,a \text{ im Bild von außen}`,
+    why: {
+      detailed: T`Eine Trägheitskraft $\vec F_\mathrm{T} = -m\,\vec a$ gibt es nur, wenn man im beschleunigten System mitfährt (d’Alembert). Im Freikörperbild von außen wirkt sie nicht: Dort sorgen die echten Kräfte für die Beschleunigung, $\sum \vec F = m\,\vec a$, und die resultierende Kraft zeigt in Richtung der Beschleunigung.`,
+      short: 'Trägheitskräfte gibt es nur im mitbeschleunigten System.',
+    },
+  },
+  {
+    id: 'phys-fk-seil-richtung',
+    course: KRAEFTE,
+    name: 'Seilkraft nicht längs des Seils',
+    wrongFormula: T`F_\mathrm{S} \uparrow \text{ bei schrägem Seil}`,
+    why: {
+      detailed: 'Ein Seil kann nur ziehen, und zwar längs des Seils. Jede Seilkraft zeigt darum vom Körper weg in Richtung ihres Seils; bei schrägen Seilen schräg nach oben, nicht senkrecht.',
+      short: 'Eine Seilkraft zeigt längs ihres Seils.',
+    },
+  },
+  {
+    id: 'phys-fk-gewicht-vergessen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft vergessen',
+    wrongFormula: T`\text{Freikörperbild ohne } F_\mathrm{G}`,
+    why: {
+      detailed: T`Auf jeden Körper mit Masse wirkt die Gewichtskraft $F_\mathrm{G} = m\,g$, senkrecht nach unten, auch ohne Berührung. Sie fehlt in keinem Freikörperbild auf der Erde.`,
+      short: 'Die Gewichtskraft wirkt immer.',
+    },
+  },
+  {
+    id: 'phys-fk-normal-vergessen',
+    course: KRAEFTE,
+    name: 'Kraft einer Fläche vergessen (Normalkraft)',
+    wrongFormula: T`\text{Freikörperbild ohne } F_\mathrm{N}`,
+    why: {
+      detailed: 'Jede Fläche, die den Körper berührt und drückt, übt eine Kraft senkrecht zur Berührfläche aus: die Normalkraft, bei einem Körper obendrauf seine Druckkraft. Gehe um den Körper herum und suche alle Berührstellen.',
+      short: 'Jede drückende Fläche liefert eine Kraft.',
+    },
+  },
+  {
+    id: 'phys-fk-reibung-vergessen',
+    course: KRAEFTE,
+    name: 'Reibungskraft vergessen',
+    wrongFormula: T`\text{Freikörperbild ohne } F_\mathrm{R}`,
+    why: {
+      detailed: 'Rutscht der Körper über eine raue Fläche, wirkt Gleitreibung gegen das Rutschen. Liegt er still, obwohl ihn etwas längs der Fläche zieht (Hangabtrieb, anfahrender Lkw), hält ihn die Haftreibung. Beides ist eine Kraft der Fläche längs der Berührfläche.',
+      short: 'Rutschen oder drohendes Rutschen: Reibung.',
+    },
+  },
+  {
+    id: 'phys-fk-zug-vergessen',
+    course: KRAEFTE,
+    name: 'Kraft eines Seils oder einer Stange vergessen',
+    wrongFormula: T`\text{Freikörperbild ohne } F_\mathrm{S}`,
+    why: {
+      detailed: 'Ein Seil, das am Körper befestigt ist, zieht längs des Seils; eine Stange, die gegen den Körper drückt, drückt. Beides sind Kräfte an einer Berührstelle und gehören ins Freikörperbild.',
+      short: 'Seil und Stange berühren den Körper: Sie üben eine Kraft aus.',
+    },
+  },
+  {
+    id: 'phys-fk-res-bewegung',
+    course: KRAEFTE,
+    name: 'Resultierende Kraft in Bewegungsrichtung angenommen',
+    wrongFormula: T`\textstyle\sum \vec F \parallel \vec v`,
+    why: {
+      detailed: T`Die resultierende Kraft zeigt in Richtung der Beschleunigung, nicht der Bewegung: $\sum \vec F = m\,\vec a$. Bei gleichbleibender Geschwindigkeit ist sie $0$, beim Bremsen zeigt sie gegen die Bewegung.`,
+      short: T`$\sum \vec F$ zeigt wie $\vec a$, nicht wie $\vec v$.`,
+    },
+  },
+  {
+    id: 'phys-fk-res-null',
+    course: KRAEFTE,
+    name: 'Resultierende Kraft null, obwohl der Körper beschleunigt',
+    wrongFormula: T`\textstyle\sum \vec F = \vec 0 \text{ bei } a \neq 0`,
+    why: {
+      detailed: T`Ändert sich die Geschwindigkeit nach Betrag oder Richtung (schneller, langsamer, Wurf), gibt es eine Beschleunigung. Nach dem 2. Axiom ist dann $\sum \vec F = m\,\vec a$ nicht $0$. Nur in Ruhe und bei gleichförmiger Bewegung heben sich die Kräfte auf.`,
+      short: T`Beschleunigt heißt: $\sum \vec F \neq \vec 0$.`,
+    },
+  },
+  {
+    id: 'phys-fk-res-einzelkraft',
+    course: KRAEFTE,
+    name: 'Eine einzelne Kraft für die resultierende gehalten',
+    wrongFormula: T`\textstyle\sum \vec F = \vec F_\mathrm{G}`,
+    why: {
+      detailed: 'Die resultierende Kraft ist die Summe **aller** Kräfte im Freikörperbild, nicht eine von ihnen. Die Gewichtskraft, eine Seilkraft oder der Hangabtrieb allein sagen nichts; erst zusammen mit den anderen Kräften ergibt sich, ob und wohin der Körper beschleunigt.',
+      short: 'Resultierende: Summe aller Kräfte.',
+    },
+  },
+  {
+    id: 'phys-fk-res-reibung',
+    course: KRAEFTE,
+    name: 'Resultierende Kraft gegen die Bewegung, obwohl der Körper nicht bremst',
+    wrongFormula: T`\textstyle\sum \vec F \text{ gegen } \vec v \text{ bei } v = \text{konst.}`,
+    why: {
+      detailed: T`Reibung bremst nur, wenn sie größer ist als die Kräfte, die vorantreiben. Bleibt die Geschwindigkeit gleich oder wächst sie, zeigt die resultierende Kraft nicht gegen die Bewegung: Sie ist $0$ bzw. zeigt in Richtung der Beschleunigung.`,
+      short: 'Gegen die Bewegung nur beim Bremsen.',
+    },
+  },
+  {
+    id: 'phys-fk-vergleich-gleich',
+    course: KRAEFTE,
+    name: 'Kräfte gleich groß angenommen, obwohl der Körper beschleunigt',
+    wrongFormula: T`F_\mathrm{N} = F_\mathrm{G} \text{ im anfahrenden Aufzug}`,
+    why: {
+      detailed: T`Gleich groß sind die beiden Kräfte nur, wenn der Körper ruht oder sich gleichförmig bewegt. Beschleunigt er längs der beiden Kräfte, muss nach $\sum \vec F = m\,\vec a$ die Kraft in Richtung der Beschleunigung größer sein. Auch die Seilkraft an einer Rolle ist darum nicht einfach die Gewichtskraft des hängenden Körpers.`,
+      short: 'Beschleunigt: Die Kraft in Richtung von a ist größer.',
+    },
+  },
+  {
+    id: 'phys-fk-vergleich-richtung',
+    course: KRAEFTE,
+    name: 'Größer und kleiner nach der Fahrtrichtung statt nach der Beschleunigung',
+    wrongFormula: T`F_\mathrm{N} < F_\mathrm{G} \text{ beim Bremsen abwärts}`,
+    why: {
+      detailed: T`Es zählt die Richtung der Beschleunigung, nicht die der Fahrt. Wer nach unten fährt und bremst, wird nach oben beschleunigt: Dann ist die Kraft nach oben größer. Stelle das 2. Axiom längs der Beschleunigung auf.`,
+      short: 'Entscheidend ist die Richtung von a.',
+    },
+  },
+  // ---------------------------------------------------------------- Kräfte: 3. Axiom (Schritt 3a-1)
+  {
+    id: 'phys-fk-paar-gleichgewicht',
+    course: KRAEFTE,
+    name: 'Kräfte im Gleichgewicht für Kraft und Gegenkraft gehalten',
+    wrongFormula: T`F_\mathrm{G} \text{ als Gegenkraft von } F_\mathrm{N}`,
+    why: {
+      detailed: 'Gewichtskraft und Normalkraft wirken beide auf denselben Körper und heben sich in Ruhe auf: Das ist Gleichgewicht (1. Axiom), nicht actio und reactio. Kraft und Gegenkraft nach dem 3. Axiom gehören zur selben Wechselwirkung zweier Körper und wirken auf verschiedene Körper.',
+      short: 'Gleichgewicht ist nicht actio und reactio.',
+    },
+  },
+  {
+    id: 'phys-fk-paar-andere',
+    course: KRAEFTE,
+    name: 'Gegenkraft aus einer anderen Wechselwirkung gewählt',
+    wrongFormula: T`F'_\mathrm{N} \text{ als Gegenkraft von } F_\mathrm{G}`,
+    why: {
+      detailed: 'Zu jeder Kraft gehört genau eine Gegenkraft: die der selben Wechselwirkung, mit vertauschten Körpern. Zieht die Erde den Körper an, zieht der Körper die Erde an; drückt der Tisch auf das Buch, drückt das Buch auf den Tisch. Eine Kraft aus einer anderen Paarung ist nicht die Gegenkraft.',
+      short: 'Gegenkraft: dieselbe Wechselwirkung, Körper vertauscht.',
+    },
+  },
+  {
+    id: 'phys-fk-paar-keine',
+    course: KRAEFTE,
+    name: 'Keine Gegenkraft angenommen',
+    wrongFormula: T`\text{Gegenkraft nur bei Bewegung}`,
+    why: {
+      detailed: 'Nach dem 3. Axiom gibt es zu jeder Kraft eine Gegenkraft, immer: in Ruhe und in Bewegung, mit und ohne Berührung. Auch ein kleiner Körper zieht die Erde an, genauso stark, wie die Erde ihn anzieht; die Erde ist nur so schwer, dass man ihre Beschleunigung nicht merkt.',
+      short: 'Zu jeder Kraft gibt es eine Gegenkraft.',
+    },
+  },
+  {
+    id: 'phys-fk-paar-richtung',
+    course: KRAEFTE,
+    name: 'Gegenkraft in dieselbe Richtung',
+    wrongFormula: T`\vec F_{2 \to 1} = \vec F_{1 \to 2}`,
+    why: {
+      detailed: T`Nach dem 3. Axiom gilt $\vec F_{1 \to 2} = -\vec F_{2 \to 1}$: Die Gegenkraft ist gleich groß, zeigt aber genau entgegengesetzt.`,
+      short: 'Gegenkraft: entgegengesetzt gerichtet.',
+    },
+  },
+  {
+    id: 'phys-fk-paar-betrag',
+    course: KRAEFTE,
+    name: 'Gegenkraft kleiner oder größer angenommen',
+    wrongFormula: T`F_{\text{Erde} \to \text{Ball}} > F_{\text{Ball} \to \text{Erde}}`,
+    why: {
+      detailed: T`Kraft und Gegenkraft sind immer gleich groß, $|\vec F_{1 \to 2}| = |\vec F_{2 \to 1}|$, auch wenn ein Körper viel schwerer ist oder beschleunigt. Ob und wie stark ein Körper beschleunigt, entscheidet die Summe aller Kräfte auf ihn und seine Masse, nicht dieses Paar.`,
+      short: 'Kraft und Gegenkraft sind immer gleich groß.',
     },
   },
 ]

@@ -22,7 +22,8 @@ export function findPhysTaskWithError(course: string, errorId: string, levels: r
       const ref = { level, seed: rng.int(GENERATED_MIN, GENERATED_MAX) }
       if (!PHYS_CALCS.generatorOf(course, ref)?.errors.includes(errorId)) continue
       const calc = PHYS_CALCS.generatedCalc(course, ref, errorId)
-      if (calc?.task.steps.some((s) => s.choices.some((c) => c.errorRuleId === errorId))) return ref
+      // seit Schritt 3a-1 auch vergessene Kräfte im Freikörperbild (missedRuleId: die Kraft steht immer da)
+      if (calc?.task.steps.some((s) => s.choices.some((c) => c.errorRuleId === errorId || c.missedRuleId === errorId))) return ref
     }
   }
   return null

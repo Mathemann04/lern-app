@@ -1,8 +1,8 @@
 # Plan für Meilenstein 10: Physik 1
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
-Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). **Schritt 2a-1 fertig** (19.11.2026, gleichförmige Bewegung), **2a-2 fertig** (19.11.2026, beschleunigen und bremsen), **2a-3 fertig** (19.11.2026, Fall und senkrechter Wurf); als
-Nächstes 2b.
+Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
+**Schritt 3a-1 fertig** (20.11.2026, Freikörperbild und Newtons Axiome); als Nächstes 3a-2 (Kraft und Beschleunigung).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -439,7 +439,23 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        33 Rechenfehler (dazu sechs aus 2a-1 bis 2b-2), 12 Denkfehler, fünf Lernkarten. Drehwinkel als Funktion der Zeit kommt mit den Drehbewegungen
        (Schritt 7), Funktionen als Vektor bei Bedarf mit den Würfen.
 3. **Kräfte**
-   - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation.
+   - **3a:** Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation. Geteilt (20.11.2026):
+     - **3a-1 (fertig, 20.11.2026):** Tätigkeit „Kräfte“ (Rosé, Id `phys-kraefte`) mit den Bausteinen „Freikörperbild“ (Id `freikoerper`) und
+       „Newtons Axiome“ (Id `axiome`), nur geführt. „Freikörperbild antippen“ wie im Entwurf: Kräfte im Bild oder in der Liste an- und abwählen,
+       einmal prüfen, dann je Kraft „richtig“, „gehört nicht dazu“ oder „vergessen“ mit Begründung bzw. „richtig weggelassen“; jede Zeile nennt,
+       wer auf wen wirkt und wohin. 14 Szenen, auch gespiegelt: Grundlagen Buch auf dem Tisch (12 Situationen), Lampe am Kabel (7), Ball nach
+       dem Wurf (5, vier Lagen auf der Bahn), Puck auf glattem Eis (6); Vertiefung schiefe Ebene (haftet, rutscht gleichförmig oder schneller),
+       gezogene Kiste (waagrecht oder schräg), Klotz mit einer Stange an die Wand gedrückt, Lampe an zwei Seilen, danach „Resultierende Kraft“;
+       Klausurniveau Kiste auf dem anfahrenden oder bremsenden Lkw, Stapel (unterer oder oberer Körper), Klotz und Gewichtsstück über eine Rolle
+       (mit oder ohne Reibung), Aufzug (vier Fälle), Schlitten am Seil den Hang hinauf, bei Aufzug und Rolle zusätzlich „Kräfte vergleichen“.
+       Falsche Kräfte: Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne Berührung, Kraft in Bewegungsrichtung,
+       Hangabtrieb zusätzlich, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht zur Ebene, Reibung falsch herum oder ohne Grund,
+       Trägheitskraft, Seilkraft nicht längs des Seils. Rechenart „Gegenkraft“ (3. Axiom) auf denselben Szenen, ab Vertiefung mit Betrag und
+       Richtung. Bild „Freikörperbild“ (`ui/phys/ForceFigure.tsx`): Pfeile am Angriffspunkt, Länge im Verhältnis der Beträge, Namen weichen
+       aus; beim Ergebnis das fertige Bild. 15 Wissensfragen, 26 Rechenfehler, 15 Denkfehler, vier Lernkarten.
+     - **3a-2:** Kraft und Beschleunigung: $\sum F = m\,a$ mit den Bewegungsgleichungen (Brems- und Antriebskraft aus Weg oder Zeit, Masse aus
+       Kraft und Beschleunigung, resultierende Kraft aus mehreren Kräften längs einer Geraden), Faktorfragen; Ergebnis als Zahl, also auch frei.
+     - **3a-3:** Gewicht und Gravitation: Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz mit dem Abstand der Mittelpunkte.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
@@ -874,6 +890,13 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   immer gleich $\mu_H F_N$; Seilkraft gleich dem Gewicht; $a = g$ an der Rolle; falsche Teilmasse in der Kette; Federn
   parallel und in Reihe vertauscht; Aufzug nach der Fahrtrichtung statt nach der Beschleunigung; $\frac vr$ statt
   $\frac{v^2}{r}$; Masse auf der Drehscheibe nicht gekürzt.
+  Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
+  Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
+  zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:
+  Gewichtskraft, Kraft einer Fläche, Reibung, Seil oder Stange; resultierende Kraft in Bewegungsrichtung, $0$ trotz Beschleunigung, eine
+  einzelne Kraft als resultierende, gegen die Bewegung bei gleichbleibender Geschwindigkeit; Kräfte gleich groß trotz Beschleunigung, größer
+  und kleiner nach der Fahrtrichtung; beim 3. Axiom Gleichgewicht für actio und reactio gehalten, Gegenkraft einer anderen Wechselwirkung,
+  keine Gegenkraft, Gegenkraft in dieselbe Richtung, anders groß.
 - **Impuls:** Vorzeichen der Richtung; Höchstkraft mal Zeit; Rückprall nicht mitgezählt; Beträge statt Vektoren
   abgezogen.
 - **Denkfehler der Wissensfragen** (seit 1a-1 in `phys/misconceptions/`: Umrechnungsfaktor hat den Wert der Zahl darin,

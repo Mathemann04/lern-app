@@ -8,6 +8,7 @@ import { ThermoScales } from '../phys/ThermoScales.tsx'
 import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
+import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { gaussAllShown } from '../../engine/phys/deviation.ts'
@@ -302,7 +303,7 @@ function MechExample({ example }: { example: MechCardExample }) {
 // Physik (M10): Rechnung des Baukastens mit Rechenweg und, bei Umrechnungen, der gekürzten Kette, bei Temperaturen den drei
 // Skalen mit allen Werten, bei Genauigkeit und Runden dem Zahlenstrahl, bei Messreihen dem Bild „Messreihe“, bei
 // Messabweichungen Zielscheibe bzw. Gauß-Kurve, bei Skalaren und Vektoren der fertigen Pfeilkette bzw. dem Kreisbogen, bei
-// Bewegungen dem Bild „Bewegung abspielen“
+// Bewegungen dem Bild „Bewegung abspielen“, bei Kräften dem Freikörperbild
 function PhysExample({ example }: { example: PhysCardExample }) {
   const { course, kind, level, seed, sub } = example.phys
   const task = useMemo(() => physCardExample(course, kind, level, seed, sub)?.task, [course, kind, level, seed, sub])
@@ -325,6 +326,8 @@ function PhysExample({ example }: { example: PhysCardExample }) {
       {gauss && <GaussCurve figure={gaussAllShown(gauss)} solved />}
       {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
       {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
+      {/* Kräfte (Schritt 3a-1): das fertige Freikörperbild bzw. bei der Gegenkraft die Kraft in der Szene */}
+      {(task.resultForces ?? task.steps[0]?.forces) && <ForceFigure figure={task.resultForces ?? task.steps[0].forces!} />}
     </>
   )
 }

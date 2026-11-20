@@ -135,3 +135,4 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Schritte und Texte, jede Regel kommt vor und steht auf einer Karte, Abwechslung je Baustein und Stufe: mindestens 65
   Formen unter 200, keine über 5 % an 400 gemessen), `phys/guessing.test.ts` (Ratefallen wie Chemie), Browser-Test `e2e/physik.spec.ts`.
 - Tätigkeit „Bewegungen“ (Schritt 2a-1 bis 2b-3): Notizen in `.claude/rules/physik-bewegung.md`.
+- Tätigkeit „Kräfte“ (seit Schritt 3a-1): Notizen in `.claude/rules/physik-kraefte.md`.

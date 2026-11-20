@@ -70,9 +70,11 @@ test('Fach „Physik 1“: Tätigkeiten nach Teilen der Vorlesung, kommende blas
   await expect(page.getByRole('heading', { name: 'Physik 1', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Grundlagen', 'Kinematik', 'Dynamik', 'Schwingungen'])
   await expect(page.getByRole('link', { name: /^Einheiten und Messwerte/ })).toHaveAttribute('href', '#/thema/phys-einheiten')
-  // acht Tätigkeiten kommen noch (ohne Link); „Bewegungen“ gibt es seit Schritt 2a-1 (e2e/physik-bewegung.spec.ts)
-  await expect(page.getByText('kommt noch', { exact: true })).toHaveCount(8)
+  // sieben Tätigkeiten kommen noch (ohne Link); „Bewegungen“ gibt es seit Schritt 2a-1 (e2e/physik-bewegung.spec.ts), „Kräfte“ seit
+  // Schritt 3a-1 (e2e/physik-kraefte.spec.ts)
+  await expect(page.getByText('kommt noch', { exact: true })).toHaveCount(7)
   await expect(page.getByRole('link', { name: /^Bewegungen/ })).toHaveAttribute('href', '#/thema/phys-bewegung')
+  await expect(page.getByRole('link', { name: /^Kräfte/ })).toHaveAttribute('href', '#/thema/phys-kraefte')
   await expect(page.getByRole('link', { name: /^Diagramme/ })).toHaveCount(0)
   await expect(page.getByText(/^Demnächst/)).toHaveCount(0)
   await expectCleanPage(page, 'Physik 1')

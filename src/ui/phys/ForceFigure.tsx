@@ -1,0 +1,235 @@
+import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
+import { dir, onBox, tipOf } from '../../engine/phys/forces.ts'
+import { Formula } from '../Formula.tsx'
+
+// Freikörperbild (Physik, M10 Schritt 3a-1): Szene mit Unterlage, Körper, Seilen und Rollen, die Kräfte als Pfeile. Zum Antippen
+// (onToggle): ungewählte Pfeile gestrichelt und grau, gewählte kräftig in ihrer Farbe; nach dem Prüfen (verdicts) die richtigen
+// in ihrer Farbe, vergessene gestrichelt in ihrer Farbe, zu Unrecht gewählte rot, richtig weggelassene blass. Ohne onToggle ein
+// fertiges Bild (Ergebnis, Lernkarte). Die Engine rechnet Lage und Länge (engine/phys/forces.ts); y zeigt dort nach oben.
+
+export type ForceVerdict = 'hit' | 'wrong' | 'missed' | 'skipped'
+
+type Props = {
+  figure: ForceFigureData
+  // gewählte Pfeile (Ids); ohne Angabe: alle gezeigten Pfeile sind gewählt (fertiges Bild)
+  selected?: readonly string[]
+  verdicts?: Readonly<Record<string, ForceVerdict>>
+  onToggle?: (id: string) => void
+  label?: string
+}
+
+const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
+const C = {
+  line: 'var(--color-zinc-600)',
+  hatch: 'var(--color-zinc-400)',
+  off: 'var(--color-zinc-400)',
+  offText: 'var(--color-zinc-500)',
+  bad: 'var(--vec-bad)',
+  surface: 'var(--color-surface)',
+}
+const TONE: Readonly<Record<ArrowTone, string>> = { a: 'var(--vec-a)', b: 'var(--vec-b)', c: 'var(--vec-c)', r: 'var(--vec-r)' }
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Props) {
+  const { view } = figure
+  // Bildkoordinaten: y nach unten
+  const P = (p: Pt) => ({ x: r1(p.x), y: r1(-p.y) })
+  const pts = (ps: readonly Pt[]) => ps.map((p) => `${P(p).x},${P(p).y}`).join(' ')
+  const pct = (p: Pt) => ({ left: `${((p.x - view.x) / view.w) * 100}%`, top: `${((view.y + view.h - p.y) / view.h) * 100}%` })
+  const arrows = figure.shown ? figure.arrows.filter((a) => figure.shown!.includes(a.id)) : figure.arrows
+  const chosen = (id: string) => (selected ? selected.includes(id) : true)
+  const style = (a: ForceArrow) => {
+    const v = verdicts?.[a.id]
+    if (v === 'hit') return { color: TONE[a.tone], width: 3, dash: undefined, text: TONE[a.tone], opacity: 1 }
+    if (v === 'missed') return { color: TONE[a.tone], width: 2.6, dash: '6 4', text: TONE[a.tone], opacity: 1 }
+    if (v === 'wrong') return { color: C.bad, width: 3, dash: undefined, text: C.bad, opacity: 1 }
+    if (v === 'skipped') return { color: C.off, width: 1.6, dash: '5 4', text: C.offText, opacity: 0.35 }
+    return chosen(a.id) ? { color: TONE[a.tone], width: 3, dash: undefined, text: TONE[a.tone], opacity: 1 } : { color: C.off, width: 1.8, dash: '5 4', text: C.offText, opacity: 1 }
+  }
+  const interactive = onToggle !== undefined && verdicts === undefined
+  const maxWidth = Math.min(430, view.w * 1.45, (290 * view.w) / view.h)
+  const textLabels: { at: Pt; tex: string; color: string; size: string; key: string }[] = []
+  for (const p of figure.props) {
+    if (p.kind === 'wedge') textLabels.push({ at: wedgeLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: 'wedge' })
+    if (p.kind === 'motion') textLabels.push({ at: p.label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `m-${p.tex}` })
+    if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${p.tex}` })
+  }
+  return (
+    <figure
+      className="relative mx-auto w-full select-none"
+      style={{ maxWidth }}
+      role="img"
+      aria-label={label ?? `Freikörperbild: ${figure.body}`}
+      data-testid="force-figure"
+      data-state={verdicts ? 'checked' : interactive ? 'pick' : 'done'}
+    >
+      <svg viewBox={`${r1(view.x)} ${r1(-(view.y + view.h))} ${r1(view.w)} ${r1(view.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
+        {figure.props.map((p, i) => (
+          <PropShape key={i} prop={p} P={P} pts={pts} />
+        ))}
+        {arrows.map((a) => {
+          const s = style(a)
+          const tip = tipOf(a)
+          const u = dir(a.angle)
+          const head = Math.min(10, a.length * 0.45)
+          const base = { x: tip.x - u.x * head, y: tip.y - u.y * head }
+          const side = dir(a.angle + 90)
+          const wing = head * 0.48
+          return (
+            <g key={a.id} data-arrow={a.id} data-state={chosen(a.id) ? 'on' : 'off'} data-verdict={verdicts?.[a.id]} data-angle={a.angle} opacity={s.opacity}>
+              <line x1={P(a.from).x} y1={P(a.from).y} x2={P(base).x} y2={P(base).y} stroke={s.color} strokeWidth={s.width} strokeDasharray={s.dash} strokeLinecap="round" />
+              <polygon points={pts([tip, { x: base.x + side.x * wing, y: base.y + side.y * wing }, { x: base.x - side.x * wing, y: base.y - side.y * wing }])} fill={s.color} />
+            </g>
+          )
+        })}
+        {interactive &&
+          arrows.map((a) => {
+            const start = { x: a.from.x + dir(a.angle).x * a.length * 0.25, y: a.from.y + dir(a.angle).y * a.length * 0.25 }
+            return (
+              <line
+                key={`tap-${a.id}`}
+                data-tap={a.id}
+                x1={P(start).x}
+                y1={P(start).y}
+                x2={P(tipOf(a)).x}
+                y2={P(tipOf(a)).y}
+                stroke="transparent"
+                strokeWidth={22}
+                strokeLinecap="round"
+                pointerEvents="stroke"
+                className="cursor-pointer"
+                onClick={() => onToggle?.(a.id)}
+              />
+            )
+          })}
+      </svg>
+      {textLabels.map((l) => (
+        <span key={l.key} className={`pointer-events-none absolute whitespace-nowrap leading-none ${l.size}`} style={{ ...pct(l.at), transform: 'translate(-50%,-50%)', color: l.color, textShadow: HALO }}>
+          <Formula tex={l.tex} />
+        </span>
+      ))}
+      {arrows.map((a) => {
+        const s = style(a)
+        return (
+          <span
+            key={`l-${a.id}`}
+            data-label={a.id}
+            className="pointer-events-none absolute text-[0.9rem] whitespace-nowrap leading-none"
+            style={{ ...pct(a.label), transform: 'translate(-50%,-50%)', color: s.text, textShadow: HALO, opacity: s.opacity }}
+          >
+            <Formula tex={a.tex} />
+          </span>
+        )
+      })}
+    </figure>
+  )
+}
+
+function wedgeLabel(p: Extract<SceneProp, { kind: 'wedge' }>): Pt {
+  const mid = ((p.from + p.to) / 2) * (Math.PI / 180)
+  return { x: p.corner.x + Math.cos(mid) * 52, y: p.corner.y + Math.sin(mid) * 52 }
+}
+
+type ShapeProps = { prop: SceneProp; P: (p: Pt) => Pt; pts: (ps: readonly Pt[]) => string }
+
+function PropShape({ prop: p, P, pts }: ShapeProps) {
+  switch (p.kind) {
+    case 'floor': {
+      const hatch = []
+      for (let x = p.x0 + 6; x <= p.x1; x += 9) hatch.push(<line key={x} x1={P({ x, y: p.y }).x} y1={P({ x, y: p.y }).y} x2={P({ x: x - 7, y: p.y - 7 }).x} y2={P({ x: x - 7, y: p.y - 7 }).y} stroke={C.hatch} strokeWidth={1} />)
+      return (
+        <g data-prop="floor">
+          {hatch}
+          <line x1={P({ x: p.x0, y: p.y }).x} y1={P({ x: p.x0, y: p.y }).y} x2={P({ x: p.x1, y: p.y }).x} y2={P({ x: p.x1, y: p.y }).y} stroke={C.line} strokeWidth={2} />
+        </g>
+      )
+    }
+    case 'ceiling': {
+      const hatch = []
+      for (let x = p.x0; x <= p.x1 - 6; x += 9) hatch.push(<line key={x} x1={P({ x, y: p.y }).x} y1={P({ x, y: p.y }).y} x2={P({ x: x + 7, y: p.y + 7 }).x} y2={P({ x: x + 7, y: p.y + 7 }).y} stroke={C.hatch} strokeWidth={1} />)
+      return (
+        <g data-prop="ceiling">
+          {hatch}
+          <line x1={P({ x: p.x0, y: p.y }).x} y1={P({ x: p.x0, y: p.y }).y} x2={P({ x: p.x1, y: p.y }).x} y2={P({ x: p.x1, y: p.y }).y} stroke={C.line} strokeWidth={2} />
+        </g>
+      )
+    }
+    case 'wall': {
+      const hatch = []
+      const k = p.side === 'left' ? -1 : 1
+      for (let y = p.y0 + 6; y <= p.y1; y += 9) hatch.push(<line key={y} x1={P({ x: p.x, y }).x} y1={P({ x: p.x, y }).y} x2={P({ x: p.x + 7 * k, y: y - 7 }).x} y2={P({ x: p.x + 7 * k, y: y - 7 }).y} stroke={C.hatch} strokeWidth={1} />)
+      return (
+        <g data-prop="wall">
+          {hatch}
+          <line x1={P({ x: p.x, y: p.y0 }).x} y1={P({ x: p.x, y: p.y0 }).y} x2={P({ x: p.x, y: p.y1 }).x} y2={P({ x: p.x, y: p.y1 }).y} stroke={C.line} strokeWidth={2} />
+        </g>
+      )
+    }
+    case 'wedge': {
+      const r = 36
+      const a = P({ x: p.corner.x + r * Math.cos((p.from * Math.PI) / 180), y: p.corner.y + r * Math.sin((p.from * Math.PI) / 180) })
+      const b = P({ x: p.corner.x + r * Math.cos((p.to * Math.PI) / 180), y: p.corner.y + r * Math.sin((p.to * Math.PI) / 180) })
+      return (
+        <g data-prop="wedge">
+          <polygon points={pts(p.points)} fill="var(--color-zinc-100)" stroke="var(--color-zinc-500)" strokeWidth={1.5} strokeLinejoin="round" />
+          <path d={`M ${a.x} ${a.y} A ${r} ${r} 0 0 0 ${b.x} ${b.y}`} fill="none" stroke="var(--color-zinc-600)" strokeWidth={1.2} />
+        </g>
+      )
+    }
+    case 'box': {
+      const hw = p.w / 2
+      const hh = p.h / 2
+      const corners = [onBox(p.center, p.angle, -hw, -hh), onBox(p.center, p.angle, hw, -hh), onBox(p.center, p.angle, hw, hh), onBox(p.center, p.angle, -hw, hh)]
+      return (
+        <polygon
+          data-prop={p.main ? 'body' : 'box'}
+          points={pts(corners)}
+          fill={p.main ? 'var(--color-amber-100)' : 'var(--color-zinc-100)'}
+          stroke={p.main ? 'var(--color-amber-700)' : 'var(--color-zinc-400)'}
+          strokeWidth={p.main ? 1.8 : 1.2}
+          strokeLinejoin="round"
+        />
+      )
+    }
+    case 'ball':
+      return <circle data-prop={p.main ? 'body' : 'ball'} cx={P(p.center).x} cy={P(p.center).y} r={p.r} fill={p.main ? 'var(--color-amber-100)' : 'var(--color-zinc-100)'} stroke={p.main ? 'var(--color-amber-700)' : 'var(--color-zinc-400)'} strokeWidth={1.8} />
+    case 'rope':
+      return <polyline data-prop="rope" points={pts(p.points)} fill="none" stroke="var(--color-zinc-700)" strokeWidth={1.5} strokeLinejoin="round" />
+    case 'path':
+      return <polyline data-prop="path" points={pts(p.points)} fill="none" stroke="var(--color-zinc-400)" strokeWidth={1.2} strokeDasharray="4 4" />
+    case 'pulley':
+      return (
+        <g data-prop="pulley">
+          <line x1={P(p.center).x} y1={P(p.center).y} x2={P(p.mount).x} y2={P(p.mount).y} stroke="var(--color-zinc-500)" strokeWidth={2.5} />
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={p.r} fill={C.surface} stroke={C.line} strokeWidth={1.6} />
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={2} fill={C.line} />
+        </g>
+      )
+    case 'wheel':
+      return (
+        <g data-prop="wheel">
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={p.r} fill="var(--color-zinc-600)" />
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={p.r * 0.4} fill={C.surface} />
+        </g>
+      )
+    case 'cabin':
+      return (
+        <g data-prop="cabin">
+          <rect x={P({ x: p.x0, y: p.y1 }).x} y={P({ x: p.x0, y: p.y1 }).y} width={r1(p.x1 - p.x0)} height={r1(p.y1 - p.y0)} fill="none" stroke="var(--color-zinc-500)" strokeWidth={1.8} />
+          <line x1={P({ x: p.x0, y: p.y0 }).x} y1={P({ x: p.x0, y: p.y0 }).y} x2={P({ x: p.x1, y: p.y0 }).x} y2={P({ x: p.x1, y: p.y0 }).y} stroke={C.line} strokeWidth={3} />
+        </g>
+      )
+    case 'rod':
+      return <line data-prop="rod" x1={P(p.from).x} y1={P(p.from).y} x2={P(p.to).x} y2={P(p.to).y} stroke="var(--color-zinc-500)" strokeWidth={6} strokeLinecap="round" />
+    case 'motion': {
+      const tip = { x: p.from.x + dir(p.angle).x * p.length, y: p.from.y + dir(p.angle).y * p.length }
+      const back = (k: number) => ({ x: tip.x + dir(p.angle + 180 + k).x * 7, y: tip.y + dir(p.angle + 180 + k).y * 7 })
+      return (
+        <g data-prop="motion" data-motion={p.tex} data-angle={p.angle}>
+          <line x1={P(p.from).x} y1={P(p.from).y} x2={P(tip).x} y2={P(tip).y} stroke="var(--color-zinc-600)" strokeWidth={1.4} />
+          <polyline points={pts([back(-28), tip, back(28)])} fill="none" stroke="var(--color-zinc-600)" strokeWidth={1.4} strokeLinejoin="round" />
+        </g>
+      )
+    }
+  }
+}

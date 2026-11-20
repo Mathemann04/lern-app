@@ -6,12 +6,14 @@ import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { BEWEGUNG_BANK } from './bank/bewegung.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
+import { KRAEFTE_BANK } from './bank/kraefte.ts'
 import { physFreeTask } from './free.ts'
 import { ABWEICHUNGEN_GENERATORS } from './generators/abweichungen.ts'
 import { BESCHLEUNIGT_GENERATORS } from './generators/beschleunigt.ts'
 import { ABSCHNITTE_GENERATORS } from './generators/abschnitte.ts'
 import { EINHOLEN_GENERATORS } from './generators/einholen.ts'
 import { FALL_GENERATORS } from './generators/fall.ts'
+import { KRAEFTE_GENERATORS } from './generators/freikoerper.ts'
 import { FUNKTIONEN_GENERATORS } from './generators/funktionen.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { GRENZEN_GENERATORS } from './generators/grenzen.ts'
@@ -27,6 +29,8 @@ import { BEWEGUNG_MISCONCEPTIONS } from './misconceptions/bewegung.ts'
 import { BEWEGUNG_WHY } from './misconceptions/bewegungWhy.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './misconceptions/einheiten.ts'
 import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
+import { KRAEFTE_MISCONCEPTIONS } from './misconceptions/kraefte.ts'
+import { KRAEFTE_WHY } from './misconceptions/kraefteWhy.ts'
 
 // Engine der Physik-Tätigkeiten (M10, Ids „phys-…“) für die Oberfläche (ui/courseEngines.ts): die allgemeine Engine für
 // Wissensfragen und Rechnungen (quiz/topicEngine.ts) mit den Rechnungen der Physik. Physik ist vor allem Rechnen: Drei von
@@ -39,6 +43,8 @@ const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   // seit Schritt 2a-1: Bewegungen (Baustein „Gleichförmige Bewegung“), seit 2a-2 „Beschleunigen und Bremsen“, seit 2a-3 „Freier Fall
   // und senkrechter Wurf“, seit 2b-1 „Einholen und Treffen“, seit 2b-2 „Bewegung in Abschnitten“, seit 2b-3 „Bewegungsfunktionen“
   'phys-bewegung': [...GLEICHFOERMIG_GENERATORS, ...BESCHLEUNIGT_GENERATORS, ...FALL_GENERATORS, ...EINHOLEN_GENERATORS, ...ABSCHNITTE_GENERATORS, ...GRENZEN_GENERATORS, ...FUNKTIONEN_GENERATORS],
+  // seit Schritt 3a-1: Kräfte (Bausteine „Freikörperbild“ und „Newtons Axiome“)
+  'phys-kraefte': [...KRAEFTE_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
@@ -46,6 +52,7 @@ export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<str
 const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: readonly { id: string; name: string; wrongText: string }[]; readonly why: Readonly<Record<string, Explanation>> }[] = [
   { bank: EINHEITEN_BANK, misconceptions: EINHEITEN_MISCONCEPTIONS, why: EINHEITEN_WHY },
   { bank: BEWEGUNG_BANK, misconceptions: BEWEGUNG_MISCONCEPTIONS, why: BEWEGUNG_WHY },
+  { bank: KRAEFTE_BANK, misconceptions: KRAEFTE_MISCONCEPTIONS, why: KRAEFTE_WHY },
 ]
 
 export const PHYS_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
