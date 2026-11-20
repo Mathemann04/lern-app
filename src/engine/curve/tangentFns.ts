@@ -36,6 +36,8 @@ export const evIsZero = (a: EVal): boolean => a.length === 0
 export const evRational = (a: EVal): Rational | null => (a.length === 0 ? ZERO : a.length === 1 && a[0].n === 0 ? a[0].c : null)
 // Kehrwert eines einzelnen Glieds (für die Normale); null bei Summen
 export const evRecip = (a: EVal): EVal | null => (a.length === 1 ? [{ n: -a[0].n, c: ratDiv(ONE, a[0].c) }] : null)
+// a / b für ein einzelnes Glied b (seit 7b: Parameter auflösen); null bei Summen oder b = 0
+export const evDiv = (a: EVal, b: EVal): EVal | null => (b.length === 1 ? a.map((t) => ({ n: t.n - b[0].n, c: ratDiv(t.c, b[0].c) })) : null)
 
 const ePow = (n: number) => (n === 1 ? 'e' : `e^{${n}}`)
 // ein Glied mit c > 0
@@ -59,17 +61,17 @@ export function evLatex(a: EVal): string {
     })
     .join('')
 }
-// a · x als LaTeX (a ≠ 0): „3x“, „-x“, „3e \cdot x“, „\left(e^{2} - 1\right)x“
-function coefX(a: EVal): string {
+// a · x als LaTeX (a ≠ 0): „3x“, „-x“, „3e \cdot x“, „\left(e^{2} - 1\right)x“; seit 7b auch mit anderem Buchstaben (z. B. a statt x)
+function coefX(a: EVal, v: string): string {
   const r = evRational(a)
-  if (r) return r.n === r.d ? 'x' : r.n === -r.d ? '-x' : `${ratLatex(r)}x`
-  if (a.length === 1) return `${evLatex(a)} \\cdot x`
-  return `\\left(${evLatex(a)}\\right)x`
+  if (r) return r.n === r.d ? v : r.n === -r.d ? `-${v}` : `${ratLatex(r)}${v}`
+  if (a.length === 1) return `${evLatex(a)} \\cdot ${v}`
+  return `\\left(${evLatex(a)}\\right)${v}`
 }
-// Gerade m · x + b als LaTeX
-export function lineLatex(m: EVal, b: EVal): string {
+// Gerade m · x + b als LaTeX (v: Buchstabe statt x)
+export function lineLatex(m: EVal, b: EVal, v = 'x'): string {
   if (evIsZero(m)) return evLatex(b)
-  const head = coefX(m)
+  const head = coefX(m, v)
   if (evIsZero(b)) return head
   const tail = evLatex(b)
   return tail.startsWith('-') ? `${head} - ${tail.slice(1)}` : `${head} + ${tail}`
@@ -168,9 +170,9 @@ export type TFn = {
 
 // ---------------------------------------------------------------- Polynome
 
-const polyFromRoots = (c: Rational, roots: readonly number[]): Poly => roots.reduce<Poly>((p, r) => polyMul(p, poly(-r, 1)), poly(c))
-const integrate = (p: Poly, d: Rational): Poly => [d, ...p.map((c, k) => ratDiv(c, rat(k + 1)))]
-const differentiate = (p: Poly): Poly => {
+export const polyFromRoots = (c: Rational, roots: readonly number[]): Poly => roots.reduce<Poly>((p, r) => polyMul(p, poly(-r, 1)), poly(c))
+export const integrate = (p: Poly, d: Rational): Poly => [d, ...p.map((c, k) => ratDiv(c, rat(k + 1)))]
+export const differentiate = (p: Poly): Poly => {
   const out = p.slice(1).map((c, k) => ratMul(c, rat(k + 1)))
   return out.length === 0 ? [ZERO] : out
 }
@@ -178,9 +180,9 @@ const lcm = (a: bigint, b: bigint): bigint => {
   const g = (u: bigint, v: bigint): bigint => (v === 0n ? u : g(v, u % v))
   return (a / g(a, b)) * b
 }
-const maxNum = (p: Poly) => Math.max(...p.map((c) => Math.abs(Number(c.n))))
-const maxDen = (p: Poly) => Math.max(...p.map((c) => Number(c.d)))
-const allInteger = (p: Poly) => p.every(isInteger)
+export const maxNum = (p: Poly) => Math.max(...p.map((c) => Math.abs(Number(c.n))))
+export const maxDen = (p: Poly) => Math.max(...p.map((c) => Number(c.d)))
+export const allInteger = (p: Poly) => p.every(isInteger)
 
 // Linearfaktor als LaTeX: „x“, „(x - 2)“, „(x + 3)“, mit Hochzahl
 function linFactor(r: number, m: number): string {
@@ -210,7 +212,7 @@ function critOf(roots: readonly number[], sign: (x: Rational) => number): Crit[]
   })
 }
 
-const pickDistinct = (rng: Rng, count: number, lo: number, hi: number, avoid: readonly number[] = []): number[] | null => {
+export const pickDistinct = (rng: Rng, count: number, lo: number, hi: number, avoid: readonly number[] = []): number[] | null => {
   const pool = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter((v) => !avoid.includes(v))
   if (pool.length < count) return null
   return rng.shuffle(pool).slice(0, count)
@@ -266,6 +268,22 @@ function polyFn(rng: Rng, level: Level, pattern: PolyPattern): TFn | null {
   if (maxDen(f) > (level >= 4 ? 4 : 1) || maxNum(f) > POLY_LIMITS.f || maxNum(fd) > POLY_LIMITS.d || !allInteger(fd)) return null
   if (!allInteger(f) && f.filter((v) => !isInteger(v)).length > 2) return null
   const crit = critOf(roots, (x) => ratSign(polyAt(fd, x)))
+  const dLatex = ratPolyLatex(fd)
+  const factored = factoredLatex(c, roots)
+  const xs = crit.map((k) => `$x = ${k.x}$`)
+  const solve =
+    polyDeg(fd) === 1
+      ? `$f'(x) = ${dLatex} = ${factored} = 0$ hat die Lösung ${xs[0]}.`
+      : `Zerlegen: $f'(x) = ${dLatex} = ${factored}$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${listText(xs)}.`
+  // f' linear (c·x + b): beim Auflösen nicht durch c geteilt
+  const solveWrongs: SolveWrong[] = polyDeg(fd) === 1 ? [{ xs: [ratNeg(fd[0])], rule: 'unt-tan-lin-divide' }] : []
+  return { ...polyTFn(f, pattern), crit, solve, solveWrongs, x0s: [-2, -1, 1, 2, 3].filter((v) => !crit.some((k) => k.x === v)) }
+}
+
+// Polynom f mit Ableitung, falschen Ableitungen und Rechenweg, ohne Stellen mit waagrechter Tangente (seit 7b auch für die
+// zweite Funktion bei parallelen Tangenten und für Funktionenscharen)
+export function polyTFn(f: Poly, shape: string): TFn {
+  const fd = differentiate(f)
   const fLatex = ratPolyLatex(f)
   const dLatex = ratPolyLatex(fd)
   const powerExp: Poly = f.map((v, k) => (k === 0 ? ZERO : ratMul(v, rat(k))))
@@ -275,26 +293,18 @@ function polyFn(rng: Rng, level: Level, pattern: PolyPattern): TFn | null {
     { term: { parts: [{ poly: powerFactor, k: 0 }], latex: ratPolyLatex(powerFactor) }, rule: 'unt-tan-d-power-factor' },
     ...(isZero(f[0]) ? [] : [{ term: { parts: [{ poly: polyAdd(fd, poly(f[0])), k: 0 }], latex: ratPolyLatex(polyAdd(fd, poly(f[0]))) }, rule: 'unt-tan-d-const' }]),
   ]
-  const factored = factoredLatex(c, roots)
-  const xs = crit.map((k) => `$x = ${k.x}$`)
-  const solve =
-    polyDeg(fd) === 1
-      ? `$f'(x) = ${dLatex} = ${factored} = 0$ hat die Lösung ${xs[0]}.`
-      : `Zerlegen: $f'(x) = ${dLatex} = ${factored}$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${listText(xs)}.`
-  // f' linear (c·x + b): beim Auflösen nicht durch c geteilt
-  const solveWrongs: SolveWrong[] = polyDeg(fd) === 1 ? [{ xs: [ratNeg(fd[0])], rule: 'unt-tan-lin-divide' }] : []
   return {
     family: 'polynome',
-    shape: pattern,
+    shape,
     f: { parts: [{ poly: f, k: 0 }], latex: fLatex },
     d: { parts: [{ poly: fd, k: 0 }], latex: dLatex },
     dWrongs,
     dHow: `Jede Potenz einzeln mit der Potenzregel $(x^{n})' = n\\,x^{n - 1}$: Hochzahl als Faktor vor, Hochzahl um $1$ kleiner. Die Zahl ohne $x$ fällt weg. Zusammen: $f'(x) = ${dLatex}$.`,
     dHint: 'Potenzregel für jeden Summanden: Hochzahl nach vorn, dann um $1$ verringern. Die Zahl ohne $x$ fällt weg.',
-    crit,
-    solve,
-    solveWrongs,
-    x0s: [-2, -1, 1, 2, 3].filter((v) => !crit.some((k) => k.x === v)),
+    crit: null,
+    solve: '',
+    solveWrongs: [],
+    x0s: [-2, -1, 1, 2, 3],
     expr: termExpr({ parts: [{ poly: f, k: 0 }], latex: '' }),
     polyF: f,
   }
@@ -302,16 +312,18 @@ function polyFn(rng: Rng, level: Level, pattern: PolyPattern): TFn | null {
 
 // ---------------------------------------------------------------- gebrochen-rational
 
-const linLatex = (r: number) => (r === 0 ? 'x' : r > 0 ? `x - ${r}` : `x + ${-r}`)
-const fracLatex = (top: string, bottom: string) => `\\frac{${top}}{${bottom}}`
+export const linLatex = (r: number) => (r === 0 ? 'x' : r > 0 ? `x - ${r}` : `x + ${-r}`)
+export const fracLatex = (top: string, bottom: string) => `\\frac{${top}}{${bottom}}`
 const QUOT_HOW = `Quotientenregel: $\\left(\\frac{u}{v}\\right)' = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}$.`
 const QUOT_HINT = 'Quotientenregel: $\\frac{u\'v - uv\'}{v^2}$, im Zähler zuerst die Ableitung des Zählers. Den Nenner quadrieren, nicht ausmultiplizieren.'
 
 // f = (a·x + b) / (x − r): keine waagrechte Tangente
 function quot1(rng: Rng): TFn | null {
-  const a = rng.pick([1, 2, 3, -1, -2])
-  const b = rng.int(-6, 6)
-  const r = rng.int(-3, 3)
+  return quot1Of(rng.pick([1, 2, 3, -1, -2]), rng.int(-6, 6), rng.int(-3, 3))
+}
+
+// f = (a·x + b) / (x − r) mit festen Zahlen (seit 7b auch für Tangenten durch einen Punkt und parallele Tangenten)
+export function quot1Of(a: number, b: number, r: number): TFn | null {
   const z = -a * r - b
   if (z === 0 || b === 0) return null
   const N = poly(b, a)
@@ -420,7 +432,7 @@ function quot3(rng: Rng, level: Level): TFn | null {
 // e^{kx} als LaTeX
 export const expLatex = (k: number) => `e^{${k === 1 ? '' : k === -1 ? '-' : k}x}`
 // Zahl als Faktor vor etwas: 1 → „“, −1 → „-“
-const coefLatex = (c: Rational) => (c.n === c.d ? '' : c.n === -c.d ? '-' : ratLatex(c))
+export const coefLatex = (c: Rational) => (c.n === c.d ? '' : c.n === -c.d ? '-' : ratLatex(c))
 // Polynom mal e^{kx}
 export function polyExpLatex(P: Poly, k: number): string {
   const nonzero = P.filter((c) => !isZero(c)).length
@@ -429,10 +441,38 @@ export function polyExpLatex(P: Poly, k: number): string {
   if (nonzero === 1) return `${ratPolyLatex(P)}\\,${expLatex(k)}`
   return `\\left(${ratPolyLatex(P)}\\right)${expLatex(k)}`
 }
-const polyExpTerm = (P: Poly, k: number): TTerm => ({ parts: [{ poly: P, k }], latex: polyExpLatex(P, k) })
+export const polyExpTerm = (P: Poly, k: number): TTerm => ({ parts: [{ poly: P, k }], latex: polyExpLatex(P, k) })
 
 const PRODUCT_HOW = `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $v = e^{kx}$, $v' = k\\,e^{kx}$ (Kettenregel).`
 const PRODUCT_HINT = 'Produktregel: $u\'v + uv\'$. Die Ableitung von $e^{kx}$ ist $k\\,e^{kx}$; danach $e^{kx}$ ausklammern.'
+
+// f = A·e^{kx} + c (seit 7b: Tangente durch einen Punkt auf der Asymptote y = c); c ≠ 0 oder k ≠ 1, sonst gäbe es nur einen
+// typischen Fehler beim Ableiten
+export function expPlusC(A: number, k: number, c: number): TFn {
+  const eL = expLatex(k)
+  const plusC = c === 0 ? '' : c > 0 ? ` + ${c}` : ` - ${-c}`
+  const f: TTerm = { parts: [{ poly: poly(A), k }, ...(c === 0 ? [] : [{ poly: poly(c), k: 0 }])], latex: `${coefLatex(rat(A))}${eL}${plusC}` }
+  const d: TTerm = { parts: [{ poly: poly(A * k), k }], latex: `${coefLatex(rat(A * k))}${eL}` }
+  const dWrongs = [
+    ...(k !== 1 ? [{ term: { parts: [{ poly: poly(A), k }], latex: `${coefLatex(rat(A))}${eL}` }, rule: 'unt-tan-d-chain' }] : []),
+    ...(c !== 0 ? [{ term: { parts: [{ poly: poly(A * k), k }, { poly: poly(c), k: 0 }], latex: `${d.latex}${plusC}` }, rule: 'unt-tan-d-const' }] : []),
+    { term: { parts: [{ poly: poly(0, A * k), k, n: -1 }], latex: `${ratPolyLatex(poly(0, A * k))}\\,e^{${k === 1 ? '' : k === -1 ? '-' : k}x - 1}` }, rule: 'unt-tan-d-exp-power' },
+  ]
+  return {
+    family: 'efunktion',
+    shape: `ec${k}`,
+    f,
+    d,
+    dWrongs,
+    dHow: `Kettenregel: $\\left(e^{kx}\\right)' = k\\,e^{kx}$, die Zahl davor bleibt stehen.${c === 0 ? '' : ' Die Zahl ohne $x$ fällt weg.'} Zusammen: $f'(x) = ${d.latex}$.`,
+    dHint: 'Die Ableitung von $e^{kx}$ ist $k\\,e^{kx}$ (innere Ableitung $k$). Die Zahl ohne $x$ fällt weg.',
+    crit: null,
+    solve: '',
+    solveWrongs: [],
+    x0s: [0, 1, -1],
+    expr: termExpr(f),
+  }
+}
 
 // f = a·e^{kx} − a·k·x + c: genau eine waagrechte Tangente bei x = 0
 function exp0(rng: Rng): TFn | null {
@@ -477,7 +517,7 @@ function exp0(rng: Rng): TFn | null {
 }
 
 // P(x) mit P' + k·P = Q: P = Q/k − Q'/k² + Q''/k³ − …
-function solveForP(Q: Poly, k: number): Poly {
+export function solveForP(Q: Poly, k: number): Poly {
   let P: Poly = [ZERO]
   let D: Poly = Q
   let sign = 1
@@ -509,15 +549,7 @@ function exp1(rng: Rng, level: Level): TFn | null {
   // P darf nicht nur eine Zahl sein und nicht dieselben Nullstellen haben wie Q
   if (polyDeg(P) < 1) return null
   const dP = differentiate(P)
-  const f = polyExpTerm(P, k)
-  const d = polyExpTerm(Q, k)
   const crit = critOf(roots, (x) => ratSign(polyAt(Q, x)))
-  const dWrongs: { term: TTerm; rule: string }[] = [
-    { term: polyExpTerm(dP, k), rule: 'unt-tan-d-product-half' },
-    { term: polyExpTerm(polyScale(P, rat(k)), k), rule: 'unt-tan-d-product-half' },
-    { term: polyExpTerm(polyScale(dP, rat(k)), k), rule: 'unt-tan-d-product-times' },
-    ...(k !== 1 ? [{ term: polyExpTerm(polyAdd(dP, P), k), rule: 'unt-tan-d-chain' }] : []),
-  ]
   const solveWrongs: SolveWrong[] = []
   if (!roots.includes(0)) solveWrongs.push({ xs: [...new Set([0, ...roots])].sort((u, v) => u - v).map((v) => rat(v)), rule: 'unt-tan-exp-zero' })
   // Folgefehler „nur u' · v“: Nullstellen von P'
@@ -525,19 +557,41 @@ function exp1(rng: Rng, level: Level): TFn | null {
     const z = ratDiv(ratNeg(dP[0]), dP[1])
     if (z.d <= 2n) solveWrongs.push({ xs: [z], rule: 'unt-tan-d-product-half' })
   }
+  return {
+    ...polyExpTFn(P, k, `e1${roots.length === 1 ? 'l' : roots[0] === roots[1] ? 'd' : 'q'}${k}`),
+    crit,
+    solve: `$${expLatex(k)}$ ist nie $0$ (immer positiv). Also muss $${ratPolyLatex(Q)} = ${factoredLatex(rat(lead), roots)} = 0$ sein: ${listText(crit.map((c) => `$x = ${c.x}$`))}.`,
+    solveWrongs,
+    x0s: level >= 4 ? [0, 1, -1].filter((v) => !roots.includes(v)) : roots.includes(0) ? [1, -1] : [0],
+  }
+}
+
+// f = P(x)·e^{kx} mit Ableitung, falschen Ableitungen und Rechenweg, ohne Stellen mit waagrechter Tangente (seit 7b auch für
+// Tangenten durch einen Punkt, parallele Tangenten und Funktionenscharen)
+export function polyExpTFn(P: Poly, k: number, shape: string): TFn {
+  const dP = differentiate(P)
+  const Q = polyAdd(dP, polyScale(P, rat(k)))
+  const f = polyExpTerm(P, k)
+  const d = polyExpTerm(Q, k)
+  const dWrongs: { term: TTerm; rule: string }[] = [
+    { term: polyExpTerm(dP, k), rule: 'unt-tan-d-product-half' },
+    { term: polyExpTerm(polyScale(P, rat(k)), k), rule: 'unt-tan-d-product-half' },
+    { term: polyExpTerm(polyScale(dP, rat(k)), k), rule: 'unt-tan-d-product-times' },
+    ...(k !== 1 ? [{ term: polyExpTerm(polyAdd(dP, P), k), rule: 'unt-tan-d-chain' }] : []),
+  ]
   const vLatex = expLatex(k)
   return {
     family: 'efunktion',
-    shape: `e1${roots.length === 1 ? 'l' : roots[0] === roots[1] ? 'd' : 'q'}${k}`,
+    shape,
     f,
     d,
     dWrongs,
     dHow: `${PRODUCT_HOW} Mit $u = ${ratPolyLatex(P)}$, $u' = ${ratPolyLatex(dP)}$, $v = ${vLatex}$, $v' = ${coefLatex(rat(k))}${vLatex}$: $f'(x) = ${plusLatex(polyExpLatex(dP, k), polyExpLatex(polyScale(P, rat(k)), k))}$. Ausklammern und zusammenfassen: $f'(x) = ${d.latex}$.`,
     dHint: PRODUCT_HINT,
-    crit,
-    solve: `$${vLatex}$ ist nie $0$ (immer positiv). Also muss $${ratPolyLatex(Q)} = ${factoredLatex(rat(lead), roots)} = 0$ sein: ${listText(crit.map((c) => `$x = ${c.x}$`))}.`,
-    solveWrongs,
-    x0s: level >= 4 ? [0, 1, -1].filter((v) => !roots.includes(v)) : roots.includes(0) ? [1, -1] : [0],
+    crit: null,
+    solve: '',
+    solveWrongs: [],
+    x0s: [0, 1, -1],
     expr: termExpr(f),
   }
 }

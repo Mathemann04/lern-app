@@ -12,6 +12,7 @@ import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { curveForm, nextCurveSeed, planCurveTask } from './curveEngine.ts'
 import { type TangentFamily, TANGENT_FAMILIES, evLatex, evOf, factoredLatex, lineLatex, termValue } from './tangentFns.ts'
 import { type TangentKind, type TangentTask, buildTangentTask, tangentFamilyOf } from './tangentTasks.ts'
+import { NEW_KINDS } from './tangentKinds.ts'
 import { rat } from '../rational.ts'
 
 // Tests der Frage „Tangenten“ (M13 Schritt 7a). Die Gegenprobe rechnet nicht mit der Engine: Sie liest die angezeigte Funktion und
@@ -233,7 +234,8 @@ describe('Tangenten: Bausteine, Ziehen, Fehler und Karten', () => {
 
   it('jeder Fehler der Tangenten kommt vor und steht auf genau seiner Karte', () => {
     const seen = new Set<string>()
-    for (const level of LEVELS) for (const family of TANGENT_FAMILIES) for (const kind of kindsAt(level)) for (const t of tasksOf(level, family, kind, 60)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
+    const allKinds = (level: Level): readonly TangentKind[] => (level >= 3 ? [...kindsAt(level), ...NEW_KINDS] : kindsAt(level))
+    for (const level of LEVELS) for (const family of TANGENT_FAMILIES) for (const kind of allKinds(level)) for (const t of tasksOf(level, family, kind, 60)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     for (const rule of CURVE_ERROR_RULES.filter((r) => r.id.startsWith('unt-tan-'))) {
       expect(seen.has(rule.id), rule.id).toBe(true)
       expect(CURVE_CARD_LIST.filter((c) => c.errors.includes(rule.id)).map((c) => c.id), rule.id).toEqual([rule.card])
