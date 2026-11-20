@@ -196,13 +196,16 @@ function horizontalStep(rng: Rng, fn: TFn, ys: readonly EVal[]): GuidedStep {
   wrongs.push({ content: listText(crit.map((c) => `$x = ${c.x}$`)), rule: 'unt-tan-h-vertical' })
   if (ys.some((y) => y.length > 0)) wrongs.push({ content: '$y = 0$', rule: 'unt-tan-h-zero' })
   const xs = crit.map((c) => c.x)
+  // gefragt sind die Geraden: Dieselben Höhen nur an anderen Stellen (bei Stellen ±x) wären dieselben Tangenten (Befund der Prüfung zu 7c)
+  const setKey = (vs: readonly EVal[]) => [...new Set(vs.map(evLatex))].sort().join('|')
+  const other = (vs: readonly EVal[] | null): vs is EVal[] => vs !== null && setKey(vs) !== setKey(ys)
   const minus = heights(xs, (x) => termExact(fn.f, -x))
-  if (minus && xs.some((x) => x !== 0)) wrongs.push({ content: text(minus), rule: 'unt-tan-y-minus' })
+  if (other(minus) && xs.some((x) => x !== 0)) wrongs.push({ content: text(minus), rule: 'unt-tan-y-minus' })
   const times = heights(xs, (x) => powerTimes(fn, x, false) ?? termExact(fn.f, x))
-  if (times) wrongs.push({ content: text(times), rule: 'unt-tan-power-times' })
+  if (other(times)) wrongs.push({ content: text(times), rule: 'unt-tan-power-times' })
   if (fn.family === 'efunktion' && xs.includes(0)) {
     const zero = heights(xs, (x) => termExact(fn.f, x, x === 0 ? 'zero' : undefined))
-    if (zero) wrongs.push({ content: text(zero), rule: 'unt-tan-e0' })
+    if (other(zero)) wrongs.push({ content: text(zero), rule: 'unt-tan-e0' })
   }
   return choiceStep(rng, {
     id: 'tangenten',

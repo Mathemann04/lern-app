@@ -28,6 +28,9 @@ const wrongVerdict = (rule: string, why?: Explanation): FreeVerdict => {
 const OTHER: FreeVerdict = { kind: 'wrong', title: 'Das stimmt noch nicht.', message: 'Rechne noch einmal nach.', marks: [[true]] }
 const EMPTY: FreeVerdict = { kind: 'unreadable', title: 'Noch nichts eingetragen.', message: 'Tippe deine Antwort in das Kästchen.', marks: [[true]] }
 
+// „x = “, „u = “ oder „a = “ vor einer Zahl darf stehen (M13 Schritt 7c, Tangenten)
+const withoutName = (latex: string) => latex.replace(/^[a-z]\s*=/, '').trim()
+
 // --- Listen von Stellen
 
 // „1; -2“, „\{1, -2\}“ → Zahlen; null: leer; string: nicht lesbar (Grund)
@@ -40,7 +43,7 @@ export function readList(raw: string): number[] | string | null {
     .trim()
   const parts = text
     .split(/[;,]/)
-    .map((p) => p.trim())
+    .map((p) => withoutName(p.trim()))
     .filter((p) => p !== '')
   if (parts.length === 0) return null
   const out: number[] = []
@@ -101,7 +104,7 @@ export function listEntries(o: ListEntryOptions): ExamEntries {
 // --- eine Zahl
 
 export function numberEntries(label: string, target: number, wrongs: readonly NumberWrong[], name?: string): ExamEntries {
-  const read = (input: readonly (readonly string[])[]) => readEntry(input[0]?.[0] ?? '')
+  const read = (input: readonly (readonly string[])[]) => readEntry(withoutName(input[0]?.[0] ?? ''))
   return {
     groups: [{ shape: 'number', label, count: 1, ...(name ? { name } : {}) }],
     keyboard: KEYBOARD,
@@ -135,7 +138,7 @@ function readTerm(raw: string): Expr | string | null {
   // „y =“, „t(x) =“ oder „f'(x) =“ davor darf stehen
   const latex = raw
     .trim()
-    .replace(/^(y|[a-z](_\{?a\}?)?(')?\(x\))\s*=/, '')
+    .replace(/^(y|[a-z](_\{?a\}?)?('|\^\{?\\prime\}?)?(\\left)?\(x(\\right)?\))\s*=/, '')
     .trim()
   if (latex === '') return null
   const parsed = parseLatex(latex)

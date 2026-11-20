@@ -1732,6 +1732,11 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Differenzenquotienten, $f' = 0$ an den Stellen, Tangente berührt in $x_0$, Tangenten durch $P$, $f' = g'$, mit dem gefundenen $a$ geht die Tangente
   durch $P$, „Ja“ genau dann, wenn $Q$ auf $t$ liegt); Eintippen (richtig gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler erkannt);
   Anteile; Abwechslung. Browser-Tests in `e2e/math-exam.spec.ts`.
+- **Unabhängige Prüfung** (1 500 Aufgaben mit eigener Rechnung an der angezeigten Funktion, alle Stellen in $[-10, 10]$ gesucht, etwa 8 000 eingetippte
+  Fehler und 29 000 unsinnige Eingaben): Mathematik der richtigen Antworten und Bewertung ohne Befund. Behoben (auch in der Tätigkeit): Bei den
+  Berührstellen war die Antwort „eine Lösung vergessen“ manchmal leer (es fielen beide Stellen weg) oder fehlte; bei waagrechten Tangenten an $\pm x$
+  nannte „mit $-x$ eingesetzt“ dieselben Geraden wie die richtige Antwort, nur an der anderen Stelle (fällt jetzt weg). Eingetippt zählt jetzt auch
+  „$t\left(x\right) =$“, wie MathLive es schreibt, und „$x =$“, „$u =$“, „$a =$“ vor den Zahlen.
 
 ## Bekannte Risiken
 

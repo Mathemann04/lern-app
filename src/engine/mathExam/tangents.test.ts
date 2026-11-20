@@ -184,6 +184,27 @@ describe('Klausuraufgabe Tangenten', () => {
     expect(errors).toBeGreaterThan(SEEDS.length * 3)
   })
 
+  it('Befunde der Prüfung: keine leere Antwort, keine falsche Antwort mit denselben waagrechten Tangenten, Namen vor der Eingabe erlaubt', () => {
+    const ysOf = (content: string) => [...new Set([...content.matchAll(/\$y = ([^$]+)\$/g)].map((m) => m[1]))].sort().join('|')
+    let named = 0
+    for (let seed = 1; seed <= 400; seed++) {
+      const task = examTask(seed)
+      const answers = truthAnswers(task)
+      for (const [id, { build, option }] of truthOf(task)) {
+        for (const o of build.options) expect(o.content.trim(), `${task.form} ${id}`).not.toBe('')
+        if (id.endsWith('-tangenten'))
+          for (const o of build.options) if (o.id !== option.id && /\$y = /.test(o.content)) expect(ysOf(o.content), `${task.form} ${o.content}`).not.toBe(ysOf(option.content))
+        if (!build.entries) continue
+        // so, wie MathLive es schreibt: „t\left(x\right)=“, „x=-2;x=0“, „a=3“
+        const formulas = [...option.content.matchAll(/\$([^$]*)\$/g)].map((m) => m[1].replace(/\(x\)/g, '\\left(x\\right)').replace(/ = /g, '='))
+        const typed = formulas.length === 1 ? formulas[0] : formulas.join(';')
+        expect(gradeExam(task, { ...answers, [id]: entryAnswer([[typed]]) }).points, `${task.form} ${id}: ${typed}`).toBe(totalPoints(task))
+        named++
+      }
+    }
+    expect(named).toBeGreaterThan(500)
+  })
+
   it('Arten wie in den Altklausuren: meist waagrechte Tangenten, jede Art und jede Funktion kommt vor', () => {
     const picks = Array.from({ length: 2000 }, (_, i) => examPick(i))
     const share = (k: string) => picks.filter((p) => p.kind === k).length / picks.length

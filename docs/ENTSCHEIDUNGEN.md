@@ -3018,6 +3018,9 @@ Neue Entscheidungen unten anfügen.
     Antwort davor, alle Fragen stehen gleichzeitig da).
   - **Eintippen** bei Ableitung, Stellen, Berührstellen, Tangente und $a$ (dort, wo man in der Klausur ein Ergebnis hinschreibt); Art, Höhen der
     waagrechten Tangenten, Bedingung in $u$, Steigungen und Punktprobe nur zum Auswählen. Die Ableitung zählt in jeder gleichwertigen Form.
+  - **Nach der unabhängigen Prüfung** (1 500 Aufgaben nachgerechnet, Mathematik ohne Befund): Eine falsche Antwort zu waagrechten Tangenten, die
+    dieselben Geraden nennt (nur anderen Stellen zugeordnet), fällt weg, weil nach den Geraden gefragt ist. „Eine Lösung vergessen“ bei den
+    Berührstellen lässt genau eine Stelle weg; die Nummern ziehen dabei gleich viele Zufallszahlen wie vorher, damit sie dieselben Aufgaben bauen.
 - 20.11.2026: M10 Schritt 3a-2 (Baustein „Kraft und Beschleunigung“ in „Kräfte“, Spur B). Entscheidungen:
   - **Ein Baustein, zwei Rechenarten:** „kraft-beschleunigung“ (Grundlagen eine Formel aus $F = m\,a$ in SI bzw. zwei Kräfte längs der Fahrt;
     Vertiefung Kraft und Bewegung in beide Richtungen mit Umrechnen; Klausurniveau mehrere Kräfte mit Ansatz, allgemeiner Lösung, Grenzfall,
