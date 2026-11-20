@@ -10,7 +10,7 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“
-fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
+fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -102,3 +102,14 @@ fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“)
   Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
   Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.
+- Tangenten, weitere Arten (7b): `TangentKind` dazu `durch`, `parallel`, `parameter`, `liegt` (`NewKind`, `NEW_KINDS`, `isNewKind`), nur ab Stufe 3
+  (`kindPossible`), jede Funktion. `curve/tangentSteps.ts` (aus 7a ausgelagert): `choiceStep`, `derivStep`, `pointStep`, `equationStep`, `weighted`,
+  `evOk`, `powerTimes`, `sameTerm`. `curve/tangentKinds.ts`: `buildNewKind` → `KindBuilt` (Schritte, Ergebnis, Bild, `fn`, `g`, `point` mit Name P/Q,
+  `shape`, `pattern`, `formLatex`), in `tangentTasks.ts` `fromNew` (Form `…:tan:<Art>:<Funktion>:<shape>:<pattern>:…`). `durch`: `touchPoly` (Gleichung
+  in u als Polynom: N·D + Z·(x_P − u) − y_P·D², mit e nur bei y_P = Zahl ohne x, `eConst`), `throughSetup` (rückwärts über eine ganze Stelle u₁, `intRoots`,
+  Rest konstant oder quadratisch ohne Nullstelle), Schritte `ansatz` (Terme in u über `inU`, Klammern `factorParen`), `beruehrstellen`, `tangenten-p`
+  (`t_{1}`, `t_{2}`; falsche ohne doppelte Gerade). Funktionen `throughFn` (Parabel, kubisch, q1, q2, `expPlusC` aus `tangentFns.ts`, quadratisch mal e).
+  `parallel`: `parallelSetup` (f = g + h), Schritte `ableitungen`, `stellen-par`, `steigung`; Bild mit `second` in `tangentGraph`. `parameter`: `paramFn`
+  (`ParamFn` mit u, du, v, dv, Schreibweisen mit a, `at(a)` → `TFn`), Schritte `ableitung-a`, `punkt-a`, `parameter`, dann `gleichung`. `liegt`: Schritte
+  wie „stelle“ plus `liegt`. In `tangentFns.ts` dazu `polyTFn`, `polyExpTFn`, `quot1Of`, `expPlusC`, `evDiv`, `lineLatex(m, b, v)`. 14 Fehler (Karten
+  `unt-tan-durch`, `unt-tan-parallel`, `unt-tan-parameter`, zwei auf `unt-tangente`). Tests `curve/tangentKinds.test.ts`.

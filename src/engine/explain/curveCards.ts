@@ -4,7 +4,7 @@ import type { Card } from './cards.ts'
 // Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2, Skizze seit 6b-3) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card). Seit 7a drei Karten zu den Tangenten mit Beispielen { tan: … } aus
-// curve/tangentTasks.ts.
+// curve/tangentTasks.ts, seit 7b drei weitere (Punkt außerhalb, parallele Tangenten, Funktionenschar).
 
 const r = String.raw
 
@@ -230,10 +230,50 @@ export const CURVE_CARD_LIST: readonly Card[] = [
       r`\text{Normale: } n(x) = -\frac{1}{f'(x_0)}\,(x - x_0) + f(x_0)`,
     ],
     memo: 'Die Tangente berührt den Graphen im Punkt $B\\left(x_0 \\mid f(x_0)\\right)$ und hat dort dieselbe Steigung wie der Graph: $m = f\'(x_0)$. Höhe aus $f$, Steigung aus $f\'$, dann in die Punkt-Steigungs-Form einsetzen und ausmultiplizieren.',
-    note: 'Probe: Setze $x_0$ in deine Tangente ein, es muss $f(x_0)$ herauskommen. Der Achsenabschnitt ist $f(x_0) - m \\cdot x_0$, nur bei $x_0 = 0$ ist er $f(x_0)$. Andere Namen für die Tangente: Linearisierung, Taylorpolynom 1. Ordnung.',
+    note: 'Probe: Setze $x_0$ in deine Tangente ein, es muss $f(x_0)$ herauskommen. Der Achsenabschnitt ist $f(x_0) - m \\cdot x_0$, nur bei $x_0 = 0$ ist er $f(x_0)$. Ob ein Punkt $Q$ auf der Tangente liegt, zeigt die Punktprobe mit $t$, nicht mit $f$: $t(x_Q) = y_Q$. Andere Namen für die Tangente: Linearisierung, Taylorpolynom 1. Ordnung.',
     when: 'Wenn eine Tangente an einer gegebenen Stelle gesucht ist, und als Grundlage für alle anderen Tangenten-Aufgaben.',
-    examples: [{ tan: { level: 1, seed: 1, family: 'polynome', kind: 'stelle' } }, { tan: { level: 4, seed: 3, family: 'efunktion', kind: 'stelle' } }],
-    errors: ['unt-tan-swap', 'unt-tan-y-minus', 'unt-tan-e0', 'unt-tan-power-times', 'unt-tan-eq-sign', 'unt-tan-eq-intercept', 'unt-tan-eq-normal'],
+    examples: [{ tan: { level: 1, seed: 1, family: 'polynome', kind: 'stelle' } }, { tan: { level: 4, seed: 3, family: 'efunktion', kind: 'stelle' } }, { tan: { level: 3, seed: 2, family: 'polynome', kind: 'liegt' } }],
+    errors: ['unt-tan-swap', 'unt-tan-y-minus', 'unt-tan-e0', 'unt-tan-power-times', 'unt-tan-eq-sign', 'unt-tan-eq-intercept', 'unt-tan-eq-normal', 'unt-tan-q-graph', 'unt-tan-q-only-b'],
+  },
+  // ---------------------------------------------------------------- weitere Tangenten (M13 Schritt 7b)
+  {
+    id: 'unt-tan-durch',
+    topic: 'untersuchen',
+    title: 'Tangente durch einen Punkt außerhalb',
+    level: 3,
+    rules: [],
+    formulas: [r`t(x) = f'(u)\,(x - u) + f(u)`, r`P \text{ auf } t\colon \quad y_P = f'(u)\,(x_P - u) + f(u)`],
+    memo: 'Liegt $P$ nicht auf dem Graphen, ist die Berührstelle unbekannt: Nenne sie $u$ und schreibe die Tangente an der Stelle $u$ hin. $P$ einsetzen gibt eine Gleichung für $u$; jede Lösung ist eine Berührstelle, zu jeder gehört eine eigene Tangente. Meist sind es zwei.',
+    note: 'Die Steigung kommt immer von der Berührstelle, nie von $x_P$. Bei gebrochen-rationalen Funktionen zuerst mit dem Nenner malnehmen, bei $e^{ku}$ durch $e^{ku}$ teilen (es ist nie $0$). Probe: Jede Tangente muss durch $P$ gehen.',
+    when: 'Wenn eine Tangente durch einen gegebenen Punkt gesucht ist, der nicht auf dem Graphen liegt.',
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'durch' } }, { tan: { level: 4, seed: 2, family: 'gebrochen', kind: 'durch' } }],
+    errors: ['unt-tan-p-order', 'unt-tan-p-xy', 'unt-tan-p-touch', 'unt-tan-p-one', 'unt-tan-p-slope'],
+  },
+  {
+    id: 'unt-tan-parallel',
+    topic: 'untersuchen',
+    title: 'Parallele Tangenten',
+    level: 3,
+    rules: [],
+    formulas: [r`f'(x_0) = g'(x_0)`, r`\text{parallel zu } y = m\,x + b\colon \quad f'(x_0) = m`],
+    memo: 'Parallele Geraden haben dieselbe Steigung. Die Tangenten an $f$ und $g$ an derselben Stelle $x_0$ sind also parallel, wenn $f\'(x_0) = g\'(x_0)$ ist. Gleichung lösen, dann die Stellen in $f\'$ einsetzen: Das ist die gemeinsame Steigung.',
+    note: 'Ist $g$ eine Gerade, ist $g\'$ einfach ihre Steigung. Parallel heißt nicht waagrecht: Die gemeinsame Steigung ist meist nicht $0$. Bei $e^{kx}$ auf beiden Seiten ausklammern, $e^{kx}$ ist nie $0$.',
+    when: 'Wenn Stellen gesucht sind, an denen zwei Graphen gleich steil sind oder eine Tangente parallel zu einer Geraden ist.',
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'parallel' } }, { tan: { level: 4, seed: 1, family: 'gebrochen', kind: 'parallel' } }],
+    errors: ['unt-tan-par-zero', 'unt-tan-par-only-f', 'unt-tan-par-missing', 'unt-tan-par-divide'],
+  },
+  {
+    id: 'unt-tan-parameter',
+    topic: 'untersuchen',
+    title: 'Tangente an eine Funktionenschar',
+    level: 3,
+    rules: [],
+    formulas: [r`(a\,x^{n})' = n\,a\,x^{n - 1}`, r`t(x) = f_a'(x_0)\,(x - x_0) + f_a(x_0)`, r`t(x_P) = y_P \;\Rightarrow\; a`],
+    memo: 'Eine Funktionenschar $f_a$ ist für jede Zahl $a$ eine eigene Funktion. Abgeleitet wird nach $x$, $a$ bleibt dabei eine feste Zahl. Höhe und Steigung an der Stelle $x_0$ enthalten noch $a$; die Bedingung (hier: $P$ liegt auf der Tangente) gibt eine Gleichung für $a$.',
+    note: 'Erst ganz am Ende $a$ einsetzen. Probe: Mit deinem $a$ muss die Tangente durch $P$ gehen.',
+    when: 'Wenn in der Funktion ein Parameter steht, der so gewählt werden soll, dass die Tangente eine Bedingung erfüllt.',
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'parameter' } }, { tan: { level: 4, seed: 1, family: 'efunktion', kind: 'parameter' } }],
+    errors: ['unt-tan-a-wrt', 'unt-tan-a-drop', 'unt-tan-a-sign'],
   },
   {
     id: 'unt-waagrecht',

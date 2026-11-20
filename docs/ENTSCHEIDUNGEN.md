@@ -2985,6 +2985,26 @@ Neue Entscheidungen unten anfügen.
     Berührung); beim Wagen „Rollreibung“. Neue Tests: Richtung der richtigen Antwort zur resultierenden Kraft gegen die Beschleunigung der
     Szene, Vergleich gegen die Beträge, Lage und Betrag jedes falschen Pfeils nach seinem Fehler, Gegenkraft vertauscht die Körper,
     Katalogbeispiele.
+- 20.11.2026: M13 Schritt 7b (weitere Arten der Frage „Tangenten“, Spur A). Entscheidungen:
+  - **Vier neue Arten ab Stufe 3** (wie im Plan), mit jeder Funktion; Stufe 1 und 2 bleiben bei „an einer Stelle“ und „waagrecht“. Die Nummern der
+    Stufen 3 bis 5 bauen dadurch zum Teil andere Aufgaben als vorher (die Art steht je Nummer fest und ist neu verteilt).
+  - **Tangente durch einen Punkt außerhalb mit Berührstelle $u$** (Schreibweise der Vorlesung $t(x) = f'(u)(x - u) + f(u)$): eigener Schritt für die
+    Bedingung, dann die Gleichung in $u$, dann alle Tangenten. Rückwärts gebaut, damit die Gleichung nur ganze Lösungen hat; bei kubischen auch eine
+    ganze Lösung und ein Faktor ohne Nullstelle (dann nur eine Tangente). Mit $e$ geht das nur, wenn $P$ auf der Asymptote liegt ($A\,e^{kx} + c$ durch
+    $P(x_P \mid c)$, genau eine Tangente) oder bei $(ax^2 + bx + c)\,e^{kx}$ durch einen Punkt der $x$-Achse; sonst wäre die Gleichung nicht
+    algebraisch lösbar. Bei linearem $P(x)$ mal $e^{kx}$ hat sie nachweislich nie zwei ganze Lösungen.
+  - **Parallele Tangenten** als $f = g + h$ mit $h'$ aus ganzen Nullstellen; in Stufe 3 ist $g$ oft eine Gerade („parallel zur Geraden $g$“), bei
+    gebrochen-rationalen immer. Ein Schritt für beide Ableitungen (Fehler in $f'$ oder in $g'$).
+  - **Funktionenschar:** $a$ steht linear in $f_a$, so ist „$P$ liegt auf der Tangente“ eine lineare Gleichung für $a$ (wie in der Klausur). Erst wird
+    $a$ gewählt, dann $P$ auf die Tangente gelegt.
+  - **„Liegt $Q$ auf der Tangente?“** als eigene Art mit der Tangente an einer Stelle davor; $Q$ liegt entweder auf $t$ oder auf dem Graphen, so ist die
+    Probe mit $f$ statt $t$ immer eine echte falsche Antwort. Die Antworten nennen den Wert ($t(2) = 5$ bzw. $t(2) = 3 \ne 5$).
+  - **Gemeinsame Schritte ausgelagert** (`curve/tangentSteps.ts`), die neuen Arten in `curve/tangentKinds.ts`; `tangentGraph` zeichnet jetzt auch eine
+    zweite Funktion $g$.
+  - **Nach der unabhängigen Prüfung** (10 800 Aufgaben nachgerechnet, Mathematik der richtigen Antworten ohne Befund): Eine falsche Antwort muss an
+    mindestens einer richtigen Stelle scheitern (sonst ist sie gleichwertig und fällt weg); die rote Gerade im Bild nur, wenn sie wirklich keine
+    Tangente ist. Wiederverwendete Fehler brauchen einen Text, der in der neuen Lage stimmt: Bei parallelen Tangenten gibt es darum eigene Fehler
+    statt der aus 7a (die von $f'(x) = 0$ sprachen), und der Text zu „Klammer vertauscht“ nennt jetzt $u$ bzw. $x_0$.
 - 20.11.2026: M10 Schritt 3a-2 (Baustein „Kraft und Beschleunigung“ in „Kräfte“, Spur B). Entscheidungen:
   - **Ein Baustein, zwei Rechenarten:** „kraft-beschleunigung“ (Grundlagen eine Formel aus $F = m\,a$ in SI bzw. zwei Kräfte längs der Fahrt;
     Vertiefung Kraft und Bewegung in beide Richtungen mit Umrechnen; Klausurniveau mehrere Kräfte mit Ansatz, allgemeiner Lösung, Grenzfall,
