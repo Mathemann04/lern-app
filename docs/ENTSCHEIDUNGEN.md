@@ -3005,3 +3005,27 @@ Neue Entscheidungen unten anfügen.
     mindestens einer richtigen Stelle scheitern (sonst ist sie gleichwertig und fällt weg); die rote Gerade im Bild nur, wenn sie wirklich keine
     Tangente ist. Wiederverwendete Fehler brauchen einen Text, der in der neuen Lage stimmt: Bei parallelen Tangenten gibt es darum eigene Fehler
     statt der aus 7a (die von $f'(x) = 0$ sprachen), und der Text zu „Klammer vertauscht“ nennt jetzt $u$ bzw. $x_0$.
+- 20.11.2026: M10 Schritt 3a-2 (Baustein „Kraft und Beschleunigung“ in „Kräfte“, Spur B). Entscheidungen:
+  - **Ein Baustein, zwei Rechenarten:** „kraft-beschleunigung“ (Grundlagen eine Formel aus $F = m\,a$ in SI bzw. zwei Kräfte längs der Fahrt;
+    Vertiefung Kraft und Bewegung in beide Richtungen mit Umrechnen; Klausurniveau mehrere Kräfte mit Ansatz, allgemeiner Lösung, Grenzfall,
+    Einsetzen) und „kraft-faktor“ (wie „bremsweg-faktor“ der Bewegungen, jetzt mit Masse und Kraft). Beide frei; damit hat „Kräfte“ den freien
+    Modus, Freikörperbild und Axiome bleiben dort geführt (wie Wissensfragen).
+  - **Schritt „Grenzfall prüfen“** auf Klausurniveau vor dem Einsetzen (der letzte Schritt muss die Zahl sein, sonst kein freier Modus): Was folgt
+    aus der allgemeinen Lösung, wenn $F_\mathrm{A}$ fast $F_\mathrm{W}$ ist, sehr viel Zeit bleibt, kein Widerstand wirkt? Falsche Antworten mit
+    eigenem Fehler `phys-kb-grenzfall`; die Antworten sind ähnlich lang (Test „Ratefallen“).
+  - **Fehler wiederverwenden:** Umrechnen und Bewegungsgleichungen haben schon Fehler mit Texten (`phys-bew-…`, `phys-vorsatz-nicht-umgerechnet`,
+    Faktorfragen `phys-bew-faktor-…`); sie zählen jetzt auch in „Kräfte“ (`KRAEFTE_BORROWED`, Fehlerstatistik und gezieltes Üben dort). Neu sind nur
+    die Fehler, die es erst mit Kräften gibt (`phys-kb-…`, 10). „Resultierende Kraft null“ (`phys-fk-res-null`) steht als falscher Ansatz.
+  - **Bild „Kräfte längs der Fahrt“** mit dem Freikörperbild aus 3a-1: nur die waagrechten Kräfte (im Verhältnis der Beträge), senkrecht heben sich
+    Gewichtskraft und Normalkraft auf (steht in der Erklärung). Bei großen Fahrzeugen wären die senkrechten Pfeile sonst viel länger als Antrieb
+    und Widerstand, und die wichtigen Pfeile schrumpften auf die Mindestlänge. Dazu „Bewegung abspielen“ beim Ergebnis.
+  - **Zahlen glaubhaft:** Anschieben von Hand mit kleinen Beschleunigungen (zwei Personen zusammen einige hundert Newton), Flugzeuge rollen nie aus
+    (Kilometer weit), Schuss und Schlag (Puck, Fußball) immer aus der Ruhe, in den Grundlagen Massen nur bis 50 t (sonst sehr große Zahlen in kg).
+    Kräfte ab $10\,\mathrm{kN}$ in Kilonewton (dann auch der Fehler „Vorsatz nicht umgerechnet“).
+  - **Ratefallen in 3a-1:** „Sie zeigt senkrecht nach unten“ heißt jetzt „…, zur Erde hin“; vorher war die richtige Antwort „Sie ist $0$: Die Kräfte
+    heben sich auf.“ in der Vertiefung zu oft die längste (der Test schlug an, sobald die neuen Rechnungen die Mischung änderten).
+  - **Nach der unabhängigen Prüfung** (alle Rechnungen, Einheiten, allgemeinen Lösungen, Grenzfälle und Faktoren nachgerechnet: richtig): Satz ohne
+    Lücke, wenn sich bei der Anfahrzeit Masse und Kraft ändern („wenn die Endgeschwindigkeit gleich bleibt“, Test gegen Lücken); „weniger
+    Beschleunigung“ statt „weniger Verzögerung“ beim Anfahren; jede falsche Antwort der neuen Wissensfragen hat eine eigene Begründung mit einer
+    Frage (die allgemeinen Texte der Denkfehler hätten Antworten verraten); Anschieben mit kleinen Beschleunigungen; Flugzeuge ohne Ausrollen;
+    Akkusativ in den Antworten zum Ausrollen; Hinweis zur Einheitenprobe passend zur gesuchten Größe.

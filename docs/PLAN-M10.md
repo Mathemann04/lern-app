@@ -2,7 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
-**Schritt 3a-1 fertig** (20.11.2026, Freikörperbild und Newtons Axiome); als Nächstes 3a-2 (Kraft und Beschleunigung).
+**Schritte 3a-1 und 3a-2 fertig** (20.11.2026, Freikörperbild und Newtons Axiome; Kraft und Beschleunigung); als Nächstes 3a-3 (Gewicht und
+Gravitation).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -65,9 +66,9 @@ Farben als Vorschlag wie im Entwurf.
 | Kinematik | **Würfe** | Orange | waagerechter Wurf; schiefer Wurf (gleiche Höhe); andere oder unbekannte Landehöhe; Ziel und Hindernis (kleinste und größte Geschwindigkeit); Wurf in vier Diagrammen; Verständnisfragen | „Wurf abspielen“ mit $v_x$ und $v_z$ am Ball; Regler für den Abwurfwinkel ($45^\circ$ am weitesten, $\varphi$ und $90^\circ - \varphi$ gleich weit); Zerlegung von $v_0$ |
 | Kinematik | **Drehbewegungen** | Violett | Bogenmaß und Umdrehungen; Winkelgeschwindigkeit und Drehzahl; gleichmäßig beschleunigte Drehung; Bahngeschwindigkeit und Beschleunigung ($a_t$, $a_r$, gesamt); Ketten- und Zahnradtrieb; Vektorform $\vec v = \vec\omega \times \vec r$; Drehung und Fall gekoppelt | Kreis mit $\theta$, $\vec v$, $\vec a_t$, $\vec a_r$ zum Abspielen; Zahnräder drehen sich mit gleicher Bahngeschwindigkeit am Umfang; Rechte-Hand-Regel |
 | Dynamik | **Kräfte** | Rosé | Freikörperbild und Newtons Axiome; Kraft und Beschleunigung; Gewicht und Gravitation; Kräfte addieren und zerlegen (auch Last an zwei Seilen); schiefe Ebene; Reibung; Seile und Rollen; Federn (auch parallel und in Reihe); Aufzug und Trägheitskräfte; Kreisbewegung (Zentripetalkraft, Drehscheibe) | Freikörperbild zum Antippen; schiefe Ebene mit Regler für die Neigung (ab dem Grenzwinkel rutscht der Klotz); Krafteck an der Last; Körper über eine Rolle zum Abspielen; Ersatzfeder; Reibungskraft gegen Zugkraft |
-| Dynamik | **Impuls und Stöße** | Indigo | Impuls und Impulserhaltung (Rückstoß, zwei Körper); Kraftstoß ($F$-$t$-Diagramm, mittlere Kraft, Rückprall); Impulsänderung bei Richtungswechsel; Stöße (elastisch, unelastisch), sobald die Folien da sind | zwei Wagen stoßen, Balken für die Impulse vorher und nachher; Fläche unter $F(t)$ |
-| Dynamik | **Arbeit und Energie** (kommt noch) | Smaragdgrün | Arbeit, Energieformen, Energieerhaltung, Leistung, Federenergie; Zuschnitt nach den Folien | Energiebalken, die sich beim Abspielen umschichten |
-| Dynamik | **Drehung starrer Körper** (kommt noch) | Fuchsia | Drehmoment, Trägheitsmoment (Steiner), $M = J\alpha$, Drehimpuls, Rollen; laut Modulhandbuch Klausurstoff | Rolle mit Seilkräften, Rad rollt ab |
+| Dynamik | **Impuls und Stöße** | Indigo | Impuls und Impulserhaltung (Rückstoß, zwei Körper); Kraftstoß ($F$-$t$-Diagramm, mittlere Kraft, Rückprall); Impulsänderung bei Richtungswechsel; Stöße (elastisch, vollplastisch, an der Wand, ballistisches Pendel; Folien seit 20.11.2026, Inhalt in [PHYSIK.md](PHYSIK.md)) | zwei Wagen stoßen, Balken für die Impulse vorher und nachher; Fläche unter $F(t)$ |
+| Dynamik | **Arbeit und Energie** (kommt noch) | Smaragdgrün | Arbeit, Energieformen, Energieerhaltung, Leistung, Federenergie; Zuschnitt nach den Folien (seit 20.11.2026 da, Inhalt in [PHYSIK.md](PHYSIK.md)) | Energiebalken, die sich beim Abspielen umschichten |
+| Dynamik | **Drehung starrer Körper** (kommt noch) | Fuchsia | Drehmoment, Trägheitsmoment (Steiner), $M = J\alpha$ (auf den Folien $I$), Drehimpuls, Rollen; laut Modulhandbuch Klausurstoff; Folien zu Drehmoment und Trägheitsmoment seit 20.11.2026, zu Drehimpuls und Rollen noch nicht | Rolle mit Seilkräften, Rad rollt ab |
 | Schwingungen | **Schwingungen** (kommt noch) | Pink | frei, gedämpft, erzwungen mit Resonanz, gekoppelt; Vorschau aus dem Lehrbuch in [PHYSIK.md](PHYSIK.md) | Feder und Masse mit Energiebalken, abklingende Hüllkurve, Resonanzkurve |
 
 Vektoren und Koordinaten rechnet weiter Mathe (M7); Physik wendet sie nur an (Entscheidung vom 12.11.2026). Spannung
@@ -183,9 +184,9 @@ Wie Mathe (M13) und Chemie, nur mit Taschenrechner.
 | 4 | Drehbewegung | 8–14 | Drehbewegungen | da |
 | 5 | Kräfte | 12–20 | Kräfte | Folien da, Übungsblatt fehlt |
 | 6 | Impuls und Kraftstoß | 6–10 | Impuls und Stöße | Folien da |
-| 7 | Arbeit und Energie | – | kommt noch | Folien fehlen |
-| 8 | Stöße | – | kommt noch | Folien fehlen |
-| 9 | Drehung starrer Körper | – | kommt noch | Folien fehlen |
+| 7 | Arbeit und Energie | – | kommt noch | Folien da (20.11.2026) |
+| 8 | Stöße | – | kommt noch | Folien da (20.11.2026) |
+| 9 | Drehung starrer Körper | – | kommt noch | Folien zu Drehmoment und Trägheitsmoment da (20.11.2026) |
 | 10 | Schwingungen | – | kommt noch | Folien fehlen |
 
 ### Eine Klausuraufgabe üben
@@ -453,8 +454,19 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Trägheitskraft, Seilkraft nicht längs des Seils. Rechenart „Gegenkraft“ (3. Axiom) auf denselben Szenen, ab Vertiefung mit Betrag und
        Richtung. Bild „Freikörperbild“ (`ui/phys/ForceFigure.tsx`): Pfeile am Angriffspunkt, Länge im Verhältnis der Beträge, Namen weichen
        aus; beim Ergebnis das fertige Bild. 15 Wissensfragen, 27 Rechenfehler, 16 Denkfehler, vier Lernkarten.
-     - **3a-2:** Kraft und Beschleunigung: $\sum F = m\,a$ mit den Bewegungsgleichungen (Brems- und Antriebskraft aus Weg oder Zeit, Masse aus
-       Kraft und Beschleunigung, resultierende Kraft aus mehreren Kräften längs einer Geraden), Faktorfragen; Ergebnis als Zahl, also auch frei.
+     - **3a-2 (fertig, 20.11.2026):** Baustein „Kraft und Beschleunigung“ (Id `grundgesetz`) mit zwei Rechenarten aus 19 Situationen (Auto, Lkw,
+       Linienbus, Straßenbahn, ICE, Güterzug, Radfahrerin, Motorrad, Flugzeug beim Start und bei der Landung, Gabelstapler, Lagerroboter,
+       Einkaufswagen, Schlitten, Eishockeypuck, Fußball beim Elfmeter, Motorboot, Rennwagen, Laufkatze), alles auch frei. „kraft-beschleunigung“:
+       Grundlagen in SI: Formel aus $F = m\,a$ wählen (nach Kraft, Masse oder Beschleunigung, Anfahren oder Bremsen), einsetzen; zwei Kräfte längs
+       der Fahrt (Antrieb gegen Widerstand, zwei Personen oder Loks in dieselbe Richtung, Bremse und Widerstand) erst zur resultierenden Kraft, dann
+       $a$. Vertiefung mit $\mathrm{km/h}$, Tonnen, Gramm und $\mathrm{kN}$: Beschleunigung aus Weg oder Zeit (Formel wählen, einsetzen), dann
+       Antriebs- oder Bremskraft bzw. Masse; oder umgekehrt aus der Kraft $a$, dann Bremsweg, Bremszeit, Anfahrzeit oder Anfahrweg. Klausurniveau:
+       Antrieb gegen Fahrwiderstand (Zeit oder Weg bis $v$), nötige Antriebskraft, Ausrollen, Bremsen mit Fahrwiderstand; je Ansatz in
+       Fahrtrichtung, allgemein lösen, Grenzfall der allgemeinen Lösung prüfen, einsetzen. „kraft-faktor“ (Vertiefung eine Änderung, Klausurniveau
+       zwei mit Schritt „Faktor“): Bremsweg mit $v_0^2$, Masse und $\frac{1}{F_\mathrm{B}}$, Bremszeit, Anfahrzeit, Beschleunigung. Bild „Kräfte längs
+       der Fahrt“ (Freikörperbild mit den waagrechten Kräften im Verhältnis der Beträge, Pfeile für $v$ und $a$; im Ansatz und beim Ergebnis) und
+       „Bewegung abspielen“. 8 Wissensfragen, 10 neue Rechenfehler (dazu 12 aus den Bewegungen und Einheiten und „resultierende Kraft null“ aus
+       3a-1), 6 Denkfehler, vier Lernkarten. Die Tätigkeit „Kräfte“ hat jetzt den freien Modus (Freikörperbild und Axiome bleiben geführt).
      - **3a-3:** Gewicht und Gravitation: Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz mit dem Abstand der Mittelpunkte.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
@@ -476,9 +488,9 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
    - **7b:** Zahnräder, Vektorform, Drehung und Fall gekoppelt; Klausuraufgabe „Drehbewegung“.
    - **7c:** Probeklausur „Kinematik und Kräfte“ (45 Minuten, 50 Punkte) mit Deckblatt, Uhr, Auswertung und Verlauf.
 8. **Impuls und Stöße:** Impuls, Impulserhaltung, Kraftstoß, Richtungswechsel; Klausuraufgabe „Impuls und Kraftstoß“;
-   Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße, sobald die Folien da sind.
-9. **Arbeit und Energie** (Folien nötig), mit Klausuraufgabe.
-10. **Drehung starrer Körper** (Folien nötig), mit Klausuraufgabe.
+   Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße (Folien seit 20.11.2026 da).
+9. **Arbeit und Energie** (Folien seit 20.11.2026 da), mit Klausuraufgabe.
+10. **Drehung starrer Körper** (Folien zu Drehmoment und Trägheitsmoment seit 20.11.2026 da), mit Klausuraufgabe.
 11. **Schwingungen** (Folien nötig), mit Klausuraufgabe.
 12. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen Bausteinen.
 13. **Abschluss:** Prüfung aus drei Blickwinkeln (Physik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
@@ -890,6 +902,11 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   immer gleich $\mu_H F_N$; Seilkraft gleich dem Gewicht; $a = g$ an der Rolle; falsche Teilmasse in der Kette; Federn
   parallel und in Reihe vertauscht; Aufzug nach der Fahrtrichtung statt nach der Beschleunigung; $\frac vr$ statt
   $\frac{v^2}{r}$; Masse auf der Drehscheibe nicht gekürzt.
+  Seit 3a-2 (`phys-kb-…`, Katalogbeispiele in `phys/grundgesetz.test.ts` über die Gegenprobe): bei $F = m\,a$ mal und geteilt verwechselt,
+  falsch herum umgestellt, $g$ eingemischt ($m\,g$ statt $m\,a$); entgegengesetzte Kräfte addiert, gleichgerichtete abgezogen, eine Kraft
+  vergessen; Masse nicht in Kilogramm; Fahrwiderstand mit falschem Vorzeichen; Masse in der allgemeinen Lösung vergessen; Grenzfall falsch
+  gelesen. Denkfehler: Masse und Kraft verwechselt, mehr Masse beschleunigt oder bremst besser, Masse spielt keine Rolle, bei gleichbleibender
+  Geschwindigkeit keine Antriebskraft, größte Kraft als resultierende, Kräfte ohne Richtung addiert.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:
@@ -931,7 +948,8 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
 - **Situationen in Worten** klingen schnell hölzern, wenn sie aus Bausteinen zusammengesetzt werden. Darum bekommt jede
   Situation selbst geschriebene Sätze, in die nur Zahlen und Namen kommen; Tests prüfen auf Platzhalter, Einheiten mit
   KaTeX und eine Länge, die am Handy lesbar bleibt.
-- **Unterlagen fehlen** für Energie, Stöße, Drehung starrer Körper und Schwingungen, und es gibt keine Altklausur. Darum
+- **Unterlagen fehlen** für Schwingungen (und für Drehimpuls und Rollen; Folien zu Trägheitsmoment, Energie und Stößen kamen
+  am 20.11.2026), und es gibt keine Altklausur. Darum
   kommen diese Teile zuletzt, und die Punkte sind Schätzungen, bis eine Altklausur da ist.
 - **Zusammenarbeit mit Spur C:** Freikörperbild und schiefe Ebene braucht auch die Technische Mechanik (M11,
   Freischneiden). Wer zuerst baut, legt die Zeichnung allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie
@@ -952,5 +970,4 @@ dran?
 
 ## Offene Fragen an den Nutzer
 
-Keine. Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Arbeit, Energie, Stößen,
-Drehung starrer Körper und Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.
+Keine. Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.

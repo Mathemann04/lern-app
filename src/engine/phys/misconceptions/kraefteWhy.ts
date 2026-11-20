@@ -70,4 +70,29 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Die resultierende Kraft ist die Summe aller Kräfte auf den Körper. Wer nur die bremsenden oder nur die antreibenden Kräfte ansieht, übersieht die anderen; ob sie gegen die Fahrt zeigt, verrät erst die Änderung der Geschwindigkeit.',
     short: 'Resultierende: Summe aller Kräfte.',
   },
+  // Kraft und Beschleunigung (Schritt 3a-2)
+  'phys-mis-kraft-masse': {
+    detailed: T`Masse und Kraft sind verschiedene Größen: Die Masse (in $\mathrm{kg}$) sagt, wie träge ein Körper ist; eine Kraft (in $\mathrm{N}$) ändert seine Bewegung. Verbunden sind sie über das 2. Axiom, $1\,\mathrm{N} = 1\,\mathrm{kg{\cdot}m/s^2}$.`,
+    short: 'Masse in kg, Kraft in N: verschiedene Größen.',
+  },
+  'phys-mis-masse-hilft': {
+    detailed: T`Masse ist Trägheit: Nach $a = \frac{F_\mathrm{res}}{m}$ ändert dieselbe Kraft die Geschwindigkeit eines schweren Körpers weniger. Er wird schwerer schneller und schwerer langsamer.`,
+    short: 'Mehr Masse, weniger Beschleunigung bei gleicher Kraft.',
+  },
+  'phys-mis-masse-egal': {
+    detailed: T`Bei gleicher Kraft hängt die Beschleunigung von der Masse ab, $a = \frac{F_\mathrm{res}}{m}$. Beim freien Fall ist das anders, weil dort die Kraft selbst, die Gewichtskraft $m\,g$, mit der Masse wächst und sich die Masse herauskürzt.`,
+    short: 'Nur beim Fall kürzt sich die Masse heraus.',
+  },
+  'phys-mis-gleichfoermig-antrieb-null': {
+    detailed: 'Gleichbleibende Geschwindigkeit heißt nach dem 1. Axiom: Die resultierende Kraft ist $0$, nicht jede einzelne Kraft. Gehe alle Kräfte längs der Fahrt durch, auch die bremsenden.',
+    short: 'Die resultierende Kraft ist $0$, nicht jede einzelne.',
+  },
+  'phys-mis-resultierende-groesste': {
+    detailed: 'Die resultierende Kraft ist die Summe aller Kräfte auf den Körper, mit ihren Richtungen; längs einer Geraden also mit Vorzeichen. Eine Gegenkraft wie Reibung oder Fahrwiderstand verkleinert sie.',
+    short: 'Resultierende: Summe mit Richtungen.',
+  },
+  'phys-mis-betraege-addiert': {
+    detailed: 'Kräfte sind Vektoren: Nur Kräfte in dieselbe Richtung addiert man einfach. Zeigen zwei Kräfte entgegengesetzt, zieht man ihre Beträge ab; die resultierende Kraft zeigt in Richtung der größeren.',
+    short: 'Gegenrichtung: Beträge abziehen.',
+  },
 }

@@ -2718,9 +2718,127 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Kraft und Gegenkraft sind immer gleich groß.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Kraft und Beschleunigung (Schritt 3a-2)
+  {
+    id: 'phys-kb-mal-geteilt',
+    course: KRAEFTE,
+    name: T`Bei $F = m\,a$ mal und geteilt verwechselt`,
+    wrongFormula: T`a = F \cdot m`,
+    why: {
+      detailed: T`Im 2. Axiom $F = m\,a$ steht die Kraft allein, Masse und Beschleunigung sind Faktoren. Gesucht ist ein Faktor? Dann teilt man die Kraft durch den anderen. Die Einheit zeigt den Fehler: $\mathrm{N} \cdot \mathrm{kg}$ oder $\frac{\mathrm{kg}}{\mathrm{m/s^2}}$ ist weder eine Beschleunigung noch eine Kraft.`,
+      short: T`$F = m\,a$: Faktor gesucht, also teilen.`,
+    },
+  },
+  {
+    id: 'phys-kb-kehrwert',
+    course: KRAEFTE,
+    name: T`$F = m\,a$ falsch herum umgestellt (Kehrwert)`,
+    wrongFormula: T`a = \frac{m}{F}`,
+    why: {
+      detailed: T`Aus $F = m\,a$ folgt durch Teilen durch $m$ bzw. durch $a$: Die Kraft steht oben, im Zähler. Andersherum kommt die Einheit verkehrt heraus, etwa $\frac{\mathrm{kg}}{\mathrm{N}} = \frac{\mathrm{s^2}}{\mathrm{m}}$ statt $\mathrm{m/s^2}$. Mehr Kraft muss mehr Beschleunigung geben, mehr Masse weniger.`,
+      short: 'Die Kraft gehört in den Zähler.',
+    },
+  },
+  {
+    id: 'phys-kb-g-eingemischt',
+    course: KRAEFTE,
+    name: T`Fallbeschleunigung $g$ eingemischt`,
+    wrongFormula: T`F = m\,g \text{ statt } F = m\,a`,
+    why: {
+      detailed: T`$m\,g$ ist die Gewichtskraft, sie zeigt senkrecht nach unten. Längs einer waagrechten Fahrt zählt das 2. Axiom mit der Beschleunigung der Fahrt: $F_\mathrm{res} = m\,a$. Die Fallbeschleunigung $g$ gehört nur dazu, wo die Gewichtskraft selbst längs der Bewegung wirkt (Fall, Aufzug, schiefe Ebene).`,
+      short: T`Längs der Fahrt: $m\,a$, nicht $m\,g$.`,
+    },
+  },
+  {
+    id: 'phys-kb-gegen-addiert',
+    course: KRAEFTE,
+    name: 'Entgegengesetzte Kräfte addiert',
+    wrongFormula: T`F_\mathrm{res} = F_\mathrm{A} + F_\mathrm{W}`,
+    why: {
+      detailed: T`Kräfte längs einer Geraden addiert man mit Vorzeichen: in Fahrtrichtung plus, dagegen minus. Der Widerstand zeigt gegen die Fahrt, er verkleinert die resultierende Kraft. Zeichne beide Kräfte als Pfeile und lies ab, ob sie in dieselbe Richtung zeigen.`,
+      short: 'Gegenrichtung: abziehen.',
+    },
+  },
+  {
+    id: 'phys-kb-mit-abgezogen',
+    course: KRAEFTE,
+    name: 'Gleichgerichtete Kräfte abgezogen',
+    wrongFormula: T`F_\mathrm{res} = F_1 - F_2 \text{ bei gleicher Richtung}`,
+    why: {
+      detailed: T`Zeigen zwei Kräfte in dieselbe Richtung, verstärken sie sich: Die resultierende Kraft ist ihre Summe. Abziehen gilt nur für Kräfte in entgegengesetzte Richtungen. Auch Bremskraft und Fahrwiderstand zeigen beide gegen die Fahrt.`,
+      short: 'Gleiche Richtung: addieren.',
+    },
+  },
+  {
+    id: 'phys-kb-kraft-vergessen',
+    course: KRAEFTE,
+    name: 'Eine Kraft längs der Bewegung vergessen',
+    wrongFormula: T`F_\mathrm{A} = m\,a \text{ trotz } F_\mathrm{W}`,
+    why: {
+      detailed: T`Im 2. Axiom steht die resultierende Kraft, die Summe **aller** Kräfte längs der Bewegung, nicht eine einzelne. Gehe das Freikörperbild durch: Antrieb, Bremse, Widerstand, Reibung und jede weitere Kraft längs der Fahrt gehören mit Vorzeichen in die Summe.`,
+      short: 'Alle Kräfte längs der Bewegung zählen.',
+    },
+  },
+  {
+    id: 'phys-kb-masse-nicht-kg',
+    course: KRAEFTE,
+    name: 'Masse nicht in Kilogramm umgerechnet',
+    wrongFormula: T`F = 18\,\mathrm{t} \cdot 2\,\mathrm{m/s^2} = 36\,\mathrm{N}`,
+    why: {
+      detailed: T`Ein Newton ist $1\,\mathrm{kg{\cdot}m/s^2}$: Die Masse gehört in Kilogramm in die Formel. Es gilt $1\,\mathrm{t} = 1000\,\mathrm{kg}$ und $1\,\mathrm{g} = 10^{-3}\,\mathrm{kg}$. Bleibt die Masse in Tonnen oder Gramm, liegt das Ergebnis um den Faktor 1000 daneben.`,
+      short: 'Masse in Kilogramm einsetzen.',
+    },
+  },
+  {
+    id: 'phys-kb-widerstand-falsch',
+    course: KRAEFTE,
+    name: 'Fahrwiderstand mit falschem Vorzeichen',
+    wrongFormula: T`F_\mathrm{A} = m\,a - F_\mathrm{W}`,
+    why: {
+      detailed: T`Der Widerstand zeigt immer gegen die Bewegung. Beim Anfahren muss der Antrieb ihn zusätzlich überwinden, er kommt also zu $m\,a$ dazu; beim Bremsen hilft er mit, die Bremse muss weniger leisten. Schreibe den Ansatz mit Vorzeichen in Fahrtrichtung auf und stelle erst dann um.`,
+      short: 'Widerstand zeigt gegen die Bewegung.',
+    },
+  },
+  {
+    id: 'phys-kb-masse-vergessen',
+    course: KRAEFTE,
+    name: 'Masse in der allgemeinen Lösung vergessen',
+    wrongFormula: T`t = \frac{v}{F_\mathrm{A} - F_\mathrm{W}}`,
+    why: {
+      detailed: T`Aus der Kraft wird erst über die Masse eine Beschleunigung: $a = \frac{F_\mathrm{res}}{m}$. Fehlt $m$, stimmt die Einheit nicht: $\frac{\mathrm{m/s}}{\mathrm{N}}$ ist keine Zeit. Ein schwerer Körper braucht bei gleicher Kraft länger.`,
+      short: T`$a = \frac{F_\mathrm{res}}{m}$: die Masse nicht vergessen.`,
+    },
+  },
+  {
+    id: 'phys-kb-grenzfall',
+    course: KRAEFTE,
+    name: 'Grenzfall der allgemeinen Lösung falsch gelesen',
+    wrongFormula: T`F_\mathrm{A} \to F_\mathrm{W}\colon\ t \to 0`,
+    why: {
+      detailed: 'Ein Grenzfall prüft die allgemeine Lösung: Sieh nach, wo die Größe steht. Wird ein Nenner klein, wird der Bruch groß; fällt ein Summand weg, bleibt der Rest. Das Ergebnis muss zur Physik passen, etwa zum 1. Axiom: Ohne resultierende Kraft ändert sich die Geschwindigkeit nicht.',
+      short: 'Nachsehen, wo die Größe in der Lösung steht.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))
+
+// Fehler anderer Tätigkeiten, die seit Schritt 3a-2 auch in „Kräfte“ (Baustein „Kraft und Beschleunigung“) vorkommen: Umrechnen,
+// Bewegungsgleichungen, Faktorfragen
+export const KRAEFTE_BORROWED: readonly string[] = [
+  'phys-vorsatz-nicht-umgerechnet',
+  'phys-bew-nicht-umgerechnet',
+  'phys-bew-kmh-mal',
+  'phys-bew-kehrwert',
+  'phys-bew-mal-statt-geteilt',
+  'phys-bew-halb-vergessen',
+  'phys-bew-quadrat-vergessen',
+  'phys-bew-ohne-v0',
+  'phys-bew-differenz-quadrat',
+  'phys-bew-faktor-linear',
+  'phys-bew-faktor-quadrat',
+  'phys-bew-faktor-kehrwert',
+]
 
 export function physErrorRule(id: string): PhysErrorRule {
   const rule = BY_ID.get(id)

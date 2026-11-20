@@ -404,7 +404,8 @@ describe('Kräfte: Fehler, Karten, gezielt üben', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const kind of ['freikoerper', 'gegenkraft']) for (const calc of calcs(level, 300, kind)) for (const r of ruleIdsOf(calc.task.steps)) seen.add(r)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    const own = PHYS_ERROR_RULES.filter((r) => r.course === COURSE)
+    // Fehler von „Kraft und Beschleunigung“ (phys-kb-…, seit 3a-2) prüft grundgesetz.test.ts
+    const own = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !r.id.startsWith('phys-kb-'))
     expect(own.map((r) => r.id).sort()).toEqual([...RULES].sort())
     for (const rule of own) {
       expect(seen.has(rule.id), `${rule.id} kommt nicht vor`).toBe(true)

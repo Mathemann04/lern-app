@@ -1232,25 +1232,26 @@ const bewegungLevels: LevelPreview[] = [
   },
 ]
 
-// Physik, „Kräfte“ (M10 Schritt 3a): drei Stufen wie Chemie, seit 3a-1 mit Freikörperbild und Newtons Axiomen
+// Physik, „Kräfte“ (M10 Schritt 3a): drei Stufen wie Chemie, seit 3a-1 mit Freikörperbild und Newtons Axiomen, seit 3a-2 mit Kraft und
+// Beschleunigung
 const kraefteLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft',
-    examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N}`, String.raw`\vec F_{1 \to 2} = -\vec F_{2 \to 1}`],
+    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft; Kraft, Masse und Beschleunigung, zwei Kräfte längs der Fahrt',
+    examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N}`, String.raw`\vec F_{1 \to 2} = -\vec F_{2 \to 1}`, String.raw`F = m\,a`],
   },
   {
     level: 2,
     available: true,
-    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft',
+    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft; Brems- und Antriebskraft aus Weg oder Zeit, Bremsweg aus der Kraft, Faktorfragen',
     examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N},\ F_\mathrm{RH}`, String.raw`\textstyle\sum \vec F = \vec 0`],
   },
   {
     level: 3,
     available: true,
-    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen',
-    examples: [String.raw`\textstyle\sum \vec F = m\,\vec a`, String.raw`F_\mathrm{N} = m\,(g + a)`],
+    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen; Antrieb gegen Fahrwiderstand, Ausrollen, erst allgemein lösen und Grenzfall prüfen',
+    examples: [String.raw`\textstyle\sum \vec F = m\,\vec a`, String.raw`F_\mathrm{N} = m\,(g + a)`, String.raw`t = \frac{m\,v}{F_\mathrm{A} - F_\mathrm{W}}`],
   },
 ]
 
@@ -1894,13 +1895,13 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_KRAEFTE,
             title: 'Kräfte',
-            description: 'Freikörperbild zum Antippen, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft; bald Kraft und Beschleunigung, Gewicht, schiefe Ebene, Reibung, Seile, Federn',
+            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft; bald Gewicht, schiefe Ebene, Reibung, Seile, Federn',
             icon: 'forces',
             tone: 'rose',
             cards: PHYS_KRAEFTE,
             levels: kraefteLevels,
-            // frei kommt mit Schritt 3a-2 (Kraft und Beschleunigung, Ergebnis als Zahl mit Einheit)
-            free: false,
+            // frei seit Schritt 3a-2 (Kraft und Beschleunigung, Ergebnis als Zahl mit Einheit); Freikörperbild und Axiome bleiben geführt
+            free: true,
             focus: true,
             parts: blockParts(KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(KRAEFTE_PLAYABLE_COMBOS),
