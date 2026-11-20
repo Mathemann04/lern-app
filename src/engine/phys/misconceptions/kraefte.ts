@@ -1,0 +1,24 @@
+import type { MisconceptionName } from '../../quiz/types.ts'
+
+// Typische Denkfehler der Tätigkeit „Kräfte“ (M10 Schritt 3a): Name und falsche Aussage (für Fehlerstatistik und Lernkarten).
+// Die Erklärungen stehen in kraefteWhy.ts. Vorsilbe „phys-mis-“.
+
+export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
+  // Freikörperbild und Newtons Axiome (Schritt 3a-1)
+  { id: 'phys-mis-fk-eigene-kraefte', name: 'Kräfte, die der Körper ausübt, ins Freikörperbild genommen', wrongText: 'Ins Freikörperbild gehören auch die Kräfte, die der Körper auf andere Körper ausübt.' },
+  { id: 'phys-mis-ruhe-keine-kraft', name: 'Auf einen ruhenden Körper wirkt keine Kraft', wrongText: 'Auf einen Körper, der ruht oder frei fliegt, wirkt keine Kraft.' },
+  { id: 'phys-mis-bewegung-braucht-kraft', name: 'Bewegung braucht eine Kraft', wrongText: 'Ohne Kraft bleibt ein bewegter Körper nach einiger Zeit von selbst stehen.' },
+  { id: 'phys-mis-gleichgewicht-paar', name: 'Kräfte im Gleichgewicht für actio und reactio gehalten', wrongText: 'Gewichtskraft und Normalkraft sind Kraft und Gegenkraft nach dem 3. Axiom.' },
+  { id: 'phys-mis-gegenkraft-groesser', name: 'Der schwerere Körper übt die größere Kraft aus', wrongText: 'Bei einem Zusammenstoß übt der schwerere Körper die größere Kraft aus.' },
+  { id: 'phys-mis-paar-hebt-auf', name: 'Kraft und Gegenkraft heben sich auf', wrongText: 'Kraft und Gegenkraft heben sich auf; deshalb kann ein Pferd einen Wagen gar nicht anziehen.' },
+  { id: 'phys-mis-paar-nur-ruhe', name: 'Kraft und Gegenkraft nur in Ruhe gleich groß', wrongText: 'Kraft und Gegenkraft sind nur gleich groß, solange sich nichts bewegt.' },
+  { id: 'phys-mis-traegheitskraft-echt', name: 'Trägheitskraft als echte Kraft von außen', wrongText: 'Im anfahrenden Bus drückt eine Kraft die Fahrgäste nach hinten, auch von außen betrachtet.' },
+  { id: 'phys-mis-normal-gleich-gewicht', name: 'Normalkraft immer so groß wie die Gewichtskraft', wrongText: 'Die Normalkraft ist immer so groß wie die Gewichtskraft.' },
+  { id: 'phys-mis-reibung-gegen-fahrt', name: 'Reibung zeigt immer gegen die Fahrtrichtung', wrongText: 'Reibung zeigt immer gegen die Fahrtrichtung, auch bei einer Kiste auf dem anfahrenden Lkw.' },
+  { id: 'phys-mis-kraft-proportional-v', name: 'Kraft wächst mit der Geschwindigkeit', wrongText: 'Je schneller ein Körper ist, desto größer ist die resultierende Kraft auf ihn.' },
+  { id: 'phys-mis-inertialsystem-ruht', name: 'Inertialsystem muss ruhen', wrongText: 'Ein Inertialsystem ist ein Bezugssystem, das ruht.' },
+  { id: 'phys-mis-inertial-beschleunigt', name: 'Beschleunigtes System für ein Inertialsystem gehalten', wrongText: 'Auch ein bremsender Zug oder ein Karussell ist ein Inertialsystem.' },
+  { id: 'phys-mis-hangabtrieb-eigene-kraft', name: 'Hangabtrieb als eigene Kraft', wrongText: 'Auf einen Körper auf der schiefen Ebene wirkt neben der Gewichtskraft noch die Hangabtriebskraft.' },
+  { id: 'phys-mis-res-einzelkraft', name: 'Nur bremsende oder antreibende Kräfte als resultierende gesehen', wrongText: 'Bremsen Luft und Straße ein Auto, zeigt die resultierende Kraft gegen die Fahrt, auch wenn es gleich schnell bleibt.' },
+  { id: 'phys-mis-fahrtrichtung', name: 'Nach der Fahrtrichtung statt nach der Beschleunigung geurteilt', wrongText: 'Fährt ein Aufzug nach unten, drückt man immer leichter auf den Boden.' },
+]
