@@ -85,6 +85,19 @@ export type MotionFigure = {
   readonly xName?: string
   readonly ground?: number
   readonly platform?: number
+  // seit Schritt 2b-1 (Einholen und Treffen): ein zweiter Körper auf derselben Achse (eigene Spur im Bild, Farbe --vec-c) mit
+  // eigenen Stücken über dieselbe Zeit; Namen als Index (idx des ersten, second.idx), Treffpunkt meet (Schnittpunkt der Kurven
+  // im x-t-Diagramm, erscheint, sobald die Zeit dort ist). Mit aUnit bekommt jeder Körper mit a ≠ 0 seinen Pfeil für a.
+  readonly idx?: string
+  readonly second?: SecondBody
+  readonly meet?: { readonly t: number; readonly x: number }
+}
+
+export type SecondBody = {
+  readonly body: MotionBody
+  readonly name: string
+  readonly idx: string
+  readonly pieces: readonly MotionPiece[]
 }
 
 // Beschleunigung zur Zeit t (im Stück zu dieser Zeit, am Ende im letzten)

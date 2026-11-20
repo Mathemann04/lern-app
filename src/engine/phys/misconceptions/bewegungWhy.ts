@@ -164,6 +164,47 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Verfolge den nach oben geworfenen Stein: Wie schnell ist er, wenn er auf dem Rückweg wieder an der Abwurfstelle vorbeikommt? Ab dort unterscheidet sich seine Bewegung nicht mehr von der des anderen.',
     short: 'Was gilt beim Vorbeiflug an der Abwurfstelle?',
   },
+  // Einholen und Treffen (Schritt 2b-1)
+  'phys-mis-relativ-summe': {
+    detailed: 'Fahren beide in dieselbe Richtung, fährt der Vordere ein Stück weg, während der Hintere aufholt. Was der eine gewinnt, verliert er also teilweise wieder an den anderen. Nur wer sich entgegenkommt, verkürzt den Abstand gemeinsam.',
+    short: 'In dieselbe Richtung fährt der Vordere davon.',
+  },
+  'phys-mis-relativ-differenz': {
+    detailed: 'Kommen sich zwei Körper entgegen, nimmt jeder dem Abstand ein Stück weg: der eine von vorn, der andere von hinten. Beide Beiträge zählen zusammen.',
+    short: 'Entgegen verkürzen beide den Abstand.',
+  },
+  'phys-mis-relativ-einer': {
+    detailed: 'Der Abstand hängt davon ab, wo beide sind. Bewegt sich der zweite Körper, ändert auch er den Abstand, je nach Richtung mehr oder weniger. Beide Bewegungen gehören in die Rechnung.',
+    short: 'Beide Bewegungen ändern den Abstand.',
+  },
+  'phys-mis-treffpunkt-mitte': {
+    detailed: 'Bis zum Treffen sind beide gleich lange unterwegs. In derselben Zeit kommt der schnellere weiter; der Treffpunkt liegt darum näher am Start des langsameren. In der Mitte treffen sie sich nur bei gleicher Geschwindigkeit.',
+    short: 'Gleiche Zeit, aber verschiedene Wege.',
+  },
+  'phys-mis-schnittpunkt-geschwindigkeit': {
+    detailed: T`Im $x$-$t$-Diagramm ist die Geschwindigkeit die Steigung einer Kurve. Gleich schnell sind zwei Körper dort, wo ihre Kurven gleich steil sind; vergleiche, wie steil sie an einem Schnittpunkt sind.`,
+    short: 'Geschwindigkeit ist die Steigung.',
+  },
+  'phys-mis-spaeter-start-t': {
+    detailed: T`Beide Körper brauchen dieselbe Uhr. Wer erst bei $t_0$ startet, ist zur Zeit $t$ noch nicht so lange unterwegs, wie die Uhr anzeigt. Probe: Setze $t = t_0$ ein; dann muss er gerade an seinem Startpunkt sein.`,
+    short: T`Probe mit $t = t_0$.`,
+  },
+  'phys-mis-eigene-uhr': {
+    detailed: T`Gleichsetzen heißt: Zur selben Zeit am selben Ort. Das lässt sich nur vergleichen, wenn beide Orte von demselben Nullpunkt aus und beide Zeiten auf derselben Uhr gemessen werden. Ein späterer Start wird darum als $t_0$ eingerechnet, nicht mit einer eigenen Uhr.`,
+    short: 'Selbe Zeit, selber Ort: eine Uhr, ein Nullpunkt.',
+  },
+  'phys-mis-einholen-gleich-schnell': {
+    detailed: 'Wer von hinten einholt, ist kurz vorher noch hinten und kurz danach vorn. Das geht nur, wenn er in diesem Augenblick schneller ist. Gleich schnell heißt: Der Abstand ändert sich gerade nicht.',
+    short: 'Einholen geht nur, wenn man schneller ist.',
+  },
+  'phys-mis-abstand-start': {
+    detailed: 'Wer aus dem Stand anfährt, ist am Anfang langsamer als der andere, der schon fährt. Solange das so ist, wächst der Abstand weiter. Er schrumpft erst, wenn der Anfahrende schneller geworden ist.',
+    short: 'Am Anfang ist der Anfahrende noch langsamer.',
+  },
+  'phys-mis-parabel-vor-start': {
+    detailed: T`Die Formel $x = \frac{1}{2}\,a\,(t - t_0)^2$ beschreibt einen Körper, der bei $t_0$ aus dem Stand losfährt. Vorher steht er. Rechnerisch liefert die Parabel auch für frühere Zeiten Werte, aber zu keiner wirklichen Bewegung.`,
+    short: 'Vor dem Start steht der Körper.',
+  },
   'phys-mis-bremsen-rueckwaerts': {
     detailed: 'Die Formeln des Bremsens gelten nur bis zum Stillstand. Danach steht das Fahrzeug; die Rechnung ginge dagegen weiter, als ob es mit derselben Beschleunigung rückwärts führe.',
     short: 'Nach dem Stillstand gilt die Formel nicht mehr.',
