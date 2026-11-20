@@ -2,7 +2,7 @@
 
 Stand: 20.11.2026 (Erstfassung 12.11.2026, vollständig geprüft am 15.11.2026, Protokoll am
 Ende unter „Prüfung vom 15.11.2026“; Nachtrag 20.11.2026: neue Fassung von Kapitel 7 mit
-Mitschrift des Nutzers). Grundlage: Skripte der Kapitel 1 bis 7 und die
+Mitschrift des Nutzers; Kapitel 8 mit Aufgabenblatt gesichtet). Grundlage: Skripte der Kapitel 1 bis 8 und die
 zugehörigen Aufgabenblätter, 15 Dateien mit zusammen 317 Seiten, dazu Fotos aus dem Lehrbuch
 „Physik für Ingenieure“ (Kapitel Festkörperphysik). Alle Seiten wurden durchgesehen (mit
 Helfern, je Kapitel einer). Die Unterlagen selbst liegen nicht im Repo (Urheberrecht, siehe
@@ -23,8 +23,8 @@ Grundlage für den Plan von M5. Regeln für Quellen, Daten und Schreibweise übe
   Stahlwerkstoffe, je ein Kapitel: 7 Herstellung, 8 Eisen-Kohlenstoff-Diagramm,
   9 Wärmebehandlungsverfahren, 10 Einteilung und Bezeichnung, 11 Anwendung;
   12 Gusseisenwerkstoffe; 13 Nichteisenmetalle; 14 Kunststoffe; 15 Übungen.
-  **Vorhanden sind Kapitel 1 bis 7, die Kapitel 8 bis 15 sind noch nicht erschienen**
-  (Stand 15.11.2026; sie kommen nach und nach bis kurz vor der Klausur).
+  **Vorhanden sind Kapitel 1 bis 8, die Kapitel 9 bis 15 sind noch nicht erschienen**
+  (Kapitel 8 seit 20.11.2026; die übrigen kommen nach und nach bis kurz vor der Klausur).
 - **Zeitplan und Klausur** (Kapitel 1, Folie 2): 14 Vorlesungstermine vom 02.10.2026 bis
   22.01.2027, alle 15 Kapitel im 1. Semester. **Klausur 90 Minuten zwischen dem 25.01. und
   12.02.2027, voraussichtlich spätestens am 05.02.2027**, also am Ende des 1. Semesters (nicht
@@ -44,7 +44,7 @@ Grundlage für den Plan von M5. Regeln für Quellen, Daten und Schreibweise übe
   Zusammenfassungen, Fragen auf Folien und die Aufgabenblätter.
 - Viel Wissen, wenige Rechnungen. Rechnungen gibt es vor allem in Kapitel 2 (Kennwerte,
   Zugversuch, Härte, Kerbschlagarbeit), Kapitel 3 (Diffusion, Schubfestigkeit), Kapitel 5
-  (Hebelgesetz) und Kapitel 6 (Hall-Petch). Kapitel 7 lässt sich mit der Chemie-Engine
+  (Hebelgesetz), Kapitel 6 (Hall-Petch) und als Ergänzung Kapitel 8 (Gefügeanteile mit dem Hebel). Kapitel 7 lässt sich mit der Chemie-Engine
   verbinden (Redox, Stöchiometrie).
 - Offene Aufgaben der Blätter („Beschreiben Sie“, „Skizzieren Sie“, „Welchen Werkstoff
   würden Sie wählen“) zerlegt die App in Auswahl, Zuordnen, Ordnen und „Welches Schema ist
@@ -1257,6 +1257,142 @@ anderen Werte und Folie 13 passen. Folie 5 nennt den Hochofenweg „Gusseisenzwe
 Gusseisen; gemeint ist Roheisen. Folien 10 und 13 schreiben „Co₂“; in der App immer CO₂.
 Aufgabenblatt S. 4 trägt eine falsche Überschrift (fragt nach der Sekundärmetallurgie).
 
+## Kapitel 8: Stahlwerkstoffe – Eisen-Kohlenstoff-Diagramm
+
+Gesichtet am 20.11.2026: Skript (18 Folien) und Aufgabenblatt (8 Seiten, unausgefüllt, laut Nutzer ohne eigene
+Notizen). Baut direkt auf Kapitel 5 auf: dieselben Begriffe (Liquidus, Solidus, Eutektikum, Peritektikum, Hebel,
+Abkühlkurve), jetzt am echten System. **Kernstoff** laut Zusammenfassung (Folie 17) und Blatt: Allotropie des Eisens mit
+Gittern und Temperaturen, Grenze Stahl/Gusseisen, metastabil gegen stabil, Perlit, die **drei Fallbeispiele**
+(unter-, eu-, übereutektoid) mit Weg durchs Diagramm und Gefüge, das **Gefügeschema** (Folie 14) und das Peritektikum.
+Gerechnet wird auf den Folien nichts; Gefüge- und Phasenanteile mit dem Hebel sind Ergänzung (Kapitel 5 liefert das
+Werkzeug).
+
+**Inhalte**
+- **Eisen**: Fe, Dichte 7,87 g/cm³ (Tabelle in `materials.ts` maßgebend). **Allotropie** = das Kristallgitter eines
+  reinen Stoffs ändert sich mit der Temperatur. Vier Bereiche wie die Vorlesung: α-Fe bis 769 °C krz; β-Fe 769 bis
+  911 °C krz; γ-Fe (**Austenit**) 911 bis 1392 °C kfz; δ-Fe 1392 bis 1536 °C krz; darüber Schmelze. α und β haben
+  dasselbe Gitter; β heißt nur, dass Eisen oberhalb der **Curie-Temperatur 769 °C** nicht mehr ferromagnetisch ist
+  (Ergänzung: heute meist nicht mehr als eigene Phase gezählt). Abkühlkurve von Eisen mit Haltepunkten bei 1536, 1392,
+  911 und 769 °C.
+- **Löslichkeit von C** hängt vom Gitter ab: im kfz-Austenit am größten, in den krz-Formen klein; δ-Fe höchstens etwa
+  0,1 %, α-Fe höchstens 0,02 % (bei 723 °C). Größte Löslichkeit im Austenit 2,06 % bei 1147 °C (Punkt E).
+- **Stahl und Gusseisen**: Fe-C-Legierung unter 2,06 Gew.-% C = Stahl, darüber Gusseisen. Begründung: 2,06 % ist die
+  größte Löslichkeit von C im Austenit; Stahl lässt sich darum ganz austenitisieren (Ergänzung: Grundlage für Schmieden
+  und Härten), Gusseisen erstarrt mit Ledeburit (Eutektikum).
+- **Warum endet das Diagramm bei 6,67 % C?** Das ist die Zusammensetzung von **Zementit Fe₃C** (100 % Fe₃C); darüber
+  gibt es keine weitere Phase. Genau genommen ist es also ein Fe-Fe₃C-Diagramm.
+- **Metastabil gegen stabil**: Metastabiles System Fe-Fe₃C: Kohlenstoff liegt als Zementit vor, energetisch ungünstiger
+  als Grafit, aber in der Technik meist betrachtet. Stabiles System Fe-C: niedrigste Energie, nicht gelöster
+  Kohlenstoff liegt als **Grafit** vor; einige Linien liegen etwas höher (eutektoid 738 statt 723 °C, eutektisch 1153
+  statt 1147 °C). **Beide** beschreiben das Gleichgewicht (unendlich langsames Abkühlen, vollständige Diffusion);
+  „metastabil“ heißt nicht „schnell abgekühlt“. Ergänzung (Kapitel 12): Grafit tritt vor allem bei Gusseisen auf.
+- **Eckpunkte** des metastabilen Diagramms wie die Vorlesung (Folien 4 bis 6, 15, 16): A 1536 °C (Fe schmilzt);
+  N 1392 °C und G 911 °C (Umwandlungen des reinen Eisens); **Peritektikum** bei 1493 °C mit H 0,09 %, J 0,17 %,
+  B 0,53 % C; **Eutektikum** C bei 1147 °C und 4,3 % C (E 2,06 %, F 6,67 %); **Eutektoid** S bei 723 °C und 0,8 % C
+  (P 0,02 %, K 6,67 %); Curie-Linie MO bei 769 °C (O bei 0,45 % C); D: Liquidus auf der Zementitseite endet bei etwa
+  1320 °C. Folie 15 nennt die Waagrechte PSK „A₁“ und die Curie-Linie „A₂“. Ergänzung: A₃ (GOS) und A_cm (SE)
+  stehen nicht auf den Folien.
+- **Reaktionen auf den drei Waagrechten** (die Folien nennen Peritektikum und Perlit ausdrücklich; Zusammensetzung des
+  Ledeburits und die Namen primär, sekundär, tertiär stehen nur als Feldnamen im Bild, Erklärung als Ergänzung,
+  Einzelheiten in Kapitel 12): peritektisch 1493 °C: Schmelze + δ-Ferrit → Austenit; eutektisch 1147 °C:
+  Schmelze → Austenit + Zementit = **Ledeburit I**; eutektoid 723 °C: Austenit → Ferrit + Zementit = **Perlit**.
+  Unter 723 °C wird aus Ledeburit I **Ledeburit II** (Perlit + Zementit). Zementit heißt nach der Herkunft primär (aus
+  der Schmelze, über 4,3 %), sekundär (aus dem Austenit an der Linie SE, als Korngrenzenzementit) und tertiär (aus dem
+  Ferrit an der Linie PQ).
+- **Perlit** ist **keine Phase**, sondern ein Phasengemisch (Gefügebestandteil, Morphologie): Ferrit und Zementit in
+  Lamellen, eutektoid miteinander gewachsen. Die Abkühlgeschwindigkeit bestimmt den Lamellenabstand: schnell → feiner
+  Perlit, höhere Festigkeit und Härte; langsam → grober Perlit, geringere Festigkeit, bessere Zähigkeit. Wichtig für die
+  Festigkeit von Baustählen.
+- **Fallbeispiele** (Stahlecke bis 2,06 %, vereinfacht ohne Peritektikum; Temperaturen „ca.“ wie die Folien):
+  1. **Untereutektoid** (< 0,8 %), Beispiel 0,4 %: Schmelze → ab ca. 1510 °C Austenit + Schmelze → ab ca. 1445 °C nur
+     Austenit → ab ca. 790 °C scheidet sich Ferrit aus (Austenit + Ferrit; der Rest-Austenit reichert sich mit C an,
+     bis er bei 723 °C 0,8 % hat) → bei 723 °C wird der Rest-Austenit zu Perlit: **Ferrit + Perlit**. Je mehr C, desto
+     mehr Perlit (Mikroskopbilder C45 und C60 auf Folie 8).
+  2. **Eutektoid** (0,8 %): Schmelze → ab ca. 1480 °C Austenit + Schmelze → ab ca. 1375 °C Austenit → bei 723 °C
+     **100 % Perlit**.
+  3. **Übereutektoid** (> 0,8 %), Beispiel 1,4 %: Schmelze → ab ca. 1440 °C Austenit + Schmelze → ab ca. 1260 °C
+     Austenit → ab ca. 940 °C scheidet sich Zementit an den Korngrenzen aus (**Korngrenzenzementit**; der Austenit
+     verarmt an C bis 0,8 %) → bei 723 °C **Korngrenzenzementit + Perlit**.
+  Abkühlkurven: Knick an Liquidus und Solidus, Knick beim Beginn der Ausscheidung (Ferrit bzw. Zementit), Haltepunkt
+  bei 723 °C; beim eutektoiden Stahl nur der Haltepunkt bei 723 °C (Folien 8, 10, 12; die Folien 9, 11, 13 sind
+  Animationen, die als Standbild nur die Schmelze zeigen).
+- **Gefügeschema** (Folie 14, Lücken auf dem Blatt): Schmelze → (Ausscheidung von) Austenit. Unter 0,8 % C: aus dem
+  Austenit scheidet sich Ferrit aus, der Austenit reichert sich mit C an. Über 0,8 %: aus dem Austenit scheidet sich
+  Korngrenzenzementit aus, der Austenit verarmt an C. Der Rest-Austenit wandelt bei 0,8 % C und 723 °C in Perlit um.
+  Ergebnis: untereutektoider Stahl (Ferrit + Perlit), eutektoider (Perlit), übereutektoider (Perlit +
+  Korngrenzenzementit als Netz).
+- **Gusseisen-Felder** im Überblick (Folien 1, 5, 15; Einzelheiten erst Kapitel 12): 2,06 bis 4,3 % Primäraustenit +
+  Ledeburit I + Zementit, darunter Perlit + Ledeburit II + Zementit; genau 4,3 % Ledeburit I bzw. II; über 4,3 %
+  Primärzementit + Ledeburit I bzw. II.
+- **Peritektikum** (Folien 15, 16): Dreiphasenreaktion, bei der beim Abkühlen eine Schmelze und eine feste Phase zu
+  einer neuen festen Phase reagieren; im Stahl Schmelze + δ-Ferrit → Austenit bei 1493 °C (Punkt J, 0,17 % C, zwischen
+  H 0,09 % und B 0,53 %). Liegt ganz oben links im Diagramm. Peritektische Stähle neigen zu Rissen, Oberflächenfehlern
+  und sind schwer zu gießen. Allgemeines Peritektikum wie in Kapitel 5 (Folie 15 zeigt das allgemeine Bild daneben).
+
+**Aufgaben** (Aufgabenblatt, unausgefüllt): Erstarrung eines Stahls mit **1,8 % C** aus der Schmelze beschreiben und die
+Abkühlkurve qualitativ neben das Diagramm zeichnen (übereutektoid wie das Beispiel 1,4 %, nur mit anderen
+Temperaturen; selbst abgelesen etwa: Liquidus 1380 bis 1400 °C, Solidus knapp 1200 °C, Beginn der Zementitausscheidung
+etwa 1050 bis 1080 °C, dann 723 °C; Ergebnis Perlit + Korngrenzenzementit, mehr Zementit als bei 1,4 %); Morphologie
+des eutektoiden Stahls nennen, ob sie eine Phase ist (nein, Phasengemisch) und sie in ein Kornbild einzeichnen
+(Lamellen in jedem Korn, verschieden ausgerichtet); Gefügeschema mit sieben Lücken ergänzen (Austenit, Ferrit,
+Korngrenzenzementit, Perlit, unter-, eu-, übereutektoider Stahl); Peritektikum im Diagramm finden; Kurzfragen
+(Allotropie, Stahl gegen Gusseisen, metastabil gegen stabil).
+
+**Rechenschemata** (Ergänzung, Werkzeug aus Kapitel 5; ab Vertiefung):
+- **Gefügeanteile direkt unter 723 °C** mit dem Hebel auf der Eutektoiden: untereutektoid Perlit
+  $= (c_0 - 0{,}02)/(0{,}8 - 0{,}02)$, Rest Ferrit (0,4 % C: etwa 49 % Perlit; Näherung ohne 0,02 %: $c_0/0{,}8$ =
+  50 %); übereutektoid Perlit $= (6{,}67 - c_0)/(6{,}67 - 0{,}8)$, Rest Sekundärzementit (1,8 % C: etwa 83 % Perlit,
+  17 % Zementit; höchstens etwa 21 % Sekundärzementit bei 2,06 %).
+- **Phasenanteile** Ferrit und Zementit über die ganze Breite 0,02 bis 6,67 % (eutektoider Stahl: etwa 88 % Ferrit,
+  12 % Zementit; 1,8 % C: etwa 73 % Ferrit).
+- **C-Gehalt von Fe₃C** aus den Molmassen (Chemie-Engine): mit Fe = 56 und C = 12 genau 6,67 %, mit genauen Molmassen
+  6,69 %.
+- Rückwärts: C-Gehalt aus einem Perlitanteil (Schliffbild), z. B. „etwa 60 % Perlit, untereutektoid“ → etwa 0,5 % C.
+- Ablesen: Feld zu Punkt (c, T), Temperaturen von Beginn und Ende der Erstarrung, Beginn der Ausscheidung, Weg einer
+  Senkrechten als Folge der Felder (wie „Zustandsdiagramme lesen“, aber am festen Fe-C-Diagramm).
+
+**Denkfehler**: Grenze Stahl/Gusseisen bei 0,8 % oder 4,3 %; Grenze bei 2,06 % ohne Grund oder „weil dort das
+Eutektikum liegt“; Perlit ist eine Phase; Perlit = Ferrit + Austenit; Ledeburit = Ferrit + Zementit (Ledeburit I ist
+Austenit + Zementit); Eutektikum und Eutektoid vertauscht (1147 °C/4,3 % gegen 723 °C/0,8 %); eutektoid heiße „aus der
+Schmelze“; untereutektoid heiße „unter 723 °C“; untereutektoider Stahl habe Korngrenzenzementit, übereutektoider
+Ferrit; Ferrit kfz oder Austenit krz; Austenit löst weniger C als Ferrit; β-Fe habe ein anderes Gitter als α-Fe;
+Allotropie = Mischung zweier Stoffe oder eine Legierung; Curie-Temperatur sei eine Gitterumwandlung; metastabil heiße
+„nicht im Gleichgewicht“ oder „schnell abgekühlt“; im stabilen System liege C als Zementit vor; Diagramm endet bei
+6,67 %, weil Eisen nicht mehr C löst oder weil dort Kohlenstoff rein ist; feiner Perlit entsteht bei langsamem
+Abkühlen; grober Perlit ist fester; Peritektikum bei 723 °C oder im Gusseisenbereich; peritektisch heiße „aus einer
+Schmelze zwei feste Phasen“ (das ist eutektisch); beim untereutektoiden Stahl verarme der Austenit an C; beim
+eutektoiden Stahl gebe es einen Knick vor 723 °C.
+
+**Bilder** (alle aus eigenen Daten, nie nachgezeichnet): Fe-Fe₃C-Diagramm aus den Eckpunkten oben (ganzes Diagramm und
+„Stahlecke“ bis 2,06 %), mit Senkrechter der Legierung und Punkten an den Linien; Abkühlkurve daneben mit Gefügekreisen
+(Schmelze, Austenitkörner, Ferrit an den Korngrenzen, Zementitnetz, Perlitlamellen); Abkühlkurve des reinen Eisens mit
+Elementarzellen krz/kfz und Magnet-Hinweis; Perlit als Lamellenbild (Abstand je Abkühlgeschwindigkeit schaltbar);
+Gefügeschema als Flussbild mit Lücken zum Ziehen; Kornbilder (Voronoi) für die drei Stähle mit Anteilen aus dem Hebel;
+metastabil und stabil übereinander (zweite Linie gestrichelt); Ausschnitt Peritektikum vergrößert.
+
+**Unklar**:
+- Folie 4: Löslichkeit von C im Austenit „max. 2,96 Gew.-%“; Folie 5 und Folie 15 nennen 2,06 % (Punkt E). 2,96 ist
+  ein Tippfehler; die App nimmt 2,06 %.
+- Zahlenwerte: Die Vorlesung nutzt die runden älteren Werte (723 °C, 0,8 %, 1536 °C, 6,67 %). Neuere Tabellen nennen
+  etwa 727 °C und 0,76 bis 0,77 % C für das Eutektoid, 2,1 % für E und 1538 °C für Eisen. Vorschlag: im
+  Fe-C-Diagramm gelten die Werte der Vorlesung (die Klausur fragt sie so ab), die Lernkarte nennt die anderen als
+  Hinweis; der Schmelzpunkt in der Kennwerttabelle bleibt 1538 °C.
+- 0,4 % C liegt zwischen H und B, geht also eigentlich durch das Peritektikum (erst δ-Ferrit, bei 1493 °C Austenit).
+  Die Folien 8 und 9 vereinfachen auf „Austenit + Schmelze“. Vorschlag: Fallbeispiele in der vereinfachten Stahlecke
+  ohne Peritektikum, das Peritektikum als eigene Frage; nie fragen, ob 0,4 % „durch das Peritektikum geht“.
+- Peritektikum Kern und Hülle (Frage 6 unten): Kapitel 8 nennt die Reaktion Schmelze + δ-Ferrit → Austenit, sagt aber
+  nichts zu Kern und Hülle. Nach der allgemeinen Regel (Kapitel 5, Folie 25) wäre δ-Ferrit der Kern und Austenit die
+  Hülle; Kapitel 5, Folie 26 sagt umgekehrt. Weiter nur die Reaktion abfragen.
+- Folie 16 schreibt den Ablauf als „Schmelze → Schmelze + δ (1493 °C) → Austenit“; das ist der Weg einer Legierung
+  bei 0,17 %, die Reaktion selbst ist Schmelze + δ → Austenit.
+- Haltepunkt bei 769 °C: Die Abkühlkurve von Eisen zeigt ihn wie die übrigen; dort ändert sich aber kein Gitter, nur
+  der Magnetismus (Ergänzung: im Versuch nur ein kleiner Effekt). Die App zeichnet ihn wie die Vorlesung, fragt aber
+  nie „Gitterwechsel bei 769 °C“ als richtig ab.
+- Der Name β-Fe ist veraltet (Ergänzung); die App übernimmt die vier Bereiche der Vorlesung.
+- Temperaturen der Fallbeispiele sind „ca.“-Werte aus dem Bild; Ablesefragen brauchen eine Toleranz (Vorschlag ±20 °C
+  oder Auswahl mit mindestens 50 °C Abstand).
+- Folie 18 und Blatt S. 8 tragen das Datum 18.01.2026 (Vorlage), sonst 11/2026: ohne Bedeutung.
+
 ## Lehrbuch „Physik für Ingenieure“, Kapitel 9 Festkörperphysik (gesichtet am 13.11.2026, geprüft am 15.11.2026)
 
 Der Nutzer hat Fotos der Seiten 735 bis 763 und 766 bis 795 hochgeladen, dazu Lösungen aus dem
@@ -1362,7 +1498,7 @@ den Unterlagen ergibt.
 Werkstoffgruppen (1), Eigenschaften und Kennwerte (2), Zugversuch (2), Härte, Kerbschlag und
 Schwingfestigkeit (2), Zerstörungsfreie Prüfung (2), Aufbau der Metalle: Bindung, Gitter,
 Gitterfehler, Diffusion (3), Erstarrung (4), Zustandsdiagramme (5), Ver- und Entfestigung (6),
-Stahlherstellung (7).
+Stahlherstellung (7), Eisen-Kohlenstoff-Diagramm (8).
 
 **Wissensfragen** (Auswahl, Zuordnen, Ordnen, Lückentext, wie in Chemie): Einteilungen und
 Begriffe, Ursache und Wirkung, Reihenfolgen (Prozesskette, Kennwerte entlang der Kurve,
@@ -1383,6 +1519,10 @@ Toleranz; jede Rechnung nennt ihre Werte; Stufe 3 „Klausurniveau“ verkettet 
 - Phasenregel, **Hebelgesetz** (Phasen- und Gefügeanteile), Hall-Petch,
   Rekristallisationstemperatur.
 - Stahlherstellung über die Chemie-Engine: Eisenanteil aus der Formel, Redox, Stöchiometrie.
+- Eisen-Kohlenstoff-Diagramm: Felder und Wege ablesen, Gefüge- und Phasenanteile mit dem Hebel, rückwärts den
+  C-Gehalt aus dem Perlitanteil. Die Engine der Zweistoffsysteme braucht dafür ein festes System „Fe-Fe₃C“ mit
+  drei Waagrechten (peritektisch, eutektisch, eutektoid), der Umwandlung des reinen Eisens bei 911 °C und Gefügen
+  statt nur Phasen; zuerst die Stahlecke bis 2,06 %.
 - Viele Formeln sind in jeder Größe linear oder einfach umstellbar und passen deshalb auch
   als Formeln zum Umstellen in Mathe (M6, „Formeln aus Technik und Physik“).
 
@@ -1410,7 +1550,7 @@ eigene Regeldatei wie [CHEMIE.md](CHEMIE.md) entsteht mit dem Plan von M5.
 **Offene Fragen an den Nutzer** (Stand 15.11.2026; der Plan [PLAN-M5.md](PLAN-M5.md) übernimmt 1, 2 und 5 mit
 Vorgaben bis zur Antwort, 3 ist mit den Spuren beantwortet: Werkstoffkunde läuft seit 15.11.2026 als Spur D; die übrigen
 blockieren nichts und folgen den Festlegungen in [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md))
-1. Kapitel 8 bis 15 sind laut Nutzer **noch nicht erschienen** (Stand 15.11.2026); sie kommen
+1. Kapitel 9 bis 15 sind laut Nutzer **noch nicht erschienen** (Kapitel 8 seit 20.11.2026); sie kommen
    bis kurz vor der Klausur. Gibt es **Altklausuren** (z. B. von älteren Semestern)?
 2. Werden Packungsdichte, Koordinationszahl und Miller-Indizes in der Klausur gerechnet? Im
    Skript steht die Packungsdichte nur als Prozentwert und in einem verlinkten Video,
@@ -1425,7 +1565,10 @@ blockieren nichts und folgen den Festlegungen in [REGELN-WERKSTOFFKUNDE.md](REGE
    Kapitel 6 (Folie 22) sagt, Feinkorn verbessert sie. Welche Antwort erwartet die Klausur?
    (Die App folgt bis dahin Kapitel 6.)
 6. Peritektikum: Folie 25 (alte Phase als Kern, neue als Hülle) und das Stahlbeispiel auf
-   Folie 26 widersprechen sich. Klärt sich vermutlich mit Kapitel 8.
+   Folie 26 widersprechen sich. Kapitel 8 (20.11.2026) klärt es nicht: es nennt nur die Reaktion
+   Schmelze + δ-Ferrit → Austenit, die zur allgemeinen Regel passt. Weiter offen, blockiert nichts.
+9. Kapitel 8: Die Vorlesung rechnet mit runden älteren Werten (723 °C, 0,8 % C, 6,67 %); neuere
+   Tabellen nennen etwa 727 °C und 0,77 %. Die App folgt der Vorlesung (Vorschlag, blockiert nichts).
 7. Blockguss: Das Aufgabenblatt zu Kapitel 7 fragt nach Vor- und Nachteilen von steigendem und
    fallendem Guss, die Folien nennen keine. *Teilweise beantwortet* (20.11.2026): Die Mitschrift
    des Nutzers auf Folie 19 nennt dieselben Kernpunkte wie die Fachliteratur (siehe Kapitel 7,
@@ -1464,9 +1607,11 @@ den Unterlagen stammen, sind als Ergänzung gekennzeichnet.
 | Kapitel 7 Stahlwerkstoffe – Herstellung | Skript | 27 | alle Seiten gelesen; Videos auf Folien 11, 17, 25, 26; korrigiert: Kohlenstoff geht beim Frischen als Gas, Reduktionsmittel der Direktreduktion, Kalk und Dolomit, Einsatz im Elektroofen, „weniger“ Lunker und bessere Oberfläche, vorsichtige falsche Optionen beim Entgasen und Desoxidieren, Hochrechnung nur bei Koks falsch; ergänzt: Eingang und Ausgang je Schritt als Kernstoff, Zweitnamen, Hochofenzonen, Konverterablauf, Blockguss-Begriffe, Strangguss, Normkubikmeter, Stöchiometrie gegen Folienwerte |
 | Aufgaben zu Kapitel 7 | Aufgabenblatt | 7 | unausgefüllt; S. 4 mit falscher Überschrift |
 | Kapitel 7, neue Fassung vom 20.11.2026 (Nachtrag) | Skript mit Mitschrift | 27 | gegen die alte Fassung verglichen: Text Seite für Seite (Wortvergleich) und jede Seite als Bild (Pixelvergleich); einzige inhaltliche Änderung sind handschriftliche Notizen des Nutzers auf Folie 19 (Vor- und Nachteile beim Blockguss), eingetragen in Kapitel 7 unter Unklar; Textunterschiede auf den Folien 14 und 18 kommen nur vom anderen Export (Seiten sehen gleich aus) |
+| Kapitel 8 Stahlwerkstoffe – Fe-C-Diagramm (Nachtrag 20.11.2026) | Skript | 18 | alle Seiten als Bild gelesen; Folien 9, 11, 13 sind Animationen (Standbild nur Schmelze); keine Handschrift; neuer Abschnitt Kapitel 8 mit Eckpunkten, Fallbeispielen, Gefügeschema, Rechenschemata als Ergänzung, Denkfehlern und Unklarem (Tippfehler 2,96 %, ältere Zahlenwerte, 0,4 % eigentlich peritektisch) |
+| Aufgaben zu Kapitel 8 (Nachtrag 20.11.2026) | Aufgabenblatt | 8 | unausgefüllt, laut Nutzer ohne Notizen; Erstarrung bei 1,8 % C mit Abkühlkurve, Perlit einzeichnen, Gefügeschema mit sieben Lücken, Peritektikum finden, drei Kurzfragen |
 | Lehrbuch „Physik für Ingenieure“, Kapitel 9 | 36 Fotos | S. 735 bis 763, 766 bis 795, Anhang 914 bis 919 und ein Ausschnitt zu Kapitel 8 | alle Fotos geöffnet (zwei doppelt, zwei gedreht, eines oben abgeschnitten); korrigiert: Miller-Urteil, hdp-Zelle, fehlende Seiten; ergänzt: sechs Zeilen der Gegenprobe, Übungen, Federkonstante aus E-Modul, Verbund- und Formgedächtnis-Details, Auffälligkeiten im Buch; Beispiele und Lösungen stichprobenartig nachgerechnet |
 
-**Nicht vorhanden**: Skripte und Aufgabenblätter der Kapitel 8 bis 15 (laut Nutzer noch nicht
+**Nicht vorhanden**: Skripte und Aufgabenblätter der Kapitel 9 bis 15 (laut Nutzer noch nicht
 erschienen), Altklausuren, Lösungen zu den Aufgabenblättern, Lehrbuchseiten 764 und 765 und
 nach 795. Das Modulhandbuch nennt außerdem Korrosion und Korrosionsschutz, die in der
 Kapitelliste der Vorlesung nicht eigens vorkommt.
