@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
 bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
-6a-1 bis 6a-3, 6b-1 und 6b-2 fertig (15. bis 20.11.2026), als Nächstes Schritt 6b-3 (Skizze wählen, „Herauszoomen“).
+6a-1 bis 6a-3, 6b-1 bis 6b-3 fertig (15. bis 20.11.2026), als Nächstes Schritt 7 (Tangenten).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -407,6 +407,7 @@ Pull Request.
      - **6b-2:** Klausuraufgabe „Gebrochen-rationale Funktion untersuchen“ (alle Fragen mit Punkten, Achsenabschnitt, Eintippen von Mengen,
        Stellen und Asymptoten). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“.
      - **6b-3:** Skizze wählen (passenden Graphen aus vier) und Bild „Herauszoomen“ (die Kurve schmiegt sich an die schräge Asymptote).
+       **Fertig** (20.11.2026), Einzelheiten unten unter „Skizze wählen und Herauszoomen: so gebaut“.
 7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
    Klausuraufgabe „Tangenten“.
 8. **Kurvendiskussion mit e und ln**
@@ -1575,6 +1576,39 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   (Mathematik, falsche Antworten, etwa 18 000 eingetippte Fehler und 9 000 Folgefehler ohne Befund); behoben: Eine eingetippte Nullstelle, die keine
   ganze Zahl ist, erschien im Schema von d) als Kommazahl mit Punkt (jetzt bleibt d) beim richtigen Schema); ergänzt: Test für den Folgefehler aus
   den Nullstellen, gewählt und eingetippt.
+
+## Skizze wählen und Herauszoomen: so gebaut (Schritt 6b-3)
+
+- **Frage „Skizze“** (Baustein `skizze`, Nummern `skizze.3-4711`, Code 90) als fünfte Frage in „Funktion untersuchen“: bis Stufe 2 allein (nach dem
+  Zerlegen nur die Skizze), ab Stufe 3 in etwa jeder zweiten Nummer nach Vorzeichen, Asymptoten, beidem oder der ganzen Untersuchung (doppelt so
+  oft). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher. Schritt „Skizze“ zum Schluss: „Welche Skizze passt zu $f$?“ mit immer vier Skizzen
+  im selben Ausschnitt (der des Bilds „Graph entsteht mit“ mit Asymptote); unter jeder Skizze nur die Stellen, sonst keine Zahlen. Die Erklärung
+  geht Merkmal für Merkmal durch (jede Stelle mit Ordnung und was die Kurve dort tut, Asymptote mit Annäherung, Vorzeichen ganz rechts). Beim
+  Ergebnis stehen Pole, Nullstellen und Asymptote, wenn nicht schon danach gefragt war.
+- **Falsche Skizzen** (`curve/sketchChoice.ts`), jede selbst ein stimmiger Graph mit genau einem typischen Fehler:
+  - überall auf der falschen Seite der $x$-Achse ($-f$, neuer Fehler „Vorzeichen“; erst nach den anderen gewählt, weil er schon am Vorzeichen ganz
+    rechts auffällt);
+  - zwei benachbarte Stellen mit der falschen Art (berührt statt durchgeht, Äste gleich statt entgegengesetzt), also ein Feld auf der falschen
+    Seite: nur in kleinen Umgebungen der beiden Stellen anders gerechnet, außen genau $f$, darum Asymptote und Annäherung wie bei $f$; drei neue
+    Fehler je nachdem, ob es zwei Nullstellen, zwei Pole oder eine Nullstelle und ein Pol sind; nur, wenn im Feld ein Stück Kurve gut zu sehen ist;
+  - hebbare Lücke als Pol 2. Ordnung (bekannter Fehler);
+  - an einem Ende auf der falschen Seite der Asymptote (bekannter Fehler; nicht bei $y = 0$, dort hieße das eine Nullstelle mehr);
+  - außen an eine falsche Asymptote (bekannte Fehler: Grade falsch verglichen, Leitkoeffizienten falsch herum, schräg nur aus den Leittermen).
+  Nur Skizzen, die außen auf derselben Seite der $x$-Achse bleiben und sich deutlich (mindestens 15 % der Höhe) von $f$ unterscheiden; verschiedene
+  Fehler zuerst. Gibt es keine drei, zieht die Nummer eine andere Funktion. Falsch gewählt: Der falsche Bereich ist rot hinterlegt. Die Beschreibung
+  in Worten (für Vorlesehilfen und als Text in der Klausur) kommt aus denselben Merkmalen.
+- **Bild „Herauszoomen“** (`sketch.ts`: `zoomViews`, `zoomCaption`; Knopf im Bild beim Ergebnis mit Asymptote, auch in der Klausur und auf den
+  Lernkarten): Der Ausschnitt wird in 3 s zweimal viermal so breit (bei schräger Asymptote wächst die Höhe mit), das Schema darunter blendet aus;
+  danach ein Satz mit dem Abstand der Kurve zur Asymptote am rechten Rand (verglichen mit dem ersten Ausschnitt nur, wenn er dort größer war: nahe
+  einer Nullstelle entfernt sich die Kurve erst noch). „Zurück zum Ausschnitt“; bei „Bewegung reduzieren“ gleich ganz herausgezoomt.
+- **Klausuraufgabe 1** mit Teil e) „Skizziere den Graphen von $f$ mit allen Asymptoten.“ (1 Punkt, erst auf Papier, dann die vier Skizzen); die
+  Annäherung zählt jetzt ½, zusammen 9,5 bis 12 Punkte. In der Auswertung „Deine Antwort“ (falscher Bereich rot) und „Richtig“ als Skizzen.
+- **Ergebnis der Tätigkeit:** die Annäherung in zwei Zeilen (in einer ragte sie am Handy hinaus, auch schon bei den Asymptoten aus 6b-1).
+- **Tests** (`curve/curveTasks.test.ts`, `curve/sketch.test.ts`, `mathExam/rationalFunction.test.ts`): je Stufe und Fragen 200 Aufgaben gegen die
+  angezeigte Funktion: Die richtige Skizze ist der Graph von $f$, jede falsche weicht im Ausschnitt um mindestens 15 % der Höhe ab, keine zwei sind
+  gleich, und die Beschreibung jeder Skizze passt zu ihrer Kurve (Berühren und Durchgehen, Richtung der Äste, Kringel, Asymptote an beiden Rändern,
+  Seiten der Annäherung); Herauszoomen: Ausschnitte, Asymptote im Bild, Abstand am Rand auf derselben Seite, der Satz vergleicht nur, wenn es stimmt;
+  Klausur mit Teil e). Browser-Tests in `e2e/curve.spec.ts` und `e2e/math-exam.spec.ts`.
 
 ## Bekannte Risiken
 

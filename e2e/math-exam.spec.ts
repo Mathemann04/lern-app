@@ -493,7 +493,8 @@ test('Graph ablesen: r · 2^{ax} + b, Gleichung in e-Form eingetippt gibt alle P
 // ganze Kurve
 test('Gebrochen-rationale Funktion: Stellen und Asymptote eintippen, Vorzeichenschema mit eigener Ordnung zählt als Folgefehler', async ({ page }) => {
   const errors = collectErrors(page)
-  const seed = 3
+  // f(x) = (−2 + 4x − 2x²) / ((x + 1)(x − 3)) = −2(x − 1)² / ((x + 1)(x − 3)): Asymptote y = −2, f(0) = 2/3
+  const seed = 6
   const task = mathExamTask(1, seed)!
   const truth = truthOf(task)
   const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
@@ -503,7 +504,7 @@ test('Gebrochen-rationale Funktion: Stellen und Asymptote eintippen, Vorzeichens
   const own = examState(task, answers).find((s) => s.item.id === 'd-vorzeichen')!.build!
   expect(own.expected).not.toBe(own.correct)
   answers['d-vorzeichen'] = own.expected
-  const typed: Record<string, string> = { 'a-definition': '1;2', 'b-nullstellen': '4', 'b-achse': '2', 'c-senkrecht': '2;1', 'c-asymptote': '-x+1' }
+  const typed: Record<string, string> = { 'a-definition': '-1;3', 'b-nullstellen': '1;1', 'b-achse': '2/3', 'c-senkrecht': '3;-1', 'c-asymptote': '-2' }
   for (const [id, text] of Object.entries(typed)) answers[id] = entryAnswer([[text]])
   const expected = gradeExam(task, answers).points
   expect(expected).toBe(totalPoints(task) - 1)
@@ -531,6 +532,8 @@ test('Gebrochen-rationale Funktion: Stellen und Asymptote eintippen, Vorzeichens
     const { build } = examState(task, answers).find((s) => s.item.id === id)!
     await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build!.options.findIndex((o) => o.id === answers[id])).click()
   }
+  // e) Skizze (M13 Schritt 6b-3): vier Skizzen als Bilder
+  await expect(items.nth(ids.indexOf('e-skizze')).getByTestId('curve-choice')).toHaveCount(4)
   await expectCleanPage(page, 'gebrochen-rational beantwortet')
   await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
   const max = String(totalPoints(task)).replace('.', ',')

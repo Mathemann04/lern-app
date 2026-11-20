@@ -2841,3 +2841,25 @@ Neue Entscheidungen unten anfügen.
     (vorher unter „Faktor $\frac{1}{2}$ vergessen“, obwohl einer dazukommt); beim Sinken heißt die halbe Strecke „bis zum Stillstand gerechnet“
     statt „Faktor vergessen“; eine Antwort der Frage 383 bekommt eine eigene Erklärung (die des Denkfehlers verriet die Lösung); Denkfehler
     passend zugeordnet, dafür zwei neue: „zwei Grenzen miteinander verrechnet“ und „Anfahren und Bremsen ohne Strecke“.
+- 20.11.2026: M13 Schritt 6b-3 (Frage „Skizze“ und Bild „Herauszoomen“, Spur A). Entscheidungen:
+  - **Ein Schritt, nicht geteilt:** Skizze und Herauszoomen nutzen dasselbe Bild und denselben Ausschnitt; zusammen passte es in eine Sitzung.
+  - **„Skizze“ als eigener Baustein** (wie im Plan unter „Fragen“), Code 90, hinten in der Liste der Fragen, damit alle alten Nummern dieselbe Aufgabe
+    bauen. Bis Stufe 2 allein (nach dem Zerlegen nur die Skizze: alle Merkmale im Kopf), ab Stufe 3 nach Vorzeichen, Asymptoten, beidem oder der ganzen
+    Untersuchung wie in der Klausur.
+  - **Falsche Skizzen sind stimmige Graphen** mit genau einem typischen Fehler, keine Kurven mit Widersprüchen (eine Kurve, die einfach überall
+    durch eine doppelte Nullstelle geht, müsste außen auf der falschen Seite der Asymptote landen). Darum wechseln immer zwei benachbarte Stellen
+    ihre Art (ein Feld auf der falschen Seite), nur in kleinen Umgebungen der Stellen anders gerechnet; Asymptote und Annäherung bleiben genau. Die
+    falsche Seite der Asymptote und die falsche Asymptote nur, wenn die Kurve dabei außen auf derselben Seite der $x$-Achse bleibt (sonst hätte sie
+    eine Nullstelle mehr), nicht bei $y = 0$.
+  - **Immer vier Skizzen** (wie im Plan): Ohne die falschen Asymptoten hätte etwa jede dritte Aufgabe nur drei gehabt. Gibt es keine drei falschen,
+    zieht die Nummer eine andere Funktion. Die gespiegelte Kurve kommt erst nach den anderen Fehlern (sie fällt schon am Vorzeichen ganz rechts auf).
+  - **Sichtbar verschieden:** Jede falsche Skizze weicht im Ausschnitt um mindestens 15 % der Höhe von $f$ ab; ein Feld zählt nur, wenn darin ein
+    Stück Kurve im Bild liegt (nur ein Pfeil für einen Ast außerhalb des Bilds wäre zu unauffällig).
+  - **Unter den Skizzen nur die Stellen** (Pole, Nullstellen, hebbare Lücken), keine weiteren Zahlen: Am Handy stehen zwei Skizzen nebeneinander, mehr
+    Zahlen wären zu klein. Falsch gewählt ist der falsche Bereich rot hinterlegt.
+  - **Herauszoomen bei jeder Asymptote**, nicht nur bei schrägen: Auch eine waagrechte Asymptote zeigt so, dass sich die Kurve anschmiegt. Zweimal viermal
+    so breit (wie „Hineinzoomen“ dreimal um den Faktor 4); der Satz danach vergleicht den Abstand mit dem ersten Ausschnitt nur, wenn er außen kleiner ist
+    (nahe einer doppelten Nullstelle entfernt sich die Kurve erst noch, das fand ein Test).
+  - **Klausuraufgabe 1 mit Teil e) Skizze** (1 Punkt), dafür die Annäherung ½ statt 1: Sonst kämen bis zu 12,5 Punkte heraus, in den Altklausuren sind
+    es 8 bis 12 mit Skizze.
+  - **Annäherung beim Ergebnis in zwei Zeilen:** In einer Zeile ragte sie am Handy hinaus (seit 6b-1 unbemerkt).

@@ -180,7 +180,7 @@ export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
 
 // Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (e-Funktion, ln und Polynome kommen mit Schritt 8),
 // Fragen „Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“, seit Schritt 6a-2 „Vorzeichen“ und seit 6b-1 „Asymptoten und
-// Randverhalten“ (Monotonie … folgen). Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
+// Randverhalten“, seit 6b-3 „Skizze“ (Monotonie … folgen). Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
 // (curve/curveTasks.ts, curvePlan)
 export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
@@ -188,9 +188,10 @@ export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors', group: 'unt-fragen' },
   { id: 'vorzeichen', title: 'Vorzeichen', note: 'Vorzeichenschema mit Nullstellen und Polen: Start rechts mit dem Leitterm, Wechsel nur bei ungerader Ordnung', group: 'unt-fragen' },
   { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten', group: 'unt-fragen' },
+  { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
 ]
 
-const CURVE_SINGLE = ['gebrochen+luecken', 'gebrochen+nullstellen', 'gebrochen+vorzeichen', 'gebrochen+asymptoten']
+const CURVE_SINGLE = ['gebrochen+luecken', 'gebrochen+nullstellen', 'gebrochen+vorzeichen', 'gebrochen+asymptoten', 'gebrochen+skizze']
 // Mengen, die eine Nummer fragen kann (curvePlan): mit Asymptoten dazu Lücken, Nullstellen, Vorzeichen, Lücken und Vorzeichen oder alles
 const CURVE_MIXED = [
   ...CURVE_SINGLE,
@@ -203,6 +204,11 @@ const CURVE_MIXED = [
   'gebrochen+vorzeichen+asymptoten',
   'gebrochen+luecken+vorzeichen+asymptoten',
   'gebrochen+luecken+nullstellen+vorzeichen+asymptoten',
+  // Skizze (Schritt 6b-3): dazu Vorzeichen, Asymptoten, beides oder alles
+  'gebrochen+vorzeichen+skizze',
+  'gebrochen+asymptoten+skizze',
+  'gebrochen+vorzeichen+asymptoten+skizze',
+  'gebrochen+luecken+nullstellen+vorzeichen+asymptoten+skizze',
 ]
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: CURVE_SINGLE,
@@ -490,4 +496,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   vorzeichen: 88,
   // M13 Schritt 6b-1: Frage „Asymptoten und Randverhalten“ („asymptoten.3-4711“; 85 bleibt frei)
   asymptoten: 89,
+  // M13 Schritt 6b-3: Frage „Skizze“ („skizze.3-4711“)
+  skizze: 90,
 }

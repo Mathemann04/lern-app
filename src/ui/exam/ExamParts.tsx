@@ -16,6 +16,8 @@ import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import type { SketchChoice } from '../../engine/curve/sketchChoice.ts'
+import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
@@ -178,7 +180,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
               </button>
             </div>
           ) : build ? (
-            <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Antworten">
+            <div className={`grid gap-2 ${build.options.every((o) => o.curveSketch) ? 'grid-cols-2' : 'sm:grid-cols-2'}`} role="group" aria-label="Antworten">
               {build.options.map((option) => {
                 const selected = chosen?.id === option.id
                 return (
@@ -186,12 +188,18 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                     key={option.id}
                     type="button"
                     aria-pressed={selected}
+                    aria-label={option.curveSketch ? option.content.replace(/\$/g, '') : undefined}
                     onClick={() => onPick(item.id, option.id)}
-                    className={`flex min-h-11 w-full min-w-0 items-center rounded-2xl border-2 px-4 py-2 text-left transition-colors ${
+                    className={`flex min-h-11 w-full min-w-0 items-center rounded-2xl border-2 ${option.curveSketch ? 'px-2' : 'px-4'} py-2 text-left transition-colors ${
                       selected ? 'border-accent-600 bg-accent-50' : 'border-zinc-200 bg-surface hover:border-accent-600'
                     }`}
                   >
-                    {option.figure && figureById(option.figure) ? (
+                    {option.curveSketch ? (
+                      // Skizze eines Graphen (M13 Schritt 6b-3)
+                      <span className="block w-full py-1">
+                        <CurveChoice choice={option.curveSketch} label={option.content.replace(/\$/g, '')} />
+                      </span>
+                    ) : option.figure && figureById(option.figure) ? (
                       <span className="block w-full py-1">
                         <FigureDrawing figure={figureById(option.figure)!} label={option.content} />
                       </span>
@@ -259,7 +267,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
       </p>
       <p className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${status.className}`}>{status.label}</p>
       {r.chosen && (
-        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} />
+        <LabeledAnswer label="Deine Antwort" text={typed ?? r.chosen.content} sketch={typed === null ? r.chosen.curveSketch : undefined} marked={r.status === 'falsch'} />
       )}
       {r.close && (
         <p className="text-sm text-amber-800">
@@ -269,7 +277,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
         </p>
       )}
       {r.status !== 'richtig' && (
-        <LabeledAnswer label="Richtig" text={r.correct.content} />
+        <LabeledAnswer label="Richtig" text={r.correct.content} sketch={r.correct.curveSketch} />
       )}
       {r.status === 'teilweise' && r.chosen?.share && <p className="text-sm text-zinc-600">Halbe Punkte: {r.chosen.share.reason}.</p>}
       {r.status === 'folgefehler' && <p className="text-sm text-zinc-600">Du hast mit deinem Ergebnis von vorher richtig weitergerechnet. Dafür gibt es die vollen Punkte.</p>}
@@ -296,7 +304,17 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
 }
 
 // Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
-function LabeledAnswer({ label, text }: { label: string; text: string }) {
+function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice; marked?: boolean }) {
+  // Skizze eines Graphen (M13 Schritt 6b-3): das Bild statt der Beschreibung, falsch mit dem falschen Bereich rot
+  if (sketch)
+    return (
+      <div className="text-zinc-700">
+        <p>{label}:</p>
+        <div className="max-w-64">
+          <CurveChoice choice={sketch} label={text.replace(/\$/g, '')} marked={marked} />
+        </div>
+      </div>
+    )
   if (!/^\$[^$]+\$$/.test(text))
     return (
       <p className="text-zinc-700">

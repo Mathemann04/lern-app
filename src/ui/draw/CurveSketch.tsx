@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { Pt } from '../../engine/analysis/graph.ts'
-import { END_SHARE, type SketchAsymptote, type SketchInput, type SketchMark, sketchFigure } from '../../engine/curve/sketch.ts'
+import type { GraphView, Pt } from '../../engine/analysis/graph.ts'
+import { analyze, fnValue } from '../../engine/curve/rationalFn.ts'
+import { END_SHARE, type SketchAsymptote, type SketchInput, type SketchMark, sketchFigure, traceCurve, zoomCaption, zoomViews } from '../../engine/curve/sketch.ts'
 import type { SignScheme } from '../../engine/curve/signScheme.ts'
 import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
@@ -12,13 +13,26 @@ import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
 // zeichnet sie von links nach rechts (bei „Bewegung reduzieren“ steht sie gleich da), „Typischen Fehler zeigen“ blendet den Fehler
 // rot ein. Ausschnitt und Kurve rechnet engine/curve/sketch.ts erst hier. Seit M13 Schritt 6b-1 die Asymptote für x → ±∞ violett
 // gestrichelt wie die Pole, nach der Frage zur Annäherung die Enden der Kurve, als Fehler die Gerade nur aus den Leittermen. Seit
-// Schritt 6b-2 der Schnittpunkt mit der y-Achse als Punkt (data-mark="y-intercept").
+// Schritt 6b-2 der Schnittpunkt mit der y-Achse als Punkt (data-mark="y-intercept"). Seit Schritt 6b-3 „Herauszoomen“ beim Ergebnis
+// mit Asymptote: Der Ausschnitt wird zweimal viermal so breit (Breite und Höhe auf der Logarithmus-Skala), die Kurve schmiegt sich
+// an die Asymptote; das Schema darunter blendet dabei aus (die Stellen rücken zu eng zusammen), danach ein Satz mit dem Abstand am
+// Rand. Bei „Bewegung reduzieren“ gleich der letzte Ausschnitt.
 
 const W = 320
 const PH = 200
 const STRIP = 50
 const H = PH + STRIP
 const DRAW_MS = 2600
+const ZOOM_STEP_MS = 1500
+const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
+// Ausschnitt zwischen zwei Ausschnitten: Mitte linear, Breite und Höhe geometrisch (wie FunctionGraph)
+function between(u: GraphView, v: GraphView, p: number): GraphView {
+  const mix = (a: number, b: number) => a + (b - a) * p
+  const geo = (a: number, b: number) => a * Math.pow(b / a, p)
+  const [cx, cy] = [mix((u.x0 + u.x1) / 2, (v.x0 + v.x1) / 2), mix((u.y0 + u.y1) / 2, (v.y0 + v.y1) / 2)]
+  const [w, h] = [geo(u.x1 - u.x0, v.x1 - v.x0), geo(u.y1 - u.y0, v.y1 - v.y0)]
+  return { x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 }
+}
 const COLOR = { curve: 'var(--vec-a)', pole: 'var(--vec-r)', muted: 'var(--vec-muted)', plus: 'var(--vec-c)', minus: 'var(--vec-b)', bad: 'var(--vec-bad)' }
 
 // Pol mit Ordnung 0: senkrechte Asymptote, Ordnung noch nicht gefragt
@@ -48,10 +62,20 @@ function SignGlyph({ x, y, sign, color }: { x: number; y: number; sign: 1 | -1; 
 }
 
 export function CurveSketch({ input }: { input: SketchInput }) {
-  const fig = useMemo(() => sketchFigure(input.fn, input.asy === true), [input.fn, input.asy])
+  const base = useMemo(() => sketchFigure(input.fn, input.asy === true), [input.fn, input.asy])
   const { stage, mistake } = input
   const [progress, setProgress] = useState(1)
   const [showMistake, setShowMistake] = useState(false)
+  // Herauszoomen (Schritt 6b-3): nur beim Ergebnis mit Asymptote; zoom von 0 (Ausschnitt des Bilds) bis views.length − 1
+  const views = useMemo(() => (stage.curve && stage.asymptote ? zoomViews(input.fn) : null), [input.fn, stage.curve, stage.asymptote])
+  const [zoom, setZoom] = useState(0)
+  const lastZoom = views ? views.length - 1 : 0
+  const zoomView = views && zoom > 0 ? (zoom >= lastZoom ? views[lastZoom] : between(views[Math.floor(zoom)], views[Math.floor(zoom) + 1], ease(zoom - Math.floor(zoom)))) : null
+  const red = useMemo(() => analyze(input.fn).reduced, [input.fn])
+  const fig = useMemo(() => {
+    if (!zoomView) return base
+    return { view: zoomView, poles: base.poles, ...traceCurve((x) => fnValue(red, x), base.poles, zoomView) }
+  }, [base, zoomView, red])
   const frame = useRef<number | null>(null)
   const clip = useId()
   const drawClip = useId()
@@ -65,6 +89,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
   function redraw() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     setShowMistake(false)
+    setZoom(0)
     if (reducedMotion()) {
       setProgress(1)
       return
@@ -75,6 +100,30 @@ export function CurveSketch({ input }: { input: SketchInput }) {
       const s = Math.min(1, Math.max(0, (now - start) / DRAW_MS))
       setProgress(s)
       frame.current = s < 1 ? requestAnimationFrame(tick) : null
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+
+  function zoomOut() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+    setShowMistake(false)
+    setProgress(1)
+    // ganz herausgezoomt: zurück zum Ausschnitt
+    if (zoom >= lastZoom) {
+      setZoom(0)
+      return
+    }
+    if (reducedMotion()) {
+      setZoom(lastZoom)
+      return
+    }
+    setZoom(0)
+    const start = performance.now() + 150
+    const tick = (now: number) => {
+      const z = Math.min(lastZoom, Math.max(0, (now - start) / ZOOM_STEP_MS))
+      setZoom(z)
+      frame.current = z < lastZoom ? requestAnimationFrame(tick) : null
     }
     frame.current = requestAnimationFrame(tick)
   }
@@ -110,7 +159,8 @@ export function CurveSketch({ input }: { input: SketchInput }) {
     stage.curve && fig.hidden.length > 0
       ? ` Wo ein Pfeil steht, verläuft die Kurve ${fig.hidden.length === 1 ? (fig.hidden[0].side > 0 ? 'oberhalb' : 'unterhalb') : 'außerhalb'} des Bildes.`
       : ''
-  const caption = showMistake && mistake ? mistake.caption : stage.caption + hiddenNote
+  const zoomedOut = views !== null && zoom >= lastZoom
+  const caption = showMistake && mistake ? mistake.caption : zoomedOut ? zoomCaption(input.fn) : stage.caption + hiddenNote
   const drawing = progress < 1
   const describe = [
     stage.marks.some((m) => m.kind === 'pole') && 'Pole',
@@ -129,6 +179,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
       data-testid="curve-sketch"
       data-curve-shown={stage.curve ? '1' : '0'}
       data-state={drawing ? 'run' : 'done'}
+      data-zoom={zoom === 0 ? 'start' : zoomedOut ? 'out' : 'run'}
       aria-label={`${stage.curve ? 'Graph von f' : 'Bisher bekannt'}${describe.length > 0 ? ` mit ${describe.join(', ')}` : ''}`}
     >
       <div className="mx-auto w-full" style={{ maxWidth: 'min(420px, 62dvh)' }}>
@@ -272,7 +323,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
             ),
           )}
           {/* Schema unter dem Bild: oben die Stellen, darunter N1, P2, H und dazwischen ⊕ bzw. ⊖ */}
-          <g data-testid="sketch-scheme">
+          <g data-testid="sketch-scheme" opacity={zoom > 0 ? 0 : 1}>
             <line x1={0} x2={W} y1={PH + 22} y2={PH + 22} stroke="var(--vec-axis)" strokeWidth="1" />
             {stage.marks.map((m) => (
               <g key={`s${m.at}`} data-scheme-point={m.at}>
@@ -317,6 +368,20 @@ export function CurveSketch({ input }: { input: SketchInput }) {
                 Nachzeichnen
               </button>
             )}
+            {views && (
+              <button
+                type="button"
+                onClick={zoomOut}
+                aria-pressed={zoomedOut}
+                data-testid="zoom-out"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
+              >
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path d={zoomedOut ? 'M2 2l3 3M10 2L7 5M2 10l3-3M10 10L7 7' : 'M5 5L2 2M7 5l3-3M5 7l-3 3M7 7l3 3M2 2h2.5M2 2v2.5M10 2H7.5M10 2v2.5M2 10h2.5M2 10V7.5M10 10H7.5M10 10V7.5'} stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+                </svg>
+                {zoomedOut ? 'Zurück zum Ausschnitt' : 'Herauszoomen'}
+              </button>
+            )}
             {mistake && (
               <button
                 type="button"
@@ -325,6 +390,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
                   if (frame.current !== null) cancelAnimationFrame(frame.current)
                   frame.current = null
                   setProgress(1)
+                  setZoom(0)
                   setShowMistake((s) => !s)
                 }}
                 data-rule={mistake.rule}

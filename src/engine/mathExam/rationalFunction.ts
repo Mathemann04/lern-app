@@ -18,16 +18,16 @@ import { hasChoices, stepItem } from './items.ts'
 // Klausur“: meist ein Polynom dritten Grades, das man durch Raten einer Nullstelle zerlegt, fast immer eine doppelte Nullstelle,
 // Pole bis zur dritten Ordnung, meist eine schräge Asymptote; hebbare Lücken selten (nur in älteren Klausuren). Teile wie in der
 // Klausur: a) Definitionsbereich und Art der Lücken, b) Nullstellen und Schnittpunkt mit der y-Achse, c) Asymptoten mit der
-// Annäherung, d) Vorzeichenschema (die Skizze kommt mit Schritt 6b-3). Die Fragen sind die Schritte der Tätigkeit, alles zuerst auf
+// Annäherung, d) Vorzeichenschema, seit Schritt 6b-3 e) Skizze (passende aus vier wählen). Die Fragen sind die Schritte der Tätigkeit, alles zuerst auf
 // Papier. Eintippen lassen sich die Mengen und Stellen (D_f, Nullstellen mit Vielfachheit, senkrechte Asymptoten, mit Semikolon
 // getrennt), f(0), der Wert an einer hebbaren Lücke und die Asymptote (curveEntries.ts). Das Vorzeichenschema in d) rechnet mit den
 // eigenen Ordnungen aus a) und b) weiter (Folgefehler).
 
 export const RATIONAL_EXAM_TASK = 1
 
-const QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']
+const QUESTIONS: readonly CurveQuestion[] = ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']
 
-// Punkte je Frage (nach den Altklausuren geschätzt), zusammen 8 bis 12
+// Punkte je Frage (nach den Altklausuren geschätzt), zusammen 8 bis 12; seit der Skizze (Schritt 6b-3) die Annäherung nur noch ½
 const POINTS = {
   zerlegen: 1,
   definition: 1,
@@ -39,8 +39,9 @@ const POINTS = {
   senkrecht: 0.5,
   division: 1,
   asymptote: 1,
-  annaeherung: 1,
+  annaeherung: 0.5,
   vorzeichen: 2,
+  skizze: 1,
 } as const
 
 // Plan je Nummer (eigener Zufall, damit die Versuche nur die Zahlen ändern): Stufe, Art der Asymptote wie in den Altklausuren (meist
@@ -319,6 +320,9 @@ function tryBuild(seed: number, attempt: number, plan: Plan): ExamTask | null {
 
   // d) Vorzeichenschema mit den eigenen Stellen aus a) und b)
   push('d', 'Stelle das Vorzeichenschema von $f$ auf.', [schemeItem(need('vorzeichen'), fn, an, 'a-luecken', 'b-nullstellen')])
+
+  // e) Skizze (Schritt 6b-3): in der Klausur ins vorgedruckte Koordinatensystem, hier die passende aus vier
+  push('e', 'Skizziere den Graphen von $f$ mit allen Asymptoten.', [paper(need('skizze'), 'e-skizze', POINTS.skizze)])
 
   return {
     title: 'Gebrochen-rationale Funktion untersuchen',
