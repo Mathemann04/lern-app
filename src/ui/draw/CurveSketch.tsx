@@ -11,7 +11,8 @@ import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
 // die Stellen und N1, P2, H mit ⊕ und ⊖ dazwischen. Neue Merkmale haben einen Hof. Beim Ergebnis die ganze Kurve; „Nachzeichnen“
 // zeichnet sie von links nach rechts (bei „Bewegung reduzieren“ steht sie gleich da), „Typischen Fehler zeigen“ blendet den Fehler
 // rot ein. Ausschnitt und Kurve rechnet engine/curve/sketch.ts erst hier. Seit M13 Schritt 6b-1 die Asymptote für x → ±∞ violett
-// gestrichelt wie die Pole, nach der Frage zur Annäherung die Enden der Kurve, als Fehler die Gerade nur aus den Leittermen.
+// gestrichelt wie die Pole, nach der Frage zur Annäherung die Enden der Kurve, als Fehler die Gerade nur aus den Leittermen. Seit
+// Schritt 6b-2 der Schnittpunkt mit der y-Achse als Punkt (data-mark="y-intercept").
 
 const W = 320
 const PH = 200
@@ -117,6 +118,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
     stage.marks.some((m) => m.kind === 'zero') && 'Nullstellen',
     stage.signs && 'Vorzeichenschema',
     stage.asymptote && 'Asymptote',
+    stage.yAxis && 'Schnittpunkt mit der y-Achse',
   ].filter(Boolean)
   // Zahlen an der x-Achse, aber nicht dicht neben einer Stelle (die steht unten im Schema)
   const markXs = stage.marks.map((m) => sx(m.at))
@@ -247,6 +249,13 @@ export function CurveSketch({ input }: { input: SketchInput }) {
                 </g>
               )
             })}
+            {/* Schnittpunkt mit der y-Achse (M13 Schritt 6b-2), nur wenn er im Ausschnitt liegt */}
+            {stage.yAxis && stage.yAxis.value >= v.y0 && stage.yAxis.value <= v.y1 && (
+              <g data-mark="y-intercept" data-value={stage.yAxis.value}>
+                {stage.freshY && <circle cx={yAxis} cy={sy(stage.yAxis.value)} r="10" fill={COLOR.curve} fillOpacity="0.18" />}
+                <circle cx={yAxis} cy={sy(stage.yAxis.value)} r="4.5" fill={COLOR.curve} />
+              </g>
+            )}
           </g>
           {ticksX.map((x) =>
             Math.abs(x) < stepX / 2 || sx(x) < 10 || sx(x) > W - 10 || markXs.some((mx) => Math.abs(mx - sx(x)) < 14) ? null : (

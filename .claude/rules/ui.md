@@ -288,3 +288,5 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Ast `data-hidden-branch`, Fehler `data-mistake="pole"`; Knöpfe „Nachzeichnen“ (Ausschnitt wächst von links, 2,6 s) und „Typischen Fehler zeigen“
   (`data-rule`). Plus und Minus als gezeichnete Kreise (`SignGlyph`), nicht als Schriftzeichen. Browser-Tests in `e2e/curve.spec.ts`. Seit 6b-1 dazu
   Asymptote (`data-asymptote`), Enden der Kurve (`data-curve="ends"`), Fehler `data-mistake="asymptote"` (Notizen in `engine-untersuchen.md`).
+- Seit M13 Schritt 6b-2: Tastatur `curve` (`CURVE_KEYBOARD`: Semikolon, x, Hochzahlen, Klammern), `ExamEntries.hint` über den Kästchen im
+  `EntryEditor`, `EntryGroup.name` auch bei `number`; `TaskGiven` zeigt nach der Abgabe `ExamTask.resultSketch` als `CurveSketch`.

@@ -16,6 +16,7 @@ import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
@@ -40,6 +41,8 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
       )}
       <RichText text={task.note} className="text-sm text-zinc-600" />
       {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
+      {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
+      {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
     </section>
   )
 }

@@ -314,6 +314,21 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
               expect(Math.abs(at(f, 1e5) - at(e, 1e5)) + Math.abs(at(f, -1e5) - at(e, -1e5)), `${id} ${w.content}`).toBeGreaterThan(0.1)
             } else expect(w.errorRuleId, `${id} ${w.content}`).toBe('unt-asy-swapped')
           }
+        } else if (step.id === 'achse') {
+          // Schnittpunkt mit der y-Achse (Schritt 6b-2): f(0) der angezeigten Funktion bzw. keiner, wenn f bei 0 nicht definiert ist;
+          // jede falsche Antwort ist ein anderer Punkt bzw. behauptet das Gegenteil
+          const yOf = (content: string) => {
+            const m = /^\$S_y\\left\(0 \\mid (.*)\\right\)\$$/.exec(content)
+            return m ? at(parse(m[1]), 0) : null
+          }
+          const f0 = at(f, 0)
+          const v = yOf(correct.content)
+          if (Number.isFinite(f0)) expect(v !== null && close(v, f0), `${id} ${correct.content}`).toBe(true)
+          else expect(v, `${id} ${correct.content}`).toBeNull()
+          for (const w of wrongs) {
+            const u = yOf(w.content)
+            expect(v === null ? u !== null : u === null || !close(u, v), `${id} ${w.content}`).toBe(true)
+          }
         } else if (step.id === 'annaeherung') {
           // Seite = Vorzeichen von f − Asymptote für große x, rechts und links
           const asyStep = t.steps.find((s) => s.id === 'asymptote')!

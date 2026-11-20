@@ -373,7 +373,7 @@ export type EntryInput = readonly (readonly string[])[]
 
 type Read = { readonly value: number | null; readonly expr: Expr | null; readonly problem: string | null }
 
-function readEntry(raw: string): Read {
+export function readEntry(raw: string): Read {
   // ein Gradzeichen oder eine Einheit am Ende darf stehen (die Einheit steht schon hinter dem Kästchen)
   const latex = raw
     .trim()

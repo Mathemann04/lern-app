@@ -2,7 +2,7 @@ import type { Explanation } from '../explain/texts.ts'
 
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
-// „Asymptoten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -31,6 +31,8 @@ export const CURVE_CARD = {
   asymptoten: 'unt-asymptoten',
   division: 'unt-polynomdivision',
   annaeherung: 'unt-annaeherung',
+  // M13 Schritt 6b-2
+  achse: 'unt-achsenabschnitt',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -494,6 +496,47 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Seite der Asymptote aus dem Rest, nicht aus $f$.`,
     },
     card: CURVE_CARD.annaeherung,
+  },
+  // ---------------------------------------------------------------- Schnittpunkt mit der y-Achse (Schritt 6b-2)
+  {
+    id: 'unt-yint-lead',
+    name: 'Den Quotienten der Leitkoeffizienten statt $f(0)$ genommen',
+    wrongFormula: r`f(x) = \frac{2x^{2} - 8}{x^{2} + x - 2}:\ f(0) = 2`,
+    why: {
+      detailed: r`Auf der $y$-Achse ist $x = 0$. Setze $0$ in Zähler und Nenner ein: Alle Glieder mit $x$ fallen weg, es bleiben die **Zahlen ohne $x$**. Der Quotient der höchsten Potenzen sagt dagegen, was für $x \to \pm\infty$ passiert (waagrechte Asymptote), nicht bei $x = 0$.`,
+      short: r`$y$-Achse: $x = 0$ einsetzen, nicht die höchsten Potenzen teilen.`,
+    },
+    card: CURVE_CARD.achse,
+  },
+  {
+    id: 'unt-yint-sign',
+    name: 'Beim Einsetzen von $x = 0$ ein Minuszeichen verloren',
+    wrongFormula: r`f(x) = \frac{(x - 2)(x + 3)}{x + 1}:\ f(0) = 6`,
+    why: {
+      detailed: r`Setze $x = 0$ in **jeden** Faktor ein: $(0 - a) = -a$. Zähle dann die Minuszeichen in Zähler und Nenner (auch das vor dem Bruch): Ist ihre Anzahl ungerade, ist $f(0)$ negativ.`,
+      short: r`$(0 - a) = -a$: Minuszeichen mitzählen.`,
+    },
+    card: CURVE_CARD.achse,
+  },
+  {
+    id: 'unt-yint-numerator',
+    name: 'Bei $x = 0$ nur den Zähler ausgerechnet',
+    wrongFormula: r`f(x) = \frac{x^{2} - 4}{x^{2} + 2}:\ f(0) = -4`,
+    why: {
+      detailed: r`$f(0)$ ist der **ganze Bruch** an der Stelle $0$: Zähler **und** Nenner einsetzen, dann teilen. Wird der Nenner bei $x = 0$ selbst $0$, ist $f$ dort gar nicht definiert, und es gibt keinen Schnittpunkt mit der $y$-Achse.`,
+      short: r`Zähler und Nenner einsetzen, dann teilen.`,
+    },
+    card: CURVE_CARD.achse,
+  },
+  {
+    id: 'unt-yint-gap',
+    name: 'Einen Schnittpunkt mit der $y$-Achse an einer Lücke angegeben',
+    wrongFormula: r`f(x) = \frac{x(x - 1)}{x(x + 2)}:\ S_y\left(0 \mid -\frac{1}{2}\right)`,
+    why: {
+      detailed: r`Einen Schnittpunkt mit der $y$-Achse gibt es nur, wenn $0 \in D_f$ ist. Ist $x = 0$ eine hebbare Lücke, fehlt der Kurve genau dort ein Punkt: Sie hat ein **Loch** auf der $y$-Achse, keinen Schnittpunkt. Der Wert der gekürzten Form ist nur die Höhe dieses Lochs.`,
+      short: r`Nur mit $0 \in D_f$ gibt es einen Schnittpunkt.`,
+    },
+    card: CURVE_CARD.achse,
   },
 ]
 

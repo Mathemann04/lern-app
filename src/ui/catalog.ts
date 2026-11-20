@@ -1259,7 +1259,7 @@ export const SUBJECTS: readonly Subject[] = [
       of: 16,
       blocks: [
         // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, die Klausuraufgabe kommt mit 6b
-        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Funktion untersuchen', ready: false },
+        { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: CURVE, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Funktion untersuchen', ready: true },
         { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['ablesen'] }, where: 'Funktionen, Graph ablesen', ready: true },
         { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)

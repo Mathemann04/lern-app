@@ -193,6 +193,11 @@ export const inverseKeyboard = (param?: string): VirtualKeyboardLayout =>
   withNumberPad('umkehrfunktion', 'Umkehrfunktion', flowKeys([['x', ...(param ? [param] : [])], POWERS, BRACKETS, [ROOT, { latex: '\\sqrt[3]{#0}' }], [{ latex: 'e^{#?}' }, fnKey('ln')]]))
 export const INVERSE_KEYBOARD: VirtualKeyboardLayout = inverseKeyboard()
 
+// --- Funktion untersuchen (M13 Schritt 6b-2, Klausuraufgabe) ---
+
+// Stellen (mehrere mit Semikolon getrennt), Zahlen und die Asymptote: Semikolon, x, Hochzahlen, Klammern
+export const CURVE_KEYBOARD: VirtualKeyboardLayout = withNumberPad('untersuchen', 'Funktion untersuchen', flowKeys([[{ label: ';', key: ';' }, 'x'], POWERS, BRACKETS]))
+
 // Seiten der Tastatur je Thema
 export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
   switch (spec.kind) {
@@ -210,5 +215,7 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
       return [LIMIT_KEYBOARD]
     case 'inverse':
       return [spec.param ? inverseKeyboard(spec.param) : INVERSE_KEYBOARD]
+    case 'curve':
+      return [CURVE_KEYBOARD]
   }
 }
