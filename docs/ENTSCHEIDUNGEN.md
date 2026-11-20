@@ -2904,6 +2904,35 @@ Neue Entscheidungen unten anfügen.
     Ein Test prüft jedes Feld jeder Skizze auf ein festes Vorzeichen ohne 0 bis dorthin. Der Vorlesetext der Skizzen ist jetzt ohne LaTeX-Befehle.
     Bewusst nicht geändert: Bei einer doppelten Nullstelle sieht das falsche „Berühren“ in der Skizze eher wie ein abgerundetes V aus (die Umgebung,
     in der anders gerechnet wird, ist klein, damit die Nachbarstellen unberührt bleiben).
+- 20.11.2026: M13 Schritt 7a (Frage „Tangenten“, Spur A). Entscheidungen:
+  - **Schritt 7 geteilt** in 7a (Frage mit Engine, Fehlern, Karten, Bild beim Ergebnis), 7b (Punkt außerhalb, parallele Tangenten, Parameter, „liegt der
+    Punkt auf der Tangente?“), 7c (Klausuraufgabe) und 7d (Bild „Berührstelle ziehen“): wie bei 6a und 6b, sonst passt es nicht in eine Sitzung. Die
+    Klausuraufgabe vor dem Bild, weil der Klausurmodus Vorrang hat.
+  - **Tangenten als Frage in „Funktion untersuchen“** (wie im Plan), aber mit eigenen Funktionen: In der Klausur kommen Tangenten an Polynomen,
+    Brüchen und e-Funktionen (oft $e^{x}$ mal Winkelfunktion) vor. Darum zwei neue Bausteine in der Gruppe „Funktionen“: „Polynome“ und „Mit
+    e-Funktion“ (der Plan nennt sie schon; „mit ln“ kommt mit Schritt 8). Sie gehen bisher nur mit Tangenten; die übrigen Fragen bleiben bei
+    gebrochen-rationalen Funktionen, alle alten Nummern bauen dieselbe Aufgabe.
+  - **Funktion je Nummer vorab** (eigener Zufall): So zieht die App nur Tangenten mit einer angekreuzten Funktion, ohne die Aufgabe zu bauen.
+  - **Rückwärts gebaut:** Jede Funktion entsteht aus ihrer Ableitung mit ganzen Nullstellen; so sind Stellen, Höhen und Tangenten exakt und ohne
+    Taschenrechner lösbar (die Klausur erlaubt ihn meist, die App rechnet trotzdem exakt, mit $e$ als Zahl).
+  - **Art über den Vorzeichenwechsel von $f'$**, nicht über $f''$: Er entscheidet immer, auch bei $f''(x_0) = 0$ (Falle der Klausur: doppelte Nullstelle
+    von $f'$ = Sattelpunkt; in Stufe 5 dreifache Nullstelle = Extremum trotz $f'' = 0$). Der $f''$-Test steht auf der Lernkarte.
+  - **Eigene Fehler fürs Ableiten** (Vorsilbe `unt-tan-d-`) statt der Fehler aus „Ableiten“: Diese brauchen den Ableitungsbaum der Engine und ihre
+    Texte nennen die Stelle im Baum; hier ist die Ableitung jeder Form von Hand aufgeschrieben, damit sie wie in der Klausur ausgeklammert dasteht
+    ($f'(x) = (x^{2} + 2x - 3)e^{x}$). Die Tests lesen jede angezeigte Ableitung ein und vergleichen sie mit dem Differenzenquotienten.
+  - **Berührpunkt und Steigung in einem Schritt:** Einzeln hätten sie oft keine drei Antworten gehabt; zusammen gibt es immer genug (vertauscht,
+    Folgefehler der Ableitung, falsches Vorzeichen der Stelle, $e^{0}$).
+  - **Waagrechte Tangenten als $y = f(x_0)$** mit der Stelle in Klammern; die Punkte H, T, S stehen beim Ergebnis.
+  - **Bild beim Ergebnis vorerst ruhend** (Graph mit Tangenten aus `FunctionGraph`), das Ziehen der Berührstelle kommt mit 7d. Der typische Fehler
+    $(x + x_0)$ nur, wenn die rote Gerade im Bild liegt.
+  - **Abwechslung:** Ohne Gegenmittel hatten in Stufe 2 alle kubischen Funktionen mit waagrechten Tangenten eine Stelle bei 0 (die andern bekamen beim
+    Lösen von $f'(x) = 0$ keine drei Antworten). Jetzt gibt es dort den Fehler „eine Lösung vergessen“, die Stelle 0 kommt seltener, und die Form
+    nennt die Vorzeichen der Stellen.
+  - **Nach der unabhängigen Prüfung** (4950 Aufgaben mit eigener Rechnung, Mathematik ohne Befund): Texte zu „Warum ist das falsch?“ dürfen
+    kein Beispiel nehmen, das als Aufgabe vorkommt (beim Tangens jetzt $\sin x + 2\cos x$); bei $\ln 1$ und „$e^{kx} = 1$“ nennen sie die Regel,
+    rechnen aber die Stelle nicht mehr vor. Doppeltes Vorzeichen im Rechenweg und die lange waagrechte Tangente bei $x = 0$ behoben, Tests dazu.
+    Mehr Abwechslung bei $e^{\pm x}$ mal Winkelfunktion (vorher nur 20 verschiedene Funktionen); Parabeln jetzt auch mit waagrechter Tangente
+    (Stelle nie 0, neuer Fehler „nicht durch die Zahl vor $x$ geteilt“), vorher fielen sie dort mangels dritter Antwort immer weg.
 - 20.11.2026: M10 Schritt 3a-1 (Tätigkeit „Kräfte“ mit Freikörperbild zum Antippen und Newtons Axiomen, Spur B). Entscheidungen:
   - **Schritt 3a geteilt** wie 2a und 2b: 3a-1 Freikörperbild und Newtons Axiome (neue Eingabe, neues Bild, Tätigkeit „Kräfte“), 3a-2 Kraft
     und Beschleunigung ($\sum F = m\,a$ mit den Bewegungsgleichungen, Brems- und Antriebskraft, Faktorfragen; damit auch frei), 3a-3 Gewicht und
