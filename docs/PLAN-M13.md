@@ -1571,7 +1571,10 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Ordnung, $f(0)$, Pole, Asymptote, Vorzeichen in jedem Stück), Eintippen (richtig gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler
   erkannt, andere Reihenfolge, Komma), halbe Punkte bei ungekürzt, Folgefehler in d), keine Frage zeigt ein früheres Ergebnis desselben Teils, Anteile
   wie in den Altklausuren, Abwechslung; in der Tätigkeit $f(0)$ gegen die angezeigte Funktion und der Punkt im Bild; Browser-Test in
-  `e2e/math-exam.spec.ts`.
+  `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 1 500 Klausuraufgaben und 4 800 Aufgaben der Tätigkeit mit eigener exakter Rechnung nach
+  (Mathematik, falsche Antworten, etwa 18 000 eingetippte Fehler und 9 000 Folgefehler ohne Befund); behoben: Eine eingetippte Nullstelle, die keine
+  ganze Zahl ist, erschien im Schema von d) als Kommazahl mit Punkt (jetzt bleibt d) beim richtigen Schema); ergänzt: Test für den Folgefehler aus
+  den Nullstellen, gewählt und eingetippt.
 
 ## Bekannte Risiken
 

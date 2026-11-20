@@ -249,6 +249,57 @@ describe('Klausuraufgabe gebrochen-rationale Funktion', () => {
     expect(follow).toBeGreaterThan(10)
   })
 
+  it('d) rechnet mit den eigenen Nullstellen aus b) weiter, gewählt oder eingetippt; Kommazahlen eingetippt ohne Folgefehler', () => {
+    let follow = 0
+    for (const seed of SEEDS) {
+      const task = examTask(seed)
+      const f = functionOf(task)
+      const base = truthAnswers(task)
+      const max = totalPoints(task)
+      const zerosPoints = itemOf(task, 'b-nullstellen')!.points
+      const gaps = [...truthOf(task).get('a-luecken')!.option.content.matchAll(/\$x = (-?\d+)\$: ([^,]+)/g)].map((m) => {
+        const pole = /^Pol (\d+)\. Ordnung$/.exec(m[2])
+        return { at: Number(m[1]), label: pole ? `P${pole[1]}` : 'H', change: pole ? Number(pole[1]) % 2 === 1 : Number.NaN }
+      })
+      // Schema aus den eigenen Stellen, unabhängig gerechnet: rechts das Vorzeichen von f für große x, nach links Wechsel bei ungerader
+      // Ordnung; an einer hebbaren Lücke wie die angezeigte Funktion (Vorzeichen links und rechts daneben)
+      const ownScheme = (zeros: readonly { at: number; order: number }[]) => {
+        const pts = [
+          ...gaps.map((g) => ({ ...g, change: Number.isNaN(g.change) ? Math.sign(at(f, g.at - 1e-3)) !== Math.sign(at(f, g.at + 1e-3)) : g.change })),
+          ...zeros.map((z) => ({ at: z.at, label: `N${z.order}`, change: z.order % 2 === 1 })),
+        ].sort((u, v) => u.at - v.at)
+        const signs = [Math.sign(at(f, 1e6))]
+        for (let k = pts.length - 1; k >= 0; k--) signs.unshift(pts[k].change ? -signs[0] : signs[0])
+        return { points: pts.map((p) => ({ at: p.at, label: p.label })), signs }
+      }
+      const check = (answer: string, zeros: readonly { at: number; order: number }[], context: string) => {
+        const answers = { ...base, 'b-nullstellen': answer }
+        const d = examState(task, answers).find((s) => s.item.id === 'd-vorzeichen')!.build!
+        // eine Stelle doppelt (Nullstelle an einer Lücke): kein eigenes Schema, es bleibt das richtige
+        if (zeros.some((z) => gaps.some((g) => g.at === z.at))) return expect(d.expected, context).toBe(d.correct)
+        expect(schemeOfContent(d.expected), context).toEqual(ownScheme(zeros))
+        expect(d.options.some((o) => o.id === d.expected), context).toBe(true)
+        // nur die Punkte der Nullstellen fehlen, d) gibt es voll
+        expect(gradeExam(task, { ...answers, 'd-vorzeichen': d.expected }).points, context).toBe(max - zerosPoints)
+        if (d.expected !== d.correct) follow++
+      }
+      for (const wrong of truthOf(task).get('b-nullstellen')!.build.options.filter((o) => o.errorRuleId)) {
+        const zeros = zerosOfText(wrong.content)
+        check(wrong.id, zeros, `${task.form} gewählt ${wrong.content}`)
+        // dieselben Nullstellen eingetippt
+        if (zeros.length > 0) check(entryAnswer([[zeros.flatMap((z) => Array.from({ length: z.order }, () => z.at)).join('; ')]]), zeros, `${task.form} getippt ${wrong.content}`)
+      }
+      // eingetippt jede Nullstelle nur einmal (Ordnung vergessen)
+      const right = zerosOfText(truthOf(task).get('b-nullstellen')!.option.content)
+      if (right.some((z) => z.order >= 2)) check(entryAnswer([[right.map((z) => z.at).join('; ')]]), right.map((z) => ({ at: z.at, order: 1 })), `${task.form} einmal`)
+      // eine Kommazahl eingetippt: kein Schema mit Punkt-Zahlen, d) erwartet das richtige
+      const d = examState(task, { ...base, 'b-nullstellen': entryAnswer([['\\frac{1}{3}']]) }).find((s) => s.item.id === 'd-vorzeichen')!.build!
+      expect(d.expected, task.form).toBe(d.correct)
+      for (const o of d.options) expect(o.content, task.form).not.toMatch(/\d\.\d/)
+    }
+    expect(follow).toBeGreaterThan(SEEDS.length / 2)
+  })
+
   it('keine Frage zeigt das Ergebnis einer früheren Frage desselben Teils', () => {
     for (const seed of SEEDS) {
       const task = examTask(seed)

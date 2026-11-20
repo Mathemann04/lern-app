@@ -2807,3 +2807,7 @@ Neue Entscheidungen unten anfügen.
     stehen, und „Bausteine üben“ soll alles üben, was die Klausuraufgabe fragt. Eigener Zufall aus der Funktion, damit alle Nummern dieselbe Funktion
     und dieselben übrigen Schritte behalten; ohne drei verschiedene Antworten fällt der Schritt weg (dann nennt ihn auch der Arbeitsauftrag nicht).
   - **Nach der Abgabe die ganze Kurve** („Graph entsteht mit“ beim Ergebnis) unter der Angabe, wie beim Graph ablesen.
+  - **Nach der unabhängigen Prüfung** (1 500 Klausuraufgaben und 4 800 Aufgaben der Tätigkeit mit eigener exakter Rechnung nachgerechnet, ohne
+    mathematischen Befund): Eine eingetippte Nullstelle, die keine ganze Zahl ist, gibt keinen Folgefehler mehr im Vorzeichenschema (vorher stand
+    dort eine Kommazahl mit Punkt); Test für den Folgefehler aus den Nullstellen ergänzt. Bewusst nicht geändert: Nach einer falschen Division in c)
+    gibt es für Asymptote und Annäherung keine Folgefehler-Punkte, wie bei den anderen Klausuraufgaben mit Rechenschritten.

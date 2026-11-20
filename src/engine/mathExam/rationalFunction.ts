@@ -160,8 +160,9 @@ function gapsItem(rng: Rng, steps: readonly GuidedStep[], an: Analysis, id: stri
 }
 
 // Stellen fürs Vorzeichenschema aus den eigenen Antworten zu den Lücken und Nullstellen; null bei Widersprüchen (eine Stelle doppelt)
+// und bei einer eingetippten Stelle, die keine ganze Zahl ist (das Schema zeigte sonst eine Kommazahl mit Punkt; Befund der Prüfung)
 function ownPoints(truth: readonly SignPoint[], gaps: GapValue | null, zeros: ZeroValue | null): SignPoint[] | null {
-  if (!gaps || !zeros) return null
+  if (!gaps || !zeros || zeros.zeros.some((z) => !Number.isInteger(z.at))) return null
   const pts: SignPoint[] = [
     ...gaps.gaps.map((g) => {
       // hebbare Lücke: Was nach dem Kürzen im Zähler bleibt, kennt nur die richtige Antwort
