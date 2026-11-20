@@ -16,7 +16,7 @@ import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
-import type { SketchChoice } from '../../engine/curve/sketchChoice.ts'
+import { type SketchChoice, sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
@@ -188,7 +188,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                     key={option.id}
                     type="button"
                     aria-pressed={selected}
-                    aria-label={option.curveSketch ? option.content.replace(/\$/g, '') : undefined}
+                    aria-label={option.curveSketch ? sketchLabel(option.content) : undefined}
                     onClick={() => onPick(item.id, option.id)}
                     className={`flex min-h-11 w-full min-w-0 items-center rounded-2xl border-2 ${option.curveSketch ? 'px-2' : 'px-4'} py-2 text-left transition-colors ${
                       selected ? 'border-accent-600 bg-accent-50' : 'border-zinc-200 bg-surface hover:border-accent-600'
@@ -197,7 +197,7 @@ export function PartView({ part, states, free, answers, onPick }: PartViewProps)
                     {option.curveSketch ? (
                       // Skizze eines Graphen (M13 Schritt 6b-3)
                       <span className="block w-full py-1">
-                        <CurveChoice choice={option.curveSketch} label={option.content.replace(/\$/g, '')} />
+                        <CurveChoice choice={option.curveSketch} label={sketchLabel(option.content)} />
                       </span>
                     ) : option.figure && figureById(option.figure) ? (
                       <span className="block w-full py-1">
@@ -311,7 +311,7 @@ function LabeledAnswer({ label, text, sketch, marked = false }: { label: string;
       <div className="text-zinc-700">
         <p>{label}:</p>
         <div className="max-w-64">
-          <CurveChoice choice={sketch} label={text.replace(/\$/g, '')} marked={marked} />
+          <CurveChoice choice={sketch} label={sketchLabel(text)} marked={marked} />
         </div>
       </div>
     )

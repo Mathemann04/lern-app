@@ -2863,3 +2863,9 @@ Neue Entscheidungen unten anfügen.
   - **Klausuraufgabe 1 mit Teil e) Skizze** (1 Punkt), dafür die Annäherung ½ statt 1: Sonst kämen bis zu 12,5 Punkte heraus, in den Altklausuren sind
     es 8 bis 12 mit Skizze.
   - **Annäherung beim Ergebnis in zwei Zeilen:** In einer Zeile ragte sie am Handy hinaus (seit 6b-1 unbemerkt).
+  - **Nach der unabhängigen Prüfung** (21 000 Skizzen mit eigener Rechnung an der angezeigten Funktion, im Bild ohne Befund): Eine falsche Skizze
+    muss auch außerhalb des Bilds stimmig sein. Bei schräger Asymptote hätte die falsche waagrechte Asymptote weit draußen eine Nullstelle mehr
+    verlangt; jetzt prüft die Engine bis zum Zehntausendfachen der Bildbreite, damit fällt diese Skizze bei schräger Asymptote praktisch immer weg.
+    Ein Test prüft jedes Feld jeder Skizze auf ein festes Vorzeichen ohne 0 bis dorthin. Der Vorlesetext der Skizzen ist jetzt ohne LaTeX-Befehle.
+    Bewusst nicht geändert: Bei einer doppelten Nullstelle sieht das falsche „Berühren“ in der Skizze eher wie ein abgerundetes V aus (die Umgebung,
+    in der anders gerechnet wird, ist klein, damit die Nachbarstellen unberührt bleiben).

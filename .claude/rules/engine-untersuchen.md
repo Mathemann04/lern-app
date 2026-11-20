@@ -80,8 +80,8 @@ Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-
   (`approachLines`). `curve/sketchChoice.ts`: `SketchVariant` (right, mirror, flip mit zwei `FlipPoint`, hole-pole, side, line), `variantValue`
   (Faktor `blend` s(t) bzw. 1/s(t) in der Umgebung `eps` einer Stelle, außen ±1; `smooth` für die Übergänge an den Enden), `choiceFigure` (Ausschnitt
   aus `sketchView(fn, true)`, Kurve über `traceCurve`, Kringel, Bereich `wrong`), `sketchFeatures`/`describeSketch` (Text der Antwort),
-  `sketchCandidates` (sichtbar: `VISIBLE_SHARE` 15 % der Höhe; außen dieselbe Seite der x-Achse), `pickSketchWrongs` (verschiedene Fehler, mirror
-  zuletzt). Fehler `unt-sketch-sign`, `-zero-order`, `-pole-order`, `-field` (Karte `unt-skizze`), dazu bekannte (`unt-removable-as-pole`,
+  `sketchCandidates` (sichtbar: `VISIBLE_SHARE` 15 % der Höhe; außen dieselbe Seite der x-Achse, geprüft bis zum Zehntausendfachen der
+  Bildbreite), `pickSketchWrongs` (verschiedene Fehler, mirror zuletzt, untereinander verschieden: `sketchesApart`), `sketchLabel` (Vorlesetext). Fehler `unt-sketch-sign`, `-zero-order`, `-pole-order`, `-field` (Karte `unt-skizze`), dazu bekannte (`unt-removable-as-pole`,
   `unt-asy-side`, `unt-asy-degree`, `-inverted`, `-lead-only`). `Choice.curveSketch`/`ExamOption.curveSketch` → `ui/draw/CurveChoice.tsx`.
   „Herauszoomen“: `sketch.ts` `sketchView`/`traceCurve` (aus `sketchFigure` herausgelöst), `ZOOM_FACTORS` 1, 4, 16, `zoomViews`, `edgeGap`,
   `zoomCaption` (vergleicht nur, wenn der Abstand außen kleiner ist). Klausur: Teil e) `e-skizze` (Notizen in `klausur.md`).

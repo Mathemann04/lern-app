@@ -13,7 +13,7 @@ import { curveForm, nextCurveSeed } from './curveEngine.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask, curvePlan } from './curveTasks.ts'
 import { asymptoteOf } from './asymptote.ts'
 import { analyze, fnValue, sidePoly, writingPoly } from './rationalFn.ts'
-import { VISIBLE_SHARE, type SketchChoice, choiceFigure, variantValue } from './sketchChoice.ts'
+import { VISIBLE_SHARE, type SketchChoice, choiceFigure, sketchLabel, variantValue } from './sketchChoice.ts'
 
 // Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten seit 6b-1, Skizze seit 6b-3). Die Gegenprobe rechnet nicht mit der
 // Engine, sondern liest die angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
@@ -164,6 +164,9 @@ function checkSketchStep(f: Expr, step: CurveTask['steps'][number], id: string) 
       expect(apart, `${id} ${c.errorRuleId}`).toBeGreaterThanOrEqual(VISIBLE_SHARE * Y)
     }
     checkDescription(c.content, fig, c.curveSketch!, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    checkFields(f, c.curveSketch!, view, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    // Vorlesetext ohne LaTeX-Befehle
+    expect(sketchLabel(c.content), id).not.toMatch(/[\\{}$]/)
   }
   // jede Skizze kommt nur einmal vor (auch im Bild)
   for (let i = 0; i < figs.length; i++)
@@ -177,6 +180,25 @@ function checkSketchStep(f: Expr, step: CurveTask['steps'][number], id: string) 
       const holesDiffer = JSON.stringify(figs[i].fig.holes) !== JSON.stringify(figs[j].fig.holes) || JSON.stringify(figs[i].fig.poles) !== JSON.stringify(figs[j].fig.poles)
       expect(diff > 0.05 * Y || holesDiffer, `${id} ${i} ${j}`).toBe(true)
     }
+}
+
+// Jedes Feld zwischen den Stellen der angezeigten Funktion hat ein festes Vorzeichen ohne 0 (keine Nullstelle und kein Pol, den die
+// Beschreibung nicht nennt), auch weit außerhalb des Bilds bis zum Zehntausendfachen seiner Breite (Fund der unabhängigen Prüfung)
+function checkFields(f: Expr, choice: SketchChoice, view: { x0: number; x1: number }, id: string) {
+  const g = (x: number) => variantValue(choice.fn, choice.variant, x)
+  const w = view.x1 - view.x0
+  const cuts = [...new Set([...excludedOf(f), ...Array.from({ length: 19 }, (_, i) => i - 9).filter((a) => Math.abs(at(f, a)) < 1e-9)])].sort((a, b) => a - b)
+  const bounds = [view.x0 - w * 1e4, ...cuts, view.x1 + w * 1e4]
+  for (let k = 0; k + 1 < bounds.length; k++) {
+    const [lo, hi] = [bounds[k], bounds[k + 1]]
+    const inner = k === 0 || k + 1 === bounds.length - 1
+    // innen gleichmäßig, außen auf der Logarithmus-Skala
+    const xs = inner
+      ? Array.from({ length: 400 }, (_, i) => (k === 0 ? hi - 1e-3 - (Math.pow(10, (i / 399) * Math.log10(hi - lo)) - 1) : lo + 1e-3 + (Math.pow(10, (i / 399) * Math.log10(hi - lo)) - 1)))
+      : Array.from({ length: 400 }, (_, i) => lo + 1e-3 + ((hi - lo - 2e-3) * i) / 399)
+    const signs = new Set(xs.map((x) => Math.sign(g(x))))
+    expect([...signs].length === 1 && !signs.has(0), `${id} Feld ${lo} bis ${hi}`).toBe(true)
+  }
 }
 
 function checkDescription(content: string, fig: ReturnType<typeof choiceFigure>, choice: SketchChoice, id: string) {

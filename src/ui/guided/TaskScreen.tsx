@@ -36,6 +36,7 @@ import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { MotionSketch } from '../phys/MotionSketch.tsx'
 import { CurveChoice } from '../draw/CurveChoice.tsx'
+import { sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { VectorFigure } from '../draw/VectorFigure.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { TangentGraph } from '../draw/TangentGraph.tsx'
@@ -392,7 +393,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               type="button"
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
-              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.drawing || choice.statics || choice.target || choice.motionSketch || choice.curveSketch ? choice.content.replace(/\$/g, '') : undefined}
+              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch ? choice.content.replace(/\$/g, '') : undefined}
               className={`flex w-full items-center rounded-2xl border-2 ${arrows ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
@@ -1065,7 +1066,7 @@ function ChoiceContent({ choice, marked = false }: { choice: Choice; marked?: bo
   if (choice.curveSketch)
     return (
       <span className="block min-w-0 flex-1 py-1">
-        <CurveChoice choice={choice.curveSketch} label={choice.content.replace(/\$/g, '')} marked={marked} />
+        <CurveChoice choice={choice.curveSketch} label={sketchLabel(choice.content)} marked={marked} />
       </span>
     )
   const figure = choice.figure ? figureById(choice.figure) : undefined

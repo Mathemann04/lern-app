@@ -203,6 +203,13 @@ export function describeSketch(f: SketchFeatures): string {
   return `Skizze: ${[...parts, asy].join('; ')}`
 }
 
+// Beschreibung einer Skizze für Vorlesehilfen: ohne LaTeX-Befehle (Brüche als a/b, Klammern, Betragsstrich) (Fund der unabhängigen Prüfung)
+export function sketchLabel(content: string): string {
+  let s = content.replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/\\mid/g, '|').replace(/\\,|\\ /g, ' ').replace(/\\cdot/g, '·')
+  for (let i = 0; i < 4 && s.includes('\\frac'); i++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+  return s.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim()
+}
+
 // ---------------------------------------------------------------- falsche Skizzen
 
 // Anteil der Höhe, um den sich eine falsche Skizze mindestens sichtbar unterscheidet
@@ -252,8 +259,14 @@ export function sketchCandidates(fn: RationalFn, an: Analysis = analyze(fn)): Sk
     const span = (end > 0 ? view.x1 : view.x0) - last
     return { from: last + 0.1 * span, to: last + 0.7 * span }
   }
-  // außen bleibt die Kurve auf derselben Seite der x-Achse wie f und deutlich weg von ihr
-  const sameSide = (g: (x: number) => number, from: number, edge: number) => samples(from, edge, 120).every((x) => Math.sign(g(x)) === Math.sign(f(x)) && Math.abs(g(x)) > 0.02 * Y)
+  // außen bleibt die Kurve auf derselben Seite der x-Achse wie f: im Bild deutlich weg von ihr, jenseits des Bilds bis ±10⁴-mal so weit
+  // draußen nie auf der anderen Seite (sonst hätte die Skizze dort eine Nullstelle mehr, etwa bei schräger Asymptote und falscher
+  // waagrechter; Fund der unabhängigen Prüfung)
+  const sameSide = (g: (x: number) => number, from: number, edge: number) => {
+    const out = edge > from ? 1 : -1
+    const far = Array.from({ length: 41 }, (_, k) => edge + out * (view.x1 - view.x0) * (Math.pow(10, k / 10) - 1))
+    return samples(from, edge, 120).every((x) => Math.sign(g(x)) === Math.sign(f(x)) && Math.abs(g(x)) > 0.02 * Y) && far.every((x) => Math.sign(g(x)) === Math.sign(f(x)) && g(x) !== 0)
+  }
   if (asy.kind !== 'null') {
     for (const end of [1, -1] as const) {
       const edge = end > 0 ? view.x1 : view.x0
@@ -286,7 +299,7 @@ export function sketchCandidates(fn: RationalFn, an: Analysis = analyze(fn)): Sk
     const wrongAt = (x: number) => variant.coefs.reduceRight((acc, c) => acc * x + c, 0)
     const inView = [view.x0, view.x1].every((x) => Math.abs(wrongAt(x)) <= 0.92 * Y && Math.abs(g(x)) <= 0.92 * Y)
     const apart = [view.x0, view.x1].some((x) => Math.abs(wrongAt(x) - polyValue(asy.h, x)) >= VISIBLE_SHARE * Y)
-    if (inView && apart && sameSide(g, variant.right.from, view.x1) && sameSide(g, view.x0, variant.left.from)) out.push(variant)
+    if (inView && apart && sameSide(g, variant.right.from, view.x1) && sameSide(g, variant.left.from, view.x0)) out.push(variant)
   }
   return out
 }

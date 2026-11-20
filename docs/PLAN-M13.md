@@ -1608,7 +1608,11 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   angezeigte Funktion: Die richtige Skizze ist der Graph von $f$, jede falsche weicht im Ausschnitt um mindestens 15 % der Höhe ab, keine zwei sind
   gleich, und die Beschreibung jeder Skizze passt zu ihrer Kurve (Berühren und Durchgehen, Richtung der Äste, Kringel, Asymptote an beiden Rändern,
   Seiten der Annäherung); Herauszoomen: Ausschnitte, Asymptote im Bild, Abstand am Rand auf derselben Seite, der Satz vergleicht nur, wenn es stimmt;
-  Klausur mit Teil e). Browser-Tests in `e2e/curve.spec.ts` und `e2e/math-exam.spec.ts`.
+  Klausur mit Teil e). Browser-Tests in `e2e/curve.spec.ts` und `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 21 000 Skizzen aus 5 100
+  Aufgaben und 150 Klausuraufgaben mit eigener Rechnung an der angezeigten Funktion nach (im Bild ohne Befund); behoben: Bei schräger Asymptote
+  hätte die Skizze mit falscher waagrechter Asymptote weit außerhalb des Bilds eine Nullstelle mehr gebraucht (jetzt wird bis zum Zehntausendfachen
+  der Breite geprüft, ein Test prüft jedes Feld auf ein festes Vorzeichen bis dorthin); der Vorlesetext der Skizzen enthielt LaTeX-Befehle
+  (`sketchLabel`).
 
 ## Bekannte Risiken
 
