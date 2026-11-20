@@ -428,7 +428,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Zusatz „($t$ in $\mathrm{s}$, $x$ in $\mathrm{m}$)“. „ortsfunktion“: Grundlagen $x(t)$ quadratisch: Ort und Strecke seit dem Start, Geschwindigkeit
        (Funktion $v(t)$ wählen, einsetzen) oder Beschleunigung (noch einmal ableiten); Vertiefung $x(t)$ mit $t^3$: mittlere Geschwindigkeit zwischen zwei
        Zeiten (Verschiebung, dann durch die Zeitspanne; Sekante im Bild), momentane Geschwindigkeit (Tangente) oder Beschleunigung zu einer Zeit
-       ($v(t)$, $a(t)$, einsetzen); Klausurniveau Umkehrpunkt (Bedingung $v = 0$ wählen, quadratische Gleichung, sinnvolle Lösung: die negative liegt vor
+       ($v(t)$, $a(t)$, einsetzen; gefragt $v(t_1)$ bzw. $a(t_1)$ mit Vorzeichen); Klausurniveau Umkehrpunkt (Bedingung $v = 0$ wählen, quadratische Gleichung, sinnvolle Lösung: die negative liegt vor
        dem Start bzw. die erste von zwei Umkehrungen; Zeit, Ort oder Weg mit Umkehr) oder größte Geschwindigkeit (Bedingung $a = 0$). „integrieren“:
        Grundlagen $v(t)$ linear mit Startort (Ort oder Strecke), Vertiefung $v(t)$ quadratisch, auch mit bekanntem Ort zu späterer Zeit (Konstante $C$
        bestimmen), Klausurniveau $a(t)$ linear mit $v_0$ und $x_0$ (zweimal integrieren). „messpunkte“: Tabelle mit Messwerten; Grundlagen drei Punkte
@@ -853,7 +853,7 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   | `phys-fkt-achsenabschnitt-vorzeichen` | Achsenabschnitt in die falsche Richtung | dasselbe: $x_0 = 15$ statt $3\,\mathrm{m}$ |
   | `phys-fkt-steigung-achsenabschnitt-vertauscht` | Steigung und Achsenabschnitt vertauscht | $x(t) = 5\,t + 2$ statt $2\,t + 5$ |
 
-  Dazu aus 2a-1 bis 2b-2 `phys-bew-vorzeichen` (fallende Messgerade mit $+v$), `-mal-statt-geteilt`, `-halb-vergessen` (Ortsfunktion aus
+  Dazu aus 2a-1 bis 2b-2 `phys-bew-vorzeichen` (fallende Messgerade mit $+v$, Betrag statt $v(t_1)$ mit Vorzeichen), `-mal-statt-geteilt`, `-halb-vergessen` (Ortsfunktion aus
   Messpunkten der Geschwindigkeit), `phys-quad-nenner`, `-minus-b`, `-negative-zeit` (Umkehrpunkt). Denkfehler der Wissensfragen seit 2b-3:
   mittlere und momentane Geschwindigkeit verwechselt; erste Ableitung als Beschleunigung; Ableiten und Integrieren verwechselt; Zahl vor
   $t^2$ als Beschleunigung; Konstante beim Integrieren weggelassen; Startort und Startgeschwindigkeit verwechselt; Gerade durch Messpunkte

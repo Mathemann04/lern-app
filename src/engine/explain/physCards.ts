@@ -936,9 +936,9 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     level: 3,
     rules: [],
     formulas: [T`\text{Umkehr: } v(t) = 0`, T`\text{größte Geschwindigkeit: } a(t) = 0`, T`s = |x(t_\mathrm{U}) - x(0)| + |x(t_2) - x(t_\mathrm{U})|`],
-    memo: T`Im Umkehrpunkt wechselt die Geschwindigkeit ihr Vorzeichen, einen Augenblick lang ist $v = 0$. Mit $t^3$ in $x(t)$ ist $v(t) = 0$ eine quadratische Gleichung; nur Lösungen nach dem Start zählen, und bei zwei positiven ist die kleinere die erste Umkehr. Am schnellsten ist ein Körper am Gipfel von $v(t)$, dort ist $a(t) = 0$.`,
-    note: T`Im Umkehrpunkt ist die Beschleunigung meist nicht $0$, sonst bliebe der Körper stehen. $x = 0$ ist nur der selbst gewählte Nullpunkt. Kehrt ein Körper um, ist sein Weg länger als die Verschiebung: Am Umkehrpunkt teilen und beide Stücke mit ihrem Betrag zählen.`,
-    when: 'Wenn gefragt ist, wann oder wo ein Körper umkehrt, welchen Weg er mit Umkehr zurücklegt oder wann er am schnellsten ist.',
+    memo: T`Im Umkehrpunkt wechselt die Geschwindigkeit ihr Vorzeichen, einen Augenblick lang ist $v = 0$. Mit $t^3$ in $x(t)$ ist $v(t) = 0$ eine quadratische Gleichung; nur Lösungen nach dem Start zählen, und bei zwei positiven ist die kleinere die erste Umkehr. Am größten ist die Geschwindigkeit am Gipfel von $v(t)$, dort ist $a(t) = 0$.`,
+    note: T`Im Umkehrpunkt ist die Beschleunigung meist nicht $0$, sonst kehrte der Körper nicht um. $x = 0$ ist nur der selbst gewählte Nullpunkt. Kehrt ein Körper um, ist sein Weg länger als die Verschiebung: Am Umkehrpunkt teilen und beide Stücke mit ihrem Betrag zählen.`,
+    when: 'Wenn gefragt ist, wann oder wo ein Körper umkehrt, welchen Weg er mit Umkehr zurücklegt oder wann seine Geschwindigkeit am größten ist.',
     examples: [{ phys: { course: BEWEGUNG, kind: 'ortsfunktion', level: 3, seed: 45, sub: 'umkehr-ort:gabelstapler' } }, { phys: { course: BEWEGUNG, kind: 'ortsfunktion', level: 3, seed: 46, sub: 'schnellste:messwagen' } }],
     errors: [
       'phys-fkt-bedingung-a',

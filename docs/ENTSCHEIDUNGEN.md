@@ -2868,3 +2868,11 @@ Neue Entscheidungen unten anfügen.
     bei konstanter Beschleunigung, nicht „Abschnitte gleich lang“).
   - **Nicht gebaut:** Drehwinkel als Funktion (kommt mit Schritt 7), Funktionen als Vektor (bei Bedarf mit den Würfen), Messwerte mit Streuung und
     Ausgleichsgerade (die Vorlesung nimmt Punkte, die genau auf der Geraden liegen).
+  - **Nach der unabhängigen Prüfung** (4500 Aufgaben mit eigener Rechnung aus dem Aufgabentext, Wissensfragen nachgerechnet: keine Rechenfehler):
+    Wo die Geschwindigkeit negativ sein kann (Vertiefung „momentan“, Klausurniveau „zweimal integrieren“), heißt die Frage jetzt „Welche
+    Geschwindigkeit $v(t_1)$ …?“ statt „Wie schnell …?“, und der Betrag ist der typische Fehler `phys-bew-vorzeichen` (frei wurde er vorher als
+    „falsch“ gewertet). Die Fehlertexte der Bedingungen ($v = 0$, $a = 0$, $x = 0$) nennen die richtige Bedingung nicht mehr, sondern fragen
+    nach ihr; jede falsche Antwort der 13 neuen Wissensfragen hat eine eigene Erklärung, die die Antwort nicht verrät. „Am schnellsten“ heißt
+    jetzt „Geschwindigkeit am größten“ (ohne Zeitfenster wächst der Betrag irgendwann über alle Grenzen). „Startwert vergessen“ erklärt
+    auch $v_0$; kein doppeltes Minus mehr in den Erklärungen; Lernkarte „Umkehrpunkt“: „sonst kehrte er nicht um“ (mit $v = a = 0$ hält
+    ein Körper bei $t^3$ nur kurz an). Katalogbeispiele für alle 33 Regeln.

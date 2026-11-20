@@ -17,7 +17,7 @@ import { PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
 import { INT_ASKS_1, INT_ASKS_2, INT_ASKS_3, INT_LEVEL_RULES, MESS_ASKS_2, MESS_LEVEL_RULES, MOVERS, ORT_ASKS_1, ORT_ASKS_2, ORT_ASKS_3, ORT_LEVEL_RULES } from './generators/funktionen.ts'
 import { accelerationAt, endOf, pieceA, positionAt, velocityAt } from './motion.ts'
-import { deriveKeepConst, deriveKeepPower, deriveNoFactor, integrateNoDivide, polyLatex, substLatex } from './polynomial.ts'
+import { deriveKeepConst, deriveKeepPower, deriveNoFactor, derivePoly, integrateNoDivide, integratePoly, polyAt, polyLatex, substLatex } from './polynomial.ts'
 
 // M10 Schritt 2b-3: Baustein „Bewegungsfunktionen“ der Tätigkeit „Bewegungen“ (Rechenarten „ortsfunktion“, „integrieren“,
 // „messpunkte“). Gegenrechnung: Die Funktion (x(t), v(t) oder a(t)), die Zeiten und Startwerte bzw. die Tabelle der Messwerte
@@ -511,11 +511,47 @@ describe('Bewegungsfunktionen: Katalogbeispiele', () => {
   it('Weg mit Umkehr: 0 → 4 m → 1 m ergibt 7 m; Verschiebung 1 m; nur bis zur Umkehr 4 m', () => {
     expect([Math.abs(4 - 0) + Math.abs(1 - 4), Math.abs(1 - 0), Math.abs(4 - 0)]).toEqual([7, 1, 4])
   })
-  it('Messpunkte: (2 s | 9 m), (6 s | 21 m): v = 3 m/s, x₀ = 3 m; Nullpunkt-Gerade 3,5; Kehrwert 0,333; erster Wert 9; x₁ + v t₁ = 15; vertauscht x = 3t + 3 bleibt gleich, darum Beispiel x = 2t + 5 → 5t + 2', () => {
+  it('Messpunkte: (2 s | 9 m), (6 s | 21 m): v = 3 m/s, x₀ = 3 m; Nullpunkt-Gerade 3,5; Kehrwert 0,333; erster Wert 9; x₁ + v t₁ = 15', () => {
     const v = (21 - 9) / (6 - 2)
     expect([v, 9 - v * 2]).toEqual([3, 3])
     expect(21 / 6).toBe(3.5)
     expect(4 / 12).toBeCloseTo(0.333, 3)
     expect(9 + v * 2).toBe(15)
+  })
+  it('Steigung und Achsenabschnitt vertauscht: v = 2 m/s, x₀ = 5 m gibt 2t + 5, vertauscht 5t + 2; bei 3 s 11 statt 17 m', () => {
+    expect(polyLatex([5, 2])).toBe('2\\,t + 5')
+    expect(polyLatex([2, 5])).toBe('5\\,t + 2')
+    expect([2 * 3 + 5, 5 * 3 + 2]).toEqual([11, 17])
+  })
+  it('Startwert vergessen: x = vt statt vt + x₀ (3 m/s, 4 m, 5 s: 15 statt 19 m); beim Integrieren von a = 2 m/s² mit v₀ = 6 m/s bei 3 s 6 statt 12 m/s', () => {
+    expect([3 * 5, 3 * 5 + 4]).toEqual([15, 19])
+    expect([integratePoly([2], 0)[1] * 3, polyAt(integratePoly([2], 6), 3)]).toEqual([6, 12])
+  })
+  it('Integriert statt abgeleitet und umgekehrt: x = t² gibt v = 2t, integriert t³/3; v = 2t + 3 mit x₀ = 1 gibt x = t² + 3t + 1, abgeleitet 2 + 1 = 3', () => {
+    expect(polyLatex(derivePoly([0, 0, 1]))).toBe('2\\,t')
+    expect(integratePoly([0, 0, 1], 0)[3]).toBeCloseTo(1 / 3, 12)
+    expect(polyLatex(integratePoly([3, 2], 1))).toBe('t^2 + 3\\,t + 1')
+    expect(derivePoly([3, 2])[0] + 1).toBe(3)
+  })
+  it('Startwerte vertauscht: a = 2 m/s², v₀ = 6 m/s, x₀ = 4 m: v(t) = 2t + 6, vertauscht 2t + 4; x(t) = t² + 6t + 4, vertauscht t² + 6t + 6', () => {
+    expect(polyLatex(integratePoly([2], 6))).toBe('2\\,t + 6')
+    expect(polyLatex(integratePoly([2], 4))).toBe('2\\,t + 4')
+    expect(polyLatex(integratePoly([6, 2], 4))).toBe('t^2 + 6\\,t + 4')
+    expect(polyLatex(integratePoly([6, 2], 6))).toBe('t^2 + 6\\,t + 6')
+  })
+  it('Falsche Funktion und Mittel statt momentan: x = t² + 2t + 1 bei 3 s: v = 8 m/s, Ort 16 als v, (16 − 1)/3 = 5 als Mittel', () => {
+    const x: readonly number[] = [1, 2, 1]
+    expect(polyAt(derivePoly(x), 3)).toBe(8)
+    expect(polyAt(x, 3)).toBe(16)
+    expect((polyAt(x, 3) - polyAt(x, 0)) / 3).toBe(5)
+  })
+  it('Bedingungen: x = t³ − 6t² + 9t + 2: v = 0 bei 1 und 3 s (Umkehr), a = 0 bei 2 s (dort v = −3 m/s), x = 0 nie im Fenster', () => {
+    const x: readonly number[] = [2, 9, -6, 1]
+    const v = derivePoly(x)
+    const a = derivePoly(v)
+    expect([polyAt(v, 1), polyAt(v, 3)]).toEqual([0, 0])
+    expect(polyAt(a, 2)).toBe(0)
+    expect(polyAt(v, 2)).toBe(-3)
+    for (let t = 0; t <= 4; t += 0.01) expect(polyAt(x, t)).toBeGreaterThan(0)
   })
 })

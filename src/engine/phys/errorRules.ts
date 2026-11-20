@@ -2181,8 +2181,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Startwert vergessen (Startort bzw. Startgeschwindigkeit)',
     wrongFormula: T`x(t) = v\,t \text{ statt } x(t) = v\,t + x_0`,
     why: {
-      detailed: T`Die Geschwindigkeit sagt nur, wie sich der Ort ändert, nicht, wo der Körper startet. Darum gehört zur Bewegungsgleichung immer ein Startwert: beim Integrieren die Konstante, bei einer Geraden durch Messpunkte der Achsenabschnitt. Ohne ihn liegt der Start bei $x = 0$, und das steht nirgends.`,
-      short: 'Der Startwert gehört in die Bewegungsgleichung.',
+      detailed: T`Die Geschwindigkeit sagt nur, wie sich der Ort ändert, nicht, wo der Körper startet; ebenso sagt die Beschleunigung nur, wie sich die Geschwindigkeit ändert, nicht, wie schnell er zu Beginn ist. Darum kommt bei jedem Integrieren ein Startwert dazu: zum Ort $x_0$, zur Geschwindigkeit $v_0$, bei einer Geraden durch Messpunkte der Achsenabschnitt. Ohne ihn wäre der Startwert $0$, und das steht nirgends.`,
+      short: T`Zu jedem Integrieren gehört ein Startwert ($x_0$ bzw. $v_0$).`,
     },
   },
   {
@@ -2341,8 +2341,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Umkehrpunkt mit $a = 0$ gesucht`,
     wrongFormula: T`\text{Umkehr: } a(t) = 0`,
     why: {
-      detailed: T`Im Umkehrpunkt wechselt die Bewegung die Richtung: Die Geschwindigkeit wechselt das Vorzeichen und ist einen Augenblick lang $0$. Die Beschleunigung ist dort meist nicht $0$, sie ist es ja, die den Körper umkehren lässt. Bedingung: $v(t) = 0$.`,
-      short: T`Umkehr heißt $v = 0$.`,
+      detailed: T`Im Umkehrpunkt wechselt die Bewegung die Richtung. Die Beschleunigung ist dort meist nicht $0$, sie ist es ja, die den Körper umkehren lässt. Überlege, welche Größe im Umkehrpunkt ihr Vorzeichen wechselt und darum einen Augenblick lang $0$ ist.`,
+      short: 'Welche Größe wechselt im Umkehrpunkt das Vorzeichen?',
     },
   },
   {
@@ -2351,8 +2351,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Größte Geschwindigkeit mit $v = 0$ gesucht`,
     wrongFormula: T`v_\text{max}\colon\ v(t) = 0`,
     why: {
-      detailed: T`Bei $v = 0$ steht der Körper still, er ist dort am langsamsten. Am schnellsten ist er, wo $v(t)$ aufhört zu wachsen, also am Gipfel der $v$-$t$-Kurve. Dort ist ihre Steigung $0$, und die Steigung von $v(t)$ ist die Beschleunigung: $a(t) = 0$.`,
-      short: T`Größte Geschwindigkeit heißt $a = 0$.`,
+      detailed: T`Bei $v = 0$ steht der Körper still, dort ist seine Geschwindigkeit gerade nicht am größten. Am größten ist sie am Gipfel der $v$-$t$-Kurve, wo $v(t)$ aufhört zu wachsen. Überlege, was dort für die Steigung der $v$-$t$-Kurve gilt und welche Größe diese Steigung ist.`,
+      short: T`Was gilt am Gipfel der $v$-$t$-Kurve für ihre Steigung?`,
     },
   },
   {
@@ -2361,8 +2361,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Bedingung beim Ort gesucht ($x = 0$)`,
     wrongFormula: T`\text{Umkehr: } x(t) = 0`,
     why: {
-      detailed: T`$x = 0$ heißt nur: Der Körper ist am Nullpunkt der Achse, und den hat man selbst gewählt. Ob er dort umkehrt oder am schnellsten ist, sagt das nicht. Umkehr heißt $v = 0$, größte Geschwindigkeit heißt $a = 0$.`,
-      short: T`$x = 0$ ist nur der Nullpunkt der Achse.`,
+      detailed: T`$x = 0$ heißt nur: Der Körper ist am Nullpunkt der Achse, und den hat man selbst gewählt. Ob er dort umkehrt oder seine größte Geschwindigkeit hat, sagt das nicht. Überlege, welche Größe sich in dem gesuchten Augenblick besonders verhält.`,
+      short: T`$x = 0$ ist nur der selbst gewählte Nullpunkt.`,
     },
   },
   {

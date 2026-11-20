@@ -85,6 +85,8 @@ const scaled = (rng: Rng, list: readonly number[], s: number) => round3(rng.pick
 const giv = (x: number, u: string) => givenLatex(x, u, 3)
 // genaue Zahl mit Vorzeichen in einer Formel (Beiwerte, gegebene Werte)
 const num = (x: number) => (x < 0 ? `-${coefLatex(-x)}` : coefLatex(x))
+// Wert mit Einheit, negativ in Klammern („- (-5,00 m)“ statt „- -5,00 m“)
+const qtyP = (x: number, u: string) => (x < 0 ? T`(${qtyLatex(x, u)})` : qtyLatex(x, u))
 const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => st.choices.some((c) => c.errorRuleId === rule))
 // falsche Werte eines Schritts: eigene Fehler zuerst, weitergerechnete nur mit anderen Regeln (eine Regel, ein Wert)
 const carry = (direct: readonly Wrong[], carried: readonly Wrong[]): Wrong[] => [...direct, ...carried].filter((w, i, all) => all.findIndex((x) => x.rule === w.rule) === i)
@@ -258,7 +260,7 @@ const DERIVE_RULES = ['phys-fkt-hochzahl-nicht-vor', 'phys-fkt-hochzahl-bleibt',
 
 export const ORT_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   1: ['phys-fkt-quadrat-vergessen', 'phys-fkt-quadrat-als-doppelt', 'phys-fkt-startort-mitgezaehlt', ...DERIVE_RULES, 'phys-fkt-falsche-funktion', 'phys-fkt-mittel-statt-momentan', 'phys-fkt-koeffizient-als-a', 'phys-fkt-v-durch-t'],
-  2: ['phys-fkt-nur-endort', 'phys-fkt-differenz-falsch-herum', 'phys-fkt-durch-endzeit', 'phys-fkt-momentan-statt-mittel', 'phys-fkt-mittel-der-endwerte', ...DERIVE_RULES, 'phys-fkt-falsche-funktion', 'phys-fkt-mittel-statt-momentan', 'phys-fkt-v-durch-t'],
+  2: ['phys-fkt-nur-endort', 'phys-fkt-differenz-falsch-herum', 'phys-fkt-durch-endzeit', 'phys-fkt-momentan-statt-mittel', 'phys-fkt-mittel-der-endwerte', ...DERIVE_RULES, 'phys-fkt-falsche-funktion', 'phys-fkt-mittel-statt-momentan', 'phys-bew-vorzeichen', 'phys-fkt-v-durch-t'],
   3: [...DERIVE_RULES, 'phys-fkt-bedingung-a', 'phys-fkt-bedingung-x', 'phys-fkt-bedingung-v', 'phys-quad-nenner', 'phys-quad-minus-b', 'phys-quad-negative-zeit', 'phys-fkt-spaetere-umkehr', 'phys-fkt-falsche-funktion', 'phys-fkt-weg-gleich-verschiebung', 'phys-fkt-weg-ohne-rueckweg'],
   4: [],
   5: [],
@@ -503,7 +505,7 @@ function ortDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMove
     const vt = polyAt(v, t1)
     const at = polyAt(a, t1)
     const tGiv = T`$t_1 = ${giv(t1, S)}$`
-    note = ask === 'momentan' ? T`${intro(m, x)} Wie schnell ist ${he} bei ${tGiv}?` : T`${intro(m, x)} Wie groß ist ${possLow(m.the)} Beschleunigung bei ${tGiv}?`
+    note = ask === 'momentan' ? T`${intro(m, x)} Welche Geschwindigkeit $v(t_1)$ hat ${he} bei ${tGiv}?` : T`${intro(m, x)} Welche Beschleunigung $a(t_1)$ hat ${he} bei ${tGiv}?`
     if (ask === 'momentan') card = FUNKTIONEN_CARDS.mittel
     const d = deriveStep(rng, focus, { id: 'ableiten', from: x, fromName: 'x', toName: 'v', question: V_QUESTION, card })
     if (!d) return null
@@ -516,12 +518,13 @@ function ortDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMove
       const e = valueStep(rng, focus, {
         id: 'einsetzen',
         title: 'Momentane Geschwindigkeit',
-        question: T`Wie schnell ist ${m.the} bei ${tGiv}?`,
+        question: T`Welche Geschwindigkeit $v(t_1)$ hat ${m.the} bei ${tGiv}?`,
         right: vt,
         wrong: carry(
           [
             { rule: 'phys-fkt-falsche-funktion', value: xt },
             { rule: 'phys-fkt-mittel-statt-momentan', value: (xt - x[0]) / t1 },
+            ...(vt < 0 ? [{ rule: 'phys-bew-vorzeichen', value: -vt }] : []),
           ],
           viaPoly(d.shown, (p) => polyAt(p, t1)),
         ),
@@ -545,7 +548,7 @@ function ortDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMove
       const e = valueStep(rng, focus, {
         id: 'einsetzen',
         title: 'Beschleunigung einsetzen',
-        question: T`Wie groß ist die Beschleunigung bei ${tGiv}?`,
+        question: T`Welche Beschleunigung $a(t_1)$ hat ${m.the} bei ${tGiv}?`,
         right: at,
         wrong: carry(
           [
@@ -762,7 +765,7 @@ function fastestTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMo
   if (Math.abs(polyAt(a, ts)) > 1e-9 || Math.abs(polyAt(v, ts) - vmax) > 1e-9) return null
   const he = pron(m.the)
   const steps: GuidedStep[] = []
-  const note = T`${intro(m, x)} Wann ist ${he} am schnellsten, und wie schnell ist ${he} dann?`
+  const note = T`${intro(m, x)} Wann ist ${possF(m.the).toLowerCase()} Geschwindigkeit am größten, und wie groß ist sie dann?`
   const d = deriveStep(rng, focus, { id: 'ableiten', from: x, fromName: 'x', toName: 'v', question: V_QUESTION, card })
   if (!d) return null
   steps.push(d.step)
@@ -772,7 +775,7 @@ function fastestTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMo
   steps.push({
     id: 'bedingung',
     title: 'Bedingung',
-    question: T`Welche Bedingung gilt dort, wo ${m.the} am schnellsten ist?`,
+    question: 'Welche Bedingung gilt dort, wo die Geschwindigkeit am größten ist?',
     choices: textChoices(rng, '$a(t) = 0$', [
       { rule: 'phys-fkt-bedingung-v', content: '$v(t) = 0$' },
       { rule: 'phys-fkt-bedingung-x', content: '$x(t) = 0$' },
@@ -792,7 +795,7 @@ function fastestTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMo
   const z = valueStep(rng, focus, {
     id: 'zeit',
     title: 'Zeit',
-    question: T`Wann ist ${m.the} am schnellsten?`,
+    question: 'Wann ist die Geschwindigkeit am größten?',
     right: ts,
     wrong: carry([{ rule: 'phys-fkt-bedingung-v', value: vRoot }], viaPoly(d2.shown, zeroOf)),
     show: tShow,
@@ -808,7 +811,7 @@ function fastestTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMo
   const last = valueStep(rng, focus, {
     id: 'hoechstwert',
     title: 'Größte Geschwindigkeit',
-    question: T`Wie schnell ist ${m.the} bei $t^*$?`,
+    question: T`Wie groß ist die Geschwindigkeit bei $t^*$?`,
     right: result,
     wrong: carry([{ rule: 'phys-fkt-falsche-funktion', value: polyAt(x, ts) }], via(z.shown, (t) => polyAt(v, t))),
     show: vShow,
@@ -831,7 +834,7 @@ function fastestTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMo
       answerLabel: 'v',
       resultLatex: vShow(result),
       resultMotion: fktFigure(m, x, 2 * ts, {
-        words: `${m.the} ist bei ${valueText(ts)} s mit ${valueText(result)} m/s am schnellsten.`,
+        words: `${m.the}: größte Geschwindigkeit ${valueText(result)} m/s bei ${valueText(ts)} s.`,
         caption: T`Bei $t^*$ hat die $v$-$t$-Kurve ihren Gipfel, und die $a$-$t$-Gerade schneidet die Zeitachse: $a = 0$. Im $x$-$t$-Diagramm ist die Kurve dort am steilsten, wie die Tangente zeigt.`,
         tangent: ts,
       }),
@@ -860,7 +863,7 @@ export const INT_ASKS_3: readonly IntAsk3[] = ['v', 'ort']
 export const INT_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   1: ['phys-fkt-startwert-vergessen', 'phys-fkt-nicht-geteilt', 'phys-fkt-falsche-funktion', 'phys-fkt-startort-mitgezaehlt'],
   2: ['phys-fkt-startwert-vergessen', 'phys-fkt-nicht-geteilt', 'phys-fkt-abgeleitet-statt-integriert', 'phys-fkt-falsche-funktion', 'phys-fkt-konstante-am-start', 'phys-fkt-konstante-vorzeichen'],
-  3: ['phys-fkt-startwert-vergessen', 'phys-fkt-nicht-geteilt', 'phys-fkt-startwerte-vertauscht', 'phys-fkt-falsche-funktion'],
+  3: ['phys-fkt-startwert-vergessen', 'phys-fkt-nicht-geteilt', 'phys-fkt-startwerte-vertauscht', 'phys-fkt-falsche-funktion', 'phys-bew-vorzeichen'],
   4: [],
   5: [],
 }
@@ -1070,7 +1073,7 @@ function intDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMove
       ],
       show: cShow,
       hint: T`Setze $t_1$ in $x(t)$ ein und setze das Ergebnis gleich $x_1$. Dann nach $C$ auflösen.`,
-      detailed: T`$x(t_1) = ${substLatex(F, t1)} + C = ${giv(x1, M)}$, also $C = ${giv(x1, M)} - ${qtyLatex(polyAt(F, t1), M)} = ${qtyLatex(C, M)}$.`,
+      detailed: T`$x(t_1) = ${substLatex(F, t1)} + C = ${giv(x1, M)}$, also $C = ${giv(x1, M)} - ${qtyP(polyAt(F, t1), M)} = ${qtyLatex(C, M)}$.`,
       card,
       scale: range,
     })
@@ -1125,7 +1128,7 @@ function intExam(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMover,
   const a = derivePoly(v)
   const he = pron(m.the)
   const tGiv = T`$t_1 = ${giv(t1, S)}$`
-  const note = T`${m.who} ${m.where}. ${possF(m.the)} Beschleunigung ist $${fnLatex('a', a)}$ ${UNITS_A}. Bei $t = 0$ ist ${he} am Ort $x_0 = ${giv(c0, M)}$ und hat die Geschwindigkeit $v_0 = ${giv(c1, MS)}$. ${ask === 'v' ? T`Wie schnell ist ${he} bei ${tGiv}?` : T`Wo ist ${he} bei ${tGiv}?`}`
+  const note = T`${m.who} ${m.where}. ${possF(m.the)} Beschleunigung ist $${fnLatex('a', a)}$ ${UNITS_A}. Bei $t = 0$ ist ${he} am Ort $x_0 = ${giv(c0, M)}$ und hat die Geschwindigkeit $v_0 = ${giv(c1, MS)}$. ${ask === 'v' ? T`Welche Geschwindigkeit $v(t_1)$ hat ${he} bei ${tGiv}?` : T`Wo ist ${he} bei ${tGiv}?`}`
   const steps: GuidedStep[] = []
   const iv = integrateStep(rng, focus, {
     id: 'integrieren-v',
@@ -1148,9 +1151,9 @@ function intExam(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMover,
     const e = valueStep(rng, focus, {
       id: 'einsetzen',
       title: 'Geschwindigkeit einsetzen',
-      question: T`Wie schnell ist ${m.the} bei ${tGiv}?`,
+      question: T`Welche Geschwindigkeit $v(t_1)$ hat ${m.the} bei ${tGiv}?`,
       right: vt,
-      wrong: carry([{ rule: 'phys-fkt-falsche-funktion', value: polyAt(a, t1) }], viaPoly(iv.shown, (p) => polyAt(p, t1))),
+      wrong: carry([{ rule: 'phys-fkt-falsche-funktion', value: polyAt(a, t1) }, ...(vt < 0 ? [{ rule: 'phys-bew-vorzeichen', value: -vt }] : [])], viaPoly(iv.shown, (p) => polyAt(p, t1))),
       show,
       hint: T`Setze $t_1$ in $v(t)$ ein.`,
       detailed: T`$v(t_1) = ${substLatex(v, t1)} = ${qtyLatex(vt, MS)}$.`,
@@ -1276,7 +1279,7 @@ function lineSteps(
     ),
     show: (y) => T`${startName} = ${qtyLatex(y, startUnit)}`,
     hint: T`Der erste Messpunkt liegt nicht bei $t = 0$. Gehe von ihm aus um $t_\mathrm{A} = ${giv(tA, S)}$ zurück: ${startName === 'x_0' ? '$x_0 = x_\\mathrm{A} - v\\,t_\\mathrm{A}$' : '$v_0 = v_\\mathrm{A} - a\\,t_\\mathrm{A}$'}.`,
-    detailed: T`$${startName} = ${giv(yA, yUnit)} - ${qtyLatex(slope, slopeUnit)} \cdot ${giv(tA, S)} = ${qtyLatex(start, startUnit)}$.`,
+    detailed: T`$${startName} = ${giv(yA, yUnit)} - ${qtyP(slope, slopeUnit)} \cdot ${giv(tA, S)} = ${qtyLatex(start, startUnit)}$.`,
     card,
     scale: Math.max(Math.abs(start), Math.abs(yA)),
   })
@@ -1425,7 +1428,7 @@ function messDeeper(rng: Rng, ref: TaskRef, focus: string | undefined, m: FktMov
       ),
       show,
       hint: T`Setze die Bewegungsgleichung gleich $x^*$ und löse nach $t$ auf: $t^* = \frac{x^* - x_0}{v}$.`,
-      detailed: T`$t^* = \frac{x^* - x_0}{v} = \frac{${giv(xs, M)} - ${qtyLatex(x0, M)}}{${qtyLatex(v, MS)}} = ${qtyLatex(later, S)}$.`,
+      detailed: T`$t^* = \frac{x^* - x_0}{v} = \frac{${giv(xs, M)} - ${qtyP(x0, M)}}{${qtyLatex(v, MS)}} = ${qtyLatex(later, S)}$.`,
       card,
       unit: S,
       positive: true,

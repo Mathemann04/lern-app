@@ -153,7 +153,7 @@ test('Frei: Geschwindigkeit integriert ohne Startort, als typischer Fehler genan
   await expect(pad(page)).toBeVisible()
   await expectCleanPage(page, 'frei integrieren')
   await typeNumber(page, answer.wrongs.find((w) => w.rule === 'phys-fkt-startwert-vergessen')!.value)
-  await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: unit.words }).click()
+  await page.getByRole('group', { name: 'Einheit' }).getByRole('button', { name: unit.words, exact: true }).click()
   await pad(page).getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.getByText('Nicht ganz.', { exact: true })).toBeVisible()
   await expect(page.getByText(/^Typischer Fehler:/)).toBeVisible()
