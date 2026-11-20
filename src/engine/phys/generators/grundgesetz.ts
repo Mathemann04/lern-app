@@ -76,10 +76,14 @@ export type Mover = {
   readonly resist?: { readonly key: ResistKey; readonly shares: readonly number[] }
   // zwei gleichgerichtete Kräfte (Grundlagen): Satz mit {F1} und {F2}
   readonly pair?: string
+  // Beschleunigungen beim Anschieben von Hand (sonst die zum Anfahren)
+  readonly pushAccels?: readonly number[]
+  // rollt nicht sinnvoll aus (Flugzeug: Kilometer weit, länger als jede Bahn)
+  readonly noCoast?: true
 }
 
 export const MOVERS: readonly Mover[] = [
-  { id: 'auto', who: 'Ein Auto', the: 'das Auto', pron: 'es', verb: 'fährt', where: 'auf einer Landstraße', start: 'fährt an einer Ampel aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 'kg', masses: [1100, 1200, 1250, 1400, 1500, 1600, 1800], speeds: [36, 54, 72, 90, 108], accels: [1.5, 2, 2.5, 3], brakes: [4, 5, 6, 7, 8], drive: 'A', resist: { key: 'fahr', shares: [0.02, 0.025, 0.03, 0.04] }, pair: 'Zwei Personen schieben das Auto mit leerer Batterie auf ebener Straße an, eine mit $F_1 = {F1}$, die andere mit $F_2 = {F2}$, beide in Fahrtrichtung.' },
+  { id: 'auto', who: 'Ein Auto', the: 'das Auto', pron: 'es', verb: 'fährt', where: 'auf einer Landstraße', start: 'fährt an einer Ampel aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 'kg', masses: [1100, 1200, 1250, 1400, 1500, 1600, 1800], speeds: [36, 54, 72, 90, 108], accels: [1.5, 2, 2.5, 3], brakes: [4, 5, 6, 7, 8], drive: 'A', resist: { key: 'fahr', shares: [0.02, 0.025, 0.03, 0.04] }, pair: 'Zwei Personen schieben das Auto mit leerer Batterie auf ebener Straße an, eine mit $F_1 = {F1}$, die andere mit $F_2 = {F2}$, beide in Fahrtrichtung.', pushAccels: [0.2, 0.25, 0.3, 0.4] },
   { id: 'lkw', who: 'Ein Lkw', the: 'der Lkw', pron: 'er', verb: 'fährt', where: 'auf der Autobahn', start: 'fährt an einer Baustelle aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [7.5, 12, 18, 24, 40], speeds: [36, 54, 72, 90], accels: [0.5, 0.6, 0.8, 1, 1.2], brakes: [3, 3.5, 4, 4.5, 5], drive: 'A', resist: { key: 'fahr', shares: [0.01, 0.015, 0.02] } },
   { id: 'bus', who: 'Ein Linienbus', the: 'der Bus', pron: 'er', verb: 'fährt', where: 'in der Stadt', start: 'fährt an einer Haltestelle aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [12, 14, 15, 18], speeds: [36, 45, 54], accels: [1, 1.2, 1.5], brakes: [1.5, 2, 2.5, 3], drive: 'A', resist: { key: 'fahr', shares: [0.01, 0.015, 0.02] } },
   { id: 'strassenbahn', who: 'Eine Straßenbahn', the: 'die Straßenbahn', pron: 'sie', verb: 'fährt', where: 'durch die Innenstadt', start: 'fährt an einer Haltestelle aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [30, 35, 40, 45], speeds: [36, 45, 54, 72], accels: [0.8, 1, 1.2], brakes: [1.2, 1.5, 2], drive: 'A', resist: { key: 'fahr', shares: [0.005, 0.008, 0.01] } },
@@ -87,8 +91,8 @@ export const MOVERS: readonly Mover[] = [
   { id: 'gueterzug', who: 'Ein Güterzug', the: 'der Güterzug', pron: 'er', verb: 'fährt', where: 'auf einer Bahnstrecke', start: 'fährt in einem Bahnhof aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [1200, 1500, 1800, 2000], speeds: [36, 54, 72, 90], accels: [0.1, 0.15, 0.2, 0.25], brakes: [0.3, 0.4, 0.5], drive: 'Z', resist: { key: 'fahr', shares: [0.002, 0.003, 0.004] }, pair: 'Eine Lok zieht den Güterzug vorn mit $F_1 = {F1}$, eine zweite schiebt hinten mit $F_2 = {F2}$ nach, beide in Fahrtrichtung.' },
   { id: 'radfahrerin', who: 'Eine Radfahrerin', the: 'die Radfahrerin', pron: 'sie', verb: 'fährt', where: 'auf einem Radweg', start: 'fährt an einer Ampel aus dem Stand los', massWords: 'mit Rad zusammen', body: 'person', look: 'vehicle', kind: 'kmh', massUnit: 'kg', masses: [75, 80, 85, 90], speeds: [18, 27, 36], accels: [0.5, 0.8, 1, 1.2], brakes: [2, 2.5, 3, 3.5], drive: 'A', resist: { key: 'fahr', shares: [0.01, 0.015, 0.02] } },
   { id: 'motorrad', who: 'Ein Motorrad', the: 'das Motorrad', pron: 'es', verb: 'fährt', where: 'auf einer Bundesstraße', start: 'fährt an einer Ampel aus dem Stand an', massWords: 'mit Fahrer zusammen', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 'kg', masses: [250, 280, 300, 320], speeds: [36, 54, 72, 90, 108], accels: [3, 3.5, 4, 4.5, 5], brakes: [6, 6.5, 7, 7.5, 8], drive: 'A', resist: { key: 'fahr', shares: [0.03, 0.04] } },
-  { id: 'flugzeug', who: 'Ein Verkehrsflugzeug', the: 'das Flugzeug', pron: 'es', verb: 'rollt', where: 'auf der Startbahn', start: 'rollt auf der Startbahn aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [60, 65, 70, 75], speeds: [216, 234, 252, 270], accels: [1.8, 2, 2.2, 2.5], brakes: [], drive: 'S', resist: { key: 'fahr', shares: [0.02, 0.03] } },
-  { id: 'landung', who: 'Ein Verkehrsflugzeug', the: 'das Flugzeug', pron: 'es', verb: 'rollt', where: 'nach dem Aufsetzen auf der Landebahn', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [60, 65, 70, 75], speeds: [216, 234, 252, 270], accels: [], brakes: [2, 2.5, 3], drive: 'S', resist: { key: 'fahr', shares: [0.02, 0.03] } },
+  { id: 'flugzeug', who: 'Ein Verkehrsflugzeug', the: 'das Flugzeug', pron: 'es', verb: 'rollt', where: 'auf der Startbahn', start: 'rollt auf der Startbahn aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [60, 65, 70, 75], speeds: [216, 234, 252, 270], accels: [1.8, 2, 2.2, 2.5], brakes: [], drive: 'S', resist: { key: 'fahr', shares: [0.02, 0.03] }, noCoast: true },
+  { id: 'landung', who: 'Ein Verkehrsflugzeug', the: 'das Flugzeug', pron: 'es', verb: 'rollt', where: 'nach dem Aufsetzen auf der Landebahn', body: 'vehicle', look: 'vehicle', kind: 'kmh', massUnit: 't', masses: [60, 65, 70, 75], speeds: [216, 234, 252, 270], accels: [], brakes: [2, 2.5, 3], drive: 'S', resist: { key: 'fahr', shares: [0.02, 0.03] }, noCoast: true },
   { id: 'gabelstapler', who: 'Ein Gabelstapler', the: 'der Gabelstapler', pron: 'er', verb: 'fährt', where: 'durch eine Lagerhalle', start: 'fährt aus dem Stand an', body: 'vehicle', look: 'vehicle', kind: 'ms', massUnit: 'kg', masses: [2500, 3000, 3500, 4000], speeds: [2, 2.5, 3, 4], accels: [0.5, 0.8, 1], brakes: [1, 1.5, 2], drive: 'A', resist: { key: 'roll', shares: [0.02, 0.03] } },
   { id: 'lagerroboter', who: 'Ein Lagerroboter', the: 'der Lagerroboter', pron: 'er', verb: 'fährt', where: 'durch ein Hochregallager', start: 'fährt aus dem Stand an', body: 'object', look: 'box', kind: 'ms', massUnit: 'kg', masses: [300, 400, 500, 600], speeds: [1, 1.5, 2, 2.5], accels: [0.5, 0.8, 1, 1.2], brakes: [0.8, 1, 1.5, 2], drive: 'A', resist: { key: 'roll', shares: [0.01, 0.02] } },
   { id: 'einkaufswagen', who: 'Ein Einkaufswagen', the: 'der Einkaufswagen', pron: 'er', verb: 'rollt', where: 'durch einen Supermarkt', start: 'wird aus dem Stand angeschoben', massWords: 'beladen', body: 'object', look: 'box', kind: 'ms', massUnit: 'kg', masses: [15, 20, 25, 30], speeds: [1, 1.2, 1.5, 2], accels: [0.5, 0.8, 1, 1.2], brakes: [1, 1.5, 2], drive: 'S', resist: { key: 'roll', shares: [0.02, 0.03, 0.05] }, pair: 'Ein Kind zieht den Einkaufswagen vorn mit $F_1 = {F1}$, ein Erwachsener schiebt hinten mit $F_2 = {F2}$, beide in dieselbe Richtung.' },
@@ -336,7 +340,7 @@ const basicMover = (mv: Mover) => Math.max(...mv.masses) * MASS_FACTOR[mv.massUn
 function basicTask(rng: Rng, ref: TaskRef, focus: string | undefined, mv: Mover, variant: BasicVariant, mode: Mode): PhysCalc | null {
   const m = massKg(mv, rng.pick(mv.masses))
   const brake = mode === 'brems'
-  const a = rng.pick(brake ? mv.brakes : mv.accels)
+  const a = rng.pick(brake ? mv.brakes : variant === 'res-mit' && mv.pushAccels ? mv.pushAccels : mv.accels)
   const mTex = givenLatex(m, 'kg', 3)
   const massPart = `${mv.massWords ?? 'Masse'} $m = ${mTex}$`
   const drive = DRIVES[mv.drive]
@@ -830,7 +834,7 @@ type Grenz = { readonly question: string; readonly right: string; readonly wrong
 function examTask(rng: Rng, ref: TaskRef, focus: string | undefined, mv: Mover, variant: ExamVariant, by: By): PhysCalc | null {
   if (!mv.resist) return null
   const brakeLike = variant === 'ausrollen' || variant === 'bremsen'
-  if (variant === 'bremsen' ? !canBrake(mv) : variant === 'ausrollen' ? false : !canStart(mv)) return null
+  if (variant === 'bremsen' ? !canBrake(mv) : variant === 'ausrollen' ? mv.noCoast === true : !canStart(mv)) return null
   const res = RESISTS[mv.resist.key]
   const drive = DRIVES[mv.drive]
   const Fa = drive.tex
@@ -989,7 +993,7 @@ function examTask(rng: Rng, ref: TaskRef, focus: string | undefined, mv: Mover, 
     grenz = {
       question: `Prüfe die allgemeine Lösung an einem Grenzfall: Was folgt aus ihr, wenn $${Fw}$ immer kleiner wird?`,
       right: `$${vw}$ wird beliebig groß: Ohne bremsende Kraft rollt ${mv.the} immer weiter.`,
-      wrong: [`$${vw}$ wird immer kleiner: Ohne Widerstand hält nichts ${mv.the} in Bewegung.`, `$${vw}$ bleibt endlich, weil die Masse ${mv.the} trotzdem irgendwann zum Stehen bringt.`],
+      wrong: [`$${vw}$ wird immer kleiner: Ohne Widerstand bleibt ${mv.the} nicht in Bewegung.`, `$${vw}$ bleibt endlich, weil jeder Körper wegen seiner Masse irgendwann von selbst stehen bleibt.`],
       detailed: `$${Fw}$ steht im Nenner. Wird der Widerstand klein, wird die Verzögerung klein und $${vw}$ groß; ganz ohne Widerstand gäbe es keine resultierende Kraft, und ${mv.the} behielte nach dem 1. Axiom seine Geschwindigkeit.`,
     }
     pushes = [{ id: 'fw', tex: Fw, size: FwSi, dir: -1, tone: 'b' }]
@@ -1064,7 +1068,7 @@ function examTask(rng: Rng, ref: TaskRef, focus: string | undefined, mv: Mover, 
     title: 'Allgemein lösen',
     question: `Löse erst allgemein, ohne Zahlen: ${wantSym === 'F' ? `Wie groß ist $${resultSym}$?` : `Wie ${by === 't' ? 'lange dauert es' : 'lang ist der Weg'}?`} Nutze den Ansatz und ${by === 't' ? '$v = v_0 + a\\,t$' : '$v^2 = v_0^2 + 2\\,a\\,s$'}.`,
     choices: gc.choices,
-    hint: `Löse den Ansatz nach $a$ auf und setze ${by === 't' ? '$a$ in $v = v_0 + a\\,t$' : '$a$ in $v^2 = v_0^2 + 2\\,a\\,s$'} ein (oder umgekehrt). Prüfe die Einheit: Masse mal Geschwindigkeit durch Kraft ist eine Zeit.`,
+    hint: `Löse den Ansatz nach $a$ auf und setze ${by === 't' ? '$a$ in $v = v_0 + a\\,t$' : '$a$ in $v^2 = v_0^2 + 2\\,a\\,s$'} ein (oder umgekehrt). Prüfe die Einheit: ${wantSym === 'F' ? 'Masse mal Beschleunigung ist eine Kraft' : wantSym === 't' ? 'Masse mal Geschwindigkeit durch Kraft ist eine Zeit' : 'Masse mal Geschwindigkeit zum Quadrat durch Kraft ist eine Länge'}.`,
     explanation: { detailed: `Aus dem Ansatz und ${by === 't' ? '$v = v_0 + a\\,t$' : '$v^2 = v_0^2 + 2\\,a\\,s$'}${brakeLike ? (variant === 'ausrollen' ? ' mit $v = 0$ am Ende' : ' mit $v = 0$ am Ende') : ' mit $v_0 = 0$'}: $${general.right.tex}$.`, short: `$${general.right.tex}$` },
     established: general.right.tex,
     cards: [GRUNDGESETZ_CARDS.widerstand],
@@ -1137,7 +1141,7 @@ const basicModes = (mv: Mover, v: BasicVariant): Mode[] => {
   if (v === 'res-mit') return [...(mv.pair ? (['an'] as const) : []), ...(mv.resist && canBrake(mv) ? (['brems'] as const) : [])]
   return [...(canStart(mv) ? (['an'] as const) : []), ...(canBrake(mv) ? (['brems'] as const) : [])]
 }
-const examUsable = (mv: Mover, v: ExamVariant) => mv.resist !== undefined && (v === 'bremsen' ? canBrake(mv) : v === 'ausrollen' ? true : canStart(mv))
+const examUsable = (mv: Mover, v: ExamVariant) => mv.resist !== undefined && (v === 'bremsen' ? canBrake(mv) : v === 'ausrollen' ? !mv.noCoast : canStart(mv))
 
 // Fehler, die in einer Variante überhaupt vorkommen können (gezielt üben)
 const BASIC_RULES: Readonly<Record<BasicVariant, readonly string[]>> = {
@@ -1317,6 +1321,7 @@ function factorTask(rng: Rng, ref: TaskRef, focus: string | undefined, kind: Fac
   if (!changes('F') && kind.id !== 'beschleunigung-m') same.push(brake ? 'die Bremskraft' : DRIVES[mv.drive].nom)
   if (!changes('m')) same.push('die Masse')
   if (kind.id === 'beschleunigung-m') same.push(DRIVES[mv.drive].nom)
+  if (kind.id === 'anfahrzeit-m' || kind.id === 'anfahrzeit-mf') same.push('die Endgeschwindigkeit')
   let note: string
   const massTxt = changes('m') ? '' : ` (Masse $${givenMass(mv, m1)}$)`
   if (kind.target.unit === 'm') note = `${mv.who}${massTxt} ${mv.verb} mit $v_0 = ${givenSpeed(mv, v1)}$ ${mv.where}${changes('m') ? `, die Masse beträgt $${givenMass(mv, m1)}$` : ''}. Bei einer Vollbremsung kommt ${mv.pron} nach $s_\\mathrm{B} = ${qTex(q1)}$ zum Stehen.`
@@ -1341,7 +1346,7 @@ function factorTask(rng: Rng, ref: TaskRef, focus: string | undefined, kind: Fac
     ),
     hint: `Lies in der Formel ab, mit welcher Hochzahl jede Größe vorkommt und ob sie im Zähler oder im Nenner steht.`,
     explanation: {
-      detailed: T`Aus $${kind.formula}$ folgt $${prop}$. ${kind.factors.some((x) => x.sym === 'm' && x.exp > 0) ? 'Mehr Masse heißt bei gleicher Kraft weniger Verzögerung, also ein längerer Weg bzw. eine längere Zeit. ' : ''}Ändert sich eine Größe um einen Faktor, ändert sich ${kind.target.name} um diesen Faktor hoch der Hochzahl, im Nenner umgekehrt.`,
+      detailed: T`Aus $${kind.formula}$ folgt $${prop}$. ${kind.factors.some((x) => x.sym === 'm' && x.exp > 0) ? `Mehr Masse heißt bei gleicher Kraft weniger ${kind.target.braking ? 'Verzögerung' : 'Beschleunigung'}, also ${kind.target.unit === 'm' ? 'ein längerer Weg' : 'eine längere Zeit'}. ` : ''}Ändert sich eine Größe um einen Faktor, ändert sich ${kind.target.name} um diesen Faktor hoch der Hochzahl, im Nenner umgekehrt.`,
       short: `$${prop}$`,
     },
     established: prop,

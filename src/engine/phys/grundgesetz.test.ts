@@ -297,6 +297,8 @@ describe('Kraft und Beschleunigung: Fehler, Karten, gezielt üben', () => {
         for (const calc of calcs(level, kind === 'kraft-faktor' && level === 1 ? 0 : 80, kind)) {
           expectRenderable(calc.task.note!, calc.form)
           expect(calc.task.note!.trim().endsWith('?'), calc.form).toBe(true)
+          // keine Lücke im Satz (etwa „wenn  gleich bleibt“, wenn nichts gleich bleibt)
+          expect(calc.task.note!, calc.form).not.toMatch(/ {2}|wenn +gleich|\( /)
           for (const s of calc.task.steps) {
             expectRenderable(s.question, `${calc.form} ${s.id}`)
             expectRenderable(s.hint, `${calc.form} ${s.id}`)

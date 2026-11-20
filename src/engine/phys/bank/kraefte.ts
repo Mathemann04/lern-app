@@ -459,7 +459,7 @@ const GG_NEWTON = single({
   correct: { id: 'r', text: T`Die Kraft, die einen Körper mit $1\,\mathrm{kg}$ mit $1\,\mathrm{m/s^2}$ beschleunigt: $1\,\mathrm{N} = 1\,\mathrm{kg{\cdot}m/s^2}$.` },
   wrong: [
     { id: 'f1', text: T`Eine Masse von $1\,\mathrm{kg}$; Newton und Kilogramm sind zwei Namen für dasselbe.`, misconception: 'phys-mis-kraft-masse', why: { detailed: 'Kilogramm misst die Masse, Newton die Kraft: zwei verschiedene Größen. Welches Gesetz verbindet sie?', short: 'Masse und Kraft sind verschiedene Größen.' } },
-    { id: 'f2', text: T`Die Kraft, die einen Körper mit $1\,\mathrm{m/s}$ gleichförmig weiterbewegt.`, misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f2', text: T`Die Kraft, die einen Körper mit $1\,\mathrm{m/s}$ gleichförmig weiterbewegt.`, misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Ein Körper, der gleichförmig weiterfährt, braucht nach dem 1. Axiom keine Kraft. Über welche Größe der Bewegung legt das 2. Axiom die Einheit Newton fest?', short: 'Welche Größe der Bewegung steht im 2. Axiom?' } },
     { id: 'f3', text: T`Die Gewichtskraft, mit der $1\,\mathrm{kg}$ auf der Erde nach unten zieht.`, misconception: 'phys-mis-kraft-masse', why: { detailed: T`Die Gewichtskraft von $1\,\mathrm{kg}$ ist $m\,g = 9{,}81\,\mathrm{N}$, nicht $1\,\mathrm{N}$. Das Newton ist über das 2. Axiom festgelegt, nicht über die Erde.`, short: 'Was liefert $F = m\\,a$ mit $1\\,\\mathrm{kg}$ und $g$?' } },
   ],
   hint: T`Setze in $F = m\,a$ die Einheiten ein.`,
@@ -480,9 +480,9 @@ const GG_KONSTANT = single({
   prompt: 'Auf einen Wagen wirkt längs der Fahrt eine gleichbleibende resultierende Kraft, sonst nichts. Was geschieht mit ihm?',
   correct: { id: 'r', text: 'Er wird gleichmäßig schneller: Seine Beschleunigung bleibt gleich.' },
   wrong: [
-    { id: 'f1', text: 'Er fährt mit einer gleichbleibenden Geschwindigkeit, die zur Kraft passt.', misconception: 'phys-mis-kraft-proportional-v' },
-    { id: 'f2', text: 'Er wird erst schneller und fährt dann gleichförmig weiter, sobald er seinen Schwung hat.', misconception: 'phys-mis-kraft-proportional-v' },
-    { id: 'f3', text: 'Er bleibt stehen, bis die Kraft größer ist als seine Masse.', misconception: 'phys-mis-kraft-masse' },
+    { id: 'f1', text: 'Er fährt mit einer gleichbleibenden Geschwindigkeit, die zur Kraft passt.', misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Bei gleichbleibender Geschwindigkeit wäre die resultierende Kraft nach dem 1. Axiom $0$. Was ändert eine Kraft an der Bewegung?', short: 'Was ändert eine Kraft an der Bewegung?' } },
+    { id: 'f2', text: 'Er wird erst schneller und fährt dann gleichförmig weiter, sobald er seinen Schwung hat.', misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Solange die Kraft wirkt, gibt es keinen Grund, warum ihre Wirkung aufhören sollte. Was legt die resultierende Kraft nach dem 2. Axiom fest?', short: 'Was legt die Kraft nach dem 2. Axiom fest?' } },
+    { id: 'f3', text: 'Er bleibt stehen, bis die Kraft größer ist als seine Masse.', misconception: 'phys-mis-kraft-masse', why: { detailed: 'Kraft und Masse sind verschiedene Größen und lassen sich nicht vergleichen. Ohne Reibung setzt schon eine kleine Kraft einen Körper in Bewegung.', short: 'Kraft und Masse lassen sich nicht vergleichen.' } },
   ],
   hint: T`Das 2. Axiom: $F_\mathrm{res} = m\,a$. Was bleibt gleich, wenn $F_\mathrm{res}$ gleich bleibt?`,
   explanation: {
@@ -502,8 +502,8 @@ const GG_AUSSAGEN = multiAt(1)({
   correct: ['Bei doppelter Kraft und gleicher Masse wird die Beschleunigung doppelt so groß.', 'Bei gleicher Kraft wird ein doppelt so schwerer Körper halb so stark beschleunigt.'],
   wrong: [
     { id: 'f1', text: 'Bei gleicher Kraft wird ein schwerer Körper stärker beschleunigt, weil er mehr Schwung hat.', misconception: 'phys-mis-masse-hilft', why: { detailed: 'Masse ist Trägheit: Sie wehrt sich gegen jede Änderung der Bewegung, sie hilft nicht dabei. Stelle das 2. Axiom nach der Beschleunigung um.', short: 'Masse ist Trägheit.' } },
-    { id: 'f2', text: T`$F$ ist die größte der Kräfte, die auf den Körper wirken.`, misconception: 'phys-mis-resultierende-groesste' },
-    { id: 'f3', text: 'Die Masse spielt keine Rolle: Gleiche Kraft gibt jedem Körper dieselbe Beschleunigung.', misconception: 'phys-mis-masse-egal' },
+    { id: 'f2', text: T`$F$ ist die größte der Kräfte, die auf den Körper wirken.`, misconception: 'phys-mis-resultierende-groesste', why: { detailed: 'Im 2. Axiom steht die resultierende Kraft. Was gehört alles zu ihr, und wie zählen Kräfte mit verschiedenen Richtungen?', short: 'Was ist die resultierende Kraft?' } },
+    { id: 'f3', text: 'Die Masse spielt keine Rolle: Gleiche Kraft gibt jedem Körper dieselbe Beschleunigung.', misconception: 'phys-mis-masse-egal', why: { detailed: 'Beim freien Fall wächst die Kraft mit der Masse. Hier ist die Kraft fest; steht die Masse im 2. Axiom oder nicht?', short: 'Steht die Masse im 2. Axiom?' } },
   ],
   hint: T`Stelle nach $a$ um: $a = \frac{F_\mathrm{res}}{m}$.`,
   explanation: {
@@ -525,7 +525,7 @@ const GG_BELADEN = single({
   wrong: [
     { id: 'f1', text: 'Kürzer: Die schwere Ladung drückt den Lkw auf die Straße, er bremst besser.', misconception: 'phys-mis-masse-hilft', why: { detailed: 'Die Bremskraft ist hier fest vorgegeben; die Ladung macht sie nicht größer. Was bewirkt dieselbe Kraft an einem Körper mit mehr Masse?', short: 'Die Bremskraft ist fest.' } },
     { id: 'f2', text: 'Gleich lang: Wie beim freien Fall spielt die Masse keine Rolle.', misconception: 'phys-mis-masse-egal', why: { detailed: 'Beim freien Fall wächst die Kraft (die Gewichtskraft) mit der Masse, darum kürzt sie sich. Hier ist die Bremskraft fest. Wie hängt die Verzögerung dann von der Masse ab?', short: 'Hier wächst die Kraft nicht mit der Masse.' } },
-    { id: 'f3', text: 'Kürzer: Ein schwerer Körper hat mehr Kraft, mit der er sich gegen die Bewegung stemmt.', misconception: 'phys-mis-kraft-masse' },
+    { id: 'f3', text: 'Kürzer: Ein schwerer Körper hat mehr Kraft, mit der er sich gegen die Bewegung stemmt.', misconception: 'phys-mis-kraft-masse', why: { detailed: 'Ein Körper übt keine Kraft gegen die Bewegung aus, weil er schwer ist; die Bremskraft ist hier fest. Was bewirkt dieselbe Kraft an mehr Masse?', short: 'Die Bremskraft ist fest.' } },
   ],
   hint: T`Die Bremskraft ist fest. Wie hängt die Verzögerung von der Masse ab, und der Bremsweg $s_\mathrm{B} = \frac{v_0^2}{2\,|a|}$ von der Verzögerung?`,
   explanation: {
@@ -545,9 +545,9 @@ const GG_GLEICHFOERMIG = single({
   prompt: 'Ein Auto fährt mit gleichbleibender Geschwindigkeit geradeaus über eine ebene Straße. Was gilt für die Antriebskraft?',
   correct: { id: 'r', text: 'Sie ist genauso groß wie der Fahrwiderstand; die resultierende Kraft ist $0$.' },
   wrong: [
-    { id: 'f1', text: 'Sie ist $0$, weil das Auto nicht schneller wird.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
-    { id: 'f2', text: 'Sie ist größer als der Fahrwiderstand, sonst käme das Auto nicht voran.', misconception: 'phys-mis-bewegung-braucht-kraft' },
-    { id: 'f3', text: 'Sie ist umso größer, je schneller das Auto fährt, auch ohne Fahrwiderstand.', misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f1', text: 'Sie ist $0$, weil das Auto nicht schneller wird.', misconception: 'phys-mis-gleichfoermig-antrieb-null', why: { detailed: 'Das Auto wird nicht schneller, aber es fährt gegen einen Widerstand. Wenn die Antriebskraft fehlte, was täte dann der Widerstand?', short: 'Was täte der Widerstand allein?' } },
+    { id: 'f2', text: 'Sie ist größer als der Fahrwiderstand, sonst käme das Auto nicht voran.', misconception: 'phys-mis-bewegung-braucht-kraft', why: { detailed: 'Bei gleichbleibender Geschwindigkeit gibt es keine Beschleunigung. Was sagt das 2. Axiom dann über die Summe der Kräfte längs der Fahrt?', short: 'Gleichbleibende Geschwindigkeit: Was heißt das für die Summe der Kräfte?' } },
+    { id: 'f3', text: 'Sie ist umso größer, je schneller das Auto fährt, auch ohne Fahrwiderstand.', misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Ohne Widerstand bräuchte ein gleichmäßig fahrendes Auto nach dem 1. Axiom gar keine Kraft. Eine Kraft ändert die Geschwindigkeit, sie hält sie nicht.', short: 'Ohne Widerstand bräuchte es keine Kraft.' } },
   ],
   hint: 'Gleichbleibende Geschwindigkeit heißt $a = 0$. Welche Kräfte wirken längs der Fahrt?',
   explanation: {
@@ -566,9 +566,9 @@ const GG_KISTE = multiAt(2)({
   prompt: T`Eine Kiste wird über den Boden gezogen: Längs des Bodens wirken die Zugkraft $300\,\mathrm{N}$ nach rechts und die Gleitreibungskraft $120\,\mathrm{N}$ nach links. Welche Aussagen stimmen?`,
   correct: [T`Die resultierende Kraft beträgt $180\,\mathrm{N}$ und zeigt nach rechts.`, 'Die Kiste wird nach rechts beschleunigt.'],
   wrong: [
-    { id: 'f1', text: T`Die resultierende Kraft ist die größere der beiden, $300\,\mathrm{N}$.`, misconception: 'phys-mis-resultierende-groesste' },
-    { id: 'f2', text: T`Die resultierende Kraft ist $420\,\mathrm{N}$, weil beide Kräfte auf die Kiste wirken.`, misconception: 'phys-mis-betraege-addiert' },
-    { id: 'f3', text: T`Die Kiste gleitet gleichförmig mit der Geschwindigkeit, die zu $180\,\mathrm{N}$ gehört.`, misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f1', text: T`Die resultierende Kraft ist die größere der beiden, $300\,\mathrm{N}$.`, misconception: 'phys-mis-resultierende-groesste', why: { detailed: 'Die resultierende Kraft ist die Summe aller Kräfte mit ihren Richtungen. Zeigen die beiden Kräfte in dieselbe Richtung?', short: 'Zeigen beide Kräfte in dieselbe Richtung?' } },
+    { id: 'f2', text: T`Die resultierende Kraft ist $420\,\mathrm{N}$, weil beide Kräfte auf die Kiste wirken.`, misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Kräfte sind Vektoren: Ihre Richtung zählt. Prüfe, ob Zugkraft und Reibung in dieselbe Richtung zeigen.', short: 'Kräfte haben eine Richtung.' } },
+    { id: 'f3', text: T`Die Kiste gleitet gleichförmig mit der Geschwindigkeit, die zu $180\,\mathrm{N}$ gehört.`, misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Eine resultierende Kraft ändert die Geschwindigkeit; gleichförmig gleitet ein Körper nur ohne resultierende Kraft. Was folgt aus dem 2. Axiom?', short: 'Was bewirkt eine resultierende Kraft?' } },
   ],
   hint: 'Kräfte längs einer Geraden: gleiche Richtung addieren, Gegenrichtung abziehen.',
   explanation: {
@@ -588,9 +588,9 @@ const GG_AUSROLLEN = single({
   prompt: 'Ein Auto rollt mit ausgekuppeltem Motor auf ebener Straße aus. Warum wird es langsamer?',
   correct: { id: 'r', text: 'Der Fahrwiderstand ist jetzt die resultierende Kraft und zeigt gegen die Fahrt.' },
   wrong: [
-    { id: 'f1', text: 'Ohne Antriebskraft fehlt die Kraft, die die Bewegung erhält.', misconception: 'phys-mis-bewegung-braucht-kraft' },
-    { id: 'f2', text: 'Der Schwung ist nach einer Weile aufgebraucht, auch ganz ohne Widerstand.', misconception: 'phys-mis-bewegung-braucht-kraft' },
-    { id: 'f3', text: 'Die resultierende Kraft ist $0$, weil kein Motor mehr zieht; das Auto wird trotzdem von selbst langsamer.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
+    { id: 'f1', text: 'Ohne Antriebskraft fehlt die Kraft, die die Bewegung erhält.', misconception: 'phys-mis-bewegung-braucht-kraft', why: { detailed: 'Nach dem 1. Axiom braucht eine Bewegung keine Kraft, die sie erhält. Langsamer wird ein Körper nur durch eine Kraft. Welche wirkt hier?', short: 'Bewegung braucht keine Kraft; Langsamerwerden schon.' } },
+    { id: 'f2', text: 'Der Schwung ist nach einer Weile aufgebraucht, auch ganz ohne Widerstand.', misconception: 'phys-mis-bewegung-braucht-kraft', why: { detailed: '„Schwung“ wird nicht verbraucht: Ohne jede Kraft behielte das Auto nach dem 1. Axiom seine Geschwindigkeit. Welche Kraft wirkt hier längs der Fahrt?', short: 'Ohne Kraft bleibt die Geschwindigkeit gleich.' } },
+    { id: 'f3', text: 'Die resultierende Kraft ist $0$, weil kein Motor mehr zieht; das Auto wird trotzdem von selbst langsamer.', misconception: 'phys-mis-bewegung-braucht-kraft', why: { detailed: 'Wird ein Körper langsamer, hat er eine Beschleunigung; nach dem 2. Axiom ist die resultierende Kraft dann nicht $0$. Welche Kraft bleibt ohne Motor übrig?', short: 'Langsamer werden heißt: resultierende Kraft nicht $0$.' } },
   ],
   hint: 'Welche Kräfte wirken längs der Fahrt, wenn der Motor nicht mehr antreibt?',
   explanation: {
@@ -610,9 +610,9 @@ const GG_HOECHST = single({
   prompt: 'Ein Auto beschleunigt mit voller Antriebskraft; der Luftwiderstand wächst mit der Geschwindigkeit. Wann erreicht es seine Höchstgeschwindigkeit?',
   correct: { id: 'r', text: 'Wenn der Fahrwiderstand so groß geworden ist wie die Antriebskraft: Dann ist die resultierende Kraft $0$.' },
   wrong: [
-    { id: 'f1', text: 'Wenn die Antriebskraft $0$ ist, denn bei gleichbleibender Geschwindigkeit braucht es keine.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
-    { id: 'f2', text: 'Wenn die resultierende Kraft am größten ist, denn große Kraft heißt große Geschwindigkeit.', misconception: 'phys-mis-kraft-proportional-v' },
-    { id: 'f3', text: 'Wenn die Antriebskraft die größte Kraft am Auto ist.', misconception: 'phys-mis-resultierende-groesste' },
+    { id: 'f1', text: 'Wenn die Antriebskraft $0$ ist, denn bei gleichbleibender Geschwindigkeit braucht es keine.', misconception: 'phys-mis-gleichfoermig-antrieb-null', why: { detailed: 'Ohne Antrieb würde das Auto langsamer, weil der Widerstand bremst. Was muss für gleichbleibende Geschwindigkeit für die Summe der Kräfte gelten?', short: 'Was bremst das Auto ohne Antrieb?' } },
+    { id: 'f2', text: 'Wenn die resultierende Kraft am größten ist, denn große Kraft heißt große Geschwindigkeit.', misconception: 'phys-mis-kraft-proportional-v', why: { detailed: 'Solange eine resultierende Kraft in Fahrtrichtung wirkt, wird das Auto noch schneller. Wann hört das auf?', short: 'Wann wird es nicht mehr schneller?' } },
+    { id: 'f3', text: 'Wenn die Antriebskraft die größte Kraft am Auto ist.', misconception: 'phys-mis-resultierende-groesste', why: { detailed: 'Die Antriebskraft ist die ganze Zeit die größte Kraft längs der Fahrt, auch während das Auto noch schneller wird. Worauf kommt es nach dem 2. Axiom an?', short: 'Worauf kommt es nach dem 2. Axiom an?' } },
   ],
   hint: 'Solange die resultierende Kraft in Fahrtrichtung zeigt, wird das Auto schneller.',
   explanation: {
