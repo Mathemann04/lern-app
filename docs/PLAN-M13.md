@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
 bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
-6a-1 bis 6a-3, 6b-1 bis 6b-3 fertig (15. bis 20.11.2026), als Nächstes Schritt 7 (Tangenten).
+6a-1 bis 6a-3, 6b-1 bis 6b-3, 7a, 7b fertig (15. bis 20.11.2026), als Nächstes Schritt 7c (Klausuraufgabe „Tangenten“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -415,7 +415,7 @@ Pull Request.
      unten unter „Tangenten: so gebaut“.
    - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
-     ab Stufe 3.
+     ab Stufe 3. **Fertig** (20.11.2026), Einzelheiten unten unter „Tangenten: weitere Arten: so gebaut“.
    - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte).
    - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
 8. **Kurvendiskussion mit e und ln**
@@ -1668,6 +1668,46 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Texte zu „Warum ist das falsch?“, die in manchen Aufgaben die Lösung vorrechneten; dazu mehr Abwechslung bei $e^{\pm x}$ mal Sinus oder
   Kosinus (mehr Zahlen davor, manchmal eine Zahl dazu) und Parabeln auch mit waagrechter Tangente (neuer Fehler „nicht durch die Zahl vor $x$
   geteilt“).
+
+## Tangenten: weitere Arten: so gebaut (Schritt 7b)
+
+- **Vier neue Arten** der Frage „Tangenten“ ab Stufe 3 (`curve/tangentKinds.ts`; gemeinsame Schritte in `curve/tangentSteps.ts` ausgelagert),
+  mit jeder der drei Funktionen. Anteil je Stufe (`KIND_WEIGHTS`): Stufe 3 durch 2, parallel 1, Parameter 1, „liegt“ 1 neben „an einer Stelle“ 2 und
+  „waagrecht“ 3; Stufe 4 und 5 ähnlich, mehr parallele bzw. Parameter. Stufe 1 und 2 unverändert.
+- **Tangente durch einen Punkt außerhalb** (`durch`): Ableitung, Bedingung „$P$ liegt auf der Tangente an der Stelle $u$“
+  ($y_P = f'(u)\,(x_P - u) + f(u)$ mit den Termen in $u$), Berührstellen (Gleichung in $u$: mit dem Nenner malnehmen bzw. durch $e^{ku}$ teilen,
+  zusammenfassen, zerlegen; bei kubischen eine Lösung raten und Polynomdivision, auch mit einem Faktor ohne Nullstelle), Tangenten $t_1$, $t_2$.
+  Rückwärts gebaut: $P$ liegt auf der Tangente an einer ganzen Stelle, die Gleichung hat nur ganze Lösungen. Funktionen: Parabeln (Stufe 3 und 4,
+  immer zwei Tangenten), kubisch (Stufe 4 und 5), $\frac{ax + b}{x - r}$ und $\frac{a(x^2 + px + q)}{x - r}$ (eine oder zwei), $A\,e^{kx} + c$ mit $P$ auf der
+  Asymptote $y = c$ (genau eine) und $(ax^2 + bx + c)\,e^{kx}$ mit $P$ auf der $x$-Achse (Stufe 4 und 5). Bei linearem $P(x)$ mal $e^{kx}$ hat die
+  Gleichung nie zwei ganze Lösungen, darum dort nicht.
+- **Parallele Tangenten** (`parallel`): Ableitungen von $f$ und $g$ in einem Schritt, Stellen aus $f'(x) = g'(x)$, gemeinsame Steigung. Gebaut als
+  $f = g + h$ mit $h'$ aus ganzen Nullstellen; $g$ Gerade (Stufe 3, Frage „parallel zur Geraden $g$“), Parabel oder kubisch; mit $e$:
+  $f = (P(x) + c)\,e^{kx}$, $g = c\,e^{kx}$; gebrochen-rational: $f = \frac{ax + b}{x - r}$ und eine Gerade $g$ mit $f' = m$ bei $r \pm s$.
+- **Funktionenschar** (`parameter`): $f_a = a \cdot u + v$ mit $u \in \{x, x^2, x^3, e^{kx}, \frac{1}{x - r}\}$ bzw. $f_a = \frac{x + a}{x - r}$ und
+  $c\,e^{kx} + a\,x$. Schritte: $f_a'$ (Fehler: nach $a$ abgeleitet, $a$ verloren), $f_a(x_0)$ und $f_a'(x_0)$ mit $a$, $a$ aus „$P$ liegt auf der Tangente“
+  (lineare Gleichung, Fehler: $P$ in $f_a$ eingesetzt, Klammer vertauscht, Vorzeichen beim Auflösen, Achsenabschnitt), Tangente mit diesem $a$. In
+  Stufe 5 auch $a = \pm\frac{1}{2}, \frac{3}{2}$.
+- **Liegt $Q$ auf der Tangente?** (`liegt`): Tangente an einer Stelle wie in 7a, dann die Punktprobe. $Q$ liegt immer entweder auf der Tangente oder auf
+  dem Graphen (nie auf beiden), damit die Probe mit $f$ statt $t$ immer zur falschen Antwort führt; Zahlen bis 120.
+- **Typische Fehler** (14): `unt-tan-p-order`, `-p-xy`, `-p-touch`, `-p-one`, `-p-slope` (Karte „Tangente durch einen Punkt außerhalb“),
+  `unt-tan-par-zero`, `-par-only-f`, `-par-missing`, `-par-divide` (Karte „Parallele Tangenten“), `unt-tan-a-wrt`, `-a-drop`, `-a-sign` (Karte „Tangente an eine Funktionenschar“),
+  `unt-tan-q-graph`, `-q-only-b` (Karte „Tangente an einer Stelle“). Dazu bekannte aus 7a (Vorzeichen der Stelle, vertauscht, Achsenabschnitt,
+  Ableitungsfehler, eine Lösung vergessen).
+- **Bild beim Ergebnis:** alle Tangenten durch $P$ mit $B_1$, $B_2$ und $P$ (Fehler rot: die Gerade durch $P$ mit der Steigung $f'(x_P)$), bei parallelen
+  Tangenten $f$ (blau) und $g$ (orange) mit kurzen Tangentenstücken an beiden, bei der Schar der Graph für das gefundene $a$ mit $P$, bei „liegt“
+  $B$ und $Q$.
+- **Tests** (`curve/tangentKinds.test.ts`): je Stufe 3 bis 5, Funktion und Art 60 Aufgaben gegen die angezeigten Funktionen (Parser, Kommazahlen):
+  Ableitungen gegen den Differenzenquotienten (bei der Schar für zwei Werte von $a$), die Bedingung in $u$ stimmt an jeder Stelle mit
+  $f(u) + f'(u)(x_P - u)$, jede Berührstelle gibt eine Tangente durch $P$ und zwischen $-10$ und $10$ gibt es keine weitere, die Tangenten berühren und gehen
+  durch $P$, falsche Antworten sind andere Mengen; $f' = g'$ an jeder Stelle und kein weiterer Vorzeichenwechsel von $f' - g'$; mit dem richtigen $a$
+  geht die Tangente durch $P$, mit keinem falschen; „Ja“ genau dann, wenn $Q$ auf $t$ liegt; Bild (Kurven auf $f$ und $g$, Tangenten durch $P$ bzw. an den
+  Stellen). In `tangentTasks.test.ts`: jeder Fehler kommt vor und steht auf seiner Karte, Abwechslung je Stufe mit den neuen Arten.
+- **Unabhängige Prüfung** (10 800 Aufgaben mit eigener Rechnung, Berührstellen auch außerhalb der ganzen Zahlen gesucht): Mathematik der
+  richtigen Antworten ohne Befund. Behoben: die rote Gerade „Steigung bei $x_P$“ war manchmal selbst eine der Tangenten (bei symmetrischem $f'$),
+  jetzt nur, wenn sie keine ist; falsche Bedingungen in $u$, die an allen Berührstellen gelten (bei $e^{-x}$ ist „vertauscht“ nur die richtige mal $-1$),
+  fallen weg; parallele Tangenten haben eigene Fehler „eine Lösung vergessen“ und „nicht durch die Zahl vor $x$ geteilt“ (die aus 7a sprachen von
+  $f'(x) = 0$); kein „+ 0“ mehr im Rechenweg der Schar. Tests dazu, die Schreibweise jetzt über 250 Nummern je Fall.
 
 ## Bekannte Risiken
 

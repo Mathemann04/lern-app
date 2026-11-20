@@ -1,7 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
 
 // Tangenten (M13 Schritt 7a) in der Tätigkeit „Funktion untersuchen“: neue Bausteine zum Ankreuzen, Aufgaben aller Stufen geführt
-// lösen, beim Ergebnis der Graph mit den Tangenten (und dem typischen Fehler), Lernkarte, Klausur-Überblick führt hierher
+// lösen, beim Ergebnis der Graph mit den Tangenten (und dem typischen Fehler), Lernkarte, Klausur-Überblick führt hierher; seit 7b die
+// weiteren Arten (durch einen Punkt, parallel, Funktionenschar, Punktprobe)
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -61,9 +62,9 @@ test('Tangenten aller Stufen lassen sich geführt lösen, beim Ergebnis der Grap
   for (const [number, level] of [
     ['tangenten.1-1', 1],
     ['tangenten.2-2', 2],
-    ['tangenten.3-5', 3],
-    ['tangenten.4-3', 4],
-    ['tangenten.5-4', 5],
+    ['tangenten.3-1', 3],
+    ['tangenten.4-2', 4],
+    ['tangenten.5-1', 5],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -97,5 +98,29 @@ test('Lernkarte „Tangente an einer Stelle“ zeigt Rechenweg und Graph; der Kl
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).not.toBeChecked()
+  expect(errors).toEqual([])
+})
+
+test('Tangenten 7b: durch einen Punkt, parallel, Funktionenschar und Punktprobe lassen sich lösen; Bild mit P, Q bzw. zwei Graphen', async ({ page }) => {
+  test.setTimeout(150_000)
+  const errors = collectErrors(page)
+  for (const [number, text, label] of [
+    ['tangenten.3-5', 'die durch den Punkt', 'P'],
+    ['tangenten.3-44', 'parallele Tangenten', 'g'],
+    ['tangenten.3-23', 'Funktionenschar', 'P'],
+    ['tangenten.4-1', 'auf ihr liegt', 'Q'],
+  ] as const) {
+    await page.goto(`./#/ueben/untersuchen/${number}`)
+    await expect(page.getByText(text).first()).toBeVisible()
+    await solveWholeTask(page, number)
+    const graph = page.getByTestId('function-graph')
+    await expect(graph).toBeVisible()
+    await expect(graph.locator('[data-label]').filter({ hasText: label }).first()).toBeAttached()
+    await expectCleanPage(page, `${number} gelöst`)
+  }
+  await page.goto('./#/karten/untersuchen/unt-tan-durch')
+  await expect(page.getByRole('heading', { name: 'Tangente durch einen Punkt außerhalb', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Tangente durch einen Punkt')
   expect(errors).toEqual([])
 })
