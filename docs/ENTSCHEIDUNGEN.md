@@ -2729,6 +2729,37 @@ Neue Entscheidungen unten anfügen.
     der Browser-Test zu „Bewegung reduzieren“ liest den Zustand jetzt einmal, statt zu warten, bis die Animation vorbei wäre. Bewusst so
     gelassen: Der Ausschnitt steht von Anfang an fest (aus allen Stellen), damit das Bild zwischen den Schritten nicht springt; dass er
     über die schon gezeigten Stellen hinausreicht, verrät keine bestimmte Stelle.
+- 20.11.2026: M10 Schritt 2b-1 (Bewegungen: Einholen und Treffen, Spur B). Entscheidungen:
+  - **Schritt 2b geteilt** wie 2a: 2b-1 Einholen und Treffen (mit dem Bild für zwei Körper), 2b-2 Bewegung in Abschnitten, 2b-3
+    Bewegungsfunktionen. Je Sitzung ein Teil; jeder lässt sich für sich ausprobieren.
+  - **Rechenweg je Stufe:** Grundlagen mit der schon aufgelösten Formel ($t = \frac{d}{v_1 + v_2}$ bzw. $\frac{d}{v_1 - v_2}$), weil beide
+    gleichzeitig starten; ab Vertiefung immer der Weg der Vorlesung (ein Nullpunkt, eine Uhr, beide Ortsfunktionen, gleichsetzen, erst allgemein,
+    dann mit Zahlen); auf Klausurniveau Ortsfunktionen gleich mit Zahlen (wie beim Wurf von einer Höhe), dann quadratische Gleichung mit
+    Lösungsformel und „Sinnvolle Lösung“. Der größte Abstand vor dem Einholen (bei gleicher Geschwindigkeit) und die Geschwindigkeit beim
+    Einholen kamen dazu, weil sie typische Klausurfragen sind und den häufigsten Denkfehler („beim Einholen gleich schnell“) treffen.
+  - **Schreibweise:** Index nach dem Körper ($x_\mathrm{R}$, $v_\mathrm{M}$), Abstand bzw. Vorsprung $d$, späterer Start $t_0$, Fahrzeit des
+    später gestarteten $t - t_0$, Abstand $\Delta x$. Aufgaben mit $\mathrm{km/h}$ und Kilometern rechnen in Kilometern und Stunden (Ergebnis
+    zusätzlich in Minuten), mit Metern in SI.
+  - **Fahrplan als eigene Rechenart** nur auf Klausurniveau und nur geführt: Die Antwort ist eine Uhrzeit, keine Zahl mit Einheit. Uhrzeiten auf
+    3 Minuten genau, damit $t_0$ in Stunden aufgeht und die Begegnung auf eine ganze Minute fällt.
+  - **Glaubhafte Zahlen:** Wer aus dem Stand anfährt, ist beim Treffen höchstens so schnell wie sein Höchstwert (`vmax`, z. B. Moped
+    $12{,}5\,\mathrm{m/s}$); falsche Abstände dürfen negativ sein (so rechnet, wer den Fehler macht), falsche Zeiten nur dort, wo die negative Lösung selbst der Fehler ist.
+  - **Bild mit zwei Körpern:** zwei Spuren übereinander statt einer gemeinsamen Straße (bei Gegenverkehr würden sich die Körper sonst
+    überdecken), Namen mit Index oben, der zweite Körper in Blaugrün (`--vec-c`; Violett wäre im Dunkeln vom Blau kaum zu unterscheiden), keine
+    Fläche unter $v(t)$ (zwei Flächen übereinander wären unlesbar). Das Bild läuft ein Viertel über den Treffpunkt hinaus, damit der Schnittpunkt
+    der Kurven sichtbar ist; der Treffpunkt erscheint erst, wenn die Zeit dort ist.
+  - **Fund in 2a-3:** Ein Test des Wurfs prüfte die angezeigten Lösungen einer quadratischen Gleichung nur mit fester Toleranz; bei steiler
+    Parabel verschiebt schon die Rundung auf drei Ziffern den Wert stärker. Jetzt zählt die Steigung mit. Aufgefallen, weil sich die Nummern mit
+    dem neuen Baustein anders verteilen.
+  - **Nach der unabhängigen Prüfung** (alle Formeln, Lösungen und Zahlen nachgerechnet, ohne Rechenfehler): Wer in der Vertiefung erst bei
+    $t_0$ an einer Stelle vorbeikommt, ist vorher schon unterwegs (im Bild hinter dem Nullpunkt, Gerade unter der Zeitachse), statt dort zu
+    stehen; Erklärungen und Fahrzeit sagen dazu „ab dem Augenblick, in dem … an der Brücke ist“. Eigene Bildunterschrift beim Gegenverkehr
+    aus dem Stand (der Abstand schrumpft von Anfang an), Hinweis auf die Gerade unter der Zeitachse; die Anzeige im Bild zeigt bei zwei Körpern
+    das Tempo ohne Vorzeichen, wie $v_\mathrm{I}$ in den Aufgaben. Eigene Erklärungen an falschen Antworten der Fragen 161, 262, 263, 264, 362
+    und 363 (die allgemeinen verrieten dort die Antwort), Frage 363 mit passendem Denkfehler, Frage 264 mit einer immer falschen Antwort statt
+    „gleich weit gefahren“. Folgefehler nur aus Formeln, die wirklich zur Wahl standen (verglichen am Inhalt, nicht an der Regel). Sätze:
+    „vom Start des Güterzugs“, „Der Hund läuft … lang“, „…, bis der ICE ihn einholt“, „auf einer zweigleisigen Strecke“, $v = a\,t$ ohne
+    $t_0$, wo es keinen späteren Start gibt. Neue Tests: Bildunterschrift je Fall, Bild beim Vorbeikommen, Satzbau der Bildbeschreibung.
 - 20.11.2026: M13 Schritt 6b-1 (Frage „Asymptoten und Randverhalten“ in „Funktion untersuchen“, Spur A). Entscheidungen:
   - **6b geteilt** in 6b-1 (Frage mit Engine, Fehlern, Karten und Bild), 6b-2 (Klausuraufgabe) und 6b-3 (Skizze wählen, „Herauszoomen“): zusammen
     zu groß für eine Sitzung. Die Klausuraufgabe vor Skizze und „Herauszoomen“, weil der Klausurmodus Vorrang hat.

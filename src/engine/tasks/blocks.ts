@@ -346,17 +346,19 @@ export const EINHEITEN_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, reado
 // Physik (M10): Tätigkeit „Bewegungen“. Seit Schritt 2a-1 „Gleichförmige Bewegung“ (Strecke, Zeit, Geschwindigkeit, Ortsfunktion
 // mit Kilometern und Uhrzeiten, mittlere Geschwindigkeit), seit 2a-2 „Beschleunigen und Bremsen“ (vier Grundformeln, Bremsen mit
 // Vorzeichen, Anhalteweg, Faktorfragen), seit 2a-3 „Freier Fall und senkrechter Wurf“ (Achse nach oben, Gipfel, Wurf von einer Höhe
-// mit quadratischer Gleichung). Nummern wie in Chemie (ohne Baustein in der Nummer).
+// mit quadratischer Gleichung), seit 2b-1 „Einholen und Treffen“ (zwei Körper, Ortsfunktionen gleichsetzen, Anfahren aus dem Stand,
+// Fahrplan). Nummern wie in Chemie (ohne Baustein in der Nummer).
 export const BEWEGUNG_BLOCKS: readonly Block[] = [
   { id: 'gleichfoermig', title: 'Gleichförmige Bewegung', note: 'Strecke, Zeit, Geschwindigkeit, Kilometer und Uhrzeiten, mittlere Geschwindigkeit', group: 'phys-bewegung' },
   { id: 'beschleunigt', title: 'Beschleunigen und Bremsen', note: 'die vier Grundformeln, Bremsweg und Anhalteweg, doppelte Geschwindigkeit', group: 'phys-bewegung' },
   { id: 'fall', title: 'Freier Fall und senkrechter Wurf', note: 'Fallzeit und Aufprall, Gipfel, Steig- und Flugzeit, Wurf von einer Höhe', group: 'phys-bewegung' },
+  { id: 'einholen', title: 'Einholen und Treffen', note: 'zwei Körper, Ortsfunktionen gleichsetzen, späterer Start, Anfahren aus dem Stand, Fahrplan', group: 'phys-bewegung' },
 ]
 
 export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['gleichfoermig', 'beschleunigt', 'fall'],
-  2: ['gleichfoermig', 'beschleunigt', 'fall'],
-  3: ['gleichfoermig', 'beschleunigt', 'fall'],
+  1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
+  2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
+  3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen'],
   4: [],
   5: [],
 }
