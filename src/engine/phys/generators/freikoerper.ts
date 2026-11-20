@@ -81,7 +81,9 @@ export type Cand = {
   readonly by?: Noun
 }
 
-type Option = { readonly text: string; readonly rule?: string }
+// Antwort zur resultierenden Kraft oder zum Vergleich: erste richtig. angle: Richtung, die die Antwort behauptet (null = $0$; ohne
+// Angabe keine Richtung, etwa „so groß wie F_S“), für die Gegenprobe im Test; why: eigene Begründung statt des Fehlertexts
+type Option = { readonly text: string; readonly rule?: string; readonly angle?: number | null; readonly why?: Explanation }
 
 export type Scene = {
   readonly key: string
@@ -98,7 +100,8 @@ export type Scene = {
   // Resultierende Kraft: erste Antwort richtig (ab Vertiefung)
   readonly res: { readonly options: readonly Option[]; readonly explanation: Explanation }
   // Vergleich zweier Beträge (Klausurniveau, Aufzug und Rolle)
-  readonly compare?: { readonly question: string; readonly options: readonly Option[]; readonly explanation: Explanation }
+  // values: die beiden verglichenen Beträge in N (links, rechts), für die Gegenprobe
+  readonly compare?: { readonly question: string; readonly options: readonly Option[]; readonly explanation: Explanation; readonly values: readonly [number, number] }
   // längster Pfeil in Bildpunkten (sonst 64)
   readonly longest?: number
   readonly mirrored: boolean
@@ -190,10 +193,10 @@ const frictionWrong = (f: Cand, body: Noun, surface: Noun, way: string, why: str
 })
 
 // Reibung, wo keine wirkt (nichts schiebt längs der Fläche bzw. glatte Fläche)
-const noFriction = (kind: 'haft' | 'gleit', body: Noun, surface: Noun, at: Pt, angle: number, size: number, way: string, smooth: boolean): Cand => ({
+const noFriction = (kind: 'haft' | 'gleit' | 'roll', body: Noun, surface: Noun, at: Pt, angle: number, size: number, way: string, smooth: boolean): Cand => ({
   id: kind === 'haft' ? 'rh' : 'rg',
-  tex: kind === 'haft' ? T`F_\mathrm{RH}` : T`F_\mathrm{RG}`,
-  word: kind === 'haft' ? 'Haftreibungskraft' : 'Gleitreibungskraft',
+  tex: kind === 'haft' ? T`F_\mathrm{RH}` : kind === 'roll' ? T`F_\mathrm{RR}` : T`F_\mathrm{RG}`,
+  word: kind === 'haft' ? 'Haftreibungskraft' : kind === 'roll' ? 'Rollreibungskraft' : 'Gleitreibungskraft',
   caption: `${von(surface)} auf ${body.acc}, ${way}`,
   from: at,
   angle,
@@ -202,7 +205,7 @@ const noFriction = (kind: 'haft' | 'gleit', body: Noun, surface: Noun, at: Pt, a
   correct: false,
   rule: 'phys-fk-reibung-ohne-grund',
   why: smooth
-    ? { detailed: `Die Fläche ist glatt, die Reibung vernachlässigbar. Dann wirkt keine Reibungskraft, und ${body.nom} gleitet ungebremst weiter.`, short: 'Auf einer glatten Fläche wirkt keine Reibung.' }
+    ? { detailed: `Laut Aufgabe ist die Reibung vernachlässigbar. Dann wirkt keine Reibungskraft, und nichts bremst ${body.acc}.`, short: 'Vernachlässigbare Reibung: keine Reibungskraft.' }
     : {
         detailed: T`Nichts zieht oder schiebt ${body.acc} längs der Fläche. Die Haftreibung ist nur so groß wie nötig, um ein Rutschen zu verhindern; ohne Kraft längs der Fläche ist sie $0$.`,
         short: 'Ohne Kraft längs der Fläche gibt es keine Haftreibung.',
@@ -410,7 +413,7 @@ function liegt(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
+    res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
     mirrored,
   }
 }
@@ -452,7 +455,7 @@ function haengt(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
+    res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
     longest: 48,
     mirrored,
   }
@@ -513,7 +516,7 @@ function fliegt(rng: Rng, mirrored: boolean): Scene {
     accel: { x: 0, y: -G },
     moving: true,
     res: {
-      options: [{ text: R.down }, { text: 'Sie zeigt in Flugrichtung.', rule: 'phys-fk-res-bewegung' }, { text: R.zero, rule: 'phys-fk-res-null' }],
+      options: [{ text: R.down, angle: 270 }, { text: 'Sie zeigt in Flugrichtung.', angle: norm360(vAngle), rule: 'phys-fk-res-bewegung' }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }],
       explanation: accelExplanation(it.body, 'wird von der Erde angezogen', 'senkrecht nach unten'),
     },
     longest: 52,
@@ -525,7 +528,7 @@ const GLEITET = [
   { id: 'puck', body: der('Puck'), surface: das('Eis'), w: 40, h: 12, m: 0.17, text: 'Ein Puck gleitet mit gleichbleibender Geschwindigkeit über das Eis.' },
   { id: 'curling', body: der('Curlingstein'), surface: das('Eis'), w: 46, h: 24, m: 19, text: 'Ein Curlingstein gleitet mit gleichbleibender Geschwindigkeit über das Eis.' },
   { id: 'eisstock', body: der('Eisstock'), surface: das('Eis'), w: 40, h: 22, m: 5, text: 'Ein Eisstock gleitet mit gleichbleibender Geschwindigkeit über das Eis.' },
-  { id: 'gleiter', body: der('Gleiter'), surface: die('Luftkissenbahn'), w: 62, h: 20, m: 0.4, text: 'Ein Gleiter schwebt mit gleichbleibender Geschwindigkeit über die Luftkissenbahn.' },
+  { id: 'glas', body: das('Glas'), surface: die('Theke'), w: 32, h: 36, m: 0.3, text: 'Ein Glas gleitet mit gleichbleibender Geschwindigkeit über eine glatte Theke.' },
   { id: 'kiste', body: die('Kiste'), surface: das('Eis'), w: 50, h: 36, m: 10, text: 'Eine Kiste gleitet mit gleichbleibender Geschwindigkeit über glattes Eis.' },
   { id: 'eisblock', body: der('Eisblock'), surface: die('Metallplatte'), w: 44, h: 30, m: 3, text: 'Ein Eisblock gleitet mit gleichbleibender Geschwindigkeit über eine glatte Metallplatte.' },
 ] as const
@@ -558,7 +561,7 @@ function gleitet(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: true,
-    res: { options: [{ text: R.zero }, { text: 'Sie zeigt in Bewegungsrichtung.', rule: 'phys-fk-res-bewegung' }], explanation: restExplanation(it.body, true) },
+    res: { options: [{ text: R.zero, angle: null }, { text: 'Sie zeigt in Bewegungsrichtung.', angle: 0, rule: 'phys-fk-res-bewegung' }], explanation: restExplanation(it.body, true) },
     mirrored,
   }
 }
@@ -593,8 +596,8 @@ const HAFTET = [
   { id: 'koffer', body: der('Koffer'), surface: die('Rampe'), w: 62, h: 40, m: 18, text: 'Ein Koffer steht still auf einer Rampe mit $@^\\circ$ Neigung.' },
 ] as const
 
-const SLOPE_RES_REST = (body: Noun) => ({
-  options: [{ text: R.zero }, { text: 'Sie zeigt die Ebene hinab.', rule: 'phys-fk-res-einzelkraft' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }],
+const SLOPE_RES_REST = (body: Noun, alpha: number) => ({
+  options: [{ text: R.zero, angle: null }, { text: 'Sie zeigt die Ebene hinab.', angle: norm360(alpha + 180), rule: 'phys-fk-res-einzelkraft' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }],
   explanation: restExplanation(body, false),
 })
 
@@ -628,7 +631,7 @@ function rampeHaftet(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: SLOPE_RES_REST(it.body),
+    res: SLOPE_RES_REST(it.body, alpha),
     mirrored,
   }
 }
@@ -681,11 +684,11 @@ function rampeRutscht(rng: Rng, mirrored: boolean): Scene {
     moving: true,
     res: faster
       ? {
-          options: [{ text: 'Sie zeigt die Ebene hinab.' }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt die Ebene hinauf, gegen die Bewegung.', rule: 'phys-fk-res-reibung' }],
+          options: [{ text: 'Sie zeigt die Ebene hinab.', angle: down }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt die Ebene hinauf, gegen die Bewegung.', angle: alpha, rule: 'phys-fk-res-reibung' }],
           explanation: accelExplanation(it.body, 'wird schneller', 'die Ebene hinab'),
         }
       : {
-          options: [{ text: R.zero }, { text: 'Sie zeigt die Ebene hinab, in Bewegungsrichtung.', rule: 'phys-fk-res-bewegung' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt die Ebene hinauf, gegen die Bewegung.', rule: 'phys-fk-res-reibung' }],
+          options: [{ text: R.zero, angle: null }, { text: 'Sie zeigt die Ebene hinab, in Bewegungsrichtung.', angle: down, rule: 'phys-fk-res-bewegung' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt die Ebene hinauf, gegen die Bewegung.', angle: alpha, rule: 'phys-fk-res-reibung' }],
           explanation: restExplanation(it.body, true),
         },
     mirrored,
@@ -732,8 +735,8 @@ function gezogen(rng: Rng, mirrored: boolean): Scene {
   const how = beta === 0 ? 'waagrecht' : `unter $${beta}^\\circ$ gegen die Waagrechte`
   const text = `${it.ind} wird an einem Seil ${how} ${it.over} gezogen${faster ? ' und wird dabei schneller' : ' und bewegt sich dabei mit gleichbleibender Geschwindigkeit'}. Es wirkt Gleitreibung.`
   const forward = 'Sie zeigt waagrecht nach ⟨rechts⟩, in Bewegungsrichtung.'
-  const single = beta === 0 ? { text: R.down, rule: 'phys-fk-res-einzelkraft' } : { text: T`Sie zeigt längs des Seils, so groß wie $F_\mathrm{S}$.`, rule: 'phys-fk-res-einzelkraft' }
-  const back = { text: 'Sie zeigt nach ⟨links⟩, gegen die Bewegung.', rule: 'phys-fk-res-reibung' }
+  const single: Option = beta === 0 ? { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' } : { text: T`Sie zeigt längs des Seils, so groß wie $F_\mathrm{S}$.`, angle: beta, rule: 'phys-fk-res-einzelkraft' }
+  const back: Option = { text: 'Sie zeigt nach ⟨links⟩, gegen die Bewegung.', angle: 180, rule: 'phys-fk-res-reibung' }
   return {
     key: 'gezogen',
     variant: faster ? 'schneller' : 'gleichfoermig',
@@ -751,8 +754,8 @@ function gezogen(rng: Rng, mirrored: boolean): Scene {
     accel: { x: aVal, y: 0 },
     moving: true,
     res: faster
-      ? { options: [{ text: forward }, { text: R.zero, rule: 'phys-fk-res-null' }, single, back], explanation: accelExplanation(it.body, 'wird schneller', 'nach vorn, in Bewegungsrichtung') }
-      : { options: [{ text: R.zero }, { text: forward, rule: 'phys-fk-res-bewegung' }, single, back], explanation: restExplanation(it.body, true) },
+      ? { options: [{ text: forward, angle: 0 }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, single, back], explanation: accelExplanation(it.body, 'wird schneller', 'nach vorn, in Bewegungsrichtung') }
+      : { options: [{ text: R.zero, angle: null }, { text: forward, angle: 0, rule: 'phys-fk-res-bewegung' }, single, back], explanation: restExplanation(it.body, true) },
     mirrored,
   }
 }
@@ -821,7 +824,7 @@ function wand(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt waagrecht zur Wand hin.', rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
+    res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt waagrecht zur Wand hin.', angle: 180, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
     longest,
     mirrored,
   }
@@ -869,15 +872,15 @@ function zweiSeile(rng: Rng, mirrored: boolean): Scene {
         id: 'sv',
         tex: T`F_\mathrm{S}`,
         word: 'Seilkraft',
-        caption: `von den Seilen auf ${it.body.acc}, senkrecht nach oben`,
+        caption: `vom ⟨linken⟩ Seil auf ${it.body.acc}, senkrecht nach oben`,
         from: K,
         angle: 90,
-        size: mg,
+        size: F1,
         tone: 'r',
         correct: false,
         rule: 'phys-fk-seil-richtung',
         why: {
-          detailed: 'Ein Seil kann nur ziehen, und zwar längs des Seils. Jede Seilkraft zeigt darum vom Körper weg in Richtung ihres Seils, hier schräg nach oben, nicht senkrecht.',
+          detailed: 'Ein Seil kann nur ziehen, und zwar längs des Seils. Das ⟨linke⟩ Seil ist schräg gespannt, also zieht es schräg nach oben, nicht senkrecht.',
           short: 'Eine Seilkraft zeigt längs ihres Seils.',
         },
       },
@@ -901,7 +904,7 @@ function zweiSeile(rng: Rng, mirrored: boolean): Scene {
     mass: m,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt längs des ⟨linken⟩ Seils.', rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
+    res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt längs des ⟨linken⟩ Seils.', angle: 180 - alpha, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, false) },
     mirrored,
   }
 }
@@ -967,8 +970,8 @@ function lkw(rng: Rng, mirrored: boolean): Scene {
     accel: { x: sign * a, y: 0 },
     moving: true,
     res: brake
-      ? { options: [{ text: back }, { text: fwd, rule: 'phys-fk-res-bewegung' }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, `bremst mit dem ${vehicle}`, 'nach hinten, gegen die Fahrtrichtung') }
-      : { options: [{ text: fwd }, { text: back, rule: 'phys-fk-traegheitskraft' }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, `fährt mit dem ${vehicle} an`, 'nach vorn, in Fahrtrichtung') },
+      ? { options: [{ text: back, angle: 180 }, { text: fwd, angle: 0, rule: 'phys-fk-res-bewegung' }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, `bremst mit dem ${vehicle}`, 'nach hinten, gegen die Fahrtrichtung') }
+      : { options: [{ text: fwd, angle: 0 }, { text: back, angle: 180, rule: 'phys-fk-traegheitskraft' }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, `fährt mit dem ${vehicle} an`, 'nach vorn, in Fahrtrichtung') },
     mirrored,
   }
 }
@@ -1062,7 +1065,7 @@ function stapel(rng: Rng, mirrored: boolean): Scene {
       mass: m1,
       accel: { x: 0, y: 0 },
       moving: false,
-      res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: R.up, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(lower, false) },
+      res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: R.up, angle: 90, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(lower, false) },
       mirrored,
     }
   }
@@ -1083,7 +1086,7 @@ function stapel(rng: Rng, mirrored: boolean): Scene {
     mass: m2,
     accel: { x: 0, y: 0 },
     moving: false,
-    res: { options: [{ text: R.zero }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: R.up, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(upper, false) },
+    res: { options: [{ text: R.zero, angle: null }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: R.up, angle: 90, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(upper, false) },
     mirrored,
   }
 }
@@ -1128,12 +1131,13 @@ function rolle(rng: Rng, mirrored: boolean): Scene {
     options: [
       { text: T`$F_\mathrm{S} < ${G2}$` },
       { text: T`$F_\mathrm{S} = ${G2}$`, rule: 'phys-fk-vergleich-gleich' },
-      { text: T`$F_\mathrm{S} > ${G2}$`, rule: 'phys-fk-vergleich-richtung' },
+      { text: T`$F_\mathrm{S} > ${G2}$`, rule: 'phys-fk-vergleich-gegen' },
     ],
     explanation: {
       detailed: T`${cap(it.b.nom)} wird nach unten beschleunigt. Nach dem 2. Axiom ist dann die Kraft nach unten größer als die nach oben: $${G2} - F_\mathrm{S} = m_2\,a > 0$, also $F_\mathrm{S} < ${G2}$. Nur wenn alles ruht oder gleichförmig läuft, wäre $F_\mathrm{S} = ${G2}$.`,
       short: T`Beschleunigt nach unten: $F_\mathrm{S} < ${G2}$.`,
     },
+    values: [Fs, m * G] as const,
   }
   if (!hanging) {
     const why = `${cap(it.a.nom)} rutscht über ${table.acc}. Die Gleitreibung wirkt gegen die Bewegung, also von der Rolle weg.`
@@ -1145,7 +1149,7 @@ function rolle(rng: Rng, mirrored: boolean): Scene {
       inertia(it.a, CA, 180, M * a, 'entgegen der Beschleunigung'),
       counter(it.a, table, nAt, 270, M * G, 'senkrecht nach unten'),
     ]
-    cands.push(rough ? friction('gleit', it.a, table, fAt, 180, mu * M * G, 'waagrecht, von der Rolle weg', why) : noFriction('gleit', it.a, table, fAt, 180, 0.2 * M * G, 'waagrecht, von der Rolle weg', true))
+    cands.push(rough ? friction('gleit', it.a, table, fAt, 180, mu * M * G, 'waagrecht, von der Rolle weg', why) : noFriction(it.id === 'wagen' ? 'roll' : 'gleit', it.a, table, fAt, 180, 0.2 * M * G, 'waagrecht, von der Rolle weg', true))
     return {
       key: 'rolle',
       variant: `klotz:${rough ? 'rau' : 'glatt'}`,
@@ -1158,7 +1162,7 @@ function rolle(rng: Rng, mirrored: boolean): Scene {
       accel: { x: a, y: 0 },
       moving: true,
       res: {
-        options: [{ text: 'Sie zeigt waagrecht zur Rolle hin.' }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: R.down, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt waagrecht von der Rolle weg.', rule: 'phys-fk-traegheitskraft' }],
+        options: [{ text: 'Sie zeigt waagrecht zur Rolle hin.', angle: 0 }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }, { text: 'Sie zeigt waagrecht von der Rolle weg.', angle: 180, rule: 'phys-fk-traegheitskraft' }],
         explanation: accelExplanation(it.a, 'wird zur Rolle hin schneller', 'waagrecht zur Rolle hin'),
       },
       compare,
@@ -1183,7 +1187,7 @@ function rolle(rng: Rng, mirrored: boolean): Scene {
     accel: { x: 0, y: -a },
     moving: true,
     res: {
-      options: [{ text: R.down }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: R.up, rule: 'phys-fk-res-einzelkraft' }],
+      options: [{ text: R.down, angle: 270 }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: R.up, angle: 90, rule: 'phys-fk-res-einzelkraft' }],
       explanation: accelExplanation(it.b, 'sinkt und wird schneller', 'senkrecht nach unten'),
     },
     compare,
@@ -1228,7 +1232,7 @@ function aufzug(rng: Rng, mirrored: boolean): Scene {
   const fwd = st.up ? R.up : R.down
   const right = st.aUp ? R.up : R.down
   const wrongDir = st.aUp ? R.down : R.up
-  const options: Option[] = [{ text: right }, { text: R.zero, rule: 'phys-fk-res-null' }, { text: wrongDir, rule: wrongDir === fwd ? 'phys-fk-res-bewegung' : 'phys-fk-res-einzelkraft' }]
+  const options: Option[] = [{ text: right, angle: st.aUp ? 90 : 270 }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, { text: wrongDir, angle: st.aUp ? 270 : 90, rule: wrongDir === fwd ? 'phys-fk-res-bewegung' : 'phys-fk-res-einzelkraft' }]
   return {
     key: 'aufzug',
     variant: st.id,
@@ -1251,14 +1255,16 @@ function aufzug(rng: Rng, mirrored: boolean): Scene {
       options: [
         { text: st.aUp ? T`$F_\mathrm{N} > F_\mathrm{G}$` : T`$F_\mathrm{N} < F_\mathrm{G}$` },
         { text: T`$F_\mathrm{N} = F_\mathrm{G}$`, rule: 'phys-fk-vergleich-gleich' },
-        { text: st.aUp ? T`$F_\mathrm{N} < F_\mathrm{G}$` : T`$F_\mathrm{N} > F_\mathrm{G}$`, rule: 'phys-fk-vergleich-richtung' },
+        // nach der Fahrtrichtung geurteilt passt nur beim Bremsen (Fahrt und Beschleunigung entgegengesetzt)
+        { text: st.aUp ? T`$F_\mathrm{N} < F_\mathrm{G}$` : T`$F_\mathrm{N} > F_\mathrm{G}$`, rule: st.up === st.aUp ? 'phys-fk-vergleich-gegen' : 'phys-fk-vergleich-richtung' },
       ],
       explanation: {
         detailed: st.aUp
-          ? T`Die Beschleunigung zeigt nach oben. Nach dem 2. Axiom gilt $F_\mathrm{N} - F_\mathrm{G} = m\,a > 0$, also $F_\mathrm{N} = m\,(g + a) > F_\mathrm{G}$: ${cap(it.body.nom)} drückt scheinbar schwerer auf den Boden. Es zählt die Richtung der Beschleunigung, nicht die Fahrtrichtung.`
-          : T`Die Beschleunigung zeigt nach unten. Nach dem 2. Axiom gilt $F_\mathrm{G} - F_\mathrm{N} = m\,a > 0$, also $F_\mathrm{N} = m\,(g - a) < F_\mathrm{G}$: ${cap(it.body.nom)} drückt scheinbar leichter auf den Boden. Es zählt die Richtung der Beschleunigung, nicht die Fahrtrichtung.`,
+          ? T`Die Beschleunigung zeigt nach oben. Nach dem 2. Axiom gilt $F_\mathrm{N} - F_\mathrm{G} = m\,a > 0$, also $F_\mathrm{N} = m\,(g + a) > F_\mathrm{G}$: ${cap(it.body.nom)} drückt stärker auf den Boden und wirkt scheinbar schwerer. Es zählt die Richtung der Beschleunigung, nicht die Fahrtrichtung.`
+          : T`Die Beschleunigung zeigt nach unten. Nach dem 2. Axiom gilt $F_\mathrm{G} - F_\mathrm{N} = m\,a > 0$, also $F_\mathrm{N} = m\,(g - a) < F_\mathrm{G}$: ${cap(it.body.nom)} drückt weniger stark auf den Boden und wirkt scheinbar leichter. Es zählt die Richtung der Beschleunigung, nicht die Fahrtrichtung.`,
         short: st.aUp ? T`$a$ nach oben: $F_\mathrm{N} > F_\mathrm{G}$.` : T`$a$ nach unten: $F_\mathrm{N} < F_\mathrm{G}$.`,
       },
+      values: [N, mg] as const,
     },
     mirrored,
   }
@@ -1300,7 +1306,7 @@ function hinauf(rng: Rng, mirrored: boolean): Scene {
     normalUp(it.body, it.surface, nAt, N),
   ]
   const up = 'Sie zeigt die Ebene hinauf, in Bewegungsrichtung.'
-  const down = { text: 'Sie zeigt die Ebene hinab, gegen die Bewegung.', rule: 'phys-fk-res-reibung' }
+  const down: Option = { text: 'Sie zeigt die Ebene hinab, gegen die Bewegung.', angle: norm360(alpha + 180), rule: 'phys-fk-res-reibung' }
   return {
     key: 'hinauf',
     variant: faster ? 'schneller' : 'gleichfoermig',
@@ -1313,8 +1319,8 @@ function hinauf(rng: Rng, mirrored: boolean): Scene {
     accel: add({ x: 0, y: 0 }, dir(alpha), aVal),
     moving: true,
     res: faster
-      ? { options: [{ text: 'Sie zeigt die Ebene hinauf.' }, { text: R.zero, rule: 'phys-fk-res-null' }, down, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, 'wird schneller', 'die Ebene hinauf') }
-      : { options: [{ text: R.zero }, { text: up, rule: 'phys-fk-res-bewegung' }, down, { text: R.down, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, true) },
+      ? { options: [{ text: 'Sie zeigt die Ebene hinauf.', angle: alpha }, { text: R.zero, angle: null, rule: 'phys-fk-res-null' }, down, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: accelExplanation(it.body, 'wird schneller', 'die Ebene hinauf') }
+      : { options: [{ text: R.zero, angle: null }, { text: up, angle: alpha, rule: 'phys-fk-res-bewegung' }, down, { text: R.down, angle: 270, rule: 'phys-fk-res-einzelkraft' }], explanation: restExplanation(it.body, true) },
     mirrored,
   }
 }
@@ -1352,7 +1358,13 @@ export function buildScene(key: string, rng: Rng): Scene {
   const mirrored = rng.chance(0.5)
   const s = SCENES[key](rng, mirrored)
   const side = (t: string) => sided(t, mirrored)
-  const fixOptions = (os: readonly Option[]) => os.map((o) => ({ ...o, text: side(o.text) }))
+  const fixOptions = (os: readonly Option[]) =>
+    os.map((o) => ({
+      ...o,
+      text: side(o.text),
+      ...(o.why ? { why: { detailed: side(o.why.detailed), short: side(o.why.short) } } : {}),
+      ...(typeof o.angle === 'number' ? { angle: mirrored ? norm360(180 - o.angle) : norm360(o.angle) } : {}),
+    }))
   const flip = (p: Pt): Pt => (mirrored ? { x: -p.x, y: p.y } : p)
   return {
     ...s,
@@ -1431,6 +1443,7 @@ function chooseCands(s: Scene, rng: Rng, focus?: string): Cand[] {
   return kept
 }
 
+const wirken = (cands: readonly Cand[]) => (cands.length === 1 ? 'wirkt' : 'wirken')
 const listOf = (cands: readonly Cand[]) => {
   const parts = cands.map((c) => T`die ${c.word} $${c.tex}$`)
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}`
@@ -1449,7 +1462,7 @@ function forceChoices(shown: readonly Cand[], rng: Rng): Choice[] {
 function optionChoices(options: readonly Option[], rng: Rng): Choice[] {
   return rng.shuffle(
     options.map((o, i) =>
-      o.rule ? { id: `falsch-${i}`, content: o.text, correct: false, errorRuleId: o.rule, whyWrong: physErrorRule(o.rule).why } : { id: 'richtig', content: o.text, correct: true },
+      o.rule ? { id: `falsch-${i}`, content: o.text, correct: false, errorRuleId: o.rule, whyWrong: o.why ?? physErrorRule(o.rule).why } : { id: 'richtig', content: o.text, correct: true },
     ),
   )
 }
@@ -1480,8 +1493,8 @@ function freikoerperTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, k
     forces: figure,
     hint: FK_HINT(body),
     explanation: {
-      detailed: `Auf ${body.acc} wirken ${listOf(right)}. Ohne Berührung wirkt nur die Gewichtskraft; jede andere Kraft kommt von etwas, das ${body.acc} berührt. Kräfte, die ${body.nom} selbst auf andere Körper ausübt, gehören in deren Bild.`,
-      short: `Auf ${body.acc} wirken ${listOf(right)}.`,
+      detailed: `Auf ${body.acc} ${wirken(right)} ${listOf(right)}. Ohne Berührung wirkt nur die Gewichtskraft; jede andere Kraft kommt von etwas, das ${body.acc} berührt. Kräfte, die ${body.nom} selbst auf andere Körper ausübt, gehören in deren Bild.`,
+      short: `Auf ${body.acc} ${wirken(right)} ${listOf(right)}.`,
     },
     established: right.map((c) => c.tex).join(T`,\ `),
     cards: [KRAEFTE_CARDS.fk, ...(arten ? [KRAEFTE_CARDS.arten] : [])],
@@ -1519,7 +1532,7 @@ function freikoerperTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, k
       note: scene.text,
       steps,
       cards: [KRAEFTE_CARDS.fk, ...(arten ? [KRAEFTE_CARDS.arten] : []), ...(lv >= 2 ? [KRAEFTE_CARDS.newton] : [])],
-      resultText: `Auf ${body.acc} wirken ${listOf(right)}.${lv >= 2 ? ` Resultierende Kraft: ${resRight.replace(/^Sie /, 'sie ')}` : ''}`,
+      resultText: `Auf ${body.acc} ${wirken(right)} ${listOf(right)}.${lv >= 2 ? ` Resultierende Kraft: ${resRight.replace(/^Sie /, 'sie ')}` : ''}`,
       resultForces: solved,
     },
     form: `fk:${lv}:${scene.key}:${scene.variant}:${shown
@@ -1553,6 +1566,7 @@ export const FREIKOERPER_RULES: readonly string[] = [
   'phys-fk-res-reibung',
   'phys-fk-vergleich-gleich',
   'phys-fk-vergleich-richtung',
+  'phys-fk-vergleich-gegen',
 ]
 
 const FREIKOERPER: PhysGenerator = {
@@ -1585,7 +1599,16 @@ function pairSetup(lv: 1 | 2 | 3, rng: Rng, key?: string): PairSetup {
   const others = right.filter((c) => c !== force)
   const wrong: Option[] = []
   const balance = others.find((c) => angleGap(c.angle, force.angle) >= 120)
-  if (balance) wrong.push({ text: T`die ${balance.word} $${balance.tex}$ ${von(balance.by!)} auf ${body.acc}`, rule: 'phys-fk-paar-gleichgewicht' })
+  const resting = scene.accel.x === 0 && scene.accel.y === 0
+  if (balance)
+    wrong.push({
+      text: T`die ${balance.word} $${balance.tex}$ ${von(balance.by!)} auf ${body.acc}`,
+      rule: 'phys-fk-paar-gleichgewicht',
+      why: {
+        detailed: T`$${balance.tex}$ wirkt wie $${force.tex}$ auf ${body.acc}, also auf denselben Körper. Kraft und Gegenkraft nach dem 3. Axiom wirken immer auf verschiedene Körper: Sie gehören zu einer Wechselwirkung, bei der die beiden Körper die Rollen tauschen.${resting ? ' Dass sich die beiden Kräfte hier aufheben, ist Gleichgewicht (1. Axiom), nicht actio und reactio.' : ''}`,
+        short: 'Beide wirken auf denselben Körper; die Gegenkraft wirkt auf einen anderen.',
+      },
+    })
   const otherPair = rng.shuffle(others.filter((c) => c !== balance))[0] ?? balance
   if (otherPair) wrong.push({ text: otherPair.partner!, rule: 'phys-fk-paar-andere' })
   wrong.push({
@@ -1613,7 +1636,11 @@ function gegenkraftTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, ke
       forces: shownFigure,
       hint: T`Kraft und Gegenkraft gehören zur selben Wechselwirkung zweier Körper: Übt A eine Kraft auf B aus, übt B eine auf A aus. Tausche also die beiden Körper.`,
       explanation: {
-        detailed: T`$${force.tex}$ übt ${force.by!.nom} auf ${body.acc} aus. Nach dem 3. Axiom (actio gleich reactio) übt dann ${body.nom} eine gleich große, entgegengesetzte Kraft auf ${force.by!.acc} aus: ${force.partner}. Sie wirkt auf ${force.by!.acc}, nicht auf ${body.acc}; darum heben sich die beiden nie gegenseitig auf.`,
+        // ab Vertiefung fragt der nächste Schritt nach Betrag und Richtung: hier noch nicht verraten
+        detailed:
+          lv === 1
+            ? T`$${force.tex}$ übt ${force.by!.nom} auf ${body.acc} aus. Nach dem 3. Axiom (actio gleich reactio) übt dann ${body.nom} eine gleich große, entgegengesetzte Kraft auf ${force.by!.acc} aus: ${force.partner}. Sie wirkt auf ${force.by!.acc}, nicht auf ${body.acc}; darum heben sich die beiden nie gegenseitig auf.`
+            : T`$${force.tex}$ übt ${force.by!.nom} auf ${body.acc} aus. Die Gegenkraft gehört zur selben Wechselwirkung, nur mit vertauschten Körpern: ${force.partner}. Sie wirkt auf ${force.by!.acc}, nicht auf ${body.acc}.`,
         short: `Gegenkraft: ${force.partner}.`,
       },
       cards: [KRAEFTE_CARDS.paar],

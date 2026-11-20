@@ -19,5 +19,6 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-inertialsystem-ruht', name: 'Inertialsystem muss ruhen', wrongText: 'Ein Inertialsystem ist ein Bezugssystem, das ruht.' },
   { id: 'phys-mis-inertial-beschleunigt', name: 'Beschleunigtes System für ein Inertialsystem gehalten', wrongText: 'Auch ein bremsender Zug oder ein Karussell ist ein Inertialsystem.' },
   { id: 'phys-mis-hangabtrieb-eigene-kraft', name: 'Hangabtrieb als eigene Kraft', wrongText: 'Auf einen Körper auf der schiefen Ebene wirkt neben der Gewichtskraft noch die Hangabtriebskraft.' },
+  { id: 'phys-mis-res-einzelkraft', name: 'Nur bremsende oder antreibende Kräfte als resultierende gesehen', wrongText: 'Bremsen Luft und Straße ein Auto, zeigt die resultierende Kraft gegen die Fahrt, auch wenn es gleich schnell bleibt.' },
   { id: 'phys-mis-fahrtrichtung', name: 'Nach der Fahrtrichtung statt nach der Beschleunigung geurteilt', wrongText: 'Fährt ein Aufzug nach unten, drückt man immer leichter auf den Boden.' },
 ]

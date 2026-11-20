@@ -2653,8 +2653,18 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Größer und kleiner nach der Fahrtrichtung statt nach der Beschleunigung',
     wrongFormula: T`F_\mathrm{N} < F_\mathrm{G} \text{ beim Bremsen abwärts}`,
     why: {
-      detailed: T`Es zählt die Richtung der Beschleunigung, nicht die der Fahrt. Wer nach unten fährt und bremst, wird nach oben beschleunigt: Dann ist die Kraft nach oben größer. Stelle das 2. Axiom längs der Beschleunigung auf.`,
+      detailed: T`Welche Kraft größer ist, entscheidet die Richtung der Beschleunigung, nicht die der Fahrt; beim Bremsen zeigen die beiden in entgegengesetzte Richtungen. Stelle das 2. Axiom längs der Beschleunigung auf.`,
       short: 'Entscheidend ist die Richtung von a.',
+    },
+  },
+  {
+    id: 'phys-fk-vergleich-gegen',
+    course: KRAEFTE,
+    name: 'Die Kraft gegen die Beschleunigung für die größere gehalten',
+    wrongFormula: T`F_\mathrm{S} > F_{\mathrm{G},2} \text{ beim sinkenden Körper}`,
+    why: {
+      detailed: T`Nach $\sum \vec F = m\,\vec a$ muss die Kraft in Richtung der Beschleunigung größer sein als die Kraft dagegen, sonst gäbe es diese Beschleunigung nicht. Prüfe zuerst, wohin der Körper beschleunigt wird.`,
+      short: 'Die Kraft in Richtung von a ist die größere.',
     },
   },
   // ---------------------------------------------------------------- Kräfte: 3. Axiom (Schritt 3a-1)
@@ -2664,8 +2674,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Kräfte im Gleichgewicht für Kraft und Gegenkraft gehalten',
     wrongFormula: T`F_\mathrm{G} \text{ als Gegenkraft von } F_\mathrm{N}`,
     why: {
-      detailed: 'Gewichtskraft und Normalkraft wirken beide auf denselben Körper und heben sich in Ruhe auf: Das ist Gleichgewicht (1. Axiom), nicht actio und reactio. Kraft und Gegenkraft nach dem 3. Axiom gehören zur selben Wechselwirkung zweier Körper und wirken auf verschiedene Körper.',
-      short: 'Gleichgewicht ist nicht actio und reactio.',
+      detailed: 'Zwei Kräfte auf denselben Körper sind nie Kraft und Gegenkraft, auch wenn sie entgegengesetzt zeigen; heben sie sich auf, ist das Gleichgewicht (1. Axiom). Kraft und Gegenkraft nach dem 3. Axiom gehören zur selben Wechselwirkung zweier Körper und wirken auf verschiedene Körper.',
+      short: 'Kräfte auf denselben Körper sind kein Paar nach dem 3. Axiom.',
     },
   },
   {
@@ -2674,7 +2684,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Gegenkraft aus einer anderen Wechselwirkung gewählt',
     wrongFormula: T`F'_\mathrm{N} \text{ als Gegenkraft von } F_\mathrm{G}`,
     why: {
-      detailed: 'Zu jeder Kraft gehört genau eine Gegenkraft: die der selben Wechselwirkung, mit vertauschten Körpern. Zieht die Erde den Körper an, zieht der Körper die Erde an; drückt der Tisch auf das Buch, drückt das Buch auf den Tisch. Eine Kraft aus einer anderen Paarung ist nicht die Gegenkraft.',
+      detailed: 'Zu jeder Kraft gehört genau eine Gegenkraft: die derselben Wechselwirkung, mit vertauschten Körpern. Zieht die Erde den Körper an, zieht der Körper die Erde an; drückt der Tisch auf das Buch, drückt das Buch auf den Tisch. Eine Kraft aus einer anderen Paarung ist nicht die Gegenkraft.',
       short: 'Gegenkraft: dieselbe Wechselwirkung, Körper vertauscht.',
     },
   },
@@ -2684,7 +2694,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Keine Gegenkraft angenommen',
     wrongFormula: T`\text{Gegenkraft nur bei Bewegung}`,
     why: {
-      detailed: 'Nach dem 3. Axiom gibt es zu jeder Kraft eine Gegenkraft, immer: in Ruhe und in Bewegung, mit und ohne Berührung. Auch ein kleiner Körper zieht die Erde an, genauso stark, wie die Erde ihn anzieht; die Erde ist nur so schwer, dass man ihre Beschleunigung nicht merkt.',
+      detailed: 'Nach dem 3. Axiom gibt es zu jeder Kraft eine Gegenkraft, immer: in Ruhe und in Bewegung, mit und ohne Berührung. Auch ein kleiner Körper zieht die Erde an; die Erde ist nur so schwer, dass man ihre Bewegung nicht merkt.',
       short: 'Zu jeder Kraft gibt es eine Gegenkraft.',
     },
   },

@@ -133,7 +133,7 @@ const FK_ZIEHEN = single({
   ],
   hint: 'Die Geschwindigkeit bleibt gleich. Was sagt das 1. Axiom dann über die Summe der Kräfte?',
   explanation: {
-    detailed: 'Die Kiste wird nicht schneller und nicht langsamer, ihre Beschleunigung ist $0$. Nach dem 1. Axiom heben sich dann alle Kräfte auf: waagrecht Seilkraft und Gleitreibung, senkrecht Gewichtskraft und Normalkraft. Beide Kräfte wirken auf die Kiste; sie sind Gleichgewicht, kein Paar nach dem 3. Axiom.',
+    detailed: 'Die Kiste wird nicht schneller und nicht langsamer, ihre Beschleunigung ist $0$. Nach dem 1. Axiom heben sich dann alle Kräfte auf: waagrecht Seilkraft und Gleitreibung, senkrecht Gewichtskraft und Normalkraft. Beide Kräfte wirken auf die Kiste; sie halten sich das Gleichgewicht und sind kein Paar nach dem 3. Axiom.',
     short: 'Gleichförmig: Seilkraft und Reibung heben sich auf.',
   },
   cards: [CARD.newton],
@@ -150,7 +150,12 @@ const FK_LKW = single({
   correct: { id: 'r', text: 'In Fahrtrichtung: Sie nimmt die Kiste mit.' },
   wrong: [
     { id: 'f1', text: 'Gegen die Fahrtrichtung, wie jede Reibung.', misconception: 'phys-mis-reibung-gegen-fahrt' },
-    { id: 'f2', text: 'Nirgendwohin, die Kiste rutscht ja nicht.', misconception: 'phys-mis-ruhe-keine-kraft' },
+    {
+      id: 'f2',
+      text: 'Nirgendwohin, die Kiste rutscht ja nicht.',
+      misconception: 'phys-mis-ruhe-keine-kraft',
+      why: { detailed: 'Die Kiste ruht nur relativ zur Ladefläche; mit dem Lkw wird sie schneller. Dafür braucht es eine waagrechte Kraft. Welcher Körper berührt die Kiste und kann sie waagrecht ziehen?', short: 'Die Kiste wird mit dem Lkw schneller: Dafür braucht es eine Kraft.' },
+    },
     { id: 'f3', text: 'Nach hinten, weil die Trägheitskraft die Kiste nach hinten drückt.', misconception: 'phys-mis-traegheitskraft-echt' },
     { id: 'f4', text: 'Nach hinten: Die Kiste will zurückbleiben, also zieht die Reibung sie zurück.', misconception: 'phys-mis-reibung-gegen-fahrt' },
   ],
@@ -172,9 +177,19 @@ const FK_WAAGE = single({
   prompt: 'Du stehst im Aufzug auf einer Personenwaage. Der Aufzug fährt nach unten und bremst vor dem Erdgeschoss. Was zeigt die Waage?',
   correct: { id: 'r', text: 'Mehr als in Ruhe, weil die Beschleunigung nach oben zeigt.' },
   wrong: [
-    { id: 'f1', text: 'Weniger als in Ruhe, weil der Aufzug nach unten fährt.', misconception: 'phys-mis-fahrtrichtung' },
+    {
+      id: 'f1',
+      text: 'Weniger als in Ruhe, weil der Aufzug nach unten fährt.',
+      misconception: 'phys-mis-fahrtrichtung',
+      why: { detailed: 'Die Waage zeigt die Normalkraft, und die hängt an der Beschleunigung, nicht an der Fahrtrichtung: $F_\\mathrm{N} = m\\,(g + a)$ mit $a$ positiv nach oben. Wohin zeigt die Beschleunigung eines Aufzugs, der auf dem Weg nach unten langsamer wird?', short: 'Es zählt die Beschleunigung, nicht die Fahrtrichtung.' },
+    },
     { id: 'f2', text: 'Genauso viel wie in Ruhe: Die Normalkraft ist immer so groß wie die Gewichtskraft.', misconception: 'phys-mis-normal-gleich-gewicht' },
-    { id: 'f3', text: 'Mehr als in Ruhe, weil die Fahrt nach unten das Gewicht vergrößert.', misconception: 'phys-mis-fahrtrichtung' },
+    {
+      id: 'f3',
+      text: 'Mehr als in Ruhe, weil die Fahrt nach unten das Gewicht vergrößert.',
+      misconception: 'phys-mis-fahrtrichtung',
+      why: { detailed: 'Die Fahrtrichtung entscheidet nicht: Bei gleichförmiger Fahrt nach unten zeigt die Waage genau dasselbe wie in Ruhe. Was die Anzeige ändert, ist allein die Beschleunigung.', short: 'Die Fahrtrichtung entscheidet nicht.' },
+    },
     { id: 'f4', text: 'Weniger als in Ruhe, weil eine Trägheitskraft dich nach oben zieht.', misconception: 'phys-mis-traegheitskraft-echt' },
   ],
   hint: 'Die Waage zeigt die Normalkraft. Wohin zeigt die Beschleunigung, wenn ein Aufzug auf dem Weg nach unten bremst?',
@@ -274,10 +289,30 @@ const AX_PFERD = single({
   prompt: 'Ein Pferd zieht einen Wagen an. Nach dem 3. Axiom zieht der Wagen genauso stark am Pferd. Warum fahren beide trotzdem los?',
   correct: { id: 'r', text: 'Die Kräfte wirken auf verschiedene Körper; das Pferd stößt sich am Boden ab.' },
   wrong: [
-    { id: 'f1', text: 'Das Pferd zieht etwas stärker am Wagen als der Wagen am Pferd.', misconception: 'phys-mis-gegenkraft-groesser' },
-    { id: 'f2', text: 'Kraft und Gegenkraft heben sich auf; los geht es erst, wenn eine von beiden nachgibt.', misconception: 'phys-mis-paar-hebt-auf' },
-    { id: 'f3', text: 'Das 3. Axiom gilt nur, solange Pferd und Wagen noch stehen.', misconception: 'phys-mis-paar-nur-ruhe' },
-    { id: 'f4', text: 'Der Wagen ist träge, darum ist seine Gegenkraft beim Anfahren noch etwas kleiner.', misconception: 'phys-mis-paar-nur-ruhe' },
+    {
+      id: 'f1',
+      text: 'Das Pferd zieht etwas stärker am Wagen als der Wagen am Pferd.',
+      misconception: 'phys-mis-gegenkraft-groesser',
+      why: { detailed: 'Nach dem 3. Axiom ziehen Pferd und Wagen auch beim Anfahren gleich stark aneinander. Der Grund fürs Losfahren liegt woanders: Welche Kräfte wirken auf das Pferd allein?', short: 'Wo greifen die Kräfte an, und welche wirken auf das Pferd allein?' },
+    },
+    {
+      id: 'f2',
+      text: 'Kraft und Gegenkraft heben sich auf; los geht es erst, wenn eine von beiden nachgibt.',
+      misconception: 'phys-mis-paar-hebt-auf',
+      why: { detailed: 'Zwei Kräfte heben sich nur auf, wenn sie am selben Körper angreifen. Wo greift die Kraft des Pferds an, wo die des Wagens?', short: 'Wo greifen die Kräfte an, und welche wirken auf das Pferd allein?' },
+    },
+    {
+      id: 'f3',
+      text: 'Das 3. Axiom gilt nur, solange Pferd und Wagen noch stehen.',
+      misconception: 'phys-mis-paar-nur-ruhe',
+      why: { detailed: 'Das 3. Axiom gilt immer, auch beim Anfahren. Der Grund fürs Losfahren liegt woanders: Welche Kräfte wirken auf das Pferd allein?', short: 'Wo greifen die Kräfte an, und welche wirken auf das Pferd allein?' },
+    },
+    {
+      id: 'f4',
+      text: 'Der Wagen ist träge, darum ist seine Gegenkraft beim Anfahren noch etwas kleiner.',
+      misconception: 'phys-mis-paar-nur-ruhe',
+      why: { detailed: 'Trägheit macht keine Gegenkraft kleiner; das 3. Axiom gilt in jedem Augenblick. Der Grund fürs Losfahren liegt woanders: Welche Kräfte wirken auf das Pferd allein?', short: 'Wo greifen die Kräfte an, und welche wirken auf das Pferd allein?' },
+    },
   ],
   hint: 'Auf welchen Körper wirkt die Kraft des Pferds, auf welchen die des Wagens? Welche Kräfte wirken noch auf das Pferd?',
   explanation: {
@@ -300,7 +335,7 @@ const AX_AUTO = single({
     { id: 'f1', text: 'Sie zeigt in Fahrtrichtung, sonst würde das Auto immer langsamer werden.', misconception: 'phys-mis-bewegung-braucht-kraft' },
     { id: 'f2', text: 'So groß wie die Antriebskraft, die das Auto in Bewegung hält.', misconception: 'phys-mis-bewegung-braucht-kraft' },
     { id: 'f3', text: 'Sie ist umso größer, je schneller das Auto fährt.', misconception: 'phys-mis-kraft-proportional-v' },
-    { id: 'f4', text: 'Sie zeigt gegen die Fahrtrichtung, weil Luft und Straße das Auto ständig bremsen.', misconception: 'phys-mis-reibung-gegen-fahrt' },
+    { id: 'f4', text: 'Sie zeigt gegen die Fahrtrichtung, weil Luft und Straße das Auto ständig bremsen.', misconception: 'phys-mis-res-einzelkraft' },
   ],
   hint: 'Ändert sich die Geschwindigkeit? Was sagt das 1. Axiom?',
   explanation: {
@@ -318,7 +353,7 @@ const AX_INERTIAL = multiAt(2)({
   title: 'Inertialsysteme',
   prompt: 'Welche Aussagen über Inertialsysteme stimmen?',
   correct: [
-    'Ein Zug, der mit gleichbleibender Geschwindigkeit geradeaus fährt, ist ein Inertialsystem.',
+    'Ein Zug, der mit gleichbleibender Geschwindigkeit geradeaus fährt, ist wie der Bahnsteig näherungsweise ein Inertialsystem.',
     'Der Bahnsteig ist näherungsweise ein Inertialsystem.',
     'In jedem Inertialsystem gilt das Trägheitsprinzip.',
   ],
@@ -345,10 +380,30 @@ const AX_STOSS = single({
   prompt: 'Ein schwerer Lkw stößt frontal mit einem leichten Auto zusammen. Wie groß sind die Kräfte, die beide während des Stoßes aufeinander ausüben?',
   correct: { id: 'r', text: 'Gleich groß; das Auto wird nur stärker beschleunigt, weil es leichter ist.' },
   wrong: [
-    { id: 'f1', text: 'Der Lkw übt die größere Kraft aus, weil er schwerer ist.', misconception: 'phys-mis-gegenkraft-groesser' },
-    { id: 'f2', text: 'Das Auto übt die größere Kraft aus, weil es beim Stoß viel stärker abgebremst wird.', misconception: 'phys-mis-gegenkraft-groesser' },
-    { id: 'f3', text: 'Der schnellere der beiden übt die größere Kraft aus.', misconception: 'phys-mis-kraft-proportional-v' },
-    { id: 'f4', text: 'Gleich groß nur, wenn beide gleich schnell fahren; sonst übt der schnellere mehr aus.', misconception: 'phys-mis-paar-nur-ruhe' },
+    {
+      id: 'f1',
+      text: 'Der Lkw übt die größere Kraft aus, weil er schwerer ist.',
+      misconception: 'phys-mis-gegenkraft-groesser',
+      why: { detailed: 'Die Masse entscheidet, wie stark ein Körper auf eine Kraft reagiert ($a = F/m$), nicht, wie stark er drückt. Was sagt das 3. Axiom über die beiden Kräfte einer Wechselwirkung?', short: 'Was sagt das 3. Axiom über die beiden Kräfte?' },
+    },
+    {
+      id: 'f2',
+      text: 'Das Auto übt die größere Kraft aus, weil es beim Stoß viel stärker abgebremst wird.',
+      misconception: 'phys-mis-gegenkraft-groesser',
+      why: { detailed: 'Dass das Auto stärker abgebremst wird, liegt an seiner kleinen Masse ($a = F/m$), nicht an einer größeren Kraft. Was sagt das 3. Axiom über die beiden Kräfte einer Wechselwirkung?', short: 'Was sagt das 3. Axiom über die beiden Kräfte?' },
+    },
+    {
+      id: 'f3',
+      text: 'Der schnellere der beiden übt die größere Kraft aus.',
+      misconception: 'phys-mis-kraft-proportional-v',
+      why: { detailed: 'Die Geschwindigkeit legt keine Kraft fest; Kräfte ändern die Geschwindigkeit. Was sagt das 3. Axiom über die beiden Kräfte einer Wechselwirkung?', short: 'Was sagt das 3. Axiom über die beiden Kräfte?' },
+    },
+    {
+      id: 'f4',
+      text: 'Gleich groß nur, wenn beide gleich schnell fahren; sonst übt der schnellere mehr aus.',
+      misconception: 'phys-mis-paar-nur-ruhe',
+      why: { detailed: 'Das 3. Axiom stellt keine Bedingung an die Geschwindigkeiten; es gilt in jedem Augenblick, auch während eines Stoßes.', short: 'Was sagt das 3. Axiom über die beiden Kräfte?' },
+    },
   ],
   hint: 'Das 3. Axiom kennt keine Ausnahme für schwere oder schnelle Körper.',
   explanation: {

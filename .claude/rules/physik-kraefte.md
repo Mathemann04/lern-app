@@ -34,7 +34,9 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
 - Rechenart `freikoerper`: `chooseCands` (alle richtigen, ein bis drei falsche, höchstens sechs, keine mit `clash`: fast parallel unter 20° und
   näher als 7 Bildpunkte; `focus` zuerst), Schritt `freikoerper` mit `multi` und `forces` (Antworten mit `missedRuleId`/`whyMissed` bzw.
   `errorRuleId`/`whyWrong`, `caption`), ab Stufe 2 `resultierende` (erste Option der Szene richtig), Stufe 3 bei Aufzug und Rolle `vergleich`;
-  beide mit `forces` = fertiges Bild. `resultForces` mit `shown` = richtige. Längen `arrowLength` (Verhältnis der Beträge, mindestens 24, aus dem
+  beide mit `forces` = fertiges Bild. Antworten `Option` mit `angle` (behauptete Richtung, `null` = $0$; der Test vergleicht mit `accel`)
+  und optional eigener Begründung `why`; `compare.values` = die beiden Beträge. Vergleich: `phys-fk-vergleich-richtung` nur beim Bremsen,
+  sonst `phys-fk-vergleich-gegen`. `resultForces` mit `shown` = richtige. Längen `arrowLength` (Verhältnis der Beträge, mindestens 24, aus dem
   Körper mindestens 14 heraus). Form `fk:<Stufe>:<Szene>:<Fall>:<falsche Ids>`, Stoff `<Szene>-<Situation>`.
 - Rechenart `gegenkraft` (Baustein `axiome`): `pairSetup` (Kraft mit `partner`; falsch: Kraft im Gleichgewicht, Gegenkraft einer anderen
   Kraft, „es gibt keine“), ab Stufe 2 „Betrag und Richtung“; Bild = Szene mit nur dieser Kraft (`step.forces` ohne `multi` = festes Bild).

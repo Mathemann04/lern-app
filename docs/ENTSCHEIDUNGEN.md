@@ -2916,3 +2916,15 @@ Neue Entscheidungen unten anfügen.
     genug verschiedene Aufgaben gibt.
   - **Noch nicht frei:** Die Tätigkeit hat bis 3a-2 kein Ergebnis zum Eintippen („Frei kommt bald“). Antworten der Fragen sind so lang
     gewählt, dass die richtige mal die längste, mal die kürzeste, meist in der Mitte ist (Test „Ratefallen“).
+  - **Nach der unabhängigen Prüfung** (alle 14 Szenen mit eigener Rechnung: keine falsche oder fehlende Kraft, Richtungen und Antworten
+    richtig): Die falsche Antwort „Kraft im Gleichgewicht“ bei der Gegenkraft bekommt eine eigene Begründung (beide wirken auf denselben
+    Körper; Gleichgewicht nur, wo er wirklich ruht). „Größer und kleiner nach der Fahrtrichtung“ gibt es nur noch beim Bremsen; sonst heißt der
+    Fehler „Die Kraft gegen die Beschleunigung für die größere gehalten“ (`phys-fk-vergleich-gegen`). Begründungen von Denkfehlern verraten
+    keine Antwort mehr; wo der allgemeine Text es täte (Pferd und Wagen, Zusammenstoß, Waage im Aufzug, Kiste auf dem Lkw), haben die
+    Antworten eine eigene Begründung mit einer Frage statt der Lösung, und beim Auto mit gleichbleibender Geschwindigkeit passt der neue
+    Denkfehler „nur bremsende oder antreibende Kräfte als resultierende gesehen“. Bei der Gegenkraft verrät Schritt 1 ab Vertiefung nicht mehr
+    Betrag und Richtung (die fragt Schritt 2). Die falsche Seilkraft bei zwei Seilen gehört jetzt zu einem Seil (vorher war sie als Summe beider
+    eigentlich wahr). „Wirkt“ bei nur einer Kraft; Gleiter auf der Luftkissenbahn durch ein Glas auf der Theke ersetzt (er schwebt, es gäbe keine
+    Berührung); beim Wagen „Rollreibung“. Neue Tests: Richtung der richtigen Antwort zur resultierenden Kraft gegen die Beschleunigung der
+    Szene, Vergleich gegen die Beträge, Lage und Betrag jedes falschen Pfeils nach seinem Fehler, Gegenkraft vertauscht die Körper,
+    Katalogbeispiele.

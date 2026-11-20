@@ -27,15 +27,15 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Kraft und Gegenkraft sind immer gleich groß.',
   },
   'phys-mis-paar-hebt-auf': {
-    detailed: 'Kraft und Gegenkraft wirken auf verschiedene Körper, darum können sie sich nie aufheben. Ob sich ein Körper in Bewegung setzt, entscheiden alle Kräfte auf **diesen** Körper, zum Beispiel beim Pferd auch die Kraft des Bodens auf die Hufe.',
+    detailed: 'Kraft und Gegenkraft wirken auf verschiedene Körper, darum können sie sich nie aufheben. Ob sich ein Körper bewegt, entscheiden alle Kräfte auf **diesen einen** Körper.',
     short: 'Sie wirken auf verschiedene Körper und heben sich nie auf.',
   },
   'phys-mis-paar-nur-ruhe': {
-    detailed: 'Das 3. Axiom gilt immer: in Ruhe, in Bewegung und während eines Stoßes. Auch wenn ein Körper beschleunigt, ist die Kraft, die er auf den anderen ausübt, genauso groß wie die Gegenkraft.',
+    detailed: 'Das 3. Axiom gilt immer: in Ruhe, in Bewegung und beim Beschleunigen. Es hängt weder an der Geschwindigkeit noch an der Masse der Körper.',
     short: 'actio gleich reactio gilt immer.',
   },
   'phys-mis-traegheitskraft-echt': {
-    detailed: 'Von außen betrachtet drückt nichts die Fahrgäste nach hinten: Sie bleiben wegen ihrer Trägheit zurück, bis der Sitz oder der Boden sie mitnimmt. Eine Trägheitskraft rechnet nur, wer im beschleunigten System mitfährt (d’Alembert).',
+    detailed: 'Von außen betrachtet (im ruhenden Bezugssystem) gibt es keine Trägheitskraft; dort wirken nur Kräfte, die andere Körper ausüben. Eine Trägheitskraft rechnet nur, wer im beschleunigten System mitfährt (d’Alembert).',
     short: 'Trägheitskräfte gibt es nur im mitbeschleunigten System.',
   },
   'phys-mis-normal-gleich-gewicht': {
@@ -43,16 +43,16 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Die Normalkraft ist so groß wie nötig, nicht immer gleich der Gewichtskraft.',
   },
   'phys-mis-reibung-gegen-fahrt': {
-    detailed: 'Reibung wirkt gegen das Rutschen relativ zur Unterlage, nicht gegen die Fahrt. Auf einem anfahrenden Lkw würde eine Kiste ohne Reibung zurückbleiben; die Haftreibung verhindert das und nimmt sie mit.',
+    detailed: 'Reibung wirkt gegen das Rutschen der beiden Berührflächen gegeneinander, nicht gegen die Fahrtrichtung. Frage dich, wohin der Körper relativ zu seiner Unterlage ohne Reibung rutschen würde.',
     short: 'Reibung wirkt gegen das Rutschen auf der Unterlage.',
   },
   'phys-mis-kraft-proportional-v': {
-    detailed: T`Nach dem 2. Axiom bestimmt die resultierende Kraft die Beschleunigung, $\sum \vec F = m\,\vec a$, nicht die Geschwindigkeit. Ein schneller Körper mit gleichbleibender Geschwindigkeit hat die resultierende Kraft $0$.`,
+    detailed: T`Nach dem 2. Axiom bestimmt die resultierende Kraft die Beschleunigung, $\sum \vec F = m\,\vec a$, nicht die Geschwindigkeit. Eine Kraft ändert die Geschwindigkeit; wie schnell ein Körper schon ist, spielt dafür keine Rolle.`,
     short: 'Kraft ändert die Geschwindigkeit, sie hängt nicht an ihr.',
   },
   'phys-mis-inertialsystem-ruht': {
-    detailed: 'Ein Inertialsystem ist ein unbeschleunigtes Bezugssystem: Es ruht oder bewegt sich geradlinig mit gleichbleibender Geschwindigkeit. Alle Inertialsysteme sind gleichberechtigt, in jedem gilt das Trägheitsprinzip.',
-    short: 'Inertialsystem: unbeschleunigt, nicht unbedingt in Ruhe.',
+    detailed: 'Inertialsysteme sind die Bezugssysteme ohne Beschleunigung. Auch ein System, das sich bewegt, kann eines sein: Entscheidend ist, ob es beschleunigt.',
+    short: 'Inertialsystem: unbeschleunigt.',
   },
   'phys-mis-inertial-beschleunigt': {
     detailed: 'Ein Bezugssystem, das bremst, anfährt oder sich dreht, ist beschleunigt. Darin gilt das Trägheitsprinzip nicht ohne Trägheitskräfte: Ein Ball rollt im bremsenden Zug los, ohne dass ein Körper ihn anstößt.',
@@ -63,7 +63,11 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Der Hangabtrieb ist ein Teil der Gewichtskraft.',
   },
   'phys-mis-fahrtrichtung': {
-    detailed: T`Wie stark man auf den Boden drückt, hängt an der Beschleunigung, nicht an der Fahrtrichtung: $F_\mathrm{N} = m\,(g + a)$ mit $a$ positiv nach oben. Bremst ein Aufzug auf der Fahrt nach unten, zeigt seine Beschleunigung nach oben.`,
+    detailed: 'Wie stark ein Boden oder eine Waage drückt, hängt an der Beschleunigung, nicht an der Richtung der Fahrt. Fahrt und Beschleunigung können in entgegengesetzte Richtungen zeigen; stelle das 2. Axiom längs der Beschleunigung auf.',
     short: 'Es zählt die Richtung der Beschleunigung.',
+  },
+  'phys-mis-res-einzelkraft': {
+    detailed: 'Die resultierende Kraft ist die Summe aller Kräfte auf den Körper. Wer nur die bremsenden oder nur die antreibenden Kräfte ansieht, übersieht die anderen; ob sie gegen die Fahrt zeigt, verrät erst die Änderung der Geschwindigkeit.',
+    short: 'Resultierende: Summe aller Kräfte.',
   },
 }

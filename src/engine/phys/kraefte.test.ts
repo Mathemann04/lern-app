@@ -101,6 +101,166 @@ describe('Kräfte: Szenen', () => {
   })
 })
 
+// ---------------------------------------------------------------- Antworten, falsche Pfeile, Gegenkraft
+
+const dirOf = (x: number, y: number) => ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360
+const gap = (a: number, b: number) => {
+  const d = Math.abs((((a - b) % 360) + 360) % 360)
+  return Math.min(d, 360 - d)
+}
+
+describe('Kräfte: Antworten und falsche Pfeile gegen die Physik der Szene', () => {
+  it.each(SCENE_KEYS)('%s: resultierende Kraft zeigt wie a, falsche Antworten anders; Vergleich passt zu den Beträgen', (key) => {
+    for (let i = 0; i < 80; i++) {
+      const s = buildScene(key, createRng(`fk-res:${key}:${i}`))
+      const a = Math.hypot(s.accel.x, s.accel.y)
+      const [right, ...wrong] = s.res.options
+      if (a === 0) expect(right.angle, `${key} ${s.variant}`).toBeNull()
+      else expect(gap(right.angle!, dirOf(s.accel.x, s.accel.y)), `${key} ${s.variant}: ${right.text}`).toBeLessThan(1e-6)
+      for (const o of wrong) {
+        if (o.angle === undefined) continue
+        if (right.angle === null) expect(o.angle, `${key} ${o.text}`).not.toBeNull()
+        else if (o.angle !== null) expect(gap(o.angle, right.angle!), `${key} ${o.text}`).toBeGreaterThan(1)
+      }
+      // Wörter der Antworten passen zur Richtung
+      for (const o of s.res.options) {
+        if (o.text.includes('senkrecht nach unten')) expect(o.angle).toBe(270)
+        if (o.text.includes('senkrecht nach oben')) expect(o.angle).toBe(90)
+        if (o.text.includes('waagrecht nach links') || o.text.includes('nach links,')) expect(o.angle).toBe(180)
+        if (o.text.includes('waagrecht nach rechts')) expect(o.angle).toBe(0)
+        if (o.text.startsWith('Sie ist $0$')) expect(o.angle).toBeNull()
+      }
+      if (s.compare) {
+        const [left, rightValue] = s.compare.values
+        const rel = /[<=>]/.exec(s.compare.options[0].text)![0]
+        expect(rel, `${key} ${s.variant}`).toBe(left < rightValue - 1e-9 ? '<' : left > rightValue + 1e-9 ? '>' : '=')
+      }
+    }
+  })
+
+  it.each(SCENE_KEYS)('%s: falsche Pfeile liegen, wie ihr Fehler sagt', (key) => {
+    for (let i = 0; i < 60; i++) {
+      const s = buildScene(key, createRng(`fk-falsch:${key}:${i}`))
+      const byId = new Map(s.cands.map((c) => [c.id, c]))
+      const g = byId.get('g')!
+      const n = s.cands.find((c) => c.correct && c.word === 'Normalkraft')
+      for (const c of s.cands.filter((x) => !x.correct)) {
+        const ctx = `${key} ${s.variant} ${c.id}`
+        switch (c.rule) {
+          case 'phys-fk-reibung-richtung': {
+            const base = byId.get(c.id.replace(/x$/, ''))!
+            expect(base.correct, ctx).toBe(true)
+            expect(gap(c.angle, base.angle + 180), ctx).toBeLessThan(1e-9)
+            expect(c.from, ctx).toEqual(base.from)
+            break
+          }
+          case 'phys-fk-gegenkraft': {
+            // gleich groß, entgegengesetzt, an derselben Stelle wie die Normalkraft
+            const own = s.cands.find((x) => x.correct && x.word === 'Normalkraft' && x.from.x === c.from.x && x.from.y === c.from.y)!
+            expect(own, ctx).toBeDefined()
+            expect(gap(c.angle, own.angle + 180), ctx).toBeLessThan(1e-9)
+            expect(c.size, ctx).toBeCloseTo(own.size, 9)
+            break
+          }
+          case 'phys-fk-normal-senkrecht':
+            expect(c.angle, ctx).toBe(90)
+            expect(gap(n!.angle, 90), ctx).toBeGreaterThanOrEqual(20)
+            expect(c.from, ctx).toEqual(n!.from)
+            break
+          case 'phys-fk-gewicht-schraeg':
+            // senkrecht zur Ebene in sie hinein: entgegen der Normalkraft, im Schwerpunkt
+            expect(gap(c.angle, n!.angle + 180), ctx).toBeLessThan(1e-9)
+            expect(c.from, ctx).toEqual(g.from)
+            expect(c.size, ctx).toBeCloseTo(g.size, 9)
+            break
+          case 'phys-fk-hangabtrieb-doppelt': {
+            // längs der Ebene hinab, Betrag m g sin α (α = Winkel der Normalkraft gegen die Senkrechte)
+            const alpha = gap(n!.angle, 90)
+            expect(gap(c.angle, n!.angle), ctx).toBeCloseTo(90, 9)
+            expect(Math.sin((c.angle * Math.PI) / 180), ctx).toBeLessThan(0)
+            expect(c.size, ctx).toBeCloseTo(s.mass * G * Math.sin((alpha * Math.PI) / 180), 9)
+            break
+          }
+          case 'phys-fk-traegheitskraft': {
+            const a = Math.hypot(s.accel.x, s.accel.y)
+            expect(a, ctx).toBeGreaterThan(0)
+            expect(gap(c.angle, dirOf(-s.accel.x, -s.accel.y)), ctx).toBeLessThan(1e-6)
+            expect(c.size, ctx).toBeCloseTo(s.mass * a, 9)
+            break
+          }
+          case 'phys-fk-bewegungskraft':
+            expect(s.moving, ctx).toBe(true)
+            break
+          default:
+            break
+        }
+      }
+    }
+  })
+
+  it.each(SCENE_KEYS)('%s: Gegenkraft vertauscht die Körper', (key) => {
+    for (let i = 0; i < 30; i++) {
+      const s = buildScene(key, createRng(`fk-partner:${key}:${i}`))
+      for (const c of s.cands.filter((x) => x.correct)) {
+        expect(c.partner, `${key} ${c.id}`).toBeDefined()
+        // der freigeschnittene Körper übt die Gegenkraft aus, auf den Körper, der die Kraft ausübt
+        expect(c.partner, `${key} ${c.id}`).toContain(s.body.nom.split(' ').at(-1)!)
+        const by = c.by!
+        expect([by.nom, by.acc, by.dat, by.dat.replace(/^dem /, 'am '), by.dat.replace(/^der /, 'an der ')].some((w) => c.partner!.includes(w.replace(/^(der|die|das|den|dem) /, ''))), `${key} ${c.id}: ${c.partner}`).toBe(true)
+      }
+    }
+  })
+})
+
+// ---------------------------------------------------------------- Katalogbeispiele (docs/PLAN-M10.md, seit Schritt 3a-1)
+
+describe('Kräfte: Katalogbeispiele', () => {
+  // je Fehler eine Szene, in der er als Antwort vorkommt (falscher Pfeil, vergessene Kraft, Antwort zur Resultierenden oder zum Vergleich)
+  const EXAMPLES: Readonly<Record<string, string>> = {
+    'phys-fk-gegenkraft': 'liegt',
+    'phys-fk-anderer-koerper': 'stapel',
+    'phys-fk-ohne-beruehrung': 'haengt',
+    'phys-fk-bewegungskraft': 'gleitet',
+    'phys-fk-hangabtrieb-doppelt': 'rampe-haftet',
+    'phys-fk-normal-senkrecht': 'rampe-haftet',
+    'phys-fk-gewicht-schraeg': 'rampe-haftet',
+    'phys-fk-reibung-richtung': 'lkw',
+    'phys-fk-reibung-ohne-grund': 'liegt',
+    'phys-fk-traegheitskraft': 'aufzug',
+    'phys-fk-seil-richtung': 'zwei-seile',
+    'phys-fk-gewicht-vergessen': 'fliegt',
+    'phys-fk-normal-vergessen': 'liegt',
+    'phys-fk-reibung-vergessen': 'rampe-haftet',
+    'phys-fk-zug-vergessen': 'haengt',
+    'phys-fk-res-bewegung': 'gleitet',
+    'phys-fk-res-null': 'lkw',
+    'phys-fk-res-einzelkraft': 'liegt',
+    'phys-fk-res-reibung': 'hinauf',
+    'phys-fk-vergleich-gleich': 'aufzug',
+    'phys-fk-vergleich-richtung': 'aufzug',
+    'phys-fk-vergleich-gegen': 'rolle',
+  }
+  it.each(Object.entries(EXAMPLES))('%s in der Szene „%s“', (rule, key) => {
+    let found = false
+    for (let i = 0; i < 40 && !found; i++) {
+      const s = buildScene(key, createRng(`fk-katalog:${rule}:${i}`))
+      found = [...s.cands.map((c) => c.rule), ...s.res.options.map((o) => o.rule), ...(s.compare?.options.map((o) => o.rule) ?? [])].includes(rule)
+    }
+    expect(found).toBe(true)
+  })
+  it('Zahlen: Buch 1,2 kg: F_G = F_N = 11,8 N; Klotz 2 kg auf 30°: F_H = 9,81 N, F_N = 17,0 N; Aufzug 20 kg, a = 1,5 m/s² nach oben: F_N = 226 N', () => {
+    expect(1.2 * G).toBeCloseTo(11.77, 2)
+    expect(2 * G * Math.sin(Math.PI / 6)).toBeCloseTo(9.81, 2)
+    expect(2 * G * Math.cos(Math.PI / 6)).toBeCloseTo(16.99, 2)
+    expect(20 * (G + 1.5)).toBeCloseTo(226.2, 1)
+    // Rolle: Klotz 4 kg, Gewichtsstück 2 kg, ohne Reibung: a = g/3, F_S = 13,1 N < F_G,2 = 19,6 N
+    const a = (2 * G) / 6
+    expect(a).toBeCloseTo(3.27, 2)
+    expect(2 * (G - a)).toBeCloseTo(13.08, 2)
+    expect(2 * (G - a)).toBeLessThan(2 * G)
+  })
+})
+
 // ---------------------------------------------------------------- Aufgaben „Freikörperbild“
 
 const fkStep = (calc: Calc) => calc.task.steps.find((s) => s.id === 'freikoerper')!

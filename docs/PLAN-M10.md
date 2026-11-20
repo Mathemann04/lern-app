@@ -452,7 +452,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Hangabtrieb zusätzlich, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht zur Ebene, Reibung falsch herum oder ohne Grund,
        Trägheitskraft, Seilkraft nicht längs des Seils. Rechenart „Gegenkraft“ (3. Axiom) auf denselben Szenen, ab Vertiefung mit Betrag und
        Richtung. Bild „Freikörperbild“ (`ui/phys/ForceFigure.tsx`): Pfeile am Angriffspunkt, Länge im Verhältnis der Beträge, Namen weichen
-       aus; beim Ergebnis das fertige Bild. 15 Wissensfragen, 26 Rechenfehler, 15 Denkfehler, vier Lernkarten.
+       aus; beim Ergebnis das fertige Bild. 15 Wissensfragen, 27 Rechenfehler, 16 Denkfehler, vier Lernkarten.
      - **3a-2:** Kraft und Beschleunigung: $\sum F = m\,a$ mit den Bewegungsgleichungen (Brems- und Antriebskraft aus Weg oder Zeit, Masse aus
        Kraft und Beschleunigung, resultierende Kraft aus mehreren Kräften längs einer Geraden), Faktorfragen; Ergebnis als Zahl, also auch frei.
      - **3a-3:** Gewicht und Gravitation: Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz mit dem Abstand der Mittelpunkte.
