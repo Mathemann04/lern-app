@@ -8,7 +8,8 @@ import { parseLatex } from '../parse/latex.ts'
 import { type Level, LEVELS, blockSeed } from '../tasks/taskNumber.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask } from './curveTasks.ts'
-import { BRANCH_VISIBLE, END_SHARE, NARROW, type SketchMark, type SketchStage, sketchFigure } from './sketch.ts'
+import { BRANCH_VISIBLE, END_SHARE, NARROW, type SketchMark, type SketchStage, ZOOM_FACTORS, edgeGap, sketchFigure, zoomCaption, zoomViews } from './sketch.ts'
+import { asymptoteOf } from './asymptote.ts'
 
 // Tests des Bilds „Graph entsteht mit“ (M13 Schritt 6a-3, Asymptoten seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2). Die Gegenprobe liest die angezeigte Funktion mit dem Parser ein und
 // rechnet mit Kommazahlen: Stellen, Ordnungen, Wert am Kringel, Vorzeichen der Felder, Kurve und Ausschnitt. Dazu: Kein Merkmal
@@ -27,6 +28,9 @@ const SETS: readonly (readonly CurveQuestion[])[] = [
   ['luecken', 'asymptoten'],
   ['vorzeichen', 'asymptoten'],
   ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten'],
+  // Schritt 6b-3: Skizze (beim Ergebnis mit Asymptote)
+  ['skizze'],
+  ['vorzeichen', 'asymptoten', 'skizze'],
 ]
 const setsAt = (level: Level) => SETS.filter((qs) => qs.length === 1 || level >= 3)
 const tasksOf = (level: Level, qs: readonly CurveQuestion[], count = PER_SET): CurveTask[] =>
@@ -111,7 +115,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         // Schnittpunkt mit der y-Achse erst nach seiner Frage, auf der Höhe f(0)
         expect(stage.yAxis !== undefined, ctx).toBe(yKnown && yPoint)
         if (stage.yAxis) expect(Math.abs(stage.yAxis.value - f0), ctx).toBeLessThan(1e-9 * Math.max(1, Math.abs(f0)))
-        expect(step.sketch!.asy === true, ctx).toBe(qs.includes('asymptoten'))
+        expect(step.sketch!.asy === true, ctx).toBe(qs.includes('asymptoten') || qs.includes('skizze'))
         for (const m of stage.marks) {
           if (m.kind === 'pole' || m.kind === 'hole') expect(poleOrHoleAt.has(m.at), `${ctx}: Art bei ${m.at} zu früh`).toBe(true)
           if (m.kind === 'hole' && m.value !== null) expect(valued.has(m.at), `${ctx}: Höhe bei ${m.at} zu früh`).toBe(true)
@@ -137,7 +141,8 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       const result = t.resultSketch!
       expect(result.stage.curve, ctx).toBe(true)
       expect(result.stage.signs !== null, ctx).toBe(qs.includes('vorzeichen'))
-      expect(result.stage.asymptote !== undefined, ctx).toBe(qs.includes('asymptoten'))
+      // die Asymptote beim Ergebnis mit ihrer Frage oder der Skizze (Schritt 6b-3)
+      expect(result.stage.asymptote !== undefined, ctx).toBe(qs.includes('asymptoten') || qs.includes('skizze'))
       expect(result.stage.yAxis !== undefined, ctx).toBe(yKnown && yPoint)
       expectTypeset(result.stage.caption)
       if (result.mistake) expectTypeset(result.mistake.caption)
@@ -299,6 +304,44 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         // dort bleibt f beschränkt (kein Pol)
         expect(Math.abs(at(f, hole.at + 1e-4)), ctx).toBeLessThan(1e3 * Math.max(1, Math.abs(hole.value!)))
       } else expect(mistake, ctx).toBeUndefined()
+    }
+  })
+})
+
+// Herauszoomen (Schritt 6b-3): Der Ausschnitt wird viermal und sechzehnmal so breit um dieselbe Mitte, die Asymptote bleibt im Bild,
+// und am rechten Rand liegt die Kurve immer näher an ihr, auf derselben Seite (gerechnet an der angezeigten Funktion)
+describe.each(LEVELS)('Herauszoomen, Stufe %i', (level) => {
+  it.each(setsAt(level).filter((qs) => qs.includes('asymptoten') || qs.includes('skizze')).map((qs) => [qs.join('+'), qs] as const))('%s', (_name, qs) => {
+    for (const t of tasksOf(level, qs, 120)) {
+      const ctx = `${t.functionLatex} (${t.ref.seed})`
+      expect(t.resultSketch?.asy, ctx).toBe(true)
+      const views = zoomViews(t.fn)
+      expect(views[0], ctx).toEqual(sketchFigure(t.fn, true).view)
+      const w = views[0].x1 - views[0].x0
+      const mid = (views[0].x0 + views[0].x1) / 2
+      views.forEach((v, k) => {
+        expect(v.x1 - v.x0, ctx).toBeCloseTo(w * ZOOM_FACTORS[k], 6)
+        expect((v.x0 + v.x1) / 2, ctx).toBeCloseTo(mid, 6)
+        expect(v.y0, ctx).toBe(-v.y1)
+      })
+      const f = shown(t)
+      const asy = asymptoteOf(t.fn)!
+      const line = (x: number) => asy.h.reduceRight((acc, c) => acc * x + Number(c.n) / Number(c.d), 0)
+      const gaps = views.map((v) => {
+        // die Asymptote an beiden Rändern im Bild
+        expect(Math.abs(line(v.x0)), ctx).toBeLessThanOrEqual(v.y1)
+        expect(Math.abs(line(v.x1)), ctx).toBeLessThanOrEqual(v.y1)
+        const d = at(f, v.x1) - line(v.x1)
+        expect(Math.abs(edgeGap(t.fn, v) - d), ctx).toBeLessThan(1e-9 * Math.max(1, Math.abs(d)))
+        return d
+      })
+      // auf derselben Seite; ganz außen näher als im ersten Ausschnitt, sonst sagt der Satz das nicht
+      for (let k = 1; k < gaps.length; k++) expect(Math.sign(gaps[k]), ctx).toBe(Math.sign(gaps[0]))
+      const caption = zoomCaption(t.fn)
+      expectTypeset(caption)
+      expect(caption, ctx).toContain(gaps[0] > 0 ? 'über' : 'unter')
+      expect(caption.includes('waren es noch'), ctx).toBe(Math.abs(gaps.at(-1)!) < Math.abs(gaps[0]))
+      expect(Math.abs(gaps.at(-1)!), ctx).toBeLessThan(Math.abs(gaps[1]))
     }
   })
 })

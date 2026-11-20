@@ -161,7 +161,8 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Asymptote, hebbare Lücke etwa 20 %, doppelte Nullstelle etwa 80 %; Rückfall ohne doppelte, dann ohne hebbare), `buildCurve(…, asy, { hebbar })` aus
   `curve/curveTasks.ts` (`examConfig`, mit Schritt `senkrecht` auch bei Lücken). Ids `a-zerlegen`, `a-definition`, `a-kuerzen`, `a-luecken` (alle Lücken
   in einer Frage, `gapsItem`, Wert `{ gaps }`), `a-wert`, `b-zerlegen`, `b-nullstellen` (Wert `{ zeros }`), `b-achse`, `c-senkrecht`, `c-division`,
-  `c-asymptote`, `c-annaeherung`, `d-vorzeichen` (`schemeItem`: `dependsOn` a-luecken, b-nullstellen, `expected` aus `ownPoints`); Punkte in `POINTS`,
+  `c-asymptote`, `c-annaeherung`, `d-vorzeichen` (`schemeItem`: `dependsOn` a-luecken, b-nullstellen, `expected` aus `ownPoints`), seit 6b-3 `e-skizze` (vier
+  Skizzen, `ExamOption.curveSketch`, in Antworten und Auswertung `CurveChoice`; Annäherung ½, Skizze 1 Punkt); Punkte in `POINTS`,
   alles `paperFirst`, kein `final`. Eintippen in `curveEntries.ts`: `listEntries` (Form `number` mit `name`, `suffix`, `hint`; `readList` trennt mit
   Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
   Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher

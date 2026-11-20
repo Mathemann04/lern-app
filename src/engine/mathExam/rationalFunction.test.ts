@@ -83,10 +83,11 @@ const PROMPTS = [
   'Bestimme die Nullstellen von $f$ mit ihrer Ordnung und den Schnittpunkt des Graphen mit der $y$-Achse.',
   'Bestimme alle Asymptoten von $f$ und gib an, von welcher Seite sich der Graph für $x \\to \\pm\\infty$ der Asymptote nähert.',
   'Stelle das Vorzeichenschema von $f$ auf.',
+  'Skizziere den Graphen von $f$ mit allen Asymptoten.',
 ]
 
 describe('Klausuraufgabe gebrochen-rationale Funktion', () => {
-  it('Punkte wie in der Klausur (8 bis 12), Teile a bis d, Fragen vollständig und lesbar, alles richtig gibt alle Punkte', () => {
+  it('Punkte wie in der Klausur (8 bis 12), Teile a bis e, Fragen vollständig und lesbar, alles richtig gibt alle Punkte', () => {
     for (const seed of SEEDS) {
       const task = examTask(seed)
       const max = totalPoints(task)
@@ -95,14 +96,14 @@ describe('Klausuraufgabe gebrochen-rationale Funktion', () => {
       expect(task.title).toBe('Gebrochen-rationale Funktion untersuchen')
       expect(task.note).toBe('Ohne Taschenrechner.')
       expect(latexProblem(task.givenLatex, { checkUgly: false }), task.givenLatex).toBeNull()
-      expect(task.parts.map((p) => p.id)).toEqual(['a', 'b', 'c', 'd'])
+      expect(task.parts.map((p) => p.id)).toEqual(['a', 'b', 'c', 'd', 'e'])
       expect(task.parts.map((p) => p.prompt)).toEqual(PROMPTS)
       for (const part of task.parts) {
         expect(part.items.reduce((s, it) => s + it.points, 0), `${task.form} ${part.id}`).toBe(part.points)
         expect(part.items.every((it) => it.id.startsWith(`${part.id}-`)), part.id).toBe(true)
         expectRenderable(part.prompt, part.id)
       }
-      for (const id of ['a-definition', 'a-luecken', 'b-nullstellen', 'b-achse', 'c-senkrecht', 'c-asymptote', 'c-annaeherung', 'd-vorzeichen']) expect(itemOf(task, id), `${task.form} ${id}`).not.toBeNull()
+      for (const id of ['a-definition', 'a-luecken', 'b-nullstellen', 'b-achse', 'c-senkrecht', 'c-asymptote', 'c-annaeherung', 'd-vorzeichen', 'e-skizze']) expect(itemOf(task, id), `${task.form} ${id}`).not.toBeNull()
       for (const [id, { build }] of truthOf(task)) {
         const item = itemOf(task, id)!
         expectRenderable(item.question, id)

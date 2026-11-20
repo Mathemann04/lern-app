@@ -13,8 +13,9 @@ import { curveForm, nextCurveSeed } from './curveEngine.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask, curvePlan } from './curveTasks.ts'
 import { asymptoteOf } from './asymptote.ts'
 import { analyze, fnValue, sidePoly, writingPoly } from './rationalFn.ts'
+import { VISIBLE_SHARE, type SketchChoice, choiceFigure, sketchLabel, variantValue } from './sketchChoice.ts'
 
-// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten seit 6b-1). Die Gegenprobe rechnet nicht mit der
+// Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten seit 6b-1, Skizze seit 6b-3). Die Gegenprobe rechnet nicht mit der
 // Engine, sondern liest die angezeigte Funktion und die angezeigten Antworten mit dem Parser ein und prüft sie mit Kommazahlen.
 
 const PER_SET = 200
@@ -33,6 +34,12 @@ const SETS: readonly (readonly CurveQuestion[])[] = [
   ['vorzeichen', 'asymptoten'],
   ['luecken', 'vorzeichen', 'asymptoten'],
   ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten'],
+  // Schritt 6b-3
+  ['skizze'],
+  ['vorzeichen', 'skizze'],
+  ['asymptoten', 'skizze'],
+  ['vorzeichen', 'asymptoten', 'skizze'],
+  ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'],
 ]
 const setsAt = (level: Level) => SETS.filter((qs) => qs.length === 1 || level >= 3)
 
@@ -138,11 +145,98 @@ function sidesOfText(content: string): [number, number] {
   return [m[1] === 'oben' ? 1 : -1, m[2] === 'oben' ? 1 : -1]
 }
 const BIG = [1e3, 1e4, 1e5]
+// Skizze wählen (Schritt 6b-3), gegen die angezeigte Funktion f: Die richtige Skizze ist der Graph von f, jede falsche weicht im
+// gemeinsamen Ausschnitt sichtbar ab, und die Beschreibung jeder Skizze (Vorlesehilfe, Text in der Klausur) passt zu ihrer Kurve:
+// Berühren oder Durchgehen an jeder Nullstelle, Richtung der Äste an jedem Pol, Kringel, Asymptote und Seiten an den Rändern
+function checkSketchStep(f: Expr, step: CurveTask['steps'][number], id: string) {
+  const figs = step.choices.map((c) => ({ c, fig: choiceFigure(c.curveSketch!) }))
+  const view = figs[0].fig.view
+  const Y = view.y1
+  for (const { fig } of figs) expect(fig.view, id).toEqual(view)
+  const clip = (y: number) => Math.max(-Y, Math.min(Y, y))
+  for (const { c, fig } of figs) {
+    const pts = fig.curve.flat()
+    expect(pts.length, id).toBeGreaterThan(200)
+    if (c.correct) {
+      for (const [x, y] of pts) if (Number.isFinite(at(f, x))) expect(close(y, at(f, x), 1e-6), `${id} bei ${x}`).toBe(true)
+    } else {
+      const apart = Math.max(...pts.filter(([x]) => Number.isFinite(at(f, x))).map(([x, y]) => Math.abs(clip(y) - clip(at(f, x)))))
+      expect(apart, `${id} ${c.errorRuleId}`).toBeGreaterThanOrEqual(VISIBLE_SHARE * Y)
+    }
+    checkDescription(c.content, fig, c.curveSketch!, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    checkFields(f, c.curveSketch!, view, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    // Vorlesetext ohne LaTeX-Befehle
+    expect(sketchLabel(c.content), id).not.toMatch(/[\\{}$]/)
+  }
+  // jede Skizze kommt nur einmal vor (auch im Bild)
+  for (let i = 0; i < figs.length; i++)
+    for (let j = i + 1; j < figs.length; j++) {
+      const a = figs[i].fig.curve.flat()
+      const g = (x: number) => {
+        const near = figs[j].fig.curve.flat().reduce((best, p) => (Math.abs(p[0] - x) < Math.abs(best[0] - x) ? p : best))
+        return near[1]
+      }
+      const diff = Math.max(...a.filter((_, k) => k % 7 === 0).map(([x, y]) => Math.abs(clip(y) - clip(g(x)))))
+      const holesDiffer = JSON.stringify(figs[i].fig.holes) !== JSON.stringify(figs[j].fig.holes) || JSON.stringify(figs[i].fig.poles) !== JSON.stringify(figs[j].fig.poles)
+      expect(diff > 0.05 * Y || holesDiffer, `${id} ${i} ${j}`).toBe(true)
+    }
+}
+
+// Jedes Feld zwischen den Stellen der angezeigten Funktion hat ein festes Vorzeichen ohne 0 (keine Nullstelle und kein Pol, den die
+// Beschreibung nicht nennt), auch weit außerhalb des Bilds bis zum Zehntausendfachen seiner Breite (Fund der unabhängigen Prüfung)
+function checkFields(f: Expr, choice: SketchChoice, view: { x0: number; x1: number }, id: string) {
+  const g = (x: number) => variantValue(choice.fn, choice.variant, x)
+  const w = view.x1 - view.x0
+  const cuts = [...new Set([...excludedOf(f), ...Array.from({ length: 19 }, (_, i) => i - 9).filter((a) => Math.abs(at(f, a)) < 1e-9)])].sort((a, b) => a - b)
+  const bounds = [view.x0 - w * 1e4, ...cuts, view.x1 + w * 1e4]
+  for (let k = 0; k + 1 < bounds.length; k++) {
+    const [lo, hi] = [bounds[k], bounds[k + 1]]
+    const inner = k === 0 || k + 1 === bounds.length - 1
+    // innen gleichmäßig, außen auf der Logarithmus-Skala
+    const xs = inner
+      ? Array.from({ length: 400 }, (_, i) => (k === 0 ? hi - 1e-3 - (Math.pow(10, (i / 399) * Math.log10(hi - lo)) - 1) : lo + 1e-3 + (Math.pow(10, (i / 399) * Math.log10(hi - lo)) - 1)))
+      : Array.from({ length: 400 }, (_, i) => lo + 1e-3 + ((hi - lo - 2e-3) * i) / 399)
+    const signs = new Set(xs.map((x) => Math.sign(g(x))))
+    expect([...signs].length === 1 && !signs.has(0), `${id} Feld ${lo} bis ${hi}`).toBe(true)
+  }
+}
+
+function checkDescription(content: string, fig: ReturnType<typeof choiceFigure>, choice: SketchChoice, id: string) {
+  // Wert der Skizze dicht neben einer Stelle (die Kurve im Bild kommt aus denselben Werten)
+  const g = (x: number) => variantValue(choice.fn, choice.variant, x)
+  const pts = fig.curve.flat()
+  for (const m of content.matchAll(/bei \$x = (-?\d+)\$ (berührt sie|geht sie durch)/g)) {
+    const a = Number(m[1])
+    expect(Math.abs(g(a)), `${id} bei ${a}`).toBeLessThan(1e-12)
+    expect(Math.sign(g(a - 1e-3)) === Math.sign(g(a + 1e-3)), `${id} bei ${a}`).toBe(m[2] === 'berührt sie')
+  }
+  for (const m of content.matchAll(/am Pol \$x = (-?\d+)\$ (beide Äste nach (oben|unten)|links nach (oben|unten), rechts nach (oben|unten))/g)) {
+    const a = Number(m[1])
+    expect(fig.poles, id).toContain(a)
+    const [left, right] = [g(a - 1e-4), g(a + 1e-4)]
+    expect(Math.abs(left) > 10 * fig.view.y1 && Math.abs(right) > 10 * fig.view.y1, `${id} Pol ${a}`).toBe(true)
+    const [wl, wr] = m[3] ? [m[3], m[3]] : [m[4], m[5]]
+    expect(Math.sign(left), `${id} Pol ${a} links`).toBe(wl === 'oben' ? 1 : -1)
+    expect(Math.sign(right), `${id} Pol ${a} rechts`).toBe(wr === 'oben' ? 1 : -1)
+  }
+  for (const m of content.matchAll(/Loch bei \$\\left\((-?\d+) \\mid (.*?)\\right\)\$/g)) {
+    const hole = fig.holes.find((o) => o.at === Number(m[1]))!
+    expect(close(hole.value, at(parse(m[2]), 0), 1e-9), `${id} Loch`).toBe(true)
+  }
+  const asy = /Asymptote \$ \{y = (.*?)\}\$, rechts von (oben|unten), links von (oben|unten)$/.exec(content)
+  expect(asy, `${id} ${content}`).not.toBeNull()
+  const h = parse(asy![1])
+  for (const x of [fig.view.x0, fig.view.x1]) expect(close(fig.asymptote.reduceRight((acc, c) => acc * x + c, 0), at(h, x), 1e-9), id).toBe(true)
+  const [first, last] = [pts[0], pts.at(-1)!]
+  expect(Math.sign(last[1] - at(h, last[0])), `${id} rechts`).toBe(asy![2] === 'oben' ? 1 : -1)
+  expect(Math.sign(first[1] - at(h, first[0])), `${id} links`).toBe(asy![3] === 'oben' ? 1 : -1)
+}
+
 const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'])
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'])
     for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
     for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length)
     expect(CURVE_PLAYABLE_COMBOS[2]).not.toContain('gebrochen+luecken+nullstellen')
@@ -168,6 +262,11 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
     const asyPlans = new Set(Array.from({ length: 300 }, (_, i) => curvePlan('asymptoten', 4, i + 1).join('+')))
     expect(asyPlans).toEqual(new Set(['asymptoten', 'luecken+asymptoten', 'nullstellen+asymptoten', 'vorzeichen+asymptoten', 'luecken+vorzeichen+asymptoten', 'luecken+nullstellen+vorzeichen+asymptoten']))
     for (const plan of asyPlans) expect(SETS.map((qs) => qs.join('+'))).toContain(plan)
+    // Skizze (6b-3): allein bis Stufe 2, darüber mit Vorzeichen, Asymptoten, beidem oder allem
+    for (let s = 1; s <= 100; s++) expect(curvePlan('skizze', 2, s)).toEqual(['skizze'])
+    const sketchPlans = new Set(Array.from({ length: 300 }, (_, i) => curvePlan('skizze', 4, i + 1).join('+')))
+    expect(sketchPlans).toEqual(new Set(['skizze', 'vorzeichen+skizze', 'asymptoten+skizze', 'vorzeichen+asymptoten+skizze', 'luecken+nullstellen+vorzeichen+asymptoten+skizze']))
+    for (const plan of sketchPlans) expect(SETS.map((qs) => qs.join('+'))).toContain(plan)
   })
 
   it('zieht nur Nummern, deren Fragen angekreuzt sind', () => {
@@ -183,7 +282,7 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
       expect(buildCurveTask({ level: 4, seed: pair }).questions.every((q) => q === 'luecken' || q === 'vorzeichen')).toBe(true)
     }
     const blocks = new Set(Array.from({ length: 90 }, () => seedBlock(nextCurveSeed(3))?.block))
-    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten']))
+    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']))
     for (let i = 0; i < 40; i++) {
       const asy = nextCurveSeed(3, new Set(['gebrochen', 'asymptoten', 'nullstellen']))
       expect(buildCurveTask({ level: 3, seed: asy }).questions.every((q) => q === 'asymptoten' || q === 'nullstellen')).toBe(true)
@@ -343,6 +442,8 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           const approx = step.explanation.detailed.match(/\\approx (.*?)\$/)![1].split(' = ').at(-1)!
           expect(Math.sign(at(parse(approx), 1000)), `${id} ${approx}`).toBe(right)
           expect(Math.sign(at(parse(approx), -1000)), `${id} ${approx}`).toBe(left)
+        } else if (step.id === 'skizze') {
+          checkSketchStep(f, step, id)
         } else if (step.id === 'vorzeichen') {
           // Schema: Stellen wie gerechnet, Vorzeichen in jedem Stück wie die angezeigte Funktion; jedes falsche Schema weicht ab
           const ok = parseScheme(correct.content)

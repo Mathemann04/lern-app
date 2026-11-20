@@ -13,6 +13,7 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -60,6 +61,8 @@ export type Choice = {
   // dieser Fehler (z. B. „Normalkraft vergessen“), und whyMissed sagt, warum sie dazugehört
   readonly missedRuleId?: string
   readonly whyMissed?: Explanation
+  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
+  readonly curveSketch?: SketchChoice
 }
 
 export type GuidedStep = {

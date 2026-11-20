@@ -2,7 +2,8 @@ import type { Explanation } from '../explain/texts.ts'
 
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
-// „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
+// „Skizze wählen und Herauszoomen: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -33,6 +34,8 @@ export const CURVE_CARD = {
   annaeherung: 'unt-annaeherung',
   // M13 Schritt 6b-2
   achse: 'unt-achsenabschnitt',
+  // M13 Schritt 6b-3
+  skizze: 'unt-skizze',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -537,6 +540,47 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Nur mit $0 \in D_f$ gibt es einen Schnittpunkt.`,
     },
     card: CURVE_CARD.achse,
+  },
+  // ---------------------------------------------------------------- Skizze (M13 Schritt 6b-3)
+  {
+    id: 'unt-sketch-sign',
+    name: 'Die Kurve überall auf der falschen Seite der $x$-Achse',
+    wrongFormula: r`\frac{x - 2}{x + 1}:\ \text{rechts unter der Achse}`,
+    why: {
+      detailed: r`Ganz rechts hat $f$ das Vorzeichen des **Leitterms** (höchste Potenz oben durch höchste Potenz unten, mit den Zahlen davor). In dieser Skizze liegt die Kurve in **jedem** Feld auf der anderen Seite der $x$-Achse, die Asymptote ist mit gespiegelt. Prüfe das Feld ganz rechts mit dem Leitterm oder durch Einsetzen einer großen Zahl.`,
+      short: r`Ganz rechts: Vorzeichen des Leitterms.`,
+    },
+    card: CURVE_CARD.skizze,
+  },
+  {
+    id: 'unt-sketch-zero-order',
+    name: 'An den Nullstellen Berühren und Durchgehen verwechselt',
+    wrongFormula: r`\frac{(x - 1)^{2}(x + 2)}{x^{2} + 1}:\ \text{bei } x = 1 \text{ durch}`,
+    why: {
+      detailed: r`An einer Nullstelle **ungerader** Ordnung (einfach, dreifach) wechselt $f$ das Vorzeichen: Die Kurve geht **durch** die $x$-Achse. Bei **gerader** Ordnung (doppelt) bleibt das Vorzeichen gleich: Die Kurve **berührt** die Achse nur und kehrt um. In dieser Skizze stimmt das an zwei Nullstellen nicht, und dazwischen liegt die Kurve auf der falschen Seite der Achse.`,
+      short: r`Gerade Ordnung: berühren; ungerade: durchgehen.`,
+    },
+    card: CURVE_CARD.skizze,
+  },
+  {
+    id: 'unt-sketch-pole-order',
+    name: 'An den Polen die Richtung der Äste verwechselt',
+    wrongFormula: r`\frac{x}{(x - 1)(x + 1)}:\ \text{bei } x = 1 \text{ beide oben}`,
+    why: {
+      detailed: r`An einem Pol **ungerader** Ordnung wechselt $f$ das Vorzeichen: Ein Ast geht nach oben weg, der andere nach unten. Bei **gerader** Ordnung gehen **beide** Äste in dieselbe Richtung. In dieser Skizze stimmt das an zwei Polen nicht, und dazwischen liegt die Kurve auf der falschen Seite der $x$-Achse.`,
+      short: r`Gerade Ordnung: beide Äste gleich; ungerade: entgegengesetzt.`,
+    },
+    card: CURVE_CARD.skizze,
+  },
+  {
+    id: 'unt-sketch-field',
+    name: 'Zwischen Nullstelle und Pol auf der falschen Seite der $x$-Achse',
+    wrongFormula: r`\frac{(x - 2)^{2}}{x + 1}:\ \text{zwischen } {-1} \text{ und } 2 \text{ unten}`,
+    why: {
+      detailed: r`Zwischen zwei Nachbarstellen hat $f$ ein festes Vorzeichen; welches, sagt das **Vorzeichenschema**. In dieser Skizze liegt die Kurve in einem Feld auf der falschen Seite der $x$-Achse. Dann stimmt an beiden Rändern die Art nicht: An der Nullstelle berührt sie, wo sie durchgehen müsste (oder umgekehrt), am Pol gehen die Äste in die falsche Richtung. Das Vorzeichen wechselt nur an Stellen **ungerader** Ordnung.`,
+      short: r`Vorzeichen je Feld aus dem Schema; Wechsel nur bei ungerader Ordnung.`,
+    },
+    card: CURVE_CARD.skizze,
   },
 ]
 

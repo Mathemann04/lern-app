@@ -2876,6 +2876,34 @@ Neue Entscheidungen unten anfügen.
     jetzt „Geschwindigkeit am größten“ (ohne Zeitfenster wächst der Betrag irgendwann über alle Grenzen). „Startwert vergessen“ erklärt
     auch $v_0$; kein doppeltes Minus mehr in den Erklärungen; Lernkarte „Umkehrpunkt“: „sonst kehrte er nicht um“ (mit $v = a = 0$ hält
     ein Körper bei $t^3$ nur kurz an). Katalogbeispiele für alle 33 Regeln.
+- 20.11.2026: M13 Schritt 6b-3 (Frage „Skizze“ und Bild „Herauszoomen“, Spur A). Entscheidungen:
+  - **Ein Schritt, nicht geteilt:** Skizze und Herauszoomen nutzen dasselbe Bild und denselben Ausschnitt; zusammen passte es in eine Sitzung.
+  - **„Skizze“ als eigener Baustein** (wie im Plan unter „Fragen“), Code 90, hinten in der Liste der Fragen, damit alle alten Nummern dieselbe Aufgabe
+    bauen. Bis Stufe 2 allein (nach dem Zerlegen nur die Skizze: alle Merkmale im Kopf), ab Stufe 3 nach Vorzeichen, Asymptoten, beidem oder der ganzen
+    Untersuchung wie in der Klausur.
+  - **Falsche Skizzen sind stimmige Graphen** mit genau einem typischen Fehler, keine Kurven mit Widersprüchen (eine Kurve, die einfach überall
+    durch eine doppelte Nullstelle geht, müsste außen auf der falschen Seite der Asymptote landen). Darum wechseln immer zwei benachbarte Stellen
+    ihre Art (ein Feld auf der falschen Seite), nur in kleinen Umgebungen der Stellen anders gerechnet; Asymptote und Annäherung bleiben genau. Die
+    falsche Seite der Asymptote und die falsche Asymptote nur, wenn die Kurve dabei außen auf derselben Seite der $x$-Achse bleibt (sonst hätte sie
+    eine Nullstelle mehr), nicht bei $y = 0$.
+  - **Immer vier Skizzen** (wie im Plan): Ohne die falschen Asymptoten hätte etwa jede dritte Aufgabe nur drei gehabt. Gibt es keine drei falschen,
+    zieht die Nummer eine andere Funktion. Die gespiegelte Kurve kommt erst nach den anderen Fehlern (sie fällt schon am Vorzeichen ganz rechts auf).
+  - **Sichtbar verschieden:** Jede falsche Skizze weicht im Ausschnitt um mindestens 15 % der Höhe von $f$ ab; ein Feld zählt nur, wenn darin ein
+    Stück Kurve im Bild liegt (nur ein Pfeil für einen Ast außerhalb des Bilds wäre zu unauffällig).
+  - **Unter den Skizzen nur die Stellen** (Pole, Nullstellen, hebbare Lücken), keine weiteren Zahlen: Am Handy stehen zwei Skizzen nebeneinander, mehr
+    Zahlen wären zu klein. Falsch gewählt ist der falsche Bereich rot hinterlegt.
+  - **Herauszoomen bei jeder Asymptote**, nicht nur bei schrägen: Auch eine waagrechte Asymptote zeigt so, dass sich die Kurve anschmiegt. Zweimal viermal
+    so breit (wie „Hineinzoomen“ dreimal um den Faktor 4); der Satz danach vergleicht den Abstand mit dem ersten Ausschnitt nur, wenn er außen kleiner ist
+    (nahe einer doppelten Nullstelle entfernt sich die Kurve erst noch, das fand ein Test).
+  - **Klausuraufgabe 1 mit Teil e) Skizze** (1 Punkt), dafür die Annäherung ½ statt 1: Sonst kämen bis zu 12,5 Punkte heraus, in den Altklausuren sind
+    es 8 bis 12 mit Skizze.
+  - **Annäherung beim Ergebnis in zwei Zeilen:** In einer Zeile ragte sie am Handy hinaus (seit 6b-1 unbemerkt).
+  - **Nach der unabhängigen Prüfung** (21 000 Skizzen mit eigener Rechnung an der angezeigten Funktion, im Bild ohne Befund): Eine falsche Skizze
+    muss auch außerhalb des Bilds stimmig sein. Bei schräger Asymptote hätte die falsche waagrechte Asymptote weit draußen eine Nullstelle mehr
+    verlangt; jetzt prüft die Engine bis zum Zehntausendfachen der Bildbreite, damit fällt diese Skizze bei schräger Asymptote praktisch immer weg.
+    Ein Test prüft jedes Feld jeder Skizze auf ein festes Vorzeichen ohne 0 bis dorthin. Der Vorlesetext der Skizzen ist jetzt ohne LaTeX-Befehle.
+    Bewusst nicht geändert: Bei einer doppelten Nullstelle sieht das falsche „Berühren“ in der Skizze eher wie ein abgerundetes V aus (die Umgebung,
+    in der anders gerechnet wird, ist klein, damit die Nachbarstellen unberührt bleiben).
 - 20.11.2026: M10 Schritt 3a-1 (Tätigkeit „Kräfte“ mit Freikörperbild zum Antippen und Newtons Axiomen, Spur B). Entscheidungen:
   - **Schritt 3a geteilt** wie 2a und 2b: 3a-1 Freikörperbild und Newtons Axiome (neue Eingabe, neues Bild, Tätigkeit „Kräfte“), 3a-2 Kraft
     und Beschleunigung ($\sum F = m\,a$ mit den Bewegungsgleichungen, Brems- und Antriebskraft, Faktorfragen; damit auch frei), 3a-3 Gewicht und

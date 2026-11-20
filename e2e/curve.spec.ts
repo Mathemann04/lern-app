@@ -1,6 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Bild „Graph entsteht mit“ seit 6a-3, Asymptoten seit 6b-1): Kachel auf der
+// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Bild „Graph entsteht mit“ seit 6a-3, Asymptoten seit 6b-1, Skizze und
+// „Herauszoomen“ seit 6b-3): Kachel auf der
 // Mathe-Seite, Seite der Tätigkeit mit den Bausteinen in zwei Gruppen, Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt
 // weiter, Lernkarte mit Rechenweg und Bild, Klausur-Überblick führt hierher
 
@@ -51,6 +52,7 @@ test('Mathe-Seite zeigt die Kachel „Funktion untersuchen“, die Tätigkeit ha
   await expect(page.getByRole('checkbox', { name: 'Nullstellen mit Ordnung', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Asymptoten und Randverhalten', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Skizze', exact: true })).toBeChecked()
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Tätigkeit Funktion untersuchen')
   expect(errors).toEqual([])
@@ -71,6 +73,8 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
     ['asymptoten.1-2', 1],
     ['asymptoten.3-1', 3],
     ['asymptoten.5-2', 5],
+    ['skizze.1-1', 1],
+    ['skizze.4-3', 4],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -189,6 +193,77 @@ test('Asymptoten: Polynomdivision, Asymptote und Enden der Kurve im Bild, typisc
   await expect(page.getByText('Polynomdivision', { exact: true }).first()).toBeVisible()
   await expect(page.getByTestId('curve-sketch').first().locator('[data-asymptote]')).toBeAttached()
   await expectCleanPage(page, 'Karte Polynomdivision')
+  expect(errors).toEqual([])
+})
+
+test('Skizze wählen: vier Skizzen als Bilder, falsche rot markiert, beim Ergebnis „Herauszoomen“; Lernkarte „Skizze aus den Merkmalen“', async ({ page }) => {
+  test.setTimeout(60_000)
+  const errors = collectErrors(page)
+  // f(x) = 3x(x − 2) / ((x − 1)(x − 4)): Skizze als einziger Schritt
+  await page.goto('./#/ueben/untersuchen/skizze.1-1')
+  await expect(page.locator('#question')).toContainText('Welche Skizze passt zu')
+  const sketches = page.getByTestId('curve-choice')
+  await expect(sketches).toHaveCount(4)
+  for (let i = 0; i < 4; i++) {
+    await expect(sketches.nth(i).locator('[data-curve]').first()).toBeAttached()
+    await expect(sketches.nth(i).locator('[data-asymptote]')).toBeAttached()
+    await expect(sketches.nth(i).locator('[data-pole]')).toHaveCount(2)
+  }
+  // alle vier im selben Ausschnitt: dieselben Stellen unter dem Bild
+  const labels = await sketches.evaluateAll((svgs) => svgs.map((s) => [...s.querySelectorAll('text')].map((t) => t.textContent).join(' ')))
+  expect(new Set(labels).size).toBe(1)
+  expect(labels[0]).toBe('0 1 2 4')
+  await expectCleanPage(page, 'Skizzen')
+  // erst eine falsche: rot hinterlegt, mit Erklärung; dann die richtige
+  let wrongSeen = false
+  for (let i = 0; i < 4; i++) {
+    const button = answers(page).nth(i)
+    if (await button.isDisabled()) continue
+    await button.click()
+    await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+    if (await correctFeedback(page).isVisible()) break
+    wrongSeen = true
+    await expect(button.locator('[data-wrong-range]').first()).toBeAttached()
+    const why = page.getByRole('button', { name: 'Warum ist das falsch?' })
+    if (await why.isVisible()) {
+      await why.click()
+      await expect(why).toBeHidden()
+    }
+  }
+  expect(wrongSeen).toBe(true)
+  await expect(page.getByText('Nur eine der Skizzen hat alle diese Merkmale.', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  const result = page.getByTestId('result').getByTestId('curve-sketch')
+  await expect(result.locator('[data-asymptote]')).toBeAttached()
+  await expect(result).toHaveAttribute('data-zoom', 'start')
+  await result.getByTestId('zoom-out').click()
+  await expect(result).toHaveAttribute('data-zoom', 'run')
+  await expect(result).toHaveAttribute('data-zoom', 'out', { timeout: 8000 })
+  await expect(result.getByText('Herausgezoomt', { exact: false })).toBeVisible()
+  await expect(result.getByTestId('sketch-scheme')).toHaveAttribute('opacity', '0')
+  await expectCleanPage(page, 'herausgezoomt')
+  await result.getByRole('button', { name: 'Zurück zum Ausschnitt' }).click()
+  await expect(result).toHaveAttribute('data-zoom', 'start')
+  // Lernkarte mit Beispiel der Engine und dem Bild
+  await page.goto('./#/karten/untersuchen/unt-skizze')
+  await expect(page.getByRole('heading', { name: 'Skizze aus den Merkmalen' })).toBeVisible()
+  await expect(page.getByTestId('curve-sketch').first().getByTestId('zoom-out')).toBeVisible()
+  await expectCleanPage(page, 'Karte Skizze')
+  expect(errors).toEqual([])
+})
+
+test('Herauszoomen bei „Bewegung reduzieren“ springt gleich zum letzten Ausschnitt', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/ueben/untersuchen/asymptoten.1-2')
+  await solveWholeTask(page, 'asymptoten.1-2')
+  const result = page.getByTestId('result').getByTestId('curve-sketch')
+  await result.getByTestId('zoom-out').click()
+  // einmal lesen, ohne zu warten: Liefe die Animation (3 s), stünde hier noch „run“
+  await page.waitForTimeout(300)
+  expect(await result.getAttribute('data-zoom')).toBe('out')
+  await expect(result.getByText('schmiegt sich an', { exact: false })).toBeVisible()
   expect(errors).toEqual([])
 })
 
