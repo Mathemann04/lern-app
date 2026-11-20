@@ -3029,6 +3029,45 @@ Neue Entscheidungen unten anfügen.
     Beschleunigung“ statt „weniger Verzögerung“ beim Anfahren; jede falsche Antwort der neuen Wissensfragen hat eine eigene Begründung mit einer
     Frage (die allgemeinen Texte der Denkfehler hätten Antworten verraten); Anschieben mit kleinen Beschleunigungen; Flugzeuge ohne Ausrollen;
     Akkusativ in den Antworten zum Ausrollen; Hinweis zur Einheitenprobe passend zur gesuchten Größe.
+- 20.11.2026: M10 Schritt 3a-3 (Baustein „Gewicht und Gravitation“ in „Kräfte“, Spur B). Entscheidungen:
+  - **Zwei Rechenarten statt einer je Thema:** „gewicht“ (Masse und Gewichtskraft bis $g = G\,\frac{M}{R^2}$) und „gravitationsgesetz“ (Kraft
+    zwischen zwei Körpern bis Gewicht in der Höhe). So hat jede Stufe beide Seiten: das Alltägliche ($F_\mathrm{G} = m\,g$) und das Gesetz dahinter.
+    Die Höhe $g\left(\frac{R}{R + h}\right)^2$ war in PHYSIK.md nur „vorgemerkt“; sie gehört aber zum Abstand der Mittelpunkte, den der Plan
+    ausdrücklich nennt, und ist der typische Klausurfall (Satellit, Raumstation). Satellitenbahnen, Fluchtgeschwindigkeit und der Punkt zwischen
+    Erde und Mond, an dem sich die Anziehung aufhebt, bleiben draußen (nicht in der Vorlesung).
+  - **Daten der Himmelskörper** nach den frei zugänglichen Faktenblättern der NASA, auf drei Ziffern gerundet; Radien als mittlere Radien. Jede
+    Aufgabe nennt die Werte, mit denen sie rechnet, auch $G = 6{,}67 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$ (so wie in PHYSIK.md); gerechnet
+    wird mit genau diesen Werten. Gewichtskräfte als Angabe auf drei gültige Ziffern gerundet, die Masse daraus kommt dann leicht krumm heraus
+    (wie in einer echten Messung).
+  - **Falsche Formeln bleiben stehen, auch wenn sie zufällig fast dasselbe ergeben:** $G\,\frac{m_1 + m_2}{r^2}$ gibt bei winzigem $m$ fast den
+    richtigen Wert, $\frac{1}{r}$ bei $r = 1\,\mathrm{m}$ genau ihn. Als Formel sind sie trotzdem falsch (Einheit, Hochzahl); in den Zahlen-Schritten
+    danach fallen solche Werte weg (6 % Abstand wie immer).
+  - **Fehler wiederverwenden:** Einheiten nicht umgerechnet (km, cm) ist `phys-vorsatz-nicht-umgerechnet`, Tonnen und Gramm `phys-kb-masse-nicht-kg`;
+    beide stehen schon in „Kräfte“. Neu sind nur die 18 Fehler, die es erst mit Gewicht und Gravitation gibt (`phys-grav-…`).
+  - **Bilder ohne neues Bauteil:** Das Freikörperbild aus 3a-1 bekommt eine Maßlinie mit Namen (`span`) und frei stehende Namen (`label`); Kugeln
+    dürfen einen Namen tragen. Damit zeichnet es Kraftmesser auf zwei Himmelskörpern (gleiche Masse, Pfeile im Verhältnis der $g$), den
+    Himmelskörper mit Radius und zwei Körper mit gleich langen Kräften und den Abständen. Bahnen sind maßstäblich, wenn der Körper sichtbar über der
+    Oberfläche liegt (sonst ein Mindestabstand und der Hinweis „nicht maßstäblich“, der unter dem Ergebnis steht, wie bei allen Bildern mit
+    erfundenen Abständen).
+  - **Freier Modus zeigt Kräftebilder:** Bisher erschien im freien Modus nur „Bewegung abspielen“; jetzt auch das Kräftebild beim Ergebnis (nach
+    „Richtig!“ und am Ende des Lösungswegs). Das gilt auch für „Kraft und Beschleunigung“.
+  - **Sehr große und sehr kleine Zahlen:** Kräfte zwischen Sonne und Planeten liegen über $10^{21}\,\mathrm{N}$, zwischen Kugeln im Labor um
+    $10^{-8}\,\mathrm{N}$. `valueLatex` (Anzeige mit drei gültigen Ziffern) und `toRat` (Toleranz, freier Modus) rechnen dafür jetzt über die
+    Zehnerpotenz (`preciseRat` in `phys/motion.ts`); vorher scheiterte die Umwandlung ab $10^{21}$, und sehr kleine Werte verloren Ziffern. Für alle
+    übrigen Werte bleibt alles gleich.
+  - **Wissensfragen:** jede falsche Antwort mit eigener Begründung als Frage (die allgemeinen Texte der Denkfehler verrieten sonst die Antwort,
+    etwa bei der Raumstation oder den zwei Waagen). Der bekannte Denkfehler „der schwerere Körper übt die größere Kraft aus“ aus 3a-1 zählt auch
+    beim Apfel, der die Erde anzieht.
+  - **Nach der unabhängigen Prüfung** (Daten der Himmelskörper, alle Ergebnisse, Folgefehler und die Zahlen der Wissensfragen nachgerechnet:
+    richtig): Drehwaage mit Abständen ab $20\,\mathrm{cm}$ (bei $10\,\mathrm{cm}$ hätten sich die Bleikugeln durchdrungen; ein Test prüft jetzt die
+    Radien aus Masse und Dichte); $g = G\,\frac{m + M}{R^2}$ zählt als „Masse des Körpers in $g$ stehen gelassen“ (der Text zur Summe der Massen
+    sprach von der falschen Einheit, die es dort nicht gibt); $F_\mathrm{G} = \frac{g}{m}$ zählt als „mal und geteilt verwechselt“, nicht als
+    „falsch herum umgestellt“; der Rat „neuer Wert oben“ beim umgedrehten Verhältnis ist gestrichen (er führte beim Heben in den Fehler); Texte zu
+    $g$ statt $G$, zum fehlenden Quadrat und zu nicht umgerechneten Vorsätzen (auch Zenti) allgemeiner; Dativ in den Bildbeschreibungen („über dem
+    Mond“); „Welcher Anteil bleibt?“ statt „Um welchen Faktor kleiner?“ (doppeldeutig); $\sqrt{k}$ mit drei Nachkommastellen, damit man damit
+    weiterrechnen kann; drei neue Denkfehler, wo eine Antwort einen unpassenden trug; beim Satelliten als dritte falsche Antwort „Durchmesser statt
+    Radius“ ($r = 2R + h$), sonst kamen niedrige Bahnen (ISS bei 400 km, Mondfähre) nie dran. Der Test ordnet jetzt jeden falschen Wert jedes
+    Schritts mit eigener Rechnung seinem Fehler zu und wertet die richtigen Formeln mit Zahlen aus.
 - 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
   kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
   dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.

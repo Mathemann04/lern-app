@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
-**Schritte 3a-1 und 3a-2 fertig** (20.11.2026, Freikörperbild und Newtons Axiome; Kraft und Beschleunigung); als Nächstes 3a-3 (Gewicht und
-Gravitation).
+**Schritt 3a fertig** (20.11.2026, 3a-1 Freikörperbild und Newtons Axiome; 3a-2 Kraft und Beschleunigung; 3a-3 Gewicht und Gravitation); als
+Nächstes 3b (Kräfte addieren und zerlegen, Seile und Rollen, Federn).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -467,7 +467,21 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        der Fahrt“ (Freikörperbild mit den waagrechten Kräften im Verhältnis der Beträge, Pfeile für $v$ und $a$; im Ansatz und beim Ergebnis) und
        „Bewegung abspielen“. 8 Wissensfragen, 10 neue Rechenfehler (dazu 12 aus den Bewegungen und Einheiten und „resultierende Kraft null“ aus
        3a-1), 6 Denkfehler, vier Lernkarten. Die Tätigkeit „Kräfte“ hat jetzt den freien Modus (Freikörperbild und Axiome bleiben geführt).
-     - **3a-3:** Gewicht und Gravitation: Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz mit dem Abstand der Mittelpunkte.
+     - **3a-3 (fertig, 20.11.2026):** Baustein „Gewicht und Gravitation“ (Id `gravitation`) mit zwei Rechenarten, alles auch frei. „gewicht“:
+       Grundlagen $F_\mathrm{G} = m\,g$ (Gewichtskraft oder Masse, auf der Erde mit 18 Körpern vom Koffer bis zur Tafel Schokolade oder auf neun
+       anderen Himmelskörpern: Mond, Mars, Venus, Merkur, Titan, Europa, Ganymed, Pluto, Ceres, mit zehn Körpern für den Weltraum wie Gesteinsprobe,
+       Erkundungsfahrzeug, Landesonde); Vertiefung Gewichtskraft von einem Himmelskörper auf einen anderen umrechnen (Masse, „Masse dort?“,
+       Gewichtskraft dort) und „Wie viel Masse kann man dort mit derselben Kraft heben?“; Klausurniveau $g = G\,\frac{M}{R^2}$ aus Masse und
+       Radius bzw. Durchmesser des Himmelskörpers (Ansatz, Radius in Metern, $g$, Gewichtskraft). „gravitationsgesetz“: Grundlagen
+       $F = G\,\frac{m_1\,m_2}{r^2}$ mit 15 Paaren (Drehwaage, Kugeln, Personen, Öltanker, Erde und Mond, Sonne und Planeten, Monde von Mars bis
+       Neptun), auch „Mit welcher Kraft zieht der leichtere den schwereren an?“; Vertiefung $r$ aus der Lage (zwei Kugeln aus Stahl, Blei, Messing,
+       Granit oder Beton mit Lücke zwischen den Oberflächen; 15 Satelliten und Sonden in der Höhe $h$, $r = R + h$); Klausurniveau Gewichtskraft an
+       Bord eines Raumschiffs in der Höhe $h$ über $\left(\frac{R}{R + h}\right)^2$ und „In welcher Höhe ist die Gewichtskraft nur noch ein
+       $k$-tel?“ ($\frac{r}{R} = \sqrt{k}$, $h = r - R$). Bilder: Gewichtskraft am Kraftmesser auf zwei Himmelskörpern nebeneinander (gleiche Masse,
+       Pfeile im Verhältnis der $g$; beim Heben gleich lang), Himmelskörper mit Körper an der Oberfläche und Radius, zwei Körper mit gleich langen
+       Kräften aufeinander zu und Maßlinien für $r$, $R$, $h$, $d$ und die halben Durchmesser (im Abstands-Schritt schon in der Frage; Bahnen
+       maßstäblich, wo es geht, sonst mit Hinweis). Der freie Modus zeigt jetzt auch Kräftebilder (auch bei „Kraft und Beschleunigung“).
+       9 Wissensfragen, 18 neue Rechenfehler (dazu „Masse nicht in kg“ und „Vorsatz nicht umgerechnet“), 9 neue Denkfehler, vier Lernkarten.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
@@ -907,6 +921,14 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   vergessen; Masse nicht in Kilogramm; Fahrwiderstand mit falschem Vorzeichen; Masse in der allgemeinen Lösung vergessen; Grenzfall falsch
   gelesen. Denkfehler: Masse und Kraft verwechselt, mehr Masse beschleunigt oder bremst besser, Masse spielt keine Rolle, bei gleichbleibender
   Geschwindigkeit keine Antriebskraft, größte Kraft als resultierende, Kräfte ohne Richtung addiert.
+  Seit 3a-3 (`phys-grav-…`, Prüfung in `phys/gravitation.test.ts`): bei $F_\mathrm{G} = m\,g$ mal und geteilt verwechselt, falsch herum
+  umgestellt, Masse und Gewichtskraft gleichgesetzt, $g$ des falschen Himmelskörpers, Masse mit dem Ort umgerechnet, Gewichtskraft unverändert
+  übernommen, Verhältnis falsch herum; im Gravitationsgesetz $r$ nicht quadriert, Massen addiert, $g$ statt $G$, Masse des Körpers in $g$ stehen
+  gelassen; Durchmesser statt Radius, Abstand der Oberflächen statt der Mittelpunkte, Höhe statt Abstand vom Mittelpunkt, Höhe vergessen, Kraft
+  und Gegenkraft nach den Massen verschieden groß, Wurzel beim Abstand vergessen, Abstand vom Mittelpunkt als Höhe. Denkfehler: Masse hängt vom Ort
+  ab, im Weltraum keine Gravitation, Anziehung fällt einfach mit dem Abstand, hängt nur von den Massen ab oder wächst mit dem Abstand (wie ein
+  Gummiband), Abstand von der Oberfläche, Federwaage zeigt überall die Masse, $g$ hängt nur von der Masse ab, ein kleinerer Himmelskörper hat immer
+  das kleinere $g$.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:

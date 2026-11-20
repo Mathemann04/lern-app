@@ -18,8 +18,8 @@ export type SceneProp =
   | { readonly kind: 'wedge'; readonly points: readonly Pt[]; readonly corner: Pt; readonly from: number; readonly to: number; readonly tex: string }
   // Kiste, Klotz, Buch …: Rechteck um center, gedreht um angle; main = der freigeschnittene Körper (kräftig), sonst blass
   | { readonly kind: 'box'; readonly center: Pt; readonly w: number; readonly h: number; readonly angle: number; readonly main: boolean; readonly tex?: string }
-  // Ball oder Kugel
-  | { readonly kind: 'ball'; readonly center: Pt; readonly r: number; readonly main: boolean }
+  // Ball oder Kugel (seit Schritt 3a-3 auch Himmelskörper), optional mit Namen tex darin
+  | { readonly kind: 'ball'; readonly center: Pt; readonly r: number; readonly main: boolean; readonly tex?: string }
   // Seil oder Kabel als Linienzug
   | { readonly kind: 'rope'; readonly points: readonly Pt[] }
   // feste Rolle mit Halterung zum Punkt mount
@@ -34,6 +34,11 @@ export type SceneProp =
   | { readonly kind: 'path'; readonly points: readonly Pt[] }
   // Bewegung (v) oder Beschleunigung (a) des Körpers als dünner Pfeil neben ihm: keine Kraft
   | { readonly kind: 'motion'; readonly from: Pt; readonly angle: number; readonly length: number; readonly tex: string; readonly label: Pt }
+  // Maßlinie (seit Schritt 3a-3: Abstand der Mittelpunkte, Höhe, Radius) von from nach to mit Endstrichen; Name tex an der Mitte,
+  // auf der Seite side (1: links der Richtung from → to, bei einer Linie nach rechts also darüber; −1: darunter)
+  | { readonly kind: 'span'; readonly from: Pt; readonly to: Pt; readonly tex: string; readonly side: 1 | -1 }
+  // Name ohne Pfeil (seit Schritt 3a-3: Himmelskörper unter ihrem Bild), Mitte at
+  | { readonly kind: 'label'; readonly at: Pt; readonly tex: string }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -114,6 +119,14 @@ export function labelHalf(tex: string): Pt {
     .replace(/\\[a-z]+/g, '')
     .replace(/[{}_^\s]/g, '')
   return { x: 4 + visible.length * 4.2, y: 9 }
+}
+
+// Mitte des Namens einer Maßlinie: neben der Mitte der Linie, auf ihrer Seite
+export function spanLabel(p: Extract<SceneProp, { kind: 'span' }>): Pt {
+  const mid = { x: (p.from.x + p.to.x) / 2, y: (p.from.y + p.to.y) / 2 }
+  const d = sub(p.to, p.from)
+  const n = { x: (-d.y / (len(d) || 1)) * p.side, y: (d.x / (len(d) || 1)) * p.side }
+  return add(mid, n, labelHalf(p.tex).y + 3)
 }
 
 // Körper der Szene (Kiste, Ball) als gedrehte Rechtecke: Namen weichen ihnen aus, Pfeile ragen aus ihnen heraus
@@ -233,6 +246,15 @@ export function propPoints(p: SceneProp): Pt[] {
       return [p.from, p.to]
     case 'motion':
       return [p.from, add(p.from, dir(p.angle), p.length), add(p.label, { x: -8, y: -8 }), add(p.label, { x: 8, y: 8 })]
+    case 'span': {
+      const at = spanLabel(p)
+      const half = labelHalf(p.tex)
+      return [p.from, p.to, add(at, { x: -half.x, y: -half.y }), add(at, half)]
+    }
+    case 'label': {
+      const half = labelHalf(p.tex)
+      return [add(p.at, { x: -half.x, y: -half.y }), add(p.at, half)]
+    }
   }
 }
 
@@ -277,6 +299,11 @@ export function mirrorProp(p: SceneProp): SceneProp {
       return { ...p, from: m(p.from), to: m(p.to) }
     case 'motion':
       return { ...p, from: m(p.from), angle: norm360(180 - p.angle), label: m(p.label) }
+    case 'span':
+      // gespiegelt dreht sich die Richtung um: die Seite wechseln, damit der Name auf derselben Seite bleibt
+      return { ...p, from: m(p.from), to: m(p.to), side: p.side === 1 ? -1 : 1 }
+    case 'label':
+      return { ...p, at: m(p.at) }
   }
 }
 
