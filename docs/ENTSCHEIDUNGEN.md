@@ -2723,3 +2723,9 @@ Neue Entscheidungen unten anfügen.
   - **Typischer Fehler beim Ergebnis:** mit Vorzeichenschema der vergessene Pol ungerader Ordnung (der rechteste, dann ist links davon
     alles falsch; die Felder des falschen Schemas rot, die Kurve liegt sichtbar außerhalb), sonst die hebbare Lücke als Pol (rot
     gestrichelt); ohne passende Stelle kein Knopf. Ein Pol gerader Ordnung zu vergessen ändert das Schema nicht und fehlt darum.
+  - **Nach der unabhängigen Prüfung** (10 200 Aufgaben mit eigener exakter Polynomrechnung nachgerechnet: Stellen, Ordnungen, Kringel,
+    Felder, Sätze, Reihenfolge, Fehler und Kurve ohne Befund): Ohne Nullstelle heißt es „keine Nullstelle, denn keine Nullstelle des
+    Zählers liegt in $D_f$“ statt „die Kurve trifft die Achse nirgends“ (an einer hebbaren Lücke mit Wert 0 kommt sie ihr beliebig nahe);
+    der Browser-Test zu „Bewegung reduzieren“ liest den Zustand jetzt einmal, statt zu warten, bis die Animation vorbei wäre. Bewusst so
+    gelassen: Der Ausschnitt steht von Anfang an fest (aus allen Stellen), damit das Bild zwischen den Schritten nicht springt; dass er
+    über die schon gezeigten Stellen hinausreicht, verrät keine bestimmte Stelle.

@@ -110,7 +110,8 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
         stage(
           zs.map((z) => z.at),
           zs.length === 0
-            ? 'Im Bild: keine Nullstelle. Die Kurve trifft die $x$-Achse nirgends.'
+            ? // nicht „trifft die Achse nirgends“: an einer hebbaren Lücke mit Wert 0 kommt die Kurve der Achse beliebig nahe
+              'Im Bild: keine Nullstelle, denn keine Nullstelle des Zählers liegt in $D_f$.'
             : `Im Bild: ${zs.length === 1 ? 'Nullstelle' : 'Nullstellen'} bei ${list(zs.map((z) => `${xIs(z.at)} (N${z.order})`))}. Bei ungerader Ordnung geht die Kurve durch die Achse, bei gerader berührt sie sie nur.`,
         ),
       )

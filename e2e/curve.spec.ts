@@ -134,7 +134,9 @@ test('Bild „Graph entsteht mit“ bei „Bewegung reduzieren“: Nachzeichnen 
   await solveWholeTask(page, 'luecken.4-44')
   const result = page.getByTestId('result').getByTestId('curve-sketch')
   await result.getByRole('button', { name: 'Nachzeichnen' }).click()
-  await expect(result).toHaveAttribute('data-state', 'done')
+  // einmal lesen, ohne zu warten: Liefe die Animation (2,75 s), stünde hier noch „run“
+  await page.waitForTimeout(400)
+  expect(await result.getAttribute('data-state')).toBe('done')
   await result.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
   await expect(result.locator('[data-mistake="pole"]')).toBeAttached()
   await expect(result.getByText('als Pol', { exact: false })).toBeVisible()
