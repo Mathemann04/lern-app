@@ -21,7 +21,7 @@ import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
 import { FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
 import { CURVE_ERROR_RULES } from './curve/curveErrorRules.ts'
 import { MECH_ERROR_RULES } from './mech/errorRules.ts'
-import { PHYS_ERROR_RULES } from './phys/errorRules.ts'
+import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './phys/errorRules.ts'
 import { BEWEGUNG_MISCONCEPTIONS } from './phys/misconceptions/bewegung.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
 import { KRAEFTE_MISCONCEPTIONS } from './phys/misconceptions/kraefte.ts'
@@ -80,7 +80,8 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // seit Schritt 3a-1
   'phys-kraefte': [
     ...KRAEFTE_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
-    ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-kraefte').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+    // seit 3a-2 dazu die Fehler aus den Bewegungen und Einheiten, die in „Kraft und Beschleunigung“ vorkommen
+    ...PHYS_ERROR_RULES.filter((r) => r.course === 'phys-kraefte' || KRAEFTE_BORROWED.includes(r.id)).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Werkstoffkunde (M5): Denkfehler der Wissensfragen „wk-mis-“ (als Aussage) und Rechenfehler „wk-“ (als Formel) je Thema
   'wk-gruppen': [

@@ -357,7 +357,7 @@ const weightTilted = (body: Noun, at: Pt, alpha: number, m: number): Cand => ({
 
 const R = {
   zero: 'Sie ist $0$: Die Kräfte heben sich auf.',
-  down: 'Sie zeigt senkrecht nach unten.',
+  down: 'Sie zeigt senkrecht nach unten, zur Erde hin.',
   up: 'Sie zeigt senkrecht nach oben.',
 }
 

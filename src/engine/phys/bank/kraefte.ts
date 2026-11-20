@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -16,7 +16,17 @@ const single = (q: Omit<SingleChoice, 'kind'>): SingleChoice => ({ ...q, kind: '
 
 const FK = 'freikoerper'
 const AX = 'axiome'
-const CARD = { fk: 'phys-freikoerperbild', arten: 'phys-kraftarten', newton: 'phys-newton-resultierende', paar: 'phys-actio-reactio' } as const
+const GG = 'grundgesetz'
+const CARD = {
+  fk: 'phys-freikoerperbild',
+  arten: 'phys-kraftarten',
+  newton: 'phys-newton-resultierende',
+  paar: 'phys-actio-reactio',
+  gg: 'phys-grundgesetz',
+  bewegung: 'phys-kraft-bewegung',
+  widerstand: 'phys-fahrwiderstand',
+  faktor: 'phys-kraft-faktor',
+} as const
 
 // ---------------------------------------------------------------- Freikörperbild
 
@@ -436,6 +446,182 @@ const AX_FREIFALL = single({
   cards: [CARD.newton],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL]
+// ---------------------------------------------------------------- Kraft und Beschleunigung (Schritt 3a-2)
+
+const GG_NEWTON = single({
+  id: 'ph-k-gg-newton',
+  no: 121,
+  level: 1,
+  fact: 'newton-unit',
+  part: GG,
+  title: 'Die Einheit Newton',
+  prompt: T`Was bedeutet $1\,\mathrm{N}$?`,
+  correct: { id: 'r', text: T`Die Kraft, die einen Körper mit $1\,\mathrm{kg}$ mit $1\,\mathrm{m/s^2}$ beschleunigt: $1\,\mathrm{N} = 1\,\mathrm{kg{\cdot}m/s^2}$.` },
+  wrong: [
+    { id: 'f1', text: T`Eine Masse von $1\,\mathrm{kg}$; Newton und Kilogramm sind zwei Namen für dasselbe.`, misconception: 'phys-mis-kraft-masse', why: { detailed: 'Kilogramm misst die Masse, Newton die Kraft: zwei verschiedene Größen. Welches Gesetz verbindet sie?', short: 'Masse und Kraft sind verschiedene Größen.' } },
+    { id: 'f2', text: T`Die Kraft, die einen Körper mit $1\,\mathrm{m/s}$ gleichförmig weiterbewegt.`, misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f3', text: T`Die Gewichtskraft, mit der $1\,\mathrm{kg}$ auf der Erde nach unten zieht.`, misconception: 'phys-mis-kraft-masse', why: { detailed: T`Die Gewichtskraft von $1\,\mathrm{kg}$ ist $m\,g = 9{,}81\,\mathrm{N}$, nicht $1\,\mathrm{N}$. Das Newton ist über das 2. Axiom festgelegt, nicht über die Erde.`, short: 'Was liefert $F = m\\,a$ mit $1\\,\\mathrm{kg}$ und $g$?' } },
+  ],
+  hint: T`Setze in $F = m\,a$ die Einheiten ein.`,
+  explanation: {
+    detailed: T`Aus dem 2. Axiom $F = m\,a$ folgt die Einheit der Kraft: $1\,\mathrm{N} = 1\,\mathrm{kg} \cdot 1\,\mathrm{m/s^2}$. Masse (in $\mathrm{kg}$) und Kraft (in $\mathrm{N}$) sind verschiedene Größen; die Gewichtskraft von $1\,\mathrm{kg}$ ist auf der Erde etwa $9{,}81\,\mathrm{N}$.`,
+    short: T`$1\,\mathrm{N} = 1\,\mathrm{kg{\cdot}m/s^2}$.`,
+  },
+  cards: [CARD.gg],
+})
+
+const GG_KONSTANT = single({
+  id: 'ph-k-gg-konstant',
+  no: 122,
+  level: 1,
+  fact: 'constant-force',
+  part: GG,
+  title: 'Gleichbleibende Kraft',
+  prompt: 'Auf einen Wagen wirkt längs der Fahrt eine gleichbleibende resultierende Kraft, sonst nichts. Was geschieht mit ihm?',
+  correct: { id: 'r', text: 'Er wird gleichmäßig schneller: Seine Beschleunigung bleibt gleich.' },
+  wrong: [
+    { id: 'f1', text: 'Er fährt mit einer gleichbleibenden Geschwindigkeit, die zur Kraft passt.', misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f2', text: 'Er wird erst schneller und fährt dann gleichförmig weiter, sobald er seinen Schwung hat.', misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f3', text: 'Er bleibt stehen, bis die Kraft größer ist als seine Masse.', misconception: 'phys-mis-kraft-masse' },
+  ],
+  hint: T`Das 2. Axiom: $F_\mathrm{res} = m\,a$. Was bleibt gleich, wenn $F_\mathrm{res}$ gleich bleibt?`,
+  explanation: {
+    detailed: T`Nach dem 2. Axiom legt die resultierende Kraft die Beschleunigung fest, $a = \frac{F_\mathrm{res}}{m}$, nicht die Geschwindigkeit. Bleibt die Kraft gleich, bleibt $a$ gleich: Die Geschwindigkeit wächst gleichmäßig weiter, solange die Kraft wirkt.`,
+    short: 'Gleiche Kraft, gleiche Beschleunigung.',
+  },
+  cards: [CARD.gg, CARD.newton],
+})
+
+const GG_AUSSAGEN = multiAt(1)({
+  id: 'ph-k-gg-aussagen',
+  no: 123,
+  fact: 'second-law-proportions',
+  part: GG,
+  title: 'Kraft, Masse, Beschleunigung',
+  prompt: T`Welche Aussagen zu $F_\mathrm{res} = m\,a$ stimmen?`,
+  correct: ['Bei doppelter Kraft und gleicher Masse wird die Beschleunigung doppelt so groß.', 'Bei gleicher Kraft wird ein doppelt so schwerer Körper halb so stark beschleunigt.'],
+  wrong: [
+    { id: 'f1', text: 'Bei gleicher Kraft wird ein schwerer Körper stärker beschleunigt, weil er mehr Schwung hat.', misconception: 'phys-mis-masse-hilft', why: { detailed: 'Masse ist Trägheit: Sie wehrt sich gegen jede Änderung der Bewegung, sie hilft nicht dabei. Stelle das 2. Axiom nach der Beschleunigung um.', short: 'Masse ist Trägheit.' } },
+    { id: 'f2', text: T`$F$ ist die größte der Kräfte, die auf den Körper wirken.`, misconception: 'phys-mis-resultierende-groesste' },
+    { id: 'f3', text: 'Die Masse spielt keine Rolle: Gleiche Kraft gibt jedem Körper dieselbe Beschleunigung.', misconception: 'phys-mis-masse-egal' },
+  ],
+  hint: T`Stelle nach $a$ um: $a = \frac{F_\mathrm{res}}{m}$.`,
+  explanation: {
+    detailed: T`Aus $a = \frac{F_\mathrm{res}}{m}$: Die Beschleunigung wächst mit der Kraft und fällt mit der Masse. $F_\mathrm{res}$ ist die Summe aller Kräfte mit Richtung, nicht die größte einzelne.`,
+    short: T`$a = \frac{F_\mathrm{res}}{m}$.`,
+  },
+  cards: [CARD.gg],
+})
+
+const GG_BELADEN = single({
+  id: 'ph-k-gg-beladen',
+  no: 221,
+  level: 2,
+  fact: 'loaded-truck-braking',
+  part: GG,
+  title: 'Beladen bremsen',
+  prompt: 'Ein Lkw bremst einmal leer und einmal beladen, jeweils aus derselben Geschwindigkeit und mit derselben Bremskraft bis zum Stillstand. Wie ist der Bremsweg beladen?',
+  correct: { id: 'r', text: T`Länger: Die Verzögerung $|a| = \frac{F_\mathrm{B}}{m}$ ist kleiner.` },
+  wrong: [
+    { id: 'f1', text: 'Kürzer: Die schwere Ladung drückt den Lkw auf die Straße, er bremst besser.', misconception: 'phys-mis-masse-hilft', why: { detailed: 'Die Bremskraft ist hier fest vorgegeben; die Ladung macht sie nicht größer. Was bewirkt dieselbe Kraft an einem Körper mit mehr Masse?', short: 'Die Bremskraft ist fest.' } },
+    { id: 'f2', text: 'Gleich lang: Wie beim freien Fall spielt die Masse keine Rolle.', misconception: 'phys-mis-masse-egal', why: { detailed: 'Beim freien Fall wächst die Kraft (die Gewichtskraft) mit der Masse, darum kürzt sie sich. Hier ist die Bremskraft fest. Wie hängt die Verzögerung dann von der Masse ab?', short: 'Hier wächst die Kraft nicht mit der Masse.' } },
+    { id: 'f3', text: 'Kürzer: Ein schwerer Körper hat mehr Kraft, mit der er sich gegen die Bewegung stemmt.', misconception: 'phys-mis-kraft-masse' },
+  ],
+  hint: T`Die Bremskraft ist fest. Wie hängt die Verzögerung von der Masse ab, und der Bremsweg $s_\mathrm{B} = \frac{v_0^2}{2\,|a|}$ von der Verzögerung?`,
+  explanation: {
+    detailed: T`Bei gleicher Bremskraft ist $|a| = \frac{F_\mathrm{B}}{m}$ beladen kleiner, der Bremsweg $s_\mathrm{B} = \frac{m\,v_0^2}{2\,F_\mathrm{B}}$ also länger, genau im Verhältnis der Massen. Beim freien Fall ist es anders, weil dort die Kraft (die Gewichtskraft) selbst mit der Masse wächst.`,
+    short: T`$s_\mathrm{B} \sim m$ bei gleicher Bremskraft.`,
+  },
+  cards: [CARD.faktor, CARD.bewegung],
+})
+
+const GG_GLEICHFOERMIG = single({
+  id: 'ph-k-gg-gleichfoermig',
+  no: 222,
+  level: 2,
+  fact: 'steady-drive',
+  part: GG,
+  title: 'Gleichmäßig fahren',
+  prompt: 'Ein Auto fährt mit gleichbleibender Geschwindigkeit geradeaus über eine ebene Straße. Was gilt für die Antriebskraft?',
+  correct: { id: 'r', text: 'Sie ist genauso groß wie der Fahrwiderstand; die resultierende Kraft ist $0$.' },
+  wrong: [
+    { id: 'f1', text: 'Sie ist $0$, weil das Auto nicht schneller wird.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
+    { id: 'f2', text: 'Sie ist größer als der Fahrwiderstand, sonst käme das Auto nicht voran.', misconception: 'phys-mis-bewegung-braucht-kraft' },
+    { id: 'f3', text: 'Sie ist umso größer, je schneller das Auto fährt, auch ohne Fahrwiderstand.', misconception: 'phys-mis-kraft-proportional-v' },
+  ],
+  hint: 'Gleichbleibende Geschwindigkeit heißt $a = 0$. Welche Kräfte wirken längs der Fahrt?',
+  explanation: {
+    detailed: T`Bei gleichbleibender Geschwindigkeit ist $a = 0$, also nach dem 2. Axiom $F_\mathrm{A} - F_\mathrm{W} = 0$. Der Motor muss nur den Fahrwiderstand (Roll- und Luftwiderstand) aufheben; ohne Antrieb würde das Auto langsamer.`,
+    short: T`$F_\mathrm{A} = F_\mathrm{W}$.`,
+  },
+  cards: [CARD.widerstand, CARD.newton],
+})
+
+const GG_KISTE = multiAt(2)({
+  id: 'ph-k-gg-kiste',
+  no: 223,
+  fact: 'resultant-two-forces',
+  part: GG,
+  title: 'Zwei Kräfte an einer Kiste',
+  prompt: T`Eine Kiste wird über den Boden gezogen: Längs des Bodens wirken die Zugkraft $300\,\mathrm{N}$ nach rechts und die Gleitreibungskraft $120\,\mathrm{N}$ nach links. Welche Aussagen stimmen?`,
+  correct: [T`Die resultierende Kraft beträgt $180\,\mathrm{N}$ und zeigt nach rechts.`, 'Die Kiste wird nach rechts beschleunigt.'],
+  wrong: [
+    { id: 'f1', text: T`Die resultierende Kraft ist die größere der beiden, $300\,\mathrm{N}$.`, misconception: 'phys-mis-resultierende-groesste' },
+    { id: 'f2', text: T`Die resultierende Kraft ist $420\,\mathrm{N}$, weil beide Kräfte auf die Kiste wirken.`, misconception: 'phys-mis-betraege-addiert' },
+    { id: 'f3', text: T`Die Kiste gleitet gleichförmig mit der Geschwindigkeit, die zu $180\,\mathrm{N}$ gehört.`, misconception: 'phys-mis-kraft-proportional-v' },
+  ],
+  hint: 'Kräfte längs einer Geraden: gleiche Richtung addieren, Gegenrichtung abziehen.',
+  explanation: {
+    detailed: T`Die Kräfte zeigen in entgegengesetzte Richtungen: $F_\mathrm{res} = 300\,\mathrm{N} - 120\,\mathrm{N} = 180\,\mathrm{N}$ nach rechts (senkrecht heben sich Gewichtskraft und Normalkraft auf). Nach dem 2. Axiom wird die Kiste damit gleichmäßig nach rechts beschleunigt, sie gleitet nicht gleichförmig.`,
+    short: T`$F_\mathrm{res} = 180\,\mathrm{N}$ nach rechts.`,
+  },
+  cards: [CARD.gg],
+})
+
+const GG_AUSROLLEN = single({
+  id: 'ph-k-gg-ausrollen',
+  no: 321,
+  level: 3,
+  fact: 'coasting',
+  part: GG,
+  title: 'Ausrollen',
+  prompt: 'Ein Auto rollt mit ausgekuppeltem Motor auf ebener Straße aus. Warum wird es langsamer?',
+  correct: { id: 'r', text: 'Der Fahrwiderstand ist jetzt die resultierende Kraft und zeigt gegen die Fahrt.' },
+  wrong: [
+    { id: 'f1', text: 'Ohne Antriebskraft fehlt die Kraft, die die Bewegung erhält.', misconception: 'phys-mis-bewegung-braucht-kraft' },
+    { id: 'f2', text: 'Der Schwung ist nach einer Weile aufgebraucht, auch ganz ohne Widerstand.', misconception: 'phys-mis-bewegung-braucht-kraft' },
+    { id: 'f3', text: 'Die resultierende Kraft ist $0$, weil kein Motor mehr zieht; das Auto wird trotzdem von selbst langsamer.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
+  ],
+  hint: 'Welche Kräfte wirken längs der Fahrt, wenn der Motor nicht mehr antreibt?',
+  explanation: {
+    detailed: T`Längs der Fahrt wirkt nur noch der Fahrwiderstand, gegen die Fahrtrichtung: $-F_\mathrm{W} = m\,a$, also $a < 0$. Ohne Widerstand rollte das Auto nach dem 1. Axiom gleichförmig weiter; langsamer wird es nur durch eine Kraft.`,
+    short: T`$-F_\mathrm{W} = m\,a$: Der Widerstand bremst.`,
+  },
+  cards: [CARD.widerstand, CARD.newton],
+})
+
+const GG_HOECHST = single({
+  id: 'ph-k-gg-hoechst',
+  no: 322,
+  level: 3,
+  fact: 'top-speed',
+  part: GG,
+  title: 'Höchstgeschwindigkeit',
+  prompt: 'Ein Auto beschleunigt mit voller Antriebskraft; der Luftwiderstand wächst mit der Geschwindigkeit. Wann erreicht es seine Höchstgeschwindigkeit?',
+  correct: { id: 'r', text: 'Wenn der Fahrwiderstand so groß geworden ist wie die Antriebskraft: Dann ist die resultierende Kraft $0$.' },
+  wrong: [
+    { id: 'f1', text: 'Wenn die Antriebskraft $0$ ist, denn bei gleichbleibender Geschwindigkeit braucht es keine.', misconception: 'phys-mis-gleichfoermig-antrieb-null' },
+    { id: 'f2', text: 'Wenn die resultierende Kraft am größten ist, denn große Kraft heißt große Geschwindigkeit.', misconception: 'phys-mis-kraft-proportional-v' },
+    { id: 'f3', text: 'Wenn die Antriebskraft die größte Kraft am Auto ist.', misconception: 'phys-mis-resultierende-groesste' },
+  ],
+  hint: 'Solange die resultierende Kraft in Fahrtrichtung zeigt, wird das Auto schneller.',
+  explanation: {
+    detailed: T`Solange $F_\mathrm{A} > F_\mathrm{W}$ ist, gibt es eine resultierende Kraft in Fahrtrichtung, und das Auto wird schneller. Mit der Geschwindigkeit wächst der Luftwiderstand, bis $F_\mathrm{W} = F_\mathrm{A}$: Dann ist $a = 0$, und das Auto fährt mit der Höchstgeschwindigkeit gleichförmig weiter.`,
+    short: T`Höchstgeschwindigkeit bei $F_\mathrm{W} = F_\mathrm{A}$.`,
+  },
+  cards: [CARD.widerstand],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }
