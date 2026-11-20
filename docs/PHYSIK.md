@@ -24,7 +24,8 @@ unter „Vorschlag für M10“; sie wird erst im Plan zu M10 festgelegt.
 | Kinematik 1 | mittlere und momentane Geschwindigkeit (Sekante und Tangente) und Beschleunigung, $x$-$t$-, $v$-$t$-, $a$-$t$-Diagramme (Steigung und Fläche), Ableiten und Integrieren mit Anfangswert, gleichförmige und gleichmäßig beschleunigte Bewegung (auch mit Startzeit $t_0$), freier Fall, senkrechter Wurf; Drehbewegung: Winkel im Bogenmaß, mittlere und momentane $\omega$ und $\alpha$, Periode und Frequenz, Ort auf der Kreisbahn, Bahngeschwindigkeit, Ketten- und Zahnradtrieb, Tangential- und Radialbeschleunigung, Gegenüberstellung Translation und Rotation |
 | Kinematik 2 | Drehbewegung in Vektorform ($\vec v = \vec\omega \times \vec r$, $\vec a = \vec\alpha \times \vec r + \vec\omega \times \vec v$), Überlagerung von Bewegungen, waagerechter und schiefer Wurf in Komponenten, Bahngleichung, Wurfweite und größte Weite, Gipfelhöhe, Wurf von erhöhter Stelle (bester Winkel unter 45°), Vorgehen bei Würfen in fünf Schritten |
 | Kräfte | Impuls und Impulserhaltung (auch bei veränderlicher Masse), Newtons drei Axiome und die Überlagerung von Kräften als „4. Axiom“, Masse und Gewicht, Freischneiden, Gleichgewicht in Komponenten, Vorgehen beim 2. Axiom mit Plausibilitätsprüfung, Kraftstoß, Gravitationsgesetz, schiefe Ebene, Normalkraft, Haft-, Gleit- und Rollreibung (Ursachen, Tabelle der Reibungszahlen, Stick-Slip, Stribeck-Kurve), Reibung in Flüssigkeiten und Gasen, Seilkräfte (Körper über Rolle, Kette von Körpern), Federn (Hooke, Kennlinien, parallel und in Reihe, Spannung und Dehnung), Inertialsysteme, Trägheitskräfte (d'Alembert, Aufzug), Zentripetal- und Zentrifugalkraft |
-| Noch ohne Unterlagen | laut Inhaltsübersicht später im Semester: Arbeit, Energie, Leistung; Stöße; Schwingungen (frei, gedämpft, erzwungen, Resonanz) und Wellen. Kommen in diese Datei, sobald der Nutzer sie hochlädt |
+| Teil 4: Trägheitsmoment, Energie, Stöße | Coriolis-Kraft und frei fallender Aufzug (Rest der Kräfte), Drehmoment, Trägheitsmoment (Punktmassen, Integral, Grundkörper, Steiner, Trägheitsradius), $M = I\alpha$, Arbeit (auch als Fläche), Energieformen und Energieerhaltung, Leistung, Stöße (elastisch, vollplastisch, an der Wand, schräg, ballistisches Pendel) |
+| Noch ohne Unterlagen | laut Inhaltsübersicht später im Semester: Drehimpuls und Rollen (falls die Vorlesung sie bringt), Schwingungen (frei, gedämpft, erzwungen, Resonanz) und Wellen. Kommen in diese Datei, sobald der Nutzer sie hochlädt |
 
 Die Übungsblätter: Blatt 1 Einheiten, Genauigkeit und gleichförmige Bewegung; Blatt 2
 gleichmäßig beschleunigte Bewegung, Fall, Wurf, Einholen, erste Drehbewegungen;
@@ -52,13 +53,16 @@ beschriften. Für die Probeklausur in M10.
 | Impuls | $p$, für ein System $P = \sum p_i$ | kg·m/s = N·s | |
 | Arbeit, Energie | $W$, $E$ | J = N·m = kg·m²/s² | Formelzeichen $W$ nicht mit der Einheit W verwechseln |
 | Leistung | $P$ | W = J/s = kg·m²/s³ | $P$ heißt auch der Gesamtimpuls |
+| Energieformen | $E_{kin}$, $E_{pot}$, $E_{elast}$; Verformungsarbeit beim Stoß $Q$ | J | $Q$ ist hier keine Wärmemenge im Sinne der Wärmelehre |
+| Drehmoment | $M$ | N·m | auf zwei Folien heißt $M$ auch eine Masse ($I = M R_T^2$) |
+| Trägheitsmoment | $I$ (Folien), $J$ (Buch, eine Versuchsfolie) | kg·m² | Trägheitsradius $R_T$ in m |
 | Drehwinkel | $\theta$ (in Bildern auch $\varphi$) | rad, Umdrehung U, Grad | 1 rad ≈ 57,3° ≈ 0,159 U; eine Umdrehung = 360° = $2\pi$ rad |
 | Winkelgeschwindigkeit | $\omega$ (auch „Kreisfrequenz“) | rad/s = s⁻¹ (in Lösungen auch 1/s) | |
 | Winkelbeschleunigung | $\alpha$ | rad/s² = s⁻² | $\alpha$ heißt in Wurf- und Kräfteaufgaben auch ein Winkel |
 | Frequenz, Drehzahl | $f$ (Drehzahl auch $n$) | Hz = s⁻¹; U/min | |
 | Periode | $T$ | s | $T$ heißt in Textbüchern auch die Seilkraft |
 | Anzahl Umdrehungen | $N$ | U | $\theta = 2\pi N$ |
-| Federkonstante | $k$, in der Technik $D$ | N/m = kg/s² | |
+| Federkonstante | $k$, in der Technik $D$ (Folien zu Energie: $D$) | N/m = kg/s² | Federkraft dort $F_D$ bzw. $F_{Zug}$ |
 | Reibungszahl | $\mu_H$, $\mu_G$, $\mu_R$ | ohne Einheit | kann größer als 1 sein |
 | Konstante der Fluidreibung | $d$ | N·s/m = kg/s | kommt bei der Dämpfung wieder |
 | Spannung, Dehnung | $\sigma = F/A_0$, $\varepsilon = \Delta L/L_0$ | N/m² (N/mm² = MPa); ohne Einheit, oft % | in der Werkstoffkunde heißt der Querschnitt $S_0$ (docs/WERKSTOFFKUNDE.md); $\varepsilon$ ist in der Formelsammlung auch der Neigungswinkel |
@@ -247,6 +251,92 @@ Spannung und Dehnung samt Diagramm stehen ausführlich in docs/WERKSTOFFKUNDE.md
 Physik nur $\sigma = F/A_0$ und $\varepsilon = \Delta L / L_0$ anwenden. Seilkraft
 (N) nicht mit Spannung $\sigma$ (N/mm²) verwechseln.
 
+## Drehmoment, Trägheitsmoment, Energie, Stöße (Folien Teil 4)
+
+Folien vom 20.11.2026 (33 Seiten, Lückenfolien, alle gesichtet, keine fehlt). Die ersten
+drei Seiten schließen die Kräfte ab (Coriolis-Kraft, frei fallender Aufzug). Leer sind
+die Lösungsfelder zu einer Feder mit angehängter Last, zur Leistung eines
+Wasserkraftwerks und zur schiefen Ebene hin und zurück.
+
+- **Coriolis-Kraft und frei fallender Aufzug** (Rest der Kräfte): Ein Körper, der sich in
+  einem drehenden System mit $\vec v_K$ bewegt, erfährt $\vec F_C = 2m\,\vec v_K \times \vec\omega$;
+  auf der Nordhalbkugel wird er nach rechts abgelenkt, daher drehen Hoch und Tief in
+  entgegengesetztem Sinn. Im frei fallenden Aufzug hebt die Trägheitskraft $-m\vec g$ das
+  Gewicht auf (schwerelos).
+- **Drehmoment:** $M = r F \sin\alpha$, als Vektor $\vec M = \vec r \times \vec F$, Einheit
+  N·m; $r$ Abstand von der Achse zum Angriffspunkt, $\alpha$ Winkel zwischen $\vec r$ und
+  $\vec F$. Der Hebelarm $r\sin\alpha$ ist der Abstand der Wirkungslinie von der Achse;
+  geht die Wirkungslinie durch die Achse, ist $M = 0$.
+- **Trägheitsmoment** (Folien $I$, Buch und eine Versuchsfolie $J$): $I = \sum m_i r_i^2$
+  mit $r_i$ als Abstand zur Achse, $I = \int r^2\,dm$, Einheit kg·m²; $M = I\alpha$
+  (Gegenstück zu $F = ma$: $F$ zu $M$, $m$ zu $I$, $a$ zu $\alpha$). Um die
+  Schwerpunktachse: Stab $\frac{1}{12} m l^2$, Vollzylinder und Scheibe
+  $\frac12 m R^2$ (Herleitung über dünne Ringe), Hohlzylinder
+  $\frac12 m (R_a^2 + R_i^2)$, dünnwandig $m R^2$, Vollkugel $\frac25 m R^2$. Steiner für
+  eine parallele Achse im Abstand $l$: $I = I_S + m l^2$; daraus Achse am Rand:
+  Vollzylinder $\frac32 m R^2$, dünner Ring $2 m R^2$, Stab um ein Ende
+  $\frac13 m l^2$. Trägheitsradius $R_T = \sqrt{I/m}$. Liegen alle Massen in einer Ebene,
+  gilt $I_z = I_x + I_y$.
+- **Arbeit:** $W = \int \vec F \cdot d\vec s$, bei fester Kraft $W = F s\cos\alpha$; Fläche
+  unter der $F$-$s$-Kurve, die Kraft ist die Steigung der $W$-$s$-Kurve; Federarbeit
+  $\frac12 D x^2$; $1\,\mathrm J = 1\,\mathrm{N\,m}$.
+- **Energie:** $E_{kin} = \frac12 m v^2$, $E_{pot} = m g h$ (Lageenergie),
+  $E_{elast} = \frac12 D x^2$; ohne Reibung bleibt ihre Summe gleich, mit Reibung geht die
+  Arbeit $F_R\,s$ als Wärme verloren.
+- **Leistung:** $\bar P = \frac{\Delta W}{\Delta t}$, $P = \frac{dW}{dt} = \vec F \cdot \vec v$,
+  $W = \int P\,dt$ (Fläche unter $P$-$t$); $1\,\mathrm W = 1\,\mathrm{J/s}$.
+- **Stöße** (Index 0 = vorher): Ohne äußere Kräfte bleibt der Gesamtimpuls. Elastisch
+  bleiben Impuls und kinetische Energie: $v_1 = \frac{2(m_1 v_{10} + m_2 v_{20})}{m_1 + m_2} - v_{10}$,
+  für $v_2$ die Indizes tauschen; die Relativgeschwindigkeit kehrt sich um,
+  $v_2 - v_1 = v_{10} - v_{20}$; gleiche Massen tauschen ihre Geschwindigkeiten; an einer
+  starren Wand wird $v_1 = -v_{10}$ (die Wand nimmt den Impuls $2 m_1 v_{10}$ auf); trifft
+  ein Körper schräg auf eine Wand, kehrt sich nur die Komponente senkrecht zur Wand um.
+  „Unelastisch“ heißt auf den Folien vollplastisch: gemeinsame Geschwindigkeit
+  $v = \frac{m_1 v_{10} + m_2 v_{20}}{m_1 + m_2}$, die Verformungsarbeit $Q$ ist der Verlust
+  an kinetischer Energie; ruht der zweite Körper, ist
+  $Q = E_{kin,0}\,\frac{m_2}{m_1 + m_2}$ (gleiche Massen: die Hälfte). Ballistisches
+  Pendel: erst der Stoß (Impuls), dann das Aufschwingen (Energie). Kürzel der Folien: IES
+  (Impulserhaltungssatz), EES (Energieerhaltungssatz). Teilelastische Stöße, Stoßzahl,
+  Drehimpuls, Rotationsenergie und Rollen stehen nicht auf diesen Folien (nur im Buch).
+
+| Art | Schema (kurz) | Typische Fehler | Wohin |
+| --- | --- | --- | --- |
+| Drehmomente berechnen und ordnen | Abstand Achse–Angriffspunkt, Winkel zwischen $\vec r$ und $\vec F$, $M = rF\sin\alpha$; Kraft durch die Achse oder längs des Stabs gibt 0 | $\sin\alpha$ vergessen; Abstand vom Stabende statt von der Achse; Kraft durch die Achse nicht als 0 erkannt; $\vec F \times \vec r$ statt $\vec r \times \vec F$ | Drehung starrer Körper |
+| Trägheitsmoment von Punktmassen um eine Achse | je Masse den Abstand zur gewählten Achse (um die $x$-Achse zählt $y$, um die $z$-Achse $\sqrt{x^2 + y^2}$), $\sum m r^2$, in SI umrechnen; in der Ebene $I_z = I_x + I_y$ | $r$ nicht quadriert; Abstand zum Ursprung statt zur Achse; um die $x$-Achse mit den $x$-Werten gerechnet; g·cm² nicht umgerechnet; $I_z = \sqrt{I_x^2 + I_y^2}$ | Drehung starrer Körper |
+| Trägheitsmoment aus der Tabelle und mit Steiner | Grundkörper erkennen, $I_S$, Abstand der Achsen, $I_S + m l^2$; Trägheitsradius $\sqrt{I/m}$ | Formel der Schwerpunktachse für eine andere Achse; ganze Länge statt halber; Durchmesser statt Radius; Steiner vergessen oder abgezogen; Voll- und Hohlzylinder vertauscht; $\frac m2 (R_a^2 - R_i^2)$; Kugel $\frac23$; Wurzel beim Trägheitsradius vergessen | Drehung starrer Körper |
+| Zusammengesetzter Körper | Teile je mit Steiner auf dieselbe Achse beziehen, addieren (Anzahl der Teile) | Teile um verschiedene Achsen addiert; Anzahl vergessen | Drehung starrer Körper (Klausurniveau) |
+| Trägheitsmoment durch Integrieren | Volumenelement wählen (dünner Ring $2\pi r h\,dr$), $\rho\int r^2\,dV$, $m = \rho V$ einsetzen | falsches Volumenelement | Drehung starrer Körper (nutzt Integrieren) |
+| Winkelbeschleunigung aus dem Drehmoment | $I$ der Teile addieren, $M$, $\alpha = \frac{M}{I}$ | $M = I\omega$ | Drehung starrer Körper |
+| Arbeit einer Kraft | feste Kraft: $W = F s \cos\alpha$; aus dem $F$-$s$-Diagramm als Fläche, abschnittsweise | $\sin$ statt $\cos$; Fläche als Rechteck statt Dreieck | Arbeit und Energie |
+| Federarbeit, Feder mit angehängter Last | Gleichgewicht $D z = m g$ gibt die Dehnung, $W = \frac12 D z^2$ | $D z \cdot z$ statt $\frac12 D z^2$; $m g z$ (doppelt so groß) | Arbeit und Energie |
+| Arbeit beim beschleunigten Heben | Antriebskraft $m(g + a)$, Weg aus der Bewegung, $W = F s$; Probe $m g h + \frac12 m v^2$ | nur $m a$ oder nur $m g$; Vorzeichen im Ansatz; $\frac12$ beim Weg vergessen | Arbeit und Energie |
+| Energieerhaltung ohne Reibung | Nullniveau wählen, Energien vorher und nachher gleichsetzen, nach $v$ oder $h$ umstellen | Strecke statt Höhe; Masse nicht gekürzt | Arbeit und Energie |
+| Schiefe Ebene mit Reibung hinauf und zurück | Energie am Start = Lageenergie oben + Reibungsarbeit, daraus $F_R$; zurück: Lageenergie = kinetische Energie unten + Reibungsarbeit; prüfen, ob der Körper zurückrutscht | Strecke statt Höhe; Gewicht als Masse; Reibung auf dem Rückweg vergessen | Arbeit und Energie (Klausurniveau) |
+| Leistung | $\bar P = \frac{W}{t}$, $P = F v$; Wasserkraft: Volumenstrom, Massenstrom, $P = \dot m g h$, Wirkungsgrad aus tatsächlicher und möglicher Leistung | Zeichen $W$ mit der Einheit W verwechselt; Dichte oder Anzahl der Maschinen vergessen | Arbeit und Energie |
+| Elastischer gerader Stoß | Richtung festlegen (Vorzeichen), Formeln, Probe über die umgekehrte Relativgeschwindigkeit; Sonderfälle gleiche Massen und Wand | Vorzeichen beim Gegeneinanderstoß; „der stoßende Körper ruht danach immer“; Wand nimmt keinen Impuls auf | Impuls und Stöße |
+| Vollplastischer Stoß | gemeinsame Geschwindigkeit aus dem Impuls, $Q$ als Differenz der kinetischen Energien, Anteil am Anfang | Energieerhaltung angesetzt; $\frac{m_1}{m_1 + m_2}$ statt $\frac{m_2}{m_1 + m_2}$ | Impuls und Stöße |
+| Ballistisches Pendel | Stoß mit Impulserhaltung, dann Aufschwingen mit Energieerhaltung; auch rückwärts von der Höhe zur Geschwindigkeit | Energieerhaltung über den Stoß hinweg ($\frac12 m_1 v_{10}^2 = (m_1 + m_2) g h$) | Impuls und Stöße (Klausurniveau) |
+| Schräger Stoß an einer Wand | Geschwindigkeit zerlegen, senkrechte Komponente umkehren, parallele behalten | beide Komponenten umgekehrt | Impuls und Stöße (nutzt M7) |
+| Diagramme beim Stoß | $v$-$t$, $p$-$t$, $E$-$t$ zuordnen: Gesamtimpuls bleibt, Gesamtenergie nur beim elastischen Stoß | kinetische Energie beim vollplastischen Stoß als erhalten gezeichnet | Impuls und Stöße mit M6b |
+| Coriolis-Kraft, frei fallender Aufzug | Richtung über das Kreuzprodukt; im fallenden Aufzug Gewicht und Trägheitskraft gleich groß | Ablenkung nach links auf der Nordhalbkugel; Faktor 2 vergessen; Trägheitskraft in Richtung der Beschleunigung | Kräfte (Wissensfragen) |
+
+**Wissensfragen:** Eine Kraft, deren Wirkungslinie durch die Achse geht, dreht nicht.
+Das Trägheitsmoment hängt von der Achse ab; um die Schwerpunktachse ist es kleiner als um
+jede parallele Achse; addieren darf man nur um dieselbe Achse. Eine Kraft senkrecht zum
+Weg verrichtet keine Arbeit. Steigung und Fläche in $W$-$s$-, $W$-$t$- und
+$P$-$t$-Diagrammen. Die mechanische Energie bleibt nur ohne Reibung und Verformung
+erhalten, die gesamte Energie immer. Beim vollplastischen Stoß geht umso mehr Energie
+verloren, je schwerer der ruhende Körper ist. Impulserhaltung nur ohne äußere Kräfte.
+Einfallswinkel gleich Ausfallswinkel.
+
+**Bilder** (selbst gezeichnet): Stab mit Achse und verschiebbarer Kraft, Hebelarm
+gestrichelt; Punktmassen mit farbigen Abständen zur gewählten Achse; Zylinder aus dünnen
+Ringen; Achse parallel verschieben (Steiner); Tafel der Grundkörper; $F$-$s$-Diagramm
+mit Fläche neben der $W$-$s$-Kurve; Energiebalken für Rampe und schiefe Ebene;
+zwei Wagen auf einer Schiene mit Regler für das Massenverhältnis, dazu $v$-$t$, $p$-$t$
+und $E$-$t$; ballistisches Pendel in zwei Phasen; Kugel auf einer Drehscheibe, von außen
+und von der Scheibe aus gesehen.
+
 ## Vorgehen beim Lösen (Mindmap der Vorlesung, in eigenen Worten)
 
 1. **Verstehen:** Was ist gegeben, was gesucht, welche Bedingungen gibt es (auch
@@ -291,7 +381,10 @@ $\varepsilon$ bedeuten je nach Kapitel verschiedene Winkel; jede Aufgabe legt ih
 Bedeutung fest. In der App wird je Aufgabe eine Schreibweise durchgehalten (Vorschlag:
 die der Folien und der Formelsammlung); eingetippte Antworten erkennen beide
 Varianten. Das Lehrbuch nutzt teils andere Zeichen, zum Beispiel $F_H$ für die
-Haftreibung (Liste im Abschnitt „Lehrbuch“).
+Haftreibung (Liste im Abschnitt „Lehrbuch“). Bei Stößen schreiben die Folien $v_{10}$ für
+„vorher“ und $v_1$ für „nachher“, das Buch $v_1$ für „vorher“ und $v_1'$ für „nachher“:
+$v_1$ bedeutet also im Buch das Gegenteil. Den Abstand beim Satz von Steiner nennen die
+Folien $l$, das Buch $a$; „unelastisch“ heißt auf den Folien vollplastisch.
 
 ## Fehler in den Unterlagen
 
@@ -325,6 +418,16 @@ Alle hier genannten Fehler wurden am Bild der Unterlage nachgeprüft.
   widersprechende Angaben in einer Aufgabe ohne Hinweis. Die Lösungen runden fest auf
   zwei bis vier Stellen, nicht nach den signifikanten Stellen. Zu Blatt 3 Aufgabe 1
   und Blatt 4 Aufgabe 1b gibt es keine Lösung.
+- **Folien Teil 4 (Trägheitsmoment, Energie, Stöße):** Beim Beispiel zum
+  beschleunigten Heben steht der Ansatz $F = -mg + ma$; richtig ist $F = m(g + a)$ (der
+  hingeschriebene Wert passt zum richtigen Ansatz, in der letzten Zeile ist er in der
+  letzten Stelle falsch abgeschrieben). Der Hebelarm wird als Abstand der Achse zum
+  Angriffspunkt erklärt, zugleich gilt $M = rF\sin\alpha$; genau genommen ist $r$ der
+  Abstand zum Angriffspunkt und der Hebelarm $r\sin\alpha$ der Abstand der Wirkungslinie.
+  Die Tabelle nennt für den Hohlzylinder $m r^2$, das gilt nur dünnwandig. Kleinigkeiten
+  in den handschriftlichen Lösungen: eine Summe beginnt bei $i = 4$ statt $i = 1$, ein
+  Index $m_1$ statt $m_i$; eine Rangfolge von Drehmomenten ist mit Kraftbeträgen
+  geschrieben.
 - **Lehrbuch (Fotos):** Beim Additionstheorem für $\cos\alpha - \cos\beta$ fehlt das
   Minuszeichen (richtig $-2\sin\frac{\alpha + \beta}{2}\sin\frac{\alpha - \beta}{2}$);
   dadurch hat die Gleichung für den zweiten gekoppelten Schwinger das falsche
@@ -474,11 +577,17 @@ Fall, Kreisbewegung). Zusätzlich:
 | Impulsänderung bei Richtungswechsel | $\Delta\vec p = m(\vec v_2 - \vec v_1)$ komponentenweise; bei gleichem Tempo hat $\Delta\vec p$ den Betrag $2mv\sin\frac{\Delta\varphi}{2}$ | Beträge abgezogen (ergibt null) | M10 (nutzt M7) |
 | Rückstoß | ruhte das System vorher: $m_1 v_1 = -m_2 v_2$ | Vorzeichen | M10 |
 
-Nur im Buch: Raketengleichung, Coriolis-Kraft und Lotabweichung auf der rotierenden
-Erde, Kette auf einer rotierenden Scheibe (Krafteck nach d'Alembert), Schwerpunkt
+Nur im Buch: Raketengleichung, Lotabweichung auf der rotierenden Erde (die Coriolis-Kraft
+kommt seit Teil 4 auch in der Vorlesung vor), Kette auf einer rotierenden Scheibe (Krafteck nach d'Alembert), Schwerpunkt
 zweier Himmelskörper; erst, wenn die Vorlesung sie bringt.
 
-### Energie, Stöße, Drehung starrer Körper (noch ohne Folien; aus den Lösungen)
+### Energie, Stöße, Drehung starrer Körper (aus den Lösungen)
+
+Seit dem 20.11.2026 gibt es dazu Folien (Abschnitt „Drehmoment, Trägheitsmoment,
+Energie, Stöße“ oben); sie widersprechen dem Buch nicht. Nur im Buch bleiben Drehimpuls,
+Rotationsenergie, Rollen, Kreisel, teilelastischer Stoß mit Stoßzahl und der schiefe Stoß
+zweier Körper. Achtung: Das Buch schreibt $v_1$ für die Geschwindigkeit vor dem Stoß, die
+Folien für die danach.
 
 - **Energieerhaltung:** Fallgeschwindigkeit $\sqrt{2gh}$; Rückprall auf eine kleinere
   Höhe: Geschwindigkeit wächst mit der Wurzel der Höhe, daraus Energieverlust und
@@ -670,11 +779,12 @@ Unterlagen wurde danach selbst am Bild nachgeprüft.
 | Lehrbuch, Schwingungen und Wellen | Fotos | 22 Doppelseiten (S. 406–453; es fehlen S. 397–405, 408–409, 416–417) | Vorschau für die noch fehlenden Folien: Formeln, Aufgabenarten, typische Fehler, Bilder; ein Vorzeichenfehler im Buch |
 | Lehrbuch, Lösungen | Fotos | 18 (S. 831–855 und 876–885, vollständig) | Aufgabenarten zu Kinematik, Kräften, Energie, Stößen, Drehung, Schwingungen und Wellen; Stichproben nachgerechnet; Auffälligkeit bei der Ausgleichsrechnung |
 | Lehrbuch, Anhang | Foto | 1 (S. 924–925) | Konstanten, Normfallbeschleunigung, veraltete Einheiten für „Einheiten umrechnen“ |
+| Folien Teil 4: Trägheitsmoment, Energie, Stöße (Sichtung vom 20.11.2026) | Folien | 33 (keine fehlt; drei Lösungsfelder leer) | neuer Abschnitt mit Formeln, Aufgabenarten, typischen Fehlern, Wissensfragen und Bildern; Tabellen „Was die Vorlesung abdeckt“ und Formelzeichen ergänzt; zwei Fehler und Kleinigkeiten auf den Folien (selbst am Bild nachgeprüft); Unterschiede der Zeichen zum Buch |
 
 **Fehlende Unterlagen:** aus dem Lehrbuch S. 24–25, 32–69 (Ende der Kinematik mit den
 Übungen, Kräfte, Impuls, Arbeit und Energie, Stöße, Drehmoment) und S. 397–405,
 408–409, 416–417 (Grundlagen der Schwingung, Teile von Pendel und Dämpfung); Folien
-zu Arbeit, Energie, Stößen und Schwingungen; ein Übungsblatt zu Kräften; Altklausuren
+zu Schwingungen (und zu Drehimpuls und Rollen, falls die Vorlesung sie bringt); ein Übungsblatt zu Kräften; Altklausuren
 (bisher nur eine frühere Klausuraufgabe auf Blatt 4); Unterlagen zum Eingangstest; die
 im PDF fehlenden Folien und die ausgefüllten Lückenfolien.
 
