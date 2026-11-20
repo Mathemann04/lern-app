@@ -3101,3 +3101,8 @@ Neue Entscheidungen unten anfügen.
   - **Abfahren** endet am rechten Rand, nicht an der letzten Berührstelle: So sieht man, dass danach keine weitere Tangente kommt.
   - Die Hilfen für Zahlen mit Dezimalkomma in Bildern (`decimal`, `spoken`, `unbroken`) stehen jetzt in `ui/draw/graphAxes.ts` (beide Tangenten-Bilder
     nutzen sie).
+  - **Startbild:** möglichst weit weg von den Berührstellen und von allen Rändern (sonst lag $B$ manchmal dicht an einem Pol am oberen Rand), die Tangente
+    mindestens ein Zwanzigstel der Höhe neben $P$ (ein Zehntel schloss bei $P$ auf der Asymptote ganze Äste aus).
+  - **Nach der unabhängigen Prüfung** (2 250 Aufgaben nachgerechnet, Mathematik ohne Befund): Bei nur einer Tangente bleibt der bewegliche Punkt ohne Namen,
+    sobald die Tangente gefunden ist (sonst hießen zwei Punkte $B$). Dass $B$ beim Antippen des Bilds sofort an diese Stelle springt (auch beim Wischen zum
+    Scrollen), bleibt wie bei der Spielwiese der Mechanik.

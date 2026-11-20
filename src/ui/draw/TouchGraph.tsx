@@ -135,7 +135,8 @@ function TouchGraphOf({ input }: { input: TouchInput }) {
       return out
     }),
     { x: sx(p.x) + 10, y: sy(p.y) - 4, tex: 'P', color: COLOR.p },
-    ...(hit !== null && found.includes(hit) ? [] : [{ x: sx(s.u) + 10, y: sy(s.y) - 6, tex: 'B', color: COLOR.t }]),
+    // der bewegliche Punkt heißt B, außer an einer gefundenen Berührstelle oder wenn eine gefundene schon B heißt (nur eine Tangente)
+    ...((hit !== null && found.includes(hit)) || found.some((k) => tangents[k].pointName === 'B') ? [] : [{ x: sx(s.u) + 10, y: sy(s.y) - 6, tex: 'B', color: COLOR.t }]),
   ]
 
   const n = tangents.length

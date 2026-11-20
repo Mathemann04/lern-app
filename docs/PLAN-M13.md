@@ -1759,6 +1759,9 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   $P$; jede Berührstelle genau einmal mit Abstand 0; zwischen zwei anderen Stellen wechselt die Seite nur über einen Pol (keine weitere Lösung im Bild);
   Start; Einrasten; Abfahren (gleichmäßig, jede Stelle, Halt an jeder Berührstelle); Lernkarte; andere Arten ohne das Bild. Browser-Test in
   `e2e/tangents.spec.ts` (Regler, Ziehen im Bild mit Einrasten, typischer Fehler, Abfahren bei „Bewegung reduzieren“).
+- **Unabhängige Prüfung** (2 250 Aufgaben mit eigener Rechnung an der angezeigten Funktion, Nullstellen des Abstands auch weit außerhalb des Bilds
+  gesucht): Mathematik, Spur, Einrasten und Abfahren ohne Befund. Behoben: Bei nur einer Tangente hieß nach dem Finden auch der bewegliche Punkt $B$; er
+  bleibt dann ohne Namen.
 
 ## Bekannte Risiken
 
