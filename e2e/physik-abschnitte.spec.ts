@@ -75,6 +75,7 @@ test('Skizze als Antwort: falsches v-t-Diagramm mit Rückmeldung, dann das Bild 
   const wrong = answers(page).filter({ has: page.locator('[data-shape="a"]') })
   await wrong.click()
   await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
   await expect(page.getByText(/Stufen gehören ins/).first()).toBeVisible()
   await solveWholeTask(page)
   const figure = page.getByTestId('motion-figure')

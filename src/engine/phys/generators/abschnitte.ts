@@ -176,6 +176,9 @@ function phaseCaption(phases: readonly Phase[]): string {
 
 type SketchOption = { readonly content: string; readonly sketch: MotionSketch; readonly rule?: string }
 
+// Text mit $…$-Formeln als eine Formel (für established, das als Formel gesetzt wird): Text in \text{…}, Formeln wie sie sind
+const asLatex = (content: string) => content.split('$').map((part, i) => (i % 2 === 1 ? part : part ? T`\text{${part}}` : '')).join('')
+
 // Schritt „Skizze“: Diagramme als Antworten (die richtige ohne Regel)
 function sketchStep(rng: Rng, focus: string | undefined, o: { readonly id: string; readonly title: string; readonly question: string; readonly options: readonly SketchOption[]; readonly hint: string; readonly detailed: string; readonly card: string }): GuidedStep | null {
   const right = o.options.find((x) => x.rule === undefined)!
@@ -190,7 +193,7 @@ function sketchStep(rng: Rng, focus: string | undefined, o: { readonly id: strin
     choices,
     hint: o.hint,
     explanation: { detailed: o.detailed, short: right.content },
-    established: right.content,
+    established: asLatex(right.content),
     cards: [o.card],
   }
 }

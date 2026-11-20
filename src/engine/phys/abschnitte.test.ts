@@ -213,6 +213,8 @@ describe('Bewegung in Abschnitten: Schritte und Fehler', () => {
         expectRenderable(step.hint, calc.form)
         expectRenderable(step.explanation.detailed, calc.form)
         expectRenderable(step.explanation.short, calc.form)
+        // was der Schritt festhält, wird als Formel gesetzt (Lösungsweg, Lernkarte)
+        for (const e of [step.established ?? []].flat()) expect(latexProblem(e, { checkUgly: false }), `${calc.form} ${step.id}: ${e}`).toBeNull()
         for (const card of step.cards) expect(cardById(card), card).toBeDefined()
       }
       expect(latexProblem(t.resultLatex!, { checkUgly: false }), calc.form).toBeNull()
