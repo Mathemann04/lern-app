@@ -23,7 +23,7 @@ werden mit einer **Klausur von 90 Minuten** geprüft.
 | 1 | Physik 1 (**mit Chemie**) | Klausur 90 min, Vorleistung | Chemie: M4; Physik: M10 |
 | 1 | Technische Mechanik 1: Statik | Klausur 90 min | M11 |
 | 1 und 2 | Werkstoffkunde (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | M5 |
-| 1 | Konstruktion 1 | Klausur 90 min | **fehlt** (Vorschlag unten) |
+| 1 | Konstruktion 1 | Klausur 90 min | M15 (Rahmen in PLAN-M15.md, Unterlagen fehlen noch) |
 | 1 | CAx 1 (CAD und Visualisieren) | Prüfung 30 min (Art nicht genannt) | **fehlt** (eignet sich nur zum Teil) |
 | 2 | Mathematik 2 | Klausur 90 min | später |
 | 2 | Physik 2 (mit Labor) | Klausur 90 min, Laborarbeit als Vorleistung | später |
