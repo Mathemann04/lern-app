@@ -360,12 +360,13 @@ export const BEWEGUNG_BLOCKS: readonly Block[] = [
   { id: 'fall', title: 'Freier Fall und senkrechter Wurf', note: 'Fallzeit und Aufprall, Gipfel, Steig- und Flugzeit, Wurf von einer Höhe', group: 'phys-bewegung' },
   { id: 'einholen', title: 'Einholen und Treffen', note: 'zwei Körper, Ortsfunktionen gleichsetzen, späterer Start, Anfahren aus dem Stand, Fahrplan', group: 'phys-bewegung' },
   { id: 'abschnitte', title: 'Bewegung in Abschnitten', note: 'anfahren, gleichförmig, bremsen; Fallschirm und Rakete; Fahrt mit zwei Grenzen; Diagramme der Abschnitte', group: 'phys-bewegung' },
+  { id: 'funktionen', title: 'Bewegungsfunktionen', note: 'Ortsfunktion ableiten, Geschwindigkeit integrieren mit Startwert, Umkehrpunkt, Messpunkte zur Bewegungsgleichung', group: 'phys-bewegung' },
 ]
 
 export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
-  2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
-  3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte'],
+  1: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
+  2: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
+  3: ['gleichfoermig', 'beschleunigt', 'fall', 'einholen', 'abschnitte', 'funktionen'],
   4: [],
   5: [],
 }

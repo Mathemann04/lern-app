@@ -562,9 +562,10 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
       expect(onCards.has(id), `${id} steht auf keiner Karte der Bewegungen`).toBe(true)
     }
     // die Regeln dieses Bausteins: nicht aus „Gleichförmige Bewegung“, nicht die des Falls (Schritt 2a-3, fall.test.ts) und nicht die
-    // von „Einholen und Treffen“ (Schritt 2b-1, einholen.test.ts) und „Bewegung in Abschnitten“ (Schritt 2b-2, abschnitte.test.ts)
+    // von „Einholen und Treffen“ (Schritt 2b-1, einholen.test.ts), „Bewegung in Abschnitten“ (Schritt 2b-2, abschnitte.test.ts) und
+    // „Bewegungsfunktionen“ (Schritt 2b-3, funktionen.test.ts)
     const old = new Set(physGenerators(COURSE).filter((g) => g.part === 'gleichfoermig').flatMap((g) => g.errors))
-    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id) && !/^phys-(fall|quad|ein|abs)-/.test(r.id))
+    const fresh = PHYS_ERROR_RULES.filter((r) => r.course === COURSE && !old.has(r.id) && !/^phys-(fall|quad|ein|abs|fkt)-/.test(r.id))
     expect(fresh.length).toBeGreaterThanOrEqual(18)
     for (const rule of fresh) {
       expect(errors.has(rule.id), rule.id).toBe(true)
@@ -599,7 +600,7 @@ describe('Beschleunigen und Bremsen: Schritte und Fehler', () => {
   it('ohne Fokus gibt jede Nummer eine Aufgabe (keine Situation, deren Zahlen nie passen)', () => {
     for (const level of LEVELS) {
       let built = 0
-      for (let i = 0; i < 3600; i++) {
+      for (let i = 0; i < 4400; i++) {
         const ref = refAt(level, i)
         if (!ofPart(ref)) continue
         expect(PHYS_CALCS.generatedCalc(COURSE, ref), `${level}-${ref.seed}`).not.toBeNull()

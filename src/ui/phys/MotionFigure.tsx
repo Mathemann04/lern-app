@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { type MotionFigure as MotionFigureData, accelerationAt, endOf, positionAt, sectionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
+import { type MotionFigure as MotionFigureData, type MotionPiece, accelerationAt, endOf, pieceA, pieceV, positionAt, sectionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.ts'
@@ -102,15 +102,19 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
       for (const p of pieces) vs.push(p.v0 * figure.vFactor)
     }
     const marks = figure.marks.map((m) => m.at)
+    // Messpunkte (seit Schritt 2b-3) liegen im Bild
+    for (const pt of figure.points ?? []) (pt.panel === 'x' ? marks : vs).push(pt.panel === 'x' ? pt.value : pt.value * figure.vFactor)
     const xr = axisRange(Math.min(...xs, ...marks), Math.max(...xs, ...marks))
     const vr = axisRange(Math.min(0, ...vs), Math.max(0, ...vs))
     const tr = { lo: t0, hi: t1, step: niceStep(t1 - t0, 5) }
-    const aMax = Math.max(...all.flat().map((p) => Math.abs(p.a)), 1e-12)
-    const aValues = all.flat().map((p) => p.a * (figure.aFactor ?? 1))
+    // Beschleunigung an beiden Enden jedes Stücks (seit Schritt 2b-3 ändert sie sich mit dem Ruck j gleichmäßig)
+    const aEnds = all.flat().flatMap((p) => [pieceA(p, p.t0), pieceA(p, p.t1)])
+    const aMax = Math.max(...aEnds.map(Math.abs), 1e-12)
+    const aValues = aEnds.map((a) => a * (figure.aFactor ?? 1))
     const ar = axisRange(Math.min(0, ...aValues), Math.max(0, ...aValues))
     // Platz für die Pfeile auf der Seite, in die sie zeigen (auch a gegen die Bewegung)
-    const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a < -1e-12))
-    const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a > 1e-12))
+    const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && aEnds.some((a) => a < -1e-12))
+    const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && aEnds.some((a) => a > 1e-12))
     return { xr, vr, tr, ar, vMax: Math.max(...vs.map(Math.abs), 1e-9), aMax, back, ahead }
   }, [figure, t0, t1])
 
@@ -190,20 +194,21 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     pts.push(`${tx(until).toFixed(1)},${y(f(until)).toFixed(1)}`)
     return pts.join(' ')
   }
+  // Punkte der v-t-Kurve eines Stücks bis end: Gerade aus zwei Punkten, mit Ruck (seit Schritt 2b-3) eine Parabel aus vielen
+  const vPoints = (p: MotionPiece, end: number) => {
+    const n = p.j ? Math.max(2, Math.ceil(((end - p.t0) / (t1 - t0)) * STEPS)) : 1
+    return Array.from({ length: n + 1 }, (_, i) => p.t0 + ((end - p.t0) * i) / n).map((tt) => `${tx(tt).toFixed(1)} ${yv(pieceV(p, tt) * figure.vFactor).toFixed(1)}`)
+  }
   // v-t: je Stück eine eigene Linie (Sprünge ohne senkrechte Striche)
   const vPieces = (until: number, pieces = figure.pieces) =>
     pieces
       .filter((p) => p.t0 < until + 1e-12)
-      .map((p) => {
-        const end = Math.min(p.t1, until)
-        return { p, d: `M ${tx(p.t0).toFixed(1)} ${yv((p.v0 * figure.vFactor)).toFixed(1)} L ${tx(end).toFixed(1)} ${yv((p.v0 + p.a * (end - p.t0)) * figure.vFactor).toFixed(1)}` }
-      })
+      .map((p) => ({ p, d: `M ${vPoints(p, Math.min(p.t1, until)).join(' L ')}` }))
   const area = (() => {
     const pts = [`${tx(t0).toFixed(1)},${yv(0).toFixed(1)}`]
     for (const p of figure.pieces) {
       if (p.t0 > t + 1e-12) break
-      const end = Math.min(p.t1, t)
-      pts.push(`${tx(p.t0).toFixed(1)},${yv(p.v0 * figure.vFactor).toFixed(1)}`, `${tx(end).toFixed(1)},${yv((p.v0 + p.a * (end - p.t0)) * figure.vFactor).toFixed(1)}`)
+      pts.push(...vPoints(p, Math.min(p.t1, t)).map((pt) => pt.replace(' ', ',')))
     }
     pts.push(`${tx(t).toFixed(1)},${yv(0).toFixed(1)}`)
     return pts.join(' ')
@@ -216,6 +221,26 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const v2At = (tt: number) => (second ? velocityAt(second.pieces, tt) * figure.vFactor : 0)
   const meet = figure.meet
   const met = meet !== undefined && t >= meet.t - 1e-9 * Math.max(1, Math.abs(meet.t))
+  // seit Schritt 2b-3: Sekante zwischen zwei Zeiten, Tangente zur Zeit figure.tangent (erst, wenn die Zeit dort ist; so kurz, dass
+  // sie im Diagramm bleibt), Messpunkte
+  const secantSpan = figure.secantSpan
+  const tangentLine = (() => {
+    const at = figure.tangent
+    if (at === undefined || t < at - 1e-9) return null
+    const slope = velocityAt(figure.pieces, at)
+    const y = xAt(at)
+    // je Seite höchstens ein Fünftel der Zeitachse, und nur so weit, wie die Gerade im Bereich der x-Achse bleibt
+    const room = (up: boolean) => (Math.abs(slope) < 1e-12 ? Infinity : ((up ? xr.hi - y : y - xr.lo) / Math.abs(slope)) * 0.98)
+    const from = Math.max(t0, at - Math.min((t1 - t0) / 5, room(slope < 0)))
+    const to = Math.min(t1, at + Math.min((t1 - t0) / 5, room(slope > 0)))
+    return { from, to, y0: y + slope * (from - at), y1: y + slope * (to - at) }
+  })()
+  const pointsIn = (panel: 'x' | 'v') =>
+    (figure.points ?? [])
+      .filter((pt) => pt.panel === panel)
+      .map((pt) => (
+        <circle key={`p${panel}${pt.t}`} cx={tx(pt.t)} cy={panel === 'x' ? yx(pt.value) : yv(pt.value * figure.vFactor)} r={4} fill="none" stroke="var(--vec-b)" strokeWidth="2.5" data-point={panel} />
+      ))
   const panel = (label: string, r: { lo: number; hi: number; step: number }, y: (val: number) => number, testId: string, content: ReactNode) => (
     <svg viewBox={`0 0 ${W} ${PT + PH + 30}`} className="h-auto w-full" role="img" aria-label={label} data-testid={testId}>
       {gridLines(r.lo, r.hi, r.step).map((g) => (
@@ -494,6 +519,18 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
               <line x1={tx(t0)} y1={yx(xAt(t0))} x2={tx(t1)} y2={yx(xAt(t1))} stroke="var(--vec-b)" strokeWidth="2" strokeDasharray="6 4" data-secant="true" />
             )}
             <polyline points={curve(xAt, yx, t)} fill="none" stroke="var(--vec-a)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            {/* Sekante und Tangente über der Kurve, sonst verschwinden sie, wo die Kurve fast gerade ist */}
+            {secantSpan && t >= secantSpan.to - 1e-9 && (
+              <g data-secant="true">
+                <line x1={tx(secantSpan.from)} y1={yx(xAt(secantSpan.from))} x2={tx(secantSpan.to)} y2={yx(xAt(secantSpan.to))} stroke="var(--vec-b)" strokeWidth="2.5" strokeDasharray="6 4" />
+                {[secantSpan.from, secantSpan.to].map((tt) => (
+                  <circle key={`sec${tt}`} cx={tx(tt)} cy={yx(xAt(tt))} r={3.5} fill="var(--vec-b)" />
+                ))}
+              </g>
+            )}
+            {tangentLine && (
+              <line x1={tx(tangentLine.from)} y1={yx(tangentLine.y0)} x2={tx(tangentLine.to)} y2={yx(tangentLine.y1)} stroke="var(--vec-b)" strokeWidth="2.5" strokeLinecap="round" data-tangent="true" />
+            )}
             {second && (
               <g data-curve="second">
                 <polyline points={curve(x2At, yx, t1)} fill="none" stroke={COLOR_B} strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
@@ -506,10 +543,11 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
                 <line x1={PL} x2={tx(meet.t)} y1={yx(meet.x)} y2={yx(meet.x)} stroke="var(--vec-b)" strokeWidth="1.5" strokeDasharray="4 3" />
                 <circle cx={tx(meet.t)} cy={yx(meet.x)} r={6} fill="none" stroke="var(--vec-b)" strokeWidth="2.5" />
                 <text x={tx(meet.t) + (tx(meet.t) > W - 90 ? -9 : 9)} y={yx(meet.x) + (yx(meet.x) < PT + 20 ? 16 : -8)} fontSize="11" textAnchor={tx(meet.t) > W - 90 ? 'end' : 'start'} fill="var(--vec-b)">
-                  Treffpunkt
+                  {meet.label ?? 'Treffpunkt'}
                 </text>
               </g>
             )}
+            {pointsIn('x')}
             {second && <circle cx={tx(t)} cy={yx(x2At(t))} r={4.5} fill={COLOR_B} className="stroke-zinc-50" strokeWidth="2" />}
             <circle cx={tx(t)} cy={yx(x)} r={4.5} fill="var(--vec-a)" className="stroke-zinc-50" strokeWidth="2" />
           </>
@@ -527,6 +565,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
             {vPieces(t).map(({ p, d }) => (
               <path key={`done${p.t0}`} d={d} fill="none" stroke="var(--vec-a)" strokeWidth="3" strokeLinecap="round" />
             ))}
+            {pointsIn('v')}
             <circle cx={tx(t)} cy={yv(vAt(t))} r={4.5} fill="var(--vec-a)" className="stroke-zinc-50" strokeWidth="2" />
           </>
         ))}
@@ -534,12 +573,12 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
           panel(`a in ${(figure.aUnit ?? '').replace('^2', '²')}`, ar, ya, 'motion-at', (
             <>
               {figure.pieces.map((p) => (
-                <line key={`af${p.t0}`} x1={tx(p.t0)} x2={tx(p.t1)} y1={ya(p.a * (figure.aFactor ?? 1))} y2={ya(p.a * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
+                <line key={`af${p.t0}`} x1={tx(p.t0)} x2={tx(p.t1)} y1={ya(pieceA(p, p.t0) * (figure.aFactor ?? 1))} y2={ya(pieceA(p, p.t1) * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
               ))}
               {figure.pieces
                 .filter((p) => p.t0 < t + 1e-12)
                 .map((p) => (
-                  <line key={`ad${p.t0}`} x1={tx(p.t0)} x2={tx(Math.min(p.t1, t))} y1={ya(p.a * (figure.aFactor ?? 1))} y2={ya(p.a * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeWidth="3" strokeLinecap="round" data-step={p.a * (figure.aFactor ?? 1)} />
+                  <line key={`ad${p.t0}`} x1={tx(p.t0)} x2={tx(Math.min(p.t1, t))} y1={ya(pieceA(p, p.t0) * (figure.aFactor ?? 1))} y2={ya(pieceA(p, Math.min(p.t1, t)) * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeWidth="3" strokeLinecap="round" data-step={p.j ? undefined : p.a * (figure.aFactor ?? 1)} data-slope={p.j ? p.j * (figure.aFactor ?? 1) : undefined} />
                 ))}
               <circle cx={tx(t)} cy={ya(aShown)} r={4.5} fill="var(--vec-b)" className="stroke-zinc-50" strokeWidth="2" />
             </>
