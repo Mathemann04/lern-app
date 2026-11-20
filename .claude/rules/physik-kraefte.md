@@ -66,3 +66,25 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   Richtung übereinander, Boden als Hindernis für die Namen) und `motionFigure`. Karten `phys-grundgesetz`, `phys-kraft-bewegung`,
   `phys-fahrwiderstand`, `phys-kraft-faktor`. Tests `phys/grundgesetz.test.ts` (Angaben aus dem Text, eigene Formeln, Einheitenfehler als Faktor
   3,6 bzw. 1000, Bild, Fehler je Stufe), `kraefte.test.ts` prüft nur noch die Fehler ohne `phys-kb-`; Browser-Test `e2e/physik-grundgesetz.spec.ts`.
+- Baustein „Gewicht und Gravitation“ (3a-3, Id `gravitation`, Fragen ab Nummer 31, Teil `GR` in `bank/kraefte.ts`) `generators/gravitation.ts`, zwei
+  Rechenarten, beide frei. Daten: `CELESTIALS` (Erde und neun weitere mit `g`, Masse `M` als `Sci` = [Mantisse, Hochzahl], mittlerer Radius `R` in km;
+  Index `name` wie `g_\mathrm{Mond}`), `THINGS` (18, `space` = auch auf anderen Himmelskörpern, `igen` unbestimmt im Genitiv), `LIFTERS`, `PAIRS` (15,
+  Text mit {m1} {m2} {r}, `rFactor` 100/1000 für cm/km), `MATERIALS` (Kugeln: Masse aus Dichte und Durchmesser auf zwei Ziffern), `SATELLITES` (15),
+  `ORBITS`, `FRACTIONS`. $G = 6{,}67 \cdot 10^{-11}$ steht in jeder Aufgabe (`G_GIVEN`), gerechnet wird mit `G_CONST`. Rechenart `gewicht`: Stufe 1
+  `gewichtBasic` (F, m auf der Erde; K, mK auf einem anderen Himmelskörper, dann Zeichen mit Ort `F_\mathrm{G,Mond}`), Stufe 2 `gewichtTransfer`
+  (hin/zurueck/quer: Masse, „Masse dort“, Gewichtskraft dort) und `hebenTask`, Stufe 3 `fallbeschleunigungTask` (radius/durchmesser: Ansatz, Radius in
+  m, g, Gewichtskraft). Rechenart `gravitationsgesetz`: Stufe 1 `lawBasic` (kraft; beide = dazu die Gegenkraft, nur Paare mit Massenverhältnis ≥ 3),
+  Stufe 2 `oberflaecheTask` und `satelliteTask` (Schritt „Abstand“ mit Bild in der Frage), Stufe 3 `hoeheGewichtTask` (Ansatz, Faktor k, Gewicht) und
+  `bruchteilTask` (r/R = √k, h). Form `grav:<Stufe>:<Art>[:k]`. Falsche Formeln bleiben stehen, auch wenn sie mit den Zahlen fast dasselbe ergeben
+  (`formulaChoices`); Zahlen-Schritte `numberStep` wie in `grundgesetz.ts` (Einheit '' = ohne). Fehler `phys-grav-…` (18) mit `course: KRAEFTE`, dazu
+  `phys-kb-masse-nicht-kg` und `phys-vorsatz-nicht-umgerechnet` (km, cm). Gezielt üben: `GEWICHT_LEVEL_RULES`, `GESETZ_LEVEL_RULES`, je Art
+  `…_VARIANT_RULES` (mit Fokus nur Arten, die den Fehler kennen). Bilder (alle `resultForces`, Hinweis „nicht maßstäblich“ in `resultNote`):
+  `weightFigure` (Kraftmesser je Himmelskörper, Pfeile `fg-<id>` nach unten im Verhältnis der Kräfte, Namen als `label`), `planetFigure` (Körper auf
+  der Oberfläche, Pfeil `fg`, Maßlinie R), `pairFigure` (Kugeln links groß, rechts klein, Pfeile `f-klein`/`f-gross` gleich lang aufeinander zu,
+  Zeilen von Maßlinien als Bruchteile des Abstands), `orbitFigure` (maßstäblich, wenn der Körper mindestens 26 Bildpunkte über der Oberfläche liegt).
+  Dafür in `forces.ts` die Teile `span` (Maßlinie mit Endstrichen, Name über `spanLabel`, `side`) und `label`, `ball.tex`; `ForceFigure.tsx` zeichnet sie
+  (`data-span`). Karten `phys-masse-gewicht`, `phys-gravitationsgesetz`, `phys-fallbeschleunigung`, `phys-abstand-mittelpunkte`. Tests
+  `phys/gravitation.test.ts` (Angaben mit Zehnerpotenz und Tausendergruppen aus dem Text gelesen, eigene Formeln und eigenes $G$, Zwischenschritte,
+  Folgefehler, Bilder: Pfeile, Maßlinien von Mittelpunkt zu Mittelpunkt, maßstäbliche Bahnen), `kraefte.test.ts` prüft die Fehler ohne `phys-kb-` und
+  `phys-grav-`; Browser-Test `e2e/physik-gravitation.spec.ts`. Seit 3a-3 zeigt der freie Modus `resultForces` (`FreeTaskScreen.tsx`), und `valueLatex`/
+  `toRat` rechnen über `preciseRat` (Werte bis $10^{23}$ und um $10^{-8}$).

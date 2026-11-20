@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 31). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -17,7 +17,12 @@ const single = (q: Omit<SingleChoice, 'kind'>): SingleChoice => ({ ...q, kind: '
 const FK = 'freikoerper'
 const AX = 'axiome'
 const GG = 'grundgesetz'
+const GR = 'gravitation'
 const CARD = {
+  gewicht: 'phys-masse-gewicht',
+  gesetz: 'phys-gravitationsgesetz',
+  g: 'phys-fallbeschleunigung',
+  abstand: 'phys-abstand-mittelpunkte',
   fk: 'phys-freikoerperbild',
   arten: 'phys-kraftarten',
   newton: 'phys-newton-resultierende',
@@ -622,6 +627,204 @@ const GG_HOECHST = single({
   cards: [CARD.widerstand],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST]
+// ---------------------------------------------------------------- Gewicht und Gravitation (Schritt 3a-3)
+
+const GR_MOND = single({
+  id: 'ph-k-gr-mond',
+  no: 131,
+  level: 1,
+  fact: 'mass-on-moon',
+  part: GR,
+  title: 'Masse auf dem Mond',
+  prompt: T`Eine Astronautin hat mit Raumanzug auf der Erde die Masse $150\,\mathrm{kg}$. Welche Masse hat sie auf dem Mond, wo $g$ etwa ein Sechstel so groß ist?`,
+  correct: { id: 'r', text: T`$150\,\mathrm{kg}$: Die Masse hängt nicht vom Ort ab, nur die Gewichtskraft.` },
+  wrong: [
+    { id: 'f1', text: T`$25\,\mathrm{kg}$, ein Sechstel, weil der Mond schwächer zieht.`, misconception: 'phys-mis-masse-ort', why: { detailed: 'Was der Mond schwächer macht, ist sein Zug am Körper, also eine Kraft. Ändert sich dadurch, wie viel Stoff die Astronautin hat?', short: 'Ändert sich, wie viel Stoff sie hat?' } },
+    { id: 'f2', text: T`$0\,\mathrm{kg}$, weil sie auf dem Mond fast schwebt.`, misconception: 'phys-mis-masse-ort', why: { detailed: 'Auf dem Mond springt man hoch, schwebt aber nicht; und auch eine schwebende Astronautin müsste man anschieben, um sie zu bewegen. Was misst die Masse?', short: 'Was misst die Masse?' } },
+    { id: 'f3', text: T`$243\,\mathrm{N}$, denn auf dem Mond gibt man statt der Masse die Gewichtskraft an.`, misconception: 'phys-mis-kraft-masse', why: { detailed: 'Masse und Gewichtskraft sind verschiedene Größen mit verschiedenen Einheiten; gefragt ist die Masse. Hängt sie vom Ort ab?', short: 'Gefragt ist die Masse.' } },
+  ],
+  hint: 'Die Masse sagt, wie viel Stoff ein Körper hat und wie träge er ist. Was davon hängt vom Himmelskörper ab?',
+  explanation: {
+    detailed: T`Die Masse ist überall dieselbe: $150\,\mathrm{kg}$. Auf dem Mond ist nur die Gewichtskraft kleiner, $F_\mathrm{G} = m\,g_\mathrm{Mond} = 150\,\mathrm{kg} \cdot 1{,}62\,\mathrm{m/s^2} = 243\,\mathrm{N}$ statt $1472\,\mathrm{N}$ auf der Erde.`,
+    short: 'Masse gleich, Gewichtskraft kleiner.',
+  },
+  cards: [CARD.gewicht],
+})
+
+const GR_AUSSAGEN = multiAt(1)({
+  id: 'ph-k-gr-aussagen',
+  no: 132,
+  fact: 'mass-vs-weight',
+  part: GR,
+  title: 'Masse und Gewichtskraft',
+  prompt: 'Welche Aussagen zu Masse und Gewichtskraft stimmen?',
+  correct: ['Die Masse eines Körpers ist überall gleich, seine Gewichtskraft hängt vom Ort ab.', 'Die Gewichtskraft misst man in Newton, die Masse in Kilogramm.'],
+  wrong: [
+    { id: 'f1', text: 'Auf dem Mond hat ein Körper weniger Masse, weil er dort weniger wiegt.', misconception: 'phys-mis-masse-ort', why: { detailed: 'Weniger wiegen heißt: Der Mond zieht schwächer, die Gewichtskraft ist kleiner. Hängt davon ab, wie viel Stoff im Körper steckt?', short: 'Was ist auf dem Mond kleiner?' } },
+    { id: 'f2', text: 'Masse und Gewichtskraft sind dasselbe, nur in verschiedenen Einheiten.', misconception: 'phys-mis-kraft-masse', why: { detailed: 'Wären sie dasselbe, müssten sie sich überall gleich verhalten. Was ändert sich auf dem Mond, was nicht?', short: 'Verhalten sie sich überall gleich?' } },
+    { id: 'f3', text: 'Ein Körper mit der Masse 1 kg hat auf der Erde die Gewichtskraft 1 N.', misconception: 'phys-mis-kraft-masse', why: { detailed: T`Rechne mit $F_\mathrm{G} = m\,g$ nach. Wie groß ist $g$ auf der Erde?`, short: T`$F_\mathrm{G} = m\,g$ nachrechnen.` } },
+  ],
+  hint: T`$F_\mathrm{G} = m\,g$: Welche der drei Größen hängt vom Himmelskörper ab?`,
+  explanation: {
+    detailed: T`Die Masse (in $\mathrm{kg}$) ist eine Eigenschaft des Körpers, die Gewichtskraft (in $\mathrm{N}$) die Kraft, mit der ein Himmelskörper an ihm zieht: $F_\mathrm{G} = m\,g$. Auf der Erde gehören zu $1\,\mathrm{kg}$ etwa $9{,}81\,\mathrm{N}$.`,
+    short: T`$F_\mathrm{G} = m\,g$; nur $g$ hängt vom Ort ab.`,
+  },
+  cards: [CARD.gewicht],
+})
+
+const GR_APFEL = single({
+  id: 'ph-k-gr-apfel',
+  no: 133,
+  level: 1,
+  fact: 'apple-pulls-earth',
+  part: GR,
+  title: 'Apfel und Erde',
+  prompt: T`Die Erde zieht einen Apfel mit $1\,\mathrm{N}$ an. Mit welcher Kraft zieht der Apfel die Erde an?`,
+  correct: { id: 'r', text: T`Mit $1\,\mathrm{N}$, zum Apfel hin.` },
+  wrong: [
+    { id: 'f1', text: 'Mit viel weniger, weil der Apfel eine so kleine Masse hat.', misconception: 'phys-mis-gegenkraft-groesser', why: { detailed: T`Im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ stehen beide Massen als Produkt. Gibt es darin eine Kraft für den Apfel und eine andere für die Erde?`, short: 'Wie viele Kräfte liefert das Gesetz?' } },
+    { id: 'f2', text: 'Gar nicht: Nur große Himmelskörper ziehen an anderen Körpern.', misconception: 'phys-mis-gegenkraft-groesser', why: { detailed: 'Jede Masse zieht jede andere an, auch zwei Äpfel einander, nur unmerklich schwach. Und nach dem 3. Axiom hat jede Kraft eine Gegenkraft. Wie groß ist sie?', short: 'Jede Kraft hat eine Gegenkraft.' } },
+    { id: 'f3', text: T`Mit $1\,\mathrm{N}$, aber man spürt sie nicht, weil sie sich mit der Kraft der Erde aufhebt.`, misconception: 'phys-mis-paar-hebt-auf', why: { detailed: 'Die beiden Kräfte wirken auf verschiedene Körper, eine auf den Apfel, eine auf die Erde. Können sie sich dann aufheben? Warum merkt man an der Erde trotzdem nichts?', short: 'Auf welche Körper wirken die beiden?' } },
+  ],
+  hint: 'Denk an das 3. Axiom und daran, wie die Massen im Gravitationsgesetz stehen.',
+  explanation: {
+    detailed: T`Nach dem 3. Axiom und dem Gravitationsgesetz ziehen sich beide gleich stark an: Der Apfel zieht die Erde mit $1\,\mathrm{N}$. Die Erde merkt davon nichts, weil sie eine so riesige Masse hat: Ihre Beschleunigung $a = \frac{F}{m}$ ist winzig.`,
+    short: 'Gleich stark, entgegengesetzt.',
+  },
+  cards: [CARD.gesetz],
+})
+
+const GR_ISS = single({
+  id: 'ph-k-gr-iss',
+  no: 231,
+  level: 2,
+  fact: 'weightless-orbit',
+  part: GR,
+  title: 'Schweben in der Raumstation',
+  prompt: T`Die Raumstation ISS kreist etwa $400\,\mathrm{km}$ über der Erde; der Erdradius ist $6371\,\mathrm{km}$. Warum schweben die Astronauten darin?`,
+  correct: { id: 'r', text: 'Die Gewichtskraft ist dort noch knapp 90 % so groß wie am Boden; Station und Astronauten fallen gemeinsam um die Erde herum.' },
+  wrong: [
+    { id: 'f1', text: 'In dieser Höhe zieht die Erde nicht mehr an ihnen.', misconception: 'phys-mis-weltraum-schwerelos', why: { detailed: T`Rechne mit dem Gravitationsgesetz nach: $r$ wächst von $6371\,\mathrm{km}$ nur auf $6771\,\mathrm{km}$. Wie stark ändert sich dabei $\frac{1}{r^2}$?`, short: T`Wie stark ändert sich $\frac{1}{r^2}$?` } },
+    { id: 'f2', text: 'Im Weltall gibt es keine Luft, und ohne Luft gibt es keine Gewichtskraft.', misconception: 'phys-mis-weltraum-schwerelos', why: { detailed: 'Auf dem Mond gibt es auch keine Luft, und trotzdem fallen dort Dinge zu Boden. Was braucht die Gravitation?', short: 'Fällt auf dem Mond etwas zu Boden?' } },
+    { id: 'f3', text: 'Im Weltall haben die Astronauten keine Masse mehr.', misconception: 'phys-mis-masse-ort', why: { detailed: 'Ohne Masse könnte man einen Astronauten mit dem kleinen Finger beliebig schnell machen. Hängt die Masse vom Ort ab?', short: 'Hängt die Masse vom Ort ab?' } },
+  ],
+  hint: T`Vergleiche $r$ am Boden und in der Station. Und: Was spürt man in einem Aufzug, dessen Seil reißt?`,
+  explanation: {
+    detailed: T`In $400\,\mathrm{km}$ Höhe ist $r = 6771\,\mathrm{km}$, die Gewichtskraft also $\left(\frac{6371}{6771}\right)^2 \approx 0{,}89$-mal so groß wie am Boden. Man schwebt, weil Station und Insassen gleich schnell fallen, so wie in einem frei fallenden Aufzug: Nichts drückt auf den Boden. Dass die Station nicht herunterkommt, liegt an ihrer großen Geschwindigkeit quer zur Erde.`,
+    short: 'Gewichtskraft fast wie am Boden; alles fällt gemeinsam.',
+  },
+  cards: [CARD.abstand],
+})
+
+const GR_ABSTAND = single({
+  id: 'ph-k-gr-abstand',
+  no: 232,
+  level: 2,
+  fact: 'double-distance',
+  part: GR,
+  title: 'Doppelter Abstand',
+  prompt: 'Der Abstand der Mittelpunkte zweier Kugeln wird verdoppelt, ihre Massen bleiben gleich. Wie ändert sich ihre Anziehungskraft?',
+  correct: { id: 'r', text: 'Sie wird ein Viertel so groß.' },
+  wrong: [
+    { id: 'f1', text: 'Sie wird halb so groß.', misconception: 'phys-mis-abstand-linear', why: { detailed: T`Sieh nach, mit welcher Hochzahl $r$ im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ steht.`, short: T`Welche Hochzahl hat $r$?` } },
+    { id: 'f2', text: 'Gar nicht, denn die Kraft hängt nur von den Massen ab.', misconception: 'phys-mis-abstand-egal', why: { detailed: 'Steht der Abstand im Gravitationsgesetz oder nicht? Und wo, im Zähler oder im Nenner?', short: 'Steht der Abstand im Gesetz?' } },
+    { id: 'f3', text: 'Sie wird viermal so groß, wie bei einem Gummiband, das man weiter dehnt.', misconception: 'phys-mis-abstand-verkehrt', why: { detailed: 'Werden zwei Körper weiter auseinandergerückt, ziehen sie sich stärker oder schwächer an? Wo steht der Abstand im Gesetz, im Zähler oder im Nenner?', short: 'Stärker oder schwächer?' } },
+  ],
+  hint: T`$F = G\,\frac{m_1\,m_2}{r^2}$: Setze $2r$ statt $r$ ein.`,
+  explanation: {
+    detailed: T`Mit $2r$ statt $r$ steht im Nenner $(2r)^2 = 4\,r^2$: Die Kraft wird ein Viertel so groß. Sie fällt mit dem Quadrat des Abstands der Mittelpunkte.`,
+    short: T`$(2r)^2 = 4\,r^2$: ein Viertel.`,
+  },
+  cards: [CARD.gesetz],
+})
+
+const GR_ABSTAND_R = multiAt(2)({
+  id: 'ph-k-gr-r',
+  no: 233,
+  fact: 'distance-of-centres',
+  part: GR,
+  title: 'Der Abstand r',
+  prompt: T`Welche Aussagen zum Abstand $r$ im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ stimmen?`,
+  correct: [T`$r$ ist der Abstand der Mittelpunkte der beiden Körper.`, T`Für einen Satelliten in der Höhe $h$ über einem Planeten mit Radius $R$ ist $r = R + h$.`],
+  wrong: [
+    { id: 'f1', text: T`Für einen Satelliten ist $r$ seine Höhe $h$ über dem Boden.`, misconception: 'phys-mis-r-oberflaeche', why: { detailed: T`Was wäre dann mit einem Körper am Boden, mit $h = 0$? Von wo aus zieht ein kugelförmiger Planet?`, short: T`Was wäre bei $h = 0$?` } },
+    { id: 'f2', text: T`Bei zwei Kugeln, die sich berühren, ist $r = 0$.`, misconception: 'phys-mis-r-oberflaeche', why: { detailed: 'Die Kraft wäre dann unendlich groß, und zwei Billardkugeln klebten fest aneinander. Von welchem Punkt der Kugel aus zählt der Abstand?', short: 'Wäre die Kraft dann unendlich?' } },
+    { id: 'f3', text: T`$r$ ist der Radius des größeren Körpers.`, misconception: 'phys-mis-r-oberflaeche', why: { detailed: T`Dann hinge die Kraft gar nicht davon ab, wie weit die Körper voneinander entfernt sind. Was beschreibt $r$?`, short: T`Was beschreibt $r$?` } },
+  ],
+  hint: 'Eine Kugel zieht so, als säße ihre ganze Masse in ihrem Mittelpunkt.',
+  explanation: {
+    detailed: T`Kugeln ziehen so, als säße die ganze Masse im Mittelpunkt: $r$ ist der Abstand der Mittelpunkte. Bei einem Satelliten in der Höhe $h$ also $r = R + h$, bei zwei Kugeln die Lücke zwischen den Oberflächen plus beide Radien.`,
+    short: 'Abstand der Mittelpunkte.',
+  },
+  cards: [CARD.abstand],
+})
+
+const GR_PLANET = single({
+  id: 'ph-k-gr-planet',
+  no: 331,
+  level: 3,
+  fact: 'g-of-smaller-planet',
+  part: GR,
+  title: 'Gleiche Masse, halber Radius',
+  prompt: 'Ein Planet hat dieselbe Masse wie die Erde, aber nur den halben Radius. Wie groß ist die Fallbeschleunigung an seiner Oberfläche?',
+  correct: { id: 'r', text: T`Viermal so groß wie auf der Erde, etwa $39\,\mathrm{m/s^2}$.` },
+  wrong: [
+    { id: 'f1', text: T`Genauso groß wie auf der Erde, weil die Masse gleich ist.`, misconception: 'phys-mis-g-nur-masse', why: { detailed: T`Schreibe $g$ mit dem Gravitationsgesetz auf: $g = G\,\frac{M}{R^2}$. Welche Größe ändert sich hier?`, short: T`Welche Größe in $g = G\,\frac{M}{R^2}$ ändert sich?` } },
+    { id: 'f2', text: 'Doppelt so groß, weil man dem Mittelpunkt doppelt so nah ist.', misconception: 'phys-mis-abstand-linear', why: { detailed: T`Mit welcher Hochzahl steht $R$ in $g = G\,\frac{M}{R^2}$?`, short: T`Welche Hochzahl hat $R$?` } },
+    { id: 'f3', text: 'Ein Viertel so groß, weil der Planet kleiner ist.', misconception: 'phys-mis-klein-zieht-schwaecher', why: { detailed: T`Klein heißt hier nicht leicht: Die Masse ist dieselbe, nur dichter gepackt. Steht $R$ in $g = G\,\frac{M}{R^2}$ im Zähler oder im Nenner?`, short: T`Steht $R$ im Zähler oder im Nenner?` } },
+  ],
+  hint: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$. Setze $\frac{R}{2}$ statt $R$ ein.`,
+  explanation: {
+    detailed: T`$g = G\,\frac{M}{(R/2)^2} = 4\,G\,\frac{M}{R^2}$: viermal so groß wie auf der Erde, etwa $4 \cdot 9{,}81\,\mathrm{m/s^2} \approx 39\,\mathrm{m/s^2}$. An der Oberfläche ist man dem Mittelpunkt näher, und die Anziehung fällt mit dem Quadrat des Abstands.`,
+    short: T`$g \sim \frac{M}{R^2}$: viermal so groß.`,
+  },
+  cards: [CARD.g],
+})
+
+const GR_WAAGEN = single({
+  id: 'ph-k-gr-waagen',
+  no: 332,
+  level: 3,
+  fact: 'balances-on-moon',
+  part: GR,
+  title: 'Zwei Waagen auf dem Mond',
+  prompt: T`Auf dem Mond wird ein Stein mit der Masse $3\,\mathrm{kg}$ zweimal gewogen: mit einer Balkenwaage und Wägestücken und mit einer Federwaage, deren Skala auf der Erde in Kilogramm geeicht wurde. Was zeigen die beiden?`,
+  correct: { id: 'r', text: T`Die Balkenwaage zeigt $3\,\mathrm{kg}$, die Federwaage nur etwa $0{,}5\,\mathrm{kg}$.` },
+  wrong: [
+    { id: 'f1', text: T`Beide zeigen etwa $0{,}5\,\mathrm{kg}$, weil der Stein auf dem Mond leichter ist.`, misconception: 'phys-mis-masse-ort', why: { detailed: 'Eine Balkenwaage vergleicht den Stein mit Wägestücken am selben Ort. Zieht der Mond an den Wägestücken anders als am Stein?', short: 'Was vergleicht die Balkenwaage?' } },
+    { id: 'f2', text: T`Beide zeigen $3\,\mathrm{kg}$, denn jede Waage misst die Masse.`, misconception: 'phys-mis-federwaage-masse', why: { detailed: 'Was dehnt die Feder einer Federwaage? Ist das auf dem Mond genauso stark wie auf der Erde?', short: 'Was dehnt die Feder?' } },
+    { id: 'f3', text: T`Die Federwaage zeigt $3\,\mathrm{kg}$, die Balkenwaage weniger.`, misconception: 'phys-mis-federwaage-masse', why: { detailed: 'Die Federwaage wurde auf der Erde geeicht. Zieht der Mond den Stein genauso stark an die Feder wie die Erde?', short: 'Wo wurde die Federwaage geeicht?' } },
+  ],
+  hint: 'Eine Federwaage misst eine Kraft. Eine Balkenwaage vergleicht zwei Gewichtskräfte am selben Ort.',
+  explanation: {
+    detailed: T`Die Federwaage misst die Gewichtskraft, $F_\mathrm{G} = m\,g$. Auf dem Mond ist $g$ etwa ein Sechstel so groß, also zeigt die auf der Erde geeichte Skala etwa $0{,}5\,\mathrm{kg}$. Bei der Balkenwaage zieht der Mond Stein und Wägestücke gleich schwächer an, $g$ kürzt sich heraus: Sie zeigt die Masse, $3\,\mathrm{kg}$.`,
+    short: 'Federwaage: Kraft; Balkenwaage: Masse.',
+  },
+  cards: [CARD.gewicht],
+})
+
+const GR_SATELLIT = single({
+  id: 'ph-k-gr-satellit',
+  no: 333,
+  level: 3,
+  fact: 'g-at-one-radius',
+  part: GR,
+  title: 'Ein Erdradius über dem Boden',
+  prompt: T`Ein Satellit fliegt einen Erdradius über der Erdoberfläche, $h = R$. Wie groß ist dort die Fallbeschleunigung?`,
+  correct: { id: 'r', text: T`Ein Viertel von $9{,}81\,\mathrm{m/s^2}$, etwa $2{,}45\,\mathrm{m/s^2}$.` },
+  wrong: [
+    { id: 'f1', text: T`Die Hälfte, etwa $4{,}91\,\mathrm{m/s^2}$.`, misconception: 'phys-mis-abstand-linear', why: { detailed: T`Wie weit ist der Satellit vom Mittelpunkt entfernt, und mit welcher Hochzahl steht dieser Abstand im Gravitationsgesetz?`, short: 'Abstand vom Mittelpunkt und Hochzahl?' } },
+    { id: 'f2', text: T`$0$: So hoch oben ist man im Weltall, dort gibt es keine Gravitation.`, misconception: 'phys-mis-weltraum-schwerelos', why: { detailed: T`Das Gravitationsgesetz hat keine Grenze, ab der die Kraft $0$ wird. Was passiert mit $\frac{1}{r^2}$, wenn $r$ wächst?`, short: T`Wird $\frac{1}{r^2}$ je $0$?` } },
+    { id: 'f3', text: T`Wie am Boden, $9{,}81\,\mathrm{m/s^2}$, denn $g$ hängt nur von der Masse der Erde ab.`, misconception: 'phys-mis-g-nur-masse', why: { detailed: T`Schreibe $g$ mit dem Gravitationsgesetz auf: $g = G\,\frac{M}{r^2}$. Bleibt $r$ hier oben gleich?`, short: T`Bleibt $r$ gleich?` } },
+  ],
+  hint: T`Der Abstand vom Mittelpunkt ist $r = R + h$. Wie ändert sich $\frac{1}{r^2}$ gegenüber dem Boden?`,
+  explanation: {
+    detailed: T`Am Boden ist $r = R$, oben $r = R + h = 2R$. Die Anziehung fällt mit $\frac{1}{r^2}$, also auf $\frac{1}{4}$: $g = \frac{9{,}81\,\mathrm{m/s^2}}{4} \approx 2{,}45\,\mathrm{m/s^2}$.`,
+    short: T`$r = 2R$: ein Viertel.`,
+  },
+  cards: [CARD.abstand],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_ABSTAND, GR_ABSTAND_R, GR_PLANET, GR_WAAGEN, GR_SATELLIT]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

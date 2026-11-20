@@ -397,6 +397,11 @@ Muster, braucht es keine neue Freigabe; nur neue Arten von Aufgaben oder Bildern
 zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zuerst), dann die ganze Probeklausur
 (90 Minuten, 100 Punkte) und zum Schluss von M5 die Prüfung aus drei Blickwinkeln.
 
+**Kapitel 8 gesichtet** (20.11.2026, Skript und Aufgabenblatt, Abschnitt in WERKSTOFFKUNDE.md): Der Abschnitt zum
+Zuschnitt (Thema „Eisen-Kohlenstoff-Diagramm“ im Gebiet Stahl, Unterthemen etwa Eisen und Allotropie, Stahl und
+Gusseisen, Eckpunkte und Reaktionen, Perlit, Fallbeispiele mit Abkühlkurve, Gefügeschema, Peritektikum; Rechnungen
+Gefügeanteile ab Vertiefung; Engine-System „Fe-Fe₃C“) kommt nach Schritt 2c in diesen Plan.
+
 ## Teil B: Technik (kurz)
 
 - **Engine** `src/engine/wk/` (reines TypeScript), Aufbau wie `src/engine/chem/`: `engine.ts` (`CourseEngine` für alle

@@ -98,7 +98,8 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 | $R_m$ aus der Härte | Bereich $(3{,}2 \dots 3{,}4) \cdot$ HB bzw. HV in N/mm², nur für un- und niedriglegierte Stähle; jede Zahl im Bereich ist richtig |
 | Wiedemann-Franz | gerechnet mit der Formel und den Werten der Aufgabe; Vergleich mit Tabellenwerten nur als „ungefähr“ (bis etwa 15 % Abweichung) und nur für Cu, Al, Mg, Ag, Au |
 | Hall-Petch | volle Formel mit $d^{-1/2}$; die Einheit von $k_y$ nennt die Aufgabe |
-| Peritektikum | alte Phase als Kern, neue als Hülle (allgemein); das Stahlbeispiel erst mit Kapitel 8 |
+| Peritektikum | alte Phase als Kern, neue als Hülle (allgemein); im Stahl nur die Reaktion Schmelze + δ-Ferrit → Austenit bei 1493 °C abfragen, nie Kern und Hülle (Kapitel 8 klärt den Widerspruch nicht) |
+| Eisen-Kohlenstoff-Diagramm | Werte der Vorlesung (723 °C, 0,8 %, 1147 °C, 4,3 %, 2,06 %, 6,67 %, 1493 °C); neuere Werte nur als Hinweis auf der Lernkarte; Löslichkeit im Austenit 2,06 % (nicht 2,96 % wie Folie 4); Fallbeispiele in der Stahlecke ohne Peritektikum |
 | Eutektische Horizontale | darf „Soliduslinie“ heißen (zwischen ihren Endpunkten richtig) |
 | Diffusionsglühen | heißt wie in der Vorlesung auch Lösungsglühen oder Homogenisieren; nie als Gegensatz zum Lösungsglühen der Ausscheidungshärtung fragen |
 | Blockguss steigend und fallend | Vor- und Nachteile als gekennzeichnete Ergänzung (Vorschlag in WERKSTOFFKUNDE.md, Kapitel 7), bis die Vorlesung eine Antwort gibt |

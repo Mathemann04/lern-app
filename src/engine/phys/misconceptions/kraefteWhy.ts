@@ -95,4 +95,41 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Kräfte sind Vektoren: Nur Kräfte in dieselbe Richtung addiert man einfach. Zeigen zwei Kräfte entgegengesetzt, zieht man ihre Beträge ab; die resultierende Kraft zeigt in Richtung der größeren.',
     short: 'Gegenrichtung: Beträge abziehen.',
   },
+  // Gewicht und Gravitation (Schritt 3a-3)
+  'phys-mis-masse-ort': {
+    detailed: 'Die Masse sagt, wie viel Stoff ein Körper hat und wie träge er ist. Das hängt nicht davon ab, wo er ist. Mit dem Ort ändert sich nur die Gewichtskraft, weil ein anderer Himmelskörper anders stark zieht.',
+    short: 'Die Masse ist überall dieselbe.',
+  },
+  'phys-mis-weltraum-schwerelos': {
+    detailed: T`Die Gravitation reicht unendlich weit; sie wird mit dem Abstand vom Mittelpunkt nur schwächer, mit $\frac{1}{r^2}$. Wer in einer Raumstation schwebt, fällt mitsamt der Station ständig um die Erde herum: Alles fällt gleich schnell, darum drückt nichts auf den Boden.`,
+    short: 'Die Gewichtskraft wirkt, alles fällt gemeinsam.',
+  },
+  'phys-mis-abstand-linear': {
+    detailed: T`Die Gravitationskraft fällt mit dem Quadrat des Abstands der Mittelpunkte, $F \sim \frac{1}{r^2}$. Ändert sich der Abstand um einen Faktor, ändert sich die Kraft um das Quadrat dieses Faktors, umgekehrt.`,
+    short: T`$F \sim \frac{1}{r^2}$, nicht $\frac{1}{r}$.`,
+  },
+  'phys-mis-r-oberflaeche': {
+    detailed: 'Kugeln ziehen so, als säße ihre ganze Masse im Mittelpunkt. Darum steht im Gravitationsgesetz der Abstand der Mittelpunkte: bei einem Satelliten Radius plus Höhe, bei zwei Kugeln die Lücke plus beide Radien.',
+    short: 'Abstand der Mittelpunkte.',
+  },
+  'phys-mis-federwaage-masse': {
+    detailed: 'Eine Federwaage misst eine Kraft: Die Gewichtskraft dehnt die Feder. Auf der Erde ist ihre Skala in Kilogramm geeicht, auf einem anderen Himmelskörper zeigt sie darum nicht die Masse. Eine Balkenwaage vergleicht dagegen zwei Gewichtskräfte am selben Ort, da kürzt sich $g$ heraus.',
+    short: 'Eine Federwaage misst die Gewichtskraft.',
+  },
+  'phys-mis-g-nur-masse': {
+    detailed: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$: Es kommt auf die Masse **und** auf den Radius an. Bei gleicher Masse ist man auf einem kleineren Himmelskörper näher am Mittelpunkt, und dort zieht er stärker.`,
+    short: T`$g = G\,\frac{M}{R^2}$: auch der Radius zählt.`,
+  },
+  'phys-mis-abstand-egal': {
+    detailed: T`Im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ steht neben den Massen auch der Abstand $r$ der Mittelpunkte, im Nenner und im Quadrat. Weiter auseinander heißt schwächer.`,
+    short: 'Auch der Abstand zählt.',
+  },
+  'phys-mis-abstand-verkehrt': {
+    detailed: T`Gravitation ist keine Feder: Ein Gummiband zieht stärker, je weiter man es dehnt, die Gravitation wird mit dem Abstand schwächer. Der Abstand steht im Nenner, $F \sim \frac{1}{r^2}$.`,
+    short: 'Weiter weg heißt schwächer.',
+  },
+  'phys-mis-klein-zieht-schwaecher': {
+    detailed: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$. Bei gleicher Masse ist die Masse eines kleineren Himmelskörpers dichter gepackt, und man steht näher an seinem Mittelpunkt: Der Radius steht im Nenner.`,
+    short: T`Bei gleicher Masse: kleiner $R$, größeres $g$.`,
+  },
 }
