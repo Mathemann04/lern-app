@@ -14,6 +14,7 @@ import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
+import type { TouchInput } from '../curve/touchDrag.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
@@ -222,6 +223,9 @@ export type GuidedTaskBase = {
   // Bild „Bedingungen auf der Zahlengerade“ zum Ergebnis (M13 Schritt 5a-3, Definitionsbereich): je Bedingung ihre Lösung,
   // darunter der Schnitt
   readonly resultSets?: SetLinesFigure
+  // Bild „Berührstelle ziehen“ zum Ergebnis (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): zeigt die Oberfläche statt
+  // resultGraph; die Spur rechnet engine/curve/touchDrag.ts erst beim Zeigen
+  readonly resultTouch?: TouchInput
   // Bild „Tangente und Steigung“ zum Ergebnis (M13 Schritt 4b-2, Ableiten): Funktion und Ableitung; das Bild rechnet
   // engine/analysis/tangent.ts erst beim Zeigen (im freien Modus mit der eigenen Ableitung)
   readonly resultTangent?: TangentInput

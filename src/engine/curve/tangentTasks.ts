@@ -337,6 +337,7 @@ function fromNew(level: Level, family: TangentFamily, kind: NewKind, built: NonN
     functionLatex: built.functionLatex,
     resultLatex: built.resultLatex,
     resultGraph: built.resultGraph,
+    ...(built.resultTouch ? { resultTouch: built.resultTouch } : {}),
     ruleHint: built.ruleHint,
     form: `${level}:tan:${kind}:${family}:${built.shape}:${built.pattern}:${formOfLatex(built.formLatex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`,
     fn: built.fn,

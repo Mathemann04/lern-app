@@ -3087,3 +3087,22 @@ Neue Entscheidungen unten anfügen.
 - 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
   kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
   dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
+- 20.11.2026: M13 Schritt 7d (Bild „Berührstelle ziehen“, Spur A). Entscheidungen:
+  - **Statt des festen Bilds, nicht darunter:** Bei der Tangente durch einen Punkt außerhalb ersetzt das neue Bild das feste Bild zum Ergebnis (auch
+    auf der Lernkarte und nach der Abgabe der Klausuraufgabe 5). Es zeigt dasselbe (Graph, $P$, die Tangenten mit $B_1$, $B_2$, den typischen Fehler),
+    sobald die Tangenten gefunden sind; zwei Bilder untereinander wären am Handy zu lang. Nur beim Ergebnis, nie vorher: Es verriete die Berührstellen.
+  - **Selbst finden:** Die Tangenten durch $P$ erscheinen erst, wenn man sie trifft, und bleiben dann stehen (wie bei Brilliant). Der Zähler nennt, wie
+    viele es gibt („1 von 2“), das steht beim Ergebnis ohnehin da.
+  - **Abstand an $P$ statt eines zweiten Graphen:** Eine gestrichelte Strecke senkrecht über bzw. unter $P$ zeigt, wie weit die Tangente $P$ verfehlt,
+    und wechselt an jeder Berührstelle die Seite. Ein zweiter Graph darunter (Abstand als Funktion von $u$) wäre die Gleichung in $u$ als Bild, machte
+    das Bild am Handy aber doppelt so hoch; die Strecke zeigt denselben Seitenwechsel direkt.
+  - **Einrasten nur beim Ziehen:** Im Bild und beim Ziehen am Regler rastet $B$ an einer Berührstelle ein (4 von 240 Schritten), mit den Pfeiltasten
+    nicht (sonst bliebe der Regler an der Berührstelle hängen).
+  - **Abfahren** endet am rechten Rand, nicht an der letzten Berührstelle: So sieht man, dass danach keine weitere Tangente kommt.
+  - Die Hilfen für Zahlen mit Dezimalkomma in Bildern (`decimal`, `spoken`, `unbroken`) stehen jetzt in `ui/draw/graphAxes.ts` (beide Tangenten-Bilder
+    nutzen sie).
+  - **Startbild:** möglichst weit weg von den Berührstellen und von allen Rändern (sonst lag $B$ manchmal dicht an einem Pol am oberen Rand), die Tangente
+    mindestens ein Zwanzigstel der Höhe neben $P$ (ein Zehntel schloss bei $P$ auf der Asymptote ganze Äste aus).
+  - **Nach der unabhängigen Prüfung** (2 250 Aufgaben nachgerechnet, Mathematik ohne Befund): Bei nur einer Tangente bleibt der bewegliche Punkt ohne Namen,
+    sobald die Tangente gefunden ist (sonst hießen zwei Punkte $B$). Dass $B$ beim Antippen des Bilds sofort an diese Stelle springt (auch beim Wischen zum
+    Scrollen), bleibt wie bei der Spielwiese der Mechanik.

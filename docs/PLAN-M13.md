@@ -417,7 +417,8 @@ Pull Request.
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
      ab Stufe 3. **Fertig** (20.11.2026), Einzelheiten unten unter „Tangenten: weitere Arten: so gebaut“.
    - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so gebaut“.
-   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
+   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen). **Fertig** (20.11.2026), Einzelheiten unten
+    unter „Berührstelle ziehen: so gebaut“. Damit ist Schritt 7 fertig.
 8. **Kurvendiskussion mit e und ln**
    - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
    - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
@@ -1737,6 +1738,30 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Berührstellen war die Antwort „eine Lösung vergessen“ manchmal leer (es fielen beide Stellen weg) oder fehlte; bei waagrechten Tangenten an $\pm x$
   nannte „mit $-x$ eingesetzt“ dieselben Geraden wie die richtige Antwort, nur an der anderen Stelle (fällt jetzt weg). Eingetippt zählt jetzt auch
   „$t\left(x\right) =$“, wie MathLive es schreibt, und „$x =$“, „$u =$“, „$a =$“ vor den Zahlen.
+
+## Berührstelle ziehen: so gebaut (Schritt 7d)
+
+- **Bild** (`curve/touchDrag.ts`, Oberfläche `ui/draw/TouchGraph.tsx`) bei der Tangente durch einen Punkt außerhalb: Graph von $f$ (blau), $P$ (orange) und
+  die Tangente an der Stelle $u$ (violett) mit dem Berührpunkt $B$. $B$ lässt sich im Bild ziehen (es zählt nur die Lage nach links und rechts; $B$ rastet an
+  einer Berührstelle ein, wenn der Finger höchstens 4 von 240 Schritten davon entfernt ist) oder mit dem Regler „Berührstelle $u$“ schieben (Pfeiltasten
+  Stelle für Stelle, ohne Einrasten). Senkrecht über bzw. unter $P$ zeigt eine orange gestrichelte Strecke, wie weit die Tangente $P$ verfehlt; darunter
+  „Tangente an der Stelle $u \approx 0{,}75$: Bei $x = 2$ liegt sie $1{,}6$ über $P$.“
+- **Getroffen:** An einer Berührstelle wird die Tangente blaugrün („Getroffen: Die Tangente an der Stelle $u = 1$ geht durch $P$: $t_{1}(x) = \ldots$“) und
+  bleibt mit $t_1$ und $B_1$ stehen. Darüber „Gefunden: 1 von 2 Tangenten durch $P$.“; sind alle gefunden, steht darunter der Satz des Ergebnisses.
+- **Abfahren** fährt $u$ in 6 s von links nach rechts und hält an jeder Berührstelle 0,9 s; dazwischen wechselt die Strecke an $P$ die Seite. Bei „Bewegung
+  reduzieren“ sind gleich alle gefunden. **Typischen Fehler zeigen:** die rote Gerade durch $P$ mit der Steigung $f'(x_P)$ (wie seit 7b).
+- **Spur** (`touchFigure`, erst beim Zeigen): 240 Schritte über die Breite des Ausschnitts aus dem Bild zum Ergebnis, nur Stellen mit $B$ im Bild (an Polen
+  eine Lücke), die Berührstellen exakt dazwischen. Start möglichst weit weg von den Berührstellen und von allen Rändern, die Tangente mindestens ein Zwanzigstel der
+  Höhe neben $P$ (verfehlt sie $P$ nirgends so weit: halb so weit wie höchstens).
+- **Wo:** statt des festen Bilds beim Ergebnis, auf der Lernkarte „Tangente durch einen Punkt außerhalb“ und nach der Abgabe der Klausuraufgabe 5.
+- **Tests** (`curve/touchDrag.test.ts`, je Stufe 3 bis 5 und Funktion 40 Aufgaben gegen die angezeigte Funktion, Parser und Kommazahlen): Tangenten =
+  Berührstellen und Geraden der Antworten, jede durch $P$; jede Stelle der Spur auf $f$ und im Bild, Steigung gegen den Differenzenquotienten, Abstand zu
+  $P$; jede Berührstelle genau einmal mit Abstand 0; zwischen zwei anderen Stellen wechselt die Seite nur über einen Pol (keine weitere Lösung im Bild);
+  Start; Einrasten; Abfahren (gleichmäßig, jede Stelle, Halt an jeder Berührstelle); Lernkarte; andere Arten ohne das Bild. Browser-Test in
+  `e2e/tangents.spec.ts` (Regler, Ziehen im Bild mit Einrasten, typischer Fehler, Abfahren bei „Bewegung reduzieren“).
+- **Unabhängige Prüfung** (2 250 Aufgaben mit eigener Rechnung an der angezeigten Funktion, Nullstellen des Abstands auch weit außerhalb des Bilds
+  gesucht): Mathematik, Spur, Einrasten und Abfahren ohne Befund. Behoben: Bei nur einer Tangente hieß nach dem Finden auch der bewegliche Punkt $B$; er
+  bleibt dann ohne Namen.
 
 ## Bekannte Risiken
 

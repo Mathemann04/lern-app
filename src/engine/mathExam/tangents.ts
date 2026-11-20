@@ -184,7 +184,7 @@ const atPoint = (x0: number | null) => `Bestimme die Gleichung der Tangente an d
 function examOf(t: TangentTask): ExamTask {
   const periodic = t.fn.periodic !== undefined
   const point = t.point ? pointLatex(t.point.name, t.point.x, t.point.y) : ''
-  const common = { title: 'Tangenten', note: 'Ohne Taschenrechner.', resultGraph: t.resultGraph, form: `tan5|${t.kind}|${t.form}` }
+  const common = { title: 'Tangenten', note: 'Ohne Taschenrechner.', resultGraph: t.resultGraph, ...(t.resultTouch ? { resultTouch: t.resultTouch } : {}), form: `tan5|${t.kind}|${t.form}` }
   const fGiven = { intro: 'Gegeben ist die Funktion', givenLatex: t.functionLatex }
   const horizontal: [readonly string[], string][] = [
     [['ableitung', 'stellen'], STELLEN],

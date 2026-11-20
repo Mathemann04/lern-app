@@ -174,5 +174,5 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   `parameter`; alles `paperFirst`, `typed: false`; neutrale Fragen `QUESTIONS` (art, tangenten-p). Eintippen über `ENTRIES`: `termEntries` mit
   `TermEntryOptions` (Tastatur `derivative` mit Konstanten, `TERM_SAMPLES`; `readTerm` nimmt „t(x) =“, „f'(x) =“ davor weg), `listEntries` für Stellen
   und Berührstellen (`u =`), `numberEntries` für $a$; falsche Antworten aus dem Text der Antworten gelesen (`termOf`, `valuesAfter`). `resultGraph` der
-  Tätigkeit, Form `tan5|<Art>|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. Tests in `tangents.test.ts` (nicht in den gemeinsamen von
+  Tätigkeit (bei „durch“ seit 7d `resultTouch`, „Berührstelle ziehen“), Form `tan5|<Art>|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. Tests in `tangents.test.ts` (nicht in den gemeinsamen von
   `mathExam.test.ts`).
