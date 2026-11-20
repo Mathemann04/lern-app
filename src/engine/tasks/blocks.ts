@@ -186,14 +186,20 @@ export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
 // (curve/curveTasks.ts, curvePlan)
 export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
+  // M13 Schritt 7a: bisher nur mit der Frage „Tangenten“
+  { id: 'polynome', title: 'Polynome', note: 'ganzrationale Funktionen bis zum fünften Grad: Potenzregel, Nullstellen der Ableitung durch Ausklammern und Zerlegen (bisher nur mit Tangenten)', group: 'unt-funktionen' },
+  { id: 'efunktion', title: 'Mit e-Funktion', note: 'Polynom mal e hoch kx, e hoch kx mal Sinus oder Kosinus: Produkt- und Kettenregel, e hoch kx ist nie 0 (bisher nur mit Tangenten)', group: 'unt-funktionen' },
   { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke', group: 'unt-fragen' },
   { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors', group: 'unt-fragen' },
   { id: 'vorzeichen', title: 'Vorzeichen', note: 'Vorzeichenschema mit Nullstellen und Polen: Start rechts mit dem Leitterm, Wechsel nur bei ungerader Ordnung', group: 'unt-fragen' },
   { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten', group: 'unt-fragen' },
   { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
+  { id: 'tangenten', title: 'Tangenten', note: 'Tangente an einer Stelle, waagrechte Tangenten mit Hoch-, Tief- oder Sattelpunkt über den Vorzeichenwechsel der Ableitung', group: 'unt-fragen' },
 ]
 
-const CURVE_SINGLE = ['gebrochen+luecken', 'gebrochen+nullstellen', 'gebrochen+vorzeichen', 'gebrochen+asymptoten', 'gebrochen+skizze']
+// Tangenten (M13 Schritt 7a): in jeder Stufe allein, mit jeder der drei Funktionen
+const TANGENT_COMBOS = ['polynome+tangenten', 'gebrochen+tangenten', 'efunktion+tangenten']
+const CURVE_SINGLE = ['gebrochen+luecken', 'gebrochen+nullstellen', 'gebrochen+vorzeichen', 'gebrochen+asymptoten', 'gebrochen+skizze', ...TANGENT_COMBOS]
 // Mengen, die eine Nummer fragen kann (curvePlan): mit Asymptoten dazu Lücken, Nullstellen, Vorzeichen, Lücken und Vorzeichen oder alles
 const CURVE_MIXED = [
   ...CURVE_SINGLE,
@@ -517,4 +523,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   asymptoten: 89,
   // M13 Schritt 6b-3: Frage „Skizze“ („skizze.3-4711“)
   skizze: 90,
+  // M13 Schritt 7a: Frage „Tangenten“ („tangenten.3-4711“); „polynome“ und „efunktion“ haben keine eigenen Nummern
+  tangenten: 91,
 }

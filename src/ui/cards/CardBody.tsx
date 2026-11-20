@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
@@ -21,6 +21,7 @@ import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
 import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
 import { buildCurveTask } from '../../engine/curve/curveTasks.ts'
+import { buildTangentTask } from '../../engine/curve/tangentTasks.ts'
 import { planPowerTask } from '../../engine/powers/powerEngine.ts'
 import { planRootTask } from '../../engine/roots/rootEngine.ts'
 import { planLogTask } from '../../engine/logs/logEngine.ts'
@@ -131,6 +132,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <LogExample key={index} example={current} />
       ) : isCurveExample(current) ? (
         <CurveExample key={index} example={current} />
+      ) : isTangentExample(current) ? (
+        <TangentExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -262,6 +265,13 @@ function CurveExample({ example }: { example: CurveCardExample }) {
       {task.resultSketch && <CurveSketch input={task.resultSketch} />}
     </>
   )
+}
+
+// Tangenten (M13 Schritt 7a): Rechenweg, darunter der Graph mit den Tangenten (zeigt TaskLines)
+function TangentExample({ example }: { example: TangentCardExample }) {
+  const { level, seed, family, kind } = example.tan
+  const task = useMemo(() => buildTangentTask({ level, seed: blockSeed('tangenten', seed) }, family, kind), [level, seed, family, kind])
+  return <TaskLines task={task} />
 }
 
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet

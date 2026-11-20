@@ -3,7 +3,8 @@ import type { Card } from './cards.ts'
 // Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten, Polynomdivision und
 // Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2, Skizze seit 6b-3) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
-// Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card).
+// Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card). Seit 7a drei Karten zu den Tangenten mit Beispielen { tan: … } aus
+// curve/tangentTasks.ts.
 
 const r = String.raw
 
@@ -196,5 +197,63 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Zum Schluss der Untersuchung, wenn Lücken, Nullstellen, Asymptoten und Vorzeichen feststehen.',
     examples: [{ unt: { questions: ['skizze'], level: 1, seed: 1 } }, { unt: { questions: ['vorzeichen', 'asymptoten', 'skizze'], level: 4, seed: 1 } }],
     errors: ['unt-sketch-sign', 'unt-sketch-zero-order', 'unt-sketch-pole-order', 'unt-sketch-field'],
+  },
+  // ---------------------------------------------------------------- Tangenten (M13 Schritt 7a)
+  {
+    id: 'unt-tan-ableiten',
+    topic: 'untersuchen',
+    title: 'Ableiten für Tangenten: Potenz-, Produkt-, Quotienten- und Kettenregel',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`(x^{n})' = n\,x^{n - 1}`,
+      r`(u \cdot v)' = u' \cdot v + u \cdot v'`,
+      r`\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}`,
+      r`\left(e^{kx}\right)' = k\,e^{kx}`,
+      r`(\sin x)' = \cos x, \quad (\cos x)' = -\sin x`,
+    ],
+    memo: 'Für jede Tangente braucht man zuerst $f\'(x)$. Polynome Glied für Glied mit der Potenzregel, Produkte mit $e^{kx}$ mit der Produktregel, Brüche mit der Quotientenregel. Bei $P(x)\\,e^{kx}$ danach $e^{kx}$ ausklammern: $f\'(x) = \\left(P\'(x) + k\\,P(x)\\right)e^{kx}$.',
+    note: 'Den Nenner der Quotientenregel als Klammer hoch $2$ stehen lassen, nicht ausmultiplizieren. Ausklammern lohnt sich, weil man danach $f\'(x) = 0$ leicht lösen kann.',
+    when: 'Als ersten Schritt jeder Tangenten-Aufgabe.',
+    examples: [{ tan: { level: 2, seed: 2, family: 'gebrochen', kind: 'stelle' } }, { tan: { level: 3, seed: 1, family: 'efunktion', kind: 'waagrecht' } }],
+    errors: ['unt-tan-d-power-exp', 'unt-tan-d-power-factor', 'unt-tan-d-const', 'unt-tan-d-product-half', 'unt-tan-d-product-times', 'unt-tan-d-chain', 'unt-tan-d-exp-power', 'unt-tan-d-quot-sign', 'unt-tan-d-quot-square', 'unt-tan-d-quot-separate', 'unt-tan-d-trig-sign'],
+  },
+  {
+    id: 'unt-tangente',
+    topic: 'untersuchen',
+    title: 'Tangente an einer Stelle',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`t(x) = f'(x_0)\,(x - x_0) + f(x_0)`,
+      r`B\left(x_0 \mid f(x_0)\right), \quad m = f'(x_0)`,
+      r`\text{Normale: } n(x) = -\frac{1}{f'(x_0)}\,(x - x_0) + f(x_0)`,
+    ],
+    memo: 'Die Tangente berührt den Graphen im Punkt $B\\left(x_0 \\mid f(x_0)\\right)$ und hat dort dieselbe Steigung wie der Graph: $m = f\'(x_0)$. Höhe aus $f$, Steigung aus $f\'$, dann in die Punkt-Steigungs-Form einsetzen und ausmultiplizieren.',
+    note: 'Probe: Setze $x_0$ in deine Tangente ein, es muss $f(x_0)$ herauskommen. Der Achsenabschnitt ist $f(x_0) - m \\cdot x_0$, nur bei $x_0 = 0$ ist er $f(x_0)$. Andere Namen für die Tangente: Linearisierung, Taylorpolynom 1. Ordnung.',
+    when: 'Wenn eine Tangente an einer gegebenen Stelle gesucht ist, und als Grundlage für alle anderen Tangenten-Aufgaben.',
+    examples: [{ tan: { level: 1, seed: 1, family: 'polynome', kind: 'stelle' } }, { tan: { level: 4, seed: 3, family: 'efunktion', kind: 'stelle' } }],
+    errors: ['unt-tan-swap', 'unt-tan-y-minus', 'unt-tan-e0', 'unt-tan-power-times', 'unt-tan-eq-sign', 'unt-tan-eq-intercept', 'unt-tan-eq-normal'],
+  },
+  {
+    id: 'unt-waagrecht',
+    topic: 'untersuchen',
+    title: 'Waagrechte Tangente: Hochpunkt, Tiefpunkt oder Sattelpunkt',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`f'(x_0) = 0: \quad t(x) = f(x_0)`,
+      r`f' \colon + \to -: \text{ Hochpunkt}`,
+      r`f' \colon - \to +: \text{ Tiefpunkt}`,
+      r`\text{kein Vorzeichenwechsel: Sattelpunkt}`,
+      r`f''(x_0) < 0: \text{ Hochpunkt}`,
+      r`f''(x_0) > 0: \text{ Tiefpunkt}`,
+      r`\tan x = c: \quad x_n = \arctan c + n\pi`,
+    ],
+    memo: 'Waagrecht heißt Steigung $0$: Löse $f\'(x) = 0$. Ob dort ein Extremum liegt, sagt erst der Vorzeichenwechsel von $f\'$. An einer doppelten Nullstelle von $f\'$ wechselt das Vorzeichen nicht: Sattelpunkt, die Tangente ist waagrecht, aber der Graph läuft weiter.',
+    note: '$e^{kx}$ ist nie $0$, und an Polstellen gibt es keine Tangente. Der Test mit $f\'\'$ ist bequem, entscheidet aber nichts, wenn $f\'\'(x_0) = 0$ ist. Bei $e^{kx}$ mal Sinus oder Kosinus wird $f\'(x) = 0$ zu einer Tangens-Gleichung mit unendlich vielen Lösungen, Hoch- und Tiefpunkte wechseln sich ab.',
+    when: 'Wenn nach waagrechten Tangenten, Extrema oder „Hochpunkt oder Tiefpunkt?“ gefragt ist.',
+    examples: [{ tan: { level: 3, seed: 2, family: 'polynome', kind: 'waagrecht' } }, { tan: { level: 5, seed: 4, family: 'efunktion', kind: 'waagrecht' } }],
+    errors: ['unt-tan-root-missing', 'unt-tan-lin-divide', 'unt-tan-den-root', 'unt-tan-exp-zero', 'unt-tan-ln-one', 'unt-tan-exp-none', 'unt-tan-period', 'unt-tan-period-2pi', 'unt-tan-tan-sign', 'unt-tan-art-swapped', 'unt-tan-art-saddle', 'unt-tan-art-none', 'unt-tan-art-f2', 'unt-tan-art-same', 'unt-tan-h-vertical', 'unt-tan-h-zero'],
   },
 ]

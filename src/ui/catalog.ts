@@ -581,35 +581,35 @@ const curveLevels: LevelPreview[] = [
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten',
+    title: 'Einstieg – Zähler und Nenner schon zerlegt: Definitionsbereich, hebbare Lücke oder Pol mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten; Tangente an einer Stelle, waagrechte Tangenten an Parabeln und kubischen Funktionen',
     examples: [String.raw`f(x) = \frac{x + 3}{(x + 1)(x - 2)^{2}}`, String.raw`f(x) = \frac{4(x - 4)}{(x + 4)(x - 4)}`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – quadratische Zähler und Nenner zerlegen (x ausklammern, binomische Formeln, Vieta), kürzen, Ordnung nach dem Kürzen, Wert an einer hebbaren Lücke',
+    title: 'Grundlagen – quadratische Zähler und Nenner zerlegen (x ausklammern, binomische Formeln, Vieta), kürzen, Ordnung nach dem Kürzen, Wert an einer hebbaren Lücke; Tangenten mit Produkt- und Quotientenregel',
     examples: [String.raw`f(x) = \frac{2x^{2} + 12x + 16}{(x + 2)(x + 1)}`, String.raw`f(x) = \frac{(x - 3)^{2}}{x^{2} + 2x - 8}`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – dritten Grades mit x ausklammern, Zahl vor der höchsten Potenz, Faktor ohne Nullstelle, hebbare Lücke mit Wert 0; mehrere Fragen zusammen',
+    title: 'Kombiniert – dritten Grades mit x ausklammern, Zahl vor der höchsten Potenz, Faktor ohne Nullstelle, hebbare Lücke mit Wert 0; mehrere Fragen zusammen; Sattelpunkte bei waagrechten Tangenten',
     examples: [String.raw`f(x) = \frac{3x}{x^{3} - x^{2} - 2x}`, String.raw`f(x) = \frac{-3(x + 2)(x + 1)^{2}}{3x^{2} + 12x + 12}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Nullstelle raten und Polynomdivision, ausmultiplizierte dritte Potenzen, teilweise zerlegt, (a − x) gegen (x − a) kürzen, Pole bis zur dritten Ordnung',
+    title: 'Klausur – Nullstelle raten und Polynomdivision, ausmultiplizierte dritte Potenzen, teilweise zerlegt, (a − x) gegen (x − a) kürzen, Pole bis zur dritten Ordnung; e hoch x mal Sinus oder Kosinus mit unendlich vielen waagrechten Tangenten',
     examples: [String.raw`f(x) = -\frac{x - 3}{x^{3} - 4x^{2} + x + 6}`, String.raw`f(x) = \frac{2(x + 2)(1 - x)(x - 3)}{(x + 3)(x^{2} + 3x - 4)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – Zähler und Nenner bis vierten Grades, auch ungeordnet, zwei gemeinsame Faktoren: hebbare Lücke und Pol nach dem Kürzen in einer Funktion',
+    title: 'Profi – Zähler und Nenner bis vierten Grades, auch ungeordnet, zwei gemeinsame Faktoren: hebbare Lücke und Pol nach dem Kürzen in einer Funktion; Tangenten: Extremum trotz f″ = 0, alles in einer Aufgabe',
     examples: [String.raw`f(x) = \frac{(x - 1)^{3}(x - 2)}{x^{3} - 2x^{2} + x}`, String.raw`f(x) = \frac{2x^{3} + 12x^{2} + 24x + 16}{-x^{4} + 3x^{3}}`],
   },
 ]
@@ -1289,7 +1289,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
-        { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
+        { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: { course: CURVE, parts: ['polynome', 'gebrochen', 'efunktion', 'tangenten'] }, where: 'Funktion untersuchen, Tangenten', ready: false },
         { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 16, points: [11, 16], tone: 'violet', icon: 'derivative', practice: null, where: 'Tätigkeit „Funktion untersuchen“', ready: false },
         { task: 7, title: 'Grenzwert mit L’Hospital', count: 15, points: [3, 7], tone: 'sky', icon: 'limit', practice: { course: LIMITS, parts: ['kuerzen', 'hospital', 'umformen'] }, where: 'Grenzwerte', ready: true },
         { task: 8, title: 'Inverse einer 3×3-Matrix', count: 16, points: [5, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen und Gleichungssysteme, Inverse Matrix', ready: true },
@@ -1403,10 +1403,11 @@ export const SUBJECTS: readonly Subject[] = [
           },
           {
             // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): bisher gebrochen-rationale Funktionen mit Lücken, Polen,
-            // Nullstellen, seit 6a-2 dem Vorzeichenschema und seit 6b-1 Asymptoten, nur geführt; Kurvendiskussion mit e und ln folgt
+            // Nullstellen, seit 6a-2 dem Vorzeichenschema und seit 6b-1 Asymptoten, seit 7a Tangenten (auch an Polynomen und
+            // e-Funktionen), nur geführt; Kurvendiskussion mit e und ln folgt
             id: CURVE,
             title: 'Funktion untersuchen',
-            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten mit Polynomdivision',
+            description: 'Gebrochen-rationale Funktionen Schritt für Schritt: Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten mit Polynomdivision, Skizze; Tangenten an Polynomen, Brüchen und e-Funktionen mit Hoch-, Tief- und Sattelpunkten',
             icon: 'curve',
             tone: 'fuchsia',
             cards: 'untersuchen',

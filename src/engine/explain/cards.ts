@@ -73,6 +73,8 @@ import type { PowerFamily } from '../powers/tasks.ts'
 import type { RootFamily } from '../roots/tasks.ts'
 import type { LogFamily } from '../logs/tasks.ts'
 import type { CurveQuestion } from '../curve/curveTasks.ts'
+import type { TangentFamily } from '../curve/tangentFns.ts'
+import type { TangentKind } from '../curve/tangentTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -101,7 +103,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'funktionen', title: 'Funktionen', description: 'Umkehrfunktion, auflösen von außen nach innen, e-Funktion und Logarithmus, Wurzeln, Monotonie, Definitionsbereich und Wertemenge' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   // M13 Schritt 6a-1
-  { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten, Polynomdivision' },
+  { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten, Polynomdivision, Tangenten' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen, freier Fall, senkrechter Wurf, quadratische Gleichung in der Zeit, Einholen und Treffen, Bewegung in Abschnitten, Fahrt mit zwei Grenzen, Ortsfunktion ableiten, Geschwindigkeit integrieren, Umkehrpunkt, Messpunkte' },
@@ -185,7 +187,11 @@ export type LogCardExample = { readonly logs: { readonly level: Level; readonly 
 // Rechenweg rechnet engine/curve/
 export type CurveCardExample = { readonly unt: { readonly questions: readonly CurveQuestion[]; readonly level: Level; readonly seed: number } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample
+// Beispiel einer Karte zu den Tangenten (M13 Schritt 7a): eine Aufgabe von engine/curve/tangentTasks.ts (Stufe, Startwert, auf Wunsch
+// Funktion und Art)
+export type TangentCardExample = { readonly tan: { readonly level: Level; readonly seed: number; readonly family?: TangentFamily; readonly kind?: TangentKind } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample | TangentCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -199,6 +205,7 @@ export const isPowerExample = (e: CardExample): e is PowerCardExample => 'pot' i
 export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
 export const isLogExample = (e: CardExample): e is LogCardExample => 'logs' in e
 export const isCurveExample = (e: CardExample): e is CurveCardExample => 'unt' in e
+export const isTangentExample = (e: CardExample): e is TangentCardExample => 'tan' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -606,7 +613,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 
