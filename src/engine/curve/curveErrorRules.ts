@@ -1,7 +1,8 @@
 import type { Explanation } from '../explain/texts.ts'
 
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
-// docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
+// „Asymptoten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -26,6 +27,10 @@ export const CURVE_CARD = {
   wert: 'unt-hebbar-wert',
   nullstellen: 'unt-nullstellen',
   vorzeichen: 'unt-vorzeichen',
+  // M13 Schritt 6b-1
+  asymptoten: 'unt-asymptoten',
+  division: 'unt-polynomdivision',
+  annaeherung: 'unt-annaeherung',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -346,6 +351,149 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Nullstellen und Pole eintragen.`,
     },
     card: CURVE_CARD.vorzeichen,
+  },
+  // ---------------------------------------------------------------- Asymptoten (Schritt 6b-1)
+  {
+    id: 'unt-asy-degree',
+    name: 'Zählergrad und Nennergrad falsch verglichen',
+    wrongFormula: r`f(x) = \frac{3x}{x^{2} + 1}:\ y = 3`,
+    why: {
+      detailed: r`Für $x \to \pm\infty$ entscheidet zuerst der **Grad**: Ist der Zählergrad kleiner als der Nennergrad, geht $f(x) \to 0$; nur bei **gleichem** Grad ist die Asymptote der Quotient der Leitkoeffizienten; ist der Zählergrad um $1$ größer, ist sie eine schräge Gerade aus der Polynomdivision. Zähle die höchsten Potenzen oben und unten, bevor du teilst.`,
+      short: r`Erst die Grade vergleichen, dann die Art der Asymptote wählen.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-swapped',
+    name: 'Großen und kleinen Grad vertauscht',
+    wrongFormula: r`f(x) = \frac{x}{x^{2} - 1}:\ \lvert f(x)\rvert \to \infty`,
+    why: {
+      detailed: r`Wächst der **Nenner** schneller (größerer Grad unten), wird der Bruch für große $\lvert x\rvert$ immer kleiner: $f(x) \to 0$. Nur wenn der **Zähler** den größeren Grad hat, wächst $\lvert f(x)\rvert$ über alle Grenzen. Setze zur Probe eine große Zahl wie $x = 1000$ ein.`,
+      short: r`Größerer Grad unten: $f(x) \to 0$; größerer Grad oben: $\lvert f(x)\rvert \to \infty$.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-inverted',
+    name: 'Leitkoeffizienten falsch herum geteilt',
+    wrongFormula: r`f(x) = \frac{3x^{2} + 1}{2x^{2} - 5}:\ y = \frac{2}{3}`,
+    why: {
+      detailed: r`Bei gleichem Grad ist $f(x) \approx \frac{a\,x^{n}}{b\,x^{n}} = \frac{a}{b}$: die Zahl vor der höchsten Potenz **oben** durch die Zahl vor der höchsten Potenz **unten**, wie der Bruch selbst. Nicht umgekehrt.`,
+      short: r`Asymptote $y = \frac{a}{b}$: Leitkoeffizient oben durch Leitkoeffizient unten.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-lead-sign',
+    name: 'Das Minus vor der höchsten Potenz übersehen',
+    wrongFormula: r`f(x) = \frac{2x}{3 - x}:\ y = 2`,
+    why: {
+      detailed: r`Der Leitkoeffizient ist die Zahl vor der höchsten Potenz **mit ihrem Vorzeichen**. In $(3 - x)$ ist das $-1$, ein Minus vor dem Bruch oder vor der Klammer zählt mit. Schreibe die höchsten Potenzen oben und unten mit Vorzeichen heraus und kürze erst dann.`,
+      short: r`Leitkoeffizienten mit Vorzeichen: $(a - x)$ hat $-1$.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-first-coef',
+    name: 'Die vorderen Zahlen statt der Leitkoeffizienten geteilt',
+    wrongFormula: r`f(x) = \frac{4 - 2x^{2}}{x^{2} - 1}:\ y = 4`,
+    why: {
+      detailed: r`Wichtig ist die Zahl vor der **höchsten Potenz**, nicht die Zahl, die zuerst dasteht. Steht ein Polynom aufsteigend da wie $4 - 2x^{2}$, ist sein Leitkoeffizient $-2$. Ordne Zähler und Nenner im Kopf nach fallenden Potenzen, bevor du die Leitkoeffizienten abliest.`,
+      short: r`Leitkoeffizient = Zahl vor der höchsten Potenz, egal wo sie steht.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-lead-only',
+    name: 'Bei der schrägen Asymptote nur die höchsten Potenzen geteilt',
+    wrongFormula: r`f(x) = \frac{2x^{2} - 3x}{x + 1}:\ y = 2x`,
+    why: {
+      detailed: r`Der Quotient der höchsten Potenzen gibt nur die **Steigung** der schrägen Asymptote. Wo die Gerade liegt (ihr Achsenabschnitt), sagt erst die vollständige **Polynomdivision** $f(x) = m\,x + b + \frac{R(x)}{N(x)}$: Die Asymptote ist $y = m\,x + b$, ohne den Rest. Eine Gerade mit der richtigen Steigung, aber verschoben, hat zur Kurve immer denselben Abstand.`,
+      short: r`Schräge Asymptote aus der ganzen Polynomdivision, nicht nur aus den Leittermen.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-with-rest',
+    name: 'Den Rest der Polynomdivision zur Asymptote gezählt',
+    wrongFormula: r`f(x) = x + 1 + \frac{2}{x - 1}:\ y = x + 1 + \frac{2}{x - 1}`,
+    why: {
+      detailed: r`Nach der Polynomdivision ist $f(x) = h(x) + \frac{R(x)}{N(x)}$, und der Rest hat einen kleineren Grad als der Nenner. Darum geht $\frac{R(x)}{N(x)} \to 0$ für $x \to \pm\infty$, und $f$ nähert sich dem Polynom $h$. Die Asymptote ist nur $y = h(x)$; mit dem Rest wäre es die Funktion selbst.`,
+      short: r`Asymptote $y = h(x)$, der Rest geht gegen $0$.`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  {
+    id: 'unt-asy-vertical-zeros',
+    name: 'Senkrechte Asymptoten an den Nullstellen des Zählers gesucht',
+    wrongFormula: r`f(x) = \frac{x - 2}{x + 1}:\ x = 2`,
+    why: {
+      detailed: r`Eine senkrechte Asymptote liegt dort, wo der **Nenner** $0$ wird und sich der Faktor nicht wegkürzt (Pol): Dort wächst $\lvert f(x)\rvert$ über alle Grenzen. Wo der Zähler $0$ wird, ist $f(x) = 0$, eine Nullstelle.`,
+      short: r`Senkrechte Asymptoten an den Polen (Nenner $0$).`,
+    },
+    card: CURVE_CARD.asymptoten,
+  },
+  // ---------------------------------------------------------------- Polynomdivision (Schritt 6b-1)
+  {
+    id: 'unt-div-sign',
+    name: 'Beim Abziehen ein Vorzeichen falsch',
+    wrongFormula: r`(x^{2} + 3x) - (x^{2} - 2x) = x`,
+    why: {
+      detailed: r`Beim Abziehen gilt das Minus vor der Klammer für **jedes** Glied des Produkts: $-(x^{2} - 2x) = -x^{2} + 2x$. Schreibe das Produkt in Klammern unter den Rest und ändere bei allen Gliedern das Vorzeichen, bevor du zusammenfasst.`,
+      short: r`Minus vor der Klammer: jedes Vorzeichen umdrehen.`,
+    },
+    card: CURVE_CARD.division,
+  },
+  {
+    id: 'unt-div-lead',
+    name: 'Nur mit der höchsten Potenz des Nenners zurückmultipliziert',
+    wrongFormula: r`(x^{2} + 3x) : (x - 2):\ x \cdot (x - 2) = x^{2}`,
+    why: {
+      detailed: r`Nach jedem Teilen multiplizierst du das neue Glied mit dem **ganzen** Nenner und ziehst das Ergebnis ab. Nur so bleibt die Gleichung $Z(x) = h(x) \cdot N(x) + R(x)$ richtig. Probe am Ende: $h \cdot N + R$ ausmultiplizieren muss den Zähler ergeben.`,
+      short: r`Mit dem ganzen Nenner zurückmultiplizieren.`,
+    },
+    card: CURVE_CARD.division,
+  },
+  {
+    id: 'unt-div-rest-sign',
+    name: 'Das Minus vor dem Rest verloren',
+    wrongFormula: r`x + 1 + \frac{-3}{x - 1} = x + 1 + \frac{3}{x - 1}`,
+    why: {
+      detailed: r`Der Rest kommt mit seinem Vorzeichen in den Bruch: $f(x) = h(x) + \frac{R(x)}{N(x)}$. Ist der Rest negativ, steht vor dem Bruch ein Minus. Gerade das Vorzeichen des Rests entscheidet später, ob die Kurve über oder unter der Asymptote liegt.`,
+      short: r`Rest mit Vorzeichen übernehmen.`,
+    },
+    card: CURVE_CARD.division,
+  },
+  // ---------------------------------------------------------------- Annäherung (Schritt 6b-1)
+  {
+    id: 'unt-asy-side',
+    name: 'Annäherung auf der falschen Seite der Asymptote',
+    wrongFormula: r`f(x) = x + \frac{2}{x}:\ x \to +\infty \text{ von unten}`,
+    why: {
+      detailed: r`Der Abstand zur Asymptote ist der Rest $f(x) - h(x) = \frac{R(x)}{N(x)}$. Ist er positiv, liegt die Kurve **über** der Asymptote (Annäherung von oben), ist er negativ, darunter. Für große $\lvert x\rvert$ hat der Rest das Vorzeichen von Leitterm oben durch Leitterm unten; prüfe die Zahlen davor mit ihrem Vorzeichen.`,
+      short: r`Rest positiv: von oben; Rest negativ: von unten.`,
+    },
+    card: CURVE_CARD.annaeherung,
+  },
+  {
+    id: 'unt-asy-side-left',
+    name: r`Für $x \to -\infty$ das Vorzeichen von $x$ nicht beachtet`,
+    wrongFormula: r`\frac{2}{x}:\ x \to -\infty \text{ von oben}`,
+    why: {
+      detailed: r`Links ist $x$ negativ. Verhält sich der Rest wie $\frac{c}{x^{k}}$, wechselt sein Vorzeichen von rechts nach links nur bei **ungeradem** $k$: $\frac{2}{x}$ ist für $x \to -\infty$ negativ, $\frac{2}{x^{2}}$ bleibt positiv. Rechne die Seite links eigens aus, statt sie von rechts zu übernehmen oder einfach umzudrehen.`,
+      short: r`Links: $x^{k}$ ist negativ bei ungeradem $k$, positiv bei geradem.`,
+    },
+    card: CURVE_CARD.annaeherung,
+  },
+  {
+    id: 'unt-asy-side-from-f',
+    name: 'Das Vorzeichen von $f$ statt des Rests genommen',
+    wrongFormula: r`f(x) = x + 1 - \frac{1}{x}:\ x \to +\infty \text{ von oben, weil } f(x) > 0`,
+    why: {
+      detailed: r`Ob $f(x)$ positiv ist, sagt nur, ob die Kurve über der **$x$-Achse** liegt. Für die Seite der Asymptote zählt der **Abstand** zu ihr, also der Rest $f(x) - h(x) = \frac{R(x)}{N(x)}$ aus der Polynomdivision. Nur bei der Asymptote $y = 0$ ist das dasselbe.`,
+      short: r`Seite der Asymptote aus dem Rest, nicht aus $f$.`,
+    },
+    card: CURVE_CARD.annaeherung,
   },
 ]
 

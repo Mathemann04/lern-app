@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Pt } from '../../engine/analysis/graph.ts'
-import { type SketchInput, type SketchMark, sketchFigure } from '../../engine/curve/sketch.ts'
+import { END_SHARE, type SketchAsymptote, type SketchInput, type SketchMark, sketchFigure } from '../../engine/curve/sketch.ts'
 import type { SignScheme } from '../../engine/curve/signScheme.ts'
 import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
@@ -10,7 +10,8 @@ import { gridLines, niceStep, reducedMotion, tickText } from './graphAxes.ts'
 // bei bekanntem Vorzeichenschema die Felder über (⊕) bzw. unter (⊖) der x-Achse getönt; darunter in zwei Zeilen wie im Schema
 // die Stellen und N1, P2, H mit ⊕ und ⊖ dazwischen. Neue Merkmale haben einen Hof. Beim Ergebnis die ganze Kurve; „Nachzeichnen“
 // zeichnet sie von links nach rechts (bei „Bewegung reduzieren“ steht sie gleich da), „Typischen Fehler zeigen“ blendet den Fehler
-// rot ein. Ausschnitt und Kurve rechnet engine/curve/sketch.ts erst hier.
+// rot ein. Ausschnitt und Kurve rechnet engine/curve/sketch.ts erst hier. Seit M13 Schritt 6b-1 die Asymptote für x → ±∞ violett
+// gestrichelt wie die Pole, nach der Frage zur Annäherung die Enden der Kurve, als Fehler die Gerade nur aus den Leittermen.
 
 const W = 320
 const PH = 200
@@ -19,7 +20,9 @@ const H = PH + STRIP
 const DRAW_MS = 2600
 const COLOR = { curve: 'var(--vec-a)', pole: 'var(--vec-r)', muted: 'var(--vec-muted)', plus: 'var(--vec-c)', minus: 'var(--vec-b)', bad: 'var(--vec-bad)' }
 
-const markLabel = (m: SketchMark) => (m.kind === 'pole' ? `P${m.order}` : m.kind === 'zero' ? `N${m.order}` : m.kind === 'hole' ? 'H' : '')
+// Pol mit Ordnung 0: senkrechte Asymptote, Ordnung noch nicht gefragt
+const markLabel = (m: SketchMark) => (m.kind === 'pole' ? `P${m.order > 0 ? m.order : ''}` : m.kind === 'zero' ? `N${m.order}` : m.kind === 'hole' ? 'H' : '')
+const lineValue = (a: SketchAsymptote, x: number) => a.coefs.reduceRight((acc, c) => acc * x + c, 0)
 const markColor = (m: SketchMark) => (m.kind === 'pole' ? COLOR.pole : m.kind === 'excluded' ? COLOR.muted : COLOR.curve)
 
 // Felder zwischen den Stellen des Schemas: von, bis, Vorzeichen
@@ -44,7 +47,7 @@ function SignGlyph({ x, y, sign, color }: { x: number; y: number; sign: 1 | -1; 
 }
 
 export function CurveSketch({ input }: { input: SketchInput }) {
-  const fig = useMemo(() => sketchFigure(input.fn), [input.fn])
+  const fig = useMemo(() => sketchFigure(input.fn, input.asy === true), [input.fn, input.asy])
   const { stage, mistake } = input
   const [progress, setProgress] = useState(1)
   const [showMistake, setShowMistake] = useState(false)
@@ -87,6 +90,18 @@ export function CurveSketch({ input }: { input: SketchInput }) {
   const fresh = new Set(stage.fresh)
   const showPoleMistake = showMistake && mistake?.kind === 'pole-forgotten'
   const showHoleMistake = showMistake && mistake?.kind === 'hole-as-pole'
+  const showLineMistake = showMistake && mistake?.kind === 'lead-only'
+  // Asymptote als Strecke über den ganzen Ausschnitt (Grad höchstens 1)
+  const line = (a: SketchAsymptote) => `M0 ${sy(lineValue(a, v.x0)).toFixed(2)}L${W} ${sy(lineValue(a, v.x1)).toFixed(2)}`
+  // Enden der Kurve am linken und rechten Rand (nach der Frage zur Annäherung, vor dem Ergebnis)
+  const ends =
+    stage.approach && !stage.curve
+      ? fig.curve.flatMap((seg) => {
+          const left = seg.filter(([x]) => x <= v.x0 + END_SHARE * w)
+          const right = seg.filter(([x]) => x >= v.x1 - END_SHARE * w)
+          return [left, right].filter((part) => part.length > 1)
+        })
+      : []
   const allFields = stage.signs ? fields(stage.signs, v.x0, v.x1) : []
   const wrongFields = showPoleMistake ? allFields.filter((f) => signAt(mistake.wrong, (f.from + f.to) / 2) !== f.sign) : []
   // Hinweis, wenn ein Ast ganz außerhalb des Bildes liegt
@@ -101,6 +116,7 @@ export function CurveSketch({ input }: { input: SketchInput }) {
     stage.marks.some((m) => m.kind === 'hole') && 'hebbare Lücken',
     stage.marks.some((m) => m.kind === 'zero') && 'Nullstellen',
     stage.signs && 'Vorzeichenschema',
+    stage.asymptote && 'Asymptote',
   ].filter(Boolean)
   // Zahlen an der x-Achse, aber nicht dicht neben einer Stelle (die steht unten im Schema)
   const markXs = stage.marks.map((m) => sx(m.at))
@@ -167,6 +183,20 @@ export function CurveSketch({ input }: { input: SketchInput }) {
               ) : null,
             )}
             {showHoleMistake && <line x1={sx(mistake.at)} x2={sx(mistake.at)} y1={0} y2={PH} stroke={COLOR.bad} strokeWidth="2" strokeDasharray="6 4" data-mistake="pole" />}
+            {/* Asymptote für x → ±∞, neu mit Hof; als Fehler die Gerade nur aus den Leittermen */}
+            {stage.asymptote && (
+              <g data-asymptote={stage.asymptote.coefs.join(';')}>
+                {stage.freshAsy === 'line' && <path d={line(stage.asymptote)} stroke={COLOR.pole} strokeOpacity="0.18" strokeWidth="9" fill="none" />}
+                <path d={line(stage.asymptote)} stroke={COLOR.pole} strokeWidth="1.8" strokeDasharray="6 4" fill="none" />
+              </g>
+            )}
+            {showLineMistake && <path d={line(mistake.wrong)} stroke={COLOR.bad} strokeWidth="2" strokeDasharray="6 4" fill="none" data-mistake="asymptote" />}
+            {ends.map((seg, i) => (
+              <g key={`e${i}`}>
+                {stage.freshAsy === 'ends' && <path d={path(seg)} fill="none" stroke={COLOR.curve} strokeOpacity="0.18" strokeWidth="9" strokeLinecap="round" />}
+                <path d={path(seg)} fill="none" stroke={COLOR.curve} strokeWidth="2.5" strokeLinecap="round" data-curve="ends" />
+              </g>
+            ))}
             {stage.curve && (
               <g clipPath={`url(#${drawClip})`}>
                 {fig.curve.map((seg, i) => (

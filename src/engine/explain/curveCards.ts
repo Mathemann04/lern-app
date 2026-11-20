@@ -1,6 +1,7 @@
 import type { Card } from './cards.ts'
 
-// Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
+// Lernkarten zur Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten, Polynomdivision und
+// Annäherung seit 6b-1) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card).
 
@@ -113,5 +114,56 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Wenn gefragt ist, wo $f$ positiv oder negativ ist, und vor jeder Skizze einer gebrochen-rationalen Funktion.',
     examples: [{ unt: { questions: ['vorzeichen'], level: 1, seed: 1 } }, { unt: { questions: ['luecken', 'nullstellen', 'vorzeichen'], level: 4, seed: 3 } }],
     errors: ['unt-sign-lead', 'unt-sign-even-change', 'unt-sign-pole-forgotten'],
+  },
+  {
+    id: 'unt-asymptoten',
+    topic: 'untersuchen',
+    title: 'Asymptoten: senkrecht, waagrecht, schräg',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`x = a \text{ Pol} \;\Rightarrow\; x = a \text{ ist senkrechte Asymptote}`,
+      r`\text{Zählergrad} < \text{Nennergrad}: \quad y = 0`,
+      r`\text{Zählergrad} = \text{Nennergrad}: \quad y = \frac{a}{b} \quad (\text{Leitkoeffizient oben durch unten})`,
+      r`\text{Zählergrad} = \text{Nennergrad} + 1: \quad f(x) = m\,x + b + \frac{R(x)}{N(x)} \;\Rightarrow\; y = m\,x + b`,
+    ],
+    memo: 'Senkrechte Asymptoten liegen an den Polen, nicht an hebbaren Lücken. Für $x \\to \\pm\\infty$ entscheidet der Gradvergleich: Ist der Zählergrad kleiner, ist die $x$-Achse Asymptote; bei gleichem Grad der Quotient der Leitkoeffizienten; ist er um $1$ größer, eine schräge Gerade aus der Polynomdivision.',
+    note: 'Leitkoeffizienten stehen vor der höchsten Potenz, mit ihrem Vorzeichen, auch wenn ein Polynom aufsteigend dasteht oder ein Faktor $(a - x)$ heißt. Bei der schrägen Asymptote gibt der Quotient der Leitterme nur die Steigung; die Gerade selbst kommt aus der ganzen Polynomdivision, und der Rest gehört nicht dazu.',
+    when: 'Bei der Frage nach Asymptoten oder dem Verhalten für $x \\to \\pm\\infty$ und vor jeder Skizze einer gebrochen-rationalen Funktion.',
+    examples: [{ unt: { questions: ['asymptoten'], level: 1, seed: 1 } }, { unt: { questions: ['asymptoten'], level: 3, seed: 1 } }],
+    errors: ['unt-asy-degree', 'unt-asy-swapped', 'unt-asy-inverted', 'unt-asy-lead-sign', 'unt-asy-first-coef', 'unt-asy-lead-only', 'unt-asy-with-rest', 'unt-asy-vertical-zeros'],
+  },
+  {
+    id: 'unt-polynomdivision',
+    topic: 'untersuchen',
+    title: 'Polynomdivision: Polynom plus Rest',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`Z(x) = h(x) \cdot N(x) + R(x), \quad \text{Grad } R < \text{Grad } N`,
+      r`\frac{Z(x)}{N(x)} = h(x) + \frac{R(x)}{N(x)}`,
+    ],
+    memo: 'Teile die höchste Potenz des Zählers durch die höchste Potenz des Nenners, multipliziere das Ergebnis mit dem ganzen Nenner und ziehe es ab. Mit dem Rest geht es weiter, bis sein Grad kleiner ist als der des Nenners.',
+    note: 'Beim Abziehen dreht sich das Vorzeichen jedes Glieds des Produkts um. Fehlt eine Potenz, denk sie dir mit $0$ dazu. Probe: $h \\cdot N + R$ ausmultipliziert muss den Zähler ergeben. Ein negativer Rest kommt mit Minus vor den Bruch.',
+    when: 'Wenn der Zählergrad mindestens so groß ist wie der Nennergrad: für schräge Asymptoten und für die Seite, von der sich die Kurve einer Asymptote nähert.',
+    examples: [{ unt: { questions: ['asymptoten'], level: 2, seed: 1 } }, { unt: { questions: ['asymptoten'], level: 5, seed: 2 } }],
+    errors: ['unt-div-sign', 'unt-div-lead', 'unt-div-rest-sign'],
+  },
+  {
+    id: 'unt-annaeherung',
+    topic: 'untersuchen',
+    title: 'Annäherung an die Asymptote: von oben oder von unten',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`f(x) - h(x) = \frac{R(x)}{N(x)} \approx \frac{r\,x^{k}}{n\,x^{m}} \quad (x \to \pm\infty)`,
+      r`\frac{R(x)}{N(x)} > 0: \text{ Kurve über der Asymptote, Annäherung von oben}`,
+      r`x \to -\infty: \quad x^{k} < 0 \text{ für ungerades } k, \quad x^{k} > 0 \text{ für gerades } k`,
+    ],
+    memo: 'Der Abstand der Kurve zur Asymptote ist der Rest der Polynomdivision. Für große $\\lvert x\\rvert$ hat er das Vorzeichen von Leitterm oben durch Leitterm unten: positiv heißt von oben, negativ von unten. Rechts und links getrennt bestimmen.',
+    note: 'Bei der Asymptote $y = 0$ ist der Rest die Funktion selbst; dort passt die Seite zum Vorzeichenschema ganz rechts und ganz links. Bei jeder anderen Asymptote sagt das Vorzeichen von $f$ nichts über die Seite.',
+    when: 'Nach einer waagrechten oder schrägen Asymptote, vor der Skizze.',
+    examples: [{ unt: { questions: ['asymptoten'], level: 1, seed: 2 } }, { unt: { questions: ['asymptoten'], level: 4, seed: 1 } }],
+    errors: ['unt-asy-side', 'unt-asy-side-left', 'unt-asy-side-from-f'],
   },
 ]

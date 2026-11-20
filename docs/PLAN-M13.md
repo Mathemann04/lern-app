@@ -399,8 +399,14 @@ Pull Request.
        über oder unter der Achse, zum Schluss die ganze Kurve; „Typischen Fehler zeigen“: hebbare Lücke als Pol, Pol im
        Vorzeichenschema vergessen. Beim Ergebnis und auf den Lernkarten. **Fertig** (20.11.2026), Einzelheiten unten unter „Bild Graph
        entsteht mit: so gebaut“.
-   - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
-     „Gebrochen-rationale Funktion untersuchen“.
+   - **6b** (geteilt am 20.11.2026 wie 6a, weil der Schritt sehr groß ist; die Klausuraufgabe vor Skizze und „Herauszoomen“, weil der
+     Klausurmodus Vorrang hat):
+     - **6b-1:** Frage „Asymptoten und Randverhalten“: senkrechte Asymptoten an den Polen, Polynomdivision, Asymptote für $x \to \pm\infty$
+       (waagrecht, $y = 0$ oder schräg), Annäherung von oben oder unten mit Begründung; typische Fehler, Lernkarten, im Bild die Asymptote
+       und die Enden der Kurve. **Fertig** (20.11.2026), Einzelheiten unten unter „Asymptoten: so gebaut“.
+     - **6b-2:** Klausuraufgabe „Gebrochen-rationale Funktion untersuchen“ (alle Fragen mit Punkten, Achsenabschnitt, Eintippen von Mengen,
+       Stellen und Asymptoten).
+     - **6b-3:** Skizze wählen (passenden Graphen aus vier) und Bild „Herauszoomen“ (die Kurve schmiegt sich an die schräge Asymptote).
 7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
    Klausuraufgabe „Tangenten“.
 8. **Kurvendiskussion mit e und ln**
@@ -1498,6 +1504,39 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   mit dem Vorzeichen von $f$; Kurve auf $f$, kein Stück über einen Pol, jeder Ast zu sehen oder als verdeckt gemeldet (dann wirklich
   außerhalb und schmal), am Pol über den Rand; Fehler: welcher Pol, genau die Felder links davon rot, die Kurve dort auf der anderen
   Seite; Sätze setzbar; Lernkarten. Browser-Tests in `e2e/curve.spec.ts`.
+
+## Asymptoten: so gebaut (Schritt 6b-1)
+
+- **Frage „Asymptoten und Randverhalten“** (Baustein `asymptoten`, Nummern `asymptoten.3-4711`, Code 89; 85 bleibt frei) als vierte Frage in
+  „Funktion untersuchen“: in jeder Stufe allein, ab Stufe 3 in etwa jeder zweiten Nummer mit Lücken, Nullstellen, Vorzeichen, Lücken und
+  Vorzeichen oder allem (wie in der Klausur). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher. Welcher Gradunterschied kommt, steht je
+  Nummer vorab fest (Stufe 1 und 2 etwa gleich oft $y = 0$, waagrecht und schräg, ab Stufe 3 meist schräg wie in der Klausur). Nur
+  Unterschiede bis 1 (ein größerer kommt in den Unterlagen nicht vor).
+- **Schritte** (wie in der Klausur vor dem Vorzeichenschema): „Senkrechte Asymptoten“ (nur ohne „Definitionsbereich und Lücken“; an den
+  Polen, nicht an hebbaren Lücken), dann bei schräger Asymptote „Polynomdivision“ und „Asymptote für x gegen unendlich“, bei waagrechter
+  erst die Asymptote aus den Leitkoeffizienten und dann die Division (für den Rest), bei $y = 0$ ohne Division; zum Schluss „Annäherung“
+  (für $x \to +\infty$ und $x \to -\infty$ getrennt von oben oder unten, aus dem Leitglied des Rests, bei $y = 0$ aus dem Leitterm von $f$).
+  Die Division teilt die gekürzte Form ausmultipliziert; die Erklärung rechnet sie Glied für Glied vor (teilen, mal Nenner, abziehen), je
+  Teilschritt ein Absatz. Hat sie weniger als zwei typische Fehler (Nenner wie $x^{2}$), steht sie in der Erklärung der Asymptote.
+- **Zahlen:** Das Polynom $h$ hat bis Stufe 2 ganze Zahlen, darüber auch Brüche mit Nenner 2 oder 3 (Leitkoeffizient des Nenners); der Rest
+  hat über dem gekürzten Nenner immer ganze Zahlen. Die Kurve kreuzt ihre Asymptote höchstens bis $\lvert x\rvert = 8$ (sonst zeigte das
+  Bild am Rand die falsche Seite).
+- **Typische Fehler** (14 neue, je mit Text und Katalogbeispiel): Grade falsch verglichen, großen und kleinen Grad vertauscht, Leitkoeffizienten
+  falsch herum, Minus vor der höchsten Potenz übersehen, vordere Zahlen statt Leitkoeffizienten (bei aufsteigender Schreibweise), schräge
+  Asymptote nur aus den Leittermen, Rest zur Asymptote gezählt, senkrechte Asymptoten an den Nullstellen des Zählers (Karte „Asymptoten“);
+  beim Abziehen ein Vorzeichen falsch, nur mit der höchsten Potenz des Nenners zurückmultipliziert, Minus vor dem Rest verloren (Karte
+  „Polynomdivision“); falsche Seite, für $x \to -\infty$ das Vorzeichen von $x$ nicht beachtet, Vorzeichen von $f$ statt des Rests (Karte
+  „Annäherung an die Asymptote“). Dazu an ihrer Stelle die schon bekannten (hebbare Lücke als Pol, Vorzeichen der Nullstelle, $x$ verloren,
+  $x^{2} + q$ zerlegt).
+- **Bild:** nach den senkrechten Asymptoten die Pole (Ordnung noch offen: nur „P“), nach der Asymptote die Gerade violett gestrichelt mit Hof,
+  nach der Annäherung die Enden der Kurve am linken und rechten Rand (je 14 % der Breite, auf der Seite der Annäherung). Mit Asymptote ist der
+  Ausschnitt breiter (Rand mindestens 4) und so hoch, dass Asymptote und Kurve an beiden Rändern zu sehen sind. Beim Ergebnis die Asymptote
+  mit der ganzen Kurve; „Typischen Fehler zeigen“ bei schräger Asymptote mit Achsenabschnitt: rot die Gerade nur aus den Leittermen.
+- **Tests** (`curve/curveTasks.test.ts`, `curve/sketch.test.ts`): je Stufe und Fragen 200 Aufgaben gegen die angezeigte Funktion mit Kommazahlen:
+  senkrechte Asymptoten = Pole, Division hat den Wert von $f$ (falsche nicht), $f$ minus Asymptote geht für $x = \pm 10^{3}$ bis $\pm 10^{5}$
+  gegen 0 und die Asymptote ist eine Gerade, jede falsche Gerade bleibt weg von $f$, die Seite der Annäherung ist das Vorzeichen von $f$ minus
+  Asymptote; im Bild Asymptote und Enden an beiden Rändern zu sehen und auf der richtigen Seite, der Fehler mit derselben Steigung, aber
+  verschoben. Abwechslung, Fehler und Karten wie bisher; Browser-Test in `e2e/curve.spec.ts`.
 
 ## Bekannte Risiken
 

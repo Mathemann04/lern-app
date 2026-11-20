@@ -101,7 +101,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'funktionen', title: 'Funktionen', description: 'Umkehrfunktion, auflösen von außen nach innen, e-Funktion und Logarithmus, Wurzeln, Monotonie, Definitionsbereich und Wertemenge' },
   { id: 'grenzwerte', title: 'Grenzwerte', description: 'Einsetzen, kürzen, L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich, einseitige Grenzwerte' },
   // M13 Schritt 6a-1
-  { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema' },
+  { id: 'untersuchen', title: 'Funktion untersuchen', description: 'Zähler und Nenner zerlegen, Definitionsbereich, kürzen, hebbare Lücken und Pole mit Ordnung, Nullstellen mit Ordnung, Vorzeichenschema, Asymptoten, Polynomdivision' },
   { id: 'mechanik', title: 'Technische Mechanik', description: 'Freischneiden, Gleichgewicht, Moment, Lager, schräge Kräfte, Streckenlasten' },
   { id: 'phys-einheiten', title: 'Physik: Einheiten und Messwerte', description: 'Einheiten umrechnen, Flächen und Volumen, Zeit und Winkel, Vorsätze, Rechnen mit Zehnerpotenzen, SI-Basiseinheiten, Einheit einer Formel, Temperatur' },
   { id: 'phys-bewegung', title: 'Physik: Bewegungen', description: 'Gleichförmige Bewegung, Ortsfunktion auf einer Achse, mittlere Geschwindigkeit, Beschleunigen und Bremsen, Anhalteweg, Faktorfragen, freier Fall, senkrechter Wurf, quadratische Gleichung in der Zeit' },

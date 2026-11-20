@@ -1,6 +1,8 @@
 import type { GraphView, Pt } from '../analysis/graph.ts'
+import { polyValue } from '../analysis/signChart.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { ratToNumber } from '../rational.ts'
+import { type Asymptote, asymptoteLatex, asymptoteOf, ratPolyLatex } from './asymptote.ts'
 import { type Analysis, type RationalFn, analyze, fnValue, ratLatex, reducedValue } from './rationalFn.ts'
 import { type SignScheme, schemeOf, signPoints, rightSign, sameScheme } from './signScheme.ts'
 
@@ -12,10 +14,14 @@ import { type SignScheme, schemeOf, signPoints, rightSign, sameScheme } from './
 // Hier stehen nur exakte Daten (Stellen, Ordnungen, Werte, Schema, Sätze); Ausschnitt und Stützstellen rechnet sketchFigure erst
 // beim Zeigen. Ein Merkmal erscheint nie vor dem Schritt, der danach fragt (sonst verriete das Bild die nächste Antwort): Die Höhe
 // einer hebbaren Lücke kommt erst mit ihrem Wert bzw. beim Ergebnis, die Vorzeichen erst mit dem Schema.
+// Seit Schritt 6b-1 mit Asymptoten: senkrechte als Pole (Ordnung noch offen: order 0), die Asymptote für x → ±∞ gestrichelt nach
+// ihrer Frage, nach der Frage zur Annäherung die Enden der Kurve (auf der richtigen Seite), als Fehler die Gerade nur aus den
+// höchsten Potenzen.
 
 export type SketchMark =
   // nicht im Definitionsbereich, Art noch offen
   | { readonly kind: 'excluded'; readonly at: number }
+  // order 0: Pol (senkrechte Asymptote), Ordnung noch nicht gefragt
   | { readonly kind: 'pole'; readonly at: number; readonly order: number }
   // value: Höhe des Kringels (null: noch offen, nur „H“ an der Achse); valueLatex exakt
   | { readonly kind: 'hole'; readonly at: number; readonly value: number | null; readonly valueLatex?: string }
@@ -32,21 +38,33 @@ export type SketchStage = {
   readonly fresh: readonly number[]
   // Satz unter dem Bild (Text mit Formeln)
   readonly caption: string
+  // Asymptote für x → ±∞ (Koeffizienten aufsteigend als Kommazahlen, LaTeX „y = …“) und die Seiten der Annäherung (Enden der Kurve)
+  readonly asymptote?: SketchAsymptote
+  readonly approach?: { readonly right: 1 | -1; readonly left: 1 | -1 }
+  // mit diesem Schritt neu: die Asymptote bzw. die Enden der Kurve (Hof)
+  readonly freshAsy?: 'line' | 'ends'
 }
+export type SketchAsymptote = { readonly coefs: readonly number[]; readonly latex: string }
 
 // Typischer Fehler im Bild (rot): hebbare Lücke als Pol bzw. Pol im Vorzeichenschema vergessen (wrong: das Schema ohne den Pol)
 export type SketchMistake =
   | { readonly kind: 'hole-as-pole'; readonly rule: 'unt-removable-as-pole'; readonly at: number; readonly caption: string }
   | { readonly kind: 'pole-forgotten'; readonly rule: 'unt-sign-pole-forgotten'; readonly at: number; readonly wrong: SignScheme; readonly caption: string }
+  // schräge Asymptote nur aus den höchsten Potenzen (wrong: diese Gerade)
+  | { readonly kind: 'lead-only'; readonly rule: 'unt-asy-lead-only'; readonly wrong: SketchAsymptote; readonly caption: string }
 
 export type SketchInput = {
   // die Funktion der Aufgabe (ungekürzt; Ausschnitt und Kurve aus der gekürzten Form)
   readonly fn: RationalFn
   readonly stage: SketchStage
   readonly mistake?: SketchMistake
+  // Aufgabe mit Asymptoten: Ausschnitt mit den Stellen, an denen die Kurve ihre Asymptote kreuzt, und mit der Asymptote am Rand
+  readonly asy?: true
 }
 
-export type SketchQuestion = 'luecken' | 'nullstellen' | 'vorzeichen'
+export type SketchQuestion = 'luecken' | 'nullstellen' | 'vorzeichen' | 'asymptoten'
+
+const asymptoteData = (a: Asymptote): SketchAsymptote => ({ coefs: a.h.map(ratToNumber), latex: asymptoteLatex(a.h) })
 
 // ---------------------------------------------------------------- Merkmale je Schritt
 
@@ -64,8 +82,19 @@ const sorted = (marks: Iterable<SketchMark>) => [...marks].sort((a, b) => a.at -
 export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly GuidedStep[], questions: readonly SketchQuestion[]): { readonly steps: readonly (SketchStage | null)[]; readonly result: SketchStage } {
   const marks = new Map<number, SketchMark>()
   let signs: SignScheme | null = null
+  let asymptote: SketchAsymptote | undefined
+  let approach: SketchStage['approach']
+  const asy = questions.includes('asymptoten') ? asymptoteOf(fn, an) : null
   const out: (SketchStage | null)[] = []
-  const stage = (fresh: readonly number[], caption: string): SketchStage => ({ marks: sorted(marks.values()), signs, curve: false, fresh, caption })
+  const stage = (fresh: readonly number[], caption: string): SketchStage => ({
+    marks: sorted(marks.values()),
+    signs,
+    curve: false,
+    fresh,
+    caption,
+    ...(asymptote ? { asymptote } : {}),
+    ...(approach ? { approach } : {}),
+  })
   const gapMark = (k: number, withValue: boolean): SketchMark => {
     const g = an.gaps[k]
     if (g.kind === 'pol') return { kind: 'pole', at: g.at, order: g.order }
@@ -121,11 +150,28 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
         const before = marks.get(p.at)
         const k = an.gaps.findIndex((g) => g.at === p.at)
         const m: SketchMark = p.mark === 'N' ? { kind: 'zero', at: p.at, order: p.order } : gapMark(k, false)
-        if (!before || before.kind !== m.kind) fresh.push(p.at)
+        if (!before || before.kind !== m.kind || (before.kind === 'pole' && m.kind === 'pole' && before.order !== m.order)) fresh.push(p.at)
         marks.set(p.at, m)
       }
       // stehen alle Stellen schon im Bild (Lücken gefragt, keine Nullstelle), gibt es nichts Neues zu zeigen
       out.push(fresh.length === 0 ? null : stage(fresh, 'Im Bild: alle Stellen des Vorzeichenschemas. Pole gestrichelt, Nullstellen als Punkte, hebbare Lücken mit H.'))
+    } else if (id === 'senkrecht') {
+      // Pole ohne Ordnung (die fragt erst das Vorzeichenschema); eine schon bekannte Ordnung bleibt
+      const poles = an.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)
+      for (const at of poles) if (marks.get(at)?.kind !== 'pole') marks.set(at, { kind: 'pole', at, order: 0 })
+      out.push(
+        stage(
+          poles,
+          `Im Bild: ${poles.length === 1 ? 'senkrechte Asymptote' : 'senkrechte Asymptoten'} bei ${list(poles.map(xIs))} (gestrichelt). Dort schießt die Kurve nach oben oder unten weg.`,
+        ),
+      )
+    } else if (id === 'asymptote' && asy) {
+      asymptote = asymptoteData(asy)
+      const where = asy.kind === 'null' ? 'die $x$-Achse' : asy.kind === 'waagrecht' ? `die waagrechte Asymptote $ {${asymptote.latex}}$` : `die schräge Asymptote $ {${asymptote.latex}}$`
+      out.push({ ...stage([], `Im Bild: ${where} (gestrichelt). Für $x \\to \\pm\\infty$ kommt die Kurve ihr beliebig nahe.`), freshAsy: 'line' })
+    } else if (id === 'annaeherung' && asy) {
+      approach = { right: asy.right, left: asy.left }
+      out.push({ ...stage([], `Im Bild: die Enden der Kurve. Rechts kommt sie von ${asy.right > 0 ? 'oben' : 'unten'}, links von ${asy.left > 0 ? 'oben' : 'unten'} an die Asymptote heran.`), freshAsy: 'ends' })
     } else if (id === 'vorzeichen') {
       signs = schemeOf(signPoints(fn, an), rightSign(fn))
       out.push(stage([], 'Im Bild: Wo $f(x) > 0$ ist, liegt die Kurve über der $x$-Achse, wo $f(x) < 0$ ist, darunter. Die getönten Felder zeigen, wo sie verlaufen muss.'))
@@ -139,17 +185,19 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
     signs: questions.includes('vorzeichen') ? schemeOf(signPoints(fn, an), rightSign(fn)) : null,
     curve: true,
     fresh: [],
-    caption: resultCaption(an, questions.includes('vorzeichen')),
+    caption: resultCaption(an, questions.includes('vorzeichen'), asy),
+    ...(asy ? { asymptote: asymptoteData(asy) } : {}),
   }
   return { steps: out, result }
 }
 
 // „Der Graph von f: Er verläuft nur in den getönten Feldern, schießt am Pol weg und hat an der hebbaren Lücke nur ein Loch.“
-function resultCaption(an: Analysis, signs: boolean): string {
+function resultCaption(an: Analysis, signs: boolean, asy: Asymptote | null): string {
   const poles = an.gaps.filter((g) => g.kind === 'pol').length
   const holes = an.gaps.length - poles
   const parts = [
     ...(signs ? ['verläuft nur in den getönten Feldern'] : []),
+    ...(asy ? [`schmiegt sich außen an ${asy.kind === 'null' ? 'die $x$-Achse' : `$ {${asymptoteLatex(asy.h)}}$`} an`] : []),
     ...(poles > 0 ? [`schießt ${poles === 1 ? 'am Pol' : 'an den Polen'} weg`] : []),
     ...(holes > 0 ? [`hat ${holes === 1 ? 'an der hebbaren Lücke' : 'an den hebbaren Lücken'} nur ein Loch`] : []),
   ]
@@ -159,6 +207,19 @@ function resultCaption(an: Analysis, signs: boolean): string {
 // Typischer Fehler beim Ergebnis: mit Vorzeichenschema ein vergessener Pol ungerader Ordnung (der rechteste, dann ist links davon
 // alles falsch), sonst eine hebbare Lücke als Pol; ohne passende Stelle keiner
 export function sketchMistake(fn: RationalFn, an: Analysis, questions: readonly SketchQuestion[]): SketchMistake | undefined {
+  // mit Asymptoten (Schritt 6b-1): schräge Asymptote nur aus den Leittermen, wenn sie dadurch verschoben ist
+  const asy = questions.includes('asymptoten') ? asymptoteOf(fn, an) : null
+  if (asy && asy.kind === 'schraeg' && asy.h[0] && asy.h[0].n !== 0n) {
+    const slope = asy.h.slice(1)
+    const wrong = [{ n: 0n, d: 1n }, ...slope]
+    const offset = asy.h[0]
+    return {
+      kind: 'lead-only',
+      rule: 'unt-asy-lead-only',
+      wrong: { coefs: wrong.map(ratToNumber), latex: asymptoteLatex(wrong) },
+      caption: `Typischer Fehler: nur die höchsten Potenzen geteilt, $ {${asymptoteLatex(wrong)}}$ (rot). Diese Gerade hat die richtige Steigung, liegt aber um $${ratPolyLatex([offset.n < 0n ? { n: -offset.n, d: offset.d } : offset])}$ zu ${offset.n > 0n ? 'tief' : 'hoch'}: Die Kurve kommt ihr nie nahe, erst die Polynomdivision gibt die richtige Gerade.`,
+    }
+  }
   if (questions.includes('vorzeichen')) {
     const pts = signPoints(fn, an)
     const right = schemeOf(pts, rightSign(fn))
@@ -190,6 +251,28 @@ export function sketchMistake(fn: RationalFn, an: Analysis, questions: readonly 
 
 // ---------------------------------------------------------------- Ausschnitt und Kurve
 
+// Stellen, an denen der Rest der Polynomdivision das Vorzeichen wechselt (Raster bis zur Schranke von Cauchy, wie curveTasks.ts)
+export function asyCrossings(asy: Asymptote): number[] {
+  const r = asy.rest
+  if (r.length <= 1) return []
+  const num = (c: { n: bigint; d: bigint }) => Number(c.n) / Number(c.d)
+  const lc = Math.abs(num(r[r.length - 1]))
+  const bound = 1 + Math.max(...r.slice(0, -1).map((c) => Math.abs(num(c)) / lc))
+  const out: number[] = []
+  const step = 0.01
+  let prev = polyValue(r, -bound - step)
+  for (let i = 0; -bound + i * step <= bound + step; i++) {
+    const x = -bound + i * step
+    const v = polyValue(r, x)
+    if (v !== 0 && Math.sign(v) !== Math.sign(prev)) out.push(x)
+    if (v !== 0) prev = v
+  }
+  return out
+}
+
+// Anteil der Breite an jedem Rand, in dem nach der Frage zur Annäherung die Enden der Kurve stehen
+export const END_SHARE = 0.14
+
 export type SketchFigure = {
   readonly view: GraphView
   // Stücke der Kurve (gekürzte Form, an den Polen getrennt); laufen an Polen über den Rand des Ausschnitts hinaus
@@ -215,14 +298,17 @@ const BRANCH_CAP = 3
 
 // Ausschnitt: alle Stellen und die y-Achse mit Rand; die Höhe symmetrisch um die x-Achse (Felder darüber und darunter gleich
 // groß), nach den Werten der Kurve abseits der Pole, so dass jeder Ast zu sehen ist und jeder Kringel deutlich im Bild liegt
-export function sketchFigure(fn: RationalFn): SketchFigure {
+export function sketchFigure(fn: RationalFn, withAsymptote = false): SketchFigure {
   const an = analyze(fn)
   const red = an.reduced
   const poles = an.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)
-  const special = [...an.gaps.map((g) => g.at), ...an.zeros.map((z) => z.at)]
+  // mit Asymptote auch die Stellen, an denen die Kurve sie kreuzt: Jenseits davon liegt sie auf der Seite der Annäherung
+  const asy = withAsymptote ? asymptoteOf(fn, an) : null
+  const special = [...an.gaps.map((g) => g.at), ...an.zeros.map((z) => z.at), ...(asy ? asyCrossings(asy) : [])]
   const lo = Math.min(0, ...special)
   const hi = Math.max(0, ...special)
-  const pad = Math.max(1.5, (hi - lo) * 0.25)
+  // mit Asymptote mehr Rand: Erst weiter außen kommt die Kurve ihr sichtbar nahe
+  const pad = asy ? Math.max(4, (hi - lo) * 0.6) : Math.max(1.5, (hi - lo) * 0.25)
   const [x0, x1] = [lo - pad, hi + pad]
   const w = x1 - x0
   const uniform = Array.from({ length: N_UNIFORM + 1 }, (_, i) => x0 + (w * i) / N_UNIFORM).filter((x) => !poles.includes(x))
@@ -243,7 +329,9 @@ export function sketchFigure(fn: RationalFn): SketchFigure {
     need[kind] = Math.max(need[kind], q)
   }
   const holes = an.gaps.filter((g) => g.kind === 'hebbar').map((g) => Math.abs(at(g.at)))
-  const base = Math.max(typical * HEIGHT_ROOM, ...holes.map((v) => v * 1.35), 1e-3)
+  // die Asymptote und die Kurve sind an beiden Rändern zu sehen (dort liegen die Enden der Kurve)
+  const asyEdges = asy ? [polyValue(asy.h, x0), polyValue(asy.h, x1), at(x0), at(x1)].map((v) => Math.abs(v) * 1.25) : []
+  const base = Math.max(typical * HEIGHT_ROOM, ...holes.map((v) => v * 1.35), ...asyEdges, 1e-3)
   const Y = Math.max(base, need.wide * 1.1, Math.min(need.narrow * 1.1, base * BRANCH_CAP))
   // Stützstellen: gleichmäßig und zu den Polen hin immer dichter, damit die Kurve über den Rand hinausläuft
   const xs = new Set<number>(uniform)

@@ -8,9 +8,9 @@ import { parseLatex } from '../parse/latex.ts'
 import { type Level, LEVELS, blockSeed } from '../tasks/taskNumber.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask } from './curveTasks.ts'
-import { BRANCH_VISIBLE, NARROW, type SketchMark, type SketchStage, sketchFigure } from './sketch.ts'
+import { BRANCH_VISIBLE, END_SHARE, NARROW, type SketchMark, type SketchStage, sketchFigure } from './sketch.ts'
 
-// Tests des Bilds „Graph entsteht mit“ (M13 Schritt 6a-3). Die Gegenprobe liest die angezeigte Funktion mit dem Parser ein und
+// Tests des Bilds „Graph entsteht mit“ (M13 Schritt 6a-3, Asymptoten seit 6b-1). Die Gegenprobe liest die angezeigte Funktion mit dem Parser ein und
 // rechnet mit Kommazahlen: Stellen, Ordnungen, Wert am Kringel, Vorzeichen der Felder, Kurve und Ausschnitt. Dazu: Kein Merkmal
 // erscheint vor dem Schritt, der danach fragt.
 
@@ -23,6 +23,10 @@ const SETS: readonly (readonly CurveQuestion[])[] = [
   ['luecken', 'vorzeichen'],
   ['nullstellen', 'vorzeichen'],
   ['luecken', 'nullstellen', 'vorzeichen'],
+  ['asymptoten'],
+  ['luecken', 'asymptoten'],
+  ['vorzeichen', 'asymptoten'],
+  ['luecken', 'nullstellen', 'vorzeichen', 'asymptoten'],
 ]
 const setsAt = (level: Level) => SETS.filter((qs) => qs.length === 1 || level >= 3)
 const tasksOf = (level: Level, qs: readonly CurveQuestion[], count = PER_SET): CurveTask[] =>
@@ -55,7 +59,8 @@ function numericMarks(f: Expr): { at: number; kind: 'pole' | 'hole' | 'zero'; or
   ].sort((u, v) => u.at - v.at)
 }
 const markOrder = (m: SketchMark) => (m.kind === 'pole' || m.kind === 'zero' ? m.order : 0)
-const SKETCH_STEPS = /^(definition|luecke-\d|wert-\d|nullstellen|stellen|vorzeichen)$/
+const SKETCH_STEPS = /^(definition|luecke-\d|wert-\d|nullstellen|stellen|vorzeichen|senkrecht|asymptote|annaeherung)$/
+const lineAt = (coefs: readonly number[], x: number) => coefs.reduceRight((acc, c) => acc * x + c, 0)
 
 function texts(stage: SketchStage): string[] {
   return [stage.caption]
@@ -71,22 +76,31 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       let poleOrHoleAt = new Set<number>()
       let zerosKnown = false
       let signsKnown = false
+      let asyKnown = false
+      let approachKnown = false
       let valued = new Set<number>()
       let before: SketchStage | null = null
       for (const step of t.steps) {
         // Bild genau bei den Schritten, die ein Merkmal klären (bei den Stellen nur, wenn eine neue dazukommt)
         const known = before ? before.marks.length : 0
-        const adds = step.id !== 'stellen' || t.analysis.gaps.length + t.analysis.zeros.length > known || (before?.marks.some((m) => m.kind === 'excluded') ?? false)
+        const adds = step.id !== 'stellen' || t.analysis.gaps.length + t.analysis.zeros.length > known || (before?.marks.some((m) => m.kind === 'excluded' || (m.kind === 'pole' && m.order === 0)) ?? false)
         expect(step.sketch !== undefined, `${ctx}: ${step.id}`).toBe(SKETCH_STEPS.test(step.id) && adds)
         if (step.id.startsWith('luecke-') || step.id === 'stellen') poleOrHoleAt = new Set([...poleOrHoleAt, ...t.analysis.gaps.filter((_, k) => step.id === 'stellen' || step.id === `luecke-${k + 1}`).map((g) => g.at)])
         if (step.id.startsWith('wert-')) valued = new Set([...valued, t.analysis.gaps[Number(step.id.slice(5)) - 1].at])
         if (step.id === 'nullstellen' || step.id === 'stellen') zerosKnown = true
         if (step.id === 'vorzeichen') signsKnown = true
+        if (step.id === 'senkrecht') poleOrHoleAt = new Set([...poleOrHoleAt, ...t.analysis.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)])
+        if (step.id === 'asymptote') asyKnown = true
+        if (step.id === 'annaeherung') approachKnown = true
         const stage = step.sketch?.stage
         if (!stage) continue
         expect(stage.curve, ctx).toBe(false)
         expect(step.sketch!.mistake, ctx).toBeUndefined()
         expect(stage.signs !== null, ctx).toBe(signsKnown)
+        // Asymptote erst nach ihrer Frage, die Enden der Kurve erst nach der Frage zur Annäherung (Schritt 6b-1)
+        expect(stage.asymptote !== undefined, ctx).toBe(asyKnown)
+        expect(stage.approach !== undefined, ctx).toBe(approachKnown)
+        expect(step.sketch!.asy === true, ctx).toBe(qs.includes('asymptoten'))
         for (const m of stage.marks) {
           if (m.kind === 'pole' || m.kind === 'hole') expect(poleOrHoleAt.has(m.at), `${ctx}: Art bei ${m.at} zu früh`).toBe(true)
           if (m.kind === 'hole' && m.value !== null) expect(valued.has(m.at), `${ctx}: Höhe bei ${m.at} zu früh`).toBe(true)
@@ -101,7 +115,9 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
             if (m.kind === 'hole' && m.value !== null) expect(now!.kind === 'hole' && now!.value, ctx).toBe(m.value)
           }
         // Neues ist hervorgehoben; nur das Schema und „keine Nullstelle“ bringen keine neue Stelle
-        if (step.id !== 'vorzeichen' && !(step.id === 'nullstellen' && t.analysis.zeros.length === 0)) expect(stage.fresh.length, ctx).toBeGreaterThan(0)
+        if (step.id === 'asymptote') expect(stage.freshAsy, ctx).toBe('line')
+        else if (step.id === 'annaeherung') expect(stage.freshAsy, ctx).toBe('ends')
+        else if (step.id !== 'vorzeichen' && !(step.id === 'nullstellen' && t.analysis.zeros.length === 0)) expect(stage.fresh.length, ctx).toBeGreaterThan(0)
         for (const x of stage.fresh) expect(stage.marks.some((m) => m.at === x), ctx).toBe(true)
         for (const text of texts(stage)) expectTypeset(text)
         before = stage
@@ -109,6 +125,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       const result = t.resultSketch!
       expect(result.stage.curve, ctx).toBe(true)
       expect(result.stage.signs !== null, ctx).toBe(qs.includes('vorzeichen'))
+      expect(result.stage.asymptote !== undefined, ctx).toBe(qs.includes('asymptoten'))
       expectTypeset(result.stage.caption)
       if (result.mistake) expectTypeset(result.mistake.caption)
     }
@@ -146,7 +163,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
     for (const t of tasks) {
       const f = shown(t)
       const ctx = t.functionLatex
-      const fig = sketchFigure(t.fn)
+      const fig = sketchFigure(t.fn, qs.includes('asymptoten'))
       const { x0, x1, y0, y1 } = fig.view
       expect(y0, ctx).toBe(-y1)
       const marks = t.resultSketch!.stage.marks
@@ -204,6 +221,26 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
           expect(Math.abs(end[1]), `${ctx}: Pol ${p}`).toBeGreaterThan(y1)
         }
     }
+    // mit Asymptote (6b-1): Sie ist f für große x nah, an beiden Rändern im Bild, und in den Enden liegt die Kurve auf der Seite der
+    // Annäherung und ist dort zu sehen
+    for (const t of tasks) {
+      if (!qs.includes('asymptoten')) break
+      const f = shown(t)
+      const ctx = t.functionLatex
+      const fig = sketchFigure(t.fn, true)
+      const { x0, x1, y1 } = fig.view
+      const coefs = t.resultSketch!.stage.asymptote!.coefs
+      for (const X of [1e4, -1e4]) expect(Math.abs(at(f, X) - lineAt(coefs, X)), ctx).toBeLessThan(0.05)
+      expect(Math.abs(lineAt(coefs, x0)), ctx).toBeLessThan(y1)
+      expect(Math.abs(lineAt(coefs, x1)), ctx).toBeLessThan(y1)
+      const approach = t.steps.find((s) => s.id === 'annaeherung')!.sketch!.stage.approach!
+      const w = x1 - x0
+      for (const [side, from, to] of [[approach.left, x0, x0 + END_SHARE * w], [approach.right, x1 - END_SHARE * w, x1]] as const) {
+        const pts = fig.curve.flat().filter(([x]) => x >= from && x <= to)
+        expect(pts.some(([, y]) => Math.abs(y) <= y1), `${ctx}: Ende ${from}..${to} zu sehen`).toBe(true)
+        for (const [x, y] of pts) expect(Math.sign(y - lineAt(coefs, x)), `${ctx}: Seite bei ${x}`).toBe(side)
+      }
+    }
     // Äste ganz außerhalb des Bildes sind die Ausnahme (über alle Aufgaben etwa 8 %)
     expect(withHidden, `${level} ${qs.join('+')}`).toBeLessThanOrEqual(tasks.length * 0.25)
   })
@@ -216,7 +253,16 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       const truth = numericMarks(f)
       const oddPole = truth.some((m) => m.kind === 'pole' && m.order % 2 === 1)
       const hole = truth.find((m) => m.kind === 'hole')
-      if (qs.includes('vorzeichen') && oddPole) {
+      const asyStep = t.steps.find((s) => s.id === 'asymptote')
+      const asyLine = asyStep?.sketch?.stage.asymptote
+      if (asyLine && asyLine.coefs.length === 2 && asyLine.coefs[0] !== 0) {
+        // schräge Asymptote nur aus den Leittermen: gleiche Steigung, aber f kommt dieser Geraden nicht nahe
+        expect(mistake?.kind, ctx).toBe('lead-only')
+        if (mistake?.kind !== 'lead-only') continue
+        expect(mistake.wrong.coefs, ctx).toEqual([0, asyLine.coefs[1]])
+        for (const X of [1e4, -1e4]) expect(Math.abs(at(f, X) - lineAt(mistake.wrong.coefs, X)), ctx).toBeGreaterThan(Math.abs(asyLine.coefs[0]) / 2)
+        expect(CURVE_ERROR_RULES.some((r) => r.id === mistake.rule), ctx).toBe(true)
+      } else if (qs.includes('vorzeichen') && oddPole) {
         expect(mistake?.kind, ctx).toBe('pole-forgotten')
         if (mistake?.kind !== 'pole-forgotten') continue
         expect(CURVE_ERROR_RULES.some((r) => r.id === mistake.rule), ctx).toBe(true)
@@ -235,7 +281,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         })
       } else if (hole) {
         expect(mistake?.kind, ctx).toBe('hole-as-pole')
-        expect(mistake?.at, ctx).toBe(hole.at)
+        expect(mistake?.kind === 'hole-as-pole' ? mistake.at : null, ctx).toBe(hole.at)
         expect(CURVE_ERROR_RULES.some((r) => r.id === mistake?.rule), ctx).toBe(true)
         // dort bleibt f beschränkt (kein Pol)
         expect(Math.abs(at(f, hole.at + 1e-4)), ctx).toBeLessThan(1e3 * Math.max(1, Math.abs(hole.value!)))
@@ -252,7 +298,7 @@ describe('Bild „Graph entsteht mit“ auf den Lernkarten', () => {
         const { questions, level, seed } = ex.unt
         const t = buildCurveTask({ level, seed: blockSeed(questions[0], seed) }, questions)
         expect(t.resultSketch?.stage.curve, card.id).toBe(true)
-        expect(sketchFigure(t.fn).curve.length, card.id).toBeGreaterThan(0)
+        expect(sketchFigure(t.fn, questions.includes('asymptoten')).curve.length, card.id).toBeGreaterThan(0)
       }
   })
 })
