@@ -1137,7 +1137,7 @@ function sketchExplanation(spec: Spec, an: Analysis): Explanation {
 }
 
 function sketchStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
-  const wrongs = pickSketchWrongs(rng, sketchCandidates(spec.fn, an))
+  const wrongs = pickSketchWrongs(rng, sketchCandidates(spec.fn, an), spec.fn)
   const variants: SketchVariant[] = [{ kind: 'right' }, ...wrongs]
   const seen = new Set<string>()
   const choices: Choice[] = []

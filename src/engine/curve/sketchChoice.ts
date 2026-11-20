@@ -294,12 +294,34 @@ export function sketchCandidates(fn: RationalFn, an: Analysis = analyze(fn)): Sk
 const samples = (from: number, to: number, n: number) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n)
 
 // Drei falsche Skizzen: verschiedene Fehler zuerst (Reihenfolge zufällig), die gespiegelte Kurve erst danach (sie fällt schon am
-// Vorzeichen ganz rechts auf), dann weitere Felder
-export function pickSketchWrongs(rng: Rng, cands: readonly SketchVariant[]): SketchVariant[] {
+// Vorzeichen ganz rechts auf), dann weitere Felder; jede deutlich anders als die schon gewählten (zwei falsche Asymptoten können nah
+// beieinander liegen)
+export function pickSketchWrongs(rng: Rng, cands: readonly SketchVariant[], fn: RationalFn): SketchVariant[] {
   const shuffled = rng.shuffle(cands)
   const ruleOf = (v: SketchVariant) => (v.kind === 'right' ? '' : v.rule)
   const first = shuffled.filter((v, i) => v.kind !== 'mirror' && shuffled.findIndex((u) => ruleOf(u) === ruleOf(v)) === i)
   const mirror = shuffled.filter((v) => v.kind === 'mirror')
   const rest = shuffled.filter((v) => !first.includes(v) && v.kind !== 'mirror')
-  return [...first, ...mirror, ...rest].slice(0, 3)
+  const apart = sketchesApart(fn)
+  const out: SketchVariant[] = []
+  for (const v of [...first, ...mirror, ...rest]) if (out.length < 3 && out.every((u) => apart(u, v))) out.push(v)
+  return out
+}
+
+// Zwei Skizzen sind deutlich verschieden: im Ausschnitt irgendwo um VISIBLE_SHARE der Höhe auseinander (Werte auf die Höhe begrenzt),
+// oder eine hat einen Pol, wo die andere ein Loch hat
+export function sketchesApart(fn: RationalFn): (a: SketchVariant, b: SketchVariant) => boolean {
+  const an = analyze(fn)
+  const asy = asymptoteOf(fn, an)
+  const { view } = sketchView(fn, true)
+  const Y = view.y1
+  const xs = samples(view.x0, view.x1, 600)
+  const clip = (y: number) => Math.max(-Y, Math.min(Y, y))
+  return (a, b) => {
+    if ((a.kind === 'hole-pole') !== (b.kind === 'hole-pole')) return true
+    return xs.some((x) => {
+      const [u, v] = [variantValue(fn, a, x, an.reduced, asy), variantValue(fn, b, x, an.reduced, asy)]
+      return Number.isFinite(u) && Number.isFinite(v) && Math.abs(clip(u) - clip(v)) >= VISIBLE_SHARE * Y
+    })
+  }
 }

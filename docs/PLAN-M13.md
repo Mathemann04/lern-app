@@ -1594,8 +1594,8 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   - hebbare Lücke als Pol 2. Ordnung (bekannter Fehler);
   - an einem Ende auf der falschen Seite der Asymptote (bekannter Fehler; nicht bei $y = 0$, dort hieße das eine Nullstelle mehr);
   - außen an eine falsche Asymptote (bekannte Fehler: Grade falsch verglichen, Leitkoeffizienten falsch herum, schräg nur aus den Leittermen).
-  Nur Skizzen, die außen auf derselben Seite der $x$-Achse bleiben und sich deutlich (mindestens 15 % der Höhe) von $f$ unterscheiden; verschiedene
-  Fehler zuerst. Gibt es keine drei, zieht die Nummer eine andere Funktion. Falsch gewählt: Der falsche Bereich ist rot hinterlegt. Die Beschreibung
+  Nur Skizzen, die außen auf derselben Seite der $x$-Achse bleiben und sich deutlich (mindestens 15 % der Höhe) von $f$ und voneinander unterscheiden
+  (zwei falsche Asymptoten können nah beieinander liegen); verschiedene Fehler zuerst. Gibt es keine drei, zieht die Nummer eine andere Funktion. Falsch gewählt: Der falsche Bereich ist rot hinterlegt. Die Beschreibung
   in Worten (für Vorlesehilfen und als Text in der Klausur) kommt aus denselben Merkmalen.
 - **Bild „Herauszoomen“** (`sketch.ts`: `zoomViews`, `zoomCaption`; Knopf im Bild beim Ergebnis mit Asymptote, auch in der Klausur und auf den
   Lernkarten): Der Ausschnitt wird in 3 s zweimal viermal so breit (bei schräger Asymptote wächst die Höhe mit), das Schema darunter blendet aus;
