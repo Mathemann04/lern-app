@@ -1,7 +1,8 @@
 # Werkstoffkunde: Themen, Aufgabenarten und Rechenschemata
 
-Stand: 15.11.2026 (Erstfassung 12.11.2026, vollständig geprüft am 15.11.2026, Protokoll am
-Ende unter „Prüfung vom 15.11.2026“). Grundlage: Skripte der Kapitel 1 bis 7 und die
+Stand: 20.11.2026 (Erstfassung 12.11.2026, vollständig geprüft am 15.11.2026, Protokoll am
+Ende unter „Prüfung vom 15.11.2026“; Nachtrag 20.11.2026: neue Fassung von Kapitel 7 mit
+Mitschrift des Nutzers). Grundlage: Skripte der Kapitel 1 bis 7 und die
 zugehörigen Aufgabenblätter, 15 Dateien mit zusammen 317 Seiten, dazu Fotos aus dem Lehrbuch
 „Physik für Ingenieure“ (Kapitel Festkörperphysik). Alle Seiten wurden durchgesehen (mit
 Helfern, je Kapitel einer). Die Unterlagen selbst liegen nicht im Repo (Urheberrecht, siehe
@@ -1230,11 +1231,23 @@ Lichtbogenofen; Pfanne mit vier Maßnahmen; Block beruhigt/unberuhigt; steigende
 Guss; Strangguss mit flüssigem Kern, der im Bogen schmaler wird.
 
 **Unklar**: Vor- und Nachteile von steigendem und fallendem Guss verlangt das Blatt, die
-Folien nennen sie nicht. Vorschlag aus der Fachliteratur (vor dem Einbau inhaltlich prüfen):
-steigend ruhiges Füllen ohne Spritzer (saubere Oberfläche), mehrere Blöcke zugleich, aber
-Aufwand, Stahlverlust in Trichter und Kanälen und Einschlüsse aus dem Kanalmaterial; fallend
-einfach und billig ohne Kanalverlust, heißester Stahl oben (gegen Lunker), aber Spritzer
-(schlechtere Oberfläche), Verschleiß der Bodenplatte, mehr Oxidation, nur ein Block je Guss.
+Folien nennen sie nicht (auch nicht in der neuen Fassung vom 20.11.2026). Vorschlag aus der
+Fachliteratur (vor dem Einbau inhaltlich prüfen): steigend ruhiges Füllen ohne Spritzer
+(saubere Oberfläche, weniger Oxidation), mehrere Blöcke zugleich, aber Aufwand (aufwendigere
+Gießanlage), Stahlverlust in Trichter und Kanälen und Einschlüsse aus dem Kanalmaterial; fallend
+einfach und billig (einfachere Anlage) ohne Kanalverlust, heißester Stahl oben (gegen Lunker),
+aber turbulentes Füllen mit Spritzern (schlechtere Oberfläche), stärkere Oxidation, Verschleiß
+der Bodenplatte, nur ein Block je Guss. **Mitschrift des Nutzers** (handschriftlich auf
+Folie 19 der Fassung vom 20.11.2026, laut Nutzer eigene Notizen): steigend ruhiges, spritzfreies
+Füllen mit weniger Oxidation, dafür aufwendigere Gießanlage; fallend einfachere Anlage, dafür
+turbulente Strömung und stärkere Oxidation. Sie deckt sich mit dem Vorschlag und stützt ihn; als
+Mitschrift liefert sie aber nur Ideen (Regeln wie bei Chemie), die App bleibt bei der
+gekennzeichneten Ergänzung. Kernpunkte für Fragen sind die vier, die Mitschrift und Literatur
+gemeinsam nennen (ruhig und spritzfrei gegen turbulent, weniger gegen mehr Oxidation,
+aufwendige gegen einfache Anlage); die übrigen Punkte nur als Zusatz. Die Mitschrift nennt beim
+fallenden Guss in Klammern auch Seigerungen als Folge der turbulenten Strömung; das ist in der
+Fachliteratur nicht die übliche Begründung (Seigerungen entstehen beim Erstarren): nicht
+abfragen.
 Roheisen C-Gehalt 3 bis 5 % (Text) gegen 3 bis 4 % (Bild). Magnetit „max. 70 %“ (Folie) gegen
 72,4 % (rein, gerechnet): nicht mischen; Siderit „max. 50 %“ ist für reines FeCO₃ (48,2 %)
 nicht erreichbar: nur rechnen, den Folienwert nicht abfragen. Spülgas Argon (Text) oder
@@ -1414,7 +1427,9 @@ blockieren nichts und folgen den Festlegungen in [REGELN-WERKSTOFFKUNDE.md](REGE
 6. Peritektikum: Folie 25 (alte Phase als Kern, neue als Hülle) und das Stahlbeispiel auf
    Folie 26 widersprechen sich. Klärt sich vermutlich mit Kapitel 8.
 7. Blockguss: Das Aufgabenblatt zu Kapitel 7 fragt nach Vor- und Nachteilen von steigendem und
-   fallendem Guss, die Folien nennen keine. Gibt es dazu eine Antwort in der Übung?
+   fallendem Guss, die Folien nennen keine. *Teilweise beantwortet* (20.11.2026): Die Mitschrift
+   des Nutzers auf Folie 19 nennt dieselben Kernpunkte wie die Fachliteratur (siehe Kapitel 7,
+   Unklar). Offen bleibt nur, ob die Übung eine offizielle Lösung zeigt.
 8. Lehrbuch: Fotos der Seiten 764 und 765 und der Seiten nach 795 (Rest von Kapitel 9 mit den
    Aufgabentexten Ü 9-11 bis 9-21) fehlen; für die Werkstoffkunde nicht nötig, erst für Physik
    (M10).
@@ -1445,8 +1460,10 @@ den Unterlagen stammen, sind als Ergänzung gekennzeichnet.
 | Aufgaben zu Kapitel 5 | Aufgabenblatt | 5 | unausgefüllt; das Diagramm der Aufgabe ist unbeschriftet |
 | Kapitel 6 Ver- und Entfestigungsmechanismen | Skript | 39 | alle Seiten gelesen; Videos auf Folien 8, 27, 31; korrigiert: Cu-Ni-Maximum, Ergänzungen gekennzeichnet, zwei Teppichbilder, vier Schritte der Ausscheidungshärtung; ergänzt: Ausscheidungsarten, Orowan mit $\Delta\tau$, Glühkurve mit Zeiten, Erholung und Rekristallisation genauer, Kalt- und Warmwalzen, neue Aufgabenarten und Denkfehler |
 | Aufgaben zu Kapitel 6 | Aufgabenblatt | 6 | unausgefüllt; zweimal „Aufgabe 3“ |
+| Aufgaben zu Kapitel 6, erneut geschickt am 20.11.2026 (Nachtrag) | Aufgabenblatt | 6 | Byte für Byte gleich der schon gesichteten Datei (gleiche Prüfsumme); nichts Neues |
 | Kapitel 7 Stahlwerkstoffe – Herstellung | Skript | 27 | alle Seiten gelesen; Videos auf Folien 11, 17, 25, 26; korrigiert: Kohlenstoff geht beim Frischen als Gas, Reduktionsmittel der Direktreduktion, Kalk und Dolomit, Einsatz im Elektroofen, „weniger“ Lunker und bessere Oberfläche, vorsichtige falsche Optionen beim Entgasen und Desoxidieren, Hochrechnung nur bei Koks falsch; ergänzt: Eingang und Ausgang je Schritt als Kernstoff, Zweitnamen, Hochofenzonen, Konverterablauf, Blockguss-Begriffe, Strangguss, Normkubikmeter, Stöchiometrie gegen Folienwerte |
 | Aufgaben zu Kapitel 7 | Aufgabenblatt | 7 | unausgefüllt; S. 4 mit falscher Überschrift |
+| Kapitel 7, neue Fassung vom 20.11.2026 (Nachtrag) | Skript mit Mitschrift | 27 | gegen die alte Fassung verglichen: Text Seite für Seite (Wortvergleich) und jede Seite als Bild (Pixelvergleich); einzige inhaltliche Änderung sind handschriftliche Notizen des Nutzers auf Folie 19 (Vor- und Nachteile beim Blockguss), eingetragen in Kapitel 7 unter Unklar; Textunterschiede auf den Folien 14 und 18 kommen nur vom anderen Export (Seiten sehen gleich aus) |
 | Lehrbuch „Physik für Ingenieure“, Kapitel 9 | 36 Fotos | S. 735 bis 763, 766 bis 795, Anhang 914 bis 919 und ein Ausschnitt zu Kapitel 8 | alle Fotos geöffnet (zwei doppelt, zwei gedreht, eines oben abgeschnitten); korrigiert: Miller-Urteil, hdp-Zelle, fehlende Seiten; ergänzt: sechs Zeilen der Gegenprobe, Übungen, Federkonstante aus E-Modul, Verbund- und Formgedächtnis-Details, Auffälligkeiten im Buch; Beispiele und Lösungen stichprobenartig nachgerechnet |
 
 **Nicht vorhanden**: Skripte und Aufgabenblätter der Kapitel 8 bis 15 (laut Nutzer noch nicht
