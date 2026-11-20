@@ -66,9 +66,9 @@ Farben als Vorschlag wie im Entwurf.
 | Kinematik | **Würfe** | Orange | waagerechter Wurf; schiefer Wurf (gleiche Höhe); andere oder unbekannte Landehöhe; Ziel und Hindernis (kleinste und größte Geschwindigkeit); Wurf in vier Diagrammen; Verständnisfragen | „Wurf abspielen“ mit $v_x$ und $v_z$ am Ball; Regler für den Abwurfwinkel ($45^\circ$ am weitesten, $\varphi$ und $90^\circ - \varphi$ gleich weit); Zerlegung von $v_0$ |
 | Kinematik | **Drehbewegungen** | Violett | Bogenmaß und Umdrehungen; Winkelgeschwindigkeit und Drehzahl; gleichmäßig beschleunigte Drehung; Bahngeschwindigkeit und Beschleunigung ($a_t$, $a_r$, gesamt); Ketten- und Zahnradtrieb; Vektorform $\vec v = \vec\omega \times \vec r$; Drehung und Fall gekoppelt | Kreis mit $\theta$, $\vec v$, $\vec a_t$, $\vec a_r$ zum Abspielen; Zahnräder drehen sich mit gleicher Bahngeschwindigkeit am Umfang; Rechte-Hand-Regel |
 | Dynamik | **Kräfte** | Rosé | Freikörperbild und Newtons Axiome; Kraft und Beschleunigung; Gewicht und Gravitation; Kräfte addieren und zerlegen (auch Last an zwei Seilen); schiefe Ebene; Reibung; Seile und Rollen; Federn (auch parallel und in Reihe); Aufzug und Trägheitskräfte; Kreisbewegung (Zentripetalkraft, Drehscheibe) | Freikörperbild zum Antippen; schiefe Ebene mit Regler für die Neigung (ab dem Grenzwinkel rutscht der Klotz); Krafteck an der Last; Körper über eine Rolle zum Abspielen; Ersatzfeder; Reibungskraft gegen Zugkraft |
-| Dynamik | **Impuls und Stöße** | Indigo | Impuls und Impulserhaltung (Rückstoß, zwei Körper); Kraftstoß ($F$-$t$-Diagramm, mittlere Kraft, Rückprall); Impulsänderung bei Richtungswechsel; Stöße (elastisch, unelastisch), sobald die Folien da sind | zwei Wagen stoßen, Balken für die Impulse vorher und nachher; Fläche unter $F(t)$ |
-| Dynamik | **Arbeit und Energie** (kommt noch) | Smaragdgrün | Arbeit, Energieformen, Energieerhaltung, Leistung, Federenergie; Zuschnitt nach den Folien | Energiebalken, die sich beim Abspielen umschichten |
-| Dynamik | **Drehung starrer Körper** (kommt noch) | Fuchsia | Drehmoment, Trägheitsmoment (Steiner), $M = J\alpha$, Drehimpuls, Rollen; laut Modulhandbuch Klausurstoff | Rolle mit Seilkräften, Rad rollt ab |
+| Dynamik | **Impuls und Stöße** | Indigo | Impuls und Impulserhaltung (Rückstoß, zwei Körper); Kraftstoß ($F$-$t$-Diagramm, mittlere Kraft, Rückprall); Impulsänderung bei Richtungswechsel; Stöße (elastisch, vollplastisch, an der Wand, ballistisches Pendel; Folien seit 20.11.2026, Inhalt in [PHYSIK.md](PHYSIK.md)) | zwei Wagen stoßen, Balken für die Impulse vorher und nachher; Fläche unter $F(t)$ |
+| Dynamik | **Arbeit und Energie** (kommt noch) | Smaragdgrün | Arbeit, Energieformen, Energieerhaltung, Leistung, Federenergie; Zuschnitt nach den Folien (seit 20.11.2026 da, Inhalt in [PHYSIK.md](PHYSIK.md)) | Energiebalken, die sich beim Abspielen umschichten |
+| Dynamik | **Drehung starrer Körper** (kommt noch) | Fuchsia | Drehmoment, Trägheitsmoment (Steiner), $M = J\alpha$ (auf den Folien $I$), Drehimpuls, Rollen; laut Modulhandbuch Klausurstoff; Folien zu Drehmoment und Trägheitsmoment seit 20.11.2026, zu Drehimpuls und Rollen noch nicht | Rolle mit Seilkräften, Rad rollt ab |
 | Schwingungen | **Schwingungen** (kommt noch) | Pink | frei, gedämpft, erzwungen mit Resonanz, gekoppelt; Vorschau aus dem Lehrbuch in [PHYSIK.md](PHYSIK.md) | Feder und Masse mit Energiebalken, abklingende Hüllkurve, Resonanzkurve |
 
 Vektoren und Koordinaten rechnet weiter Mathe (M7); Physik wendet sie nur an (Entscheidung vom 12.11.2026). Spannung
@@ -184,9 +184,9 @@ Wie Mathe (M13) und Chemie, nur mit Taschenrechner.
 | 4 | Drehbewegung | 8–14 | Drehbewegungen | da |
 | 5 | Kräfte | 12–20 | Kräfte | Folien da, Übungsblatt fehlt |
 | 6 | Impuls und Kraftstoß | 6–10 | Impuls und Stöße | Folien da |
-| 7 | Arbeit und Energie | – | kommt noch | Folien fehlen |
-| 8 | Stöße | – | kommt noch | Folien fehlen |
-| 9 | Drehung starrer Körper | – | kommt noch | Folien fehlen |
+| 7 | Arbeit und Energie | – | kommt noch | Folien da (20.11.2026) |
+| 8 | Stöße | – | kommt noch | Folien da (20.11.2026) |
+| 9 | Drehung starrer Körper | – | kommt noch | Folien zu Drehmoment und Trägheitsmoment da (20.11.2026) |
 | 10 | Schwingungen | – | kommt noch | Folien fehlen |
 
 ### Eine Klausuraufgabe üben
@@ -502,9 +502,9 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
    - **7b:** Zahnräder, Vektorform, Drehung und Fall gekoppelt; Klausuraufgabe „Drehbewegung“.
    - **7c:** Probeklausur „Kinematik und Kräfte“ (45 Minuten, 50 Punkte) mit Deckblatt, Uhr, Auswertung und Verlauf.
 8. **Impuls und Stöße:** Impuls, Impulserhaltung, Kraftstoß, Richtungswechsel; Klausuraufgabe „Impuls und Kraftstoß“;
-   Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße, sobald die Folien da sind.
-9. **Arbeit und Energie** (Folien nötig), mit Klausuraufgabe.
-10. **Drehung starrer Körper** (Folien nötig), mit Klausuraufgabe.
+   Probeklausur „Kinematik und Dynamik“ (90 Minuten). Stöße (Folien seit 20.11.2026 da).
+9. **Arbeit und Energie** (Folien seit 20.11.2026 da), mit Klausuraufgabe.
+10. **Drehung starrer Körper** (Folien zu Drehmoment und Trägheitsmoment seit 20.11.2026 da), mit Klausuraufgabe.
 11. **Schwingungen** (Folien nötig), mit Klausuraufgabe.
 12. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen Bausteinen.
 13. **Abschluss:** Prüfung aus drei Blickwinkeln (Physik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
@@ -969,7 +969,8 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
 - **Situationen in Worten** klingen schnell hölzern, wenn sie aus Bausteinen zusammengesetzt werden. Darum bekommt jede
   Situation selbst geschriebene Sätze, in die nur Zahlen und Namen kommen; Tests prüfen auf Platzhalter, Einheiten mit
   KaTeX und eine Länge, die am Handy lesbar bleibt.
-- **Unterlagen fehlen** für Energie, Stöße, Drehung starrer Körper und Schwingungen, und es gibt keine Altklausur. Darum
+- **Unterlagen fehlen** für Schwingungen (und für Drehimpuls und Rollen; Folien zu Trägheitsmoment, Energie und Stößen kamen
+  am 20.11.2026), und es gibt keine Altklausur. Darum
   kommen diese Teile zuletzt, und die Punkte sind Schätzungen, bis eine Altklausur da ist.
 - **Zusammenarbeit mit Spur C:** Freikörperbild und schiefe Ebene braucht auch die Technische Mechanik (M11,
   Freischneiden). Wer zuerst baut, legt die Zeichnung allgemein unter `src/ui/draw/` an; die andere Spur nutzt sie
@@ -990,5 +991,4 @@ dran?
 
 ## Offene Fragen an den Nutzer
 
-Keine. Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Arbeit, Energie, Stößen,
-Drehung starrer Körper und Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.
+Keine. Nicht dringend, aber hilfreich, sobald du sie hast: was im Eingangstest drankommt, Folien zu Schwingungen, das Übungsblatt zu den Kräften und Altklausuren.
