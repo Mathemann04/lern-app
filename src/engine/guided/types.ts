@@ -16,7 +16,7 @@ import type { SketchInput } from '../curve/sketch.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
-import type { MotionFigure } from '../phys/motion.ts'
+import type { MotionFigure, MotionSketch } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
 import type { SeriesFigure } from '../phys/series.ts'
 import type { ThermoFigure } from '../phys/thermo.ts'
@@ -53,6 +53,8 @@ export type Choice = {
   // Antwort ist ein Pfeil im Bild des Schritts (step.statics), Name wie im Bild (M11 Schritt 2b-1, „Welcher Pfeil ist
   // falsch?“): Er lässt sich auch im Bild antippen
   readonly arrow?: string
+  // Antwort als Skizze eines Diagramms (Physik, M10 Schritt 2b-2, „Welches v-t-Diagramm passt?“); content beschreibt sie in Worten
+  readonly motionSketch?: MotionSketch
 }
 
 export type GuidedStep = {

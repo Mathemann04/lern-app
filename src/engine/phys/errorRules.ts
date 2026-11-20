@@ -1852,6 +1852,267 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Nach dem Anfahren wächst der Abstand noch.',
     },
   },
+  // ---------------------------------------------------------------- Bewegung in Abschnitten (Schritt 2b-2)
+  {
+    id: 'phys-abs-ort-statt-v',
+    course: BEWEGUNG,
+    name: 'Strecke statt Geschwindigkeit ausgerechnet',
+    wrongFormula: T`v_1 = \frac{1}{2} \cdot 1{,}5\,\mathrm{\tfrac{m}{s^2}} \cdot (12\,\mathrm{s})^2 = 108\,\mathrm{\tfrac{m}{s}}`,
+    why: {
+      detailed: T`$\frac{1}{2}\,a\,t^2$ ist eine Strecke: Die Einheit $\mathrm{m/s^2} \cdot \mathrm{s^2} = \mathrm{m}$ verrät es. Gefragt ist hier, wie schnell der Körper ist. Bei gleichmäßiger Beschleunigung wächst die Geschwindigkeit in jeder Sekunde um $a$.`,
+      short: 'Einheit prüfen: Das ist eine Strecke.',
+    },
+  },
+  {
+    id: 'phys-abs-mittel-statt-ende',
+    course: BEWEGUNG,
+    name: 'Mittlere statt End-Geschwindigkeit des Abschnitts',
+    wrongFormula: T`v_1 = \frac{1}{2} \cdot 1{,}5\,\mathrm{\tfrac{m}{s^2}} \cdot 12\,\mathrm{s} = 9\,\mathrm{\tfrac{m}{s}}`,
+    why: {
+      detailed: 'Gefragt ist die Geschwindigkeit am Ende des Abschnitts, nicht die mittlere. Beim Beschleunigen aus dem Stand ist der Körper am Ende schneller als im Mittel; der Endwert ist der Startwert des nächsten Abschnitts.',
+      short: 'Gefragt ist der Endwert, nicht der Mittelwert.',
+    },
+  },
+  {
+    id: 'phys-abs-a-weiter',
+    course: BEWEGUNG,
+    name: 'Beschleunigung des vorigen Abschnitts weitergerechnet',
+    wrongFormula: T`s_2 = v_1\,t_2 + \frac{1}{2}\,a_1\,t_2^2 \text{ bei gleichbleibender Geschwindigkeit}`,
+    why: {
+      detailed: T`Jeder Abschnitt hat seine eigene Beschleunigung. Vom vorigen Abschnitt übernimmt man nur die Endwerte, also Ort und Geschwindigkeit, nicht $a$. Lies für jeden Abschnitt neu: Wird der Körper schneller, bleibt er gleich schnell oder wird er langsamer, und wie stark?`,
+      short: T`Übernommen werden Ort und Geschwindigkeit, nicht $a$.`,
+    },
+  },
+  {
+    id: 'phys-abs-zeit-ab-start',
+    course: BEWEGUNG,
+    name: 'Zeit ab Start statt Dauer des Abschnitts eingesetzt',
+    wrongFormula: T`s_2 = v_1\,(t_1 + t_2) \text{ statt } v_1\,t_2`,
+    why: {
+      detailed: 'In die Formeln eines Abschnitts gehört seine eigene Dauer: die Zeit seit seinem Beginn, nicht seit dem Start der ganzen Bewegung. Was vorher geschah, steckt schon in den Startwerten des Abschnitts.',
+      short: 'Je Abschnitt zählt seine eigene Dauer.',
+    },
+  },
+  {
+    id: 'phys-abs-abschnitt-vergessen',
+    course: BEWEGUNG,
+    name: 'Einen Abschnitt nicht mitgezählt',
+    wrongFormula: T`s = s_2 \text{ statt } s_1 + s_2`,
+    why: {
+      detailed: 'Gefragt ist die ganze Bewegung: Jeder Abschnitt trägt seine Strecke und seine Zeit bei, und alle zählen zusammen. Zähle nach, wie viele Abschnitte die Bewegung hat, und prüfe, ob jeder vorkommt.',
+      short: 'Jeder Abschnitt zählt mit.',
+    },
+  },
+  {
+    id: 'phys-abs-ganz-gleichfoermig',
+    course: BEWEGUNG,
+    name: 'Mit der Höchstgeschwindigkeit über die ganze Zeit gerechnet',
+    wrongFormula: T`s = v\,(t_1 + t_2 + t_3)`,
+    why: {
+      detailed: T`Mit der Höchstgeschwindigkeit fährt der Körper nur im gleichförmigen Abschnitt. Beim Anfahren und Bremsen ist er langsamer. Wer überall mit $v$ rechnet, bekommt eine zu große Strecke, eine zu kleine Zeit oder eine zu große mittlere Geschwindigkeit.`,
+      short: 'Beim Anfahren und Bremsen ist er langsamer.',
+    },
+  },
+  {
+    id: 'phys-abs-ganz-beschleunigt',
+    course: BEWEGUNG,
+    name: 'Mit der ersten Beschleunigung über die ganze Zeit gerechnet',
+    wrongFormula: T`s = \frac{1}{2}\,a_1\,(t_1 + t_2)^2`,
+    why: {
+      detailed: 'Die Beschleunigung des ersten Abschnitts gilt nur dort. Danach ändert sich die Art der Bewegung. Eine einzige Formel über die ganze Zeit passt nur, wenn die Beschleunigung die ganze Zeit dieselbe bleibt; sonst rechnet man Abschnitt für Abschnitt.',
+      short: 'Jeder Abschnitt hat seine eigene Formel.',
+    },
+  },
+  {
+    id: 'phys-abs-startwert',
+    course: BEWEGUNG,
+    name: 'Startwert des Abschnitts nicht übernommen',
+    wrongFormula: T`v_2 = a_2\,t_2 \text{ statt } v_1 + a_2\,t_2`,
+    why: {
+      detailed: 'Ein Abschnitt beginnt mit den Endwerten des vorigen: dort, wo der Körper gerade ist, und so schnell, wie er gerade ist. Nur am Anfang der ganzen Bewegung sind die Startwerte oft $0$. Rechnet man jeden Abschnitt wieder von vorn, fehlt alles, was vorher geschah.',
+      short: 'Endwerte des einen sind Startwerte des nächsten.',
+    },
+  },
+  {
+    id: 'phys-abs-reststrecke',
+    course: BEWEGUNG,
+    name: 'Ganze Strecke statt Strecke des Abschnitts',
+    wrongFormula: T`t_2 = \frac{d}{v} \text{ statt } \frac{d - s_1 - s_3}{v}`,
+    why: {
+      detailed: T`Gleichförmig fährt der Körper nur den Teil der Strecke, der nach Anfahren und Bremsen übrig bleibt. Wer die ganze Strecke durch $v$ teilt, tut so, als gäbe es Anfahren und Bremsen nicht.`,
+      short: 'Gleichförmig nur auf dem Rest der Strecke.',
+    },
+  },
+  {
+    id: 'phys-abs-strecke-statt-ort',
+    course: BEWEGUNG,
+    name: 'Zurückgelegte Strecke statt Höhe angegeben',
+    wrongFormula: T`z_2 = s_1 + s_2 \text{ statt } H - s_1 - s_2`,
+    why: {
+      detailed: 'Gefragt ist ein Ort auf der Achse, die Höhe über dem Boden, nicht die bisher zurückgelegte Strecke. Wer von oben kommt, ist um die zurückgelegte Strecke tiefer als am Start.',
+      short: 'Gefragt ist die Höhe, nicht die Strecke.',
+    },
+  },
+  {
+    id: 'phys-abs-diagramm-ort',
+    course: BEWEGUNG,
+    name: T`Form des $x$-$t$-Diagramms an der $v$-Achse`,
+    wrongFormula: T`v(t) \text{ gezeichnet wie } x(t)`,
+    why: {
+      detailed: T`Im $v$-$t$-Diagramm steht die Geschwindigkeit, nicht der Ort. Der Ort wächst bei einer Fahrt in eine Richtung immer weiter, auch beim Bremsen. Die Geschwindigkeit dagegen nimmt beim Bremsen ab.`,
+      short: 'Hier steht die Geschwindigkeit, nicht der Ort.',
+    },
+  },
+  {
+    id: 'phys-abs-diagramm-a',
+    course: BEWEGUNG,
+    name: T`Form des $a$-$t$-Diagramms an der $v$-Achse`,
+    wrongFormula: T`v(t) \text{ gezeichnet wie } a(t)`,
+    why: {
+      detailed: T`Stufen gehören ins $a$-$t$-Diagramm: Die Beschleunigung ist in jedem Abschnitt konstant und darf an den Grenzen springen. Die Geschwindigkeit ändert sich dagegen gleichmäßig und springt nie.`,
+      short: 'Stufen hat das Diagramm der Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-abs-diagramm-v',
+    course: BEWEGUNG,
+    name: T`Form des $v$-$t$-Diagramms an der $a$-Achse`,
+    wrongFormula: T`a(t) \text{ gezeichnet wie } v(t)`,
+    why: {
+      detailed: T`Das $a$-$t$-Diagramm zeigt, wie schnell sich $v$ ändert, nicht $v$ selbst. Ändert sich $v$ gleichmäßig, ist $a$ konstant: eine waagerechte Stufe, keine schräge Gerade.`,
+      short: T`Gleichmäßige Änderung von $v$: $a$ ist eine Stufe.`,
+    },
+  },
+  {
+    id: 'phys-abs-diagramm-bremsen',
+    course: BEWEGUNG,
+    name: T`Beim Bremsen steigende $v$-$t$-Gerade`,
+    wrongFormula: T`\text{Bremsen: } v \text{ wächst weiter}`,
+    why: {
+      detailed: T`Beim Bremsen wird der Körper langsamer, bis er steht. Im $v$-$t$-Diagramm läuft die Gerade dabei auf die Zeitachse zu. Eine steigende Gerade hieße: Er wird noch schneller.`,
+      short: 'Bremsen heißt langsamer werden.',
+    },
+  },
+  {
+    id: 'phys-abs-bremsen-negativ',
+    course: BEWEGUNG,
+    name: T`Bremsen immer mit $a < 0$, auch beim Fallen`,
+    wrongFormula: T`\text{Achse nach oben, Fall gebremst: } a_2 < 0`,
+    why: {
+      detailed: T`Das Vorzeichen von $a$ hängt nicht am Wort „bremsen“, sondern an der Richtung, in die sich $v$ ändert. Beim Fallen ist $v$ negativ. Überlege: Wenn der Betrag von $v$ kleiner wird, wird $v$ dann größer oder kleiner?`,
+      short: T`Wohin ändert sich $v$, wenn der Fall langsamer wird?`,
+    },
+  },
+  {
+    id: 'phys-abs-sinken-g',
+    course: BEWEGUNG,
+    name: T`Beim gleichmäßigen Sinken mit $a = -g$ gerechnet`,
+    wrongFormula: T`\text{gleichmäßiges Sinken: } a = -g`,
+    why: {
+      detailed: T`Gleichmäßig sinken heißt: Die Geschwindigkeit ändert sich nicht mehr, weil der Schirm die Schwerkraft ausgleicht. Was sagt das über die Beschleunigung? Mit $a = -g$ würde der Körper immer schneller.`,
+      short: 'Gleichmäßig: Die Geschwindigkeit ändert sich nicht.',
+    },
+  },
+  {
+    id: 'phys-abs-brennschluss-a-null',
+    course: BEWEGUNG,
+    name: T`Nach Brennschluss mit $a = 0$ gerechnet`,
+    wrongFormula: T`\text{nach Brennschluss: } a = 0`,
+    why: {
+      detailed: 'Nach Brennschluss fällt nur der Antrieb weg. Die Schwerkraft wirkt weiter und bremst die Rakete beim Steigen; sie fliegt nicht gleichförmig weiter.',
+      short: 'Die Schwerkraft wirkt weiter.',
+    },
+  },
+  {
+    id: 'phys-abs-gipfel-brennschluss',
+    course: BEWEGUNG,
+    name: 'Höchsten Punkt schon beim Brennschluss angenommen',
+    wrongFormula: T`z_\text{max} = z_1`,
+    why: {
+      detailed: T`Beim Brennschluss ist die Rakete schnell nach oben unterwegs. Sie steigt weiter, bis ihre Geschwindigkeit $0$ ist; erst dann ist sie am höchsten Punkt.`,
+      short: T`Der Gipfel ist dort, wo $v = 0$ ist.`,
+    },
+  },
+  {
+    id: 'phys-abs-symmetrie',
+    course: BEWEGUNG,
+    name: 'Rückweg wie den Aufstieg nach Brennschluss angenommen',
+    wrongFormula: T`v_A = -v_1 \text{ bzw. } t_F = \frac{v_1}{g}`,
+    why: {
+      detailed: 'Symmetrisch ist nur der Teil ohne Antrieb: Auf derselben Höhe ist die Rakete beim Fallen so schnell wie beim Steigen. Der Boden liegt aber tiefer als die Stelle des Brennschlusses, und den ersten Teil des Aufstiegs hat der Antrieb geschoben. Der Fall bis zum Boden ist darum länger.',
+      short: 'Der Boden liegt tiefer als der Brennschluss.',
+    },
+  },
+  {
+    id: 'phys-abs-endwert-null',
+    course: BEWEGUNG,
+    name: 'Bis zum Stillstand gerechnet, obwohl der Abschnitt mit einer Geschwindigkeit endet',
+    wrongFormula: T`t_2 = \frac{2\,s_2}{|v_1|} \text{ statt } \frac{2\,s_2}{|v_1| + v_s}`,
+    why: {
+      detailed: 'Dieser Abschnitt endet nicht im Stillstand, sondern mit der Endgeschwindigkeit aus dem Text. Bei gleichmäßiger Änderung ist die mittlere Geschwindigkeit der Mittelwert aus Anfangs- und Endgeschwindigkeit, und beide gehören in die Formel.',
+      short: 'Der Abschnitt endet nicht im Stillstand.',
+    },
+  },
+  {
+    id: 'phys-abs-zu-schnell',
+    course: BEWEGUNG,
+    name: 'Lösung genommen, die nicht in die Fahrzeit passt',
+    wrongFormula: T`v = v_1 \text{ mit } \frac{v_1}{a_1} + \frac{v_1}{|a_3|} > T`,
+    why: {
+      detailed: T`Beide Lösungen erfüllen die Gleichung, aber nur eine passt zur Fahrt. Anfahren und Bremsen dauern zusammen $\frac{v}{a_1} + \frac{v}{|a_3|}$, und das muss in die Fahrzeit $T$ passen. Sonst bliebe für die gleichförmige Fahrt eine negative Zeit.`,
+      short: 'Anfahren und Bremsen müssen in die Fahrzeit passen.',
+    },
+  },
+  {
+    id: 'phys-abs-groessere-grenze',
+    course: BEWEGUNG,
+    name: 'Die größere der beiden Grenzen genommen',
+    wrongFormula: T`v = \max(v_\text{Vorgabe},\ v_\text{Fahrzeug})`,
+    why: {
+      detailed: 'Zwei Grenzen gelten zugleich, und beide müssen eingehalten werden: die Vorgabe der Strecke und das, was das Fahrzeug höchstens schafft. Möglich ist nur, was unter beiden liegt.',
+      short: 'Beide Grenzen müssen eingehalten werden.',
+    },
+  },
+  {
+    id: 'phys-abs-nur-limit',
+    course: BEWEGUNG,
+    name: 'Nur die Vorgabe der Strecke beachtet',
+    wrongFormula: T`v = v_\text{Vorgabe} \text{, auch wenn das Fahrzeug langsamer ist}`,
+    why: {
+      detailed: 'Die Vorgabe der Strecke ist eine Obergrenze, keine Pflicht. Schafft das Fahrzeug weniger, fährt es dort nur so schnell, wie es kann.',
+      short: 'Das Fahrzeug kann nicht schneller als sein Höchstwert.',
+    },
+  },
+  {
+    id: 'phys-abs-nur-hoechstwert',
+    course: BEWEGUNG,
+    name: 'Nur den Höchstwert des Fahrzeugs beachtet',
+    wrongFormula: T`v = v_\text{Fahrzeug} \text{, auch wo weniger erlaubt ist}`,
+    why: {
+      detailed: 'Wo die Strecke eine kleinere Vorgabe macht, darf das Fahrzeug nicht so schnell fahren, wie es könnte. In jedem Abschnitt gelten beide Grenzen.',
+      short: 'Auch die Vorgabe der Strecke gilt.',
+    },
+  },
+  {
+    id: 'phys-abs-startversatz',
+    course: BEWEGUNG,
+    name: 'Späteren Start nicht mitgezählt',
+    wrongFormula: T`\Delta t = t_\mathrm{B} - t_\mathrm{A} \text{ ohne } t_0`,
+    why: {
+      detailed: 'Wer später losfährt, kommt auch später an. Auf einer gemeinsamen Uhr, die beim ersten Start beginnt, ist die Ankunftszeit des späteren Fahrzeugs seine Startverspätung plus seine Fahrzeit.',
+      short: 'Auf der gemeinsamen Uhr zählt die Startverspätung mit.',
+    },
+  },
+  {
+    id: 'phys-abs-startversatz-vorzeichen',
+    course: BEWEGUNG,
+    name: 'Späteren Start zum Vorsprung dazugezählt',
+    wrongFormula: T`\Delta t = t_\mathrm{B} - t_\mathrm{A} + t_0`,
+    why: {
+      detailed: 'Die Wartezeit vor dem Start verkleinert den Vorsprung des schnelleren Fahrzeugs, sie vergrößert ihn nicht: Diese Zeit verliert es, bevor es überhaupt losfährt.',
+      short: 'Die Wartezeit kostet Vorsprung.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

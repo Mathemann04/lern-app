@@ -211,3 +211,17 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   361–364, Karten `phys-treffen`, `phys-ortsfunktionen-gleichsetzen`, `phys-einholen-anfahren`. Tests `phys/einholen.test.ts` (Angaben aus dem
   Text gelesen, auch die Reihenfolge der Platzhalter einer Szene; Formeln mit `\mathrm`-Index für den Formel-Leser zu `v_X` umgeschrieben),
   Browser-Test `e2e/physik-einholen.spec.ts`.
+- Baustein „Bewegung in Abschnitten“ (2b-2, Id `abschnitte`), zwei Rechenarten, beide frei. `generators/abschnitte.ts`, Rechenart `abschnitte`:
+  `MOVERS` (12, `kmh` für die Vertiefung, `accel2` zweimal beschleunigen, `noBrake`, Aufzug `vertical`); Stufe 1 `basicTask` (Varianten
+  anfahren-fahren, fahren-bremsen, anfahren-bremsen, zwei-beschleunigungen; Form `abschnitte:1:<Variante>:<Frage>`), Stufe 2 `deepTask`
+  (`DEEP_ASKS` strecke-a/strecke-t/zeit/mittel, erster Schritt Skizze `vtOptions`), Stufe 3 `jumpTask` (`JUMPERS`, `JUMP_ASKS`, Achse $z$ nach
+  oben, a-t-Skizze), `rocketTask` (`ROCKETS`, `rocketAsks`, Feuerwerk ohne Landung) und `topTask` (Höchstgeschwindigkeit, Ansatz, Gleichung,
+  Lösungen `vPairLatex`, `phys-abs-zu-schnell`). Angaben im Text immer als „$t_1 = 12\,\mathrm{s}$“ (Tests lesen sie so). Weitergerechnete Fehler
+  nur aus Antworten, die dastanden (`via`, `carry`: eine Regel, ein Wert). `generators/grenzen.ts`, Rechenart `fahrt-grenzen`: `ZONES` (Vorgabe,
+  Längen, Straße/Schiene/Wasser), `VEHICLES` (`avoid`), `VEHICLE_PAIRS`; Schritt `grenzen` mit vier Folgen (richtig, nur Vorgabe, nur Höchstwert,
+  größere; `distinctSpeeds`), Untertyp `<Frage>:<Anzahl>:<Fahrzeug>` bzw. Stufe 3 `<Frage>:<schneller>-<langsamer>`. Skizzen als Antworten:
+  `Choice.motionSketch` (`MotionSketch` in `motion.ts`: Achse, Form x/v/a, Stücke), gezeichnet von `ui/phys/MotionSketch.tsx`
+  (`data-testid="motion-sketch"`, `data-shape`, `data-axis`). Bild: `MotionFigure.sections` (Grenzen `data-section`, Nummern, Anzeige
+  `motion-section`, am Bild `data-sections`/`data-section`) und `aPanel` (`motion-at`, Stufen `data-step`). Fehler `phys-abs-…` (26), Fragen
+  181–184, 281–284, 381–384, Karten `phys-abschnitte`, `phys-abschnitte-diagramme`, `phys-abschnitte-senkrecht`, `phys-fahrt-grenzen`. Tests
+  `phys/abschnitte.test.ts` (Angaben aus dem Text, eigene Formeln, Bild ohne Sprung in v, Skizzen passen), Browser-Test `e2e/physik-abschnitte.spec.ts`.

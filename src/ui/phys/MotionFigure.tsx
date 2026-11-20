@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { type MotionFigure as MotionFigureData, accelerationAt, endOf, positionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
+import { type MotionFigure as MotionFigureData, accelerationAt, endOf, positionAt, sectionAt, startOf, velocityAt } from '../../engine/phys/motion.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.ts'
@@ -13,7 +13,9 @@ import { gridLines, niceStep, reducedMotion, tickText } from '../draw/graphAxes.
 // Anzeige, die v-t-Kurve schräg. Seit Schritt 2a-3 auch senkrecht (figure.vertical): Achse z nach oben mit Pfeil, Boden und
 // Turm, Marken links, Pfeile für v und a rechts neben dem Körper (nach oben bzw. unten). Seit Schritt 2b-1 mit zweitem Körper
 // (figure.second): zwei Spuren übereinander (der zweite in --vec-c), darüber eine Zeile mit den Namen, in beiden Diagrammen zwei
-// Kurven, im x-t-Diagramm der Treffpunkt (figure.meet) als Schnittpunkt mit Hilfslinien, sobald die Zeit dort ist.
+// Kurven, im x-t-Diagramm der Treffpunkt (figure.meet) als Schnittpunkt mit Hilfslinien, sobald die Zeit dort ist. Seit Schritt
+// 2b-2 mit Abschnitten (figure.sections): gestrichelte Grenzen und Nummern in allen Diagrammen, der laufende Abschnitt in der
+// Anzeige; mit figure.aPanel dazu das a-t-Diagramm (je Abschnitt eine waagerechte Stufe).
 
 const T = String.raw
 const W = 320
@@ -104,10 +106,12 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     const vr = axisRange(Math.min(0, ...vs), Math.max(0, ...vs))
     const tr = { lo: t0, hi: t1, step: niceStep(t1 - t0, 5) }
     const aMax = Math.max(...all.flat().map((p) => Math.abs(p.a)), 1e-12)
+    const aValues = all.flat().map((p) => p.a * (figure.aFactor ?? 1))
+    const ar = axisRange(Math.min(0, ...aValues), Math.max(0, ...aValues))
     // Platz für die Pfeile auf der Seite, in die sie zeigen (auch a gegen die Bewegung)
     const back = vs.some((x) => x < -1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a < -1e-12))
     const ahead = vs.some((x) => x > 1e-9) || (figure.aUnit !== undefined && all.flat().some((p) => p.a > 1e-12))
-    return { xr, vr, tr, vMax: Math.max(...vs.map(Math.abs), 1e-9), aMax, back, ahead }
+    return { xr, vr, tr, ar, vMax: Math.max(...vs.map(Math.abs), 1e-9), aMax, back, ahead }
   }, [figure, t0, t1])
 
   function stop() {
@@ -138,7 +142,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
     frame.current = requestAnimationFrame(tick)
   }
 
-  const { xr, vr, tr, vMax, aMax, back, ahead } = geometry
+  const { xr, vr, tr, ar, vMax, aMax, back, ahead } = geometry
   const hasA = figure.aUnit !== undefined
   const accel = accelerationAt(figure.pieces, t)
   const aShown = accel * (figure.aFactor ?? 1)
@@ -170,6 +174,11 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   const yOf = (r: { lo: number; hi: number }) => (val: number) => PT + ((r.hi - val) / (r.hi - r.lo)) * PH
   const yx = yOf(xr)
   const yv = yOf(vr)
+  const ya = yOf(ar)
+  // Abschnitte (seit Schritt 2b-2): Grenzen und Mitte jedes Abschnitts für die Nummer
+  const sections = figure.sections ?? []
+  const bounds = [t0, ...sections, t1]
+  const section = sectionAt(sections, t)
   const curve = (f: (tt: number) => number, y: (val: number) => number, until: number) => {
     // f: Wert zur Zeit tt
     const pts: string[] = []
@@ -226,6 +235,9 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         </g>
       ))}
       {r.lo < 0 && r.hi > 0 && <line x1={PL} x2={W - PR} y1={y(0)} y2={y(0)} stroke="var(--vec-axis)" strokeWidth="1.5" />}
+      {sections.map((b) => (
+        <line key={`s${b}`} x1={tx(b)} x2={tx(b)} y1={PT} y2={PT + PH} stroke="var(--vec-axis)" strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="5 4" data-section="true" />
+      ))}
       <line x1={PL} x2={PL} y1={PT - 4} y2={PT + PH} stroke="var(--vec-axis)" strokeWidth="1.5" />
       <line x1={PL} x2={W - PR} y1={PT + PH} y2={PT + PH} stroke="var(--vec-axis)" strokeWidth="1.5" />
       <text x={W - PR} y={PT + PH + 26} fontSize="10" textAnchor="end" className="fill-zinc-600">
@@ -235,6 +247,15 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
         {label}
       </text>
       {content}
+      {/* Nummern der Abschnitte über den Kurven, mit Rand in der Hintergrundfarbe; zu schmale Abschnitte ohne Nummer */}
+      {sections.length > 0 &&
+        bounds.slice(1).map((b, i) =>
+          tx(b) - tx(bounds[i]) < 12 ? null : (
+            <text key={`n${i}`} x={(tx(bounds[i]) + tx(b)) / 2} y={PT + PH - 5} fontSize="10" textAnchor="middle" fontWeight={i + 1 === section ? 700 : 400} className="fill-zinc-600" stroke="var(--surface)" strokeWidth="3" paintOrder="stroke" data-section-label={i + 1}>
+              {i + 1}
+            </text>
+          ),
+        )}
     </svg>
   )
   const xName = figure.xName ?? 'x'
@@ -390,7 +411,7 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
   )
 
   return (
-    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} data-bodies={second ? 2 : 1} data-met={meet ? String(met) : undefined} aria-label={figure.words}>
+    <figure className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="motion-figure" data-state={state} data-bodies={second ? 2 : 1} data-met={meet ? String(met) : undefined} data-sections={sections.length > 0 ? sections.length + 1 : undefined} data-section={sections.length > 0 ? section : undefined} aria-label={figure.words}>
       {legend}
       {figure.vertical ? verticalTrack : second ? twoLaneTrack : (
       <svg viewBox={`0 0 ${W} ${92 + dy}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label={`Strecke: ${figure.name} bei ${shown(x, xr.step / 10).replace('{,}', ',')} ${figure.xUnit}`} data-testid="motion-track">
@@ -458,6 +479,11 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
           <Formula tex={xText} />
           <Formula tex={vText} />
           {hasA && <Formula tex={aText} />}
+          {sections.length > 0 && (
+            <span className="text-sm text-zinc-600" data-testid="motion-section">
+              Abschnitt {section}
+            </span>
+          )}
         </div>
       )}
       <div className="mx-auto w-full max-w-sm space-y-1">
@@ -504,6 +530,20 @@ export function MotionFigure({ figure }: { figure: MotionFigureData }) {
             <circle cx={tx(t)} cy={yv(vAt(t))} r={4.5} fill="var(--vec-a)" className="stroke-zinc-50" strokeWidth="2" />
           </>
         ))}
+        {figure.aPanel && hasA &&
+          panel(`a in ${(figure.aUnit ?? '').replace('^2', '²')}`, ar, ya, 'motion-at', (
+            <>
+              {figure.pieces.map((p) => (
+                <line key={`af${p.t0}`} x1={tx(p.t0)} x2={tx(p.t1)} y1={ya(p.a * (figure.aFactor ?? 1))} y2={ya(p.a * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="4 4" />
+              ))}
+              {figure.pieces
+                .filter((p) => p.t0 < t + 1e-12)
+                .map((p) => (
+                  <line key={`ad${p.t0}`} x1={tx(p.t0)} x2={tx(Math.min(p.t1, t))} y1={ya(p.a * (figure.aFactor ?? 1))} y2={ya(p.a * (figure.aFactor ?? 1))} stroke="var(--vec-b)" strokeWidth="3" strokeLinecap="round" data-step={p.a * (figure.aFactor ?? 1)} />
+                ))}
+              <circle cx={tx(t)} cy={ya(aShown)} r={4.5} fill="var(--vec-b)" className="stroke-zinc-50" strokeWidth="2" />
+            </>
+          ))}
       </div>
       <div className="flex gap-2">
         <button

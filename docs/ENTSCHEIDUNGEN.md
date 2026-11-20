@@ -2811,3 +2811,33 @@ Neue Entscheidungen unten anfügen.
     mathematischen Befund): Eine eingetippte Nullstelle, die keine ganze Zahl ist, gibt keinen Folgefehler mehr im Vorzeichenschema (vorher stand
     dort eine Kommazahl mit Punkt); Test für den Folgefehler aus den Nullstellen ergänzt. Bewusst nicht geändert: Nach einer falschen Division in c)
     gibt es für Asymptote und Annäherung keine Folgefehler-Punkte, wie bei den anderen Klausuraufgaben mit Rechenschritten.
+- 20.11.2026: M10 Schritt 2b-2 (Baustein „Bewegung in Abschnitten“, Spur B). Entscheidungen:
+  - **Ein Baustein, zwei Rechenarten:** „abschnitte“ (Abschnitte mit Beschleunigung, Endwerte als Startwerte) und „fahrt-grenzen“ (gleichförmige
+    Abschnitte mit Tempovorgabe und Höchstwert des Fahrzeugs). Beide gehören in PHYSIK.md zu „Fahrt in Abschnitten“; als eigene Bausteine wären sie
+    in der Auswahl zu klein. Die mittlere Geschwindigkeit über Abschnitte mit gegebenen Strecken und Geschwindigkeiten bleibt in „Gleichförmige
+    Bewegung“ (2a-1); hier kommt sie nur mit zwei Grenzen und beim Trapez dazu.
+  - **Stufen:** Grundlagen zwei Abschnitte in SI, die Formeln im Tipp; Vertiefung drei Abschnitte (anfahren, gleichförmig, bremsen) mit $\mathrm{km/h}$;
+    Klausurniveau senkrecht (Fallschirmsprung „Fall, Bremsen, gleichmäßiges Sinken“ wie in PHYSIK.md, Rakete mit Antrieb) und die Höchstgeschwindigkeit
+    aus Abstand und Fahrzeit (quadratische Gleichung; die größere Lösung passt nie, weil Anfahren und Bremsen dann länger als die Fahrzeit dauerten).
+    Fahrt mit zwei Grenzen: zwei, drei oder vier Abschnitte, auf Klausurniveau zwei Fahrzeuge und ein späterer Start („um die Wartezeit
+    verschieben“ aus PHYSIK.md).
+  - **Diagramme als Skizzen zum Antippen** (`Choice.motionSketch`, kleines Bild ohne Zahlen `ui/phys/MotionSketch.tsx`, im Lernbildschirm wie die
+    anderen Bilder als Antworten in zwei Spalten): ab Vertiefung der erste Schritt, „zuerst skizzieren“ wie im Vorgehen der Vorlesung. Falsche
+    Skizzen kommen aus typischen Fehlern: Form des Orts oder von $a$ an der $v$-Achse, beim Bremsen steigend, Bremsen beim Fallen mit $a < 0$, beim
+    Sinken $-g$, nach Brennschluss $0$, beim Fallen $+g$. Die Skizze des Fallschirms hat schematische Dauern (die Sinkzeit ist sonst zwanzigmal so
+    lang wie der Rest); echte Zeiten zeigt das Bild beim Ergebnis.
+  - **Bild:** `MotionFigure.sections` (Grenzen gestrichelt, Nummern, laufender Abschnitt in der Anzeige) und `aPanel` (drittes Diagramm $a$-$t$ als
+    Stufen in `--vec-b`, der Farbe des Pfeils für $a$). Bei der Fahrt mit zwei Grenzen kein $a$-$t$-Diagramm: Die Treppe im $v$-$t$-Diagramm springt,
+    das Anfahren ist laut Aufgabe vernachlässigt (steht so im Text und in der Bildunterschrift).
+  - **Zwei Körper senkrecht (Treffen in der Luft) nicht gebaut** (war in 2b-1 „bei Bedarf“ vorgemerkt): Das wäre Einholen mit Fall und Wurf, nichts
+    Neues zu Abschnitten.
+  - **Zahlen:** Im freien Fall des Fallschirmsprungs ohne Luftwiderstand (steht im Text); Bremsen am Schirm höchstens etwa $7\,g$, gleichmäßiges
+    Sinken beginnt höchstens bei 70 % der Absprunghöhe. Zweimal beschleunigen: Die zweite Dauer ist so gewählt, dass am Ende etwa die
+    Reisegeschwindigkeit erreicht ist (sonst wären Auto und Sprinterin oft unglaubhaft schnell geworden).
+  - **Tests anderer Bausteine:** Mit einem weiteren Baustein teilen sich mehr Rechenarten die Aufgabennummern; „Beschleunigen und Bremsen“ und
+    „Freier Fall“ sehen darum mehr Nummern an (wie schon in 2b-1).
+  - **Nach der unabhängigen Prüfung** (36 000 Aufgaben mit eigener Rechnung aus dem Aufgabentext, 8 000 Bilder: Ergebnisse, Schritte,
+    Vorzeichen, Einheiten und Bilder ohne Befund): „$v_1 = \frac{1}{2}\,a_1\,t_1$“ hat jetzt eine eigene Regel `phys-abs-mittel-statt-ende`
+    (vorher unter „Faktor $\frac{1}{2}$ vergessen“, obwohl einer dazukommt); beim Sinken heißt die halbe Strecke „bis zum Stillstand gerechnet“
+    statt „Faktor vergessen“; eine Antwort der Frage 383 bekommt eine eigene Erklärung (die des Denkfehlers verriet die Lösung); Denkfehler
+    passend zugeordnet, dafür zwei neue: „zwei Grenzen miteinander verrechnet“ und „Anfahren und Bremsen ohne Strecke“.
