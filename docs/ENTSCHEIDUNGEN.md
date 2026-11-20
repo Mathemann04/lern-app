@@ -3068,3 +3068,6 @@ Neue Entscheidungen unten anfügen.
     weiterrechnen kann; drei neue Denkfehler, wo eine Antwort einen unpassenden trug; beim Satelliten als dritte falsche Antwort „Durchmesser statt
     Radius“ ($r = 2R + h$), sonst kamen niedrige Bahnen (ISS bei 400 km, Mondfähre) nie dran. Der Test ordnet jetzt jeden falschen Wert jedes
     Schritts mit eigener Rechnung seinem Fehler zu und wertet die richtigen Formeln mit Zahlen aus.
+- 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
+  kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
+  dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
