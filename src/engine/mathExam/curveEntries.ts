@@ -1,5 +1,5 @@
 import { variablesOf } from '../check/answer.ts'
-import type { FreeVerdict } from '../check/freeTask.ts'
+import type { FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import { curveErrorRule } from '../curve/curveErrorRules.ts'
 import type { ExamEntries } from '../exam/types.ts'
 import type { Explanation } from '../explain/texts.ts'
@@ -128,8 +128,15 @@ export function numberEntries(label: string, target: number, wrongs: readonly Nu
 // Stellen ohne Pole (die Pole sind ganze Zahlen) und ohne Rundungsprobleme
 const SAMPLES = [-3.7, -1.3, 0.6, 2.9, 5.3]
 
+// Tastatur und Stellen für den Vergleich; seit M13 Schritt 7c (Tangenten) auch Ableitungen und Tangenten mit e und Winkelfunktionen
+export type TermEntryOptions = { readonly keyboard?: KeyboardSpec; readonly samples?: readonly number[] }
+
 function readTerm(raw: string): Expr | string | null {
-  const latex = raw.trim().replace(/^y\s*=/, '').trim()
+  // „y =“, „t(x) =“ oder „f'(x) =“ davor darf stehen
+  const latex = raw
+    .trim()
+    .replace(/^(y|[a-z](_\{?a\}?)?(')?\(x\))\s*=/, '')
+    .trim()
   if (latex === '') return null
   const parsed = parseLatex(latex)
   if (!parsed.ok) return parsed.message
@@ -138,17 +145,18 @@ function readTerm(raw: string): Expr | string | null {
   return parsed.expr
 }
 
-export function termEntries(label: string, name: string, target: (x: number) => number, wrongs: readonly TermWrong[]): ExamEntries {
+export function termEntries(label: string, name: string, target: (x: number) => number, wrongs: readonly TermWrong[], o: TermEntryOptions = {}): ExamEntries {
+  const samples = o.samples ?? SAMPLES
   return {
     groups: [{ shape: 'term', label, count: 1, name }],
-    keyboard: KEYBOARD,
+    keyboard: o.keyboard ?? KEYBOARD,
     check: (input) => {
       const e = readTerm(input[0]?.[0] ?? '')
       if (e === null) return EMPTY
       if (typeof e === 'string') return { kind: 'unreadable', title: 'Das kann ich noch nicht lesen.', message: e, marks: [[true]] }
-      const values = SAMPLES.map((x) => evaluate(e, { x }))
+      const values = samples.map((x) => evaluate(e, { x }))
       if (values.some((v) => !Number.isFinite(v))) return OTHER
-      const same = (at: (x: number) => number) => SAMPLES.every((x, i) => close(values[i], at(x)))
+      const same = (at: (x: number) => number) => samples.every((x, i) => close(values[i], at(x)))
       if (same(target)) return { kind: 'correct', title: 'Richtig!' }
       const hit = wrongs.find((w) => same(w.at))
       return hit ? wrongVerdict(hit.rule, hit.why) : OTHER

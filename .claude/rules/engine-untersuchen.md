@@ -101,7 +101,7 @@ fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle zie
   (`tangentGraph`: Kurve, Tangente `t`, kurze waagrechte Striche, Punkte B/H/T/S, Fehler (x + x₀) bzw. Normale nur, wenn im Bild). Form mit Art,
   Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
-  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.
+  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, seit 7c `ready: true` (Klausuraufgabe in `mathExam/tangents.ts`, Notizen in `klausur.md`).
 - Tangenten, weitere Arten (7b): `TangentKind` dazu `durch`, `parallel`, `parameter`, `liegt` (`NewKind`, `NEW_KINDS`, `isNewKind`), nur ab Stufe 3
   (`kindPossible`), jede Funktion. `curve/tangentSteps.ts` (aus 7a ausgelagert): `choiceStep`, `derivStep`, `pointStep`, `equationStep`, `weighted`,
   `evOk`, `powerTimes`, `sameTerm`. `curve/tangentKinds.ts`: `buildNewKind` → `KindBuilt` (Schritte, Ergebnis, Bild, `fn`, `g`, `point` mit Name P/Q,

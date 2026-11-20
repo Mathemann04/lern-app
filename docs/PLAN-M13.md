@@ -2,7 +2,7 @@
 
 Status: **freigegeben** (Nutzer, 14.11.2026: Entwurf „passt“, Punkte „wie in Chemie“, Teil-Probeklausuren „ok“,
 bestanden ab 40 Punkten). Schritt 1a bis 2, 3a bis 3c, 4a-1 bis 4a-3, 4b-1, 4b-2, 5a-1 bis 5a-4, 5b-1 bis 5b-3, 5c-1 bis 5c-3c,
-6a-1 bis 6a-3, 6b-1 bis 6b-3, 7a, 7b fertig (15. bis 20.11.2026), als Nächstes Schritt 7c (Klausuraufgabe „Tangenten“).
+6a-1 bis 6a-3, 6b-1 bis 6b-3, 7a bis 7c fertig (15. bis 20.11.2026), als Nächstes Schritt 7d (Bild „Berührstelle ziehen“).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/8tnuyMe7BEYgd4oVXjKwFU. Er zeigt die Klausur-Karte,
@@ -416,7 +416,7 @@ Pull Request.
    - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
      ab Stufe 3. **Fertig** (20.11.2026), Einzelheiten unten unter „Tangenten: weitere Arten: so gebaut“.
-   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte).
+   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so gebaut“.
    - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
 8. **Kurvendiskussion mit e und ln**
    - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
@@ -1708,6 +1708,30 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   jetzt nur, wenn sie keine ist; falsche Bedingungen in $u$, die an allen Berührstellen gelten (bei $e^{-x}$ ist „vertauscht“ nur die richtige mal $-1$),
   fallen weg; parallele Tangenten haben eigene Fehler „eine Lösung vergessen“ und „nicht durch die Zahl vor $x$ geteilt“ (die aus 7a sprachen von
   $f'(x) = 0$); kein „+ 0“ mehr im Rechenweg der Schar. Tests dazu, die Schreibweise jetzt über 250 Nummern je Fall.
+
+## Klausuraufgabe Tangenten: so gebaut (Schritt 7c)
+
+- **Aufgabe 5** (`mathExam/tangents.ts`): Art, Stufe und Funktion einmal je Nummer (`examPick`, eigener Zufall), die Aufgabe aus
+  `buildTangentTask` der Tätigkeit. Arten mit Gewicht (`EXAM_TANGENT_KINDS`): waagrecht Stufe 4 fünfmal und Stufe 5 zweimal, beides (Stufe 5) dreimal,
+  durch einen Punkt 4 dreimal und 5 einmal, parallel zweimal, Schar 4 zweimal und 5 einmal, „liegt“ zweimal, an einer Stelle zweimal; die drei Funktionen
+  gleich oft. Waagrechte Tangenten (mit „beides“) also in fast der Hälfte, wie in den Altklausuren.
+- **Teile wie in der Klausur:** waagrecht a) Ableitung und Stellen, b) Art (Begründung über den Vorzeichenwechsel), c) waagrechte Tangenten (bei
+  $e^{x}$ mal Sinus oder Kosinus ohne c); beides dazu d) Tangente an der Stelle $x_0$; an einer Stelle ein Teil; „liegt“ a) Tangente, b) Punktprobe; durch
+  einen Punkt a) Ableitung, Bedingung in $u$, Berührstellen, b) alle Tangenten; parallel a) Ableitungen und Stellen, b) Steigung; Schar a) $f_a'$, $f_a(x_0)$
+  und $f_a'(x_0)$, $a$, b) Tangente. Punkte je Schritt in `POINTS` (Ableitung 1, zwei Ableitungen 1,5, Stellen 1,5, Art 1,5, Bedingung in $u$ 1,5,
+  Berührstellen 1,5, Tangenten durch $P$ 1,5, $a$ 1,5, sonst 1), zusammen 3 bis 7. Ergebnis eines Teils (`final`): Tangentengleichung, Stellen,
+  Berührstellen, $a$. Alles zuerst auf Papier.
+- **Fragen neutral:** „Welche Art hat jede Stelle mit waagrechter Tangente …?“ statt „Was liegt bei $x = 2$ vor?“, „Gib die Gleichung jeder Tangente
+  durch $P$ an.“ statt „Wie lautet die Tangente …?“ (verriete, wie viele es gibt).
+- **Eintippen:** Ableitung $f'(x)$ und Tangente $t(x)$ als Term (`termEntries` mit Tastatur `derivative` samt $e$ und $\pi$, Vergleich an fünf
+  Kommazahlen ohne Pole), Stellen und Berührstellen als Liste (`listEntries`, nicht bei unendlich vielen Stellen), $a$ als Zahl. Erkannt werden die
+  typischen Fehler der falschen Antworten (gleiche Werte).
+- **Bild:** nach der Abgabe der Graph der Tätigkeit mit allen Tangenten (`ExamTask.resultGraph`).
+- **Tests** (`mathExam/tangents.test.ts`): 120 Nummern: Punkte 2 bis 9, lesbar, mindestens drei Antworten, alles richtig gibt alle Punkte, keine Frage
+  zeigt das Ergebnis einer früheren desselben Teils; Gegenprobe an der angezeigten Funktion mit Kommazahlen (Ableitung gegen den
+  Differenzenquotienten, $f' = 0$ an den Stellen, Tangente berührt in $x_0$, Tangenten durch $P$, $f' = g'$, mit dem gefundenen $a$ geht die Tangente
+  durch $P$, „Ja“ genau dann, wenn $Q$ auf $t$ liegt); Eintippen (richtig gibt alle Punkte, jede falsche Antwort eingetippt wird als ihr Fehler erkannt);
+  Anteile; Abwechslung. Browser-Tests in `e2e/math-exam.spec.ts`.
 
 ## Bekannte Risiken
 

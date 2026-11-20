@@ -3005,6 +3005,19 @@ Neue Entscheidungen unten anfügen.
     mindestens einer richtigen Stelle scheitern (sonst ist sie gleichwertig und fällt weg); die rote Gerade im Bild nur, wenn sie wirklich keine
     Tangente ist. Wiederverwendete Fehler brauchen einen Text, der in der neuen Lage stimmt: Bei parallelen Tangenten gibt es darum eigene Fehler
     statt der aus 7a (die von $f'(x) = 0$ sprachen), und der Text zu „Klammer vertauscht“ nennt jetzt $u$ bzw. $x_0$.
+- 20.11.2026: M13 Schritt 7c (Klausuraufgabe 5 „Tangenten“, Spur A). Entscheidungen:
+  - **Eine Art je Aufgabe** aus der Tätigkeit (Stufe 4, „beides“ und ein Teil der übrigen Stufe 5), waagrechte Tangenten (mit „beides“) in fast der
+    Hälfte, weil die Altklausuren sie am häufigsten fragen („Extremum ja oder nein?“). Keine zwei verschiedenen Funktionen in einer Aufgabe: „beides“
+    deckt die Klausuraufgaben mit zwei Fragen zur selben Funktion ab.
+  - **Punkte 3 bis 7** (die Spanne der Altklausuren ist 2 bis 9): je Schritt 1 oder 1,5 Punkte, mehr für die Schritte mit eigener Rechnung (Stellen,
+    Art, Bedingung in $u$, Berührstellen, $a$).
+  - **Ergebnis des Teils zählt voll:** Tangentengleichung, Stellen, Berührstellen und $a$ geben richtig die Punkte des ganzen Teils, wie bei den anderen
+    Klausuraufgaben. Folgefehler (eine Tangente aus einem eigenen falschen Berührpunkt) rechnet die Aufgabe noch nicht mit: Die falschen Antworten
+    der Tangente kommen aus eigenen typischen Fehlern, nicht aus den falschen Berührpunkten.
+  - **Fragen neutral:** Die Frage nach der Art nennt keine Stelle, die nach den Tangenten durch $P$ nicht, wie viele es sind (sonst verriete sie die
+    Antwort davor, alle Fragen stehen gleichzeitig da).
+  - **Eintippen** bei Ableitung, Stellen, Berührstellen, Tangente und $a$ (dort, wo man in der Klausur ein Ergebnis hinschreibt); Art, Höhen der
+    waagrechten Tangenten, Bedingung in $u$, Steigungen und Punktprobe nur zum Auswählen. Die Ableitung zählt in jeder gleichwertigen Form.
 - 20.11.2026: M10 Schritt 3a-2 (Baustein „Kraft und Beschleunigung“ in „Kräfte“, Spur B). Entscheidungen:
   - **Ein Baustein, zwei Rechenarten:** „kraft-beschleunigung“ (Grundlagen eine Formel aus $F = m\,a$ in SI bzw. zwei Kräfte längs der Fahrt;
     Vertiefung Kraft und Bewegung in beide Richtungen mit Umrechnen; Klausurniveau mehrere Kräfte mit Ansatz, allgemeiner Lösung, Grenzfall,
