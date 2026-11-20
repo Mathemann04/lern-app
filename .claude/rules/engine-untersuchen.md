@@ -99,6 +99,6 @@ fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“)
   Stufe 5 auch beides; gebrochen in Stufe 1 nur stelle), Schritte `ableitung`, `stellen`, `art`, `tangenten` (waagrecht), `punkt` (Berührpunkt und
   Steigung), `gleichung`; eigenes `choiceStep` (Karten der gewählten Fehler kommen dazu). Ergebnis `resultGraph` aus `curve/tangentGraph.ts`
   (`tangentGraph`: Kurve, Tangente `t`, kurze waagrechte Striche, Punkte B/H/T/S, Fehler (x + x₀) bzw. Normale nur, wenn im Bild). Form mit Art,
-  Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (33) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
+  Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
   Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.

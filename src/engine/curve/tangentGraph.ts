@@ -67,7 +67,7 @@ export function tangentGraph(fn: TFn, lines: readonly TangentLine[], points: rea
   const segments = sampleCurve(fn.expr, sampleXs(x0, x1), limit, poles)
   const graphLines: GraphLine[] = []
   for (const l of lines) {
-    const seg = l.short ? clipLine(l.m, l.b, Math.max(x0, l.short - 1.2), Math.min(x1, l.short + 1.2), y0, y1) : clipLine(l.m, l.b, x0, x1, y0, y1)
+    const seg = l.short !== undefined ? clipLine(l.m, l.b, Math.max(x0, l.short - 1.2), Math.min(x1, l.short + 1.2), y0, y1) : clipLine(l.m, l.b, x0, x1, y0, y1)
     if (seg) graphLines.push({ from: seg[0], to: seg[1], color: 'r', ...(l.label ? { label: l.label } : {}) })
   }
   for (const p of poles) graphLines.push({ from: [p, y0], to: [p, y1], color: 'muted', dashed: true })

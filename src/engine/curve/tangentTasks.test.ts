@@ -155,6 +155,8 @@ describe.each(LEVELS)('Tangenten Stufe %i', (level) => {
       const texts = [t.instruction, ...t.steps.flatMap((s) => [s.question, s.hint, s.explanation.detailed, s.explanation.short, ...s.choices.map((c) => c.content)])]
       for (const text of texts) {
         expect(text, id).not.toMatch(/undefined|NaN|\[object|null/)
+        // kein doppeltes Vorzeichen wie „+ -x“ oder „1 \cdot“ (Funde der unabhängigen Prüfung)
+        expect(text, id).not.toMatch(/[+-] -|(?<![\d.])1 \\cdot|\+ 0\$/)
         for (const seg of parseRichText(text).flat()) if (seg.kind === 'math') expect(latexProblem(seg.latex, { checkUgly: false }), `${id}: ${seg.latex}`).toBeNull()
       }
       for (const l of [t.functionLatex, t.resultLatex!, ...t.steps.flatMap((s) => (Array.isArray(s.established) ? s.established : []))]) expect(latexProblem(l, { checkUgly: false }), `${id}: ${l}`).toBeNull()
@@ -176,6 +178,8 @@ describe.each(LEVELS)('Tangenten Stufe %i', (level) => {
         }
       }
       expect(g.points.length, id).toBeGreaterThan(0)
+      // waagrechte Tangenten als kurze Striche, auch an der Stelle 0
+      for (const l of g.lines) if (l.from[1] === l.to[1] && l.label !== 't') expect(l.to[0] - l.from[0], id).toBeLessThanOrEqual(2.4 + 1e-9)
     }
   })
 

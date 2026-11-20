@@ -770,6 +770,16 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   },
   // ---------------------------------------------------------------- Waagrechte Tangenten (M13 Schritt 7a)
   {
+    id: 'unt-tan-lin-divide',
+    name: 'Beim Auflösen nicht durch die Zahl vor $x$ geteilt',
+    wrongFormula: r`4x - 8 = 0 \;\Rightarrow\; x = 8`,
+    why: {
+      detailed: r`Bei $c\,x + b = 0$ bringst du erst $b$ auf die andere Seite und teilst dann durch die Zahl $c$ vor dem $x$: $x = -\frac{b}{c}$. Hier fehlt das Teilen. Probe: Setze deine Stelle in $f'$ ein, es muss $0$ herauskommen.`,
+      short: r`$c\,x + b = 0 \;\Rightarrow\; x = -\frac{b}{c}$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
     id: 'unt-tan-den-root',
     name: 'Nullstelle des Nenners als Stelle mit $f\'(x) = 0$',
     wrongFormula: r`f'(x) = \frac{x^{2} - 4x}{(x - 2)^{2}}:\ x = 2`,
@@ -804,8 +814,8 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: r`$\ln 1 = 1$ gerechnet`,
     wrongFormula: r`e^{2x} = 1 \;\Rightarrow\; 2x = 1`,
     why: {
-      detailed: r`Logarithmieren: $e^{kx} = 1 \;\Leftrightarrow\; kx = \ln 1$. Und $\ln 1 = 0$, weil $e^{0} = 1$ ist (nicht $\ln 1 = 1$, das wäre $\ln e$).`,
-      short: r`$\ln 1 = 0$.`,
+      detailed: r`$\ln c$ ist die Hochzahl, mit der $e$ die Zahl $c$ ergibt: $e^{\ln c} = c$. Darum ist $\ln e = 1$; für $\ln 1$ frag dich, welche Hochzahl aus $e$ die Zahl $1$ macht.`,
+      short: r`$\ln 1$: Welche Hochzahl macht aus $e$ die $1$?`,
     },
     card: CURVE_CARD.waagrecht,
   },
@@ -814,8 +824,8 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: '„$e^{kx}$ wird nie $1$“ statt „nie $0$“',
     wrongFormula: r`e^{2x} - 1 = 0:\ \text{keine Lösung}`,
     why: {
-      detailed: r`$e^{kx}$ wird nie $0$, aber $1$ sehr wohl: $e^{0} = 1$. Bringe die Zahl auf die andere Seite und logarithmiere: $e^{kx} = 1 \;\Leftrightarrow\; kx = \ln 1$.`,
-      short: r`$e^{kx} = 1$ hat eine Lösung.`,
+      detailed: r`$e^{kx}$ wird nie $0$, nimmt aber jede positive Zahl an, auch die $1$. Bringe die Zahl auf die andere Seite und logarithmiere beide Seiten: $e^{u} = c \;\Leftrightarrow\; u = \ln c$ für $c > 0$.`,
+      short: r`$e^{kx} = c$ hat für $c > 0$ eine Lösung.`,
     },
     card: CURVE_CARD.waagrecht,
   },
@@ -842,9 +852,9 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-tan-tan-sign',
     name: 'Beim Umformen zum Tangens das Vorzeichen verloren',
-    wrongFormula: r`\sin x + \cos x = 0 \;\Rightarrow\; \tan x = 1`,
+    wrongFormula: r`\sin x + 2\cos x = 0 \;\Rightarrow\; \tan x = 2`,
     why: {
-      detailed: r`Bringe ein Glied auf die andere Seite, bevor du teilst: Aus $\sin x + \cos x = 0$ wird $\sin x = -\cos x$, geteilt durch $\cos x$: $\tan x = -1$. Das Vorzeichen wechselt beim Herüberbringen.`,
+      detailed: r`Bringe ein Glied auf die andere Seite, bevor du teilst: Aus $\sin x + 2\cos x = 0$ wird $\sin x = -2\cos x$, geteilt durch $\cos x$: $\tan x = -2$. Das Vorzeichen wechselt beim Herüberbringen.`,
       short: r`Erst herüberbringen (Vorzeichen!), dann durch $\cos x$ teilen.`,
     },
     card: CURVE_CARD.waagrecht,

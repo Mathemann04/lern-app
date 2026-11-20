@@ -2928,3 +2928,8 @@ Neue Entscheidungen unten anfügen.
   - **Abwechslung:** Ohne Gegenmittel hatten in Stufe 2 alle kubischen Funktionen mit waagrechten Tangenten eine Stelle bei 0 (die andern bekamen beim
     Lösen von $f'(x) = 0$ keine drei Antworten). Jetzt gibt es dort den Fehler „eine Lösung vergessen“, die Stelle 0 kommt seltener, und die Form
     nennt die Vorzeichen der Stellen.
+  - **Nach der unabhängigen Prüfung** (4950 Aufgaben mit eigener Rechnung, Mathematik ohne Befund): Texte zu „Warum ist das falsch?“ dürfen
+    kein Beispiel nehmen, das als Aufgabe vorkommt (beim Tangens jetzt $\sin x + 2\cos x$); bei $\ln 1$ und „$e^{kx} = 1$“ nennen sie die Regel,
+    rechnen aber die Stelle nicht mehr vor. Doppeltes Vorzeichen im Rechenweg und die lange waagrechte Tangente bei $x = 0$ behoben, Tests dazu.
+    Mehr Abwechslung bei $e^{\pm x}$ mal Winkelfunktion (vorher nur 20 verschiedene Funktionen); Parabeln jetzt auch mit waagrechter Tangente
+    (Stelle nie 0, neuer Fehler „nicht durch die Zahl vor $x$ geteilt“), vorher fielen sie dort mangels dritter Antwort immer weg.

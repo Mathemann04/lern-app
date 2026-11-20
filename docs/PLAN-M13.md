@@ -1641,13 +1641,13 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
     $x_n = \pm\frac{\pi}{4} + n\pi$; Hoch- und Tiefpunkte wechseln sich ab (Periode $2\pi$).
 - **Werte exakt** als Summen $c \cdot e^{n}$ mit Brüchen $c$ (`EVal`): Berührpunkt, Steigung, Tangente $t(x) = m\,x + b$ (mit $e$ als
   „$3e \cdot x - 2e$“), Höhen der waagrechten Tangenten.
-- **Typische Fehler** (33, Vorsilbe `unt-tan-`, dazu `unt-root-sign`, `unt-x-lost`, `unt-vieta-pair` vom Zerlegen):
+- **Typische Fehler** (34, Vorsilbe `unt-tan-`, dazu `unt-root-sign`, `unt-x-lost`, `unt-vieta-pair` vom Zerlegen):
   - Ableitung (Karte „Ableiten für Tangenten“): Potenzregel ohne Verringern bzw. ohne Faktor, Zahl stehen gelassen, Produktregel nur mit einem
     Summanden oder als Produkt der Ableitungen, innere Ableitung von $e^{kx}$ vergessen, $e^{kx}$ wie eine Potenz, Quotientenregel vertauscht,
     Nenner nicht quadriert, Zähler und Nenner einzeln, $(\cos x)' = \sin x$.
   - Tangente an einer Stelle (Karte „Tangente an einer Stelle“): Höhe und Steigung vertauscht, Stelle mit falschem Vorzeichen, $e^{0} = 0$ bzw. $e$,
     $2^{3} = 2 \cdot 3$, $(x + x_0)$, $f(x_0)$ als Achsenabschnitt, Normale; beim Berührpunkt auch die Folgefehler der falschen Ableitungen.
-  - Waagrechte Tangenten (Karte „Waagrechte Tangente: Hochpunkt, Tiefpunkt oder Sattelpunkt“): eine Lösung vergessen, Nennernullstelle,
+  - Waagrechte Tangenten (Karte „Waagrechte Tangente: Hochpunkt, Tiefpunkt oder Sattelpunkt“): eine Lösung vergessen, nicht durch die Zahl vor $x$ geteilt, Nennernullstelle,
     $e^{kx} = 0$, $\ln 1 = 1$, „$e^{kx} = 1$ hat keine Lösung“, nur eine Lösung der Tangens-Gleichung, Periode $2\pi$, Vorzeichen beim Umformen zum
     Tangens; Hoch- und Tiefpunkt vertauscht, Sattelpunkt als Extremum, Extremum übersehen, aus $f''(x_0) = 0$ auf „kein Extremum“, alle Stellen
     derselben Art; $x = x_0$ statt $y = f(x_0)$, $y = 0$.
@@ -1662,7 +1662,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Steigung $f'(x_0)$, falsche sind andere Geraden; jede Stelle hat $f' = 0$, jeder Vorzeichenwechsel von $f'$ zwischen $-10$ und $10$ liegt an einer
   genannten Stelle oder an einem Pol; Art numerisch; Höhen; periodisch $f' = 0$ an fünf Stellen und kein Wechsel dazwischen; Formeln setzbar; Bild
   (Kurve auf $f$, Tangente mit der richtigen Steigung, Fehler geht nicht durch $B$); Abwechslung (100 Formen unter 200, keine über 3 %); Ziehen nur
-  mit angekreuzter Funktion; jeder Fehler kommt vor und steht auf seiner Karte. Browser-Test `e2e/tangents.spec.ts`.
+  mit angekreuzter Funktion; jeder Fehler kommt vor und steht auf seiner Karte; kein „+ −“ und kein „1 ·“ in den Texten, waagrechte Striche im
+  Bild kurz. Browser-Test `e2e/tangents.spec.ts`. Die unabhängige Prüfung rechnete 4950 Aufgaben mit eigener Rechnung nach (Mathematik ohne
+  Befund); behoben: doppeltes Vorzeichen im Rechenweg der Produktregel, waagrechte Tangente an der Stelle 0 über die ganze Bildbreite, drei
+  Texte zu „Warum ist das falsch?“, die in manchen Aufgaben die Lösung vorrechneten; dazu mehr Abwechslung bei $e^{\pm x}$ mal Sinus oder
+  Kosinus (mehr Zahlen davor, manchmal eine Zahl dazu) und Parabeln auch mit waagrechter Tangente (neuer Fehler „nicht durch die Zahl vor $x$
+  geteilt“).
 
 ## Bekannte Risiken
 

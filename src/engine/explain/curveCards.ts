@@ -254,6 +254,6 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     note: '$e^{kx}$ ist nie $0$, und an Polstellen gibt es keine Tangente. Der Test mit $f\'\'$ ist bequem, entscheidet aber nichts, wenn $f\'\'(x_0) = 0$ ist. Bei $e^{kx}$ mal Sinus oder Kosinus wird $f\'(x) = 0$ zu einer Tangens-Gleichung mit unendlich vielen Lösungen, Hoch- und Tiefpunkte wechseln sich ab.',
     when: 'Wenn nach waagrechten Tangenten, Extrema oder „Hochpunkt oder Tiefpunkt?“ gefragt ist.',
     examples: [{ tan: { level: 3, seed: 2, family: 'polynome', kind: 'waagrecht' } }, { tan: { level: 5, seed: 4, family: 'efunktion', kind: 'waagrecht' } }],
-    errors: ['unt-tan-root-missing', 'unt-tan-den-root', 'unt-tan-exp-zero', 'unt-tan-ln-one', 'unt-tan-exp-none', 'unt-tan-period', 'unt-tan-period-2pi', 'unt-tan-tan-sign', 'unt-tan-art-swapped', 'unt-tan-art-saddle', 'unt-tan-art-none', 'unt-tan-art-f2', 'unt-tan-art-same', 'unt-tan-h-vertical', 'unt-tan-h-zero'],
+    errors: ['unt-tan-root-missing', 'unt-tan-lin-divide', 'unt-tan-den-root', 'unt-tan-exp-zero', 'unt-tan-ln-one', 'unt-tan-exp-none', 'unt-tan-period', 'unt-tan-period-2pi', 'unt-tan-tan-sign', 'unt-tan-art-swapped', 'unt-tan-art-saddle', 'unt-tan-art-none', 'unt-tan-art-f2', 'unt-tan-art-same', 'unt-tan-h-vertical', 'unt-tan-h-zero'],
   },
 ]

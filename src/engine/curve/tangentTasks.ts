@@ -18,6 +18,7 @@ import {
   buildShape,
   evAdd,
   evEq,
+  evIsZero,
   evLatex,
   evNeg,
   evNumber,
@@ -191,7 +192,11 @@ function equationStep(rng: Rng, x0: number, y0: EVal, m: EVal): GuidedStep {
   if (!evEq(y0, m)) wrongs.push({ content: content(y0, evSub(m, evScale(y0, rat(x0)))), rule: 'unt-tan-swap' })
   const inv = evRecip(m)
   if (inv) wrongs.push({ content: content(evNeg(inv), evAdd(y0, evScale(inv, rat(x0)))), rule: 'unt-tan-eq-normal' })
-  const start = x0 === 0 ? `${paren(evLatex(m))} \\cdot x + ${paren(evLatex(y0))}` : `${paren(evLatex(m))} \\cdot (${linX(x0)}) + ${paren(evLatex(y0))}`
+  // m · (x − x₀) + f(x₀) ohne „1 ·“ und „+ 0“
+  const ml = evLatex(m)
+  const factor = ml === '1' ? '' : ml === '-1' ? '-' : `${paren(ml)} \\cdot `
+  const yl = evLatex(y0)
+  const start = `${factor}${x0 === 0 ? 'x' : `(${linX(x0)})`}${evIsZero(y0) ? '' : yl.startsWith('-') ? ` - ${yl.slice(1)}` : ` + ${yl}`}`
   return choiceStep(rng, {
     id: 'gleichung',
     title: 'Tangentengleichung',

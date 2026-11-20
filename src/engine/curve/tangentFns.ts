@@ -221,7 +221,7 @@ type PolyPattern = 'p2' | 'p3' | 'p3d' | 'p4e' | 'p4s' | 'p4t' | 'p5' | 'p5s'
 function polyRootsOf(rng: Rng, pattern: PolyPattern): number[] | null {
   switch (pattern) {
     case 'p2':
-      return [rng.int(-3, 3)]
+      return pickDistinct(rng, 1, -3, 3, [0])
     case 'p3':
       // die Stelle 0 seltener (sonst überwiegen Funktionen ohne lineares Glied, die sich leichter bauen lassen)
       return pickDistinct(rng, 2, -4, 4, rng.chance(0.6) ? [0] : [])
@@ -281,6 +281,8 @@ function polyFn(rng: Rng, level: Level, pattern: PolyPattern): TFn | null {
     polyDeg(fd) === 1
       ? `$f'(x) = ${dLatex} = ${factored} = 0$ hat die Lösung ${xs[0]}.`
       : `Zerlegen: $f'(x) = ${dLatex} = ${factored}$. Ein Produkt ist $0$, wenn ein Faktor $0$ ist: ${listText(xs)}.`
+  // f' linear (c·x + b): beim Auflösen nicht durch c geteilt
+  const solveWrongs: SolveWrong[] = polyDeg(fd) === 1 ? [{ xs: [ratNeg(fd[0])], rule: 'unt-tan-lin-divide' }] : []
   return {
     family: 'polynome',
     shape: pattern,
@@ -291,7 +293,7 @@ function polyFn(rng: Rng, level: Level, pattern: PolyPattern): TFn | null {
     dHint: 'Potenzregel für jeden Summanden: Hochzahl nach vorn, dann um $1$ verringern. Die Zahl ohne $x$ fällt weg.',
     crit,
     solve,
-    solveWrongs: [],
+    solveWrongs,
     x0s: [-2, -1, 1, 2, 3].filter((v) => !crit.some((k) => k.x === v)),
     expr: termExpr({ parts: [{ poly: f, k: 0 }], latex: '' }),
     polyF: f,
@@ -327,7 +329,7 @@ function quot1(rng: Rng): TFn | null {
       { term: { parts: [{ poly: poly(z), k: 0 }], den: { poly: D, power: 1 }, latex: fracLatex(`${z}`, linLatex(r)).replace('\\frac{-', '-\\frac{') }, rule: 'unt-tan-d-quot-square' },
       { term: { parts: [{ poly: poly(a), k: 0 }], latex: `${a}` }, rule: 'unt-tan-d-quot-separate' },
     ],
-    dHow: `${QUOT_HOW} Mit $u = ${ratPolyLatex(N)}$, $u' = ${a}$, $v = ${linLatex(r)}$, $v' = 1$: Zähler $${a} \\cdot (${linLatex(r)}) - (${ratPolyLatex(N)}) \\cdot 1 = ${z}$, also $f'(x) = ${d.latex}$.`,
+    dHow: `${QUOT_HOW} Mit $u = ${ratPolyLatex(N)}$, $u' = ${a}$, $v = ${linLatex(r)}$, $v' = 1$: Zähler $${coefLatex(rat(a))}${a === 1 || a === -1 ? '' : ' \\cdot '}${r === 0 ? 'x' : `(${linLatex(r)})`} - (${ratPolyLatex(N)}) = ${z}$, also $f'(x) = ${d.latex}$.`,
     dHint: QUOT_HINT,
     crit: null,
     solve: '',
@@ -530,7 +532,7 @@ function exp1(rng: Rng, level: Level): TFn | null {
     f,
     d,
     dWrongs,
-    dHow: `${PRODUCT_HOW} Mit $u = ${ratPolyLatex(P)}$, $u' = ${ratPolyLatex(dP)}$, $v = ${vLatex}$, $v' = ${coefLatex(rat(k))}${vLatex}$: $f'(x) = ${polyExpLatex(dP, k)} ${k < 0 ? '-' : '+'} ${polyExpLatex(polyScale(P, rat(Math.abs(k))), k)}$. Ausklammern und zusammenfassen: $f'(x) = ${d.latex}$.`,
+    dHow: `${PRODUCT_HOW} Mit $u = ${ratPolyLatex(P)}$, $u' = ${ratPolyLatex(dP)}$, $v = ${vLatex}$, $v' = ${coefLatex(rat(k))}${vLatex}$: $f'(x) = ${plusLatex(polyExpLatex(dP, k), polyExpLatex(polyScale(P, rat(k)), k))}$. Ausklammern und zusammenfassen: $f'(x) = ${d.latex}$.`,
     dHint: PRODUCT_HINT,
     crit,
     solve: `$${vLatex}$ ist nie $0$ (immer positiv). Also muss $${ratPolyLatex(Q)} = ${factoredLatex(rat(lead), roots)} = 0$ sein: ${listText(crit.map((c) => `$x = ${c.x}$`))}.`,
@@ -544,13 +546,15 @@ function exp1(rng: Rng, level: Level): TFn | null {
 function exp2(rng: Rng): TFn {
   const k = rng.pick([1, -1])
   const g: Trig = rng.pick(['sin', 'cos'])
-  const A = rng.pick([1, 2, 3, -1, -2])
+  const A = rng.pick([1, 2, 3, 4, -1, -2, -3])
+  // manchmal eine Zahl dazu (fällt beim Ableiten weg)
+  const c0 = rng.pick([0, 0, 0, 1, 2, -1, -3])
   // f' = A e^{kx} (cs · sin x + cc · cos x)
   const cs = g === 'sin' ? k : -1
   const cc = g === 'sin' ? 1 : k
   const trigL = (t: Trig) => `\\${t} x`
-  const fLatex = `${coefLatex(rat(A))}${expLatex(k)}${trigL(g)}`
-  const f: TTerm = { parts: [{ poly: poly(A), k, trig: g }], latex: fLatex }
+  const fLatex = `${coefLatex(rat(A))}${expLatex(k)}${trigL(g)}${c0 === 0 ? '' : c0 > 0 ? ` + ${c0}` : ` - ${-c0}`}`
+  const f: TTerm = { parts: [{ poly: poly(A), k, trig: g }, ...(c0 === 0 ? [] : [{ poly: poly(c0), k: 0 }])], latex: fLatex }
   // Klammer mit dem Plus-Glied zuerst; zwei Minus: Minus vor die Klammer
   const inner = (s: number, c: number, Aa: number) => {
     const flip = s < 0 && c < 0
@@ -569,6 +573,7 @@ function exp2(rng: Rng): TFn {
     { term: single(A * gPrime[1], gPrime[0]), rule: 'unt-tan-d-product-half' },
     { term: term(g === 'sin' ? k : 1, g === 'sin' ? -1 : k, A), rule: 'unt-tan-d-trig-sign' },
     ...(k !== 1 ? [{ term: term(g === 'sin' ? 1 : -1, 1, A), rule: 'unt-tan-d-chain' }] : []),
+    ...(c0 !== 0 ? [{ term: { parts: [...d.parts, { poly: poly(c0), k: 0 }], latex: `${d.latex}${c0 > 0 ? ` + ${c0}` : ` - ${-c0}`}` }, rule: 'unt-tan-d-const' }] : []),
   ]
   // tan x = t: cs·sin x + cc·cos x = 0 ⇔ tan x = −cc/cs
   const t = (-cc / cs) as 1 | -1
@@ -578,11 +583,11 @@ function exp2(rng: Rng): TFn {
   const innerLatex = d.latex.slice(d.latex.indexOf('\\left(') + 6, d.latex.lastIndexOf('\\right)'))
   return {
     family: 'efunktion',
-    shape: `e2${g}${k}`,
+    shape: `e2${g}${k}${c0 === 0 ? '' : 'c'}`,
     f,
     d,
     dWrongs,
-    dHow: `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $u = ${coefLatex(rat(A))}${expLatex(k)}$, $u' = ${coefLatex(rat(A * k))}${expLatex(k)}$ (Kettenregel) und $v = ${trigL(g)}$. Dazu $(\\sin x)' = \\cos x$ und $(\\cos x)' = -\\sin x$. Ausklammern: $f'(x) = ${d.latex}$.`,
+    dHow: `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $u = ${coefLatex(rat(A))}${expLatex(k)}$, $u' = ${coefLatex(rat(A * k))}${expLatex(k)}$ (Kettenregel) und $v = ${trigL(g)}$. Dazu $(\\sin x)' = \\cos x$ und $(\\cos x)' = -\\sin x$.${c0 === 0 ? '' : ' Die Zahl ohne $x$ fällt weg.'} Ausklammern: $f'(x) = ${d.latex}$.`,
     dHint: 'Produktregel mit $u = e^{kx}$ und $v$ = Winkelfunktion. Achtung: $(\\cos x)\' = -\\sin x$.',
     crit: null,
     periodic: { t, firstArt, trigEq: innerLatex, divided: `\\tan x = ${t}` },
@@ -623,6 +628,9 @@ export function buildShape(rng: Rng, level: Level, shape: ShapeId): TFn | null {
       return polyFn(rng, level, shape)
   }
 }
+
+// a + b als LaTeX, ohne „+ -“
+export const plusLatex = (a: string, b: string): string => (b.startsWith('-') ? `${a} - ${b.slice(1)}` : `${a} + ${b}`)
 
 // Liste als Text: „a“, „a und b“, „a, b und c“
 export const listText = (parts: readonly string[]): string => (parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}`)
