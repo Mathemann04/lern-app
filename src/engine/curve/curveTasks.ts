@@ -203,8 +203,18 @@ const sideDegOf = (p: Piece) => (p.kind === 'expanded' ? p.lins.reduce((d, l) =>
 // Grad nach dem Ausklammern einer Potenz von x (was man mit Raten, Vieta oder binomischen Formeln zerlegt)
 const hiddenDeg = (p: Piece) => (p.kind === 'expanded' ? p.lins.filter((l) => l.root !== 0).reduce((d, l) => d + l.mult, 0) + (p.quad ? 2 : 0) : 0)
 
-function randomSpec(rng: Rng, level: Level): Spec | null {
-  const cfg = CONFIGS[level]
+// Klausuraufgabe (M13 Schritt 6b-2): wie Stufe 4 bzw. 5, mit mindestens einer eigenen Nullstelle im Zähler; ein gemeinsamer Faktor
+// nur, wenn eine hebbare Lücke gewünscht ist (seit WS 2019/20 kommt keine mehr), sonst höchstens „unten öfter“ (nach dem Kürzen ein Pol)
+export type ExamCurve = { readonly hebbar: boolean }
+const examConfig = (level: Level, exam: ExamCurve): Config => ({
+  ...CONFIGS[level],
+  num: [1, CONFIGS[level].num[1]],
+  shared: exam.hebbar ? 1 : 0.25,
+  kinds: exam.hebbar ? ['equal', 'equal', 'numMore'] : ['denMore'],
+  twoShared: 0,
+})
+
+function randomSpec(rng: Rng, level: Level, cfg: Config = CONFIGS[level]): Spec | null {
   const denCount = rng.int(cfg.den[0], cfg.den[1])
   const denRoots = pickDistinct(rng, denCount, cfg.rootMax, new Set())
   if (!denRoots) return null
@@ -682,6 +692,76 @@ function zerosStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
   })
 }
 
+// ---------------------------------------------------------------- Schnittpunkt mit der y-Achse (Schritt 6b-2)
+
+const yPoint = (v: Rational) => math(`S_y\\left(0 \\mid ${ratLatex(v)}\\right)`)
+export const NO_Y_INTERCEPT = 'kein Schnittpunkt, denn $0 \\notin D_f$'
+// f(0) exakt (null: 0 gehört nicht zu D_f)
+export function yInterceptOf(fn: RationalFn): Rational | null {
+  const nv = polyAt(sidePoly(fn.den), rat(0))
+  return ratSign(nv) === 0 ? null : ratDiv(polyAt(sidePoly(fn.num), rat(0)), nv)
+}
+export const yInterceptLatex = (fn: RationalFn) => {
+  const v = yInterceptOf(fn)
+  return v ? `S_y\\left(0 \\mid ${ratLatex(v)}\\right)` : '\\text{kein Schnittpunkt mit der } y\\text{-Achse}'
+}
+
+// Schnittpunkt mit der y-Achse (nach den Nullstellen, wie in der Klausur „Achsenabschnitt“). Eigener Zufall aus der Funktion, damit
+// die übrigen Schritte der Nummern bleiben, wie sie vor Schritt 6b-2 waren; null bei weniger als drei Antworten
+function interceptStep(spec: Spec, an: Analysis): GuidedStep | null {
+  const f = spec.fn
+  const rng = createRng(`untersuchen-achse:${fracLatex(spec.numW, spec.denW)}`)
+  const v = yInterceptOf(f)
+  const zv = polyAt(sidePoly(f.num), rat(0))
+  const nv = polyAt(sidePoly(f.den), rat(0))
+  const leadQ = ratDiv(lead(sidePoly(f.num)), lead(sidePoly(f.den)))
+  // Minus vor dem Bruch: Es gehört zum Zähler
+  const minusFront = spec.numW.c === -1 && spec.numW.pieces.length > 0 && !(spec.denW.pieces.length === 0 && spec.denW.c === 1)
+  const numName = minusFront ? 'der Zähler (mit dem Minus vor dem Bruch)' : 'der Zähler'
+  const wrongs: Wrong[] = []
+  let correct: string
+  let detailed: string
+  let established: string
+  if (v) {
+    correct = yPoint(v)
+    if (!ratEq(leadQ, v)) wrongs.push({ content: yPoint(leadQ), rule: 'unt-yint-lead' })
+    if (ratSign(v) !== 0) wrongs.push({ content: yPoint(ratNeg(v)), rule: 'unt-yint-sign' })
+    else wrongs.push({ content: NO_Y_INTERCEPT, rule: 'unt-dom-numerator' })
+    if (!ratEq(zv, v)) wrongs.push({ content: yPoint(zv), rule: 'unt-yint-numerator' })
+    const quotient = ratEq(nv, rat(1)) ? '' : ` = \\frac{${ratLatex(zv)}}{${ratLatex(nv)}}`
+    detailed =
+      ratSign(v) === 0
+        ? `Auf der $y$-Achse ist $x = 0$, und $0$ gehört zu $D_f$. Der Zähler wird dort $0$: $f(0) = 0$. Der Graph geht durch den Ursprung, $S_y\\left(0 \\mid 0\\right)$.`
+        : `Auf der $y$-Achse ist $x = 0$, und $0$ gehört zu $D_f$. Mit $x = 0$ wird ${numName} $${ratLatex(zv)}$ und der Nenner $${ratLatex(nv)}$: $f(0)${quotient} = ${ratLatex(v)}$. Schnittpunkt $S_y\\left(0 \\mid ${ratLatex(v)}\\right)$.`
+    established = `S_y\\left(0 \\mid ${ratLatex(v)}\\right)`
+  } else {
+    correct = NO_Y_INTERCEPT
+    const gap = an.gaps.find((g) => g.at === 0)
+    const hole = gap?.kind === 'hebbar' ? reducedValue(f, 0) : null
+    if (hole) wrongs.push({ content: yPoint(hole), rule: 'unt-yint-gap' })
+    wrongs.push({ content: yPoint(rat(0)), rule: 'unt-den-as-zero' })
+    wrongs.push({ content: yPoint(leadQ), rule: 'unt-yint-lead' })
+    if (ratSign(zv) !== 0) wrongs.push({ content: yPoint(zv), rule: 'unt-yint-numerator' })
+    detailed =
+      gap?.kind === 'hebbar'
+        ? `Auf der $y$-Achse ist $x = 0$. Der Nenner wird dort $0$, also $0 \\notin D_f$. Bei $x = 0$ liegt eine hebbare Lücke: Der Kurve fehlt genau dort ein Punkt, sie hat ein Loch auf der $y$-Achse. Also gibt es keinen Schnittpunkt mit der $y$-Achse.`
+        : `Auf der $y$-Achse ist $x = 0$. Der Nenner wird dort $0$, also $0 \\notin D_f$: Bei $x = 0$ liegt ein Pol, die $y$-Achse ist eine senkrechte Asymptote. Also gibt es keinen Schnittpunkt mit der $y$-Achse.`
+    established = '\\text{kein Schnittpunkt mit der } y\\text{-Achse}'
+  }
+  const step = choiceStep(rng, {
+    id: 'achse',
+    title: 'Schnittpunkt mit der y-Achse',
+    question: 'Wo schneidet der Graph von $f$ die $y$-Achse?',
+    correct,
+    wrongs,
+    hint: 'Auf der $y$-Achse ist $x = 0$. Prüfe zuerst, ob $0$ zu $D_f$ gehört; dann setze $0$ in Zähler und Nenner ein.',
+    explanation: { detailed, short: v ? correct : 'kein Schnittpunkt mit der $y$-Achse' },
+    established: [established],
+    cards: [CURVE_CARD.achse],
+  })
+  return step.choices.length >= 3 ? step : null
+}
+
 // ---------------------------------------------------------------- Vorzeichen
 
 const isqrt = (q: number) => (Number.isInteger(Math.sqrt(q)) ? Math.sqrt(q) : null)
@@ -1029,7 +1109,7 @@ const MAX_LATEX = 72
 const MAX_COEF = 60
 const MAX_SIGN_POINTS = 4
 
-function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): GuidedStep[] {
+function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level, vertical = false): GuidedStep[] {
   const gaps = questions.includes('luecken')
   const zeros = questions.includes('nullstellen')
   const signs = questions.includes('vorzeichen')
@@ -1051,9 +1131,14 @@ function stepsOf(rng: Rng, spec: Spec, an: Analysis, questions: readonly CurveQu
       }
     })
   }
-  if (zeros) steps.push(zerosStep(rng, spec, an))
-  // Asymptoten wie in der Klausur vor dem Vorzeichenschema (Schritt 6b-1)
-  if (asym) steps.push(...asymptoteSteps(rng, spec, an, gaps))
+  if (zeros) {
+    steps.push(zerosStep(rng, spec, an))
+    // Schnittpunkt mit der y-Achse (Schritt 6b-2, eigener Zufall)
+    const y = interceptStep(spec, an)
+    if (y) steps.push(y)
+  }
+  // Asymptoten wie in der Klausur vor dem Vorzeichenschema (Schritt 6b-1); in der Klausuraufgabe auch die senkrechten
+  if (asym) steps.push(...asymptoteSteps(rng, spec, an, gaps && !vertical))
   if (signs) {
     // Stellen mit Art und Ordnung, wenn sie nicht schon aus Lücken und Nullstellen feststehen; dann das Schema
     const pts = signPoints(spec.fn, an)
@@ -1079,7 +1164,7 @@ const INSTRUCTION: Readonly<Record<string, string>> = {
   'luecken+nullstellen+vorzeichen+asymptoten': 'Untersuche $f$: Definitionsbereich, Definitionslücken, Nullstellen, Asymptoten und Vorzeichenschema.',
 }
 
-function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level): string[] {
+function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion[], level: Level, withIntercept: boolean): string[] {
   const lines: string[] = []
   if (questions.includes('luecken')) {
     lines.push(`D_f = ${domainLatex(rootsOf(spec.fn.den))}`)
@@ -1088,7 +1173,7 @@ function resultLines(spec: Spec, an: Analysis, questions: readonly CurveQuestion
       lines.push(`x = ${g.at}:\\ \\text{${gapLabel(g)}}${v ? `,\\ f(x) \\to ${ratLatex(v)}` : ''}`)
     }
   }
-  if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros))
+  if (questions.includes('nullstellen')) lines.push(zerosLatex(an.zeros), ...(withIntercept ? [yInterceptLatex(spec.fn)] : []))
   if (questions.includes('asymptoten')) {
     const asy = asymptoteOf(spec.fn, an)!
     lines.push(verticalLatex(polesOf(an)), `\\text{${asyName(asy.kind)}: } ${asymptoteLatex(asy.h)}`, approachLatex(asy.right, asy.left))
@@ -1117,12 +1202,14 @@ function acceptable(spec: Spec, an: Analysis, questions: readonly CurveQuestion[
   return !(fn.num.quad && fn.den.quad)
 }
 
-export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQuestion[], asyKind?: AsyKind): Omit<CurveTask, 'ref'> | null {
-  const spec = randomSpec(rng, level)
+// exam: Funktion wie in der Klausuraufgabe (M13 Schritt 6b-2), dann auch mit „Definitionsbereich und Lücken“ der Schritt „Senkrechte
+// Asymptoten“
+export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQuestion[], asyKind?: AsyKind, exam?: ExamCurve): Omit<CurveTask, 'ref'> | null {
+  const spec = randomSpec(rng, level, exam ? examConfig(level, exam) : CONFIGS[level])
   if (!spec) return null
   const an = analyze(spec.fn)
   if (!acceptable(spec, an, questions, level, asyKind)) return null
-  const plain = stepsOf(rng, spec, an, questions, level)
+  const plain = stepsOf(rng, spec, an, questions, level, exam !== undefined)
   if (plain.length === 0 || plain.some((s) => s.choices.length < 3)) return null
   const asym = questions.includes('asymptoten')
   // Bild „Graph entsteht mit“ (Schritt 6a-3): nach jeder Antwort das neue Merkmal, beim Ergebnis die ganze Kurve
@@ -1140,12 +1227,13 @@ export function buildCurve(rng: Rng, level: Level, questions: readonly CurveQues
     ...(questions.includes('vorzeichen') ? [rightSign(spec.fn) > 0 ? 'R+' : 'R-'] : []),
     ...asymptotePattern(spec.fn, an, questions),
   ].join(',')
+  const withIntercept = plain.some((s) => s.id === 'achse')
   return {
-    instruction: INSTRUCTION[key],
+    instruction: `${INSTRUCTION[key]}${withIntercept ? ' Gib auch den Schnittpunkt mit der $y$-Achse an.' : ''}`,
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fLatex}`,
-    resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level).join(' \\\\ ')}\\end{gathered}`,
+    resultLatex: `\\begin{gathered}${resultLines(spec, an, questions, level, withIntercept).join(' \\\\ ')}\\end{gathered}`,
     resultSketch: { fn: spec.fn, stage: stages.result, ...(mistake ? { mistake } : {}), ...(asym ? { asy: true as const } : {}) },
     ruleHint: {
       short: 'Zerlegen, Definitionsbereich, kürzen, dann Lücken, Nullstellen, Asymptoten und Vorzeichen.',

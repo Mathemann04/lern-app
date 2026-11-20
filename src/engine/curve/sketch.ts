@@ -1,9 +1,9 @@
 import type { GraphView, Pt } from '../analysis/graph.ts'
-import { polyValue } from '../analysis/signChart.ts'
+import { polyAt, polyValue } from '../analysis/signChart.ts'
 import type { GuidedStep } from '../guided/types.ts'
-import { ratToNumber } from '../rational.ts'
+import { rat, ratDiv, ratToNumber } from '../rational.ts'
 import { type Asymptote, asymptoteLatex, asymptoteOf, ratPolyLatex } from './asymptote.ts'
-import { type Analysis, type RationalFn, analyze, fnValue, ratLatex, reducedValue } from './rationalFn.ts'
+import { type Analysis, type RationalFn, analyze, fnValue, ratLatex, reducedValue, sidePoly } from './rationalFn.ts'
 import { type SignScheme, schemeOf, signPoints, rightSign, sameScheme } from './signScheme.ts'
 
 // Bild „Graph entsteht mit“ (M13 Schritt 6a-3, Tätigkeit „Funktion untersuchen“): Nach jeder Antwort kommt das Merkmal ins Bild,
@@ -16,7 +16,7 @@ import { type SignScheme, schemeOf, signPoints, rightSign, sameScheme } from './
 // einer hebbaren Lücke kommt erst mit ihrem Wert bzw. beim Ergebnis, die Vorzeichen erst mit dem Schema.
 // Seit Schritt 6b-1 mit Asymptoten: senkrechte als Pole (Ordnung noch offen: order 0), die Asymptote für x → ±∞ gestrichelt nach
 // ihrer Frage, nach der Frage zur Annäherung die Enden der Kurve (auf der richtigen Seite), als Fehler die Gerade nur aus den
-// höchsten Potenzen.
+// höchsten Potenzen. Seit Schritt 6b-2 nach der Frage zum Schnittpunkt mit der y-Achse dieser Punkt.
 
 export type SketchMark =
   // nicht im Definitionsbereich, Art noch offen
@@ -43,6 +43,9 @@ export type SketchStage = {
   readonly approach?: { readonly right: 1 | -1; readonly left: 1 | -1 }
   // mit diesem Schritt neu: die Asymptote bzw. die Enden der Kurve (Hof)
   readonly freshAsy?: 'line' | 'ends'
+  // Schnittpunkt mit der y-Achse (Schritt 6b-2; nur mit 0 in D_f und f(0) ≠ 0, sonst steht dort schon eine Nullstelle), freshY: neu
+  readonly yAxis?: { readonly value: number; readonly valueLatex: string }
+  readonly freshY?: true
 }
 export type SketchAsymptote = { readonly coefs: readonly number[]; readonly latex: string }
 
@@ -77,6 +80,13 @@ const holeValue = (fn: RationalFn, a: number) => {
   return { value: ratToNumber(v), valueLatex: ratLatex(v) }
 }
 const sorted = (marks: Iterable<SketchMark>) => [...marks].sort((a, b) => a.at - b.at)
+// f(0) als Punkt auf der y-Achse; null, wenn 0 nicht in D_f liegt oder f(0) = 0 ist (dann ist es eine Nullstelle)
+function yPointOf(fn: RationalFn): { value: number; valueLatex: string } | null {
+  const den = polyAt(sidePoly(fn.den), rat(0))
+  if (den.n === 0n) return null
+  const v = ratDiv(polyAt(sidePoly(fn.num), rat(0)), den)
+  return v.n !== 0n ? { value: ratToNumber(v), valueLatex: ratLatex(v) } : null
+}
 
 // Merkmale nach jedem Schritt der Aufgabe (Ids aus curveTasks.ts) und beim Ergebnis; Schritte ohne neues Merkmal bekommen kein Bild
 export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly GuidedStep[], questions: readonly SketchQuestion[]): { readonly steps: readonly (SketchStage | null)[]; readonly result: SketchStage } {
@@ -84,7 +94,10 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
   let signs: SignScheme | null = null
   let asymptote: SketchAsymptote | undefined
   let approach: SketchStage['approach']
+  let yAxis: SketchStage['yAxis']
   const asy = questions.includes('asymptoten') ? asymptoteOf(fn, an) : null
+  // Schnittpunkt mit der y-Achse als Punkt (nur mit 0 in D_f und f(0) ≠ 0)
+  const y0 = yPointOf(fn)
   const out: (SketchStage | null)[] = []
   const stage = (fresh: readonly number[], caption: string): SketchStage => ({
     marks: sorted(marks.values()),
@@ -94,6 +107,7 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
     caption,
     ...(asymptote ? { asymptote } : {}),
     ...(approach ? { approach } : {}),
+    ...(yAxis ? { yAxis } : {}),
   })
   const gapMark = (k: number, withValue: boolean): SketchMark => {
     const g = an.gaps[k]
@@ -172,6 +186,9 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
     } else if (id === 'annaeherung' && asy) {
       approach = { right: asy.right, left: asy.left }
       out.push({ ...stage([], `Im Bild: die Enden der Kurve. Rechts kommt sie von ${asy.right > 0 ? 'oben' : 'unten'}, links von ${asy.left > 0 ? 'oben' : 'unten'} an die Asymptote heran.`), freshAsy: 'ends' })
+    } else if (id === 'achse' && y0) {
+      yAxis = y0
+      out.push({ ...stage([], `Im Bild: Der Graph schneidet die $y$-Achse in $S_y\\left(0 \\mid ${y0.valueLatex}\\right)$.`), freshY: true })
     } else if (id === 'vorzeichen') {
       signs = schemeOf(signPoints(fn, an), rightSign(fn))
       out.push(stage([], 'Im Bild: Wo $f(x) > 0$ ist, liegt die Kurve über der $x$-Achse, wo $f(x) < 0$ ist, darunter. Die getönten Felder zeigen, wo sie verlaufen muss.'))
@@ -187,6 +204,7 @@ export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly Guide
     fresh: [],
     caption: resultCaption(an, questions.includes('vorzeichen'), asy),
     ...(asy ? { asymptote: asymptoteData(asy) } : {}),
+    ...(y0 && steps.some((st) => st.id === 'achse') ? { yAxis: y0 } : {}),
   }
   return { steps: out, result }
 }

@@ -157,3 +157,12 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Seit 5b-2b Art `exp` (einmal unter neun): `expParts` mit `a-asymptote`, `a-startwert` (`startFollow`), `a-verdopplung`,
   `b-exponent` (`exponentFollow`), `b-funktion` (`expFunctionItem`, `final`, Kästchen `term`, `checkExpFunction`: Basis 2 nicht fertig),
   5 Punkte; `pvOf` erkennt auch Vielfache von ln 2 und 1/ln 2.
+- Aufgabe 1 `rationalFunction.ts` (M13 Schritt 6b-2, „Gebrochen-rationale Funktion untersuchen“): `examPlan(seed)` (Stufe 4 oder 5, Art der
+  Asymptote, hebbare Lücke etwa 20 %, doppelte Nullstelle etwa 80 %; Rückfall ohne doppelte, dann ohne hebbare), `buildCurve(…, asy, { hebbar })` aus
+  `curve/curveTasks.ts` (`examConfig`, mit Schritt `senkrecht` auch bei Lücken). Ids `a-zerlegen`, `a-definition`, `a-kuerzen`, `a-luecken` (alle Lücken
+  in einer Frage, `gapsItem`, Wert `{ gaps }`), `a-wert`, `b-zerlegen`, `b-nullstellen` (Wert `{ zeros }`), `b-achse`, `c-senkrecht`, `c-division`,
+  `c-asymptote`, `c-annaeherung`, `d-vorzeichen` (`schemeItem`: `dependsOn` a-luecken, b-nullstellen, `expected` aus `ownPoints`); Punkte in `POINTS`,
+  alles `paperFirst`, kein `final`. Eintippen in `curveEntries.ts`: `listEntries` (Form `number` mit `name`, `suffix`, `hint`; `readList` trennt mit
+  Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
+  Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
+  für 100 Nummern. Tests in `rationalFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).

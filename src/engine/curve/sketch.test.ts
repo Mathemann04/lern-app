@@ -10,7 +10,7 @@ import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask } from './curveTasks.ts'
 import { BRANCH_VISIBLE, END_SHARE, NARROW, type SketchMark, type SketchStage, sketchFigure } from './sketch.ts'
 
-// Tests des Bilds „Graph entsteht mit“ (M13 Schritt 6a-3, Asymptoten seit 6b-1). Die Gegenprobe liest die angezeigte Funktion mit dem Parser ein und
+// Tests des Bilds „Graph entsteht mit“ (M13 Schritt 6a-3, Asymptoten seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2). Die Gegenprobe liest die angezeigte Funktion mit dem Parser ein und
 // rechnet mit Kommazahlen: Stellen, Ordnungen, Wert am Kringel, Vorzeichen der Felder, Kurve und Ausschnitt. Dazu: Kein Merkmal
 // erscheint vor dem Schritt, der danach fragt.
 
@@ -59,7 +59,7 @@ function numericMarks(f: Expr): { at: number; kind: 'pole' | 'hole' | 'zero'; or
   ].sort((u, v) => u.at - v.at)
 }
 const markOrder = (m: SketchMark) => (m.kind === 'pole' || m.kind === 'zero' ? m.order : 0)
-const SKETCH_STEPS = /^(definition|luecke-\d|wert-\d|nullstellen|stellen|vorzeichen|senkrecht|asymptote|annaeherung)$/
+const SKETCH_STEPS = /^(definition|luecke-\d|wert-\d|nullstellen|stellen|vorzeichen|senkrecht|asymptote|annaeherung|achse)$/
 const lineAt = (coefs: readonly number[], x: number) => coefs.reduceRight((acc, c) => acc * x + c, 0)
 
 function texts(stage: SketchStage): string[] {
@@ -78,12 +78,19 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       let signsKnown = false
       let asyKnown = false
       let approachKnown = false
+      let yKnown = false
       let valued = new Set<number>()
+      // f(0) der angezeigten Funktion (Schnittpunkt mit der y-Achse, Schritt 6b-2): im Bild nur mit 0 in D_f und f(0) ≠ 0
+      const f0 = at(shown(t), 0)
+      const yPoint = Number.isFinite(f0) && Math.abs(f0) > 1e-9
       let before: SketchStage | null = null
       for (const step of t.steps) {
         // Bild genau bei den Schritten, die ein Merkmal klären (bei den Stellen nur, wenn eine neue dazukommt)
         const known = before ? before.marks.length : 0
-        const adds = step.id !== 'stellen' || t.analysis.gaps.length + t.analysis.zeros.length > known || (before?.marks.some((m) => m.kind === 'excluded' || (m.kind === 'pole' && m.order === 0)) ?? false)
+        const adds =
+          step.id === 'achse'
+            ? yPoint
+            : step.id !== 'stellen' || t.analysis.gaps.length + t.analysis.zeros.length > known || (before?.marks.some((m) => m.kind === 'excluded' || (m.kind === 'pole' && m.order === 0)) ?? false)
         expect(step.sketch !== undefined, `${ctx}: ${step.id}`).toBe(SKETCH_STEPS.test(step.id) && adds)
         if (step.id.startsWith('luecke-') || step.id === 'stellen') poleOrHoleAt = new Set([...poleOrHoleAt, ...t.analysis.gaps.filter((_, k) => step.id === 'stellen' || step.id === `luecke-${k + 1}`).map((g) => g.at)])
         if (step.id.startsWith('wert-')) valued = new Set([...valued, t.analysis.gaps[Number(step.id.slice(5)) - 1].at])
@@ -92,6 +99,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         if (step.id === 'senkrecht') poleOrHoleAt = new Set([...poleOrHoleAt, ...t.analysis.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)])
         if (step.id === 'asymptote') asyKnown = true
         if (step.id === 'annaeherung') approachKnown = true
+        if (step.id === 'achse') yKnown = true
         const stage = step.sketch?.stage
         if (!stage) continue
         expect(stage.curve, ctx).toBe(false)
@@ -100,6 +108,9 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         // Asymptote erst nach ihrer Frage, die Enden der Kurve erst nach der Frage zur Annäherung (Schritt 6b-1)
         expect(stage.asymptote !== undefined, ctx).toBe(asyKnown)
         expect(stage.approach !== undefined, ctx).toBe(approachKnown)
+        // Schnittpunkt mit der y-Achse erst nach seiner Frage, auf der Höhe f(0)
+        expect(stage.yAxis !== undefined, ctx).toBe(yKnown && yPoint)
+        if (stage.yAxis) expect(Math.abs(stage.yAxis.value - f0), ctx).toBeLessThan(1e-9 * Math.max(1, Math.abs(f0)))
         expect(step.sketch!.asy === true, ctx).toBe(qs.includes('asymptoten'))
         for (const m of stage.marks) {
           if (m.kind === 'pole' || m.kind === 'hole') expect(poleOrHoleAt.has(m.at), `${ctx}: Art bei ${m.at} zu früh`).toBe(true)
@@ -117,6 +128,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
         // Neues ist hervorgehoben; nur das Schema und „keine Nullstelle“ bringen keine neue Stelle
         if (step.id === 'asymptote') expect(stage.freshAsy, ctx).toBe('line')
         else if (step.id === 'annaeherung') expect(stage.freshAsy, ctx).toBe('ends')
+        else if (step.id === 'achse') expect(stage.freshY, ctx).toBe(true)
         else if (step.id !== 'vorzeichen' && !(step.id === 'nullstellen' && t.analysis.zeros.length === 0)) expect(stage.fresh.length, ctx).toBeGreaterThan(0)
         for (const x of stage.fresh) expect(stage.marks.some((m) => m.at === x), ctx).toBe(true)
         for (const text of texts(stage)) expectTypeset(text)
@@ -126,6 +138,7 @@ describe.each(LEVELS)('Bild „Graph entsteht mit“, Stufe %i', (level) => {
       expect(result.stage.curve, ctx).toBe(true)
       expect(result.stage.signs !== null, ctx).toBe(qs.includes('vorzeichen'))
       expect(result.stage.asymptote !== undefined, ctx).toBe(qs.includes('asymptoten'))
+      expect(result.stage.yAxis !== undefined, ctx).toBe(yKnown && yPoint)
       expectTypeset(result.stage.caption)
       if (result.mistake) expectTypeset(result.mistake.caption)
     }

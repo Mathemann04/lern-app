@@ -1,4 +1,5 @@
 import type { GraphFigure } from '../analysis/graph.ts'
+import type { SketchInput } from '../curve/sketch.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
 import type { NumericAnswer } from '../quantity/judge.ts'
@@ -54,6 +55,8 @@ export type ExamEntries = {
   valueOf?(input: readonly (readonly string[])[]): unknown
   // genau die richtigen Werte (auch ungekürzt), nicht nur gerundet: Bedingung für halbe Punkte bei „nicht fertig"
   exact?(input: readonly (readonly string[])[]): boolean
+  // Hinweis über den Kästchen, wie man eintippt (Text mit Formeln), z. B. mehrere Zahlen mit Semikolon (M13 Schritt 6b-2)
+  readonly hint?: string
 }
 
 // gewählte Antwort einer früheren Frage
@@ -99,6 +102,8 @@ export type ExamTask = {
   // Graph auf dem Aufgabenblatt (M13 Schritt 5b-2a, „Graph ablesen“) und nach der Abgabe mit den abgelesenen Maßen
   readonly graph?: GraphFigure
   readonly resultGraph?: GraphFigure
+  // Bild „Graph entsteht mit“ nach der Abgabe (M13 Schritt 6b-2, gebrochen-rationale Funktion): die ganze Kurve mit allen Merkmalen
+  readonly resultSketch?: SketchInput
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string
