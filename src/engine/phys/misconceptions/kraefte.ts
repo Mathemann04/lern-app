@@ -21,4 +21,11 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-hangabtrieb-eigene-kraft', name: 'Hangabtrieb als eigene Kraft', wrongText: 'Auf einen Körper auf der schiefen Ebene wirkt neben der Gewichtskraft noch die Hangabtriebskraft.' },
   { id: 'phys-mis-res-einzelkraft', name: 'Nur bremsende oder antreibende Kräfte als resultierende gesehen', wrongText: 'Bremsen Luft und Straße ein Auto, zeigt die resultierende Kraft gegen die Fahrt, auch wenn es gleich schnell bleibt.' },
   { id: 'phys-mis-fahrtrichtung', name: 'Nach der Fahrtrichtung statt nach der Beschleunigung geurteilt', wrongText: 'Fährt ein Aufzug nach unten, drückt man immer leichter auf den Boden.' },
+  // Kraft und Beschleunigung (Schritt 3a-2)
+  { id: 'phys-mis-kraft-masse', name: 'Masse und Kraft verwechselt', wrongText: 'Masse und Kraft sind dasselbe; ein Newton ist ein Kilogramm.' },
+  { id: 'phys-mis-masse-hilft', name: 'Mehr Masse beschleunigt oder bremst besser', wrongText: 'Bei gleicher Kraft wird ein schwerer Körper stärker beschleunigt oder gebremst als ein leichter.' },
+  { id: 'phys-mis-masse-egal', name: 'Masse spielt bei gleicher Kraft keine Rolle', wrongText: 'Bei gleicher Kraft bekommt jeder Körper dieselbe Beschleunigung, wie beim freien Fall.' },
+  { id: 'phys-mis-gleichfoermig-antrieb-null', name: 'Bei gleichbleibender Geschwindigkeit keine Antriebskraft', wrongText: 'Fährt ein Auto gleichmäßig schnell, braucht es keine Antriebskraft mehr.' },
+  { id: 'phys-mis-resultierende-groesste', name: 'Größte Kraft für die resultierende gehalten', wrongText: 'Die resultierende Kraft ist die größte der Kräfte, die auf den Körper wirken.' },
+  { id: 'phys-mis-betraege-addiert', name: 'Kräfte ohne Richtung addiert', wrongText: 'Die resultierende Kraft ist immer die Summe aller Kräfte, egal wohin sie zeigen.' },
 ]

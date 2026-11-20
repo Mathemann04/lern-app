@@ -384,12 +384,13 @@ export const BEWEGUNG_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
 export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'freikoerper', title: 'Freikörperbild', note: 'Kräfte antippen, Gegenkraft und Hangabtrieb erkennen, resultierende Kraft, Aufzug und Rolle', group: 'phys-kraefte' },
   { id: 'axiome', title: 'Newtons Axiome', note: 'Trägheitsprinzip, Kraft und Beschleunigung, Kraft und Gegenkraft, Inertialsystem', group: 'phys-kraefte' },
+  { id: 'grundgesetz', title: 'Kraft und Beschleunigung', note: 'Kraft, Masse und Beschleunigung, Brems- und Antriebskraft aus Weg oder Zeit, Fahrwiderstand, Faktorfragen', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome'],
-  2: ['freikoerper', 'axiome'],
-  3: ['freikoerper', 'axiome'],
+  1: ['freikoerper', 'axiome', 'grundgesetz'],
+  2: ['freikoerper', 'axiome', 'grundgesetz'],
+  3: ['freikoerper', 'axiome', 'grundgesetz'],
   4: [],
   5: [],
 }

@@ -2,7 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
-**Schritt 3a-1 fertig** (20.11.2026, Freikörperbild und Newtons Axiome); als Nächstes 3a-2 (Kraft und Beschleunigung).
+**Schritte 3a-1 und 3a-2 fertig** (20.11.2026, Freikörperbild und Newtons Axiome; Kraft und Beschleunigung); als Nächstes 3a-3 (Gewicht und
+Gravitation).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -453,8 +454,19 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Trägheitskraft, Seilkraft nicht längs des Seils. Rechenart „Gegenkraft“ (3. Axiom) auf denselben Szenen, ab Vertiefung mit Betrag und
        Richtung. Bild „Freikörperbild“ (`ui/phys/ForceFigure.tsx`): Pfeile am Angriffspunkt, Länge im Verhältnis der Beträge, Namen weichen
        aus; beim Ergebnis das fertige Bild. 15 Wissensfragen, 27 Rechenfehler, 16 Denkfehler, vier Lernkarten.
-     - **3a-2:** Kraft und Beschleunigung: $\sum F = m\,a$ mit den Bewegungsgleichungen (Brems- und Antriebskraft aus Weg oder Zeit, Masse aus
-       Kraft und Beschleunigung, resultierende Kraft aus mehreren Kräften längs einer Geraden), Faktorfragen; Ergebnis als Zahl, also auch frei.
+     - **3a-2 (fertig, 20.11.2026):** Baustein „Kraft und Beschleunigung“ (Id `grundgesetz`) mit zwei Rechenarten aus 19 Situationen (Auto, Lkw,
+       Linienbus, Straßenbahn, ICE, Güterzug, Radfahrerin, Motorrad, Flugzeug beim Start und bei der Landung, Gabelstapler, Lagerroboter,
+       Einkaufswagen, Schlitten, Eishockeypuck, Fußball beim Elfmeter, Motorboot, Rennwagen, Laufkatze), alles auch frei. „kraft-beschleunigung“:
+       Grundlagen in SI: Formel aus $F = m\,a$ wählen (nach Kraft, Masse oder Beschleunigung, Anfahren oder Bremsen), einsetzen; zwei Kräfte längs
+       der Fahrt (Antrieb gegen Widerstand, zwei Personen oder Loks in dieselbe Richtung, Bremse und Widerstand) erst zur resultierenden Kraft, dann
+       $a$. Vertiefung mit $\mathrm{km/h}$, Tonnen, Gramm und $\mathrm{kN}$: Beschleunigung aus Weg oder Zeit (Formel wählen, einsetzen), dann
+       Antriebs- oder Bremskraft bzw. Masse; oder umgekehrt aus der Kraft $a$, dann Bremsweg, Bremszeit, Anfahrzeit oder Anfahrweg. Klausurniveau:
+       Antrieb gegen Fahrwiderstand (Zeit oder Weg bis $v$), nötige Antriebskraft, Ausrollen, Bremsen mit Fahrwiderstand; je Ansatz in
+       Fahrtrichtung, allgemein lösen, Grenzfall der allgemeinen Lösung prüfen, einsetzen. „kraft-faktor“ (Vertiefung eine Änderung, Klausurniveau
+       zwei mit Schritt „Faktor“): Bremsweg mit $v_0^2$, Masse und $\frac{1}{F_\mathrm{B}}$, Bremszeit, Anfahrzeit, Beschleunigung. Bild „Kräfte längs
+       der Fahrt“ (Freikörperbild mit den waagrechten Kräften im Verhältnis der Beträge, Pfeile für $v$ und $a$; im Ansatz und beim Ergebnis) und
+       „Bewegung abspielen“. 8 Wissensfragen, 10 neue Rechenfehler (dazu 12 aus den Bewegungen und Einheiten und „resultierende Kraft null“ aus
+       3a-1), 6 Denkfehler, vier Lernkarten. Die Tätigkeit „Kräfte“ hat jetzt den freien Modus (Freikörperbild und Axiome bleiben geführt).
      - **3a-3:** Gewicht und Gravitation: Masse und Gewicht, $g$ auf anderen Himmelskörpern, Gravitationsgesetz mit dem Abstand der Mittelpunkte.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
@@ -890,6 +902,11 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   immer gleich $\mu_H F_N$; Seilkraft gleich dem Gewicht; $a = g$ an der Rolle; falsche Teilmasse in der Kette; Federn
   parallel und in Reihe vertauscht; Aufzug nach der Fahrtrichtung statt nach der Beschleunigung; $\frac vr$ statt
   $\frac{v^2}{r}$; Masse auf der Drehscheibe nicht gekürzt.
+  Seit 3a-2 (`phys-kb-…`, Katalogbeispiele in `phys/grundgesetz.test.ts` über die Gegenprobe): bei $F = m\,a$ mal und geteilt verwechselt,
+  falsch herum umgestellt, $g$ eingemischt ($m\,g$ statt $m\,a$); entgegengesetzte Kräfte addiert, gleichgerichtete abgezogen, eine Kraft
+  vergessen; Masse nicht in Kilogramm; Fahrwiderstand mit falschem Vorzeichen; Masse in der allgemeinen Lösung vergessen; Grenzfall falsch
+  gelesen. Denkfehler: Masse und Kraft verwechselt, mehr Masse beschleunigt oder bremst besser, Masse spielt keine Rolle, bei gleichbleibender
+  Geschwindigkeit keine Antriebskraft, größte Kraft als resultierende, Kräfte ohne Richtung addiert.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:

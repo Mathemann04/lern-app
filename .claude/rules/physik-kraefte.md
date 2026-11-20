@@ -50,3 +50,19 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
 - Tests `phys/kraefte.test.ts` (eigene Zerlegung: Σ der richtigen Kräfte = m·a in allen Szenen; Bild: Pfeile im Ausschnitt, keine verdeckt, Namen
   überlappen nicht, Pfeil v frei; Längen; Texte; Fehler auf Karten; gezielt üben; Abwechslung je Rechenart und Stufe), Browser-Test
   `e2e/physik-kraefte.spec.ts` (Antippen im Bild über `elementFromPoint`, Prüfen, Urteile, Ergebnis, Aufzug mit Vergleich, Gegenkraft, Karten).
+- Baustein „Kraft und Beschleunigung“ (3a-2, Id `grundgesetz`, Fragen ab Nummer 21, Teil `GG` in `bank/kraefte.ts`) `generators/grundgesetz.ts`, zwei
+  Rechenarten, beide frei (seit 3a-2 hat „Kräfte“ `free: true`). `MOVERS` (19, `massUnit` kg/t/g, `drive` A/Z/S/K = Antriebs-, Zug-, Schubkraft,
+  mittlere Kraft beim Schuss, `resist` mit Anteil von $m\,g$, `pair` = Satz mit {F1}/{F2}, `look` vehicle/box/ball für das Bild). Rechenart
+  `kraft-beschleunigung`: Stufe 1 `basicTask` (Varianten F/a/m je an/brems: Formel aus `BASIC_FORMULAS`, einsetzen; res-gegen, res-mit: Schritt
+  „Resultierende Kraft“ mit Bild, dann $a$; Massen nur bis 50 t, in kg), Stufe 2 `deepTask` (kraft/masse: `accelFormula`, $a$ einsetzen, Kraft
+  bzw. Masse; bewegung: $a$ aus der Kraft, `motionFormula`, einsetzen; Schuss und Schlag immer aus der Ruhe), Stufe 3 `examTask` (widerstand,
+  noetig, ausrollen, bremsen: Ansatz mit Bild, allgemein, Grenzfall `phys-kb-grenzfall`, einsetzen). Form `kb:<Stufe>:<Variante>:<an|brems|t|s>[:t|s]`.
+  Rechenart `kraft-faktor` (`KRAFT_FACTOR_KINDS`, Form `kb-faktor:<Stufe>:<Art>`; Text nennt nur, was sich ändert, und den alten Wert).
+  Zahlen-Schritte `numberStep` (Werte in SI, angezeigt in `unit`, nur positive falsche Werte, `kept` = falsche, die dastehen, für Folgefehler),
+  Einheitenfehler `slipWrongs` (km/h, Masse nicht in kg, kN). Angaben im Text immer als „$Zeichen = Zahl\,Einheit$“ (der Test liest sie so).
+  Fehler `phys-kb-…` (10) mit `course: KRAEFTE`, dazu `KRAEFTE_BORROWED` in `errorRules.ts` (Umrechnen, Bewegungsgleichungen, Faktorfragen; in
+  `errorCatalog.ts` unter „Kräfte“) und `phys-fk-res-null`. Gezielt üben: `KB_LEVEL_RULES`, `KRAFT_FAKTOR_RULES` (nur Fehler, die in der Stufe
+  wirklich vorkommen; ein Test prüft das). Bild `forceFigure` (waagrechte Pfeile `fa` Antrieb, `fb` Bremse, `fw` Widerstand, `f` einzige Kraft, `f1`/`f2`, gleiche
+  Richtung übereinander, Boden als Hindernis für die Namen) und `motionFigure`. Karten `phys-grundgesetz`, `phys-kraft-bewegung`,
+  `phys-fahrwiderstand`, `phys-kraft-faktor`. Tests `phys/grundgesetz.test.ts` (Angaben aus dem Text, eigene Formeln, Einheitenfehler als Faktor
+  3,6 bzw. 1000, Bild, Fehler je Stufe), `kraefte.test.ts` prüft nur noch die Fehler ohne `phys-kb-`; Browser-Test `e2e/physik-grundgesetz.spec.ts`.
