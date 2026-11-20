@@ -217,7 +217,7 @@ export function sketchMistake(fn: RationalFn, an: Analysis, questions: readonly 
       kind: 'lead-only',
       rule: 'unt-asy-lead-only',
       wrong: { coefs: wrong.map(ratToNumber), latex: asymptoteLatex(wrong) },
-      caption: `Typischer Fehler: nur die höchsten Potenzen geteilt, $ {${asymptoteLatex(wrong)}}$ (rot). Diese Gerade hat die richtige Steigung, liegt aber um $${ratPolyLatex([offset.n < 0n ? { n: -offset.n, d: offset.d } : offset])}$ zu ${offset.n > 0n ? 'tief' : 'hoch'}: Die Kurve kommt ihr nie nahe, erst die Polynomdivision gibt die richtige Gerade.`,
+      caption: `Typischer Fehler: nur die höchsten Potenzen geteilt, $ {${asymptoteLatex(wrong)}}$ (rot). Diese Gerade hat die richtige Steigung, liegt aber um $${ratPolyLatex([offset.n < 0n ? { n: -offset.n, d: offset.d } : offset])}$ zu ${offset.n > 0n ? 'tief' : 'hoch'}: Für $x \\to \\pm\\infty$ geht der Abstand der Kurve zu ihr gegen $${ratPolyLatex([offset.n < 0n ? { n: -offset.n, d: offset.d } : offset])}$ statt gegen $0$, sie ist keine Asymptote. Erst die Polynomdivision gibt die richtige Gerade.`,
     }
   }
   if (questions.includes('vorzeichen')) {

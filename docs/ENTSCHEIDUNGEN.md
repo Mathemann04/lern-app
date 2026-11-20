@@ -2751,3 +2751,9 @@ Neue Entscheidungen unten anfügen.
     der Frage zur Annäherung, die ganze Kurve erst beim Ergebnis. Mit Asymptote ist der Ausschnitt breiter (Rand mindestens 4), sonst lagen die
     Enden noch weit weg von der Geraden. Typischer Fehler im Bild nur bei schräger Asymptote mit Achsenabschnitt (die Gerade aus den Leittermen
     liegt dann sichtbar daneben); sonst wie bisher.
+  - **Nach der unabhängigen Prüfung** (8 000 Aufgaben mit eigener exakter Polynomrechnung nachgerechnet: senkrechte Asymptoten, Division mit
+    jedem Teilschritt, Asymptote, Seiten der Annäherung, Ergebnis, Bild und falsche Antworten ohne Befund; 6 950 alte Nummern unverändert):
+    Der Text zum Fehler „nur die Leitterme“ sagt jetzt, dass der Abstand für $x \to \pm\infty$ gegen die Verschiebung geht (vorher „kommt ihr
+    nie nahe“, aber die Kurve kann die falsche Gerade schneiden); die Erklärung der senkrechten Asymptoten nennt keine Hochzahl mehr (die
+    Ordnung fragt danach das Vorzeichenschema); geteilt wird ohne gemeinsamen Zahlenfaktor und mit positivem Leitkoeffizienten im Nenner wie
+    im Schritt „Kürzen“; bei waagrechter Asymptote ohne Divisionsschritt steht die Division in der Erklärung der Annäherung.

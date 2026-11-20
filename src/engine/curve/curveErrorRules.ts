@@ -408,7 +408,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: 'Bei der schrägen Asymptote nur die höchsten Potenzen geteilt',
     wrongFormula: r`f(x) = \frac{2x^{2} - 3x}{x + 1}:\ y = 2x`,
     why: {
-      detailed: r`Der Quotient der höchsten Potenzen gibt nur die **Steigung** der schrägen Asymptote. Wo die Gerade liegt (ihr Achsenabschnitt), sagt erst die vollständige **Polynomdivision** $f(x) = m\,x + b + \frac{R(x)}{N(x)}$: Die Asymptote ist $y = m\,x + b$, ohne den Rest. Eine Gerade mit der richtigen Steigung, aber verschoben, hat zur Kurve immer denselben Abstand.`,
+      detailed: r`Der Quotient der höchsten Potenzen gibt nur die **Steigung** der schrägen Asymptote. Wo die Gerade liegt (ihr Achsenabschnitt), sagt erst die vollständige **Polynomdivision** $f(x) = m\,x + b + \frac{R(x)}{N(x)}$: Die Asymptote ist $y = m\,x + b$, ohne den Rest. Bei einer Geraden mit der richtigen Steigung, aber ohne $b$, geht der Abstand zur Kurve für $x \to \pm\infty$ gegen $\lvert b\rvert$ statt gegen $0$: Sie ist keine Asymptote.`,
       short: r`Schräge Asymptote aus der ganzen Polynomdivision, nicht nur aus den Leittermen.`,
     },
     card: CURVE_CARD.asymptoten,

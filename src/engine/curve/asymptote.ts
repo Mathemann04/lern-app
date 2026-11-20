@@ -26,6 +26,7 @@ export type Asymptote = {
 }
 
 const sign = (r: Rational): 1 | -1 => (ratSign(r) < 0 ? -1 : 1)
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
 const monomialPoly = (c: Rational, k: number): Poly => poly(...Array.from({ length: k }, () => 0), c)
 
 // Ein Schritt der Polynomdivision: term = Leitterm des Rests durch Leitterm des Nenners, product = term · Nenner, after = Rest danach
@@ -61,8 +62,11 @@ export function asymptoteOf(f: RationalFn, an: Analysis = analyze(f)): Asymptote
   const n = sideDeg(red.num)
   const m = sideDeg(red.den)
   if (m === 0 || n > m + 1) return null
-  const num = sidePoly(red.num)
-  const den = sidePoly(red.den)
+  // gemeinsame Zahl gekürzt und der Nenner mit positivem Leitkoeffizienten, wie die gekürzte Form im Schritt „Kürzen“ (sonst stünde der Rest
+  // ungekürzt da; Befund der unabhängigen Prüfung)
+  const g = gcd(Math.abs(red.num.c), Math.abs(red.den.c)) * Math.sign(red.den.c)
+  const num = polyScale(sidePoly(red.num), rat(1, g))
+  const den = polyScale(sidePoly(red.den), rat(1, g))
   const { q, r } = n < m ? { q: poly(0), r: num } : polyDivide(num, den)
   // Rest für große |x|: Leitterm des Rests durch Leitterm des Nenners, mal x hoch (Grad R − Grad N) < 0
   const lc = ratDiv(lead(r), lead(den))

@@ -11,6 +11,7 @@ import { varietyStats } from '../tasks/variety.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { curveForm, nextCurveSeed } from './curveEngine.ts'
 import { type CurveQuestion, type CurveTask, buildCurveTask, curvePlan } from './curveTasks.ts'
+import { asymptoteOf } from './asymptote.ts'
 import { analyze, fnValue, sidePoly, writingPoly } from './rationalFn.ts'
 
 // Tests der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Asymptoten seit 6b-1). Die Gegenprobe rechnet nicht mit der
@@ -137,6 +138,7 @@ function sidesOfText(content: string): [number, number] {
   return [m[1] === 'oben' ? 1 : -1, m[2] === 'oben' ? 1 : -1]
 }
 const BIG = [1e3, 1e4, 1e5]
+const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
@@ -280,6 +282,8 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           // genau die Pole der angezeigten Funktion; jede falsche Liste weicht ab
           expect(xsOfText(correct.content), id).toEqual(polesOf(f))
           for (const w of wrongs) expect(xsOfText(w.content), `${id} ${w.content}`).not.toEqual(polesOf(f))
+          // keine Ordnung (Hochzahl) in der Erklärung: Die fragt später das Vorzeichenschema
+          expect(step.explanation.detailed, id).not.toMatch(/\^\{/)
         } else if (step.id === 'division') {
           // f = h + R/N an allen Stellen der Funktion; jede falsche Zerlegung hat einen anderen Wert
           const ok = parse(formulaOf(correct.content))
@@ -289,6 +293,12 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
             expect(SAMPLES.some((x) => Number.isFinite(at(f, x)) && !close(at(e, x), at(f, x))), `${id} ${w.content}`).toBe(true)
           }
           expect(step.explanation.detailed.endsWith(`Also ${correct.content}.`), id).toBe(true)
+          // geteilt wird die gekürzte Form ohne gemeinsame Zahl, der Nenner mit positivem Leitkoeffizienten (wie im Schritt „Kürzen“)
+          const asy = asymptoteOf(t.fn)!
+          const ints = [...asy.num, ...asy.den].map((c) => Number(c.n))
+          expect([...asy.num, ...asy.den].every((c) => c.d === 1n), id).toBe(true)
+          expect(ints.reduce((g, v) => gcdOf(g, Math.abs(v)), 0), id).toBe(1)
+          expect(Number(asy.den.at(-1)!.n), id).toBeGreaterThan(0)
         } else if (step.id === 'asymptote') {
           // f − Asymptote geht für x → ±∞ gegen 0, und die Asymptote ist eine Gerade (höchstens Grad 1)
           const asy = parse(correct.content.replace(/^\$y = |\$$/g, ''))
@@ -374,6 +384,17 @@ describe.each(LEVELS)('Funktion untersuchen, Stufe %i', (level) => {
           expect(Math.sign(at(parse(left[1]), -1000)), id).toBe(signAt(f, -1000))
         }
       }
+    }
+  })
+
+  it.each(setsAt(level).filter((qs) => qs.includes('asymptoten')).map((qs) => [qs.join('+'), qs] as const))('%s: der Rest kommt immer mit dem Rechenweg der Polynomdivision', (_name, qs) => {
+    for (const t of tasksOf(level, qs)) {
+      const asy = asymptoteOf(t.fn)!
+      if (asy.kind === 'null') continue
+      // eigener Schritt oder in der Erklärung der Asymptote (schräg) bzw. der Annäherung (waagrecht), vor dem ersten Rest
+      const div = t.steps.find((s) => s.id === 'division')
+      const where = t.steps.find((s) => s.id === (asy.kind === 'schraeg' ? 'asymptote' : 'annaeherung'))!
+      expect(div !== undefined || where.explanation.detailed.includes('Polynomdivision $('), `${t.functionLatex} (${t.ref.seed})`).toBe(true)
     }
   })
 

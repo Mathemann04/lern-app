@@ -816,7 +816,8 @@ function verticalStep(rng: Rng, spec: Spec, an: Analysis): GuidedStep {
   const gapsText = an.gaps
     .map((g) =>
       g.kind === 'pol'
-        ? `Bei $x = ${g.at}$ bleibt nach dem Kürzen $${factorAt(g.at)}${g.order > 1 ? `^{${g.order}}` : ''}$ im Nenner: Pol, $\\lvert f(x)\\rvert$ wächst über alle Grenzen.`
+        ? // ohne Hochzahl: Die Ordnung fragt später das Vorzeichenschema (Befund der unabhängigen Prüfung)
+          `Bei $x = ${g.at}$ bleibt der Faktor $${factorAt(g.at)}$ nach dem Kürzen im Nenner: Pol, $\\lvert f(x)\\rvert$ wächst über alle Grenzen.`
         : `Bei $x = ${g.at}$ kürzt sich $${factorAt(g.at)}$ ganz weg: hebbare Lücke, dort ist keine Asymptote.`,
     )
     .join(' ')
@@ -939,7 +940,7 @@ const sideWord = (s: 1 | -1) => (s > 0 ? 'oben' : 'unten')
 export const approachText = (right: 1 | -1, left: 1 | -1) => `für $x \\to +\\infty$ von ${sideWord(right)}, für $x \\to -\\infty$ von ${sideWord(left)}`
 const approachLatex = (right: 1 | -1, left: 1 | -1) => `x \\to +\\infty:\\ \\text{von ${sideWord(right)}},\\quad x \\to -\\infty:\\ \\text{von ${sideWord(left)}}`
 
-function approachStep(rng: Rng, spec: Spec, asy: Asymptote): GuidedStep {
+function approachStep(rng: Rng, spec: Spec, an: Analysis, asy: Asymptote, divisionShown: boolean): GuidedStep {
   const { right, left } = asy
   const flip = (s: 1 | -1) => (s > 0 ? -1 : 1) as 1 | -1
   const correct = approachText(right, left)
@@ -959,7 +960,7 @@ function approachStep(rng: Rng, spec: Spec, asy: Asymptote): GuidedStep {
   const detailed =
     asy.kind === 'null'
       ? `Die Asymptote ist $y = 0$, also entscheidet das Vorzeichen von $f$ selbst. Für große $\\lvert x\\rvert$ ist $f(x) \\approx ${approx}$. ${sides}`
-      : `Der Abstand zur Asymptote ist der Rest der Polynomdivision: $f(x) - ${minusH} = ${splitLatex([], asy.rest, asy.den)}$. Für große $\\lvert x\\rvert$ ist er $\\approx ${approx}$. ${sides}`
+      : `${divisionShown ? '' : `${reducedNote(spec, an, asy)}${divisionSentences(asy)} Also $f(x) = ${splitLatex(asy.h, asy.rest, asy.den)}$.\n`}Der Abstand zur Asymptote ist der Rest der Polynomdivision: $f(x) - ${minusH} = ${splitLatex([], asy.rest, asy.den)}$. Für große $\\lvert x\\rvert$ ist er $\\approx ${approx}$. ${sides}`
   return choiceStep(rng, {
     id: 'annaeherung',
     title: 'Annäherung an die Asymptote',
@@ -969,7 +970,7 @@ function approachStep(rng: Rng, spec: Spec, asy: Asymptote): GuidedStep {
     hint: 'Entscheidend ist das Vorzeichen des Rests $f(x) - h(x)$ für große $\\lvert x\\rvert$: Leitterm oben durch Leitterm unten. Positiv heißt von oben. Links ist $x$ negativ.',
     explanation: { detailed, short: correct },
     established: [approachLatex(right, left)],
-    cards: [CURVE_CARD.annaeherung],
+    cards: [CURVE_CARD.annaeherung, ...(divisionShown ? [] : [CURVE_CARD.division])],
   })
 }
 
@@ -977,19 +978,23 @@ function asymptoteSteps(rng: Rng, spec: Spec, an: Analysis, gapsAsked: boolean):
   const asy = asymptoteOf(spec.fn, an)!
   const out: GuidedStep[] = []
   if (!gapsAsked) out.push(verticalStep(rng, spec, an))
-  // schräg: erst teilen, dann ablesen; waagrecht: erst die Leitkoeffizienten, dann teilen (für den Rest); y = 0: ohne Teilen
+  // schräg: erst teilen, dann ablesen; waagrecht: erst die Leitkoeffizienten, dann teilen (für den Rest); y = 0: ohne Teilen. Ohne eigenen
+  // Schritt steht die Division in der Erklärung der Asymptote (schräg) bzw. der Annäherung (waagrecht)
+  let divisionShown = asy.kind === 'null'
   if (asy.kind === 'schraeg') {
     const div = divisionStep(rng, spec, an, asy)
     if (div) out.push(div)
     out.push(asymptoteStep(rng, spec, an, asy, div !== null))
+    divisionShown = true
   } else {
     out.push(asymptoteStep(rng, spec, an, asy, false))
     if (asy.kind === 'waagrecht') {
       const div = divisionStep(rng, spec, an, asy)
       if (div) out.push(div)
+      divisionShown = div !== null
     }
   }
-  out.push(approachStep(rng, spec, asy))
+  out.push(approachStep(rng, spec, an, asy, divisionShown))
   return out
 }
 

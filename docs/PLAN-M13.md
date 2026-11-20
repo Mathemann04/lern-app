@@ -1517,7 +1517,8 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   erst die Asymptote aus den Leitkoeffizienten und dann die Division (für den Rest), bei $y = 0$ ohne Division; zum Schluss „Annäherung“
   (für $x \to +\infty$ und $x \to -\infty$ getrennt von oben oder unten, aus dem Leitglied des Rests, bei $y = 0$ aus dem Leitterm von $f$).
   Die Division teilt die gekürzte Form ausmultipliziert; die Erklärung rechnet sie Glied für Glied vor (teilen, mal Nenner, abziehen), je
-  Teilschritt ein Absatz. Hat sie weniger als zwei typische Fehler (Nenner wie $x^{2}$), steht sie in der Erklärung der Asymptote.
+  Teilschritt ein Absatz. Hat sie weniger als zwei typische Fehler (Nenner wie $x^{2}$), steht sie in der Erklärung der Asymptote (schräg)
+  bzw. der Annäherung (waagrecht). Geteilt wird ohne gemeinsame Zahl und mit positivem Leitkoeffizienten im Nenner, wie im Schritt „Kürzen“.
 - **Zahlen:** Das Polynom $h$ hat bis Stufe 2 ganze Zahlen, darüber auch Brüche mit Nenner 2 oder 3 (Leitkoeffizient des Nenners); der Rest
   hat über dem gekürzten Nenner immer ganze Zahlen. Die Kurve kreuzt ihre Asymptote höchstens bis $\lvert x\rvert = 8$ (sonst zeigte das
   Bild am Rand die falsche Seite).
@@ -1536,7 +1537,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   senkrechte Asymptoten = Pole, Division hat den Wert von $f$ (falsche nicht), $f$ minus Asymptote geht für $x = \pm 10^{3}$ bis $\pm 10^{5}$
   gegen 0 und die Asymptote ist eine Gerade, jede falsche Gerade bleibt weg von $f$, die Seite der Annäherung ist das Vorzeichen von $f$ minus
   Asymptote; im Bild Asymptote und Enden an beiden Rändern zu sehen und auf der richtigen Seite, der Fehler mit derselben Steigung, aber
-  verschoben. Abwechslung, Fehler und Karten wie bisher; Browser-Test in `e2e/curve.spec.ts`.
+  verschoben. Abwechslung, Fehler und Karten wie bisher; Browser-Test in `e2e/curve.spec.ts`. Die unabhängige Prüfung rechnete 8 000 Aufgaben
+  mit eigener exakter Polynomrechnung nach (Mathematik ohne Befund, alte Nummern unverändert); behoben: Der Fehlertext „nur die Leitterme“
+  sagte „kommt ihr nie nahe“ (die Kurve kann die falsche Gerade schneiden, nur der Abstand für $x \to \pm\infty$ bleibt), die Erklärung der
+  senkrechten Asymptoten nannte die Ordnung der Pole, die das Vorzeichenschema danach fragt, die Division teilte manchmal mit einem
+  gemeinsamen Zahlenfaktor (Rest ungekürzt), bei waagrechter Asymptote ohne Divisionsschritt fehlte der Rechenweg zum Rest. Tests dafür
+  ergänzt.
 
 ## Bekannte Risiken
 
