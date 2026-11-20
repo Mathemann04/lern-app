@@ -1690,8 +1690,8 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Stufe 5 auch $a = \pm\frac{1}{2}, \frac{3}{2}$.
 - **Liegt $Q$ auf der Tangente?** (`liegt`): Tangente an einer Stelle wie in 7a, dann die Punktprobe. $Q$ liegt immer entweder auf der Tangente oder auf
   dem Graphen (nie auf beiden), damit die Probe mit $f$ statt $t$ immer zur falschen Antwort führt; Zahlen bis 120.
-- **Typische Fehler** (12): `unt-tan-p-order`, `-p-xy`, `-p-touch`, `-p-one`, `-p-slope` (Karte „Tangente durch einen Punkt außerhalb“),
-  `unt-tan-par-zero`, `-par-only-f` (Karte „Parallele Tangenten“), `unt-tan-a-wrt`, `-a-drop`, `-a-sign` (Karte „Tangente an eine Funktionenschar“),
+- **Typische Fehler** (14): `unt-tan-p-order`, `-p-xy`, `-p-touch`, `-p-one`, `-p-slope` (Karte „Tangente durch einen Punkt außerhalb“),
+  `unt-tan-par-zero`, `-par-only-f`, `-par-missing`, `-par-divide` (Karte „Parallele Tangenten“), `unt-tan-a-wrt`, `-a-drop`, `-a-sign` (Karte „Tangente an eine Funktionenschar“),
   `unt-tan-q-graph`, `-q-only-b` (Karte „Tangente an einer Stelle“). Dazu bekannte aus 7a (Vorzeichen der Stelle, vertauscht, Achsenabschnitt,
   Ableitungsfehler, eine Lösung vergessen).
 - **Bild beim Ergebnis:** alle Tangenten durch $P$ mit $B_1$, $B_2$ und $P$ (Fehler rot: die Gerade durch $P$ mit der Steigung $f'(x_P)$), bei parallelen
@@ -1703,6 +1703,11 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   durch $P$, falsche Antworten sind andere Mengen; $f' = g'$ an jeder Stelle und kein weiterer Vorzeichenwechsel von $f' - g'$; mit dem richtigen $a$
   geht die Tangente durch $P$, mit keinem falschen; „Ja“ genau dann, wenn $Q$ auf $t$ liegt; Bild (Kurven auf $f$ und $g$, Tangenten durch $P$ bzw. an den
   Stellen). In `tangentTasks.test.ts`: jeder Fehler kommt vor und steht auf seiner Karte, Abwechslung je Stufe mit den neuen Arten.
+- **Unabhängige Prüfung** (10 800 Aufgaben mit eigener Rechnung, Berührstellen auch außerhalb der ganzen Zahlen gesucht): Mathematik der
+  richtigen Antworten ohne Befund. Behoben: die rote Gerade „Steigung bei $x_P$“ war manchmal selbst eine der Tangenten (bei symmetrischem $f'$),
+  jetzt nur, wenn sie keine ist; falsche Bedingungen in $u$, die an allen Berührstellen gelten (bei $e^{-x}$ ist „vertauscht“ nur die richtige mal $-1$),
+  fallen weg; parallele Tangenten haben eigene Fehler „eine Lösung vergessen“ und „nicht durch die Zahl vor $x$ geteilt“ (die aus 7a sprachen von
+  $f'(x) = 0$); kein „+ 0“ mehr im Rechenweg der Schar. Tests dazu, die Schreibweise jetzt über 250 Nummern je Fall.
 
 ## Bekannte Risiken
 

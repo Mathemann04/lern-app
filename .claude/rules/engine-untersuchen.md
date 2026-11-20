@@ -111,5 +111,5 @@ fertig, 7b weitere Arten fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle zie
   (`t_{1}`, `t_{2}`; falsche ohne doppelte Gerade). Funktionen `throughFn` (Parabel, kubisch, q1, q2, `expPlusC` aus `tangentFns.ts`, quadratisch mal e).
   `parallel`: `parallelSetup` (f = g + h), Schritte `ableitungen`, `stellen-par`, `steigung`; Bild mit `second` in `tangentGraph`. `parameter`: `paramFn`
   (`ParamFn` mit u, du, v, dv, Schreibweisen mit a, `at(a)` → `TFn`), Schritte `ableitung-a`, `punkt-a`, `parameter`, dann `gleichung`. `liegt`: Schritte
-  wie „stelle“ plus `liegt`. In `tangentFns.ts` dazu `polyTFn`, `polyExpTFn`, `quot1Of`, `expPlusC`, `evDiv`, `lineLatex(m, b, v)`. 12 Fehler (Karten
+  wie „stelle“ plus `liegt`. In `tangentFns.ts` dazu `polyTFn`, `polyExpTFn`, `quot1Of`, `expPlusC`, `evDiv`, `lineLatex(m, b, v)`. 14 Fehler (Karten
   `unt-tan-durch`, `unt-tan-parallel`, `unt-tan-parameter`, zwei auf `unt-tangente`). Tests `curve/tangentKinds.test.ts`.

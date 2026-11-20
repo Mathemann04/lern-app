@@ -188,6 +188,8 @@ describe.each(LEVELS_7B)('Tangenten 7b, Stufe %i', (level) => {
         for (const w of wrongsOf(t, 'ansatz')) {
           const s = side(w)
           expect([-1.37, 0.41, 2.29].some((u) => Number.isFinite(f(u)) && !close(val(s.rhs, { u }) - s.lhs, g(u), 1e-5)), `${id} ${w}`).toBe(true)
+          // nicht gleichwertig: gilt an mindestens einer Berührstelle nicht (Fund der unabhängigen Prüfung: bei e^{-x} vertauscht = −1 · richtig)
+          expect(us.some((u) => !close(val(s.rhs, { u }), s.lhs, 1e-6)), `${id} gleichwertig: ${w}`).toBe(true)
         }
         for (const w of wrongsOf(t, 'beruehrstellen')) {
           const ws = listed(w, 'u')
@@ -242,8 +244,9 @@ describe.each(LEVELS_7B)('Tangenten 7b, Stufe %i', (level) => {
         expect(g.points.some((p) => p.label === 'P'), id).toBe(true)
         const wrong = g.mistake?.lines[0]
         if (wrong) {
-          // geht durch P, berührt aber nirgends: an keiner Stelle gleiche Höhe und gleiche Steigung
+          // geht durch P, ist aber keine der Tangenten (Fund der unabhängigen Prüfung: f'(x_P) = f'(u) bei symmetrischem f')
           expect(close(wrong.from[1] + slope(wrong) * (P.x - wrong.from[0]), evNumber(P.y), 1e-6), id).toBe(true)
+          for (const l of tangents) expect(close(slope(l), slope(wrong), 1e-9), `${id} rote Gerade = ${l.label}`).toBe(false)
         }
       } else if (kind === 'parallel') {
         // jeder kurze Strich ist die Tangente an f oder g an einer der Stellen (Steigung f'(x₀) = g'(x₀))
@@ -263,6 +266,18 @@ describe.each(LEVELS_7B)('Tangenten 7b, Stufe %i', (level) => {
         if (kind === 'parameter') expect(close(line.from[1] + slope(line) * (t.point!.x - line.from[0]), evNumber(t.point!.y), 1e-6), id).toBe(true)
       }
     }
+  })
+})
+
+describe('Tangenten 7b: Texte vieler Nummern', () => {
+  // mehr Nummern als oben, nur die Schreibweise (Fund der unabhängigen Prüfung: „+ 0“ erst ab Nummer 137)
+  it.each(LEVELS_7B)('Stufe %i: kein „+ -“, „1 \\cdot“, „+ 0“', (level) => {
+    for (const family of TANGENT_FAMILIES)
+      for (const kind of NEW_KINDS)
+        for (const t of tasksOf(level, family, kind, 250)) {
+          const texts = [t.instruction, ...t.steps.flatMap((s) => [s.question, s.explanation.detailed, ...s.choices.map((c) => c.content)])]
+          for (const text of texts) expect(text, `${t.functionLatex} (${t.ref.seed})`).not.toMatch(/[+-] -|(?<![\d.])1 \\cdot|\+ 0(?![\d,.])|undefined|NaN/)
+        }
   })
 })
 

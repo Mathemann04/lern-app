@@ -260,7 +260,7 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     note: 'Ist $g$ eine Gerade, ist $g\'$ einfach ihre Steigung. Parallel heißt nicht waagrecht: Die gemeinsame Steigung ist meist nicht $0$. Bei $e^{kx}$ auf beiden Seiten ausklammern, $e^{kx}$ ist nie $0$.',
     when: 'Wenn Stellen gesucht sind, an denen zwei Graphen gleich steil sind oder eine Tangente parallel zu einer Geraden ist.',
     examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'parallel' } }, { tan: { level: 4, seed: 1, family: 'gebrochen', kind: 'parallel' } }],
-    errors: ['unt-tan-par-zero', 'unt-tan-par-only-f'],
+    errors: ['unt-tan-par-zero', 'unt-tan-par-only-f', 'unt-tan-par-missing', 'unt-tan-par-divide'],
   },
   {
     id: 'unt-tan-parameter',

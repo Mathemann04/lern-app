@@ -98,6 +98,7 @@ function times(cL: string, v: string): string {
   const vv = v.startsWith('-') ? `\\left(${v}\\right)` : v
   if (cL === '1') return vv
   if (cL === '-1') return `-${vv}`
+  if (vv === 'x' && /^-?(\d+)?a$/.test(cL)) return `${cL}x`
   return `${paren(cL)} \\cdot ${vv}`
 }
 const xsText = (xs: readonly number[], v = 'x') => listText(xs.map((x) => `$${v} = ${x}$`))
@@ -243,12 +244,15 @@ function ansatzStep(rng: Rng, s: Through): GuidedStep {
   const uMinus = (c: number) => (c === 0 ? 'u' : c > 0 ? `(u - ${c})` : `(u + ${-c})`)
   const eq = (lhs: string, slope: string, factor: string, height: string) => `${lhs} = ${plusLatex(`${factorParen(slope)} \\cdot ${factor}`, height)}`
   const correct = eq(pyL, dU, minusU(`${px}`), fU)
-  const wrongs: Wrong[] = [
-    { content: math(eq(pyL, dU, uMinus(px), fU)), rule: 'unt-tan-p-order' },
-    { content: math(eq(pyL, fU, minusU(`${px}`), dU)), rule: 'unt-tan-swap' },
-  ]
+  // falsche Bedingung nur, wenn sie an einer der Berührstellen nicht gilt (sonst wäre sie gleichwertig, z. B. bei e^{-x} vertauscht
+  // nur mit −1 malgenommen); lhs = slope · factor + height mit exakten Werten an der Stelle u
+  const wrongs: Wrong[] = []
+  const fails = (holds: (y: EVal, m: EVal, u: number) => boolean) => s.us.some((u) => !holds(termExact(fn.f, u)!, termExact(fn.d, u)!, u))
+  if (fails((y, m, u) => evEq(py, evAdd(evScale(m, rat(u - px)), y)))) wrongs.push({ content: math(eq(pyL, dU, uMinus(px), fU)), rule: 'unt-tan-p-order' })
+  if (fails((y, m, u) => evEq(py, evAdd(evScale(y, rat(px - u)), m)))) wrongs.push({ content: math(eq(pyL, fU, minusU(`${px}`), dU)), rule: 'unt-tan-swap' })
   const pyR = evRational(py)
-  if (pyR && isInteger(pyR) && Number(pyR.n) !== px) wrongs.push({ content: math(eq(`${px}`, dU, minusU(pyL), fU)), rule: 'unt-tan-p-xy' })
+  if (pyR && isInteger(pyR) && Number(pyR.n) !== px && fails((y, m, u) => evEq(evOf(rat(px)), evAdd(evScale(m, ratSub(pyR, rat(u))), y))))
+    wrongs.push({ content: math(eq(`${px}`, dU, minusU(pyL), fU)), rule: 'unt-tan-p-xy' })
   return choiceStep(rng, {
     id: 'ansatz',
     title: 'Bedingung für die Berührstelle',
@@ -280,7 +284,7 @@ function touchStep(rng: Rng, s: Through): GuidedStep {
   const pole = s.pole
   const prep =
     fn.family === 'gebrochen'
-      ? `Mit $(${inU(linLatex(pole!))})^{2}$ malnehmen (an der Polstelle $u = ${pole}$ gibt es keine Tangente), ausmultiplizieren und alles auf eine Seite bringen`
+      ? `Mit $${pole === 0 ? 'u^{2}' : `(${inU(linLatex(pole!))})^{2}`}$ malnehmen (an der Polstelle $u = ${pole}$ gibt es keine Tangente), ausmultiplizieren und alles auf eine Seite bringen`
       : fn.family === 'efunktion'
         ? `${isZero(eConst(fn)) ? '' : `Die Zahl $${ratLatex(eConst(fn))}$ steht auf beiden Seiten und fällt weg. `}$${inU(expLatex(fn.f.parts[0].k))}$ ist nie $0$: Durch $${inU(expLatex(fn.f.parts[0].k))}$ teilen, ausmultiplizieren und alles auf eine Seite bringen`
         : 'Ausmultiplizieren und alles auf eine Seite bringen'
@@ -359,7 +363,9 @@ function buildThrough(rng: Rng, level: Level, family: TangentFamily): KindBuilt 
   const graphLines: TangentLine[] = lines.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: tName(i, n) }))
   const points: TangentPoint[] = [...us.map((u, i) => ({ x: u, y: evNumber(ys[i]), label: bName(i, n) })), { x: px, y: evNumber(py), label: 'P' }]
   const mp = termExact(fn.d, px)
-  const mistake = mp && !evIsZero(mp) ? { line: { m: evNumber(mp), b: evNumber(py) - evNumber(mp) * px }, caption: `Rot: die Gerade durch $P$ mit der Steigung $f'(${px})$. Sie berührt den Graphen nicht: $P$ ist kein Punkt des Graphen, die Steigung gehört zur Berührstelle.` } : undefined
+  // nur, wenn diese Gerade keine der Tangenten ist (f' kann bei x_P denselben Wert haben wie an einer Berührstelle)
+  const pLine = mp && !evIsZero(mp) ? { m: mp, b: evSub(py, evScale(mp, rat(px))) } : null
+  const mistake = mp && pLine && !lines.some((l) => sameLine(l, pLine)) ? { line: { m: evNumber(mp), b: evNumber(py) - evNumber(mp) * px }, caption: `Rot: die Gerade durch $P$ mit der Steigung $f'(${px})$. Sie berührt den Graphen nicht: $P$ ist kein Punkt des Graphen, die Steigung gehört zur Berührstelle.` } : undefined
   const caption = n === 1 ? 'Durch $P$ geht genau eine Tangente; sie berührt den Graphen in $B$.' : `Durch $P$ gehen ${n === 2 ? 'zwei' : 'drei'} Tangenten; jede berührt den Graphen in ihrem eigenen Punkt.`
   return {
     instruction: `Bestimme alle Tangenten an den Graphen von $f$, die durch den Punkt $P\\left(${px} \\mid ${pyL}\\right)$ gehen. $P$ liegt nicht auf dem Graphen.`,
@@ -414,7 +420,7 @@ function parallelSetup(rng: Rng, level: Level, family: TangentFamily): Parallel 
       gWrongs: isZero(g.polyF![0]) ? [] : [{ latex: ratPolyLatex(polyAdd(poly(m), poly(g.polyF![0]))), rule: 'unt-tan-d-const' }],
       gHow: `Eine Gerade hat überall dieselbe Steigung: $g'(x) = ${m}$.`,
       xs,
-      solve: `Parallel heißt: gleiche Steigung. $f'(x) = g'(x)$: $${fn.d.latex} = ${m}$. Mit $${den}$ malnehmen und durch $${m}$ teilen: $${den} = ${s * s}$, also $${linLatex(r)} = ${s}$ oder $${linLatex(r)} = ${-s}$: ${xsText(xs)}.`,
+      solve: `Parallel heißt: gleiche Steigung. $f'(x) = g'(x)$: $${fn.d.latex} = ${m}$. Mit $${den}$ malnehmen${m === 1 ? '' : ` und durch $${m}$ teilen`}: $${den} = ${s * s}$, also $${linLatex(r)} = ${s}$ oder $${linLatex(r)} = ${-s}$: ${xsText(xs)}.`,
       onlyF: { text: 'keine Stelle' },
       gKind: 'l',
     }
@@ -507,9 +513,9 @@ function parallelSolveStep(rng: Rng, p: Parallel, line: boolean): GuidedStep {
     if (ws && ws.length > 0 && !sameRats(ws, xs)) wrongs.push({ content: ratsText([...ws].sort(ratCmp)), rule })
   }
   add(xs.map((x) => ratNeg(x)), 'unt-root-sign')
-  if (xs.length >= 2) add([xs[rng.int(0, xs.length - 1)]], 'unt-tan-root-missing')
+  if (xs.length >= 2) add([xs[rng.int(0, xs.length - 1)]], 'unt-tan-par-missing')
   if (xs.length >= 2 && xs.some((x) => isZero(x))) add(xs.filter((x) => !isZero(x)), 'unt-x-lost')
-  if (p.hd && polyDeg(p.hd) === 1 && !isZero(p.hd[0])) add([ratNeg(p.hd[0])], 'unt-tan-lin-divide')
+  if (p.hd && polyDeg(p.hd) === 1 && !isZero(p.hd[0])) add([ratNeg(p.hd[0])], 'unt-tan-par-divide')
   if (p.onlyF?.text) wrongs.push({ content: p.onlyF.text, rule: 'unt-tan-par-only-f' })
   else if (p.onlyF?.xs) add(p.onlyF.xs, 'unt-tan-par-only-f')
   return choiceStep(rng, {
@@ -873,8 +879,10 @@ function buildParameter(rng: Rng, level: Level, family: TangentFamily): KindBuil
   addA(solveA(lin(x0 - px), py), 'unt-tan-p-order')
   if (!evIsZero(S.b)) addA(evDiv(evAdd(py, S.b), S.a), 'unt-tan-a-sign')
   if (x0 !== 0) addA(solveA(lin(px), py), 'unt-tan-eq-intercept')
-  const setIn = plusLatex(times(aLatex(M), `${px - x0}`), aLatex(Y))
-  const tA = plusLatex(times(aLatex(M), x0 === 0 ? 'x' : `(${linX(x0)})`), aLatex(Y))
+  // ohne „+ 0“, wenn f_a(x₀) = 0 ist
+  const plusY = (head: string) => (evIsZero(Y.a) && evIsZero(Y.b) ? head : plusLatex(head, aLatex(Y)))
+  const setIn = plusY(times(aLatex(M), `${px - x0}`))
+  const tA = plusY(times(aLatex(M), x0 === 0 ? 'x' : `(${linX(x0)})`))
   const aStep = choiceStep(rng, {
     id: 'parameter',
     title: 'Parameter bestimmen',

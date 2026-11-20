@@ -958,10 +958,10 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   // ---------------------------------------------------------------- Tangente durch einen Punkt außerhalb (M13 Schritt 7b)
   {
     id: 'unt-tan-p-order',
-    name: 'In der Bedingung $(u - x_P)$ statt $(x_P - u)$',
+    name: 'Beim Einsetzen von $P$ die Klammer vertauscht',
     wrongFormula: r`y_P = f'(u)\,(u - x_P) + f(u)`,
     why: {
-      detailed: r`Die Tangente an der Stelle $u$ ist $t(x) = f'(u)\,(x - u) + f(u)$: In der Klammer steht **$x$ minus Berührstelle**. Setzt du $P$ ein, wird $x$ zu $x_P$: $(x_P - u)$. Vertauscht ändert die Klammer ihr Vorzeichen, die Gerade geht dann nicht mehr durch $P$.`,
+      detailed: r`Die Tangente an der Berührstelle ($u$ bzw. $x_0$) ist $t(x) = f'(u)\,(x - u) + f(u)$: In der Klammer steht **$x$ minus Berührstelle**. Setzt du $P$ ein, wird $x$ zu $x_P$: $(x_P - u)$ bzw. $(x_P - x_0)$. Vertauscht ändert die Klammer ihr Vorzeichen, die Gerade geht dann nicht mehr durch $P$.`,
       short: r`$t(x_P) = f'(u)\,(x_P - u) + f(u)$.`,
     },
     card: CURVE_CARD.tanDurch,
@@ -1024,6 +1024,26 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     why: {
       detailed: r`Gesucht sind Stellen, an denen beide Graphen **dieselbe** Steigung haben: $f'(x) = g'(x)$. $f'(x) = 0$ sucht dagegen waagrechte Tangenten an $f$ und lässt $g$ ganz weg.`,
       short: r`Parallel: $f'(x) = g'(x)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-missing',
+    name: 'Eine Lösung von $f\'(x) = g\'(x)$ vergessen',
+    wrongFormula: r`f'(x) - g'(x) = 3(x + 1)(x - 2) = 0 \;\Rightarrow\; \text{nur } x = 2`,
+    why: {
+      detailed: r`Bring alles auf eine Seite und zerlege $f'(x) - g'(x)$ ganz in Faktoren: Jeder Faktor, der $0$ werden kann, gibt eine eigene Stelle mit parallelen Tangenten. Prüfe am Grad, wie viele Lösungen es höchstens geben kann.`,
+      short: r`Jeder Faktor von $f' - g'$ gibt eine Stelle.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-par-divide',
+    name: 'Beim Auflösen von $f\'(x) = g\'(x)$ nicht durch die Zahl vor $x$ geteilt',
+    wrongFormula: r`4x - 8 = 0 \;\Rightarrow\; x = 8`,
+    why: {
+      detailed: r`Bei $c\,x + b = 0$ bringst du erst $b$ auf die andere Seite und teilst dann durch die Zahl $c$ vor dem $x$: $x = -\frac{b}{c}$. Hier fehlt das Teilen. Probe: Setze deine Stelle in $f'$ und in $g'$ ein, beide müssen dasselbe ergeben.`,
+      short: r`$c\,x + b = 0 \;\Rightarrow\; x = -\frac{b}{c}$.`,
     },
     card: CURVE_CARD.tanParallel,
   },

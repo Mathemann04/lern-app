@@ -3001,3 +3001,7 @@ Neue Entscheidungen unten anfügen.
     Probe mit $f$ statt $t$ immer eine echte falsche Antwort. Die Antworten nennen den Wert ($t(2) = 5$ bzw. $t(2) = 3 \ne 5$).
   - **Gemeinsame Schritte ausgelagert** (`curve/tangentSteps.ts`), die neuen Arten in `curve/tangentKinds.ts`; `tangentGraph` zeichnet jetzt auch eine
     zweite Funktion $g$.
+  - **Nach der unabhängigen Prüfung** (10 800 Aufgaben nachgerechnet, Mathematik der richtigen Antworten ohne Befund): Eine falsche Antwort muss an
+    mindestens einer richtigen Stelle scheitern (sonst ist sie gleichwertig und fällt weg); die rote Gerade im Bild nur, wenn sie wirklich keine
+    Tangente ist. Wiederverwendete Fehler brauchen einen Text, der in der neuen Lage stimmt: Bei parallelen Tangenten gibt es darum eigene Fehler
+    statt der aus 7a (die von $f'(x) = 0$ sprachen), und der Text zu „Klammer vertauscht“ nennt jetzt $u$ bzw. $x_0$.
