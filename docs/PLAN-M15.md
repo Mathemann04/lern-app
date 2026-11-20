@@ -3,7 +3,7 @@
 Wunsch des Nutzers (20.11.2026): die App ausdrücklich für das Maschinenbau-Studium an der THU; als Nächstes das noch
 fehlende Modul des 1. Semesters, **Konstruktion 1** (Fertigungsverfahren und fertigungsgerechtes Gestalten). Erst wird der
 laufende Plan der vier Spuren fertig, dann kommt M15. Ausnahme: Liegt die Klausur Konstruktion 1 im selben Zeitraum wie die
-anderen (25.01. bis 12.02.2027), beginnt M15 als Spur E, sobald eine der vier Spuren frei wird (Frage 1 unten).
+anderen (25.01. bis 12.02.2027): **ja**, aber der Nutzer will trotzdem erst die vier Spuren fertig haben (20.11.2026).
 
 Dieser Plan ist ein **Rahmen**. Den genauen Plan mit Schritten und Entwurf zum Ansehen schreibt die erste Sitzung von M15,
 nachdem der Nutzer die Unterlagen hochgeladen hat (Schritt 0). Bis dahin gilt, was im Modulhandbuch steht
@@ -50,6 +50,7 @@ Unterlagen des Nutzers. Die Startseite ordnet die Fächer dann nach Semestern (g
 
 ## Fragen an den Nutzer
 
-1. **Wann ist die Klausur Konstruktion 1?** Liegt sie zwischen dem 25.01. und dem 12.02.2027, sollte M15 früher beginnen
-   (als Spur E, sobald Mathe fertig ist), sonst reicht die Zeit nicht.
+1. **Wann ist die Klausur Konstruktion 1?** **Antwort (20.11.2026):** im selben Zeitraum wie die anderen (25.01. bis
+   12.02.2027). Trotzdem erst die vier laufenden Spuren ganz fertig, dann M15 (Entscheidung des Nutzers); der Aufbau wie in
+   Chemie passt.
 2. **CAx 1:** „Räumliches Vorstellen“ dazunehmen, wenn die Unterlagen es hergeben?
