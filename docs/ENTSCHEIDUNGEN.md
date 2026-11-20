@@ -3029,3 +3029,6 @@ Neue Entscheidungen unten anfügen.
     Beschleunigung“ statt „weniger Verzögerung“ beim Anfahren; jede falsche Antwort der neuen Wissensfragen hat eine eigene Begründung mit einer
     Frage (die allgemeinen Texte der Denkfehler hätten Antworten verraten); Anschieben mit kleinen Beschleunigungen; Flugzeuge ohne Ausrollen;
     Akkusativ in den Antworten zum Ausrollen; Hinweis zur Einheitenprobe passend zur gesuchten Größe.
+- 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
+  kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
+  dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
