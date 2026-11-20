@@ -236,9 +236,10 @@ const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'])
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'polynome', 'efunktion', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze', 'tangenten'])
     for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
-    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length)
+    // dazu die Tangenten mit jeder Funktion (Schritt 7a, Tests in tangentTasks.test.ts)
+    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length + 3)
     expect(CURVE_PLAYABLE_COMBOS[2]).not.toContain('gebrochen+luecken+nullstellen')
   })
 
@@ -281,8 +282,8 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
       const pair = nextCurveSeed(4, new Set(['gebrochen', 'luecken', 'vorzeichen']))
       expect(buildCurveTask({ level: 4, seed: pair }).questions.every((q) => q === 'luecken' || q === 'vorzeichen')).toBe(true)
     }
-    const blocks = new Set(Array.from({ length: 90 }, () => seedBlock(nextCurveSeed(3))?.block))
-    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']))
+    const blocks = new Set(Array.from({ length: 120 }, () => seedBlock(nextCurveSeed(3))?.block))
+    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze', 'tangenten']))
     for (let i = 0; i < 40; i++) {
       const asy = nextCurveSeed(3, new Set(['gebrochen', 'asymptoten', 'nullstellen']))
       expect(buildCurveTask({ level: 3, seed: asy }).questions.every((q) => q === 'asymptoten' || q === 'nullstellen')).toBe(true)
@@ -548,7 +549,8 @@ describe('Funktion untersuchen: typische Fehler und Karten', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const qs of setsAt(level)) for (const t of tasksOf(level, qs, 120)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     for (const rule of CURVE_ERROR_RULES) {
-      expect(seen.has(rule.id), rule.id).toBe(true)
+      // Fehler der Tangenten (Schritt 7a) prüft tangentTasks.test.ts
+      if (!rule.id.startsWith('unt-tan-')) expect(seen.has(rule.id), rule.id).toBe(true)
       const cards = CURVE_CARD_LIST.filter((c) => c.errors.includes(rule.id))
       expect(cards.map((c) => c.id), rule.id).toEqual([rule.card])
     }
@@ -560,6 +562,8 @@ describe('Funktion untersuchen: typische Fehler und Karten', () => {
     for (const level of LEVELS) for (const qs of setsAt(level)) for (const t of tasksOf(level, qs, 30)) for (const id of t.cards) expect(ids.has(id), id).toBe(true)
     for (const card of CURVE_CARD_LIST) {
       for (const e of card.examples) {
+        // Beispiele der Tangenten-Karten (Schritt 7a) prüft tangentTasks.test.ts
+        if ('tan' in e) continue
         if (!('unt' in e)) throw new Error('kein Beispiel der Engine')
         const t = buildCurveTask({ level: e.unt.level, seed: blockSeed(e.unt.questions[0], e.unt.seed) }, e.unt.questions)
         expect(t.cards, `${card.id} ${t.functionLatex}`).toContain(card.id)

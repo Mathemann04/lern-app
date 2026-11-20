@@ -408,8 +408,16 @@ Pull Request.
        Stellen und Asymptoten). **Fertig** (20.11.2026), Einzelheiten unten unter „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“.
      - **6b-3:** Skizze wählen (passenden Graphen aus vier) und Bild „Herauszoomen“ (die Kurve schmiegt sich an die schräge Asymptote).
        **Fertig** (20.11.2026), Einzelheiten unten unter „Skizze wählen und Herauszoomen: so gebaut“.
-7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
-   Klausuraufgabe „Tangenten“.
+7. **Tangenten** (geteilt am 20.11.2026, weil der Schritt sehr groß ist; die Klausuraufgabe vor dem Bild, weil der Klausurmodus Vorrang hat):
+   - **7a:** Frage „Tangenten“ in „Funktion untersuchen“ mit den neuen Funktionen „Polynome“ und „Mit e-Funktion“ (dazu gebrochen-rational):
+     Tangente an einer Stelle, waagrechte Tangenten mit Art (Hoch-, Tief-, Sattelpunkt; $e^{x}$ mal Sinus oder Kosinus mit unendlich vielen
+     Stellen), fünf Stufen, geführt, typische Fehler, Lernkarten, beim Ergebnis der Graph mit den Tangenten. **Fertig** (20.11.2026), Einzelheiten
+     unten unter „Tangenten: so gebaut“.
+   - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
+     Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
+     ab Stufe 3.
+   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte).
+   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
 8. **Kurvendiskussion mit e und ln**
    - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
    - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
@@ -1613,6 +1621,48 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   hätte die Skizze mit falscher waagrechter Asymptote weit außerhalb des Bilds eine Nullstelle mehr gebraucht (jetzt wird bis zum Zehntausendfachen
   der Breite geprüft, ein Test prüft jedes Feld auf ein festes Vorzeichen bis dorthin); der Vorlesetext der Skizzen enthielt LaTeX-Befehle
   (`sketchLabel`).
+
+## Tangenten: so gebaut (Schritt 7a)
+
+- **Frage „Tangenten“** (Baustein `tangenten`, Nummern `tangenten.3-4711`, Code 91) als sechste Frage in „Funktion untersuchen“, immer allein. Dazu
+  in der Gruppe „Funktionen“ die Bausteine „Polynome“ und „Mit e-Funktion“ (vorerst nur mit Tangenten spielbar); eine Nummer hat vorab eine der
+  drei Funktionen, darum kommen nur angekreuzte. Eigene Rechnung in `curve/tangentFns.ts` und `curve/tangentTasks.ts`.
+- **Arten:** „Tangente an einer Stelle“ (Ableitung, Berührpunkt und Steigung, Tangentengleichung) und „waagrechte Tangenten“ (Ableitung,
+  $f'(x) = 0$ lösen, Art jeder Stelle über den Vorzeichenwechsel von $f'$, Gleichungen $y = f(x_0)$); in Stufe 5 auch beides in einer Aufgabe.
+  Gebrochen-rational in Stufe 1 nur an einer Stelle.
+- **Funktionen**, jede rückwärts aus ihrer Ableitung gebaut, damit die waagrechten Tangenten an ganzen Stellen liegen:
+  - Polynome: $f' = c \cdot \prod (x - r)$ mit ganzen $r$; Stufe 1 Parabel und kubisch, 2 dazu $ax^4 + bx^2 + c$, 3 Sattelpunkt (doppelte
+    Nullstelle von $f'$) und drei Extrema, 4 auch Brüche vor den Potenzen und kubisch nur mit Sattelpunkt, 5 dreifache Nullstelle von $f'$
+    (Extremum, obwohl $f'' = 0$) und fünften Grades mit Sattelpunkt.
+  - Gebrochen-rational: $\frac{ax + b}{x - r}$ (keine waagrechte Tangente), $\frac{a(x^2 + px + q)}{x - r}$ mit Extrema bei $r \pm s$,
+    $\frac{a(x + p)}{x^2 + q}$ mit Extrema bei $-p \pm s$.
+  - Mit e-Funktion: $a\,e^{kx} - akx + c$ (eine Stelle bei 0), $P(x)\,e^{kx}$ mit $P' + kP$ aus ganzen Nullstellen ($k = \pm 1$, ab Stufe 4 auch
+    $\pm 2$; doppelte Nullstelle gibt einen Sattelpunkt), ab Stufe 4 $A\,e^{\pm x}\sin x$ bzw. $\cos x$: $f'(x) = 0$ wird zu $\tan x = \pm 1$, also
+    $x_n = \pm\frac{\pi}{4} + n\pi$; Hoch- und Tiefpunkte wechseln sich ab (Periode $2\pi$).
+- **Werte exakt** als Summen $c \cdot e^{n}$ mit Brüchen $c$ (`EVal`): Berührpunkt, Steigung, Tangente $t(x) = m\,x + b$ (mit $e$ als
+  „$3e \cdot x - 2e$“), Höhen der waagrechten Tangenten.
+- **Typische Fehler** (33, Vorsilbe `unt-tan-`, dazu `unt-root-sign`, `unt-x-lost`, `unt-vieta-pair` vom Zerlegen):
+  - Ableitung (Karte „Ableiten für Tangenten“): Potenzregel ohne Verringern bzw. ohne Faktor, Zahl stehen gelassen, Produktregel nur mit einem
+    Summanden oder als Produkt der Ableitungen, innere Ableitung von $e^{kx}$ vergessen, $e^{kx}$ wie eine Potenz, Quotientenregel vertauscht,
+    Nenner nicht quadriert, Zähler und Nenner einzeln, $(\cos x)' = \sin x$.
+  - Tangente an einer Stelle (Karte „Tangente an einer Stelle“): Höhe und Steigung vertauscht, Stelle mit falschem Vorzeichen, $e^{0} = 0$ bzw. $e$,
+    $2^{3} = 2 \cdot 3$, $(x + x_0)$, $f(x_0)$ als Achsenabschnitt, Normale; beim Berührpunkt auch die Folgefehler der falschen Ableitungen.
+  - Waagrechte Tangenten (Karte „Waagrechte Tangente: Hochpunkt, Tiefpunkt oder Sattelpunkt“): eine Lösung vergessen, Nennernullstelle,
+    $e^{kx} = 0$, $\ln 1 = 1$, „$e^{kx} = 1$ hat keine Lösung“, nur eine Lösung der Tangens-Gleichung, Periode $2\pi$, Vorzeichen beim Umformen zum
+    Tangens; Hoch- und Tiefpunkt vertauscht, Sattelpunkt als Extremum, Extremum übersehen, aus $f''(x_0) = 0$ auf „kein Extremum“, alle Stellen
+    derselben Art; $x = x_0$ statt $y = f(x_0)$, $y = 0$.
+- **Bild beim Ergebnis** (`curve/tangentGraph.ts`, gezeichnet von `FunctionGraph`): Graph von $f$ mit der Tangente über die ganze Breite und dem
+  Berührpunkt $B$, waagrechte Tangenten als kurze Striche an H, T und S, Pole gestrichelt; „Typischen Fehler zeigen“: rot die Gerade mit
+  $(x + x_0)$ (bei $x_0 = 0$ die Normale), wenn sie im Bild liegt. Auch auf den drei Lernkarten unter dem Rechenweg. Das Ziehen der Berührstelle
+  kommt in 7d.
+- **Klausur-Überblick:** Aufgabe 5 „Tangenten“ führt mit „Bausteine üben“ hierher (Polynome, gebrochen-rational, mit e-Funktion, Tangenten); die
+  Klausuraufgabe kommt in 7c.
+- **Tests** (`curve/tangentTasks.test.ts`): je Stufe, Funktion und Art 120 Aufgaben gegen die angezeigte Funktion (Parser, Kommazahlen,
+  Ableitung als Differenzenquotient): richtige Ableitung, jede falsche weicht ab; Berührpunkt und Steigung; Tangente geht durch $B$ mit der
+  Steigung $f'(x_0)$, falsche sind andere Geraden; jede Stelle hat $f' = 0$, jeder Vorzeichenwechsel von $f'$ zwischen $-10$ und $10$ liegt an einer
+  genannten Stelle oder an einem Pol; Art numerisch; Höhen; periodisch $f' = 0$ an fünf Stellen und kein Wechsel dazwischen; Formeln setzbar; Bild
+  (Kurve auf $f$, Tangente mit der richtigen Steigung, Fehler geht nicht durch $B$); Abwechslung (100 Formen unter 200, keine über 3 %); Ziehen nur
+  mit angekreuzter Funktion; jeder Fehler kommt vor und steht auf seiner Karte. Browser-Test `e2e/tangents.spec.ts`.
 
 ## Bekannte Risiken
 

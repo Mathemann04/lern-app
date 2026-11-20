@@ -40,7 +40,7 @@ import {
   isChemExample,
   isFractionExample,
   isRearrangeExample,
-  isCurveExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
+  isCurveExample, isTangentExample, isFunctionExample, isLimitExample, isMechExample, isPhysExample, isPowerExample, isPreparedExample, isRootExample, isLogExample, isVectorExample, isWkExample,
   topicById,
 } from './cards.ts'
 import { cardExample, workedExample } from './example.ts'
@@ -68,6 +68,8 @@ const latexOf = (e: CardExample): string =>
     ? `wg:${e.wg.family}:${e.wg.level}-${e.wg.seed}`
     : isCurveExample(e)
     ? `unt:${e.unt.questions.join('+')}:${e.unt.level}-${e.unt.seed}`
+    : isTangentExample(e)
+    ? `tan:${e.tan.family ?? ''}:${e.tan.kind ?? ''}:${e.tan.level}-${e.tan.seed}`
     : isLogExample(e)
     ? `log:${e.logs.family}:${e.logs.level}-${e.logs.seed}`
     : isChemExample(e)
@@ -100,7 +102,7 @@ const PHYS_CARDS = CARDS.filter((c) => c.topic.startsWith('phys-'))
 // Werkstoffkunde (M5): Wissenskarten wie Chemie, Beispiele als Text oder aus dem Baukasten (Tests in wk/gruppen.test.ts)
 const WK_CARDS = CARDS.filter((c) => c.topic.startsWith('wk-'))
 const derivativeExample = (e: CardExample): Expr | Equation => {
-  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
+  if (isPreparedExample(e) || isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isFractionExample(e) || isRearrangeExample(e)) throw new Error('Keine Ableitungsaufgabe auf einer Karte zum Ableiten')
   return e
 }
 

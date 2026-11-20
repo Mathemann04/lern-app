@@ -3,7 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -36,6 +36,10 @@ export const CURVE_CARD = {
   achse: 'unt-achsenabschnitt',
   // M13 Schritt 6b-3
   skizze: 'unt-skizze',
+  // M13 Schritt 7a
+  tangente: 'unt-tangente',
+  waagrecht: 'unt-waagrecht',
+  tanAbleiten: 'unt-tan-ableiten',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -581,6 +585,339 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Vorzeichen je Feld aus dem Schema; Wechsel nur bei ungerader Ordnung.`,
     },
     card: CURVE_CARD.skizze,
+  },
+  // ---------------------------------------------------------------- Tangenten: Ableitung (M13 Schritt 7a)
+  {
+    id: 'unt-tan-d-power-exp',
+    name: 'Potenzregel: Hochzahl nicht verringert',
+    wrongFormula: r`(x^{3})' = 3x^{3}`,
+    why: {
+      detailed: r`Bei $(x^{n})' = n\,x^{n - 1}$ kommt die Hochzahl als Faktor nach vorn **und** wird um $1$ kleiner. Hier ist sie stehen geblieben. Prüfe: Die Ableitung eines Polynoms hat einen Grad weniger als $f$.`,
+      short: r`$(x^{n})' = n\,x^{n - 1}$: Hochzahl um $1$ kleiner.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-power-factor',
+    name: 'Potenzregel: Hochzahl nicht als Faktor vorgezogen',
+    wrongFormula: r`(2x^{3})' = 2x^{2}`,
+    why: {
+      detailed: r`Bei $(x^{n})' = n\,x^{n - 1}$ wird die Hochzahl kleiner **und** kommt als Faktor vor das $x$. Hier fehlt der Faktor $n$. Die Zahl, die schon davor steht, wird damit malgenommen.`,
+      short: r`$(c\,x^{n})' = c \cdot n\,x^{n - 1}$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-const',
+    name: 'Zahl ohne $x$ beim Ableiten stehen gelassen',
+    wrongFormula: r`(x^{2} + 5)' = 2x + 5`,
+    why: {
+      detailed: r`Eine Zahl ohne $x$ ändert sich nicht, ihre Ableitung ist $0$. Sie verschiebt den Graphen nur nach oben oder unten, die Steigung bleibt gleich. Darum fällt sie beim Ableiten weg.`,
+      short: r`Die Ableitung einer Zahl ist $0$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-product-half',
+    name: 'Produktregel: nur einer der zwei Summanden',
+    wrongFormula: r`\left(x^{2}\,e^{x}\right)' = 2x\,e^{x}`,
+    why: {
+      detailed: r`Die Produktregel hat **zwei** Summanden: $(u \cdot v)' = u' \cdot v + u \cdot v'$. Erst wird der eine Faktor abgeleitet und der andere bleibt stehen, dann umgekehrt. Hier fehlt einer der beiden Summanden.`,
+      short: r`$(u \cdot v)' = u'v + uv'$: zwei Summanden.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-product-times',
+    name: 'Produktregel: Ableitungen der Faktoren malgenommen',
+    wrongFormula: r`\left(x^{2}\,e^{-x}\right)' = 2x \cdot \left(-e^{-x}\right)`,
+    why: {
+      detailed: r`Die Ableitung eines Produkts ist **nicht** das Produkt der Ableitungen. Richtig ist $(u \cdot v)' = u' \cdot v + u \cdot v'$: je einmal ein Faktor abgeleitet, der andere bleibt stehen, dann addieren.`,
+      short: r`$(u \cdot v)' \ne u' \cdot v'$, sondern $u'v + uv'$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-chain',
+    name: 'Innere Ableitung von $e^{kx}$ vergessen',
+    wrongFormula: r`\left(e^{-x}\right)' = e^{-x}`,
+    why: {
+      detailed: r`Nach der Kettenregel ist $\left(e^{kx}\right)' = k\,e^{kx}$: Die innere Funktion $kx$ hat die Ableitung $k$, mit der malgenommen wird. Nur bei $e^{x}$ ist dieser Faktor $1$. Bei $e^{-x}$ kommt ein Minus dazu, bei $e^{2x}$ eine $2$.`,
+      short: r`$\left(e^{kx}\right)' = k\,e^{kx}$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-exp-power',
+    name: 'e-Funktion wie eine Potenz abgeleitet',
+    wrongFormula: r`\left(e^{2x}\right)' = 2x\,e^{2x - 1}`,
+    why: {
+      detailed: r`Die Potenzregel gilt nur, wenn $x$ in der **Basis** steht, wie bei $x^{3}$. Bei $e^{kx}$ steht $x$ in der **Hochzahl**: Die e-Funktion bleibt beim Ableiten erhalten, dazu kommt die innere Ableitung: $\left(e^{kx}\right)' = k\,e^{kx}$.`,
+      short: r`$\left(e^{kx}\right)' = k\,e^{kx}$, keine Potenzregel.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-quot-sign',
+    name: 'Quotientenregel: Reihenfolge im Zähler vertauscht',
+    wrongFormula: r`\left(\frac{u}{v}\right)' = \frac{u \cdot v' - u' \cdot v}{v^{2}}`,
+    why: {
+      detailed: r`Im Zähler der Quotientenregel steht **zuerst** die Ableitung des Zählers: $\frac{u' \cdot v - u \cdot v'}{v^{2}}$. Vertauscht man die beiden Glieder, hat die ganze Ableitung das falsche Vorzeichen, und Hoch- und Tiefpunkte tauschen später die Rollen.`,
+      short: r`$\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^{2}}$, $u'$ zuerst.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-quot-square',
+    name: 'Quotientenregel: Nenner nicht quadriert',
+    wrongFormula: r`\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v}`,
+    why: {
+      detailed: r`Bei der Quotientenregel steht im Nenner das **Quadrat** des alten Nenners: $v^{2}$. Lass es als Klammer hoch $2$ stehen, dann lässt sich später leicht kürzen.`,
+      short: r`Im Nenner steht $v^{2}$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-quot-separate',
+    name: 'Zähler und Nenner einzeln abgeleitet',
+    wrongFormula: r`\left(\frac{x^{2} + 1}{x - 2}\right)' = \frac{2x}{1}`,
+    why: {
+      detailed: r`Einen Bruch leitet man nicht ab, indem man oben und unten einzeln ableitet. Steht $x$ im Nenner, braucht man die Quotientenregel: $\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}$.`,
+      short: r`Quotientenregel, nicht $\frac{u'}{v'}$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  {
+    id: 'unt-tan-d-trig-sign',
+    name: r`Ableitung von $\sin$ oder $\cos$ mit falschem Vorzeichen`,
+    wrongFormula: r`(\cos x)' = \sin x`,
+    why: {
+      detailed: r`Es gilt $(\sin x)' = \cos x$, aber $(\cos x)' = -\sin x$, mit **Minus**. Merkhilfe: $\sin$, $\cos$, $-\sin$, $-\cos$, $\sin$ … ist die Reihe der Ableitungen.`,
+      short: r`$(\cos x)' = -\sin x$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  // ---------------------------------------------------------------- Tangente an einer Stelle (M13 Schritt 7a)
+  {
+    id: 'unt-tan-swap',
+    name: 'Funktionswert und Steigung vertauscht',
+    wrongFormula: r`t(x) = f(x_0)\,(x - x_0) + f'(x_0)`,
+    why: {
+      detailed: r`Der Berührpunkt hat die Höhe $f(x_0)$, die Tangente hat die Steigung $m = f'(x_0)$: Die Höhe kommt aus $f$, die Steigung aus der **Ableitung**. Hier sind die beiden vertauscht. Tangente: $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$.`,
+      short: r`Höhe $f(x_0)$, Steigung $f'(x_0)$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-y-minus',
+    name: 'Mit dem falschen Vorzeichen der Stelle eingesetzt',
+    wrongFormula: r`x_0 = 2:\ f(-2) \text{ statt } f(2)`,
+    why: {
+      detailed: r`Setze die Stelle genau so ein, wie sie dasteht, und setze sie in Klammern, wenn sie negativ ist: $(-2)^{2} = 4$, aber $(-2)^{3} = -8$. Hier ist mit dem Gegenteil der Stelle gerechnet.`,
+      short: r`Stelle mit Vorzeichen in Klammern einsetzen.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-e0',
+    name: '$e^{0}$ falsch ausgerechnet',
+    wrongFormula: r`e^{0} = 0`,
+    why: {
+      detailed: r`Jede Zahl hoch $0$ ist $1$, also auch $e^{0} = 1$ (nicht $0$ und nicht $e$). An der Stelle $x_0 = 0$ wird jedes $e^{kx}$ zu $1$.`,
+      short: r`$e^{0} = 1$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-power-times',
+    name: 'Potenz als Produkt ausgerechnet',
+    wrongFormula: r`2^{3} = 2 \cdot 3`,
+    why: {
+      detailed: r`$x^{n}$ heißt $n$-mal $x$ **malnehmen**: $2^{3} = 2 \cdot 2 \cdot 2$, nicht $2 \cdot 3$. Rechne jede Potenz einzeln aus, bevor du mit der Zahl davor malnimmst.`,
+      short: r`$2^{3} = 2 \cdot 2 \cdot 2$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-eq-sign',
+    name: 'In der Tangentengleichung $(x + x_0)$ statt $(x - x_0)$',
+    wrongFormula: r`x_0 = 2:\ t(x) = m\,(x + 2) + f(2)`,
+    why: {
+      detailed: r`Die Tangente geht durch den Berührpunkt $B\left(x_0 \mid f(x_0)\right)$: $t(x) = m\,(x - x_0) + f(x_0)$. Mit $x = x_0$ wird die Klammer $0$ und $t(x_0) = f(x_0)$. Mit $(x + x_0)$ geht die Gerade nicht durch $B$. Probe: Setze $x_0$ in deine Tangente ein.`,
+      short: r`$t(x) = m\,(x - x_0) + f(x_0)$, Probe bei $x_0$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-eq-intercept',
+    name: 'Funktionswert als Achsenabschnitt genommen',
+    wrongFormula: r`t(x) = m\,x + f(x_0)`,
+    why: {
+      detailed: r`In $t(x) = m\,x + b$ ist $b$ die Höhe bei $x = 0$, nicht beim Berührpunkt. Die Höhe $f(x_0)$ gehört zur Stelle $x_0$: $t(x) = m\,(x - x_0) + f(x_0)$, also $b = f(x_0) - m \cdot x_0$. Nur bei $x_0 = 0$ ist $b = f(x_0)$.`,
+      short: r`$b = f(x_0) - m \cdot x_0$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  {
+    id: 'unt-tan-eq-normal',
+    name: 'Normale statt Tangente',
+    wrongFormula: r`t(x) = -\frac{1}{m}\,(x - x_0) + f(x_0)`,
+    why: {
+      detailed: r`Mit der Steigung $-\frac{1}{m}$ steht die Gerade **senkrecht** auf der Tangente, das ist die Normale. Die Tangente hat dieselbe Steigung wie der Graph: $m = f'(x_0)$.`,
+      short: r`Tangente: Steigung $f'(x_0)$; Normale: $-\frac{1}{f'(x_0)}$.`,
+    },
+    card: CURVE_CARD.tangente,
+  },
+  // ---------------------------------------------------------------- Waagrechte Tangenten (M13 Schritt 7a)
+  {
+    id: 'unt-tan-den-root',
+    name: 'Nullstelle des Nenners als Stelle mit $f\'(x) = 0$',
+    wrongFormula: r`f'(x) = \frac{x^{2} - 4x}{(x - 2)^{2}}:\ x = 2`,
+    why: {
+      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist $f$ gar nicht definiert (Pol), dort gibt es keine Tangente. Die Nullstellen des Nenners gehören nie dazu.`,
+      short: r`Nur der Zähler von $f'$ wird $0$ gesetzt.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-root-missing',
+    name: 'Eine Lösung von $f\'(x) = 0$ vergessen',
+    wrongFormula: r`x^{2} - 2x - 3 = 0:\ x = 3`,
+    why: {
+      detailed: r`Zerlege $f'$ ganz in Faktoren: Jeder Linearfaktor gibt eine eigene Stelle. Eine quadratische Gleichung hat meist **zwei** Lösungen: In $x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^{2} - q}$ gehören beide Vorzeichen vor der Wurzel dazu. Prüfe am Grad: Eine Ableitung vom Grad $n$ hat bis zu $n$ Nullstellen.`,
+      short: r`Alle Faktoren von $f'$, bei der $pq$-Formel $\pm$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-exp-zero',
+    name: '$e^{kx} = 0$ als Lösung genommen',
+    wrongFormula: r`(x - 1)\,e^{x} = 0:\ x = 1 \text{ oder } x = 0`,
+    why: {
+      detailed: r`$e^{kx}$ ist **immer positiv**, nie $0$. Ein Produkt mit $e^{kx}$ ist also nur $0$, wenn der andere Faktor $0$ ist. $x = 0$ ergibt $e^{0} = 1$, nicht $0$.`,
+      short: r`$e^{kx} > 0$, nie $0$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-ln-one',
+    name: r`$\ln 1 = 1$ gerechnet`,
+    wrongFormula: r`e^{2x} = 1 \;\Rightarrow\; 2x = 1`,
+    why: {
+      detailed: r`Logarithmieren: $e^{kx} = 1 \;\Leftrightarrow\; kx = \ln 1$. Und $\ln 1 = 0$, weil $e^{0} = 1$ ist (nicht $\ln 1 = 1$, das wäre $\ln e$).`,
+      short: r`$\ln 1 = 0$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-exp-none',
+    name: '„$e^{kx}$ wird nie $1$“ statt „nie $0$“',
+    wrongFormula: r`e^{2x} - 1 = 0:\ \text{keine Lösung}`,
+    why: {
+      detailed: r`$e^{kx}$ wird nie $0$, aber $1$ sehr wohl: $e^{0} = 1$. Bringe die Zahl auf die andere Seite und logarithmiere: $e^{kx} = 1 \;\Leftrightarrow\; kx = \ln 1$.`,
+      short: r`$e^{kx} = 1$ hat eine Lösung.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-period',
+    name: 'Nur eine Lösung der Tangens-Gleichung',
+    wrongFormula: r`\tan x = 1:\ x = \frac{\pi}{4}`,
+    why: {
+      detailed: r`Der Tangens ist **periodisch** mit der Periode $\pi$: Mit $x$ ist auch $x + \pi$, $x + 2\pi$, … eine Lösung, ebenso $x - \pi$. Eine Funktion wie $e^{x}\sin x$ hat darum unendlich viele waagrechte Tangenten: $x_n = x_0 + n\pi$ mit $n \in \mathbb{Z}$.`,
+      short: r`$\tan$ hat die Periode $\pi$: $+\,n\pi$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-period-2pi',
+    name: r`Tangens mit der Periode $2\pi$`,
+    wrongFormula: r`\tan x = 1:\ x = \frac{\pi}{4} + 2n\pi`,
+    why: {
+      detailed: r`Sinus und Kosinus haben die Periode $2\pi$, der Tangens aber $\pi$: $\tan(x + \pi) = \frac{-\sin x}{-\cos x} = \tan x$. Mit $+\,2n\pi$ fehlt jede zweite Lösung.`,
+      short: r`$\tan$: Periode $\pi$, nicht $2\pi$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-tan-sign',
+    name: 'Beim Umformen zum Tangens das Vorzeichen verloren',
+    wrongFormula: r`\sin x + \cos x = 0 \;\Rightarrow\; \tan x = 1`,
+    why: {
+      detailed: r`Bringe ein Glied auf die andere Seite, bevor du teilst: Aus $\sin x + \cos x = 0$ wird $\sin x = -\cos x$, geteilt durch $\cos x$: $\tan x = -1$. Das Vorzeichen wechselt beim Herüberbringen.`,
+      short: r`Erst herüberbringen (Vorzeichen!), dann durch $\cos x$ teilen.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-art-swapped',
+    name: 'Hochpunkt und Tiefpunkt vertauscht',
+    wrongFormula: r`f' \colon + \to -:\ \text{Tiefpunkt}`,
+    why: {
+      detailed: r`Wechselt $f'$ von $+$ nach $-$, steigt $f$ erst und fällt dann: ein **Hochpunkt**. Von $-$ nach $+$: erst fallen, dann steigen, ein **Tiefpunkt**. Prüfe das Vorzeichen von $f'$ an je einer Stelle links und rechts.`,
+      short: r`$+ \to -$: Hochpunkt, $- \to +$: Tiefpunkt.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-art-saddle',
+    name: 'Sattelpunkt für ein Extremum gehalten',
+    wrongFormula: r`f'(x) = 4x^{2}(x - 3):\ x = 0 \text{ Extremum}`,
+    why: {
+      detailed: r`$f'(x_0) = 0$ heißt nur: Die Tangente ist waagrecht. Ein Extremum gibt es erst, wenn $f'$ dort das **Vorzeichen wechselt**. An einer doppelten Nullstelle von $f'$ (Faktor zum Quadrat) wechselt es nicht: Der Graph steigt (oder fällt) weiter, das ist ein **Sattelpunkt**.`,
+      short: r`Doppelte Nullstelle von $f'$: kein Vorzeichenwechsel, Sattelpunkt.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-art-none',
+    name: 'Extremum übersehen',
+    wrongFormula: r`f' \colon - \to +:\ \text{kein Extremum}`,
+    why: {
+      detailed: r`Wechselt $f'$ an der Stelle das Vorzeichen, ändert $f$ dort die Richtung: Es gibt ein Extremum. Kein Extremum (Sattelpunkt) ist es nur, wenn das Vorzeichen von $f'$ links und rechts **gleich** ist, etwa an einer doppelten Nullstelle von $f'$.`,
+      short: r`Vorzeichenwechsel von $f'$: Extremum.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-art-f2',
+    name: 'Aus $f\'\'(x_0) = 0$ auf „kein Extremum“ geschlossen',
+    wrongFormula: r`f(x) = x^{4}:\ f''(0) = 0 \;\Rightarrow\; \text{kein Extremum}`,
+    why: {
+      detailed: r`Der Test mit $f''$ entscheidet nur, wenn $f''(x_0) \ne 0$ ist. Bei $f''(x_0) = 0$ sagt er **nichts**: Es kann ein Extremum sein oder ein Sattelpunkt. Dann hilft das Vorzeichen von $f'$ links und rechts der Stelle. Bei einer dreifachen Nullstelle von $f'$ wechselt es.`,
+      short: r`$f''(x_0) = 0$: Vorzeichenwechsel von $f'$ prüfen.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-art-same',
+    name: 'Alle Stellen derselben Art',
+    wrongFormula: r`x_n = \frac{\pi}{4} + n\pi:\ \text{alles Hochpunkte}`,
+    why: {
+      detailed: r`Zwischen zwei Hochpunkten muss der Graph fallen und wieder steigen, also liegt dazwischen ein Tiefpunkt. Bei $x_n = x_0 + n\pi$ wechseln sich Hoch- und Tiefpunkte ab: Die Art wiederholt sich erst nach $2\pi$.`,
+      short: r`Hoch- und Tiefpunkte wechseln sich ab.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-h-vertical',
+    name: 'Senkrechte Gerade $x = x_0$ statt waagrechter Tangente',
+    wrongFormula: r`\text{waagrechte Tangente bei } x_0 = 1:\ x = 1`,
+    why: {
+      detailed: r`Eine Gleichung $x = 1$ beschreibt eine **senkrechte** Gerade. Eine waagrechte Gerade hat überall dieselbe Höhe: $y = c$. Die Höhe ist der Funktionswert an der Stelle: $y = f(x_0)$.`,
+      short: r`Waagrecht: $y = f(x_0)$.`,
+    },
+    card: CURVE_CARD.waagrecht,
+  },
+  {
+    id: 'unt-tan-h-zero',
+    name: 'Steigung $0$ mit der Höhe $0$ verwechselt',
+    wrongFormula: r`f'(x_0) = 0 \;\Rightarrow\; t(x) = 0`,
+    why: {
+      detailed: r`$f'(x_0) = 0$ ist die **Steigung** der Tangente, nicht ihre Höhe. Die Tangente $t(x) = 0 \cdot (x - x_0) + f(x_0)$ liegt auf der Höhe $f(x_0)$. Nur wenn auch $f(x_0) = 0$ ist, ist sie die $x$-Achse.`,
+      short: r`Höhe der Tangente: $f(x_0)$.`,
+    },
+    card: CURVE_CARD.waagrecht,
   },
 ]
 

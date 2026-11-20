@@ -3,12 +3,14 @@ paths:
   - "src/engine/curve/**"
   - "src/engine/explain/curveCards.ts"
   - "e2e/curve.spec.ts"
+  - "e2e/tangents.spec.ts"
 ---
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig), Einzelheiten unter „… : so gebaut“.
+6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“
+fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -85,3 +87,18 @@ Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-
   `unt-asy-side`, `unt-asy-degree`, `-inverted`, `-lead-only`). `Choice.curveSketch`/`ExamOption.curveSketch` → `ui/draw/CurveChoice.tsx`.
   „Herauszoomen“: `sketch.ts` `sketchView`/`traceCurve` (aus `sketchFigure` herausgelöst), `ZOOM_FACTORS` 1, 4, 16, `zoomViews`, `edgeGap`,
   `zoomCaption` (vergleicht nur, wenn der Abstand außen kleiner ist). Klausur: Teil e) `e-skizze` (Notizen in `klausur.md`).
+- Tangenten (7a): Baustein `tangenten` (Code 91, `TANGENT_QUESTION`), nicht in `CURVE_QUESTIONS` (die Tests der gebrochen-rationalen Fragen gehen über
+  diese Liste); Funktionen `polynome`, `efunktion` (ohne Nummern) neben `gebrochen`, Mengen `…+tangenten` in jeder Stufe (`TANGENT_COMBOS`).
+  `curveEngine.ts`: `buildUntersuchenTask` verteilt nach dem Baustein der Nummer; `nextCurveSeed` nimmt die Fragen zu Brüchen nur mit `gebrochen`, die
+  Tangenten nur mit einer angekreuzten Funktion (`tangentFamilyOf(level, s)`, eigener Zufall `untersuchen-tangente:…`).
+  `curve/tangentFns.ts`: Werte `EVal` (Summe c·e^n, `evLatex`, `lineLatex` mit `\cdot x` bei e), Terme `TTerm` (Teile Polynom · e^(kx + n) · sin/cos,
+  Nenner hoch power; `termValue`, `termExact` an ganzen Stellen, Winkelfunktionen nur bei 0, `eZero` für den Fehler e^0), `TFn` je Form mit eigener
+  LaTeX-Schreibweise, falschen Ableitungen `dWrongs`, Rechenweg `dHow`, Stellen `crit` (Ordnung, Art aus dem Vorzeichen eine halbe Einheit links und
+  rechts) oder `periodic` (tan x = ±1), `solve`, `solveWrongs`, `x0s`. Formen `TANGENT_SHAPES[Stufe][Funktion]` (p2, p3, p3d, p4e, p4s, p4t, p5, p5s aus
+  `polyRootsOf` und `integrate`; q1, q2, q3; e0, e1 mit `solveForP`, e2). `curve/tangentTasks.ts`: Art je Nummer `tangentKindOf` (stelle, waagrecht,
+  Stufe 5 auch beides; gebrochen in Stufe 1 nur stelle), Schritte `ableitung`, `stellen`, `art`, `tangenten` (waagrecht), `punkt` (Berührpunkt und
+  Steigung), `gleichung`; eigenes `choiceStep` (Karten der gewählten Fehler kommen dazu). Ergebnis `resultGraph` aus `curve/tangentGraph.ts`
+  (`tangentGraph`: Kurve, Tangente `t`, kurze waagrechte Striche, Punkte B/H/T/S, Fehler (x + x₀) bzw. Normale nur, wenn im Bild). Form mit Art,
+  Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (33) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
+  (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
+  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.
