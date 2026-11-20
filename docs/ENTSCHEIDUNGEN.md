@@ -3087,3 +3087,32 @@ Neue Entscheidungen unten anfügen.
 - 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
   kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
   dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
+- 20.11.2026: M10 Schritt 3b geteilt und Schritt 3b-1 gebaut (Baustein „Kräfte addieren und zerlegen“ in „Kräfte“, Spur B). Entscheidungen:
+  - **Teilung von 3b:** 3b-1 Kräfte addieren und zerlegen samt Last an zwei Seilen und zwei Schleppern (die Tabelle der Tätigkeiten im Plan nennt
+    „Kräfte addieren und zerlegen (auch Last an zwei Seilen)“), 3b-2 Seile und Rollen (Körper über eine Rolle, zwei Körper über eine Rolle, Kette
+    von Körpern; Bild „Körper über eine Rolle zum Abspielen“), 3b-3 Federn (Hooke, Kennlinien, parallel und in Reihe; Bild „Ersatzfeder“). Jeder Teil
+    hat ein eigenes neues Bild, wie im Plan vorgesehen.
+  - **Zwei Rechenarten:** „resultierende“ (Kräfte addieren: rechter Winkel, Komponenten, Kosinussatz-Form der Formelsammlung, komponentenweise,
+    drei Kräfte, Gleichgewicht) und „seilkraefte“ (Kraft zerlegen: Last in der Mitte, Durchhang, Höchstlast, zwei verschieden geneigte Seile,
+    zwei Schlepper). Das Ergebnis ist immer ein Betrag, denn der freie Modus kennt nur eine Zahl mit Einheit; nach der Richtung fragt ein Schritt
+    davor.
+  - **Winkel wie in der Formelsammlung:** gegen die $x$-Achse, gegen den Uhrzeigersinn, von $0^\circ$ bis $360^\circ$; die Formel mit dem Winkel
+    $\varphi$ zwischen den Kräften und Plus. Richtungen auf Klausurniveau liegen im zweiten bis vierten Quadranten, denn im ersten wäre „Quadrant
+    übersehen“ gar keine falsche Antwort. Eine falsche Richtung, die dieselbe ist wie die richtige ($-30^\circ$ und $330^\circ$), fällt weg.
+  - **Bild ohne neues Bauteil:** Das Vektorbild aus M7 (`VectorFigure`, ohne Gitter) zeichnet die Daten aus `phys/forceSum.ts`: Kräfte am
+    gemeinsamen Punkt im Verhältnis ihrer Beträge, beim Ergebnis das Krafteck daneben (bei flachen Seilen darunter, sonst würde das Bild sehr
+    breit), in das die Kräfte vom Angriffspunkt hineingleiten. Vor dem Ergebnis steht nur Gegebenes; unbekannte Seilkräfte stehen gleich lang mit
+    „nicht maßstäblich“ da. „Typischen Fehler zeigen“ bei fünf Arten: Beträge addiert (roter Pfeil zu lang), Minus im Kosinussatz (die andere
+    Diagonale), Quadrant übersehen (Pfeil in die falsche Richtung), Haltekraft in Richtung der resultierenden, halbe Last je Seil bzw. vertauschte
+    Winkel (das Krafteck schließt sich nicht). Die Winkelbögen der einzelnen Kräfte fallen bei drei Kräften weg (sie überdeckten sich); die Winkel
+    stehen im Text.
+  - **Fehler:** 20 neue (`phys-zl-…`), dazu aus „Gewicht und Gravitation“ und „Einheiten“ Masse statt Gewichtskraft, mal und geteilt
+    verwechselt, Masse nicht in kg und Zentimeter nicht umgerechnet. „Taschenrechner im Bogenmaß“ steht in PHYSIK.md bei den Würfen und kommt hier
+    zum ersten Mal vor. „Sinus statt Tangens“ beim Durchhang ist gestrichen: Bei so flachen Seilen sind beide Werte fast gleich, der Fehler wäre nie
+    als eigene Antwort erschienen.
+  - **Situation vor den Zahlen:** beim Gleichgewicht und beim Durchhang wird die Situation gewählt, bevor die Zahlen gezogen werden (ohne
+    gezieltes Üben); sonst kamen Situationen, deren Zahlen immer passen (Drohne im Wind), zu oft dran.
+  - **Gemeinsame Hilfe `valueChoices`:** Ein falscher Wert unter $10^{-12}$ fällt weg, denn er stünde als „0“ da. Aufgefallen bei „Gewicht und
+    Gravitation“ (Zentimeter nicht umgerechnet, Kraft um $10^{-13}\,\mathrm{N}$), weil durch die neuen Aufgaben dort andere Aufgaben gezogen werden.
+  - **Denkfehler-Namen:** `phys-mis-pythagoras-jeder-winkel` ist neu, weil es `phys-mis-immer-pythagoras` schon mit anderem Namen bei den
+    Verschiebungen gibt.

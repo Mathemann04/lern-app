@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
-**Schritt 3a fertig** (20.11.2026, 3a-1 Freikörperbild und Newtons Axiome; 3a-2 Kraft und Beschleunigung; 3a-3 Gewicht und Gravitation); als
-Nächstes 3b (Kräfte addieren und zerlegen, Seile und Rollen, Federn).
+**Schritt 3a fertig** (20.11.2026, 3a-1 Freikörperbild und Newtons Axiome; 3a-2 Kraft und Beschleunigung; 3a-3 Gewicht und Gravitation);
+**Schritt 3b-1 fertig** (20.11.2026, Kräfte addieren und zerlegen, Last an zwei Seilen); als Nächstes 3b-2 (Seile und Rollen), dann 3b-3 (Federn).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -482,7 +482,27 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Kräften aufeinander zu und Maßlinien für $r$, $R$, $h$, $d$ und die halben Durchmesser (im Abstands-Schritt schon in der Frage; Bahnen
        maßstäblich, wo es geht, sonst mit Hinweis). Der freie Modus zeigt jetzt auch Kräftebilder (auch bei „Kraft und Beschleunigung“).
        9 Wissensfragen, 18 neue Rechenfehler (dazu „Masse nicht in kg“ und „Vorsatz nicht umgerechnet“), 9 neue Denkfehler, vier Lernkarten.
-   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
+   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn. Geteilt (20.11.2026):
+     - **3b-1 (fertig, 20.11.2026):** Baustein „Kräfte addieren und zerlegen“ (Id `zerlegen`) mit zwei Rechenarten, alles auch frei (Ergebnis ist
+       immer ein Betrag; die Richtung fragt ein Schritt davor). „resultierende“: Grundlagen zwei Kräfte im rechten Winkel (resultierende Kraft oder
+       eine Teilkraft mit dem Pythagoras; Schlepper, Schlitten, Boot mit Seitenwind, Zaunpfosten, Haken mit Lampe und Kabel, Lastkahn, Kiste,
+       Wetterballon, Kranhaken, Flugzeug) und eine schräge Kraft in Komponenten (Winkel gegen die Waagerechte oder die Senkrechte; Schlitten,
+       Rollkoffer, Rasenmäher, Kinderwagen, Treidelpferd, Bollerwagen, Abschleppseil, Schrubber, Skistock, Baumstamm); Vertiefung zwei Kräfte mit
+       dem Winkel $\varphi$ zwischen sich ($F_\mathrm{res} = \sqrt{F_1^2 + F_2^2 + 2\,F_1\,F_2\cos\varphi}$, spitz oder stumpf) und zwei Kräfte mit
+       Winkeln gegen die $x$-Achse komponentenweise; Klausurniveau drei Kräfte mit Richtung samt Quadrant (Ergebnis im zweiten bis vierten Quadranten)
+       und die dritte Kraft, die zwei Kräfte im Gleichgewicht hält (Ring, verankertes Boot, Drohne im Wind, Ballon an der Leine, Zaunpfosten mit
+       Strebe, Knotenblech). „seilkraefte“: Grundlagen Last in der Mitte eines Seils oder an zwei Ketten (Seilkraft oder Gewichtskraft; zwölf
+       Lasten von Straßenlampe bis Container); Vertiefung Seil mit Durchhang (Masse, Winkel aus Spannweite oder Seillänge und Durchhang, auch in cm,
+       dann Seilkraft) und größte Last bei begrenzter Seilkraft (Gewichtskraft oder Masse); Klausurniveau Last an zwei verschieden geneigten Seilen
+       und zwei Schlepper zu beiden Seiten der Fahrtrichtung, je Ansatz in zwei Richtungen, allgemeine Lösung, Zahl. Neues Bild „Kräfteparallelogramm
+       und Krafteck“ (`phys/forceSum.ts`, gezeichnet vom Vektorbild aus M7 ohne Gitter): vor dem Ergebnis nur Gegebenes, beim Ergebnis zum
+       Abspielen (Kräfte gleiten aneinander, das Krafteck schließt sich) und „Typischen Fehler zeigen“. 9 Wissensfragen, 20 neue Rechenfehler
+       (dazu vier aus „Gewicht und Gravitation“ und „Einheiten“), 14 Denkfehler, vier Lernkarten.
+     - **3b-2:** Baustein „Seile und Rollen“: Körper auf dem Tisch über eine Rolle mit hängendem Körper (mit und ohne Reibung), zwei hängende Körper
+       über einer Rolle, Kette von Körpern am Seil (Seilkraft = Masse dahinter mal $a$); je Körper ein Freikörperbild, gleiche Beschleunigung und
+       Seilkraft. Neues Bild „Körper über eine Rolle zum Abspielen“. „Extra hoch“.
+     - **3b-3:** Baustein „Federn“: Hookesches Gesetz, Kennlinien (linear, progressiv, degressiv), Federn parallel und in Reihe mit Ersatzfeder,
+       Gummi an beiden Enden gezogen, Feder mit angehängter Last. Neues Bild „Ersatzfeder“ (Federn dehnen sich auf Knopfdruck). „Extra hoch“.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
@@ -929,6 +949,15 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   ab, im Weltraum keine Gravitation, Anziehung fällt einfach mit dem Abstand, hängt nur von den Massen ab oder wächst mit dem Abstand (wie ein
   Gummiband), Abstand von der Oberfläche, Federwaage zeigt überall die Masse, $g$ hängt nur von der Masse ab, ein kleinerer Himmelskörper hat immer
   das kleinere $g$.
+  Seit 3b-1 (`phys-zl-…`, Prüfung in `phys/zerlegen.test.ts`): Beträge einfach addiert oder abgezogen, Wurzel im Pythagoras vergessen, Plus und
+  Minus im Pythagoras vertauscht, Pythagoras bei schrägen Kräften, Minus im Kosinussatz, Sinus und Kosinus vertauscht (Winkel gegen die falsche
+  Achse), Tangens statt Sinus oder Kosinus, durch die Winkelfunktion geteilt statt malgenommen, Taschenrechner im Bogenmaß, Vorzeichen einer
+  Komponente, Komponenten addiert statt Pythagoras, Quadrant übersehen, Komponenten im Tangens vertauscht, Haltekraft in Richtung der resultierenden,
+  Last nur einem Seil zugerechnet, Neigung der Seile vergessen, ganze statt halbe Spannweite, gegebene Kraft im Ansatz vergessen, Winkel der Seile
+  vertauscht, Seilkräfte gleich groß angenommen. Denkfehler: Resultierende größer als die Summe, falsche Diagonale, Komponenten zusätzlich zur Kraft,
+  senkrechte Komponente bewirkt nichts, steilere Schnur zieht stärker vorwärts, Pythagoras bei jedem Winkel, größerer Winkel gibt größere
+  Resultierende, im Gleichgewicht alle Kräfte gleich groß, straffes Seil muss weniger tragen, jedes Seil trägt die halbe Last, das flachere Seil trägt
+  mehr, beide Seile ziehen gleich stark, Seil lässt sich waagerecht spannen, arctan liefert immer die Richtung.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:

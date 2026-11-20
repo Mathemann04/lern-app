@@ -132,4 +132,61 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$. Bei gleicher Masse ist die Masse eines kleineren Himmelskörpers dichter gepackt, und man steht näher an seinem Mittelpunkt: Der Radius steht im Nenner.`,
     short: T`Bei gleicher Masse: kleiner $R$, größeres $g$.`,
   },
+  // Kräfte addieren und zerlegen (Schritt 3b-1)
+  'phys-mis-res-ueber-summe': {
+    detailed: T`Die resultierende Kraft ist am größten, wenn beide Kräfte in dieselbe Richtung zeigen; dann ist sie $F_1 + F_2$. Jeder Winkel dazwischen macht sie kleiner, bis $|F_1 - F_2|$ bei entgegengesetzten Kräften.`,
+    short: T`Höchstens $F_1 + F_2$.`,
+  },
+  'phys-mis-falsche-diagonale': {
+    detailed: 'Die resultierende Kraft greift am selben Punkt an wie die beiden Kräfte: Sie ist die Diagonale, die vom gemeinsamen Angriffspunkt ausgeht. Die andere Diagonale verbindet die beiden Spitzen; sie gehört zur Differenz der Kräfte.',
+    short: 'Die Diagonale vom Angriffspunkt aus.',
+  },
+  'phys-mis-komponenten-zusaetzlich': {
+    detailed: 'Die Komponenten sind die Kraft selbst, nur in zwei Teile zerlegt. Man rechnet entweder mit der schrägen Kraft oder mit ihren beiden Komponenten, nie mit allen dreien zugleich; sonst zählt man dieselbe Kraft doppelt.',
+    short: 'Die Komponenten ersetzen die Kraft.',
+  },
+  'phys-mis-komponente-unwirklich': {
+    detailed: 'Beide Komponenten wirken wirklich: Beim Schlitten zieht die waagerechte nach vorn, die senkrechte hebt ihn ein wenig an, sodass er weniger stark auf den Schnee drückt (die Normalkraft wird kleiner).',
+    short: 'Auch die senkrechte Komponente wirkt.',
+  },
+  'phys-mis-steiler-zieht-mehr': {
+    detailed: T`Die waagerechte Komponente ist $F\cos\alpha$: Je steiler die Schnur, desto größer $\alpha$ und desto kleiner der Kosinus. Bei gleicher Kraft zieht eine flache Schnur am stärksten vorwärts; eine steile hebt mehr an.`,
+    short: T`Vorwärts: $F\cos\alpha$, wird mit $\alpha$ kleiner.`,
+  },
+  'phys-mis-pythagoras-jeder-winkel': {
+    detailed: T`Der Pythagoras gilt nur im rechten Winkel. Bei einem anderen Winkel $\varphi$ zwischen den Kräften kommt $2\,F_1\,F_2\cos\varphi$ dazu: Bei spitzem Winkel ist die resultierende Kraft größer, bei stumpfem kleiner.`,
+    short: 'Nur im rechten Winkel.',
+  },
+  'phys-mis-winkel-krafteck': {
+    detailed: 'Je weiter zwei Kräfte auseinanderzeigen, desto mehr ziehen sie gegeneinander: Die resultierende Kraft wird kleiner. Der Winkel im Krafteck (gegenüber der resultierenden Kraft) ist 180° minus der Winkel zwischen den Kräften; nur für ihn gilt „größerer Winkel, längere Seite“.',
+    short: 'Größerer Winkel zwischen den Kräften: kleinere resultierende Kraft.',
+  },
+  'phys-mis-gleichgewicht-gleich-gross': {
+    detailed: 'Im Gleichgewicht ergeben die Kräfte als Pfeile addiert den Nullvektor, ihre Beträge können ganz verschieden sein. Jede Kraft ist so groß wie die resultierende der anderen und zeigt ihr entgegen.',
+    short: 'Die Pfeile ergeben zusammen den Nullvektor.',
+  },
+  'phys-mis-straff-entlastet': {
+    detailed: T`Ein straff gespanntes Seil ist flach. Ein flaches Seil trägt mit seinem kleinen senkrechten Anteil $F_\mathrm{S}\sin\alpha$ die Last; damit das reicht, muss die Seilkraft groß sein. Darum reißen straff gespannte Leinen leichter.`,
+    short: 'Flacher heißt größere Seilkraft.',
+  },
+  'phys-mis-seilkraft-halbe-last': {
+    detailed: T`Die halbe Gewichtskraft je Seil gilt nur, wenn beide senkrecht hängen. Ein schräges Seil trägt senkrecht nur $F_\mathrm{S}\sin\alpha$; die Seilkraft selbst ist $\frac{F_\mathrm{G}}{2\sin\alpha}$, also größer.`,
+    short: 'Schräge Seile ziehen stärker.',
+  },
+  'phys-mis-flach-traegt-mehr': {
+    detailed: 'Die waagerechten Anteile beider Seile sind gleich groß. Das steilere Seil hat bei gleichem waagerechtem Anteil den größeren senkrechten Anteil und trägt damit den größeren Teil der Last; seine Kraft ist größer.',
+    short: 'Das steilere Seil trägt mehr.',
+  },
+  'phys-mis-seile-gleich': {
+    detailed: 'Gleich groß sind im Gleichgewicht die waagerechten Anteile der beiden Seilkräfte, nicht die Kräfte selbst. Nur bei gleichen Winkeln ziehen beide Seile gleich stark.',
+    short: 'Nur die waagerechten Anteile sind gleich.',
+  },
+  'phys-mis-seil-waagerecht': {
+    detailed: T`Ein ganz waagerechtes Seil hat keinen senkrechten Anteil, der die Last tragen könnte. Aus $2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$ folgt: Für $\alpha \to 0$ wächst die Seilkraft über alle Grenzen. Ein Seil mit Last hängt immer etwas durch.`,
+    short: 'Ohne Durchhang trägt das Seil nichts.',
+  },
+  'phys-mis-rechner-quadrant': {
+    detailed: T`$\arctan$ liefert nur Winkel zwischen $-90^\circ$ und $90^\circ$. Für $\frac{F_y}{F_x}$ ist es gleich, ob beide Komponenten positiv oder beide negativ sind; die Richtungen unterscheiden sich aber um $180^\circ$. Den Quadranten liest man an den Vorzeichen von $F_x$ und $F_y$ ab.`,
+    short: 'Den Quadranten an den Vorzeichen ablesen.',
+  },
 }

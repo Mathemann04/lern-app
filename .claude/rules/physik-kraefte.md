@@ -88,3 +88,22 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   Folgefehler, Bilder: Pfeile, Maßlinien von Mittelpunkt zu Mittelpunkt, maßstäbliche Bahnen), `kraefte.test.ts` prüft die Fehler ohne `phys-kb-` und
   `phys-grav-`; Browser-Test `e2e/physik-gravitation.spec.ts`. Seit 3a-3 zeigt der freie Modus `resultForces` (`FreeTaskScreen.tsx`), und `valueLatex`/
   `toRat` rechnen über `preciseRat` (Werte bis $10^{23}$ und um $10^{-8}$).
+- Baustein „Kräfte addieren und zerlegen“ (3b-1, Id `zerlegen`, Fragen ab Nummer 41, Teil `ZL` in `bank/kraefte.ts`) `generators/zerlegen.ts`, zwei
+  Rechenarten, beide frei (Ergebnis immer ein Betrag; Richtung als Schritt davor, Einheit `'°'` nur geführt). „resultierende“: `R_VARIANTS` je Stufe
+  (1 `senkrecht-res`/`senkrecht-teil` mit `SQUARES`, `komponente-h`/`-v` mit `SLANTS`; 2 `schraeg` mit `PAIRS` spitz/stumpf, `komponenten` mit
+  `PLANES` und `PATTERNS`; 3 `drei` nur Quadrant II bis IV, `gleichgewicht` mit `BALANCES`). „seilkraefte“: `S_VARIANTS` (1 `seil-h`/`seil-v`/`last-h`/
+  `last-v` mit `HANGS`, h doppelt gewichtet; 2 `durchhang` tan/sin mit `gap` und `line`, `hoechstlast` mit `limits`; 3 `unsym` mit `UNEVENS`, `schlepper`
+  mit `TOWS`). Je Art eine Liste der Fehler (`…_RULES`), Stufenlisten `RESULTIERENDE_LEVEL_RULES`, `SEILKRAEFTE_LEVEL_RULES`. Situation vor den Zahlen
+  (`balance`, `hang` außerhalb von `retry`, nur ohne Fokus). Helfer: `numberStep` (signed für Komponenten und Winkel, `scale`; Winkel mit gleicher
+  Richtung fallen weg), `formulaStep` (falsche Formel mit Wert unter 6 % neben der richtigen: neu ziehen), `componentSteps` (Summe oder Gleichgewicht mit
+  `sign`), `magnitudeStep` (weitergerechnete Fehler der Komponenten), `richtungStep` mit `directionWrongs`, `fn` für `\sin`/`\cos` in String.raw (nie
+  `\${…}` schreiben, das wird nicht eingesetzt). Form `zl:<Stufe>:<Art>:…`. Fehler `phys-zl-…` (20) mit `course: KRAEFTE`, dazu `phys-grav-masse-gewicht`,
+  `phys-grav-mal-geteilt`, `phys-kb-masse-nicht-kg`, `phys-vorsatz-nicht-umgerechnet`. Karten `phys-kraft-komponenten`, `phys-kraefteparallelogramm`,
+  `phys-krafteck`, `phys-last-zwei-seile`. Bilder `phys/forceSum.ts` als `VectorDrawing` mit `scene` (gezeichnet von `ui/draw/VectorFigure.tsx`, also
+  `data-testid="vector-figure"`): `pairDrawing` (Parallelogramm, Fehler `sum`/`diagonal`), `componentDrawing`, `polygonDrawing` (Krafteck rechts daneben,
+  nur der Bogen der Ergebniskraft), `knotDrawing` (Krafteck darunter bei flachen Seilen unter 40°, sonst daneben; Fehler als Krafteck, das sich nicht
+  schließt), `sagDrawing` (Maße, flache Seile steiler gezeichnet), `towDrawing`. Erster Schritt: `drawing` nur mit Gegebenem (unbekannte Seilkräfte gleich
+  lang, „nicht maßstäblich“), Ergebnis `resultDrawing` mit Phasen. Tests `phys/zerlegen.test.ts` (Angaben samt Gradzahlen aus dem Text, eigene Vektorsummen,
+  Knoten und Schlepper mit der Cramerschen Regel, Formeln und Ansätze mit `parseLatexEquation` eingesetzt, jeder falsche Wert jedes Schritts seinem Fehler
+  zugeordnet, Krafteck schließt sich), `kraefte.test.ts` prüft die Fehler ohne `phys-zl-`; Browser-Test `e2e/physik-zerlegen.spec.ts`. Im Fließtext nie
+  „null“ (Tests suchen es als Platzhalter): $0$ bzw. $\vec 0$.

@@ -131,6 +131,8 @@ export function valueChoices(rng: Rng, correct: number, wrong: readonly Wrong[],
   const kept: Wrong[] = []
   for (const w of wrong) {
     if (!Number.isFinite(w.value) || (opts.positive && !(w.value > 0))) continue
+    // seit 3b-1: ein winziger Wert stünde als „0“ da (valueLatex), wäre also nicht der Wert seines Fehlers
+    if (w.value !== 0 && Math.abs(w.value) < 1e-12) continue
     if (w.sameValue) {
       kept.push(w)
       continue

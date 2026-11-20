@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 31). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 31), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 41). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -18,6 +18,7 @@ const FK = 'freikoerper'
 const AX = 'axiome'
 const GG = 'grundgesetz'
 const GR = 'gravitation'
+const ZL = 'zerlegen'
 const CARD = {
   gewicht: 'phys-masse-gewicht',
   gesetz: 'phys-gravitationsgesetz',
@@ -31,6 +32,10 @@ const CARD = {
   bewegung: 'phys-kraft-bewegung',
   widerstand: 'phys-fahrwiderstand',
   faktor: 'phys-kraft-faktor',
+  komponenten: 'phys-kraft-komponenten',
+  parallelogramm: 'phys-kraefteparallelogramm',
+  krafteck: 'phys-krafteck',
+  seile: 'phys-last-zwei-seile',
 } as const
 
 // ---------------------------------------------------------------- Freikörperbild
@@ -825,6 +830,204 @@ const GR_SATELLIT = single({
   cards: [CARD.abstand],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_ABSTAND, GR_ABSTAND_R, GR_PLANET, GR_WAAGEN, GR_SATELLIT]
+// ---------------------------------------------------------------- Kräfte addieren und zerlegen (Schritt 3b-1)
+
+const ZL_GRENZEN = multiAt(1)({
+  id: 'ph-k-zl-grenzen',
+  no: 141,
+  fact: 'resultant-range',
+  part: ZL,
+  title: 'Wie groß kann die Summe sein?',
+  prompt: T`Zwei Kräfte $F_1 = 30\,\mathrm{N}$ und $F_2 = 40\,\mathrm{N}$ greifen am selben Punkt an. Welche Aussagen über ihre resultierende Kraft stimmen?`,
+  correct: [T`Zeigen beide in dieselbe Richtung, ist sie $70\,\mathrm{N}$ groß.`, T`Stehen beide senkrecht aufeinander, ist sie $50\,\mathrm{N}$ groß.`],
+  wrong: [
+    { id: 'f1', text: T`Sie ist immer $70\,\mathrm{N}$ groß, egal wie die Kräfte zueinander stehen.`, misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Kräfte haben eine Richtung. Was bleibt von zwei gleich großen Kräften übrig, die in entgegengesetzte Richtungen ziehen?', short: 'Was ist bei entgegengesetzten Kräften?' } },
+    { id: 'f2', text: T`Schließen die Kräfte einen spitzen Winkel ein, ist sie größer als $70\,\mathrm{N}$.`, misconception: 'phys-mis-res-ueber-summe', why: { detailed: 'Wann ziehen zwei Kräfte am stärksten zusammen: wenn sie einen Winkel bilden oder wenn sie genau in dieselbe Richtung zeigen?', short: 'Wann ziehen sie am stärksten zusammen?' } },
+    { id: 'f3', text: T`Stehen beide senkrecht aufeinander, ist sie $40\,\mathrm{N}$ groß, so groß wie die größere.`, misconception: 'phys-mis-resultierende-groesste', why: { detailed: 'Im rechten Winkel bilden die Kräfte die Seiten eines Rechtecks; die resultierende Kraft ist seine Diagonale. Ist eine Diagonale so lang wie die längere Seite?', short: 'Wie lang ist die Diagonale eines Rechtecks?' } },
+  ],
+  hint: T`Die resultierende Kraft ist die Diagonale des Kräfteparallelogramms; im rechten Winkel gilt der Pythagoras.`,
+  explanation: {
+    detailed: T`In dieselbe Richtung addieren sich die Beträge: $70\,\mathrm{N}$. Im rechten Winkel ist die resultierende Kraft die Diagonale: $\sqrt{(30\,\mathrm{N})^2 + (40\,\mathrm{N})^2} = 50\,\mathrm{N}$. Entgegengesetzt bleiben $10\,\mathrm{N}$. Mehr als $70\,\mathrm{N}$ geht nie, weniger als $10\,\mathrm{N}$ auch nicht.`,
+    short: T`Zwischen $10\,\mathrm{N}$ und $70\,\mathrm{N}$, im rechten Winkel $50\,\mathrm{N}$.`,
+  },
+  cards: [CARD.parallelogramm],
+})
+
+const ZL_DIAGONALE = single({
+  id: 'ph-k-zl-diagonale',
+  no: 142,
+  level: 1,
+  fact: 'parallelogram-diagonal',
+  part: ZL,
+  title: 'Kräfteparallelogramm',
+  prompt: 'Zwei Kräfte greifen am selben Punkt an; aus ihren Pfeilen zeichnet man ein Parallelogramm. Welche Strecke gibt die resultierende Kraft an?',
+  correct: { id: 'r', text: 'Die Diagonale, die vom gemeinsamen Angriffspunkt der beiden Kräfte ausgeht.' },
+  wrong: [
+    { id: 'f1', text: 'Die andere Diagonale, von der Spitze der einen Kraft zur Spitze der anderen.', misconception: 'phys-mis-falsche-diagonale', why: { detailed: 'Wo greift die resultierende Kraft an, wenn sie die beiden Kräfte ersetzen soll? Beginnt die Strecke von Spitze zu Spitze dort?', short: 'Wo greift die resultierende Kraft an?' } },
+    { id: 'f2', text: 'Die längere der beiden Seiten des Parallelogramms, also die größere Kraft.', misconception: 'phys-mis-resultierende-groesste', why: { detailed: 'Die resultierende Kraft ersetzt beide Kräfte zusammen. Kann die kleinere Kraft dabei einfach wegfallen?', short: 'Fällt die kleinere Kraft einfach weg?' } },
+    { id: 'f3', text: 'Zwei Seiten des Parallelogramms hintereinander, also beide Längen zusammen.', misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Die Summe der Längen stimmt nur, wenn beide Kräfte in dieselbe Richtung zeigen. Hier bilden sie ein Parallelogramm. Welche einzelne Strecke führt vom Angriffspunkt zur Spitze der Kette?', short: 'Welche einzelne Strecke führt zur Spitze der Kette?' } },
+  ],
+  hint: 'Legt man die zweite Kraft an die Spitze der ersten, reicht die resultierende Kraft vom Anfang bis zur Spitze der zweiten.',
+  explanation: {
+    detailed: 'Die resultierende Kraft ist die Diagonale des Kräfteparallelogramms, die vom gemeinsamen Angriffspunkt ausgeht. Dasselbe ergibt das Krafteck: die zweite Kraft an die Spitze der ersten legen, dann vom Anfang zur letzten Spitze. Die andere Diagonale gehört zur Differenz der Kräfte.',
+    short: 'Diagonale vom Angriffspunkt aus.',
+  },
+  cards: [CARD.parallelogramm],
+})
+
+const ZL_SCHLITTEN = single({
+  id: 'ph-k-zl-schlitten',
+  no: 143,
+  level: 1,
+  fact: 'sled-components',
+  part: ZL,
+  title: 'Schräge Zugkraft',
+  prompt: 'Ein Kind zieht einen Schlitten an einer Schnur, die schräg nach oben zeigt. Was gilt für die beiden Komponenten der Zugkraft?',
+  correct: { id: 'r', text: 'Die waagerechte zieht den Schlitten vorwärts, die senkrechte hebt ihn ein wenig an.' },
+  wrong: [
+    { id: 'f1', text: 'Sie wirken zusätzlich zur Zugkraft; die Schnur übt also drei Kräfte auf den Schlitten aus.', misconception: 'phys-mis-komponenten-zusaetzlich', why: { detailed: 'Die Komponenten entstehen, indem man die Zugkraft in zwei Teile zerlegt. Wie viele Kräfte übt die eine Schnur dann wirklich aus?', short: 'Wie viele Kräfte übt die Schnur aus?' } },
+    { id: 'f2', text: 'Je steiler die Schnur bei gleicher Kraft, desto stärker zieht sie den Schlitten vorwärts.', misconception: 'phys-mis-steiler-zieht-mehr', why: { detailed: T`Der Anteil nach vorn ist $F\cos\alpha$. Was macht der Kosinus, wenn der Winkel gegen den Boden wächst?`, short: T`Was macht $\cos\alpha$ bei größerem Winkel?` } },
+    { id: 'f3', text: 'Nur die waagerechte Komponente wirkt wirklich; die senkrechte ist bloß ein Rechentrick.', misconception: 'phys-mis-komponente-unwirklich', why: { detailed: 'Zieht man eine Kiste schräg nach oben, drückt sie weniger stark auf den Boden. Woher kommt das?', short: 'Warum drückt der Schlitten weniger auf den Schnee?' } },
+  ],
+  hint: 'Zerlege die Zugkraft in einen Anteil längs des Bodens und einen senkrecht dazu.',
+  explanation: {
+    detailed: T`Die schräge Zugkraft $F$ wirkt genauso wie ihre beiden Komponenten zusammen: $F\cos\alpha$ zieht nach vorn, $F\sin\alpha$ hebt an, sodass der Schlitten weniger auf den Schnee drückt. Man rechnet entweder mit der Kraft oder mit ihren Komponenten, nie mit beidem.`,
+    short: 'Die Komponenten ersetzen die Zugkraft.',
+  },
+  cards: [CARD.komponenten],
+})
+
+const ZL_LEINE = single({
+  id: 'ph-k-zl-leine',
+  no: 241,
+  level: 2,
+  fact: 'taut-line',
+  part: ZL,
+  title: 'Straffe Wäscheleine',
+  prompt: 'In der Mitte einer Wäscheleine hängt ein nasses Badetuch. Die Leine wird straffer gespannt, sodass sie weniger durchhängt. Was passiert mit der Kraft in der Leine?',
+  correct: { id: 'r', text: 'Sie wird größer: Eine flachere Leine braucht mehr Kraft, um das Tuch zu tragen.' },
+  wrong: [
+    { id: 'f1', text: 'Sie wird kleiner, weil die straffe Leine weniger durchhängt und das Tuch leichter trägt.', misconception: 'phys-mis-straff-entlastet', why: { detailed: T`Welcher Anteil der Seilkraft trägt das Tuch nach oben? Wie groß ist er bei einer fast waagerechten Leine?`, short: 'Welcher Anteil trägt das Tuch?' } },
+    { id: 'f2', text: 'Sie bleibt gleich, denn jede Hälfte der Leine trägt immer die halbe Gewichtskraft.', misconception: 'phys-mis-seilkraft-halbe-last', why: { detailed: 'Die halbe Gewichtskraft trägt jede Hälfte nach oben. Zieht eine schräge Leine nur nach oben?', short: 'Zieht eine schräge Leine nur nach oben?' } },
+    { id: 'f3', text: 'Sie bleibt gleich, weil sich die Gewichtskraft des Tuchs nicht ändert.', misconception: 'phys-mis-seilkraft-halbe-last', why: { detailed: 'Die Gewichtskraft bleibt gleich, ja. Aber wie viel davon trägt eine schräge Leine pro Newton ihrer Kraft, und hängt das vom Winkel ab?', short: 'Hängt das Tragen vom Winkel ab?' } },
+  ],
+  hint: T`Senkrecht tragen beide Hälften zusammen das Tuch: $2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$. Was passiert, wenn $\alpha$ kleiner wird?`,
+  explanation: {
+    detailed: T`Aus $2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$ folgt $F_\mathrm{S} = \frac{F_\mathrm{G}}{2\sin\alpha}$. Straffer heißt flacher, also kleineres $\alpha$ und kleineres $\sin\alpha$: Die Kraft in der Leine wächst. Darum reißen straff gespannte Leinen leichter.`,
+    short: 'Flacher heißt größere Seilkraft.',
+  },
+  cards: [CARD.seile],
+})
+
+const ZL_STUMPF = single({
+  id: 'ph-k-zl-stumpf',
+  no: 242,
+  level: 2,
+  fact: 'obtuse-angle',
+  part: ZL,
+  title: 'Stumpfer Winkel',
+  prompt: T`Zwei Kräfte schließen einen stumpfen Winkel ein, etwa $120^\circ$. Wie groß ist ihre resultierende Kraft im Vergleich zu $\sqrt{F_1^2 + F_2^2}$?`,
+  correct: { id: 'r', text: T`Kleiner, weil die beiden Kräfte teilweise gegeneinander ziehen; $\cos\varphi$ ist negativ.` },
+  wrong: [
+    { id: 'f1', text: T`Größer, weil der Winkel zwischen den beiden Kräften größer als $90^\circ$ ist.`, misconception: 'phys-mis-winkel-krafteck', why: { detailed: 'Stell dir zwei Personen vor, die an einer Kiste ziehen. Ziehen sie stärker zusammen, wenn sie fast in dieselbe Richtung ziehen oder fast gegeneinander?', short: 'Wann ziehen zwei Personen stärker zusammen?' } },
+    { id: 'f2', text: T`Genauso groß, denn der Pythagoras gilt für zwei Kräfte unter jedem beliebigen Winkel.`, misconception: 'phys-mis-pythagoras-jeder-winkel', why: { detailed: 'Der Pythagoras gilt in einem besonderen Dreieck. Welchen Winkel muss es haben, und haben die Kräfte hier diesen Winkel?', short: 'Wann gilt der Pythagoras?' } },
+    { id: 'f3', text: T`Sie ist $F_1 + F_2$, weil beide Kräfte am selben Punkt angreifen.`, misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Am selben Punkt greifen sie an, ja. Zeigen sie auch in dieselbe Richtung?', short: 'Zeigen sie in dieselbe Richtung?' } },
+  ],
+  hint: T`$F_\mathrm{res} = \sqrt{F_1^2 + F_2^2 + 2\,F_1\,F_2\cos\varphi}$. Welches Vorzeichen hat $\cos\varphi$ bei $\varphi > 90^\circ$?`,
+  explanation: {
+    detailed: T`In $F_\mathrm{res} = \sqrt{F_1^2 + F_2^2 + 2\,F_1\,F_2\cos\varphi}$ ist $\cos 120^\circ = -0{,}5$: Das letzte Glied wird abgezogen, die resultierende Kraft ist kleiner als der Pythagoras-Wert. Bei einem spitzen Winkel wäre sie größer.`,
+    short: T`$\cos\varphi < 0$: kleiner.`,
+  },
+  cards: [CARD.parallelogramm],
+})
+
+const ZL_GLEICHGEWICHT = multiAt(2)({
+  id: 'ph-k-zl-gleichgewicht',
+  no: 243,
+  fact: 'three-forces-balance',
+  part: ZL,
+  title: 'Drei Kräfte im Gleichgewicht',
+  prompt: 'Ein Knoten ist unter drei Kräften in Ruhe. Welche Aussagen stimmen?',
+  correct: ['Legt man die drei Kräfte als Pfeile aneinander, schließt sich das Krafteck.', 'Jede der drei Kräfte ist so groß wie die resultierende der beiden anderen und zeigt ihr entgegen.'],
+  wrong: [
+    { id: 'f1', text: 'Alle drei Kräfte müssen gleich groß sein.', misconception: 'phys-mis-gleichgewicht-gleich-gross', why: { detailed: 'Denk an eine Lampe an zwei verschieden geneigten Seilen. Ziehen beide Seile und die Gewichtskraft gleich stark?', short: 'Lampe an zwei verschiedenen Seilen?' } },
+    { id: 'f2', text: 'Die größte der drei Kräfte ist so groß wie die beiden anderen zusammen.', misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Das stimmt nur, wenn alle drei auf einer Geraden liegen. Im Allgemeinen bilden sie ein Dreieck. Ist eine Dreiecksseite so lang wie die beiden anderen zusammen?', short: 'Ist eine Dreiecksseite so lang wie die anderen zusammen?' } },
+    { id: 'f3', text: 'Die drei Beträge ergeben zusammen $0\,\mathrm{N}$.', misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Beträge sind nie negativ. Was genau verschwindet im Gleichgewicht: die Beträge oder die Pfeile zusammen?', short: 'Was genau verschwindet?' } },
+  ],
+  hint: T`Gleichgewicht heißt $\vec F_1 + \vec F_2 + \vec F_3 = \vec 0$, als Pfeile addiert.`,
+  explanation: {
+    detailed: T`Im Gleichgewicht ergeben die Kräfte als Pfeile addiert den Nullvektor: Aneinandergelegt kommen sie zum Anfang zurück, das Krafteck schließt sich. Daraus folgt $\vec F_3 = -(\vec F_1 + \vec F_2)$; die Beträge können ganz verschieden sein.`,
+    short: 'Das Krafteck schließt sich.',
+  },
+  cards: [CARD.krafteck],
+})
+
+const ZL_ZWEI_SEILE = single({
+  id: 'ph-k-zl-zwei-seile',
+  no: 341,
+  level: 3,
+  fact: 'steeper-rope',
+  part: ZL,
+  title: 'Welches Seil trägt mehr?',
+  prompt: T`Eine Lampe hängt an zwei Seilen: Seil 1 ist um $60^\circ$, Seil 2 um $20^\circ$ gegen die Waagerechte geneigt. Welches Seil zieht stärker?`,
+  correct: { id: 'r', text: 'Das steile Seil 1: Sein großer senkrechter Anteil trägt mehr von der Last.' },
+  wrong: [
+    { id: 'f1', text: 'Das flache Seil 2, weil ein flaches Seil immer stärker gespannt werden muss.', misconception: 'phys-mis-flach-traegt-mehr', why: { detailed: 'Waagerecht müssen sich die beiden Seilkräfte aufheben. Welches Seil braucht dafür bei gleichem waagerechtem Anteil die größere Kraft?', short: 'Was gilt für die waagerechten Anteile?' } },
+    { id: 'f2', text: 'Beide gleich stark, weil sich ihre waagerechten Anteile aufheben müssen.', misconception: 'phys-mis-seile-gleich', why: { detailed: 'Gleich sind die waagerechten Anteile. Bei welchem Seil ist der waagerechte Anteil ein kleiner Teil der ganzen Seilkraft?', short: 'Gleich sind nur die waagerechten Anteile.' } },
+    { id: 'f3', text: 'Beide tragen je die halbe Last der Lampe, egal wie sie geneigt sind.', misconception: 'phys-mis-seilkraft-halbe-last', why: { detailed: 'Die halbe Last je Seil gilt nur, wenn beide senkrecht hängen. Was ändert sich bei schrägen Seilen?', short: 'Gilt das auch für schräge Seile?' } },
+  ],
+  hint: T`Waagerecht: $F_1\cos 60^\circ = F_2\cos 20^\circ$. Welche Kraft muss größer sein?`,
+  explanation: {
+    detailed: T`Waagerecht heben sich die Anteile auf: $F_1\cos 60^\circ = F_2\cos 20^\circ$, also $F_1 = F_2 \cdot \frac{\cos 20^\circ}{\cos 60^\circ} \approx 1{,}9\,F_2$. Das steile Seil zieht fast doppelt so stark; mit $F_1 = \frac{F_\mathrm{G}\cos 20^\circ}{\sin 80^\circ} \approx 0{,}95\,F_\mathrm{G}$ trägt es fast die ganze Lampe.`,
+    short: 'Das steilere Seil trägt mehr.',
+  },
+  cards: [CARD.seile],
+})
+
+const ZL_WAAGERECHT = single({
+  id: 'ph-k-zl-waagerecht',
+  no: 342,
+  level: 3,
+  fact: 'horizontal-rope',
+  part: ZL,
+  title: 'Ganz straff?',
+  prompt: 'Kann man ein Seil mit einer Last in der Mitte so straff spannen, dass es ganz waagerecht bleibt?',
+  correct: { id: 'r', text: 'Nein: Ein waagerechtes Seil trägt senkrecht nichts, die Kraft müsste unendlich sein.' },
+  wrong: [
+    { id: 'f1', text: 'Ja, wenn man nur stark genug an beiden Enden zieht und das Seil diese Kraft aushält.', misconception: 'phys-mis-seil-waagerecht', why: { detailed: 'Welche Kraft trägt die Last nach oben? Wie groß ist der senkrechte Anteil einer waagerechten Seilkraft, egal wie stark sie ist?', short: 'Was trägt die Last nach oben?' } },
+    { id: 'f2', text: 'Ja, und dann trägt jede der beiden Seilhälften genau die halbe Gewichtskraft der Last.', misconception: 'phys-mis-seilkraft-halbe-last', why: { detailed: 'Die halbe Gewichtskraft trägt jede Hälfte nach oben. In welche Richtung zieht ein waagerechtes Seil?', short: 'In welche Richtung zieht ein waagerechtes Seil?' } },
+    { id: 'f3', text: 'Ja, denn je straffer ein Seil gespannt ist, desto weniger muss es von der Last tragen.', misconception: 'phys-mis-straff-entlastet', why: { detailed: T`Rechne mit $F_\mathrm{S} = \frac{F_\mathrm{G}}{2\sin\alpha}$ nach: Was passiert, wenn das Seil flacher wird?`, short: 'Was passiert, wenn das Seil flacher wird?' } },
+  ],
+  hint: T`$2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$. Was ist $\sin 0^\circ$?`,
+  explanation: {
+    detailed: T`Senkrecht muss $2\,F_\mathrm{S}\sin\alpha = F_\mathrm{G}$ gelten. Für $\alpha \to 0^\circ$ geht $\sin\alpha \to 0$, die nötige Seilkraft wächst über alle Grenzen. Ein Seil mit Last hängt immer etwas durch.`,
+    short: T`Für $\alpha \to 0$ wächst $F_\mathrm{S}$ über alle Grenzen.`,
+  },
+  cards: [CARD.seile],
+})
+
+const ZL_QUADRANT = single({
+  id: 'ph-k-zl-quadrant',
+  no: 343,
+  level: 3,
+  fact: 'direction-quadrant',
+  part: ZL,
+  title: 'Richtung aus den Komponenten',
+  prompt: T`Eine Kraft hat die Komponenten $F_x = -30\,\mathrm{N}$ und $F_y = 40\,\mathrm{N}$. Der Taschenrechner zeigt für $\arctan\frac{40}{-30}$ den Wert $-53{,}1^\circ$. Unter welchem Winkel gegen die $x$-Achse zeigt die Kraft?`,
+  correct: { id: 'r', text: T`$126{,}9^\circ$: nach links oben, im zweiten Quadranten.` },
+  wrong: [
+    { id: 'f1', text: T`$-53{,}1^\circ$, so wie es der Taschenrechner anzeigt.`, misconception: 'phys-mis-rechner-quadrant', why: { detailed: T`$-53{,}1^\circ$ zeigt nach rechts unten. Wohin zeigt eine Kraft mit $F_x < 0$ und $F_y > 0$?`, short: T`Wohin zeigt sie mit $F_x < 0$, $F_y > 0$?` } },
+    { id: 'f2', text: T`$53{,}1^\circ$, denn das Minus gehört nur zu $F_x$ und fällt weg.`, misconception: 'phys-mis-rechner-quadrant', why: { detailed: T`$53{,}1^\circ$ ist der Hilfswinkel, eine Richtung nach rechts oben. Zeigt die Kraft nach rechts?`, short: 'Zeigt die Kraft nach rechts?' } },
+    { id: 'f3', text: T`$233{,}1^\circ$, denn bei negativem $F_x$ kommen immer $180^\circ$ zum Hilfswinkel dazu.`, misconception: 'phys-mis-rechner-quadrant', why: { detailed: T`$233{,}1^\circ$ zeigt nach links unten. Welches Vorzeichen hat dann $F_y$?`, short: T`Welches Vorzeichen hätte $F_y$?` } },
+  ],
+  hint: 'Skizziere die Komponenten: In welchem Quadranten liegt die Kraft? Der Hilfswinkel ist 53,1°.',
+  explanation: {
+    detailed: T`$F_x < 0$ und $F_y > 0$: Die Kraft zeigt nach links oben, in den zweiten Quadranten. Der Hilfswinkel ist $\arctan\frac{40}{30} = 53{,}1^\circ$, die Richtung also $180^\circ - 53{,}1^\circ = 126{,}9^\circ$. Der Taschenrechner kennt den Quadranten nicht.`,
+    short: T`Zweiter Quadrant: $126{,}9^\circ$.`,
+  },
+  cards: [CARD.krafteck],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_ABSTAND, GR_ABSTAND_R, GR_PLANET, GR_WAAGEN, GR_SATELLIT, ZL_GRENZEN, ZL_DIAGONALE, ZL_SCHLITTEN, ZL_LEINE, ZL_STUMPF, ZL_GLEICHGEWICHT, ZL_ZWEI_SEILE, ZL_WAAGERECHT, ZL_QUADRANT]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

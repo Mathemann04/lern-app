@@ -1895,7 +1895,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_KRAEFTE,
             title: 'Kräfte',
-            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft; bald Gewicht, schiefe Ebene, Reibung, Seile, Federn',
+            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Beschleunigung, Gewicht und Gravitation, Kräfte addieren und zerlegen, Last an zwei Seilen; bald Seile und Rollen, Federn, schiefe Ebene, Reibung',
             icon: 'forces',
             tone: 'rose',
             cards: PHYS_KRAEFTE,
