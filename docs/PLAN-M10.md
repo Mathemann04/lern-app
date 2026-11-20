@@ -481,7 +481,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Pfeile im Verhältnis der $g$; beim Heben gleich lang), Himmelskörper mit Körper an der Oberfläche und Radius, zwei Körper mit gleich langen
        Kräften aufeinander zu und Maßlinien für $r$, $R$, $h$, $d$ und die halben Durchmesser (im Abstands-Schritt schon in der Frage; Bahnen
        maßstäblich, wo es geht, sonst mit Hinweis). Der freie Modus zeigt jetzt auch Kräftebilder (auch bei „Kraft und Beschleunigung“).
-       9 Wissensfragen, 18 neue Rechenfehler (dazu „Masse nicht in kg“ und „Vorsatz nicht umgerechnet“), 6 neue Denkfehler, vier Lernkarten.
+       9 Wissensfragen, 18 neue Rechenfehler (dazu „Masse nicht in kg“ und „Vorsatz nicht umgerechnet“), 9 neue Denkfehler, vier Lernkarten.
    - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
@@ -924,10 +924,11 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Seit 3a-3 (`phys-grav-…`, Prüfung in `phys/gravitation.test.ts`): bei $F_\mathrm{G} = m\,g$ mal und geteilt verwechselt, falsch herum
   umgestellt, Masse und Gewichtskraft gleichgesetzt, $g$ des falschen Himmelskörpers, Masse mit dem Ort umgerechnet, Gewichtskraft unverändert
   übernommen, Verhältnis falsch herum; im Gravitationsgesetz $r$ nicht quadriert, Massen addiert, $g$ statt $G$, Masse des Körpers in $g$ stehen
-  gelassen; Durchmesser statt Radius, Abstand der Oberflächen statt der Mittelpunkte, Höhe statt Abstand vom Mittelpunkt, Höhe vergessen, der
-  schwerere Körper zieht stärker, Wurzel beim Abstand vergessen, Abstand vom Mittelpunkt als Höhe. Denkfehler: Masse hängt vom Ort ab, im Weltraum
-  keine Gravitation, Anziehung fällt einfach mit dem Abstand, Abstand von der Oberfläche, Federwaage zeigt überall die Masse, $g$ hängt nur von
-  der Masse ab.
+  gelassen; Durchmesser statt Radius, Abstand der Oberflächen statt der Mittelpunkte, Höhe statt Abstand vom Mittelpunkt, Höhe vergessen, Kraft
+  und Gegenkraft nach den Massen verschieden groß, Wurzel beim Abstand vergessen, Abstand vom Mittelpunkt als Höhe. Denkfehler: Masse hängt vom Ort
+  ab, im Weltraum keine Gravitation, Anziehung fällt einfach mit dem Abstand, hängt nur von den Massen ab oder wächst mit dem Abstand (wie ein
+  Gummiband), Abstand von der Oberfläche, Federwaage zeigt überall die Masse, $g$ hängt nur von der Masse ab, ein kleinerer Himmelskörper hat immer
+  das kleinere $g$.
   Seit 3a-1 (`phys-fk-…`, `errorRules.ts`): im Freikörperbild Gegenkraft auf die Unterlage, Kraft auf einen anderen Körper, Kraft ohne
   Berührung, Kraft in Bewegungsrichtung, Hangabtrieb zusätzlich zur Gewichtskraft, Normalkraft senkrecht nach oben, Gewichtskraft senkrecht
   zur Ebene, Reibung falsch herum, Reibung ohne Grund, Trägheitskraft im ruhenden System, Seilkraft nicht längs des Seils; vergessen:

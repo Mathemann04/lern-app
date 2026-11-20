@@ -727,8 +727,8 @@ const GR_ABSTAND = single({
   correct: { id: 'r', text: 'Sie wird ein Viertel so groß.' },
   wrong: [
     { id: 'f1', text: 'Sie wird halb so groß.', misconception: 'phys-mis-abstand-linear', why: { detailed: T`Sieh nach, mit welcher Hochzahl $r$ im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ steht.`, short: T`Welche Hochzahl hat $r$?` } },
-    { id: 'f2', text: 'Gar nicht, denn die Kraft hängt nur von den Massen ab.', misconception: 'phys-mis-abstand-linear', why: { detailed: 'Steht der Abstand im Gravitationsgesetz oder nicht? Und wo, im Zähler oder im Nenner?', short: 'Steht der Abstand im Gesetz?' } },
-    { id: 'f3', text: 'Sie wird viermal so groß.', misconception: 'phys-mis-abstand-linear', why: { detailed: 'Werden zwei Körper weiter auseinandergerückt, ziehen sie sich stärker oder schwächer an? Wo steht der Abstand im Gesetz?', short: 'Stärker oder schwächer?' } },
+    { id: 'f2', text: 'Gar nicht, denn die Kraft hängt nur von den Massen ab.', misconception: 'phys-mis-abstand-egal', why: { detailed: 'Steht der Abstand im Gravitationsgesetz oder nicht? Und wo, im Zähler oder im Nenner?', short: 'Steht der Abstand im Gesetz?' } },
+    { id: 'f3', text: 'Sie wird viermal so groß, wie bei einem Gummiband, das man weiter dehnt.', misconception: 'phys-mis-abstand-verkehrt', why: { detailed: 'Werden zwei Körper weiter auseinandergerückt, ziehen sie sich stärker oder schwächer an? Wo steht der Abstand im Gesetz, im Zähler oder im Nenner?', short: 'Stärker oder schwächer?' } },
   ],
   hint: T`$F = G\,\frac{m_1\,m_2}{r^2}$: Setze $2r$ statt $r$ ein.`,
   explanation: {
@@ -771,7 +771,7 @@ const GR_PLANET = single({
   wrong: [
     { id: 'f1', text: T`Genauso groß wie auf der Erde, weil die Masse gleich ist.`, misconception: 'phys-mis-g-nur-masse', why: { detailed: T`Schreibe $g$ mit dem Gravitationsgesetz auf: $g = G\,\frac{M}{R^2}$. Welche Größe ändert sich hier?`, short: T`Welche Größe in $g = G\,\frac{M}{R^2}$ ändert sich?` } },
     { id: 'f2', text: 'Doppelt so groß, weil man dem Mittelpunkt doppelt so nah ist.', misconception: 'phys-mis-abstand-linear', why: { detailed: T`Mit welcher Hochzahl steht $R$ in $g = G\,\frac{M}{R^2}$?`, short: T`Welche Hochzahl hat $R$?` } },
-    { id: 'f3', text: 'Ein Viertel so groß, weil der Planet kleiner ist.', misconception: 'phys-mis-g-nur-masse', why: { detailed: T`Klein heißt hier nicht leicht: Die Masse ist dieselbe, nur dichter gepackt. Steht $R$ in $g = G\,\frac{M}{R^2}$ im Zähler oder im Nenner?`, short: T`Steht $R$ im Zähler oder im Nenner?` } },
+    { id: 'f3', text: 'Ein Viertel so groß, weil der Planet kleiner ist.', misconception: 'phys-mis-klein-zieht-schwaecher', why: { detailed: T`Klein heißt hier nicht leicht: Die Masse ist dieselbe, nur dichter gepackt. Steht $R$ in $g = G\,\frac{M}{R^2}$ im Zähler oder im Nenner?`, short: T`Steht $R$ im Zähler oder im Nenner?` } },
   ],
   hint: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$. Setze $\frac{R}{2}$ statt $R$ ein.`,
   explanation: {

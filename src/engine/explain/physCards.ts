@@ -1174,7 +1174,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     note: T`$G$ ist die Gravitationskonstante, nicht die Fallbeschleunigung $g$. Alles in SI einsetzen, $r$ in Metern. Doppelter Abstand: ein Viertel der Kraft.`,
     when: 'Wenn die Anziehung zweier Körper gesucht ist, von Kugeln im Labor bis zu Himmelskörpern.',
     examples: [{ phys: { course: KRAEFTE, kind: 'gravitationsgesetz', level: 1, seed: 19, sub: 'kraft' } }, { phys: { course: KRAEFTE, kind: 'gravitationsgesetz', level: 1, seed: 20, sub: 'beide' } }],
-    errors: ['phys-grav-nicht-quadriert', 'phys-grav-summe', 'phys-grav-g-statt-G', 'phys-grav-schwerer-staerker', 'phys-mis-abstand-linear', 'phys-mis-gegenkraft-groesser'],
+    errors: ['phys-grav-nicht-quadriert', 'phys-grav-summe', 'phys-grav-g-statt-G', 'phys-grav-schwerer-staerker', 'phys-mis-abstand-linear', 'phys-mis-abstand-egal', 'phys-mis-abstand-verkehrt', 'phys-mis-gegenkraft-groesser'],
   },
   {
     id: 'phys-fallbeschleunigung',
@@ -1187,7 +1187,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     note: T`$R$ ist der Radius, der halbe Durchmesser, in Metern. Bei gleicher Masse hat ein kleinerer Himmelskörper das größere $g$.`,
     when: 'Wenn $g$ auf einem Himmelskörper aus seiner Masse und seinem Radius gesucht ist, und auf Klausurniveau.',
     examples: [{ phys: { course: KRAEFTE, kind: 'gewicht', level: 3, seed: 21, sub: 'radius' } }, { phys: { course: KRAEFTE, kind: 'gewicht', level: 3, seed: 22, sub: 'durchmesser' } }],
-    errors: ['phys-grav-m-nicht-gekuerzt', 'phys-grav-durchmesser', 'phys-mis-g-nur-masse'],
+    errors: ['phys-grav-m-nicht-gekuerzt', 'phys-grav-durchmesser', 'phys-mis-g-nur-masse', 'phys-mis-klein-zieht-schwaecher'],
   },
   {
     id: 'phys-abstand-mittelpunkte',

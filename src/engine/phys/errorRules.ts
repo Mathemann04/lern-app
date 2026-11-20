@@ -169,7 +169,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Einen Vorsatz vor dem Einsetzen nicht umgerechnet',
     wrongFormula: T`P = \frac{1{,}8\,\mathrm{kJ}}{30\,\mathrm{ms}} = \frac{1800\,\mathrm{J}}{30\,\mathrm{s}}`,
     why: {
-      detailed: T`Bevor Werte in eine Formel kommen, gehören **alle** Vorsätze in Zehnerpotenzen umgerechnet (oder alle Größen in SI-Einheiten). Bleibt ein Milli oder Kilo stehen, liegt das Ergebnis um einen Faktor 1000 oder mehr daneben, obwohl die Formel stimmt.`,
+      detailed: T`Bevor Werte in eine Formel kommen, gehören **alle** Vorsätze in Zehnerpotenzen umgerechnet (oder alle Größen in SI-Einheiten). Bleibt ein Milli, Zenti oder Kilo stehen, liegt das Ergebnis um eine oder mehrere Zehnerpotenzen daneben, obwohl die Formel stimmt.`,
       short: 'Vor dem Einsetzen jeden Vorsatz umrechnen.',
     },
   },
@@ -2886,7 +2886,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Verhältnis falsch herum angewendet',
     wrongFormula: T`F_\mathrm{G,Mond} = F_\mathrm{G,Erde} \cdot \frac{g_\mathrm{Erde}}{g_\mathrm{Mond}}`,
     why: {
-      detailed: 'Prüfe die Richtung mit dem gesunden Menschenverstand: Wo der Himmelskörper schwächer zieht oder der Abstand größer ist, wird die Gewichtskraft kleiner, und dieselbe Kraft trägt mehr Masse. Der Faktor muss also kleiner oder größer als 1 sein, je nachdem. Schreibe das Verhältnis als Bruch mit dem neuen Wert oben und dem alten unten.',
+      detailed: 'Prüfe die Richtung mit dem gesunden Menschenverstand: Wo der Himmelskörper schwächer zieht oder der Abstand größer ist, wird die Gewichtskraft kleiner, und dieselbe Kraft trägt mehr Masse. Überlege vor dem Rechnen, ob das Ergebnis größer oder kleiner werden muss, und wähle den Faktor so, dass es passt.',
       short: 'Richtung prüfen: kleiner oder größer als vorher?',
     },
   },
@@ -2896,7 +2896,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Abstand im Gravitationsgesetz nicht quadriert`,
     wrongFormula: T`F = G\,\frac{m_1\,m_2}{r}`,
     why: {
-      detailed: T`Die Gravitationskraft fällt mit dem **Quadrat** des Abstands: $F = G\,\frac{m_1\,m_2}{r^2}$, auch in jedem Verhältnis zweier Abstände. Die Einheit zeigt es: Nur mit $r^2$ kommt $\mathrm{N}$ heraus.`,
+      detailed: T`Die Gravitationskraft, und damit auch $g$, fällt mit dem **Quadrat** des Abstands vom Mittelpunkt: $F = G\,\frac{m_1\,m_2}{r^2}$. Das gilt auch für jedes Verhältnis zweier Abstände. Mit $r$ statt $r^2$ stimmt auch die Einheit nicht mehr.`,
       short: T`Im Nenner steht $r^2$.`,
     },
   },
@@ -2916,7 +2916,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Fallbeschleunigung $g$ statt Gravitationskonstante $G$`,
     wrongFormula: T`F = 9{,}81 \cdot \frac{m_1\,m_2}{r^2}`,
     why: {
-      detailed: T`Im Gravitationsgesetz steht die Gravitationskonstante $G = 6{,}67 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$, eine winzige Zahl, die überall gilt. Die Fallbeschleunigung $g$ gehört nur zur Erdoberfläche; sie folgt erst aus dem Gesetz, $g = G\,\frac{M}{R^2}$.`,
+      detailed: T`Im Gravitationsgesetz steht die Gravitationskonstante $G = 6{,}67 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$, eine winzige Zahl, die überall gilt. Die Fallbeschleunigung ist keine allgemeine Konstante: $9{,}81\,\mathrm{m/s^2}$ gilt nur an der Erdoberfläche, und jedes $g$ folgt erst aus dem Gesetz, $g = G\,\frac{M}{R^2}$.`,
       short: T`$G$ ist nicht $g$.`,
     },
   },
@@ -2926,7 +2926,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Masse des Körpers in $g$ stehen gelassen`,
     wrongFormula: T`g = G\,\frac{m\,M}{R^2}`,
     why: {
-      detailed: T`Setzt man $m\,g = G\,\frac{m\,M}{R^2}$, steht die Masse $m$ des Körpers auf beiden Seiten und kürzt sich heraus. Darum hängt $g$ nur vom Himmelskörper ab, und auf ihm fallen alle Körper gleich schnell. Bleibt $m$ stehen, ist das Ergebnis eine Kraft, keine Beschleunigung.`,
+      detailed: T`Setzt man $m\,g = G\,\frac{m\,M}{R^2}$, steht die Masse $m$ des Körpers auf beiden Seiten als Faktor und kürzt sich heraus. In $g$ gehört sie also gar nicht hinein, weder als Faktor noch zu $M$ addiert. Darum hängt $g$ nur vom Himmelskörper ab, und auf ihm fallen alle Körper gleich schnell.`,
       short: T`$m$ kürzt sich: $g = G\,\frac{M}{R^2}$.`,
     },
   },
@@ -2973,7 +2973,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   {
     id: 'phys-grav-schwerer-staerker',
     course: KRAEFTE,
-    name: 'Der schwerere Körper zieht stärker',
+    name: 'Kraft und Gegenkraft nach den Massen verschieden groß',
     wrongFormula: T`F_{\text{Erde} \to \text{Mond}} > F_{\text{Mond} \to \text{Erde}}`,
     why: {
       detailed: T`Im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ stehen beide Massen gleichberechtigt: Es gibt nur **eine** Kraft für beide Körper. Nach dem 3. Axiom ziehen sie sich gleich stark an. Verschieden ist nur die Wirkung: Der leichtere Körper wird stärker beschleunigt, $a = \frac{F}{m}$.`,

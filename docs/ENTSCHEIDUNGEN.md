@@ -3038,3 +3038,13 @@ Neue Entscheidungen unten anfügen.
   - **Wissensfragen:** jede falsche Antwort mit eigener Begründung als Frage (die allgemeinen Texte der Denkfehler verrieten sonst die Antwort,
     etwa bei der Raumstation oder den zwei Waagen). Der bekannte Denkfehler „der schwerere Körper übt die größere Kraft aus“ aus 3a-1 zählt auch
     beim Apfel, der die Erde anzieht.
+  - **Nach der unabhängigen Prüfung** (Daten der Himmelskörper, alle Ergebnisse, Folgefehler und die Zahlen der Wissensfragen nachgerechnet:
+    richtig): Drehwaage mit Abständen ab $20\,\mathrm{cm}$ (bei $10\,\mathrm{cm}$ hätten sich die Bleikugeln durchdrungen; ein Test prüft jetzt die
+    Radien aus Masse und Dichte); $g = G\,\frac{m + M}{R^2}$ zählt als „Masse des Körpers in $g$ stehen gelassen“ (der Text zur Summe der Massen
+    sprach von der falschen Einheit, die es dort nicht gibt); $F_\mathrm{G} = \frac{g}{m}$ zählt als „mal und geteilt verwechselt“, nicht als
+    „falsch herum umgestellt“; der Rat „neuer Wert oben“ beim umgedrehten Verhältnis ist gestrichen (er führte beim Heben in den Fehler); Texte zu
+    $g$ statt $G$, zum fehlenden Quadrat und zu nicht umgerechneten Vorsätzen (auch Zenti) allgemeiner; Dativ in den Bildbeschreibungen („über dem
+    Mond“); „Welcher Anteil bleibt?“ statt „Um welchen Faktor kleiner?“ (doppeldeutig); $\sqrt{k}$ mit drei Nachkommastellen, damit man damit
+    weiterrechnen kann; drei neue Denkfehler, wo eine Antwort einen unpassenden trug; beim Satelliten als dritte falsche Antwort „Durchmesser statt
+    Radius“ ($r = 2R + h$), sonst kamen niedrige Bahnen (ISS bei 400 km, Mondfähre) nie dran. Der Test ordnet jetzt jeden falschen Wert jedes
+    Schritts mit eigener Rechnung seinem Fehler zu und wertet die richtigen Formeln mit Zahlen aus.

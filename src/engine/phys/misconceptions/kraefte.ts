@@ -35,4 +35,7 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-r-oberflaeche', name: 'Abstand von der Oberfläche statt vom Mittelpunkt', wrongText: 'Im Gravitationsgesetz ist r die Höhe über dem Boden bzw. der Abstand der Oberflächen.' },
   { id: 'phys-mis-federwaage-masse', name: 'Federwaage zeigt überall die Masse', wrongText: 'Eine Federwaage zeigt auf dem Mond dieselbe Masse an wie auf der Erde.' },
   { id: 'phys-mis-g-nur-masse', name: 'g hängt nur von der Masse des Himmelskörpers ab', wrongText: 'Ein Planet mit der Masse der Erde hat an seiner Oberfläche dasselbe g wie die Erde, egal wie groß er ist.' },
+  { id: 'phys-mis-abstand-egal', name: 'Anziehung hängt nur von den Massen ab', wrongText: 'Wie stark sich zwei Körper anziehen, hängt nur von ihren Massen ab, nicht von ihrem Abstand.' },
+  { id: 'phys-mis-abstand-verkehrt', name: 'Anziehung wächst mit dem Abstand', wrongText: 'Je weiter zwei Körper auseinander sind, desto stärker ziehen sie sich an, wie bei einem gedehnten Gummiband.' },
+  { id: 'phys-mis-klein-zieht-schwaecher', name: 'Kleinerer Himmelskörper hat immer das kleinere g', wrongText: 'Ein kleinerer Planet hat an seiner Oberfläche immer das kleinere g, auch wenn er genauso viel Masse hat.' },
 ]

@@ -74,6 +74,8 @@ export type Celestial = {
   readonly the: string
   readonly on: string
   readonly gen: string
+  // Dativ mit Artikel („dem Mond“), für „über dem Mond“
+  readonly dat: string
   // Fallbeschleunigung an der Oberfläche (m/s²), Masse (kg), mittlerer Radius (km); Werte nach den frei zugänglichen
   // Tabellen der NASA, gerundet
   readonly g: number
@@ -81,18 +83,18 @@ export type Celestial = {
   readonly R: number
 }
 
-export const EARTH: Celestial = { id: 'erde', name: 'Erde', the: 'die Erde', on: 'auf der Erde', gen: 'der Erde', g: G_EARTH, M: [5.97, 24], R: 6371 }
+export const EARTH: Celestial = { id: 'erde', name: 'Erde', the: 'die Erde', on: 'auf der Erde', gen: 'der Erde', dat: 'der Erde', g: G_EARTH, M: [5.97, 24], R: 6371 }
 export const CELESTIALS: readonly Celestial[] = [
   EARTH,
-  { id: 'mond', name: 'Mond', the: 'der Mond', on: 'auf dem Mond', gen: 'des Mondes', g: 1.62, M: [7.35, 22], R: 1737 },
-  { id: 'mars', name: 'Mars', the: 'der Mars', on: 'auf dem Mars', gen: 'des Mars', g: 3.71, M: [6.42, 23], R: 3390 },
-  { id: 'venus', name: 'Venus', the: 'die Venus', on: 'auf der Venus', gen: 'der Venus', g: 8.87, M: [4.87, 24], R: 6052 },
-  { id: 'merkur', name: 'Merkur', the: 'der Merkur', on: 'auf dem Merkur', gen: 'des Merkurs', g: 3.7, M: [3.3, 23], R: 2440 },
-  { id: 'titan', name: 'Titan', the: 'der Saturnmond Titan', on: 'auf dem Saturnmond Titan', gen: 'des Saturnmonds Titan', g: 1.35, M: [1.35, 23], R: 2575 },
-  { id: 'europa', name: 'Europa', the: 'der Jupitermond Europa', on: 'auf dem Jupitermond Europa', gen: 'des Jupitermonds Europa', g: 1.31, M: [4.8, 22], R: 1561 },
-  { id: 'ganymed', name: 'Ganymed', the: 'der Jupitermond Ganymed', on: 'auf dem Jupitermond Ganymed', gen: 'des Jupitermonds Ganymed', g: 1.43, M: [1.48, 23], R: 2634 },
-  { id: 'pluto', name: 'Pluto', the: 'der Zwergplanet Pluto', on: 'auf dem Zwergplaneten Pluto', gen: 'des Zwergplaneten Pluto', g: 0.62, M: [1.3, 22], R: 1188 },
-  { id: 'ceres', name: 'Ceres', the: 'der Zwergplanet Ceres', on: 'auf dem Zwergplaneten Ceres', gen: 'des Zwergplaneten Ceres', g: 0.28, M: [9.38, 20], R: 470 },
+  { id: 'mond', name: 'Mond', the: 'der Mond', on: 'auf dem Mond', gen: 'des Mondes', dat: 'dem Mond', g: 1.62, M: [7.35, 22], R: 1737 },
+  { id: 'mars', name: 'Mars', the: 'der Mars', on: 'auf dem Mars', gen: 'des Mars', dat: 'dem Mars', g: 3.71, M: [6.42, 23], R: 3390 },
+  { id: 'venus', name: 'Venus', the: 'die Venus', on: 'auf der Venus', gen: 'der Venus', dat: 'der Venus', g: 8.87, M: [4.87, 24], R: 6052 },
+  { id: 'merkur', name: 'Merkur', the: 'der Merkur', on: 'auf dem Merkur', gen: 'des Merkurs', dat: 'dem Merkur', g: 3.7, M: [3.3, 23], R: 2440 },
+  { id: 'titan', name: 'Titan', the: 'der Saturnmond Titan', on: 'auf dem Saturnmond Titan', gen: 'des Saturnmonds Titan', dat: 'dem Saturnmond Titan', g: 1.35, M: [1.35, 23], R: 2575 },
+  { id: 'europa', name: 'Europa', the: 'der Jupitermond Europa', on: 'auf dem Jupitermond Europa', gen: 'des Jupitermonds Europa', dat: 'dem Jupitermond Europa', g: 1.31, M: [4.8, 22], R: 1561 },
+  { id: 'ganymed', name: 'Ganymed', the: 'der Jupitermond Ganymed', on: 'auf dem Jupitermond Ganymed', gen: 'des Jupitermonds Ganymed', dat: 'dem Jupitermond Ganymed', g: 1.43, M: [1.48, 23], R: 2634 },
+  { id: 'pluto', name: 'Pluto', the: 'der Zwergplanet Pluto', on: 'auf dem Zwergplaneten Pluto', gen: 'des Zwergplaneten Pluto', dat: 'dem Zwergplaneten Pluto', g: 0.62, M: [1.3, 22], R: 1188 },
+  { id: 'ceres', name: 'Ceres', the: 'der Zwergplanet Ceres', on: 'auf dem Zwergplaneten Ceres', gen: 'des Zwergplaneten Ceres', dat: 'dem Zwergplaneten Ceres', g: 0.28, M: [9.38, 20], R: 470 },
 ]
 const OTHERS = CELESTIALS.filter((c) => c.id !== 'erde')
 const celestial = (id: string) => CELESTIALS.find((c) => c.id === id)!
@@ -166,13 +168,15 @@ type NumberSpec = {
   readonly cards: readonly string[]
   readonly focus: string | undefined
   readonly forces?: ForceFigure
+  // ohne Einheit: mit so vielen Nachkommastellen statt drei gültigen Ziffern (√2 = 1,414, damit man damit weiterrechnen kann)
+  readonly decimals?: number
 }
 
 // Schritt mit einer Zahl als Antwort (Werte in SI, angezeigt in unit). kept: falsche Werte (in SI), die als Antwort dastehen;
 // nur sie werden in späteren Schritten weitergerechnet. free: letzter Schritt, auch frei
 function numberStep(rng: Rng, o: NumberSpec, free: boolean): { step: GuidedStep; kept: Wrong[] } {
   const k = o.unit === '' ? 1 : UNIT_FACTOR[o.unit]
-  const show = (y: number) => (o.unit === '' ? T`${o.sym} = ${valueLatex(y)}` : T`${o.sym} = ${qtyLatex(y, o.unit)}`)
+  const show = (y: number) => (o.unit === '' ? T`${o.sym} = ${o.decimals === undefined ? valueLatex(y) : givenNumber(y, o.decimals)}` : T`${o.sym} = ${qtyLatex(y, o.unit)}`)
   const { choices, kept } = valueChoices(
     rng,
     o.si / k,
@@ -291,23 +295,23 @@ type GVariant = 'F' | 'm' | 'K' | 'mK' | 'hin' | 'zurueck' | 'quer' | 'heben' | 
 export const GEWICHT_LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   1: ['phys-grav-mal-geteilt', 'phys-grav-kehrwert', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
   2: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-grav-masse-aendert', 'phys-grav-gewicht-gleich', 'phys-grav-verhaeltnis-kehrwert'],
-  3: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-grav-summe', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
+  3: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
   4: [],
   5: [],
 }
 const GEWICHT_VARIANTS: Readonly<Record<1 | 2 | 3, readonly GVariant[]>> = { 1: ['F', 'm', 'K', 'mK'], 2: ['hin', 'zurueck', 'quer', 'heben'], 3: ['radius', 'durchmesser'] }
 // Fehler, die eine Art kennt (sonst kommt beim gezielten Üben eine Art dran, in der der Fehler nie dasteht)
 const GEWICHT_VARIANT_RULES: Readonly<Record<GVariant, readonly string[]>> = {
-  F: ['phys-grav-mal-geteilt', 'phys-grav-kehrwert', 'phys-grav-masse-gewicht', 'phys-kb-masse-nicht-kg'],
+  F: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-kb-masse-nicht-kg'],
   m: ['phys-grav-mal-geteilt', 'phys-grav-kehrwert', 'phys-grav-masse-gewicht'],
-  K: ['phys-grav-mal-geteilt', 'phys-grav-kehrwert', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
+  K: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
   mK: ['phys-grav-mal-geteilt', 'phys-grav-kehrwert', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g'],
   hin: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-grav-masse-aendert', 'phys-grav-gewicht-gleich', 'phys-grav-verhaeltnis-kehrwert'],
   zurueck: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-grav-masse-aendert', 'phys-grav-gewicht-gleich', 'phys-grav-verhaeltnis-kehrwert'],
   quer: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-grav-masse-aendert', 'phys-grav-gewicht-gleich', 'phys-grav-verhaeltnis-kehrwert'],
   heben: ['phys-grav-mal-geteilt', 'phys-grav-masse-gewicht', 'phys-grav-falsches-g', 'phys-grav-verhaeltnis-kehrwert'],
-  radius: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-grav-summe', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
-  durchmesser: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-grav-summe', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
+  radius: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
+  durchmesser: ['phys-grav-nicht-quadriert', 'phys-grav-m-nicht-gekuerzt', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-falsches-g', 'phys-kb-masse-nicht-kg'],
 }
 
 const HINT_FG = T`Die Gewichtskraft ist Masse mal Fallbeschleunigung des Himmelskörpers: $F_\mathrm{G} = m\,g$. Die Masse gehört in Kilogramm hinein, $1\,\mathrm{N} = 1\,\mathrm{kg{\cdot}m/s^2}$.`
@@ -332,7 +336,7 @@ function gewichtBasic(rng: Rng, ref: TaskRef, focus: string | undefined, variant
     note = `${thing.who} hat die Masse $m = ${givenLatex(raw, thing.unit)}$. ${gives} Wie groß ist die Gewichtskraft ${thing.gen}${away ? ` ${body.on}` : ''}?`
     const alts: Formula[] = [
       { rule: 'phys-grav-mal-geteilt', tex: T`${fs} = \frac{m}{${gs}}`, value: m / body.g },
-      { rule: 'phys-grav-kehrwert', tex: T`${fs} = \frac{${gs}}{m}`, value: body.g / m },
+      { rule: 'phys-grav-mal-geteilt', tex: T`${fs} = \frac{${gs}}{m}`, value: body.g / m },
       { rule: 'phys-grav-masse-gewicht', tex: T`${fs} = m`, value: m },
       ...(away ? [{ rule: 'phys-grav-falsches-g', tex: T`${fs} = m\,${gE}`, value: m * G_EARTH }] : []),
     ]
@@ -359,7 +363,7 @@ function gewichtBasic(rng: Rng, ref: TaskRef, focus: string | undefined, variant
           { rule: 'phys-grav-mal-geteilt', value: m / body.g },
           ...(kg ? [{ rule: 'phys-grav-masse-gewicht', value: m }] : [{ rule: 'phys-kb-masse-nicht-kg', value: raw * body.g }]),
           ...(away ? [{ rule: 'phys-grav-falsches-g', value: m * G_EARTH }] : []),
-          { rule: 'phys-grav-kehrwert', value: body.g / m },
+          { rule: 'phys-grav-mal-geteilt', value: body.g / m },
         ],
         hint: T`Setze die Masse in Kilogramm in $${fs} = m\,${gs}$ ein; $\mathrm{kg} \cdot \mathrm{m/s^2} = \mathrm{N}$.`,
         detailed: T`$${fs} = ${givenLatex(m, 'kg', 4)} \cdot ${givenLatex(body.g, 'm/s^2')} = ${qtyLatex(F / UNIT_FACTOR[unit], unit)}$.`,
@@ -551,7 +555,7 @@ function hebenTask(rng: Rng, ref: TaskRef, focus: string | undefined): PhysCalc 
   const s1 = valueStep(rng, {
     id: 'kraft',
     title: 'Größte Kraft',
-    question: 'Mit welcher Kraft hält die Last beim Heben auf der Erde gerade das Gleichgewicht?',
+    question: 'Mit welcher Kraft hält man der Last auf der Erde gerade das Gleichgewicht?',
     sym: T`F_\mathrm{max}`,
     si: F,
     unit: uF,
@@ -638,7 +642,7 @@ function fallbeschleunigungTask(rng: Rng, ref: TaskRef, focus: string | undefine
       [
         { rule: 'phys-grav-nicht-quadriert', tex: T`${gs} = \frac{G\,M}{R}`, value: (G_CONST * M) / R },
         { rule: 'phys-grav-m-nicht-gekuerzt', tex: T`${gs} = \frac{G\,m\,M}{R^2}`, value: g * m },
-        { rule: 'phys-grav-summe', tex: T`${gs} = \frac{G\,(m + M)}{R^2}`, value: (G_CONST * (m + M)) / (R * R) },
+        { rule: 'phys-grav-m-nicht-gekuerzt', tex: T`${gs} = \frac{G\,(m + M)}{R^2}`, value: (G_CONST * (m + M)) / (R * R) },
       ],
       focus,
     ),
@@ -773,7 +777,7 @@ export const PAIRS: readonly Pair[] = [
     big: { nom: 'die große Kugel', acc: 'die große Kugel', tex: T`m_2` },
     m1: [0.5, 0.75, 1, 1.5].map(kg),
     m2: [100, 120, 150, 160].map(kg),
-    r: [10, 12, 15, 20, 25].map(cm),
+    r: [20, 22, 25, 30].map(cm),
     rFactor: 100,
   },
   {
@@ -931,7 +935,7 @@ const GESETZ_VARIANT_RULES: Readonly<Record<LVariant, readonly string[]>> = {
   kraft: ['phys-grav-nicht-quadriert', 'phys-grav-summe', 'phys-grav-g-statt-G', 'phys-vorsatz-nicht-umgerechnet'],
   beide: ['phys-grav-nicht-quadriert', 'phys-grav-summe', 'phys-grav-g-statt-G', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-schwerer-staerker'],
   oberflaeche: ['phys-grav-oberflaeche', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-nicht-quadriert'],
-  hoehe: ['phys-grav-hoehe-statt-abstand', 'phys-grav-hoehe-vergessen', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-nicht-quadriert', 'phys-kb-masse-nicht-kg'],
+  hoehe: ['phys-grav-hoehe-statt-abstand', 'phys-grav-hoehe-vergessen', 'phys-grav-durchmesser', 'phys-vorsatz-nicht-umgerechnet', 'phys-grav-nicht-quadriert', 'phys-kb-masse-nicht-kg'],
   'hoehe-gewicht': ['phys-grav-hoehe-statt-abstand', 'phys-grav-nicht-quadriert', 'phys-grav-verhaeltnis-kehrwert', 'phys-grav-gewicht-gleich'],
   bruchteil: ['phys-grav-wurzel-vergessen', 'phys-grav-verhaeltnis-kehrwert', 'phys-grav-abstand-statt-hoehe'],
 }
@@ -1043,7 +1047,7 @@ function oberflaecheTask(rng: Rng, ref: TaskRef, focus: string | undefined): Phy
   const rCm = d + D1 / 2 + D2 / 2
   const r = rCm / 100
   const F = lawOf(m1, m2, r)
-  const note = `Zwei ${mat.words} mit den Durchmessern $D_1 = ${givenLatex(D1, 'cm')}$ und $D_2 = ${givenLatex(D2, 'cm')}$ (Massen $m_1 = ${givenLatex(m1, 'kg')}$ und $m_2 = ${givenLatex(m2, 'kg')}$) liegen so, dass zwischen ihren Oberflächen $d = ${givenLatex(d, 'cm')}$ frei bleiben; ${G_GIVEN}. Mit welcher Kraft ziehen sich die Kugeln an?`
+  const note = `Zwei ${mat.words} mit den Durchmessern $D_1 = ${givenLatex(D1, 'cm')}$ und $D_2 = ${givenLatex(D2, 'cm')}$ (Massen $m_1 = ${givenLatex(m1, 'kg')}$ und $m_2 = ${givenLatex(m2, 'kg')}$) liegen so, dass die Lücke zwischen ihren Oberflächen $d = ${givenLatex(d, 'cm')}$ beträgt; ${G_GIVEN}. Mit welcher Kraft ziehen sich die Kugeln an?`
   // im Bild: große Kugel mit Radius BIG, kleine im Verhältnis der Durchmesser, Lücke im selben Maßstab (mindestens 28 Bildpunkte
   // für den Namen d)
   const rs = BIG * (D1 / D2)
@@ -1166,7 +1170,7 @@ function satelliteTask(rng: Rng, ref: TaskRef, focus: string | undefined): PhysC
   const rKm = body.R + h
   const F = lawOf(m, M, rKm * 1000)
   const note = `${sat.who} ($m = ${givenLatex(raw, sat.unit)}$) kreist $h = ${kmLatex(h)}$ über der Oberfläche ${body.gen}. ${cap(body.the)} hat die Masse $M = ${sciLatex(body.M)}\\,\\mathrm{kg}$ und den Radius $R = ${kmLatex(body.R)}$; ${G_GIVEN}. Mit welcher Kraft zieht ${body.the} ${sat.acc} an?`
-  const { figure, scaled } = orbitFigure(body, T`m`, body.R, h, 'both', `${sat.who} über ${body.the}`)
+  const { figure, scaled } = orbitFigure(body, T`m`, body.R, h, 'both', `${sat.who} über ${body.dat}`)
   const steps: GuidedStep[] = []
   const s1 = valueStep(rng, {
     id: 'abstand',
@@ -1178,6 +1182,7 @@ function satelliteTask(rng: Rng, ref: TaskRef, focus: string | undefined): PhysC
     wrongs: [
       { rule: 'phys-grav-hoehe-statt-abstand', value: h * 1000 },
       { rule: 'phys-grav-hoehe-vergessen', value: body.R * 1000 },
+      { rule: 'phys-grav-durchmesser', value: (2 * body.R + h) * 1000 },
     ],
     hint: T`$r$ reicht vom Mittelpunkt ${body.gen} bis zum Satelliten: erst der Radius, dann die Höhe darüber.`,
     detailed: T`$r = R + h = ${kmLatex(body.R)} + ${kmLatex(h)} = ${kmLatex(rKm)}$.`,
@@ -1267,7 +1272,7 @@ function hoeheGewichtTask(rng: Rng, ref: TaskRef, focus: string | undefined): Ph
   const s2 = valueStep(rng, {
     id: 'faktor',
     title: 'Faktor',
-    question: T`Um welchen Faktor $k = \frac{F_\mathrm{G,h}}{F_\mathrm{G,0}}$ ist die Gewichtskraft in der Höhe kleiner?`,
+    question: T`Welcher Anteil $k = \frac{F_\mathrm{G,h}}{F_\mathrm{G,0}}$ der Gewichtskraft am Boden bleibt in der Höhe?`,
     sym: 'k',
     si: k,
     unit: '',
@@ -1296,7 +1301,7 @@ function hoeheGewichtTask(rng: Rng, ref: TaskRef, focus: string | undefined): Ph
   )
   if (steps.some((st) => st.choices.length < 3)) return null
   if (focus && GESETZ_LEVEL_RULES[3].includes(focus) && !has(steps, focus)) return null
-  const { figure, scaled } = orbitFigure(body, T`m`, R, h, 'small', `Raumschiff in der Höhe h über ${body.the}`)
+  const { figure, scaled } = orbitFigure(body, T`m`, R, h, 'small', `Raumschiff in der Höhe h über ${body.dat}`)
   return {
     task: {
       ref,
@@ -1346,7 +1351,8 @@ function bruchteilTask(rng: Rng, ref: TaskRef, focus: string | undefined): PhysC
       { rule: 'phys-grav-verhaeltnis-kehrwert', value: 1 / root },
     ],
     hint: T`Aus $\frac{F_\mathrm{G,h}}{F_\mathrm{G,0}} = \left(\frac{R}{r}\right)^2 = \frac{1}{${k}}$ folgt $\frac{r}{R}$ als Wurzel.`,
-    detailed: T`$\left(\frac{R}{r}\right)^2 = \frac{1}{${k}}$, also $\frac{r}{R} = \sqrt{${k}} = ${valueLatex(root)}$.`,
+    detailed: T`$\left(\frac{R}{r}\right)^2 = \frac{1}{${k}}$, also $\frac{r}{R} = \sqrt{${k}} = ${givenNumber(root, 3)}$.`,
+    decimals: 3,
     cards: [GRAVITATION_CARDS.abstand],
     focus,
   })
@@ -1362,14 +1368,14 @@ function bruchteilTask(rng: Rng, ref: TaskRef, focus: string | undefined): PhysC
       unit: 'km',
       wrongs: [{ rule: 'phys-grav-abstand-statt-hoehe', value: R * root * 1000 }, ...carried],
       hint: T`$r = R + h$ ist der Abstand vom Mittelpunkt. Die Höhe über der Oberfläche ist also $h = r - R$.`,
-      detailed: T`$r = ${valueLatex(root)} \cdot ${kmLatex(R)} = ${kmLatex(Math.round(R * root))}$, also $h = r - R = R\,(\sqrt{${k}} - 1) = ${qtyLatex(h, 'km')}$.`,
+      detailed: T`$h = r - R = R\,(\sqrt{${k}} - 1) = ${kmLatex(R)} \cdot (${givenNumber(root, 3)} - 1) = ${qtyLatex(h, 'km')}$.`,
       cards: [GRAVITATION_CARDS.abstand],
       focus,
     }),
   )
   if (steps.some((st) => st.choices.length < 3)) return null
   if (focus && GESETZ_LEVEL_RULES[3].includes(focus) && !has(steps, focus)) return null
-  const { figure, scaled } = orbitFigure(body, T`m`, R, h, 'small', `Körper in der Höhe h über ${body.the}`)
+  const { figure, scaled } = orbitFigure(body, T`m`, R, h, 'small', `Körper in der Höhe h über ${body.dat}`)
   return {
     task: {
       ref,

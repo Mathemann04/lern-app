@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { courseById } from '../../ui/catalog.ts'
 import { cardById, cardsInTopic } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
+import { evaluate } from '../expr/evaluate.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
+import { parseLatexEquation } from '../parse/latex.ts'
 import { findError } from '../errorCatalog.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { type Calc, calcForm } from '../quiz/calc.ts'
@@ -14,7 +16,7 @@ import { PHYS_CALCS, physCardExample, physCourseEngine, physTopic } from './engi
 import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
 import { type ForceFigure, type SceneProp, tipOf } from './forces.ts'
-import { GESETZ_LEVEL_RULES, GEWICHT_LEVEL_RULES, GRAVITATION_GENERATORS, groupedLatex } from './generators/gravitation.ts'
+import { GESETZ_LEVEL_RULES, GEWICHT_LEVEL_RULES, GRAVITATION_GENERATORS, PAIRS, groupedLatex } from './generators/gravitation.ts'
 import { valueLatex } from './motion.ts'
 
 // M10 Schritt 3a-3: Baustein „Gewicht und Gravitation“ der Tätigkeit „Kräfte“. Gegenprobe: Die Angaben werden aus dem
@@ -66,6 +68,16 @@ function givens(text: string): Record<string, number> {
     const unit = m[4]
     expect(SI[unit], `Einheit ${unit} in ${text}`).toBeDefined()
     if (!(sym in out)) out[sym] = num(m[2], m[3]) * SI[unit]
+  }
+  return out
+}
+
+// dieselben Angaben, wie sie dastehen (Zahl und Einheit), für Fehler wie „Masse nicht in kg“
+function rawGivens(text: string): Record<string, { num: number; unit: string }> {
+  const out: Record<string, { num: number; unit: string }> = {}
+  for (const m of text.matchAll(/\$([^$=]+?) = (-?\d+(?:\\,\d{3})*(?:\{,\}\d+)?)(?: \\cdot 10\^\{(-?\d+)\})?\\,\\mathrm\{([^$]+?)\}\$/g)) {
+    const sym = symOf(m[1])
+    if (!(sym in out)) out[sym] = { num: num(m[2], m[3]), unit: m[4] }
   }
   return out
 }
@@ -125,6 +137,149 @@ function expected(calc: Calc): number {
   const k = Object.entries(FRACTION_WORDS).find(([w]) => note.includes(`nur noch ${w}`))![1]
   expect(String(k), calc.form).toBe(calc.form.split(':')[3])
   return g.R * (Math.sqrt(k) - 1)
+}
+
+// rechte Seite einer Formel mit Zahlen ausgewertet: Zeichen mit Ort umbenannt (F_G… → F, g_Erde → b, anderes g_… → a)
+function formulaValue(content: string, env: Record<string, number>): number {
+  const tex = content.replace(/\$/g, '')
+  const rhs = tex
+    .slice(tex.indexOf(' = ') + 3)
+    .replace(/F_\\mathrm\{G[^}]*\}/g, 'F')
+    .replace(/g_\\mathrm\{Erde\}/g, 'b')
+    .replace(/g_\\mathrm\{[^}]*\}/g, 'a')
+  const parsed = parseLatexEquation(`y = ${rhs}`)
+  if (!parsed.ok) throw new Error(`Formel nicht lesbar: ${rhs}`)
+  return evaluate(parsed.rhs, env)
+}
+
+// erlaubte Werte je Fehler und Schritt (in SI; Schritte ohne Einheit als Zahl), aus den Angaben mit eigenen Formeln; auch
+// weitergerechnete Fehler früherer Schritte. null: Schritt ohne Zahlen
+function candidates(calc: Calc, stepId: string): Record<string, number[]> | null {
+  const note = calc.task.note!
+  const g = givens(note)
+  const raw = rawGivens(note)
+  const variant = calc.form.split(':')[2]
+  const out: Record<string, number[]> = {}
+  const add = (rule: string, ...values: number[]) => (out[rule.startsWith('phys-') ? rule : `phys-grav-${rule}`] ??= []).push(...values)
+  const law = (m1: number, m2: number, r: number) => (G_OWN * m1 * m2) / (r * r)
+  if (stepId === 'formel' || stepId === 'ansatz') return null
+  if (['F', 'K', 'm', 'mK'].includes(variant)) {
+    const gb = variant === 'F' || variant === 'm' ? g.g : otherG(g)
+    if (variant === 'F' || variant === 'K') {
+      add('mal-geteilt', g.m / gb, gb / g.m)
+      add('masse-gewicht', g.m)
+      add('phys-kb-masse-nicht-kg', raw.m.num * gb)
+      add('falsches-g', g.m * 9.81)
+    } else {
+      const F = g[Object.keys(g).find((k) => k.startsWith('FG'))!]
+      add('mal-geteilt', F * gb)
+      add('masse-gewicht', F)
+      add('kehrwert', gb / F)
+      add('falsches-g', F / 9.81)
+    }
+    return out
+  }
+  if (['hin', 'zurueck', 'quer'].includes(variant)) {
+    const [fKey, FA] = Object.entries(g).find(([k]) => k.startsWith('FG,'))!
+    const gA = g[`g${fKey.slice(3)}`]
+    const gB = g[Object.keys(g).find((k) => k.startsWith('g') && k !== `g${fKey.slice(3)}`)!]
+    const m = FA / gA
+    if (stepId === 'masse') {
+      add('mal-geteilt', FA * gA)
+      add('falsches-g', FA / gB)
+      add('masse-gewicht', FA)
+    } else if (stepId === 'masse-dort') add('masse-aendert', (m * gB) / gA, (m * gA) / gB)
+    else {
+      add('gewicht-gleich', FA)
+      add('verhaeltnis-kehrwert', (FA * gA) / gB)
+      add('mal-geteilt', FA * gA * gB)
+      add('falsches-g', FA)
+      add('masse-gewicht', FA * gB)
+      add('masse-aendert', (m * gB * gB) / gA, m * gA)
+    }
+    return out
+  }
+  if (variant === 'heben') {
+    const [mE, gE, gB] = [g.mErde, g.gErde, otherG(g)]
+    const F = mE * gE
+    if (stepId === 'kraft') {
+      add('masse-gewicht', mE)
+      add('mal-geteilt', mE / gE)
+      add('falsches-g', mE * gB)
+    } else {
+      add('falsches-g', mE)
+      add('verhaeltnis-kehrwert', (mE * gB) / gE)
+      add('mal-geteilt', F * gB, mE / gE / gB)
+      add('masse-gewicht', mE / gB)
+    }
+    return out
+  }
+  if (variant === 'radius' || variant === 'durchmesser') {
+    const R = variant === 'radius' ? g.R : g.D / 2
+    const gOf = (x: number) => (G_OWN * g.M) / (x * x)
+    const gAt = gOf(R)
+    if (stepId === 'radius') {
+      add('durchmesser', g.D)
+      add('phys-vorsatz-nicht-umgerechnet', R / 1000)
+      return out
+    }
+    const factor = stepId === 'g' ? 1 : g.m
+    add('durchmesser', gOf(2 * R) * factor)
+    add('phys-vorsatz-nicht-umgerechnet', gOf(R / 1000) * factor)
+    add('nicht-quadriert', ((G_OWN * g.M) / R) * factor)
+    add('m-nicht-gekuerzt', gAt * g.m * factor)
+    if (stepId === 'gewicht') {
+      add('falsches-g', g.m * 9.81)
+      add('phys-kb-masse-nicht-kg', raw.m.num * gAt)
+    }
+    return out
+  }
+  if (variant === 'kraft' || variant === 'beide') {
+    const F = law(g.m1, g.m2, g.r)
+    if (stepId === 'gegenkraft') add('schwerer-staerker', (F * g.m1) / g.m2, (F * g.m2) / g.m1)
+    else {
+      const f = raw.r.unit === 'cm' ? 100 : raw.r.unit === 'km' ? 1000 : 1
+      add('nicht-quadriert', (G_OWN * g.m1 * g.m2) / g.r)
+      add('summe', (G_OWN * (g.m1 + g.m2)) / (g.r * g.r))
+      add('g-statt-G', (9.81 * g.m1 * g.m2) / (g.r * g.r))
+      add('phys-vorsatz-nicht-umgerechnet', law(g.m1, g.m2, g.r / f))
+    }
+    return out
+  }
+  if (variant === 'oberflaeche') {
+    const r = g.d + g.D1 / 2 + g.D2 / 2
+    const rs = { oberflaeche: g.d, durchmesser: g.d + g.D1 + g.D2, 'phys-vorsatz-nicht-umgerechnet': r * 100 }
+    for (const [rule, x] of Object.entries(rs)) add(rule, stepId === 'abstand' ? x : law(g.m1, g.m2, x))
+    if (stepId === 'kraft') add('nicht-quadriert', (G_OWN * g.m1 * g.m2) / r)
+    return out
+  }
+  if (variant === 'hoehe') {
+    const r = g.R + g.h
+    const rs = { 'hoehe-statt-abstand': g.h, 'hoehe-vergessen': g.R, durchmesser: 2 * g.R + g.h }
+    for (const [rule, x] of Object.entries(rs)) add(rule, stepId === 'abstand' ? x : law(g.m, g.M, x))
+    if (stepId === 'kraft') {
+      add('phys-vorsatz-nicht-umgerechnet', law(g.m, g.M, r / 1000))
+      add('nicht-quadriert', (G_OWN * g.m * g.M) / r)
+      add('phys-kb-masse-nicht-kg', law(raw.m.num, g.M, r))
+    }
+    return out
+  }
+  if (variant === 'hoehe-gewicht') {
+    const ks = { 'hoehe-statt-abstand': (g.R / g.h) ** 2, 'nicht-quadriert': g.R / (g.R + g.h), 'verhaeltnis-kehrwert': ((g.R + g.h) / g.R) ** 2 }
+    for (const [rule, k] of Object.entries(ks)) add(rule, stepId === 'faktor' ? k : g['FG,0'] * k)
+    if (stepId === 'gewicht') add('gewicht-gleich', g['FG,0'])
+    return out
+  }
+  // bruchteil
+  const k = Number(calc.form.split(':')[3])
+  if (stepId === 'verhaeltnis') {
+    add('wurzel-vergessen', k)
+    add('verhaeltnis-kehrwert', 1 / Math.sqrt(k))
+  } else {
+    add('abstand-statt-hoehe', g.R * Math.sqrt(k))
+    add('wurzel-vergessen', g.R * (k - 1))
+  }
+  return out
 }
 
 describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
@@ -230,6 +385,66 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
             for (const c of step.choices.filter((x) => !x.correct)) expect(c.errorRuleId, `${calc.form} ${step.id}`).toMatch(/^phys-/)
           }
         }
+  })
+
+  it('jeder falsche Wert in jedem Zahlen-Schritt passt zu seinem Fehler (eigene Rechnung, auch weitergerechnet)', () => {
+    let checked = 0
+    for (const level of LEVELS)
+      for (const kind of KINDS)
+        for (const calc of calcs(level, 200, kind))
+          for (const step of calc.task.steps) {
+            const cands = candidates(calc, step.id)
+            if (!cands) continue
+            const unitless = step.id === 'faktor' || step.id === 'verhaeltnis'
+            for (const c of step.choices.filter((x) => !x.correct)) {
+              const wrong = unitless ? plainOf(c.content) : valueOf(c.content)
+              const own = cands[c.errorRuleId!] ?? []
+              expect(own.some((v) => close(v, wrong)), `${calc.form} ${step.id}: ${c.content} (${c.errorRuleId}) passt zu keinem eigenen Wert ${own.join(', ')}\n${calc.task.note}`).toBe(true)
+              checked++
+            }
+          }
+    expect(checked).toBeGreaterThan(2000)
+  })
+
+  it('Formeln zum Auswählen: Die richtige ergibt mit den Zahlen der Aufgabe den eigenen Wert', () => {
+    let checked = 0
+    for (const level of LEVELS)
+      for (const kind of KINDS)
+        for (const calc of calcs(level, 120, kind)) {
+          const g = givens(calc.task.note!)
+          const variant = calc.form.split(':')[2]
+          for (const step of calc.task.steps.filter((st) => st.id === 'formel' || st.id === 'ansatz')) {
+            const fKey = Object.keys(g).find((k) => k.startsWith('FG'))
+            const asked = variant === 'F' || variant === 'm' ? g.g : variant === 'K' || variant === 'mK' ? otherG(g) : 0
+            const env: Record<string, number> = { a: asked, b: 9.81, g: 9.81, G: G_OWN, m: g.m ?? 0, M: g.M ?? 0, R: variant === 'durchmesser' ? g.D / 2 : (g.R ?? 0), h: g.h ?? 0, r: g.r ?? 0, m_1: g.m1 ?? 0, m_2: g.m2 ?? 0, F: fKey ? g[fKey] : 0 }
+            const want =
+              variant === 'F' || variant === 'K' ? g.m * asked
+              : variant === 'm' || variant === 'mK' ? env.F / asked
+              : variant === 'radius' || variant === 'durchmesser' ? (G_OWN * g.M) / (env.R * env.R)
+              : variant === 'hoehe-gewicht' ? env.F * (g.R / (g.R + g.h)) ** 2
+              : (G_OWN * g.m1 * g.m2) / (g.r * g.r)
+            const right = step.choices.find((c) => c.correct)!
+            expect(close(formulaValue(right.content, env), want, 1e-9), `${calc.form} ${step.id}: ${right.content}`).toBe(true)
+            checked++
+          }
+        }
+    expect(checked).toBeGreaterThan(300)
+  })
+
+  it('Kugeln im Labor durchdringen sich nie: Abstand der Mittelpunkte größer als beide Radien zusammen', () => {
+    // eigene Dichten bzw. Durchmesser (Blei, Stahl, Gusseisen; Bowlingkugeln 21,8 cm)
+    const RHO: Readonly<Record<string, number>> = { drehwaage: 11340, stahlkugeln: 7850, kugelhanteln: 7200 }
+    const radiusOf = (id: string, m: number) => (id === 'bowling' ? 0.109 : ((3 * m) / (4 * Math.PI * RHO[id])) ** (1 / 3))
+    for (const pair of PAIRS.filter((p) => p.id in RHO || p.id === 'bowling'))
+      for (const r of pair.r) expect(r.si, `${pair.id} r = ${r.tex}`).toBeGreaterThan(radiusOf(pair.id, Math.max(...pair.m1.map((x) => x.si))) + radiusOf(pair.id, Math.max(...pair.m2.map((x) => x.si))))
+  })
+
+  it('jeder Satellit kommt mit jeder seiner Höhen vor (keine Daten, die nie drankommen)', () => {
+    const seen = new Set<string>()
+    for (const calc of calcs(2, 700, 'gravitationsgesetz')) if (calc.form === 'grav:2:hoehe') seen.add(`${calc.substance}:${givens(calc.task.note!).h / 1000}`)
+    const ids = new Set([...seen].map((x) => x.split(':')[0]))
+    expect(ids.size, [...ids].join(', ')).toBe(15)
+    for (const h of ['iss:400', 'tiangong:380', 'mondfaehre:15', 'mondsonde:50', 'venussonde:250']) expect(seen.has(h), h).toBe(true)
   })
 
   it('Zahlen: Tausendergruppen, Zehnerpotenzen bis 10²³ und bis 10⁻⁸ mit drei gültigen Ziffern', () => {
@@ -465,7 +680,7 @@ describe('Gewicht und Gravitation: Abwechslung, Katalog, Fragen', () => {
     }
     for (const level of LEVELS) expect(own.filter((q) => q.level === level).length, `Stufe ${level}`).toBeGreaterThanOrEqual(2)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    for (const id of ['phys-mis-masse-ort', 'phys-mis-weltraum-schwerelos', 'phys-mis-abstand-linear', 'phys-mis-r-oberflaeche', 'phys-mis-federwaage-masse', 'phys-mis-g-nur-masse']) {
+    for (const id of ['phys-mis-masse-ort', 'phys-mis-weltraum-schwerelos', 'phys-mis-abstand-linear', 'phys-mis-r-oberflaeche', 'phys-mis-federwaage-masse', 'phys-mis-g-nur-masse', 'phys-mis-abstand-egal', 'phys-mis-abstand-verkehrt', 'phys-mis-klein-zieht-schwaecher']) {
       expect(onCards.has(id), id).toBe(true)
       expect(topic.misconceptions.find((m) => m.id === id)?.why.detailed, id).toBeTruthy()
     }

@@ -120,4 +120,16 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$: Es kommt auf die Masse **und** auf den Radius an. Bei gleicher Masse ist man auf einem kleineren Himmelskörper näher am Mittelpunkt, und dort zieht er stärker.`,
     short: T`$g = G\,\frac{M}{R^2}$: auch der Radius zählt.`,
   },
+  'phys-mis-abstand-egal': {
+    detailed: T`Im Gravitationsgesetz $F = G\,\frac{m_1\,m_2}{r^2}$ steht neben den Massen auch der Abstand $r$ der Mittelpunkte, im Nenner und im Quadrat. Weiter auseinander heißt schwächer.`,
+    short: 'Auch der Abstand zählt.',
+  },
+  'phys-mis-abstand-verkehrt': {
+    detailed: T`Gravitation ist keine Feder: Ein Gummiband zieht stärker, je weiter man es dehnt, die Gravitation wird mit dem Abstand schwächer. Der Abstand steht im Nenner, $F \sim \frac{1}{r^2}$.`,
+    short: 'Weiter weg heißt schwächer.',
+  },
+  'phys-mis-klein-zieht-schwaecher': {
+    detailed: T`An der Oberfläche ist $g = G\,\frac{M}{R^2}$. Bei gleicher Masse ist die Masse eines kleineren Himmelskörpers dichter gepackt, und man steht näher an seinem Mittelpunkt: Der Radius steht im Nenner.`,
+    short: T`Bei gleicher Masse: kleiner $R$, größeres $g$.`,
+  },
 }
