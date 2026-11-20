@@ -72,5 +72,7 @@ export const BEWEGUNG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-aufprall-wie-brennschluss', name: 'Aufprall so schnell wie beim Brennschluss', wrongText: 'Eine Rakete schlägt genau so schnell auf, wie sie beim Brennschluss war.' },
   { id: 'phys-mis-groessere-grenze', name: 'Von zwei Höchstgeschwindigkeiten gilt die größere', wrongText: 'Gelten für eine Fahrt zwei Höchstgeschwindigkeiten, darf man die größere fahren.' },
   { id: 'phys-mis-angaben-passen', name: 'Angaben einer Aufgabe passen immer zusammen', wrongText: 'Was in einer Aufgabe steht, passt immer zusammen; man muss nichts nachprüfen.' },
+  { id: 'phys-mis-rampen-ohne-strecke', name: 'Anfahren und Bremsen ohne Strecke', wrongText: 'Beim Anfahren und Bremsen kommt ein Fahrzeug kaum voran; zählen muss nur die Fahrt mit voller Geschwindigkeit.' },
+  { id: 'phys-mis-grenzen-verrechnet', name: 'Zwei Grenzen miteinander verrechnet', wrongText: 'Gelten zwei Höchstgeschwindigkeiten, fährt man mit ihrem Mittelwert, ihrem Unterschied oder ihrer Summe.' },
   { id: 'phys-mis-flaeche-hoehe', name: T`Strecke an der Höhe des $v$-$t$-Diagramms abgelesen`, wrongText: T`Die Strecke liest man im $v$-$t$-Diagramm an der Höhe der Kurve ab.` },
 ]

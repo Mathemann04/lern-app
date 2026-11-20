@@ -254,6 +254,14 @@ export const BEWEGUNG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Eine Aufgabe kann mehr Angaben enthalten, als man braucht, und die können sich widersprechen. Rechne nach, ob sie zusammenpassen, bevor du eine davon benutzt.',
     short: 'Angaben nachprüfen, bevor man sie benutzt.',
   },
+  'phys-mis-rampen-ohne-strecke': {
+    detailed: T`Auch beim Anfahren und Bremsen bewegt sich das Fahrzeug, nur langsamer als mit voller Geschwindigkeit. Im $v$-$t$-Diagramm sind das Flächen wie alle anderen, und sie zählen zur Strecke.`,
+    short: 'Auch Anfahren und Bremsen kommen voran.',
+  },
+  'phys-mis-grenzen-verrechnet': {
+    detailed: 'Eine Grenze ist ein Höchstwert, den man nicht überschreiten darf oder kann. Zwei Grenzen rechnet man nicht zusammen; man prüft jede für sich.',
+    short: 'Jede Grenze für sich prüfen.',
+  },
   'phys-mis-flaeche-hoehe': {
     detailed: T`Im $v$-$t$-Diagramm ist die Strecke die Fläche unter der Kurve: in jedem Abschnitt Höhe mal Breite (beim Anfahren und Bremsen ein Dreieck), nicht die Höhe allein.`,
     short: 'Strecke ist Fläche, nicht Höhe.',

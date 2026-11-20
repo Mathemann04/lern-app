@@ -2813,3 +2813,8 @@ Neue Entscheidungen unten anfügen.
     Reisegeschwindigkeit erreicht ist (sonst wären Auto und Sprinterin oft unglaubhaft schnell geworden).
   - **Tests anderer Bausteine:** Mit einem weiteren Baustein teilen sich mehr Rechenarten die Aufgabennummern; „Beschleunigen und Bremsen“ und
     „Freier Fall“ sehen darum mehr Nummern an (wie schon in 2b-1).
+  - **Nach der unabhängigen Prüfung** (36 000 Aufgaben mit eigener Rechnung aus dem Aufgabentext, 8 000 Bilder: Ergebnisse, Schritte,
+    Vorzeichen, Einheiten und Bilder ohne Befund): „$v_1 = \frac{1}{2}\,a_1\,t_1$“ hat jetzt eine eigene Regel `phys-abs-mittel-statt-ende`
+    (vorher unter „Faktor $\frac{1}{2}$ vergessen“, obwohl einer dazukommt); beim Sinken heißt die halbe Strecke „bis zum Stillstand gerechnet“
+    statt „Faktor vergessen“; eine Antwort der Frage 383 bekommt eine eigene Erklärung (die des Denkfehlers verriet die Lösung); Denkfehler
+    passend zugeordnet, dafür zwei neue: „zwei Grenzen miteinander verrechnet“ und „Anfahren und Bremsen ohne Strecke“.

@@ -1864,6 +1864,16 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     },
   },
   {
+    id: 'phys-abs-mittel-statt-ende',
+    course: BEWEGUNG,
+    name: 'Mittlere statt End-Geschwindigkeit des Abschnitts',
+    wrongFormula: T`v_1 = \frac{1}{2} \cdot 1{,}5\,\mathrm{\tfrac{m}{s^2}} \cdot 12\,\mathrm{s} = 9\,\mathrm{\tfrac{m}{s}}`,
+    why: {
+      detailed: 'Gefragt ist die Geschwindigkeit am Ende des Abschnitts, nicht die mittlere. Beim Beschleunigen aus dem Stand ist der Körper am Ende schneller als im Mittel; der Endwert ist der Startwert des nächsten Abschnitts.',
+      short: 'Gefragt ist der Endwert, nicht der Mittelwert.',
+    },
+  },
+  {
     id: 'phys-abs-a-weiter',
     course: BEWEGUNG,
     name: 'Beschleunigung des vorigen Abschnitts weitergerechnet',

@@ -222,6 +222,6 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   größere; `distinctSpeeds`), Untertyp `<Frage>:<Anzahl>:<Fahrzeug>` bzw. Stufe 3 `<Frage>:<schneller>-<langsamer>`. Skizzen als Antworten:
   `Choice.motionSketch` (`MotionSketch` in `motion.ts`: Achse, Form x/v/a, Stücke), gezeichnet von `ui/phys/MotionSketch.tsx`
   (`data-testid="motion-sketch"`, `data-shape`, `data-axis`). Bild: `MotionFigure.sections` (Grenzen `data-section`, Nummern, Anzeige
-  `motion-section`, am Bild `data-sections`/`data-section`) und `aPanel` (`motion-at`, Stufen `data-step`). Fehler `phys-abs-…` (25), Fragen
+  `motion-section`, am Bild `data-sections`/`data-section`) und `aPanel` (`motion-at`, Stufen `data-step`). Fehler `phys-abs-…` (26), Fragen
   181–184, 281–284, 381–384, Karten `phys-abschnitte`, `phys-abschnitte-diagramme`, `phys-abschnitte-senkrecht`, `phys-fahrt-grenzen`. Tests
   `phys/abschnitte.test.ts` (Angaben aus dem Text, eigene Formeln, Bild ohne Sprung in v, Skizzen passen), Browser-Test `e2e/physik-abschnitte.spec.ts`.

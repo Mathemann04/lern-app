@@ -238,7 +238,7 @@ describe('Bewegung in Abschnitten: Schritte und Fehler', () => {
       expect(onCards.has(id), `${id} steht auf keiner Karte der Bewegungen`).toBe(true)
     }
     const fresh = PHYS_ERROR_RULES.filter((r) => r.id.startsWith('phys-abs-'))
-    expect(fresh.length).toBe(25)
+    expect(fresh.length).toBe(26)
     for (const rule of fresh) {
       expect(rule.course).toBe(COURSE)
       expect(errors.has(rule.id), rule.id).toBe(true)
@@ -515,8 +515,9 @@ describe('Bewegung in Abschnitten: Abwechslung, Katalog, Karten, Fragen', () => 
 
 describe('Bewegung in Abschnitten: Katalogbeispiele', () => {
   const r1 = (x: number) => Math.round(x * 10) / 10
-  it('1,5 m/s² zwölf Sekunden lang: v₁ = 18 m/s, als Strecke gerechnet 108; s₁ = 108 m, ohne ½ 216 m', () => {
+  it('1,5 m/s² zwölf Sekunden lang: v₁ = 18 m/s, als Strecke gerechnet 108, als Mittelwert 9; s₁ = 108 m, ohne ½ 216 m', () => {
     expect(1.5 * 12).toBe(18)
+    expect(0.5 * 1.5 * 12).toBe(9)
     expect(0.5 * 1.5 * 12 ** 2).toBe(108)
     expect(1.5 * 12 ** 2).toBe(216)
   })

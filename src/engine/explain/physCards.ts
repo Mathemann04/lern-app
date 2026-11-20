@@ -804,6 +804,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     examples: [{ phys: { course: BEWEGUNG, kind: 'abschnitte', level: 1, seed: 31, sub: 'anfahren-fahren:strecke:sbahn' } }, { phys: { course: BEWEGUNG, kind: 'abschnitte', level: 1, seed: 32, sub: 'zwei-beschleunigungen:v:auto' } }],
     errors: [
       'phys-abs-ort-statt-v',
+      'phys-abs-mittel-statt-ende',
       'phys-abs-a-weiter',
       'phys-abs-zeit-ab-start',
       'phys-abs-abschnitt-vergessen',
@@ -835,6 +836,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-mis-at-wie-vt',
       'phys-mis-flaeche-hoehe',
       'phys-mis-angaben-passen',
+      'phys-mis-rampen-ohne-strecke',
     ],
   },
   {
@@ -875,6 +877,6 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     note: T`Im $x$-$t$-Diagramm ist das ein Streckenzug, im $v$-$t$-Diagramm eine Treppe. Startet ein Fahrzeug später, braucht es eine gemeinsame Uhr: Seine Ankunftszeit ist Startverspätung plus Fahrzeit. Einheiten angleichen: Meter in Kilometer, Minuten in Stunden.`,
     when: 'Wenn eine Fahrt durch Abschnitte mit verschiedenen Tempovorgaben führt und das Fahrzeug selbst nicht beliebig schnell kann.',
     examples: [{ phys: { course: BEWEGUNG, kind: 'fahrt-grenzen', level: 1, seed: 37, sub: 'zeit:2:traktor' } }, { phys: { course: BEWEGUNG, kind: 'fahrt-grenzen', level: 3, seed: 38, sub: 'vorsprung:reisebus-lkw' } }],
-    errors: ['phys-abs-groessere-grenze', 'phys-abs-nur-limit', 'phys-abs-nur-hoechstwert', 'phys-abs-startversatz', 'phys-abs-startversatz-vorzeichen', 'phys-mis-groessere-grenze'],
+    errors: ['phys-abs-groessere-grenze', 'phys-abs-nur-limit', 'phys-abs-nur-hoechstwert', 'phys-abs-startversatz', 'phys-abs-startversatz-vorzeichen', 'phys-mis-groessere-grenze', 'phys-mis-grenzen-verrechnet'],
   },
 ]

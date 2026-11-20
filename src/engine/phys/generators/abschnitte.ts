@@ -244,7 +244,7 @@ function endOfStart(rng: Rng, focus: string | undefined, the: string, a1: number
     wrong: [
       { rule: 'phys-abs-ort-statt-v', value: 0.5 * a1 * sq(t1) },
       { rule: 'phys-bew-mal-statt-geteilt', value: a1 / t1 },
-      { rule: 'phys-bew-halb-vergessen', value: 0.5 * a1 * t1 },
+      { rule: 'phys-abs-mittel-statt-ende', value: 0.5 * a1 * t1 },
     ],
     show: vShow('1'),
     hint: T`Aus dem Stand wächst die Geschwindigkeit in jeder Sekunde um $a_1$: $v_1 = a_1 \cdot t_1$.`,
@@ -1142,7 +1142,7 @@ function jumpTask(rng: Rng, ref: TaskRef, focus: string | undefined, j: Jumper, 
       wrong: [
         { rule: 'phys-abs-zeit-ab-start', value: vs * Ttotal },
         { rule: 'phys-abs-abschnitt-vergessen', value: vs * (Ttotal - t1) },
-        { rule: 'phys-bew-halb-vergessen', value: 0.5 * vs * t3 },
+        { rule: 'phys-abs-endwert-null', value: 0.5 * vs * t3 },
       ],
       show: sShow('3'),
       hint: T`Für das Sinken bleibt nur, was von $T$ nach Fall und Bremsen übrig ist: $t_3 = T - t_1 - t_2$.`,
@@ -1735,6 +1735,7 @@ function topTask(rng: Rng, ref: TaskRef, focus: string | undefined, m: Mover, as
 export const LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   1: [
     'phys-abs-ort-statt-v',
+    'phys-abs-mittel-statt-ende',
     'phys-bew-mal-statt-geteilt',
     'phys-bew-halb-vergessen',
     'phys-bew-quadrat-vergessen',
@@ -1765,6 +1766,7 @@ export const LEVEL_RULES: Readonly<Record<Level, readonly string[]>> = {
   ],
   3: [
     'phys-abs-bremsen-negativ',
+    'phys-abs-mittel-statt-ende',
     'phys-abs-sinken-g',
     'phys-fall-plus-g',
     'phys-bew-vorzeichen',
