@@ -397,7 +397,8 @@ Pull Request.
      - **6a-3:** Bild „Graph entsteht mit“: nach jeder Antwort kommt das Merkmal ins Bild (Pol als gestrichelte Senkrechte,
        hebbare Lücke als Kringel auf ihrem Wert, Nullstellen), das Vorzeichenschema liegt unter dem Graphen und färbt die Bereiche
        über oder unter der Achse, zum Schluss die ganze Kurve; „Typischen Fehler zeigen“: hebbare Lücke als Pol, Pol im
-       Vorzeichenschema vergessen. Beim Ergebnis und auf den Lernkarten.
+       Vorzeichenschema vergessen. Beim Ergebnis und auf den Lernkarten. **Fertig** (20.11.2026), Einzelheiten unten unter „Bild Graph
+       entsteht mit: so gebaut“.
    - **6b:** Asymptoten (auch schräg mit Polynomdivision), Skizze wählen, „Herauszoomen“, Klausuraufgabe
      „Gebrochen-rationale Funktion untersuchen“.
 7. **Tangenten:** waagrecht mit Art, durch einen Punkt außerhalb (Berührstelle ziehen), parallele Tangenten, Parameter;
@@ -1472,6 +1473,31 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   links und die Zeile VZW/kein VZW unter „Bisher“ stimmen an jeder Stelle. Katalogbeispiele, „Bisher“ und Ergebnis lassen sich
   setzen. Browser-Test in `e2e/curve.spec.ts`. Die unabhängige Prüfung rechnete 7 102 Aufgaben mit eigener Polynomrechnung nach
   (Mathematik und Regeln ohne Befund); ergänzt wurden die Tests für Faktoren-Tabelle, Gang nach links und VZW-Zeile.
+
+## Bild Graph entsteht mit: so gebaut (Schritt 6a-3)
+
+- **Bild** (`curve/sketch.ts`, Oberfläche `ui/draw/CurveSketch.tsx`): oben das Koordinatensystem (320 × 200), darunter das Schema als
+  Streifen wie die Tabelle (oben die Stellen, darunter N1, P2, H und dazwischen $\oplus$ bzw. $\ominus$). Lücke mit noch offener Art grau
+  gestrichelt, Pol violett gestrichelt, Nullstelle als Punkt auf der Achse, hebbare Lücke als Strich mit „H“ an der Achse, sobald ihr
+  Wert feststeht als Kringel auf dieser Höhe. Mit dem Schema sind die Felder über (⊕, blaugrün) bzw. unter der Achse (⊖, orange) getönt.
+  Neues hat einen blassen Hof, darunter ein Satz („Im Bild: Pol 2. Ordnung bei $x = 1$ …“).
+- **Wann:** nach der Antwort in der grünen Rückmeldung der Schritte Definitionsbereich, Art jeder Lücke, Wert an der hebbaren Lücke,
+  Nullstellen, Stellen (nur mit einer neuen Stelle) und Vorzeichenschema; nie vorher, und nichts vor seinem Schritt (Höhe des Kringels
+  erst mit dem Wert, Felder erst mit dem Schema, Kurve erst beim Ergebnis). Beim Ergebnis und auf den Lernkarten alles mit der Kurve,
+  das Schema nur, wenn danach gefragt war; „Nachzeichnen“ (2,6 s, bei „Bewegung reduzieren“ gleich fertig).
+- **Typischer Fehler** beim Ergebnis: mit Vorzeichenschema der rechteste Pol ungerader Ordnung vergessen (Felder links davon rot auf der
+  falschen Seite, das Zeichen im Streifen rot, P durchgestrichen), sonst die hebbare Lücke als Pol (rot gestrichelt); ohne passende Stelle
+  kein Knopf.
+- **Ausschnitt** (`sketchFigure`, erst beim Zeigen): alle Stellen und die $y$-Achse, Rand mindestens 1,5; Höhe symmetrisch, das Doppelte
+  des mittleren Betrags abseits der Pole, mindestens so hoch, dass jeder breite Ast auf einem Zehntel seiner Breite zu sehen ist und jeder
+  Kringel deutlich im Bild liegt. Schmale Äste (unter 15 % der Breite) heben die Höhe höchstens aufs Dreifache; liegt einer dann ganz
+  außerhalb, zeigt ein Pfeil, ob darüber oder darunter (etwa 8 % der Aufgaben). Kurve aus der gekürzten Form, zu den Polen hin dichter,
+  bis über den Bildrand.
+- **Tests** (`curve/sketch.test.ts`, je Stufe und Fragen 120 Aufgaben): Bild genau an den Schritten mit neuem Merkmal, nichts vor seinem
+  Schritt, nichts geht verloren; beim Ergebnis Stellen, Ordnungen und Kringel gegen die angezeigte Funktion (Parser, Kommazahlen), Felder
+  mit dem Vorzeichen von $f$; Kurve auf $f$, kein Stück über einen Pol, jeder Ast zu sehen oder als verdeckt gemeldet (dann wirklich
+  außerhalb und schmal), am Pol über den Rand; Fehler: welcher Pol, genau die Felder links davon rot, die Kurve dort auf der anderen
+  Seite; Sätze setzbar; Lernkarten. Browser-Tests in `e2e/curve.spec.ts`.
 
 ## Bekannte Risiken
 

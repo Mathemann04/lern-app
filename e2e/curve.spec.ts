@@ -1,8 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
 
-// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2): Kachel auf der Mathe-Seite, Seite der Tätigkeit mit den
-// Bausteinen in zwei Gruppen, Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt weiter, Lernkarte mit Rechenweg,
-// Klausur-Überblick führt hierher
+// Funktion untersuchen (M13 Schritt 6a-1, Vorzeichenschema seit 6a-2, Bild „Graph entsteht mit“ seit 6a-3): Kachel auf der
+// Mathe-Seite, Seite der Tätigkeit mit den Bausteinen in zwei Gruppen, Aufgaben aller Stufen geführt lösen, „Frei“ geht geführt
+// weiter, Lernkarte mit Rechenweg und Bild, Klausur-Überblick führt hierher
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -78,6 +78,69 @@ test('Aufgaben aller Stufen lassen sich geführt lösen', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('Bild „Graph entsteht mit“: nach den Antworten kommen Merkmale ins Bild, beim Ergebnis die Kurve mit typischem Fehler', async ({ page }) => {
+  test.setTimeout(60_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/untersuchen/vorzeichen.5-74')
+  const seen = { pole: false, fields: false }
+  for (let step = 0; step < 30; step++) {
+    if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
+    await expect(page.locator('#question')).toBeVisible()
+    // vor der Antwort kein Bild (es verriete die Antwort)
+    await expect(page.getByTestId('curve-sketch')).toHaveCount(0)
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      const button = answers(page).nth(i)
+      if (await button.isDisabled()) continue
+      await button.click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+    }
+    const sketch = page.getByTestId('curve-sketch')
+    if ((await sketch.count()) > 0) {
+      await expect(sketch).toBeVisible()
+      // die Kurve kommt erst beim Ergebnis
+      await expect(sketch.locator('[data-curve="f"]')).toHaveCount(0)
+      if ((await sketch.locator('[data-mark="pole"]').count()) > 0) seen.pole = true
+      if ((await sketch.locator('[data-field]').count()) > 0) seen.fields = true
+      await expectCleanPage(page, `Bild nach Schritt ${step + 1}`)
+    }
+    await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+  }
+  expect(seen).toEqual({ pole: true, fields: true })
+  const result = page.getByTestId('result').getByTestId('curve-sketch')
+  await expect(result).toBeVisible()
+  await expect(result.locator('[data-curve="f"]').first()).toBeAttached()
+  await expect(result.locator('[data-mark="hole"]')).toHaveCount(1)
+  await expect(result.locator('[data-label="P1"]').first()).toBeAttached()
+  // typischer Fehler: Pol im Vorzeichenschema vergessen, die falschen Felder rot
+  await result.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(result.locator('[data-field="mistake"]').first()).toBeAttached()
+  await expect(result.getByText('im Vorzeichenschema vergessen', { exact: false })).toBeVisible()
+  await result.getByRole('button', { name: 'Fehler ausblenden' }).click()
+  await expect(result.locator('[data-field="mistake"]')).toHaveCount(0)
+  // Nachzeichnen läuft und endet mit der ganzen Kurve
+  await result.getByRole('button', { name: 'Nachzeichnen' }).click()
+  await expect(result).toHaveAttribute('data-state', 'run')
+  await expect(result).toHaveAttribute('data-state', 'done', { timeout: 6000 })
+  await expectCleanPage(page, 'Ergebnis mit Bild')
+  expect(errors).toEqual([])
+})
+
+test('Bild „Graph entsteht mit“ bei „Bewegung reduzieren“: Nachzeichnen zeigt die Kurve gleich ganz, hebbare Lücke als Pol rot', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/ueben/untersuchen/luecken.4-44')
+  await solveWholeTask(page, 'luecken.4-44')
+  const result = page.getByTestId('result').getByTestId('curve-sketch')
+  await result.getByRole('button', { name: 'Nachzeichnen' }).click()
+  await expect(result).toHaveAttribute('data-state', 'done')
+  await result.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+  await expect(result.locator('[data-mistake="pole"]')).toBeAttached()
+  await expect(result.getByText('als Pol', { exact: false })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('„Selbst eintippen“ gibt es nicht, eine Adresse des freien Modus zeigt die Aufgabe geführt', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/frei/untersuchen/luecken.3-1')
@@ -86,7 +149,7 @@ test('„Selbst eintippen“ gibt es nicht, eine Adresse des freien Modus zeigt 
   expect(errors).toEqual([])
 })
 
-test('Lernkarten „Hebbare Lücke oder Pol“ und „Vorzeichenschema“ zeigen einen Rechenweg der Engine, der Klausur-Überblick führt zur Tätigkeit', async ({ page }) => {
+test('Lernkarten „Hebbare Lücke oder Pol“ und „Vorzeichenschema“ zeigen einen Rechenweg der Engine und das Bild, der Klausur-Überblick führt zur Tätigkeit', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/karten/untersuchen/unt-luecken')
   await expect(page.getByRole('heading', { name: 'Hebbare Lücke oder Pol' })).toBeVisible()
@@ -95,6 +158,9 @@ test('Lernkarten „Hebbare Lücke oder Pol“ und „Vorzeichenschema“ zeigen
   await page.goto('./#/karten/untersuchen/unt-vorzeichen')
   await expect(page.getByRole('heading', { name: 'Vorzeichenschema', level: 1 })).toBeVisible()
   await expect(page.getByText('Stellen im Vorzeichenschema').first()).toBeVisible()
+  // seit 6a-3 mit dem Bild „Graph entsteht mit“ unter dem Rechenweg
+  await expect(page.getByTestId('curve-sketch').first()).toBeVisible()
+  await expect(page.getByTestId('curve-sketch').first().locator('[data-curve="f"]').first()).toBeAttached()
   await expectCleanPage(page, 'Karte Vorzeichenschema')
   await page.goto('./#/klausur/mathe')
   await expect(page.getByText('Gebrochen-rationale Funktion untersuchen').first()).toBeVisible()

@@ -1,0 +1,280 @@
+import type { GraphView, Pt } from '../analysis/graph.ts'
+import type { GuidedStep } from '../guided/types.ts'
+import { ratToNumber } from '../rational.ts'
+import { type Analysis, type RationalFn, analyze, fnValue, ratLatex, reducedValue } from './rationalFn.ts'
+import { type SignScheme, schemeOf, signPoints, rightSign, sameScheme } from './signScheme.ts'
+
+// Bild „Graph entsteht mit“ (M13 Schritt 6a-3, Tätigkeit „Funktion untersuchen“): Nach jeder Antwort kommt das Merkmal ins Bild,
+// das sie geklärt hat. Definitionsbereich: grau gestrichelte Senkrechten (Art noch offen); Art der Lücke: Pol als gestrichelte
+// Senkrechte (P1, P2), hebbare Lücke mit „H“; Wert an der hebbaren Lücke: Kringel auf dieser Höhe; Nullstellen: Punkte auf der
+// x-Achse (N1, N2); Vorzeichenschema: Felder über bzw. unter der Achse getönt, darunter das Schema selbst. Beim Ergebnis die ganze
+// Kurve, dazu „Typischen Fehler zeigen“ (hebbare Lücke als Pol, Pol im Vorzeichenschema vergessen).
+// Hier stehen nur exakte Daten (Stellen, Ordnungen, Werte, Schema, Sätze); Ausschnitt und Stützstellen rechnet sketchFigure erst
+// beim Zeigen. Ein Merkmal erscheint nie vor dem Schritt, der danach fragt (sonst verriete das Bild die nächste Antwort): Die Höhe
+// einer hebbaren Lücke kommt erst mit ihrem Wert bzw. beim Ergebnis, die Vorzeichen erst mit dem Schema.
+
+export type SketchMark =
+  // nicht im Definitionsbereich, Art noch offen
+  | { readonly kind: 'excluded'; readonly at: number }
+  | { readonly kind: 'pole'; readonly at: number; readonly order: number }
+  // value: Höhe des Kringels (null: noch offen, nur „H“ an der Achse); valueLatex exakt
+  | { readonly kind: 'hole'; readonly at: number; readonly value: number | null; readonly valueLatex?: string }
+  | { readonly kind: 'zero'; readonly at: number; readonly order: number }
+
+export type SketchStage = {
+  // was im Bild steht, nach der Stelle geordnet
+  readonly marks: readonly SketchMark[]
+  // Vorzeichenschema (Felder getönt, Schema unter dem Bild)
+  readonly signs: SignScheme | null
+  // die ganze Kurve (nur beim Ergebnis)
+  readonly curve: boolean
+  // Stellen, die mit diesem Schritt dazugekommen sind oder sich geändert haben (hervorgehoben); bei den Vorzeichen leer
+  readonly fresh: readonly number[]
+  // Satz unter dem Bild (Text mit Formeln)
+  readonly caption: string
+}
+
+// Typischer Fehler im Bild (rot): hebbare Lücke als Pol bzw. Pol im Vorzeichenschema vergessen (wrong: das Schema ohne den Pol)
+export type SketchMistake =
+  | { readonly kind: 'hole-as-pole'; readonly rule: 'unt-removable-as-pole'; readonly at: number; readonly caption: string }
+  | { readonly kind: 'pole-forgotten'; readonly rule: 'unt-sign-pole-forgotten'; readonly at: number; readonly wrong: SignScheme; readonly caption: string }
+
+export type SketchInput = {
+  // die Funktion der Aufgabe (ungekürzt; Ausschnitt und Kurve aus der gekürzten Form)
+  readonly fn: RationalFn
+  readonly stage: SketchStage
+  readonly mistake?: SketchMistake
+}
+
+export type SketchQuestion = 'luecken' | 'nullstellen' | 'vorzeichen'
+
+// ---------------------------------------------------------------- Merkmale je Schritt
+
+const math = (s: string) => `$${s}$`
+const xIs = (a: number) => math(`x = ${a}`)
+const list = (parts: readonly string[]) => (parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}`)
+const holeValue = (fn: RationalFn, a: number) => {
+  const v = reducedValue(fn, a)
+  if (!v) throw new Error('Hebbare Lücke ohne Wert')
+  return { value: ratToNumber(v), valueLatex: ratLatex(v) }
+}
+const sorted = (marks: Iterable<SketchMark>) => [...marks].sort((a, b) => a.at - b.at)
+
+// Merkmale nach jedem Schritt der Aufgabe (Ids aus curveTasks.ts) und beim Ergebnis; Schritte ohne neues Merkmal bekommen kein Bild
+export function sketchStages(fn: RationalFn, an: Analysis, steps: readonly GuidedStep[], questions: readonly SketchQuestion[]): { readonly steps: readonly (SketchStage | null)[]; readonly result: SketchStage } {
+  const marks = new Map<number, SketchMark>()
+  let signs: SignScheme | null = null
+  const out: (SketchStage | null)[] = []
+  const stage = (fresh: readonly number[], caption: string): SketchStage => ({ marks: sorted(marks.values()), signs, curve: false, fresh, caption })
+  const gapMark = (k: number, withValue: boolean): SketchMark => {
+    const g = an.gaps[k]
+    if (g.kind === 'pol') return { kind: 'pole', at: g.at, order: g.order }
+    const known = marks.get(g.at)
+    if (withValue) return { kind: 'hole', at: g.at, ...holeValue(fn, g.at) }
+    return known?.kind === 'hole' ? known : { kind: 'hole', at: g.at, value: null }
+  }
+  for (const step of steps) {
+    const id = step.id
+    if (id === 'definition') {
+      for (const g of an.gaps) marks.set(g.at, { kind: 'excluded', at: g.at })
+      const at = an.gaps.map((g) => g.at)
+      out.push(
+        stage(
+          at,
+          `Im Bild: Bei ${list(at.map(xIs))} ist $f$ nicht definiert (grau gestrichelt). Ob dort ein Pol oder eine hebbare Lücke liegt, zeigt das Kürzen.`,
+        ),
+      )
+    } else if (id.startsWith('luecke-')) {
+      const k = Number(id.slice('luecke-'.length)) - 1
+      const g = an.gaps[k]
+      marks.set(g.at, gapMark(k, false))
+      out.push(
+        stage(
+          [g.at],
+          g.kind === 'pol'
+            ? `Im Bild: Pol ${g.order}. Ordnung bei ${xIs(g.at)} (gestrichelte Senkrechte). Dort schießt die Kurve nach oben oder unten weg.`
+            : `Im Bild: hebbare Lücke bei ${xIs(g.at)} (H). Dort hat die Kurve keinen Sprung, nur ein einzelner Punkt fehlt.`,
+        ),
+      )
+    } else if (id.startsWith('wert-')) {
+      const k = Number(id.slice('wert-'.length)) - 1
+      const g = an.gaps[k]
+      const m = gapMark(k, true)
+      marks.set(g.at, m)
+      const v = m.kind === 'hole' ? m.valueLatex : ''
+      out.push(stage([g.at], `Im Bild: Der Kringel bei ${math(`\\left(${g.at} \\mid ${v}\\right)`)} ist der Punkt, der der Kurve fehlt.`))
+    } else if (id === 'nullstellen') {
+      for (const z of an.zeros) marks.set(z.at, { kind: 'zero', at: z.at, order: z.order })
+      const zs = an.zeros
+      out.push(
+        stage(
+          zs.map((z) => z.at),
+          zs.length === 0
+            ? 'Im Bild: keine Nullstelle. Die Kurve trifft die $x$-Achse nirgends.'
+            : `Im Bild: ${zs.length === 1 ? 'Nullstelle' : 'Nullstellen'} bei ${list(zs.map((z) => `${xIs(z.at)} (N${z.order})`))}. Bei ungerader Ordnung geht die Kurve durch die Achse, bei gerader berührt sie sie nur.`,
+        ),
+      )
+    } else if (id === 'stellen') {
+      const fresh: number[] = []
+      for (const p of signPoints(fn, an)) {
+        const before = marks.get(p.at)
+        const k = an.gaps.findIndex((g) => g.at === p.at)
+        const m: SketchMark = p.mark === 'N' ? { kind: 'zero', at: p.at, order: p.order } : gapMark(k, false)
+        if (!before || before.kind !== m.kind) fresh.push(p.at)
+        marks.set(p.at, m)
+      }
+      // stehen alle Stellen schon im Bild (Lücken gefragt, keine Nullstelle), gibt es nichts Neues zu zeigen
+      out.push(fresh.length === 0 ? null : stage(fresh, 'Im Bild: alle Stellen des Vorzeichenschemas. Pole gestrichelt, Nullstellen als Punkte, hebbare Lücken mit H.'))
+    } else if (id === 'vorzeichen') {
+      signs = schemeOf(signPoints(fn, an), rightSign(fn))
+      out.push(stage([], 'Im Bild: Wo $f(x) > 0$ ist, liegt die Kurve über der $x$-Achse, wo $f(x) < 0$ ist, darunter. Die getönten Felder zeigen, wo sie verlaufen muss.'))
+    } else out.push(null)
+  }
+  // Ergebnis: alle Lücken mit Wert, alle Nullstellen, die Kurve; das Schema nur, wenn danach gefragt war
+  for (let k = 0; k < an.gaps.length; k++) marks.set(an.gaps[k].at, gapMark(k, true))
+  for (const z of an.zeros) marks.set(z.at, { kind: 'zero', at: z.at, order: z.order })
+  const result: SketchStage = {
+    marks: sorted(marks.values()),
+    signs: questions.includes('vorzeichen') ? schemeOf(signPoints(fn, an), rightSign(fn)) : null,
+    curve: true,
+    fresh: [],
+    caption: resultCaption(an, questions.includes('vorzeichen')),
+  }
+  return { steps: out, result }
+}
+
+// „Der Graph von f: Er verläuft nur in den getönten Feldern, schießt am Pol weg und hat an der hebbaren Lücke nur ein Loch.“
+function resultCaption(an: Analysis, signs: boolean): string {
+  const poles = an.gaps.filter((g) => g.kind === 'pol').length
+  const holes = an.gaps.length - poles
+  const parts = [
+    ...(signs ? ['verläuft nur in den getönten Feldern'] : []),
+    ...(poles > 0 ? [`schießt ${poles === 1 ? 'am Pol' : 'an den Polen'} weg`] : []),
+    ...(holes > 0 ? [`hat ${holes === 1 ? 'an der hebbaren Lücke' : 'an den hebbaren Lücken'} nur ein Loch`] : []),
+  ]
+  return parts.length === 0 ? 'Der Graph von $f$.' : `Der Graph von $f$: Er ${list(parts)}.`
+}
+
+// Typischer Fehler beim Ergebnis: mit Vorzeichenschema ein vergessener Pol ungerader Ordnung (der rechteste, dann ist links davon
+// alles falsch), sonst eine hebbare Lücke als Pol; ohne passende Stelle keiner
+export function sketchMistake(fn: RationalFn, an: Analysis, questions: readonly SketchQuestion[]): SketchMistake | undefined {
+  if (questions.includes('vorzeichen')) {
+    const pts = signPoints(fn, an)
+    const right = schemeOf(pts, rightSign(fn))
+    const pole = [...pts].reverse().find((p) => p.mark === 'P' && p.change)
+    if (pole) {
+      const wrong = schemeOf(
+        pts.filter((p) => p !== pole),
+        rightSign(fn),
+      )
+      if (!sameScheme(wrong, right))
+        return {
+          kind: 'pole-forgotten',
+          rule: 'unt-sign-pole-forgotten',
+          at: pole.at,
+          wrong,
+          caption: `Typischer Fehler: den Pol bei ${xIs(pole.at)} im Vorzeichenschema vergessen. Dann wechselt das Vorzeichen dort nicht, und links davon stünde überall das falsche (rot). Die Kurve verläuft dort aber auf der anderen Seite der Achse.`,
+        }
+    }
+  }
+  const hole = an.gaps.find((g) => g.kind === 'hebbar')
+  if (!hole) return undefined
+  return {
+    kind: 'hole-as-pole',
+    rule: 'unt-removable-as-pole',
+    at: hole.at,
+    caption: `Typischer Fehler: ${xIs(hole.at)} als Pol (rot gestrichelt). Ein Pol hieße, dass die Kurve dort nach oben oder unten wegschießt. Weil sich der Faktor ${math(hole.at === 0 ? 'x' : `(x ${hole.at > 0 ? '-' : '+'} ${Math.abs(hole.at)})`)} im Nenner ganz wegkürzt, läuft sie aber ohne Sprung durch, nur der Punkt im Kringel fehlt.`,
+  }
+}
+
+// ---------------------------------------------------------------- Ausschnitt und Kurve
+
+export type SketchFigure = {
+  readonly view: GraphView
+  // Stücke der Kurve (gekürzte Form, an den Polen getrennt); laufen an Polen über den Rand des Ausschnitts hinaus
+  readonly curve: readonly (readonly Pt[])[]
+  // Pole (für Tests und die Oberfläche)
+  readonly poles: readonly number[]
+  // Äste, die ganz über (side 1) bzw. unter dem Bild liegen (die Höhe wüchse sonst zu sehr): Pfeil in der Mitte des Asts
+  readonly hidden: readonly { readonly from: number; readonly to: number; readonly side: 1 | -1 }[]
+}
+
+const N_UNIFORM = 480
+// Anteil der Breite, den Stellen nah am Pol für die Höhe nicht zählen
+const POLE_KEEP_OUT = 0.1
+// Quantil der Beträge, an dem sich die Höhe ausrichtet, und wie viel Platz darüber bleibt
+const HEIGHT_QUANTILE = 0.5
+const HEIGHT_ROOM = 2
+// Jeder Ast (Stück zwischen zwei Polen bzw. Pol und Rand) ist mindestens auf diesem Anteil seiner Breite zu sehen. Nur für einen
+// schmalen Ast (unter NARROW der Bildbreite, etwa zwischen zwei nahen Polen) wächst die Höhe höchstens auf das BRANCH_CAP-fache
+// (sonst würde der Rest flach); liegt er dann ganz über bzw. unter dem Bild, bekommt er einen Pfeil (hidden)
+export const BRANCH_VISIBLE = 0.1
+export const NARROW = 0.15
+const BRANCH_CAP = 3
+
+// Ausschnitt: alle Stellen und die y-Achse mit Rand; die Höhe symmetrisch um die x-Achse (Felder darüber und darunter gleich
+// groß), nach den Werten der Kurve abseits der Pole, so dass jeder Ast zu sehen ist und jeder Kringel deutlich im Bild liegt
+export function sketchFigure(fn: RationalFn): SketchFigure {
+  const an = analyze(fn)
+  const red = an.reduced
+  const poles = an.gaps.filter((g) => g.kind === 'pol').map((g) => g.at)
+  const special = [...an.gaps.map((g) => g.at), ...an.zeros.map((z) => z.at)]
+  const lo = Math.min(0, ...special)
+  const hi = Math.max(0, ...special)
+  const pad = Math.max(1.5, (hi - lo) * 0.25)
+  const [x0, x1] = [lo - pad, hi + pad]
+  const w = x1 - x0
+  const uniform = Array.from({ length: N_UNIFORM + 1 }, (_, i) => x0 + (w * i) / N_UNIFORM).filter((x) => !poles.includes(x))
+  const at = (x: number) => fnValue(red, x)
+  // Höhe: typischer Betrag abseits der Pole
+  const away = uniform.filter((x) => poles.every((p) => Math.abs(x - p) >= POLE_KEEP_OUT * w)).map((x) => Math.abs(at(x)))
+  away.sort((a, b) => a - b)
+  const typical = away.length > 0 ? away[Math.floor(away.length * HEIGHT_QUANTILE)] : 1
+  // jeder Ast mindestens auf BRANCH_VISIBLE seiner Breite unter der Höhe
+  const cuts = [x0, ...poles, x1]
+  const need = { wide: 0, narrow: 0 }
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const vals = uniform.filter((x) => x > cuts[k] && x < cuts[k + 1]).map((x) => Math.abs(at(x)))
+    if (vals.length === 0) continue
+    vals.sort((a, b) => a - b)
+    const q = vals[Math.min(vals.length - 1, Math.ceil(vals.length * BRANCH_VISIBLE))]
+    const kind = cuts[k + 1] - cuts[k] < NARROW * w ? 'narrow' : 'wide'
+    need[kind] = Math.max(need[kind], q)
+  }
+  const holes = an.gaps.filter((g) => g.kind === 'hebbar').map((g) => Math.abs(at(g.at)))
+  const base = Math.max(typical * HEIGHT_ROOM, ...holes.map((v) => v * 1.35), 1e-3)
+  const Y = Math.max(base, need.wide * 1.1, Math.min(need.narrow * 1.1, base * BRANCH_CAP))
+  // Stützstellen: gleichmäßig und zu den Polen hin immer dichter, damit die Kurve über den Rand hinausläuft
+  const xs = new Set<number>(uniform)
+  for (const p of poles)
+    for (let k = 0; k <= 150; k++) {
+      const d = w * 0.25 * Math.pow(10, -k / 30)
+      if (p - d > x0) xs.add(p - d)
+      if (p + d < x1) xs.add(p + d)
+    }
+  const sortedXs = [...xs].sort((a, b) => a - b)
+  const values = sortedXs.map(at)
+  // Stücke: neu an jedem Pol; Werte weit außerhalb fallen weg (die Kurve endet jenseits des Rands)
+  const limit = 6 * Y
+  const curve: Pt[][] = []
+  let current: Pt[] = []
+  let prev: number | null = null
+  sortedXs.forEach((x, i) => {
+    const y = values[i]
+    const crosses = prev !== null && poles.some((p) => prev! < p && x > p)
+    if (crosses || !Number.isFinite(y) || Math.abs(y) > limit) {
+      if (current.length > 1) curve.push(current)
+      current = []
+    }
+    if (Number.isFinite(y) && Math.abs(y) <= limit) current.push([x, y])
+    prev = x
+  })
+  if (current.length > 1) curve.push(current)
+  // Äste ganz außerhalb des Bildes: Pfeil nach oben bzw. unten
+  const hidden: { from: number; to: number; side: 1 | -1 }[] = []
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const inside = sortedXs.map((x, i) => [x, values[i]] as const).filter(([x]) => x > cuts[k] && x < cuts[k + 1])
+    if (inside.length > 0 && inside.every(([, y]) => Math.abs(y) > Y)) hidden.push({ from: cuts[k], to: cuts[k + 1], side: inside[0][1] > 0 ? 1 : -1 })
+  }
+  return { view: { x0, x1, y0: -Y, y1: Y }, curve, poles, hidden }
+}

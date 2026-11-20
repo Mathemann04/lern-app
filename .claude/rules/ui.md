@@ -281,3 +281,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Fehler `data-testid="ladder-mistake"` mit `data-rule`. Knöpfe „Aneinandersetzen“ bzw. „Abzählen“. Browser-Tests in `e2e/logs.spec.ts`.
 - Seit M13 Schritt 6a-1 die Tätigkeit „Funktion untersuchen“ (Ton `fuchsia`, Bild `curve` in `AreaIcon.tsx`: zwei Äste an einer gestrichelten
   Polstelle, Kringel), nur geführt (`free: false`, „Frei kommt bald“). Lernkarten-Beispiele `{ unt: … }` als `TaskLines`. Browser-Test `e2e/curve.spec.ts`.
+- Seit M13 Schritt 6a-3 das Bild „Graph entsteht mit“ `ui/draw/CurveSketch.tsx` (SVG 320 × 250: Bild 200 hoch, darunter das Schema als Streifen;
+  `step.sketch` in der grünen Rückmeldung nach „Richtig!“ über „Weiter“, `task.resultSketch` beim Ergebnis, Lernkarten unter dem Rechenweg).
+  `data-testid="curve-sketch"` mit `data-state` run/done, Merkmale `data-mark` excluded/pole/hole/zero (`data-at`, beim Kringel `data-value`),
+  Felder `data-field` plus/minus/mistake, Kurve `data-curve="f"`, Streifen `data-testid="sketch-scheme"` mit `data-label` (N1, P2, H), verdeckter
+  Ast `data-hidden-branch`, Fehler `data-mistake="pole"`; Knöpfe „Nachzeichnen“ (Ausschnitt wächst von links, 2,6 s) und „Typischen Fehler zeigen“
+  (`data-rule`). Plus und Minus als gezeichnete Kreise (`SignGlyph`), nicht als Schriftzeichen. Browser-Tests in `e2e/curve.spec.ts`.

@@ -8,7 +8,7 @@ paths:
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“),
-Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“ und „Vorzeichenschema: so gebaut“.
+Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“, „Vorzeichenschema: so gebaut“ und „Bild Graph entsteht mit: so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -52,3 +52,10 @@ Einzelheiten unter „Lücken, Pole und Nullstellen: so gebaut“ und „Vorzeic
   Lücke mit Richardson, Zerlegungen und gekürzte Formen, jede falsche Antwort mit anderem Wert; Stellen und Vorzeichen je Stück
   (`numericPoints`, `parseScheme`, `piecesOf`), Faktoren-Tabelle, Leitterm; Formeln setzbar; Abwechslung; Fehler und Karten;
   Katalogbeispiele; Ziehen. Browser-Test `e2e/curve.spec.ts`.
+- Bild „Graph entsteht mit“ (6a-3): `curve/sketch.ts`. `sketchStages(fn, an, steps, questions)` geht die Schritt-Ids durch (`definition` →
+  `excluded`, `luecke-k` → `pole`/`hole` ohne Höhe, `wert-k` → Höhe, `nullstellen`/`stellen` → `zero`, `vorzeichen` → `signs`; `stellen` ohne neue
+  Stelle bekommt kein Bild) und liefert je Schritt `SketchStage` (`marks`, `signs`, `curve`, `fresh`, `caption`) oder null, dazu das Ergebnis
+  (alle Stellen mit Höhe, Kurve, Schema nur mit `vorzeichen`). `sketchMistake`: `pole-forgotten` (rechtester Pol ungerader Ordnung, `wrong` =
+  Schema ohne ihn) bzw. `hole-as-pole`. `buildCurve` hängt `GuidedStep.sketch` und `resultSketch` an (`SketchInput` = `fn`, `stage`, `mistake`).
+  `sketchFigure(fn)` (erst in der Oberfläche): `view` (symmetrisch, `HEIGHT_QUANTILE`, `BRANCH_VISIBLE`, `NARROW`, `BRANCH_CAP`), `curve` (gekürzte
+  Form, an Polen getrennt, bis 6-mal über den Rand), `poles`, `hidden` (schmale Äste ganz außerhalb, Pfeil). Tests `curve/sketch.test.ts`.
