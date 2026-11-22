@@ -98,8 +98,9 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Bildtests in `wk/figures.test.ts`, Browser-Test in `e2e/werkstoffkunde.spec.ts` (Ordner, Umschalten, Schieberegler).
 - Thema „Zustandsdiagramme lesen“ (`wk-zustandsdiagramme`, Schritt 2b-1, `WK_ZUSTAND` im Katalog): Unterthemen `begriffe`,
   `typen`, `felder-linien`, `zustand-konode`, `abkuehlkurven` (ab Vertiefung), `peritektikum`; Anteil der Ableseaufgaben 0,5
-  (`WK_CALC_SHARES` in `engine.ts`, sonst `WK_CALC_SHARE`). Wissensfragen `bank/zustand.ts` (Ids `wk-zd-…`, 25 Fragen, Test
-  verlangt bis 2b-2 mindestens 8 je Stufe), Denkfehler `misconceptions/zustand.ts` (`wk-mis-zd-…`, 37) mit `zustandWhy.ts`.
+  (`WK_CALC_SHARES` in `engine.ts`, sonst `WK_CALC_SHARE`). Wissensfragen `bank/zustand.ts` (Ids `wk-zd-…`, seit 2b-2 45 Fragen,
+  Test verlangt mindestens 15 je Stufe; Zahlen darin aus `materials.ts`, den Molmassen der Chemie `elementMolarMass` und den
+  Eckwerten `phaseSystemById`, nie von Hand), Denkfehler `misconceptions/zustand.ts` (`wk-mis-zd-…`, 48) mit `zustandWhy.ts`.
   Ableseaufgaben `generators/zustand.ts` nur mit erfundenen Systemen (`READING_SYSTEMS`; mit Punkt, Linie oder Konode ohne
   den unmischbaren Typ): `kurzname` (G), `typ` (G, V mit Schritt `merkmal`, `TYPE_FEATURES`), `feld` (G beschriftet, Punkt
   über die Achsen: falsche Felder aus `locateWrongs`; V unbeschriftet mit Punkt: `conceptWrongs`), `temperatur` (G, Beginn
@@ -116,10 +117,24 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   für `PhaseDiagram.tsx`). 15 Systeme: je Typ drei erfundene `ab-…-1` bis `-3` und die vier echten.
 - Lernkarten seit 2b-1 zusätzlich `wk-zd-begriffe` (Gültigkeit, Phase, Phasenregel $F = K - P + 1$, Kurznamen),
   `wk-zd-abkuehlkurve` (Beispiele aus `coolingLines`), `wk-zd-peritektikum` (mit intermetallischen Phasen); alle
-  Denk- und Ablesefehler stehen auf den sechs Karten des Ordners.
+  Denk- und Ablesefehler stehen auf den Karten des Ordners (seit 2b-2 sieben).
 - Tests `wk/zustand.test.ts`: Sammlung, verbotene richtige Antworten, Ableseaufgaben mit unabhängiger Gegenprobe (Punkt im
   Umriss des Felds, Ende der Konode an der Feldgrenze, Abkühlkurve und Temperaturen durch Abtasten der Senkrechten),
   Katalogbeispiele je Ablesefehler, gezieltes Üben, Abwechslung (60 Formen unter 200 je Stufe); Browser-Test in
   `e2e/werkstoffkunde.spec.ts` („Zustandsdiagramme lesen (Schritt 2b-1)“, Aufgaben `1-10000`, `2-10001` usw.).
-- Noch nicht gebaut: Wissensfragen auf 15 je Stufe und Erstarrungsintervall (2b-2), Fragearten „Im Bild antippen“ und
-  „Beschriften“ und die Abkühlkurve als Bild (2c), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Erstarrungsintervall (Schritt 2b-2, `intervall`, nur Klausurniveau, Unterthema `felder-linien`, im unbeschrifteten Bild):
+  Schritt `ende` („An welcher Linie ist sie ganz erstarrt?“, Namen von Linien als Antworten, `endLineWrongs`: Liquidus,
+  Solvus, die Waagrechte des Systems bzw. die andere Waagrechte; nie „Soliduslinie“, wenn das Ende eine Waagrechte ist),
+  Schritt `intervall` (ΔT in K aus `readT` von Beginn und Ende; `intervalWrongs`: null bei Knick → Haltepunkt, T_rein − T_Sol,
+  Spiegelbild, bis zur Solvus, bis zu einer Waagrechten, die nicht das Ende ist, T_Liq bzw. T_Sol statt der Differenz, +273,
+  −ΔT; alle einen Strich auseinander, ΔT mindestens ein halber Strich; die Aufgabe nimmt die ersten drei, die leicht
+  erkennbaren `EASY_INTERVAL_RULES` (+273, −ΔT) nur als Auffüller, mindestens ein anderer muss dabei sein). Die Erklärung von
+  `ende` (`endReason`) nennt keine Temperaturen. Getrennte Temperaturfragen nach Beginn und Ende gingen nicht: Ihre falschen
+  Antworten lagen fast nie einen Strich auseinander. Sechs Ablesefehler `wk-zd-ende-liquidus` (eigener, neutraler Text: der von
+  `wk-zd-liquidus-solidus` verriete das Ende), `wk-zd-ende-solvus`, `wk-zd-ende-waagrechte`, `wk-zd-intervall-kelvin`,
+  `wk-zd-intervall-null`, `wk-zd-intervall-temperatur` (35 insgesamt). Karte `wk-zd-erstarrung` („Erstarrungsweg und
+  Erstarrungsintervall“, Beispiele aus `intervalLines`); Gegenprobe in `zustand.test.ts` durch Abtasten der Senkrechten.
+  Seit 2b-2 hat der Ordner sieben Karten. Wissensfragen: „Warum ist das falsch?“ der allgemeinen Denkfehler verriet in 2b-2
+  dreimal die Antwort derselben Frage; neue falsche Antworten deshalb mit eigener `why`, wenn der allgemeine Text passt.
+- Noch nicht gebaut: Fragearten „Im Bild antippen“ und „Beschriften“ und die Abkühlkurve als Bild (2c), freier Modus, „Fragen
+  durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

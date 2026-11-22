@@ -304,4 +304,65 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
       short: 'Auf einer Waagrechten bleibt die Temperatur stehen: Haltepunkt.',
     },
   },
+  // ---------------------------------------------------------------- Erstarrungsintervall (Schritt 2b-2)
+  {
+    id: 'wk-zd-ende-liquidus',
+    course: ZUSTAND,
+    name: 'Liquidus als Ende der Erstarrung genommen',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_\text{Liq}`,
+    why: {
+      detailed: 'An der Liquidus beginnt die Erstarrung erst: Dort wachsen beim Abkühlen die ersten Kristalle, und darunter ist noch Schmelze da. Gesucht ist die Linie, unter der keine Schmelze mehr vorliegt.',
+      short: 'An der Liquidus beginnt die Erstarrung erst.',
+    },
+  },
+  {
+    id: 'wk-zd-ende-solvus',
+    course: ZUSTAND,
+    name: 'Solvus als Ende der Erstarrung genommen',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_\text{Solvus}`,
+    why: {
+      detailed: 'Die Solvus liegt ganz im Festen: Wo die Senkrechte sie schneidet, ist keine Schmelze mehr da, und aus dem festen Mischkristall beginnt sich eine zweite Kristallart auszuscheiden. Die Erstarrung endet weiter oben, dort, wo unter der Linie keine Schmelze mehr vorliegt.',
+      short: 'An der Solvus ist die Legierung schon fest; dort beginnt nur eine Ausscheidung.',
+    },
+  },
+  {
+    id: 'wk-zd-ende-waagrechte',
+    course: ZUSTAND,
+    name: 'Waagrechte als Ende genommen, obwohl dort nicht die letzte Schmelze erstarrt',
+    wrongFormula: T`T_\text{Sol} \;\to\; T_E \text{ bzw. } T_P`,
+    why: {
+      detailed: 'Eine Waagrechte beendet die Erstarrung nur, wenn die Senkrechte der Legierung sie trifft und darunter keine Schmelze mehr übrig ist. Prüfe beides: Reicht die Waagrechte bis zur Legierung? Und liegt unter ihr noch ein Feld mit Schmelze (beim Peritektikum möglich)?',
+      short: 'Die Waagrechte zählt nur, wenn die Senkrechte sie trifft und darunter keine Schmelze mehr ist.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-kelvin',
+    course: ZUSTAND,
+    name: 'Temperaturdifferenz wie eine Temperatur in Kelvin umgerechnet',
+    wrongFormula: T`\Delta T = 200\,^\circ\mathrm{C} \;\to\; 473\,\mathrm{K}`,
+    why: {
+      detailed: T`Kelvin und Grad Celsius haben gleich große Schritte, die Skalen sind nur verschoben. Eine einzelne Temperatur rechnet man mit $+\,273{,}15$ um, eine Differenz bleibt dabei gleich: Die Verschiebung hebt sich beim Abziehen auf.`,
+      short: 'Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-null',
+    course: ZUSTAND,
+    name: 'Wegen des Haltepunkts kein Erstarrungsintervall angenommen',
+    wrongFormula: T`\text{Knick} \to \text{Haltepunkt} \;\;\to\;\; \Delta T = 0\,\mathrm{K}`,
+    why: {
+      detailed: 'Null ist das Erstarrungsintervall nur, wenn die ganze Schmelze bei einer einzigen Temperatur erstarrt, wie beim reinen Stoff oder bei genau eutektischer Zusammensetzung. Beginnt die Erstarrung schon vorher an der Liquidus, reicht das Intervall von dort bis zum Ende der Erstarrung, auch wenn am Ende ein Haltepunkt steht.',
+      short: 'Begann die Erstarrung schon an der Liquidus, gibt es ein Intervall, auch wenn am Ende ein Haltepunkt steht.',
+    },
+  },
+  {
+    id: 'wk-zd-intervall-temperatur',
+    course: ZUSTAND,
+    name: 'Eine Temperatur statt der Differenz genommen',
+    wrongFormula: T`\Delta T \;\to\; T_\text{Liq} \text{ oder } T_\text{Sol}`,
+    why: {
+      detailed: 'Das Erstarrungsintervall ist kein Zeitpunkt und keine einzelne Temperatur, sondern der Abstand zwischen Beginn und Ende der Erstarrung. Man braucht beide Temperaturen und zieht die untere von der oberen ab.',
+      short: 'Das Intervall ist ein Abstand zweier Temperaturen.',
+    },
+  },
 ]

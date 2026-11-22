@@ -50,4 +50,16 @@ export const ZUSTAND_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-zd-peri-fest', name: 'Peritektikum als Umwandlung ohne Schmelze', wrongText: 'Auf der peritektischen Waagrechten wandelt sich α ohne Schmelze in β um.' },
   { id: 'wk-mis-zd-intermetallisch-duktil', name: 'Intermetallische Phase gut verformbar', wrongText: 'Intermetallische Phasen sind gut verformbar.' },
   { id: 'wk-mis-zd-intermetallisch-beliebig', name: 'Intermetallische Phase beliebig zusammengesetzt', wrongText: 'Intermetallische Phasen können jede Zusammensetzung haben.' },
+  // Schritt 2b-2: Begriffe, Erstarrungsweg, Al-Cu
+  { id: 'wk-mis-zd-kennwerte', name: 'Festigkeit im Zustandsdiagramm gesucht', wrongText: 'Aus dem Zustandsdiagramm liest man die Festigkeit einer Legierung ab.' },
+  { id: 'wk-mis-zd-pb-oben', name: 'Bleischmelze oben', wrongText: 'In einer Schmelze aus Eisen und Blei schwimmt das Blei oben.' },
+  { id: 'wk-mis-zd-konode-einphasig', name: 'Konode im Feld mit einer Phase', wrongText: 'Auch in einem Feld mit nur einer Phase braucht man die Konode, um deren Zusammensetzung abzulesen.' },
+  { id: 'wk-mis-zd-eutektikum-bereich', name: 'Eutektikum erstarrt über einen Bereich', wrongText: 'Eine Schmelze eutektischer Zusammensetzung erstarrt über einen Temperaturbereich.' },
+  { id: 'wk-mis-zd-untereutektisch-temperatur', name: '„Untereutektisch“ als Temperatur gelesen', wrongText: 'Untereutektisch heißt, dass die Legierung unter der eutektischen Temperatur liegt.' },
+  { id: 'wk-mis-zd-unter-ueber', name: 'Unter- und übereutektisch vertauscht', wrongText: 'Eine untereutektische Legierung enthält mehr B als die eutektische.' },
+  { id: 'wk-mis-zd-restschmelze', name: T`Restschmelze wandert von $c_E$ weg`, wrongText: 'Die Restschmelze entfernt sich beim Abkühlen von der eutektischen Zusammensetzung.' },
+  { id: 'wk-mis-zd-primaer-mk', name: 'Primärkristalle trotz Unlöslichkeit als Mischkristalle', wrongText: 'Bei Bismut und Cadmium sind die Primärkristalle Mischkristalle.' },
+  { id: 'wk-mis-zd-eutektikum-nur-mk', name: 'Eutektikum nur aus Mischkristallen oder reinen Metallen', wrongText: 'Ein Eutektikum besteht immer aus zwei Mischkristallen oder zwei reinen Metallen.' },
+  { id: 'wk-mis-zd-keine-diffusion', name: 'Im Festen wandern keine Atome', wrongText: 'In festen Metallen wandern keine Atome.' },
+  { id: 'wk-mis-zd-atomprozent', name: 'Atomprozent und Gewichtsprozent gleichgesetzt', wrongText: 'Der Anteil an den Atomen ist gleich dem Anteil an der Masse.' },
 ]

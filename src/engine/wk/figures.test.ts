@@ -371,7 +371,7 @@ describe('Werkstoffkunde: Bild „Zustandsdiagramm“', () => {
 
   it('Lernkarten des Themas zeigen ihre Bilder, die Beispiele rechnet die Engine', () => {
     const cards = cardsInTopic('wk-zustandsdiagramme')
-    expect(cards.map((c) => c.id)).toEqual(['wk-zd-felder', 'wk-zd-konode', 'wk-zd-typen', 'wk-zd-begriffe', 'wk-zd-abkuehlkurve', 'wk-zd-peritektikum'])
+    expect(cards.map((c) => c.id)).toEqual(['wk-zd-felder', 'wk-zd-konode', 'wk-zd-typen', 'wk-zd-begriffe', 'wk-zd-abkuehlkurve', 'wk-zd-peritektikum', 'wk-zd-erstarrung'])
     for (const card of cards) for (const id of card.figures ?? []) expect(wkFigureById(id), id).toBeDefined()
     for (const card of cards.filter((c) => c.id === 'wk-zd-felder' || c.id === 'wk-zd-konode')) {
       for (const example of card.examples) {

@@ -155,4 +155,49 @@ export const ZUSTAND_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Eine Zusammensetzung, die sich in einem ganzen Bereich ändern kann, ist das Kennzeichen eines Mischkristalls. Intermetallische Phasen verhalten sich eher wie eine chemische Verbindung mit eigener Formel, etwa $\ce{CuAl2}$.`,
     short: 'Beliebige Zusammensetzung kennzeichnet den Mischkristall.',
   },
+  // Schritt 2b-2
+  'wk-mis-zd-kennwerte': {
+    detailed: 'Ein Zustandsdiagramm zeigt nur, welche Phasen bei welcher Zusammensetzung und Temperatur im Gleichgewicht vorliegen. Kennwerte wie die Zugfestigkeit stehen nicht darin; man misst sie in Versuchen wie dem Zugversuch.',
+    short: 'Das Zustandsdiagramm zeigt Phasen, keine Festigkeitswerte.',
+  },
+  'wk-mis-zd-pb-oben': {
+    detailed: 'Liegen zwei Schmelzen getrennt übereinander, schwimmt die mit der kleineren Dichte oben, wie Öl auf Wasser. Vergleiche die Dichten der beiden Metalle.',
+    short: 'Oben schwimmt die Schmelze mit der kleineren Dichte.',
+  },
+  'wk-mis-zd-konode-einphasig': {
+    detailed: 'In einem Feld mit nur einer Phase steckt die ganze Legierung in dieser einen Phase. Sie hat deshalb genau die Zusammensetzung der Legierung, und es gibt nichts weiter abzulesen.',
+    short: 'Eine einzige Phase hat die Zusammensetzung der Legierung.',
+  },
+  'wk-mis-zd-eutektikum-bereich': {
+    detailed: 'Ein Temperaturbereich entsteht nur, wenn die Senkrechte einer Legierung beim Abkühlen zwei verschiedene Linien mit Schmelze darüber trifft. Prüfe, wo die Senkrechte durch den eutektischen Punkt die Liquidus trifft und was danach noch kommt.',
+    short: 'Prüfe die Senkrechte durch den eutektischen Punkt: Trifft sie zwei verschiedene Linien?',
+  },
+  'wk-mis-zd-untereutektisch-temperatur': {
+    detailed: 'Die Vorsilben unter- und über- beziehen sich auf die eutektische Zusammensetzung, also auf die Lage der Legierung auf der waagrechten Achse, nicht auf die Temperatur.',
+    short: 'Unter- und übereutektisch beschreiben die Zusammensetzung, nicht die Temperatur.',
+  },
+  'wk-mis-zd-unter-ueber': {
+    detailed: T`Die Vorsilbe sagt, auf welcher Seite des eutektischen Punkts die Legierung auf der Achse liegt, gemessen am Anteil von B: Vergleiche $c_0$ mit $c_E$. Davon hängt ab, welche Kristalle zuerst wachsen.`,
+    short: T`Vergleiche $c_0$ mit $c_E$ auf der Achse des Anteils von B.`,
+  },
+  'wk-mis-zd-restschmelze': {
+    detailed: T`Die Primärkristalle entziehen der Schmelze vor allem den Stoff, aus dem sie bestehen. Die Restschmelze wandert deshalb entlang der Liquidus, bis sie bei der eutektischen Temperatur den eutektischen Punkt $c_E$ erreicht, und erstarrt dort als Eutektikum.`,
+    short: T`Die Restschmelze wandert entlang der Liquidus auf $c_E$ zu.`,
+  },
+  'wk-mis-zd-primaer-mk': {
+    detailed: 'Ein Mischkristall braucht Löslichkeit im Festen: Der eine Stoff muss den anderen in sein Gitter aufnehmen. Lösen sich zwei Stoffe im Festen gar nicht, wie Bismut und Cadmium, erstarren nur Kristalle der reinen Stoffe.',
+    short: 'Ohne Löslichkeit im Festen gibt es keine Mischkristalle.',
+  },
+  'wk-mis-zd-eutektikum-nur-mk': {
+    detailed: 'Ein Eutektikum ist jedes feine Gemenge aus zwei festen Phasen, die gleichzeitig aus einer Schmelze entstehen. Welche Phasen das sind, hängt vom System ab: reine Kristalle, Mischkristalle oder auch eine intermetallische Phase.',
+    short: 'Ein Eutektikum kann auch eine intermetallische Phase enthalten.',
+  },
+  'wk-mis-zd-keine-diffusion': {
+    detailed: 'Auch im festen Metall wandern Atome, wenn es warm genug ist: Sie springen von Platz zu Platz im Gitter (Diffusion). Je heißer es ist und je länger man wartet, desto weiter kommen sie.',
+    short: 'Auch im Festen wandern Atome, wenn es warm genug ist.',
+  },
+  'wk-mis-zd-atomprozent': {
+    detailed: 'Atomprozent zählen Atome, Gewichtsprozent ihre Masse. Sind die Atome verschieden schwer, unterscheiden sich die beiden Anteile: Der Stoff mit den schwereren Atomen hat an der Masse einen größeren Anteil als an der Zahl der Atome.',
+    short: 'Verschieden schwere Atome: Anteil an der Masse ungleich Anteil an den Atomen.',
+  },
 }
