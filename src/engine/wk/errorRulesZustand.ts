@@ -182,6 +182,17 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     },
   },
   {
+    // Beschriften (Schritt 2c-2): eine gebogene Linie mit dem Namen der Waagrechten beschriftet
+    id: 'wk-zd-linie-waagrechte',
+    course: ZUSTAND,
+    name: 'Gebogene Linie für die Waagrechte gehalten',
+    wrongFormula: T`\text{Liquidus} \;\to\; \text{eutektische Waagrechte}`,
+    why: {
+      detailed: 'Die eutektische und die peritektische Waagrechte liegen bei einer einzigen Temperatur, weil auf ihnen drei Phasen im Gleichgewicht stehen: Dort bleibt die Temperatur beim Abkühlen stehen, bis die Umsetzung vorbei ist. Sie sind also wirklich waagrecht. Eine schräge oder gebogene Linie trennt dagegen zwei Felder über einen Bereich von Temperaturen.',
+      short: 'Die eutektische bzw. peritektische Waagrechte ist wirklich waagrecht; eine gebogene Linie ist sie nie.',
+    },
+  },
+  {
     id: 'wk-zd-eu-peri',
     course: ZUSTAND,
     name: 'Eutektikum und Peritektikum vertauscht',

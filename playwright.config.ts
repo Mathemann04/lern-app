@@ -2,7 +2,9 @@ import { defineConfig } from '@playwright/test'
 
 // Browser-Tests gegen den fertigen Build, unter demselben Unterordner wie auf GitHub Pages.
 // Vorher bauen: `npm run e2e` erledigt beides.
-const port = 4173
+// Port über E2E_PORT wählbar: Auf dem PC laufen mehrere Sitzungen nebeneinander (docs/LOKAL.md), sonst nähme eine den Server
+// der anderen
+const port = Number(process.env.E2E_PORT ?? 4173)
 const baseURL = `http://localhost:${port}/lern-app/`
 
 export default defineConfig({

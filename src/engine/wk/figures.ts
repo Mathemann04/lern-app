@@ -2,7 +2,7 @@ import { formatLatex, formatText } from '../quantity/numberDe.ts'
 import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
 import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
-import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
+import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 
 const T = String.raw
 
@@ -21,7 +21,8 @@ const T = String.raw
 //   Felder und farbigen Linien. Zusätze: „leer“ (ohne Namen, Linien einfarbig; die Unterschrift verrät den Typ nicht),
 //   „p<c>@<T>“ (Punkt, z. B. p30@800, nicht auf einer Linie), „konode“ (Konode durch den Punkt, nur im Zweiphasenfeld),
 //   „anfassen“ (Schieberegler für Legierung und Temperatur, Feld, Konode und Anteile wandern mit), „l-<Linie>“ (eine Linie
-//   dick hervorgehoben, Id aus phaseDiagram.ts, z. B. l-solvus-a; Schritt 2b-1). „wk-zd:typen“: zum
+//   dick hervorgehoben, Id aus phaseDiagram.ts, z. B. l-solvus-a; Schritt 2b-1), „nummern“ (Felder nummeriert, nur ohne
+//   Namen; Schritt 2c-1), „linien“ (Linien nummeriert, nur mit „leer“, nicht mit „nummern“; Schritt 2c-2). „wk-zd:typen“: zum
 //   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
@@ -362,6 +363,8 @@ export type PhaseFigure = {
   readonly labeled: boolean
   readonly colored: boolean
   readonly numbered: boolean
+  // nummerierte Linien zum Beschriften (Schritt 2c-2, nur ohne Namen und Farben; Nummern nach lineMarks)
+  readonly lineNumbers: boolean
   readonly point: Pt | null
   readonly tie: boolean
   readonly interactive: boolean
@@ -387,6 +390,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
       labeled: true,
       colored: true,
       numbered: false,
+      lineNumbers: false,
       point: null,
       tie: true,
       interactive: true,
@@ -395,13 +399,14 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   }
   const system = first === undefined ? undefined : phaseSystemById(first)
   if (!system) return null
-  let [labeled, colored, numbered, point, tie, interactive, highlight] = [true, true, false, null as Pt | null, false, false, null as string | null]
+  let [labeled, colored, numbered, lineNumbers, point, tie, interactive, highlight] = [true, true, false, false, null as Pt | null, false, false, null as string | null]
   for (const token of rest) {
     const p = /^p(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(token)
     const l = /^l-([a-z-]+)$/.exec(token)
     if (token === 'leer') [labeled, colored] = [false, false]
     else if (token === 'farbig') labeled = false
     else if (token === 'nummern') numbered = true
+    else if (token === 'linien') lineNumbers = true
     else if (token === 'konode') tie = true
     else if (token === 'anfassen') interactive = true
     else if (p) point = { c: Number(p[1]), t: Number(p[2]) }
@@ -411,6 +416,10 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   const d = diagramOf(system)
   // Nummern nur ohne Namen der Felder (sonst verrieten die Namen, welches Feld gemeint ist)
   if (numbered && labeled) return null
+  // Nummern der Linien nur ohne Namen und Farben (die Farben verrieten, welche Linien gleich heißen), nicht zusammen mit
+  // Nummern der Felder und nur, wenn jede Nummer einen freien Platz hat
+  const marks = lineNumbers ? lineMarks(d) : null
+  if (lineNumbers && (labeled || colored || numbered || !marks)) return null
   if (highlight && !d.lines.some((line) => line.id === highlight)) return null
   const state = point ? stateAt(d, point.c, point.t) : null
   if (point && !state) return null
@@ -427,11 +436,11 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   const tieText = tie ? ' Die Konode durch den Punkt reicht waagrecht bis zu den Grenzen des Felds.' : ''
   const touchText = interactive ? ' Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.' : ''
   const highlightText = highlight ? ' Eine Linie ist dick hervorgehoben.' : ''
-  const numberText = numbered ? ' Die Felder tragen Nummern.' : ''
+  const numberText = numbered ? ' Die Felder tragen Nummern.' : lineNumbers ? ' Die Linien tragen Nummern.' : ''
   const lines = [...new Set(d.lines.map((l) => LINE_NAMES[l.kind]))]
   const description = labeled
     ? `Zustandsdiagramm ${name}. Felder: ${listDe(d.fields.map((f) => f.name))}. Linien: ${listDe(lines)}.${state ? ` Der Punkt liegt im Feld ${state.field.name}.` : ''}`
-    : `Zustandsdiagramm ${name} ${colored ? 'mit farbigen Linien und ohne Namen der Felder,' : 'ohne Beschriftung'} mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.${numbered ? ` Die Felder sind von 1 bis ${d.fields.length} nummeriert, von oben nach unten und von links nach rechts.` : ''}`
+    : `Zustandsdiagramm ${name} ${colored ? 'mit farbigen Linien und ohne Namen der Felder,' : 'ohne Beschriftung'} mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.${numbered ? ` Die Felder sind von 1 bis ${d.fields.length} nummeriert, von oben nach unten und von links nach rechts.` : ''}${marks ? ` Die Linien sind von 1 bis ${marks.length} nummeriert, von oben nach unten und von links nach rechts.` : ''}`
   return {
     kind: 'phase',
     id,
@@ -441,6 +450,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
     labeled,
     colored,
     numbered,
+    lineNumbers,
     point,
     tie,
     interactive,

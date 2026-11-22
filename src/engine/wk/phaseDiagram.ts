@@ -556,6 +556,104 @@ export function fieldOrder(d: Diagram): readonly string[] {
   return ids
 }
 
+// ---------------------------------------------------------------- Nummern der Linien (Schritt 2c-2, „Beschriften“)
+
+// Fläche des Diagramms in Einheiten des Bilds (wie FULL_FRAME in ui/wk/phaseGeometry.ts, ein Test vergleicht): Die Nummern
+// der Linien werden in diesen Abständen gesetzt
+export const PHASE_PLOT = { width: 282, height: 172 } as const
+// Kreise der Nummern (Radius 9,5, zum Antippen 12) überlappen sich nicht; um eine Nummer herum liegt keine andere Linie und
+// kein Ende einer Linie (sonst bliebe unklar, zu welcher Linie sie gehört), und sie bleibt im Rahmen
+export const MIN_LINE_MARK_GAP = 26
+export const LINE_MARK_CLEAR = 13
+const MARK_BORDER = 11
+
+// Nummer einer Linie: Stelle auf der Linie (c in %, T in °C)
+export type LineMark = { readonly line: string; readonly c: number; readonly t: number }
+
+type Px = { readonly x: number; readonly y: number }
+
+const toPx = (s: PhaseSystem, p: Pt): Px => ({ x: (p.c / 100) * PHASE_PLOT.width, y: ((s.tMax - p.t) / (s.tMax - s.tMin)) * PHASE_PLOT.height })
+const fromPx = (s: PhaseSystem, p: Px): Pt => ({ c: (p.x / PHASE_PLOT.width) * 100, t: s.tMax - (p.y / PHASE_PLOT.height) * (s.tMax - s.tMin) })
+
+// Punkte entlang einer Linie (gebogene in kleinen Schritten, Waagrechten mit ihren Enden)
+export function linePoints(l: DiagramLine, n = 40): Pt[] {
+  if (!isCurveLine(l)) return [{ c: l.c1, t: l.t }, { c: l.c2, t: l.t }]
+  const [lo, hi] = tRange(l.curve)
+  return sampleCurve(l.curve, hi, lo, n)
+}
+
+// Abstand eines Punkts von einem Linienzug (in Einheiten des Bilds)
+export function distanceToPolyline(p: Px, pts: readonly Px[]): number {
+  let min = Infinity
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]]
+    const [dx, dy] = [b.x - a.x, b.y - a.y]
+    const len = dx * dx + dy * dy
+    const k = len === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len))
+    min = Math.min(min, Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy))
+  }
+  return min
+}
+
+// Stellen auf dem Linienzug bei den Anteilen shares seiner Länge
+function alongPolyline(pts: readonly Px[], shares: readonly number[]): { readonly at: Px; readonly share: number }[] {
+  const lengths = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y))
+  const total = lengths.reduce((a, b) => a + b, 0)
+  return shares.map((share) => {
+    let rest = share * total
+    for (const [i, len] of lengths.entries()) {
+      if (rest <= len || i === lengths.length - 1) {
+        const k = len === 0 ? 0 : Math.min(1, rest / len)
+        return { at: { x: pts[i].x + k * (pts[i + 1].x - pts[i].x), y: pts[i].y + k * (pts[i + 1].y - pts[i].y) }, share }
+      }
+      rest -= len
+    }
+    return { at: pts[0], share }
+  })
+}
+
+const MARK_SHARES = Array.from({ length: 15 }, (_, i) => 0.15 + i * 0.05)
+
+// Nummern der Linien für Bilder mit nummerierten Linien („Beschriften“): je Linie eine Stelle auf ihr, frei von anderen Linien,
+// von Enden und vom Rahmen; die Linien mit den wenigsten möglichen Stellen zuerst, dann jede so weit wie möglich von den
+// schon gesetzten Nummern (ab 40 gleich gut, dann nahe der Mitte der Linie). Nummer i + 1 ist lineMarks(d)[i], von oben nach
+// unten in Streifen von einem Zehntel der Höhe, im Streifen von links nach rechts (wie fieldOrder). null, wenn zwei Nummern
+// näher als MIN_LINE_MARK_GAP lägen oder eine Linie keine freie Stelle hat (dann gibt es das Bild nicht).
+const markCache = new WeakMap<Diagram, readonly LineMark[] | null>()
+export function lineMarks(d: Diagram): readonly LineMark[] | null {
+  if (markCache.has(d)) return markCache.get(d)!
+  const s = d.system
+  const polylines = new Map(d.lines.map((l) => [l.id, linePoints(l).map((p) => toPx(s, p))]))
+  const ends = [...d.lines.flatMap((l) => (isCurveLine(l) ? [l.curve.from, l.curve.to] : [{ c: l.c1, t: l.t }, { c: l.c2, t: l.t }])), ...d.points].map((p) => toPx(s, p))
+  const inside = (p: Px) => p.x >= MARK_BORDER && p.x <= PHASE_PLOT.width - MARK_BORDER && p.y >= MARK_BORDER && p.y <= PHASE_PLOT.height - MARK_BORDER
+  const candidates = d.lines.map((l) => ({
+    line: l.id,
+    spots: alongPolyline(polylines.get(l.id)!, MARK_SHARES).filter(
+      ({ at }) =>
+        inside(at) &&
+        ends.every((e) => Math.hypot(e.x - at.x, e.y - at.y) >= LINE_MARK_CLEAR) &&
+        d.lines.every((o) => o.id === l.id || distanceToPolyline(at, polylines.get(o.id)!) >= LINE_MARK_CLEAR),
+    ),
+  }))
+  if (candidates.some((x) => x.spots.length === 0)) {
+    markCache.set(d, null)
+    return null
+  }
+  const placed: { readonly line: string; readonly at: Px }[] = []
+  for (const { line, spots } of [...candidates].sort((x, y) => x.spots.length - y.spots.length)) {
+    const gap = (p: Px) => Math.min(40, ...placed.map((q) => Math.hypot(q.at.x - p.x, q.at.y - p.y)))
+    const best = [...spots].sort((x, y) => gap(y.at) - gap(x.at) || Math.abs(x.share - 0.5) - Math.abs(y.share - 0.5))[0]
+    placed.push({ line, at: best.at })
+  }
+  const tooClose = placed.some((p, i) => placed.slice(i + 1).some((q) => Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y) < MIN_LINE_MARK_GAP))
+  const strip = (p: Px) => Math.floor((p.y / PHASE_PLOT.height) * 10)
+  const marks = tooClose
+    ? null
+    : placed.sort((x, y) => strip(x.at) - strip(y.at) || x.at.x - y.at.x).map((p) => ({ line: p.line, ...fromPx(s, p.at) }))
+  markCache.set(d, marks)
+  return marks
+}
+
 const LIQUIDS: readonly PhaseId[] = ['S', 'SA', 'SB']
 
 // Startpunkt zum Anfassen: im ersten Feld mit Schmelze und Kristallen (sonst im ersten Zweiphasenfeld), unter oder über

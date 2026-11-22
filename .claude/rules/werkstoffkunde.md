@@ -158,4 +158,28 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Abkühlkurven-Aufgaben und Karte `wk-zd-abkuehlkurve` zeigen `wk-ak:…`. Tests `wk/coolingCurve.test.ts` und Gegenproben in
   `zustand.test.ts` (Nummer im Umriss des gefragten Felds; Abschnitte aus der abgetasteten Senkrechten); Browser-Test „Im Bild
   antippen (Schritt 2c-1)“ (Aufgaben `1-10000`, `3-10010`; tippt über `elementFromPoint` in die Fläche).
-- Noch nicht gebaut: Frageart „Beschriften“ (2c-2), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Beschriften (Schritt 2c-2, allgemein: `MatchRow.spot`; Oberfläche `ui/guided/SpotLabels.tsx`, statt des Bilds von `TaskScreen`, wenn
+  alle Zeilen eine Stelle haben, `isLabelStep`: Bild, Kasten `label-picker` mit der gewählten Nummer und den Namen, Liste
+  „Beschriftung“, „Prüfen“ wie beim Zuordnen; `SpotTap.active` färbt Nummer `accent-700`, Fläche `accent-100`, Streifen
+  `accent-200`; nach dem Prüfen „Richtig wäre“, „Warum ist das falsch?“ und der Hinweis aus `alsoRight`; im Ergebnis „Nicht alles
+  richtig beschriftet.“; „Die Frage kommt später noch einmal.“ nur noch bei Wissensfragen). Zustandsdiagramm mit
+  Zusatz `linien` (nur mit `leer`, nicht mit `nummern`; `PhaseFigure.lineNumbers`): je Linie eine Nummer auf ihr aus `lineMarks(d)`
+  in `phaseDiagram.ts` (Kandidaten bei 15 bis 85 % der Länge, mindestens `LINE_MARK_CLEAR` 13 von anderen Linien, Enden und
+  besonderen Punkten, 11 vom Rahmen; Linien mit wenig Platz zuerst, dann möglichst weit von gesetzten Nummern; Abstand zweier
+  Nummern mindestens `MIN_LINE_MARK_GAP` 26, sonst null; Reihenfolge wie `fieldOrder`). Abstände in Einheiten des Bilds über
+  `PHASE_PLOT` (282 × 172 = `FULL_FRAME`, Test in `ui/wk/phaseGeometry.test.ts`); `linePoints`, `distanceToPolyline`.
+  `PhaseDiagram.tsx` zeichnet Streifen entlang der Linien (`strip` 16, Farbe darunter, Tippfläche) und `SpotMark` mit `hit`.
+  Ableseaufgaben `generators/zustandBeschriften.ts` (`ZUSTAND_LABEL_GENERATORS`, in `engine.ts` angehängt; nur
+  `LABEL_SYSTEMS`: erfundene eutektische, mit Randlöslichkeit, peritektische; Linien nur `LINE_LABEL_SYSTEMS` ohne die eutektischen, dort
+  verriete die einzige Waagrechte alles): `beschriften-felder` und `beschriften-linien`
+  (V), `beschriften` (K, zwei Schritte, Form `beschriften-beide`), `beschriften-abkuehlkurve` (V beschriftet, K ohne Namen und
+  mit mindestens vier Abschnitten; Namen der Abschnitte: Feld oder „Haltepunkt: $S \to \alpha + \beta$“, peritektisch
+  $S + \alpha \to \beta$, unmischbar „A erstarrt“). Fehler wie beim Antippen mit vertauschten Rollen (`fieldMixup(d, Name,
+  Feld)`, `pieceMixup(d, Name, Abschnitt, …)`), Linien `lineMixup` (gewählter Name: `wk-zd-linie-…`, Waagrechte für eine
+  gebogene Linie: neu `wk-zd-linie-waagrechte`, 38 Ablesefehler). Waagrechte als „Soliduslinie“ ist richtig mit Hinweis
+  (`alsoRight`, `engine/guided/match.ts` `isRightTarget`). Gezieltes Üben findet Fehler auch in Zeilen (`stepShowsError`).
+  Gegenprobe in `zustand.test.ts` (`checkLabelStep`: Nummer im Umriss des Felds, Nummer auf einer Linie der richtigen Art,
+  Abschnitte aus der abgetasteten Senkrechten, Haltepunkt mit der Umsetzung der getroffenen Waagrechten; Nummer der peritektischen
+  Waagrechten zwischen α und β), Bildtests in `figures.test.ts`; Browser-Test „Beschriften (Schritt 2c-2)“
+  (Aufgaben `2-10004`, `2-10010` peritektisch, `3-10010`; Nummern der Stufen 2 und 3 haben sich mit 2c-2 verschoben).
+- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

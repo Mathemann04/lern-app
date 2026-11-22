@@ -135,7 +135,7 @@ function piecePhrase(s: PhaseSystem, curve: CoolingCurve, p: CoolingPiece): stri
   return `${Math.abs(p.t - s.tA) < 1e-6 ? s.a : s.b} erstarrt`
 }
 
-const pieceKey = (p: CoolingPiece) => (p.kind === 'field' ? p.field.id : `halt-${p.event.line}-${p.t}`)
+export const pieceKey = (p: CoolingPiece) => (p.kind === 'field' ? p.field.id : `halt-${p.event.line}-${p.t}`)
 
 // Typischer Fehler, wenn man für den gefragten Abschnitt den angetippten hält. labeled: Das Diagramm nennt die Felder (dann hat
 // man nicht die Phasen eines Felds verkannt, sondern Abschnitt und Feld falsch zugeordnet; nur über und unter der eutektischen
@@ -155,7 +155,7 @@ export function pieceMixup(d: Diagram, asked: CoolingPiece, tapped: CoolingPiece
 // Temperatur eines Knicks oder Haltepunkts in Worten
 const eventTemp = (curve: CoolingCurve, t: number) => (curve.events.some((e) => e.kind === 'halt' && Math.abs(e.t - t) < 1e-6) ? `$${deg(t)}$` : `etwa $${deg(round5(t))}$`)
 
-function pieceReason(d: Diagram, curve: CoolingCurve, p: CoolingPiece, n: number): string {
+export function pieceReason(d: Diagram, curve: CoolingCurve, p: CoolingPiece, n: number): string {
   const s = d.system
   if (p.kind === 'halt') {
     const what =

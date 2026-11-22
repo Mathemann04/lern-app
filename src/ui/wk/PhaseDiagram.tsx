@@ -16,6 +16,8 @@ import {
   fieldOutline,
   isCurveLine,
   labelSpots,
+  lineMarks,
+  linePoints,
   phaseSystemById,
   sampleCurve,
   stateAt,
@@ -45,7 +47,8 @@ const TYPE_SHORT: Readonly<Record<DiagramType, string>> = {
 // Zahl mit Dezimalkomma für Formeln, eine Nachkommastelle
 const de = (x: number) => (Math.round(x * 10) / 10).toFixed(1).replace('.', '{,}')
 
-// tap: nummerierte Felder zum Antippen (Schritt 2c-1, nur bei Bildern mit „nummern“)
+// tap: nummerierte Felder zum Antippen (Schritt 2c-1, nur bei Bildern mit „nummern“) bzw. nummerierte Linien zum Beschriften
+// (Schritt 2c-2, „linien“)
 export function PhaseDiagramView({ figure, tap }: { figure: PhaseFigure; tap?: SpotTap }) {
   const [systemId, setSystemId] = useState(figure.systems[0])
   const d = diagramOf(phaseSystemById(systemId)!)
@@ -62,7 +65,8 @@ export function PhaseDiagramView({ figure, tap }: { figure: PhaseFigure; tap?: S
         labeled={figure.labeled}
         colored={figure.colored}
         numbered={figure.numbered}
-        tap={figure.numbered ? tap : undefined}
+        lineNumbers={figure.lineNumbers}
+        tap={figure.numbered || figure.lineNumbers ? tap : undefined}
         point={point}
         tie={figure.tie || figure.interactive}
         guides={figure.interactive}
@@ -120,7 +124,9 @@ type LayerProps = {
   highlight: string | null
   // Senkrechte der Legierung (Abkühlkurve daneben, Schritt 2c-1)
   vertical?: number
-  // nummerierte Felder zum Antippen (Schritt 2c-1)
+  // nummerierte Linien zum Beschriften (Schritt 2c-2; Nummern nach lineMarks)
+  lineNumbers?: boolean
+  // nummerierte Felder bzw. Linien zum Antippen (Schritt 2c-1)
   tap?: SpotTap
 }
 
@@ -139,7 +145,7 @@ function PhaseSvg(props: Omit<LayerProps, 'frame'> & { label: string }) {
 }
 
 // Inhalt des Diagramms (Felder, Achsen, Linien, Punkt, Konode, Namen bzw. Nummern) im Ausschnitt frame, als Gruppe in einem SVG
-export function PhaseLayer({ d, frame, labeled, colored, numbered, point, tie, guides, highlight, vertical, tap }: LayerProps) {
+export function PhaseLayer({ d, frame, labeled, colored, numbered, lineNumbers, point, tie, guides, highlight, vertical, tap }: LayerProps) {
   const s = d.system
   const clip = useId()
   const { x0: X0, x1: X1, y0: Y0, y1: Y1 } = frame
@@ -148,7 +154,12 @@ export function PhaseLayer({ d, frame, labeled, colored, numbered, point, tie, g
   const path = (pts: readonly Pt[]) => `${pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.c).toFixed(1)} ${py(p.t).toFixed(1)}`).join(' ')} Z`
   const spots = useMemo(() => (labeled || numbered ? labelSpots(d) : {}), [d, labeled, numbered])
   const order = numbered ? fieldOrder(d) : []
-  const shapes: TapShape[] = order.map((id, i) => ({ spot: String(i + 1), d: path(fieldOutline(d.fields.find((f) => f.id === id)!)) }))
+  // Linien: Streifen entlang der Linie (zum Antippen und für die Farbe darunter), Nummer auf der Linie
+  const marks = lineNumbers ? (lineMarks(d) ?? []) : []
+  const strip = (pts: readonly Pt[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.c).toFixed(1)} ${py(p.t).toFixed(1)}`).join(' ')
+  const shapes: TapShape[] = numbered
+    ? order.map((id, i) => ({ spot: String(i + 1), d: path(fieldOutline(d.fields.find((f) => f.id === id)!)) }))
+    : marks.map((m, i) => ({ spot: String(i + 1), d: strip(linePoints(d.lines.find((l) => l.id === m.line)!)), strip: 16 }))
   const state = point ? stateAt(d, point.c, point.t) : null
   const ends = tie && state?.phases.length === 2 ? state.phases : null
   const compact = X1 - X0 < 240
@@ -291,6 +302,10 @@ export function PhaseLayer({ d, frame, labeled, colored, numbered, point, tie, g
         const spot = spots[id]
         return spot ? <SpotMark key={`m${id}`} x={px(spot.c)} y={py(spot.t)} spot={String(i + 1)} tap={tap} /> : null
       })}
+      {/* Nummern der Linien (Schritt 2c-2): auf der Linie, selbst zum Antippen */}
+      {marks.map((m, i) => (
+        <SpotMark key={`l${m.line}`} x={px(m.c)} y={py(m.t)} spot={String(i + 1)} tap={tap} hit={12} />
+      ))}
       {point && <circle cx={px(point.c)} cy={py(point.t)} r={4.6} fill="var(--vec-b)" stroke="var(--surface)" strokeWidth={1.5} data-point={`${point.c}@${point.t}`} />}
     </g>
   )

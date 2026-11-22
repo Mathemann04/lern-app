@@ -377,7 +377,7 @@ export function lineWrongs(kind: LineKind): WrongAnswer[] {
   ]
 }
 
-const LINE_REASON: Readonly<Record<LineKind, string>> = {
+export const LINE_REASON: Readonly<Record<LineKind, string>> = {
   liquidus: 'Sie ist die oberste Linie: Darüber ist alles flüssig, an ihr beginnen beim Abkühlen die ersten Kristalle zu wachsen.',
   solidus: 'Sie trennt die Felder mit Schmelze von den ganz festen Feldern: Unter ihr ist die Legierung erstarrt.',
   solvus: 'Sie liegt ganz im Festen und zeigt, wie viel ein Mischkristall vom zweiten Stoff höchstens lösen kann; jenseits von ihr liegen zwei Kristallarten nebeneinander vor.',

@@ -3061,6 +3061,33 @@ Neue Entscheidungen unten anfügen.
   Parameter mit e-Funktion nur an der Stelle 0 (sonst stünde $e$ in $a$). Die Punktprobe ist leicht und kommt nur in Stufe 3 und 4.
   Fehlt einer Nummer die gewählte Art, zieht sie nur unter den Arten, die es mit ihrer Funktion gibt (Stufe 1 und 2 unverändert).
   `FunctionGraph` zeigt jetzt die Namen der Punkte (bisher nannte der Bildtext B, H, T, ohne dass sie im Bild standen).
+- 22.11.2026 (M5 Schritt 2c-2, Spur D, Sitzung entschieden): Frageart „Beschriften“.
+  - **Aussehen:** Bild oben, darunter ein Kasten mit der gewählten Nummer und den Namen als Knöpfe, darunter alle Nummern mit
+    ihrem Namen (zwei Spalten am Handy) und „Prüfen“. Nach einem Namen springt die Wahl zur nächsten Nummer ohne Namen; eine
+    Nummer wählt man auch im Bild (Feld, Linie oder Abschnitt antippen) oder in der Liste. Die gewählte Stelle ist im Bild
+    in der Farbe des Gebiets hervorgehoben. So bleiben Bild und Namen am Handy nah beieinander; die Liste mit aufklappbaren
+    Zeilen von „Zuordnen“ hätte das Bild beim Wählen weit nach oben geschoben. Geprüft wird einmal wie beim Zuordnen.
+  - **Linien:** eigene Nummern auf der Linie (`lineMarks`), nur im Diagramm ohne Namen und ohne Farben (die Farben verrieten,
+    welche Linien gleich heißen); jede Linie einzeln, also beide Äste der Liquidus. Felder und Linien nie im selben Bild
+    nummeriert (zwei Arten von Nummern verwirren); auf Klausurniveau erst die Felder, dann die Linien in zwei Schritten.
+  - **Waagrechte als „Soliduslinie“:** zählt als richtig (Regeln §4), mit dem Hinweis auf ihren eigenen Namen; dafür
+    `MatchRow.alsoRight`. Bei der peritektischen Waagrechten auch (wie bei „Linie benennen“: dort ist „Soliduslinie“ nie
+    eine falsche Antwort), der Hinweis sagt, dass das nur für das Stück zwischen α und β gilt.
+  - **Richtung der Fehler:** Wer Feld F den Namen G gibt, hält F für G, wie wer beim Antippen nach G gefragt F antippt; die
+    Fehler sind also die des Antippens mit vertauschten Rollen (Feld S + α nur „S“ genannt: „nur eine Phase genannt“). Neu ist
+    nur „gebogene Linie für die Waagrechte gehalten“.
+  - **Auswahl:** nur erfundene Systeme mit mindestens vier Feldern (eutektisch, Randlöslichkeit, peritektisch); Linse und
+    Unmischbarkeit hätten drei Felder und zwei Linien. Abkühlkurve beschriften auf Klausurniveau nur mit mindestens vier
+    Abschnitten. Namen gemischt, nie in der Reihenfolge der Nummern; rechts nur Namen, die im Bild vorkommen (wie beim Zuordnen).
+  - **Nummern der Aufgaben:** Die neuen Aufgabenarten verschieben, welche Aufgabe hinter einer Nummer der Stufen 2 und 3
+    steht (Anteile je Art); die Browser-Tests nehmen neue Nummern mit denselben Eigenschaften. „Die Frage kommt später noch
+    einmal“ steht nur noch bei Wissensfragen (erzeugte Aufgaben kommen nicht wieder).
+  - **Browser-Tests am PC:** Port über `E2E_PORT` wählbar (Standard 4173), weil mehrere Sitzungen gleichzeitig testen.
+  - **Nach der unabhängigen Prüfung:** Linien beschriften nur noch bei Randlöslichkeit und Peritektikum (eutektisch ohne
+    Löslichkeit: drei Linien, zwei Namen, die einzige Waagrechte verriet alles); der Test vergleicht beim Haltepunkt jetzt auch
+    die genannte Umsetzung mit der Waagrechten, die die Senkrechte trifft; die peritektische Waagrechte steht mit ihrer Regel in
+    REGELN-WERKSTOFFKUNDE.md §4, und ein Test hält ihre Nummer auf dem Stück zwischen α und β; Vorlesehilfen hören nach dem
+    Prüfen „richtig“ oder „falsch“ je Nummer.
 - 22.11.2026 (M13 Schritt 7c, Sitzung entschieden): Die Klausuraufgabe „Tangenten“ nimmt die Aufgaben der Tätigkeit in Stufe 4 oder 5
   und teilt sie wie die Altklausuren in Teile (waagrecht mit Art etwa die Hälfte, die anderen Arten je etwa ein Zwanzigstel bis Zehntel).
   Punkte 3,5 bis 7,5 statt der ganzen Spanne 2 bis 9: Die kleinsten Klausuraufgaben fragten nur eine Tangente ohne Ableitung mit

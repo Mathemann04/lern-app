@@ -100,6 +100,7 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 | Hall-Petch | volle Formel mit $d^{-1/2}$; die Einheit von $k_y$ nennt die Aufgabe |
 | Peritektikum | alte Phase als Kern, neue als Hülle (allgemein); das Stahlbeispiel erst mit Kapitel 8 |
 | Eutektische Horizontale | darf „Soliduslinie“ heißen (zwischen ihren Endpunkten richtig) |
+| Peritektische Horizontale | „Soliduslinie“ nie als falsche Antwort; beim Beschriften als richtig gewertet mit dem Hinweis, dass das nur zwischen $\alpha$ und $\beta$ stimmt und sie eigentlich peritektische Waagrechte heißt (22.11.2026, docs/ENTSCHEIDUNGEN.md) |
 | Diffusionsglühen | heißt wie in der Vorlesung auch Lösungsglühen oder Homogenisieren; nie als Gegensatz zum Lösungsglühen der Ausscheidungshärtung fragen |
 | Blockguss steigend und fallend | Vor- und Nachteile als gekennzeichnete Ergänzung (Vorschlag in WERKSTOFFKUNDE.md, Kapitel 7), bis die Vorlesung eine Antwort gibt |
 | Packungsdichte, Koordinationszahl, Miller-Indizes | bis zur Antwort auf PLAN-M5 Frage 4 nicht rechnen (Packungsdichte nur als Wert der Vorlesung); falls doch, ab Vertiefung als Ergänzung; bei Miller-Indizes die Regel „kürzen“ nennen, ungekürzte Vielfache nie als falsche Antwort |

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BoxInputStep, Choice, GuidedStep, GuidedTaskBase, MatchStep, OrderStep, OrderStepTrap } from '../../engine/guided/types.ts'
 import { type InputBox, judgeBoxes, nextBox, solutionBoxes, totalMatches } from '../../engine/chem/boxInput.ts'
 import { orderTrapsIn } from '../../engine/quiz/plan.ts'
+import { isRightTarget } from '../../engine/guided/match.ts'
 import type { Expr } from '../../engine/expr/types.ts'
 import { type TaskRef, formatTaskNumber } from '../../engine/tasks/taskNumber.ts'
 import { recordAttempt, recordError } from '../../state/progress.ts'
@@ -24,6 +25,7 @@ import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar 
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
 import { FigureById } from '../FigureById.tsx'
 import type { SpotTap } from './SpotTap.tsx'
+import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
@@ -279,7 +281,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
   function checkMatch(assigned: Readonly<Record<string, string>>) {
     const match = step.match
     if (solved || !match) return
-    const wrongRows = match.rows.filter((row) => assigned[row.id] !== row.answer)
+    const wrongRows = match.rows.filter((row) => !isRightTarget(row, assigned[row.id]))
     const rules = wrongRows.flatMap((row) => row.traps.filter((t) => t.target === assigned[row.id]).map((t) => t.errorRuleId))
     for (const rule of new Set(rules)) recordError(rule)
     if (wrongRows.length > 0) onMistake()
@@ -344,13 +346,15 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
     ? {
         open: new Set(step.choices.filter((c) => !solved && !wrongPicks.includes(c.id)).map((c) => c.spot!)),
         wrong: new Set(step.choices.filter((c) => wrongPicks.includes(c.id)).map((c) => c.spot!)),
-        found: solved ? (step.choices.find((c) => c.correct)?.spot ?? null) : null,
+        found: new Set(solved ? step.choices.filter((c) => c.correct).map((c) => c.spot!) : []),
         onTap: (spot: string) => {
           const hit = step.choices.find((c) => c.spot === spot)
           if (hit) pick(hit)
         },
       }
     : undefined
+  // „Beschriften“ (seit M5 Schritt 2c-2): Zuordnen mit nummerierten Stellen im Bild; SpotLabels zeichnet das Bild selbst
+  const labels = isLabelStep(step)
 
   return (
     <section className="animate-step-in space-y-5" aria-labelledby="question">
@@ -360,7 +364,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
           <RichText text={step.question} inline />
         </h1>
       </div>
-      {step.figure && <FigureById id={step.figure} tap={spotTap} />}
+      {step.figure && !labels && <FigureById id={step.figure} tap={spotTap} />}
       {spots && !solved && <p className="text-sm text-zinc-600">Tippe die Stelle im Bild an oder wähle ihre Nummer.</p>}
       {step.drawing && !step.drag && !(solved && step.solvedDrawing) && <VectorFigure drawing={step.drawing} />}
       {solved && step.solvedDrawing && <VectorFigure key={`${step.id}-geloest`} drawing={step.solvedDrawing} />}
@@ -397,6 +401,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         />
       ) : step.order ? (
         <OrderAnswers order={step.order} checked={multiResult !== null} onCheck={checkOrder} />
+      ) : step.match && labels ? (
+        <SpotLabels figure={step.figure!} match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.match ? (
         <MatchAnswers match={step.match} checked={multiResult !== null} detail={detail} onCheck={checkMatch} />
       ) : step.forces && step.multi ? (
@@ -495,9 +501,9 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
             <p className="text-zinc-800">
               {step.order
                 ? 'Oben steht bei jedem Eintrag, an welche Stelle er gehört.'
-                : `Oben steht bei jeder ${step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
-              {/* Freikörperbilder sind erzeugte Aufgaben ohne Wiederholung (nur Wissensfragen kommen wieder) */}
-              {!step.forces && ' Die Frage kommt später noch einmal.'}
+                : `Oben steht bei jeder ${labels ? 'Nummer' : step.match ? 'Zeile' : step.forces ? 'Kraft' : 'Aussage'}, was richtig war.`}
+              {/* Nur Wissensfragen kommen wieder (erzeugte Aufgaben wie Freikörperbilder oder „Beschriften“ nicht) */}
+              {report && ' Die Frage kommt später noch einmal.'}
             </p>
             {orderTraps.map((t, i) => (
               <OrderTrapWhy key={i} trap={t} detail={detail} />
@@ -673,6 +679,9 @@ function MultiAnswers({ choices, selected, checked, detail, onToggle, onCheck }:
   )
 }
 
+// Zuordnen mit nummerierten Stellen im Bild des Schritts (MatchRow.spot)
+const isLabelStep = (step: GuidedStep) => step.figure !== undefined && step.match !== undefined && step.match.rows.length > 0 && step.match.rows.every((r) => r.spot !== undefined)
+
 type MatchProps = {
   match: MatchStep
   checked: boolean
@@ -716,7 +725,8 @@ function MatchAnswers({ match, checked, detail, onCheck }: MatchProps) {
       <ol className="space-y-3" aria-label="Zuordnungen">
         {match.rows.map((row, index) => {
           const chosen = targetOf(assigned[row.id])
-          const verdict = !checked ? null : assigned[row.id] === row.answer ? 'right' : 'wrong'
+          const verdict = !checked ? null : isRightTarget(row, assigned[row.id]) ? 'right' : 'wrong'
+          const note = verdict === 'right' ? row.alsoRight?.find((a) => a.target === assigned[row.id])?.note : undefined
           const trap = verdict === 'wrong' ? row.traps.find((t) => t.target === assigned[row.id]) : undefined
           const tone = verdict === 'right' ? 'border-green-600 bg-green-50' : verdict === 'wrong' ? 'border-red-300 bg-red-50' : 'border-zinc-200 bg-surface'
           return (
@@ -776,7 +786,10 @@ function MatchAnswers({ match, checked, detail, onCheck }: MatchProps) {
               {verdict && (
                 <div className="space-y-2">
                   {verdict === 'right' ? (
-                    <p className="text-sm font-semibold text-green-800">✓ Richtig zugeordnet</p>
+                    <>
+                      <p className="text-sm font-semibold text-green-800">✓ Richtig zugeordnet</p>
+                      {note && <RichText text={note} className="text-sm text-zinc-800" />}
+                    </>
                   ) : (
                     <p className="text-sm font-semibold text-red-800">
                       ✗ Richtig wäre: <RichText text={targetOf(row.answer)?.content ?? ''} inline />
@@ -1137,6 +1150,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
               ? 'Nicht alles beim ersten Versuch richtig.'
               : task.steps.some((st) => st.multi)
               ? 'Nicht alles richtig angekreuzt.'
+              : task.steps.some(isLabelStep)
+                ? 'Nicht alles richtig beschriftet.'
               : task.steps.some((st) => st.match)
                 ? 'Nicht alles richtig zugeordnet.'
                 : task.steps.some((st) => st.order)
@@ -1163,6 +1178,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
                   ? 'Lösung'
                   : task.steps.some((st) => st.multi)
                   ? 'Richtige Aussagen'
+                  : task.steps.some(isLabelStep)
+                    ? 'Richtige Beschriftung'
                   : task.steps.some((st) => st.match)
                     ? 'Richtige Zuordnung'
                     : task.steps.some((st) => st.order)
