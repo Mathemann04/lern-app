@@ -3034,3 +3034,10 @@ Neue Entscheidungen unten anfügen.
   Parameter mit e-Funktion nur an der Stelle 0 (sonst stünde $e$ in $a$). Die Punktprobe ist leicht und kommt nur in Stufe 3 und 4.
   Fehlt einer Nummer die gewählte Art, zieht sie nur unter den Arten, die es mit ihrer Funktion gibt (Stufe 1 und 2 unverändert).
   `FunctionGraph` zeigt jetzt die Namen der Punkte (bisher nannte der Bildtext B, H, T, ohne dass sie im Bild standen).
+- 22.11.2026 (M13 Schritt 7c, Sitzung entschieden): Die Klausuraufgabe „Tangenten“ nimmt die Aufgaben der Tätigkeit in Stufe 4 oder 5
+  und teilt sie wie die Altklausuren in Teile (waagrecht mit Art etwa die Hälfte, die anderen Arten je etwa ein Zwanzigstel bis Zehntel).
+  Punkte 3,5 bis 7,5 statt der ganzen Spanne 2 bis 9: Die kleinsten Klausuraufgaben fragten nur eine Tangente ohne Ableitung mit
+  Kettenregel, die größten hatten einen Grenzwert dabei (der eigene Baustein ist). Folgefehler dort, wo die spätere Frage sich mit dem
+  eigenen Wert sauber neu rechnen lässt; die Tangente nach einem falschen Parameter rechnet mit dem richtigen (wie ein Kontrollwert, nur
+  ohne ihn zu zeigen). Kästchen ohne eigenen Wert bekommen `valueOf: () => null`: Sonst nimmt `grade.ts` die geerbte Funktion
+  `Object.prototype.valueOf` und damit das Kästchen-Objekt als Wert (trat beim Eintippen der Tangente auf).

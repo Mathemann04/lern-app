@@ -12,6 +12,7 @@ import { DERIV_EXAM_TASK } from './derivatives.ts'
 import { INVERSE_FN_EXAM_TASK } from './inverseFunction.ts'
 import { GRAPH_EXAM_TASK } from './graphReading.ts'
 import { RATIONAL_EXAM_TASK } from './rationalFunction.ts'
+import { TANGENT_EXAM_TASK } from './tangents.ts'
 import { MATH_EXAM_TASKS, mathErrorInfo, mathExamTask } from './index.ts'
 import { INV_EXAM_TASK } from './inverse.ts'
 import { LGS_EXAM_TASK } from './lgsParam.ts'
@@ -26,10 +27,11 @@ const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 // eigene Datei, weil das Bauen länger dauert (Tests verschiedener Dateien laufen gleichzeitig). Ebenso Aufgabe 3
 // („Umkehrfunktion“, M13 Schritt 5a-2a) in inverseFunction.test.ts, mit Eintippen der Umkehrfunktion und Folgefehlern, und
 // Aufgabe 2 („Graph ablesen“, M13 Schritt 5b-2a) in graphReading.test.ts, mit der Gegenprobe am Graphen und Werten mit π, und
-// Aufgabe 1 („Gebrochen-rationale Funktion untersuchen“, M13 Schritt 6b-2) in rationalFunction.test.ts, mit Listen zum Eintippen
+// Aufgabe 1 („Gebrochen-rationale Funktion untersuchen“, M13 Schritt 6b-2) in rationalFunction.test.ts, mit Listen zum Eintippen, und
+// Aufgabe 5 („Tangenten“, M13 Schritt 7c) in tangents.test.ts, mit der Gegenprobe an der Funktion und Folgefehlern
 const TASKS = Object.keys(MATH_EXAM_TASKS)
   .map(Number)
-  .filter((no) => no !== DERIV_EXAM_TASK && no !== INVERSE_FN_EXAM_TASK && no !== GRAPH_EXAM_TASK && no !== RATIONAL_EXAM_TASK)
+  .filter((no) => no !== DERIV_EXAM_TASK && no !== INVERSE_FN_EXAM_TASK && no !== GRAPH_EXAM_TASK && no !== RATIONAL_EXAM_TASK && no !== TANGENT_EXAM_TASK)
 // Punktespannen wie in den Altklausuren (docs/AUFGABENARTEN.md)
 const RANGE: Readonly<Record<number, readonly [number, number]>> = { 7: [3, 7], 8: [5, 7], 9: [9, 12], 10: [7, 13], 11: [5, 12], 12: [5, 12], 13: [5, 8] }
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b))

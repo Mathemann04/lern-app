@@ -271,7 +271,7 @@ export const CURVE_CARD_LIST: readonly Card[] = [
       r`\text{Probe: } t(x_Q) = y_Q\,?`,
     ],
     memo: 'Ein Punkt liegt auf der Tangente an der Stelle $x_0$, wenn $t(x_P) = y_P$ ist. Je nachdem, was unbekannt ist, wird daraus eine Gleichung für die Berührstelle $x_0$ (Tangente von einem Punkt außerhalb, oft zwei Lösungen), für einen Parameter $a$ in $f$ oder nur eine Probe, wenn alles bekannt ist.',
-    note: 'Ein Punkt außerhalb des Graphen ist nie der Berührpunkt: Die Tangente an der Stelle $x_P$ geht durch $\left(x_P \mid f(x_P)\right)$, nicht durch $P$. Ob ein Punkt auf der Tangente liegt, entscheidet $t$, nicht $f$. Der Parameter $a$ ist beim Ableiten eine feste Zahl.',
+    note: 'Ein Punkt außerhalb des Graphen ist nie der Berührpunkt: Die Tangente an der Stelle $x_P$ geht durch $\\left(x_P \\mid f(x_P)\\right)$, nicht durch $P$. Ob ein Punkt auf der Tangente liegt, entscheidet $t$, nicht $f$. Der Parameter $a$ ist beim Ableiten eine feste Zahl.',
     when: 'Wenn eine Tangente durch einen gegebenen Punkt gehen soll, wenn ein Parameter so zu wählen ist oder wenn gefragt ist, ob ein Punkt auf der Tangente liegt.',
     examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'durch' } }, { tan: { level: 3, seed: 2, family: 'polynome', kind: 'parameter' } }],
     errors: ['unt-tan-point-p', 'unt-tan-point-graph', 'unt-tan-no-prime', 'unt-tan-param-solve'],

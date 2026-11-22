@@ -179,7 +179,7 @@ describe('Klausuraufgabe üben (S4c)', () => {
     expect(parseRoute('/klausur/chemie/aufgabe/4/123')).toEqual({ page: 'examTask', subject: 'chemie', task: 4, seed: 123 })
     expect(parseRoute('/klausur/chemie/aufgabe/9')).toEqual({ page: 'home' })
     // Mathe (M13): nur Bausteine mit fertiger Klausuraufgabe, Nummern bis 13
-    expect(parseRoute('/klausur/mathe/aufgabe/5')).toEqual({ page: 'home' })
+    expect(parseRoute('/klausur/mathe/aufgabe/6')).toEqual({ page: 'home' })
     // seit M13 Schritt 4b-1: Ableitungen
     expect(parseRoute('/klausur/mathe/aufgabe/4')).toEqual({ page: 'examTask', subject: 'mathe', task: 4, seed: null })
     expect(parseRoute('/klausur/mathe/aufgabe/13/55')).toEqual({ page: 'examTask', subject: 'mathe', task: 13, seed: 55 })

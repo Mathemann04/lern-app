@@ -89,31 +89,40 @@ function powerTimes(fn: TFn, x0: number, deriv: boolean): EVal | null {
   return evOf(v)
 }
 
-function pointStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): GuidedStep {
-  const content = (y: EVal, mm: EVal) => math(`${pointLatex('B', x0, y)},\\quad m = ${evLatex(mm)}`)
-  const wrongs: Wrong[] = []
-  if (!evEq(y0, m)) wrongs.push({ content: content(m, y0), rule: 'unt-tan-swap' })
+// Antwort „Berührpunkt und Steigung“ (seit 7c auch für die Folgefehler der Klausuraufgabe)
+export const pointContent = (x0: number, y: EVal, m: EVal) => math(`${pointLatex('B', x0, y)},\\quad m = ${evLatex(m)}`)
+export type PointCandidate = Wrong & { readonly y: EVal; readonly m: EVal }
+
+// falsche Antworten zu Berührpunkt und Steigung mit ihren Werten (Klausuraufgabe: Wert der gewählten Antwort für die Tangente)
+export function pointCandidates(fn: TFn, x0: number, y0: EVal, m: EVal): PointCandidate[] {
+  const out: PointCandidate[] = []
+  const push = (y: EVal, mm: EVal, rule: string) => out.push({ content: pointContent(x0, y, mm), rule, y, m: mm })
+  if (!evEq(y0, m)) push(m, y0, 'unt-tan-swap')
   for (const w of fn.dWrongs) {
     const wm = termExact(w.term, x0)
-    if (wm && !evEq(wm, m) && !sameTerm(w.term, fn.d)) wrongs.push({ content: content(y0, wm), rule: w.rule })
+    if (wm && !evEq(wm, m) && !sameTerm(w.term, fn.d)) push(y0, wm, w.rule)
   }
   if (x0 !== 0) {
     const [y, mm] = [termExact(fn.f, -x0), termExact(fn.d, -x0)]
-    if (y && mm) wrongs.push({ content: content(y, mm), rule: 'unt-tan-y-minus' })
+    if (y && mm) push(y, mm, 'unt-tan-y-minus')
   }
   if (x0 === 0 && fn.family === 'efunktion')
     for (const mode of ['zero', 'e'] as const) {
       const [y, mm] = [termExact(fn.f, 0, mode), termExact(fn.d, 0, mode)]
-      if (y && mm) wrongs.push({ content: content(y, mm), rule: 'unt-tan-e0' })
+      if (y && mm) push(y, mm, 'unt-tan-e0')
     }
   const [py, pm] = [powerTimes(fn, x0, false), powerTimes(fn, x0, true)]
-  if (py && pm) wrongs.push({ content: content(py, pm), rule: 'unt-tan-power-times' })
+  if (py && pm) push(py, pm, 'unt-tan-power-times')
+  return out
+}
+
+function pointStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): GuidedStep {
   return choiceStep(rng, {
     id: 'punkt',
     title: 'Berührpunkt und Steigung',
     question: `Berechne den Berührpunkt $B$ und die Steigung $m$ der Tangente an der Stelle $x_0 = ${x0}$.`,
-    correct: content(y0, m),
-    wrongs,
+    correct: pointContent(x0, y0, m),
+    wrongs: pointCandidates(fn, x0, y0, m),
     hint: 'Die Höhe des Berührpunkts ist $f(x_0)$, die Steigung der Tangente ist $f\'(x_0)$: einmal in $f$, einmal in $f\'$ einsetzen.',
     explanation: {
       detailed: `Höhe: $f(${x0}) = ${evLatex(y0)}$, also $${pointLatex('B', x0, y0)}$. Steigung: $m = f'(${x0}) = ${evLatex(m)}$.`,
@@ -242,9 +251,12 @@ function heights(xs: readonly number[], f: (x: number) => EVal | null): EVal[] |
   return out
 }
 
+// Antwort „waagrechte Tangenten“ an den Stellen xs mit den Höhen ys (seit 7c auch für die Folgefehler der Klausuraufgabe)
+export const horizontalText = (xs: readonly (number | string)[], ys: readonly EVal[]) => listText(xs.map((x, i) => `$y = ${evLatex(ys[i])}$ (bei $x = ${x}$)`))
+
 function horizontalStep(rng: Rng, fn: TFn, ys: readonly EVal[]): GuidedStep {
   const crit = fn.crit!
-  const text = (vs: readonly EVal[]) => listText(crit.map((c, i) => `$y = ${evLatex(vs[i])}$ (bei $x = ${c.x}$)`))
+  const text = (vs: readonly EVal[]) => horizontalText(crit.map((c) => c.x), vs)
   const wrongs: Wrong[] = []
   wrongs.push({ content: listText(crit.map((c) => `$x = ${c.x}$`)), rule: 'unt-tan-h-vertical' })
   if (ys.some((y) => y.length > 0)) wrongs.push({ content: '$y = 0$', rule: 'unt-tan-h-zero' })
@@ -290,6 +302,9 @@ const sign = (x: number) => (x > 0 ? 'p' : x < 0 ? 'm' : '0')
 // „Liegt Q auf der Tangente?“ (M13 Schritt 7b): Q liegt auf der Tangente, auf dem Graphen (aber nicht auf der Tangente) oder
 // knapp daneben. Falsche Antworten: in f statt in t eingesetzt, t mit (x + x₀), mit f(x₀) als Achsenabschnitt, vertauscht.
 type Probe = { readonly step: GuidedStep; readonly x: number; readonly y: EVal; readonly t: EVal; readonly on: boolean; readonly variant: string }
+// Urteil der Punktprobe: Wert v von name (t oder f) an der Stelle x_Q, verglichen mit y_Q (seit 7c auch für die Klausuraufgabe)
+export const probeClaim = (name: string, v: EVal, xQ: number, yQ: EVal) =>
+  evEq(v, yQ) ? `$${name}(${xQ}) = ${evLatex(v)}$, also liegt $Q$ auf der Tangente.` : `$${name}(${xQ}) = ${evLatex(v)} \\ne ${evLatex(yQ)}$, also liegt $Q$ nicht auf der Tangente.`
 function probeStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): Probe | null {
   const xQ = rng.pick([-3, -2, -1, 0, 1, 2, 3, 4].filter((v) => v !== x0 && Math.abs(v - x0) <= 3))
   const tAt = (mm: EVal, yy: EVal, d: number) => evAdd(evScale(mm, rat(d)), yy)
@@ -303,8 +318,7 @@ function probeStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): Probe | nu
     yQ = fQ
   } else yQ = evAdd(tQ, evOf(rat(rng.pick([-2, -1, 1, 2]))))
   if (!evOk(yQ) || !evOk(tQ)) return null
-  const claim = (name: string, v: EVal) =>
-    evEq(v, yQ) ? `$${name}(${xQ}) = ${evLatex(v)}$, also liegt $Q$ auf der Tangente.` : `$${name}(${xQ}) = ${evLatex(v)} \\ne ${evLatex(yQ)}$, also liegt $Q$ nicht auf der Tangente.`
+  const claim = (name: string, v: EVal) => probeClaim(name, v, xQ, yQ)
   const wrongs: Wrong[] = []
   // „in f eingesetzt“ nur, wenn es zum falschen Urteil führt (sonst wäre die Antwort wahr, nur schlecht begründet)
   if (evOk(fQ) && evEq(fQ, yQ) !== evEq(tQ, yQ)) wrongs.push({ content: claim('f', fQ), rule: 'unt-tan-point-graph' })

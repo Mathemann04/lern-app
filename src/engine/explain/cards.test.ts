@@ -108,6 +108,9 @@ const derivativeExample = (e: CardExample): Expr | Equation => {
 
 function expectRenderable(text: string, context: string) {
   expect(text, context).not.toMatch(/undefined|NaN(?![A-Z0-9])|\[object|null/)
+  // Steuerzeichen: ein einfacher Backslash im Text (z. B. „\right“ wird zu Wagenrücklauf und „ight“, „\left“ zu „left“)
+  // eslint-disable-next-line no-control-regex
+  expect(text, context).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/)
   for (const segment of parseRichText(text).flat()) {
     if (segment.kind === 'math') expect(latexProblem(segment.latex, { checkUgly: false }), context).toBeNull()
   }

@@ -87,7 +87,7 @@ export type MoreTask = {
 }
 
 const sign = (x: number) => (x > 0 ? 'p' : x < 0 ? 'm' : '0')
-const toX0 = (latex: string) => latex.replace(/x/g, 'x_0')
+export const toX0 = (latex: string) => latex.replace(/x/g, 'x_0')
 const num = (r: Rational) => ratToNumber(r)
 const bigAbs = (v: bigint) => (v < 0n ? -v : v)
 const gcdBig = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdBig(b, a % b))
@@ -140,15 +140,17 @@ function rootStep(rng: Rng, s: { id: string; title: string; question: string; ro
   })
 }
 
-type Line = { readonly x0: number; readonly y0: EVal; readonly m: EVal; readonly b: EVal }
-function tangentAt(fn: TFn, x0: number): Line | null {
+export type Line = { readonly x0: number; readonly y0: EVal; readonly m: EVal; readonly b: EVal }
+export function tangentAt(fn: TFn, x0: number): Line | null {
   const y0 = termExact(fn.f, x0)
   const m = termExact(fn.d, x0)
   if (!evOk(y0) || !evOk(m)) return null
   const b = interceptOf(x0, y0, m)
   return evOk(b) ? { x0, y0, m, b } : null
 }
-const linesText = (names: readonly string[], ls: readonly { m: EVal; b: EVal }[]) => listText(ls.map((l, i) => `$${names[i]}(x) = ${lineLatex(l.m, l.b)}$`))
+export const linesText = (names: readonly string[], ls: readonly { m: EVal; b: EVal }[]) => listText(ls.map((l, i) => `$${names[i]}(x) = ${lineLatex(l.m, l.b)}$`))
+// Antwort „Tangenten an f und g an derselben Stelle“ (parallele Tangenten; seit 7c auch für die Folgefehler der Klausuraufgabe)
+export const pairText = (lf: { m: EVal; b: EVal }, lg: { m: EVal; b: EVal }) => `$t_f(x) = ${lineLatex(lf.m, lf.b)}$ und $t_g(x) = ${lineLatex(lg.m, lg.b)}$`
 // dieselben Tangenten mit typischen Fehlern: (x + x₀), f(x₀) als Achsenabschnitt, Höhe und Steigung vertauscht
 function lineWrongs(names: readonly string[], ls: readonly Line[]): Wrong[] {
   const out: Wrong[] = []
@@ -261,6 +263,13 @@ function durchExp(rng: Rng, level: Level): DurchSpec | null {
   }
 }
 
+// Ansatz „P in die Tangente an der Stelle x₀ eingesetzt“: y_P = slope · (x_P ∓ x₀) + height (slope, height in x₀; seit 7c auch für den
+// Folgefehler der Klausuraufgabe mit der eigenen Ableitung)
+export function durchEquation(xP: number, yP: Rational, slope: string, plus: boolean, height: string): string {
+  const diff = `\\left(${xP === 0 ? (plus ? '' : '-') : `${xP} ${plus ? '+' : '-'} `}x_0\\right)`
+  return math(`${ratLatex(yP)} = ${plusLatex(`${paren(slope)}${diff}`, height)}`)
+}
+
 function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
   const { fn, xP, yP, roots } = spec
   const touches: Line[] = []
@@ -273,8 +282,7 @@ function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
   const Y = num(yP)
   const fX = toX0(fn.f.latex)
   const dX = toX0(fn.d.latex)
-  const diff = (plus: boolean) => `\\left(${xP === 0 ? (plus ? '' : '-') : `${xP} ${plus ? '+' : '-'} `}x_0\\right)`
-  const eq = (slope: string, plus: boolean, height: string) => math(`${yl} = ${plusLatex(`${paren(slope)}${diff(plus)}`, height)}`)
+  const eq = (slope: string, plus: boolean, height: string) => durchEquation(xP, yP, slope, plus, height)
   const correctEq = eq(dX, false, fX)
   // falsche Ansätze nur, wenn sie an einer Berührstelle nicht stimmen (sonst führten sie zur richtigen Lösung)
   const F = (x: number) => termValue(fn.f, x)
@@ -873,7 +881,7 @@ function buildParallel(rng: Rng, spec: ParallelSpec): MoreTask | null {
     if (!tf || !tg || !evEq(tf.m, tg.m)) return null
     // an keiner Stelle berühren sich die Graphen (dann wären beide Tangenten dieselbe Gerade, nicht parallel)
     if (roots.some((x) => Math.abs(termValue(f.f, x) - termValue(g.f, x)) < 1e-9)) return null
-    const text = (lf: { m: EVal; b: EVal }, lg: { m: EVal; b: EVal }) => `$t_f(x) = ${lineLatex(lf.m, lf.b)}$ und $t_g(x) = ${lineLatex(lg.m, lg.b)}$`
+    const text = pairText
     const wrongs: Wrong[] = [
       { content: text(tf, tf), rule: 'unt-tan-parallel-height' },
       { content: text(tg, tg), rule: 'unt-tan-parallel-height' },
