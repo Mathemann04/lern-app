@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { type DensityFigure, type TimelineFigure, type TreeFigure, type WkFigure as Figure, wkFigureById } from '../../engine/wk/figures.ts'
+import { type DensityFigure, type LeverFigure, type TimelineFigure, type TreeFigure, type WkFigure as Figure, wkFigureById } from '../../engine/wk/figures.ts'
 import { RichText } from '../RichText.tsx'
 import type { SpotTap } from '../guided/SpotTap.tsx'
 import { CoolingCurveView } from './CoolingCurve.tsx'
@@ -37,6 +37,7 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   // eigener Zustand (Schieberegler): bei einer neuen Id neu beginnen
   if (figure.kind === 'phase') return <PhaseDiagramView key={figure.id} figure={figure} tap={tap} />
   if (figure.kind === 'cooling') return <CoolingCurveView figure={figure} tap={tap} />
+  if (figure.kind === 'lever') return <Lever figure={figure} />
   return <Timeline figure={figure} />
 }
 
@@ -346,6 +347,109 @@ function Timeline({ figure }: { figure: TimelineFigure }) {
         <text x={(tx(eisen.from) + tx(eisen.to)) / 2} y={113} fontSize={10.5} fontWeight={600} textAnchor="middle" fill="var(--vec-b)">
           überlappen
         </text>
+      )}
+    </svg>
+  )
+}
+
+// ---------------------------------------------------------------- Hebel auf der Konode (Schritt 3a-1)
+
+const LEVER_W = 340
+const LX0 = 46
+const LX1 = 294
+const BAR_Y = 60
+const SHARE_Y = 118
+// Farben der beiden Enden; die Arme tragen mit „anteile“ die Farbe der Phase gegenüber (über Kreuz)
+const LEFT_COLOR = 'var(--vec-a)'
+const RIGHT_COLOR = 'var(--vec-c)'
+
+// Klammer über einem Arm mit Namen in der Mitte
+function ArmBracket({ x1, x2, label, color }: { x1: number; x2: number; label: string; color: string }) {
+  const y = BAR_Y - 14
+  const mid = (x1 + x2) / 2
+  const half = textWidth(label, 12) / 2
+  const cx = Math.min(Math.max(mid, half + 2), LEVER_W - half - 2)
+  return (
+    <g>
+      <path d={`M${x1 + 1} ${y + 6} L${x1 + 1} ${y} L${x2 - 1} ${y} L${x2 - 1} ${y + 6}`} fill="none" stroke={color} strokeWidth={1.6} />
+      <text x={cx} y={y - 5} fontSize={12} fontWeight={600} textAnchor="middle" className="fill-zinc-800" stroke="var(--surface)" strokeWidth={3} paintOrder="stroke">
+        {label}
+      </text>
+    </g>
+  )
+}
+
+function Lever({ figure }: { figure: LeverFigure }) {
+  const { left, right, c0, shares } = figure
+  const px = (c: number) => LX0 + ((c - left.value) / (right.value - left.value)) * (LX1 - LX0)
+  const x0 = px(c0)
+  const height = shares ? 168 : 112
+  const percent = (x: number) => `${String(x).replace('.', ',')} %`
+  // Namen der Enden über dem Hebel, am Rand nach innen gerückt
+  const endLabel = (text: string, x: number) => {
+    const half = textWidth(text, 13, true) / 2
+    return Math.min(Math.max(x, half + 2), LEVER_W - half - 2)
+  }
+  const armColor = (side: 'a' | 'b') => (shares ? (side === 'a' ? RIGHT_COLOR : LEFT_COLOR) : 'var(--vec-muted)')
+  const armLabel = (side: 'a' | 'b') => (figure.arms ? `${side} = ${percent(side === 'a' ? figure.a : figure.b)}` : side)
+  // Anteilsbalken: links der Anteil der linken Phase, rechts der der rechten
+  const split = LX0 + (figure.wLeft / 100) * (LX1 - LX0)
+  const shareLabel = (name: string, text: string, from: number, to: number) => {
+    const label = `${name}: ${text} %`
+    const half = textWidth(label, 12) / 2
+    return { label, x: Math.min(Math.max((from + to) / 2, half + 2), LEVER_W - half - 2) }
+  }
+  const leftShare = shareLabel(left.symbol, figure.wLeftText, LX0, split)
+  const rightShare = shareLabel(right.symbol, figure.wRightText, split, LX1)
+  return (
+    <svg
+      viewBox={`0 0 ${LEVER_W} ${height}`}
+      role="img"
+      aria-label={figure.description}
+      className="mx-auto block h-auto w-full max-w-md"
+      data-testid="lever-figure"
+      data-left={left.token}
+      data-right={right.token}
+      data-shares={shares ? 'true' : undefined}
+    >
+      {/* Namen der Enden */}
+      <text x={endLabel(left.symbol, LX0)} y={14} fontSize={13} fontWeight={700} textAnchor="middle" fill={LEFT_COLOR}>
+        {left.symbol}
+      </text>
+      <text x={endLabel(right.symbol, LX1)} y={14} fontSize={13} fontWeight={700} textAnchor="middle" fill={RIGHT_COLOR}>
+        {right.symbol}
+      </text>
+      {/* Arme als Klammern über dem Hebel */}
+      <ArmBracket x1={LX0} x2={x0} label={armLabel('a')} color={armColor('a')} />
+      <ArmBracket x1={x0} x2={LX1} label={armLabel('b')} color={armColor('b')} />
+      {/* Hebel (Konode) mit Enden und Drehpunkt */}
+      <line x1={LX0} x2={LX1} y1={BAR_Y} y2={BAR_Y} stroke="var(--vec-b)" strokeWidth={4} strokeLinecap="round" />
+      <circle cx={LX0} cy={BAR_Y} r={6} fill={LEFT_COLOR} data-end="left" data-value={left.value} />
+      <circle cx={LX1} cy={BAR_Y} r={6} fill={RIGHT_COLOR} data-end="right" data-value={right.value} />
+      <path d={`M${x0} ${BAR_Y + 3} L${x0 - 8} ${BAR_Y + 16} L${x0 + 8} ${BAR_Y + 16} Z`} className="fill-zinc-500" data-pivot={c0} />
+      <text x={LX0} y={BAR_Y + 24} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
+        {percent(left.value)}
+      </text>
+      <text x={LX1} y={BAR_Y + 24} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
+        {percent(right.value)}
+      </text>
+      <text x={Math.min(Math.max(x0, 40), LEVER_W - 40)} y={BAR_Y + 40} fontSize={12} fontWeight={600} textAnchor="middle" className="fill-zinc-800">
+        {`c₀ = ${percent(c0)}`}
+      </text>
+      {shares && (
+        <g data-testid="lever-shares">
+          {/* über Kreuz: gestrichelt vom Arm zum Anteil der Phase gegenüber */}
+          <line x1={(x0 + LX1) / 2} y1={BAR_Y - 12} x2={(LX0 + split) / 2} y2={SHARE_Y} stroke={LEFT_COLOR} strokeWidth={1.2} strokeDasharray="4 3" opacity={0.7} />
+          <line x1={(LX0 + x0) / 2} y1={BAR_Y - 12} x2={(split + LX1) / 2} y2={SHARE_Y} stroke={RIGHT_COLOR} strokeWidth={1.2} strokeDasharray="4 3" opacity={0.7} />
+          <rect x={LX0} y={SHARE_Y} width={split - LX0} height={18} fill={LEFT_COLOR} fillOpacity={0.25} stroke={LEFT_COLOR} strokeWidth={1.5} data-share="left" data-value={figure.wLeft} />
+          <rect x={split} y={SHARE_Y} width={LX1 - split} height={18} fill={RIGHT_COLOR} fillOpacity={0.25} stroke={RIGHT_COLOR} strokeWidth={1.5} data-share="right" data-value={figure.wRight} />
+          <text x={leftShare.x} y={SHARE_Y + 36} fontSize={12} fontWeight={600} textAnchor="middle" className="fill-zinc-800">
+            {leftShare.label}
+          </text>
+          <text x={rightShare.x} y={SHARE_Y + 36} fontSize={12} fontWeight={600} textAnchor="middle" className="fill-zinc-800">
+            {rightShare.label}
+          </text>
+        </g>
       )}
     </svg>
   )

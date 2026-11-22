@@ -182,4 +182,26 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Abschnitte aus der abgetasteten Senkrechten, Haltepunkt mit der Umsetzung der getroffenen Waagrechten; Nummer der peritektischen
   Waagrechten zwischen α und β), Bildtests in `figures.test.ts`; Browser-Test „Beschriften (Schritt 2c-2)“
   (Aufgaben `2-10004`, `2-10010` peritektisch, `3-10010`; Nummern der Stufen 2 und 3 haben sich mit 2c-2 verschoben).
-- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Thema „Hebelgesetz und Gefüge“ (`wk-hebelgesetz`, `WK_HEBEL`, Schritt 3a-1): Unterthemen `hebel`, `phasen` (ab V), `gefuege`,
+  `massen` (nur K); Anteil der Rechnungen 2/3 (`WK_CALC_SHARES`). Fragen `bank/hebel.ts` (Ids `wk-hb-…`, sechs je Stufe, Test verlangt
+  sechs; Zahlen aus Eckwerten wie `ab-rand-2`), Denkfehler `misconceptions/hebel.ts` (`wk-mis-hb-…`, 19) mit `hebelWhy.ts` (Texte
+  bewusst neutral: Grenzfall prüfen, nicht die Lösung nennen), Rechenfehler `errorRulesHebel.ts` (`wk-hebel-…`, 13; `wk-hebel-unter-ueber` statt `wk-zd-seite` bei den Primärkristallen: unter- und übereutektisch gilt zu $c_E$, nicht zur Mitte). Rechnungen
+  `generators/hebel.ts`: Lagen `leverCases(s)` (Punkte aus `readingSpots(s, true)` in Zweiphasenfeldern, Enden aus `stateAt` auf ganze
+  Prozent gerundet, Arme mindestens `MIN_ARM` 3; dazu `below` E/P knapp unter der Waagrechten über α + β mit den Eckwerten),
+  `structureCases(s)` (eutektische Systeme, 5-%-Raster, nicht näher als 3 an $c_E$ und den Enden), `pickCase` wählt erst System und
+  Feld. Arten: `arme`, `anteil` (G), `verhaeltnis` (V, nicht im Feld α + β), `alpha-beta` (V; K mit Schritt `c-beta` aus „β löst x % A“,
+  ohne Bild), `gefuege` (V nur fest unlöslich, Schritte `primaer` ohne Bild und `anteil-primaer` oder `anteil-eutektikum`; K mit
+  Randlöslichkeit, alle drei), `masse` (K, `MASSES` in kg), `diagramm` (K: `tieStep` und `tieSpots` aus `zustand.ts`, jetzt exportiert,
+  im Bild `leer`, dann der Anteil aus den gerundeten Enden). Falsche Werte über `tolerantWrongs` (6 %), nur positive; Verhältnis statt
+  Anteil nur unter 100 %. Ergebnis immer Bild `wk-hebel:…,arme,anteile` mit beiden Anteilen im `resultText`.
+- Bild „Hebel“ (Schritt 3a-1): Id `wk-hebel:<links>-<rechts>,<c>,<c₀>,<c>[,arme][,anteile]` (Enden S, alpha, beta, A, B, E = Eutektikum;
+  E nie neben S), `leverFigureId`, `leverIdOf(lc)`, `structureFigureId(sc)`; `leverShare` rechnet Anteile als Bruch mit drei gültigen
+  Ziffern und „=“ oder „≈“ wie die Rechnungen. Gezeichnet von `Lever` in `ui/wk/WkFigure.tsx` (SVG 340 × 112 bzw. 168; links
+  `--vec-a`, rechts `--vec-c`, Konode `--vec-b`, Drehpunkt als Dreieck; mit „anteile“ färben sich die Arme in der Farbe der Phase
+  gegenüber, Balken `data-share` und gestrichelte Linien über Kreuz; `data-testid="lever-figure"`, `data-left`, `data-right`,
+  `data-shares`, `lever-shares`). Lernkarten `wk-hebel-gesetz`, `wk-hebel-phasen`, `wk-hebel-gefuege` (Bilder aus Lagen der Engine).
+- Tests `wk/hebel.test.ts`: Sammlung, verbotene richtige Antworten, Enden der Konode durch Abtasten der Waagrechten (0,01 %),
+  Gefügeanteile gegen `eutecticStructure`, jede Antwort jeder Rechnung gegen die Formel ihres Fehlers aus den Zahlen des Bilds
+  (`expectedValues`, Katalogbeispiele), Massen kleiner als die Legierung, gezieltes Üben, Abwechslung (60 Formen unter 200, keine
+  öfter als 10); Browser-Test „Hebelgesetz und Gefüge (Schritt 3a-1)“ (Aufgaben `1-10003`, `3-10008`).
+- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3c).

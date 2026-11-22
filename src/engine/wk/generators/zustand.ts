@@ -447,7 +447,7 @@ export function tieWrongs(c0: number, target: number, other: number): { rule: st
   return kept
 }
 
-function tieStep(rng: Rng, d: Diagram, c0: number, t: number, which: 0 | 1, figure: string | undefined, focus?: string): GuidedStep | null {
+export function tieStep(rng: Rng, d: Diagram, c0: number, t: number, which: 0 | 1, figure: string | undefined, focus?: string): GuidedStep | null {
   const state = stateAt(d, c0, t)
   if (state?.phases.length !== 2) return null
   const s = d.system
@@ -474,7 +474,7 @@ function tieStep(rng: Rng, d: Diagram, c0: number, t: number, which: 0 | 1, figu
 
 // Punkte in Zweiphasenfeldern, bei denen mindestens zwei falsche Werte bleiben
 const tieCache = new Map<string, readonly Spot[]>()
-function tieSpots(s: PhaseSystem, drawn: boolean): readonly Spot[] {
+export function tieSpots(s: PhaseSystem, drawn: boolean): readonly Spot[] {
   const key = `${s.id}:${drawn}`
   const known = tieCache.get(key)
   if (known) return known

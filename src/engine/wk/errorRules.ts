@@ -1,4 +1,5 @@
 import type { Explanation } from '../explain/texts.ts'
+import { HEBEL_ERROR_RULES } from './errorRulesHebel.ts'
 import { ZUSTAND_ERROR_RULES } from './errorRulesZustand.ts'
 
 // Typische Rechenfehler der Werkstoffkunde (M5, Katalog in docs/PLAN-M5.md, „Katalog der Rechenfehler“). Vorsilbe „wk-“,
@@ -154,6 +155,8 @@ export const WK_ERROR_RULES: readonly WkErrorRule[] = [
   },
   // ---------------------------------------------------------------- Zustandsdiagramme lesen (Schritt 2b-1): Ablesefehler
   ...ZUSTAND_ERROR_RULES,
+  // ---------------------------------------------------------------- Hebelgesetz und Gefüge (Schritt 3a-1)
+  ...HEBEL_ERROR_RULES,
 ]
 
 const BY_ID = new Map(WK_ERROR_RULES.map((r) => [r.id, r]))

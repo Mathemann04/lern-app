@@ -5,14 +5,18 @@ import type { Explanation, Misconception, MisconceptionName, QuestionBank } from
 import { createRng } from '../random/rng.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { GRUPPEN_BANK } from './bank/gruppen.ts'
+import { HEBEL_BANK } from './bank/hebel.ts'
 import { ZUSTAND_BANK } from './bank/zustand.ts'
 import { GRUPPEN_GENERATORS } from './generators/gruppen.ts'
+import { HEBEL_GENERATORS } from './generators/hebel.ts'
 import type { WkGenerator } from './generators/shared.ts'
 import { ZUSTAND_GENERATORS } from './generators/zustand.ts'
 import { ZUSTAND_TAP_GENERATORS } from './generators/zustandTippen.ts'
 import { ZUSTAND_LABEL_GENERATORS } from './generators/zustandBeschriften.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
 import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
+import { HEBEL_MISCONCEPTIONS } from './misconceptions/hebel.ts'
+import { HEBEL_WHY } from './misconceptions/hebelWhy.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './misconceptions/zustand.ts'
 import { ZUSTAND_WHY } from './misconceptions/zustandWhy.ts'
 
@@ -24,11 +28,13 @@ import { ZUSTAND_WHY } from './misconceptions/zustandWhy.ts'
 export const WK_CALC_SHARE = 0.25
 // Ausnahme „Zustandsdiagramme lesen“ (Schritt 2b-1): Dort tragen die Ableseaufgaben aus dem Diagramm das Thema (Kern der
 // Klausuraufgabe), jede zweite neue Aufgabe ist eine davon
-export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdiagramme': 0.5 }
+// Ebenso „Hebelgesetz und Gefüge“ (Schritt 3a-1): Das Thema ist vor allem Rechnen, zwei von drei neuen Aufgaben sind Rechnungen
+export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdiagramme': 0.5, 'wk-hebelgesetz': 2 / 3 }
 
 const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
   'wk-zustandsdiagramme': [...ZUSTAND_GENERATORS, ...ZUSTAND_TAP_GENERATORS, ...ZUSTAND_LABEL_GENERATORS],
+  'wk-hebelgesetz': HEBEL_GENERATORS,
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
@@ -36,6 +42,7 @@ export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string,
 const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: readonly MisconceptionName[]; readonly why: Readonly<Record<string, Explanation>> }[] = [
   { bank: GRUPPEN_BANK, misconceptions: GRUPPEN_MISCONCEPTIONS, why: GRUPPEN_WHY },
   { bank: ZUSTAND_BANK, misconceptions: ZUSTAND_MISCONCEPTIONS, why: ZUSTAND_WHY },
+  { bank: HEBEL_BANK, misconceptions: HEBEL_MISCONCEPTIONS, why: HEBEL_WHY },
 ]
 
 export const WK_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
