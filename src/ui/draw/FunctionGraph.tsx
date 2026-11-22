@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { type GraphBuild, type GraphColor, type GraphFigure, type GraphLine, type GraphView, type Pt, buildSegments } from '../../engine/analysis/graph.ts'
+import { type GraphBuild, type GraphColor, type GraphFigure, type GraphLine, type GraphView, type Pt, type TouchSweep, buildSegments } from '../../engine/analysis/graph.ts'
+import { foundAfter, snapSweep, sweepAt } from '../../engine/analysis/touchSweep.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { buildDuration, buildMoment } from './buildTimeline.ts'
 import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
+import { SweepControls } from './SweepControls.tsx'
+import { sweepDuration, sweepMoment } from './sweepTimeline.ts'
 
 // Graphen (M13 Schritt 3b): Achsen, Gitter, Kurven aus den Stützstellen der Engine, Linien, Punkte (hohl = Lücke) und
 // Namen als KaTeX darüber. Mehrere Ausschnitte (views): „Hineinzoomen“ fährt sie nacheinander an, die Ausschnitte gehen
@@ -14,6 +17,10 @@ import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
 // dann entsteht die Kurve Stufe für Stufe aus cos x bzw. sin x (die Kurven rechnet die Engine, buildSegments), blass
 // gestrichelt das Ziel. Bei jeder Stufe hält das Bild mit ihren Hilfslinien, darunter wächst die Liste der Stufen. Zum
 // Schluss sind Ausschnitt und Maße wieder wie vorher, die Liste bleibt. Bei „Bewegung reduzieren“ gleich die ganze Liste.
+// „Berührstelle ziehen“ (graph.sweep, M13 Schritt 7d): Bis zum ersten Ziehen das fertige Bild. Danach die Tangente an der Stelle
+// des Reglers (blaugrün, auf einer Lösung violett) mit dem Abstand zum Punkt; die Tangenten der Lösungen (Teile mit hit) erscheinen
+// erst, wenn der Regler auf ihnen stand. „Berührstelle wandern lassen“ fährt alle Stellen ab und hält an jeder Lösung; bei
+// „Bewegung reduzieren“ gleich alle gefunden.
 
 const COLORS: Record<GraphColor, string> = {
   a: 'var(--vec-a)',
@@ -62,10 +69,44 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const run = buildRun && buildRun.of === build ? buildRun : null
   const buildMs = run?.ms ?? null
   const reached = run?.reached ?? -1
+  // Berührstelle ziehen: Stelle des Reglers, gefundene Lösungen, läuft gerade; null = noch nicht gezogen (fertiges Bild)
+  const sweep = graph.sweep
+  const [sweepRun, setSweepRun] = useState<{ readonly of: TouchSweep; readonly index: number; readonly found: readonly boolean[]; readonly playing: boolean } | null>(null)
+  const swept = sweep && sweepRun && sweepRun.of === sweep ? sweepRun : null
 
   function stopFrame() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     frame.current = null
+  }
+
+  // drag: mit dem Finger oder der Maus gezogen (nicht mit den Pfeiltasten)
+  function moveSweep(value: number, drag: boolean) {
+    if (!sweep) return
+    stopFrame()
+    const index = snapSweep(sweep, swept?.index ?? sweep.start, value, drag)
+    setSweepRun({ of: sweep, index, found: foundAfter(sweep, swept?.found ?? [], index), playing: false })
+  }
+
+  function playSweep() {
+    if (!sweep) return
+    stopFrame()
+    const hits = sweep.hits.map((h) => h.index)
+    if (reducedMotion()) {
+      setSweepRun({ of: sweep, index: Math.max(...hits), found: hits.map(() => true), playing: false })
+      return
+    }
+    const total = sweepDuration(sweep.frames.length, hits)
+    const start = performance.now() + 150
+    setSweepRun({ of: sweep, index: 0, found: hits.map(() => false), playing: true })
+    const tick = (now: number) => {
+      const ms = now - start
+      const m = sweepMoment(ms, sweep.frames.length, hits)
+      // gefunden ist jede Lösung, an der die Berührstelle schon war (sie hält dort an); am Ende bleibt sie auf der letzten Lösung stehen
+      const index = m.done ? Math.max(...hits) : m.index
+      setSweepRun((r) => (r && r.of === sweep ? { of: sweep, index, found: hits.map((h, i) => r.found[i] || h <= m.index), playing: !m.done && ms < total } : r))
+      frame.current = m.done ? null : requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
   }
 
   function playBuild() {
@@ -122,8 +163,12 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
   const shown = (phase?: number) => (phase ?? 0) <= t + 1e-6
   // beim Aufbau nur die Hilfslinien der Stufe, bei der das Bild gerade hält
   const stageMarks = moment && build && moment.holding ? build.stages[moment.stage] : null
-  const lines = moment ? (stageMarks?.lines ?? []) : [...graph.lines.filter((l) => shown(l.phase)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
-  const points = moment ? (stageMarks?.points ?? []) : [...graph.points.filter((p) => shown(p.phase)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
+  // beim Ziehen der Berührstelle die Lösungen erst, wenn gefunden
+  const shownHit = (hit?: number) => hit === undefined || !swept || swept.found[hit] === true
+  const lines = moment ? (stageMarks?.lines ?? []) : [...graph.lines.filter((l) => shown(l.phase) && shownHit(l.hit)), ...(showMistake && graph.mistake ? graph.mistake.lines : [])]
+  const points = moment ? (stageMarks?.points ?? []) : [...graph.points.filter((p) => shown(p.phase) && shownHit(p.hit)), ...(showMistake && graph.mistake ? graph.mistake.points : [])]
+  const sweepState = sweep && swept ? sweepAt(sweep, swept.index, view) : null
+  const sweepColor = sweepState && sweepState.hit >= 0 ? COLORS.r : COLORS.c
   const buildCurve = moment && build ? buildSegments(build, moment.t) : null
   const mistakeCurves = !moment && showMistake ? (graph.mistake?.curves ?? []) : []
 
@@ -194,6 +239,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
       data-testid="function-graph"
       data-view={Math.round(t)}
       {...(build ? { 'data-build': moment ? 'run' : reached >= 0 ? 'done' : 'idle', 'data-stage': moment ? moment.stage : reached } : {})}
+      {...(sweep ? { 'data-sweep': swept ? (swept.playing ? 'run' : 'on') : 'idle', 'data-found': swept ? swept.found.filter(Boolean).length : 0 } : {})}
     >
       <div className="relative mx-auto w-full max-w-sm" style={{ maxHeight: 'min(260px, 32dvh)', aspectRatio: `${W} / ${H}` }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" aria-hidden>
@@ -226,6 +272,33 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             {lines.map((l, i) => (
               <line key={`l${i}`} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={COLORS[l.color]} strokeWidth="2" strokeDasharray={l.dashed ? '6 4' : undefined} data-line={l.color} />
             ))}
+            {sweepState && (
+              <g data-testid="sweep-marks">
+                {sweepState.gap && (
+                  <line
+                    x1={sx(sweepState.gap[0][0])}
+                    y1={sy(sweepState.gap[0][1])}
+                    x2={sx(sweepState.gap[1][0])}
+                    y2={sy(sweepState.gap[1][1])}
+                    stroke={COLORS.b}
+                    strokeWidth="2"
+                    strokeDasharray="4 3"
+                    data-sweep="gap"
+                  />
+                )}
+                <line
+                  x1={sx(sweepState.tangent[0][0])}
+                  y1={sy(sweepState.tangent[0][1])}
+                  x2={sx(sweepState.tangent[1][0])}
+                  y2={sy(sweepState.tangent[1][1])}
+                  stroke={sweepColor}
+                  strokeWidth="2.5"
+                  data-sweep="tangent"
+                  data-hit={sweepState.hit >= 0 ? 'true' : 'false'}
+                />
+                <circle cx={sx(sweepState.touch[0])} cy={sy(sweepState.touch[1])} r="5" fill={sweepColor} stroke="var(--surface)" strokeWidth="1.5" data-sweep="touch" />
+              </g>
+            )}
             {points.map((p, i) => (
               <circle key={`p${i}`} cx={sx(p.at[0])} cy={sy(p.at[1])} r="4.5" fill={p.hollow ? 'var(--surface)' : COLORS[p.color]} stroke={COLORS[p.color]} strokeWidth="2" data-point={p.hollow ? 'hollow' : 'full'} />
             ))}
@@ -272,7 +345,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
         ))}
       </div>
       <figcaption className="space-y-2">
-        {(last > 0 || graph.mistake || build) && (
+        {(last > 0 || graph.mistake || build || sweep) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {build && (
               <button
@@ -298,6 +371,18 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
                 {graph.playLabel ?? 'Abspielen'}
               </button>
             )}
+            {sweep && (
+              <button
+                type="button"
+                onClick={playSweep}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
+              >
+                <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
+                  <path d="M2 1.2v9.6L10.4 6z" fill="currentColor" />
+                </svg>
+                Berührstelle wandern lassen
+              </button>
+            )}
             {graph.mistake && (
               <button
                 type="button"
@@ -320,6 +405,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             ))}
           </ol>
         )}
+        {sweep && <SweepControls sweep={sweep} index={swept?.index ?? sweep.start} state={sweepState} found={swept?.found ?? null} onMove={moveSweep} />}
         {!moment && <RichText text={caption} className="block text-sm text-zinc-600 text-pretty" inline />}
       </figcaption>
     </figure>

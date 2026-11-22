@@ -131,6 +131,68 @@ test('Weitere Tangenten (durch einen Punkt, Parameter, parallel, Punktprobe) las
   expect(errors).toEqual([])
 })
 
+// M13 Schritt 7d: Bild „Berührstelle ziehen“ beim Ergebnis der Tangente durch einen Punkt
+test('Berührstelle ziehen: Regler dreht die Tangente, wandern lassen findet beide Lösungen', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/untersuchen/tangenten.4-22')
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await solveWholeTask(page, 'tangenten.4-22')
+  const graph = page.getByTestId('function-graph')
+  const readout = graph.getByTestId('sweep-readout')
+  // bis zum ersten Ziehen das fertige Bild mit beiden Tangenten
+  await expect(graph).toHaveAttribute('data-sweep', 'idle')
+  await expect(readout).toContainText('Zieh die Berührstelle')
+  await expect(graph.locator('[data-label]').filter({ hasText: 'B2' }).first()).toBeVisible()
+  await expect(graph.locator('[data-sweep="tangent"]')).toHaveCount(0)
+  // Ziehen: Die Tangente an der Stelle des Reglers geht an P vorbei; die Lösungen sind noch nicht zu sehen
+  const slider = graph.getByRole('slider', { name: 'Berührstelle x0' })
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(graph).toHaveAttribute('data-sweep', 'on')
+  await expect(graph.locator('[data-sweep="tangent"]')).toHaveAttribute('data-hit', 'false')
+  await expect(graph.locator('[data-sweep="gap"]')).toBeAttached()
+  await expect(readout).toContainText('vorbei')
+  await expect(graph.locator('[data-label]').filter({ hasText: 'B2' })).toHaveCount(0)
+  await expectCleanPage(page, 'Regler gezogen')
+  // mit der Maus schnell über den ganzen Regler: hält an jeder überquerten Lösung, beide sind danach gefunden
+  // hover wartet, bis der Regler ruhig steht und an dieser Stelle selbst getroffen wird; erst danach die Lage messen
+  await slider.hover({ position: { x: 4, y: 22 } })
+  const box = (await slider.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 12 })
+  await page.mouse.up()
+  await expect(graph).toHaveAttribute('data-found', '2')
+  await expect(graph.locator('[data-label]').filter({ hasText: 'B2' }).first()).toBeVisible()
+  // wandern lassen: hält an jeder Lösung, zum Schluss sind beide gefunden
+  await graph.getByRole('button', { name: 'Berührstelle wandern lassen' }).click()
+  await expect(graph).toHaveAttribute('data-sweep', 'run')
+  await expect(graph.locator('[data-sweep="tangent"]')).toHaveAttribute('data-hit', 'true', { timeout: 15_000 })
+  await expect(readout).toContainText('geht die Tangente durch', { timeout: 20_000 })
+  await expect(graph).toHaveAttribute('data-sweep', 'on')
+  await expect(graph).toHaveAttribute('data-found', '2')
+  await expect(readout).toHaveAttribute('data-hit', 't_2')
+  await expect(graph.locator('[data-sweep="gap"]')).toHaveCount(0)
+  await expect(graph.locator('[data-label]').filter({ hasText: 'B1' }).first()).toBeVisible()
+  // von der Lösung weg und zurück: rastet wieder ein
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(readout).toHaveAttribute('data-hit', 'none')
+  await page.keyboard.press('ArrowLeft')
+  await expect(readout).toHaveAttribute('data-hit', 't_2')
+  await expectCleanPage(page, 'wandern lassen')
+  // „Bewegung reduzieren“: gleich alle gefunden
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/ueben/untersuchen/tangenten.3-47')
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await solveWholeTask(page, 'tangenten.3-47')
+  await graph.getByRole('button', { name: 'Berührstelle wandern lassen' }).click()
+  await expect(graph).toHaveAttribute('data-sweep', 'on')
+  await expect(graph).toHaveAttribute('data-found', '2')
+  await expect(readout).toContainText('Gefunden')
+  expect(errors).toEqual([])
+})
+
 test('Lernkarten „Tangente durch einen gegebenen Punkt“ und „Parallele Tangenten“ zeigen Rechenweg und Graph', async ({ page }) => {
   const errors = collectErrors(page)
   for (const [id, title] of [
@@ -140,6 +202,8 @@ test('Lernkarten „Tangente durch einen gegebenen Punkt“ und „Parallele Tan
     await page.goto(`./#/karten/untersuchen/${id}`)
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
     await expect(page.getByTestId('function-graph').first()).toBeVisible()
+    // Berührstelle ziehen (Schritt 7d) nur bei der Tangente durch einen Punkt
+    await expect(page.getByRole('slider', { name: 'Berührstelle x0' })).toHaveCount(id === 'unt-tan-durch' ? 1 : 0)
     await expectCleanPage(page, id)
   }
   expect(errors).toEqual([])

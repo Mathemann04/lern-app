@@ -278,7 +278,8 @@ export function TangentGraph({ input, user, wrong = false }: Props) {
             </button>
           )}
         </div>
-        <label className="flex min-h-11 items-center gap-3">
+        {/* über dem Satz darunter: KaTeX ragt mit unsichtbaren Teilen nach oben und finge sonst die Finger ab (gefunden in M13 Schritt 7d) */}
+        <label className="relative z-10 flex min-h-11 items-center gap-3">
           <span className="shrink-0 text-sm text-zinc-600">Stelle</span>
           <input
             type="range"

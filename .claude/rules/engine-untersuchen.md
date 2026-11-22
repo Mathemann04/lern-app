@@ -10,7 +10,7 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-und 7c Klausuraufgabe fertig, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
+und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -114,3 +114,9 @@ und 7c Klausuraufgabe fertig, 7d Bild „Berührstelle ziehen“), Einzelheiten 
   (`unt-tan-point-p`, `-point-graph`, `-no-prime`, `-param-solve` auf Karte `unt-tan-durch`; `-param-lost` auf `unt-tan-ableiten`;
   `-parallel-fg`, `-parallel-height` auf `unt-tan-parallel`). Bild: `tangentGraph(…, second)` zeichnet g orange, Punkte mit `color`.
   Tests `curve/tangentKinds.test.ts`, Punktprobe in `tangentTasks.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
+- Berührstelle ziehen (7d): nur bei `durch` (`buildDurch` gibt `tangentGraph` als achtes Argument `SweepSpec`: P, Lösungen mit Namen und Satz,
+  `intro`, `done`; Linien und Punkte der Lösungen mit `hit`). `touchSweep` in `tangentGraph.ts` (Raster `SWEEP_STEPS_PER_UNIT` 20, Stellen nur
+  mit Berührpunkt im Bild, `start` nächste Stelle bei x_P ohne Lösung, null ohne Stelle für eine Lösung; kein Zufall, die Aufgaben bleiben
+  gleich) → `GraphFigure.sweep`. `analysis/touchSweep.ts`: `sweepAt` (Tangente, Strecke zu P, Satz), `snapSweep` (überquerte Lösung hält an; beim Annähern bis `SNAP` 3;
+  mit `drag` bleibt er auf einer Lösung bis mehr als SNAP weiter),
+  `foundAfter`, `decimalLatex`. Tests `curve/touchSweep.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.

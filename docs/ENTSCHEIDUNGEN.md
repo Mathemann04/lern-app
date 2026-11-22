@@ -3068,3 +3068,12 @@ Neue Entscheidungen unten anfügen.
   eigenen Wert sauber neu rechnen lässt; die Tangente nach einem falschen Parameter rechnet mit dem richtigen (wie ein Kontrollwert, nur
   ohne ihn zu zeigen). Kästchen ohne eigenen Wert bekommen `valueOf: () => null`: Sonst nimmt `grade.ts` die geerbte Funktion
   `Object.prototype.valueOf` und damit das Kästchen-Objekt als Wert (trat beim Eintippen der Tangente auf).
+- 22.11.2026 (M13 Schritt 7d, Sitzung entschieden): Das Bild „Berührstelle ziehen“ steht nur beim Ergebnis (und in der
+  Klausuraufgabe nach der Abgabe, auf der Lernkarte), nicht bei den Fragen: Vorher verriete es die Berührstellen. Bis zum ersten
+  Ziehen zeigt es das fertige Bild mit beiden Tangenten; beim Ziehen erscheinen die Tangenten der Lösungen erst, wenn der Regler auf
+  ihnen stand. Der Regler startet an der Stelle unter bzw. über P (typischer Fehler „P ist der Berührpunkt“). Stellen im Abstand
+  1/20, damit die ganzen Berührstellen genau auf einer Stelle liegen; der Regler rastet nur beim Annähern ein (bis 3 Stellen davor),
+  sonst käme man mit den Pfeiltasten nicht mehr von einer Lösung weg; mit Finger oder Maus bleibt er auf der Lösung, bis der Finger
+  mehr als 3 Stellen weiter ist, und wer über eine Lösung hinwegzieht, hält dort an (nach der unabhängigen Prüfung). „Berührstelle wandern lassen“ läuft in 7 s über alle Stellen,
+  hält an jeder Lösung 1,2 s und bleibt zum Schluss auf der letzten Lösung stehen. Kein zweites Bild mit dem Abstand als Funktion von
+  $x_0$: Die gestrichelte Strecke bei $x = x_P$ und der Satz darunter zeigen dasselbe einfacher.
