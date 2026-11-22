@@ -293,6 +293,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M5 Schritt 2c-1 „Im Bild antippen“ allgemein (`Choice.spot` = Nummer einer Stelle in `step.figure`): `TaskScreen.tsx`
   gibt `FigureById` ein `SpotTap` (`ui/guided/SpotTap.tsx`: `TapLayer` unter den Linien rot/grün, darüber unsichtbare Flächen
   bzw. Streifen `data-tap`, `SpotMark` mit `data-spot` und `data-state` open/wrong/found); Knöpfe darunter im Raster.
+- Seit M5 Schritt 2c-2 „Beschriften“ (`MatchRow.spot`, `isLabelStep`): `ui/guided/SpotLabels.tsx` zeichnet das Bild selbst, darunter
+  `label-picker` (`data-spot`, Namen als Knöpfe), Liste „Beschriftung“ (`data-row`, `data-verdict`); `SpotTap.found` ist eine Menge, neu
+  `active`. Einzelheiten in `werkstoffkunde.md`.
 - Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
   `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
   (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).

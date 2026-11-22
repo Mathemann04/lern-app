@@ -279,6 +279,7 @@ Das Diagramm gilt nur im Gleichgewicht: bei Normaldruck, sehr langsamer Temperat
       'wk-zd-linie-liquidus',
       'wk-zd-linie-solidus',
       'wk-zd-linie-solvus',
+      'wk-zd-linie-waagrechte',
     ],
   },
   {

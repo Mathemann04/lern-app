@@ -189,6 +189,14 @@ export type MatchRow = {
   readonly answer: string
   // typische Verwechslungen dieser Zeile: Ziel, Denkfehler und warum das falsch ist
   readonly traps: readonly { readonly target: string; readonly errorRuleId: string; readonly whyWrong: Explanation }[]
+  // weitere Ziele, die in dieser Zeile auch richtig sind, mit einem Hinweis nach dem Prüfen (z. B. „Soliduslinie“ für die
+  // eutektische Waagrechte: richtig, aber sie hat einen eigenen Namen); engine/guided/match.ts prüft
+  readonly alsoRight?: readonly { readonly target: string; readonly note: string }[]
+  // „Beschriften“ (allgemein, seit M5 Schritt 2c-2): Die Zeile ist eine nummerierte Stelle im Bild des Schritts (step.figure);
+  // spot ist ihre Nummer im Bild, content nennt sie („Feld 3“). Haben alle Zeilen eine Stelle, steht das Bild mit den Nummern
+  // über den Namen, und Antippen einer Stelle wählt ihre Zeile (ui/guided/SpotLabels.tsx). Das Bild muss jede Stelle zeichnen
+  // (Tests der Fächer)
+  readonly spot?: string
 }
 
 // Gemeinsame Basis aller geführten Aufgaben: Mathe-Aufgaben mit Term (GuidedTask) und Wissensfragen

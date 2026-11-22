@@ -10,7 +10,23 @@ import type { Level } from '../tasks/taskNumber.ts'
 import { WK_CALCS, WK_TOPICS } from './engine.ts'
 import { type DensityFigure, type TimelineFigure, type TreeFigure, TREE, TREE_EXAMPLE_METALS, TYPE_EXAMPLES, isWkFigureId, wkFigureById } from './figures.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, densityOf, metalById } from './materials.ts'
-import { DIAGRAM_TYPES, DIAGRAM_TYPE_NAMES, PHASE_SYSTEMS, defaultPoint, diagramOf, fieldOutline, labelSpots, phaseSystemById, stateAt } from './phaseDiagram.ts'
+import {
+  DIAGRAM_TYPES,
+  DIAGRAM_TYPE_NAMES,
+  LINE_MARK_CLEAR,
+  MIN_LINE_MARK_GAP,
+  PHASE_PLOT,
+  PHASE_SYSTEMS,
+  defaultPoint,
+  diagramOf,
+  distanceToPolyline,
+  fieldOutline,
+  labelSpots,
+  lineMarks,
+  linePoints,
+  phaseSystemById,
+  stateAt,
+} from './phaseDiagram.ts'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Jede Id der Fragen, Rechnungen und Lernkarten ergibt ein Bild, und das Bild
 // passt zur Aufgabe (Werkstoffe stehen dort im Baum, wo die Antwort sie einordnet; Dichten und Reihenfolgen wie in der
@@ -341,6 +357,36 @@ describe('Werkstoffkunde: Bild „Zustandsdiagramm“', () => {
         expect(stateAt(d, spot.c, spot.t)?.field.id, `${system.id}: ${f.id}`).toBe(f.id)
       }
     }
+  })
+
+  it('nummerierte Linien (Schritt 2c-2): jede Nummer auf ihrer Linie, frei von anderen Linien, Enden und Rahmen, weit genug auseinander', () => {
+    for (const system of PHASE_SYSTEMS) {
+      const d = diagramOf(system)
+      const marks = lineMarks(d)
+      expect(marks, system.id).not.toBeNull()
+      expect(phase(`wk-zd:${system.id},leer,linien`)).toMatchObject({ lineNumbers: true, labeled: false, colored: false, numbered: false })
+      const s = d.system
+      const px = (p: { c: number; t: number }) => ({ x: (p.c / 100) * PHASE_PLOT.width, y: ((s.tMax - p.t) / (s.tMax - s.tMin)) * PHASE_PLOT.height })
+      expect(marks!.map((m) => m.line).sort(), system.id).toEqual(d.lines.map((l) => l.id).sort())
+      const at = marks!.map(px)
+      for (const [i, m] of marks!.entries()) {
+        const context = `${system.id}: ${m.line}`
+        for (const l of d.lines) {
+          const dist = distanceToPolyline(at[i], linePoints(l, 200).map(px))
+          if (l.id === m.line) expect(dist, context).toBeLessThan(1)
+          else expect(dist, `${context} neben ${l.id}`).toBeGreaterThanOrEqual(LINE_MARK_CLEAR - 0.5)
+        }
+        for (const p of d.points) expect(Math.hypot(px(p).x - at[i].x, px(p).y - at[i].y), `${context} am Punkt ${p.id}`).toBeGreaterThanOrEqual(LINE_MARK_CLEAR)
+        expect(at[i].x >= 10 && at[i].x <= PHASE_PLOT.width - 10 && at[i].y >= 10 && at[i].y <= PHASE_PLOT.height - 10, context).toBe(true)
+        for (const b of at.slice(i + 1)) expect(Math.hypot(b.x - at[i].x, b.y - at[i].y), context).toBeGreaterThanOrEqual(MIN_LINE_MARK_GAP)
+      }
+      // von oben nach unten in Streifen, im Streifen von links nach rechts
+      const strip = (p: { y: number }) => Math.floor((p.y / PHASE_PLOT.height) * 10)
+      for (const [i, p] of at.slice(1).entries()) expect(strip(p) > strip(at[i]) || (strip(p) === strip(at[i]) && p.x >= at[i].x), system.id).toBe(true)
+    }
+    // nur ohne Namen und Farben, nicht zusammen mit nummerierten Feldern
+    for (const bad of ['wk-zd:ab-rand-1,linien', 'wk-zd:ab-rand-1,farbig,linien', 'wk-zd:ab-rand-1,leer,nummern,linien']) expect(wkFigureById(bad), bad).toBeUndefined()
+    expect(phase('wk-zd:ab-rand-1,leer,linien').description).toContain('Die Linien sind von 1 bis 7 nummeriert')
   })
 
   it('der Startpunkt zum Anfassen liegt in einem Feld mit Schmelze und Kristallen', () => {

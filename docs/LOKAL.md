@@ -45,7 +45,9 @@ vorschlagen. Unterlagen des Nutzers (Skripte, Fotos, Klausuren) nie in den Proje
 Projekt geändert werden, dann so, dass es unter Linux auf GitHub genauso läuft. Meldet `npm run e2e` „Executable doesn't
 exist“, fehlt der Test-Browser: `npx playwright install chromium` (am 22.11.2026 in Spur D nötig). Läuft schon eine andere
 Sitzung mit `npm run e2e` auf Port 4173, nimmt Playwright deren Server; deshalb mit `CI=1` starten (dann scheitert der Start
-lieber, statt den falschen Stand zu prüfen). In Git Bash vor `BASE_PATH=/lern-app/` immer `export MSYS_NO_PATHCONV=1`.
+lieber, statt den falschen Stand zu prüfen). Besser einen eigenen Port wählen: `E2E_PORT=<frei> npx playwright test`
+(seit 22.11.2026, Standard 4173; auch beim Entwicklungsserver nie 5173, 5199 oder 5287 annehmen, dort laufen oft andere
+Sitzungen). In Git Bash vor `BASE_PATH=/lern-app/` immer `export MSYS_NO_PATHCONV=1`, auch vor `npx playwright test`.
 
 ## Einrichtung (einmal, von Claude auf dem PC)
 

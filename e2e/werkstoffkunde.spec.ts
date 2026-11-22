@@ -209,7 +209,7 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
   await expectCleanPage(page, 'Feld ablesen gelöst')
 
   // Vertiefung: Linie hervorgehoben, ohne Namen der Felder; eine falsche Antwort erklärt den Fehler
-  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10005')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10108')
   await expect(page.locator('[data-testid="phase-figure"] [data-highlight="true"]')).toBeVisible()
   await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
   const names = await answers(page).allTextContents()
@@ -220,13 +220,13 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
   await solveWholeTask(page)
 
   // Vertiefung: Punkt im unbeschrifteten Diagramm; auch die Vorlesehilfe nennt das Feld nicht
-  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10000')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10003')
   const svg = page.locator('[data-testid="phase-figure"] svg[role="img"]').first()
-  await expect(svg).toHaveAttribute('aria-label', /Punkt: 80 % B bei 1000 °C\.$/)
+  await expect(svg).toHaveAttribute('aria-label', /Punkt: 50 % B bei 800 °C\.$/)
   await solveWholeTask(page)
 
   // Klausurniveau (Typ, Feld, Abkühlkurve im unbeschrifteten Diagramm): Das Diagramm steht in jedem Schritt
-  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10000')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10001')
   for (let step = 0; step < 3; step++) {
     await expect(page.locator('#question')).toBeVisible()
     await expect(page.locator('[data-testid="phase-figure"]')).toHaveCount(1)
@@ -240,10 +240,10 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
     await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
   }
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
-  await expect(page.locator('[data-testid="phase-figure"] [data-point="40@1050"]')).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-point="35@850"]')).toBeVisible()
 
   // Abkühlkurve und Temperatur durch alle Schritte
-  for (const ref of ['2-10001', '1-10003']) {
+  for (const ref of ['2-10026', '1-10003']) {
     await page.goto(`./#/ueben/wk-zustandsdiagramme/${ref}`)
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Aufgabe ${ref}`)
@@ -256,7 +256,7 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
 test('Zustandsdiagramme lesen (Schritt 2b-2): Erstarrungsintervall auf Klausurniveau, neue Lernkarte, Frage mit Molmassen', async ({ page }) => {
   const errors = collectErrors(page)
   // Klausurniveau: erst die Linie, an der die Erstarrung endet, dann ΔT; das Diagramm ohne Namen steht in beiden Schritten
-  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10046')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10092')
   await expect(page.locator('#question')).toContainText('ganz erstarrt')
   await expect(page.locator('[data-testid="phase-figure"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
@@ -338,7 +338,7 @@ test('Im Bild antippen (Schritt 2c-1): Feld im Diagramm und Abschnitt der Abküh
   await expect(page.locator('[data-testid="phase-figure"] [data-label]').first()).toBeVisible()
 
   // Klausurniveau: Abkühlkurve neben dem Diagramm ohne Namen; gefragt ist der Abschnitt mit A- und B-Kristallen (4)
-  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10010')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10120')
   const cooling = page.locator('[data-testid="cooling-figure"]')
   await expect(cooling).toHaveAttribute('data-alloy', '10')
   await expect(cooling.locator('[data-spot]')).toHaveCount(4)
@@ -365,5 +365,84 @@ test('Im Bild antippen (Schritt 2c-1): Feld im Diagramm und Abschnitt der Abküh
   await expect(page.locator('[data-testid="cooling-figure"]')).toHaveCount(2)
   await expect(page.locator('[data-testid="cooling-figure"] [data-event]').first()).toBeVisible()
   await expectCleanPage(page, 'Karte Abkühlkurve')
+  expect(errors).toEqual([])
+})
+
+// „Beschriften“ (Schritt 2c-2): Namen der Reihe nach im Feld unter dem Bild wählen; i ist die Stelle des Namens dort
+const picker = (page: Page) => page.getByTestId('label-picker')
+async function label(page: Page, spot: number, target: number) {
+  await expect(picker(page)).toHaveAttribute('data-spot', String(spot))
+  await picker(page).getByRole('button').nth(target).click()
+}
+
+test('Beschriften (Schritt 2c-2): Felder und Linien eines Diagramms ohne Namen, Abschnitte der Abkühlkurve', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Vertiefung, Felder von ab-rand-1; Namen unter dem Bild in dieser Reihenfolge (aus der Engine)
+  const FIELD_TARGETS = ['alpha+beta', 'alpha', 'beta', 'S+alpha', 'S', 'S+beta']
+  const FIELD_ANSWERS = ['S', 'S+alpha', 'S+beta', 'alpha', 'beta', 'alpha+beta']
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10004')
+  const figure = page.locator('[data-testid="phase-figure"]')
+  await expect(page.locator('#question')).toHaveText('Welches Feld ist welches? Gib jeder Nummer den Namen ihres Felds.')
+  await expect(figure.locator('[data-spot]')).toHaveCount(6)
+  await expect(figure.locator('[data-label]')).toHaveCount(0)
+  await expect(figure.locator('[data-spot="1"]')).toHaveAttribute('data-state', 'active')
+  await expect(page.getByRole('button', { name: 'Prüfen' })).toBeDisabled()
+  await expectCleanPage(page, 'Felder beschriften')
+  // Feld 6 im Bild antippen wählt seine Nummer
+  await tapSpot(page, 'phase-figure', '6')
+  await expect(picker(page)).toHaveAttribute('data-spot', '6')
+  await expect(figure.locator('[data-spot="6"]')).toHaveAttribute('data-state', 'active')
+  // in der Liste zurück zu Nummer 1, dann der Reihe nach; Feld 2 (S + α) bekommt falsch nur S
+  await page.getByRole('list', { name: 'Beschriftung' }).locator('[data-row="1"]').click()
+  for (const [i, answer] of FIELD_ANSWERS.entries()) await label(page, i + 1, FIELD_TARGETS.indexOf(i === 1 ? 'S' : answer))
+  await expect(picker(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.getByText('Oben steht bei jeder Nummer, was richtig war.')).toBeVisible()
+  await expect(figure.locator('[data-spot="2"]')).toHaveAttribute('data-state', 'wrong')
+  await expect(figure.locator('[data-spot="1"]')).toHaveAttribute('data-state', 'found')
+  const wrongRow = page.locator('li[data-row="2"]')
+  await expect(wrongRow).toHaveAttribute('data-verdict', 'wrong')
+  await wrongRow.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(wrongRow).toContainText('Phasen')
+  await expectCleanPage(page, 'Felder beschriftet')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  await expect(page.getByText('Nicht alles richtig beschriftet.')).toBeVisible()
+  await expect(page.getByText('Richtige Beschriftung')).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-label]').first()).toBeVisible()
+
+  // Vertiefung, Linien von ab-peritektisch-3: sieben Nummern auf den Linien; die peritektische Waagrechte (3) als „Soliduslinie“
+  // zählt, mit Hinweis auf ihren eigenen Namen
+  const LINE_TARGETS = ['peritectic', 'solidus', 'liquidus', 'solvus']
+  const LINE_ANSWERS = ['liquidus', 'solidus', 'peritectic', 'solidus', 'liquidus', 'solvus', 'solvus']
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10010')
+  await expect(figure.locator('[data-spot]')).toHaveCount(7)
+  await expect(page.getByText('Derselbe Name kann zu mehreren Nummern passen.', { exact: false })).toBeVisible()
+  await expectCleanPage(page, 'Linien beschriften')
+  await tapSpot(page, 'phase-figure', '4')
+  await expect(picker(page)).toHaveAttribute('data-spot', '4')
+  await page.getByRole('list', { name: 'Beschriftung' }).locator('[data-row="1"]').click()
+  for (const [i, answer] of LINE_ANSWERS.entries()) await label(page, i + 1, LINE_TARGETS.indexOf(i === 2 ? 'solidus' : answer))
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(page.locator('li[data-row="3"]')).toHaveAttribute('data-verdict', 'right')
+  await expect(page.locator('li[data-row="3"]')).toContainText('Ihr eigener Name ist peritektische Waagrechte.')
+  await expect(figure.locator('[data-spot="3"]')).toHaveAttribute('data-state', 'found')
+  await expectCleanPage(page, 'Linien beschriftet')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  await expect(page.getByText('Alles beim ersten Versuch richtig.')).toBeVisible()
+
+  // Klausurniveau: Abkühlkurve neben dem Diagramm ohne Namen, vier Abschnitte
+  const COOLING_TARGETS = ['S', 'halt-eutectic-250', 'S+A', 'A+B']
+  const COOLING_ANSWERS = ['S', 'S+A', 'halt-eutectic-250', 'A+B']
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10010')
+  const cooling = page.locator('[data-testid="cooling-figure"]')
+  await expect(cooling.locator('[data-spot]')).toHaveCount(4)
+  await expect(cooling.locator('[data-label]')).toHaveCount(0)
+  await expectCleanPage(page, 'Abkühlkurve beschriften')
+  for (const [i, answer] of COOLING_ANSWERS.entries()) await label(page, i + 1, COOLING_TARGETS.indexOf(answer))
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(cooling.locator('[data-state="found"]')).toHaveCount(4)
+  await expectCleanPage(page, 'Abkühlkurve beschriftet')
   expect(errors).toEqual([])
 })

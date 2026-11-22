@@ -386,8 +386,14 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Ergebnis der Abkühlkurven-Aufgaben und auf der Lernkarte. Zwei Ableseaufgaben: „Feld antippen“ (Grundlagen mit farbigen
      Linien, Vertiefung ohne Namen; nummerierte Felder) und „Abschnitt der Abkühlkurve antippen“ (Vertiefung beschriftet,
      Klausurniveau ohne Namen). Zwei neue Ablesefehler (37).
-   - **2c-2:** Frageart „Beschriften“ (Zuordnen mit nummerierten Stellen im Bild, allgemein), im Thema: Felder und Linien
-     eines unbeschrifteten Diagramms (Schema 12), Abschnitte der Abkühlkurve.
+   - **2c-2 (fertig, 22.11.2026, lokal ohne GitHub):** Frageart „Beschriften“ allgemein (Zuordnen mit nummerierten Stellen im
+     Bild, `MatchRow.spot`; `src/ui/guided/SpotLabels.tsx`: oben das Bild, darunter die gewählte Nummer mit den Namen zum
+     Antippen, dann alle Nummern und „Prüfen“; eine Nummer wählt man im Bild oder in der Liste), auch für Physik und Mechanik
+     nutzbar. Zustandsdiagramm mit nummerierten Linien (`linien`, Nummern auf der Linie, `lineMarks`). Ableseaufgaben:
+     „Felder beschriften“ und „Linien beschriften“ (Vertiefung; Linien nur bei Randlöslichkeit und Peritektikum), beides
+     nacheinander im selben Diagramm (Klausurniveau, Schema 12), „Abkühlkurve beschriften“ (Vertiefung beschriftet, Klausurniveau ohne Namen mit mindestens vier
+     Abschnitten). Die eutektische und die peritektische Waagrechte dürfen auch „Soliduslinie“ heißen (Regeln §4, mit
+     Hinweis auf den eigenen Namen, `MatchRow.alsoRight`). Ein neuer Ablesefehler (38).
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
    (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
@@ -501,6 +507,8 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Feld antippen (2c-1) | `wk-zd-zwei-statt-eine`, `wk-zd-nur-eine-phase`, `wk-zd-seite`, `wk-zd-waagrechte` | wie oben, gedeutet am angetippten Feld | gesucht $S + \alpha$, getippt $\alpha$: zweite Phase im Einphasenfeld gesehen |
 | Feld antippen (2c-1) | `wk-zd-feld-verwechselt` | Feld im unbeschrifteten Diagramm verwechselt (keine der Verwechslungen oben) | gesucht $S + \alpha$, getippt $\beta$ |
 | Abschnitt antippen (2c-1) | `wk-zd-ak-halt-im-intervall` | Haltepunkt für den Abschnitt gehalten, in dem über einen Bereich etwas erstarrt | gesucht $S + \mathrm{A}$, getippt der Haltepunkt |
+| Beschriften (2c-2) | `wk-zd-linie-waagrechte` | gebogene Linie mit dem Namen der Waagrechten beschriftet | Liquidus $\to$ „eutektische Waagrechte“ |
+| Beschriften (2c-2) | Fehler wie beim Antippen, in umgekehrter Richtung | wer Feld F den Namen von G gibt, hält F für G | Feld $S + \alpha$ nur „$S$“ genannt: `wk-zd-nur-eine-phase` |
 | Abschnitt antippen (2c-1) | `wk-zd-ak-abschnitt` | Abschnitt der Abkühlkurve verwechselt (Haltepunkt gegen Abschnitt, bei Unmischbarkeit jede Verwechslung) | gesucht der Haltepunkt, getippt der Abschnitt davor |
 
 ## Offene Fragen an den Nutzer
