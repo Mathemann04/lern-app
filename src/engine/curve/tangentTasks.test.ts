@@ -10,8 +10,8 @@ import { type Level, LEVELS, blockSeed, seedBlock } from '../tasks/taskNumber.ts
 import { varietyStats } from '../tasks/variety.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { curveForm, nextCurveSeed, planCurveTask } from './curveEngine.ts'
-import { type TangentFamily, TANGENT_FAMILIES, evLatex, evOf, factoredLatex, lineLatex, termValue } from './tangentFns.ts'
-import { type TangentKind, type TangentTask, buildTangentTask, tangentFamilyOf } from './tangentTasks.ts'
+import { type TangentFamily, TANGENT_FAMILIES, evLatex, evNumber, evOf, factoredLatex, lineLatex, termValue } from './tangentFns.ts'
+import { type TangentKind, type TangentTask, buildTangentTask, tangentFamilyOf, tangentKindsAt } from './tangentTasks.ts'
 import { rat } from '../rational.ts'
 
 // Tests der Frage „Tangenten“ (M13 Schritt 7a). Die Gegenprobe rechnet nicht mit der Engine: Sie liest die angezeigte Funktion und
@@ -19,7 +19,7 @@ import { rat } from '../rational.ts'
 
 const PER = 120
 const KINDS: readonly TangentKind[] = ['stelle', 'waagrecht', 'beides']
-const kindsAt = (level: Level): readonly TangentKind[] => (level === 5 ? KINDS : ['stelle', 'waagrecht'])
+const kindsAt = (level: Level): readonly TangentKind[] => (level === 5 ? KINDS : level >= 3 ? ['stelle', 'waagrecht', 'probe'] : ['stelle', 'waagrecht'])
 const tasksOf = (level: Level, family: TangentFamily, kind: TangentKind, count = PER): TangentTask[] =>
   Array.from({ length: count }, (_, i) => buildTangentTask({ level, seed: blockSeed('tangenten', i + 1) }, family, kind))
 
@@ -140,6 +140,30 @@ describe.each(LEVELS)('Tangenten Stufe %i', (level) => {
             const art = l > 0 && r < 0 ? 'Hochpunkt' : l < 0 && r > 0 ? 'Tiefpunkt' : 'Sattelpunkt'
             expect(art, `${id} x = ${x}`).toBe(m[2])
           }
+        } else if (step.id === 'probe') {
+          // t(x_Q) aus Höhe und Steigung der angezeigten Funktion; das Urteil passt zum Wert, auch bei den falschen Antworten
+          const q = t.point!
+          const x0 = t.x0!
+          const yQ = evNumber(q.y)
+          const read = (content: string) => {
+            const m = content.match(/^\$([ft])\((-?\d+)\) = (.*?)(?: \\ne (.*))?\$, also liegt \$Q\$ (nicht )?auf der Tangente\.$/)
+            expect(m, `${id} ${content}`).not.toBeNull()
+            return { name: m![1], x: Number(m![2]), v: numberOf(m![3]), off: m![5] !== undefined, ne: m![4] }
+          }
+          const c = read(correct.content)
+          expect(c.name, id).toBe('t')
+          expect(c.x, id).toBe(q.x)
+          expect(close(c.v, deriv(f, x0) * (q.x - x0) + at(f, x0)), `${id} ${correct.content}`).toBe(true)
+          expect(c.off, id).toBe(!close(c.v, yQ))
+          for (const w of wrongs) {
+            const r = read(w.content)
+            expect(r.off, `${id} ${w.content}`).toBe(!close(r.v, yQ))
+            // „in f eingesetzt“ ist ein wahrer Wert, also nur mit dem falschen Urteil eine falsche Antwort (Fund der unabhängigen Prüfung)
+            if (r.name === 'f') expect(r.off, `${id} ${w.content}`).toBe(!c.off)
+            if (r.off) expect(close(numberOf(r.ne!), yQ), `${id} ${w.content}`).toBe(true)
+          }
+          // Q steht so in der Aufgabe
+          expect(t.instruction, id).toContain(`Q\\left(${q.x} \\mid`)
         } else if (step.id === 'tangenten') {
           const pairs = [...correct.content.matchAll(/\$y = (.*?)\$ \(bei \$x = (-?\d+)\$\)/g)]
           expect(pairs.length, id).toBe(t.fn.crit!.length)
@@ -233,7 +257,7 @@ describe('Tangenten: Bausteine, Ziehen, Fehler und Karten', () => {
 
   it('jeder Fehler der Tangenten kommt vor und steht auf genau seiner Karte', () => {
     const seen = new Set<string>()
-    for (const level of LEVELS) for (const family of TANGENT_FAMILIES) for (const kind of kindsAt(level)) for (const t of tasksOf(level, family, kind, 60)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
+    for (const level of LEVELS) for (const family of TANGENT_FAMILIES) for (const kind of tangentKindsAt(level, family)) for (const t of tasksOf(level, family, kind, 60)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     for (const rule of CURVE_ERROR_RULES.filter((r) => r.id.startsWith('unt-tan-'))) {
       expect(seen.has(rule.id), rule.id).toBe(true)
       expect(CURVE_CARD_LIST.filter((c) => c.errors.includes(rule.id)).map((c) => c.id), rule.id).toEqual([rule.card])

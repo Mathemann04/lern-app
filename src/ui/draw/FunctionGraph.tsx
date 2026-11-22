@@ -168,6 +168,8 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
       .filter((l) => l.label)
       .map(lineLabel)
       .filter((l): l is NonNullable<typeof l> => l !== null),
+    // Name eines Punkts rechts oberhalb (M13 Schritt 7b: Berührpunkte B, der Punkt P bzw. Q, H, T und S)
+    ...points.filter((p) => p.label).map((p) => ({ x: sx(p.at[0]) + 11, y: sy(p.at[1]) - 3, tex: p.label!, color: COLORS[p.color] })),
   ]
   const xAxis = view.y0 <= 0 && view.y1 >= 0 ? sy(0) : null
   const yAxis = view.x0 <= 0 && view.x1 >= 0 ? sx(0) : null

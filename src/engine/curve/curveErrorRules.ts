@@ -3,7 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -40,6 +40,9 @@ export const CURVE_CARD = {
   tangente: 'unt-tangente',
   waagrecht: 'unt-waagrecht',
   tanAbleiten: 'unt-tan-ableiten',
+  // M13 Schritt 7b
+  tanDurch: 'unt-tan-durch',
+  tanParallel: 'unt-tan-parallel',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -791,11 +794,11 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   },
   {
     id: 'unt-tan-root-missing',
-    name: 'Eine Lösung von $f\'(x) = 0$ vergessen',
+    name: 'Eine Lösung der Gleichung vergessen',
     wrongFormula: r`x^{2} - 2x - 3 = 0:\ x = 3`,
     why: {
-      detailed: r`Zerlege $f'$ ganz in Faktoren: Jeder Linearfaktor gibt eine eigene Stelle. Eine quadratische Gleichung hat meist **zwei** Lösungen: In $x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^{2} - q}$ gehören beide Vorzeichen vor der Wurzel dazu. Prüfe am Grad: Eine Ableitung vom Grad $n$ hat bis zu $n$ Nullstellen.`,
-      short: r`Alle Faktoren von $f'$, bei der $pq$-Formel $\pm$.`,
+      detailed: r`Zerlege ganz in Faktoren (etwa $f'(x)$ bei $f'(x) = 0$): Jeder Linearfaktor gibt eine eigene Lösung. Eine quadratische Gleichung hat meist **zwei** Lösungen: In $x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^{2} - q}$ gehören beide Vorzeichen vor der Wurzel dazu, ebenso bei $(x - r)^{2} = s^{2}$ beide Wurzeln $\pm s$. Prüfe am Grad: Eine Gleichung vom Grad $n$ hat bis zu $n$ Lösungen.`,
+      short: r`Alle Faktoren, bei der $pq$-Formel und beim Wurzelziehen $\pm$.`,
     },
     card: CURVE_CARD.waagrecht,
   },
@@ -928,6 +931,78 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Höhe der Tangente: $f(x_0)$.`,
     },
     card: CURVE_CARD.waagrecht,
+  },
+  // ---------------------------------------------------------------- Tangente durch einen Punkt, Parameter, Punktprobe (M13 Schritt 7b)
+  {
+    id: 'unt-tan-point-p',
+    name: 'Den Punkt $P$ für den Berührpunkt gehalten',
+    wrongFormula: r`P(1 \mid -3):\ t(x) = f'(1)\,(x - 1) + f(1)`,
+    why: {
+      detailed: r`$P$ liegt **nicht** auf dem Graphen, also berührt keine Tangente den Graphen in $P$. Die Tangente an der Stelle $x_P$ geht durch $\left(x_P \mid f(x_P)\right)$, nicht durch $P$. Gesucht ist die unbekannte Berührstelle $x_0$: Schreibe die Tangente an der Stelle $x_0$ auf und setze $P$ ein, $y_P = f'(x_0)\,(x_P - x_0) + f(x_0)$.`,
+      short: r`Berührstelle $x_0$ unbekannt, $P$ einsetzen.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-point-graph',
+    name: 'Punkt in $f$ statt in die Tangente eingesetzt',
+    wrongFormula: r`Q(3 \mid 5):\ f(3) = 5`,
+    why: {
+      detailed: r`Ob ein Punkt auf der **Tangente** liegt, prüfst du mit der Tangente: $t(x_Q) = y_Q$. Mit $f(x_Q) = y_Q$ prüfst du, ob er auf dem **Graphen** liegt; das ist eine andere Frage, denn die Tangente verlässt den Graphen neben dem Berührpunkt. Setze den Punkt in $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$ ein.`,
+      short: r`Auf der Tangente: $t(x_Q) = y_Q$, nicht $f(x_Q) = y_Q$.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-no-prime',
+    name: 'Tangentenformel ohne Ableitungsstrich',
+    wrongFormula: r`t(x) = f(x_0)\,(x - x_0) + f(x_0)`,
+    why: {
+      detailed: r`Vor der Klammer steht die **Steigung** der Tangente, und die ist $f'(x_0)$, nicht $f(x_0)$. Der Strich macht den Unterschied: $t(x) = f'(x_0)\,(x - x_0) + f(x_0)$. Nur der zweite Summand ist die Höhe $f(x_0)$.`,
+      short: r`$t(x) = f'(x_0)\,(x - x_0) + f(x_0)$: vorn mit Strich.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-param-solve',
+    name: 'Beim Auflösen nach $a$ das Vorzeichen nicht gewechselt',
+    wrongFormula: r`5 = 3a + 2 \;\Rightarrow\; 3a = 5 + 2`,
+    why: {
+      detailed: r`Bringst du eine Zahl auf die andere Seite, ändert sie ihr Vorzeichen: Aus $y = H\,a + G$ wird $H\,a = y - G$, dann durch $H$ teilen: $a = \frac{y - G}{H}$. Probe: Setze dein $a$ wieder ein.`,
+      short: r`$y = H\,a + G \;\Rightarrow\; a = \frac{y - G}{H}$.`,
+    },
+    card: CURVE_CARD.tanDurch,
+  },
+  {
+    id: 'unt-tan-param-lost',
+    name: 'Den Parameter beim Ableiten verloren',
+    wrongFormula: r`\left(a\,x^{2}\right)' = 2x`,
+    why: {
+      detailed: r`Der Parameter $a$ ist eine feste Zahl. Steht er als Faktor vor einem Glied mit $x$, bleibt er beim Ableiten stehen wie jede andere Zahl: $\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}$. Wegfallen darf er nur, wenn er allein steht (ohne $x$).`,
+      short: r`$\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1}$.`,
+    },
+    card: CURVE_CARD.tanAbleiten,
+  },
+  // ---------------------------------------------------------------- Parallele Tangenten (M13 Schritt 7b)
+  {
+    id: 'unt-tan-parallel-fg',
+    name: r`$f(x) = g(x)$ statt $f'(x) = g'(x)$`,
+    wrongFormula: r`\text{parallele Tangenten: } f(x) = g(x)`,
+    why: {
+      detailed: r`Mit $f(x) = g(x)$ findest du die Stellen, an denen sich die Graphen **schneiden**. Parallel sind Tangenten, wenn sie dieselbe **Steigung** haben, und die Steigung ist die Ableitung: Löse $f'(x) = g'(x)$ (bei einer Geraden: $f'(x) =$ ihre Steigung).`,
+      short: r`Parallel: gleiche Steigung, $f'(x) = g'(x)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
+  },
+  {
+    id: 'unt-tan-parallel-height',
+    name: 'Beide Tangenten mit derselben Höhe',
+    wrongFormula: r`t_g(x) = m\,(x - x_1) + f(x_1)`,
+    why: {
+      detailed: r`Parallele Tangenten haben dieselbe Steigung, aber jede berührt **ihren eigenen** Graphen: $t_f$ geht durch $\left(x_1 \mid f(x_1)\right)$, $t_g$ durch $\left(x_1 \mid g(x_1)\right)$. Mit derselben Höhe wären beide dieselbe Gerade. Auch die Gerade $g$ selbst ist keine Tangente an $f$.`,
+      short: r`Gleiche Steigung, eigene Höhe: $f(x_1)$ bzw. $g(x_1)$.`,
+    },
+    card: CURVE_CARD.tanParallel,
   },
 ]
 

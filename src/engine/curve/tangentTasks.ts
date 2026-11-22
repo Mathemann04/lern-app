@@ -1,29 +1,23 @@
-import type { Explanation } from '../explain/texts.ts'
-import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
+import type { GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ZERO, isZero, rat, ratAdd, ratMul, ratNeg } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
-import { CURVE_CARD, curveErrorRule } from './curveErrorRules.ts'
-import { ratLatex } from './rationalFn.ts'
+import { CURVE_CARD } from './curveErrorRules.ts'
 import {
   type Art,
   type EVal,
   type ShapeId,
   type TFn,
-  type TTerm,
   type TangentFamily,
   TANGENT_FAMILIES,
   TANGENT_SHAPES,
   buildShape,
   evAdd,
   evEq,
-  evIsZero,
   evLatex,
-  evNeg,
   evNumber,
   evOf,
-  evRecip,
   evScale,
   evSub,
   lineLatex,
@@ -32,16 +26,19 @@ import {
   termValue,
 } from './tangentFns.ts'
 import { type TangentLine, type TangentPoint, tangentGraph } from './tangentGraph.ts'
+import { type MoreKind, buildMore, hasMoreKind } from './tangentKinds.ts'
+import { type Wrong, choiceStep, derivStep, equationStep, evOk, math, pointLatex, sameSet, sameTerm, vietaWrong, weighted, xsText } from './tangentSteps.ts'
 
 // Frage „Tangenten“ der Tätigkeit „Funktion untersuchen“ (M13 Schritt 7a, docs/PLAN-M13.md „Tangenten: so gebaut“): Tangente an
 // einer Stelle (Ableitung, Berührpunkt und Steigung, Gleichung) und waagrechte Tangenten (Ableitung, f'(x) = 0 lösen, Art jeder
 // Stelle über den Vorzeichenwechsel von f', Gleichungen y = f(x₀)); in Stufe 5 auch beides in einer Aufgabe. Die Funktionen kommen
 // aus tangentFns.ts (Polynome, gebrochen-rational, mit e-Funktion), falsche Antworten aus den typischen Fehlern (curveErrorRules.ts,
 // „unt-tan-…“) an genau dieser Stelle. Funktion und Art stehen je Nummer vorab fest (eigener Zufall), damit das Ziehen die
-// angekreuzten Funktionen berücksichtigen kann, ohne die Aufgabe zu bauen.
+// angekreuzten Funktionen berücksichtigen kann, ohne die Aufgabe zu bauen. Seit 7b ab Stufe 3 weitere Arten: „Liegt ein Punkt auf der
+// Tangente?“ (probe, hier) sowie Tangente durch einen Punkt, Parameter und parallele Tangenten (tangentKinds.ts).
 
 export const TANGENT_QUESTION = 'tangenten'
-export type TangentKind = 'stelle' | 'waagrecht' | 'beides'
+export type TangentKind = 'stelle' | 'waagrecht' | 'beides' | 'probe' | MoreKind
 
 export type TangentTask = GuidedTaskBase & {
   readonly form: string
@@ -49,6 +46,11 @@ export type TangentTask = GuidedTaskBase & {
   readonly fn: TFn
   readonly kind: TangentKind
   readonly x0: number | null
+  // seit 7b (für die Tests): zweite Funktion, Punkt P bzw. Q, Parameter, Berührstellen bzw. Stellen gleicher Steigung
+  readonly g?: TFn
+  readonly point?: { readonly x: number; readonly y: EVal }
+  readonly param?: Rational
+  readonly touch?: readonly number[]
 }
 
 // Funktionen je Stufe (gleich oft); Stufe 1 ohne gebrochen-rationale nur mit „Tangente an einer Stelle“
@@ -56,80 +58,25 @@ export const tangentFamiliesAt = (_level: Level): readonly TangentFamily[] => TA
 const KIND_WEIGHTS: Readonly<Record<Level, readonly (readonly [TangentKind, number])[]>> = {
   1: [['stelle', 1], ['waagrecht', 1]],
   2: [['stelle', 1], ['waagrecht', 1]],
-  3: [['stelle', 2], ['waagrecht', 3]],
-  4: [['stelle', 2], ['waagrecht', 3]],
-  5: [['stelle', 1], ['waagrecht', 2], ['beides', 2]],
-}
-
-function weighted<T>(rng: Rng, items: readonly (readonly [T, number])[]): T {
-  const total = items.reduce((s, [, w]) => s + w, 0)
-  let r = rng.next() * total
-  for (const [item, w] of items) {
-    r -= w
-    if (r < 0) return item
-  }
-  return items[items.length - 1][0]
+  3: [['stelle', 2], ['waagrecht', 3], ['probe', 1], ['durch', 2], ['parameter', 2], ['parallel', 2]],
+  4: [['stelle', 1], ['waagrecht', 3], ['probe', 1], ['durch', 2], ['parameter', 2], ['parallel', 2]],
+  5: [['stelle', 1], ['waagrecht', 2], ['beides', 2], ['durch', 2], ['parameter', 2], ['parallel', 2]],
 }
 
 // Funktion einer Nummer, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen)
 export const tangentFamilyOf = (level: Level, s: number): TangentFamily => createRng(`untersuchen-tangente:${level}:${s}`).pick(tangentFamiliesAt(level))
-const shapesFor = (level: Level, family: TangentFamily, kind: TangentKind) => TANGENT_SHAPES[level][family].filter(([shape]) => kind === 'stelle' || shape !== 'q1')
+const isMore = (kind: TangentKind): kind is MoreKind => kind === 'durch' || kind === 'parameter' || kind === 'parallel'
+// Formen für Tangente an einer Stelle bzw. waagrechte Tangenten (die Punktprobe wie die Stelle)
+const shapesFor = (level: Level, family: TangentFamily, kind: TangentKind) => TANGENT_SHAPES[level][family].filter(([shape]) => kind === 'stelle' || kind === 'probe' || shape !== 'q1')
+const available = (level: Level, family: TangentFamily, kind: TangentKind) => (isMore(kind) ? hasMoreKind(level, family, kind) : shapesFor(level, family, kind).length > 0)
+// Arten, die beim Ziehen mit dieser Funktion in dieser Stufe vorkommen
+export const tangentKindsAt = (level: Level, family: TangentFamily): readonly TangentKind[] => KIND_WEIGHTS[level].map(([kind]) => kind).filter((kind) => available(level, family, kind))
+// nur Arten, die es mit dieser Funktion in dieser Stufe gibt
 export function tangentKindOf(level: Level, s: number, family: TangentFamily): TangentKind {
-  const kind = weighted(createRng(`untersuchen-tangente-art:${level}:${s}`), KIND_WEIGHTS[level])
-  return shapesFor(level, family, kind).length > 0 ? kind : 'stelle'
+  return weighted(createRng(`untersuchen-tangente-art:${level}:${s}`), KIND_WEIGHTS[level].filter(([kind]) => available(level, family, kind)))
 }
 
 // ---------------------------------------------------------------- Schritte
-
-type Wrong = { readonly content: string; readonly rule: string }
-const math = (s: string) => `$${s}$`
-
-// verschiedene Fehler zuerst, höchstens drei falsche Antworten; Karten der Fehler dazu; mischt die Reihenfolge
-function choiceStep(rng: Rng, s: { id: string; title: string; question: string; correct: string; wrongs: readonly Wrong[]; hint: string; explanation: Explanation; established: readonly string[]; card: string }): GuidedStep {
-  const seen = new Set([s.correct])
-  const shuffled = rng.shuffle(s.wrongs)
-  const ordered = [...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) === i), ...shuffled.filter((w, i) => shuffled.findIndex((v) => v.rule === w.rule) !== i)]
-  const wrongs: Wrong[] = []
-  for (const w of ordered) {
-    if (seen.has(w.content) || wrongs.length >= 3) continue
-    seen.add(w.content)
-    wrongs.push(w)
-  }
-  const choices: Choice[] = [
-    { id: 'richtig', content: s.correct, correct: true },
-    ...wrongs.map((w, i) => ({ id: `falsch-${i + 1}`, content: w.content, correct: false, errorRuleId: w.rule, whyWrong: curveErrorRule(w.rule).why })),
-  ]
-  const cards = [...new Set([s.card, ...wrongs.map((w) => curveErrorRule(w.rule).card)])]
-  return { id: s.id, title: s.title, question: s.question, choices: rng.shuffle(choices), hint: s.hint, explanation: s.explanation, established: s.established, cards }
-}
-
-// gleich an Stellen, an denen beide definiert sind
-const SAMPLES = [-2.37, -1.41, -0.53, 0.29, 0.83, 1.62, 2.71, 3.33]
-function sameTerm(a: TTerm, b: TTerm): boolean {
-  let compared = 0
-  for (const x of SAMPLES) {
-    const [u, v] = [termValue(a, x), termValue(b, x)]
-    if (!Number.isFinite(u) || !Number.isFinite(v)) continue
-    compared++
-    if (Math.abs(u - v) > 1e-9 * Math.max(1, Math.abs(u))) return false
-  }
-  return compared > 0
-}
-
-function derivStep(rng: Rng, fn: TFn): GuidedStep {
-  const wrongs = fn.dWrongs.filter((w) => !sameTerm(w.term, fn.d)).map((w) => ({ content: math(`f'(x) = ${w.term.latex}`), rule: w.rule }))
-  return choiceStep(rng, {
-    id: 'ableitung',
-    title: 'Ableitung',
-    question: 'Bestimme die Ableitung $f\'(x)$.',
-    correct: math(`f'(x) = ${fn.d.latex}`),
-    wrongs,
-    hint: fn.dHint,
-    explanation: { detailed: fn.dHow, short: fn.dHint },
-    established: [`f'(x) = ${fn.d.latex}`],
-    card: CURVE_CARD.tanAbleiten,
-  })
-}
 
 // Wert mit dem Fehler x^n = n · x (nur Polynome, Stellen außer 0 und 1)
 function powerTimes(fn: TFn, x0: number, deriv: boolean): EVal | null {
@@ -141,10 +88,6 @@ function powerTimes(fn: TFn, x0: number, deriv: boolean): EVal | null {
   })
   return evOf(v)
 }
-
-const paren = (l: string) => (l.startsWith('-') || l.includes(' ') ? `\\left(${l}\\right)` : l)
-const pointLatex = (name: string, x: number | string, y: EVal) => `${name}\\left(${x} \\mid ${evLatex(y)}\\right)`
-const linX = (r: number) => (r === 0 ? 'x' : r > 0 ? `x - ${r}` : `x + ${-r}`)
 
 function pointStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): GuidedStep {
   const content = (y: EVal, mm: EVal) => math(`${pointLatex('B', x0, y)},\\quad m = ${evLatex(mm)}`)
@@ -181,58 +124,8 @@ function pointStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): GuidedStep
   })
 }
 
-function equationStep(rng: Rng, x0: number, y0: EVal, m: EVal): GuidedStep {
-  const b = evSub(y0, evScale(m, rat(x0)))
-  const content = (mm: EVal, bb: EVal) => math(`t(x) = ${lineLatex(mm, bb)}`)
-  const wrongs: Wrong[] = []
-  if (x0 !== 0) {
-    wrongs.push({ content: content(m, evAdd(y0, evScale(m, rat(x0)))), rule: 'unt-tan-eq-sign' })
-    wrongs.push({ content: content(m, y0), rule: 'unt-tan-eq-intercept' })
-  }
-  if (!evEq(y0, m)) wrongs.push({ content: content(y0, evSub(m, evScale(y0, rat(x0)))), rule: 'unt-tan-swap' })
-  const inv = evRecip(m)
-  if (inv) wrongs.push({ content: content(evNeg(inv), evAdd(y0, evScale(inv, rat(x0)))), rule: 'unt-tan-eq-normal' })
-  // m · (x − x₀) + f(x₀) ohne „1 ·“ und „+ 0“
-  const ml = evLatex(m)
-  const factor = ml === '1' ? '' : ml === '-1' ? '-' : `${paren(ml)} \\cdot `
-  const yl = evLatex(y0)
-  const start = `${factor}${x0 === 0 ? 'x' : `(${linX(x0)})`}${evIsZero(y0) ? '' : yl.startsWith('-') ? ` - ${yl.slice(1)}` : ` + ${yl}`}`
-  return choiceStep(rng, {
-    id: 'gleichung',
-    title: 'Tangentengleichung',
-    question: 'Wie lautet die Gleichung der Tangente?',
-    correct: content(m, b),
-    wrongs,
-    hint: 'Punkt-Steigungs-Form: $t(x) = m\\,(x - x_0) + f(x_0)$, dann ausmultiplizieren.',
-    explanation: {
-      detailed: `Die Tangente hat die Steigung $m$ und geht durch $B$: $t(x) = m\\,(x - x_0) + f(x_0) = ${start} = ${lineLatex(m, b)}$. Probe: $t(${x0}) = ${evLatex(y0)}$.`,
-      short: '$t(x) = m\\,(x - x_0) + f(x_0)$.',
-    },
-    established: [`t(x) = ${lineLatex(m, b)}`],
-    card: CURVE_CARD.tangente,
-  })
-}
-
 // ---------------------------------------------------------------- waagrechte Tangenten
 
-const xsText = (xs: readonly Rational[]) => listText([...xs].sort((a, b) => Number(a.n * b.d - b.n * a.d)).map((x) => `$x = ${ratLatex(x)}$`))
-const sameSet = (a: readonly Rational[], b: readonly Rational[]) => a.length === b.length && a.every((x) => b.some((y) => x.n === y.n && x.d === y.d))
-
-// zwei andere ganze Zahlen mit demselben Produkt, aber anderer Summe (falsch zerlegt)
-function vietaWrong(rng: Rng, r1: number, r2: number): Rational[] | null {
-  const prod = r1 * r2
-  if (prod === 0) return null
-  const pairs: [number, number][] = []
-  for (let a = -12; a <= 12; a++) {
-    if (a === 0 || prod % a !== 0) continue
-    const b = prod / a
-    if (a < b && a + b !== r1 + r2 && Math.abs(b) <= 12) pairs.push([a, b])
-  }
-  // nicht die Gegenzahlen (das ist schon der Vorzeichenfehler)
-  const others = pairs.filter(([a, b]) => !(a === -Math.max(r1, r2) && b === -Math.min(r1, r2)))
-  const pick = others.length > 0 ? rng.pick(others) : null
-  return pick ? pick.map((v) => rat(v)) : null
-}
 
 const PI_BASE = (t: 1 | -1) => (t > 0 ? '\\frac{\\pi}{4}' : '-\\frac{\\pi}{4}')
 const PI_NEXT = (t: 1 | -1) => (t > 0 ? '\\frac{5\\pi}{4}' : '\\frac{3\\pi}{4}')
@@ -382,10 +275,7 @@ function horizontalStep(rng: Rng, fn: TFn, ys: readonly EVal[]): GuidedStep {
 
 // ---------------------------------------------------------------- Aufgabe
 
-const MAX_VALUE = 400
-const evOk = (v: EVal | null): v is EVal => v !== null && Math.abs(evNumber(v)) <= MAX_VALUE && v.length <= 2 && v.every((t) => t.c.d <= 12n && Math.abs(t.n) <= 3)
-
-const INSTRUCTION: Readonly<Record<TangentKind, (x0: number | null, periodic: boolean) => string>> = {
+const INSTRUCTION: Readonly<Record<'stelle' | 'waagrecht' | 'beides', (x0: number | null, periodic: boolean) => string>> = {
   stelle: (x0) => `Bestimme die Gleichung der Tangente an den Graphen von $f$ an der Stelle $x_0 = ${x0}$.`,
   waagrecht: (_x0, periodic) =>
     periodic
@@ -397,9 +287,53 @@ const INSTRUCTION: Readonly<Record<TangentKind, (x0: number | null, periodic: bo
 
 const sign = (x: number) => (x > 0 ? 'p' : x < 0 ? 'm' : '0')
 
+// „Liegt Q auf der Tangente?“ (M13 Schritt 7b): Q liegt auf der Tangente, auf dem Graphen (aber nicht auf der Tangente) oder
+// knapp daneben. Falsche Antworten: in f statt in t eingesetzt, t mit (x + x₀), mit f(x₀) als Achsenabschnitt, vertauscht.
+type Probe = { readonly step: GuidedStep; readonly x: number; readonly y: EVal; readonly t: EVal; readonly on: boolean; readonly variant: string }
+function probeStep(rng: Rng, fn: TFn, x0: number, y0: EVal, m: EVal): Probe | null {
+  const xQ = rng.pick([-3, -2, -1, 0, 1, 2, 3, 4].filter((v) => v !== x0 && Math.abs(v - x0) <= 3))
+  const tAt = (mm: EVal, yy: EVal, d: number) => evAdd(evScale(mm, rat(d)), yy)
+  const tQ = tAt(m, y0, xQ - x0)
+  const fQ = termExact(fn.f, xQ)
+  const variant = rng.pick(['on', 'on', 'graph', 'off'])
+  let yQ: EVal
+  if (variant === 'on') yQ = tQ
+  else if (variant === 'graph') {
+    if (!evOk(fQ) || evEq(fQ, tQ)) return null
+    yQ = fQ
+  } else yQ = evAdd(tQ, evOf(rat(rng.pick([-2, -1, 1, 2]))))
+  if (!evOk(yQ) || !evOk(tQ)) return null
+  const claim = (name: string, v: EVal) =>
+    evEq(v, yQ) ? `$${name}(${xQ}) = ${evLatex(v)}$, also liegt $Q$ auf der Tangente.` : `$${name}(${xQ}) = ${evLatex(v)} \\ne ${evLatex(yQ)}$, also liegt $Q$ nicht auf der Tangente.`
+  const wrongs: Wrong[] = []
+  // „in f eingesetzt“ nur, wenn es zum falschen Urteil führt (sonst wäre die Antwort wahr, nur schlecht begründet)
+  if (evOk(fQ) && evEq(fQ, yQ) !== evEq(tQ, yQ)) wrongs.push({ content: claim('f', fQ), rule: 'unt-tan-point-graph' })
+  if (x0 !== 0) {
+    wrongs.push({ content: claim('t', tAt(m, y0, xQ + x0)), rule: 'unt-tan-eq-sign' })
+    wrongs.push({ content: claim('t', tAt(m, y0, xQ)), rule: 'unt-tan-eq-intercept' })
+  }
+  if (!evEq(y0, m)) wrongs.push({ content: claim('t', tAt(y0, m, xQ - x0)), rule: 'unt-tan-swap' })
+  const on = evEq(tQ, yQ)
+  const step = choiceStep(rng, {
+    id: 'probe',
+    title: 'Liegt $Q$ auf der Tangente?',
+    question: `Liegt der Punkt $Q\\left(${xQ} \\mid ${evLatex(yQ)}\\right)$ auf der Tangente?`,
+    correct: claim('t', tQ),
+    wrongs,
+    hint: 'Setze $x_Q$ in die Tangentengleichung ein und vergleiche mit $y_Q$. Nicht in $f$: Neben dem Berührpunkt verlässt die Tangente den Graphen.',
+    explanation: {
+      detailed: `Einsetzen in die Tangente: $t(${xQ}) = ${evLatex(tQ)}$. ${on ? 'Das ist genau $y_Q$, also liegt $Q$ auf der Tangente.' : `Das ist nicht $y_Q = ${evLatex(yQ)}$, also liegt $Q$ nicht auf der Tangente.`}${variant === 'graph' ? ' $Q$ liegt dagegen auf dem Graphen von $f$.' : ''}`,
+      short: 'Probe mit der Tangente: $t(x_Q) = y_Q$?',
+    },
+    established: [`t(${xQ}) = ${evLatex(tQ)}${on ? '' : ` \\ne ${evLatex(yQ)}`}`],
+    card: CURVE_CARD.tanDurch,
+  })
+  return { step, x: xQ, y: yQ, t: tQ, on, variant }
+}
+
 function buildTangent(rng: Rng, level: Level, fn: TFn, kind: TangentKind): Omit<TangentTask, 'ref'> | null {
-  const withPoint = kind !== 'waagrecht'
-  const withHorizontal = kind !== 'stelle'
+  const withPoint = kind === 'stelle' || kind === 'beides' || kind === 'probe'
+  const withHorizontal = kind === 'waagrecht' || kind === 'beides'
   if (withHorizontal && !fn.crit && !fn.periodic) return null
   if (withHorizontal && fn.crit && fn.crit.some((c) => Math.abs(c.x) > 4)) return null
   const steps: GuidedStep[] = [derivStep(rng, fn)]
@@ -444,6 +378,7 @@ function buildTangent(rng: Rng, level: Level, fn: TFn, kind: TangentKind): Omit<
     }
   }
   let x0: number | null = null
+  let probe: Probe | null = null
   if (withPoint) {
     const options = fn.x0s.filter((v) => !(fn.crit ?? []).some((c) => c.x === v))
     if (options.length === 0) return null
@@ -464,12 +399,23 @@ function buildTangent(rng: Rng, level: Level, fn: TFn, kind: TangentKind): Omit<
       x0 !== 0
         ? { line: { m: mn, b: yn + mn * x0 }, caption: `Rot: $t(x) = m\\,(x + ${x0 < 0 ? `(${x0})` : x0}) + f(${x0})$ mit dem falschen Vorzeichen geht nicht durch $B$.` }
         : { line: { m: -1 / mn, b: yn }, caption: 'Rot: die Normale mit der Steigung $-\\frac{1}{m}$. Sie steht senkrecht auf der Tangente, berührt den Graphen also nicht.' }
+    if (kind === 'probe') {
+      probe = probeStep(rng, fn, x0, y0, m)
+      if (!probe) return null
+      steps.push(probe.step)
+      resultLines.push(`t(${probe.x}) = ${evLatex(probe.t)}${probe.on ? '' : ` \\ne ${evLatex(probe.y)}`}\\colon\\ Q ${probe.on ? '\\in' : '\\notin'} t`)
+      points.push({ x: probe.x, y: evNumber(probe.y), label: 'Q', color: 'b' })
+      pattern.push(`q${probe.variant}`)
+      caption = `${caption} $Q$ liegt ${probe.on ? '' : 'nicht '}auf der Tangente${probe.variant === 'graph' ? ', aber auf dem Graphen' : ''}.`
+    }
   }
   if (steps.some((s) => s.choices.length < 3)) return null
   const fLatex = fn.f.latex
   const form = `${level}:tan:${kind}:${fn.family}:${fn.shape}:${pattern.join(',')}:${formOfLatex(fLatex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`
   return {
-    instruction: INSTRUCTION[kind](x0, fn.periodic !== undefined),
+    instruction: probe
+      ? `Bestimme die Tangente an den Graphen von $f$ an der Stelle $x_0 = ${x0}$ und prüfe, ob der Punkt $Q\\left(${probe.x} \\mid ${evLatex(probe.y)}\\right)$ auf ihr liegt.`
+      : INSTRUCTION[kind as 'stelle' | 'waagrecht' | 'beides'](x0, fn.periodic !== undefined),
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fLatex}`,
@@ -484,6 +430,7 @@ function buildTangent(rng: Rng, level: Level, fn: TFn, kind: TangentKind): Omit<
     fn,
     kind,
     x0,
+    ...(probe ? { point: { x: probe.x, y: probe.y } } : {}),
   }
 }
 
@@ -493,9 +440,25 @@ export function buildTangentTask(ref: TaskRef, family?: TangentFamily, kind?: Ta
   const fam = family ?? tangentFamilyOf(ref.level, s)
   const wanted = kind ?? tangentKindOf(ref.level, s, fam)
   // ohne passende Form (gebrochen-rational in Stufe 1 nur mit „Tangente an einer Stelle“) die Tangente an einer Stelle
-  const k = shapesFor(ref.level, fam, wanted).length > 0 ? wanted : 'stelle'
-  const shapes = shapesFor(ref.level, fam, k)
+  const k = available(ref.level, fam, wanted) ? wanted : 'stelle'
   const rng = createRng(`untersuchen:tangenten:${fam}:${k}:${ref.level}:${s}`)
+  if (isMore(k)) {
+    for (let attempt = 0; attempt < 600; attempt++) {
+      const t = buildMore(rng, ref.level, fam, k)
+      if (!t || t.steps.some((st) => st.choices.length < 3)) continue
+      const { pattern, point, ...rest } = t
+      return {
+        ref,
+        ...rest,
+        cards: [...new Set(t.steps.flatMap((st) => st.cards))],
+        form: `${ref.level}:tan:${k}:${fam}:${t.fn.shape}:${pattern}:${formOfLatex(t.functionLatex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`,
+        kind: k,
+        ...(point ? { point: { x: point.x, y: evOf(point.y) } } : {}),
+      }
+    }
+    throw new Error(`Keine Aufgabe „Tangenten“ (${k}, Stufe ${ref.level}, ${ref.seed})`)
+  }
+  const shapes = shapesFor(ref.level, fam, k)
   for (let attempt = 0; attempt < 600; attempt++) {
     const shape: ShapeId = weighted(rng, shapes)
     const fn = buildShape(rng, ref.level, shape)

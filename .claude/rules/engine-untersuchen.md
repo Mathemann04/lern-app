@@ -9,8 +9,8 @@ paths:
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
-6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“
-fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
+6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
+fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -102,3 +102,14 @@ fertig, 7b weitere Arten, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“)
   Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
   Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.
+- Weitere Tangenten (7b): Arten `probe` (in `tangentTasks.ts`, Schritt `probe` nach `gleichung`, Q auf der Tangente, auf dem Graphen oder
+  daneben) und `durch`, `parameter`, `parallel` (`curve/tangentKinds.ts`, `buildMore`, `hasMoreKind` mit `FROM_LEVEL`). `TangentKind` umfasst alle;
+  `KIND_WEIGHTS` ab Stufe 3, `tangentKindOf` zieht nur unter den Arten, die es mit der Funktion gibt (`tangentKindsAt`, Stufe 1 und 2 unverändert).
+  Gemeinsame Schritte in `curve/tangentSteps.ts` (`choiceStep`, `derivStep`, `equationStep`, `evOk`, `xsText`, `vietaWrong`). In `tangentFns.ts`
+  `polyBasics`, `polyExpBasics`, `plainFn`, `expLineFn` (a·e^{kx} + m·x + c). Schritte: durch `ableitung`, `ansatz`, `beruehrstellen` (`x_0`),
+  `tangenten` (`t_1`, `t_2`); parameter `ableitung` (mit a: `ParFn` = g + a·h, `linALatex`, `parPolyLatex`), `werte`, `parameter`, `gleichung`;
+  parallel `ableitungen` (bzw. `ableitung` bei der Geraden), `stellen`, `paar` (`t_f`, `t_g` an der größten Stelle, nie 0) bzw. `tangenten`.
+  `functionLatex` bei parallel als `gathered` mit f und g. `TangentTask` hat dazu `g`, `point` (P bzw. Q), `param`, `touch`. 7 Fehler
+  (`unt-tan-point-p`, `-point-graph`, `-no-prime`, `-param-solve` auf Karte `unt-tan-durch`; `-param-lost` auf `unt-tan-ableiten`;
+  `-parallel-fg`, `-parallel-height` auf `unt-tan-parallel`). Bild: `tangentGraph(…, second)` zeichnet g orange, Punkte mit `color`.
+  Tests `curve/tangentKinds.test.ts`, Punktprobe in `tangentTasks.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
