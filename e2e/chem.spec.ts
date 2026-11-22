@@ -141,7 +141,8 @@ test('Chemie: Start → Atombau → Grundlagen, Frage richtig beantworten, melde
   await expect(reports).toContainText('1 Frage gemeldet.')
   await reports.getByRole('button', { name: 'Liste kopieren' }).click()
   await expect(reports).toContainText('Kopiert.')
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  // Windows liefert Zeilenenden aus der Zwischenablage als \r\n
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')
   expect(copied).toMatch(/^Gemeldete Fragen aus Rechenweg \(1\):\n1\. chem-atombau, Aufgabe 1-\d+, Frage [a-z0-9-]+ \(gemeldet am/)
   await expectCleanPage(page, 'Einstellungen')
   // „Fortschritt löschen" lässt die Liste stehen und beginnt die Runden der Fragen von vorn

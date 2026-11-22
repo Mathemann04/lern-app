@@ -7,6 +7,9 @@ const baseURL = `http://localhost:${port}/lern-app/`
 
 export default defineConfig({
   testDir: 'e2e',
+  // Die längsten Tests (Matrizen, Vektoren) brauchen allein schon 25 Sekunden; im vollen Lauf auf dem Windows-PC
+  // reichten die üblichen 30 nicht.
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   // Bei GitHub einen zweiten Versuch: Vier Spuren arbeiten gleichzeitig, und ein seltener Zeitfehler soll nicht jeden
   // Pull Request liegen lassen. Wiederholte Tests stehen im Bericht als „flaky“; echte Fehler scheitern auch beim zweiten Mal.

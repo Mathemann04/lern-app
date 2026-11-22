@@ -57,6 +57,8 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     // Die Engine-Tests rechnen absichtlich Hunderte Aufgaben und Tausende Zufallsterme durch.
     // Auf den langsameren GitHub-Rechnern reichen die üblichen 5 Sekunden pro Test nicht.
-    testTimeout: 60_000,
+    // Auf dem Windows-PC braucht der langsamste Test (phys/fall) im vollen Lauf über 60 Sekunden
+    // (allein etwa 20), daher 120 Sekunden.
+    testTimeout: 120_000,
   },
 })
