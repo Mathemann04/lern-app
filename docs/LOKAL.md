@@ -46,7 +46,7 @@ Projekt geändert werden, dann so, dass es unter Linux auf GitHub genauso läuft
 
 ## Einrichtung (einmal, von Claude auf dem PC)
 
-Die Schritte stehen in `EINRICHTUNG.md` neben dem Bundle (Ordner `Downloads\lern-app-pc`): Programme prüfen,
+Die Schritte stehen in `EINRICHTUNG.md` neben dem Bundle (Ordner `%USERPROFILE%\Projekte\Einrichtung`): Programme prüfen,
 Zentrale und Arbeitsordner aus dem Bundle anlegen, Pakete und Browser für die Tests installieren, volle Prüfung,
 erste Sicherung, Energiesparmodus, die Dateien `App ausprobieren.cmd` und `Fernsteuerung starten.cmd` auf dem Desktop.
 
