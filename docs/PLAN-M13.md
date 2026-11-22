@@ -418,7 +418,8 @@ Pull Request.
      ab Stufe 3. **Fertig** (22.11.2026), Einzelheiten unten unter „Weitere Tangenten: so gebaut“.
    - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (22.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so
      gebaut“.
-   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
+   - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen). **Fertig** (22.11.2026), Einzelheiten
+     unten unter „Berührstelle ziehen: so gebaut“.
 8. **Kurvendiskussion mit e und ln**
    - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
    - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
@@ -1739,6 +1740,38 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   als Stellen, zu enge Zahlengrenzen), Stellen und Ansatz rechnen jetzt mit der eigenen Ableitung weiter, die Antworten zu Art und Ansatz
   verrieten Stellen bzw. Ableitung. Nebenbei: Auf der Lernkarte „Tangente durch einen gegebenen Punkt“ (7b) standen in einem Satz
   „left(“ und ein Steuerzeichen statt der Formel; ein Test der Lernkarten verbietet jetzt Steuerzeichen.
+
+## Berührstelle ziehen: so gebaut (Schritt 7d)
+
+- **Wo:** im Bild beim Ergebnis der Tangente durch einen Punkt außerhalb (Art `durch`, alle drei Funktionen), damit auch in der
+  Klausuraufgabe 5 nach der Abgabe und auf der Lernkarte „Tangente durch einen gegebenen Punkt“. Nicht bei den Fragen (es verriete die
+  Berührstellen) und nicht bei den anderen Arten.
+- **Bild:** Bis zum ersten Ziehen das fertige Bild (beide Tangenten, $B_1$, $B_2$, $P$). Der Regler „Berührstelle“ schiebt $x_0$ über
+  den Graphen (Start an der Stelle unter bzw. über $P$): Die Tangente an der Stelle $x_0$ (blaugrün, über die ganze Breite) dreht sich
+  mit, eine orange gestrichelte Strecke bei $x = x_P$ zeigt den Abstand zu $P$, darunter „Berührstelle $x_0 = 0{,}3$: Die Tangente geht
+  an $P$ vorbei, bei $x = 0$ liegt sie $6{,}65$ unter $P$.“ Auf einer Lösung wird die Tangente violett, die Strecke verschwindet, der
+  Satz nennt die Tangentengleichung exakt; Tangente und Berührpunkt dieser Lösung bleiben danach mit Namen im Bild. Sind alle gefunden:
+  „Gefunden: Nur an den Stellen … geht die Tangente durch $P$, überall sonst an $P$ vorbei.“ Nahe einem Pol springt der Regler auf den
+  anderen Ast (Stellen nur, wo der Berührpunkt im Bild liegt).
+- **Bedienung:** Stellen im Abstand 1/20; der Regler rastet beim Annähern bis 3 Stellen vor einer Lösung ein, beim Wegschieben mit den
+  Pfeiltasten nicht; wer über eine Lösung hinwegschiebt (auch schnell), hält dort an; mit Finger oder Maus bleibt er auf der Lösung, bis
+  der Finger mehr als 3 Stellen weiter ist. „Berührstelle wandern lassen“: 7 s über alle Stellen, 1,2 s Halt an jeder Lösung, zum Schluss auf der letzten Lösung;
+  bei „Bewegung reduzieren“ gleich alle gefunden. „Typischen Fehler zeigen“ (rot die Tangente an der Stelle $x_P$) wie bisher.
+- **Technik:** Daten `GraphFigure.sweep` (`TouchSweep` in `analysis/graph.ts`: `frames` [x₀, f(x₀), f'(x₀)], `hits`, `start`, Sätze),
+  gebaut von `touchSweep` in `curve/tangentGraph.ts` (achtes Argument von `tangentGraph`, Linien und Punkte der Lösungen mit `hit`),
+  ohne Zufall (die Aufgaben bleiben gleich). Was das Bild an einer Stelle zeigt: `sweepAt` in `analysis/touchSweep.ts` (dazu
+  `snapSweep`, `foundAfter`, `decimalLatex`). Oberfläche in `ui/draw/FunctionGraph.tsx` (Zustand, Zeichnen) und `ui/draw/SweepControls.tsx`
+  (Regler, Sätze), Ablauf `ui/draw/sweepTimeline.ts`.
+- **Tests:** `curve/touchSweep.test.ts` liest die angezeigte Funktion mit dem Parser und prüft je Stufe und Funktion 80 Aufgaben: jeder
+  Berührpunkt auf $f$, Steigung als Differenzenquotient, die Tangente geht an den Lösungen durch $P$ und an keiner anderen Stelle,
+  zwischen zwei benachbarten Stellen wechselt sie die Seite nur über eine Lösung, Abstand und Seite im Satz, Start, Tangenten und
+  Berührpunkte der Lösungen im Bild, Sätze setzbar, kein Regler bei anderen Arten; Einrasten mit Pfeiltasten. `ui/draw/sweepTimeline.test.ts`
+  (Halt an jeder Lösung, keine Sprünge). Browser-Test in `e2e/tangents.spec.ts` (ziehen, wandern lassen, wegschieben und wieder einrasten,
+  „Bewegung reduzieren“, Lernkarte, mit der Maus über den ganzen Regler). Die unabhängige Prüfung rechnete 3 200 Aufgaben mit 505 950
+  Stellen des Reglers mit eigener Rechnung nach (Mathematik und Bild ohne Befund); behoben: Mit dem Finger flackerte das Einrasten (jedes
+  Wackeln meldete wieder die Stelle unter dem Finger), schnelle Züge über eine Lösung rasteten nicht ein. Der Browser-Test fand dazu,
+  dass KaTeX im Satz unter dem Regler mit unsichtbaren Teilen nach oben ragte und dort die Finger abfing; der Regler liegt jetzt darüber
+  (ebenso beim Bild „Tangente und Steigung“ aus 4b-2).
 
 ## Bekannte Risiken
 

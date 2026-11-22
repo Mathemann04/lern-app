@@ -21,8 +21,9 @@ export type GraphCurve = {
   readonly expr: Expr
 }
 // labelAt: Ort des Namens (sonst bei 58 % bzw. 80 % der Breite, bei senkrechten Linien in der Mitte)
-export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt }
-export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string }
+// hit: gehört zur Lösung Nummer hit von „Berührstelle ziehen“ (graph.sweep); solange gezogen wird, erst zu sehen, wenn gefunden
+export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt; readonly hit?: number }
+export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string; readonly hit?: number }
 // curves: rote Kurven des Fehlers (M13 Schritt 5b-3: Schwingung um φ statt um φ/ω verschoben)
 export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string; readonly curves?: readonly GraphCurve[] }
 
@@ -43,6 +44,28 @@ export type GraphFigure = {
   readonly ticks?: { readonly x: readonly GraphTick[]; readonly y: readonly GraphTick[] }
   // „Kurve aufbauen“ (M13 Schritt 5b-3, Graph ablesen): die Kurve entsteht Stufe für Stufe aus cos x bzw. sin x
   readonly build?: GraphBuild
+  // „Berührstelle ziehen“ (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): Rechnung in analysis/touchSweep.ts
+  readonly sweep?: TouchSweep
+}
+
+// ---------------------------------------------------------------- Berührstelle ziehen (M13 Schritt 7d)
+
+// Stelle des Reglers: Berührstelle x, Höhe f(x) und Steigung f'(x) (Zahlen nur zum Zeichnen)
+export type SweepFrame = readonly [x: number, y: number, m: number]
+// eine Lösung: Nummer in frames (genau die Berührstelle), Name der Tangente und Satz mit den exakten Werten
+export type SweepHit = { readonly index: number; readonly name: string; readonly text: string }
+export type TouchSweep = {
+  readonly frames: readonly SweepFrame[]
+  // der Punkt, durch den die Tangente gehen soll
+  readonly point: Pt
+  // als LaTeX (für die Sätze unter dem Bild), z. B. P
+  readonly pointName: string
+  readonly hits: readonly SweepHit[]
+  // Stelle des Reglers am Anfang (die Stelle unter bzw. über dem Punkt: der typische Fehler „P ist der Berührpunkt“)
+  readonly start: number
+  // Satz, bevor gezogen wird, und Satz, wenn alle Lösungen gefunden sind
+  readonly intro: string
+  readonly done: string
 }
 
 // ---------------------------------------------------------------- Kurve aufbauen (M13 Schritt 5b-3)

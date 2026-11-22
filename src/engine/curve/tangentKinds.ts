@@ -335,18 +335,27 @@ function buildDurch(rng: Rng, spec: DurchSpec): MoreTask | null {
     card: CURVE_CARD.tanDurch,
   })
   const steps = [derivStep(rng, fn), ansatz, solve, lines]
-  const points: TangentPoint[] = [...touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: touches.length === 2 ? `B_${i + 1}` : 'B' })), { x: xP, y: Y, label: 'P', color: 'b' as const }]
-  const graphLines: TangentLine[] = touches.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: names[i] }))
+  // hit: Nummer der Lösung beim Ziehen der Berührstelle (M13 Schritt 7d); B und die Tangente erscheinen dort erst, wenn gefunden
+  const points: TangentPoint[] = [...touches.map((l, i) => ({ x: l.x0, y: evNumber(l.y0), label: touches.length === 2 ? `B_${i + 1}` : 'B', hit: i })), { x: xP, y: Y, label: 'P', color: 'b' as const }]
+  const graphLines: TangentLine[] = touches.map((l, i) => ({ m: evNumber(l.m), b: evNumber(l.b), label: names[i], hit: i }))
   const mistake = atP
     ? { line: { m: evNumber(atP.m), b: evNumber(atP.b) }, caption: `Rot: die Tangente an der Stelle $x_P = ${xP}$. Sie berührt den Graphen in $\\left(${xP} \\mid ${evLatex(atP.y0)}\\right)$, geht aber nicht durch $P$.` }
     : undefined
   const caption = touches.length === 2 ? 'Von $P$ aus gibt es zwei Tangenten an den Graphen; sie berühren ihn in $B_1$ und $B_2$.' : 'Von $P$ aus gibt es genau eine Tangente an den Graphen; sie berührt ihn in $B$.'
+  const stellen = listText(touches.map((l) => `$x_0 = ${l.x0}$`))
+  const sweep = {
+    point: [xP, Y] as const,
+    pointName: 'P',
+    hits: touches.map((l, i) => ({ x0: l.x0, name: names[i], text: `Berührstelle $x_0 = ${l.x0}$: Die Tangente geht durch $P$, das ist $${names[i]}(x) = ${lineLatex(l.m, l.b)}$.` })),
+    intro: 'Zieh die Berührstelle $x_0$ mit dem Regler: Die Tangente an dieser Stelle dreht sich mit. Wo geht sie durch $P$?',
+    done: `Gefunden: Nur an ${touches.length === 2 ? `den Stellen ${stellen}` : `der Stelle ${stellen}`} geht die Tangente durch $P$, überall sonst an $P$ vorbei.`,
+  }
   return {
     instruction: `Vom Punkt $P\\left(${xP} \\mid ${yl}\\right)$ aus, der nicht auf dem Graphen liegt, sollen Tangenten an den Graphen von $f$ gelegt werden. Bestimme die Berührstellen und die Tangentengleichungen.`,
     steps,
     functionLatex: `f(x) = ${fn.f.latex}`,
     resultLatex: `\\begin{gathered}${[`f'(x) = ${fn.d.latex}`, spec.simplified, roots.map((v) => `x_0 = ${v}`).join(',\\quad '), ...touches.map((l, i) => `${names[i]}(x) = ${lineLatex(l.m, l.b)}`)].join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: tangentGraph(fn, graphLines, points, caption, mistake),
+    resultGraph: tangentGraph(fn, graphLines, points, caption, mistake, undefined, undefined, sweep),
     ruleHint: {
       short: 'Tangente durch $P$: $y_P = f\'(x_0)\\,(x_P - x_0) + f(x_0)$ nach $x_0$ lösen.',
       detailed: 'Die Berührstelle $x_0$ ist unbekannt. Schreibe die Tangente an der Stelle $x_0$ allgemein auf und setze $P$ ein: $y_P = f\'(x_0)\\,(x_P - x_0) + f(x_0)$. Löse diese Gleichung nach $x_0$ (oft zwei Lösungen) und stelle für jede Lösung die Tangente auf.',
