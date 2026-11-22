@@ -7,6 +7,10 @@ selbst** (eine nach der anderen, vor allem Mathe und Mechanik); die geplanten Au
 automatische Spuren auf „Extra hoch“ brauchten das Kontingent in anderthalb Tagen auf, danach stand alles; mehrere
 Schritte brachen am Limit ab, und niemand testete zwischendurch (Zählung in docs/ENTSCHEIDUNGEN.md, 18.11.2026).
 
+**Seit 22.11.2026 ohne GitHub:** Alles zu Pull Requests und zur Prüfung auf GitHub ersetzt
+[LOKAL.md](LOKAL.md) (volle Prüfung lokal, Push in die Zentrale auf dem PC, Sicherung). Das Besetzt-Schild und der
+übrige Ablauf bleiben gleich, `origin` ist die Zentrale.
+
 ## Die Spuren
 
 | Spur | Fach | Plan | Jetzt | Danach |

@@ -182,8 +182,8 @@ Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert)
   `.claude/rules/`. CLAUDE.md nur bei Regeln, die für alle Bereiche gelten.
 
 ## Git und Cloud-Sitzungen
-- Jede Sitzung arbeitet auf einem eigenen Branch `claude/...`, nie direkt auf
-  `main`.
+- **Seit 22.11.2026 ohne GitHub** (Konto gesperrt): Es gilt [docs/LOKAL.md](docs/LOKAL.md) statt dieses Abschnitts.
+- Jede Sitzung arbeitet auf einem eigenen Branch `claude/...`, nie direkt auf `main`.
 - Am Ende jeder Sitzung erstellt Claude selbst einen Pull Request nach
   `main` (vom Nutzer so gewünscht). Ist die Prüfung grün, übernimmt GitHub
   ihn automatisch und veröffentlicht die App

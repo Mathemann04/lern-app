@@ -3012,3 +3012,8 @@ Neue Entscheidungen unten anfügen.
 - 20.11.2026: Die App wird ausdrücklich für das Maschinenbau-Studium gebaut (Nutzer). Als Nächstes nach dem laufenden Plan
   kommt **M15 Konstruktion 1** (Fertigungsverfahren, fertigungsgerechtes Gestalten, Toleranzen und Passungen), gleich nach
   dem Schema von M14; früher als Spur E, falls die Klausur im Januar liegt. Danach wachsen die Fächer mit jedem Semester.
+- 22.11.2026: GitHub-Konto des Nutzers seit 20.11.2026 gesperrt (Einspruch läuft). Nutzer: bis zur Freischaltung auf
+  seinem Windows-PC weiterbauen, damit der Max-Plan nicht ungenutzt verfällt; danach den ganzen Stand in **einem** Pull
+  Request zurück zu GitHub. Aufbau: eine Zentrale auf dem PC statt GitHub, volle Prüfung lokal statt auf GitHub, nach
+  jedem Schritt eine Sicherung in OneDrive, Fernsteuerung vom Handy mit eigenem Arbeitsordner je Sitzung
+  ([LOKAL.md](LOKAL.md)). Kein neues GitHub-Konto (könnte als Umgehung der Sperre gelten).
