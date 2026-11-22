@@ -505,11 +505,15 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     const curve = coolingCurve(eu, 20)
     expect(curve.pieces.map((p) => (p.kind === 'field' ? p.field.latex : 'halt'))).toEqual(['S', String.raw`S + \mathrm{A}`, 'halt', String.raw`\mathrm{A} + \mathrm{B}`])
     const [melt, primary, halt, solid] = curve.pieces
-    expect(pieceMixup(eu, primary, halt)).toBe('wk-zd-ak-halt-im-intervall')
-    expect(pieceMixup(eu, halt, primary)).toBe('wk-zd-ak-abschnitt')
-    expect(pieceMixup(eu, halt, solid)).toBe('wk-zd-ak-abschnitt')
-    expect(pieceMixup(eu, primary, melt)).toBe('wk-zd-zwei-statt-eine')
-    expect(pieceMixup(eu, primary, solid)).toBe('wk-zd-waagrechte')
+    for (const labeled of [false, true]) {
+      expect(pieceMixup(eu, primary, halt, labeled)).toBe('wk-zd-ak-halt-im-intervall')
+      expect(pieceMixup(eu, halt, primary, labeled)).toBe('wk-zd-ak-abschnitt')
+      expect(pieceMixup(eu, halt, solid, labeled)).toBe('wk-zd-ak-abschnitt')
+      expect(pieceMixup(eu, primary, solid, labeled)).toBe('wk-zd-waagrechte')
+    }
+    // ohne Namen im Diagramm: die Phasen des Felds verkannt; mit Namen: Abschnitt und Feld falsch zugeordnet
+    expect(pieceMixup(eu, primary, melt, false)).toBe('wk-zd-zwei-statt-eine')
+    expect(pieceMixup(eu, primary, melt, true)).toBe('wk-zd-ak-abschnitt')
   })
 
   it('Gemeinsame Schmelze bei Unmischbarkeit: S statt zweier Schmelzen, zwei Knicke statt zweier Haltepunkte', () => {

@@ -45,7 +45,7 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Zweite Phase in einem Einphasenfeld gesehen',
     wrongFormula: T`\alpha \;\to\; \alpha + \beta`,
     why: {
-      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen zwei Feldern, die je eine dieser Phasen allein enthalten. Prüfe, ob das für das Feld gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
+      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen seinen beiden Phasen, also zwischen zwei Feldern mit je einer davon oder zwischen einem solchen Feld und dem Rand des reinen Stoffs. Prüfe, ob das für das Feld gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
       short: 'Ein Zweiphasenfeld liegt zwischen den beiden Einphasenfeldern seiner Phasen.',
     },
   },
@@ -372,8 +372,8 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Feld im unbeschrifteten Diagramm verwechselt',
     wrongFormula: T`S + \alpha \;\to\; \text{Feld von } \beta`,
     why: {
-      detailed: 'Lies ein Diagramm ohne Namen von oben nach unten: Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Ein Feld mit zwei Phasen liegt immer zwischen den beiden Feldern, die je eine davon allein enthalten. Am linken Rand liegen α-Mischkristalle oder reines A, am rechten β-Mischkristalle oder reines B.',
-      short: 'Von oben nach unten: flüssig, Schmelze und Kristalle, fest; links α oder A, rechts β oder B.',
+      detailed: 'Lies ein Diagramm ohne Namen von oben nach unten: Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Ein Feld mit zwei Phasen liegt zwischen seinen beiden Phasen: zwischen zwei Einphasenfeldern oder zwischen einem Einphasenfeld und dem Rand des reinen Stoffs. Gibt es zwei Arten von Kristallen, liegen die mit viel A am linken Rand (α oder reines A), die mit viel B am rechten (β oder reines B).',
+      short: 'Von oben nach unten: flüssig, Schmelze und Kristalle, fest; ein Zweiphasenfeld liegt zwischen seinen beiden Phasen.',
     },
   },
   {

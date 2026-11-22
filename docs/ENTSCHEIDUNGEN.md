@@ -3046,3 +3046,12 @@ Neue Entscheidungen unten anfügen.
     α-Mischkristalle vorliegen“: Auf einem Haltepunkt liegen drei Phasen vor, „nur“ schließt ihn aus. Nie gefragt: der erste
     Abschnitt (nur Schmelze, zu leicht); Abkühlkurven mit Nummern nur, wenn jeder Abschnitt im Bild mindestens 22 Einheiten lang
     ist (sonst lägen die Nummern übereinander).
+  - **Nach der unabhängigen Prüfung:** Bei manchen Kurven lagen zwei Nummern so dicht, dass ein Tipp auf die falsche Nummer
+    die richtige traf; jetzt rechnet die Engine die Lage der Nummern (`pieceMarks`), Kurven mit Nummern unter 26 Einheiten
+    Abstand gibt es nicht, und jede Nummer liegt näher an ihrem Abschnitt als an jedem anderen (Test). Nummern in Feldern
+    lassen den Tipp an das Feld darunter durch (vorher ragte ihre Tippfläche in schmale Nachbarfelder). Tipp und Fehlertext
+    sagten „rechts β“ auch bei der Linse (dort gibt es nur α): jetzt „Gibt es zwei Arten von Kristallen, …“; ein Feld mit zwei
+    Phasen liegt auch am Rand des reinen Stoffs. Auf Vertiefung (Diagramm mit Namen) heißt ein falsch angetippter Abschnitt
+    „Abschnitt verwechselt“ statt eines Fehlers beim Lesen von Feldern (außer über und unter der eutektischen Waagrechten).
+    Bei genau eutektischer Legierung erstarrt in der Erklärung „die ganze Schmelze“. Reine Kristalle A + B kühlen wie eine
+    Phase ab (etwas flacher nur bei zwei Arten von Mischkristallen, wo sich etwas ausscheidet).

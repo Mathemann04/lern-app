@@ -1,7 +1,7 @@
 import { formatLatex, formatText } from '../quantity/numberDe.ts'
 import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
-import { MIN_PIECE_LENGTH, coolingCurve, pieceLengths, pieceShape } from './coolingCurve.ts'
+import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 
 const T = String.raw
@@ -490,8 +490,8 @@ function coolingFigure(id: string, args: readonly string[]): CoolingFigure | nul
   const curve = coolingCurve(d, c0)
   const range = system.tMax - system.tMin
   if (curve.events.some((e, i) => i > 0 && curve.events[i - 1].t - e.t < 0.03 * range)) return null
-  // nummeriert: jeder Abschnitt lang genug für seine Nummer
-  if (numbered && pieceLengths(curve).some((x) => x < MIN_PIECE_LENGTH)) return null
+  // nummeriert: jeder Abschnitt lang genug für seine Nummer, die Nummern weit genug auseinander
+  if (numbered && (pieceLengths(curve).some((x) => x < MIN_PIECE_LENGTH) || minMarkGap(curve) < MIN_MARK_GAP)) return null
   const name = systemName(system)
   const diagram = labeled ? `Links das Zustandsdiagramm ${name}` : `Links das Zustandsdiagramm ${name} ohne Beschriftung`
   const caption = [

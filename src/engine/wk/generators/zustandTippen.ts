@@ -88,8 +88,8 @@ function tapFieldTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkC
       question: `Tippe auf das Feld, in dem ${fieldPhrase(asked, true)}.`,
       choices,
       hint: easy
-        ? 'Die Legende nennt die Linien. Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Links liegen α oder reines A, rechts β oder reines B.'
-        : 'Lies das Diagramm von oben nach unten: Ganz oben ist alles flüssig. Ein Feld mit zwei Phasen liegt zwischen den beiden Feldern, die je eine davon allein enthalten; links liegen α oder reines A, rechts β oder reines B.',
+        ? 'Die Legende nennt die Linien. Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Gibt es zwei Arten von Kristallen, liegen die mit viel A links (α oder reines A), die mit viel B rechts (β oder reines B).'
+        : 'Lies das Diagramm von oben nach unten: Ganz oben ist alles flüssig. Ein Feld mit zwei Phasen liegt zwischen seinen beiden Phasen. Gibt es zwei Arten von Kristallen, liegen die mit viel A links (α oder reines A), die mit viel B rechts (β oder reines B).',
       explanation: { detailed: `Feld ${n}: ${fieldReason(d, asked)}`, short: `Feld ${n}: $${asked.latex}$ (${asked.name}).` },
       established: T`\text{Feld ${n}: } ${asked.latex}`,
       cards: FELDER,
@@ -137,10 +137,16 @@ function piecePhrase(s: PhaseSystem, curve: CoolingCurve, p: CoolingPiece): stri
 
 const pieceKey = (p: CoolingPiece) => (p.kind === 'field' ? p.field.id : `halt-${p.event.line}-${p.t}`)
 
-// Typischer Fehler, wenn man für den gefragten Abschnitt den angetippten hält
-export function pieceMixup(d: Diagram, asked: CoolingPiece, tapped: CoolingPiece): string {
-  // unmischbar: Jedes Feld hat zwei Phasen, die Fehler über Ein- und Zweiphasenfelder passen nicht
-  if (asked.kind === 'field' && tapped.kind === 'field') return d.system.type === 'immiscible' ? 'wk-zd-ak-abschnitt' : fieldMixup(d, asked.field, tapped.field)
+// Typischer Fehler, wenn man für den gefragten Abschnitt den angetippten hält. labeled: Das Diagramm nennt die Felder (dann hat
+// man nicht die Phasen eines Felds verkannt, sondern Abschnitt und Feld falsch zugeordnet; nur über und unter der eutektischen
+// Waagrechten verwechselt bleibt ein eigener Fehler)
+export function pieceMixup(d: Diagram, asked: CoolingPiece, tapped: CoolingPiece, labeled: boolean): string {
+  if (asked.kind === 'field' && tapped.kind === 'field') {
+    // unmischbar: Jedes Feld hat zwei Phasen, die Fehler über Ein- und Zweiphasenfelder passen nicht
+    if (d.system.type === 'immiscible') return 'wk-zd-ak-abschnitt'
+    const rule = fieldMixup(d, asked.field, tapped.field)
+    return labeled && rule !== 'wk-zd-waagrechte' ? 'wk-zd-ak-abschnitt' : rule
+  }
   // Schmelze und Kristalle über einen Bereich für einen Haltepunkt gehalten
   if (asked.kind === 'field' && tapped.kind === 'halt' && asked.field.phases.some((x) => x.id === 'S') && asked.field.phases.length === 2) return 'wk-zd-ak-halt-im-intervall'
   return 'wk-zd-ak-abschnitt'
@@ -154,7 +160,7 @@ function pieceReason(d: Diagram, curve: CoolingCurve, p: CoolingPiece, n: number
   if (p.kind === 'halt') {
     const what =
       p.event.line === 'eutectic'
-        ? 'erstarrt die Restschmelze als Eutektikum'
+        ? `erstarrt die ${curve.events.length === 1 ? 'ganze Schmelze' : 'Restschmelze'} als Eutektikum`
         : p.event.line === 'peritectic'
           ? 'bilden Schmelze und α-Mischkristalle zusammen β-Mischkristalle'
           : `erstarrt ${Math.abs(p.t - s.tA) < 1e-6 ? s.a : s.b} für sich`
@@ -178,7 +184,7 @@ function tapCoolingTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): W
     const asked = rng.pick(askable)
     const n = curve.pieces.indexOf(asked) + 1
     const choices = curve.pieces.map((p, i) =>
-      p === asked ? spotChoice(i + 1, 'Abschnitt', true) : spotChoice(i + 1, 'Abschnitt', false, pieceMixup(d, asked, p)),
+      p === asked ? spotChoice(i + 1, 'Abschnitt', true) : spotChoice(i + 1, 'Abschnitt', false, pieceMixup(d, asked, p, labeled)),
     )
     if (choices.length < 3) continue
     if (focus && !choices.some((c) => c.errorRuleId === focus) && attempt < 59) continue
@@ -228,7 +234,8 @@ export const ZUSTAND_TAP_GENERATORS: readonly WkGenerator[] = [
     kind: 'tippen-abkuehlkurve',
     part: 'abkuehlkurven',
     weights: { 2: 1, 3: 1 },
-    errors: [...FIELD_RULES, 'wk-zd-ak-halt-im-intervall', 'wk-zd-ak-abschnitt'],
+    // ohne wk-zd-seite: Auf einer Senkrechten liegt nie das Spiegelbild eines Felds
+    errors: ['wk-zd-zwei-statt-eine', 'wk-zd-nur-eine-phase', 'wk-zd-waagrechte', 'wk-zd-feld-verwechselt', 'wk-zd-ak-halt-im-intervall', 'wk-zd-ak-abschnitt'],
     generate: (level, rng, ref, focus) => tapCoolingTask(level, rng, ref, focus),
   },
 ]

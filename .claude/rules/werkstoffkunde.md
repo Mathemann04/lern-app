@@ -142,16 +142,19 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   von links nach rechts). `PhaseDiagram.tsx` zeichnet in einen Ausschnitt (`Frame`, `PhaseLayer`), damit es auch schmal neben
   der Abkühlkurve steht. Bild `wk-ak:<System>,c<c₀>[,leer][,nummern]` (`CoolingFigure`, `ui/wk/CoolingCurve.tsx`, Maße und Linienstile in `ui/wk/phaseGeometry.ts`, SVG 360 ×
   234): links das Diagramm mit der Senkrechten (`data-vertical`), rechts die Kurve aus `wk/coolingCurve.ts` (`coolingCurve`:
-  Abschnitte `field` und `halt`, Raten 1 / 0,3 mit Schmelze und Kristallen / 0,6 bei zwei festen Phasen, Haltepunkt 0,45;
-  `curvePoints`, `pieceShape` für die Vorlesehilfe, `pieceLengths` mit `COOLING_PLOT`; mit Nummern ungültig, wenn ein
-  Abschnitt kürzer als 22 ist), alles in `--vec-b`; beschriftet Punkte an den Knicken (`data-event`) und darunter die Liste
-  „Knicke und Haltepunkte“; Nummern rechts oberhalb des Abschnitts, beim Haltepunkt darunter. Ableseaufgaben
+  Abschnitte `field` und `halt`, Raten 1 / 0,3 mit Schmelze und Kristallen / 0,6 bei α + β, Haltepunkt 0,45;
+  `curvePoints`, `pieceShape` für die Vorlesehilfe, `pieceLengths` mit `COOLING_PLOT`, `pieceMarks` = Lage der Nummern
+  rechts oberhalb des Abschnitts, beim Haltepunkt darunter links; mit Nummern ungültig, wenn ein Abschnitt kürzer als 22 ist
+  oder zwei Nummern näher als 26, `minMarkGap`), alles in `--vec-b`; beschriftet Punkte an den Knicken (`data-event`) und
+  darunter die Liste „Knicke und Haltepunkte“. `SpotMark` mit `hit` (Radius 12) nur an der Kurve; Nummern in Feldern lassen
+  den Tipp an das Feld durch. Ableseaufgaben
   `generators/zustandTippen.ts` (`ZUSTAND_TAP_GENERATORS`, in `engine.ts` an `ZUSTAND_GENERATORS` angehängt): `tippen-feld`
   (G farbig ohne Peritektikum, V leer; nie unmischbar; V nie nach der Schmelze allein), `tippen-abkuehlkurve` (V beschriftet,
   K leer; nie der erste Abschnitt; Legierungen `tapCoolingAlloys`). Fehler je angetippter Stelle: `fieldMixup` (gesucht zwei
   Phasen, getippt eine davon: `zwei-statt-eine`; umgekehrt `nur-eine-phase`; Spiegelbild `seite`; über/unter T_E
   `waagrechte`; sonst `wk-zd-feld-verwechselt`), `pieceMixup` (Haltepunkt statt Schmelze und Kristalle
-  `ak-halt-im-intervall`, sonst und bei Unmischbarkeit `wk-zd-ak-abschnitt`); 37 Ablesefehler. Ergebnis der
+  `ak-halt-im-intervall`; zwei Felder auf V wie `fieldMixup` nur bei `waagrechte`, sonst wie auf K `fieldMixup`; alles andere
+  und Unmischbarkeit `wk-zd-ak-abschnitt`); 37 Ablesefehler. Ergebnis der
   Abkühlkurven-Aufgaben und Karte `wk-zd-abkuehlkurve` zeigen `wk-ak:…`. Tests `wk/coolingCurve.test.ts` und Gegenproben in
   `zustand.test.ts` (Nummer im Umriss des gefragten Felds; Abschnitte aus der abgetasteten Senkrechten); Browser-Test „Im Bild
   antippen (Schritt 2c-1)“ (Aufgaben `1-10000`, `3-10010`; tippt über `elementFromPoint` in die Fläche).

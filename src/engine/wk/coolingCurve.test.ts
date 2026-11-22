@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coolingCurve, coolingRate, curvePoints, pieceLengths } from './coolingCurve.ts'
+import { COOLING_PLOT, coolingCurve, coolingRate, curvePoints, minMarkGap, pieceLengths, pieceMarks } from './coolingCurve.ts'
 import { wkFigureById } from './figures.ts'
 import { READING_SYSTEMS, coolingAlloys } from './generators/zustand.ts'
 import { tapCoolingAlloys } from './generators/zustandTippen.ts'
@@ -85,8 +85,29 @@ describe('Nummerierte Stellen zum Antippen', () => {
     for (const s of usable) {
       for (const c0 of tapCoolingAlloys(s)) {
         expect(coolingAlloys(s), s.id).toContain(c0)
-        const lengths = pieceLengths(coolingCurve(diagramOf(s), c0))
-        expect(Math.min(...lengths), `${s.id} bei ${c0} %`).toBeGreaterThanOrEqual(22)
+        const curve = coolingCurve(diagramOf(s), c0)
+        expect(Math.min(...pieceLengths(curve)), `${s.id} bei ${c0} %`).toBeGreaterThanOrEqual(22)
+        // Nummern so weit auseinander, dass sich ihre Flächen zum Antippen (Radius 12) nicht überlappen, und jede liegt näher an
+        // ihrem eigenen Abschnitt als an jedem anderen
+        expect(minMarkGap(curve), `${s.id} bei ${c0} %`).toBeGreaterThanOrEqual(26)
+        const marks = pieceMarks(curve)
+        const range = curve.tMax - curve.tMin
+        const segment = (i: number) => {
+          const p = curve.pieces[i]
+          const [a, b] = p.kind === 'field' ? [p.tHi, p.tLo] : [p.t, p.t]
+          const x = (time: number) => (time / curve.duration) * COOLING_PLOT.width
+          const y = (t: number) => ((curve.tMax - t) / range) * COOLING_PLOT.height
+          return [x(p.from), y(a), x(p.to), y(b)] as const
+        }
+        const distance = (m: { x: number; y: number }, i: number) => {
+          const [x1, y1, x2, y2] = segment(i)
+          const [dx, dy] = [x2 - x1, y2 - y1]
+          const k = Math.max(0, Math.min(1, ((m.x - x1) * dx + (m.y - y1) * dy) / (dx * dx + dy * dy)))
+          return Math.hypot(m.x - x1 - k * dx, m.y - y1 - k * dy)
+        }
+        marks.forEach((m, i) => {
+          for (const j of curve.pieces.keys()) if (j !== i) expect(distance(m, j), `${s.id} bei ${c0} %: Nummer ${i + 1}`).toBeGreaterThan(distance(m, i))
+        })
       }
     }
   })
@@ -97,8 +118,9 @@ describe('Nummerierte Stellen zum Antippen', () => {
     expect(wkFigureById('wk-zd:ab-rand-1')).toMatchObject({ labeled: true, colored: true, numbered: false })
     expect(wkFigureById('wk-ak:ab-eutektisch-1,c20')).toMatchObject({ kind: 'cooling', system: 'ab-eutektisch-1', c0: 20, labeled: true, numbered: false })
     expect(wkFigureById('wk-ak:ab-eutektisch-1,c30,leer,nummern')).toMatchObject({ labeled: false, numbered: true })
-    // bei 20 % B ist ein Abschnitt zu kurz für seine Nummer
-    expect(wkFigureById('wk-ak:ab-eutektisch-1,c20,nummern')).toBeUndefined()
+    // A-B peritektisch 3 bei 10 % B: Die Nummern 1 und 2 lägen fast übereinander (unabhängige Prüfung von 2c-1)
+    expect(wkFigureById('wk-ak:ab-peritektisch-3,c10,nummern')).toBeUndefined()
+    expect(wkFigureById('wk-ak:ab-peritektisch-3,c10')).toBeDefined()
     for (const bad of ['wk-zd:ab-rand-1,nummern', 'wk-ak:ab-eutektisch-1', 'wk-ak:ab-eutektisch-1,20', 'wk-ak:ab-eutektisch-1,c0', 'wk-ak:ab-eutektisch-1,c100', 'wk-ak:xy,c20', 'wk-ak:ab-eutektisch-1,c20,bunt']) {
       expect(wkFigureById(bad), bad).toBeUndefined()
     }

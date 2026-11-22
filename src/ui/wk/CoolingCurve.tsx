@@ -1,4 +1,4 @@
-import { COOLING_PLOT, coolingCurve, curvePoints } from '../../engine/wk/coolingCurve.ts'
+import { COOLING_PLOT, coolingCurve, curvePoints, pieceMarks } from '../../engine/wk/coolingCurve.ts'
 import type { CoolingFigure } from '../../engine/wk/figures.ts'
 import { LINE_NAMES_DATIVE, diagramOf, phaseSystemById } from '../../engine/wk/phaseDiagram.ts'
 import { RichText } from '../RichText.tsx'
@@ -39,16 +39,8 @@ export function CoolingCurveView({ figure, tap }: { figure: CoolingFigure; tap?:
     return { x1: tx(p.from), y1: py(a), x2: tx(p.to), y2: py(b) }
   })
   const shapes: TapShape[] = ends.map((e, i) => ({ spot: String(i + 1), d: `M${e.x1.toFixed(1)} ${e.y1.toFixed(1)} L${e.x2.toFixed(1)} ${e.y2.toFixed(1)}`, strip: 22 }))
-  // Nummern: Mitte des Abschnitts, 14 nach rechts oben (senkrecht zum Abschnitt); bei einem Haltepunkt darunter (dort ist frei:
-  // Die Kurve kommt von links oben und läuft rechts weiter nach unten), damit sie der Nummer davor nicht zu nahe kommt
-  const marks = ends.map((e, i) => {
-    if (curve.pieces[i].kind === 'halt') return { x: (e.x1 + e.x2) / 2, y: e.y1 + 15 }
-    const [dx, dy] = [e.x2 - e.x1, e.y2 - e.y1]
-    const len = Math.hypot(dx, dy) || 1
-    const x = Math.min(W - 11, Math.max(AXIS_X + 11, (e.x1 + e.x2) / 2 + (dy / len) * 14))
-    const y = Math.max(11, (e.y1 + e.y2) / 2 - (dx / len) * 14)
-    return { x, y }
-  })
+  // Nummern: Lage aus der Engine (dieselbe Rechnung prüft, dass sie weit genug auseinanderliegen)
+  const marks = pieceMarks(curve).map((m) => ({ x: CURVE_X + m.x, y: FRAME.y0 + m.y }))
   return (
     <div className="space-y-2" data-testid="cooling-figure" data-system={s.id} data-alloy={figure.c0}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={figure.description} className="mx-auto block h-auto w-full max-w-md">
@@ -97,7 +89,7 @@ export function CoolingCurveView({ figure, tap }: { figure: CoolingFigure; tap?:
           !figure.numbered &&
           events.map((e) => <circle key={`p${e.y}`} cx={e.x} cy={e.y} r={3.2} fill="var(--surface)" stroke="var(--vec-b)" strokeWidth={2} data-event="" />)}
         {tap && figure.numbered && <TapLayer shapes={shapes} tap={tap} part="over" />}
-        {figure.numbered && marks.map((m, i) => <SpotMark key={i} x={m.x} y={m.y} spot={String(i + 1)} tap={tap} />)}
+        {figure.numbered && marks.map((m, i) => <SpotMark key={i} x={m.x} y={m.y} spot={String(i + 1)} tap={tap} hit={12} />)}
       </svg>
       {figure.labeled && !figure.numbered && (
         <ol className="space-y-0.5 px-1 text-sm text-zinc-700" aria-label="Knicke und Haltepunkte">

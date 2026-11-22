@@ -76,20 +76,21 @@ export function TapLayer({ shapes, tap, part }: { shapes: readonly TapShape[]; t
   )
 }
 
-// Nummer einer Stelle: Kreis mit Zahl, rot nach falschem Antippen, grün als Lösung. Mit tap lässt sich auch die Nummer
-// antippen (etwas größere Fläche als der Kreis, damit kleine Stellen leichter zu treffen sind)
-export function SpotMark({ x, y, spot, tap }: { x: number; y: number; spot: string; tap?: SpotTap }) {
+// Nummer einer Stelle: Kreis mit Zahl, rot nach falschem Antippen, grün als Lösung. Steht die Nummer in ihrer Fläche (Feld),
+// geht ein Tipp auf sie an die Fläche darunter weiter; steht sie neben ihrer Stelle (Abschnitt einer Kurve), lässt sie sich
+// mit hit selbst antippen (Kreis mit diesem Radius; das Bild sorgt dafür, dass sich diese Kreise nicht überlappen)
+export function SpotMark({ x, y, spot, tap, hit }: { x: number; y: number; spot: string; tap?: SpotTap; hit?: number }) {
   const state = spotState(tap, spot)
   const ring = state === 'wrong' ? 'stroke-red-700' : state === 'found' ? 'stroke-green-700' : 'stroke-zinc-700'
   const fill = state === 'wrong' ? 'fill-red-100' : state === 'found' ? 'fill-green-100' : 'fill-surface'
   return (
-    <g data-spot={spot} data-state={state}>
+    <g data-spot={spot} data-state={state} pointerEvents={hit ? undefined : 'none'}>
       <circle cx={x} cy={y} r={9.5} className={`${fill} ${ring}`} strokeWidth={state === 'found' || state === 'wrong' ? 2.4 : 1.4} />
       <text x={x} y={y + 4} fontSize={11.5} fontWeight={700} textAnchor="middle" className="fill-zinc-900" aria-hidden>
         {spot}
       </text>
-      {tap && state === 'open' && (
-        <circle cx={x} cy={y} r={16} fill="transparent" aria-hidden data-tap={spot} style={{ cursor: 'pointer' }} onClick={() => tap.onTap(spot)} />
+      {tap && hit && state === 'open' && (
+        <circle cx={x} cy={y} r={hit} fill="transparent" aria-hidden data-tap={spot} style={{ cursor: 'pointer' }} onClick={() => tap.onTap(spot)} />
       )}
     </g>
   )

@@ -3,8 +3,9 @@ import { type CoolingEvent, type Diagram, type Field, coolingEvents, stateAt } f
 // Abkühlkurve als Bild (M5 Schritt 2c-1, docs/WERKSTOFFKUNDE.md Kapitel 5, Schema 7): Temperatur über der Zeit beim
 // langsamen Abkühlen einer Legierung c₀, schematisch aus den Ereignissen der Senkrechten (coolingEvents). Die Kurve besteht
 // aus Abschnitten: In einem Feld fällt die Temperatur gleichmäßig, und zwar langsamer, wenn dort über einen Bereich etwas
-// erstarrt (gemeinsame Schmelze und Kristalle: Die Kristallisationswärme bremst), etwas langsamer bei zwei festen Phasen
-// (Ausscheidung; so wird der schwache Knick an der Solvus sichtbar); auf einer Waagrechten des Diagramms (Haltepunkt) bleibt
+// erstarrt (gemeinsame Schmelze und Kristalle: Die Kristallisationswärme bremst), etwas langsamer bei zwei Arten von
+// Mischkristallen (Ausscheidung an der Solvus; so wird der schwache Knick sichtbar; reine Kristalle A + B scheiden nichts aus
+// und kühlen wie eine Phase ab); auf einer Waagrechten des Diagramms (Haltepunkt) bleibt
 // sie eine Zeit lang stehen. Die Zeit hat keine Einheit, das Bild zeigt keine Zahlen auf der Zeitachse. Knicke liegen an den
 // Grenzen zweier Abschnitte, Haltepunkte sind eigene, waagrechte Abschnitte.
 
@@ -41,7 +42,7 @@ export type CoolingCurve = {
 // Schmilzt hier etwas über einen Bereich? Gemeinsame Schmelze S neben Kristallen (bei unmischbaren Stoffen getrennte
 // Schmelzen: Dort erstarrt jeder Stoff für sich bei seiner Schmelztemperatur, dazwischen kühlt alles gleichmäßig ab)
 const solidifying = (f: Field) => f.phases.some((p) => p.id === 'S') && f.phases.length === 2
-const twoSolids = (f: Field) => f.phases.length === 2 && f.phases.every((p) => p.id !== 'S' && p.id !== 'SA' && p.id !== 'SB')
+const twoSolids = (f: Field) => f.phases.length === 2 && f.phases.every((p) => p.id === 'alpha' || p.id === 'beta')
 
 export const coolingRate = (f: Field) => (solidifying(f) ? RATE_SOLIDIFYING : twoSolids(f) ? RATE_TWO_SOLIDS : RATE_SINGLE)
 
@@ -91,6 +92,39 @@ export function pieceShape(curve: CoolingCurve, i: number): string {
 // lang genug sind, um ihre Nummern auseinanderzuhalten (figures.ts)
 export const COOLING_PLOT = { width: 116, height: 172 } as const
 export const MIN_PIECE_LENGTH = 22
+// Nummern der Abschnitte: kleinster Abstand zweier Nummern (Kreise mit Radius 9,5 und Flächen zum Antippen mit Radius 12
+// dürfen sich nicht überlappen) und Grenzen ihrer Lage relativ zur Kurve (die Kurve beginnt bei x = 0 und tMax bei y = 0)
+export const MIN_MARK_GAP = 26
+const MARK_OFFSET = 14
+const MARK_X = [5, COOLING_PLOT.width - 1] as const
+const MARK_Y_MIN = -9
+
+// Lage der Nummer jedes Abschnitts in Einheiten des Bilds, relativ zum Anfang der Kurve: Mitte des Abschnitts, 14 nach rechts
+// oben (senkrecht zum Abschnitt; dort verläuft die Kurve nie, sie fällt nach rechts unten); bei einem Haltepunkt 15 darunter,
+// eher links (dort ist frei: Die Kurve kommt von links oben und läuft am rechten Ende nach unten weiter)
+export function pieceMarks(curve: CoolingCurve): { readonly x: number; readonly y: number }[] {
+  const range = curve.tMax - curve.tMin
+  const tx = (time: number) => (time / curve.duration) * COOLING_PLOT.width
+  const ty = (t: number) => ((curve.tMax - t) / range) * COOLING_PLOT.height
+  return curve.pieces.map((p) => {
+    const [a, b] = p.kind === 'field' ? [p.tHi, p.tLo] : [p.t, p.t]
+    const [x1, y1, x2, y2] = [tx(p.from), ty(a), tx(p.to), ty(b)]
+    if (p.kind === 'halt') return { x: x1 + 0.3 * (x2 - x1), y: y1 + 15 }
+    const [dx, dy] = [x2 - x1, y2 - y1]
+    const len = Math.hypot(dx, dy) || 1
+    const x = Math.min(MARK_X[1], Math.max(MARK_X[0], (x1 + x2) / 2 + (dy / len) * MARK_OFFSET))
+    const y = Math.max(MARK_Y_MIN, (y1 + y2) / 2 - (dx / len) * MARK_OFFSET)
+    return { x, y }
+  })
+}
+
+// Kleinster Abstand zweier Nummern
+export function minMarkGap(curve: CoolingCurve): number {
+  const marks = pieceMarks(curve)
+  let min = Infinity
+  for (const [i, a] of marks.entries()) for (const b of marks.slice(i + 1)) min = Math.min(min, Math.hypot(a.x - b.x, a.y - b.y))
+  return min
+}
 
 // Länge jedes Abschnitts im Bild
 export function pieceLengths(curve: CoolingCurve): number[] {
