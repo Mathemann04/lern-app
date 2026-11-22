@@ -13,7 +13,7 @@ und zur Prüfung auf GitHub. Alles andere (Schritte, Tests, Regeln, Besetzt-Schi
 | Zentrale | `%USERPROFILE%\Projekte\lern-app-zentral.git` | ersetzt GitHub: `origin` jedes Arbeitsordners, `main` ist der gültige Stand |
 | Arbeitsordner | `%USERPROFILE%\Projekte\lern-app` | Klon der Zentrale; Sitzungen am PC und die Fernsteuerung starten hier |
 | Eigene Arbeitsordner der Sitzungen | `.claude\worktrees\…` im Arbeitsordner (Git-Worktrees) | jede Sitzung, die die Fernsteuerung startet, bekommt einen eigenen; so stören sich zwei Spuren nicht |
-| Sicherungen | `%USERPROFILE%\OneDrive\Lern-App-Sicherung\` | nach jedem Schritt ein Bundle der Zentrale, die zehn neuesten bleiben |
+| Sicherungen | `%USERPROFILE%\Lern-App-Sicherung\` (nur auf dem PC, kein OneDrive: Entscheidung des Nutzers, 22.11.2026) | nach jedem Schritt ein Bundle der Zentrale, die zehn neuesten bleiben; `Ausgangsstand-2026-11-22.bundle` ist der Stand vor der Einrichtung und bleibt immer |
 | GitHub | Remote `github` im Arbeitsordner | bis zur Freischaltung **nicht** benutzen |
 
 Der Tag `github-stand` markiert den letzten bekannten Stand von GitHub (`b5714b6`, 20.11.2026, 18:56 UTC). Dazu kam
@@ -31,10 +31,10 @@ lokal der Plan für M15 (PR #242, ob GitHub ihn noch übernommen hat, ist unbeka
    behalten). Kam dabei etwas Neues dazu, die volle Prüfung noch einmal. Dann `git push origin HEAD:main`, nie mit
    Force. Lehnt die Zentrale ab, war eine andere Sitzung schneller: wieder holen, mergen, prüfen, pushen.
 5. **Sicherung** gleich nach dem Push:
-   `git -C "%USERPROFILE%\Projekte\lern-app-zentral.git" bundle create "%USERPROFILE%\OneDrive\Lern-App-Sicherung\lern-app-<JJJJ-MM-TT-HHMM>.bundle" --all`,
-   danach nur die zehn neuesten Bundles behalten. Schlägt die Sicherung fehl, dem Nutzer sagen.
+   `git -C "%USERPROFILE%\Projekte\lern-app-zentral.git" bundle create "%USERPROFILE%\Lern-App-Sicherung\lern-app-<JJJJ-MM-TT-HHMM>.bundle" --all`,
+   danach nur die zehn neuesten Bundles `lern-app-*.bundle` behalten. Schlägt die Sicherung fehl, dem Nutzer sagen.
 6. **Ausprobieren:** Der Nutzer probiert am PC aus. Am Ende der Sitzung genau sagen, wie: Datei
-   `App ausprobieren.cmd` auf dem Desktop doppelklicken (startet `npm run dev` im Arbeitsordner nach `git pull`), dann
+   `App ausprobieren.cmd` auf dem Desktop doppelklicken (holt im Ordner `%USERPROFILE%\Projekte\lern-app-ansehen` den Stand der Zentrale und startet `npm run dev`), dann
    im Browser die angezeigte Adresse öffnen. Die App auf Handy und iPad bekommt den Schritt erst nach dem Rückweg.
 
 **Nie:** `git push github`, Pull Requests, `gh`-Befehle oder sonst etwas auf GitHub versuchen; kein neues GitHub-Konto
