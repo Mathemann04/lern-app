@@ -4,13 +4,15 @@ paths:
   - "src/engine/explain/curveCards.ts"
   - "e2e/curve.spec.ts"
   - "e2e/tangents.spec.ts"
+  - "e2e/discussion.spec.ts"
 ---
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig), Einzelheiten unter „… : so gebaut“.
+und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln fertig, 8a-2 Randverhalten),
+Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -120,3 +122,17 @@ und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig), Einzelheit
   gleich) → `GraphFigure.sweep`. `analysis/touchSweep.ts`: `sweepAt` (Tangente, Strecke zu P, Satz), `snapSweep` (überquerte Lösung hält an; beim Annähern bis `SNAP` 3;
   mit `drag` bleibt er auf einer Lösung bis mehr als SNAP weiter),
   `foundAfter`, `decimalLatex`. Tests `curve/touchSweep.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
+- Kurvendiskussion mit e und ln (8a-1, docs/PLAN-M13.md „Kurvendiskussion: so gebaut“; 8a-2 Randverhalten folgt): Bausteine `lnfunktion` (Funktion)
+  und `monotonie` (Frage), beide ohne eigene Nummern; Nummern `diskussion.3-4711` (Code 92, `DISC_NUMBER`). `curve/discTasks.ts`: `discPlan(level, s)`
+  (eigener Zufall `untersuchen-diskussion:…`: Funktion e/ln und Fragen aus `SETS` N, DN, M, NM, DNM mit `PLAN_WEIGHTS`), `discSetsAt` (in `blocks.ts`
+  als `DISC_SINGLE`/`DISC_MIXED` von Hand nachgebaut, `blocks.ts` lädt keine Engine; Test vergleicht), `buildDiscTask(ref, family?, questions?)`.
+  Schritte `definition`, `nullstellen`, `ableitung` (ab Stufe 2; ab Stufe 4 „$f'$ nachweisen“, Stufe 1 `note` mit $f'$), `stellen`, `monotonie`
+  (`monoOf` → `Mono` mit Schnitten crit/gap und Richtungen je Stück über `dValue`, `piecesOf` fasst am Sattelpunkt zusammen, `monoWrongs`), `extrema`.
+  Ergebnis `discGraph` (Stücke `a` steigend, `b` fallend, Punkte N, H, T, S, Pol bei x/ln x). Form `Stufe:disk:Fragen:Familie:Form:Muster:formOfLatex`.
+  `curve/discFns.ts`: `XPoint` (r·e^q, q halb erlaubt), `qeLatex` (EVal mit √e), `DFn` je Form mit LaTeX, `expr`, `value`, `dValue`, Domain R/pos/pos1,
+  falschen Antworten je Schritt als `Opt` (Wert + Fehler), `finish` prüft Stellen und Höhen mit Kommazahlen und bestimmt die Art. Formen `DISC_SHAPES`:
+  elin, equad (Varianten d doppelte Nullstelle, q aus f' gebaut ohne schöne Nullstellen, s Sattel), egauss, elogi, lquot, lxlog, lx2log, lsqrt,
+  lsqrtlog, lpoly, linv. `nextCurveSeed`: Schlüssel `disk:<Frage>` je angekreuzter Frage mit e oder ln. 21 Fehler `unt-disk-…`, Karten
+  `unt-disk-bereich`, `unt-disk-ableiten`, `unt-disk-monotonie` (Beispiele `{ disk: { level, seed, family?, questions? } }`, `isDiscExample`,
+  `DiscExample` in `CardBody.tsx`). Tests `curve/discTasks.test.ts` (Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
+  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher, `ready: false` bis 8b.

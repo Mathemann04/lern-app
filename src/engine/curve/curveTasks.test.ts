@@ -6,6 +6,7 @@ import { CURVE_CARD_LIST } from '../explain/curveCards.ts'
 import { parseRichText } from '../explain/richText.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
+import { discSetsAt } from './discTasks.ts'
 import { type Level, LEVELS, blockSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
@@ -239,10 +240,11 @@ const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'polynome', 'efunktion', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze', 'tangenten'])
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'polynome', 'efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'monotonie', 'skizze', 'tangenten'])
     for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
-    // dazu die Tangenten mit jeder Funktion (Schritt 7a, Tests in tangentTasks.test.ts)
-    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length + 3)
+    // dazu die Tangenten mit jeder Funktion (Schritt 7a, Tests in tangentTasks.test.ts) und die Kurvendiskussion mit e und ln (8a-1, Tests in
+    // discTasks.test.ts)
+    for (const level of LEVELS) expect(CURVE_PLAYABLE_COMBOS[level]).toHaveLength(setsAt(level).length + 3 + 2 * discSetsAt(level).length)
     expect(CURVE_PLAYABLE_COMBOS[2]).not.toContain('gebrochen+luecken+nullstellen')
   })
 
@@ -286,7 +288,8 @@ describe('Funktion untersuchen: Bausteine und Ziehen', () => {
       expect(buildCurveTask({ level: 4, seed: pair }).questions.every((q) => q === 'luecken' || q === 'vorzeichen')).toBe(true)
     }
     const blocks = new Set(Array.from({ length: 120 }, () => seedBlock(nextCurveSeed(3))?.block))
-    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze', 'tangenten']))
+    // dazu die Kurvendiskussion mit e und ln (Schritt 8a-1)
+    expect(blocks).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze', 'tangenten', 'diskussion']))
     for (let i = 0; i < 40; i++) {
       const asy = nextCurveSeed(3, new Set(['gebrochen', 'asymptoten', 'nullstellen']))
       expect(buildCurveTask({ level: 3, seed: asy }).questions.every((q) => q === 'asymptoten' || q === 'nullstellen')).toBe(true)
@@ -552,8 +555,8 @@ describe('Funktion untersuchen: typische Fehler und Karten', () => {
     const seen = new Set<string>()
     for (const level of LEVELS) for (const qs of setsAt(level)) for (const t of tasksOf(level, qs, 120)) for (const s of t.steps) for (const c of s.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     for (const rule of CURVE_ERROR_RULES) {
-      // Fehler der Tangenten (Schritt 7a) prüft tangentTasks.test.ts
-      if (!rule.id.startsWith('unt-tan-')) expect(seen.has(rule.id), rule.id).toBe(true)
+      // Fehler der Tangenten (Schritt 7a) prüft tangentTasks.test.ts, die der Kurvendiskussion (8a-1) discTasks.test.ts
+      if (!rule.id.startsWith('unt-tan-') && !rule.id.startsWith('unt-disk-')) expect(seen.has(rule.id), rule.id).toBe(true)
       const cards = CURVE_CARD_LIST.filter((c) => c.errors.includes(rule.id))
       expect(cards.map((c) => c.id), rule.id).toEqual([rule.card])
     }
@@ -565,8 +568,8 @@ describe('Funktion untersuchen: typische Fehler und Karten', () => {
     for (const level of LEVELS) for (const qs of setsAt(level)) for (const t of tasksOf(level, qs, 30)) for (const id of t.cards) expect(ids.has(id), id).toBe(true)
     for (const card of CURVE_CARD_LIST) {
       for (const e of card.examples) {
-        // Beispiele der Tangenten-Karten (Schritt 7a) prüft tangentTasks.test.ts
-        if ('tan' in e) continue
+        // Beispiele der Tangenten-Karten (Schritt 7a) prüft tangentTasks.test.ts, die der Kurvendiskussion (8a-1) discTasks.test.ts
+        if ('tan' in e || 'disk' in e) continue
         if (!('unt' in e)) throw new Error('kein Beispiel der Engine')
         const t = buildCurveTask({ level: e.unt.level, seed: blockSeed(e.unt.questions[0], e.unt.seed) }, e.unt.questions)
         expect(t.cards, `${card.id} ${t.functionLatex}`).toContain(card.id)

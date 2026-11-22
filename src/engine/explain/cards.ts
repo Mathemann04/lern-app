@@ -75,6 +75,8 @@ import type { LogFamily } from '../logs/tasks.ts'
 import type { CurveQuestion } from '../curve/curveTasks.ts'
 import type { TangentFamily } from '../curve/tangentFns.ts'
 import type { TangentKind } from '../curve/tangentTasks.ts'
+import type { DiscFamily } from '../curve/discFns.ts'
+import type { DiscQuestion } from '../curve/discTasks.ts'
 import type { VectorKind } from '../linalg/vectorTasks.ts'
 import { WHEN_NEEDED } from './texts.ts'
 
@@ -191,7 +193,11 @@ export type CurveCardExample = { readonly unt: { readonly questions: readonly Cu
 // Funktion und Art)
 export type TangentCardExample = { readonly tan: { readonly level: Level; readonly seed: number; readonly family?: TangentFamily; readonly kind?: TangentKind } }
 
-export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample | TangentCardExample
+// Beispiel einer Karte zur Kurvendiskussion mit e und ln (M13 Schritt 8a-1): eine Aufgabe von engine/curve/discTasks.ts (Stufe, Startwert,
+// auf Wunsch Funktion und Fragen)
+export type DiscCardExample = { readonly disk: { readonly level: Level; readonly seed: number; readonly family?: DiscFamily; readonly questions?: readonly DiscQuestion[] } }
+
+export type CardExample = MathCardExample | ChemCardExample | VectorCardExample | LimitCardExample | FunctionCardExample | MechCardExample | PhysCardExample | WkCardExample | PowerCardExample | RootCardExample | LogCardExample | CurveCardExample | TangentCardExample | DiscCardExample
 
 // Chemie zuerst prüfen: Ein Text-Beispiel hat kein „kind" und sähe sonst aus wie eine Gleichung
 export const isChemExample = (e: CardExample): e is ChemCardExample => 'chemTask' in e
@@ -206,6 +212,7 @@ export const isRootExample = (e: CardExample): e is RootCardExample => 'wg' in e
 export const isLogExample = (e: CardExample): e is LogCardExample => 'logs' in e
 export const isCurveExample = (e: CardExample): e is CurveCardExample => 'unt' in e
 export const isTangentExample = (e: CardExample): e is TangentCardExample => 'tan' in e
+export const isDiscExample = (e: CardExample): e is DiscCardExample => 'disk' in e
 export const isFractionExample = (e: CardExample): e is FractionTask => 'hints' in e
 export const isRearrangeExample = (e: CardExample): e is RearrangeTask => 'target' in e
 
@@ -613,7 +620,7 @@ function exampleTerm(e: MathCardExample): Expr {
 export function examplesFor(card: Card, task?: Expr): readonly CardExample[] {
   if (!task) return card.examples
   const parts = new Set(subterms(task).map(key))
-  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
+  const fresh = card.examples.filter((e) => isChemExample(e) || isVectorExample(e) || isLimitExample(e) || isFunctionExample(e) || isMechExample(e) || isPhysExample(e) || isWkExample(e) || isPowerExample(e) || isRootExample(e) || isLogExample(e) || isCurveExample(e) || isTangentExample(e) || isDiscExample(e) || !parts.has(key(exampleTerm(e as MathCardExample))))
   return fresh.length > 0 ? fresh : card.examples
 }
 

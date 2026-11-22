@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { findError } from '../../engine/errorCatalog.ts'
-import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
+import { type Card, type CardExample as Example, type ChemCardExample, type FunctionCardExample, type LimitCardExample, type MathCardExample, type MechCardExample, type PhysCardExample, type VectorCardExample, type WkCardExample, examplesFor, isChemExample, isFunctionExample, isPowerExample, type PowerCardExample, isRootExample, type RootCardExample, isLogExample, type LogCardExample, isCurveExample, type CurveCardExample, isTangentExample, type TangentCardExample, isDiscExample, type DiscCardExample, isLimitExample, isMechExample, isPhysExample, isVectorExample, isWkExample } from '../../engine/explain/cards.ts'
 import { buildMechTask } from '../../engine/mech/mechEngine.ts'
 import { physCardExample } from '../../engine/phys/engine.ts'
 import { thermoAllKnown } from '../../engine/phys/thermo.ts'
@@ -22,6 +22,7 @@ import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
 import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
 import { buildCurveTask } from '../../engine/curve/curveTasks.ts'
 import { buildTangentTask } from '../../engine/curve/tangentTasks.ts'
+import { DISC_NUMBER, buildDiscTask } from '../../engine/curve/discTasks.ts'
 import { planPowerTask } from '../../engine/powers/powerEngine.ts'
 import { planRootTask } from '../../engine/roots/rootEngine.ts'
 import { planLogTask } from '../../engine/logs/logEngine.ts'
@@ -134,6 +135,8 @@ function CardExample({ examples, heading: H, headingClass }: { examples: readonl
         <CurveExample key={index} example={current} />
       ) : isTangentExample(current) ? (
         <TangentExample key={index} example={current} />
+      ) : isDiscExample(current) ? (
+        <DiscExample key={index} example={current} />
       ) : (
         <WorkedExample key={index} example={current} />
       )}
@@ -271,6 +274,13 @@ function CurveExample({ example }: { example: CurveCardExample }) {
 function TangentExample({ example }: { example: TangentCardExample }) {
   const { level, seed, family, kind } = example.tan
   const task = useMemo(() => buildTangentTask({ level, seed: blockSeed('tangenten', seed) }, family, kind), [level, seed, family, kind])
+  return <TaskLines task={task} />
+}
+
+// Kurvendiskussion mit e und ln (M13 Schritt 8a-1): Rechenweg, darunter der Graph mit Nullstellen, Monotonie und Extrema (zeigt TaskLines)
+function DiscExample({ example }: { example: DiscCardExample }) {
+  const { level, seed, family, questions } = example.disk
+  const task = useMemo(() => buildDiscTask({ level, seed: blockSeed(DISC_NUMBER, seed) }, family, questions), [level, seed, family, questions])
   return <TaskLines task={task} />
 }
 

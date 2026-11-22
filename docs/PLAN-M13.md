@@ -421,7 +421,12 @@ Pull Request.
    - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen). **Fertig** (22.11.2026), Einzelheiten
      unten unter „Berührstelle ziehen: so gebaut“.
 8. **Kurvendiskussion mit e und ln**
-   - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
+   - **8a** (geteilt am 22.11.2026, weil der Schritt sehr groß ist; zuerst die Teile, die jede Kurvendiskussion braucht):
+     - **8a-1:** Funktionen „Mit e-Funktion“ und neu „Mit ln“ (die Formen der Altklausuren) für die Fragen „Definitionsbereich“,
+       „Nullstellen“ und neu „Monotonie und Extrema“ ($f'$ ausrechnen bzw. nachweisen, $f'(x) = 0$, Monotonie, Extrema), fünf Stufen, geführt,
+       typische Fehler, Lernkarten, beim Ergebnis der Graph mit steigenden und fallenden Teilen in zwei Farben. **Fertig** (22.11.2026),
+       Einzelheiten unten unter „Kurvendiskussion: so gebaut“.
+     - **8a-2:** Randverhalten mit Begründung für e und ln (Frage „Asymptoten und Randverhalten“), im Bild die Enden.
    - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
      Klausuraufgabe „Kurvendiskussion“; Probeklausur „Nur Analysis“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
@@ -1772,6 +1777,34 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Wackeln meldete wieder die Stelle unter dem Finger), schnelle Züge über eine Lösung rasteten nicht ein. Der Browser-Test fand dazu,
   dass KaTeX im Satz unter dem Regler mit unsichtbaren Teilen nach oben ragte und dort die Finger abfing; der Regler liegt jetzt darüber
   (ebenso beim Bild „Tangente und Steigung“ aus 4b-2).
+
+## Kurvendiskussion: so gebaut (Schritt 8a-1)
+
+- **Bausteine:** In „Funktion untersuchen“ neu die Funktion „Mit ln“ und die Frage „Monotonie und Extrema“; „Mit e-Funktion“ gilt jetzt
+  auch für die Kurvendiskussion. Mit e oder ln gibt es die Fragen „Nullstellen“, „Definitionsbereich“ (immer mit den Nullstellen, allein
+  wäre er bei e fast immer $\mathbb{R}$) und „Monotonie und Extrema“. Nummern „diskussion.3-4711“: Funktion und Fragen stehen je Nummer
+  fest. Stufe 1 und 2: Nullstellen (auch mit Definitionsbereich) oder Monotonie; ab Stufe 3 auch zusammen, ab Stufe 4 meist alles.
+- **Funktionen** (die Formen der Altklausuren, je Stufe gewichtet): $(ax + b)\,e^{kx}$ (auch als $(3 - x)\,e^{x}$),
+  $(x^2 + bx + c)\,e^{\pm x}$ (mit doppelter Nullstelle oder aus $f'$ gebaut, ab Stufe 5 auch mit Sattelpunkt), $c\,e^{\text{quadratisch}}$,
+  $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (ab Stufe 4), $\frac{a\ln x + b}{x}$, $\frac{a\ln x + b}{\sqrt{x}}$, $x(\ln x - c)$ (auch ausmultipliziert),
+  $x^2(\ln x - c)$ (ab Stufe 4, auch $c = \frac{1}{2}$), $\sqrt{x}(\ln x - c)$, Polynome in $\ln x$ (auch zerlegt) und $\frac{x}{\ln x}$ (ab Stufe 4,
+  $D_f = (0, 1) \cup (1, \infty)$). Stellen sind $r \cdot e^{q}$, Höhen Summen $c \cdot e^{q}$, auch mit halben Hochzahlen ($\sqrt{e}$).
+  Bei $(x^2 + bx + c)\,e^{\pm x}$ haben $f$ und $f'$ nur dann beide ganze Nullstellen, wenn die von $f$ doppelt ist (Diskriminante von
+  $f'$ = die von $f$ plus 4); die aus $f'$ gebaute Form kommt darum nur ohne die Frage nach Nullstellen.
+- **Schritte:** Definitionsbereich; Nullstellen mit Ordnung; Ableitung: ab Stufe 2 „Welcher Ansatz stimmt?“ (erste Zeile mit Produkt-,
+  Quotienten- oder Kettenregel), ab Stufe 4 „$f'$ nachweisen“ (der Auftrag nennt $f'$, gefragt ist der Ansatz, der dorthin führt), in Stufe 1
+  steht $f'$ zur Kontrolle unter der Aufgabe; Stellen mit $f'(x) = 0$; Monotonie („streng monoton steigend auf … und auf …“, die Stellen
+  gehören zu beiden Intervallen, eine Lücke trennt, ein Sattelpunkt nicht); Extrema mit Art und Höhe.
+- **Typische Fehler** (21 neu, Vorsilbe `unt-disk-`, dazu bekannte wie Produkt- und Quotientenregel, $e^{kx} = 0$, $\ln 1 = 1$):
+  Definitionsbereich ($\ln$ nur für $x \ne 0$, $[0, \infty)$, $\ln x > 0$ gefordert, Nenner $\ln x$ ohne $x = 1$, $e^x$ nur für $x > 0$, $x = 0$
+  wegen $e^{-x} = \frac{1}{e^x}$, Nullstelle ausgeschlossen), Nullstellen (wegen $e^{kx} \ne 0$ keine, $x = 0$ außerhalb von $D_f$, $\ln x = c$
+  als $x = c$, Vorzeichen beim Auflösen nach $\ln x$ verloren, Nullstellen der Hochzahl), Ableiten (innere Ableitung vergessen, $(\sqrt{x})' = \frac{1}{\sqrt{x}}$, $(\ln x)^2$ wie $\ln(x^2)$),
+  Monotonie und Extrema ($f = 0$ statt $f' = 0$, steigend und fallend vertauscht, über den Rand von $D_f$ hinaus, Richtung am Sattelpunkt
+  gewechselt, Höhe aus $f'$, Vorzeichen der Hochzahl verdreht). Karten „Definitionsbereich und Nullstellen mit e und ln“, „Ableiten mit e
+  und ln“, „Monotonie und Extrema über das Vorzeichen von f′“.
+- **Bild:** Beim Ergebnis der Graph mit den Nullstellen $N$, mit der Monotonie die steigenden Stücke blau, die fallenden orange, Hoch- und
+  Tiefpunkte $H$, $T$ (bei $\frac{x}{\ln x}$ die Polstelle gestrichelt). Das Bild $f$, $f'$, $f''$ untereinander kommt mit 8b.
+- **Klausur-Überblick:** Aufgabe 6 „Kurvendiskussion mit e oder ln“ führt mit „Bausteine üben“ hierher; die Klausuraufgabe kommt mit 8b.
 
 ## Bekannte Risiken
 

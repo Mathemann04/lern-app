@@ -43,6 +43,10 @@ export const CURVE_CARD = {
   // M13 Schritt 7b
   tanDurch: 'unt-tan-durch',
   tanParallel: 'unt-tan-parallel',
+  // M13 Schritt 8a-1
+  diskBereich: 'unt-disk-bereich',
+  diskAbleiten: 'unt-disk-ableiten',
+  diskMonotonie: 'unt-disk-monotonie',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -1003,6 +1007,217 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Gleiche Steigung, eigene Höhe: $f(x_1)$ bzw. $g(x_1)$.`,
     },
     card: CURVE_CARD.tanParallel,
+  },
+  // ---------------------------------------------------------------- Kurvendiskussion mit e und ln (M13 Schritt 8a-1)
+  {
+    id: 'unt-disk-dom-ln-zero',
+    name: r`Für $\ln x$ nur $x \ne 0$ statt $x > 0$ gefordert`,
+    wrongFormula: r`\frac{\ln x}{x}:\ D_f = \mathbb{R} \setminus \left\{0\right\}`,
+    why: {
+      detailed: r`$\ln x$ gibt es nur für **positive** Zahlen: $\ln x$ ist die Hochzahl, mit der $e$ die Zahl $x$ ergibt, und $e$ hoch etwas ist immer positiv. Negative Zahlen fallen also genauso weg wie die $0$.`,
+      short: r`$\ln x$ nur für $x > 0$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-ln-closed',
+    name: 'Die $0$ mit in $D_f$ genommen',
+    wrongFormula: r`x\ln x:\ D_f = \left[0, \infty\right)`,
+    why: {
+      detailed: r`Auch wenn ein anderer Teil wie $x$ oder $\sqrt{x}$ bei $0$ ginge: $\ln 0$ gibt es nicht, denn $e$ hoch etwas wird nie $0$. Darum ist das Intervall links offen.`,
+      short: r`$\ln 0$ gibt es nicht: links offen.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-ln-positive',
+    name: r`$\ln x > 0$ statt $x > 0$ gefordert`,
+    wrongFormula: r`\ln x:\ D_f = \left(1, \infty\right)`,
+    why: {
+      detailed: r`Die Bedingung gilt für die Zahl **im** Logarithmus: $x > 0$. Der Wert $\ln x$ selbst darf negativ sein, zum Beispiel ist $\ln \frac{1}{e} = -1$. Nur wenn $\ln x$ im Nenner steht, muss zusätzlich $\ln x \ne 0$ sein.`,
+      short: r`Bedingung $x > 0$; $\ln x$ selbst darf negativ sein.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-ln-den',
+    name: r`Nenner $\ln x$: die Stelle mit $\ln x = 0$ vergessen`,
+    wrongFormula: r`\frac{x}{\ln x}:\ D_f = \left(0, \infty\right)`,
+    why: {
+      detailed: r`Steht $\ln x$ im **Nenner**, darf es nicht $0$ werden. Frag dich, für welches $x$ der Logarithmus $0$ ist (welche Zahl ergibt $e^{0}$?). Diese Stelle fehlt zusätzlich zu allen $x \le 0$.`,
+      short: r`Nenner $\ln x \ne 0$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-exp-like-ln',
+    name: 'e-Funktion nur für $x > 0$ genommen',
+    wrongFormula: r`(x + 2)\,e^{-x}:\ D_f = \left(0, \infty\right)`,
+    why: {
+      detailed: r`Die Bedingung $x > 0$ gehört zu $\ln x$, nicht zu $e^{x}$. $e$ hoch eine Zahl lässt sich für **jede** Zahl ausrechnen, auch für negative: $e^{-3} = \frac{1}{e^{3}}$. Ausgeschlossen ist nur, wo ein Nenner $0$ wird.`,
+      short: r`$e^{x}$ geht für jede Zahl $x$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-exp-zero',
+    name: r`$x = 0$ wegen $e^{-x} = \frac{1}{e^{x}}$ ausgeschlossen`,
+    wrongFormula: r`x\,e^{-x} = \frac{x}{e^{x}}:\ D_f = \mathbb{R} \setminus \left\{0\right\}`,
+    why: {
+      detailed: r`Auch als Bruch geschrieben ist der Nenner $e^{x}$ nie $0$, an der Stelle $0$ ist er $e^{0} = 1$. Ausgeschlossen werden nur Stellen, an denen ein Nenner wirklich $0$ wird.`,
+      short: r`$e^{x} \ne 0$, auch bei $x = 0$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-dom-zero',
+    name: 'Eine Nullstelle aus $D_f$ genommen',
+    wrongFormula: r`(x - 2)\,e^{x}:\ D_f = \mathbb{R} \setminus \left\{2\right\}`,
+    why: {
+      detailed: r`Wo $f$ den Wert $0$ hat, ist $f$ definiert: Das ist eine **Nullstelle**, keine Lücke. Ausgeschlossen sind nur Stellen, an denen sich $f$ nicht ausrechnen lässt (Nenner $0$, Logarithmus einer Zahl $\le 0$).`,
+      short: r`Nullstellen gehören zu $D_f$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-no-zero',
+    name: r`Wegen $e^{kx} \ne 0$ alle Nullstellen verworfen`,
+    wrongFormula: r`(x - 2)\,e^{x} = 0:\ \text{keine Lösung}`,
+    why: {
+      detailed: r`$e^{kx}$ ist nie $0$, der **andere** Faktor kann es aber sein. Ein Produkt ist $0$, wenn einer seiner Faktoren $0$ ist: Setze den Faktor vor $e^{kx}$ gleich $0$.`,
+      short: r`Den Faktor vor $e^{kx}$ gleich $0$ setzen.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-zero-outside',
+    name: 'Eine Stelle außerhalb von $D_f$ mitgenommen',
+    wrongFormula: r`x\,(\ln x - 1) = 0:\ x = 0 \text{ oder } x = e`,
+    why: {
+      detailed: r`Der Faktor $x$ (ebenso $\sqrt{x}$ oder $x^{2}$) wäre bei $x = 0$ null, aber dort ist $\ln x$ gar nicht definiert. Nullstellen und Stellen mit $f'(x) = 0$ müssen in $D_f$ liegen.`,
+      short: r`Nur Stellen aus $D_f$ zählen.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-ln-solve',
+    name: r`$\ln x = c$ mit $x = c$ gelöst`,
+    wrongFormula: r`\ln x = 2 \;\Rightarrow\; x = 2`,
+    why: {
+      detailed: r`$\ln x = c$ heißt: $e$ hoch $c$ ergibt $x$. Wende auf beide Seiten die e-Funktion an, dann steht $x$ allein da. Prüfe mit $\ln\left(e^{c}\right) = c$.`,
+      short: r`$\ln x = c \;\Leftrightarrow\; x = e^{c}$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-ln-sign',
+    name: r`Beim Auflösen nach $\ln x$ das Vorzeichen verloren`,
+    wrongFormula: r`\ln x + 1 = 0 \;\Rightarrow\; x = e`,
+    why: {
+      detailed: r`Bringe die Zahl zuerst auf die andere Seite, dabei wechselt sie das Vorzeichen: Aus $\ln x + c = 0$ wird $\ln x = -c$. Erst dann wendest du die e-Funktion an. Prüfe durch Einsetzen: $\ln\left(e^{m}\right) = m$.`,
+      short: r`$\ln x + c = 0 \;\Leftrightarrow\; \ln x = -c$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-exp-exponent',
+    name: 'Nullstellen der Hochzahl genommen',
+    wrongFormula: r`e^{x^{2} - 4x} = 0:\ x = 0 \text{ oder } x = 4`,
+    why: {
+      detailed: r`Ist die Hochzahl $0$, so ist $e^{0} = 1$, nicht $0$. $e$ hoch eine Zahl ist **immer** positiv, egal was in der Hochzahl steht. Bei einem Produkt mit $e^{\ldots}$ zählt nur der andere Faktor.`,
+      short: r`$e^{u} > 0$ für jedes $u$.`,
+    },
+    card: CURVE_CARD.diskBereich,
+  },
+  {
+    id: 'unt-disk-d-inner',
+    name: 'Innere Ableitung vergessen',
+    wrongFormula: r`\left(e^{x^{2} - 4x}\right)' = e^{x^{2} - 4x}`,
+    why: {
+      detailed: r`Kettenregel: äußere Ableitung **mal** innere Ableitung. Bei $e^{u(x)}$ bleibt die e-Funktion stehen und wird mit $u'(x)$ malgenommen. Bei $(\ln x)^{2}$ kommt nach $2\ln x$ noch $\frac{1}{x}$ dazu, bei $\left(e^{x} + 1\right)^{2}$ nach $2\left(e^{x} + 1\right)$ noch $e^{x}$.`,
+      short: r`Kettenregel: äußere mal innere Ableitung.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-d-sqrt',
+    name: r`$(\sqrt{x})' = \frac{1}{\sqrt{x}}$ gerechnet`,
+    wrongFormula: r`(\sqrt{x})' = \frac{1}{\sqrt{x}}`,
+    why: {
+      detailed: r`$\sqrt{x} = x^{\frac{1}{2}}$. Nach der Potenzregel kommt die Hochzahl $\frac{1}{2}$ als Faktor nach vorn: $\frac{1}{2}x^{-\frac{1}{2}}$. Dieser Faktor fehlt hier.`,
+      short: r`$(\sqrt{x})' = \frac{1}{2\sqrt{x}}$.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-ln-square',
+    name: r`$(\ln x)^{2}$ mit $\ln\left(x^{2}\right)$ verwechselt`,
+    wrongFormula: r`\left((\ln x)^{2}\right)' = \frac{2}{x}`,
+    why: {
+      detailed: r`Das Gesetz $\ln\left(x^{2}\right) = 2\ln x$ gilt nur, wenn das Quadrat **im** Logarithmus steht. $(\ln x)^{2} = \ln x \cdot \ln x$ ist etwas anderes und wird mit der Kettenregel abgeleitet.`,
+      short: r`$(\ln x)^{2} \ne \ln\left(x^{2}\right)$.`,
+    },
+    card: CURVE_CARD.diskAbleiten,
+  },
+  {
+    id: 'unt-disk-f-instead',
+    name: r`$f(x) = 0$ statt $f'(x) = 0$ gelöst`,
+    wrongFormula: r`f(x) = (x - 2)\,e^{x}:\ f'(x) = 0 \text{ bei } x = 2`,
+    why: {
+      detailed: r`Extrema und waagrechte Tangenten liegen dort, wo die **Ableitung** $0$ ist. Die Nullstellen von $f$ sind etwas anderes: Dort schneidet der Graph die $x$-Achse.`,
+      short: r`Extrema: $f'(x) = 0$, nicht $f(x) = 0$.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-swapped',
+    name: 'Steigend und fallend vertauscht',
+    wrongFormula: r`f' > 0:\ \text{fallend}`,
+    why: {
+      detailed: r`$f' > 0$ heißt: Die Tangenten steigen, also steigt auch $f$. $f' < 0$: $f$ fällt. Prüfe das Vorzeichen von $f'$ an einer Zahl in jedem Stück.`,
+      short: r`$f' > 0$: steigend, $f' < 0$: fallend.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-domain',
+    name: 'Monotonie über den Rand von $D_f$ hinaus',
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{steigend auf } \left(-\infty, e\right]`,
+    why: {
+      detailed: r`Monotonie gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$. Eine Lücke im Definitionsbereich trennt zwei Stücke, auch wenn $f$ links und rechts davon in dieselbe Richtung läuft.`,
+      short: r`Intervalle nur in $D_f$; Lücken trennen.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-mono-saddle',
+    name: 'Am Sattelpunkt die Richtung gewechselt',
+    wrongFormula: r`f'(x) = (x + 1)^{2}e^{x}:\ \text{fallend auf } \left(-\infty, -1\right]`,
+    why: {
+      detailed: r`An einer doppelten Nullstelle von $f'$ wechselt $f'$ das Vorzeichen **nicht**: $f$ läuft davor und danach in dieselbe Richtung. Die Stelle teilt das Intervall nicht.`,
+      short: r`Ohne Vorzeichenwechsel keine neue Richtung.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-height-derivative',
+    name: r`Höhe aus $f'$ statt aus $f$`,
+    wrongFormula: r`f'(-1) = 0:\ H\left(-1 \mid 0\right)`,
+    why: {
+      detailed: r`$f'(x_0) = 0$ sagt nur, dass die Tangente waagrecht liegt. Die **Höhe** des Hoch- oder Tiefpunkts ist $f(x_0)$: Setze $x_0$ in $f$ ein, nicht in $f'$.`,
+      short: r`Höhe: $f(x_0)$.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
+  },
+  {
+    id: 'unt-disk-height-exp',
+    name: 'Vorzeichen der Hochzahl verdreht',
+    wrongFormula: r`f(x) = (x + 2)\,e^{-x}:\ f(-1) = e^{-1}`,
+    why: {
+      detailed: r`Setze $x_0$ mit Klammer in die Hochzahl ein: Bei $e^{-x}$ und $x_0 = -1$ ist die Hochzahl $-(-1)$, also positiv. Bei $x_0 = e^{m}$ helfen $\ln\left(e^{m}\right) = m$ und $\frac{1}{e^{m}} = e^{-m}$.`,
+      short: r`$x_0$ mit Klammer einsetzen.`,
+    },
+    card: CURVE_CARD.diskMonotonie,
   },
 ]
 

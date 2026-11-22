@@ -180,19 +180,24 @@ export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
   5: ['umkehr', 'bereiche', 'ablesen'],
 }
 
-// Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (e-Funktion, ln und Polynome kommen mit Schritt 8),
+// Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (seit 7a Polynome und e-Funktion für Tangenten, seit 8a-1
+// e-Funktion und ln für die Kurvendiskussion),
 // Fragen „Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“, seit Schritt 6a-2 „Vorzeichen“ und seit 6b-1 „Asymptoten und
-// Randverhalten“, seit 6b-3 „Skizze“ (Monotonie … folgen). Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
+// Randverhalten“, seit 6b-3 „Skizze“ seit 8a-1 „Monotonie und Extrema“. Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
 // (curve/curveTasks.ts, curvePlan)
 export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
   // M13 Schritt 7a: bisher nur mit der Frage „Tangenten“
   { id: 'polynome', title: 'Polynome', note: 'ganzrationale Funktionen bis zum fünften Grad: Potenzregel, Nullstellen der Ableitung durch Ausklammern und Zerlegen (bisher nur mit Tangenten)', group: 'unt-funktionen' },
-  { id: 'efunktion', title: 'Mit e-Funktion', note: 'Polynom mal e hoch kx, e hoch kx mal Sinus oder Kosinus: Produkt- und Kettenregel, e hoch kx ist nie 0 (bisher nur mit Tangenten)', group: 'unt-funktionen' },
-  { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke', group: 'unt-fragen' },
-  { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors', group: 'unt-fragen' },
+  { id: 'efunktion', title: 'Mit e-Funktion', note: 'Polynom mal e hoch kx, e hoch quadratisch, e hoch kx durch (e hoch kx + 1)², mal Sinus oder Kosinus: Produkt-, Quotienten- und Kettenregel, e hoch etwas ist nie 0', group: 'unt-funktionen' },
+  // M13 Schritt 8a-1: Kurvendiskussion mit ln (bisher Definitionsbereich, Nullstellen, Monotonie und Extrema)
+  { id: 'lnfunktion', title: 'Mit ln', note: 'ln x durch x oder durch Wurzel x, x mal (ln x − c), Wurzel x mal ln x, Polynome in ln x, x durch ln x: nur für x > 0, ln x = c heißt x = e hoch c', group: 'unt-funktionen' },
+  { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke; bei e und ln mit den Nullstellen zusammen', group: 'unt-fragen' },
+  { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors; e hoch etwas ist nie 0', group: 'unt-fragen' },
   { id: 'vorzeichen', title: 'Vorzeichen', note: 'Vorzeichenschema mit Nullstellen und Polen: Start rechts mit dem Leitterm, Wechsel nur bei ungerader Ordnung', group: 'unt-fragen' },
   { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten', group: 'unt-fragen' },
+  // M13 Schritt 8a-1: bisher mit e-Funktion und ln
+  { id: 'monotonie', title: 'Monotonie und Extrema', note: 'Ableitung ausrechnen oder nachweisen, f′(x) = 0 lösen, Vorzeichen von f′: steigend, fallend, Hoch- und Tiefpunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
   { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
   { id: 'tangenten', title: 'Tangenten', note: 'Tangente an einer Stelle, waagrechte Tangenten mit Hoch-, Tief- oder Sattelpunkt über den Vorzeichenwechsel der Ableitung', group: 'unt-fragen' },
 ]
@@ -218,12 +223,16 @@ const CURVE_MIXED = [
   'gebrochen+vorzeichen+asymptoten+skizze',
   'gebrochen+luecken+nullstellen+vorzeichen+asymptoten+skizze',
 ]
+// Kurvendiskussion mit e und ln (M13 Schritt 8a-1, curve/discTasks.ts, discSetsAt): bis Stufe 2 Nullstellen (auch mit dem
+// Definitionsbereich) oder Monotonie, ab Stufe 3 auch zusammen
+const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [`${f}+nullstellen`, `${f}+luecken+nullstellen`, `${f}+monotonie`])
+const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [`${f}+nullstellen`, `${f}+luecken+nullstellen`, `${f}+monotonie`, `${f}+nullstellen+monotonie`, `${f}+luecken+nullstellen+monotonie`])
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: CURVE_SINGLE,
-  2: CURVE_SINGLE,
-  3: CURVE_MIXED,
-  4: CURVE_MIXED,
-  5: CURVE_MIXED,
+  1: [...CURVE_SINGLE, ...DISC_SINGLE],
+  2: [...CURVE_SINGLE, ...DISC_SINGLE],
+  3: [...CURVE_MIXED, ...DISC_MIXED],
+  4: [...CURVE_MIXED, ...DISC_MIXED],
+  5: [...CURVE_MIXED, ...DISC_MIXED],
 }
 
 // Ableiten (M13 Schritt 4a-1, vorher M6 Schritt 7, docs/PLAN-M6.md „Bausteine je Tätigkeit“): Funktionen und Regeln. Ids
@@ -525,4 +534,6 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   skizze: 90,
   // M13 Schritt 7a: Frage „Tangenten“ („tangenten.3-4711“); „polynome“ und „efunktion“ haben keine eigenen Nummern
   tangenten: 91,
+  // M13 Schritt 8a-1: Kurvendiskussion mit e und ln („diskussion.3-4711“; Funktion und Fragen aus der Nummer, curve/discTasks.ts)
+  diskussion: 92,
 }

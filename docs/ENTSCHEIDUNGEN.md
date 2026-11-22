@@ -3104,3 +3104,14 @@ Neue Entscheidungen unten anfügen.
   mehr als 3 Stellen weiter ist, und wer über eine Lösung hinwegzieht, hält dort an (nach der unabhängigen Prüfung). „Berührstelle wandern lassen“ läuft in 7 s über alle Stellen,
   hält an jeder Lösung 1,2 s und bleibt zum Schluss auf der letzten Lösung stehen. Kein zweites Bild mit dem Abstand als Funktion von
   $x_0$: Die gestrichelte Strecke bei $x = x_P$ und der Satz darunter zeigen dasselbe einfacher.
+- 22.11.2026 (M13 Schritt 8a, Sitzung entschieden): 8a geteilt in 8a-1 (Definitionsbereich, Nullstellen, Ableitung, Monotonie,
+  Extrema mit e und ln) und 8a-2 (Randverhalten mit Begründung), weil der Schritt für eine Sitzung zu groß ist und das Randverhalten
+  die meiste neue Rechenarbeit braucht. Die Kurvendiskussion nutzt die vorhandenen Fragen „Definitionsbereich und Lücken“ und
+  „Nullstellen mit Ordnung“ mit, dazu die neue Frage „Monotonie und Extrema“ (bisher nur mit e und ln) und die neue Funktion „Mit ln“.
+  Eigene Nummern „diskussion.3-4711“ (Funktion und Fragen aus der Nummer), damit die Nummern der gebrochen-rationalen Aufgaben
+  gleich bleiben. Der Definitionsbereich kommt bei e und ln nur zusammen mit den Nullstellen (allein wäre er bei e fast immer ℝ).
+  „f' nachweisen“ ab Stufe 4: Der Auftrag nennt f', gefragt ist der Ansatz, der dorthin führt (die falschen Ansätze sind typische
+  Fehler und führen nicht zu f'); in Stufe 1 steht f' zur Kontrolle unter der Aufgabe, ab Stufe 2 wählt man den Ansatz ohne Vorgabe.
+  Monotonie-Intervalle schließen die Stellen mit f' = 0 ein, eine Lücke im Definitionsbereich trennt zwei Intervalle („fallend auf
+  (0, 1) und auf (1, e]“), ein Sattelpunkt nicht. Bei (x² + bx + c)·e^{±x} haben f und f' nur bei einer doppelten Nullstelle von f
+  beide ganze Nullstellen; die aus f' gebaute Form (zwei Extrema) kommt darum nur ohne die Frage nach Nullstellen.
