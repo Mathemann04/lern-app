@@ -198,18 +198,18 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
   await expectCleanPage(page, 'Thema')
 
   // Grundlagen: Feld im beschrifteten Diagramm über die Achsen suchen; im Ergebnis der Punkt im Diagramm
-  await page.goto('./#/ueben/wk-zustandsdiagramme/1-10000')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/1-10002')
   const figure = page.locator('[data-testid="phase-figure"]').first()
-  await expect(figure).toHaveAttribute('data-system', 'ab-peritektisch-3')
+  await expect(figure).toHaveAttribute('data-system', 'ab-peritektisch-2')
   await expect(figure.locator('[data-label]').first()).toBeVisible()
   await expect(figure.locator('[data-point]')).toHaveCount(0)
   await expectCleanPage(page, 'Feld ablesen')
   await solveWholeTask(page)
-  await expect(page.locator('[data-testid="phase-figure"] [data-point="90@300"]')).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-point="80@300"]')).toBeVisible()
   await expectCleanPage(page, 'Feld ablesen gelöst')
 
   // Vertiefung: Linie hervorgehoben, ohne Namen der Felder; eine falsche Antwort erklärt den Fehler
-  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10001')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/2-10005')
   await expect(page.locator('[data-testid="phase-figure"] [data-highlight="true"]')).toBeVisible()
   await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
   const names = await answers(page).allTextContents()
@@ -243,7 +243,7 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
   await expect(page.locator('[data-testid="phase-figure"] [data-point="40@1050"]')).toBeVisible()
 
   // Abkühlkurve und Temperatur durch alle Schritte
-  for (const ref of ['2-10009', '1-10003']) {
+  for (const ref of ['2-10001', '1-10003']) {
     await page.goto(`./#/ueben/wk-zustandsdiagramme/${ref}`)
     await expect(page.locator('#question')).toBeVisible()
     await expectCleanPage(page, `Aufgabe ${ref}`)
@@ -256,7 +256,7 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
 test('Zustandsdiagramme lesen (Schritt 2b-2): Erstarrungsintervall auf Klausurniveau, neue Lernkarte, Frage mit Molmassen', async ({ page }) => {
   const errors = collectErrors(page)
   // Klausurniveau: erst die Linie, an der die Erstarrung endet, dann ΔT; das Diagramm ohne Namen steht in beiden Schritten
-  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10001')
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10046')
   await expect(page.locator('#question')).toContainText('ganz erstarrt')
   await expect(page.locator('[data-testid="phase-figure"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
@@ -282,5 +282,88 @@ test('Zustandsdiagramme lesen (Schritt 2b-2): Erstarrungsintervall auf Klausurni
   await expect(page.locator('#question')).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Frage Atom- und Gewichtsprozent gelöst')
+  expect(errors).toEqual([])
+})
+
+// „Im Bild antippen“ (Schritt 2c-1): eine Stelle antippen, an der document.elementFromPoint die Fläche bzw. den Streifen der
+// Stelle findet (nicht nur die Nummer), dann mit der Maus dorthin klicken
+async function tapSpot(page: Page, figure: string, spot: string) {
+  const point = await page.evaluate(
+    ({ figure, spot }) => {
+      const svg = document.querySelector(`[data-testid="${figure}"] svg[role="img"]`)!
+      // nach einer falschen Wahl rollt die Seite zur Rückmeldung: erst das Bild zeigen
+      svg.scrollIntoView({ block: 'center' })
+      const box = svg.getBoundingClientRect()
+      for (let y = box.top + 2; y < box.bottom; y += 3) {
+        for (let x = box.left + 2; x < box.right; x += 3) {
+          const hit = document.elementFromPoint(x, y)
+          if (hit?.getAttribute('data-tap') === spot && hit.tagName === 'path') return { x, y }
+        }
+      }
+      return null
+    },
+    { figure, spot },
+  )
+  expect(point, `Stelle ${spot} lässt sich antippen`).not.toBeNull()
+  await page.mouse.click(point!.x, point!.y)
+}
+
+test('Im Bild antippen (Schritt 2c-1): Feld im Diagramm und Abschnitt der Abkühlkurve, Abkühlkurve als Bild', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Grundlagen: Felder mit Nummern, farbige Linien mit Legende, keine Namen; gefragt ist die Schmelze (Feld 1)
+  await page.goto('./#/ueben/wk-zustandsdiagramme/1-10000')
+  const figure = page.locator('[data-testid="phase-figure"]')
+  await expect(page.locator('#question')).toHaveText('Tippe auf das Feld, in dem nur Schmelze vorliegt.')
+  await expect(figure.locator('[data-spot]')).toHaveCount(6)
+  await expect(figure.locator('[data-label]')).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Linien' })).toBeVisible()
+  await expect(page.getByText('Tippe die Stelle im Bild an oder wähle ihre Nummer.')).toBeVisible()
+  await expect(answers(page)).toHaveText(['Feld 1', 'Feld 2', 'Feld 3', 'Feld 4', 'Feld 5', 'Feld 6'])
+  await expectCleanPage(page, 'Feld antippen')
+  // falsches Feld (α + β) in der Fläche angetippt: rot, mit Erklärung des Fehlers
+  await tapSpot(page, 'phase-figure', '6')
+  await expect(wrongFeedback(page)).toBeVisible()
+  await expect(figure.locator('[data-spot="6"]')).toHaveAttribute('data-state', 'wrong')
+  await expect(answers(page).nth(5)).toBeDisabled()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/von oben nach unten/).first()).toBeVisible()
+  // das richtige Feld in der Fläche angetippt: grün, danach das beschriftete Diagramm im Ergebnis
+  await tapSpot(page, 'phase-figure', '1')
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(figure.locator('[data-spot="1"]')).toHaveAttribute('data-state', 'found')
+  await expect(figure.locator('[data-tap]')).toHaveCount(0)
+  await expectCleanPage(page, 'Feld antippen gelöst')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"] [data-label]').first()).toBeVisible()
+
+  // Klausurniveau: Abkühlkurve neben dem Diagramm ohne Namen; gefragt ist der Abschnitt mit A- und B-Kristallen (4)
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10010')
+  const cooling = page.locator('[data-testid="cooling-figure"]')
+  await expect(cooling).toHaveAttribute('data-alloy', '10')
+  await expect(cooling.locator('[data-spot]')).toHaveCount(4)
+  await expect(cooling.locator('[data-label]')).toHaveCount(0)
+  await expect(cooling.locator('[data-vertical="10"]')).toBeAttached()
+  await expectCleanPage(page, 'Abschnitt antippen')
+  // der Haltepunkt (3) ist falsch: Erklärung, wie Kurve und Diagramm zusammengehören
+  await tapSpot(page, 'cooling-figure', '3')
+  await expect(wrongFeedback(page)).toBeVisible()
+  await expect(cooling.locator('[data-spot="3"]')).toHaveAttribute('data-state', 'wrong')
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/Kurve und Diagramm gehören zusammen/).first()).toBeVisible()
+  // richtig über den Knopf
+  await answers(page).nth(3).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(cooling.locator('[data-spot="4"]')).toHaveAttribute('data-state', 'found')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  // im Ergebnis die beschriftete Abkühlkurve mit der Liste der Knicke und Haltepunkte
+  await expect(page.getByRole('list', { name: 'Knicke und Haltepunkte' })).toContainText('Haltepunkt bei')
+  await expectCleanPage(page, 'Abschnitt antippen gelöst')
+
+  // Lernkarte „Abkühlkurve aus dem Diagramm“ mit zwei Abkühlkurven als Bild
+  await page.goto('./#/karten/wk-zustandsdiagramme/wk-zd-abkuehlkurve')
+  await expect(page.locator('[data-testid="cooling-figure"]')).toHaveCount(2)
+  await expect(page.locator('[data-testid="cooling-figure"] [data-event]').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Abkühlkurve')
   expect(errors).toEqual([])
 })

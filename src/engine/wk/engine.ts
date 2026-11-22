@@ -9,6 +9,7 @@ import { ZUSTAND_BANK } from './bank/zustand.ts'
 import { GRUPPEN_GENERATORS } from './generators/gruppen.ts'
 import type { WkGenerator } from './generators/shared.ts'
 import { ZUSTAND_GENERATORS } from './generators/zustand.ts'
+import { ZUSTAND_TAP_GENERATORS } from './generators/zustandTippen.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
 import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './misconceptions/zustand.ts'
@@ -26,7 +27,7 @@ export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdi
 
 const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
-  'wk-zustandsdiagramme': ZUSTAND_GENERATORS,
+  'wk-zustandsdiagramme': [...ZUSTAND_GENERATORS, ...ZUSTAND_TAP_GENERATORS],
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

@@ -35,7 +35,7 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Nur eine Phase eines Zweiphasenfelds genannt',
     wrongFormula: T`S + \alpha \;\to\; \alpha`,
     why: {
-      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Zwischen zwei Feldern mit je einer Phase liegt ein Feld, in dem beide nebeneinander vorliegen, etwa Schmelze und Kristalle zwischen Liquidus und Solidus. Prüfe, welche Felder an das Feld des Punkts grenzen.',
+      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Zwischen zwei Feldern mit je einer Phase liegt ein Feld, in dem beide nebeneinander vorliegen, etwa Schmelze und Kristalle zwischen Liquidus und Solidus. Prüfe, welche Felder an das Feld grenzen.',
       short: 'Prüfe die Nachbarfelder: Liegt das Feld zwischen zwei Einphasenfeldern?',
     },
   },
@@ -45,7 +45,7 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Zweite Phase in einem Einphasenfeld gesehen',
     wrongFormula: T`\alpha \;\to\; \alpha + \beta`,
     why: {
-      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen zwei Feldern, die je eine dieser Phasen allein enthalten. Prüfe, ob das für das Feld des Punkts gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
+      detailed: 'Ob ein Feld eine oder zwei Phasen hat, erkennt man an seinen Nachbarn: Ein Feld mit zwei Phasen liegt immer zwischen seinen beiden Phasen, also zwischen zwei Feldern mit je einer davon oder zwischen einem solchen Feld und dem Rand des reinen Stoffs. Prüfe, ob das für das Feld gilt; in einem Mischkristall steckt der zweite Stoff im Gitter des ersten und bildet keine eigene Phase.',
       short: 'Ein Zweiphasenfeld liegt zwischen den beiden Einphasenfeldern seiner Phasen.',
     },
   },
@@ -363,6 +363,27 @@ export const ZUSTAND_ERROR_RULES: readonly WkErrorRule[] = [
     why: {
       detailed: 'Das Erstarrungsintervall ist kein Zeitpunkt und keine einzelne Temperatur, sondern der Abstand zwischen Beginn und Ende der Erstarrung. Man braucht beide Temperaturen und zieht die untere von der oberen ab.',
       short: 'Das Intervall ist ein Abstand zweier Temperaturen.',
+    },
+  },
+  // ---------------------------------------------------------------- Im Bild antippen (Schritt 2c-1)
+  {
+    id: 'wk-zd-feld-verwechselt',
+    course: ZUSTAND,
+    name: 'Feld im unbeschrifteten Diagramm verwechselt',
+    wrongFormula: T`S + \alpha \;\to\; \text{Feld von } \beta`,
+    why: {
+      detailed: 'Lies ein Diagramm ohne Namen von oben nach unten: Über der Liquidus ist alles flüssig, unter der Solidus alles fest, dazwischen liegen Schmelze und Kristalle nebeneinander. Ein Feld mit zwei Phasen liegt zwischen seinen beiden Phasen: zwischen zwei Einphasenfeldern oder zwischen einem Einphasenfeld und dem Rand des reinen Stoffs. Gibt es zwei Arten von Kristallen, liegen die mit viel A am linken Rand (α oder reines A), die mit viel B am rechten (β oder reines B).',
+      short: 'Von oben nach unten: flüssig, Schmelze und Kristalle, fest; ein Zweiphasenfeld liegt zwischen seinen beiden Phasen.',
+    },
+  },
+  {
+    id: 'wk-zd-ak-abschnitt',
+    course: ZUSTAND,
+    name: 'Abschnitt der Abkühlkurve verwechselt',
+    wrongFormula: T`\text{Haltepunkt} \;\to\; \text{Abschnitt davor}`,
+    why: {
+      detailed: 'Kurve und Diagramm gehören zusammen: Jeder Knick und jeder Haltepunkt liegt auf der Höhe, auf der die Senkrechte der Legierung eine Linie des Diagramms trifft. Ein Abschnitt dazwischen gehört zu dem Feld, durch das die Senkrechte gerade läuft. Waagrecht ist die Kurve nur, solange auf einer Waagrechten des Diagramms drei Phasen im Gleichgewicht sind; dort wird etwas bei fester Temperatur umgesetzt.',
+      short: 'Jeder Abschnitt gehört zu dem Feld, durch das die Senkrechte gerade läuft; waagrecht nur auf einer Waagrechten.',
     },
   },
 ]

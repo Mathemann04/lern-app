@@ -23,6 +23,7 @@ import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
 import { CheckBadge, FocusBanner, SkipNotice, TaskFooter, TaskIntro, TaskTopBar } from '../task/TaskParts.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
 import { FigureById } from '../FigureById.tsx'
+import type { SpotTap } from './SpotTap.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
@@ -336,6 +337,20 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
         found: solved ? (step.choices.find((c) => c.correct)?.arrow ?? null) : null,
       }
     : undefined
+  // „Im Bild antippen“ (seit M5 Schritt 2c-1): Antworten sind nummerierte Stellen im Bild des Schritts; antippen wählt die
+  // Antwort, die Nummern stehen als Knöpfe im Raster darunter
+  const spots = step.figure !== undefined && step.choices.length > 0 && step.choices.every((c) => c.spot !== undefined)
+  const spotTap: SpotTap | undefined = spots
+    ? {
+        open: new Set(step.choices.filter((c) => !solved && !wrongPicks.includes(c.id)).map((c) => c.spot!)),
+        wrong: new Set(step.choices.filter((c) => wrongPicks.includes(c.id)).map((c) => c.spot!)),
+        found: solved ? (step.choices.find((c) => c.correct)?.spot ?? null) : null,
+        onTap: (spot: string) => {
+          const hit = step.choices.find((c) => c.spot === spot)
+          if (hit) pick(hit)
+        },
+      }
+    : undefined
 
   return (
     <section className="animate-step-in space-y-5" aria-labelledby="question">
@@ -345,7 +360,8 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
           <RichText text={step.question} inline />
         </h1>
       </div>
-      {step.figure && <FigureById id={step.figure} />}
+      {step.figure && <FigureById id={step.figure} tap={spotTap} />}
+      {spots && !solved && <p className="text-sm text-zinc-600">Tippe die Stelle im Bild an oder wähle ihre Nummer.</p>}
       {step.drawing && !step.drag && !(solved && step.solvedDrawing) && <VectorFigure drawing={step.drawing} />}
       {solved && step.solvedDrawing && <VectorFigure key={`${step.id}-geloest`} drawing={step.solvedDrawing} />}
       {step.falk && <FalkScheme key={step.id} falk={step.falk} done={solved} />}
@@ -388,7 +404,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
       ) : step.multi ? (
         <MultiAnswers choices={step.choices} selected={selected} checked={multiResult !== null} detail={detail} onToggle={toggle} onCheck={checkMulti} />
       ) : (
-      <div className={arrows ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
+      <div className={spots && step.choices.some((c) => c.content.length > 8) ? 'grid grid-cols-2 gap-2 sm:grid-cols-4' : arrows || spots ? 'grid grid-cols-3 gap-2 sm:grid-cols-4' : pictures ? (step.pictureColumns === 1 ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3') : 'space-y-3'} role="group" aria-label="Antworten">
         {step.choices.map((choice) => {
           const isWrong = wrongPicks.includes(choice.id)
           const isEstimate = step.estimate !== undefined
@@ -401,7 +417,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
               aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch ? choice.content.replace(/\$/g, '') : undefined}
-              className={`flex w-full items-center rounded-2xl border-2 ${arrows ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
+              className={`flex w-full items-center rounded-2xl border-2 ${arrows || spots ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
                   : isChosen

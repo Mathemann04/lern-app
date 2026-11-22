@@ -63,6 +63,11 @@ export type Choice = {
   readonly whyMissed?: Explanation
   // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
   readonly curveSketch?: SketchChoice
+  // „Im Bild antippen“ (allgemein, seit M5 Schritt 2c-1): Die Antwort ist eine nummerierte Stelle im Bild des Schritts
+  // (step.figure), z. B. ein Feld eines Zustandsdiagramms; spot ist ihre Nummer im Bild, content nennt sie für Knöpfe und
+  // Vorlesehilfen („Feld 3“). Haben alle Antworten eine Stelle, lässt sich jede im Bild antippen; dieselben Antworten stehen
+  // als Knöpfe darunter. Das Bild muss jede Stelle zeichnen (Tests der Fächer)
+  readonly spot?: string
 }
 
 export type GuidedStep = {

@@ -377,8 +377,17 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Antworten), dann $\Delta T = T_\text{Liq} - T_\text{Sol}$ in K; sechs neue Ablesefehler (35). Getrennte Fragen nach
      Beginn und Ende als Temperatur gingen nicht: Ihre falschen Antworten lagen fast nie einen Strich auseinander
      (docs/ENTSCHEIDUNGEN.md). Lernkarte „Erstarrungsweg und Erstarrungsintervall“ (`wk-zd-erstarrung`).
-   - **2c:** neue Fragearten „Im Bild antippen“ und „Beschriften“ (allgemein in `src/ui/guided/`, auch für Physik und
-     Mechanik), im Thema eingesetzt; Abkühlkurve als Bild.
+   - Schritt 2c geteilt (22.11.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **2c-1 (fertig, 22.11.2026, lokal ohne GitHub):** Frageart „Im Bild antippen“ allgemein (`Choice.spot`: Antworten sind
+     nummerierte Stellen im Bild des Schritts; `src/ui/guided/SpotTap.tsx` mit Flächen bzw. Streifen zum Antippen, Nummern
+     und Farben für falsch und richtig; dieselben Antworten als Knöpfe darunter), auch für Physik und Mechanik nutzbar.
+     Bild „Abkühlkurve neben dem Diagramm“ (`wk-ak:…`, Konstruktionsansicht: Diagramm mit der Senkrechten, Kurve auf
+     derselben Temperaturachse, gestrichelte Verbindungen zu den Knicken und Haltepunkten; Engine `wk/coolingCurve.ts`) im
+     Ergebnis der Abkühlkurven-Aufgaben und auf der Lernkarte. Zwei Ableseaufgaben: „Feld antippen“ (Grundlagen mit farbigen
+     Linien, Vertiefung ohne Namen; nummerierte Felder) und „Abschnitt der Abkühlkurve antippen“ (Vertiefung beschriftet,
+     Klausurniveau ohne Namen). Zwei neue Ablesefehler (37).
+   - **2c-2:** Frageart „Beschriften“ (Zuordnen mit nummerierten Stellen im Bild, allgemein), im Thema: Felder und Linien
+     eines unbeschrifteten Diagramms (Schema 12), Abschnitte der Abkühlkurve.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
    (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
@@ -489,6 +498,10 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Erstarrungsintervall | `wk-zd-intervall-kelvin` | Differenz wie eine Temperatur in Kelvin umgerechnet | $\Delta T = 130\,\text{K} \to 403\,\text{K}$ |
 | Erstarrungsintervall | `wk-zd-intervall-null` | wegen des Haltepunkts kein Intervall | Knick → Haltepunkt: $\Delta T = 0\,\text{K}$ statt $210\,\text{K}$ |
 | Erstarrungsintervall | `wk-zd-schmelzpunkt-rein`, `wk-zd-achse-a`, `wk-zd-liquidus-solidus`, `wk-zd-eu-peri` | wie oben, hier mit $\Delta T$ bzw. der Linie am Ende | $T_\mathrm{A} - T_\text{Sol}$ statt $T_\text{Liq} - T_\text{Sol}$; $-\Delta T$ |
+| Feld antippen (2c-1) | `wk-zd-zwei-statt-eine`, `wk-zd-nur-eine-phase`, `wk-zd-seite`, `wk-zd-waagrechte` | wie oben, gedeutet am angetippten Feld | gesucht $S + \alpha$, getippt $\alpha$: zweite Phase im Einphasenfeld gesehen |
+| Feld antippen (2c-1) | `wk-zd-feld-verwechselt` | Feld im unbeschrifteten Diagramm verwechselt (keine der Verwechslungen oben) | gesucht $S + \alpha$, getippt $\beta$ |
+| Abschnitt antippen (2c-1) | `wk-zd-ak-halt-im-intervall` | Haltepunkt für den Abschnitt gehalten, in dem über einen Bereich etwas erstarrt | gesucht $S + \mathrm{A}$, getippt der Haltepunkt |
+| Abschnitt antippen (2c-1) | `wk-zd-ak-abschnitt` | Abschnitt der Abkühlkurve verwechselt (Haltepunkt gegen Abschnitt, bei Unmischbarkeit jede Verwechslung) | gesucht der Haltepunkt, getippt der Abschnitt davor |
 
 ## Offene Fragen an den Nutzer
 

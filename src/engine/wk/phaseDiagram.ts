@@ -538,6 +538,24 @@ export function labelSpots(d: Diagram, cols = 50, rows = 34): Readonly<Record<st
   return spots
 }
 
+// Nummern der Felder für Bilder mit nummerierten Feldern (Schritt 2c-1, „Im Bild antippen“): nach dem Platz für den Namen
+// (labelSpots) von oben nach unten in Streifen von einem Zehntel der Höhe, im Streifen von links nach rechts. Feld i + 1 ist
+// fieldOrder(d)[i]; Bild und Aufgaben nehmen beide diese Reihenfolge.
+const orderCache = new WeakMap<Diagram, readonly string[]>()
+export function fieldOrder(d: Diagram): readonly string[] {
+  const known = orderCache.get(d)
+  if (known) return known
+  const s = d.system
+  const spots = labelSpots(d)
+  const row = (t: number) => Math.floor(((s.tMax - t) / (s.tMax - s.tMin)) * 10)
+  const ids = d.fields
+    .map((f) => f.id)
+    .filter((id) => spots[id])
+    .sort((x, y) => row(spots[x].t) - row(spots[y].t) || spots[x].c - spots[y].c)
+  orderCache.set(d, ids)
+  return ids
+}
+
 const LIQUIDS: readonly PhaseId[] = ['S', 'SA', 'SB']
 
 // Startpunkt zum Anfassen: im ersten Feld mit Schmelze und Kristallen (sonst im ersten Zweiphasenfeld), unter oder über

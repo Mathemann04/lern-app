@@ -1,6 +1,7 @@
 import { formatLatex, formatText } from '../quantity/numberDe.ts'
 import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
+import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 
 const T = String.raw
@@ -356,7 +357,11 @@ export type PhaseFigure = {
   readonly description: string
   // gezeigte Systeme: eines, bei „typen“ je Typ ein Beispiel zum Umschalten
   readonly systems: readonly string[]
+  // Namen der Felder (labeled); farbige Linien mit Legende (colored, mit Namen immer); nummerierte Felder zum Antippen
+  // (numbered, nur ohne Namen; Nummern nach fieldOrder, Schritt 2c-1)
   readonly labeled: boolean
+  readonly colored: boolean
+  readonly numbered: boolean
   readonly point: Pt | null
   readonly tie: boolean
   readonly interactive: boolean
@@ -380,6 +385,8 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
       description: 'Zustandsdiagramm zum Umschalten zwischen den fünf Typen, mit Schiebereglern für Legierung und Temperatur.',
       systems: TYPE_EXAMPLES,
       labeled: true,
+      colored: true,
+      numbered: false,
       point: null,
       tie: true,
       interactive: true,
@@ -388,11 +395,13 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   }
   const system = first === undefined ? undefined : phaseSystemById(first)
   if (!system) return null
-  let [labeled, point, tie, interactive, highlight] = [true, null as Pt | null, false, false, null as string | null]
+  let [labeled, colored, numbered, point, tie, interactive, highlight] = [true, true, false, null as Pt | null, false, false, null as string | null]
   for (const token of rest) {
     const p = /^p(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(token)
     const l = /^l-([a-z-]+)$/.exec(token)
-    if (token === 'leer') labeled = false
+    if (token === 'leer') [labeled, colored] = [false, false]
+    else if (token === 'farbig') labeled = false
+    else if (token === 'nummern') numbered = true
     else if (token === 'konode') tie = true
     else if (token === 'anfassen') interactive = true
     else if (p) point = { c: Number(p[1]), t: Number(p[2]) }
@@ -400,13 +409,17 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
     else return null
   }
   const d = diagramOf(system)
+  // Nummern nur ohne Namen der Felder (sonst verrieten die Namen, welches Feld gemeint ist)
+  if (numbered && labeled) return null
   if (highlight && !d.lines.some((line) => line.id === highlight)) return null
   const state = point ? stateAt(d, point.c, point.t) : null
   if (point && !state) return null
   if (tie && state?.phases.length !== 2) return null
   const name = systemName(system)
   const what = !labeled
-    ? `Zustandsdiagramm eines Zweistoffsystems ${name}, ohne Namen der Felder und Linien.`
+    ? colored
+      ? `Zustandsdiagramm eines Zweistoffsystems ${name} mit farbigen Linien, ohne Namen der Felder.`
+      : `Zustandsdiagramm eines Zweistoffsystems ${name}, ohne Namen der Felder und Linien.`
     : system.source
       ? `Zustandsdiagramm ${name}, ${DIAGRAM_TYPE_NAMES[system.type]}; vereinfacht: Eckwerte aus Tabellen, Linien selbst gezeichnet.`
       : `Zustandsdiagramm eines erfundenen Systems ${name}, ${DIAGRAM_TYPE_NAMES[system.type]}.`
@@ -414,21 +427,95 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   const tieText = tie ? ' Die Konode durch den Punkt reicht waagrecht bis zu den Grenzen des Felds.' : ''
   const touchText = interactive ? ' Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.' : ''
   const highlightText = highlight ? ' Eine Linie ist dick hervorgehoben.' : ''
+  const numberText = numbered ? ' Die Felder tragen Nummern.' : ''
   const lines = [...new Set(d.lines.map((l) => LINE_NAMES[l.kind]))]
   const description = labeled
     ? `Zustandsdiagramm ${name}. Felder: ${listDe(d.fields.map((f) => f.name))}. Linien: ${listDe(lines)}.${state ? ` Der Punkt liegt im Feld ${state.field.name}.` : ''}`
-    : `Zustandsdiagramm ${name} ohne Beschriftung mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.`
-  return { kind: 'phase', id, caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}${highlightText}`, description, systems: [system.id], labeled, point, tie, interactive, highlight }
+    : `Zustandsdiagramm ${name} ${colored ? 'mit farbigen Linien und ohne Namen der Felder,' : 'ohne Beschriftung'} mit ${d.fields.length} Feldern und ${d.lines.filter(isCurveLine).length} gebogenen Linien.${numbered ? ` Die Felder sind von 1 bis ${d.fields.length} nummeriert, von oben nach unten und von links nach rechts.` : ''}`
+  return {
+    kind: 'phase',
+    id,
+    caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}${highlightText}${numberText}`,
+    description,
+    systems: [system.id],
+    labeled,
+    colored,
+    numbered,
+    point,
+    tie,
+    interactive,
+    highlight,
+  }
 }
 
 // Zahl mit Dezimalkomma für Formeln (höchstens eine Nachkommastelle)
 const deLatex = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace('.', '{,}'))
 
+// ---------------------------------------------------------------- Abkühlkurve neben dem Diagramm (Schritt 2c-1)
+
+export type CoolingFigure = {
+  readonly kind: 'cooling'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly system: string
+  readonly c0: number
+  // Diagramm mit Namen und farbigen Linien, Kurve mit Namen der Knicke und Haltepunkte
+  readonly labeled: boolean
+  // Abschnitte der Kurve nummeriert zum Antippen (Nummer i + 1 ist coolingCurve(…).pieces[i]); nur ohne Namen der Knicke
+  readonly numbered: boolean
+}
+
+const COOLING_EVENT_NAMES = { knick: 'Knick', halt: 'Haltepunkt', schwach: 'schwacher Knick' } as const
+
+// „wk-ak:<System>,c<c₀>“: links das Zustandsdiagramm mit der Senkrechten bei c₀, rechts die Abkühlkurve dieser Legierung
+// (engine/wk/coolingCurve.ts) auf derselben Temperaturachse; gestrichelte Linien verbinden jeden Knick und Haltepunkt mit der
+// Linie, an der er entsteht. Zusätze: „leer“ (Diagramm ohne Namen, Linien einfarbig), „nummern“ (Abschnitte der Kurve
+// nummeriert, ohne Namen der Knicke; mit „leer“ oder ohne). Ungültig: c₀ nicht zwischen 0 und 100, Knicke und Haltepunkte
+// enger als 3 % der Temperaturspanne (im Bild nicht zu trennen).
+function coolingFigure(id: string, args: readonly string[]): CoolingFigure | null {
+  const [first, alloy, ...rest] = args
+  const system = first === undefined ? undefined : phaseSystemById(first)
+  const c = alloy === undefined ? null : /^c(\d+(?:\.\d+)?)$/.exec(alloy)
+  if (!system || !c) return null
+  const c0 = Number(c[1])
+  if (!(c0 > 0 && c0 < 100)) return null
+  let [labeled, numbered] = [true, false]
+  for (const token of rest) {
+    if (token === 'leer') labeled = false
+    else if (token === 'nummern') numbered = true
+    else return null
+  }
+  const d = diagramOf(system)
+  const curve = coolingCurve(d, c0)
+  const range = system.tMax - system.tMin
+  if (curve.events.some((e, i) => i > 0 && curve.events[i - 1].t - e.t < 0.03 * range)) return null
+  // nummeriert: jeder Abschnitt lang genug für seine Nummer, die Nummern weit genug auseinander
+  if (numbered && (pieceLengths(curve).some((x) => x < MIN_PIECE_LENGTH) || minMarkGap(curve) < MIN_MARK_GAP)) return null
+  const name = systemName(system)
+  const diagram = labeled ? `Links das Zustandsdiagramm ${name}` : `Links das Zustandsdiagramm ${name} ohne Beschriftung`
+  const caption = [
+    `${diagram} mit der Senkrechten bei $c_0 = ${deLatex(c0)}\\,\\%$ ${system.b}, rechts die Abkühlkurve dieser Legierung: Temperatur über der Zeit beim langsamen Abkühlen aus der Schmelze.`,
+    'Gestrichelte Linien verbinden jeden Knick und Haltepunkt mit der Linie im Diagramm, an der er entsteht.',
+    ...(numbered ? ['Die Abschnitte der Kurve tragen Nummern.'] : []),
+  ].join(' ')
+  const shapes = curve.pieces.map((_, i) => pieceShape(curve, i))
+  const description =
+    labeled && !numbered
+      ? `Abkühlkurve der Legierung mit ${c0} % ${system.b} neben dem Zustandsdiagramm. Von oben nach unten: ${curve.events
+          .map((e) => `${COOLING_EVENT_NAMES[e.kind]} bei ${e.kind === 'halt' ? '' : 'etwa '}${e.kind === 'halt' ? e.t : Math.round(e.t / 5) * 5} °C`)
+          .join(', ')}.`
+      : `Abkühlkurve der Legierung mit ${c0} % ${system.b} neben dem Zustandsdiagramm. ${
+          numbered ? shapes.map((x, i) => `Abschnitt ${i + 1} ${x}`).join(', ') : `Die Kurve verläuft nacheinander ${listDe(shapes)}`
+        }.`
+  return { kind: 'cooling', id, caption, description, system: system.id, c0, labeled, numbered }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -436,6 +523,16 @@ export function wkFigureById(id: string): WkFigure | undefined {
   const args = colon < 0 ? [] : id.slice(colon + 1).split(',')
   if (args.some((a) => a === '')) return undefined
   const build =
-    name === 'wk-baum' ? treeFigure : name === 'wk-dichte' ? densityFigure : name === 'wk-zeit' ? timelineFigure : name === 'wk-zd' ? phaseFigure : null
+    name === 'wk-baum'
+      ? treeFigure
+      : name === 'wk-dichte'
+        ? densityFigure
+        : name === 'wk-zeit'
+          ? timelineFigure
+          : name === 'wk-zd'
+            ? phaseFigure
+            : name === 'wk-ak'
+              ? coolingFigure
+              : null
   return build?.(id, args) ?? undefined
 }
