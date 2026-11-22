@@ -167,3 +167,13 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
   Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
   für 100 Nummern. Tests in `rationalFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).
+- Aufgabe 5 `tangents.ts` (M13 Schritt 7c, „Tangenten“): `examPick(seed)` (Art, Stufe, Funktion aus `EXAM_PICKS`), `buildTangentTask` der Tätigkeit,
+  Fragen über `item(step, id, spec)` (`stepItem` mit `paperFirst`, Punkte aus `POINTS` je Schritt-Id oder `spec.points`, `value` je Antwort,
+  `entries`, `follow`: erwartete Antwort mit den eigenen früheren Antworten, ersetzt eine gleiche falsche Antwort). Werte: `{ d }` Ableitung (auch
+  eingetippt über `valueOf`), `{ y, m }` Berührpunkt, `{ m, b }` Tangente, `{ xs }` Stellen (Text über `xsOfContent`). Ids `a-ableitung`,
+  `a-punkt`/`c-punkt`, `-gleichung`, `b-probe`, `a-stellen`, `b-art`, `b-tangenten`, `a-ansatz`, `a-beruehrstellen`, `a-werte`, `a-parameter`,
+  `a-ableitungen`, `b-paar`. Folgefehler auch mit Brüchen als Stellen (`exactAt`, ohne e-Funktion) und lockerer Zahlengrenze (`evOwn`);
+  `zerosFollow` (Stellen aus der eigenen Ableitung), `ansatzFollow` (`durchEquation`); `b-art` und `a-ansatz` mit `dependsOn`, weil ihre Antworten
+  Stellen bzw. Ableitung nennen. Form `tan5|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. **Falle:** Kästchen ohne eigenen Wert brauchen
+  `valueOf: () => null` (sonst liefert `enteredOption` über `Object.prototype.valueOf` das Kästchen-Objekt als Wert). Tests in `tangents.test.ts`
+  (nicht in den gemeinsamen von `mathExam.test.ts`).

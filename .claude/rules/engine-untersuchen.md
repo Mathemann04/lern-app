@@ -10,7 +10,7 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
+und 7c Klausuraufgabe fertig, 7d Bild „Berührstelle ziehen“), Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
@@ -101,7 +101,8 @@ fertig, 7c Klausuraufgabe, 7d Bild „Berührstelle ziehen“), Einzelheiten unt
   (`tangentGraph`: Kurve, Tangente `t`, kurze waagrechte Striche, Punkte B/H/T/S, Fehler (x + x₀) bzw. Normale nur, wenn im Bild). Form mit Art,
   Funktion, Form, Arten und Vorzeichen der Stellen bzw. von x₀. Fehler `unt-tan-…` (34) mit Karten `unt-tan-ableiten`, `unt-tangente`, `unt-waagrecht`
   (Beispiele `{ tan: { level, seed, family?, kind? } }`, `isTangentExample`, in `CardBody.tsx` als `TangentExample`). Tests `curve/tangentTasks.test.ts`,
-  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, `ready: false` bis 7c.
+  Browser-Test `e2e/tangents.spec.ts`. Klausur-Überblick: Aufgabe 5 mit `practice` hierher, seit 7c `ready: true` (Klausuraufgabe in `mathExam/tangents.ts`, Notizen in `klausur.md`; dafür
+  exportiert: `pointContent`, `pointCandidates`, `horizontalText`, `probeClaim`, `lineContent`, `equationCandidates`, `tangentAt`, `linesText`, `pairText`).
 - Weitere Tangenten (7b): Arten `probe` (in `tangentTasks.ts`, Schritt `probe` nach `gleichung`, Q auf der Tangente, auf dem Graphen oder
   daneben) und `durch`, `parameter`, `parallel` (`curve/tangentKinds.ts`, `buildMore`, `hasMoreKind` mit `FROM_LEVEL`). `TangentKind` umfasst alle;
   `KIND_WEIGHTS` ab Stufe 3, `tangentKindOf` zieht nur unter den Arten, die es mit der Funktion gibt (`tangentKindsAt`, Stufe 1 und 2 unverändert).

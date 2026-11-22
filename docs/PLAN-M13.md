@@ -416,7 +416,8 @@ Pull Request.
    - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
      ab Stufe 3. **Fertig** (22.11.2026), Einzelheiten unten unter „Weitere Tangenten: so gebaut“.
-   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte).
+   - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte). **Fertig** (22.11.2026), Einzelheiten unten unter „Klausuraufgabe Tangenten: so
+     gebaut“.
    - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
 8. **Kurvendiskussion mit e und ln**
    - **8a:** Definitionsbereich, Nullstellen, Randverhalten mit Begründung, $f'$ nachweisen, Monotonie, Extrema.
@@ -1700,6 +1701,44 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Tangenten, bei der Punktprobe war „in f eingesetzt“ manchmal eine wahre Aussage mit richtigem Urteil, an einer kleineren Stelle konnten
   $t_f$ und $t_g$ dieselbe Gerade sein, „$f = g$ gelöst“ nannte bei Polynomen nicht alle Schnittstellen, der Text „Eine Lösung vergessen“
   sprach nur von $f'(x) = 0$. Alle fünf sichern jetzt Tests ab.
+
+## Klausuraufgabe Tangenten: so gebaut (Schritt 7c)
+
+- **Aufgabe 5** (`mathExam/tangents.ts`): Art und Funktion einmal je Nummer (`examPick`, eigener Zufall) aus `EXAM_PICKS`: waagrecht
+  Stufe 4 (dreimal) und 5 (zweimal), beides Stufe 5 (dreimal), Tangente an einer Stelle und Punktprobe Stufe 4, durch einen Punkt,
+  Parameter und parallel je Stufe 4 und 5; die Funktion gleich oft unter denen, die die Art in der Stufe haben. Die Aufgabe ist die der
+  Tätigkeit (`buildTangentTask`), die Schritte werden Fragen; alles zuerst auf Papier, kein `final`. Etwa die Hälfte waagrecht (mit
+  „beides“), wie in den Altklausuren.
+- **Teile:** Stelle a) Ableitung, Berührpunkt, Tangente; Punktprobe dazu b) „Liegt Q auf dieser Tangente?“; waagrecht a) Ableitung und
+  Stellen, b) Art (Frage ohne die Stellen) und waagrechte Tangenten (bei $e^{\pm x}$ mal Winkelfunktion nur die Art); beides dazu c)
+  Tangente an einer Stelle; durch a) Ableitung, Ansatz, Berührstellen, b) Tangenten (Frage ohne „beiden“); Parameter a) Ableitung, Höhe und
+  Steigung mit $a$, $a$; b) Tangente; parallel a) Ableitung(en) und Stellen, b) Tangenten (Frage ohne die Stelle). Punkte: Ableitung,
+  Stellen, Art, Ansatz, Berührstellen, $a$, Tangenten durch P bzw. an mehreren Stellen je 1,5, sonst 1; zusammen 3,5 bis 7,5.
+- **Eintippen:** Ableitung und Tangente als Term (Tastatur `derivative` mit $e$ und $\pi$, Vergleich an mehreren Stellen, erkannt werden
+  die angezeigten falschen Antworten), Stellen als Liste mit Semikolon (`listEntries`), $a$ als Zahl. Nicht bei Ableitungen mit $a$ oder
+  zwei Ableitungen.
+- **Folgefehler:** Berührpunkt und Steigung mit der eigenen Ableitung (gewählt oder eingetippt; Höhe weiter aus $f$), Stellen mit
+  waagrechter Tangente mit der eigenen Ableitung (die angezeigte falsche Antwort desselben Fehlers, wenn sie genau deren Nullstellen nennt),
+  Ansatz mit der eigenen Ableitung, Tangente mit dem eigenen Berührpunkt, Punktprobe mit der eigenen Tangente, waagrechte Tangenten,
+  Tangenten durch P und parallele Tangenten an den eigenen Stellen (auch Brüche, außer mit e-Funktion; Werte mit den eigenen Antworten
+  dürfen krummer sein als die der Aufgabe). Ohne Folgefehler: Berührstellen nach einem falschen Ansatz, Stellen gleicher Steigung,
+  Höhe und Steigung mit $a$, $a$ und die Tangente nach einem falschen $a$ (die Rechnung mit $a$ steckt in der Tätigkeit).
+- **Nichts verraten:** Die Antworten zu „Art der Stellen“ nennen die Stellen, die zum Ansatz die Ableitung; beide Fragen kommen deshalb erst,
+  wenn die Frage davor beantwortet ist (`dependsOn`). Dafür liefern `tangentTasks.ts`, `tangentSteps.ts`,
+  `tangentKinds.ts` die Texte der Antworten und die falschen Antworten mit ihren Werten (`pointCandidates`, `equationCandidates`,
+  `horizontalText`, `probeClaim`, `tangentAt`, `linesText`, `pairText`); die Tätigkeit ist unverändert.
+- **Bild:** nach der Abgabe der Graph der Tätigkeit mit den Tangenten (`resultGraph`).
+- **Tests** (`mathExam/tangents.test.ts`, nicht in den gemeinsamen von `mathExam.test.ts`): Punkte, lesbar, alles richtig gibt alle Punkte;
+  Gegenprobe an der angezeigten Funktion mit Kommazahlen (Ableitung als Differenzenquotient, jede Tangente berührt an ihrer Stelle, geht
+  durch P bzw. Q, $f' = 0$ an den Stellen und kein weiterer Vorzeichenwechsel, $f' = g'$); Folgefehler für jede falsche frühere Antwort
+  (weitergerechnet volle Punkte, Tangente durch den eigenen Berührpunkt), Kette Ableitung → Berührpunkt → Tangente → Punktprobe,
+  eingetippte falsche Ableitung wie gewählt, Folgefehler fehlen nicht (nach jedem falschen Berührpunkt, jeder falschen Tangente, allen
+  falschen Stellen außer den erlaubten Fällen); Eintippen; weder Frage noch Antwort zur Auswahl verrät eine frühere Antwort; Anteile der
+  Arten; Abwechslung. Browser-Tests in `e2e/math-exam.spec.ts`. Die unabhängige Prüfung rechnete 600 Aufgaben mit 2 442 Fragen, 2 270
+  Folgefehlern und etwa 6 000 Eingaben mit eigener Rechnung nach (Mathematik ohne Befund); behoben: 152 fehlende Folgefehler (Bruchzahlen
+  als Stellen, zu enge Zahlengrenzen), Stellen und Ansatz rechnen jetzt mit der eigenen Ableitung weiter, die Antworten zu Art und Ansatz
+  verrieten Stellen bzw. Ableitung. Nebenbei: Auf der Lernkarte „Tangente durch einen gegebenen Punkt“ (7b) standen in einem Satz
+  „left(“ und ein Steuerzeichen statt der Formel; ein Test der Lernkarten verbietet jetzt Steuerzeichen.
 
 ## Bekannte Risiken
 

@@ -78,17 +78,27 @@ export const linX = (r: number) => (r === 0 ? 'x' : r > 0 ? `x - ${r}` : `x + ${
 // Achsenabschnitt der Tangente an der Stelle x0 mit Höhe y0 und Steigung m
 export const interceptOf = (x0: number, y0: EVal, m: EVal): EVal => evSub(y0, evScale(m, rat(x0)))
 
+// Antwort „Tangentengleichung“ und ihre falschen Antworten mit Steigung und Achsenabschnitt (seit 7c auch für die Folgefehler der
+// Klausuraufgabe)
+export const lineContent = (m: EVal, b: EVal) => math(`t(x) = ${lineLatex(m, b)}`)
+export type LineCandidate = Wrong & { readonly m: EVal; readonly b: EVal }
+export function equationCandidates(x0: number, y0: EVal, m: EVal): LineCandidate[] {
+  const out: LineCandidate[] = []
+  const push = (mm: EVal, bb: EVal, rule: string) => out.push({ content: lineContent(mm, bb), rule, m: mm, b: bb })
+  if (x0 !== 0) {
+    push(m, evAdd(y0, evScale(m, rat(x0))), 'unt-tan-eq-sign')
+    push(m, y0, 'unt-tan-eq-intercept')
+  }
+  if (!evEq(y0, m)) push(y0, evSub(m, evScale(y0, rat(x0))), 'unt-tan-swap')
+  const inv = evRecip(m)
+  if (inv) push(evNeg(inv), evAdd(y0, evScale(inv, rat(x0))), 'unt-tan-eq-normal')
+  return out
+}
+
 export function equationStep(rng: Rng, x0: number, y0: EVal, m: EVal): GuidedStep {
   const b = interceptOf(x0, y0, m)
-  const content = (mm: EVal, bb: EVal) => math(`t(x) = ${lineLatex(mm, bb)}`)
-  const wrongs: Wrong[] = []
-  if (x0 !== 0) {
-    wrongs.push({ content: content(m, evAdd(y0, evScale(m, rat(x0)))), rule: 'unt-tan-eq-sign' })
-    wrongs.push({ content: content(m, y0), rule: 'unt-tan-eq-intercept' })
-  }
-  if (!evEq(y0, m)) wrongs.push({ content: content(y0, evSub(m, evScale(y0, rat(x0)))), rule: 'unt-tan-swap' })
-  const inv = evRecip(m)
-  if (inv) wrongs.push({ content: content(evNeg(inv), evAdd(y0, evScale(inv, rat(x0)))), rule: 'unt-tan-eq-normal' })
+  const content = lineContent
+  const wrongs = equationCandidates(x0, y0, m)
   // m · (x − x₀) + f(x₀) ohne „1 ·“ und „+ 0“
   const ml = evLatex(m)
   const factor = ml === '1' ? '' : ml === '-1' ? '-' : `${paren(ml)} \\cdot `
