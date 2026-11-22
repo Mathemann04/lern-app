@@ -1,4 +1,4 @@
-import { coolingLines } from '../wk/generators/zustand.ts'
+import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
 import type { Card, ChemCardExample } from './cards.ts'
 
@@ -33,6 +33,15 @@ function coolingExample(systemId: string, c0: number): ChemCardExample {
   return {
     chemTask: T`Was zeigt die Abkühlkurve der Legierung mit $${c0}\,\%$ B im erfundenen System ${system.a}-${system.b} (Bild oben)?`,
     lines: coolingLines(diagramOf(system), c0).map((label) => ({ label })),
+  }
+}
+
+// Beispiel zum Erstarrungsintervall (Schritt 2b-2): Beginn, Ende und ΔT rechnet die Engine, nur erfundene Systeme
+function intervalExample(systemId: string, c0: number): ChemCardExample {
+  const system = phaseSystemById(systemId)!
+  return {
+    chemTask: T`Wie groß ist das Erstarrungsintervall der Legierung mit $${c0}\,\%$ B im erfundenen System ${system.a}-${system.b}?`,
+    lines: intervalLines(diagramOf(system), c0),
   }
 }
 
@@ -286,7 +295,15 @@ Ist ein Stoff im festen Zustand unlöslich, endet die Konode auf der Achse des r
 In einem Feld mit nur einer Phase gibt es keine Konode: Die Phase hat die Zusammensetzung der Legierung.`,
     when: 'Wenn nach den Zusammensetzungen oder Anteilen der Phasen bei einer Temperatur gefragt ist.',
     examples: [readingExample('ab-linse-1', 60, 1000), readingExample('ab-peritektisch-1', 60, 850)],
-    errors: ['wk-mis-zd-erste-kristalle', 'wk-mis-zd-konode-enden', 'wk-mis-zd-rein-zuerst', 'wk-mis-zd-konode-senkrecht', 'wk-zd-konode-vertauscht', 'wk-zd-konode-legierung'],
+    errors: [
+      'wk-mis-zd-erste-kristalle',
+      'wk-mis-zd-konode-enden',
+      'wk-mis-zd-rein-zuerst',
+      'wk-mis-zd-konode-senkrecht',
+      'wk-mis-zd-konode-einphasig',
+      'wk-zd-konode-vertauscht',
+      'wk-zd-konode-legierung',
+    ],
   },
   {
     id: 'wk-zd-typen',
@@ -326,6 +343,7 @@ Ein Sonderfall sind intermetallische Phasen wie $\ce{CuAl2}$: eigenes Gitter, fe
       'wk-mis-zd-metalle-immer',
       'wk-mis-zd-einlagerung',
       'wk-mis-zd-randloeslichkeit',
+      'wk-mis-zd-pb-oben',
       'wk-zd-typ-unmischbar',
       'wk-zd-typ-linse',
       'wk-zd-typ-eutektisch',
@@ -369,6 +387,7 @@ Kurznamen: vorn das Grundmetall, dahinter das zweite Element mit seinem Anteil i
       'wk-mis-zd-phasenregel-2',
       'wk-mis-zd-phasenregel-linie',
       'wk-mis-zd-kurzname',
+      'wk-mis-zd-kennwerte',
       'wk-zd-kurzname-anteil',
       'wk-zd-kurzname-atom',
     ],
@@ -413,7 +432,9 @@ Umgekehrt baut man ein Diagramm aus Abkühlkurven: Die oberen Knicke ergeben die
     note: T`Die neue Phase β wächst als Hülle um die alte Phase α, die sich dabei auflöst: alte Phase als Kern, neue als Hülle. Felder: $S$, $\alpha + S$, $\beta + S$, $\alpha$, $\beta$ und $\alpha + \beta$.
 Zum Vergleich das Eutektikum: Dort zerfällt eine Schmelze bei einer Temperatur in zwei feste Phasen ($S \to \alpha + \beta$), und die Waagrechte liegt unter beiden Schmelztemperaturen.
 Intermetallische Phasen wie $\ce{CuAl2}$ (auch θ-Phase) haben ein eigenes Gitter und eine feste Zusammensetzung und sind fast immer spröde. Scheiden sie sich fein aus einem Mischkristall aus, behindern sie die Versetzungen und machen die Legierung fester.
-Presst man einen Aluminium- und einen Kupferblock warm aneinander, wachsen an der Grenze durch Diffusion Schichten intermetallischer Phasen, umso dicker, je länger und heißer.`,
+Presst man einen Aluminium- und einen Kupferblock warm aneinander, wachsen an der Grenze durch Diffusion Schichten intermetallischer Phasen, umso dicker, je länger und heißer.
+Auch ein Eutektikum kann eine intermetallische Phase enthalten: Auf der Aluminiumseite des Systems Aluminium-Kupfer erstarrt die Restschmelze zu Aluminium-Mischkristallen und $\ce{Al2Cu}$.
+In $\ce{Al2Cu}$ ist jedes dritte Atom ein Kupferatom. Weil Kupferatome schwerer sind als Aluminiumatome, ist ihr Anteil an der Masse (Gewichtsprozent) größer als ihr Anteil an den Atomen (Atomprozent).`,
     when: 'Wenn eine Waagrechte zwischen den Schmelztemperaturen liegt oder nach intermetallischen Phasen gefragt ist.',
     examples: [
       {
@@ -425,6 +446,46 @@ Presst man einen Aluminium- und einen Kupferblock warm aneinander, wachsen an de
         lines: [{ label: 'Feste Zusammensetzung mit eigenem Gitter: eine intermetallische Phase' }, { label: 'Deshalb ist sie spröde; fein ausgeschieden macht sie Aluminium fester' }],
       },
     ],
-    errors: ['wk-mis-zd-peri-unter', 'wk-mis-zd-eu-peri', 'wk-mis-zd-peri-fest', 'wk-mis-zd-intermetallisch-duktil', 'wk-mis-zd-intermetallisch-beliebig'],
+    errors: [
+      'wk-mis-zd-peri-unter',
+      'wk-mis-zd-eu-peri',
+      'wk-mis-zd-peri-fest',
+      'wk-mis-zd-intermetallisch-duktil',
+      'wk-mis-zd-intermetallisch-beliebig',
+      'wk-mis-zd-eutektikum-nur-mk',
+      'wk-mis-zd-keine-diffusion',
+      'wk-mis-zd-atomprozent',
+    ],
+  },
+  // ---------------------------------------------------------------- Zustandsdiagramme lesen (Schritt 2b-2)
+  {
+    id: 'wk-zd-erstarrung',
+    topic: ZUSTAND,
+    title: 'Erstarrungsweg und Erstarrungsintervall',
+    level: 2,
+    figures: ['wk-zd:ab-eutektisch-1'],
+    rules: [],
+    formulas: [T`\Delta T = T_\text{Liq} - T_\text{Sol}`],
+    memo: 'Den Erstarrungsweg einer Legierung liest man an ihrer Senkrechten von oben nach unten ab: Wo beginnt die Erstarrung, welche Kristalle wachsen zuerst, wo erstarrt die letzte Schmelze? Der Abstand zwischen Beginn und Ende ist das Erstarrungsintervall.',
+    note: T`Untereutektisch heißt: weniger B als die eutektische Zusammensetzung $c_E$, die Legierung liegt links vom eutektischen Punkt. Übereutektisch heißt: mehr B, rechts davon. Gemeint ist die Zusammensetzung, nicht die Temperatur.
+Untereutektisch, und die Senkrechte trifft die eutektische Waagrechte: An der Liquidus wachsen Primärkristalle der A-Seite, bei Unlöslichkeit im Festen aus reinem A (bei Bi-Cd reines Bismut), bei Randlöslichkeit α-Mischkristalle. Sie entziehen der Schmelze vor allem A, die Restschmelze wird reicher an B und wandert entlang der Liquidus bis $c_E$. Bei $T_E$ erstarrt sie als Eutektikum, darunter liegen Primärkristalle im Eutektikum. Übereutektisch läuft es spiegelbildlich.
+Genau eutektisch: Die ganze Schmelze erstarrt bei $T_E$ gleichzeitig zu zwei festen Phasen, einem feinen Gefüge aus Lamellen.
+Im Randfeld trifft die Senkrechte die eutektische Waagrechte nicht: Die Legierung erstarrt ganz zu Mischkristallen, ohne Eutektikum. Schneidet sie darunter die Solvus, scheidet sich dort die zweite Kristallart aus.
+Erstarrungsintervall: $T_\text{Liq}$ liest man an der Liquidus ab, $T_\text{Sol}$ dort, wo die letzte Schmelze erstarrt, an der Solidus oder auf einer Waagrechten, die die Senkrechte trifft und unter der keine Schmelze mehr übrig ist. Bei genau eutektischer Zusammensetzung ist $\Delta T = 0\,\mathrm{K}$. Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.`,
+    when: 'Wenn du beschreiben sollst, wie eine Legierung erstarrt, oder nach dem Erstarrungsintervall gefragt ist.',
+    examples: [intervalExample('ab-eutektisch-1', 30), intervalExample('ab-linse-1', 50)],
+    errors: [
+      'wk-mis-zd-eutektikum-bereich',
+      'wk-mis-zd-untereutektisch-temperatur',
+      'wk-mis-zd-unter-ueber',
+      'wk-mis-zd-restschmelze',
+      'wk-mis-zd-primaer-mk',
+      'wk-zd-ende-liquidus',
+      'wk-zd-ende-solvus',
+      'wk-zd-ende-waagrechte',
+      'wk-zd-intervall-kelvin',
+      'wk-zd-intervall-null',
+      'wk-zd-intervall-temperatur',
+    ],
   },
 ]

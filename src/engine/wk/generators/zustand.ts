@@ -10,7 +10,9 @@ import {
   type DiagramLine,
   type DiagramType,
   type Field,
+  type HorizontalLine,
   LINE_NAMES,
+  LINE_NAMES_DATIVE,
   type LineKind,
   PHASE_SYSTEMS,
   type Phase,
@@ -37,6 +39,7 @@ import { type WkCalc, type WkGenerator, wkChoices } from './shared.ts'
 // - abkuehlkurve: Knicke und Haltepunkte der Abkühlkurve einer Legierung (Vertiefung beschriftet, Klausurniveau ohne Namen)
 // - deuten: Klausurniveau, unbeschriftetes Diagramm wie auf dem Aufgabenblatt: Typ, Feld, dann Konode oder Abkühlkurve
 // - kurzname: Was bedeutet ein Kurzname wie CuNi25? (Grundlagen)
+// - intervall: Klausurniveau, unbeschriftet: An welcher Linie endet die Erstarrung, wie groß ist ΔT = T_Liq − T_Sol? (2b-2)
 
 const T = String.raw
 const FELDER = ['wk-zd-felder']
@@ -44,6 +47,7 @@ const TYPEN = ['wk-zd-typen']
 const KONODE = ['wk-zd-konode']
 const ABKUEHLUNG = ['wk-zd-abkuehlkurve']
 const BEGRIFFE = ['wk-zd-begriffe']
+const ERSTARRUNG = ['wk-zd-erstarrung']
 
 // erfundene Systeme; mit eingezeichnetem Punkt, Linie oder Konode nur solche mit Mischkristallen oder Kristallen (ohne Fe-Pb-Typ)
 export const READING_SYSTEMS: readonly PhaseSystem[] = PHASE_SYSTEMS.filter((s) => !s.source)
@@ -743,6 +747,171 @@ function temperatureTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): 
   return null
 }
 
+// ---------------------------------------------------------------- Erstarrungsintervall (Klausurniveau, Schritt 2b-2)
+
+// Erst die Linie, an der die letzte Schmelze erstarrt (Antworten sind Namen von Linien, so gibt es keine Ablesetoleranz),
+// dann ΔT = T_Liq − T_Sol als Zahl. Getrennte Fragen nach Beginn und Ende als Temperatur gingen selten: Ihre falschen
+// Antworten liegen meist näher als einen Strich der Achse an der richtigen (Regeln §6).
+
+// Linie, an der die Erstarrung endet: die Waagrechte, wenn auf ihr die letzte Schmelze erstarrt, sonst die Solidus
+const endLineOf = (end: CoolingEvent): LineKind => (end.kind === 'halt' ? end.line : 'solidus')
+
+// falsche Linien für das Ende: die Liquidus (Beginn und Ende vertauscht), die Solvus (liegt schon im Festen), bei einem Ende
+// auf der Solidus die Waagrechte des Systems (oder die eutektische, wenn es keine hat), bei einem Ende auf einer Waagrechten
+// die andere Waagrechte; nie „Soliduslinie“ bei einer Waagrechten (so darf sie zwischen ihren Enden heißen, Regeln §4)
+export function endLineWrongs(s: PhaseSystem, end: LineKind): WrongAnswer[] {
+  const horizontal = diagramOf(s).lines.find((l) => !isCurveLine(l) && l.kind !== 'melting')?.kind ?? 'eutectic'
+  const out: WrongAnswer[] = [
+    { rule: 'wk-zd-ende-liquidus', ...LINE_ANSWER('liquidus') },
+    { rule: 'wk-zd-ende-solvus', ...LINE_ANSWER('solvus') },
+  ]
+  if (end === 'solidus') out.push({ rule: 'wk-zd-ende-waagrechte', ...LINE_ANSWER(horizontal) })
+  else out.push({ rule: 'wk-zd-eu-peri', ...LINE_ANSWER(end === 'eutectic' ? 'peritectic' : 'eutectic') })
+  return out
+}
+
+// falsche Erstarrungsintervalle aus typischen Fehlern, alle mindestens einen Strich der Temperaturachse von der Lösung und
+// voneinander entfernt (ΔT gilt wie eine abgelesene Temperatur): null wegen des Haltepunkts, Schmelztemperatur des reinen
+// Stoffs statt der Liquidus, Spiegelbild der Legierung, Solvus oder eine Waagrechte, die nicht das Ende ist, als Ende, eine
+// der beiden Temperaturen statt der Differenz; zuletzt die Differenz wie eine Temperatur in Kelvin umgerechnet und Liquidus
+// und Solidus vertauscht (negativ). Die Aufgabe nimmt die ersten drei (EASY_INTERVAL_RULES nur, wenn sonst nichts bleibt).
+export function intervalWrongs(d: Diagram, c0: number): { rule: string; value: number }[] {
+  const s = d.system
+  const own = solidification(d, c0)
+  if (!own) return []
+  const [liq, sol] = [readT(own.start), readT(own.end)]
+  const dT = liq - sol
+  const mirror = solidification(d, 100 - c0)
+  const solvus = coolingEvents(d, c0).find((e) => e.kind === 'schwach' && e.t < own.end.t)
+  const horizontal = d.lines.find((l): l is HorizontalLine => !isCurveLine(l) && l.kind !== 'melting' && l.t < own.start.t && Math.abs(l.t - own.end.t) > 1)
+  // Schmelztemperatur des reinen Stoffs dieser Seite statt der Liquidus, nur wenn sie über dem Ende der Erstarrung liegt
+  const pure = c0 < 50 ? s.tA : s.tB
+  // Fehler beim Ablesen zuerst; „273 dazu“ und das negative Intervall gibt es immer, sie füllen auf
+  const candidates = [
+    ...(own.start.kind === 'knick' && own.end.kind === 'halt' ? [{ rule: 'wk-zd-intervall-null', value: 0 }] : []),
+    ...(pure > sol ? [{ rule: 'wk-zd-schmelzpunkt-rein', value: pure - sol }] : []),
+    ...(mirror ? [{ rule: 'wk-zd-achse-a', value: readT(mirror.start) - readT(mirror.end) }] : []),
+    ...(solvus ? [{ rule: 'wk-zd-ende-solvus', value: liq - readT(solvus) }] : []),
+    ...(horizontal ? [{ rule: 'wk-zd-ende-waagrechte', value: liq - horizontal.t }] : []),
+    { rule: 'wk-zd-intervall-temperatur', value: liq },
+    { rule: 'wk-zd-intervall-temperatur', value: sol },
+    { rule: 'wk-zd-intervall-kelvin', value: dT + 273 },
+    { rule: 'wk-zd-liquidus-solidus', value: -dT },
+  ]
+  const step = temperatureStep(s)
+  const kept: { rule: string; value: number }[] = []
+  for (const w of candidates) if ([dT, ...kept.map((k) => k.value)].every((v) => Math.abs(v - w.value) >= step)) kept.push(w)
+  return kept
+}
+
+const kelvin = (v: number) => T`${num(v)}\,\mathrm{K}`
+
+// leicht zu erkennende falsche Intervalle (negativ, „273 dazu“): nur, wenn es zu wenige andere gibt; jede Aufgabe hat
+// mindestens einen falschen Wert aus einem anderen Fehler (sonst ließe sich die Lösung ohne Ablesen finden)
+const EASY_INTERVAL_RULES: ReadonlySet<string> = new Set(['wk-zd-intervall-kelvin', 'wk-zd-liquidus-solidus'])
+
+// Weg der Senkrechten bis zum Ende der Erstarrung in Worten, ohne Temperaturen (die braucht erst der nächste Schritt)
+function endReason(d: Diagram, c0: number, end: CoolingEvent): string {
+  const line = endLineOf(end)
+  const events = coolingEvents(d, c0)
+  const parts = ['Gehe bei $c_0$ von oben nach unten: Zuerst trifft die Senkrechte die Liquidus, dort beginnt die Erstarrung.']
+  for (const e of events.filter((x) => x.kind === 'halt' && x.t > end.t)) {
+    parts.push(`Auf der ${LINE_NAMES_DATIVE[e.line]} wird nur ein Teil der Schmelze umgesetzt; darunter ist noch Schmelze da.`)
+  }
+  const horizontal = d.lines.find((l): l is HorizontalLine => !isCurveLine(l) && l.kind !== 'melting')
+  if (line === 'solidus' && horizontal && (c0 < horizontal.c1 || c0 > horizontal.c2)) parts.push(`Die ${LINE_NAMES[horizontal.kind]} reicht nicht bis zu dieser Legierung.`)
+  parts.push(`Ganz erstarrt ist die Legierung an der ${LINE_NAMES_DATIVE[line]}: Darunter liegt keine Schmelze mehr.`)
+  if (events.some((x) => x.kind === 'schwach' && x.t < end.t)) parts.push('Die Solvus darunter liegt schon im Festen; dort beginnt nur eine Ausscheidung.')
+  return parts.join(' ')
+}
+
+// Erstarrungsintervall einer Legierung in Zeilen (für Lernkarten), abgelesen wie in der Aufgabe
+export function intervalLines(d: Diagram, c0: number): { label: string; latex?: string }[] {
+  const own = solidification(d, c0)
+  if (!own) return []
+  const [liq, sol] = [readT(own.start), readT(own.end)]
+  return [
+    { label: `Beginn an der Liquidus: ${tempText(own.start)}` },
+    { label: `Ende an der ${LINE_NAMES_DATIVE[endLineOf(own.end)]}: ${tempText(own.end)}` },
+    { label: 'Erstarrungsintervall', latex: T`\Delta T = T_\text{Liq} - T_\text{Sol} \approx ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(liq - sol)}` },
+  ]
+}
+
+function intervalTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkCalc | null {
+  for (let attempt = 0; attempt < (focus ? 40 : 3); attempt++) {
+    const s = rng.pick(SOLID_SYSTEMS)
+    const d = diagramOf(s)
+    const c0 = rng.pick(coolingAlloys(s))
+    const own = solidification(d, c0)
+    if (!own) continue
+    const [liq, sol] = [readT(own.start), readT(own.end)]
+    const dT = liq - sol
+    // kleine Intervalle ließen sich nicht sicher ablesen
+    if (dT < temperatureStep(s) / 2) continue
+    const end = endLineOf(own.end)
+    const allWrong = intervalWrongs(d, c0)
+    if (!allWrong.some((w) => !EASY_INTERVAL_RULES.has(w.rule))) continue
+    // gefragter Fehler zuerst, sonst die ersten drei: schwer zu erkennende vor den leichten
+    const wrongValues = [...allWrong.filter((w) => w.rule === focus), ...allWrong.filter((w) => w.rule !== focus)].slice(0, 3)
+    if (wrongValues.length < 2) continue
+    const figure = figureId(s, ['leer'])
+    const legierung = T`Legierung mit $c_0 = ${pct(c0)}$ B`
+    // T_Liq liegt an einer gebogenen Linie und ist deshalb gerundet abgelesen
+    const sign = T`\approx`
+    const endStep: GuidedStep = {
+      id: 'ende',
+      title: 'Ende der Erstarrung',
+      question: `${legierung}: An welcher Linie ist sie beim Abkühlen ganz erstarrt?`,
+      choices: choicesOf(rng, LINE_ANSWER(end), endLineWrongs(s, end), focus),
+      hint: 'Gehe bei $c_0$ senkrecht von oben nach unten. Unter welcher Linie liegt keine Schmelze mehr? Trifft die Senkrechte eine Waagrechte, prüfe, ob darunter noch Schmelze übrig ist.',
+      explanation: {
+        detailed: endReason(d, c0, own.end),
+        short: `An der ${LINE_NAMES_DATIVE[end]}.`,
+      },
+      established: T`\text{Ende an der ${LINE_NAMES_DATIVE[end]}}`,
+      cards: ERSTARRUNG,
+      figure,
+    }
+    const intervalStep: GuidedStep = {
+      id: 'intervall',
+      title: 'Erstarrungsintervall',
+      question: T`Wie groß ist das Erstarrungsintervall $\Delta T$ der ${legierung}?`,
+      choices: choicesOf(
+        rng,
+        { key: String(dT), content: `$${kelvin(dT)}$` },
+        wrongValues.map((w) => ({ rule: w.rule, key: String(w.value), content: `$${kelvin(w.value)}$` })),
+        focus,
+      ),
+      hint: T`Lies ab, wo die Senkrechte bei $c_0$ die Liquidus trifft ($T_\text{Liq}$) und wo die Erstarrung endet ($T_\text{Sol}$). Das Intervall ist der Abstand dazwischen.`,
+      explanation: {
+        detailed: T`Die Erstarrung beginnt an der Liquidus bei ${tempText(own.start)} und endet an der ${LINE_NAMES_DATIVE[end]} bei ${tempText(own.end)}: $\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$. Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.`,
+        short: T`$\Delta T ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$.`,
+      },
+      established: T`\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${kelvin(dT)}`,
+      cards: ERSTARRUNG,
+      figure,
+    }
+    const steps = [endStep, intervalStep]
+    if (steps.some((x) => x.choices.length < 3)) continue
+    if (focus && !steps.some((x) => x.choices.some((ch) => ch.errorRuleId === focus)) && attempt < 39) continue
+    return {
+      task: {
+        ref,
+        instruction: 'Bestimme das Erstarrungsintervall',
+        note: 'Das Diagramm hat keine Namen der Felder und Linien.',
+        functionLatex: T`c_0 = ${pct(c0)}\ \mathrm{B}`,
+        steps,
+        cards: ERSTARRUNG,
+        resultText: T`Die ${legierung} erstarrt von ${tempText(own.start)} bis ${tempText(own.end)} (${LINE_NAMES[end]}): $\Delta T ${sign} ${kelvin(dT)}$.`,
+        resultFigure: figureId(s, []),
+      },
+      form: `intervall:${level}:${s.id}:${end}:${c0 < 50 ? 'links' : 'rechts'}`,
+      substance: s.id,
+    }
+  }
+  return null
+}
+
 // ---------------------------------------------------------------- Deuten wie auf dem Aufgabenblatt (Klausurniveau)
 
 function interpretTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkCalc | null {
@@ -912,6 +1081,24 @@ export const ZUSTAND_GENERATORS: readonly WkGenerator[] = [
       'wk-zd-gemeinsame-schmelze',
     ],
     generate: (level, rng, ref, focus) => coolingTask(level, rng, ref, focus),
+  },
+  {
+    kind: 'intervall',
+    part: 'felder-linien',
+    weights: { 3: 1 },
+    errors: [
+      'wk-zd-ende-liquidus',
+      'wk-zd-ende-solvus',
+      'wk-zd-ende-waagrechte',
+      'wk-zd-eu-peri',
+      'wk-zd-liquidus-solidus',
+      'wk-zd-intervall-kelvin',
+      'wk-zd-intervall-null',
+      'wk-zd-intervall-temperatur',
+      'wk-zd-schmelzpunkt-rein',
+      'wk-zd-achse-a',
+    ],
+    generate: (level, rng, ref, focus) => intervalTask(level, rng, ref, focus),
   },
   {
     kind: 'deuten',

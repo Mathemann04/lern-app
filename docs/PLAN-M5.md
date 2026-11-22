@@ -1,8 +1,8 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
-2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026). Nächster Schritt: 2b-2 (Wissensfragen der Zustandsdiagramme auf
-15 je Stufe, Erstarrungsintervall).
+2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026). Nächster Schritt: 2c (Fragearten „Im Bild
+antippen“ und „Beschriften“, Abkühlkurve als Bild).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -367,9 +367,16 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Worten, auf Klausurniveau „Deuten“ (Typ, Feld, Konode oder Abkühlkurve); nur erfundene Systeme (15, je Typ drei). 25
      Wissensfragen, 37 Denkfehler, 29 Ablesefehler, drei neue Lernkarten (Begriffe, Abkühlkurve, Peritektikum), gezieltes
      Üben, Bild im Ergebnis (beschriftet mit Punkt und Konode).
-   - **2b-2:** Wissensfragen auf mindestens 15 je Stufe (vor allem Zustand und Konode, Abkühlkurven, Diagramm aus
-     Abkühlkurven, Erstarrungsweg in Worten, Al-Cu und Al₂Cu), auf Klausurniveau das Erstarrungsintervall
-     $\Delta T = T_\text{Liq} - T_\text{Sol}$ als Ableseaufgabe.
+   - **2b-2 (fertig, 22.11.2026, lokal ohne GitHub):** 45 Wissensfragen (15 je Stufe; neu: Nutzen der Diagramme, Fe-Pb
+     flüssig, Wozu die Konode, Al₂Cu als intermetallische Phase, eutektische Schmelze, untereutektisch; Diagramm aus
+     Abkühlkurven, Typ aus Abkühlkurven, Erstarrungsweg untereutektisch, Eutektikum Al + Al₂Cu, Ausscheidung von Al₂Cu,
+     Al- und Cu-Block, Mischkristalle beim Erstarren; Erstarrungsweg im Randfeld mit Ausscheidung, übereutektisch,
+     Primärkristalle bei Bi-Cd, ΔT am eutektischen Punkt, Abkühlkurven deuten, Atom- und Gewichtsprozent von Al₂Cu aus den
+     Molmassen der Chemie, Waagrechte als Solidus), 11 neue Denkfehler (48). Auf Klausurniveau die Ableseaufgabe
+     `intervall` im unbeschrifteten Diagramm: erst „An welcher Linie ist sie ganz erstarrt?“ (Namen von Linien als
+     Antworten), dann $\Delta T = T_\text{Liq} - T_\text{Sol}$ in K; sechs neue Ablesefehler (35). Getrennte Fragen nach
+     Beginn und Ende als Temperatur gingen nicht: Ihre falschen Antworten lagen fast nie einen Strich auseinander
+     (docs/ENTSCHEIDUNGEN.md). Lernkarte „Erstarrungsweg und Erstarrungsintervall“ (`wk-zd-erstarrung`).
    - **2c:** neue Fragearten „Im Bild antippen“ und „Beschriften“ (allgemein in `src/ui/guided/`, auch für Physik und
      Mechanik), im Thema eingesetzt; Abkühlkurve als Bild.
 3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
@@ -475,6 +482,13 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Abkühlkurve | `wk-zd-ak-solvus-erfunden` | Ausscheidung ohne Schnitt mit der Solvus | schwacher Knick zu viel |
 | Abkühlkurve | `wk-zd-ak-eutektikum-ohne-waagrechte` | Eutektikum, obwohl die Senkrechte die Waagrechte nicht trifft | $c_0 < c_{\alpha,\max}$: Haltepunkt bei $T_E$ |
 | Abkühlkurve | `wk-zd-ak-waagrechte-uebersehen` | Haltepunkt auf der Waagrechten übersehen | Knick → Haltepunkt wird Knick → Knick |
+| Erstarrungsintervall | `wk-zd-ende-liquidus` | Liquidus als Ende der Erstarrung | Ende auf der eutektischen Waagrechten → „Liquiduslinie“ |
+| Erstarrungsintervall | `wk-zd-ende-solvus` | Solvus als Ende der Erstarrung | $T_\text{Sol} \to T_\text{Solvus}$ (Randfeld: 570 K statt 150 K) |
+| Erstarrungsintervall | `wk-zd-intervall-temperatur` | eine Temperatur statt der Differenz | $\Delta T = 510\,\text{K}$ ($T_\text{Liq}$) statt $210\,\text{K}$ |
+| Erstarrungsintervall | `wk-zd-ende-waagrechte` | Waagrechte als Ende, obwohl dort nicht die letzte Schmelze erstarrt | Ende an der Solidus → „peritektische Waagrechte“ |
+| Erstarrungsintervall | `wk-zd-intervall-kelvin` | Differenz wie eine Temperatur in Kelvin umgerechnet | $\Delta T = 130\,\text{K} \to 403\,\text{K}$ |
+| Erstarrungsintervall | `wk-zd-intervall-null` | wegen des Haltepunkts kein Intervall | Knick → Haltepunkt: $\Delta T = 0\,\text{K}$ statt $210\,\text{K}$ |
+| Erstarrungsintervall | `wk-zd-schmelzpunkt-rein`, `wk-zd-achse-a`, `wk-zd-liquidus-solidus`, `wk-zd-eu-peri` | wie oben, hier mit $\Delta T$ bzw. der Linie am Ende | $T_\mathrm{A} - T_\text{Sol}$ statt $T_\text{Liq} - T_\text{Sol}$; $-\Delta T$ |
 
 ## Offene Fragen an den Nutzer
 

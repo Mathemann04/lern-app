@@ -252,3 +252,35 @@ test('Zustandsdiagramme lesen (Schritt 2b-1): Thema mit Unterthemen, Ableseaufga
   }
   expect(errors).toEqual([])
 })
+
+test('Zustandsdiagramme lesen (Schritt 2b-2): Erstarrungsintervall auf Klausurniveau, neue Lernkarte, Frage mit Molmassen', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Klausurniveau: erst die Linie, an der die Erstarrung endet, dann ΔT; das Diagramm ohne Namen steht in beiden Schritten
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-10001')
+  await expect(page.locator('#question')).toContainText('ganz erstarrt')
+  await expect(page.locator('[data-testid="phase-figure"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="phase-figure"] [data-label]')).toHaveCount(0)
+  const names = await answers(page).allTextContents()
+  await answers(page).nth(names.findIndex((t) => t.includes('Liquiduslinie'))).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/beginnt die Erstarrung erst/).first()).toBeVisible()
+  await expectCleanPage(page, 'Ende der Erstarrung')
+  await solveWholeTask(page)
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  await expect(page.locator('[data-testid="phase-figure"]').first()).toHaveAttribute('data-system', 'ab-eutektisch-1')
+  await expectCleanPage(page, 'Erstarrungsintervall gelöst')
+
+  // Neue Lernkarte mit dem Erstarrungsintervall als Formel und einem Beispiel aus der Engine
+  await page.goto('./#/karten/wk-zustandsdiagramme/wk-zd-erstarrung')
+  await expect(page.getByRole('heading', { name: 'Erstarrungsweg und Erstarrungsintervall' })).toBeVisible()
+  await expect(page.getByText('Beginn an der Liquidus').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Erstarrungsweg')
+
+  // Wissensfrage 314 (Atom- und Gewichtsprozent): Bruch mit den Molmassen in der Erklärung setzt sich sauber
+  await page.goto('./#/ueben/wk-zustandsdiagramme/3-515700')
+  await expect(page.locator('#question')).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Frage Atom- und Gewichtsprozent gelöst')
+  expect(errors).toEqual([])
+})

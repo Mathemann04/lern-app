@@ -1,11 +1,18 @@
+import { elementMolarMass } from '../../chem/molarMass.ts'
 import type { MatchQuestion, MultiChoice, OrderQuestion, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
+import { ratToNumber } from '../../rational.ts'
+import { metalById } from '../materials.ts'
+import { phaseSystemById } from '../phaseDiagram.ts'
 
-// Wissensfragen im Thema „Zustandsdiagramme lesen“ (M5 Schritt 2b-1). In eigenen Worten nach docs/WERKSTOFFKUNDE.md,
-// Kapitel 5 (Phasenregel aus Kapitel 4); Regeln in docs/REGELN-WERKSTOFFKUNDE.md. Nummern: Stufe · 100 + laufende Nummer,
-// nie neu vergeben, gelöschte kommen in retired. Unterthemen: begriffe, typen, felder-linien, zustand-konode,
-// abkuehlkurven, peritektikum. Die Ableseaufgaben aus dem Diagramm erzeugt generators/zustand.ts.
+// Wissensfragen im Thema „Zustandsdiagramme lesen“ (M5 Schritt 2b-1, ergänzt in 2b-2 auf 15 je Stufe). In eigenen Worten
+// nach docs/WERKSTOFFKUNDE.md, Kapitel 5 (Phasenregel aus Kapitel 4); Regeln in docs/REGELN-WERKSTOFFKUNDE.md. Nummern:
+// Stufe · 100 + laufende Nummer, nie neu vergeben, gelöschte kommen in retired. Unterthemen: begriffe, typen,
+// felder-linien, zustand-konode, abkuehlkurven, peritektikum. Die Ableseaufgaben aus dem Diagramm erzeugt
+// generators/zustand.ts. Zahlen in Fragen kommen aus den Tabellen der Engine (materials.ts, Molmassen der Chemie,
+// Eckwerte der Zweistoffsysteme), nie von Hand.
 
 const T = String.raw
+const comma = (x: number, digits: number) => x.toFixed(digits).replace('.', '{,}')
 const KAPITEL = 'Skript Kapitel 5'
 const EINTEILUNG = 'Skript Kapitel 5, Folien 8, 31 und 32'
 const PHASENREGEL = 'Skript Kapitel 4, Folie 4'
@@ -339,6 +346,212 @@ const STADIEN = order({
   ref: KAPITEL,
 })
 
+// ---------------------------------------------------------------- Grundlagen, Schritt 2b-2
+
+const NUTZEN = multiAt(1)({
+  id: 'wk-zd-nutzen',
+  no: 110,
+  fact: 'zd-nutzen',
+  part: 'begriffe',
+  title: 'Wozu Zustandsdiagramme?',
+  prompt: 'Wozu braucht man in der Technik Zustandsdiagramme? Wähle alle richtigen Aussagen.',
+  correct: [
+    'Man liest ab, ab welcher Temperatur eine Legierung zum Gießen ganz flüssig ist.',
+    'Man plant damit Wärmebehandlungen wie Glühen oder Auslagern.',
+    'Man erkennt, bis zu welcher Temperatur ein Bauteil ganz fest bleibt.',
+  ],
+  wrong: [
+    { id: 'f1', text: T`Man liest die Zugfestigkeit der Legierung in $\mathrm{N/mm^2}$ ab.`, misconception: 'wk-mis-zd-kennwerte' },
+    {
+      id: 'f2',
+      text: 'Man liest ab, wie lange eine Legierung zum Abkühlen braucht.',
+      misconception: 'wk-mis-zd-achse',
+      why: { detailed: 'Eine Zeit kommt im Zustandsdiagramm nicht vor: Waagrecht steht die Zusammensetzung, senkrecht die Temperatur. Die Temperatur über der Zeit zeigt die Abkühlkurve.', short: 'Im Zustandsdiagramm kommt keine Zeit vor.' },
+    },
+    { id: 'f3', text: 'Man liest das Gefüge eines in Wasser abgeschreckten Teils ab.', misconception: 'wk-mis-zd-schnell' },
+  ],
+  hint: 'Ein Zustandsdiagramm zeigt für jede Zusammensetzung und Temperatur, welche Phasen im Gleichgewicht vorliegen. Wofür ist das nützlich, und was steht darin nicht?',
+  explanation: {
+    detailed: 'Zustandsdiagramme braucht man beim Gießen und Schweißen (wann ist die Legierung ganz flüssig, wann ganz fest?), bei Wärmebehandlungen wie Glühen oder Auslagern und für die Grenzen des Einsatzes. Sie zeigen nur die Phasen im Gleichgewicht: keine Zeiten, keine Festigkeitswerte und nicht das Gefüge nach schnellem Abkühlen.',
+    short: 'Gießen, Schweißen, Wärmebehandlung, Einsatzgrenzen.',
+  },
+  cards: ['wk-zd-begriffe'],
+  ref: KAPITEL,
+})
+
+const FE = metalById('Fe')!
+const PB = metalById('Pb')!
+// über der Schmelztemperatur von Eisen, aber unter dem Siedepunkt von Blei (etwa 1749 °C bei Normaldruck)
+const FE_PB_T = 1600
+const FE_PB_SCHICHTEN = single({
+  id: 'wk-zd-fe-pb-schichten',
+  no: 111,
+  level: 1,
+  fact: 'zd-fe-pb-schichten',
+  part: 'zustand-konode',
+  title: 'Eisen und Blei flüssig',
+  prompt: T`Eisen und Blei sind flüssig und fest unmischbar. Was findet man in einem Tiegel mit beiden Metallen bei $${FE_PB_T}\,^\circ\mathrm{C}$, also über der Schmelztemperatur von Eisen ($${FE.melt}\,^\circ\mathrm{C}$)?`,
+  correct: { id: 'r', text: 'Zwei Schmelzen übereinander, die Eisenschmelze oben' },
+  wrong: [
+    { id: 'f1', text: 'Zwei Schmelzen übereinander, die Bleischmelze oben', misconception: 'wk-mis-zd-pb-oben' },
+    { id: 'f2', text: 'Eine gemeinsame Schmelze, in der beide Metalle gleichmäßig verteilt sind', misconception: 'wk-mis-zd-gemeinsame-schmelze' },
+    { id: 'f3', text: 'Eine gemeinsame Schmelze, die beim Abkühlen über einen Bereich zu Mischkristallen erstarrt', misconception: 'wk-mis-zd-unmischbar-linse' },
+    {
+      id: 'f4',
+      text: 'Zwei Schmelzen, die sich durch Umrühren dauerhaft zu einer mischen',
+      misconception: 'wk-mis-zd-gemeinsame-schmelze',
+      why: { detailed: 'Rühren verteilt die eine Schmelze nur für kurze Zeit in Tropfen in der anderen, wie Öl in Wasser. Lässt man sie stehen, trennen sie sich wieder; ineinander lösen sie sich nicht.', short: 'Unmischbare Schmelzen trennen sich nach dem Rühren wieder.' },
+    },
+  ],
+  hint: 'Wie Öl und Wasser: Mischen sich die beiden Schmelzen, und welche ist die leichtere?',
+  explanation: {
+    detailed: T`Unmischbare Stoffe bilden keine gemeinsame Schmelze. Bei $${FE_PB_T}\,^\circ\mathrm{C}$ sind beide Metalle flüssig, und zwei getrennte Schmelzen liegen übereinander. Oben schwimmt die Eisenschmelze, denn Eisen ist viel leichter als Blei (Dichte bei Raumtemperatur $${comma(Number(FE.density), 2)}\,\mathrm{g/cm^3}$ gegen $${comma(Number(PB.density), 1)}\,\mathrm{g/cm^3}$).`,
+    short: 'Zwei getrennte Schmelzen, die leichtere Eisenschmelze oben.',
+  },
+  cards: ['wk-zd-typen'],
+  ref: EINTEILUNG,
+})
+
+const KONODE_WOZU = single({
+  id: 'wk-zd-konode-wozu',
+  no: 112,
+  level: 1,
+  fact: 'zd-konode-wozu',
+  part: 'zustand-konode',
+  title: 'Wozu die Konode?',
+  prompt: 'Wozu zieht man in einem Feld mit zwei Phasen die Konode?',
+  correct: { id: 'r', text: 'Um an ihren beiden Enden die Zusammensetzungen der zwei Phasen abzulesen' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Um die Temperatur abzulesen, bei der die Legierung zu erstarren beginnt',
+      misconception: 'wk-mis-zd-konode-senkrecht',
+      why: { detailed: 'Temperaturen liest man an der Senkrechten der Legierung ab. Die Konode ist eine Waagrechte bei einer festen Temperatur; entlang von ihr ändert sich nur die Zusammensetzung.', short: 'Die Konode ist waagrecht, die Temperatur auf ihr fest.' },
+    },
+    {
+      id: 'f2',
+      text: 'Um auch in einem Feld mit nur einer Phase deren Zusammensetzung zu bestimmen',
+      misconception: 'wk-mis-zd-konode-einphasig',
+    },
+    {
+      id: 'f3',
+      text: 'Um abzulesen, wie schnell die Legierung höchstens abkühlen darf',
+      misconception: 'wk-mis-zd-achse',
+      why: { detailed: 'Zeiten oder Geschwindigkeiten kommen im Zustandsdiagramm nicht vor: Waagrecht steht die Zusammensetzung, senkrecht die Temperatur.', short: 'Im Zustandsdiagramm kommt keine Zeit vor.' },
+    },
+    { id: 'f4', text: 'Um die Zusammensetzung der Schmelze am Ende auf der Solidus abzulesen', misconception: 'wk-mis-zd-konode-enden' },
+  ],
+  hint: 'Die Konode ist eine Waagrechte durch den Punkt bis zu den Grenzen des Felds. Was liegt an diesen Grenzen?',
+  explanation: {
+    detailed: 'In einem Feld mit zwei Phasen zieht man durch den Punkt eine Waagrechte bis zu den Grenzen des Felds. Ihre Enden, auf die Achse gelotet, zeigen die Zusammensetzungen der beiden Phasen, etwa der Schmelze auf der Liquidus und der Kristalle auf der Solidus. In einem Feld mit einer Phase braucht man keine Konode.',
+    short: 'Die Enden der Konode zeigen die Zusammensetzungen der beiden Phasen.',
+  },
+  cards: ['wk-zd-konode'],
+  ref: KAPITEL,
+})
+
+const AL2CU_WAS = single({
+  id: 'wk-zd-al2cu-was',
+  no: 113,
+  level: 1,
+  fact: 'zd-al2cu',
+  part: 'peritektikum',
+  title: 'Aluminium und Kupfer',
+  prompt: T`Im System Aluminium-Kupfer gibt es die Phase $\ce{Al2Cu}$ (auch $\ce{CuAl2}$ geschrieben). Was für eine Phase ist das?`,
+  correct: { id: 'r', text: 'Eine intermetallische Phase mit eigenem Gitter und fester Zusammensetzung' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Ein Mischkristall, in dem Kupfer im Gitter des Aluminiums gelöst ist',
+      misconception: 'wk-mis-zd-intermetallisch-beliebig',
+      why: { detailed: T`Ein Mischkristall hat das Gitter seines Grundmetalls und kann seine Zusammensetzung in Grenzen ändern. Eine Formel wie $\ce{Al2Cu}$ steht dagegen für ein festes Verhältnis der Atome.`, short: 'Eine feste Formel passt nicht zu einem Mischkristall.' },
+    },
+    {
+      id: 'f2',
+      text: 'Ein Eutektikum aus Aluminium- und Kupferkristallen',
+      misconception: 'wk-mis-zd-eutektikum-phase',
+      why: { detailed: T`Ein Eutektikum ist ein Gefüge aus zwei Phasen und hat keine eigene Formel. Hinter einer Formel wie $\ce{Al2Cu}$ steckt eine einzige Phase.`, short: 'Ein Eutektikum hat keine eigene Formel.' },
+    },
+    { id: 'f3', text: 'Eine weiche Phase, die das Aluminium besonders gut verformbar macht', misconception: 'wk-mis-zd-intermetallisch-duktil' },
+    {
+      id: 'f4',
+      text: 'Reines Aluminium und reines Kupfer, die als zwei Kristallarten nebeneinander liegen',
+      misconception: 'wk-mis-zd-phase-element',
+      why: { detailed: T`In $\ce{Al2Cu}$ sitzen Aluminium- und Kupferatome gemeinsam in einem Gitter. Das sind keine zwei Kristallarten nebeneinander, sondern eine einzige Phase.`, short: 'Beide Atomsorten sitzen in einem gemeinsamen Gitter.' },
+    },
+  ],
+  hint: 'Was bedeutet eine Formel mit festen Zahlen wie bei einer chemischen Verbindung?',
+  explanation: {
+    detailed: T`$\ce{Al2Cu}$, auch θ-Phase genannt, ist eine intermetallische Phase: Sie hat ein eigenes Gitter, das weder Aluminium noch Kupfer allein hat, und eine feste Zusammensetzung wie eine chemische Verbindung. Wie fast alle intermetallischen Phasen ist sie spröde.`,
+    short: 'Intermetallische Phase: eigenes Gitter, feste Zusammensetzung.',
+  },
+  cards: ['wk-zd-peritektikum'],
+  ref: INTERMETALL,
+})
+
+const EUTEKTIKUM_ERSTARRT = single({
+  id: 'wk-zd-eutektikum-erstarrt',
+  no: 114,
+  level: 1,
+  fact: 'zd-eutektikum',
+  part: 'zustand-konode',
+  title: 'Eutektische Schmelze',
+  prompt: 'Eine Schmelze hat genau die eutektische Zusammensetzung. Wie erstarrt sie beim langsamen Abkühlen?',
+  correct: { id: 'r', text: 'Bei einer einzigen Temperatur, gleichzeitig zu zwei festen Phasen' },
+  wrong: [
+    { id: 'f1', text: 'Über einen Temperaturbereich, wie eine Legierung eines Systems mit Linse', misconception: 'wk-mis-zd-eutektikum-bereich' },
+    { id: 'f2', text: 'Bei der höchsten Temperatur, bei der im System Kristalle entstehen', misconception: 'wk-mis-zd-eutektikum-hoch' },
+    { id: 'f3', text: 'Erst wachsen Primärkristalle, dann erstarrt der Rest bei einer Temperatur', misconception: 'wk-mis-zd-eutektisch-primaer' },
+    {
+      id: 'f4',
+      text: 'Sie reagiert mit schon vorhandenen Kristallen zu einer neuen Phase',
+      misconception: 'wk-mis-zd-eu-peri',
+      why: { detailed: 'Eine Reaktion der Schmelze mit schon vorhandenen Kristallen zu einer neuen Phase ist das Peritektikum. Beim Eutektikum sind vorher keine Kristalle da.', short: 'Das beschreibt das Peritektikum.' },
+    },
+  ],
+  hint: 'Wo trifft die Senkrechte durch den eutektischen Punkt die Liquidus?',
+  explanation: {
+    detailed: 'Die Senkrechte durch den eutektischen Punkt trifft die Liquidus erst auf der eutektischen Waagrechten. Dort erstarrt die ganze Schmelze bei einer Temperatur gleichzeitig zu zwei festen Phasen, und zwar bei der tiefsten Temperatur, bei der im System noch Schmelze vorkommt. Es entsteht ein feines Gefüge aus Lamellen.',
+    short: 'Bei einer Temperatur zu zwei festen Phasen.',
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
+const UNTEREUTEKTISCH = single({
+  id: 'wk-zd-untereutektisch',
+  no: 115,
+  level: 1,
+  fact: 'zd-untereutektisch',
+  part: 'felder-linien',
+  title: 'Untereutektisch',
+  prompt: 'Was bedeutet es, wenn eine Legierung eines eutektischen Systems „untereutektisch“ heißt?',
+  correct: { id: 'r', text: T`Sie enthält weniger B als die eutektische Zusammensetzung $c_E$` },
+  wrong: [
+    { id: 'f1', text: 'Sie liegt bei einer Temperatur unter der eutektischen Waagrechten', misconception: 'wk-mis-zd-untereutektisch-temperatur' },
+    { id: 'f2', text: T`Sie enthält mehr B als die eutektische Zusammensetzung $c_E$`, misconception: 'wk-mis-zd-unter-ueber' },
+    {
+      id: 'f3',
+      text: T`Sie enthält weniger A als die eutektische Zusammensetzung $c_E$`,
+      misconception: 'wk-mis-zd-achse',
+      why: { detailed: T`Die waagrechte Achse und damit auch $c_E$ zählen den Anteil von B. Wer den Anteil von A vergleicht, liest die Achse von der falschen Seite.`, short: T`$c_E$ ist ein Anteil von B.` },
+    },
+    {
+      id: 'f4',
+      text: 'Sie schmilzt bei einer noch tieferen Temperatur als die eutektische Legierung',
+      misconception: 'wk-mis-zd-untereutektisch-temperatur',
+      why: { detailed: 'Die eutektische Legierung hat die tiefste Schmelztemperatur des Systems, keine andere schmilzt noch tiefer. Die Vorsilbe beschreibt etwas anderes als eine Temperatur.', short: 'Tiefer als die eutektische Legierung schmilzt keine.' },
+    },
+  ],
+  hint: T`Die eutektische Zusammensetzung $c_E$ ist eine Stelle auf der waagrechten Achse. Was kann „unter“ dort heißen?`,
+  explanation: {
+    detailed: T`Untereutektisch und übereutektisch beschreiben die Zusammensetzung: Eine untereutektische Legierung enthält weniger B als $c_E$ und liegt links vom eutektischen Punkt, eine übereutektische enthält mehr B und liegt rechts davon. Mit der Temperatur hat die Vorsilbe nichts zu tun.`,
+    short: T`Weniger B als $c_E$, links vom eutektischen Punkt.`,
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
 // ================================================================ Vertiefung
 
 const PRAXIS = single({
@@ -610,6 +823,264 @@ const PERI_REAKTION = single({
   ref: PERITEKTIKUM,
 })
 
+// ---------------------------------------------------------------- Vertiefung, Schritt 2b-2
+
+const KONSTRUKTION = match({
+  id: 'wk-zd-konstruktion',
+  no: 209,
+  level: 2,
+  fact: 'zd-konstruktion',
+  part: 'abkuehlkurven',
+  title: 'Diagramm aus Abkühlkurven',
+  prompt: 'Ein Zustandsdiagramm wird aus den Abkühlkurven vieler Legierungen gebaut. Ordne zu, was jedes Merkmal der Kurven im Diagramm ergibt.',
+  pairs: [
+    { id: 'oben', left: 'oberer Knick einer Legierung', right: 'ein Punkt der Liquidus' },
+    { id: 'unten', left: 'unterer Knick einer Legierung mit Linse', right: 'ein Punkt der Solidus' },
+    { id: 'rein', left: 'Haltepunkt eines reinen Stoffs', right: 'Anfang der Linien an seiner Achse' },
+    { id: 'gleich', left: 'Haltepunkte vieler Legierungen auf gleicher Höhe', right: 'eine Waagrechte' },
+    { id: 'schwach', left: 'schwacher Knick im schon festen Zustand', right: 'ein Punkt der Solvus' },
+  ],
+  traps: [
+    { pair: 'oben', right: 'ein Punkt der Solidus', misconception: 'wk-mis-zd-liquidus-solidus' },
+    { pair: 'unten', right: 'ein Punkt der Liquidus', misconception: 'wk-mis-zd-liquidus-solidus' },
+    { pair: 'schwach', right: 'ein Punkt der Solidus', misconception: 'wk-mis-zd-solvus-solidus' },
+  ],
+  hint: 'Beim Abkühlen trifft die Senkrechte einer Legierung die Linien von oben nach unten. Welche Linie kommt zuerst, welche liegt ganz im Festen?',
+  explanation: {
+    detailed: 'Die oberen Knicke der Legierungen ergeben die Liquidus, die unteren Knicke die Solidus. Die Haltepunkte der reinen Stoffe sind die Endpunkte dieser Linien auf den Achsen. Haltepunkte vieler Legierungen auf gleicher Höhe ergeben eine eutektische oder peritektische Waagrechte, schwache Knicke im Festen die Solvus.',
+    short: 'Obere Knicke: Liquidus, untere: Solidus, gleiche Haltepunkte: Waagrechte.',
+  },
+  cards: ['wk-zd-abkuehlkurve'],
+  ref: KAPITEL,
+})
+
+const TYP_AUS_KURVEN = single({
+  id: 'wk-zd-typ-aus-kurven',
+  no: 210,
+  level: 2,
+  fact: 'zd-typ-aus-kurven',
+  part: 'abkuehlkurven',
+  title: 'Typ aus Abkühlkurven',
+  prompt: 'Beim Bau eines Diagramms zeigen die reinen Stoffe je einen Haltepunkt, alle Legierungen dagegen nur zwei Knicke und keinen Haltepunkt. Welcher Typ von Zustandsdiagramm entsteht?',
+  correct: { id: 'r', text: 'Vollständig mischbar: Liquidus und Solidus bilden eine Linse' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Eutektisch: Die Liquidus fällt wie ein V auf eine Waagrechte',
+      misconception: 'wk-mis-zd-form-typ',
+      why: { detailed: 'Ein eutektisches System hat eine Waagrechte, auf der die Restschmelze bei einer Temperatur erstarrt. Legierungen, deren Senkrechte sie trifft, zeigen dort einen Haltepunkt.', short: 'Auf einer eutektischen Waagrechten gäbe es Haltepunkte.' },
+    },
+    {
+      id: 'f2',
+      text: 'Flüssig und fest unmischbar: zwei Waagrechten bei den Schmelztemperaturen',
+      misconception: 'wk-mis-zd-form-typ',
+      why: { detailed: 'Unmischbare Stoffe erstarren jeder für sich. Jede Legierung zeigte dann zwei Haltepunkte, bei den Schmelztemperaturen beider Stoffe.', short: 'Unmischbare Legierungen hätten zwei Haltepunkte.' },
+    },
+    {
+      id: 'f3',
+      text: 'Peritektisch: eine Waagrechte zwischen den beiden Schmelztemperaturen',
+      misconception: 'wk-mis-zd-form-typ',
+      why: { detailed: 'Auch auf einer peritektischen Waagrechten bleibt die Temperatur bei den Legierungen stehen, deren Senkrechte sie trifft: Sie zeigen einen Haltepunkt.', short: 'Auf einer peritektischen Waagrechten gäbe es Haltepunkte.' },
+    },
+    {
+      id: 'f4',
+      text: 'Eutektisch mit Randlöslichkeit: eine Waagrechte, die vor den Achsen endet',
+      misconception: 'wk-mis-zd-form-typ',
+      why: { detailed: 'Auch mit Randlöslichkeit gibt es eine eutektische Waagrechte, und die Legierungen zwischen ihren Enden zeigen auf ihr einen Haltepunkt.', short: 'Zwischen den Enden der Waagrechten gäbe es Haltepunkte.' },
+    },
+  ],
+  hint: 'Welche Linien eines Diagramms erzeugen bei einer Legierung einen Haltepunkt, welche nur einen Knick?',
+  explanation: {
+    detailed: 'Haltepunkte entstehen bei Legierungen nur auf Waagrechten. Zeigt keine Legierung einen Haltepunkt, hat das Diagramm keine Waagrechte: Die oberen Knicke ergeben die Liquidus, die unteren die Solidus, und beide verbinden die Schmelztemperaturen der reinen Stoffe zu einer Linse. Die Stoffe sind flüssig und fest vollständig mischbar.',
+    short: 'Keine Haltepunkte bei Legierungen: keine Waagrechte, also eine Linse.',
+  },
+  cards: ['wk-zd-abkuehlkurve', 'wk-zd-typen'],
+  ref: KAPITEL,
+})
+
+const UNTEREUTEKTISCH_WEG = multiAt(2)({
+  id: 'wk-zd-untereutektisch-weg',
+  no: 211,
+  fact: 'zd-weg-untereutektisch',
+  part: 'zustand-konode',
+  title: 'Erstarrungsweg untereutektisch',
+  prompt: 'Eine untereutektische Legierung eines Systems, dessen Stoffe sich im Festen nicht lösen, kühlt langsam aus der Schmelze ab. Welche Aussagen stimmen? Wähle alle richtigen Aussagen.',
+  correct: [
+    'An der Liquidus entstehen die ersten Kristalle aus reinem A.',
+    'Während die A-Kristalle wachsen, wird die Restschmelze reicher an B.',
+    T`Bei der eutektischen Temperatur hat die Restschmelze die Zusammensetzung $c_E$ erreicht.`,
+    'Die Restschmelze erstarrt bei der eutektischen Temperatur als Eutektikum.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Die ersten Kristalle haben genau die Zusammensetzung der Legierung.', misconception: 'wk-mis-zd-erste-kristalle' },
+    {
+      id: 'f2',
+      text: 'Während die Kristalle wachsen, wird die Restschmelze ärmer an B.',
+      misconception: 'wk-mis-zd-restschmelze',
+      why: { detailed: 'Überlege, welchen Stoff die wachsenden Kristalle aus der Schmelze holen und was deshalb in der Schmelze zurückbleibt.', short: 'Welchen Stoff entziehen die wachsenden Kristalle der Schmelze?' },
+    },
+    {
+      id: 'f3',
+      text: 'Die ersten Kristalle sind Mischkristalle aus A mit etwas gelöstem B.',
+      misconception: 'wk-mis-zd-primaer-mk',
+      why: { detailed: 'Ein Mischkristall braucht Löslichkeit im Festen. Prüfe, was die Aufgabe über die Löslichkeit der beiden Stoffe im Festen sagt.', short: 'Ein Mischkristall braucht Löslichkeit im Festen.' },
+    },
+  ],
+  hint: 'Welche Kristalle können wachsen, wenn sich die Stoffe im Festen nicht lösen? Und was bleibt in der Schmelze zurück?',
+  explanation: {
+    detailed: T`Untereutektisch heißt: weniger B als $c_E$. An der Liquidus entstehen die ersten Kristalle, hier aus reinem A, weil sich die Stoffe im Festen nicht lösen. Sie wachsen beim Abkühlen und entziehen der Schmelze A: Die Restschmelze wird reicher an B und wandert entlang der Liquidus, bis sie bei der eutektischen Temperatur $c_E$ erreicht. Dann erstarrt sie als Eutektikum; darunter liegen die A-Kristalle im Eutektikum eingebettet.`,
+    short: T`Reine A-Kristalle, Restschmelze wandert nach $c_E$, Rest wird Eutektikum.`,
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
+const AL_CU_EUTEKTIKUM = single({
+  id: 'wk-zd-al-cu-eutektikum',
+  no: 212,
+  level: 2,
+  fact: 'zd-al-cu-eutektikum',
+  part: 'peritektikum',
+  title: 'Eutektikum mit intermetallischer Phase',
+  prompt: 'Im System Aluminium-Kupfer erstarrt auf der Aluminiumseite eine Restschmelze eutektisch. Woraus besteht dieses Eutektikum?',
+  correct: { id: 'r', text: T`Aus Aluminium-Mischkristallen und der intermetallischen Phase $\ce{Al2Cu}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Aus Aluminium- und Kupfer-Mischkristallen, wie jedes Eutektikum aus zwei Mischkristallen',
+      misconception: 'wk-mis-zd-eutektikum-nur-mk',
+      why: { detailed: 'Ein Eutektikum muss nicht aus zwei Mischkristallen bestehen: Es kann aus zwei beliebigen festen Phasen bestehen, die gleichzeitig aus der Schmelze entstehen. Welche Phasen kennt das System Aluminium-Kupfer außer den Mischkristallen?', short: 'Ein Eutektikum besteht aus zwei beliebigen festen Phasen.' },
+    },
+    { id: 'f2', text: 'Aus einer einzigen Phase mit eigenem Gitter, dem Eutektikum selbst', misconception: 'wk-mis-zd-eutektikum-phase' },
+    {
+      id: 'f3',
+      text: 'Aus Kristallen von reinem Aluminium und reinem Kupfer nebeneinander',
+      misconception: 'wk-mis-zd-eutektikum-nur-mk',
+      why: { detailed: 'Kristalle aus reinen Stoffen entstehen nur, wenn sich die Stoffe im Festen gar nicht lösen. Aluminium löst aber etwas Kupfer.', short: 'Reine Kristalle nur bei Unlöslichkeit im Festen.' },
+    },
+    {
+      id: 'f4',
+      text: 'Nur aus Aluminium-Mischkristallen, die wie die Primärkristalle erstarren',
+      misconception: 'wk-mis-zd-eutektikum-phase',
+      why: { detailed: 'Auf der eutektischen Waagrechten entstehen immer zwei feste Phasen zugleich. Aus einer einzigen Kristallart besteht ein Eutektikum nie.', short: 'Ein Eutektikum besteht immer aus zwei Phasen.' },
+    },
+  ],
+  hint: 'Ein Eutektikum besteht aus zwei festen Phasen. Welche feste Phase bildet Aluminium mit etwas Kupfer, und welche Verbindung kennt das System Aluminium-Kupfer?',
+  explanation: {
+    detailed: T`Ein Eutektikum besteht aus zwei festen Phasen, die gleichzeitig aus der Schmelze entstehen. Das müssen keine Mischkristalle oder reinen Metalle sein: Auf der Aluminiumseite des Systems Aluminium-Kupfer erstarrt die Restschmelze zu Aluminium-Mischkristallen und der intermetallischen Phase $\ce{Al2Cu}$.`,
+    short: T`Aluminium-Mischkristalle und $\ce{Al2Cu}$.`,
+  },
+  cards: ['wk-zd-peritektikum'],
+  ref: KAPITEL,
+})
+
+const AL_CU_AUSSCHEIDUNG = single({
+  id: 'wk-zd-al-cu-ausscheidung',
+  no: 213,
+  level: 2,
+  fact: 'zd-al-cu-ausscheidung',
+  part: 'peritektikum',
+  title: 'Ausscheidung im Aluminium',
+  prompt: 'Ein Aluminium-Mischkristall mit etwas Kupfer kühlt langsam ab und schneidet dabei die Solvus. Was geschieht?',
+  correct: { id: 'r', text: T`Kupfer scheidet sich als $\ce{Al2Cu}$ aus dem Mischkristall aus` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Kupfer scheidet sich als $\ce{Al2Cu}$ aus, und die Legierung wird dadurch weicher`,
+      misconception: 'wk-mis-zd-ausscheidung-weich',
+      why: { detailed: 'Ausgeschiedene Teilchen behindern die Versetzungen, weicher wird eine Legierung dadurch nicht. Wie stark sie fester wird, hängt davon ab, wie groß und wie fein verteilt die Teilchen sind.', short: 'Ausscheidungen machen nicht weicher.' },
+    },
+    { id: 'f2', text: 'Der Mischkristall nimmt beim weiteren Abkühlen noch mehr Kupfer auf', misconception: 'wk-mis-zd-loeslichkeit-steigt' },
+    {
+      id: 'f3',
+      text: 'Die Legierung beginnt an der Solvus zu schmelzen',
+      misconception: 'wk-mis-zd-solvus-solidus',
+      why: { detailed: 'Beim Abkühlen schmilzt nichts. Die Solvus liegt ganz im Festen und zeigt, wie viel Kupfer der Mischkristall höchstens lösen kann.', short: 'Die Solvus liegt ganz im Festen.' },
+    },
+    {
+      id: 'f4',
+      text: T`Der Rest erstarrt als Eutektikum aus Aluminium und $\ce{Al2Cu}$`,
+      misconception: 'wk-mis-zd-eutektikum-ohne-waagrechte',
+      why: { detailed: 'Ein Eutektikum entsteht nur aus Schmelze auf der eutektischen Waagrechten. An der Solvus ist die Legierung schon ganz fest.', short: 'An der Solvus ist keine Schmelze mehr da.' },
+    },
+  ],
+  hint: 'Wie ändert sich die Löslichkeit von Kupfer im Aluminium beim Abkühlen, und wohin geht das Kupfer, das nicht mehr gelöst bleiben kann?',
+  explanation: {
+    detailed: T`Beim Abkühlen sinkt die Löslichkeit von Kupfer im Aluminium. Unter der Solvus kann der Mischkristall nicht mehr alles Kupfer gelöst halten: Es scheidet sich als intermetallische Phase $\ce{Al2Cu}$ aus. Weicher wird die Legierung dadurch nicht. Beim langsamen Abkühlen entstehen aber nur wenige große Teilchen, die kaum wirken; deutlich fester machen viele feine Teilchen nach Abschrecken und Auslagern (Kapitel 6).`,
+    short: T`$\ce{Al2Cu}$ scheidet sich aus, weil die Löslichkeit sinkt.`,
+  },
+  cards: ['wk-zd-peritektikum'],
+  ref: INTERMETALL,
+})
+
+const AL_CU_SCHICHTEN = single({
+  id: 'wk-zd-al-cu-schichten',
+  no: 214,
+  level: 2,
+  fact: 'zd-al-cu-schichten',
+  part: 'peritektikum',
+  title: 'Aluminium an Kupfer',
+  prompt: 'Ein Aluminium- und ein Kupferblock werden warm aneinandergepresst und lange so gehalten, ohne zu schmelzen. Was entsteht an der Grenzfläche?',
+  correct: { id: 'r', text: 'Mehrere Schichten intermetallischer Phasen, mit Zeit und Temperatur dicker' },
+  wrong: [
+    { id: 'f1', text: 'Ein einziger Mischkristall, der nach einiger Zeit beide Blöcke vollständig durchdringt', misconception: 'wk-mis-zd-metalle-immer' },
+    {
+      id: 'f2',
+      text: 'Nichts, denn in festen Metallen wandern keine Atome',
+      misconception: 'wk-mis-zd-keine-diffusion',
+      why: { detailed: 'Auch in festen Metallen wandern Atome, wenn es warm genug ist: Sie springen von Platz zu Platz im Gitter. Diesen Vorgang nennt man Diffusion.', short: 'Auch im Festen wandern Atome.' },
+    },
+    {
+      id: 'f3',
+      text: 'Eine einzige Schicht, deren Zusammensetzung sich gleichmäßig von Aluminium bis Kupfer ändert',
+      misconception: 'wk-mis-zd-intermetallisch-beliebig',
+      why: { detailed: 'Intermetallische Phasen haben eine feste Zusammensetzung und lassen sich nicht stufenlos verändern. Ein gleichmäßiger Übergang aus ihnen ist deshalb nicht möglich.', short: 'Intermetallische Phasen haben eine feste Zusammensetzung.' },
+    },
+    { id: 'f4', text: 'Eine weiche Zwischenschicht, die die Verbindung besonders zäh und verformbar macht', misconception: 'wk-mis-zd-intermetallisch-duktil' },
+  ],
+  hint: 'Wandern im warmen, festen Metall Atome über die Grenzfläche? Welche Phasen kennt das System Aluminium-Kupfer außer den Mischkristallen?',
+  explanation: {
+    detailed: 'Im warmen, festen Metall wandern Atome über die Grenzfläche (Diffusion). Dabei wachsen dort mehrere Schichten intermetallischer Phasen, jede mit eigener, fester Zusammensetzung. Je länger und je heißer, desto weiter kommen die Atome und desto dicker werden die Schichten.',
+    short: 'Intermetallische Schichten, die mit Zeit und Temperatur wachsen.',
+  },
+  cards: ['wk-zd-peritektikum'],
+  ref: INTERMETALL,
+})
+
+const KRISTALLE_WANDERN = single({
+  id: 'wk-zd-kristalle-wandern',
+  no: 215,
+  level: 2,
+  fact: 'zd-kristalle-wandern',
+  part: 'zustand-konode',
+  title: 'Mischkristalle beim Erstarren',
+  prompt: 'Eine Legierung eines Systems mit Linse erstarrt sehr langsam, also im Gleichgewicht. Wie ändert sich die Zusammensetzung ihrer Mischkristalle von der Liquidus bis zur Solidus?',
+  correct: { id: 'r', text: 'Sie wandert entlang der Solidus und erreicht an der Solidus die Zusammensetzung der Legierung' },
+  wrong: [
+    { id: 'f1', text: 'Sie entspricht von Anfang an und die ganze Zeit der Zusammensetzung der Legierung', misconception: 'wk-mis-zd-erste-kristalle' },
+    {
+      id: 'f2',
+      text: 'Sie wandert entlang der Liquidus, bis die ganze Schmelze verbraucht ist',
+      misconception: 'wk-mis-zd-konode-enden',
+      why: { detailed: 'Auf der Liquidus liegt das Ende der Konode, das zur Schmelze gehört. Die Kristalle liest man am anderen Ende ab.', short: 'Auf der Liquidus liegt die Schmelze.' },
+    },
+    {
+      id: 'f3',
+      text: 'Sie bleibt, wie die ersten Kristalle waren; neue Schichten lagern sich nur außen an',
+      misconception: 'wk-mis-zd-schnell',
+      why: { detailed: 'So ungleich zusammengesetzte Kristalle bleiben nur, wenn schnell abgekühlt wird. Im Gleichgewicht gleichen wandernde Atome die Zusammensetzung im ganzen Kristall immer wieder aus.', short: 'Ungleiche Kristalle bleiben nur bei schnellem Abkühlen.' },
+    },
+    { id: 'f4', text: 'Die Kristalle sind zuerst reiner höher schmelzender Stoff und lösen den anderen erst an der Solidus', misconception: 'wk-mis-zd-rein-zuerst' },
+  ],
+  hint: 'Zieh bei einigen Temperaturen zwischen Liquidus und Solidus die Konode. Wo liegt jeweils das Ende der Kristalle?',
+  explanation: {
+    detailed: 'Bei jeder Temperatur zwischen Liquidus und Solidus liest man die Kristalle am Ende der Konode auf der Solidus ab. Beim Abkühlen wandert dieses Ende entlang der Solidus, die Schmelze entlang der Liquidus. An der Solidus ist die letzte Schmelze verbraucht, und die Mischkristalle haben die Zusammensetzung der Legierung. Im Gleichgewicht gleichen wandernde Atome die Kristalle dabei immer wieder aus.',
+    short: 'Entlang der Solidus bis zur Zusammensetzung der Legierung.',
+  },
+  cards: ['wk-zd-konode'],
+  ref: KAPITEL,
+})
+
 // ================================================================ Klausurniveau
 
 const ABGESCHRECKT = single({
@@ -869,6 +1340,283 @@ const INTERMETALLISCH = single({
   ref: INTERMETALL,
 })
 
+// ---------------------------------------------------------------- Klausurniveau, Schritt 2b-2
+
+const RAND_WEG = order({
+  id: 'wk-zd-rand-weg',
+  no: 309,
+  level: 3,
+  fact: 'zd-weg-randfeld',
+  part: 'zustand-konode',
+  title: 'Erstarrungsweg im Randfeld',
+  prompt: 'In einem eutektischen System mit Randlöslichkeit liegt eine Legierung mit wenig B links vom Ende der eutektischen Waagrechten; ihre Senkrechte schneidet weiter unten die Solvus. Bring die Stadien beim langsamen Abkühlen in die richtige Reihenfolge.',
+  items: [
+    { id: 'schmelze', text: 'nur Schmelze über der Liquidus' },
+    { id: 'liquidus', text: 'an der Liquidus wachsen die ersten α-Mischkristalle' },
+    { id: 'solidus', text: 'an der Solidus ist alles zu α erstarrt, ganz ohne Eutektikum' },
+    { id: 'alpha', text: 'im Randfeld bleibt B vollständig im α-Mischkristall gelöst' },
+    { id: 'solvus', text: 'unter der Solvus scheidet sich β aus dem α-Mischkristall aus' },
+  ],
+  first: 'zuerst (heiß)',
+  last: 'zuletzt (kalt)',
+  traps: [
+    { kind: 'reversed', misconception: 'wk-mis-zd-liquidus-solidus' },
+    { kind: 'swap', before: 'solvus', after: 'solidus', misconception: 'wk-mis-zd-solvus-solidus' },
+  ],
+  hint: 'Gehe die Senkrechte der Legierung von oben nach unten durch: Welche Linien trifft sie, und welche verfehlt sie?',
+  explanation: {
+    detailed: 'Über der Liquidus ist alles flüssig. An der Liquidus beginnen α-Mischkristalle zu wachsen, an der Solidus ist alles zu α erstarrt; die eutektische Waagrechte trifft die Senkrechte nicht, deshalb entsteht kein Eutektikum. Im Randfeld bleibt B gelöst. Weil die Löslichkeit beim Abkühlen sinkt, ist α an der Solvus gesättigt, und darunter scheidet sich β aus.',
+    short: 'Schmelze, α wächst, alles α, B gelöst, β scheidet sich aus.',
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: BLATT,
+})
+
+const UEBEREUTEKTISCH = multiAt(3)({
+  id: 'wk-zd-uebereutektisch',
+  no: 310,
+  fact: 'zd-weg-uebereutektisch',
+  part: 'zustand-konode',
+  title: 'Erstarrungsweg übereutektisch',
+  prompt: 'Eine übereutektische Legierung eines eutektischen Systems mit Randlöslichkeit, deren Senkrechte die eutektische Waagrechte trifft, kühlt langsam ab. Welche Aussagen stimmen? Wähle alle richtigen Aussagen.',
+  correct: [
+    'Als erste Kristalle wachsen an der Liquidus β-Mischkristalle.',
+    T`Die Restschmelze wird ärmer an B, bis sie bei der eutektischen Temperatur $c_E$ erreicht.`,
+    'Direkt unter der eutektischen Temperatur liegen β-Primärkristalle in einem Eutektikum aus α und β vor.',
+  ],
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Als erste Kristalle wachsen an der Liquidus α-Mischkristalle.',
+      misconception: 'wk-mis-zd-unter-ueber',
+      why: { detailed: 'Zuerst wachsen die Kristalle der Seite des eutektischen Punkts, auf der die Legierung liegt. Prüfe, ob „über“ hier mehr oder weniger B heißt.', short: 'Auf welcher Seite des eutektischen Punkts liegt die Legierung?' },
+    },
+    {
+      id: 'f2',
+      text: T`Die Restschmelze wird reicher an B und entfernt sich dabei von $c_E$.`,
+      misconception: 'wk-mis-zd-restschmelze',
+      why: { detailed: 'Überlege, welchen Stoff die wachsenden Primärkristalle der Schmelze vor allem entziehen und wohin die Restschmelze deshalb entlang der Liquidus wandert.', short: 'Welchen Stoff entziehen die Primärkristalle der Schmelze?' },
+    },
+    { id: 'f3', text: 'Das Eutektikum ist dabei eine eigene, dritte Phase neben α und β.', misconception: 'wk-mis-zd-eutektikum-phase' },
+    { id: 'f4', text: 'Übereutektisch heißt, dass sie über der eutektischen Temperatur ganz erstarrt.', misconception: 'wk-mis-zd-untereutektisch-temperatur' },
+  ],
+  hint: T`Liegt die Legierung links oder rechts von $c_E$? Welche Kristalle grenzen auf dieser Seite an das Feld der Schmelze, und was entziehen sie ihr?`,
+  explanation: {
+    detailed: T`Übereutektisch heißt: mehr B als $c_E$, die Legierung liegt rechts vom eutektischen Punkt. An der Liquidus wachsen deshalb zuerst β-Mischkristalle. Sie entziehen der Schmelze vor allem B, die Restschmelze wird ärmer an B und wandert entlang der Liquidus nach $c_E$. Bei der eutektischen Temperatur erstarrt sie als Eutektikum, einem Gefüge aus den zwei Phasen α und β; darunter liegen β-Primärkristalle im Eutektikum.`,
+    short: T`β wächst zuerst, Restschmelze wandert nach $c_E$, Rest wird Eutektikum aus α und β.`,
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
+const BI_CD = phaseSystemById('bi-cd')!
+const BI_CD_EUTEKTISCH = BI_CD.type === 'eutectic' ? BI_CD.cE : NaN
+const BI_CD_LEGIERUNG = BI_CD_EUTEKTISCH / 2
+const BI_CD_PRIMAER = single({
+  id: 'wk-zd-bi-cd-primaer',
+  no: 311,
+  level: 3,
+  fact: 'zd-bi-cd',
+  part: 'typen',
+  title: 'Primärkristalle bei Bi-Cd',
+  prompt: T`Bismut und Cadmium lösen sich im Festen nicht ineinander; der eutektische Punkt liegt bei $${BI_CD_EUTEKTISCH}\,\%$ Cd. Welche Kristalle entstehen beim Abkühlen einer Legierung mit $${BI_CD_LEGIERUNG}\,\%$ Cd zuerst?`,
+  correct: { id: 'r', text: 'Kristalle aus reinem Bismut, ganz ohne gelöstes Cadmium' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Bismut-Mischkristalle mit etwas gelöstem Cadmium',
+      misconception: 'wk-mis-zd-primaer-mk',
+      why: { detailed: 'Ein Mischkristall braucht Löslichkeit im Festen: Der eine Stoff muss den anderen in sein Gitter aufnehmen. Prüfe, was die Aufgabe über die Löslichkeit sagt.', short: 'Ein Mischkristall braucht Löslichkeit im Festen.' },
+    },
+    {
+      id: 'f2',
+      text: 'Kristalle aus reinem Cadmium, ganz ohne gelöstes Bismut',
+      misconception: 'wk-mis-zd-unter-ueber',
+      why: { detailed: 'Zuerst wachsen Kristalle des Stoffs, auf dessen Seite des eutektischen Punkts die Legierung liegt. Vergleiche ihren Anteil Cadmium mit dem eutektischen.', short: 'Auf welcher Seite des eutektischen Punkts liegt die Legierung?' },
+    },
+    {
+      id: 'f3',
+      text: T`Mischkristalle mit genau $${BI_CD_LEGIERUNG}\,\%$ Cd, wie die Legierung`,
+      misconception: 'wk-mis-zd-erste-kristalle',
+      why: { detailed: 'Die ersten Kristalle sind anders zusammengesetzt als die Legierung, aus der sie entstehen. Außerdem braucht ein Mischkristall Löslichkeit im Festen.', short: 'Erste Kristalle haben nicht die Zusammensetzung der Legierung.' },
+    },
+    {
+      id: 'f4',
+      text: 'Cadmium-Mischkristalle mit etwas gelöstem Bismut',
+      misconception: 'wk-mis-zd-primaer-mk',
+      why: { detailed: 'Hier stimmt zweierlei nicht: Mischkristalle brauchen Löslichkeit im Festen, und die Seite des eutektischen Punkts, auf der die Legierung liegt, bestimmt, welcher Stoff zuerst kristallisiert.', short: 'Löslichkeit im Festen und Seite des eutektischen Punkts prüfen.' },
+    },
+  ],
+  hint: 'Liegt die Legierung links oder rechts vom eutektischen Punkt? Und kann ein Stoff den anderen im Festen aufnehmen?',
+  explanation: {
+    detailed: T`Mit $${BI_CD_LEGIERUNG}\,\%$ Cd liegt die Legierung links vom eutektischen Punkt ($${BI_CD_EUTEKTISCH}\,\%$ Cd), auf der Seite des Bismuts: Sie ist untereutektisch. An der Liquidus wachsen deshalb zuerst Bismutkristalle. Weil sich die Stoffe im Festen nicht lösen, sind es Kristalle aus reinem Bismut, keine Mischkristalle. Die Restschmelze erstarrt bei der eutektischen Temperatur als Eutektikum.`,
+    short: 'Reines Bismut, denn die Legierung ist untereutektisch und die Stoffe sind im Festen unlöslich.',
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
+const INTERVALL_EUTEKTISCH = single({
+  id: 'wk-zd-intervall-eutektisch',
+  no: 312,
+  level: 3,
+  fact: 'zd-intervall-eutektisch',
+  part: 'abkuehlkurven',
+  title: 'Erstarrungsintervall am eutektischen Punkt',
+  prompt: T`Wie groß ist das Erstarrungsintervall $\Delta T = T_\text{Liq} - T_\text{Sol}$ einer Legierung mit genau eutektischer Zusammensetzung?`,
+  correct: { id: 'r', text: T`Null: Sie erstarrt bei einer einzigen Temperatur, $\Delta T = 0\,\mathrm{K}$` },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'So groß wie der Abstand zwischen den Schmelztemperaturen der beiden reinen Stoffe',
+      misconception: 'wk-mis-zd-eutektikum-bereich',
+      why: { detailed: 'Die Schmelztemperaturen der reinen Stoffe gelten an den Achsen und haben mit der Senkrechten durch den eutektischen Punkt nichts zu tun. Prüfe, wo diese Senkrechte die Liquidus trifft.', short: 'Die Schmelztemperaturen gelten nur an den Achsen.' },
+    },
+    { id: 'f2', text: 'Am größten von allen Legierungen, weil sie bei der tiefsten Temperatur fertig erstarrt', misconception: 'wk-mis-zd-eutektikum-bereich' },
+    {
+      id: 'f3',
+      text: T`Größer als $0\,\mathrm{K}$, weil jede Legierung über einen Temperaturbereich erstarrt`,
+      misconception: 'wk-mis-zd-legierung-intervall',
+      why: { detailed: 'Nicht jede Legierung erstarrt über einen Bereich. Prüfe, ob die Senkrechte dieser Legierung beim Abkühlen zwei verschiedene Linien trifft.', short: 'Trifft die Senkrechte zwei verschiedene Linien?' },
+    },
+    {
+      id: 'f4',
+      text: 'So groß wie der Abstand von der eutektischen Waagrechten bis zur Solvus darunter',
+      misconception: 'wk-mis-zd-solvus-solidus',
+      why: { detailed: 'Die Solvus liegt ganz im Festen. Was unter der eutektischen Waagrechten geschieht, gehört nicht mehr zur Erstarrung.', short: 'Unter der Waagrechten ist alles fest.' },
+    },
+  ],
+  hint: 'Wo trifft die Senkrechte durch den eutektischen Punkt die Liquidus, und wo endet die Erstarrung?',
+  explanation: {
+    detailed: T`Die Senkrechte durch den eutektischen Punkt trifft die Liquidus erst im eutektischen Punkt auf der Waagrechten. Beginn und Ende der Erstarrung fallen zusammen: $T_\text{Liq} = T_\text{Sol} = T_E$, also $\Delta T = 0\,\mathrm{K}$. Die ganze Schmelze erstarrt bei einer Temperatur, die Abkühlkurve zeigt nur einen Haltepunkt. Die anderen Legierungen des Systems erstarren über einen Bereich.`,
+    short: T`$T_\text{Liq} = T_\text{Sol} = T_E$, also $\Delta T = 0\,\mathrm{K}$.`,
+  },
+  cards: ['wk-zd-erstarrung'],
+  ref: KAPITEL,
+})
+
+const AUS_KURVEN_DEUTEN = single({
+  id: 'wk-zd-aus-kurven-deuten',
+  no: 313,
+  level: 3,
+  fact: 'zd-aus-kurven-deuten',
+  part: 'abkuehlkurven',
+  title: 'Abkühlkurven deuten',
+  prompt: 'Beim Bau eines Diagramms aus Abkühlkurven zeigen die Legierungen mit 20 bis 70 % B einen Haltepunkt bei derselben Temperatur, die unter beiden Schmelztemperaturen liegt; die mit 10 % und 80 % B zeigen keinen. Die Legierung mit 45 % B hat nur diesen Haltepunkt. Was folgt daraus?',
+  correct: { id: 'r', text: 'Eutektisch mit Randlöslichkeit: Die Waagrechte endet vor den Achsen, der eutektische Punkt liegt bei 45 % B' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Eutektisch, im Festen unlöslich: Die Waagrechte reicht über die ganze Breite, der eutektische Punkt liegt bei 45 % B',
+      misconception: 'wk-mis-zd-randloeslichkeit',
+      why: { detailed: 'Reicht die Waagrechte von Achse zu Achse, trifft sie die Senkrechte jeder Legierung, und jede Legierung zeigt auf ihr einen Haltepunkt. Prüfe, welche Legierungen hier keinen haben.', short: 'Prüfe, welche Legierungen keinen Haltepunkt haben.' },
+    },
+    {
+      id: 'f2',
+      text: 'Peritektisch: Eine Waagrechte, die nicht bis zu den Achsen reicht, gehört immer zu einem Peritektikum',
+      misconception: 'wk-mis-zd-eu-peri',
+      why: { detailed: 'Ob eine Waagrechte eutektisch oder peritektisch ist, entscheidet ihre Höhe: unter beiden Schmelztemperaturen oder zwischen ihnen. Vor den Achsen endet auch eine eutektische Waagrechte, wenn sich die Stoffe im Festen etwas lösen.', short: 'Die Höhe der Waagrechten entscheidet, nicht ihre Länge.' },
+    },
+    { id: 'f3', text: 'Eutektisch mit Randlöslichkeit, und die Legierung mit 45 % B hat die höchste Schmelztemperatur des Systems', misconception: 'wk-mis-zd-eutektikum-hoch' },
+    {
+      id: 'f4',
+      text: 'Vollständig mischbar: Die Haltepunkte auf gleicher Höhe ergeben zusammen die Solidus einer Linse',
+      misconception: 'wk-mis-zd-form-typ',
+      why: { detailed: 'Bei einer Linse erstarren alle Legierungen über einen Bereich und zeigen nur Knicke, keinen Haltepunkt. Haltepunkte auf gleicher Höhe ergeben eine Waagrechte.', short: 'Bei einer Linse gibt es keine Haltepunkte der Legierungen.' },
+    },
+  ],
+  hint: 'Haltepunkte auf gleicher Höhe ergeben eine Waagrechte. Wo liegt sie, und reicht sie bis zu den Achsen?',
+  explanation: {
+    detailed: 'Haltepunkte vieler Legierungen auf gleicher Höhe ergeben eine Waagrechte. Sie liegt unter beiden Schmelztemperaturen, ist also eutektisch. Die Legierung, die nur den Haltepunkt zeigt, erstarrt ganz bei einer Temperatur: Bei 45 % B liegt der eutektische Punkt, an der tiefsten Stelle der Liquidus. Weil die Legierungen mit 10 % und 80 % B keinen Haltepunkt haben, endet die Waagrechte vor den Achsen: Die Stoffe lösen sich im Festen begrenzt (Randlöslichkeit).',
+    short: 'Eutektisch mit Randlöslichkeit, eutektischer Punkt bei 45 % B.',
+  },
+  cards: ['wk-zd-abkuehlkurve', 'wk-zd-typen'],
+  ref: BLATT,
+})
+
+// Massenanteil des Kupfers in Al₂Cu aus den Molmassen der Chemie (Werte wie im PSE der App)
+const M_AL = ratToNumber(elementMolarMass('Al', 'pse'))
+const M_CU = ratToNumber(elementMolarMass('Cu', 'pse'))
+const AL2CU_ATOM = Math.round(100 / 3)
+const AL2CU_GEW = Math.round((100 * M_CU) / (2 * M_AL + M_CU))
+const AL2CU_GEWICHT = single({
+  id: 'wk-zd-al2cu-gewicht',
+  no: 314,
+  level: 3,
+  fact: 'zd-al2cu-gewicht',
+  part: 'peritektikum',
+  title: 'Atom- und Gewichtsprozent',
+  prompt: T`In $\ce{Al2Cu}$ ist jedes dritte Atom ein Kupferatom. Bei welchem Anteil Kupfer steht die Phase in einem Diagramm, dessen Achse Gewichtsprozent zeigt?`,
+  correct: { id: 'r', text: T`Bei mehr als $${AL2CU_ATOM}\,\%$, weil ein Kupferatom schwerer ist als ein Aluminiumatom` },
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Bei genau $${AL2CU_ATOM}\,\%$, weil jedes dritte Atom Kupfer ist und die Masse keine Rolle spielt`,
+      misconception: 'wk-mis-zd-atomprozent',
+      why: { detailed: 'Gewichtsprozent wiegen die Atome, statt sie zu zählen. Vergleiche, wie schwer ein Kupfer- und ein Aluminiumatom sind.', short: 'Gewichtsprozent hängen von der Masse der Atome ab.' },
+    },
+    {
+      id: 'f2',
+      text: T`Bei weniger als $${AL2CU_ATOM}\,\%$, weil schwere Atome im Gitter weniger Platz einnehmen`,
+      misconception: 'wk-mis-zd-atomprozent',
+      why: { detailed: 'Für Gewichtsprozent zählt die Masse, nicht der Platz im Gitter. Vergleiche die Molmassen von Kupfer und Aluminium.', short: 'Es zählt die Masse, nicht der Platz.' },
+    },
+    {
+      id: 'f3',
+      text: T`Bei etwa $${100 - AL2CU_ATOM}\,\%$, weil zwei von drei Atomen Aluminiumatome sind`,
+      misconception: 'wk-mis-zd-achse',
+      why: { detailed: 'Gefragt ist der Anteil von Kupfer. Zwei von drei Atomen sind Aluminium: Das ist der Anteil des Aluminiums, und auch der nur nach Atomen gezählt.', short: 'Das ist der Anteil des Aluminiums nach Atomen.' },
+    },
+    { id: 'f4', text: 'Bei jedem Anteil in einem breiten Bereich, weil sich die Phase der Legierung anpasst', misconception: 'wk-mis-zd-intermetallisch-beliebig' },
+  ],
+  hint: 'Atomprozent zählen Atome, Gewichtsprozent wiegen sie. Welches Atom ist schwerer?',
+  explanation: {
+    detailed: T`Nach Atomen ist $\ce{Al2Cu}$ zu einem Drittel Kupfer, also etwa $${AL2CU_ATOM}\,\%$ (At.-%). Ein Kupferatom ($M = ${comma(M_CU, 1)}\,\mathrm{g/mol}$) ist aber mehr als doppelt so schwer wie ein Aluminiumatom ($M = ${comma(M_AL, 1)}\,\mathrm{g/mol}$). Nach Masse sind es $w_\text{Cu} = \frac{${comma(M_CU, 1)}}{2 \cdot ${comma(M_AL, 1)} + ${comma(M_CU, 1)}} \approx ${AL2CU_GEW}\,\%$ (Gew.-%): So weit rechts steht die Phase in einem Diagramm mit Gewichtsprozent Kupfer.`,
+    short: T`Etwa $${AL2CU_GEW}\,\%$ Cu (Gew.-%) statt $${AL2CU_ATOM}\,\%$ (At.-%).`,
+  },
+  cards: ['wk-zd-peritektikum'],
+  ref: INTERMETALL,
+})
+
+const SOLIDUS_WAAGRECHTE = single({
+  id: 'wk-zd-solidus-waagrechte',
+  no: 315,
+  level: 3,
+  fact: 'zd-solidus-waagrechte',
+  part: 'felder-linien',
+  title: 'Waagrechte als Solidus',
+  prompt: 'Warum darf man die eutektische Waagrechte zwischen ihren Enden auch Soliduslinie nennen?',
+  correct: { id: 'r', text: 'Weil unter ihr keine Schmelze mehr vorkommt, wie unter jeder Solidus' },
+  wrong: [
+    {
+      id: 'f1',
+      text: 'Weil sie wie jede Solvus die Grenze der Löslichkeit im Festen ist',
+      misconception: 'wk-mis-zd-solvus-solidus',
+      why: { detailed: 'Die Solvus ist eine eigene Linie im Festen: Sie zeigt, wie viel ein Mischkristall vom anderen Stoff höchstens lösen kann. Mit dem Namen Soliduslinie hat das nichts zu tun.', short: 'Die Solvus ist eine eigene Linie im Festen.' },
+    },
+    {
+      id: 'f2',
+      text: 'Weil über ihr die ganze Legierung schon flüssig ist',
+      misconception: 'wk-mis-zd-liquidus-solidus',
+      why: { detailed: 'Direkt über der eutektischen Waagrechten liegen Felder mit Schmelze und Kristallen nebeneinander. Ganz flüssig ist eine Legierung erst über der Liquidus.', short: 'Ganz flüssig erst über der Liquidus.' },
+    },
+    { id: 'f3', text: 'Weil auf ihr das Eutektikum als eigene, dritte Phase entsteht', misconception: 'wk-mis-zd-eutektikum-phase' },
+    {
+      id: 'f4',
+      text: 'Weil auf ihr beim Abkühlen die ersten Kristalle einer Legierung wachsen',
+      misconception: 'wk-mis-zd-liquidus-solidus',
+      why: { detailed: 'Die ersten Kristalle wachsen an der Liquidus, wo die Erstarrung beginnt. Die Waagrechte liegt tiefer.', short: 'Die ersten Kristalle wachsen an der Liquidus.' },
+    },
+  ],
+  hint: 'Welche Felder trennt die Solidus, und was liegt direkt unter der eutektischen Waagrechten?',
+  explanation: {
+    detailed: 'Die Solidus ist die untere Grenze der Felder mit Schmelze: Unter ihr ist alles fest. Zwischen den Enden der eutektischen Waagrechten erstarrt auf ihr die letzte Schmelze, darunter liegen nur noch feste Phasen. Dort verläuft die Solidus also genau auf der Waagrechten, und beide Namen sind richtig.',
+    short: 'Unter ihr ist alles fest, wie unter jeder Solidus.',
+  },
+  cards: ['wk-zd-felder'],
+  ref: KAPITEL,
+})
+
 export const ZUSTAND_BANK: QuestionBank = {
   course: 'wk-zustandsdiagramme',
   questions: [
@@ -881,6 +1629,12 @@ export const ZUSTAND_BANK: QuestionBank = {
     ACHSEN,
     PERI_LAGE,
     STADIEN,
+    NUTZEN,
+    FE_PB_SCHICHTEN,
+    KONODE_WOZU,
+    AL2CU_WAS,
+    EUTEKTIKUM_ERSTARRT,
+    UNTEREUTEKTISCH,
     PRAXIS,
     FREIHEITSGRADE,
     MERKMALE_ZUORDNEN,
@@ -889,6 +1643,13 @@ export const ZUSTAND_BANK: QuestionBank = {
     ERSTE_KRISTALLE,
     KEIN_HALT,
     PERI_REAKTION,
+    KONSTRUKTION,
+    TYP_AUS_KURVEN,
+    UNTEREUTEKTISCH_WEG,
+    AL_CU_EUTEKTIKUM,
+    AL_CU_AUSSCHEIDUNG,
+    AL_CU_SCHICHTEN,
+    KRISTALLE_WANDERN,
     ABGESCHRECKT,
     CUNI30,
     RAND_DEUTEN,
@@ -897,6 +1658,13 @@ export const ZUSTAND_BANK: QuestionBank = {
     KONODE_AUSSAGEN,
     EUTEKTISCH_KURVE,
     INTERMETALLISCH,
+    RAND_WEG,
+    UEBEREUTEKTISCH,
+    BI_CD_PRIMAER,
+    INTERVALL_EUTEKTISCH,
+    AUS_KURVEN_DEUTEN,
+    AL2CU_GEWICHT,
+    SOLIDUS_WAAGRECHTE,
   ],
   retired: [],
 }

@@ -1160,20 +1160,20 @@ const zustandLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Begriffe, Typ eines Diagramms erkennen, Feld im beschrifteten Diagramm ablesen, Kurznamen wie CuNi25',
+    title: 'Begriffe, Typ eines Diagramms erkennen, Feld im beschrifteten Diagramm ablesen, Kurznamen wie CuNi25, untereutektisch und übereutektisch',
     examples: [String.raw`F = K - P + 1`],
   },
   {
     level: 2,
     available: true,
-    title: 'Felder und Linien ohne Namen deuten, Konode ablesen, Abkühlkurve aus dem Diagramm, Phasenregel, Peritektikum',
+    title: 'Felder und Linien ohne Namen deuten, Konode ablesen, Abkühlkurve aus dem Diagramm und Diagramm aus Abkühlkurven, Erstarrungsweg, Phasenregel, Peritektikum, Aluminium-Kupfer',
     examples: [String.raw`S + \alpha \to \beta`],
   },
   {
     level: 3,
     available: true,
-    title: 'Unbeschriftetes Diagramm deuten wie auf dem Aufgabenblatt: Typ, Feld, Konode oder Abkühlkurve',
-    examples: [String.raw`c_0 = 30\,\%\ \mathrm{B}, \quad T = 600\,^\circ\mathrm{C}`],
+    title: 'Unbeschriftetes Diagramm deuten wie auf dem Aufgabenblatt: Typ, Feld, Konode oder Abkühlkurve; Erstarrungsintervall, Erstarrungsweg mit Ausscheidung, Atom- und Gewichtsprozent',
+    examples: [String.raw`c_0 = 30\,\%\ \mathrm{B}, \quad T = 600\,^\circ\mathrm{C}`, String.raw`\Delta T = T_\text{Liq} - T_\text{Sol}`],
   },
 ]
 

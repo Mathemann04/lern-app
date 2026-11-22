@@ -21,6 +21,8 @@ import {
   coolingAlloys,
   coolingText,
   coolingWrongs,
+  endLineWrongs,
+  intervalWrongs,
   lineWrongs,
   locateWrongs,
   readingSpots,
@@ -42,10 +44,10 @@ import {
   temperatureStep,
 } from './phaseDiagram.ts'
 
-// Prüfung des Themas „Zustandsdiagramme lesen“ (M5 Schritt 2b-1): Fragensammlung nach den Regeln von Chemie, Ableseaufgaben
-// mit Gegenprobe am Diagramm (Punkt im Umriss des Felds, Enden der Konode an der Feldgrenze, Abkühlkurve durch Abtasten der
-// Senkrechten), Katalogbeispiele je Ablesefehler, jeder Fehler auf einer Karte, gezieltes Üben, Abwechslung und verbotene
-// richtige Antworten (docs/REGELN-WERKSTOFFKUNDE.md §7).
+// Prüfung des Themas „Zustandsdiagramme lesen“ (M5 Schritte 2b-1 und 2b-2): Fragensammlung nach den Regeln von Chemie,
+// Ableseaufgaben mit Gegenprobe am Diagramm (Punkt im Umriss des Felds, Enden der Konode an der Feldgrenze, Abkühlkurve,
+// Ende der Erstarrung und Erstarrungsintervall durch Abtasten der Senkrechten), Katalogbeispiele je Ablesefehler, jeder
+// Fehler auf einer Karte, gezieltes Üben, Abwechslung und verbotene richtige Antworten (docs/REGELN-WERKSTOFFKUNDE.md §7).
 
 const COURSE = 'wk-zustandsdiagramme'
 const topic = WK_TOPICS.find((t) => t.bank.course === COURSE)!
@@ -54,8 +56,8 @@ const known = new Set(misconceptions.map((m) => m.id))
 const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
-// Schritt 2b-1: mindestens acht Wissensfragen je Stufe; Schritt 2b-2 ergänzt auf 15 (docs/PLAN-M5.md)
-const MIN_PER_LEVEL = 8
+// Seit Schritt 2b-2 mindestens 15 Wissensfragen je Stufe (docs/PLAN-M5.md)
+const MIN_PER_LEVEL = 15
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -186,6 +188,12 @@ const FORBIDDEN: readonly RegExp[] = [
   /(Eisen und Blei|unmischbare Stoffe) bilden eine gemeinsame Schmelze/i,
   /peritektische Waagrechte liegt unter beiden Schmelztemperaturen/i,
   /Ausscheidungen machen[^.]*weicher/i,
+  // seit Schritt 2b-2
+  /Blei(schmelze)? schwimmt oben/i,
+  /untereutektisch heißt[^.]*unter der eutektischen Temperatur/i,
+  /Anteil an den Atomen ist gleich dem Anteil an der Masse/i,
+  /in festen Metallen wandern keine Atome/i,
+  /Eutektikum besteht immer aus zwei Mischkristallen/i,
 ]
 
 describe('Zustandsdiagramme: verbotene richtige Antworten', () => {
@@ -287,6 +295,27 @@ function checkStep(task: GuidedTaskBase, step: GuidedStep) {
     expect(Math.abs(value(correct.content) - expected), `${context}: ${correct.content} statt ${expected}`).toBeLessThanOrEqual(6)
     const values = step.choices.map((ch) => value(ch.content))
     for (const [i, a] of values.entries()) for (const b of values.slice(i + 1)) expect(Math.abs(a - b), `${context}: Antworten zu nah`).toBeGreaterThanOrEqual(temperatureStep(system!))
+  } else if (step.id === 'ende' || step.id === 'intervall') {
+    const c0 = Number(/c_0 = (\d+)/.exec(step.question)![1])
+    const d = diagramOf(system!)
+    const events = scanned(d, c0)
+    const end = events.find((e) => !e.liquidBelow)!
+    if (step.id === 'ende') {
+      // Ende auf einer Waagrechten nur, wenn dort die letzte Schmelze verschwindet; sonst an der Solidus
+      const line = end.kind === 'halt' ? d.lines.find((l) => !isCurveLine(l) && Math.abs(l.t - end.t) < (d.system.tMax - d.system.tMin) / 500)!.kind : 'solidus'
+      expect(correct.content.toLowerCase(), context).toBe(LINE_NAMES[line].toLowerCase())
+      if (line !== 'solidus') expect(step.choices.map((ch) => ch.content), `${context}: Waagrechte darf Soliduslinie heißen`).not.toContain('Soliduslinie')
+    } else {
+      const value = (content: string) => Number(/(-?\d+)\\,\\mathrm\{K\}/.exec(content)![1])
+      const expected = events[0].t - end.t
+      expect(Math.abs(value(correct.content) - expected), `${context}: ${correct.content} statt ${expected}`).toBeLessThanOrEqual(12)
+      expect(expected, `${context}: Intervall zu klein zum Ablesen`).toBeGreaterThanOrEqual(temperatureStep(system!) / 2 - 12)
+      const values = step.choices.map((ch) => value(ch.content))
+      for (const [i, a] of values.entries()) for (const b of values.slice(i + 1)) expect(Math.abs(a - b), `${context}: Antworten zu nah`).toBeGreaterThanOrEqual(temperatureStep(system!))
+      // nicht ohne Ablesen lösbar: mindestens ein falscher Wert, der weder negativ noch „273 dazu“ ist
+      const easy = ['wk-zd-intervall-kelvin', 'wk-zd-liquidus-solidus']
+      expect(step.choices.some((ch) => !ch.correct && !easy.includes(ch.errorRuleId!)), `${context}: nur leicht erkennbare falsche Werte`).toBe(true)
+    }
   } else if (step.id === 'kurzname') {
     const [, base, add, x] = /legierung ([A-Z][a-z]?)([A-Z][a-z]?)(\d+)/i.exec(step.question)!
     expect(correct.content, context).toBe(String.raw`$${100 - Number(x)}\,\%$ ${base} und $${x}\,\%$ ${add} (Gew.-%)`)
@@ -443,6 +472,30 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     expect(tieWrongs(20, 15, 30).map((w) => w.rule)).toEqual(['wk-zd-konode-vertauscht', 'wk-zd-achse-a'])
   })
 
+  it('Erstarrungsintervall: Ende an der falschen Linie und typische Fehler bei ΔT, alle einen Strich auseinander', () => {
+    // Ende auf der eutektischen Waagrechten: Liquidus, Solvus und die andere Waagrechte, nie „Soliduslinie“
+    expect(endLineWrongs(phaseSystemById('ab-eutektisch-1')!, 'eutectic').map((w) => [w.rule, w.content])).toEqual([
+      ['wk-zd-ende-liquidus', 'Liquiduslinie'],
+      ['wk-zd-ende-solvus', 'Solvuslinie'],
+      ['wk-zd-eu-peri', 'Peritektische Waagrechte'],
+    ])
+    // Ende an der Solidus: die Waagrechte des Systems als falsches Ende
+    expect(endLineWrongs(phaseSystemById('ab-peritektisch-1')!, 'solidus').find((w) => w.rule === 'wk-zd-ende-waagrechte')?.content).toBe('Peritektische Waagrechte')
+    // A-B eutektisch 1 (T_A = 700 °C, T_E = 300 °C): bei 30 % B Beginn etwa 510 °C, Ende 300 °C, ΔT = 210 K. Null wegen des
+    // Haltepunkts, T_A statt der Liquidus (700 − 300), T_Liq statt der Differenz, Liquidus und Solidus vertauscht; T_Sol
+    // (300 K) läge zu nah an 210 K, „273 dazu“ (483 K) zu nah an 510 K
+    expect(intervalWrongs(d('ab-eutektisch-1'), 30)).toEqual([
+      { rule: 'wk-zd-intervall-null', value: 0 },
+      { rule: 'wk-zd-schmelzpunkt-rein', value: 400 },
+      { rule: 'wk-zd-intervall-temperatur', value: 510 },
+      { rule: 'wk-zd-liquidus-solidus', value: -210 },
+    ])
+    // A-B mit Randlöslichkeit 3 bei 10 % B: Solidus etwa 780 °C, Solvus deutlich tiefer; bis zur Solvus gerechnet 570 K statt 150 K
+    expect(intervalWrongs(d('ab-rand-3'), 10).find((w) => w.rule === 'wk-zd-ende-solvus')?.value).toBe(570)
+    // A-B peritektisch 2 bei 50 % B (ΔT = 130 K): die Differenz in Kelvin um 273 verschoben
+    expect(intervalWrongs(d('ab-peritektisch-2'), 50).find((w) => w.rule === 'wk-zd-intervall-kelvin')?.value).toBe(130 + 273)
+  })
+
   it('Kurzname: Zahl beim Grundmetall und Atomprozent', () => {
     expect(ALLOY_NAMES.every((a) => a.shares.every((x) => x > 0 && x < 50))).toBe(true)
     const task = WK_CALCS.generatorsOf(COURSE, 1).find((g) => g.kind === 'kurzname')!.generate(1, createRng('kurzname'), { level: 1, seed: 1 })!
@@ -505,7 +558,7 @@ describe('Zustandsdiagramme: Engine und Lernkarten', () => {
 
   it('Karten im Ordner des Themas, Beispiele lassen sich setzen', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.map((c) => c.id).sort()).toEqual(['wk-zd-abkuehlkurve', 'wk-zd-begriffe', 'wk-zd-felder', 'wk-zd-konode', 'wk-zd-peritektikum', 'wk-zd-typen'])
+    expect(cards.map((c) => c.id).sort()).toEqual(['wk-zd-abkuehlkurve', 'wk-zd-begriffe', 'wk-zd-erstarrung', 'wk-zd-felder', 'wk-zd-konode', 'wk-zd-peritektikum', 'wk-zd-typen'])
     for (const card of cards) {
       for (const figure of card.figures ?? []) expect(wkFigureById(figure), `${card.id}: ${figure}`).toBeDefined()
       expect(`${card.memo} ${card.note ?? ''}`, card.id).not.toMatch(/\*\*/)

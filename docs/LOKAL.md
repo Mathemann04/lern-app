@@ -42,7 +42,10 @@ vorschlagen. Unterlagen des Nutzers (Skripte, Fotos, Klausuren) nie in den Proje
 
 **Windows:** npm führt die Skripte über Git Bash aus (`npm config set script-shell` bei der Einrichtung), sonst läuft
 `npm run e2e` nicht. Zeilenenden bleiben LF (`core.autocrlf=false` im Arbeitsordner). Muss für Windows etwas im
-Projekt geändert werden, dann so, dass es unter Linux auf GitHub genauso läuft.
+Projekt geändert werden, dann so, dass es unter Linux auf GitHub genauso läuft. Meldet `npm run e2e` „Executable doesn't
+exist“, fehlt der Test-Browser: `npx playwright install chromium` (am 22.11.2026 in Spur D nötig). Läuft schon eine andere
+Sitzung mit `npm run e2e` auf Port 4173, nimmt Playwright deren Server; deshalb mit `CI=1` starten (dann scheitert der Start
+lieber, statt den falschen Stand zu prüfen). In Git Bash vor `BASE_PATH=/lern-app/` immer `export MSYS_NO_PATHCONV=1`.
 
 ## Einrichtung (einmal, von Claude auf dem PC)
 

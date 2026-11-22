@@ -3017,6 +3017,17 @@ Neue Entscheidungen unten anfügen.
   Request zurück zu GitHub. Aufbau: eine Zentrale auf dem PC statt GitHub, volle Prüfung lokal statt auf GitHub, nach
   jedem Schritt eine Sicherung in OneDrive, Fernsteuerung vom Handy mit eigenem Arbeitsordner je Sitzung
   ([LOKAL.md](LOKAL.md)). Kein neues GitHub-Konto (könnte als Umgehung der Sperre gelten).
+- 22.11.2026 (M5 Schritt 2b-2, Spur D): Das **Erstarrungsintervall** auf Klausurniveau fragt in zwei Schritten: erst die
+  Linie, an der die Erstarrung endet (Namen von Linien, also ohne Ablesetoleranz), dann $\Delta T$ in K. Getrennte
+  Temperaturfragen nach Beginn und Ende gingen nicht: Bei Achsen mit Strichen alle 100 oder 200 °C lagen die falschen
+  Temperaturen fast nie einen ganzen Strich von der richtigen entfernt (Regeln §6). Leicht erkennbare falsche Werte (negativ,
+  „273 dazu“, Endziffer 3) füllen nur auf; jede Aufgabe hat mindestens einen falschen Wert aus einem Ablesefehler (vorher war
+  die Lösung in gut der Hälfte der Aufgaben ohne Ablesen zu erraten). Aus der inhaltlichen Prüfung: Al₂Cu, das sich beim
+  langsamen Abkühlen ausscheidet, macht kaum fester (wenige große Teilchen, Kapitel 6), deshalb nennt die richtige Antwort
+  keine Festigkeit mehr; drei Texte „Warum ist das falsch?“ verrieten die Antwort (eigene Texte, neue Regel
+  `wk-zd-ende-liquidus`); „übereutektisch“ in der Frage auf Legierungen eingeschränkt, deren Senkrechte die eutektische
+  Waagrechte trifft (sonst kein Eutektikum); Eisen und Blei bei 1600 °C statt „über 1538 °C“ (Blei siedet bei etwa 1749 °C);
+  die Erklärung zum Ende der Erstarrung nennt keine Temperaturen (sie wichen von den gerundeten Werten im nächsten Schritt ab).
 - 22.11.2026 (M13 Schritt 7b, Sitzung entschieden): Die weiteren Tangenten-Arten kommen je Funktion ab der Stufe, ab der sie sich
   sauber rückwärts bauen lassen: durch einen Punkt mit Polynomen nur als Parabel (bei kubischen Funktionen gibt es fast nie drei ganze
   Berührstellen), mit e-Funktion nur mit P auf der Geraden $y = mx + c$ (sonst nur näherungsweise lösbar, also eine Berührstelle);
