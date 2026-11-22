@@ -136,5 +136,23 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Erstarrungsintervall“, Beispiele aus `intervalLines`); Gegenprobe in `zustand.test.ts` durch Abtasten der Senkrechten.
   Seit 2b-2 hat der Ordner sieben Karten. Wissensfragen: „Warum ist das falsch?“ der allgemeinen Denkfehler verriet in 2b-2
   dreimal die Antwort derselben Frage; neue falsche Antworten deshalb mit eigener `why`, wenn der allgemeine Text passt.
-- Noch nicht gebaut: Fragearten „Im Bild antippen“ und „Beschriften“ und die Abkühlkurve als Bild (2c), freier Modus, „Fragen
-  durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).
+- Im Bild antippen (Schritt 2c-1, allgemein: `Choice.spot`, `ui/guided/SpotTap.tsx`, Notiz in ui.md): Zustandsdiagramm mit
+  Zusatz `nummern` (nur mit `leer` oder `farbig` = ohne Namen, Linien farbig mit Legende; `PhaseFigure.colored`,
+  `numbered`), Nummern am Platz des Namens nach `fieldOrder(d)` in `phaseDiagram.ts` (Streifen von oben nach unten, darin
+  von links nach rechts). `PhaseDiagram.tsx` zeichnet in einen Ausschnitt (`Frame`, `PhaseLayer`), damit es auch schmal neben
+  der Abkühlkurve steht. Bild `wk-ak:<System>,c<c₀>[,leer][,nummern]` (`CoolingFigure`, `ui/wk/CoolingCurve.tsx`, Maße und Linienstile in `ui/wk/phaseGeometry.ts`, SVG 360 ×
+  234): links das Diagramm mit der Senkrechten (`data-vertical`), rechts die Kurve aus `wk/coolingCurve.ts` (`coolingCurve`:
+  Abschnitte `field` und `halt`, Raten 1 / 0,3 mit Schmelze und Kristallen / 0,6 bei zwei festen Phasen, Haltepunkt 0,45;
+  `curvePoints`, `pieceShape` für die Vorlesehilfe, `pieceLengths` mit `COOLING_PLOT`; mit Nummern ungültig, wenn ein
+  Abschnitt kürzer als 22 ist), alles in `--vec-b`; beschriftet Punkte an den Knicken (`data-event`) und darunter die Liste
+  „Knicke und Haltepunkte“; Nummern rechts oberhalb des Abschnitts, beim Haltepunkt darunter. Ableseaufgaben
+  `generators/zustandTippen.ts` (`ZUSTAND_TAP_GENERATORS`, in `engine.ts` an `ZUSTAND_GENERATORS` angehängt): `tippen-feld`
+  (G farbig ohne Peritektikum, V leer; nie unmischbar; V nie nach der Schmelze allein), `tippen-abkuehlkurve` (V beschriftet,
+  K leer; nie der erste Abschnitt; Legierungen `tapCoolingAlloys`). Fehler je angetippter Stelle: `fieldMixup` (gesucht zwei
+  Phasen, getippt eine davon: `zwei-statt-eine`; umgekehrt `nur-eine-phase`; Spiegelbild `seite`; über/unter T_E
+  `waagrechte`; sonst `wk-zd-feld-verwechselt`), `pieceMixup` (Haltepunkt statt Schmelze und Kristalle
+  `ak-halt-im-intervall`, sonst und bei Unmischbarkeit `wk-zd-ak-abschnitt`); 37 Ablesefehler. Ergebnis der
+  Abkühlkurven-Aufgaben und Karte `wk-zd-abkuehlkurve` zeigen `wk-ak:…`. Tests `wk/coolingCurve.test.ts` und Gegenproben in
+  `zustand.test.ts` (Nummer im Umriss des gefragten Felds; Abschnitte aus der abgetasteten Senkrechten); Browser-Test „Im Bild
+  antippen (Schritt 2c-1)“ (Aufgaben `1-10000`, `3-10010`; tippt über `elementFromPoint` in die Fläche).
+- Noch nicht gebaut: Frageart „Beschriften“ (2c-2), freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3).

@@ -3028,3 +3028,21 @@ Neue Entscheidungen unten anfügen.
   `wk-zd-ende-liquidus`); „übereutektisch“ in der Frage auf Legierungen eingeschränkt, deren Senkrechte die eutektische
   Waagrechte trifft (sonst kein Eutektikum); Eisen und Blei bei 1600 °C statt „über 1538 °C“ (Blei siedet bei etwa 1749 °C);
   die Erklärung zum Ende der Erstarrung nennt keine Temperaturen (sie wichen von den gerundeten Werten im nächsten Schritt ab).
+- 22.11.2026 (M5 Schritt 2c-1, Spur D): **Schritt 2c geteilt** in 2c-1 („Im Bild antippen“ und Abkühlkurve als Bild) und 2c-2
+  („Beschriften“), damit jeder Teil sicher in eine Sitzung passt. „Beschriften“ baut auf den Nummern im Bild aus 2c-1 auf.
+  - **Antippen allgemein:** Eine Antwort ist eine nummerierte Stelle im Bild (`Choice.spot`); das Bild zeichnet Flächen
+    (Felder) oder Streifen entlang einer Kurve (Abschnitte) zum Antippen und die Nummern. Dieselben Antworten stehen als Knöpfe
+    „Feld 3“ darunter (Tastatur, Vorlesehilfe, sehr schmale Felder am Rand), wie beim Antippen von Pfeilen in der Mechanik.
+    Nummern statt Namen, weil Namen im Bild die Antwort verrieten; jede Stelle des Bilds ist eine Antwort (keine Stelle, die
+    beim Antippen nichts tut), darum bis sechs Antworten statt vier.
+  - **Abkühlkurve als Bild** neben dem Diagramm auf derselben Temperaturachse (Konstruktionsansicht aus WERKSTOFFKUNDE.md),
+    schematisch: Abschnitte mit Schmelze und Kristallen flacher (Kristallisationswärme), zwei feste Phasen etwas flacher (damit
+    der schwache Knick an der Solvus sichtbar wird), Haltepunkte waagrecht mit fester Dauer (keine Aussage über die Menge des
+    Eutektikums). Namen der Knicke stehen als Liste unter dem Bild statt an der Kurve (dort fehlte am Handy der Platz).
+  - **Fehler beim Antippen** folgen dem, was man verwechselt hat: gesucht $S + \alpha$, getippt $\alpha$ heißt „zweite Phase im
+    Einphasenfeld gesehen“ (umgekehrt wie beim Ablesen eines Punkts). Unmischbare Systeme gibt es bei „Feld antippen“ nicht
+    (jedes Feld hat dort zwei Phasen, die Texte über Ein- und Zweiphasenfelder passen nicht); bei der Abkühlkurve hat dort jede
+    Verwechslung den neuen allgemeinen Fehler `wk-zd-ak-abschnitt`. Fragen nach Abschnitten sagen „in dem nur Schmelze und
+    α-Mischkristalle vorliegen“: Auf einem Haltepunkt liegen drei Phasen vor, „nur“ schließt ihn aus. Nie gefragt: der erste
+    Abschnitt (nur Schmelze, zu leicht); Abkühlkurven mit Nummern nur, wenn jeder Abschnitt im Bild mindestens 22 Einheiten lang
+    ist (sonst lägen die Nummern übereinander).

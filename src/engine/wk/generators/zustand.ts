@@ -656,7 +656,8 @@ function coolingTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkCa
         steps: [step],
         cards: ABKUEHLUNG,
         resultText: T`Abkühlkurve bei $c_0 = ${pct(c0)}$ B: ${coolingText(seq)}.`,
-        resultFigure: figureId(s, []),
+        // Abkühlkurve als Bild neben dem Diagramm (Schritt 2c-1)
+        resultFigure: `wk-ak:${s.id},c${c0}`,
       },
       form: `abkuehlkurve:${level}:${s.id}:${seq.join('-')}:${c0 < 50 ? 'links' : 'rechts'}`,
       substance: s.id,

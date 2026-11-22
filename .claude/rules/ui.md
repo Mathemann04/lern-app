@@ -290,6 +290,9 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Asymptote (`data-asymptote`), Enden der Kurve (`data-curve="ends"`), Fehler `data-mistake="asymptote"` (Notizen in `engine-untersuchen.md`).
 - Seit M13 Schritt 6b-2: Tastatur `curve` (`CURVE_KEYBOARD`: Semikolon, x, Hochzahlen, Klammern), `ExamEntries.hint` über den Kästchen im
   `EntryEditor`, `EntryGroup.name` auch bei `number`; `TaskGiven` zeigt nach der Abgabe `ExamTask.resultSketch` als `CurveSketch`.
+- Seit M5 Schritt 2c-1 „Im Bild antippen“ allgemein (`Choice.spot` = Nummer einer Stelle in `step.figure`): `TaskScreen.tsx`
+  gibt `FigureById` ein `SpotTap` (`ui/guided/SpotTap.tsx`: `TapLayer` unter den Linien rot/grün, darüber unsichtbare Flächen
+  bzw. Streifen `data-tap`, `SpotMark` mit `data-spot` und `data-state` open/wrong/found); Knöpfe darunter im Raster.
 - Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
   `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
   (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).

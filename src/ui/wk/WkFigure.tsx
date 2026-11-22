@@ -1,6 +1,8 @@
 import { useId } from 'react'
 import { type DensityFigure, type TimelineFigure, type TreeFigure, type WkFigure as Figure, wkFigureById } from '../../engine/wk/figures.ts'
 import { RichText } from '../RichText.tsx'
+import type { SpotTap } from '../guided/SpotTap.tsx'
+import { CoolingCurveView } from './CoolingCurve.tsx'
 import { PhaseDiagramView } from './PhaseDiagram.tsx'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Baum der Werkstoffgruppen, Dichte-Skala, Zeitstrahl. Die Daten rechnet die
@@ -15,12 +17,13 @@ function textWidth(text: string, size: number, bold = false): number {
   return units * size * (bold ? 1.04 : 1)
 }
 
-export function WkFigure({ id }: { id: string }) {
+// tap: nummerierte Stellen zum Antippen (Schritt 2c-1), nur bei Bildern mit „nummern“
+export function WkFigure({ id, tap }: { id: string; tap?: SpotTap }) {
   const figure = wkFigureById(id)
   if (!figure) return null
   return (
     <figure className="space-y-2 rounded-2xl bg-zinc-50 px-2 py-3 sm:px-3" data-testid="wk-figure" data-kind={figure.kind}>
-      <WkDrawing figure={figure} />
+      <WkDrawing figure={figure} tap={tap} />
       <figcaption className="px-1 text-sm text-zinc-600 text-pretty">
         <RichText text={figure.caption} inline />
       </figcaption>
@@ -28,11 +31,12 @@ export function WkFigure({ id }: { id: string }) {
   )
 }
 
-export function WkDrawing({ figure }: { figure: Figure }) {
+export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'tree') return <Tree figure={figure} />
   if (figure.kind === 'density') return <Density figure={figure} />
   // eigener Zustand (Schieberegler): bei einer neuen Id neu beginnen
-  if (figure.kind === 'phase') return <PhaseDiagramView key={figure.id} figure={figure} />
+  if (figure.kind === 'phase') return <PhaseDiagramView key={figure.id} figure={figure} tap={tap} />
+  if (figure.kind === 'cooling') return <CoolingCurveView figure={figure} tap={tap} />
   return <Timeline figure={figure} />
 }
 

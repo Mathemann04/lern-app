@@ -13,6 +13,8 @@ import { WK_CALCS, WK_TOPICS, wkCourseEngine, wkGenerators } from './engine.ts'
 import { WK_ERROR_RULES } from './errorRules.ts'
 import { wkFigureById } from './figures.ts'
 import { findWkTaskWithError } from './focus.ts'
+import { coolingCurve } from './coolingCurve.ts'
+import { fieldMixup, pieceMixup } from './generators/zustandTippen.ts'
 import {
   ALLOY_NAMES,
   READING_SYSTEMS,
@@ -37,8 +39,10 @@ import {
   type Pt,
   coolingEvents,
   diagramOf,
+  fieldOrder,
   fieldOutline,
   isCurveLine,
+  labelSpots,
   phaseSystemById,
   stateAt,
   temperatureStep,
@@ -319,6 +323,45 @@ function checkStep(task: GuidedTaskBase, step: GuidedStep) {
   } else if (step.id === 'kurzname') {
     const [, base, add, x] = /legierung ([A-Z][a-z]?)([A-Z][a-z]?)(\d+)/i.exec(step.question)!
     expect(correct.content, context).toBe(String.raw`$${100 - Number(x)}\,\%$ ${base} und $${x}\,\%$ ${add} (Gew.-%)`)
+  } else if (step.id === 'tippen-feld') {
+    // Gegenprobe: Die Nummer der richtigen Antwort steht im Bild in dem Feld, dessen Phasen die Frage nennt (Nummer am Platz
+    // des Namens, Feld über den Umriss bestimmt, nicht über fieldOrder)
+    const fig = wkFigureById(step.figure!)!
+    expect(fig.kind === 'phase' && fig.numbered && !fig.labeled, context).toBe(true)
+    const d = diagramOf(system!)
+    expect(step.choices.map((c) => c.spot), context).toEqual(d.fields.map((_, i) => String(i + 1)))
+    const name = /in dem (?:nur )?(.+?) (?:nebeneinander )?vorlieg/.exec(step.question)![1]
+    const asked = d.fields.find((f) => f.name === name)!
+    expect(asked, `${context}: ${name}`).toBeDefined()
+    const spots = labelSpots(d)
+    const numbered = fieldOrder(d).map((id) => spots[id])
+    const owner = (n: number) => d.fields.filter((f) => inside(fieldOutline(f, 40), numbered[n - 1]))
+    expect(owner(Number(correct.spot)).map((f) => f.id), context).toEqual([asked.id])
+    for (const c of step.choices.filter((x) => !x.correct)) expect(owner(Number(c.spot)).map((f) => f.id), context).not.toEqual([asked.id])
+  } else if (step.id === 'tippen-abkuehlkurve') {
+    // Gegenprobe: Abschnitte aus der abgetasteten Senkrechten (Felder zwischen den Wechseln, Haltepunkte als eigene Abschnitte)
+    const fig = wkFigureById(step.figure!)!
+    if (fig.kind !== 'cooling') throw new Error(context)
+    expect(fig.numbered, context).toBe(true)
+    const d = diagramOf(system!)
+    const events = scanned(d, fig.c0)
+    const bounds = [d.system.tMax, ...events.map((e) => e.t), d.system.tMin]
+    const pieces: { kind: 'field' | 'halt'; field?: Field }[] = []
+    bounds.slice(1).forEach((t, i) => {
+      pieces.push({ kind: 'field', field: stateAt(d, fig.c0, (bounds[i] + t) / 2)!.field })
+      if (events[i]?.kind === 'halt') pieces.push({ kind: 'halt' })
+    })
+    expect(step.choices.length, context).toBe(pieces.length)
+    const piece = pieces[Number(correct.spot) - 1]
+    const halt = /Eutektikum erstarrt|β-Mischkristalle bilden|[AB] erstarrt\.$/.test(step.question)
+    if (halt) expect(piece.kind, context).toBe('halt')
+    else {
+      const name = /in dem nur (.+?) vorlieg/.exec(step.question)![1]
+      expect(piece.field?.name, context).toBe(name)
+      // derselbe Inhalt kommt in keinem anderen Abschnitt vor
+      expect(pieces.filter((x) => x.field?.name === name).length, context).toBe(1)
+    }
+    expect(Number(correct.spot), `${context}: nie der erste Abschnitt`).toBeGreaterThan(1)
   } else throw new Error(`Unbekannter Schritt ${step.id}`)
 }
 
@@ -333,7 +376,8 @@ describe('Zustandsdiagramme: Ableseaufgaben', () => {
         const context = `${level}-${task.ref.seed}/${step.id}`
         expect(step.choices.filter((c) => c.correct).length, context).toBe(1)
         expect(step.choices.length, context).toBeGreaterThanOrEqual(3)
-        expect(step.choices.length, context).toBeLessThanOrEqual(4)
+        // „Im Bild antippen“ (Schritt 2c-1): jede Stelle des Bilds ist eine Antwort
+        expect(step.choices.length, context).toBeLessThanOrEqual(step.choices.every((c) => c.spot) ? 8 : 4)
         expect(new Set(step.choices.map((c) => c.content)).size, context).toBe(step.choices.length)
         for (const c of step.choices.filter((x) => !x.correct)) {
           expect(c.errorRuleId, context).toMatch(/^wk-zd-/)
@@ -438,6 +482,34 @@ describe('Zustandsdiagramme: Katalogbeispiele der Ablesefehler', () => {
     const lens = d('ab-linse-1')
     const solid = stateAt(lens, 50, 600)!.field
     expect(keys(conceptWrongs(lens, 50, solid), 'wk-zd-zwei-statt-eine')).toContain(String.raw`\mathrm{A} + \mathrm{B}`)
+  })
+
+  it('Im Bild antippen: das angetippte Feld bzw. der angetippte Abschnitt bestimmt den Fehler (Schritt 2c-1)', () => {
+    const rand = d('ab-rand-1')
+    const f = (c: number, t: number) => stateAt(rand, c, t)!.field
+    const [s, sAlpha, alpha, beta, sBeta, alphaBeta] = [f(61, 754), f(26, 629), f(6, 384), f(95, 316), f(80, 555), f(50, 249)]
+    expect([s, sAlpha, alpha, beta, sBeta, alphaBeta].map((x) => x.latex)).toEqual(['S', String.raw`S + \alpha`, String.raw`\alpha`, String.raw`\beta`, String.raw`S + \beta`, String.raw`\alpha + \beta`])
+    // gesucht S + α: S oder α allein angetippt heißt, im Einphasenfeld eine zweite Phase gesehen
+    expect(fieldMixup(rand, sAlpha, s)).toBe('wk-zd-zwei-statt-eine')
+    expect(fieldMixup(rand, sAlpha, alpha)).toBe('wk-zd-zwei-statt-eine')
+    expect(fieldMixup(rand, sAlpha, sBeta)).toBe('wk-zd-seite')
+    expect(fieldMixup(rand, sAlpha, alphaBeta)).toBe('wk-zd-waagrechte')
+    expect(fieldMixup(rand, sAlpha, beta)).toBe('wk-zd-feld-verwechselt')
+    // gesucht α: S + α oder α + β angetippt heißt, im Zweiphasenfeld nur eine Phase gesehen
+    expect(fieldMixup(rand, alpha, sAlpha)).toBe('wk-zd-nur-eine-phase')
+    expect(fieldMixup(rand, alpha, alphaBeta)).toBe('wk-zd-nur-eine-phase')
+    expect(fieldMixup(rand, alpha, beta)).toBe('wk-zd-seite')
+    expect(fieldMixup(rand, alpha, s)).toBe('wk-zd-feld-verwechselt')
+    // Abkühlkurve untereutektisch (A-B eutektisch 1 bei 20 % B): S, S + A, Haltepunkt, A + B
+    const eu = d('ab-eutektisch-1')
+    const curve = coolingCurve(eu, 20)
+    expect(curve.pieces.map((p) => (p.kind === 'field' ? p.field.latex : 'halt'))).toEqual(['S', String.raw`S + \mathrm{A}`, 'halt', String.raw`\mathrm{A} + \mathrm{B}`])
+    const [melt, primary, halt, solid] = curve.pieces
+    expect(pieceMixup(eu, primary, halt)).toBe('wk-zd-ak-halt-im-intervall')
+    expect(pieceMixup(eu, halt, primary)).toBe('wk-zd-ak-abschnitt')
+    expect(pieceMixup(eu, halt, solid)).toBe('wk-zd-ak-abschnitt')
+    expect(pieceMixup(eu, primary, melt)).toBe('wk-zd-zwei-statt-eine')
+    expect(pieceMixup(eu, primary, solid)).toBe('wk-zd-waagrechte')
   })
 
   it('Gemeinsame Schmelze bei Unmischbarkeit: S statt zweier Schmelzen, zwei Knicke statt zweier Haltepunkte', () => {
