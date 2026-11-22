@@ -1,3 +1,4 @@
+import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/generators/hebel.ts'
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
 import type { Card, ChemCardExample } from './cards.ts'
@@ -9,6 +10,13 @@ import type { Card, ChemCardExample } from './cards.ts'
 const T = String.raw
 const GRUPPEN = 'wk-gruppen'
 const ZUSTAND = 'wk-zustandsdiagramme'
+const HEBEL = 'wk-hebelgesetz'
+
+// Bilder der Karten zum Hebelgesetz (Schritt 3a-1): Lagen aus der Engine (generators/hebel.ts), Arme und Anteile rechnet sie
+const system = (id: string) => phaseSystemById(id)!
+const LEVER_CARD = leverCases(system('ab-linse-1')).find((lc) => lc.field.id === 'S+alpha' && lc.c0 === 50) ?? leverCases(system('ab-linse-1'))[0]
+const PHASES_CARD = leverCases(system('ab-rand-1')).find((lc) => lc.below === 'E' && lc.c0 === 40) ?? leverCases(system('ab-rand-1'))[0]
+const STRUCTURE_CARD = structureCases(system('ab-rand-1')).find((sc) => sc.c0 === 40) ?? structureCases(system('ab-rand-1'))[0]
 
 // Beispiel zum Ablesen (Schritt 2a): Feld, Konode und Anteile rechnet die Engine (engine/wk/phaseDiagram.ts); Kurzname wie
 // in der Vorlesung (Grundmetall und Gew.-% des zweiten Elements), bei erfundenen Systemen der Anteil von B. Zahlen zu
@@ -489,6 +497,109 @@ Erstarrungsintervall: $T_\text{Liq}$ liest man an der Liquidus ab, $T_\text{Sol}
       'wk-zd-intervall-kelvin',
       'wk-zd-intervall-null',
       'wk-zd-intervall-temperatur',
+    ],
+  },
+  // ---------------------------------------------------------------- Hebelgesetz und Gefüge (Schritt 3a-1)
+  {
+    id: 'wk-hebel-gesetz',
+    topic: HEBEL,
+    title: 'Hebelgesetz',
+    level: 1,
+    figures: [leverIdOf(LEVER_CARD, { arms: true, shares: true })],
+    rules: [],
+    formulas: [
+      T`a = c_0 - c_\text{links}, \quad b = c_\text{rechts} - c_0`,
+      T`w_\text{links} = \frac{b}{a + b}, \quad w_\text{rechts} = \frac{a}{a + b}`,
+      T`\frac{m_\text{links}}{m_\text{rechts}} = \frac{b}{a}`,
+      T`m_\text{Phase} = w \cdot m`,
+    ],
+    memo: 'In einem Feld mit zwei Phasen ist die Konode ein Hebel, die Legierung sein Drehpunkt. Die Arme reichen von der Legierung bis zu den Enden. Über Kreuz: Den Anteil einer Phase gibt der Arm, der von ihr weg zeigt, geteilt durch die ganze Konode.',
+    note: T`Die Arme heißen nach ihrer Lage: $a$ links vom Drehpunkt ($a = c_0 - c_\text{links}$), $b$ rechts ($b = c_\text{rechts} - c_0$), beide waagrecht in Prozent B gemessen.
+Über Kreuz, wie bei einer Wippe: Liegt die Legierung nahe an einem Ende, ist von der Phase dort viel da. Für $S + \alpha$ mit der Schmelze links gilt $w_S = \frac{b}{a + b}$ und $w_\alpha = \frac{a}{a + b}$.
+Das Verhältnis der Massen ist Arm durch Arm, $\frac{m_S}{m_\alpha} = \frac{b}{a}$; der Anteil ist Arm durch die ganze Konode. Zwei Anteile ergeben zusammen $100\,\%$.
+Probe über die Massenbilanz: $w_S \cdot c_S + w_\alpha \cdot c_\alpha = c_0$, denn das B der Legierung steckt in ihren beiden Phasen.
+Grenzfälle: Auf der Grenze zu einem Feld mit einer Phase verschwindet ein Arm, die Legierung besteht ganz aus der Phase dort. In einem Feld mit nur einer Phase braucht man keinen Hebel. Auf einer Waagrechten mit drei Phasen gibt es keine eindeutigen Anteile; man rechnet knapp darüber oder darunter.
+Die Masse einer Phase ist ihr Anteil als Dezimalzahl mal die Masse der Legierung.
+Nahe einer Linie ist ein Arm kurz, dort verändern schon kleine Ablesefehler das Verhältnis der Massen stark. Rechenaufgaben nennen deshalb die abgelesenen Werte.`,
+    when: 'Wenn gefragt ist, wie viel von jeder Phase in einem Zweiphasenfeld vorliegt.',
+    examples: [
+      { wk: { course: HEBEL, kind: 'arme', level: 1, seed: 1 } },
+      { wk: { course: HEBEL, kind: 'verhaeltnis', level: 2, seed: 2 } },
+      { wk: { course: HEBEL, kind: 'masse', level: 3, seed: 3 } },
+    ],
+    errors: [
+      'wk-mis-hb-zusammensetzung',
+      'wk-mis-hb-einphasig',
+      'wk-mis-hb-eigener-arm',
+      'wk-mis-hb-achse',
+      'wk-mis-hb-temperatur',
+      'wk-mis-hb-gleich',
+      'wk-mis-hb-anteile-fest',
+      'wk-mis-hb-probe',
+      'wk-mis-hb-verhaeltnis-anteil',
+      'wk-mis-hb-ablesen',
+      'wk-mis-hb-linie-ungueltig',
+      'wk-mis-hb-masse-summe',
+      'wk-hebel-arme-seite',
+      'wk-hebel-arm-ganz',
+      'wk-hebel-arme-vertauscht',
+      'wk-hebel-verhaeltnis',
+      'wk-hebel-durch-100',
+      'wk-hebel-anteil-statt-verhaeltnis',
+      'wk-hebel-zusammensetzung',
+      'wk-hebel-prozent-mal',
+    ],
+  },
+  {
+    id: 'wk-hebel-phasen',
+    topic: HEBEL,
+    title: 'Anteile von α und β',
+    level: 2,
+    figures: [leverIdOf(PHASES_CARD, { arms: true, shares: true })],
+    rules: [],
+    formulas: [T`w_\alpha = \frac{c_\beta - c_0}{c_\beta - c_\alpha}, \quad w_\beta = \frac{c_0 - c_\alpha}{c_\beta - c_\alpha}`, T`c_\beta = 100\,\% - x\ \ (\beta \text{ löst } x \text{ Prozent A})`],
+    memo: 'Unter der eutektischen Temperatur liegt im Feld α + β eine Konode zwischen den Grenzen der beiden Mischkristalle. Der Hebel daran gibt die Anteile der Phasen α und β, wie in jedem Zweiphasenfeld über Kreuz.',
+    note: T`Knapp unter $T_E$ sind die Enden der Konode die Enden der eutektischen Waagrechten: die größten Löslichkeiten $c_{\alpha,\max}$ und $c_{\beta,\max}$. Tiefer liegen sie auf den Solvuslinien.
+Die Achse zählt B. Steht die Grenze von β als Anteil von A da, etwa „β löst höchstens $x$ Prozent A“, rechnet man erst um: $c_\beta = 100\,\% - x$. β liegt rechts von α, sein Ende der Konode aber nicht auf der Achse; nur ohne Löslichkeit im Festen endet der Hebel an der Achse.
+Genau auf der eutektischen Waagrechten liegen drei Phasen im Gleichgewicht: Dort gibt es keine eindeutigen Anteile, man rechnet knapp darüber oder knapp darunter.
+Die Anteile von α und β zählen die ganzen Phasen, auch das α und β im Eutektikum. Wie viel davon Primärkristalle sind, sagt erst der Gefügehebel (Karte „Gefügeanteile“).`,
+    when: 'Wenn nach den Anteilen von α und β in einem Feld mit zwei Mischkristallen gefragt ist.',
+    examples: [
+      { wk: { course: HEBEL, kind: 'alpha-beta', level: 2, seed: 4 } },
+      { wk: { course: HEBEL, kind: 'alpha-beta', level: 3, seed: 5 } },
+    ],
+    errors: ['wk-mis-hb-waagrechte', 'wk-mis-hb-prozent-a', 'wk-hebel-prozent-a', 'wk-hebel-bis-achse'],
+  },
+  {
+    id: 'wk-hebel-gefuege',
+    topic: HEBEL,
+    title: 'Gefügeanteile: Primärkristalle und Eutektikum',
+    level: 1,
+    figures: [structureFigureId(STRUCTURE_CARD, { arms: true, shares: true })],
+    rules: [],
+    formulas: [
+      T`w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}, \quad w_E = 1 - w_{\alpha,\text{prim}}`,
+      T`w_{\beta,\text{prim}} = \frac{c_0 - c_E}{c_{\beta,\max} - c_E}`,
+    ],
+    memo: 'Direkt unter der eutektischen Temperatur besteht das Gefüge aus Primärkristallen und Eutektikum. Für diese Gefügeanteile endet der Hebel bei der Zusammensetzung des Eutektikums $c_E$, nicht am anderen Rand des Felds.',
+    note: T`Untereutektisch (weniger B als $c_E$) wachsen an der Liquidus zuerst Kristalle der linken Seite, übereutektisch der rechten. Das gilt für Legierungen, deren Senkrechte die eutektische Waagrechte trifft; im Randfeld erstarrt eine Legierung ganz zu Mischkristallen, ohne Eutektikum. Die Restschmelze wandert dabei zu $c_E$ und erstarrt auf der Waagrechten als Eutektikum. Danach ist keine Schmelze mehr da.
+Der Gefügehebel liegt auf der eutektischen Waagrechten: von den Primärkristallen an der Grenze ihres Felds ($c_{\alpha,\max}$, ohne Löslichkeit im Festen die Achse bei $0\,\%$) bis zum Eutektikum bei $c_E$. Über Kreuz gibt er die Anteile der Primärkristalle und des Eutektikums.
+Hauptfalle: Phase und Gefüge verwechseln. Das Eutektikum ist ein Gefüge aus zwei Phasen, keine Phase. Die Phase α steckt in den Primärkristallen und im Eutektikum; ihr Anteil (Hebel über das ganze Feld $\alpha + \beta$) ist deshalb größer als der Anteil der primären α-Mischkristalle.
+Bei genau $c_E$ gibt es keine Primärkristalle: Das Gefüge ist ganz Eutektikum.`,
+    when: 'Wenn nach den Anteilen von Primärkristallen und Eutektikum gefragt ist.',
+    examples: [
+      { wk: { course: HEBEL, kind: 'gefuege', level: 2, seed: 6 } },
+      { wk: { course: HEBEL, kind: 'gefuege', level: 3, seed: 7 } },
+    ],
+    errors: [
+      'wk-mis-hb-eutektikum-phase',
+      'wk-mis-hb-phase-gefuege',
+      'wk-mis-hb-ce-ende',
+      'wk-mis-hb-unter-ueber',
+      'wk-mis-hb-rest-schmelze',
+      'wk-hebel-phase-statt-gefuege',
+      'wk-hebel-eutektikum-zuerst',
+      'wk-hebel-unter-ueber',
     ],
   },
 ]

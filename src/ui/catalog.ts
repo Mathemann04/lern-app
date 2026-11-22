@@ -253,6 +253,7 @@ export const PHYS_KRAEFTE = 'phys-kraefte'
 export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
 export const WK_ZUSTAND = 'wk-zustandsdiagramme'
+export const WK_HEBEL = 'wk-hebelgesetz'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1187,6 +1188,36 @@ const zustandParts: CoursePart[] = [
   { id: 'peritektikum', title: 'Peritektikum und intermetallische Phasen', levels: [1, 2, 3] },
 ]
 
+// Werkstoffkunde, „Hebelgesetz und Gefüge“ (M5 Schritt 3a-1): Hebel auf der Konode, Phasen- und Gefügeanteile, Massen
+const hebelLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Hebelarme auf der Konode, Anteil einer Phase über Kreuz, was das Eutektikum im Gefüge ist',
+    examples: [String.raw`w_S = \frac{b}{a + b}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Verhältnis der Massen, Probe, Grenzfälle auf einer Linie, Anteile von α und β, Gefügeanteile ohne Löslichkeit im Festen',
+    examples: [String.raw`\frac{m_S}{m_\alpha} = \frac{b}{a}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Gefügeanteile mit Randlöslichkeit, Phase oder Gefüge, Grenze in % A umrechnen, Massen in kg, Konode im unbeschrifteten Diagramm ablesen und rechnen',
+    examples: [String.raw`w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}`],
+  },
+]
+
+// Unterthemen des Hebelgesetzes (Zuordnung der Fragen und Rechnungen, part); „Erstarrungsweg beschreiben“ kommt mit 3a-2
+const hebelParts: CoursePart[] = [
+  { id: 'hebel', title: 'Hebelgesetz', levels: [1, 2, 3] },
+  { id: 'phasen', title: 'Phasenanteile unter der eutektischen Temperatur', levels: [2, 3] },
+  { id: 'gefuege', title: 'Gefügeanteile', levels: [1, 2, 3] },
+  { id: 'massen', title: 'Massen der Phasen', levels: [3] },
+]
+
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
 // aus der Auswahl, die Formeln hier zeigt die Galerie
 const einheitenLevels: LevelPreview[] = [
@@ -1785,7 +1816,18 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: zustandParts,
           },
-          comingSoon('wk-hebelgesetz', 'Hebelgesetz und Gefüge', 'Anteile von Phasen und Gefügen', 'phaseDiagram'),
+          // spielbar seit Schritt 3a-1
+          {
+            id: WK_HEBEL,
+            title: 'Hebelgesetz und Gefüge',
+            description: 'Hebelarme und Anteile der Phasen, α und β unter der eutektischen Temperatur, Primärkristalle und Eutektikum, Massen',
+            icon: 'phaseDiagram',
+            cards: WK_HEBEL,
+            levels: hebelLevels,
+            free: false,
+            focus: true,
+            parts: hebelParts,
+          },
         ],
       },
       {

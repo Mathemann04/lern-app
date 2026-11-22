@@ -3095,3 +3095,30 @@ Neue Entscheidungen unten anfügen.
   eigenen Wert sauber neu rechnen lässt; die Tangente nach einem falschen Parameter rechnet mit dem richtigen (wie ein Kontrollwert, nur
   ohne ihn zu zeigen). Kästchen ohne eigenen Wert bekommen `valueOf: () => null`: Sonst nimmt `grade.ts` die geerbte Funktion
   `Object.prototype.valueOf` und damit das Kästchen-Objekt als Wert (trat beim Eintippen der Tangente auf).
+- 22.11.2026 (M5 Schritt 3a-1, Sitzung entschieden): Schritt 3 „Hebelgesetz und Gefüge“ ist geteilt in 3a-1 (Thema mit
+  Rechnungen, Bild „Hebel“, erste Wissensfragen), 3a-2 (Wissensfragen auf 15 je Stufe, Erstarrungsweg, Gewichts- und
+  Atomprozent), 3b (Gefügekreise an der Abkühlkurve, $R_m$ über der Zusammensetzung) und 3c (Klausur-Karte, Überblick,
+  Klausuraufgabe 9), damit jeder Teil sicher in eine Sitzung passt. Dazu:
+  - **Werte wie abgelesen:** Die Enden der Konode rechnet die Diagramm-Engine; die Aufgabe nennt sie auf ganze Prozent
+    gerundet, und alle Antworten rechnen genau mit diesen Zahlen (Regeln §6: Rechnungen nennen die abgelesenen Werte). Nur
+    Lagen mit Armen von mindestens 3 Prozentpunkten (nahe einer Linie reagiert der Hebel stark auf Ablesefehler). Knapp unter
+    der eutektischen bzw. peritektischen Waagrechten stehen die Eckwerte an den Enden.
+  - **Anteil der Rechnungen 2/3:** Das Thema ist vor allem Rechnen; bei „Zustandsdiagramme lesen“ ist es die Hälfte, sonst ein
+    Viertel.
+  - **Gefügeanteile schon in der Vertiefung,** dort nur ohne Löslichkeit im Festen (der Hebel endet an der Achse). Die
+    Hauptfalle „Phase statt Gefüge“ kommt so früh als falsche Antwort; Randlöslichkeit erst auf Klausurniveau.
+  - **Bild „Hebel“:** eigene, einfache Ansicht statt des ganzen Diagramms: Konode als waagrechter Hebel mit Drehpunkt $c_0$,
+    Klammern für die Arme, im Ergebnis ein Anteilsbalken und gestrichelte Linien vom Arm zum Anteil der Phase gegenüber („über
+    Kreuz“). Unter der Frage ohne Anteile und ohne Längen der Arme (sie wären die Antwort); bei der Frage nach den
+    Primärkristallen und nach der Grenze von β in % B gar kein Bild (der Hebel zeigte die Antwort an seinem Ende).
+  - **Abwechslung:** Lagen werden nach System und Feld gleich oft gewählt, nicht nach Zahl der Lagen (große Felder wie
+    A + B kamen sonst zu oft dran).
+  - **Unterlagen:** Zahlen der Rechenaufgaben auf den Folien 13, 14 und 23 sind nicht bekannt; alle Rechnungen nutzen nur die
+    erfundenen Systeme A–B, ihre Zahlen kommen aus der Engine.
+  - **Nach der unabhängigen Prüfung:** Texte zu „Warum ist das falsch?“, die die Antwort verrieten, sind neutraler oder stehen
+    als eigener Text an der Antwort; „β liegt nahe am reinen B“ ist weg (beim Peritektikum liegt β in der Mitte); Fragen zu
+    untereutektischen Legierungen mit Randlöslichkeit sagen, dass die Senkrechte die eutektische Waagrechte trifft (im
+    Randfeld gibt es kein Eutektikum); Fragen zur Solidus nennen die Linse (die eutektische Waagrechte heißt auch
+    Soliduslinie); nahe einer Linie reagiert vor allem das Verhältnis der Massen stark auf Ablesefehler (der Anteil ändert sich
+    höchstens um den Ablesefehler geteilt durch die Konode); bei den Primärkristallen eigener Fehler „unter- und übereutektisch
+    verwechselt“ statt „Seite verwechselt“ (die Lage zu $c_E$ zählt, nicht die zur Mitte der Achse).

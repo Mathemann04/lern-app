@@ -447,3 +447,42 @@ test('Beschriften (Schritt 2c-2): Felder und Linien eines Diagramms ohne Namen, 
   await expectCleanPage(page, 'Abkühlkurve beschriftet')
   expect(errors).toEqual([])
 })
+
+// Hebelgesetz und Gefüge (Schritt 3a-1): Thema mit vier Unterthemen, Rechnung mit dem Bild „Hebel“ unter der Frage (ohne
+// Anteile) und im Ergebnis (mit Anteilsbalken), Gefügeanteile auf Klausurniveau, Lernkarte mit Bild
+test('Hebelgesetz und Gefüge (Schritt 3a-1)', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-hebelgesetz')
+  await expect(page.getByRole('heading', { name: 'Hebelgesetz und Gefüge', level: 1 })).toBeVisible()
+  for (const name of ['Hebelgesetz', 'Phasenanteile unter der eutektischen Temperatur', 'Gefügeanteile', 'Massen der Phasen']) {
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  }
+  await expectCleanPage(page, 'Thema Hebelgesetz')
+
+  // Hebelarm a und Anteil im Feld α + β
+  await page.goto('./#/ueben/wk-hebelgesetz/1-10003')
+  await expect(page.locator('#question')).toContainText('Wie lang ist der Hebelarm')
+  const question = page.locator('[data-testid="lever-figure"]')
+  await expect(question).toHaveAttribute('data-left', 'alpha')
+  await expect(question).toHaveAttribute('data-right', 'beta')
+  await expect(page.locator('[data-testid="lever-shares"]')).toHaveCount(0)
+  await expectCleanPage(page, 'Hebelarm')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="lever-figure"][data-shares="true"]')).toBeVisible()
+  await expect(page.locator('[data-testid="lever-shares"] [data-share="left"]')).toBeAttached()
+  await expectCleanPage(page, 'Hebelarm gelöst')
+
+  // Gefügeanteile auf Klausurniveau: Primärkristalle, ihr Anteil und der des Eutektikums
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10008')
+  await expect(page.locator('#question')).toContainText('als Erstes')
+  await expectCleanPage(page, 'Gefügeanteile')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="lever-figure"][data-shares="true"]')).toHaveAttribute('data-left', 'E')
+  await expectCleanPage(page, 'Gefügeanteile gelöst')
+
+  await page.goto('./#/karten/wk-hebelgesetz/wk-hebel-gesetz')
+  await expect(page.getByRole('heading', { name: 'Hebelgesetz', exact: true })).toBeVisible()
+  await expect(page.locator('[data-testid="lever-figure"]')).toBeVisible()
+  await expectCleanPage(page, 'Karte Hebelgesetz')
+  expect(errors).toEqual([])
+})

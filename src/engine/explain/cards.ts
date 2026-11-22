@@ -110,6 +110,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'phys-kraefte', title: 'Physik: Kräfte', description: 'Freikörperbild, Kräfte an Berührstellen, Gewichtskraft, Normalkraft, Reibung, Seilkraft, Newtons Axiome, resultierende Kraft, Kraft und Gegenkraft, Kraft und Beschleunigung, Brems- und Antriebskraft, Fahrwiderstand' },
   { id: 'wk-gruppen', title: 'Werkstoffkunde: Werkstoffgruppen', description: 'Baum der Werkstoffgruppen, drei Einteilungen, Leicht- und Schwermetalle, Bronze, Zeitalter, Werkstoffwahl' },
   { id: 'wk-zustandsdiagramme', title: 'Werkstoffkunde: Zustandsdiagramme lesen', description: 'Felder und Linien, Konode, Typen von Zweistoffsystemen' },
+  { id: 'wk-hebelgesetz', title: 'Werkstoffkunde: Hebelgesetz und Gefüge', description: 'Hebelarme, Anteile und Massen der Phasen, Gefügeanteile' },
   { id: 'chem-atombau', title: 'Atombau', description: 'Elementarteilchen, Kernsymbol, Isotope, Ionen, Atommodelle und Licht' },
   { id: 'chem-elektronen', title: 'Elektronen', description: 'Quantenzahlen, Orbitale, Pauli und Hund, Elektronenkonfiguration, Valenzelektronen und Ionen' },
   { id: 'chem-pse', title: 'Aufbau des Periodensystems', description: 'Perioden, Gruppen, Blöcke, Metalle und Nichtmetalle, Edelgasregel, Ionen, Ionisierungsenergie' },

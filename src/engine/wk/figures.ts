@@ -1,5 +1,5 @@
-import { formatLatex, formatText } from '../quantity/numberDe.ts'
-import { type Rational, parseDecimal, ratToNumber } from '../rational.ts'
+import { formatLatex, formatText, roundSignificant } from '../quantity/numberDe.ts'
+import { type Rational, parseDecimal, rat, ratAdd, ratDiv, ratEq, ratMul, ratSub, ratToNumber } from '../rational.ts'
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
 import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
@@ -24,6 +24,8 @@ const T = String.raw
 //   dick hervorgehoben, Id aus phaseDiagram.ts, z. B. l-solvus-a; Schritt 2b-1), „nummern“ (Felder nummeriert, nur ohne
 //   Namen; Schritt 2c-1), „linien“ (Linien nummeriert, nur mit „leer“, nicht mit „nummern“; Schritt 2c-2). „wk-zd:typen“: zum
 //   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
+// - „wk-ak:<System>,c<c₀>“ (Schritt 2c-1): Abkühlkurve neben dem Diagramm (Beschreibung bei coolingFigure).
+// - „wk-hebel:<links>-<rechts>,<c>,<c₀>,<c>“ (Schritt 3a-1): Konode als Hebel mit Armen und Anteilen (bei leverFigure).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -521,11 +523,146 @@ function coolingFigure(id: string, args: readonly string[]): CoolingFigure | nul
   return { kind: 'cooling', id, caption, description, system: system.id, c0, labeled, numbered }
 }
 
+// ---------------------------------------------------------------- Hebel auf der Konode (Schritt 3a-1)
+
+// Enden des Hebels: Phasen eines Zweiphasenfelds oder (Gefügeanteile) Primärkristalle und Eutektikum E
+export type LeverToken = 'S' | 'alpha' | 'beta' | 'A' | 'B' | 'E'
+
+const LEVER_ENDS: Readonly<Record<LeverToken, { readonly symbol: string; readonly latex: string; readonly name: string }>> = {
+  S: { symbol: 'S', latex: 'S', name: 'Schmelze' },
+  alpha: { symbol: 'α', latex: String.raw`\alpha`, name: 'α-Mischkristalle' },
+  beta: { symbol: 'β', latex: String.raw`\beta`, name: 'β-Mischkristalle' },
+  A: { symbol: 'A', latex: String.raw`\mathrm{A}`, name: 'A-Kristalle' },
+  B: { symbol: 'B', latex: String.raw`\mathrm{B}`, name: 'B-Kristalle' },
+  E: { symbol: 'Eutektikum', latex: 'E', name: 'Eutektikum' },
+}
+
+export type LeverEnd = {
+  readonly token: LeverToken
+  readonly symbol: string
+  // Zeichen in Formeln: w_{…} und c_{…} (Primärkristalle neben dem Eutektikum mit „prim“ bzw. „max“)
+  readonly w: string
+  readonly c: string
+  readonly name: string
+  readonly value: number
+}
+
+export type LeverFigure = {
+  readonly kind: 'lever'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly left: LeverEnd
+  readonly right: LeverEnd
+  readonly c0: number
+  // Arme nach ihrer Lage (a links, b rechts) und Anteile über Kreuz in % (gerundet wie in den Aufgaben)
+  readonly a: number
+  readonly b: number
+  readonly wLeft: number
+  readonly wRight: number
+  readonly wLeftText: string
+  readonly wRightText: string
+  // Längen der Arme als Zahl, Anteilsbalken darunter
+  readonly arms: boolean
+  readonly shares: boolean
+}
+
+const leverNumber = (x: number) => String(x).replace('.', ',')
+
+// Anteil in % aus zwei Längen, wie in den Rechnungen (drei gültige Ziffern) mit „=“ oder „≈“
+export function leverShare(part: Rational, whole: Rational): { readonly value: Rational; readonly latex: string; readonly text: string; readonly sign: string } {
+  const value = ratDiv(ratMul(rat(100), part), whole)
+  const shown = roundSignificant(value).value
+  return { value, latex: formatLatex(value), text: formatText(value), sign: ratEq(shown, value) ? '=' : String.raw`\approx` }
+}
+
+// Id des Hebels: „wk-hebel:<links>-<rechts>,<c links>,<c₀>,<c rechts>“ (in Gew.-% B, Dezimalpunkt), Zusätze „arme“ (Längen der
+// Arme) und „anteile“ (Anteilsbalken und Anteile über Kreuz)
+export function leverFigureId(left: LeverToken, right: LeverToken, cLeft: number, c0: number, cRight: number, extra: { arms?: boolean; shares?: boolean } = {}): string {
+  return [`wk-hebel:${left}-${right}`, String(cLeft), String(c0), String(cRight), ...(extra.arms ? ['arme'] : []), ...(extra.shares ? ['anteile'] : [])].join(',')
+}
+
+// „wk-hebel:…“: die Konode als waagrechter Hebel mit der Legierung c₀ als Drehpunkt, links und rechts die Phasen an ihren
+// Enden; Arme a (links) und b (rechts) als Klammern. Mit „anteile“ darunter ein Balken mit den Anteilen, gestrichelt über
+// Kreuz mit den Armen verbunden (zum Ergebnis; unter der Frage verriete er die Antwort). Ungültig: unbekannte Enden, gleiche
+// Enden, nicht 0 ≤ c_links < c₀ < c_rechts ≤ 100, E nicht neben genau einer festen Phase.
+function leverFigure(id: string, args: readonly string[]): LeverFigure | null {
+  const [pair, ...rest] = args
+  const tokens = (pair ?? '').split('-')
+  const isToken = (x: string | undefined): x is LeverToken => x !== undefined && x in LEVER_ENDS
+  if (tokens.length !== 2 || !isToken(tokens[0]) || !isToken(tokens[1]) || tokens[0] === tokens[1]) return null
+  const [lt, rt] = tokens as [LeverToken, LeverToken]
+  if ((lt === 'E' || rt === 'E') && [lt, rt].some((x) => x === 'S')) return null
+  const numbers = rest.slice(0, 3).map((x) => (/^\d+(\.\d+)?$/.test(x) ? parseDecimal(x) : null))
+  if (numbers.length !== 3 || numbers.some((x) => x === null)) return null
+  const [cl, c0, cr] = numbers as Rational[]
+  let [arms, shares] = [false, false]
+  for (const token of rest.slice(3)) {
+    if (token === 'arme' && !arms) arms = true
+    else if (token === 'anteile' && !shares) shares = true
+    else return null
+  }
+  const [vl, v0, vr] = [cl, c0, cr].map(ratToNumber)
+  if (!(vl >= 0 && vl < v0 && v0 < vr && vr <= 100)) return null
+  const [a, b] = [ratSub(c0, cl), ratSub(cr, c0)]
+  const whole = ratAdd(a, b)
+  const [wl, wr] = [leverShare(b, whole), leverShare(a, whole)]
+  const structure = lt === 'E' || rt === 'E'
+  const end = (token: LeverToken, value: number): LeverEnd => {
+    const e = LEVER_ENDS[token]
+    const solid = token === 'alpha' || token === 'beta'
+    return {
+      token,
+      symbol: e.symbol,
+      w: structure && token !== 'E' ? String.raw`${e.latex},\text{prim}` : e.latex,
+      c: structure && solid ? String.raw`${e.latex},\max` : e.latex,
+      name: e.name,
+      value,
+    }
+  }
+  const [left, right] = [end(lt, vl), end(rt, vr)]
+  const pct = (r: Rational) => String.raw`${formatLatex(r)}\,\%`
+  const caption = [
+    structure
+      ? T`Hebel für die Gefügeanteile direkt unter der eutektischen Temperatur: links ${left.token === 'E' ? 'das Eutektikum' : `die Primärkristalle $${LEVER_ENDS[lt].latex}$`} bei $c_{${left.c}} = ${pct(cl)}$, rechts ${right.token === 'E' ? 'das Eutektikum' : `die Primärkristalle $${LEVER_ENDS[rt].latex}$`} bei $c_{${right.c}} = ${pct(cr)}$.`
+      : T`Die Konode als Hebel: links $${LEVER_ENDS[lt].latex}$ bei $c_{${left.c}} = ${pct(cl)}$, rechts $${LEVER_ENDS[rt].latex}$ bei $c_{${right.c}} = ${pct(cr)}$.`,
+    T` Der Drehpunkt liegt bei der Legierung $c_0 = ${pct(c0)}$ (alles in Gew.-% B).`,
+    arms ? T` Arme: $a = c_0 - c_{${left.c}} = ${pct(a)}$ links, $b = c_{${right.c}} - c_0 = ${pct(b)}$ rechts.` : ' Arm $a$ liegt links vom Drehpunkt, Arm $b$ rechts.',
+    shares
+      ? T` Über Kreuz: $w_{${left.w}} = \frac{b}{a + b} ${wl.sign} ${wl.latex}\,\%$ und $w_{${right.w}} = \frac{a}{a + b} ${wr.sign} ${wr.latex}\,\%$.`
+      : '',
+  ].join('')
+  const description = [
+    `Hebel auf der Konode: links ${left.name} bei ${leverNumber(vl)} %, rechts ${right.name} bei ${leverNumber(vr)} %, Drehpunkt bei der Legierung mit ${leverNumber(v0)} % B.`,
+    arms ? `Arm a ${formatText(a)} %, Arm b ${formatText(b)} %.` : '',
+    shares ? `Anteile über Kreuz: ${left.name} ${wl.text} %, ${right.name} ${wr.text} %.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return {
+    kind: 'lever',
+    id,
+    caption,
+    description,
+    left,
+    right,
+    c0: v0,
+    a: ratToNumber(a),
+    b: ratToNumber(b),
+    wLeft: ratToNumber(wl.value),
+    wRight: ratToNumber(wr.value),
+    wLeftText: wl.text,
+    wRightText: wr.text,
+    arms,
+    shares,
+  }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -543,6 +680,8 @@ export function wkFigureById(id: string): WkFigure | undefined {
             ? phaseFigure
             : name === 'wk-ak'
               ? coolingFigure
-              : null
+              : name === 'wk-hebel'
+                ? leverFigure
+                : null
   return build?.(id, args) ?? undefined
 }

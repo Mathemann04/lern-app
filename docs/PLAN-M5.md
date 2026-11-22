@@ -394,8 +394,23 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      nacheinander im selben Diagramm (Klausurniveau, Schema 12), „Abkühlkurve beschriften“ (Vertiefung beschriftet, Klausurniveau ohne Namen mit mindestens vier
      Abschnitten). Die eutektische und die peritektische Waagrechte dürfen auch „Soliduslinie“ heißen (Regeln §4, mit
      Hinweis auf den eigenen Namen, `MatchRow.alsoRight`). Ein neuer Ablesefehler (38).
-3. **Hebelgesetz und Gefüge:** Thema mit drei Stufen, Abkühlkurven mit Gefügekreisen; Klausur-Karte, Klausur-Überblick
-   (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
+3. **Hebelgesetz und Gefüge**, geteilt (22.11.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **3a-1 (fertig, 22.11.2026, lokal ohne GitHub):** Thema `wk-hebelgesetz` spielbar in drei Stufen mit vier Unterthemen
+     (Hebelgesetz, Phasenanteile unter der eutektischen Temperatur, Gefügeanteile, Massen der Phasen; „Erstarrungsweg
+     beschreiben“ kommt mit 3a-2). Rechnungen `wk/generators/hebel.ts` (zwei von drei neuen Aufgaben): Grundlagen Hebelarm $a$
+     oder $b$ und Anteil, Anteil allein; Vertiefung Verhältnis der Massen und Anteil, Anteile von α und β, Gefügeanteile ohne
+     Löslichkeit im Festen (Primärkristalle, dann ihr Anteil oder der des Eutektikums); Klausurniveau Gefügeanteile auch mit
+     Randlöslichkeit (Primärkristalle, beide Anteile), α und β mit der Grenze von β in % A, Anteil und Masse in kg, beide Enden
+     der Konode im unbeschrifteten Diagramm ablesen und dann rechnen. Zusammensetzungen aus der Diagramm-Engine, auf ganze
+     Prozent gerundet wie abgelesen und in der Aufgabe genannt. Bild „Hebel“ (`wk-hebel:…`): Konode als Hebel mit Drehpunkt
+     $c_0$, Armen $a$ und $b$, im Ergebnis mit Anteilsbalken und gestrichelten Linien über Kreuz. 18 Wissensfragen (sechs je
+     Stufe), 19 Denkfehler, 13 Rechenfehler, drei Lernkarten (Hebelgesetz, Anteile von α und β, Gefügeanteile), gezieltes Üben.
+     Abweichung vom Plan: Gefügeanteile schon in der Vertiefung, dort nur ohne Löslichkeit im Festen (Hebel bis zur Achse); die
+     Hauptfalle „Phase statt Gefüge“ steht dort schon als falsche Antwort.
+   - **3a-2:** Wissensfragen auf 15 je Stufe (auch Zuordnen und Ordnen), Unterthema „Erstarrungsweg beschreiben“ (in Worten
+     mit Anteilen), Gewichts- und Atomprozent.
+   - **3b:** Abkühlkurve neben dem Diagramm mit Gefügekreisen an Knick und Haltepunkt, $R_m$ über der Zusammensetzung.
+   - **3c:** Klausur-Karte, Klausur-Überblick (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
@@ -509,6 +524,19 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Abschnitt antippen (2c-1) | `wk-zd-ak-halt-im-intervall` | Haltepunkt für den Abschnitt gehalten, in dem über einen Bereich etwas erstarrt | gesucht $S + \mathrm{A}$, getippt der Haltepunkt |
 | Beschriften (2c-2) | `wk-zd-linie-waagrechte` | gebogene Linie mit dem Namen der Waagrechten beschriftet | Liquidus $\to$ „eutektische Waagrechte“ |
 | Beschriften (2c-2) | Fehler wie beim Antippen, in umgekehrter Richtung | wer Feld F den Namen von G gibt, hält F für G | Feld $S + \alpha$ nur „$S$“ genannt: `wk-zd-nur-eine-phase` |
+| Hebelarm (3a-1) | `wk-hebel-arme-seite` | Arme $a$ und $b$ verwechselt | $a = c_\text{rechts} - c_0$ |
+| Hebelarm (3a-1) | `wk-hebel-arm-ganz` | ganze Konode als Arm | $a = 47\,\% - 12\,\% = 35\,\%$ statt $c_0 - 12\,\%$ |
+| Hebel, Gefüge (3a-1) | `wk-hebel-bis-achse` | Hebel bis zur Achse statt bis zur Grenze des Felds | $a = c_0 - 0\,\%$; $w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E}$ |
+| Anteil (3a-1) | `wk-hebel-arme-vertauscht` | Arm auf der eigenen Seite statt über Kreuz | $w_S = \frac{a}{a + b}$ |
+| Anteil (3a-1) | `wk-hebel-verhaeltnis` | Verhältnis der Arme als Anteil | $w_S = \frac{b}{a}$ |
+| Anteil (3a-1) | `wk-hebel-durch-100` | Arm durch 100 % statt durch die Konode | $w_S = \frac{b}{100\,\%}$ |
+| Verhältnis (3a-1) | `wk-hebel-anteil-statt-verhaeltnis` | Anteil statt Verhältnis | $\frac{m_S}{m_\alpha} = \frac{b}{a + b}$ |
+| Verhältnis (3a-1) | `wk-hebel-zusammensetzung` | Zusammensetzungen statt Arme ins Verhältnis | $\frac{m_S}{m_\alpha} = \frac{c_S}{c_\alpha}$ |
+| α und β (3a-1) | `wk-hebel-prozent-a` | Grenze in % A nicht umgerechnet | β löst $15\,\%$ A $\to c_\beta = 15\,\%$ B |
+| Gefüge (3a-1) | `wk-hebel-phase-statt-gefuege` | Phasenanteil statt Gefügeanteil | $w_{\alpha,\text{prim}} = \frac{c_\beta - c_0}{c_\beta - c_\alpha}$ |
+| Gefüge (3a-1) | `wk-hebel-eutektikum-zuerst` | Eutektikum als Erstes erstarrt | $c_0 \neq c_E$: primär Eutektikum |
+| Gefüge (3a-1) | `wk-hebel-unter-ueber` | unter- und übereutektisch verwechselt (Lage zu $c_E$, nicht zur Mitte) | $c_0 < c_E$, aber primär β |
+| Masse (3a-1) | `wk-hebel-prozent-mal` | Prozentzahl statt Anteil mal Masse | $m_S = 40 \cdot 2\,\text{kg}$ |
 | Abschnitt antippen (2c-1) | `wk-zd-ak-abschnitt` | Abschnitt der Abkühlkurve verwechselt (Haltepunkt gegen Abschnitt, bei Unmischbarkeit jede Verwechslung) | gesucht der Haltepunkt, getippt der Abschnitt davor |
 
 ## Offene Fragen an den Nutzer
