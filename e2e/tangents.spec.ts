@@ -1,7 +1,8 @@
 import { type Page, expect, test } from '@playwright/test'
 
 // Tangenten (M13 Schritt 7a) in der Tätigkeit „Funktion untersuchen“: neue Bausteine zum Ankreuzen, Aufgaben aller Stufen geführt
-// lösen, beim Ergebnis der Graph mit den Tangenten (und dem typischen Fehler), Lernkarte, Klausur-Überblick führt hierher
+// lösen, beim Ergebnis der Graph mit den Tangenten (und dem typischen Fehler), Lernkarte, Klausur-Überblick führt hierher; seit 7b die
+// weiteren Arten ab Stufe 3 und ihre Lernkarten
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
@@ -97,5 +98,48 @@ test('Lernkarte „Tangente an einer Stelle“ zeigt Rechenweg und Graph; der Kl
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Vorzeichen', exact: true })).not.toBeChecked()
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 7b: Tangente durch einen Punkt, Parameter, parallele Tangenten und Punktprobe ab Stufe 3
+test('Weitere Tangenten (durch einen Punkt, Parameter, parallel, Punktprobe) lassen sich geführt lösen, mit Bild und Punktnamen', async ({ page }) => {
+  test.setTimeout(180_000)
+  const errors = collectErrors(page)
+  for (const [number, kind] of [
+    ['tangenten.3-47', 'durch'],
+    ['tangenten.4-22', 'durch'],
+    ['tangenten.3-49', 'parameter'],
+    ['tangenten.3-3', 'parallel'],
+    ['tangenten.4-16', 'parallel'],
+    ['tangenten.5-7', 'parallel'],
+    ['tangenten.3-55', 'probe'],
+  ] as const) {
+    await page.goto(`./#/ueben/untersuchen/${number}`)
+    await expect(page.locator('.katex').first()).toBeVisible()
+    await solveWholeTask(page, number)
+    const graph = page.getByTestId('function-graph')
+    await expect(graph).toBeVisible()
+    await expectCleanPage(page, `${number} gelöst`)
+    const name = { durch: 'P', parameter: 'Q', probe: 'Q', parallel: 'B' }[kind]
+    if (kind !== 'parallel' || number === 'tangenten.4-16') await expect(graph.locator('[data-label]').filter({ hasText: name }).first()).toBeVisible()
+    if (kind === 'durch') {
+      await graph.getByRole('button', { name: 'Typischen Fehler zeigen' }).click()
+      await expect(graph.getByText('Rot: die Tangente an der Stelle')).toBeVisible()
+    }
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarten „Tangente durch einen gegebenen Punkt“ und „Parallele Tangenten“ zeigen Rechenweg und Graph', async ({ page }) => {
+  const errors = collectErrors(page)
+  for (const [id, title] of [
+    ['unt-tan-durch', 'Tangente durch einen gegebenen Punkt'],
+    ['unt-tan-parallel', 'Parallele Tangenten: gleiche Steigung'],
+  ] as const) {
+    await page.goto(`./#/karten/untersuchen/${id}`)
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
+    await expect(page.getByTestId('function-graph').first()).toBeVisible()
+    await expectCleanPage(page, id)
+  }
   expect(errors).toEqual([])
 })

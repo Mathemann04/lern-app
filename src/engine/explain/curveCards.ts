@@ -4,7 +4,7 @@ import type { Card } from './cards.ts'
 // Annäherung seit 6b-1, Schnittpunkt mit der y-Achse seit 6b-2, Skizze seit 6b-3) im Ordner „Funktion untersuchen“. Beispiele sind Aufgaben
 // des Baukastens (curve/curveTasks.ts: Fragen, Stufe und Startwert); den Rechenweg rechnet die Engine. Jeder typische Fehler der
 // Aufgaben steht auf genau einer Karte (curve/curveErrorRules.ts, card). Seit 7a drei Karten zu den Tangenten mit Beispielen { tan: … } aus
-// curve/tangentTasks.ts.
+// curve/tangentTasks.ts, seit 7b zwei weitere (Tangente durch einen Punkt, parallele Tangenten).
 
 const r = String.raw
 
@@ -211,12 +211,13 @@ export const CURVE_CARD_LIST: readonly Card[] = [
       r`\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^{2}}`,
       r`\left(e^{kx}\right)' = k\,e^{kx}`,
       r`(\sin x)' = \cos x, \quad (\cos x)' = -\sin x`,
+      r`\left(a\,x^{n}\right)' = a \cdot n\,x^{n - 1} \quad (a \text{ fest})`,
     ],
     memo: 'Für jede Tangente braucht man zuerst $f\'(x)$. Polynome Glied für Glied mit der Potenzregel, Produkte mit $e^{kx}$ mit der Produktregel, Brüche mit der Quotientenregel. Bei $P(x)\\,e^{kx}$ danach $e^{kx}$ ausklammern: $f\'(x) = \\left(P\'(x) + k\\,P(x)\\right)e^{kx}$.',
     note: 'Den Nenner der Quotientenregel als Klammer hoch $2$ stehen lassen, nicht ausmultiplizieren. Ausklammern lohnt sich, weil man danach $f\'(x) = 0$ leicht lösen kann.',
     when: 'Als ersten Schritt jeder Tangenten-Aufgabe.',
     examples: [{ tan: { level: 2, seed: 2, family: 'gebrochen', kind: 'stelle' } }, { tan: { level: 3, seed: 1, family: 'efunktion', kind: 'waagrecht' } }],
-    errors: ['unt-tan-d-power-exp', 'unt-tan-d-power-factor', 'unt-tan-d-const', 'unt-tan-d-product-half', 'unt-tan-d-product-times', 'unt-tan-d-chain', 'unt-tan-d-exp-power', 'unt-tan-d-quot-sign', 'unt-tan-d-quot-square', 'unt-tan-d-quot-separate', 'unt-tan-d-trig-sign'],
+    errors: ['unt-tan-d-power-exp', 'unt-tan-d-power-factor', 'unt-tan-d-const', 'unt-tan-d-product-half', 'unt-tan-d-product-times', 'unt-tan-d-chain', 'unt-tan-d-exp-power', 'unt-tan-d-quot-sign', 'unt-tan-d-quot-square', 'unt-tan-d-quot-separate', 'unt-tan-d-trig-sign', 'unt-tan-param-lost'],
   },
   {
     id: 'unt-tangente',
@@ -255,5 +256,37 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     when: 'Wenn nach waagrechten Tangenten, Extrema oder „Hochpunkt oder Tiefpunkt?“ gefragt ist.',
     examples: [{ tan: { level: 3, seed: 2, family: 'polynome', kind: 'waagrecht' } }, { tan: { level: 5, seed: 4, family: 'efunktion', kind: 'waagrecht' } }],
     errors: ['unt-tan-root-missing', 'unt-tan-lin-divide', 'unt-tan-den-root', 'unt-tan-exp-zero', 'unt-tan-ln-one', 'unt-tan-exp-none', 'unt-tan-period', 'unt-tan-period-2pi', 'unt-tan-tan-sign', 'unt-tan-art-swapped', 'unt-tan-art-saddle', 'unt-tan-art-none', 'unt-tan-art-f2', 'unt-tan-art-same', 'unt-tan-h-vertical', 'unt-tan-h-zero'],
+  },
+  // ---------------------------------------------------------------- Weitere Tangenten (M13 Schritt 7b)
+  {
+    id: 'unt-tan-durch',
+    topic: 'untersuchen',
+    title: 'Tangente durch einen gegebenen Punkt',
+    level: 3,
+    rules: [],
+    formulas: [
+      r`t(x_P) = y_P: \quad y_P = f'(x_0)\,(x_P - x_0) + f(x_0)`,
+      r`x_0 \text{ unbekannt: Gleichung für } x_0`,
+      r`a \text{ unbekannt: Gleichung für } a`,
+      r`\text{Probe: } t(x_Q) = y_Q\,?`,
+    ],
+    memo: 'Ein Punkt liegt auf der Tangente an der Stelle $x_0$, wenn $t(x_P) = y_P$ ist. Je nachdem, was unbekannt ist, wird daraus eine Gleichung für die Berührstelle $x_0$ (Tangente von einem Punkt außerhalb, oft zwei Lösungen), für einen Parameter $a$ in $f$ oder nur eine Probe, wenn alles bekannt ist.',
+    note: 'Ein Punkt außerhalb des Graphen ist nie der Berührpunkt: Die Tangente an der Stelle $x_P$ geht durch $\left(x_P \mid f(x_P)\right)$, nicht durch $P$. Ob ein Punkt auf der Tangente liegt, entscheidet $t$, nicht $f$. Der Parameter $a$ ist beim Ableiten eine feste Zahl.',
+    when: 'Wenn eine Tangente durch einen gegebenen Punkt gehen soll, wenn ein Parameter so zu wählen ist oder wenn gefragt ist, ob ein Punkt auf der Tangente liegt.',
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'durch' } }, { tan: { level: 3, seed: 2, family: 'polynome', kind: 'parameter' } }],
+    errors: ['unt-tan-point-p', 'unt-tan-point-graph', 'unt-tan-no-prime', 'unt-tan-param-solve'],
+  },
+  {
+    id: 'unt-tan-parallel',
+    topic: 'untersuchen',
+    title: 'Parallele Tangenten: gleiche Steigung',
+    level: 3,
+    rules: [],
+    formulas: [r`f'(x_1) = g'(x_1)`, r`t_f(x) = m\,(x - x_1) + f(x_1)`, r`t_g(x) = m\,(x - x_1) + g(x_1)`],
+    memo: 'Zwei Geraden sind parallel, wenn sie dieselbe Steigung haben. Die Steigung einer Tangente ist die Ableitung an der Stelle: Löse $f\'(x) = g\'(x)$. An jeder Lösung $x_1$ haben die Tangenten an $f$ und an $g$ die Steigung $m = f\'(x_1)$, aber jede geht durch ihren eigenen Punkt.',
+    note: 'Ist $g$ eine Gerade, hat sie überall dieselbe Steigung: Dann $f\'(x) =$ Steigung von $g$. $f(x) = g(x)$ liefert dagegen die Schnittstellen. Bei Funktionen mit demselben Faktor $e^{kx}$ kürzt er sich, weil er nie $0$ ist.',
+    when: 'Wenn nach Stellen mit parallelen Tangenten zweier Funktionen gefragt ist oder nach einer Tangente parallel zu einer Geraden.',
+    examples: [{ tan: { level: 3, seed: 1, family: 'polynome', kind: 'parallel' } }, { tan: { level: 4, seed: 1, family: 'gebrochen', kind: 'parallel' } }],
+    errors: ['unt-tan-parallel-fg', 'unt-tan-parallel-height'],
   },
 ]

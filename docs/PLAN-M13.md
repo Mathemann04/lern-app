@@ -415,7 +415,7 @@ Pull Request.
      unten unter „Tangenten: so gebaut“.
    - **7b:** Tangente durch einen Punkt außerhalb (Berührstelle gesucht, meist zwei Lösungen), parallele Tangenten zweier Funktionen ($f' = g'$),
      Parameter so wählen, dass die Tangente an einer festen Stelle durch einen Punkt geht, „Liegt ein Punkt auf der Tangente?“; als neue Arten
-     ab Stufe 3.
+     ab Stufe 3. **Fertig** (22.11.2026), Einzelheiten unten unter „Weitere Tangenten: so gebaut“.
    - **7c:** Klausuraufgabe „Tangenten“ (2 bis 9 Punkte).
    - **7d:** Bild „Berührstelle ziehen“ (die Tangente dreht sich, bis sie den Punkt trifft; zwei Lösungen).
 8. **Kurvendiskussion mit e und ln**
@@ -1668,6 +1668,38 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Texte zu „Warum ist das falsch?“, die in manchen Aufgaben die Lösung vorrechneten; dazu mehr Abwechslung bei $e^{\pm x}$ mal Sinus oder
   Kosinus (mehr Zahlen davor, manchmal eine Zahl dazu) und Parabeln auch mit waagrechter Tangente (neuer Fehler „nicht durch die Zahl vor $x$
   geteilt“).
+
+## Weitere Tangenten: so gebaut (Schritt 7b)
+
+- **Arten** ab Stufe 3 neben „an einer Stelle“ und „waagrecht“ (Gewichte in `KIND_WEIGHTS`; gezogen wird nur, was es mit der Funktion der
+  Nummer gibt, `tangentKindsAt`): „Liegt ein Punkt auf der Tangente?“ (`probe`, Stufe 3 und 4), Tangente durch einen Punkt außerhalb
+  (`durch`), Parameter so wählen (`parameter`), parallele Tangenten (`parallel`). Rechnung der drei letzten in `curve/tangentKinds.ts`, die
+  Punktprobe in `curve/tangentTasks.ts`, gemeinsame Schritte in `curve/tangentSteps.ts`. Jede Aufgabe wird rückwärts gebaut (erst die
+  Lösung, dann P, Q oder g); alle Werte exakt.
+- **Durch einen Punkt außerhalb** (Schritte Ableitung, „Punkt in die Tangente einsetzen“ mit $y_P = f'(x_0)\,(x_P - x_0) + f(x_0)$,
+  Berührstellen, Tangenten): Polynome als Parabel mit $x_0 = x_P \pm s$ (ab Stufe 3), gebrochen-rational $\frac{ax + b}{x - r}$ mit P so
+  gesucht, dass beide Berührstellen ganz sind (ab Stufe 4), mit e-Funktion $a\,e^{kx} + mx + c$ und P auf der Geraden $y = mx + c$: genau
+  eine Berührstelle $x_P + k$ (ab Stufe 3). Im Bild beide Tangenten durch P, rot als Fehler die Tangente an der Stelle $x_P$.
+- **Parameter** (Ableitung mit $a$, Höhe und Steigung mit $a$, $a$ bestimmen, Tangente): $g + a\,h$ mit Polynomen (a vor einer Potenz,
+  die in g fehlt), $\frac{x + a}{x - r}$ bzw. $\frac{ax + q}{x - r}$, $(x + a)\,e^{kx}$ bzw. $a\,e^{kx} + q(x)$ an der Stelle 0. Q liegt nie
+  auf dem Graphen (sonst führte „Q in f eingesetzt“ zum richtigen a).
+- **Parallel** (Ableitungen, Stellen mit $f' = g'$, Tangenten): Polynome (Stufe 3: f kubisch, g quadratisch; ab 4 beide kubisch; Stufe 5
+  auch drei Stellen), $P\,e^{kx}$ und $R\,e^{kx}$ ab Stufe 4 ($e^{kx}$ kürzt sich), gebrochen-rational mit einer Geraden g ab Stufe 4 (Stellen
+  $r \pm s$, zwei Tangenten an f). Bei zwei Funktionen die Tangenten $t_f$, $t_g$ an der größten Stelle (nie 0).
+- **Typische Fehler** (7 neu): P für den Berührpunkt gehalten, Punkt in f statt in die Tangente eingesetzt, Tangentenformel ohne
+  Ableitungsstrich, beim Auflösen nach a das Vorzeichen nicht gewechselt (Karte „Tangente durch einen gegebenen Punkt“), Parameter beim
+  Ableiten verloren (Karte „Ableiten für Tangenten“), $f = g$ statt $f' = g'$, beide Tangenten mit derselben Höhe (Karte „Parallele
+  Tangenten: gleiche Steigung“); dazu die bekannten (Vorzeichen, Achsenabschnitt, vertauscht, Lösung vergessen, Vieta, $e^{kx} = 0$).
+- **Bild:** `tangentGraph` mit zweiter Kurve g (orange) und Punkten in der zweiten Farbe (P, Q); `FunctionGraph` schreibt seit 7b die
+  Namen der Punkte (B, $B_1$, P, Q, H, T, S) rechts oberhalb dazu.
+- **Tests** `curve/tangentKinds.test.ts`: je Stufe, Funktion und Art 80 Aufgaben gegen die angezeigten Formeln (Parser, Kommazahlen):
+  Ansatz stimmt an den Berührstellen, falsche Ansätze nicht; alle Lösungen durch Absuchen nach Vorzeichenwechseln zwischen −10 und 10;
+  Tangenten berühren und gehen durch P bzw. Q; a mit eigener Rechnung, falsche a verfehlen Q; $f' = g'$ an allen Stellen; Texte setzbar;
+  Bild; Arten je Stufe; Formen je Art. Punktprobe in `curve/tangentTasks.test.ts`. Browser-Test in `e2e/tangents.spec.ts`. Die unabhängige
+  Prüfung rechnete 9 900 Aufgaben mit eigener Rechnung nach (Lösungen ohne Befund); behoben: die Gerade g war manchmal selbst eine der
+  Tangenten, bei der Punktprobe war „in f eingesetzt“ manchmal eine wahre Aussage mit richtigem Urteil, an einer kleineren Stelle konnten
+  $t_f$ und $t_g$ dieselbe Gerade sein, „$f = g$ gelöst“ nannte bei Polynomen nicht alle Schnittstellen, der Text „Eine Lösung vergessen“
+  sprach nur von $f'(x) = 0$. Alle fünf sichern jetzt Tests ab.
 
 ## Bekannte Risiken
 

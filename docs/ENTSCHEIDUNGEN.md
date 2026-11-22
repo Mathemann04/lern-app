@@ -3017,3 +3017,9 @@ Neue Entscheidungen unten anfügen.
   Request zurück zu GitHub. Aufbau: eine Zentrale auf dem PC statt GitHub, volle Prüfung lokal statt auf GitHub, nach
   jedem Schritt eine Sicherung in OneDrive, Fernsteuerung vom Handy mit eigenem Arbeitsordner je Sitzung
   ([LOKAL.md](LOKAL.md)). Kein neues GitHub-Konto (könnte als Umgehung der Sperre gelten).
+- 22.11.2026 (M13 Schritt 7b, Sitzung entschieden): Die weiteren Tangenten-Arten kommen je Funktion ab der Stufe, ab der sie sich
+  sauber rückwärts bauen lassen: durch einen Punkt mit Polynomen nur als Parabel (bei kubischen Funktionen gibt es fast nie drei ganze
+  Berührstellen), mit e-Funktion nur mit P auf der Geraden $y = mx + c$ (sonst nur näherungsweise lösbar, also eine Berührstelle);
+  Parameter mit e-Funktion nur an der Stelle 0 (sonst stünde $e$ in $a$). Die Punktprobe ist leicht und kommt nur in Stufe 3 und 4.
+  Fehlt einer Nummer die gewählte Art, zieht sie nur unter den Arten, die es mit ihrer Funktion gibt (Stufe 1 und 2 unverändert).
+  `FunctionGraph` zeigt jetzt die Namen der Punkte (bisher nannte der Bildtext B, H, T, ohne dass sie im Bild standen).
