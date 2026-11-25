@@ -419,7 +419,15 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Chemie, nur Paare mit mindestens 8 % Unterschied. 17 neue Rechenfehler (30), zwei Lernkarten („Erstarrungsweg mit Anteilen
      beschreiben“, „Gewichts- und Atomprozent“). Abweichung vom Plan: Gewichts- und Atomprozent als eigenes Unterthema statt unter
      „Massen der Phasen“ (docs/ENTSCHEIDUNGEN.md).
-   - **3b:** Abkühlkurve neben dem Diagramm mit Gefügekreisen an Knick und Haltepunkt, $R_m$ über der Zusammensetzung.
+   - Schritt 3b geteilt (25.11.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **3b-1 (fertig, 25.11.2026, lokal ohne GitHub):** Engine `wk/structure.ts` (Gefüge aus der Diagramm-Engine: Schichten je Korn
+     von innen nach außen, Eutektikum mit Streifen im Verhältnis seiner Zusammensetzung, Ausscheidungen als Punkte; Körner im Kreis als
+     Voronoi um feste Keime, die Flächen haben genau die Anteile). Bild „Gefüge“ `wk-gf:…` und Gefügekreise unter der Abkühlkurve
+     (`wk-ak:…,gefuege`: je Abschnitt ein Kreis, Nummern an der Kurve, Liste „Gefüge“), im Ergebnis des Erstarrungswegs. Aufgabe
+     „Welches Gefügebild passt?“ (`gefuegebild`, Unterthema `gefuege`, V eine Frage fest unlöslich, K zwei Fragen auch mit
+     Randlöslichkeit und im Randfeld, unbeschriftet); falsche Bilder aus neun typischen Fehlern, zwei neue Rechenfehler (32). Lernkarte
+     „Gefüge im Bild lesen“ mit Erstarrung eines Eutektikums und eines Peritektikums.
+   - **3b-2:** $R_m$ über der Zusammensetzung (Bild unter dem Diagramm, Wissensfragen, Lernkarte).
    - **3c:** Klausur-Karte, Klausur-Überblick (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
@@ -565,6 +573,16 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Gew.-% und At.-% (3a-2) | `wk-hebel-at-verhaeltnis` | Verhältnis statt Anteil | $x_\mathrm{B} = n_\mathrm{B} / n_\mathrm{A}$ |
 | Gew.-% und At.-% (3a-2) | `wk-hebel-at-anderer` | Anteil des anderen Stoffs als Ergebnis | $x_\mathrm{B} = 1 - \frac{n_\mathrm{B}}{n_\mathrm{A} + n_\mathrm{B}}$ |
 | Abschnitt antippen (2c-1) | `wk-zd-ak-abschnitt` | Abschnitt der Abkühlkurve verwechselt (Haltepunkt gegen Abschnitt, bei Unmischbarkeit jede Verwechslung) | gesucht der Haltepunkt, getippt der Abschnitt davor |
+
+Seit Schritt 3b-1 (Gefügebild wählen, `generators/gefuegeBild.ts`): **Eutektikum als einzelne Körner** (`wk-hebel-gf-koerner`), etwa
+für $c_0 = 30\,\%$ B im System mit $c_E = 60\,\%$ (fest unlöslich) bei Raumtemperatur ein Bild mit $70\,\%$ A-Körnern neben $30\,\%$
+B-Körnern statt $50\,\%$ primären A-Kristallen im Eutektikum. **Ausscheidung in den Primärkristallen vergessen**
+(`wk-hebel-gf-sekundaer`), etwa für $c_0 = 20\,\%$ B mit $c_{\alpha,\max} = 15\,\%$ bei Raumtemperatur ein Bild ohne β-Teilchen in den
+primären α-Mischkristallen (die Senkrechte selbst schneidet unter $T_E$ keine Linie mehr, die Grenze der Primärkristalle schon). Die
+übrigen falschen Bilder nutzen vorhandene Fehler: Seite verwechselt (`wk-hebel-unter-ueber`), Anteile vertauscht
+(`wk-hebel-arme-vertauscht`), unter der Waagrechten noch Schmelze (`wk-hebel-weg-rest-erstarrt`), Ausscheidung im Randfeld vergessen bzw.
+ohne Löslichkeit (`wk-hebel-weg-ausscheidung`, `-ausscheidung-ohne`), Eutektikum zuerst (`wk-hebel-eutektikum-zuerst`, im Randfeld
+`wk-hebel-weg-randfeld`), Eutektikum im Randfeld (`wk-hebel-weg-randfeld`), alles auf einmal fest (`wk-hebel-weg-sofort`).
 
 ## Offene Fragen an den Nutzer
 

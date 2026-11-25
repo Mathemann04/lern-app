@@ -27,6 +27,8 @@ import { FigureById } from '../FigureById.tsx'
 import type { SpotTap } from './SpotTap.tsx'
 import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
+import { isWkFigureId, wkFigureById } from '../../engine/wk/figures.ts'
+import { StructureView } from '../wk/StructureDisc.tsx'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
 import { SarrusScheme } from '../draw/SarrusScheme.tsx'
@@ -326,7 +328,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
 
   const lastWrong = step.choices.find((c) => c.id === wrongPicks.at(-1))
   // Antworten als Bilder (M7, „Bild wählen“; M11 Schritt 2a: Freikörperbilder) in zwei Spalten
-  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch)
+  const pictures = step.choices.length > 0 && step.choices.every((c) => c.drawing || c.statics || c.target || c.motionSketch || c.curveSketch || (c.figure && isWkFigureId(c.figure)))
   // Antworten sind Pfeile im Bild (M11 Schritt 2b-1): im Bild antippen oder als kurze Knöpfe in einem Raster
   const arrows = step.statics !== undefined && step.choices.length > 0 && step.choices.every((c) => c.arrow !== undefined)
   const tap = arrows
@@ -422,7 +424,7 @@ function StepView({ step, task, report, isLast, mode, detail, onMistake, onNext,
               type="button"
               onClick={() => pick(choice)}
               disabled={solved || isWrong}
-              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch ? choice.content.replace(/\$/g, '') : undefined}
+              aria-label={isWrong ? 'Falsche Antwort' : isRight ? 'Richtige Antwort' : isChosen ? 'Deine Schätzung' : choice.curveSketch ? sketchLabel(choice.content) : choice.drawing || choice.statics || choice.target || choice.motionSketch || (choice.figure && isWkFigureId(choice.figure)) ? choice.content.replace(/\$/g, '') : undefined}
               className={`flex w-full items-center rounded-2xl border-2 ${arrows || spots ? 'min-h-11 justify-center gap-1.5 px-2 py-2' : pictures ? 'gap-3 px-2 py-2 text-left' : 'gap-3 px-4 py-3 text-left'} transition-colors ${
                 isRight
                   ? 'animate-glow border-green-600 bg-green-50'
@@ -1106,7 +1108,15 @@ function ChoiceContent({ choice, marked = false }: { choice: Choice; marked?: bo
         <CurveChoice choice={choice.curveSketch} label={sketchLabel(choice.content)} marked={marked} />
       </span>
     )
-  const figure = choice.figure ? figureById(choice.figure) : undefined
+  // Bild der Werkstoffkunde als Antwort (M5 Schritt 3b-1, „Welches Gefügebild passt?“): Beschreibung als Name für Vorlesehilfen
+  const wkFigure = choice.figure && isWkFigureId(choice.figure) ? wkFigureById(choice.figure) : undefined
+  if (wkFigure?.kind === 'structure')
+    return (
+      <span className="block min-w-0 flex-1 py-1">
+        <StructureView figure={wkFigure} size="choice" />
+      </span>
+    )
+  const figure = choice.figure && !isWkFigureId(choice.figure) ? figureById(choice.figure) : undefined
   if (figure)
     return (
       <span className="block min-w-0 flex-1 py-1">

@@ -494,12 +494,13 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
   await page.goto('./#/thema/wk-hebelgesetz')
   for (const name of ['Erstarrungsweg beschreiben', 'Gewichts- und Atomprozent']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
 
-  await page.goto('./#/ueben/wk-hebelgesetz/2-10000')
+  // Nummern seit Schritt 3b-1 (neue Aufgabe „Gefügebild“ im Thema)
+  await page.goto('./#/ueben/wk-hebelgesetz/2-10020')
   await expect(page.locator('#question')).toContainText('Liquidus')
   await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-eutektisch-1')
   await expectCleanPage(page, 'Erstarrungsweg')
   await solveWholeTask(page)
-  await expect(page.locator('[data-testid="cooling-figure"]')).toHaveAttribute('data-alloy', '25')
+  await expect(page.locator('[data-testid="cooling-figure"]')).toHaveAttribute('data-alloy', '40')
   await expectCleanPage(page, 'Erstarrungsweg gelöst')
 
   // Randfeld auf Klausurniveau: kein Eutektikum, Ausscheidung, Anteil mit dem Hebel
@@ -509,7 +510,7 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
   await expect(page.locator('[data-testid="cooling-figure"]')).toBeVisible()
   await expectCleanPage(page, 'Randfeld gelöst')
 
-  await page.goto('./#/ueben/wk-hebelgesetz/3-10018')
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10050')
   await expect(page.locator('#question')).toContainText('Atomprozent')
   await expectCleanPage(page, 'Atomprozent')
   await solveWholeTask(page)
@@ -523,5 +524,41 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
     await expectCleanPage(page, `Karte ${title}`)
   }
+  expect(errors).toEqual([])
+})
+
+// Schritt 3b-1: Gefügebild wählen (Antworten sind Gefügekreise), Abkühlkurve mit Gefügekreisen im Ergebnis, neue Lernkarte
+test('Gefügebild wählen (Schritt 3b-1)', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Vertiefung: Gefüge unter der eutektischen Temperatur, vier Bilder zum Wählen
+  await page.goto('./#/ueben/wk-hebelgesetz/2-10038')
+  await expect(page.locator('#question')).toContainText('Welches Gefüge')
+  await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-eutektisch-2')
+  await expect(answers(page)).toHaveCount(4)
+  await expect(answers(page).locator('[data-testid="structure-figure"]')).toHaveCount(4)
+  await expect(answers(page).filter({ has: page.locator('[data-name="E"]') }).first()).toBeVisible()
+  await expectCleanPage(page, 'Gefügebild')
+  // falsches Bild: Eutektikum als einzelne Körner
+  await page.getByRole('button', { name: /Körnern.*ohne Eutektikum/ }).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/feines Gemenge aus beiden Phasen/).first()).toBeVisible()
+  await solveWholeTask(page)
+  const result = page.locator('[data-testid="cooling-figure"]')
+  await expect(result).toHaveAttribute('data-stages', '4')
+  await expect(result.locator('[data-stage]')).toHaveCount(4)
+  await expect(result.getByRole('list', { name: 'Gefüge' }).getByRole('listitem')).toHaveCount(4)
+  await expectCleanPage(page, 'Gefügebild gelöst')
+
+  // Klausurniveau: erst in der Schmelze, dann im Festen
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10018')
+  await expect(page.locator('#question')).toContainText('Welches Gefüge')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="cooling-figure"] [data-stage]')).toHaveCount(4)
+
+  await page.goto('./#/karten/wk-hebelgesetz/wk-hebel-gefuegebild')
+  await expect(page.getByRole('heading', { name: 'Gefüge im Bild lesen', exact: true })).toBeVisible()
+  await expect(page.locator('[data-testid="cooling-figure"]')).toHaveCount(2)
+  await expectCleanPage(page, 'Karte Gefügebild')
   expect(errors).toEqual([])
 })

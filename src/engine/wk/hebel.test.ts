@@ -228,8 +228,9 @@ describe('Hebelgesetz: Lagen aus dem Diagramm', () => {
 
 const allCalcsAt = (level: Level, count: number) =>
   Array.from({ length: count }, (_, i) => WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 977 })!)
-// Rechnungen mit dem Bild „Hebel“ im Ergebnis; Erstarrungsweg und Gewichts- und Atomprozent prüft hebelWeg.test.ts
-const calcsAt = (level: Level, count: number) => allCalcsAt(level, count).filter((c) => !/^(weg|prozent):/.test(c.form))
+// Rechnungen mit dem Bild „Hebel“ im Ergebnis; Erstarrungsweg und Gewichts- und Atomprozent prüft hebelWeg.test.ts, das
+// Gefügebild gefuegeBild.test.ts
+const calcsAt = (level: Level, count: number) => allCalcsAt(level, count).filter((c) => !/^(weg|prozent|gefuegebild):/.test(c.form))
 
 const LATEX: Readonly<Record<string, string>> = { S: 'S', alpha: String.raw`\alpha`, beta: String.raw`\beta`, A: String.raw`\mathrm{A}`, B: String.raw`\mathrm{B}` }
 
@@ -466,7 +467,7 @@ describe('Hebelgesetz: Engine und Lernkarten', () => {
 
   it('Karten im Ordner des Themas, Bilder und Beispiele lassen sich setzen', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-gefuege', 'wk-hebel-gesetz', 'wk-hebel-phasen', 'wk-hebel-prozent', 'wk-hebel-weg'])
+    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-gefuege', 'wk-hebel-gefuegebild', 'wk-hebel-gesetz', 'wk-hebel-phasen', 'wk-hebel-prozent', 'wk-hebel-weg'])
     for (const card of cards) {
       for (const figure of card.figures ?? []) expect(['lever', 'cooling'], `${card.id}: ${figure}`).toContain(wkFigureById(figure)?.kind)
       expect(`${card.memo} ${card.note ?? ''}`, card.id).not.toMatch(/\*\*/)

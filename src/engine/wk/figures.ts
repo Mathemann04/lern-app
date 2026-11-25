@@ -3,6 +3,7 @@ import { type Rational, parseDecimal, rat, ratAdd, ratDiv, ratEq, ratMul, ratSub
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
 import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
+import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
 
 const T = String.raw
 
@@ -26,6 +27,8 @@ const T = String.raw
 //   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
 // - „wk-ak:<System>,c<c₀>“ (Schritt 2c-1): Abkühlkurve neben dem Diagramm (Beschreibung bei coolingFigure).
 // - „wk-hebel:<links>-<rechts>,<c>,<c₀>,<c>“ (Schritt 3a-1): Konode als Hebel mit Armen und Anteilen (bei leverFigure).
+// - „wk-gf:<System>,c<c₀>@<T>“ (Schritt 3b-1): Gefüge im Kreis (bei structureFigure); „wk-ak:…,gefuege“ setzt Gefügekreise
+//   unter die Abkühlkurve.
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -476,6 +479,9 @@ export type CoolingFigure = {
   readonly labeled: boolean
   // Abschnitte der Kurve nummeriert zum Antippen (Nummer i + 1 ist coolingCurve(…).pieces[i]); nur ohne Namen der Knicke
   readonly numbered: boolean
+  // Gefügekreise (Schritt 3b-1): je Abschnitt ein Kreis unter dem Bild (structure.ts, coolingStages), Nummern an der Kurve
+  readonly stages: readonly { readonly t: number; readonly halt: boolean; readonly structure: Structure; readonly text: string }[] | null
+  readonly layout: number
 }
 
 const COOLING_EVENT_NAMES = { knick: 'Knick', halt: 'Haltepunkt', schwach: 'schwacher Knick' } as const
@@ -492,24 +498,31 @@ function coolingFigure(id: string, args: readonly string[]): CoolingFigure | nul
   if (!system || !c) return null
   const c0 = Number(c[1])
   if (!(c0 > 0 && c0 < 100)) return null
-  let [labeled, numbered] = [true, false]
+  let [labeled, numbered, withStages] = [true, false, false]
   for (const token of rest) {
     if (token === 'leer') labeled = false
     else if (token === 'nummern') numbered = true
+    else if (token === 'gefuege') withStages = true
     else return null
   }
+  if (numbered && withStages) return null
   const d = diagramOf(system)
   const curve = coolingCurve(d, c0)
   const range = system.tMax - system.tMin
   if (curve.events.some((e, i) => i > 0 && curve.events[i - 1].t - e.t < 0.03 * range)) return null
   // nummeriert: jeder Abschnitt lang genug für seine Nummer, die Nummern weit genug auseinander
   if (numbered && (pieceLengths(curve).some((x) => x < MIN_PIECE_LENGTH) || minMarkGap(curve) < MIN_MARK_GAP)) return null
+  // Gefügekreise: kleinere Nummern an der Kurve (nicht zum Antippen), höchstens sechs Kreise nebeneinander
+  const found = withStages ? coolingStages(d, c0) : null
+  if (withStages && (!found || found.length > MAX_STAGES || pieceLengths(curve).some((x) => x < MIN_STAGE_PIECE) || minMarkGap(curve) < MIN_STAGE_GAP)) return null
+  const stages = found?.map((x) => ({ ...x, text: structureText(x.structure) })) ?? null
   const name = systemName(system)
   const diagram = labeled ? `Links das Zustandsdiagramm ${name}` : `Links das Zustandsdiagramm ${name} ohne Beschriftung`
   const caption = [
     `${diagram} mit der Senkrechten bei $c_0 = ${deLatex(c0)}\\,\\%$ ${system.b}, rechts die Abkühlkurve dieser Legierung: Temperatur über der Zeit beim langsamen Abkühlen aus der Schmelze.`,
     'Gestrichelte Linien verbinden jeden Knick und Haltepunkt mit der Linie im Diagramm, an der er entsteht.',
     ...(numbered ? ['Die Abschnitte der Kurve tragen Nummern.'] : []),
+    ...(stages ? ['Die Kreise darunter zeigen das Gefüge am Ende jedes Abschnitts (beim Haltepunkt in seiner Mitte), schematisch: Die Flächen entsprechen den Anteilen.'] : []),
   ].join(' ')
   const shapes = curve.pieces.map((_, i) => pieceShape(curve, i))
   const description =
@@ -520,7 +533,53 @@ function coolingFigure(id: string, args: readonly string[]): CoolingFigure | nul
       : `Abkühlkurve der Legierung mit ${c0} % ${system.b} neben dem Zustandsdiagramm. ${
           numbered ? shapes.map((x, i) => `Abschnitt ${i + 1} ${x}`).join(', ') : `Die Kurve verläuft nacheinander ${listDe(shapes)}`
         }.`
-  return { kind: 'cooling', id, caption, description, system: system.id, c0, labeled, numbered }
+  const withTexts = stages ? `${description} Gefüge: ${stages.map((x, i) => `${i + 1} ${x.text}`).join('; ')}.` : description
+  return { kind: 'cooling', id, caption, description: withTexts, system: system.id, c0, labeled, numbered, stages, layout: layoutOf(system.id, c0) }
+}
+
+const MAX_STAGES = 6
+const MIN_STAGE_PIECE = 14
+const MIN_STAGE_GAP = 18
+
+// Anordnung der Körner: hängt von System und Legierung ab, damit nicht jedes Bild gleich aussieht
+const layoutOf = (system: string, c0: number) => ([...system].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + Math.round(c0)) % LAYOUT_COUNT
+
+// ---------------------------------------------------------------- Gefüge im Kreis (Schritt 3b-1)
+
+export type StructureFigure = {
+  readonly kind: 'structure'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly structure: Structure
+  readonly layout: number
+}
+
+// „wk-gf:<System>,c<c₀>@<T>“: Gefüge der Legierung c₀ bei T nach langsamem Abkühlen (structure.ts), schematisch im Kreis mit
+// Namen der Bestandteile. Zusätze: „f-<Fehler>“ (falsches Gefüge eines typischen Fehlers, WRONG_STRUCTURES, für Antworten),
+// „g<n>“ (Anordnung der Körner; sonst aus System und Legierung). Ungültig: Punkt auf einer Linie, unmischbare Stoffe, ein
+// Fehler, der hier nichts ändert.
+function structureFigure(id: string, args: readonly string[]): StructureFigure | null {
+  const [first, at, ...rest] = args
+  const system = first === undefined ? undefined : phaseSystemById(first)
+  const m = at === undefined ? null : /^c(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(at)
+  if (!system || !m) return null
+  const [c0, t] = [Number(m[1]), Number(m[2])]
+  let wrong: WrongStructure | null = null
+  let layout = layoutOf(system.id, c0)
+  for (const token of rest) {
+    const f = /^f-(.+)$/.exec(token)
+    const g = /^g(\d)$/.exec(token)
+    if (f && (WRONG_STRUCTURES as readonly string[]).includes(f[1]) && !wrong) wrong = f[1] as WrongStructure
+    else if (g && Number(g[1]) < LAYOUT_COUNT) layout = Number(g[1])
+    else return null
+  }
+  const d = diagramOf(system)
+  const truth = structureAt(d, c0, t)
+  const structure = wrong ? wrongStructure(d, c0, t, wrong) : truth
+  if (!truth || !structure || (wrong && structureText(structure) === structureText(truth))) return null
+  const caption = T`Gefüge der Legierung mit $c_0 = ${deLatex(c0)}\,\%$ ${system.b} bei $T = ${deLatex(t)}\,^\circ\mathrm{C}$ nach langsamem Abkühlen, schematisch: Die Flächen entsprechen den Anteilen.`
+  return { kind: 'structure', id, caption, description: `Gefüge: ${structureText(structure)}.`, structure, layout }
 }
 
 // ---------------------------------------------------------------- Hebel auf der Konode (Schritt 3a-1)
@@ -660,9 +719,9 @@ function leverFigure(id: string, args: readonly string[]): LeverFigure | null {
 
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -682,6 +741,8 @@ export function wkFigureById(id: string): WkFigure | undefined {
               ? coolingFigure
               : name === 'wk-hebel'
                 ? leverFigure
-                : null
+                : name === 'wk-gf'
+                  ? structureFigure
+                  : null
   return build?.(id, args) ?? undefined
 }

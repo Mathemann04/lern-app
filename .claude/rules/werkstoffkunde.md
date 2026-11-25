@@ -219,6 +219,18 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   (V: `stoffmenge` und `atom`; K nur `atom`), `atom-gew` und `formel` (K: `masse` bzw. `atom-formel`, dann `gewicht`). Sechs Rechenfehler
   `wk-hebel-at-…`. Tests mit Gegenrechnung aus den Molmassen der Aufgabe in `wk/hebelWeg.test.ts` (auch der Erstarrungsweg: Senkrechte
   abgetastet, Gefüge gegen `eutecticStructure`); `hebel.test.ts` prüft dort nur Rechnungen mit Hebel. Lernkarten `wk-hebel-weg` (Bild
-  `wk-ak:…`) und `wk-hebel-prozent`. Browser-Test „Erstarrungsweg und Atomprozent (Schritt 3a-2)“ (Aufgaben `2-10000`, `3-10016`, `3-10018`;
-  seit 3a-2 ist `3-10008` weiter die Gefüge-Rechnung).
-- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3c).
+  `wk-ak:…`) und `wk-hebel-prozent`. Browser-Test „Erstarrungsweg und Atomprozent (Schritt 3a-2)“ (Aufgaben seit 3b-1 `2-10020`, `3-10016`,
+  `3-10050`; `3-10008` ist weiter die Gefüge-Rechnung).
+- Gefüge (Schritt 3b-1) `wk/structure.ts`: `structureAt(d, c₀, T)` (Schichten von innen nach außen mit Anteil: Phase, Eutektikum mit
+  `ratio`, Schmelze; `precipitates` ab 0,5 %; Weg von oben über `coolingEvents`; unmischbar null), `haltStructure` (Mitte des Haltepunkts),
+  `coolingStages` (ein Kreis je Abschnitt), `wrongStructure` (`WRONG_STRUCTURES`, null wenn gleich), `structureText`; Körner `grainLayout`
+  (Voronoi, drei Anordnungen), `scaled` (Faktor √Anteil um den Keim), `precipitateDots` (Sechseckraster, feiner bei kleinen Körnern,
+  Radius ≤ 0,38 · Abstand). Bilder `wk-gf:<System>,c<c₀>@<T>[,f-<Fehler>][,g<n>]` (`StructureFigure`, `ui/wk/StructureDisc.tsx`: äußerste
+  Schicht in einem Stück, sonst je Korn; Muster je Korn für Lamellen; Namen S, E, Kristalle mit `labels`) und `wk-ak:…,gefuege` (nicht mit
+  `nummern`; Nummern an der Kurve `data-stage-mark`, Kreise `data-stage`, Liste „Gefüge“ statt der Knicke). Aufgabe
+  `generators/gefuegeBild.ts` (Art `gefuegebild`, Unterthema `gefuege`, V 1 / K 1; `bildCases`; Antworten mit `Choice.figure`, in
+  `TaskScreen` als Bilder) mit `structureRule` (im Randfeld andere Texte); neu `wk-hebel-gf-koerner`, `wk-hebel-gf-sekundaer` (32).
+  Peritektikum: Kern α wie direkt unter T_P, Änderungen im Festen als Ausscheidung (auch in der Hülle). Karte `wk-hebel-gefuegebild`. Tests
+  `wk/gefuegeBild.test.ts` (Flächen, Abtasten der Waagrechten, Eckwerte); Browser-Test „Gefügebild wählen (Schritt 3b-1)“ (`2-10038`,
+  `3-10018`). Erstarrungsweg zeigt im Ergebnis die Gefügekreise.
+- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, $R_m$ über der Zusammensetzung (3b-2), Klausur-Karte (3c).
