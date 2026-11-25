@@ -4,6 +4,7 @@ import { RichText } from '../RichText.tsx'
 import type { SpotTap } from '../guided/SpotTap.tsx'
 import { CoolingCurveView } from './CoolingCurve.tsx'
 import { PhaseDiagramView } from './PhaseDiagram.tsx'
+import { StructureView } from './StructureDisc.tsx'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Baum der Werkstoffgruppen, Dichte-Skala, Zeitstrahl. Die Daten rechnet die
 // Engine (engine/wk/figures.ts); hier wird nur gezeichnet, als SVG mit den Farben der App (hell und dunkel über die
@@ -38,6 +39,7 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'phase') return <PhaseDiagramView key={figure.id} figure={figure} tap={tap} />
   if (figure.kind === 'cooling') return <CoolingCurveView figure={figure} tap={tap} />
   if (figure.kind === 'lever') return <Lever figure={figure} />
+  if (figure.kind === 'structure') return <StructureView figure={figure} />
   return <Timeline figure={figure} />
 }
 

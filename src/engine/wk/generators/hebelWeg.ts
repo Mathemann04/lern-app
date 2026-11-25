@@ -108,7 +108,8 @@ function beginStep(rng: Rng, pc: PathCase, figure: string, focus?: string): Guid
   const pure = primary.id === 'A' || primary.id === 'B'
   const wrong: WrongText[] = [
     { rule: 'wk-hebel-unter-ueber', text: firstText(other) },
-    { rule: 'wk-hebel-eutektikum-zuerst', text: 'Die Schmelze erstarrt dort auf einmal als Eutektikum.' },
+    // im Randfeld gibt es gar kein Eutektikum: dort passt der Text zu „Eutektikum im Randfeld“ (Prüfung zu Schritt 3b-1)
+    { rule: pc.kind === 'rand' ? 'wk-hebel-weg-randfeld' : 'wk-hebel-eutektikum-zuerst', text: 'Die Schmelze erstarrt dort auf einmal als Eutektikum.' },
     { rule: 'wk-hebel-weg-legierung', text: T`Es wachsen erste Kristalle mit genau $c_0 = ${pct(pc.c0)}$ B.` },
     ...(pure ? [{ rule: 'wk-hebel-weg-mischkristall', text: `Es wachsen erste ${mixedName(primary)} mit gelöstem ${otherElement(primary)}.` }] : []),
   ]
@@ -344,9 +345,11 @@ function pathTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkCalc 
   return null
 }
 
-// Ergebnis: Abkühlkurve neben dem Diagramm; liegen Knicke und Haltepunkte dort zu eng (nahe an c_E), der Hebel mit den Anteilen
+// Ergebnis: Abkühlkurve neben dem Diagramm, seit Schritt 3b-1 mit Gefügekreisen (wenn ihre Nummern Platz haben, sonst ohne);
+// liegen Knicke und Haltepunkte dort zu eng (nahe an c_E), der Hebel mit den Anteilen
 function resultFigureOf(pc: PathCase): string {
   const cooling = `wk-ak:${pc.s.id},c${pc.c0}`
+  if (wkFigureById(`${cooling},gefuege`)) return `${cooling},gefuege`
   if (wkFigureById(cooling)) return cooling
   return pc.kind === 'eutektisch' ? structureFigureId(pc.sc, { arms: true, shares: true }) : leverIdOf(pc.lc, { arms: true, shares: true })
 }

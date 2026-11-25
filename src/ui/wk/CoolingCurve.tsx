@@ -4,6 +4,7 @@ import { LINE_NAMES_DATIVE, diagramOf, phaseSystemById } from '../../engine/wk/p
 import { RichText } from '../RichText.tsx'
 import { SpotMark, type SpotTap, type TapShape, TapLayer } from '../guided/SpotTap.tsx'
 import { PhaseLayer } from './PhaseDiagram.tsx'
+import { StructureDisc } from './StructureDisc.tsx'
 import { type Frame, framePx, framePy, temperatureTicks } from './phaseGeometry.ts'
 
 // Abkühlkurve neben dem Zustandsdiagramm (M5 Schritt 2c-1, Konstruktionsansicht): links das Diagramm mit der Senkrechten
@@ -11,7 +12,8 @@ import { type Frame, framePx, framePy, temperatureTicks } from './phaseGeometry.
 // Linie, an der er entsteht. Die Kurve rechnet engine/wk/coolingCurve.ts. Senkrechte, Verbindungen und Kurve in --vec-b
 // (sie gehören zusammen). Mit Namen: Punkte an den Knicken und darunter die Liste der Knicke und Haltepunkte; mit Nummern
 // (zum Antippen): je Abschnitt eine Nummer rechts oberhalb, wo die Kurve nie verläuft (sie fällt nach rechts unten).
-// Ohne Bewegung, also bei „Bewegung reduzieren“ gleich.
+// Ohne Bewegung, also bei „Bewegung reduzieren“ gleich. Mit Gefügekreisen (Schritt 3b-1, figure.stages): kleine Nummern an der
+// Kurve wie beim Antippen, darunter eine Reihe Kreise mit denselben Nummern und die Liste „Gefüge“ statt der Knicke.
 
 const W = 360
 const H = 234
@@ -20,6 +22,21 @@ const FRAME: Frame = { x0: 40, x1: 206, y0: 20, y1: 192, names: 11 }
 const AXIS_X = 228
 const CURVE_X = AXIS_X + 6
 const AXIS_END = CURVE_X + COOLING_PLOT.width + 4
+
+// Reihe der Gefügekreise unter dem Bild
+const STAGE_GAP = 8
+const STAGE_MAX_R = 40
+
+function StageBadge({ x, y, n }: { x: number; y: number; n: number }) {
+  return (
+    <g data-stage-mark={n}>
+      <circle cx={x} cy={y} r={7.5} fill="var(--surface)" stroke="var(--vec-b)" strokeWidth={1.6} />
+      <text x={x} y={y} fontSize={10.5} fontWeight={700} textAnchor="middle" dominantBaseline="central" fill="var(--vec-b)">
+        {n}
+      </text>
+    </g>
+  )
+}
 
 const EVENT_NAMES = { knick: 'Knick', halt: 'Haltepunkt', schwach: 'Schwacher Knick' } as const
 const deText = (t: number) => String(t).replace('.', ',')
@@ -41,9 +58,15 @@ export function CoolingCurveView({ figure, tap }: { figure: CoolingFigure; tap?:
   const shapes: TapShape[] = ends.map((e, i) => ({ spot: String(i + 1), d: `M${e.x1.toFixed(1)} ${e.y1.toFixed(1)} L${e.x2.toFixed(1)} ${e.y2.toFixed(1)}`, strip: 22 }))
   // Nummern: Lage aus der Engine (dieselbe Rechnung prüft, dass sie weit genug auseinanderliegen)
   const marks = pieceMarks(curve).map((m) => ({ x: CURVE_X + m.x, y: FRAME.y0 + m.y }))
+  const stages = figure.stages
+  const n = stages?.length ?? 0
+  const stageR = Math.min(STAGE_MAX_R, (W - 8 - (n - 1) * STAGE_GAP) / (2 * Math.max(1, n)))
+  const stageX = (i: number) => (W - (n * 2 * stageR + (n - 1) * STAGE_GAP)) / 2 + stageR + i * (2 * stageR + STAGE_GAP)
+  const stageY = H + stageR + 2
+  const height = stages ? H + 2 * stageR + 6 : H
   return (
-    <div className="space-y-2" data-testid="cooling-figure" data-system={s.id} data-alloy={figure.c0}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={figure.description} className="mx-auto block h-auto w-full max-w-md">
+    <div className="space-y-2" data-testid="cooling-figure" data-system={s.id} data-alloy={figure.c0} data-stages={n || undefined}>
+      <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={figure.description} className="mx-auto block h-auto w-full max-w-md">
         <PhaseLayer
           d={d}
           frame={FRAME}
@@ -90,8 +113,25 @@ export function CoolingCurveView({ figure, tap }: { figure: CoolingFigure; tap?:
           events.map((e) => <circle key={`p${e.y}`} cx={e.x} cy={e.y} r={3.2} fill="var(--surface)" stroke="var(--vec-b)" strokeWidth={2} data-event="" />)}
         {tap && figure.numbered && <TapLayer shapes={shapes} tap={tap} part="over" />}
         {figure.numbered && marks.map((m, i) => <SpotMark key={i} x={m.x} y={m.y} spot={String(i + 1)} tap={tap} hit={12} />)}
+        {stages && marks.map((m, i) => <StageBadge key={i} x={m.x} y={m.y} n={i + 1} />)}
+        {stages?.map((st, i) => (
+          <g key={`s${i}`} data-stage={i + 1}>
+            <StructureDisc structure={st.structure} layout={figure.layout} cx={stageX(i)} cy={stageY} r={stageR} />
+            <StageBadge x={stageX(i) - stageR * 0.74} y={stageY - stageR * 0.74} n={i + 1} />
+          </g>
+        ))}
       </svg>
-      {figure.labeled && !figure.numbered && (
+      {stages && (
+        <ol className="space-y-0.5 px-1 text-sm text-zinc-700" aria-label="Gefüge">
+          {stages.map((st, i) => (
+            <li key={i}>
+              <span className="font-semibold">{i + 1}</span> {st.halt ? 'Haltepunkt: ' : ''}
+              {st.text}
+            </li>
+          ))}
+        </ol>
+      )}
+      {figure.labeled && !figure.numbered && !stages && (
         <ol className="space-y-0.5 px-1 text-sm text-zinc-700" aria-label="Knicke und Haltepunkte">
           {curve.events.map((e) => (
             <li key={e.t}>

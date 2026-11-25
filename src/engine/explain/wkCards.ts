@@ -647,6 +647,26 @@ Die Erstarrung einer Legierung läuft über einen Temperaturbereich. In einem eu
       'wk-hebel-weg-sofort',
     ],
   },
+  // ---------------------------------------------------------------- Schritt 3b-1
+  {
+    id: 'wk-hebel-gefuegebild',
+    topic: HEBEL,
+    title: 'Gefüge im Bild lesen',
+    level: 2,
+    figures: [`wk-ak:ab-rand-1,c${STRUCTURE_CARD.c0},gefuege`, 'wk-ak:ab-peritektisch-1,c30,gefuege'],
+    rules: [],
+    formulas: [T`w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}, \quad w_E = 100\,\% - w_{\alpha,\text{prim}}`],
+    memo: 'Ein Gefügebild zeigt, was man im Schliff sähe: welche Kristalle zuerst gewachsen sind, was aus der Restschmelze geworden ist und was sich später ausgeschieden hat. Die Flächen entsprechen den Anteilen, die der Hebel liefert.',
+    note: T`So lesen sich die Kreise (schematisch): Kristalle in der Restschmelze (S) wachsen beim Abkühlen; wie viel schon fest ist, gibt der Hebel auf der Konode. Primärkristalle sind die zuerst gewachsenen Körner. Das Eutektikum (E) entsteht zuletzt auf der Waagrechten aus der Restschmelze, als feines Gemenge aus beiden Phasen in Streifen (Lamellen); es bildet keine eigenen großen Körner der einen Phase neben denen der anderen. Punkte in einem Korn sind Ausscheidungen: Mit Randlöslichkeit sinkt die Löslichkeit unter der Solvus, und die andere Phase scheidet sich aus.
+Im Randfeld trifft die Senkrechte die eutektische Waagrechte nicht: Die Legierung erstarrt ganz zu Mischkristallen, ohne Eutektikum; darunter kommen nur Ausscheidungen dazu.
+Beim Peritektikum bilden Schmelze und α auf der Waagrechten β; β wächst als Hülle um die α-Kristalle, α bleibt als Kern.`,
+    when: 'Wenn ein Gefüge zu einer Legierung und Temperatur gewählt oder skizziert werden soll.',
+    examples: [
+      { wk: { course: HEBEL, kind: 'gefuegebild', level: 2, seed: 12, sub: 'fest' } },
+      { wk: { course: HEBEL, kind: 'gefuegebild', level: 3, seed: 13, sub: 'rand' } },
+    ],
+    errors: ['wk-hebel-gf-koerner', 'wk-hebel-gf-sekundaer', 'wk-hebel-weg-rest-erstarrt', 'wk-hebel-weg-ausscheidung', 'wk-hebel-weg-randfeld', 'wk-hebel-unter-ueber', 'wk-hebel-arme-vertauscht'],
+  },
   {
     id: 'wk-hebel-prozent',
     topic: HEBEL,

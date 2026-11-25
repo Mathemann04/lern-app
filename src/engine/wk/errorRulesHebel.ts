@@ -250,6 +250,27 @@ export const HEBEL_ERROR_RULES: readonly WkErrorRule[] = [
       short: 'Folge der Senkrechten unter die Liquidus.',
     },
   },
+  // ---------------------------------------------------------------- Gefügebild wählen (Schritt 3b-1, generators/gefuegeBild.ts)
+  {
+    id: 'wk-hebel-gf-koerner',
+    course: HEBEL,
+    name: 'Eutektikum als einzelne Körner der beiden Phasen gezeichnet',
+    wrongFormula: T`\text{Gefüge} = \text{Körner } \alpha + \text{Körner } \beta`,
+    why: {
+      detailed: 'Phasen und Gefüge sind verschiedene Dinge. Das Eutektikum entsteht auf der Waagrechten auf einmal aus der Restschmelze, als feines Gemenge aus beiden Phasen (meist Streifen, Lamellen). Große Körner der einen Phase neben großen Körnern der anderen zeigen nur die Phasenanteile, nicht das Gefüge: Welche Kristalle sind zuerst gewachsen, und was ist aus der Restschmelze geworden?',
+      short: 'Das Eutektikum ist ein feines Gemenge aus beiden Phasen, keine eigenen großen Körner.',
+    },
+  },
+  {
+    id: 'wk-hebel-gf-sekundaer',
+    course: HEBEL,
+    name: 'Ausscheidung in den Primärkristallen vergessen',
+    wrongFormula: T`\alpha_\text{prim}\ \text{bleibt unter}\ T_E\ \text{unverändert}`,
+    why: {
+      detailed: 'Die Senkrechte der Legierung schneidet unter der Waagrechten keine Linie mehr, aber die Primärkristalle haben dort die Zusammensetzung an der Grenze ihres Felds. Verfolge diese Grenze, die Solvus, nach unten: Wie viel kann der Mischkristall bei tieferer Temperatur noch lösen?',
+      short: 'Verfolge die Grenze der Primärkristalle (Solvus) nach unten.',
+    },
+  },
   // ---------------------------------------------------------------- Gewichts- und Atomprozent (Schritt 3a-2, generators/prozent.ts)
   {
     id: 'wk-hebel-at-gleich',

@@ -3174,3 +3174,29 @@ Neue Entscheidungen unten anfügen.
   mit Krümmung die Krümmung die Kurve (blau links-, orange rechtsgekrümmt), auch wenn die Monotonie mitgefragt ist; ihre Farben erklärt
   der Satz darunter. Der Ergebniskasten verkleinert Formeln jetzt bis 0,6 wie Antworten und die Gleichung oben (bei 0,7 ragten
   Wendepunkte mit ln(2 ± √3) am Handy heraus).
+- 25.11.2026 (M5 Schritt 3b-1, Sitzung entschieden): Schritt 3b ist geteilt in 3b-1 (Gefügekreise an der Abkühlkurve und die Aufgabe
+  „Welches Gefügebild passt?“) und 3b-2 ($R_m$ über der Zusammensetzung), damit jeder Teil sicher in eine Sitzung passt. Dazu:
+  - **Gefüge als Flächen:** Ein Kreis ist in acht Körner geteilt (Voronoi um feste Keime, drei Anordnungen je nach System und
+    Legierung). Jede Schicht eines Korns ist eine verkleinerte Kopie um seinen Keim, so wachsen die Kristalle aus ihrem Keim, und die
+    Flächen haben genau die Anteile aus dem Hebel (Massenanteile als Flächenanteile, schematisch; ein Test misst die Flächen). Das
+    Eutektikum zeigt Streifen beider Phasen im Verhältnis seiner Zusammensetzung, je Korn anders gedreht (Kolonien); Ausscheidungen
+    sind gleich große Punkte mit zusammen dem Anteil aus dem Hebel, unter 0,5 % zeichnet das Bild keine.
+  - **Ein Kreis je Abschnitt der Abkühlkurve** statt je Knick: Nummern wie beim Antippen an der Kurve, darunter die Kreise und eine
+    Liste in Worten. Der Kreis zeigt das Ende des Abschnitts (die meisten Primärkristalle kurz vor dem Haltepunkt), bei einem Haltepunkt
+    dessen Mitte (halb umgesetzt), bei Schmelze und Kristallen, die an der Solidus enden, die Mitte (am Ende wäre fast alles fest).
+    Unmischbare Stoffe haben kein Gefügebild (dort lägen Schichten übereinander, kein Schliffbild).
+  - **Aufgabe:** nur erfundene eutektische Systeme; Vertiefung eine Frage (fest unlöslich, beschriftet), Klausurniveau zwei Fragen
+    nacheinander (in der Schmelze, dann im Festen; jede dritte Aufgabe im Randfeld). Im Kreis stehen die Namen (S, E, die Kristalle),
+    die Antworten haben die Beschreibung in Worten für Vorlesehilfen. Die falschen Bilder nutzen vorhandene Fehlerregeln, deren Texte
+    auch zum Bild passen; neu ist nur „Eutektikum als einzelne Körner“ (Phasenanteile statt Gefüge im Bild). „Anteile vertauscht“
+    nur, wenn die beiden Teile mindestens 30 Prozentpunkte auseinander liegen (sonst sähe das Bild fast gleich aus).
+  - Das Ergebnis des Erstarrungswegs zeigt seither die Abkühlkurve mit Gefügekreisen, wenn ihre Nummern Platz haben.
+  - Weil die neue Aufgabe zum Thema gehört, haben sich Aufgabennummern verschoben (Browser-Test: 2-10020, 3-10050 statt 2-10000,
+    3-10018).
+  - **Nach der unabhängigen Prüfung:** Im Randfeld heißt das falsche Bild „Eutektikum statt Kristallen“ (und im Erstarrungsweg der Satz
+    „erstarrt auf einmal als Eutektikum“) „Eutektikum im Randfeld“: Der Text von „Eutektikum zuerst“ lässt die Restschmelze zu $c_E$
+    wandern, das gibt es dort nicht. Für fehlende Ausscheidungen in den Primärkristallen ein eigener Fehler (die Senkrechte selbst schneidet
+    unter $T_E$ keine Linie mehr, nur die Grenze der Primärkristalle sinkt). Die Erklärung in der Schmelze nennt den Anteil des Bilds statt
+    einer Rechnung mit gerundeten Enden. Beim Peritektikum bleibt der α-Kern so groß wie direkt unter $T_P$; was sich im Festen ändert,
+    zeigt das Bild als Ausscheidung (sonst wuchs der Kern beim Abkühlen). Tests prüfen jetzt jedes falsche Bild auf seinen Fehler, die Zahl
+    der Erklärung gegen das Bild und die Texte im Randfeld.
