@@ -4,6 +4,7 @@ import type { Rng } from '../random/rng.ts'
 import { type Rational, ONE, isInteger, isZero, rat, ratAdd, ratDiv, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { ratPolyLatex } from './asymptote.ts'
+import { type DEdges, gaussEdges, lnOverPowerEdges, lnPolyEdges, logisticEdges, polyExpEdges, powerLnEdges, xOverLnEdges } from './discEdges.ts'
 import { ratLatex } from './rationalFn.ts'
 import { type Art, type EVal, coefLatex, differentiate, evOf, expLatex, factoredLatex, listText, polyExpLatex, polyFromRoots, solveForP } from './tangentFns.ts'
 
@@ -127,6 +128,8 @@ export type DFn = {
   readonly solveHow: string
   readonly solveWrongs: readonly Opt<readonly XPoint[]>[]
   readonly signHow: string
+  // Randverhalten mit Begründung (M13 Schritt 8a-2, discEdges.ts)
+  readonly edges: DEdges
 }
 
 type Raw = Omit<DFn, 'crit'> & { readonly crit: readonly { readonly x: XPoint; readonly order: number; readonly y: EVal }[] }
@@ -284,6 +287,7 @@ function eLin(rng: Rng, level: Level): DFn | null {
     solveHow: `$${expLatex(k)}$ ist nie $0$. Also muss $${ratPolyLatex(Q)} = 0$ sein: $x = ${ratLatex(xc)}$.`,
     solveWrongs: polyExpSolveWrongs([xr(xc)], zeros),
     signHow: `$${expLatex(k)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(Q)}$.`,
+    edges: polyExpEdges(P, k, PL),
   })
 }
 
@@ -363,6 +367,7 @@ function eQuad(rng: Rng, level: Level): DFn | null {
     solveHow: `$${expLatex(k)}$ ist nie $0$. Also muss $${ratPolyLatex(Q)} = 0$ sein: ${critText}${rs.double ? ' (doppelte Nullstelle von $f\'$)' : ''}.`,
     solveWrongs: polyExpSolveWrongs(crit.map((c) => c.x), zeros),
     signHow: `$${expLatex(k)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(Q)}$.`,
+    edges: polyExpEdges(P, k, PL),
   })
 }
 
@@ -414,6 +419,7 @@ function eGauss(rng: Rng, level: Level): DFn | null {
     solveHow: `$${expPoly(p)}$ ist nie $0$. Also $${ratPolyLatex(dp)} = 0$: $x = ${xc}$.`,
     solveWrongs,
     signHow: `$${expPoly(p)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(polyScaleC(dp, c))}$.`,
+    edges: gaussEdges(c, s, ratPolyLatex(p)),
   })
 }
 const polyScaleC = (p: Poly, c: number): Poly => p.map((v) => ratMul(v, rat(c)))
@@ -463,6 +469,7 @@ function eLogistic(rng: Rng): DFn | null {
       { value: [], rule: 'unt-tan-exp-none' },
     ],
     signHow: `$${Ek}$ und der Nenner sind immer positiv, das Vorzeichen von $f'$ ist also das von $${c * k > 0 ? '' : '-'}\\left(1 - ${Ek}\\right)$.`,
+    edges: logisticEdges(c, k),
   })
 }
 
@@ -529,6 +536,7 @@ function lQuot(rng: Rng, level: Level): DFn | null {
     solveHow: `Der Nenner $x^{2}$ ist nie $0$, also muss der Zähler $0$ sein: $${lnLin(dA, dB)} = 0 \\;\\Leftrightarrow\\; \\ln x = ${m} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$x^{2} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
+    edges: lnOverPowerEdges(a, N, 'x'),
   })
 }
 
@@ -579,6 +587,7 @@ function lXLog(rng: Rng, level: Level): DFn | null {
     solveHow: `$${dLatex} = 0 \\;\\Leftrightarrow\\; \\ln x = ${m} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: lnSolveWrongs([m], false),
     signHow: `$f'(x) = ${dLatex}$ wechselt das Vorzeichen, wo $\\ln x = ${m}$ ist; $\\ln x$ wächst.`,
+    edges: powerLnEdges(a, 'x', front(rat(a), 'x'), L, C, expanded),
   })
 }
 
@@ -621,6 +630,7 @@ function lX2Log(rng: Rng): DFn | null {
     solveHow: `Der Faktor $x$ ist in $D_f$ nie $0$. Also $${inner} = 0 \\;\\Leftrightarrow\\; \\ln x = ${ratLatex(half(m))} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: [{ value: [xr(0), xe(m)], rule: 'unt-disk-zero-outside' }, ...lnSolveWrongs([m], false)],
     signHow: `$${front(rat(a), 'x')}$ hat in $D_f$ ein festes Vorzeichen; das Vorzeichen von $f'$ wechselt mit $${inner}$.`,
+    edges: powerLnEdges(a, 'x^{2}', front(rat(a), 'x^{2}'), L, C),
   })
 }
 
@@ -662,6 +672,7 @@ function lSqrt(rng: Rng): DFn | null {
     solveHow: `Der Nenner ist in $D_f$ positiv. Also $${lnLin(dA, dB)} = 0 \\;\\Leftrightarrow\\; \\ln x = ${m} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$2x\\sqrt{x} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
+    edges: lnOverPowerEdges(a, N, '\\sqrt{x}'),
   })
 }
 
@@ -706,6 +717,7 @@ function lSqrtLog(rng: Rng): DFn | null {
     solveHow: `Der Nenner ist in $D_f$ positiv. Also $${lnLin(dA, dB)} = 0 \\;\\Leftrightarrow\\; \\ln x = ${m} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$2\\sqrt{x} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
+    edges: powerLnEdges(a, '\\sqrt{x}', front(rat(a), '\\sqrt{x}'), L, C),
   })
 }
 
@@ -775,6 +787,7 @@ function lPoly(rng: Rng, level: Level): DFn | null {
     solveHow: `Der Nenner $x$ ist in $D_f$ positiv. Also $${lnLin(rat(2 * A), rat(B))} = 0 \\;\\Leftrightarrow\\; \\ln x = ${ratLatex(half(m))} \\;\\Leftrightarrow\\; x = ${xLatex(xe(m))}$.`,
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$x > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(rat(2 * A), rat(B))}$.`,
+    edges: lnPolyEdges(a, Cc),
   })
 }
 
@@ -822,6 +835,7 @@ function lInv(rng: Rng): DFn | null {
       { value: [xr(1), xe(1)], rule: 'unt-tan-den-root' },
     ],
     signHow: `$(\\ln x)^{2} > 0$ in $D_f$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(rat(a), rat(-a))}$.`,
+    edges: xOverLnEdges(a),
   })
 }
 

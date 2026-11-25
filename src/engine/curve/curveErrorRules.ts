@@ -3,7 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -47,6 +47,8 @@ export const CURVE_CARD = {
   diskBereich: 'unt-disk-bereich',
   diskAbleiten: 'unt-disk-ableiten',
   diskMonotonie: 'unt-disk-monotonie',
+  // M13 Schritt 8a-2
+  diskRand: 'unt-disk-rand',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -1218,6 +1220,147 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`$x_0$ mit Klammer einsetzen.`,
     },
     card: CURVE_CARD.diskMonotonie,
+  },
+  // ---------------------------------------------------------------- Randverhalten mit e und ln (M13 Schritt 8a-2)
+  {
+    id: 'unt-disk-lim-sign',
+    name: 'Vorzeichen am Rand falsch',
+    wrongFormula: r`\lim_{x \to -\infty} (x + 1)\,e^{-x} = \infty`,
+    why: {
+      detailed: r`Setze zur Probe eine große Zahl mit dem richtigen Vorzeichen ein, z. B. $x = -1000$: Dann ist $x + 1$ **negativ**. Ein Quadrat ist dagegen nie negativ, auch $(\ln x)^{2}$ nicht. Ein Minus vor der höchsten Potenz oder vor dem ganzen Term dreht $+\infty$ und $-\infty$ um.`,
+      short: r`Probe mit einer großen Zahl mit dem richtigen Vorzeichen.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-exp-dir',
+    name: 'Richtung der e-Funktion verwechselt',
+    wrongFormula: r`\lim_{x \to \infty} e^{-x} = \infty`,
+    why: {
+      detailed: r`Schau zuerst, wohin die **Hochzahl** geht: $e^{u}$ wächst für $u \to \infty$ über alle Grenzen und geht für $u \to -\infty$ gegen $0$. Bei $e^{-x}$ ist die Hochzahl $-x$: Sie geht für $x \to \infty$ gegen $-\infty$ und für $x \to -\infty$ gegen $\infty$.`,
+      short: r`Erst die Hochzahl, dann $e^{\ldots}$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-exp-negative',
+    name: r`$e^{-\infty}$ als $-\infty$ gerechnet`,
+    wrongFormula: r`\lim_{x \to \infty} e^{-x^{2}} = -\infty`,
+    why: {
+      detailed: r`$e$ hoch eine Zahl ist **immer positiv**. Geht die Hochzahl gegen $-\infty$, wird $e^{\ldots}$ winzig, bleibt aber positiv: $e^{-1000}$ ist eine Zahl knapp über $0$.`,
+      short: r`$e^{u} > 0$; für $u \to -\infty$ wird $e^{u}$ winzig.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-growth',
+    name: 'Wachstum falsch verglichen',
+    wrongFormula: r`\lim_{x \to 0^{+}} x \ln x = -\infty`,
+    why: {
+      detailed: r`Bei $0 \cdot \infty$ und $\frac{\infty}{\infty}$ entscheidet, welcher Teil schneller wächst: Die e-Funktion wächst schneller als jede Potenz von $x$, und jede Potenz $x^{\alpha}$ mit $\alpha > 0$ schneller als $\ln x$. Von zwei e-Funktionen wächst die mit der größeren Zahl vor $x$ in der Hochzahl schneller: $e^{2x} = e^{x} \cdot e^{x}$ wächst schneller als $e^{x}$. Der stärkere Teil setzt sich durch, auch wenn er gegen $0$ geht.`,
+      short: r`$e^{x}$ vor $x^{n}$ vor $\ln x$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-ln-zero',
+    name: r`$\ln x$ für $x \to 0^{+}$ als $0$ oder $+\infty$ gerechnet`,
+    wrongFormula: r`\lim_{x \to 0^{+}} \ln x = 0`,
+    why: {
+      detailed: r`Den Wert $0$ hat der Logarithmus bei $x = 1$ ($\ln 1 = 0$). Geht $x$ von rechts gegen $0$, wird $\ln x$ beliebig stark **negativ**: $\ln 0{,}001 \approx -6{,}9$, $\ln 0{,}000001 \approx -13{,}8$. Also $\ln x \to -\infty$ für $x \to 0^{+}$.`,
+      short: r`$\ln x \to -\infty$ für $x \to 0^{+}$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-c-over-zero',
+    name: r`Nenner gegen $0$, Bruch als $0$ gerechnet`,
+    wrongFormula: r`\lim_{x \to 1} \frac{x}{\ln x} = 0`,
+    why: {
+      detailed: r`Geht der Nenner gegen $0$, der Zähler aber **nicht**, wird der Bruch betragsmäßig riesig: $\frac{1}{0{,}001} = 1000$. Der Grenzwert ist dann $+\infty$ oder $-\infty$, je nach den Vorzeichen von Zähler und Nenner.`,
+      short: r`Nenner gegen $0$, Zähler nicht: Der Bruch wird unendlich groß.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-edge-pole',
+    name: r`Rand von $D_f$ für einen Pol gehalten`,
+    wrongFormula: r`0 \notin D_f \;\Rightarrow\; \lim_{x \to 0^{+}} x \ln x = \infty`,
+    why: {
+      detailed: r`Dass $0$ nicht zu $D_f$ gehört, heißt noch nicht, dass $f$ dort unendlich wird. Rechne den Grenzwert aus: Bei $x \ln x$ zieht $x$ gegen $0$ und $\ln x$ gegen $-\infty$, und es entscheidet, welcher Teil sich durchsetzt.`,
+      short: r`Nicht in $D_f$ heißt nicht Pol: den Grenzwert ausrechnen.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-recip-inf',
+    name: 'Bruch mit riesigem Nenner als unendlich gerechnet',
+    wrongFormula: r`\lim_{x \to 0^{+}} \frac{x}{\ln x} = -\infty`,
+    why: {
+      detailed: r`Wird der Nenner betragsmäßig riesig und der Zähler bleibt klein, wird der Bruch **winzig**: $\frac{0{,}001}{-6{,}9} \approx -0{,}00014$. Unendlich wird ein Bruch, wenn sein Nenner gegen $0$ geht, nicht wenn er wächst.`,
+      short: r`Riesiger Nenner, kleiner Zähler: Der Bruch wird winzig.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-gap-side',
+    name: r`Vorzeichen von $\ln x$ neben $x = 1$ verwechselt`,
+    wrongFormula: r`\lim_{x \to 1^{-}} \frac{x}{\ln x} = \infty`,
+    why: {
+      detailed: r`Setze eine Zahl knapp neben $1$ ein: $\ln 0{,}99 \approx -0{,}01$ ist **negativ**, $\ln 1{,}01 \approx 0{,}01$ positiv. Links von $1$ ist $\ln x < 0$, rechts $\ln x > 0$. Zusammen mit dem Vorzeichen des Zählers entscheidet das über $+\infty$ oder $-\infty$.`,
+      short: r`Links von $1$: $\ln x < 0$, rechts: $\ln x > 0$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-quot-one',
+    name: r`$\frac{\infty}{\infty}$ als $1$ gerechnet`,
+    wrongFormula: r`\lim_{x \to \infty} \frac{e^{x}}{\left(e^{x} + 1\right)^{2}} = 1`,
+    why: {
+      detailed: r`$\frac{\infty}{\infty}$ ist unbestimmt: Zähler und Nenner wachsen beide, und es kommt darauf an, wer schneller wächst. Teile Zähler und Nenner durch das, was im Nenner am schnellsten wächst, oder nimm L'Hospital.`,
+      short: r`$\frac{\infty}{\infty}$ ist unbestimmt, nicht $1$.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-zero-times',
+    name: r`$0 \cdot \infty$ als $0$ gerechnet`,
+    wrongFormula: r`\lim_{x \to 0^{+}} x \ln x = 0 \cdot (-\infty) = 0`,
+    why: {
+      detailed: r`$0 \cdot \infty$ ist unbestimmt: Ein Faktor zieht gegen $0$, der andere über alle Grenzen. Herauskommen kann $0$, eine andere Zahl oder unendlich. „$0$ mal etwas ist $0$“ gilt nur für Zahlen, nicht für etwas, das über alle Grenzen wächst. Begründe, welcher Teil schneller wächst, oder schreibe das Produkt als Bruch und nimm L'Hospital.`,
+      short: r`$0 \cdot \infty$ ist unbestimmt: begründen, wer sich durchsetzt.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-one-part',
+    name: 'Nur Zähler oder nur Nenner angesehen',
+    wrongFormula: r`\text{Nenner wächst} \;\Rightarrow\; \lim_{x \to \infty} \frac{x}{\ln x} = 0`,
+    why: {
+      detailed: r`Ein Bruch geht nicht schon deshalb gegen $0$, weil sein Nenner wächst, und nicht deshalb gegen $\infty$, weil sein Zähler wächst. Wachsen beide, steht $\frac{\infty}{\infty}$ da, und es kommt darauf an, wer schneller wächst.`,
+      short: r`Wachsen Zähler und Nenner, entscheidet, wer schneller wächst.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-ln-bounded',
+    name: r`$\ln x$ für beschränkt gehalten`,
+    wrongFormula: r`\ln x \to c \text{ für } x \to \infty`,
+    why: {
+      detailed: r`$\ln x$ wächst sehr langsam, aber **über alle Grenzen**: $\ln x = 100$ für $x = e^{100}$. Darum ist zum Beispiel $\frac{\ln x}{x}$ vom Typ $\frac{\infty}{\infty}$, und dass die Potenz schneller wächst, ist die eigentliche Begründung.`,
+      short: r`$\ln x \to \infty$, nur langsam.`,
+    },
+    card: CURVE_CARD.diskRand,
+  },
+  {
+    id: 'unt-disk-lim-hospital-product',
+    name: "L'Hospital direkt auf ein Produkt",
+    wrongFormula: r`\lim x \cdot e^{-x} = \lim 1 \cdot \left(-e^{-x}\right)`,
+    why: {
+      detailed: r`L'Hospital gilt nur für einen **Bruch** vom Typ $\frac{0}{0}$ oder $\frac{\infty}{\infty}$. Schreibe das Produkt erst als Bruch, z. B. $x \cdot e^{-x} = \frac{x}{e^{x}}$, und leite dann Zähler und Nenner ab. Die Faktoren einzeln abzuleiten ist keine Regel, auch wenn manchmal zufällig das Richtige herauskommt.`,
+      short: r`Erst als Bruch schreiben, dann L'Hospital.`,
+    },
+    card: CURVE_CARD.diskRand,
   },
 ]
 
