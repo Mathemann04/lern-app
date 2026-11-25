@@ -178,6 +178,98 @@ function limitsProblem(content: string, f: Expr, family: DiscFamily): string | n
   return null
 }
 
+// ---------------------------------------------------------------- Krümmung und Wendepunkte (8b-1)
+
+// zweite Ableitung als Differenzenquotient (fünf Stellen)
+const deriv2 = (e: Expr, x: number) => {
+  const h = 1e-3 * Math.max(1, Math.abs(x))
+  return (-at(e, x + 2 * h) + 16 * at(e, x + h) - 30 * at(e, x) + 16 * at(e, x - h) - at(e, x - 2 * h)) / (12 * h * h)
+}
+// f'' an einer Stelle ungefähr 0 (gemessen an den Nachbarwerten)
+const ddZero = (dd: Expr, x: number) => {
+  const h = 0.01 * Math.max(1, Math.abs(x))
+  return Math.abs(at(dd, x)) <= 1e-9 * Math.max(1, Math.abs(at(dd, x - h)), Math.abs(at(dd, x + h)))
+}
+const ddChanges = (c: Ctx, dd: Expr) => signChanges(c.xs, (x) => at(dd, x), c.gap)
+
+// … zu den Stellen mit f''(x) = 0: in D_f, f'' = 0, jeder Vorzeichenwechsel von f'' getroffen, keine doppelt
+function ddPointsProblem(content: string, c: Ctx, dd: Expr): string | null {
+  const ps = pointsOf(content)
+  if (new Set(ps).size !== ps.length) return 'doppelt genannt'
+  for (const x of ps) {
+    if (!inDomain(c.f, x)) return `${x} nicht in D`
+    if (!ddZero(dd, x)) return `f''(${x}) nicht 0`
+  }
+  for (const [a, b] of ddChanges(c, dd)) if (!ps.some((x) => x >= a - 1e-6 && x <= b + 1e-6)) return `f'' wechselt bei ${b}`
+  for (const x of flatZeros(c.xs, (x) => at(dd, x))) if (!ps.some((p) => near(p, x))) return `f'' = 0 bei ${x} fehlt`
+  return null
+}
+
+// … zur Krümmung: Vorzeichen von f'' je Intervall, Klammern (geschlossen genau an Wendestellen), nur in D_f, ganz D_f, keine
+// Überlappung verschiedener Krümmungen
+function curvProblem(content: string, c: Ctx, dd: Expr, infl: readonly number[]): string | null {
+  const ivs: { dir: number; lo: number; hi: number; loC: boolean; hiC: boolean }[] = []
+  for (const part of content.split(/, (?=links|rechts)/)) {
+    const m = /^(links|rechts)gekrümmt auf (.*)$/.exec(part)
+    if (!m) throw new Error(`unerwartet: ${content}`)
+    const dir = m[1] === 'links' ? 1 : -1
+    for (const iv of m[2].split(' und auf ')) {
+      if (iv === '$\\mathbb{R}$') ivs.push({ dir, lo: -Infinity, hi: Infinity, loC: false, hiC: false })
+      else {
+        const b = /^\$\\left([[(])(.*), (.*)\\right([\])])\$$/.exec(iv)
+        if (!b) throw new Error(`Intervall: ${iv}`)
+        ivs.push({ dir, lo: num(b[2]), hi: num(b[3]), loC: b[1] === '[', hiC: b[4] === ']' })
+      }
+    }
+  }
+  const isInfl = (x: number) => Number.isFinite(x) && infl.some((p) => Math.abs(p - x) < 1e-9)
+  for (const iv of ivs) {
+    if (c.domain !== 'R' && iv.lo < 0) return 'außerhalb von D'
+    if (c.gap && iv.lo < 1 && iv.hi > 1) return 'über die Lücke'
+    if (iv.loC !== isInfl(iv.lo) || iv.hiC !== isInfl(iv.hi)) return `Klammern bei (${iv.lo}, ${iv.hi})`
+    for (const x of c.xs.filter((x) => x > iv.lo && x < iv.hi)) {
+      const v = at(dd, x)
+      if (Math.abs(v) > 1e-10 && Math.sign(v) !== iv.dir) return `Krümmung bei ${x} auf (${iv.lo}, ${iv.hi})`
+    }
+  }
+  for (const x of c.xs) if (!ivs.some((iv) => x >= iv.lo && x <= iv.hi)) return `${x} ohne Intervall`
+  for (const a of ivs) for (const b of ivs) if (a !== b && a.dir !== b.dir && !(a.hi <= b.lo + 1e-9 || b.hi <= a.lo + 1e-9)) return 'Überlappung'
+  return null
+}
+
+// … zu den Wendepunkten: Höhe aus f, Vorzeichenwechsel von f'' an der Stelle, so viele wie Vorzeichenwechsel von f''
+function inflProblem(content: string, c: Ctx, dd: Expr): string | null {
+  const pts = [...content.matchAll(/W(?:_\{\d\})?\\left\((.*?) \\mid (.*?)\\right\)\$/g)].map((m) => ({ x: num(m[1]), y: num(m[2]) }))
+  if (!content.startsWith('keine') && pts.length === 0) throw new Error(`unerwartet: ${content}`)
+  if (pts.length !== ddChanges(c, dd).length) return 'Zahl der Wendepunkte'
+  for (const p of pts) {
+    if (!inDomain(c.f, p.x) || !close(at(c.f, p.x), p.y, 1e-9)) return `Höhe bei ${p.x}`
+    const h = 1e-3 * Math.max(1, Math.abs(p.x))
+    if (Math.sign(at(dd, p.x - h)) === Math.sign(at(dd, p.x + h))) return `kein Wechsel bei ${p.x}`
+  }
+  return null
+}
+
+function curvChecks(t: DiscTask, f: Expr, c: Ctx, id: string) {
+  const cv = t.fn.curv
+  expect(cv, id).not.toBeNull()
+  const dd = parse(cv!.ddLatex)
+  for (const x of SAMPLES[t.family]) if (inDomain(f, x)) expect(close(at(dd, x), deriv2(f, x), 1e-5), `${id} f''(${x}) = ${cv!.ddLatex}`).toBe(true)
+  // Wendestellen der Engine gegen die Vorzeichenwechsel von f'' im Raster
+  const exact = cv!.infl.map((p) => p.x.num)
+  const changes = ddChanges(c, dd).map(([a, b]) => (a + b) / 2)
+  expect(changes.length, `${id} Zahl der Wendestellen`).toBe(exact.length)
+  for (const x of changes) expect(exact.some((e) => near(e, x)), `${id} Wendestelle ${x}`).toBe(true)
+  // Bild: blau, wo f'' > 0, orange, wo f'' < 0 (geprüft in der Mitte jedes Stücks)
+  for (const curve of t.resultGraph!.curves)
+    for (const seg of curve.segments) {
+      const [x] = seg[Math.floor(seg.length / 2)]
+      const v = at(dd, x)
+      if (seg.length > 4 && Math.abs(v) > 1e-6 && !exact.some((e) => Math.abs(e - x) < 0.05)) expect(curve.color, `${id} Farbe bei ${x}`).toBe(v > 0 ? 'a' : 'b')
+    }
+  return { dd, exact }
+}
+
 // Bild mit Randverhalten, aus der angezeigten Funktion nachgerechnet: waagrechte Asymptote violett gestrichelt genau auf den Seiten,
 // auf denen f gegen 0 geht, senkrechte bei x = 0 bzw. x = 1, Kringel bei (0 | 0), Herauszoomen zeigt die langsame Annäherung
 function edgePictureCheck(t: DiscTask, f: Expr, id: string) {
@@ -217,6 +309,7 @@ function checkTask(t: DiscTask) {
   for (const x of SAMPLES[fam]) if (inDomain(f, x)) expect(close(at(d, x), deriv(f, x), 1e-5), `${id} f'(${x}) = ${t.fn.dLatex}`).toBe(true)
   const xs = grid(fam).filter((x) => inDomain(f, x))
   const ctx: Ctx = { f, xs, gap: t.fn.domain === 'pos1', domain: t.fn.domain }
+  const cc = t.questions.includes('kruemmung') ? curvChecks(t, f, ctx, id) : null
   for (const step of t.steps) {
     expect(step.choices.length, `${id} ${step.id}`).toBeGreaterThanOrEqual(3)
     expect(step.choices.filter((c) => c.correct).length, `${id} ${step.id}`).toBe(1)
@@ -263,7 +356,32 @@ function checkTask(t: DiscTask) {
       expect(limProblem(f, m![1], m![2], fam), `${id} ${step.question}`).toBeNull()
       expect(correct, id).toMatch(/^Typ \$/)
       expect(wrongs.length, id).toBeGreaterThanOrEqual(2)
+    } else if (step.id === 'ableitung2') {
+      // Ansatz beim Ableiten von f' gegen die zweite Ableitung von f; jeder falsche weicht ab
+      const read = (content: string) => parse(/^\$f''\(x\) = (.*)\$$/.exec(content)![1])
+      const e = read(correct)
+      for (const x of SAMPLES[fam]) if (inDomain(f, x)) expect(close(at(e, x), deriv2(f, x), 1e-5), `${id} ${correct}`).toBe(true)
+      for (const w of wrongs) {
+        const ew = read(w)
+        expect(SAMPLES[fam].some((x) => inDomain(f, x) && !close(at(ew, x), deriv2(f, x), 1e-4)), `${id} ${w}`).toBe(true)
+      }
+    } else if (step.id === 'wendestellen') {
+      expect(ddPointsProblem(correct, ctx, cc!.dd), `${id} ${correct}`).toBeNull()
+      for (const w of wrongs) expect(ddPointsProblem(w, ctx, cc!.dd), `${id} falsch: ${w}`).not.toBeNull()
+    } else if (step.id === 'kruemmung') {
+      expect(curvProblem(correct, ctx, cc!.dd, cc!.exact), `${id} ${correct}`).toBeNull()
+      for (const w of wrongs) expect(curvProblem(w, ctx, cc!.dd, cc!.exact), `${id} falsch: ${w}`).not.toBeNull()
+    } else if (step.id === 'wendepunkte') {
+      expect(inflProblem(correct, ctx, cc!.dd), `${id} ${correct}`).toBeNull()
+      for (const w of wrongs) expect(inflProblem(w, ctx, cc!.dd), `${id} falsch: ${w}`).not.toBeNull()
     } else throw new Error(`unbekannter Schritt ${step.id}`)
+  }
+  // Krümmung: f'' ab Stufe 2, Wendepunkte nur, wenn es welche gibt
+  if (cc) {
+    const ids = t.steps.map((s) => s.id)
+    expect(ids.includes('ableitung2'), id).toBe(t.ref.level >= 2)
+    expect(ids.includes('wendepunkte'), id).toBe(cc.exact.length > 0)
+    expect(t.resultGraph!.points.filter((p) => p.label === 'W').length + t.resultGraph!.points.filter((p) => p.label === 'S').length, `${id} W im Bild`).toBeGreaterThanOrEqual(cc.exact.filter((x) => Math.abs(at(f, x)) < 1e3).length > 0 ? 1 : 0)
   }
   // Randverhalten: rand immer, Begründung ab Stufe 2 bei unbestimmter Form, Lücke nur bei x/ln x
   const ids = t.steps.map((s) => s.id)
@@ -342,7 +460,7 @@ describe('Kurvendiskussion: Bausteine, Ziehen, Fehler und Karten', () => {
 
   it('zieht nur Nummern mit angekreuzter Funktion und Fragen und baut dieselbe Nummer gleich', () => {
     for (const level of LEVELS)
-      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie'], ['lnfunktion', 'asymptoten'], ['efunktion', 'nullstellen', 'asymptoten']])
+      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie'], ['lnfunktion', 'asymptoten'], ['efunktion', 'nullstellen', 'asymptoten'], ['efunktion', 'kruemmung'], ['lnfunktion', 'monotonie', 'kruemmung']])
         for (let i = 0; i < 12; i++) {
           const seed = nextCurveSeed(level, new Set(sel))
           const block = seedBlock(seed)!

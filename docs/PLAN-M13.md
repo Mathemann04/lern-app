@@ -428,8 +428,14 @@ Pull Request.
        Einzelheiten unten unter „Kurvendiskussion: so gebaut“.
      - **8a-2:** Randverhalten mit Begründung für e und ln (Frage „Asymptoten und Randverhalten“), im Bild die Enden. **Fertig**
        (25.11.2026), Einzelheiten unten unter „Randverhalten: so gebaut“.
-   - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
-     Klausuraufgabe „Kurvendiskussion“; Probeklausur „Nur Analysis“.
+   - **8b** (geteilt am 25.11.2026, weil der Schritt sehr groß ist; die Klausuraufgabe vor dem neuen Bild, weil der Klausurmodus Vorrang hat):
+     - **8b-1:** Frage „Krümmung und Wendepunkte“ ($f''$ ausrechnen bzw. ab Stufe 4 nachweisen, $f''(x) = 0$, links- und rechtsgekrümmt,
+       Wendepunkte mit Höhe), fünf Stufen, geführt, typische Fehler, Lernkarte, beim Ergebnis der Graph mit linksgekrümmten Stücken blau,
+       rechtsgekrümmten orange und den Wendepunkten. **Fertig** (25.11.2026), Einzelheiten unten unter „Krümmung und Wendepunkte: so gebaut“.
+     - **8b-2:** Wertemenge und globale Extrema (Randwerte und Extrema vergleichen), Skizze wählen (passenden Graphen aus vier).
+     - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“).
+     - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten).
+     - **8b-5:** Probeklausur „Nur Analysis“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
     Texte, Oberfläche), Doku, ROADMAP.
@@ -1835,6 +1841,32 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Rand: Vorzeichen, Größe, Richtung), jede falsche Antwort an mindestens einem Rand anders; Begründung nur bei unbestimmter Form; Bild aus der
   Funktion nachgerechnet (Asymptoten auf der richtigen Seite, Kringel, Herauszoomen zeigt die Annäherung). Browser-Test in
   `e2e/discussion.spec.ts`.
+
+## Krümmung und Wendepunkte: so gebaut (Schritt 8b-1)
+
+- **Frage:** neuer Baustein „Krümmung und Wendepunkte“ (Gruppe „Fragen“, mit e oder ln, Nummern „diskussion.3-4711“). Ein eigener Zufall
+  nach dem des Randverhaltens entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, allein; Stufe 3: 30 %, 4: 40 %, 5: 45 %, dort
+  zu 75 % nach der Monotonie, wenn die Nummer nach ihr fragt, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** ab Stufe 2 „Zweite Ableitung“ (Ansatz beim Ableiten von $f'$; ab Stufe 4 „$f''$ nachweisen“; in Stufe 1 stehen $f'$ und
+  $f''$ zur Kontrolle unter der Aufgabe), „Stellen mit $f''(x) = 0$“, „Krümmung“ („linksgekrümmt auf …, rechtsgekrümmt auf …“, geschlossen
+  an den Wendestellen, offen an der Lücke bei $\frac{x}{\ln x}$), „Wendepunkte“ mit Höhe (nur, wenn es welche gibt). Ohne Monotonie nennt der
+  Auftrag $f'$.
+- **Formen** (`curve/discCurv.ts`, je Form aus discFns.ts): $(ax + b)e^{kx}$ (Wendestelle $x_E - \frac{1}{k}$), $(x^2 + bx + c)e^{\pm x}$ nur
+  mit Sattelpunkt (sonst sind die Wendestellen irrational), $c\,e^{\text{quadratisch}}$ (Glocke: $x_0 \pm \frac{\sqrt{2}}{2}$ auf der Höhe
+  $c\,e^{\text{top} - \frac{1}{2}}$; nach oben offen: keine Wendepunkte), $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (mit $u = e^{kx}$: $u = 2 \pm \sqrt{3}$,
+  $x = \frac{1}{k}\ln(2 \pm \sqrt{3})$, Höhe $\frac{c}{6}$), $\frac{a\ln x + b}{x}$ ($e^{\frac{3}{2} - j}$), $\frac{a\ln x + b}{\sqrt{x}}$ ($e^{\frac{8}{3} - j}$,
+  Drittel in der Hochzahl), $x(\ln x - c)$ ($f'' = \frac{a}{x}$, keine Wendepunkte; ab Stufe 2 ohne Krümmung, weil es nur einen typischen Fehler
+  beim Ableiten gibt), $x^2(\ln x - c)$, $\sqrt{x}(\ln x - c)$ (Wendepunkt auf der Nullstelle), Polynome in $\ln x$, $\frac{x}{\ln x}$ ($e^{2}$;
+  bei $x = 1$ wechselt die Krümmung ohne Wendepunkt). Wendestellen bis $|x| \le 5$ bzw. $x \le 25$, sonst fragt die Nummer mit einer anderen Form.
+- **Typische Fehler** (9 neu, Karte „Krümmung und Wendepunkte über das Vorzeichen von f″“): links und rechts vertauscht, Nullstelle des Nenners als Stelle mit $f''(x) = 0$, $f'$ statt $f''$
+  (Stellen, Krümmung und Wendepunkte aus $f'$), Krümmung über den Rand von $D_f$, Vorzeichen von $(\ln x)^{3}$ übersehen, Höhe aus $f''$,
+  $\pm$ vergessen, Quadrat für negativ gehalten, Rücksubstitution vergessen; dazu bekannte (Produkt- und Quotientenregel, $\ln x = c$ als
+  $x = c$, Vorzeichen der Hochzahl, $e^{kx} = 0$, Nenner gleich $0$).
+- **Bild:** beim Ergebnis die Kurve linksgekrümmt blau, rechtsgekrümmt orange (auch mit Monotonie, dann mit $H$ und $T$), Wendepunkte $W$; ein
+  Wendepunkt auf einer Nullstelle bzw. einem Sattelpunkt nur einmal.
+- **Tests** (`curve/discTasks.test.ts`): $f''$ der Engine und jeder Ansatz gegen die zweite Ableitung der angezeigten Funktion (Differenzenquotient),
+  Stellen, Krümmung und Wendepunkte gegen das Vorzeichen von $f''$ auf einem Raster, jede falsche Antwort an mindestens einer Stelle anders,
+  Farben im Bild. Browser-Test in `e2e/discussion.spec.ts`.
 
 ## Bekannte Risiken
 

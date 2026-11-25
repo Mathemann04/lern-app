@@ -4,6 +4,7 @@ import type { Rng } from '../random/rng.ts'
 import { type Rational, ONE, isInteger, isZero, rat, ratAdd, ratDiv, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import type { Level } from '../tasks/taskNumber.ts'
 import { ratPolyLatex } from './asymptote.ts'
+import { type CurvDraft, type DCurv, finishCurv, gaussCurv, lnInvCurv, lnPolyCurv, lnQuotCurv, lnSqrtCurv, logisticCurv, lx2LogCurv, lxLogCurv, polyExpCurv, sqrtLogCurv } from './discCurv.ts'
 import { type DEdges, gaussEdges, lnOverPowerEdges, lnPolyEdges, logisticEdges, polyExpEdges, powerLnEdges, xOverLnEdges } from './discEdges.ts'
 import { ratLatex } from './rationalFn.ts'
 import { type Art, type EVal, coefLatex, differentiate, evOf, expLatex, factoredLatex, listText, polyExpLatex, polyFromRoots, solveForP } from './tangentFns.ts'
@@ -130,9 +131,11 @@ export type DFn = {
   readonly signHow: string
   // Randverhalten mit Begründung (M13 Schritt 8a-2, discEdges.ts)
   readonly edges: DEdges
+  // Krümmung und Wendepunkte (M13 Schritt 8b-1, discCurv.ts); null, wenn die Wendestellen sich nicht exakt angeben lassen
+  readonly curv: DCurv | null
 }
 
-type Raw = Omit<DFn, 'crit'> & { readonly crit: readonly { readonly x: XPoint; readonly order: number; readonly y: EVal }[] }
+type Raw = Omit<DFn, 'crit' | 'curv'> & { readonly crit: readonly { readonly x: XPoint; readonly order: number; readonly y: EVal }[]; readonly curv: CurvDraft | null }
 
 // Testpunkte links und rechts einer Stelle im Definitionsbereich (Nachbarn: andere Stellen, Lücke bei 1, Rand 0)
 function sideOf(raw: Raw, x: number, dir: -1 | 1): number {
@@ -156,7 +159,7 @@ function finish(raw: Raw): DFn | null {
   }
   for (const z of raw.zeros ?? []) if (Math.abs(raw.value(xNum(z.x))) > 1e-9) return null
   crit.sort((a, b) => xNum(a.x) - xNum(b.x))
-  return { ...raw, crit }
+  return { ...raw, crit, curv: finishCurv(raw.curv, raw.value, raw.domain) }
 }
 
 // Stellen als Text: „$x = -1$ und $x = e^{2}$“; leer: „keine Stelle“
@@ -176,10 +179,10 @@ const lnDomWrongs = (zero: boolean, closed: boolean): Opt<string>[] => [
 ]
 const LN_DOM_HOW = (extra: string) => `$\\ln x$ gibt es nur für $x > 0$.${extra} Also $D_f = \\left(0, \\infty\\right)$.`
 
-const PRODUCT_HINT = 'Produktregel: $(u \\cdot v)\' = u\' \\cdot v + u \\cdot v\'$, zwei Summanden.'
-const QUOT_HINT = 'Quotientenregel: $\\left(\\frac{u}{v}\\right)\' = \\frac{u\' \\cdot v - u \\cdot v\'}{v^{2}}$, im Zähler zuerst die Ableitung des Zählers.'
-const productHow = (u: string, du: string, v: string, dv: string) => `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $u = ${u}$, $u' = ${du}$, $v = ${v}$, $v' = ${dv}$.`
-const quotHow = (u: string, du: string, v: string, dv: string) => `Quotientenregel $\\left(\\frac{u}{v}\\right)' = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}$ mit $u = ${u}$, $u' = ${du}$, $v = ${v}$, $v' = ${dv}$.`
+export const PRODUCT_HINT = 'Produktregel: $(u \\cdot v)\' = u\' \\cdot v + u \\cdot v\'$, zwei Summanden.'
+export const QUOT_HINT = 'Quotientenregel: $\\left(\\frac{u}{v}\\right)\' = \\frac{u\' \\cdot v - u \\cdot v\'}{v^{2}}$, im Zähler zuerst die Ableitung des Zählers.'
+export const productHow = (u: string, du: string, v: string, dv: string) => `Produktregel $(u \\cdot v)' = u' \\cdot v + u \\cdot v'$ mit $u = ${u}$, $u' = ${du}$, $v = ${v}$, $v' = ${dv}$.`
+export const quotHow = (u: string, du: string, v: string, dv: string) => `Quotientenregel $\\left(\\frac{u}{v}\\right)' = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}$ mit $u = ${u}$, $u' = ${du}$, $v = ${v}$, $v' = ${dv}$.`
 
 // Nullstellen an den Stellen xs, alle mit derselben Ordnung
 const zerosOf = (xs: readonly XPoint[], order = 1): DZero[] => xs.map((x) => ({ x, order }))
@@ -189,7 +192,7 @@ const zerosOf = (xs: readonly XPoint[], order = 1): DZero[] => xs.map((x) => ({ 
 // Faktor e^{kx} hinter einem Polynom-Teil: „x\,e^{x}“, „(x + 1)e^{x}“
 const withExp = (head: string, k: number) => `${head}${/[)}]$/.test(head) ? '' : '\\,'}${expLatex(k)}`
 // Polynom mal e^{kx}, zerlegt wie „-(x + 1)e^{-x}“ bzw. ausmultipliziert bei Nullstellen, die keine ganzen Zahlen sind
-function polyExpFactored(Q: Poly, k: number): string {
+export function polyExpFactored(Q: Poly, k: number): string {
   const rs = polyRoots(Q)
   const ints = rs && rs.roots.every(isInteger) && (polyDeg(Q) === 1 || rs.roots.length === 2 || rs.double)
   // lauter negative Zahlen: Minus vor die Klammer, „-\left(2x + 1\right)e^{-x}“
@@ -201,7 +204,7 @@ const kxLatex = (k: number) => `${k === 1 ? '' : k === -1 ? '-' : k}x`
 const dExpLatex = (k: number) => `${coefLatex(rat(k))}${expLatex(k)}`
 
 // gemeinsame Ansätze für P(x) · e^{kx} (Produktregel) mit den falschen aus typischen Fehlern
-function polyExpAnsatz(P: Poly, k: number, uLatex?: string) {
+export function polyExpAnsatz(P: Poly, k: number, uLatex?: string) {
   const dP = differentiate(P)
   const u = uLatex ?? ratPolyLatex(P)
   const du = ratPolyLatex(dP)
@@ -229,7 +232,7 @@ function polyExpZeroWrongs(zeros: readonly DZero[]): Opt<readonly DZero[]>[] {
 }
 
 // Stellen mit f'(x) = 0 für Q(x) · e^{kx}: falsche Lösungen
-function polyExpSolveWrongs(xs: readonly XPoint[], zeros: readonly DZero[] | null): Opt<readonly XPoint[]>[] {
+export function polyExpSolveWrongs(xs: readonly XPoint[], zeros: readonly DZero[] | null): Opt<readonly XPoint[]>[] {
   const out: Opt<readonly XPoint[]>[] = []
   if (xs.length > 0 && !xs.some((p) => isZero(p.r))) out.push({ value: [...xs, xr(0)], rule: 'unt-tan-exp-zero' })
   if (xs.some((p) => !isZero(p.r))) out.push({ value: xs.map((p) => xr(ratNeg(p.r))), rule: 'unt-root-sign' })
@@ -238,7 +241,7 @@ function polyExpSolveWrongs(xs: readonly XPoint[], zeros: readonly DZero[] | nul
 }
 
 // Exakter Wert P(x) · e^{kx} an einer rationalen Stelle (Hochzahl ein Vielfaches von 1/2)
-function polyExpAt(P: Poly, k: number, x: Rational, extra = 0): EVal | null {
+export function polyExpAt(P: Poly, k: number, x: Rational, extra = 0): EVal | null {
   const n = ratToNumber(ratMul(rat(k), x)) + extra
   if (!Number.isInteger(2 * n) || Math.abs(n) > 4) return null
   return evOf(polyAt(P, x), n)
@@ -288,6 +291,7 @@ function eLin(rng: Rng, level: Level): DFn | null {
     solveWrongs: polyExpSolveWrongs([xr(xc)], zeros),
     signHow: `$${expLatex(k)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(Q)}$.`,
     edges: polyExpEdges(P, k, PL),
+    curv: polyExpCurv(P, k, Q, level),
   })
 }
 
@@ -368,6 +372,7 @@ function eQuad(rng: Rng, level: Level): DFn | null {
     solveWrongs: polyExpSolveWrongs(crit.map((c) => c.x), zeros),
     signHow: `$${expLatex(k)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(Q)}$.`,
     edges: polyExpEdges(P, k, PL),
+    curv: polyExpCurv(P, k, Q, level),
   })
 }
 
@@ -420,6 +425,7 @@ function eGauss(rng: Rng, level: Level): DFn | null {
     solveWrongs,
     signHow: `$${expPoly(p)}$ ist immer positiv, das Vorzeichen von $f'$ ist also das von $${ratPolyLatex(polyScaleC(dp, c))}$.`,
     edges: gaussEdges(c, s, ratPolyLatex(p)),
+    curv: gaussCurv(c, s, xc, p, top),
   })
 }
 const polyScaleC = (p: Poly, c: number): Poly => p.map((v) => ratMul(v, rat(c)))
@@ -470,6 +476,7 @@ function eLogistic(rng: Rng): DFn | null {
     ],
     signHow: `$${Ek}$ und der Nenner sind immer positiv, das Vorzeichen von $f'$ ist also das von $${c * k > 0 ? '' : '-'}\\left(1 - ${Ek}\\right)$.`,
     edges: logisticEdges(c, k),
+    curv: logisticCurv(c, k),
   })
 }
 
@@ -478,7 +485,7 @@ function eLogistic(rng: Rng): DFn | null {
 const lnValue = (f: (x: number, l: number) => number) => (x: number) => (x > 0 ? f(x, Math.log(x)) : Number.NaN)
 
 // Falsche Stellen: ln x = m mit x = m gelöst, Vorzeichen der Hochzahl verdreht; dazu x = 0 aus einem Nenner
-function lnSolveWrongs(ms: readonly number[], denZero: boolean): Opt<readonly XPoint[]>[] {
+export function lnSolveWrongs(ms: readonly number[], denZero: boolean): Opt<readonly XPoint[]>[] {
   const out: Opt<readonly XPoint[]>[] = [{ value: ms.map((m) => xr(half(m))), rule: 'unt-disk-ln-solve' }]
   if (ms.includes(0) && !ms.includes(1)) out.push({ value: ms.map((m) => xe(m === 0 ? 1 : m)), rule: 'unt-tan-ln-one' })
   if (denZero) out.push({ value: [xr(0)], rule: 'unt-tan-den-root' })
@@ -537,6 +544,7 @@ function lQuot(rng: Rng, level: Level): DFn | null {
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$x^{2} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
     edges: lnOverPowerEdges(a, N, 'x'),
+    curv: lnQuotCurv(a, j),
   })
 }
 
@@ -588,6 +596,7 @@ function lXLog(rng: Rng, level: Level): DFn | null {
     solveWrongs: lnSolveWrongs([m], false),
     signHow: `$f'(x) = ${dLatex}$ wechselt das Vorzeichen, wo $\\ln x = ${m}$ ist; $\\ln x$ wächst.`,
     edges: powerLnEdges(a, 'x', front(rat(a), 'x'), L, C, expanded),
+    curv: lxLogCurv(a, c),
   })
 }
 
@@ -631,6 +640,7 @@ function lX2Log(rng: Rng): DFn | null {
     solveWrongs: [{ value: [xr(0), xe(m)], rule: 'unt-disk-zero-outside' }, ...lnSolveWrongs([m], false)],
     signHow: `$${front(rat(a), 'x')}$ hat in $D_f$ ein festes Vorzeichen; das Vorzeichen von $f'$ wechselt mit $${inner}$.`,
     edges: powerLnEdges(a, 'x^{2}', front(rat(a), 'x^{2}'), L, C),
+    curv: lx2LogCurv(a, c, dLatex),
   })
 }
 
@@ -673,6 +683,7 @@ function lSqrt(rng: Rng): DFn | null {
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$2x\\sqrt{x} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
     edges: lnOverPowerEdges(a, N, '\\sqrt{x}'),
+    curv: lnSqrtCurv(a, j),
   })
 }
 
@@ -718,6 +729,7 @@ function lSqrtLog(rng: Rng): DFn | null {
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$2\\sqrt{x} > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(dA, dB)}$.`,
     edges: powerLnEdges(a, '\\sqrt{x}', front(rat(a), '\\sqrt{x}'), L, C),
+    curv: sqrtLogCurv(a, c),
   })
 }
 
@@ -788,6 +800,7 @@ function lPoly(rng: Rng, level: Level): DFn | null {
     solveWrongs: lnSolveWrongs([m], true),
     signHow: `$x > 0$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(rat(2 * A), rat(B))}$.`,
     edges: lnPolyEdges(a, Cc),
+    curv: lnPolyCurv(a, A, B, r1, r2),
   })
 }
 
@@ -836,6 +849,7 @@ function lInv(rng: Rng): DFn | null {
     ],
     signHow: `$(\\ln x)^{2} > 0$ in $D_f$, das Vorzeichen von $f'$ ist also das des Zählers $${lnLin(rat(a), rat(-a))}$.`,
     edges: xOverLnEdges(a),
+    curv: lnInvCurv(a),
   })
 }
 

@@ -11,7 +11,8 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig),
+und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
+8b-1 Krümmung und Wendepunkte fertig, 8b-2 bis 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -149,3 +150,16 @@ Einzelheiten unter „… : so gebaut“.
   `playLabel` „Herauszoomen“; mit Randverhalten Ausschnitt nach allen Nullstellen und Extremstellen. 14 Fehler `unt-disk-lim-…`, Karte
   `unt-disk-rand`. Tests: `limProblem`/`limitsProblem` (Prüfstellen ±8, ±16 bei e, 10⁻⁶, 10⁻¹² und 10⁶, 10¹² bei ln, 1 ± 10⁻⁶, 10⁻⁹),
   `edgePictureCheck`.
+- Krümmung und Wendepunkte (8b-1, docs/PLAN-M13.md „Krümmung und Wendepunkte: so gebaut“): `DiscQuestion` mit `kruemmung` (hinten in
+  `DISC_QUESTIONS`, Baustein ohne eigene Nummern). `discPlan` zieht nach dem Randverhalten eigens (`CURV_SHARE`, `CURV_ALONE`, ab Stufe 3 nur
+  zu Mengen mit `monotonie`), `discSetsAt` hängt `CURV_ONLY` und ab Stufe 3 die Mengen mit Monotonie plus `kruemmung` an (in `blocks.ts`
+  `DISC_WITH_CURV` von Hand). Mit Krümmung eigene Gewichte der Formen `CURV_SHAPES` (die Nummern sind neu). `curve/discCurv.ts`: `XVal`
+  (LaTeX und Kommazahl, auch $x_0 \pm \frac{\sqrt{2}}{2}$, $\frac{1}{k}\ln(2 \pm \sqrt{3})$, $e^{\frac{8}{3}}$), `DInfl` (Punkt), `DCurv` (`ddLatex`,
+  `ddValue`, `ansatz`/`ansatzWrongs`, `zeros` mit Höhe, `solveWrongs`, `inflWrongs`, `infl`), Bauer `polyExpCurv`, `gaussCurv`, `logisticCurv`,
+  `lnQuotCurv`, `lxLogCurv`, `lx2LogCurv`, `lnSqrtCurv`, `sqrtLogCurv`, `lnPolyCurv`, `lnInvCurv` (ziehen keinen Zufall); `finishCurv` prüft mit
+  Kommazahlen und bestimmt die Wendepunkte, sonst `DFn.curv = null` (dann fragt die Nummer mit einer anderen Form). discCurv.ts und discFns.ts
+  importieren sich gegenseitig (nur Funktionen, keine Werte beim Laden). Schritte in `discTasks.ts`: `ableitung2` (ab Stufe 2, ab 4 nachweisen),
+  `wendestellen`, `kruemmung` (`partsOf`, `CPart`, `curvText`, `curvWrongs`: vertauscht, $f'$ statt $f''$, Rand, Lücke, verschobene Stellen),
+  `wendepunkte` (nur mit Wendepunkten). `curvLatex` setzt lange Intervalle in eine eigene Zeile (dazu verkleinert der Ergebniskasten in `ui/guided/TaskScreen.tsx` seit 8b-1 bis 0,6). Bild: `discGraph(…, curv)` färbt nach der
+  Krümmung, Punkte `W` (nicht auf H, T, S; N darunter weg). 9 Fehler `unt-disk-curv-…`/`unt-disk-infl-height` (Nenner gleich 0 als `unt-disk-curv-den` statt `unt-tan-den-root`), Karte `unt-disk-kruemmung`.
+  Tests: `deriv2`, `ddPointsProblem`, `curvProblem`, `inflProblem`, `curvChecks` (auch Farben); Browser-Test in `e2e/discussion.spec.ts`.

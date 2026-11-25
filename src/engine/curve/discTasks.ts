@@ -5,6 +5,7 @@ import { isZero, ratNeg } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { formOfLatex } from '../tasks/variety.ts'
 import { CURVE_CARD } from './curveErrorRules.ts'
+import { type DCurv, type DInfl, type XVal, xv, yv } from './discCurv.ts'
 import { type DEdges, type DGap, type DReason, type LimV, AT_LATEX, limLatex, limValueLatex } from './discEdges.ts'
 import {
   type DCrit,
@@ -34,12 +35,13 @@ import { type Wrong, choiceStep, math, weighted } from './tangentSteps.ts'
 // Vorzeichen von $f'$, Hoch- und Tiefpunkte). Nummern „diskussion.3-4711“: Funktion (e oder ln) und Fragen stehen je Nummer vorab fest
 // (eigener Zufall, discPlan), damit das Ziehen die angekreuzten Bausteine berücksichtigen kann, ohne die Aufgabe zu bauen. Die
 // Funktionen kommen aus discFns.ts, falsche Antworten aus den typischen Fehlern an genau dieser Stelle (curveErrorRules.ts).
-// Seit Schritt 8a-2 auch das Randverhalten mit Begründung (discEdges.ts, „Randverhalten: so gebaut“).
+// Seit Schritt 8a-2 auch das Randverhalten mit Begründung (discEdges.ts, „Randverhalten: so gebaut“), seit 8b-1 Krümmung und
+// Wendepunkte (discCurv.ts, „Krümmung und Wendepunkte: so gebaut“).
 
 export const DISC_NUMBER = 'diskussion'
-// seit 8a-2 auch „asymptoten“ (Randverhalten mit Begründung, discEdges.ts)
-export type DiscQuestion = 'luecken' | 'nullstellen' | 'asymptoten' | 'monotonie'
-export const DISC_QUESTIONS: readonly DiscQuestion[] = ['luecken', 'nullstellen', 'asymptoten', 'monotonie']
+// seit 8a-2 auch „asymptoten“ (Randverhalten mit Begründung, discEdges.ts), seit 8b-1 „kruemmung“ (discCurv.ts)
+export type DiscQuestion = 'luecken' | 'nullstellen' | 'asymptoten' | 'monotonie' | 'kruemmung'
+export const DISC_QUESTIONS: readonly DiscQuestion[] = ['luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung']
 type SetId = 'N' | 'DN' | 'M' | 'NM' | 'DNM'
 const SETS: Readonly<Record<SetId, readonly DiscQuestion[]>> = {
   N: ['nullstellen'],
@@ -61,21 +63,29 @@ const PLAN_WEIGHTS: Readonly<Record<Level, readonly (readonly [SetId, number])[]
   4: [['N', 1], ['DN', 1], ['M', 1], ['NM', 1], ['DNM', 4]],
   5: [['N', 1], ['DN', 1], ['M', 1], ['NM', 1], ['DNM', 4]],
 }
+// Krümmung (8b-1): Anteil der Nummern mit dieser Frage; bis Stufe 2 allein, ab Stufe 3 meist nach der Monotonie (wie in der Klausur)
+const CURV_ONLY: readonly DiscQuestion[] = ['kruemmung']
+const CURV_SHARE: Readonly<Record<Level, number>> = { 1: 0.25, 2: 0.25, 3: 0.3, 4: 0.4, 5: 0.45 }
+const CURV_ALONE = 0.25
+const withCurv = (qs: readonly DiscQuestion[]): DiscQuestion[] => [...qs, 'kruemmung']
 // Mengen von Fragen, die eine Nummer der Stufe fragen kann (für die Bausteine in tasks/blocks.ts)
 export const discSetsAt = (level: Level): readonly (readonly DiscQuestion[])[] => {
   const base = PLAN_WEIGHTS[level].map(([id]) => SETS[id])
-  return [...base, EDGES_ONLY, ...(level >= 3 ? base.map(withEdges) : [])]
+  const old = [...base, EDGES_ONLY, ...(level >= 3 ? base.map(withEdges) : [])]
+  return [...old, CURV_ONLY, ...(level >= 3 ? old.filter((qs) => qs.includes('monotonie')).map(withCurv) : [])]
 }
 
 export type DiscPlan = { readonly family: DiscFamily; readonly questions: readonly DiscQuestion[] }
-// Funktion und Fragen einer Nummer, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen). Das Randverhalten
-// zieht danach eigens: Nummern ohne es bauen dieselbe Aufgabe wie vor Schritt 8a-2.
+// Funktion und Fragen einer Nummer, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen). Randverhalten und
+// Krümmung ziehen danach eigens: Nummern ohne sie bauen dieselbe Aufgabe wie vor Schritt 8a-2 bzw. 8b-1.
 export function discPlan(level: Level, s: number): DiscPlan {
   const rng = createRng(`untersuchen-diskussion:${level}:${s}`)
   const family = rng.pick(DISC_FAMILIES)
-  const questions = SETS[weighted(rng, PLAN_WEIGHTS[level])]
-  if (rng.next() >= EDGE_SHARE[level]) return { family, questions }
-  return { family, questions: level <= 2 || rng.next() < EDGE_ALONE ? EDGES_ONLY : withEdges(questions) }
+  const base = SETS[weighted(rng, PLAN_WEIGHTS[level])]
+  const questions = rng.next() >= EDGE_SHARE[level] ? base : level <= 2 || rng.next() < EDGE_ALONE ? EDGES_ONLY : withEdges(base)
+  if (rng.next() >= CURV_SHARE[level]) return { family, questions }
+  const alone = level <= 2 || !questions.includes('monotonie') || rng.next() < CURV_ALONE
+  return { family, questions: alone ? CURV_ONLY : withCurv(questions) }
 }
 
 export type DiscTask = GuidedTaskBase & {
@@ -420,6 +430,151 @@ function gapStep(rng: Rng, g: DGap): GuidedStep {
   })
 }
 
+// ---------------------------------------------------------------- Krümmung und Wendepunkte (Schritt 8b-1)
+
+// Stellen als Text: „$x = e^{2}$“, „$x = -\frac{\sqrt{2}}{2}$ und $x = \frac{\sqrt{2}}{2}$“; leer: „keine Stelle“
+const valsText = (xs: readonly XVal[]): string => (xs.length === 0 ? 'keine Stelle' : listText([...xs].sort((a, b) => a.num - b.num).map((p) => `$x = ${p.latex}$`)))
+
+function deriv2Step(rng: Rng, fn: DFn, c: DCurv, level: Level): GuidedStep {
+  const proof = level >= 4
+  const text = (s: string) => math(`f''(x) = ${s}`)
+  const correct = text(c.ansatz)
+  return choiceStep(rng, {
+    id: 'ableitung2',
+    title: proof ? "$f''$ nachweisen" : 'Zweite Ableitung',
+    question: proof ? `Welcher Ansatz führt von $f'(x) = ${fn.dLatex}$ zu $f''(x) = ${c.ddLatex}$?` : `Leite $f'(x) = ${fn.dLatex}$ noch einmal ab. Welcher Ansatz stimmt?`,
+    correct,
+    wrongs: wrongsOf(c.ansatzWrongs, text, correct),
+    hint: c.ddHint,
+    explanation: { detailed: c.ddHow, short: math(`f''(x) = ${c.ddLatex}`) },
+    established: [`f''(x) = ${c.ddLatex}`],
+    card: CURVE_CARD.diskAbleiten,
+  })
+}
+
+// Stellen mit Vorzeichenwechsel von f' (Hoch- und Tiefpunkte; für den Fehler „f' statt f''“)
+const turnXs = (fn: DFn): XVal[] => fn.crit.filter((c) => c.art !== 'sattel').map((c) => xv(c.x))
+
+function inflXsStep(rng: Rng, fn: DFn, c: DCurv): GuidedStep {
+  const xs = c.zeros.map((z) => z.x)
+  const correct = valsText(xs)
+  const wrongs: Wrong[] = [...c.solveWrongs.map((o) => ({ content: valsText(o.value), rule: o.rule })), { content: valsText(fn.crit.map((cr) => xv(cr.x))), rule: 'unt-disk-curv-fprime' }].filter((w) => w.content !== correct)
+  return choiceStep(rng, {
+    id: 'wendestellen',
+    title: "Stellen mit $f''(x) = 0$",
+    question: "Für welche $x$ ist $f''(x) = 0$?",
+    correct,
+    wrongs,
+    hint: 'Wie bei $f\'(x) = 0$: Ein Produkt ist $0$, wenn ein Faktor $0$ ist, ein Bruch, wenn sein Zähler $0$ ist. $e$ hoch etwas ist nie $0$, $\\ln x = c$ heißt $x = e^{c}$.',
+    explanation: { detailed: c.solveHow, short: correct },
+    established: [xs.length === 0 ? "\\text{keine Stelle mit } f''(x) = 0" : xs.map((x) => `x = ${x.latex}`).join(',\\quad ')],
+    card: CURVE_CARD.diskKruemmung,
+  })
+}
+
+// Stücke von D_f zwischen den Wendestellen (und der Lücke bei 1) mit Krümmung: 1 links, −1 rechts
+type CPart = { readonly lo: XVal | null; readonly hi: XVal | null; readonly loClosed: boolean; readonly hiClosed: boolean; readonly dir: number }
+const ZERO_V: XVal = { latex: '0', num: 0 }
+const ONE_V: XVal = { latex: '1', num: 1 }
+// Stücke an den Schnitten (geschlossen an Wendestellen, offen an der Lücke); Richtung aus value in der Mitte jedes Stücks oder vorgegeben
+function partsOf(fn: DFn, cuts: readonly XVal[], value: (x: number) => number, dirs?: readonly number[]): CPart[] {
+  const all = [...cuts.map((x) => ({ x, closed: true })), ...(fn.domain === 'pos1' ? [{ x: ONE_V, closed: false }] : [])].sort((a, b) => a.x.num - b.x.num)
+  const bounds = [fn.domain === 'R' ? null : { x: ZERO_V, closed: false }, ...all, null]
+  return bounds.slice(0, -1).map((lo, i) => {
+    const hi = bounds[i + 1]
+    const [a, b] = [lo ? lo.x.num : -Infinity, hi ? hi.x.num : Infinity]
+    const t = a === -Infinity ? (b === Infinity ? 0 : b - 1) : b === Infinity ? a + 1 : (a + b) / 2
+    return { lo: lo?.x ?? null, hi: hi?.x ?? null, loClosed: lo?.closed ?? false, hiClosed: hi?.closed ?? false, dir: dirs ? dirs[i] : Math.sign(value(t)) }
+  })
+}
+const partLatex = (p: CPart): string =>
+  p.lo === null && p.hi === null ? '\\mathbb{R}' : `\\left${p.loClosed ? '[' : '('}${p.lo ? p.lo.latex : '-\\infty'}, ${p.hi ? p.hi.latex : '\\infty'}\\right${p.hiClosed ? ']' : ')'}`
+const CURV_WORD = (dir: number) => (dir > 0 ? 'linksgekrümmt' : 'rechtsgekrümmt')
+const groupParts = (ps: readonly CPart[]) => {
+  const groups = new Map<number, string[]>()
+  for (const p of ps) groups.set(p.dir, [...(groups.get(p.dir) ?? []), partLatex(p)])
+  return [...groups]
+}
+// „linksgekrümmt auf $(-\infty, 1]$, rechtsgekrümmt auf $[1, \infty)$“
+export const curvText = (ps: readonly CPart[]): string => groupParts(ps).map(([dir, ivs]) => `${CURV_WORD(dir)} auf ${ivs.map((iv) => `$${iv}$`).join(' und auf ')}`).join(', ')
+// je Intervall eine Zeile, bei langen Grenzen wie ln(2 − √3) das Intervall in einer eigenen Zeile (sonst ragte es am Handy aus dem
+// Ergebniskasten)
+const LONG_INTERVAL = 40
+const curvLatex = (ps: readonly CPart[]): string[] =>
+  groupParts(ps).flatMap(([dir, ivs]) => ivs.flatMap((iv) => (iv.length > LONG_INTERVAL ? [`\\text{${CURV_WORD(dir)} auf}`, iv] : [`\\text{${CURV_WORD(dir)} auf } ${iv}`])))
+const curvPartsOf = (fn: DFn, c: DCurv): CPart[] => partsOf(fn, c.infl.map((p) => p.x), c.ddValue)
+
+// typische Fehler: links und rechts vertauscht, f' statt f'', über den Rand von D_f hinaus, Vorzeichen von (ln x)³ übersehen (links der
+// Lücke umgedreht), Wendestellen aus den falschen Lösungen von f''(x) = 0 mit derselben Krümmung
+function curvWrongs(fn: DFn, c: DCurv, ps: readonly CPart[]): Wrong[] {
+  const out: { parts: readonly CPart[]; rule: string }[] = [
+    { parts: ps.map((p) => ({ ...p, dir: -p.dir })), rule: 'unt-disk-curv-swapped' },
+    { parts: partsOf(fn, turnXs(fn), fn.dValue), rule: 'unt-disk-curv-fprime' },
+  ]
+  if (fn.domain !== 'R') out.push({ parts: ps.map((p, i) => (i === 0 ? { ...p, lo: null, loClosed: false } : p)), rule: 'unt-disk-curv-domain' })
+  if (fn.domain === 'pos1') out.push({ parts: ps.map((p) => (p.hi !== null && p.hi.num <= 1 ? { ...p, dir: -p.dir } : p)), rule: 'unt-disk-curv-gap' })
+  const xs = c.infl.map((p) => p.x)
+  const left = (vs: readonly XVal[]) => vs.filter((v) => v.num < 1).length
+  for (const o of c.solveWrongs) {
+    const moved = [...o.value].sort((a, b) => a.num - b.num)
+    if (moved.length !== xs.length || moved.length === 0) continue
+    if (moved.some((v, i) => (i > 0 && v.num <= moved[i - 1].num + 1e-9) || (fn.domain !== 'R' && v.num <= 0) || (fn.domain === 'pos1' && Math.abs(v.num - 1) < 1e-9))) continue
+    if (fn.domain === 'pos1' && left(moved) !== left(xs)) continue
+    out.push({ parts: partsOf(fn, moved, c.ddValue, ps.map((p) => p.dir)), rule: o.rule })
+  }
+  return out.map((w) => ({ content: curvText(w.parts), rule: w.rule }))
+}
+
+function curvStep(rng: Rng, fn: DFn, c: DCurv, ps: readonly CPart[]): GuidedStep {
+  const correct = curvText(ps)
+  const lines = ps.map((p) => `Auf $${partLatex(p)}$ ist $f''${p.dir > 0 ? ' > 0' : ' < 0'}$: $f$ ist ${CURV_WORD(p.dir)}.`)
+  const gapIdx = ps.findIndex((p) => p.hi === ONE_V)
+  const gap = gapIdx >= 0 && ps[gapIdx].dir !== ps[gapIdx + 1].dir ? ' Bei $x = 1$ wechselt die Krümmung auch, aber $1$ gehört nicht zu $D_f$: Dort ist kein Wendepunkt.' : ''
+  const none = c.infl.length === 0 ? " $f''$ wechselt nirgends das Vorzeichen: Es gibt keine Wendepunkte." : ' Die Wendestellen selbst gehören zu beiden Stücken (dort ist $f\'\' = 0$).'
+  return choiceStep(rng, {
+    id: 'kruemmung',
+    title: 'Krümmung',
+    question: 'Auf welchen Intervallen ist $f$ linksgekrümmt bzw. rechtsgekrümmt?',
+    correct,
+    wrongs: curvWrongs(fn, c, ps).filter((w) => w.content !== correct),
+    hint: "$f'' > 0$: $f$ ist linksgekrümmt (eine Linkskurve, wenn man den Graphen von links nach rechts entlangfährt), $f'' < 0$: rechtsgekrümmt. Teile $D_f$ an den Stellen mit $f''(x) = 0$ (und an Lücken) und prüfe das Vorzeichen von $f''$ in jedem Stück.",
+    explanation: { detailed: `${c.signHow} ${lines.join(' ')}${gap}${none}`, short: correct },
+    established: curvLatex(ps),
+    card: CURVE_CARD.diskKruemmung,
+  })
+}
+
+const inflName = (i: number, n: number) => (n === 1 ? 'W' : `W_{${i + 1}}`)
+const inflPointLatex = (p: DInfl, name: string) => `${name}\\left(${p.x.latex} \\mid ${p.y.latex}\\right)`
+// „Wendepunkt $W\left(e^{2} \mid \frac{e^{2}}{2}\right)$“, zwei mit W₁ und W₂
+export function inflText(ps: readonly DInfl[]): string {
+  if (ps.length === 0) return 'keine Wendepunkte'
+  const s = [...ps].sort((a, b) => a.x.num - b.x.num)
+  return `${s.length === 1 ? 'Wendepunkt' : 'Wendepunkte'} ${listText(s.map((p, i) => `$${inflPointLatex(p, inflName(i, s.length))}$`))}`
+}
+const inflLatex = (ps: readonly DInfl[]): string[] => ps.map((p, i) => `${inflPointLatex(p, inflName(i, ps.length))}\\colon\\ \\text{Wendepunkt}`)
+
+function inflStep(rng: Rng, fn: DFn, c: DCurv): GuidedStep {
+  const correct = inflText(c.infl)
+  const wrongs: Wrong[] = [
+    ...c.inflWrongs.map((o) => ({ content: inflText(o.value), rule: o.rule })),
+    { content: inflText(c.infl.map((p) => ({ ...p, y: ZERO_V }))), rule: 'unt-disk-infl-height' },
+    { content: inflText(fn.crit.map((cr) => ({ x: xv(cr.x), y: yv(cr.y) }))), rule: 'unt-disk-curv-fprime' },
+  ].filter((w) => w.content !== correct)
+  const lines = c.infl.map((p) => `Bei $x = ${p.x.latex}$ wechselt $f''$ das Vorzeichen: Wendepunkt, Höhe $f\\left(${p.x.latex}\\right) = ${p.y.latex}$.`)
+  return choiceStep(rng, {
+    id: 'wendepunkte',
+    title: 'Wendepunkte',
+    question: 'Bestimme die Wendepunkte von $f$.',
+    correct,
+    wrongs,
+    hint: "Ein Wendepunkt liegt dort, wo $f''$ das Vorzeichen wechselt (die Krümmung wechselt). Die Höhe ist $f(x_0)$: in $f$ einsetzen, nicht in $f''$.",
+    explanation: { detailed: lines.join(' '), short: correct },
+    established: inflLatex(c.infl),
+    card: CURVE_CARD.diskKruemmung,
+  })
+}
+
 // ---------------------------------------------------------------- Bild
 
 // Breiten des zweiten Ausschnitts („Herauszoomen“) zur Auswahl, wenn sich die Kurve am rechten Rand nur langsam nähert (ln x gegen
@@ -429,13 +584,17 @@ const WIDE = [16, 64, 256, 1024]
 // Graph von f, beim Ergebnis: Nullstellen N, mit Monotonie die steigenden Stücke blau, die fallenden orange und Hoch- und Tiefpunkte.
 // Mit Randverhalten (8a-2) die Asymptoten violett gestrichelt, ein Kringel, wo die Kurve auf einen Punkt zuläuft, der nicht dazugehört,
 // und bei langsamer Annäherung „Herauszoomen“. Zahlen hier nur zum Zeichnen, die Beschriftungen kommen exakt aus der Aufgabe.
-// zeros: null, wenn nicht nach Nullstellen gefragt ist.
-export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: readonly DCrit[], mono: Mono | null, edges: DEdges | null = null): GraphFigure {
+// zeros: null, wenn nicht nach Nullstellen gefragt ist. Mit Krümmung (8b-1) färbt sie die Kurve: linksgekrümmte Stücke blau,
+// rechtsgekrümmte orange, dazu die Wendepunkte W.
+export type CurvPicture = { readonly parts: readonly CPart[]; readonly infl: readonly DInfl[] }
+export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: readonly DCrit[], mono: Mono | null, edges: DEdges | null = null, curv: CurvPicture | null = null): GraphFigure {
   const zeros = zerosAsked ?? []
+  const infl = curv?.infl ?? []
   // Ausschnitt nach den gefragten Stellen; mit Randverhalten nach allen Nullstellen und Extremstellen, damit man sieht, wie die
   // Kurve zu den Rändern hinläuft
-  const seen = edges ? { zs: fn.zeros ?? [], cs: fn.crit } : { zs: zeros, cs: crit }
-  const xs = [...seen.zs.map((z) => xNum(z.x)), ...seen.cs.map((c) => xNum(c.x)), ...(fn.domain === 'pos1' ? [1] : [])]
+  // (mit Krümmung ebenso: sonst fehlte bei der Glocke ohne Monotonie oben die Spitze)
+  const seen = edges || curv ? { zs: fn.zeros ?? [], cs: fn.crit } : { zs: zeros, cs: crit }
+  const xs = [...seen.zs.map((z) => xNum(z.x)), ...seen.cs.map((c) => xNum(c.x)), ...infl.map((p) => p.x.num), ...(fn.domain === 'pos1' ? [1] : [])]
   let x0: number
   let x1: number
   if (fn.domain === 'R') {
@@ -451,7 +610,7 @@ export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: re
     // mit Randverhalten etwas Platz links der y-Achse für die Asymptote x = 0 bzw. den Kringel bei (0 | 0)
     x0 = edges ? -0.05 * x1 : 0
   }
-  const ys = [0, ...seen.cs.map((c) => evNumber(c.y))]
+  const ys = [0, ...seen.cs.map((c) => evNumber(c.y)), ...infl.map((p) => p.y.num)]
   const [lo, hi] = [Math.min(...ys), Math.max(...ys)]
   const span = Math.max(1, hi - lo)
   // Höhe eines Ausschnitts aus den Werten darin, mit 0 und den Hoch- und Tiefpunkten
@@ -483,29 +642,41 @@ export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: re
   const samples = views.length > 1 ? [...new Set([...base, ...sampleXs(X0, X1)])].sort((a, b) => a - b) : base
   const poles = fn.domain === 'pos1' ? [1] : []
   const curves: GraphCurve[] = []
-  if (mono) {
-    const bounds = [X0, ...mono.cuts.map((c) => xNum(c.x)).filter((x) => x > X0 && x < X1), X1]
-    const ms = [mono.start === null ? -Infinity : 0, ...mono.cuts.map((c) => xNum(c.x))]
+  // Stücke zum Färben: mit Krümmung nach f'', sonst mit Monotonie nach f'
+  const band = curv
+    ? { start: fn.domain === 'R' ? -Infinity : 0, cuts: curv.parts.slice(1).map((p) => p.lo!.num), dirs: curv.parts.map((p) => p.dir) }
+    : mono
+      ? { start: mono.start === null ? -Infinity : 0, cuts: mono.cuts.map((c) => xNum(c.x)), dirs: mono.dirs }
+      : null
+  if (band) {
+    const bounds = [X0, ...band.cuts.filter((x) => x > X0 && x < X1), X1]
+    const ms = [band.start, ...band.cuts]
     for (let i = 0; i + 1 < bounds.length; i++) {
       const [a, b] = [bounds[i], bounds[i + 1]]
       const mid = (a + b) / 2
       const k = ms.filter((v) => v < mid).length - 1
-      const dir = mono.dirs[Math.max(0, k)]
+      const dir = band.dirs[Math.max(0, k)]
       const pts = [a, ...samples.filter((x) => x > a && x < b), b]
       // ohne Namen an der Kurve: Er stieß oft an H oder T, die Farben erklärt der Satz darunter
       curves.push({ color: dir > 0 ? 'a' : 'b', segments: sampleCurve(fn.expr, pts, limit, poles), expr: fn.expr })
     }
   } else curves.push({ color: 'a', segments: sampleCurve(fn.expr, samples, limit, poles), label: 'f', expr: fn.expr })
   const lines: GraphLine[] = poles.map((p) => ({ from: [p, Y0], to: [p, Y1], color: edges ? 'r' : 'muted', dashed: true }))
+  const same = (a: number, b: number) => Math.abs(a - b) < 1e-9
   const points: GraphPoint[] = [
-    // eine Nullstelle, die zugleich Hoch- oder Tiefpunkt ist, nur einmal (als H bzw. T)
-    ...zeros.filter((z) => !crit.some((c) => xEq(c.x, z.x))).map((z): GraphPoint => ({ at: [xNum(z.x), 0], color: 'c', label: 'N' })),
+    // eine Nullstelle, die zugleich Hoch-, Tief- oder Wendepunkt ist, nur einmal (als H, T bzw. W); ein Sattelpunkt als S
+    ...zeros.filter((z) => !crit.some((c) => xEq(c.x, z.x)) && !infl.some((p) => same(p.x.num, xNum(z.x)))).map((z): GraphPoint => ({ at: [xNum(z.x), 0], color: 'c', label: 'N' })),
     ...crit.map((c): GraphPoint => ({ at: [xNum(c.x), evNumber(c.y)], color: 'r', label: ART_LETTER[c.art] })),
+    ...infl.filter((p) => !crit.some((c) => same(xNum(c.x), p.x.num))).map((p): GraphPoint => ({ at: [p.x.num, p.y.num], color: 'c', label: 'W' })),
   ].filter((p) => p.at[1] >= y0 && p.at[1] <= y1)
   const arts = crit.map((c) => c.art)
   const extra = arts.includes('hoch') || arts.includes('tief') ? ' An Hoch- und Tiefpunkten wechselt $f\'$ das Vorzeichen.' : arts.includes('sattel') ? ' Am Sattelpunkt ist $f\'= 0$, aber $f$ steigt bzw. fällt weiter.' : ''
   const sentences: string[] = []
-  if (mono) sentences.push(`Blau: $f$ steigt ($f' > 0$), orange: $f$ fällt ($f' < 0$).${extra}`)
+  if (curv) {
+    const turns = arts.includes('hoch') || arts.includes('tief') ? ' $H$ und $T$ sind Hoch- und Tiefpunkte.' : ''
+    const gap = fn.domain === 'pos1' && curv.parts.some((p, i) => p.hi?.num === 1 && !p.hiClosed && curv.parts[i + 1]?.dir !== p.dir) ? ' Bei $x = 1$ wechselt die Krümmung ohne Wendepunkt (Lücke).' : ''
+    sentences.push(`Blau: $f$ ist linksgekrümmt ($f'' > 0$), orange: rechtsgekrümmt ($f'' < 0$). ${infl.length > 0 ? 'In den Wendepunkten $W$ wechselt die Krümmung.' : '$f$ hat keine Wendepunkte.'}${gap}${turns}`)
+  } else if (mono) sentences.push(`Blau: $f$ steigt ($f' > 0$), orange: $f$ fällt ($f' < 0$).${extra}`)
   else if (zeros.length > 0) sentences.push('Der Graph von $f$ mit den Nullstellen $N$.')
   else if (zerosAsked) sentences.push('Der Graph von $f$: Er schneidet die $x$-Achse nicht.')
   let zoomedCaption: string | undefined
@@ -554,7 +725,17 @@ function edgeMarks(fn: DFn, e: DEdges, xs: readonly number[], [X0, X1]: readonly
 
 // ---------------------------------------------------------------- Aufgabe
 
-const sgn = (v: number) => (v > 0 ? 'p' : v < 0 ? 'm' : '0')
+// Formen je Stufe, wenn nach der Krümmung gefragt ist (8b-1; eigene Gewichte, weil (x² + bx + c)e^{±x} nur mit Sattelpunkt in Stufe 5
+// und x(ln x − c) nur in Stufe 1 Wendestellen bzw. genug falsche Ansätze haben; diese Nummern sind neu, die alten bleiben)
+const CURV_SHAPES: Readonly<Record<Level, Readonly<Record<DiscFamily, readonly (readonly [DiscShape, number])[]>>>> = {
+  1: { efunktion: [['elin', 3], ['egauss', 1]], lnfunktion: [['lquot', 2], ['lpoly', 1], ['lsqrtlog', 1], ['lsqrt', 1], ['lxlog', 1]] },
+  2: { efunktion: [['elin', 3], ['egauss', 1]], lnfunktion: [['lquot', 2], ['lpoly', 1], ['lsqrtlog', 1], ['lsqrt', 1]] },
+  3: { efunktion: [['elin', 2], ['egauss', 2]], lnfunktion: [['lquot', 1], ['lpoly', 1], ['lsqrt', 1], ['lsqrtlog', 1]] },
+  4: { efunktion: [['elin', 2], ['egauss', 1], ['elogi', 1]], lnfunktion: [['lquot', 1], ['lpoly', 1], ['lsqrt', 1], ['lsqrtlog', 1], ['lx2log', 1], ['linv', 1]] },
+  5: { efunktion: [['equad', 3], ['egauss', 1], ['elogi', 1], ['elin', 1]], lnfunktion: [['lx2log', 2], ['linv', 2], ['lsqrt', 1], ['lsqrtlog', 1], ['lpoly', 1]] },
+}
+
+const sgn =(v: number) => (v > 0 ? 'p' : v < 0 ? 'm' : '0')
 
 function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQuestion[]): Omit<DiscTask, 'ref'> | null {
   const has = (q: DiscQuestion) => questions.includes(q)
@@ -597,6 +778,17 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     result.push(`f'(x) = ${fn.dLatex}`, ...monoLatex(piecesOf(mono), fn.domain))
     for (const c of fn.crit) result.push(c.art === 'sattel' ? `x = ${xLatex(c.x)}\\colon\\ \\text{Sattelpunkt}` : `${pointLatex(ART_LETTER[c.art], c.x, c.y)}\\colon\\ \\text{${ART_NAME[c.art as 'hoch']}}`)
   }
+  // Krümmung und Wendepunkte (8b-1): f'' ab Stufe 2 (ab Stufe 4 nachweisen), Stellen mit f''(x) = 0, Krümmung, Wendepunkte
+  const curv = has('kruemmung') ? fn.curv : null
+  let parts: CPart[] = []
+  if (has('kruemmung')) {
+    if (!curv) return null
+    parts = curvPartsOf(fn, curv)
+    if (level >= 2) steps.push(deriv2Step(rng, fn, curv, level))
+    steps.push(inflXsStep(rng, fn, curv), curvStep(rng, fn, curv, parts))
+    if (curv.infl.length > 0) steps.push(inflStep(rng, fn, curv))
+    result.push(`f''(x) = ${curv.ddLatex}`, ...curvLatex(parts), ...(curv.infl.length > 0 ? inflLatex(curv.infl) : ['\\text{keine Wendepunkte}']))
+  }
   if (steps.some((s) => s.choices.length < 3)) return null
   const sentences: string[] = []
   if (has('luecken')) sentences.push('Bestimme den Definitionsbereich von $f$ und die Nullstellen mit ihrer Ordnung.')
@@ -605,26 +797,41 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     const where = has('luecken') ? 'an den Rändern von $D_f$' : `an den Rändern des Definitionsbereichs $D_f = ${DOMAIN_LATEX[fn.domain]}$`
     sentences.push(level >= 2 ? `Untersuche das Verhalten von $f$ ${where} und begründe es.` : `Bestimme die Grenzwerte von $f$ ${where}.`)
   }
-  if (has('monotonie'))
+  if (has('monotonie') && curv)
+    // beide zusammen in einem Satz (zweimal „Zeige, dass“ hintereinander las sich holprig)
+    sentences.push(
+      level >= 4
+        ? `Zeige, dass $f'(x) = ${fn.dLatex}$ und $f''(x) = ${curv.ddLatex}$ ist, und untersuche $f$ auf Monotonie, Extrema, Krümmung und Wendepunkte.`
+        : level >= 2
+          ? 'Leite $f$ zweimal ab und untersuche $f$ auf Monotonie, Extrema, Krümmung und Wendepunkte.'
+          : 'Untersuche $f$ auf Monotonie, Extrema, Krümmung und Wendepunkte.',
+    )
+  else if (has('monotonie'))
     sentences.push(level >= 4 ? `Zeige, dass $f'(x) = ${fn.dLatex}$ ist, und untersuche $f$ auf Monotonie und Extrema.` : level >= 2 ? 'Leite $f$ ab und untersuche $f$ auf Monotonie und Extrema.' : 'Untersuche $f$ auf Monotonie und Extrema.')
+  else if (curv) {
+    // ohne Monotonie steht f' im Auftrag (wie „zur Kontrolle“ in der Klausur)
+    sentences.push(`Es ist $f'(x) = ${fn.dLatex}$. ${level >= 4 ? `Zeige, dass $f''(x) = ${curv.ddLatex}$ ist, und untersuche $f$ auf Krümmung und Wendepunkte.` : level >= 2 ? "Bestimme $f''$ und untersuche $f$ auf Krümmung und Wendepunkte." : 'Untersuche $f$ auf Krümmung und Wendepunkte.'}`)
+  }
   const limCode = (v: LimV) => (v === 0 ? 'z' : v === Infinity ? 'p' : v === -Infinity ? 'm' : 'c')
   const pattern = [
     ...zeros.map((z) => `N${sgn(xNum(z.x) - 1)}${z.order}`),
     ...(edges ? [`R${limCode(edges.left.value)}${limCode(edges.right.value)}${reasoned ? 'B' : ''}`] : []),
     ...(mono ? fn.crit.map((c) => `${ART_LETTER[c.art]}${sgn(c.x.q !== 0 ? c.x.q : xNum(c.x))}`) : []),
+    ...(curv ? [`K${parts.map((p) => (p.dir > 0 ? 'l' : 'r')).join('')}W${curv.infl.map((p) => sgn(p.x.num - (fn.domain === 'R' ? 0 : 1))).join('')}`] : []),
   ].join('')
   const form = `${level}:disk:${questions.join('+')}:${fn.family}:${fn.shape}:${pattern}:${formOfLatex(fn.latex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`
+  const notes = level === 1 ? [...(has('monotonie') ? [`$f'(x) = ${fn.dLatex}$`] : []), ...(curv ? [`$f''(x) = ${curv.ddLatex}$`] : [])] : []
   return {
     instruction: sentences.join(' '),
-    ...(level === 1 && has('monotonie') ? { note: `Zur Kontrolle: $f'(x) = ${fn.dLatex}$.` } : {}),
+    ...(notes.length > 0 ? { note: `Zur Kontrolle: ${notes.join(' und ')}.` } : {}),
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fn.latex}`,
     resultLatex: `\\begin{gathered}${result.join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: discGraph(fn, has('nullstellen') ? zeros : null, mono ? fn.crit : [], mono, edges),
+    resultGraph: discGraph(fn, has('nullstellen') ? zeros : null, mono ? fn.crit : [], mono, edges, curv ? { parts, infl: curv.infl } : null),
     ruleHint: {
-      short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.`,
-      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.`,
+      short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}`,
+      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}`,
     },
     form,
     fn,
@@ -640,8 +847,9 @@ export function buildDiscTask(ref: TaskRef, family?: DiscFamily, questions?: rea
   const fam = family ?? plan.family
   const qs = questions ?? plan.questions
   const rng = createRng(`untersuchen:diskussion:${fam}:${qs.join('+')}:${ref.level}:${s}`)
+  const shapes = qs.includes('kruemmung') ? CURV_SHAPES[ref.level][fam] : DISC_SHAPES[ref.level][fam]
   for (let attempt = 0; attempt < 600; attempt++) {
-    const shape: DiscShape = weighted(rng, DISC_SHAPES[ref.level][fam])
+    const shape: DiscShape = weighted(rng, shapes)
     const fn = buildDiscShape(rng, ref.level, shape)
     if (!fn) continue
     const t = buildDisc(rng, ref.level, fn, qs)

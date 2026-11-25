@@ -3164,3 +3164,13 @@ Neue Entscheidungen unten anfügen.
   die richtige Antwort fast immer die längste, weil die Werte typischer Fehler oft glatt sind (Ratefallen-Test). Liegen Knick und
   Haltepunkt der Abkühlkurve zu eng (Legierung nahe an $c_E$), zeigt das Ergebnis statt der Abkühlkurve den Hebel mit den Anteilen. In
   der Vertiefung hat jede zweite Aufgabe den Schritt „Was geschieht danach?“ (sonst zu wenig Abwechslung mit nur drei Systemen).
+- 25.11.2026 (M13 Schritt 8b-1, Sitzung entschieden): Schritt 8b ist geteilt wie 8a (8b-1 Krümmung und Wendepunkte, 8b-2 Wertemenge,
+  globale Extrema und Skizze, 8b-3 Klausuraufgabe, 8b-4 Bild f, f', f'' untereinander, 8b-5 Probeklausur „Nur Analysis“); die Klausuraufgabe
+  kommt vor dem neuen Bild, weil der Klausurmodus Vorrang hat. Wendestellen stehen exakt da, auch wenn sie keine Zahl r·e^q sind (x₀ ± √2/2 bei
+  der Glocke, ln(2 ± √3) über u = e^{kx}, e^{8/3} bei ln x/√x); wo das nicht geht, fragt die Nummer nicht nach der Krümmung: bei
+  (x² + bx + c)e^{±x} ohne Sattelpunkt (die Wendestellen sind dort irrational, mit irrationaler Hochzahl in der Höhe) und bei x(ln x − c) ab
+  Stufe 2 (f'' = a/x hat nur einen typischen Fehler beim Ableiten). Wendestellen weiter draußen als |x| = 5 bzw. x = 25 kommen nicht vor
+  (das Bild würde unbrauchbar). Krümmungsintervalle sind wie die Monotonie-Intervalle an den Wendestellen geschlossen. Im Bild färbt
+  mit Krümmung die Krümmung die Kurve (blau links-, orange rechtsgekrümmt), auch wenn die Monotonie mitgefragt ist; ihre Farben erklärt
+  der Satz darunter. Der Ergebniskasten verkleinert Formeln jetzt bis 0,6 wie Antworten und die Gleichung oben (bei 0,7 ragten
+  Wendepunkte mit ln(2 ± √3) am Handy heraus).

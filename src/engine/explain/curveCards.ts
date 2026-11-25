@@ -383,4 +383,18 @@ export const CURVE_CARD_LIST: readonly Card[] = [
       'unt-disk-lim-hospital-product',
     ],
   },
+  // M13 Schritt 8b-1
+  {
+    id: 'unt-disk-kruemmung',
+    topic: 'untersuchen',
+    title: 'Krümmung und Wendepunkte über das Vorzeichen von f″',
+    level: 1,
+    rules: [],
+    formulas: [r`f'' > 0: \ f \text{ linksgekrümmt}`, r`f'' < 0: \ f \text{ rechtsgekrümmt}`, r`f'' \text{ wechselt das Vorzeichen: Wendepunkt}`, r`W\left(x_0 \mid f(x_0)\right)`],
+    memo: "Leite $f'$ noch einmal ab und löse $f''(x) = 0$. Teile $D_f$ an diesen Stellen (und an Lücken): Wo $f'' > 0$ ist, ist $f$ linksgekrümmt (auch konvex: eine Linkskurve, wenn man den Graphen von links nach rechts entlangfährt), wo $f'' < 0$ ist, rechtsgekrümmt (konkav). Wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt; seine Höhe kommt aus $f$.",
+    note: 'Positive Faktoren wie $e^{kx}$, $x^{2}$ oder $\\sqrt{x}$ ändern das Vorzeichen nicht. $(\\ln x)^{3}$ ist links von $1$ negativ. Wechselt die Krümmung an einer Lücke, ist dort kein Wendepunkt. Bei Gleichungen wie $e^{2x} - 4e^{x} + 1 = 0$ hilft $u = e^{x}$, danach zurück mit $x = \\ln u$.',
+    when: 'Wenn nach Krümmung, links- oder rechtsgekrümmt, konvex oder konkav oder nach Wendepunkten gefragt ist.',
+    examples: [{ disk: { level: 1, seed: 1, family: 'efunktion', questions: ['kruemmung'] } }, { disk: { level: 3, seed: 1, family: 'lnfunktion', questions: ['kruemmung'] } }],
+    errors: ['unt-disk-curv-fprime', 'unt-disk-curv-swapped', 'unt-disk-curv-domain', 'unt-disk-curv-gap', 'unt-disk-infl-height', 'unt-disk-curv-pm', 'unt-disk-curv-square', 'unt-disk-curv-subst', 'unt-disk-curv-den'],
+  },
 ]

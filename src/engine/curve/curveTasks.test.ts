@@ -240,7 +240,7 @@ const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b))
 
 describe('Funktion untersuchen: Bausteine und Ziehen', () => {
   it('hat Bausteine mit Nummern und spielbare Mengen je Stufe', () => {
-    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'polynome', 'efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'monotonie', 'skizze', 'tangenten'])
+    expect(CURVE_BLOCKS.map((b) => b.id)).toEqual(['gebrochen', 'polynome', 'efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'monotonie', 'kruemmung', 'skizze', 'tangenten'])
     for (const level of LEVELS) for (const qs of setsAt(level)) expect(CURVE_PLAYABLE_COMBOS[level]).toContain(['gebrochen', ...qs].join('+'))
     // dazu die Tangenten mit jeder Funktion (Schritt 7a, Tests in tangentTasks.test.ts) und die Kurvendiskussion mit e und ln (8a-1, Tests in
     // discTasks.test.ts)

@@ -91,11 +91,12 @@ test('Randverhalten mit e und ln: Grenzwerte, Begründung und Lücke lösen; im 
   const errors = collectErrors(page)
   for (const [number, level, steps, marks] of [
     // (ln x + b)/x: senkrechte Asymptote x = 0, waagrechte y = 0, langsam: Herauszoomen
-    ['diskussion.2-3', 2, ['Wohin geht', 'Warum ist'], { asymptote: true, hollow: false, zoom: true }],
+    // (die Nummern 2-3, 3-12 und 4-26 fragen seit 8b-1 nach der Krümmung, darum andere)
+    ['diskussion.2-48', 2, ['Wohin geht', 'Warum ist'], { asymptote: true, hollow: false, zoom: true }],
     // (ax + b)e^{kx} mit allem: waagrechte Asymptote
-    ['diskussion.3-12', 3, ['Wohin geht', 'Warum ist', 'monoton'], { asymptote: true, hollow: false, zoom: false }],
+    ['diskussion.3-81', 3, ['Wohin geht', 'Warum ist', 'monoton'], { asymptote: true, hollow: false, zoom: false }],
     // a·x²·(ln x − c): Kringel bei (0 | 0)
-    ['diskussion.4-26', 4, ['Wohin geht', 'Warum ist'], { asymptote: false, hollow: true, zoom: false }],
+    ['diskussion.4-44', 4, ['Wohin geht', 'Warum ist'], { asymptote: false, hollow: true, zoom: false }],
     // a·x/ln x: Lücke bei 1, Kringel, Herauszoomen
     ['diskussion.5-14', 5, ['Wohin geht', 'Warum ist', 'links und rechts der Lücke'], { asymptote: true, hollow: true, zoom: true }],
   ] as const) {
@@ -150,7 +151,62 @@ test('Lernkarte „Monotonie und Extrema“ zeigt Rechenweg und Graph; der Klaus
   await expect(row).toContainText('kommt noch')
   await row.getByRole('link', { name: 'Bausteine üben' }).click()
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
-  for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten', 'Krümmung und Wendepunkte']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).not.toBeChecked()
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-1: Krümmung und Wendepunkte, beim Ergebnis linksgekrümmte Stücke blau, rechtsgekrümmte orange, Wendepunkte W
+test('Krümmung und Wendepunkte mit e und ln lösen; im Bild die Krümmung in zwei Farben und die Wendepunkte', async ({ page }) => {
+  test.setTimeout(240_000)
+  const errors = collectErrors(page)
+  for (const [number, level, steps, infl] of [
+    // Glocke 2e^{…}: Wendestellen mit Wurzel aus 2, f'' zur Kontrolle
+    ['diskussion.1-1', 1, ['f\'\'(x) = 0', 'linksgekrümmt', 'Wendepunkte'], 2],
+    // (a ln x + b)/x: zweite Ableitung mit der Quotientenregel
+    ['diskussion.2-12', 2, ['noch einmal ab', 'f\'\'(x) = 0', 'linksgekrümmt', 'Wendepunkte'], 1],
+    // e^{x}/(e^{x} + 1)²: nachweisen, Wendestellen über u = e^{x}
+    ['diskussion.4-1', 4, ['Welcher Ansatz führt', 'f\'\'(x) = 0', 'Wendepunkte'], 2],
+    // x/ln x mit allem: Krümmung wechselt auch an der Lücke
+    ['diskussion.4-21', 4, ['monoton', 'Welcher Ansatz führt', 'linksgekrümmt', 'Wendepunkte'], 1],
+    // Glocke nach oben offen mit allem: keine Wendepunkte
+    ['diskussion.3-21', 3, ['monoton', 'noch einmal ab', 'linksgekrümmt'], 0],
+    // (x² + bx + c)e^{-x} mit Sattelpunkt: zwei Wendestellen
+    ['diskussion.5-3', 5, ['Welcher Ansatz führt', 'f\'\'(x) = 0', 'Wendepunkte'], 2],
+  ] as const) {
+    await page.goto(`./#/ueben/untersuchen/${number}`)
+    await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText('Krümmung und Wendepunkte', { exact: false }).first()).toBeVisible()
+    const questions: string[] = []
+    for (let step = 0; step < 30; step++) {
+      if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
+      await expect(page.locator('#question')).toBeVisible()
+      questions.push((await page.locator('#question').textContent()) ?? '')
+      await expectCleanPage(page, `${number}, Schritt ${step + 1}`)
+      const count = await answers(page).count()
+      for (let i = 0; i < count; i++) {
+        const button = answers(page).nth(i)
+        if (await button.isDisabled()) continue
+        await button.click()
+        await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+        if (await correctFeedback(page).isVisible()) break
+      }
+      await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+    for (const text of steps) expect(questions.some((q) => q.includes(text)), `${number}: ${text} in ${questions.join(' | ')}`).toBe(true)
+    expect(questions.some((q) => q.includes('Bestimme die Wendepunkte')), `${number}: Frage nach Wendepunkten`).toBe(infl > 0)
+    const graph = page.getByTestId('function-graph')
+    await expect(graph).toBeVisible()
+    await expect(page.getByText('linksgekrümmt (', { exact: false }).first()).toBeVisible()
+    await expect(graph.locator('path[stroke="var(--vec-a)"]').first()).toBeAttached()
+    if (infl > 0) await expect(graph.locator('[data-label]', { hasText: 'W' }).first()).toBeAttached()
+    await expectCleanPage(page, `${number} gelöst`)
+  }
+  // Lernkarte mit Beispiel
+  await page.goto('./#/karten/untersuchen/unt-disk-kruemmung')
+  await expect(page.getByRole('heading', { name: /^Krümmung und Wendepunkte/, level: 1 })).toBeVisible()
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Krümmung')
   expect(errors).toEqual([])
 })

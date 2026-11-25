@@ -49,6 +49,8 @@ export const CURVE_CARD = {
   diskMonotonie: 'unt-disk-monotonie',
   // M13 Schritt 8a-2
   diskRand: 'unt-disk-rand',
+  // M13 Schritt 8b-1
+  diskKruemmung: 'unt-disk-kruemmung',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -793,7 +795,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: 'Nullstelle des Nenners als Stelle mit $f\'(x) = 0$',
     wrongFormula: r`f'(x) = \frac{x^{2} - 4x}{(x - 2)^{2}}:\ x = 2`,
     why: {
-      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist $f$ gar nicht definiert (Pol), dort gibt es keine Tangente. Die Nullstellen des Nenners gehören nie dazu.`,
+      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist der Bruch gar nicht definiert (oft liegt dort ein Pol von $f$, bei $\ln x$ gehört die Stelle nicht zu $D_f$), dort gibt es keine Tangente. Die Nullstellen des Nenners gehören nie dazu.`,
       short: r`Nur der Zähler von $f'$ wird $0$ gesetzt.`,
     },
     card: CURVE_CARD.waagrecht,
@@ -1361,6 +1363,97 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Erst als Bruch schreiben, dann L'Hospital.`,
     },
     card: CURVE_CARD.diskRand,
+  },
+  // ---------------------------------------------------------------- Krümmung und Wendepunkte (M13 Schritt 8b-1)
+  {
+    id: 'unt-disk-curv-swapped',
+    name: 'Links- und rechtsgekrümmt vertauscht',
+    wrongFormula: r`f'' > 0:\ \text{rechtsgekrümmt}`,
+    why: {
+      detailed: r`$f'' > 0$ heißt: Die Steigung $f'$ nimmt zu, und der Graph macht eine **Linkskurve**, wenn man ihn von links nach rechts entlangfährt: linksgekrümmt wie $x^{2}$. $f'' < 0$ heißt rechtsgekrümmt wie $-x^{2}$. Prüfe das Vorzeichen von $f''$ an einer Zahl in jedem Stück.`,
+      short: r`$f'' > 0$: linksgekrümmt, $f'' < 0$: rechtsgekrümmt.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-fprime',
+    name: r`$f'$ statt $f''$ benutzt`,
+    wrongFormula: r`f'(x_0) = 0 \;\Rightarrow\; \text{Wendepunkt bei } x_0`,
+    why: {
+      detailed: r`Hoch- und Tiefpunkte kommen aus $f'$, Krümmung und Wendepunkte aus $f''$: Die Krümmung richtet sich nach dem Vorzeichen von $f''$, und Wendestellen sind die Stellen, an denen $f''$ das Vorzeichen wechselt. Die Stellen mit $f'(x) = 0$ sagen darüber nichts.`,
+      short: r`Krümmung und Wendepunkte: $f''$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-domain',
+    name: 'Krümmung über den Rand von $D_f$ hinaus',
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{rechtsgekrümmt auf } \left(-\infty, e\sqrt{e}\right]`,
+    why: {
+      detailed: r`Krümmung gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$: Das erste Intervall beginnt offen bei $0$, nicht bei $-\infty$.`,
+      short: r`Intervalle nur in $D_f$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-gap',
+    name: r`Vorzeichen von $(\ln x)^{3}$ übersehen`,
+    wrongFormula: r`\frac{x}{\ln x}:\ \text{linksgekrümmt auf } \left(0, 1\right)`,
+    why: {
+      detailed: r`Im Nenner von $f''$ steht $(\ln x)^{3}$, und das ist für $0 < x < 1$ **negativ**. Links der Lücke bei $x = 1$ dreht es das Vorzeichen von $f''$ um. Prüfe das Vorzeichen in jedem Stück mit einer Zahl, auch links von $1$, etwa mit $x = \frac{1}{e}$.`,
+      short: r`$(\ln x)^{3} < 0$ für $0 < x < 1$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-infl-height',
+    name: r`Höhe aus $f''$ statt aus $f$`,
+    wrongFormula: r`f''(e) = 0:\ W\left(e \mid 0\right)`,
+    why: {
+      detailed: r`$f''(x_0) = 0$ sagt nur, wo die Krümmung wechseln kann. Die **Höhe** des Wendepunkts ist $f(x_0)$: Setze $x_0$ in $f$ ein, nicht in $f''$.`,
+      short: r`Höhe: $f(x_0)$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-pm',
+    name: r`Nur eine Lösung: $\pm$ vergessen`,
+    wrongFormula: r`x^{2} = \frac{1}{2} \;\Rightarrow\; x = \frac{\sqrt{2}}{2}`,
+    why: {
+      detailed: r`Eine Gleichung $x^{2} = a$ mit $a > 0$ hat **zwei** Lösungen, $x = \pm\sqrt{a}$. Das gilt auch nach dem Ersetzen $u = e^{kx}$: Jede positive Lösung für $u$ gibt eine Stelle $x = \frac{1}{k}\ln u$, auch ein $u$ zwischen $0$ und $1$ (dann ist $\ln u$ negativ).`,
+      short: r`$x^{2} = a$: $x = \pm\sqrt{a}$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-square',
+    name: 'Ein Quadrat für negativ gehalten',
+    wrongFormula: r`2x^{2} + 1 = 0 \;\Rightarrow\; x = \pm\frac{\sqrt{2}}{2}`,
+    why: {
+      detailed: r`Ein Quadrat ist nie negativ. Steht nach dem Umstellen $u^{2} = c$ mit einer negativen Zahl $c$ da, darf man nicht einfach die Wurzel aus $-c$ ziehen: Das Minus darf beim Wurzelziehen nicht verschwinden.`,
+      short: r`Ein Quadrat ist nie negativ.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-den',
+    name: r`Nullstelle des Nenners als Stelle mit $f''(x) = 0$`,
+    wrongFormula: r`f''(x) = \frac{2\ln x - 3}{x^{3}}:\ x = 0`,
+    why: {
+      detailed: r`Ein Bruch ist $0$, wenn sein **Zähler** $0$ ist. Wo der Nenner $0$ wird, ist $f''$ gar nicht definiert; bei $\ln x$ gehört $x = 0$ außerdem nicht zu $D_f$. Die Nullstellen des Nenners gehören nie zu den Stellen mit $f''(x) = 0$.`,
+      short: r`Nur der Zähler von $f''$ wird $0$ gesetzt.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
+  },
+  {
+    id: 'unt-disk-curv-subst',
+    name: 'Rücksubstitution vergessen',
+    wrongFormula: r`u = e^{x} = 2 + \sqrt{3} \;\Rightarrow\; x = 2 + \sqrt{3}`,
+    why: {
+      detailed: r`Mit $u = e^{kx}$ bekommt man zuerst die Werte für $u$. Gesucht ist aber $x$: Aus $e^{kx} = u$ folgt $kx = \ln u$, also $x = \frac{1}{k}\ln u$.`,
+      short: r`Aus $e^{kx} = u$ folgt $x = \frac{1}{k}\ln u$.`,
+    },
+    card: CURVE_CARD.diskKruemmung,
   },
 ]
 

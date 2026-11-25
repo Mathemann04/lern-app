@@ -1163,7 +1163,8 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
       {(task.resultLatex !== undefined || task.resultText !== undefined) && (
         <div className="space-y-2 rounded-2xl bg-accent-50 px-4 py-4" data-testid="result">
           {task.resultLatex !== undefined ? (
-            <FitWidth className="text-2xl">
+            // bis 0,6 wie Antworten und die Gleichung oben (bei 0,7 ragten Wendepunkte wie W(ln(2 − √3) | 1/6) am Handy heraus)
+            <FitWidth className="text-2xl" min={0.6}>
               <Formula tex={task.resultLatex} />
             </FitWidth>
           ) : (
