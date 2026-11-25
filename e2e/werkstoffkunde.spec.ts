@@ -289,10 +289,20 @@ test('Zustandsdiagramme lesen (Schritt 2b-2): Erstarrungsintervall auf Klausurni
 // Stelle findet (nicht nur die Nummer), dann mit der Maus dorthin klicken
 async function tapSpot(page: Page, figure: string, spot: string) {
   const point = await page.evaluate(
-    ({ figure, spot }) => {
+    async ({ figure, spot }) => {
       const svg = document.querySelector(`[data-testid="${figure}"] svg[role="img"]`)!
-      // nach einer falschen Wahl rollt die Seite zur Rückmeldung: erst das Bild zeigen
-      svg.scrollIntoView({ block: 'center' })
+      // nach einer falschen Wahl rollt die Seite sanft zur Rückmeldung: erst das Bild zeigen und warten, bis es ruhig steht
+      // (sonst traf der Tipp unter Last eine Stelle, die inzwischen weitergerollt war; seit Schritt 3b-1)
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+      let last = Number.NaN
+      for (let i = 0; i < 120; i++) {
+        svg.scrollIntoView({ block: 'center', behavior: 'instant' })
+        await frame()
+        await frame()
+        const top = svg.getBoundingClientRect().top
+        if (top === last) break
+        last = top
+      }
       const box = svg.getBoundingClientRect()
       for (let y = box.top + 2; y < box.bottom; y += 3) {
         for (let x = box.left + 2; x < box.right; x += 3) {
