@@ -183,8 +183,9 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Waagrechten zwischen α und β), Bildtests in `figures.test.ts`; Browser-Test „Beschriften (Schritt 2c-2)“
   (Aufgaben `2-10004`, `2-10010` peritektisch, `3-10010`; Nummern der Stufen 2 und 3 haben sich mit 2c-2 verschoben).
 - Thema „Hebelgesetz und Gefüge“ (`wk-hebelgesetz`, `WK_HEBEL`, Schritt 3a-1): Unterthemen `hebel`, `phasen` (ab V), `gefuege`,
-  `massen` (nur K); Anteil der Rechnungen 2/3 (`WK_CALC_SHARES`). Fragen `bank/hebel.ts` (Ids `wk-hb-…`, sechs je Stufe, Test verlangt
-  sechs; Zahlen aus Eckwerten wie `ab-rand-2`), Denkfehler `misconceptions/hebel.ts` (`wk-mis-hb-…`, 19) mit `hebelWhy.ts` (Texte
+  `massen` (nur K), seit 3a-2 `weg` und `prozent` (ab V); Anteil der Rechnungen 2/3 (`WK_CALC_SHARES`). Fragen `bank/hebel.ts` (Ids `wk-hb-…`,
+  seit 3a-2 15 je Stufe mit Zuordnen und Ordnen, Test verlangt 15; Zahlen aus Eckwerten wie `ab-rand-2` und aus `convert` in
+  `prozent.ts`), Denkfehler `misconceptions/hebel.ts` (`wk-mis-hb-…`, 36) mit `hebelWhy.ts` (Texte
   bewusst neutral: Grenzfall prüfen, nicht die Lösung nennen), Rechenfehler `errorRulesHebel.ts` (`wk-hebel-…`, 13; `wk-hebel-unter-ueber` statt `wk-zd-seite` bei den Primärkristallen: unter- und übereutektisch gilt zu $c_E$, nicht zur Mitte). Rechnungen
   `generators/hebel.ts`: Lagen `leverCases(s)` (Punkte aus `readingSpots(s, true)` in Zweiphasenfeldern, Enden aus `stateAt` auf ganze
   Prozent gerundet, Arme mindestens `MIN_ARM` 3; dazu `below` E/P knapp unter der Waagrechten über α + β mit den Eckwerten),
@@ -204,4 +205,20 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Gefügeanteile gegen `eutecticStructure`, jede Antwort jeder Rechnung gegen die Formel ihres Fehlers aus den Zahlen des Bilds
   (`expectedValues`, Katalogbeispiele), Massen kleiner als die Legierung, gezieltes Üben, Abwechslung (60 Formen unter 200, keine
   öfter als 10); Browser-Test „Hebelgesetz und Gefüge (Schritt 3a-1)“ (Aufgaben `1-10003`, `3-10008`).
+- Erstarrungsweg (Schritt 3a-2, `generators/hebelWeg.ts`, Art `weg`, Unterthema `weg`, V 1 / K 2): Lagen `eutecticPathCases` (aus
+  `structureCases`) und `randCases(s)` (Randfeld mit Randlöslichkeit: ganze Prozent, 2 % Abstand zur Grenze bei $T_E$ und zur Solvus unten,
+  dazu je Legierung alle Konoden unter der Solvus im halben Raster mit `caseAt`). Schritte als Sätze: `beginn` (`firstText`: „Als Erstes
+  wachsen … aus der Schmelze.“), `schmelze`, `gefuege` (Anteile auf ganze Prozent, `roundedShare`; falsche Werte über `tolerantWrongs` am
+  genauen Wert, gerundet nie 0, 100 oder gleich), `danach` (K immer, V jede zweite, Form `…:danach`), im Randfeld `ende`, `danach` und der
+  Anteil der ausgeschiedenen Phase (`shareStep` aus `hebel.ts`, Konode in der Aufgabe genannt). Bild der Frage `pathFigureId`
+  (`wk-zd:…,p<c₀>@<T>` oben in der Schmelze, K `leer`), Ergebnis `wk-ak:…` oder, wenn die Abkühlkurve ungültig ist (Knicke zu eng), der
+  Hebel (`resultFigureOf`). Antwortlängen sind auf den Ratefallen-Test abgestimmt (`guessing.test.ts`): neue Sätze nachmessen.
+- Gewichts- und Atomprozent (Schritt 3a-2, `generators/prozent.ts`, Art `prozent`, Unterthema `prozent`): `convert(a, b, x, byMass)`;
+  Molmassen `elementMolarMass(…, 'pse')`, gezeigt mit `mm` (nie auf drei Ziffern runden, sonst 119 statt 118,7). `MASS_ALLOYS` (aus
+  `ALLOY_NAMES` in `zustand.ts`) und `ATOM_ALLOYS` nur mit mindestens 8 % Unterschied, `PHASES` (Formeln, nie 1 : 1). Untertypen `gew-atom`
+  (V: `stoffmenge` und `atom`; K nur `atom`), `atom-gew` und `formel` (K: `masse` bzw. `atom-formel`, dann `gewicht`). Sechs Rechenfehler
+  `wk-hebel-at-…`. Tests mit Gegenrechnung aus den Molmassen der Aufgabe in `wk/hebelWeg.test.ts` (auch der Erstarrungsweg: Senkrechte
+  abgetastet, Gefüge gegen `eutecticStructure`); `hebel.test.ts` prüft dort nur Rechnungen mit Hebel. Lernkarten `wk-hebel-weg` (Bild
+  `wk-ak:…`) und `wk-hebel-prozent`. Browser-Test „Erstarrungsweg und Atomprozent (Schritt 3a-2)“ (Aufgaben `2-10000`, `3-10016`, `3-10018`;
+  seit 3a-2 ist `3-10008` weiter die Gefüge-Rechnung).
 - Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (Schritt 3c).

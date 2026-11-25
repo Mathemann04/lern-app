@@ -3155,3 +3155,12 @@ Neue Entscheidungen unten anfügen.
   Kurve läuft, ohne dass der Punkt dazugehört, und „Herauszoomen“, wo die Annäherung so langsam ist, dass man sie im ersten Ausschnitt
   nicht sieht (ln x gegen eine Potenz): so weit hinaus, bis der Abstand zur Achse höchstens halb so groß ist. Mit Randverhalten richtet
   sich der Ausschnitt nach allen Nullstellen und Extremstellen der Funktion, auch wenn nicht nach ihnen gefragt ist.
+- 22.11.2026 (M5 Schritt 3a-2, Sitzung entschieden): „Gewichts- und Atomprozent“ ist ein eigenes Unterthema (ab Vertiefung) statt
+  ein Teil von „Massen der Phasen“: Es rechnet mit Molmassen, nicht mit dem Hebel, und lässt sich so gezielt ankreuzen. Gerechnet wird
+  mit den Molmassen des PSE der App (eine Nachkommastelle), genannt in der Aufgabe; nur Paare, deren Gewichts- und Atomprozent mindestens
+  8 % auseinander liegen (sonst fiele die Hauptfalle „beides gleich“ weg, etwa bei Cu-Ni und Cu-Zn), intermetallische Phasen nie 1 : 1
+  und ohne Fe₃C (ein Carbid, keine intermetallische Phase; Fe-C kommt mit Kapitel 8, Hinweis der unabhängigen Prüfung).
+  Beim Erstarrungsweg stehen die Gefügeanteile im Satz auf ganze Prozent gerundet, der genaue Wert in der Erklärung: Mit drei Ziffern war
+  die richtige Antwort fast immer die längste, weil die Werte typischer Fehler oft glatt sind (Ratefallen-Test). Liegen Knick und
+  Haltepunkt der Abkühlkurve zu eng (Legierung nahe an $c_E$), zeigt das Ergebnis statt der Abkühlkurve den Hebel mit den Anteilen. In
+  der Vertiefung hat jede zweite Aufgabe den Schritt „Was geschieht danach?“ (sonst zu wenig Abwechslung mit nur drei Systemen).

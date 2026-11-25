@@ -31,7 +31,7 @@ const GEFUEGE = ['wk-hebel-gefuege']
 
 // erfundene Systeme mit Kristallen und Mischkristallen (ohne den unmischbaren Typ)
 export const LEVER_SYSTEMS: readonly PhaseSystem[] = READING_SYSTEMS.filter((s) => s.type !== 'immiscible')
-const EUTECTIC_SYSTEMS = LEVER_SYSTEMS.filter((s) => s.type === 'eutectic' || s.type === 'eutecticSolubility')
+export const EUTECTIC_SYSTEMS = LEVER_SYSTEMS.filter((s) => s.type === 'eutectic' || s.type === 'eutecticSolubility')
 
 // kürzester Hebelarm (Prozentpunkte): Nahe einer Linie reagiert der Hebel stark auf Ablesefehler
 export const MIN_ARM = 3
@@ -74,7 +74,7 @@ export type LeverCase = {
 export const armsOf = (lc: LeverCase) => ({ a: lc.c0 - lc.left.c, b: lc.right.c - lc.c0 })
 
 // Lage im Zweiphasenfeld mit gerundeten Enden; null, wenn ein Arm zu kurz ist
-function caseAt(s: PhaseSystem, c0: number, t: number): LeverCase | null {
+export function caseAt(s: PhaseSystem, c0: number, t: number): LeverCase | null {
   const state = stateAt(diagramOf(s), c0, t)
   if (state?.phases.length !== 2 || state.phases.some((p) => TOKEN[p.phase.id] === null)) return null
   const [left, right] = state.phases.map((p) => ({ phase: p.phase, c: Math.round(p.c) }))
@@ -138,10 +138,10 @@ function armsLatex(lc: LeverCase): string {
 
 // ---------------------------------------------------------------- Antworten
 
-type WrongNumber = { readonly rule: string; readonly value: Rational }
+export type WrongNumber = { readonly rule: string; readonly value: Rational }
 
 // Zahlen als Antworten: falsche mindestens 6 % neben der Lösung und 3 % auseinander (quiz/calc.ts)
-function numberChoices(rng: Rng, correct: Rational, wrong: readonly WrongNumber[], latex: (r: Rational) => string, focus?: string): Choice[] {
+export function numberChoices(rng: Rng, correct: Rational, wrong: readonly WrongNumber[], latex: (r: Rational) => string, focus?: string): Choice[] {
   const plausible = wrong.filter((w) => ratToNumber(w.value) > 0)
   return wkChoices(rng, { key: latex(correct), content: `$${latex(correct)}$` }, tolerantWrongs(correct, plausible, latex), focus)
 }
@@ -179,7 +179,7 @@ function armStep(rng: Rng, lc: LeverCase, arm: 'a' | 'b', figure: string, focus?
 }
 
 // Anteil einer Phase (which: 0 links, 1 rechts) in %; extra: weitere falsche Werte dieser Aufgabe
-function shareStep(rng: Rng, lc: LeverCase, which: 0 | 1, figure: string, focus?: string, extra: readonly WrongNumber[] = []): GuidedStep {
+export function shareStep(rng: Rng, lc: LeverCase, which: 0 | 1, figure: string, focus?: string, extra: readonly WrongNumber[] = []): GuidedStep {
   const { a, b } = armsOf(lc)
   const [x, y] = which === 0 ? [lc.left, lc.right] : [lc.right, lc.left]
   // Arm, der von der Phase weg zeigt (gibt ihren Anteil), und Arm auf ihrer Seite
@@ -409,7 +409,7 @@ export function structureFigureId(sc: StructureCase, extra: { arms?: boolean; sh
   return sc.hypo ? leverFigureId(primary, 'E', sc.lo, sc.c0, sc.cE, extra) : leverFigureId('E', primary, sc.cE, sc.c0, sc.hi, extra)
 }
 
-const solidName = (p: Phase) => (p.id === 'alpha' || p.id === 'beta' ? `${p.symbol}-Mischkristalle` : `${p.symbol}-Kristalle`)
+export const solidName = (p: Phase) => (p.id === 'alpha' || p.id === 'beta' ? `${p.symbol}-Mischkristalle` : `${p.symbol}-Kristalle`)
 
 // ohne Bild: Der Hebel zeigte die Primärkristalle schon an seinem Ende
 function primaryStep(rng: Rng, sc: StructureCase, focus?: string): GuidedStep {

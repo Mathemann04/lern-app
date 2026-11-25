@@ -407,8 +407,18 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Stufe), 19 Denkfehler, 13 Rechenfehler, drei Lernkarten (Hebelgesetz, Anteile von α und β, Gefügeanteile), gezieltes Üben.
      Abweichung vom Plan: Gefügeanteile schon in der Vertiefung, dort nur ohne Löslichkeit im Festen (Hebel bis zur Achse); die
      Hauptfalle „Phase statt Gefüge“ steht dort schon als falsche Antwort.
-   - **3a-2:** Wissensfragen auf 15 je Stufe (auch Zuordnen und Ordnen), Unterthema „Erstarrungsweg beschreiben“ (in Worten
-     mit Anteilen), Gewichts- und Atomprozent.
+   - **3a-2 (fertig, 25.11.2026, lokal ohne GitHub; begonnen am 22.11.):** 45 Wissensfragen (15 je Stufe, auch Zuordnen und Ordnen), 36 Denkfehler.
+     Unterthema „Erstarrungsweg beschreiben“ (`weg`, alle Stufen) mit der Rechnung `weg` (`wk/generators/hebelWeg.ts`): Sätze Schritt für
+     Schritt auf der Senkrechten der Legierung (welche Kristalle zuerst, wohin die Restschmelze wandert, Gefüge direkt unter $T_E$ mit
+     Anteilen auf ganze Prozent, danach Ausscheidung oder nichts); Vertiefung nur fest unlöslich im beschrifteten Diagramm, Klausurniveau
+     auch mit Randlöslichkeit im unbeschrifteten Diagramm und jede dritte Aufgabe im Randfeld (kein Eutektikum, Ausscheidung an der
+     Solvus, Anteil der ausgeschiedenen Phase mit dem Hebel). Unter der Frage das Diagramm mit der Legierung als Punkt in der Schmelze,
+     im Ergebnis die Abkühlkurve neben dem Diagramm. Neues Unterthema „Gewichts- und Atomprozent“ (`prozent`, ab Vertiefung) mit der
+     Rechnung `prozent` (`wk/generators/prozent.ts`): Gew.-% in At.-% über die Stoffmenge in 100 g (Vertiefung in zwei Schritten),
+     auf Klausurniveau auch At.-% in Gew.-% über die Masse in 100 mol und intermetallische Phasen aus der Formel; Molmassen aus der
+     Chemie, nur Paare mit mindestens 8 % Unterschied. 17 neue Rechenfehler (30), zwei Lernkarten („Erstarrungsweg mit Anteilen
+     beschreiben“, „Gewichts- und Atomprozent“). Abweichung vom Plan: Gewichts- und Atomprozent als eigenes Unterthema statt unter
+     „Massen der Phasen“ (docs/ENTSCHEIDUNGEN.md).
    - **3b:** Abkühlkurve neben dem Diagramm mit Gefügekreisen an Knick und Haltepunkt, $R_m$ über der Zusammensetzung.
    - **3c:** Klausur-Karte, Klausur-Überblick (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
@@ -537,6 +547,23 @@ Startliste sind die Fallen unter „Rechenschemata“ je Kapitel in WERKSTOFFKUN
 | Gefüge (3a-1) | `wk-hebel-eutektikum-zuerst` | Eutektikum als Erstes erstarrt | $c_0 \neq c_E$: primär Eutektikum |
 | Gefüge (3a-1) | `wk-hebel-unter-ueber` | unter- und übereutektisch verwechselt (Lage zu $c_E$, nicht zur Mitte) | $c_0 < c_E$, aber primär β |
 | Masse (3a-1) | `wk-hebel-prozent-mal` | Prozentzahl statt Anteil mal Masse | $m_S = 40 \cdot 2\,\text{kg}$ |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-legierung` | erste Kristalle mit der Zusammensetzung der Legierung | erste Kristalle mit $c_0$ |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-mischkristall` | Mischkristalle, obwohl sich die Stoffe im Festen nicht lösen | primär α statt reiner A-Kristalle |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-restschmelze` | Restschmelze wandert in die falsche Richtung | untereutektisch: Schmelze ärmer an B |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-schmelze-fest` | Restschmelze behält $c_0$ | $c_S = c_0$ |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-solidus` | Restschmelze auf der Solidus gesucht | Schmelze wandert entlang der Solidus |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-ausscheidung` | Ausscheidung an der Solvus vergessen | unter $T_E$ „nichts mehr“ trotz Randlöslichkeit |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-ausscheidung-ohne` | Ausscheidung ohne Löslichkeit im Festen | aus reinen A-Kristallen scheidet sich B aus |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-loeslich-steigt` | Löslichkeit steigt beim Abkühlen | Eutektikum löst sich in den Mischkristallen |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-rest-erstarrt` | Schmelze unter der Solidus | letzte Schmelze erstarrt unter $T_E$ |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-randfeld` | Eutektikum, obwohl die Senkrechte die Waagrechte nicht trifft | $c_0 < c_{\alpha,\max}$, aber Eutektikum |
+| Erstarrungsweg (3a-2) | `wk-hebel-weg-sofort` | Legierung erstarrt auf einmal | alles an der Liquidus fest |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-gleich` | Gewichtsprozent als Atomprozent übernommen | $x_\mathrm{B} = w_\mathrm{B}$ |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-richtung` | mit der Molmasse malgenommen statt geteilt (oder umgekehrt) | $n = m \cdot M$ |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-molmasse` | Molmasse des anderen Stoffs | $n_\mathrm{B} = m_\mathrm{B} / M_\mathrm{A}$ |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-masse` | Anteil des anderen Stoffs eingesetzt | $n_\mathrm{B} = m_\mathrm{A} / M_\mathrm{B}$ |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-verhaeltnis` | Verhältnis statt Anteil | $x_\mathrm{B} = n_\mathrm{B} / n_\mathrm{A}$ |
+| Gew.-% und At.-% (3a-2) | `wk-hebel-at-anderer` | Anteil des anderen Stoffs als Ergebnis | $x_\mathrm{B} = 1 - \frac{n_\mathrm{B}}{n_\mathrm{A} + n_\mathrm{B}}$ |
 | Abschnitt antippen (2c-1) | `wk-zd-ak-abschnitt` | Abschnitt der Abkühlkurve verwechselt (Haltepunkt gegen Abschnitt, bei Unmischbarkeit jede Verwechslung) | gesucht der Haltepunkt, getippt der Abschnitt davor |
 
 ## Offene Fragen an den Nutzer
