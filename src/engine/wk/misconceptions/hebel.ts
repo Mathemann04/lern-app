@@ -29,4 +29,24 @@ export const HEBEL_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-hb-ce-ende', name: 'Gefügehebel bis zum Rand des Felds', wrongText: 'Für die Gefügeanteile reicht der Hebel bis zur Grenze der anderen Phase.' },
   { id: 'wk-mis-hb-unter-ueber', name: 'Unter- und übereutektisch vertauscht', wrongText: 'Eine untereutektische Legierung scheidet zuerst β-Mischkristalle aus.' },
   { id: 'wk-mis-hb-rest-schmelze', name: 'Unter der eutektischen Temperatur noch Schmelze', wrongText: 'Direkt unter der eutektischen Temperatur ist noch Schmelze übrig.' },
+  // seit Schritt 3a-2: Hebelgesetz
+  { id: 'wk-mis-hb-summe', name: 'Anteile ergeben nicht 100 %', wrongText: 'Die Anteile der beiden Phasen eines Zweiphasenfelds müssen zusammen nicht 100 % ergeben.' },
+  { id: 'wk-mis-hb-arme-seite', name: 'Arme a und b vertauscht', wrongText: T`Der Arm $a$ liegt rechts von der Legierung, der Arm $b$ links.` },
+  { id: 'wk-mis-hb-alles-eutektikum', name: 'Unter der eutektischen Temperatur alles Eutektikum', wrongText: 'Unter der eutektischen Temperatur besteht jede Legierung ganz aus Eutektikum.' },
+  { id: 'wk-mis-hb-enden-fest', name: 'Enden der Konode bleiben unter der eutektischen Temperatur', wrongText: 'Unter der eutektischen Temperatur bleiben die Enden der Konode bei den größten Löslichkeiten stehen.' },
+  { id: 'wk-mis-hb-masse-ganz', name: 'Masse von B mit der ganzen Legierung gerechnet', wrongText: 'Wie viel B in einer Phase steckt, ist die Masse der ganzen Legierung mal die Zusammensetzung der Phase.' },
+  // Erstarrungsweg
+  { id: 'wk-mis-hb-eutektikum-zuerst', name: 'Eutektikum erstarrt zuerst', wrongText: 'Das Eutektikum erstarrt als Erstes, die Primärkristalle wachsen danach.' },
+  { id: 'wk-mis-hb-weg-waagrecht', name: 'Erstarrungsweg nicht auf der Senkrechten gelesen', wrongText: 'Den Erstarrungsweg einer Legierung liest man auf einer Waagrechten oder entlang einer Linie ab.' },
+  { id: 'wk-mis-hb-sofort', name: 'Legierung erstarrt bei einer Temperatur', wrongText: 'Jede Legierung erstarrt wie ein reines Metall bei einer einzigen Temperatur.' },
+  { id: 'wk-mis-hb-schmelztemperatur', name: 'Legierung erstarrt bei der Schmelztemperatur des Grundmetalls', wrongText: 'Eine Legierung ist bei der Schmelztemperatur ihres Grundmetalls ganz erstarrt.' },
+  { id: 'wk-mis-hb-immer-eutektikum', name: 'Eutektikum in jeder Legierung', wrongText: 'Jede Legierung eines eutektischen Systems enthält nach dem Erstarren Eutektikum.' },
+  { id: 'wk-mis-hb-loeslich-steigt', name: 'Löslichkeit steigt beim Abkühlen', wrongText: 'Die Löslichkeit im Festen steigt beim Abkühlen.' },
+  { id: 'wk-mis-hb-restschmelze-richtung', name: 'Restschmelze reichert den Stoff der Primärkristalle an', wrongText: 'Die Restschmelze wird reicher an dem Stoff, aus dem die Primärkristalle vor allem bestehen.' },
+  { id: 'wk-mis-hb-weg-c0', name: 'Schmelze behält die Zusammensetzung der Legierung', wrongText: T`Die Schmelze hat bis zum Schluss die Zusammensetzung $c_0$ der Legierung.` },
+  // Gewichts- und Atomprozent
+  { id: 'wk-mis-hb-at-gleich', name: 'Gewichts- und Atomprozent gleichgesetzt', wrongText: 'Gewichtsprozent und Atomprozent sind dieselbe Zahl.' },
+  { id: 'wk-mis-hb-at-vertauscht', name: 'Gewichts- und Atomprozent vertauscht', wrongText: 'Atomprozent zählen die Masse, Gewichtsprozent die Atome.' },
+  { id: 'wk-mis-hb-at-richtung', name: 'Schwerer Stoff mit mehr Atom- als Gewichtsprozent', wrongText: 'Der Stoff mit der größeren Molmasse hat mehr Atomprozent als Gewichtsprozent.' },
+  { id: 'wk-mis-hb-at-verhaeltnis', name: 'Atomprozent als Verhältnis der Stoffmengen', wrongText: 'Atomprozent sind die Stoffmenge des einen Stoffs durch die des anderen.' },
 ]

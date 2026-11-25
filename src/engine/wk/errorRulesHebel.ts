@@ -139,4 +139,176 @@ export const HEBEL_ERROR_RULES: readonly WkErrorRule[] = [
       short: T`Prozent heißt durch hundert: $40\,\% = 0{,}40$.`,
     },
   },
+  // ---------------------------------------------------------------- Erstarrungsweg (Schritt 3a-2, generators/hebelWeg.ts)
+  {
+    id: 'wk-hebel-weg-legierung',
+    course: HEBEL,
+    name: 'Erste Kristalle mit der Zusammensetzung der Legierung',
+    wrongFormula: T`c_\text{Kristall} = c_0`,
+    why: {
+      detailed: T`Die ersten Kristalle sitzen am anderen Ende der Konode, nicht bei der Legierung: auf der Solidus bzw. bei Unlöslichkeit auf der Achse des reinen Stoffs. Ihre Zusammensetzung unterscheidet sich deshalb von $c_0$; erst die ganze Legierung hat im Mittel $c_0$.`,
+      short: 'Die ersten Kristalle liegen am anderen Ende der Konode.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-mischkristall',
+    course: HEBEL,
+    name: 'Mischkristalle, obwohl sich die Stoffe im Festen nicht lösen',
+    wrongFormula: T`\text{unlöslich, aber primär } \alpha`,
+    why: {
+      detailed: 'Ein Mischkristall braucht Löslichkeit im Festen: Fremdatome sitzen im Gitter des Grundmetalls. Lösen sich die Stoffe im Festen nicht, endet die Konode auf der Achse, und es wachsen reine Kristalle.',
+      short: 'Ohne Löslichkeit im Festen gibt es keine Mischkristalle.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-restschmelze',
+    course: HEBEL,
+    name: 'Restschmelze in die falsche Richtung',
+    wrongFormula: T`c_S \to \text{reiner Stoff}\ \text{statt}\ c_S \to c_E`,
+    why: {
+      detailed: 'Die Richtung stimmt nicht. Die Primärkristalle holen sich vor allem ihren eigenen Stoff aus der Schmelze. Überlege, wovon in der Schmelze danach anteilig mehr zurückbleibt.',
+      short: 'Was die Kristalle mitnehmen, fehlt danach in der Schmelze.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-schmelze-fest',
+    course: HEBEL,
+    name: 'Restschmelze behält die Zusammensetzung der Legierung',
+    wrongFormula: T`c_S = c_0\ \text{beim Abkühlen}`,
+    why: {
+      detailed: T`Die wachsenden Kristalle sind anders zusammengesetzt als die Legierung. Nur Schmelze und Kristalle zusammen haben $c_0$; überlege, was das für die Schmelze heißt, während die Kristalle wachsen.`,
+      short: T`Nur Schmelze und Kristalle zusammen haben $c_0$.`,
+    },
+  },
+  {
+    id: 'wk-hebel-weg-solidus',
+    course: HEBEL,
+    name: 'Restschmelze auf der Solidus gesucht',
+    wrongFormula: T`c_S\ \text{auf der Solidus}`,
+    why: {
+      detailed: 'Hier sind die beiden Linien vertauscht. Prüfe, welche Linie das Feld der Schmelze begrenzt und welche das Feld der Kristalle: An dieser Grenze liegt das Ende der Konode, das zur Schmelze gehört.',
+      short: 'Welche Linie begrenzt das Feld der Schmelze?',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-ausscheidung',
+    course: HEBEL,
+    name: 'Ausscheidung an der Solvus vergessen',
+    wrongFormula: T`\alpha\ \text{bleibt unter der Solvus unverändert}`,
+    why: {
+      detailed: 'Mit Löslichkeit im Festen begrenzen Solvuslinien die Felder der Mischkristalle. Prüfe, ob die Senkrechte weiter unten noch eine Linie schneidet, und verfolge die Solvus nach unten: Wird das Feld des Mischkristalls breiter oder schmaler?',
+      short: 'Schneidet die Senkrechte unten noch eine Linie?',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-ausscheidung-ohne',
+    course: HEBEL,
+    name: 'Ausscheidung ohne Löslichkeit im Festen',
+    wrongFormula: T`\text{unlöslich, aber Ausscheidung}`,
+    why: {
+      detailed: 'Ausscheiden kann nur, was vorher gelöst war. Lösen sich die Stoffe im Festen nicht, sind die Kristalle rein, und es gibt keine Solvuslinien.',
+      short: 'Ohne Löslichkeit im Festen ist nichts gelöst, das sich ausscheiden könnte.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-loeslich-steigt',
+    course: HEBEL,
+    name: 'Löslichkeit steigt beim Abkühlen',
+    wrongFormula: T`\text{kälter} \Rightarrow \text{mehr gelöst}`,
+    why: {
+      detailed: 'Wie viel ein Mischkristall lösen kann, zeigt die Solvus. Verfolge sie von der eutektischen Temperatur nach unten: Wird das Feld des Mischkristalls breiter oder schmaler? Ohne Löslichkeit im Festen gibt es keine Solvus.',
+      short: 'Verfolge die Solvus nach unten.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-rest-erstarrt',
+    course: HEBEL,
+    name: 'Schmelze unter der Solidus',
+    wrongFormula: T`T < T_\text{Sol}:\ \text{noch Schmelze}`,
+    why: {
+      detailed: 'Unter der Solidus und unter der eutektischen Waagrechten ist keine Schmelze mehr da: Dort ist die Legierung ganz erstarrt. Was danach geschieht, spielt sich im Festen ab.',
+      short: 'Unter der Solidus gibt es keine Schmelze mehr.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-randfeld',
+    course: HEBEL,
+    name: 'Eutektikum, obwohl die Senkrechte die Waagrechte nicht trifft',
+    wrongFormula: T`c_0 < c_{\alpha,\max},\ \text{aber Eutektikum}`,
+    why: {
+      detailed: 'Ein Eutektikum entsteht nur, wenn noch Schmelze bis zur eutektischen Temperatur übrig ist, also wenn die Senkrechte der Legierung die Waagrechte trifft. Prüfe, wo die Waagrechte endet und wo die Legierung liegt.',
+      short: 'Eutektikum nur, wenn die Senkrechte die Waagrechte trifft.',
+    },
+  },
+  {
+    id: 'wk-hebel-weg-sofort',
+    course: HEBEL,
+    name: 'Legierung erstarrt auf einmal',
+    wrongFormula: T`T_\text{Liq} = T_\text{Sol}`,
+    why: {
+      detailed: 'In einem eutektischen System erstarren bei einer einzigen Temperatur nur die reinen Stoffe und die eutektische Zusammensetzung. Folge der Senkrechten der Legierung unter die Liquidus: Prüfe, ob dort sofort ein Feld kommt, in dem alles fest ist.',
+      short: 'Folge der Senkrechten unter die Liquidus.',
+    },
+  },
+  // ---------------------------------------------------------------- Gewichts- und Atomprozent (Schritt 3a-2, generators/prozent.ts)
+  {
+    id: 'wk-hebel-at-gleich',
+    course: HEBEL,
+    name: 'Gewichtsprozent als Atomprozent übernommen',
+    wrongFormula: T`x_\mathrm{B} = w_\mathrm{B}`,
+    why: {
+      detailed: 'Gewichtsprozent zählen die Masse, Atomprozent die Zahl der Atome. Weil die Atome verschieden schwer sind, ergeben beide verschiedene Zahlen; umgerechnet wird über die Molmassen.',
+      short: 'Masse und Zahl der Atome sind verschiedene Größen.',
+    },
+  },
+  {
+    id: 'wk-hebel-at-richtung',
+    course: HEBEL,
+    name: 'Mit der Molmasse malgenommen statt geteilt (oder umgekehrt)',
+    wrongFormula: T`n = m \cdot M\ \text{statt}\ n = \frac{m}{M}`,
+    why: {
+      detailed: T`Stoffmenge ist Masse durch Molmasse, $n = \frac{m}{M}$; Masse ist Stoffmenge mal Molmasse, $m = n \cdot M$. Von Gewichts- zu Atomprozent teilt man also durch die Molmassen, von Atom- zu Gewichtsprozent nimmt man mit ihnen mal. Probe: Der schwerere Stoff hat weniger Atom- als Gewichtsprozent.`,
+      short: 'Von der Masse zur Stoffmenge teilt man durch die Molmasse.',
+    },
+  },
+  {
+    id: 'wk-hebel-at-molmasse',
+    course: HEBEL,
+    name: 'Molmasse des anderen Stoffs genommen',
+    wrongFormula: T`n_\mathrm{B} = \frac{m_\mathrm{B}}{M_\mathrm{A}}`,
+    why: {
+      detailed: 'Jeder Stoff wird mit seiner eigenen Molmasse umgerechnet: die Masse von B mit der Molmasse von B. Prüfe, zu welchem Element die Molmasse gehört, die du einsetzt.',
+      short: 'Jeder Stoff mit seiner eigenen Molmasse.',
+    },
+  },
+  {
+    id: 'wk-hebel-at-masse',
+    course: HEBEL,
+    name: 'Anteil des anderen Stoffs eingesetzt',
+    wrongFormula: T`n_\mathrm{B} = \frac{m_\mathrm{A}}{M_\mathrm{B}}`,
+    why: {
+      detailed: 'Für den gefragten Stoff gehören Masse (bzw. Stoffmenge) und Molmasse desselben Stoffs zusammen. In der Rechnung steckt aber der Anteil des anderen Stoffs, also der Rest bis 100.',
+      short: 'Masse und Molmasse müssen zum selben Stoff gehören.',
+    },
+  },
+  {
+    id: 'wk-hebel-at-verhaeltnis',
+    course: HEBEL,
+    name: 'Verhältnis statt Anteil',
+    wrongFormula: T`x_\mathrm{B} = \frac{n_\mathrm{B}}{n_\mathrm{A}}`,
+    why: {
+      detailed: 'Ein Anteil teilt durch das Ganze: die Stoffmenge (oder Masse) des einen Stoffs durch die Summe beider. Durch den anderen Stoff allein geteilt ergibt sich ein Verhältnis, kein Anteil.',
+      short: 'Anteil: durch die Summe beider teilen.',
+    },
+  },
+  {
+    id: 'wk-hebel-at-anderer',
+    course: HEBEL,
+    name: 'Anteil des anderen Stoffs als Ergebnis',
+    wrongFormula: T`x_\mathrm{B} = 1 - \frac{n_\mathrm{B}}{n_\mathrm{A} + n_\mathrm{B}}`,
+    why: {
+      detailed: 'Die Rechnung ist richtig, aber für den anderen Stoff: Oben im Bruch muss der gefragte Stoff stehen. Beide Anteile ergeben zusammen 100 %.',
+      short: 'Oben im Bruch steht der gefragte Stoff.',
+    },
+  },
 ]

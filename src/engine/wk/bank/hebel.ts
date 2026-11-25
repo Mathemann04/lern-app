@@ -1,9 +1,11 @@
-import type { MultiChoice, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
-import { phaseSystemById } from '../phaseDiagram.ts'
+import type { MatchQuestion, MultiChoice, OrderQuestion, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
+import { rat, ratToNumber } from '../../rational.ts'
+import { convert } from '../generators/prozent.ts'
+import { diagramOf, eutecticStructure, phaseSystemById } from '../phaseDiagram.ts'
 
-// Wissensfragen im Thema „Hebelgesetz und Gefüge“ (M5 Schritt 3a-1: sechs je Stufe, ab 3a-2 fünfzehn). In eigenen Worten
+// Wissensfragen im Thema „Hebelgesetz und Gefüge“ (M5 Schritt 3a-1: sechs je Stufe, seit 3a-2 fünfzehn). In eigenen Worten
 // nach docs/WERKSTOFFKUNDE.md, Kapitel 5 (Schemata 4 bis 6); Regeln in docs/REGELN-WERKSTOFFKUNDE.md. Nummern: Stufe · 100 +
-// laufende Nummer, nie neu vergeben, gelöschte kommen in retired. Unterthemen: hebel, phasen, gefuege, massen. Die
+// laufende Nummer, nie neu vergeben, gelöschte kommen in retired. Unterthemen: hebel, phasen, gefuege, massen, weg, prozent. Die
 // Rechnungen erzeugt generators/hebel.ts. Zahlen in Fragen kommen aus den Eckwerten der Zweistoffsysteme, nie von Hand.
 
 const T = String.raw
@@ -21,6 +23,14 @@ const multiAt =
   (spec: MultiSpec): MultiChoice => ({ ...spec, kind: 'multi', level, correct: spec.correct.map((text, i) => ({ id: `r${i + 1}`, text })) })
 
 const single = (q: Omit<SingleChoice, 'kind'>): SingleChoice => ({ ...q, kind: 'single' })
+const match = (q: Omit<MatchQuestion, 'kind'>): MatchQuestion => ({ ...q, kind: 'match' })
+const order = (q: Omit<OrderQuestion, 'kind'>): OrderQuestion => ({ ...q, kind: 'order' })
+
+const WEG_KARTE = ['wk-hebel-weg']
+const PROZENT_KARTE = ['wk-hebel-prozent']
+const PROZENT_REF = 'Skript Kapitel 5 (Gewichts- und Atomprozent)'
+// Zahl mit Dezimalkomma für Texte in KaTeX, auf eine Nachkommastelle
+const dec = (x: number) => (Math.round(x * 10) / 10).toString().replace('.', '{,}')
 
 // Grenze von β in einem erfundenen System mit Randlöslichkeit (Eckwert der Engine)
 const RAND = phaseSystemById('ab-rand-2')
@@ -497,6 +507,735 @@ const KRISTALLE_WACHSEN = single({
   ref: HEBEL,
 })
 
+// ================================================================ Schritt 3a-2: Grundlagen
+
+// Zahlen aus den Eckwerten erfundener Systeme
+const EUT2 = phaseSystemById('ab-eutektisch-2')
+if (EUT2?.type !== 'eutectic') throw new Error('ab-eutektisch-2 fehlt')
+const RAND1 = phaseSystemById('ab-rand-1')
+if (RAND1?.type !== 'eutecticSolubility') throw new Error('ab-rand-1 fehlt')
+// zwei untereutektische Legierungen, die eine weit, die andere nahe an c_E
+const [FAR, NEAR] = [EUT2.cE - 20, EUT2.cE - 5]
+// Anteil der Schmelze in der Frage „Summe“
+const W_S = 35
+
+const KONODE_WAAGRECHT = single({
+  id: 'wk-hb-konode-waagrecht',
+  no: 107,
+  level: 1,
+  fact: 'hb-konode-waagrecht',
+  part: 'hebel',
+  title: 'Warum waagrecht?',
+  prompt: 'Warum liegt die Konode im Zustandsdiagramm waagrecht?',
+  correct: { id: 'r', text: 'Weil beide Phasen im Gleichgewicht dieselbe Temperatur haben' },
+  wrong: [
+    { id: 'f1', text: 'Weil beide Phasen dieselbe Zusammensetzung haben wie die Legierung', misconception: 'wk-mis-hb-zusammensetzung', why: { detailed: 'Die Enden der Konode liegen bei verschiedenen Zusammensetzungen; gerade darum gibt es zwei Phasen. Waagrecht heißt im Diagramm etwas anderes: gleiche Höhe auf der senkrechten Achse.', short: 'Die Enden haben verschiedene Zusammensetzungen.' } },
+    { id: 'f2', text: 'Weil die Hebelarme Temperaturabstände sind, die waagrecht abgetragen werden', misconception: 'wk-mis-hb-temperatur' },
+    { id: 'f3', text: 'Weil sie immer von einer Achse bis zur anderen reicht', misconception: 'wk-mis-hb-achse' },
+    { id: 'f4', text: 'Weil von beiden Phasen immer gleich viel vorhanden ist', misconception: 'wk-mis-hb-gleich' },
+  ],
+  hint: 'Welche Größe steht auf der senkrechten Achse, und was bleibt längs einer Waagrechten gleich?',
+  explanation: {
+    detailed: 'Senkrecht ist die Temperatur aufgetragen. Im Gleichgewicht haben Schmelze und Kristalle dieselbe Temperatur wie die ganze Legierung; deshalb verbindet die Konode ihre Zusammensetzungen auf gleicher Höhe, also waagrecht.',
+    short: 'Gleiche Temperatur für beide Phasen.',
+  },
+  cards: GESETZ_KARTE,
+  ref: KAPITEL,
+})
+
+const SUMME = single({
+  id: 'wk-hb-summe',
+  no: 108,
+  level: 1,
+  fact: 'hb-summe',
+  part: 'hebel',
+  title: 'Zwei Anteile',
+  prompt: T`Im Feld $S + \alpha$ ist der Anteil der Schmelze $w_S = ${W_S}\,\%$. Wie groß ist der Anteil der α-Mischkristalle?`,
+  correct: { id: 'r', text: T`$w_\alpha = ${100 - W_S}\,\%$, zusammen sind es $100\,\%$` },
+  wrong: [
+    { id: 'f1', text: T`$w_\alpha = ${W_S}\,\%$, genauso viel wie die Schmelze`, misconception: 'wk-mis-hb-summe' },
+    { id: 'f2', text: T`$w_\alpha = 50\,\%$, weil es zwei Phasen sind`, misconception: 'wk-mis-hb-gleich' },
+    { id: 'f3', text: 'Ohne die Hebelarme lässt sich das nicht sagen', misconception: 'wk-mis-hb-summe' },
+    { id: 'f4', text: T`So viel, wie die Legierung B enthält, also $c_0$`, misconception: 'wk-mis-hb-zusammensetzung' },
+  ],
+  hint: 'Aus welchen Phasen besteht die Legierung in diesem Feld, und aus welchen nicht?',
+  explanation: {
+    detailed: T`Im Feld $S + \alpha$ besteht die Legierung nur aus Schmelze und α-Mischkristallen. Die beiden Anteile ergeben zusammen $100\,\%$: $w_\alpha = 100\,\% - ${W_S}\,\% = ${100 - W_S}\,\%$.`,
+    short: T`$w_\alpha = 100\,\% - w_S$.`,
+  },
+  cards: GESETZ_KARTE,
+  ref: HEBEL,
+})
+
+const BEGRIFFE = match({
+  id: 'wk-hb-begriffe',
+  no: 109,
+  level: 1,
+  fact: 'hb-begriffe',
+  part: 'hebel',
+  title: 'Begriffe am Hebel',
+  prompt: 'Ordne jedem Begriff zu, was er am Hebel auf der Konode ist.',
+  pairs: [
+    { id: 'drehpunkt', left: 'Drehpunkt', right: T`die Legierung $c_0$` },
+    { id: 'arm-a', left: T`Arm $a$`, right: T`vom linken Ende bis $c_0$` },
+    { id: 'arm-b', left: T`Arm $b$`, right: T`von $c_0$ bis zum rechten Ende` },
+    { id: 'enden', left: 'Enden der Konode', right: 'Zusammensetzungen der beiden Phasen' },
+    { id: 'anteil', left: 'Anteil einer Phase', right: 'Arm gegenüber durch die ganze Konode' },
+    { id: 'verhaeltnis', left: 'Verhältnis der Massen', right: 'ein Arm durch den anderen' },
+  ],
+  traps: [
+    { pair: 'arm-a', right: T`von $c_0$ bis zum rechten Ende`, misconception: 'wk-mis-hb-arme-seite' },
+    { pair: 'anteil', right: 'ein Arm durch den anderen', misconception: 'wk-mis-hb-verhaeltnis-anteil' },
+    { pair: 'verhaeltnis', right: 'Arm gegenüber durch die ganze Konode', misconception: 'wk-mis-hb-verhaeltnis-anteil' },
+  ],
+  hint: 'Der Drehpunkt ist die Legierung, die Arme heißen nach ihrer Lage. Was teilt man für einen Anteil, was für ein Verhältnis?',
+  explanation: {
+    detailed: T`Die Konode ist der Hebel, die Legierung $c_0$ sein Drehpunkt. $a$ reicht vom linken Ende bis $c_0$, $b$ von $c_0$ bis zum rechten Ende. An den Enden liest man die Zusammensetzungen der Phasen ab. Für den Anteil teilt man den Arm gegenüber durch die ganze Konode, für das Verhältnis der Massen einen Arm durch den anderen.`,
+    short: T`Drehpunkt $c_0$, $a$ links, $b$ rechts; Anteil durch die ganze Konode, Verhältnis Arm durch Arm.`,
+  },
+  cards: GESETZ_KARTE,
+  ref: HEBEL,
+})
+
+const GEFUEGE_BEGRIFFE = match({
+  id: 'wk-hb-gefuege-begriffe',
+  no: 110,
+  level: 1,
+  fact: 'hb-gefuege-begriffe',
+  part: 'gefuege',
+  title: 'Begriffe zum Gefüge',
+  prompt: 'Ordne jedem Begriff zu, was er beim Erstarren einer untereutektischen Legierung bedeutet.',
+  pairs: [
+    { id: 'primaer', left: 'Primärkristalle', right: 'wachsen als Erste, ab der Liquidus' },
+    { id: 'restschmelze', left: 'Restschmelze', right: 'Schmelze, die neben den wachsenden Kristallen übrig ist' },
+    { id: 'eutektikum', left: 'Eutektikum', right: 'feines Gemenge zweier Phasen, erstarrt zuletzt' },
+    { id: 'phase', left: 'Phase', right: 'in sich gleichartiger Bestandteil' },
+  ],
+  traps: [
+    { pair: 'primaer', right: 'feines Gemenge zweier Phasen, erstarrt zuletzt', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { pair: 'eutektikum', right: 'wachsen als Erste, ab der Liquidus', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { pair: 'eutektikum', right: 'in sich gleichartiger Bestandteil', misconception: 'wk-mis-hb-eutektikum-phase' },
+  ],
+  hint: 'Was wächst zuerst, was bleibt übrig, und woraus entsteht am Ende das Eutektikum?',
+  explanation: {
+    detailed: 'An der Liquidus wachsen die Primärkristalle. Daneben bleibt Restschmelze übrig, die bei der eutektischen Temperatur zuletzt als Eutektikum erstarrt: ein feines Gemenge aus zwei Phasen. Eine Phase dagegen ist ein in sich gleichartiger Bestandteil.',
+    short: 'Primärkristalle zuerst, Restschmelze wird zuletzt Eutektikum (zwei Phasen).',
+  },
+  cards: GEFUEGE_KARTE,
+  ref: GEFUEGE,
+})
+
+const WEG_ORDNEN = order({
+  id: 'wk-hb-weg-ordnen',
+  no: 111,
+  level: 1,
+  fact: 'hb-weg-stadien',
+  part: 'weg',
+  title: 'Stadien der Erstarrung',
+  prompt: 'Zwei Stoffe A und B lösen sich im Festen nicht. Eine untereutektische Legierung kühlt langsam aus der Schmelze ab. Bring die Stadien in die richtige Reihenfolge.',
+  items: [
+    { id: 'schmelze', text: 'nur Schmelze über der Liquidus' },
+    { id: 'erste', text: 'an der Liquidus wachsen die ersten A-Kristalle' },
+    { id: 'wachsen', text: 'A-Kristalle wachsen, die Restschmelze wird reicher an B' },
+    { id: 'eutektikum', text: 'bei der eutektischen Temperatur erstarrt die Restschmelze als Eutektikum' },
+    { id: 'fest', text: 'A-Kristalle liegen fest im Eutektikum' },
+  ],
+  first: 'zuerst (heiß)',
+  last: 'zuletzt (kalt)',
+  traps: [
+    { kind: 'swap', before: 'eutektikum', after: 'erste', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { kind: 'swap', before: 'fest', after: 'wachsen', misconception: 'wk-mis-hb-sofort' },
+  ],
+  hint: 'Gehe die Senkrechte der Legierung von oben nach unten durch. Woraus entsteht das Eutektikum?',
+  explanation: {
+    detailed: 'Über der Liquidus ist alles flüssig. An der Liquidus wachsen die ersten A-Kristalle; sie nehmen A aus der Schmelze, die Restschmelze wird reicher an B. Bei der eutektischen Temperatur erstarrt sie als Eutektikum. Darunter liegen die A-Kristalle fest im Eutektikum.',
+    short: 'Schmelze, erste A-Kristalle, Wachstum, Eutektikum, fest.',
+  },
+  cards: WEG_KARTE,
+  ref: GEFUEGE,
+})
+
+const SENKRECHTE = single({
+  id: 'wk-hb-senkrechte',
+  no: 112,
+  level: 1,
+  fact: 'hb-weg-senkrechte',
+  part: 'weg',
+  title: 'Wo liest man den Weg ab?',
+  prompt: 'Wie liest man im Zustandsdiagramm ab, was beim langsamen Abkühlen einer Legierung nacheinander geschieht?',
+  correct: { id: 'r', text: T`Auf der Senkrechten bei $c_0$, von oben nach unten, Linie für Linie` },
+  wrong: [
+    { id: 'f1', text: 'Auf einer Waagrechten bei der Schmelztemperatur, von links nach rechts', misconception: 'wk-mis-hb-weg-waagrecht', why: { detailed: 'Auf einer Waagrechten ändert sich die Zusammensetzung bei gleicher Temperatur. Überlege, welche der beiden Größen sich ändert, wenn eine Legierung abkühlt.', short: 'Was ändert sich beim Abkühlen?' } },
+    { id: 'f2', text: 'Entlang der Liquidus, vom Schmelzpunkt bis zum tiefsten Punkt', misconception: 'wk-mis-hb-weg-waagrecht', why: { detailed: 'Entlang der Liquidus wandert die Restschmelze, nicht die Legierung. Die Legierung selbst behält ihre Zusammensetzung, nur die Temperatur sinkt.', short: 'Entlang der Liquidus wandert die Restschmelze.' } },
+    { id: 'f3', text: T`Auf der Senkrechten bei $c_0$, von unten nach oben`, misconception: 'wk-mis-hb-weg-waagrecht', why: { detailed: 'Die Richtung passt hier nicht zum Vorgang. Überlege, wo auf der Achse die hohen Temperaturen stehen und wohin sich ein abkühlender Punkt bewegt.', short: 'Wo stehen die hohen Temperaturen?' } },
+    { id: 'f4', text: T`Auf der Senkrechten bei $c_E$, weil dort das Eutektikum entsteht`, misconception: 'wk-mis-hb-immer-eutektikum', why: { detailed: T`Die Senkrechte bei $c_E$ gehört zur eutektischen Legierung. Jede andere Legierung hat ihre eigene Senkrechte bei ihrer Zusammensetzung.`, short: T`$c_E$ gehört zur eutektischen Legierung.` } },
+  ],
+  hint: 'Was ändert sich beim Abkühlen, die Zusammensetzung der Legierung oder ihre Temperatur?',
+  explanation: {
+    detailed: T`Die Legierung behält beim Abkühlen ihre Zusammensetzung $c_0$; nur die Temperatur sinkt. Ihr Weg ist deshalb die Senkrechte bei $c_0$, von oben nach unten. Jede Linie, die sie schneidet, markiert eine Änderung: Beginn der Erstarrung, Ende, Eutektikum oder Ausscheidung.`,
+    short: T`Senkrechte bei $c_0$, von oben nach unten.`,
+  },
+  cards: WEG_KARTE,
+  ref: KAPITEL,
+})
+
+const MEHR_PRIMAER = single({
+  id: 'wk-hb-mehr-primaer',
+  no: 113,
+  level: 1,
+  fact: 'hb-mehr-primaer',
+  part: 'gefuege',
+  title: 'Mehr Primärkristalle',
+  prompt: T`Ein eutektisches System hat $c_E = ${EUT2.cE}\,\%$ B. Welche Legierung enthält direkt unter der eutektischen Temperatur mehr Primärkristalle?`,
+  correct: { id: 'r', text: T`Die mit $${FAR}\,\%$ B, weil sie weiter von $c_E$ entfernt liegt` },
+  wrong: [
+    { id: 'f1', text: T`Die mit $${NEAR}\,\%$ B, weil sie mehr B enthält`, misconception: 'wk-mis-hb-eigener-arm' },
+    { id: 'f2', text: 'Beide gleich viel, weil beide untereutektisch sind', misconception: 'wk-mis-hb-gleich' },
+    { id: 'f3', text: 'Keine, unter der eutektischen Temperatur ist alles Eutektikum', misconception: 'wk-mis-hb-alles-eutektikum' },
+    { id: 'f4', text: T`Die mit $${NEAR}\,\%$ B, weil sie näher an der Liquidus liegt`, misconception: 'wk-mis-hb-ce-ende' },
+  ],
+  hint: T`Der Gefügehebel reicht von den Primärkristallen bis $c_E$. Wo liegt die Legierung mit vielen Primärkristallen auf diesem Hebel?`,
+  explanation: {
+    detailed: T`Für den Gefügeanteil liegt der Hebel zwischen den Primärkristallen und dem Eutektikum bei $c_E$. Je weiter die Legierung von $c_E$ weg liegt, desto näher ist sie an den Primärkristallen und desto mehr davon enthält sie. Nahe an $c_E$ ist fast alles Eutektikum.`,
+    short: T`Weiter weg von $c_E$ heißt mehr Primärkristalle.`,
+  },
+  cards: GEFUEGE_KARTE,
+  ref: GEFUEGE,
+})
+
+const INTERVALL = single({
+  id: 'wk-hb-intervall',
+  no: 114,
+  level: 1,
+  fact: 'hb-weg-intervall',
+  part: 'weg',
+  title: 'Über ein Intervall',
+  prompt: 'In einem eutektischen System kühlt eine Legierung langsam ab, die nicht genau eutektisch zusammengesetzt ist. Wie erstarrt sie?',
+  correct: { id: 'r', text: 'Über einen Temperaturbereich, nicht bei einer Temperatur' },
+  wrong: [
+    { id: 'f1', text: 'Bei einer einzigen Temperatur, genau wie ein reines Metall', misconception: 'wk-mis-hb-sofort', why: { detailed: 'Ein reines Metall hat eine Schmelztemperatur, weil sich nichts entmischen kann. Prüfe, ob das für eine Mischung zweier Stoffe auch gelten muss.', short: 'Prüfe, ob eine Mischung sich wie ein reiner Stoff verhalten muss.' } },
+    { id: 'f2', text: 'Bei der Schmelztemperatur ihres Grundmetalls', misconception: 'wk-mis-hb-schmelztemperatur' },
+    { id: 'f3', text: 'Erst bei Raumtemperatur, bis dahin bleibt Schmelze übrig', misconception: 'wk-mis-hb-rest-schmelze' },
+    { id: 'f4', text: 'Auf einmal an der Liquidus, danach ändert sich nichts mehr', misconception: 'wk-mis-hb-sofort', why: { detailed: 'Folge der Senkrechten der Legierung: Prüfe, ob sie unter der Liquidus sofort in ein Feld kommt, in dem alles fest ist.', short: 'Folge der Senkrechten unter die Liquidus.' } },
+  ],
+  hint: 'Was liegt im Diagramm zwischen der Liquidus und der Linie, unter der alles fest ist?',
+  explanation: {
+    detailed: 'Zwischen der Liquidus und der Solidus (bzw. der eutektischen Waagrechten) liegt ein Feld mit Schmelze und Kristallen. Eine Legierung durchläuft es beim Abkühlen: Sie erstarrt über einen Temperaturbereich. In einem eutektischen System erstarren bei einer Temperatur nur die reinen Stoffe und die eutektische Legierung.',
+    short: 'Über einen Temperaturbereich zwischen den Linien.',
+  },
+  cards: WEG_KARTE,
+  ref: KAPITEL,
+})
+
+const ENDE = single({
+  id: 'wk-hb-ende',
+  no: 115,
+  level: 1,
+  fact: 'hb-weg-ende',
+  part: 'weg',
+  title: 'Die letzte Schmelze',
+  prompt: 'Zwei Stoffe lösen sich im Festen nicht. Wo ist bei einer untereutektischen Legierung die letzte Schmelze aufgebraucht?',
+  correct: { id: 'r', text: 'Auf der eutektischen Waagrechten, als Eutektikum' },
+  wrong: [
+    { id: 'f1', text: 'Schon an der Liquidus, wo die ersten Kristalle wachsen', misconception: 'wk-mis-hb-sofort' },
+    { id: 'f2', text: 'Erst bei Raumtemperatur, wenn alles abgekühlt ist', misconception: 'wk-mis-hb-rest-schmelze' },
+    { id: 'f3', text: 'Bei der Schmelztemperatur des reinen Stoffs A', misconception: 'wk-mis-hb-schmelztemperatur' },
+    { id: 'f4', text: T`Wenn die Restschmelze wieder die Zusammensetzung $c_0$ erreicht hat`, misconception: 'wk-mis-hb-weg-c0' },
+  ],
+  hint: 'Wohin wandert die Restschmelze, während die Kristalle wachsen, und was geschieht mit ihr dort?',
+  explanation: {
+    detailed: T`Die Restschmelze wandert entlang der Liquidus bis $c_E$. Bei der eutektischen Temperatur erstarrt sie auf einmal als Eutektikum; danach ist keine Schmelze mehr da.`,
+    short: 'Auf der eutektischen Waagrechten.',
+  },
+  cards: WEG_KARTE,
+  ref: GEFUEGE,
+})
+
+// ================================================================ Schritt 3a-2: Vertiefung
+
+// Bronze CuSn8: Atomprozent Zinn aus den Molmassen der Chemie (Werte wie im PSE der App)
+const SN_W = 8
+const SN_AT = ratToNumber(convert('Cu', 'Sn', rat(SN_W), true))
+const SN_AT_FALSCH = ratToNumber(convert('Cu', 'Sn', rat(SN_W), false))
+
+const ZWEI_HEBEL = single({
+  id: 'wk-hb-zwei-hebel',
+  no: 207,
+  level: 2,
+  fact: 'hb-zwei-hebel',
+  part: 'gefuege',
+  title: 'Phasenhebel und Gefügehebel',
+  prompt: T`Eine untereutektische Legierung mit Randlöslichkeit, direkt unter der eutektischen Temperatur: Wie unterscheiden sich der Hebel für die Phasen α und β und der Hebel für das Gefüge?`,
+  correct: { id: 'r', text: T`Der Phasenhebel reicht bis zur Grenze von β, der Gefügehebel nur bis $c_E$` },
+  wrong: [
+    { id: 'f1', text: T`Beide reichen bis $c_E$ und ergeben dieselben Anteile`, misconception: 'wk-mis-hb-phase-gefuege' },
+    { id: 'f2', text: T`Der Gefügehebel reicht bis zur Grenze von β, der Phasenhebel nur bis $c_E$`, misconception: 'wk-mis-hb-ce-ende' },
+    { id: 'f3', text: 'Beide reichen von Achse zu Achse', misconception: 'wk-mis-hb-achse' },
+    { id: 'f4', text: 'Der Gefügehebel liegt senkrecht, der Phasenhebel waagrecht', misconception: 'wk-mis-hb-temperatur' },
+  ],
+  hint: 'Was liegt am rechten Ende jedes Hebels: eine Phase oder ein Gefügebestandteil?',
+  explanation: {
+    detailed: T`Beide liegen auf der eutektischen Waagrechten und beginnen bei der Grenze von α. Der Phasenhebel verbindet die Phasen α und β, reicht also bis zur Grenze von β. Der Gefügehebel verbindet die Gefügebestandteile Primärkristalle und Eutektikum, reicht also nur bis $c_E$.`,
+    short: T`Phasen: bis zur Grenze von β; Gefüge: bis $c_E$.`,
+  },
+  cards: GEFUEGE_KARTE,
+  ref: GEFUEGE,
+})
+
+const RANDFELD = single({
+  id: 'wk-hb-randfeld',
+  no: 208,
+  level: 2,
+  fact: 'hb-weg-randfeld',
+  part: 'weg',
+  title: 'Legierung im Randfeld',
+  prompt: 'In einem eutektischen System mit Randlöslichkeit liegt eine Legierung links vom Ende der eutektischen Waagrechten. Enthält sie nach langsamem Erstarren Eutektikum?',
+  correct: { id: 'r', text: 'Nein, sie erstarrt vorher ganz zu α-Mischkristallen' },
+  wrong: [
+    { id: 'f1', text: 'Ja, denn jede Legierung eines eutektischen Systems enthält Eutektikum', misconception: 'wk-mis-hb-immer-eutektikum' },
+    { id: 'f2', text: T`Ja, so viel, wie der Hebel von der Achse bis $c_E$ ergibt`, misconception: 'wk-mis-hb-achse' },
+    { id: 'f3', text: 'Nein, denn sie bleibt bis Raumtemperatur teilweise flüssig', misconception: 'wk-mis-hb-rest-schmelze', why: { detailed: 'Folge der Senkrechten nach unten: Unter der Solidus gibt es kein Feld mit Schmelze mehr.', short: 'Unter der Solidus gibt es keine Schmelze.' } },
+    { id: 'f4', text: 'Ja, denn sie erstarrt an der Liquidus auf einmal zu Eutektikum', misconception: 'wk-mis-hb-sofort' },
+  ],
+  hint: 'Folge der Senkrechten nach unten. Ist bei der eutektischen Temperatur noch Schmelze übrig?',
+  explanation: {
+    detailed: 'Die Senkrechte der Legierung läuft am Ende der eutektischen Waagrechten vorbei. Sie verlässt das Feld mit Schmelze und Kristallen an der Solidus: Dort ist alles zu α erstarrt, bevor die eutektische Temperatur erreicht ist. Ohne Restschmelze bei dieser Temperatur gibt es kein Eutektikum.',
+    short: 'Nein, sie erstarrt vorher ganz zu α.',
+  },
+  cards: WEG_KARTE,
+  ref: 'Skript Kapitel 5, Aufgabenblatt',
+})
+
+const AUSSCHEIDUNG = single({
+  id: 'wk-hb-ausscheidung',
+  no: 209,
+  level: 2,
+  fact: 'hb-weg-ausscheidung',
+  part: 'weg',
+  title: 'Ausscheidung an der Solvus',
+  prompt: 'Eine Legierung ist ganz zu α-Mischkristallen erstarrt. Beim weiteren Abkühlen trifft ihre Senkrechte die Solvus. Warum scheidet sich darunter β aus?',
+  correct: { id: 'r', text: 'Weil α beim Abkühlen weniger B lösen kann als vorher' },
+  wrong: [
+    { id: 'f1', text: 'Weil α beim Abkühlen mehr B lösen kann und dafür β bildet', misconception: 'wk-mis-hb-loeslich-steigt' },
+    { id: 'f2', text: 'Weil dort die letzte Schmelze zu β erstarrt', misconception: 'wk-mis-hb-rest-schmelze', why: { detailed: 'Die Aufgabe sagt, die Legierung sei schon ganz zu α erstarrt. Die Solvus liegt im Festen.', short: 'Die Solvus liegt im Festen.' } },
+    { id: 'f3', text: 'Weil sich an der Solvus Eutektikum bildet', misconception: 'wk-mis-hb-immer-eutektikum' },
+    { id: 'f4', text: 'Weil α beim Abkühlen B aus der Umgebung aufnimmt, bis es übersättigt ist', misconception: 'wk-mis-hb-loeslich-steigt' },
+  ],
+  hint: 'Wie verläuft die Solvus nach unten? Was bedeutet das für die Löslichkeit von B in α?',
+  explanation: {
+    detailed: 'Die Solvus zeigt, wie viel B der α-Mischkristall höchstens lösen kann; zu tieferen Temperaturen hin wird das weniger. Unter der Solvus enthält α mehr B, als es lösen kann. Das überschüssige B scheidet sich als zweite Phase β aus.',
+    short: 'Die Löslichkeit sinkt, B scheidet sich als β aus.',
+  },
+  cards: WEG_KARTE,
+  ref: KAPITEL,
+})
+
+const WEG_ZUORDNEN = match({
+  id: 'wk-hb-weg-zuordnen',
+  no: 210,
+  level: 2,
+  fact: 'hb-weg-abschnitte',
+  part: 'weg',
+  title: 'Abschnitte der Senkrechten',
+  prompt: 'Eutektisches System mit Randlöslichkeit, untereutektische Legierung, deren Senkrechte die Waagrechte trifft: Ordne jedem Abschnitt der Senkrechten zu, was dort geschieht.',
+  pairs: [
+    { id: 'ueber', left: 'über der Liquidus', right: 'nur Schmelze' },
+    { id: 'liquidus', left: 'an der Liquidus', right: 'die ersten α-Mischkristalle wachsen' },
+    { id: 'zwischen', left: 'zwischen Liquidus und Waagrechter', right: T`α wächst, die Schmelze wandert nach $c_E$` },
+    { id: 'waagrechte', left: 'auf der eutektischen Waagrechten', right: 'die Restschmelze erstarrt als Eutektikum' },
+    { id: 'unter', left: 'unter der Waagrechten', right: 'aus α scheidet sich etwas β aus' },
+  ],
+  traps: [
+    { pair: 'liquidus', right: 'die Restschmelze erstarrt als Eutektikum', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { pair: 'unter', right: 'die Restschmelze erstarrt als Eutektikum', misconception: 'wk-mis-hb-rest-schmelze' },
+    { pair: 'zwischen', right: 'nur Schmelze', misconception: 'wk-mis-hb-sofort', why: { detailed: 'Unter der Liquidus wachsen schon Kristalle; dieses Feld enthält Schmelze und Kristalle nebeneinander.', short: 'Unter der Liquidus wachsen schon Kristalle.' } },
+  ],
+  hint: 'Gehe die Senkrechte von oben nach unten durch: Was ändert sich an jeder Linie?',
+  explanation: {
+    detailed: T`Über der Liquidus ist alles flüssig. An der Liquidus wachsen die ersten α-Mischkristalle, darunter wachsen sie weiter, und die Restschmelze wandert nach $c_E$. Auf der Waagrechten erstarrt die Restschmelze als Eutektikum. Darunter sinkt die Löslichkeit, aus α scheidet sich etwas β aus.`,
+    short: 'Schmelze, erste α, Wachstum, Eutektikum, Ausscheidung.',
+  },
+  cards: WEG_KARTE,
+  ref: KAPITEL,
+})
+
+const AT_WAS = single({
+  id: 'wk-hb-at-was',
+  no: 211,
+  level: 2,
+  fact: 'hb-at-was',
+  part: 'prozent',
+  title: 'Gewichts- oder Atomprozent',
+  prompt: 'Was unterscheidet Gewichtsprozent (Gew.-%) von Atomprozent (At.-%)?',
+  correct: { id: 'r', text: 'Gew.-% zählen den Anteil an der Masse, At.-% den Anteil an der Zahl der Atome' },
+  wrong: [
+    { id: 'f1', text: 'Nichts, es sind zwei Namen für dieselbe Zahl', misconception: 'wk-mis-hb-at-gleich', why: { detailed: 'Wären es zwei Namen für dieselbe Zahl, bräuchte man zum Umrechnen keine Molmassen. Überlege, wozu die Molmassen dabei dienen.', short: 'Wozu bräuchte man sonst die Molmassen?' } },
+    { id: 'f2', text: 'Gew.-% zählen den Anteil an der Zahl der Atome, At.-% den Anteil an der Masse', misconception: 'wk-mis-hb-at-vertauscht', why: { detailed: 'Hier sind die beiden vertauscht. Überlege, worauf die Wortteile „Gewicht“ und „Atom“ jeweils hinweisen.', short: 'Achte auf die Wortteile der Namen.' } },
+    { id: 'f3', text: 'At.-% sind die Atome des einen Stoffs durch die Atome des anderen', misconception: 'wk-mis-hb-at-verhaeltnis' },
+    { id: 'f4', text: 'Beide zählen die Masse, At.-% nur ohne die leichten Elemente', misconception: 'wk-mis-hb-at-gleich', why: { detailed: 'Ein Anteil, der manche Elemente einfach weglässt, ergäbe zusammen keine 100 %. Überlege, was bei At.-% gezählt wird.', short: 'Ohne manche Elemente kämen keine 100 % zusammen.' } },
+  ],
+  hint: 'Der Name sagt, was gezählt wird.',
+  explanation: {
+    detailed: 'Gewichtsprozent geben an, welcher Teil der Masse auf einen Stoff entfällt; die Achse der Zustandsdiagramme und die Kurznamen nutzen sie. Atomprozent geben an, welcher Teil aller Atome zu einem Stoff gehört. Weil Atome verschieden schwer sind, ergeben sich verschiedene Zahlen.',
+    short: 'Gew.-%: Masse; At.-%: Zahl der Atome.',
+  },
+  cards: PROZENT_KARTE,
+  ref: PROZENT_REF,
+})
+
+const AT_SCHWER = single({
+  id: 'wk-hb-at-schwer',
+  no: 212,
+  level: 2,
+  fact: 'hb-at-schwer',
+  part: 'prozent',
+  title: 'Schwere Atome',
+  prompt: T`Bronze CuSn${SN_W} enthält $${SN_W}\,\%$ Zinn nach der Masse. Ein Zinnatom ist fast doppelt so schwer wie ein Kupferatom. Wie groß ist der Anteil Zinn nach der Zahl der Atome?`,
+  correct: { id: 'r', text: T`Kleiner, etwa $${dec(SN_AT)}\,\%$, weil Zinnatome schwer sind` },
+  wrong: [
+    { id: 'f1', text: T`Genau $${SN_W}\,\%$, denn die Zahl gilt für Masse und Atome gleich`, misconception: 'wk-mis-hb-at-gleich' },
+    { id: 'f2', text: T`Größer, etwa $${dec(SN_AT_FALSCH)}\,\%$, weil schwere Atome mehr zählen`, misconception: 'wk-mis-hb-at-richtung' },
+    { id: 'f3', text: T`Etwa $${100 - SN_W}\,\%$, denn der Rest bis $100\,\%$ zählt die Atome`, misconception: 'wk-mis-hb-at-verhaeltnis', why: { detailed: 'Der Rest bis 100 % gehört zum Kupfer. Gefragt ist der Anteil des Zinns, nur in einer anderen Zählweise.', short: 'Der Rest bis 100 % gehört zum Kupfer.' } },
+    { id: 'f4', text: T`Größer, weil At.-% die Masse zählen und Zinn schwer ist`, misconception: 'wk-mis-hb-at-vertauscht' },
+  ],
+  hint: 'Für eine bestimmte Masse Zinn: Braucht man dafür viele oder wenige Zinnatome?',
+  explanation: {
+    detailed: T`Zinnatome sind schwer: Schon wenige davon ergeben $${SN_W}\,\%$ der Masse. Nach der Zahl der Atome ist der Anteil deshalb kleiner, mit den Molmassen gerechnet etwa $${dec(SN_AT)}\,\%$.`,
+    short: T`Kleiner, etwa $${dec(SN_AT)}\,\%$.`,
+  },
+  cards: PROZENT_KARTE,
+  ref: PROZENT_REF,
+})
+
+const HEBEL_ORDNEN = order({
+  id: 'wk-hb-hebel-ordnen',
+  no: 213,
+  level: 2,
+  fact: 'hb-vorgehen',
+  part: 'hebel',
+  title: 'Vorgehen beim Hebelgesetz',
+  prompt: 'Bring die Schritte beim Rechnen mit dem Hebelgesetz in die richtige Reihenfolge.',
+  items: [
+    { id: 'feld', text: 'Feld des Punkts bestimmen: liegen dort zwei Phasen?' },
+    { id: 'konode', text: 'Konode waagrecht durch den Punkt ziehen' },
+    { id: 'enden', text: 'Zusammensetzungen an den Enden ablesen' },
+    { id: 'arme', text: 'Arme a und b ausrechnen' },
+    { id: 'anteil', text: 'Anteile über Kreuz berechnen' },
+    { id: 'probe', text: T`Probe: $w_S \cdot c_S + w_\alpha \cdot c_\alpha = c_0$` },
+  ],
+  first: 'zuerst',
+  last: 'zuletzt',
+  traps: [
+    { kind: 'swap', before: 'konode', after: 'feld', misconception: 'wk-mis-hb-einphasig' },
+    { kind: 'swap', before: 'arme', after: 'enden', misconception: 'wk-mis-hb-achse' },
+  ],
+  hint: 'Ohne zwei Phasen gibt es keine Konode, und ohne die Enden keine Arme.',
+  explanation: {
+    detailed: 'Zuerst prüft man, ob der Punkt in einem Zweiphasenfeld liegt; nur dann gibt es eine Konode. Man zieht sie waagrecht, liest an ihren Enden die Zusammensetzungen ab, rechnet daraus die Arme und über Kreuz die Anteile. Zum Schluss prüft man mit der Massenbilanz: Das B beider Phasen zusammen muss wieder den Gehalt der Legierung ergeben.',
+    short: 'Feld, Konode, Enden, Arme, Anteile, Probe mit der Massenbilanz.',
+  },
+  cards: GESETZ_KARTE,
+  ref: HEBEL,
+})
+
+const ENDEN_UNTEN = single({
+  id: 'wk-hb-enden-unten',
+  no: 214,
+  level: 2,
+  fact: 'hb-enden-unten',
+  part: 'phasen',
+  title: 'Unter der eutektischen Temperatur',
+  prompt: 'Eine Legierung im Feld α + β kühlt unter der eutektischen Temperatur weiter ab. Die Solvuslinien neigen sich nach unten zu den Achsen hin. Was geschieht mit den Enden der Konode?',
+  correct: { id: 'r', text: 'Sie wandern auf den Solvuslinien nach außen zu den Achsen' },
+  wrong: [
+    { id: 'f1', text: 'Sie bleiben bei den größten Löslichkeiten der eutektischen Temperatur stehen', misconception: 'wk-mis-hb-enden-fest' },
+    { id: 'f2', text: 'Sie wandern nach innen, weil die Mischkristalle mehr lösen', misconception: 'wk-mis-hb-loeslich-steigt' },
+    { id: 'f3', text: 'Sie springen auf die beiden Achsen der reinen Stoffe', misconception: 'wk-mis-hb-achse' },
+    { id: 'f4', text: 'Sie bleiben, nur die Legierung wandert auf der Konode', misconception: 'wk-mis-hb-weg-waagrecht' },
+  ],
+  hint: 'Wo liegen die Enden der Konode bei jeder Temperatur? Verfolge diese Linien nach unten.',
+  explanation: {
+    detailed: 'Die Enden der Konode liegen immer auf den Grenzen des Felds, unter der eutektischen Temperatur auf den Solvuslinien. Weil diese nach unten zu den Achsen laufen, wandern die Enden nach außen: α kann weniger B lösen, β weniger A. Deshalb scheiden sich beim Abkühlen Teilchen der jeweils anderen Phase aus.',
+    short: 'Nach außen auf den Solvuslinien.',
+  },
+  cards: PHASEN_KARTE,
+  ref: EUTEKTIKUM,
+})
+
+const PHASEN_IM_EUTEKTIKUM = multiAt(2)({
+  id: 'wk-hb-phasen-im-eutektikum',
+  no: 215,
+  fact: 'hb-phasen-im-eutektikum',
+  part: 'phasen',
+  title: 'α und β im Gefüge',
+  prompt: 'Eine untereutektische Legierung mit Randlöslichkeit liegt direkt unter der eutektischen Temperatur. Welche Aussagen über die Phasen α und β stimmen? Wähle alle richtigen Aussagen.',
+  correct: [
+    'Die Phase α steckt in den Primärkristallen und im Eutektikum.',
+    'Der Anteil der Phase α ist größer als der Anteil der primären α-Mischkristalle.',
+    'Die Anteile von α und β ergeben zusammen 100 %.',
+  ],
+  wrong: [
+    { id: 'f1', text: 'Das Eutektikum ist eine dritte Phase neben α und β.', misconception: 'wk-mis-hb-eutektikum-phase' },
+    { id: 'f2', text: 'Der Anteil der Phase α ist genauso groß wie der Anteil der primären α-Mischkristalle.', misconception: 'wk-mis-hb-phase-gefuege' },
+    { id: 'f3', text: 'Von α und β ist immer je die Hälfte vorhanden.', misconception: 'wk-mis-hb-gleich' },
+  ],
+  hint: 'Woraus besteht das Eutektikum? Welche Phase kommt dann an mehr als einer Stelle im Gefüge vor?',
+  explanation: {
+    detailed: 'Das Eutektikum ist ein Gemenge aus α und β. Die Phase α steckt deshalb in den Primärkristallen und zusätzlich im Eutektikum: Ihr Anteil ist größer als der Anteil der primären α-Mischkristalle. Weil es nur die zwei Phasen α und β gibt, ergeben ihre Anteile zusammen 100 %.',
+    short: 'α steckt in Primärkristallen und Eutektikum; α + β = 100 %.',
+  },
+  cards: PHASEN_KARTE,
+  ref: EUTEKTIKUM,
+})
+
+// ================================================================ Schritt 3a-2: Klausurniveau
+
+// übereutektische Legierung in ab-rand-1: Gefügeanteil aus der Diagramm-Engine, Phasenanteil von β (Hebel über α + β)
+const UEBER_C0 = 75
+const UEBER_STRUCT = eutecticStructure(diagramOf(RAND1), UEBER_C0)
+if (UEBER_STRUCT?.primary.id !== 'beta') throw new Error('ab-rand-1: 75 % B nicht übereutektisch')
+const UEBER_PRIM = 100 * UEBER_STRUCT.wPrimary
+const UEBER_PHASE = (100 * (UEBER_C0 - RAND1.alphaMax)) / (RAND1.betaMax - RAND1.alphaMax)
+// Legierung im Randfeld von ab-rand-1 und der falsche Hebel bis zur Achse
+const RAND_C0 = 10
+const RAND_ACHSE = (100 * RAND_C0) / RAND1.cE
+// zwei Legierungen im Feld α + β von ab-rand-2 (knapp unter T_E)
+const [ZWEI_1, ZWEI_2] = [30, 50]
+
+const WEG_UEBER = multiAt(3)({
+  id: 'wk-hb-weg-ueber',
+  no: 307,
+  fact: 'hb-weg-uebereutektisch',
+  part: 'weg',
+  title: 'Erstarrungsweg mit Anteilen',
+  prompt: T`Eutektisches System mit $c_E = ${RAND1.cE}\,\%$ B; auf der Waagrechten löst α höchstens $${RAND1.alphaMax}\,\%$ B, β höchstens $${100 - RAND1.betaMax}\,\%$ A. Eine Legierung mit $${UEBER_C0}\,\%$ B kühlt langsam ab. Welche Aussagen stimmen? Wähle alle richtigen Aussagen.`,
+  correct: [
+    'An der Liquidus wachsen zuerst β-Mischkristalle.',
+    T`Direkt unter der eutektischen Temperatur sind $${dec(UEBER_PRIM)}\,\%$ des Gefüges primäre β-Mischkristalle.`,
+    'Unter der eutektischen Temperatur scheidet sich aus β etwas α aus.',
+  ],
+  wrong: [
+    {
+      id: 'f1',
+      text: T`Direkt unter der eutektischen Temperatur sind $${dec(UEBER_PHASE)}\,\%$ des Gefüges primäre β-Mischkristalle.`,
+      misconception: 'wk-mis-hb-phase-gefuege',
+      why: { detailed: 'Diese Zahl gibt der Hebel über das ganze Feld α + β, also den Anteil der Phase β. Die steckt auch im Eutektikum; für den Gefügeanteil endet der Hebel anderswo.', short: 'Das ist der Anteil der Phase β, nicht der Primärkristalle.' },
+    },
+    { id: 'f2', text: 'Während β wächst, wird die Restschmelze reicher an B.', misconception: 'wk-mis-hb-restschmelze-richtung' },
+    { id: 'f3', text: 'Zuerst erstarrt das Eutektikum, danach wachsen die β-Mischkristalle.', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { id: 'f4', text: 'Unter der eutektischen Temperatur nimmt β noch mehr A auf.', misconception: 'wk-mis-hb-loeslich-steigt' },
+  ],
+  hint: T`Liegt die Legierung links oder rechts von $c_E$? Wo endet der Gefügehebel?`,
+  explanation: {
+    detailed: T`Mit $${UEBER_C0}\,\%$ B ist die Legierung übereutektisch: Zuerst wachsen β-Mischkristalle, die Restschmelze wird ärmer an B und erreicht $c_E$. Der Gefügehebel reicht von $c_{\beta,\max} = ${RAND1.betaMax}\,\%$ bis $c_E = ${RAND1.cE}\,\%$: $w_{\beta,\text{prim}} = \frac{${UEBER_C0} - ${RAND1.cE}}{${RAND1.betaMax} - ${RAND1.cE}} = ${dec(UEBER_PRIM)}\,\%$. Unter der Waagrechten sinkt die Löslichkeit, aus β scheidet sich etwas α aus.`,
+    short: T`β zuerst, $${dec(UEBER_PRIM)}\,\%$ primäre β, danach Ausscheidung von α.`,
+  },
+  cards: WEG_KARTE,
+  ref: GEFUEGE,
+})
+
+const RANDFELD_ANTEIL = single({
+  id: 'wk-hb-randfeld-anteil',
+  no: 308,
+  level: 3,
+  fact: 'hb-weg-randfeld-anteil',
+  part: 'weg',
+  title: 'Wie viel Eutektikum im Randfeld?',
+  prompt: T`Eutektisches System mit $c_E = ${RAND1.cE}\,\%$ B; α löst auf der Waagrechten höchstens $${RAND1.alphaMax}\,\%$ B. Wie viel Eutektikum enthält eine Legierung mit $${RAND_C0}\,\%$ B nach dem langsamen Erstarren?`,
+  correct: { id: 'r', text: 'Keins, weil ihre Senkrechte die Waagrechte nicht trifft' },
+  wrong: [
+    { id: 'f1', text: T`$${dec(RAND_ACHSE)}\,\%$, berechnet mit dem Hebel von der Achse bis $c_E$`, misconception: 'wk-mis-hb-achse' },
+    { id: 'f2', text: 'Alles, weil die Schmelze erst bei der eutektischen Temperatur erstarrt', misconception: 'wk-mis-hb-immer-eutektikum' },
+    { id: 'f3', text: T`$${RAND_C0}\,\%$, so viel, wie die Legierung an B enthält`, misconception: 'wk-mis-hb-zusammensetzung' },
+    { id: 'f4', text: 'Die Hälfte, der Rest besteht aus α-Mischkristallen', misconception: 'wk-mis-hb-gleich' },
+  ],
+  hint: 'Vergleiche die Legierung mit dem linken Ende der eutektischen Waagrechten.',
+  explanation: {
+    detailed: T`Die Legierung enthält weniger B, als α auf der Waagrechten lösen kann ($${RAND_C0}\,\% < ${RAND1.alphaMax}\,\%$). Ihre Senkrechte trifft die Waagrechte nicht; an der Solidus ist alles zu α erstarrt. Später scheidet sich unter der Solvus β aus, aber Eutektikum entsteht nie.`,
+    short: 'Keins, sie liegt im Randfeld.',
+  },
+  cards: WEG_KARTE,
+  ref: 'Skript Kapitel 5, Aufgabenblatt',
+})
+
+const AT_FORMEL = single({
+  id: 'wk-hb-at-formel',
+  no: 309,
+  level: 3,
+  fact: 'hb-at-formel',
+  part: 'prozent',
+  title: 'Umrechnen in Atomprozent',
+  prompt: T`Eine Legierung aus A und B enthält $w_\mathrm{B}$ Gewichtsprozent B. Mit welcher Formel erhältst du den Atomanteil $x_\mathrm{B}$?`,
+  correct: { id: 'r', text: T`$x_\mathrm{B} = \frac{w_\mathrm{B} / M_\mathrm{B}}{w_\mathrm{A} / M_\mathrm{A} + w_\mathrm{B} / M_\mathrm{B}}$` },
+  wrong: [
+    { id: 'f1', text: T`$x_\mathrm{B} = \frac{w_\mathrm{B} \cdot M_\mathrm{B}}{w_\mathrm{A} \cdot M_\mathrm{A} + w_\mathrm{B} \cdot M_\mathrm{B}}$`, misconception: 'wk-mis-hb-at-richtung', why: { detailed: 'Aus einer Masse wird eine Zahl von Atomen, indem man durch die Masse je Mol teilt, nicht malnimmt.', short: 'Stoffmenge ist Masse durch Molmasse.' } },
+    { id: 'f2', text: T`$x_\mathrm{B} = \frac{w_\mathrm{B} / M_\mathrm{B}}{w_\mathrm{A} / M_\mathrm{A}}$`, misconception: 'wk-mis-hb-at-verhaeltnis' },
+    { id: 'f3', text: T`$x_\mathrm{B} = w_\mathrm{B}$`, misconception: 'wk-mis-hb-at-gleich' },
+    { id: 'f4', text: T`$x_\mathrm{B} = \frac{w_\mathrm{B} / M_\mathrm{A}}{w_\mathrm{A} / M_\mathrm{B} + w_\mathrm{B} / M_\mathrm{A}}$`, misconception: 'wk-mis-hb-at-richtung', why: { detailed: 'Hier sind die Molmassen vertauscht: Jede Masse muss durch die Molmasse ihres eigenen Stoffs geteilt werden.', short: 'Jeder Stoff mit seiner eigenen Molmasse.' } },
+  ],
+  hint: 'Rechne mit 100 g Legierung: Wie viel Mol jedes Stoffs sind das, und welcher Teil aller Atome gehört zu B?',
+  explanation: {
+    detailed: T`In $100\,\mathrm{g}$ Legierung stecken $w_\mathrm{A}$ Gramm A und $w_\mathrm{B}$ Gramm B. Geteilt durch die Molmassen ergibt das die Stoffmengen $n_\mathrm{A} = w_\mathrm{A} / M_\mathrm{A}$ und $n_\mathrm{B} = w_\mathrm{B} / M_\mathrm{B}$. Der Atomanteil ist $n_\mathrm{B}$ durch die Summe beider.`,
+    short: T`$x_\mathrm{B} = \frac{n_\mathrm{B}}{n_\mathrm{A} + n_\mathrm{B}}$ mit $n = \frac{w}{M}$.`,
+  },
+  cards: PROZENT_KARTE,
+  ref: PROZENT_REF,
+})
+
+const AT_ORDNEN = order({
+  id: 'wk-hb-at-ordnen',
+  no: 310,
+  level: 3,
+  fact: 'hb-at-vorgehen',
+  part: 'prozent',
+  title: 'Vorgehen beim Umrechnen',
+  prompt: 'Bring die Schritte beim Umrechnen von Gewichtsprozent in Atomprozent in die richtige Reihenfolge.',
+  items: [
+    { id: 'menge', text: 'eine Menge Legierung annehmen, z. B. 100 g' },
+    { id: 'massen', text: 'Masse jedes Stoffs aus den Gewichtsprozent' },
+    { id: 'stoffmengen', text: 'jede Masse durch die eigene Molmasse teilen' },
+    { id: 'summe', text: 'die Stoffmengen beider Stoffe addieren' },
+    { id: 'anteil', text: 'Stoffmenge des gefragten Stoffs durch die Summe teilen' },
+  ],
+  first: 'zuerst',
+  last: 'zuletzt',
+  traps: [
+    { kind: 'swap', before: 'anteil', after: 'summe', misconception: 'wk-mis-hb-at-verhaeltnis' },
+    { kind: 'swap', before: 'summe', after: 'stoffmengen', misconception: 'wk-mis-hb-at-gleich', why: { detailed: 'Wer schon vor dem Teilen durch die Molmassen addiert, zählt Gramm statt Atome und landet wieder bei den Gewichtsprozent.', short: 'Erst teilen, dann addieren: sonst zählt man Gramm.' } },
+  ],
+  hint: 'Atome zählt man über die Stoffmenge. Was braucht man, um die Stoffmenge eines Stoffs zu berechnen?',
+  explanation: {
+    detailed: 'Man nimmt eine Menge an, etwa 100 g, und liest daraus die Masse jedes Stoffs ab. Jede Masse durch die eigene Molmasse ergibt die Stoffmenge. Die Summe beider ist die Stoffmenge aller Atome; der gefragte Stoff durch diese Summe ist der Atomanteil.',
+    short: 'Menge, Massen, Stoffmengen, Summe, Anteil.',
+  },
+  cards: PROZENT_KARTE,
+  ref: PROZENT_REF,
+})
+
+const MASSE_B = single({
+  id: 'wk-hb-masse-b',
+  no: 311,
+  level: 3,
+  fact: 'hb-masse-b',
+  part: 'massen',
+  title: 'Wie viel B steckt in α?',
+  prompt: T`Eine Legierung der Masse $m$ enthält den Anteil $w_\alpha$ α-Mischkristalle mit der Zusammensetzung $c_\alpha$ (in % B). Wie viel B steckt in der Phase α?`,
+  correct: { id: 'r', text: T`$w_\alpha \cdot m \cdot c_\alpha$` },
+  wrong: [
+    { id: 'f1', text: T`$m \cdot c_\alpha$`, misconception: 'wk-mis-hb-masse-ganz' },
+    { id: 'f2', text: T`$w_\alpha \cdot m \cdot c_0$`, misconception: 'wk-mis-hb-zusammensetzung', why: { detailed: T`$c_0$ ist der Gehalt der ganzen Legierung an B. Die Phase α hat ihren eigenen Gehalt.`, short: T`$c_0$ gilt für die ganze Legierung.` } },
+    { id: 'f3', text: T`$m \cdot c_0$`, misconception: 'wk-mis-hb-zusammensetzung', why: { detailed: T`$m \cdot c_0$ ist das B der ganzen Legierung, verteilt auf beide Phasen.`, short: 'Das ist das B der ganzen Legierung.' } },
+    { id: 'f4', text: T`$\frac{w_\alpha \cdot m}{c_\alpha}$`, misconception: 'wk-mis-hb-masse-ganz', why: { detailed: 'Ein Gehalt in Prozent sagt, welcher Teil einer Masse B ist; mit ihm wird malgenommen, nicht geteilt.', short: 'Mit dem Gehalt wird malgenommen.' } },
+  ],
+  hint: 'Wie schwer ist die Phase α? Welcher Teil davon ist B?',
+  explanation: {
+    detailed: T`Die Phase α wiegt $m_\alpha = w_\alpha \cdot m$. Ihr Gehalt an B ist $c_\alpha$, also stecken in ihr $m_\alpha \cdot c_\alpha = w_\alpha \cdot m \cdot c_\alpha$ B. Zusammen mit dem B der anderen Phase ergibt das $m \cdot c_0$.`,
+    short: T`$m_\alpha \cdot c_\alpha$ mit $m_\alpha = w_\alpha \cdot m$.`,
+  },
+  cards: GESETZ_KARTE,
+  ref: KAPITEL,
+})
+
+const ZWEI_LEGIERUNGEN = single({
+  id: 'wk-hb-zwei-legierungen',
+  no: 312,
+  level: 3,
+  fact: 'hb-zwei-legierungen',
+  part: 'phasen',
+  title: 'Mehr β',
+  prompt: T`Knapp unter der eutektischen Temperatur reicht die Konode im Feld α + β von $${RAND.alphaMax}\,\%$ bis $${RAND.betaMax}\,\%$ B. Welche Legierung enthält dort mehr von der Phase β?`,
+  correct: { id: 'r', text: T`Die mit $${ZWEI_2}\,\%$ B, weil sie näher am Ende von β liegt` },
+  wrong: [
+    { id: 'f1', text: T`Die mit $${ZWEI_1}\,\%$ B, weil der Arm zu β länger ist`, misconception: 'wk-mis-hb-eigener-arm' },
+    { id: 'f2', text: 'Beide gleich viel, weil die Enden der Konode gleich sind', misconception: 'wk-mis-hb-anteile-fest', why: { detailed: 'Gleiche Enden heißen nur, dass die Phasen gleich zusammengesetzt sind. Wie viel von jeder da ist, hängt davon ab, wo die Legierung auf der Konode liegt.', short: 'Die Lage auf der Konode entscheidet über die Mengen.' } },
+    { id: 'f3', text: T`Das lässt sich ohne $c_E$ nicht sagen`, misconception: 'wk-mis-hb-ce-ende', why: { detailed: T`Gefragt ist der Anteil einer Phase, nicht eines Gefügebestandteils. Überlege, zwischen welchen Punkten der Hebel für die Phasen α und β liegt.`, short: 'Gefragt ist eine Phase, kein Gefügebestandteil.' } },
+    { id: 'f4', text: 'Keine, unter der eutektischen Temperatur ist alles Eutektikum', misconception: 'wk-mis-hb-alles-eutektikum' },
+  ],
+  hint: 'Bei gleicher Konode: Was ändert sich am Hebel, wenn die Legierung nach rechts wandert?',
+  explanation: {
+    detailed: T`Beide liegen auf derselben Konode. Je näher eine Legierung am rechten Ende (β) liegt, desto mehr β enthält sie: $w_\beta = \frac{c_0 - ${RAND.alphaMax}}{${RAND.betaMax} - ${RAND.alphaMax}}$ wächst mit $c_0$. Der Phasenhebel braucht $c_E$ nicht.`,
+    short: T`Die mit $${ZWEI_2}\,\%$ B.`,
+  },
+  cards: PHASEN_KARTE,
+  ref: EUTEKTIKUM,
+})
+
+const LETZTE_SCHMELZE = single({
+  id: 'wk-hb-letzte-schmelze',
+  no: 313,
+  level: 3,
+  fact: 'hb-weg-linse',
+  part: 'weg',
+  title: 'Die letzte Schmelze in der Linse',
+  prompt: 'Zwei Stoffe sind flüssig und fest vollständig mischbar (Linse). Eine Legierung erstarrt langsam. Welche Zusammensetzung hat die letzte Schmelze kurz über der Solidus?',
+  correct: { id: 'r', text: 'Sie liegt auf der Liquidus, reicher am niedriger schmelzenden Stoff' },
+  wrong: [
+    { id: 'f1', text: T`Genau die der Legierung, denn die Schmelze behält $c_0$`, misconception: 'wk-mis-hb-weg-c0', why: { detailed: T`Prüfe am Hebel: Kurz über der Solidus liegt die Legierung fast am Ende der Kristalle. Kann das andere Ende der Konode dann auch bei $c_0$ liegen?`, short: 'Prüfe am Hebel, wo das andere Ende liegt.' } },
+    { id: 'f2', text: 'Sie enthält mehr vom höher schmelzenden Stoff als die ganze Legierung', misconception: 'wk-mis-hb-restschmelze-richtung' },
+    { id: 'f3', text: T`Die eutektische Zusammensetzung $c_E$ des Systems`, misconception: 'wk-mis-hb-immer-eutektikum', why: { detailed: 'Eine Linse hat keinen eutektischen Punkt: Liquidus und Solidus treffen sich nur an den Achsen.', short: 'Eine Linse hat keinen eutektischen Punkt.' } },
+    { id: 'f4', text: 'Sie besteht aus dem reinen, niedriger schmelzenden Stoff', misconception: 'wk-mis-hb-achse', why: { detailed: 'Bei vollständiger Mischbarkeit gibt es keine reinen Kristalle und keine reine Schmelze zwischen den Achsen. Überlege, wo das Feld mit Schmelze und Kristallen bei dieser Temperatur begrenzt ist.', short: 'Bei vollständiger Mischbarkeit endet die Konode nicht an einer Achse.' } },
+  ],
+  hint: 'Kurz über der Solidus liegt die Legierung fast am Ende der Kristalle. Wo liegt das andere Ende der Konode?',
+  explanation: {
+    detailed: T`Kurz über der Solidus haben die Kristalle fast die Zusammensetzung $c_0$. Die letzte Schmelze liegt am anderen Ende der Konode, auf der Liquidus. Die Kristalle haben den höher schmelzenden Stoff bevorzugt aufgenommen; in der Schmelze ist deshalb mehr vom niedriger schmelzenden Stoff.`,
+    short: 'Auf der Liquidus, reicher am niedriger schmelzenden Stoff.',
+  },
+  cards: WEG_KARTE,
+  ref: HEBEL,
+})
+
+const GEFUEGE_ZUORDNEN = match({
+  id: 'wk-hb-gefuege-zuordnen',
+  no: 314,
+  level: 3,
+  fact: 'hb-gefuege-lage',
+  part: 'gefuege',
+  title: 'Gefüge nach der Lage',
+  prompt: 'Eutektisches System mit Randlöslichkeit, langsam abgekühlt: Ordne jeder Lage der Legierung ihr Gefüge direkt unter der eutektischen Temperatur zu.',
+  pairs: [
+    { id: 'rand-a', left: T`$c_0 < c_{\alpha,\max}$`, right: 'nur α-Mischkristalle, kein Eutektikum' },
+    { id: 'unter', left: T`$c_{\alpha,\max} < c_0 < c_E$`, right: 'primäre α-Mischkristalle im Eutektikum' },
+    { id: 'genau', left: T`$c_0 = c_E$`, right: 'nur Eutektikum' },
+    { id: 'ueber', left: T`$c_E < c_0 < c_{\beta,\max}$`, right: 'primäre β-Mischkristalle im Eutektikum' },
+    { id: 'rand-b', left: T`$c_0 > c_{\beta,\max}$`, right: 'nur β-Mischkristalle, kein Eutektikum' },
+  ],
+  traps: [
+    { pair: 'unter', right: 'primäre β-Mischkristalle im Eutektikum', misconception: 'wk-mis-hb-unter-ueber' },
+    { pair: 'ueber', right: 'primäre α-Mischkristalle im Eutektikum', misconception: 'wk-mis-hb-unter-ueber' },
+    { pair: 'rand-a', right: 'primäre α-Mischkristalle im Eutektikum', misconception: 'wk-mis-hb-immer-eutektikum' },
+  ],
+  hint: 'Trifft die Senkrechte die eutektische Waagrechte? Wenn ja: Auf welcher Seite von $c_E$ liegt sie?',
+  explanation: {
+    detailed: T`Außerhalb der Waagrechten (Randfelder) erstarrt die Legierung ganz zu einem Mischkristall, ohne Eutektikum. Zwischen der Grenze von α und $c_E$ wachsen zuerst α-Primärkristalle, zwischen $c_E$ und der Grenze von β zuerst β-Primärkristalle; die Restschmelze wird jeweils Eutektikum. Bei genau $c_E$ ist alles Eutektikum.`,
+    short: T`Randfeld: ein Mischkristall; daneben Primärkristalle der eigenen Seite im Eutektikum; bei $c_E$ nur Eutektikum.`,
+  },
+  cards: GEFUEGE_KARTE,
+  ref: GEFUEGE,
+})
+
+const MASSEN_PROBE = multiAt(3)({
+  id: 'wk-hb-massen-probe',
+  no: 315,
+  fact: 'hb-massen-probe',
+  part: 'massen',
+  title: 'Massen der Phasen prüfen',
+  prompt: T`Im Feld $S + \alpha$ liegt die Schmelze links, α rechts auf der Konode; die Legierung hat die Masse $m$. Welche Aussagen stimmen? Wähle alle richtigen Aussagen.`,
+  correct: [T`$m_S + m_\alpha = m$.`, T`$\frac{m_S}{m_\alpha} = \frac{b}{a}$.`, T`$m_S = w_S \cdot m$.`],
+  wrong: [
+    { id: 'f1', text: T`$m_S + m_\alpha = c_0$.`, misconception: 'wk-mis-hb-probe' },
+    { id: 'f2', text: T`$m_\alpha$ kann größer sein als $m$.`, misconception: 'wk-mis-hb-masse-summe' },
+    { id: 'f3', text: T`$m_S = w_S \cdot c_0$.`, misconception: 'wk-mis-hb-zusammensetzung', why: { detailed: T`$c_0$ ist ein Gehalt an B, keine Masse. Die Masse einer Phase folgt aus ihrem Anteil und der Masse der Legierung.`, short: T`$c_0$ ist keine Masse.` } },
+    { id: 'f4', text: T`$\frac{m_S}{m_\alpha} = \frac{a}{b}$.`, misconception: 'wk-mis-hb-eigener-arm' },
+  ],
+  hint: 'Was ergeben die beiden Phasen zusammen? Welcher Arm gehört über Kreuz zur Schmelze?',
+  explanation: {
+    detailed: T`Beide Phasen zusammen sind die ganze Legierung: $m_S + m_\alpha = m$. Die Masse einer Phase ist ihr Anteil mal $m$. Über Kreuz gehört zur Schmelze (links) der rechte Arm $b$: $\frac{m_S}{m_\alpha} = \frac{b}{a}$.`,
+    short: T`$m_S + m_\alpha = m$, $m_S = w_S m$, $\frac{m_S}{m_\alpha} = \frac{b}{a}$.`,
+  },
+  cards: GESETZ_KARTE,
+  ref: HEBEL,
+})
+
 export const HEBEL_BANK: QuestionBank = {
   course: 'wk-hebelgesetz',
   questions: [
@@ -518,6 +1257,33 @@ export const HEBEL_BANK: QuestionBank = {
     ABLESEN,
     MASSE,
     KRISTALLE_WACHSEN,
+    KONODE_WAAGRECHT,
+    SUMME,
+    BEGRIFFE,
+    GEFUEGE_BEGRIFFE,
+    WEG_ORDNEN,
+    SENKRECHTE,
+    MEHR_PRIMAER,
+    INTERVALL,
+    ENDE,
+    ZWEI_HEBEL,
+    RANDFELD,
+    AUSSCHEIDUNG,
+    WEG_ZUORDNEN,
+    AT_WAS,
+    AT_SCHWER,
+    HEBEL_ORDNEN,
+    ENDEN_UNTEN,
+    PHASEN_IM_EUTEKTIKUM,
+    WEG_UEBER,
+    RANDFELD_ANTEIL,
+    AT_FORMEL,
+    AT_ORDNEN,
+    MASSE_B,
+    ZWEI_LEGIERUNGEN,
+    LETZTE_SCHMELZE,
+    GEFUEGE_ZUORDNEN,
+    MASSEN_PROBE,
   ],
   retired: [],
 }

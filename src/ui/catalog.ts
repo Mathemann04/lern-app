@@ -1188,34 +1188,37 @@ const zustandParts: CoursePart[] = [
   { id: 'peritektikum', title: 'Peritektikum und intermetallische Phasen', levels: [1, 2, 3] },
 ]
 
-// Werkstoffkunde, „Hebelgesetz und Gefüge“ (M5 Schritt 3a-1): Hebel auf der Konode, Phasen- und Gefügeanteile, Massen
+// Werkstoffkunde, „Hebelgesetz und Gefüge“ (M5 Schritte 3a-1 und 3a-2): Hebel auf der Konode, Phasen- und Gefügeanteile, Massen,
+// Erstarrungsweg in Worten, Gewichts- und Atomprozent
 const hebelLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Hebelarme auf der Konode, Anteil einer Phase über Kreuz, was das Eutektikum im Gefüge ist',
+    title: 'Hebelarme auf der Konode, Anteil einer Phase über Kreuz, was das Eutektikum im Gefüge ist, Stadien der Erstarrung',
     examples: [String.raw`w_S = \frac{b}{a + b}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Verhältnis der Massen, Probe, Grenzfälle auf einer Linie, Anteile von α und β, Gefügeanteile ohne Löslichkeit im Festen',
+    title: 'Verhältnis der Massen, Probe, Grenzfälle auf einer Linie, Anteile von α und β, Gefügeanteile ohne Löslichkeit im Festen, Erstarrungsweg mit Anteilen, Gewichts- in Atomprozent',
     examples: [String.raw`\frac{m_S}{m_\alpha} = \frac{b}{a}`],
   },
   {
     level: 3,
     available: true,
-    title: 'Gefügeanteile mit Randlöslichkeit, Phase oder Gefüge, Grenze in % A umrechnen, Massen in kg, Konode im unbeschrifteten Diagramm ablesen und rechnen',
+    title: 'Gefügeanteile mit Randlöslichkeit, Phase oder Gefüge, Grenze in % A umrechnen, Massen in kg, Konode im unbeschrifteten Diagramm ablesen und rechnen, Erstarrungsweg mit Ausscheidung und im Randfeld, Atomprozent in Gewichtsprozent, intermetallische Phasen',
     examples: [String.raw`w_{\alpha,\text{prim}} = \frac{c_E - c_0}{c_E - c_{\alpha,\max}}`],
   },
 ]
 
-// Unterthemen des Hebelgesetzes (Zuordnung der Fragen und Rechnungen, part); „Erstarrungsweg beschreiben“ kommt mit 3a-2
+// Unterthemen des Hebelgesetzes (Zuordnung der Fragen und Rechnungen, part); „Gewichts- und Atomprozent“ seit 3a-2 als eigenes
 const hebelParts: CoursePart[] = [
   { id: 'hebel', title: 'Hebelgesetz', levels: [1, 2, 3] },
   { id: 'phasen', title: 'Phasenanteile unter der eutektischen Temperatur', levels: [2, 3] },
   { id: 'gefuege', title: 'Gefügeanteile', levels: [1, 2, 3] },
   { id: 'massen', title: 'Massen der Phasen', levels: [3] },
+  { id: 'weg', title: 'Erstarrungsweg beschreiben', levels: [1, 2, 3] },
+  { id: 'prozent', title: 'Gewichts- und Atomprozent', levels: [2, 3] },
 ]
 
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
@@ -1821,7 +1824,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: WK_HEBEL,
             title: 'Hebelgesetz und Gefüge',
-            description: 'Hebelarme und Anteile der Phasen, α und β unter der eutektischen Temperatur, Primärkristalle und Eutektikum, Massen',
+            description: 'Hebelarme und Anteile der Phasen, α und β unter der eutektischen Temperatur, Primärkristalle und Eutektikum, Massen, Erstarrungsweg, Gewichts- und Atomprozent',
             icon: 'phaseDiagram',
             cards: WK_HEBEL,
             levels: hebelLevels,

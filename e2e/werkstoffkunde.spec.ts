@@ -486,3 +486,42 @@ test('Hebelgesetz und Gefüge (Schritt 3a-1)', async ({ page }) => {
   await expectCleanPage(page, 'Karte Hebelgesetz')
   expect(errors).toEqual([])
 })
+
+// Schritt 3a-2: Erstarrungsweg mit Anteilen (Diagramm mit Punkt unter der Frage, Abkühlkurve im Ergebnis), Legierung im Randfeld,
+// Gewichts- und Atomprozent einer intermetallischen Phase, neue Lernkarten
+test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-hebelgesetz')
+  for (const name of ['Erstarrungsweg beschreiben', 'Gewichts- und Atomprozent']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+
+  await page.goto('./#/ueben/wk-hebelgesetz/2-10000')
+  await expect(page.locator('#question')).toContainText('Liquidus')
+  await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-eutektisch-1')
+  await expectCleanPage(page, 'Erstarrungsweg')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="cooling-figure"]')).toHaveAttribute('data-alloy', '25')
+  await expectCleanPage(page, 'Erstarrungsweg gelöst')
+
+  // Randfeld auf Klausurniveau: kein Eutektikum, Ausscheidung, Anteil mit dem Hebel
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10016')
+  await expect(page.locator('#question')).toContainText('Liquidus')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="cooling-figure"]')).toBeVisible()
+  await expectCleanPage(page, 'Randfeld gelöst')
+
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10018')
+  await expect(page.locator('#question')).toContainText('Atomprozent')
+  await expectCleanPage(page, 'Atomprozent')
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Atomprozent gelöst')
+
+  for (const [id, title] of [
+    ['wk-hebel-weg', 'Erstarrungsweg mit Anteilen beschreiben'],
+    ['wk-hebel-prozent', 'Gewichts- und Atomprozent'],
+  ]) {
+    await page.goto(`./#/karten/wk-hebelgesetz/${id}`)
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await expectCleanPage(page, `Karte ${title}`)
+  }
+  expect(errors).toEqual([])
+})

@@ -9,6 +9,8 @@ import { HEBEL_BANK } from './bank/hebel.ts'
 import { ZUSTAND_BANK } from './bank/zustand.ts'
 import { GRUPPEN_GENERATORS } from './generators/gruppen.ts'
 import { HEBEL_GENERATORS } from './generators/hebel.ts'
+import { HEBEL_WEG_GENERATORS } from './generators/hebelWeg.ts'
+import { PROZENT_GENERATORS } from './generators/prozent.ts'
 import type { WkGenerator } from './generators/shared.ts'
 import { ZUSTAND_GENERATORS } from './generators/zustand.ts'
 import { ZUSTAND_TAP_GENERATORS } from './generators/zustandTippen.ts'
@@ -34,7 +36,7 @@ export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdi
 const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
   'wk-zustandsdiagramme': [...ZUSTAND_GENERATORS, ...ZUSTAND_TAP_GENERATORS, ...ZUSTAND_LABEL_GENERATORS],
-  'wk-hebelgesetz': HEBEL_GENERATORS,
+  'wk-hebelgesetz': [...HEBEL_GENERATORS, ...HEBEL_WEG_GENERATORS, ...PROZENT_GENERATORS],
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

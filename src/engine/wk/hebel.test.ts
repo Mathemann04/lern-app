@@ -29,8 +29,8 @@ const known = new Set(misconceptions.map((m) => m.id))
 const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
-// Schritt 3a-1: sechs Wissensfragen je Stufe (fünfzehn ab 3a-2, docs/PLAN-M5.md)
-const MIN_PER_LEVEL = 6
+// seit Schritt 3a-2 fünfzehn Wissensfragen je Stufe (docs/PLAN-M5.md)
+const MIN_PER_LEVEL = 15
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -87,7 +87,32 @@ describe('Hebelgesetz: Fragensammlung', () => {
     for (const text of [q.title, q.prompt, q.hint]) expectRenderable(text, id)
     expectExplanation(q.explanation, id)
     expect(q.ref, id).toMatch(/^(Skript Kapitel 5|Ergänzung)/)
-    if (q.kind === 'match' || q.kind === 'order') throw new Error(`${id}: Zuordnen und Ordnen kommen erst mit 3a-2`)
+    if (q.kind === 'match') {
+      expect(q.pairs.length, id).toBeGreaterThanOrEqual(4)
+      const rights = new Set(q.pairs.map((p) => p.right))
+      expect(rights.size, `${id}: Ziele eindeutig`).toBe(q.pairs.length)
+      expect(q.traps.length, id).toBeGreaterThanOrEqual(2)
+      for (const trap of q.traps) {
+        expect(known.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
+        expect(rights.has(trap.right), `${id}/${trap.pair}`).toBe(true)
+        expect(q.pairs.find((p) => p.id === trap.pair)?.right, `${id}/${trap.pair}`).not.toBe(trap.right)
+        if (trap.why) expectExplanation(trap.why, `${id}/${trap.pair}`)
+      }
+      for (const pair of q.pairs) for (const text of [pair.left, pair.right]) expectRenderable(text, id)
+      return
+    }
+    if (q.kind === 'order') {
+      expect(q.items.length, id).toBeGreaterThanOrEqual(4)
+      const order = q.items.map((i) => i.id)
+      expect(q.traps.length, id).toBeGreaterThanOrEqual(1)
+      for (const trap of q.traps) {
+        expect(known.has(trap.misconception), `${id}: ${trap.misconception}`).toBe(true)
+        if (trap.kind === 'swap') expect(order.indexOf(trap.before), `${id}: ${trap.before}`).toBeGreaterThan(order.indexOf(trap.after))
+        if (trap.why) expectExplanation(trap.why, id)
+      }
+      for (const text of [q.first, q.last, ...q.items.map((i) => i.text)]) expectRenderable(text, id)
+      return
+    }
     if (q.kind === 'multi') {
       expect(q.correct.length, id).toBeGreaterThanOrEqual(2)
       expect(q.wrong.length, id).toBeGreaterThanOrEqual(3)
@@ -134,6 +159,10 @@ const FORBIDDEN: readonly RegExp[] = [
   /Arm zum Ende einer Phase gibt ihren Anteil/i,
   /von jeder immer die Hälfte/i,
   /Hebelgesetz gibt an, wie viel B/i,
+  /Gewichtsprozent und Atomprozent sind dieselbe/i,
+  /Löslichkeit im Festen steigt beim Abkühlen/i,
+  /Jede Legierung eines eutektischen Systems enthält/i,
+  /Eutektikum erstarrt als Erstes/i,
 ]
 
 describe('Hebelgesetz: verbotene richtige Antworten', () => {
@@ -197,8 +226,10 @@ describe('Hebelgesetz: Lagen aus dem Diagramm', () => {
 
 // ---------------------------------------------------------------- Rechnungen mit Gegenrechnung
 
-const calcsAt = (level: Level, count: number) =>
+const allCalcsAt = (level: Level, count: number) =>
   Array.from({ length: count }, (_, i) => WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 977 })!)
+// Rechnungen mit dem Bild „Hebel“ im Ergebnis; Erstarrungsweg und Gewichts- und Atomprozent prüft hebelWeg.test.ts
+const calcsAt = (level: Level, count: number) => allCalcsAt(level, count).filter((c) => !/^(weg|prozent):/.test(c.form))
 
 const LATEX: Readonly<Record<string, string>> = { S: 'S', alpha: String.raw`\alpha`, beta: String.raw`\beta`, A: String.raw`\mathrm{A}`, B: String.raw`\mathrm{B}` }
 
@@ -353,7 +384,7 @@ describe('Hebelgesetz: Rechnungen', () => {
 
   it('jede Fehlerregel kommt in Aufgaben vor, steht auf einer Lernkarte, und Name, Formel und Text lassen sich setzen', () => {
     const seen = new Set<string>()
-    for (const level of [1, 2, 3] as const) for (const calc of calcsAt(level, 600)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
+    for (const level of [1, 2, 3] as const) for (const calc of allCalcsAt(level, 600)) for (const step of calc.task.steps) for (const c of step.choices) if (c.errorRuleId) seen.add(c.errorRuleId)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
     for (const rule of RULES) {
       expect(seen.has(rule.id), `${rule.id} kommt nie vor`).toBe(true)
@@ -379,16 +410,17 @@ describe('Hebelgesetz: Rechnungen', () => {
       const ref = findWkTaskWithError(COURSE, id, [1, 2, 3], rng)
       expect(ref, id).not.toBeNull()
       const task = wkCourseEngine(COURSE).planGuidedTask(ref!, id)
-      expect(task.steps.flatMap((s) => s.choices.map((c) => c.errorRuleId)), id).toContain(id)
+      const errors = task.steps.flatMap((s) => [...s.choices.map((c) => c.errorRuleId), ...(s.match?.rows.flatMap((r) => r.traps.map((t) => t.errorRuleId)) ?? []), ...(s.order?.traps.map((t) => t.errorRuleId) ?? [])])
+      expect(errors, id).toContain(id)
     }
   })
 
   it('Abwechslung: unter 200 Aufgaben einer Stufe mindestens 60 Formen, keine öfter als 5 %', () => {
     for (const level of [1, 2, 3] as const) {
       const counts = new Map<string, number>()
-      for (const c of calcsAt(level, 200)) counts.set(c.form, (counts.get(c.form) ?? 0) + 1)
+      for (const c of allCalcsAt(level, 200)) counts.set(c.form, (counts.get(c.form) ?? 0) + 1)
       expect(counts.size, `Stufe ${level}`).toBeGreaterThanOrEqual(60)
-      expect(Math.max(...counts.values()), `Stufe ${level}`).toBeLessThanOrEqual(10)
+      expect(Math.max(...counts.values()), `Stufe ${level}: ${[...counts].sort((a, b) => b[1] - a[1])[0]}`).toBeLessThanOrEqual(10)
     }
   })
 })
@@ -424,7 +456,7 @@ describe('Hebelgesetz: Engine und Lernkarten', () => {
     for (let i = 0; i < 40; i++) {
       const seed = engine.nextSeed(3, undefined, new Set(['massen']))
       const task = engine.planGuidedTask({ level: 3, seed })
-      expect(task.steps.some((s) => s.id === 'masse') || task.steps[0].title === 'Masse einer Phase', `${seed}`).toBe(true)
+      expect(task.steps.some((s) => s.id === 'masse') || ['Masse einer Phase', 'Wie viel B steckt in α?', 'Massen der Phasen prüfen'].includes(task.steps[0].title), `${seed}`).toBe(true)
     }
     const all = Array.from({ length: 600 }, () => engine.nextSeed(2))
     const generated = all.filter((s) => s >= GENERATED_MIN && s < 500000).length / all.length
@@ -434,9 +466,9 @@ describe('Hebelgesetz: Engine und Lernkarten', () => {
 
   it('Karten im Ordner des Themas, Bilder und Beispiele lassen sich setzen', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-gefuege', 'wk-hebel-gesetz', 'wk-hebel-phasen'])
+    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-gefuege', 'wk-hebel-gesetz', 'wk-hebel-phasen', 'wk-hebel-prozent', 'wk-hebel-weg'])
     for (const card of cards) {
-      for (const figure of card.figures ?? []) expect(wkFigureById(figure)?.kind, `${card.id}: ${figure}`).toBe('lever')
+      for (const figure of card.figures ?? []) expect(['lever', 'cooling'], `${card.id}: ${figure}`).toContain(wkFigureById(figure)?.kind)
       expect(`${card.memo} ${card.note ?? ''}`, card.id).not.toMatch(/\*\*/)
       for (const example of card.examples) {
         if (!('wk' in example)) continue
