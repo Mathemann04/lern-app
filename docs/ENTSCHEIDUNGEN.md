@@ -3142,6 +3142,19 @@ Neue Entscheidungen unten anfügen.
   Monotonie-Intervalle schließen die Stellen mit f' = 0 ein, eine Lücke im Definitionsbereich trennt zwei Intervalle („fallend auf
   (0, 1) und auf (1, e]“), ein Sattelpunkt nicht. Bei (x² + bx + c)·e^{±x} haben f und f' nur bei einer doppelten Nullstelle von f
   beide ganze Nullstellen; die aus f' gebaute Form (zwei Extrema) kommt darum nur ohne die Frage nach Nullstellen.
+- 25.11.2026 (M13 Schritt 8a-2, Sitzung entschieden): Randverhalten in zwei Fragen statt einer: erst die Grenzwerte beider Ränder
+  zusammen (falsche Paare aus typischen Fehlern an einem oder beiden Rändern, wie bei der Umkehrfunktion), ab Stufe 2 dann
+  „Begründung“ für den Rand mit unbestimmter Form ($0 \cdot \infty$, $\frac{\infty}{\infty}$). Falsche Begründungen sind Fehlschlüsse,
+  die oft sogar den richtigen Grenzwert liefern („0 mal etwas ist 0“, „der Nenner wächst, also gegen 0“, „ln x ist beschränkt“,
+  L'Hospital auf ein Produkt) oder das Wachstum falsch herum vergleichen. Die richtige Begründung ist der Vergleich des Wachstums
+  (e-Funktion vor jeder Potenz, jede Potenz vor ln x); die Rechnung mit L'Hospital steht in der Erklärung. Bei x/ln x kommt die Lücke
+  bei 1 als dritte Frage dazu. Ohne unbestimmte Form (c·e^{quadratisch}, Polynome in ln x) gibt es keine Begründungsfrage, der Grund
+  steht in der Erklärung. Nummern: Ob eine Nummer das Randverhalten fragt, zieht ein eigener Zufall nach den alten (Anteil 25 % in Stufe
+  1 und 2, dort allein; 30 % bzw. 45 % ab Stufe 3, dort meist zu den anderen Fragen dazu, zu 20 % allein); alle anderen Nummern bauen
+  dieselbe Aufgabe wie vorher (an 475 Nummern geprüft). Im Bild Asymptoten violett gestrichelt, ein Kringel bei (0 | 0), wohin die
+  Kurve läuft, ohne dass der Punkt dazugehört, und „Herauszoomen“, wo die Annäherung so langsam ist, dass man sie im ersten Ausschnitt
+  nicht sieht (ln x gegen eine Potenz): so weit hinaus, bis der Abstand zur Achse höchstens halb so groß ist. Mit Randverhalten richtet
+  sich der Ausschnitt nach allen Nullstellen und Extremstellen der Funktion, auch wenn nicht nach ihnen gefragt ist.
 - 22.11.2026 (M5 Schritt 3a-2, Sitzung entschieden): „Gewichts- und Atomprozent“ ist ein eigenes Unterthema (ab Vertiefung) statt
   ein Teil von „Massen der Phasen“: Es rechnet mit Molmassen, nicht mit dem Hebel, und lässt sich so gezielt ankreuzen. Gerechnet wird
   mit den Molmassen des PSE der App (eine Nachkommastelle), genannt in der Aufgabe; nur Paare, deren Gewichts- und Atomprozent mindestens

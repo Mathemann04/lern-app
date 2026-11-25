@@ -148,6 +148,62 @@ function extremaProblem(content: string, c: Ctx): string | null {
   return null
 }
 
+// … zum Randverhalten (8a-2): Stellen weit draußen bzw. nah am Rand, f dort mit Kommazahlen. ±∞: richtiges Vorzeichen, groß und
+// weiter wachsend; 0: klein und kleiner werdend (Betrag)
+const EDGE_XS: Readonly<Record<string, readonly [number, number]>> = {
+  '-\\infty': [-8, -16],
+  '\\infty': [8, 16],
+  '0^{+}': [1e-6, 1e-12],
+  '1^{-}': [1 - 1e-6, 1 - 1e-9],
+  '1^{+}': [1 + 1e-6, 1 + 1e-9],
+}
+const LN_FAR: readonly [number, number] = [1e6, 1e12]
+function limProblem(f: Expr, to: string, value: string, family: DiscFamily): string | null {
+  const [x1, x2] = to === '\\infty' && family === 'lnfunktion' ? LN_FAR : EDGE_XS[to]
+  const [v1, v2] = [at(f, x1), at(f, x2)]
+  if (Number.isNaN(v1) || Number.isNaN(v2)) return `f bei ${to} nicht definiert`
+  const target = num(value)
+  if (target === 0) return Math.abs(v2) < 1e-3 && Math.abs(v2) <= Math.abs(v1) ? null : `gegen 0 bei ${to}: ${v1}, ${v2}`
+  if (!Number.isFinite(target)) return Math.sign(v2) === Math.sign(target) && Math.abs(v2) > 100 && Math.abs(v2) >= Math.abs(v1) ? null : `gegen ${value} bei ${to}: ${v1}, ${v2}`
+  return close(v2, target, 1e-3) ? null : `gegen ${value} bei ${to}: ${v2}`
+}
+// Grenzwerte einer Antwort „$\lim_{x \to …} f(x) = …$ und …“; null, wenn alle stimmen
+function limitsProblem(content: string, f: Expr, family: DiscFamily): string | null {
+  const ms = [...content.matchAll(/\$\{\\lim_\{x \\to (.*?)\} f\(x\) = (.*?)\}\$/g)]
+  if (ms.length !== 2) throw new Error(`unerwartet: ${content}`)
+  for (const m of ms) {
+    const p = limProblem(f, m[1], m[2], family)
+    if (p) return p
+  }
+  return null
+}
+
+// Bild mit Randverhalten, aus der angezeigten Funktion nachgerechnet: waagrechte Asymptote violett gestrichelt genau auf den Seiten,
+// auf denen f gegen 0 geht, senkrechte bei x = 0 bzw. x = 1, Kringel bei (0 | 0), Herauszoomen zeigt die langsame Annäherung
+function edgePictureCheck(t: DiscTask, f: Expr, id: string) {
+  const g = t.resultGraph!
+  const ln = t.family === 'lnfunktion'
+  const tiny = (x: number) => Math.abs(at(f, x)) < 1e-3
+  const [minusFlat, plusFlat] = ln ? [false, tiny(1e12)] : [tiny(-16), tiny(16)]
+  const asym = g.lines.filter((l) => l.color === 'r' && l.dashed)
+  const horizontal = asym.filter((l) => l.from[1] === 0 && l.to[1] === 0)
+  const base = g.views[0]
+  expect(horizontal.some((l) => Math.max(l.from[0], l.to[0]) >= base.x1 - 1e-9), `${id} Asymptote rechts`).toBe(plusFlat)
+  expect(horizontal.some((l) => Math.min(l.from[0], l.to[0]) <= base.x0 + 1e-9), `${id} Asymptote links`).toBe(minusFlat)
+  const vertical = (x: number) => asym.some((l) => l.from[0] === x && l.to[0] === x && l.from[1] !== l.to[1])
+  expect(vertical(0), `${id} Asymptote x = 0`).toBe(ln && Math.abs(at(f, 1e-12)) > 100)
+  expect(vertical(1), `${id} Asymptote x = 1`).toBe(!Number.isFinite(at(f, 1)))
+  expect(g.points.some((p) => p.hollow && p.at[0] === 0 && p.at[1] === 0), `${id} Kringel`).toBe(ln && Math.abs(at(f, 1e-20)) < 1e-6)
+  expect(g.views.length, `${id} Herauszoomen`).toBe(ln && (plusFlat || !Number.isFinite(at(f, 1))) ? 2 : 1)
+  if (g.views.length === 2) {
+    const [near, far] = [at(f, base.x1), at(f, g.views[1].x1)]
+    expect(g.views[1].x1, id).toBeGreaterThan(base.x1)
+    if (plusFlat) expect(Math.abs(far), `${id} draußen näher an 0`).toBeLessThan(0.5 * Math.abs(near))
+    else expect(Math.abs(far), `${id} draußen größer`).toBeGreaterThan(2 * Math.abs(near))
+    expect(g.zoomedCaption, id).toBeTruthy()
+  }
+}
+
 function checkTask(t: DiscTask) {
   const id = `${t.functionLatex} (${t.ref.level}, ${t.ref.seed}, ${t.questions.join('+')})`
   const f = fOf(t)
@@ -195,13 +251,38 @@ function checkTask(t: DiscTask) {
     } else if (step.id === 'extrema') {
       expect(extremaProblem(correct, ctx), `${id} ${correct}`).toBeNull()
       for (const w of wrongs) expect(extremaProblem(w, ctx), `${id} falsch: ${w}`).not.toBeNull()
+    } else if (step.id === 'rand' || step.id === 'luecke') {
+      // Grenzwerte an der angezeigten Funktion; jede falsche Antwort hat an mindestens einem Rand einen anderen
+      expect(limitsProblem(correct, f, fam), `${id} ${correct}`).toBeNull()
+      for (const w of wrongs) expect(limitsProblem(w, f, fam), `${id} falsch: ${w}`).not.toBeNull()
+      if (step.id === 'rand') expect(correct, id).toContain(fam === 'efunktion' ? 'x \\to -\\infty' : 'x \\to 0^{+}')
+    } else if (step.id === 'begruendung') {
+      // der Grenzwert der Frage stimmt; die Antworten sind Begründungen, falsche aus typischen Fehlern
+      const m = /^Warum ist \$\\lim_\{x \\to (.*?)\} f\(x\) = (.*?)\$\?$/.exec(step.question)
+      expect(m, `${id} ${step.question}`).not.toBeNull()
+      expect(limProblem(f, m![1], m![2], fam), `${id} ${step.question}`).toBeNull()
+      expect(correct, id).toMatch(/^Typ \$/)
+      expect(wrongs.length, id).toBeGreaterThanOrEqual(2)
     } else throw new Error(`unbekannter Schritt ${step.id}`)
   }
-  // Bild: Punkte liegen auf f, Kurven auch
+  // Randverhalten: rand immer, Begründung ab Stufe 2 bei unbestimmter Form, Lücke nur bei x/ln x
+  const ids = t.steps.map((s) => s.id)
+  expect(ids.includes('rand'), id).toBe(t.questions.includes('asymptoten'))
+  if (t.questions.includes('asymptoten')) {
+    expect(ids.includes('luecke'), id).toBe(t.fn.domain === 'pos1')
+    expect(ids.includes('begruendung'), id).toBe(t.ref.level >= 2 && t.fn.edges.reason !== undefined)
+  }
+  // Bild: Punkte liegen auf f, Kurven auch; ein Kringel liegt dort, wohin f am Rand läuft
   const g = t.resultGraph!
   for (const p of g.points) {
-    if (p.label === 'N') expect(Math.abs(at(f, p.at[0])), `${id} Bild N`).toBeLessThan(1e-9)
+    if (p.hollow) expect(Math.abs(at(f, p.at[0] + 1e-20) - p.at[1]), `${id} Bild Kringel`).toBeLessThan(1e-6)
+    else if (p.label === 'N') expect(Math.abs(at(f, p.at[0])), `${id} Bild N`).toBeLessThan(1e-9)
     else expect(close(at(f, p.at[0]), p.at[1], 1e-9), `${id} Bild ${p.label}`).toBe(true)
+  }
+  if (t.questions.includes('asymptoten')) edgePictureCheck(t, f, id)
+  else {
+    expect(g.points.some((p) => p.hollow), id).toBe(false)
+    expect(g.views.length, id).toBe(1)
   }
   for (const c of g.curves) for (const seg of c.segments) for (const [x, y] of seg.filter((_, i) => i % 17 === 0)) expect(close(at(f, x), y, 1e-9), `${id} Kurve bei ${x}`).toBe(true)
 }
@@ -261,7 +342,7 @@ describe('Kurvendiskussion: Bausteine, Ziehen, Fehler und Karten', () => {
 
   it('zieht nur Nummern mit angekreuzter Funktion und Fragen und baut dieselbe Nummer gleich', () => {
     for (const level of LEVELS)
-      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie']])
+      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie'], ['lnfunktion', 'asymptoten'], ['efunktion', 'nullstellen', 'asymptoten']])
         for (let i = 0; i < 12; i++) {
           const seed = nextCurveSeed(level, new Set(sel))
           const block = seedBlock(seed)!

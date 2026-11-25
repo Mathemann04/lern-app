@@ -11,7 +11,7 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
-und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln fertig, 8a-2 Randverhalten),
+und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -122,7 +122,7 @@ Einzelheiten unter „… : so gebaut“.
   gleich) → `GraphFigure.sweep`. `analysis/touchSweep.ts`: `sweepAt` (Tangente, Strecke zu P, Satz), `snapSweep` (überquerte Lösung hält an; beim Annähern bis `SNAP` 3;
   mit `drag` bleibt er auf einer Lösung bis mehr als SNAP weiter),
   `foundAfter`, `decimalLatex`. Tests `curve/touchSweep.test.ts`, Browser-Test in `e2e/tangents.spec.ts`.
-- Kurvendiskussion mit e und ln (8a-1, docs/PLAN-M13.md „Kurvendiskussion: so gebaut“; 8a-2 Randverhalten folgt): Bausteine `lnfunktion` (Funktion)
+- Kurvendiskussion mit e und ln (8a-1, docs/PLAN-M13.md „Kurvendiskussion: so gebaut“): Bausteine `lnfunktion` (Funktion)
   und `monotonie` (Frage), beide ohne eigene Nummern; Nummern `diskussion.3-4711` (Code 92, `DISC_NUMBER`). `curve/discTasks.ts`: `discPlan(level, s)`
   (eigener Zufall `untersuchen-diskussion:…`: Funktion e/ln und Fragen aus `SETS` N, DN, M, NM, DNM mit `PLAN_WEIGHTS`), `discSetsAt` (in `blocks.ts`
   als `DISC_SINGLE`/`DISC_MIXED` von Hand nachgebaut, `blocks.ts` lädt keine Engine; Test vergleicht), `buildDiscTask(ref, family?, questions?)`.
@@ -135,4 +135,17 @@ Einzelheiten unter „… : so gebaut“.
   lsqrtlog, lpoly, linv. `nextCurveSeed`: Schlüssel `disk:<Frage>` je angekreuzter Frage mit e oder ln. 21 Fehler `unt-disk-…`, Karten
   `unt-disk-bereich`, `unt-disk-ableiten`, `unt-disk-monotonie` (Beispiele `{ disk: { level, seed, family?, questions? } }`, `isDiscExample`,
   `DiscExample` in `CardBody.tsx`). Tests `curve/discTasks.test.ts` (Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
-  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher, `ready: false` bis 8b.
+  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher (seit 8a-2 auch mit `asymptoten`), `ready: false` bis 8b.
+- Randverhalten (8a-2, docs/PLAN-M13.md „Randverhalten: so gebaut“): `DiscQuestion` mit `asymptoten` (vor `monotonie` in `DISC_QUESTIONS`).
+  `discPlan` zieht danach eigens (`EDGE_SHARE`, `EDGE_ALONE`, `withEdges`; die alten Nummern bleiben), `discSetsAt` hängt `EDGES_ONLY` und ab
+  Stufe 3 die Mengen mit Randverhalten an (in `blocks.ts` `DISC_BASE`/`DISC_WITH_EDGES` von Hand nachgebaut). `curve/discEdges.ts`: `DEdges`
+  (`left`, `right` je `DEdge` mit `at` minus/zero/plus, `value` als Zahl oder ±Infinity, `how`, `faults`; `gap` nur bei x/ln x; `reason` am
+  Rand mit unbestimmter Form mit `correct`, `wrongs`, `how` (L'Hospital), `summary`; `slow` für Herauszoomen), Bauer `polyExpEdges`,
+  `gaussEdges`, `logisticEdges`, `lnOverPowerEdges`, `powerLnEdges`, `lnPolyEdges`, `xOverLnEdges`; jede Form in discFns.ts setzt `edges`.
+  Schritte in `discTasks.ts`: `rand` (`pairContent`: zwei Formeln je in Klammern `braced`, sonst bricht KaTeX nach „=“ um; `pairWrongs` wie in
+  analysis/edges.ts), ab Stufe 2 `begruendung` (nur mit `reason`), `luecke` (`gapStep`); `edgeAsymptotes` (kurz, passt in den Ergebniskasten).
+  Bild: `discGraph(…, edges)` mit `edgeMarks` (y = 0 violett gestrichelt nur auf der Seite mit Grenzwert 0, x = 0 bzw. x = 1, Kringel `hollow`
+  bei (0 | 0)), zweiter Ausschnitt `WIDE` (kleinste Breite, bei der |f| am Rand halbiert bzw. verdoppelt ist) mit `zoomedCaption` und
+  `playLabel` „Herauszoomen“; mit Randverhalten Ausschnitt nach allen Nullstellen und Extremstellen. 14 Fehler `unt-disk-lim-…`, Karte
+  `unt-disk-rand`. Tests: `limProblem`/`limitsProblem` (Prüfstellen ±8, ±16 bei e, 10⁻⁶, 10⁻¹² und 10⁶, 10¹² bei ln, 1 ± 10⁻⁶, 10⁻⁹),
+  `edgePictureCheck`.

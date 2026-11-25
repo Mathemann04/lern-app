@@ -426,7 +426,8 @@ Pull Request.
        „Nullstellen“ und neu „Monotonie und Extrema“ ($f'$ ausrechnen bzw. nachweisen, $f'(x) = 0$, Monotonie, Extrema), fünf Stufen, geführt,
        typische Fehler, Lernkarten, beim Ergebnis der Graph mit steigenden und fallenden Teilen in zwei Farben. **Fertig** (22.11.2026),
        Einzelheiten unten unter „Kurvendiskussion: so gebaut“.
-     - **8a-2:** Randverhalten mit Begründung für e und ln (Frage „Asymptoten und Randverhalten“), im Bild die Enden.
+     - **8a-2:** Randverhalten mit Begründung für e und ln (Frage „Asymptoten und Randverhalten“), im Bild die Enden. **Fertig**
+       (25.11.2026), Einzelheiten unten unter „Randverhalten: so gebaut“.
    - **8b:** Krümmung, Wendepunkte, Wertemenge, globale Extrema, Skizze, Bild $f$, $f'$, $f''$ untereinander;
      Klausuraufgabe „Kurvendiskussion“; Probeklausur „Nur Analysis“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
@@ -1805,6 +1806,35 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Bild:** Beim Ergebnis der Graph mit den Nullstellen $N$, mit der Monotonie die steigenden Stücke blau, die fallenden orange, Hoch- und
   Tiefpunkte $H$, $T$ (bei $\frac{x}{\ln x}$ die Polstelle gestrichelt). Das Bild $f$, $f'$, $f''$ untereinander kommt mit 8b.
 - **Klausur-Überblick:** Aufgabe 6 „Kurvendiskussion mit e oder ln“ führt mit „Bausteine üben“ hierher; die Klausuraufgabe kommt mit 8b.
+
+## Randverhalten: so gebaut (Schritt 8a-2)
+
+- **Frage:** „Asymptoten und Randverhalten“ gilt jetzt auch für e und ln (Nummern „diskussion.3-4711“). Ein eigener Zufall nach den alten
+  entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, dann nur danach; Stufe 3: 30 %, 4 und 5: 45 %, dort zu 80 % zu den anderen
+  Fragen dazu, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher. Reihenfolge wie in der Klausur: Definitionsbereich,
+  Nullstellen, Randverhalten, dann Ableitung und Monotonie.
+- **Schritte:** „Grenzwerte an den Rändern“ (beide Ränder zusammen: $x \to \pm\infty$ bzw. $x \to 0^{+}$ und $x \to \infty$), ab Stufe 2
+  „Begründung“ für den Rand mit unbestimmter Form („Warum ist $\lim f(x) = 0$?“), bei $\frac{x}{\ln x}$ dazu „Verhalten an der Lücke“
+  ($x \to 1^{-}$ und $1^{+}$). Die Erklärung rechnet jeden Rand in Worten vor (erst jeder Teil, dann die Form), die der Begründung mit
+  L'Hospital (Produkt erst als Bruch; bei $(x^2 + \ldots)e^{kx}$ zweimal; bei $\frac{e^{kx}}{(e^{kx} + 1)^2}$ durch $e^{2kx}$ kürzen).
+- **Formen** (`curve/discEdges.ts`, je Form aus discFns.ts): Polynom mal $e^{kx}$ (eine Seite direkt $\pm\infty$, die andere $0 \cdot \infty$
+  gegen 0), $c\,e^{\text{quadratisch}}$ (beide Seiten direkt, ohne Begründung), $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (links direkt, rechts
+  $\frac{\infty}{\infty}$), $\frac{a\ln x + b}{x}$ und $\frac{a\ln x + b}{\sqrt{x}}$ (bei $0^{+}$ senkrechte Asymptote, rechts
+  $\frac{\infty}{\infty}$ gegen 0), $x^{\alpha}(\ln x - c)$ mit $x$, $x^2$, $\sqrt{x}$ ($0 \cdot (-\infty)$ gegen 0, rechts direkt), Polynome
+  in $\ln x$ (beide Seiten über das höchste Glied, ohne Begründung), $\frac{x}{\ln x}$ (bei $0^{+}$ gegen 0, Lücke bei 1, rechts
+  $\frac{\infty}{\infty}$ gegen $\pm\infty$).
+- **Typische Fehler** (14 neu, Vorsilbe `unt-disk-lim-`, Karte „Randverhalten mit e und ln“): Grenzwerte: Vorzeichen am Rand, Richtung der
+  e-Funktion, $e^{-\infty}$ als $-\infty$, Wachstum falsch verglichen, $\ln x \to 0$ für $x \to 0^{+}$, Nenner gegen 0 als Bruch gegen 0,
+  Rand von $D_f$ für einen Pol gehalten, großer Nenner als unendlich, Vorzeichen von $\ln x$ neben 1, $\frac{\infty}{\infty} = 1$;
+  Begründungen: $0 \cdot \infty = 0$, nur Zähler oder Nenner angesehen, $\ln x$ für beschränkt gehalten, L'Hospital auf ein Produkt.
+- **Bild:** beim Ergebnis die Asymptoten violett gestrichelt ($y = 0$ nur auf der Seite, auf der $f$ gegen 0 geht; $x = 0$ bzw. $x = 1$),
+  ein Kringel bei $(0 \mid 0)$, wo die Kurve hinläuft, und „Herauszoomen“ bei $\ln x$ gegen eine Potenz (der zweite Ausschnitt 16-, 64-,
+  256- oder 1024-mal so breit, bis der Abstand zur Achse höchstens halb so groß ist bzw. $\frac{x}{\ln x}$ doppelt so groß). Satz darunter
+  mit den Grenzwerten. Der Ausschnitt richtet sich mit Randverhalten nach allen Nullstellen und Extremstellen.
+- **Tests** (`curve/discTasks.test.ts`): jeder angezeigte Grenzwert mit Kommazahlen an der angezeigten Funktion (weit draußen bzw. nah am
+  Rand: Vorzeichen, Größe, Richtung), jede falsche Antwort an mindestens einem Rand anders; Begründung nur bei unbestimmter Form; Bild aus der
+  Funktion nachgerechnet (Asymptoten auf der richtigen Seite, Kringel, Herauszoomen zeigt die Annäherung). Browser-Test in
+  `e2e/discussion.spec.ts`.
 
 ## Bekannte Risiken
 

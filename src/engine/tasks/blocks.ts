@@ -195,7 +195,7 @@ export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'luecken', title: 'Definitionsbereich und Lücken', note: 'Definitionsbereich aus dem ungekürzten Bruch, hebbare Lücke oder Pol mit Ordnung, Wert an einer hebbaren Lücke; bei e und ln mit den Nullstellen zusammen', group: 'unt-fragen' },
   { id: 'nullstellen', title: 'Nullstellen mit Ordnung', note: 'aus dem gekürzten Zähler, nur Stellen aus dem Definitionsbereich, Ordnung als Hochzahl des Faktors; e hoch etwas ist nie 0', group: 'unt-fragen' },
   { id: 'vorzeichen', title: 'Vorzeichen', note: 'Vorzeichenschema mit Nullstellen und Polen: Start rechts mit dem Leitterm, Wechsel nur bei ungerader Ordnung', group: 'unt-fragen' },
-  { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten', group: 'unt-fragen' },
+  { id: 'asymptoten', title: 'Asymptoten und Randverhalten', note: 'senkrecht an den Polen, waagrecht oder schräg mit Polynomdivision, Annäherung von oben oder unten; bei e und ln die Grenzwerte an den Rändern mit Begründung (e-Funktion vor Potenz vor ln)', group: 'unt-fragen' },
   // M13 Schritt 8a-1: bisher mit e-Funktion und ln
   { id: 'monotonie', title: 'Monotonie und Extrema', note: 'Ableitung ausrechnen oder nachweisen, f′(x) = 0 lösen, Vorzeichen von f′: steigend, fallend, Hoch- und Tiefpunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
   { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
@@ -224,9 +224,11 @@ const CURVE_MIXED = [
   'gebrochen+luecken+nullstellen+vorzeichen+asymptoten+skizze',
 ]
 // Kurvendiskussion mit e und ln (M13 Schritt 8a-1, curve/discTasks.ts, discSetsAt): bis Stufe 2 Nullstellen (auch mit dem
-// Definitionsbereich) oder Monotonie, ab Stufe 3 auch zusammen
-const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [`${f}+nullstellen`, `${f}+luecken+nullstellen`, `${f}+monotonie`])
-const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [`${f}+nullstellen`, `${f}+luecken+nullstellen`, `${f}+monotonie`, `${f}+nullstellen+monotonie`, `${f}+luecken+nullstellen+monotonie`])
+// Definitionsbereich), Monotonie oder (seit 8a-2) Randverhalten, ab Stufe 3 auch zusammen
+const DISC_BASE = ['nullstellen', 'luecken+nullstellen', 'monotonie', 'nullstellen+monotonie', 'luecken+nullstellen+monotonie']
+const DISC_WITH_EDGES = ['nullstellen+asymptoten', 'luecken+nullstellen+asymptoten', 'asymptoten+monotonie', 'nullstellen+asymptoten+monotonie', 'luecken+nullstellen+asymptoten+monotonie']
+const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten'].map((q) => `${f}+${q}`))
+const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES].map((q) => `${f}+${q}`))
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: [...CURVE_SINGLE, ...DISC_SINGLE],
   2: [...CURVE_SINGLE, ...DISC_SINGLE],
