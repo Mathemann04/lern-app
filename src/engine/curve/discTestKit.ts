@@ -411,24 +411,30 @@ function globalProblem(content: string, r: NRange, f: Expr): string | null {
   return null
 }
 
-// Bild: W_f als Balken an der y-Achse über den sichtbaren Teil jedes Intervalls, an jeder sichtbaren endlichen Grenze ein Punkt (leer
-// genau dann, wenn die Klammer rund ist), die Höhe jedes globalen Extremums gestrichelt bis zur Achse
+// Bild: W_f als Balken an der y-Achse (bei ln knapp links daneben) über den sichtbaren Teil jedes Intervalls, an jeder sichtbaren
+// endlichen Grenze ein Punkt (leer genau dann, wenn die Klammer rund ist), sonst kein leerer Punkt auf dem Balken (der Kringel bei (0 | 0)
+// lag dort, obwohl 0 zu W_f gehörte), die Höhe jedes globalen Extremums gestrichelt bis zum Balken
 function rangePictureCheck(t: DiscTask, id: string) {
   const g = t.resultGraph!
   const ivs = parseRange(t.steps.find((s) => s.id === 'wertemenge')!.choices.find((c) => c.correct)!.content)
   const [Y0, Y1] = [Math.min(...g.views.map((v) => v.y0)), Math.max(...g.views.map((v) => v.y1))]
   const bars = g.lines.filter((l) => l.bar)
-  for (const l of bars) expect(l.from[0] === 0 && l.to[0] === 0, `${id} Balken an der y-Achse`).toBe(true)
+  const bx = bars[0]?.from[0] ?? 0
+  const view = g.views[0]
+  expect(bx >= view.x0 && bx <= 0 && (t.fn.domain === 'R' ? bx === 0 : bx < 0), `${id} Balken an der y-Achse`).toBe(true)
+  for (const l of bars) expect(l.from[0] === bx && l.to[0] === bx, `${id} Balken senkrecht`).toBe(true)
+  const inside = (y: number) => ivs.some((iv) => iv.lo + 1e-9 < y && y < iv.hi - 1e-9)
+  for (const p of g.points) if (p.hollow && Math.abs(p.at[0] - bx) < 1e-9) expect(inside(p.at[1]), `${id} leerer Punkt auf dem Balken bei ${p.at[1]}`).toBe(false)
   for (const iv of ivs) {
     const [a, b] = [Math.max(iv.lo, Y0), Math.min(iv.hi, Y1)]
     if (b > a) expect(bars.some((l) => close(Math.min(l.from[1], l.to[1]), a, 1e-9) && close(Math.max(l.from[1], l.to[1]), b, 1e-9)), `${id} Balken ${a} bis ${b}`).toBe(true)
     for (const [bd, closed] of [[iv.lo, iv.loC], [iv.hi, iv.hiC]] as const)
-      if (Number.isFinite(bd) && bd >= Y0 && bd <= Y1) expect(g.points.some((p) => p.at[0] === 0 && close(p.at[1], bd, 1e-9) && !!p.hollow === !closed), `${id} Punkt bei ${bd}`).toBe(true)
+      if (Number.isFinite(bd) && bd >= Y0 && bd <= Y1) expect(g.points.some((p) => p.at[0] === bx && close(p.at[1], bd, 1e-9) && !!p.hollow === !closed), `${id} Punkt bei ${bd}`).toBe(true)
   }
   expect(bars.length, `${id} Balken`).toBeLessThanOrEqual(ivs.length)
   const global = t.steps.find((s) => s.id === 'global')!.choices.find((c) => c.correct)!.content
   const heights = [...global.matchAll(/= (.*?)\$/g)].map((m) => num(m[1]))
-  const dashed = g.lines.filter((l) => l.color === 'muted' && l.dashed && l.to[0] === 0)
+  const dashed = g.lines.filter((l) => l.color === 'muted' && l.dashed && l.to[0] === bx)
   expect(dashed.length, `${id} gestrichelte Höhen`).toBe(heights.length)
   for (const h of heights) expect(dashed.some((l) => close(l.to[1], h, 1e-9) && close(l.from[1], h, 1e-9)), `${id} Höhe ${h}`).toBe(true)
 }
@@ -516,6 +522,13 @@ export function checkTask(t: DiscTask) {
       const r = (nr ??= numericRange(f, ctx, fam))
       expect(globalProblem(correct, r, f), `${id} ${correct}`).toBeNull()
       for (const w of wrongs) expect(globalProblem(w, r, f), `${id} falsch: ${w}`).not.toBeNull()
+      // „Grenzwert als Wert“ nur, wenn der genannte Grenzwert wirklich das Supremum bzw. Infimum ist (sonst ist der Fehler ein übersehener Rand)
+      for (const c of step.choices.filter((k) => k.errorRuleId === 'unt-disk-range-limit')) {
+        const m = /globales (Maximum|Minimum) \$([^$]*)\$/.exec(c.content.replace(/globales (Maximum|Minimum) \$f\\left[^$]*\$/g, ''))
+        expect(m, `${id} ${c.content}`).not.toBeNull()
+        const best = m![1] === 'Maximum' ? Math.max(...r.pieces.map((p) => p.hi)) : Math.min(...r.pieces.map((p) => p.lo))
+        expect(Number.isFinite(best) && Math.abs(best - num(m![2])) < 1e-3, `${id} ${c.content}`).toBe(true)
+      }
     } else if (step.id === 'wertemenge') {
       const r = (nr ??= numericRange(f, ctx, fam))
       expect(rangeProblem(correct, r), `${id} ${correct}`).toBeNull()

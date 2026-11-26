@@ -1890,7 +1890,7 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   angenommenen Wert (eckige Klammer, „globales Minimum $0$“), Wert im Hoch- oder Tiefpunkt nicht dazugenommen, Definitionsbereich statt
   Wertemenge, Hoch- und Tiefpunkte nie für global gehalten, Maximum und Minimum verwechselt (nur bei genau einem Hoch- oder Tiefpunkt).
 - **Bild:** beim Ergebnis $W_f$ als blaugrüner Balken an der $y$-Achse (voller Punkt an angenommenen Grenzen, leerer an Grenzwerten; bei ln
-  etwas Platz links der Achse), die Höhe jedes globalen Extremums gestrichelt bis zur Achse, dazu Asymptoten und Kringel wie beim
+  knapp links neben der Achse, sonst läge der Kringel bei $(0 \mid 0)$ mitten im Balken), die Höhe jedes globalen Extremums gestrichelt bis zur Achse, dazu Asymptoten und Kringel wie beim
   Randverhalten und die Hoch- und Tiefpunkte; Satz darunter mit $W_f$.
 - **Tests** (`curve/discTasks.test.ts`): Wertemenge und globale Extrema unabhängig von der Engine an der angezeigten Funktion: örtliche
   Extrema auf dem Raster (mit Dreiteilung verfeinert), je Stück kleinster und größter Wert mit Stellen nah an den Rändern; jede eckige
@@ -1898,6 +1898,12 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   jede falsche Antwort verletzt das. Bild: Balken, Punkte und gestrichelte Höhen. Die Mengen mit Wertemenge ab Stufe 3 mit einem Drittel der
   Aufgaben (dieselben Funktionen wie ohne). Die Datei brauchte damit über elf Minuten (vorher gut acht): Die Prüfungen stehen jetzt in
   `curve/discTestKit.ts`, je Stufe eine Testdatei (`discTasks.l12|l3|l4|l5.test.ts`), die gleichzeitig laufen. Browser-Test in `e2e/discussion.spec.ts`.
+- **Unabhängige Prüfung:** 3 800 Aufgaben mit eigener Rechnung an der angezeigten Funktion nachgerechnet (Wertemenge, Klammern, globale
+  Extrema, Angaben im Auftrag, Bild): ohne Befund in der Mathematik. Behoben: Bei $x(\ln x - c)$, $x^2(\ln x - c)$ und $\sqrt{x}(\ln x - c)$
+  lag der leere Kringel bei $(0 \mid 0)$ mitten auf dem Balken, obwohl $0$ zu $W_f$ gehört (Balken jetzt links neben der Achse, ein Test
+  verbietet leere Punkte im Inneren des Balkens); „globales Minimum $0$“ hieß „Grenzwert als Wert“, auch wenn $f$ am anderen Rand gegen
+  $-\infty$ geht (dann heißt der Fehler „nur einen Rand angesehen“, ein Test prüft die Zuordnung); Tipps sagten, Grenzwerte gehörten nie
+  zu $W_f$ (bei $(x + 1)^2 e^{x}$ nimmt der Tiefpunkt den Grenzwert $0$ an).
 
 ## Bekannte Risiken
 

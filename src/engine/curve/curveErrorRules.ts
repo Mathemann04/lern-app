@@ -1493,7 +1493,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: 'Wert im Hoch- oder Tiefpunkt nicht dazugenommen',
     wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left(0, 1\right)`,
     why: {
-      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze ist eckig. Rund ist sie nur an Grenzwerten und bei $\pm\infty$.`,
+      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze ist eckig, auch wenn ein Grenzwert an einem Rand gleich groß ist. Rund ist sie nur an Grenzwerten, die $f$ nirgends annimmt, und bei $\pm\infty$.`,
       short: r`Werte in Hoch- und Tiefpunkten gehören dazu: eckige Klammer.`,
     },
     card: CURVE_CARD.diskWertemenge,

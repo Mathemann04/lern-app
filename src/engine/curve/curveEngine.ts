@@ -43,7 +43,9 @@ export function nextCurveSeed(level: Level, parts?: ReadonlySet<string>, random:
   const main = chosen.length > 0 ? chosen[Math.floor(random() * chosen.length)] : 'luecken'
   if (main.startsWith('disk:')) {
     const q = main.slice(5)
-    for (let i = 0; i < 400; i++) {
+    // seit 8b-2a bis 4000 Versuche: Mit Randverhalten, Krümmung und Wertemenge fragt in Stufe 5 nur etwa jede neunzigste Nummer allein
+    // nach der Monotonie mit e (nach 400 Versuchen fand sich dann in etwa 1 % der Fälle keine; das Ziehen ohne Bauen ist schnell)
+    for (let i = 0; i < 4000; i++) {
       const s = 1 + Math.floor(random() * MAX_SEED)
       const plan = discPlan(level, s)
       if (plan.questions.includes(q as never) && plan.questions.every(has) && discFamilies.includes(plan.family)) return blockSeed(DISC_NUMBER, s)

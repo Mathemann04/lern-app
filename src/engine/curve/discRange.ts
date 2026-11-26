@@ -160,14 +160,17 @@ function globalWrongs(ps: readonly RPiece[], extrema: readonly DCrit[], g: DGlob
   const pick = (cs: readonly DCrit[], top: boolean) => (cs.length === 0 ? null : extOf(cs.reduce((a, b) => ((evNumber(b.y) > evNumber(a.y)) === top ? b : a))))
   out.push({ value: { max: pick(highs, true), min: pick(lows, false) }, rule: 'unt-disk-range-edges' })
   for (const d of drops) out.push({ value: globalOfPieces(d), rule: 'unt-disk-range-one-edge' })
-  // ein endlicher Grenzwert, der größer bzw. kleiner ist als alle Hoch- und Tiefpunkte, als globales Extremum
+  // ein endlicher Grenzwert, der größer bzw. kleiner ist als alle Hoch- und Tiefpunkte, als globales Extremum: Ist er wirklich das
+  // Supremum bzw. Infimum (kein Rand geht darüber hinaus), ist der Fehler „Grenzwert als Wert“; geht f an einem anderen Rand gegen ±∞,
+  // ist der eigentliche Fehler, diesen Rand übersehen zu haben (dann kann der Wert sogar angenommen werden, etwa x·e^{-2x} bei x = 0)
   const cands = ps.flatMap((p) => p.cands)
   const finite = cands.filter((c) => Number.isFinite(c.num))
   for (const c of finite.filter((k) => !k.crit)) {
     if (cands.some((k) => k.crit && same(k.num, c.num))) continue
     const claim: GExt = { x: null, y: c.latex, num: c.num }
-    if (finite.every((k) => k.num <= c.num) && !g.max) out.push({ value: { max: claim, min: g.min }, rule: 'unt-disk-range-limit' })
-    if (finite.every((k) => k.num >= c.num) && !g.min) out.push({ value: { max: g.max, min: claim }, rule: 'unt-disk-range-limit' })
+    const rule = (top: boolean) => (cands.every((k) => (top ? k.num <= c.num : k.num >= c.num)) ? 'unt-disk-range-limit' : 'unt-disk-range-one-edge')
+    if (finite.every((k) => k.num <= c.num) && !g.max) out.push({ value: { max: claim, min: g.min }, rule: rule(true) })
+    if (finite.every((k) => k.num >= c.num) && !g.min) out.push({ value: { max: g.max, min: claim }, rule: rule(false) })
   }
   if (g.max || g.min) out.push({ value: { max: null, min: null }, rule: 'unt-disk-global-none' })
   if (extrema.length === 1 && (g.max === null) !== (g.min === null)) out.push({ value: { max: g.min, min: g.max }, rule: 'unt-disk-global-swapped' })

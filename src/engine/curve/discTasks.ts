@@ -602,7 +602,7 @@ function globalStep(rng: Rng, r: DRange): GuidedStep {
     question: 'Welche globalen Extrema hat $f$?',
     correct,
     wrongs: r.globalWrongs.map((w) => ({ content: globalText(w.value), rule: w.rule })),
-    hint: 'Ein Hoch- oder Tiefpunkt ist zunächst nur lokal. Global ist er, wenn $f$ nirgends größer bzw. kleiner wird: Vergleiche seine Höhe mit den Grenzwerten an allen Rändern von $D_f$ (auch an Lücken). Einen Grenzwert nimmt $f$ nicht an.',
+    hint: 'Ein Hoch- oder Tiefpunkt ist zunächst nur lokal. Global ist er, wenn $f$ nirgends größer bzw. kleiner wird: Vergleiche seine Höhe mit den Grenzwerten an allen Rändern von $D_f$ (auch an Lücken). Einen Grenzwert erreicht $f$ am Rand selbst nie; als Wert zählt er nur, wenn $f$ ihn an einer anderen Stelle annimmt.',
     explanation: { detailed: r.globalHow, short: correct },
     established: globalLatex(r.global),
     card: CURVE_CARD.diskWertemenge,
@@ -617,7 +617,7 @@ function rangeStep(rng: Rng, r: DRange): GuidedStep {
     question: 'Gib die Wertemenge $W_f$ an.',
     correct,
     wrongs: r.rangeWrongs.map((w) => ({ content: rangeText(w.value), rule: w.rule })),
-    hint: 'Die Wertemenge reicht vom kleinsten bis zum größten Wert von $f$. Werte in Hoch- und Tiefpunkten nimmt $f$ an (eckige Klammer), Grenzwerte an den Rändern nicht (runde Klammer). Bei einer Lücke jedes Stück von $D_f$ für sich.',
+    hint: 'Die Wertemenge reicht vom kleinsten bis zum größten Wert von $f$. Werte in Hoch- und Tiefpunkten nimmt $f$ an (eckige Klammer). Einen Grenzwert an einem Rand erreicht $f$ dort nie (runde Klammer), außer $f$ nimmt ihn an einer anderen Stelle an, etwa in einem Tiefpunkt. Bei einer Lücke jedes Stück von $D_f$ für sich.',
     explanation: { detailed: r.rangeHow, short: correct },
     established: [`W_f = ${rangeLatex(r.parts)}`],
     card: CURVE_CARD.diskWertemenge,
@@ -759,7 +759,8 @@ export function discGraph(
     }
   }
   if (range) {
-    const marks = rangeMarks(range, points, [Y0, Y1])
+    // bei ln knapp links neben der y-Achse: Auf ihr läge sonst der Kringel bei (0 | 0) mitten im Balken, obwohl 0 oft zu W_f gehört
+    const marks = rangeMarks(range, points, [Y0, Y1], fn.domain === 'R' ? 0 : x0 / 2)
     lines.push(...marks.lines)
     points.push(...marks.points)
     sentences.push(marks.caption)
@@ -767,20 +768,20 @@ export function discGraph(
   return { curves, lines, points, views, caption: sentences.join(' '), ...(zoomedCaption ? { zoomedCaption, playLabel: 'Herauszoomen' } : {}) }
 }
 
-// Wertemenge als Balken an der y-Achse mit vollen bzw. leeren Punkten an den endlichen Grenzen (nicht doppelt zu einem Kringel, der
-// schon dort liegt), die Höhe der globalen Extrema gestrichelt bis zur Achse, dazu der Satz unter dem Bild
-function rangeMarks(r: RangePicture, have: readonly GraphPoint[], [Y0, Y1]: readonly [number, number]) {
+// Wertemenge als Balken an der y-Achse (bei x = at) mit vollen bzw. leeren Punkten an den endlichen Grenzen (nicht doppelt zu einem
+// Punkt, der schon dort liegt), die Höhe der globalen Extrema gestrichelt bis zum Balken, dazu der Satz unter dem Bild
+function rangeMarks(r: RangePicture, have: readonly GraphPoint[], [Y0, Y1]: readonly [number, number], at: number) {
   const lines: GraphLine[] = []
   const points: GraphPoint[] = []
   const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
   for (const iv of r.parts) {
     const [a, b] = [Math.max(iv.lo.num, Y0), Math.min(iv.hi.num, Y1)]
-    if (b > a) lines.push({ from: [0, a], to: [0, b], color: 'c', bar: true })
+    if (b > a) lines.push({ from: [at, a], to: [at, b], color: 'c', bar: true })
     for (const bd of [iv.lo, iv.hi])
-      if (Number.isFinite(bd.num) && bd.num >= Y0 && bd.num <= Y1 && !have.some((p) => near(p.at[0], 0) && near(p.at[1], bd.num))) points.push({ at: [0, bd.num], color: 'c', hollow: !bd.closed, bar: true })
+      if (Number.isFinite(bd.num) && bd.num >= Y0 && bd.num <= Y1 && !have.some((p) => near(p.at[0], at) && near(p.at[1], bd.num))) points.push({ at: [at, bd.num], color: 'c', hollow: !bd.closed, bar: true })
   }
   const globals = [r.global.max, r.global.min].filter((g) => g !== null && g.x !== null)
-  for (const g of globals) lines.push({ from: [xNum(g!.x!), g!.num], to: [0, g!.num], color: 'muted', dashed: true })
+  for (const g of globals) lines.push({ from: [xNum(g!.x!), g!.num], to: [at, g!.num], color: 'muted', dashed: true })
   const ends = r.parts.flatMap((iv) => [iv.lo, iv.hi]).filter((b) => Number.isFinite(b.num))
   const kinds = [ends.some((b) => b.closed) ? 'voller Punkt: Der Wert wird angenommen' : '', ends.some((b) => !b.closed) ? 'leerer Punkt: Die Kurve kommt ihm nur beliebig nahe' : ''].filter((k) => k !== '')
   const which = r.global.max && r.global.min ? 'der globalen Extrema' : r.global.max ? 'des globalen Maximums' : 'des globalen Minimums'
@@ -948,7 +949,7 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     resultGraph: discGraph(fn, has('nullstellen') ? zeros : null, mono || range ? fn.crit : [], mono, edges ?? (range ? fn.edges : null), curv ? { parts, infl: curv.infl } : null, range),
     ruleHint: {
       short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}${range ? ' Globale Extrema und Wertemenge: Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen.' : ''}`,
-      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}${range ? ' Wertemenge: vom kleinsten bis zum größten Wert; Werte in Hoch- und Tiefpunkten gehören dazu (eckige Klammer), Grenzwerte an den Rändern nicht (runde Klammer). Ein Hoch- oder Tiefpunkt ist global, wenn kein Grenzwert darüber bzw. darunter liegt.' : ''}`,
+      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}${range ? ' Wertemenge: vom kleinsten bis zum größten Wert; Werte in Hoch- und Tiefpunkten gehören dazu (eckige Klammer), Grenzwerte an den Rändern nur, wenn $f$ sie an einer anderen Stelle annimmt (sonst runde Klammer). Ein Hoch- oder Tiefpunkt ist global, wenn kein Grenzwert darüber bzw. darunter liegt.' : ''}`,
     },
     form,
     fn,

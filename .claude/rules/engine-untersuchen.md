@@ -173,8 +173,9 @@ Einzelheiten unter „… : so gebaut“.
   `merge`, `globalText`/`globalLatex` (immer erst das Maximum), `rangeLatex`/`rangeText`, `extremaFacts`. `same` vergleicht ±∞ nur mit
   sich selbst (sonst hielt es 0 und ∞ für gleich). Schritte in `discTasks.ts`: `global`, `wertemenge` (zuletzt); ohne `asymptoten` ab Stufe 2
   `rand` (und `luecke`) ohne Begründung (`ownLimits`), in Stufe 1 die Grenzwerte im Auftrag (`limitsFacts`), ohne `monotonie` die Extrema.
-  Bild: `discGraph(…, range)` mit `rangeMarks` (Balken `GraphLine.bar` in `c` an der y-Achse, Punkte `GraphPoint.bar`, nicht doppelt zu einem
-  Kringel; gestrichelte Höhen `muted`), mit Wertemenge immer mit den Rändern (`edges ?? fn.edges`) und allen Extrema. 7 Fehler
+  Bild: `discGraph(…, range)` mit `rangeMarks` (Balken `GraphLine.bar` in `c` an der y-Achse, bei ln bei `x0 / 2` links daneben, damit der Kringel
+  bei (0 | 0) nicht darauf liegt; Punkte `GraphPoint.bar`, nicht doppelt zu einem Punkt dort; gestrichelte Höhen `muted`), mit Wertemenge immer mit den Rändern (`edges ?? fn.edges`) und allen Extrema. 7 Fehler
   `unt-disk-range-…`/`unt-disk-global-…`, Karte `unt-disk-wertemenge`. Tests: `numericRange` (Raster, Dreiteilung, `PROBES` an den Rändern,
-  NaN weit draußen zählt als ∞), `rangeProblem`, `globalProblem`, `rangePictureCheck`; `countOf` (ein Drittel der Aufgaben bei Mengen mit
+  NaN weit draußen zählt als ∞), `rangeProblem`, `globalProblem`, `rangePictureCheck` (kein leerer Punkt im Inneren des Balkens),
+  Zuordnung von `unt-disk-range-limit` (nur am echten Supremum bzw. Infimum, sonst `unt-disk-range-one-edge`); `countOf` (ein Drittel der Aufgaben bei Mengen mit
   Wertemenge außer ihr allein).
