@@ -3227,3 +3227,6 @@ Neue Entscheidungen unten anfügen.
   orange wie bei der Umkehrfunktion, weil Orange hier schon fallende bzw. rechtsgekrümmte Stücke färbt. Die Tests nehmen für die Mengen
   mit Wertemenge ab Stufe 3 nur ein Drittel der Aufgaben (die Datei dauerte sonst doppelt so lang); die Wertemenge allein die volle Zahl.
   Neue Nummern mit der Frage: im Browser-Test 4-11, 5-16, 3-24 und 5-68 statt 4-3, 5-1, 3-21 und 5-3.
+  Die Tests der Kurvendiskussion stehen je Stufe in einer eigenen Datei (am Stück 11 Minuten, aufgeteilt etwa 5). Im vollen Lauf auf dem
+  Windows-PC überschritten danach zwei schwere Tests anderer Teile ihre eigene Zeitgrenze (allein deutlich darunter): „Gleichungen lösen“
+  Stufe 5 jetzt 120 s wie alle Tests, die Fallen beim Ableiten 300 s.
