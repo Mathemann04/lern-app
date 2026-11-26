@@ -34,6 +34,15 @@ export type SceneProp =
   | { readonly kind: 'path'; readonly points: readonly Pt[] }
   // Bewegung (v) oder Beschleunigung (a) des Körpers als dünner Pfeil neben ihm: keine Kraft
   | { readonly kind: 'motion'; readonly from: Pt; readonly angle: number; readonly length: number; readonly tex: string; readonly label: Pt }
+  // seit Schritt 3a-3 (Gewicht und Gravitation): Himmelskörper oder Kugel mit Mittelpunkt als Punkt; main wie bei box, tex:
+  // Name im Körper (LaTeX, etwa \text{Erde})
+  | { readonly kind: 'sphere'; readonly center: Pt; readonly r: number; readonly main: boolean; readonly tex?: string }
+  // Maßlinie von from nach to mit Spitzen an beiden Enden und Namen tex (etwa r, R, h). shift: um so viele Bildpunkte quer
+  // verschoben (positiv links der Richtung from → to), dann mit gestrichelten Hilfslinien zu from und to; der Name steht auf
+  // der Seite side (ohne Angabe auf der Seite der Verschiebung, bei shift 0 links)
+  | { readonly kind: 'span'; readonly from: Pt; readonly to: Pt; readonly tex: string; readonly shift: number; readonly side?: 1 | -1 }
+  // Beschriftung im Bild (LaTeX), etwa der Name eines Himmelskörpers über einem Teilbild
+  | { readonly kind: 'text'; readonly at: Pt; readonly tex: string }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -119,7 +128,19 @@ export function labelHalf(tex: string): Pt {
 // Körper der Szene (Kiste, Ball) als gedrehte Rechtecke: Namen weichen ihnen aus, Pfeile ragen aus ihnen heraus
 export type Body = { readonly center: Pt; readonly w: number; readonly h: number; readonly angle: number }
 export const bodiesOf = (props: readonly SceneProp[]): Body[] =>
-  props.flatMap((p): Body[] => (p.kind === 'box' ? [{ center: p.center, w: p.w, h: p.h, angle: p.angle }] : p.kind === 'ball' ? [{ center: p.center, w: 2 * p.r, h: 2 * p.r, angle: 0 }] : []))
+  props.flatMap((p): Body[] =>
+    p.kind === 'box' ? [{ center: p.center, w: p.w, h: p.h, angle: p.angle }] : p.kind === 'ball' || p.kind === 'sphere' ? [{ center: p.center, w: 2 * p.r, h: 2 * p.r, angle: 0 }] : [],
+  )
+
+// Maßlinie (Schritt 3a-3): Enden der verschobenen Linie und Mitte ihres Namens
+export function spanGeometry(p: Extract<SceneProp, { kind: 'span' }>): { readonly a: Pt; readonly b: Pt; readonly label: Pt } {
+  const d = sub(p.to, p.from)
+  const n = { x: -d.y / (len(d) || 1), y: d.x / (len(d) || 1) }
+  const a = add(p.from, n, p.shift)
+  const b = add(p.to, n, p.shift)
+  const side = p.side ?? (p.shift < 0 ? -1 : 1)
+  return { a, b, label: add(add(a, sub(b, a), 0.5), n, side * 11) }
+}
 
 // Lage eines Punkts im Rechteck des Körpers: u längs, v quer
 const local = (p: Pt, b: Body) => {
@@ -233,6 +254,17 @@ export function propPoints(p: SceneProp): Pt[] {
       return [p.from, p.to]
     case 'motion':
       return [p.from, add(p.from, dir(p.angle), p.length), add(p.label, { x: -8, y: -8 }), add(p.label, { x: 8, y: 8 })]
+    case 'sphere':
+      return [add(p.center, { x: -p.r, y: -p.r }), add(p.center, { x: p.r, y: p.r })]
+    case 'span': {
+      const g = spanGeometry(p)
+      const half = labelHalf(p.tex)
+      return [p.from, p.to, g.a, g.b, add(g.label, { x: -half.x, y: -half.y }), add(g.label, { x: half.x, y: half.y })]
+    }
+    case 'text': {
+      const half = labelHalf(p.tex)
+      return [add(p.at, { x: -half.x, y: -half.y }), add(p.at, { x: half.x, y: half.y })]
+    }
   }
 }
 
@@ -277,6 +309,13 @@ export function mirrorProp(p: SceneProp): SceneProp {
       return { ...p, from: m(p.from), to: m(p.to) }
     case 'motion':
       return { ...p, from: m(p.from), angle: norm360(180 - p.angle), label: m(p.label) }
+    case 'sphere':
+      return { ...p, center: m(p.center) }
+    case 'span':
+      // gespiegelt liegt „links der Richtung“ auf der anderen Seite
+      return { ...p, from: m(p.from), to: m(p.to), shift: -p.shift, ...(p.side ? { side: p.side === 1 ? -1 : 1 } : {}) }
+    case 'text':
+      return { ...p, at: m(p.at) }
   }
 }
 
