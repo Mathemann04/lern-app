@@ -113,12 +113,15 @@ type NumberSpec = {
   readonly cards: readonly string[]
   readonly focus: string | undefined
   readonly forces?: ForceFigure
+  // gültige Ziffern der Anzeige (sonst drei)
+  readonly digits?: number
 }
 
 // Schritt mit einer Zahl als Antwort. kept: falsche Werte (in SI), die als Antwort dastehen; nur sie rechnen spätere Schritte weiter
 function numberStep(rng: Rng, o: NumberSpec, free: boolean): { step: GuidedStep; kept: Wrong[] } {
   const k = UNIT_FACTOR[o.unit]
-  const show = (y: number) => (o.unit === '' ? T`${o.sym} = ${numLatex(y)}` : T`${o.sym} = ${numLatex(y)}\,${unitTex(o.unit)}`)
+  const d = o.digits ?? 3
+  const show = (y: number) => (o.unit === '' ? T`${o.sym} = ${numLatex(y, d)}` : T`${o.sym} = ${numLatex(y, d)}\,${unitTex(o.unit)}`)
   const { choices, kept } = numberChoices(rng, o.si / k, o.wrongs.map((w) => ({ ...w, value: w.value / k })), show, o.focus)
   const shown = kept.filter((w) => choices.some((c) => c.errorRuleId === w.rule && c.content === `$${show(w.value)}$`))
   return {
@@ -243,6 +246,10 @@ export const THINGS: readonly Thing[] = [
 const SPACE_THINGS = THINGS.filter((t) => t.space)
 // Himmelskörper mit fester Oberfläche außer der Erde
 export const OTHER_SOLID = CELESTIALS.filter((c) => c.solid && c.id !== 'erde')
+// … wo Menschen und Rover hinkommen könnten: ohne die Venus (92 bar, 460 °C; dort landeten nur Sonden)
+export const VISITABLE = OTHER_SOLID.filter((c) => c.id !== 'venus')
+// … wo ein Fallversuch oder Sprung ohne Luftwiderstand und Auftrieb sinnvoll ist: auch ohne Titan (1,5 bar)
+export const AIRLESS = VISITABLE.filter((c) => c.id !== 'titan')
 
 // Masse als Angabe in der Einheit der Vertiefung (oder in kg)
 const massText = (m: number, unit: 'kg' | 'g' | 't') => given(m / UNIT_FACTOR[unit], unit)
@@ -671,7 +678,7 @@ function fallTask(rng: Rng, ref: TaskRef, focus: string | undefined, th: Thing, 
   const steps: GuidedStep[] = [fs.step, s2.step]
   let note: string
   let result: { sym: string; si: number; unit: string }
-  const start = `${cap(body.on)} lässt eine Astronautin ${th.acc} aus der Höhe $h = ${given(h, 'm')}$ fallen; nach $t = ${given(t, 's')}$ ist ${th.pron} am Boden.`
+  const start = `${cap(body.on)} lässt eine Astronautin ${th.acc} aus der Höhe $h = ${given(h, 'm')}$ fallen; nach $t = ${given(t, 's')}$ ist ${th.pron} am Boden (ohne Luftwiderstand).`
   if (ask === 'gewicht') {
     const F = m * g
     const unit = weightUnit(F)
@@ -832,19 +839,19 @@ function gewichtTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?:
       case 'masse':
         return earthTask(rng, ref, focus, variant, rng.pick(THINGS))
       case 'ort':
-        return placeTask(rng, ref, focus, rng.pick(SPACE_THINGS), rng.pick(OTHER_SOLID))
+        return placeTask(rng, ref, focus, rng.pick(SPACE_THINGS), rng.pick(VISITABLE))
       case 'umrechnen':
-        return convertTask(rng, ref, focus, rng.pick(focus === 'phys-vorsatz-nicht-umgerechnet' ? SPACE_THINGS.filter((t) => Math.max(...t.masses) * G >= 1e4) : SPACE_THINGS), rng.pick(OTHER_SOLID))
+        return convertTask(rng, ref, focus, rng.pick(focus === 'phys-vorsatz-nicht-umgerechnet' ? SPACE_THINGS.filter((t) => Math.max(...t.masses) * G >= 1e4) : SPACE_THINGS), rng.pick(VISITABLE))
       case 'heben':
-        return liftTask(rng, ref, focus, rng.pick(LIFTERS), rng.pick(OTHER_SOLID))
+        return liftTask(rng, ref, focus, rng.pick(LIFTERS), rng.pick(VISITABLE))
       case 'g-messen':
         return measureTask(rng, ref, focus, rng.pick(OTHER_SOLID), focus === 'phys-kb-masse-nicht-kg' || rng.next() < 0.35)
       case 'fall':
-        return fallTask(rng, ref, focus, rng.pick(SPACE_THINGS.filter((t) => t.drop)), rng.pick(OTHER_SOLID), rng.pick(['gewicht', 'masse'] as const))
+        return fallTask(rng, ref, focus, rng.pick(SPACE_THINGS.filter((t) => t.drop)), rng.pick(AIRLESS), rng.pick(['gewicht', 'masse'] as const))
       case 'sprung':
-        return riseTask(rng, ref, focus, 'sprung', rng.pick(JUMPERS), rng.pick(OTHER_SOLID))
+        return riseTask(rng, ref, focus, 'sprung', rng.pick(JUMPERS), rng.pick(AIRLESS))
       case 'fallzeit':
-        return riseTask(rng, ref, focus, 'fallzeit', rng.pick(DROPPERS), rng.pick(OTHER_SOLID))
+        return riseTask(rng, ref, focus, 'fallzeit', rng.pick(DROPPERS), rng.pick(AIRLESS))
     }
   })
 }
@@ -890,7 +897,7 @@ type Pair = {
 }
 
 export const PAIRS: readonly Pair[] = [
-  { id: 'blei', text: 'In einer Drehwaage (Versuch von Cavendish) hängt eine kleine Bleikugel mit {m2} neben einer großen mit {m1}; der Abstand ihrer Mittelpunkte beträgt {r}.', between: 'den beiden Kugeln', m1: [100, 120, 150, 158], m2: [0.5, 0.73, 0.75, 1], r: [0.15, 0.2, 0.23, 0.25], look: [32, 12] },
+  { id: 'blei', text: 'In einer Drehwaage (Versuch von Cavendish) hängt eine kleine Bleikugel mit {m2} neben einer großen mit {m1}; der Abstand ihrer Mittelpunkte beträgt {r}.', between: 'den beiden Kugeln', m1: [100, 120, 150, 158], m2: [0.5, 0.73, 0.75, 1], r: [0.2, 0.23, 0.25], look: [32, 12] },
   { id: 'personen', text: 'Zwei Personen mit {m1} und {m2} stehen so nebeneinander, dass ihre Schwerpunkte {r} voneinander entfernt sind.', between: 'ihnen', m1: [75, 80, 90], m2: [55, 60, 65], r: [0.5, 0.8, 1, 1.5], look: [24, 20] },
   { id: 'schiffe', text: 'Zwei Containerschiffe mit {m1} und {m2} liegen im Hafen; ihre Schwerpunkte sind {r} voneinander entfernt.', between: 'den Schiffen', m1: [1e8, 1.5e8, 2e8], m2: [5e7, 8e7], r: [150, 200, 250, 300], look: [26, 20] },
   { id: 'lkw', text: 'Zwei beladene Lkw mit {m1} und {m2} stehen auf einem Parkplatz; ihre Schwerpunkte sind {r} voneinander entfernt.', between: 'den Lkw', m1: [40000], m2: [18000, 24000, 32000], r: [4, 5, 6, 8], look: [24, 20] },
@@ -1228,6 +1235,9 @@ function heightFactorTask(rng: Rng, ref: TaskRef, focus: string | undefined, bod
   const R = body.radiusKm
   const r = R * Math.sqrt(fr.k)
   const h = r - R
+  // Abstand und Höhe auf ganze Kilometer (mindestens drei Ziffern), damit $h = r - R$ mit den gezeigten Zahlen aufgeht
+  const whole = (x: number) => Math.max(3, Math.floor(Math.log10(x)) + 1)
+  const km = (x: number) => T`${numLatex(x, whole(x))}\,\mathrm{km}`
   const figure = gravityFigure({ mode: 'hoehe', big: 46, small: 10, bigTex: T`\text{${body.name}}`, body: 'der Satellit' })
   const s1 = choiceStep(rng, {
     id: 'zusammenhang',
@@ -1251,12 +1261,13 @@ function heightFactorTask(rng: Rng, ref: TaskRef, focus: string | undefined, bod
     sym: 'r',
     si: r * 1000,
     unit: 'km',
+    digits: whole(r),
     wrongs: [
       { rule: 'phys-grav-wurzel-vergessen', value: R * fr.k * 1000 },
       { rule: 'phys-bew-faktor-kehrwert', value: (R / Math.sqrt(fr.k)) * 1000 },
     ],
     hint: T`$\frac{F_\mathrm{G}(r)}{F_\mathrm{G}(R)} = \frac{R^2}{r^2}$. Soll die Kraft auf ein $k$-tel sinken, muss $r^2$ das $k$-Fache von $R^2$ werden.`,
-    detailed: T`$\frac{r^2}{R^2} = ${numLatex(fr.k, 3)}$, also $r = R \cdot \sqrt{${numLatex(fr.k, 3)}} = ${given(R, 'km')} \cdot ${numLatex(Math.sqrt(fr.k), 3)} = ${qty(r * 1000, 'km')}$.`,
+    detailed: T`$\frac{r^2}{R^2} = ${numLatex(fr.k, 4)}$, also $r = R \cdot \sqrt{${numLatex(fr.k, 4)}} = ${given(R, 'km')} \cdot ${numLatex(Math.sqrt(fr.k), 4)} = ${km(r)}$.`,
     cards: [C.faktor],
     focus,
   }, false)
@@ -1267,9 +1278,10 @@ function heightFactorTask(rng: Rng, ref: TaskRef, focus: string | undefined, bod
     sym: 'h',
     si: h * 1000,
     unit: 'km',
+    digits: whole(h),
     wrongs: [{ rule: 'phys-grav-oberflaeche', value: r * 1000 }, ...s2.kept.map((w) => ({ rule: w.rule, value: w.value - R * 1000 }))],
     hint: 'Die Höhe zählt von der Oberfläche, der Abstand der Mittelpunkte vom Mittelpunkt.',
-    detailed: T`$h = r - R = ${qty(r * 1000, 'km')} - ${given(R, 'km')} = ${qty(h * 1000, 'km')}$.`,
+    detailed: T`$h = r - R = ${km(r)} - ${given(R, 'km')} = ${km(h)}$.`,
     cards: [C.faktor],
     focus,
   }, true)
@@ -1283,7 +1295,7 @@ function heightFactorTask(rng: Rng, ref: TaskRef, focus: string | undefined, bod
       steps,
       cards: [C.faktor],
       answerLabel: 'h',
-      resultLatex: T`h = ${qty(h * 1000, 'km')}`,
+      resultLatex: T`h = ${km(h)}`,
       resultForces: figure,
       resultNote: LAW_CAPTION,
     },
@@ -1459,16 +1471,20 @@ function gesetzTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: 
       case 'oberflaeche':
         return surfaceTask(rng, ref, focus, rng.pick(SPHERES))
       case 'g-planet': {
-        const body = weightFocus ? rng.pick(OTHER_SOLID) : rng.pick(NOT_EARTH)
-        const withWeight = body.solid && (weightFocus || rng.next() < 0.4)
+        const body = weightFocus ? rng.pick(VISITABLE) : rng.pick(NOT_EARTH)
+        const withWeight = VISITABLE.includes(body) && (weightFocus || rng.next() < 0.4)
         return surfaceGTask(rng, ref, focus, body, withWeight ? rng.pick(SPACE_THINGS) : null)
       }
       case 'hoehe':
         return heightTask(rng, ref, focus, rng.pick(ORBITERS), rng.pick(['kraft', 'g'] as const))
       case 'hoehe-faktor':
         return heightFactorTask(rng, ref, focus, rng.pick(FACTOR_BODIES), rng.pick(FRACTIONS))
-      case 'planet-faktor':
-        return planetFactorTask(rng, ref, focus, rng.pick(PLANETS), weightFocus || rng.next() < 0.4 ? rng.pick(SPACE_THINGS.filter((t) => t.id === 'astronautin' || t.id === 'rover' || t.id === 'lander')) : null)
+      case 'planet-faktor': {
+        const pl = rng.pick(PLANETS)
+        // auf der Venus nur eine Landesonde
+        const visitors = SPACE_THINGS.filter((t) => (pl.id === 'venus' ? t.id === 'lander' : t.id === 'astronautin' || t.id === 'rover' || t.id === 'lander'))
+        return planetFactorTask(rng, ref, focus, pl, weightFocus || rng.next() < 0.4 ? rng.pick(visitors) : null)
+      }
       case 'masse-planet':
         return bodyMassTask(rng, ref, focus, rng.pick(SOLID))
     }

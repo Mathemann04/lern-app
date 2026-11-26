@@ -240,6 +240,32 @@ describe('Gewicht und Gravitation: Gegenprobe aus dem Text', () => {
     expect(checked).toBeGreaterThan(150)
   })
 
+  it('Szenen sind möglich: Kugeln berühren sich nicht, keine Menschen oder Rover auf der Venus, Fallversuche nur ohne dichte Atmosphäre', () => {
+    const DENSITY: Readonly<Record<string, number>> = { blei: 11340, stahlkugeln: 7850 }
+    const radius = (m: number, rho: number) => ((3 * m) / (4 * Math.PI * rho)) ** (1 / 3)
+    for (const level of LEVELS)
+      for (const kind of KINDS)
+        for (const calc of calcs(level, 200, kind)) {
+          const note = calc.task.note!
+          if (calc.form === 'gg:1:kraft' && DENSITY[calc.substance]) {
+            const g = givens(note)
+            expect(g.r, `${calc.substance}: ${note}`).toBeGreaterThan(radius(g.m1, DENSITY[calc.substance]) + radius(g.m2, DENSITY[calc.substance]) + 0.02)
+          }
+          if (/Venus/.test(note)) expect(note, calc.form).not.toMatch(/Astronautin|Rover|Kran|Seilwinde|Sportlerin|Schleuder|lässt eine|Kanister|Kiste/)
+          if (/^gw:3:(fall|sprung|fallzeit)/.test(calc.form)) expect(note, calc.form).not.toMatch(/Venus|Titan/)
+        }
+  })
+
+  it('Höhe für einen Bruchteil: h = r − R geht mit den gezeigten Zahlen auf', () => {
+    for (const calc of calcs(3, 200, 'gravitationsgesetz')) {
+      if (!calc.form.startsWith('gg:3:hoehe-faktor')) continue
+      const [, , s3] = calc.task.steps
+      const m = /h = r - R = ([\d{},]+)\\,\\mathrm\{km\} - ([\d{},]+)\\,\\mathrm\{km\} = ([\d{},]+)\\,\\mathrm\{km\}/.exec(s3.explanation.detailed)
+      expect(m, s3.explanation.detailed).not.toBeNull()
+      expect(Math.abs(num(m![1]) - num(m![2]) - num(m![3])), s3.explanation.detailed).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('Antworten: genau eine richtig, keine doppelt, jede falsche mit einem Physik-Fehler, mindestens drei je Schritt', () => {
     for (const level of LEVELS)
       for (const kind of KINDS)

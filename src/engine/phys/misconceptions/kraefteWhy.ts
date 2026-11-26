@@ -108,7 +108,7 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: T`Die Kraft fällt mit $\frac{1}{r^2}$.`,
   },
   'phys-mis-abstand-oberflaeche': {
-    detailed: 'Im Gravitationsgesetz zählt der Abstand der Mittelpunkte der beiden Körper. Für einen Körper über dem Boden ist das der Radius des Himmelskörpers plus die Höhe; die Höhe allein ist viel kleiner.',
+    detailed: 'Im Gravitationsgesetz zählt der Abstand der Mittelpunkte der beiden Körper. Für einen Körper über dem Boden ist das der Radius des Himmelskörpers plus die Höhe; die Höhe allein ist kleiner.',
     short: 'Es zählt der Abstand der Mittelpunkte.',
   },
   'phys-mis-g-masse': {

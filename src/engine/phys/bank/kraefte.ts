@@ -683,7 +683,7 @@ const GR_APFEL = single({
   correct: { id: 'r', text: T`Ebenfalls mit etwa $1{,}5\,\mathrm{N}$, nur in die Gegenrichtung.` },
   wrong: [
     { id: 'f1', text: 'Gar nicht, dafür ist ein Apfel viel zu leicht.', misconception: 'phys-mis-gegenkraft-groesser', why: { detailed: 'Gravitation ist eine Wechselwirkung zwischen zwei Körpern. Was sagt das 3. Axiom über Kraft und Gegenkraft?', short: 'Was sagt das 3. Axiom?' } },
-    { id: 'f2', text: 'Viel schwächer, im Verhältnis der beiden Massen.', misconception: 'phys-mis-gegenkraft-groesser', why: { detailed: T`Im Gravitationsgesetz stehen beide Massen als Produkt $m_1\,m_2$: Die Kraft ist für beide Körper dieselbe. Was ist bei so verschiedenen Massen dann verschieden?`, short: 'Beide Massen stehen im selben Produkt.' } },
+    { id: 'f2', text: 'Viel schwächer, im Verhältnis der beiden Massen.', misconception: 'phys-mis-gegenkraft-groesser', why: { detailed: T`Im Gravitationsgesetz stehen beide Massen im selben Produkt $m_1\,m_2$. Gibt es darin eine eigene Kraft für den Apfel und eine für die Erde?`, short: 'Beide Massen stehen im selben Produkt.' } },
     { id: 'f3', text: 'Genauso stark; deshalb heben sich beide Kräfte auf, und nur die Luft drückt den Apfel nach unten.', misconception: 'phys-mis-paar-hebt-auf', why: { detailed: 'Kraft und Gegenkraft wirken auf verschiedene Körper, darum heben sie sich nicht auf. Auf den Apfel wirkt nur eine der beiden.', short: 'Kraft und Gegenkraft wirken auf verschiedene Körper.' } },
   ],
   hint: 'Kraft und Gegenkraft nach dem 3. Axiom: gleich groß, entgegengesetzt, an verschiedenen Körpern.',
