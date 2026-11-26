@@ -22,8 +22,9 @@ export type GraphCurve = {
 }
 // labelAt: Ort des Namens (sonst bei 58 % bzw. 80 % der Breite, bei senkrechten Linien in der Mitte)
 // hit: gehört zur Lösung Nummer hit von „Berührstelle ziehen“ (graph.sweep); solange gezogen wird, erst zu sehen, wenn gefunden
-export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt; readonly hit?: number }
-export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string; readonly hit?: number }
+// bar: breiter Balken an einer Achse (Wertemenge, M13 Schritt 8b-2a), Punkte mit bar sind seine Enden (liegen nicht auf der Kurve)
+export type GraphLine = { readonly from: Pt; readonly to: Pt; readonly color: GraphColor; readonly dashed?: boolean; readonly phase?: number; readonly label?: string; readonly labelAt?: Pt; readonly hit?: number; readonly bar?: boolean }
+export type GraphPoint = { readonly at: Pt; readonly color: GraphColor; readonly hollow?: boolean; readonly phase?: number; readonly label?: string; readonly hit?: number; readonly bar?: boolean }
 // curves: rote Kurven des Fehlers (M13 Schritt 5b-3: Schwingung um φ statt um φ/ω verschoben)
 export type GraphMistake = { readonly lines: readonly GraphLine[]; readonly points: readonly GraphPoint[]; readonly caption: string; readonly curves?: readonly GraphCurve[] }
 

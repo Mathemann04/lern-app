@@ -7,6 +7,7 @@ import { formOfLatex } from '../tasks/variety.ts'
 import { CURVE_CARD } from './curveErrorRules.ts'
 import { type DCurv, type DInfl, type XVal, xv, yv } from './discCurv.ts'
 import { type DEdges, type DGap, type DReason, type LimV, AT_LATEX, limLatex, limValueLatex } from './discEdges.ts'
+import { type DGlobal, type DRange, type RInterval, extremaFacts, globalLatex, globalText, rangeLatex, rangeOf, rangeText } from './discRange.ts'
 import {
   type DCrit,
   type DFn,
@@ -36,12 +37,14 @@ import { type Wrong, choiceStep, math, weighted } from './tangentSteps.ts'
 // (eigener Zufall, discPlan), damit das Ziehen die angekreuzten Bausteine berücksichtigen kann, ohne die Aufgabe zu bauen. Die
 // Funktionen kommen aus discFns.ts, falsche Antworten aus den typischen Fehlern an genau dieser Stelle (curveErrorRules.ts).
 // Seit Schritt 8a-2 auch das Randverhalten mit Begründung (discEdges.ts, „Randverhalten: so gebaut“), seit 8b-1 Krümmung und
-// Wendepunkte (discCurv.ts, „Krümmung und Wendepunkte: so gebaut“).
+// Wendepunkte (discCurv.ts, „Krümmung und Wendepunkte: so gebaut“), seit 8b-2a Wertemenge und globale Extrema (discRange.ts,
+// „Wertemenge und globale Extrema: so gebaut“).
 
 export const DISC_NUMBER = 'diskussion'
-// seit 8a-2 auch „asymptoten“ (Randverhalten mit Begründung, discEdges.ts), seit 8b-1 „kruemmung“ (discCurv.ts)
-export type DiscQuestion = 'luecken' | 'nullstellen' | 'asymptoten' | 'monotonie' | 'kruemmung'
-export const DISC_QUESTIONS: readonly DiscQuestion[] = ['luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung']
+// seit 8a-2 auch „asymptoten“ (Randverhalten mit Begründung, discEdges.ts), seit 8b-1 „kruemmung“ (discCurv.ts), seit 8b-2a
+// „wertemenge“ (Wertemenge und globale Extrema, discRange.ts)
+export type DiscQuestion = 'luecken' | 'nullstellen' | 'asymptoten' | 'monotonie' | 'kruemmung' | 'wertemenge'
+export const DISC_QUESTIONS: readonly DiscQuestion[] = ['luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung', 'wertemenge']
 type SetId = 'N' | 'DN' | 'M' | 'NM' | 'DNM'
 const SETS: Readonly<Record<SetId, readonly DiscQuestion[]>> = {
   N: ['nullstellen'],
@@ -68,24 +71,38 @@ const CURV_ONLY: readonly DiscQuestion[] = ['kruemmung']
 const CURV_SHARE: Readonly<Record<Level, number>> = { 1: 0.25, 2: 0.25, 3: 0.3, 4: 0.4, 5: 0.45 }
 const CURV_ALONE = 0.25
 const withCurv = (qs: readonly DiscQuestion[]): DiscQuestion[] => [...qs, 'kruemmung']
+// Wertemenge und globale Extrema (8b-2a): Anteil der Nummern mit dieser Frage; bis Stufe 2 allein, ab Stufe 3 meist nach der Monotonie
+// (in der Klausur kommt sie nach Extrema und Krümmung)
+const RANGE_ONLY: readonly DiscQuestion[] = ['wertemenge']
+const RANGE_SHARE: Readonly<Record<Level, number>> = { 1: 0.25, 2: 0.25, 3: 0.3, 4: 0.35, 5: 0.4 }
+const RANGE_ALONE = 0.25
+const withRange = (qs: readonly DiscQuestion[]): DiscQuestion[] => [...qs, 'wertemenge']
+const withMono = (qs: readonly DiscQuestion[]) => qs.includes('monotonie')
 // Mengen von Fragen, die eine Nummer der Stufe fragen kann (für die Bausteine in tasks/blocks.ts)
 export const discSetsAt = (level: Level): readonly (readonly DiscQuestion[])[] => {
   const base = PLAN_WEIGHTS[level].map(([id]) => SETS[id])
   const old = [...base, EDGES_ONLY, ...(level >= 3 ? base.map(withEdges) : [])]
-  return [...old, CURV_ONLY, ...(level >= 3 ? old.filter((qs) => qs.includes('monotonie')).map(withCurv) : [])]
+  const curv = [...old, CURV_ONLY, ...(level >= 3 ? old.filter(withMono).map(withCurv) : [])]
+  return [...curv, RANGE_ONLY, ...(level >= 3 ? curv.filter(withMono).map(withRange) : [])]
 }
 
 export type DiscPlan = { readonly family: DiscFamily; readonly questions: readonly DiscQuestion[] }
-// Funktion und Fragen einer Nummer, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen). Randverhalten und
-// Krümmung ziehen danach eigens: Nummern ohne sie bauen dieselbe Aufgabe wie vor Schritt 8a-2 bzw. 8b-1.
+// Funktion und Fragen einer Nummer, ohne die Aufgabe zu bauen (für das Ziehen mit den angekreuzten Bausteinen). Randverhalten,
+// Krümmung und Wertemenge ziehen danach eigens: Nummern ohne sie bauen dieselbe Aufgabe wie vor Schritt 8a-2, 8b-1 bzw. 8b-2a.
 export function discPlan(level: Level, s: number): DiscPlan {
   const rng = createRng(`untersuchen-diskussion:${level}:${s}`)
   const family = rng.pick(DISC_FAMILIES)
   const base = SETS[weighted(rng, PLAN_WEIGHTS[level])]
-  const questions = rng.next() >= EDGE_SHARE[level] ? base : level <= 2 || rng.next() < EDGE_ALONE ? EDGES_ONLY : withEdges(base)
-  if (rng.next() >= CURV_SHARE[level]) return { family, questions }
-  const alone = level <= 2 || !questions.includes('monotonie') || rng.next() < CURV_ALONE
-  return { family, questions: alone ? CURV_ONLY : withCurv(questions) }
+  let questions: readonly DiscQuestion[] = rng.next() >= EDGE_SHARE[level] ? base : level <= 2 || rng.next() < EDGE_ALONE ? EDGES_ONLY : withEdges(base)
+  if (rng.next() < CURV_SHARE[level]) {
+    const alone = level <= 2 || !withMono(questions) || rng.next() < CURV_ALONE
+    questions = alone ? CURV_ONLY : withCurv(questions)
+  }
+  if (rng.next() < RANGE_SHARE[level]) {
+    const alone = level <= 2 || !withMono(questions) || rng.next() < RANGE_ALONE
+    questions = alone ? RANGE_ONLY : withRange(questions)
+  }
+  return { family, questions }
 }
 
 export type DiscTask = GuidedTaskBase & {
@@ -575,6 +592,42 @@ function inflStep(rng: Rng, fn: DFn, c: DCurv): GuidedStep {
   })
 }
 
+// ---------------------------------------------------------------- Wertemenge und globale Extrema (Schritt 8b-2a)
+
+function globalStep(rng: Rng, r: DRange): GuidedStep {
+  const correct = globalText(r.global)
+  return choiceStep(rng, {
+    id: 'global',
+    title: 'Globale Extrema',
+    question: 'Welche globalen Extrema hat $f$?',
+    correct,
+    wrongs: r.globalWrongs.map((w) => ({ content: globalText(w.value), rule: w.rule })),
+    hint: 'Ein Hoch- oder Tiefpunkt ist zunächst nur lokal. Global ist er, wenn $f$ nirgends größer bzw. kleiner wird: Vergleiche seine Höhe mit den Grenzwerten an allen Rändern von $D_f$ (auch an Lücken). Einen Grenzwert nimmt $f$ nicht an.',
+    explanation: { detailed: r.globalHow, short: correct },
+    established: globalLatex(r.global),
+    card: CURVE_CARD.diskWertemenge,
+  })
+}
+
+function rangeStep(rng: Rng, r: DRange): GuidedStep {
+  const correct = rangeText(r.parts)
+  return choiceStep(rng, {
+    id: 'wertemenge',
+    title: 'Wertemenge',
+    question: 'Gib die Wertemenge $W_f$ an.',
+    correct,
+    wrongs: r.rangeWrongs.map((w) => ({ content: rangeText(w.value), rule: w.rule })),
+    hint: 'Die Wertemenge reicht vom kleinsten bis zum größten Wert von $f$. Werte in Hoch- und Tiefpunkten nimmt $f$ an (eckige Klammer), Grenzwerte an den Rändern nicht (runde Klammer). Bei einer Lücke jedes Stück von $D_f$ für sich.',
+    explanation: { detailed: r.rangeHow, short: correct },
+    established: [`W_f = ${rangeLatex(r.parts)}`],
+    card: CURVE_CARD.diskWertemenge,
+  })
+}
+
+// Grenzwerte an allen Rändern als Text für den Auftrag (Stufe 1): „$\lim_{x \to -\infty} f(x) = -\infty$ und …“
+const limitsFacts = (e: DEdges): string =>
+  listText([limLatex(e.left.at, e.left.value), ...(e.gap ? [`\\lim_{x \\to 1^{-}} f(x) = ${limValueLatex(e.gap.left)}`, `\\lim_{x \\to 1^{+}} f(x) = ${limValueLatex(e.gap.right)}`] : []), limLatex(e.right.at, e.right.value)].map(braced))
+
 // ---------------------------------------------------------------- Bild
 
 // Breiten des zweiten Ausschnitts („Herauszoomen“) zur Auswahl, wenn sich die Kurve am rechten Rand nur langsam nähert (ln x gegen
@@ -586,14 +639,25 @@ const WIDE = [16, 64, 256, 1024]
 // und bei langsamer Annäherung „Herauszoomen“. Zahlen hier nur zum Zeichnen, die Beschriftungen kommen exakt aus der Aufgabe.
 // zeros: null, wenn nicht nach Nullstellen gefragt ist. Mit Krümmung (8b-1) färbt sie die Kurve: linksgekrümmte Stücke blau,
 // rechtsgekrümmte orange, dazu die Wendepunkte W.
+// Mit der Wertemenge (8b-2a) liegt $W_f$ als blaugrüner Balken an der $y$-Achse (voller Punkt: Wert wird angenommen, leerer: nur
+// angenähert), die Höhe der globalen Extrema gestrichelt bis zur Achse.
 export type CurvPicture = { readonly parts: readonly CPart[]; readonly infl: readonly DInfl[] }
-export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: readonly DCrit[], mono: Mono | null, edges: DEdges | null = null, curv: CurvPicture | null = null): GraphFigure {
+export type RangePicture = { readonly parts: readonly RInterval[]; readonly global: DGlobal }
+export function discGraph(
+  fn: DFn,
+  zerosAsked: readonly DZero[] | null,
+  crit: readonly DCrit[],
+  mono: Mono | null,
+  edges: DEdges | null = null,
+  curv: CurvPicture | null = null,
+  range: RangePicture | null = null,
+): GraphFigure {
   const zeros = zerosAsked ?? []
   const infl = curv?.infl ?? []
   // Ausschnitt nach den gefragten Stellen; mit Randverhalten nach allen Nullstellen und Extremstellen, damit man sieht, wie die
   // Kurve zu den Rändern hinläuft
   // (mit Krümmung ebenso: sonst fehlte bei der Glocke ohne Monotonie oben die Spitze)
-  const seen = edges || curv ? { zs: fn.zeros ?? [], cs: fn.crit } : { zs: zeros, cs: crit }
+  const seen = edges || curv || range ? { zs: fn.zeros ?? [], cs: fn.crit } : { zs: zeros, cs: crit }
   const xs = [...seen.zs.map((z) => xNum(z.x)), ...seen.cs.map((c) => xNum(c.x)), ...infl.map((p) => p.x.num), ...(fn.domain === 'pos1' ? [1] : [])]
   let x0: number
   let x1: number
@@ -607,8 +671,9 @@ export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: re
     }
   } else {
     x1 = Math.max(3, 1.6 * Math.max(1, ...xs))
-    // mit Randverhalten etwas Platz links der y-Achse für die Asymptote x = 0 bzw. den Kringel bei (0 | 0)
-    x0 = edges ? -0.05 * x1 : 0
+    // mit Randverhalten etwas Platz links der y-Achse für die Asymptote x = 0 bzw. den Kringel bei (0 | 0), mit der Wertemenge
+    // mehr für den Balken an der y-Achse
+    x0 = range ? -0.08 * x1 : edges ? -0.05 * x1 : 0
   }
   const ys = [0, ...seen.cs.map((c) => evNumber(c.y)), ...infl.map((p) => p.y.num)]
   const [lo, hi] = [Math.min(...ys), Math.max(...ys)]
@@ -693,7 +758,34 @@ export function discGraph(fn: DFn, zerosAsked: readonly DZero[] | null, crit: re
           : `Weit draußen sieht man es: $f$ ${v > 0 ? 'wächst' : 'fällt'} immer weiter, langsamer als ${v > 0 ? '$x$' : '$-x$'}, aber über alle Grenzen.`
     }
   }
+  if (range) {
+    const marks = rangeMarks(range, points, [Y0, Y1])
+    lines.push(...marks.lines)
+    points.push(...marks.points)
+    sentences.push(marks.caption)
+  }
   return { curves, lines, points, views, caption: sentences.join(' '), ...(zoomedCaption ? { zoomedCaption, playLabel: 'Herauszoomen' } : {}) }
+}
+
+// Wertemenge als Balken an der y-Achse mit vollen bzw. leeren Punkten an den endlichen Grenzen (nicht doppelt zu einem Kringel, der
+// schon dort liegt), die Höhe der globalen Extrema gestrichelt bis zur Achse, dazu der Satz unter dem Bild
+function rangeMarks(r: RangePicture, have: readonly GraphPoint[], [Y0, Y1]: readonly [number, number]) {
+  const lines: GraphLine[] = []
+  const points: GraphPoint[] = []
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
+  for (const iv of r.parts) {
+    const [a, b] = [Math.max(iv.lo.num, Y0), Math.min(iv.hi.num, Y1)]
+    if (b > a) lines.push({ from: [0, a], to: [0, b], color: 'c', bar: true })
+    for (const bd of [iv.lo, iv.hi])
+      if (Number.isFinite(bd.num) && bd.num >= Y0 && bd.num <= Y1 && !have.some((p) => near(p.at[0], 0) && near(p.at[1], bd.num))) points.push({ at: [0, bd.num], color: 'c', hollow: !bd.closed, bar: true })
+  }
+  const globals = [r.global.max, r.global.min].filter((g) => g !== null && g.x !== null)
+  for (const g of globals) lines.push({ from: [xNum(g!.x!), g!.num], to: [0, g!.num], color: 'muted', dashed: true })
+  const ends = r.parts.flatMap((iv) => [iv.lo, iv.hi]).filter((b) => Number.isFinite(b.num))
+  const kinds = [ends.some((b) => b.closed) ? 'voller Punkt: Der Wert wird angenommen' : '', ends.some((b) => !b.closed) ? 'leerer Punkt: Die Kurve kommt ihm nur beliebig nahe' : ''].filter((k) => k !== '')
+  const which = r.global.max && r.global.min ? 'der globalen Extrema' : r.global.max ? 'des globalen Maximums' : 'des globalen Minimums'
+  const caption = `Blaugrün an der $y$-Achse: die Wertemenge $W_f = ${rangeLatex(r.parts)}$${kinds.length > 0 ? ` (${kinds.join('; ')})` : ''}.${globals.length > 0 ? ` Gestrichelt: die Höhe ${which}.` : ' $f$ hat keine globalen Extrema.'}`
+  return { lines, points, caption }
 }
 
 // Asymptoten (violett gestrichelt) und Kringel an den Rändern, dazu der Satz unter dem Bild. xs: Stellen, an denen etwas passiert
@@ -789,6 +881,24 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     if (curv.infl.length > 0) steps.push(inflStep(rng, fn, curv))
     result.push(`f''(x) = ${curv.ddLatex}`, ...curvLatex(parts), ...(curv.infl.length > 0 ? inflLatex(curv.infl) : ['\\text{keine Wendepunkte}']))
   }
+  // Wertemenge und globale Extrema (8b-2a): Grenzwerte aus der Frage „asymptoten“, sonst ab Stufe 2 ein eigener Schritt (ohne
+  // Begründung), in Stufe 1 im Auftrag; Hoch- und Tiefpunkte aus der Frage „monotonie“, sonst im Auftrag
+  const range = has('wertemenge') ? rangeOf(fn) : null
+  let ownLimits = false
+  if (has('wertemenge')) {
+    if (!range) return null
+    if (!edges && level >= 2) {
+      ownLimits = true
+      steps.push(edgeStep(rng, fn, fn.edges))
+      result.push(pairLatex(fn.edges))
+      if (fn.edges.gap) {
+        steps.push(gapStep(rng, fn.edges.gap))
+        result.push(gapLatex(fn.edges.gap))
+      }
+    }
+    steps.push(globalStep(rng, range), rangeStep(rng, range))
+    result.push(...globalLatex(range.global), `W_f = ${rangeLatex(range.parts)}`)
+  }
   if (steps.some((s) => s.choices.length < 3)) return null
   const sentences: string[] = []
   if (has('luecken')) sentences.push('Bestimme den Definitionsbereich von $f$ und die Nullstellen mit ihrer Ordnung.')
@@ -812,12 +922,19 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     // ohne Monotonie steht f' im Auftrag (wie „zur Kontrolle“ in der Klausur)
     sentences.push(`Es ist $f'(x) = ${fn.dLatex}$. ${level >= 4 ? `Zeige, dass $f''(x) = ${curv.ddLatex}$ ist, und untersuche $f$ auf Krümmung und Wendepunkte.` : level >= 2 ? "Bestimme $f''$ und untersuche $f$ auf Krümmung und Wendepunkte." : 'Untersuche $f$ auf Krümmung und Wendepunkte.'}`)
   }
+  if (range) {
+    // was nicht gefragt ist, nennt der Auftrag: Hoch- und Tiefpunkte ohne die Monotonie, die Grenzwerte in Stufe 1
+    const facts = [...(has('monotonie') ? [] : [`$f$ hat ${extremaFacts(range.extrema)}`]), ...(edges || ownLimits ? [] : [`es gilt ${limitsFacts(fn.edges)}`])]
+    const ask = `Bestimme ${ownLimits ? 'die Grenzwerte an den Rändern von $D_f$, ' : ''}die globalen Extrema und die Wertemenge von $f$.`
+    sentences.push(facts.length > 0 ? `Es ist bekannt: ${facts.join(', und ')}. ${ask}` : ask)
+  }
   const limCode = (v: LimV) => (v === 0 ? 'z' : v === Infinity ? 'p' : v === -Infinity ? 'm' : 'c')
   const pattern = [
     ...zeros.map((z) => `N${sgn(xNum(z.x) - 1)}${z.order}`),
     ...(edges ? [`R${limCode(edges.left.value)}${limCode(edges.right.value)}${reasoned ? 'B' : ''}`] : []),
     ...(mono ? fn.crit.map((c) => `${ART_LETTER[c.art]}${sgn(c.x.q !== 0 ? c.x.q : xNum(c.x))}`) : []),
     ...(curv ? [`K${parts.map((p) => (p.dir > 0 ? 'l' : 'r')).join('')}W${curv.infl.map((p) => sgn(p.x.num - (fn.domain === 'R' ? 0 : 1))).join('')}`] : []),
+    ...(range ? [`V${range.parts.map((iv) => [iv.lo, iv.hi].map((b) => (b.closed ? 'c' : Number.isFinite(b.num) ? 'o' : 'i')).join('')).join('')}${range.global.max ? 'M' : ''}${range.global.min ? 'm' : ''}${ownLimits ? 'L' : ''}`] : []),
   ].join('')
   const form = `${level}:disk:${questions.join('+')}:${fn.family}:${fn.shape}:${pattern}:${formOfLatex(fn.latex.replace(/-/g, 'M').replace(/\+/g, 'P'))}`
   const notes = level === 1 ? [...(has('monotonie') ? [`$f'(x) = ${fn.dLatex}$`] : []), ...(curv ? [`$f''(x) = ${curv.ddLatex}$`] : [])] : []
@@ -828,10 +945,10 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     functionLatex: `f(x) = ${fn.latex}`,
     resultLatex: `\\begin{gathered}${result.join(' \\\\ ')}\\end{gathered}`,
-    resultGraph: discGraph(fn, has('nullstellen') ? zeros : null, mono ? fn.crit : [], mono, edges, curv ? { parts, infl: curv.infl } : null),
+    resultGraph: discGraph(fn, has('nullstellen') ? zeros : null, mono || range ? fn.crit : [], mono, edges ?? (range ? fn.edges : null), curv ? { parts, infl: curv.infl } : null, range),
     ruleHint: {
-      short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}`,
-      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}`,
+      short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}${range ? ' Globale Extrema und Wertemenge: Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen.' : ''}`,
+      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}${range ? ' Wertemenge: vom kleinsten bis zum größten Wert; Werte in Hoch- und Tiefpunkten gehören dazu (eckige Klammer), Grenzwerte an den Rändern nicht (runde Klammer). Ein Hoch- oder Tiefpunkt ist global, wenn kein Grenzwert darüber bzw. darunter liegt.' : ''}`,
     },
     form,
     fn,

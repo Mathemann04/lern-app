@@ -63,9 +63,10 @@ test('Kurvendiskussionen aller Stufen lassen sich geführt lösen, beim Ergebnis
     // 2-3 fragt seit 8a-2 nach dem Randverhalten (Test unten)
     ['diskussion.2-11', 2, true],
     ['diskussion.3-4', 3, true],
-    ['diskussion.4-3', 4, true],
+    // 4-3 und 5-1 fragen seit 8b-2a nur nach der Wertemenge (Test unten), darum andere
+    ['diskussion.4-11', 4, true],
     ['diskussion.5-2', 5, false],
-    ['diskussion.5-1', 5, true],
+    ['diskussion.5-16', 5, true],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -151,7 +152,7 @@ test('Lernkarte „Monotonie und Extrema“ zeigt Rechenweg und Graph; der Klaus
   await expect(row).toContainText('kommt noch')
   await row.getByRole('link', { name: 'Bausteine üben' }).click()
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
-  for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten', 'Krümmung und Wendepunkte']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten', 'Krümmung und Wendepunkte', 'Wertemenge und globale Extrema']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).not.toBeChecked()
   expect(errors).toEqual([])
 })
@@ -169,10 +170,10 @@ test('Krümmung und Wendepunkte mit e und ln lösen; im Bild die Krümmung in zw
     ['diskussion.4-1', 4, ['Welcher Ansatz führt', 'f\'\'(x) = 0', 'Wendepunkte'], 2],
     // x/ln x mit allem: Krümmung wechselt auch an der Lücke
     ['diskussion.4-21', 4, ['monoton', 'Welcher Ansatz führt', 'linksgekrümmt', 'Wendepunkte'], 1],
-    // Glocke nach oben offen mit allem: keine Wendepunkte
-    ['diskussion.3-21', 3, ['monoton', 'noch einmal ab', 'linksgekrümmt'], 0],
+    // Glocke nach oben offen mit allem: keine Wendepunkte (3-21 und 5-3 fragen seit 8b-2a nach der Wertemenge, darum andere)
+    ['diskussion.3-24', 3, ['monoton', 'noch einmal ab', 'linksgekrümmt'], 0],
     // (x² + bx + c)e^{-x} mit Sattelpunkt: zwei Wendestellen
-    ['diskussion.5-3', 5, ['Welcher Ansatz führt', 'f\'\'(x) = 0', 'Wendepunkte'], 2],
+    ['diskussion.5-68', 5, ['Welcher Ansatz führt', 'f\'\'(x) = 0', 'Wendepunkte'], 2],
   ] as const) {
     await page.goto(`./#/ueben/untersuchen/${number}`)
     await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
@@ -208,5 +209,52 @@ test('Krümmung und Wendepunkte mit e und ln lösen; im Bild die Krümmung in zw
   await expect(page.getByRole('heading', { name: /^Krümmung und Wendepunkte/, level: 1 })).toBeVisible()
   await expect(page.locator('.katex').first()).toBeVisible()
   await expectCleanPage(page, 'Lernkarte Krümmung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-2a: Wertemenge und globale Extrema, beim Ergebnis W_f als blaugrüner Balken an der y-Achse
+test('Wertemenge und globale Extrema mit e und ln lösen; im Bild die Wertemenge als Balken an der y-Achse', async ({ page }) => {
+  test.setTimeout(180_000)
+  const errors = collectErrors(page)
+  for (const [number, level, steps, bars] of [
+    // (x − 5)e^{x}: Tiefpunkt und Grenzwerte stehen im Auftrag
+    ['diskussion.1-9', 1, ['Welche globalen Extrema', 'Gib die Wertemenge'], 1],
+    // (x − 3)e^{-x} mit allem: Hochpunkt global, nach links −∞
+    ['diskussion.3-74', 3, ['monoton', 'Wohin geht', 'Welche globalen Extrema', 'Gib die Wertemenge'], 1],
+    // x/ln x: Grenzwerte selbst, Wertemenge aus zwei Teilen, keine globalen Extrema
+    ['diskussion.5-38', 5, ['Wohin geht', 'links und rechts der Lücke', 'Welche globalen Extrema', 'Gib die Wertemenge'], 2],
+  ] as const) {
+    await page.goto(`./#/ueben/untersuchen/${number}`)
+    await expect(page.getByText(`Stufe ${level}`, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText('die Wertemenge von', { exact: false }).first()).toBeVisible()
+    const questions: string[] = []
+    for (let step = 0; step < 30; step++) {
+      if (await page.getByRole('heading', { name: 'Geschafft!' }).isVisible()) break
+      await expect(page.locator('#question')).toBeVisible()
+      questions.push((await page.locator('#question').textContent()) ?? '')
+      await expectCleanPage(page, `${number}, Schritt ${step + 1}`)
+      const count = await answers(page).count()
+      for (let i = 0; i < count; i++) {
+        const button = answers(page).nth(i)
+        if (await button.isDisabled()) continue
+        await button.click()
+        await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+        if (await correctFeedback(page).isVisible()) break
+      }
+      await page.getByRole('button', { name: /^(Weiter|Ergebnis ansehen)$/ }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+    for (const text of steps) expect(questions.some((q) => q.includes(text)), `${number}: ${text} in ${questions.join(' | ')}`).toBe(true)
+    expect(questions.at(-1), number).toContain('Gib die Wertemenge')
+    const graph = page.getByTestId('function-graph')
+    await expect(graph).toBeVisible()
+    await expect(page.getByText('Blaugrün an der', { exact: false }).first()).toBeVisible()
+    await expect(graph.locator('line[data-bar="true"]')).toHaveCount(bars)
+    await expectCleanPage(page, `${number} gelöst`)
+  }
+  await page.goto('./#/karten/untersuchen/unt-disk-wertemenge')
+  await expect(page.getByRole('heading', { name: /^Wertemenge und globale Extrema/, level: 1 })).toBeVisible()
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Wertemenge')
   expect(errors).toEqual([])
 })

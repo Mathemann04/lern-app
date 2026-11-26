@@ -183,7 +183,7 @@ export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readon
 // Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (seit 7a Polynome und e-Funktion für Tangenten, seit 8a-1
 // e-Funktion und ln für die Kurvendiskussion),
 // Fragen „Definitionsbereich und Lücken“, „Nullstellen mit Ordnung“, seit Schritt 6a-2 „Vorzeichen“ und seit 6b-1 „Asymptoten und
-// Randverhalten“, seit 6b-3 „Skizze“, seit 8a-1 „Monotonie und Extrema“, seit 8b-1 „Krümmung und Wendepunkte“. Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
+// Randverhalten“, seit 6b-3 „Skizze“, seit 8a-1 „Monotonie und Extrema“, seit 8b-1 „Krümmung und Wendepunkte“, seit 8b-2a „Wertemenge und globale Extrema“. Bis Stufe 2 fragt eine Aufgabe eine Frage, ab Stufe 3 auch mehrere zusammen
 // (curve/curveTasks.ts, curvePlan)
 export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'gebrochen', title: 'Gebrochen-rational', note: 'Zähler und Nenner sind Polynome: zerlegen mit x ausklammern, binomischen Formeln, Vieta und Nullstelle raten, kürzen', group: 'unt-funktionen' },
@@ -200,6 +200,8 @@ export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'monotonie', title: 'Monotonie und Extrema', note: 'Ableitung ausrechnen oder nachweisen, f′(x) = 0 lösen, Vorzeichen von f′: steigend, fallend, Hoch- und Tiefpunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
   // M13 Schritt 8b-1: bisher mit e-Funktion und ln
   { id: 'kruemmung', title: 'Krümmung und Wendepunkte', note: 'zweite Ableitung ausrechnen oder nachweisen, f″(x) = 0 lösen, Vorzeichen von f″: links- oder rechtsgekrümmt, Wendepunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
+  // M13 Schritt 8b-2a: bisher mit e-Funktion und ln
+  { id: 'wertemenge', title: 'Wertemenge und globale Extrema', note: 'Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen: globales Maximum und Minimum, Wertemenge mit eckiger Klammer an angenommenen Werten und runder an Grenzwerten (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
   { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
   { id: 'tangenten', title: 'Tangenten', note: 'Tangente an einer Stelle, waagrechte Tangenten mit Hoch-, Tief- oder Sattelpunkt über den Vorzeichenwechsel der Ableitung', group: 'unt-fragen' },
 ]
@@ -231,8 +233,10 @@ const DISC_BASE = ['nullstellen', 'luecken+nullstellen', 'monotonie', 'nullstell
 const DISC_WITH_EDGES = ['nullstellen+asymptoten', 'luecken+nullstellen+asymptoten', 'asymptoten+monotonie', 'nullstellen+asymptoten+monotonie', 'luecken+nullstellen+asymptoten+monotonie']
 // Krümmung (8b-1): bis Stufe 2 allein, ab Stufe 3 auch nach der Monotonie
 const DISC_WITH_CURV = [...[...DISC_BASE, ...DISC_WITH_EDGES].filter((q) => q.endsWith('monotonie')), 'kruemmung'].map((q) => (q === 'kruemmung' ? q : `${q}+kruemmung`))
-const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten', 'kruemmung'].map((q) => `${f}+${q}`))
-const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES, ...DISC_WITH_CURV].map((q) => `${f}+${q}`))
+// Wertemenge und globale Extrema (8b-2a): bis Stufe 2 allein, ab Stufe 3 auch nach jeder Menge mit der Monotonie (auch mit Krümmung)
+const DISC_WITH_RANGE = [...[...DISC_BASE, ...DISC_WITH_EDGES, ...DISC_WITH_CURV].filter((q) => q.includes('monotonie')), 'wertemenge'].map((q) => (q === 'wertemenge' ? q : `${q}+wertemenge`))
+const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten', 'kruemmung', 'wertemenge'].map((q) => `${f}+${q}`))
+const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE].map((q) => `${f}+${q}`))
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: [...CURVE_SINGLE, ...DISC_SINGLE],
   2: [...CURVE_SINGLE, ...DISC_SINGLE],

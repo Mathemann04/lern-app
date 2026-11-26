@@ -3,7 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“, seit 8b-1 „Krümmung und Wendepunkte: so gebaut“, seit 8b-2a „Wertemenge und globale Extrema: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -51,6 +51,8 @@ export const CURVE_CARD = {
   diskRand: 'unt-disk-rand',
   // M13 Schritt 8b-1
   diskKruemmung: 'unt-disk-kruemmung',
+  // M13 Schritt 8b-2a
+  diskWertemenge: 'unt-disk-wertemenge',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -1454,6 +1456,77 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Aus $e^{kx} = u$ folgt $x = \frac{1}{k}\ln u$.`,
     },
     card: CURVE_CARD.diskKruemmung,
+  },
+  // ---------------------------------------------------------------- Wertemenge und globale Extrema (M13 Schritt 8b-2a)
+  {
+    id: 'unt-disk-range-edges',
+    name: 'Extrema nicht mit den Grenzwerten an den Rändern verglichen',
+    wrongFormula: r`f(x) = x^{2}e^{x}:\ W_f = \left[0, \frac{4}{e^{2}}\right]`,
+    why: {
+      detailed: r`Hoch- und Tiefpunkte sind zunächst nur **lokale** Extrema: In ihrer Nähe ist kein Wert größer bzw. kleiner. Weiter weg kann $f$ aber größer oder kleiner werden. Vergleiche ihre Höhen deshalb mit den Grenzwerten an allen Rändern von $D_f$: Geht $f$ an einem Rand gegen $\infty$ oder unter die Höhe eines Tiefpunkts, ist dieser Punkt nicht global, und die Wertemenge reicht dort weiter.`,
+      short: r`Extrema mit den Grenzwerten an den Rändern vergleichen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-one-edge',
+    name: 'Nur einen Rand angesehen',
+    wrongFormula: r`f(x) = (x + 1)\,e^{-x}:\ W_f = \left(0, 1\right]`,
+    why: {
+      detailed: r`Wertemenge und globale Extrema hängen von **allen** Rändern ab. Bei $D_f = \mathbb{R}$ sind es zwei, $x \to -\infty$ und $x \to \infty$; bei $\ln$ sind es $x \to 0^{+}$ und $x \to \infty$, bei einer Lücke dazu beide Seiten der Lücke. Bestimme an jedem Rand den Grenzwert und vergleiche alle mit den Hoch- und Tiefpunkten.`,
+      short: r`Grenzwerte an allen Rändern vergleichen.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-limit',
+    name: 'Grenzwert als angenommenen Wert gezählt',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left[0, 1\right]`,
+    why: {
+      detailed: r`Einen Grenzwert am Rand nähert $f$ nur an: $e^{-x^{2}}$ kommt der $0$ beliebig nahe, ist aber nie $0$. So ein Wert gehört nicht zur Wertemenge (runde Klammer) und ist kein globales Extremum. Er gehört nur dann dazu, wenn $f$ ihn an einer anderen Stelle wirklich annimmt, etwa in einem Tiefpunkt.`,
+      short: r`Grenzwerte werden nicht angenommen: runde Klammer.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-open',
+    name: 'Wert im Hoch- oder Tiefpunkt nicht dazugenommen',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left(0, 1\right)`,
+    why: {
+      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze ist eckig. Rund ist sie nur an Grenzwerten und bei $\pm\infty$.`,
+      short: r`Werte in Hoch- und Tiefpunkten gehören dazu: eckige Klammer.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-range-domain',
+    name: 'Definitionsbereich statt Wertemenge',
+    wrongFormula: r`f(x) = \frac{\ln x}{x}:\ W_f = \left(0, \infty\right)`,
+    why: {
+      detailed: r`Der Definitionsbereich $D_f$ sagt, welche $x$ man einsetzen darf. Die Wertemenge $W_f$ sagt, welche Werte $f(x)$ dabei herauskommen: Für sie zählen die $y$-Werte, also die Höhen der Hoch- und Tiefpunkte und die Grenzwerte an den Rändern.`,
+      short: r`$W_f$: die Werte $f(x)$, nicht die $x$.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-global-none',
+    name: 'Hoch- und Tiefpunkte nie für global gehalten',
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ \text{keine globalen Extrema}`,
+    why: {
+      detailed: r`Ein Hochpunkt kann auch globales Maximum sein: dann, wenn $f$ nirgends größer wird. Globale Extrema müssen nicht am Rand liegen. Prüfe es mit den Grenzwerten an den Rändern: Liegt keiner über der Höhe des Hochpunkts (und kein anderer Hochpunkt höher), ist er global; für Tiefpunkte genauso nach unten.`,
+      short: r`Global, wenn kein Grenzwert darüber bzw. darunter liegt.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
+  },
+  {
+    id: 'unt-disk-global-swapped',
+    name: 'Maximum und Minimum verwechselt',
+    wrongFormula: r`f(x) = x\,e^{x}:\ \text{globales Maximum } f(-1) = -\frac{1}{e}`,
+    why: {
+      detailed: r`Das globale Maximum ist der **größte** Wert von $f$, das globale Minimum der kleinste. Ein Tiefpunkt kann darum nur globales Minimum sein, ein Hochpunkt nur globales Maximum. In der Wertemenge steht die Höhe eines Tiefpunkts am unteren Ende, die eines Hochpunkts am oberen.`,
+      short: r`Maximum: größter Wert, Minimum: kleinster.`,
+    },
+    card: CURVE_CARD.diskWertemenge,
   },
 ]
 

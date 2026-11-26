@@ -3200,3 +3200,13 @@ Neue Entscheidungen unten anfügen.
     einer Rechnung mit gerundeten Enden. Beim Peritektikum bleibt der α-Kern so groß wie direkt unter $T_P$; was sich im Festen ändert,
     zeigt das Bild als Ausscheidung (sonst wuchs der Kern beim Abkühlen). Tests prüfen jetzt jedes falsche Bild auf seinen Fehler, die Zahl
     der Erklärung gegen das Bild und die Texte im Randfeld.
+- 26.11.2026 (M13 Schritt 8b-2a, Sitzung entschieden): Schritt 8b-2 ist geteilt in 8b-2a (Wertemenge und globale Extrema) und 8b-2b
+  (Skizze wählen), weil die Skizzen für e und ln neue Bilder brauchen (die aus 6b-3 sind für gebrochen-rationale Funktionen gebaut) und
+  beides zusammen nicht sicher in eine Sitzung passt. Dazu: Globale Extrema und Wertemenge beziehen sich auf ganz $D_f$ (wie in den
+  Altklausuren); die „Randwerte“ sind dort die Grenzwerte an den Rändern, ein abgeschlossenes Intervall kommt nicht vor. Die Wertemenge
+  fragt nur bei Funktionen mit Hoch- oder Tiefpunkt (sonst gäbe es nichts zu vergleichen). Fehlende Angaben stehen im Auftrag (Extrema
+  ohne die Monotonie, Grenzwerte nur in Stufe 1); ab Stufe 2 kommen die Grenzwerte als eigener Schritt ohne Begründung, auch wenn der
+  Baustein „Asymptoten und Randverhalten“ nicht angekreuzt ist (die Wertemenge kommt ohne sie nicht aus). Im Bild ist $W_f$ blaugrün statt
+  orange wie bei der Umkehrfunktion, weil Orange hier schon fallende bzw. rechtsgekrümmte Stücke färbt. Die Tests nehmen für die Mengen
+  mit Wertemenge ab Stufe 3 nur ein Drittel der Aufgaben (die Datei dauerte sonst doppelt so lang); die Wertemenge allein die volle Zahl.
+  Neue Nummern mit der Frage: im Browser-Test 4-11, 5-16, 3-24 und 5-68 statt 4-3, 5-1, 3-21 und 5-3.

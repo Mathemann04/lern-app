@@ -12,7 +12,7 @@ paths:
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
 und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
-8b-1 Krümmung und Wendepunkte fertig, 8b-2 bis 8b-5 offen),
+8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema fertig, 8b-2b Skizze offen; 8b-3 bis 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -135,7 +135,8 @@ Einzelheiten unter „… : so gebaut“.
   elin, equad (Varianten d doppelte Nullstelle, q aus f' gebaut ohne schöne Nullstellen, s Sattel), egauss, elogi, lquot, lxlog, lx2log, lsqrt,
   lsqrtlog, lpoly, linv. `nextCurveSeed`: Schlüssel `disk:<Frage>` je angekreuzter Frage mit e oder ln. 21 Fehler `unt-disk-…`, Karten
   `unt-disk-bereich`, `unt-disk-ableiten`, `unt-disk-monotonie` (Beispiele `{ disk: { level, seed, family?, questions? } }`, `isDiscExample`,
-  `DiscExample` in `CardBody.tsx`). Tests `curve/discTasks.test.ts` (Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
+  `DiscExample` in `CardBody.tsx`). Tests in `curve/discTestKit.ts` (seit 8b-2a je Stufe eine Datei `discTasks.l12|l3|l4|l5.test.ts`, die laufen gleichzeitig;
+  Bausteine, Ziehen, Fehler und Karten in `discTasks.test.ts`; Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
   Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher (seit 8a-2 auch mit `asymptoten`), `ready: false` bis 8b.
 - Randverhalten (8a-2, docs/PLAN-M13.md „Randverhalten: so gebaut“): `DiscQuestion` mit `asymptoten` (vor `monotonie` in `DISC_QUESTIONS`).
   `discPlan` zieht danach eigens (`EDGE_SHARE`, `EDGE_ALONE`, `withEdges`; die alten Nummern bleiben), `discSetsAt` hängt `EDGES_ONLY` und ab
@@ -163,3 +164,17 @@ Einzelheiten unter „… : so gebaut“.
   `wendepunkte` (nur mit Wendepunkten). `curvLatex` setzt lange Intervalle in eine eigene Zeile (dazu verkleinert der Ergebniskasten in `ui/guided/TaskScreen.tsx` seit 8b-1 bis 0,6). Bild: `discGraph(…, curv)` färbt nach der
   Krümmung, Punkte `W` (nicht auf H, T, S; N darunter weg). 9 Fehler `unt-disk-curv-…`/`unt-disk-infl-height` (Nenner gleich 0 als `unt-disk-curv-den` statt `unt-tan-den-root`), Karte `unt-disk-kruemmung`.
   Tests: `deriv2`, `ddPointsProblem`, `curvProblem`, `inflProblem`, `curvChecks` (auch Farben); Browser-Test in `e2e/discussion.spec.ts`.
+- Wertemenge und globale Extrema (8b-2a, docs/PLAN-M13.md „Wertemenge und globale Extrema: so gebaut“): `DiscQuestion` mit `wertemenge`
+  (hinten in `DISC_QUESTIONS`, Baustein ohne eigene Nummern). `discPlan` zieht nach der Krümmung eigens (`RANGE_SHARE`, `RANGE_ALONE`, ab
+  Stufe 3 zu Mengen mit `monotonie`), `discSetsAt` hängt `RANGE_ONLY` und ab Stufe 3 alle Mengen mit Monotonie plus `wertemenge` an (in
+  `blocks.ts` `DISC_WITH_RANGE` von Hand). `curve/discRange.ts`: `rangeOf(fn)` (null ohne Hoch- oder Tiefpunkt) → `DRange` (`parts` als
+  `RInterval` mit `RBound` num/latex/closed, `global` mit `GExt` (x null = Grenzwert, nur in falschen Antworten), `extrema`, `globalHow`,
+  `rangeHow`, `globalWrongs`, `rangeWrongs`); Kandidaten je Stück (`piecesOf`: bei pos1 zwei Stücke mit den Grenzwerten der Lücke),
+  `merge`, `globalText`/`globalLatex` (immer erst das Maximum), `rangeLatex`/`rangeText`, `extremaFacts`. `same` vergleicht ±∞ nur mit
+  sich selbst (sonst hielt es 0 und ∞ für gleich). Schritte in `discTasks.ts`: `global`, `wertemenge` (zuletzt); ohne `asymptoten` ab Stufe 2
+  `rand` (und `luecke`) ohne Begründung (`ownLimits`), in Stufe 1 die Grenzwerte im Auftrag (`limitsFacts`), ohne `monotonie` die Extrema.
+  Bild: `discGraph(…, range)` mit `rangeMarks` (Balken `GraphLine.bar` in `c` an der y-Achse, Punkte `GraphPoint.bar`, nicht doppelt zu einem
+  Kringel; gestrichelte Höhen `muted`), mit Wertemenge immer mit den Rändern (`edges ?? fn.edges`) und allen Extrema. 7 Fehler
+  `unt-disk-range-…`/`unt-disk-global-…`, Karte `unt-disk-wertemenge`. Tests: `numericRange` (Raster, Dreiteilung, `PROBES` an den Rändern,
+  NaN weit draußen zählt als ∞), `rangeProblem`, `globalProblem`, `rangePictureCheck`; `countOf` (ein Drittel der Aufgaben bei Mengen mit
+  Wertemenge außer ihr allein).

@@ -432,7 +432,10 @@ Pull Request.
      - **8b-1:** Frage „Krümmung und Wendepunkte“ ($f''$ ausrechnen bzw. ab Stufe 4 nachweisen, $f''(x) = 0$, links- und rechtsgekrümmt,
        Wendepunkte mit Höhe), fünf Stufen, geführt, typische Fehler, Lernkarte, beim Ergebnis der Graph mit linksgekrümmten Stücken blau,
        rechtsgekrümmten orange und den Wendepunkten. **Fertig** (25.11.2026), Einzelheiten unten unter „Krümmung und Wendepunkte: so gebaut“.
-     - **8b-2:** Wertemenge und globale Extrema (Randwerte und Extrema vergleichen), Skizze wählen (passenden Graphen aus vier).
+     - **8b-2** (geteilt am 26.11.2026: die Skizzen brauchen neue Bilder für e und ln, die Wertemenge nicht):
+       - **8b-2a:** Wertemenge und globale Extrema (Randwerte und Extrema vergleichen). **Fertig** (26.11.2026), Einzelheiten unten unter
+         „Wertemenge und globale Extrema: so gebaut“.
+       - **8b-2b:** Skizze wählen (passenden Graphen aus vier, jede falsche Skizze mit genau einem typischen Fehler).
      - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“).
      - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten).
      - **8b-5:** Probeklausur „Nur Analysis“.
@@ -1867,6 +1870,34 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
 - **Tests** (`curve/discTasks.test.ts`): $f''$ der Engine und jeder Ansatz gegen die zweite Ableitung der angezeigten Funktion (Differenzenquotient),
   Stellen, Krümmung und Wendepunkte gegen das Vorzeichen von $f''$ auf einem Raster, jede falsche Antwort an mindestens einer Stelle anders,
   Farben im Bild. Browser-Test in `e2e/discussion.spec.ts`.
+
+## Wertemenge und globale Extrema: so gebaut (Schritt 8b-2a)
+
+- **Frage:** neuer Baustein „Wertemenge und globale Extrema“ (Gruppe „Fragen“, mit e oder ln, Nummern „diskussion.3-4711“). Ein eigener
+  Zufall nach dem der Krümmung entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 25 %, allein; Stufe 3: 30 %, 4: 35 %, 5: 40 %, dort
+  zu 75 % nach jeder Menge mit der Monotonie, auch mit Krümmung, sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** zum Schluss „Globale Extrema“ („Welche globalen Extrema hat $f$?“, Antworten wie „globales Maximum $f(0) = 1$, kein
+  globales Minimum“) und „Wertemenge“. Was die Aufgabe nicht selbst fragt, nennt der Auftrag: ohne die Monotonie die Hoch- und Tiefpunkte
+  („Es ist bekannt: $f$ hat den Hochpunkt …“), in Stufe 1 ohne das Randverhalten auch die Grenzwerte; ab Stufe 2 bestimmt man sie selbst
+  (Schritt „Grenzwerte an den Rändern“ ohne Begründung, bei $\frac{x}{\ln x}$ dazu die Lücke). Nur Funktionen mit Hoch- oder Tiefpunkt.
+- **Rechnung** (`curve/discRange.ts`): Auf jedem Stück von $D_f$ ist $f$ stetig; Kandidaten sind die Höhen der Hoch- und Tiefpunkte (werden
+  angenommen) und die Grenzwerte an den Rändern (werden nur angenähert). Das Stück reicht vom kleinsten bis zum größten Kandidaten, eckig,
+  wo ein Hoch- oder Tiefpunkt den Wert annimmt (auch wenn ein Grenzwert gleich groß ist, z. B. $(x + 1)^2 e^{x}$ mit $T(-1 \mid 0)$), sonst
+  rund. Bei $\frac{x}{\ln x}$ zwei Stücke, die Wertemenge ist dann eine Vereinigung wie $\left(-\infty, 0\right) \cup \left[e, \infty\right)$.
+  Ein globales Maximum gibt es genau dann, wenn ein Hochpunkt den größten Wert aller Stücke annimmt.
+- **Typische Fehler** (7 neu, Karte „Wertemenge und globale Extrema mit e und ln“): Extrema nicht mit den Grenzwerten verglichen (nur
+  zwischen den Extremwerten, jeder Hoch- und Tiefpunkt global), nur einen Rand bzw. bei der Lücke nur ein Stück angesehen, Grenzwert als
+  angenommenen Wert (eckige Klammer, „globales Minimum $0$“), Wert im Hoch- oder Tiefpunkt nicht dazugenommen, Definitionsbereich statt
+  Wertemenge, Hoch- und Tiefpunkte nie für global gehalten, Maximum und Minimum verwechselt (nur bei genau einem Hoch- oder Tiefpunkt).
+- **Bild:** beim Ergebnis $W_f$ als blaugrüner Balken an der $y$-Achse (voller Punkt an angenommenen Grenzen, leerer an Grenzwerten; bei ln
+  etwas Platz links der Achse), die Höhe jedes globalen Extremums gestrichelt bis zur Achse, dazu Asymptoten und Kringel wie beim
+  Randverhalten und die Hoch- und Tiefpunkte; Satz darunter mit $W_f$.
+- **Tests** (`curve/discTasks.test.ts`): Wertemenge und globale Extrema unabhängig von der Engine an der angezeigten Funktion: örtliche
+  Extrema auf dem Raster (mit Dreiteilung verfeinert), je Stück kleinster und größter Wert mit Stellen nah an den Rändern; jede eckige
+  Klammer an einem Extremwert, jede runde an einem Grenzwert, zwischen allen Grenzen gehören Zahlen genau dann dazu, wenn $f$ sie annimmt;
+  jede falsche Antwort verletzt das. Bild: Balken, Punkte und gestrichelte Höhen. Die Mengen mit Wertemenge ab Stufe 3 mit einem Drittel der
+  Aufgaben (dieselben Funktionen wie ohne). Die Datei brauchte damit über elf Minuten (vorher gut acht): Die Prüfungen stehen jetzt in
+  `curve/discTestKit.ts`, je Stufe eine Testdatei (`discTasks.l12|l3|l4|l5.test.ts`), die gleichzeitig laufen. Browser-Test in `e2e/discussion.spec.ts`.
 
 ## Bekannte Risiken
 

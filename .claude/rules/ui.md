@@ -300,6 +300,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
   (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
 - Seit M13 Schritt 7b schreibt `FunctionGraph` die Namen der Punkte (`GraphPoint.label`) rechts oberhalb dazu (`data-label`).
+- Seit M13 8b-2a: `GraphLine.bar` als Balken (7 px, `data-bar`), z. B. $W_f$ an der y-Achse.
 - Seit M13 Schritt 7d „Berührstelle ziehen“ in `FunctionGraph` (`graph.sweep`): Zustand `sweepRun` gehört zu seinem `sweep` (anderer Graph: wieder
   das fertige Bild), `data-sweep` idle/run/on und `data-found` am Bild; Tangente `data-sweep="tangent"` mit `data-hit`, Strecke `data-sweep="gap"`,
   Punkt `data-sweep="touch"`; Teile mit `hit` erst, wenn gefunden. Regler und Sätze in `ui/draw/SweepControls.tsx` (Name „Berührstelle x0“,

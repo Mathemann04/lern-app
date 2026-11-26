@@ -397,4 +397,23 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     examples: [{ disk: { level: 1, seed: 1, family: 'efunktion', questions: ['kruemmung'] } }, { disk: { level: 3, seed: 1, family: 'lnfunktion', questions: ['kruemmung'] } }],
     errors: ['unt-disk-curv-fprime', 'unt-disk-curv-swapped', 'unt-disk-curv-domain', 'unt-disk-curv-gap', 'unt-disk-infl-height', 'unt-disk-curv-pm', 'unt-disk-curv-square', 'unt-disk-curv-subst', 'unt-disk-curv-den'],
   },
+  // M13 Schritt 8b-2a
+  {
+    id: 'unt-disk-wertemenge',
+    topic: 'untersuchen',
+    title: 'Wertemenge und globale Extrema mit e und ln',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`W_f = \left\{f(x) \mid x \in D_f\right\}`,
+      r`\text{globales Maximum: } f(x_0) \ge f(x) \text{ für alle } x \in D_f`,
+      r`\text{Kandidaten: Hoch- und Tiefpunkte, Grenzwerte an den Rändern}`,
+      r`f(x) \to 0 \text{ am Rand, nie } 0\colon \ 0 \notin W_f`,
+    ],
+    memo: 'Vergleiche die Höhen der Hoch- und Tiefpunkte mit den Grenzwerten an allen Rändern von $D_f$ (auch an Lücken). Ein Hochpunkt ist globales Maximum, wenn kein Grenzwert und kein anderer Hochpunkt darüber liegt; geht $f$ irgendwo gegen $\\infty$, gibt es kein globales Maximum. Die Wertemenge reicht vom kleinsten bis zum größten Wert: eckige Klammer an Werten, die $f$ annimmt (Hoch- und Tiefpunkte), runde Klammer an Grenzwerten und bei $\\pm\\infty$.',
+    note: 'Einen Grenzwert nimmt $f$ nicht an: Geht $f$ für $x \\to \\infty$ gegen $0$, gehört $0$ nur dann zu $W_f$, wenn $f$ den Wert $0$ an einer anderen Stelle annimmt, etwa in einer Nullstelle. Bei einer Lücke jedes Stück von $D_f$ für sich ansehen; die Wertemenge ist dann oft eine Vereinigung zweier Intervalle.',
+    when: 'Wenn nach der Wertemenge (dem Wertebereich) oder nach globalen (absoluten) Extrema einer Funktion mit e oder ln gefragt ist, meist am Ende einer Kurvendiskussion.',
+    examples: [{ disk: { level: 1, seed: 1, family: 'efunktion', questions: ['wertemenge'] } }, { disk: { level: 5, seed: 38, family: 'lnfunktion', questions: ['wertemenge'] } }],
+    errors: ['unt-disk-range-edges', 'unt-disk-range-one-edge', 'unt-disk-range-limit', 'unt-disk-range-open', 'unt-disk-range-domain', 'unt-disk-global-none', 'unt-disk-global-swapped'],
+  },
 ]

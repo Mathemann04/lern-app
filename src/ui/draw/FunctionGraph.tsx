@@ -270,7 +270,19 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             )}
             {buildCurve?.map((seg, j) => <path key={`b${j}`} d={path(seg)} fill="none" stroke={COLORS.a} strokeWidth="2.5" strokeLinejoin="round" data-curve="build" />)}
             {lines.map((l, i) => (
-              <line key={`l${i}`} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={COLORS[l.color]} strokeWidth="2" strokeDasharray={l.dashed ? '6 4' : undefined} data-line={l.color} />
+              <line
+                key={`l${i}`}
+                x1={sx(l.from[0])}
+                y1={sy(l.from[1])}
+                x2={sx(l.to[0])}
+                y2={sy(l.to[1])}
+                stroke={COLORS[l.color]}
+                strokeWidth={l.bar ? 7 : 2}
+                strokeOpacity={l.bar ? 0.6 : undefined}
+                strokeDasharray={l.dashed ? '6 4' : undefined}
+                data-line={l.color}
+                data-bar={l.bar ? 'true' : undefined}
+              />
             ))}
             {sweepState && (
               <g data-testid="sweep-marks">
@@ -300,7 +312,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
               </g>
             )}
             {points.map((p, i) => (
-              <circle key={`p${i}`} cx={sx(p.at[0])} cy={sy(p.at[1])} r="4.5" fill={p.hollow ? 'var(--surface)' : COLORS[p.color]} stroke={COLORS[p.color]} strokeWidth="2" data-point={p.hollow ? 'hollow' : 'full'} />
+              <circle key={`p${i}`} cx={sx(p.at[0])} cy={sy(p.at[1])} r="4.5" fill={p.hollow ? 'var(--surface)' : COLORS[p.color]} stroke={COLORS[p.color]} strokeWidth="2" data-point={p.hollow ? 'hollow' : 'full'} data-bar={p.bar ? 'true' : undefined} />
             ))}
           </g>
           {xAxis !== null &&
