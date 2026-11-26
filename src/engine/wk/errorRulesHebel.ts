@@ -332,4 +332,85 @@ export const HEBEL_ERROR_RULES: readonly WkErrorRule[] = [
       short: 'Oben im Bruch steht der gefragte Stoff.',
     },
   },
+  // ---------------------------------------------------------------- Festigkeit über der Zusammensetzung (Schritt 3b-2)
+  {
+    id: 'wk-hebel-rm-tal',
+    course: HEBEL,
+    name: 'Eutektikum als Tiefpunkt der Festigkeit',
+    wrongFormula: T`R_m(c_E) < R_m \text{ auf der Geraden}`,
+    why: {
+      detailed: 'Hier ist die Schmelztemperatur mit der Festigkeit verwechselt: Das Eutektikum schmilzt am tiefsten, aber das erklärt seine Festigkeit nicht. Entscheidend ist hier das Gefüge: Wie fein ist das Eutektikum im Vergleich zu großen Primärkristallen, und was bewirken viele Grenzen zwischen zwei Phasen?',
+      short: 'Die tiefe Schmelztemperatur erklärt die Festigkeit nicht; denk an das feine Gefüge.',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-gerade',
+    course: HEBEL,
+    name: 'Feines Eutektikum ohne Wirkung',
+    wrongFormula: T`R_m(c_E) = R_m \text{ auf der Geraden}`,
+    why: {
+      detailed: 'Im Feld mit zwei festen Phasen mischt sich die Festigkeit etwa wie die Anteile der beiden Phasen, also auf einer Geraden. Das Eutektikum ist aber besonders fein: Viele Grenzen zwischen den beiden Phasen behindern die Versetzungen. Wo liegt es deshalb im Vergleich zur Geraden?',
+      short: 'Ein feines Gefüge behindert Versetzungen stärker als ein grobes.',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-mk-sinkt',
+    course: HEBEL,
+    name: 'Gelöste Fremdatome machen weicher',
+    wrongFormula: T`\text{mehr gelöst} \;\Rightarrow\; R_m \text{ sinkt}`,
+    why: {
+      detailed: 'Gelöste Fremdatome verzerren das Gitter des Mischkristalls. Versetzungen bleiben an diesen Verzerrungen hängen und wandern schwerer (Mischkristallverfestigung). Was heißt das für die Festigkeit?',
+      short: 'Ein verzerrtes Gitter behindert die Versetzungen.',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-mk-gerade',
+    course: HEBEL,
+    name: 'Mischkristall ohne Verfestigung',
+    wrongFormula: T`R_m = (1 - x) \cdot R_{m,\mathrm{A}} + x \cdot R_{m,\mathrm{B}}`,
+    why: {
+      detailed: 'Ein Mischkristall ist kein Gemenge aus zwei Sorten Kristallen, deren Festigkeiten sich nur mitteln. Die gelösten Atome sitzen im Gitter und verzerren es; das ändert die Festigkeit gegenüber dem reinen Metall. Überlege, in welche Richtung, und ob das von beiden reinen Metallen aus gilt.',
+      short: 'Gelöste Atome verzerren das Gitter: mehr als nur ein Mittelwert.',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-wie-mk',
+    course: HEBEL,
+    name: 'Kristallgemisch wie ein Mischkristall behandelt',
+    wrongFormula: T`\alpha + \beta \text{ verfestigt wie ein Mischkristall}`,
+    why: {
+      detailed: 'Ein glatter Bogen über die ganze Breite gehört zu einem Mischkristall, der sich überall weiter verfestigt. Im Feld mit zwei festen Phasen ändern sich mit der Zusammensetzung aber nur die Anteile zweier Phasen, deren Zusammensetzung gleich bleibt; die Festigkeit mischt sich etwa wie diese Anteile. Wie sieht so ein Verlauf aus, und wo weicht er davon ab?',
+      short: 'Im Zweiphasenfeld ändern sich nur die Anteile, nicht die Phasen selbst.',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-feld',
+    course: HEBEL,
+    name: 'Mischkristall und Kristallgemisch verwechselt',
+    wrongFormula: T`\text{Feld } \alpha + \beta \text{ für einen Mischkristall gehalten oder umgekehrt}`,
+    why: {
+      detailed: 'Prüfe zuerst, in welchem Feld die Legierung unten im Diagramm liegt. In einem Feld mit einer Phase ist der zweite Stoff gelöst (Mischkristall); in einem Feld mit zwei Phasen liegen zwei Sorten Kristalle nebeneinander, und es kommt auf ihre Anteile an.',
+      short: 'Erst das Feld unten ablesen: eine Phase oder zwei?',
+    },
+  },
+  {
+    id: 'wk-hebel-rm-seite',
+    course: HEBEL,
+    name: T`Seite von $c_E$ nicht beachtet`,
+    wrongFormula: T`c_0 > c_E\!: \text{ mehr B} \;\Rightarrow\; \text{mehr Eutektikum}`,
+    why: {
+      detailed: T`Ob mehr B auch mehr Eutektikum bringt, hängt von der Seite ab: Das Eutektikum hat genau die Zusammensetzung $c_E$. Prüfe, ob die Legierung mit mehr B näher an $c_E$ rückt oder sich davon entfernt.`,
+      short: T`Rückt die Legierung näher an $c_E$ oder weg davon?`,
+    },
+  },
+  {
+    id: 'wk-hebel-rm-geloest',
+    course: HEBEL,
+    name: 'Grundmetall und gelösten Stoff vertauscht',
+    wrongFormula: T`c_0 = 90\,\%\text{ B: B gelöst, also mehr B} \;\Rightarrow\; \text{mehr gelöst}`,
+    why: {
+      detailed: 'Gelöst ist im Mischkristall der Stoff in der Minderheit; das Grundmetall gibt ihm den Namen. Prüfe, welcher Stoff das bei dieser Legierung ist und ob mehr B davon mehr oder weniger bedeutet.',
+      short: 'Gelöst ist der Stoff in der Minderheit.',
+    },
+  },
 ]

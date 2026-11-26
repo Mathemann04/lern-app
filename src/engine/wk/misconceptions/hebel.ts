@@ -49,4 +49,17 @@ export const HEBEL_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-hb-at-vertauscht', name: 'Gewichts- und Atomprozent vertauscht', wrongText: 'Atomprozent zählen die Masse, Gewichtsprozent die Atome.' },
   { id: 'wk-mis-hb-at-richtung', name: 'Schwerer Stoff mit mehr Atom- als Gewichtsprozent', wrongText: 'Der Stoff mit der größeren Molmasse hat mehr Atomprozent als Gewichtsprozent.' },
   { id: 'wk-mis-hb-at-verhaeltnis', name: 'Atomprozent als Verhältnis der Stoffmengen', wrongText: 'Atomprozent sind die Stoffmenge des einen Stoffs durch die des anderen.' },
+  // seit Schritt 3b-2: Festigkeit über der Zusammensetzung
+  { id: 'wk-mis-hb-rm-weicher', name: 'Gelöste Fremdatome machen weicher', wrongText: 'Ein gelöster zweiter Stoff macht einen Mischkristall weicher.' },
+  { id: 'wk-mis-hb-rm-ohne', name: 'Gelöste Atome ohne Wirkung auf die Festigkeit', wrongText: 'Gelöste Fremdatome ändern die Festigkeit eines Mischkristalls nicht, solange das Gitter gleich bleibt.' },
+  { id: 'wk-mis-hb-rm-zwischen', name: 'Legierung höchstens so fest wie das festere Metall', wrongText: 'Eine Legierung ist nie fester als das festere ihrer beiden Metalle.' },
+  { id: 'wk-mis-hb-rm-schmelz', name: 'Festigkeit folgt der Schmelztemperatur', wrongText: 'Wo die Schmelztemperatur am tiefsten ist, beim Eutektikum, ist auch die Festigkeit am kleinsten.' },
+  { id: 'wk-mis-hb-rm-wie-mk', name: 'Kristallgemisch verfestigt wie ein Mischkristall', wrongText: T`Auch im Feld mit zwei festen Phasen bildet $R_m$ einen Bogen wie beim Mischkristall.` },
+  { id: 'wk-mis-hb-rm-fein', name: 'Feinheit des Gefüges ohne Wirkung', wrongText: 'Ob ein Gefüge fein oder grob ist, ändert seine Festigkeit nicht.' },
+  { id: 'wk-mis-hb-rm-dehnung', name: 'Festigkeit und Dehnung steigen gemeinsam', wrongText: 'Mit der Festigkeit steigt bei der Mischkristallverfestigung auch die Bruchdehnung.' },
+  { id: 'wk-mis-hb-rm-leitung', name: 'Gelöste Atome verbessern die Leitfähigkeit', wrongText: 'Gelöste Fremdatome verbessern die elektrische Leitfähigkeit eines Metalls.' },
+  { id: 'wk-mis-hb-rm-anteile', name: 'Im Zweiphasenfeld bleibt die Festigkeit gleich', wrongText: T`Im Feld mit zwei festen Phasen bleibt $R_m$ gleich, weil die beiden Phasen gleich zusammengesetzt bleiben.` },
+  { id: 'wk-mis-hb-rm-geloest', name: 'Mehr B heißt immer mehr Gelöstes', wrongText: 'Mehr B bedeutet in jedem Mischkristall mehr gelösten Stoff.' },
+  { id: 'wk-mis-hb-rm-phase', name: 'Mischkristall als zwei Phasen gedacht', wrongText: 'In einem Mischkristall liegen die gelösten Atome als eigene Phase neben dem Grundmetall.' },
+  { id: 'wk-mis-hb-rm-spitze', name: 'Spitze als Grenze der Löslichkeit gelesen', wrongText: T`Die Spitze von $R_m$ liegt dort, wo der Mischkristall am meisten gelöst hat.` },
 ]

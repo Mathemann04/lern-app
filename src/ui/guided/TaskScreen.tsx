@@ -28,6 +28,7 @@ import type { SpotTap } from './SpotTap.tsx'
 import { SpotLabels } from './SpotLabels.tsx'
 import { figureById } from '../../engine/chem/figures.ts'
 import { isWkFigureId, wkFigureById } from '../../engine/wk/figures.ts'
+import { StrengthChartView } from '../wk/StrengthChart.tsx'
 import { StructureView } from '../wk/StructureDisc.tsx'
 import { FalkScheme } from '../draw/FalkScheme.tsx'
 import { JordanScheme } from '../draw/JordanScheme.tsx'
@@ -1114,6 +1115,13 @@ function ChoiceContent({ choice, marked = false }: { choice: Choice; marked?: bo
     return (
       <span className="block min-w-0 flex-1 py-1">
         <StructureView figure={wkFigure} size="choice" />
+      </span>
+    )
+  // Verlauf von R_m als Antwort (M5 Schritt 3b-2, „Welcher Verlauf passt?“)
+  if (wkFigure?.kind === 'strength')
+    return (
+      <span className="block min-w-0 flex-1 py-1">
+        <StrengthChartView figure={wkFigure} size="choice" />
       </span>
     )
   const figure = choice.figure && !isWkFigureId(choice.figure) ? figureById(choice.figure) : undefined

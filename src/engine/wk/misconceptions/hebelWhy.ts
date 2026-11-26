@@ -152,4 +152,53 @@ export const HEBEL_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Ein Anteil teilt durch das Ganze, also durch die Stoffmenge aller Atome. Geteilt durch den anderen Stoff allein ergibt sich nur ein Verhältnis.',
     short: 'Anteil: durch alle Atome teilen.',
   },
+  // seit Schritt 3b-2: Festigkeit über der Zusammensetzung
+  'wk-mis-hb-rm-weicher': {
+    detailed: 'Dass fremde Atome anderer Größe das Gitter stören, stimmt. Überlege aber, was eine gestörte Stelle im Gitter für die Verformung bedeutet: Wird sie dadurch leichter oder schwerer?',
+    short: 'Macht eine Störung im Gitter die Verformung leichter oder schwerer?',
+  },
+  'wk-mis-hb-rm-ohne': {
+    detailed: 'Auch wenn die Art des Gitters bleibt, sitzen darin fremde Atome anderer Größe. Überlege, ob das Gitter um sie herum noch genauso regelmäßig ist wie im reinen Metall, und was das für die Verformung heißt.',
+    short: 'Gleiche Art des Gitters heißt nicht ungestörtes Gitter.',
+  },
+  'wk-mis-hb-rm-zwischen': {
+    detailed: 'Eine Legierung ist kein bloßer Mittelwert ihrer Metalle: Gelöste Fremdatome verändern das Gitter. Überlege, was das für die Festigkeit gegenüber den reinen Metallen bedeutet.',
+    short: 'Eine Legierung ist kein bloßer Mittelwert.',
+  },
+  'wk-mis-hb-rm-schmelz': {
+    detailed: 'Schmelztemperatur und Festigkeit sind verschiedene Eigenschaften: Die eine sagt, wann der Werkstoff flüssig wird, die andere, wie viel Spannung er im Festen aushält. Für die Festigkeit zählt das Gefüge.',
+    short: 'Schmelzen und Festigkeit sind verschiedene Dinge; es zählt das Gefüge.',
+  },
+  'wk-mis-hb-rm-wie-mk': {
+    detailed: 'Ein glatter Bogen gehört zu einem Mischkristall, der sich mit jedem gelösten Atom weiter verfestigt. Im Feld mit zwei festen Phasen ändern sich dagegen nur die Anteile zweier Phasen, deren Zusammensetzung gleich bleibt.',
+    short: 'Zwei feste Phasen: Es ändern sich nur die Anteile.',
+  },
+  'wk-mis-hb-rm-fein': {
+    detailed: 'Grenzen zwischen Körnern und zwischen Phasen behindern die Versetzungen. Ein feines Gefüge hat viel mehr solcher Grenzen als ein grobes.',
+    short: 'Mehr Grenzen behindern Versetzungen stärker.',
+  },
+  'wk-mis-hb-rm-dehnung': {
+    detailed: 'Was die Versetzungen behindert, macht den Werkstoff fester, aber auch weniger verformbar. Überlege, was das für die Dehnung bis zum Bruch heißt.',
+    short: 'Behinderte Versetzungen: fester, aber weniger verformbar.',
+  },
+  'wk-mis-hb-rm-leitung': {
+    detailed: 'Die Verzerrungen im Gitter stören nicht nur die Versetzungen, sondern auch die Bewegung der freien Elektronen, die den Strom tragen.',
+    short: 'Ein verzerrtes Gitter stört auch die Elektronen.',
+  },
+  'wk-mis-hb-rm-anteile': {
+    detailed: 'Die Zusammensetzungen der beiden Phasen bleiben gleich, ihre Anteile aber nicht: Mit mehr B wächst der Anteil der B-reichen Phase (Hebel). Was heißt das für die Festigkeit der Mischung?',
+    short: T`Die Anteile der Phasen ändern sich mit $c_0$.`,
+  },
+  'wk-mis-hb-rm-geloest': {
+    detailed: 'Gelöst ist im Mischkristall der Stoff in der Minderheit; das Grundmetall gibt ihm den Namen. Prüfe, welcher Stoff das im jeweiligen Randfeld ist.',
+    short: 'Gelöst ist der Stoff in der Minderheit.',
+  },
+  'wk-mis-hb-rm-phase': {
+    detailed: 'Im Mischkristall sitzen die gelösten Atome im Gitter des Grundmetalls, auf Gitterplätzen oder in Lücken: Es bleibt eine einzige Phase. Zwei Phasen nebeneinander wären ein Kristallgemisch.',
+    short: 'Mischkristall: eine Phase, die Fremdatome sitzen im Gitter.',
+  },
+  'wk-mis-hb-rm-spitze': {
+    detailed: 'An der Grenze der Löslichkeit endet nur der Mischkristall. Dahinter liegt das Feld mit zwei Phasen, und dort entscheidet das Gefüge über die Festigkeit. Prüfe, wo dieses Gefüge am feinsten ist.',
+    short: 'Hinter der Grenze der Löslichkeit entscheidet das Gefüge.',
+  },
 }
