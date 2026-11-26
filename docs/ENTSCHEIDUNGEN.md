@@ -3217,6 +3217,32 @@ Neue Entscheidungen unten anfügen.
   - **Bestimmtheit:** immer fünf Lagergrößen und vier Gelenkkräfte für neun Gleichungen. Gemessen an 4000 Szenen liegt das Maß
     „nicht beinahe beweglich“ (Determinante nach Normieren) bei Gelenkträgern auf senkrechten Lagern ab 0,0006, sonst ab 0,003;
     Grenze 0,0003.
+- 26.11.2026 (M5 Schritt 3b-2, Sitzung entschieden): Festigkeit $R_m$ über der Zusammensetzung.
+  - **Form der Kurve aus den Feldern am unteren Rand** (Legierungen nach langsamem Abkühlen), schematisch und ohne Zahlen: im
+    Mischkristall Gerade zwischen den reinen Metallen plus Verfestigung mit $\sqrt{x(1-x)}$ (steigt mit dem gelösten Anteil, gleich zu
+    Beginn steil; bei der Linse Maximum zwischen den reinen Metallen, „jedes Metall verfestigt das andere“). Im Feld mit zwei festen
+    Phasen die Gerade zwischen den Werten an den Grenzen; mit Eutektikum liegt der Wert bei $c_E$ darüber, und daneben verbinden Geraden
+    Grenze und $c_E$ (die Gefügeanteile wechseln linear zwischen Primärkristallen und Eutektikum). Das reine Metall mit der höheren
+    Schmelztemperatur ist etwas fester, nur damit die Gerade nicht waagrecht liegt; keine Aufgabe fragt danach. Die Höhe im Bild ist für
+    den richtigen und alle falschen Verläufe eines Systems gleich, damit die Antworten vergleichbar sind.
+  - **Nur, was WERKSTOFFKUNDE.md sagt, wird abgefragt:** Randfelder steigen mit dem gelösten Anteil, zwei Phasen etwa auf einer Geraden,
+    das Eutektikum darüber (feines Gefüge), Cu-Ni mit Maximum dazwischen, Festigkeit und Härte steigen, Bruchdehnung und Leitfähigkeit
+    sinken. Keine Frage behauptet, das Eutektikum sei der größte Wert des ganzen Systems oder wo genau das Maximum der Linse liegt.
+  - **Aufgabe „Welcher Verlauf passt?“** nur mit erfundenen Linsen und eutektischen Systemen. Falsche Verläufe bei Randlöslichkeit nur
+    Tal, Gerade und Bogen: Die Randfelder sind unten so schmal (4 bis 6 %), dass „Mischkristall wird weicher“ oder „ohne Verfestigung“ im
+    kleinen Bild kaum anders aussähe. Die Linse hat deshalb nur drei Antworten. Auf Klausurniveau „etwas mehr B“ nur an Legierungen, wo das
+    Eutektikum wirklich entsteht (zwischen den Enden der eutektischen Waagrechten), bei der Linse nur nahe den reinen Metallen (bis 15 %
+    bzw. ab 85 %; die Vorlesung sagt nur „Maximum dazwischen“, nahe den reinen Metallen ist die Richtung sicher); markiert mit einer Senkrechten (neuer Zusatz `s<c>` am Zustandsdiagramm), nicht mit der Kurve, die die Antwort zeigte.
+  - Die Beschreibung der Antwortbilder ist einfacher Text ohne Formeln (nur für Vorlesehilfen). Die Bänder unter der Kurve heißen in
+    Texten „grau hinterlegt“ bzw. ohne Farbe: Im dunklen Design ist der Grund schwarz, „weiß“ stimmte dort nicht.
+  - Weil die neue Aufgabe zum Thema gehört, haben sich die Nummern der Stufen 2 und 3 wieder verschoben (Browser-Tests: 3-10012,
+    2-11476, 3-10004, 3-10005, 2-10105, 3-10025).
+  - **Nach der unabhängigen Prüfung:** Drei „Warum ist das falsch?“-Texte verrieten die Antwort ihrer Frage (Größe der Bestandteile beim
+    Eutektikum, „im β-Mischkristall ist A gelöst“, „Fremdatome verzerren das Gitter“ wörtlich wie die richtige Antwort); sie fragen jetzt
+    nur noch zurück. Kein Text sagt mehr allgemein, die Schmelztemperatur habe nichts mit der Festigkeit zu tun (stimmt so nicht), nur, dass
+    die tiefe Schmelztemperatur des Eutektikums seine Festigkeit nicht erklärt. `wk-hebel-rm-geloest` heißt „Grundmetall und gelösten Stoff
+    vertauscht“ und passt auf beide Seiten. Linse nur bis 15 % bzw. ab 85 %. Sechs neue verbotene richtige Antworten (Regeln §7), der Test
+    für „das Eutektikum entsteht dort“ prüft den Haltepunkt auf der Senkrechten.
 - 26.11.2026 (M13 Schritt 8b-2a, Sitzung entschieden): Schritt 8b-2 ist geteilt in 8b-2a (Wertemenge und globale Extrema) und 8b-2b
   (Skizze wählen), weil die Skizzen für e und ln neue Bilder brauchen (die aus 6b-3 sind für gebrochen-rationale Funktionen gebaut) und
   beides zusammen nicht sicher in eine Sitzung passt. Dazu: Globale Extrema und Wertemenge beziehen sich auf ganz $D_f$ (wie in den

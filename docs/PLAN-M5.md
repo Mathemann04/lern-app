@@ -1,8 +1,8 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
-2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026). Nächster Schritt: 2c (Fragearten „Im Bild
-antippen“ und „Beschriften“, Abkühlkurve als Bild).
+2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3b-2 fertig** (26.11.2026,
+Stand je Schritt unter „Schritte“). Nächster Schritt: 3c (Klausur-Karte, Klausur-Überblick, Klausuraufgabe 9).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -427,7 +427,13 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      „Welches Gefügebild passt?“ (`gefuegebild`, Unterthema `gefuege`, V eine Frage fest unlöslich, K zwei Fragen auch mit
      Randlöslichkeit und im Randfeld, unbeschriftet); falsche Bilder aus neun typischen Fehlern, zwei neue Rechenfehler (32). Lernkarte
      „Gefüge im Bild lesen“ mit Erstarrung eines Eutektikums und eines Peritektikums.
-   - **3b-2:** $R_m$ über der Zusammensetzung (Bild unter dem Diagramm, Wissensfragen, Lernkarte).
+   - **3b-2 (fertig, 26.11.2026, lokal ohne GitHub):** Engine `wk/strength.ts` ($R_m$ schematisch aus den Feldern am unteren Rand:
+     Mischkristall steigt mit dem gelösten Anteil, bei der Linse Maximum dazwischen; zwei feste Phasen auf einer Geraden, das Eutektikum
+     darüber), Bild „Festigkeit unter dem Diagramm“ `wk-rm:…` (Diagramm oben, darunter auf derselben Achse die Kurve, Bänder der Felder,
+     Gerade gestrichelt) und klein als Antwort (`nur`). Neues Unterthema „Festigkeit über der Zusammensetzung“ (alle Stufen): neun
+     Wissensfragen (drei je Stufe, Bilder im Ergebnis, auf Klausurniveau vom Verlauf zum Diagramm), Aufgabe „Welcher Verlauf passt?“ (V
+     beschriftet, K unbeschriftet und dazu „etwas mehr B“ an einer markierten Legierung), zwölf Denkfehler, acht Rechenfehler, Lernkarte
+     „Festigkeit über der Zusammensetzung“. Zustandsdiagramm mit Zusatz `s<c>` (Senkrechte einer Legierung).
    - **3c:** Klausur-Karte, Klausur-Überblick (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
@@ -583,6 +589,15 @@ primären α-Mischkristallen (die Senkrechte selbst schneidet unter $T_E$ keine 
 (`wk-hebel-arme-vertauscht`), unter der Waagrechten noch Schmelze (`wk-hebel-weg-rest-erstarrt`), Ausscheidung im Randfeld vergessen bzw.
 ohne Löslichkeit (`wk-hebel-weg-ausscheidung`, `-ausscheidung-ohne`), Eutektikum zuerst (`wk-hebel-eutektikum-zuerst`, im Randfeld
 `wk-hebel-weg-randfeld`), Eutektikum im Randfeld (`wk-hebel-weg-randfeld`), alles auf einmal fest (`wk-hebel-weg-sofort`).
+
+Seit Schritt 3b-2 (Festigkeit über der Zusammensetzung, `generators/festigkeit.ts`, Verläufe aus `wk/strength.ts`), je falscher Verlauf
+ein Fehler: **Eutektikum als Tiefpunkt** (`wk-hebel-rm-tal`, wie die Schmelztemperatur), **feines Eutektikum ohne Wirkung**
+(`wk-hebel-rm-gerade`, nur die Gerade), **gelöste Fremdatome machen weicher** (`wk-hebel-rm-mk-sinkt`, bei der Linse ein Bogen nach
+unten), **Mischkristall ohne Verfestigung** (`wk-hebel-rm-mk-gerade`, $R_m = (1 - x)\,R_{m,\mathrm{A}} + x\,R_{m,\mathrm{B}}$),
+**Kristallgemisch wie Mischkristall** (`wk-hebel-rm-wie-mk`, glatter Bogen über die ganze Breite). Bei „etwas mehr B“ (Klausurniveau):
+**Mischkristall und Kristallgemisch verwechselt** (`wk-hebel-rm-feld`, Begründung mit gelöstem Stoff im Feld mit zwei Phasen oder
+umgekehrt), **Seite von $c_E$ nicht beachtet** (`wk-hebel-rm-seite`, übereutektisch „mehr Eutektikum“), **gelösten Stoff verwechselt**
+(`wk-hebel-rm-geloest`, im β-Mischkristall „mehr B, mehr gelöst“); „Fremdatome machen weicher“ wieder `wk-hebel-rm-mk-sinkt`.
 
 ## Offene Fragen an den Nutzer
 

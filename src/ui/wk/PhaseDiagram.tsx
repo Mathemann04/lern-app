@@ -71,6 +71,7 @@ export function PhaseDiagramView({ figure, tap }: { figure: PhaseFigure; tap?: S
         tie={figure.tie || figure.interactive}
         guides={figure.interactive}
         highlight={figure.highlight}
+        vertical={figure.vertical ?? undefined}
         label={figure.description}
       />
       {figure.colored && <LineLegend d={d} />}
@@ -128,6 +129,8 @@ type LayerProps = {
   lineNumbers?: boolean
   // nummerierte Felder bzw. Linien zum Antippen (Schritt 2c-1)
   tap?: SpotTap
+  // Zahlen und Namen unter der Achse der Zusammensetzung (ohne: Festigkeit darunter, Schritt 3b-2)
+  axisLabels?: boolean
 }
 
 function PhaseSvg(props: Omit<LayerProps, 'frame'> & { label: string }) {
@@ -145,7 +148,7 @@ function PhaseSvg(props: Omit<LayerProps, 'frame'> & { label: string }) {
 }
 
 // Inhalt des Diagramms (Felder, Achsen, Linien, Punkt, Konode, Namen bzw. Nummern) im Ausschnitt frame, als Gruppe in einem SVG
-export function PhaseLayer({ d, frame, labeled, colored, numbered, lineNumbers, point, tie, guides, highlight, vertical, tap }: LayerProps) {
+export function PhaseLayer({ d, frame, labeled, colored, numbered, lineNumbers, point, tie, guides, highlight, vertical, tap, axisLabels = true }: LayerProps) {
   const s = d.system
   const clip = useId()
   const { x0: X0, x1: X1, y0: Y0, y1: Y1 } = frame
@@ -181,22 +184,26 @@ export function PhaseLayer({ d, frame, labeled, colored, numbered, lineNumbers, 
       {Array.from({ length: 11 }, (_, i) => i * 10).map((c) => (
         <line key={`x${c}`} x1={px(c)} x2={px(c)} y1={Y1} y2={Y1 + (c % 20 === 0 ? 6 : 4)} stroke="var(--vec-axis)" strokeWidth={1.2} />
       ))}
-      {[20, 40, 60, 80].map((c) => (
-        <text key={`xl${c}`} x={px(c)} y={Y1 + 18} fontSize={11} textAnchor="middle" className="fill-zinc-600">
-          {c}
-        </text>
-      ))}
-      {[
-        [0, s.a],
-        [100, s.b],
-      ].map(([c, symbol]) => (
-        <text key={`end${c}`} x={px(Number(c))} y={Y1 + 18} fontSize={12} fontWeight={700} textAnchor="middle" className="fill-zinc-800">
-          {symbol}
-        </text>
-      ))}
-      <text x={(X0 + X1) / 2} y={Y1 + 34} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
-        {compact ? `${s.b} in Gew.-%` : `Anteil ${s.b} in Gew.-%`}
-      </text>
+      {axisLabels && (
+        <>
+          {[20, 40, 60, 80].map((c) => (
+            <text key={`xl${c}`} x={px(c)} y={Y1 + 18} fontSize={11} textAnchor="middle" className="fill-zinc-600">
+              {c}
+            </text>
+          ))}
+          {[
+            [0, s.a],
+            [100, s.b],
+          ].map(([c, symbol]) => (
+            <text key={`end${c}`} x={px(Number(c))} y={Y1 + 18} fontSize={12} fontWeight={700} textAnchor="middle" className="fill-zinc-800">
+              {symbol}
+            </text>
+          ))}
+          <text x={(X0 + X1) / 2} y={Y1 + 34} fontSize={11.5} textAnchor="middle" className="fill-zinc-700">
+            {compact ? `${s.b} in Gew.-%` : `Anteil ${s.b} in Gew.-%`}
+          </text>
+        </>
+      )}
       {/* Temperaturachse */}
       {temperatureTicks(s).map((t) => (
         <g key={`y${t}`}>

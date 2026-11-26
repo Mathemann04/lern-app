@@ -233,4 +233,15 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Peritektikum: Kern α wie direkt unter T_P, Änderungen im Festen als Ausscheidung (auch in der Hülle). Karte `wk-hebel-gefuegebild`. Tests
   `wk/gefuegeBild.test.ts` (Flächen, Abtasten der Waagrechten, Eckwerte); Browser-Test „Gefügebild wählen (Schritt 3b-1)“ (`2-10038`,
   `3-10018`). Erstarrungsweg zeigt im Ergebnis die Gefügekreise.
-- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, $R_m$ über der Zusammensetzung (3b-2), Klausur-Karte (3c).
+- Festigkeit (Schritt 3b-2) `wk/strength.ts`: `strengthBands` (Felder am unteren Rand, `solution` = ein Mischkristall), `strengthCurve(d,
+  wrong?)` (Mischkristall: Gerade plus $2h\sqrt{x(1-x)}$; zwei Phasen: Gerade zwischen den Grenzen, mit Eutektikum Spitze bei $c_E$; nur
+  Form, ohne Zahlen), `WRONG_STRENGTHS` (tal, gerade, mk-sinkt, mk-gerade, wie-mk; `strengthApplies`), `strengthShape` (einfacher Text
+  für Vorlesehilfen), `strengthScale` (gleiche Höhe für alle Verläufe eines Systems), `strengthTrend`/`strengthSlope` (etwas mehr B).
+  Bild `wk-rm:<System>[,leer][,nur][,f-<Fehler>][,c<c₀>]` (`StrengthFigure`, `ui/wk/StrengthChart.tsx`: Diagramm oben ohne Zahlen der
+  Achse, `PhaseLayer axisLabels={false}`, darunter die Kurve; `nur` klein als Antwort, Choice-Zweig in `TaskScreen`; `data-wrong`,
+  `data-peak`, `data-chord`, `data-eutectic`, `data-mark`). Zustandsdiagramm mit Zusatz `s<c>` (Senkrechte, `PhaseFigure.vertical`).
+  Unterthema `festigkeit` (alle Stufen): neun Fragen `wk-hb-rm-…` (116–118, 216–218, 316–318), zwölf Denkfehler `wk-mis-hb-rm-…`;
+  Aufgabe `generators/festigkeit.ts` (Art `festigkeit`, V beschriftet, K leer und Schritt `aenderung` an `trendAlloys`), acht Fehler
+  `wk-hebel-rm-…`; Karte `wk-hebel-festigkeit`. Tests `wk/festigkeit.test.ts`; Browser-Test „Festigkeit über der Zusammensetzung
+  (Schritt 3b-2)“ (`2-10009`, `3-10002`; ältere Nummern der Stufen 2 und 3 seit 3b-2 verschoben).
+- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (3c).
