@@ -65,4 +65,30 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   wirklich vorkommen; ein Test prüft das). Bild `forceFigure` (waagrechte Pfeile `fa` Antrieb, `fb` Bremse, `fw` Widerstand, `f` einzige Kraft, `f1`/`f2`, gleiche
   Richtung übereinander, Boden als Hindernis für die Namen) und `motionFigure`. Karten `phys-grundgesetz`, `phys-kraft-bewegung`,
   `phys-fahrwiderstand`, `phys-kraft-faktor`. Tests `phys/grundgesetz.test.ts` (Angaben aus dem Text, eigene Formeln, Einheitenfehler als Faktor
-  3,6 bzw. 1000, Bild, Fehler je Stufe), `kraefte.test.ts` prüft nur noch die Fehler ohne `phys-kb-`; Browser-Test `e2e/physik-grundgesetz.spec.ts`.
+  3,6 bzw. 1000, Bild, Fehler je Stufe), `kraefte.test.ts` prüft nur noch die Fehler ohne `phys-kb-` und `phys-grav-`; Browser-Test `e2e/physik-grundgesetz.spec.ts`.
+- Baustein „Gewicht und Gravitation“ (3a-3, Id `gravitation`, Fragen ab Nummer 41, Teil `GR` in `bank/kraefte.ts`) `generators/gravitation.ts`, zwei
+  Rechenarten, beide frei, je Stufe Gewicht 0,5. Daten und Bilder `phys/gravity.ts`: `GAMMA` = 6,674·10⁻¹¹ (in LaTeX $G$; `G` aus `forces.ts` ist
+  9,81!), `CELESTIALS` (Masse als Ziffern und Hochzahl, Radius in km, `solid`; Gasplaneten und Sonne nur im Gravitationsgesetz), `surfaceG` (aus
+  Masse und Radius auf drei Ziffern, Erde fest 9,81; Daten so gewählt, dass die üblichen Werte herauskommen, Test gegen eigene Tabelle), `gTex`
+  (`g_\mathrm{Mond}`). Zahlen: `numLatex` (drei gültige Ziffern, Zehnerpotenz ab 10⁶ und unter 10⁻³; anders als `motion.ts/valueLatex` genau auch
+  über 10²¹ und unter 10⁻⁹), `sciLatex`, `plainLatex`, `ratOf` (Bruch für die freie Eingabe, jede Größe). Im Generator eigene `numberChoices`
+  (Abstand 6 %/3 % gemessen am größeren Wert, weil falsche Werte oft viele Zehnerpotenzen daneben liegen) und `freeNumber`; eigene Fehler stehen
+  in der Liste vor weitergerechneten (gleiche Werte: der eigene gewinnt, sonst verschwand etwa `phys-grav-gewicht-eingesetzt` hinter
+  `phys-grav-masse-gewicht`). Rechenart `gewicht` (`GW_VARIANTS` je Stufe, `GW_RULES` je Variante, gezieltes Üben wählt nur Varianten mit dem
+  Fehler; `THINGS` mit `space`, `drop`, `meter`, `LIFTERS`, `JUMPERS`, `DROPPERS`, `OTHER_SOLID`): Stufe 1 `earthTask` (gewicht/masse),
+  `placeTask` (ort: Masse dort, dann Gewicht); 2 `convertTask` (umrechnen, Form mit N/kN; Fokus Vorsatz wählt eine schwere Last), `liftTask`
+  (heben), `measureTask` (g-messen, kg/g); 3 `fallTask` (fall:gewicht/masse), `riseTask` (sprung, fallzeit). Rechenart `gravitationsgesetz`
+  (`GG_VARIANTS`, `GG_RULES`): 1 `lawTask` (`PAIRS`, Form `gg:1:kraft`), `surfaceTask` (`SPHERES` mit Dichte, Form mit gleich/ungleich); 2
+  `surfaceGTask` (g-planet:g/gewicht), `heightTask` (`ORBITERS`, hoehe:kraft/g); 3 `heightFactorTask` (`FRACTIONS`, bruch/prozent),
+  `planetFactorTask` (`PLANETS`, g/gewicht), `bodyMassTask` (masse-planet). Die Wahl „Welcher Abstand?“ hat kein Bild (es verriete die
+  Antwort), das Bild kommt im Schritt danach. Bildunterschriften stehen im `resultNote` (bei `resultLatex` zeigt der Lernbildschirm kein
+  `resultText`). Fehler `phys-grav-…` (12), dazu `phys-kb-mal-geteilt`, `-kehrwert`, `-masse-nicht-kg` und aus `KRAEFTE_BORROWED`. Karten
+  `phys-masse-gewicht`, `phys-gewicht-orte`, `phys-gravitationsgesetz`, `phys-ortsfaktor`, `phys-gravitation-faktor`.
+- Bilder in `forces.ts` seit 3a-3: `SceneProp` `sphere` (Kreis mit Mittelpunkt, `tex` = Name im Körper), `span` (Maßlinie mit Spitzen, `shift` quer
+  mit gestrichelten Hilfslinien, `side`; `spanGeometry`), `text` (Beschriftung, etwa „Erde“ über einem Teilbild); `ForceFigure.tsx` zeichnet sie
+  (`data-prop="sphere"`, `data-span`). `weightFigure(panels, body)` (je Himmelskörper Decke, Seil, Körper `m`, Pfeil `w1`, `w2` vom unteren Rand
+  nach unten, Länge im Verhältnis der $g$), `gravityFigure({ mode: mittelpunkte|oberflaeche|hoehe|auf, big, small, bigTex })` (links großer Körper
+  im Ursprung, Pfeile `fa` auf den rechten, `fb` auf den linken, gleich lang; Maßlinien und Namen als Hindernisse für die Kraftnamen). Der freie
+  Modus zeigt `resultForces` seit 3a-3 nach „Richtig!“ und am Ende des Lösungswegs (`FreeTaskScreen.tsx`). Tests `phys/gravitation.test.ts`
+  (Angaben aus dem Text mit Zehnerpotenzen gelesen, eigene Formeln, Einheitenfehler um 10³/10⁶, Bilder: Längen, Maßlinien, keine Namen
+  überlappen), Browser-Test `e2e/physik-gravitation.spec.ts` (Einheitenknopf mit `exact: true`, sonst passt „Newton“ auch auf „Kilonewton“).

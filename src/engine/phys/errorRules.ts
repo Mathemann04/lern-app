@@ -2819,6 +2819,127 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Nachsehen, wo die Größe in der Lösung steht.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Gewicht und Gravitation (Schritt 3a-3)
+  {
+    id: 'phys-grav-masse-gewicht',
+    course: KRAEFTE,
+    name: 'Masse und Gewichtskraft verwechselt',
+    wrongFormula: T`F_\mathrm{G} = 70\,\mathrm{N} \text{ für } m = 70\,\mathrm{kg}`,
+    why: {
+      detailed: T`Die Masse (in $\mathrm{kg}$) gehört zum Körper: Sie sagt, wie träge er ist und wie viel Stoff er hat, und sie ist überall gleich. Die Gewichtskraft (in $\mathrm{N}$) ist die Kraft, mit der ein Himmelskörper ihn anzieht: $F_\mathrm{G} = m\,g$. Zwischen beiden steht immer die Fallbeschleunigung $g$ des Orts, darum sind die Zahlen verschieden.`,
+      short: T`$F_\mathrm{G} = m\,g$: Zwischen Masse und Gewichtskraft steht $g$.`,
+    },
+  },
+  {
+    id: 'phys-grav-g-erde',
+    course: KRAEFTE,
+    name: T`Mit $g$ der Erde statt mit $g$ des Himmelskörpers gerechnet`,
+    wrongFormula: T`F_\mathrm{G} = m \cdot 9{,}81\,\mathrm{m/s^2} \text{ auf dem Mond}`,
+    why: {
+      detailed: T`Die Fallbeschleunigung hängt vom Himmelskörper ab: Auf dem Mond ist sie viel kleiner als auf der Erde, auf dem Jupiter größer. Für die Gewichtskraft an einem Ort zählt das $g$ dieses Orts. Auch die Gewichtskraft von der Erde gilt dort nicht mehr; gleich bleibt nur die Masse.`,
+      short: T`Am anderen Ort mit dessen $g$ rechnen.`,
+    },
+  },
+  {
+    id: 'phys-grav-masse-aendert',
+    course: KRAEFTE,
+    name: 'Masse umgerechnet, als hinge sie vom Ort ab',
+    wrongFormula: T`m_\mathrm{Mond} = m \cdot \frac{g_\mathrm{Mond}}{g}`,
+    why: {
+      detailed: T`Die Masse eines Körpers ist überall gleich: auf der Erde, auf dem Mond und im Weltraum. Sie misst seine Trägheit und die Menge an Stoff, und beides ändert sich nicht, wenn man ihn woandershin bringt. Mit dem Ort ändert sich nur die Gewichtskraft, weil sich $g$ ändert.`,
+      short: 'Die Masse ist überall gleich.',
+    },
+  },
+  {
+    id: 'phys-grav-gewicht-eingesetzt',
+    course: KRAEFTE,
+    name: T`Gewichtskraft statt Masse in $F_\mathrm{G} = m\,g$ eingesetzt`,
+    wrongFormula: T`F_\mathrm{Mond} = F_\mathrm{G} \cdot g_\mathrm{Mond}`,
+    why: {
+      detailed: T`In $F_\mathrm{G} = m\,g$ gehört die Masse in Kilogramm. Ist nur die Gewichtskraft auf der Erde bekannt, holt man daraus zuerst die Masse und rechnet erst dann mit dem $g$ des anderen Orts. Die Einheit zeigt den Fehler: $\mathrm{N} \cdot \mathrm{m/s^2}$ ist keine Kraft.`,
+      short: 'Erst die Masse, dann mit dem neuen $g$.',
+    },
+  },
+  {
+    id: 'phys-grav-r-nicht-quadriert',
+    course: KRAEFTE,
+    name: 'Abstand nicht quadriert',
+    wrongFormula: T`F_\mathrm{G} = G\,\frac{m_1\,m_2}{r}`,
+    why: {
+      detailed: T`Die Gravitation fällt mit dem **Quadrat** des Abstands der Mittelpunkte: Doppelter Abstand gibt ein Viertel der Kraft, nicht die Hälfte. Das gilt auch für die Fallbeschleunigung eines Himmelskörpers und für jede Faktorfrage dazu. Die Einheit prüft es: Nur mit $r^2$ im Nenner ergibt $G$ in $\mathrm{m^3/(kg{\cdot}s^2)}$ eine Kraft in Newton.`,
+      short: T`Der Abstand steht als $r^2$ im Nenner.`,
+    },
+  },
+  {
+    id: 'phys-grav-oberflaeche',
+    course: KRAEFTE,
+    name: 'Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte',
+    wrongFormula: T`r = h`,
+    why: {
+      detailed: T`Im Gravitationsgesetz ist $r$ der Abstand der **Mittelpunkte** der beiden Körper, nicht der Abstand ihrer Oberflächen und nicht die Höhe über dem Boden. Vom Mittelpunkt eines Himmelskörpers bis zu seiner Oberfläche ist es noch einmal sein Radius. Umgekehrt ist die Höhe über dem Boden kleiner als der Abstand der Mittelpunkte.`,
+      short: T`$r$ ist der Abstand der Mittelpunkte.`,
+    },
+  },
+  {
+    id: 'phys-grav-luecke-vergessen',
+    course: KRAEFTE,
+    name: 'Höhe bzw. freien Abstand beim Abstand der Mittelpunkte vergessen',
+    wrongFormula: T`r = R \text{ für einen Satelliten}`,
+    why: {
+      detailed: T`Der Abstand der Mittelpunkte setzt sich aus allen Stücken der Verbindungslinie zusammen: Radius, freier Abstand bzw. Höhe und, bei zwei Kugeln, der zweite Radius. Nur mit den Radien rechnet man so, als lägen die Körper aneinander bzw. als läge der Satellit auf dem Boden.`,
+      short: 'Alle Stücke der Verbindungslinie zählen.',
+    },
+  },
+  {
+    id: 'phys-grav-summe',
+    course: KRAEFTE,
+    name: 'Massen addiert statt malgenommen',
+    wrongFormula: T`F_\mathrm{G} = G\,\frac{m_1 + m_2}{r^2}`,
+    why: {
+      detailed: T`Im Gravitationsgesetz stehen die Massen als Produkt: Verdoppelt man eine von beiden, verdoppelt sich die Kraft. Mit der Summe stimmt auch die Einheit nicht: $\frac{\mathrm{m^3}}{\mathrm{kg{\cdot}s^2}} \cdot \frac{\mathrm{kg}}{\mathrm{m^2}} = \mathrm{m/s^2}$ ist eine Beschleunigung, keine Kraft.`,
+      short: 'Die Massen werden malgenommen.',
+    },
+  },
+  {
+    id: 'phys-grav-g-statt-gamma',
+    course: KRAEFTE,
+    name: T`Fallbeschleunigung $g$ statt Gravitationskonstante $G$`,
+    wrongFormula: T`F_\mathrm{G} = g\,\frac{m_1\,m_2}{r^2}`,
+    why: {
+      detailed: T`Groß-$G$ ist die Gravitationskonstante, $G = 6{,}674 \cdot 10^{-11}\,\mathrm{m^3/(kg{\cdot}s^2)}$, für alle Körper dieselbe. Klein-$g$ ist die Fallbeschleunigung an einem bestimmten Ort, etwa $9{,}81\,\mathrm{m/s^2}$ an der Erdoberfläche; sie folgt erst aus dem Gravitationsgesetz. Mit $g$ wird die Kraft um viele Zehnerpotenzen zu groß, und die Einheit stimmt nicht.`,
+      short: T`Im Gravitationsgesetz steht Groß-$G$.`,
+    },
+  },
+  {
+    id: 'phys-grav-r-im-zaehler',
+    course: KRAEFTE,
+    name: 'Abstand bzw. Radius in den Zähler gesetzt',
+    wrongFormula: T`F_\mathrm{G} = G\,m_1\,m_2\,r^2`,
+    why: {
+      detailed: T`Mit wachsendem Abstand wird die Gravitation schwächer, also steht der Abstand im **Nenner**. Für die Oberfläche eines Himmelskörpers heißt das: Bei gleicher Masse hat ein Himmelskörper mit größerem Radius ein kleineres $g$, weil man weiter von seinem Mittelpunkt entfernt steht.`,
+      short: 'Größerer Abstand, schwächere Gravitation: Nenner.',
+    },
+  },
+  {
+    id: 'phys-grav-wurzel-vergessen',
+    course: KRAEFTE,
+    name: 'Wurzel vergessen (Abstand wie die Kraft geändert)',
+    wrongFormula: T`\frac{r}{R} = 4 \text{ für ein Viertel der Kraft}`,
+    why: {
+      detailed: T`Die Kraft fällt mit $\frac{1}{r^2}$. Soll sie auf ein $k$-tel sinken, muss $r^2$ auf das $k$-Fache wachsen, der Abstand $r$ selbst also nur auf das $\sqrt{k}$-Fache. Ohne Wurzel landet der Abstand viel zu weit draußen.`,
+      short: T`$r$ wächst nur mit der Wurzel des Faktors.`,
+    },
+  },
+  {
+    id: 'phys-grav-falsch-umgestellt',
+    course: KRAEFTE,
+    name: 'Gravitationsgesetz falsch umgestellt',
+    wrongFormula: T`M = \frac{G\,R^2}{g}`,
+    why: {
+      detailed: 'Stelle Schritt für Schritt um: Was im Nenner steht, bringt man durch Malnehmen auf die andere Seite, einen Faktor durch Teilen. Prüfe danach die Einheit und die Richtung: Mehr Masse muss mehr Anziehung geben, ein größerer Abstand weniger.',
+      short: 'Einheit und Richtung prüfen.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

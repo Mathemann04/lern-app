@@ -1,5 +1,5 @@
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
-import { dir, onBox, tipOf } from '../../engine/phys/forces.ts'
+import { dir, onBox, spanGeometry, tipOf } from '../../engine/phys/forces.ts'
 import { Formula } from '../Formula.tsx'
 
 // Freikörperbild (Physik, M10 Schritt 3a-1): Szene mit Unterlage, Körper, Seilen und Rollen, die Kräfte als Pfeile. Zum Antippen
@@ -52,7 +52,11 @@ export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Pro
   for (const p of figure.props) {
     if (p.kind === 'wedge') textLabels.push({ at: wedgeLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: 'wedge' })
     if (p.kind === 'motion') textLabels.push({ at: p.label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `m-${p.tex}` })
-    if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${p.tex}` })
+    if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${p.tex}-${p.center.x}` })
+    // seit Schritt 3a-3: Name im Himmelskörper (unter dem Mittelpunkt), Namen der Maßlinien, Beschriftungen
+    if (p.kind === 'sphere' && p.tex) textLabels.push({ at: { x: p.center.x, y: p.center.y - p.r * 0.45 }, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.75rem]', key: `s-${p.center.x}` })
+    if (p.kind === 'span') textLabels.push({ at: spanGeometry(p).label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `span-${p.tex}` })
+    if (p.kind === 'text') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${p.at.x}-${p.at.y}` })
   }
   return (
     <figure
@@ -221,6 +225,38 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
       )
     case 'rod':
       return <line data-prop="rod" x1={P(p.from).x} y1={P(p.from).y} x2={P(p.to).x} y2={P(p.to).y} stroke="var(--color-zinc-500)" strokeWidth={6} strokeLinecap="round" />
+    case 'sphere':
+      return (
+        <g data-prop={p.main ? 'body' : 'sphere'}>
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={p.r} fill={p.main ? 'var(--color-amber-100)' : 'var(--color-zinc-100)'} stroke={p.main ? 'var(--color-amber-700)' : 'var(--color-zinc-500)'} strokeWidth={1.8} />
+          <circle cx={P(p.center).x} cy={P(p.center).y} r={2.2} fill={C.line} />
+        </g>
+      )
+    case 'span': {
+      const g = spanGeometry(p)
+      const u = { x: g.b.x - g.a.x, y: g.b.y - g.a.y }
+      const l = Math.hypot(u.x, u.y) || 1
+      const e = { x: u.x / l, y: u.y / l }
+      const n = { x: -e.y, y: e.x }
+      // Spitze an einem Ende: offenes Dreieck nach außen
+      const head = (tip: Pt, k: 1 | -1) => pts([{ x: tip.x - k * e.x * 7 + n.x * 3.2, y: tip.y - k * e.y * 7 + n.y * 3.2 }, tip, { x: tip.x - k * e.x * 7 - n.x * 3.2, y: tip.y - k * e.y * 7 - n.y * 3.2 }])
+      const shifted = Math.abs(p.shift) > 0.5
+      return (
+        <g data-prop="span" data-span={p.tex}>
+          {shifted && (
+            <>
+              <line x1={P(p.from).x} y1={P(p.from).y} x2={P(g.a).x} y2={P(g.a).y} stroke="var(--color-zinc-400)" strokeWidth={1} strokeDasharray="3 3" />
+              <line x1={P(p.to).x} y1={P(p.to).y} x2={P(g.b).x} y2={P(g.b).y} stroke="var(--color-zinc-400)" strokeWidth={1} strokeDasharray="3 3" />
+            </>
+          )}
+          <line x1={P(g.a).x} y1={P(g.a).y} x2={P(g.b).x} y2={P(g.b).y} stroke="var(--color-zinc-600)" strokeWidth={1.2} />
+          <polygon points={head(g.b, 1)} fill="var(--color-zinc-600)" />
+          <polygon points={head(g.a, -1)} fill="var(--color-zinc-600)" />
+        </g>
+      )
+    }
+    case 'text':
+      return null
     case 'motion': {
       const tip = { x: p.from.x + dir(p.angle).x * p.length, y: p.from.y + dir(p.angle).y * p.length }
       const back = (k: number) => ({ x: tip.x + dir(p.angle + 180 + k).x * 7, y: tip.y + dir(p.angle + 180 + k).y * 7 })

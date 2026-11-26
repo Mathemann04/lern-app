@@ -3200,3 +3200,22 @@ Neue Entscheidungen unten anfügen.
     einer Rechnung mit gerundeten Enden. Beim Peritektikum bleibt der α-Kern so groß wie direkt unter $T_P$; was sich im Festen ändert,
     zeigt das Bild als Ausscheidung (sonst wuchs der Kern beim Abkühlen). Tests prüfen jetzt jedes falsche Bild auf seinen Fehler, die Zahl
     der Erklärung gegen das Bild und die Texte im Randfeld.
+- 26.11.2026 (M10 Schritt 3a-3, Sitzung entschieden, Plan freigegeben): Baustein „Gewicht und Gravitation“ in „Kräfte“ statt einer eigenen
+  Tätigkeit (passt zu Masse und Gewicht, Freikörperbild und $F = m\,a$). Dazu:
+  - **Daten:** Masse und Radius der Himmelskörper aus frei zugänglichen Tabellen, so gewählt, dass $g = G\,\frac{M}{R^2}$ die üblichen Werte
+    ergibt (Mond 1,62, Mars 3,71 mit dem Äquatorradius 3397 km, Jupiter 24,8 mit dem Radius bis zur Wolkenobergrenze am Äquator). Die App rechnet
+    $g$ anderer Himmelskörper immer aus diesen Daten, damit Aufgaben zueinander passen; nur die Erde hat überall 9,81 (aus den Daten kämen 9,82,
+    die Drehung der Erde fehlt darin; die Aufgabe „Mensch auf der Erde“ sagt das als Unterschied in Prozent). $G = 6{,}674 \cdot 10^{-11}$ steht in
+    jeder Aufgabe.
+  - **Abstand der Mittelpunkte** als eigener Schritt („Welcher Abstand gehört ins Gravitationsgesetz?“), ohne Bild in diesem Schritt (die
+    Maßlinien verrieten die Antwort), mit Bild im nächsten. Die Höhe, in der die Gewichtskraft auf einen Bruchteil sinkt, kommt in drei Schritten
+    (Zusammenhang $\sim \frac{1}{r^2}$, $r$, dann $h = r - R$). Kein Punkt, an dem sich zwei Anziehungen aufheben, keine Satellitenbahnen (laut
+    PHYSIK.md nicht in der Vorlesung; die Kreisbewegung kommt in 3d).
+  - **Bilder** als Freikörperbild (keine neue Bildart): derselbe Körper am Kraftmesser auf der Erde und am anderen Ort, der Pfeil beginnt am
+    unteren Rand auf der Wirkungslinie durch den Schwerpunkt (sonst verschwänden kurze Pfeile im Körper), Länge genau im Verhältnis der $g$;
+    zwei Kugeln mit Maßlinien, beide Gravitationskräfte aus den Mittelpunkten, gleich lang (3. Axiom), „nicht maßstäblich“. Die Bildunterschrift
+    steht im Zusatz zum Ergebnis. Der freie Modus zeigt das Freikörperbild jetzt auch (vorher nur „Bewegung abspielen“); das gilt auch für
+    „Kraft und Beschleunigung“.
+  - **Fehler:** $F_\mathrm{G} = m\,g$ nutzt die Fehler von $F = m\,a$ (mal und geteilt, Kehrwert, Masse nicht in kg); Fallversuch und
+    Faktorfragen nutzen die der Bewegungen. Werte über viele Zehnerpotenzen (Kräfte zwischen $10^{-8}$ und $10^{22}\,\mathrm{N}$, Massen bis
+    $10^{24}\,\mathrm{kg}$) zeigt eine eigene Zahlenschreibweise, weil die bisherige unter $10^{-9}$ zu 0 rundete und über $10^{21}$ scheiterte.

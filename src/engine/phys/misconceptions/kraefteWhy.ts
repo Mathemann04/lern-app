@@ -91,6 +91,30 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Die resultierende Kraft ist die Summe aller Kräfte auf den Körper, mit ihren Richtungen; längs einer Geraden also mit Vorzeichen. Eine Gegenkraft wie Reibung oder Fahrwiderstand verkleinert sie.',
     short: 'Resultierende: Summe mit Richtungen.',
   },
+  'phys-mis-masse-ort': {
+    detailed: 'Die Masse misst, wie viel Stoff ein Körper hat und wie träge er ist. Beides ändert sich nicht, wenn man ihn an einen anderen Ort bringt; mit dem Ort ändert sich nur die Fallbeschleunigung und damit die Gewichtskraft.',
+    short: 'Die Masse ist überall gleich.',
+  },
+  'phys-mis-gewicht-fest': {
+    detailed: T`Die Gewichtskraft ist die Kraft, mit der ein Himmelskörper einen Körper anzieht: $F_\mathrm{G} = m\,g$. Die Masse gehört zum Körper, $g$ aber zum Ort; auf dem Mond, auf einem anderen Planeten oder in großer Höhe ist es ein anderes.`,
+    short: T`$g$ gehört zum Ort, nicht zum Körper.`,
+  },
+  'phys-mis-all-schwerelos': {
+    detailed: 'Gravitation wirkt zwischen allen Körpern mit Masse, über jede Entfernung, ohne Berührung und ohne Luft; sie wird nur mit wachsendem Abstand schwächer. Wer in einer Raumstation schwebt, fällt mit ihr frei, er ist nicht ohne Gravitation.',
+    short: 'Gravitation braucht weder Luft noch Berührung.',
+  },
+  'phys-mis-abstand-linear': {
+    detailed: T`Im Gravitationsgesetz steht der Abstand als $r^2$ im Nenner. Wächst der Abstand um einen Faktor, fällt die Kraft mit dem Quadrat dieses Faktors.`,
+    short: T`Die Kraft fällt mit $\frac{1}{r^2}$.`,
+  },
+  'phys-mis-abstand-oberflaeche': {
+    detailed: 'Im Gravitationsgesetz zählt der Abstand der Mittelpunkte der beiden Körper. Für einen Körper über dem Boden ist das der Radius des Himmelskörpers plus die Höhe; die Höhe allein ist viel kleiner.',
+    short: 'Es zählt der Abstand der Mittelpunkte.',
+  },
+  'phys-mis-g-masse': {
+    detailed: T`Die Fallbeschleunigung hängt nur vom anziehenden Himmelskörper ab, $g = G\,\frac{M}{R^2}$, nicht vom fallenden Körper. Ein schwerer Körper erfährt zwar eine größere Gewichtskraft, hat aber im selben Verhältnis mehr Masse zu beschleunigen.`,
+    short: T`$g$ hängt nicht von der Masse des fallenden Körpers ab.`,
+  },
   'phys-mis-betraege-addiert': {
     detailed: 'Kräfte sind Vektoren: Nur Kräfte in dieselbe Richtung addiert man einfach. Zeigen zwei Kräfte entgegengesetzt, zieht man ihre Beträge ab; die resultierende Kraft zeigt in Richtung der größeren.',
     short: 'Gegenrichtung: Beträge abziehen.',

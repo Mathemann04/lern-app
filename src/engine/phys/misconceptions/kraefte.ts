@@ -28,4 +28,11 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-gleichfoermig-antrieb-null', name: 'Bei gleichbleibender Geschwindigkeit keine Antriebskraft', wrongText: 'Fährt ein Auto gleichmäßig schnell, braucht es keine Antriebskraft mehr.' },
   { id: 'phys-mis-resultierende-groesste', name: 'Größte Kraft für die resultierende gehalten', wrongText: 'Die resultierende Kraft ist die größte der Kräfte, die auf den Körper wirken.' },
   { id: 'phys-mis-betraege-addiert', name: 'Kräfte ohne Richtung addiert', wrongText: 'Die resultierende Kraft ist immer die Summe aller Kräfte, egal wohin sie zeigen.' },
+  // Gewicht und Gravitation (Schritt 3a-3)
+  { id: 'phys-mis-masse-ort', name: 'Masse hängt vom Ort ab', wrongText: 'Auf dem Mond hat ein Körper weniger Masse als auf der Erde.' },
+  { id: 'phys-mis-gewicht-fest', name: 'Gewichtskraft überall gleich', wrongText: 'Die Gewichtskraft gehört zum Körper und ist überall gleich groß.' },
+  { id: 'phys-mis-all-schwerelos', name: 'Ohne Luft oder im Weltraum keine Gravitation', wrongText: 'Astronauten in der Raumstation schweben, weil dort oben keine Gravitation mehr wirkt.' },
+  { id: 'phys-mis-abstand-linear', name: 'Gravitation fällt einfach mit dem Abstand', wrongText: 'Bei doppeltem Abstand ist die Gravitationskraft halb so groß.' },
+  { id: 'phys-mis-abstand-oberflaeche', name: 'Abstand von der Oberfläche statt der Mittelpunkte', wrongText: 'Im Gravitationsgesetz ist der Abstand die Höhe über dem Boden.' },
+  { id: 'phys-mis-g-masse', name: 'Schwere Körper haben ein größeres g', wrongText: 'Ein schwerer Körper fällt schneller, weil die Erde ihn mit einem größeren $g$ anzieht.' },
 ]
