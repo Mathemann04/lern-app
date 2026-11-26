@@ -76,11 +76,16 @@ export type PlanarFigure = {
   // Bild als Antwort, das größer sein darf als andere (Schritt 2c-1: Tragwerke aus zwei Teilen, auch getrennt nebeneinander);
   // sonst wären die Namen an den kleinen Teilen zu gedrängt
   readonly large?: boolean
+  // Breite für den Maßstab in Bildpunkten statt 250 (Schritt 2c-2a: Drei getrennte Teile mit zwei Lücken behalten den Maßstab
+  // des Tragwerks allein, das Bild wird breiter)
+  readonly width?: number
 }
 
-// Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit und 150 px hoch, je Meter höchstens
-// 70 px. Hier, damit die Engine die Lücke zwischen getrennten Teilen in Metern so wählen kann, dass sie im Bild breit genug ist
-export const figureScale = (spanX: number, spanY: number) => Math.min(250 / Math.max(1, spanX), spanY > 0.01 ? 150 / spanY : Infinity, 70)
+// Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit (width, in Stufe 5 des
+// Freischneidens breiter) und 150 px hoch, je Meter höchstens 70 px. Hier, damit die Engine die Lücke zwischen getrennten
+// Teilen in Metern so wählen kann, dass sie im Bild breit genug ist
+export const FIGURE_WIDTH = 250
+export const figureScale = (spanX: number, spanY: number, width: number = FIGURE_WIDTH) => Math.min(width / Math.max(1, spanX), spanY > 0.01 ? 150 / spanY : Infinity, 70)
 
 const sorted = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
 
