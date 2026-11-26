@@ -255,6 +255,8 @@ je Schritt.
 - Freischneiden Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `tm-frei-innen` (Gelenkkräfte am ganzen Tragwerk eingezeichnet),
   `tm-frei-gleich` (Gelenkkräfte an beiden Teilen gleich gerichtet), `tm-frei-gelenk-moment` (Moment im Gelenk),
   `tm-frei-ein-teil` (Gelenkkräfte nur an einem Teil).
+- Freischneiden Stufe 5 (Schritt 2c-2a, drei Teile mit zwei Gelenken): `tm-frei-strecke-gelenk` (Streckenlast über dem Gelenk
+  vor dem Trennen durch eine Ersatzkraft ersetzt, die nur an einem Teil sitzt).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -420,8 +422,21 @@ dunkel), Pull Request.
      als Kreis, Antworten mit zwei Teilen größer (bis 200 px hoch), Namen waagrechter Gelenkkräfte neben dem Pfeil. Frei noch
      nicht (Knopf „Frei“ geht geführt weiter). Nebenbei: Schräge Kräfte halten jetzt auch in den Stufen 1 und 2 1,5 m Abstand
      zu anderen Lasten (vorher kreuzten sich die Pfeile manchmal).
-   - **2c-2:** Stufe 5: drei Teile (zwei Gelenke), Walzen aufeinander, Leiter mit Seil (Stehleiter), Streckenlast über dem
-     Gelenk geteilt.
+   - **2c-2** ist geteilt (Entscheidung 26.11.2026): Stufe 5 geführt.
+   - **2c-2a:** drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk geteilt. **Gebaut (26.11.2026):** Gelenke $G$ (links)
+     und $H$ (rechts), Gelenkkräfte $F_{Gx}$, $F_{Gy}$, $F_{Hx}$, $F_{Hy}$. Drei Gestalten (`freeBodyThree.ts`): Gelenkträger mit
+     zwei Gelenken in fünf Mustern (Fest- und Loslager | eingehängt | Loslager und besonderes Lager; Einspannung | Loslager |
+     besonderes; Festlager | zwei Loslager | besonderes; Fest- und Loslager | Loslager | besonderes; Einspannung | eingehängt |
+     Loslager und besonderes), eingespannter Mast mit zwei angehängten Balken, Dreigelenkrahmen mit angehängtem Balken; immer
+     fünf Lagergrößen und vier Gelenkkräfte für neun Gleichungen, gespiegelt, je Teil eine Last. In knapp der Hälfte der Aufgaben
+     reicht eine Streckenlast über ein Gelenk (links und rechts verschieden lang, damit ihre Ersatzkraft nicht im Gelenk sitzt).
+     Vier Schritte: „Ganzes Tragwerk“ (beide Gelenke zu, immer mit dem Fehler „Gelenkkräfte eingezeichnet“), dann „Linker Teil“,
+     „Mittlerer Teil“, „Rechter Teil“: je ein Freikörperbild des Teils allein unter vier, über der Frage das Gelenkstück des Teils
+     davor mit seinen Kräften; sicher dabei sind die gleich gerichteten Gelenkkräfte und, beim Nachbarn einer Streckenlast über
+     dem Gelenk, deren Ersatzkraft $F_q$ an einem Teil (fehlt dann am anderen). Am Ergebnis die drei getrennten Teile mit „Lager
+     lösen“: Das Bild wird um die Lücken breiter, der Maßstab bleibt der des Tragwerks (`PlanarFigure.width`). Ein neuer Fehler
+     `tm-frei-strecke-gelenk`, Lernkarte „Mehrere Gelenke: Teil für Teil“. Frei noch nicht (Knopf „Frei“ geht geführt weiter).
+   - **2c-2b:** Walzen aufeinander, Leiter mit Seil (Stehleiter): Berührung und Seil zwischen zwei Teilen, Walzen im Bild.
    - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5): je Teil die Gelenkkräfte setzen,
      Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk und Kräfte nur an einem Teil.
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.

@@ -728,7 +728,15 @@ const freiLevels: LevelPreview[] = [
     // Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
     free: false,
   },
-  { level: 5, available: false, name: 'Profi', title: 'Profi – drei Teile, Walzen aufeinander, Leiter mit Seil (kommt noch)', examples: [] },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk: erst das Ganze, dann Teil für Teil, je Gelenk gegengleich (Walzen und Stehleiter kommen noch)',
+    examples: [String.raw`F_{Gx},\ F_{Gy},\ F_{Hx},\ F_{Hy}`, String.raw`q_0\ \text{je Teil sein Stück}`],
+    // Pfeile setzen an mehreren Teilen kommt mit Schritt 2c-3
+    free: false,
+  },
 ]
 
 // Chemie 1 (Plan M4): Atombau mit Wissensfragen in drei Stufen (S1)

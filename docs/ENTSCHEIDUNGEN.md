@@ -3200,3 +3200,20 @@ Neue Entscheidungen unten anfügen.
     einer Rechnung mit gerundeten Enden. Beim Peritektikum bleibt der α-Kern so groß wie direkt unter $T_P$; was sich im Festen ändert,
     zeigt das Bild als Ausscheidung (sonst wuchs der Kern beim Abkühlen). Tests prüfen jetzt jedes falsche Bild auf seinen Fehler, die Zahl
     der Erklärung gegen das Bild und die Texte im Randfeld.
+- 26.11.2026: M11 Schritt 2c-2a (Freischneiden Stufe 5: drei Teile mit zwei Gelenken, Spur C, lokal ohne GitHub). Entscheidungen:
+  - **Schritt 2c-2 geteilt:** 2c-2a drei Teile mit zwei Gelenken und die Streckenlast über dem Gelenk, 2c-2b Walzen aufeinander
+    und Stehleiter mit Seil. Walzen und Seil zwischen zwei Teilen brauchen neue Verbindungen (Berührung, Seil) und ein neues
+    Bild (Kreis); zusammen wäre das für eine Sitzung zu groß gewesen.
+  - **Teil für Teil statt eines Bilds der drei getrennten Teile:** Drei Teile mit zwei Lücken passen am Handy nur klein in eine
+    Antwort (die Lücken brauchen je 90 Bildpunkte). Darum fragt Stufe 5 nach dem ganzen Tragwerk und dann nach jedem Teil allein
+    (vier Schritte); über der Frage steht das Gelenkstück des Teils davor, damit „gegengleich“ entscheidbar ist. Die drei
+    getrennten Teile zeigt das Ergebnis in einem breiteren Bild mit demselben Maßstab wie das Tragwerk (`PlanarFigure.width`).
+  - **Namen:** Gelenke $G$ (links) und $H$ (rechts), Gelenkkräfte $F_{Gx}$, $F_{Gy}$ und $F_{Hx}$, $F_{Hy}$: zwei verschiedene
+    Wechselwirkungen, darum zwei Namen. Lager A bis D von links nach rechts.
+  - **Streckenlast über dem Gelenk:** nur rechteckig (gleiche Höhe $q_0$ auf beiden Stücken), links und rechts verschieden lang,
+    damit ihre Ersatzkraft nie genau im Gelenk sitzt. Der neue Fehler `tm-frei-strecke-gelenk` zeigt die Ersatzkraft $F_q$ der
+    ganzen Streckenlast an dem Teil, auf dem ihre Mitte liegt; am anderen Teil fehlt dann sein Stück. Er ist bei beiden
+    Nachbarn sicher unter den falschen Bildern, ebenso „gleich gerichtet“ bei jedem Teil nach dem ersten.
+  - **Bestimmtheit:** immer fünf Lagergrößen und vier Gelenkkräfte für neun Gleichungen. Gemessen an 4000 Szenen liegt das Maß
+    „nicht beinahe beweglich“ (Determinante nach Normieren) bei Gelenkträgern auf senkrechten Lagern ab 0,0006, sonst ab 0,003;
+    Grenze 0,0003.

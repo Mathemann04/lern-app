@@ -5,6 +5,7 @@ import { MECH_CARD_LIST } from '../explain/mechCards.ts'
 import { type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { type FArrow, type Joint, wrongVariants } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
+import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, allOf, buildFreiTask } from './freeBodyTasks.ts'
 import { prepareFreiFree } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
@@ -345,8 +346,8 @@ describe('Pfeile setzen: Prüfen', () => {
         }
       }
     }
-    // ohne die Fehler am Gelenk: Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
-    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id))
+    // ohne die Fehler am Gelenk: Pfeile setzen an zwei und drei Teilen kommt mit Schritt 2c-3
+    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id) && !THREE_RULES.includes(id))
     expect([...seen].sort()).toEqual([...all].sort())
   })
 
