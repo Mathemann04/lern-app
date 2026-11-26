@@ -5,6 +5,7 @@ import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../t
 import { prepareArrowTask } from './arrowFree.ts'
 import type { StaticsFigure } from './figure.ts'
 import { PARTS_BLOCK, type PartsTask, buildPartsTask } from './freeBodyParts.ts'
+import { type ThreeTask, buildThreeTask } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
@@ -19,7 +20,8 @@ import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTask
 // Schritt 1b-2a (free.ts): alle gesuchten Größen eintippen. Stufe 5 rechnet mit Buchstaben (letterTasks.ts, Schritt 1b-2c),
 // frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts; Stufe 3
 // „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts; Stufe 4 mit zwei Teilen und
-// einem Gelenk seit Schritt 2c-1, freeBodyParts.ts).
+// einem Gelenk seit Schritt 2c-1, freeBodyParts.ts; Stufe 5 mit drei Teilen und zwei Gelenken seit Schritt 2c-2a,
+// freeBodyThree.ts).
 
 // alle Bausteine des Freischneidens: die Anschlüsse (Stufen 1 bis 3) und „Gelenke und mehrere Teile“ (ab Stufe 4)
 const FREI_ALL: readonly string[] = [...FREI_BLOCK_IDS, PARTS_BLOCK]
@@ -30,11 +32,12 @@ const isFreiRef = (ref: TaskRef) => {
   return sb !== null && (isFreiBlock(sb.block) || sb.block === PARTS_BLOCK)
 }
 
-// Freischneiden: Stufen 1 bis 3 ein Teil (freeBodyTasks.ts), ab Stufe 4 zwei Teile mit Gelenk (freeBodyParts.ts)
-export const buildFrei = (ref: TaskRef): FreiTask | PartsTask => (ref.level >= 4 ? buildPartsTask(ref) : buildFreiTask(ref))
-const freiBlocksOf = (ref: TaskRef): readonly string[] => (ref.level >= 4 ? buildPartsTask(ref).blocks : freiTaskBlocks(ref))
+// Freischneiden: Stufen 1 bis 3 ein Teil (freeBodyTasks.ts), Stufe 4 zwei Teile mit Gelenk (freeBodyParts.ts), Stufe 5 drei
+// Teile mit zwei Gelenken (freeBodyThree.ts)
+export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask => (ref.level === 5 ? buildThreeTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref))
+const freiBlocksOf = (ref: TaskRef): readonly string[] => (ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask =>
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask =>
   isFreiRef(ref) ? buildFrei(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
 export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
 
@@ -71,7 +74,7 @@ export const planFreiTask = (ref: TaskRef): GuidedTaskBase => buildFrei(ref)
 export const freiForm = (ref: TaskRef): string => buildFrei(ref).form
 export const freiExampleFigure = (ref: TaskRef): StaticsFigure => buildFrei(ref).statics
 
-// Erst ein angekreuzter Baustein, der in der Stufe allein vorkommt (jeder gleich oft; in Stufe 4 nur „Gelenke“), dann eine
+// Erst ein angekreuzter Baustein, der in der Stufe allein vorkommt (jeder gleich oft; in Stufen 4 und 5 nur „Gelenke“), dann eine
 // Nummer. Stufen 1 und 2 üben genau diesen Baustein; ab Stufe 3 nimmt eine Aufgabe manchmal weitere dazu (Schritt 2b-1, in
 // Stufe 4 die Bausteine ihrer besonderen Lager), darum dort ziehen, bis alle ihre Bausteine angekreuzt sind
 export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number {
@@ -90,8 +93,9 @@ export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number 
   return draw()
 }
 
-// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufe 4 frei kommt mit Schritt 2c-3 (im Katalog free: false)
+// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufen 4 und 5 frei kommen mit Schritt 2c-3 (im Katalog
+// free: false)
 export function prepareFreiFree(ref: TaskRef): FreeTask {
-  if (ref.level >= 4) throw new Error('Freischneiden frei: Stufe 4 kommt mit Schritt 2c-3')
+  if (ref.level >= 4) throw new Error('Freischneiden frei: Stufen 4 und 5 kommen mit Schritt 2c-3')
   return prepareArrowTask(buildFreiTask(ref))
 }

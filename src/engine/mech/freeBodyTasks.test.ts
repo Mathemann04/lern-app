@@ -7,6 +7,7 @@ import { varietyStats } from '../tasks/variety.ts'
 import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
+import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
@@ -270,9 +271,9 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
   })
 
   it('jede falsche Antwort nennt einen Fehler mit eigenem Text; jeder Fehler kommt vor, steht auf einer Karte und im Katalog', () => {
-    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts)
+    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts)
     const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
-    const own = all.filter((r) => !PARTS_RULES.includes(r.id))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
@@ -478,9 +479,8 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
         }
       }
     }
-    // Stufe 4 nur mit Gelenken (freeBodyParts.test.ts), Stufe 5 kommt mit Schritt 2c-2
-    expect(FREI_PLAYABLE_COMBOS[4].every((c) => c.split('+').includes('gelenke'))).toBe(true)
-    expect(FREI_PLAYABLE_COMBOS[5]).toEqual([])
+    // Stufen 4 und 5 nur mit Gelenken (freeBodyParts.test.ts, freeBodyThree.test.ts)
+    for (const level of [4, 5] as const) expect(FREI_PLAYABLE_COMBOS[level].every((c) => c.split('+').includes('gelenke'))).toBe(true)
   })
 
   it('eine schräge Kraft hält 1,5 m Abstand zu anderen Lasten auf derselben Höhe (ihr Pfeil kreuzte sie sonst, seit Schritt 2c-1 in allen Stufen)', () => {

@@ -814,7 +814,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const maxY = Math.max(...ys)
   const spanX = Math.max(1, Math.max(...xs) - minX)
   const spanY = Math.max(...ys) - Math.min(...ys)
-  const s = figureScale(spanX, spanY)
+  const s = figureScale(spanX, spanY, figure.width)
   const X = (p: Pt): V => ({ x: s * (p.x - minX), y: s * (maxY - p.y) })
   const box = new Box()
   const labels: Label[] = []
@@ -951,7 +951,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const opacityOf = (l: Label) => (l.group === 'release' ? fadeOut(t) : l.group === 'reaction' && release.length > 0 ? fadeIn(t) : 1)
   const picture = (
     <figure
-      className={`relative mx-auto w-full ${large ? 'max-w-[340px]' : compact ? 'max-w-[300px]' : 'max-w-[440px]'}`}
+      className={`relative mx-auto w-full ${large ? 'max-w-[340px]' : compact ? 'max-w-[300px]' : (figure.width ?? 0) > 250 ? 'max-w-[600px]' : 'max-w-[440px]'}`}
       data-testid={compact ? 'statics-choice' : 'statics'}
       data-kind="planar"
       data-mistake={bad && !tap?.found ? 'on' : undefined}

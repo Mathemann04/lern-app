@@ -80,6 +80,20 @@ export const MECH_CARD_LIST: readonly Card[] = [
     examples: [{ mech: { block: 'gelenke', level: 4, seed: 2 } }, { mech: { block: 'gelenke', level: 4, seed: 15 } }],
     errors: ['tm-frei-innen', 'tm-frei-gleich', 'tm-frei-gelenk-moment', 'tm-frei-ein-teil'],
   },
+  // Stufe 5 (Schritt 2c-2a): drei Teile mit zwei Gelenken
+  {
+    id: 'tm-gelenke-drei',
+    topic: 'mechanik',
+    title: 'Mehrere Gelenke: Teil für Teil',
+    level: 5,
+    rules: [],
+    formulas: [T`\text{je Gelenk: zwei Kräfte, gegengleich, eigene Namen}`, T`\text{Streckenlast über dem Gelenk: je Teil sein Stück}`],
+    memo: T`Bei drei Teilen in einer Kette trennst du in beiden Gelenken und schneidest Teil für Teil frei. Jeder Teil bekommt seine Lager, seine Lasten und in jedem seiner Gelenke zwei Kräfte, aber kein Moment. Der mittlere Teil hat zwei Gelenke, also vier Gelenkkräfte: $F_{Gx}$, $F_{Gy}$ und $F_{Hx}$, $F_{Hy}$. Sie heißen verschieden, weil sie zu zwei verschiedenen Wechselwirkungen gehören. In jedem Gelenk wirken sie auf die beiden Nachbarn gegengleich. Reicht eine Streckenlast über ein Gelenk, bekommt jeder Teil das Stück, das auf ihm liegt; ersetzt wird erst danach, je Teil.`,
+    note: T`Zähle mit: Drei Teile geben neun Gleichgewichtsbedingungen. Dazu passen fünf unbekannte Lagergrößen und die vier Gelenkkräfte, zusammen neun Unbekannte ($f = 3n - a - z = 9 - 5 - 4 = 0$). Hängt der mittlere Teil nur in den Gelenken (Einhängeträger), trägt er sich über die beiden Nachbarn ab. Die Richtung der Gelenkkräfte darfst du je Gelenk an einem Teil frei wählen, am Nachbarn zeigen sie dann entgegengesetzt.`,
+    when: 'Bei Gelenkträgern mit zwei Gelenken, bei einem Mast mit zwei angehängten Balken, bei einem Dreigelenkrahmen mit angehängtem Teil.',
+    examples: [{ mech: { block: 'gelenke', level: 5, seed: 1 } }, { mech: { block: 'gelenke', level: 5, seed: 4 } }],
+    errors: ['tm-frei-strecke-gelenk'],
+  },
   {
     id: 'tm-gleichgewicht',
     topic: 'mechanik',
