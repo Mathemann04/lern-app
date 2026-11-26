@@ -444,7 +444,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Gelenkkräfte an beiden Teilen gleich gerichtet',
     wrongFormula: T`F_{Gx}\ \text{an beiden Teilen nach rechts}`,
     why: {
-      detailed: T`Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet, für $F_{Gx}$ und für $F_{Gy}$. Darum heißen sie an beiden Teilen gleich. Gleich gerichtet höben sie sich am ganzen Tragwerk nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
+      detailed: T`Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet, für die waagrechte und für die senkrechte Gelenkkraft (in $G$: $F_{Gx}$ und $F_{Gy}$). Darum heißen sie an beiden Teilen gleich. Gleich gerichtet höben sie sich am ganzen Tragwerk nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
       short: 'Am anderen Teil gegengleich.',
     },
   },
@@ -464,6 +464,16 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     why: {
       detailed: T`Schneidest du im Gelenk, entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Gelenkkräfte, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er im Gelenk gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
       short: 'An beiden Teilen, gegengleich.',
+    },
+  },
+  // ---------------------------------------------------------------- Freischneiden Stufe 5 (Schritt 2c-2a): drei Teile, zwei Gelenke
+  {
+    id: 'tm-frei-strecke-gelenk',
+    name: 'Streckenlast über dem Gelenk vor dem Trennen ersetzt',
+    wrongFormula: T`F_q = q_0\,l\ \text{ganz an einem Teil}`,
+    why: {
+      detailed: T`Reicht eine Streckenlast über ein Gelenk, liegt auf **jedem** der beiden Teile ein Stück von ihr, und jeder Teil bekommt **sein** Stück. Ersetzt du die ganze Streckenlast schon vor dem Trennen durch eine Ersatzkraft, sitzt diese an einem Teil, und der andere verliert seinen Anteil. Darum erst im Gelenk trennen, dann je Teil ersetzen: Am ganzen Tragwerk darfst du sie zusammenfassen, an den getrennten Teilen nur Stück für Stück.`,
+      short: 'Erst im Gelenk teilen, dann ersetzen.',
     },
   },
 ]

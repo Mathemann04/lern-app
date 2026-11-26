@@ -230,3 +230,12 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/freeBodyParts.test.ts` (Gleichgewicht mit eigenem Gauß aus den Bildern, Lagertabelle je Teil, gegengleich, Bedeutung der
   Bilder, Lücke in Bildpunkten, Bausteine, Abwechslung), Browser-Test in `e2e/mechanik.spec.ts`. Seit 2c-1 halten schräge Kräfte
   auch in Stufen 1 und 2 1,5 m Abstand (`crowded` in `freeBodyTasks.ts`).
+- Stufe 5 (Schritt 2c-2a, drei Teile): `mech/freeBodyThree.ts` (`buildFrei`: Stufe 5 `buildThreeTask`, Bausteine wie Stufe 4,
+  `FREI_PLAYABLE_COMBOS[5]`). Kette Teil 0 – Gelenk G – Teil 1 – Gelenk H – Teil 2 (Gelenk i zwischen i und i + 1), Gestalten
+  `geoGerber` (Muster p1 bis p5), `geoMast3`, `geoRahmen3`, je fünf Lagergrößen; `solveChain` (3n Gleichungen, `THREE_COND_MIN`).
+  Streckenlast über dem Gelenk `placeSpan` (`loadPart` −1, `span` = Gelenk, rechteckig, a ≠ b), `spanPiece` teilt sie.
+  `positive` je Gelenk. Schritte `ganz`, `teil-0` bis `teil-2` (`partFigure` je Teil, `statics` = `pieceFigure` des Teils davor,
+  `fillWrongs` mit sicher „gleich“ und `tm-frei-strecke-gelenk`, `partKey`: Gelenk zum Teil danach frei). Ergebnis
+  `separatedFigure` mit `width` (Maßstab des Tragwerks, Bild breiter; `figureScale(…, width)`, in `PlanarFigure.tsx` bis 600 px).
+  Karte `tm-gelenke-drei`, Fehler `THREE_RULES`. Tests `mech/freeBodyThree.test.ts` (Gleichgewicht aus dem Ergebnisbild, Teile
+  gegen das Ergebnis, Fehlerbilder, Streckenlast), Browser-Test in `e2e/mechanik.spec.ts`.

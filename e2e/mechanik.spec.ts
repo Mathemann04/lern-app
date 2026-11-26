@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -202,7 +202,7 @@ test('falsche Gleichung zeigt „Warum ist das falsch?“ mit eigenem Text', asy
 // Freischneiden (Schritt 2a): Tätigkeit mit drei Bausteinen, Stufen 1 und 2 mit Bildern als Antworten, „Warum ist das
 // falsch?“ mit eigenem Text, am Schluss das Freikörperbild mit „Lager lösen“
 
-test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, Stufen 1 bis 4 spielbar', async ({ page }) => {
+test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, alle fünf Stufen spielbar', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mechanik')
   await page.getByRole('link', { name: /Freischneiden/ }).click()
@@ -214,11 +214,12 @@ test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, Stufen 1 bis 
   await expect(example.locator('.katex').first()).toBeVisible()
   const levels = page.getByRole('radio', { name: /^Stufe \d/ })
   await expect(levels).toHaveCount(5)
-  for (const i of [0, 1, 2, 3]) await expect(levels.nth(i)).toBeEnabled()
-  await expect(levels.nth(4)).toBeDisabled()
-  // Stufe 4: Beispielbild mit Gelenk
+  for (const i of [0, 1, 2, 3, 4]) await expect(levels.nth(i)).toBeEnabled()
+  // Stufe 4: Beispielbild mit Gelenk, Stufe 5 mit zwei Gelenken (Schritt 2c-2a)
   await levels.nth(3).check({ force: true })
   await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(1)
+  await levels.nth(4).check({ force: true })
+  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(2)
   await expectCleanPage(page, 'Tätigkeit Freischneiden')
   expect(errors).toEqual([])
 })
@@ -278,6 +279,67 @@ for (const seed of [2, 6, 13])
     await expectCleanPage(page, `gelenke.4-${seed} fertig`)
     expect(errors).toEqual([])
   })
+
+// Stufe 5 (Schritt 2c-2a): drei Teile mit zwei Gelenken. Ganzes Tragwerk, dann Teil für Teil (Antworten sind Bilder eines Teils,
+// über der Frage das Gelenkstück des Teils davor), am Schluss die drei getrennten Teile mit „Lager lösen“. Nummer 1: Mast mit
+// Streckenlast über dem Gelenk, 2: Gelenkträger mit Streckenlast über dem Gelenk, 3: Gelenkträger ohne
+for (const seed of [1, 2, 3])
+  test(`Freischneiden Stufe 5, gelenke.5-${seed}: ganzes Tragwerk, dann Teil für Teil`, async ({ page }) => {
+    test.setTimeout(120_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-frei/gelenke.5-${seed}`)
+    await expect(page.locator('#question')).toHaveText('Welches Freikörperbild des ganzen Tragwerks ist richtig?')
+    await expect(page.getByTestId('statics')).toHaveCount(1)
+    await expect(page.getByTestId('statics').locator('[data-hinge]')).toHaveCount(2)
+    await expect(answers(page)).toHaveCount(4)
+    await expect(answers(page).first().getByTestId('statics-choice').locator('[data-hinge]')).toHaveCount(2)
+    await expectCleanPage(page, `gelenke.5-${seed} ganz`)
+    await solveStep(page)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.locator('#question')).toHaveText('Welches Freikörperbild des linken Teils ist richtig?')
+    await expect(answers(page)).toHaveCount(4)
+    // ein Teil allein: kein Gelenkring, die Gelenkkräfte stehen als Pfeile da
+    await expect(answers(page).first().getByTestId('statics-choice').locator('[data-hinge]')).toHaveCount(0)
+    await expectCleanPage(page, `gelenke.5-${seed} links`)
+    await solveStep(page)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    for (const [title, before, nom] of [
+      ['Mittlerer Teil', 'linken', 'mittleren'],
+      ['Rechter Teil', 'mittleren', 'rechten'],
+    ]) {
+      await expect(page.locator('#question')).toContainText(`Am ${before} Teil wirken im Gelenk`)
+      await expect(page.locator('#question')).toContainText(`Welches Freikörperbild des ${nom} Teils ist richtig?`)
+      const shown = page.getByRole('figure', { name: title, exact: true })
+      await expect(shown).toBeVisible()
+      await expect(shown.locator('[data-reaction]')).toHaveCount(2)
+      await expect(answers(page)).toHaveCount(4)
+      await expectCleanPage(page, `gelenke.5-${seed} ${title}`)
+      if (title === 'Rechter Teil') break
+      await solveStep(page)
+      await page.getByRole('button', { name: 'Weiter' }).click()
+    }
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result).toHaveAttribute('data-release', 'done')
+    // fünf Lagergrößen und acht Gelenkkräfte (je Gelenk an zwei Teilen zwei)
+    await expect(result.locator('[data-reaction]')).toHaveCount(13)
+    await page.getByTestId('release-play').click()
+    await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
+    await expect(page.getByText('Mehrere Gelenke: Teil für Teil')).toBeVisible()
+    await expectCleanPage(page, `gelenke.5-${seed} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Lernkarte „Mehrere Gelenke: Teil für Teil“ zeigt ein Beispiel mit zwei Gelenken und den typischen Fehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-gelenke-drei')
+  await expect(page.getByRole('heading', { name: 'Mehrere Gelenke: Teil für Teil' })).toBeVisible()
+  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(2)
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' }).first()).toBeVisible()
+  await expect(page.getByText('Streckenlast über dem Gelenk vor dem Trennen ersetzt')).toBeVisible()
+  await expectCleanPage(page, 'Karte Mehrere Gelenke')
+  expect(errors).toEqual([])
+})
 
 test('Freischneiden Stufe 4: „Frei“ geht geführt weiter (Pfeile setzen an zwei Teilen kommt noch)', async ({ page }) => {
   const errors = collectErrors(page)
