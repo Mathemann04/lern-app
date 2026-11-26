@@ -163,6 +163,13 @@ const FORBIDDEN: readonly RegExp[] = [
   /Löslichkeit im Festen steigt beim Abkühlen/i,
   /Jede Legierung eines eutektischen Systems enthält/i,
   /Eutektikum erstarrt als Erstes/i,
+  // seit Schritt 3b-2: Festigkeit über der Zusammensetzung
+  /macht einen Mischkristall weicher/i,
+  /nie fester als das festere/i,
+  /Festigkeit am kleinsten/i,
+  /steigt .*auch die Bruchdehnung/i,
+  /verbessern die elektrische Leitfähigkeit/i,
+  /fein oder grob ist, ändert/i,
 ]
 
 describe('Hebelgesetz: verbotene richtige Antworten', () => {
@@ -229,8 +236,8 @@ describe('Hebelgesetz: Lagen aus dem Diagramm', () => {
 const allCalcsAt = (level: Level, count: number) =>
   Array.from({ length: count }, (_, i) => WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 977 })!)
 // Rechnungen mit dem Bild „Hebel“ im Ergebnis; Erstarrungsweg und Gewichts- und Atomprozent prüft hebelWeg.test.ts, das
-// Gefügebild gefuegeBild.test.ts
-const calcsAt = (level: Level, count: number) => allCalcsAt(level, count).filter((c) => !/^(weg|prozent|gefuegebild):/.test(c.form))
+// Gefügebild gefuegeBild.test.ts, die Festigkeit festigkeit.test.ts
+const calcsAt = (level: Level, count: number) => allCalcsAt(level, count).filter((c) => !/^(weg|prozent|gefuegebild|festigkeit):/.test(c.form))
 
 const LATEX: Readonly<Record<string, string>> = { S: 'S', alpha: String.raw`\alpha`, beta: String.raw`\beta`, A: String.raw`\mathrm{A}`, B: String.raw`\mathrm{B}` }
 
@@ -467,9 +474,9 @@ describe('Hebelgesetz: Engine und Lernkarten', () => {
 
   it('Karten im Ordner des Themas, Bilder und Beispiele lassen sich setzen', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-gefuege', 'wk-hebel-gefuegebild', 'wk-hebel-gesetz', 'wk-hebel-phasen', 'wk-hebel-prozent', 'wk-hebel-weg'])
+    expect(cards.map((c) => c.id).sort()).toEqual(['wk-hebel-festigkeit', 'wk-hebel-gefuege', 'wk-hebel-gefuegebild', 'wk-hebel-gesetz', 'wk-hebel-phasen', 'wk-hebel-prozent', 'wk-hebel-weg'])
     for (const card of cards) {
-      for (const figure of card.figures ?? []) expect(['lever', 'cooling'], `${card.id}: ${figure}`).toContain(wkFigureById(figure)?.kind)
+      for (const figure of card.figures ?? []) expect(['lever', 'cooling', 'strength'], `${card.id}: ${figure}`).toContain(wkFigureById(figure)?.kind)
       expect(`${card.memo} ${card.note ?? ''}`, card.id).not.toMatch(/\*\*/)
       for (const example of card.examples) {
         if (!('wk' in example)) continue

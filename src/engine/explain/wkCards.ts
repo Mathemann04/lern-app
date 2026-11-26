@@ -667,6 +667,48 @@ Beim Peritektikum bilden Schmelze und α auf der Waagrechten β; β wächst als 
     ],
     errors: ['wk-hebel-gf-koerner', 'wk-hebel-gf-sekundaer', 'wk-hebel-weg-rest-erstarrt', 'wk-hebel-weg-ausscheidung', 'wk-hebel-weg-randfeld', 'wk-hebel-unter-ueber', 'wk-hebel-arme-vertauscht'],
   },
+  // ---------------------------------------------------------------- Schritt 3b-2
+  {
+    id: 'wk-hebel-festigkeit',
+    topic: HEBEL,
+    title: 'Festigkeit über der Zusammensetzung',
+    level: 2,
+    figures: ['wk-rm:ab-linse-1', 'wk-rm:ab-rand-2'],
+    rules: [],
+    formulas: [],
+    memo: 'Die Festigkeit langsam abgekühlter Legierungen folgt den Feldern am unteren Rand des Diagramms: Im Mischkristall steigt sie mit dem gelösten Anteil, im Feld mit zwei festen Phasen liegt sie etwa auf einer Geraden, und das feine Eutektikum liegt darüber.',
+    note: T`Mischkristall (eine Phase): Gelöste Fremdatome verzerren das Gitter und behindern die Versetzungen (Mischkristallverfestigung). Festigkeit und Härte steigen, Bruchdehnung und elektrische Leitfähigkeit sinken. Gelöst ist der Stoff in der Minderheit: Nahe dem reinen B ist A gelöst, mehr B heißt dort weniger Gelöstes.
+Vollständig löslich (Linse): Jedes Metall verfestigt das andere, deshalb liegt das Maximum der Festigkeit zwischen den reinen Metallen.
+Zwei feste Phasen (Kristallgemisch): Die Zusammensetzungen der beiden Phasen bleiben gleich, nur ihre Anteile ändern sich mit $c_0$. $R_m$ liegt etwa auf einer Geraden zwischen den Werten an den Grenzen des Felds.
+Eutektikum: ein sehr feines Gemenge der beiden Phasen mit vielen Phasengrenzen; es liegt über der Geraden. Seine tiefe Schmelztemperatur erklärt das nicht, entscheidend ist das feine Gefüge.`,
+    when: 'Wenn zu einem Zustandsdiagramm der Verlauf der Festigkeit gesucht ist oder begründet werden soll, wie sich die Festigkeit mit der Zusammensetzung ändert.',
+    examples: [
+      { wk: { course: HEBEL, kind: 'festigkeit', level: 2, seed: 14, sub: 'eutecticSolubility' } },
+      { wk: { course: HEBEL, kind: 'festigkeit', level: 3, seed: 15, sub: 'lens' } },
+    ],
+    errors: [
+      'wk-hebel-rm-tal',
+      'wk-hebel-rm-gerade',
+      'wk-hebel-rm-mk-sinkt',
+      'wk-hebel-rm-mk-gerade',
+      'wk-hebel-rm-wie-mk',
+      'wk-hebel-rm-feld',
+      'wk-hebel-rm-seite',
+      'wk-hebel-rm-geloest',
+      'wk-mis-hb-rm-weicher',
+      'wk-mis-hb-rm-ohne',
+      'wk-mis-hb-rm-zwischen',
+      'wk-mis-hb-rm-schmelz',
+      'wk-mis-hb-rm-wie-mk',
+      'wk-mis-hb-rm-fein',
+      'wk-mis-hb-rm-dehnung',
+      'wk-mis-hb-rm-leitung',
+      'wk-mis-hb-rm-anteile',
+      'wk-mis-hb-rm-geloest',
+      'wk-mis-hb-rm-phase',
+      'wk-mis-hb-rm-spitze',
+    ],
+  },
   {
     id: 'wk-hebel-prozent',
     topic: HEBEL,

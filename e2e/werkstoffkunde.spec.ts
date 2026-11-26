@@ -482,8 +482,8 @@ test('Hebelgesetz und Gefüge (Schritt 3a-1)', async ({ page }) => {
   await expect(page.locator('[data-testid="lever-shares"] [data-share="left"]')).toBeAttached()
   await expectCleanPage(page, 'Hebelarm gelöst')
 
-  // Gefügeanteile auf Klausurniveau: Primärkristalle, ihr Anteil und der des Eutektikums
-  await page.goto('./#/ueben/wk-hebelgesetz/3-10008')
+  // Gefügeanteile auf Klausurniveau: Primärkristalle, ihr Anteil und der des Eutektikums (Nummer seit Schritt 3b-2)
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10012')
   await expect(page.locator('#question')).toContainText('als Erstes')
   await expectCleanPage(page, 'Gefügeanteile')
   await solveWholeTask(page)
@@ -504,8 +504,8 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
   await page.goto('./#/thema/wk-hebelgesetz')
   for (const name of ['Erstarrungsweg beschreiben', 'Gewichts- und Atomprozent']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
 
-  // Nummern seit Schritt 3b-1 (neue Aufgabe „Gefügebild“ im Thema)
-  await page.goto('./#/ueben/wk-hebelgesetz/2-10020')
+  // Nummern seit Schritt 3b-2 (neue Aufgaben „Gefügebild“ und „Festigkeit“ im Thema)
+  await page.goto('./#/ueben/wk-hebelgesetz/2-11476')
   await expect(page.locator('#question')).toContainText('Liquidus')
   await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-eutektisch-1')
   await expectCleanPage(page, 'Erstarrungsweg')
@@ -514,13 +514,13 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
   await expectCleanPage(page, 'Erstarrungsweg gelöst')
 
   // Randfeld auf Klausurniveau: kein Eutektikum, Ausscheidung, Anteil mit dem Hebel
-  await page.goto('./#/ueben/wk-hebelgesetz/3-10016')
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10004')
   await expect(page.locator('#question')).toContainText('Liquidus')
   await solveWholeTask(page)
   await expect(page.locator('[data-testid="cooling-figure"]')).toBeVisible()
   await expectCleanPage(page, 'Randfeld gelöst')
 
-  await page.goto('./#/ueben/wk-hebelgesetz/3-10050')
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10005')
   await expect(page.locator('#question')).toContainText('Atomprozent')
   await expectCleanPage(page, 'Atomprozent')
   await solveWholeTask(page)
@@ -541,7 +541,7 @@ test('Erstarrungsweg und Atomprozent (Schritt 3a-2)', async ({ page }) => {
 test('Gefügebild wählen (Schritt 3b-1)', async ({ page }) => {
   const errors = collectErrors(page)
   // Vertiefung: Gefüge unter der eutektischen Temperatur, vier Bilder zum Wählen
-  await page.goto('./#/ueben/wk-hebelgesetz/2-10038')
+  await page.goto('./#/ueben/wk-hebelgesetz/2-10105')
   await expect(page.locator('#question')).toContainText('Welches Gefüge')
   await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-eutektisch-2')
   await expect(answers(page)).toHaveCount(4)
@@ -561,7 +561,7 @@ test('Gefügebild wählen (Schritt 3b-1)', async ({ page }) => {
   await expectCleanPage(page, 'Gefügebild gelöst')
 
   // Klausurniveau: erst in der Schmelze, dann im Festen
-  await page.goto('./#/ueben/wk-hebelgesetz/3-10018')
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10025')
   await expect(page.locator('#question')).toContainText('Welches Gefüge')
   await solveWholeTask(page)
   await expect(page.locator('[data-testid="cooling-figure"] [data-stage]')).toHaveCount(4)
@@ -570,5 +570,45 @@ test('Gefügebild wählen (Schritt 3b-1)', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Gefüge im Bild lesen', exact: true })).toBeVisible()
   await expect(page.locator('[data-testid="cooling-figure"]')).toHaveCount(2)
   await expectCleanPage(page, 'Karte Gefügebild')
+  expect(errors).toEqual([])
+})
+
+// Schritt 3b-2: Festigkeit über der Zusammensetzung (Antworten sind Verläufe von R_m, Bild unter dem Diagramm im Ergebnis), auf
+// Klausurniveau dazu „etwas mehr B“ an einer markierten Legierung, Wissensfrage mit Bild im Ergebnis, neue Lernkarte
+test('Festigkeit über der Zusammensetzung (Schritt 3b-2)', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-hebelgesetz')
+  await expect(page.getByRole('checkbox', { name: 'Festigkeit über der Zusammensetzung', exact: true })).toBeChecked()
+
+  // Vertiefung: beschriftetes Diagramm, vier Verläufe zum Wählen; falsch: das Eutektikum als Tal
+  await page.goto('./#/ueben/wk-hebelgesetz/2-10009')
+  await expect(page.locator('#question')).toContainText('Welcher Verlauf')
+  await expect(page.locator('[data-testid="phase-figure"]')).toHaveAttribute('data-system', 'ab-rand-2')
+  await expect(answers(page)).toHaveCount(4)
+  await expect(answers(page).locator('[data-testid="strength-figure"]')).toHaveCount(4)
+  await expectCleanPage(page, 'Festigkeit')
+  await answers(page).filter({ has: page.locator('[data-wrong="tal"]') }).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/Schmelztemperatur mit der Festigkeit verwechselt/).first()).toBeVisible()
+  await answers(page).filter({ has: page.locator('[data-wrong=""]') }).click()
+  await solveWholeTask(page)
+  const result = page.locator('[data-testid="strength-figure"][data-system="ab-rand-2"]')
+  await expect(result).toHaveAttribute('data-peak', '35')
+  await expect(result.locator('[data-chord]')).toBeAttached()
+  await expect(result.locator('[data-eutectic]')).toBeAttached()
+  await expectCleanPage(page, 'Festigkeit gelöst')
+
+  // Klausurniveau: Diagramm ohne Namen, dann „etwas mehr B“ an der Senkrechten
+  await page.goto('./#/ueben/wk-hebelgesetz/3-10002')
+  await expect(page.locator('#question')).toContainText('Welcher Verlauf')
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="strength-figure"] [data-mark]')).toBeAttached()
+  await expectCleanPage(page, 'Festigkeit Klausurniveau gelöst')
+
+  await page.goto('./#/karten/wk-hebelgesetz/wk-hebel-festigkeit')
+  await expect(page.getByRole('heading', { name: 'Festigkeit über der Zusammensetzung', exact: true })).toBeVisible()
+  await expect(page.locator('[data-testid="strength-figure"]')).toHaveCount(2)
+  await expectCleanPage(page, 'Karte Festigkeit')
   expect(errors).toEqual([])
 })

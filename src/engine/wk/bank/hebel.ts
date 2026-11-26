@@ -1236,6 +1236,239 @@ const MASSEN_PROBE = multiAt(3)({
   ref: HEBEL,
 })
 
+// ================================================================ Festigkeit über der Zusammensetzung (Schritt 3b-2)
+// docs/WERKSTOFFKUNDE.md Kapitel 5 „Festigkeit über der Zusammensetzung“ und Kapitel 3 „Mischkristallverfestigung“. Bilder
+// „wk-rm:…“ rechnet engine/wk/strength.ts; unter der Frage nur Verläufe ohne Diagramm („nur“), die die Antwort nicht verraten.
+
+const FEST_KARTE = ['wk-hebel-festigkeit']
+const FEST = 'Skript Kapitel 5 (Festigkeit über der Zusammensetzung)'
+const FEST_MK = 'Skript Kapitel 5 (Festigkeit über der Zusammensetzung), Kapitel 3 (Mischkristalle)'
+const EUT_2 = phaseSystemById('ab-eutektisch-2')
+if (EUT_2?.type !== 'eutectic') throw new Error('ab-eutektisch-2 fehlt')
+const CE_2 = EUT_2.cE
+
+const RM_MISCHKRISTALL = single({
+  id: 'wk-hb-rm-mischkristall',
+  no: 116,
+  level: 1,
+  fact: 'hb-rm-mk',
+  part: 'festigkeit',
+  title: 'Mischkristallverfestigung',
+  prompt: 'Ein reines Metall löst etwas von einem zweiten Metall: Es entsteht ein Mischkristall. Was geschieht mit seiner Festigkeit?',
+  correct: { id: 'r', text: 'Sie steigt, weil Fremdatome das Gitter verzerren und Versetzungen bremsen' },
+  wrong: [
+    { id: 'f1', text: 'Sie sinkt, weil die Fremdatome das Gitter stören und nachgiebig machen', misconception: 'wk-mis-hb-rm-weicher' },
+    { id: 'f2', text: 'Sie bleibt gleich, weil der Mischkristall die Art seines Gitters behält', misconception: 'wk-mis-hb-rm-ohne' },
+    { id: 'f3', text: 'Sie steigt, weil sich die Fremdatome als eigene harte Phase absondern', misconception: 'wk-mis-hb-rm-phase' },
+    { id: 'f4', text: 'Sie sinkt, weil verschiedene Atome schwächer aneinander gebunden sind', misconception: 'wk-mis-hb-rm-weicher', why: { detailed: 'Die Bindung zwischen Atomen verschiedener Metalle ist nicht der Grund. Überlege, was fremde Atome anderer Größe am Gitter ändern und ob die Verformung dadurch leichter oder schwerer wird.', short: 'Was ändern fremde Atome am Gitter?' } },
+  ],
+  hint: 'Was behindert die Wanderung von Versetzungen?',
+  explanation: {
+    detailed: 'Die gelösten Fremdatome sind größer oder kleiner als die Atome des Grundmetalls und verzerren das Gitter. Versetzungen bleiben an diesen Verzerrungen hängen; der Mischkristall wird fester und härter (Mischkristallverfestigung).',
+    short: T`Mischkristallverfestigung: Fremdatome verzerren das Gitter, $R_m$ steigt.`,
+  },
+  cards: FEST_KARTE,
+  ref: FEST_MK,
+  resultFigure: 'wk-rm:ab-linse-1',
+})
+
+const RM_LINSE = single({
+  id: 'wk-hb-rm-linse',
+  no: 117,
+  level: 1,
+  fact: 'hb-rm-linse',
+  part: 'festigkeit',
+  title: 'Festigkeit bei Cu-Ni',
+  prompt: T`Kupfer und Nickel lösen sich im Festen in jedem Verhältnis. Wo hat die Festigkeit $R_m$ langsam abgekühlter Legierungen ihren größten Wert?`,
+  correct: { id: 'r', text: 'Bei einer Legierung zwischen den beiden reinen Metallen' },
+  wrong: [
+    { id: 'f1', text: 'Bei dem reinen Metall, das für sich allein fester ist', misconception: 'wk-mis-hb-rm-zwischen' },
+    { id: 'f2', text: 'Bei der Legierung mit der tiefsten Schmelztemperatur', misconception: 'wk-mis-hb-rm-schmelz', why: { detailed: 'Cu-Ni bildet eine Linse ohne Eutektikum. Für die Festigkeit zählt hier, wie viele Fremdatome der Mischkristall gelöst hat.', short: 'Hier zählt, wie viel der Mischkristall gelöst hat.' } },
+    { id: 'f3', text: 'Überall gleich, weil überall derselbe Mischkristall vorliegt', misconception: 'wk-mis-hb-rm-ohne' },
+    { id: 'f4', text: 'An beiden reinen Metallen; jede Mischung liegt darunter', misconception: 'wk-mis-hb-rm-weicher' },
+  ],
+  hint: 'Jedes der beiden Metalle ist im anderen gelöst. Was bewirken gelöste Fremdatome?',
+  explanation: {
+    detailed: T`Jedes Metall verfestigt das andere: Von beiden reinen Metallen aus steigt $R_m$ mit dem gelösten Anteil. Deshalb liegt das Maximum der Festigkeit (und das Minimum der Bruchdehnung) bei einer Legierung zwischen den reinen Metallen.`,
+    short: 'Jedes Metall verfestigt das andere: Maximum dazwischen.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST_MK,
+  resultFigure: 'wk-rm:cu-ni',
+})
+
+const RM_FOLGEN = multiAt(1)({
+  id: 'wk-hb-rm-folgen',
+  no: 118,
+  fact: 'hb-rm-folgen',
+  part: 'festigkeit',
+  title: 'Folgen der Mischkristallverfestigung',
+  prompt: 'Ein Mischkristall löst mehr Fremdatome. Welche Aussagen stimmen? Wähle alle richtigen Aussagen.',
+  correct: ['Festigkeit und Härte steigen.', 'Die Bruchdehnung sinkt.', 'Die elektrische Leitfähigkeit sinkt.'],
+  wrong: [
+    { id: 'f1', text: 'Die Bruchdehnung steigt mit der Festigkeit.', misconception: 'wk-mis-hb-rm-dehnung' },
+    { id: 'f2', text: 'Die elektrische Leitfähigkeit steigt.', misconception: 'wk-mis-hb-rm-leitung' },
+    { id: 'f3', text: 'Die Festigkeit sinkt, weil das Gitter gestört ist.', misconception: 'wk-mis-hb-rm-weicher' },
+    { id: 'f4', text: 'Nichts ändert sich, solange das Gitter gleich bleibt.', misconception: 'wk-mis-hb-rm-ohne' },
+  ],
+  hint: 'Was behindern die Verzerrungen im Gitter außer den Versetzungen noch?',
+  explanation: {
+    detailed: 'Die Verzerrungen behindern die Versetzungen: Festigkeit und Härte steigen, der Werkstoff lässt sich weniger verformen, die Bruchdehnung sinkt. Sie stören auch die Bewegung der Elektronen: Die Leitfähigkeit sinkt.',
+    short: 'Fester und härter, aber weniger dehnbar und schlechter leitend.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST_MK,
+})
+
+const RM_ZWEIPHASIG = single({
+  id: 'wk-hb-rm-zweiphasig',
+  no: 216,
+  level: 2,
+  fact: 'hb-rm-gerade',
+  part: 'festigkeit',
+  title: 'Festigkeit im Feld mit zwei Phasen',
+  prompt: T`Eutektisches System, langsam abgekühlt: Wie verläuft $R_m$ über der Zusammensetzung im Feld mit zwei festen Phasen?`,
+  correct: { id: 'r', text: 'Etwa auf einer Geraden zwischen den Feldgrenzen, das Eutektikum darüber' },
+  wrong: [
+    { id: 'f1', text: 'Als Bogen wie beim Mischkristall, mit dem Höchstwert in der Mitte', misconception: 'wk-mis-hb-rm-wie-mk' },
+    { id: 'f2', text: 'Auf einer Geraden, das Eutektikum darunter, weil es am tiefsten schmilzt', misconception: 'wk-mis-hb-rm-schmelz' },
+    { id: 'f3', text: 'Waagrecht, weil die beiden Phasen gleich zusammengesetzt bleiben', misconception: 'wk-mis-hb-rm-anteile' },
+    { id: 'f4', text: 'Auf einer Geraden ohne Abweichung, denn das Gefüge spielt keine Rolle', misconception: 'wk-mis-hb-rm-fein' },
+  ],
+  hint: 'Was ändert sich im Feld mit zwei Phasen, wenn man mehr B nimmt: die Phasen selbst oder ihre Anteile? Und was ist besonders am Eutektikum?',
+  explanation: {
+    detailed: T`Im Feld mit zwei festen Phasen bleiben die Zusammensetzungen der Phasen gleich, nur ihre Anteile ändern sich mit $c_0$ (Hebel). Die Festigkeit mischt sich etwa wie die Anteile: eine Gerade zwischen den Werten an den Grenzen. Das Eutektikum ist ein sehr feines Gemenge und liegt darüber.`,
+    short: 'Gerade wie die Anteile, das feine Eutektikum darüber.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  resultFigure: 'wk-rm:ab-rand-2',
+})
+
+const RM_WARUM_E = single({
+  id: 'wk-hb-rm-warum-e',
+  no: 217,
+  level: 2,
+  fact: 'hb-rm-eutektikum',
+  part: 'festigkeit',
+  title: 'Warum ist das Eutektikum fester?',
+  prompt: T`Warum liegt $R_m$ beim Eutektikum über der Geraden des Felds mit zwei festen Phasen?`,
+  correct: { id: 'r', text: 'Weil das Eutektikum ein sehr feines Gemenge der beiden Phasen ist' },
+  wrong: [
+    { id: 'f1', text: 'Weil das Eutektikum eine eigene, besonders harte dritte Phase ist', misconception: 'wk-mis-hb-eutektikum-phase' },
+    { id: 'f2', text: 'Weil im Eutektikum besonders viele Fremdatome gelöst sind', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Im Eutektikum liegen zwei Phasen nebeneinander; gelöst ist darin nicht mehr als in den Phasen selbst.', short: 'Im Eutektikum ist nicht mehr gelöst als in seinen Phasen.' } },
+    { id: 'f3', text: 'Weil das Eutektikum als Erstes erstarrt und am längsten wächst', misconception: 'wk-mis-hb-eutektikum-zuerst' },
+    { id: 'f4', text: 'Weil das Eutektikum die höchste Schmelztemperatur des Systems hat', misconception: 'wk-mis-hb-rm-schmelz', why: { detailed: 'Das Eutektikum hat die tiefste Schmelztemperatur des Systems, nicht die höchste; seine Festigkeit erklärt das nicht.', short: 'Das Eutektikum schmilzt am tiefsten; das erklärt keine Festigkeit.' } },
+  ],
+  hint: 'Wie groß sind die Kristalle im Eutektikum, und was bewirken viele Grenzen zwischen den Phasen?',
+  explanation: {
+    detailed: 'Die Restschmelze erstarrt auf der Waagrechten auf einmal, mit kurzen Wegen für die Atome: Es entsteht ein sehr feines Gemenge aus Streifen der beiden Phasen. Die vielen Grenzen zwischen den Phasen behindern die Versetzungen, deshalb ist das Eutektikum fester, als die Gerade erwarten ließe.',
+    short: 'Feines Gemenge, viele Phasengrenzen: fester als die Gerade.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  resultFigure: 'wk-rm:ab-eutektisch-1',
+})
+
+const RM_AUSSAGEN = multiAt(2)({
+  id: 'wk-hb-rm-aussagen',
+  no: 218,
+  fact: 'hb-rm-aussagen',
+  part: 'festigkeit',
+  title: 'Festigkeit und Diagramm',
+  prompt: T`Langsam abgekühlte Legierungen eines eutektischen Systems mit Randlöslichkeit: Welche Aussagen zu $R_m$ über der Zusammensetzung stimmen? Wähle alle richtigen Aussagen.`,
+  correct: [T`In einem Randfeld steigt $R_m$ mit dem gelösten Anteil.`, T`Im Feld $\alpha + \beta$ liegt $R_m$ etwa auf einer Geraden.`, 'Das Eutektikum liegt über dieser Geraden.'],
+  wrong: [
+    { id: 'f1', text: T`Beim Eutektikum hat $R_m$ ein Minimum, weil es am tiefsten schmilzt.`, misconception: 'wk-mis-hb-rm-schmelz' },
+    { id: 'f2', text: T`Gelöste Fremdatome senken $R_m$ in den Randfeldern.`, misconception: 'wk-mis-hb-rm-weicher' },
+    { id: 'f3', text: T`Im Feld $\alpha + \beta$ bleibt $R_m$ überall gleich.`, misconception: 'wk-mis-hb-rm-anteile' },
+    { id: 'f4', text: 'Keine Legierung ist fester als das festere der beiden Metalle.', misconception: 'wk-mis-hb-rm-zwischen' },
+  ],
+  hint: 'Lies die Felder am unteren Rand ab: zwei Randfelder mit Mischkristallen, dazwischen zwei feste Phasen und das Eutektikum.',
+  explanation: {
+    detailed: T`In den Randfeldern liegt ein Mischkristall: $R_m$ steigt mit dem gelösten Anteil (Mischkristallverfestigung). Im Feld $\alpha + \beta$ ändern sich nur die Anteile zweier Phasen, $R_m$ liegt etwa auf einer Geraden; das feine Eutektikum liegt darüber.`,
+    short: 'Randfelder steigen, dazwischen eine Gerade, das Eutektikum darüber.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  resultFigure: 'wk-rm:ab-rand-1',
+})
+
+const RM_KURVE_LINSE = single({
+  id: 'wk-hb-rm-kurve-linse',
+  no: 316,
+  level: 3,
+  fact: 'hb-rm-kurve-linse',
+  part: 'festigkeit',
+  title: 'Vom Verlauf zum Diagramm',
+  prompt: T`Das Bild zeigt $R_m$ langsam abgekühlter Legierungen eines Systems A–B über der Zusammensetzung (schematisch): ein glatter Bogen, der von beiden reinen Metallen aus ansteigt. Welches Zustandsdiagramm passt?`,
+  correct: { id: 'r', text: 'Vollständig löslich im Festen (Linse), also überall ein Mischkristall' },
+  wrong: [
+    { id: 'f1', text: 'Eutektisch mit Randlöslichkeit, der Höchstwert ist das Eutektikum', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Mit einem Eutektikum lägen zwei feste Phasen nebeneinander: Dort verliefe $R_m$ auf Geraden, und beim Eutektikum gäbe es eine Spitze. Passt ein glatter Bogen dazu?', short: 'Ein Eutektikum gäbe eine Spitze zwischen Geraden.' } },
+    { id: 'f2', text: 'Eutektisch, fest unlöslich: Kristalle von A und B liegen nebeneinander', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Kristalle von A und B nebeneinander mischen ihre Festigkeit etwa wie ihre Anteile: Geraden, beim Eutektikum eine Spitze. Woher käme dann ein glatter Bogen ab beiden reinen Metallen?', short: 'Kristalle nebeneinander mischen sich wie ihre Anteile.' } },
+    { id: 'f3', text: 'Vollständig unmischbar, A und B bleiben auch in der Schmelze getrennt', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Mischen sich A und B nicht, liegen unten nur reine Kristalle von A und B nebeneinander, ohne gelöste Fremdatome. Was sollte dann von beiden Seiten aus verfestigen?', short: 'Ohne gelöste Atome keine Verfestigung von beiden Seiten.' } },
+    { id: 'f4', text: 'Peritektisch, der Höchstwert liegt genau am peritektischen Punkt', misconception: 'wk-mis-hb-rm-spitze', why: { detailed: 'Beim Peritektikum gibt es unten zwei Randfelder und dazwischen ein Feld mit zwei festen Phasen. Dort verliefe $R_m$ auf einer Geraden, mit Knicken an den Grenzen. Passt ein glatter Bogen dazu?', short: 'Zwei feste Phasen gäben eine Gerade mit Knicken.' } },
+  ],
+  hint: 'Welche Verläufe gehören zu einem Mischkristall, welche zu zwei festen Phasen nebeneinander?',
+  explanation: {
+    detailed: T`Ein glatter Bogen, der von beiden reinen Metallen aus steigt, heißt: Jedes Metall verfestigt das andere, über die ganze Breite. Das geht nur, wenn sich die Stoffe in jedem Verhältnis lösen (überall ein Mischkristall, Linse). Mit zwei festen Phasen läge $R_m$ auf Geraden, ein Eutektikum gäbe eine Spitze.`,
+    short: 'Bogen von beiden Seiten: überall Mischkristall, also eine Linse.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  figure: 'wk-rm:ab-linse-2,leer,nur',
+  resultFigure: 'wk-rm:ab-linse-2',
+})
+
+const RM_KURVE_EUT = multiAt(3)({
+  id: 'wk-hb-rm-kurve-eut',
+  no: 317,
+  fact: 'hb-rm-kurve-eut',
+  part: 'festigkeit',
+  title: 'Spitze im Verlauf',
+  prompt: T`Das Bild zeigt $R_m$ langsam abgekühlter Legierungen eines Systems A–B (schematisch): von beiden reinen Metallen aus gerade Stücke bis zu einer Spitze bei $${CE_2}\,\%$ B. Welche Aussagen über das System stimmen? Wähle alle richtigen Aussagen.`,
+  correct: ['Das System ist eutektisch.', T`Die eutektische Zusammensetzung ist $c_E = ${CE_2}\,\%$ B.`, 'A und B lösen sich im Festen kaum oder gar nicht.'],
+  wrong: [
+    { id: 'f1', text: 'A und B lösen sich im Festen in jedem Verhältnis.', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Ein Mischkristall verfestigt sich von beiden reinen Metallen aus gleich zu Beginn steil und ergibt einen glatten Bogen. Gerade Stücke ab den reinen Metallen passen zu etwas anderem.', short: 'Ein Mischkristall gäbe einen glatten Bogen.' } },
+    { id: 'f2', text: T`Bis $${CE_2}\,\%$ B liegt ein Mischkristall vor.`, misconception: 'wk-mis-hb-rm-spitze' },
+    { id: 'f3', text: 'Beim Eutektikum ist die Festigkeit am kleinsten.', misconception: 'wk-mis-hb-rm-schmelz' },
+    { id: 'f4', text: 'Die geraden Stücke zeigen eine Mischkristallverfestigung.', misconception: 'wk-mis-hb-rm-wie-mk', why: { detailed: 'Gerade Stücke heißen: Die Festigkeit mischt sich wie die Anteile zweier fester Phasen. Ein Mischkristall verfestigt sich dagegen schon mit den ersten gelösten Atomen deutlich, das gibt einen Bogen.', short: 'Gerade Stücke: zwei Phasen, die sich mischen.' } },
+  ],
+  hint: 'Was zeigen gerade Stücke ab den reinen Metallen, und was die Spitze?',
+  explanation: {
+    detailed: T`Gerade Stücke ab den reinen Metallen heißen: Unten liegen überall zwei feste Phasen nebeneinander, ohne Randfelder mit Mischkristall; A und B lösen sich im Festen kaum. Die Spitze ist das feine Eutektikum, also liegt $c_E$ bei $${CE_2}\,\%$ B.`,
+    short: T`Geraden: zwei feste Phasen; Spitze: Eutektikum bei $${CE_2}\,\%$ B.`,
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  figure: 'wk-rm:ab-eutektisch-2,leer,nur',
+  resultFigure: 'wk-rm:ab-eutektisch-2',
+})
+
+const RM_RANDFELDER = multiAt(3)({
+  id: 'wk-hb-rm-randfelder',
+  no: 318,
+  fact: 'hb-rm-randfelder',
+  part: 'festigkeit',
+  title: 'Festigkeit in den Randfeldern',
+  prompt: T`Eutektisches System mit Randlöslichkeit, langsam abgekühlt. Welche Aussagen über $R_m$ in den Randfeldern stimmen? Wähle alle richtigen Aussagen.`,
+  correct: [T`Im Randfeld α steigt $R_m$ mit dem Gehalt an B.`, T`Im Randfeld β steigt $R_m$, je mehr A gelöst ist.`, T`Im Randfeld β sinkt $R_m$, wenn mehr B dazukommt.`],
+  wrong: [
+    { id: 'f1', text: T`Im Randfeld β steigt $R_m$ mit dem Gehalt an B.`, misconception: 'wk-mis-hb-rm-geloest' },
+    { id: 'f2', text: T`In beiden Randfeldern sinkt $R_m$ mit dem gelösten Anteil.`, misconception: 'wk-mis-hb-rm-weicher' },
+    { id: 'f3', text: T`In den Randfeldern ist $R_m$ so groß wie beim reinen Metall.`, misconception: 'wk-mis-hb-rm-ohne' },
+    { id: 'f4', text: T`Im Randfeld α liegen die B-Atome als eigene Phase neben α.`, misconception: 'wk-mis-hb-rm-phase' },
+  ],
+  hint: 'Welcher Stoff ist im α-Mischkristall gelöst, welcher im β-Mischkristall?',
+  explanation: {
+    detailed: T`Im α-Mischkristall ist B gelöst, als Fremdatome im Gitter von α: Mehr B heißt mehr Verfestigung. Im β-Mischkristall ist A gelöst: $R_m$ steigt, je mehr A darin steckt, und sinkt deshalb, wenn mehr B dazukommt.`,
+    short: 'Gelöst ist B in α und A in β; mehr Gelöstes, mehr Festigkeit.',
+  },
+  cards: FEST_KARTE,
+  ref: FEST,
+  resultFigure: 'wk-rm:ab-rand-3',
+})
+
 export const HEBEL_BANK: QuestionBank = {
   course: 'wk-hebelgesetz',
   questions: [
@@ -1284,6 +1517,15 @@ export const HEBEL_BANK: QuestionBank = {
     LETZTE_SCHMELZE,
     GEFUEGE_ZUORDNEN,
     MASSEN_PROBE,
+    RM_MISCHKRISTALL,
+    RM_LINSE,
+    RM_FOLGEN,
+    RM_ZWEIPHASIG,
+    RM_WARUM_E,
+    RM_AUSSAGEN,
+    RM_KURVE_LINSE,
+    RM_KURVE_EUT,
+    RM_RANDFELDER,
   ],
   retired: [],
 }

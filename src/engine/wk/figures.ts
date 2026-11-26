@@ -3,6 +3,7 @@ import { type Rational, parseDecimal, rat, ratAdd, ratDiv, ratEq, ratMul, ratSub
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
 import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
+import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
 
 const T = String.raw
@@ -23,12 +24,14 @@ const T = String.raw
 //   „p<c>@<T>“ (Punkt, z. B. p30@800, nicht auf einer Linie), „konode“ (Konode durch den Punkt, nur im Zweiphasenfeld),
 //   „anfassen“ (Schieberegler für Legierung und Temperatur, Feld, Konode und Anteile wandern mit), „l-<Linie>“ (eine Linie
 //   dick hervorgehoben, Id aus phaseDiagram.ts, z. B. l-solvus-a; Schritt 2b-1), „nummern“ (Felder nummeriert, nur ohne
-//   Namen; Schritt 2c-1), „linien“ (Linien nummeriert, nur mit „leer“, nicht mit „nummern“; Schritt 2c-2). „wk-zd:typen“: zum
+//   Namen; Schritt 2c-1), „linien“ (Linien nummeriert, nur mit „leer“, nicht mit „nummern“; Schritt 2c-2), „s<c>“ (Senkrechte
+//   der Legierung, Schritt 3b-2). „wk-zd:typen“: zum
 //   Anfassen mit je einem Beispiel der fünf Typen der Vorlesung zum Umschalten.
 // - „wk-ak:<System>,c<c₀>“ (Schritt 2c-1): Abkühlkurve neben dem Diagramm (Beschreibung bei coolingFigure).
 // - „wk-hebel:<links>-<rechts>,<c>,<c₀>,<c>“ (Schritt 3a-1): Konode als Hebel mit Armen und Anteilen (bei leverFigure).
 // - „wk-gf:<System>,c<c₀>@<T>“ (Schritt 3b-1): Gefüge im Kreis (bei structureFigure); „wk-ak:…,gefuege“ setzt Gefügekreise
 //   unter die Abkühlkurve.
+// - „wk-rm:<System>“ (Schritt 3b-2): Festigkeit R_m über der Zusammensetzung unter dem Diagramm (bei strengthFigure).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -375,6 +378,8 @@ export type PhaseFigure = {
   readonly interactive: boolean
   // hervorgehobene Linie (Id aus phaseDiagram.ts), z. B. für „Wie heißt die Linie?“ (Schritt 2b-1)
   readonly highlight: string | null
+  // Senkrechte einer Legierung („s<c>“, Schritt 3b-2: Festigkeit bei etwas mehr B)
+  readonly vertical: number | null
 }
 
 // Beispiele der Vorlesung je Typ (echte Systeme vereinfacht; das Peritektikum zeigt die Vorlesung nur schematisch)
@@ -400,14 +405,16 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
       tie: true,
       interactive: true,
       highlight: null,
+      vertical: null,
     }
   }
   const system = first === undefined ? undefined : phaseSystemById(first)
   if (!system) return null
-  let [labeled, colored, numbered, lineNumbers, point, tie, interactive, highlight] = [true, true, false, false, null as Pt | null, false, false, null as string | null]
+  let [labeled, colored, numbered, lineNumbers, point, tie, interactive, highlight, vertical] = [true, true, false, false, null as Pt | null, false, false, null as string | null, null as number | null]
   for (const token of rest) {
     const p = /^p(\d+(?:\.\d+)?)@(-?\d+(?:\.\d+)?)$/.exec(token)
     const l = /^l-([a-z-]+)$/.exec(token)
+    const v = /^s(\d+(?:\.\d+)?)$/.exec(token)
     if (token === 'leer') [labeled, colored] = [false, false]
     else if (token === 'farbig') labeled = false
     else if (token === 'nummern') numbered = true
@@ -416,6 +423,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
     else if (token === 'anfassen') interactive = true
     else if (p) point = { c: Number(p[1]), t: Number(p[2]) }
     else if (l) highlight = l[1]
+    else if (v && vertical === null && Number(v[1]) > 0 && Number(v[1]) < 100) vertical = Number(v[1])
     else return null
   }
   const d = diagramOf(system)
@@ -441,6 +449,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   const tieText = tie ? ' Die Konode durch den Punkt reicht waagrecht bis zu den Grenzen des Felds.' : ''
   const touchText = interactive ? ' Verschiebe Legierung und Temperatur: Feld, Konode und Anteile wandern mit.' : ''
   const highlightText = highlight ? ' Eine Linie ist dick hervorgehoben.' : ''
+  const verticalText = vertical === null ? '' : ` Die senkrechte Linie markiert die Legierung mit $${deLatex(vertical)}\\,\\%$ ${system.b}.`
   const numberText = numbered ? ' Die Felder tragen Nummern.' : lineNumbers ? ' Die Linien tragen Nummern.' : ''
   const lines = [...new Set(d.lines.map((l) => LINE_NAMES[l.kind]))]
   const description = labeled
@@ -449,7 +458,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
   return {
     kind: 'phase',
     id,
-    caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}${highlightText}${numberText}`,
+    caption: `${what} ${AXES_TEXT}${pointText}${tieText}${touchText}${highlightText}${verticalText}${numberText}`,
     description,
     systems: [system.id],
     labeled,
@@ -460,6 +469,7 @@ function phaseFigure(id: string, args: readonly string[]): PhaseFigure | null {
     tie,
     interactive,
     highlight,
+    vertical,
   }
 }
 
@@ -717,11 +727,93 @@ function leverFigure(id: string, args: readonly string[]): LeverFigure | null {
   }
 }
 
+// ---------------------------------------------------------------- Festigkeit über der Zusammensetzung (Schritt 3b-2)
+
+export type StrengthFigure = {
+  readonly kind: 'strength'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly system: string
+  readonly labeled: boolean
+  // nur die Kurve, ohne Diagramm darüber (Antworten in „Welcher Verlauf passt?“)
+  readonly only: boolean
+  readonly wrong: WrongStrength | null
+  // markierte Legierung (Senkrechte durch Diagramm und Kurve)
+  readonly c0: number | null
+}
+
+// „wk-rm:<System>“: oben das Zustandsdiagramm, darunter R_m über derselben Achse der Zusammensetzung (strength.ts), schematisch
+// ohne Zahlen; Bänder unter dem Diagramm = Felder an seinem unteren Rand. Zusätze: „leer“ (Diagramm ohne Namen), „nur“ (nur die
+// Kurve, für Antworten), „f-<Fehler>“ (falscher Verlauf eines typischen Fehlers, nur mit „nur“), „c<c₀>“ (markierte Legierung,
+// mindestens 1 % von jeder Grenze eines Bands). Ungültig: ein Fehler, der hier nicht gilt.
+function strengthFigure(id: string, args: readonly string[]): StrengthFigure | null {
+  const [first, ...rest] = args
+  const system = first === undefined ? undefined : phaseSystemById(first)
+  if (!system) return null
+  let [labeled, only, wrong, c0] = [true, false, null as WrongStrength | null, null as number | null]
+  for (const token of rest) {
+    const f = /^f-(.+)$/.exec(token)
+    const c = /^c(\d+(?:\.\d+)?)$/.exec(token)
+    if (token === 'leer' && labeled) labeled = false
+    else if (token === 'nur' && !only) only = true
+    else if (f && (WRONG_STRENGTHS as readonly string[]).includes(f[1]) && !wrong) wrong = f[1] as WrongStrength
+    else if (c && c0 === null) c0 = Number(c[1])
+    else return null
+  }
+  if (wrong && !only) return null
+  const d = diagramOf(system)
+  const curve = strengthCurve(d, wrong ?? undefined)
+  if (!curve) return null
+  const borders = strengthBands(d)
+    .map((b) => b.to)
+    .filter((x) => x < 100)
+  if (c0 !== null && (c0 <= 0 || c0 >= 100 || borders.some((x) => Math.abs(c0! - x) < 1))) return null
+  const shape = strengthShape(d, wrong ?? undefined)
+  const name = systemName(system)
+  const markText = c0 === null ? '' : T` Die senkrechte Linie markiert die Legierung mit $c_0 = ${deLatex(c0)}\,\%$ ${system.b}.`
+  if (only) {
+    return {
+      kind: 'strength',
+      id,
+      caption: T`Verlauf von $R_m$ über der Zusammensetzung, schematisch ohne Zahlen.${markText}`,
+      description: `Festigkeit über der Zusammensetzung: ${shape}.`,
+      system: system.id,
+      labeled,
+      only,
+      wrong,
+      c0,
+    }
+  }
+  const bands = strengthBands(d)
+  const rim = bands.some((b) => b.solution)
+  const mixed = bands.some((b) => !b.solution)
+  const cE = system.type === 'eutectic' || system.type === 'eutecticSolubility' ? system.cE : null
+  const ruleText = [
+    rim ? `In einem Mischkristall steigt $R_m$ mit dem gelösten Anteil (Mischkristallverfestigung)${mixed ? '.' : ', deshalb liegt das Maximum zwischen den reinen Metallen.'}` : '',
+    mixed ? `Im Feld mit zwei festen Phasen (grau hinterlegt) liegt $R_m$ etwa auf einer Geraden (gestrichelt)${cE === null ? '.' : T`; das feine Eutektikum bei $c_E = ${deLatex(cE)}\,\%$ ${system.b} liegt darüber.`}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const what = system.source ? `${name} (vereinfacht)` : `eines erfundenen Systems ${name}`
+  return {
+    kind: 'strength',
+    id,
+    caption: `Festigkeit $R_m$ unter dem Zustandsdiagramm ${what}, schematisch ohne Zahlen, nach langsamem Abkühlen. Die Bänder sind die Felder am unteren Rand des Diagramms. ${ruleText}${markText}`,
+    description: `Zustandsdiagramm ${name}${labeled ? '' : ' ohne Beschriftung'}, darunter die Festigkeit über der Zusammensetzung: ${shape}.`,
+    system: system.id,
+    labeled,
+    only,
+    wrong,
+    c0,
+  }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -743,6 +835,8 @@ export function wkFigureById(id: string): WkFigure | undefined {
                 ? leverFigure
                 : name === 'wk-gf'
                   ? structureFigure
-                  : null
+                  : name === 'wk-rm'
+                    ? strengthFigure
+                    : null
   return build?.(id, args) ?? undefined
 }
