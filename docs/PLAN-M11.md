@@ -454,7 +454,15 @@ dunkel), Pull Request.
      „Walzen: Kräfte durch den Mittelpunkt“ und „Stehleiter: Seil zwischen zwei Teilen“. Frei noch nicht.
    - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5, auch Walzen und Stehleiter): je Teil die
      Gelenkkräfte, die Berührkraft und die Seilkraft setzen, Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk,
-     Kräfte nur an einem Teil und die Berührkraft zweier Walzen nicht durch die Mittelpunkte.
+     Kräfte nur an einem Teil und die Berührkraft zweier Walzen nicht durch die Mittelpunkte. **Gebaut (27.11.2026):** `arrowParts.ts`.
+     Die Teile stehen schon getrennt im Bild (wie im Ergebnis des geführten Modus), die Lasten an ihrem Teil, die Streckenlast über
+     einem Gelenk schon geteilt. Unter dem Bild je Teil eine Überschrift, darunter seine Lager (Kacheln wie in den Stufen 1 bis 3) und
+     je Verbindung eine Gruppe für dieses Schnittufer (neue Kacheln): Gelenk waagrecht, senkrecht, Moment; Berührung zweier Walzen
+     dazu ⊥ und ∥ Berührfläche; Seil zwischen den Schenkeln ∥ und ⊥ Seil. Prüfen erkennt im Gelenk ein Moment, eine fehlende Kraft und
+     gleich gerichtete Kräfte (beide Ufer markiert), an der Berührung eine Kraft nicht durch die Mittelpunkte und eine, die zieht, am
+     Seil eine, die drückt, beides „gleich gerichtet“, wenn das Gegenüber stimmt; fehlt sonst nichts als das Gegenstück einer
+     Verbindung, „nur an einem Teil“, sonst „Bisher richtig“. Lösungsweg: die Schritte des geführten Modus. Breite Bilder (drei Teile)
+     sind am Handy seitlich wischbar, die Namen in den Lücken stießen sonst aneinander. Keine neuen Fehler und Karten.
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
@@ -499,6 +507,8 @@ Große Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum A
 - **Pfeile antippen** (seit Schritt 2b-1): Namen stehen manchmal auf einem anderen Pfeil; darum liegen die Flächen der Pfeile
   über denen der Namen, und dieselben Antworten gibt es als Knöpfe. Schräge Kräfte halten seit Schritt 2c-1 in allen Stufen
   1,5 m Abstand zu anderen Lasten (vorher kreuzten sie sich in den Stufen 1 und 2 manchmal).
+- **Drei Teile nebeneinander** (seit Schritt 2c-3 auch frei) sind am Handy nur seitlich wischbar ganz zu sehen; sonst wären die
+  Namen in den Lücken zu gedrängt. Kommt ein Hinweis, dass Wischen stört, Teile untereinander stellen.
 - **Zwei Teile in einem Bild** (seit Schritt 2c-1) sind klein, weil eine Lücke dazwischen liegt. Darum Lasten weiter weg von
   Gelenk und Lagern als in den Stufen 1 bis 3 und Antworten mit zwei Teilen größer; an einer Einspannung unten am Mast drängen
   sich die Namen trotzdem etwas.

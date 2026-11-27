@@ -822,6 +822,8 @@ const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
 const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
 // blasse Lager (Schritt 2b-2)
 const GHOST = 0.3
+// kleinste Breite breiter Bilder in Pixeln (darunter seitlich wischbar, Schritt 2c-3)
+const WIDE_MIN = 460
 
 export function PlanarStatics({ figure, label, bad: given = null, tap }: { figure: PlanarFigure; label?: string; bad?: Highlight; tap?: ArrowTap }) {
   // der gefundene falsche Pfeil ist rot wie ein eingeblendeter typischer Fehler
@@ -1007,6 +1009,10 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   // und 200 px hoch: Sonst wären die Teile so klein, dass ihre Namen sich drängen
   const large = compact && figure.large === true
   const maxWidth = Math.round(Math.min(vb.w * (large ? 1.25 : compact ? 1.1 : 1.35), (vb.w * (large ? 200 : compact ? 150 : 320)) / vb.h))
+  // breite Bilder (drei getrennte Teile, Schritt 2c-3): am Handy nicht schmaler als WIDE_MIN, sondern seitlich wischbar; die Namen
+  // behalten ihre Größe, das Bild darunter schrumpfte sonst so stark, dass sie in den Lücken zwischen den Teilen aneinanderstießen
+  const wide = !compact && (figure.width ?? 0) > 250
+  const minWidth = wide ? Math.min(WIDE_MIN, maxWidth) : undefined
   const opacityOf = (l: Label) => (l.group === 'release' ? fadeOut(t) : l.group === 'reaction' && release.length > 0 ? fadeIn(t) : 1)
   const picture = (
     <figure
@@ -1017,7 +1023,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       data-found={tap?.found ?? undefined}
       data-release={release.length > 0 ? (t >= 1 ? 'done' : 'running') : undefined}
       aria-label={label ?? 'Bild des Tragwerks'}
-      style={{ maxWidth }}
+      style={{ maxWidth, ...(minWidth !== undefined ? { minWidth } : {}) }}
     >
       <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
         {figure.members.map((m, i) => {
@@ -1088,10 +1094,21 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       })}
     </figure>
   )
-  if (release.length === 0) return picture
+  const shown = wide ? (
+    <div>
+      <div className="overflow-x-auto overscroll-x-contain" data-testid="statics-scroll">
+        {picture}
+      </div>
+      {/* schmaler als das Bild ist der Platz nur am Handy (unter sm) */}
+      {minWidth !== undefined && minWidth > 360 && <p className="text-center text-xs text-zinc-600 sm:hidden">Das Bild lässt sich seitlich wischen.</p>}
+    </div>
+  ) : (
+    picture
+  )
+  if (release.length === 0) return shown
   return (
     <div className="space-y-2">
-      {picture}
+      {shown}
       <button
         type="button"
         onClick={play}

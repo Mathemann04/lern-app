@@ -118,8 +118,9 @@ export type ArrowOption = {
   readonly senseWords: readonly [string, string]
 }
 
-// title: Text mit Formeln, z. B. „$A$: Festlager“
-export type ArrowGroup = { readonly id: string; readonly title: string; readonly options: readonly ArrowOption[] }
+// title: Text mit Formeln, z. B. „$A$: Festlager“; section: Überschrift über einer Reihe von Gruppen, z. B. „Linker Teil“
+// (Freischneiden mit mehreren Teilen, M11 Schritt 2c-3); sie steht über der ersten Gruppe mit einer neuen Überschrift
+export type ArrowGroup = { readonly id: string; readonly title: string; readonly options: readonly ArrowOption[]; readonly section?: string }
 
 // gewählte Pfeile: je Möglichkeit 0 (kein Pfeil), 1 (erster Sinn) oder 2 (zweiter Sinn); fehlt eine, ist sie 0
 export type ArrowChoice = Readonly<Record<string, 0 | 1 | 2>>

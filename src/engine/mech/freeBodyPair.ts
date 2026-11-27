@@ -695,7 +695,7 @@ export const CARD_LEITER = 'tm-stehleiter'
 const CARD_GLATT = 'tm-glatt'
 export const WALZE_RULE = 'tm-frei-walze'
 
-// Fehler, die mit Walzen und Stehleiter dazukommen (im freien Modus erst mit Schritt 2c-3)
+// Fehler, die mit Walzen und Stehleiter dazukommen (frei seit Schritt 2c-3, arrowParts.ts)
 export const PAIR_RULES: readonly string[] = [WALZE_RULE]
 
 // Fehler zu einer falschen Verbindung

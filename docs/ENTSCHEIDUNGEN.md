@@ -3349,3 +3349,26 @@ Neue Entscheidungen unten anfügen.
     Mittelpunkte), bei Walzen an beiden Teilen sicher unter den falschen Bildern. Statt drei weiterer Fehler für Seil und Berührung
     gelten die Texte von „innere Kräfte“, „gleich gerichtet“ und „nur an einem Teil“ jetzt für jede Verbindung zweier Teile (Gelenk,
     Seil, Berührung); ihre Namen sind entsprechend allgemeiner.
+- 27.11.2026: M11 Schritt 2c-3 (Freischneiden frei an mehreren Teilen: Stufen 4 und 5, Spur C, lokal ohne GitHub).
+  Entscheidungen:
+  - **Die Teile stehen schon getrennt im Bild** (wie das Ergebnis des geführten Modus), die Lasten schon an ihrem Teil, die
+    Streckenlast über einem Gelenk schon geteilt. Gefragt ist, welche Kräfte an jedem Teil wirken, nicht wo man trennt; den Fehler
+    „Streckenlast vor dem Trennen ersetzt“ übt der geführte Modus. Das Freikörperbild des Ganzen gibt es frei nicht (es ist das
+    leichtere Bild), es steht im Lösungsweg: Der zeigt die Schritte des geführten Modus, erst das Ganze, dann Teil für Teil.
+  - **Leiste je Teil:** eine Überschrift je Teil („Linker Teil“, „Untere Walze“, „Rechter Schenkel“), darunter seine Lager und je
+    Verbindung zu einem anderen Teil eine Gruppe für dieses Schnittufer („$G$: Gelenk zum rechten Teil“). Alle Gruppen haben
+    waagrecht, senkrecht und Moment, dazu die schrägen Linien ihrer Art (Berührung zweier Walzen ⊥ und ∥ Berührfläche, Seil ∥ und ⊥ Seil),
+    damit die Leiste nichts verrät. Am Gelenk zeigt der erste Pfeil in Achsrichtung, an Berührung und Seil je Aufgabe zufällig.
+  - **Nur an einem Teil:** Ein leeres Schnittufer heißt wie in den Stufen 1 bis 3 „Bisher richtig, hier fehlt noch etwas“, außer wenn
+    sonst alles gesetzt ist und nur das Gegenstück einer Verbindung fehlt: Dann ist es der typische Fehler „nur an einem Teil“ (so
+    vergisst man in der Klausur die Gelenkkräfte am eingehängten Träger). Wer Teil für Teil arbeitet und zwischendurch prüft, bekommt
+    keinen Fehler angestrichen, solange an einem anderen Teil noch etwas fehlt.
+  - **Gleich gerichtet:** Im Gelenk müssen waagrecht und senkrecht je entgegengesetzt sein; sonst sind beide Schnittufer markiert
+    („Er steckt in $G$ an beiden Teilen“). Bei Berührung und Seil liegt die Kraft auf einer Linie: Eine falsche Richtung an einem Ufer bei
+    richtigem Gegenüber heißt „gleich gerichtet“, sonst „Berührung zieht“ bzw. „Seil drückt“. An einer Walze heißt jede falsche Linie
+    der Berührkraft „nicht durch die Mittelpunkte“, an einer Fläche unter einer Walze „falsche Richtung“ (eine Ecke gibt es dort nicht).
+  - **Breite Bilder am Handy wischbar:** Drei Teile nebeneinander schrumpften am Handy so, dass die Namen der Gelenkkräfte in den Lücken
+    aneinanderstießen (die Namen behalten ihre Größe). Bilder mit eigener Breite (Stufe 5) bleiben darum mindestens 460 px breit und
+    lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
+    geführten Modus.
+  - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).

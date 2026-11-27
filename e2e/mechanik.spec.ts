@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -426,14 +426,6 @@ test('Lernkarte „Mehrere Gelenke: Teil für Teil“ zeigt ein Beispiel mit zwe
   expect(errors).toEqual([])
 })
 
-test('Freischneiden Stufe 4: „Frei“ geht geführt weiter (Pfeile setzen an zwei Teilen kommt noch)', async ({ page }) => {
-  const errors = collectErrors(page)
-  await page.goto('./#/frei/tm-frei/gelenke.4-1')
-  await expect(page.locator('#question')).toHaveText('Welches Freikörperbild des ganzen Tragwerks ist richtig?')
-  await expect(answers(page)).toHaveCount(4)
-  expect(errors).toEqual([])
-})
-
 test('Lernkarte „Gelenke: im Gelenk trennen“ zeigt ein Beispiel mit Gelenk und die getrennten Teile', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/karten/mechanik/tm-gelenk')
@@ -664,6 +656,65 @@ test('Freischneiden frei, Stufe 1: von der Seite der Tätigkeit „Pfeile selbst
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(correctFeedback(page)).toBeVisible()
   await expectCleanPage(page, 'Pfeile setzen Stufe 1 richtig')
+  expect(errors).toEqual([])
+})
+
+// Pfeile setzen an mehreren Teilen (Schritt 2c-3): die Teile schon getrennt, je Teil eine Überschrift, je Verbindung an jedem
+// Teil eine Gruppe; Prüfen erkennt Kräfte nur an einem Teil, gleich gerichtete Gelenkkräfte und die Berührkraft zweier Walzen
+// nicht durch die Mittelpunkte
+test('Freischneiden frei, Stufe 4: nur an einem Teil, gleich gerichtet, dann richtig', async ({ page }) => {
+  const errors = collectErrors(page)
+  // A Einspannung am linken Teil, B Loslager am rechten, Gelenk G
+  await page.goto('./#/frei/tm-frei/gelenke.4-1')
+  await expect(page.getByText('Schneide jeden Teil frei', { exact: true })).toBeVisible()
+  const figure = page.getByRole('figure', { name: 'Dein Freikörperbild' })
+  await expect(page.getByTestId('arrow-section')).toHaveText(['Linker Teil', 'Rechter Teil'])
+  await expect(page.getByTestId('arrow-palette').locator('fieldset')).toHaveCount(4)
+  await expect(figure.locator('[data-reaction]')).toHaveCount(0)
+  await expectCleanPage(page, 'Pfeile setzen Stufe 4 leer')
+  // alles außer dem Gelenk am rechten Teil
+  for (const id of ['A:h', 'A:v', 'A:m', 'G@0:h', 'G@0:v', 'B:v']) await tapTile(page, id)
+  await expect(figure.locator('[data-reaction]')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen nur an einem Teil eingezeichnet.')).toBeVisible()
+  await expect(page.locator('[data-group="G@1"][data-marked="red"]')).toHaveCount(1)
+  // am rechten Teil waagrecht gleich gerichtet wie am linken
+  await setTile(page, 'G@1:h', 'nach rechts')
+  await setTile(page, 'G@1:v', 'nach unten')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen gleich gerichtet.')).toBeVisible()
+  await expect(page.locator('[data-group^="G@"][data-marked="red"]')).toHaveCount(2)
+  await expectCleanPage(page, 'Pfeile setzen Stufe 4 falsch')
+  await setTile(page, 'G@1:h', 'nach links')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(page.getByText(/darfst du frei wählen/)).toBeVisible()
+  await expect(page.getByTestId('release-play')).toBeVisible()
+  await expectCleanPage(page, 'Pfeile setzen Stufe 4 richtig')
+  expect(errors).toEqual([])
+})
+
+test('Freischneiden frei, Stufe 5 Walzen: Berührkraft nicht durch die Mittelpunkte, dann richtig', async ({ page }) => {
+  const errors = collectErrors(page)
+  // untere Walze auf dem Boden (A) und an einer Wand (B), obere an einer Wand rechts (D), dazwischen C
+  await page.goto('./#/frei/tm-frei/gelenke.5-5')
+  await expect(page.getByText('Schneide jede Walze frei', { exact: true })).toBeVisible()
+  const figure = page.getByRole('figure', { name: 'Dein Freikörperbild' })
+  await expect(figure.locator('[data-disc]')).toHaveCount(2)
+  await expect(page.getByTestId('arrow-section')).toHaveText(['Untere Walze', 'Obere Walze'])
+  await setTile(page, 'A:v', 'nach oben')
+  await setTile(page, 'B:h', 'nach rechts')
+  await setTile(page, 'C@0:eigen', 'nach unten links')
+  await setTile(page, 'C@1:v', 'nach oben')
+  await setTile(page, 'D:h', 'nach links')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kraft zwischen zwei Walzen nicht durch die Mittelpunkte.')).toBeVisible()
+  await expect(page.locator('[data-group="C@1"][data-marked="red"]')).toHaveCount(1)
+  await tapTile(page, 'C@1:v', 2)
+  await setTile(page, 'C@1:eigen', 'nach oben rechts')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await expectCleanPage(page, 'Pfeile setzen Walzen richtig')
   expect(errors).toEqual([])
 })
 

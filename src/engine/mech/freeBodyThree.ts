@@ -673,7 +673,7 @@ export function spanResultant(scene: ThreeScene): { at: Pt; part: number } | nul
 }
 
 // Lasten des Teils k im Bild (um d verschoben): eigene Lasten, dazu das Stück der Streckenlast über dem Gelenk bzw. der Fehler
-function partLoads(scene: ThreeScene, k: number, d: number, drop?: number, span: SpanMode = 'teil'): PlanarLoad[] {
+export function partLoads(scene: ThreeScene, k: number, d: number, drop?: number, span: SpanMode = 'teil'): PlanarLoad[] {
   const out: PlanarLoad[] = []
   scene.loads.forEach((l, i) => {
     if (i === drop) return
@@ -851,7 +851,7 @@ const jointPhrase = (j: Joint) => `${arrowsPhrase(j)} in $${j.name}$`
 export const CARD_GELENKE_DREI = 'tm-gelenke-drei'
 export const SPAN_RULE = 'tm-frei-strecke-gelenk'
 
-// Fehler, die in Stufe 5 dazukommen (im freien Modus erst mit Schritt 2c-3)
+// Fehler, die in Stufe 5 dazukommen (im freien Modus nicht: Dort ist die Streckenlast schon geteilt)
 export const THREE_RULES: readonly string[] = [SPAN_RULE]
 
 function wholeStep(rng: Rng, scene: ThreeScene): GuidedStep {

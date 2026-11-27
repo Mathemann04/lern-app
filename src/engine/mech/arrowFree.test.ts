@@ -347,7 +347,7 @@ describe('Pfeile setzen: Prüfen', () => {
         }
       }
     }
-    // ohne die Fehler am Gelenk: Pfeile setzen an zwei und drei Teilen kommt mit Schritt 2c-3
+    // ohne die Fehler an mehreren Teilen: die prüft arrowParts.test.ts (Schritt 2c-3)
     const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id) && !THREE_RULES.includes(id) && !PAIR_RULES.includes(id))
     expect([...seen].sort()).toEqual([...all].sort())
   })

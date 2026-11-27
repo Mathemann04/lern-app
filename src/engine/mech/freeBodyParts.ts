@@ -688,7 +688,7 @@ function sceneKey(scene: PartsScene, opts: { change?: JointChange; drop?: number
 
 const HINGE_RULE: Readonly<Record<Exclude<HingeMode, 'richtig'>, string>> = { gleich: 'tm-frei-gleich', moment: 'tm-frei-gelenk-moment', einteil: 'tm-frei-ein-teil' }
 
-// die typischen Fehler am Gelenk (nur in Stufe 4, im freien Modus erst mit Schritt 2c-3)
+// die typischen Fehler am Gelenk (ab Stufe 4; frei seit Schritt 2c-3 in arrowParts.ts, außer „innen“)
 export const PARTS_RULES: readonly string[] = ['tm-frei-innen', ...Object.values(HINGE_RULE)]
 
 // Lager in Worten mit ihrem Teil, für Erklärungen: „$F_{Ax}$ und $F_{Ay}$ in $A$“

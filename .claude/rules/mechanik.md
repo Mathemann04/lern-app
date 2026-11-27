@@ -214,8 +214,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   bei Seil und Berührung etwa halb richtig, Bild und Seite der Pfeile, Lösungsweg), Browser-Test in `e2e/mechanik.spec.ts`.
 - Stufe 4 (Schritt 2c-1, zwei Teile mit Gelenk): `mech/freeBodyParts.ts`, Baustein `gelenke` (`PARTS_BLOCK`, Code 63, Gruppe
   `tm-teile`, nur Stufe 4; `FREI_PLAYABLE_COMBOS[4]` mit den Bausteinen der besonderen Lager, auch drei). `mechEngine.ts`:
-  `buildFrei` (ab Stufe 4 `buildPartsTask`), `nextFreiSeed` ab Stufe 3 bis alle Bausteine angekreuzt; `prepareFreiFree` wirft ab
-  Stufe 4 (Katalog `free: false` bis Schritt 2c-3). Gestalten `PLANS4` (`geoEinspannung`, `geoDrei`, `geoHaengt`, `geoRahmen`,
+  `buildFrei` (ab Stufe 4 `buildPartsTask`), `nextFreiSeed` ab Stufe 3 bis alle Bausteine angekreuzt; frei seit Schritt 2c-3 (unten). Gestalten `PLANS4` (`geoEinspannung`, `geoDrei`, `geoHaengt`, `geoRahmen`,
   `geoBogen`, `geoMast`; Teil 0 links, Lager mit Teil `PJoint`), Lasten `placeLoad` (je Teil mindestens eine, nicht näher als 1,5 m
   am Gelenk und an einer Einspannung, 1,25 m am Festlager, sonst 1 m; Streckenlast 1 m vom Gelenk; schräg nur auf Stäben ab 3,5 m),
   Spiegeln tauscht die Teile. `solveParts`: sechs Gleichungen (Gelenkkräfte positiv an Teil 0, gegengleich an Teil 1), `cond` =
@@ -247,3 +246,14 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `Hatch`, `data-face`); `scalePoints` in `planarFigure.ts` für Engine und Bild gleich. `linkArrows` mit `LinkMode`, Fehler `linkRule`;
   Ergebnis rückt Teil 1 um `gap` weg (`sideOf`). Fehler `PAIR_RULES` (`tm-frei-walze`), Karten `tm-walzen`, `tm-stehleiter`. Tests
   `mech/freeBodyPair.test.ts` (Gleichgewicht aus dem Ergebnis über Normalgleichungen, Kräfte durch die Mittelpunkte, Tabelle, Fehler).
+- Frei an mehreren Teilen (Schritt 2c-3): `mech/arrowParts.ts`, `prepareFreiFree` ab Stufe 4. `modelOf` macht aus Parts-, Three- und
+  PairTask ein `Model` (Teile verschoben wie im Ergebnisbild, Lasten je Teil, Streckenlast über dem Gelenk schon geteilt mit
+  `partLoads`). Gruppen `Slot`: Lager wie in Stufen 1 bis 3 (`linesFor` mit dem Wort des Teils; `onDisc`: falsche Linie an einer
+  Walze `tm-frei-richtung`), je Verbindung zwei Schnittufer, Id `G@0` (Name@Teil): Gelenk waagrecht, senkrecht, Moment; Berührung
+  zweier Walzen dazu ⊥/∥ Berührfläche, Seil zwischen Schenkeln ∥/⊥ Seil; `ArrowGroup.section` = Überschrift je Teil
+  (`ArrowPalette.tsx`). `judgeSlots`: Gelenk mit Moment `tm-frei-gelenk-moment`, eine Kraft `tm-frei-vergessen`, x oder y gleich
+  gerichtet `tm-frei-gleich` (beide markiert); Berührung falsche Linie `tm-frei-walze`, Seil `tm-frei-richtung`; falsche Richtung bei
+  richtigem Gegenüber `tm-frei-gleich`, sonst `tm-frei-eigene` bzw. `tm-frei-seil-druck`; ein leeres Schnittufer, wenn sonst alles
+  gesetzt ist, `tm-frei-ein-teil`, sonst „Bisher richtig“. Seite der Pfeile `halfLineAt` je Teil (an Verbindungen weg vom Teil).
+  Lösungsweg = Schritte des geführten Modus. `PlanarFigure.tsx`: Bilder mit `width` > 250 mindestens `WIDE_MIN` (460 px), am Handy
+  seitlich wischbar (`statics-scroll`, Hinweis). Tests `mech/arrowParts.test.ts` (Tabelle und Lage aus dem Bild der Aufgabe).

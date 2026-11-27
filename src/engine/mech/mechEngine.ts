@@ -3,6 +3,7 @@ import type { GuidedTaskBase } from '../guided/types.ts'
 import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { prepareArrowTask } from './arrowFree.ts'
+import { prepareArrowPartsTask } from './arrowParts.ts'
 import type { StaticsFigure } from './figure.ts'
 import { type PairTask, buildFiveTask } from './freeBodyPair.ts'
 import { PARTS_BLOCK, type PartsTask, buildPartsTask } from './freeBodyParts.ts'
@@ -94,9 +95,12 @@ export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number 
   return draw()
 }
 
-// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufen 4 und 5 frei kommen mit Schritt 2c-3 (im Katalog
-// free: false)
+// Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufen 4 und 5 an mehreren Teilen seit Schritt 2c-3
+// (arrowParts.ts)
 export function prepareFreiFree(ref: TaskRef): FreeTask {
-  if (ref.level >= 4) throw new Error('Freischneiden frei: Stufen 4 und 5 kommen mit Schritt 2c-3')
+  if (ref.level >= 4) {
+    const task = buildFrei(ref)
+    if (!('scene' in task)) return prepareArrowPartsTask(task)
+  }
   return prepareArrowTask(buildFreiTask(ref))
 }

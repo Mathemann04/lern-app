@@ -703,8 +703,8 @@ const lagerLevels: LevelPreview[] = [
 ]
 
 // Freischneiden (M11 Schritt 2a): Stufen 1 und 2 geführt mit Bildern als Antworten; Stufe 3 mit „Welcher Pfeil ist falsch?“
-// und dem freien Modus „Pfeile setzen“ seit Schritt 2b; Stufe 4 (zwei Teile mit Gelenk) seit Schritt 2c-1, frei noch nicht
-// (kommt mit Schritt 2c-3); Stufe 5 mit Schritt 2c-2
+// und dem freien Modus „Pfeile setzen“ seit Schritt 2b; Stufe 4 (zwei Teile mit Gelenk) seit Schritt 2c-1, Stufe 5 (drei Teile,
+// Walzen, Stehleiter) seit Schritt 2c-2, beide frei seit Schritt 2c-3
 const freiLevels: LevelPreview[] = [
   {
     level: 1,
@@ -733,17 +733,13 @@ const freiLevels: LevelPreview[] = [
     name: 'Klausur',
     title: 'Klausur – zwei Teile mit Gelenk: Freikörperbild des ganzen Tragwerks, gegengleiche Kräfte im Gelenk, die getrennten Teile',
     examples: [String.raw`F_{Gx},\ F_{Gy}\ \text{gegengleich}`, String.raw`\text{ganz: } F_{Ax},\ F_{Ay},\ F_{Bx},\ F_{By}`],
-    // Pfeile setzen an zwei Teilen kommt mit Schritt 2c-3
-    free: false,
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk: erst das Ganze, dann Teil für Teil, je Gelenk gegengleich (Walzen und Stehleiter kommen noch)',
+    title: 'Profi – drei Teile mit zwei Gelenken, Streckenlast über dem Gelenk: erst das Ganze, dann Teil für Teil, je Gelenk gegengleich; Walzen aufeinander und Stehleiter mit Seil',
     examples: [String.raw`F_{Gx},\ F_{Gy},\ F_{Hx},\ F_{Hy}`, String.raw`q_0\ \text{je Teil sein Stück}`],
-    // Pfeile setzen an mehreren Teilen kommt mit Schritt 2c-3
-    free: false,
   },
 ]
 
