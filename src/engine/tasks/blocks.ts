@@ -411,12 +411,13 @@ export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'axiome', title: 'Newtons Axiome', note: 'Trägheitsprinzip, Kraft und Beschleunigung, Kraft und Gegenkraft, Inertialsystem', group: 'phys-kraefte' },
   { id: 'grundgesetz', title: 'Kraft und Beschleunigung', note: 'Kraft, Masse und Beschleunigung, Brems- und Antriebskraft aus Weg oder Zeit, Fahrwiderstand, Faktorfragen', group: 'phys-kraefte' },
   { id: 'gravitation', title: 'Gewicht und Gravitation', note: 'Masse und Gewichtskraft, g auf Mond und Planeten, Gravitationsgesetz mit dem Abstand der Mittelpunkte, Satelliten, Faktorfragen', group: 'phys-kraefte' },
+  { id: 'zerlegen', title: 'Kräfte addieren und zerlegen', note: 'Kräfteparallelogramm, Kräfte im rechten und im schiefen Winkel, Komponenten, Gleichgewicht, Last an zwei Seilen, Umlenkrolle', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
+  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
+  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
+  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
   4: [],
   5: [],
 }

@@ -17,6 +17,8 @@ export type DrawArrow = {
   readonly phase?: number
   // beim Abspielen: der Pfeil gleitet von hier (Fuß) an seinen Platz, z. B. b an die Spitze von a
   readonly slideFrom?: readonly number[]
+  // Name rechts statt links der Laufrichtung (Physik, M10 Schritt 3b-1: F_1 im Kräfteparallelogramm außen, nicht über der Resultierenden)
+  readonly labelRight?: true
 }
 
 export type DrawPoint = {
