@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -18,6 +18,7 @@ const FK = 'freikoerper'
 const AX = 'axiome'
 const GG = 'grundgesetz'
 const GR = 'gravitation'
+const ZR = 'zerlegen'
 const CARD = {
   fk: 'phys-freikoerperbild',
   arten: 'phys-kraftarten',
@@ -31,6 +32,10 @@ const CARD = {
   orte: 'phys-gewicht-orte',
   gesetz: 'phys-gravitationsgesetz',
   ortsfaktor: 'phys-ortsfaktor',
+  addieren: 'phys-kraefte-addieren',
+  winkel: 'phys-kraefte-winkel',
+  zerlegen: 'phys-kraft-zerlegen',
+  seile: 'phys-seilkraefte',
 } as const
 
 // ---------------------------------------------------------------- Freikörperbild
@@ -802,6 +807,182 @@ const GR_FALLEN = single({
   cards: [CARD.ortsfaktor],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN]
+// ---------------------------------------------------------------- Kräfte addieren und zerlegen (Schritt 3b-1)
+
+const ZR_SPANNE = single({
+  id: 'ph-k-zr-spanne',
+  no: 161,
+  level: 1,
+  fact: 'resultant-range',
+  part: ZR,
+  title: 'Zwei Kräfte zusammen',
+  prompt: T`Zwei Kräfte von $3\,\mathrm{N}$ und $4\,\mathrm{N}$ greifen am selben Punkt an. Welche Werte kann ihre resultierende Kraft haben?`,
+  correct: { id: 'r', text: T`Jeden Wert von $1\,\mathrm{N}$ bis $7\,\mathrm{N}$, je nach dem Winkel zwischen ihnen.` },
+  wrong: [
+    { id: 'f1', text: T`Immer $7\,\mathrm{N}$, denn Kräfte addieren sich.`, misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Was kommt heraus, wenn die beiden Kräfte genau gegeneinander ziehen?', short: 'Und wenn sie gegeneinander ziehen?' } },
+    { id: 'f2', text: T`Immer $5\,\mathrm{N}$, wie im Dreieck mit den Seiten $3$, $4$ und $5$.`, misconception: 'phys-mis-kraefte-pythagoras', why: { detailed: 'Das Dreieck mit den Seiten 3, 4 und 5 hat einen rechten Winkel. Stehen die beiden Kräfte immer senkrecht aufeinander?', short: 'Stehen die Kräfte immer senkrecht?' } },
+    { id: 'f3', text: T`Nur Werte über $4\,\mathrm{N}$, denn zwei Kräfte zusammen sind stärker als jede allein.`, misconception: 'phys-mis-res-immer-groesser', why: { detailed: 'Stell dir vor, zwei Personen ziehen an einem Seil in entgegengesetzte Richtungen. Wie stark wird das Seil dann insgesamt zur Seite gezogen?', short: 'Was ist, wenn die Kräfte gegeneinander wirken?' } },
+  ],
+  hint: 'Überlege dir die beiden Grenzfälle: gleiche Richtung und genau entgegengesetzt.',
+  explanation: {
+    detailed: T`Zeigen beide Kräfte in dieselbe Richtung, ist $F_\mathrm{R} = 7\,\mathrm{N}$, genau entgegengesetzt $1\,\mathrm{N}$, im rechten Winkel $5\,\mathrm{N}$. Dazwischen liegt jeder Wert, je nach dem Winkel $\varphi$: $F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 + 2\,F_1 F_2 \cos\varphi}$.`,
+    short: T`Zwischen $1\,\mathrm{N}$ und $7\,\mathrm{N}$.`,
+  },
+  cards: [CARD.addieren, CARD.winkel],
+})
+
+const ZR_PARALLELOGRAMM = multiAt(1)({
+  id: 'ph-k-zr-parallelogramm',
+  no: 162,
+  fact: 'parallelogram-rules',
+  part: ZR,
+  title: 'Kräfteparallelogramm',
+  prompt: 'Welche Aussagen über das Kräfteparallelogramm stimmen?',
+  correct: ['Die resultierende Kraft ist die Diagonale vom gemeinsamen Angriffspunkt aus.', 'Hängt man den zweiten Pfeil an die Spitze des ersten (Krafteck), führt der Pfeil vom Anfang zur Spitze zur selben resultierenden Kraft.'],
+  wrong: [
+    { id: 'f1', text: 'Der Betrag der resultierenden Kraft ist immer die Summe der beiden Beträge.', misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Vergleiche im Bild die Länge der Diagonale mit dem Umweg über beide Seiten des Parallelogramms.', short: 'Diagonale oder Umweg?' } },
+    { id: 'f2', text: 'Hängt man die Pfeile in anderer Reihenfolge aneinander, kommt eine andere resultierende Kraft heraus.', misconception: 'phys-mis-krafteck-reihenfolge', why: { detailed: 'Erst $F_1$, dann $F_2$, oder erst $F_2$, dann $F_1$: Beide Wege laufen an den Seiten desselben Parallelogramms entlang. Wo enden sie?', short: 'Wo enden beide Wege?' } },
+    { id: 'f3', text: 'Die resultierende Kraft wirkt zusätzlich zu den beiden Kräften auf den Körper.', misconception: 'phys-mis-komponenten-zusaetzlich', why: { detailed: 'Die resultierende Kraft fasst die beiden Kräfte zu einer zusammen. Wenn man sie neben ihnen ansetzt, wie oft zählt man sie dann?', short: 'Wie oft würden die Kräfte gezählt?' } },
+  ],
+  hint: 'Die resultierende Kraft ersetzt die beiden Kräfte: Sie hat allein dieselbe Wirkung.',
+  explanation: {
+    detailed: 'Die resultierende Kraft ist die Diagonale des Parallelogramms aus den beiden Kräften, vom gemeinsamen Angriffspunkt aus. Dasselbe ergibt das Krafteck, in jeder Reihenfolge. Sie ersetzt die beiden Kräfte und kommt nicht zu ihnen dazu; ihr Betrag ist nur bei gleicher Richtung die Summe der Beträge.',
+    short: 'Diagonale, in jeder Reihenfolge dieselbe, ersetzt die Kräfte.',
+  },
+  cards: [CARD.addieren],
+})
+
+const ZR_SCHLITTEN = single({
+  id: 'ph-k-zr-schlitten',
+  no: 163,
+  level: 1,
+  fact: 'vertical-component',
+  part: ZR,
+  title: 'Schräg gezogener Schlitten',
+  prompt: 'Ein Kind zieht einen Schlitten an einem Seil, das schräg nach oben zeigt. Was bewirkt die senkrechte Komponente der Zugkraft?',
+  correct: { id: 'r', text: 'Sie hebt den Schlitten ein wenig an; er drückt weniger stark auf den Schnee.' },
+  wrong: [
+    { id: 'f1', text: T`Sie wirkt zusätzlich zur Zugkraft: Am Schlitten ziehen dann $F$, $F_x$ und $F_y$.`, misconception: 'phys-mis-komponenten-zusaetzlich', why: { detailed: 'Zerlegen heißt, eine Kraft durch zwei andere zu ersetzen, die zusammen genauso wirken. Bleibt dann die ursprüngliche Kraft noch zusätzlich stehen?', short: 'Ersetzen oder dazuzählen?' } },
+    { id: 'f2', text: 'Nichts; für den Schlitten zählt nur die Komponente in Fahrtrichtung.', misconception: 'phys-mis-quer-wirkungslos', why: { detailed: 'Die senkrechte Komponente zeigt nach oben. Welche anderen Kräfte am Schlitten wirken senkrecht, und wie ändern sie sich dadurch?', short: 'Welche senkrechten Kräfte gibt es noch?' } },
+    { id: 'f3', text: T`Sie ändert nichts an der Normalkraft; der Schnee drückt immer mit $m\,g$ zurück.`, misconception: 'phys-mis-normal-gleich-gewicht', why: { detailed: 'Senkrecht ist der Schlitten im Gleichgewicht. Wenn zur Gewichtskraft und zur Normalkraft noch eine Kraft nach oben kommt, wie groß muss die Normalkraft dann sein?', short: 'Senkrecht im Gleichgewicht: Was ändert sich?' } },
+  ],
+  hint: 'Senkrecht wirken auf den Schlitten die Gewichtskraft, die Normalkraft und die senkrechte Komponente der Zugkraft; zusammen heben sie sich auf.',
+  explanation: {
+    detailed: T`Die senkrechte Komponente $F_y = F\sin\alpha$ zieht den Schlitten nach oben. Senkrecht gilt $F_\mathrm{N} + F_y = m\,g$, also wird die Normalkraft kleiner: Der Schlitten drückt weniger auf den Schnee, und die Reibung sinkt.`,
+    short: 'Sie entlastet den Schlitten.',
+  },
+  cards: [CARD.zerlegen],
+})
+
+const ZR_WINKEL = single({
+  id: 'ph-k-zr-winkel',
+  no: 261,
+  level: 2,
+  fact: 'resultant-vs-angle',
+  part: ZR,
+  title: 'Größerer Winkel',
+  prompt: T`Zwei gleich große Kräfte $F$ greifen am selben Punkt an. Wie ändert sich ihre resultierende Kraft, wenn der Winkel zwischen ihnen von $0^\circ$ auf $180^\circ$ wächst?`,
+  correct: { id: 'r', text: T`Sie nimmt ab, von $2\,F$ bis auf $0$.` },
+  wrong: [
+    { id: 'f1', text: T`Sie bleibt $2\,F$, denn die Beträge ändern sich nicht.`, misconception: 'phys-mis-betraege-addiert', why: { detailed: 'Kräfte addieren sich mit ihrer Richtung. Was ergeben zwei gleich große Kräfte, die genau gegeneinander ziehen?', short: 'Und bei genau entgegengesetzten Kräften?' } },
+    { id: 'f2', text: 'Sie wächst, weil die Kräfte weiter auseinander ziehen.', misconception: 'phys-mis-res-immer-groesser', why: { detailed: 'Zeichne das Kräfteparallelogramm für einen kleinen und für einen großen Winkel. Welche Diagonale ist länger?', short: 'Vergleiche die Diagonalen.' } },
+    { id: 'f3', text: T`Sie ist bei $90^\circ$ am größten, dort gilt der Satz des Pythagoras.`, misconception: 'phys-mis-kraefte-pythagoras', why: { detailed: T`Bei $90^\circ$ gilt tatsächlich Pythagoras. Ist $\sqrt{F^2 + F^2}$ aber mehr als die Resultierende bei $0^\circ$?`, short: T`Vergleiche mit dem Wert bei $0^\circ$.` } },
+  ],
+  hint: T`$F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 + 2\,F_1 F_2 \cos\varphi}$: Wie ändert sich $\cos\varphi$ von $0^\circ$ bis $180^\circ$?`,
+  explanation: {
+    detailed: T`Mit $F_1 = F_2 = F$ ist $F_\mathrm{R} = \sqrt{2\,F^2\,(1 + \cos\varphi)} = 2\,F\cos\frac{\varphi}{2}$: bei $0^\circ$ genau $2\,F$, bei $90^\circ$ etwa $1{,}41\,F$, bei $120^\circ$ genau $F$, bei $180^\circ$ genau $0$.`,
+    short: T`Von $2\,F$ bis $0$.`,
+  },
+  cards: [CARD.winkel],
+})
+
+const ZR_AMPEL = single({
+  id: 'ph-k-zr-ampel',
+  no: 262,
+  level: 2,
+  fact: 'flat-ropes-large-force',
+  part: ZR,
+  title: 'Ampel an zwei Seilen',
+  prompt: T`Eine Ampel mit der Gewichtskraft $F_\mathrm{G} = 400\,\mathrm{N}$ hängt an zwei gleich langen Seilen, die beide um $10^\circ$ gegen die Waagerechte geneigt sind. Was gilt für die Kraft in jedem Seil?`,
+  correct: { id: 'r', text: T`Sie ist größer als $1000\,\mathrm{N}$, weit mehr als die halbe Gewichtskraft.` },
+  wrong: [
+    { id: 'f1', text: T`Sie ist genau $200\,\mathrm{N}$: Jedes Seil trägt die Hälfte.`, misconception: 'phys-mis-seile-haelfte', why: { detailed: 'Die Seile ziehen fast waagerecht. Mit welchem Teil ihrer Kraft können sie die Ampel nach oben halten?', short: 'Welcher Teil der Seilkraft hält nach oben?' } },
+    { id: 'f2', text: T`Sie ist kleiner als $200\,\mathrm{N}$, weil flache Seile kaum belastet werden.`, misconception: 'phys-mis-flach-weniger', why: { detailed: T`Die senkrechte Komponente jeder Seilkraft ist $F_\mathrm{S} \sin 10^\circ$, und $\sin 10^\circ$ ist ungefähr $0{,}17$. Wie groß muss $F_\mathrm{S}$ sein, damit beide zusammen $400\,\mathrm{N}$ tragen?`, short: T`Was folgt aus $2\,F_\mathrm{S} \sin 10^\circ = 400\,\mathrm{N}$?` } },
+    { id: 'f3', text: T`Sie ist $200\,\mathrm{N}$, der Winkel spielt keine Rolle.`, misconception: 'phys-mis-seile-haelfte', why: { detailed: 'Wäre der Winkel egal, könnte man ein Seil mit Last auch ganz waagerecht spannen. Woher käme dann die Kraft nach oben?', short: 'Woher käme die Kraft nach oben?' } },
+  ],
+  hint: 'Jedes Seil trägt nur mit seiner senkrechten Komponente.',
+  explanation: {
+    detailed: T`Senkrecht gilt $2\,F_\mathrm{S} \sin 10^\circ = 400\,\mathrm{N}$, also $F_\mathrm{S} = \frac{400\,\mathrm{N}}{2 \cdot 0{,}174} \approx 1150\,\mathrm{N}$: fast dreimal die Gewichtskraft. Je flacher die Seile, desto größer die Kraft darin.`,
+    short: T`Rund $1150\,\mathrm{N}$.`,
+  },
+  cards: [CARD.seile],
+})
+
+const ZR_KNOTEN = multiAt(2)({
+  id: 'ph-k-zr-knoten',
+  no: 263,
+  fact: 'two-ropes-equilibrium',
+  part: ZR,
+  title: 'Lampe an zwei Seilen',
+  prompt: 'Eine Lampe hängt ruhig an zwei gleich langen, schrägen Seilen. Welche Aussagen stimmen?',
+  correct: ['Waagerecht heben sich die beiden Seilkräfte auf.', 'Senkrecht tragen beide Seile zusammen die Gewichtskraft, jedes mit seiner senkrechten Komponente.'],
+  wrong: [
+    { id: 'f1', text: 'Jedes Seil trägt genau die Hälfte der Gewichtskraft.', misconception: 'phys-mis-seile-haelfte', why: { detailed: 'Ein schräges Seil zieht zum Teil zur Seite. Reicht dann die Hälfte der Gewichtskraft als Seilkraft, um die Lampe nach oben zu halten?', short: 'Ein schräges Seil zieht auch zur Seite.' } },
+    { id: 'f2', text: 'Am Knoten wirken jede Seilkraft und zusätzlich ihre beiden Komponenten.', misconception: 'phys-mis-komponenten-zusaetzlich', why: { detailed: 'Die Komponenten sind nur eine andere Schreibweise derselben Kraft. Wie oft würde sie gezählt, wenn man beides ansetzt?', short: 'Wie oft würde die Kraft gezählt?' } },
+    { id: 'f3', text: 'Je flacher die Seile hängen, desto kleiner sind die Seilkräfte.', misconception: 'phys-mis-flach-weniger', why: { detailed: 'Ein flaches Seil hat nur eine kleine senkrechte Komponente. Was muss mit der Seilkraft passieren, damit die Lampe trotzdem gehalten wird?', short: 'Was braucht ein flaches Seil, um zu tragen?' } },
+  ],
+  hint: 'Die Lampe ruht: Waagerecht und senkrecht heben sich die Kräfte jeweils auf.',
+  explanation: {
+    detailed: 'In Ruhe heben sich alle Kräfte auf, in jeder Richtung. Waagerecht ziehen die beiden Seile gleich stark nach links und rechts. Senkrecht tragen sie zusammen die Last, jedes mit seiner senkrechten Komponente; darum ist jede Seilkraft größer als die halbe Gewichtskraft, umso mehr, je flacher die Seile sind.',
+    short: 'Waagerecht heben sie sich auf, senkrecht tragen die Komponenten.',
+  },
+  cards: [CARD.seile],
+})
+
+const ZR_GERADE = single({
+  id: 'ph-k-zr-gerade',
+  no: 361,
+  level: 3,
+  fact: 'rope-never-straight',
+  part: ZR,
+  title: 'Ganz gerade spannen',
+  prompt: 'In der Mitte eines Seils hängt eine Last. Man spannt das Seil immer straffer, bis es ganz gerade sein soll. Was passiert?',
+  correct: { id: 'r', text: 'Ganz gerade geht es nie: Je flacher das Seil, desto größer die Seilkraft; ganz waagerecht müsste sie unendlich groß sein.' },
+  wrong: [
+    { id: 'f1', text: 'Mit genug Kraft gelingt es; dann trägt das Seil die Last sogar besonders leicht.', misconception: 'phys-mis-flach-weniger', why: { detailed: 'Ein ganz waagerechtes Seil zieht nur zur Seite. Woher käme dann die Kraft, die die Last nach oben hält?', short: 'Woher käme die Kraft nach oben?' } },
+    { id: 'f2', text: 'Die Seilkraft bleibt dabei gleich, sie hängt nur von der Last ab.', misconception: 'phys-mis-seile-haelfte', why: { detailed: T`Senkrecht gilt $2\,F_\mathrm{S} \sin\alpha = F_\mathrm{G}$. Was passiert mit $F_\mathrm{S}$, wenn $\alpha$ immer kleiner wird?`, short: T`Was passiert, wenn $\sin\alpha$ kleiner wird?` } },
+    { id: 'f3', text: 'Die Seilkraft sinkt auf die halbe Gewichtskraft, weil sich die Last auf beide Hälften verteilt.', misconception: 'phys-mis-seile-haelfte', why: { detailed: 'Jede Seilhälfte trägt nur mit ihrer senkrechten Komponente. Wie groß ist diese bei einem fast waagerechten Seil im Vergleich zur Seilkraft?', short: 'Wie groß ist die senkrechte Komponente?' } },
+  ],
+  hint: T`Senkrecht muss $2\,F_\mathrm{S} \sin\alpha = F_\mathrm{G}$ gelten. Was folgt daraus für sehr kleine Winkel $\alpha$?`,
+  explanation: {
+    detailed: T`Aus $2\,F_\mathrm{S} \sin\alpha = F_\mathrm{G}$ folgt $F_\mathrm{S} = \frac{F_\mathrm{G}}{2\,\sin\alpha}$. Wird $\alpha$ klein, wird $\sin\alpha$ klein und $F_\mathrm{S}$ riesig; bei $\alpha = 0^\circ$ gäbe es keine Lösung. Darum hängt jedes belastete Seil etwas durch, und straff gespannte Seile tragen enorme Kräfte.`,
+    short: 'Nie ganz gerade: Die Seilkraft wüchse ohne Grenze.',
+  },
+  cards: [CARD.seile],
+})
+
+const ZR_ROLLE = single({
+  id: 'ph-k-zr-rolle',
+  no: 362,
+  level: 3,
+  fact: 'pulley-axle-force',
+  part: ZR,
+  title: 'Kraft auf eine Umlenkrolle',
+  prompt: T`Ein Seil mit der Seilkraft $F_\mathrm{S}$ läuft über eine feste Umlenkrolle. Wann ist die Kraft auf die Achse der Rolle am größten?`,
+  correct: { id: 'r', text: T`Wenn das Seil ganz umkehrt und beide Stücke parallel laufen: Dann ist sie $2\,F_\mathrm{S}$.` },
+  wrong: [
+    { id: 'f1', text: 'Nie: Eine feste Rolle lenkt das Seil nur um, ihre Achse trägt nichts.', misconception: 'phys-mis-umlenk-ohne-kraft', why: { detailed: 'Halte eine Rolle mit der Hand fest, über die ein belastetes Seil läuft. Spürst du eine Kraft an der Hand?', short: 'Spürt die Halterung eine Kraft?' } },
+    { id: 'f2', text: T`Immer genau $F_\mathrm{S}$, egal wie das Seil läuft.`, misconception: 'phys-mis-umlenk-ohne-kraft', why: { detailed: 'An der Rolle ziehen zwei Seilstücke, jedes mit der Seilkraft. Wie addieren sich zwei Kräfte, und hängt das Ergebnis vom Winkel zwischen ihnen ab?', short: 'Zwei Seilstücke ziehen an der Rolle.' } },
+    { id: 'f3', text: 'Wenn das Seil kaum umgelenkt wird, denn dann ziehen beide Stücke fast in dieselbe Richtung.', misconception: 'phys-mis-umlenk-richtung', why: { detailed: 'Läuft das Seil fast gerade über die Rolle, zieht das ankommende Stück die Rolle nach hinten, das abgehende nach vorn. In welche Richtungen zeigen die beiden Seilkräfte dann?', short: 'Wohin ziehen die beiden Seilstücke die Rolle?' } },
+  ],
+  hint: 'Beide Seilstücke ziehen von der Rolle weg, jedes mit der Seilkraft. Wann zeigen sie in dieselbe Richtung?',
+  explanation: {
+    detailed: T`Auf die Achse wirkt die Resultierende der beiden Seilkräfte. Läuft das Seil fast gerade, ziehen sie fast entgegengesetzt und heben sich nahezu auf. Kehrt das Seil um, ziehen beide Stücke in dieselbe Richtung: $F_\mathrm{A} = 2\,F_\mathrm{S}$. Allgemein $F_\mathrm{A} = 2\,F_\mathrm{S} \sin\frac{\delta}{2}$ mit dem Ablenkwinkel $\delta$.`,
+    short: T`Bei voller Umkehr: $2\,F_\mathrm{S}$.`,
+  },
+  cards: [CARD.seile],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

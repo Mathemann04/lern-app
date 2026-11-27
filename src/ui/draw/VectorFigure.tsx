@@ -240,7 +240,12 @@ export function VectorFigure({ drawing: given, compact = false, label, drag: dra
         const [x2, y2] = project(to)
         const g = arrowGeometry(x1, y1, x2, y2, compact ? 11 : 15)
         if (!g) return null
-        if (arrow.label && q > 0.95 && !compact) labels.push({ key: `a${i}`, x: g.label.x, y: g.label.y, tex: arrow.label, color: COLOR[arrow.color] })
+        if (arrow.label && q > 0.95 && !compact) {
+          // rechts der Laufrichtung: an der Mitte des Pfeils gespiegelt
+          const mid = { x: (g.line.x1 + x2) / 2, y: (g.line.y1 + y2) / 2 }
+          const at = arrow.labelRight ? { x: 2 * mid.x - g.label.x, y: 2 * mid.y - g.label.y } : g.label
+          labels.push({ key: `a${i}`, x: at.x, y: at.y, tex: arrow.label, color: COLOR[arrow.color] })
+        }
         const color = COLOR[arrow.color]
         return (
           <g key={`arrow${i}`} style={{ opacity: arrow.ghost ? 0.45 : 1 }}>

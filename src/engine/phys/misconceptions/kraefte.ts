@@ -35,4 +35,14 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-abstand-linear', name: 'Gravitation fällt einfach mit dem Abstand', wrongText: 'Bei doppeltem Abstand ist die Gravitationskraft halb so groß.' },
   { id: 'phys-mis-abstand-oberflaeche', name: 'Abstand von der Oberfläche statt der Mittelpunkte', wrongText: 'Im Gravitationsgesetz ist der Abstand die Höhe über dem Boden.' },
   { id: 'phys-mis-g-masse', name: 'Schwere Körper haben ein größeres g', wrongText: 'Ein schwerer Körper fällt schneller, weil die Erde ihn mit einem größeren $g$ anzieht.' },
+  // Kräfte addieren und zerlegen (Schritt 3b-1)
+  { id: 'phys-mis-res-immer-groesser', name: 'Resultierende immer größer als jede einzelne Kraft', wrongText: 'Zwei Kräfte zusammen sind immer stärker als jede für sich.' },
+  { id: 'phys-mis-kraefte-pythagoras', name: 'Zwei Kräfte immer mit dem Satz des Pythagoras addiert', wrongText: 'Die resultierende Kraft zweier Kräfte ist immer $\\sqrt{F_1^2 + F_2^2}$.' },
+  { id: 'phys-mis-komponenten-zusaetzlich', name: 'Komponenten oder Resultierende als zusätzliche Kräfte gezählt', wrongText: 'Eine schräge Kraft und ihre beiden Komponenten wirken zusammen auf den Körper.' },
+  { id: 'phys-mis-quer-wirkungslos', name: 'Komponente quer zur Bewegung für wirkungslos gehalten', wrongText: 'Bei einer schrägen Zugkraft zählt nur der Anteil in Fahrtrichtung, der andere bewirkt nichts.' },
+  { id: 'phys-mis-krafteck-reihenfolge', name: 'Reihenfolge im Krafteck ändert das Ergebnis', wrongText: 'Hängt man die Kraftpfeile in anderer Reihenfolge aneinander, kommt eine andere resultierende Kraft heraus.' },
+  { id: 'phys-mis-seile-haelfte', name: 'Jedes Seil trägt die halbe Last', wrongText: 'Hängt eine Last an zwei Seilen, trägt jedes genau die Hälfte ihrer Gewichtskraft.' },
+  { id: 'phys-mis-flach-weniger', name: 'Flaches Seil trägt leichter', wrongText: 'Je flacher ein Seil gespannt ist, desto kleiner ist die Kraft darin.' },
+  { id: 'phys-mis-umlenk-ohne-kraft', name: 'Kraft auf eine Umlenkrolle unterschätzt', wrongText: 'Eine feste Rolle lenkt das Seil nur um; ihre Achse trägt höchstens die Seilkraft.' },
+  { id: 'phys-mis-umlenk-richtung', name: 'Seilkräfte an der Rolle in Laufrichtung gedacht', wrongText: 'Beide Seilstücke ziehen die Rolle in die Richtung, in die das Seil läuft.' },
 ]
