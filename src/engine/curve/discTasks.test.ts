@@ -31,7 +31,7 @@ describe('Kurvendiskussion: Bausteine, Ziehen, Fehler und Karten', () => {
 
   it('zieht nur Nummern mit angekreuzter Funktion und Fragen und baut dieselbe Nummer gleich', () => {
     for (const level of LEVELS)
-      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie'], ['lnfunktion', 'asymptoten'], ['efunktion', 'nullstellen', 'asymptoten'], ['efunktion', 'kruemmung'], ['lnfunktion', 'monotonie', 'kruemmung'], ['efunktion', 'wertemenge'], ['lnfunktion', 'monotonie', 'asymptoten', 'wertemenge']])
+      for (const sel of [['efunktion', 'monotonie'], ['lnfunktion', 'nullstellen'], ['lnfunktion', 'efunktion', 'luecken', 'nullstellen'], ['efunktion', 'nullstellen', 'monotonie'], ['lnfunktion', 'asymptoten'], ['efunktion', 'nullstellen', 'asymptoten'], ['efunktion', 'kruemmung'], ['lnfunktion', 'monotonie', 'kruemmung'], ['efunktion', 'wertemenge'], ['lnfunktion', 'monotonie', 'asymptoten', 'wertemenge'], ['efunktion', 'skizze'], ['lnfunktion', 'nullstellen', 'asymptoten', 'monotonie', 'skizze']])
         for (let i = 0; i < 12; i++) {
           const seed = nextCurveSeed(level, new Set(sel))
           const block = seedBlock(seed)!

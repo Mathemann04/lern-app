@@ -3275,3 +3275,15 @@ Neue Entscheidungen unten anfügen.
   Die Tests der Kurvendiskussion stehen je Stufe in einer eigenen Datei (am Stück 11 Minuten, aufgeteilt etwa 5). Im vollen Lauf auf dem
   Windows-PC überschritten danach zwei schwere Tests anderer Teile ihre eigene Zeitgrenze (allein deutlich darunter): „Gleichungen lösen“
   Stufe 5 jetzt 120 s wie alle Tests, die Fallen beim Ableiten 300 s.
+- 27.11.2026 (M13 Schritt 8b-2b, Sitzung entschieden): Skizze wählen bei e und ln. Die falschen Skizzen behalten die Nullstellen von $f$
+  und haben genau einen typischen Fehler: überall gespiegelt, an der äußersten Nullstelle berührt statt durchgeht (oder umgekehrt), oder an
+  einem Rand ein falscher Grenzwert aus den typischen Fehlern beim Randverhalten (dieselben Fehler wie im Schritt „Grenzwerte an den
+  Rändern“, damit „Warum ist das falsch?“ die Regel nennt). Ein falscher Grenzwert zwingt die Kurve hinter dem äußersten Hoch- oder
+  Tiefpunkt zu einer Umkehr; diese Skizzen zeigen das (ein Hoch- oder Tiefpunkt mehr), weil man genau so zeichnet, wenn man die berechneten
+  Punkte verbindet und dann zum falschen Grenzwert läuft. Ein falscher Grenzwert auf der anderen Seite der $x$-Achse käme nur mit einer
+  Nullstelle mehr aus und fällt weg. Der Schwanz schließt ohne Knick an $f$ an (ein Mischen über ein Stück gab spitze Zacken, wo $f$ schnell
+  wächst). Unter den Skizzen stehen die Zahlen der $x$-Achse, nicht die Stellen wie bei 6b-3 (Stellen wie $e^{-2}$ ließen sich im kleinen
+  Bild nicht sauber setzen). Ab Stufe 3 steht die Skizze meist am Schluss einer ganzen Untersuchung (wie in der Klausur), sonst wäre sie dort
+  zu leicht; bis Stufe 2 allein. Passt eine falsche waagrechte Asymptote $y = c$ nicht ins Bild, wird der Ausschnitt höher (bis zum
+  Fünffachen); ohne das gäbe es bei $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ keine drei falschen Skizzen. Sieben ältere Nummern im Browser-Test
+  fragen jetzt nach der Skizze und sind durch Nummern mit derselben Form ersetzt (2-374, 5-2120, 3-30, 5-391, 2-641, 4-370, 5-514).

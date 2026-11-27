@@ -16,6 +16,7 @@ import { updateSettings } from '../../state/settings.ts'
 import type { PracticeMode } from '../../state/storage.ts'
 import { CardSheetButton } from '../cards/CardSheet.tsx'
 import { FigureDrawing } from '../chem/ChemFigure.tsx'
+import type { DiscSketch } from '../../engine/curve/discSketch.ts'
 import { type SketchChoice, sketchLabel } from '../../engine/curve/sketchChoice.ts'
 import { CurveChoice } from '../draw/CurveChoice.tsx'
 import { CurveSketch } from '../draw/CurveSketch.tsx'
@@ -304,7 +305,7 @@ function ItemResultView({ result: r, typed }: { result: ItemResult; typed: strin
 }
 
 // Antwort mit Namen davor; eine einzelne Formel (Tabelle, Matrix) steht darunter und setzt sich kleiner, bis sie passt
-function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice; marked?: boolean }) {
+function LabeledAnswer({ label, text, sketch, marked = false }: { label: string; text: string; sketch?: SketchChoice | DiscSketch; marked?: boolean }) {
   // Skizze eines Graphen (M13 Schritt 6b-3): das Bild statt der Beschreibung, falsch mit dem falschen Bereich rot
   if (sketch)
     return (

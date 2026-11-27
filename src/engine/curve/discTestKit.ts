@@ -8,7 +8,9 @@ import { type Level, blockSeed } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
 import { CURVE_ERROR_RULES } from './curveErrorRules.ts'
 import { DISC_FAMILIES, type DiscFamily, xNum } from './discFns.ts'
+import { type DiscSketch, type DiscSketchFeatures, describeDiscSketch, discChoiceFigure, discSketchFeatures, discSketchValue } from './discSketch.ts'
 import { DISC_NUMBER, type DiscQuestion, type DiscTask, buildDiscTask, discSetsAt } from './discTasks.ts'
+import { VISIBLE_SHARE, sketchLabel } from './sketchChoice.ts'
 
 // Prüfungen der Kurvendiskussion mit e und ln (M13 Schritt 8a-1), seit 8b-2a aufgeteilt: je Stufe eine Datei discTasks.l<n>.test.ts
 // (laufen gleichzeitig; die eine Datei brauchte mit der Wertemenge über elf Minuten), Bausteine, Ziehen, Fehler und Karten in
@@ -18,8 +20,9 @@ import { DISC_NUMBER, type DiscQuestion, type DiscTask, buildDiscTask, discSetsA
 
 const PER = 80
 // Die Wertemenge (8b-2a) kommt ab Stufe 3 zu zwölf Mengen dazu: dort ein Drittel der Aufgaben (dieselben Funktionen wie ohne sie, sonst
-// dauerte die Datei doppelt so lang); allein die volle Zahl
-const countOf = (qs: readonly DiscQuestion[], count: number) => (qs.length > 1 && qs.includes('wertemenge') ? Math.ceil(count / 3) : count)
+// dauerte die Datei doppelt so lang); allein die volle Zahl. Ebenso die Skizze (8b-2b) zu acht Mengen: dort ein Viertel
+const countOf = (qs: readonly DiscQuestion[], count: number) =>
+  qs.length > 1 && qs.includes('skizze') ? Math.ceil(count / 4) : qs.length > 1 && qs.includes('wertemenge') ? Math.ceil(count / 3) : count
 export const tasksOf = (level: Level, family: DiscFamily, qs: readonly DiscQuestion[], count = PER): DiscTask[] =>
   Array.from({ length: countOf(qs, count) }, (_, i) => buildDiscTask({ level, seed: blockSeed(DISC_NUMBER, i + 1) }, family, qs))
 
@@ -439,6 +442,136 @@ function rangePictureCheck(t: DiscTask, id: string) {
   for (const h of heights) expect(dashed.some((l) => close(l.to[1], h, 1e-9) && close(l.from[1], h, 1e-9)), `${id} Höhe ${h}`).toBe(true)
 }
 
+// ---------------------------------------------------------------- Skizze (8b-2b)
+
+// Merkmale einer Skizze aus ihrer Kurve mit Kommazahlen (ohne die Rechnung der Engine): Nullstellen (berührt oder durch), Umkehrpunkte
+// (Richtungswechsel auf einem feinen Raster), Grenzwerte weit draußen bzw. nah an 0 und Seite der Annäherung, Äste an der Lücke bei 1
+function sketchProblem(fn: DiscTask['fn'], sk: DiscSketch, ft: DiscSketchFeatures): string | null {
+  const g = (x: number) => discSketchValue(fn, sk.variant, x)
+  const { x0, x1, y1: Y } = sk.view
+  const W = x1 - x0
+  const R = fn.domain === 'R'
+  const lo = R ? x0 : 0
+  const xs = Array.from({ length: 3001 }, (_, i) => lo + ((x1 - lo) * i) / 3000).filter((x) => R || x > 0)
+  if (!R) for (let k = 1; k <= 120; k++) xs.push(x1 * Math.pow(10, -k / 10))
+  if (fn.domain === 'pos1') for (let k = 1; k <= 120; k++) xs.push(1 - Math.pow(10, -k / 15), 1 + Math.pow(10, -k / 15))
+  const grid = [...new Set(xs)].filter((x) => x !== 1 || fn.domain !== 'pos1').sort((a, b) => a - b)
+  // Stücke (an der Lücke getrennt)
+  const pieces = fn.domain === 'pos1' ? [grid.filter((x) => x < 1), grid.filter((x) => x > 1)] : [grid]
+  // Nullstellen: an jeder genannten ist g = 0, berührt genau dann, wenn das Vorzeichen daneben gleich ist; sonst wechselt g das
+  // Vorzeichen nirgends
+  const zeros = ft.events.filter((e) => e.kind === 'zero')
+  const d = 1e-3 * W
+  for (const z of zeros) {
+    if (Math.abs(g(z.x)) > 1e-9 * Math.max(1, Y)) return `keine Nullstelle bei ${z.x}`
+    if ((Math.sign(g(z.x - d)) === Math.sign(g(z.x + d))) !== z.touch) return `Nullstelle bei ${z.x}: ${z.touch ? 'berührt nicht' : 'geht nicht durch'}`
+  }
+  for (const piece of pieces) {
+    let last = 0
+    let lastX = 0
+    for (const x of piece) {
+      const y = g(x)
+      if (!Number.isFinite(y)) return `nicht endlich bei ${x}`
+      const s = Math.sign(y)
+      if (s === 0) continue
+      if (last !== 0 && s !== last && !zeros.some((z) => !z.touch && z.x > lastX - 1e-12 && z.x < x + 1e-12)) return `Vorzeichenwechsel zwischen ${lastX} und ${x}`
+      last = s
+      lastX = x
+    }
+  }
+  // Umkehrpunkte in der Reihenfolge von links nach rechts; zwei benachbarte liegen im Bild sichtbar weit auseinander (sonst sähe man
+  // statt Hoch- und Tiefpunkt nur eine flache Stelle; Fund der unabhängigen Prüfung)
+  const turns: ('hoch' | 'tief')[] = []
+  const clip = (y: number) => Math.max(-Y, Math.min(Y, y))
+  for (const piece of pieces) {
+    let dir = 0
+    let prev = g(piece[0])
+    let lastTurn: number | null = null
+    for (const x of piece.slice(1)) {
+      const y = g(x)
+      const step = y - prev
+      if (Math.abs(step) <= 1e-12 * Math.max(1, Math.abs(y))) {
+        prev = y
+        continue
+      }
+      const s = Math.sign(step)
+      if (dir !== 0 && s !== dir) {
+        turns.push(dir > 0 ? 'hoch' : 'tief')
+        if (lastTurn !== null && Math.abs(clip(prev) - clip(lastTurn)) < 0.05 * Y) return `flache Umkehr bei ${x} (${prev} nach ${lastTurn})`
+        lastTurn = prev
+      }
+      prev = y
+      dir = s
+    }
+  }
+  const expected = ft.events.flatMap((e) => (e.kind === 'turn' ? [e.art] : []))
+  if (turns.join(',') !== expected.join(',')) return `Umkehrpunkte ${turns.join(',')} statt ${expected.join(',')}`
+  // Ränder
+  const endProblem = (name: string, e: DiscSketchFeatures['left'], probes: readonly number[]): string | null => {
+    const vs = probes.map(g)
+    const far = vs.at(-1)!
+    if (!Number.isFinite(e.value)) {
+      if (!(Math.sign(far) === Math.sign(e.value) && Math.abs(far) > 10 * Y && Math.abs(far) >= Math.abs(vs[0]))) return `${name}: nicht gegen ${e.value} (${vs.join(', ')})`
+      return null
+    }
+    if (Math.abs(far - e.value) > 1e-3 * Math.max(1, Math.abs(e.value))) return `${name}: nicht gegen ${e.value} (${far})`
+    const side = vs.map((v) => Math.sign(v - e.value)).find((v) => v !== 0)
+    return side === e.side ? null : `${name}: von der falschen Seite`
+  }
+  const leftProbes = R ? [x0 - 2 * W, x0 - 50 * W] : [1e-3 * x1, 1e-5 * x1, 1e-8, 1e-12]
+  const rightProbes = R ? [x1 + 2 * W, x1 + 50 * W] : [10 * x1, 1e6, 1e12]
+  const p = endProblem('links', ft.left, leftProbes) ?? endProblem('rechts', ft.right, rightProbes)
+  if (p) return p
+  const pole = ft.events.find((e) => e.kind === 'pole')
+  if (pole && pole.kind === 'pole') {
+    const [l, r] = [g(1 - 1e-7), g(1 + 1e-7)]
+    if (Math.sign(l) !== pole.left || Math.sign(r) !== pole.right || Math.min(Math.abs(l), Math.abs(r)) < 10 * Y) return `Pol: ${l}, ${r}`
+  }
+  return null
+}
+
+function sketchCheck(t: DiscTask, f: Expr, step: DiscTask['steps'][number], id: string) {
+  expect(step.choices.length, id).toBe(4)
+  const sks = step.choices.map((c) => c.curveSketch as DiscSketch)
+  for (const sk of sks) expect(sk && 'disc' in sk, id).toBe(true)
+  const view = sks[0].view
+  for (const sk of sks) expect(sk.view, id).toEqual(view)
+  const Y = view.y1
+  const grid = Array.from({ length: 601 }, (_, i) => view.x0 + ((view.x1 - view.x0) * i) / 600).filter((x) => Number.isFinite(at(f, x)))
+  // die richtige Skizze ist der Graph der angezeigten Funktion
+  const right = sks[step.choices.findIndex((c) => c.correct)]
+  expect(right.variant.kind, id).toBe('right')
+  for (const x of grid.filter((_, i) => i % 7 === 0)) expect(close(discSketchValue(t.fn, right.variant, x), at(f, x), 1e-9), `${id} Skizze bei ${x}`).toBe(true)
+  step.choices.forEach((c, i) => {
+    const sk = sks[i]
+    const ft = discSketchFeatures(t.fn, view, sk.variant)
+    const name = `${id} ${c.errorRuleId ?? 'richtig'}`
+    expect(c.content, name).toBe(describeDiscSketch(ft))
+    expect(sketchLabel(c.content), name).not.toMatch(/[\\$]/)
+    expect(sketchProblem(t.fn, sk, ft), `${name}: ${c.content}`).toBeNull()
+    // Bild: Asymptoten und Kringel der Skizze, Kurve auf ihrer Funktion, falscher Bereich nur bei falschen
+    const fig = discChoiceFigure(sk)
+    for (const seg of fig.curve) for (const [x, y] of seg.filter((_, k) => k % 23 === 0)) expect(close(discSketchValue(t.fn, sk.variant, x), y, 1e-12), `${name} Kurve`).toBe(true)
+    expect(fig.wrong.length > 0, name).toBe(!c.correct)
+    const vertical = (x: number) => fig.lines.some((l) => l.from[0] === x && l.to[0] === x)
+    if (ft.left.at === 'zero') {
+      expect(vertical(0), `${name} x = 0`).toBe(!Number.isFinite(ft.left.value))
+      expect(fig.holes.some(([x, y]) => x === 0 && y === ft.left.value), `${name} Kringel`).toBe(Number.isFinite(ft.left.value))
+    }
+    expect(vertical(1), `${name} x = 1`).toBe(t.fn.domain === 'pos1')
+    for (const [end, e] of [[-1, ft.left], [1, ft.right]] as const)
+      if (Number.isFinite(e.value) && e.at !== 'zero') expect(fig.lines.some((l) => l.from[1] === e.value && l.to[1] === e.value && (end < 0 ? l.from[0] === view.x0 : l.to[0] === view.x1)), `${name} Asymptote`).toBe(true)
+  })
+  // jede falsche Skizze deutlich anders als die richtige und als die anderen
+  const clip = (y: number) => Math.max(-Y, Math.min(Y, y))
+  const apart = (a: DiscSketch, b: DiscSketch) =>
+    grid.some((x) => {
+      const [u, v] = [discSketchValue(t.fn, a.variant, x), discSketchValue(t.fn, b.variant, x)]
+      return Number.isFinite(u) && Number.isFinite(v) && Math.abs(clip(u) - clip(v)) >= VISIBLE_SHARE * Y
+    })
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) expect(apart(sks[i], sks[j]), `${id} Skizzen ${i} und ${j} zu ähnlich`).toBe(true)
+}
+
 export function checkTask(t: DiscTask) {
   const id = `${t.functionLatex} (${t.ref.level}, ${t.ref.seed}, ${t.questions.join('+')})`
   const f = fOf(t)
@@ -533,7 +666,8 @@ export function checkTask(t: DiscTask) {
       const r = (nr ??= numericRange(f, ctx, fam))
       expect(rangeProblem(correct, r), `${id} ${correct}`).toBeNull()
       for (const w of wrongs) expect(rangeProblem(w, r), `${id} falsch: ${w}`).not.toBeNull()
-    } else throw new Error(`unbekannter Schritt ${step.id}`)
+    } else if (step.id === 'skizze') sketchCheck(t, f, step, id)
+    else throw new Error(`unbekannter Schritt ${step.id}`)
   }
   // Krümmung: f'' ab Stufe 2, Wendepunkte nur, wenn es welche gibt
   if (cc) {
@@ -546,12 +680,20 @@ export function checkTask(t: DiscTask) {
   // Frage nach dem Randverhalten die Grenzwerte ab Stufe 2 als eigener Schritt ohne Begründung
   const ids = t.steps.map((s) => s.id)
   const range = t.questions.includes('wertemenge')
-  expect(ids.includes('rand'), id).toBe(t.questions.includes('asymptoten') || (range && t.ref.level >= 2))
+  const sketch = t.questions.includes('skizze')
+  expect(ids.includes('rand'), id).toBe(t.questions.includes('asymptoten') || ((range || sketch) && t.ref.level >= 2))
   if (ids.includes('rand')) expect(ids.includes('luecke'), id).toBe(t.fn.domain === 'pos1')
   expect(ids.includes('begruendung'), id).toBe(t.questions.includes('asymptoten') && t.ref.level >= 2 && t.fn.edges.reason !== undefined)
-  // Wertemenge: globale Extrema, dann die Wertemenge, zum Schluss
+  // Skizze (8b-2b) zum Schluss; was nicht gefragt ist, nennt der Auftrag
+  if (sketch) {
+    expect(ids.at(-1), id).toBe('skizze')
+    if (!t.questions.includes('nullstellen')) expect(t.instruction, id).toMatch(/\$f\$ hat (die Nullstellen? \$x = |keine Nullstellen)/)
+    if (!t.questions.includes('monotonie') && !range) expect(t.instruction, id).toMatch(/den (Hoch|Tief|Sattel)punkt \$/)
+    if (t.ref.level === 1 && !t.questions.includes('asymptoten')) expect(t.instruction, id).toContain('es gilt ${\\lim_')
+  } else expect(ids.includes('skizze'), id).toBe(false)
+  // Wertemenge: globale Extrema, dann die Wertemenge, zum Schluss (vor der Skizze)
   if (range) {
-    expect(ids.slice(-2), id).toEqual(['global', 'wertemenge'])
+    expect(ids.filter((s) => s !== 'skizze').slice(-2), id).toEqual(['global', 'wertemenge'])
     if (!t.questions.includes('monotonie')) expect(t.instruction, id).toMatch(/^Es ist bekannt: \$f\$ hat den (Hoch|Tief)punkt/)
     if (t.ref.level === 1 && !t.questions.includes('asymptoten')) expect(t.instruction, id).toContain('es gilt ${\\lim_')
   } else expect(ids.includes('global') || ids.includes('wertemenge'), id).toBe(false)
@@ -565,7 +707,7 @@ export function checkTask(t: DiscTask) {
   }
   if (range) rangePictureCheck(t, id)
   else expect(g.lines.some((l) => l.bar), id).toBe(false)
-  if (t.questions.includes('asymptoten') || range) edgePictureCheck(t, f, id)
+  if (t.questions.includes('asymptoten') || range || sketch) edgePictureCheck(t, f, id)
   else {
     expect(g.points.some((p) => p.hollow), id).toBe(false)
     expect(g.views.length, id).toBe(1)

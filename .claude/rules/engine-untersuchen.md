@@ -5,6 +5,9 @@ paths:
   - "e2e/curve.spec.ts"
   - "e2e/tangents.spec.ts"
   - "e2e/discussion.spec.ts"
+  - "src/ui/draw/CurveSketch.tsx"
+  - "src/ui/draw/CurveChoice.tsx"
+  - "src/ui/draw/DiscChoice.tsx"
 ---
 
 # Notizen: Tätigkeit „Funktion untersuchen“ (M13 ab Schritt 6a-1)
@@ -12,7 +15,7 @@ paths:
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
 und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
-8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema fertig, 8b-2b Skizze offen; 8b-3 bis 8b-5 offen),
+8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 bis 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -179,3 +182,34 @@ Einzelheiten unter „… : so gebaut“.
   NaN weit draußen zählt als ∞), `rangeProblem`, `globalProblem`, `rangePictureCheck` (kein leerer Punkt im Inneren des Balkens),
   Zuordnung von `unt-disk-range-limit` (nur am echten Supremum bzw. Infimum, sonst `unt-disk-range-one-edge`); `countOf` (ein Drittel der Aufgaben bei Mengen mit
   Wertemenge außer ihr allein).
+- Skizze bei e und ln (8b-2b, docs/PLAN-M13.md „Skizze wählen bei e und ln: so gebaut“): `DiscQuestion` mit `skizze` (zuletzt in
+  `DISC_QUESTIONS`, Baustein `skizze` wie bei 6b-3). `discPlan` zieht nach der Wertemenge eigens (`SKETCH_SHARE`, `SKETCH_ALONE`; ab Stufe 3
+  sonst zum Schluss einer ganzen Untersuchung: `fullStudy` bzw. `withEdges(SETS.DNM)`), `discSetsAt` hängt `SKETCH_ONLY` und ab Stufe 3 alle
+  Mengen mit `fullStudy` plus `skizze` an (in `blocks.ts` `DISC_WITH_SKETCH` von Hand). `buildDisc`: Grenzwerte ab Stufe 2 selbst, wenn
+  Wertemenge oder Skizze sie brauchen (`ownLimits` gemeinsam), Fakten im Auftrag (`zerosFacts`, `critFacts`, `limitsFacts`), Ergebnisbild mit
+  `monoOf(fn)`. `curve/discSketch.ts`: `DiscSketchVariant` (right, mirror, order mit `at`/`order`/`side`/`eps`, edge mit `end`, `value`,
+  `from`, `start`, `slope`, `scale`, `to` nur zum Zeichnen), `discSketchValue` (order wie `flipFactor` in sketchChoice.ts; edge: bis `from`
+  genau f, dann `tail` mit gleichem Wert und gleicher Steigung), `discSketchView` (symmetrisch, höher für falsche endliche Grenzwerte,
+  flacher bei kleinen Extrema: höchstes auf etwa halber Höhe; bei pos1 bis 2,6-mal die größte Stelle), `TURN_DEPTH`/`TURN_GAP` (neue Umkehr
+  sichtbar; f mit fast gleich hohen Extrema fragt nicht nach der Skizze),
+  `discSketchCandidates` (Fehler aus `fn.edges.*.faults`, je Wert einmal; `edgeOk`: kein Vorzeichenwechsel bis weit draußen, so viele
+  Umkehrungen wie `edgeDirs` sagt, Umkehr im Bild; `differs`), `pickDiscSketchWrongs`, `discSketchFeatures`/`describeDiscSketch` (Ereignisse
+  zero/turn/pole von links nach rechts, Ränder `SketchEnd`), `discChoiceFigure` (Kurve, Asymptoten, Kringel, falscher Bereich),
+  `discSketchStep`. `DiscSketch` = `{ disc, view, variant }` steht in `Choice.curveSketch`/`ExamOption.curveSketch` (Typ `SketchChoice |
+  DiscSketch`, `isDiscSketch`); `ui/draw/CurveChoice.tsx` gibt sie an `DiscChoice.tsx`. `sketchLabel` kennt seit 8b-2b auch `\to`, `\infty`,
+  `\sqrt` und Hochzahlen. Fehler `unt-disk-sketch-sign`, `-order` (Karte `unt-disk-skizze`), dazu die `unt-disk-lim-…`. Tests:
+  `sketchProblem`, `sketchCheck` in `discTestKit.ts` (Mengen mit Skizze ab Stufe 3: ein Viertel der Aufgaben).
+- Oberfläche (aus ui.md hierher verschoben, 27.11.2026; die Datei war an der Grenze von 30 000 Zeichen):
+  - Seit M13 Schritt 6a-3 das Bild „Graph entsteht mit“ `ui/draw/CurveSketch.tsx` (SVG 320 × 250: Bild 200 hoch, darunter das Schema als Streifen;
+    `step.sketch` in der grünen Rückmeldung nach „Richtig!“ über „Weiter“, `task.resultSketch` beim Ergebnis, Lernkarten unter dem Rechenweg).
+    `data-testid="curve-sketch"` mit `data-state` run/done, Merkmale `data-mark` excluded/pole/hole/zero (`data-at`, beim Kringel `data-value`),
+    Felder `data-field` plus/minus/mistake, Kurve `data-curve="f"`, Streifen `data-testid="sketch-scheme"` mit `data-label` (N1, P2, H), verdeckter
+    Ast `data-hidden-branch`, Fehler `data-mistake="pole"`; Knöpfe „Nachzeichnen“ (Ausschnitt wächst von links, 2,6 s) und „Typischen Fehler zeigen“
+    (`data-rule`). Plus und Minus als gezeichnete Kreise (`SignGlyph`), nicht als Schriftzeichen. Browser-Tests in `e2e/curve.spec.ts`. Seit 6b-1 dazu
+    Asymptote (`data-asymptote`), Enden der Kurve (`data-curve="ends"`), Fehler `data-mistake="asymptote"` (Notizen in `engine-untersuchen.md`).
+  - Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
+    `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
+    (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
+  - Seit M13 Schritt 8b-2b Skizzen bei e und ln als Antworten `ui/draw/DiscChoice.tsx` (über `CurveChoice`, wenn `curveSketch` ein `DiscSketch` ist;
+    gleiche Größe und Farben, `data-testid="curve-choice"`, `data-variant` right/mirror/order/edge, unter dem Bild die Zahlen der x-Achse,
+    Asymptoten `data-asymptote`, Kringel `data-hole`, falsch gewählt `data-wrong-range`).

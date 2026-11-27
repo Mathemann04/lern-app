@@ -153,7 +153,7 @@ const BIG = [1e3, 1e4, 1e5]
 // bei GitHub über die Zeitgrenze von 60 Sekunden (20.11.2026); sie läuft deshalb bei jeder vierten Aufgabe einer Menge, also
 // bei 50 von 200, unverändert dicht. Alle anderen Prüfungen laufen bei jeder Aufgabe.
 function checkSketchStep(f: Expr, step: CurveTask['steps'][number], id: string, withFields: boolean) {
-  const figs = step.choices.map((c) => ({ c, fig: choiceFigure(c.curveSketch!) }))
+  const figs = step.choices.map((c) => ({ c, fig: choiceFigure(c.curveSketch as SketchChoice) }))
   const view = figs[0].fig.view
   const Y = view.y1
   for (const { fig } of figs) expect(fig.view, id).toEqual(view)
@@ -167,8 +167,8 @@ function checkSketchStep(f: Expr, step: CurveTask['steps'][number], id: string, 
       const apart = Math.max(...pts.filter(([x]) => Number.isFinite(at(f, x))).map(([x, y]) => Math.abs(clip(y) - clip(at(f, x)))))
       expect(apart, `${id} ${c.errorRuleId}`).toBeGreaterThanOrEqual(VISIBLE_SHARE * Y)
     }
-    checkDescription(c.content, fig, c.curveSketch!, `${id} ${c.errorRuleId ?? 'richtig'}`)
-    if (withFields) checkFields(f, c.curveSketch!, view, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    checkDescription(c.content, fig, c.curveSketch as SketchChoice, `${id} ${c.errorRuleId ?? 'richtig'}`)
+    if (withFields) checkFields(f, c.curveSketch as SketchChoice, view, `${id} ${c.errorRuleId ?? 'richtig'}`)
     // Vorlesetext ohne LaTeX-Befehle
     expect(sketchLabel(c.content), id).not.toMatch(/[\\{}$]/)
   }
