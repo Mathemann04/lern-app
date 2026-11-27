@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, figureScale } from '../../engine/mech/planarFigure.ts'
+import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, figureScale, scalePoints } from '../../engine/mech/planarFigure.ts'
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
 
@@ -112,6 +112,27 @@ function Ground({ x1, x2, y, side = 1 }: { x1: number; x2: number; y: number; si
   return (
     <g>
       <line x1={x1} y1={y} x2={x2} y2={y} stroke={C.beam} strokeWidth={2} />
+      {lines}
+    </g>
+  )
+}
+
+// Schraffur längs der Strecke a–b auf der Seite out (Einheitsvektor im Bild), mit der Fläche selbst (Schritt 2c-2b: Boden, Wand
+// oder schräge Fläche an Walzen)
+function Hatch({ a, b, out }: { a: V; b: V; out: V }) {
+  const L = Math.hypot(b.x - a.x, b.y - a.y)
+  const t = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }
+  // schräg nach hinten wie bei Ground
+  const back = t.x * out.y - t.y * out.x > 0 ? -1 : 1
+  const lines: ReactNode[] = []
+  for (let k = 3; k <= L; k += 5) {
+    const q = add(a, t, k)
+    const e = add(add(q, out, 6), t, back * 4.5)
+    lines.push(<line key={k} x1={r1(q.x)} y1={r1(q.y)} x2={r1(e.x)} y2={r1(e.y)} stroke={C.hatch} strokeWidth={1.2} />)
+  }
+  return (
+    <g>
+      <line x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={2} strokeLinecap="round" />
       {lines}
     </g>
   )
@@ -349,6 +370,26 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
 function contact(s: Extract<PlanarSupport, { kind: 'kontakt' }>, P: V, c: Ctx): ReactNode {
   const n = dirOf(s.normal)
   const h = add(P, n, -HALF)
+  if (s.face) {
+    // ganze Fläche (Walzen, Schritt 2c-2b): knapp hinter dem Berührpunkt, damit sich Fläche und Kreis nicht überdecken;
+    // Schraffur auf der abgewandten Seite, Winkel einer schrägen Fläche an ihrem unteren Ende, „glatt“ unter dem Boden
+    const out = { x: -n.x, y: -n.y }
+    const a = add(c.X(s.face.a), out, 2)
+    const b = add(c.X(s.face.b), out, 2)
+    for (const q of [a, b]) {
+      c.box.add(q)
+      c.box.add(add(q, out, 8))
+    }
+    const flat = Math.abs(n.x) < 1e-6 && n.y < 0
+    if (flat) c.labels.push({ ...add({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, out, 15), tex: '\\text{glatt}', kind: 'small' })
+    const [low, high] = a.y > b.y ? [a, b] : [b, a]
+    return (
+      <g data-support="kontakt" data-face="" data-tilt={s.tilt?.deg}>
+        <Hatch a={a} b={b} out={out} />
+        {s.tilt && angleMark(low, { x: high.x - low.x, y: high.y - low.y }, s.tilt, c.box, c.labels, false, 13)}
+      </g>
+    )
+  }
   if (s.corner) {
     const side = n.x < 0 ? 1 : -1
     const w = 28
@@ -648,6 +689,15 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
       if (d) out.push(d)
     }
   }
+  // Seil zwischen zwei Teilen (Schritt 2c-2b); Punkte am Rand einer Walze kommen gar nicht hierher (Namen innen)
+  for (const t of figure.ties ?? [])
+    for (const [p, q] of [
+      [t.a, t.b],
+      [t.b, t.a],
+    ] as const) {
+      const d = same(p) ? unitTo(X(q)) : null
+      if (d) out.push(d)
+    }
   for (const s of [...figure.supports, ...(figure.ghosts ?? [])]) {
     if (!same(s.at)) continue
     if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
@@ -802,12 +852,11 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
     frame.current = requestAnimationFrame(tick)
   }
   const compact = figure.compact === true
-  // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px
-  const pts: Pt[] = [...figure.members.flatMap((m) => [m.a, m.b])]
+  // Maßstab: höchstens 250 px breit und 150 px hoch, je Meter höchstens 70 px (Punkte wie in der Engine, scalePoints)
+  const pts: Pt[] = scalePoints({ ...figure, release })
   const ghosts = figure.ghosts ?? []
   const ghostLoads = figure.ghostLoads ?? []
-  for (const s of [...figure.supports, ...release, ...ghosts]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
-  for (const l of [...figure.loads, ...ghostLoads]) if (l.kind === 'rope') pts.push(l.pulley)
+  const discs = figure.discs ?? []
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)
   const minX = Math.min(...xs)
@@ -818,8 +867,8 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const X = (p: Pt): V => ({ x: s * (p.x - minX), y: s * (maxY - p.y) })
   const box = new Box()
   const labels: Label[] = []
-  const structX = figure.members.flatMap((m) => [m.a.x, m.b.x])
-  const structY = figure.members.flatMap((m) => [m.a.y, m.b.y])
+  const structX = [...figure.members.flatMap((m) => [m.a.x, m.b.x]), ...discs.flatMap((d) => [d.c.x - d.r, d.c.x + d.r])]
+  const structY = [...figure.members.flatMap((m) => [m.a.y, m.b.y]), ...discs.flatMap((d) => [d.c.y - d.r, d.c.y + d.r])]
   const center = X({ x: (Math.min(...structX) + Math.max(...structX)) / 2, y: (Math.min(...structY) + Math.max(...structY)) / 2 })
   const right = X({ x: Math.max(...structX), y: 0 }).x
   const hits: Hit[] | undefined = tap ? [] : undefined
@@ -828,6 +877,7 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
     box.add(X(m.a), HALF)
     box.add(X(m.b), HALF)
   }
+  for (const d of discs) box.add(X(d.c), d.r * s + 2)
   // Beschriftungen, die beim „Lager lösen“ mit ihrem Teil verblassen bzw. erscheinen
   const tagged = (group: 'release' | 'reaction', draw: () => ReactNode): ReactNode => {
     const from = labels.length
@@ -873,6 +923,15 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   // Namen der Punkte in die freieste Richtung (weg von Stäben, Lagern und Pfeilen), bei Gleichstand nach unten außen
   for (const p of figure.points) {
     const q = X(p.at)
+    // Berührpunkt einer Walze (Schritt 2c-2b): Name innen neben den Punkt, Richtung Mittelpunkt; außen ist zwischen Kreis und
+    // Fläche kein Platz, und die Pfeile dort stehen außen
+    const disc = discs.find((d) => Math.abs(Math.hypot(p.at.x - d.c.x, p.at.y - d.c.y) - d.r) < 1e-6)
+    if (disc) {
+      const m = X(disc.c)
+      const L = Math.hypot(m.x - q.x, m.y - q.y)
+      labels.push({ x: q.x + ((m.x - q.x) * 12) / L, y: q.y + ((m.y - q.y) * 12) / L, tex: p.name, kind: 'point' })
+      continue
+    }
     const busy = occupied(figure, p.at, q, X, c)
     // außerhalb des Drehpfeils, wenn am Punkt ein Moment angreift (Schritt 2a: Ausschnitt mit Einspannung)
     const arc = (figure.reserve ?? figure.reactions ?? []).some((re) => re.kind === 'm' && Math.abs(re.at.x - p.at.x) < 1e-9 && Math.abs(re.at.y - p.at.y) < 1e-9)
@@ -965,6 +1024,20 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
           const a = X(m.a)
           const b = X(m.b)
           return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+        })}
+        {discs.map((d, i) => {
+          const m = X(d.c)
+          return (
+            <g key={`d${i}`} data-disc="">
+              <circle cx={r1(m.x)} cy={r1(m.y)} r={r1(d.r * s)} fill={C.surface} stroke={C.beam} strokeWidth={2.4} />
+              <circle cx={r1(m.x)} cy={r1(m.y)} r={2} fill={C.beam} />
+            </g>
+          )
+        })}
+        {(figure.ties ?? []).map((t, i) => {
+          const a = X(t.a)
+          const b = X(t.b)
+          return <line key={`t${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={1.6} data-tie="" />
         })}
         {(figure.hinges ?? []).map((h, i) => (
           <PartHinge key={`h${i}`} c={X(h)} />

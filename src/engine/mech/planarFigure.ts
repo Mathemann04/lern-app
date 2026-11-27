@@ -21,8 +21,9 @@ export type PlanarSupport =
   | { readonly kind: 'feder'; readonly at: Pt; readonly anchor: Pt; readonly angle: FigAngle | null }
   // glatte Berührung (Schritt 2a): normal = Richtung der Kraft auf das Tragwerk, senkrecht zur Fläche; tilt: Neigung der
   // Fläche gegen die Waagrechte (Winkel im Bild); corner: Kante eines Klotzes, auf der das Tragwerk liegt (dann steht die
-  // Kraft senkrecht zum Tragwerk, normal sagt die Richtung)
-  | { readonly kind: 'kontakt'; readonly at: Pt; readonly normal: number; readonly tilt?: FigAngle; readonly corner?: boolean }
+  // Kraft senkrecht zum Tragwerk, normal sagt die Richtung); face (Schritt 2c-2b, Walzen): die ganze feste Fläche als Strecke
+  // (Boden, Wand, schräge Fläche bis zum Boden) statt des kurzen Stücks am Punkt, der Winkel einer schrägen Fläche am Boden
+  | { readonly kind: 'kontakt'; readonly at: Pt; readonly normal: number; readonly tilt?: FigAngle; readonly corner?: boolean; readonly face?: { readonly a: Pt; readonly b: Pt } }
 
 export type PlanarLoad =
   | { readonly kind: 'force'; readonly at: Pt; readonly theta: number; readonly label: string; readonly angle: FigAngle | null }
@@ -79,6 +80,20 @@ export type PlanarFigure = {
   // Breite für den Maßstab in Bildpunkten statt 250 (Schritt 2c-2a: Drei getrennte Teile mit zwei Lücken behalten den Maßstab
   // des Tragwerks allein, das Bild wird breiter)
   readonly width?: number
+  // Walzen (Schritt 2c-2b): Kreise mit Mittelpunkt und Radius in m, Teile wie die Stäbe (zählen für den Maßstab)
+  readonly discs?: readonly { readonly c: Pt; readonly r: number }[]
+  // Seile zwischen zwei Teilen (Schritt 2c-2b, Stehleiter): dünne Linie von a nach b, solange nicht geschnitten ist
+  readonly ties?: readonly { readonly a: Pt; readonly b: Pt }[]
+}
+
+// Punkte, nach denen sich der Maßstab richtet: Enden der Stäbe, Ränder der Walzen, andere Enden von Stützen, Seilen und Federn,
+// Rollen (gleich in der Engine und in ui/draw/PlanarFigure.tsx)
+export function scalePoints(fig: PlanarFigure): Pt[] {
+  const pts: Pt[] = [...fig.members.flatMap((m) => [m.a, m.b])]
+  for (const d of fig.discs ?? []) pts.push({ x: d.c.x - d.r, y: d.c.y - d.r }, { x: d.c.x + d.r, y: d.c.y + d.r })
+  for (const s of [...fig.supports, ...(fig.release ?? []), ...(fig.ghosts ?? [])]) if (s.kind === 'pendel' || s.kind === 'seil' || s.kind === 'feder') pts.push(s.anchor)
+  for (const l of [...fig.loads, ...(fig.ghostLoads ?? [])]) if (l.kind === 'rope') pts.push(l.pulley)
+  return pts
 }
 
 // Maßstab des Bilds in Pixeln je Meter (ui/draw/PlanarFigure.tsx): höchstens 250 px breit (width, in Stufe 5 des

@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -215,11 +215,16 @@ test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, alle fünf St
   const levels = page.getByRole('radio', { name: /^Stufe \d/ })
   await expect(levels).toHaveCount(5)
   for (const i of [0, 1, 2, 3, 4]) await expect(levels.nth(i)).toBeEnabled()
-  // Stufe 4: Beispielbild mit Gelenk, Stufe 5 mit zwei Gelenken (Schritt 2c-2a)
+  // Stufe 4: Beispielbild mit Gelenk; Stufe 5 mit zwei Gelenken (Schritt 2c-2a), zwei Walzen oder einer Stehleiter mit Gelenk und
+  // Seil (Schritt 2c-2b; das Beispiel ist zufällig)
   await levels.nth(3).check({ force: true })
   await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(1)
   await levels.nth(4).check({ force: true })
-  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(2)
+  const five = page.getByTestId('statics').first()
+  await expect(async () => {
+    const [hinges, discs, ties] = await Promise.all(['[data-hinge]', '[data-disc]', '[data-tie]'].map((s) => five.locator(s).count()))
+    expect(hinges === 2 || discs === 2 || (hinges === 1 && ties === 1), `${hinges} Gelenke, ${discs} Walzen, ${ties} Seile`).toBe(true)
+  }).toPass()
   await expectCleanPage(page, 'Tätigkeit Freischneiden')
   expect(errors).toEqual([])
 })
@@ -329,6 +334,86 @@ for (const seed of [1, 2, 3])
     await expectCleanPage(page, `gelenke.5-${seed} fertig`)
     expect(errors).toEqual([])
   })
+
+// Stufe 5 (Schritt 2c-2b): zwei Walzen aufeinander (Nummer 5: in einer Kiste) und eine Stehleiter mit Seil (Nummer 13). Das Ganze,
+// dann Teil für Teil; über der Frage nach dem zweiten Teil das Freikörperbild des ersten; am Schluss die getrennten Teile
+for (const [seed, plan] of [
+  [5, 'walzen'],
+  [13, 'leiter'],
+] as const)
+  test(`Freischneiden Stufe 5, gelenke.5-${seed}: ${plan === 'walzen' ? 'Walzen aufeinander' : 'Stehleiter mit Seil'}`, async ({ page }) => {
+    test.setTimeout(120_000)
+    const errors = collectErrors(page)
+    const walzen = plan === 'walzen'
+    await page.goto(`./#/ueben/tm-frei/gelenke.5-${seed}`)
+    await expect(page.locator('#question')).toHaveText(walzen ? 'Welches Freikörperbild der beiden Walzen zusammen ist richtig?' : 'Welches Freikörperbild der ganzen Leiter ist richtig?')
+    const task = page.getByTestId('statics')
+    await expect(task).toHaveCount(1)
+    if (walzen) {
+      // zwei Walzen, Boden und Wände als lange glatte Flächen
+      await expect(task.locator('[data-disc]')).toHaveCount(2)
+      await expect(task.locator('[data-face]')).toHaveCount(3)
+    } else {
+      await expect(task.locator('[data-hinge]')).toHaveCount(1)
+      await expect(task.locator('[data-tie]')).toHaveCount(1)
+    }
+    await expect(answers(page)).toHaveCount(4)
+    // am Ganzen bleiben Walzen bzw. Gelenk und Seil im Bild
+    await expect(answers(page).first().getByTestId('statics-choice').locator(walzen ? '[data-disc]' : '[data-tie]')).toHaveCount(walzen ? 2 : 1)
+    await expectCleanPage(page, `gelenke.5-${seed} ganz`)
+    // die erste falsche Wahl zeigt „Warum ist das falsch?“ mit eigenem Text
+    let explained = false
+    for (let i = 0; i < 4; i++) {
+      await answers(page).nth(i).click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await correctFeedback(page).isVisible()) break
+      if (!explained) {
+        await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+        const box = page.locator('div').filter({ has: wrongFeedback(page) }).last()
+        await expect(box).toContainText(/Gelenk|Lager|Kraft|Seil|Fläche|Last|Berühr/)
+        explained = true
+      }
+    }
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.locator('#question')).toHaveText(walzen ? 'Welches Freikörperbild der unteren Walze ist richtig?' : 'Welches Freikörperbild des linken Schenkels ist richtig?')
+    await expect(answers(page)).toHaveCount(4)
+    // ein Teil allein: eine Walze bzw. ein Schenkel, ohne Gelenkring und Seil
+    const one = answers(page).first().getByTestId('statics-choice')
+    if (walzen) await expect(one.locator('[data-disc]')).toHaveCount(1)
+    else await expect(one.locator('[data-hinge], [data-tie]')).toHaveCount(0)
+    await expectCleanPage(page, `gelenke.5-${seed} erster Teil`)
+    await solveStep(page)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    const title = walzen ? 'Obere Walze' : 'Rechter Schenkel'
+    await expect(page.locator('#question')).toContainText(walzen ? 'Auf die untere Walze wirkt in' : 'Auf den linken Schenkel wirken in')
+    const shown = page.getByRole('figure', { name: title, exact: true })
+    await expect(shown).toBeVisible()
+    // das Freikörperbild des ersten Teils: Walzen F_A, F_B, F_C; Schenkel F_A, S, F_Gx, F_Gy
+    await expect(shown.locator('[data-reaction]')).toHaveCount(walzen ? 3 : 4)
+    await expect(answers(page)).toHaveCount(4)
+    await expectCleanPage(page, `gelenke.5-${seed} ${title}`)
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result).toHaveAttribute('data-release', 'done')
+    // Walzen: F_A, F_B, F_D und zweimal F_C; Leiter: F_A, F_B, zweimal S und viermal Gelenkkräfte
+    await expect(result.locator('[data-reaction]')).toHaveCount(walzen ? 5 : 8)
+    await page.getByTestId('release-play').click()
+    await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
+    await expect(page.getByText(walzen ? 'Walzen: Kräfte durch den Mittelpunkt' : 'Stehleiter: Seil zwischen zwei Teilen')).toBeVisible()
+    await expectCleanPage(page, `gelenke.5-${seed} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Lernkarte „Walzen: Kräfte durch den Mittelpunkt“ zeigt zwei Walzen und den neuen typischen Fehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-walzen')
+  await expect(page.getByRole('heading', { name: 'Walzen: Kräfte durch den Mittelpunkt' })).toBeVisible()
+  await expect(page.getByTestId('statics').first().locator('[data-disc]')).toHaveCount(2)
+  await expect(page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' }).first()).toBeVisible()
+  await expect(page.getByText('Kraft zwischen zwei Walzen nicht durch die Mittelpunkte')).toBeVisible()
+  await expectCleanPage(page, 'Karte Walzen')
+  expect(errors).toEqual([])
+})
 
 test('Lernkarte „Mehrere Gelenke: Teil für Teil“ zeigt ein Beispiel mit zwei Gelenken und den typischen Fehler', async ({ page }) => {
   const errors = collectErrors(page)
