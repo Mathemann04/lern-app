@@ -3,6 +3,7 @@ import { chemMockExam, pickMockId } from '../chem/exam/mock.ts'
 import type { Explanation } from '../explain/texts.ts'
 import { mathErrorInfo, mathExamTask } from '../mathExam/index.ts'
 import { MATH_MOCKS, mathMockExam, pickMathMockId } from '../mathExam/mock.ts'
+import { wkErrorInfo, wkExamTask } from '../wk/exam/index.ts'
 import type { MockExam } from './mock.ts'
 import type { ExamTask } from './types.ts'
 
@@ -10,12 +11,13 @@ import type { ExamTask } from './types.ts'
 export function examTaskFor(subject: string, task: number, seed: number): ExamTask | null {
   if (subject === 'chemie') return chemExamTask(task, seed)
   if (subject === 'mathe') return mathExamTask(task, seed)
+  if (subject === 'werkstoffkunde') return wkExamTask(task, seed)
   return null
 }
 
 // Name und „Warum ist das falsch?" eines typischen Fehlers, gleich aus welchem Fach
 export function examErrorInfo(id: string): { name: string; why?: Explanation } | null {
-  return chemErrorInfo(id) ?? mathErrorInfo(id)
+  return chemErrorInfo(id) ?? mathErrorInfo(id) ?? wkErrorInfo(id)
 }
 
 // Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“ oder „mathe-la“) und dieser Nummer

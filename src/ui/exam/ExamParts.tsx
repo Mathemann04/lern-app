@@ -29,6 +29,8 @@ import { points, pointsOf, typedContent } from './examText.ts'
 
 // Eingabe in Kästchen (Mathe, M13) erst bei Bedarf laden: Sie bringt die Mathe-Tastatur mit
 const EntryEditor = lazy(() => import('./EntryEditor.tsx'))
+// Bilder der Werkstoffkunde auf dem Aufgabenblatt (M5 Schritt 3c) erst bei Bedarf laden
+const FigureById = lazy(() => import('../FigureById.tsx').then((m) => ({ default: m.FigureById })))
 
 // Ausgangslage einer Klausuraufgabe auf dem Aufgabenblatt: Text, Angabe als Formel, Hinweise und (M13 Schritt 5b-2a, „Graph
 // ablesen“) der Graph, nach der Abgabe mit den abgelesenen Maßen
@@ -46,6 +48,20 @@ export function TaskGiven({ task, solved }: { task: ExamTask; solved: boolean })
       {graph && <FunctionGraph key={solved ? 'ergebnis' : 'aufgabe'} graph={graph} />}
       {/* nach der Abgabe die ganze Kurve (gebrochen-rationale Funktion, M13 Schritt 6b-2) */}
       {solved && task.resultSketch && <CurveSketch input={task.resultSketch} />}
+      {/* Bild auf dem Blatt und nach der Abgabe die Lösung im Bild (Werkstoffkunde, M5 Schritt 3c: Zustandsdiagramm) */}
+      {(task.figure || (solved && task.resultFigures)) && (
+        <Suspense fallback={null}>
+          {task.figure && <FigureById id={task.figure} />}
+          {solved && task.resultFigures && (
+            <div className="space-y-3" data-testid="result-figures">
+              <p className="text-sm font-semibold text-zinc-700">Lösung im Bild</p>
+              {task.resultFigures.map((id) => (
+                <FigureById key={id} id={id} />
+              ))}
+            </div>
+          )}
+        </Suspense>
+      )}
     </section>
   )
 }

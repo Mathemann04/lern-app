@@ -223,7 +223,7 @@ export function fieldReason(d: Diagram, f: Field): string {
 
 // Schritt „Was liegt vor?“; mode: located (Punkt über die Achsen suchen, beschriftetes Bild), drawn (Punkt im unbeschrifteten
 // Bild), numbers (unbeschriftet, Punkt über die Achsen)
-function fieldStep(rng: Rng, d: Diagram, c: number, t: number, mode: 'located' | 'drawn' | 'numbers', figure: string | undefined, focus?: string): GuidedStep {
+export function fieldStep(rng: Rng, d: Diagram, c: number, t: number, mode: 'located' | 'drawn' | 'numbers', figure: string | undefined, focus?: string): GuidedStep {
   const f = stateAt(d, c, t)!.field
   const wrong =
     mode === 'located'
@@ -308,7 +308,7 @@ export const TYPE_FEATURES: Readonly<Record<DiagramType, string>> = {
 
 const typeAnswer = (type: DiagramType): Answer => ({ key: `typ:${type}`, content: cap(DIAGRAM_TYPE_NAMES[type]) })
 
-function typeStep(rng: Rng, s: PhaseSystem, figure: string | undefined, focus?: string): GuidedStep {
+export function typeStep(rng: Rng, s: PhaseSystem, figure: string | undefined, focus?: string): GuidedStep {
   const wrong = DIAGRAM_TYPES.filter((x) => x !== s.type).map((x) => ({ rule: typeRule(x), ...typeAnswer(x) }))
   return {
     id: 'typ',
@@ -323,7 +323,7 @@ function typeStep(rng: Rng, s: PhaseSystem, figure: string | undefined, focus?: 
   }
 }
 
-function featureStep(rng: Rng, s: PhaseSystem, focus?: string): GuidedStep {
+export function featureStep(rng: Rng, s: PhaseSystem, focus?: string): GuidedStep {
   const wrong = DIAGRAM_TYPES.filter((x) => x !== s.type).map((x) => ({ rule: typeRule(x), key: `merkmal:${x}`, content: TYPE_FEATURES[x] }))
   return {
     id: 'merkmal',
@@ -431,7 +431,7 @@ function phaseNoun(s: PhaseSystem, p: Phase): string {
   return `ein ${p.id === 'A' ? s.a : s.b}-Kristall`
 }
 
-const shareText = (v: number) => (v === 0 || v === 100 ? `$${pct(v)}$ B` : `etwa $${pct(v)}$ B`)
+export const shareText = (v: number) => (v === 0 || v === 100 ? `$${pct(v)}$ B` : `etwa $${pct(v)}$ B`)
 const MIN_APART = 10
 
 // Zusammensetzung einer Phase an der Konode: falsch sind das andere Ende, die Legierung selbst und das Spiegelbild. Alle
@@ -616,7 +616,7 @@ export function coolingAlloys(s: PhaseSystem): readonly number[] {
   return out
 }
 
-function coolingStep(rng: Rng, d: Diagram, c0: number, figure: string | undefined, focus?: string): GuidedStep | null {
+export function coolingStep(rng: Rng, d: Diagram, c0: number, figure: string | undefined, focus?: string): GuidedStep | null {
   const events = coolingEvents(d, c0)
   const seq = events.map((e) => e.kind)
   const correct = { key: coolingText(seq), content: coolingText(seq) }
@@ -838,62 +838,74 @@ export function intervalLines(d: Diagram, c0: number): { label: string; latex?: 
   ]
 }
 
+// Schritte „Ende der Erstarrung“ und „Erstarrungsintervall“ einer Legierung (auch für Klausuraufgabe 9, Schritt 3c); null, wenn
+// sich das Intervall nicht sicher ablesen lässt, zu wenige falsche Werte bleiben oder ein Schritt weniger als drei Antworten hat
+export function intervalSteps(rng: Rng, d: Diagram, c0: number, figure: string | undefined, focus?: string): readonly [GuidedStep, GuidedStep] | null {
+  const s = d.system
+  const own = solidification(d, c0)
+  if (!own) return null
+  const [liq, sol] = [readT(own.start), readT(own.end)]
+  const dT = liq - sol
+  // kleine Intervalle ließen sich nicht sicher ablesen
+  if (dT < temperatureStep(s) / 2) return null
+  const end = endLineOf(own.end)
+  const allWrong = intervalWrongs(d, c0)
+  if (!allWrong.some((w) => !EASY_INTERVAL_RULES.has(w.rule))) return null
+  // gefragter Fehler zuerst, sonst die ersten drei: schwer zu erkennende vor den leichten
+  const wrongValues = [...allWrong.filter((w) => w.rule === focus), ...allWrong.filter((w) => w.rule !== focus)].slice(0, 3)
+  if (wrongValues.length < 2) return null
+  const legierung = T`Legierung mit $c_0 = ${pct(c0)}$ B`
+  // T_Liq liegt an einer gebogenen Linie und ist deshalb gerundet abgelesen
+  const sign = T`\approx`
+  const endStep: GuidedStep = {
+    id: 'ende',
+    title: 'Ende der Erstarrung',
+    question: `${legierung}: An welcher Linie ist sie beim Abkühlen ganz erstarrt?`,
+    choices: choicesOf(rng, LINE_ANSWER(end), endLineWrongs(s, end), focus),
+    hint: 'Gehe bei $c_0$ senkrecht von oben nach unten. Unter welcher Linie liegt keine Schmelze mehr? Trifft die Senkrechte eine Waagrechte, prüfe, ob darunter noch Schmelze übrig ist.',
+    explanation: {
+      detailed: endReason(d, c0, own.end),
+      short: `An der ${LINE_NAMES_DATIVE[end]}.`,
+    },
+    established: T`\text{Ende an der ${LINE_NAMES_DATIVE[end]}}`,
+    cards: ERSTARRUNG,
+    ...(figure ? { figure } : {}),
+  }
+  const intervalStep: GuidedStep = {
+    id: 'intervall',
+    title: 'Erstarrungsintervall',
+    question: T`Wie groß ist das Erstarrungsintervall $\Delta T$ der ${legierung}?`,
+    choices: choicesOf(
+      rng,
+      { key: String(dT), content: `$${kelvin(dT)}$` },
+      wrongValues.map((w) => ({ rule: w.rule, key: String(w.value), content: `$${kelvin(w.value)}$` })),
+      focus,
+    ),
+    hint: T`Lies ab, wo die Senkrechte bei $c_0$ die Liquidus trifft ($T_\text{Liq}$) und wo die Erstarrung endet ($T_\text{Sol}$). Das Intervall ist der Abstand dazwischen.`,
+    explanation: {
+      detailed: T`Die Erstarrung beginnt an der Liquidus bei ${tempText(own.start)} und endet an der ${LINE_NAMES_DATIVE[end]} bei ${tempText(own.end)}: $\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$. Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.`,
+      short: T`$\Delta T ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$.`,
+    },
+    established: T`\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${kelvin(dT)}`,
+    cards: ERSTARRUNG,
+    ...(figure ? { figure } : {}),
+  }
+  return endStep.choices.length < 3 || intervalStep.choices.length < 3 ? null : [endStep, intervalStep]
+}
+
 function intervalTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkCalc | null {
   for (let attempt = 0; attempt < (focus ? 40 : 3); attempt++) {
     const s = rng.pick(SOLID_SYSTEMS)
     const d = diagramOf(s)
     const c0 = rng.pick(coolingAlloys(s))
-    const own = solidification(d, c0)
-    if (!own) continue
+    const steps = intervalSteps(rng, d, c0, figureId(s, ['leer']), focus)
+    if (!steps) continue
+    const own = solidification(d, c0)!
     const [liq, sol] = [readT(own.start), readT(own.end)]
     const dT = liq - sol
-    // kleine Intervalle ließen sich nicht sicher ablesen
-    if (dT < temperatureStep(s) / 2) continue
     const end = endLineOf(own.end)
-    const allWrong = intervalWrongs(d, c0)
-    if (!allWrong.some((w) => !EASY_INTERVAL_RULES.has(w.rule))) continue
-    // gefragter Fehler zuerst, sonst die ersten drei: schwer zu erkennende vor den leichten
-    const wrongValues = [...allWrong.filter((w) => w.rule === focus), ...allWrong.filter((w) => w.rule !== focus)].slice(0, 3)
-    if (wrongValues.length < 2) continue
-    const figure = figureId(s, ['leer'])
     const legierung = T`Legierung mit $c_0 = ${pct(c0)}$ B`
-    // T_Liq liegt an einer gebogenen Linie und ist deshalb gerundet abgelesen
     const sign = T`\approx`
-    const endStep: GuidedStep = {
-      id: 'ende',
-      title: 'Ende der Erstarrung',
-      question: `${legierung}: An welcher Linie ist sie beim Abkühlen ganz erstarrt?`,
-      choices: choicesOf(rng, LINE_ANSWER(end), endLineWrongs(s, end), focus),
-      hint: 'Gehe bei $c_0$ senkrecht von oben nach unten. Unter welcher Linie liegt keine Schmelze mehr? Trifft die Senkrechte eine Waagrechte, prüfe, ob darunter noch Schmelze übrig ist.',
-      explanation: {
-        detailed: endReason(d, c0, own.end),
-        short: `An der ${LINE_NAMES_DATIVE[end]}.`,
-      },
-      established: T`\text{Ende an der ${LINE_NAMES_DATIVE[end]}}`,
-      cards: ERSTARRUNG,
-      figure,
-    }
-    const intervalStep: GuidedStep = {
-      id: 'intervall',
-      title: 'Erstarrungsintervall',
-      question: T`Wie groß ist das Erstarrungsintervall $\Delta T$ der ${legierung}?`,
-      choices: choicesOf(
-        rng,
-        { key: String(dT), content: `$${kelvin(dT)}$` },
-        wrongValues.map((w) => ({ rule: w.rule, key: String(w.value), content: `$${kelvin(w.value)}$` })),
-        focus,
-      ),
-      hint: T`Lies ab, wo die Senkrechte bei $c_0$ die Liquidus trifft ($T_\text{Liq}$) und wo die Erstarrung endet ($T_\text{Sol}$). Das Intervall ist der Abstand dazwischen.`,
-      explanation: {
-        detailed: T`Die Erstarrung beginnt an der Liquidus bei ${tempText(own.start)} und endet an der ${LINE_NAMES_DATIVE[end]} bei ${tempText(own.end)}: $\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$. Eine Temperaturdifferenz ist in Kelvin genauso groß wie in Grad Celsius.`,
-        short: T`$\Delta T ${sign} ${num(liq)}\,^\circ\mathrm{C} - ${num(sol)}\,^\circ\mathrm{C} = ${kelvin(dT)}$.`,
-      },
-      established: T`\Delta T = T_\text{Liq} - T_\text{Sol} ${sign} ${kelvin(dT)}`,
-      cards: ERSTARRUNG,
-      figure,
-    }
-    const steps = [endStep, intervalStep]
-    if (steps.some((x) => x.choices.length < 3)) continue
     if (focus && !steps.some((x) => x.choices.some((ch) => ch.errorRuleId === focus)) && attempt < 39) continue
     return {
       task: {
@@ -901,7 +913,7 @@ function intervalTask(level: Level, rng: Rng, ref: TaskRef, focus?: string): WkC
         instruction: 'Bestimme das Erstarrungsintervall',
         note: 'Das Diagramm hat keine Namen der Felder und Linien.',
         functionLatex: T`c_0 = ${pct(c0)}\ \mathrm{B}`,
-        steps,
+        steps: [...steps],
         cards: ERSTARRUNG,
         resultText: T`Die ${legierung} erstarrt von ${tempText(own.start)} bis ${tempText(own.end)} (${LINE_NAMES[end]}): $\Delta T ${sign} ${kelvin(dT)}$.`,
         resultFigure: figureId(s, []),
