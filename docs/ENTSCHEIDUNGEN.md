@@ -3275,3 +3275,44 @@ Neue Entscheidungen unten anfügen.
   Die Tests der Kurvendiskussion stehen je Stufe in einer eigenen Datei (am Stück 11 Minuten, aufgeteilt etwa 5). Im vollen Lauf auf dem
   Windows-PC überschritten danach zwei schwere Tests anderer Teile ihre eigene Zeitgrenze (allein deutlich darunter): „Gleichungen lösen“
   Stufe 5 jetzt 120 s wie alle Tests, die Fallen beim Ableiten 300 s.
+- 27.11.2026 (M5 Schritt 3c, Sitzung entschieden): Klausurmodus der Werkstoffkunde.
+  - **Aufbau wie Mathe** (`examBlocks` am Fach statt `exam` an den Gebieten wie Chemie): ein Überblick mit allen Klausuraufgaben des
+    geschätzten Bauplans, auch denen, die noch kommen. `ExamBlock.count` und `ExamBlocks.of` sind dafür freiwillig (ohne: „Bauplan geschätzt:
+    Es liegen keine Altklausuren vor“), Punkte $[0, 0]$ heißen „Punkte offen“ (Aufgaben 12 bis 17 zu den Kapiteln 8 bis 14), der Satz zur
+    Probeklausur steht im Katalog (`mockNote`). Mathe sieht genau aus wie vorher.
+  - **„Wiederholen“ über Fragen** (`reviewQuestions`): Werkstoffkunde besteht vor allem aus Wissensfragen wie Chemie; die Karte zählt die heute
+    fälligen Fragen aller Themen und führt zu `#/wiederholen/werkstoffkunde`. Ganze Klausuraufgaben kommen nicht in die Wiederholung (bei Mathe
+    schon); sonst gäbe es zwei Wiederholungen, von denen die Karte nur eine zeigt.
+  - **„Themen üben“ statt „Bausteine üben“** (`ExamBlock.topics`): Eine Klausuraufgabe der Werkstoffkunde gehört zu mehreren Themen. Der Knopf
+    stellt die Mischung des Fachs auf Klausurniveau und kreuzt nur die passenden Themen und Unterthemen an (Aufgabe 9: Diagrammtypen, Felder und
+    Linien, Zustand und Konode, Abkühlkurven, Peritektikum; Hebelgesetz, Phasenanteile, Gefügeanteile, Erstarrungsweg).
+  - **Klausuraufgabe 9 „Zustandsdiagramm“, 12 Punkte** in fünf Teilen auf einem unbeschrifteten Diagramm mit nummerierten Feldern (wie das
+    Aufgabenblatt der Vorlesung): Typ 1 und Merkmal 1, zwei Felder je 1, Abkühlkurve von $c_0$ 2, im markierten Punkt (Legierung $c_1$ bei $T$)
+    Feld, linkes und rechtes Ende der Konode und ein Anteil je 1, Teil e) für $c_0$ 2. Alle Fragen erst „auf Papier“; kein `final`, jede Frage
+    zählt für sich.
+  - **Eigener Punkt für d) (nach der unabhängigen Prüfung):** Zuerst nahmen c) bis e) dieselbe Legierung wie der Hebel. Weil sich über die
+    Achsen fast nur Punkte im großen Feld α + β bzw. A + B sicher ablesen lassen, war die Abkühlkurve in allen Aufgaben „Knick → Haltepunkt“,
+    das Feld in d) zu 90 % fest, und Teil e) verriet den Typ (Erstarrungsintervall genau bei den peritektischen Systemen). Jetzt markiert ein
+    Punkt im Diagramm die Legierung $c_1$ von d) (wie in der Vertiefung, Abstand zu den Linien wie dort und nicht auf der Nummer eines Felds); das
+    Feld wird zuerst gewählt, gleich wahrscheinlich unter allen Zweiphasenfeldern. $c_0$ für c) und e) wird nach der Art seiner Abkühlkurve
+    gewählt (Knick → Haltepunkt, Knick → Knick, mit schwachem Knick, Knick → Haltepunkt → Knick). Die Texte der Schritte nennen die Legierung
+    von d) $c_1$. Unter 1000 Aufgaben: vier Arten von Abkühlkurven (die häufigste 58 %), in d) 62 % Felder mit Schmelze, Teil e) bei
+    eutektischen Systemen beides.
+  - Der Auftrag von d) („lies die Enden der Konode ab“) zeigt, dass dort zwei Phasen liegen; so steht es auch in echten Aufgaben. Die Antworten
+    „nur eine Phase“ bleiben trotzdem, sie prüfen den Denkfehler.
+  - **Nur eutektische (mit und ohne Randlöslichkeit) und peritektische Systeme** (40 : 30 : 30): Beim unmischbaren Typ gibt es keine Konode, und
+    das Zweiphasenfeld der Linse ist so schmal, dass sich über die Achsen kaum ein Punkt sicher ablesen lässt (eine Legierung in zwei von drei
+    Systemen). Als falsche Antwort beim Typ bleiben beide.
+  - **Teil e) je nach Legierung:** Trifft $c_0$ das Eutektikum, meist (65 %) Primärkristalle und ihr Anteil „sobald die Legierung ganz erstarrt
+    ist“ (direkt unter $T_E$, Werte selbst ablesen), sonst Ende der Erstarrung und Erstarrungsintervall (auch peritektisch und im Randfeld). Die
+    Gefügeanteile rechnen ohne Folgefehler: $c_E$ und die Löslichkeitsgrenze sind keine eigenen Fragen. Wiederholung: Aufgabe 9 hat keine
+    Wissensfragen, falsche Antworten zählen nur in die Fehlerstatistik.
+  - **Fragen verraten nichts:** Keine Frage und kein Auftrag nennt eine Phase, eine Linie außer der Liquidus oder den Typ; die Konode heißt
+    „linkes“ und „rechtes Ende“, der Anteil „der Phase am linken Ende“. Ein Test prüft das für 200 Aufgaben.
+  - **Folgefehler beim Hebel:** Der Anteil rechnet mit den eigenen Enden, wenn sie beiderseits von $c_1$ liegen; dann stehen das eigene Ergebnis,
+    seine typischen Fehler und das ganz richtige zur Wahl (mindestens vier Antworten, aufgefüllt mit Fehlern der richtigen Rechnung). Liegt ein
+    eigenes Ende auf der falschen Seite (anderes Ende, $c_1$ selbst), gibt es keinen sinnvollen Hebel, und die Frage rechnet mit den richtigen
+    Enden weiter.
+  - Nach der Abgabe zeigt das Blatt die Lösung im Bild (`ExamTask.figure` und `resultFigures`, allgemein): beschriftetes Diagramm mit Punkt und
+    Konode, Abkühlkurve mit Gefügekreisen. Die Bilder lädt `ExamParts.tsx` erst bei Bedarf. `#/wiederholen/<fach>` verweist jetzt bei allen Fächern
+    mit Klausur-Überblick dorthin (vorher nur Chemie).

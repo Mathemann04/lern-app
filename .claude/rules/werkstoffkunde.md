@@ -244,4 +244,4 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   Aufgabe `generators/festigkeit.ts` (Art `festigkeit`, V beschriftet, K leer und Schritt `aenderung` an `trendAlloys`), acht Fehler
   `wk-hebel-rm-…`; Karte `wk-hebel-festigkeit`. Tests `wk/festigkeit.test.ts`; Browser-Test „Festigkeit über der Zusammensetzung
   (Schritt 3b-2)“ (`2-10009`, `3-10002`; ältere Nummern der Stufen 2 und 3 seit 3b-2 verschoben).
-- Noch nicht gebaut: freier Modus, „Fragen durchsehen“ in der Galerie, Klausur-Karte (3c).
+- Klausurmodus seit 3c (Karte, Überblick, Klausuraufgabe 9 `wk/exam/`): Notizen in `klausur.md`. Noch nicht: freier Modus, Galerie.

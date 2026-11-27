@@ -1,4 +1,6 @@
 import { type Page, expect, test } from '@playwright/test'
+import { totalPoints, truthOf } from '../src/engine/exam/grade.ts'
+import { buildTask9 } from '../src/engine/wk/exam/task9.ts'
 
 // Werkstoffkunde (M5 Schritt 1a): Seite des Fachs mit Gebieten (kommende unter „Demnächst“), Gebiet mit Thema und
 // kommenden Themen, Thema „Werkstoffgruppen“ mit drei benannten Stufen und Unterthemen, eine Wissensfrage, eine Rechnung
@@ -610,5 +612,60 @@ test('Festigkeit über der Zusammensetzung (Schritt 3b-2)', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Festigkeit über der Zusammensetzung', exact: true })).toBeVisible()
   await expect(page.locator('[data-testid="strength-figure"]')).toHaveCount(2)
   await expectCleanPage(page, 'Karte Festigkeit')
+  expect(errors).toEqual([])
+})
+
+// Schritt 3c: Klausur-Karte, Klausur-Überblick mit geschätztem Bauplan, Klausuraufgabe 9 „Zustandsdiagramm“ (Nummern: 4 eutektisch
+// mit Randlöslichkeit und Gefüge, 1 peritektisch mit Erstarrungsintervall, 14 eutektisch fest unlöslich mit Gefüge), „Themen üben“
+test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, Themen üben', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/werkstoffkunde')
+  const card = page.getByRole('region', { name: 'Klausur' })
+  await expect(card.getByTestId('review-none')).toBeVisible()
+  await expect(card.getByTestId('mock-soon')).toBeVisible()
+  await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
+  await expect(page).toHaveURL(/#\/klausur\/werkstoffkunde$/)
+  await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Es liegen keine Altklausuren vor.')
+  await expect(page.getByTestId('exam-task-row')).toHaveCount(17)
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(1)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 3', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 17', exact: true })).toContainText('Punkte offen')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9', exact: true }).getByTestId('confidence')).toHaveText('noch nicht geübt')
+  await expectCleanPage(page, 'Überblick Werkstoffkunde')
+
+  for (const seed of [4, 1, 14]) {
+    const task = buildTask9(seed)
+    const truth = truthOf(task)
+    await page.goto(`./#/klausur/werkstoffkunde/aufgabe/9/${seed}`)
+    await expect(page.getByRole('heading', { name: 'Zustandsdiagramm', level: 1 })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Aufgabe' }).locator('[data-system]').first()).toBeVisible()
+    await expectCleanPage(page, `Aufgabe 9/${seed}`)
+    const items = page.getByTestId('exam-item')
+    const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+    for (const [i, id] of ids.entries()) {
+      const item = items.nth(i)
+      const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+      if (await reveal.isVisible()) await reveal.click()
+      const { build, option } = truth.get(id)!
+      await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+    }
+    await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+    await expect(page.getByTestId('exam-score')).toHaveText(`${totalPoints(task)} von ${totalPoints(task)} Punkten`)
+    await expect(page.getByTestId('result-figures').locator('[data-system]').first()).toBeVisible()
+    await expectCleanPage(page, `Aufgabe 9/${seed} Auswertung`)
+  }
+
+  await page.goto('./#/klausur/werkstoffkunde')
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9', exact: true }).getByTestId('confidence')).toHaveText('sicher')
+  await page.getByRole('listitem', { name: 'Klausuraufgabe 9', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
+  await expect(page).toHaveURL(/#\/mischen\/werkstoffkunde$/)
+  await expect(page.getByRole('checkbox', { name: 'Werkstoffgruppen', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Zustandsdiagramme lesen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Hebelgesetz und Gefüge', exact: true })).toBeChecked()
+  // Unterthemen: ohne „Begriffe und Gültigkeit“ bzw. ohne Massen, Atomprozent und Festigkeit
+  await expect(page.getByRole('button', { name: 'Unterthemen: 5 von 6' })).toBeVisible()
+  await page.getByRole('button', { name: 'Unterthemen: 4 von 7' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Gefügeanteile', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Gewichts- und Atomprozent', exact: true })).not.toBeChecked()
   expect(errors).toEqual([])
 })

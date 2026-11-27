@@ -2,7 +2,7 @@
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3b-2 fertig** (26.11.2026,
-Stand je Schritt unter „Schritte“). Nächster Schritt: 3c (Klausur-Karte, Klausur-Überblick, Klausuraufgabe 9).
+Stand je Schritt unter „Schritte“). Nächster Schritt: 4 (Zugversuch; vorher teilen).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -434,7 +434,15 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Wissensfragen (drei je Stufe, Bilder im Ergebnis, auf Klausurniveau vom Verlauf zum Diagramm), Aufgabe „Welcher Verlauf passt?“ (V
      beschriftet, K unbeschriftet und dazu „etwas mehr B“ an einer markierten Legierung), zwölf Denkfehler, acht Rechenfehler, Lernkarte
      „Festigkeit über der Zusammensetzung“. Zustandsdiagramm mit Zusatz `s<c>` (Senkrechte einer Legierung).
-   - **3c:** Klausur-Karte, Klausur-Überblick (alle Klausuraufgaben, fehlende als „kommt noch“) und Klausuraufgabe 9.
+   - **3c (fertig, 27.11.2026, lokal ohne GitHub):** Klausur-Karte oben auf der Seite des Fachs („Wiederholen“ über die fälligen Fragen
+     aller Themen wie Chemie, „Probeklausur“ kommt bald, „Klausur-Überblick“), Klausur-Überblick mit dem geschätzten Bauplan („Bauplan
+     geschätzt: Es liegen keine Altklausuren vor“, Aufgaben 1 bis 17, 12 bis 17 mit „Punkte offen“, je Aufgabe „Themen üben“ = Mischung der
+     passenden Themen auf Klausurniveau) und Klausuraufgabe 9 „Zustandsdiagramm“ (12 Punkte, `wk/exam/task9.ts`): unbeschriftetes Diagramm
+     eines erfundenen Systems mit nummerierten Feldern auf dem Blatt; a) Typ und Merkmal (2), b) Phasen in zwei nummerierten Feldern (2),
+     c) Abkühlkurve der Legierung $c_0$ (2), d) Phasen in einem markierten Punkt (eigene Legierung $c_1$ bei $T$), beide Enden der Konode
+     und ein Anteil mit dem Hebelgesetz, mit den eigenen Enden weitergerechnet (4), e) für $c_0$ Primärkristalle und ihr Anteil (nur, wenn
+     sie das Eutektikum trifft) oder Ende der Erstarrung und Erstarrungsintervall (2). Nach der Abgabe das beschriftete Diagramm mit Punkt und Konode und die Abkühlkurve mit den
+     Gefügekreisen. Abweichung vom Plan: ohne Linse und unmischbaren Typ (docs/ENTSCHEIDUNGEN.md).
 4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.

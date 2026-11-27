@@ -17,6 +17,8 @@ import {
   areaById,
   courseById,
   courseOfCards,
+  examSubjectOf,
+  examTaskOf,
   isAreaAvailable,
   isChemCourse,
   isFreeAt,
@@ -237,6 +239,32 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
         expect(max).toBeGreaterThanOrEqual(block.points[0])
         expect(max).toBeLessThanOrEqual(block.points[1])
       }
+  })
+
+  it('Werkstoffkunde (M5 Schritt 3c): geschätzter Bauplan, fertige Klausuraufgaben wie in der Engine, Themen spielbar', async () => {
+    const { WK_EXAM_TASKS, wkExamTask } = await import('../engine/wk/exam/index.ts')
+    const { totalPoints } = await import('../engine/exam/grade.ts')
+    const wk = subjectById('werkstoffkunde')!
+    const { blocks, points, of, reviewQuestions } = wk.examBlocks!
+    expect(of).toBeUndefined()
+    expect(reviewQuestions).toBe(true)
+    expect(blocks.map((b) => b.task)).toEqual(blocks.map((_, i) => i + 1))
+    expect(blocks.filter((b) => b.ready).map((b) => b.task)).toEqual(Object.keys(WK_EXAM_TASKS).map(Number))
+    // Kapitel 1 bis 7 mit geschätzten Punkten, die übrigen noch offen; zusammen nicht mehr als die ganze Klausur
+    expect(blocks.filter((b) => b.points[1] > 0).map((b) => b.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    expect(blocks.reduce((s, b) => s + b.points[1], 0)).toBeLessThanOrEqual(points)
+    for (const block of blocks.filter((b) => b.ready))
+      for (let seed = 1; seed <= 20; seed++) expect(totalPoints(wkExamTask(block.task, seed)!)).toBe(block.points[1])
+    const courses = wk.areas.flatMap((a) => a.courses)
+    for (const block of blocks)
+      for (const topic of block.topics ?? []) {
+        const course = courses.find((c) => c.id === topic.course)
+        expect(course, `${block.title}: ${topic.course}`).toBeDefined()
+        for (const part of topic.parts) expect(course!.parts?.map((x) => x.id), `${block.title}: ${part}`).toContain(part)
+      }
+    expect(examSubjectOf('werkstoffkunde')).toBe(wk)
+    expect(examTaskOf('werkstoffkunde', 9)?.title).toBe('Zustandsdiagramm')
+    expect(examTaskOf('werkstoffkunde', 3)).toBeUndefined()
   })
 })
 

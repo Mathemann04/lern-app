@@ -107,6 +107,10 @@ export type ExamTask = {
   readonly resultGraph?: GraphFigure
   // Bild „Graph entsteht mit“ nach der Abgabe (M13 Schritt 6b-2, gebrochen-rationale Funktion): die ganze Kurve mit allen Merkmalen
   readonly resultSketch?: SketchInput
+  // Bild auf dem Aufgabenblatt und Bilder nach der Abgabe als Id (Werkstoffkunde oder Chemie, ui/FigureById.tsx; M5 Schritt 3c:
+  // unbeschriftetes Zustandsdiagramm, danach beschriftet mit Punkt und Konode und die Abkühlkurve)
+  readonly figure?: string
+  readonly resultFigures?: readonly string[]
   readonly parts: readonly ExamPart[]
   // Form der Aufgabe für die Abwechslung (M13, Mathe): gleich bei Aufgaben, die sich nur in den Zahlen unterscheiden
   readonly form?: string

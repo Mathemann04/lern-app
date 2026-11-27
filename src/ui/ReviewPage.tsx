@@ -83,7 +83,7 @@ export default function ReviewPage({ subject: subjectId }: { subject: string }) 
         <a href="#/" className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-5 font-medium text-on-accent hover:bg-accent-800">
           Zur Startseite
         </a>
-        {subject.mock && (
+        {(subject.mock || subject.examBlocks) && (
           <a href={examOverviewHref(subject.id)} className="inline-flex min-h-11 items-center rounded-xl border border-zinc-300 px-5 font-medium hover:bg-zinc-50">
             Klausur-Überblick
           </a>

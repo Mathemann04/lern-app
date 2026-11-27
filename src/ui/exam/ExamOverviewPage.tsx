@@ -1,7 +1,7 @@
 import { useExamPractice } from '../../state/examPractice.ts'
 import { type MockRecord, useMockHistory, useMockSession } from '../../state/mockExam.ts'
 import { dueReviewsOf, examTaskReviews, waitingReviewCount } from '../../state/reviews.ts'
-import { setCourseLevel, setSkippedParts } from '../../state/settings.ts'
+import { setCourseLevel, setMixLevel, setMixSkipped, setSkippedParts } from '../../state/settings.ts'
 import { AreaIcon } from '../AreaIcon.tsx'
 import { BackLink } from '../BackLink.tsx'
 import { type MockInfo, type Subject, mocksOf, subjectById, subjectCourseIds } from '../catalog.ts'
@@ -16,14 +16,16 @@ import {
   pointsText,
   practiceSelection,
   shortDate,
+  topicsSelection,
 } from '../examOverview.ts'
-import { courseHref, examTaskHref, mockHref, reviewHref, subjectHref } from '../routes.ts'
+import { courseHref, examTaskHref, mixHref, mockHref, reviewHref, subjectHref } from '../routes.ts'
 
 // Klausur-Überblick (S11, #/klausur/<fach>): je Klausuraufgabe, wie sicher sie sitzt (aus den letzten drei Versuchen,
 // ui/examOverview.ts), mit „Üben"; darunter letzte und beste Probeklausur und die heute fällige Wiederholung. In Mathe
 // (M13) je Baustein der Klausur eine Zeile mit Häufigkeit und Punkten, „Klausuraufgabe üben" und „Bausteine üben";
-// Bausteine ohne Klausuraufgabe grau mit „kommt noch". Ohne Engine und KaTeX. Die Seite im Blaugrün der App, jede Zeile
-// in der Farbe ihres Gebiets bzw. ihrer Tätigkeit.
+// Bausteine ohne Klausuraufgabe grau mit „kommt noch". Werkstoffkunde (M5 Schritt 3c): geschätzter Bauplan ohne Altklausuren,
+// je Klausuraufgabe „Themen üben“ (Mischung der passenden Themen), Wiederholung über die Fragen wie bei Chemie. Ohne Engine und
+// KaTeX. Die Seite im Blaugrün der App, jede Zeile in der Farbe ihres Gebiets bzw. ihrer Tätigkeit.
 
 export default function ExamOverviewPage({ subject: subjectId }: { subject: string }) {
   const subject = subjectById(subjectId)!
@@ -42,20 +44,32 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
             Versuchen je Aufgabe, geübt oder in der Probeklausur.
           </p>
         ) : (
-          blocks && (
+          blocks &&
+          (blocks.of !== undefined ? (
             <p className="text-pretty text-zinc-600">
               {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. Die Klausur besteht seit Jahren aus denselben
               Bausteinen; hier steht, wie oft jeder in den letzten {blocks.of} Klausuren vorkam und wie viele Punkte er brachte. Wie sicher du bist,
               zählt aus deinen letzten drei Versuchen. Die App übt ohne Taschenrechner, mit genauen Ergebnissen; in den letzten Klausuren
               war er meist erlaubt.
             </p>
-          )
+          ) : (
+            <div className="space-y-2 text-pretty text-zinc-600">
+              <p className="font-medium text-zinc-700" data-testid="plan-estimated">
+                Bauplan geschätzt: Es liegen keine Altklausuren vor.
+              </p>
+              <p>
+                {subject.title}: {blocks.minutes} Minuten, {blocks.points} Punkte. Aufgaben und Punkte hat die App aus der Vorlesung geschätzt; Aufgaben zu
+                Kapiteln, die noch fehlen, stehen grau da. Wie sicher du bist, zählt aus deinen letzten drei Versuchen. Taschenrechner und Formelsammlung sind
+                erlaubt.
+              </p>
+            </div>
+          ))
         )}
       </div>
 
       <section aria-labelledby="overview-tasks" className="space-y-3">
         <h2 id="overview-tasks" className="text-xl font-semibold">
-          {blocks ? 'Bausteine der Klausur' : 'Klausuraufgaben'}
+          {blocks?.of !== undefined ? 'Bausteine der Klausur' : 'Klausuraufgaben'}
         </h2>
         <ul className="space-y-3">
           {examTasksOf(subject).map((info) => (
@@ -67,8 +81,8 @@ export default function ExamOverviewPage({ subject: subjectId }: { subject: stri
       {mocksOf(subject).map((info) => (
         <MockSection key={info.key} info={info} history={history} />
       ))}
-      {blocks && <p className="text-sm text-pretty text-zinc-600">Die ganze Probeklausur (90 Minuten, 100 Punkte) kommt, sobald die Klausuraufgaben zur Analysis da sind.</p>}
-      {mock ? <ReviewSection subject={subject} /> : <ExamReviewSection subject={subject} />}
+      {blocks && <p className="text-sm text-pretty text-zinc-600">{blocks.mockNote}</p>}
+      {mock || blocks?.reviewQuestions ? <ReviewSection subject={subject} /> : <ExamReviewSection subject={subject} />}
     </main>
   )
 }
@@ -128,6 +142,7 @@ function TaskRow({ subject, info, confidence }: RowProps) {
         )}
         <div className="flex flex-wrap gap-2">
           {info.practice && <PracticeBlocksLink subject={subject} practice={info.practice} />}
+          {info.topics && <PracticeTopicsLink subject={subject} topics={info.topics} />}
           {ready && (
             <a
               href={examTaskHref(subject.id, task)}
@@ -157,6 +172,26 @@ export function PracticeBlocksLink({ subject, practice }: { subject: Subject; pr
       className="inline-flex min-h-11 shrink-0 items-center rounded-xl border-2 border-accent-600 px-4 font-medium text-accent-700 hover:bg-accent-50"
     >
       Bausteine üben
+    </a>
+  )
+}
+
+// „Themen üben" (Werkstoffkunde, M5 Schritt 3c): zur Mischung des Fachs, nur die passenden Themen und Unterthemen angekreuzt,
+// auf der höchsten Stufe
+export function PracticeTopicsLink({ subject, topics }: { subject: Subject; topics: NonNullable<ExamTaskInfo['topics']> }) {
+  const selection = topicsSelection(subject, topics)
+  if (!selection) return null
+  return (
+    <a
+      href={mixHref(subject.id)}
+      onClick={() => {
+        setMixSkipped(subject.id, selection.skipCourses)
+        for (const { course, skip } of selection.skipParts) setSkippedParts(course, skip)
+        setMixLevel(subject.id, selection.level)
+      }}
+      className="inline-flex min-h-11 shrink-0 items-center rounded-xl border-2 border-accent-600 px-4 font-medium text-accent-700 hover:bg-accent-50"
+    >
+      Themen üben
     </a>
   )
 }
