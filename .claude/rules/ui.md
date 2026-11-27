@@ -281,13 +281,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Fehler `data-testid="ladder-mistake"` mit `data-rule`. Knöpfe „Aneinandersetzen“ bzw. „Abzählen“. Browser-Tests in `e2e/logs.spec.ts`.
 - Seit M13 Schritt 6a-1 die Tätigkeit „Funktion untersuchen“ (Ton `fuchsia`, Bild `curve` in `AreaIcon.tsx`: zwei Äste an einer gestrichelten
   Polstelle, Kringel), nur geführt (`free: false`, „Frei kommt bald“). Lernkarten-Beispiele `{ unt: … }` als `TaskLines`. Browser-Test `e2e/curve.spec.ts`.
-- Seit M13 Schritt 6a-3 das Bild „Graph entsteht mit“ `ui/draw/CurveSketch.tsx` (SVG 320 × 250: Bild 200 hoch, darunter das Schema als Streifen;
-  `step.sketch` in der grünen Rückmeldung nach „Richtig!“ über „Weiter“, `task.resultSketch` beim Ergebnis, Lernkarten unter dem Rechenweg).
-  `data-testid="curve-sketch"` mit `data-state` run/done, Merkmale `data-mark` excluded/pole/hole/zero (`data-at`, beim Kringel `data-value`),
-  Felder `data-field` plus/minus/mistake, Kurve `data-curve="f"`, Streifen `data-testid="sketch-scheme"` mit `data-label` (N1, P2, H), verdeckter
-  Ast `data-hidden-branch`, Fehler `data-mistake="pole"`; Knöpfe „Nachzeichnen“ (Ausschnitt wächst von links, 2,6 s) und „Typischen Fehler zeigen“
-  (`data-rule`). Plus und Minus als gezeichnete Kreise (`SignGlyph`), nicht als Schriftzeichen. Browser-Tests in `e2e/curve.spec.ts`. Seit 6b-1 dazu
-  Asymptote (`data-asymptote`), Enden der Kurve (`data-curve="ends"`), Fehler `data-mistake="asymptote"` (Notizen in `engine-untersuchen.md`).
+- Bilder der Tätigkeit „Funktion untersuchen“ (`CurveSketch.tsx` seit 6a-3, `CurveChoice.tsx` seit 6b-3, `DiscChoice.tsx` seit 8b-2b): Notizen in `engine-untersuchen.md`.
 - Seit M13 Schritt 6b-2: Tastatur `curve` (`CURVE_KEYBOARD`: Semikolon, x, Hochzahlen, Klammern), `ExamEntries.hint` über den Kästchen im
   `EntryEditor`, `EntryGroup.name` auch bei `number`; `TaskGiven` zeigt nach der Abgabe `ExamTask.resultSketch` als `CurveSketch`.
 - Seit M5 Schritt 2c-1 „Im Bild antippen“ allgemein (`Choice.spot` = Nummer einer Stelle in `step.figure`): `TaskScreen.tsx`
@@ -296,9 +290,6 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
 - Seit M5 Schritt 2c-2 „Beschriften“ (`MatchRow.spot`, `isLabelStep`): `ui/guided/SpotLabels.tsx` zeichnet das Bild selbst, darunter
   `label-picker` (`data-spot`, Namen als Knöpfe), Liste „Beschriftung“ (`data-row`, `data-verdict`); `SpotTap.found` ist eine Menge, neu
   `active`. Einzelheiten in `werkstoffkunde.md`.
-- Seit M13 Schritt 6b-3: Skizzen als Antworten `ui/draw/CurveChoice.tsx` (`Choice.curveSketch`, `ExamOption.curveSketch`; SVG 240 breit, Stellen darunter,
-  `data-testid="curve-choice"`, falsch gewählt `data-wrong-range` rot; in der Klausur zwei Spalten, Auswertung mit Bild); `CurveSketch` mit „Herauszoomen“
-  (`data-testid="zoom-out"`, `data-zoom` start/run/out, dann „Zurück zum Ausschnitt“).
 - Seit M13 Schritt 7b schreibt `FunctionGraph` die Namen der Punkte (`GraphPoint.label`) rechts oberhalb dazu (`data-label`).
 - Seit M13 8b-2a: `GraphLine.bar` als Balken (7 px, `data-bar`), z. B. $W_f$ an der y-Achse.
 - Seit M13 Schritt 7d „Berührstelle ziehen“ in `FunctionGraph` (`graph.sweep`): Zustand `sweepRun` gehört zu seinem `sweep` (anderer Graph: wieder

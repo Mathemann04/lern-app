@@ -1,5 +1,6 @@
 import type { GraphFigure } from '../analysis/graph.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { EntryGroup, FreeVerdict, KeyboardSpec } from '../check/freeTask.ts'
 import type { Explanation } from '../explain/texts.ts'
@@ -26,7 +27,7 @@ export type ExamOption = {
   // Antwort als Bild (Id aus engine/chem/figures.ts), z. B. eine Lewis-Formel; content beschreibt es in Worten
   readonly figure?: string
   // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, Klausuraufgabe 1 e); content beschreibt sie in Worten
-  readonly curveSketch?: SketchChoice
+  readonly curveSketch?: SketchChoice | DiscSketch
   // „Warum ist das falsch?" nur für diese Antwort (sonst der Text des Fehlers)
   readonly why?: Explanation
 }

@@ -41,8 +41,8 @@ export const SKETCH_RULES = ['unt-sketch-sign', 'unt-sketch-zero-order', 'unt-sk
 // ---------------------------------------------------------------- Kurve einer Skizze
 
 // s(t) = t(3 − t²)/2 für |t| < 1, sonst das Vorzeichen von t: stetig differenzierbar, bei 0 wie 1,5·t
-const blend = (t: number) => (Math.abs(t) >= 1 ? Math.sign(t) : (t * (3 - t * t)) / 2)
-const smooth = (u: number) => {
+export const blend = (t: number) => (Math.abs(t) >= 1 ? Math.sign(t) : (t * (3 - t * t)) / 2)
+export const smooth = (u: number) => {
   const v = Math.min(1, Math.max(0, u))
   return v * v * (3 - 2 * v)
 }
@@ -205,8 +205,16 @@ export function describeSketch(f: SketchFeatures): string {
 
 // Beschreibung einer Skizze für Vorlesehilfen: ohne LaTeX-Befehle (Brüche als a/b, Klammern, Betragsstrich) (Fund der unabhängigen Prüfung)
 export function sketchLabel(content: string): string {
-  let s = content.replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/\\mid/g, '|').replace(/\\,|\\ /g, ' ').replace(/\\cdot/g, '·')
-  for (let i = 0; i < 4 && s.includes('\\frac'); i++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+  // seit 8b-2b auch Grenzwerte und Zahlen mit e (Skizzen bei e und ln)
+  let s = content.replace(/\$/g, '').replace(/\\left|\\right/g, '').replace(/\\mid/g, '|').replace(/\\,|\\ /g, ' ').replace(/\\cdot/g, '·').replace(/\\to/g, '→').replace(/\\infty/g, '∞').replace(/\\sqrt/g, '√')
+  // Hochzahlen und Wurzeln ohne geschweifte Klammern (e^{2} → e^2, √{e} → √e, länger in runden Klammern), von innen nach außen, damit
+  // auch Brüche wie \frac{1}{e^{2}} zu 1/e^2 werden
+  const plain = (e: string) => (e.length > 1 ? `(${e})` : e)
+  for (let i = 0; i < 4 && /\\frac|\^\{|√\{/.test(s); i++)
+    s = s
+      .replace(/\^\{([^{}]*)\}/g, (_, e: string) => `^${plain(e)}`)
+      .replace(/√\{([^{}]*)\}/g, (_, e: string) => `√${plain(e)}`)
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
   return s.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim()
 }
 

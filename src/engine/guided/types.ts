@@ -13,6 +13,7 @@ import type { TangentInput } from '../analysis/tangent.ts'
 import type { FactorFigure } from '../powers/factorFigure.ts'
 import type { LadderFigure } from '../logs/ladder.ts'
 import type { SketchInput } from '../curve/sketch.ts'
+import type { DiscSketch } from '../curve/discSketch.ts'
 import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
@@ -61,8 +62,8 @@ export type Choice = {
   // dieser Fehler (z. B. „Normalkraft vergessen“), und whyMissed sagt, warum sie dazugehört
   readonly missedRuleId?: string
   readonly whyMissed?: Explanation
-  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“); content beschreibt sie in Worten
-  readonly curveSketch?: SketchChoice
+  // Antwort als Skizze eines Graphen (M13 Schritt 6b-3, „Welche Skizze passt zu f?“; seit 8b-2b auch bei e und ln: DiscSketch); content beschreibt sie in Worten
+  readonly curveSketch?: SketchChoice | DiscSketch
   // „Im Bild antippen“ (allgemein, seit M5 Schritt 2c-1): Die Antwort ist eine nummerierte Stelle im Bild des Schritts
   // (step.figure), z. B. ein Feld eines Zustandsdiagramms; spot ist ihre Nummer im Bild, content nennt sie für Knöpfe und
   // Vorlesehilfen („Feld 3“). Haben alle Antworten eine Stelle, lässt sich jede im Bild antippen; dieselben Antworten stehen
