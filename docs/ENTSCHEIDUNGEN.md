@@ -3375,3 +3375,6 @@ Neue Entscheidungen unten anfügen.
     Form zählen, wie die Körper in „Gewicht und Gravitation“.
   - **Falsche Zahlen** stehen mindestens 6 % neben der Lösung und 3 % auseinander, bei Beträgen gemessen am größeren der beiden Werte (falsche
     Werte liegen oft Zehnerpotenzen daneben), bei Komponenten an der größten Kraft und bei Richtungen an $100^\circ$.
+  - **Zeitgrenze:** Der Test „mit einem Fehler im Fokus“ in `phys/fall.test.ts` (allein etwa 35 s) überschritt im vollen Lauf auf dem PC
+    zweimal die 120 s; er hat jetzt 300 s wie die Fallen beim Ableiten. Ebenfalls nur unter Last rot und einzeln grün: die Browser-Tests
+    „Linearkombination“, „Probeklausur Nur lineare Algebra“ und der Offline-Test der Startseite.
