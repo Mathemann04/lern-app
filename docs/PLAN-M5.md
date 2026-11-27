@@ -1,8 +1,9 @@
 # Plan für Meilenstein 5: Werkstoffkunde
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
-2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3b-2 fertig** (26.11.2026,
-Stand je Schritt unter „Schritte“). Nächster Schritt: 4 (Zugversuch; vorher teilen).
+2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
+Schritt 4 geteilt, **4a-1 fertig** (27.11.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 4a-2 (Kennwerte aus Messwerten,
+Zugprüfmaschine).
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
@@ -443,7 +444,26 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      und ein Anteil mit dem Hebelgesetz, mit den eigenen Enden weitergerechnet (4), e) für $c_0$ Primärkristalle und ihr Anteil (nur, wenn
      sie das Eutektikum trifft) oder Ende der Erstarrung und Erstarrungsintervall (2). Nach der Abgabe das beschriftete Diagramm mit Punkt und Konode und die Abkühlkurve mit den
      Gefügekreisen. Abweichung vom Plan: ohne Linse und unmischbaren Typ (docs/ENTSCHEIDUNGEN.md).
-4. **Zugversuch:** σ-ε-Kurve aus Kennwerten mit Lupe und Antippen, Thema, Klausuraufgabe 3.
+4. **Zugversuch**, geteilt (27.11.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **4a-1 (fertig, 27.11.2026, lokal ohne GitHub):** Engine `wk/tensile.ts` (σ-ε-Kurve aus erfundenen, typischen Kennwerten
+     von vier Gruppen: unlegierter Baustahl mit ausgeprägter Streckgrenze, Vergütungsstahl, Aluminium- und Titanlegierung ohne;
+     Gesamtdehnung = bleibende Dehnung + σ/E nach Regeln §8, Maximum bei $A_g + R_m/E$, Bruch bei $A + \sigma_\text{Bruch}/E$;
+     E-Moduln 210, 70 und 110 GPa neu in der Kennwerttabelle). Bild „σ-ε-Kurve“ `wk-zv:…` mit Lupe für den steilen Anfang (Kasten
+     unter der Kurve, gestrichelter Streifen an der σ-Achse), Kennwerte mit Namen oder nummeriert zum Antippen, vier Bereiche
+     nummeriert, 0,2-%-Parallele, Rückfederungsgeraden. Thema `wk-zugversuch` spielbar in drei Stufen mit den Unterthemen
+     „Spannung, Dehnung und Hooke“ und „Kennwerte aus der Kurve“: Rechnungen nach Schema 6 (G: $\sigma = F/S_0$, $\varepsilon$,
+     $\sigma = E\varepsilon$; V: Rundprobe, Dehnung und Verlängerung aus $E$; K: gilt Hooke?, größte Kraft ohne bleibende
+     Verformung, kleinster Durchmesser, Verlängerung in mm bei Längen in m; Dehnung an der Grenze nur mit ausgeprägter Streckgrenze, weil bei $R_{p0,2}$ schon 0,2 % bleiben) und Antippen in der Kurve (G Kennwert nach Namen, V
+     nach Bedeutung oder Bereich, K $R_{p0,2}$ ohne Parallele bzw. Stelle und Bereich). 18 Wissensfragen (sechs je Stufe), 28
+     Denkfehler, 28 Fehler (18 Rechen-, 10 Ablesefehler), drei Lernkarten, gezieltes Üben, Klausur-Überblick: Aufgabe 3 mit
+     „Themen üben“. Abweichung: Abwechslung mindestens 24 Formen unter 200 (nur zwei Aufgabenarten; mehr mit 4a-2 und 4b).
+   - **4a-2:** Kennwerte aus Messwerten (Schema 7: $R_e$, $R_m$, $A$, $Z$, Streckgrenzenverhältnis; $R_{p0,2}$ und Kennwerte aus
+     der Kurve ablesen mit Raster), bleibende aus gesamter Dehnung (Schema 13), Unterthema „Maschine und Ablauf“ (Bild
+     Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 15 je Stufe. „Extra hoch“ (neues Bild).
+   - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
+     Kraft-Verlängerung umrechnen), Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen,
+     gleiche Last bei anderem Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
+   - **4c:** Klausuraufgabe 3 „Zugversuch“ (10 Punkte: Kennwerte aus Messwerten, Kurve deuten, Schraubenklasse). „Hoch“.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
 7. **Kerbschlagbiegeversuch** mit Klausuraufgabe 5 (rückwärts wie die Musteraufgabe).
@@ -606,6 +626,26 @@ unten), **Mischkristall ohne Verfestigung** (`wk-hebel-rm-mk-gerade`, $R_m = (1 
 **Mischkristall und Kristallgemisch verwechselt** (`wk-hebel-rm-feld`, Begründung mit gelöstem Stoff im Feld mit zwei Phasen oder
 umgekehrt), **Seite von $c_E$ nicht beachtet** (`wk-hebel-rm-seite`, übereutektisch „mehr Eutektikum“), **gelösten Stoff verwechselt**
 (`wk-hebel-rm-geloest`, im β-Mischkristall „mehr B, mehr gelöst“); „Fremdatome machen weicher“ wieder `wk-hebel-rm-mk-sinkt`.
+
+Seit Schritt 4a-1 (Zugversuch, `errorRulesZug.ts`; Katalogbeispiele und Gegenrechnung jeder Antwort in `src/engine/wk/zug.test.ts`).
+Rechnungen (`generators/zugHooke.ts`): **kN und N nicht umgerechnet** (`wk-zv-kn`, $\sigma = \frac{24\,\mathrm{kN}}{80\,\mathrm{mm^2}}$),
+**Querschnitt durch Kraft** (`wk-zv-kehrwert`), **Kraft mal Querschnitt** (`wk-zv-produkt`), **$\pi d^2$ ohne /4**
+(`wk-zv-kreis-ohne-4`, auch als Folgefehler in Spannung und Kraft), **Umfang statt Fläche** (`wk-zv-kreis-umfang`, $\pi d$; beim
+Durchmesser $S/\pi$), **Radius und Durchmesser verwechselt** (`wk-zv-kreis-radius`, $\frac{\pi (d/2)^2}{4}$, beim Durchmesser
+$\sqrt{S/\pi}$), **Dehnung als Zahl statt in %** (`wk-zv-dehnung-zahl`), **Anfangslänge durch Verlängerung**
+(`wk-zv-dehnung-kehrwert`), **neue Länge statt Verlängerung** (`wk-zv-neue-laenge`, $\frac{l_0 + \Delta l}{l_0}$ bzw.
+$l_0 + \Delta l$), **E in GPa nicht umgerechnet** (`wk-zv-e-gpa`, Faktor 1000), **Dehnung in % direkt eingesetzt**
+(`wk-zv-dehnung-prozent`, Faktor 100), **Hooke falsch umgestellt** (`wk-zv-hooke-kehrwert`, $\varepsilon = E/\sigma$), **m nicht in
+mm umgerechnet** (`wk-zv-m-mm`), **mit $R_m$ statt $R_e$ gerechnet** (`wk-zv-rm-statt-re`), **Wurzel vergessen**
+(`wk-zv-wurzel-vergessen`, $d_0 = \frac{4S_0}{\pi}$), **mit $R_m$ statt $R_e$ verglichen** (`wk-zv-elastisch-rm`, „Hooke gilt, weil
+$\sigma < R_m$“), **Spannung und Grenze falsch verglichen** (`wk-zv-vergleich`, „Nein, denn $\sigma > R_{eH}$“ bei kleinerer Spannung),
+**E-Modul als Festigkeit** (`wk-zv-e-festigkeit`, „Ja, denn $\sigma < E$“). Antippen in der σ-ε-Kurve
+(`generators/zugTippen.ts`): **obere und untere Streckgrenze verwechselt** (`wk-zv-reh-rel`), **Zugfestigkeit und Bruch verwechselt**
+(`wk-zv-rm-bruch`), **Streckgrenze und Zugfestigkeit verwechselt** (`wk-zv-rm-streckgrenze`), **$R_{p0,2}$ bei 0,2 % Gesamtdehnung**
+(`wk-zv-rp-gesamt`), **Einschnürung ab der Streckgrenze** (`wk-zv-einschnuerung-re`), **bleibend erst ab der Einschnürung**
+(`wk-zv-bleibend-einschnuerung`), sonst **andere Stelle** (`wk-zv-punkt-verwechselt`); Bereiche: **gleichmäßige Dehnung und
+Einschnürung verwechselt** (`wk-zv-bereich-einschnuerung`), **Lüdersbereich und elastisch verwechselt** (`wk-zv-bereich-lueders`), sonst
+`wk-zv-bereich-verwechselt`.
 
 ## Offene Fragen an den Nutzer
 

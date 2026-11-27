@@ -55,7 +55,10 @@ describe('Klausuraufgaben im Katalog', () => {
     const first = topicsSelection(wk, rows[0].topics!)!
     expect(first.skipParts).toEqual([{ course: 'wk-gruppen', skip: [] }])
     expect(first.skipCourses).toContain('wk-hebelgesetz')
-    expect(topicsSelection(wk, [{ course: 'wk-zugversuch', parts: [] }])).toBeNull()
+    expect(topicsSelection(wk, [{ course: 'wk-eigenschaften', parts: [] }])).toBeNull()
+    // seit Schritt 4a-1: Aufgabe 3 übt das Thema „Zugversuch“, die Klausuraufgabe selbst kommt noch
+    expect(rows[2].ready).toBe(false)
+    expect(topicsSelection(wk, rows[2].topics!)!.skipParts).toEqual([{ course: 'wk-zugversuch', skip: [] }])
   })
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {

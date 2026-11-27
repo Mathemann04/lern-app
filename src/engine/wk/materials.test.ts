@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ratToNumber } from '../rational.ts'
-import { LIGHT_HEAVY_LIMIT, METALS, PHASE_DIAGRAM_MELTING, densityOf, meltingPointOf } from './materials.ts'
+import { E_MODULI, LIGHT_HEAVY_LIMIT, METALS, PHASE_DIAGRAM_MELTING, densityOf, meltingPointOf } from './materials.ts'
 
 // Gegenprobe der Kennwerttabelle (Regeln §3) mit einer zweiten, unabhängigen Quelle: dem Periodensystem von PubChem (NIH),
 // abgerufen am 16.11.2026 (https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV), Werte wie dort: Dichte in g/cm³,
@@ -55,6 +55,16 @@ describe('Werkstoffkunde: Kennwerttabelle', () => {
       expect(metal.group, metal.id).not.toBe('eisen')
     }
     expect(calc.some((m) => m.id === 'Sn')).toBe(false)
+  })
+
+  it('E-Moduln für den Zugversuch liegen in den Spannen der Tabellen (Stahl 200 bis 215, Aluminium 68 bis 72, Titan 105 bis 120 GPa)', () => {
+    const ranges: Readonly<Record<string, readonly [number, number]>> = { stahl: [200, 215], aluminium: [68, 72], titan: [105, 120] }
+    expect(Object.keys(E_MODULI).sort()).toEqual(Object.keys(ranges).sort())
+    for (const [group, e] of Object.entries(E_MODULI)) {
+      const [lo, hi] = ranges[group]
+      expect(e, group).toBeGreaterThanOrEqual(lo)
+      expect(e, group).toBeLessThanOrEqual(hi)
+    }
   })
 
   it('Schmelztemperaturen nur für Zustandsdiagramme (Bi, Cd) wie in einer zweiten Quelle (tec-science, bis 1 K)', () => {

@@ -1,6 +1,7 @@
 import type { Explanation } from '../explain/texts.ts'
 import { HEBEL_ERROR_RULES } from './errorRulesHebel.ts'
 import { ZUSTAND_ERROR_RULES } from './errorRulesZustand.ts'
+import { ZUG_ERROR_RULES } from './errorRulesZug.ts'
 
 // Typische Rechenfehler der Werkstoffkunde (M5, Katalog in docs/PLAN-M5.md, „Katalog der Rechenfehler“). Vorsilbe „wk-“,
 // Denkfehler der Wissensfragen „wk-mis-“ (misconceptions/). Der Text nennt den Fehler und die Regel, verrät aber nicht das
@@ -157,6 +158,8 @@ export const WK_ERROR_RULES: readonly WkErrorRule[] = [
   ...ZUSTAND_ERROR_RULES,
   // ---------------------------------------------------------------- Hebelgesetz und Gefüge (Schritt 3a-1)
   ...HEBEL_ERROR_RULES,
+  // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)
+  ...ZUG_ERROR_RULES,
 ]
 
 const BY_ID = new Map(WK_ERROR_RULES.map((r) => [r.id, r]))

@@ -29,6 +29,7 @@ import { WK_ERROR_RULES } from './wk/errorRules.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
 import { HEBEL_MISCONCEPTIONS } from './wk/misconceptions/hebel.ts'
+import { ZUG_MISCONCEPTIONS } from './wk/misconceptions/zug.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -96,6 +97,10 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   'wk-hebelgesetz': [
     ...HEBEL_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...WK_ERROR_RULES.filter((r) => r.course === 'wk-hebelgesetz').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
+  'wk-zugversuch': [
+    ...ZUG_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zugversuch').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(

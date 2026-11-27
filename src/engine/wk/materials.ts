@@ -60,3 +60,10 @@ export const PHASE_DIAGRAM_MELTING: Readonly<Record<string, number>> = { Bi: 271
 export const meltingPointOf = (symbol: string): number | undefined => metalById(symbol)?.melt ?? PHASE_DIAGRAM_MELTING[symbol]
 
 export const densityOf = (metal: Metal): Rational => parseDecimal(metal.density)!
+
+// E-Modul in GPa für den Zugversuch (M5 Schritt 4a-1): Richtwerte je Werkstoffgruppe, mit denen Aufgaben und Kurven rechnen
+// (jede Aufgabe nennt den Wert). Stahl 210 GPa (in Tabellen 200 bis 215 GPa für unlegierte Stähle; Eisen 211 GPa),
+// Aluminiumlegierungen 70 GPa (reines Aluminium 68 bis 70 GPa), Titanlegierungen 110 GPa (Titan 105 bis 120 GPa). Quellen:
+// Wikipedia „Young's modulus“ und „Elastic properties of the elements (data page)“, Tabelle bei codecogs.com (page/1132),
+// abgerufen über eine Websuche am 27.11.2026. Gegenprobe mit den Spannen in materials.test.ts.
+export const E_MODULI: Readonly<Record<'stahl' | 'aluminium' | 'titan', number>> = { stahl: 210, aluminium: 70, titan: 110 }

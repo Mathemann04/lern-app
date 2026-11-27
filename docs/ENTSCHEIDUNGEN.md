@@ -3390,6 +3390,35 @@ Neue Entscheidungen unten anfügen.
   zu leicht; bis Stufe 2 allein. Passt eine falsche waagrechte Asymptote $y = c$ nicht ins Bild, wird der Ausschnitt höher (bis zum
   Fünffachen); ohne das gäbe es bei $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ keine drei falschen Skizzen. Sieben ältere Nummern im Browser-Test
   fragen jetzt nach der Skizze und sind durch Nummern mit derselben Form ersetzt (2-374, 5-2120, 3-30, 5-391, 2-641, 4-370, 5-514).
+- 27.11.2026 (M5 Schritt 4a-1, Spur D, Sitzung entschieden): Zugversuch, erster Teil.
+  - **Schritt 4 geteilt** in 4a-1 (Kurve mit Lupe, Antippen, Spannung, Dehnung und Hooke), 4a-2 (Kennwerte aus Messwerten und aus der
+    Kurve ablesen, bleibende Dehnung, Zugprüfmaschine beschriften), 4b (Proben und Schraubenklassen, Werkstoffklassen vergleichen, wahre
+    Spannung, Bruchbilder) und 4c (Klausuraufgabe 3). Grund wie bei 2 und 3: Jeder Teil soll sicher in eine Sitzung passen; die Kurve mit
+    Lupe ist das größte neue Stück und trägt alle späteren Teile.
+  - **Kennwerte erfunden, aber typisch** (wie die erfundenen Zweistoffsysteme): vier Gruppen, unlegierter Baustahl mit ausgeprägter
+    Streckgrenze, Vergütungsstahl, Aluminium- und Titanlegierung ohne. Die App nennt keine Werkstoffnummern oder Normwerte, nur die
+    Gruppe; so muss kein Kennwert aus einer Norm stimmen. Die E-Moduln (Stahl 210, Aluminium 70, Titan 110 GPa) stehen mit Quelle in der
+    Kennwerttabelle; jede Aufgabe nennt die Werte, mit denen sie rechnet.
+  - **Form der Kurve** aus den Kennwerten nach Regeln §8 (Gesamtdehnung, Maximum bei $A_g + R_m/E$, Bruch bei $A + \sigma_\text{Bruch}/E$):
+    Hookesche Gerade, bei ausgeprägter Streckgrenze kurzer Abfall von $R_{eH}$ auf $R_{eL}$ und Lüdersbereich; sonst ein stetiger Übergang,
+    der bei $R_{p0,2}$ genau 0,2 % bleibende Dehnung hat (Ramberg-Osgood), damit die Parallele die Kurve wirklich dort schneidet.
+    Verfestigung bis $R_m$ mit waagrechter Tangente genau bei $A_g$; ohne ausgeprägte Streckgrenze eine Mischung aus steilem und
+    quadratischem Anstieg, weil ein glatter Anschluss allein die Kurve schon lange vor $A_g$ fast waagrecht machte (fand der Test).
+  - **Lupe statt verzerrter Achse:** Maßstäblich steht die Hookesche Gerade fast senkrecht. Ein Kasten rechts unten unter der Kurve zeigt
+    den Anfang gedehnt (gestrichelter Streifen an der σ-Achse mit Verbindungslinie); dort stehen Streckgrenzen, $R_{p0,2}$ und die
+    Parallele. Damit der Kasten frei bleibt, liegen Streckgrenze und Bruch mindestens bei 60 % von $R_m$, und die Engine verwirft die
+    seltenen Kennwerte, bei denen die Kurve ihm zu nahe käme. $A_g$ neben $A_{gt}$ lässt sich maßstäblich nicht antippen (sie liegen
+    fast übereinander); das sagt die Lernkarte, Fragen dazu kommen als Wissensfragen.
+  - **Bereiche antippen nur mit ausgeprägter Streckgrenze** (elastisch, Lüdersbereich, gleichmäßige Dehnung, Einschnürung): Ohne
+    ausgeprägte Streckgrenze gibt es keine scharfe Grenze zwischen elastisch und plastisch.
+  - **Abwechslung:** Abweichung von den Kennzahlen aus M2b, mindestens 24 Formen unter 200 Aufgaben je Stufe, keine öfter als 20-mal
+    (gemessen 33, 24, 33, höchstens 16). Das Thema hat erst zwei Aufgabenarten; 4a-2 und 4b bringen weitere.
+  - **Nach der unabhängigen Prüfung:** Dehnung und Verlängerung „an der Grenze“ nur noch bei Baustahl (an $R_{eH}$ endet die Hookesche
+    Gerade); bei Aluminium und Titan bleiben an $R_{p0,2}$ schon 0,2 %, dort fragt die Aufgabe nur Kraft bzw. Durchmesser mit der
+    Dehngrenze als Grenze, und elastisch belastete Stäbe liegen höchstens bei 70 % der Grenze. „Gilt Hooke?“ hat Antworten mit „Ja“ und
+    „Nein“ in beiden Fällen (neuer Fehler `wk-zv-vergleich`); vorher war die richtige oft die einzige mit „Nein“. Falsche Werte nur aus
+    Fehlern, die im Schritt selbst entstehen können (kein „$\pi d^2$ ohne /4“ in der Spannung, wenn $S_0$ schon feststeht). Texte der
+    Ablesefehler als Prüffragen ohne die gesuchte Stelle; vier Wissensfragen mit eigener Erklärung, weil die allgemeine die Lösung verriet.
 - 27.11.2026: M11 Schritt 2c-3 (Freischneiden frei an mehreren Teilen: Stufen 4 und 5, Spur C, lokal ohne GitHub).
   Entscheidungen:
   - **Die Teile stehen schon getrennt im Bild** (wie das Ergebnis des geführten Modus), die Lasten schon an ihrem Teil, die
