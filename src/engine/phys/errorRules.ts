@@ -2940,6 +2940,217 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Einheit und Richtung prüfen.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte addieren und zerlegen (Schritt 3b-1)
+  {
+    id: 'phys-zer-betraege-addiert',
+    course: KRAEFTE,
+    name: 'Beträge der Kräfte einfach addiert',
+    wrongFormula: T`F_1 = 3\,\mathrm{N},\ F_2 = 4\,\mathrm{N} \text{ im rechten Winkel}\colon\ F_\mathrm{R} = 7\,\mathrm{N}`,
+    why: {
+      detailed: T`Kräfte sind Vektoren: Sie addieren sich mit ihrer Richtung, nicht mit ihren Beträgen. Die Summe der Beträge kommt nur heraus, wenn beide Kräfte in dieselbe Richtung zeigen. Sonst ist die resultierende Kraft die Diagonale des Kräfteparallelogramms und kürzer; im Krafteck ist der direkte Weg vom Anfang zur letzten Spitze kürzer als der Umweg über die einzelnen Pfeile. Rechne mit den Komponenten oder mit dem Winkel zwischen den Kräften.`,
+      short: 'Kräfte mit ihrer Richtung addieren: Diagonale des Parallelogramms.',
+    },
+  },
+  {
+    id: 'phys-zer-betraege-abgezogen',
+    course: KRAEFTE,
+    name: 'Beträge der Kräfte abgezogen',
+    wrongFormula: T`F_\mathrm{R} = \left|F_1 - F_2\right| \text{ im rechten Winkel}`,
+    why: {
+      detailed: T`Die Differenz der Beträge gilt nur, wenn die beiden Kräfte genau entgegengesetzt zeigen. Stehen sie im rechten Winkel, heben sie sich überhaupt nicht auf: Die resultierende Kraft ist dann sogar größer als jede einzelne, sie ist die Hypotenuse des rechtwinkligen Dreiecks aus beiden.`,
+      short: 'Nur entgegengesetzte Kräfte ziehen sich ab.',
+    },
+  },
+  {
+    id: 'phys-zer-wurzel-vergessen',
+    course: KRAEFTE,
+    name: 'Wurzel beim Betrag vergessen',
+    wrongFormula: T`F_\mathrm{R} = F_1^2 + F_2^2`,
+    why: {
+      detailed: T`$F_x^2 + F_y^2$ ist das **Quadrat** der resultierenden Kraft, es hätte sogar die Einheit $\mathrm{N^2}$. Erst die Wurzel daraus ist die Kraft. Prüfe die Größenordnung: Die resultierende Kraft ist nie größer als die Summe der Beträge der einzelnen Kräfte.`,
+      short: 'Zum Schluss die Wurzel ziehen.',
+    },
+  },
+  {
+    id: 'phys-zer-rechter-winkel',
+    course: KRAEFTE,
+    name: 'Gerechnet, als stünden die Kräfte senkrecht aufeinander',
+    wrongFormula: T`\varphi = 60^\circ\colon\ F_\mathrm{R} = \sqrt{F_1^2 + F_2^2}`,
+    why: {
+      detailed: T`Der Satz des Pythagoras und $\tan\gamma = \frac{F_2}{F_1}$ gelten nur, wenn die beiden Kräfte einen rechten Winkel einschließen. Bei jedem anderen Winkel trägt die eine Kraft auch längs der anderen bei; im Kräfteparallelogramm kommt dafür das Glied mit $\cos\varphi$ dazu. Einen rechten Winkel darfst du nur annehmen, wo die Aufgabe ihn nennt.`,
+      short: 'Pythagoras nur bei einem rechten Winkel.',
+    },
+  },
+  {
+    id: 'phys-zer-kosinus-vorzeichen',
+    course: KRAEFTE,
+    name: 'Minus statt Plus im Kräfteparallelogramm (Winkel des Kraftecks genommen)',
+    wrongFormula: T`F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 - 2\,F_1 F_2 \cos\varphi}`,
+    why: {
+      detailed: T`Mit Minus ist das der Kosinussatz für den Winkel **im Krafteck**, zwischen $F_1$ und dem an seine Spitze gehängten $F_2$; dieser Winkel ist $180^\circ - \varphi$. Gegeben ist aber der Winkel $\varphi$ zwischen den Kräften am gemeinsamen Angriffspunkt, und mit ihm steht ein Plus da. Probe: Bei $\varphi = 0^\circ$ (gleiche Richtung) müssen sich die Beträge addieren.`,
+      short: T`Probe bei $\varphi = 0^\circ$: Die Beträge müssen sich addieren.`,
+    },
+  },
+  {
+    id: 'phys-zer-winkel-bezug',
+    course: KRAEFTE,
+    name: 'Winkel gegen die falsche Bezugsrichtung gemessen',
+    wrongFormula: T`\tan\gamma = \frac{F_1}{F_2}`,
+    why: {
+      detailed: T`Der Tangens ist Gegenkathete durch Ankathete. Gesucht ist der Winkel an der Bezugsrichtung (an $F_1$ bzw. an der $x$-Achse oder der Waagerechten): Was längs dieser Richtung liegt, liegt am Winkel an und gehört in den Nenner. Mit dem Kehrwert bekommst du den Winkel gegen die andere Richtung, die beiden ergänzen sich zu $90^\circ$.`,
+      short: 'Die Seite längs der Bezugsrichtung gehört in den Nenner.',
+    },
+  },
+  {
+    id: 'phys-zer-sin-statt-tan',
+    course: KRAEFTE,
+    name: 'Sinus mit zwei Katheten gebildet',
+    wrongFormula: T`\sin\gamma = \frac{F_2}{F_1}`,
+    why: {
+      detailed: T`Der Sinus ist Gegenkathete durch **Hypotenuse**. $F_1$ und $F_2$ sind im Kräfteparallelogramm aber beide Katheten; die Hypotenuse ist die resultierende Kraft. Das Verhältnis der beiden Katheten ist der Tangens.`,
+      short: 'Zwei Katheten: Tangens.',
+    },
+  },
+  {
+    id: 'phys-zer-komponente-vergessen',
+    course: KRAEFTE,
+    name: T`Anteil von $F_2$ längs $F_1$ vergessen`,
+    wrongFormula: T`\tan\gamma = \frac{F_2 \sin\varphi}{F_1}`,
+    why: {
+      detailed: T`Liegt $F_1$ auf der $x$-Achse, trägt auch die schräge Kraft $F_2$ zur $x$-Richtung bei, nicht nur zur Querrichtung. Im Nenner muss die ganze $x$-Komponente der resultierenden Kraft stehen, also auch dieser Anteil von $F_2$.`,
+      short: T`Auch $F_2$ hat einen Anteil längs $F_1$.`,
+    },
+  },
+  {
+    id: 'phys-zer-quadrant',
+    course: KRAEFTE,
+    name: 'Quadrant übersehen',
+    wrongFormula: T`F_x < 0\colon\ \gamma = \arctan\frac{F_y}{F_x}`,
+    why: {
+      detailed: T`Der Taschenrechner gibt mit $\arctan$ nur Winkel zwischen $-90^\circ$ und $90^\circ$, also immer eine Richtung mit einem Anteil nach rechts. Ist die $x$-Komponente negativ, zeigt die Kraft nach links, und $\gamma$ liegt zwischen $90^\circ$ und $270^\circ$: Dann kommen $180^\circ$ dazu. Lies den Quadranten an den Vorzeichen der beiden Komponenten ab.`,
+      short: 'Den Quadranten an den Vorzeichen der Komponenten ablesen.',
+    },
+  },
+  {
+    id: 'phys-zer-sin-cos',
+    course: KRAEFTE,
+    name: 'sin und cos vertauscht',
+    wrongFormula: T`\alpha \text{ gegen die Waagerechte}\colon\ F_x = F \sin\alpha`,
+    why: {
+      detailed: T`Der Kosinus gehört zur Komponente **längs** der Richtung, von der aus der Winkel gemessen wird (sie liegt am Winkel an), der Sinus zur Komponente senkrecht dazu (sie liegt ihm gegenüber). Probe: Bei einem kleinen Winkel ist die Kraft fast parallel zur Bezugsrichtung, die Komponente längs dieser Richtung muss dann fast so groß sein wie die ganze Kraft.`,
+      short: 'Kosinus an der Bezugsrichtung, Sinus senkrecht dazu.',
+    },
+  },
+  {
+    id: 'phys-zer-winkel-achse',
+    course: KRAEFTE,
+    name: 'Winkel gegen die Senkrechte wie gegen die Waagerechte genommen',
+    wrongFormula: T`\beta \text{ gegen die Senkrechte}\colon\ F_x = F \cos\beta`,
+    why: {
+      detailed: T`Liegt der Winkel an der **Senkrechten**, ist die senkrechte Komponente die am Winkel anliegende; sie bekommt den Kosinus, die waagerechte liegt ihm gegenüber und bekommt den Sinus. Schau vor dem Rechnen, an welcher Linie der Winkel liegt, oder rechne erst den Winkel gegen die Waagerechte aus: $90^\circ - \beta$.`,
+      short: 'Am Winkel liegt die senkrechte Komponente: Kosinus.',
+    },
+  },
+  {
+    id: 'phys-zer-ganze-kraft',
+    course: KRAEFTE,
+    name: 'Ganze Kraft statt ihrer Komponente genommen',
+    wrongFormula: T`F_x = F`,
+    why: {
+      detailed: T`Eine schräge Kraft wirkt in jede Richtung nur mit einem Teil. Ihre Komponente längs einer Richtung ist kleiner als die Kraft selbst, außer sie zeigt genau in diese Richtung. Zerlege die Kraft mit $\cos$ und $\sin$ des Winkels.`,
+      short: 'Eine schräge Kraft wirkt nur mit einem Teil.',
+    },
+  },
+  {
+    id: 'phys-zer-bogenmass',
+    course: KRAEFTE,
+    name: 'Taschenrechner im Bogenmaß (RAD statt DEG)',
+    wrongFormula: T`\cos 30 = 0{,}154 \text{ (im Bogenmaß gerechnet)}`,
+    why: {
+      detailed: T`Der Taschenrechner stand auf Bogenmaß (RAD): $30$ hieß für ihn $30\,\mathrm{rad}$, also fast fünf volle Umdrehungen, nicht $30^\circ$. Ebenso gibt $\arctan$ dann einen Winkel in Radiant aus. Stelle ihn auf Grad (DEG). Probe: $\sin 30^\circ = 0{,}5$.`,
+      short: 'Taschenrechner auf Grad (DEG) stellen.',
+    },
+  },
+  {
+    id: 'phys-zer-komponente-vorzeichen',
+    course: KRAEFTE,
+    name: 'Richtung der Komponenten nicht beachtet (Vorzeichen)',
+    wrongFormula: T`F_x = \left|F_1 \cos\alpha_1\right| + \left|F_2 \cos\alpha_2\right|`,
+    why: {
+      detailed: T`Komponenten haben ein Vorzeichen: Nach links und nach unten zählen sie negativ. Misst man alle Winkel gegen die $x$-Achse gegen den Uhrzeigersinn, liefern $\cos$ und $\sin$ das Vorzeichen von selbst. Rechnet man mit Beträgen, müssen entgegengesetzte Anteile abgezogen werden, und eine Summe aus lauter positiven Beträgen kann nicht $0$ ergeben.`,
+      short: 'Nach links und nach unten zählen Komponenten negativ.',
+    },
+  },
+  {
+    id: 'phys-zer-gleichgewicht-vorzeichen',
+    course: KRAEFTE,
+    name: 'Haltende Kraft nicht umgedreht',
+    wrongFormula: T`\vec F_3 = \vec F_1 + \vec F_2`,
+    why: {
+      detailed: T`Im Gleichgewicht heben sich **alle** Kräfte auf. Die gesuchte Kraft muss die Resultierende der übrigen aufheben: Sie ist gleich groß, zeigt aber genau entgegengesetzt. Ihre Komponenten haben darum die umgekehrten Vorzeichen, ihre Richtung unterscheidet sich um $180^\circ$.`,
+      short: 'Die haltende Kraft zeigt der Resultierenden genau entgegen.',
+    },
+  },
+  {
+    id: 'phys-zer-faktor-zwei',
+    course: KRAEFTE,
+    name: 'Nur ein Seil gerechnet (Faktor 2 vergessen)',
+    wrongFormula: T`F_\mathrm{S} \sin\alpha = F_\mathrm{G}`,
+    why: {
+      detailed: T`Die Last hängt an zwei gleichen Seilen, und beide tragen mit: Jedes zieht mit seiner senkrechten Komponente nach oben. Ohne den Faktor 2 trüge ein einziges Seil die ganze Last, und die Seilkraft käme doppelt so groß heraus.`,
+      short: 'Beide Seile tragen mit.',
+    },
+  },
+  {
+    id: 'phys-zer-last-halbiert',
+    course: KRAEFTE,
+    name: 'Last gleichmäßig verteilt, Neigung der Seile nicht beachtet',
+    wrongFormula: T`2\,F_\mathrm{S} = F_\mathrm{G}`,
+    why: {
+      detailed: T`Ein schräges Seil trägt nur mit seiner senkrechten Komponente. Damit diese die Last hält, muss die Seilkraft selbst größer sein, umso mehr, je flacher das Seil verläuft. Verschieden geneigte Seile tragen außerdem verschieden viel; ob zwei Seilkräfte gleich groß sind, hängt von ihren Winkeln ab.`,
+      short: 'Ein schräges Seil trägt nur mit seiner senkrechten Komponente.',
+    },
+  },
+  {
+    id: 'phys-zer-seile-vertauscht',
+    course: KRAEFTE,
+    name: 'Winkel der beiden Seile vertauscht',
+    wrongFormula: T`F_1 = \frac{F_\mathrm{G} \cos\alpha}{\sin(\alpha + \beta)}`,
+    why: {
+      detailed: T`Beim Auflösen der beiden Gleichgewichtsbedingungen sind die Winkel der Seile durcheinandergeraten. Probe: Das steilere Seil muss die größere Kraft tragen; bei einem fast senkrechten Seil trägt es fast die ganze Last. Prüfe mit dieser Probe, welcher Winkel im Zähler stehen muss.`,
+      short: 'Probe: Das steilere Seil trägt mehr.',
+    },
+  },
+  {
+    id: 'phys-zer-durchhang-halb',
+    course: KRAEFTE,
+    name: 'Ganze Spannweite statt der halben genommen',
+    wrongFormula: T`\tan\alpha = \frac{f}{l}`,
+    why: {
+      detailed: T`Hängt die Last in der Mitte, überbrückt jede Seilhälfte waagerecht nur die halbe Spannweite $\frac{l}{2}$ und fällt dabei um den Durchhang $f$. Das rechtwinklige Dreieck einer Seilhälfte hat also die Katheten $f$ und $\frac{l}{2}$.`,
+      short: 'Jede Seilhälfte überbrückt nur die halbe Spannweite.',
+    },
+  },
+  {
+    id: 'phys-zer-umlenk-winkel',
+    course: KRAEFTE,
+    name: 'Ablenkwinkel statt Winkel zwischen den Seilkräften genommen',
+    wrongFormula: T`\varphi = \delta`,
+    why: {
+      detailed: T`Der Ablenkwinkel $\delta$ sagt, um wie viel das Seil an der Rolle seine Richtung ändert. Die beiden Seilkräfte auf die Rolle zeigen aber von ihr weg: Das ankommende Seil zieht entgegen seiner Laufrichtung. Überlege, welchen Winkel die beiden Seilkräfte einschlössen, wenn das Seil gar nicht umgelenkt würde.`,
+      short: 'Die Seilkräfte zeigen von der Rolle weg.',
+    },
+  },
+  {
+    id: 'phys-zer-umlenk-eine-kraft',
+    course: KRAEFTE,
+    name: 'Nur eine Seilkraft auf die Achse gerechnet',
+    wrongFormula: T`F_\mathrm{A} = F_\mathrm{S}`,
+    why: {
+      detailed: T`An einer Umlenkrolle ziehen **beide** Seilstücke an der Achse, jedes mit der Seilkraft $F_\mathrm{S}$ in seine Richtung. Die Kraft auf die Achse ist ihre Resultierende aus dem Kräfteparallelogramm; je nach Winkel liegt sie zwischen $0$ und $2\,F_\mathrm{S}$.`,
+      short: 'Beide Seilstücke ziehen an der Achse.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

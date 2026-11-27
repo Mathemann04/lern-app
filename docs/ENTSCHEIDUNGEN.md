@@ -3349,6 +3349,35 @@ Neue Entscheidungen unten anfügen.
     Mittelpunkte), bei Walzen an beiden Teilen sicher unter den falschen Bildern. Statt drei weiterer Fehler für Seil und Berührung
     gelten die Texte von „innere Kräfte“, „gleich gerichtet“ und „nur an einem Teil“ jetzt für jede Verbindung zweier Teile (Gelenk,
     Seil, Berührung); ihre Namen sind entsprechend allgemeiner.
+- 27.11.2026 (M10 Schritt 3b-1, Sitzung entschieden): Schritt 3b ist geteilt in 3b-1 (Kräfte addieren und zerlegen), 3b-2 (Seile und
+  Rollen) und 3b-3 (Federn); jeder Teil bringt eigene Bilder und passt so in eine Sitzung. Dazu für 3b-1:
+  - **Schreibweise** wie die Formelsammlung: resultierende Kraft $F_\mathrm{R}$, Winkel $\varphi$ zwischen zwei Kräften, Richtung $\gamma$
+    gegen $F_1$ bzw. gegen die $x$-Achse (gegen den Uhrzeigersinn, $0^\circ$ bis $360^\circ$), Winkel der Kräfte $\alpha_i$, Seile links unter
+    $\alpha$, rechts unter $\beta$ gegen die Waagerechte, Seilkraft $F_\mathrm{S}$, Ablenkwinkel $\delta$ an der Umlenkrolle, Kraft auf die Achse
+    $F_\mathrm{A}$. Gerechnet wird wie mit dem Taschenrechner mit beliebigen ganzen Winkeln (anders als in Mathe M7 mit besonderen Winkeln und
+    Wurzeln); darum der eigene Fehler „Taschenrechner im Bogenmaß“.
+  - **Bilder** als Vektor-Bild aus Mathe (Pfeile, Winkelbögen, gestrichelte Hilfslinien, „Abspielen“, „Typischen Fehler zeigen“), nicht als
+    Freikörperbild: Das Kräfteparallelogramm und das Krafteck brauchen gleitende Pfeile. Im gemeinsamen Vektor-Bild ist dafür nur die
+    Möglichkeit dazugekommen, den Namen eines Pfeils rechts statt links zu setzen (sonst stand $F_1$ über der Resultierenden).
+  - **Nichts verraten:** In den Schritten zeigen die Bilder nur das Gegebene; die Seilkräfte erscheinen erst beim Ergebnis (ihre Länge im
+    Verhältnis zur Gewichtskraft verriete sonst die Antwort). Beim Durchhang ist das Bild eine Skizze mit stark überhöhtem Durchhang; das
+    Verhältnis der Kräfte steht dann in Worten darunter.
+  - **Umlenkrolle** in der Grundstufe als zwei gleich große Kräfte im rechten Winkel, auf Klausurniveau mit dem Ablenkwinkel (der Winkel
+    zwischen den Seilkräften ist $180^\circ - \delta$; das ist der eigentliche Fehler, den die Aufgabe übt). Hängt eine Last am Seil, hängt
+    das Seilstück zur Last senkrecht, und der Ablenkwinkel liegt über $90^\circ$ (darunter käme das andere Seil von oben); kleinere Winkel nur
+    bei der Schot am Umlenkblock, wo das Seil im Bild waagerecht ankommt (nach der unabhängigen Prüfung).
+  - **Seilbahn:** Das Gehänge ist mit einer Klemme fest am Tragseil (ein frei rollender Wagen stünde bei verschieden steilen Seilen nicht
+    still); statt einer Öse im Beton, die ohnehin in Ruhe bleibt, hält die dritte Kraft eine Boje, einen Ponton oder eine Rettungsinsel.
+  - **Richtungen** werden auf dem Kreis verglichen: $-45^\circ$ und $315^\circ$ sind dieselbe Richtung und stehen nie als richtige und
+    falsche Antwort nebeneinander; frei zählt die eine wie die andere. Im Gleichgewicht zeigen „Vorzeichen vergessen“ und „Quadrant übersehen“
+    oft in dieselbe falsche Richtung, dann steht nur einer der beiden da (beim gezielten Üben der geübte).
+  - **Abwechslung:** Jede Situation hat zwei bis vier Gegenstände oder Personen (Tanker oder Containerschiff, Ampel oder Laterne), die zur
+    Form zählen, wie die Körper in „Gewicht und Gravitation“.
+  - **Falsche Zahlen** stehen mindestens 6 % neben der Lösung und 3 % auseinander, bei Beträgen gemessen am größeren der beiden Werte (falsche
+    Werte liegen oft Zehnerpotenzen daneben), bei Komponenten an der größten Kraft und bei Richtungen an $100^\circ$.
+  - **Zeitgrenze:** Der Test „mit einem Fehler im Fokus“ in `phys/fall.test.ts` (allein etwa 35 s) überschritt im vollen Lauf auf dem PC
+    zweimal die 120 s; er hat jetzt 300 s wie die Fallen beim Ableiten. Ebenfalls nur unter Last rot und einzeln grün: die Browser-Tests
+    „Linearkombination“, „Probeklausur Nur lineare Algebra“ und der Offline-Test der Startseite.
 - 27.11.2026: M11 Schritt 2c-3 (Freischneiden frei an mehreren Teilen: Stufen 4 und 5, Spur C, lokal ohne GitHub).
   Entscheidungen:
   - **Die Teile stehen schon getrennt im Bild** (wie das Ergebnis des geführten Modus), die Lasten schon an ihrem Teil, die

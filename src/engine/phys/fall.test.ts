@@ -406,7 +406,8 @@ describe('Freier Fall und senkrechter Wurf: Schritte und Fehler', () => {
         expect(found, `${level} ${rule}`).toBe(list.length)
       }
     }
-  })
+    // allein etwa 35 s; im vollen Lauf auf dem Windows-PC unter Last über 120 s (zweimal am 27.11.2026)
+  }, 300_000)
 
   it('ohne Fokus gibt jede Nummer eine Aufgabe (keine Situation, deren Zahlen nie passen)', () => {
     for (const level of LEVELS) {

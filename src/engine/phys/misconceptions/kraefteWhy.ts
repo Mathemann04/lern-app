@@ -116,7 +116,44 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: T`$g$ hängt nicht von der Masse des fallenden Körpers ab.`,
   },
   'phys-mis-betraege-addiert': {
-    detailed: 'Kräfte sind Vektoren: Nur Kräfte in dieselbe Richtung addiert man einfach. Zeigen zwei Kräfte entgegengesetzt, zieht man ihre Beträge ab; die resultierende Kraft zeigt in Richtung der größeren.',
-    short: 'Gegenrichtung: Beträge abziehen.',
+    detailed: 'Kräfte sind Vektoren: Nur Kräfte in dieselbe Richtung addiert man einfach. Zeigen zwei Kräfte entgegengesetzt, zieht man ihre Beträge ab; die resultierende Kraft zeigt in Richtung der größeren. Schließen zwei Kräfte einen Winkel ein, ist die resultierende Kraft die Diagonale des Kräfteparallelogramms.',
+    short: 'Kräfte addieren sich mit ihrer Richtung.',
+  },
+  // Kräfte addieren und zerlegen (Schritt 3b-1)
+  'phys-mis-res-immer-groesser': {
+    detailed: 'Wie groß die resultierende Kraft ist, hängt vom Winkel zwischen den Kräften ab. In dieselbe Richtung addieren sich die Beträge, entgegengesetzt heben sie sich teilweise oder ganz auf. Bei großen Winkeln kann die Resultierende kleiner sein als jede einzelne Kraft.',
+    short: 'Je größer der Winkel, desto kleiner die Resultierende.',
+  },
+  'phys-mis-kraefte-pythagoras': {
+    detailed: T`Der Satz des Pythagoras gilt nur im rechtwinkligen Dreieck, also nur für zwei Kräfte, die senkrecht aufeinander stehen. Bei jedem anderen Winkel $\varphi$ kommt das Glied $2\,F_1 F_2 \cos\varphi$ dazu; es ist bei spitzen Winkeln positiv und bei stumpfen negativ.`,
+    short: 'Pythagoras nur im rechten Winkel.',
+  },
+  'phys-mis-komponenten-zusaetzlich': {
+    detailed: 'Komponenten **ersetzen** eine Kraft: Zusammen wirken sie genauso wie die Kraft selbst. Ebenso ersetzt die resultierende Kraft die einzelnen Kräfte. Wer beides nebeneinander ansetzt, zählt dieselbe Kraft doppelt.',
+    short: 'Komponenten ersetzen die Kraft, sie kommen nicht dazu.',
+  },
+  'phys-mis-quer-wirkungslos': {
+    detailed: 'Auch die Komponente quer zur Bewegung wirkt: Sie kann den Körper anheben, ihn fester auf die Unterlage drücken oder zur Seite ziehen. Dadurch ändern sich etwa die Normalkraft und mit ihr die Reibung.',
+    short: 'Auch der Anteil quer zur Bewegung wirkt.',
+  },
+  'phys-mis-krafteck-reihenfolge': {
+    detailed: 'Vektoren darf man in beliebiger Reihenfolge addieren. Im Krafteck führt jede Reihenfolge der Pfeile zum selben Endpunkt; der Pfeil vom Anfang zur letzten Spitze ist immer dieselbe resultierende Kraft.',
+    short: 'Die Reihenfolge der Pfeile ist egal.',
+  },
+  'phys-mis-seile-haelfte': {
+    detailed: 'Ein schräges Seil trägt nur mit seiner senkrechten Komponente. Damit zwei schräge Seile die Last halten, muss die Kraft in ihnen größer sein als die Hälfte der Gewichtskraft. Sind die Seile verschieden geneigt, tragen sie zudem verschieden viel.',
+    short: 'Schräge Seile tragen nur mit ihrer senkrechten Komponente.',
+  },
+  'phys-mis-flach-weniger': {
+    detailed: T`Ein flaches Seil hat nur eine kleine senkrechte Komponente $F_\mathrm{S} \sin\alpha$. Damit sie die Last trotzdem hält, muss die Seilkraft umso größer sein, je kleiner $\alpha$ ist. Darum lässt sich ein Seil mit einer Last nie ganz gerade spannen.`,
+    short: 'Flacher heißt: größere Seilkraft.',
+  },
+  'phys-mis-umlenk-ohne-kraft': {
+    detailed: 'An einer festen Rolle ziehen beide Seilstücke, jedes mit der vollen Seilkraft in seine Richtung. Ihre Resultierende drückt auf die Achse und muss von der Halterung aufgenommen werden; wie groß sie ist, hängt vom Winkel zwischen den beiden Seilstücken ab.',
+    short: 'Beide Seilstücke ziehen an der Achse.',
+  },
+  'phys-mis-umlenk-richtung': {
+    detailed: 'Jedes Seilstück zieht die Rolle zu sich hin, also von der Rolle weg in Richtung des Seils. Das ankommende Stück zieht darum entgegen der Laufrichtung, das abgehende in seine neue Richtung.',
+    short: 'Jedes Seilstück zieht die Rolle zu sich hin.',
   },
 }
