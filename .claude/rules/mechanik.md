@@ -239,3 +239,11 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `separatedFigure` mit `width` (Maßstab des Tragwerks, Bild breiter; `figureScale(…, width)`, in `PlanarFigure.tsx` bis 600 px).
   Karte `tm-gelenke-drei`, Fehler `THREE_RULES`. Tests `mech/freeBodyThree.test.ts` (Gleichgewicht aus dem Ergebnisbild, Teile
   gegen das Ergebnis, Fehlerbilder, Streckenlast), Browser-Test in `e2e/mechanik.spec.ts`.
+- Walzen und Stehleiter (Schritt 2c-2b): `mech/freeBodyPair.ts`, `buildFiveTask` (in `buildFrei`): `isPairRef` (Zufall
+  `tm-frei5-art:<Nummer>`, `PAIR_SHARE`, nie mit `lagerarten`) baut `buildPairTask`, sonst die Kette. `PairScene`: Teil 0 untere
+  Walze bzw. linker Schenkel, `discs`/`segs`, Verbindungen `PairLink` (`gelenk`, `seil` a→b, `kontakt` mit `theta` = Kraft auf Teil
+  1); `solvePair` (6 Gleichungen, 4 bzw. 5 Unbekannte, Rest ≤ 10⁻⁴ wegen der Rundung von `P`). Bild: `PlanarFigure.discs` (Kreis,
+  `data-disc`, Namen der Berührpunkte innen), `ties` (Seil zwischen Teilen, `data-tie`), glatte Berührung mit `face` (lange Fläche,
+  `Hatch`, `data-face`); `scalePoints` in `planarFigure.ts` für Engine und Bild gleich. `linkArrows` mit `LinkMode`, Fehler `linkRule`;
+  Ergebnis rückt Teil 1 um `gap` weg (`sideOf`). Fehler `PAIR_RULES` (`tm-frei-walze`), Karten `tm-walzen`, `tm-stehleiter`. Tests
+  `mech/freeBodyPair.test.ts` (Gleichgewicht aus dem Ergebnis über Normalgleichungen, Kräfte durch die Mittelpunkte, Tabelle, Fehler).

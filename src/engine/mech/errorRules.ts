@@ -362,7 +362,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Seil auf Druck angesetzt',
     wrongFormula: T`S\ \text{drückt auf den Balken}`,
     why: {
-      detailed: T`Ein Seil kann nur **ziehen**: Seine Kraft zeigt vom Teil weg zur Aufhängung bzw. zur Rolle hin. Ein Pfeil, der auf das Teil drückt, hieße, das Seil schiebt; ein Seil würde dabei schlaff. Das gilt auch für ein Seil über eine Rolle.`,
+      detailed: T`Ein Seil kann nur **ziehen**: Seine Kraft zeigt vom Teil weg das Seil entlang, zur Aufhängung, zur Rolle bzw. zum anderen Teil hin. Ein Pfeil, der auf das Teil drückt, hieße, das Seil schiebt; ein Seil würde dabei schlaff. Das gilt auch für ein Seil über eine Rolle und für ein Seil zwischen zwei Teilen.`,
       short: 'Ein Seil zieht nur.',
     },
   },
@@ -371,7 +371,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     name: 'Kraft eingezeichnet, die das Teil selbst ausübt',
     wrongFormula: T`F_B\ \text{zeigt in die Unterlage hinein}`,
     why: {
-      detailed: T`Ins Freikörperbild gehören nur Kräfte, die **auf** das Teil wirken. Ein Pfeil in die Unterlage hinein ist die Kraft, mit der das Teil auf die Unterlage drückt: Sie wirkt auf die Unterlage. Die Unterlage drückt gegengleich zurück, also aus ihrer Fläche heraus gegen das Teil.`,
+      detailed: T`Ins Freikörperbild gehören nur Kräfte, die **auf** das Teil wirken. Ein Pfeil in die Unterlage hinein ist die Kraft, mit der das Teil auf die Unterlage drückt: Sie wirkt auf die Unterlage. Die Unterlage drückt gegengleich zurück, also aus ihrer Fläche heraus gegen das Teil. Ebenso an der Berührstelle zweier Teile: Das andere Teil drückt auf dieses Teil, nicht umgekehrt.`,
       short: 'Nur Kräfte, die auf das Teil wirken.',
     },
   },
@@ -432,19 +432,19 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   // ---------------------------------------------------------------- Freischneiden Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk
   {
     id: 'tm-frei-innen',
-    name: 'Gelenkkräfte am ganzen Tragwerk eingezeichnet',
+    name: 'Innere Kräfte am Ganzen eingezeichnet',
     wrongFormula: T`\text{ganzes Tragwerk: } F_{Gx},\ F_{Gy}\ \text{in } G`,
     why: {
-      detailed: T`Am ganzen Tragwerk ist das Gelenk **innen**: Seine Kräfte wirken zwischen den beiden Teilen, auf jeden Teil eine, gegengleich. Am Ganzen heben sie sich auf, darum stehen sie nicht in seinem Freikörperbild. Dort stehen nur die Lagerkräfte und die Lasten; die Gelenkkräfte erscheinen erst, wenn du im Gelenk trennst.`,
+      detailed: T`Am Ganzen sind die Verbindungen zwischen seinen Teilen **innen**: ein Gelenk, ein Seil von Teil zu Teil, die Berührstelle zweier Teile. Ihre Kräfte wirken zwischen den Teilen, auf jeden Teil eine, gegengleich. Am Ganzen heben sie sich auf, darum stehen sie nicht in seinem Freikörperbild. Dort stehen nur die Kräfte der Umgebung (Lager, Flächen, Seile zur Umgebung) und die Lasten; die inneren Kräfte erscheinen erst, wenn du die Teile trennst.`,
       short: 'Innere Kräfte gehören nicht ins Bild des Ganzen.',
     },
   },
   {
     id: 'tm-frei-gleich',
-    name: 'Gelenkkräfte an beiden Teilen gleich gerichtet',
+    name: 'Kräfte zwischen zwei Teilen gleich gerichtet',
     wrongFormula: T`F_{Gx}\ \text{an beiden Teilen nach rechts}`,
     why: {
-      detailed: T`Was der eine Teil im Gelenk auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet, für die waagrechte und für die senkrechte Gelenkkraft (in $G$: $F_{Gx}$ und $F_{Gy}$). Darum heißen sie an beiden Teilen gleich. Gleich gerichtet höben sie sich am ganzen Tragwerk nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
+      detailed: T`Was der eine Teil auf den anderen ausübt, übt der andere **gegengleich** zurück aus (Wechselwirkung): gleich groß, aber **entgegengesetzt** gerichtet. Das gilt im Gelenk für die waagrechte und für die senkrechte Gelenkkraft (in $G$: $F_{Gx}$ und $F_{Gy}$), an der Berührstelle zweier Walzen für die Kraft, mit der sie sich drücken, und für ein Seil zwischen zwei Teilen, das beide zueinander zieht. Darum heißen die beiden Kräfte gleich. Gleich gerichtet höben sie sich am Ganzen nicht auf, und es bekäme eine Kraft, die es gar nicht gibt.`,
       short: 'Am anderen Teil gegengleich.',
     },
   },
@@ -459,10 +459,10 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   },
   {
     id: 'tm-frei-ein-teil',
-    name: 'Gelenkkräfte nur an einem Teil eingezeichnet',
+    name: 'Kräfte zwischen zwei Teilen nur an einem Teil eingezeichnet',
     wrongFormula: T`F_{Gx},\ F_{Gy}\ \text{nur am linken Teil}`,
     why: {
-      detailed: T`Schneidest du im Gelenk, entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Gelenkkräfte, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er im Gelenk gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
+      detailed: T`Trennst du zwei Teile (im Gelenk, an ihrer Berührstelle oder durch ein Seil zwischen ihnen), entstehen **zwei** Schnittufer: Auf **jeden** der beiden Teile wirken die Kräfte der Verbindung, am einen so, am anderen gegengleich. Fehlen sie an einem Teil, ist er dort gar nicht freigeschnitten, und seine Gleichgewichtsbedingungen gehen nicht auf.`,
       short: 'An beiden Teilen, gegengleich.',
     },
   },
@@ -474,6 +474,16 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     why: {
       detailed: T`Reicht eine Streckenlast über ein Gelenk, liegt auf **jedem** der beiden Teile ein Stück von ihr, und jeder Teil bekommt **sein** Stück. Ersetzt du die ganze Streckenlast schon vor dem Trennen durch eine Ersatzkraft, sitzt diese an einem Teil, und der andere verliert seinen Anteil. Darum erst im Gelenk trennen, dann je Teil ersetzen: Am ganzen Tragwerk darfst du sie zusammenfassen, an den getrennten Teilen nur Stück für Stück.`,
       short: 'Erst im Gelenk teilen, dann ersetzen.',
+    },
+  },
+  // ---------------------------------------------------------------- Freischneiden Stufe 5 (Schritt 2c-2b): Walzen und Stehleiter
+  {
+    id: 'tm-frei-walze',
+    name: 'Kraft zwischen zwei Walzen nicht durch die Mittelpunkte',
+    wrongFormula: T`F_C\ \text{senkrecht statt längs der Verbindungslinie der Mittelpunkte}`,
+    why: {
+      detailed: T`Zwei glatte Walzen berühren sich in **einem Punkt**. Die Kraft dort steht **senkrecht zur Berührfläche**, und jede Senkrechte auf einem Kreis geht durch seinen **Mittelpunkt**. Darum liegt die Kraft zwischen zwei Walzen auf der **Verbindungslinie der beiden Mittelpunkte**, ganz gleich, wie die Walzen liegen; senkrecht oder waagrecht ist sie nur, wenn die Mittelpunkte genau über- oder nebeneinander liegen.`,
+      short: 'Auf der Linie durch beide Mittelpunkte.',
     },
   },
 ]
