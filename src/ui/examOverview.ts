@@ -1,6 +1,7 @@
 import type { ExamPracticeRecord } from '../state/examPractice.ts'
 import type { MockRecord } from '../state/mockExam.ts'
-import { type AreaIcon, type ExamBlock, type Subject, type Tone, mocksOf } from './catalog.ts'
+import type { Level } from '../engine/tasks/taskNumber.ts'
+import { type AreaIcon, type ExamBlock, type Subject, type Tone, mocksOf, subjectCourseIds } from './catalog.ts'
 
 // Klausur-Überblick (S11): je Klausuraufgabe, wie sicher sie sitzt, aus den letzten Versuchen („Klausuraufgabe N
 // üben" und dieselbe Aufgabe in den Probeklausuren), dazu letzte und beste Probeklausur. Rein und ohne Engine und
@@ -40,9 +41,12 @@ export type ExamTaskInfo = {
   readonly count?: string
   readonly where?: string
   readonly practice?: ExamBlock['practice']
+  // Werkstoffkunde (M5 Schritt 3c): Themen für „Themen üben“
+  readonly topics?: ExamBlock['topics']
 }
 
-const blockPoints = ([lo, hi]: readonly [number, number]) => (lo === hi ? `${lo} Punkte` : `${lo}–${hi} Punkte`)
+// [0, 0]: Punkte noch offen (Kapitel fehlt noch, Werkstoffkunde)
+const blockPoints = ([lo, hi]: readonly [number, number]) => (hi === 0 ? 'Punkte offen' : lo === hi ? `${lo} Punkte` : `${lo}–${hi} Punkte`)
 
 // Klausuraufgaben eines Fachs aus den Gebieten mit exam im Katalog bzw. aus den Klausur-Bausteinen, nach Nummer
 export function examTasksOf(subject: Subject): ExamTaskInfo[] {
@@ -56,9 +60,10 @@ export function examTasksOf(subject: Subject): ExamTaskInfo[] {
       tone: b.tone,
       icon: b.icon,
       ready: b.ready,
-      count: `in ${b.count} von ${of} Klausuren`,
+      ...(b.count !== undefined && of !== undefined ? { count: `in ${b.count} von ${of} Klausuren` } : {}),
       where: b.where,
       practice: b.practice,
+      ...(b.topics ? { topics: b.topics } : {}),
     }))
   }
   return subject.areas
@@ -77,6 +82,26 @@ export function practiceSelection(subject: Subject, practice: NonNullable<ExamBl
   if (!course) return null
   const all = (course.parts ?? []).map((p) => p.id)
   return { course: course.id, skip: practice.parts.length === 0 ? [] : all.filter((id) => !practice.parts.includes(id)) }
+}
+
+// „Themen üben“ (Werkstoffkunde, M5 Schritt 3c): In der Mischung des Fachs nur diese Themen angekreuzt, darin nur diese
+// Unterthemen (leer: alle), auf der höchsten Stufe. null, wenn keins der Themen spielbar ist
+export function topicsSelection(
+  subject: Subject,
+  topics: NonNullable<ExamBlock['topics']>,
+): { level: Level; skipCourses: string[]; skipParts: { course: string; skip: string[] }[] } | null {
+  const playable = subjectCourseIds(subject)
+  const wanted = topics.filter((t) => playable.includes(t.course))
+  if (wanted.length === 0) return null
+  const courses = subject.areas.flatMap((a) => a.courses)
+  return {
+    level: (subject.levelNames?.length ?? 5) as Level,
+    skipCourses: playable.filter((id) => !wanted.some((t) => t.course === id)),
+    skipParts: wanted.map((t) => {
+      const all = (courses.find((c) => c.id === t.course)?.parts ?? []).map((part) => part.id)
+      return { course: t.course, skip: t.parts.length === 0 ? [] : all.filter((id) => !t.parts.includes(id)) }
+    }),
+  }
 }
 
 // Alle Versuche einer Klausuraufgabe, die neuesten zuerst

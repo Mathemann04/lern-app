@@ -4,8 +4,9 @@ import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
 import { prepareArrowTask } from './arrowFree.ts'
 import type { StaticsFigure } from './figure.ts'
+import { type PairTask, buildFiveTask } from './freeBodyPair.ts'
 import { PARTS_BLOCK, type PartsTask, buildPartsTask } from './freeBodyParts.ts'
-import { type ThreeTask, buildThreeTask } from './freeBodyThree.ts'
+import type { ThreeTask } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
@@ -33,11 +34,11 @@ const isFreiRef = (ref: TaskRef) => {
 }
 
 // Freischneiden: Stufen 1 bis 3 ein Teil (freeBodyTasks.ts), Stufe 4 zwei Teile mit Gelenk (freeBodyParts.ts), Stufe 5 drei
-// Teile mit zwei Gelenken (freeBodyThree.ts)
-export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask => (ref.level === 5 ? buildThreeTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref))
+// Teile mit zwei Gelenken (freeBodyThree.ts) oder Walzen bzw. Stehleiter (freeBodyPair.ts, Schritt 2c-2b)
+export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | PairTask => (ref.level === 5 ? buildFiveTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref))
 const freiBlocksOf = (ref: TaskRef): readonly string[] => (ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask =>
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask =>
   isFreiRef(ref) ? buildFrei(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
 export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
 

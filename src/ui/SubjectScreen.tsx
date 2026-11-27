@@ -168,6 +168,8 @@ function BlockExamCard({ subject }: { subject: Subject }) {
   const last = mock ? mockSummary(subject, history, mock.key).last : null
   // beim Zeigen gelesen: die Seite des Fachs wird bei jedem Besuch neu aufgebaut
   const { due } = examTaskReviews(subject.id)
+  // Werkstoffkunde (M5 Schritt 3c): wie Chemie die heute fälligen Fragen aller Themen
+  const questions = subject.examBlocks?.reviewQuestions ? dueReviewsOf(subjectCourseIds(subject)).length : null
   return (
     <section aria-labelledby={`exam-${subject.id}`} data-tone="teal" className="space-y-3 rounded-2xl border border-accent-200 bg-accent-50 p-4">
       <div className="flex items-center gap-3">
@@ -178,7 +180,19 @@ function BlockExamCard({ subject }: { subject: Subject }) {
       </div>
       <ul className="grid gap-2 sm:grid-cols-3">
         <li>
-          {due.length > 0 ? (
+          {questions !== null ? (
+            questions > 0 ? (
+              <a href={reviewHref(subject.id)} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
+                <span className="font-semibold">Wiederholen</span>
+                <span className="text-sm">{questions === 1 ? '1 Frage fällig' : `${questions} Fragen fällig`}</span>
+              </a>
+            ) : (
+              <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="review-none">
+                <span className="font-semibold text-zinc-600">Wiederholen</span>
+                <span className="text-sm text-zinc-500">nichts fällig</span>
+              </div>
+            )
+          ) : due.length > 0 ? (
             <a href={examTaskHref(subject.id, due[0])} className={`${tile} h-full bg-accent-700 text-on-accent hover:bg-accent-800`} data-testid="review-due">
               <span className="font-semibold">Wiederholen</span>
               <span className="text-sm">{due.length === 1 ? '1 Klausuraufgabe fällig' : `${due.length} Klausuraufgaben fällig`}</span>
@@ -215,7 +229,9 @@ function BlockExamCard({ subject }: { subject: Subject }) {
         <li>
           <a href={examOverviewHref(subject.id)} className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}>
             <span className="font-semibold">Klausur-Überblick</span>
-            <span className="text-sm text-pretty text-zinc-600">Wie sicher je Baustein, Klausuraufgaben üben</span>
+            <span className="text-sm text-pretty text-zinc-600">
+              {subject.examBlocks?.of !== undefined ? 'Wie sicher je Baustein, Klausuraufgaben üben' : 'Wie sicher je Klausuraufgabe, Klausuraufgaben üben'}
+            </span>
           </a>
         </li>
       </ul>

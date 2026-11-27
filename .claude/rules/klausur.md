@@ -2,12 +2,13 @@
 paths:
   - "src/engine/exam/**"
   - "src/engine/mathExam/**"
+  - "src/engine/wk/exam/**"
   - "src/ui/exam/**"
   - "src/ui/examOverview*"
   - "e2e/math-exam.spec.ts"
 ---
 
-# Notizen: Klausurmodus (allgemein und Mathe, M13)
+# Notizen: Klausurmodus (allgemein, Mathe M13, Werkstoffkunde M5)
 
 Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklausur, Klausur-Start) in `.claude/rules/chemie.md`.
 
@@ -177,3 +178,18 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Stellen bzw. Ableitung nennen. Form `tan5|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. **Falle:** Kästchen ohne eigenen Wert brauchen
   `valueOf: () => null` (sonst liefert `enteredOption` über `Object.prototype.valueOf` das Kästchen-Objekt als Wert). Tests in `tangents.test.ts`
   (nicht in den gemeinsamen von `mathExam.test.ts`).
+- Werkstoffkunde (M5 Schritt 3c): `examBlocks` am Fach wie Mathe, aber geschätzter Bauplan (ohne `of` und `count`; Punkte `[0, 0]` = „Punkte
+  offen“), `mockNote`, `reviewQuestions` (Karte und Überblick zeigen die fälligen Fragen wie Chemie, `ExamTaskPage` legt keine Klausuraufgabe in
+  die Wiederholung), `ExamBlock.topics` → „Themen üben“ (`PracticeTopicsLink`, `topicsSelection` in `ui/examOverview.ts`: Mischung auf der
+  höchsten Stufe, übrige Themen und Unterthemen abgewählt). Engine `wk/exam/index.ts` (`WK_EXAM_TASKS`, `wkErrorInfo` aus `WK_ERROR_RULES`).
+  Aufgabe 9 `wk/exam/task9.ts`: Plan aus System (eutektisch, Randlöslichkeit, peritektisch 30 : 40 : 30), Punkt für d) (`leverSpots`: `tieSpots(s,
+  true)` mit `caseAt`, nicht auf einer Nummer; erst das Feld, dann der Punkt) und $c_0$ für c) und e) (`alloysOf`: `coolingAlloys` mit Gefüge oder
+  Intervall; erst die Folge der Abkühlkurve, dann die Legierung); e) Gefüge zu 65 %, wenn `structureCases` $c_0$ hat. Fragen aus den Schritten der
+  Themen (`typeStep`, `featureStep`, `fieldStep` 'drawn' an `labelSpots` bzw. im Punkt, `coolingStep`, `tieStep`, `shareStep`, `primaryStep`,
+  `primaryShareStep`, `intervalSteps`), alle `paperFirst`, Zusatzzeilen der Antworten im Text (`withCaptions`), in d) $c_0$ → $c_1$ (`asC1`). Ids
+  `a-typ`, `a-merkmal`, `b-feld-<n>`, `c-abkuehlkurve`, `d-feld`, `d-links`/`d-rechts` (Wert = Zusammensetzung), `d-anteil` (`dependsOn` beide
+  Enden, `shareContent`, Folgefehler nur mit Enden beiderseits von $c_1$, `SHARE_OPTIONS` 4), `e-primaer`/`e-anteil` oder `e-ende`/`e-intervall`.
+  `ExamTask.figure` (Blatt, `wk-zd:…,leer,nummern,p<c₁>@<T>`) und `resultFigures` (nach der Abgabe) zeigt `TaskGiven` über `FigureById` (lazy).
+  Form `zd9|System|c₀|Kurve|Felder|Feld d|Seite|e`, Zwischenspeicher 100 Nummern. Tests `wk/exam/task9.test.ts` (Gegenprobe durch Abtasten,
+  Folgefehler, nichts verraten, Abwechslung auch von Kurve, Feld in d) und Teil e) je Typ), Browser-Test „Klausur (Schritt 3c)“ in
+  `e2e/werkstoffkunde.spec.ts` (Nummern 4, 1, 14).

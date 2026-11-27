@@ -156,19 +156,23 @@ export type Area = {
 }
 
 // Ein Baustein der Klausur (M13): wie oft er in den echten Klausuren vorkam und wie viele Punkte er brachte
-// (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht"), wo man ihn übt und ob es die Klausuraufgabe schon gibt
+// (docs/AUFGABENARTEN.md, „Die Klausur: Aufbau und Gewicht"), wo man ihn übt und ob es die Klausuraufgabe schon gibt. Seit M5
+// Schritt 3c auch Klausuraufgaben eines geschätzten Bauplans (Werkstoffkunde: ohne count, Punkte geschätzt)
 export type ExamBlock = {
   // Nummer der Klausuraufgabe (Reihenfolge im Überblick: erst Analysis, dann lineare Algebra)
   readonly task: number
   // reiner Text ohne Formeln
   readonly title: string
-  // in so vielen der ausgewerteten Klausuren (ExamBlocks.of)
-  readonly count: number
+  // in so vielen der ausgewerteten Klausuren (ExamBlocks.of); ohne: Bauplan geschätzt
+  readonly count?: number
+  // Punkte von–bis; [0, 0]: noch offen (das Kapitel fehlt noch)
   readonly points: readonly [number, number]
   readonly tone: Tone
   readonly icon: AreaIcon
   // Tätigkeit zum Üben und ihre passenden Bausteine (leer: alle); null: Tätigkeit kommt noch
   readonly practice: { readonly course: string; readonly parts: readonly string[] } | null
+  // „Themen üben“ (Werkstoffkunde, M5 Schritt 3c): diese Themen mit diesen Unterthemen (leer: alle) gemischt auf der höchsten Stufe
+  readonly topics?: readonly { readonly course: string; readonly parts: readonly string[] }[]
   // wo es in der App geübt wird, als kurzer Text (auch, wenn es noch kommt)
   readonly where: string
   // Klausuraufgabe schon da
@@ -178,11 +182,15 @@ export type ExamBlock = {
 export type ExamBlocks = {
   readonly minutes: number
   readonly points: number
-  // Zahl der ausgewerteten Klausuren
-  readonly of: number
+  // Zahl der ausgewerteten Klausuren; ohne: Bauplan geschätzt, es liegen keine Altklausuren vor (Werkstoffkunde)
+  readonly of?: number
   readonly blocks: readonly ExamBlock[]
   // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“); ein Test vergleicht mit der Engine
   readonly mocks?: readonly MockSpec[]
+  // Satz unter dem Klausur-Überblick: welche Probeklausur wann kommt
+  readonly mockNote: string
+  // „Wiederholen“ über die falsch beantworteten Fragen aller Themen (wie Chemie) statt über Klausuraufgaben (Mathe)
+  readonly reviewQuestions?: boolean
 }
 
 // Eine Probeklausur aus Bausteinen: Schlüssel (#/probeklausur/<key>), kurzer Name, Zeit, Punkte, Bausteine in der
@@ -1344,6 +1352,7 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
       ],
       mocks: [{ key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13] }],
+      mockNote: 'Die ganze Probeklausur (90 Minuten, 100 Punkte) kommt, sobald die Klausuraufgaben zur Analysis da sind.',
     },
     areas: [
       {
@@ -1762,6 +1771,46 @@ export const SUBJECTS: readonly Subject[] = [
     tone: 'cyan',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
     mix: true,
+    // Klausur-Karte und Klausur-Überblick seit Schritt 3c: geschätzter Bauplan aus docs/PLAN-M5.md („Klausurmodus“), es gibt keine
+    // Altklausuren; 12 bis 17 kommen mit den Kapiteln 8 bis 14
+    examBlocks: {
+      minutes: 90,
+      points: 100,
+      reviewQuestions: true,
+      mockNote: 'Die Probeklausur „Kapitel 1 bis 7“ (45 Minuten, 50 Punkte) kommt, sobald ihre Klausuraufgaben da sind, die ganze (90 Minuten, 100 Punkte) mit den Kapiteln 8 bis 14.',
+      blocks: [
+        { task: 1, title: 'Werkstoffe einordnen und wählen', points: [6, 6], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_GRUPPEN, parts: [] }], where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften', ready: false },
+        { task: 2, title: 'Kennwerte rechnen', points: [8, 8], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Eigenschaften und Kennwerte', ready: false },
+        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Zugversuch', ready: false },
+        { task: 4, title: 'Härteprüfung', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Härteprüfung', ready: false },
+        { task: 5, title: 'Kerbschlagbiegeversuch', points: [8, 8], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Kerbschlagbiegeversuch', ready: false },
+        { task: 6, title: 'Schwingfestigkeit und Prüfplan', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Schwingfestigkeit, zerstörungsfreie Prüfung', ready: false },
+        { task: 7, title: 'Aufbau der Metalle', points: [8, 8], tone: 'violet', icon: 'material', practice: null, where: 'Kapitel 3: Kristallgitter, Gitterfehler, Diffusion', ready: false },
+        { task: 8, title: 'Erstarrung und Gussgefüge', points: [6, 6], tone: 'rose', icon: 'phaseDiagram', practice: null, where: 'Kapitel 4: Erstarrung', ready: false },
+        {
+          task: 9,
+          title: 'Zustandsdiagramm',
+          points: [12, 12],
+          tone: 'rose',
+          icon: 'phaseDiagram',
+          practice: null,
+          topics: [
+            { course: WK_ZUSTAND, parts: ['typen', 'felder-linien', 'zustand-konode', 'abkuehlkurven', 'peritektikum'] },
+            { course: WK_HEBEL, parts: ['hebel', 'phasen', 'gefuege', 'weg'] },
+          ],
+          where: 'Kapitel 5: Zustandsdiagramme lesen, Hebelgesetz und Gefüge',
+          ready: true,
+        },
+        { task: 10, title: 'Ver- und Entfestigung', points: [10, 10], tone: 'emerald', icon: 'grains', practice: null, where: 'Kapitel 6: Verfestigung, Glühen und Umformen', ready: false },
+        { task: 11, title: 'Stahlherstellung', points: [8, 8], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 7: Stahlherstellung', ready: false },
+        { task: 12, title: 'Eisen-Kohlenstoff-Diagramm', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 8, sobald das Skript da ist', ready: false },
+        { task: 13, title: 'Wärmebehandlung', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 9, sobald das Skript da ist', ready: false },
+        { task: 14, title: 'Stähle bezeichnen', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 10, sobald das Skript da ist', ready: false },
+        { task: 15, title: 'Stähle anwenden', points: [0, 0], tone: 'blue', icon: 'furnace', practice: null, where: 'Kapitel 11, sobald das Skript da ist', ready: false },
+        { task: 16, title: 'Gusseisen und Nichteisenmetalle', points: [0, 0], tone: 'sky', icon: 'polymer', practice: null, where: 'Kapitel 12 und 13, sobald die Skripte da sind', ready: false },
+        { task: 17, title: 'Kunststoffe', points: [0, 0], tone: 'sky', icon: 'polymer', practice: null, where: 'Kapitel 14, sobald das Skript da ist', ready: false },
+      ],
+    },
     areas: [
       {
         id: 'wk-werkstoffe',

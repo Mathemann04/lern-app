@@ -412,7 +412,7 @@ export function structureFigureId(sc: StructureCase, extra: { arms?: boolean; sh
 export const solidName = (p: Phase) => (p.id === 'alpha' || p.id === 'beta' ? `${p.symbol}-Mischkristalle` : `${p.symbol}-Kristalle`)
 
 // ohne Bild: Der Hebel zeigte die Primärkristalle schon an seinem Ende
-function primaryStep(rng: Rng, sc: StructureCase, focus?: string): GuidedStep {
+export function primaryStep(rng: Rng, sc: StructureCase, focus?: string): GuidedStep {
   const answer = (key: string, content: string) => ({ key, content })
   const wrong = [
     { rule: 'wk-hebel-unter-ueber', ...answer(`p:${sc.other.id}`, `Primäre ${solidName(sc.other)}`) },
@@ -434,7 +434,7 @@ function primaryStep(rng: Rng, sc: StructureCase, focus?: string): GuidedStep {
   }
 }
 
-function primaryShareStep(rng: Rng, sc: StructureCase, figure: string, focus?: string): GuidedStep {
+export function primaryShareStep(rng: Rng, sc: StructureCase, figure: string, focus?: string): GuidedStep {
   const sh = structureShares(sc)
   const { primary } = sh
   const wrong: WrongNumber[] = [

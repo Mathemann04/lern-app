@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHEM_MOCK } from '../engine/chem/exam/mock.ts'
 import type { MockRecord } from '../state/mockExam.ts'
 import { subjectById } from './catalog.ts'
-import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection } from './examOverview.ts'
+import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection, topicsSelection } from './examOverview.ts'
 
 // Klausur-Überblick (S11): wie sicher je Klausuraufgabe, letzte und beste Probeklausur
 
@@ -32,6 +32,30 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(mathe[12].pointsText).toBe('5–8 Punkte')
     expect(mathe[6].pointsText).toBe('3–7 Punkte')
     expect(mathe[1].count).toBe('in 13 von 16 Klausuren')
+  })
+
+  it('Werkstoffkunde (M5 Schritt 3c): 17 Klausuraufgaben, nur 9 fertig, ohne Häufigkeit, offene Punkte, „Themen üben“ mischt passend', () => {
+    const wk = subjectById('werkstoffkunde')!
+    const rows = examTasksOf(wk)
+    expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 17 }, (_, i) => i + 1))
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([9])
+    expect(rows.every((t) => t.count === undefined)).toBe(true)
+    expect(rows[8].pointsText).toBe('12 Punkte')
+    expect(rows[16].pointsText).toBe('Punkte offen')
+    const sel = topicsSelection(wk, rows[8].topics!)!
+    expect(sel.level).toBe(3)
+    expect(sel.skipCourses).toContain('wk-gruppen')
+    expect(sel.skipCourses).not.toContain('wk-zustandsdiagramme')
+    expect(sel.skipCourses).not.toContain('wk-hebelgesetz')
+    const zustand = sel.skipParts.find((p) => p.course === 'wk-zustandsdiagramme')!
+    expect(zustand.skip).toContain('begriffe')
+    expect(zustand.skip).not.toContain('typen')
+    expect(sel.skipParts.find((p) => p.course === 'wk-hebelgesetz')!.skip).toContain('prozent')
+    // Aufgabe 1: alle Unterthemen der Werkstoffgruppen, kein Thema der Zustandsdiagramme
+    const first = topicsSelection(wk, rows[0].topics!)!
+    expect(first.skipParts).toEqual([{ course: 'wk-gruppen', skip: [] }])
+    expect(first.skipCourses).toContain('wk-hebelgesetz')
+    expect(topicsSelection(wk, [{ course: 'wk-zugversuch', parts: [] }])).toBeNull()
   })
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {

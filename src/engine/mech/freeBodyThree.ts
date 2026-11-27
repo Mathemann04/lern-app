@@ -777,7 +777,7 @@ const PART_NOM = ['linke', 'mittlere', 'rechte'] as const
 const PART_DAT = ['linken', 'mittleren', 'rechten'] as const
 const PART_SHORT = ['links', 'Mitte', 'rechts'] as const
 
-const listText = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} und ${xs.at(-1)}` : (xs[0] ?? ''))
+export const listText = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} und ${xs.at(-1)}` : (xs[0] ?? ''))
 
 // Lasten eines Teils in Worten (mit dem Stück der Streckenlast über dem Gelenk)
 function loadWords(scene: ThreeScene, k: number | null, drop?: number, span: SpanMode = 'teil'): string[] {
@@ -892,7 +892,7 @@ const labelsOf = (scene: ThreeScene, k: number) => [
 ]
 
 // drei falsche Bilder: alle aus must, dann aus pool erst verschiedene Fehler, dann die übrigen (nie zwei gleichwertige)
-function fillWrongs(rng: Rng, must: readonly Cand[], pool: readonly Cand[]): Cand[] {
+export function fillWrongs(rng: Rng, must: readonly Cand[], pool: readonly Cand[]): Cand[] {
   const out: Cand[] = []
   const rules = new Set<string>()
   const keys = new Set<string>()

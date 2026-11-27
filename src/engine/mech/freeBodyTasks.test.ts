@@ -7,6 +7,7 @@ import { varietyStats } from '../tasks/variety.ts'
 import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
+import { PAIR_RULES } from './freeBodyPair.ts'
 import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
@@ -273,7 +274,7 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
   it('jede falsche Antwort nennt einen Fehler mit eigenem Text; jeder Fehler kommt vor, steht auf einer Karte und im Katalog', () => {
     // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts)
     const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
-    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
