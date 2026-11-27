@@ -202,7 +202,8 @@ export const CURVE_BLOCKS: readonly Block[] = [
   { id: 'kruemmung', title: 'Krümmung und Wendepunkte', note: 'zweite Ableitung ausrechnen oder nachweisen, f″(x) = 0 lösen, Vorzeichen von f″: links- oder rechtsgekrümmt, Wendepunkte mit Höhe (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
   // M13 Schritt 8b-2a: bisher mit e-Funktion und ln
   { id: 'wertemenge', title: 'Wertemenge und globale Extrema', note: 'Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen: globales Maximum und Minimum, Wertemenge mit eckiger Klammer an angenommenen Werten und runder an Grenzwerten (bisher mit e-Funktion und ln)', group: 'unt-fragen' },
-  { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen', group: 'unt-fragen' },
+  // M13 Schritt 8b-2b: auch mit e-Funktion und ln
+  { id: 'skizze', title: 'Skizze', note: 'passenden Graphen aus vier Skizzen wählen: Pole, Nullstellen mit Ordnung, Asymptote und Vorzeichen zusammen; bei e und ln Nullstellen, Hoch- und Tiefpunkte und die Ränder', group: 'unt-fragen' },
   { id: 'tangenten', title: 'Tangenten', note: 'Tangente an einer Stelle, waagrechte Tangenten mit Hoch-, Tief- oder Sattelpunkt über den Vorzeichenwechsel der Ableitung', group: 'unt-fragen' },
 ]
 
@@ -235,8 +236,11 @@ const DISC_WITH_EDGES = ['nullstellen+asymptoten', 'luecken+nullstellen+asymptot
 const DISC_WITH_CURV = [...[...DISC_BASE, ...DISC_WITH_EDGES].filter((q) => q.endsWith('monotonie')), 'kruemmung'].map((q) => (q === 'kruemmung' ? q : `${q}+kruemmung`))
 // Wertemenge und globale Extrema (8b-2a): bis Stufe 2 allein, ab Stufe 3 auch nach jeder Menge mit der Monotonie (auch mit Krümmung)
 const DISC_WITH_RANGE = [...[...DISC_BASE, ...DISC_WITH_EDGES, ...DISC_WITH_CURV].filter((q) => q.includes('monotonie')), 'wertemenge'].map((q) => (q === 'wertemenge' ? q : `${q}+wertemenge`))
-const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten', 'kruemmung', 'wertemenge'].map((q) => `${f}+${q}`))
-const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE].map((q) => `${f}+${q}`))
+// Skizze (8b-2b): bis Stufe 2 allein, ab Stufe 3 auch zum Schluss jeder Menge mit Nullstellen, Randverhalten und Monotonie
+const fullStudy = (q: string) => ['nullstellen', 'asymptoten', 'monotonie'].every((p) => q.split('+').includes(p))
+const DISC_WITH_SKETCH = [...[...DISC_BASE, ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE].filter(fullStudy), 'skizze'].map((q) => (q === 'skizze' ? q : `${q}+skizze`))
+const DISC_SINGLE = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE.slice(0, 3), 'asymptoten', 'kruemmung', 'wertemenge', 'skizze'].map((q) => `${f}+${q}`))
+const DISC_MIXED = ['efunktion', 'lnfunktion'].flatMap((f) => [...DISC_BASE, 'asymptoten', ...DISC_WITH_EDGES, ...DISC_WITH_CURV, ...DISC_WITH_RANGE, ...DISC_WITH_SKETCH].map((q) => `${f}+${q}`))
 export const CURVE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
   1: [...CURVE_SINGLE, ...DISC_SINGLE],
   2: [...CURVE_SINGLE, ...DISC_SINGLE],
@@ -407,12 +411,13 @@ export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'axiome', title: 'Newtons Axiome', note: 'Trägheitsprinzip, Kraft und Beschleunigung, Kraft und Gegenkraft, Inertialsystem', group: 'phys-kraefte' },
   { id: 'grundgesetz', title: 'Kraft und Beschleunigung', note: 'Kraft, Masse und Beschleunigung, Brems- und Antriebskraft aus Weg oder Zeit, Fahrwiderstand, Faktorfragen', group: 'phys-kraefte' },
   { id: 'gravitation', title: 'Gewicht und Gravitation', note: 'Masse und Gewichtskraft, g auf Mond und Planeten, Gravitationsgesetz mit dem Abstand der Mittelpunkte, Satelliten, Faktorfragen', group: 'phys-kraefte' },
+  { id: 'zerlegen', title: 'Kräfte addieren und zerlegen', note: 'Kräfteparallelogramm, Kräfte im rechten und im schiefen Winkel, Komponenten, Gleichgewicht, Last an zwei Seilen, Umlenkrolle', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
-  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation'],
+  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
+  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
+  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen'],
   4: [],
   5: [],
 }

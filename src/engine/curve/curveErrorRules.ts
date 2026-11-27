@@ -3,7 +3,7 @@ import type { Explanation } from '../explain/texts.ts'
 // Typische Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, gebrochen-rationale Funktionen; Katalog in
 // docs/PLAN-M13.md unter „Lücken, Pole und Nullstellen: so gebaut“, seit 6a-2 auch „Vorzeichenschema: so gebaut“, seit 6b-1
 // „Asymptoten: so gebaut“, seit 6b-2 „Klausuraufgabe gebrochen-rationale Funktion: so gebaut“ mit dem Schnittpunkt mit der y-Achse, seit 6b-3
-// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“, seit 8b-1 „Krümmung und Wendepunkte: so gebaut“, seit 8b-2a „Wertemenge und globale Extrema: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
+// „Skizze wählen und Herauszoomen: so gebaut“, seit 7a „Tangenten: so gebaut“ mit Vorsilbe „unt-tan-“, seit 7b „Weitere Tangenten: so gebaut“, seit 8a-1 „Kurvendiskussion: so gebaut“, seit 8a-2 „Randverhalten: so gebaut“, seit 8b-1 „Krümmung und Wendepunkte: so gebaut“, seit 8b-2a „Wertemenge und globale Extrema: so gebaut“, seit 8b-2b „Skizze wählen bei e und ln: so gebaut“). Vorsilbe „unt-“. Der Text nennt den Fehler und die Regel,
 // verrät aber nicht das Ergebnis des Schritts.
 
 export type CurveErrorRule = {
@@ -53,6 +53,8 @@ export const CURVE_CARD = {
   diskKruemmung: 'unt-disk-kruemmung',
   // M13 Schritt 8b-2a
   diskWertemenge: 'unt-disk-wertemenge',
+  // M13 Schritt 8b-2b
+  diskSkizze: 'unt-disk-skizze',
 } as const
 
 export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
@@ -1527,6 +1529,28 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
       short: r`Maximum: größter Wert, Minimum: kleinster.`,
     },
     card: CURVE_CARD.diskWertemenge,
+  },
+  // ---------------------------------------------------------------- Skizze mit e und ln (M13 Schritt 8b-2b); falsche Grenzwerte
+  // an einem Rand tragen die Fehler des Randverhaltens (unt-disk-lim-…)
+  {
+    id: 'unt-disk-sketch-sign',
+    name: 'Die Kurve überall auf der falschen Seite der $x$-Achse',
+    wrongFormula: r`f(x) = (x - 1)\,e^{x}:\ \text{links von } 1 \text{ über der Achse}`,
+    why: {
+      detailed: r`In dieser Skizze ist die ganze Kurve an der $x$-Achse gespiegelt: Hoch- und Tiefpunkte sind vertauscht, die Ränder auch. $e$ hoch etwas ist immer positiv, $\ln x$ ist für $x < 1$ negativ und für $x > 1$ positiv; das Vorzeichen von $f$ kommt aus den anderen Faktoren. Prüfe es an einer Stelle aus $D_f$, an der $f$ nicht $0$ ist, am einfachsten an einem Hoch- oder Tiefpunkt: Seine Höhe kennst du.`,
+      short: r`Vorzeichen an einem Hoch- oder Tiefpunkt prüfen.`,
+    },
+    card: CURVE_CARD.diskSkizze,
+  },
+  {
+    id: 'unt-disk-sketch-order',
+    name: 'An einer Nullstelle Berühren und Durchgehen verwechselt',
+    wrongFormula: r`f(x) = (x - 2)^{2}\,e^{x}:\ \text{bei } x = 2 \text{ durch die Achse}`,
+    why: {
+      detailed: r`An einer **einfachen** Nullstelle wechselt $f$ das Vorzeichen: Die Kurve geht **durch** die $x$-Achse. An einer **doppelten** bleibt das Vorzeichen gleich: Die Kurve **berührt** die Achse nur, dort liegt ein Hoch- oder Tiefpunkt. In dieser Skizze stimmt das an einer Nullstelle nicht, und dahinter liegt die Kurve auf der falschen Seite der Achse.`,
+      short: r`Einfach: durchgehen; doppelt: berühren.`,
+    },
+    card: CURVE_CARD.diskSkizze,
   },
 ]
 

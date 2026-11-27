@@ -3,7 +3,7 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
-Gravitation); als Nächstes 3b (Kräfte addieren und zerlegen, Seile und Rollen, Federn).
+Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen); als Nächstes 3b-2 (Seile und Rollen), dann 3b-3 (Federn).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -482,7 +482,31 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Mittelpunkte“ (zwei Kugeln mit Maßlinien $r$, $R$, $h$ bzw. $d$, beide Gravitationskräfte gleich lang zueinander); das Bild erscheint jetzt
        auch im freien Modus nach „Richtig!“. 8 Wissensfragen, 12 neue Rechenfehler (dazu 10 aus „Kraft und Beschleunigung“, Einheiten und
        Bewegungen), 6 Denkfehler, fünf Lernkarten.
-   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn.
+   - **3b:** Kräfte addieren und zerlegen, Seile und Rollen, Federn. Geteilt (27.11.2026):
+     - **3b-1 (fertig, 27.11.2026, lokal ohne GitHub):** Baustein „Kräfte addieren und zerlegen“ (Id `zerlegen`) mit zwei Rechenarten, beide frei. „kraefte-addieren“: Grundlagen
+       zwei Kräfte im rechten Winkel (Betrag mit Pythagoras oder Winkel $\gamma$ gegen $F_1$ mit $\arctan$; Eckpfosten, Schlepper, Umlenkrolle um
+       $90^\circ$ …); Vertiefung zwei Kräfte unter dem Winkel $\varphi$ (Betrag mit $F_\mathrm{R} = \sqrt{F_1^2 + F_2^2 + 2\,F_1 F_2 \cos\varphi}$ oder
+       Richtung über die Komponenten längs und quer zu $F_1$, auch über $90^\circ$ mit Quadrant); Klausurniveau drei Kräfte mit Winkeln gegen
+       die $x$-Achse (Komponenten summieren, Betrag, Richtung mit Quadrant), dritte Kraft für das Gleichgewicht (Betrag und Richtung) und Kraft
+       auf die Achse einer Umlenkrolle aus dem Ablenkwinkel. „kraefte-zerlegen“: Grundlagen Komponente einer schrägen Kraft (Winkel gegen die
+       Waagerechte; Schlitten, Koffer, Rasenmäher, Treidelkahn …); Vertiefung Winkel gegen die Senkrechte und Last an zwei gleich geneigten
+       Seilen ($2\,F_\mathrm{S} \sin\alpha = F_\mathrm{G}$, auch mit der Masse); Klausurniveau Last an zwei verschieden geneigten Seilen (beide
+       Gleichgewichtsbedingungen, allgemein lösen, einsetzen) und Seil mit Durchhang (Winkel aus Durchhang und Spannweite, dann die
+       Seilkraft). Neues Bild „Kräfteparallelogramm“ (Vektor-Bild wie in Mathe: Kräfte am gemeinsamen Punkt, gestrichelte Parallelen,
+       Resultierende, Winkelbögen; „Abspielen“ hängt die Pfeile zum Krafteck hintereinander, „Typischen Fehler zeigen“ die Summe der
+       Beträge), „Zerlegen“ (Kraft mit Komponenten und Winkel gegen die Waagerechte oder Senkrechte) und „Last an zwei Seilen“ (Lageplan mit
+       Knoten, beim Ergebnis das geschlossene Krafteck zum Abspielen; beim Durchhang als Skizze, Durchhang überhöht). Gebaut mit Situationen
+       wie geplant (Eckpfosten, Schlepper, Strommast, Federkraftmesser, Umlenkrolle, Boot vor Anker …; Schlitten, Koffer, Rasenmäher,
+       Treidelkahn, Drachen …; Kran, Abspannseil, Schaukel …; Ampel, Lampe, Bild am Nagel, Hängematte, Zweistranggehänge, Seilbahn, zwei Krane;
+       Hochseil, Slackline, Wäscheleine, Querseil), je mit Varianten der Gegenstände. Während der Aufgabe zeigen die Bilder nur das Gegebene
+       (keine Resultierende, keine Seilkräfte, keine Komponenten), das Krafteck mit drei Kräften steht beim Ergebnis rechts neben den Kräften.
+       Winkel als Ergebnis frei in Grad (Toleranz 0,3 % oder 0,1°, eine Richtung darf auch negativ eingetippt werden). 8 Wissensfragen,
+       21 Rechenfehler (dazu Masse statt Gewicht, mal und geteilt verwechselt, Tonnen nicht umgerechnet aus 3a), 9 Denkfehler, fünf
+       Lernkarten.
+     - **3b-2:** Baustein „Seile und Rollen“: Körper auf dem Tisch über eine Rolle mit hängendem Körper (auch mit Reibung), zwei Körper über
+       einer Rolle, Kette von Körpern am Seil; Bild „Körper über eine Rolle“ zum Abspielen.
+     - **3b-3:** Baustein „Federn“: $F = D\,x$, Kennlinie, parallel und in Reihe, Ersatzfeder, Gummi an beiden Enden gezogen; Bild
+       „Ersatzfeder“.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
@@ -921,6 +945,14 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   vergessen; Masse nicht in Kilogramm; Fahrwiderstand mit falschem Vorzeichen; Masse in der allgemeinen Lösung vergessen; Grenzfall falsch
   gelesen. Denkfehler: Masse und Kraft verwechselt, mehr Masse beschleunigt oder bremst besser, Masse spielt keine Rolle, bei gleichbleibender
   Geschwindigkeit keine Antriebskraft, größte Kraft als resultierende, Kräfte ohne Richtung addiert.
+  Seit 3b-1 (`phys-zer-…`, Katalogbeispiele in `phys/zerlegen.test.ts` über die Gegenprobe): Beträge addiert, Beträge abgezogen, Wurzel
+  vergessen, gerechnet wie bei rechtem Winkel, Minus statt Plus im Kräfteparallelogramm (Winkel des Kraftecks), Winkel gegen die falsche
+  Bezugsrichtung, Sinus mit zwei Katheten, Anteil von $F_2$ längs $F_1$ vergessen, Quadrant übersehen, sin und cos vertauscht, Winkel gegen die
+  Senkrechte wie gegen die Waagerechte, ganze Kraft statt Komponente, Taschenrechner im Bogenmaß, Vorzeichen der Komponenten nicht beachtet,
+  haltende Kraft nicht umgedreht, Faktor 2 bei zwei Seilen vergessen, Last gleichmäßig verteilt, Winkel der Seile vertauscht, ganze statt halbe
+  Spannweite, Ablenkwinkel statt Winkel zwischen den Seilkräften, nur eine Seilkraft auf die Achse. Denkfehler: Resultierende immer größer,
+  immer Pythagoras, Komponenten als zusätzliche Kräfte, Komponente quer zur Bewegung wirkungslos, Reihenfolge im Krafteck, jedes Seil trägt
+  die Hälfte, flaches Seil trägt leichter, Kraft auf eine Umlenkrolle unterschätzt, Seilkräfte an der Rolle in Laufrichtung.
   Seit 3a-3 (`phys-grav-…`, Katalogbeispiele in `phys/gravitation.test.ts` über die Gegenprobe): Masse und Gewichtskraft verwechselt, mit $g$ der
   Erde statt des Himmelskörpers, Masse umgerechnet, als hinge sie vom Ort ab, Gewichtskraft statt Masse eingesetzt; Abstand nicht quadriert,
   Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte, Höhe bzw. freien Abstand vergessen, Massen addiert, $g$ statt $G$, Abstand

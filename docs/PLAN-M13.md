@@ -435,7 +435,8 @@ Pull Request.
      - **8b-2** (geteilt am 26.11.2026: die Skizzen brauchen neue Bilder für e und ln, die Wertemenge nicht):
        - **8b-2a:** Wertemenge und globale Extrema (Randwerte und Extrema vergleichen). **Fertig** (26.11.2026), Einzelheiten unten unter
          „Wertemenge und globale Extrema: so gebaut“.
-       - **8b-2b:** Skizze wählen (passenden Graphen aus vier, jede falsche Skizze mit genau einem typischen Fehler).
+       - **8b-2b:** Skizze wählen (passenden Graphen aus vier, jede falsche Skizze mit genau einem typischen Fehler). **Fertig**
+         (27.11.2026), Einzelheiten unten unter „Skizze wählen bei e und ln: so gebaut“.
      - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“).
      - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten).
      - **8b-5:** Probeklausur „Nur Analysis“.
@@ -1904,6 +1905,52 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   verbietet leere Punkte im Inneren des Balkens); „globales Minimum $0$“ hieß „Grenzwert als Wert“, auch wenn $f$ am anderen Rand gegen
   $-\infty$ geht (dann heißt der Fehler „nur einen Rand angesehen“, ein Test prüft die Zuordnung); Tipps sagten, Grenzwerte gehörten nie
   zu $W_f$ (bei $(x + 1)^2 e^{x}$ nimmt der Tiefpunkt den Grenzwert $0$ an).
+
+## Skizze wählen bei e und ln: so gebaut (Schritt 8b-2b)
+
+- **Frage:** der Baustein „Skizze“ gilt jetzt auch für e und ln (Nummern „diskussion.3-4711“). Ein eigener Zufall nach dem der
+  Wertemenge entscheidet, ob eine Nummer danach fragt (Stufe 1 und 2: 20 %, allein; Stufe 3: 25 %, 4 und 5: 30 %, dort zu 70 % zum
+  Schluss einer ganzen Untersuchung mit Definitionsbereich, Nullstellen, Randverhalten und Monotonie, auch mit Krümmung und Wertemenge,
+  sonst allein). Alle anderen Nummern bauen dieselbe Aufgabe wie vorher.
+- **Schritte:** zum Schluss „Welche Skizze passt zu $f$?“ mit vier Skizzen im selben Ausschnitt (darunter die Zahlen der $x$-Achse).
+  Was die Aufgabe nicht selbst fragt, nennt der Auftrag: Nullstellen mit Ordnung, Hoch-, Tief- und Sattelpunkte mit Höhe, in Stufe 1
+  die Grenzwerte; ab Stufe 2 bestimmt man die Grenzwerte selbst (Schritt „Grenzwerte an den Rändern“ ohne Begründung, bei
+  $\frac{x}{\ln x}$ dazu die Lücke). Nur Funktionen mit genau bekannten Nullstellen. Die Erklärung geht Merkmal für Merkmal durch
+  (Nullstellen durch oder berühren, Hoch- und Tiefpunkte, Ränder mit Seite der Annäherung, Lücke). Beim Ergebnis der ganze Graph mit
+  Nullstellen, Hoch- und Tiefpunkten, Monotonie in zwei Farben und Asymptoten.
+- **Falsche Skizzen** (`curve/discSketch.ts`), jede ein stimmiger Graph mit denselben Nullstellen und genau einem typischen Fehler:
+  - überall auf der falschen Seite der $x$-Achse ($-f$, neuer Fehler „Vorzeichen“, erst nach den anderen gewählt);
+  - an der äußersten Nullstelle links oder rechts berührt statt durchgeht oder umgekehrt, dahinter auf der anderen Seite der Achse
+    (neuer Fehler „Ordnung der Nullstelle“);
+  - an einem Rand gegen einen falschen Grenzwert aus den typischen Fehlern beim Randverhalten (Wachstum falsch verglichen, Richtung der
+    e-Funktion, Nenner gegen 0 als 0, $\frac{\infty}{\infty} = 1$, $\ln x \to 0$, großer Nenner als unendlich): bis kurz hinter die
+    äußerste Stelle genau $f$, dann ohne Knick ein Schwanz mit dem falschen Grenzwert (bei $0^{+}$ Kringel statt senkrechter
+    Asymptote oder umgekehrt, sonst nach oben oder unten weg, gegen die $x$-Achse oder gegen $y = c$). Weil $f$ hinter der äußersten
+    Stelle direkt auf seinen Grenzwert zuläuft, kehrt die Kurve dafür meist einmal um: ein Hoch- oder Tiefpunkt mehr. So zeichnet man,
+    wenn man die berechneten Punkte verbindet und dann zum falschen Grenzwert läuft. Nie mit einer Nullstelle mehr (Grenzwert auf der
+    anderen Seite der Achse fällt weg); die Umkehr liegt im Bild.
+  Jede Skizze unterscheidet sich deutlich (mindestens 15 % der halben Höhe) von $f$ und von den anderen; verschiedene Fehler zuerst.
+  Gibt es keine drei, zieht die Nummer eine andere Funktion. Passt ein falscher endlicher Grenzwert (etwa $y = c$ bei
+  $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$) nicht ins Bild, wird der Ausschnitt höher (höchstens bis zum Fünffachen). Falsch gewählt: Der
+  falsche Bereich ist rot hinterlegt. Die Beschreibung in Worten (Vorlesehilfen) kommt aus denselben Merkmalen.
+- **Bild:** `ui/draw/DiscChoice.tsx` (wie die Skizzen aus 6b-3: Kurve blau, Asymptoten violett gestrichelt, Kringel, darunter die Zahlen
+  der $x$-Achse); `CurveChoice` zeigt es für Skizzen bei e und ln.
+- **Typische Fehler** (2 neu, Karte „Skizze einer Kurvendiskussion mit e und ln“), dazu die Fehler des Randverhaltens.
+- **Klausur-Überblick:** „Bausteine üben“ bei Aufgabe 6 kreuzt die Skizze mit an.
+- **Tests** (`curve/discTestKit.ts`): je Skizze mit Kommazahlen an der Kurve, die gezeichnet wird: die richtige ist der Graph der
+  angezeigten Funktion; Nullstellen (durch oder berühren, keine weiteren Vorzeichenwechsel), Hoch- und Tiefpunkte in ihrer Reihenfolge
+  (Richtungswechsel auf einem feinen Raster), Grenzwerte weit draußen bzw. nah an 0 mit der Seite der Annäherung und die Äste an der
+  Lücke stimmen mit der Beschreibung; Asymptoten und Kringel im Bild; alle vier deutlich verschieden; Vorlesetext ohne LaTeX. Mengen
+  mit Skizze ab Stufe 3 mit einem Viertel der Aufgaben. Browser-Test in `e2e/discussion.spec.ts`; dort fragen sieben ältere Nummern
+  jetzt nach der Skizze und sind durch Nummern mit derselben Form ersetzt.
+- **Unabhängige Prüfung:** 4 700 Aufgaben mit 18 800 Skizzen mit eigener Rechnung an der angezeigten Funktion nachgerechnet
+  (Beschreibung, Fehler jeder Skizze, Angaben im Auftrag): ohne Befund in der Mathematik. Behoben: Die neue Umkehr einer Skizze mit
+  falschem Grenzwert war oft weniger als ein Pixel tief (jetzt mindestens 8 % der halben Höhe von der äußersten Stelle entfernt und
+  4 % der Breite zur Seite, danach deutlich in die andere Richtung; bei $\frac{x}{\ln x}$ reicht der Ausschnitt dafür weiter nach
+  rechts); flache Hoch- und Tiefpunkte von $f$ lagen kaum über der Achse (der Ausschnitt richtet sich jetzt nach ihnen, der höchste
+  liegt etwa auf halber Höhe, und Funktionen, deren Hoch- und Tiefpunkt fast gleich hoch liegen, fragen nicht nach der Skizze); der
+  Text zu „Vorzeichen“ schlug $x = 0$ auch bei ln vor (jetzt: an einem Hoch- oder Tiefpunkt prüfen). Ein Test erkennt flache
+  Umkehrpunkte in jeder Skizze.
 
 ## Bekannte Risiken
 

@@ -1,19 +1,27 @@
 import { useId, useMemo } from 'react'
 import type { Pt } from '../../engine/analysis/graph.ts'
+import { type DiscSketch, isDiscSketch } from '../../engine/curve/discSketch.ts'
 import { type SketchChoice, choiceFigure } from '../../engine/curve/sketchChoice.ts'
+import { DiscChoice } from './DiscChoice.tsx'
 import { gridLines, niceStep, tickText } from './graphAxes.ts'
 
 // Skizze als Antwort (M13 Schritt 6b-3, „Welche Skizze passt zu f?“): klein, ohne Knöpfe. Alle vier Skizzen einer Frage haben
 // denselben Ausschnitt; unter dem Bild stehen nur die Stellen (Pole, Nullstellen, hebbare Lücken), sonst keine Zahlen. Pole und
 // Asymptote violett gestrichelt, Kurve blau, hebbare Lücken als Kringel. marked (falsch gewählt): der Bereich, in dem die Skizze
-// falsch ist, rot hinterlegt. Kurve und Ausschnitt rechnet engine/curve/sketchChoice.ts.
+// falsch ist, rot hinterlegt. Kurve und Ausschnitt rechnet engine/curve/sketchChoice.ts. Skizzen bei e und ln (seit 8b-2b) zeichnet
+// DiscChoice.tsx.
 
 const W = 240
 const PH = 150
 const ROW = 15
 const COLOR = { curve: 'var(--vec-a)', line: 'var(--vec-r)', bad: 'var(--vec-bad)' }
 
-export function CurveChoice({ choice, label, marked = false }: { choice: SketchChoice; label: string; marked?: boolean }) {
+export function CurveChoice({ choice, label, marked = false }: { choice: SketchChoice | DiscSketch; label: string; marked?: boolean }) {
+  if (isDiscSketch(choice)) return <DiscChoice sketch={choice} label={label} marked={marked} />
+  return <RationalChoice choice={choice} label={label} marked={marked} />
+}
+
+function RationalChoice({ choice, label, marked }: { choice: SketchChoice; label: string; marked: boolean }) {
   const fig = useMemo(() => choiceFigure(choice), [choice])
   const clip = useId()
   const v = fig.view

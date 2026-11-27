@@ -416,4 +416,23 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     examples: [{ disk: { level: 1, seed: 1, family: 'efunktion', questions: ['wertemenge'] } }, { disk: { level: 5, seed: 38, family: 'lnfunktion', questions: ['wertemenge'] } }],
     errors: ['unt-disk-range-edges', 'unt-disk-range-one-edge', 'unt-disk-range-limit', 'unt-disk-range-open', 'unt-disk-range-domain', 'unt-disk-global-none', 'unt-disk-global-swapped'],
   },
+  // M13 Schritt 8b-2b
+  {
+    id: 'unt-disk-skizze',
+    topic: 'untersuchen',
+    title: 'Skizze einer Kurvendiskussion mit e und ln',
+    level: 1,
+    rules: [],
+    formulas: [
+      r`\text{einfache Nullstelle: durch die } x\text{-Achse}`,
+      r`\text{doppelte Nullstelle: berühren, dort Hoch- oder Tiefpunkt}`,
+      r`\lim_{x \to \pm\infty} f(x) = 0\colon\ x\text{-Achse als Asymptote}`,
+      r`\lim_{x \to 0^{+}} f(x) = \pm\infty\colon\ y\text{-Achse als Asymptote}`,
+    ],
+    memo: 'Erst die berechneten Punkte eintragen: Nullstellen, Hoch- und Tiefpunkte (und Wendepunkte). Dann die Ränder von $D_f$: Wohin läuft $f$, und von welcher Seite nähert sich die Kurve einer Asymptote? Zum Schluss verbinden: Zwischen zwei Nachbarpunkten steigt oder fällt die Kurve ohne Umkehr, und hinter dem äußersten Hoch- oder Tiefpunkt läuft sie direkt auf ihren Grenzwert zu.',
+    note: 'Passt ein Grenzwert nicht zu den Punkten, müsste die Kurve noch einmal umkehren, und $f$ hätte einen Hoch- oder Tiefpunkt mehr. Dann ist der Grenzwert oder ein Extremum falsch gerechnet. Das Vorzeichen prüfst du an einer einfachen Stelle: $e$ hoch etwas ist immer positiv, $\\ln x$ ist für $x < 1$ negativ.',
+    when: 'Wenn am Ende einer Kurvendiskussion mit e oder ln der Graph skizziert oder eine passende Skizze ausgewählt werden soll.',
+    examples: [{ disk: { level: 1, seed: 1, family: 'efunktion', questions: ['skizze'] } }, { disk: { level: 2, seed: 7, family: 'lnfunktion', questions: ['skizze'] } }],
+    errors: ['unt-disk-sketch-sign', 'unt-disk-sketch-order'],
+  },
 ]

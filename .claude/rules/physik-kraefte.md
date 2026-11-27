@@ -92,3 +92,22 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   Modus zeigt `resultForces` seit 3a-3 nach „Richtig!“ und am Ende des Lösungswegs (`FreeTaskScreen.tsx`). Tests `phys/gravitation.test.ts`
   (Angaben aus dem Text mit Zehnerpotenzen gelesen, eigene Formeln, Einheitenfehler um 10³/10⁶, Bilder: Längen, Maßlinien, keine Namen
   überlappen), Browser-Test `e2e/physik-gravitation.spec.ts` (Einheitenknopf mit `exact: true`, sonst passt „Newton“ auch auf „Kilonewton“).
+- Baustein „Kräfte addieren und zerlegen“ (3b-1, Id `zerlegen`, Fragen ab Nummer 61, Teil `ZR` in `bank/kraefte.ts`) `generators/zerlegen.ts`, zwei
+  Rechenarten, beide frei, je Stufe Gewicht 0,5. Vektoren und Bilder `phys/forceAdd.ts` (Grad, `cosd`/`sind`, `directionOf` 0 bis 360, `rawArctan` wie
+  der Taschenrechner, `angleTex` unter 10° zwei, sonst eine Nachkommastelle; Bilder als `VectorDrawing` mit `scene`: `parallelogramDrawing` (F_1 mit
+  `labelRight`, Krafteck: F_2 gleitet an die Spitze, `mistake` = Summe der Beträge), `chainDrawing` (summe/gleichgewicht, Krafteck rechts neben den
+  Kräften, x-Achse gestrichelt), `componentDrawing` (Bezug x oder y), `ropesDrawing` (Knoten im Ursprung, Seile 3,6 lang, `weightOnly` in den
+  Schritten, Krafteck rechts beim Ergebnis, `sag` für die Durchhang-Skizze ohne Maßstab), `pulleyDrawing` (`hanging`: Seil zur Last senkrecht mit Kiste,
+  sonst kommt es waagerecht an)). Neu im gemeinsamen Vektor-Bild: `DrawArrow.labelRight` (Name rechts der Laufrichtung). Rechenart `kraefte-addieren` (`ADD_VARIANTS`,
+  `ADD_RULES`): 1 `perpTask` (`PERP`, betrag/winkel, Umlenkrolle nur betrag), 2 `obliqueTask` (`OBLIQUE` mit `phis`, betrag/richtung, Quadrant nur bei
+  stumpfem Winkel), 3 `threeTask`, `balanceTask` (`PLANE`, Sektoren `SECTORS`, Gegenstände als [im Satz, Nominativ]), `pulleyTask` (`PULLEYS`,
+  `DELTAS` ohne 90°, mit Masse `DELTAS_HANGING` über 90°). Rechenart `kraefte-zerlegen` (`ZER_VARIANTS`, `ZER_RULES`): 1 `slantTask(…, 'x')` (`SLANTS`, Winkel nicht nahe 45°), 2
+  `slantTask(…, 'y')` (`UPRIGHTS`) und `symmetricTask` (`SYMMETRIC`, `ref` x/y, Masse oder Gewicht über `loadOf`, Schritt `weightStep`), 3
+  `asymmetricTask` (`ASYMMETRIC`, gefragt F_1 oder F_2) und `sagTask` (`SAGS`). Form `zr-add:<Stufe>:<Variante>:<Frage>` bzw. `zr-zer:…`, Stoff
+  `<Situation>-<Nummer des Gegenstands>`. Eigene `valueStep` (falsche Werte 6 %/3 %, gemessen am größeren Wert bzw. an `scale`, Winkel auf dem Kreis; Winkel frei mit
+  `{}^\circ`, Toleranz 0,3 % oder 0,1°, `also` = Winkel − 360°), `formulaStep`, `textStep`; `attempt` (120 Versuche). Fehler `phys-zer-…` (21), dazu
+  `phys-grav-masse-gewicht`, `phys-kb-mal-geteilt`, `phys-kb-masse-nicht-kg`. Karten `phys-kraefte-addieren`, `phys-kraefte-winkel`,
+  `phys-kraefte-komponenten`, `phys-kraft-zerlegen`, `phys-seilkraefte`; Denkfehler-Id `phys-mis-kraefte-pythagoras` (die ohne „kraefte“ gehört zu
+  den Verschiebungen). Tests `phys/zerlegen.test.ts` (Angaben aus dem Text, eigene Vektoren, Seile über die Cramersche Regel, Fehlerwerte, Bilder:
+  Richtung, Verhältnis, Krafteck geschlossen, in den Schritten nichts verraten), Browser-Test `e2e/physik-zerlegen.spec.ts`. Im Fließtext nie
+  „null“ klein (Tests suchen das Wort), lieber „heben sich auf“ oder $0$.
