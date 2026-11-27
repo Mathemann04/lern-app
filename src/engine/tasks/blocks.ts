@@ -354,8 +354,9 @@ export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly s
   2: FREI_SINGLE,
   3: [...FREI_SINGLE, ...FREI_PAIRS],
   4: FREI4,
-  // Stufe 5 (M11 Schritt 2c-2a): drei Teile mit zwei Gelenken, besondere Lager wie in Stufe 4
-  5: FREI4,
+  // Stufe 5 (M11 Schritt 2c-2a): drei Teile mit zwei Gelenken, besondere Lager wie in Stufe 4; seit Schritt 2c-2b dazu Walzen und
+  // Stehleiter (Seil und glatte Berührung zusammen)
+  5: [...FREI4, 'seilefedern+kontakt+gelenke'],
 }
 
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2

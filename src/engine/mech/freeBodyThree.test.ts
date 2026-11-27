@@ -8,7 +8,7 @@ import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import { GAP_PX, PARTS_RULES } from './freeBodyParts.ts'
 import { SPAN_RULE, THREE_RULES, type ThreeTask, buildThreeTask } from './freeBodyThree.ts'
-import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
+import { buildFrei, buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { PLoad, Pt } from './planar.ts'
 import { type PlanarFigure, type PlanarLoad, type PlanarReaction, figureScale } from './planarFigure.ts'
 
@@ -502,7 +502,8 @@ describe('Freischneiden Stufe 5: Bausteine, Nummern, Abwechslung', () => {
     }
     for (const t of SAMPLE) check(t)
     for (let i = 161; i <= 400; i++) check(task(i))
-    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[5]].sort())
+    // Stufe 5 hat dazu „Seile und Berührung“ zusammen, nur bei Walzen und Stehleiter (freeBodyPair.test.ts)
+    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[5]].filter((c) => c !== 'seilefedern+kontakt+gelenke').sort())
   })
 
   it('jede Gestalt kommt vor, jedes besondere Lager auch, die Streckenlast über dem Gelenk oft', () => {
@@ -530,7 +531,8 @@ describe('Freischneiden Stufe 5: Bausteine, Nummern, Abwechslung', () => {
       const parts = new Set<string>(chosen)
       for (let i = 0; i < 25; i++) {
         const seed = nextFreiSeed(5, parts)
-        const t = buildThreeTask({ level: 5, seed })
+        // seit Schritt 2c-2b auch Walzen und Stehleiter (buildFrei wählt)
+        const t = buildFrei({ level: 5, seed })
         for (const b of t.blocks) expect(chosen, formatTaskNumber({ level: 5, seed })).toContain(b)
       }
     }

@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), als Nächstes Schritt 2c-2 (Freischneiden
-Stufe 5: drei Teile, Walzen aufeinander, Leiter mit Seil).
+1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026) und 2c-2b (27.11.2026)
+fertig, als Nächstes Schritt 2c-3 (Freischneiden frei „Pfeile setzen“ an mehreren Teilen).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -225,7 +225,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2c-1, 49 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2c-2b, 51 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -257,6 +257,10 @@ je Schritt.
   `tm-frei-ein-teil` (Gelenkkräfte nur an einem Teil).
 - Freischneiden Stufe 5 (Schritt 2c-2a, drei Teile mit zwei Gelenken): `tm-frei-strecke-gelenk` (Streckenlast über dem Gelenk
   vor dem Trennen durch eine Ersatzkraft ersetzt, die nur an einem Teil sitzt).
+- Freischneiden Stufe 5 (Schritt 2c-2b, Walzen und Stehleiter): `tm-frei-walze` (Kraft zwischen zwei Walzen senkrecht oder
+  waagrecht statt auf der Linie durch beide Mittelpunkte). Seit diesem Schritt heißen `tm-frei-innen`, `tm-frei-gleich` und
+  `tm-frei-ein-teil` allgemein „Innere Kräfte am Ganzen“, „Kräfte zwischen zwei Teilen gleich gerichtet“ bzw. „… nur an einem
+  Teil“ (Gelenk, Seil von Teil zu Teil, Berührung zweier Teile).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -437,8 +441,20 @@ dunkel), Pull Request.
      lösen“: Das Bild wird um die Lücken breiter, der Maßstab bleibt der des Tragwerks (`PlanarFigure.width`). Ein neuer Fehler
      `tm-frei-strecke-gelenk`, Lernkarte „Mehrere Gelenke: Teil für Teil“. Frei noch nicht (Knopf „Frei“ geht geführt weiter).
    - **2c-2b:** Walzen aufeinander, Leiter mit Seil (Stehleiter): Berührung und Seil zwischen zwei Teilen, Walzen im Bild.
-   - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5): je Teil die Gelenkkräfte setzen,
-     Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk und Kräfte nur an einem Teil.
+     **Gebaut (27.11.2026):** `freeBodyPair.ts`, in Stufe 5 etwa jede dritte Aufgabe (eigener Zufall je Nummer, die übrigen
+     bleiben Ketten aus drei Teilen). Walzen: die untere auf dem Boden ($A$) und an einer Wand oder einer schrägen Fläche
+     ($B$), die obere darauf ($C$) und an einer Wand, einer schrägen Fläche oder einem Seil am Mittelpunkt ($D$); Gewichte $G_1$,
+     $G_2$; im Bild Kreise, Boden, Wände und schräge Flächen als lange glatte Flächen mit Schraffur, Namen der Berührpunkte
+     innen. Stehleiter: Füße $A$, $B$ auf glattem Boden, Gelenk $G$ oben, Seil von $C$ nach $D$, eine oder zwei senkrechte
+     Lasten. Drei Schritte: das Ganze (Berührung, Seil und Gelenk innen, immer mit dem Fehler „innere Kräfte eingezeichnet“),
+     dann die untere Walze bzw. der linke Schenkel, dann der andere Teil mit dem Freikörperbild des ersten über der Frage
+     (sicher dabei „gleich gerichtet“, bei Walzen auch der neue Fehler). Am Ergebnis die getrennten Teile mit „Lager lösen“.
+     Ein neuer Fehler `tm-frei-walze`, die Texte von `tm-frei-innen`, `tm-frei-gleich`, `tm-frei-ein-teil`,
+     `tm-frei-seil-druck` und `tm-frei-eigene` gelten jetzt auch für Seil und Berührung zwischen zwei Teilen. Lernkarten
+     „Walzen: Kräfte durch den Mittelpunkt“ und „Stehleiter: Seil zwischen zwei Teilen“. Frei noch nicht.
+   - **2c-3:** freier Modus „Pfeile setzen“ an zwei und drei Teilen (Stufen 4 und 5, auch Walzen und Stehleiter): je Teil die
+     Gelenkkräfte, die Berührkraft und die Seilkraft setzen, Prüfen erkennt gleich gerichtete Kräfte, ein Moment im Gelenk,
+     Kräfte nur an einem Teil und die Berührkraft zweier Walzen nicht durch die Mittelpunkte.
    - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das

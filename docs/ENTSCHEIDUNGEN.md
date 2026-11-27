@@ -3275,6 +3275,39 @@ Neue Entscheidungen unten anfügen.
   Die Tests der Kurvendiskussion stehen je Stufe in einer eigenen Datei (am Stück 11 Minuten, aufgeteilt etwa 5). Im vollen Lauf auf dem
   Windows-PC überschritten danach zwei schwere Tests anderer Teile ihre eigene Zeitgrenze (allein deutlich darunter): „Gleichungen lösen“
   Stufe 5 jetzt 120 s wie alle Tests, die Fallen beim Ableiten 300 s.
+- 27.11.2026: M11 Schritt 2c-2b (Freischneiden Stufe 5: Walzen aufeinander, Stehleiter mit Seil, Spur C, lokal ohne GitHub).
+  Entscheidungen:
+  - **In Stufe 5 statt eigener Stufe:** Walzen und Stehleiter sind etwa jede dritte Aufgabe der Stufe 5 (eigener Zufall je Nummer,
+    `PAIR_SHARE` 35 %); die übrigen Nummern bleiben dieselben Ketten aus drei Teilen (auch die Nummern der Browser-Tests und der
+    Lernkarte „Mehrere Gelenke“). Mit dem Baustein „Lager“ kommt immer die Kette (Walzen und Leiter haben keine Lager davon). Neue
+    Menge der Bausteine in Stufe 5: „Seile“ und „Glatte Berührung“ zusammen (Walzen am Seil, Stehleiter).
+  - **Walzen:** die untere auf dem Boden und an einer Wand oder einer schrägen Fläche (Rinne), die obere darauf und an einer Wand, an
+    einer schrägen Fläche oder an einem Seil an ihrem Mittelpunkt; Radien 0,6 bis 1 m, Mittelpunkte unter 30° bis 60°; an einer
+    schrägen Fläche rechts nur 30° bis 40°, sonst schnitte die Fläche die untere Walze. Namen nach der Rolle, nicht von links nach
+    rechts: $A$ Boden, $B$ seitlich an der unteren, $C$ zwischen den Walzen, $D$ an der oberen; die Kraft der Berührung heißt nach dem
+    Punkt ($F_C$), die Gewichte $G_1$, $G_2$ (wie $G$ in Stufe 3). Nur Gewichte als Lasten: Alle Kräfte gehen durch die Mittelpunkte,
+    die Momentenbedingung ist von selbst erfüllt (darauf baut die Lernkarte).
+  - **Bild der Walzen:** Kreise mit Mittelpunkt, Boden, Wände und schräge Flächen als lange Flächen mit Schraffur (neu
+    `face` an der glatten Berührung), damit eine Kiste oder Rinne wie im Lehrbuch aussieht; „glatt“ nur unter dem Boden, der Winkel
+    einer schrägen Fläche an ihrem Fuß. Die Namen der Berührpunkte stehen innen neben dem Punkt: Außen ist zwischen Kreis und Fläche
+    kein Platz, und dort stehen die Pfeile. Im Ergebnis rückt die obere Walze von der unteren weg (nach dem Spiegeln nach links), 120
+    statt 90 Bildpunkte, weil die schrägen Berührkräfte mehr Platz brauchen.
+  - **Stehleiter:** Füße auf glattem Boden, Gelenk $G$ oben, Seil waagrecht in 1 bis 1,5 m Höhe, eine oder zwei senkrechte Lasten $F$
+    auf den Schenkeln, mindestens 0,5 m weg von Füßen, Seil und Gelenk; das Gewicht der Leiter wird vernachlässigt. Fünf Unbekannte für
+    sechs Gleichungen: Mit nur senkrechten Lasten ist $\sum F_x = 0$ am Ganzen von selbst erfüllt (die Lernkarte sagt das, und dass eine
+    waagrechte Last die Leiter wegrutschen ließe). Darum keine waagrechten Lasten. Die Rechnung (`solvePair`) löst sechs Gleichungen für
+    vier bzw. fünf Unbekannte und verlangt, dass die übrigen aufgehen.
+  - **Rundung:** Die Koordinaten sind auf sechs Stellen gerundet; die übrigen Gleichungen gehen darum nur bis auf etwa ein Millionstel
+    auf. Grenze 10⁻⁴ (ein echter Widerspruch wäre so groß wie eine Last); mit der ersten Grenze 10⁻⁷ fielen zwei Drittel der Walzen
+    weg. Maß „nicht beinahe beweglich“ an 4000 Szenen: Walzen ab 0,19, Stehleitern ab 0,053; Grenze 0,02.
+  - **Schritte:** das Ganze, dann die untere Walze bzw. der linke Schenkel, dann der andere Teil; über der Frage nach dem zweiten Teil
+    das ganze Freikörperbild des ersten (beim Seil und bei der Berührung braucht man mehr als das Gelenkstück aus Schritt 2c-2a).
+    Am ersten Teil gibt es noch kein „gleich gerichtet“: Ein Seil, das drückt, ist dort `tm-frei-seil-druck`, eine Berührung, die
+    zieht, `tm-frei-eigene`; am zweiten Teil heißt dasselbe Bild „gleich gerichtet“, weil der erste Teil dann schon dasteht.
+  - **Ein neuer Fehler** `tm-frei-walze` (Berührkraft zweier Walzen senkrecht oder waagrecht statt auf der Linie durch die
+    Mittelpunkte), bei Walzen an beiden Teilen sicher unter den falschen Bildern. Statt drei weiterer Fehler für Seil und Berührung
+    gelten die Texte von „innere Kräfte“, „gleich gerichtet“ und „nur an einem Teil“ jetzt für jede Verbindung zweier Teile (Gelenk,
+    Seil, Berührung); ihre Namen sind entsprechend allgemeiner.
 - 27.11.2026 (M13 Schritt 8b-2b, Sitzung entschieden): Skizze wählen bei e und ln. Die falschen Skizzen behalten die Nullstellen von $f$
   und haben genau einen typischen Fehler: überall gespiegelt, an der äußersten Nullstelle berührt statt durchgeht (oder umgekehrt), oder an
   einem Rand ein falscher Grenzwert aus den typischen Fehlern beim Randverhalten (dieselben Fehler wie im Schritt „Grenzwerte an den
