@@ -5,6 +5,7 @@ import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths,
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
+import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, sortPoints, tensileLayout } from './tensile.ts'
 
 const T = String.raw
 
@@ -32,6 +33,7 @@ const T = String.raw
 // - „wk-gf:<System>,c<c₀>@<T>“ (Schritt 3b-1): Gefüge im Kreis (bei structureFigure); „wk-ak:…,gefuege“ setzt Gefügekreise
 //   unter die Abkühlkurve.
 // - „wk-rm:<System>“ (Schritt 3b-2): Festigkeit R_m über der Zusammensetzung unter dem Diagramm (bei strengthFigure).
+// - „wk-zv:<Kennwerte>“ (Schritt 4a-1): σ-ε-Kurve des Zugversuchs mit Lupe für den Anfang (bei tensileFigure).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -809,11 +811,110 @@ function strengthFigure(id: string, args: readonly string[]): StrengthFigure | n
   }
 }
 
+// ---------------------------------------------------------------- σ-ε-Kurve des Zugversuchs (Schritt 4a-1)
+
+export type TensileFigure = {
+  readonly kind: 'tensile'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly spec: TensileSpec
+  // Lupe für den steilen Anfang (Kasten rechts unten unter der Kurve)
+  readonly lupe: boolean
+  // Kennwerte mit Namen und Punkt (darunter ihre Werte) statt mit Nummern
+  readonly labeled: boolean
+  // Stellen auf der Kurve, mit Namen oder (zum Antippen, numbered) mit Nummern in der Reihenfolge von sortPoints
+  readonly points: readonly TensilePointKind[]
+  readonly numbered: boolean
+  // Bereiche der Kurve nummeriert (mit Namen: Liste darunter)
+  readonly regions: boolean
+  readonly parallel: boolean
+  readonly springBack: boolean
+}
+
+export const TENSILE_POINT_NAMES: Readonly<Record<TensilePointKind, string>> = {
+  ReH: 'obere Streckgrenze',
+  ReL: 'untere Streckgrenze',
+  Rp: '0,2-%-Dehngrenze',
+  tot02: 'Punkt bei 0,2 % Gesamtdehnung',
+  Rm: 'Zugfestigkeit',
+  bruch: 'Bruch',
+}
+const deNum = (x: number) => String(x).replace('.', ',')
+
+// Id der σ-ε-Kurve: Kennwerte aus tensile.ts (tensileSpecId) und Zusätze
+export const tensileFigureId = (specId: string, ...extras: readonly string[]) => [`wk-zv:${specId}`, ...extras].join(',')
+
+// „wk-zv:<Kennwerte>“ (tensile.ts, tensileSpecId): σ-ε-Kurve aus erfundenen Kennwerten, Nennspannung über der Gesamtdehnung.
+// Zusätze: „lupe“ (Kasten mit dem Anfang der Kurve), „namen“ (Kennwerte mit Namen: alle der Kurve außer dem Punkt bei 0,2 %
+// Gesamtdehnung, die in der Lupe nur mit Lupe; mit „bereiche“ die Liste der Bereiche), „n-<Kennwerte>“ (Stellen nummeriert
+// zum Antippen, mit Punkten getrennt, z. B. n-ReH.ReL.Rm.bruch; nicht mit „namen“ oder „bereiche“), „bereiche“ (die vier
+// Bereiche nummeriert; nur ohne Lupe und mit ausgeprägter Streckgrenze), „parallele“ (0,2-%-Parallele in der Lupe, nur ohne
+// ausgeprägte Streckgrenze), „rueck“ (Rückfederungsgeraden zu A_g und A, nur ohne Lupe). Ungültig, wenn die Nummern zu eng
+// stehen (tensileLayout).
+function tensileFigure(id: string, args: readonly string[]): TensileFigure | null {
+  const [first, ...rest] = args
+  const spec = first === undefined ? null : parseTensileSpec(first)
+  if (!spec) return null
+  let [lupe, labeled, regions, parallel, springBack] = [false, false, false, false, false]
+  let numbered: TensilePointKind[] | null = null
+  for (const token of rest) {
+    if (token === 'lupe') lupe = true
+    else if (token === 'namen') labeled = true
+    else if (token === 'bereiche') regions = true
+    else if (token === 'parallele') parallel = true
+    else if (token === 'rueck') springBack = true
+    else if (token.startsWith('n-')) {
+      const kinds = token.slice(2).split('.') as TensilePointKind[]
+      if (numbered || kinds.some((k) => !(k in TENSILE_POINT_NAMES)) || new Set(kinds).size !== kinds.length) return null
+      numbered = kinds
+    } else return null
+  }
+  if (numbered && (labeled || regions)) return null
+  const all = pointsOf(spec).filter((k) => k !== 'tot02' && (lupe || !IN_LUPE.includes(k)))
+  const points = numbered ? sortPoints(numbered) : labeled && !regions ? all : []
+  if (!tensileLayout(spec, { lupe, points, regions, parallel, springBack })) return null
+  const name = TENSILE_CLASS_NAMES[spec.cls]
+  const caption = [
+    `σ-ε-Kurve ${name.genitive} mit erfundenen, aber typischen Kennwerten: Nennspannung σ über der Gesamtdehnung ε.`,
+    ...(lupe ? ['Maßstäblich steht die Hookesche Gerade fast senkrecht. Die Lupe rechts unten zeigt den gestrichelt umrandeten Anfang der Kurve gedehnt.'] : []),
+    ...(numbered ? ['Die Nummern markieren Stellen der Kurve.'] : []),
+    ...(regions ? ['Die Nummern markieren Bereiche der Kurve.'] : []),
+    ...(parallel ? ['In der Lupe gestrichelt die Parallele zur Hookeschen Geraden bei 0,2 % bleibender Dehnung.'] : []),
+    ...(springBack
+      ? ['Gestrichelt die Rückfederungsgeraden, parallel zur Hookeschen Geraden: Wo sie die ε-Achse treffen, liest man die bleibenden Dehnungen $A_g$ und $A$ ab. Maßstäblich stehen auch sie fast senkrecht.']
+      : []),
+  ].join(' ')
+  const kindText = spec.yield.kind === 'ausgepraegt' ? 'mit ausgeprägter Streckgrenze' : 'ohne ausgeprägte Streckgrenze'
+  const marks = numbered
+    ? ` Nummern 1 bis ${points.length} an Stellen der Kurve${lupe ? `, davon ${points.filter((k) => IN_LUPE.includes(k)).length} in der Lupe` : ''}.`
+    : regions
+      ? ' Nummern 1 bis 4 an Bereichen der Kurve.'
+      : points.length > 0
+        ? ` Eingezeichnet: ${listDe(points.map((k) => TENSILE_POINT_NAMES[k]))}.`
+        : ''
+  const values = labeled ? ` R_m ${spec.Rm} N/mm², A_g ${deNum(spec.Ag)} %, A ${deNum(spec.A)} %.` : ''
+  return {
+    kind: 'tensile',
+    id,
+    caption,
+    description: `σ-ε-Kurve ${name.genitive} ${kindText}${lupe ? ', mit Lupe für den Anfang' : ''}.${marks}${values}`,
+    spec,
+    lupe,
+    labeled,
+    points,
+    numbered: numbered !== null,
+    regions,
+    parallel,
+    springBack,
+  }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -837,6 +938,8 @@ export function wkFigureById(id: string): WkFigure | undefined {
                   ? structureFigure
                   : name === 'wk-rm'
                     ? strengthFigure
-                    : null
+                    : name === 'wk-zv'
+                      ? tensileFigure
+                      : null
   return build?.(id, args) ?? undefined
 }

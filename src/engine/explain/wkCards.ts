@@ -1,3 +1,4 @@
+import { tensileFigureId } from '../wk/figures.ts'
 import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/generators/hebel.ts'
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
@@ -11,6 +12,12 @@ const T = String.raw
 const GRUPPEN = 'wk-gruppen'
 const ZUSTAND = 'wk-zustandsdiagramme'
 const HEBEL = 'wk-hebelgesetz'
+const ZUG = 'wk-zugversuch'
+
+// Kurven der Karten zum Zugversuch (Schritt 4a-1): feste, erfundene Kennwerte (engine/wk/tensile.ts), ein Baustahl mit und
+// eine Aluminiumlegierung ohne ausgeprägte Streckgrenze
+const STEEL_CARD = 'b_210_355_330_2_510_18_28_420'
+const SMOOTH_CARD = 'a_70_250_300_8_12_260'
 
 // Bilder der Karten zum Hebelgesetz (Schritt 3a-1): Lagen aus der Engine (generators/hebel.ts), Arme und Anteile rechnet sie
 const system = (id: string) => phaseSystemById(id)!
@@ -741,5 +748,130 @@ Probe: Der Stoff mit der größeren Molmasse hat mehr Gewichts- als Atomprozent,
       'wk-hebel-at-verhaeltnis',
       'wk-hebel-at-anderer',
     ],
+  },
+  // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)
+  {
+    id: 'wk-zv-hooke',
+    topic: ZUG,
+    title: 'Spannung, Dehnung und Hookesches Gesetz',
+    level: 1,
+    rules: [],
+    formulas: [
+      T`\sigma = \frac{F}{S_0}, \quad S_0 = \frac{\pi d_0^2}{4}`,
+      T`\varepsilon = \frac{\Delta L}{L_0}`,
+      T`\sigma = E \cdot \varepsilon \quad \text{(nur bis zur Streckgrenze)}`,
+      T`\Delta l = \frac{F \cdot l_0}{S_0 \cdot E}`,
+    ],
+    memo: 'Die Spannung ist die Kraft bezogen auf den Querschnitt vor dem Versuch, die Dehnung die Verlängerung bezogen auf die Anfangslänge. So ergeben dicke und dünne, lange und kurze Proben dieselbe Kurve. Auf der Geraden am Anfang gilt das Hookesche Gesetz: Spannung gleich E-Modul mal Dehnung.',
+    note: T`Einheiten: Spannung in $\mathrm{N/mm^2}$ (gleich $\mathrm{MPa}$), Kraft dafür in Newton ($1\,\mathrm{kN} = 1000\,\mathrm{N}$), E-Modul meist in $\mathrm{GPa}$ ($1\,\mathrm{GPa} = 1000\,\mathrm{N/mm^2}$). Die Dehnung hat keine Einheit; in Prozent wird sie mit $100\,\%$ malgenommen, in Formeln setzt man sie als Zahl ein ($0{,}15\,\% = 0{,}0015$).
+Kreisquerschnitt: $\frac{\pi d^2}{4}$ mit dem Durchmesser oder $\pi r^2$ mit dem Radius. Doppelter Durchmesser gibt den vierfachen Querschnitt.
+Warum Spannung und Dehnung: Doppelter Querschnitt braucht die doppelte Kraft für dieselbe Verlängerung, doppelte Länge verlängert sich bei derselben Kraft doppelt so viel. Bezogen auf Querschnitt und Länge bleibt eine einzige σ-ε-Kurve, die den Werkstoff beschreibt.
+Der E-Modul ist die Steigung der Hookeschen Geraden: Er sagt, wie steif ein Werkstoff ist, nicht wie fest. Bei gleicher Spannung dehnt sich ein Werkstoff mit kleinerem E-Modul stärker ($\varepsilon = \frac{\sigma}{E}$).
+Das Hookesche Gesetz gilt nur bis zur Streckgrenze. Wer mit ihm rechnet, prüft zuerst, ob die Spannung darunter liegt; die Zugfestigkeit ist dafür die falsche Grenze.
+Soll sich ein Bauteil nicht bleibend verformen, rechnet man mit der Streckgrenze: größte Kraft $F_\text{max} = R_e \cdot S_0$, kleinster Querschnitt $S_\text{min} = \frac{F}{R_e}$, kleinster Durchmesser $d_\text{min} = \sqrt{\frac{4\,S_\text{min}}{\pi}}$.
+Härte ist etwas anderes: der Widerstand gegen das Eindringen eines härteren Körpers.`,
+    when: 'Wenn aus Kraft und Querschnitt eine Spannung, aus Längen eine Dehnung oder im elastischen Bereich eine Verlängerung gefragt ist.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-hooke', level: 1, seed: 1, sub: 'spannung' } },
+      { wk: { course: ZUG, kind: 'zv-hooke', level: 2, seed: 2, sub: 'rund' } },
+      { wk: { course: ZUG, kind: 'zv-hooke', level: 3, seed: 3, sub: 'kraft' } },
+    ],
+    errors: [
+      'wk-mis-zv-spannung-kraft',
+      'wk-mis-zv-spannung-dehnung',
+      'wk-mis-zv-dehnung-einheit',
+      'wk-mis-zv-dehnung-kehrwert',
+      'wk-mis-zv-neue-laenge',
+      'wk-mis-zv-querschnitt-bruch',
+      'wk-mis-zv-querschnitt-linear',
+      'wk-mis-zv-spannung-mal',
+      'wk-mis-zv-kraftkurve',
+      'wk-mis-zv-doppelte-laenge',
+      'wk-mis-zv-e-dehnung',
+      'wk-mis-zv-e-festigkeit',
+      'wk-mis-zv-hooke-ueberall',
+      'wk-mis-zv-elastisch-bleibt',
+      'wk-mis-zv-haerte',
+      'wk-zv-kn',
+      'wk-zv-kehrwert',
+      'wk-zv-produkt',
+      'wk-zv-kreis-ohne-4',
+      'wk-zv-kreis-umfang',
+      'wk-zv-kreis-radius',
+      'wk-zv-dehnung-zahl',
+      'wk-zv-dehnung-kehrwert',
+      'wk-zv-neue-laenge',
+      'wk-zv-e-gpa',
+      'wk-zv-dehnung-prozent',
+      'wk-zv-hooke-kehrwert',
+      'wk-zv-m-mm',
+      'wk-zv-rm-statt-re',
+      'wk-zv-wurzel-vergessen',
+      'wk-zv-elastisch-rm',
+      'wk-zv-vergleich',
+      'wk-zv-e-festigkeit',
+    ],
+  },
+  {
+    id: 'wk-zv-kurve',
+    topic: ZUG,
+    title: 'Die σ-ε-Kurve lesen',
+    level: 1,
+    figures: [tensileFigureId(STEEL_CARD, 'lupe', 'namen'), tensileFigureId(STEEL_CARD, 'bereiche', 'namen'), tensileFigureId(STEEL_CARD, 'rueck', 'namen')],
+    rules: [],
+    formulas: [T`A_{gt} = A_g + \frac{R_m}{E}, \quad A_t = A + \frac{\sigma_\text{Bruch}}{E}`],
+    memo: 'Von links nach rechts: Hookesche Gerade bis zur Streckgrenze, Fließen, gleichmäßige Dehnung mit Verfestigung bis zum Maximum, Einschnürung bis zum Bruch. Bleibend verformt sich die Probe ab der Streckgrenze, einschnüren tut sie sich erst nach dem Maximum.',
+    note: T`Die Kurve zeigt die Nennspannung $\frac{F}{S_0}$ über der Gesamtdehnung. Maßstäblich steht die Hookesche Gerade fast senkrecht, weil die elastische Dehnung nur Zehntelprozent beträgt; deshalb zeigt eine Lupe den Anfang.
+Mit ausgeprägter Streckgrenze: An der Spitze $R_{eH}$ endet die Gerade, die Spannung fällt kurz, und die Probe fließt bei fast gleicher Spannung $R_{eL}$ (Lüdersbereich). „Obere“ Streckgrenze heißt: höhere Spannung.
+Danach verfestigt sich der Werkstoff, die Spannung steigt, und die Probe dehnt sich gleichmäßig bis zum Maximum, der Zugfestigkeit $R_m$. Die bleibende Dehnung dort ist die Gleichmaßdehnung $A_g$.
+Nach $R_m$ schnürt sich die Probe an einer Stelle ein. Die Nennspannung fällt, weil man weiter durch $S_0$ teilt, während der wirkliche Querschnitt kleiner wird; die wahre Spannung steigt bis zum Bruch. $R_m$ ist also nicht die Spannung beim Bruch.
+Bleibende Dehnungen liest man über Rückfederungsgeraden ab: parallel zur Hookeschen Geraden zurück bis zur ε-Achse. So erhält man aus dem Maximum $A_g$ und aus dem Bruchpunkt die Bruchdehnung $A$. Senkrecht darunter stünden die Gesamtdehnungen $A_{gt}$ und $A_t$ mit dem elastischen Anteil.
+Festigkeit heißt: höchste Spannung ohne Versagen, und Versagen ist Bruch oder bleibende Verformung. Deshalb sind Streckgrenze und Zugfestigkeit beide Festigkeitswerte.`,
+    when: 'Wenn Kennwerte, Bereiche oder Dehnungen an einer σ-ε-Kurve gefragt sind.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-tippen', level: 1, seed: 4, sub: 'aus' } },
+      { wk: { course: ZUG, kind: 'zv-tippen', level: 2, seed: 5, sub: 'aus' } },
+    ],
+    errors: [
+      'wk-mis-zv-lueders-elastisch',
+      'wk-mis-zv-bleibend-einschnuerung',
+      'wk-mis-zv-einschnuerung-re',
+      'wk-mis-zv-rm-bruch',
+      'wk-mis-zv-rm-re',
+      'wk-mis-zv-schwaecher',
+      'wk-mis-zv-rel-ueber',
+      'wk-mis-zv-festigkeit-bruch',
+      'wk-mis-zv-gesamt-bleibend',
+      'wk-mis-zv-ag-a',
+      'wk-zv-reh-rel',
+      'wk-zv-rm-bruch',
+      'wk-zv-rm-streckgrenze',
+      'wk-zv-einschnuerung-re',
+      'wk-zv-bleibend-einschnuerung',
+      'wk-zv-punkt-verwechselt',
+      'wk-zv-bereich-einschnuerung',
+      'wk-zv-bereich-lueders',
+      'wk-zv-bereich-verwechselt',
+    ],
+  },
+  {
+    id: 'wk-zv-dehngrenze',
+    topic: ZUG,
+    title: 'Dehngrenze ohne ausgeprägte Streckgrenze',
+    level: 2,
+    figures: [tensileFigureId(SMOOTH_CARD, 'lupe', 'namen', 'parallele')],
+    rules: [],
+    formulas: [T`R_{p0,2}:\ \text{Parallele zur Hookeschen Geraden bei } 0{,}2\,\%`],
+    memo: 'Hat die Kurve keine Spitze am Ende der Geraden, gibt man die 0,2-%-Dehngrenze an: Parallele zur Hookeschen Geraden durch 0,2 % auf der ε-Achse ziehen, wo sie die Kurve schneidet, liegt die Dehngrenze.',
+    note: T`Viele Werkstoffe zeigen keine ausgeprägte Streckgrenze: Die Gerade geht allmählich in die Krümmung über, ein klarer Beginn der bleibenden Verformung fehlt. Man legt ihn deshalb fest: $R_{p0,2}$ ist die Spannung, nach der beim Entlasten $0{,}2\,\%$ Dehnung bleiben.
+Die 0,2 % sind eine bleibende Dehnung. Weil die Entlastung parallel zur Hookeschen Geraden verläuft, zieht man die Parallele durch $0{,}2\,\%$; der waagrechte Abstand zur Geraden ist genau die bleibende Dehnung.
+Senkrecht über $0{,}2\,\%$ Gesamtdehnung liegt man meist noch auf der Geraden, weit unter $R_{p0,2}$: Dort ist ein großer Teil der Dehnung elastisch.
+Die 0,2 im Namen sind eine Dehnung, kein Anteil der Zugfestigkeit.`,
+    when: 'Wenn eine Kurve ohne ausgeprägte Streckgrenze eine Streckgrenze braucht.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-tippen', level: 3, seed: 6, sub: 'stetig' } },
+      { wk: { course: ZUG, kind: 'zv-tippen', level: 3, seed: 7, sub: 'stetig' } },
+    ],
+    errors: ['wk-mis-zv-rp-gesamt', 'wk-mis-zv-rp-prozent-rm', 'wk-mis-zv-ausgepraegt-alle', 'wk-zv-rp-gesamt'],
   },
 ]

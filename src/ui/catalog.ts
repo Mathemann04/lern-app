@@ -262,6 +262,7 @@ export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
 export const WK_ZUSTAND = 'wk-zustandsdiagramme'
 export const WK_HEBEL = 'wk-hebelgesetz'
+export const WK_ZUG = 'wk-zugversuch'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1238,6 +1239,34 @@ const hebelParts: CoursePart[] = [
   { id: 'festigkeit', title: 'Festigkeit über der Zusammensetzung', levels: [1, 2, 3] },
 ]
 
+// Zugversuch (M5 Schritt 4a-1): σ-ε-Kurve mit Lupe zum Antippen, Spannung, Dehnung und Hooke
+const zugLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze',
+    examples: [String.raw`\sigma = \frac{F}{S_0}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele',
+    examples: [String.raw`\varepsilon = \frac{\sigma}{E}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade',
+    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`],
+  },
+]
+
+// Unterthemen des Zugversuchs; Maschine und Ablauf, Proben und Schraubenklassen, Werkstoffklassen vergleichen kommen mit 4a-2 und 4b
+const zugParts: CoursePart[] = [
+  { id: 'hooke', title: 'Spannung, Dehnung und Hooke', levels: [1, 2, 3] },
+  { id: 'kennwerte', title: 'Kennwerte aus der Kurve', levels: [1, 2, 3] },
+]
+
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
 // aus der Auswahl, die Formeln hier zeigt die Galerie
 const einheitenLevels: LevelPreview[] = [
@@ -1781,7 +1810,7 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         { task: 1, title: 'Werkstoffe einordnen und wählen', points: [6, 6], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_GRUPPEN, parts: [] }], where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften', ready: false },
         { task: 2, title: 'Kennwerte rechnen', points: [8, 8], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Eigenschaften und Kennwerte', ready: false },
-        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Zugversuch', ready: false },
+        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_ZUG, parts: [] }], where: 'Kapitel 2: Zugversuch', ready: false },
         { task: 4, title: 'Härteprüfung', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Härteprüfung', ready: false },
         { task: 5, title: 'Kerbschlagbiegeversuch', points: [8, 8], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Kerbschlagbiegeversuch', ready: false },
         { task: 6, title: 'Schwingfestigkeit und Prüfplan', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Schwingfestigkeit, zerstörungsfreie Prüfung', ready: false },
@@ -1831,7 +1860,18 @@ export const SUBJECTS: readonly Subject[] = [
             parts: gruppenParts,
           },
           comingSoon('wk-eigenschaften', 'Eigenschaften und Kennwerte', 'Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung', 'materialTree'),
-          comingSoon('wk-zugversuch', 'Zugversuch', 'Spannung, Dehnung, Kennwerte aus der Kurve, Proben und Schrauben', 'materialTree'),
+          // spielbar seit Schritt 4a-1 (Maschine, Proben und Schrauben, Werkstoffe vergleichen folgen in 4a-2 und 4b)
+          {
+            id: WK_ZUG,
+            title: 'Zugversuch',
+            description: 'Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve antippen, Dehngrenze; bald Maschine, Proben und Schrauben',
+            icon: 'materialTree',
+            cards: WK_ZUG,
+            levels: zugLevels,
+            free: false,
+            focus: true,
+            parts: zugParts,
+          },
         ],
       },
       {

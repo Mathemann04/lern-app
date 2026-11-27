@@ -6,6 +6,7 @@ import { CoolingCurveView } from './CoolingCurve.tsx'
 import { PhaseDiagramView } from './PhaseDiagram.tsx'
 import { StrengthChartView } from './StrengthChart.tsx'
 import { StructureView } from './StructureDisc.tsx'
+import { TensileChartView } from './TensileChart.tsx'
 
 // Bilder der Werkstoffkunde (M5 Schritt 1b): Baum der Werkstoffgruppen, Dichte-Skala, Zeitstrahl. Die Daten rechnet die
 // Engine (engine/wk/figures.ts); hier wird nur gezeichnet, als SVG mit den Farben der App (hell und dunkel über die
@@ -42,6 +43,7 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'lever') return <Lever figure={figure} />
   if (figure.kind === 'structure') return <StructureView figure={figure} />
   if (figure.kind === 'strength') return <StrengthChartView figure={figure} />
+  if (figure.kind === 'tensile') return <TensileChartView figure={figure} tap={tap} />
   return <Timeline figure={figure} />
 }
 

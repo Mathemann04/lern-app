@@ -1,0 +1,59 @@
+---
+paths:
+  - "src/engine/wk/tensile.ts"
+  - "src/engine/wk/zug.test.ts"
+  - "src/engine/wk/errorRulesZug.ts"
+  - "src/engine/wk/bank/zug.ts"
+  - "src/engine/wk/misconceptions/zug*.ts"
+  - "src/engine/wk/generators/zug*.ts"
+  - "src/ui/wk/TensileChart.tsx"
+---
+
+# Notizen: Zugversuch (M5 ab Schritt 4a-1, Spur D)
+
+Allgemeines zur Werkstoffkunde in `werkstoffkunde.md` (Bank, Denkfehler, Rechenfehler, Lernkarten, Antippen). Plan: docs/PLAN-M5.md,
+Schritt 4 (geteilt in 4a-1, 4a-2, 4b, 4c); Inhalte docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln §2 (Zeichen $S_0$, $L_0$, $R_{eH}$,
+$R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
+
+- Engine `wk/tensile.ts`: Kennwerte `TensileSpec` (Gruppe `baustahl` mit ausgeprägter Streckgrenze `{ ReH, ReL, luders }`, sonst
+  `verguetung`, `aluminium`, `titan` mit `{ Rp }`; E in GPa aus `E_MODULI` in `materials.ts`, Spannungen in N/mm², Dehnungen in %),
+  Id-Text `tensileSpecId`/`parseTensileSpec` („b_210_355_330_2_510_18_28_420“ bzw. „a_70_250_300_8_12_260“), `validSpec`
+  (Streckgrenze und Bruch mindestens `MIN_LEVEL` 0,6 · $R_m$, sonst läge die Kurve im Kasten der Lupe), `randomSpec(rng, Gruppe)`
+  (erfundene, typische Werte; verwirft Kennwerte, deren Bild mit Lupe nicht geht). Kurve `tensileCurve` (Gesamtdehnung =
+  bleibend + `elasticStrain` σ/(10 E)): Gerade bis $R_{eH}$, Abfall über `DROP` 0,04 % auf $R_{eL}$, Lüdersbereich; ohne ausgeprägte
+  Streckgrenze Ramberg-Osgood 0,2 % · (σ/R_p)ⁿ (n je Gruppe, genau 0,2 % bei $R_{p0,2}$); Verfestigung `stressAtPlastic` bis $R_m$ mit
+  waagrechter Tangente genau bei $A_g$ (`hardening`: mit Streckgrenze 1 − (1 − t)², sonst halb steil, halb quadratisch, damit die
+  Kurve nicht lange vor $A_g$ waagrecht liegt); Einschnürung $R_m - (R_m - \sigma_B)\,s^2$. `stressAtStrain` tastet ab.
+- Stellen `tensilePoint`: `ReH`, `ReL` (Punkt im Lüdersbereich bei 62 % der Lupenbreite), `Rp`, `tot02` (auf der Kurve bei 0,2 %
+  Gesamtdehnung, nur wenn noch unter 0,9 · $R_{p0,2}$; falsche Antwort für die Dehngrenze), `Rm`, `bruch`; `pointsOf`, `sortPoints`
+  (Nummern: erst die Lupe, dann von links nach rechts). Bereiche `TENSILE_REGIONS` (elastisch, lueders, gleichmass, einschnuerung,
+  nur mit ausgeprägter Streckgrenze), `regionPoints`.
+- Bild: `tensileLayout(spec, { lupe, points, regions, parallel, springBack })` rechnet alles in Koordinaten des SVG
+  (`TENSILE_PLOT` 360 × 276, große Kurve; `LUPE_BOX`/`LUPE_PLOT` Kasten rechts unten; `mainScale`: σ-Striche 50 bis 400, 100 bis 700,
+  sonst 200; `lupeScale`: ε bis 2,6 · Dehnung bei $R_{eH}$ bzw. 1,3 · bei $R_{p0,2}$, σ bis 1,3 · Streckgrenze) und gibt null, wenn
+  Nummern näher als `MIN_SPOT_GAP` 26 stehen, aus dem Bild ragen, die große Kurve den Kasten berührt (`LUPE_GAP`) oder die Zusätze
+  nicht passen (Bereiche und Rückfederung nur ohne Lupe, Parallele nur mit Lupe und ohne ausgeprägte Streckgrenze). Nummern
+  (`markOf`): $R_{eH}$, $R_m$ darüber, $R_{eL}$ darunter, $R_{p0,2}$ links darüber, `tot02` rechts, Bruch rechts darüber.
+- Id `wk-zv:<Kennwerte>[,lupe][,namen][,n-<Stellen mit Punkt>][,bereiche][,parallele][,rueck]` (`tensileFigure` in `figures.ts`,
+  `tensileFigureId`); Unterschrift und Vorlesetext verraten bei Nummern nicht, welche Stelle welche ist. Gezeichnet von
+  `ui/wk/TensileChart.tsx` (`data-testid="tensile-figure"`, `data-kind`, `data-lupe`; Kurve `--vec-b`, Parallele `--vec-a`
+  `data-parallel`, Rückfederung `--vec-r` `data-springback`, Kasten `data-lupe-box`, Wort „Lupe“ links unten im Kasten; Stellen mit
+  Namen `data-point`/`data-label`, mit Nummern Kreis-Flächen zum Antippen, Bereiche Streifen 22; mit Namen darunter die Liste
+  „Bereiche“ bzw. `tensile-values` mit den Kennwerten).
+- Thema `wk-zugversuch` (`WK_ZUG`, Anteil der Rechnungen 0,5): Unterthemen `hooke`, `kennwerte` (4a-2 bringt `maschine`, 4b `proben`
+  und `vergleich`). Fragen `bank/zug.ts` (Ids `wk-zv-…`, 101–106, 201–206, 301–306; Zahl im Vergleich Stahl/Aluminium aus `E_MODULI`),
+  28 Denkfehler `misconceptions/zug.ts` (`wk-mis-zv-…`) mit `zugWhy.ts`; viele Antworten mit eigener `why`, weil die allgemeinen Texte
+  die Antwort der Frage verrieten. Wort „null“ in Texten meiden (Test sucht `null`).
+- Rechnungen `generators/zugHooke.ts` (`zv-hooke`, Untertypen G `spannung`, `dehnung`, `hooke`; V `rund`, `verlaengerung`; K `stab`
+  mit Schritt `pruefen` „Gilt Hooke?“ (Antworten „Ja, denn σ < R_e“ und „Nein, denn σ > R_e“ in beiden Fällen, dazu R_m und E als falsche Grenze; ein Drittel bleibend, dann endet die Aufgabe; elastisch höchstens 0,7 · R_e), `kraft`, `durchmesser`; Dehnung und Verlängerung an der Grenze nur bei Baustahl, weil bei R_p0,2 schon 0,2 % bleiben); Bausteine `areaStep`,
+  `stressStep`, `strainStep`, `lengtheningStep`; Streckgrenze heißt je Gruppe $R_{eH}$ oder $R_{p0,2}$ (`yieldSymbol`). Antippen
+  `generators/zugTippen.ts` (`zv-tippen`, Untertyp `aus`/`stetig`): G nach Namen (`NAMES`), V nach Bedeutung (`meaningQuestions`) oder
+  Bereich, K $R_{p0,2}$ ohne Parallele plus Bedeutung bzw. Bedeutung plus Bereich; Fehler je Stelle `pointMixup`, je Bereich
+  `regionMixup`. 28 Fehler `wk-zv-…` in `errorRulesZug.ts` (18 Rechen-, 10 Ablesefehler). Folgefehler aus einem Schritt davor gibt es nicht, weil dessen Ergebnis schon unter „Bisher“ steht; Texte der Ablesefehler sind Prüffragen und nennen die gesuchte Stelle nicht.
+- Lernkarten `wk-zv-hooke`, `wk-zv-kurve` (drei Bilder: Lupe mit Namen, Bereiche mit Liste, Rückfederung), `wk-zv-dehngrenze`
+  (Parallele); feste Kennwerte `STEEL_CARD`, `SMOOTH_CARD` in `explain/wkCards.ts`.
+- Tests `wk/zug.test.ts`: Sammlung, verbotene richtige Antworten, Kurve gegen ihre Kennwerte (Maximum, Bruch, Steigung E, Parallele
+  schneidet bei $R_{p0,2}$, Bereiche lückenlos), Bild (Kasten frei, Nummern auseinander, $R_m$ höchster Punkt, Rückfederung parallel),
+  jede Antwort jeder Rechnung aus den Angaben der Aufgabe nachgerechnet (`expectedOf`, auch die falschen gegen ihre Formel),
+  Antippen gegen die Kurve, gezieltes Üben, Abwechslung (Abweichung: 24 Formen unter 200, keine öfter als 20). Browser-Test
+  „Zugversuch (Schritt 4a-1)“ in `e2e/werkstoffkunde.spec.ts` (Aufgaben `2-10013`, `3-10002`, `3-10006`).

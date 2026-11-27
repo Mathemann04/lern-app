@@ -1,0 +1,40 @@
+import type { MisconceptionName } from '../../quiz/types.ts'
+
+const T = String.raw
+
+// Typische Denkfehler im Thema „Zugversuch“ (M5 Schritt 4a-1, docs/WERKSTOFFKUNDE.md Kapitel 2 Teil 1, „Denkfehler“): Name
+// und falsche Aussage. Die Erklärungen stehen in zugWhy.ts. Denkfehler stehen nur als falsche Antwort da, nie als Tatsache
+// (Regeln §7).
+
+export const ZUG_MISCONCEPTIONS: readonly MisconceptionName[] = [
+  // Spannung, Dehnung und Hooke
+  { id: 'wk-mis-zv-spannung-kraft', name: 'Spannung und Kraft verwechselt', wrongText: 'Spannung und Kraft sind dasselbe.' },
+  { id: 'wk-mis-zv-spannung-dehnung', name: 'Spannung und Dehnung verwechselt', wrongText: 'Spannung und Dehnung beschreiben dasselbe.' },
+  { id: 'wk-mis-zv-dehnung-einheit', name: 'Dehnung in Millimetern', wrongText: 'Die Dehnung ist die Verlängerung in Millimetern.' },
+  { id: 'wk-mis-zv-dehnung-kehrwert', name: 'Dehnung als Anfangslänge durch Verlängerung', wrongText: 'Die Dehnung ist die Anfangslänge geteilt durch die Verlängerung.' },
+  { id: 'wk-mis-zv-neue-laenge', name: 'Neue Länge statt Verlängerung', wrongText: 'Die Dehnung ist die neue Länge geteilt durch die Anfangslänge.' },
+  { id: 'wk-mis-zv-querschnitt-bruch', name: 'Nennspannung auf den Querschnitt nach dem Bruch bezogen', wrongText: 'Die Nennspannung bezieht sich auf den kleinsten Querschnitt nach dem Bruch.' },
+  { id: 'wk-mis-zv-querschnitt-linear', name: 'Querschnitt wachse linear mit dem Durchmesser', wrongText: 'Doppelter Durchmesser heißt doppelter Querschnitt.' },
+  { id: 'wk-mis-zv-spannung-mal', name: 'Mehr Querschnitt, mehr Spannung', wrongText: 'Bei gleicher Kraft hat die dickere Probe die größere Spannung.' },
+  { id: 'wk-mis-zv-kraftkurve', name: 'Kraft-Verlängerungs-Kurve sei werkstoffeigen', wrongText: 'Die Kraft-Verlängerungs-Kurve hängt nur vom Werkstoff ab, nicht von der Probe.' },
+  { id: 'wk-mis-zv-doppelte-laenge', name: 'Doppelte Länge, doppelte Kraft', wrongText: 'Eine doppelt so lange Probe braucht für dieselbe Verlängerung die doppelte Kraft.' },
+  { id: 'wk-mis-zv-e-dehnung', name: 'Hoher E-Modul heiße viel Dehnung', wrongText: 'Ein hoher E-Modul bedeutet bei gleicher Spannung mehr Dehnung.' },
+  { id: 'wk-mis-zv-e-festigkeit', name: 'E-Modul gleich Festigkeit', wrongText: 'Der E-Modul gibt an, wie fest ein Werkstoff ist.' },
+  { id: 'wk-mis-zv-hooke-ueberall', name: 'Hooke bis zur Zugfestigkeit', wrongText: 'Das Hookesche Gesetz gilt bis zur Zugfestigkeit.' },
+  { id: 'wk-mis-zv-elastisch-bleibt', name: 'Elastische Dehnung bleibe', wrongText: 'Auch die elastische Dehnung bleibt nach dem Entlasten erhalten.' },
+  { id: 'wk-mis-zv-haerte', name: 'Härte gleich Festigkeit', wrongText: 'Härte und Festigkeit sind dasselbe.' },
+  // Kennwerte aus der Kurve
+  { id: 'wk-mis-zv-lueders-elastisch', name: 'Lüdersbereich sei elastisch', wrongText: 'Im Lüdersbereich verformt sich die Probe elastisch, weil die Spannung gleich bleibt.' },
+  { id: 'wk-mis-zv-bleibend-einschnuerung', name: 'Bleibende Verformung beginne mit der Einschnürung', wrongText: 'Die bleibende Verformung beginnt erst mit der Einschnürung.' },
+  { id: 'wk-mis-zv-einschnuerung-re', name: 'Einschnürung beginne an der Streckgrenze', wrongText: 'Die Einschnürung beginnt schon an der Streckgrenze.' },
+  { id: 'wk-mis-zv-rm-bruch', name: T`$R_m$ sei die Spannung beim Bruch`, wrongText: T`$R_m$ ist die Spannung, bei der die Probe bricht.` },
+  { id: 'wk-mis-zv-rm-re', name: 'Zugfestigkeit und Streckgrenze verwechselt', wrongText: T`$R_m$ ist die Spannung, ab der sich die Probe bleibend verformt.` },
+  { id: 'wk-mis-zv-schwaecher', name: 'Werkstoff werde nach dem Maximum schwächer', wrongText: T`Nach $R_m$ fällt die Kurve, weil der Werkstoff schwächer wird.` },
+  { id: 'wk-mis-zv-rel-ueber', name: T`$R_{eL}$ über $R_{eH}$`, wrongText: T`$R_{eL}$ liegt über $R_{eH}$.` },
+  { id: 'wk-mis-zv-rp-gesamt', name: T`$R_{p0,2}$ bei 0,2 % Gesamtdehnung`, wrongText: T`$R_{p0,2}$ ist die Spannung bei 0,2 % Gesamtdehnung.` },
+  { id: 'wk-mis-zv-rp-prozent-rm', name: T`$R_{p0,2}$ als 0,2 % von $R_m$`, wrongText: T`$R_{p0,2}$ ist 0,2 % der Zugfestigkeit.` },
+  { id: 'wk-mis-zv-ausgepraegt-alle', name: 'Jede Kurve habe eine ausgeprägte Streckgrenze', wrongText: 'Jede σ-ε-Kurve hat am Ende der Hookeschen Geraden eine Spitze.' },
+  { id: 'wk-mis-zv-festigkeit-bruch', name: 'Festigkeit nur als Bruchspannung', wrongText: 'Festigkeit meint nur die Spannung, bei der ein Bauteil bricht.' },
+  { id: 'wk-mis-zv-gesamt-bleibend', name: 'Gesamte statt bleibender Dehnung', wrongText: T`$A_g$ und $A$ enthalten den elastischen Anteil der Dehnung.` },
+  { id: 'wk-mis-zv-ag-a', name: 'Gleichmaßdehnung und Bruchdehnung verwechselt', wrongText: T`Die Bruchdehnung $A$ liest man am Maximum der Kurve ab.` },
+]

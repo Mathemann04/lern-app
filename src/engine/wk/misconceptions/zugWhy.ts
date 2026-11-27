@@ -1,0 +1,122 @@
+import type { Explanation } from '../../quiz/types.ts'
+
+// „Warum ist das falsch?“ je Denkfehler im Thema „Zugversuch“ (Ids wie in zug.ts). Der Text nennt den Fehler und die Regel,
+// verrät aber nie wörtlich die Antwort einer Frage, in der der Denkfehler vorkommt; wo das nicht geht, steht an der Antwort
+// ein eigener Text (why in bank/zug.ts).
+
+const T = String.raw
+
+export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
+  'wk-mis-zv-spannung-kraft': {
+    detailed: T`Kraft und Spannung sind verschiedene Größen: Die Kraft $F$ in Newton hängt davon ab, wie dick die Probe ist. Die Spannung bezieht die Kraft auf die Fläche, die sie trägt. Erst dadurch lassen sich dicke und dünne Proben vergleichen.`,
+    short: 'Spannung ist Kraft bezogen auf eine Fläche, nicht die Kraft selbst.',
+  },
+  'wk-mis-zv-spannung-dehnung': {
+    detailed: 'Spannung und Dehnung sind die beiden Achsen der Kurve: Die Spannung sagt, wie stark die Probe belastet ist, die Dehnung, wie stark sie sich dabei verlängert. Wie beide zusammenhängen, hängt vom Werkstoff ab.',
+    short: 'Spannung ist die Belastung, Dehnung die Verformung.',
+  },
+  'wk-mis-zv-dehnung-einheit': {
+    detailed: 'Eine Verlängerung in Millimetern hängt davon ab, wie lang die Probe war. Die Dehnung bezieht die Verlängerung deshalb auf eine Länge und hat keine Einheit; meist steht sie in Prozent.',
+    short: 'Die Dehnung ist auf eine Länge bezogen und hat keine Einheit.',
+  },
+  'wk-mis-zv-dehnung-kehrwert': {
+    detailed: 'Hier ist der Bruch umgedreht. Prüfe am Beispiel: Ohne Verlängerung gibt es keine Dehnung. Mit der Verlängerung im Nenner käme dann ein unendlich großer Wert heraus.',
+    short: 'Grenzfall: ohne Verlängerung keine Dehnung.',
+  },
+  'wk-mis-zv-neue-laenge': {
+    detailed: 'Mit der neuen Länge im Zähler käme ohne jede Verlängerung schon 1 heraus, also 100 %. Die Dehnung soll aber nur den Zuwachs beschreiben: Dafür steht im Zähler nur die Verlängerung.',
+    short: 'Ohne Verlängerung gibt es keine Dehnung.',
+  },
+  'wk-mis-zv-querschnitt-bruch': {
+    detailed: T`Die Nennspannung der Kurve bezieht jede Kraft auf den Querschnitt $S_0$ vor dem Versuch. Den Querschnitt nach dem Bruch $S_u$ braucht man nur für die Brucheinschnürung $Z$. Wer durch den dünneren Querschnitt teilt, rechnet die wahre Spannung, nicht die Nennspannung.`,
+    short: T`Die Nennspannung bezieht sich auf $S_0$ vor dem Versuch.`,
+  },
+  'wk-mis-zv-querschnitt-linear': {
+    detailed: T`Der Querschnitt eines Rundstabs ist $\frac{\pi d^2}{4}$: Der Durchmesser steht im Quadrat. Verdoppelt man ihn, wächst die Fläche um das Vierfache, nicht um das Doppelte.`,
+    short: T`Der Durchmesser steht im Quadrat: $S_0 = \frac{\pi d^2}{4}$.`,
+  },
+  'wk-mis-zv-spannung-mal': {
+    detailed: T`Bei gleicher Kraft verteilt sich die Last in der dickeren Probe auf mehr Fläche. Weil der Querschnitt in $\sigma = \frac{F}{S_0}$ im Nenner steht, sinkt die Spannung, wenn er wächst.`,
+    short: 'Der Querschnitt steht im Nenner: mehr Fläche, weniger Spannung.',
+  },
+  'wk-mis-zv-kraftkurve': {
+    detailed: 'Kraft und Verlängerung hängen von der Probe ab: Eine dickere Probe braucht mehr Kraft, eine längere verlängert sich mehr. Werkstoffeigen ist erst die σ-ε-Kurve, in der Kraft und Verlängerung auf Querschnitt und Länge bezogen sind.',
+    short: 'Werkstoffeigen ist erst die σ-ε-Kurve, nicht die Kraft-Verlängerungs-Kurve.',
+  },
+  'wk-mis-zv-doppelte-laenge': {
+    detailed: 'Die Länge ändert nichts an der Fläche, die die Kraft trägt. Eine doppelt so lange Probe braucht also dieselbe Kraft für dieselbe Spannung; sie verlängert sich dabei aber doppelt so viel, weil jeder Abschnitt sich gleich dehnt.',
+    short: 'Die Länge ändert die Verlängerung, nicht die nötige Kraft.',
+  },
+  'wk-mis-zv-e-dehnung': {
+    detailed: T`Nach $\sigma = E \cdot \varepsilon$ ist $\varepsilon = \frac{\sigma}{E}$: Der E-Modul steht im Nenner. Ein steifer Werkstoff mit großem E-Modul dehnt sich bei derselben Spannung weniger.`,
+    short: T`$\varepsilon = \frac{\sigma}{E}$: großes $E$, wenig Dehnung.`,
+  },
+  'wk-mis-zv-e-festigkeit': {
+    detailed: 'Der E-Modul ist die Steigung der Hookeschen Geraden und sagt, wie steif ein Werkstoff ist: wie viel Spannung für eine kleine Dehnung nötig ist. Wie viel Spannung er aushält, sagen Streckgrenze und Zugfestigkeit.',
+    short: 'Der E-Modul misst die Steifigkeit, nicht die Festigkeit.',
+  },
+  'wk-mis-zv-hooke-ueberall': {
+    detailed: T`Das Hookesche Gesetz beschreibt die Gerade am Anfang der Kurve, den elastischen Bereich. Dahinter krümmt sich die Kurve, weil sich die Probe zusätzlich bleibend verformt; dort gilt $\sigma = E \cdot \varepsilon$ für die ganze Dehnung nicht mehr.`,
+    short: 'Hooke gilt nur auf der Geraden am Anfang.',
+  },
+  'wk-mis-zv-elastisch-bleibt': {
+    detailed: 'Elastisch heißt gerade, dass die Verformung beim Entlasten zurückgeht. Auch nach einer Belastung über die Streckgrenze federt der elastische Anteil zurück, parallel zur Hookeschen Geraden; nur der übrige Teil bleibt.',
+    short: 'Der elastische Anteil federt beim Entlasten immer zurück.',
+  },
+  'wk-mis-zv-haerte': {
+    detailed: 'Härte ist der Widerstand gegen das Eindringen eines härteren Körpers in die Oberfläche. Festigkeit ist die höchste Spannung, die ein Werkstoff unter Last aushält, ohne zu versagen. Beides hängt oft zusammen, gemessen wird es aber verschieden.',
+    short: 'Härte: Widerstand gegen Eindringen; Festigkeit: ertragene Spannung.',
+  },
+  'wk-mis-zv-lueders-elastisch': {
+    detailed: 'Elastisch ist nur die Gerade, auf der Spannung und Dehnung im gleichen Verhältnis wachsen. Dass die Spannung im Lüdersbereich fast gleich bleibt, zeigt gerade, dass die Probe sich weiter dehnt, ohne mehr Last zu brauchen: Sie fließt.',
+    short: 'Gleiche Spannung bei wachsender Dehnung heißt Fließen.',
+  },
+  'wk-mis-zv-bleibend-einschnuerung': {
+    detailed: 'Die bleibende Verformung beginnt an der Streckgrenze. Die Dehnung zwischen Streckgrenze und Maximum ist schon bleibend, nur verteilt sie sich gleichmäßig über die Probe. Die Einschnürung ist erst der letzte Abschnitt.',
+    short: 'Bleibend wird die Verformung schon an der Streckgrenze.',
+  },
+  'wk-mis-zv-einschnuerung-re': {
+    detailed: 'Hinter der Streckgrenze verformt sich die Probe bleibend, doch bis zum Maximum der Kurve verteilt sich diese Dehnung auf die ganze Messlänge, und der Werkstoff verfestigt sich. Erst wenn die Verfestigung die Verkleinerung des Querschnitts nicht mehr ausgleicht, schnürt sie sich an einer Stelle ein.',
+    short: 'Bis zum Maximum verteilt sich die bleibende Dehnung auf die ganze Probe.',
+  },
+  'wk-mis-zv-rm-bruch': {
+    detailed: T`$R_m$ ist das Maximum der Kurve. Danach schnürt sich die Probe ein, die Nennspannung fällt, und erst dann reißt sie. Die Spannung beim Bruch liegt deshalb tiefer als $R_m$.`,
+    short: T`$R_m$ ist das Maximum; der Bruch kommt danach.`,
+  },
+  'wk-mis-zv-rm-re': {
+    detailed: 'Wo die bleibende Verformung beginnt, sagt die Streckgrenze am Ende der Hookeschen Geraden. Die Zugfestigkeit liegt viel weiter rechts, nach der Verfestigung, am höchsten Punkt der Kurve.',
+    short: 'Bleibend ab der Streckgrenze; die Zugfestigkeit ist das Maximum.',
+  },
+  'wk-mis-zv-schwaecher': {
+    detailed: T`Die Nennspannung teilt die Kraft immer durch den Querschnitt $S_0$ vom Anfang. In der Einschnürung wird der wirkliche Querschnitt schnell kleiner, die Kraft sinkt. Die wahre Spannung im dünnen Querschnitt steigt dabei bis zum Bruch; der Werkstoff wird nicht schwächer.`,
+    short: T`Die Nennspannung fällt, weil sie auf $S_0$ bezogen bleibt.`,
+  },
+  'wk-mis-zv-rel-ueber': {
+    detailed: 'Die Namen sagen es: Die obere Streckgrenze ist die Spitze, an der das Fließen einsetzt; danach fließt die Probe bei der unteren Streckgrenze weiter. „Oben“ heißt hier: höhere Spannung.',
+    short: 'Obere Streckgrenze: höhere Spannung.',
+  },
+  'wk-mis-zv-rp-gesamt': {
+    detailed: T`Die 0,2 % in $R_{p0,2}$ sind eine bleibende Dehnung. Senkrecht über $0{,}2\,\%$ gehört ein großer Teil der Dehnung noch zur elastischen Geraden. Deshalb zieht man die Parallele zur Hookeschen Geraden; ihr Abstand zur Geraden ist genau die bleibende Dehnung.`,
+    short: 'Die 0,2 % sind bleibend: Parallele zur Geraden.',
+  },
+  'wk-mis-zv-rp-prozent-rm': {
+    detailed: T`Die 0,2 im Namen sind eine Dehnung, keine Spannung: $R_{p0,2}$ ist die Spannung, nach der $0{,}2\,\%$ bleibende Dehnung zurückbleiben. Mit der Zugfestigkeit hat die Zahl nichts zu tun.`,
+    short: 'Die 0,2 % sind eine bleibende Dehnung, kein Anteil von $R_m$.',
+  },
+  'wk-mis-zv-ausgepraegt-alle': {
+    detailed: T`Nur manche Werkstoffe zeigen eine ausgeprägte Streckgrenze mit Spitze und Lüdersbereich. Bei vielen geht die Gerade allmählich in die Krümmung über; dann gibt es kein $R_{eH}$, und man bestimmt die Dehngrenze $R_{p0,2}$.`,
+    short: 'Viele Kurven gehen ohne Spitze allmählich in die Krümmung über.',
+  },
+  'wk-mis-zv-festigkeit-bruch': {
+    detailed: T`Ein Bauteil versagt nicht erst, wenn es bricht: Hat es sich bleibend verformt, passt es oft nicht mehr. Deshalb sind Streckgrenze und Zugfestigkeit beide Festigkeitswerte.`,
+    short: 'Versagen heißt Bruch oder bleibende Verformung.',
+  },
+  'wk-mis-zv-gesamt-bleibend': {
+    detailed: T`$A_g$ und $A$ sind bleibende Dehnungen: Was nach dem Entlasten übrig bleibt. Die Kurve zeigt dagegen die Gesamtdehnung unter Last. Den elastischen Anteil zieht man ab, indem man parallel zur Hookeschen Geraden bis zur ε-Achse zurückgeht (Rückfederungsgerade).`,
+    short: T`$A_g$ und $A$ sind bleibend; zurück parallel zur Geraden.`,
+  },
+  'wk-mis-zv-ag-a': {
+    detailed: T`Am Maximum endet die gleichmäßige Dehnung: Dort liest man die Gleichmaßdehnung $A_g$ ab. Die Bruchdehnung $A$ gehört zum Ende der Kurve, nach der Einschnürung; sie ist größer als $A_g$.`,
+    short: T`Am Maximum $A_g$, am Ende der Kurve $A$.`,
+  },
+}

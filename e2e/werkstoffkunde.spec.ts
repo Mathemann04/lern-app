@@ -57,7 +57,9 @@ test('Werkstoffkunde: Start → Fach → Gebiet → Thema, kommende Gebiete unte
 
   await page.getByRole('link', { name: /^Werkstoffe und Eigenschaften/ }).click()
   await expect(page.getByRole('heading', { name: 'Werkstoffe und Eigenschaften', level: 1 })).toBeVisible()
-  await expect(page.getByText('kommt bald')).toHaveCount(2)
+  // seit Schritt 4a-1 ist der Zugversuch spielbar, nur noch „Eigenschaften und Kennwerte“ kommt bald
+  await expect(page.getByText('kommt bald')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /^Zugversuch/ })).toHaveAttribute('href', '#/thema/wk-zugversuch')
   await expectCleanPage(page, 'Gebiet')
 
   await page.getByRole('link', { name: /^Werkstoffgruppen/ }).click()
@@ -667,5 +669,66 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
   await page.getByRole('button', { name: 'Unterthemen: 4 von 7' }).click()
   await expect(page.getByRole('checkbox', { name: 'Gefügeanteile', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Gewichts- und Atomprozent', exact: true })).not.toBeChecked()
+  expect(errors).toEqual([])
+})
+
+// Schritt 4a-1: Thema „Zugversuch“ mit σ-ε-Kurve und Lupe, Stellen und Bereiche antippen, Rechnung auf Klausurniveau, Lernkarte
+// (Nummern: 2-10013 Baustahl, gefragt das Fließen = Stelle 2; 3-10002 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
+// Bereich 2; 3-10006 Rundstab aus einer Aluminiumlegierung)
+test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche antippen, Rechnung, Lernkarte', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-zugversuch')
+  await expect(page.getByRole('heading', { name: 'Zugversuch', level: 1 })).toBeVisible()
+  for (const name of ['Spannung, Dehnung und Hooke', 'Kennwerte aus der Kurve']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  await expectCleanPage(page, 'Thema Zugversuch')
+
+  await page.goto('./#/ueben/wk-zugversuch/2-10013')
+  const figure = page.locator('[data-testid="tensile-figure"]')
+  await expect(page.locator('#question')).toContainText('Lüdersbereich')
+  await expect(figure).toHaveAttribute('data-kind', 'ausgepraegt')
+  await expect(figure.locator('[data-lupe-box]')).toBeAttached()
+  await expect(figure.locator('[data-spot]')).toHaveCount(4)
+  await expect(figure.locator('[data-label]')).toHaveCount(0)
+  await expect(answers(page)).toHaveText(['Stelle 1', 'Stelle 2', 'Stelle 3', 'Stelle 4'])
+  await expectCleanPage(page, 'Stelle antippen')
+  // die Spitze in der Lupe (obere Streckgrenze) ist falsch: rot, mit Erklärung zu den zwei Kennwerten in der Lupe
+  await tapSpot(page, 'tensile-figure', '1')
+  await expect(wrongFeedback(page)).toBeVisible()
+  await expect(figure.locator('[data-spot="1"]')).toHaveAttribute('data-state', 'wrong')
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/zwei Kennwerte dicht beieinander/).first()).toBeVisible()
+  await tapSpot(page, 'tensile-figure', '2')
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(figure.locator('[data-spot="2"]')).toHaveAttribute('data-state', 'found')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
+  await expect(page.locator('[data-testid="tensile-figure"] [data-label="ReL"]')).toBeAttached()
+  await expect(page.getByTestId('tensile-values')).toContainText('210')
+  await expectCleanPage(page, 'Stelle gelöst')
+
+  // Klausurniveau: erst eine Stelle, dann ein Bereich der Kurve ohne Lupe
+  await page.goto('./#/ueben/wk-zugversuch/3-10002')
+  await tapSpot(page, 'tensile-figure', '3')
+  await expect(correctFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.locator('#question')).toContainText('Bereich')
+  await expect(page.locator('[data-testid="tensile-figure"] [data-lupe-box]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="tensile-figure"] [data-spot]')).toHaveCount(4)
+  await tapSpot(page, 'tensile-figure', '2')
+  await expect(correctFeedback(page)).toBeVisible()
+  await expectCleanPage(page, 'Bereich antippen')
+
+  // Rechnung: Querschnitt, Spannung, gilt Hooke?, Dehnung, Verlängerung
+  await page.goto('./#/ueben/wk-zugversuch/3-10006')
+  await expect(page.getByText(/Rundstab aus einer Aluminiumlegierung/)).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Rechnung gelöst')
+
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-kurve')
+  await expect(page.getByRole('heading', { name: 'Die σ-ε-Kurve lesen', exact: true })).toBeVisible()
+  await expect(page.locator('[data-testid="tensile-figure"]')).toHaveCount(3)
+  await expect(page.getByRole('list', { name: 'Bereiche' })).toBeVisible()
+  await expect(page.locator('[data-springback]')).toBeAttached()
+  await expectCleanPage(page, 'Karte σ-ε-Kurve')
   expect(errors).toEqual([])
 })
