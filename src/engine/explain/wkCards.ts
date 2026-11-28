@@ -874,4 +874,78 @@ Die 0,2 im Namen sind eine Dehnung, kein Anteil der Zugfestigkeit.`,
     ],
     errors: ['wk-mis-zv-rp-gesamt', 'wk-mis-zv-rp-prozent-rm', 'wk-mis-zv-ausgepraegt-alle', 'wk-zv-rp-gesamt'],
   },
+  // ---------------------------------------------------------------- Zugversuch: Messwerte und bleibende Dehnung (Schritt 4a-2a)
+  {
+    id: 'wk-zv-messwerte',
+    topic: ZUG,
+    title: 'Kennwerte aus Messwerten',
+    level: 2,
+    rules: [],
+    formulas: [
+      T`R_{eH} = \frac{F_{eH}}{S_0}, \quad R_{p0,2} = \frac{F_{p0,2}}{S_0}, \quad R_m = \frac{F_m}{S_0}`,
+      T`A = \frac{L_u - L_0}{L_0} \cdot 100\,\%, \quad Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`,
+      T`\text{Streckgrenzenverhältnis: } \frac{R_{eH}}{R_m} \text{ bzw. } \frac{R_{p0,2}}{R_m}`,
+      T`R_{p0,2}:\ \text{Parallele ab } \Delta L = 0{,}002 \cdot L_0`,
+    ],
+    memo: 'Alle Spannungen sind Nennspannungen: Kraft geteilt durch den Querschnitt vor dem Versuch. Jede Streckgrenze hat ihre eigene gemessene Kraft, die Zugfestigkeit gehört zur Höchstkraft. Bruchdehnung und Brucheinschnürung misst man an der gebrochenen, entlasteten Probe und bezieht sie auf die Werte vor dem Versuch.',
+    note: T`Zuerst der Querschnitt: $S_0 = \frac{\pi d_0^2}{4}$ bei Rundproben. Kräfte in Newton einsetzen ($1\,\mathrm{kN} = 1000\,\mathrm{N}$), dann kommen die Kennwerte in $\mathrm{N/mm^2}$ heraus.
+Bei ausgeprägter Streckgrenze gibt es zwei Kräfte: $F_{eH}$ an der Spitze am Ende der Hookeschen Geraden und $F_{eL}$ beim Fließen danach. Die obere Streckgrenze gehört zur höheren. Ohne ausgeprägte Streckgrenze liest man $F_{p0,2}$ im Kraft-Verlängerungs-Diagramm ab: Die Parallele zur Hookeschen Geraden beginnt bei der Verlängerung $\Delta L = 0{,}2\,\% \cdot L_0 = 0{,}002 \cdot L_0$.
+Die Zugfestigkeit gehört zur Höchstkraft $F_m$, nicht zur Kraft beim Bruch; beim Bruch ist die Kraft in der Einschnürung schon gefallen. Geteilt wird durch $S_0$, nicht durch den Querschnitt $S_u$ an der Bruchstelle.
+Die Bruchdehnung $A$ ist bleibend: Die Bruchstücke werden aneinandergelegt, die Probe ist entlastet. Die Verlängerung $L_u - L_0$ wird auf die Anfangslänge $L_0$ bezogen.
+Die Brucheinschnürung $Z$ vergleicht Flächen, nicht Durchmesser: $S_u = \frac{\pi d_u^2}{4}$. Ein großes $Z$ heißt zäh: Die Probe hat sich vor dem Bruch stark verformt. Spröde Werkstoffe brechen fast ohne Einschnürung.
+Das Streckgrenzenverhältnis ist kleiner als 1; bei ausgeprägter Streckgrenze steht $R_{eH}$ darin. Je kleiner es ist, desto mehr Spielraum bleibt zwischen dem Beginn der bleibenden Verformung und der Zugfestigkeit, und desto besser lässt sich der Werkstoff umformen.`,
+    when: 'Wenn aus gemessenen Kräften und Längen eines Zugversuchs Kennwerte gefragt sind.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 2, seed: 1, sub: 'festigkeit' } },
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 2, seed: 2, sub: 'bruch' } },
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 3, sub: 'messreihe' } },
+    ],
+    errors: [
+      'wk-mis-zv-z-sproede',
+      'wk-mis-zv-z-dehnung',
+      'wk-mis-zv-z-rest',
+      'wk-mis-zv-z-durchmesser',
+      'wk-mis-zv-z-su',
+      'wk-mis-zv-verhaeltnis-gross',
+      'wk-mis-zv-verhaeltnis-festigkeit',
+      'wk-mis-zv-verhaeltnis-rel',
+      'wk-zv-mw-untere',
+      'wk-zv-mw-hoechstkraft',
+      'wk-zv-mw-bruchkraft',
+      'wk-zv-mw-su',
+      'wk-zv-mw-streckkraft',
+      'wk-zv-mw-verh-untere',
+      'wk-zv-mw-verh-kehrwert',
+      'wk-zv-mw-a-lu',
+      'wk-zv-mw-z-durchmesser',
+      'wk-zv-mw-z-zahl',
+      'wk-zv-mw-z-su',
+      'wk-zv-mw-z-rest',
+    ],
+  },
+  {
+    id: 'wk-zv-bleibend',
+    topic: ZUG,
+    title: 'Bleibende Dehnung und Rückfederung',
+    level: 2,
+    figures: [tensileFigureId(STEEL_CARD, 'rueck', 'namen')],
+    rules: [],
+    formulas: [
+      T`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \varepsilon_\text{el}, \quad \varepsilon_\text{el} = \frac{\sigma}{E}`,
+      T`\varepsilon_\text{bl} = \varepsilon_\text{ges} - \frac{\sigma}{E}, \quad A = A_t - \frac{\sigma_\text{Bruch}}{E}`,
+    ],
+    memo: 'Unter Last besteht die Dehnung aus einem bleibenden und einem elastischen Teil. Beim Entlasten läuft die Probe parallel zur Hookeschen Geraden zurück: Der elastische Teil σ/E federt zurück, der bleibende bleibt.',
+    note: T`Die Entlastung läuft nicht auf der Kurve zurück, sondern auf einer Geraden mit der Steigung $E$. Wo sie die ε-Achse trifft, liegt die bleibende Dehnung. So entstehen $A_g$ und $A$ aus den Gesamtdehnungen $A_{gt}$ und $A_t$.
+Rechnen: erst den elastischen Teil $\varepsilon_\text{el} = \frac{\sigma}{E}$ in Prozent, mit $E$ in $\mathrm{N/mm^2}$ ($1\,\mathrm{GPa} = 1000\,\mathrm{N/mm^2}$). Dann vorwärts $\varepsilon_\text{bl} = \varepsilon_\text{ges} - \varepsilon_\text{el}$.
+Rückwärts beim Umformen: Soll nach dem Loslassen $\varepsilon_\text{bl}$ bleiben, muss man um den elastischen Teil weiter ziehen, $\varepsilon_\text{ges} = \varepsilon_\text{bl} + \varepsilon_\text{el}$.
+Gesamt ist immer mehr als bleibend. Verlängerungen folgen aus $\Delta l = \varepsilon \cdot l_0$ mit der Dehnung als Zahl ohne Prozent.
+Ein kleiner E-Modul heißt bei gleicher Spannung mehr Rückfederung: Aluminium federt stärker zurück als Stahl, im Verhältnis der E-Moduln.`,
+    when: 'Wenn eine Probe oder ein Bauteil über die Streckgrenze gezogen und wieder entlastet wird.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 2, seed: 4, sub: 'bleibend' } },
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 5, sub: 'rueckfederung' } },
+      { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 6, sub: 'umformen' } },
+    ],
+    errors: ['wk-mis-zv-entlastung-kurve', 'wk-zv-bl-gesamt', 'wk-zv-bl-vorzeichen', 'wk-zv-bl-elastisch'],
+  },
 ]

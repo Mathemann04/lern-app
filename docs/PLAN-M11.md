@@ -2,8 +2,8 @@
 
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
-1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026) und 2c-2b (27.11.2026)
-fertig, als Nächstes Schritt 2c-3 (Freischneiden frei „Pfeile setzen“ an mehreren Teilen).
+1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
+fertig, 2d-1 fertig (28.11.2026), als Nächstes Schritt 2d-2 (echte Dinge aus mehreren Teilen, frei).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -225,7 +225,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2c-2b, 51 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2d-1, 62 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -261,6 +261,13 @@ je Schritt.
   waagrecht statt auf der Linie durch beide Mittelpunkte). Seit diesem Schritt heißen `tm-frei-innen`, `tm-frei-gleich` und
   `tm-frei-ein-teil` allgemein „Innere Kräfte am Ganzen“, „Kräfte zwischen zwei Teilen gleich gerichtet“ bzw. „… nur an einem
   Teil“ (Gelenk, Seil von Teil zu Teil, Berührung zweier Teile).
+- Vom echten Ding zum Modell (Schritt 2d-1, falsche Modelle): `tm-frei-modell-reibung` (rauer Boden als glatt, nur eine Kraft),
+  `tm-frei-modell-gleiten` (glatt, lose aufgelegt oder auf Rollen als Festlager), `tm-frei-modell-bolzen` (Bolzen, Achse oder
+  tragendes Scharnier mit nur einer Kraft), `tm-frei-modell-eingespannt` (drehbare Stelle als Einspannung),
+  `tm-frei-modell-moment` (einbetoniert ohne Moment), `tm-frei-modell-richtung` (die eine Kraft in falscher Richtung),
+  `tm-frei-modell-kette` (Kette oder Seil wie ein Festlager), `tm-frei-modell-strebe` (gedrückte Strebe als Seil),
+  `tm-frei-modell-unbestimmt` (oberes Scharnier der Tür als Festlager: zu viele Lagergrößen), `tm-frei-modell-last` (Last an
+  falscher Stelle, immer mit anderer Wirkungslinie), `tm-frei-modell-fehlt` (Last vergessen).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -463,7 +470,30 @@ dunkel), Pull Request.
      Seil eine, die drückt, beides „gleich gerichtet“, wenn das Gegenüber stimmt; fehlt sonst nichts als das Gegenstück einer
      Verbindung, „nur an einem Teil“, sonst „Bisher richtig“. Lösungsweg: die Schritte des geführten Modus. Breite Bilder (drei Teile)
      sind am Handy seitlich wischbar, die Namen in den Lücken stießen sonst aneinander. Keine neuen Fehler und Karten.
-   - **2d:** „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden.
+   - **2d** ist dreigeteilt (Entscheidung 28.11.2026): „Vom echten Ding zum Modell“; danach beginnen die Lagerkraft-Aufgaben
+     ab Stufe 3 mit dem Freischneiden.
+   - **2d-1:** Baustein „Vom echten Ding zum Modell“ (`modell`, eigene Gruppe „Modellieren“) in den Stufen 1 bis 3, geführt. Neues
+     Bild „echtes Ding“, schlicht selbst gezeichnet aus derselben Beschreibung wie das Modell: Leiter, Brücke und Zugbrücke,
+     Turmkran und Wandkran, Schranke als Hebel, Tür, Regal und Wandbrett. Stufe 1: eine Stelle des Dings („Welches Modell passt
+     in $A$?“, vier Lager als Ausschnitte), dann die Kräfte dieses Lagers. Stufe 2: zwei Stellen und die Lasten, „Welches Modell
+     passt?“ unter vier Modellen, dann das richtige Freikörperbild. Stufe 3: Dinge mit Kette, Seil oder Strebe bzw. drei
+     Anschlüssen, sonst wie Stufe 2. Falsche Modelle aus neuen Fehlern `tm-frei-modell-…` (rau als glatt, glatt oder lose als
+     festgehalten, Bolzen als einwertig, drehbar als eingespannt, einbetoniert ohne Moment, falsche Richtung, Kette als Festlager,
+     Strebe als Seil, zu viele Lager, Last an falscher Stelle, Last vergessen), nie gleichwertig. Lernkarte „Vom echten Ding
+     zum Modell“. Frei noch nicht (Knopf „Frei“ geht geführt weiter). **Gebaut (28.11.2026):** `thingTasks.ts`, elf Dinge: Stufen
+     1 und 2 Leiter (rauer Boden, glatte Wand, Person), Brücke (Lagerbock und Rollen, ein oder zwei Autos, Eigengewicht als
+     Streckenlast), Tür (unteres Scharnier trägt, im oberen gleitet sie: Loslager mit waagrechter Kraft; Kind an der Klinke),
+     Balkon (einbetoniert, Person, Blumenkasten), Schranke (Drehbolzen auf dem Pfosten, Gabel, Gegengewicht), Turmkran (Fundament,
+     Last am Haken, Gegengewicht); Stufe 3 Leiter auf glattem Boden mit Seil (drei einwertige Anschlüsse), Zugbrücke mit Kette,
+     Klappregal mit Kette, Konsole mit Strebe, Wandkran mit Strebe oder Zugseil. Stufe 1 fragt eine der zehn Stellen, dann
+     „Welche Kräfte überträgt …?“; Stufen 2 und 3 „Welches Modell passt?“ (Modelle als größere Bilder untereinander), dann das
+     Freikörperbild. Das Bild des Dings steht über der Aufgabe (`ui/draw/ThingFigure.tsx`), am Ergebnis das Freikörperbild mit
+     „Lager lösen“. Festlager an einer Wand (Scharnier, Bolzen an der Wand) liegen im Bild seitlich. Elf neue Fehler, Lernkarte
+     „Vom echten Ding zum Modell“.
+   - **2d-2:** Dinge aus mehreren Teilen in den Stufen 4 und 5 (Klappbrücke mit Gelenk, Zange, Stehleiter, Rohre in einer
+     Kiste) und frei: Lager selbst wählen, dann Pfeile setzen.
+   - **2d-3:** Die Lagerkraft-Aufgaben beginnen ab Stufe 3 mit dem Freischneiden (erst das Freikörperbild wählen, dann
+     rechnen).
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
    Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit

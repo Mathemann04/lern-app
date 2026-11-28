@@ -50,7 +50,7 @@ const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
 // Schritt 4a-1: sechs Wissensfragen je Stufe (15 kommen mit 4a-2)
-const MIN_PER_LEVEL = 6
+const MIN_PER_LEVEL = 9
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -183,6 +183,10 @@ const FORBIDDEN: readonly RegExp[] = [
   /R_\{p0,2\}\$? ist die Spannung bei 0,2 % Gesamtdehnung/i,
   /fällt die Kurve, weil der Werkstoff schwächer wird/i,
   /Hookesche Gesetz gilt bis zur Zugfestigkeit/i,
+  // seit Schritt 4a-2a
+  /große Brucheinschnürung \$?Z?\$? ?zeigt einen spröden/i,
+  /je näher die Streckgrenze an der Zugfestigkeit liegt, desto besser/i,
+  /Entlasten läuft die Probe auf der σ-ε-Kurve zurück/i,
 ]
 
 describe('Zugversuch: verbotene richtige Antworten', () => {
@@ -528,15 +532,16 @@ describe('Zugversuch: Fehler, Karten und gezieltes Üben', () => {
     for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) expect(wkFigureById(id), `${card.id}: ${id}`).toBeDefined()
   })
 
-  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritt 4a-1): erst zwei Rechenarten, mehr Formen mit 4a-2 und 4b
-  it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 24 Formen unter 200, keine öfter als 20-mal)', (level) => {
+  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 und 4a-2a): drei Rechenarten, gemessen 33, 47 und 60 Formen;
+  // Grundlagen hat noch keine Rechnung aus Messwerten, mehr Formen mit 4a-2b und 4b
+  it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 30 Formen unter 200, keine öfter als 20-mal)', (level) => {
     const forms = new Map<string, number>()
     for (let s = 0; s < 200; s++) {
       const calc = WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + s })
       expect(calc, `Nummer ${s}`).not.toBeNull()
       if (calc) forms.set(calc.form, (forms.get(calc.form) ?? 0) + 1)
     }
-    expect(forms.size).toBeGreaterThanOrEqual(24)
+    expect(forms.size).toBeGreaterThanOrEqual(30)
     expect(Math.max(...forms.values())).toBeLessThanOrEqual(20)
   })
 })
