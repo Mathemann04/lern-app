@@ -229,7 +229,8 @@ export function validModel(members: readonly (readonly [Pt, Pt])[], joints: read
 const figAngle = (g: AngleRef | null): FigAngle | null => (g ? { ref: g.ref, deg: g.deg } : null)
 
 export function figSupport(j: Joint): PlanarSupport | null {
-  if (j.kind === 'fest') return { kind: 'fest', at: j.at }
+  // an einer Wand (Schritt 2d-1: Scharnier, Bolzen an der Wand) liegt das Symbol seitlich
+  if (j.kind === 'fest') return j.wall === 'left' || j.wall === 'right' ? { kind: 'fest', at: j.at, toward: j.wall === 'left' ? 0 : 180 } : { kind: 'fest', at: j.at }
   if (j.kind === 'einspannung') return { kind: 'einspannung', at: j.at, wall: j.wall ?? 'left' }
   if (j.kind === 'los') return { kind: 'los', at: j.at, normal: j.dir.theta }
   if (j.kind === 'pendel' || j.kind === 'seil' || j.kind === 'feder') return { kind: j.kind, at: j.at, anchor: j.anchor ?? j.at, angle: figAngle(j.dir.given) }

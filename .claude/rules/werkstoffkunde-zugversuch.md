@@ -2,6 +2,7 @@
 paths:
   - "src/engine/wk/tensile.ts"
   - "src/engine/wk/zug.test.ts"
+  - "src/engine/wk/zugMesswerte.test.ts"
   - "src/engine/wk/errorRulesZug.ts"
   - "src/engine/wk/bank/zug.ts"
   - "src/engine/wk/misconceptions/zug*.ts"
@@ -12,7 +13,7 @@ paths:
 # Notizen: Zugversuch (M5 ab Schritt 4a-1, Spur D)
 
 Allgemeines zur Werkstoffkunde in `werkstoffkunde.md` (Bank, Denkfehler, Rechenfehler, Lernkarten, Antippen). Plan: docs/PLAN-M5.md,
-Schritt 4 (geteilt in 4a-1, 4a-2, 4b, 4c); Inhalte docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln §2 (Zeichen $S_0$, $L_0$, $R_{eH}$,
+Schritt 4 (geteilt in 4a-1, 4a-2a bis 4a-2c, 4b, 4c); Inhalte docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln §2 (Zeichen $S_0$, $L_0$, $R_{eH}$,
 $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
 
 - Engine `wk/tensile.ts`: Kennwerte `TensileSpec` (Gruppe `baustahl` mit ausgeprägter Streckgrenze `{ ReH, ReL, luders }`, sonst
@@ -40,20 +41,31 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   `data-parallel`, Rückfederung `--vec-r` `data-springback`, Kasten `data-lupe-box`, Wort „Lupe“ links unten im Kasten; Stellen mit
   Namen `data-point`/`data-label`, mit Nummern Kreis-Flächen zum Antippen, Bereiche Streifen 22; mit Namen darunter die Liste
   „Bereiche“ bzw. `tensile-values` mit den Kennwerten).
-- Thema `wk-zugversuch` (`WK_ZUG`, Anteil der Rechnungen 0,5): Unterthemen `hooke`, `kennwerte` (4a-2 bringt `maschine`, 4b `proben`
-  und `vergleich`). Fragen `bank/zug.ts` (Ids `wk-zv-…`, 101–106, 201–206, 301–306; Zahl im Vergleich Stahl/Aluminium aus `E_MODULI`),
-  28 Denkfehler `misconceptions/zug.ts` (`wk-mis-zv-…`) mit `zugWhy.ts`; viele Antworten mit eigener `why`, weil die allgemeinen Texte
+- Thema `wk-zugversuch` (`WK_ZUG`, Anteil der Rechnungen 0,5): Unterthemen `hooke`, `kennwerte` („Kennwerte aus Kurve und Messwerten“; 4a-2c bringt `maschine`, 4b
+  `proben` und `vergleich`). Fragen `bank/zug.ts` (Ids `wk-zv-…`, 101–109, 201–209, 301–309; Zahl im Vergleich Stahl/Aluminium aus `E_MODULI`),
+  seit 4a-2a 37 Denkfehler `misconceptions/zug.ts` (`wk-mis-zv-…`) mit `zugWhy.ts`; viele Antworten mit eigener `why`, weil die allgemeinen Texte
   die Antwort der Frage verrieten. Wort „null“ in Texten meiden (Test sucht `null`).
 - Rechnungen `generators/zugHooke.ts` (`zv-hooke`, Untertypen G `spannung`, `dehnung`, `hooke`; V `rund`, `verlaengerung`; K `stab`
   mit Schritt `pruefen` „Gilt Hooke?“ (Antworten „Ja, denn σ < R_e“ und „Nein, denn σ > R_e“ in beiden Fällen, dazu R_m und E als falsche Grenze; ein Drittel bleibend, dann endet die Aufgabe; elastisch höchstens 0,7 · R_e), `kraft`, `durchmesser`; Dehnung und Verlängerung an der Grenze nur bei Baustahl, weil bei R_p0,2 schon 0,2 % bleiben); Bausteine `areaStep`,
   `stressStep`, `strainStep`, `lengtheningStep`; Streckgrenze heißt je Gruppe $R_{eH}$ oder $R_{p0,2}$ (`yieldSymbol`). Antippen
   `generators/zugTippen.ts` (`zv-tippen`, Untertyp `aus`/`stetig`): G nach Namen (`NAMES`), V nach Bedeutung (`meaningQuestions`) oder
   Bereich, K $R_{p0,2}$ ohne Parallele plus Bedeutung bzw. Bedeutung plus Bereich; Fehler je Stelle `pointMixup`, je Bereich
-  `regionMixup`. 28 Fehler `wk-zv-…` in `errorRulesZug.ts` (18 Rechen-, 10 Ablesefehler). Folgefehler aus einem Schritt davor gibt es nicht, weil dessen Ergebnis schon unter „Bisher“ steht; Texte der Ablesefehler sind Prüffragen und nennen die gesuchte Stelle nicht.
+  `regionMixup`. 43 Fehler `wk-zv-…` in `errorRulesZug.ts` (seit 4a-2a 33 Rechen-, 10 Ablesefehler). Folgefehler aus einem Schritt davor gibt es nicht, weil dessen Ergebnis schon unter „Bisher“ steht; Texte der Ablesefehler sind Prüffragen und nennen die gesuchte Stelle nicht.
 - Lernkarten `wk-zv-hooke`, `wk-zv-kurve` (drei Bilder: Lupe mit Namen, Bereiche mit Liste, Rückfederung), `wk-zv-dehngrenze`
-  (Parallele); feste Kennwerte `STEEL_CARD`, `SMOOTH_CARD` in `explain/wkCards.ts`.
+  (Parallele), seit 4a-2a `wk-zv-messwerte` und `wk-zv-bleibend` (Bild mit Rückfederung); feste Kennwerte `STEEL_CARD`,
+  `SMOOTH_CARD` in `explain/wkCards.ts`.
+- Messwerte (Schritt 4a-2a) `generators/zugMesswerte.ts` (`zv-messwerte`, Unterthema `kennwerte`, nur V und K): `sample(rng, Gruppe)`
+  (Rundprobe mit $L_0 = 5\,d_0$, Kräfte aus den Kennwerten von `randomSpec` auf drei Ziffern, $L_u$ und $d_u$ auf Zehntelmillimeter, $Z$
+  je Gruppe aus `Z_RANGE`), `springSample` (bleibende Dehnung 0,2 bis 1,2 %, beim Baustahl im Lüdersbereich bei $R_{eL}$, sonst
+  `stressAtPlastic`). Gegebene Werte stehen ungerundet in der Angabe (`exact`, `mmG`: sonst zeigte $L_u = 101{,}6$ als 102, gerechnet
+  wurde mit 101,6). Untertypen V `festigkeit`, `bruch`, `bleibend`; K `messreihe`, `dehngrenze` (nur ohne ausgeprägte Streckgrenze),
+  `rueckfederung`, `umformen` (rückwärts). Schritte `querschnitt` (`areaStep` aus `zugHooke.ts`), `streckgrenze`, `zugfestigkeit`,
+  `verhaeltnis` (falsche Werte auch unter 1: mit $S_u$, sonst wäre die richtige oft die einzige unter 1), `bruchdehnung`,
+  `einschnuerung`, `parallele`, `elastisch`, `bleibend`, `gesamt`, `laenge`. 15 Fehler `wk-zv-mw-…` und `wk-zv-bl-…`.
 - Tests `wk/zug.test.ts`: Sammlung, verbotene richtige Antworten, Kurve gegen ihre Kennwerte (Maximum, Bruch, Steigung E, Parallele
   schneidet bei $R_{p0,2}$, Bereiche lückenlos), Bild (Kasten frei, Nummern auseinander, $R_m$ höchster Punkt, Rückfederung parallel),
   jede Antwort jeder Rechnung aus den Angaben der Aufgabe nachgerechnet (`expectedOf`, auch die falschen gegen ihre Formel),
-  Antippen gegen die Kurve, gezieltes Üben, Abwechslung (Abweichung: 24 Formen unter 200, keine öfter als 20). Browser-Test
-  „Zugversuch (Schritt 4a-1)“ in `e2e/werkstoffkunde.spec.ts` (Aufgaben `2-10013`, `3-10002`, `3-10006`).
+  Antippen gegen die Kurve, gezieltes Üben, Abwechslung (Abweichung: 30 Formen unter 200, keine öfter als 20; gemessen 33, 47, 60).
+  `wk/zugMesswerte.test.ts`: Messwerte gegen die Kennwerte, jede Antwort der Messwert-Rechnungen aus der Angabe nachgerechnet.
+  Browser-Tests „Zugversuch (Schritt 4a-1)“ (Aufgaben seit 4a-2a `2-10039`, `3-10002`, `3-10006`) und „Kennwerte aus Messwerten
+  (Schritt 4a-2a)“ (`3-10004`, `2-10015`) in `e2e/werkstoffkunde.spec.ts`.

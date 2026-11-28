@@ -124,25 +124,13 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `mech/letterTasks.test.ts` (Gegenprobe mit Zahlen und eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen,
   Grenzfall und Überlagern mit `solveFrame`, Einheiten, Seile, Fehler, Karten, Bilder, Bausteine, Abwechslung),
   `mech/letterFree.test.ts`.
-- Spielwiese „Last verschieben“ (Schritt 1b-3): `mech/playground.ts`, sechs Spielwiesen `PLAYGROUND_IDS` (`kraft`, `schraeg`,
-  `moment`, `strecke`, `einspannung`, `lager`), je ein `Spec` (Balken zur Stelle `beamAt`, Stellen in Schritten von 0,1 m,
-  Start, bewegliches Teil `move`, Aufträge). `buildPlayground` rechnet jede Stellung im Voraus (`PlaygroundFrame`: Balken,
-  Lagerkräfte genau, `plan` = Tragwerk mit `move`, `body` = wirkliche Kräfte mit `forceScale`/`momentScale` (größte Kraft
-  bzw. größtes Moment der Spielwiese = 1), Lagerkräfte mit `value` und als `label` nur dem Betrag (ein Name am Pfeil hieße
-  „so angenommen“, docs/MECHANIK.md „Vorzeichen“), `resultants` = Ersatzkraft $F_q$, `dims: []`; `values` mit Namen und
-  Vorzeichen, „nach unten: andersherum als angenommen“; `equations` mit `momentEquation`, `eqTex`, `solveEq` aus
-  `lagerTasks.ts`, gerundet auf zwei Stellen mit `\approx` nur beim verschobenen Lager). `marks` = Balkenenden, Lager, feste
-  Last: `snapPosition` rastet dort ein (0,12 m). Aufträge `PlaygroundGoal`: `reach` (Stellungen `at`, genau die, an denen es
-  gilt) oder `visit` (beide Enden), `goalReached`. Zeichnen: `BeamStatics` in `ui/draw/StaticsFigure.tsx` mit `move` (Farbe
-  `--color-accent-600`, `data-move`), `forceScale` (`scaledReaction`: Pfeil in wirklicher Richtung, `data-dir` plus/minus,
-  null ohne Pfeil; senkrecht nach unten zieht er am Balken), `resultantShape` (gestrichelt), ohne Maßkette 150 statt 178
-  hoch; Maßketten-Zahlen der Spielwiese, die zusammenstoßen, entfallen (`fittingDims`). Seite `ui/mech/PlaygroundPage.tsx`
-  (`#/spielwiese/tm-lager`, `playground` am Thema im Katalog, Kachel in `ActivityScreen.tsx`): Ziehen im Bild über
-  `beamXAt` (`ui/draw/staticsLayout.ts`), Regler mit „−“/„+“, „reach“ wird erst abgehakt, wenn die Stellung 450 ms stehen
-  bleibt (sonst hakte schnelles Ziehen alles ab). Nichts wird gespeichert. Tests: `mech/playground.test.ts` (Gleichgewicht
-  mit Kommazahlen, Werte und Gleichungen zurückgelesen, Bilder maßstäblich, Aufträge mit eigener Rechnung, Zahlen der
-  Erklärungen, Aussagen der Erklärungen, Sog, KaTeX), Browser-Test in `e2e/mechanik.spec.ts` (Regler, „+“, Ziehen,
-  Pfeilrichtung, Aufträge).
+- Spielwiese „Last verschieben“ (Schritt 1b-3): `mech/playground.ts`, sechs Spielwiesen `PLAYGROUND_IDS`, je ein `Spec` (Balken
+  `beamAt`, Stellen in 0,1 m, bewegliches Teil `move`, Aufträge `PlaygroundGoal` `reach`/`visit`, `goalReached`). `buildPlayground`
+  rechnet jede Stellung vorab (`PlaygroundFrame`: `plan`, `body` mit wirklichen Kräften maßstäblich, Name am Pfeil nur der Betrag,
+  `values`, `equations` aus `lagerTasks.ts`), `marks` zum Einrasten (`snapPosition`). Zeichnen: `BeamStatics` mit `move`, `forceScale`
+  (`scaledReaction`, `data-dir`), `resultantShape`, `fittingDims`. Seite `ui/mech/PlaygroundPage.tsx` (`#/spielwiese/tm-lager`):
+  Ziehen über `beamXAt`, Regler „−“/„+“, `reach` erst nach 450 ms Stillstand; nichts gespeichert. Tests `mech/playground.test.ts`,
+  Browser-Test in `e2e/mechanik.spec.ts`.
 - Freischneiden (Schritt 2a): Tätigkeit `tm-frei` (`MECH_FREI`, orange, Bild `freebody`, vor `tm-lager` im Katalog, Ordner der
   Lernkarten `mechanik` geteilt, darum Farbe des Gebiets über `cardsTone`), Bausteine `lagerarten`, `seilefedern`, `kontakt`
   (Codes 59 bis 61, Gruppe `tm-schnitt`, `FREI_BLOCKS`, `FREI_PLAYABLE_COMBOS` Stufen 1 bis 3, in Stufe 3 auch Paare), freier
@@ -257,3 +245,13 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   gesetzt ist, `tm-frei-ein-teil`, sonst „Bisher richtig“. Seite der Pfeile `halfLineAt` je Teil (an Verbindungen weg vom Teil).
   Lösungsweg = Schritte des geführten Modus. `PlanarFigure.tsx`: Bilder mit `width` > 250 mindestens `WIDE_MIN` (460 px), am Handy
   seitlich wischbar (`statics-scroll`, Hinweis). Tests `mech/arrowParts.test.ts` (Tabelle und Lage aus dem Bild der Aufgabe).
+- Vom echten Ding zum Modell (Schritt 2d-1): `mech/thingTasks.ts`, Baustein `modell` (Code 64, Gruppe `tm-ding`, Stufen 1 bis 3,
+  immer allein; `isModellRef` geht in `buildFrei` vor; `hasFreiFreeTask` false: frei geführt). Je Ding (`BUILDERS`, `THINGS_AT`, Stufe 1
+  `SPOTS1`) ein `Raw`: Teile, Stellen `Spot` (Lager, Worte `real`, `why`, `wrongs` mit Fehler), Lasten `TLoad` (`elsewhere` immer mit
+  anderer Wirkungslinie, `label` im Bild, `code`), Bildteile `ThingItem` (`thingFigure.ts`, Koordinaten des Modells), Text `say`;
+  `mirrorRaw`, Namen nach x. Schritte `lagerwahl` (Ausschnitte `detailFigure(j, [], true)`) und `detailStep`, bzw. `modell` (Bilder
+  `large`, `modelKey`: Loslager und glatte Berührung gleich) und `wholeStep`. `FreiScene.noun` (`derN`, `denN`, `vomN`, `zumN`, `amN`,
+  `desN`) beugt den Namen des Teils. `StaticsFigure` hat dazu `ThingFigure` (`ui/draw/ThingFigure.tsx`: `data-testid="statics"` mit
+  `data-thing`, Ringe `data-spot`, `data-item`; Bolzen, Rollen, Scharniere in festen Bildpunkten). Festlager an einer Wand: `Joint.wall`
+  → `PlanarSupport.toward`; Loslager an einer Wand ohne Winkel. Elf Fehler `tm-frei-modell-…` (`MODELL_RULES`, in älteren Tests
+  ausgenommen), Karte `tm-modell`. Tests `mech/thingTasks.test.ts` (Gleichgewicht mit Cramer, Bild gegen Modell, nie gleichwertig).

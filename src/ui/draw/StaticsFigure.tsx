@@ -4,6 +4,7 @@ import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { type ArrowTap, type Highlight, PlanarStatics } from './PlanarFigure.tsx'
 import { STATICS_MARGIN, STATICS_W } from './staticsLayout.ts'
+import { ThingFigure } from './ThingFigure.tsx'
 
 // Tragwerk als Bild (M11, docs/PLAN-M11.md „Bilder“): Balken, Lager wie im Skript (Festlager direkt auf der Schraffur,
 // Loslager mit Strich und Spalt, Einspannung als Wand), Lasten, Maßkette und Achsenkreuz mit Drehsinn. Im Freikörperbild
@@ -400,10 +401,12 @@ type Props = { figure: Figure; label?: string; tap?: ArrowTap }
 export function StaticsFigure({ figure, label, tap }: Props) {
   // gilt nur für dieses Bild: Bei einer neuen Aufgabe ist der Fehler wieder ausgeblendet
   const [shownFor, setShownFor] = useState<Figure | null>(null)
-  const mistake = figure.mistake
+  // ein echtes Ding (Schritt 2d-1) hat keinen typischen Fehler zum Einblenden
+  const mistake = figure.kind === 'thing' ? undefined : figure.mistake
   const shown = mistake !== undefined && shownFor === figure
   const bad: Highlight = shown ? { names: new Set(mistake.values.map((v) => v.name)), load: mistake.load } : null
-  const picture = figure.kind === 'planar' ? <PlanarStatics figure={figure} label={label} bad={bad} tap={tap} /> : <BeamStatics figure={figure} label={label} bad={bad} />
+  const picture =
+    figure.kind === 'thing' ? <ThingFigure figure={figure} label={label} /> : figure.kind === 'planar' ? <PlanarStatics figure={figure} label={label} bad={bad} tap={tap} /> : <BeamStatics figure={figure} label={label} bad={bad} />
   if (!mistake) return picture
   return (
     <div className="space-y-2">

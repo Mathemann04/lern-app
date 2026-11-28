@@ -10,7 +10,9 @@ import { type Frame, type FrameSolution, type PSupport, type Pt } from './planar
 export type FigAngle = { readonly ref: 'h' | 'v'; readonly deg: number; readonly slope?: { readonly h: number; readonly v: number } }
 
 export type PlanarSupport =
-  | { readonly kind: 'fest'; readonly at: Pt }
+  // toward (Schritt 2d-1): Richtung von der Befestigung zum Bolzen, ohne Angabe 90 (Boden darunter); 0 bzw. 180: an einer Wand
+  // links bzw. rechts (Scharnier, Bolzen an der Wand)
+  | { readonly kind: 'fest'; readonly at: Pt; readonly toward?: number }
   // normal: Richtung der Lagerkraft senkrecht zur Gleitfläche (90: waagrechter Boden); slope: Steigungsdreieck der
   // Gleitfläche (Stufe 5)
   | { readonly kind: 'los'; readonly at: Pt; readonly normal: number; readonly slope?: { readonly h: number; readonly v: number } }

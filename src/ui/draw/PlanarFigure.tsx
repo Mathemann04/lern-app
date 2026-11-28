@@ -233,6 +233,24 @@ function pushes(re: PlanarReaction, p: V, c: Ctx): boolean {
 
 function support(s: PlanarSupport, c: Ctx): ReactNode {
   const P = c.X(s.at)
+  if (s.kind === 'fest' && s.toward !== undefined && s.toward !== 90) {
+    // an einer Wand (Schritt 2d-1): dasselbe Symbol, gedreht wie ein Loslager, Spitze am Bolzen
+    const n = dirOf(s.toward)
+    const h = add(P, n, -HALF)
+    const rot = 90 - s.toward
+    const a = (rot * Math.PI) / 180
+    const t = (x: number, y: number) => ({ x: h.x + x * Math.cos(a) - y * Math.sin(a), y: h.y + x * Math.sin(a) + y * Math.cos(a) })
+    for (const q of [t(-16, 24), t(16, 24), t(-16, 0), t(16, 0)]) c.box.add(q)
+    return (
+      <g data-support="fest" data-toward={s.toward}>
+        <g transform={`rotate(${r1(rot)} ${r1(h.x)} ${r1(h.y)})`}>
+          <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 17)}L${r1(h.x + 10)} ${r1(h.y + 17)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
+          <Ground x1={h.x - 15} x2={h.x + 15} y={h.y + 17} />
+        </g>
+        <Hinge c={h} />
+      </g>
+    )
+  }
   if (s.kind === 'fest') {
     const h = add(P, { x: 0, y: HALF })
     c.box.add({ x: h.x - 16, y: h.y + 24 })
@@ -258,7 +276,9 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
     const tilt = Math.round(Math.abs(s.normal - 90))
     // geneigte Gleitfläche länger, Winkel zur Waagrechten an ihrem unteren Ende (dort ist keine Schraffur)
     let mark: ReactNode = null
-    if (tilt > 0) {
+    // geneigt nur, wenn die Gleitfläche weder waagrecht noch senkrecht ist (an einer Wand, Schritt 2d-1: ohne Winkel)
+    const slanted = tilt % 90 !== 0
+    if (slanted) {
       const g1 = t(-34, 21)
       const g2 = t(34, 21)
       const [low, high] = g1.y > g2.y ? [g1, g2] : [g2, g1]
@@ -272,7 +292,7 @@ function support(s: PlanarSupport, c: Ctx): ReactNode {
           <path d={`M${r1(h.x)} ${r1(h.y)}L${r1(h.x - 10)} ${r1(h.y + 15)}L${r1(h.x + 10)} ${r1(h.y + 15)}Z`} fill={C.surface} stroke={C.beam} strokeWidth={1.8} strokeLinejoin="round" />
           <line x1={r1(h.x - 14)} y1={r1(h.y + 15)} x2={r1(h.x + 14)} y2={r1(h.y + 15)} stroke={C.beam} strokeWidth={2} />
           <Ground x1={h.x - 16} x2={h.x + 16} y={h.y + 21} />
-          {tilt > 0 && <line x1={r1(h.x - 34)} y1={r1(h.y + 21)} x2={r1(h.x + 34)} y2={r1(h.y + 21)} stroke={C.beam} strokeWidth={2} />}
+          {slanted && <line x1={r1(h.x - 34)} y1={r1(h.y + 21)} x2={r1(h.x + 34)} y2={r1(h.y + 21)} stroke={C.beam} strokeWidth={2} />}
           <Hinge c={h} />
         </g>
         {mark}
@@ -700,7 +720,10 @@ function occupied(figure: PlanarFigure, at: Pt, q: V, X: (p: Pt) => V, c: Ctx): 
     }
   for (const s of [...figure.supports, ...(figure.ghosts ?? [])]) {
     if (!same(s.at)) continue
-    if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
+    if (s.kind === 'fest' && s.toward !== undefined && s.toward !== 90) {
+      const n = dirOf(s.toward)
+      out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))
+    } else if (s.kind === 'fest') out.push({ x: 0, y: 1 }, { x: -0.6, y: 0.8 }, { x: 0.6, y: 0.8 })
     else if (s.kind === 'los') {
       const n = dirOf(s.normal)
       out.push({ x: -n.x, y: -n.y }, add({ x: -n.x, y: -n.y }, { x: -n.y, y: n.x }, 0.7), add({ x: -n.x, y: -n.y }, { x: n.y, y: -n.x }, 0.7))

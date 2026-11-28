@@ -37,4 +37,14 @@ export const ZUG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-zv-festigkeit-bruch', name: 'Festigkeit nur als Bruchspannung', wrongText: 'Festigkeit meint nur die Spannung, bei der ein Bauteil bricht.' },
   { id: 'wk-mis-zv-gesamt-bleibend', name: 'Gesamte statt bleibender Dehnung', wrongText: T`$A_g$ und $A$ enthalten den elastischen Anteil der Dehnung.` },
   { id: 'wk-mis-zv-ag-a', name: 'Gleichmaßdehnung und Bruchdehnung verwechselt', wrongText: T`Die Bruchdehnung $A$ liest man am Maximum der Kurve ab.` },
+  // Kennwerte aus Messwerten und bleibende Dehnung (Schritt 4a-2a)
+  { id: 'wk-mis-zv-z-sproede', name: 'Große Brucheinschnürung heiße spröde', wrongText: T`Eine große Brucheinschnürung $Z$ zeigt einen spröden Werkstoff.` },
+  { id: 'wk-mis-zv-z-dehnung', name: 'Brucheinschnürung und Bruchdehnung verwechselt', wrongText: T`Die Brucheinschnürung $Z$ gibt an, wie stark sich die Messlänge bis zum Bruch verlängert hat.` },
+  { id: 'wk-mis-zv-z-rest', name: 'Brucheinschnürung als Restquerschnitt', wrongText: T`Die Brucheinschnürung $Z$ gibt an, wie viel Prozent des Querschnitts an der Bruchstelle übrig bleiben.` },
+  { id: 'wk-mis-zv-z-durchmesser', name: 'Brucheinschnürung als Abnahme des Durchmessers', wrongText: 'Die Brucheinschnürung ist die Abnahme des Durchmessers an der Bruchstelle.' },
+  { id: 'wk-mis-zv-z-su', name: T`Brucheinschnürung auf $S_u$ bezogen`, wrongText: T`Die Brucheinschnürung bezieht die Abnahme des Querschnitts auf den Querschnitt $S_u$ nach dem Bruch.` },
+  { id: 'wk-mis-zv-verhaeltnis-gross', name: 'Großes Streckgrenzenverhältnis heiße gut umformbar', wrongText: 'Je näher die Streckgrenze an der Zugfestigkeit liegt, desto besser lässt sich ein Werkstoff umformen.' },
+  { id: 'wk-mis-zv-verhaeltnis-festigkeit', name: 'Streckgrenzenverhältnis nur als Maß der Festigkeit', wrongText: 'Das Streckgrenzenverhältnis sagt nur etwas über die Festigkeit, nicht über die Umformbarkeit.' },
+  { id: 'wk-mis-zv-verhaeltnis-rel', name: T`$R_{eL}$ im Streckgrenzenverhältnis`, wrongText: T`Im Streckgrenzenverhältnis steht bei ausgeprägter Streckgrenze die untere Streckgrenze $R_{eL}$.` },
+  { id: 'wk-mis-zv-entlastung-kurve', name: 'Entlastung auf der Kurve zurück', wrongText: 'Beim Entlasten läuft die Probe auf der σ-ε-Kurve zurück bis zum Ursprung.' },
 ]

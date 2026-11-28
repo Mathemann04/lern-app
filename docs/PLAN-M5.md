@@ -457,9 +457,21 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      nach Bedeutung oder Bereich, K $R_{p0,2}$ ohne Parallele bzw. Stelle und Bereich). 18 Wissensfragen (sechs je Stufe), 28
      Denkfehler, 28 Fehler (18 Rechen-, 10 Ablesefehler), drei Lernkarten, gezieltes Üben, Klausur-Überblick: Aufgabe 3 mit
      „Themen üben“. Abweichung: Abwechslung mindestens 24 Formen unter 200 (nur zwei Aufgabenarten; mehr mit 4a-2 und 4b).
-   - **4a-2:** Kennwerte aus Messwerten (Schema 7: $R_e$, $R_m$, $A$, $Z$, Streckgrenzenverhältnis; $R_{p0,2}$ und Kennwerte aus
-     der Kurve ablesen mit Raster), bleibende aus gesamter Dehnung (Schema 13), Unterthema „Maschine und Ablauf“ (Bild
-     Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 15 je Stufe. „Extra hoch“ (neues Bild).
+   - Schritt 4a-2 geteilt (28.11.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **4a-2a (fertig, 28.11.2026, lokal ohne GitHub):** Rechenart „Kennwerte aus Messwerten“ (`zv-messwerte`,
+     `generators/zugMesswerte.ts`, Unterthema „Kennwerte aus Kurve und Messwerten“, ab Vertiefung): Rundprobe mit $L_0 = 5\,d_0$,
+     Messwerte aus erfundenen, typischen Kennwerten (Kräfte auf drei Ziffern, $L_u$ und $d_u$ auf Zehntelmillimeter, gerechnet mit den
+     gezeigten Werten). Vertiefung `festigkeit` ($S_0$, dann $R_{eH}$ bzw. $R_{p0,2}$ oder $R_m$), `bruch` ($A$ und $Z$), `bleibend`
+     ($\sigma/E$, dann $\varepsilon_\text{bl} = \varepsilon_\text{ges} - \sigma/E$, Schema 13); Klausurniveau `messreihe` ($S_0$,
+     Streckgrenze, $R_m$, Streckgrenzenverhältnis, $A$ und/oder $Z$), `dehngrenze` (Beginn der Parallelen bei $0{,}002 \cdot L_0$, dann
+     $R_{p0,2}$, $R_m$, Verhältnis), `rueckfederung` (vorwärts mit bleibender Verlängerung in mm bei Längen in m), `umformen` (rückwärts:
+     auf welche Gesamtdehnung ziehen, Verlängerung unter Last). 15 neue Rechenfehler (43 im Thema), neun Wissensfragen (drei je Stufe,
+     jetzt neun je Stufe), neun Denkfehler (37), zwei Lernkarten („Kennwerte aus Messwerten“, „Bleibende Dehnung und Rückfederung“).
+     Abwechslung gemessen 33, 47 und 60 Formen unter 200 (Grundlagen noch ohne Messwerte).
+   - **4a-2b:** Kennwerte aus der Kurve ablesen mit Raster (Bild-Zusatz „raster“, Anfang der Kurve groß statt in der Lupe),
+     drei Wissensfragen je Stufe. „Extra hoch“ (Bild erweitert).
+   - **4a-2c:** Unterthema „Maschine und Ablauf“ (Bild Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 15 je
+     Stufe. „Extra hoch“ (neues Bild).
    - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
      Kraft-Verlängerung umrechnen), Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen,
      gleiche Last bei anderem Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
@@ -646,6 +658,18 @@ $\sigma < R_m$“), **Spannung und Grenze falsch verglichen** (`wk-zv-vergleich`
 (`wk-zv-bleibend-einschnuerung`), sonst **andere Stelle** (`wk-zv-punkt-verwechselt`); Bereiche: **gleichmäßige Dehnung und
 Einschnürung verwechselt** (`wk-zv-bereich-einschnuerung`), **Lüdersbereich und elastisch verwechselt** (`wk-zv-bereich-lueders`), sonst
 `wk-zv-bereich-verwechselt`.
+
+Seit Schritt 4a-2a (Kennwerte aus Messwerten und bleibende Dehnung, `generators/zugMesswerte.ts`; Gegenrechnung jeder Antwort in
+`src/engine/wk/zugMesswerte.test.ts`): **Kraft der unteren statt der oberen Streckgrenze** (`wk-zv-mw-untere`, $R_{eH} = F_{eL}/S_0$),
+**Streckgrenze aus der Höchstkraft** (`wk-zv-mw-hoechstkraft`), **Kraft beim Bruch statt Höchstkraft** (`wk-zv-mw-bruchkraft`, auch im
+Verhältnis), **$R_m$ auf $S_u$ bezogen** (`wk-zv-mw-su`, auch im Verhältnis), **Zugfestigkeit aus der Kraft an der Streckgrenze**
+(`wk-zv-mw-streckkraft`), **$R_{eL}$ im Streckgrenzenverhältnis** (`wk-zv-mw-verh-untere`), **Verhältnis umgedreht**
+(`wk-zv-mw-verh-kehrwert`), **Verlängerung auf $L_u$ bezogen** (`wk-zv-mw-a-lu`), **$Z$ mit Durchmessern** (`wk-zv-mw-z-durchmesser`),
+**$Z$ nicht in %** (`wk-zv-mw-z-zahl`), **$Z$ auf $S_u$ bezogen** (`wk-zv-mw-z-su`), **Restquerschnitt statt Abnahme**
+(`wk-zv-mw-z-rest`), **gesamte und bleibende Dehnung gleichgesetzt** (`wk-zv-bl-gesamt`, auch bei der Verlängerung), **elastischen
+Anteil falsch herum verrechnet** (`wk-zv-bl-vorzeichen`), **elastischen Anteil statt der gesuchten Dehnung** (`wk-zv-bl-elastisch`).
+Wieder genutzt: kN, Kehrwert, Kreisfläche, neue Länge, Dehnung als Zahl, Prozent direkt eingesetzt („0,2 statt 0,002“ beim Beginn
+der Parallelen), Anfangslänge durch Verlängerung, E in GPa, Hooke umgedreht, m nicht in mm.
 
 ## Offene Fragen an den Nutzer
 

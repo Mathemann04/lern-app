@@ -66,6 +66,36 @@ export const MECH_CARD_LIST: readonly Card[] = [
     examples: [{ mech: { block: 'seilefedern', level: 3, seed: 1 } }, { mech: { block: 'kontakt', level: 3, seed: 2 } }],
     errors: [],
   },
+  // Vom echten Ding zum Modell (Schritt 2d-1)
+  {
+    id: 'tm-modell',
+    topic: 'mechanik',
+    title: 'Vom echten Ding zum Modell',
+    level: 1,
+    rules: [],
+    formulas: [
+      T`\text{gleitet oder rollt: eine Kraft senkrecht zur Fläche}`,
+      T`\text{dreht sich nur: zwei Kräfte, kein Moment}`,
+      T`\text{fest einbetoniert: zwei Kräfte und ein Moment}`,
+    ],
+    memo: T`Bevor man rechnet, wird aus dem echten Ding ein Modell: die Teile als Striche, an jeder Stelle, an der das Ding gehalten wird, ein Lager, dazu die Lasten. Frag an jeder Stelle: Was kann das Ding dort tun? Gleitet oder rollt es (glatte Wand, Rollen, lose aufgelegt), hält die Stelle nur senkrecht zur Fläche: Loslager oder glatte Berührung. Dreht es sich nur (Bolzen, Achse, tragendes Scharnier, Fuß auf rauem Boden), hält die Stelle in jeder Richtung, aber ohne Moment: Festlager. Kann es gar nichts (einbetoniert, eingemauert), kommt das Moment dazu: Einspannung. Ketten und Seile ziehen nur, eine Strebe mit Gelenken an beiden Enden ist eine Pendelstütze.`,
+    note: T`Dann die Lasten: das Gewicht eines Teils in seinem Schwerpunkt (bei einem gleichmäßigen Teil in der Mitte), Personen, Autos und Kisten dort, wo sie stehen, eine Last am Haken dort, wo der Haken hängt, Bücher als Streckenlast. Zähle zum Schluss: Ein Teil in der Ebene braucht drei Lagergrößen. Sind es weniger, ist das Modell beweglich; sind es mehr, ist es statisch unbestimmt, und am echten Ding gibt eine Stelle nach (Rollen unter einer Brücke, das obere Scharnier einer Tür).`,
+    when: 'Bei jeder Aufgabe mit einem echten Ding (Leiter, Brücke, Kran, Tür, Schranke, Regal), bevor du freischneidest.',
+    examples: [{ mech: { block: 'modell', level: 2, seed: 1 } }, { mech: { block: 'modell', level: 3, seed: 2 } }],
+    errors: [
+      'tm-frei-modell-reibung',
+      'tm-frei-modell-gleiten',
+      'tm-frei-modell-bolzen',
+      'tm-frei-modell-eingespannt',
+      'tm-frei-modell-moment',
+      'tm-frei-modell-richtung',
+      'tm-frei-modell-kette',
+      'tm-frei-modell-strebe',
+      'tm-frei-modell-unbestimmt',
+      'tm-frei-modell-last',
+      'tm-frei-modell-fehlt',
+    ],
+  },
   // Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk
   {
     id: 'tm-gelenk',

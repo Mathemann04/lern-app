@@ -3442,6 +3442,51 @@ Neue Entscheidungen unten anfügen.
     lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
     geführten Modus.
   - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).
+- 28.11.2026: M11 Schritt 2d (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Dreigeteilt:** 2d-1 „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 (geführt), 2d-2 Dinge aus mehreren Teilen in den Stufen 4
+    und 5 und der freie Modus, 2d-3 Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden zuerst. So kommen die neuen Bilder zuerst und
+    einzeln zum Ausprobieren.
+  - **Eigener Baustein** `modell` (Code 64, eigene Gruppe „Modellieren“), immer allein in einer Aufgabe; in den Stufen 4 und 5 bis 2d-2
+    „nicht in …“. Frei geht er vorerst geführt weiter (`hasFreeTask`); der Browser-Test „Pfeile selbst setzen“ von der Seite der Tätigkeit
+    wählt ihn darum ab.
+  - **Elf Dinge statt der sechs im Plan:** Leiter, Brücke, Tür, Balkon, Schranke (als Hebel), Turmkran in den Stufen 1 und 2; Leiter mit
+    Seil, Zugbrücke, Klappregal, Konsole und Wandkran in Stufe 3. Balkon statt eines eingemauerten Regalbretts (das ist am echten Regal
+    selten); das Regal kommt als Klappregal mit Kette und als Konsole mit Strebe.
+  - **Was am Ding steht, sagt auch der Text:** rau oder glatt, lose aufgelegt, einbetoniert, „im oberen Scharnier kann sie nach oben
+    gleiten“. Das Bild allein kann Reibung nicht zeigen; der Schritt vom Wort zum Lager ist die Übung.
+  - **Tür:** unteres Scharnier Festlager, oberes Loslager mit waagrechter Kraft (wie in den Lehrbüchern); die Tür als Rahmen aus vier
+    Stäben, ihr Gewicht in der Mitte. Ein Festlager an einer Wand (Scharnier, Bolzen an der Wand) liegt im Bild seitlich
+    (`PlanarSupport.toward`), ein Loslager an einer Wand ohne Winkelangabe.
+  - **Falsche Modelle nie gleichwertig:** Verschobene Lasten wechseln immer ihre Wirkungslinie (eine senkrechte Last nur nach oben oder
+    unten zu schieben, änderte nichts); Loslager und glatte Berührung mit derselben Linie kommen nie zusammen unter den Antworten vor. Eine
+    Kette als Pendelstütze ist keine falsche Antwort: Sie zieht hier, eine als Zug angesetzte Pendelstütze gäbe dieselben Kräfte (Hinweis der
+    unabhängigen Prüfung). Falsch ist stattdessen die Kette als Festlager (zu viele Lagergrößen). Ein Test rechnet jedes falsche Modell
+    nach: Ist es statisch bestimmt, hält es die Regeln (Seil zieht, glatte Fläche, Rollen und Gabel drücken) und gibt es dieselben
+    Lagerkräfte, wäre es gleichwertig und fällt durch.
+  - **Modelle als Antworten größer** (`large`, bis 200 px hoch, untereinander): An der hohen, schmalen Tür drängten sich sonst die Namen.
+- 28.11.2026 (M5 Schritt 4a-2a, Spur D, Sitzung entschieden): Kennwerte aus Messwerten und bleibende Dehnung.
+  - **Schritt 4a-2 geteilt** in 4a-2a (Rechnungen aus Messwerten, bleibende Dehnung), 4a-2b (Kennwerte aus der Kurve ablesen mit
+    Raster) und 4a-2c (Zugprüfmaschine beschriften, Ablauf ordnen, Wissensfragen auf 15 je Stufe). Grund wie bei 2, 3 und 4: Jeder Teil
+    soll sicher in eine Sitzung passen; jeder bringt etwas Neues (Rechenart, Bild-Zusatz, neues Bild). In der Lupe abzulesen ginge am
+    Handy nicht genau genug (50 N/mm² sind dort nur wenige Pixel); darum zeigt 4a-2b den Anfang der Kurve groß mit Raster.
+  - **Kein neues Unterthema:** Kennwerte aus Messwerten gehören zum Unterthema „Kennwerte aus der Kurve“, das jetzt „Kennwerte aus
+    Kurve und Messwerten“ heißt; ebenso die bleibende Dehnung (Rückfederungsgerade). Der Plan nennt kein eigenes Unterthema dafür.
+  - **Messwerte aus den erfundenen Kennwerten der Kurve** (`randomSpec`), Rundprobe mit $L_0 = 5\,d_0$, Kräfte auf drei Ziffern, Längen
+    auf Zehntelmillimeter; gerechnet wird mit den gezeigten Werten, und die Angabe zeigt sie ungerundet (beim ersten Versuch stand
+    $L_u = 101{,}6\,\mathrm{mm}$ als „102“ da, fand der Test mit der Gegenrechnung).
+  - **Kraft beim Bruch in jeder Messreihe**, damit „$R_m$ aus der Kraft beim Bruch“ (Denkfehler der Vorlesung: $R_m$ sei die Spannung beim
+    Bruch) als falsche Antwort möglich ist; ebenso $d_u$, damit „$R_m$ durch $S_u$“ vorkommt.
+  - **Streckgrenzenverhältnis:** Ohne ausgeprägte Streckgrenze lagen die falschen Werte (umgedreht, mit der Kraft beim Bruch) meist über 1,
+    die richtige wäre die einzige unter 1 gewesen. Dazu kommt „mit $S_u$ gerechnet“ als falscher Wert unter 1; ein Test prüft das.
+  - **Bleibende Dehnung (Schema 13) nur in Bereichen, wo der elastische Anteil zählt:** bleibende Dehnung 0,2 bis 1,2 %, beim Baustahl im
+    Lüdersbereich bei $R_{eL}$. Mit der Bruchdehnung (über 10 %) läge $\sigma/E$ unter der Toleranz von 6 %, „gesamt statt bleibend“ wäre
+    keine erkennbar falsche Antwort. Der Fehler „Prozent und Zahl gemischt“ aus Schema 13 fällt deshalb ebenfalls weg (er läge unter 1 %
+    neben „gesamt statt bleibend“); dafür „elastischen Anteil statt der gesuchten Dehnung“.
+  - **„0,2 statt 0,002“** beim Beginn der Parallelen ist der vorhandene Fehler „Prozent direkt eingesetzt“ (`wk-zv-dehnung-prozent`), kein
+    eigener.
+  - **Grundlagen ohne Messwerte:** Der Plan nennt Kennwerte aus Messwerten erst ab Vertiefung; in Grundlagen kommen drei Wissensfragen
+    dazu (Brucheinschnürung, große und kleine Einschnürung, Streckgrenzenverhältnis).
+  - **Abwechslung:** gemessen 33, 47 und 60 Formen unter 200 (vorher 33, 24, 33); der Test verlangt jetzt 30 statt 24.
 - 28.11.2026 (M13 Schritt 8b-3, Spur A, Sitzung entschieden): Klausuraufgabe 6 „Kurvendiskussion“.
   - **$f'$ und $f''$ stehen immer da** („Zeige, dass …“ oder „Zur Kontrolle“, je Nummer und Ableitung gezogen), wie in den Altklausuren. Gefragt
     ist der Ansatz (erste Zeile mit Produkt-, Quotienten- oder Kettenregel). Darum gibt es keine Folgefehler aus einer falschen Ableitung; eine
