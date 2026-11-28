@@ -22,7 +22,7 @@ async function expectCleanPage(page: Page, context: string) {
   expect(overflow, `${context}: ragt seitlich heraus`).toBeLessThanOrEqual(0)
 }
 
-test('Klausur-Karte und Überblick: 13 Bausteine, zwölf mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
+test('Klausur-Karte und Überblick: 13 Bausteine, alle mit Klausuraufgabe, „Bausteine üben" kreuzt passend an', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
@@ -31,8 +31,8 @@ test('Klausur-Karte und Überblick: 13 Bausteine, zwölf mit Klausuraufgabe, „
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
   await expect(rows).toHaveCount(13)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(12)
-  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })).toContainText('kommt noch')
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(13)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 5', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
@@ -80,9 +80,11 @@ test('Determinante mit Parameter: alles richtig ausgewählt gibt alle Punkte, da
 // seit Schritt 5b-2a Graph ablesen (2): Kosinus mit x-Achse in Vielfachen von π und ganzzahlig, Arkustangens; seit 5b-2b
 // r · 2^{ax} + b; seit 6b-2 gebrochen-rationale Funktion (1): schräg, y = 0, hebbare Lücke mit waagrechter Asymptote, Pol bei 0;
 // seit 7c Tangenten (5): waagrecht mit e hoch x mal Sinus, beides, waagrecht mit Bruch, Parameter, durch P, parallel (zwei Funktionen
-// und Gerade)
+// und Gerade); seit 8b-3 Kurvendiskussion (6): (ax + b)·e^{x} mit allen Teilen, (x² + bx + c)·e^{−x}, e^{quadratisch} ohne Begründung,
+// (ln x)/√x mit allen Teilen, x ln x, Polynom in ln x
 for (const [no, seeds] of [
   [1, [1, 2, 4, 20]],
+  [6, [1, 3, 15, 20, 35, 36]],
   [5, [4, 9, 13, 16, 17, 28, 44, 47]],
   [2, [1, 9, 18, 20]],
   [3, [1, 3, 4, 7, 9, 22, 30, 32]],
@@ -602,5 +604,60 @@ test('Tangenten: mit eigener falscher Ableitung weitergerechnet zählen Berührp
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
   await expectCleanPage(page, 'Tangenten Auswertung')
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-3: Kurvendiskussion (2x − 5)·e^{x} mit allen Teilen; Nullstellen und Stellen eingetippt, die Monotonie vertauscht und die
+// Extrema damit weitergerechnet: Nur die Monotonie kostet Punkte; Skizzen als Bilder, nach der Abgabe der Graph
+test('Kurvendiskussion: Stellen eintippen, Extrema aus der eigenen Monotonie zählen als Folgefehler', async ({ page }) => {
+  const errors = collectErrors(page)
+  const seed = 1
+  const task = mathExamTask(6, seed)!
+  const truth = truthOf(task)
+  const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+  expect(task.givenLatex).toBe('f(x) = \\left(2x - 5\\right)e^{x}')
+  const answers: Record<string, string> = Object.fromEntries([...truth].map(([id, t]) => [id, t.option.id]))
+  answers['c-monotonie'] = truth.get('c-monotonie')!.build.options.find((o) => o.errorRuleId === 'unt-disk-mono-swapped')!.id
+  const own = examState(task, answers).find((s) => s.item.id === 'c-extrema')!.build!
+  expect(own.expected).not.toBe(own.correct)
+  answers['c-extrema'] = own.expected
+  const typed: Record<string, string> = { 'a-nullstellen': '5/2', 'c-stellen': '3/2', 'd-wendestellen': '1/2' }
+  for (const [id, text] of Object.entries(typed)) answers[id] = entryAnswer([[text]])
+  const expected = gradeExam(task, answers).points
+  expect(expected).toBe(totalPoints(task) - 1)
+  await page.goto(`./#/klausur/mathe/aufgabe/6/${seed}`)
+  await expect(page.getByRole('heading', { name: 'Kurvendiskussion', level: 1, exact: true })).toBeVisible()
+  await expect(page.getByText('Zur Kontrolle:')).toBeVisible()
+  await page.getByRole('button', { name: 'Eintippen', exact: true }).first().click()
+  const items = page.getByTestId('exam-item')
+  for (const [i, id] of ids.entries()) {
+    const item = items.nth(i)
+    if (typed[id]) {
+      await item.getByRole('button', { name: 'Eintippen' }).click()
+      if (id === 'a-nullstellen') await expect(item.getByText('Tippe jede Nullstelle so oft')).toBeVisible()
+      const field = item.locator('math-field[data-ready]')
+      await expect(async () => {
+        await field.focus()
+        await expect(field).toBeFocused({ timeout: 500 })
+      }).toPass()
+      await page.keyboard.type(typed[id])
+      await item.getByRole('button', { name: 'Übernehmen' }).click()
+      await expect(item.getByTestId('typed-answer')).toContainText('Deine Eingabe')
+      continue
+    }
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build } = examState(task, answers).find((s) => s.item.id === id)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build!.options.findIndex((o) => o.id === answers[id])).click()
+  }
+  // f) Skizze: vier Skizzen als Bilder
+  await expect(items.nth(ids.indexOf('f-skizze')).getByTestId('curve-choice')).toHaveCount(4)
+  await expectCleanPage(page, 'Kurvendiskussion beantwortet')
+  await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  const max = String(totalPoints(task)).replace('.', ',')
+  await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
+  await expectCleanPage(page, 'Kurvendiskussion Auswertung')
   expect(errors).toEqual([])
 })

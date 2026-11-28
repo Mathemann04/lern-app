@@ -16,6 +16,7 @@ import { INVERSE_FN_EXAM_TASK, buildInverseFunctionExam } from './inverseFunctio
 import { GRAPH_EXAM_TASK, buildGraphExam } from './graphReading.ts'
 import { RATIONAL_EXAM_TASK, buildRationalExam } from './rationalFunction.ts'
 import { TANGENT_EXAM_TASK, buildTangentExam } from './tangents.ts'
+import { DISC_EXAM_TASK, buildDiscExam } from './curveDiscussion.ts'
 import { CURVE_ERROR_RULES } from '../curve/curveErrorRules.ts'
 
 // Klausuraufgaben Mathematik MB1 zum Üben (M13, #/klausur/mathe/aufgabe/<N>); die Nummern sind die der Bausteine im
@@ -24,6 +25,7 @@ export const MATH_EXAM_TASKS: Readonly<Record<number, (seed: number) => ExamTask
   [RATIONAL_EXAM_TASK]: buildRationalExam,
   [GRAPH_EXAM_TASK]: buildGraphExam,
   [TANGENT_EXAM_TASK]: buildTangentExam,
+  [DISC_EXAM_TASK]: buildDiscExam,
   [INVERSE_FN_EXAM_TASK]: buildInverseFunctionExam,
   [DERIV_EXAM_TASK]: buildDerivativeExam,
   [LIMIT_EXAM_TASK]: buildLimitExam,

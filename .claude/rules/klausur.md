@@ -178,6 +178,17 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Stellen bzw. Ableitung nennen. Form `tan5|<Form der Tätigkeit>`, Zwischenspeicher für 100 Nummern. **Falle:** Kästchen ohne eigenen Wert brauchen
   `valueOf: () => null` (sonst liefert `enteredOption` über `Object.prototype.valueOf` das Kästchen-Objekt als Wert). Tests in `tangents.test.ts`
   (nicht in den gemeinsamen von `mathExam.test.ts`).
+- Aufgabe 6 `curveDiscussion.ts` (M13 Schritt 8b-3, „Kurvendiskussion“): `examPlan(seed)` (Stufe, e/ln 7 : 9, Form aus `SHAPES`, Zusätze `EXTRAS`
+  Krümmung/Wertemenge/Skizze, je Ableitung „zeigen“ oder „kontrolle“), `buildDiscFor(rng, level, shape, questions)` aus `curve/discTasks.ts`,
+  Rückfälle `extrasChain`; ohne Krümmung `WITHOUT_CURV` (lxlog, equad); elogi fehlt (Monotonie mit nur einem Fehler). Ids `a-definition`,
+  `a-nullstellen`, `b-rand`, `b-begruendung`, `c-ableitung`, `c-stellen`, `c-monotonie`, `c-extrema`, dann der Reihe nach `-ableitung2`,
+  `-wendestellen`, `-kruemmung`, `-wendepunkte`, `-global`, `-wertemenge`, `-skizze`; Punkte in `POINTS`, 11 bis 16 (`DISC_EXAM_POINTS`), alles
+  `paperFirst`, kein `final`. Fragen über `item(step, id, spec)` wie bei Aufgabe 5. Werte: `b-rand` → `[links, rechts]` (`follow.edges`),
+  `c-extrema` → `{ exts }`. Folgefehler aus `curve/discFollow.ts` (`discFollow(fn)`: `extremaOfMono`, `inflOfCurv`, `extrema`, `edges`;
+  `rangeWith`). Eintippen: `listItemEntries` (Tastatur `{ kind: 'curve', exp: true }`, `CURVE_EXP_KEYBOARD`), `valueOf: () => null`.
+  `dependsOn` gegen Verraten (Notizen in docs/PLAN-M13.md). `discExamSource(seed)` gibt die Aufgabe der Tätigkeit für die Tests
+  (`checkTask`). Form `kd6|<Modi>|<Form der Tätigkeit>`, Zwischenspeicher 100 Nummern. Tests in `curveDiscussion.test.ts` (nicht in den
+  gemeinsamen von `mathExam.test.ts`).
 - Werkstoffkunde (M5 Schritt 3c): `examBlocks` am Fach wie Mathe, aber geschätzter Bauplan (ohne `of` und `count`; Punkte `[0, 0]` = „Punkte
   offen“), `mockNote`, `reviewQuestions` (Karte und Überblick zeigen die fälligen Fragen wie Chemie, `ExamTaskPage` legt keine Klausuraufgabe in
   die Wiederholung), `ExamBlock.topics` → „Themen üben“ (`PracticeTopicsLink`, `topicsSelection` in `ui/examOverview.ts`: Mischung auf der

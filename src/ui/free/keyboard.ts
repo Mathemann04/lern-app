@@ -197,6 +197,12 @@ export const INVERSE_KEYBOARD: VirtualKeyboardLayout = inverseKeyboard()
 
 // Stellen (mehrere mit Semikolon getrennt), Zahlen und die Asymptote: Semikolon, x, Hochzahlen, Klammern
 export const CURVE_KEYBOARD: VirtualKeyboardLayout = withNumberPad('untersuchen', 'Funktion untersuchen', flowKeys([[{ label: ';', key: ';' }, 'x'], POWERS, BRACKETS]))
+// Kurvendiskussion (M13 Schritt 8b-3): Stellen wie e^{2}, \sqrt{e} oder \ln(2 + \sqrt{3}): Semikolon, e hoch, ln, Wurzel, Hochzahlen, Klammern
+export const CURVE_EXP_KEYBOARD: VirtualKeyboardLayout = withNumberPad(
+  'untersuchen-e',
+  'Funktion untersuchen',
+  flowKeys([[{ label: ';', key: ';' }], [{ latex: 'e^{#?}' }, fnKey('ln')], [ROOT], POWERS, BRACKETS]),
+)
 
 // Seiten der Tastatur je Thema
 export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
@@ -216,6 +222,6 @@ export function keyboardLayouts(spec: KeyboardSpec): VirtualKeyboardLayout[] {
     case 'inverse':
       return [spec.param ? inverseKeyboard(spec.param) : INVERSE_KEYBOARD]
     case 'curve':
-      return [CURVE_KEYBOARD]
+      return [spec.exp ? CURVE_EXP_KEYBOARD : CURVE_KEYBOARD]
   }
 }

@@ -3464,3 +3464,25 @@ Neue Entscheidungen unten anfügen.
     nach: Ist es statisch bestimmt, hält es die Regeln (Seil zieht, glatte Fläche, Rollen und Gabel drücken) und gibt es dieselben
     Lagerkräfte, wäre es gleichwertig und fällt durch.
   - **Modelle als Antworten größer** (`large`, bis 200 px hoch, untereinander): An der hohen, schmalen Tür drängten sich sonst die Namen.
+- 28.11.2026 (M13 Schritt 8b-3, Spur A, Sitzung entschieden): Klausuraufgabe 6 „Kurvendiskussion“.
+  - **$f'$ und $f''$ stehen immer da** („Zeige, dass …“ oder „Zur Kontrolle“, je Nummer und Ableitung gezogen), wie in den Altklausuren. Gefragt
+    ist der Ansatz (erste Zeile mit Produkt-, Quotienten- oder Kettenregel). Darum gibt es keine Folgefehler aus einer falschen Ableitung; eine
+    App-eigene Rechnung „mit deinem falschen $f'$“ wäre bei e und ln oft nicht exakt möglich.
+  - **Folgefehler nur, wo die Antwort wirklich aus der eigenen folgt und sich exakt angeben lässt:** Extrema aus der eigenen Monotonie,
+    Wendepunkte aus der eigenen Krümmung, globale Extrema und Wertemenge aus den eigenen Grenzwerten und Extrema. Die Monotonie folgt aus dem
+    Vorzeichen des angegebenen $f'$, nicht aus den eigenen Stellen: Wer falsche Stellen hat, prüft das Vorzeichen in Testpunkten und kommt nicht
+    auf die falsche Antwort mit derselben Stelle; dort also kein Folgefehler (ebenso bei der Krümmung). Liegt ein eigener Wechsel an einer
+    Stelle, deren Höhe die App nicht exakt kennt (etwa $x = -\frac{3}{2}$ statt $\frac{3}{2}$), zählt die richtige Antwort.
+  - **Formen wie in den Altklausuren**, aber $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ vorerst nicht: Zur Monotonie gibt es dort nur einen typischen
+    Fehler, eine Frage braucht drei Antworten. Statt dessen $(x^2 + bx + c)\,e^{\pm x}$ aus den Übungen (gleiche Art wie $(x + c)\,e^{kx}$). Ein
+    zweiter typischer Fehler zur Monotonie dieser Form (mit Text, Katalog und Karte) wäre ein eigener kleiner Schritt.
+  - **Nichts verraten über die Teile hinweg:** Antworten, die eine frühere Antwort zeigen (z. B. „$f = 0$ statt $f' = 0$“ nennt die Nullstellen,
+    die Grenzwerte nennen die Ränder von $D_f$), kommen erst, wenn die frühere Frage beantwortet ist. Die Frage zum Randverhalten heißt darum
+    „Wohin geht $f(x)$ an den Rändern von $D_f$?“, die Begründung nennt den Grenzwert nicht. Man bearbeitet die Aufgabe dadurch weitgehend in der
+    Reihenfolge der Klausur.
+  - **Punkte** (geschätzt wie bei den anderen Aufgaben): Definitionsbereich, Nullstellen, Grenzwerte, Begründung, Stellen, Monotonie je 1,
+    $f'$ und Extrema je 1,5, Krümmungsteil je Frage 1, globale Extrema, Wertemenge, Skizze je 1; zusammen 11 bis 16 wie in den Altklausuren.
+  - **Eintippen** nur bei Listen von Stellen (Nullstellen mit Vielfachheit, $f'(x) = 0$, $f''(x) = 0$) mit neuer Tastatur (Semikolon, e hoch, ln,
+    Wurzel); Intervalle, Grenzwerte und Punkte nur zum Auswählen (eine Eingabe von Intervallen gibt es in der App noch nicht).
+  - Nicht gebaut: Schnittpunkt mit der $y$-Achse (bei ln nie gefragt, bei e nur $f(0)$; die Skizze zeigt ihn), Symmetrie, größte Intervalle
+    der Umkehrbarkeit (selten).

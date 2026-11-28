@@ -43,8 +43,9 @@ export type KeyboardSpec =
   // Umkehrfunktion (M13 Schritt 5a-1): x, Hochzahlen, Klammern, Wurzel, dritte Wurzel, e hoch, ln; param: Taste für den
   // Parameter der Funktion (M13 Schritt 5a-2b)
   | { readonly kind: 'inverse'; readonly param?: 'a' | 'k' }
-  // Funktion untersuchen (M13 Schritt 6b-2, Klausuraufgabe): Zahlen, Brüche, Semikolon für Listen von Stellen, x, Hochzahlen, Klammern
-  | { readonly kind: 'curve' }
+  // Funktion untersuchen (M13 Schritt 6b-2, Klausuraufgabe): Zahlen, Brüche, Semikolon für Listen von Stellen, x, Hochzahlen, Klammern;
+  // exp: dazu e hoch, ln und Wurzel für Stellen wie e^{2} (Kurvendiskussion, M13 Schritt 8b-3)
+  | { readonly kind: 'curve'; readonly exp?: boolean }
 
 // Ein Teil des Ergebnisses, je Eintrag ein Kästchen (M7): Vektor als Spalte, Punkt als Zeile, eine Zahl, zwei Lösungen
 // in beliebiger Reihenfolge. label ist LaTeX vor den Kästchen („\overrightarrow{AB} =", „Q", „t")
