@@ -95,7 +95,8 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   `src/ui/cards/` (`CardSheet.tsx`: Fenster über der Aufgabe, die
   Zurück-Taste schließt nur das Fenster). Lange Formeln in
   `FitWidth` (`src/ui/FitWidth.tsx`) setzen sich selbst kleiner, bis sie
-  passen (ohne Umbruch); im geführten Modus nur Antworten, die eine
+  passen (ohne Umbruch; seit 28.11.2026 unten so viel Platz, wie Brüche überstehen, sonst
+  am PC ein senkrechter Rollbalken); im geführten Modus nur Antworten, die eine
   einzige Formel sind, Antworten mit Text brechen um. Texte mit Formeln
   über `RichText` (Formeln zwischen `$…$`). Die Gleichung oben in einer Aufgabe steht in `FitWidth` (`TaskIntro`, Mathe
   seit M6 Schritt 4 wie Chemie; vorher brach KaTeX lange Gleichungen nach dem Gleichheitszeichen um). Arbeitsauftrag und Hinweis
