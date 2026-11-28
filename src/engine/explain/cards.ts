@@ -67,6 +67,7 @@ import { PHYS_CARD_LIST } from './physCards.ts'
 import { WK_CARD_LIST } from './wkCards.ts'
 import type { MechBlock } from '../mech/frameTasks.ts'
 import type { PartsBlock } from '../mech/freeBodyParts.ts'
+import type { MODELL_BLOCK } from '../mech/thingTasks.ts'
 import type { LimitBlock, LimitKind } from '../analysis/limitTasks.ts'
 import type { InverseFamily } from '../analysis/inverseTasks.ts'
 import type { PowerFamily } from '../powers/tasks.ts'
@@ -166,7 +167,7 @@ export type FunctionCardExample = {
 
 // Beispiel einer Mechanik-Karte (M11): eine Aufgabe des Baukastens (Baustein, Stufe, Startwert), mit Bild und Rechenweg
 // block: Baustein der Lagerkräfte oder (seit Schritt 2a) des Freischneidens
-export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock; readonly level: Level; readonly seed: number } }
+export type MechCardExample = { readonly mech: { readonly block: MechBlock | PartsBlock | typeof MODELL_BLOCK; readonly level: Level; readonly seed: number } }
 
 // Beispiel einer Physik-Karte (M10): eine Rechnung des Baukastens (Tätigkeit, Rechenart, Stufe, Startwert, wahlweise
 // Untertyp wie eine Umrechnung oder Situation); den Rechenweg rechnet die Engine (phys/engine.ts, physCardExample)

@@ -26,7 +26,7 @@ const CASES: Readonly<Record<FreiBlock, readonly CaseKind[]>> = {
   kontakt: ['auflage', 'schraeg', 'wand', 'kante'],
 }
 
-type Shape = 'balken' | 'winkel' | 'mast' | 'schraeg'
+export type Shape = 'balken' | 'winkel' | 'mast' | 'schraeg'
 
 // Gestalt ohne Lasten: Teile, Lager (ohne Namen), der besondere Anschluss (Index in joints, bei rolle -1) und das Seil über
 // die Rolle
@@ -54,7 +54,27 @@ export type FreiScene = {
   // Stufe 3: der typische Fehler im Freikörperbild zum Prüfen (genau ein falscher Pfeil am besonderen Anschluss)
   readonly slip?: Slip
   readonly form: string
+  // Name des Teils mit Geschlecht (Schritt 2d-1: echte Dinge wie „die Leiter“, „das Brett“); ohne Angabe nach der Gestalt
+  readonly noun?: Noun
 }
+
+export type Noun = { readonly word: string; readonly genus: 'm' | 'f' | 'n'; readonly genitive: string }
+const NOUN_OF: Readonly<Record<Shape, Noun>> = {
+  balken: { word: 'Balken', genus: 'm', genitive: 'Balkens' },
+  schraeg: { word: 'Balken', genus: 'm', genitive: 'Balkens' },
+  winkel: { word: 'Winkel', genus: 'm', genitive: 'Winkels' },
+  mast: { word: 'Mast', genus: 'm', genitive: 'Masts' },
+}
+export const partNoun = (scene: FreiScene): Noun => scene.noun ?? NOUN_OF[scene.shape]
+// Artikel und Fall: der/den Balken, die Leiter, das Brett; vom, zum, am zusammengezogen
+const fem = (n: Noun) => n.genus === 'f'
+export const derN = (n: Noun) => `${fem(n) ? 'die' : n.genus === 'n' ? 'das' : 'der'} ${n.word}`
+export const denN = (n: Noun) => `${fem(n) ? 'die' : n.genus === 'n' ? 'das' : 'den'} ${n.word}`
+export const vomN = (n: Noun) => (fem(n) ? `von der ${n.word}` : `vom ${n.word}`)
+export const zumN = (n: Noun) => (fem(n) ? `zur ${n.word}` : `zum ${n.word}`)
+export const amN = (n: Noun) => (fem(n) ? `an der ${n.word}` : `am ${n.word}`)
+// Genitiv, wahlweise mit Adjektiv: „des ganzen Balkens“, „der ganzen Leiter“
+export const desN = (n: Noun, adj = '') => (fem(n) ? `der ${adj ? `${adj}en ` : ''}${n.word}` : `des ${adj ? `${adj}en ` : ''}${n.genitive}`)
 
 // alle Anschlüsse: Lager und das Seil über die Rolle
 export const allOf = (scene: FreiScene): readonly Joint[] => (scene.rope ? [...scene.joints, scene.rope] : scene.joints)
@@ -735,7 +755,7 @@ export function whatOf(j: Joint): string {
   }
 }
 
-export const partName = (scene: FreiScene) => (scene.shape === 'winkel' ? 'Winkel' : scene.shape === 'mast' ? 'Mast' : 'Balken')
+export const partName = (scene: FreiScene) => partNoun(scene).word
 
 // Was der Anschluss überträgt, kurz (Text mit Formeln)
 export function arrowsPhrase(j: Joint): string {
@@ -766,7 +786,7 @@ export function arrowsPhrase(j: Joint): string {
 export function ruleText(j: Joint, scene: FreiScene): string {
   const n = j.name
   const f = forceName(j)
-  const part = partName(scene)
+  const n0 = partNoun(scene)
   switch (j.kind) {
     case 'fest':
       return T`Das Festlager verhindert jedes Verschieben, aber nicht das Drehen. Es überträgt eine Kraft in beliebiger Richtung, im Freikörperbild als zwei Kräfte $F_{${n}x}$ und $F_{${n}y}$ in Achsrichtung, aber kein Moment (Wertigkeit 2).`
@@ -777,21 +797,21 @@ export function ruleText(j: Joint, scene: FreiScene): string {
         ? `Das Loslager verhindert nur das Verschieben senkrecht zu seiner Gleitfläche. Die Fläche ist um $${j.tilt}^\\circ$ gegen die Waagrechte geneigt, also ist die Kraft $${f}$ um $${j.tilt}^\\circ$ gegen die Senkrechte gekippt (Wertigkeit 1). Ihre Richtung auf der Wirkungslinie darf man frei annehmen.`
         : `Das Loslager verhindert nur das Verschieben senkrecht zu seiner Gleitfläche. Es überträgt eine Kraft $${f}$ senkrecht dazu, kein Moment und nichts längs der Fläche (Wertigkeit 1). Ihre Richtung darf man frei annehmen.`
     case 'pendel':
-      return `Eine Pendelstütze ist ein Stab mit zwei Gelenken. Sie überträgt nur eine Kraft $${f}$ längs der Verbindungslinie ihrer Gelenke, Zug oder Druck (Wertigkeit 1). Man setzt sie als Zug an: $${f}$ zeigt vom ${part} weg.`
+      return `Eine Pendelstütze ist ein Stab mit zwei Gelenken. Sie überträgt nur eine Kraft $${f}$ längs der Verbindungslinie ihrer Gelenke, Zug oder Druck (Wertigkeit 1). Man setzt sie als Zug an: $${f}$ zeigt ${vomN(n0)} weg.`
     case 'seil':
-      return `Ein Seil kann nur ziehen. Es überträgt eine Kraft $${f}$ längs des Seils, vom ${part} weg zur Aufhängung hin (Wertigkeit 1).`
+      return `Ein Seil kann nur ziehen. Es überträgt eine Kraft $${f}$ längs des Seils, ${vomN(n0)} weg zur Aufhängung hin (Wertigkeit 1).`
     case 'feder':
       return `Eine Feder überträgt eine Kraft $${f}$ längs ihrer Achse, Zug oder Druck (Wertigkeit 1). Man setzt sie wie eine Pendelstütze als Zug an.`
     case 'rolle':
-      return `Die feste Rolle lenkt das Seil nur um. Schneidest du das Seil in $${n}$ durch, zieht es dort mit $${f}$ am ${part}, aber in Richtung des Seils zur Rolle hin, nicht senkrecht nach unten.`
+      return `Die feste Rolle lenkt das Seil nur um. Schneidest du das Seil in $${n}$ durch, zieht es dort mit $${f}$ ${amN(n0)}, aber in Richtung des Seils zur Rolle hin, nicht senkrecht nach unten.`
     case 'kontakt':
       return j.surface === 'wall'
-        ? `Die glatte Wand drückt senkrecht zu ihrer Fläche gegen den ${part}, also waagrecht. Wie schräg der ${part} steht, spielt keine Rolle: Liegt eine Ecke an einer Fläche an, steht die Kraft senkrecht zur Fläche. Und sie kann nur drücken (Wertigkeit 1).`
+        ? `Die glatte Wand drückt senkrecht zu ihrer Fläche gegen ${denN(n0)}, also waagrecht. Wie schräg ${derN(n0)} steht, spielt keine Rolle: Liegt eine Ecke an einer Fläche an, steht die Kraft senkrecht zur Fläche. Und sie kann nur drücken (Wertigkeit 1).`
         : j.surface === 'slope'
-          ? `An einer glatten Fläche gibt es keine Reibung: Die Kraft $${f}$ steht senkrecht zur Fläche, also um $${j.tilt}^\\circ$ gegen die Senkrechte gekippt. Sie kann nur drücken, der ${part} könnte abheben (Wertigkeit 1).`
-          : `An einer glatten Fläche gibt es keine Reibung: Die Kraft $${f}$ steht senkrecht zur Fläche, und sie kann nur drücken, der ${part} könnte abheben (Wertigkeit 1).`
+          ? `An einer glatten Fläche gibt es keine Reibung: Die Kraft $${f}$ steht senkrecht zur Fläche, also um $${j.tilt}^\\circ$ gegen die Senkrechte gekippt. Sie kann nur drücken, ${derN(n0)} könnte abheben (Wertigkeit 1).`
+          : `An einer glatten Fläche gibt es keine Reibung: Die Kraft $${f}$ steht senkrecht zur Fläche, und sie kann nur drücken, ${derN(n0)} könnte abheben (Wertigkeit 1).`
     case 'kante':
-      return `Liegt der ${part} auf einer Kante, steht die Kraft $${f}$ senkrecht zum ${part}: Jetzt ist der ${part} die Berührfläche. Sie drückt von der Kante gegen den ${part} (Wertigkeit 1).`
+      return `Liegt ${derN(n0)} auf einer Kante, steht die Kraft $${f}$ senkrecht ${zumN(n0)}: Jetzt ist ${derN(n0)} die Berührfläche. Sie drückt von der Kante gegen ${denN(n0)} (Wertigkeit 1).`
   }
 }
 
@@ -850,7 +870,7 @@ const CARD_ROLLE = 'tm-rolle'
 export const cardsOf = (j: Joint) => (j.kind === 'kontakt' || j.kind === 'kante' ? [CARD_GLATT] : j.kind === 'rolle' ? [CARD_ROLLE] : [CARD_WERT])
 
 // shown (Stufe 3): der Fehler, den das Freikörperbild davor gezeigt hat; er steht sicher unter den falschen Bildern
-function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number, shown?: Variant): GuidedStep {
+export function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number, shown?: Variant): GuidedStep {
   const j = scene.special
   const right = correctArrows(j)
   const cands: Cand[] = wrongVariants(j).map((v) => ({ content: describe(v.arrows, v.keep ?? false), figure: detailFigure(j, v.arrows, v.keep ?? false), rule: v.rule, key: jointKey(j, v.arrows, v.keep ?? false) }))
@@ -861,7 +881,7 @@ function detailStep(rng: Rng, scene: FreiScene, block: FreiBlock, level: number,
   return {
     id: 'kraefte',
     title: shown ? `Richtig freischneiden in $${j.name}$` : `Freischneiden in $${j.name}$`,
-    question: rope ? `Welche Kraft übt ${what} auf den ${partName(scene)} aus?` : `Welche Kräfte überträgt ${what} auf den ${partName(scene)}?`,
+    question: rope ? `Welche Kraft übt ${what} auf ${denN(partNoun(scene))} aus?` : `Welche Kräfte überträgt ${what} auf ${denN(partNoun(scene))}?`,
     choices,
     hint: HINT[block],
     explanation: { detailed: ruleText(j, scene), short: `${capital(what)}: ${arrowsPhrase(j)}.` },
@@ -996,7 +1016,7 @@ function describeWhole(scene: FreiScene, opts: { change?: Change; drop?: number;
   return `Freikörperbild: ${at.join('; ')}; Lasten ${loads.length > 0 ? loads.join(', ') : 'keine'}${kept}`
 }
 
-function wholeStep(rng: Rng, scene: FreiScene): GuidedStep {
+export function wholeStep(rng: Rng, scene: FreiScene): GuidedStep {
   const all = allOf(scene)
   const variantCands = (j: Joint): Cand[] =>
     wrongVariants(j)
@@ -1010,7 +1030,7 @@ function wholeStep(rng: Rng, scene: FreiScene): GuidedStep {
   })
   others.push({ content: describeWhole(scene, { keepAll: true }), figure: freeBodyFigure(scene, { keepAll: true, compact: true }), rule: 'tm-frei-lager-bleibt', key: sceneKey(scene, undefined, undefined, true) })
   const wrongs = pickWrongs(rng, [...special, ...others], special)
-  const part = partName(scene)
+  const noun = partNoun(scene)
   const list = all.map((j) => `${arrowsPhrase(j)} in $${j.name}$`)
   const listText = list.length > 1 ? `${list.slice(0, -1).join(', ')} und ${list.at(-1)}` : list[0]
   const unknowns = scene.joints.reduce((s, j) => s + valence(j.kind), 0)
@@ -1018,13 +1038,13 @@ function wholeStep(rng: Rng, scene: FreiScene): GuidedStep {
   return {
     id: 'bild',
     title: 'Freikörperbild',
-    question: `Welches Freikörperbild des ganzen ${part}s ist richtig?`,
+    question: `Welches Freikörperbild ${desN(noun, 'ganz')} ist richtig?`,
     choices,
     // ganze Freikörperbilder untereinander, am Handy wären sie nebeneinander zu klein
     pictureColumns: 1,
     hint: 'Prüfe jedes Lager einzeln: Ist es entfernt und durch genau seine Kräfte ersetzt? Und sind alle Lasten noch da?',
     explanation: {
-      detailed: `Im Freikörperbild ist der ${part} von allen Lagern gelöst. An ihrer Stelle stehen ihre Kräfte: ${listText}. Die Lasten bleiben, wie sie sind. Zusammen ${unknowns === 3 ? 'drei' : unknowns} Unbekannte, so viele wie Gleichgewichtsbedingungen.`,
+      detailed: `Im Freikörperbild ist ${derN(noun)} von allen Lagern gelöst. An ihrer Stelle stehen ihre Kräfte: ${listText}. Die Lasten bleiben, wie sie sind. Zusammen ${unknowns === 3 ? 'drei' : unknowns} Unbekannte, so viele wie Gleichgewichtsbedingungen.`,
       short: `${listText}, alle Lasten`,
     },
     established: [T`${all.flatMap((j) => correctArrows(j).filter((a) => j.kind !== 'rolle' || a.kind === 'force').map((a) => a.label)).join(',\\ ')}`],

@@ -3442,3 +3442,25 @@ Neue Entscheidungen unten anfügen.
     lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
     geführten Modus.
   - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).
+- 28.11.2026: M11 Schritt 2d (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Dreigeteilt:** 2d-1 „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 (geführt), 2d-2 Dinge aus mehreren Teilen in den Stufen 4
+    und 5 und der freie Modus, 2d-3 Lagerkraft-Aufgaben ab Stufe 3 mit dem Freischneiden zuerst. So kommen die neuen Bilder zuerst und
+    einzeln zum Ausprobieren.
+  - **Eigener Baustein** `modell` (Code 64, eigene Gruppe „Modellieren“), immer allein in einer Aufgabe; in den Stufen 4 und 5 bis 2d-2
+    „nicht in …“. Frei geht er vorerst geführt weiter (`hasFreeTask`); der Browser-Test „Pfeile selbst setzen“ von der Seite der Tätigkeit
+    wählt ihn darum ab.
+  - **Elf Dinge statt der sechs im Plan:** Leiter, Brücke, Tür, Balkon, Schranke (als Hebel), Turmkran in den Stufen 1 und 2; Leiter mit
+    Seil, Zugbrücke, Klappregal, Konsole und Wandkran in Stufe 3. Balkon statt eines eingemauerten Regalbretts (das ist am echten Regal
+    selten); das Regal kommt als Klappregal mit Kette und als Konsole mit Strebe.
+  - **Was am Ding steht, sagt auch der Text:** rau oder glatt, lose aufgelegt, einbetoniert, „im oberen Scharnier kann sie nach oben
+    gleiten“. Das Bild allein kann Reibung nicht zeigen; der Schritt vom Wort zum Lager ist die Übung.
+  - **Tür:** unteres Scharnier Festlager, oberes Loslager mit waagrechter Kraft (wie in den Lehrbüchern); die Tür als Rahmen aus vier
+    Stäben, ihr Gewicht in der Mitte. Ein Festlager an einer Wand (Scharnier, Bolzen an der Wand) liegt im Bild seitlich
+    (`PlanarSupport.toward`), ein Loslager an einer Wand ohne Winkelangabe.
+  - **Falsche Modelle nie gleichwertig:** Verschobene Lasten wechseln immer ihre Wirkungslinie (eine senkrechte Last nur nach oben oder
+    unten zu schieben, änderte nichts); Loslager und glatte Berührung mit derselben Linie kommen nie zusammen unter den Antworten vor. Eine
+    Kette als Pendelstütze ist keine falsche Antwort: Sie zieht hier, eine als Zug angesetzte Pendelstütze gäbe dieselben Kräfte (Hinweis der
+    unabhängigen Prüfung). Falsch ist stattdessen die Kette als Festlager (zu viele Lagergrößen). Ein Test rechnet jedes falsche Modell
+    nach: Ist es statisch bestimmt, hält es die Regeln (Seil zieht, glatte Fläche, Rollen und Gabel drücken) und gibt es dieselben
+    Lagerkräfte, wäre es gleichwertig und fällt durch.
+  - **Modelle als Antworten größer** (`large`, bis 200 px hoch, untereinander): An der hohen, schmalen Tür drängten sich sonst die Namen.

@@ -2080,7 +2080,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_FREI,
             title: 'Freischneiden',
-            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk und echte Dinge wie Leiter, Brücke oder Kran als Modell. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
             icon: 'freebody',
             tone: 'orange',
             cards: 'mechanik',

@@ -11,6 +11,7 @@ import { PAIR_RULES } from './freeBodyPair.ts'
 import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
+import { MODELL_RULES } from './thingTasks.ts'
 import type { Pt } from './planar.ts'
 import type { PlanarFigure, PlanarReaction } from './planarFigure.ts'
 
@@ -272,9 +273,10 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
   })
 
   it('jede falsche Antwort nennt einen Fehler mit eigenem Text; jeder Fehler kommt vor, steht auf einer Karte und im Katalog', () => {
-    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts)
+    // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts), die falschen Modelle mit
+    // „Vom echten Ding zum Modell“ (thingTasks.test.ts)
     const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
-    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id) && !MODELL_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)
@@ -465,13 +467,13 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
     expect(buildFreiTask(ref).form).toBe(buildFreiTask({ ...ref }).form)
     expect(freiTaskBlocks(ref)).toEqual(['kontakt'])
     for (const b of FREI_BLOCKS) expect(BLOCK_CODES[b.id]).toBeGreaterThan(58)
-    // dazu „Gelenke und mehrere Teile“ ab Stufe 4 (Schritt 2c-1)
-    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS, 'gelenke'])
+    // dazu „Gelenke und mehrere Teile“ ab Stufe 4 (Schritt 2c-1) und „Vom echten Ding zum Modell“ (Schritt 2d-1)
+    expect(FREI_BLOCKS.map((b) => b.id)).toEqual([...FREI_BLOCK_IDS, 'gelenke', 'modell'])
   })
 
   it('neue Nummer: nur angekreuzte Bausteine, nur spielbare Stufen im Katalog', () => {
     for (const level of LEVELS) {
-      if (level < 3) expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS])
+      if (level < 3) expect(FREI_PLAYABLE_COMBOS[level]).toEqual([...FREI_BLOCK_IDS, 'modell'])
       for (const chosen of [['kontakt'], ['lagerarten'], ['seilefedern'], ['lagerarten', 'seilefedern'], ['seilefedern', 'kontakt']]) {
         const parts = new Set<string>(chosen)
         for (let i = 0; i < 30; i++) {
@@ -503,7 +505,7 @@ describe('Freischneiden: Nummern, Bausteine, Abwechslung', () => {
   it('Stufe 3: die Mengen der Bausteine im Katalog sind genau die, die vorkommen; jeder Baustein auch allein', () => {
     const seen = new Set<string>()
     for (const block of FREI_BLOCK_IDS) for (let i = 1; i <= 150; i++) seen.add(task(block, 3, i).blocks.join('+'))
-    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[3]].sort())
+    expect([...seen].sort()).toEqual(FREI_PLAYABLE_COMBOS[3].filter((c) => c !== 'modell').sort())
     for (const b of FREI_BLOCK_IDS) expect(seen.has(b), b).toBe(true)
   })
 

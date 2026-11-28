@@ -486,6 +486,106 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Auf der Linie durch beide Mittelpunkte.',
     },
   },
+  // ---------------------------------------------------------------- Vom echten Ding zum Modell (Schritt 2d-1): falsche Modelle
+  {
+    id: 'tm-frei-modell-reibung',
+    name: 'Rauen Boden wie glatt modelliert',
+    wrongFormula: T`\text{Fuß auf rauem Boden als Loslager}`,
+    why: {
+      detailed: T`Rau heißt: Es gibt **Reibung**. Der Boden drückt den Fuß nach oben und hält ihn zugleich **längs des Bodens** fest, sonst rutschte er weg. Das sind zwei Kräfte; ein Modell mit nur einer Kraft an dieser Stelle hält den Fuß in einer Richtung nicht: Er rutschte weg oder sänke ein.`,
+      short: 'Reibung hält auch längs fest.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-gleiten',
+    name: 'Festgehalten, obwohl es gleiten kann',
+    wrongFormula: T`\text{Rollen als Festlager}`,
+    why: {
+      detailed: T`Glatt, lose aufgelegt oder auf Rollen heißt: Das Teil kann an dieser Stelle **längs der Fläche gleiten oder rollen**. Dann hält die Stelle es nur **senkrecht zur Fläche**. Ein Lager, das auch längs der Fläche festhält, gibt dem Modell eine Kraft, die es am echten Ding nicht gibt.`,
+      short: 'Gleiten: nur senkrecht zur Fläche.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-bolzen',
+    name: 'Bolzen wie ein Lager mit nur einer Kraft',
+    wrongFormula: T`\text{Bolzen als Loslager}`,
+    why: {
+      detailed: T`Ein **Bolzen** steckt in einer Bohrung, ebenso eine Achse oder der Stift eines Scharniers, das trägt. Er hält das Teil in **jeder Richtung** fest; nur drehen kann es sich um ihn. Ein Lager mit nur einer Kraft ließe das Teil in einer Richtung wegrutschen.`,
+      short: 'Bolzen hält in jeder Richtung.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-eingespannt',
+    name: 'Drehbare Stelle als Einspannung',
+    wrongFormula: T`\text{Scharnier als Einspannung}`,
+    why: {
+      detailed: T`An einem Bolzen, einem Scharnier, einer Achse, an einer glatten Fläche oder an einem Fuß, der nur aufsteht, kann sich das Teil **drehen**. Eine Einspannung verhindert auch das Drehen und überträgt ein **Moment**. Das gibt es an dieser Stelle nicht.`,
+      short: 'Kann sich drehen: kein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-moment',
+    name: 'Einbetonierte Stelle ohne Moment',
+    wrongFormula: T`\text{einbetonierter Turm als Festlager}`,
+    why: {
+      detailed: T`**Fest einbetoniert oder eingemauert** heißt: Das Teil kann sich dort weder verschieben noch **drehen**. Dann überträgt die Stelle zwei Kräfte und ein **Moment**. Ohne das Moment könnte sich das Teil um diese Stelle drehen: Es kippte um oder klappte herunter.`,
+      short: 'Einbetoniert: auch ein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-richtung',
+    name: 'Eine Kraft in der falschen Richtung',
+    wrongFormula: T`F_B\ \text{längs statt senkrecht zur Gleitfläche}`,
+    why: {
+      detailed: T`Ein Anschluss mit nur einer Kraft hält in **einer festen Richtung**: eine glatte Fläche, Rollen, eine Gabel oder ein Loslager **senkrecht zu der Fläche, längs der das Teil gleiten kann**; ein Seil, eine Kette oder eine Strebe **längs ihrer selbst**. Im Modell zeigt die Kraft hier in eine andere Richtung.`,
+      short: 'Richtung aus Gleitfläche bzw. Seil.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-kette',
+    name: 'Kette oder Seil wie ein Festlager',
+    wrongFormula: T`\text{Kette als Festlager}`,
+    why: {
+      detailed: T`Eine **Kette** oder ein **Seil** hält nur **in seiner eigenen Richtung**, und nur auf **Zug**: Es überträgt genau eine Kraft längs der Kette. Ein Festlager hielte in jeder Richtung fest; das Modell bekäme mehr Lagergrößen, als die Kette aufnehmen kann.`,
+      short: 'Kette: eine Kraft längs der Kette.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-strebe',
+    name: 'Strebe als Seil',
+    wrongFormula: T`\text{gedrückte Strebe als Seil}`,
+    why: {
+      detailed: T`Eine **Strebe** ist ein steifer Stab mit einem Gelenk an jedem Ende, also eine Pendelstütze: Sie kann ziehen und **drücken**. Hier stemmt sie das Teil von unten, sie wird gedrückt. Ein Seil könnte das nicht, es gäbe nach.`,
+      short: 'Strebe: Stab, auch Druck.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-unbestimmt',
+    name: 'Zu viele Lagergrößen',
+    wrongFormula: T`\text{oberes Scharnier als Festlager}`,
+    why: {
+      detailed: T`Mit diesem Lager hätte das Modell **mehr Lagergrößen als Gleichgewichtsbedingungen** (drei in der Ebene): Es wäre statisch unbestimmt. Am echten Ding gibt eine Stelle in einer Richtung nach, die Tür etwa kann im oberen Scharnier nach oben gleiten; in diese Richtung überträgt die Stelle keine Kraft.`,
+      short: 'Mehr als drei Lagergrößen.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-last',
+    name: 'Last an der falschen Stelle',
+    wrongFormula: T`G\ \text{am Ende statt in der Mitte}`,
+    why: {
+      detailed: T`Eine Last greift im Modell dort an, wo sie am echten Ding wirkt: das **Gewicht eines Teils in seinem Schwerpunkt**, bei einem gleichmäßigen Teil in der Mitte; eine Person, ein Auto oder eine Kiste dort, wo sie stehen; eine Last am Haken dort, wo der Haken hängt. Schon eine verschobene Last ändert die Lagerkräfte.`,
+      short: 'Last dort, wo sie wirkt.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-fehlt',
+    name: 'Last im Modell vergessen',
+    wrongFormula: T`\text{Gewicht } G\ \text{fehlt}`,
+    why: {
+      detailed: T`Ins Modell gehört **alles, was auf das Teil wirkt**: jede Person, jede Last und auch das **eigene Gewicht** des Teils, wenn die Aufgabe es nennt. Fehlt eine Last, stimmen später alle Lagerkräfte nicht.`,
+      short: 'Alle Lasten gehören hinein.',
+    },
+  },
 ]
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))

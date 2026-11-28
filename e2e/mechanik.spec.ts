@@ -638,6 +638,8 @@ test('Freischneiden frei, Stufe 1: von der Seite der Tätigkeit „Pfeile selbst
   const errors = collectErrors(page)
   await page.goto('./#/thema/tm-frei')
   await page.getByRole('radio', { name: /^Stufe 1/ }).check({ force: true })
+  // „Vom echten Ding zum Modell“ (Schritt 2d-1) gibt es nur geführt: abwählen, sonst käme manchmal eine geführte Aufgabe
+  await page.getByRole('checkbox', { name: 'Vom echten Ding zum Modell', exact: true }).uncheck()
   await page.getByText('Pfeile selbst setzen').click()
   await page.getByRole('link', { name: /^Stufe 1 frei üben/ }).click()
   await expect(page).toHaveURL(/#\/frei\/tm-frei\/[a-z]+\.1-\d+$/)
@@ -948,5 +950,56 @@ test('Spielwiese „Last verschieben“: Lagerkräfte ändern sich mit, Aufträg
   await expect(body.locator('[data-reaction]')).toHaveCount(1)
   await expect(goals.nth(0)).toHaveAttribute('data-done', 'true')
   await expectCleanPage(page, 'Spielwiese Lager verschieben')
+  expect(errors).toEqual([])
+})
+
+// „Vom echten Ding zum Modell“ (Schritt 2d-1): Bild des echten Dings über der Aufgabe, Stufe 1 ein Lager wählen, Stufen 2 und 3
+// ein Modell unter vier, dann freischneiden; falsches Modell mit „Warum ist das falsch?“; frei geht geführt weiter
+
+for (const [level, seed] of [
+  [1, 7],
+  [2, 6],
+  [3, 9],
+] as const)
+  test(`Vom echten Ding zum Modell, modell.${level}-${seed}: Ding im Bild, Modell wählen, freischneiden, „Lager lösen“`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-frei/modell.${level}-${seed}`)
+    const thing = page.locator('[data-testid="statics"][data-thing]')
+    await expect(thing).toBeVisible()
+    await expect(thing.locator('[data-spot]')).toHaveCount(level === 1 ? 1 : 2)
+    await expect(thing.locator('.katex').first()).toBeVisible()
+    await expect(answers(page)).toHaveCount(4)
+    await expect(answers(page).first().getByTestId('statics-choice')).toBeVisible()
+    await expectCleanPage(page, `modell.${level}`)
+    // erst eine falsche Wahl: eigener Text zum falschen Modell
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      await answers(page).nth(i).click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await wrongFeedback(page).isVisible()) break
+    }
+    if (await wrongFeedback(page).isVisible()) {
+      await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+      await expect(page.getByText(/Reibung|gleiten|Bolzen|drehen|einbetoniert|Richtung|Kette|Strebe|Lagergrößen|Last/).first()).toBeVisible()
+    }
+    await solveWholeTask(page)
+    const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
+    await expect(result.locator('[data-reaction]').first()).toBeVisible()
+    await page.getByTestId('release-play').click()
+    await expect(result).toHaveAttribute('data-release', 'done', { timeout: 6000 })
+    await expectCleanPage(page, `modell.${level} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Vom echten Ding zum Modell: frei geht geführt weiter, Lernkarte mit Bild des Dings', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/frei/tm-frei/modell.2-2')
+  await expect(page.locator('[data-testid="statics"][data-thing]')).toBeVisible()
+  await expect(answers(page)).toHaveCount(4)
+  await page.goto('./#/karten/mechanik/tm-modell')
+  await expect(page.getByRole('heading', { name: 'Vom echten Ding zum Modell' })).toBeVisible()
+  await expect(page.locator('[data-testid="statics"][data-thing]').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Modell')
   expect(errors).toEqual([])
 })
