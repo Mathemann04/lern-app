@@ -58,6 +58,8 @@ export type ForceArrow = {
   readonly tone: ArrowTone
   // Mitte des Namens
   readonly label: Pt
+  // seit Schritt 3b-2: Name nicht zeigen (ein anderer Pfeil trägt denselben Namen an derselben Stelle, z. B. beide Enden eines Seils)
+  readonly hidden?: boolean
 }
 
 export type ForceFigure = {
@@ -201,9 +203,10 @@ function boxHitsBody(p: Pt, half: Pt, b: Body): boolean {
 }
 
 // Namen an die Spitze der Pfeile setzen: etwas hinter die Spitze, dann einander, den Pfeilen und den Körpern ausweichen (quer
-// zur Richtung, abwechselnd links und rechts, immer weiter weg), bis nichts mehr überlappt
-export function placeLabels(arrows: readonly Omit<ForceArrow, 'label'>[], bodies: readonly Body[] = []): ForceArrow[] {
-  const placed: ForceArrow[] = []
+// zur Richtung, abwechselnd links und rechts, immer weiter weg), bis nichts mehr überlappt. fixed (seit Schritt 3b-2): Pfeile, deren
+// Namen schon fest stehen; die anderen weichen ihnen aus
+export function placeLabels(arrows: readonly Omit<ForceArrow, 'label'>[], bodies: readonly Body[] = [], fixed: readonly ForceArrow[] = []): ForceArrow[] {
+  const placed: ForceArrow[] = [...fixed]
   for (const a of arrows) {
     const half = labelHalf(a.tex)
     const tip = tipOf(a)
@@ -222,7 +225,7 @@ export function placeLabels(arrows: readonly Omit<ForceArrow, 'label'>[], bodies
     const label = tries.find(clear) ?? tries.find(free) ?? ahead
     placed.push({ ...a, label })
   }
-  return placed
+  return placed.slice(fixed.length)
 }
 
 // Liegt eine Strecke (Pfeil) im Rechteck um p (mit 2 Bildpunkten Rand)?

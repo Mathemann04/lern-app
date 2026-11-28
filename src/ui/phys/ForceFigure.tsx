@@ -101,7 +101,7 @@ function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   return (
     <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-play" data-state={state} aria-label={play.words}>
       <StaticForceFigure figure={{ ...now, play: undefined }} label={label} />
-      <p className="text-center text-sm text-zinc-700" data-testid="play-readout">
+      <p className="text-center text-sm text-zinc-700" data-testid="play-readout" data-time={values.t.toFixed(3)}>
         <Formula tex={readout} />
       </p>
       <div className="flex gap-2">
@@ -225,6 +225,7 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Prop
       ))}
       {arrows.map((a) => {
         const s = style(a)
+        if (a.hidden) return null
         return (
           <span
             key={`l-${a.id}`}

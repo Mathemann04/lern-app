@@ -1337,7 +1337,6 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-rol-reibung-vergessen',
       'phys-bew-halb-vergessen',
       'phys-bew-wurzel-vergessen',
-      'phys-kb-kehrwert',
       'phys-kb-grenzfall',
       'phys-kb-masse-nicht-kg',
       'phys-grav-masse-gewicht',
@@ -1393,7 +1392,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     when: 'Wenn ein Körper erst festgehalten und dann losgelassen wird und offen ist, ob er überhaupt rutscht.',
     examples: [
       { phys: { course: KRAEFTE, kind: 'koerper-rolle', level: 3, seed: 58, sub: 'anlaufen' } },
-      { phys: { course: KRAEFTE, kind: 'koerper-rolle', level: 3, seed: 59, sub: 'anlaufen' } },
+      { phys: { course: KRAEFTE, kind: 'koerper-rolle', level: 3, seed: 61, sub: 'anlaufen' } },
     ],
     errors: [
       'phys-rol-gleit-statt-haft',
@@ -1402,6 +1401,8 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-rol-haft-gleit',
       'phys-rol-haft-maximal',
       'phys-rol-haft-gleich-last',
+      'phys-rol-haft-unbegrenzt',
+      'phys-rol-reibung-gesamt',
       'phys-rol-reibung-masse',
       'phys-grav-masse-gewicht',
       'phys-kb-masse-nicht-kg',
@@ -1430,6 +1431,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-rol-teilmasse-dazu',
       'phys-rol-ganze-kraft',
       'phys-rol-kette-hinten',
+      'phys-rol-anteil-umgedreht',
       'phys-rol-reibung-plus',
       'phys-rol-reibung-masse',
       'phys-rol-reibung-vergessen',

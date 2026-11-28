@@ -3218,7 +3218,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Richtung der Beschleunigung im Ansatz vertauscht',
     wrongFormula: T`F_\mathrm{S} = m_2\,(g + a)`,
     why: {
-      detailed: T`Lege die Achse in die Richtung, in die der Körper schneller wird. Sinkt er, ist die Kraft nach unten größer: $m\,g - F_\mathrm{S} = m\,a$. Steigt er, ist die Kraft nach oben größer: $F_\mathrm{S} - m\,g = m\,a$.`,
+      detailed: 'Lege die Achse in die Richtung, in die der Körper schneller wird: Kräfte in diese Richtung zählen positiv, Kräfte dagegen negativ, und ihre Summe ist $m\\,a$. Die Kraft in Richtung der Beschleunigung ist dann die größere.',
       short: 'Die größere Kraft zeigt in Richtung der Beschleunigung.',
     },
   },
@@ -3318,7 +3318,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Haftreibung immer gleich $\mu_\mathrm{H}\,F_\mathrm{N}$`,
     wrongFormula: T`F_\mathrm{H} = \mu_\mathrm{H}\,m_1\,g`,
     why: {
-      detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der **Höchstwert** der Haftreibung. Ruht der Körper, ist die Haftreibung genau so groß wie die Kraft, die ihn zu verschieben versucht: Die Summe der Kräfte an ihm ist $0$.`,
+      detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der **Höchstwert** der Haftreibung. Ruht der Körper, ist die Summe der Kräfte an ihm $0$: Die Haftreibung ist nur so groß, wie sie dafür sein muss.`,
       short: 'Die Haftreibung ist nur so groß wie nötig.',
     },
   },
@@ -3330,6 +3330,26 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: T`Gleich groß wären Reibung und Zug nur, wenn der Körper ruht oder gleichförmig rutscht. Hier wird er schneller; die Gleitreibung hängt nur von $\mu_\mathrm{G}$ und der Normalkraft ab.`,
       short: 'Gleitreibung ist μ_G mal Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-unbegrenzt',
+    course: KRAEFTE,
+    name: 'Haftreibung ohne Höchstwert',
+    wrongFormula: T`F_\mathrm{H} > \mu_\mathrm{H}\,F_\mathrm{N}`,
+    why: {
+      detailed: T`Die Haftreibung passt sich an, aber nur bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Zieht man stärker, kann sie nicht mehr mithalten, und der Körper rutscht.`,
+      short: 'Die Haftreibung hat einen Höchstwert.',
+    },
+  },
+  {
+    id: 'phys-rol-anteil-umgedreht',
+    course: KRAEFTE,
+    name: 'Verhältnis der Massen umgedreht',
+    wrongFormula: T`F_{\mathrm{S},1} = \frac{m_1 + m_2 + m_3}{m_2 + m_3}\,F`,
+    why: {
+      detailed: 'Ein Seil zieht den Teil der Kette, der hinter ihm hängt, und ein Teil braucht nur einen Teil der Kraft: Im Verhältnis steht die Masse dahinter oben, die ganze Masse unten. Umgedreht käme eine Seilkraft heraus, die größer ist als die Zugkraft vorn.',
+      short: 'Masse dahinter durch ganze Masse.',
     },
   },
   {

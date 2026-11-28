@@ -1,4 +1,4 @@
-import { type ArrowTone, type Body, type ForceArrow, type ForceFigure, type ForcePlay, type Pt, type SceneProp, bodiesOf, placeLabels, placeMotion, playFrame, viewOf } from './forces.ts'
+import { type ArrowTone, type Body, type ForceArrow, type ForceFigure, type ForcePlay, type Pt, type SceneProp, add, bodiesOf, dir, labelHalf, placeLabels, placeMotion, playFrame, viewOf } from './forces.ts'
 
 // Bild „Körper über eine Rolle“ (M10 Schritt 3b-2, Baustein „Seile und Rollen“): drei Szenen als Freikörperbild (engine/phys/forces.ts,
 // gezeichnet von ui/phys/ForceFigure.tsx) mit „Abspielen“ (ForcePlay):
@@ -18,13 +18,37 @@ export const FH_TEX = T`F_\mathrm{H}`
 
 // längster und kürzester Pfeil; in der Kette kürzer, sonst wird sie zu breit
 const LONG = 60
-const LONG_CHAIN = 46
+const LONG_CHAIN = 40
 const SHORT = 22
 // Weg im Bild beim Abspielen
 export const TRAVEL = 44
-const ROPE_ARROW_GAP = 18
+const ROPE_ARROW_GAP = 24
+// Weg im Bild bei der Kette (kürzer, sonst wird sie am Handy zu klein)
+const TRAVEL_CHAIN = 30
 
-type Force = { readonly id: string; readonly tex: string; readonly size: number; readonly tone: ArrowTone; readonly from: Pt; readonly angle: number; readonly group: number }
+// size: Länge im Bild; side: Name fest neben der Mitte des Pfeils (links, rechts, darüber) statt an der Spitze; at: Name fest an
+// dieser Stelle, hidden: Name nicht zeigen (das andere Ende desselben Seils trägt ihn)
+type Force = {
+  readonly id: string
+  readonly tex: string
+  readonly size: number
+  readonly tone: ArrowTone
+  readonly from: Pt
+  readonly angle: number
+  readonly group: number
+  readonly side?: 'left' | 'right' | 'above'
+  readonly at?: Pt
+  readonly hidden?: boolean
+}
+
+// Name neben der Mitte eines Pfeils (Seilkräfte: an der Spitze stünde er an der Rolle bzw. am Namen der Gegenkraft)
+function sideLabel(f: Force): Pt {
+  if (f.at) return f.at
+  const mid = add(f.from, dir(f.angle), f.size / 2)
+  const half = labelHalf(f.tex)
+  if (f.side === 'above') return { x: mid.x, y: mid.y + half.y + 5 }
+  return { x: mid.x + (f.side === 'right' ? 1 : -1) * (half.x + 6), y: mid.y }
+}
 
 // Länge im Verhältnis der Beträge (alle Pfeile eines Bilds mit demselben Maßstab)
 export const lengthOf = (size: number, max: number, long = LONG) => Math.max(SHORT, (size / max) * long)
@@ -33,7 +57,7 @@ export const lengthOf = (size: number, max: number, long = LONG) => Math.max(SHO
 function boxSize(kg: number, heaviest: number, kind: 'tisch' | 'zwei' | 'kette'): { w: number; h: number } {
   const r = Math.sqrt(kg / heaviest)
   if (kind === 'zwei') return { w: Math.round(24 + 14 * r), h: Math.round(22 + 16 * r) }
-  if (kind === 'kette') return { w: Math.round(32 + 16 * r), h: Math.round(24 + 14 * r) }
+  if (kind === 'kette') return { w: Math.round(28 + 12 * r), h: Math.round(24 + 12 * r) }
   return { w: Math.round(30 + 28 * r), h: Math.round(22 + 18 * r) }
 }
 
@@ -42,8 +66,11 @@ type Part = { readonly prop: SceneProp; readonly group: number | readonly number
 
 function finish(parts: readonly Part[], forces: readonly Force[], motions: readonly Part[], extra: readonly Body[], body: string, play: Omit<ForcePlay, 'groups' | 'arrowGroups'> | null): ForceFigure {
   const props = parts.map((p) => p.prop)
-  const raw = forces.map(({ id, tex, from, angle, size, tone }) => ({ id, tex, from, angle, length: size, tone }))
-  const arrows: ForceArrow[] = placeLabels(raw, [...bodiesOf(props), ...extra])
+  const raw = (fs: readonly Force[]) => fs.map(({ id, tex, from, angle, size, tone }) => ({ id, tex, from, angle, length: size, tone }))
+  const isFixed = (f: Force) => f.side !== undefined || f.at !== undefined
+  const fixed: ForceArrow[] = forces.filter(isFixed).map((f) => ({ ...raw([f])[0], label: sideLabel(f), ...(f.hidden ? { hidden: true } : {}) }))
+  const free = placeLabels(raw(forces.filter((f) => !isFixed(f))), [...bodiesOf(props), ...extra], fixed)
+  const arrows: ForceArrow[] = forces.map((f) => [...fixed, ...free].find((a) => a.id === f.id)!)
   // Pfeile für a neben die Körper, wo sie nichts verdecken; danach gehören sie zum Körper
   const placed = placeMotion([...props, ...motions.map((m) => m.prop)], arrows)
   const all: Part[] = [...parts, ...motions.map((m, i) => ({ prop: placed[props.length + i], group: m.group }))]
@@ -85,6 +112,8 @@ export type TableSpec = {
   readonly FR: number
   // Haftreibung statt Gleitreibung (der Körper bleibt liegen)
   readonly sticking?: boolean
+  // m_2 ist gesucht: Körper 2 in neutraler Größe, ohne Gewichtskraft
+  readonly unknownM2?: boolean
   // 'given': nur die Gewichtskräfte (in den Schritten), 'done': alle Kräfte, Pfeile für a, Abspielen
   readonly stage: 'given' | 'done'
   readonly body: string
@@ -95,30 +124,35 @@ export function tableFigure(o: TableSpec): ForceFigure {
   const g = 9.81
   const heavy = Math.max(o.m1, o.m2)
   const b1 = boxSize(o.m1, heavy, 'tisch')
-  const b2 = boxSize(o.m2, heavy, 'tisch')
+  const b2 = o.unknownM2 ? { w: 34, h: 30 } : boxSize(o.m2, heavy, 'tisch')
   const done = o.stage === 'done'
   const G1 = o.m1 * g
   const G2 = o.m2 * g
-  // Beträge zuerst, Längen im gemeinsamen Maßstab
-  const sizes = sized([
-    { id: 'g1', size: G1 },
-    { id: 'g2', size: G2 },
-    { id: 'n1', size: G1 },
-    { id: 's1', size: o.FS },
-    { id: 's2', size: o.FS },
-    { id: 'r1', size: Math.max(o.FR, 1e-9) },
-  ])
-  const L = (id: string) => sizes.find((s) => s.id === id)!.size
+  // Beträge zuerst, Längen im gemeinsamen Maßstab (ist m_2 gesucht, nur die bekannten)
+  const sizes = sized(
+    o.unknownM2
+      ? [{ id: 'g1', size: G1 }]
+      : [
+          { id: 'g1', size: G1 },
+          { id: 'g2', size: G2 },
+          { id: 'n1', size: G1 },
+          { id: 's1', size: o.FS },
+          { id: 's2', size: o.FS },
+          { id: 'r1', size: Math.max(o.FR, 1e-9) },
+        ],
+  )
+  const L = (id: string) => sizes.find((s) => s.id === id)?.size ?? LONG
   const r = 12
   const yr = b1.h / 2
   const P = { x: 14, y: yr - r }
   const moving = done && o.play !== undefined
   const travel = moving ? TRAVEL : 0
-  // Abstand zur Rolle: Weg im Bild, Pfeil der Seilkraft und Platz für seinen Namen
-  const xR1 = P.x - r - travel - L('s1') - 34
+  // Abstand zur Rolle: Weg im Bild, Platz für den längsten Pfeil der Seilkraft und seinen Namen (fest, sonst verriete der Abstand
+  // in den Schritten die Seilkraft)
+  const xR1 = P.x - r - travel - LONG - 34
   const C1 = { x: xR1 - b1.w / 2, y: b1.h / 2 }
   const x2 = P.x + r
-  const top2 = P.y - r - L('s2') - 16
+  const top2 = P.y - r - LONG - 16
   const C2 = { x: x2, y: top2 - b2.h / 2 }
   const parts: Part[] = [
     { prop: { kind: 'floor', y: 0, x0: Math.round(C1.x - b1.w / 2 - 44), x1: 0 }, group: 0 },
@@ -132,13 +166,13 @@ export function tableFigure(o: TableSpec): ForceFigure {
   ]
   const forces: Force[] = [
     { id: 'g1', tex: fgTex(1), size: L('g1'), tone: 'a', from: C1, angle: 270, group: 1 },
-    { id: 'g2', tex: fgTex(2), size: L('g2'), tone: 'a', from: C2, angle: 270, group: 2 },
+    ...(o.unknownM2 ? [] : [{ id: 'g2', tex: fgTex(2), size: L('g2'), tone: 'a' as const, from: C2, angle: 270, group: 2 }]),
   ]
   if (done) {
     forces.push(
       { id: 'n1', tex: FN_TEX, size: L('n1'), tone: 'c', from: { x: C1.x + 0.28 * b1.w, y: 0 }, angle: 90, group: 1 },
-      { id: 's1', tex: FS_TEX, size: L('s1'), tone: 'b', from: { x: xR1, y: yr }, angle: 0, group: 1 },
-      { id: 's2', tex: FS_TEX, size: L('s2'), tone: 'b', from: { x: x2, y: top2 }, angle: 90, group: 2 },
+      { id: 's1', tex: FS_TEX, size: L('s1'), tone: 'b', from: { x: xR1, y: yr }, angle: 0, group: 1, side: 'above' },
+      { id: 's2', tex: FS_TEX, size: L('s2'), tone: 'b', from: { x: x2, y: top2 }, angle: 90, group: 2, side: 'right' },
     )
     if (o.FR > 0) forces.push({ id: 'r1', tex: o.sticking ? FH_TEX : frTex(null), size: L('r1'), tone: 'r', from: { x: C1.x - 0.3 * b1.w, y: 0 }, angle: 180, group: 1 })
   }
@@ -188,7 +222,7 @@ export function twoFigure(o: TwoSpec): ForceFigure {
   const x1 = -r
   const x2 = r
   // Körper 1 steigt: am Ende noch Platz für den Pfeil der Seilkraft und seinen Namen unter der Rolle
-  const top = P.y - r - L('s1') - 22 - travel
+  const top = P.y - r - LONG - 22 - travel
   const C1 = { x: x1, y: top - b1.h / 2 }
   const C2 = { x: x2, y: top - b2.h / 2 }
   const parts: Part[] = [
@@ -207,8 +241,8 @@ export function twoFigure(o: TwoSpec): ForceFigure {
   ]
   if (done)
     forces.push(
-      { id: 's1', tex: FS_TEX, size: L('s1'), tone: 'b', from: { x: x1, y: top }, angle: 90, group: 1 },
-      { id: 's2', tex: FS_TEX, size: L('s2'), tone: 'b', from: { x: x2, y: top }, angle: 90, group: 2 },
+      { id: 's1', tex: FS_TEX, size: L('s1'), tone: 'b', from: { x: x1, y: top }, angle: 90, group: 1, side: 'left' },
+      { id: 's2', tex: FS_TEX, size: L('s2'), tone: 'b', from: { x: x2, y: top }, angle: 90, group: 2, side: 'right' },
     )
   const motions: Part[] = moving
     ? [
@@ -247,18 +281,19 @@ export function chainFigure(o: ChainSpec): ForceFigure {
   const L = (id: string) => sizes.find((s) => s.id === id)!.size
   const yr = Math.min(...boxes.map((b) => b.h)) / 2
   const moving = done && o.play !== undefined
-  const travel = moving ? TRAVEL : 0
+  const travel = moving ? TRAVEL_CHAIN : 0
   // von vorn (rechts, x = 0) nach hinten; zwischen zwei Körpern Platz für beide Pfeile der Seilkraft
   const rights: number[] = []
   let x = 0
   for (let i = 0; i < n; i++) {
     rights.push(x)
     x -= boxes[i].w
-    if (i < n - 1) x -= Math.max(56, 2 * L(`s${i + 1}`) + ROPE_ARROW_GAP)
+    // in den Schritten feste Lücken (sonst verrieten sie die Seilkräfte), beim Ergebnis Platz für beide Pfeile des Seils
+    if (i < n - 1) x -= done ? 2 * L(`s${i + 1}`) + ROPE_ARROW_GAP : 2 * SHORT + ROPE_ARROW_GAP
   }
   const centers = boxes.map((b, i) => ({ x: rights[i] - b.w / 2, y: b.h / 2 }))
   const parts: Part[] = [
-    { prop: { kind: 'floor', y: 0, x0: Math.round(x - 30), x1: Math.round(L('f') + 40 + travel) }, group: 0 },
+    { prop: { kind: 'floor', y: 0, x0: Math.round(x - 14), x1: Math.round(L('f') + 16 + travel) }, group: 0 },
     { prop: { kind: 'rope', points: [{ x: 0, y: yr }, { x: L('f') + 8, y: yr }] }, group: 1 },
     ...boxes.slice(0, -1).map((b, i): Part => ({ prop: { kind: 'rope', points: [{ x: rights[i] - b.w, y: yr }, { x: rights[i + 1], y: yr }] }, group: 1 })),
     ...boxes.map((b, i): Part => ({ prop: { kind: 'box', center: centers[i], w: b.w, h: b.h, angle: 0, main: true }, group: 1 })),
@@ -267,9 +302,11 @@ export function chainFigure(o: ChainSpec): ForceFigure {
   const forces: Force[] = [{ id: 'f', tex: 'F', size: L('f'), tone: 'a', from: { x: 0, y: yr }, angle: 0, group: 1 }]
   if (done) {
     for (let k = 1; k < n; k++) {
+      // ein Name für beide Enden des Seils, mittig über der Lücke
+      const gapMid = { x: (rights[k - 1] - boxes[k - 1].w + rights[k]) / 2, y: yr + labelHalf(fsTex(k)).y + 6 }
       forces.push(
-        { id: `s${k}h`, tex: fsTex(k), size: L(`s${k}`), tone: 'b', from: { x: rights[k - 1] - boxes[k - 1].w, y: yr }, angle: 180, group: 1 },
-        { id: `s${k}v`, tex: fsTex(k), size: L(`s${k}`), tone: 'b', from: { x: rights[k], y: yr }, angle: 0, group: 1 },
+        { id: `s${k}h`, tex: fsTex(k), size: L(`s${k}`), tone: 'b', from: { x: rights[k - 1] - boxes[k - 1].w, y: yr }, angle: 180, group: 1, at: gapMid },
+        { id: `s${k}v`, tex: fsTex(k), size: L(`s${k}`), tone: 'b', from: { x: rights[k], y: yr }, angle: 0, group: 1, at: gapMid, hidden: true },
       )
     }
     if (friction) for (let i = 0; i < n; i++) forces.push({ id: `r${i + 1}`, tex: frTex(i + 1), size: L(`r${i + 1}`), tone: 'r', from: { x: centers[i].x - 0.3 * boxes[i].w, y: 0 }, angle: 180, group: 1 })

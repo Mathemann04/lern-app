@@ -243,6 +243,12 @@ describe('Seile und Rollen: Gegenprobe aus dem Text', () => {
           expect(g.muG, calc.form).toBeLessThan(g.muH)
         }
         if (variant === 'masse') expect(g.a, calc.form).toBeLessThan(G_EARTH)
+        // Entscheidung: je zwei Antworten mit „Ja“ und mit „Nein“, die Mehrheit verrät nichts
+        if (variant === 'anlaufen') {
+          const decide = calc.task.steps.find((st) => st.id === 'entscheidung')!
+          expect(decide.choices.filter((ch) => ch.content.startsWith('Ja')).length, calc.form).toBe(2)
+          expect(decide.choices.filter((ch) => ch.content.startsWith('Nein')).length, calc.form).toBe(2)
+        }
         if (kind === 'rol-kette' && variant !== 'zugkraft' && variant !== 'kette-amax') expect(g.F / sum(massesOf(g)) - (g.mu ?? 0) * G_EARTH, calc.form).toBeGreaterThan(0.05)
       }
   })
@@ -344,7 +350,7 @@ describe('Seile und Rollen: Bild „Körper über eine Rolle“', () => {
   it('Namen der Kräfte überdecken sich nicht', () => {
     for (const level of LEVELS)
       for (const calc of all(level, 60)) {
-        const arrows = calc.task.resultForces!.arrows
+        const arrows = calc.task.resultForces!.arrows.filter((a) => !a.hidden)
         for (let i = 0; i < arrows.length; i++)
           for (let j = i + 1; j < arrows.length; j++) {
             const a = arrows[i]
@@ -357,13 +363,26 @@ describe('Seile und Rollen: Bild „Körper über eine Rolle“', () => {
       }
   })
 
-  it('in den Schritten nur das Gegebene: Gewichtskräfte bzw. Zugkraft, keine Seilkraft, keine Reibung, kein Abspielen', () => {
+  it('in den Schritten nur das Gegebene: Gewichtskräfte bzw. Zugkraft, keine Seilkraft, keine Reibung, kein Abspielen; Abstände verraten nichts', () => {
     for (const level of LEVELS)
       for (const calc of all(level, 80))
         for (const s of calc.task.steps) {
           if (!s.forces) continue
           expect(s.forces.play, calc.form).toBeUndefined()
           for (const a of s.forces.arrows) expect(['g1', 'g2', 'f'], `${calc.form} ${a.id}`).toContain(a.id)
+          // gesuchte Masse: kein Pfeil für ihre Gewichtskraft
+          if (calc.form.includes(':masse')) expect(s.forces.arrows.map((a) => a.id), calc.form).toEqual(['g1'])
+          const boxes = s.forces.props.filter((p): p is Extract<SceneProp, { kind: 'box' }> => p.kind === 'box')
+          const pulley = s.forces.props.find((p): p is Extract<SceneProp, { kind: 'pulley' }> => p.kind === 'pulley')
+          // Kette: alle Lücken gleich; Tisch: Abstand zur Rolle fest; zwei Körper: Abstand unter der Rolle fest
+          if (calc.form.startsWith('rol-kette')) {
+            const gaps = boxes.slice(1).map((b, i) => boxes[i].center.x - boxes[i].w / 2 - (b.center.x + b.w / 2))
+            for (const gap of gaps) expect(gap, calc.form).toBeCloseTo(gaps[0], 6)
+          } else if (pulley && calc.form.includes('zwei')) {
+            expect(pulley.center.y - pulley.r - (boxes[0].center.y + boxes[0].h / 2), calc.form).toBeCloseTo(60 + 22, 6)
+          } else if (pulley) {
+            expect(pulley.center.x - pulley.r - (boxes[0].center.x + boxes[0].w / 2), calc.form).toBeCloseTo(60 + 34, 6)
+          }
         }
   })
 })
@@ -382,7 +401,7 @@ describe('Seile und Rollen: Fehler, Karten, gezielt üben', () => {
       expect(findError(id), id).toBeDefined()
       expect(id.startsWith('phys-rol-') || BORROWED.includes(id), `${id} gehört nicht zu „Kräfte“`).toBe(true)
     }
-    expect(OWN.length).toBe(23)
+    expect(OWN.length).toBe(25)
     for (const rule of OWN) {
       expect(rule.course).toBe(COURSE)
       expect(ERRORS, rule.id).toContain(rule.id)
@@ -422,12 +441,14 @@ describe('Seile und Rollen: Fehler, Karten, gezielt üben', () => {
         }
   })
 
-  it('Fehler je Stufe: jeder Fehler der Liste einer Stufe kommt in dieser Stufe vor', () => {
-    for (const level of LEVELS) {
-      const seen = new Set<string>()
-      for (const kind of KINDS) for (const calc of calcs(level, 300, kind)) for (const r of ruleIdsOf(calc.task.steps)) seen.add(r)
-      for (const g of ROLLEN_GENERATORS) for (const r of LEVEL_RULES[g.kind][level]) expect(seen.has(r), `Stufe ${level}: ${r}`).toBe(true)
-    }
+  it('Fehler je Stufe: jeder Fehler der Liste einer Stufe kommt in dieser Stufe vor, und jeder, der vorkommt, steht in der Liste', () => {
+    for (const level of LEVELS)
+      for (const g of ROLLEN_GENERATORS) {
+        const seen = new Set<string>()
+        for (const calc of calcs(level, 300, g.kind)) for (const r of ruleIdsOf(calc.task.steps)) seen.add(r)
+        for (const r of LEVEL_RULES[g.kind][level]) expect(seen.has(r), `${g.kind} Stufe ${level}: ${r} kommt nicht vor`).toBe(true)
+        for (const r of seen) expect(LEVEL_RULES[g.kind][level], `${g.kind} Stufe ${level}: ${r} fehlt in der Liste`).toContain(r)
+      }
   })
 
   it('gezielt üben: zu jedem Fehler eine Aufgabe, in der er sicher als Antwort steht, in jeder Stufe seiner Liste', () => {

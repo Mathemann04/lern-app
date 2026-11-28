@@ -312,7 +312,7 @@ const TABLES: readonly TableSit[] = [
     mu: [0.005, 0.01, 0.02],
     rolls: true,
     drops: [2, 3, 4, 5],
-    scene: (a, b, m1, m2) => `Auf einem waagerechten Gleis steht ${a.ind} (${m1}). Ihr Zugseil läuft über eine Rolle am Rand eines Schachts zu ${b.indDat} (${m2}), das in den Schacht hängt.`,
+    scene: (a, b, m1, m2) => `Auf einem waagerechten Gleis steht ${a.ind} (${m1}). Ein Zugseil läuft von ${a.pronDat} über eine Rolle am Rand eines Schachts zu ${b.indDat} (${m2}), das in den Schacht hängt.`,
   },
   {
     id: 'maschine',
@@ -552,9 +552,9 @@ const ROLLE_RULES: Readonly<Record<RolleVariant, readonly string[]>> = {
   'zwei-seil': ['phys-kb-masse-nicht-kg', 'phys-rol-a-g', 'phys-rol-gegengewicht-vergessen', 'phys-rol-nur-eine-masse', 'phys-rol-seil-gewicht', 'phys-rol-seil-vorzeichen', 'phys-rol-seil-ohne-g'],
   bewegung: ['phys-rol-a-g', 'phys-rol-nur-eine-masse', 'phys-bew-halb-vergessen', 'phys-bew-wurzel-vergessen'],
   'tisch-ansatz': ['phys-kb-masse-nicht-kg', 'phys-rol-seil-gewicht', 'phys-rol-reibung-plus', 'phys-rol-seil-vorzeichen', 'phys-rol-reibung-vergessen', 'phys-kb-grenzfall'],
-  'zwei-ansatz': ['phys-kb-masse-nicht-kg', 'phys-rol-seil-gewicht', 'phys-rol-seil-vorzeichen', 'phys-rol-seil-ohne-g', 'phys-bew-halb-vergessen', 'phys-rol-a-g', 'phys-kb-grenzfall'],
-  masse: ['phys-rol-seil-gewicht', 'phys-rol-reibung-plus', 'phys-rol-seil-vorzeichen', 'phys-kb-kehrwert', 'phys-kb-grenzfall'],
-  anlaufen: ['phys-kb-masse-nicht-kg', 'phys-rol-reibung-masse', 'phys-grav-masse-gewicht', 'phys-rol-gleit-statt-haft', 'phys-rol-anlaufen-immer', 'phys-rol-anlaufen-massen', 'phys-rol-haft-gleit', 'phys-rol-haft-maximal', 'phys-rol-haft-gleich-last'],
+  'zwei-ansatz': ['phys-kb-masse-nicht-kg', 'phys-rol-seil-gewicht', 'phys-rol-seil-vorzeichen', 'phys-rol-seil-ohne-g', 'phys-rol-a-g', 'phys-kb-grenzfall'],
+  masse: ['phys-rol-seil-gewicht', 'phys-rol-reibung-plus', 'phys-rol-seil-vorzeichen', 'phys-rol-seil-gesamtmasse', 'phys-kb-grenzfall'],
+  anlaufen: ['phys-kb-masse-nicht-kg', 'phys-rol-reibung-gesamt', 'phys-rol-haft-unbegrenzt', 'phys-rol-reibung-masse', 'phys-grav-masse-gewicht', 'phys-rol-gleit-statt-haft', 'phys-rol-anlaufen-immer', 'phys-rol-anlaufen-massen', 'phys-rol-haft-gleit', 'phys-rol-haft-maximal', 'phys-rol-haft-gleich-last'],
 }
 export const ROLLE_LEVEL_RULES = levelRules(ROLLE_VARIANTS, ROLLE_RULES)
 
@@ -1135,7 +1135,8 @@ function twoExamTask(c: Ctx, ref: TaskRef, sit: TwoSit, limit: 'gleich' | 'gross
     right: { tex: T`${F_S} = \frac{2\,m_1\,m_2}{m_1 + m_2}\,g`, f: (v) => twoFS(v.m1, v.m2) },
     alts: [
       { rule: 'phys-rol-seil-gewicht', tex: T`${F_S} = m_2\,g`, f: (v) => v.m2 * G },
-      { rule: 'phys-bew-halb-vergessen', tex: T`${F_S} = \frac{m_1\,m_2}{m_1 + m_2}\,g`, f: (v) => (v.m1 * v.m2 * G) / (v.m1 + v.m2) },
+      // aus dem Ansatz ohne Gewichtskraft am steigenden Körper (m_1 a = F_S)
+      { rule: 'phys-rol-seil-ohne-g', tex: T`${F_S} = \frac{m_1\,m_2}{m_1 + m_2}\,g`, f: (v) => (v.m1 * v.m2 * G) / (v.m1 + v.m2) },
       { rule: 'phys-rol-a-g', tex: T`${F_S} = 2\,m_1\,g`, f: (v) => 2 * v.m1 * G },
     ],
     q,
@@ -1206,7 +1207,8 @@ function massTask(c: Ctx, ref: TaskRef, sit: TableSit): PhysCalc | null {
   if (m2 < 0.4 * Math.min(...sit.m2) * f || m2 > 1.6 * Math.max(...sit.m2) * f) return null
   const scene = s.scene.replace(/ \(\$m_2 = [^$]*\$\)/, '')
   if (scene === s.scene) return null
-  const fig = tableFigure({ m1: s.m1, m2, FS: tableFS(s.m1, m2, s.mu), FR: s.mu * s.m1 * G, stage: 'given', body: `${s.a.nom} und ${s.b.nom}` })
+  // m_2 ist gesucht: Körper 2 ohne Gewichtskraft und in neutraler Größe (sonst verriete das Bild das Verhältnis der Massen)
+  const fig = tableFigure({ m1: s.m1, m2: s.m1, FS: 0, FR: 0, unknownM2: true, stage: 'given', body: `${s.a.nom} und ${s.b.nom}` })
   const st1 = tableAnsatz(c, rough, fig)
   const q: Q = { m1: s.m1, mu: s.mu, a }
   const mu = rough ? T` + \mu\,g` : ''
@@ -1219,9 +1221,7 @@ function massTask(c: Ctx, ref: TaskRef, sit: TableSit): PhysCalc | null {
     alts: [
       { rule: 'phys-rol-seil-gewicht', tex: rough ? T`m_2 = \frac{m_1\,(a${mu})}{g}` : T`m_2 = \frac{m_1\,a}{g}`, f: (v) => (v.m1 * (v.a + v.mu * G)) / G },
       { rule: 'phys-rol-seil-vorzeichen', tex: rough ? T`m_2 = \frac{m_1\,(a${mu})}{g + a}` : T`m_2 = \frac{m_1\,a}{g + a}`, f: (v) => (v.m1 * (v.a + v.mu * G)) / (G + v.a) },
-      rough
-        ? { rule: 'phys-rol-reibung-plus', tex: T`m_2 = \frac{m_1\,(a${muBad})}{g - a}`, f: (v) => (v.m1 * (v.a - v.mu * G)) / (G - v.a) }
-        : { rule: 'phys-kb-kehrwert', tex: T`m_2 = \frac{m_1\,(g - a)}{a}`, f: (v) => (v.m1 * (G - v.a)) / v.a },
+      ...(rough ? [{ rule: 'phys-rol-reibung-plus', tex: T`m_2 = \frac{m_1\,(a${muBad})}{g - a}`, f: (v: Q) => (v.m1 * (v.a - v.mu * G)) / (G - v.a) }] : []),
     ],
     q,
     hint: T`Addiere beide Gleichungen, damit $${F_S}$ wegfällt, und stelle nach $m_2$ um: Alles mit $m_2$ auf eine Seite.`,
@@ -1288,8 +1288,9 @@ function startTask(c: Ctx, ref: TaskRef, sit: TableSit, moves: boolean): PhysCal
   const muH = c.rng.pick(sit.muH)
   const muG = Number((muH * c.rng.pick([0.6, 0.7, 0.75, 0.8])).toFixed(2))
   const ratio = m2 / (muH * m1)
-  // deutlich darüber bzw. darunter, sonst ist die Entscheidung Zufall der Rundung
-  if (moves ? ratio < 1.12 : ratio > 0.88) return null
+  // deutlich darüber bzw. darunter, sonst ist die Entscheidung Zufall der Rundung; beim Haften zieht m_2 g mehr als die Gleitreibung
+  // (sonst gäbe es keine falsche Antwort mit μ_G, die „Ja“ sagt)
+  if (moves ? ratio < 1.12 : ratio > 0.88 || m2 < 1.05 * muG * m1) return null
   if (moves && (m2 - muG * m1) * G < 0.25 * (m1 + m2)) return null
   const scene = sit.scene(a, b, T`$m_1 = ${given(m1u, sit.unit)}$`, T`$m_2 = ${given(m2u, sit.unit)}$`)
   const rope = ropeOf(sit)
@@ -1319,15 +1320,25 @@ function startTask(c: Ctx, ref: TaskRef, sit: TableSit, moves: boolean): PhysCal
   const heavierHanging = m2 > m1
   const st2 = textStep(c, {
     id: 'entscheidung',
-    title: 'Läuft er los?',
+    title: 'Rutscht es los?',
     question: `Setzt sich ${a.nom} in Bewegung, wenn man loslässt?`,
     right: moves ? T`Ja: $${pull}$ ist größer als $${F_HMAX}$, die Haftreibung reicht nicht.` : T`Nein: $${pull}$ ist kleiner als $${F_HMAX}$, die Haftreibung hält dagegen.`,
-    wrong: [
-      { rule: 'phys-rol-anlaufen-immer', content: moves ? `Ja: Ein hängender Körper zieht ${a.acc} immer mit, wie groß die Haftreibung auch ist.` : 'Ja: Ein hängender Körper zieht immer, sobald man loslässt.' },
-      { rule: 'phys-rol-anlaufen-massen', content: heavierHanging ? `Ja, weil der hängende Körper schwerer ist als ${a.nom}.` : `Nein, weil der hängende Körper leichter ist als ${a.nom}.` },
-      // mit der Gleitreibungszahl verglichen: nur beim Haften eine falsche Entscheidung
-      ...(!moves && m2 > muG * m1 ? [{ rule: 'phys-rol-gleit-statt-haft', content: T`Ja: $m_2\,g$ ist größer als $\mu_\mathrm{G}\,m_1\,g$, also rutscht ${a.nom} los.` }] : []),
-    ],
+    // falsche Antworten mit beiden Schlüssen, immer zwei „Ja“ und zwei „Nein“: So lässt sich die Entscheidung nicht erraten
+    wrong: moves
+      ? [
+          { rule: 'phys-rol-anlaufen-immer', content: `Ja: Ein hängender Körper zieht ${a.acc} immer mit, wie groß die Haftreibung auch ist.` },
+          { rule: 'phys-rol-reibung-gesamt', content: T`Nein: Die Haftreibung wirkt an beiden Körpern und hält zusammen stärker als $m_2\,g$.` },
+          heavierHanging || c.focus === 'phys-rol-haft-unbegrenzt'
+            ? { rule: 'phys-rol-haft-unbegrenzt', content: 'Nein: Die Haftreibung wird so groß wie nötig und hält den Körper immer fest.' }
+            : { rule: 'phys-rol-anlaufen-massen', content: `Nein, weil der hängende Körper leichter ist als ${a.nom}.` },
+        ]
+      : [
+          { rule: 'phys-rol-anlaufen-immer', content: 'Ja: Ein hängender Körper zieht immer, sobald man loslässt.' },
+          { rule: 'phys-rol-gleit-statt-haft', content: T`Ja: $m_2\,g$ ist größer als $\mu_\mathrm{G}\,m_1\,g$, also rutscht ${a.nom} los.` },
+          (c.focus === 'phys-rol-haft-unbegrenzt' || c.rng.chance(0.5)) && c.focus !== 'phys-rol-anlaufen-massen'
+            ? { rule: 'phys-rol-haft-unbegrenzt', content: 'Nein: Die Haftreibung hält jeden Körper fest, wie stark man auch zieht.' }
+            : { rule: 'phys-rol-anlaufen-massen', content: `Nein, weil der hängende Körper leichter ist als ${a.nom}.` },
+        ],
     hint: T`Vergleiche die Kraft, die zieht ($m_2\,g$), mit der größten Haftreibungskraft. Massen allein entscheiden nichts.`,
     detailed: moves
       ? T`Solange ${a.nom} ruht, zieht das Seil mit $${pull}$. Das ist mehr als $${F_HMAX} = ${fq(FHmax, hu)}$: Die Haftreibung kann so viel nicht aufbringen, ${a.nom} rutscht los.`
@@ -1341,7 +1352,7 @@ function startTask(c: Ctx, ref: TaskRef, sit: TableSit, moves: boolean): PhysCal
   const st3 = valueStep(c, {
     id: 'reibung',
     title: moves ? 'Gleitreibung' : 'Haftreibung',
-    question: moves ? T`Wie groß ist die Reibungskraft $${F_R}$ auf ${a.acc}, während er rutscht?` : T`Wie groß ist die Haftreibungskraft $${FH_TEX}$, die ${a.acc} festhält?`,
+    question: moves ? T`Wie groß ist die Reibungskraft $${F_R}$ auf ${a.acc} beim Rutschen?` : T`Wie groß ist die Haftreibungskraft $${FH_TEX}$, die ${a.acc} festhält?`,
     sym,
     si: FR,
     kind: ru,
@@ -1424,8 +1435,11 @@ function rolleTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, sub?: s
       return attempt(() => twoExamTask(c, ref, rng.pick(TWOS), rng.pick(['gleich', 'gross'] as const)))
     case 'masse':
       return attempt(() => massTask(c, ref, rng.pick(TABLES.filter((t) => !t.rolls && t.id !== 'gletscher'))))
-    case 'anlaufen':
-      return attempt(() => startTask(c, ref, rng.pick(rough.filter((t) => t.muH !== undefined)), rng.chance(0.5)))
+    case 'anlaufen': {
+      // der Fall einmal vorher, sonst gewönne der leichtere (Rutschen) bei den Wiederholungen; Fehler nur eines Falls wählen ihn
+      const moves = focus && ['phys-rol-haft-gleit', 'phys-rol-haft-gleich-last', 'phys-rol-reibung-gesamt'].includes(focus) ? true : focus === 'phys-rol-haft-maximal' ? false : rng.chance(0.5)
+      return attempt(() => startTask(c, ref, rng.pick(rough.filter((t) => t.muH !== undefined)), moves))
+    }
   }
 }
 
@@ -1638,9 +1652,9 @@ const KETTE_VARIANTS: Readonly<Record<1 | 2 | 3, readonly KetteVariant[]>> = {
 const KETTE_RULES: Readonly<Record<KetteVariant, readonly string[]>> = {
   'kette-a': ['phys-rol-nur-eine-masse', 'phys-kb-kehrwert', 'phys-kb-masse-nicht-kg', 'phys-vorsatz-nicht-umgerechnet'],
   'kette-seil': ['phys-kb-kehrwert', 'phys-kb-masse-nicht-kg', 'phys-vorsatz-nicht-umgerechnet', 'phys-rol-nur-eine-masse', 'phys-rol-teilmasse-davor', 'phys-rol-nur-naechster', 'phys-rol-teilmasse-dazu', 'phys-rol-ganze-kraft'],
-  'kette-reibung': ['phys-kb-masse-nicht-kg', 'phys-rol-reibung-plus', 'phys-rol-reibung-masse', 'phys-rol-nur-eine-masse', 'phys-rol-reibung-vergessen', 'phys-rol-teilmasse-davor'],
-  'kette-anteil': ['phys-rol-teilmasse-davor', 'phys-rol-ganze-kraft', 'phys-rol-nur-naechster', 'phys-kb-kehrwert'],
-  zugkraft: ['phys-rol-kette-hinten', 'phys-rol-ganze-kraft', 'phys-rol-reibung-plus', 'phys-rol-teilmasse-davor', 'phys-kb-kehrwert', 'phys-kb-grenzfall'],
+  'kette-reibung': ['phys-kb-masse-nicht-kg', 'phys-rol-teilmasse-dazu', 'phys-rol-nur-naechster', 'phys-rol-ganze-kraft', 'phys-rol-reibung-plus', 'phys-rol-reibung-masse', 'phys-rol-nur-eine-masse', 'phys-rol-reibung-vergessen', 'phys-rol-teilmasse-davor'],
+  'kette-anteil': ['phys-rol-teilmasse-davor', 'phys-rol-ganze-kraft', 'phys-rol-nur-naechster', 'phys-rol-anteil-umgedreht'],
+  zugkraft: ['phys-rol-kette-hinten', 'phys-rol-ganze-kraft', 'phys-rol-reibung-plus', 'phys-rol-teilmasse-davor', 'phys-rol-anteil-umgedreht', 'phys-kb-grenzfall'],
   'kette-amax': ['phys-rol-reibung-plus', 'phys-rol-teilmasse-davor', 'phys-rol-ganze-kraft', 'phys-rol-reibung-vergessen', 'phys-kb-grenzfall'],
 }
 export const KETTE_LEVEL_RULES = levelRules(KETTE_VARIANTS, KETTE_RULES)
@@ -1873,7 +1887,7 @@ function chainShareTask(c: Ctx, ref: TaskRef, sit: ChainSit): PhysCalc | null {
   const alts: AltFx[] = [
     { rule: 'phys-rol-teilmasse-davor', tex: T`${Fk} = \frac{${sumTex(1, k)}}{${M}}\,F`, f: () => (before(s, k) / total) * s.F },
     { rule: 'phys-rol-ganze-kraft', tex: T`${Fk} = F`, f: () => s.F },
-    { rule: 'phys-kb-kehrwert', tex: T`${Fk} = \frac{${M}}{${behindTex}}\,F`, f: () => (total / behind(s, k)) * s.F },
+    { rule: 'phys-rol-anteil-umgedreht', tex: T`${Fk} = \frac{${M}}{${behindTex}}\,F`, f: () => (total / behind(s, k)) * s.F },
   ]
   if (k === 1) alts.push({ rule: 'phys-rol-nur-naechster', tex: T`${Fk} = \frac{m_2}{${M}}\,F`, f: () => (s.masses[1] / total) * s.F })
   const fs = formulaStep(c, {
@@ -1977,6 +1991,12 @@ function pullTask(c: Ctx, ref: TaskRef, sit: ChainSit): PhysCalc | null {
     formula: false,
     forces: chainGiven(s),
   })
+  // Rückfragen statt der allgemeinen Erklärungen dieser Fehler: Die nennten die Antwort des Schritts
+  const asked: Readonly<Record<string, { detailed: string; short: string }>> = {
+    'phys-rol-kette-hinten': { detailed: `Wie viele Körper muss ${L.one} 2 ziehen, und wie viele ${L.one} 1?`, short: 'Wie viele Körper zieht jedes?' },
+    'phys-rol-ganze-kraft': { detailed: `Muss jedes ${L.one} gleich viele Körper beschleunigen?`, short: 'Ziehen alle gleich viele Körper?' },
+  }
+  const seilStep: GuidedStep = { ...st1, choices: st1.choices.map((ch) => (ch.errorRuleId && asked[ch.errorRuleId] ? { ...ch, whyWrong: asked[ch.errorRuleId] } : ch)) }
   const st2 = behindAnsatz(c, s, chainGiven(s))
   const q: Q = {}
   const gc = formulaStep(c, {
@@ -1986,7 +2006,7 @@ function pullTask(c: Ctx, ref: TaskRef, sit: ChainSit): PhysCalc | null {
     right: { tex: T`F = \frac{${M}}{${mhTex}}\,${MAX_TEX}`, f: () => (total / mh) * FmaxShown },
     alts: [
       { rule: 'phys-rol-teilmasse-davor', tex: T`F = \frac{${M}}{m_1}\,${MAX_TEX}`, f: () => (total / s.masses[0]) * FmaxShown },
-      { rule: 'phys-kb-kehrwert', tex: T`F = \frac{${mhTex}}{${M}}\,${MAX_TEX}`, f: () => (mh / total) * FmaxShown },
+      { rule: 'phys-rol-anteil-umgedreht', tex: T`F = \frac{${mhTex}}{${M}}\,${MAX_TEX}`, f: () => (mh / total) * FmaxShown },
       { rule: 'phys-rol-ganze-kraft', tex: T`F = ${MAX_TEX}`, f: () => FmaxShown },
       { rule: 'phys-rol-reibung-plus', tex: T`F = \frac{${M}}{${mhTex}}\,${MAX_TEX} + 2\,\mu\,m_1\,g`, f: () => (total / mh) * FmaxShown + 2 * s.mu * s.masses[0] * G },
     ],
@@ -2020,7 +2040,7 @@ function pullTask(c: Ctx, ref: TaskRef, sit: ChainSit): PhysCalc | null {
     cards: [C.kette],
   })
   // bei zwei Körpern gibt es nur ein Seil: ohne die Frage, welches zuerst reißt
-  const steps = s.n === 3 ? [st1, st2, gc.step, st4, st5.step] : [st2, gc.step, st4, st5.step]
+  const steps = s.n === 3 ? [seilStep, st2, gc.step, st4, st5.step] : [st2, gc.step, st4, st5.step]
   if (!usable(steps, c.focus, KETTE_RULES.zugkraft)) return null
   const scene = openScene(s)
   return {

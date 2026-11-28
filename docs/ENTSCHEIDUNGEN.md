@@ -3442,3 +3442,31 @@ Neue Entscheidungen unten anfügen.
     lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
     geführten Modus.
   - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).
+- 28.11.2026: M10 Schritt 3b-2 (Seile und Rollen, Spur B, lokal ohne GitHub).
+  Entscheidungen:
+  - **Bild „Körper über eine Rolle“ als Freikörperbild mit Abspielen** (`ForceFigure.play`), nicht als eigenes Bild: Es erscheint damit
+    überall, wo das Freikörperbild beim Ergebnis schon steht (geführt, frei nach „Richtig!“, Lernkarten), und das Abspielen ist allgemein
+    gebaut (jeder Teil der Szene gehört zu einem Körper oder steht still), also auch für die schiefe Ebene in 3c nutzbar. Der Weg im Bild
+    ist geschönt (immer gleich weit, 3 Sekunden), Zeit, Geschwindigkeit und Weg der Anzeige sind echt.
+  - **In den Schritten nur das Gegebene:** Gewichtskräfte (bzw. die Zugkraft der Kette), keine Seilkraft, keine Reibung; sonst verriete die
+    Länge des Seilkraft-Pfeils den Vergleich mit der Gewichtskraft. Beim Ergebnis alle Kräfte, auch Normalkraft und Reibung.
+  - **Ein Name je Seil in der Kette,** mittig über der Lücke: Mit zwei Namen je Seil drängten sie sich am Handy (das Bild wird verkleinert,
+    die Namen nicht). Am Tisch und bei zwei Körpern stehen die Namen der Seilkraft neben der Mitte ihres Pfeils, sonst stand einer an der
+    Rolle.
+  - **„Läuft er los?“ fragt in beiden Fällen nach der Reibungskraft:** Beim Rutschen $\mu_\mathrm{G}\,m_1\,g$, beim Haften so groß wie der
+    Zug $m_2\,g$. So verrät die Frage im freien Modus die Entscheidung nicht, und der typische Fehler „Haftreibung immer
+    $\mu_\mathrm{H}\,F_\mathrm{N}$“ aus PHYSIK.md kommt dran. Haften und Gleiten nur mit deutlichem Abstand (mindestens 12 %), sonst
+    entschiede die Rundung.
+  - **Kette mit gleicher Reibungszahl für alle:** Dann fällt die Reibungszahl aus dem Anteil der Seilkraft heraus; der Grenzfall auf
+    Klausurniveau fragt genau das. Lastkähne statt Grubenloren, damit Kräfte in kN und Massen in t vorkommen (beim Anfahren ist der
+    Widerstand des Wassers klein); Experimentierwagen hängen an Fäden, die Texte sagen dort „Faden“.
+  - **Masse gesucht** nur auf Unterlagen, deren Gegenstand man frei wählen kann (nicht am Gletscher), und nur, wenn die nötige Masse zu den
+    üblichen Massen der Situation passt.
+  - **Nach der unabhängigen Prüfung:** Die Bilder in den Schritten verrieten das Gesuchte über ihre Maße (Lücken der Kette aus den
+    Seilkräften, Länge der Seile, Größe des Körpers bei gesuchter Masse); jetzt sind diese Maße fest, bei gesuchter Masse fehlt
+    $F_{\mathrm{G},2}$. Bei „Rutscht es los?“ ließ sich die Entscheidung an der Mehrheit der Antworten erraten; jetzt stehen immer zwei mit „Ja“
+    und zwei mit „Nein“, und beide Fälle kommen gleich oft (der Fall wird vor den Versuchen ausgelost). Zwei neue Fehler statt unpassender
+    geliehener: „Verhältnis der Massen umgedreht“ (statt „Kehrwert“, dessen Text von einer Kraft im Nenner spricht) und „Haftreibung ohne
+    Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
+    Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
+    Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.

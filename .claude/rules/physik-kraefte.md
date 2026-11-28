@@ -111,3 +111,34 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   den Verschiebungen). Tests `phys/zerlegen.test.ts` (Angaben aus dem Text, eigene Vektoren, Seile über die Cramersche Regel, Fehlerwerte, Bilder:
   Richtung, Verhältnis, Krafteck geschlossen, in den Schritten nichts verraten), Browser-Test `e2e/physik-zerlegen.spec.ts`. Im Fließtext nie
   „null“ klein (Tests suchen das Wort), lieber „heben sich auf“ oder $0$.
+- Baustein „Seile und Rollen“ (3b-2, Id `rollen`, Fragen ab Nummer 81, Teil `RO` in `bank/kraefte.ts`) `generators/rollen.ts`, zwei Rechenarten,
+  beide frei, je Stufe Gewicht 0,5. Bild „Körper über eine Rolle“ `phys/pulley.ts`: `tableFigure` (Körper 1 auf dem Tisch, Rolle an der
+  Kante, Körper 2 hängt), `twoFigure` (zwei Körper über einer Rolle an der Decke, Körper 2 ist der schwerere und sinkt), `chainFigure`
+  (Körper von vorn = rechts nach hinten, vorn zieht $F$, zwischen zwei Körpern Platz für beide Pfeile des Seils, ein Name je Seil mittig
+  über der Lücke, der zweite Pfeil `hidden`); `stage` 'given' (nur `g1`, `g2` bzw. `f`) oder 'done' (alle Kräfte, Pfeile für $a$, `play`).
+  In den Schritten hängt nichts im Bild vom Gesuchten ab: Abstand zur Rolle und Länge der Seile fest (`LONG`), Lücken der Kette fest,
+  bei gesuchter Masse `unknownM2` (Körper 2 neutral groß, ohne $F_{\mathrm{G},2}$).
+  Längen im gemeinsamen Maßstab (`lengthOf`, Kette kürzer), Seilkräfte mit festem Namen neben der Mitte (`side`/`at`; `placeLabels` hat
+  dafür `fixed`). Abspielen allgemein in `forces.ts`: `ForceFigure.play` (`ForcePlay`: Richtung je Gruppe, Gruppe je Teil der Szene, bei
+  Seilen je Punkt, Gruppe je Pfeil, `travel` Bildpunkte, echte `a` und `duration`), `playFrame(fig, share)` rückt um travel · share²,
+  `playValues` gibt $t$, $v$, $s$, `moveProp`; der Ausschnitt umfasst Anfang und Ende. `ui/phys/ForceFigure.tsx`: mit `play` (und ohne
+  Antippen) `data-testid="force-play"` mit `data-state` start/run/pause/done, Anzeige `play-readout` (`data-time`), Knöpfe „Abspielen“/
+  „Pause“, „Auf Anfang“, Regler `play-slider` „Zeit verschieben“, 3 s, mit „Bewegung reduzieren“ sofort am Ende; Namen der Teile mit
+  Schlüssel nach ihrer Nummer (wandern, ohne neu gesetzt zu werden). Rechenart `koerper-rolle` (`ROLLE_VARIANTS`, `ROLLE_RULES`): 1
+  `tableATask`, `tableRopeTask`, `twoATask`; 2 `frictionATask` (`TABLES` mit `mu`, Form mit gleit/roll), `twoRopeTask` (über Körper 1 oder 2),
+  `motionTask` (tisch/zwei, t/v); 3 `tableExamTask`, `twoExamTask` (Grenzfall gleich/gross), `massTask` (ohne Gletscher, Masse aus dem Text
+  genommen), `startTask` (los/haftet vor den Versuchen ausgelost, deutlich darüber bzw. darunter, beim Haften $m_2 g$ über der
+  Gleitreibung; Entscheidung immer mit zwei „Ja“ und zwei „Nein“; Ergebnis „Reibungskraft“ in beiden Fällen, beim Haften ohne
+  Abspielen und mit `resultNote`). Fehler, deren allgemeiner Text die Antwort eines Schritts nennen würde, bekommen dort eine eigene
+  Rückfrage als `whyWrong` („Welches Seil reißt zuerst?“). Situationen `TABLES` (Namen-Varianten, `rolls` = Rollreibung, `muH` für Haften, `drops` = Fallhöhe fürs
+  Abspielen), `TWOS`, `CHAINS` (`names` im Satz, `thread` = Fäden statt Seile, `smooth` = eigener Satz ohne Reibung). Rechenart `seilkette`
+  (`KETTE_VARIANTS`, `KETTE_RULES`): 1 `chainATask`, `chainRopeTask`; 2 `chainFrictionTask`, `chainShareTask` (drei Körper); 3 `pullTask`
+  (größte Zugkraft, bei drei Körpern zuerst „welches Seil reißt“), `maxAccelTask`. Form `rol:<Stufe>:<Variante>[:…]` bzw.
+  `rol-kette:<Stufe>:<Variante>[:…]` (der dritte Teil ist der Untertyp der Lernkarten), Stoff `<Situation>-<Variante des Namens>`.
+  Fehler `phys-rol-…` (25), dazu `phys-kb-masse-nicht-kg`, `phys-vorsatz-nicht-umgerechnet`, `phys-kb-kehrwert`, `phys-kb-grenzfall`,
+  `phys-bew-halb-vergessen`, `phys-bew-wurzel-vergessen` (seit 3b-2 in `KRAEFTE_BORROWED`), `phys-grav-masse-gewicht`. Nur Fehler, die in der
+  Stufe wirklich als Antwort stehen können (Einheitenfehler, die einen negativen Wert gäben, fallen weg). Karten `phys-koerper-rolle`,
+  `phys-zwei-koerper-rolle`, `phys-rolle-haften`, `phys-seilkette`. Tests `phys/rollen.test.ts` (Angaben aus dem Text, Beschleunigung und
+  Seilkraft mit der Cramerschen Regel aus den Gleichungen je Körper, Masse gesucht durch Halbierung, Bild: gleiche Seilkraft an beiden
+  Enden, Verhältnis der Längen, Seile beim Abspielen zusammen gleich lang, nichts stößt an die Rolle, in den Schritten nur Gegebenes),
+  Browser-Test `e2e/physik-rollen.spec.ts`.
