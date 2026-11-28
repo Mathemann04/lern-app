@@ -18,6 +18,7 @@ import { FUNKTIONEN_GENERATORS } from './generators/funktionen.ts'
 import { GRUNDGESETZ_GENERATORS } from './generators/grundgesetz.ts'
 import { GRAVITATION_GENERATORS } from './generators/gravitation.ts'
 import { ZERLEGEN_GENERATORS } from './generators/zerlegen.ts'
+import { ROLLEN_GENERATORS } from './generators/rollen.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { GRENZEN_GENERATORS } from './generators/grenzen.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
@@ -47,8 +48,8 @@ const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   // und senkrechter Wurf“, seit 2b-1 „Einholen und Treffen“, seit 2b-2 „Bewegung in Abschnitten“, seit 2b-3 „Bewegungsfunktionen“
   'phys-bewegung': [...GLEICHFOERMIG_GENERATORS, ...BESCHLEUNIGT_GENERATORS, ...FALL_GENERATORS, ...EINHOLEN_GENERATORS, ...ABSCHNITTE_GENERATORS, ...GRENZEN_GENERATORS, ...FUNKTIONEN_GENERATORS],
   // seit Schritt 3a-1: Kräfte (Bausteine „Freikörperbild“ und „Newtons Axiome“), seit 3a-2 „Kraft und Beschleunigung“, seit 3a-3
-  // „Gewicht und Gravitation“, seit 3b-1 „Kräfte addieren und zerlegen“
-  'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS],
+  // „Gewicht und Gravitation“, seit 3b-1 „Kräfte addieren und zerlegen“, seit 3b-2 „Seile und Rollen“
+  'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS, ...ROLLEN_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

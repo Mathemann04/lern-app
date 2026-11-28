@@ -156,4 +156,57 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Jedes Seilstück zieht die Rolle zu sich hin, also von der Rolle weg in Richtung des Seils. Das ankommende Stück zieht darum entgegen der Laufrichtung, das abgehende in seine neue Richtung.',
     short: 'Jedes Seilstück zieht die Rolle zu sich hin.',
   },
+  // Seile und Rollen (Schritt 3b-2)
+  'phys-mis-rolle-spart-kraft': {
+    detailed: 'Eine feste Rolle ohne Masse und Reibung ändert nur die **Richtung** des Seils; die Kraft im Seil ist auf beiden Seiten gleich groß. Kraft spart erst eine lose Rolle, an der die Last an zwei Seilstücken hängt.',
+    short: 'Eine feste Rolle lenkt nur um.',
+  },
+  'phys-mis-seil-ungleich': {
+    detailed: 'Ein Seil ohne Masse über eine Rolle ohne Reibung hat überall dieselbe Kraft. Verschieden sind nur die Gewichtskräfte der Lasten; der Unterschied beschleunigt sie.',
+    short: 'Das Seil hat überall dieselbe Kraft.',
+  },
+  'phys-mis-seil-gewicht': {
+    detailed: T`Gleich groß sind Seilkraft und Gewichtskraft nur, wenn der Körper ruht oder gleichförmig läuft. Wird er schneller, ist die Summe der Kräfte an ihm $m\,a$, nicht $0$.`,
+    short: 'Beim Beschleunigen herrscht kein Gleichgewicht.',
+  },
+  'phys-mis-seil-summe': {
+    detailed: 'Die Kraft in Richtung der Beschleunigung muss die größere sein. Wird der hängende Körper nach unten schneller, ist seine Gewichtskraft größer als die Seilkraft, nicht kleiner.',
+    short: 'Die größere Kraft zeigt in Richtung der Beschleunigung.',
+  },
+  'phys-mis-res-gleich': {
+    detailed: T`Die resultierende Kraft ist Masse mal Beschleunigung. Bei gleicher Beschleunigung braucht der schwerere Körper die größere resultierende Kraft.`,
+    short: 'Resultierende Kraft ist m mal a.',
+  },
+  'phys-mis-rolle-a-g': {
+    detailed: 'Mit $g$ fällt nur ein Körper, an dem außer der Gewichtskraft nichts zieht. Am Seil wird der hängende Körper zurückgehalten, und er muss den anderen Körper mitbeschleunigen; schneller als im freien Fall wird er nie.',
+    short: 'Am Seil fällt nichts frei.',
+  },
+  'phys-mis-masse-kuerzt': {
+    detailed: 'Beim freien Fall kürzt sich die Masse, weil die Gewichtskraft nur den fallenden Körper beschleunigt. Am Seil beschleunigt sie zusätzlich den anderen Körper, dessen Masse sich nicht wegkürzt.',
+    short: 'Der andere Körper muss mitbeschleunigt werden.',
+  },
+  'phys-mis-tisch-masse-egal': {
+    detailed: 'Auch ohne Reibung ist ein Körper träge: Um ihn schneller zu machen, braucht es eine Kraft, und ein schwerer Körper braucht mehr. Seine Masse steht darum im Nenner der Beschleunigung.',
+    short: 'Auch ohne Reibung ist der Körper träge.',
+  },
+  'phys-mis-kette-hinten': {
+    detailed: 'Jedes Seil zieht nur die Körper hinter sich. Hinten hängt am wenigsten Masse, vorn am meisten; dort ist die Kraft am größten.',
+    short: 'Vorn hängt die meiste Masse am Seil.',
+  },
+  'phys-mis-kette-gleich': {
+    detailed: 'Jedes Seil muss die Körper hinter sich beschleunigen und ihre Reibung überwinden. Hinter jedem Seil hängt weniger als hinter dem davor; darum nehmen die Kräfte nach hinten ab.',
+    short: 'Je weiter hinten, desto weniger zieht das Seil.',
+  },
+  'phys-mis-gleich-zurueck': {
+    detailed: 'Bei gleich schweren Körpern ist die Seilkraft überall so groß wie jede Gewichtskraft, in jeder Höhe. Es gibt keine Kraft, die sie zurückholt; nach dem 1. Axiom behalten sie ihre Geschwindigkeit.',
+    short: 'Keine resultierende Kraft, kein Zurück.',
+  },
+  'phys-mis-tiefer-schwerer': {
+    detailed: 'Die Gewichtskraft hängt nicht davon ab, wie tief ein Körper hängt (auf so kleinen Strecken). Gleich schwere Körper ziehen gleich stark, egal in welcher Höhe.',
+    short: 'Die Höhe ändert die Gewichtskraft nicht.',
+  },
+  'phys-mis-reibung-seil': {
+    detailed: T`Haben alle Körper dieselbe Reibungszahl, wirkt die Reibung wie ein Stück zusätzliche Last, verteilt im Verhältnis der Massen. Für die Körper hinter einem Seil gilt $F_\mathrm{S} = m_\mathrm{hinten}\,(a + \mu\,g)$, für die ganze Kette $F = m\,(a + \mu\,g)$.`,
+    short: 'Die Reibung verteilt sich wie die Massen.',
+  },
 }

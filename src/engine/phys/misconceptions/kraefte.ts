@@ -45,4 +45,18 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-flach-weniger', name: 'Flaches Seil trägt leichter', wrongText: 'Je flacher ein Seil gespannt ist, desto kleiner ist die Kraft darin.' },
   { id: 'phys-mis-umlenk-ohne-kraft', name: 'Kraft auf eine Umlenkrolle unterschätzt', wrongText: 'Eine feste Rolle lenkt das Seil nur um; ihre Achse trägt höchstens die Seilkraft.' },
   { id: 'phys-mis-umlenk-richtung', name: 'Seilkräfte an der Rolle in Laufrichtung gedacht', wrongText: 'Beide Seilstücke ziehen die Rolle in die Richtung, in die das Seil läuft.' },
+  // Seile und Rollen (Schritt 3b-2)
+  { id: 'phys-mis-rolle-spart-kraft', name: 'Feste Rolle spart Kraft', wrongText: 'Eine feste Rolle halbiert die Kraft, die man zum Ziehen braucht.' },
+  { id: 'phys-mis-seil-ungleich', name: 'Seilkraft auf beiden Seiten der Rolle verschieden', wrongText: 'Auf der Seite der schwereren Last ist die Kraft im Seil größer.' },
+  { id: 'phys-mis-seil-gewicht', name: 'Seilkraft gleich der Gewichtskraft des hängenden Körpers', wrongText: 'Das Seil trägt den hängenden Körper, also ist die Seilkraft so groß wie seine Gewichtskraft, auch wenn er schneller wird.' },
+  { id: 'phys-mis-seil-summe', name: 'Seilkraft größer als die Gewichtskraft, weil das Seil mehr ziehen muss', wrongText: 'Das Seil muss beide Körper ziehen, darum ist die Seilkraft größer als die Gewichtskraft des hängenden Körpers.' },
+  { id: 'phys-mis-res-gleich', name: 'Gleiche Beschleunigung heißt gleiche resultierende Kraft', wrongText: 'Zwei Körper mit derselben Beschleunigung erfahren dieselbe resultierende Kraft.' },
+  { id: 'phys-mis-rolle-a-g', name: 'Hängender Körper fällt mit g', wrongText: 'Der hängende Körper fällt mit $g$ oder sogar schneller, wenn er schwer genug ist.' },
+  { id: 'phys-mis-masse-kuerzt', name: 'Masse kürzt sich wie beim freien Fall', wrongText: 'Ein schwererer hängender Körper zieht stärker, ist aber auch träger; die Beschleunigung bleibt gleich.' },
+  { id: 'phys-mis-tisch-masse-egal', name: 'Ohne Reibung spielt die Masse auf dem Tisch keine Rolle', wrongText: 'Auf einem glatten Tisch ist egal, wie schwer der gezogene Körper ist.' },
+  { id: 'phys-mis-kette-hinten', name: 'Hinterstes Seil einer Kette trägt am meisten', wrongText: 'In einer Kette von Körpern ist die Kraft im hintersten Seil am größten.' },
+  { id: 'phys-mis-kette-gleich', name: 'In einer Kette ist die Kraft in jedem Seil gleich', wrongText: 'Die Zugkraft wird in einer Kette einfach weitergegeben; jedes Seil überträgt dieselbe Kraft.' },
+  { id: 'phys-mis-gleich-zurueck', name: 'Gleich schwere Körper kehren in die Mitte zurück', wrongText: 'Zwei gleich schwere Körper über einer Rolle pendeln nach einem Stoß zurück, bis beide gleich hoch hängen.' },
+  { id: 'phys-mis-tiefer-schwerer', name: 'Der tiefer hängende Körper zieht stärker', wrongText: 'Von zwei gleich schweren Körpern über einer Rolle zieht der tiefer hängende stärker.' },
+  { id: 'phys-mis-reibung-seil', name: 'Reibung ändert den Anteil der Seilkraft in der Kette', wrongText: 'Mehr Reibung ändert, welchen Anteil der Zugkraft ein Seil in einer Kette mit überall gleicher Reibungszahl überträgt.' },
 ]

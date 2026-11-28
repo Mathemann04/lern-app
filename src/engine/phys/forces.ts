@@ -69,6 +69,29 @@ export type ForceFigure = {
   readonly body: string
   // nur diese Pfeile zeigen (Ergebnis: die richtigen); ohne Angabe alle zum Antippen
   readonly shown?: readonly string[]
+  // seit Schritt 3b-2 (Seile und Rollen): „Abspielen“, die Körper laufen aus der Ruhe gleichmäßig beschleunigt los
+  readonly play?: ForcePlay
+}
+
+// Abspielen (Schritt 3b-2): Körper, die ein Seil verbindet, legen denselben Weg zurück, jeder in seine Richtung. Jeder Teil der
+// Szene und jeder Pfeil gehört zu einem Körper (Gruppe ab 1) oder steht still (Gruppe 0); ein Seil hat je Punkt eine Gruppe, so
+// wird es zwischen festem Punkt (Rolle) und Körper kürzer oder länger. Der Weg im Bild ist geschönt (travel Bildpunkte am Ende),
+// Zeit, Geschwindigkeit und Weg der Anzeige sind echt.
+export type ForcePlay = {
+  // Richtung je Gruppe als Einheitsvektor (Index = Gruppe; Gruppe 0 = keine Bewegung)
+  readonly dirs: readonly Pt[]
+  // Gruppe je Teil der Szene (Index wie props): eine Zahl oder bei Seilen und Linien eine je Punkt
+  readonly groups: readonly (number | readonly number[])[]
+  // Gruppe je Pfeil (Id); fehlt eine, steht der Pfeil still
+  readonly arrowGroups: Readonly<Record<string, number>>
+  // Weg im Bild am Ende in Bildpunkten
+  readonly travel: number
+  // Beschleunigung in m/s² und Dauer in s (aus der Ruhe)
+  readonly a: number
+  readonly duration: number
+  // für Vorlesehilfen und unter dem Bild
+  readonly words: string
+  readonly caption: string
 }
 
 export const G = 9.81
@@ -280,6 +303,71 @@ export function viewOf(props: readonly SceneProp[], arrows: readonly ForceArrow[
   const x = Math.min(...xs) - margin
   const y = Math.min(...ys) - margin
   return { x, y, w: Math.max(...xs) + margin - x, h: Math.max(...ys) + margin - y }
+}
+
+// Teil der Szene verschieben: move(p, i) = Punkt p (i = Nummer des Punkts bei Seilen und Linien, sonst 0) an seiner neuen Stelle
+export function moveProp(p: SceneProp, move: (q: Pt, i: number) => Pt): SceneProp {
+  const m = (q: Pt) => move(q, 0)
+  switch (p.kind) {
+    case 'floor':
+    case 'ceiling': {
+      const a = m({ x: p.x0, y: p.y })
+      return { ...p, x0: a.x, x1: a.x + p.x1 - p.x0, y: a.y }
+    }
+    case 'wall': {
+      const a = m({ x: p.x, y: p.y0 })
+      return { ...p, x: a.x, y0: a.y, y1: a.y + p.y1 - p.y0 }
+    }
+    case 'wedge':
+      return { ...p, points: p.points.map(m), corner: m(p.corner) }
+    case 'box':
+    case 'ball':
+    case 'wheel':
+    case 'sphere':
+      return { ...p, center: m(p.center) }
+    case 'rope':
+    case 'path':
+      return { ...p, points: p.points.map(move) }
+    case 'pulley':
+      return { ...p, center: m(p.center), mount: m(p.mount) }
+    case 'cabin': {
+      const a = m({ x: p.x0, y: p.y0 })
+      return { ...p, x0: a.x, y0: a.y, x1: a.x + p.x1 - p.x0, y1: a.y + p.y1 - p.y0 }
+    }
+    case 'rod':
+      return { ...p, from: m(p.from), to: m(p.to) }
+    case 'motion':
+      return { ...p, from: m(p.from), label: m(p.label) }
+    case 'span':
+      return { ...p, from: m(p.from), to: m(p.to) }
+    case 'text':
+      return { ...p, at: m(p.at) }
+  }
+}
+
+// Echte Werte zum Anteil share der Dauer (0 bis 1): Zeit, Geschwindigkeit und Weg aus der Ruhe
+export function playValues(play: ForcePlay, share: number): { readonly t: number; readonly v: number; readonly s: number } {
+  const t = play.duration * Math.min(1, Math.max(0, share))
+  return { t, v: play.a * t, s: 0.5 * play.a * t * t }
+}
+
+// Bild zum Anteil share der Dauer: jeder Körper ist um travel · share² Bildpunkte in seine Richtung gerückt (gleichmäßig
+// beschleunigt aus der Ruhe), Seile wachsen oder schrumpfen; der Ausschnitt bleibt (er umfasst Anfang und Ende)
+export function playFrame(fig: ForceFigure, share: number): ForceFigure {
+  const play = fig.play
+  if (!play) return fig
+  const k = Math.min(1, Math.max(0, share))
+  const d = play.travel * k * k
+  const shift = (q: Pt, g: number) => (g > 0 ? add(q, play.dirs[g], d) : q)
+  const props = fig.props.map((p, i) => {
+    const g = play.groups[i] ?? 0
+    return moveProp(p, (q, j) => shift(q, typeof g === 'number' ? g : (g[j] ?? 0)))
+  })
+  const arrows = fig.arrows.map((a) => {
+    const g = play.arrowGroups[a.id] ?? 0
+    return { ...a, from: shift(a.from, g), label: shift(a.label, g) }
+  })
+  return { ...fig, props, arrows }
 }
 
 // Waagrecht spiegeln (x → −x): Szene und Pfeile; Winkel θ → 180° − θ

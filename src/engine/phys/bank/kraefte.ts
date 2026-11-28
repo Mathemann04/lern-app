@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -19,6 +19,7 @@ const AX = 'axiome'
 const GG = 'grundgesetz'
 const GR = 'gravitation'
 const ZR = 'zerlegen'
+const RO = 'rollen'
 const CARD = {
   fk: 'phys-freikoerperbild',
   arten: 'phys-kraftarten',
@@ -36,6 +37,10 @@ const CARD = {
   winkel: 'phys-kraefte-winkel',
   zerlegen: 'phys-kraft-zerlegen',
   seile: 'phys-seilkraefte',
+  tisch: 'phys-koerper-rolle',
+  zwei: 'phys-zwei-koerper-rolle',
+  haften: 'phys-rolle-haften',
+  kette: 'phys-seilkette',
 } as const
 
 // ---------------------------------------------------------------- Freikörperbild
@@ -983,6 +988,178 @@ const ZR_ROLLE = single({
   cards: [CARD.seile],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE]
+// ---------------------------------------------------------------- Seile und Rollen (Schritt 3b-2)
+
+const RO_ROLLE = single({
+  id: 'ph-k-ro-feste-rolle',
+  no: 181,
+  level: 1,
+  fact: 'fixed-pulley-direction',
+  part: RO,
+  title: 'Feste Rolle',
+  prompt: 'Ein Seil läuft über eine feste Rolle, deren Masse und Reibung du vernachlässigen kannst. Was bewirkt die Rolle?',
+  correct: { id: 'r', text: 'Sie lenkt das Seil nur um: Auf beiden Seiten der Rolle ist die Kraft im Seil gleich groß.' },
+  wrong: [
+    { id: 'f1', text: 'Sie halbiert die Kraft, die man zum Ziehen braucht.', misconception: 'phys-mis-rolle-spart-kraft', why: { detailed: 'Zieh in Gedanken an einem Seilende mit einer bestimmten Kraft. Was kommt am anderen Ende an, wenn das Seil überall gleich gespannt ist?', short: 'Ist das Seil überall gleich gespannt?' } },
+    { id: 'f2', text: 'Auf der Seite der schwereren Last ist die Kraft im Seil größer.', misconception: 'phys-mis-seil-ungleich', why: { detailed: 'Das Seil hat keine Masse, die Rolle dreht sich ohne Reibung. Woran sollte sich die Kraft im Seil unterwegs ändern?', short: 'Woran sollte sich die Kraft ändern?' } },
+    { id: 'f3', text: 'Sie verstärkt die Kraft, weil sie sich mitdreht.', misconception: 'phys-mis-rolle-spart-kraft', why: { detailed: 'Eine Rolle, die sich frei dreht, nimmt keine Kraft auf und gibt keine dazu. Was ändert sich dann am Seil, wenn es über sie läuft?', short: 'Was ändert die Rolle am Seil?' } },
+  ],
+  hint: 'Denk an die Kraft im Seil: Ändert sie sich, wenn das Seil über eine leichte Rolle ohne Reibung läuft?',
+  explanation: {
+    detailed: 'Eine feste Rolle ohne Masse und Reibung ändert nur die **Richtung** des Seils. Die Kraft ist überall im Seil gleich groß, auf beiden Seiten der Rolle. Kraft spart erst eine lose Rolle (wie beim Flaschenzug), dafür muss man mehr Seil ziehen.',
+    short: 'Nur die Richtung ändert sich.',
+  },
+  cards: [CARD.tisch, CARD.zwei],
+})
+
+const RO_SEILKRAFT = single({
+  id: 'ph-k-ro-seilkraft',
+  no: 182,
+  level: 1,
+  fact: 'rope-less-than-weight',
+  part: RO,
+  title: 'Seilkraft beim Beschleunigen',
+  prompt: T`Ein Klotz liegt auf einem glatten Tisch; ein Faden läuft über eine Rolle an der Tischkante zu einem hängenden Gewichtsstück. Man lässt los, beide werden schneller. Wie groß ist die Kraft im Faden verglichen mit der Gewichtskraft $F_{\mathrm{G},2}$ des Gewichtsstücks?`,
+  correct: { id: 'r', text: T`Kleiner als $F_{\mathrm{G},2}$: Sonst würde das Gewichtsstück nicht schneller.` },
+  wrong: [
+    { id: 'f1', text: T`Genau $F_{\mathrm{G},2}$: Der Faden trägt das Gewichtsstück.`, misconception: 'phys-mis-seil-gewicht', why: { detailed: 'Wären Fadenkraft und Gewichtskraft gleich, wie groß wäre dann die resultierende Kraft auf das Gewichtsstück, und was hieße das für seine Bewegung?', short: 'Wie groß wäre dann die resultierende Kraft?' } },
+    { id: 'f2', text: T`Größer als $F_{\mathrm{G},2}$, weil der Faden auch noch den Klotz ziehen muss.`, misconception: 'phys-mis-seil-summe', why: { detailed: 'Wäre die Kraft nach oben größer als die nach unten, in welche Richtung würde das Gewichtsstück dann schneller?', short: 'In welche Richtung würde es dann schneller?' } },
+  ],
+  hint: 'Das Gewichtsstück wird nach unten schneller. Welche Kraft muss dann an ihm die größere sein?',
+  explanation: {
+    detailed: T`Am Gewichtsstück ziehen die Gewichtskraft nach unten und der Faden nach oben. Es wird nach unten schneller, also ist die Kraft nach unten größer: $F_{\mathrm{G},2} - F_\mathrm{S} = m_2\,a$ mit $a > 0$. Nur wenn alles ruht, ist die Fadenkraft so groß wie $F_{\mathrm{G},2}$.`,
+    short: T`Kleiner als $F_{\mathrm{G},2}$.`,
+  },
+  cards: [CARD.tisch],
+})
+
+const RO_GLEICH = multiAt(1)({
+  id: 'ph-k-ro-gleich',
+  no: 183,
+  fact: 'connected-same-motion',
+  part: RO,
+  title: 'Am selben Seil',
+  prompt: 'Zwei verschieden schwere Körper hängen über eine Rolle am selben Seil und bewegen sich. Seil und Rolle haben keine Masse und keine Reibung. Was ist für beide gleich?',
+  correct: ['Der Betrag ihrer Beschleunigung.', 'Der Betrag ihrer Geschwindigkeit.', 'Die Kraft, mit der das Seil an ihnen zieht.'],
+  wrong: [
+    { id: 'f1', text: 'Die resultierende Kraft auf jeden Körper.', misconception: 'phys-mis-res-gleich', why: { detailed: 'Die resultierende Kraft ist Masse mal Beschleunigung. Was folgt bei gleicher Beschleunigung, aber verschiedenen Massen?', short: 'Gleiches a, verschiedene Massen?' } },
+    { id: 'f2', text: 'Die Seilkraft ist so groß wie die Gewichtskraft jedes der beiden Körper.', misconception: 'phys-mis-seil-gewicht', why: { detailed: 'Die Körper sind verschieden schwer. Kann die eine Seilkraft dann gleich beiden Gewichtskräften sein?', short: 'Zwei verschiedene Gewichtskräfte, eine Seilkraft?' } },
+  ],
+  hint: 'Ein straffes Seil koppelt die Körper: Was das eine Ende tut, tut auch das andere.',
+  explanation: {
+    detailed: T`Das Seil bleibt gleich lang: Steigt der eine Körper um ein Stück, sinkt der andere um dasselbe. Darum sind Weg, Geschwindigkeit und Beschleunigung dem Betrag nach gleich, und ein Seil ohne Masse über eine Rolle ohne Reibung hat überall dieselbe Kraft. Die resultierenden Kräfte sind $m_1\,a$ und $m_2\,a$, also verschieden.`,
+    short: 'Gleiches a, gleiches v, gleiche Seilkraft.',
+  },
+  cards: [CARD.zwei],
+})
+
+const RO_KLEINER_G = single({
+  id: 'ph-k-ro-kleiner-g',
+  no: 281,
+  level: 2,
+  fact: 'pulley-a-below-g',
+  part: RO,
+  title: 'Schneller als g?',
+  prompt: 'Ein Körper hängt über eine Rolle an einem Wagen, der auf einer glatten Fahrbahn steht. Man macht den hängenden Körper immer schwerer. Was passiert mit der Beschleunigung?',
+  correct: { id: 'r', text: T`Sie wächst, bleibt aber immer kleiner als $g$.` },
+  wrong: [
+    { id: 'f1', text: T`Sie wird schließlich größer als $g$, weil der schwere Körper stärker zieht.`, misconception: 'phys-mis-rolle-a-g', why: { detailed: 'Der schwere Körper muss den Wagen mitziehen. Kann er dabei schneller werden als ganz ohne Wagen im freien Fall?', short: 'Schneller als im freien Fall?' } },
+    { id: 'f2', text: T`Sie ist von Anfang an gleich $g$, denn der hängende Körper fällt.`, misconception: 'phys-mis-rolle-a-g', why: { detailed: 'Fällt der Körper frei, oder hält ihn das Seil zurück?', short: 'Hält ihn das Seil zurück?' } },
+    { id: 'f3', text: 'Sie bleibt gleich, weil sich größere Gewichtskraft und größere Masse aufheben.', misconception: 'phys-mis-masse-kuerzt', why: { detailed: 'Die Gewichtskraft des hängenden Körpers beschleunigt auch den Wagen. Wächst die ganze beschleunigte Masse im selben Verhältnis wie diese Kraft?', short: 'Wächst die ganze Masse im selben Verhältnis?' } },
+  ],
+  hint: T`Sieh dir $a = \frac{m_2}{m_1 + m_2}\,g$ an: Was macht der Bruch, wenn $m_2$ sehr groß wird?`,
+  explanation: {
+    detailed: T`Mit $a = \frac{m_2}{m_1 + m_2}\,g$: Der Bruch wächst mit $m_2$, bleibt aber kleiner als $1$, weil im Nenner noch $m_1$ steht. Für sehr schwere hängende Körper nähert sich $a$ dem Wert $g$, erreicht ihn aber nie: Der Wagen muss immer mitbeschleunigt werden.`,
+    short: T`Sie nähert sich $g$, erreicht es nie.`,
+  },
+  cards: [CARD.tisch],
+})
+
+const RO_TISCHMASSE = single({
+  id: 'ph-k-ro-tischmasse',
+  no: 282,
+  level: 2,
+  fact: 'inert-mass-matters',
+  part: RO,
+  title: 'Masse auf dem glatten Tisch',
+  prompt: 'Auf einem glatten Tisch ohne Reibung liegt ein Klotz, über eine Rolle mit einem hängenden Gewichtsstück verbunden. Man ersetzt den Klotz durch einen doppelt so schweren. Was ändert sich?',
+  correct: { id: 'r', text: 'Die Beschleunigung wird kleiner: Die Gewichtskraft des Gewichtsstücks muss jetzt mehr Masse beschleunigen.' },
+  wrong: [
+    { id: 'f1', text: 'Nichts: Ohne Reibung zieht der Klotz ja nicht zurück.', misconception: 'phys-mis-tisch-masse-egal', why: { detailed: 'Auch ohne Reibung muss der Klotz schneller werden. Braucht ein schwerer Körper dafür mehr Kraft als ein leichter?', short: 'Braucht ein schwerer Körper mehr Kraft?' } },
+    { id: 'f2', text: 'Die Beschleunigung wird größer, weil der schwerere Klotz kräftiger mitzieht.', misconception: 'phys-mis-masse-hilft', why: { detailed: 'Der Klotz liegt auf dem Tisch, seine Gewichtskraft trägt der Tisch. Zieht er dann waagerecht an irgendetwas?', short: 'Zieht der Klotz waagerecht an etwas?' } },
+  ],
+  hint: 'Ohne Reibung bremst der Klotz nicht, aber er ist träge.',
+  explanation: {
+    detailed: T`Die antreibende Kraft bleibt $m_2\,g$, beschleunigt werden aber $m_1 + m_2$. Mit größerem $m_1$ wird $a = \frac{m_2}{m_1 + m_2}\,g$ kleiner. Die Masse auf dem Tisch wirkt als träge Masse, auch ganz ohne Reibung.`,
+    short: 'Kleiner: mehr träge Masse.',
+  },
+  cards: [CARD.tisch],
+})
+
+const RO_KUPPLUNG = single({
+  id: 'ph-k-ro-kupplung',
+  no: 283,
+  level: 2,
+  fact: 'chain-front-largest',
+  part: RO,
+  title: 'Welche Kupplung trägt am meisten?',
+  prompt: 'Eine Lok zieht drei gleich schwere Wagen und wird dabei schneller. Welche Kupplung muss die größte Kraft übertragen?',
+  correct: { id: 'r', text: 'Die zwischen Lok und erstem Wagen: Sie zieht alle drei Wagen.' },
+  wrong: [
+    { id: 'f1', text: 'Die zwischen dem zweiten und dem letzten Wagen, weil hinten alle Kräfte ankommen.', misconception: 'phys-mis-kette-hinten', why: { detailed: 'Wie viele Wagen zieht die hinterste Kupplung, und wie viele die vorderste?', short: 'Wie viele Wagen zieht jede Kupplung?' } },
+    { id: 'f2', text: 'Alle gleich viel, denn die Kraft der Lok wird einfach weitergegeben.', misconception: 'phys-mis-kette-gleich', why: { detailed: 'Jede Kupplung muss die Wagen hinter sich beschleunigen. Hängen hinter jeder Kupplung gleich viele Wagen?', short: 'Hängen hinter jeder gleich viele?' } },
+  ],
+  hint: 'Schneide in Gedanken an einer Kupplung durch: Was muss sie ziehen?',
+  explanation: {
+    detailed: T`Jede Kupplung beschleunigt nur die Wagen hinter sich: die vorderste drei, die mittlere zwei, die hinterste einen. Bei gleichen Wagen sind die Kräfte $3\,m\,a$, $2\,m\,a$ und $m\,a$, mit Rollreibung jeweils um denselben Anteil größer: vorn am größten.`,
+    short: 'Die vorderste.',
+  },
+  cards: [CARD.kette],
+})
+
+const RO_GLEICHE_MASSEN = single({
+  id: 'ph-k-ro-gleiche-massen',
+  no: 381,
+  level: 3,
+  fact: 'equal-masses-uniform',
+  part: RO,
+  title: 'Gleich schwer',
+  prompt: 'Über einer Rolle ohne Reibung hängen zwei gleich schwere Körper und ruhen. Man gibt dem linken einen kurzen Stoß nach unten. Was passiert danach?',
+  correct: { id: 'r', text: 'Der linke sinkt, der rechte steigt, beide gleichförmig: Es wirkt keine resultierende Kraft.' },
+  wrong: [
+    { id: 'f1', text: 'Die Körper pendeln zurück, bis beide wieder gleich hoch hängen.', misconception: 'phys-mis-gleich-zurueck', why: { detailed: 'Welche Kraft sollte sie zurückziehen? Vergleiche die Kräfte an jedem Körper, wenn sie verschieden hoch hängen.', short: 'Welche Kraft zöge sie zurück?' } },
+    { id: 'f2', text: 'Der linke wird immer schneller, weil er jetzt tiefer hängt.', misconception: 'phys-mis-tiefer-schwerer', why: { detailed: 'Hängt die Gewichtskraft davon ab, wie tief ein Körper hängt? Und wie groß ist die Kraft im Seil auf beiden Seiten?', short: 'Ändert die Höhe die Gewichtskraft?' } },
+    { id: 'f3', text: 'Beide bleiben gleich wieder stehen, weil sich die Gewichtskräfte aufheben.', misconception: 'phys-mis-bewegung-braucht-kraft', why: { detailed: 'Was sagt das 1. Axiom über einen Körper, an dem sich alle Kräfte aufheben und der sich schon bewegt?', short: 'Was sagt das 1. Axiom?' } },
+  ],
+  hint: 'Vergleiche an jedem Körper Gewichtskraft und Seilkraft, nachdem der Stoß vorbei ist.',
+  explanation: {
+    detailed: T`Bei gleich schweren Körpern ist $F_\mathrm{S} = m\,g$, die resultierende Kraft an jedem Körper ist $0$, in jeder Höhe. Nach dem Stoß behalten beide nach dem 1. Axiom ihre Geschwindigkeit: Der eine sinkt, der andere steigt gleichförmig weiter.`,
+    short: 'Gleichförmig weiter.',
+  },
+  cards: [CARD.zwei],
+})
+
+const RO_REIBUNG_KETTE = single({
+  id: 'ph-k-ro-reibung-kette',
+  no: 382,
+  level: 3,
+  fact: 'chain-friction-share',
+  part: RO,
+  title: 'Mehr Reibung in der Kette',
+  prompt: T`Ein Kind zieht zwei hintereinander gebundene Schlitten mit der gleichbleibenden Kraft $F$ am vorderen. Für beide Schlitten gilt dieselbe Gleitreibungszahl. Auf nassem Schnee ist sie größer, die Schlitten werden aber immer noch schneller. Was passiert mit der Kraft im Seil zwischen den Schlitten?`,
+  correct: { id: 'r', text: T`Sie bleibt gleich: Sie ist immer der Anteil $\frac{m_2}{m_1 + m_2}$ von $F$.` },
+  wrong: [
+    { id: 'f1', text: 'Sie wird kleiner, weil die Schlitten jetzt weniger stark beschleunigt werden.', misconception: 'phys-mis-reibung-seil', why: { detailed: 'Das Seil muss den hinteren Schlitten beschleunigen **und** seine Reibung überwinden. Was wird dabei kleiner, was größer?', short: 'Was wird kleiner, was größer?' } },
+    { id: 'f2', text: 'Sie wird größer, weil das Seil jetzt auch mehr Reibung überwinden muss.', misconception: 'phys-mis-reibung-seil', why: { detailed: 'Mit mehr Reibung wird auch die Beschleunigung kleiner. Was bedeutet das für den Teil der Seilkraft, der beschleunigt?', short: 'Was passiert mit dem Teil, der beschleunigt?' } },
+  ],
+  hint: T`Für den hinteren Schlitten: Seilkraft $= m_2\,(a + \mu\,g)$. Für beide zusammen: $F = (m_1 + m_2)\,(a + \mu\,g)$.`,
+  explanation: {
+    detailed: T`Für den hinteren Schlitten gilt $F_\mathrm{S} = m_2\,(a + \mu\,g)$, für beide zusammen $F = (m_1 + m_2)\,(a + \mu\,g)$. Also $F_\mathrm{S} = \frac{m_2}{m_1 + m_2}\,F$, ohne $\mu$: Mehr Reibung macht $a$ kleiner und $\mu\,g$ größer, die Summe bleibt.`,
+    short: 'Gleich: Der Anteil hängt nur an den Massen.',
+  },
+  cards: [CARD.kette],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }
