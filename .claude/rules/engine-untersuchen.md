@@ -15,7 +15,7 @@ paths:
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
 und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
-8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 bis 8b-5 offen),
+8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe fertig, 8b-4 und 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -140,7 +140,7 @@ Einzelheiten unter „… : so gebaut“.
   `unt-disk-bereich`, `unt-disk-ableiten`, `unt-disk-monotonie` (Beispiele `{ disk: { level, seed, family?, questions? } }`, `isDiscExample`,
   `DiscExample` in `CardBody.tsx`). Tests in `curve/discTestKit.ts` (seit 8b-2a je Stufe eine Datei `discTasks.l12|l3|l4|l5.test.ts`, die laufen gleichzeitig;
   Bausteine, Ziehen, Fehler und Karten in `discTasks.test.ts`; Gegenprobe mit Parser und Raster, Vorzeichenwechsel mit Schwelle 1e-10),
-  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher (seit 8a-2 auch mit `asymptoten`), `ready: false` bis 8b.
+  Browser-Test `e2e/discussion.spec.ts`. Klausur-Überblick Aufgabe 6 mit `practice` hierher (seit 8a-2 auch mit `asymptoten`), seit 8b-3 `ready: true` (`mathExam/curveDiscussion.ts`, Notizen in `klausur.md`; dafür exportiert: `buildDiscFor`, `pairVariants`, `extremaVariants`, `curvVariants`, `monoOf`, `monoWrongs`, `piecesOf`).
 - Randverhalten (8a-2, docs/PLAN-M13.md „Randverhalten: so gebaut“): `DiscQuestion` mit `asymptoten` (vor `monotonie` in `DISC_QUESTIONS`).
   `discPlan` zieht danach eigens (`EDGE_SHARE`, `EDGE_ALONE`, `withEdges`; die alten Nummern bleiben), `discSetsAt` hängt `EDGES_ONLY` und ab
   Stufe 3 die Mengen mit Randverhalten an (in `blocks.ts` `DISC_BASE`/`DISC_WITH_EDGES` von Hand nachgebaut). `curve/discEdges.ts`: `DEdges`

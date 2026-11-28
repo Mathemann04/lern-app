@@ -25,10 +25,11 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(examTasksOf(chemie).map((t) => t.task)).toEqual([1, 2, 3, 4, 5])
     expect(mockTaskOrder(chemie)).toEqual([...CHEM_MOCK.tasks])
     expect(examTasksOf(chemie).reduce((sum, t) => sum + t.points, 0)).toBe(CHEM_MOCK.points)
-    // Mathe (M13): alle 13 Bausteine der Klausur, die mit Klausuraufgabe zuerst fertig
+    // Mathe (M13): alle 13 Bausteine der Klausur, seit Schritt 8b-3 alle mit Klausuraufgabe
     const mathe = examTasksOf(subjectById('mathe')!)
     expect(mathe.map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
-    expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13])
+    expect(mathe.filter((t) => t.ready).map((t) => t.task)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    expect(mathe[5].pointsText).toBe('11–16 Punkte')
     expect(mathe[12].pointsText).toBe('5–8 Punkte')
     expect(mathe[6].pointsText).toBe('3–7 Punkte')
     expect(mathe[1].count).toBe('in 13 von 16 Klausuren')
