@@ -673,16 +673,16 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
 })
 
 // Schritt 4a-1: Thema „Zugversuch“ mit σ-ε-Kurve und Lupe, Stellen und Bereiche antippen, Rechnung auf Klausurniveau, Lernkarte
-// (Nummern: 2-10013 Baustahl, gefragt das Fließen = Stelle 2; 3-10002 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
+// (Nummern: 2-10039 Baustahl, gefragt das Fließen = Stelle 2; 3-10002 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
 // Bereich 2; 3-10006 Rundstab aus einer Aluminiumlegierung)
 test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche antippen, Rechnung, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/wk-zugversuch')
   await expect(page.getByRole('heading', { name: 'Zugversuch', level: 1 })).toBeVisible()
-  for (const name of ['Spannung, Dehnung und Hooke', 'Kennwerte aus der Kurve']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Spannung, Dehnung und Hooke', 'Kennwerte aus Kurve und Messwerten']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expectCleanPage(page, 'Thema Zugversuch')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10013')
+  await page.goto('./#/ueben/wk-zugversuch/2-10039')
   const figure = page.locator('[data-testid="tensile-figure"]')
   await expect(page.locator('#question')).toContainText('Lüdersbereich')
   await expect(figure).toHaveAttribute('data-kind', 'ausgepraegt')
@@ -730,5 +730,33 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   await expect(page.getByRole('list', { name: 'Bereiche' })).toBeVisible()
   await expect(page.locator('[data-springback]')).toBeAttached()
   await expectCleanPage(page, 'Karte σ-ε-Kurve')
+  expect(errors).toEqual([])
+})
+
+// Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern: 3-10004 Messreihe aus Baustahl mit Querschnitt,
+// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; 2-10015 bleibende Dehnung eines Blechstreifens aus Baustahl)
+test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Lernkarten', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/wk-zugversuch/3-10004')
+  await expect(page.getByText(/Höchstkraft/).first()).toBeVisible()
+  await expect(page.locator('#question')).toContainText('Querschnitt')
+  await expectCleanPage(page, 'Messreihe')
+  await solveWholeTask(page)
+  await expect(page.getByText(/Verhältnis/).first()).toBeVisible()
+  await expectCleanPage(page, 'Messreihe gelöst')
+
+  await page.goto('./#/ueben/wk-zugversuch/2-10015')
+  await expect(page.getByText(/Blechstreifen aus unlegiertem Baustahl/)).toBeVisible()
+  await expect(page.locator('#question')).toContainText('zurück')
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Bleibende Dehnung gelöst')
+
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-messwerte')
+  await expect(page.getByRole('heading', { name: 'Kennwerte aus Messwerten', exact: true })).toBeVisible()
+  await expectCleanPage(page, 'Karte Messwerte')
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-bleibend')
+  await expect(page.getByRole('heading', { name: 'Bleibende Dehnung und Rückfederung', exact: true })).toBeVisible()
+  await expect(page.locator('[data-testid="tensile-figure"] [data-springback]').first()).toBeAttached()
+  await expectCleanPage(page, 'Karte bleibende Dehnung')
   expect(errors).toEqual([])
 })

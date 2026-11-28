@@ -87,7 +87,7 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Anfangslänge durch Verlängerung',
     wrongFormula: T`\varepsilon = \frac{l_0}{\Delta l}`,
     why: {
-      detailed: T`Die Dehnung sagt, um welchen Teil ihrer Anfangslänge sich die Probe verlängert: $\varepsilon = \frac{\Delta l}{l_0}$, die Verlängerung steht oben. Im elastischen Bereich ist das ein Bruchteil von einem Prozent, kein großer Wert.`,
+      detailed: T`Die Dehnung sagt, um welchen Teil ihrer Anfangslänge sich die Probe verlängert: $\varepsilon = \frac{\Delta l}{l_0}$, die Verlängerung steht oben. Prüfe am Grenzfall: Verlängert sich die Probe kaum, muss auch die Dehnung winzig sein; steht die Verlängerung im Nenner, käme ein riesiger Wert heraus.`,
       short: T`$\varepsilon = \frac{\Delta l}{l_0}$: Verlängerung oben.`,
     },
   },
@@ -291,6 +291,158 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
     why: {
       detailed: 'Prüfe am gewählten Bereich: Steigt die Spannung, bleibt sie fast gleich oder fällt sie? Und geht die Dehnung dort beim Entlasten zurück oder bleibt sie? Vergleiche das mit dem, was die Frage beschreibt.',
       short: 'Steigt die Spannung, bleibt sie gleich oder fällt sie?',
+    },
+  },
+  // ---------------------------------------------------------------- Kennwerte aus Messwerten (Schritt 4a-2a, generators/zugMesswerte.ts)
+  {
+    id: 'wk-zv-mw-untere',
+    course: ZUG,
+    name: 'Kraft der unteren statt der oberen Streckgrenze',
+    wrongFormula: T`R_{eH} = \frac{F_{eL}}{S_0}`,
+    why: {
+      detailed: T`Gemessen sind zwei Kräfte an der Streckgrenze: die an der Spitze am Ende der Hookeschen Geraden und die, bei der die Probe danach fließt. Hier ist die falsche der beiden genommen. Zur oberen Streckgrenze $R_{eH}$ gehört die Kraft mit demselben Index, die höhere der beiden.`,
+      short: T`Zu $R_{eH}$ gehört $F_{eH}$, die höhere der beiden Kräfte.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-hoechstkraft',
+    course: ZUG,
+    name: 'Streckgrenze aus der Höchstkraft',
+    wrongFormula: T`R_{eH} = \frac{F_m}{S_0} \ \text{bzw.} \ R_{p0,2} = \frac{F_m}{S_0}`,
+    why: {
+      detailed: T`Die Höchstkraft $F_m$ gehört zur Zugfestigkeit $R_m$, dem Maximum der Kurve. Streckgrenze und Dehngrenze liegen früher auf der Kurve, und für sie ist eine eigene Kraft gemessen. Nimm die Kraft, die zu dem gesuchten Kennwert gehört.`,
+      short: T`$F_m$ gehört zu $R_m$; Streck- und Dehngrenze haben ihre eigene Kraft.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-bruchkraft',
+    course: ZUG,
+    name: 'Kraft beim Bruch statt Höchstkraft',
+    wrongFormula: T`R_m = \frac{F_\text{Bruch}}{S_0}`,
+    why: {
+      detailed: T`Die Zugfestigkeit $R_m$ gehört zur größten Kraft des Versuchs, der Höchstkraft $F_m$. Beim Bruch ist die Kraft schon wieder gefallen, weil sich die Probe vorher eingeschnürt hat. Mit der Kraft beim Bruch stimmt $R_m$ nicht, und auch ein Verhältnis mit $R_m$ stimmt dann nicht mehr.`,
+      short: T`$R_m$ gehört zur Höchstkraft $F_m$, nicht zur Kraft beim Bruch.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-su',
+    course: ZUG,
+    name: T`$R_m$ auf den Querschnitt nach dem Bruch bezogen`,
+    wrongFormula: T`R_m = \frac{F_m}{S_u}`,
+    why: {
+      detailed: T`Alle Spannungen der σ-ε-Kurve sind Nennspannungen: Kraft geteilt durch den Querschnitt $S_0$ vor dem Versuch. Der kleinste Querschnitt $S_u$ an der Bruchstelle entsteht erst nach der Höchstkraft, in der Einschnürung. Mit $S_u$ käme eine viel zu große Spannung heraus.`,
+      short: T`Nennspannungen beziehen sich auf $S_0$, nicht auf $S_u$.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-streckkraft',
+    course: ZUG,
+    name: 'Zugfestigkeit aus der Kraft an der Streckgrenze',
+    wrongFormula: T`R_m = \frac{F_{eH}}{S_0} \ \text{bzw.} \ \frac{F_{p0,2}}{S_0}`,
+    why: {
+      detailed: 'An der Streckgrenze bzw. Dehngrenze ist die Probe noch lange nicht am Ende; danach verfestigt sich der Werkstoff, und die Kraft steigt weiter. Die Zugfestigkeit gehört zur größten Kraft des ganzen Versuchs.',
+      short: 'Die Zugfestigkeit gehört zur größten Kraft des Versuchs.',
+    },
+  },
+  {
+    id: 'wk-zv-mw-verh-untere',
+    course: ZUG,
+    name: T`$R_{eL}$ statt $R_{eH}$ im Streckgrenzenverhältnis`,
+    wrongFormula: T`\frac{R_{eL}}{R_m}`,
+    why: {
+      detailed: T`Das Streckgrenzenverhältnis nimmt bei ausgeprägter Streckgrenze die obere Streckgrenze $R_{eH}$, den Beginn der bleibenden Verformung. Mit der unteren Streckgrenze wird das Verhältnis zu klein, und der Werkstoff wirkt besser umformbar, als er ist.`,
+      short: T`Im Verhältnis steht $R_{eH}$, die obere Streckgrenze.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-verh-kehrwert',
+    course: ZUG,
+    name: 'Streckgrenzenverhältnis umgedreht',
+    wrongFormula: T`\frac{R_m}{R_e}`,
+    why: {
+      detailed: 'Im Streckgrenzenverhältnis steht die Streckgrenze oben und die Zugfestigkeit unten. Weil die Streckgrenze immer unter der Zugfestigkeit liegt, ist es kleiner als 1. Ein Wert über 1 zeigt, dass der Bruch umgedreht ist.',
+      short: 'Streckgrenze oben, Zugfestigkeit unten: Das Verhältnis ist kleiner als 1.',
+    },
+  },
+  {
+    id: 'wk-zv-mw-a-lu',
+    course: ZUG,
+    name: T`Verlängerung auf $L_u$ statt auf $L_0$ bezogen`,
+    wrongFormula: T`A = \frac{L_u - L_0}{L_u}`,
+    why: {
+      detailed: T`Dehnungen beziehen die Verlängerung immer auf die Anfangslänge: Die Messlänge $L_0$ vor dem Versuch steht im Nenner, nicht die Länge $L_u$ nach dem Bruch. Mit $L_u$ im Nenner wird die Bruchdehnung zu klein.`,
+      short: T`Im Nenner steht die Anfangslänge $L_0$.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-z-durchmesser',
+    course: ZUG,
+    name: 'Brucheinschnürung mit Durchmessern statt Flächen',
+    wrongFormula: T`Z = \frac{d_0 - d_u}{d_0}`,
+    why: {
+      detailed: T`Die Brucheinschnürung vergleicht Querschnitte, also Flächen: $Z = \frac{S_0 - S_u}{S_0}$. Die Fläche wächst mit dem Quadrat des Durchmessers. Wer nur die Durchmesser vergleicht, bekommt einen zu kleinen Wert.`,
+      short: 'Z vergleicht Flächen; die wachsen mit dem Quadrat des Durchmessers.',
+    },
+  },
+  {
+    id: 'wk-zv-mw-z-zahl',
+    course: ZUG,
+    name: 'Brucheinschnürung nicht in Prozent umgerechnet',
+    wrongFormula: T`Z = \frac{S_0 - S_u}{S_0} = 0{,}6\,\%`,
+    why: {
+      detailed: T`$\frac{S_0 - S_u}{S_0}$ ergibt eine Zahl ohne Einheit. Gefragt war $Z$ in Prozent: Dafür wird die Zahl mit $100\,\%$ malgenommen. Ohne das steht vor dem Prozentzeichen ein hundertmal zu kleiner Wert.`,
+      short: T`In Prozent: mal $100\,\%$.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-z-su',
+    course: ZUG,
+    name: T`Abnahme des Querschnitts auf $S_u$ bezogen`,
+    wrongFormula: T`Z = \frac{S_0 - S_u}{S_u}`,
+    why: {
+      detailed: T`Die Brucheinschnürung bezieht die Abnahme des Querschnitts auf den Querschnitt vor dem Versuch, $S_0$, wie alle Kennwerte des Zugversuchs. Mit $S_u$ im Nenner kann $Z$ sogar über $100\,\%$ liegen, obwohl nie mehr als der ganze Querschnitt verschwinden kann.`,
+      short: T`Im Nenner steht $S_0$; mehr als $100\,\%$ sind unmöglich.`,
+    },
+  },
+  {
+    id: 'wk-zv-mw-z-rest',
+    course: ZUG,
+    name: 'Restquerschnitt statt Abnahme',
+    wrongFormula: T`Z = \frac{S_u}{S_0}`,
+    why: {
+      detailed: T`$\frac{S_u}{S_0}$ ist der Teil des Querschnitts, der an der Bruchstelle übrig bleibt. Die Brucheinschnürung fragt umgekehrt, um wie viel er abgenommen hat: Im Zähler steht die Differenz $S_0 - S_u$.`,
+      short: T`Gesucht ist die Abnahme $S_0 - S_u$, nicht der Rest.`,
+    },
+  },
+  // ---------------------------------------------------------------- Bleibende Dehnung (Schritt 4a-2a, Rechenschema 13)
+  {
+    id: 'wk-zv-bl-gesamt',
+    course: ZUG,
+    name: 'Gesamte und bleibende Dehnung gleichgesetzt',
+    wrongFormula: T`\varepsilon_\text{bl} = \varepsilon_\text{ges}`,
+    why: {
+      detailed: T`Unter Last besteht die Dehnung aus einem bleibenden und einem elastischen Anteil. Beim Entlasten federt der elastische Anteil $\frac{\sigma}{E}$ zurück, parallel zur Hookeschen Geraden. Gesamte und bleibende Dehnung unterscheiden sich also um diesen Anteil; prüfe, welche der beiden hier gefragt oder gegeben ist.`,
+      short: T`Gesamt und bleibend unterscheiden sich um $\frac{\sigma}{E}$.`,
+    },
+  },
+  {
+    id: 'wk-zv-bl-vorzeichen',
+    course: ZUG,
+    name: 'Elastischen Anteil falsch herum verrechnet',
+    wrongFormula: T`\varepsilon_\text{bl} = \varepsilon_\text{ges} + \frac{\sigma}{E}`,
+    why: {
+      detailed: 'Die Gesamtdehnung unter Last ist die größere: Sie enthält den bleibenden und den elastischen Anteil. Beim Entlasten geht der elastische Anteil zurück, was bleibt, ist kleiner. Prüfe dein Ergebnis daran: Bleibend ist weniger als gesamt.',
+      short: 'Gesamt ist immer mehr als bleibend.',
+    },
+  },
+  {
+    id: 'wk-zv-bl-elastisch',
+    course: ZUG,
+    name: 'Elastischen Anteil statt der gesuchten Dehnung angegeben',
+    wrongFormula: T`\varepsilon_\text{bl} = \frac{\sigma}{E}`,
+    why: {
+      detailed: T`$\frac{\sigma}{E}$ ist nur der elastische Anteil, der beim Entlasten zurückfedert. Gefragt ist eine andere Dehnung; den elastischen Anteil braucht man nur, um sie aus der gegebenen zu rechnen.`,
+      short: T`$\frac{\sigma}{E}$ ist nur der Teil, der zurückfedert.`,
     },
   },
 ]

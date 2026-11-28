@@ -54,8 +54,8 @@ function numberStep(
 
 // ---------------------------------------------------------------- Bausteine der Schritte
 
-// Querschnitt einer Rundprobe aus dem Durchmesser in mm
-function areaStep(rng: Rng, d: Rational, focus?: string): { step: GuidedStep; s0: Rational } {
+// Querschnitt einer Rundprobe aus dem Durchmesser in mm (auch für die Messwerte, zugMesswerte.ts)
+export function areaStep(rng: Rng, d: Rational, focus?: string): { step: GuidedStep; s0: Rational } {
   const s0 = ratDiv(ratMul(PI, ratMul(d, d)), rat(4))
   const dT = `${num(d)}${u('mm')}`
   const step = numberStep(

@@ -1246,21 +1246,21 @@ const zugLevels: LevelPreview[] = [
   {
     level: 2,
     available: true,
-    title: 'Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele',
-    examples: [String.raw`\varepsilon = \frac{\sigma}{E}`],
+    title: 'Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten',
+    examples: [String.raw`\varepsilon = \frac{\sigma}{E}`, String.raw`Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`],
   },
   {
     level: 3,
     available: true,
-    title: 'Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade',
-    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`],
+    title: 'Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen',
+    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`, String.raw`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \frac{\sigma}{E}`],
   },
 ]
 
-// Unterthemen des Zugversuchs; Maschine und Ablauf, Proben und Schraubenklassen, Werkstoffklassen vergleichen kommen mit 4a-2 und 4b
+// Unterthemen des Zugversuchs; Maschine und Ablauf, Proben und Schraubenklassen, Werkstoffklassen vergleichen kommen mit 4a-2c und 4b
 const zugParts: CoursePart[] = [
   { id: 'hooke', title: 'Spannung, Dehnung und Hooke', levels: [1, 2, 3] },
-  { id: 'kennwerte', title: 'Kennwerte aus der Kurve', levels: [1, 2, 3] },
+  { id: 'kennwerte', title: 'Kennwerte aus Kurve und Messwerten', levels: [1, 2, 3] },
 ]
 
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
