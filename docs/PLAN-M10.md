@@ -3,7 +3,8 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
-Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen); als Nächstes 3b-2 (Seile und Rollen), dann 3b-3 (Federn).
+Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen); als Nächstes 3b-3
+(Federn).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -503,8 +504,23 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Winkel als Ergebnis frei in Grad (Toleranz 0,3 % oder 0,1°, eine Richtung darf auch negativ eingetippt werden). 8 Wissensfragen,
        21 Rechenfehler (dazu Masse statt Gewicht, mal und geteilt verwechselt, Tonnen nicht umgerechnet aus 3a), 9 Denkfehler, fünf
        Lernkarten.
-     - **3b-2:** Baustein „Seile und Rollen“: Körper auf dem Tisch über eine Rolle mit hängendem Körper (auch mit Reibung), zwei Körper über
-       einer Rolle, Kette von Körpern am Seil; Bild „Körper über eine Rolle“ zum Abspielen.
+     - **3b-2 (fertig, 28.11.2026, lokal ohne GitHub):** Baustein „Seile und Rollen“ (Id `rollen`) mit zwei Rechenarten, beide frei.
+       „koerper-rolle“: Grundlagen Körper auf dem glatten Tisch über eine Rolle mit hängendem Körper (Formel für $a$ wählen und einsetzen;
+       Seilkraft $F_\mathrm{S} = m_1\,a$) und zwei Körper über einer Rolle ($a = \frac{m_2 - m_1}{m_1 + m_2}\,g$); Vertiefung Tisch mit Gleit-
+       oder Rollreibung (erst $F_\mathrm{R}$, dann $a$), Seilkraft bei zwei Körpern über den Ansatz für den steigenden oder den sinkenden
+       Körper, Fallzeit oder Geschwindigkeit nach der Höhe $h$ (mit $a$, nicht mit $g$); Klausurniveau je Körper ein Ansatz, allgemein
+       lösen, Grenzfall prüfen, einsetzen (Seilkraft auf dem Tisch mit Reibung, Seilkraft bei zwei Körpern mit Grenzfall „gleich schwer“
+       oder „einer viel schwerer“, nötige Masse für eine Beschleunigung) und „Läuft er los?“ (größte Haftreibung, Entscheidung, dann
+       Gleitreibung oder Haftreibung so groß wie der Zug). „seilkette“: Grundlagen Beschleunigung einer Kette aus zwei oder drei Körpern und
+       Kraft im Seil (Masse dahinter); Vertiefung mit gleicher Reibungszahl für alle und Seilkraft als Anteil der Zugkraft (Reibungszahl
+       fällt heraus); Klausurniveau größte Zugkraft und größte Beschleunigung, wenn ein Seil nur $F_\mathrm{S,max}$ hält (welches Seil
+       reißt zuerst, Ansatz hinter dem Schnitt, Grenzfall). Situationen: Labortisch, Fahrbahn, Luftkissenbahn, Werkbank, Gletscherspalte,
+       Lore am Schacht, Maschinentisch, Gerüst; Fallmaschine, Lastenaufzug, Brunnen, Bühne, Lagerhalle, Gerüst; Schlitten, Baumstämme,
+       Experimentierwagen, Rollbretter, Rodel am Schneemobil, Lastkähne, je mit Varianten der Gegenstände. Neues Bild „Körper über eine
+       Rolle“ als Freikörperbild mit „Abspielen“ (Tisch, zwei Körper, Kette): in den Schritten nur die Gewichtskräfte bzw. die Zugkraft,
+       beim Ergebnis alle Kräfte im Verhältnis der Beträge, Pfeile für $a$; „Abspielen“ lässt die Körper gleichmäßig beschleunigt
+       loslaufen (Seile werden länger oder kürzer), darunter $t$, $v$, $s$ und ein Regler; ohne Abspielen beim Haften. 8 Wissensfragen,
+       25 Rechenfehler (dazu sieben aus Einheiten, Bewegungen und Kräften), 13 Denkfehler, vier Lernkarten.
      - **3b-3:** Baustein „Federn“: $F = D\,x$, Kennlinie, parallel und in Reihe, Ersatzfeder, Gummi an beiden Enden gezogen; Bild
        „Ersatzfeder“.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
@@ -953,6 +969,17 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Spannweite, Ablenkwinkel statt Winkel zwischen den Seilkräften, nur eine Seilkraft auf die Achse. Denkfehler: Resultierende immer größer,
   immer Pythagoras, Komponenten als zusätzliche Kräfte, Komponente quer zur Bewegung wirkungslos, Reihenfolge im Krafteck, jedes Seil trägt
   die Hälfte, flaches Seil trägt leichter, Kraft auf eine Umlenkrolle unterschätzt, Seilkräfte an der Rolle in Laufrichtung.
+  Seit 3b-2 (`phys-rol-…`, Katalogbeispiele in `phys/rollen.test.ts` über die Gegenprobe): hängender Körper fällt frei ($a = g$), nur eine
+  Masse beschleunigt, falsche Masse treibt an, Gewichtskraft des anderen Körpers vergessen, Seilkraft gleich der Gewichtskraft, Seilkraft
+  mit beiden Massen, Richtung der Beschleunigung im Ansatz vertauscht, Gewichtskraft am hängenden Körper vergessen, Reibung mit der falschen
+  Masse, Reibung auch am hängenden Körper, Reibung mit falschem Vorzeichen, Reibung vergessen, Gleitreibungszahl beim Haften,
+  Haftreibungszahl beim Gleiten, Haftreibung immer $\mu_\mathrm{H} F_\mathrm{N}$, Haftreibung ohne Höchstwert, Gleitreibung gleich der
+  Last, „setzt sich immer in Bewegung“, Massen statt Kräfte verglichen, Verhältnis der Massen umgedreht, Masse vor dem Seil, nur der nächste Körper, Körper vor dem Seil mitgezählt, ganze Zugkraft in
+  jedem Seil, hinterstes Seil trägt am meisten; dazu Wurzel vergessen (neu in „Kräfte“), Faktor 2, Kehrwert, Grenzfall, Masse nicht in kg,
+  Vorsatz, Masse statt Gewicht. Denkfehler: feste Rolle spart Kraft, Seilkraft auf beiden Seiten verschieden, Seilkraft gleich dem Gewicht,
+  Seilkraft größer, gleiches $a$ gleiche resultierende Kraft, hängender Körper fällt mit $g$, Masse kürzt sich, Masse auf dem glatten Tisch
+  egal, hinterstes Seil, gleiche Kraft in jedem Seil, gleich schwere Körper kehren zurück, tiefer hängender zieht stärker, Reibung ändert
+  den Anteil der Seilkraft.
   Seit 3a-3 (`phys-grav-…`, Katalogbeispiele in `phys/gravitation.test.ts` über die Gegenprobe): Masse und Gewichtskraft verwechselt, mit $g$ der
   Erde statt des Himmelskörpers, Masse umgerechnet, als hinge sie vom Ort ab, Gewichtskraft statt Masse eingesetzt; Abstand nicht quadriert,
   Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte, Höhe bzw. freien Abstand vergessen, Massen addiert, $g$ statt $G$, Abstand

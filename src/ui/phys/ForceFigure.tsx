@@ -1,6 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
-import { dir, onBox, spanGeometry, tipOf } from '../../engine/phys/forces.ts'
+import { dir, onBox, playFrame, playValues, spanGeometry, tipOf } from '../../engine/phys/forces.ts'
 import { Formula } from '../Formula.tsx'
+import { RichText } from '../RichText.tsx'
+import { reducedMotion } from '../draw/graphAxes.ts'
+
+const T = String.raw
 
 // Freikörperbild (Physik, M10 Schritt 3a-1): Szene mit Unterlage, Körper, Seilen und Rollen, die Kräfte als Pfeile. Zum Antippen
 // (onToggle): ungewählte Pfeile gestrichelt und grau, gewählte kräftig in ihrer Farbe; nach dem Prüfen (verdicts) die richtigen
@@ -30,7 +35,112 @@ const C = {
 const TONE: Readonly<Record<ArrowTone, string>> = { a: 'var(--vec-a)', b: 'var(--vec-b)', c: 'var(--vec-c)', r: 'var(--vec-r)' }
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Props) {
+export function ForceFigure(props: Props) {
+  // seit Schritt 3b-2: Bild zum Abspielen (Seile und Rollen), nur als fertiges Bild
+  if (props.figure.play && !props.onToggle) return <PlayingForceFigure figure={props.figure} label={props.label} />
+  return <StaticForceFigure {...props} />
+}
+
+// Zahl mit Dezimalkomma für die Anzeige beim Abspielen: zwei Nachkommastellen, ab 100 eine
+const shownNumber = (x: number) => (Math.abs(x) >= 100 ? x.toFixed(1) : x.toFixed(2)).replace('.', '{,}')
+const DURATION_MS = 3000
+
+// „Körper über eine Rolle“ (Schritt 3b-2): das Freikörperbild am Anfang, „Abspielen“ lässt die Körper gleichmäßig beschleunigt
+// loslaufen (die Pfeile wandern mit); darunter Zeit, Geschwindigkeit und Weg, ein Regler „Zeit verschieben“. Mit „Bewegung
+// reduzieren“ springt das Bild ans Ende.
+function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
+  const play = figure.play!
+  const [share, setShare] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const frame = useRef<number | null>(null)
+  // neues Bild: wieder am Anfang, ohne Abspielen
+  const [shownFigure, setShownFigure] = useState(figure)
+  if (shownFigure !== figure) {
+    setShownFigure(figure)
+    setShare(0)
+    setPlaying(false)
+  }
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
+  function stop() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+    setPlaying(false)
+  }
+  function start() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    if (reducedMotion()) {
+      setShare(1)
+      setPlaying(false)
+      return
+    }
+    // Zeitanteil k läuft gleichmäßig; der Weg wächst mit k² (playFrame)
+    const from = share >= 1 - 1e-9 ? 0 : share
+    const begin = performance.now() - from * DURATION_MS
+    setShare(from)
+    setPlaying(true)
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - begin) / DURATION_MS)
+      setShare(k)
+      if (k < 1) frame.current = requestAnimationFrame(tick)
+      else {
+        frame.current = null
+        setPlaying(false)
+      }
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+  const now = playFrame(figure, share)
+  const values = playValues(play, share)
+  const state = playing ? 'run' : share >= 1 - 1e-9 ? 'done' : share <= 1e-9 ? 'start' : 'pause'
+  const readout = T`t = ${shownNumber(values.t)}\,\mathrm{s} \quad v = ${shownNumber(values.v)}\,\mathrm{m/s} \quad s = ${shownNumber(values.s)}\,\mathrm{m}`
+  return (
+    <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-play" data-state={state} aria-label={play.words}>
+      <StaticForceFigure figure={{ ...now, play: undefined }} label={label} />
+      <p className="text-center text-sm text-zinc-700" data-testid="play-readout" data-time={values.t.toFixed(3)}>
+        <Formula tex={readout} />
+      </p>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => (playing ? stop() : start())} className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700">
+          {playing ? 'Pause' : 'Abspielen'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            stop()
+            setShare(0)
+          }}
+          className="min-h-11 rounded-xl border border-zinc-300 px-3 font-medium text-zinc-800 hover:bg-zinc-100"
+        >
+          Auf Anfang
+        </button>
+      </div>
+      <label className="block text-sm text-zinc-600">
+        Zeit verschieben
+        <input
+          type="range"
+          min={0}
+          max={1000}
+          value={Math.round(share * 1000)}
+          aria-valuetext={`${shownNumber(values.t).replace('{,}', ',')} s`}
+          data-testid="play-slider"
+          onChange={(e) => {
+            stop()
+            setShare(Number(e.target.value) / 1000)
+          }}
+          className="mt-1 block min-h-11 w-full accent-[var(--vec-a)]"
+        />
+      </label>
+      <RichText text={play.caption} className="text-sm text-zinc-700" />
+    </div>
+  )
+}
+
+function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Props) {
   const { view } = figure
   // Bildkoordinaten: y nach unten
   const P = (p: Pt) => ({ x: r1(p.x), y: r1(-p.y) })
@@ -49,15 +159,16 @@ export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Pro
   const interactive = onToggle !== undefined && verdicts === undefined
   const maxWidth = Math.min(430, view.w * 1.45, (290 * view.w) / view.h)
   const textLabels: { at: Pt; tex: string; color: string; size: string; key: string }[] = []
-  for (const p of figure.props) {
+  // Schlüssel nach der Nummer des Teils: beim Abspielen wandern die Namen, ohne neu gesetzt zu werden
+  figure.props.forEach((p, i) => {
     if (p.kind === 'wedge') textLabels.push({ at: wedgeLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: 'wedge' })
-    if (p.kind === 'motion') textLabels.push({ at: p.label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `m-${p.tex}` })
-    if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${p.tex}-${p.center.x}` })
+    if (p.kind === 'motion') textLabels.push({ at: p.label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `m-${i}` })
+    if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${i}` })
     // seit Schritt 3a-3: Name im Himmelskörper (unter dem Mittelpunkt), Namen der Maßlinien, Beschriftungen
-    if (p.kind === 'sphere' && p.tex) textLabels.push({ at: { x: p.center.x, y: p.center.y - p.r * 0.45 }, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.75rem]', key: `s-${p.center.x}` })
-    if (p.kind === 'span') textLabels.push({ at: spanGeometry(p).label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `span-${p.tex}` })
-    if (p.kind === 'text') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${p.at.x}-${p.at.y}` })
-  }
+    if (p.kind === 'sphere' && p.tex) textLabels.push({ at: { x: p.center.x, y: p.center.y - p.r * 0.45 }, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.75rem]', key: `s-${i}` })
+    if (p.kind === 'span') textLabels.push({ at: spanGeometry(p).label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `span-${i}` })
+    if (p.kind === 'text') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${i}` })
+  })
   return (
     <figure
       className="relative mx-auto w-full select-none"
@@ -114,6 +225,7 @@ export function ForceFigure({ figure, selected, verdicts, onToggle, label }: Pro
       ))}
       {arrows.map((a) => {
         const s = style(a)
+        if (a.hidden) return null
         return (
           <span
             key={`l-${a.id}`}

@@ -3151,6 +3151,257 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Beide Seilstücke ziehen an der Achse.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Seile und Rollen (Schritt 3b-2)
+  {
+    id: 'phys-rol-a-g',
+    course: KRAEFTE,
+    name: T`Hängender Körper fällt frei ($a = g$)`,
+    wrongFormula: T`a = g`,
+    why: {
+      detailed: T`Der hängende Körper fällt nicht frei: Das Seil zieht ihn nach oben, und seine Gewichtskraft muss auch den anderen Körper mitbeschleunigen. Mit $g$ rechnet man nur bei einem Körper, an dem außer der Gewichtskraft nichts zieht.`,
+      short: 'Das Seil hält den hängenden Körper zurück.',
+    },
+  },
+  {
+    id: 'phys-rol-nur-eine-masse',
+    course: KRAEFTE,
+    name: 'Nur eine Masse beschleunigt',
+    wrongFormula: T`a = \frac{m_2}{m_1}\,g`,
+    why: {
+      detailed: 'Die antreibende Kraft muss **alle** Körper beschleunigen, die am Seil hängen, denn sie werden gemeinsam schneller. Im Nenner steht darum die Summe aller Massen, nicht die Masse eines einzelnen Körpers.',
+      short: 'Alle Massen am Seil werden beschleunigt.',
+    },
+  },
+  {
+    id: 'phys-rol-massen-vertauscht',
+    course: KRAEFTE,
+    name: 'Falsche Masse treibt an',
+    wrongFormula: T`a = \frac{m_1}{m_1 + m_2}\,g`,
+    why: {
+      detailed: 'Angetrieben werden die Körper von der Gewichtskraft des **hängenden** Körpers. Der Körper auf dem Tisch wird nur mitgezogen; seine Gewichtskraft trägt der Tisch.',
+      short: 'Es zieht die Gewichtskraft des hängenden Körpers.',
+    },
+  },
+  {
+    id: 'phys-rol-gegengewicht-vergessen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft des anderen Körpers vergessen',
+    wrongFormula: T`a = \frac{m_2}{m_1 + m_2}\,g`,
+    why: {
+      detailed: 'Auch der leichtere Körper hängt und wird von seiner Gewichtskraft nach unten gezogen, auf der anderen Seite der Rolle. Antreibend wirkt nur der **Unterschied** der beiden Gewichtskräfte.',
+      short: 'Beide Gewichtskräfte ziehen, gegeneinander.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-gewicht',
+    course: KRAEFTE,
+    name: 'Seilkraft gleich der Gewichtskraft des hängenden Körpers',
+    wrongFormula: T`F_\mathrm{S} = m_2\,g`,
+    why: {
+      detailed: T`So groß wäre die Seilkraft nur, wenn der Körper ruht oder gleichförmig läuft. Wird er schneller, ist die Summe der Kräfte an ihm nicht $0$, sondern $m\,a$: Seilkraft und Gewichtskraft sind dann verschieden groß.`,
+      short: 'Er wird schneller, also kein Gleichgewicht.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-gesamtmasse',
+    course: KRAEFTE,
+    name: 'Seilkraft mit der Masse beider Körper',
+    wrongFormula: T`F_\mathrm{S} = (m_1 + m_2)\,a`,
+    why: {
+      detailed: T`Das Seil zieht waagerecht nur am Körper auf dem Tisch; den hängenden Körper treibt seine Gewichtskraft. $(m_1 + m_2)\,a$ ist die resultierende Kraft auf beide Körper zusammen, nicht die Kraft im Seil.`,
+      short: 'Das Seil beschleunigt nur den Körper, an dem es allein zieht.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-vorzeichen',
+    course: KRAEFTE,
+    name: 'Richtung der Beschleunigung im Ansatz vertauscht',
+    wrongFormula: T`F_\mathrm{S} = m_2\,(g + a)`,
+    why: {
+      detailed: 'Lege die Achse in die Richtung, in die der Körper schneller wird: Kräfte in diese Richtung zählen positiv, Kräfte dagegen negativ, und ihre Summe ist $m\\,a$. Die Kraft in Richtung der Beschleunigung ist dann die größere.',
+      short: 'Die größere Kraft zeigt in Richtung der Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-rol-seil-ohne-g',
+    course: KRAEFTE,
+    name: 'Gewichtskraft am hängenden Körper vergessen',
+    wrongFormula: T`F_\mathrm{S} = m_1\,a`,
+    why: {
+      detailed: 'An einem hängenden Körper zieht außer dem Seil auch seine Gewichtskraft. Beide gehören in die Summe der Kräfte; das Seil allein beschleunigt ihn nicht.',
+      short: 'Am hängenden Körper zieht auch die Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-masse',
+    course: KRAEFTE,
+    name: 'Reibung mit der falschen Masse',
+    wrongFormula: T`F_\mathrm{R} = \mu\,m_2\,g`,
+    why: {
+      detailed: T`Reibung entsteht dort, wo ein Körper aufliegt. Die Normalkraft ist die Kraft, mit der **dieser** Körper auf die Unterlage drückt; nur seine Masse gehört in $\mu\,F_\mathrm{N}$. In einer Kette reibt jeder Körper, der aufliegt.`,
+      short: 'Nur aufliegende Körper reiben, jeder mit seiner Masse.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-gesamt',
+    course: KRAEFTE,
+    name: 'Reibung auch am hängenden Körper',
+    wrongFormula: T`F_\mathrm{R} = \mu\,(m_1 + m_2)\,g`,
+    why: {
+      detailed: 'Der hängende Körper berührt keine Unterlage: An ihm gibt es keine Normalkraft und darum keine Reibung.',
+      short: 'Der hängende Körper liegt nirgends auf.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-plus',
+    course: KRAEFTE,
+    name: 'Reibung mit falschem Vorzeichen',
+    wrongFormula: T`m_1\,a = F_\mathrm{S} + \mu\,m_1\,g`,
+    why: {
+      detailed: 'Reibung wirkt immer gegen die Bewegung. Sie bremst und wird darum von der antreibenden Kraft abgezogen, nicht addiert.',
+      short: 'Reibung bremst.',
+    },
+  },
+  {
+    id: 'phys-rol-reibung-vergessen',
+    course: KRAEFTE,
+    name: 'Reibung vergessen',
+    wrongFormula: T`a = \frac{m_2\,g}{m_1 + m_2}`,
+    why: {
+      detailed: 'Der Körper rutscht oder rollt über eine Unterlage mit Reibung. Die Reibungskraft wirkt gegen die Bewegung und gehört in den Ansatz; ohne sie stimmt die Summe der Kräfte nicht.',
+      short: 'Die Reibung gehört in die Summe der Kräfte.',
+    },
+  },
+  {
+    id: 'phys-rol-gleit-statt-haft',
+    course: KRAEFTE,
+    name: 'Gleitreibungszahl beim Haften',
+    wrongFormula: T`F_\mathrm{H,max} = \mu_\mathrm{G}\,m_1\,g`,
+    why: {
+      detailed: T`Solange der Körper ruht, entscheidet die Haftreibung: Sie kann höchstens $\mu_\mathrm{H}\,F_\mathrm{N}$ aufbringen. Die Gleitreibungszahl gilt erst, wenn er rutscht.`,
+      short: 'Ruht er, gilt die Haftreibungszahl.',
+    },
+  },
+  {
+    id: 'phys-rol-anlaufen-immer',
+    course: KRAEFTE,
+    name: 'Körper setzt sich immer in Bewegung',
+    wrongFormula: T`m_2 > 0 \Rightarrow a > 0`,
+    why: {
+      detailed: 'Ein hängender Körper zieht zwar immer, aber die Haftreibung hält dagegen, bis zu ihrem Höchstwert. Erst wenn die ziehende Kraft größer ist als die größte Haftreibungskraft, rutscht der Körper los.',
+      short: 'Die Haftreibung kann ihn festhalten.',
+    },
+  },
+  {
+    id: 'phys-rol-anlaufen-massen',
+    course: KRAEFTE,
+    name: 'Massen statt Kräfte verglichen',
+    wrongFormula: T`m_2 > m_1`,
+    why: {
+      detailed: T`Ob der Körper losrutscht, entscheidet der Vergleich zweier Kräfte: der ziehenden Kraft $m_2\,g$ mit der größten Haftreibungskraft $\mu_\mathrm{H}\,m_1\,g$. Auch ein leichter hängender Körper kann einen schweren auf glatter Unterlage ziehen.`,
+      short: 'Kräfte vergleichen, nicht Massen.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-gleit',
+    course: KRAEFTE,
+    name: 'Haftreibungszahl beim Gleiten',
+    wrongFormula: T`F_\mathrm{R} = \mu_\mathrm{H}\,m_1\,g`,
+    why: {
+      detailed: T`Rutscht der Körper, wirkt Gleitreibung mit $\mu_\mathrm{G}$. Die Haftreibungszahl sagt nur, wie viel Kraft nötig ist, damit er überhaupt losrutscht.`,
+      short: 'Beim Rutschen gilt die Gleitreibungszahl.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-maximal',
+    course: KRAEFTE,
+    name: T`Haftreibung immer gleich $\mu_\mathrm{H}\,F_\mathrm{N}$`,
+    wrongFormula: T`F_\mathrm{H} = \mu_\mathrm{H}\,m_1\,g`,
+    why: {
+      detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der **Höchstwert** der Haftreibung. Ruht der Körper, ist die Summe der Kräfte an ihm $0$: Die Haftreibung ist nur so groß, wie sie dafür sein muss.`,
+      short: 'Die Haftreibung ist nur so groß wie nötig.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-gleich-last',
+    course: KRAEFTE,
+    name: 'Gleitreibung gleich der ziehenden Kraft',
+    wrongFormula: T`F_\mathrm{R} = m_2\,g`,
+    why: {
+      detailed: T`Gleich groß wären Reibung und Zug nur, wenn der Körper ruht oder gleichförmig rutscht. Hier wird er schneller; die Gleitreibung hängt nur von $\mu_\mathrm{G}$ und der Normalkraft ab.`,
+      short: 'Gleitreibung ist μ_G mal Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-rol-haft-unbegrenzt',
+    course: KRAEFTE,
+    name: 'Haftreibung ohne Höchstwert',
+    wrongFormula: T`F_\mathrm{H} > \mu_\mathrm{H}\,F_\mathrm{N}`,
+    why: {
+      detailed: T`Die Haftreibung passt sich an, aber nur bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Zieht man stärker, kann sie nicht mehr mithalten, und der Körper rutscht.`,
+      short: 'Die Haftreibung hat einen Höchstwert.',
+    },
+  },
+  {
+    id: 'phys-rol-anteil-umgedreht',
+    course: KRAEFTE,
+    name: 'Verhältnis der Massen umgedreht',
+    wrongFormula: T`F_{\mathrm{S},1} = \frac{m_1 + m_2 + m_3}{m_2 + m_3}\,F`,
+    why: {
+      detailed: 'Ein Seil zieht den Teil der Kette, der hinter ihm hängt, und ein Teil braucht nur einen Teil der Kraft: Im Verhältnis steht die Masse dahinter oben, die ganze Masse unten. Umgedreht käme eine Seilkraft heraus, die größer ist als die Zugkraft vorn.',
+      short: 'Masse dahinter durch ganze Masse.',
+    },
+  },
+  {
+    id: 'phys-rol-teilmasse-davor',
+    course: KRAEFTE,
+    name: 'Masse vor dem Seil statt dahinter',
+    wrongFormula: T`F_{\mathrm{S},1} = m_1\,a`,
+    why: {
+      detailed: T`Ein Seil zieht nur die Körper, die **hinter** ihm hängen. Die Körper davor werden von der Zugkraft vorn gezogen, nicht von diesem Seil.`,
+      short: 'Das Seil zieht, was hinter ihm hängt.',
+    },
+  },
+  {
+    id: 'phys-rol-nur-naechster',
+    course: KRAEFTE,
+    name: 'Nur den nächsten Körper gezählt',
+    wrongFormula: T`F_{\mathrm{S},1} = m_2\,a`,
+    why: {
+      detailed: 'Das Seil muss alle Körper hinter sich beschleunigen, auch die, die an weiteren Seilen hängen: Deren Seil zieht am nächsten Körper nach hinten.',
+      short: 'Alle Körper dahinter zählen.',
+    },
+  },
+  {
+    id: 'phys-rol-teilmasse-dazu',
+    course: KRAEFTE,
+    name: 'Körper vor dem Seil mitgezählt',
+    wrongFormula: T`F_{\mathrm{S},2} = (m_2 + m_3)\,a`,
+    why: {
+      detailed: 'Der Körper direkt vor dem Seil wird von dem Seil vor ihm gezogen. Ein Seil zieht nur, was hinter ihm hängt.',
+      short: 'Der Körper davor gehört nicht dazu.',
+    },
+  },
+  {
+    id: 'phys-rol-ganze-kraft',
+    course: KRAEFTE,
+    name: 'In jedem Seil die ganze Zugkraft',
+    wrongFormula: T`F_{\mathrm{S},1} = F`,
+    why: {
+      detailed: T`Die Zugkraft $F$ beschleunigt die ganze Kette. Jedes Seil muss nur den Teil hinter sich ziehen; je weiter hinten, desto weniger Masse hängt daran und desto kleiner ist die Kraft im Seil.`,
+      short: 'Jedes Seil zieht nur einen Teil der Kette.',
+    },
+  },
+  {
+    id: 'phys-rol-kette-hinten',
+    course: KRAEFTE,
+    name: 'Hinterstes Seil trägt am meisten',
+    wrongFormula: T`F_{\mathrm{S},2} > F_{\mathrm{S},1}`,
+    why: {
+      detailed: 'Am hintersten Seil hängt nur der letzte Körper. Weiter vorn muss ein Seil mehr Körper ziehen; dort ist die Kraft am größten.',
+      short: 'Vorn hängt mehr Masse am Seil.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))
@@ -3170,6 +3421,8 @@ export const KRAEFTE_BORROWED: readonly string[] = [
   'phys-bew-faktor-linear',
   'phys-bew-faktor-quadrat',
   'phys-bew-faktor-kehrwert',
+  // seit 3b-2 (Seile und Rollen): Fallzeit an der Rolle
+  'phys-bew-wurzel-vergessen',
 ]
 
 export function physErrorRule(id: string): PhysErrorRule {
