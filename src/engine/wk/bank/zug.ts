@@ -2,16 +2,20 @@ import type { Explanation, MatchQuestion, MultiChoice, OrderQuestion, QuestionBa
 import { E_MODULI } from '../materials.ts'
 
 // Wissensfragen im Thema „Zugversuch“ (M5 Schritt 4a-1: sechs je Stufe in den Unterthemen „Spannung, Dehnung und Hooke“ und
-// „Kennwerte aus der Kurve“). In eigenen Worten nach docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln in
+// „Kennwerte aus der Kurve“; Schritt 4a-2a: drei je Stufe zu Kennwerten aus Messwerten und zur bleibenden Dehnung, Nummern
+// 107–109, 207–209, 307–309). In eigenen Worten nach docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln in
 // docs/REGELN-WERKSTOFFKUNDE.md. Nummern: Stufe · 100 + laufende Nummer, nie neu vergeben, gelöschte kommen in retired.
-// Unterthemen: hooke, kennwerte (dazu kommen maschine, proben, vergleich in 4a-2 und 4b). Die Rechnungen erzeugen
-// generators/zugHooke.ts und generators/zugTippen.ts. Zahlen in Fragen kommen aus der Kennwerttabelle, nie von Hand.
+// Unterthemen: hooke, kennwerte (dazu kommen maschine, proben, vergleich in 4a-2c und 4b). Die Rechnungen erzeugen
+// generators/zugHooke.ts, generators/zugTippen.ts und generators/zugMesswerte.ts. Zahlen in Fragen kommen aus der
+// Kennwerttabelle, nie von Hand.
 
 const T = String.raw
 const KAPITEL = 'Skript Kapitel 2'
 const HOOKE_KARTE = ['wk-zv-hooke']
 const KURVE_KARTE = ['wk-zv-kurve']
 const DEHNGRENZE_KARTE = ['wk-zv-dehngrenze']
+const MESSWERTE_KARTE = ['wk-zv-messwerte']
+const BLEIBEND_KARTE = ['wk-zv-bleibend']
 
 type MultiSpec = Omit<MultiChoice, 'kind' | 'level' | 'correct'> & { correct: readonly string[] }
 const multiAt =
@@ -200,6 +204,82 @@ const REH = single({
   ref: KAPITEL,
 })
 
+// Kennwerte aus Messwerten (Schritt 4a-2a)
+
+const BRUCHEINSCHNUERUNG = single({
+  id: 'wk-zv-brucheinschnuerung',
+  no: 107,
+  level: 1,
+  fact: 'zv-brucheinschnuerung',
+  part: 'kennwerte',
+  title: 'Brucheinschnürung',
+  prompt: T`Was gibt die Brucheinschnürung $Z$ an?`,
+  correct: { id: 'r', text: T`Um wie viel Prozent der Querschnitt an der Bruchstelle gegenüber $S_0$ abgenommen hat` },
+  wrong: [
+    { id: 'f1', text: 'Um wie viel Prozent sich die Messlänge der Probe bis zum Bruch verlängert hat', misconception: 'wk-mis-zv-z-dehnung', why: why(T`Die Verlängerung der Messlänge bis zum Bruch ist schon ein eigener Kennwert, die Bruchdehnung $A$. Die Einschnürung zeigt sich an einer anderen Größe der Probe: Was wird beim Einschnüren kleiner?`, 'Die Verlängerung der Messlänge ist die Bruchdehnung.') },
+    { id: 'f2', text: 'Wie viel Prozent des Querschnitts an der Bruchstelle noch übrig bleiben', misconception: 'wk-mis-zv-z-rest', why: why('Prüfe am Grenzfall: Eine Probe, die sich gar nicht einschnürt, behält ihren ganzen Querschnitt. Welcher Wert sollte dann für die Einschnürung herauskommen, und welcher käme mit dieser Antwort heraus?', 'Grenzfall: ohne Einschnürung keine Einschnürung.') },
+    { id: 'f3', text: T`Um wie viele Millimeter der Durchmesser an der Bruchstelle gegenüber $d_0$ kleiner geworden ist`, misconception: 'wk-mis-zv-z-durchmesser', why: why('Ein Wert in Millimetern hinge davon ab, wie dick die Probe war; Kennwerte sollen aber für den Werkstoff gelten. Außerdem steht die Brucheinschnürung in Prozent.', 'Ein Kennwert in Millimetern hinge von der Probengröße ab.') },
+    { id: 'f4', text: T`Wie spröde der Werkstoff ist: Je größer $Z$, desto spröder`, misconception: 'wk-mis-zv-z-sproede', why: why('Spröde Werkstoffe brechen, ohne sich vorher nennenswert bleibend zu verformen. Was müsste dann mit dem Querschnitt an der Bruchstelle geschehen?', 'Spröde Werkstoffe verformen sich vor dem Bruch kaum.') },
+  ],
+  hint: 'Was wird an der Stelle, an der die Probe reißt, kleiner? Und worauf bezieht man das, damit dicke und dünne Proben vergleichbar sind?',
+  explanation: {
+    detailed: T`$Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%$: die Abnahme des Querschnitts an der Bruchstelle, bezogen auf den Querschnitt $S_0$ vor dem Versuch. Ein großes $Z$ heißt, die Probe hat sich vor dem Bruch stark eingeschnürt: Der Werkstoff ist zäh.`,
+    short: T`$Z$: Abnahme des Querschnitts an der Bruchstelle in Prozent von $S_0$.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: KAPITEL,
+})
+
+const Z_ZAEH = single({
+  id: 'wk-zv-z-zaeh',
+  no: 108,
+  level: 1,
+  fact: 'zv-z-zaeh',
+  part: 'kennwerte',
+  title: 'Große und kleine Einschnürung',
+  prompt: T`Probe P hat sich vor dem Bruch stark eingeschnürt (großes $Z$), Probe Q kaum (kleines $Z$). Was folgt daraus?`,
+  correct: { id: 'r', text: 'P ist zäher: Sie hat sich vor dem Bruch stärker bleibend verformt' },
+  wrong: [
+    { id: 'f1', text: 'Q ist zäher, weil ihr Querschnitt fast unverändert geblieben ist', misconception: 'wk-mis-zv-z-sproede', why: why('Zäh heißt: Der Werkstoff nimmt vor dem Bruch viel Energie auf, indem er sich bleibend verformt. Prüfe, welche der beiden Proben sich vor dem Bruch mehr verformt hat.', 'Zäh heißt: viel bleibende Verformung vor dem Bruch.') },
+    { id: 'f2', text: 'P ist spröder, weil eine starke Einschnürung eine Schwachstelle zeigt', misconception: 'wk-mis-zv-z-sproede', why: why('Die Einschnürung entsteht erst, nachdem sich die Probe lange gleichmäßig bleibend verformt hat. Spröde Werkstoffe brechen dagegen fast ohne Verformung. Passt eine starke Einschnürung zu einem spröden Bruch?', 'Spröde Werkstoffe brechen fast ohne Verformung.') },
+    { id: 'f3', text: T`Q hat sich stärker verformt, weil $Z$ angibt, wie viel vom Querschnitt übrig bleibt`, misconception: 'wk-mis-zv-z-rest', why: why('Prüfe am Namen Brucheinschnürung: Soll der Kennwert bei stärkerer Einschnürung größer oder kleiner werden?', 'Wächst der Kennwert mit der Einschnürung?') },
+    { id: 'f4', text: T`P hat sich stärker verlängert; über die Zähigkeit sagt $Z$ nichts aus`, misconception: 'wk-mis-zv-z-dehnung', why: why(T`$Z$ beschreibt nicht die Verlängerung, sondern was an der Bruchstelle geschieht. Und starke Verformung vor dem Bruch hat sehr wohl mit Zähigkeit zu tun: Was heißt zäh?`, 'Z beschreibt die Bruchstelle, nicht die Verlängerung.') },
+  ],
+  hint: 'Zäh heißt: viel Energie durch bleibende Verformung aufnehmen, bevor der Werkstoff bricht. Welche Probe hat sich vor dem Bruch stärker verformt?',
+  explanation: {
+    detailed: T`Ein großes $Z$ heißt: An der Bruchstelle hat der Querschnitt stark abgenommen; die Probe hat sich vor dem Bruch stark bleibend verformt und dabei viel Energie aufgenommen. P ist also zäher. Spröde Werkstoffe brechen fast ohne Einschnürung, mit glatter Bruchfläche.`,
+    short: T`Großes $Z$: viel Verformung vor dem Bruch, zäh.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: KAPITEL,
+})
+
+const VERHAELTNIS = multiAt(1)({
+  id: 'wk-zv-verhaeltnis',
+  no: 109,
+  fact: 'zv-verhaeltnis',
+  part: 'kennwerte',
+  title: 'Streckgrenzenverhältnis',
+  prompt: 'Welche Aussagen zum Streckgrenzenverhältnis stimmen? Wähle alle richtigen Aussagen.',
+  correct: [
+    'Es ist die Streckgrenze geteilt durch die Zugfestigkeit und deshalb kleiner als 1.',
+    'Ein kleines Verhältnis spricht für gute Umformbarkeit.',
+    T`Bei ausgeprägter Streckgrenze nimmt man die obere Streckgrenze $R_{eH}$.`,
+  ],
+  wrong: [
+    { id: 'f1', text: 'Ein Verhältnis nahe 1 spricht für gute Umformbarkeit.', misconception: 'wk-mis-zv-verhaeltnis-gross', why: why('Umformen heißt bleibend verformen, ohne dass das Bauteil reißt. Zwischen welchen beiden Kennwerten geschieht das, und wie viel Platz bleibt dort, wenn sie fast gleich sind?', 'Wie viel Spielraum bleibt zwischen Streckgrenze und Zugfestigkeit?') },
+    { id: 'f2', text: 'Es sagt nur etwas über die Festigkeit, nicht über die Umformbarkeit.', misconception: 'wk-mis-zv-verhaeltnis-festigkeit', why: why('Ein sehr fester und ein weicher Werkstoff können dasselbe Verhältnis haben; über die Festigkeit allein sagt es also wenig. Es vergleicht den Beginn der bleibenden Verformung mit der Zugfestigkeit. Wofür ist dieser Abstand wichtig?', 'Ein fester und ein weicher Werkstoff können dasselbe Verhältnis haben.') },
+    { id: 'f3', text: T`Bei ausgeprägter Streckgrenze nimmt man die untere Streckgrenze $R_{eL}$, weil die Probe dort fließt.`, misconception: 'wk-mis-zv-verhaeltnis-rel', why: why('Das Verhältnis vergleicht den Beginn der bleibenden Verformung mit der Zugfestigkeit. Wo auf der Kurve beginnt sie: an der Spitze am Ende der Geraden oder erst beim Fließen danach?', 'Wo beginnt die bleibende Verformung?') },
+  ],
+  hint: 'Umformen heißt bleibend verformen, ohne dass das Teil reißt. Zwischen welchen beiden Kennwerten geschieht das?',
+  explanation: {
+    detailed: T`Das Streckgrenzenverhältnis ist $\frac{R_{eH}}{R_m}$ bzw. $\frac{R_{p0,2}}{R_m}$, also kleiner als 1. Bei ausgeprägter Streckgrenze steht die obere darin, weil dort die bleibende Verformung beginnt. Ist es klein, bleibt zwischen Streckgrenze und Zugfestigkeit viel Spielraum für bleibende Verformung: Der Werkstoff lässt sich gut umformen.`,
+    short: T`Klein heißt gut umformbar; oben $R_{eH}$ bzw. $R_{p0,2}$, unten $R_m$.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: KAPITEL,
+})
+
 // ================================================================ Vertiefung
 
 const WARUM_SPANNUNG = single({
@@ -345,6 +425,85 @@ const RP_BESTIMMEN = single({
     short: T`Parallele zur Hookeschen Geraden bei $0{,}2\,\%$, Schnitt mit der Kurve.`,
   },
   cards: DEHNGRENZE_KARTE,
+  ref: KAPITEL,
+})
+
+// Kennwerte aus Messwerten und bleibende Dehnung (Schritt 4a-2a)
+
+const LU_BLEIBEND = single({
+  id: 'wk-zv-lu-bleibend',
+  no: 207,
+  level: 2,
+  fact: 'zv-lu-bleibend',
+  part: 'kennwerte',
+  title: 'Messlänge nach dem Bruch',
+  prompt: T`Nach dem Bruch legt man die beiden Hälften der Probe aneinander und misst die Messlänge $L_u$. Warum ergibt das die bleibende Bruchdehnung $A$ und nicht die Gesamtdehnung $A_t$?`,
+  correct: { id: 'r', text: 'Die Probe ist nach dem Bruch entlastet: Der elastische Anteil ist zurückgefedert' },
+  wrong: [
+    { id: 'f1', text: 'Es ergibt doch die Gesamtdehnung; die bleibende Dehnung liest man nur an der Kurve ab', misconception: 'wk-mis-zv-gesamt-bleibend', why: why('Was geschieht mit dem elastischen Anteil der Dehnung, wenn die Kraft beim Bruch plötzlich wegfällt? Ist er in den Bruchstücken noch enthalten?', 'Was macht der elastische Anteil, wenn die Kraft wegfällt?') },
+    { id: 'f2', text: 'Weil die Probe beim Bruch auf ihrer Kurve bis zum Ursprung zurückläuft', misconception: 'wk-mis-zv-entlastung-kurve', why: why(T`Liefe die Probe beim Entlasten auf der Kurve zurück, bliebe gar keine Dehnung übrig, und $L_u$ wäre so lang wie $L_0$. Auf welcher Linie verläuft die Entlastung wirklich?`, T`Dann wäre $L_u$ so lang wie $L_0$.`) },
+    { id: 'f3', text: 'Weil die elastische Dehnung nach dem Bruch in bleibende Dehnung übergeht', misconception: 'wk-mis-zv-elastisch-bleibt', why: why('Elastisch heißt: Die Verformung geht beim Entlasten zurück, und das gilt auch beim Bruch. Wird dabei aus elastischer Dehnung bleibende?', 'Elastisch heißt: Die Verformung geht zurück.') },
+    { id: 'f4', text: T`Weil man so nur die Gleichmaßdehnung $A_g$ erhält, die man auch $A$ nennt`, misconception: 'wk-mis-zv-ag-a' },
+  ],
+  hint: 'Was geschieht im Augenblick des Bruchs mit der Kraft, und was macht dann der elastische Teil der Dehnung?',
+  explanation: {
+    detailed: T`Beim Bruch fällt die Kraft weg. Der elastische Anteil $\frac{\sigma_\text{Bruch}}{E}$ federt sofort zurück, parallel zur Hookeschen Geraden. An den aneinandergelegten Hälften misst man deshalb nur die bleibende Verlängerung $L_u - L_0$: $A = \frac{L_u - L_0}{L_0} \cdot 100\,\%$. Die Gesamtdehnung $A_t = A + \frac{\sigma_\text{Bruch}}{E}$ zeigt nur ein Extensometer im Augenblick des Bruchs.`,
+    short: T`Nach dem Bruch entlastet: $L_u$ zeigt die bleibende Bruchdehnung $A$.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: 'Ergänzung',
+})
+
+const KENNWERTE_ZUORDNEN = match({
+  id: 'wk-zv-kennwerte-zuordnen',
+  no: 208,
+  level: 2,
+  fact: 'zv-kennwerte-zuordnen',
+  part: 'kennwerte',
+  title: 'Kennwerte aus Messwerten',
+  prompt: 'Ordne jedem Kennwert zu, wie man ihn aus den Messwerten einer Rundprobe berechnet.',
+  pairs: [
+    { id: 'reh', left: T`$R_{eH}$`, right: T`Kraft an der Spitze am Ende der Geraden durch $S_0$` },
+    { id: 'rm', left: T`$R_m$`, right: T`Höchstkraft durch $S_0$` },
+    { id: 'a', left: T`$A$`, right: T`bleibende Verlängerung $L_u - L_0$ durch $L_0$` },
+    { id: 'z', left: T`$Z$`, right: T`Abnahme des Querschnitts $S_0 - S_u$ durch $S_0$` },
+    { id: 'verh', left: 'Streckgrenzenverhältnis', right: T`$R_{eH}$ durch $R_m$` },
+  ],
+  traps: [
+    { pair: 'rm', right: T`Kraft an der Spitze am Ende der Geraden durch $S_0$`, misconception: 'wk-mis-zv-rm-re' },
+    { pair: 'z', right: T`bleibende Verlängerung $L_u - L_0$ durch $L_0$`, misconception: 'wk-mis-zv-z-dehnung' },
+    { pair: 'a', right: T`Abnahme des Querschnitts $S_0 - S_u$ durch $S_0$`, misconception: 'wk-mis-zv-z-dehnung' },
+  ],
+  hint: T`Spannungen sind Kräfte durch $S_0$, Dehnungen Verlängerungen durch $L_0$. Welche Kraft und welche Größe gehört zu welchem Namen?`,
+  explanation: {
+    detailed: T`$R_{eH} = \frac{F_{eH}}{S_0}$ mit der Kraft an der Spitze, $R_m = \frac{F_m}{S_0}$ mit der Höchstkraft. $A = \frac{L_u - L_0}{L_0}$ bezieht die bleibende Verlängerung auf die Messlänge, $Z = \frac{S_0 - S_u}{S_0}$ die Abnahme des Querschnitts auf den Querschnitt vor dem Versuch; beide stehen in Prozent. Das Streckgrenzenverhältnis ist $\frac{R_{eH}}{R_m}$.`,
+    short: T`Kräfte durch $S_0$, Verlängerung durch $L_0$, Abnahme des Querschnitts durch $S_0$.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: 'Ergänzung',
+})
+
+const ENTLASTEN = single({
+  id: 'wk-zv-entlasten',
+  no: 209,
+  level: 2,
+  fact: 'zv-entlasten',
+  part: 'kennwerte',
+  title: 'Entlasten nach dem Fließen',
+  prompt: 'Ein Blech wird über die Streckgrenze hinaus gezogen und dann ganz entlastet. Was geschieht dabei mit seiner Dehnung?',
+  correct: { id: 'r', text: T`Der elastische Anteil $\frac{\sigma}{E}$ geht zurück, der bleibende Anteil bleibt` },
+  wrong: [
+    { id: 'f1', text: 'Die ganze Dehnung bleibt, weil die Streckgrenze überschritten war', misconception: 'wk-mis-zv-elastisch-bleibt', why: why('Auch über der Streckgrenze verformt sich der Werkstoff zum Teil elastisch, sonst gäbe es beim Umformen keine Rückfederung. Was geschieht mit einem elastischen Teil beim Entlasten?', 'Auch über der Streckgrenze gibt es einen elastischen Teil.') },
+    { id: 'f2', text: 'Die ganze Dehnung geht zurück, solange das Blech nicht gerissen ist', misconception: 'wk-mis-zv-hooke-ueberall', why: why('Ganz zurück geht eine Verformung nur, solange sie elastisch ist. Bis zu welcher Spannung ist das so, und wo lag die Spannung hier?', 'Ganz zurück geht nur eine elastische Verformung.') },
+    { id: 'f3', text: 'Die Dehnung geht auf der σ-ε-Kurve zurück bis zum Ursprung', misconception: 'wk-mis-zv-entlastung-kurve', why: why('Dann bliebe am Ende gar keine Dehnung übrig, auch nach dem Fließen nicht. Beim Entlasten verhält sich der Werkstoff wie am Anfang der Kurve: Welche Steigung hat die Linie, auf der er zurückläuft?', 'Dann bliebe nach dem Fließen gar nichts übrig.') },
+    { id: 'f4', text: 'Der bleibende Anteil geht zurück, der elastische Anteil bleibt', misconception: 'wk-mis-zv-elastisch-bleibt', why: why('Prüfe die Namen: Elastisch heißt, die Verformung geht beim Entlasten zurück; bleibend heißt, sie bleibt. Passt die Antwort zu den Namen?', 'Prüfe die Namen der beiden Anteile.') },
+  ],
+  hint: 'Beim Entlasten verhält sich der Werkstoff wie auf der Hookeschen Geraden. Welcher Teil der Dehnung gehört zu ihr?',
+  explanation: {
+    detailed: T`Beim Entlasten läuft die Probe auf einer Geraden parallel zur Hookeschen Geraden zurück. Dabei geht der elastische Anteil $\frac{\sigma}{E}$ zurück, der bleibende bleibt: $\varepsilon_\text{bl} = \varepsilon_\text{ges} - \frac{\sigma}{E}$. Deshalb federt ein umgeformtes Blech immer ein Stück zurück.`,
+    short: 'Der elastische Anteil geht zurück, der bleibende bleibt.',
+  },
+  cards: BLEIBEND_KARTE,
   ref: KAPITEL,
 })
 
@@ -507,8 +666,109 @@ const DEHNUNGEN_ORDNEN = order({
   ref: KAPITEL,
 })
 
+// Kennwerte aus Messwerten und bleibende Dehnung (Schritt 4a-2a)
+
+const RM_S0 = single({
+  id: 'wk-zv-rm-s0',
+  no: 307,
+  level: 3,
+  fact: 'zv-rm-s0',
+  part: 'kennwerte',
+  title: T`$R_m$ mit $S_0$`,
+  prompt: T`Warum teilt man für $R_m$ die Höchstkraft $F_m$ durch $S_0$ und nicht durch den kleinsten Querschnitt $S_u$ an der Bruchstelle?`,
+  correct: { id: 'r', text: T`Weil alle Spannungen der Kurve Nennspannungen sind und $F_m$ vor der Einschnürung wirkt` },
+  wrong: [
+    { id: 'f1', text: T`Durch $S_u$ wäre es richtiger; $S_0$ nimmt man nur, weil sich $S_u$ schlecht messen lässt`, misconception: 'wk-mis-zv-querschnitt-bruch', why: why('Wann wirkt die Höchstkraft: vor oder nach der Einschnürung? Und gab es den kleinsten Querschnitt zu diesem Zeitpunkt schon?', 'Gab es den kleinsten Querschnitt bei der Höchstkraft schon?') },
+    { id: 'f2', text: T`Weil die Höchstkraft im Augenblick des Bruchs wirkt, und da ist der Querschnitt noch $S_0$`, misconception: 'wk-mis-zv-rm-bruch', why: why('Prüfe, wo auf der Kurve die Höchstkraft liegt und wo die Probe bricht: Fallen die beiden Stellen zusammen?', 'Liegen Höchstkraft und Bruch an derselben Stelle?') },
+    { id: 'f3', text: 'Weil es nur auf die Höchstkraft ankommt; durch welchen Querschnitt man teilt, ist für den Kennwert gleich', misconception: 'wk-mis-zv-spannung-kraft', why: why('Es ist nicht gleich: Durch einen kleineren Querschnitt geteilt, käme eine viel größere Spannung heraus. Eine Spannung hängt von der Fläche ab, auf die man die Kraft bezieht.', 'Eine Spannung hängt von der Fläche ab.') },
+    { id: 'f4', text: 'Weil man so eine höhere und damit auf der sicheren Seite liegende Zugfestigkeit erhält', misconception: 'wk-mis-zv-spannung-mal' },
+  ],
+  hint: 'Wann im Versuch wirkt die Höchstkraft, und wann entsteht der kleinste Querschnitt an der Bruchstelle?',
+  explanation: {
+    detailed: T`Alle Spannungen der σ-ε-Kurve sind Nennspannungen $\frac{F}{S_0}$; nur so lassen sich Proben und Werkstoffe vergleichen. Die Höchstkraft $F_m$ wirkt außerdem am Ende der gleichmäßigen Dehnung: Da ist die Probe noch überall gleich dick. Die starke Verjüngung bis $S_u$ entsteht erst danach in der Einschnürung. $\frac{F_m}{S_u}$ wäre deshalb keine Zugfestigkeit.`,
+    short: T`Nennspannung mit $S_0$; $F_m$ wirkt vor der Einschnürung.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: KAPITEL,
+})
+
+const A_Z_AUSSAGEN = multiAt(3)({
+  id: 'wk-zv-a-z-aussagen',
+  no: 308,
+  fact: 'zv-a-z-aussagen',
+  part: 'kennwerte',
+  title: 'Bruchdehnung und Brucheinschnürung',
+  prompt: T`Welche Aussagen zu Bruchdehnung $A$ und Brucheinschnürung $Z$ stimmen? Wähle alle richtigen Aussagen.`,
+  correct: ['Beide lassen sich an der gebrochenen, entlasteten Probe messen.', T`$A$ bezieht die bleibende Verlängerung auf die Messlänge $L_0$.`, T`Ein großes $Z$ spricht für einen zähen Werkstoff.`],
+  wrong: [
+    { id: 'f1', text: T`$Z$ bezieht die Abnahme des Querschnitts auf den Querschnitt $S_u$ nach dem Bruch.`, misconception: 'wk-mis-zv-z-su', why: why(T`Prüfe am Grenzfall: Schnürt sich eine Probe sehr stark ein, wird $S_u$ winzig. Was käme mit $S_u$ im Nenner heraus, und kann mehr als der ganze Querschnitt verschwinden?`, T`Grenzfall: Mit $S_u$ im Nenner könnte $Z$ über 100 % liegen.`) },
+    { id: 'f2', text: T`$A$ liest man an der Stelle der Höchstkraft ab.`, misconception: 'wk-mis-zv-ag-a' },
+    { id: 'f3', text: T`Ein großes $Z$ spricht für einen spröden Werkstoff.`, misconception: 'wk-mis-zv-z-sproede', why: why('Wie verhält sich ein spröder Werkstoff vor dem Bruch: Verformt er sich stark oder kaum? Was hieße das für den Querschnitt an der Bruchstelle?', 'Verformt sich ein spröder Werkstoff vor dem Bruch stark?') },
+    { id: 'f4', text: T`$Z$ ist die Abnahme des Durchmessers in Millimetern.`, misconception: 'wk-mis-zv-z-durchmesser' },
+  ],
+  hint: 'Wo und wann misst man die beiden Werte, worauf bezieht man sie, und was heißt eine starke Einschnürung?',
+  explanation: {
+    detailed: T`$A$ und $Z$ misst man nach dem Versuch an den aneinandergelegten Bruchstücken; die Probe ist dann entlastet, beide Werte sind bleibend. $A = \frac{L_u - L_0}{L_0}$ bezieht die Verlängerung auf die Messlänge vor dem Versuch, $Z = \frac{S_0 - S_u}{S_0}$ die Abnahme der Fläche auf den Querschnitt vor dem Versuch. Ein großes $Z$ heißt viel Verformung vor dem Bruch: zäh.`,
+    short: T`Beide bleibend, bezogen auf $L_0$ bzw. $S_0$; großes $Z$ heißt zäh.`,
+  },
+  cards: MESSWERTE_KARTE,
+  ref: 'Ergänzung',
+})
+
+const RUECKFEDERUNG_AL = single({
+  id: 'wk-zv-rueckfederung-al',
+  no: 309,
+  level: 3,
+  fact: 'zv-rueckfederung-al',
+  part: 'kennwerte',
+  title: 'Rückfederung von Stahl und Aluminium',
+  prompt: T`Ein Blech aus Stahl ($E = ${E_MODULI.stahl}\,\mathrm{GPa}$) und eines aus einer Aluminiumlegierung ($E = ${E_MODULI.aluminium}\,\mathrm{GPa}$) werden bei derselben Spannung über ihre Streckgrenze hinaus gezogen und dann entlastet. Was gilt für die Rückfederung?`,
+  correct: { id: 'r', text: T`Das Aluminiumblech federt ${TIMES} so stark zurück, weil $\frac{\sigma}{E}$ ${TIMES} so groß ist` },
+  wrong: [
+    { id: 'f1', text: `Das Stahlblech federt ${TIMES} so stark zurück, weil sein E-Modul ${TIMES} so groß ist wie der von Aluminium`, misconception: 'wk-mis-zv-e-dehnung', why: why(T`Zurück federt der elastische Anteil $\frac{\sigma}{E}$. Steht der E-Modul darin im Zähler oder im Nenner, und was folgt daraus bei gleicher Spannung?`, T`Steht $E$ in $\frac{\sigma}{E}$ oben oder unten?`) },
+    { id: 'f2', text: 'Beide federn gleich stark zurück, weil die Spannung in beiden Blechen gleich ist', misconception: 'wk-mis-zv-spannung-dehnung' },
+    { id: 'f3', text: 'Keines federt zurück, weil über der Streckgrenze die ganze Dehnung bleibt', misconception: 'wk-mis-zv-elastisch-bleibt' },
+    { id: 'f4', text: 'Das Aluminiumblech federt stärker zurück, weil es weniger fest ist als Stahl', misconception: 'wk-mis-zv-e-festigkeit' },
+  ],
+  hint: T`Zurück federt der elastische Anteil $\frac{\sigma}{E}$. Vergleiche ihn bei gleicher Spannung für beide E-Moduln.`,
+  explanation: {
+    detailed: T`Beim Entlasten federt der elastische Anteil $\varepsilon_\text{el} = \frac{\sigma}{E}$ zurück. Bei gleicher Spannung ist er beim kleineren E-Modul größer, hier um den Faktor $\frac{${E_MODULI.stahl}}{${E_MODULI.aluminium}} = ${E_RATIO}$. Darum muss man Aluminium beim Umformen weiter ziehen oder stärker überbiegen als Stahl, damit am Ende dieselbe bleibende Form herauskommt.`,
+    short: T`Rückfederung $\frac{\sigma}{E}$: bei Aluminium ${E_RATIO}-mal so viel.`,
+  },
+  cards: BLEIBEND_KARTE,
+  ref: 'Ergänzung',
+})
+
 export const ZUG_BANK: QuestionBank = {
   course: 'wk-zugversuch',
-  questions: [SPANNUNG, DEHNUNG, HOOKE_BEREICH, RM, ABLAUF_KURVE, REH, WARUM_SPANNUNG, ZWEI_PROBEN, E_VERGLEICH, LUEDERS, NACH_RM, RP_BESTIMMEN, BRUCHDEHNUNG, FESTIGKEIT, UEBERLAST, STELLEN, DICKER, DEHNUNGEN_ORDNEN],
+  questions: [
+    SPANNUNG,
+    DEHNUNG,
+    HOOKE_BEREICH,
+    RM,
+    ABLAUF_KURVE,
+    REH,
+    BRUCHEINSCHNUERUNG,
+    Z_ZAEH,
+    VERHAELTNIS,
+    WARUM_SPANNUNG,
+    ZWEI_PROBEN,
+    E_VERGLEICH,
+    LUEDERS,
+    NACH_RM,
+    RP_BESTIMMEN,
+    LU_BLEIBEND,
+    KENNWERTE_ZUORDNEN,
+    ENTLASTEN,
+    BRUCHDEHNUNG,
+    FESTIGKEIT,
+    UEBERLAST,
+    STELLEN,
+    DICKER,
+    DEHNUNGEN_ORDNEN,
+    RM_S0,
+    A_Z_AUSSAGEN,
+    RUECKFEDERUNG_AL,
+  ],
   retired: [],
 }

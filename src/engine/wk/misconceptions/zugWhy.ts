@@ -119,4 +119,41 @@ export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Am Maximum endet die gleichmäßige Dehnung: Dort liest man die Gleichmaßdehnung $A_g$ ab. Die Bruchdehnung $A$ gehört zum Ende der Kurve, nach der Einschnürung; sie ist größer als $A_g$.`,
     short: T`Am Maximum $A_g$, am Ende der Kurve $A$.`,
   },
+  // Kennwerte aus Messwerten und bleibende Dehnung (Schritt 4a-2a)
+  'wk-mis-zv-z-sproede': {
+    detailed: 'Spröde Werkstoffe brechen, ohne sich vorher nennenswert bleibend zu verformen: Die Bruchfläche ist glatt, der Querschnitt bleibt fast gleich. Eine starke Einschnürung zeigt das Gegenteil, viel bleibende Verformung vor dem Bruch.',
+    short: 'Spröde Werkstoffe brechen fast ohne Einschnürung.',
+  },
+  'wk-mis-zv-z-dehnung': {
+    detailed: T`Bruchdehnung und Brucheinschnürung sind zwei verschiedene Kennwerte der gebrochenen Probe. Die eine bezieht sich auf eine Länge, die Messlänge, die andere auf eine Fläche an der Bruchstelle. Prüfe am Namen: Was wird beim Einschnüren kleiner?`,
+    short: 'Eine Länge oder eine Fläche: Was wird beim Einschnüren kleiner?',
+  },
+  'wk-mis-zv-z-rest': {
+    detailed: 'Der Rest des Querschnitts und seine Abnahme ergänzen sich zu 100 %. Die Brucheinschnürung gibt die Abnahme an: Je stärker sich die Probe einschnürt, desto größer soll der Kennwert werden.',
+    short: 'Z wächst mit der Einschnürung: Es ist die Abnahme, nicht der Rest.',
+  },
+  'wk-mis-zv-z-durchmesser': {
+    detailed: T`Die Brucheinschnürung ist auf den Querschnitt bezogen, also auf eine Fläche, und steht in Prozent. Den Querschnitt rechnet man aus dem Durchmesser mit $\frac{\pi d^2}{4}$; eine Abnahme in Millimetern hinge außerdem von der Größe der Probe ab.`,
+    short: 'Z ist eine Abnahme der Fläche in Prozent, keine Länge.',
+  },
+  'wk-mis-zv-z-su': {
+    detailed: T`Alle Kennwerte des Zugversuchs beziehen sich auf die Probe vor dem Versuch, mit $S_0$ und $L_0$. Bezogen auf $S_u$ könnte die Einschnürung sogar über 100 % liegen, obwohl nie mehr als der ganze Querschnitt verschwinden kann.`,
+    short: T`Bezug ist der Querschnitt $S_0$ vor dem Versuch.`,
+  },
+  'wk-mis-zv-verhaeltnis-gross': {
+    detailed: 'Umformen heißt bleibend verformen, ohne dass das Bauteil reißt. Das geschieht zwischen der Streckgrenze, wo die bleibende Verformung beginnt, und der Zugfestigkeit, wo die Einschnürung beginnt. Liegen beide dicht beieinander, bleibt dafür wenig Spielraum.',
+    short: 'Umformen geschieht zwischen Streckgrenze und Zugfestigkeit.',
+  },
+  'wk-mis-zv-verhaeltnis-festigkeit': {
+    detailed: 'Das Streckgrenzenverhältnis vergleicht zwei Festigkeitswerte miteinander, sagt aber nicht, wie fest ein Werkstoff ist: Ein sehr fester und ein weicher Werkstoff können dasselbe Verhältnis haben. Es beschreibt den Abstand zwischen Beginn der bleibenden Verformung und Zugfestigkeit, also den Spielraum beim Umformen.',
+    short: 'Das Verhältnis vergleicht zwei Festigkeitswerte; es sagt etwas über das Umformen.',
+  },
+  'wk-mis-zv-verhaeltnis-rel': {
+    detailed: T`Das Streckgrenzenverhältnis vergleicht den Beginn der bleibenden Verformung mit der Zugfestigkeit. Bei ausgeprägter Streckgrenze beginnt sie an der Spitze am Ende der Hookeschen Geraden, nicht erst beim Fließen danach.`,
+    short: 'Im Verhältnis steht der Beginn der bleibenden Verformung.',
+  },
+  'wk-mis-zv-entlastung-kurve': {
+    detailed: T`Liefe die Probe beim Entlasten auf der Kurve zurück, bliebe am Ende keine Dehnung übrig, auch nach dem Fließen nicht. Die Entlastung verläuft auf einer Geraden parallel zur Hookeschen Geraden; nur der elastische Teil $\frac{\sigma}{E}$ geht zurück.`,
+    short: 'Entlastet wird parallel zur Hookeschen Geraden, nicht auf der Kurve.',
+  },
 }

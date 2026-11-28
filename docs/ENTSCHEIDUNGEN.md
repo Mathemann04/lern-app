@@ -3442,3 +3442,26 @@ Neue Entscheidungen unten anfügen.
     lassen sich unter `sm` seitlich wischen, mit dem Satz „Das Bild lässt sich seitlich wischen.“ Das gilt auch für das Ergebnisbild des
     geführten Modus.
   - Keine neuen Fehler und Lernkarten; die Texte der Fehler an Verbindungen passten schon für Seil und Berührung (Schritt 2c-2b).
+- 28.11.2026 (M5 Schritt 4a-2a, Spur D, Sitzung entschieden): Kennwerte aus Messwerten und bleibende Dehnung.
+  - **Schritt 4a-2 geteilt** in 4a-2a (Rechnungen aus Messwerten, bleibende Dehnung), 4a-2b (Kennwerte aus der Kurve ablesen mit
+    Raster) und 4a-2c (Zugprüfmaschine beschriften, Ablauf ordnen, Wissensfragen auf 15 je Stufe). Grund wie bei 2, 3 und 4: Jeder Teil
+    soll sicher in eine Sitzung passen; jeder bringt etwas Neues (Rechenart, Bild-Zusatz, neues Bild). In der Lupe abzulesen ginge am
+    Handy nicht genau genug (50 N/mm² sind dort nur wenige Pixel); darum zeigt 4a-2b den Anfang der Kurve groß mit Raster.
+  - **Kein neues Unterthema:** Kennwerte aus Messwerten gehören zum Unterthema „Kennwerte aus der Kurve“, das jetzt „Kennwerte aus
+    Kurve und Messwerten“ heißt; ebenso die bleibende Dehnung (Rückfederungsgerade). Der Plan nennt kein eigenes Unterthema dafür.
+  - **Messwerte aus den erfundenen Kennwerten der Kurve** (`randomSpec`), Rundprobe mit $L_0 = 5\,d_0$, Kräfte auf drei Ziffern, Längen
+    auf Zehntelmillimeter; gerechnet wird mit den gezeigten Werten, und die Angabe zeigt sie ungerundet (beim ersten Versuch stand
+    $L_u = 101{,}6\,\mathrm{mm}$ als „102“ da, fand der Test mit der Gegenrechnung).
+  - **Kraft beim Bruch in jeder Messreihe**, damit „$R_m$ aus der Kraft beim Bruch“ (Denkfehler der Vorlesung: $R_m$ sei die Spannung beim
+    Bruch) als falsche Antwort möglich ist; ebenso $d_u$, damit „$R_m$ durch $S_u$“ vorkommt.
+  - **Streckgrenzenverhältnis:** Ohne ausgeprägte Streckgrenze lagen die falschen Werte (umgedreht, mit der Kraft beim Bruch) meist über 1,
+    die richtige wäre die einzige unter 1 gewesen. Dazu kommt „mit $S_u$ gerechnet“ als falscher Wert unter 1; ein Test prüft das.
+  - **Bleibende Dehnung (Schema 13) nur in Bereichen, wo der elastische Anteil zählt:** bleibende Dehnung 0,2 bis 1,2 %, beim Baustahl im
+    Lüdersbereich bei $R_{eL}$. Mit der Bruchdehnung (über 10 %) läge $\sigma/E$ unter der Toleranz von 6 %, „gesamt statt bleibend“ wäre
+    keine erkennbar falsche Antwort. Der Fehler „Prozent und Zahl gemischt“ aus Schema 13 fällt deshalb ebenfalls weg (er läge unter 1 %
+    neben „gesamt statt bleibend“); dafür „elastischen Anteil statt der gesuchten Dehnung“.
+  - **„0,2 statt 0,002“** beim Beginn der Parallelen ist der vorhandene Fehler „Prozent direkt eingesetzt“ (`wk-zv-dehnung-prozent`), kein
+    eigener.
+  - **Grundlagen ohne Messwerte:** Der Plan nennt Kennwerte aus Messwerten erst ab Vertiefung; in Grundlagen kommen drei Wissensfragen
+    dazu (Brucheinschnürung, große und kleine Einschnürung, Streckgrenzenverhältnis).
+  - **Abwechslung:** gemessen 33, 47 und 60 Formen unter 200 (vorher 33, 24, 33); der Test verlangt jetzt 30 statt 24.
