@@ -150,7 +150,8 @@ test('Lernkarte „Monotonie und Extrema“ zeigt Rechenweg und Graph; der Klaus
   await expectCleanPage(page, 'Karte Monotonie')
   await page.goto('./#/klausur/mathe')
   const row = page.getByRole('listitem', { name: 'Klausuraufgabe 6', exact: true })
-  await expect(row).toContainText('kommt noch')
+  // seit Schritt 8b-3 mit Klausuraufgabe
+  await expect(row).not.toContainText('kommt noch')
   await row.getByRole('link', { name: 'Bausteine üben' }).click()
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
   for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten', 'Krümmung und Wendepunkte', 'Wertemenge und globale Extrema', 'Skizze']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()

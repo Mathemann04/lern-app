@@ -224,10 +224,10 @@ function solveStep(rng: Rng, fn: DFn): GuidedStep {
 
 type Cut = { readonly x: XPoint; readonly kind: 'crit' | 'gap' }
 // Stücke zwischen den Schnitten (Stellen mit f' = 0, Lücke bei 1) mit Richtung: 1 steigend, −1 fallend
-type Mono = { readonly start: XPoint | null; readonly cuts: readonly Cut[]; readonly dirs: readonly number[] }
+export type Mono = { readonly start: XPoint | null; readonly cuts: readonly Cut[]; readonly dirs: readonly number[] }
 type Piece = { readonly lo: XPoint | null; readonly hi: XPoint | null; readonly loClosed: boolean; readonly hiClosed: boolean; readonly dir: number }
 
-function monoOf(fn: DFn): Mono {
+export function monoOf(fn: DFn): Mono {
   const cuts: Cut[] = [...fn.crit.map((c): Cut => ({ x: c.x, kind: 'crit' })), ...(fn.domain === 'pos1' ? [{ x: xr(1), kind: 'gap' as const }] : [])].sort((a, b) => xNum(a.x) - xNum(b.x))
   const start = fn.domain === 'R' ? null : xr(0)
   const bounds = [start === null ? -Infinity : 0, ...cuts.map((c) => xNum(c.x)), Infinity]
@@ -240,7 +240,7 @@ function monoOf(fn: DFn): Mono {
 }
 
 // Stücke mit gleicher Richtung über eine Stelle mit f' = 0 hinweg (Sattelpunkt) zusammengefasst
-function piecesOf(m: Mono): Piece[] {
+export function piecesOf(m: Mono): Piece[] {
   const out: Piece[] = []
   m.dirs.forEach((dir, i) => {
     const lo = i === 0 ? m.start : m.cuts[i - 1].x
@@ -276,7 +276,7 @@ function monoLatex(ps: readonly Piece[], domain: Domain): string[] {
 
 // typische Fehler: Richtungen vertauscht, Stellen mit falschem Vorzeichen bzw. ln x = m als x = m, Rand von D_f übersehen,
 // Vorzeichenwechsel bei x = 0 aus e^{kx}, Richtungswechsel am Sattelpunkt
-function monoWrongs(fn: DFn, m: Mono): { readonly mono: Mono; readonly rule: string }[] {
+export function monoWrongs(fn: DFn, m: Mono): { readonly mono: Mono; readonly rule: string }[] {
   const out: { mono: Mono; rule: string }[] = [{ mono: { ...m, dirs: m.dirs.map((d) => -d) }, rule: 'unt-disk-mono-swapped' }]
   const moved = (f: (x: XPoint) => XPoint | null, rule: string) => {
     const cuts = m.cuts.map((c) => (c.kind === 'crit' ? { ...c, x: f(c.x) } : c))
@@ -330,24 +330,28 @@ function monoStep(rng: Rng, fn: DFn, m: Mono): GuidedStep {
 
 // ---------------------------------------------------------------- Extrema
 
-const ART_NAME: Readonly<Record<Exclude<Art, 'sattel'>, string>> = { hoch: 'Hochpunkt', tief: 'Tiefpunkt' }
+export const ART_NAME: Readonly<Record<Exclude<Art, 'sattel'>, string>> = { hoch: 'Hochpunkt', tief: 'Tiefpunkt' }
 const ART_LETTER: Readonly<Record<Art, string>> = { hoch: 'H', tief: 'T', sattel: 'S' }
 const pointLatex = (name: string, x: XPoint, y: EVal) => `${name}\\left(${xLatex(x)} \\mid ${qeLatex(y)}\\right)`
-type Ext = { readonly x: XPoint; readonly art: Art; readonly y: EVal }
-function extremaText(es: readonly Ext[]): string {
+// Hoch-, Tief- oder Sattelpunkt (Stelle, Art, Höhe)
+export type Ext = { readonly x: XPoint; readonly art: Art; readonly y: EVal }
+export function extremaText(es: readonly Ext[]): string {
   const real = es.filter((e) => e.art !== 'sattel')
   const saddles = es.filter((e) => e.art === 'sattel')
   if (real.length === 0) return `keine Extrema${saddles.length > 0 ? ` (bei ${listText(saddles.map((s) => `$x = ${xLatex(s.x)}$`))} ein Sattelpunkt)` : ''}`
   return listText(real.map((e) => `${ART_NAME[e.art as 'hoch']} $${pointLatex(ART_LETTER[e.art], e.x, e.y)}$`))
 }
 
-function extremaStep(rng: Rng, fn: DFn): GuidedStep {
-  const es: Ext[] = fn.crit.map((c) => ({ x: c.x, art: c.art, y: c.y }))
+// richtige Hoch-, Tief- und Sattelpunkte und die falschen Antworten mit ihren Punkten (für die Folgefehler der Klausuraufgabe 6);
+// „keine Extrema“ ohne den Satz zu Sattelpunkten
+export const extremaOf = (fn: DFn): Ext[] => fn.crit.map((c) => ({ x: c.x, art: c.art, y: c.y }))
+export function extremaVariants(fn: DFn): { readonly content: string; readonly exts: readonly Ext[]; readonly rule: string }[] {
+  const es = extremaOf(fn)
   const correct = extremaText(es)
-  const wrongs: Wrong[] = []
+  const out: { content: string; exts: readonly Ext[]; rule: string }[] = []
   const add = (list: readonly Ext[], rule: string) => {
     const t = extremaText(list)
-    if (t !== correct) wrongs.push({ content: t, rule })
+    if (t !== correct) out.push({ content: t, exts: list, rule })
   }
   const real = es.some((e) => e.art !== 'sattel')
   if (real) {
@@ -355,11 +359,19 @@ function extremaStep(rng: Rng, fn: DFn): GuidedStep {
     add(es.map((e) => ({ ...e, y: [] })), 'unt-disk-height-derivative')
     add(es.map((e) => ({ ...e, y: qeFlip(e.y) })), 'unt-disk-height-exp')
     if (fn.family === 'lnfunktion') add(es.map((e) => (e.x.q !== 0 ? { ...e, x: xr(half(e.x.q)) } : e)), 'unt-disk-ln-solve')
-    wrongs.push({ content: extremaText(es.map((e) => ({ ...e, art: 'sattel' }))).replace(/ \(bei .*\)$/, ''), rule: 'unt-tan-art-none' })
+    const none = es.map((e) => ({ ...e, art: 'sattel' as const }))
+    out.push({ content: extremaText(none).replace(/ \(bei .*\)$/, ''), exts: none, rule: 'unt-tan-art-none' })
   }
   es.forEach((e, i) => {
     if (e.art === 'sattel') for (const art of ['tief', 'hoch'] as const) add(es.map((f, j) => (j === i ? { ...f, art } : f)), 'unt-tan-art-saddle')
   })
+  return out
+}
+
+function extremaStep(rng: Rng, fn: DFn): GuidedStep {
+  const es = extremaOf(fn)
+  const correct = extremaText(es)
+  const wrongs: Wrong[] = extremaVariants(fn).map((v) => ({ content: v.content, rule: v.rule }))
   const lines = es.map((e) => {
     if (e.art === 'sattel') return `Bei $x = ${xLatex(e.x)}$ wechselt $f'$ das Vorzeichen nicht: Sattelpunkt, kein Extremum.`
     return `Bei $x = ${xLatex(e.x)}$ wechselt $f'$ von ${e.art === 'hoch' ? '$+$ nach $-$: Hochpunkt' : '$-$ nach $+$: Tiefpunkt'}, Höhe $f\\left(${xLatex(e.x)}\\right) = ${qeLatex(e.y)}$.`
@@ -382,17 +394,18 @@ function extremaStep(rng: Rng, fn: DFn): GuidedStep {
 // zwei Grenzwerte als zwei Formeln, damit die Zeile am Handy zwischen ihnen umbrechen kann; jede in Klammern, sonst bricht KaTeX
 // nach dem Gleichheitszeichen um
 const braced = (latex: string) => '$' + '{' + latex + '}' + '$'
-const pairContent = (e: DEdges, v: readonly [LimV, LimV]) => `${braced(limLatex(e.left.at, v[0]))} und ${braced(limLatex(e.right.at, v[1]))}`
+export const pairContent = (e: DEdges, v: readonly [LimV, LimV]) => `${braced(limLatex(e.left.at, v[0]))} und ${braced(limLatex(e.right.at, v[1]))}`
 const pairLatex = (e: DEdges) => `${limLatex(e.left.at, e.left.value)},\\quad ${limLatex(e.right.at, e.right.value)}`
 const gapContent = (v: readonly [LimV, LimV]) => `${braced(`\\lim_{x \\to 1^{-}} f(x) = ${limValueLatex(v[0])}`)} und ${braced(`\\lim_{x \\to 1^{+}} f(x) = ${limValueLatex(v[1])}`)}`
 const gapLatex = (g: DGap) => `\\lim_{x \\to 1^{-}} f(x) = ${limValueLatex(g.left)},\\quad \\lim_{x \\to 1^{+}} f(x) = ${limValueLatex(g.right)}`
 
-// Falsche Paare wie in analysis/edges.ts: derselbe Fehler an beiden Rändern, an denen er vorkommt, und an je einem allein
-function pairWrongs(e: DEdges): Wrong[] {
+// Falsche Paare wie in analysis/edges.ts: derselbe Fehler an beiden Rändern, an denen er vorkommt, und an je einem allein (mit den
+// Werten für die Folgefehler der Klausuraufgabe 6)
+export function pairVariants(e: DEdges): { readonly value: readonly [LimV, LimV]; readonly rule: string }[] {
   const correct = [e.left.value, e.right.value] as const
-  const out: Wrong[] = []
+  const out: { value: readonly [LimV, LimV]; rule: string }[] = []
   const push = (a: LimV, b: LimV, rule: string) => {
-    if (a !== correct[0] || b !== correct[1]) out.push({ content: pairContent(e, [a, b]), rule })
+    if (a !== correct[0] || b !== correct[1]) out.push({ value: [a, b], rule })
   }
   for (const rule of new Set([...e.left.faults, ...e.right.faults].map((f) => f.rule))) {
     const fa = e.left.faults.find((f) => f.rule === rule)
@@ -405,6 +418,7 @@ function pairWrongs(e: DEdges): Wrong[] {
   }
   return out
 }
+const pairWrongs = (e: DEdges): Wrong[] => pairVariants(e).map((v) => ({ content: pairContent(e, v.value), rule: v.rule }))
 
 // Asymptoten (LaTeX-Zeilen, kurz: Sie stehen auch im Ergebniskasten am Handy)
 const asymptoteX = (x: number) => `\\text{Asymptote } x = ${x}`
@@ -468,7 +482,7 @@ function gapStep(rng: Rng, g: DGap): GuidedStep {
 // ---------------------------------------------------------------- Krümmung und Wendepunkte (Schritt 8b-1)
 
 // Stellen als Text: „$x = e^{2}$“, „$x = -\frac{\sqrt{2}}{2}$ und $x = \frac{\sqrt{2}}{2}$“; leer: „keine Stelle“
-const valsText = (xs: readonly XVal[]): string => (xs.length === 0 ? 'keine Stelle' : listText([...xs].sort((a, b) => a.num - b.num).map((p) => `$x = ${p.latex}$`)))
+export const valsText = (xs: readonly XVal[]): string => (xs.length === 0 ? 'keine Stelle' : listText([...xs].sort((a, b) => a.num - b.num).map((p) => `$x = ${p.latex}$`)))
 
 function deriv2Step(rng: Rng, fn: DFn, c: DCurv, level: Level): GuidedStep {
   const proof = level >= 4
@@ -488,7 +502,7 @@ function deriv2Step(rng: Rng, fn: DFn, c: DCurv, level: Level): GuidedStep {
 }
 
 // Stellen mit Vorzeichenwechsel von f' (Hoch- und Tiefpunkte; für den Fehler „f' statt f''“)
-const turnXs = (fn: DFn): XVal[] => fn.crit.filter((c) => c.art !== 'sattel').map((c) => xv(c.x))
+export const turnXs = (fn: DFn): XVal[] => fn.crit.filter((c) => c.art !== 'sattel').map((c) => xv(c.x))
 
 function inflXsStep(rng: Rng, fn: DFn, c: DCurv): GuidedStep {
   const xs = c.zeros.map((z) => z.x)
@@ -508,7 +522,7 @@ function inflXsStep(rng: Rng, fn: DFn, c: DCurv): GuidedStep {
 }
 
 // Stücke von D_f zwischen den Wendestellen (und der Lücke bei 1) mit Krümmung: 1 links, −1 rechts
-type CPart = { readonly lo: XVal | null; readonly hi: XVal | null; readonly loClosed: boolean; readonly hiClosed: boolean; readonly dir: number }
+export type CPart = { readonly lo: XVal | null; readonly hi: XVal | null; readonly loClosed: boolean; readonly hiClosed: boolean; readonly dir: number }
 const ZERO_V: XVal = { latex: '0', num: 0 }
 const ONE_V: XVal = { latex: '1', num: 1 }
 // Stücke an den Schnitten (geschlossen an Wendestellen, offen an der Lücke); Richtung aus value in der Mitte jedes Stücks oder vorgegeben
@@ -537,11 +551,12 @@ export const curvText = (ps: readonly CPart[]): string => groupParts(ps).map(([d
 const LONG_INTERVAL = 40
 const curvLatex = (ps: readonly CPart[]): string[] =>
   groupParts(ps).flatMap(([dir, ivs]) => ivs.flatMap((iv) => (iv.length > LONG_INTERVAL ? [`\\text{${CURV_WORD(dir)} auf}`, iv] : [`\\text{${CURV_WORD(dir)} auf } ${iv}`])))
-const curvPartsOf = (fn: DFn, c: DCurv): CPart[] => partsOf(fn, c.infl.map((p) => p.x), c.ddValue)
+export const curvPartsOf = (fn: DFn, c: DCurv): CPart[] => partsOf(fn, c.infl.map((p) => p.x), c.ddValue)
 
 // typische Fehler: links und rechts vertauscht, f' statt f'', über den Rand von D_f hinaus, Vorzeichen von (ln x)³ übersehen (links der
-// Lücke umgedreht), Wendestellen aus den falschen Lösungen von f''(x) = 0 mit derselben Krümmung
-function curvWrongs(fn: DFn, c: DCurv, ps: readonly CPart[]): Wrong[] {
+// Lücke umgedreht), Wendestellen aus den falschen Lösungen von f''(x) = 0 mit derselben Krümmung (mit den Stücken für die Folgefehler
+// der Klausuraufgabe 6)
+export function curvVariants(fn: DFn, c: DCurv, ps: readonly CPart[]): { readonly parts: readonly CPart[]; readonly rule: string }[] {
   const out: { parts: readonly CPart[]; rule: string }[] = [
     { parts: ps.map((p) => ({ ...p, dir: -p.dir })), rule: 'unt-disk-curv-swapped' },
     { parts: partsOf(fn, turnXs(fn), fn.dValue), rule: 'unt-disk-curv-fprime' },
@@ -557,8 +572,9 @@ function curvWrongs(fn: DFn, c: DCurv, ps: readonly CPart[]): Wrong[] {
     if (fn.domain === 'pos1' && left(moved) !== left(xs)) continue
     out.push({ parts: partsOf(fn, moved, c.ddValue, ps.map((p) => p.dir)), rule: o.rule })
   }
-  return out.map((w) => ({ content: curvText(w.parts), rule: w.rule }))
+  return out
 }
+const curvWrongs = (fn: DFn, c: DCurv, ps: readonly CPart[]): Wrong[] => curvVariants(fn, c, ps).map((w) => ({ content: curvText(w.parts), rule: w.rule }))
 
 function curvStep(rng: Rng, fn: DFn, c: DCurv, ps: readonly CPart[]): GuidedStep {
   const correct = curvText(ps)
@@ -1006,6 +1022,13 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     family: fn.family,
     questions,
   }
+}
+
+// für die Klausuraufgabe 6 (mathExam/curveDiscussion.ts, M13 Schritt 8b-3): Aufgabe mit fester Form und festen Fragen; null, wenn die
+// gezogenen Zahlen nicht passen (dann zieht die Klausuraufgabe neu)
+export function buildDiscFor(rng: Rng, level: Level, shape: DiscShape, questions: readonly DiscQuestion[]): Omit<DiscTask, 'ref'> | null {
+  const fn = buildDiscShape(rng, level, shape)
+  return fn ? buildDisc(rng, level, fn, questions) : null
 }
 
 export function buildDiscTask(ref: TaskRef, family?: DiscFamily, questions?: readonly DiscQuestion[]): DiscTask {

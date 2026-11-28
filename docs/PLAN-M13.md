@@ -437,7 +437,8 @@ Pull Request.
          „Wertemenge und globale Extrema: so gebaut“.
        - **8b-2b:** Skizze wählen (passenden Graphen aus vier, jede falsche Skizze mit genau einem typischen Fehler). **Fertig**
          (27.11.2026), Einzelheiten unten unter „Skizze wählen bei e und ln: so gebaut“.
-     - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“).
+     - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“). **Fertig**
+       (28.11.2026), Einzelheiten unten unter „Klausuraufgabe Kurvendiskussion: so gebaut“.
      - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten).
      - **8b-5:** Probeklausur „Nur Analysis“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
@@ -1951,6 +1952,51 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   liegt etwa auf halber Höhe, und Funktionen, deren Hoch- und Tiefpunkt fast gleich hoch liegen, fragen nicht nach der Skizze); der
   Text zu „Vorzeichen“ schlug $x = 0$ auch bei ln vor (jetzt: an einem Hoch- oder Tiefpunkt prüfen). Ein Test erkennt flache
   Umkehrpunkte in jeder Skizze.
+
+## Klausuraufgabe Kurvendiskussion: so gebaut (Schritt 8b-3)
+
+- **Aufgabe 6** (`mathExam/curveDiscussion.ts`): Plan je Nummer (`examPlan`, eigener Zufall): Stufe 4 (zwei Drittel) oder 5, e oder ln wie in
+  den Altklausuren (7 : 9), Form bei e: $(ax + b)\,e^{kx}$ fünfmal, $c\,e^{\text{quadratisch}}$ und $(x^2 + bx + c)\,e^{\pm x}$ je einmal; bei ln:
+  $\frac{a\ln x + b}{x}$, $x(\ln x - c)$, $x^2(\ln x - c)$ je zweimal, $\frac{a\ln x + b}{\sqrt{x}}$, $\sqrt{x}(\ln x - c)$, Polynom in $\ln x$ je
+  einmal. $\frac{c\,e^{kx}}{(e^{kx} + 1)^2}$ (einmal in 16 Altklausuren) fehlt vorerst: Zur Monotonie hat die Tätigkeit dort nur einen typischen
+  Fehler (die Stelle liegt bei 0), die Frage braucht drei Antworten; dafür $(x^2 + bx + c)\,e^{\pm x}$ aus den Übungen. Die Aufgabe ist die der
+  Tätigkeit (`buildDiscFor`: feste Form, feste Fragen), die Schritte werden Fragen, alles zuerst auf Papier. 11 bis 16 Punkte (meist 13 bis 15).
+- **Teile:** immer a) Definitionsbereich (1), Nullstellen mit Ordnung (1); b) Grenzwerte an den Rändern (1), Begründung (1, wo es eine
+  unbestimmte Form gibt); c) $f'$ (1,5), Stellen mit $f'(x) = 0$ (1), Monotonie (1), Extrema (1,5). Dazu je Nummer mindestens eins (`EXTRAS`):
+  Krümmung und Wendepunkte ($f''$, Stellen mit $f''(x) = 0$, Krümmung, Wendepunkte, je 1), globale Extrema und Wertemenge (je 1), Skizze (1);
+  Buchstaben der Reihe nach. Ohne Krümmung bei $x(\ln x - c)$ (nur ein typischer Fehler beim Ableiten von $f'$) und $(x^2 + bx + c)\,e^{\pm x}$
+  (schöne Wendestellen nur mit Sattelpunkt, dann ohne schöne Nullstellen). Geht der Plan nicht auf (Skizze bei fast gleich hohen Extrema,
+  Wendestellen weit draußen), nimmt die Nummer der Reihe nach andere Zusätze (`extrasChain`).
+- **$f'$ und $f''$** stehen immer da, je Nummer und Ableitung „Zeige, dass $f'(x) = \ldots$ ist“ (gefragt: der Ansatz, der dorthin führt) oder
+  „Bestimme $f'$ … Zur Kontrolle: $f'(x) = \ldots$“ (gefragt: „Leite $f$ ab. Welcher Ansatz stimmt?“). Darum rechnen Stellen, Monotonie und
+  Krümmung nie mit einer falschen Ableitung weiter (wie mit dem Kontrollwert in der Klausur).
+- **Eintippen** (Tastatur `curve` mit `exp`: Semikolon, e hoch, ln, Wurzel): Nullstellen (jede so oft wie ihre Ordnung), Stellen mit
+  $f'(x) = 0$ und mit $f''(x) = 0$; erkannt werden die angezeigten falschen Antworten. Nicht, wenn die Antwort „keine“ ist.
+- **Folgefehler** (`curve/discFollow.ts`): Hoch- und Tiefpunkte aus der eigenen Monotonie (Wechsel steigend → fallend: Hochpunkt, Höhe aus $f$),
+  Wendepunkte aus der eigenen Krümmung, globale Extrema und Wertemenge aus den eigenen Grenzwerten und den eigenen Extrema (`rangeWith`:
+  `rangeOf` mit den eigenen Werten). Nur, wo die Höhe ohne neue Rechnung feststeht (Stellen mit $f' = 0$ bzw. $f'' = 0$, Nullstellen); sonst
+  und nach „keine Extrema“ zählt die richtige Antwort. Ohne Folgefehler: die Monotonie nach falschen Stellen (sie folgt aus dem Vorzeichen des
+  angegebenen $f'$, nicht aus den Stellen), die Krümmung ebenso, die Skizze. Dafür liefert `curve/discTasks.ts` die Werte der Antworten
+  (`pairVariants`, `extremaVariants`, `curvVariants`, dazu `monoOf`, `monoWrongs`, `piecesOf`, `extremaText`, `valsText`); die Aufgaben der
+  Tätigkeit sind unverändert.
+- **Nichts verraten:** Die Frage zum Randverhalten nennt die Ränder nicht („an den Rändern von $D_f$“), die Begründung nicht den Grenzwert.
+  Fragen, deren Antworten eine frühere Antwort zeigen, kommen erst nach ihr (`dependsOn`): Ränder nach $D_f$, Stellen mit $f' = 0$ nach den
+  Nullstellen (Fehler „$f = 0$ statt $f' = 0$“), Monotonie nach den Stellen und $D_f$, Extrema nach der Monotonie, Stellen mit $f'' = 0$ nach denen mit
+  $f' = 0$ („$f'$ statt $f''$“), Krümmung nach den Wendestellen und $D_f$ („linksgekrümmt auf $\mathbb{R}$“), Wendepunkte nach Krümmung und
+  Extrema, globale Extrema und Wertemenge nach Grenzwerten und Extrema, Skizze nach Nullstellen, Grenzwerten und Extrema.
+- **Bild:** nach der Abgabe der Graph der Tätigkeit mit allen gefragten Merkmalen (`resultGraph`).
+- **Klausur-Überblick:** Aufgabe 6 ist fertig (`ready: true`); damit hat jeder der 13 Bausteine eine Klausuraufgabe.
+- **Nicht gebaut:** der Schnittpunkt mit der $y$-Achse (bei ln nie, bei e nur $f(0)$ einsetzen; er steht in der Skizze), Symmetrie und
+  „größte Intervalle, auf denen $f$ umkehrbar ist“ (selten).
+- **Tests** (`mathExam/curveDiscussion.test.ts`): Punkte, lesbar, alles richtig gibt alle Punkte; die Gegenprobe der Tätigkeit (`checkTask` aus
+  `curve/discTestKit.ts`) an der Aufgabe hinter der Nummer (`discExamSource`), richtige Antworten wie dort; Teile, $f'$ und $f''$ im Auftrag;
+  Anteile der Formen; Folgefehler mit eigener Rechnung an der angezeigten Funktion (Wechsel aus dem Text der eigenen Antwort, Höhe aus $f$;
+  Wertemenge und globale Extrema aus den eigenen Werten; fehlen nicht, wo die Höhe feststeht); Eintippen; nichts verraten; Abwechslung.
+  Browser-Tests in `e2e/math-exam.spec.ts` (sechs Formen; Stellen eintippen, Extrema aus der eigenen Monotonie als Folgefehler).
+- **Unabhängige Prüfung:** 600 Aufgaben mit 7 465 Fragen und 21 418 falschen Antworten mit eigener Rechnung an der angezeigten Funktion
+  nachgerechnet, dazu 631 Folgefehler aus der Monotonie, 349 aus der Krümmung, 5 961 bei globalen Extrema und Wertemenge und etwa 5 700
+  Eingaben: ohne Befund in der Mathematik. Behoben: Die Antworten zur Monotonie kamen schon vor der Frage nach $D_f$ und zeigten ihn (bei e
+  von $-\infty$ bis $\infty$, bei ln ab 0); jetzt kommt die Monotonie erst danach, ein Test prüft das für alle Fragen mit Intervallen.
 
 ## Bekannte Risiken
 
