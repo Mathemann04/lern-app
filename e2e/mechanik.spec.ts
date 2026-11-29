@@ -216,14 +216,20 @@ test('Freischneiden: Tätigkeit mit vier Bausteinen, Beispielbild, alle fünf St
   await expect(levels).toHaveCount(5)
   for (const i of [0, 1, 2, 3, 4]) await expect(levels.nth(i)).toBeEnabled()
   // Stufe 4: Beispielbild mit Gelenk; Stufe 5 mit zwei Gelenken (Schritt 2c-2a), zwei Walzen oder einer Stehleiter mit Gelenk und
-  // Seil (Schritt 2c-2b; das Beispiel ist zufällig)
+  // Seil (Schritt 2c-2b); seit Schritt 2d-2a in beiden auch ein echtes Ding aus mehreren Teilen (das Beispiel ist zufällig)
   await levels.nth(3).check({ force: true })
-  await expect(page.getByTestId('statics').first().locator('[data-hinge]')).toHaveCount(1)
+  const four = page.getByTestId('statics').first()
+  await expect(async () => {
+    const thing = (await four.getAttribute('data-thing')) !== null
+    const hinges = await four.locator('[data-hinge]').count()
+    expect(thing || hinges === 1, `${hinges} Gelenke`).toBe(true)
+  }).toPass()
   await levels.nth(4).check({ force: true })
   const five = page.getByTestId('statics').first()
   await expect(async () => {
+    const thing = (await five.getAttribute('data-thing')) !== null
     const [hinges, discs, ties] = await Promise.all(['[data-hinge]', '[data-disc]', '[data-tie]'].map((s) => five.locator(s).count()))
-    expect(hinges === 2 || discs === 2 || (hinges === 1 && ties === 1), `${hinges} Gelenke, ${discs} Walzen, ${ties} Seile`).toBe(true)
+    expect(thing || hinges === 2 || discs === 2 || (hinges === 1 && ties === 1), `${hinges} Gelenke, ${discs} Walzen, ${ties} Seile`).toBe(true)
   }).toPass()
   await expectCleanPage(page, 'Tätigkeit Freischneiden')
   expect(errors).toEqual([])
