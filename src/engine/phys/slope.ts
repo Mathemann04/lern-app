@@ -36,6 +36,8 @@ const H = 34
 const K = 72
 const AT = 0.6
 const MIN_ARROW = 10
+// echte Kräfte (nicht die Komponenten) sind mindestens so lang, damit auch eine kleine Reibung oder Haltekraft mit Namen dasteht
+export const MIN_FORCE = 16
 
 // ---------------------------------------------------------------- Kräfte zu einem Winkel
 
@@ -116,17 +118,18 @@ function build(o: SlopeFigureSpec): Built {
   }
   const f = slopeForces(o.spec, alpha)
   const lenOf = (size: number) => (K * size) / f.FG
+  const forceLen = (size: number) => (size > 0 ? Math.max(MIN_FORCE, lenOf(size)) : 0)
   const raw: Omit<ForceArrow, 'label'>[] = [{ id: 'fg', tex: FG_TEX, from: C, angle: 270, length: K, tone: 'a' }]
   if (o.stage === 'done') {
     if (f.state !== 'waagerecht') {
       raw.push({ id: 'fh', tex: FH_TEX, from: C, angle: 180 + alpha, length: lenOf(f.FH), tone: 'a', component: true })
       raw.push({ id: 'fq', tex: FQ_TEX, from: C, angle: 270 + alpha, length: lenOf(f.FQ), tone: 'a', component: true })
     }
-    raw.push({ id: 'fn', tex: FN_TEX, from: onBox(S, alpha, 0.3 * W, 0), angle: 90 + alpha, length: lenOf(f.FN), tone: 'b' })
+    raw.push({ id: 'fn', tex: FN_TEX, from: onBox(S, alpha, 0.3 * W, 0), angle: 90 + alpha, length: forceLen(f.FN), tone: 'b' })
     if (f.friction && f.friction.size > 0)
-      raw.push({ id: 'fr', tex: f.friction.kind === 'haft' ? FRH_TEX : FRG_TEX, from: onBox(S, alpha, f.friction.up ? -0.25 * W : -0.1 * W, 0), angle: f.friction.up ? alpha : 180 + alpha, length: lenOf(f.friction.size), tone: 'r' })
-    if (f.pull !== null) raw.push({ id: 'fs', tex: o.spec.pullTex ?? FS_TEX, from: onBox(C, alpha, W / 2, 0), angle: alpha, length: lenOf(f.pull), tone: 'c' })
-    if (f.push !== null) raw.push({ id: 'fw', tex: FW_TEX, from: C, angle: 0, length: lenOf(f.push), tone: 'c' })
+      raw.push({ id: 'fr', tex: f.friction.kind === 'haft' ? FRH_TEX : FRG_TEX, from: onBox(S, alpha, f.friction.up ? -0.25 * W : -0.1 * W, 0), angle: f.friction.up ? alpha : 180 + alpha, length: forceLen(f.friction.size), tone: 'r' })
+    if (f.pull !== null) raw.push({ id: 'fs', tex: o.spec.pullTex ?? FS_TEX, from: onBox(C, alpha, W / 2, 0), angle: alpha, length: forceLen(f.pull), tone: 'c' })
+    if (f.push !== null) raw.push({ id: 'fw', tex: FW_TEX, from: C, angle: 0, length: forceLen(f.push), tone: 'c' })
   }
   // zu kurze Pfeile (kleiner Winkel) haben keinen Platz für ihren Namen; die Namen der Maßlinien und des Winkels stehen fest, die
   // Kraftnamen weichen ihnen aus (als Pfeile ohne Länge an der Stelle des Namens)
@@ -155,7 +158,7 @@ function build(o: SlopeFigureSpec): Built {
     const above = (shift: number) => onBox(S, alpha, shift, H + 22)
     const motion = (from: Pt, angle: number, tex: string): SceneProp => ({ kind: 'motion', from, angle, length: 30, tex, label: add(add(from, dir(angle), 38), dir(alpha + 90), 2) })
     if (f.state === 'hinauf') motions.push(motion(above(-0.1 * W), alpha, 'v'), motion(above(0.1 * W), 180 + alpha, 'a'))
-    else if (f.state === 'zug' && !o.spec.still) motions.push(motion(above(-0.2 * W), alpha, f.a === 0 ? 'v' : 'a'))
+    else if (f.state === 'zug' && !o.spec.still) motions.push(o.spec.down ? motion(above(0.2 * W), 180 + alpha, 'v') : motion(above(-0.2 * W), alpha, f.a === 0 ? 'v' : 'a'))
     else if (f.a > 1e-9) motions.push(motion(above(0.2 * W), 180 + alpha, 'a'))
     for (const m of motions) {
       moving.push(props.length)
@@ -256,7 +259,11 @@ export function tiltReadout(tilt: ForceTilt, beta: number): { readonly lines: re
       return {
         lines: [first, T`${spec.pullTex ?? FS_TEX} = ${force(spec, f.pull!)}`],
         state: f.state,
-        words: spec.still ? `Neigung ${spoken(beta)} Grad: Eine Kraft längs der Ebene hält den Körper fest.` : `Neigung ${spoken(beta)} Grad: Das Seil zieht den Körper die Ebene hinauf.`,
+        words: spec.still
+          ? `Neigung ${spoken(beta)} Grad: Eine Kraft längs der Ebene hält den Körper fest.`
+          : spec.down
+            ? `Neigung ${spoken(beta)} Grad: Das Seil hält den Körper, während er gleichförmig hinabgleitet.`
+            : `Neigung ${spoken(beta)} Grad: Das Seil zieht den Körper die Ebene hinauf.`,
       }
     case 'waagerecht':
       return {

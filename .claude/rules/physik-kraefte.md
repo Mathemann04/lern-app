@@ -186,17 +186,20 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   und zwei „Nein“, gefragt neutral „die Reibungskraft“), `wegTask` (t/v); 3 `hinaufReibTask` (gleich/beschl), `bergaufTask` (Form …:zurueck/bleibt,
   `resultNote`), `messenTask` (ohne Regler). Form `se:<Stufe>:<Variante>[:…]` bzw. `se-r:…`, Stoff `<Situation>-<Name>`. Eigene `valueStep` mit Art
   `angle` (Grad, Toleranz 0,3 % oder 0,1°, `{}^\circ` ohne Einheitenknöpfe) und `mu` (ohne Einheit); der geübte Fehler wird zuerst behalten.
-  Masse in g/t (`massSlip`) nicht in spätere Schritte weiterrechnen. Fehler `phys-se-…` (15), dazu aus `rollen` haft-maximal, gleit-statt-haft,
+  Masse in g/t (`massSlip`) nicht in spätere Schritte weiterrechnen. Wo der allgemeine Fehlertext die Antwort nahelegt, eigene Rückfrage
+  (`withAsked`, etwa „Normalkraft m g“ bei der Haftreibung); Fragen nennen „der Faden“ oder „das Seil“ wie die Situation (`ropeNoun`).
+  Hinablassen am Seil: `SlopeSpec.down` (Pfeil v hinab). Fehler `phys-se-…` (16), dazu aus `rollen` haft-maximal, gleit-statt-haft,
   haft-gleit, haft-unbegrenzt, haft-gleich-last, reibung-vergessen, aus `zerlegen` bogenmass und ganze-kraft. Karten `phys-schiefe-ebene`,
   `phys-neigung`, `phys-ebene-reibung`, `phys-ebene-zusatzkraft`; Denkfehler `phys-mis-ebene-…` (16).
 - Bild „Schiefe Ebene“ `phys/slope.ts`: `slopeForces(spec, α)` (Modi `SlopeMode` glatt/reibung/zug/waagerecht/hinauf in `forces.ts`, `SlopeSpec`
   mit `still`, `pullTex`, `kN`), `slopeFigure({ spec, alpha, stage, angleTex, dims })` (Keil 240 Bildpunkte, Körper bei 60 %, $F_\mathrm{G}$ 72
-  Bildpunkte, Pfeile unter 10 Bildpunkten fallen weg, Namen der Maßlinien und des Winkels als feste Hindernisse für `placeLabels`), Regler
+  Bildpunkte, Komponenten unter 10 Bildpunkten fallen weg, echte Kräfte mindestens `MIN_FORCE` = 16 lang, Namen der Maßlinien und des Winkels als feste Hindernisse für `placeLabels`), Regler
   `ForceFigure.tilt` (`ForceTilt`: spec, alpha, min, max, caption) über `tiltResult` (fester Ausschnitt `tiltView` über alle Winkel und das Ende
   des Rutschens), `tiltFigure(tilt, β)` (mit `play`, wenn er rutscht: Weg 0,28 · L hinab), `tiltReadout` (Zeilen, Zustand, Satz). `ForceArrow.component`
   = Komponente (dünn, gestrichelt). `ui/phys/ForceFigure.tsx`: `TiltingForceFigure` (`data-testid="force-tilt"` mit `data-state`
   glatt/haftet/rutscht/zug/waagerecht/hinauf, `data-angle`, `data-slid`; Regler `tilt-slider` „Neigung verändern“ ohne Raster, Anzeige
   `tilt-readout`, Knöpfe „Loslassen“ bzw. grau „Haftet“ und „Zurück auf …“; größer gezeichnet: `maxHeight` 340, `maxScale` 1,8). Tests
   `phys/ebene.test.ts` (Angaben aus dem Text, eigene Formeln für Lösung, Zwischenschritte und jeden Fehlerwert des letzten Schritts, Haften
-  passend zu $\tan\alpha$, Bild: Komponenten ergeben $F_\mathrm{G}$, Längen im Verhältnis, Zustand am Grenzwinkel, fester Ausschnitt, Namen frei),
+  passend zu $\tan\alpha$, Formeln aller Formel- und Ansatzschritte mit `parseLatexEquation` an den wahren Werten ausgewertet (Ansätze als
+  Formel an einer zweiten Stelle verschieden, falsche Formeln geben den Wert im nächsten Zahlenschritt), Richtung der Pfeile v und a, Bild: Komponenten ergeben $F_\mathrm{G}$, Längen im Verhältnis, Zustand am Grenzwinkel, fester Ausschnitt, Namen frei),
   Browser-Test `e2e/physik-ebene.spec.ts`.

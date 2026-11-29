@@ -3620,7 +3620,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Schiefe Ebene: sin und cos vertauscht',
     wrongFormula: T`F_\mathrm{H} = m\,g\cos\alpha`,
     why: {
-      detailed: T`Der Winkel zwischen der Gewichtskraft und der Senkrechten zur Ebene ist der Neigungswinkel $\alpha$. Der Teil der Gewichtskraft senkrecht zur Ebene liegt an diesem Winkel und bekommt den Kosinus, der Hangabtrieb liegt ihm gegenüber und bekommt den Sinus. Probe mit einer fast waagerechten Ebene: Dort zieht kaum etwas längs der Ebene, und die Ebene trägt fast die ganze Gewichtskraft.`,
+      detailed: T`Sinus und Kosinus sind vertauscht. Der Winkel zwischen der Gewichtskraft und der Senkrechten zur Ebene ist der Neigungswinkel $\alpha$; prüfe, welcher Teil der Gewichtskraft an diesem Winkel liegt und welcher ihm gegenüber. Probe mit einer fast waagerechten Ebene: Dort zieht kaum etwas längs der Ebene, und die Ebene trägt fast die ganze Gewichtskraft. Welche Winkelfunktion ist bei kleinem Winkel fast $0$, welche fast $1$?`,
       short: 'Probe: Auf einer flachen Ebene ist der Hangabtrieb klein.',
     },
   },
@@ -3640,8 +3640,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Hangabtrieb mit tan statt sin',
     wrongFormula: T`F_\mathrm{H} = m\,g\tan\alpha`,
     why: {
-      detailed: T`Die Gewichtskraft ist die längste Seite im Dreieck ihrer beiden Teile. Der Hangabtrieb liegt dem Winkel $\alpha$ gegenüber; Gegenkathete durch Hypotenuse ist der Sinus. Der Tangens wäre Gegenkathete durch Ankathete und würde bei steilen Ebenen größer als die ganze Gewichtskraft.`,
-      short: 'Teil der Gewichtskraft gegenüber α: Sinus.',
+      detailed: T`Im Dreieck aus der Gewichtskraft und ihren beiden Teilen ist die Gewichtskraft die längste Seite. Ein Teil von ihr ist darum die Gewichtskraft mal einer Winkelfunktion, die nie größer als $1$ wird. Der Tangens wird größer als $1$: Mit ihm wäre der Hangabtrieb an steilen Ebenen größer als die ganze Gewichtskraft.`,
+      short: 'Ein Teil kann nicht größer sein als das Ganze.',
     },
   },
   {
@@ -3650,8 +3650,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Normalkraft $m\,g$ auch auf der Schräge`,
     wrongFormula: T`F_\mathrm{N} = m\,g`,
     why: {
-      detailed: T`Die Normalkraft ist nur auf waagerechtem Boden so groß wie die Gewichtskraft. Auf der Schräge drückt der Körper nur mit dem Teil $m\,g\cos\alpha$ auf die Ebene; so groß ist die Normalkraft, und mit ihr rechnet man die Reibung $\mu\,F_\mathrm{N}$.`,
-      short: T`Auf der Schräge drückt nur $m\,g\cos\alpha$ auf die Ebene.`,
+      detailed: T`Die Normalkraft ist nur auf waagerechtem Boden so groß wie die Gewichtskraft. Auf der Schräge drückt der Körper nur mit einem Teil seiner Gewichtskraft auf die Ebene, dem Teil senkrecht zu ihr; so groß ist dort die Normalkraft. Mit ihr rechnet man auch die Gleitreibung und die größte Haftreibung.`,
+      short: 'Auf der Schräge drückt nur ein Teil der Gewichtskraft auf die Ebene.',
     },
   },
   {
@@ -3660,8 +3660,18 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Neigung aus Maßen: sin und tan verwechselt',
     wrongFormula: T`\tan\alpha = \frac{h}{l}`,
     why: {
-      detailed: T`Höhe $h$, waagerechte Strecke $b$ und Schräge $l$ bilden ein rechtwinkliges Dreieck; die Schräge ist die längste Seite. Höhe durch Schräge ist der Sinus, Höhe durch waagerechte Strecke der Tangens. Schau, welche Strecke gegeben ist: längs der Schräge gemessen oder waagerecht.`,
-      short: 'Längs der Schräge: Sinus, waagerecht: Tangens.',
+      detailed: T`Sinus und Tangens sind verwechselt. Höhe $h$, waagerechte Strecke $b$ und Schräge $l$ bilden ein rechtwinkliges Dreieck; die Schräge ist die längste Seite. Beide Winkelfunktionen haben hier die Höhe im Zähler, sie unterscheiden sich im Nenner: beim Sinus die längste Seite, beim Tangens die Seite am Winkel. Schau, welche Strecke gegeben ist: längs der Schräge gemessen oder waagerecht.`,
+      short: 'Ist die Strecke längs der Schräge oder waagerecht gemessen?',
+    },
+  },
+  {
+    id: 'phys-se-mass-seiten',
+    course: KRAEFTE,
+    name: 'Neigung aus Maßen: Höhe und Seite am Winkel vertauscht',
+    wrongFormula: T`\tan\alpha = \frac{b}{h}`,
+    why: {
+      detailed: T`Der Neigungswinkel $\alpha$ liegt am Fuß der Rampe, zwischen der waagerechten Strecke und der Schräge. Die Höhe liegt ihm gegenüber, sie ist keine Seite am Winkel. Probe: Eine flache Rampe hat eine kleine Höhe und einen kleinen Winkel; wird die Höhe größer, muss auch der Winkel wachsen.`,
+      short: 'Die Höhe liegt dem Winkel gegenüber.',
     },
   },
   {
@@ -3670,8 +3680,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Steigung in Prozent als Winkel in Grad gelesen',
     wrongFormula: T`p = 12\,\% \Rightarrow \alpha = 12^\circ`,
     why: {
-      detailed: T`Eine Steigung in Prozent ist ein Verhältnis: Höhe durch waagerechte Strecke, mal $100\,\%$. Daraus wird der Winkel erst mit dem Arkustangens. $100\,\%$ Steigung heißt gleich viel hoch wie weit, das sind $45^\circ$, nicht $100^\circ$.`,
-      short: 'Prozent ist Höhe durch Strecke: erst arctan.',
+      detailed: T`Eine Steigung in Prozent ist kein Winkel, sondern ein Verhältnis zweier Strecken: Höhe durch waagerechte Strecke, mal $100\,\%$. Den Winkel bekommt man daraus erst mit einer Winkelfunktion. Probe: $100\,\%$ Steigung heißt gleich viel hoch wie weit, das sind $45^\circ$, nicht $100^\circ$.`,
+      short: 'Prozent ist ein Verhältnis, kein Winkel.',
     },
   },
   {
@@ -3710,7 +3720,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Normalkraft trotz zusätzlicher Kraft nicht angepasst',
     wrongFormula: T`F_\mathrm{N} = m\,g\cos\alpha \text{ (trotz } F\text{)}`,
     why: {
-      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf die Ebene drückt. Hat eine zusätzliche Kraft einen Teil senkrecht zur Ebene, drückt sie ihn fester an (oder hebt ihn etwas ab). Dieser Teil kommt zu $m\,g\cos\alpha$ dazu bzw. geht davon ab.`,
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf die Ebene drückt. Hat eine zusätzliche Kraft einen Teil senkrecht zur Ebene, drückt sie ihn fester an (oder hebt ihn etwas ab); die Normalkraft ändert sich um diesen Teil. Zerlege darum jede Kraft auch senkrecht zur Ebene.`,
       short: 'Jede Kraft quer zur Ebene ändert die Normalkraft.',
     },
   },
@@ -3720,8 +3730,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Höhe und Strecke längs der Ebene verwechselt',
     wrongFormula: T`s = \frac{v_0^2}{2\,g}`,
     why: {
-      detailed: T`Längs der Ebene legt der Körper die Strecke $s$ zurück, dabei steigt er nur um die Höhe $h = s\sin\alpha$. Die Formel für die Steighöhe beim senkrechten Wurf gibt die Höhe, nicht den Weg längs der Ebene; der ist länger.`,
-      short: T`Die Höhe ist nur $s\sin\alpha$.`,
+      detailed: 'Verwechselt sind die Höhe, um die der Körper steigt, und der Weg, den er dabei längs der Ebene zurücklegt. Beide hängen über den Neigungswinkel zusammen: Der Weg längs der Ebene ist länger als die Höhe, außer an einer senkrechten Wand. Schau, welche der beiden Größen gefragt ist.',
+      short: 'Höhe oder Weg längs der Ebene?',
     },
   },
   {

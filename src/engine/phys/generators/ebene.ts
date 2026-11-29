@@ -190,6 +190,11 @@ function grenzStep(c: Ctx, g: Grenz, card: string): GuidedStep {
   })
 }
 
+// eigene Rückfrage statt des allgemeinen Texts, wo dieser die Antwort nahelegen würde
+function withAsked(step: GuidedStep, asked: Readonly<Record<string, { detailed: string; short: string }>>): GuidedStep {
+  return { ...step, choices: step.choices.map((ch) => (ch.errorRuleId && asked[ch.errorRuleId] ? { ...ch, whyWrong: asked[ch.errorRuleId] } : ch)) }
+}
+
 const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => st.choices.some((ch) => ch.errorRuleId === rule))
 const ok = (steps: readonly GuidedStep[]) => steps.every((st) => st.choices.length >= 3)
 // fertig, wenn jeder Schritt drei Antworten hat und der geübte Fehler dasteht (falls er zur Variante gehört)
@@ -467,6 +472,8 @@ const SITS: readonly Sit[] = [
 ]
 
 const UNIT_KG: Readonly<Record<'g' | 'kg' | 't', number>> = { g: 0.001, kg: 1, t: 1000 }
+// das Seil bzw. der Faden der Situation (für Fragen)
+const ropeNoun = (sit: Sit) => (sit.rope?.includes('Faden') ? 'der Faden' : 'das Seil')
 
 type Setup = { readonly sit: Sit; readonly ni: number; readonly b: Noun; readonly m: number; readonly lay: string; readonly alpha: number }
 function setup(c: Ctx, sit: Sit, angleOk: (a: number) => boolean = () => true): Setup | null {
@@ -512,7 +519,7 @@ const HANG_VARIANTS: Readonly<Record<1 | 2 | 3, readonly HangVariant[]>> = {
 const HANG_RULES: Readonly<Record<HangVariant, readonly string[]>> = {
   zerlegen: ['phys-se-sin-cos', 'phys-se-ganze-last', 'phys-se-tan', 'phys-se-normal-mg', 'phys-grav-masse-gewicht', 'phys-zer-bogenmass', 'phys-kb-masse-nicht-kg'],
   halten: ['phys-se-sin-cos', 'phys-se-ganze-last', 'phys-se-tan', 'phys-grav-masse-gewicht', 'phys-zer-bogenmass', 'phys-kb-masse-nicht-kg'],
-  neigung: ['phys-se-mass-sin-tan', 'phys-se-sin-cos', 'phys-se-prozent-grad', 'phys-zer-bogenmass', 'phys-se-ganze-last', 'phys-se-normal-mg', 'phys-grav-masse-gewicht', 'phys-kb-masse-nicht-kg'],
+  neigung: ['phys-se-mass-sin-tan', 'phys-se-mass-seiten', 'phys-se-sin-cos', 'phys-se-prozent-grad', 'phys-zer-bogenmass', 'phys-se-ganze-last', 'phys-se-normal-mg', 'phys-grav-masse-gewicht', 'phys-kb-masse-nicht-kg'],
   steilste: ['phys-se-sin-cos', 'phys-se-tan', 'phys-zer-bogenmass'],
   glatt: ['phys-se-a-g', 'phys-se-sin-cos', 'phys-se-tan', 'phys-bew-halb-vergessen', 'phys-bew-wurzel-vergessen'],
   hinaufziehen: ['phys-se-hang-vergessen', 'phys-se-ganze-last', 'phys-se-sin-cos', 'phys-kb-grenzfall', 'phys-kb-masse-nicht-kg', 'phys-bew-halb-vergessen', 'phys-bew-quadrat-vergessen'],
@@ -615,7 +622,7 @@ function haltenTask(c: Ctx, ref: TaskRef, sit: Sit, how: 'fest' | 'hinauf' | 'hi
       : how === 'hinauf'
         ? T`${sit.rope} zieht ${s.b.acc} mit gleichbleibender Geschwindigkeit ${sit.up}.`
         : T`${sit.rope} hält ${s.b.acc}; ${s.b.nom} ${sit.roll} dabei mit gleichbleibender Geschwindigkeit ${sit.down}.`
-  const question = how === 'fest' ? T`Mit welcher Kraft $F$ parallel zur Ebene muss man ${s.b.acc} festhalten?` : T`Mit welcher Kraft $${FS_TEX}$ zieht das Seil?`
+  const question = how === 'fest' ? T`Mit welcher Kraft $F$ parallel zur Ebene muss man ${s.b.acc} festhalten?` : T`Mit welcher Kraft $${FS_TEX}$ zieht ${ropeNoun(sit)}?`
   const still = how === 'fest' ? 'Ruht' : 'Bewegt sich'
   const fs = formulaStep(c, {
     id: 'formel',
@@ -659,7 +666,7 @@ function haltenTask(c: Ctx, ref: TaskRef, sit: Sit, how: 'fest' | 'hinauf' | 'hi
       cards: [C.zerlegen],
       answerLabel: sym,
       resultLatex: T`${sym} = ${fq(value, u)}`,
-      resultForces: tilted(specOf(s, { mode: 'zug', a: 0, muG: 0, still: how === 'fest', pullTex: sym }), s.alpha, caption),
+      resultForces: tilted(specOf(s, { mode: 'zug', a: 0, muG: 0, still: how === 'fest', down: how === 'hinab', pullTex: sym }), s.alpha, caption),
     },
     form: `se:1:halten:${how}`,
     substance: sub(s),
@@ -700,7 +707,7 @@ function neigungTask(c: Ctx, ref: TaskRef, sit: Sit, kind: MeasureKind, ask: 'ha
           right: { tex: T`\sin\alpha = \frac{h}{l}`, f: () => asinD(hb) },
           alts: [
             { rule: 'phys-se-mass-sin-tan', tex: T`\tan\alpha = \frac{h}{l}`, f: () => atanD(hb) },
-            { rule: 'phys-se-sin-cos', tex: T`\cos\alpha = \frac{h}{l}`, f: () => acosD(hb) },
+            { rule: 'phys-se-mass-seiten', tex: T`\cos\alpha = \frac{h}{l}`, f: () => acosD(hb) },
           ],
           detailed: T`Höhe $h$, Grundseite und Schräge $l$ bilden ein rechtwinkliges Dreieck mit dem rechten Winkel unter dem oberen Ende. Die Höhe liegt dem Winkel $\alpha$ gegenüber, die Schräge ist die längste Seite: $\sin\alpha = \frac{h}{l}$.`,
         }
@@ -709,7 +716,7 @@ function neigungTask(c: Ctx, ref: TaskRef, sit: Sit, kind: MeasureKind, ask: 'ha
             right: { tex: T`\tan\alpha = \frac{h}{b}`, f: () => atanD(hb) },
             alts: [
               { rule: 'phys-se-mass-sin-tan', tex: T`\sin\alpha = \frac{h}{b}`, f: () => asinD(hb) },
-              { rule: 'phys-se-sin-cos', tex: T`\tan\alpha = \frac{b}{h}`, f: () => atanD(1 / hb) },
+              { rule: 'phys-se-mass-seiten', tex: T`\tan\alpha = \frac{b}{h}`, f: () => atanD(1 / hb) },
             ],
             detailed: T`Höhe $h$ und Grundseite $b$ sind die beiden Seiten am rechten Winkel. Die Höhe liegt dem Winkel $\alpha$ gegenüber, die Grundseite liegt an ihm: $\tan\alpha = \frac{h}{b}$.`,
           }
@@ -718,7 +725,7 @@ function neigungTask(c: Ctx, ref: TaskRef, sit: Sit, kind: MeasureKind, ask: 'ha
             alts: [
               { rule: 'phys-se-prozent-grad', tex: T`\alpha = ${plainLatex(p)}^\circ`, f: () => p },
               { rule: 'phys-se-mass-sin-tan', tex: T`\sin\alpha = \frac{p}{100\,\%}`, f: () => asinD(hb) },
-              { rule: 'phys-se-sin-cos', tex: T`\tan\alpha = \frac{100\,\%}{p}`, f: () => atanD(1 / hb) },
+              { rule: 'phys-se-mass-seiten', tex: T`\tan\alpha = \frac{100\,\%}{p}`, f: () => atanD(1 / hb) },
             ],
             detailed: T`Eine Steigung von $p$ heißt: auf $100\,\mathrm{m}$ waagerechter Strecke $p$ Meter höher. Höhe durch Grundseite ist der Tangens: $\tan\alpha = \frac{p}{100\,\%}$. Die Prozentzahl ist kein Winkel: $100\,\%$ sind $45^\circ$.`,
           }
@@ -790,30 +797,33 @@ function neigungTask(c: Ctx, ref: TaskRef, sit: Sit, kind: MeasureKind, ask: 'ha
   }
 }
 
-const SHARES = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
 function steilsteTask(c: Ctx, ref: TaskRef, sit: Sit): PhysCalc | null {
   if (!sit.rope) return null
   const s = setup(c, sit)
   if (!s) return null
+  const rope = ropeNoun(sit)
+  const Rope = cap(rope)
   const FG = s.m * G
   const u = forceKind(FG)
-  // höchste Kraft des Seils auf zwei gültige Ziffern in der Einheit der Anzeige
-  const Fmax = Number(((c.rng.pick(SHARES) * FG) / FACTOR[u]).toPrecision(2)) * FACTOR[u]
+  // höchste Kraft des Seils auf zwei gültige Ziffern in der Einheit der Anzeige, so dass die steilste Neigung zu den Neigungen der
+  // Situation passt (Zielwinkel s.alpha; eine Bergstraße wird nicht 37° steil)
+  const Fmax = Number(((sind(s.alpha) * FG) / FACTOR[u]).toPrecision(2)) * FACTOR[u]
   const ratio = Fmax / FG
-  if (ratio <= 0.1 || ratio >= 0.8) return null
+  if (ratio <= 0.05 || ratio >= 0.8) return null
   const alpha = asinD(ratio)
+  if (alpha < Math.min(...sit.angles) - 1 || alpha > Math.max(...sit.angles) + 1) return null
   const F_MAX = T`F_\mathrm{max}`
   const st1 = formulaStep(c, {
     id: 'formel',
     title: 'Formel',
-    question: T`Bei der steilsten Neigung hält das Seil gerade noch: Welche Formel gilt dann für $\alpha$?`,
+    question: T`Bei der steilsten Neigung hält ${rope} gerade noch: Welche Formel gilt dann für $\alpha$?`,
     right: { tex: T`\sin\alpha = \frac{${F_MAX}}{m\,g}`, f: () => alpha },
     alts: [
       { rule: 'phys-se-sin-cos', tex: T`\cos\alpha = \frac{${F_MAX}}{m\,g}`, f: () => acosD(ratio) },
       { rule: 'phys-se-tan', tex: T`\tan\alpha = \frac{${F_MAX}}{m\,g}`, f: () => atanD(ratio) },
     ],
-    hint: T`Das Seil hält dem Hangabtrieb das Gleichgewicht. Bei der steilsten Neigung ist der Hangabtrieb so groß wie $${F_MAX}$.`,
-    detailed: T`Das Seil muss den Hangabtrieb $m\,g\sin\alpha$ halten. Am steilsten wird es, wenn das gerade $${F_MAX}$ ist: $m\,g\sin\alpha = ${F_MAX}$, also $\sin\alpha = \frac{${F_MAX}}{m\,g}$.`,
+    hint: T`${Rope} hält dem Hangabtrieb das Gleichgewicht. Bei der steilsten Neigung ist der Hangabtrieb so groß wie $${F_MAX}$.`,
+    detailed: T`${Rope} muss den Hangabtrieb $m\,g\sin\alpha$ halten. Am steilsten wird es, wenn das gerade $${F_MAX}$ ist: $m\,g\sin\alpha = ${F_MAX}$, also $\sin\alpha = \frac{${F_MAX}}{m\,g}$.`,
     cards: [C.neigung],
     forces: givenFig(s, { angleTex: T`\alpha`, alpha: Math.round(alpha) }),
   })
@@ -832,12 +842,12 @@ function steilsteTask(c: Ctx, ref: TaskRef, sit: Sit): PhysCalc | null {
   })
   const steps = [st1.step, vs.step]
   if (!usable(steps, c.focus, HANG_RULES.steilste)) return null
-  const caption = T`Verschiebe die Neigung: Bis $\alpha = ${angleTex(alpha)}$ reicht das Seil mit $${F_MAX} = ${fq(Fmax, u)}$; bei steilerer Ebene müsste es mehr halten.`
+  const caption = T`Verschiebe die Neigung: Bis $\alpha = ${angleTex(alpha)}$ reicht ${rope} mit $${F_MAX} = ${fq(Fmax, u)}$; bei steilerer Ebene müsste es mehr halten.`
   return {
     task: {
       ref,
       instruction: 'Schiefe Ebene: steilste Neigung',
-      note: `${s.lay} ${sit.smooth} ${sit.rope} hält ${s.b.acc} fest; es hält höchstens $${F_MAX} = ${fq(Fmax, u)}$ aus. ${G_TEXT} Wie steil darf ${sit.surface.nom} höchstens sein?`,
+      note: `${s.lay} ${sit.smooth} ${sit.rope} hält ${s.b.acc} fest und hält selbst höchstens $${F_MAX} = ${fq(Fmax, u)}$ aus. ${G_TEXT} Wie steil darf ${sit.surface.nom} höchstens sein?`,
       steps,
       cards: [C.neigung],
       answerLabel: T`\alpha`,
@@ -933,13 +943,13 @@ function glattTask(c: Ctx, ref: TaskRef, sit: Sit, ask: 'v' | 't'): PhysCalc | n
 // ---------------------------------------------------------------- Klausurniveau
 
 const ACCELS = [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5]
-const SPEEDS = [1, 1.5, 2, 2.5, 3]
-const DISTANCES = [2, 3, 4, 5, 6, 8]
 
 function hinaufziehenTask(c: Ctx, ref: TaskRef, sit: Sit, given2: 'a' | 'vs'): PhysCalc | null {
   if (!sit.rope || !sit.up) return null
   const s = setup(c, sit)
   if (!s) return null
+  const rope = ropeNoun(sit)
+  const Rope = cap(rope)
   const [sin, cos] = [sind(s.alpha), cosd(s.alpha)]
   const steps: GuidedStep[] = []
   let a: number
@@ -949,10 +959,10 @@ function hinaufziehenTask(c: Ctx, ref: TaskRef, sit: Sit, given2: 'a' | 'vs'): P
     a = c.rng.pick(ACCELS)
     story = T`${sit.rope} zieht ${s.b.acc} aus der Ruhe mit der Beschleunigung $a = ${given(a, 'm/s^2')}$ ${sit.up}.`
   } else {
-    const v = c.rng.pick(SPEEDS)
-    const d = c.rng.pick(DISTANCES)
+    const d = c.rng.pick(sit.lengths)
+    const v = Number(Math.sqrt(2 * c.rng.pick(ACCELS) * d).toFixed(1))
     a = (v * v) / (2 * d)
-    if (a < 0.1 || a > 2) return null
+    if (v < 0.5 || a < 0.1 || a > 2) return null
     story = T`${sit.rope} zieht ${s.b.acc} aus der Ruhe gleichmäßig beschleunigt ${sit.up}; nach $s = ${given(d, 'm')}$ ist ${s.b.nom} $v = ${given(v, 'm/s')}$ schnell.`
     const st0 = valueStep(c, {
       id: 'a',
@@ -983,7 +993,7 @@ function hinaufziehenTask(c: Ctx, ref: TaskRef, sit: Sit, given2: 'a' | 'vs'): P
       { rule: 'phys-se-ganze-last', content: T`m\,a = ${FS_TEX} - m\,g` },
       { rule: 'phys-se-sin-cos', content: T`m\,a = ${FS_TEX} - m\,g\cos\alpha` },
     ],
-    hint: 'Längs der Ebene ziehen das Seil hinauf und der Hangabtrieb hinab. Die Normalkraft und der andere Teil der Gewichtskraft stehen senkrecht dazu.',
+    hint: `Längs der Ebene ziehen ${rope} hinauf und der Hangabtrieb hinab. Die Normalkraft und der andere Teil der Gewichtskraft stehen senkrecht dazu.`,
     detailed: T`Längs der Ebene wirken die Seilkraft (hinauf) und der Hangabtrieb $m\,g\sin\alpha$ (hinab). Ihre Differenz beschleunigt: $m\,a = ${FS_TEX} - m\,g\sin\alpha$.`,
     cards: [C.zusatz],
     ...(steps.length === 0 ? { forces: givenFig(s) } : {}),
@@ -1008,15 +1018,15 @@ function hinaufziehenTask(c: Ctx, ref: TaskRef, sit: Sit, given2: 'a' | 'vs'): P
     flat
       ? {
           question: T`Prüfe die allgemeine Lösung: Was folgt aus ihr für eine waagerechte Ebene ($\alpha = 0$)?`,
-          right: T`$${FS_TEX} = m\,a$: Auf glattem, waagerechtem Boden muss das Seil nur beschleunigen.`,
-          wrong: [T`$${FS_TEX} = m\,(a + g)$: Das Seil trägt dann auch die ganze Gewichtskraft.`, T`$${FS_TEX} = 0$: Auf waagerechtem Boden braucht man keine Kraft.`],
+          right: T`$${FS_TEX} = m\,a$: Auf glattem, waagerechtem Boden muss ${rope} nur beschleunigen.`,
+          wrong: [T`$${FS_TEX} = m\,(a + g)$: ${Rope} trägt dann auch die ganze Gewichtskraft.`, T`$${FS_TEX} = 0$: Auf waagerechtem Boden braucht man keine Kraft.`],
           detailed: T`Mit $\sin 0 = 0$ bleibt $${FS_TEX} = m\,a$, genau das 2. Axiom auf glattem Boden. Das passt.`,
         }
       : {
           question: T`Prüfe die allgemeine Lösung: Was folgt aus ihr für eine senkrechte Wand ($\alpha = 90^\circ$)?`,
-          right: T`$${FS_TEX} = m\,(a + g)$: Das Seil hebt ${s.b.acc} senkrecht, wie ein Kran.`,
+          right: T`$${FS_TEX} = m\,(a + g)$: ${Rope} hebt ${s.b.acc} senkrecht, wie ein Kran.`,
           wrong: [T`$${FS_TEX} = m\,a$: Längs einer senkrechten Wand wirkt keine Gewichtskraft.`, T`$${FS_TEX} = m\,g$: Beim senkrechten Heben zählt nur die Gewichtskraft.`],
-          detailed: T`Mit $\sin 90^\circ = 1$ wird $${FS_TEX} = m\,(a + g)$: Das Seil muss die ganze Gewichtskraft tragen und zusätzlich beschleunigen, wie beim Heben mit einem Kran. Das passt.`,
+          detailed: T`Mit $\sin 90^\circ = 1$ wird $${FS_TEX} = m\,(a + g)$: ${Rope} muss die ganze Gewichtskraft tragen und zusätzlich beschleunigen, wie beim Heben mit einem Kran. Das passt.`,
         },
     C.zusatz,
   )
@@ -1037,12 +1047,12 @@ function hinaufziehenTask(c: Ctx, ref: TaskRef, sit: Sit, given2: 'a' | 'vs'): P
   })
   steps.push(ansatz, gc.step, grenz, vs.step)
   if (!usable(steps, c.focus, HANG_RULES.hinaufziehen)) return null
-  const caption = T`Verschiebe die Neigung: Das Seil muss den Hangabtrieb halten und zusätzlich $m\,a$ aufbringen; je steiler, desto mehr.`
+  const caption = T`Verschiebe die Neigung: ${Rope} muss den Hangabtrieb halten und zusätzlich $m\,a$ aufbringen; je steiler, desto mehr.`
   return {
     task: {
       ref,
       instruction: 'Schiefe Ebene: hinaufziehen',
-      note: `${s.lay} ${inclineText(s)} ${story} ${sit.smooth} ${G_TEXT} Löse erst allgemein: Mit welcher Kraft $${FS_TEX}$ zieht das Seil?`,
+      note: `${s.lay} ${inclineText(s)} ${story} ${sit.smooth} ${G_TEXT} Löse erst allgemein: Mit welcher Kraft $${FS_TEX}$ zieht ${ropeNoun(sit)}?`,
       steps,
       cards: [C.zusatz],
       answerLabel: FS_TEX,
@@ -1448,7 +1458,14 @@ function haftTask(c: Ctx, ref: TaskRef, sit: Sit): PhysCalc | null {
     detailed: T`$${FRH_TEX} = m\,g\sin\alpha = ${given(s.m, 'kg')} \cdot 9{,}81\,\mathrm{m/s^2} \cdot \sin ${s.alpha}^\circ = ${fq(value, u)}$. Das ist weniger als der Höchstwert $${MU_H}\,m\,g\cos\alpha = ${fq(muH * FG * cos, u)}$.`,
     cards: [C.reibung],
   })
-  const steps = [fs.step, vs.step]
+  // der allgemeine Text zu „Normalkraft m g“ nennt μ F_N; in Ruhe ist das nur der Höchstwert: eigene Rückfrage
+  const asked = {
+    'phys-se-normal-mg': {
+      detailed: T`Hier stecken zwei Fragen: Drückt ${s.b.nom} auf der Schräge mit der ganzen Gewichtskraft auf ${sit.surface.acc}? Und ${s.b.pron} ruht: Ist $${MU_H}\,${FN_TEX}$ dann die Haftreibung, die wirklich wirkt, oder nur die größte, die wirken könnte?`,
+      short: 'Ganze Gewichtskraft? Und in Ruhe der Höchstwert?',
+    },
+  }
+  const steps = [withAsked(fs.step, asked), withAsked(vs.step, asked)]
   if (!usable(steps, c.focus, REIB_RULES.haftreibung)) return null
   return {
     task: {
@@ -1561,7 +1578,7 @@ function loslassenTask(c: Ctx, ref: TaskRef, sit: Sit, moves: boolean): PhysCalc
       ]
   const st1 = textStep(c, {
     id: 'entscheidung',
-    title: 'Rutscht er los?',
+    title: `Rutscht ${s.b.pron} los?`,
     question: `Rutscht ${s.b.nom} los, wenn man loslässt?`,
     right: moves ? T`Ja: $${tanTex}$ ist größer als $${MU_H} = ${plainLatex(muH)}$.` : T`Nein: $${tanTex}$ ist kleiner als $${MU_H} = ${plainLatex(muH)}$.`,
     wrong,
@@ -1687,12 +1704,14 @@ function hinaufReibTask(c: Ctx, ref: TaskRef, sit: Sit, kind: 'gleich' | 'beschl
   if (!sit.mus || !sit.rope || !sit.up) return null
   const s = setup(c, sit)
   if (!s) return null
+  const rope = ropeNoun(sit)
+  const Rope = cap(rope)
   const [muH, muG] = c.rng.pick(sit.mus)
   const a = kind === 'gleich' ? 0 : c.rng.pick(ACCELS)
   const FG = s.m * G
   const [sin, cos] = [sind(s.alpha), cosd(s.alpha)]
   const ma = kind === 'gleich' ? '0' : T`m\,a`
-  const story = kind === 'gleich' ? T`${sit.rope} zieht ${s.b.acc} mit gleichbleibender Geschwindigkeit ${sit.up}.` : T`${sit.rope} zieht ${s.b.acc} aus der Ruhe mit der Beschleunigung $a = ${given(a, 'm/s^2')}$ ${sit.up}.`
+  const story = kind === 'gleich' ? T`${sit.rope} zieht ${s.b.acc} mit gleichbleibender Geschwindigkeit ${sit.up}.` : T`${sit.rope} zieht ${s.b.acc} mit der Beschleunigung $a = ${given(a, 'm/s^2')}$ ${sit.up}.`
   const ansatz = textStep(c, {
     id: 'ansatz',
     title: 'Ansatz längs der Ebene',
@@ -1703,7 +1722,7 @@ function hinaufReibTask(c: Ctx, ref: TaskRef, sit: Sit, kind: 'gleich' | 'beschl
       { rule: 'phys-se-normal-mg', content: T`${ma} = ${FS_TEX} - m\,g\sin\alpha - ${MU_G}\,m\,g` },
       { rule: 'phys-se-hang-vergessen', content: T`${ma} = ${FS_TEX} - ${MU_G}\,m\,g\cos\alpha` },
     ],
-    hint: 'Das Seil zieht hinauf; der Hangabtrieb zieht hinab, und die Gleitreibung wirkt gegen die Bewegung, also auch hinab.',
+    hint: `${Rope} zieht hinauf; der Hangabtrieb zieht hinab, und die Gleitreibung wirkt gegen die Bewegung, also auch hinab.`,
     detailed: T`${cap(s.b.nom)} bewegt sich hinauf: Hangabtrieb $m\,g\sin\alpha$ und Gleitreibung $${MU_G}\,m\,g\cos\alpha$ zeigen beide hinab. ${kind === 'gleich' ? 'Gleichförmig heißt Summe $0$' : 'Ihre Summe mit der Seilkraft beschleunigt'}: $${ma} = ${FS_TEX} - m\,g\sin\alpha - ${MU_G}\,m\,g\cos\alpha$.`,
     cards: [C.zusatz],
     forces: givenFig(s),
@@ -1743,13 +1762,13 @@ function hinaufReibTask(c: Ctx, ref: TaskRef, sit: Sit, kind: 'gleich' | 'beschl
       ? {
           question: T`Prüfe die allgemeine Lösung: Was folgt aus ihr ohne Reibung ($${MU_G} = 0$)?`,
           right: T`$${FS_TEX} = m\,g\sin\alpha${extraA}$: Dann bleibt nur der Hangabtrieb${kind === 'gleich' ? '' : ' und die Beschleunigung'}, wie auf einer glatten Ebene.`,
-          wrong: [T`$${FS_TEX} = ${kind === 'gleich' ? '0' : 'm\\,a'}$: Ohne Reibung muss das Seil ${kind === 'gleich' ? 'gar nicht' : 'nur beschleunigen und nichts'} halten.`, T`$${FS_TEX} = m\,g${extraA}$: Ohne Reibung trägt das Seil die ganze Gewichtskraft.`],
+          wrong: [T`$${FS_TEX} = ${kind === 'gleich' ? '0' : 'm\\,a'}$: Ohne Reibung muss ${rope} ${kind === 'gleich' ? 'gar nicht' : 'nur beschleunigen und nichts'} halten.`, T`$${FS_TEX} = m\,g${extraA}$: Ohne Reibung trägt ${rope} die ganze Gewichtskraft.`],
           detailed: T`Mit $${MU_G} = 0$ fällt das Reibungsglied weg: $${FS_TEX} = m\,g\sin\alpha${extraA}$. Das ist die Kraft auf einer glatten Ebene. Das passt.`,
         }
       : {
           question: T`Prüfe die allgemeine Lösung: Was folgt aus ihr für eine waagerechte Ebene ($\alpha = 0$)?`,
           right: T`$${FS_TEX} = ${MU_G}\,m\,g${extraA}$: wie beim Ziehen über waagerechten Boden.`,
-          wrong: [T`$${FS_TEX} = ${kind === 'gleich' ? '0' : 'm\\,a'}$: Auf waagerechtem Boden gibt es keine Reibung.`, T`$${FS_TEX} = (1 + ${MU_G})\,m\,g${extraA}$: Das Seil trägt dann zusätzlich die Gewichtskraft.`],
+          wrong: [T`$${FS_TEX} = ${kind === 'gleich' ? '0' : 'm\\,a'}$: Auf waagerechtem Boden gibt es keine Reibung.`, T`$${FS_TEX} = (1 + ${MU_G})\,m\,g${extraA}$: ${Rope} trägt dann zusätzlich die Gewichtskraft.`],
           detailed: T`Mit $\sin 0 = 0$ und $\cos 0 = 1$ bleibt $${FS_TEX} = ${MU_G}\,m\,g${extraA}$: auf waagerechtem Boden die Gleitreibung $${MU_G}\,m\,g$. Das passt.`,
         },
     C.zusatz,
@@ -1776,7 +1795,7 @@ function hinaufReibTask(c: Ctx, ref: TaskRef, sit: Sit, kind: 'gleich' | 'beschl
     task: {
       ref,
       instruction: 'Schiefe Ebene: hinaufziehen mit Reibung',
-      note: `${s.lay} ${inclineText(s)} ${frictionText(s, muH, muG)} ${story} ${G_TEXT} Löse erst allgemein: Mit welcher Kraft $${FS_TEX}$ zieht das Seil?`,
+      note: `${s.lay} ${inclineText(s)} ${frictionText(s, muH, muG)} ${story} ${G_TEXT} Löse erst allgemein: Mit welcher Kraft $${FS_TEX}$ zieht ${ropeNoun(sit)}?`,
       steps,
       cards: [C.zusatz],
       answerLabel: FS_TEX,

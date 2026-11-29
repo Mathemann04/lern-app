@@ -1626,6 +1626,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     ],
     errors: [
       'phys-se-mass-sin-tan',
+      'phys-se-mass-seiten',
       'phys-se-prozent-grad',
       'phys-se-sin-cos',
       'phys-se-tan',

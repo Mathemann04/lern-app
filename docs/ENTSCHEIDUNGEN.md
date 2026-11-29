@@ -3664,7 +3664,8 @@ Neue Entscheidungen unten anfügen.
     (Gleitreibung, Pfeil $a$); „Loslassen“ lässt ihn dann ein Stück hinabgleiten (gleichmäßig beschleunigt, 1,4 s, bei „Bewegung
     reduzieren“ sofort), haftet er, ist der Knopf grau mit „Haftet“. Die Anzeige nennt $\alpha$, $F_\mathrm{H}$, $F_\mathrm{N}$ und je nach
     Fall $\tan\alpha$ gegen $\mu_\mathrm{H}$, $a$, die Seilkraft, die waagerechte Kraft oder den Weg hinauf. Die Messung der
-    Gleitreibungszahl zeigt das fertige Bild ohne Regler (die Haftreibungszahl ist dort nicht bekannt).
+    Gleitreibungszahl zeigt das fertige Bild ohne Regler (die Haftreibungszahl ist dort nicht bekannt). Echte Kräfte sind im Bild
+    mindestens 16 Bildpunkte lang (eine kleine Reibung wie Kufen auf Schnee verschwände sonst), die Komponenten bleiben genau.
   - **Zwei Rechenarten statt einer pro Thema:** „hangabtrieb“ (ohne Reibung) und „rutschen“ (mit Reibung), je acht Arten über drei
     Stufen; auf Klausurniveau Ansatz längs der Ebene, allgemein lösen, Grenzfall, einsetzen. Die Neigung kommt als Winkel, als Höhe und
     Länge, als Höhe und waagerechte Strecke oder als Steigung in Prozent (Straße, Standseilbahn, Slipanlage, Rollstuhlrampe).
@@ -3674,7 +3675,21 @@ Neue Entscheidungen unten anfügen.
     $\mu_\mathrm{G}$ mindestens 35 % von $\tan\alpha$, sonst hinge das Ergebnis zu stark an der Rundung von $a$.
   - **Fehler aus „Seile und Rollen“ übernommen**, wo ihr Text allgemein passt (Haftreibung immer am Höchstwert, Haft- und
     Gleitreibungszahl verwechselt, Haftreibung ohne Höchstwert, Gleitreibung gleich der ziehenden Kraft, Reibung vergessen), dazu
-    Bogenmaß und „ganze Kraft statt Komponente“ aus 3b-1; 15 eigene Fehler `phys-se-…`. Masse in Gramm oder Tonnen wird nicht in einen
+    Bogenmaß und „ganze Kraft statt Komponente“ aus 3b-1; 16 eigene Fehler `phys-se-…`. Masse in Gramm oder Tonnen wird nicht in einen
     späteren Schritt weitergerechnet (das gäbe einen halb falschen Wert, den niemand so ausrechnet).
   - **Fragen ab Nummer 1111** (wie Federn ab 1101): zehn Fragen, 16 neue Denkfehler, dazu „Hangabtrieb als eigene Kraft“ und „Normalkraft
     immer gleich der Gewichtskraft“ aus 3a-1.
+  - **Nach der unabhängigen Prüfung** (keine falsche Physik; alle Formeln, Grenzfälle und Bedingungen für Haften und Rutschen stimmen):
+    Beim gleichförmigen Hinablassen am Seil zeigte der Pfeil v im Bild die Ebene hinauf und die Anzeige sagte „zieht hinauf“; jetzt
+    `SlopeSpec.down` mit Pfeil hinab. Vier Fehlertexte verrieten die Antwort oder führten zum nächsten Fehler: „Normalkraft $m\,g$“ nannte
+    $m\,g\cos\alpha$ und bei der Haftreibung $\mu\,F_\mathrm{N}$ (jetzt allgemein ohne Formel, bei der Haftreibung eine eigene Rückfrage),
+    „Höhe und Strecke verwechselt“ nannte die Formel der Steighöhe, „sin und cos“, „tan“, „Prozent als Grad“ und „Normalkraft nicht
+    angepasst“ sind als Probe oder Regel ohne die gesuchte Formel geschrieben. Vertauschte Seiten bei der Neigung aus Maßen
+    ($\tan\alpha = \frac{b}{h}$, $\cos\alpha = \frac{h}{l}$, $\tan\alpha = \frac{100\,\%}{p}$) haben den eigenen Fehler „Höhe und
+    Seite am Winkel vertauscht“ statt „sin und cos“. Glaubhafte Zahlen: Die steilste Neigung liegt im Bereich der Situation (keine
+    Bergstraße mit $37^\circ$), beim Hinaufziehen aus $v$ und $s$ passen die Strecken zur Situation (kein $3\,\mathrm{m}$ langes
+    Laborbrett). Beschleunigt hinaufziehen ohne „aus der Ruhe“ (eine gleichbleibende Seilkraft löste den Körper oft nicht aus dem
+    Haften). Grammatik: „…dass die Haftreibung ihn hält“, „Rutscht sie los?“, „der Faden“ statt „das Seil“ in Fragen. Neue Tests: Alle
+    Formeln der Formel- und Ansatzschritte werden mit dem Formel-Leser an den wahren Werten ausgewertet (die richtige stimmt, keine
+    falsche; falsche Formeln geben den Wert, mit dem der nächste Zahlenschritt weiterrechnet), die Pfeile v und a zeigen in die
+    Bewegungsrichtung, „rutscht nicht“ steht nur bei $\tan\alpha \le \mu_\mathrm{H}$.

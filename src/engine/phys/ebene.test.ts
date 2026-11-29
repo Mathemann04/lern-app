@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { courseById } from '../../ui/catalog.ts'
 import { cardById, cardsInTopic } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
+import { evaluate } from '../expr/evaluate.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
+import { parseLatexEquation } from '../parse/latex.ts'
 import { findError } from '../errorCatalog.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { type Calc, calcForm } from '../quiz/calc.ts'
@@ -15,7 +17,7 @@ import { PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
 import { type ForceFigure, type ForceTilt, type Pt, type SceneProp, labelHalf, playFrame, propPoints, spanGeometry, tipOf } from './forces.ts'
 import { EBENE_GENERATORS, HANG_LEVEL_RULES, REIB_LEVEL_RULES } from './generators/ebene.ts'
-import { slopeForces, tiltFigure, tiltReadout } from './slope.ts'
+import { MIN_FORCE, slopeForces, tiltFigure, tiltReadout } from './slope.ts'
 
 // M10 Schritt 3c-1: Baustein „Schiefe Ebene“ der Tätigkeit „Kräfte“. Gegenprobe: Die Angaben werden aus dem Aufgabentext gelesen
 // und mit eigenen Formeln nachgerechnet (Zerlegung der Gewichtskraft, Neigung aus Maßen, Grenzwinkel, Gleiten mit Reibung,
@@ -214,7 +216,7 @@ function wrongValues(calc: Calc): Record<string, number[]> {
         add('phys-grav-masse-gewicht', g.m * (hang ? sin(al) : cos(al)))
         // weitergerechnete Winkel
         add('phys-se-mass-sin-tan', comp(a1 === 'laenge' ? Math.atan(ratio) / RAD : Math.asin(ratio) / RAD))
-        add('phys-se-sin-cos', comp(a1 === 'laenge' ? Math.acos(ratio) / RAD : Math.atan(1 / ratio) / RAD))
+        add('phys-se-mass-seiten', comp(a1 === 'laenge' ? Math.acos(ratio) / RAD : Math.atan(1 / ratio) / RAD))
         if (a1 === 'prozent') add('phys-se-prozent-grad', comp(g.p))
         add('phys-zer-bogenmass', comp(al * RAD))
         unitSlip(comp(al))
@@ -480,6 +482,132 @@ function labelBoxes(fig: ForceFigure): Box[] {
 const inView = (view: ForceFigure['view'], q: Pt) => q.x >= view.x - 0.5 && q.x <= view.x + view.w + 0.5 && q.y >= view.y - 0.5 && q.y <= view.y + view.h + 0.5
 const arrowOf = (fig: ForceFigure, id: string) => fig.arrows.find((a) => a.id === id)
 
+// ---------------------------------------------------------------- Formeln zum Auswählen
+
+// Formel einer Antwort lesbar machen: \mu_\mathrm{H} → u_{H}, F_\mathrm{RH} → F_{RH}, \alpha_\mathrm{grenz} → \alpha, \, weg, Prozent als Zahl
+const cleanTex = (tex: string) =>
+  tex
+    .replace(/\\alpha_\\mathrm\{grenz\}/g, '\\alpha')
+    .replace(/\\mu_\\mathrm\{([A-Z])\}/g, 'u_{$1}')
+    .replace(/_\\mathrm\{([A-Za-z]+)\}/g, '_{$1}')
+    .replace(/\\,\\%/g, '')
+    .replace(/\\,/g, ' ')
+
+// alle Größen der Aufgabe mit ihren wahren Werten (eigene Rechnung), Winkel im Bogenmaß für den Formel-Leser
+function truthEnv(calc: Calc): Record<string, number> {
+  const g = givens(calc.task.note!)
+  const [kind, , variant, a1] = calc.form.split(':')
+  const al = angleOf(calc, g)
+  const FG = g.m * G_EARTH
+  const env: Record<string, number> = { g: G_EARTH, '\\alpha': al * RAD, m: g.m }
+  for (const [key, name] of [['h', 'h'], ['l', 'l'], ['b', 'b'], ['p', 'p'], ['v0', 'v_0'], ['v', 'v'], ['s', 's'], ['t', 't'], ['muH', 'u_H'], ['muG', 'u_G'], ['Fmax', 'F_{max}'], ['a', 'a']] as const)
+    if (g[key] !== undefined) env[name] = g[key]
+  env.F_H = FG * sin(al)
+  env.F_N = variant === 'waagerecht' ? FG / cos(al) : FG * cos(al)
+  env['F_{RH}'] = FG * sin(al)
+  if (g.muG !== undefined) env['F_{RG}'] = g.muG * FG * cos(al)
+  if (kind === 'se') {
+    if (variant === 'glatt') env.a = G_EARTH * sin(al)
+    if (variant === 'hinaufziehen') env.a = a1 === 'a' ? g.a : (g.v * g.v) / (2 * g.s)
+    if (variant === 'hinaufrollen') {
+      env.a = -G_EARTH * sin(al)
+      env.s = (g.v0 * g.v0) / (2 * G_EARTH * sin(al))
+      env.h = (g.v0 * g.v0) / (2 * G_EARTH)
+    }
+    if (variant === 'halten') env.F_S = env.F = FG * sin(al)
+    if (variant === 'hinaufziehen') env.F_S = g.m * (env.a + G_EARTH * sin(al))
+    if (variant === 'waagerecht') env.F = FG * tan(al)
+  } else {
+    if (variant === 'gleiten' || variant === 'weg') env.a = G_EARTH * (sin(al) - g.muG * cos(al))
+    if (variant === 'hinaufziehen') {
+      env.a = a1 === 'gleich' ? 0 : g.a
+      env.F_S = g.m * (env.a + G_EARTH * sin(al) + g.muG * G_EARTH * cos(al))
+    }
+    if (variant === 'bergauf') {
+      env.a = -G_EARTH * (sin(al) + g.muG * cos(al))
+      env.s = (g.v0 * g.v0) / (2 * G_EARTH * (sin(al) + g.muG * cos(al)))
+    }
+    if (variant === 'messen') {
+      env.a = (2 * g.l) / (g.t * g.t)
+      env.u_G = tan(al) - env.a / (G_EARTH * cos(al))
+    }
+    if (variant === 'grenzwinkel' && a1 === 'mu') env.u_H = tan(al)
+  }
+  return env
+}
+
+const FORMULA_STEPS = new Set(['formel', 'winkel-formel', 'allgemein', 'normal-formel', 'ansatz'])
+const VALUE_STEPS = new Set(['einsetzen', 'winkel', 'kraft', 'a', 'v', 't', 'mu', 'reibung', 'normal'])
+
+// beide Seiten einer Formel mit den wahren Werten
+function sides(tex: string, env: Record<string, number>): [number, number] {
+  const parsed = parseLatexEquation(cleanTex(tex))
+  if (!parsed.ok || !parsed.lhs || !parsed.rhs) throw new Error(`Formel nicht lesbar: ${tex}`)
+  return [evaluate(parsed.lhs, env), evaluate(parsed.rhs, env)]
+}
+
+// Wert, den eine Formel für die Größe links liefert (Winkel in Grad über die Umkehrfunktion)
+function impliedValue(tex: string, env: Record<string, number>): number | null {
+  const [lhs, rhs] = cleanTex(tex).split(' = ')
+  const parsed = parseLatexEquation(`y = ${rhs}`)
+  if (!parsed.ok || !parsed.rhs) return null
+  const r = evaluate(parsed.rhs, env)
+  if (lhs === '\\sin\\alpha') return Math.asin(r) / RAD
+  if (lhs === '\\cos\\alpha') return Math.acos(r) / RAD
+  if (lhs === '\\tan\\alpha') return Math.atan(r) / RAD
+  return /^[A-Za-z](_\{?[A-Za-z0-9]+\}?)?$/.test(lhs) ? r : null
+}
+
+describe('Schiefe Ebene: Formeln, Ansätze und Folgefehler mit dem Formel-Leser nachgerechnet', () => {
+  it('die richtige Formel stimmt mit den wahren Werten, keine falsche; falsche Formeln geben die Werte im nächsten Zahlenschritt', () => {
+    let right = 0
+    let carried = 0
+    for (const level of LEVELS)
+      for (const calc of all(level, 120)) {
+        const env = truthEnv(calc)
+        // zweite, beliebige Stelle: Ein Ansatz ist als Formel falsch, wenn er dort anders ausfällt als der richtige (an den Zahlen der
+        // Aufgabe liegen manche fast gleich, etwa μ m g und μ m g cos α bei flachem Hang)
+        const other: Record<string, number> = Object.fromEntries(Object.entries(env).map(([k, v], i) => [k, v * (1.17 + 0.07 * (i % 5))]))
+        other['\\alpha'] = 0.83
+        calc.task.steps.forEach((step, i) => {
+          if (!FORMULA_STEPS.has(step.id)) return
+          const next = calc.task.steps.slice(i + 1).find((s) => VALUE_STEPS.has(s.id))
+          const rightTex = step.choices.find((c) => c.correct)!.content.replace(/^\$|\$$/g, '')
+          const [rl, rr] = sides(rightTex, other)
+          for (const c of step.choices) {
+            const tex = c.content.replace(/^\$|\$$/g, '')
+            if (tex.includes('^\\circ')) continue
+            const [l, r] = sides(tex, env)
+            const scale = Math.max(1, Math.abs(l), Math.abs(r))
+            if (c.correct) {
+              expect(Math.abs(l - r), `${calc.form} ${step.id}: ${tex}`).toBeLessThan(1e-6 * scale)
+              right++
+              continue
+            }
+            if (step.id === 'ansatz') {
+              const [wl, wr] = sides(tex, other)
+              expect(Math.abs(wl - wr - (rl - rr)), `${calc.form} ansatz: als Formel gleich: ${tex}`).toBeGreaterThan(1e-6 * Math.max(1, Math.abs(wl), Math.abs(wr)))
+              continue
+            }
+            expect(Math.abs(l - r), `${calc.form} ${step.id}: falsch und doch gleich: ${tex}`).toBeGreaterThan(0.004 * Math.max(Math.abs(l), Math.abs(r)))
+            // weitergerechnet: Steht der Fehler im nächsten Zahlenschritt, hat er dort den Wert dieser Formel
+            const v = impliedValue(tex, env)
+            const later = next?.choices.filter((x) => x.errorRuleId === c.errorRuleId) ?? []
+            if (v === null || !Number.isFinite(v) || later.length === 0) continue
+            const values = later.map((x) => valueOfChoice(x.content)!)
+            expect(
+              values.some((x) => Math.abs(x - v) <= 0.006 * Math.abs(v) + 0.006),
+              `${calc.form} ${step.id} → ${next!.id} ${c.errorRuleId}: ${values.join(', ')} statt ${v}`,
+            ).toBe(true)
+            carried++
+          }
+        })
+      }
+    expect(right).toBeGreaterThan(400)
+    expect(carried).toBeGreaterThan(300)
+  })
+})
+
 describe('Schiefe Ebene: Bild mit Neigungsregler', () => {
   const tilts = (level: Level, n: number) => all(level, n).filter((c) => c.task.resultForces?.tilt)
 
@@ -518,22 +646,69 @@ describe('Schiefe Ebene: Bild mit Neigungsregler', () => {
           expect(sum.y, calc.form).toBeCloseTo(tipOf(fg).y, 6)
           expect(fh.component && fq.component, calc.form).toBe(true)
         }
-        expect(arrowOf(fig, 'fn')!.length / scale, calc.form).toBeCloseTo(f.FN, 6)
+        // echte Kräfte im Verhältnis, mindestens MIN_FORCE lang (Komponenten genau, kurze fallen weg)
+        const shown = (size: number) => Math.max(MIN_FORCE, size * scale)
+        expect(arrowOf(fig, 'fn')!.length, calc.form).toBeCloseTo(shown(f.FN), 6)
         expect(arrowOf(fig, 'fn')!.angle, calc.form).toBeCloseTo(90 + tilt.alpha, 9)
         const fr = arrowOf(fig, 'fr')
-        if (f.friction && f.friction.size * scale >= 10) {
-          expect(fr!.length / scale, calc.form).toBeCloseTo(f.friction.size, 6)
+        if (f.friction && f.friction.size > 0) {
+          expect(fr!.length, calc.form).toBeCloseTo(shown(f.friction.size), 6)
           expect(fr!.angle, calc.form).toBeCloseTo(f.friction.up ? tilt.alpha : 180 + tilt.alpha, 9)
         }
         // zu kurze Pfeile (unter 10 Bildpunkten) zeigt das Bild nicht
-        if (f.pull !== null) expect(arrowOf(fig, 'fs')?.length ?? 0, calc.form).toBeCloseTo(f.pull * scale >= 10 ? f.pull * scale : 0, 6)
-        if (f.push !== null) expect(arrowOf(fig, 'fw')?.length ?? 0, calc.form).toBeCloseTo(f.push * scale >= 10 ? f.push * scale : 0, 6)
+        if (f.pull !== null) expect(arrowOf(fig, 'fs')!.length, calc.form).toBeCloseTo(shown(f.pull), 6)
+        if (f.push !== null) expect(arrowOf(fig, 'fw')!.length, calc.form).toBeCloseTo(shown(f.push), 6)
         for (const a of fig.arrows) expect(a.length, `${calc.form} ${a.id}`).toBeGreaterThanOrEqual(10)
         // Haftreibung so lang wie der Hangabtrieb, Seil beim Festhalten ebenso
-        if (f.state === 'haftet' && fr && fh) expect(fr.length, calc.form).toBeCloseTo(fh.length, 6)
+        if (f.state === 'haftet' && fr && fh && fh.length >= MIN_FORCE) expect(fr.length, calc.form).toBeCloseTo(fh.length, 6)
         n++
       }
     expect(n).toBeGreaterThan(300)
+  })
+
+  it('Bewegungspfeile zeigen, wohin sich der Körper bewegt (Hinablassen hinab, Hinaufziehen hinauf, angestoßen v hinauf und a hinab)', () => {
+    let n = 0
+    for (const level of LEVELS)
+      for (const calc of tilts(level, 80)) {
+        const tilt = calc.task.resultForces!.tilt!
+        const spec = tilt.spec
+        const [, , variant, a1] = calc.form.split(':')
+        if (variant === 'halten') {
+          expect(spec.still === true, calc.form).toBe(a1 === 'fest')
+          expect(spec.down === true, calc.form).toBe(a1 === 'hinab')
+        }
+        const fig = tiltFigure(tilt, tilt.alpha)
+        const motions = fig.props.filter((p): p is Extract<SceneProp, { kind: 'motion' }> => p.kind === 'motion').map((p) => `${p.tex}@${Math.round(p.angle - tilt.alpha)}`)
+        const state = slopeForces(spec, tilt.alpha).state
+        const want =
+          state === 'zug'
+            ? spec.still
+              ? []
+              : spec.down
+                ? ['v@180']
+                : [`${(spec.a ?? 0) === 0 ? 'v' : 'a'}@0`]
+            : state === 'hinauf'
+              ? ['v@0', 'a@180']
+              : state === 'glatt' || state === 'rutscht'
+                ? ['a@180']
+                : []
+        expect(motions.sort(), calc.form).toEqual(want.sort())
+        if (spec.down) expect(tiltReadout(tilt, tilt.alpha).words, calc.form).toContain('hinab')
+        n++
+      }
+    expect(n).toBeGreaterThan(300)
+  })
+
+  it('„rutscht nicht“ im Text nur, wenn tan α höchstens μ_H ist', () => {
+    let n = 0
+    for (const level of LEVELS)
+      for (const calc of all(level, 150)) {
+        if (!calc.task.note!.includes('rutscht nicht')) continue
+        const g = givens(calc.task.note!)
+        expect(tan(angleOf(calc, g)), calc.form).toBeLessThanOrEqual(0.85 * g.muH + 1e-9)
+        n++
+      }
+    expect(n).toBeGreaterThan(60)
   })
 
   it('Regler: bis zum Grenzwinkel haftet der Körper, darüber rutscht er; Anzeige und Abspielen passen dazu', () => {
@@ -609,7 +784,7 @@ describe('Schiefe Ebene: Fehler, Karten, gezielt üben', () => {
       expect(findError(id), id).toBeDefined()
       expect(id.startsWith('phys-se-') || BORROWED.includes(id), `${id} gehört nicht zu „Kräfte“`).toBe(true)
     }
-    expect(OWN.length).toBe(15)
+    expect(OWN.length).toBe(16)
     for (const rule of OWN) {
       expect(rule.course).toBe(COURSE)
       expect(ERRORS, rule.id).toContain(rule.id)

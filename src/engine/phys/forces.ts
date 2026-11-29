@@ -100,8 +100,10 @@ export type SlopeSpec = {
   readonly v0?: number
   // Kräfte in kN anzeigen (schwere Körper)
   readonly kN?: boolean
-  // zug: der Körper wird nur festgehalten (kein Pfeil für v); Name der Kraft längs der Ebene (ohne Angabe F_S)
+  // zug: der Körper wird nur festgehalten (kein Pfeil für v) bzw. gleichförmig hinabgelassen (v zeigt hinab); Name der Kraft längs
+  // der Ebene (ohne Angabe F_S)
   readonly still?: boolean
+  readonly down?: boolean
   readonly pullTex?: string
   // der Körper in Worten
   readonly body: string
