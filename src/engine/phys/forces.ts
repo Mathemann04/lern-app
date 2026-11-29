@@ -63,6 +63,9 @@ export type ForceArrow = {
   readonly label: Pt
   // seit Schritt 3b-2: Name nicht zeigen (ein anderer Pfeil trägt denselben Namen an derselben Stelle, z. B. beide Enden eines Seils)
   readonly hidden?: boolean
+  // seit Schritt 3c-1 (schiefe Ebene): Komponente einer anderen Kraft (Hangabtrieb, Gewichtskraft senkrecht zur Ebene), dünn und
+  // gestrichelt gezeichnet: keine zusätzliche Kraft
+  readonly component?: boolean
 }
 
 export type ForceFigure = {
@@ -76,6 +79,40 @@ export type ForceFigure = {
   readonly shown?: readonly string[]
   // seit Schritt 3b-2 (Seile und Rollen): „Abspielen“, die Körper laufen aus der Ruhe gleichmäßig beschleunigt los
   readonly play?: ForcePlay
+  // seit Schritt 3c-1 (schiefe Ebene): Regler für die Neigung; das Bild wird zu jedem Winkel neu gerechnet (phys/slope.ts)
+  readonly tilt?: ForceTilt
+}
+
+// Schiefe Ebene (Schritt 3c-1): Wie die Kräfte vom Winkel abhängen. glatt: ohne Reibung, der Körper rutscht; reibung: losgelassen,
+// haftet bis zum Grenzwinkel (tan α ≤ μ_H), darüber Gleitreibung; zug: ein Seil längs der Ebene zieht ihn hinauf (Beschleunigung a,
+// Gleitreibung μ_G, beides auch 0); waagerecht: eine waagerechte Kraft hält ihn auf der glatten Ebene; hinauf: er gleitet nach einem
+// Stoß hinauf und wird langsamer (Gleitreibung μ_G, auch 0)
+export type SlopeMode = 'glatt' | 'reibung' | 'zug' | 'waagerecht' | 'hinauf'
+export type SlopeSpec = {
+  readonly mode: SlopeMode
+  // Masse in kg (für die Kräfte der Anzeige)
+  readonly m: number
+  readonly muH?: number
+  readonly muG?: number
+  // zug: Beschleunigung längs der Ebene hinauf in m/s²
+  readonly a?: number
+  // hinauf: Geschwindigkeit am Anfang in m/s
+  readonly v0?: number
+  // Kräfte in kN anzeigen (schwere Körper)
+  readonly kN?: boolean
+  // zug: der Körper wird nur festgehalten (kein Pfeil für v); Name der Kraft längs der Ebene (ohne Angabe F_S)
+  readonly still?: boolean
+  readonly pullTex?: string
+  // der Körper in Worten
+  readonly body: string
+}
+export type ForceTilt = {
+  readonly spec: SlopeSpec
+  // Neigung der Aufgabe (Start des Reglers) und Bereich des Reglers in Grad
+  readonly alpha: number
+  readonly min: number
+  readonly max: number
+  readonly caption: string
 }
 
 // Abspielen (Schritt 3b-2): Körper, die ein Seil verbindet, legen denselben Weg zurück, jeder in seine Richtung. Jeder Teil der

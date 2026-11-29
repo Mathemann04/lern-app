@@ -419,12 +419,13 @@ export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'zerlegen', title: 'Kräfte addieren und zerlegen', note: 'Kräfteparallelogramm, Kräfte im rechten und im schiefen Winkel, Komponenten, Gleichgewicht, Last an zwei Seilen, Umlenkrolle', group: 'phys-kraefte' },
   { id: 'rollen', title: 'Seile und Rollen', note: 'Körper auf dem Tisch über eine Rolle, auch mit Reibung, zwei Körper über einer Rolle, Seilkraft, Kette von Körpern am Seil, Haften oder Gleiten', group: 'phys-kraefte' },
   { id: 'federn', title: 'Federn', note: 'Hookesches Gesetz, Kennlinie, Länge der Feder, an beiden Enden gezogen, parallel und in Reihe, Ersatzfeder, Messreihe', group: 'phys-kraefte' },
+  { id: 'ebene', title: 'Schiefe Ebene', note: 'Hangabtrieb und Normalkraft, Neigung aus Höhe und Länge oder Steigung in Prozent, Grenzwinkel, Haften oder Rutschen, Beschleunigung beim Gleiten, Kraft zum Hinaufziehen', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn'],
-  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn'],
-  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn'],
+  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene'],
+  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene'],
+  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene'],
   4: [],
   5: [],
 }
