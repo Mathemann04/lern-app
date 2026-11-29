@@ -164,20 +164,28 @@ export type MockRecord = {
   // Aufgabe liegen dort in einer Spanne); ohne: Chemie, Aufgaben 1, 2, … mit festen Punkten
   readonly blocks?: readonly number[]
   readonly maxes?: readonly number[]
+  // Mathe (seit M13 Schritt 8b-5): grobe Formen der Aufgaben, damit eine neue Nummer die letzten drei nicht neu bauen muss
+  readonly forms?: readonly string[]
 }
 
 const isPoints = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000
+// grobe Form einer Aufgabe (z. B. „kd6|kontrolle-kontrolle|…“, bisher höchstens etwa 200 Zeichen); 100 Einträge mit je sieben
+// bleiben so unter 350 kB
+export const MAX_FORM_LENGTH = 500
+const isForm = (v: unknown): v is string => typeof v === 'string' && v.length <= MAX_FORM_LENGTH
 
 function readRecord(raw: unknown): MockRecord | null {
   if (!isRecord(raw)) return null
-  const { subject, id, at, points, max, tasks, timed, minutes, timeUp, blocks, maxes } = raw
+  const { subject, id, at, points, max, tasks, timed, minutes, timeUp, blocks, maxes, forms } = raw
   if (typeof subject !== 'string' || !/^[a-z-]{1,40}$/.test(subject) || !isNo(id) || !isTime(at) || !isPoints(points) || !isPoints(max)) return null
   if (!Array.isArray(tasks) || tasks.length > 20 || !tasks.every(isPoints) || typeof timed !== 'boolean' || !isPoints(minutes)) return null
   const record: MockRecord = { subject, id, at, points, max, tasks: [...tasks], timed, minutes, timeUp: timeUp === true }
   // Bausteine nur zusammen mit den höchsten Punkten und passend zu tasks
   const fits = (list: unknown, ok: (v: unknown) => boolean): list is number[] => Array.isArray(list) && list.length === tasks.length && list.every(ok)
   if (!fits(blocks, (b) => Number.isInteger(b) && (b as number) >= 1 && (b as number) <= 99) || !fits(maxes, isPoints)) return record
-  return { ...record, blocks: [...blocks], maxes: [...maxes] }
+  // grobe Formen nur, wenn sie zu tasks passen (fehlen sie, baut die nächste Wahl die Klausur neu)
+  const withForms = Array.isArray(forms) && forms.length === tasks.length && forms.every(isForm) ? { forms: [...(forms as string[])] } : {}
+  return { ...record, blocks: [...blocks], maxes: [...maxes], ...withForms }
 }
 
 export function parseMockHistory(text: string | null): MockRecord[] {
@@ -219,6 +227,9 @@ function updateHistory(next: MockRecord[], store: KeyValueStore | null = browser
 export const addMockRecord = (record: MockRecord) => updateHistory([record, ...currentHistory()])
 // Nummern der letzten Probeklausuren eines Fachs, die neueste zuerst
 export const recentMockIds = (subject: string) => currentHistory().filter((r) => r.subject === subject).map((r) => r.id)
+// gespeicherte grobe Formen je Nummer (Mathe, seit M13 Schritt 8b-5)
+export const recentMockForms = (subject: string): Map<number, readonly string[]> =>
+  new Map(currentHistory().flatMap((r) => (r.subject === subject && r.forms ? [[r.id, r.forms] as const] : [])))
 // Für „Fortschritt löschen"
 export const clearMockHistory = () => updateHistory([])
 

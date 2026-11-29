@@ -105,6 +105,12 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Überblick (`ExamReviewSection`) führen zur am längsten fälligen Klausuraufgabe. Tests `mathExam/mock.test.ts`, Browser-Test
   in `e2e/math-exam.spec.ts`. Aufgabe 11: meetLines in a) nie mit meetLinePlane in b) (`compatible`), sonst fehlte etwa
   jede tausendste Nummer.
+  Seit 8b-5 `MATH_AN_MOCK` (`mathe-an`, Bausteine 1 bis 7, 50 Punkte): `spread` (zufällige unter allen genauen Wahlen der Runde,
+  `exactPicks` mit Grenze und Abschneiden über kleinste/größte Restsumme; `mathe-la` nimmt die erste, Startwerte im Test festgehalten),
+  `once: [4]` (Ableitungen nur in den ersten `ONCE_ROUNDS` Runden einmal). `mathMockForms`/`mockFormsFor` → `MockRecord.forms`,
+  `recentMockForms` → `pickMockIdFor(key, recent, known)`. `MockSpec.scope` (Satzteil „linearen Algebra“/„Analysis“),
+  `MATH_FORMULA_CARDS[key]`, `FormulaList` benennt Ordner über `courseOfCards`. Karte: je Probeklausur eine Kachel; Deckblatt zeigt
+  eine andere laufende (`other`, „Andere offene Probeklausur“) und fragt vor dem Start nach.
 - Aufgabe 7 `limit.ts` (M13 Schritt 3c, „Grenzwert mit L’Hospital“): Arten aus der Tätigkeit „Grenzwerte“ über
   `buildLimitTask(ref, kind)` (`analysis/limitTasks.ts`), Listen mit Gewicht `SINGLE` (hosp2, hospMix, hosp3, hosp1, hospAt,
   diffRecip, prodLog, prodInf, prodExp) und für zwei Grenzwerte (etwa ein Viertel, `chooseKinds` einmal je Nummer) `FIRST`

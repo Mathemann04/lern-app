@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
 import { entryAnswer, examState, gradeExam, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import { mathExamTask } from '../src/engine/mathExam/index.ts'
-import { MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
+import { MATH_AN_MOCK, MATH_LA_MOCK, mathMockExam } from '../src/engine/mathExam/mock.ts'
 import { type PV, pvLatex } from '../src/engine/analysis/waveTasks.ts'
 
 // Klausurmodus Mathe (M13 Schritt 1a): Klausur-Karte auf der Seite des Fachs, Klausur-Überblick mit allen 13 Bausteinen,
@@ -26,7 +26,7 @@ test('Klausur-Karte und Überblick: 13 Bausteine, alle mit Klausuraufgabe, „Ba
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
   const card = page.getByRole('region', { name: 'Klausur' })
-  await expect(card.getByRole('link', { name: /^Probeklausur/ })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
+  await expect(card.getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
   await card.getByRole('link', { name: /Klausur-Überblick/ }).click()
   await expect(page).toHaveURL(/#\/klausur\/mathe$/)
   const rows = page.getByTestId('exam-task-row')
@@ -383,7 +383,7 @@ test('Umkehrfunktion mit Parameter: Angabe, Taste a, mit dem Buchstaben eingetip
 test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formelsammlung, Abgabe, Auswertung, Verlauf', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mathe')
-  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).click()
+  await page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' }).click()
   await expect(page).toHaveURL(/#\/probeklausur\/mathe-la$/)
   await expect(page.getByRole('heading', { name: 'Probeklausur', level: 1 })).toBeVisible()
   await expect(page.getByText('Ohne Taschenrechner.', { exact: false }).first()).toBeVisible()
@@ -444,7 +444,85 @@ test('Probeklausur „Nur lineare Algebra“: Deckblatt, sechs Aufgaben, Formels
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9' }).getByTestId('confidence')).toHaveText('unsicher')
   await expect(page.getByTestId('overview-review-text')).toContainText('5 Klausuraufgaben kommen später wieder')
   await page.goto('./#/fach/mathe')
-  await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })).toContainText(`zuletzt ${first} von 50 Punkten`)
+  await expect(page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ }).filter({ hasText: 'Nur lineare Algebra' })).toContainText(
+    `zuletzt ${first} von 50 Punkten`,
+  )
+  expect(errors).toEqual([])
+})
+
+// M13 Schritt 8b-5: Probeklausur „Nur Analysis“; gespeichert ist nur eine Probeklausur, darum warnt das Deckblatt vor dem
+// Abbrechen einer anderen, die noch läuft
+test('Probeklausur „Nur Analysis“: zwei Kacheln, Warnung bei offener anderer, sieben Aufgaben, Formelsammlung, Abgabe', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/fach/mathe')
+  const tiles = page.getByRole('region', { name: 'Klausur' }).getByRole('link', { name: /^Probeklausur/ })
+  await expect(tiles).toHaveCount(2)
+  await expect(tiles.filter({ hasText: 'Nur Analysis' })).toContainText('Nur Analysis: 45 Minuten, 50 Punkte')
+  await expectCleanPage(page, 'Klausur-Karte mit zwei Probeklausuren')
+  // „Nur lineare Algebra“ beginnen, dann zur Analysis
+  await tiles.filter({ hasText: 'Nur lineare Algebra' }).click()
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-la\/\d+$/)
+  const laId = Number(/(\d+)$/.exec(page.url())![1])
+  await page.goto('./#/fach/mathe')
+  await expect(tiles.filter({ hasText: 'Nur lineare Algebra' })).toContainText(`Nr. ${laId} läuft, weiterschreiben`)
+  await tiles.filter({ hasText: 'Nur Analysis' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-an$/)
+  await expect(page.getByRole('region', { name: 'Andere offene Probeklausur' })).toContainText(`Probeklausur Nr. ${laId} „Nur lineare Algebra“.`)
+  await expect(page.getByText('nur mit den Aufgaben zur Analysis', { exact: false })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^1\. Gebrochen-rationale Funktion untersuchen$/ })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^7\. Grenzwert mit L’Hospital$/ })).toBeVisible()
+  await expectCleanPage(page, 'Deckblatt Analysis')
+  await page.getByRole('button', { name: 'Klausur beginnen' }).click()
+  await expect(page.getByText('wird dabei abgebrochen', { exact: false })).toContainText(`Nr. ${laId} „Nur lineare Algebra“`)
+  await page.getByRole('button', { name: 'Ja, neu beginnen' }).click()
+  await expect(page).toHaveURL(/#\/probeklausur\/mathe-an\/\d+$/)
+  const id = Number(/(\d+)$/.exec(page.url())![1])
+  const exam = mathMockExam(MATH_AN_MOCK, id)
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button')).toHaveCount(7)
+  await expect(page.getByRole('heading', { name: /^Aufgabe 1: Gebrochen-rationale Funktion untersuchen/ })).toBeVisible()
+  // Formelsammlung der Analysis, nicht die der linearen Algebra
+  await page.getByRole('button', { name: 'Formelsammlung', exact: true }).click()
+  const formulas = page.getByRole('dialog', { name: 'Formelsammlung' })
+  await expect(formulas.getByText('Regel von L’Hospital')).toBeVisible()
+  // Überschriften mit dem Namen der Tätigkeit, auch beim Ordner „ableitungen“
+  await expect(formulas.getByRole('heading', { name: 'Ableiten', exact: true })).toBeVisible()
+  await expect(formulas.getByText('ableitungen', { exact: true })).toHaveCount(0)
+  await expect(formulas.getByText('Sarrus und Volumen')).toHaveCount(0)
+  await expect(formulas.locator('code.text-red-700')).toHaveCount(0)
+  await formulas.getByRole('button', { name: 'Schließen' }).click()
+
+  // Aufgabe 7 (Grenzwert) ganz richtig, die übrigen offen
+  await page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: /^Aufgabe 7/ }).click()
+  await expect(page.getByRole('heading', { name: /^Aufgabe 7: Grenzwert mit L’Hospital/ })).toBeVisible()
+  const task = exam.tasks[6].task
+  const truth = truthOf(task)
+  const items = page.getByTestId('exam-item')
+  for (const [i, itemId] of task.parts.flatMap((p) => p.items.map((it) => it.id)).entries()) {
+    const item = items.nth(i)
+    const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+    if (await reveal.isVisible()) await reveal.click()
+    const { build, option } = truth.get(itemId)!
+    await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === option.id)).click()
+  }
+  await expect(page.getByRole('navigation', { name: 'Aufgaben' }).getByRole('button', { name: 'Aufgabe 7, fertig' })).toBeVisible()
+  await expectCleanPage(page, 'Aufgabe 7 Analysis')
+  await page.getByRole('button', { name: 'Klausur abgeben' }).click()
+  await page.getByRole('button', { name: 'Ja, abgeben' }).click()
+  const got = totalPoints(task)
+  await expect(page.getByTestId('mock-score')).toHaveText(`${got} von 50 Punkten`)
+  const hints = page.getByTestId('mock-block-hints').getByRole('listitem')
+  await expect(hints).toHaveCount(3)
+  await expect(hints.filter({ hasText: 'Grenzwert mit L’Hospital' })).toHaveCount(0)
+  await expectCleanPage(page, 'Auswertung Analysis')
+
+  // Überblick: eigener Abschnitt je Probeklausur, das Ergebnis steht bei „Nur Analysis“
+  await page.getByRole('link', { name: 'Zum Klausur-Überblick' }).first().click()
+  await expect(page.getByRole('region', { name: 'Probeklausur „Nur Analysis“' }).getByTestId('overview-mock-results')).toContainText(`Zuletzt: ${got} von 50 Punkten`)
+  await expect(page.getByRole('region', { name: 'Probeklausur „Nur lineare Algebra“' })).toContainText('Noch keine Probeklausur geschrieben.')
+  await page.goto('./#/fach/mathe')
+  await expect(tiles.filter({ hasText: 'Nur Analysis' })).toContainText(`zuletzt ${got} von 50 Punkten`)
+  await expect(tiles.filter({ hasText: 'Nur lineare Algebra' })).toContainText('Nur lineare Algebra: 45 Minuten, 50 Punkte')
   expect(errors).toEqual([])
 })
 

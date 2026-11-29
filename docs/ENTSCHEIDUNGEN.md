@@ -3677,3 +3677,17 @@ Neue Entscheidungen unten anfügen.
     es in jeder Richtung“ (vorher „wie ein Festlager“, falsch bei Einspannung oder fester Ecke). „Dein Modell“ heißt „Das Modell“, weil es
     das Modell der Lösung zeigt; wer die gleichwertige Kachel wählt, liest dazu „In $B$ gilt Loslager wie glatte Fläche …“. Der Vorlesetext
     „senkrecht zur Leiter“ ist gebeugt. Tests dazu: Meldungen mit falschen, leeren und richtigen Stellen zugleich, Vorlesetexte, die Tür.
+- 29.11.2026 (M13 Schritt 8b-5, Spur A, Sitzung entschieden): **Probeklausur „Nur Analysis“.**
+  - **Alle sieben Bausteine der Analysis** (auch „Graph ablesen“ und „Umkehrfunktion“, die in 7 bzw. 5 von 9 Altklausuren kommen):
+    Die Teil-Probeklausur soll die ganze Analysis üben; die Häufigkeiten der Altklausuren bekommt die ganze Probeklausur in Schritt 9.
+    45 Minuten und genau 50 Punkte wie „Nur lineare Algebra“.
+  - **Zufällige unter den passenden Wahlen:** Die sieben Aufgaben haben im Schnitt etwa 54 Punkte; mit der ersten passenden Wahl wären
+    fast immer die letzten Bausteine gekürzt worden. „Nur lineare Algebra“ bleibt bei der ersten Wahl, damit geschriebene Nummern gleich
+    bleiben.
+  - **Tempo:** „Ableitungen“ zieht in den ersten vier Runden nur eine Aufgabe (Bauen etwa 0,1 s), und der Verlauf speichert die groben
+    Formen der Aufgaben, damit eine neue Nummer die letzten drei Probeklausuren nicht neu bauen muss (sonst am Handy mehrere Sekunden).
+  - **Formelsammlung** nur mit Formeln (Ableitungen, Regeln, Logarithmengesetze, L’Hospital, Wachstum, e und ln umkehren, Tangente),
+    ohne Rechenwege, wie bei der linearen Algebra.
+  - **Klausur-Karte:** je Probeklausur eine eigene Kachel statt einer Kachel mit zwei Links (jede Kachel bleibt ein großer Knopf). Weil
+    nur eine laufende Probeklausur gespeichert wird, warnt das Deckblatt vor dem Abbrechen einer anderen (vorher verschwand eine laufende
+    Probeklausur „Nur lineare Algebra“ oder in Chemie still, wenn man eine andere begann).

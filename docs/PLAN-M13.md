@@ -441,7 +441,7 @@ Pull Request.
        (28.11.2026), Einzelheiten unten unter „Klausuraufgabe Kurvendiskussion: so gebaut“.
      - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten). **Fertig**
        (29.11.2026), Einzelheiten unten unter „f, f′ und f″ untereinander: so gebaut“.
-     - **8b-5:** Probeklausur „Nur Analysis“.
+     - **8b-5:** Probeklausur „Nur Analysis“. **Fertig** (29.11.2026), Einzelheiten unten unter „Probeklausur Nur Analysis: so gebaut“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
     Texte, Oberfläche), Doku, ROADMAP.
@@ -2035,6 +2035,29 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   nachgerechnet (Linien, Farben, Punkte, Sätze, Satz unter dem Bild, Lücke bei 1, auch über einen breiteren Bereich): ohne Befund in der
   Mathematik. Behoben: Der Einstieg sagte immer „An Hoch-, Tief- und Wendepunkten rastet der Regler ein“, auch wenn nur eine Art gefragt war;
   jetzt nennt er genau die Punkte ($T$, $W_1$, …). Dazu Tests für die Sätze unter dem Bild, die Namen $H$, $T$, $S$ und eigens für Sattelpunkte.
+
+## Probeklausur Nur Analysis: so gebaut (Schritt 8b-5)
+
+- **Aufgaben:** alle sieben Bausteine der Analysis in der Reihenfolge der Klausur (gebrochen-rationale Funktion, Graph ablesen,
+  Umkehrfunktion, Ableitungen, Tangenten, Kurvendiskussion, Grenzwert), 45 Minuten, genau 50 Punkte, Schlüssel `mathe-an`. „Graph
+  ablesen“ und „Umkehrfunktion“ kommen nicht jedes Jahr, gehören aber hierher, weil die Teil-Probeklausur die ganze Analysis üben soll;
+  die Häufigkeit wie in den Altklausuren bekommt die ganze Probeklausur (Schritt 9).
+- **Genau 50 Punkte:** Die sieben Aufgaben haben im Schnitt etwa 54 Punkte. Wie bei „Nur lineare Algebra“ zieht die App je Baustein
+  Runde für Runde eine Aufgabe mehr, nimmt aber unter allen Wahlen, die genau 50 ergeben, eine zufällige statt der ersten
+  (`spread`). Mit der ersten Wahl wären fast immer die letzten Bausteine gekürzt worden (Kurvendiskussion mit 11, Grenzwert mit 3
+  Punkten); jetzt liegen alle Bausteine etwas unter ihrem Schnitt (Kurvendiskussion etwa 12,4 statt 13,3, auch 15 und 16 kommen vor).
+  „Nur lineare Algebra“ bleibt bei der ersten Wahl, damit geschriebene Nummern ihre Aufgaben behalten (Test mit festen Startwerten).
+- **Schnell genug:** „Ableitungen“ braucht zum Bauen etwa 0,1 s, die übrigen zusammen etwa 0,04 s je Runde. Darum zieht
+  „Ableitungen“ in den ersten vier Runden nur eine Aufgabe (`once`), eine Probeklausur dauert am PC etwa 0,25 s. Der Verlauf speichert
+  je Probeklausur die groben Formen der Aufgaben (`MockRecord.forms`, höchstens 500 Zeichen je Form), damit „Klausur beginnen“ die
+  letzten drei nicht neu bauen muss; ältere Einträge ohne Formen baut die App wie bisher.
+- **Formelsammlung:** Ableitungen der Grundfunktionen und die Regeln, Logarithmengesetze zum Umformen, L’Hospital und „wer wächst
+  schneller“, e und ln umkehren, Tangentengleichung (`MATH_AN_FORMULA_CARDS`). Keine Rechenwege wie Asymptoten, Kurvendiskussion
+  oder Graph ablesen, deren Merksätze wären schon die Antwort. Überschrift „Ableiten“ auch für den Lernkarten-Ordner „ableitungen“.
+- **Klausur-Karte und Überblick:** je Probeklausur eine Kachel „Probeklausur“ mit ihrem Namen (mit zwei Probeklausuren vier Kacheln, ab
+  Tablet zwei je Zeile), im Klausur-Überblick je ein Abschnitt. Gespeichert ist immer nur eine laufende Probeklausur: Läuft noch eine
+  andere (auch in Chemie), zeigt das Deckblatt sie mit „Dort weiterschreiben“, und „Klausur beginnen“ fragt erst nach.
+- **Nebenbei behoben:** Halbe Punkte in der Überschrift einer Aufgabe und in der Navigation der Auswertung mit Komma („10,5 Punkte“).
 
 ## Bekannte Risiken
 
