@@ -203,13 +203,13 @@ function MockSection({ info, history }: { info: MockInfo; history: readonly Mock
   const running = session && session.subject === info.key && session.submittedAt === null ? session : null
   const { last, best, count } = mockSummary(info.subject, history, info.key)
   return (
-    <section aria-labelledby="overview-mock" className="space-y-3 rounded-2xl bg-accent-50 p-4">
-      <h2 id="overview-mock" className="text-xl font-semibold">
+    <section aria-labelledby={`overview-mock-${info.key}`} className="space-y-3 rounded-2xl bg-accent-50 p-4">
+      <h2 id={`overview-mock-${info.key}`} className="text-xl font-semibold">
         {info.part === undefined ? `Probeklausur „${info.label}“` : 'Probeklausur'}
       </h2>
       {info.part === undefined && (
         <p className="text-pretty text-zinc-700">
-          {info.minutes} Minuten, {info.points} Punkte: die {info.blocks.length} Bausteine der linearen Algebra am Stück, wie die Hälfte der echten Klausur.
+          {info.minutes} Minuten, {info.points} Punkte: die {info.blocks.length} Bausteine der {info.scope} am Stück, wie die Hälfte der echten Klausur.
         </p>
       )}
       {running && <p className="text-zinc-700">Nr. {running.id} läuft gerade.</p>}

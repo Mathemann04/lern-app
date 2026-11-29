@@ -185,7 +185,7 @@ export type ExamBlocks = {
   // Zahl der ausgewerteten Klausuren; ohne: Bauplan geschätzt, es liegen keine Altklausuren vor (Werkstoffkunde)
   readonly of?: number
   readonly blocks: readonly ExamBlock[]
-  // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“); ein Test vergleicht mit der Engine
+  // Probeklausuren (M13 Schritt 2: „Nur lineare Algebra“, Schritt 8b-5: „Nur Analysis“); ein Test vergleicht mit der Engine
   readonly mocks?: readonly MockSpec[]
   // Satz unter dem Klausur-Überblick: welche Probeklausur wann kommt
   readonly mockNote: string
@@ -201,6 +201,8 @@ export type MockSpec = {
   readonly minutes: number
   readonly points: number
   readonly blocks: readonly number[]
+  // Teil-Probeklausur in Mathe: das Gebiet im Satz nach „zur“ bzw. „der“ („linearen Algebra“, „Analysis“)
+  readonly scope?: string
 }
 
 // Ein Fach, z. B. „Mathematik MB1". Auf der Startseite stehen nur die Fächer als große Kacheln
@@ -1376,8 +1378,11 @@ export const SUBJECTS: readonly Subject[] = [
         { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 16, points: [5, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
         { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
       ],
-      mocks: [{ key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13] }],
-      mockNote: 'Die ganze Probeklausur (90 Minuten, 100 Punkte) kommt, sobald die Klausuraufgaben zur Analysis da sind.',
+      mocks: [
+        { key: 'mathe-la', label: 'Nur lineare Algebra', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13], scope: 'linearen Algebra' },
+        { key: 'mathe-an', label: 'Nur Analysis', minutes: 45, points: 50, blocks: [1, 2, 3, 4, 5, 6, 7], scope: 'Analysis' },
+      ],
+      mockNote: 'Die ganze Probeklausur (90 Minuten, 100 Punkte, beide Hälften gemischt) kommt als Nächstes.',
     },
     areas: [
       {

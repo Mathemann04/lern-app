@@ -157,15 +157,14 @@ export function ExamStartCard({ subject, withSubject = false }: { subject: Subje
 }
 
 // Mathe (M13): Klausur aus Bausteinen. „Wiederholen“ führt zur am längsten fälligen Klausuraufgabe (Aufgaben unter 80 %
-// der Punkte kommen am nächsten Tag wieder, state/reviews.ts), „Probeklausur“ zur ersten Probeklausur („Nur lineare
-// Algebra“, seit Schritt 2), läuft eine: weiterschreiben
+// der Punkte kommen am nächsten Tag wieder, state/reviews.ts), je Probeklausur eine Kachel „Probeklausur“ („Nur lineare
+// Algebra“ seit Schritt 2, „Nur Analysis“ seit Schritt 8b-5; läuft eine: weiterschreiben; mit zwei Probeklausuren vier
+// Kacheln, ab sm zwei je Zeile)
 function BlockExamCard({ subject }: { subject: Subject }) {
   const tile = 'flex min-h-11 flex-col justify-center rounded-xl px-3 py-2.5'
   const session = useMockSession()
   const history = useMockHistory()
-  const mock = mocksOf(subject)[0]
-  const running = mock && session && session.subject === mock.key && session.submittedAt === null ? session : null
-  const last = mock ? mockSummary(subject, history, mock.key).last : null
+  const mocks = mocksOf(subject)
   // beim Zeigen gelesen: die Seite des Fachs wird bei jedem Besuch neu aufgebaut
   const { due } = examTaskReviews(subject.id)
   // Werkstoffkunde (M5 Schritt 3c): wie Chemie die heute fälligen Fragen aller Themen
@@ -178,7 +177,7 @@ function BlockExamCard({ subject }: { subject: Subject }) {
           Klausur
         </h2>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className={`grid gap-2 ${mocks.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         <li>
           {questions !== null ? (
             questions > 0 ? (
@@ -204,28 +203,35 @@ function BlockExamCard({ subject }: { subject: Subject }) {
             </div>
           )}
         </li>
-        <li>
-          {mock ? (
-            <a
-              href={running ? mockHref(mock.key, running.id) : mockHref(mock.key)}
-              className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}
-            >
-              <span className="font-semibold">Probeklausur</span>
-              <span className="text-sm text-pretty text-zinc-600">
-                {running
-                  ? `Nr. ${running.id} läuft: weiterschreiben`
-                  : last
-                    ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${last.max} Punkten`
-                    : `${mock.label}: ${mock.minutes} Minuten, ${mock.points} Punkte`}
-              </span>
-            </a>
-          ) : (
+        {mocks.map((mock) => {
+          const running = session && session.subject === mock.key && session.submittedAt === null ? session : null
+          const last = mockSummary(subject, history, mock.key).last
+          return (
+            <li key={mock.key}>
+              <a
+                href={running ? mockHref(mock.key, running.id) : mockHref(mock.key)}
+                className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}
+              >
+                <span className="font-semibold">Probeklausur</span>
+                <span className="text-sm text-pretty text-zinc-600">
+                  {running
+                    ? `${mock.label}: Nr. ${running.id} läuft, weiterschreiben`
+                    : last
+                      ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${last.max} Punkten`
+                      : `${mock.label}: ${mock.minutes} Minuten, ${mock.points} Punkte`}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+        {mocks.length === 0 && (
+          <li>
             <div className={`${tile} h-full border border-dashed border-zinc-300`} data-testid="mock-soon">
               <span className="font-semibold text-zinc-600">Probeklausur</span>
               <span className="text-sm text-zinc-500">kommt bald</span>
             </div>
-          )}
-        </li>
+          </li>
+        )}
         <li>
           <a href={examOverviewHref(subject.id)} className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}>
             <span className="font-semibold">Klausur-Überblick</span>
