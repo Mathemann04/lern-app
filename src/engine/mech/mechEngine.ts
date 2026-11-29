@@ -14,6 +14,7 @@ import { prepareMechFreeTask } from './free.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 import { prepareLetterFreeTask } from './letterFree.ts'
 import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTasks.ts'
+import { type PartsThingTask, buildPartsThingTask } from './thingParts.ts'
 import { MODELL_BLOCK, type ThingTask, buildThingTask, isModellRef } from './thingTasks.ts'
 
 // Engine der Tätigkeit „Lagerkräfte“ (M11) für die Oberfläche (ui/courseEngines.ts). Stufen 1 bis 3 rechnen exakt am
@@ -24,7 +25,8 @@ import { MODELL_BLOCK, type ThingTask, buildThingTask, isModellRef } from './thi
 // frei als Term (letterFree.ts). Dieselbe Engine baut die Tätigkeit „Freischneiden“ (Schritt 2a, freeBodyTasks.ts; Stufe 3
 // „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts; Stufe 4 mit zwei Teilen und
 // einem Gelenk seit Schritt 2c-1, freeBodyParts.ts; Stufe 5 mit drei Teilen und zwei Gelenken seit Schritt 2c-2a,
-// freeBodyThree.ts; „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 seit Schritt 2d-1, thingTasks.ts).
+// freeBodyThree.ts; „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 seit Schritt 2d-1, thingTasks.ts, in den Stufen 4 und 5
+// mit Dingen aus mehreren Teilen seit Schritt 2d-2a, thingParts.ts).
 
 // alle Bausteine des Freischneidens: die Anschlüsse (Stufen 1 bis 3), „Gelenke und mehrere Teile“ (ab Stufe 4) und „Vom echten
 // Ding zum Modell“ (Stufen 1 bis 3, Schritt 2d-1)
@@ -38,12 +40,13 @@ const isFreiRef = (ref: TaskRef) => {
 
 // Freischneiden: Stufen 1 bis 3 ein Teil (freeBodyTasks.ts), Stufe 4 zwei Teile mit Gelenk (freeBodyParts.ts), Stufe 5 drei
 // Teile mit zwei Gelenken (freeBodyThree.ts) oder Walzen bzw. Stehleiter (freeBodyPair.ts, Schritt 2c-2b); „Vom echten Ding zum
-// Modell“ in den Stufen 1 bis 3 (thingTasks.ts, Schritt 2d-1)
-export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | PairTask | ThingTask =>
-  isModellRef(ref) && ref.level <= 3 ? buildThingTask(ref) : ref.level === 5 ? buildFiveTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref)
+// Modell“ in den Stufen 1 bis 3 (thingTasks.ts, Schritt 2d-1), in den Stufen 4 und 5 mit Dingen aus mehreren Teilen (thingParts.ts,
+// Schritt 2d-2a)
+export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask =>
+  isModellRef(ref) ? (ref.level <= 3 ? buildThingTask(ref) : buildPartsThingTask(ref)) : ref.level === 5 ? buildFiveTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref)
 const freiBlocksOf = (ref: TaskRef): readonly string[] => (isModellRef(ref) ? [MODELL_BLOCK] : ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask =>
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask =>
   isFreiRef(ref) ? buildFrei(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
 export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
 
@@ -99,7 +102,7 @@ export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number 
   return draw()
 }
 
-// „Vom echten Ding zum Modell“ (Schritt 2d-1) hat noch keinen freien Modus: Der Knopf „Frei“ geht dort geführt weiter
+// „Vom echten Ding zum Modell“ (Schritte 2d-1, 2d-2a) hat noch keinen freien Modus: Der Knopf „Frei“ geht dort geführt weiter
 export const hasFreiFreeTask = (ref: TaskRef): boolean => !isModellRef(ref)
 
 // Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufen 4 und 5 an mehreren Teilen seit Schritt 2c-3

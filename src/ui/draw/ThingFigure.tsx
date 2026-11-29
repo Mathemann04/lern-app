@@ -354,6 +354,39 @@ function item(it: ThingItem, m: Map2, i: number): ReactNode {
         </g>
       )
     }
+    case 'pipe': {
+      // Rohr im Querschnitt: Ring mit hellem Inneren
+      const c = X(it.c)
+      const r = Math.max(6, it.r * k)
+      return (
+        <g key={key} data-item="pipe">
+          <circle cx={r1(c.x)} cy={r1(c.y)} r={r1(r)} fill={C.load} stroke={C.line} strokeWidth={1.6} />
+          <circle cx={r1(c.x)} cy={r1(c.y)} r={r1(r * 0.72)} fill={C.surface} stroke={C.line} strokeWidth={1.2} />
+        </g>
+      )
+    }
+    case 'wind': {
+      // drei geschwungene Striche mit Spitze, die auf at zulaufen
+      const p = X(it.at)
+      const s = it.toward === 'right' ? 1 : -1
+      const len = Math.max(30, 1.4 * k)
+      const half = (s * len) / 2
+      return (
+        <g key={key} data-item="wind" stroke={C.soft} strokeWidth={1.6} fill="none" strokeLinecap="round">
+          {[-9, 0, 9].map((dy) => {
+            const y = p.y + dy
+            const x0 = p.x - s * (len + 6)
+            const x1 = p.x - s * 6
+            return (
+              <g key={dy}>
+                <path d={`M${r1(x0)} ${r1(y)}q${r1(half / 2)} -4 ${r1(half)} 0t${r1(half)} 0`} />
+                <path d={`M${r1(x1 - s * 5)} ${r1(y - 3.5)}L${r1(x1)} ${r1(y)}L${r1(x1 - s * 5)} ${r1(y + 3.5)}`} />
+              </g>
+            )
+          })}
+        </g>
+      )
+    }
   }
 }
 
@@ -363,6 +396,8 @@ const LAYER: Readonly<Record<ThingItem['kind'], number>> = {
   ground: 0,
   wall: 0,
   tower: 0,
+  pipe: 3,
+  wind: 5,
   concrete: 1,
   post: 2,
   lattice: 2,

@@ -47,6 +47,10 @@ export type ThingItem =
   | { readonly kind: 'water'; readonly x1: number; readonly x2: number; readonly y: number }
   // Turm einer Burg (Zugbrücke), Mauerklotz um x von y1 bis y2
   | { readonly kind: 'tower'; readonly x: number; readonly y1: number; readonly y2: number; readonly w: number }
+  // seit Schritt 2d-2a: Rohr im Querschnitt (Mittelpunkt c, Radius r)
+  | { readonly kind: 'pipe'; readonly c: Pt; readonly r: number }
+  // Wind, der in at gegen ein Teil drückt; toward: Richtung, in die er weht
+  | { readonly kind: 'wind'; readonly at: Pt; readonly toward: 'left' | 'right' }
 
 export type ThingFigure = {
   readonly kind: 'thing'
@@ -91,6 +95,14 @@ export function thingExtent(fig: ThingFigure): { readonly x1: number; readonly x
       case 'books':
         put(it.x1, it.y)
         put(it.x2, it.y + 0.3)
+        break
+      case 'pipe':
+        put(it.c.x - it.r, it.c.y - it.r)
+        put(it.c.x + it.r, it.c.y + it.r)
+        break
+      case 'wind':
+        put(it.at.x + (it.toward === 'right' ? -1.6 : 1.6), it.at.y - 0.5)
+        put(it.at.x, it.at.y + 0.5)
         break
       case 'box':
       case 'weight':

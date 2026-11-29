@@ -956,10 +956,15 @@ test('Spielwiese „Last verschieben“: Lagerkräfte ändern sich mit, Aufträg
 // „Vom echten Ding zum Modell“ (Schritt 2d-1): Bild des echten Dings über der Aufgabe, Stufe 1 ein Lager wählen, Stufen 2 und 3
 // ein Modell unter vier, dann freischneiden; falsches Modell mit „Warum ist das falsch?“; frei geht geführt weiter
 
-for (const [level, seed] of [
-  [1, 7],
-  [2, 6],
-  [3, 9],
+// Seit Schritt 2d-2a Dinge aus mehreren Teilen: modell.4-1 Brücke mit Gelenk (Lager A, B, C und Gelenk G), modell.5-1 Rohre in einer
+// Kiste (A, B, D und Berührung C), modell.5-3 Stehleiter (A, B, Gelenk G, Seil C–D)
+for (const [level, seed, spots] of [
+  [1, 7, 1],
+  [2, 6, 2],
+  [3, 9, 2],
+  [4, 1, 4],
+  [5, 1, 4],
+  [5, 3, 5],
 ] as const)
   test(`Vom echten Ding zum Modell, modell.${level}-${seed}: Ding im Bild, Modell wählen, freischneiden, „Lager lösen“`, async ({ page }) => {
     test.setTimeout(90_000)
@@ -967,7 +972,8 @@ for (const [level, seed] of [
     await page.goto(`./#/ueben/tm-frei/modell.${level}-${seed}`)
     const thing = page.locator('[data-testid="statics"][data-thing]')
     await expect(thing).toBeVisible()
-    await expect(thing.locator('[data-spot]')).toHaveCount(level === 1 ? 1 : 2)
+    await expect(thing.locator('[data-spot]')).toHaveCount(spots)
+    if (level >= 4) await expect(thing.locator(level === 5 && seed === 1 ? '[data-item="pipe"]' : '[data-item="pin"]').first()).toBeVisible()
     await expect(thing.locator('.katex').first()).toBeVisible()
     await expect(answers(page)).toHaveCount(4)
     await expect(answers(page).first().getByTestId('statics-choice')).toBeVisible()
@@ -977,11 +983,12 @@ for (const [level, seed] of [
     for (let i = 0; i < count; i++) {
       await answers(page).nth(i).click()
       await correctFeedback(page).or(wrongFeedback(page)).waitFor()
-      if (await wrongFeedback(page).isVisible()) break
+      // gleich richtig getroffen: Die übrigen Antworten sind dann gesperrt
+      if ((await wrongFeedback(page).isVisible()) || (await correctFeedback(page).isVisible())) break
     }
     if (await wrongFeedback(page).isVisible()) {
       await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
-      await expect(page.getByText(/Reibung|gleiten|Bolzen|drehen|einbetoniert|Richtung|Kette|Strebe|Lagergrößen|Last/).first()).toBeVisible()
+      await expect(page.getByText(/Reibung|gleiten|Bolzen|drehen|einbetoniert|Richtung|Kette|Strebe|Lagergrößen|Last|Gelenk|Verbindung/).first()).toBeVisible()
     }
     await solveWholeTask(page)
     const result = page.getByRole('figure', { name: 'Freikörperbild mit den Lagerkräften' })
@@ -1001,5 +1008,13 @@ test('Vom echten Ding zum Modell: frei geht geführt weiter, Lernkarte mit Bild 
   await expect(page.getByRole('heading', { name: 'Vom echten Ding zum Modell' })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-thing]').first()).toBeVisible()
   await expectCleanPage(page, 'Lernkarte Modell')
+  // Schritt 2d-2a: Karte zu Dingen aus mehreren Teilen, frei auch in Stufe 5 geführt
+  await page.goto('./#/karten/mechanik/tm-modell-teile')
+  await expect(page.getByRole('heading', { name: 'Echte Dinge aus mehreren Teilen' })).toBeVisible()
+  await expect(page.locator('[data-testid="statics"][data-thing]').first()).toBeVisible()
+  await expectCleanPage(page, 'Lernkarte Modell mehrere Teile')
+  await page.goto('./#/frei/tm-frei/modell.5-2')
+  await expect(page.locator('[data-testid="statics"][data-thing]')).toBeVisible()
+  await expect(answers(page)).toHaveCount(4)
   expect(errors).toEqual([])
 })

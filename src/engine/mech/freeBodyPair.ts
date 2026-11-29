@@ -69,6 +69,8 @@ function segDist(p: Pt, a: Pt, b: Pt): number {
 // ---------------------------------------------------------------- Gestalten
 
 type Placed = { readonly load: PLoad; readonly part: number; readonly code: string }
+// Gestalt mit Lasten (auch für echte Dinge, thingParts.ts, Schritt 2d-2a)
+export type PairGeo = Geo
 type Geo = {
   readonly plan: PairPlan
   readonly segs: readonly (readonly Seg[])[]
@@ -84,11 +86,12 @@ const RADII = [0.6, 0.8, 1] as const
 // Zwei Walzen: die untere (Radius ra) auf dem Boden (A) und links an einer Wand bzw. einer schrägen Fläche (B), die obere
 // (Radius rb) rechts darüber, Mittelpunkte unter dem Winkel phi; die obere rechts an einer Wand bzw. schrägen Fläche oder an einem
 // Seil nach links oben (D). Null, wenn sich Flächen und Walzen ins Gehege kämen
-function geoWalzen(rng: Rng): Geo | null {
+// opts (echte Dinge, Schritt 2d-2a): feste Art der Flächen; ohne opts zieht der Zufall wie bisher
+export function geoWalzen(rng: Rng, opts: { readonly low?: 'wand' | 'schraeg'; readonly high?: 'wand' | 'schraeg' | 'seil' } = {}): Geo | null {
   const ra = rng.pick(RADII)
   const rb = rng.chance(0.5) ? ra : rng.pick(RADII.filter((r) => r !== ra))
-  const low = rng.pick(['wand', 'wand', 'schraeg'] as const)
-  const high = rng.pick(['wand', 'schraeg', 'seil'] as const)
+  const low = opts.low ?? rng.pick(['wand', 'wand', 'schraeg'] as const)
+  const high = opts.high ?? rng.pick(['wand', 'schraeg', 'seil'] as const)
   // an einer schrägen Fläche rechts nur flach aufeinander: sonst schnitte die Fläche die untere Walze
   const phi = rng.pick(high === 'schraeg' ? [30, 35, 40] : [30, 40, 45, 50, 60])
   const L = P(0, ra)
@@ -178,7 +181,7 @@ function geoWalzen(rng: Rng): Geo | null {
 
 // Stehleiter: Füße auf glattem Boden (A links, B rechts), oben das Gelenk G, das Seil in der Höhe c zwischen den Schenkeln
 // (C links, D rechts); eine oder zwei senkrechte Lasten auf den Schenkeln, weg von Füßen, Seil und Gelenk
-function geoLeiter(rng: Rng): Geo | null {
+export function geoLeiter(rng: Rng): Geo | null {
   const w = rng.pick([2, 2.5, 3])
   const h = rng.pick([3, 3.5, 4])
   const g = w / 2 + rng.pick([0, 0, 0.25, -0.25])
@@ -309,7 +312,7 @@ function validPair(geo: Geo): boolean {
 
 // ---------------------------------------------------------------- Spiegeln und Szene
 
-function mirrorPair(geo: Geo): Geo {
+export function mirrorPair(geo: Geo): Geo {
   const m = (p: Pt) => P(-p.x, p.y)
   const mj = (j: Joint): Joint => ({
     ...j,
@@ -339,7 +342,7 @@ function mirrorPair(geo: Geo): Geo {
 }
 
 // Leiter: Namen nach dem Spiegeln von links nach rechts (Füße A, B; Seil C, D)
-function nameLeiter(geo: Geo): Geo {
+export function nameLeiter(geo: Geo): Geo {
   const feet = [...geo.joints].sort((p, q) => p.joint.at.x - q.joint.at.x)
   return { ...geo, joints: geo.joints.map((j) => ({ ...j, joint: { ...j.joint, name: 'AB'[feet.indexOf(j)] } })) }
 }
@@ -374,31 +377,38 @@ export function makePairScene(rng: Rng): PairScene | null {
     const flip = rng.chance(0.5)
     const geo1 = flip ? mirrorPair(geo0) : geo0
     const geo = plan === 'leiter' ? nameLeiter(geo1) : geo1
-    if (!validPair(geo)) continue
-    const named = nameLoads(geo.placed.map((p) => p.load))
-    const sorted = geo.joints.map((j, i) => ({ ...j, i })).sort((p, q) => p.joint.name.localeCompare(q.joint.name))
-    const own = new Set<string>(geo.joints.map((j) => (j.joint.kind === 'seil' ? 'seilefedern' : 'kontakt')))
-    if (geo.links.some((l) => l.kind === 'seil')) own.add('seilefedern')
-    const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
-    const positive = geo.links.some((l) => l.kind === 'gelenk') ? (rng.chance(0.5) ? 0 : 1) : 0
-    const base = {
-      plan,
-      segs: geo.segs,
-      discs: geo.discs,
-      joints: sorted.map((j) => j.joint),
-      jointPart: sorted.map((j) => j.part),
-      loads: named,
-      loadPart: geo.placed.map((p) => p.part),
-      links: geo.links,
-      positive,
-      blocks,
-    }
-    const { gap, width } = gapFor(base, plan === 'walzen' ? GAP_WALZEN : GAP_PX)
     // Lage der Lasten vor dem Spiegeln (dazu „s“ bzw. „n“)
-    const form = `tm-frei|5|${blocks.join('+')}|${plan}|${geo0.tag}|${flip ? 's' : 'n'}|${geo0.placed.map((p) => p.code).sort().join(',')}|${positive}`
-    return { ...base, gap, width, form }
+    const scene = pairSceneOf(rng, geo, (blocks, positive) => `tm-frei|5|${blocks.join('+')}|${plan}|${geo0.tag}|${flip ? 's' : 'n'}|${geo0.placed.map((p) => p.code).sort().join(',')}|${positive}`)
+    if (scene) return scene
   }
   return null
+}
+
+// Szene aus einer Gestalt mit Namen (auch für echte Dinge, thingParts.ts, Schritt 2d-2a); null, wenn sie nicht gültig ist. Zufall
+// erst danach: Teil mit Gelenkkräften in Achsrichtung
+export function pairSceneOf(rng: Rng, geo: Geo, formOf: (blocks: readonly PartsBlock[], positive: number) => string): PairScene | null {
+  if (!validPair(geo)) return null
+  const plan = geo.plan
+  const named = nameLoads(geo.placed.map((p) => p.load))
+  const sorted = geo.joints.map((j, i) => ({ ...j, i })).sort((p, q) => p.joint.name.localeCompare(q.joint.name))
+  const own = new Set<string>(geo.joints.map((j) => (j.joint.kind === 'seil' ? 'seilefedern' : 'kontakt')))
+  if (geo.links.some((l) => l.kind === 'seil')) own.add('seilefedern')
+  const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
+  const positive = geo.links.some((l) => l.kind === 'gelenk') ? (rng.chance(0.5) ? 0 : 1) : 0
+  const base = {
+    plan,
+    segs: geo.segs,
+    discs: geo.discs,
+    joints: sorted.map((j) => j.joint),
+    jointPart: sorted.map((j) => j.part),
+    loads: named,
+    loadPart: geo.placed.map((p) => p.part),
+    links: geo.links,
+    positive,
+    blocks,
+  }
+  const { gap, width } = gapFor(base, plan === 'walzen' ? GAP_WALZEN : GAP_PX)
+  return { ...base, gap, width, form: formOf(blocks, positive) }
 }
 
 // ---------------------------------------------------------------- Bilder
@@ -714,7 +724,7 @@ function linkModes(l: PairLink, k: number): LinkMode[] {
   return k === 0 ? ['umgekehrt', 'fehlt', 'schief', 'quer'] : ['gleich', 'fehlt', 'schief', 'quer']
 }
 
-function wholeStep(rng: Rng, scene: PairBase): GuidedStep {
+export function wholeStep(rng: Rng, scene: PairBase): GuidedStep {
   const make = (o: WholeOpts, rule: string): Cand => ({ content: describeWhole(scene, o), figure: pairWholeFigure(scene, { ...o, compact: true }), rule, key: wholeKey(scene, o) })
   const inners = scene.links.map((l) => make({ inner: l.kind }, 'tm-frei-innen'))
   const joints = scene.joints.flatMap((j) => variantsOf(scene, j).map((variant) => make({ change: { joint: j, variant } }, variant.rule)))
@@ -743,7 +753,7 @@ function wholeStep(rng: Rng, scene: PairBase): GuidedStep {
   }
 }
 
-function partStep(rng: Rng, scene: PairBase, k: number): GuidedStep {
+export function partStep(rng: Rng, scene: PairBase, k: number): GuidedStep {
   const make = (o: PartOpts, rule: string): Cand => ({ content: describePart(scene, k, o), figure: pairPartFigure(scene, k, { ...o, compact: true }), rule, key: partKey(scene, k, o) })
   const linkCands = scene.links.flatMap((l, index) => linkModes(l, k).map((mode) => ({ cand: make({ link: { index, mode } }, linkRule(l, mode)), mode, kind: l.kind })))
   const own = scene.joints.filter((_, i) => scene.jointPart[i] === k)

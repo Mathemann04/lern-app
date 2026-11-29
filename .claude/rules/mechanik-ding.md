@@ -1,0 +1,36 @@
+---
+paths:
+  - "src/engine/mech/thing*"
+  - "src/ui/draw/ThingFigure.tsx"
+---
+
+# Notizen: Vom echten Ding zum Modell (M11, Spur C)
+
+Teil der Tätigkeit „Freischneiden“; allgemeine Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md
+(Schritte 2d-1 bis 2d-3).
+
+- Vom echten Ding zum Modell (Schritt 2d-1): `mech/thingTasks.ts`, Baustein `modell` (Code 64, Gruppe `tm-ding`, Stufen 1 bis 3,
+  immer allein; `isModellRef` geht in `buildFrei` vor; `hasFreiFreeTask` false: frei geführt). Je Ding (`BUILDERS`, `THINGS_AT`, Stufe 1
+  `SPOTS1`) ein `Raw`: Teile, Stellen `Spot` (Lager, Worte `real`, `why`, `wrongs` mit Fehler), Lasten `TLoad` (`elsewhere` immer mit
+  anderer Wirkungslinie, `label` im Bild, `code`), Bildteile `ThingItem` (`thingFigure.ts`, Koordinaten des Modells), Text `say`;
+  `mirrorRaw`, Namen nach x. Schritte `lagerwahl` (Ausschnitte `detailFigure(j, [], true)`) und `detailStep`, bzw. `modell` (Bilder
+  `large`, `modelKey`: Loslager und glatte Berührung gleich) und `wholeStep`. `FreiScene.noun` (`derN`, `denN`, `vomN`, `zumN`, `amN`,
+  `desN`) beugt den Namen des Teils. `StaticsFigure` hat dazu `ThingFigure` (`ui/draw/ThingFigure.tsx`: `data-testid="statics"` mit
+  `data-thing`, Ringe `data-spot`, `data-item`; Bolzen, Rollen, Scharniere in festen Bildpunkten). Festlager an einer Wand: `Joint.wall`
+  → `PlanarSupport.toward`; Loslager an einer Wand ohne Winkel. Elf Fehler `tm-frei-modell-…` (`MODELL_RULES`, in älteren Tests
+  ausgenommen), Karte `tm-modell`. Tests `mech/thingTasks.test.ts` (Gleichgewicht mit Cramer, Bild gegen Modell, nie gleichwertig).
+- Stufen 4 und 5 (Schritt 2d-2a): `mech/thingParts.ts`, `buildPartsThingTask` (in `buildFrei` für `modell` ab Stufe 4; `modell` allein in
+  `FREI_PLAYABLE_COMBOS[4]` und `[5]`). Dinge `PARTS_THINGS_AT`: Stufe 4 `gelenkbruecke`, `klappbruecke`, `halle`, `dach` (`kind: 'parts'`,
+  Modell über `partsSceneOf` aus `freeBodyParts.ts`), Stufe 5 `stehleiter`, `rohre` (`kind: 'pair'`, Gestalt aus `geoLeiter` bzw.
+  `geoWalzen(rng, { low: 'wand', high: 'wand' })`, Szene über `pairSceneOf` aus `freeBodyPair.ts`). Je Ding ein `RawM`: Teile `segs`/`discs`,
+  Stellen `MSpot` mit Teil (Verwechslung `MWrong`, mit `also` mehrere Stellen zugleich, etwa beide Füße der Stehleiter), Verbindungen
+  `MLink` (`PairLink` mit ganzem Satz `text`), Lasten mit Teil, `connWrongs` (`starr`: Gelenk als feste Ecke, `ohne-seil`), `swap` (beim
+  Spiegeln tauschen die Teile, Teil 0 bleibt links; Rohre: Teil 0 bleibt das untere), `to` für die Frage („zu den Rohren“). Texte nie mit
+  links/rechts (Spiegeln). `rollersPush` (Rollen tragen nur, mit `solveParts`). Schritte: `modelStep` (Modelle `MVariant` mit Lagern, Verbindungen,
+  `rigid`, Lasten; Bild aus der Szene mit anderen Lagern/Lasten/Verbindungen, `rigid`: ohne Ring, mit Punktname; `first` = Verbindungsfehler,
+  sonst Lager), dann Stufe 4 `wholeStep` und `partsStep` aus `freeBodyParts.ts`, Stufe 5 `wholeStep` und `partStep` (0 und 1) aus
+  `freeBodyPair.ts` (dafür exportiert). Ergebnis `partsFigure`/`pairSeparatedFigure` mit „Lager lösen“. Bild: Ringe an Lagern und Verbindungen
+  (Seil: beide Enden), neue Bildteile `pipe`, `wind`. Fehler `MODELL_PARTS_RULES` (`tm-frei-modell-starr`,
+  `-verbindung`, in älteren Tests ausgenommen), Karte `tm-modell-teile`. Tests `mech/thingParts.test.ts`: eigenes Gleichgewicht aller Teile
+  (Lagertabelle, Gelenk gegengleich, Seil zieht, Berührung drückt, Gauß mit Rang), gleichwertig nur bei gleicher Zahl freier Gleichungen
+  (beweglich ist falsch) und gleichen Lagerkräften; Bild gegen Modell, Abwechslung.

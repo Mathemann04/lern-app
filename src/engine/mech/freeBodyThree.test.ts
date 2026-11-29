@@ -503,7 +503,8 @@ describe('Freischneiden Stufe 5: Bausteine, Nummern, Abwechslung', () => {
     for (const t of SAMPLE) check(t)
     for (let i = 161; i <= 400; i++) check(task(i))
     // Stufe 5 hat dazu „Seile und Berührung“ zusammen, nur bei Walzen und Stehleiter (freeBodyPair.test.ts)
-    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[5]].filter((c) => c !== 'seilefedern+kontakt+gelenke').sort())
+    // „Vom echten Ding zum Modell“ ab Stufe 4 prüft thingParts.test.ts (Schritt 2d-2a)
+    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[5]].filter((c) => c !== 'seilefedern+kontakt+gelenke' && c !== 'modell').sort())
   })
 
   it('jede Gestalt kommt vor, jedes besondere Lager auch, die Streckenlast über dem Gelenk oft', () => {

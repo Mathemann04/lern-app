@@ -96,6 +96,24 @@ export const MECH_CARD_LIST: readonly Card[] = [
       'tm-frei-modell-fehlt',
     ],
   },
+  // Schritt 2d-2a: echte Dinge aus mehreren Teilen (Stufen 4 und 5)
+  {
+    id: 'tm-modell-teile',
+    topic: 'mechanik',
+    title: 'Echte Dinge aus mehreren Teilen',
+    level: 4,
+    rules: [],
+    formulas: [
+      T`\text{Gelenk (Bolzen): zwei Kräfte, kein Moment}`,
+      T`\text{Seil zwischen Teilen: zieht beide zueinander}`,
+      T`\text{glatte Rohre: Druck durch beide Mittelpunkte}`,
+    ],
+    memo: T`Besteht ein Ding aus mehreren Teilen, wird jedes Teil ein Strich bzw. ein Kreis, und zu den Lagern kommen die Verbindungen zwischen den Teilen. Ein Bolzen oder Scharnier zwischen zwei Teilen ist ein Gelenk: Die Teile können sich dort gegeneinander drehen, es überträgt zwei Kräfte und kein Moment. Ein Seil, eine Kette oder ein Gurt zwischen zwei Teilen zieht beide zueinander. Liegen glatte Teile nur aufeinander, drücken sie sich senkrecht zur Berührfläche, bei Rohren also durch beide Mittelpunkte.`,
+    note: T`Zur Kontrolle zählen: je Teil drei Gleichgewichtsbedingungen, dagegen alle Lagergrößen und je Gelenk zwei, je Seil oder Berührung eine Unbekannte. Gibt es mehr Unbekannte als Gleichungen, ist das Modell statisch unbestimmt. Gleiche Zahlen allein reichen aber nicht: Das Modell darf sich auch nicht bewegen können, etwa weil alle Lagerkräfte eines Teils parallel sind. Ausnahmen, die nur unter senkrechten Lasten gehen: Die Stehleiter auf glattem Boden hält waagrecht nichts, und an glatten Rohren gehen alle Kräfte durch die Mittelpunkte. Wer ein Gelenk als feste Ecke zeichnet oder eine Verbindung vergisst, bekommt ein Modell, das sich anders verhält als das echte Ding. Erst danach wird freigeschnitten: erst das Ganze, dann Teil für Teil.`,
+    when: 'Bei echten Dingen aus mehreren Teilen (Brücke mit Gelenk, Klappbrücke, Halle, Dach, Stehleiter, Rohre in einer Kiste), bevor du freischneidest.',
+    examples: [{ mech: { block: 'modell', level: 4, seed: 1 } }, { mech: { block: 'modell', level: 5, seed: 2 } }],
+    errors: ['tm-frei-modell-starr', 'tm-frei-modell-verbindung'],
+  },
   // Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk
   {
     id: 'tm-gelenk',

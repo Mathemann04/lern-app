@@ -338,13 +338,13 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 // kombiniert: Eine Aufgabe hat einen Hauptbaustein und manchmal einen zweiten. Stufe 4 (Schritt 2c-1): zwei Teile mit Gelenk,
 // immer mit dem Baustein „Gelenke und mehrere Teile“, dazu die Bausteine ihrer besonderen Lager (Einspannung, Pendelstütze,
 // schräges Loslager, Seil, Feder, glatte Fläche; ein Fest- oder Loslager zählt nicht). Stufe 5 seit Schritt 2c-2; „Vom echten
-// Ding zum Modell“ (Schritt 2d-1) in den Stufen 1 bis 3, immer allein (Stufen 4 und 5 mit Schritt 2d-2).
+// Ding zum Modell“ (Schritt 2d-1) in den Stufen 1 bis 3, immer allein; in den Stufen 4 und 5 Dinge aus mehreren Teilen (Schritt 2d-2a).
 export const FREI_BLOCKS: readonly Block[] = [
   { id: 'lagerarten', title: 'Lager', note: 'Festlager, Loslager auch schräg, Einspannung, Pendelstütze; Wertigkeit', group: 'tm-schnitt' },
   { id: 'seilefedern', title: 'Seile, Rollen und Federn', note: 'Seil nur auf Zug, Seil über eine feste Rolle, Feder', group: 'tm-schnitt' },
   { id: 'kontakt', title: 'Glatte Berührung', note: 'senkrecht zur Berührfläche, nur Druck; Ecke an der Wand, Balken auf einer Kante', group: 'tm-schnitt' },
   { id: 'gelenke', title: 'Gelenke und mehrere Teile', note: 'ganzes Tragwerk oder im Gelenk getrennt, gegengleiche Gelenkkräfte', group: 'tm-teile' },
-  { id: 'modell', title: 'Vom echten Ding zum Modell', note: 'Leiter, Brücke, Tür, Kran, Schranke, Regal: welches Lager wo, welche Last wo', group: 'tm-ding' },
+  { id: 'modell', title: 'Vom echten Ding zum Modell', note: 'Leiter, Brücke, Tür, Kran, Regal; ab Stufe 4 Halle, Dach, Stehleiter, Rohre: welches Lager wo, welche Last wo', group: 'tm-ding' },
 ]
 
 const FREI_SINGLE = ['lagerarten', 'seilefedern', 'kontakt']
@@ -357,10 +357,11 @@ export const FREI_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly s
   1: [...FREI_SINGLE, FREI_MODELL],
   2: [...FREI_SINGLE, FREI_MODELL],
   3: [...FREI_SINGLE, ...FREI_PAIRS, FREI_MODELL],
-  4: FREI4,
+  // „Vom echten Ding zum Modell“ ab Stufe 4 mit Dingen aus mehreren Teilen (Schritt 2d-2a), immer allein
+  4: [...FREI4, FREI_MODELL],
   // Stufe 5 (M11 Schritt 2c-2a): drei Teile mit zwei Gelenken, besondere Lager wie in Stufe 4; seit Schritt 2c-2b dazu Walzen und
   // Stehleiter (Seil und glatte Berührung zusammen)
-  5: [...FREI4, 'seilefedern+kontakt+gelenke'],
+  5: [...FREI4, 'seilefedern+kontakt+gelenke', FREI_MODELL],
 }
 
 // Physik (M10): Tätigkeit „Einheiten und Messwerte“. Seit Schritt 1a-1 „Einheiten umrechnen“ und „Vorsätze“, seit 1a-2

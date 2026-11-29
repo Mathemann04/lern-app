@@ -54,6 +54,8 @@ const R = {
   fehlt: 'tm-frei-modell-fehlt',
 } as const
 export const MODELL_RULES: readonly string[] = Object.values(R)
+// die Fehler der Stufen 1 bis 3, auch für die Dinge aus mehreren Teilen (thingParts.ts, Schritt 2d-2a)
+export const MODELL_R = R
 export const CARD_MODELL = 'tm-modell'
 
 export const THING_IDS = ['leiter', 'bruecke', 'tuer', 'balkon', 'schranke', 'turmkran', 'leiterseil', 'zugbruecke', 'klappregal', 'konsole', 'wandkran'] as const
@@ -777,7 +779,7 @@ const SPOTS1: readonly (readonly [ThingId, number])[] = [
 const mp = (p: Pt) => P(-p.x, p.y)
 const swapSide = <S extends string>(s: S): S => (s === 'left' ? 'right' : s === 'right' ? 'left' : s) as S
 
-function mirrorJoint(j: Joint): Joint {
+export function mirrorJoint(j: Joint): Joint {
   return {
     ...j,
     at: mp(j.at),
@@ -785,22 +787,27 @@ function mirrorJoint(j: Joint): Joint {
     into: mirrorTheta(j.into),
     ...(j.anchor ? { anchor: mp(j.anchor) } : {}),
     ...(j.wall ? { wall: swapSide(j.wall) } : {}),
+    ...(j.face ? { face: [mp(j.face[0]), mp(j.face[1])] as const } : {}),
   }
 }
 
-function mirrorLoad(l: PLoad): PLoad {
+export function mirrorLoad(l: PLoad): PLoad {
   if (l.kind === 'line') return { ...l, x1: -l.x2, x2: -l.x1, shape: l.shape === 'rise' ? 'fall' : l.shape === 'fall' ? 'rise' : 'rect' }
   if (l.kind === 'moment') return { ...l, at: mp(l.at), m: -l.m }
   return { ...l, at: mp(l.at), dir: mirrorDir(l.dir), ...(l.kind === 'rope' ? { pulley: mp(l.pulley) } : {}) } as PLoad
 }
 
-function mirrorItem(it: ThingItem): ThingItem {
+export function mirrorItem(it: ThingItem): ThingItem {
   switch (it.kind) {
     case 'ground':
     case 'water':
       return { ...it, x1: -it.x2, x2: -it.x1 }
     case 'books':
       return { ...it, x1: -it.x2, x2: -it.x1 }
+    case 'pipe':
+      return { ...it, c: mp(it.c) }
+    case 'wind':
+      return { ...it, at: mp(it.at), toward: it.toward === 'left' ? 'right' : 'left' }
     case 'wall':
       return { ...it, x: -it.x, side: swapSide(it.side) }
     case 'door':

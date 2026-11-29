@@ -586,6 +586,25 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Alle Lasten gehören hinein.',
     },
   },
+  // ---------------------------------------------------------------- Dinge aus mehreren Teilen (Schritt 2d-2a): falsche Modelle
+  {
+    id: 'tm-frei-modell-starr',
+    name: 'Gelenk als feste Verbindung',
+    wrongFormula: T`\text{Gelenk } G\ \text{als feste Ecke}`,
+    why: {
+      detailed: T`Ein **Gelenk** zwischen zwei Teilen (ein Bolzen, ein Scharnier, der Kopf einer Stehleiter) lässt die Teile **gegeneinander drehen**. Es überträgt darum zwei Kräfte, aber **kein Moment**. Als feste Ecke gezeichnet, würden beide Teile zu **einem einzigen starren Teil**, und die Ecke überträgt ein Moment, das es am echten Ding nicht gibt: Das Modell wird **statisch unbestimmt** (bei der Stehleiter ließe sich die Seilkraft nicht mehr bestimmen).`,
+      short: 'Gelenk: zwei Kräfte, kein Moment.',
+    },
+  },
+  {
+    id: 'tm-frei-modell-verbindung',
+    name: 'Verbindung zwischen zwei Teilen vergessen',
+    wrongFormula: T`\text{Stehleiter ohne Seil}`,
+    why: {
+      detailed: T`Ins Modell gehört **jede Verbindung zwischen den Teilen**, auch ein Seil, eine Kette oder ein Gurt. Das Seil einer Stehleiter hält die Schenkel zusammen: Ohne es rutschten die Füße auf dem glatten Boden **auseinander**, das Modell wäre **beweglich**.`,
+      short: 'Jede Verbindung gehört hinein.',
+    },
+  },
 ]
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))

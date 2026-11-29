@@ -43,10 +43,10 @@ export const PARTS_BLOCK = 'gelenke'
 export type PartsBlock = FreiBlock | typeof PARTS_BLOCK
 
 type Seg = readonly [Pt, Pt]
-type Side = 0 | 1
+export type Side = 0 | 1
 
-type PJoint = { readonly joint: Joint; readonly part: Side }
-type PLoadAt = { readonly load: PLoad; readonly part: Side }
+export type PJoint = { readonly joint: Joint; readonly part: Side }
+export type PLoadAt = { readonly load: PLoad; readonly part: Side }
 
 // Gestalt ohne Lasten: Stäbe je Teil (0 links, 1 rechts), Gelenk, Lager mit ihrem Teil
 type Geo4 = {
@@ -476,35 +476,48 @@ export function makePartsScene(rng: Rng): PartsScene | null {
     const named = geo.joints.map((j, i) => ({ joint: { ...j.joint, name: 'ABC'[order.findIndex((o) => o.i === i)] }, part: j.part }))
     const loads = nameLoads(placed.map((p) => p.load))
     const loadsAt = loads.map((load, i) => ({ load, part: placed[i].part }))
-    if (!validParts(named, geo.hinge, loadsAt)) continue
-    const sorted = [...named].sort((p, q) => p.joint.name.localeCompare(q.joint.name))
-    const specials = sorted.map((j) => j.joint).filter((j) => !isPlain(j))
-    const own = new Set(specials.map((j) => BLOCK_OF[caseOf(j)]))
-    const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
-    const positive: Side = rng.chance(0.5) ? 0 : 1
-    const asked: Side = rng.chance(0.5) ? 0 : 1
-    const ext = extentOf(geo)
-    const pieces = [pieceOf(geo.parts, geo.hinge, 0), pieceOf(geo.parts, geo.hinge, 1)].flat()
     // Lage der Lasten vor dem Spiegeln (dazu „s“ bzw. „n“)
-    const form = `tm-frei|4|${blocks.join('+')}|${geo.plan}|${geo.tag}|${flip ? 's' : 'n'}|${placed0.map((p) => `${p.part}${p.code}`).sort().join(',')}|${positive}${asked}`
-    return {
-      plan: geo.plan,
-      parts: geo.parts,
-      hinge: geo.hinge,
-      joints: sorted.map((j) => j.joint),
-      jointPart: sorted.map((j) => j.part),
-      loads,
-      loadPart: placed.map((p) => p.part),
-      specials,
-      blocks,
-      positive,
-      asked,
-      gap: gapFor(ext, GAP_PX),
-      pieceGap: gapFor(pieces, GAP_PX),
-      form,
-    }
+    const scene = partsSceneOf(rng, { plan: geo.plan, parts: geo.parts, hinge: geo.hinge, joints: named, loads: loadsAt }, (blocks, positive, asked) =>
+      `tm-frei|4|${blocks.join('+')}|${geo.plan}|${geo.tag}|${flip ? 's' : 'n'}|${placed0.map((p) => `${p.part}${p.code}`).sort().join(',')}|${positive}${asked}`,
+    )
+    if (scene) return scene
   }
   return null
+}
+
+// Szene aus einer Gestalt mit Namen und Lasten (auch für echte Dinge aus zwei Teilen, thingParts.ts, Schritt 2d-2a); null, wenn
+// sie nicht statisch bestimmt ist, beinahe beweglich, oder ein Seil drückt bzw. eine glatte Fläche zieht. Zufall erst danach:
+// Teil mit Gelenkkräften in Achsrichtung, dann der gefragte Teil
+export function partsSceneOf(
+  rng: Rng,
+  geo: { readonly plan: string; readonly parts: readonly [readonly Seg[], readonly Seg[]]; readonly hinge: Pt; readonly joints: readonly PJoint[]; readonly loads: readonly PLoadAt[] },
+  formOf: (blocks: readonly PartsBlock[], positive: Side, asked: Side) => string,
+): PartsScene | null {
+  if (!validParts(geo.joints, geo.hinge, geo.loads)) return null
+  const sorted = [...geo.joints].sort((p, q) => p.joint.name.localeCompare(q.joint.name))
+  const specials = sorted.map((j) => j.joint).filter((j) => !isPlain(j))
+  const own = new Set(specials.map((j) => BLOCK_OF[caseOf(j)]))
+  const blocks: PartsBlock[] = [...FREI_BLOCK_IDS.filter((b) => own.has(b)), PARTS_BLOCK]
+  const positive: Side = rng.chance(0.5) ? 0 : 1
+  const asked: Side = rng.chance(0.5) ? 0 : 1
+  const ext = extentOf(geo)
+  const pieces = [pieceOf(geo.parts, geo.hinge, 0), pieceOf(geo.parts, geo.hinge, 1)].flat()
+  return {
+    plan: geo.plan,
+    parts: geo.parts,
+    hinge: geo.hinge,
+    joints: sorted.map((j) => j.joint),
+    jointPart: sorted.map((j) => j.part),
+    loads: geo.loads.map((l) => l.load),
+    loadPart: geo.loads.map((l) => l.part),
+    specials,
+    blocks,
+    positive,
+    asked,
+    gap: gapFor(ext, GAP_PX),
+    pieceGap: gapFor(pieces, GAP_PX),
+    form: formOf(blocks, positive, asked),
+  }
 }
 
 // ---------------------------------------------------------------- Bilder
@@ -707,7 +720,7 @@ function jointCands(scene: PartsScene, make: (change: JointChange) => Cand): { s
   return { special: scene.specials.flatMap(cands), others: scene.joints.filter((j) => !scene.specials.includes(j)).flatMap(cands) }
 }
 
-function wholeStep(rng: Rng, scene: PartsScene): GuidedStep {
+export function wholeStep(rng: Rng, scene: PartsScene): GuidedStep {
   const make = (o: WholeOpts, rule: string, key: Parameters<typeof sceneKey>[1]): Cand => ({ content: describeWhole(scene, o), figure: wholeFigure(scene, { ...o, compact: true }), rule, key: sceneKey(scene, key) })
   const inner = make({ inner: true }, 'tm-frei-innen', { hinge: 'innen' })
   const { special, others } = jointCands(scene, (change) => make({ change }, change.variant.rule, { change }))
@@ -770,7 +783,7 @@ function hingeStep(rng: Rng, scene: PartsScene): GuidedStep {
   }
 }
 
-function partsStep(rng: Rng, scene: PartsScene): GuidedStep {
+export function partsStep(rng: Rng, scene: PartsScene): GuidedStep {
   const make = (o: PartsOpts, rule: string): Cand => ({ content: describeParts(scene, o), figure: partsFigure(scene, { ...o, compact: true }), rule, key: sceneKey(scene, o) })
   const hinge = (['gleich', 'moment', 'einteil'] as const).map((m) => make({ hinge: m }, HINGE_RULE[m]))
   const { special, others } = jointCands(scene, (change) => make({ change }, change.variant.rule))

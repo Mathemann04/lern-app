@@ -245,13 +245,5 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   gesetzt ist, `tm-frei-ein-teil`, sonst „Bisher richtig“. Seite der Pfeile `halfLineAt` je Teil (an Verbindungen weg vom Teil).
   Lösungsweg = Schritte des geführten Modus. `PlanarFigure.tsx`: Bilder mit `width` > 250 mindestens `WIDE_MIN` (460 px), am Handy
   seitlich wischbar (`statics-scroll`, Hinweis). Tests `mech/arrowParts.test.ts` (Tabelle und Lage aus dem Bild der Aufgabe).
-- Vom echten Ding zum Modell (Schritt 2d-1): `mech/thingTasks.ts`, Baustein `modell` (Code 64, Gruppe `tm-ding`, Stufen 1 bis 3,
-  immer allein; `isModellRef` geht in `buildFrei` vor; `hasFreiFreeTask` false: frei geführt). Je Ding (`BUILDERS`, `THINGS_AT`, Stufe 1
-  `SPOTS1`) ein `Raw`: Teile, Stellen `Spot` (Lager, Worte `real`, `why`, `wrongs` mit Fehler), Lasten `TLoad` (`elsewhere` immer mit
-  anderer Wirkungslinie, `label` im Bild, `code`), Bildteile `ThingItem` (`thingFigure.ts`, Koordinaten des Modells), Text `say`;
-  `mirrorRaw`, Namen nach x. Schritte `lagerwahl` (Ausschnitte `detailFigure(j, [], true)`) und `detailStep`, bzw. `modell` (Bilder
-  `large`, `modelKey`: Loslager und glatte Berührung gleich) und `wholeStep`. `FreiScene.noun` (`derN`, `denN`, `vomN`, `zumN`, `amN`,
-  `desN`) beugt den Namen des Teils. `StaticsFigure` hat dazu `ThingFigure` (`ui/draw/ThingFigure.tsx`: `data-testid="statics"` mit
-  `data-thing`, Ringe `data-spot`, `data-item`; Bolzen, Rollen, Scharniere in festen Bildpunkten). Festlager an einer Wand: `Joint.wall`
-  → `PlanarSupport.toward`; Loslager an einer Wand ohne Winkel. Elf Fehler `tm-frei-modell-…` (`MODELL_RULES`, in älteren Tests
-  ausgenommen), Karte `tm-modell`. Tests `mech/thingTasks.test.ts` (Gleichgewicht mit Cramer, Bild gegen Modell, nie gleichwertig).
+- Vom echten Ding zum Modell (Schritte 2d-1, 2d-2a, `mech/thingTasks.ts`, `mech/thingParts.ts`, Bild `ui/draw/ThingFigure.tsx`): eigene
+  Notizen in `.claude/rules/mechanik-ding.md`.

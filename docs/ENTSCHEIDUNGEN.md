@@ -3537,3 +3537,30 @@ Neue Entscheidungen unten anfügen.
     Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
     Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
     Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.
+- 29.11.2026: M11 Schritt 2d-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **2d-2 geteilt** in 2d-2a (Dinge aus mehreren Teilen in den Stufen 4 und 5, geführt, neue Bilder) und 2d-2b (frei: Lager
+    selbst wählen, dann Pfeile setzen). Grund wie bei 2c-2 und 2d: Jeder Teil soll sicher in eine Sitzung passen.
+  - **Sechs Dinge:** Stufe 4 Brücke über zwei Felder mit Gelenk (Gelenkträger), Klappbrücke, Rahmen einer Halle, Satteldach; Stufe 5
+    Stehleiter und zwei Rohre in einer Kiste. Die **Klappbrücke** ist ein festes, in die Ufermauer einbetoniertes Stück mit der Klappe im
+    Gelenk, die am anderen Ufer auf Rollen liegt: Zwei Klappen, die sich nur in der Mitte im Gelenk treffen und je auf einem Bolzen
+    sitzen, wären ein gerader Dreigelenkträger und damit beweglich, kein gutes Beispiel. Die **Zange** kommt hier nicht: Sie hat keine
+    Lager, nur die Hand und das Werkstück halten sie; das passt zum Rechnen mit mehrteiligen Tragwerken (Schritt 3) bzw. zu Kräften und
+    Momenten (Schritt 9). Halle und Satteldach kamen dafür dazu (Dreigelenkrahmen und -bogen, wie in den Stufen 4 der Tätigkeit).
+  - **Modell aus den vorhandenen Szenen:** Die Dinge bauen ihr Modell als Szene von `freeBodyParts.ts` (Stufe 4) bzw. `freeBodyPair.ts`
+    (Stufe 5, Plan Stehleiter bzw. Walzen); danach laufen dieselben Schritte wie beim Freischneiden in diesen Stufen. Die Rohre heißen
+    im Modell Walzen („Im Modell ist jedes Rohr eine glatte Walze“).
+  - **Falsche Modelle:** dazu das Gelenk als feste Ecke (`tm-frei-modell-starr`) und bei der Stehleiter das vergessene Seil
+    (`tm-frei-modell-verbindung`); mit Gelenk ist immer eins davon unter den Antworten. Bei der Stehleiter heißt „Boden rau“ beide Füße
+    festgehalten: nur ein Fuß als Festlager gäbe unter senkrechten Lasten dieselben Kräfte. Bei den Rohren gibt es kein Festlager am
+    Boden oder an einer Wand als falsche Antwort (an einer Walze legt die Momentengleichung die zusätzliche Kraft auf null, das Modell wäre
+    gleichwertig) und keine Berührung als Gelenk (die Kraft ginge trotzdem durch beide Mittelpunkte); falsch sind dort die Kraft einer
+    Fläche in falscher Richtung und ein Gewicht neben dem Mittelpunkt. Ein bewegliches Modell ist falsch, auch wenn die Zahlen unter
+    senkrechten Lasten zufällig passen (wie in Schritt 2d-1); der Test vergleicht dazu, wie viele Gleichungen frei bleiben.
+  - **Bild:** Autos auf der Brücke halten 3,5 m Abstand zu Pfeiler und Gelenk, deren Namen sonst an das Auto stießen; die Namen der
+    Lasten am Haken der Halle stehen zur Mitte hin. „Bisher“ zeigt Lager und Verbindungen in zwei kurzen Zeilen (am Handy sonst
+    abgeschnitten).
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Die Lernkarte sagt nicht mehr „Gehen beide Zahlen auf, ist das Modell statisch
+    bestimmt“: Gleiche Zahlen reichen nicht (ein Loslager mit waagrechter Kraft am Gelenkträger zählt richtig und ist doch beweglich), und
+    Stehleiter und Rohre sind Ausnahmen unter senkrechten Lasten. Der Text „Gelenk als feste Ecke“ nennt jetzt das Moment, das es am Ding
+    nicht gibt, und die unbestimmte Seilkraft der Stehleiter. Verschobene Lasten liegen nie auf einem Lager (vorher an der Klappbrücke
+    manchmal genau auf der Einspannung); bei den Rohren sagt der Text, welches Rohr welches Gewicht hat.

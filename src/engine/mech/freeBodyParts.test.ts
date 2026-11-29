@@ -429,7 +429,8 @@ describe('Freischneiden Stufe 4: Bausteine, Nummern, Abwechslung', () => {
       seen.add(t.blocks.join('+'))
     }
     for (let i = 161; i <= 400; i++) seen.add(task(i).blocks.join('+'))
-    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[4]].sort())
+    // „Vom echten Ding zum Modell“ ab Stufe 4 prüft thingParts.test.ts (Schritt 2d-2a)
+    expect([...seen].sort()).toEqual([...FREI_PLAYABLE_COMBOS[4]].filter((c) => c !== 'modell').sort())
     expect(FREI_BLOCKS.find((b) => b.id === 'gelenke')?.group).toBe('tm-teile')
     expect(BLOCK_CODES.gelenke).toBe(63)
   })

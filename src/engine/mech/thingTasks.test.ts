@@ -314,7 +314,8 @@ describe('Vom echten Ding zum Modell: Nummern, Auswahl, Abwechslung', () => {
       for (let i = 0; i < 20; i++) expect(formatTaskNumber({ level, seed: nextFreiSeed(level, new Set([MODELL_BLOCK])) })).toMatch(/^modell\./)
       for (let i = 0; i < 20; i++) expect(formatTaskNumber({ level, seed: nextFreiSeed(level, new Set(['kontakt'])) })).not.toMatch(/^modell\./)
     }
-    for (const level of [4, 5] as const) expect(FREI_PLAYABLE_COMBOS[level].some((c) => c.split('+').includes(MODELL_BLOCK))).toBe(false)
+    // in den Stufen 4 und 5 Dinge aus mehreren Teilen, wieder immer allein (thingParts.test.ts, Schritt 2d-2a)
+    for (const level of [4, 5] as const) expect(FREI_PLAYABLE_COMBOS[level].filter((c) => c.split('+').includes(MODELL_BLOCK))).toEqual([MODELL_BLOCK])
   })
 
   it('jedes Ding und jede Stelle kommt vor', () => {
