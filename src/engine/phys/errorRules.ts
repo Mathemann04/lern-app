@@ -3613,6 +3613,167 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Auf die andere Seite gebracht, ändert sich das Vorzeichen.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: schiefe Ebene (Schritt 3c-1)
+  {
+    id: 'phys-se-sin-cos',
+    course: KRAEFTE,
+    name: 'Schiefe Ebene: sin und cos vertauscht',
+    wrongFormula: T`F_\mathrm{H} = m\,g\cos\alpha`,
+    why: {
+      detailed: T`Sinus und Kosinus sind vertauscht. Der Winkel zwischen der Gewichtskraft und der Senkrechten zur Ebene ist der Neigungswinkel $\alpha$; prüfe, welcher Teil der Gewichtskraft an diesem Winkel liegt und welcher ihm gegenüber. Probe mit einer fast waagerechten Ebene: Dort zieht kaum etwas längs der Ebene, und die Ebene trägt fast die ganze Gewichtskraft. Welche Winkelfunktion ist bei kleinem Winkel fast $0$, welche fast $1$?`,
+      short: 'Probe: Auf einer flachen Ebene ist der Hangabtrieb klein.',
+    },
+  },
+  {
+    id: 'phys-se-ganze-last',
+    course: KRAEFTE,
+    name: 'Ganze Gewichtskraft statt Hangabtrieb',
+    wrongFormula: T`F = m\,g`,
+    why: {
+      detailed: 'Auf der schiefen Ebene trägt die Ebene einen Teil der Last. Längs der Ebene wirkt nur der Hangabtrieb, ein Teil der Gewichtskraft; nur er muss gehalten oder überwunden werden. Die ganze Gewichtskraft bräuchte man erst an einer senkrechten Wand.',
+      short: 'Längs der Ebene wirkt nur ein Teil der Gewichtskraft.',
+    },
+  },
+  {
+    id: 'phys-se-tan',
+    course: KRAEFTE,
+    name: 'Hangabtrieb mit tan statt sin',
+    wrongFormula: T`F_\mathrm{H} = m\,g\tan\alpha`,
+    why: {
+      detailed: T`Im Dreieck aus der Gewichtskraft und ihren beiden Teilen ist die Gewichtskraft die längste Seite. Ein Teil von ihr ist darum die Gewichtskraft mal einer Winkelfunktion, die nie größer als $1$ wird. Der Tangens wird größer als $1$: Mit ihm wäre der Hangabtrieb an steilen Ebenen größer als die ganze Gewichtskraft.`,
+      short: 'Ein Teil kann nicht größer sein als das Ganze.',
+    },
+  },
+  {
+    id: 'phys-se-normal-mg',
+    course: KRAEFTE,
+    name: T`Normalkraft $m\,g$ auch auf der Schräge`,
+    wrongFormula: T`F_\mathrm{N} = m\,g`,
+    why: {
+      detailed: T`Die Normalkraft ist nur auf waagerechtem Boden so groß wie die Gewichtskraft. Auf der Schräge drückt der Körper nur mit einem Teil seiner Gewichtskraft auf die Ebene, dem Teil senkrecht zu ihr; so groß ist dort die Normalkraft. Mit ihr rechnet man auch die Gleitreibung und die größte Haftreibung.`,
+      short: 'Auf der Schräge drückt nur ein Teil der Gewichtskraft auf die Ebene.',
+    },
+  },
+  {
+    id: 'phys-se-mass-sin-tan',
+    course: KRAEFTE,
+    name: 'Neigung aus Maßen: sin und tan verwechselt',
+    wrongFormula: T`\tan\alpha = \frac{h}{l}`,
+    why: {
+      detailed: T`Sinus und Tangens sind verwechselt. Höhe $h$, waagerechte Strecke $b$ und Schräge $l$ bilden ein rechtwinkliges Dreieck; die Schräge ist die längste Seite. Beide Winkelfunktionen haben hier die Höhe im Zähler, sie unterscheiden sich im Nenner: beim Sinus die längste Seite, beim Tangens die Seite am Winkel. Schau, welche Strecke gegeben ist: längs der Schräge gemessen oder waagerecht.`,
+      short: 'Ist die Strecke längs der Schräge oder waagerecht gemessen?',
+    },
+  },
+  {
+    id: 'phys-se-mass-seiten',
+    course: KRAEFTE,
+    name: 'Neigung aus Maßen: Höhe und Seite am Winkel vertauscht',
+    wrongFormula: T`\tan\alpha = \frac{b}{h}`,
+    why: {
+      detailed: T`Der Neigungswinkel $\alpha$ liegt am Fuß der Rampe, zwischen der waagerechten Strecke und der Schräge. Die Höhe liegt ihm gegenüber, sie ist keine Seite am Winkel. Probe: Eine flache Rampe hat eine kleine Höhe und einen kleinen Winkel; wird die Höhe größer, muss auch der Winkel wachsen.`,
+      short: 'Die Höhe liegt dem Winkel gegenüber.',
+    },
+  },
+  {
+    id: 'phys-se-prozent-grad',
+    course: KRAEFTE,
+    name: 'Steigung in Prozent als Winkel in Grad gelesen',
+    wrongFormula: T`p = 12\,\% \Rightarrow \alpha = 12^\circ`,
+    why: {
+      detailed: T`Eine Steigung in Prozent ist kein Winkel, sondern ein Verhältnis zweier Strecken: Höhe durch waagerechte Strecke, mal $100\,\%$. Den Winkel bekommt man daraus erst mit einer Winkelfunktion. Probe: $100\,\%$ Steigung heißt gleich viel hoch wie weit, das sind $45^\circ$, nicht $100^\circ$.`,
+      short: 'Prozent ist ein Verhältnis, kein Winkel.',
+    },
+  },
+  {
+    id: 'phys-se-a-g',
+    course: KRAEFTE,
+    name: T`Auf der schiefen Ebene $a = g$ angenommen`,
+    wrongFormula: T`a = g`,
+    why: {
+      detailed: T`Mit $g$ fällt ein Körper nur frei. Auf der Ebene beschleunigt ihn nur der Hangabtrieb, ein Teil der Gewichtskraft; den anderen Teil hält die Ebene. Die Beschleunigung längs der Ebene ist darum kleiner als $g$, außer bei einer senkrechten Wand.`,
+      short: 'Nur der Hangabtrieb beschleunigt längs der Ebene.',
+    },
+  },
+  {
+    id: 'phys-se-hang-vergessen',
+    course: KRAEFTE,
+    name: 'Hangabtrieb im Ansatz vergessen',
+    wrongFormula: T`m\,a = F_\mathrm{S}`,
+    why: {
+      detailed: 'Längs der Ebene wirkt immer auch der Hangabtrieb, die Ebene hinab, ob der Körper ruht, hinauf- oder hinabgleitet. Er gehört in die Summe der Kräfte längs der Ebene, zusammen mit Seilkraft und Reibung.',
+      short: 'Der Hangabtrieb gehört immer in den Ansatz.',
+    },
+  },
+  {
+    id: 'phys-se-waagerecht-laengs',
+    course: KRAEFTE,
+    name: 'Waagerechte Kraft wie eine Kraft längs der Ebene genommen',
+    wrongFormula: T`F = m\,g\sin\alpha`,
+    why: {
+      detailed: T`Eine waagerechte Kraft zeigt nicht längs der Ebene, sie schließt mit ihr den Winkel $\alpha$ ein. Nur ihr Teil längs der Ebene hält dem Hangabtrieb das Gleichgewicht; der andere Teil drückt den Körper gegen die Ebene. Zerlege sie wie die Gewichtskraft.`,
+      short: 'Auch die waagerechte Kraft zerlegen.',
+    },
+  },
+  {
+    id: 'phys-se-normal-fest',
+    course: KRAEFTE,
+    name: 'Normalkraft trotz zusätzlicher Kraft nicht angepasst',
+    wrongFormula: T`F_\mathrm{N} = m\,g\cos\alpha \text{ (trotz } F\text{)}`,
+    why: {
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf die Ebene drückt. Hat eine zusätzliche Kraft einen Teil senkrecht zur Ebene, drückt sie ihn fester an (oder hebt ihn etwas ab); die Normalkraft ändert sich um diesen Teil. Zerlege darum jede Kraft auch senkrecht zur Ebene.`,
+      short: 'Jede Kraft quer zur Ebene ändert die Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-se-hoehe-strecke',
+    course: KRAEFTE,
+    name: 'Höhe und Strecke längs der Ebene verwechselt',
+    wrongFormula: T`s = \frac{v_0^2}{2\,g}`,
+    why: {
+      detailed: 'Verwechselt sind die Höhe, um die der Körper steigt, und der Weg, den er dabei längs der Ebene zurücklegt. Beide hängen über den Neigungswinkel zusammen: Der Weg längs der Ebene ist länger als die Höhe, außer an einer senkrechten Wand. Schau, welche der beiden Größen gefragt ist.',
+      short: 'Höhe oder Weg längs der Ebene?',
+    },
+  },
+  {
+    id: 'phys-se-reibung-richtung',
+    course: KRAEFTE,
+    name: 'Reibung in die falsche Richtung',
+    wrongFormula: T`a = g\,(\sin\alpha + \mu_\mathrm{G}\cos\alpha)\ \text{(beim Hinabgleiten)}`,
+    why: {
+      detailed: 'Gleitreibung wirkt immer gegen die Bewegung relativ zur Unterlage: Gleitet der Körper die Ebene hinab, zeigt sie hinauf; gleitet er hinauf oder wird er hinaufgezogen, zeigt sie hinab, in dieselbe Richtung wie der Hangabtrieb. Prüfe vor dem Ansatz, wohin sich der Körper bewegt.',
+      short: 'Reibung wirkt gegen die Bewegung.',
+    },
+  },
+  {
+    id: 'phys-se-rutscht-immer',
+    course: KRAEFTE,
+    name: 'Auf jeder Schräge rutscht der Körper los',
+    wrongFormula: T`\alpha > 0 \Rightarrow \text{rutscht}`,
+    why: {
+      detailed: T`Der Hangabtrieb zieht zwar bei jeder Neigung, aber die Haftreibung hält dagegen, bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Erst wenn der Hangabtrieb größer ist, also oberhalb des Grenzwinkels, rutscht der Körper los.`,
+      short: 'Die Haftreibung hält bis zum Grenzwinkel.',
+    },
+  },
+  {
+    id: 'phys-se-schwer-rutscht',
+    course: KRAEFTE,
+    name: 'Die Masse entscheidet, ob der Körper rutscht',
+    wrongFormula: T`m \text{ groß} \Rightarrow \text{haftet bzw. rutscht}`,
+    why: {
+      detailed: T`Hangabtrieb $m\,g\sin\alpha$ und größte Haftreibung $\mu_\mathrm{H}\,m\,g\cos\alpha$ wachsen beide mit der Masse. Beim Vergleich kürzt sie sich: Es entscheiden nur der Winkel und die Haftreibungszahl. Ein schwerer und ein leichter Körper aus demselben Stoff rutschen bei derselben Neigung los.`,
+      short: 'Die Masse kürzt sich beim Vergleich.',
+    },
+  },
+  {
+    id: 'phys-se-mu-ohne-a',
+    course: KRAEFTE,
+    name: T`$\mu_\mathrm{G} = \tan\alpha$ trotz Beschleunigung`,
+    wrongFormula: T`\mu_\mathrm{G} = \tan\alpha`,
+    why: {
+      detailed: T`$\mu = \tan\alpha$ gilt nur, wenn Reibung und Hangabtrieb gleich groß sind: beim Haften am Grenzwinkel oder beim gleichförmigen Rutschen. Wird der Körper schneller, ist der Hangabtrieb größer als die Gleitreibung; die Beschleunigung gehört in den Ansatz.`,
+      short: T`$\tan\alpha$ nur ohne Beschleunigung.`,
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

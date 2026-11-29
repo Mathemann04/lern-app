@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81), seit 3b-3 „Federn“ (Id „federn“, ab 1101: Tausender 1, Hunderter = Stufe). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81), seit 3b-3 „Federn“ (Id „federn“, ab 1101: Tausender 1, Hunderter = Stufe), seit 3c-1 „Schiefe Ebene“ (Id „ebene“, ab 1111). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -21,6 +21,7 @@ const GR = 'gravitation'
 const ZR = 'zerlegen'
 const RO = 'rollen'
 const FE = 'federn'
+const EB = 'ebene'
 const CARD = {
   fk: 'phys-freikoerperbild',
   arten: 'phys-kraftarten',
@@ -46,6 +47,10 @@ const CARD = {
   kennlinie: 'phys-kennlinie',
   enden: 'phys-feder-enden',
   ersatz: 'phys-ersatzfeder',
+  ebene: 'phys-schiefe-ebene',
+  neigung: 'phys-neigung',
+  ebeneReibung: 'phys-ebene-reibung',
+  zusatz: 'phys-ebene-zusatzkraft',
 } as const
 
 // ---------------------------------------------------------------- Freikörperbild
@@ -1376,6 +1381,216 @@ const FE_ROLLEN = single({
   cards: [CARD.enden],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE, FE_HOOKE, FE_KENNLINIE, FE_PARALLEL, FE_ATOME, FE_REIHE, FE_ENDEN, FE_GUELTIG, FE_PROGRESSIV, FE_HAELFTE, FE_ROLLEN]
+// ---------------------------------------------------------------- Schiefe Ebene (Schritt 3c-1), Nummern ab 1111 (Hunderter = Stufe)
+
+const EB_STEILER = single({
+  id: 'ph-k-eb-steiler',
+  no: 1111,
+  level: 1,
+  fact: 'slope-components-angle',
+  part: EB,
+  title: 'Rampe steiler stellen',
+  prompt: 'Eine Kiste steht auf einer verstellbaren Rampe. Man stellt die Rampe etwas steiler; die Kiste rutscht noch nicht. Was passiert mit dem Hangabtrieb und der Normalkraft?',
+  correct: { id: 'r', text: 'Der Hangabtrieb wird größer, die Normalkraft kleiner.' },
+  wrong: [
+    { id: 'f1', text: 'Beide werden größer, weil die Kiste stärker gegen die steilere Rampe drückt.', misconception: 'phys-mis-ebene-steil-normal', why: { detailed: 'Denk an den Grenzfall: Wie stark drückt die Kiste gegen eine senkrechte Wand?', short: 'Und an einer senkrechten Wand?' } },
+    { id: 'f2', text: 'Der Hangabtrieb wird größer, die Normalkraft bleibt so groß wie die Gewichtskraft.', misconception: 'phys-mis-normal-gleich-gewicht', why: { detailed: 'Die Gewichtskraft wird in zwei Teile zerlegt. Wenn der eine Teil wächst, kann der andere dann gleich groß bleiben wie das Ganze?', short: 'Kann ein Teil so groß sein wie das Ganze?' } },
+  ],
+  hint: T`Hangabtrieb $m\,g\sin\alpha$, Normalkraft $m\,g\cos\alpha$: Was tun Sinus und Kosinus, wenn $\alpha$ wächst?`,
+  explanation: {
+    detailed: T`Der Hangabtrieb ist $m\,g\sin\alpha$, die Normalkraft $m\,g\cos\alpha$. Wird $\alpha$ größer, wächst der Sinus und der Kosinus nimmt ab: Längs der Ebene zieht mehr, auf die Ebene drückt weniger.`,
+    short: 'Hangabtrieb größer, Normalkraft kleiner.',
+  },
+  cards: [CARD.ebene],
+})
+
+const EB_HANGABTRIEB = multiAt(1)({
+  id: 'ph-k-eb-hangabtrieb',
+  no: 1112,
+  fact: 'slope-downhill-force',
+  part: EB,
+  title: 'Was ist der Hangabtrieb?',
+  prompt: 'Ein Klotz liegt auf einer schiefen Ebene. Was stimmt über den Hangabtrieb?',
+  correct: ['Er ist ein Teil der Gewichtskraft.', 'Er zeigt längs der Ebene hinab.', 'Bei einer Neigung von 30° ist er halb so groß wie die Gewichtskraft.'],
+  wrong: [
+    { id: 'f1', text: 'Er wirkt als eigene Kraft zusätzlich zur Gewichtskraft auf den Klotz.', misconception: 'phys-mis-hangabtrieb-eigene-kraft', why: { detailed: 'Welcher andere Körper sollte diese zusätzliche Kraft ausüben?', short: 'Wer übt sie aus?' } },
+    { id: 'f2', text: 'Um den Klotz festzuhalten, braucht man trotzdem die ganze Gewichtskraft.', misconception: 'phys-mis-ebene-ganze-last', why: { detailed: 'Wozu baut man Rampen, wenn man damit keine Kraft spart?', short: 'Wozu dann Rampen?' } },
+  ],
+  hint: 'Der Hangabtrieb entsteht beim Zerlegen der Gewichtskraft.',
+  explanation: {
+    detailed: T`Der Hangabtrieb $m\,g\sin\alpha$ ist der Teil der Gewichtskraft, der längs der Ebene hinab zeigt; der andere Teil drückt auf die Ebene. Er ist keine zusätzliche Kraft. Mit $\sin 30^\circ = 0{,}5$ ist er bei $30^\circ$ halb so groß wie die Gewichtskraft; nur so viel muss man längs der Ebene halten.`,
+    short: 'Ein Teil der Gewichtskraft, längs der Ebene.',
+  },
+  cards: [CARD.ebene],
+})
+
+const EB_FESTHALTEN = single({
+  id: 'ph-k-eb-festhalten',
+  no: 1113,
+  level: 1,
+  fact: 'slope-hold-equals-pull',
+  part: EB,
+  title: 'Festhalten oder hinaufziehen',
+  prompt: 'Ein Rollwagen steht auf einer glatten Rampe; ein Seil parallel zur Rampe hält ihn fest. Danach zieht das Seil ihn mit gleichbleibender Geschwindigkeit hinauf. Wie hängen die beiden Seilkräfte zusammen?',
+  correct: { id: 'r', text: 'Sie sind gleich groß, beide so groß wie der Hangabtrieb.' },
+  wrong: [
+    { id: 'f1', text: 'Beim Hinaufziehen ist sie größer, weil sich der Wagen dabei bewegt.', misconception: 'phys-mis-ebene-ziehen-mehr', why: { detailed: 'Was sagt das Trägheitsprinzip über einen Körper, der sich mit gleichbleibender Geschwindigkeit bewegt?', short: 'Was sagt das Trägheitsprinzip?' } },
+    { id: 'f2', text: 'Beide sind so groß wie die Gewichtskraft des Wagens.', misconception: 'phys-mis-ebene-ganze-last', why: { detailed: 'Trägt die Rampe einen Teil der Last oder nicht?', short: 'Trägt die Rampe mit?' } },
+  ],
+  hint: 'In Ruhe und bei gleichbleibender Geschwindigkeit ist die Summe der Kräfte dieselbe.',
+  explanation: {
+    detailed: T`In Ruhe wie bei gleichbleibender Geschwindigkeit ist die Summe der Kräfte $0$. Ohne Reibung wirken längs der Rampe nur das Seil und der Hangabtrieb $m\,g\sin\alpha$: In beiden Fällen zieht das Seil genau so stark wie der Hangabtrieb.`,
+    short: 'Gleich groß.',
+  },
+  cards: [CARD.ebene],
+})
+
+const EB_PROZENT = single({
+  id: 'ph-k-eb-prozent',
+  no: 1211,
+  level: 2,
+  fact: 'grade-percent',
+  part: EB,
+  title: 'Steigung in Prozent',
+  prompt: 'Ein Verkehrsschild zeigt für eine Straße eine Steigung von 12 %. Was bedeutet das?',
+  correct: { id: 'r', text: T`Auf $100\,\mathrm{m}$ waagerechter Strecke steigt sie um $12\,\mathrm{m}$; der Winkel ist etwa $6{,}8^\circ$.` },
+  wrong: [
+    { id: 'f1', text: T`Sie ist um $12^\circ$ gegen die Waagerechte geneigt.`, misconception: 'phys-mis-ebene-prozent-grad', why: { detailed: 'Prozent sind ein Anteil. Ein Anteil wovon?', short: 'Ein Anteil wovon?' } },
+    { id: 'f2', text: T`$100\,\%$ wären senkrecht; $12\,\%$ sind also etwa ein Achtel davon, rund $11^\circ$.`, misconception: 'phys-mis-ebene-prozent-senkrecht', why: { detailed: 'Wie hoch steigt eine Straße mit 100 % Steigung auf einem Meter waagerechter Strecke?', short: 'Wie hoch auf einem Meter?' } },
+  ],
+  hint: 'Steigung in Prozent: Höhe durch waagerechte Strecke.',
+  explanation: {
+    detailed: T`$p = 12\,\%$ heißt: Höhe durch waagerechte Strecke ist $0{,}12$, also $12\,\mathrm{m}$ auf $100\,\mathrm{m}$. Der Winkel folgt aus $\tan\alpha = 0{,}12$: $\alpha \approx 6{,}8^\circ$. $100\,\%$ wären gleich hoch wie weit, also $45^\circ$.`,
+    short: T`$\tan\alpha = 0{,}12$.`,
+  },
+  cards: [CARD.neigung],
+})
+
+const EB_ZWEI_KLOETZE = single({
+  id: 'ph-k-eb-zwei-kloetze',
+  no: 1212,
+  level: 2,
+  fact: 'limit-angle-mass',
+  part: EB,
+  title: 'Zwei Klötze auf dem Brett',
+  prompt: 'Auf einem Brett liegen zwei Klötze aus demselben Holz; der eine ist doppelt so schwer wie der andere. Man hebt ein Ende des Bretts langsam an. Was passiert?',
+  correct: { id: 'r', text: 'Beide rutschen bei derselben Neigung los; die Masse spielt dafür keine Rolle.' },
+  wrong: [
+    { id: 'f1', text: 'Der schwerere rutscht zuerst, weil an ihm ein größerer Hangabtrieb zieht.', misconception: 'phys-mis-ebene-schwer-rutscht', why: { detailed: 'Der Hangabtrieb ist größer. Was ist mit der größten Haftreibung, die ihn festhält?', short: 'Und die Haftreibung?' } },
+    { id: 'f2', text: 'Der leichtere rutscht zuerst, weil ihn nur eine kleinere Haftreibungskraft festhalten kann.', misconception: 'phys-mis-ebene-leicht-rutscht', why: { detailed: 'Die Haftreibung ist kleiner. Was ist mit dem Hangabtrieb, der an ihm zieht?', short: 'Und der Hangabtrieb?' } },
+  ],
+  hint: 'Vergleiche Hangabtrieb und größte Haftreibung; wovon hängen beide ab?',
+  explanation: {
+    detailed: T`Ein Klotz rutscht los, wenn $m\,g\sin\alpha > \mu_\mathrm{H}\,m\,g\cos\alpha$, also wenn $\tan\alpha > \mu_\mathrm{H}$. Die Masse kürzt sich: Beide Klötze rutschen beim selben Grenzwinkel los.`,
+    short: 'Gleichzeitig: Die Masse kürzt sich.',
+  },
+  cards: [CARD.ebeneReibung],
+})
+
+const EB_HAFTREIBUNG = single({
+  id: 'ph-k-eb-haftreibung',
+  no: 1213,
+  level: 2,
+  fact: 'slope-static-friction',
+  part: EB,
+  title: 'Haftreibung auf dem Brett',
+  prompt: T`Ein Klotz liegt ruhig auf einem Brett mit $20^\circ$ Neigung; die Haftreibungszahl ist $\mu_\mathrm{H} = 0{,}6$. Wie groß ist die Haftreibungskraft auf den Klotz?`,
+  correct: { id: 'r', text: T`So groß wie der Hangabtrieb, $m\,g\sin 20^\circ$, weil der Klotz ruht.` },
+  wrong: [
+    { id: 'f1', text: T`$\mu_\mathrm{H}\,m\,g\cos 20^\circ$, weil die Haftreibung immer so groß ist wie möglich.`, misconception: 'phys-mis-ebene-haft-maximal', why: { detailed: 'Wäre die Haftreibung größer als der Hangabtrieb, in welche Richtung würde der ruhende Klotz dann beschleunigt?', short: 'Wohin würde er dann beschleunigt?' } },
+    { id: 'f2', text: T`$\mu_\mathrm{H}\,m\,g$, weil die Normalkraft so groß ist wie die Gewichtskraft.`, misconception: 'phys-mis-normal-gleich-gewicht', why: { detailed: 'Drückt ein Klotz auf einem schrägen Brett genauso stark auf die Unterlage wie auf einem waagerechten Tisch? Und hängt die Haftreibung eines ruhenden Klotzes überhaupt von $\\mu$ ab?', short: 'Drückt er gleich stark auf die Unterlage?' } },
+  ],
+  hint: 'Der Klotz ruht: Was folgt daraus für die Kräfte längs des Bretts?',
+  explanation: {
+    detailed: T`Der Klotz ruht, also heben sich die Kräfte längs des Bretts auf: Die Haftreibung ist genau so groß wie der Hangabtrieb, $m\,g\sin 20^\circ$. $\mu_\mathrm{H}\,m\,g\cos 20^\circ$ wäre nur der Höchstwert; er ist hier größer, deshalb haftet der Klotz.`,
+    short: 'So groß wie der Hangabtrieb.',
+  },
+  cards: [CARD.ebeneReibung],
+})
+
+const EB_GLATT = single({
+  id: 'ph-k-eb-glatt',
+  no: 1214,
+  level: 2,
+  fact: 'smooth-slope-acceleration',
+  part: EB,
+  title: 'Schwer und leicht auf der glatten Rampe',
+  prompt: 'Ein schwerer und ein leichter Wagen rollen reibungsfrei dieselbe Rampe hinab. Wie hängen ihre Beschleunigungen zusammen?',
+  correct: { id: 'r', text: T`Sie sind gleich, $a = g\sin\alpha$; die Masse kürzt sich.` },
+  wrong: [
+    { id: 'f1', text: 'Der schwerere beschleunigt stärker, weil an ihm ein größerer Hangabtrieb zieht.', misconception: 'phys-mis-ebene-glatt-masse', why: { detailed: 'Am schwereren zieht mehr. Muss diese Kraft auch mehr Masse beschleunigen?', short: 'Mehr Kraft, aber auch mehr Masse?' } },
+    { id: 'f2', text: T`Beide beschleunigen mit $g$, wie beim freien Fall.`, misconception: 'phys-mis-ebene-a-g', why: { detailed: 'Trägt die Rampe einen Teil der Gewichtskraft, oder fallen die Wagen frei?', short: 'Fallen sie frei?' } },
+  ],
+  hint: 'Stelle das 2. Axiom längs der Rampe auf.',
+  explanation: {
+    detailed: T`Längs der Rampe wirkt nur der Hangabtrieb: $m\,a = m\,g\sin\alpha$, also $a = g\sin\alpha$. Die Masse kürzt sich; die Beschleunigung ist kleiner als $g$, weil die Rampe einen Teil der Gewichtskraft trägt.`,
+    short: T`Gleich: $a = g\sin\alpha$.`,
+  },
+  cards: [CARD.ebene],
+})
+
+const EB_HINAUFGLEITEN = single({
+  id: 'ph-k-eb-hinaufgleiten',
+  no: 1311,
+  level: 3,
+  fact: 'friction-direction-uphill',
+  part: EB,
+  title: 'Reibung beim Hinaufgleiten',
+  prompt: 'Ein Klotz wird angestoßen und gleitet eine raue Rampe hinauf. Wohin zeigt die Reibungskraft, solange er hinaufgleitet?',
+  correct: { id: 'r', text: 'Die Rampe hinab, gegen die Bewegung.' },
+  wrong: [
+    { id: 'f1', text: 'Die Rampe hinauf, wie immer auf einer schiefen Ebene.', misconception: 'phys-mis-ebene-reibung-hinauf', why: { detailed: 'Wogegen wirkt Gleitreibung: gegen den Hangabtrieb oder gegen die Bewegung?', short: 'Wogegen wirkt Gleitreibung?' } },
+    { id: 'f2', text: 'Es wirkt keine Reibung, solange er hinaufgleitet; sie kommt erst beim Zurückrutschen.', misconception: 'phys-mis-ebene-keine-reibung-hinauf', why: { detailed: 'Reibt ein Klotz nur in eine Richtung über eine raue Fläche?', short: 'Reibt er nur in eine Richtung?' } },
+  ],
+  hint: 'Gleitreibung wirkt gegen die Bewegung relativ zur Unterlage.',
+  explanation: {
+    detailed: T`Gleitreibung wirkt immer gegen die Bewegung. Beim Hinaufgleiten zeigt sie hinab, in dieselbe Richtung wie der Hangabtrieb; beide bremsen: $|a| = g\,(\sin\alpha + \mu_\mathrm{G}\cos\alpha)$.`,
+    short: 'Hinab, gegen die Bewegung.',
+  },
+  cards: [CARD.zusatz],
+})
+
+const EB_HOEHE = multiAt(3)({
+  id: 'ph-k-eb-hoehe',
+  no: 1312,
+  fact: 'smooth-slope-height',
+  part: EB,
+  title: 'Flache oder steile Rampe hinauf',
+  prompt: 'Ein Wagen rollt reibungsfrei mit derselben Anfangsgeschwindigkeit einmal eine flache und einmal eine steile Rampe hinauf, jeweils bis er umkehrt. Was stimmt?',
+  correct: ['Er kommt auf beiden Rampen gleich hoch.', 'Auf der flachen Rampe legt er den längeren Weg zurück.', 'Auf der steilen Rampe wird er stärker gebremst.'],
+  wrong: [
+    { id: 'f1', text: 'Auf der flachen Rampe kommt er höher, weil ihn dort eine kleinere Kraft bremst.', misconception: 'phys-mis-ebene-hoehe-flach', why: { detailed: 'Er wird schwächer gebremst, aber wie lang ist dort der Weg bis zu einer bestimmten Höhe?', short: 'Und wie lang ist dort der Weg?' } },
+    { id: 'f2', text: 'Auf der steilen Rampe kommt er höher, weil sein Weg dort kürzer ist.', misconception: 'phys-mis-ebene-hoehe-steil', why: { detailed: 'Der Weg ist kürzer, aber wie stark wird er auf der steilen Rampe gebremst?', short: 'Und wie stark wird er gebremst?' } },
+  ],
+  hint: T`Strecke längs der Rampe $s = \frac{v_0^2}{2\,g\sin\alpha}$; die Höhe ist $s\sin\alpha$.`,
+  explanation: {
+    detailed: T`Längs der Rampe bremst der Hangabtrieb mit $g\sin\alpha$, die Strecke bis zum Umkehren ist $s = \frac{v_0^2}{2\,g\sin\alpha}$: auf der flachen Rampe länger. Die Höhe ist $h = s\sin\alpha = \frac{v_0^2}{2\,g}$, auf beiden gleich.`,
+    short: 'Gleich hoch, verschieden weit.',
+  },
+  cards: [CARD.zusatz],
+})
+
+const EB_WAAGERECHT = single({
+  id: 'ph-k-eb-waagerecht',
+  no: 1313,
+  level: 3,
+  fact: 'horizontal-hold-normal',
+  part: EB,
+  title: 'Waagerecht gehalten',
+  prompt: T`Ein Klotz auf einer glatten schiefen Ebene wird von einer waagerechten Kraft festgehalten. Wie groß ist die Normalkraft, verglichen mit $m\,g\cos\alpha$?`,
+  correct: { id: 'r', text: 'Größer, weil die waagerechte Kraft den Klotz zusätzlich gegen die Ebene drückt.' },
+  wrong: [
+    { id: 'f1', text: T`Genau $m\,g\cos\alpha$, weil die Normalkraft nur von der Gewichtskraft abhängt.`, misconception: 'phys-mis-ebene-normal-nur-gewicht', why: { detailed: 'Hat die waagerechte Kraft einen Teil senkrecht zur Ebene?', short: 'Hat sie einen Teil quer zur Ebene?' } },
+    { id: 'f2', text: 'Kleiner, weil die waagerechte Kraft einen Teil der Last übernimmt.', misconception: 'phys-mis-ebene-kraft-entlastet', why: { detailed: 'Zerlege die waagerechte Kraft: Zeigt ihr Teil senkrecht zur Ebene zur Ebene hin oder von ihr weg?', short: 'Zur Ebene hin oder weg?' } },
+  ],
+  hint: 'Zerlege auch die waagerechte Kraft längs der Ebene und senkrecht dazu.',
+  explanation: {
+    detailed: T`Die waagerechte Kraft $F$ hat einen Teil $F\sin\alpha$ senkrecht zur Ebene, und der drückt zur Ebene hin. Die Normalkraft hält beidem das Gleichgewicht: $F_\mathrm{N} = m\,g\cos\alpha + F\sin\alpha = \frac{m\,g}{\cos\alpha}$, mehr als $m\,g\cos\alpha$ und sogar mehr als $m\,g$.`,
+    short: 'Größer.',
+  },
+  cards: [CARD.zusatz],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE, FE_HOOKE, FE_KENNLINIE, FE_PARALLEL, FE_ATOME, FE_REIHE, FE_ENDEN, FE_GUELTIG, FE_PROGRESSIV, FE_HAELFTE, FE_ROLLEN, EB_STEILER, EB_HANGABTRIEB, EB_FESTHALTEN, EB_PROZENT, EB_ZWEI_KLOETZE, EB_HAFTREIBUNG, EB_GLATT, EB_HINAUFGLEITEN, EB_HOEHE, EB_WAAGERECHT]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

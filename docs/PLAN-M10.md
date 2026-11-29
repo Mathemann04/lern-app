@@ -4,7 +4,7 @@ Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausu
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
 Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen), **3b-3 fertig**
-(29.11.2026, Federn); als Nächstes 3c (schiefe Ebene und Reibung).
+(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler); als Nächstes 3c-2 (Reibung).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -541,7 +541,29 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        (Kraft und Auslenkung wachsen gleichmäßig, Anzeige $F$ und $x$, Regler „Last verschieben“). Dazu Feder waagerecht an beiden Enden
        bzw. an der Wand und Kraftmesser zwischen zwei Rollen; Kennlinie als Diagramm mit Namen der Achsen. 10 Wissensfragen, 21 Rechenfehler
        (dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und geteilt verwechselt, Grenzfall), 17 Denkfehler, vier Lernkarten.
-   - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
+   - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler. Geteilt (29.11.2026):
+     - **3c-1 (fertig, 29.11.2026, lokal ohne GitHub):** Baustein „Schiefe Ebene“ (Id `ebene`) mit zwei Rechenarten, beide frei.
+       „hangabtrieb“ (ohne Reibung): Grundlagen Hangabtrieb $F_\mathrm{H} = m\,g\sin\alpha$ oder Normalkraft $F_\mathrm{N} = m\,g\cos\alpha$
+       (Formel wählen, einsetzen), Kraft längs der Ebene zum Festhalten, gleichförmigen Hinaufziehen oder Hinablassen; Vertiefung Neigung aus
+       Höhe und Länge ($\sin\alpha = \frac{h}{l}$), Höhe und waagerechter Strecke ($\tan\alpha = \frac{h}{b}$) oder Steigung in Prozent, dann
+       die Kraft; steilste Neigung, die ein Seil noch hält; glatte Ebene hinab ($a = g\sin\alpha$, dann Zeit oder Geschwindigkeit);
+       Klausurniveau Ansatz längs der Ebene, allgemein lösen, Grenzfall, einsetzen: Hinaufziehen mit $a$ (auch aus $v$ und $s$), waagerechte
+       Kraft hält den Körper ($F = m\,g\tan\alpha$, Normalkraft $\frac{m\,g}{\cos\alpha}$), Hinaufrollen (Strecke oder Höhe, die Höhe hängt
+       nicht vom Winkel ab). „rutschen“ (mit Reibung): Grundlagen Grenzwinkel $\tan\alpha_\mathrm{grenz} = \mu_\mathrm{H}$ bzw.
+       Haftreibungszahl aus dem Grenzwinkel, Haftreibung auf einen ruhenden Körper; Vertiefung Beschleunigung beim Gleiten
+       ($a = g\,(\sin\alpha - \mu_\mathrm{G}\cos\alpha)$), „Rutscht er los?“ mit der Reibungskraft (haftet oder gleitet), Zeit oder
+       Geschwindigkeit nach einer Strecke; Klausurniveau Hinaufziehen mit Gleitreibung (gleichförmig oder beschleunigt), angestoßen hinauf
+       (Weg bis zum Stillstand, beim Ergebnis, ob er zurückrutscht), Gleitreibungszahl aus einer Messung. Situationen: Laderampe, Brett im
+       Labor, Dach, Paketrutsche, Schlittenhang, Kipper, Auffahrrampe, Bergstraße, Standseilbahn, Slipanlage, Rollstuhlrampe, je mit
+       Varianten der Gegenstände. Neues Bild „Schiefe Ebene“ als Freikörperbild: Keil mit Winkel, in den Schritten nur Körper und
+       $F_\mathrm{G}$ (bei Maßen die Maßlinien), beim Ergebnis alle Kräfte im Verhältnis, die Komponenten von $F_\mathrm{G}$ gestrichelt;
+       Regler „Neigung verändern“ (Bild und Anzeige zu jedem Winkel neu, bis zum Grenzwinkel haftet der Körper, darüber rutscht er,
+       „Loslassen“). 10 Wissensfragen, 16 Rechenfehler (dazu Masse statt Gewicht, Masse nicht in kg, Grenzfall, Bogenmaß, ganze Kraft statt
+       Komponente, drei aus den Bewegungen und sechs zur Reibung aus „Seile und Rollen“), 16 Denkfehler (dazu zwei aus 3a-1), vier Lernkarten.
+     - **3c-2:** Baustein „Reibung“: Reibung bei wachsender Zugkraft (unter $\mu_\mathrm{H}\,F_\mathrm{N}$ so groß wie der Zug, darüber
+       $\mu_\mathrm{G}\,F_\mathrm{N}$) mit neuem Bild „Reibungskraft gegen Zugkraft“ (Zug als Regler, Diagramm mit Sprung beim Losreißen), Haft-,
+       Gleit- und Rollreibung auf waagerechter Unterlage, schräg gezogen oder gedrückt (Normalkraft angepasst), Wissensfragen zu Fläche,
+       Verformung, Tabelle der Reibungszahlen, Stick-Slip und Stribeck-Kurve; „Extra hoch“.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
 4. **Diagramme**
@@ -998,6 +1020,15 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Seilkraft größer, gleiches $a$ gleiche resultierende Kraft, hängender Körper fällt mit $g$, Masse kürzt sich, Masse auf dem glatten Tisch
   egal, hinterstes Seil, gleiche Kraft in jedem Seil, gleich schwere Körper kehren zurück, tiefer hängender zieht stärker, Reibung ändert
   den Anteil der Seilkraft.
+  Seit 3c-1 (`phys-se-…`, Katalogbeispiele in `phys/ebene.test.ts` über eigene Formeln je Fehler): sin und cos vertauscht, ganze Gewichtskraft
+  statt Hangabtrieb, Hangabtrieb mit tan, Normalkraft $m\,g$ auf der Schräge, sin und tan bei den Maßen verwechselt, Höhe und Seite am Winkel
+  vertauscht, Prozent als Grad, $a = g$
+  auf der Ebene, Hangabtrieb im Ansatz vergessen, waagerechte Kraft wie eine Kraft längs der Ebene, Normalkraft trotz zusätzlicher Kraft nicht
+  angepasst, Höhe und Strecke verwechselt, Reibung in die falsche Richtung, „rutscht immer“, „die Masse entscheidet“, $\mu_\mathrm{G} = \tan\alpha$
+  trotz Beschleunigung. Denkfehler: steilere Ebene, größere Normalkraft; Festhalten braucht die ganze Gewichtskraft; Hinaufziehen braucht mehr
+  als Festhalten; Prozent sind Grad; 100 % sind senkrecht; schwerer bzw. leichter Körper rutscht früher; Haftreibung immer am Höchstwert;
+  schwerer Körper wird auf glatter Ebene schneller; $a = g$; Reibung immer hinauf; beim Hinaufgleiten keine Reibung; auf flacher bzw.
+  steiler Rampe höher; Normalkraft nur von der Gewichtskraft; waagerechte Haltekraft entlastet die Ebene.
   Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
   verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
   verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,

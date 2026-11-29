@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
 import { dir, loadValues, onBox, playFrame, playValues, spanGeometry, springLabel, springPoints, tipOf } from '../../engine/phys/forces.ts'
+import { degLatex, tiltFigure, tiltReadout } from '../../engine/phys/slope.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { reducedMotion } from '../draw/graphAxes.ts'
@@ -21,6 +22,10 @@ type Props = {
   verdicts?: Readonly<Record<string, ForceVerdict>>
   onToggle?: (id: string) => void
   label?: string
+  // seit Schritt 3c-1: größte Höhe in Bildpunkten und größte Vergrößerung (schiefe Ebene mit Regler: der Ausschnitt umfasst alle
+  // Winkel, das Bild darf darum größer gezeichnet werden)
+  maxHeight?: number
+  maxScale?: number
 }
 
 const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
@@ -36,6 +41,8 @@ const TONE: Readonly<Record<ArrowTone, string>> = { a: 'var(--vec-a)', b: 'var(-
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 export function ForceFigure(props: Props) {
+  // seit Schritt 3c-1: schiefe Ebene mit Regler für die Neigung, nur als fertiges Bild
+  if (props.figure.tilt && !props.onToggle) return <TiltingForceFigure figure={props.figure} label={props.label} />
   // seit Schritt 3b-2: Bild zum Abspielen (Seile und Rollen), nur als fertiges Bild
   if (props.figure.play && !props.onToggle) return <PlayingForceFigure figure={props.figure} label={props.label} />
   return <StaticForceFigure {...props} />
@@ -148,7 +155,112 @@ function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   )
 }
 
-function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Props) {
+const SLIDE_MS = 1400
+
+// „Schiefe Ebene“ (Schritt 3c-1): Regler „Neigung verändern“ (ohne Raster, Bereich aus der Engine); zu jedem Winkel rechnet die
+// Engine das Bild und die Anzeige neu (tiltFigure, tiltReadout), der Ausschnitt bleibt fest. Rutscht der Körper (glatt oder über
+// dem Grenzwinkel), lässt „Loslassen“ ihn die Ebene hinabgleiten; mit „Bewegung reduzieren“ steht er gleich unten. „Zurück auf …“
+// stellt den Winkel der Aufgabe wieder her.
+function TiltingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
+  const tilt = figure.tilt!
+  const [beta, setBeta] = useState(tilt.alpha)
+  const [share, setShare] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const frame = useRef<number | null>(null)
+  const [shownFigure, setShownFigure] = useState(figure)
+  if (shownFigure !== figure) {
+    setShownFigure(figure)
+    setBeta(tilt.alpha)
+    setShare(0)
+    setPlaying(false)
+  }
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
+  function stop() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+    setPlaying(false)
+  }
+  function release() {
+    stop()
+    if (reducedMotion()) {
+      setShare(1)
+      return
+    }
+    const begin = performance.now()
+    setShare(0)
+    setPlaying(true)
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - begin) / SLIDE_MS)
+      setShare(k)
+      if (k < 1) frame.current = requestAnimationFrame(tick)
+      else {
+        frame.current = null
+        setPlaying(false)
+      }
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+  function setAngle(value: number) {
+    stop()
+    setShare(0)
+    setBeta(value)
+  }
+  const fig = tiltFigure(tilt, beta)
+  const now = playFrame(fig, share)
+  const readout = tiltReadout(tilt, beta)
+  const slides = fig.play !== undefined
+  const canRelease = tilt.spec.mode === 'glatt' || tilt.spec.mode === 'reibung'
+  const at = Math.round(beta * 10) / 10
+  return (
+    <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-tilt" data-state={readout.state} data-angle={at} data-slid={share >= 1 - 1e-9 ? 'true' : 'false'} aria-label={readout.words}>
+      <StaticForceFigure figure={{ ...now, view: figure.view, play: undefined, tilt: undefined }} label={label} maxHeight={340} maxScale={1.8} />
+      <div className="space-y-1 text-center text-sm text-zinc-700" data-testid="tilt-readout">
+        {readout.lines.map((line, i) => (
+          <p key={i}>
+            <Formula tex={line} />
+          </p>
+        ))}
+      </div>
+      <label className="block text-sm text-zinc-600">
+        Neigung verändern
+        <input
+          type="range"
+          min={tilt.min}
+          max={tilt.max}
+          step="any"
+          value={beta}
+          aria-valuetext={`${String(at).replace('.', ',')} Grad`}
+          data-testid="tilt-slider"
+          onChange={(e) => setAngle(Number(e.target.value))}
+          className="mt-1 block min-h-11 w-full accent-[var(--vec-a)]"
+        />
+      </label>
+      <div className="flex gap-2">
+        {canRelease && (
+          <button
+            type="button"
+            disabled={!slides || playing}
+            onClick={release}
+            className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-600"
+          >
+            {slides ? 'Loslassen' : 'Haftet'}
+          </button>
+        )}
+        <button type="button" onClick={() => setAngle(tilt.alpha)} className="min-h-11 flex-1 rounded-xl border border-zinc-300 px-3 font-medium text-zinc-800 hover:bg-zinc-100">
+          Zurück auf <Formula tex={degLatex(tilt.alpha)} />
+        </button>
+      </div>
+      <RichText text={tilt.caption} className="text-sm text-zinc-700" />
+    </div>
+  )
+}
+
+function StaticForceFigure({ figure, selected, verdicts, onToggle, label, maxHeight = 290, maxScale = 1.45 }: Props) {
   const { view } = figure
   // Bildkoordinaten: y nach unten
   const P = (p: Pt) => ({ x: r1(p.x), y: r1(-p.y) })
@@ -162,10 +274,12 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Prop
     if (v === 'missed') return { color: TONE[a.tone], width: 2.6, dash: '6 4', text: TONE[a.tone], opacity: 1 }
     if (v === 'wrong') return { color: C.bad, width: 3, dash: undefined, text: C.bad, opacity: 1 }
     if (v === 'skipped') return { color: C.off, width: 1.6, dash: '5 4', text: C.offText, opacity: 0.35 }
+    // seit Schritt 3c-1: Komponente einer Kraft (schiefe Ebene) dünn und gestrichelt in ihrer Farbe
+    if (a.component) return { color: TONE[a.tone], width: 2, dash: '5 3', text: TONE[a.tone], opacity: 1 }
     return chosen(a.id) ? { color: TONE[a.tone], width: 3, dash: undefined, text: TONE[a.tone], opacity: 1 } : { color: C.off, width: 1.8, dash: '5 4', text: C.offText, opacity: 1 }
   }
   const interactive = onToggle !== undefined && verdicts === undefined
-  const maxWidth = Math.min(430, view.w * 1.45, (290 * view.w) / view.h)
+  const maxWidth = Math.min(430, view.w * maxScale, (maxHeight * view.w) / view.h)
   const textLabels: { at: Pt; tex: string; color: string; size: string; key: string }[] = []
   // Schlüssel nach der Nummer des Teils: beim Abspielen wandern die Namen, ohne neu gesetzt zu werden
   figure.props.forEach((p, i) => {

@@ -278,4 +278,69 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Die Federkonstante hängt von der Länge ab. Jedes Stück der Feder trägt dieselbe Kraft, dehnt sich aber nur um seinen Teil der ganzen Auslenkung.',
     short: 'Die Länge zählt mit.',
   },
+  // Schiefe Ebene (Schritt 3c-1)
+  'phys-mis-ebene-steil-normal': {
+    detailed: T`Die Normalkraft ist so groß wie der Teil der Gewichtskraft senkrecht zur Ebene, $m\,g\cos\alpha$. Je steiler die Ebene, desto mehr der Gewichtskraft zeigt längs der Ebene und desto weniger drückt auf sie; an einer senkrechten Wand drückt gar nichts mehr.`,
+    short: 'Steiler heißt: weniger drückt auf die Ebene.',
+  },
+  'phys-mis-ebene-ganze-last': {
+    detailed: 'Auf der schiefen Ebene trägt die Ebene einen Teil der Last. Längs der Ebene muss man nur den Hangabtrieb halten, einen Teil der Gewichtskraft. Deshalb baut man Rampen: Man spart Kraft, muss aber einen längeren Weg gehen.',
+    short: 'Die Ebene trägt einen Teil der Last.',
+  },
+  'phys-mis-ebene-ziehen-mehr': {
+    detailed: 'Bewegung braucht keine Kraft, nur eine Änderung der Bewegung. Bei gleichbleibender Geschwindigkeit ist die Summe der Kräfte $0$, genau wie in Ruhe: Ohne Reibung zieht das Seil in beiden Fällen gerade so stark wie der Hangabtrieb.',
+    short: 'Gleichförmig ist wie Ruhe: Summe der Kräfte $0$.',
+  },
+  'phys-mis-ebene-prozent-grad': {
+    detailed: T`Prozent beschreiben ein Verhältnis: um wie viel die Straße auf $100\,\mathrm{m}$ waagerechter Strecke steigt. Daraus wird der Winkel erst über den Tangens, $\tan\alpha = \frac{p}{100\,\%}$; der Winkel ist kleiner als die Prozentzahl.`,
+    short: 'Prozent sind ein Verhältnis, kein Winkel.',
+  },
+  'phys-mis-ebene-prozent-senkrecht': {
+    detailed: T`$100\,\%$ Steigung heißt: auf jedem Meter waagerecht ein Meter höher. Höhe und waagerechte Strecke sind dann gleich, der Winkel ist $45^\circ$. Eine senkrechte Wand hätte unendlich viel Prozent Steigung.`,
+    short: T`$100\,\%$ heißt gleich hoch wie weit.`,
+  },
+  'phys-mis-ebene-schwer-rutscht': {
+    detailed: T`Der Hangabtrieb ist zwar bei einem schwereren Körper größer, aber die größte Haftreibung wächst genauso mit der Masse. Ob er rutscht, entscheidet der Vergleich $\tan\alpha$ mit $\mu_\mathrm{H}$: Die Masse kürzt sich.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-ebene-leicht-rutscht': {
+    detailed: T`Ein leichter Körper hat zwar weniger Haftreibung, aber auch einen kleineren Hangabtrieb, im selben Verhältnis. Beim Vergleich der beiden kürzt sich die Masse; es entscheiden nur Neigung und Haftreibungszahl.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-ebene-haft-maximal': {
+    detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der Höchstwert der Haftreibung. Ruht der Körper, ist die Summe der Kräfte $0$; die Haftreibung ist genau so groß, wie sie sein muss, um dem Hangabtrieb das Gleichgewicht zu halten.`,
+    short: T`So groß wie nötig, höchstens $\mu_\mathrm{H}\,F_\mathrm{N}$.`,
+  },
+  'phys-mis-ebene-glatt-masse': {
+    detailed: T`An einem schwereren Körper zieht ein größerer Hangabtrieb, aber er hat auch mehr Masse, die beschleunigt werden muss. In $m\,a = m\,g\sin\alpha$ kürzt sich die Masse.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-ebene-a-g': {
+    detailed: 'Mit der Fallbeschleunigung beschleunigt nur ein frei fallender Körper. Auf der Ebene trägt die Ebene einen Teil der Gewichtskraft; längs der Ebene beschleunigt nur der Hangabtrieb, ein Teil von ihr.',
+    short: 'Nur der Hangabtrieb beschleunigt.',
+  },
+  'phys-mis-ebene-reibung-hinauf': {
+    detailed: 'Reibung wirkt gegen die Bewegung relativ zur Unterlage (beim Haften gegen die Bewegung, die ohne sie einsetzen würde). Gleitet der Körper hinauf, zeigt die Gleitreibung hinab.',
+    short: 'Reibung wirkt gegen die Bewegung.',
+  },
+  'phys-mis-ebene-keine-reibung-hinauf': {
+    detailed: 'Gleitreibung wirkt, sobald ein Körper über eine raue Unterlage gleitet, in welche Richtung auch immer. Sie bremst ihn beim Hinaufgleiten zusätzlich zum Hangabtrieb.',
+    short: 'Wer gleitet, wird gebremst.',
+  },
+  'phys-mis-ebene-hoehe-flach': {
+    detailed: T`Auf einer flachen Rampe bremst der Hangabtrieb schwächer, dafür ist der Weg bis zur gleichen Höhe länger. Rechnet man die Höhe aus, $h = s\sin\alpha$, kürzt sich der Winkel heraus.`,
+    short: 'Der Winkel kürzt sich heraus.',
+  },
+  'phys-mis-ebene-hoehe-steil': {
+    detailed: T`Ein kürzerer Weg heißt nicht mehr Höhe: Auf der steilen Rampe bremst der Hangabtrieb stärker. Rechnet man die Höhe aus, $h = s\sin\alpha$, kürzt sich der Winkel heraus.`,
+    short: 'Der Winkel kürzt sich heraus.',
+  },
+  'phys-mis-ebene-normal-nur-gewicht': {
+    detailed: 'Die Normalkraft ist so groß, wie der Körper insgesamt gegen die Ebene drückt. Jede weitere Kraft mit einem Teil senkrecht zur Ebene ändert sie: Drückt sie zur Ebene hin, wird die Normalkraft größer, zieht sie von ihr weg, kleiner.',
+    short: 'Jede Kraft quer zur Ebene zählt mit.',
+  },
+  'phys-mis-ebene-kraft-entlastet': {
+    detailed: 'Zerlege die waagerechte Kraft in einen Teil längs der Ebene und einen senkrecht dazu. Der senkrechte Teil zeigt bei einer haltenden Kraft zur Ebene hin, nicht von ihr weg.',
+    short: 'Zerlege die waagerechte Kraft.',
+  },
 }
