@@ -9,6 +9,7 @@ import { type DCurv, type DInfl, type XVal, xv, yv } from './discCurv.ts'
 import { type DEdges, type DGap, type DReason, type LimV, AT_LATEX, limLatex, limValueLatex } from './discEdges.ts'
 import { type DGlobal, type DRange, type RInterval, extremaFacts, globalLatex, globalText, rangeLatex, rangeOf, rangeText } from './discRange.ts'
 import { critFacts, discSketchStep } from './discSketch.ts'
+import { type StackInput, discStack } from './discStack.ts'
 import {
   type DCrit,
   type DFn,
@@ -685,6 +686,7 @@ export function discGraph(
   edges: DEdges | null = null,
   curv: CurvPicture | null = null,
   range: RangePicture | null = null,
+  stackOf: Omit<StackInput, 'fn' | 'view'> | null = null,
 ): GraphFigure {
   const zeros = zerosAsked ?? []
   const infl = curv?.infl ?? []
@@ -799,7 +801,9 @@ export function discGraph(
     points.push(...marks.points)
     sentences.push(marks.caption)
   }
-  return { curves, lines, points, views, caption: sentences.join(' '), ...(zoomedCaption ? { zoomedCaption, playLabel: 'Herauszoomen' } : {}) }
+  // f, f′ und f″ untereinander (8b-4) mit derselben x-Richtung wie der erste Ausschnitt
+  const stack = stackOf ? discStack({ fn, view: views[0], ...stackOf }) : null
+  return { curves, lines, points, views, caption: sentences.join(' '), ...(zoomedCaption ? { zoomedCaption, playLabel: 'Herauszoomen' } : {}), ...(stack ? { stack } : {}) }
 }
 
 // Wertemenge als Balken an der y-Achse (bei x = at) mit vollen bzw. leeren Punkten an den endlichen Grenzen (nicht doppelt zu einem
@@ -1012,6 +1016,8 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
       edges ?? (range || sketch ? fn.edges : null),
       curv ? { parts, infl: curv.infl } : null,
       range,
+      // f, f′ und f″ untereinander (8b-4), wenn nach der Monotonie oder der Krümmung gefragt ist
+      mono || curv ? { crit: mono ? fn.crit : null, curv } : null,
     ),
     ruleHint: {
       short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}${range ? ' Globale Extrema und Wertemenge: Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen.' : ''}${sketch ? ' Skizze: Nullstellen, Hoch- und Tiefpunkte und Ränder vergleichen.' : ''}`,

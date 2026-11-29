@@ -15,7 +15,7 @@ paths:
 Plan: docs/PLAN-M13.md (Schritt 6a geteilt: 6a-1 Lücken, Pole, Nullstellen; 6a-2 Vorzeichenschema; 6a-3 Bild „Graph entsteht mit“; 6b geteilt:
 6b-1 Asymptoten, 6b-2 Klausuraufgabe mit Schnittpunkt mit der y-Achse, 6b-3 Skizze und „Herauszoomen“, fertig; 7 geteilt: 7a Frage „Tangenten“ und 7b weitere Arten
 und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt: 8a-1 Kurvendiskussion mit e und ln und 8a-2 Randverhalten fertig; 8b geteilt:
-8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe fertig, 8b-4 und 8b-5 offen),
+8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe, 8b-4 Bild f, f′, f″ fertig, 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
@@ -199,6 +199,12 @@ Einzelheiten unter „… : so gebaut“.
   DiscSketch`, `isDiscSketch`); `ui/draw/CurveChoice.tsx` gibt sie an `DiscChoice.tsx`. `sketchLabel` kennt seit 8b-2b auch `\to`, `\infty`,
   `\sqrt` und Hochzahlen. Fehler `unt-disk-sketch-sign`, `-order` (Karte `unt-disk-skizze`), dazu die `unt-disk-lim-…`. Tests:
   `sketchProblem`, `sketchCheck` in `discTestKit.ts` (Mengen mit Skizze ab Stufe 3: ein Viertel der Aufgaben).
+- Bild f, f′, f″ untereinander (8b-4, PLAN-M13.md „f, f′ und f″ untereinander: so gebaut“): `GraphFigure.stack` (`DerivStack` in
+  `analysis/graph.ts`) aus `discStack` (`curve/discStack.ts`, über `discGraph(…, stackOf)` bei Monotonie oder Krümmung; `heightOf` mit `WIDE`,
+  `CAP`, `VISIBLE`; f′/f″ mit `clamp`, damit die Fläche nicht mitten im Bild beginnt), `stackAt`/`snapStack` in `analysis/derivStack.ts`.
+  Oberfläche `ui/draw/DerivStack.tsx` unter `FunctionGraph`: `data-testid="deriv-stack"` mit `data-panels` und `data-state` idle/run/on,
+  `data-guide` extremum/saddle/inflection mit `data-to`, `data-curve` f/d1/d2 mit `data-sign`, `data-pole`, `stack-slider`, `stack-readout`
+  mit `data-special`. Tests `curve/discStack.test.ts`, Browser-Tests in `e2e/discussion.spec.ts`.
 - Oberfläche (aus ui.md hierher verschoben, 27.11.2026; die Datei war an der Grenze von 30 000 Zeichen):
   - Seit M13 Schritt 6a-3 das Bild „Graph entsteht mit“ `ui/draw/CurveSketch.tsx` (SVG 320 × 250: Bild 200 hoch, darunter das Schema als Streifen;
     `step.sketch` in der grünen Rückmeldung nach „Richtig!“ über „Weiter“, `task.resultSketch` beim Ergebnis, Lernkarten unter dem Rechenweg).

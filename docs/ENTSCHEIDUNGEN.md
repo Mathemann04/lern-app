@@ -3537,3 +3537,14 @@ Neue Entscheidungen unten anfügen.
     Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
     Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
     Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.
+- 29.11.2026 (M13 Schritt 8b-4, Spur A, Sitzung entschieden): Bild „f, f′ und f″ untereinander“.
+  - **Eigenes Bild unter dem Ergebnisbild**, nur beim Ergebnis (bei den Fragen verriete es die Stellen) und nur, wenn nach der Monotonie oder
+    der Krümmung gefragt war; $f''$ nur mit der Krümmung. Gestrichelt nur, was gefragt war (Hoch- und Tiefpunkte bzw. Wendepunkte).
+  - **$f$ in der Farbe des Texts, $f'$ und $f''$ blau über und orange unter der Achse:** eine Regel für beide Bilder darunter („blau = positiv“).
+    Färbte man $f$ selbst, müsste es zugleich nach der Monotonie (passend zu $f'$) und nach der Krümmung (passend zu $f''$) gefärbt sein; das
+    Ergebnisbild darüber färbt $f$ schon so.
+  - **Höhe von $f'$ und $f''$ nicht nach allen Werten**, sondern so, dass jedes breite Stück zwischen zwei Nullstellen zu sehen ist und kleine
+    Buckel nicht flach auf der Achse liegen (bei e und ln reichen die Werte über viele Zehnerpotenzen). Kein verzerrter Maßstab (etwa
+    logarithmisch): $f''$ soll die Steigung von $f'$ bleiben.
+  - **Regler wie bei „Berührstelle ziehen“** (Einrasten an Hoch-, Tief-, Sattel- und Wendepunkten, Sätze mit gerundeten Werten, an den
+    besonderen Stellen exakt); bei „Bewegung reduzieren“ springt „Stelle wandern lassen“ zur nächsten besonderen Stelle, statt nichts zu tun.

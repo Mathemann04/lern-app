@@ -47,6 +47,50 @@ export type GraphFigure = {
   readonly build?: GraphBuild
   // „Berührstelle ziehen“ (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): Rechnung in analysis/touchSweep.ts
   readonly sweep?: TouchSweep
+  // Bild „f, f′ und f″ untereinander“ (M13 Schritt 8b-4): eigenes Bild unter diesem (ui/draw/DerivStack.tsx)
+  readonly stack?: DerivStack
+}
+
+// ---------------------------------------------------------------- f, f′ und f″ untereinander (M13 Schritt 8b-4)
+
+// Bilder übereinander mit derselben x-Richtung: oben f, darunter f′ und (mit Krümmung) f″. Gestrichelte Linien führen von jedem
+// Hoch-, Tief- und Sattelpunkt hinunter zur Nullstelle von f′, von jedem Wendepunkt zur Nullstelle von f″ (dort hat f′ ein
+// Extremum). Ein Regler schiebt eine Stelle durch alle Bilder (Satz dazu: analysis/derivStack.ts). Gebaut von curve/discStack.ts;
+// Zahlen nur zum Zeichnen, die Sätze an den besonderen Stellen exakt aus der Aufgabe.
+export type StackKind = 'f' | 'd1' | 'd2'
+// ein Stück der Kurve: Vorzeichen bei f′ und f″ (1 über der Achse, −1 darunter), bei f immer 0
+export type StackPiece = { readonly sign: number; readonly segments: readonly (readonly Pt[])[] }
+export type StackPanel = {
+  readonly kind: StackKind
+  // als LaTeX, z. B. f''
+  readonly name: string
+  // Höhe des Ausschnitts (die Breite ist für alle Bilder dieselbe)
+  readonly y0: number
+  readonly y1: number
+  readonly pieces: readonly StackPiece[]
+  readonly points: readonly GraphPoint[]
+}
+// senkrechte Linie bei x vom oberen Bild bis zum Bild Nummer to (extremum: Hoch- oder Tiefpunkt bis f′, saddle: Sattelpunkt,
+// inflection: Wendepunkt bis f″)
+export type StackGuide = { readonly x: number; readonly kind: 'extremum' | 'saddle' | 'inflection'; readonly to: number }
+// Stelle des Reglers: x und die Werte in den Bildern (in deren Reihenfolge)
+export type StackFrame = { readonly x: number; readonly v: readonly number[] }
+// besondere Stelle des Reglers (dort rastet er ein): Nummer in frames, Art, Satz mit den exakten Werten
+export type StackSpecial = { readonly index: number; readonly kind: StackGuide['kind']; readonly name: string; readonly text: string }
+export type DerivStack = {
+  readonly x0: number
+  readonly x1: number
+  readonly panels: readonly StackPanel[]
+  readonly guides: readonly StackGuide[]
+  // Polstellen (senkrecht gestrichelt durch alle Bilder)
+  readonly poles: readonly number[]
+  readonly frames: readonly StackFrame[]
+  readonly specials: readonly StackSpecial[]
+  // halbe Breite der kurzen Tangente an f an der Stelle des Reglers
+  readonly tangentHalf: number
+  // Satz vor dem ersten Ziehen und Satz unter dem Bild
+  readonly intro: string
+  readonly caption: string
 }
 
 // ---------------------------------------------------------------- Berührstelle ziehen (M13 Schritt 7d)
