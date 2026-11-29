@@ -96,6 +96,18 @@ function slopesOf(graph: GraphFigure): number[] {
   return graph.points.filter((p) => !p.label || p.label === 'P').map((p) => p.at[1] / (p.at[0] * SI[unit]))
 }
 
+function rawGivens(text: string): Record<string, { readonly n: number; readonly f: number }> {
+  const out: Record<string, { n: number; f: number }> = {}
+  for (const seg of text.matchAll(/\$([^$]+)\$/g)) {
+    const parts = seg[1].split(' = ')
+    if (parts.length < 2) continue
+    const q = /^([\d{},]+)\\,\\mathrm\{([^}]+)\}$/.exec(parts.at(-1)!.trim())
+    if (!q) continue
+    for (const p of parts.slice(0, -1)) if (!(symOf(p) in out)) out[symOf(p)] = { n: num(q[1]), f: SI[q[2]] }
+  }
+  return out
+}
+
 function resultOf(latex: string): number {
   const v = amountOf(latex.split(' = ').at(-1)!)
   expect(v, latex).not.toBeNull()
@@ -185,28 +197,30 @@ function wrongModel(calc: Calc): Record<string, number[]> {
   const [kind, , variant, ...rest] = calc.form.split(':')
   const F = (g.m ?? 0) * G_EARTH
   const f = unitFactorOf(calc.task.resultLatex!)
+  const r = rawGivens(calc.task.note!)
   if (kind === 'fed') {
     switch (variant) {
       case 'kraft':
-        return { 'phys-fed-mal-geteilt': [g.D / g.x], 'phys-fed-kehrwert': [g.x / g.D] }
+        return { 'phys-fed-mal-geteilt': [r.D.n / r.x.n], 'phys-fed-kehrwert': [r.x.n / r.D.n] }
       case 'auslenkung':
-        return { 'phys-fed-mal-geteilt': [g.F * g.D], 'phys-fed-kehrwert': [g.D / g.F] }
+        return { 'phys-fed-mal-geteilt': [g.F * r.D.n * f], 'phys-fed-kehrwert': [(r.D.n / g.F) * f] }
       case 'federkonstante':
-        return { 'phys-fed-mal-geteilt': [g.F * g.x], 'phys-fed-kehrwert': [g.x / g.F] }
+        return { 'phys-fed-mal-geteilt': [g.F * r.x.n * f], 'phys-fed-kehrwert': [(r.x.n / g.F) * f] }
       case 'masse':
-        return { 'phys-fed-mal-geteilt': [F * g.D], 'phys-fed-kehrwert': [g.D / F] }
+        return { 'phys-fed-mal-geteilt': [F * r.D.n * f], 'phys-fed-kehrwert': [(r.D.n / F) * f] }
       case 'laenge': {
-        if (rest[0] === 'zug') return { 'phys-fed-laenge-auslenkung': [F / g.D], 'phys-fed-kehrwert': [g.l0 + g.D / F] }
-        if (rest[0] === 'druck') return { 'phys-fed-laenge-auslenkung': [F / g.D], 'phys-fed-druck-plus': [g.l0 + F / g.D], 'phys-fed-kehrwert': [g.l0 - g.D / F] }
-        const x = Math.abs(g.l - g.l0)
-        return { 'phys-fed-laenge-auslenkung': [F / g.l], 'phys-fed-kehrwert': [x / F] }
+        if (rest[0] === 'zug') return { 'phys-fed-laenge-auslenkung': [F / g.D], 'phys-fed-kehrwert': [g.l0 + (r.D.n / F) * f] }
+        if (rest[0] === 'druck') return { 'phys-fed-laenge-auslenkung': [F / g.D], 'phys-fed-druck-plus': [g.l0 + F / g.D], 'phys-fed-kehrwert': [g.l0 - (r.D.n / F) * f] }
+        return { 'phys-fed-laenge-auslenkung': [F / g.l], 'phys-fed-kehrwert': [(Math.abs(r.l.n - r.l0.n) / F) * f] }
       }
       case 'kennlinie': {
         const [D] = slopesOf(calc.task.graph!)
-        return rest[0] === 'kraft' ? { 'phys-fed-mal-geteilt': [D / g.x2] } : { 'phys-fed-mal-geteilt': [g.F2 * D] }
+        // Einheit der Federkonstante wie im ersten Schritt angezeigt
+        const df = unitFactorOf(calc.task.steps[0].choices.find((c) => c.correct)!.content.replace(/\$/g, ''))
+        return rest[0] === 'kraft' ? { 'phys-fed-mal-geteilt': [D / df / r.x2.n] } : { 'phys-fed-mal-geteilt': [g.F2 * (D / df) * f] }
       }
       case 'enden':
-        return { 'phys-fed-kehrwert': [g.D / g.F] }
+        return { 'phys-fed-kehrwert': [(r.D.n / g.F) * f] }
       case 'messreihe': {
         const t = tableOf(calc.task.note!)
         const D = (t.F[2] - t.F[0]) / (t.l[2] - t.l[0])
@@ -231,12 +245,12 @@ function wrongModel(calc: Calc): Record<string, number[]> {
       return { 'phys-fed-reihe-wie-parallel': [par(g.D1, g.D2)], 'phys-fed-mittelwert': [avg(g.D1, g.D2)], 'phys-fed-kehrwert-vergessen': [f * f * (1 / g.D1 + 1 / g.D2)] }
     case 'gleiche': {
       const Dg = rest[0] === 'parallel' ? 2 * g.D : g.D / 2
-      return { 'phys-fed-parallel-wie-reihe': [g.F / (g.D / 2)], 'phys-fed-reihe-wie-parallel': [g.F / (2 * g.D)], 'phys-fed-anzahl-vergessen': [g.F / g.D], 'phys-fed-kehrwert': [Dg / g.F] }
+      return { 'phys-fed-parallel-wie-reihe': [g.F / (g.D / 2)], 'phys-fed-reihe-wie-parallel': [g.F / (2 * g.D)], 'phys-fed-anzahl-vergessen': [g.F / g.D], 'phys-fed-kehrwert': [(Dg / r.D.f / g.F) * f] }
     }
     case 'parallel-last':
       return rest[0] === 'weg' ? { 'phys-fed-parallel-wie-reihe': [F / ser(g.D1, g.D2)], 'phys-fed-mittelwert': [F / avg(g.D1, g.D2)] } : { 'phys-fed-last-halbiert': [F / 2] }
     case 'reihe-last': {
-      if (rest[0] === 'einzeln') return { 'phys-fed-kehrwert': [g.D1 / F] }
+      if (rest[0] === 'einzeln') return { 'phys-fed-kehrwert': [(r.D1.n / F) * f] }
       const dUnit = /\\mathrm\{(N\/m|N\/cm|N\/mm)\}/.exec(calc.task.note!)![1]
       const u = SI[dUnit]
       return { 'phys-fed-reihe-wie-parallel': [F / par(g.D1, g.D2)], 'phys-fed-mittelwert': [F / avg(g.D1, g.D2)], 'phys-fed-kehrwert-vergessen': [F / (u * u * (1 / g.D1 + 1 / g.D2))] }
@@ -264,7 +278,7 @@ function wrongModel(calc: Calc): Record<string, number[]> {
     }
     case 'auslegen': {
       const D1 = g.D1 ?? g.DF
-      return { 'phys-fed-reihe-wie-parallel': [D1 - g.Dges], 'phys-fed-mittelwert': [2 * g.Dges - D1], 'phys-fed-kehrwert-vergessen': [f * f * (1 / g.Dges - 1 / D1)] }
+      return { 'phys-fed-umstellen-vorzeichen': [1 / (1 / g.Dges + 1 / D1)], 'phys-fed-mittelwert': [2 * g.Dges - D1], 'phys-fed-kehrwert-vergessen': [f * f * (1 / g.Dges - 1 / D1)] }
     }
   }
   return {}
@@ -334,6 +348,57 @@ describe('Federn: Gegenprobe aus dem Text', () => {
     expect(checked).toBeGreaterThan(200)
   })
 
+  it('Zwischenschritte: Gewichtskraft, Ersatzfeder, abgelesene Federkonstanten, Länge ohne Last und ein Stück mit eigener Rechnung', () => {
+    let checked = 0
+    for (const level of LEVELS)
+      for (const calc of all(level, 150)) {
+        const g = givens(calc.task.note!)
+        const [kind, , variant, ...rest] = calc.form.split(':')
+        const F = (g.m ?? 0) * G_EARTH
+        const slopes = calc.task.graph ? slopesOf(calc.task.graph).sort((a, b) => b - a) : []
+        const table = variant === 'messreihe' ? tableOf(calc.task.note!) : null
+        const want = (id: string): number | null => {
+          if (id === 'gewicht') return variant === 'gemischt' && rest[0] === 'auto' ? F / 4 : F
+          if (id === 'stueck') return Number(rest[1]) * g.D
+          if (id === 'feder-a') return slopes[0]
+          if (id === 'feder-b') return slopes[1]
+          if (id === 'laenge0' && table) {
+            const D = (table.F[2] - table.F[0]) / (table.l[2] - table.l[0])
+            return table.l[0] - table.F[0] / D
+          }
+          if (id === 'federkonstante' && table) return (table.F[2] - table.F[0]) / (table.l[2] - table.l[0])
+          if (id === 'federkonstante' && variant === 'kennlinie') return slopes[0]
+          if (id === 'auslenkung' && variant === 'laenge' && (rest[0] === 'zug' || rest[0] === 'druck')) return F / g.D
+          if (id !== 'ersatz') return null
+          if (kind === 'fed') return rest[0] === 'parallel' ? par(slopes[0], slopes[1]) : ser(slopes[0], slopes[1])
+          switch (variant) {
+            case 'gleiche':
+              return rest[0] === 'parallel' ? 2 * g.D : g.D / 2
+            case 'parallel-last':
+              return par(g.D1, g.D2)
+            case 'reihe-last':
+              return ser(g.D1, g.D2)
+            case 'anzahl':
+              return rest[0] === 'parallel' ? Number(rest[1]) * g.D : g.D / Number(rest[1])
+            case 'gemischt':
+              return rest[0] === 'auto' ? ser(g.DF, g.DR) : ser(g.D1 + g.D2, g.D3)
+            case 'zerschneiden':
+              return Number(rest[1]) ** 2 * g.D
+          }
+          return null
+        }
+        for (const st of calc.task.steps.slice(0, -1)) {
+          const w = want(st.id)
+          if (w === null) continue
+          const got = valueOfChoice(st.choices.find((c) => c.correct)!.content)
+          expect(got, `${calc.form} ${st.id}`).not.toBeNull()
+          expect(Math.abs(got! / w - 1), `${calc.form} ${st.id}: ${got} statt ${w}`).toBeLessThan(0.006)
+          checked++
+        }
+      }
+    expect(checked).toBeGreaterThan(300)
+  })
+
   it('Katalogbeispiele: typische Fehler im letzten Schritt haben den Wert ihres Fehlers (eigene Formeln)', () => {
     const seen = new Set<string>()
     for (const level of LEVELS)
@@ -350,7 +415,7 @@ describe('Federn: Gegenprobe aus dem Text', () => {
           seen.add(c.errorRuleId)
         }
       }
-    for (const r of ['phys-fed-mal-geteilt', 'phys-fed-kehrwert', 'phys-fed-laenge-auslenkung', 'phys-fed-druck-plus', 'phys-fed-l0-erste-messung', 'phys-fed-parallel-wie-reihe', 'phys-fed-reihe-wie-parallel', 'phys-fed-mittelwert', 'phys-fed-kehrwert-vergessen', 'phys-fed-last-halbiert', 'phys-fed-anzahl-vergessen', 'phys-fed-haelfte-halb', 'phys-fed-haelfte-gleich', 'phys-fed-gruppen-vertauscht'])
+    for (const r of ['phys-fed-mal-geteilt', 'phys-fed-kehrwert', 'phys-fed-laenge-auslenkung', 'phys-fed-druck-plus', 'phys-fed-l0-erste-messung', 'phys-fed-parallel-wie-reihe', 'phys-fed-reihe-wie-parallel', 'phys-fed-mittelwert', 'phys-fed-kehrwert-vergessen', 'phys-fed-last-halbiert', 'phys-fed-anzahl-vergessen', 'phys-fed-haelfte-halb', 'phys-fed-haelfte-gleich', 'phys-fed-gruppen-vertauscht', 'phys-fed-umstellen-vorzeichen'])
       expect(seen.has(r), `${r} nie geprüft`).toBe(true)
   })
 
@@ -554,7 +619,7 @@ describe('Federn: Fehler, Karten, gezielt üben', () => {
       expect(findError(id), id).toBeDefined()
       expect(id.startsWith('phys-fed-') || BORROWED.includes(id), `${id} gehört nicht zu „Kräfte“`).toBe(true)
     }
-    expect(OWN.length).toBe(20)
+    expect(OWN.length).toBe(21)
     for (const rule of OWN) {
       expect(rule.course).toBe(COURSE)
       expect(ERRORS, rule.id).toContain(rule.id)

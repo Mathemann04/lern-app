@@ -3426,11 +3426,11 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   {
     id: 'phys-fed-cm-nicht-m',
     course: KRAEFTE,
-    name: 'Auslenkung nicht in Meter umgerechnet',
+    name: 'Meter und Zentimeter bzw. Millimeter nicht umgerechnet',
     wrongFormula: T`F = 50\,\tfrac{\mathrm{N}}{\mathrm{m}} \cdot 4\,\mathrm{cm} = 200\,\mathrm{N}`,
     why: {
-      detailed: T`Die Federkonstante in $\mathrm{N/m}$ gibt die Kraft für einen **Meter** Auslenkung. Steht die Auslenkung in Zentimetern oder Millimetern da, rechnet man sie erst in Meter um ($1\,\mathrm{cm} = 0{,}01\,\mathrm{m}$, $1\,\mathrm{mm} = 0{,}001\,\mathrm{m}$), sonst ist das Ergebnis um den Faktor $100$ bzw. $1000$ falsch.`,
-      short: 'Erst in Meter umrechnen.',
+      detailed: T`Die Federkonstante in $\mathrm{N/m}$ gibt die Kraft für einen **Meter** Auslenkung. Eine Auslenkung in Zentimetern oder Millimetern rechnet man vor dem Einsetzen in Meter um, und eine Auslenkung, die in Metern herauskommt, danach wieder in Zentimeter oder Millimeter ($1\,\mathrm{cm} = 0{,}01\,\mathrm{m}$, $1\,\mathrm{mm} = 0{,}001\,\mathrm{m}$). Sonst ist das Ergebnis um den Faktor $100$ bzw. $1000$ falsch.`,
+      short: 'Längen zur Einheit von D passend umrechnen.',
     },
   },
   {
@@ -3576,20 +3576,20 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   {
     id: 'phys-fed-haelfte-halb',
     course: KRAEFTE,
-    name: 'Halbe Feder hat die halbe Federkonstante',
+    name: 'Stück einer Feder weicher gerechnet (Federkonstante geteilt)',
     wrongFormula: T`D_\mathrm{halb} = \frac{D}{2}`,
     why: {
-      detailed: T`Die ganze Feder besteht aus zwei Hälften **in Reihe**: Jede trägt dieselbe Kraft, jede dehnt sich um die Hälfte der ganzen Auslenkung. Für dieselbe Kraft dehnt sich eine Hälfte also nur halb so weit; sie ist härter als die ganze Feder, nicht weicher.`,
-      short: 'Die halbe Feder ist härter.',
+      detailed: T`Die ganze Feder besteht aus ihren Stücken **in Reihe**: Jedes trägt dieselbe Kraft und dehnt sich nur um seinen Teil der ganzen Auslenkung. Für dieselbe Kraft dehnt sich ein Stück also weniger weit als die ganze Feder; es ist härter, nicht weicher.`,
+      short: 'Ein Stück ist härter als die ganze Feder.',
     },
   },
   {
     id: 'phys-fed-haelfte-gleich',
     course: KRAEFTE,
-    name: 'Halbe Feder hat dieselbe Federkonstante',
+    name: 'Stück einer Feder so hart wie die ganze Feder',
     wrongFormula: T`D_\mathrm{halb} = D`,
     why: {
-      detailed: T`Die Federkonstante hängt auch von der Länge der Feder ab. Die ganze Feder ist wie zwei Hälften in Reihe; jede Hälfte dehnt sich bei derselben Kraft nur halb so weit wie die ganze Feder.`,
+      detailed: T`Die Federkonstante hängt auch von der Länge der Feder ab. Die ganze Feder ist wie ihre Stücke in Reihe; jedes Stück dehnt sich bei derselben Kraft nur um seinen Teil der ganzen Auslenkung.`,
       short: 'Die Länge der Feder zählt mit.',
     },
   },
@@ -3601,6 +3601,16 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: T`Fasse zuerst die Federn zusammen, die **direkt** nebeneinander zwischen denselben zwei Stangen hängen (parallel) bzw. direkt hintereinander (in Reihe), dann die Ersatzfedern weiter. Prüfe dabei: Dehnen sich zwei Federn gleich weit (parallel) oder tragen sie dieselbe Kraft (in Reihe)?`,
       short: 'Zuerst die direkt parallelen oder direkt hintereinander.',
+    },
+  },
+  {
+    id: 'phys-fed-umstellen-vorzeichen',
+    course: KRAEFTE,
+    name: T`Beim Umstellen von $\frac{1}{D_\mathrm{ges}} = \frac{1}{D_1} + \frac{1}{D_2}$ das Vorzeichen vergessen`,
+    wrongFormula: T`\frac{1}{D_2} = \frac{1}{D_\mathrm{ges}} + \frac{1}{D_1}`,
+    why: {
+      detailed: T`Bringt man $\frac{1}{D_1}$ auf die andere Seite, ändert sich sein Vorzeichen. Probe: In Reihe ist jede einzelne Feder härter als die ganze Anordnung; eine zweite Feder, die weicher herauskommt als $D_\mathrm{ges}$, kann nicht stimmen.`,
+      short: 'Auf die andere Seite gebracht, ändert sich das Vorzeichen.',
     },
   },
 ]

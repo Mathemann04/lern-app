@@ -1453,7 +1453,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [T`F_\mathrm{F} = D\,x`, T`x = l - l_0`, T`1\,\tfrac{\mathrm{N}}{\mathrm{cm}} = 100\,\tfrac{\mathrm{N}}{\mathrm{m}},\quad 1\,\tfrac{\mathrm{N}}{\mathrm{mm}} = 1000\,\tfrac{\mathrm{N}}{\mathrm{m}}`],
     memo: T`Im elastischen Bereich ist die Federkraft proportional zur Auslenkung: $F_\mathrm{F} = D\,x$. Die Federkonstante $D$ (oft auch $k$) in $\mathrm{N/m}$ sagt, wie hart die Feder ist. Die Auslenkung ist die Längenänderung gegenüber der Länge ohne Last, beim Dehnen wie beim Zusammendrücken. Hängt eine Last ruhig an der Feder, ist die Federkraft so groß wie die Gewichtskraft.`,
-    note: T`Einheiten vor dem Einsetzen angleichen: Auslenkung in Meter, wenn $D$ in $\mathrm{N/m}$ steht; $D$ in $\mathrm{N/cm}$ passt zu Zentimetern. Die Kraft kommt aus dem Material: Kräfte zwischen den Atomen ziehen das gedehnte Material zurück.`,
+    note: T`Einheiten vor dem Einsetzen angleichen: Auslenkung in Meter, wenn $D$ in $\mathrm{N/m}$ steht; $D$ in $\mathrm{N/cm}$ passt zu Zentimetern. Die Kraft kommt aus dem Material: Kräfte zwischen den Atomen ziehen das verformte Material zurück (bei einer Schraubenfeder wird der Draht vor allem verdrillt).`,
     when: 'Wenn eine Feder gedehnt oder zusammengedrückt wird: Kraftmesser, Federwaage, Fahrwerk, Ventil, Sattel.',
     examples: [
       { phys: { course: KRAEFTE, kind: 'feder', level: 1, seed: 71, sub: 'kraft' } },
@@ -1559,6 +1559,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-fed-haelfte-halb',
       'phys-fed-haelfte-gleich',
       'phys-fed-gruppen-vertauscht',
+      'phys-fed-umstellen-vorzeichen',
       'phys-kb-grenzfall',
       'phys-fed-kehrwert',
       'phys-fed-cm-nicht-m',

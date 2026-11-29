@@ -539,7 +539,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Federn mit Namen und die Last bzw. die ziehende Kraft, beim Ergebnis gedehnt mit Federkräften im Verhältnis (parallel trägt die
        härtere mehr), Maßlinien $x$ und $x_1$, $x_2$, rechts die Ersatzfeder mit derselben Last, die genauso weit sinkt; „Last anhängen“
        (Kraft und Auslenkung wachsen gleichmäßig, Anzeige $F$ und $x$, Regler „Last verschieben“). Dazu Feder waagerecht an beiden Enden
-       bzw. an der Wand und Kraftmesser zwischen zwei Rollen; Kennlinie als Diagramm mit Namen der Achsen. 10 Wissensfragen, 20 Rechenfehler
+       bzw. an der Wand und Kraftmesser zwischen zwei Rollen; Kennlinie als Diagramm mit Namen der Achsen. 10 Wissensfragen, 21 Rechenfehler
        (dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und geteilt verwechselt, Grenzfall), 17 Denkfehler, vier Lernkarten.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
@@ -999,11 +999,11 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   egal, hinterstes Seil, gleiche Kraft in jedem Seil, gleich schwere Körper kehren zurück, tiefer hängender zieht stärker, Reibung ändert
   den Anteil der Seilkraft.
   Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
-  verwechselt, Kehrwert, Auslenkung nicht in Meter umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
+  verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
   verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,
   erste Messung als Länge ohne Last, parallel wie in Reihe, in Reihe wie parallel, Mittelwert der Federkonstanten, Kehrwert vergessen,
   Last auf parallele Federn gleich verteilt, Last auf Federn in Reihe verteilt, nur eine von mehreren gleichen Federn gezählt, Stück
-  einer Feder weicher bzw. gleich hart, falsche Federn zusammengefasst; dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und
+  einer Feder weicher bzw. gleich hart, falsche Federn zusammengefasst, Vorzeichen beim Umstellen vergessen; dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und
   geteilt verwechselt, Grenzfall. Denkfehler: doppelte Kraft viermal so weit, Länge statt Längenänderung proportional, steile Kennlinie
   weich, Federkraft vom Gewicht bzw. nur von der Form, parallele Federn je die halbe Last bzw. weicher, in Reihe je die halbe Last bzw.
   härter, Zug an beiden Enden doppelt, aufgehoben bzw. halbiert, Hooke für jede Feder, Hooke nur beim Ziehen, progressiv heißt

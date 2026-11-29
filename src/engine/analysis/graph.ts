@@ -47,7 +47,7 @@ export type GraphFigure = {
   readonly build?: GraphBuild
   // „Berührstelle ziehen“ (M13 Schritt 7d, Tangente durch einen Punkt außerhalb): Rechnung in analysis/touchSweep.ts
   readonly sweep?: TouchSweep
-  // Namen der Achsen als LaTeX (seit M10 Schritt 3b-3, Kennlinie einer Feder: „x 	ext{ in cm}“, „F 	ext{ in N}“), am Ende der Achsen
+  // Namen der Achsen als LaTeX (seit M10 Schritt 3b-3, Kennlinie einer Feder: „x \text{ in cm}“, „F \text{ in N}“), am Ende der Achsen
   readonly axisNames?: { readonly x: string; readonly y: string }
 }
 

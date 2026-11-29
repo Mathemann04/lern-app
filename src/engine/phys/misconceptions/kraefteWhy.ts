@@ -223,11 +223,11 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     short: 'Die Steigung ist die Federkonstante.',
   },
   'phys-mis-federkraft-gewicht': {
-    detailed: 'Eine Feder zieht auch waagerecht oder im Weltraum zurück. Die Kraft entsteht im Material: Beim Dehnen rücken die Atome auseinander, die Kräfte zwischen ihnen ziehen sie zurück.',
+    detailed: 'Eine Feder zieht auch waagerecht oder im Weltraum zurück. Die Kraft entsteht im Material: Beim Verformen werden die Atome aus ihrer Lage verschoben, die Kräfte zwischen ihnen ziehen sie zurück.',
     short: 'Die Kraft kommt aus dem Material.',
   },
   'phys-mis-federkraft-form': {
-    detailed: 'Die Windungen machen aus einem kurzen Stück Draht eine weiche Feder, die sich weit dehnen lässt. Die Kraft selbst kommt aus dem Material: zwischen seinen Atomen. Eine Feder aus Stahl ist darum härter als eine gleich geformte aus Kupfer.',
+    detailed: 'Die Windungen machen aus einem Draht eine weiche Feder, die sich weit auseinanderziehen lässt; der Draht selbst wird dabei vor allem verdrillt. Die Kraft selbst kommt aus dem Material: zwischen seinen Atomen. Eine Feder aus Stahl ist darum härter als eine gleich geformte aus Kupfer.',
     short: 'Das Material liefert die Kraft.',
   },
   'phys-mis-parallel-halb': {

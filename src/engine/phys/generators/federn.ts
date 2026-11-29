@@ -61,6 +61,12 @@ const numText = (x: number) => numLatex(x).replace('{,}', ',')
 
 type Ctx = { readonly rng: Rng; readonly focus: string | undefined }
 
+// Text zu „$m\,g$ geteilt statt mal“ (Fehler phys-kb-mal-geteilt bei der Gewichtskraft, auch weitergerechnet)
+const WEIGHT_DIVIDED = {
+  detailed: T`Die Gewichtskraft ist Masse **mal** Fallbeschleunigung, wie $F = m\,a$ mit $a = g$. Geteilt käme $\mathrm{kg}/(\mathrm{m/s^2})$ heraus, keine Kraft.`,
+  short: 'Gewichtskraft: Masse mal g.',
+}
+
 type ValueSpec = {
   readonly id: string
   readonly title: string
@@ -98,6 +104,8 @@ function valueStep(c: Ctx, o: ValueSpec): { step: GuidedStep; kept: Wrong[] } {
     c.focus,
   )
   const shown = kept.filter((w) => choices.some((ch) => ch.errorRuleId === w.rule && ch.content === `$${show(w.value)}$`))
+  // „mal und geteilt verwechselt“ (F = m a) kommt hier nur von der Gewichtskraft: eigener Text (der allgemeine sagt „Faktor gesucht“)
+  const fitted = choices.map((ch) => (ch.errorRuleId === 'phys-kb-mal-geteilt' ? { ...ch, whyWrong: WEIGHT_DIVIDED } : ch))
   const numeric = o.free
     ? physNumeric(
         ratOf(o.si / k),
@@ -111,7 +119,7 @@ function valueStep(c: Ctx, o: ValueSpec): { step: GuidedStep; kept: Wrong[] } {
       id: o.id,
       title: o.title,
       question: o.question,
-      choices,
+      choices: fitted,
       hint: o.hint,
       explanation: { detailed: o.detailed, short: `$${show(o.si)}$` },
       established: show(o.si),
@@ -167,6 +175,11 @@ function textStep(c: Ctx, o: { id: string; title: string; question: string; righ
   }
 }
 
+// Rückfragen statt der allgemeinen Erklärungen einzelner Fehler, wo diese die Antwort des Schritts nennten
+function withAsked(step: GuidedStep, asked: Readonly<Record<string, { detailed: string; short: string }>>): GuidedStep {
+  return { ...step, choices: step.choices.map((ch) => (ch.errorRuleId && asked[ch.errorRuleId] ? { ...ch, whyWrong: asked[ch.errorRuleId] } : ch)) }
+}
+
 const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => st.choices.some((ch) => ch.errorRuleId === rule))
 const ok = (steps: readonly GuidedStep[]) => steps.every((st) => st.choices.length >= 3)
 // fertig, wenn jeder Schritt drei Antworten hat und der geübte Fehler dasteht (falls er zur Variante gehört)
@@ -187,6 +200,9 @@ const levelRules = <V extends string>(variants: Readonly<Record<1 | 2 | 3, reado
   4: [],
   5: [],
 })
+// Formelfehler, die im Schritt davor dastanden, mit eigenem Wert: gerechnet mit den Zahlen, wie sie in der Aufgabe stehen (so verrechnet
+// man sich wirklich; in SI gerechnet kämen bei N/mm oder cm absurd kleine Werte heraus)
+const shownAs = (shown: readonly Wrong[], values: Readonly<Record<string, number>>): Wrong[] => shown.flatMap((w) => (w.rule in values ? [{ rule: w.rule, value: values[w.rule] }] : []))
 // weitergerechnete falsche Werte: aus jedem falschen Wert eines früheren Schritts
 const carry = (kept: readonly Wrong[], f: (v: number) => number): Wrong[] => kept.map((w) => ({ rule: w.rule, value: f(w.value) }))
 
@@ -585,7 +601,7 @@ function kraftTask(c: Ctx, ref: TaskRef, s: OneSit): PhysCalc | null {
     sym: FF_TEX,
     si: F,
     kind: u,
-    wrongs: [...fs.shown, ...forceSlips(s, o.D, x)],
+    wrongs: [...shownAs(fs.shown, { 'phys-fed-mal-geteilt': o.Du / xu, 'phys-fed-kehrwert': xu / o.Du }), ...forceSlips(s, o.D, x)],
     free: true,
     hint: s.dUnit === 'N/m' ? T`Rechne die Auslenkung erst in Meter um: $1\,\mathrm{${s.xUnit}} = ${plainLatex(FACTOR[s.xUnit])}\,\mathrm{m}$.` : T`Bringe Federkonstante und Auslenkung auf dieselbe Länge: $1\,\mathrm{${s.dUnit}} = ${plainLatex(FACTOR[s.dUnit])}\,\mathrm{N/m}$.`,
     detailed: T`$${FF_TEX} = D\,x = ${given(o.D, 'N/m')} \cdot ${given(nice(x), 'm')} = ${fq(F, u)}$.`,
@@ -634,7 +650,7 @@ function auslenkungTask(c: Ctx, ref: TaskRef, s: OneSit): PhysCalc | null {
     sym: 'x',
     si: x,
     kind: s.xUnit,
-    wrongs: [...fs.shown, ...stretchSlips(s, F, o.D)],
+    wrongs: [...shownAs(fs.shown, { 'phys-fed-mal-geteilt': F * o.Du * FACTOR[s.xUnit], 'phys-fed-kehrwert': (o.Du / F) * FACTOR[s.xUnit] }), ...stretchSlips(s, F, o.D)],
     free: true,
     hint: s.dUnit === 'N/m' ? T`Mit $D$ in $\mathrm{N/m}$ kommt $x$ in Metern heraus; rechne es dann in $\mathrm{${s.xUnit}}$ um.` : T`Mit $D$ in $\mathrm{${s.dUnit}}$ kommt $x$ direkt in $\mathrm{${s.dUnit.slice(2)}}$ heraus.`,
     detailed: T`$x = \frac{F}{D} = \frac{${givenForce(F)}}{${given(o.Du, s.dUnit)}} = ${fq(x, s.xUnit)}$.`,
@@ -687,7 +703,7 @@ function konstanteTask(c: Ctx, ref: TaskRef, s: OneSit): PhysCalc | null {
     sym: 'D',
     si: D,
     kind: s.dUnit,
-    wrongs: [...fs.shown, ...constantSlips(s, F, x)],
+    wrongs: [...shownAs(fs.shown, { 'phys-fed-mal-geteilt': F * xu * FACTOR[s.dUnit], 'phys-fed-kehrwert': (xu / F) * FACTOR[s.dUnit] }), ...constantSlips(s, F, x)],
     free: true,
     hint: s.dUnit === 'N/m' ? T`Rechne die Auslenkung erst in Meter um.` : T`Kraft durch Auslenkung in $\mathrm{${s.xUnit}}$ gibt die Federkonstante direkt in $\mathrm{N/${s.xUnit}}$.`,
     detailed: T`$D = \frac{F}{x} = \frac{${givenForce(F)}}{${given(xu, s.xUnit)}} = ${fq(D, s.dUnit)}$${s.dUnit === 'N/m' ? '' : T` $= ${fq(D, 'N/m')}$`}.`,
@@ -728,7 +744,7 @@ function masseTask(c: Ctx, ref: TaskRef, s: OneSit): PhysCalc | null {
     sym: 'x',
     si: x,
     kind: s.xUnit,
-    wrongs: [...carry(w.kept, (Fw) => Fw / o.D), { rule: 'phys-fed-mal-geteilt', value: F * o.D }, { rule: 'phys-fed-kehrwert', value: o.D / F }, ...stretchSlips(s, F, o.D)],
+    wrongs: [...carry(w.kept, (Fw) => Fw / o.D), { rule: 'phys-fed-mal-geteilt', value: F * o.Du * FACTOR[s.xUnit] }, { rule: 'phys-fed-kehrwert', value: (o.Du / F) * FACTOR[s.xUnit] }, ...stretchSlips(s, F, o.D)],
     free: true,
     hint: T`Im Gleichgewicht ist die Federkraft so groß wie die Gewichtskraft: $D\,x = ${FG_TEX}$.`,
     detailed: T`Die Last ruht: $D\,x = ${FG_TEX}$, also $x = \frac{${FG_TEX}}{D} = \frac{${fq(F, forceKind(F))}}{${given(o.Du, s.dUnit)}} = ${fq(x, s.xUnit)}$.`,
@@ -777,7 +793,7 @@ function laengeTask(c: Ctx, ref: TaskRef, s: OneSit, ask: 'l' | 'D'): PhysCalc |
       sym: 'x',
       si: x,
       kind: s.xUnit,
-      wrongs: [...carry(w.kept, (Fw) => Fw / D), { rule: 'phys-fed-kehrwert', value: D / F }, ...stretchSlips(s, F, D)],
+      wrongs: [...carry(w.kept, (Fw) => Fw / D), { rule: 'phys-fed-kehrwert', value: (Du / F) * FACTOR[s.xUnit] }, ...stretchSlips(s, F, D)],
       hint: T`Im Gleichgewicht ist $D\,x = ${FG_TEX}$.`,
       detailed: T`$x = \frac{${FG_TEX}}{D} = \frac{${fq(F, forceKind(F))}}{${given(Du, s.dUnit)}} = ${fq(x, s.xUnit)}$.`,
       cards: [C.hooke],
@@ -849,7 +865,7 @@ function laengeTask(c: Ctx, ref: TaskRef, s: OneSit, ask: 'l' | 'D'): PhysCalc |
     sym: 'D',
     si: D,
     kind: s.dUnit,
-    wrongs: [...carry(w.kept, (Fw) => Fw / x), { rule: 'phys-fed-laenge-auslenkung', value: F / l }, { rule: 'phys-fed-kehrwert', value: x / F }, ...constantSlips(s, F, x)],
+    wrongs: [...carry(w.kept, (Fw) => Fw / x), { rule: 'phys-fed-laenge-auslenkung', value: F / l }, { rule: 'phys-fed-kehrwert', value: (x / FACTOR[s.xUnit] / F) * FACTOR[s.dUnit] }, ...constantSlips(s, F, x)],
     free: true,
     hint: T`$D = \frac{${FG_TEX}}{x}$ mit der Längenänderung $x$, nicht mit der Länge.`,
     detailed: T`$D = \frac{${FG_TEX}}{x} = \frac{${fq(F, forceKind(F))}}{${fq(x, s.xUnit)}} = ${fq(D, s.dUnit)}$.`,
@@ -896,7 +912,7 @@ function kennlinieTask(c: Ctx, ref: TaskRef, s: OneSit, ask: 'kraft' | 'weg'): P
     sym: 'D',
     si: o.D,
     kind: s.dUnit,
-    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP * FACTOR[s.xUnit]) / FP }, ...constantSlips(s, FP, xP * FACTOR[s.xUnit])],
+    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP / FP) * FACTOR[s.dUnit] }, ...constantSlips(s, FP, xP * FACTOR[s.xUnit])],
     hint: 'Die Kennlinie ist eine Gerade durch den Ursprung; ihre Steigung, Kraft durch Auslenkung, ist die Federkonstante.',
     detailed: T`Die Steigung der Geraden ist $D = \frac{F}{x} = \frac{${givenForce(FP)}}{${given(xP, s.xUnit)}} = ${fq(o.D, s.dUnit)}$${s.dUnit === 'N/m' ? '' : T` $= ${fq(o.D, 'N/m')}$`}.`,
     cards: [C.kennlinie],
@@ -919,7 +935,7 @@ function kennlinieTask(c: Ctx, ref: TaskRef, s: OneSit, ask: 'kraft' | 'weg'): P
       sym: 'F',
       si: F2,
       kind: forceKind(F2),
-      wrongs: [...carry(st1.kept, (Dw) => Dw * x2), { rule: 'phys-fed-mal-geteilt', value: o.D / x2 }, ...forceSlips(s, o.D, x2)],
+      wrongs: [...carry(st1.kept, (Dw) => Dw * x2), { rule: 'phys-fed-mal-geteilt', value: o.Du / x2u }, ...forceSlips(s, o.D, x2)],
       free: true,
       hint: T`Solange die Kennlinie eine Gerade ist, gilt $F = D\,x$ auch außerhalb des Bilds.`,
       detailed: T`$F = D\,x_2 = ${fq(o.D, s.dUnit)} \cdot ${given(x2u, s.xUnit)} = ${fq(F2, forceKind(F2))}$.`,
@@ -939,7 +955,7 @@ function kennlinieTask(c: Ctx, ref: TaskRef, s: OneSit, ask: 'kraft' | 'weg'): P
       sym: 'x',
       si: x2,
       kind: s.xUnit,
-      wrongs: [...carry(st1.kept, (Dw) => F2 / Dw), { rule: 'phys-fed-mal-geteilt', value: F2 * o.D }, ...stretchSlips(s, F2, o.D)],
+      wrongs: [...carry(st1.kept, (Dw) => F2 / Dw), { rule: 'phys-fed-mal-geteilt', value: F2 * o.Du * FACTOR[s.xUnit] }, ...stretchSlips(s, F2, o.D)],
       free: true,
       hint: T`Solange die Kennlinie eine Gerade ist, gilt $x = \frac{F}{D}$ auch außerhalb des Bilds.`,
       detailed: T`$x = \frac{F_2}{D} = \frac{${givenForce(F2)}}{${fq(o.D, s.dUnit)}} = ${fq(x2, s.xUnit)}$.`,
@@ -990,6 +1006,8 @@ type EndSit = {
   readonly xRange: readonly [number, number]
   // Gegenstand im Satz (Nominativ) und als Name im Bild
   readonly thing: string
+  // was das andere Ende hält (nur bei 'wall', Nominativ)
+  readonly anchor?: string
   readonly text: (F: string, D: string) => string
 }
 const ENDS: readonly EndSit[] = [
@@ -1031,6 +1049,7 @@ const ENDS: readonly EndSit[] = [
     F: [4, 5, 6, 8, 10, 12],
     xRange: [4, 30],
     thing: 'die Feder',
+    anchor: 'der Haken',
     text: (F, D) => `Eine Schraubenfeder mit ${D} ist mit einem Ende an einem Haken in der Wand festgemacht. Am anderen Ende zieht man waagerecht mit ${F}.`,
   },
   {
@@ -1041,6 +1060,7 @@ const ENDS: readonly EndSit[] = [
     F: [40, 50, 60, 80, 100],
     xRange: [6, 30],
     thing: 'das Gummiband',
+    anchor: 'der Zaunpfahl',
     text: (F, D) => `Eine Hundeleine ist an einem Zaunpfahl festgebunden; ein Stück von ihr ist ein Gummiband, das sich wie eine Feder mit ${D} verhält. Der Hund zieht mit ${F}.`,
   },
 ]
@@ -1064,7 +1084,7 @@ function endenTask(c: Ctx, ref: TaskRef, s: EndSit): PhysCalc | null {
         x,
         unit: 'cm',
         words: `Last anhängen: Die Kraft an ${s.ends === 'hands' ? 'beiden Enden' : 'der Hand'} wächst bis ${numText(F)} N, die Feder dehnt sich gleichmäßig um ${numText(x / FACTOR.cm)} cm.`,
-        caption: T`An beiden Enden zieht dieselbe Kraft $F$${s.ends === 'wall' ? ', auch die Wand' : ''}: Gespannt ist ${s.thing} mit $${FF_TEX} = F = ${fq0(F)}$, nicht mit $2\,F$.`,
+        caption: T`An beiden Enden zieht dieselbe Kraft $F$${s.anchor ? `, auch ${s.anchor}` : ''}: Gespannt ist ${s.thing} mit $${FF_TEX} = F = ${fq0(F)}$, nicht mit $2\,F$.`,
       },
     })
   const st1 = textStep(c, {
@@ -1077,12 +1097,19 @@ function endenTask(c: Ctx, ref: TaskRef, s: EndSit): PhysCalc | null {
       { rule: 'phys-fed-beide-enden-halb', content: T`$${FF_TEX} = \frac{F}{2} = ${fq0(F / 2)}$` },
       { rule: 'phys-fed-kraefte-aufheben', content: T`$${FF_TEX} = 0$, weil sich die Kräfte aufheben` },
     ],
-    hint: s.ends === 'wall' ? 'Was tut der Haken, damit die Feder nicht mitwandert?' : 'Stell dir vor, statt der einen Hand hielte ein Haken das Ende fest.',
-    detailed: T`An jedem Ende zieht eine Kraft $F$ von der Feder weg${s.ends === 'wall' ? '; die Wand hält mit derselben Kraft dagegen, sonst würde die Feder mitwandern' : ''}. Das ist genau die Lage einer Feder, die an einem Haken hängt und an der unten $F$ zieht: gespannt mit $${FF_TEX} = F$.`,
+    hint: s.anchor ? `Was tut ${s.anchor}, damit ${s.thing} nicht mitwandert?` : 'Stell dir vor, statt der einen Hand hielte ein Haken das Ende fest.',
+    detailed: T`An jedem Ende zieht eine Kraft $F$ von ${s.thing.startsWith('das') ? 'dem Gummiband' : 'der Feder'} weg${s.anchor ? `; ${s.anchor} hält mit derselben Kraft dagegen, sonst würde ${s.thing} mitwandern` : ''}. Das ist genau die Lage einer Feder, die an einem Haken hängt und an der unten $F$ zieht: gespannt mit $${FF_TEX} = F$.`,
     cards: [C.enden],
     forces: fig('given'),
     formula: false,
     established: T`${FF_TEX} = ${fq0(F)}`,
+  })
+  const st1Asked = withAsked(st1, {
+    'phys-fed-beide-enden-doppelt': s.anchor
+      ? { detailed: `Wie stark muss ${s.anchor} ziehen, damit nichts mitwandert? Ist ${s.thing} dann stärker gespannt als an einem Haken, an dessen anderem Ende dieselbe Kraft zieht?`, short: 'Stärker gespannt als am Haken?' }
+      : { detailed: 'Stell dir vor, statt der zweiten Hand hielte ein fester Haken das Ende. Müsste der Haken stärker ziehen als die Hand vorher, damit sich nichts bewegt?', short: 'Was müsste ein Haken halten?' },
+    'phys-fed-beide-enden-halb': { detailed: 'Mit welcher Kraft wird an jedem einzelnen Ende gezogen? Kommt an einem Ende nur ein Teil davon an?', short: 'Wie stark wird an einem Ende gezogen?' },
+    'phys-fed-kraefte-aufheben': { detailed: `Die Kräfte heben sich für ${s.thing} als Ganzes auf. Wäre ${s.thing} deshalb entspannt, obwohl an beiden Enden gezogen wird?`, short: 'Wäre es dann entspannt?' },
   })
   const st2 = valueStep(c, {
     id: 'auslenkung',
@@ -1094,7 +1121,7 @@ function endenTask(c: Ctx, ref: TaskRef, s: EndSit): PhysCalc | null {
     wrongs: [
       { rule: 'phys-fed-beide-enden-doppelt', value: (2 * F) / D },
       { rule: 'phys-fed-beide-enden-halb', value: F / (2 * D) },
-      { rule: 'phys-fed-kehrwert', value: D / F },
+      { rule: 'phys-fed-kehrwert', value: (Du / F) * FACTOR.cm },
       { rule: 'phys-fed-cm-nicht-m', value: x * FACTOR.cm },
     ],
     free: true,
@@ -1102,7 +1129,7 @@ function endenTask(c: Ctx, ref: TaskRef, s: EndSit): PhysCalc | null {
     detailed: T`$x = \frac{${FF_TEX}}{D} = \frac{${fq0(F)}}{${given(Du, s.dUnit)}} = ${fq(x, 'cm')}$.`,
     cards: [C.enden],
   })
-  const steps = [st1, st2.step]
+  const steps = [st1Asked, st2.step]
   if (!usable(steps, c.focus, FEDER_RULES.enden)) return null
   return {
     task: {
@@ -1197,7 +1224,7 @@ function messreiheTask(c: Ctx, ref: TaskRef, s: MessSit, ask: 'laenge' | 'kraft'
     kind: s.dUnit,
     wrongs: [
       { rule: 'phys-fed-laenge-auslenkung', value: Fs[2] / (ls[2] * X) },
-      { rule: 'phys-fed-kehrwert', value: ((ls[2] - ls[0]) * X) / (Fs[2] - Fs[0]) },
+      { rule: 'phys-fed-kehrwert', value: ((ls[2] - ls[0]) / (Fs[2] - Fs[0])) * FACTOR[s.dUnit] },
       ...constantSlips(s, Fs[2] - Fs[0], (ls[2] - ls[0]) * X),
     ],
     hint: 'Vergleiche zwei Zeilen: Um wie viel wächst die Länge, wenn die Kraft um einen Schritt wächst? Die Länge selbst ist nicht die Auslenkung.',
@@ -1417,7 +1444,12 @@ function rollenTask(c: Ctx, ref: TaskRef, s: MeterSit): PhysCalc | null {
     detailed: T`$x = \frac{m\,g}{D} = \frac{${fq(F, 'N')}}{${given(Du, s.dUnit)}} = ${fq(x, 'cm')}$.`,
     cards: [C.enden],
   })
-  const steps = [st1, st2.step]
+  const st1Asked = withAsked(st1, {
+    'phys-fed-beide-enden-doppelt': { detailed: 'Ersetze eine der beiden Lasten in Gedanken durch einen Haken in der Wand. Müsste der Haken stärker ziehen als die Last vorher, damit sich nichts bewegt?', short: 'Was müsste ein Haken halten?' },
+    'phys-fed-beide-enden-halb': { detailed: 'Mit welcher Kraft zieht jedes Seil an seinem Ende des Kraftmessers?', short: 'Wie stark zieht jedes Seil?' },
+    'phys-fed-kraefte-aufheben': { detailed: 'An beiden Enden wird gezogen. Kann die Feder im Kraftmesser dabei entspannt bleiben?', short: 'Bleibt die Feder entspannt?' },
+  })
+  const steps = [st1Asked, st2.step]
   if (!usable(steps, c.focus, FEDER_RULES.rollen)) return null
   return {
     task: {
@@ -1474,7 +1506,7 @@ function kennlinienTask(c: Ctx, ref: TaskRef, s: OneSit, arr: 'parallel' | 'reih
     sym: 'D_\\mathrm{A}',
     si: DA,
     kind: s.dUnit,
-    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP * X) / FA }, ...constantSlips(s, FA, xP * X)],
+    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP / FA) * FACTOR[s.dUnit] }, ...constantSlips(s, FA, xP * X)],
     hint: 'Die Steigung der Kennlinie ist die Federkonstante.',
     detailed: T`$D_\mathrm{A} = \frac{${givenForce(FA)}}{${given(xP, s.xUnit)}} = ${fq(DA, s.dUnit)}$.`,
     cards: [C.kennlinie],
@@ -1486,7 +1518,7 @@ function kennlinienTask(c: Ctx, ref: TaskRef, s: OneSit, arr: 'parallel' | 'reih
     sym: 'D_\\mathrm{B}',
     si: DB,
     kind: s.dUnit,
-    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP * X) / FB }, ...constantSlips(s, FB, xP * X)],
+    wrongs: [{ rule: 'phys-fed-kehrwert', value: (xP / FB) * FACTOR[s.dUnit] }, ...constantSlips(s, FB, xP * X)],
     hint: 'Die flachere Kennlinie gehört zur weicheren Feder.',
     detailed: T`$D_\mathrm{B} = \frac{${givenForce(FB)}}{${given(xP, s.xUnit)}} = ${fq(DB, s.dUnit)}$.`,
     cards: [C.kennlinie],
@@ -1526,7 +1558,7 @@ function kennlinienTask(c: Ctx, ref: TaskRef, s: OneSit, arr: 'parallel' | 'reih
     task: {
       ref,
       instruction: 'Zwei Kennlinien',
-      note: T`${PURPOSES[pi]} vergleicht man zwei Federn A und B; ihre Kennlinien sind unten gemessen. Beide Federn werden ${arr === 'parallel' ? 'nebeneinander an eine Querstange gehängt und tragen eine Last gemeinsam' : 'hintereinander gehängt, B an das untere Ende von A'}. ${NO_MASS} Um wie viel dehnt die Kraft $F = ${givenForce(F)}$ die beiden Federn zusammen?`,
+      note: T`${PURPOSES[pi]} vergleicht man zwei Federn A und B; ihre Kennlinien sind unten gemessen. Beide Federn werden ${arr === 'parallel' ? 'nebeneinander an eine Querstange gehängt, die waagerecht bleibt, und tragen eine Last gemeinsam' : 'hintereinander gehängt, B an das untere Ende von A'}. ${NO_MASS} Um wie viel dehnt die Kraft $F = ${givenForce(F)}$ die beiden Federn zusammen?`,
       steps,
       cards: [C.kennlinie, C.ersatz],
       answerLabel: 'x',
@@ -1584,6 +1616,7 @@ function ersatzFigure(stages: readonly SpringStage[], F: number, stage: 'given' 
   const dUnit = o.dUnit ?? 'N/m'
   const intro = o.example ? T`Zum Beispiel mit $F = ${givenForce(F)}$: ` : ''
   const many = stages.length > 1 || stages[0].items.length > 1
+  const sameSprings = stages.every((st) => st.items.every((it) => it.D === st.items[0].D))
   const x = stages.reduce((sum, st) => sum + F / st.items.reduce((a, it) => a + it.D, 0), 0)
   const Dg = F / x
   return stackFigure({
@@ -1598,14 +1631,16 @@ function ersatzFigure(stages: readonly SpringStage[], F: number, stage: 'given' 
     load: {
       x,
       unit: xUnit,
-      words: `Last anhängen${o.example ? ` (Beispiel mit ${numText(F)} N)` : ''}: ${many ? 'Die Anordnung und die Ersatzfeder daneben werden' : 'Die Feder wird'} gleich belastet und ${press ? 'zusammengedrückt' : 'gedehnt'}, beide um ${numText(x / FACTOR[xUnit])} ${xUnit}.`,
+      words: many
+        ? `Last anhängen${o.example ? ` (Beispiel mit ${numText(F)} N)` : ''}: Die Anordnung und die Ersatzfeder daneben werden gleich belastet und ${press ? 'zusammengedrückt' : 'gedehnt'}, beide um ${numText(x / FACTOR[xUnit])} ${xUnit}.`
+        : `Last anhängen: Die Feder wird langsam belastet und ${press ? 'zusammengedrückt' : 'gedehnt'}, am Ende um ${numText(x / FACTOR[xUnit])} ${xUnit}.`,
       caption: !many
         ? T`${intro}Ein Stück der Feder ${press ? 'wird' : 'dehnt sich'} bei derselben Last weniger weit${press ? ' zusammengedrückt' : ''} als die ganze Feder: $x = ${fq(x, xUnit)}$.`
         : stages.length > 1 && stages.some((st) => st.items.length > 1)
           ? T`${intro}Die Federn nebeneinander dehnen sich gleich weit, ihre Federkonstanten addieren sich; mit der anderen Feder hängen sie in Reihe, jede Stufe trägt die ganze Last. Die Ersatzfeder mit $${D_GES} = ${fq(Dg, dUnit)}$ dehnt sich unter derselben Last genauso weit: $x = ${fq(x, xUnit)}$.`
           : stages.length > 1
           ? T`${intro}In Reihe trägt jede Feder die ganze Last, die Auslenkungen addieren sich. Die Ersatzfeder mit $${D_GES} = ${fq(Dg, dUnit)}$ ${press ? 'wird' : 'dehnt sich'} unter derselben Last genauso weit${press ? ' zusammengedrückt' : ''}: $x = ${fq(x, xUnit)}$.`
-          : T`${intro}Parallel dehnen sich alle Federn gleich weit, die härtere trägt mehr. Die Ersatzfeder mit $${D_GES} = ${fq(Dg, dUnit)}$ ${press ? 'wird' : 'dehnt sich'} unter derselben Last genauso weit${press ? ' zusammengedrückt' : ''}: $x = ${fq(x, xUnit)}$.`,
+          : T`${intro}Parallel dehnen sich alle Federn gleich weit${sameSprings ? ' und teilen sich die Last' : ', die härtere trägt mehr'}. Die Ersatzfeder mit $${D_GES} = ${fq(Dg, dUnit)}$ ${press ? 'wird' : 'dehnt sich'} unter derselben Last genauso weit${press ? ' zusammengedrückt' : ''}: $x = ${fq(x, xUnit)}$.`,
     },
   })
 }
@@ -1624,6 +1659,8 @@ type PairSit = {
   readonly xRange: readonly [number, number]
   // Varianten eines Worts im Text (Feder, Gerät …)
   readonly words: readonly string[]
+  // Name der Feder mit D_1 im Satz (Nominativ)
+  readonly first: (arr: Arr, word: string) => string
   readonly text: (arr: Arr, D1: string, D2: string, word: string) => string
   readonly load: (arr: Arr, m: string) => string
 }
@@ -1639,6 +1676,7 @@ const PAIRS: readonly PairSit[] = [
     m: [50, 80, 100, 120, 150, 200, 250, 300],
     xRange: [1, 40],
     words: ['Schraubenfedern', 'Stahlfedern', 'Zugfedern'],
+    first: (arr) => (arr === 'parallel' ? 'die erste Feder' : 'die obere Feder'),
     text: (arr, D1, D2, w) =>
       arr === 'parallel'
         ? `Zwei ${w} mit ${D1} und ${D2} hängen nebeneinander an einem Stativ; ihre unteren Enden sind an einer leichten Querstange befestigt.`
@@ -1656,6 +1694,7 @@ const PAIRS: readonly PairSit[] = [
     m: [100, 150, 200, 250, 300, 400, 500],
     xRange: [1, 20],
     words: ['Kraftmesser', 'Federkraftmesser'],
+    first: (_arr, w) => `die Feder im oberen ${w}`,
     text: (_arr, D1, D2, w) => `Zwei ${w} hängen hintereinander, der untere am Haken des oberen. Die Feder im oberen hat ${D1}, die im unteren ${D2}.`,
     load: (_arr, m) => `Unten hängt man einen Körper mit ${m} an.`,
   },
@@ -1671,6 +1710,7 @@ const PAIRS: readonly PairSit[] = [
     m: [0.5, 0.8, 1, 1.2, 1.5, 2],
     xRange: [1, 20],
     words: ['Gummiband', 'Gummiseil'],
+    first: (_arr, w) => `das ${w}`,
     text: (_arr, D1, D2, w) => `Eine Lampe hängt an einer Schraubenfeder mit ${D2}. Die Feder hängt an einem ${w}, das an der Decke befestigt ist und sich wie eine Feder mit ${D1} verhält.`,
     load: (_arr, m) => `Die Lampe hat die Masse ${m}.`,
   },
@@ -1685,6 +1725,7 @@ const PAIRS: readonly PairSit[] = [
     m: [6, 7, 8, 9, 10, 12],
     xRange: [5, 40],
     words: ['Gummibändern', 'Expanderseilen'],
+    first: (_arr, w) => (w === 'Gummibändern' ? 'das erste Gummiband' : 'das erste Expanderseil'),
     text: (_arr, D1, D2, w) => `Ein Babyhopser hängt im Türrahmen an zwei ${w} nebeneinander, die wie Federn mit ${D1} und ${D2} wirken.`,
     load: (_arr, m) => `Im Sitz sitzt ein Baby mit ${m}; der Sitz hängt waagerecht und hat fast keine Masse.`,
   },
@@ -1699,6 +1740,7 @@ const PAIRS: readonly PairSit[] = [
     m: [200, 300, 400, 500, 600, 800],
     xRange: [10, 120],
     words: ['Anhängers', 'Bootsanhängers'],
+    first: () => 'die erste Feder',
     text: (_arr, D1, D2, w) => `Die Achse eines ${w} ist über zwei Federn mit dem Rahmen verbunden. Nach einer Reparatur hat die eine Feder ${D1}, die andere ${D2}.`,
     load: (_arr, m) => `Er wird so beladen, dass der Rahmen waagerecht bleibt; auf die beiden Federn drückt zusammen eine Masse von ${m}.`,
   },
@@ -1713,6 +1755,7 @@ const PAIRS: readonly PairSit[] = [
     m: [100, 150, 200, 250, 300, 400],
     xRange: [5, 60],
     words: ['Pumpe', 'Werkzeugmaschine', 'Waschmaschine'],
+    first: () => 'das erste Federelement',
     text: (_arr, D1, D2, w) => `Eine ${w} steht auf zwei verschieden harten Federelementen nebeneinander, mit ${D1} und ${D2}.`,
     load: (_arr, m) => `Sie hat die Masse ${m} und ist so aufgestellt, dass sie waagerecht bleibt.`,
   },
@@ -1727,8 +1770,9 @@ const PAIRS: readonly PairSit[] = [
     m: [25, 30, 35, 40],
     xRange: [10, 60],
     words: ['Mountainbikes', 'Trekkingrads'],
+    first: () => 'die Feder im linken Holm',
     text: (_arr, D1, D2, w) => `Die Federgabel eines ${w} hat zwei Holme nebeneinander. Im linken steckt eine Feder mit ${D1}, im rechten eine mit ${D2}.`,
-    load: (_arr, m) => `Auf die Gabel drückt beim Fahren eine Masse von ${m}, gleichmäßig über beide Holme.`,
+    load: (_arr, m) => `Auf die Gabel drückt beim Fahren eine Masse von ${m}; die Gabelbrücke bleibt dabei waagerecht.`,
   },
   {
     id: 'sitz',
@@ -1742,6 +1786,7 @@ const PAIRS: readonly PairSit[] = [
     m: [50, 60, 70, 80, 90],
     xRange: [10, 160],
     words: ['Bürostuhl', 'Fahrersitz'],
+    first: () => 'das Polster',
     text: (_arr, D1, D2, w) => `Ein ${w} hat ein Schaumstoffpolster mit ${D1}, das auf einer Stahlfeder mit ${D2} liegt: Polster und Feder geben hintereinander nach.`,
     load: (_arr, m) => `Auf den Sitz drückt eine Masse von ${m}.`,
   },
@@ -1757,6 +1802,7 @@ const PAIRS: readonly PairSit[] = [
     m: [250, 300, 350, 400, 450],
     xRange: [40, 250],
     words: ['Autos', 'Kleintransporters'],
+    first: () => 'die Fahrwerksfeder',
     text: (_arr, D1, D2, w) => `An einem Rad eines ${w} federn die Fahrwerksfeder mit ${D1} und der Reifen mit ${D2} hintereinander: Der Reifen trägt die Feder, die Feder die Karosserie.`,
     load: (_arr, m) => `Auf dieses Rad drückt eine Masse von ${m}.`,
   },
@@ -1784,6 +1830,7 @@ const pairStages = (p: PairSetup): SpringStage[] => {
   // auf dem Boden: die untere (tragende) Feder zuerst
   return p.s.mode === 'press' ? [two, one] : [one, two]
 }
+const firstOf = (p: PairSetup) => p.s.first(p.arr, p.s.words[p.wi])
 const pairText = (p: PairSetup) => p.s.text(p.arr, eq('D_1', p.D1u, p.s.dUnit), eq('D_2', p.D2u, p.s.dUnit), p.s.words[p.wi])
 
 // Formeln der Ersatzfeder für zwei Federn
@@ -1825,7 +1872,7 @@ const ERSATZ_RULES: Readonly<Record<ErsatzVariant, readonly string[]>> = {
   anzahl: [...WEIGHT_RULES, 'phys-fed-anzahl-vergessen', 'phys-fed-parallel-wie-reihe', 'phys-fed-reihe-wie-parallel', 'phys-fed-cm-nicht-m'],
   gemischt: [...WEIGHT_RULES, 'phys-fed-reihe-wie-parallel', 'phys-fed-parallel-wie-reihe', 'phys-fed-gruppen-vertauscht', 'phys-fed-anzahl-vergessen', 'phys-fed-mittelwert', 'phys-fed-kehrwert-vergessen', 'phys-fed-cm-nicht-m'],
   zerschneiden: [...WEIGHT_RULES, 'phys-fed-haelfte-halb', 'phys-fed-haelfte-gleich', 'phys-fed-parallel-wie-reihe', 'phys-fed-mittelwert', 'phys-fed-cm-nicht-m'],
-  auslegen: ['phys-fed-reihe-wie-parallel', 'phys-fed-mittelwert', 'phys-fed-kehrwert-vergessen', 'phys-kb-grenzfall'],
+  auslegen: ['phys-fed-reihe-wie-parallel', 'phys-fed-mittelwert', 'phys-fed-umstellen-vorzeichen', 'phys-fed-kehrwert-vergessen', 'phys-kb-grenzfall'],
 }
 export const ERSATZ_LEVEL_RULES = levelRules(ERSATZ_VARIANTS, ERSATZ_RULES)
 
@@ -1942,7 +1989,7 @@ function gleicheTask(c: Ctx, ref: TaskRef, s: SameSit, arr: Arr): PhysCalc | nul
     sym: 'x',
     si: x,
     kind: s.xUnit,
-    wrongs: [...carry(st1.kept, (Dw) => F / Dw), { rule: 'phys-fed-kehrwert', value: Dg / F }, ...stretchSlips({ dUnit: 'N/m', xUnit: s.xUnit }, F, Dg)],
+    wrongs: [...carry(st1.kept, (Dw) => F / Dw), { rule: 'phys-fed-kehrwert', value: (Dg / FACTOR[s.dUnit] / F) * FACTOR[s.xUnit] }, ...stretchSlips({ dUnit: 'N/m', xUnit: s.xUnit }, F, Dg)],
     free: true,
     hint: T`$x = \frac{F}{${D_GES}}$.`,
     detailed: T`$x = \frac{F}{${D_GES}} = \frac{${givenForce(F)}}{${fq(Dg, s.dUnit)}} = ${fq(x, s.xUnit)}$.`,
@@ -2010,8 +2057,8 @@ function parallelLastTask(c: Ctx, ref: TaskRef, s: PairSit, ask: 'weg' | 'kraft'
     const F1 = p.D1 * x
     const st4 = valueStep(c, {
       id: 'kraft1',
-      title: 'Kraft der Feder 1',
-      question: T`Mit welcher Kraft $F_{\mathrm{F},1}$ trägt Feder 1 die Last?`,
+      title: 'Kraft einer Feder',
+      question: T`Mit welcher Kraft $F_{\mathrm{F},1}$ trägt ${firstOf(p)} die Last?`,
       sym: T`F_{\mathrm{F},1}`,
       si: F1,
       kind: forceKind(F1),
@@ -2024,7 +2071,7 @@ function parallelLastTask(c: Ctx, ref: TaskRef, s: PairSit, ask: 'weg' | 'kraft'
     steps.push(st4.step)
     result = T`F_{\mathrm{F},1} = ${fq(F1, forceKind(F1))}`
     label = T`F_{\mathrm{F},1}`
-    question = 'Mit welcher Kraft trägt Feder 1 die Last?'
+    question = T`Mit welcher Kraft $F_{\mathrm{F},1}$ trägt ${firstOf(p)} ($D_1$) die Last?`
   }
   if (!usable(steps, c.focus, ERSATZ_RULES['parallel-last'])) return null
   return {
@@ -2091,12 +2138,12 @@ function reiheLastTask(c: Ctx, ref: TaskRef, s: PairSit, ask: 'ges' | 'einzeln')
     const x1 = F / p.D1
     const st2 = valueStep(c, {
       id: 'auslenkung1',
-      title: 'Feder 1',
-      question: `Um wie viel wird Feder 1 ${press ? 'zusammengedrückt' : 'gedehnt'}?`,
+      title: 'Eine Feder',
+      question: `Um wie viel wird ${firstOf(p)} ${press ? 'zusammengedrückt' : 'gedehnt'}?`,
       sym: 'x_1',
       si: x1,
       kind: s.xUnit,
-      wrongs: [{ rule: 'phys-fed-reihe-kraft-geteilt', value: F / (2 * p.D1) }, ...carry(w.kept, (Fw) => Fw / p.D1), { rule: 'phys-fed-kehrwert', value: p.D1 / F }, ...stretchSlips({ dUnit: 'N/m', xUnit: s.xUnit }, F, p.D1)],
+      wrongs: [{ rule: 'phys-fed-reihe-kraft-geteilt', value: F / (2 * p.D1) }, ...carry(w.kept, (Fw) => Fw / p.D1), { rule: 'phys-fed-kehrwert', value: (p.D1u / F) * FACTOR[s.xUnit] }, ...stretchSlips({ dUnit: 'N/m', xUnit: s.xUnit }, F, p.D1)],
       free: true,
       hint: 'Welche Kraft trägt eine Feder, an der die andere mit der Last hängt bzw. auf der die andere mit der Last steht?',
       detailed: T`Jede Feder trägt die ganze Last: $x_1 = \frac{${FG_TEX}}{D_1} = \frac{${fq(F, forceKind(F))}}{${given(p.D1u, s.dUnit)}} = ${fq(x1, s.xUnit)}$.`,
@@ -2105,7 +2152,7 @@ function reiheLastTask(c: Ctx, ref: TaskRef, s: PairSit, ask: 'ges' | 'einzeln')
     steps.push(st2.step)
     result = T`x_1 = ${fq(x1, s.xUnit)}`
     label = 'x_1'
-    question = `Um wie viel wird Feder 1 ${press ? 'zusammengedrückt' : 'gedehnt'}?`
+    question = T`Um wie viel wird ${firstOf(p)} ($D_1$) ${press ? 'zusammengedrückt' : 'gedehnt'}?`
   }
   if (!usable(steps, c.focus, ERSATZ_RULES['reihe-last'])) return null
   return {
@@ -2298,12 +2345,12 @@ function gemischtTask(c: Ctx, ref: TaskRef, top: 'einzeln' | 'parallel'): PhysCa
   const where =
     top === 'einzeln'
       ? T`${PLACES[pi]} hängt eine Feder mit ${eq('D_3', D3u, 'N/m')}. An ihrem unteren Ende hängt eine leichte Querstange, und an dieser hängen nebeneinander zwei Federn mit ${eq('D_1', D1u, 'N/m')} und ${eq('D_2', D2u, 'N/m')}; ihre unteren Enden trägt eine zweite Querstange.`
-      : T`${PLACES[pi]} hängen nebeneinander zwei Federn mit ${eq('D_1', D1u, 'N/m')} und ${eq('D_2', D2u, 'N/m')}; ihre unteren Enden sind an einer leichten Querstange befestigt. An der Mitte der Stange hängt eine dritte Feder mit ${eq('D_3', D3u, 'N/m')}.`
+      : T`${PLACES[pi]} hängen nebeneinander zwei Federn mit ${eq('D_1', D1u, 'N/m')} und ${eq('D_2', D2u, 'N/m')}; ihre unteren Enden sind an einer leichten Querstange befestigt. An der Stange hängt eine dritte Feder mit ${eq('D_3', D3u, 'N/m')}, an der Stelle, an der die Stange waagerecht bleibt.`
   return {
     task: {
       ref,
       instruction: 'Gemischte Anordnung',
-      note: `${where} Unten hängt man ein Wägestück mit ${eq('m', mu, 'g')} an; die Querstangen bleiben waagerecht. ${NO_MASS} ${G_TEXT} Um wie viel sinkt die Last insgesamt?`,
+      note: `${where} Unten hängt man ein Wägestück mit ${eq('m', mu, 'g')} an${top === 'einzeln' ? ', so dass beide Querstangen waagerecht bleiben' : ''}. ${NO_MASS} ${G_TEXT} Um wie viel sinkt die Last insgesamt?`,
       steps,
       cards: [C.ersatz],
       answerLabel: 'x',
@@ -2417,13 +2464,16 @@ function zerschneidenTask(c: Ctx, ref: TaskRef, s: CutSit, mode: 'parallel' | 'e
   if (x / FACTOR.cm < 0.8 || x / FACTOR.cm > 25) return null
   const word = k === 2 ? 'zwei gleich lange Hälften' : 'drei gleich lange Stücke'
   const piece = k === 2 ? 'eine Hälfte' : 'ein Stück'
+  const pieceGen = k === 2 ? 'einer Hälfte' : 'eines Stücks'
+  const its = k === 2 ? 'ihr' : 'sein'
+  const allOf = k === 2 ? 'beide' : 'alle drei'
   const stages: SpringStage[] = mode === 'parallel' ? [{ items: Array.from({ length: k }, (_, i) => ({ tex: i === 0 ? 'D_\\mathrm{St}' : '', D: Dt })) }] : [{ items: [{ tex: 'D_\\mathrm{St}', D: Dt }] }]
   const body = mode === 'parallel' ? 'die Last mit der Querstange' : 'die Last'
   const fig = ersatzFigure(stages, F, 'given', false, 'cm', { loadTex: 'm', body })
   const st1 = valueStep(c, {
     id: 'stueck',
     title: 'Ein Stück',
-    question: T`Wie groß ist die Federkonstante $D_\mathrm{St}$ von ${piece}?`,
+    question: T`Wie groß ist die Federkonstante $D_\mathrm{St}$ ${pieceGen}?`,
     sym: 'D_\\mathrm{St}',
     si: Dt,
     kind: 'N/m',
@@ -2431,8 +2481,8 @@ function zerschneidenTask(c: Ctx, ref: TaskRef, s: CutSit, mode: 'parallel' | 'e
       { rule: 'phys-fed-haelfte-halb', value: D / k },
       { rule: 'phys-fed-haelfte-gleich', value: D },
     ],
-    hint: `Die ganze Feder ist wie ${word} hintereinander: Jedes trägt die ganze Kraft. Wie weit dehnt sich dann ein Stück?`,
-    detailed: T`Die ganze Feder besteht aus ${k} Stücken in Reihe: $\frac{1}{D} = \frac{${k}}{D_\mathrm{St}}$, also $D_\mathrm{St} = ${k}\,D = ${fq(Dt, 'N/m')}$. Jedes Stück dehnt sich bei derselben Kraft nur um ein ${k === 2 ? 'Halb' : 'Dritt'}el so weit wie die ganze Feder.`,
+    hint: `Die ganze Feder ist wie ${word} hintereinander, und jedes Teilstück trägt die ganze Kraft. Wie weit dehnt sich dann ${piece}?`,
+    detailed: T`Die ganze Feder besteht aus ${k} Stücken in Reihe: $\frac{1}{D} = \frac{${k}}{D_\mathrm{St}}$, also $D_\mathrm{St} = ${k}\,D = ${fq(Dt, 'N/m')}$. Jedes Stück dehnt sich bei derselben Kraft nur ${k === 2 ? 'halb' : 'ein Drittel'} so weit wie die ganze Feder.`,
     cards: [C.ersatz],
     forces: fig,
   })
@@ -2471,7 +2521,7 @@ function zerschneidenTask(c: Ctx, ref: TaskRef, s: CutSit, mode: 'parallel' | 'e
   })
   steps.push(w.step, st4.step)
   if (!usable(steps, c.focus, ERSATZ_RULES.zerschneiden)) return null
-  const setup = mode === 'parallel' ? 'hängt alle nebeneinander an ein Stativ; unten verbindet sie eine leichte Querstange. An die Mitte der Stange hängt man' : `hängt nur ${piece} an ein Stativ. An ihr unteres Ende hängt man`
+  const setup = mode === 'parallel' ? `hängt ${allOf} nebeneinander an ein Stativ; unten verbindet sie eine leichte Querstange. An die Mitte der Stange hängt man` : `hängt nur ${piece} an ein Stativ. An ${its} unteres Ende hängt man`
   return {
     task: {
       ref,
@@ -2591,7 +2641,7 @@ function auslegenTask(c: Ctx, ref: TaskRef, s: DesignSit): PhysCalc | null {
     question: T`Löse nach $${n2}$ auf: Welche Gleichung gilt?`,
     right: { tex: T`${n2} = \frac{${n1}\,${D_GES}}{${n1} - ${D_GES}}`, f: (v) => (v.D1 * v.Dg) / (v.D1 - v.Dg) },
     alts: [
-      { rule: 'phys-fed-reihe-wie-parallel', tex: T`${n2} = ${n1} - ${D_GES}`, f: (v) => v.D1 - v.Dg },
+      { rule: 'phys-fed-umstellen-vorzeichen', tex: T`${n2} = \frac{${n1}\,${D_GES}}{${n1} + ${D_GES}}`, f: (v) => (v.D1 * v.Dg) / (v.D1 + v.Dg) },
       // mit den Zahlen der Aufgabe gerechnet (in ihrer Einheit), wie man es hinschriebe
       { rule: 'phys-fed-kehrwert-vergessen', tex: T`${n2} = \frac{${n1} - ${D_GES}}{${n1}\,${D_GES}}`, f: (v) => (f * f * (v.D1 - v.Dg)) / (v.D1 * v.Dg) },
       { rule: 'phys-fed-mittelwert', tex: T`${n2} = 2\,${D_GES} - ${n1}`, f: (v) => 2 * v.Dg - v.D1 },
@@ -2646,7 +2696,7 @@ function auslegenTask(c: Ctx, ref: TaskRef, s: DesignSit): PhysCalc | null {
       cards: [C.ersatz],
       answerLabel: n2,
       resultLatex: T`${n2} = ${fq(D2, s.dUnit)}`,
-      resultForces: ersatzFigure(press ? [stages[1], stages[0]] : stages, F, 'done', press, press ? 'mm' : 'cm', { pushTex: 'F', body: 'den Griff', dUnit: s.dUnit, example: true }),
+      resultForces: ersatzFigure(s.id === 'reifen' ? [stages[1], stages[0]] : stages, F, 'done', press, press ? 'mm' : 'cm', { pushTex: 'F', body: 'den Griff', dUnit: s.dUnit, example: true }),
     },
     form: `ers:3:auslegen:${s.id}`,
     substance: `${s.id}-${v}`,

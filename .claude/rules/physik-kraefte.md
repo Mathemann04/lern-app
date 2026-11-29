@@ -156,7 +156,9 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   Ansatz, allgemein, Grenzfall `phys-kb-grenzfall`, einsetzen). `PAIRS` mit `words` (Stoff `<Situation>-<Wort>`). `weightStep` hat immer drei
   Antworten (Masse statt Gewicht, $\frac{m}{g}$ als `phys-kb-mal-geteilt`, bei Gramm „Gramm als kg“). Gezielt üben wählt Unterfälle nach dem
   Fehler (Druckfeder für `phys-fed-druck-plus`, Anordnung für parallel/Reihe, Auto für Anzahl). Form `fed:<Stufe>:<Variante>[:…]` bzw.
-  `ers:<Stufe>:<Variante>[:…]` (dritter Teil = Untertyp der Lernkarten). Fehler `phys-fed-…` (20), dazu `phys-grav-masse-gewicht`,
+  `ers:<Stufe>:<Variante>[:…]` (dritter Teil = Untertyp der Lernkarten). Formelfehler (Kehrwert, mal und geteilt) mit den Zahlen der Aufgabe in
+  ihren Einheiten (`shownAs`), nicht in SI; wo allgemeine Fehlertexte die Antwort nennten, eigene Rückfragen (`withAsked`), „$m\,g$ geteilt“ mit
+  eigenem Text (`WEIGHT_DIVIDED`). `PAIRS.first` = Name der Feder mit $D_1$ in Fragen. Fehler `phys-fed-…` (21), dazu `phys-grav-masse-gewicht`,
   `phys-kb-masse-nicht-kg`, `phys-kb-mal-geteilt`, `phys-kb-grenzfall`. Karten `phys-hooke`, `phys-kennlinie`, `phys-feder-enden`,
   `phys-ersatzfeder`; Lernkarten zeigen auch `resultGraph` (`CardBody.tsx`).
 - Bild „Ersatzfeder“ `phys/springs.ts`: `stackFigure` (Stufen `SpringStage` von der Halterung zur Last, parallel = mehrere `items` zwischen

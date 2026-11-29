@@ -3561,3 +3561,15 @@ Neue Entscheidungen unten anfügen.
     ($\frac{m}{g}$); sonst fielen alle Aufgaben mit Massen in kg weg (so fehlten im ersten Probelauf alle Druckfedern).
   - **Abwechslung** über Situationen und Wörter (Gerät, Federart, Fahrzeug), nicht über Zahlen: je Stufe 93, 156 und 95 Formen in 600
     Aufgaben, keine öfter als 4 %.
+  - **Nach der unabhängigen Prüfung** (keine falsche Physik; über 2000 Zwischenergebnisse nachgerechnet): Zwei Texte widersprachen der
+    Rechnung mit gleicher Auslenkung paralleler Federn („an der Mitte der Stange“ bei verschieden harten Federn, Federgabel „gleichmäßig
+    über beide Holme“); jetzt bleibt die Stange bzw. Gabelbrücke ausdrücklich waagerecht. Bei „Mit welcher Kraft ist sie gespannt?“ und
+    „Was zeigt der Kraftmesser?“ nannten die allgemeinen Erklärungen der Fehler die Antwort; dort stehen jetzt eigene Rückfragen. Die
+    falschen Werte zu „Kehrwert“ und „mal und geteilt verwechselt“ sind mit den Zahlen der Aufgabe in ihren Einheiten gerechnet (so
+    verrechnet man sich wirklich), statt in SI (das gab Werte wie $2{,}5 \cdot 10^{-8}\,\mathrm{N/mm}$). Beim Auslegen hieß der Fehler
+    $D_2 = D_1 - D_\mathrm{ges}$ „wie parallel“, ohne dass es dazu passte; dafür gibt es jetzt den eigenen Fehler „Vorzeichen beim
+    Umstellen vergessen“. „Meter und Zentimeter nicht umgerechnet“ gilt jetzt in beide Richtungen, „Stück einer Feder“ auch für drei
+    Stücke; „Feder 1“ heißt in den Fragen wie im Text (das Polster, die Fahrwerksfeder …); die Schraubenfeder wird verdrillt, nicht
+    gedehnt (Wissensfrage und Erklärungen); Grammatik beim Zerschneiden, Halterung „Zaunpfahl“ statt „Wand“. Neuer Test: auch die
+    Zwischenschritte (Gewichtskraft, Ersatzfeder, abgelesene Federkonstanten, Länge ohne Last, ein Stück) werden aus den Angaben
+    nachgerechnet; ein Test sucht in allen Texten nach `mathrm{` ohne Rückstrich (so fiel ein verlorener Rückstrich auf).

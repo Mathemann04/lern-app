@@ -1244,7 +1244,7 @@ const FE_ATOME = single({
   ],
   hint: 'Denk an das, woraus die Feder besteht.',
   explanation: {
-    detailed: 'Die elastische Kraft kommt aus dem Material: Zwischen den Atomen wirken Kräfte, die sie auf ihrem Abstand halten. Dehnt man das Material, rücken die Atome etwas auseinander und ziehen zurück. Die Windungen sorgen nur dafür, dass sich ein langer Draht auf kurzer Strecke weit dehnen lässt.',
+    detailed: 'Die elastische Kraft kommt aus dem Material: Zwischen den Atomen wirken Kräfte, die sie auf ihrem Abstand halten. Verformt man das Material, werden die Atome etwas aus ihrer Lage verschoben, und diese Kräfte ziehen sie zurück. Bei einer Schraubenfeder wird der Draht dabei vor allem verdrillt; die Windungen sorgen dafür, dass sich die Feder als Ganzes weit auseinanderziehen lässt.',
     short: 'Kräfte zwischen den Atomen.',
   },
   cards: [CARD.hooke],
@@ -1300,7 +1300,7 @@ const FE_GUELTIG = single({
   part: FE,
   title: 'Wann gilt das Hookesche Gesetz?',
   prompt: T`Wann darf man mit $F = D\,x$ rechnen?`,
-  correct: { id: 'r', text: 'Solange ihre Kennlinie eine Gerade durch den Ursprung ist, auch beim Zusammendrücken.' },
+  correct: { id: 'r', text: 'Solange die Kennlinie der Feder eine Gerade durch den Ursprung ist, auch beim Zusammendrücken.' },
   wrong: [
     { id: 'f1', text: 'Immer: Jede Feder folgt bei jeder Kraft dem Hookeschen Gesetz, auch wenn man sie weit überdehnt.', misconception: 'phys-mis-hooke-jede-feder', why: { detailed: 'Was passiert mit einer Feder, die man sehr weit auszieht? Kehrt sie dann noch ganz zurück, und bleibt ihre Kennlinie gerade?', short: 'Und wenn man sie überdehnt?' } },
     { id: 'f2', text: 'Nur wenn man eine Feder dehnt; für Druckfedern gilt es nicht.', misconception: 'phys-mis-hooke-nur-zug', why: { detailed: 'Eine Druckfeder im Auto gibt unter doppelter Last etwa doppelt so weit nach. Welches Gesetz beschreibt das?', short: 'Doppelte Last, doppelter Weg?' } },
