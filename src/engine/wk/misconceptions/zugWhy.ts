@@ -156,4 +156,21 @@ export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Liefe die Probe beim Entlasten auf der Kurve zurück, bliebe am Ende keine Dehnung übrig, auch nach dem Fließen nicht. Die Entlastung verläuft auf einer Geraden parallel zur Hookeschen Geraden; nur der elastische Teil $\frac{\sigma}{E}$ geht zurück.`,
     short: 'Entlastet wird parallel zur Hookeschen Geraden, nicht auf der Kurve.',
   },
+  // Kennwerte aus der Kurve ablesen (Schritt 4a-2b)
+  'wk-mis-zv-e-zaeh': {
+    detailed: 'Wie weit sich ein Werkstoff bis zum Bruch verformen lässt, sagen Bruchdehnung und Brucheinschnürung; diese Verformung ist fast ganz bleibend. Der E-Modul gehört zum elastischen Teil am Anfang: Er sagt, wie viel Spannung zu einer kleinen Dehnung gehört, die beim Entlasten zurückgeht. Ein steifer Werkstoff kann trotzdem spröde sein.',
+    short: 'Verformbarkeit zeigen Bruchdehnung und Einschnürung, nicht der E-Modul.',
+  },
+  'wk-mis-zv-ag-lueders': {
+    detailed: T`Nach dem Lüdersbereich dehnt sich die Probe weiter über die ganze Messlänge und verfestigt sich dabei. Die gleichmäßige Dehnung endet erst, wo die Einschnürung beginnt: am Maximum $R_m$. Dort liest man $A_g$ ab, über die Parallele zur Hookeschen Geraden.`,
+    short: T`Die gleichmäßige Dehnung geht bis zum Maximum $R_m$.`,
+  },
+  'wk-mis-zv-e-aus-rp': {
+    detailed: T`$R_{p0,2}$ liegt nicht auf der Hookeschen Geraden: Zu dieser Stelle gehören $0{,}2\,\%$ bleibende Dehnung und dazu der elastische Anteil $\frac{R_{p0,2}}{E}$. Die 0,2 % sind also weder die ganze Dehnung dort noch eine elastische. Für die Steigung braucht man einen Punkt auf der Geraden selbst.`,
+    short: 'Für die Steigung einen Punkt auf der Hookeschen Geraden nehmen.',
+  },
+  'wk-mis-zv-e-prozent': {
+    detailed: T`In $E = \frac{\sigma}{\varepsilon}$ steht die Dehnung als Zahl ohne Einheit: $0{,}1\,\% = 0{,}001$. Mit der Prozentzahl im Nenner kommt ein hundertmal zu kleiner E-Modul heraus.`,
+    short: T`Dehnung als Zahl: $0{,}1\,\% = 0{,}001$.`,
+  },
 }

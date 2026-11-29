@@ -47,4 +47,9 @@ export const ZUG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-zv-verhaeltnis-festigkeit', name: 'Streckgrenzenverhältnis nur als Maß der Festigkeit', wrongText: 'Das Streckgrenzenverhältnis sagt nur etwas über die Festigkeit, nicht über die Umformbarkeit.' },
   { id: 'wk-mis-zv-verhaeltnis-rel', name: T`$R_{eL}$ im Streckgrenzenverhältnis`, wrongText: T`Im Streckgrenzenverhältnis steht bei ausgeprägter Streckgrenze die untere Streckgrenze $R_{eL}$.` },
   { id: 'wk-mis-zv-entlastung-kurve', name: 'Entlastung auf der Kurve zurück', wrongText: 'Beim Entlasten läuft die Probe auf der σ-ε-Kurve zurück bis zum Ursprung.' },
+  // Kennwerte aus der Kurve ablesen (Schritt 4a-2b)
+  { id: 'wk-mis-zv-e-zaeh', name: 'E-Modul als Maß für Verformbarkeit', wrongText: 'Der E-Modul zeigt, wie weit sich ein Werkstoff bis zum Bruch verformen lässt.' },
+  { id: 'wk-mis-zv-ag-lueders', name: 'Gleichmaßdehnung am Ende des Lüdersbereichs', wrongText: T`Die Gleichmaßdehnung $A_g$ liest man am Ende des Lüdersbereichs ab.` },
+  { id: 'wk-mis-zv-e-aus-rp', name: 'E-Modul aus Dehngrenze und 0,2 %', wrongText: T`Den E-Modul erhält man, indem man $R_{p0,2}$ durch $0{,}2\,\%$ teilt.` },
+  { id: 'wk-mis-zv-e-prozent', name: T`Dehnung in Prozent in $E = \frac{\sigma}{\varepsilon}$`, wrongText: T`In $E = \frac{\sigma}{\varepsilon}$ setzt man die Dehnung in Prozent ein, also $0{,}1$ statt $0{,}001$.` },
 ]

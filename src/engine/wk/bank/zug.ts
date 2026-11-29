@@ -3,11 +3,11 @@ import { E_MODULI } from '../materials.ts'
 
 // Wissensfragen im Thema „Zugversuch“ (M5 Schritt 4a-1: sechs je Stufe in den Unterthemen „Spannung, Dehnung und Hooke“ und
 // „Kennwerte aus der Kurve“; Schritt 4a-2a: drei je Stufe zu Kennwerten aus Messwerten und zur bleibenden Dehnung, Nummern
-// 107–109, 207–209, 307–309). In eigenen Worten nach docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln in
-// docs/REGELN-WERKSTOFFKUNDE.md. Nummern: Stufe · 100 + laufende Nummer, nie neu vergeben, gelöschte kommen in retired.
-// Unterthemen: hooke, kennwerte (dazu kommen maschine, proben, vergleich in 4a-2c und 4b). Die Rechnungen erzeugen
-// generators/zugHooke.ts, generators/zugTippen.ts und generators/zugMesswerte.ts. Zahlen in Fragen kommen aus der
-// Kennwerttabelle, nie von Hand.
+// 107–109, 207–209, 307–309; Schritt 4a-2b: drei je Stufe zum Ablesen aus der Kurve, 110–112, 210–212, 310–312). In eigenen
+// Worten nach docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln in docs/REGELN-WERKSTOFFKUNDE.md. Nummern: Stufe · 100 + laufende
+// Nummer, nie neu vergeben, gelöschte kommen in retired. Unterthemen: hooke, kennwerte (dazu kommen maschine, proben, vergleich in
+// 4a-2c und 4b). Die Rechnungen erzeugen generators/zugHooke.ts, zugTippen.ts, zugMesswerte.ts und zugAblesen.ts. Zahlen in Fragen
+// kommen aus der Kennwerttabelle, nie von Hand.
 
 const T = String.raw
 const KAPITEL = 'Skript Kapitel 2'
@@ -16,6 +16,7 @@ const KURVE_KARTE = ['wk-zv-kurve']
 const DEHNGRENZE_KARTE = ['wk-zv-dehngrenze']
 const MESSWERTE_KARTE = ['wk-zv-messwerte']
 const BLEIBEND_KARTE = ['wk-zv-bleibend']
+const ABLESEN_KARTE = ['wk-zv-ablesen']
 
 type MultiSpec = Omit<MultiChoice, 'kind' | 'level' | 'correct'> & { correct: readonly string[] }
 const multiAt =
@@ -739,6 +740,231 @@ const RUECKFEDERUNG_AL = single({
   ref: 'Ergänzung',
 })
 
+// ================================================================ Kennwerte aus der Kurve ablesen (Schritt 4a-2b)
+
+const E_STEIGUNG = single({
+  id: 'wk-zv-e-steigung',
+  no: 110,
+  level: 1,
+  fact: 'zv-e-steigung',
+  part: 'kennwerte',
+  title: 'E-Modul in der Kurve',
+  prompt: 'Woran erkennt man in der σ-ε-Kurve den E-Modul?',
+  correct: { id: 'r', text: 'An der Steigung der Hookeschen Geraden am Anfang' },
+  wrong: [
+    { id: 'f1', text: 'An der Höhe des höchsten Punkts der Kurve', misconception: 'wk-mis-zv-e-festigkeit', why: why('Die Höhe des höchsten Punkts ist die Zugfestigkeit, ein Festigkeitswert. Der E-Modul beschreibt etwas anderes: wie viel Spannung zu einer kleinen elastischen Dehnung gehört.', 'Der höchste Punkt gibt einen Festigkeitswert.') },
+    { id: 'f2', text: 'An der Spannung, bei der die Hookesche Gerade endet', misconception: 'wk-mis-zv-e-festigkeit', why: why('Wo die Gerade endet, liest man die Streckgrenze ab, ebenfalls einen Festigkeitswert. Zwei Werkstoffe mit gleicher Streckgrenze können ganz verschieden steif sein.', 'Das Ende der Geraden gibt die Streckgrenze.') },
+    { id: 'f3', text: 'An der Dehnung, bei der die Probe bricht', misconception: 'wk-mis-zv-e-zaeh', why: why('Die Dehnung beim Bruch ist fast ganz bleibend; sie sagt, wie weit sich ein Werkstoff verformen lässt. Der E-Modul gehört zu einem ganz anderen Teil der Kurve.', 'Die Dehnung beim Bruch zeigt die Verformbarkeit.') },
+    { id: 'f4', text: 'An der Fläche unter der ganzen Kurve bis zum Bruch', misconception: 'wk-mis-zv-e-zaeh', why: why('Die Fläche unter der Kurve zeigt, wie viel Energie der Werkstoff bis zum Bruch aufnimmt, also wie zäh er ist. Der E-Modul ist keine Fläche.', 'Die Fläche unter der Kurve zeigt die Zähigkeit.') },
+  ],
+  hint: T`Der E-Modul verbindet Spannung und Dehnung im elastischen Bereich: $\sigma = E \cdot \varepsilon$. Wie sieht so ein Zusammenhang im Diagramm aus?`,
+  explanation: {
+    detailed: T`Auf der Hookeschen Geraden gilt $\sigma = E \cdot \varepsilon$: Der E-Modul ist ihre Steigung. Eine steile Gerade heißt großer E-Modul, der Werkstoff ist steif. Festigkeit (Streckgrenze, $R_m$) und Verformbarkeit (Bruchdehnung) liest man an anderen Stellen ab.`,
+    short: 'E-Modul: Steigung der Hookeschen Geraden.',
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const ANFANG_GEDEHNT = single({
+  id: 'wk-zv-anfang-gedehnt',
+  no: 111,
+  level: 1,
+  fact: 'zv-anfang-gedehnt',
+  part: 'kennwerte',
+  title: 'Anfang der Kurve gedehnt',
+  prompt: 'Warum zeigt man den Anfang der σ-ε-Kurve oft noch einmal gedehnt, in einer Lupe oder einem eigenen Bild?',
+  correct: { id: 'r', text: 'Weil die elastische Dehnung nur Zehntelprozent beträgt: Die Gerade stünde sonst fast senkrecht' },
+  wrong: [
+    { id: 'f1', text: 'Weil am Anfang die höchste Nennspannung des ganzen Versuchs auftritt und genau ablesbar sein muss', misconception: 'wk-mis-zv-rm-re', why: why('Die höchste Nennspannung liegt am Maximum, nach der Verfestigung, weit rechts in der Kurve. Was ist am Anfang so klein, dass man es kaum sieht?', 'Die höchste Nennspannung liegt weit rechts.') },
+    { id: 'f2', text: 'Weil sich die Probe schon am Anfang einschnürt und die Kurve dort besonders schnell fällt', misconception: 'wk-mis-zv-einschnuerung-re', why: why('Die Einschnürung beginnt erst am Maximum der Kurve, lange nach dem Anfang; vorher fällt die Kurve nicht.', 'Die Einschnürung beginnt erst am Maximum.') },
+    { id: 'f3', text: 'Weil die Dehnung am Anfang nach dem Entlasten bleibt und man sie deshalb genau messen muss', misconception: 'wk-mis-zv-elastisch-bleibt', why: why('Am Anfang verformt sich die Probe elastisch: Diese Dehnung geht beim Entlasten ganz zurück. Wichtig ist hier, wie groß sie im Vergleich zum Rest der Kurve ist.', 'Am Anfang geht die Dehnung beim Entlasten zurück.') },
+    { id: 'f4', text: 'Weil die Spannung am Anfang am schnellsten steigt und so zeigt, wie fest der Werkstoff ist', misconception: 'wk-mis-zv-e-festigkeit', why: why('Wie schnell die Spannung am Anfang steigt, zeigt die Steifigkeit, nicht die Festigkeit. Der Grund für das gedehnte Bild ist ein anderer: Wie lang ist die Gerade im Vergleich zur ganzen Kurve?', 'Der steile Anstieg zeigt die Steifigkeit.') },
+  ],
+  hint: 'Vergleiche die Dehnung an der Streckgrenze mit der Bruchdehnung. Wie viel Platz bekäme die Gerade im Maßstab der ganzen Kurve?',
+  explanation: {
+    detailed: 'Die elastische Dehnung bis zur Streckgrenze beträgt nur Zehntelprozent, die Bruchdehnung dagegen viele Prozent. Im Maßstab der ganzen Kurve steht die Hookesche Gerade deshalb fast senkrecht, und Streckgrenzen oder den E-Modul könnte man dort nicht genau ablesen. Ein gedehnter Ausschnitt des Anfangs macht sie sichtbar.',
+    short: 'Die elastische Dehnung ist winzig: Gedehnt sieht man Gerade und Streckgrenze.',
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const SIGMA_ACHSE = single({
+  id: 'wk-zv-sigma-achse',
+  no: 112,
+  level: 1,
+  fact: 'zv-sigma-achse',
+  part: 'kennwerte',
+  title: 'Senkrechte Achse',
+  prompt: 'Was liest man in der σ-ε-Kurve an der senkrechten Achse ab?',
+  correct: { id: 'r', text: T`Nennspannungen wie $R_{eH}$ und $R_m$ in $\mathrm{N/mm^2}$, bezogen auf $S_0$` },
+  wrong: [
+    { id: 'f1', text: T`Dehnungen wie $A_g$ und $A$ in Prozent, bezogen auf $L_0$`, misconception: 'wk-mis-zv-spannung-dehnung', why: why('Die Dehnungen stehen auf der anderen Achse. Prüfe am Namen: Die σ-ε-Kurve trägt das erste Zeichen über dem zweiten auf.', 'σ über ε: Was steht senkrecht?') },
+    { id: 'f2', text: 'Kräfte in Newton, so wie die Kraftmesszelle sie misst', misconception: 'wk-mis-zv-spannung-kraft' },
+    { id: 'f3', text: T`Den E-Modul in $\mathrm{GPa}$, für jeden Punkt der Kurve`, misconception: 'wk-mis-zv-e-festigkeit', why: why('Der E-Modul ist keine Größe, die sich entlang der Kurve ändert; er gehört zum elastischen Anfang. An der senkrechten Achse steht eine Größe, die für jeden Punkt der Kurve einen eigenen Wert hat.', 'Der E-Modul ändert sich nicht entlang der Kurve.') },
+    { id: 'f4', text: T`Spannungen in $\mathrm{N/mm^2}$, bezogen auf den Querschnitt $S_u$ nach dem Bruch`, misconception: 'wk-mis-zv-querschnitt-bruch', why: why('Den Querschnitt nach dem Bruch kennt man erst am Ende des Versuchs. Die Kurve wird aber schon während des Ziehens aufgezeichnet; worauf kann sie dann jede Kraft beziehen?', 'Den Querschnitt nach dem Bruch kennt man erst am Ende.') },
+  ],
+  hint: 'Wofür stehen die beiden Zeichen im Namen σ-ε-Kurve, und welches wird nach oben aufgetragen?',
+  explanation: {
+    detailed: T`Die σ-ε-Kurve trägt die Nennspannung $\sigma = \frac{F}{S_0}$ senkrecht über der Dehnung $\varepsilon$ auf. Senkrecht liest man deshalb Spannungen ab, z. B. $R_{eH}$, $R_{p0,2}$ und $R_m$ in $\mathrm{N/mm^2}$; waagrecht Dehnungen wie $A_g$ und $A$ in Prozent. Den E-Modul gibt die Steigung der Hookeschen Geraden.`,
+    short: T`Senkrecht Spannungen in $\mathrm{N/mm^2}$, waagrecht Dehnungen in %.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const AG_LAGE = single({
+  id: 'wk-zv-ag-lage',
+  no: 210,
+  level: 2,
+  fact: 'zv-ag-lage',
+  part: 'kennwerte',
+  title: 'Gleichmaßdehnung ablesen',
+  prompt: T`Wo liegt die Gleichmaßdehnung $A_g$ auf der ε-Achse der σ-ε-Kurve?`,
+  correct: { id: 'r', text: 'Etwas links unter dem Maximum, wo die Parallele zur Hookeschen Geraden die Achse trifft' },
+  wrong: [
+    { id: 'f1', text: 'Genau senkrecht unter dem Maximum, denn dort ist die Kurve am höchsten und waagrecht', misconception: 'wk-mis-zv-gesamt-bleibend', why: why('Senkrecht unter dem Maximum steht die Dehnung unter Last, mit dem elastischen Anteil. Was geschieht mit diesem Anteil, wenn man die Probe dort entlastet?', 'Unter Last ist der elastische Anteil noch dabei.') },
+    { id: 'f2', text: 'Senkrecht unter dem Ende der Kurve, denn bis zum Bruch dehnt sich die Probe überall gleichmäßig', misconception: 'wk-mis-zv-ag-a', why: why('Vor dem Bruch schnürt sich die Probe an einer Stelle ein; dort dehnt sie sich viel stärker als anderswo. Gleichmäßig ist die Dehnung nur bis zum Beginn der Einschnürung.', 'Vor dem Bruch schnürt sich die Probe ein.') },
+    { id: 'f3', text: 'Am Ende des Lüdersbereichs, wo die Spannung nach dem Fließen wieder zu steigen beginnt', misconception: 'wk-mis-zv-ag-lueders', why: why('Nach dem Lüdersbereich dehnt sich die Probe weiter über die ganze Messlänge und wird dabei fester. Wo hört diese gleichmäßige Dehnung auf?', 'Nach dem Lüdersbereich geht die gleichmäßige Dehnung weiter.') },
+    { id: 'f4', text: 'Im Ursprung, weil die Probe beim Entlasten auf der Kurve ganz zurückläuft', misconception: 'wk-mis-zv-entlastung-kurve', why: why('Hinter der Streckgrenze läuft die Entlastung nicht auf der Kurve zurück, sondern auf einer Geraden, so steil wie die Hookesche Gerade. Wo endet sie?', 'Entlastet wird auf einer Geraden, nicht auf der Kurve.') },
+  ],
+  hint: T`$A_g$ ist eine bleibende Dehnung. An welcher Stelle der Kurve endet die gleichmäßige Dehnung, und wie verläuft von dort die Entlastung?`,
+  explanation: {
+    detailed: T`Die gleichmäßige Dehnung endet am Maximum $R_m$; danach schnürt sich die Probe ein. $A_g$ ist bleibend: Man geht vom Maximum parallel zur Hookeschen Geraden zur ε-Achse. Weil diese Gerade maßstäblich fast senkrecht steht, liegt $A_g$ nur um den elastischen Anteil $\frac{R_m}{E}$ links unter dem Maximum.`,
+    short: T`$A_g$: Fuß der Parallele vom Maximum, wenig links darunter.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const E_BESTIMMEN = single({
+  id: 'wk-zv-e-bestimmen',
+  no: 211,
+  level: 2,
+  fact: 'zv-e-bestimmen',
+  part: 'kennwerte',
+  title: 'E-Modul bestimmen',
+  prompt: 'Wie bestimmt man den E-Modul aus einer σ-ε-Kurve?',
+  correct: { id: 'r', text: 'Einen Punkt der Hookeschen Geraden ablesen und σ durch ε teilen, ε als Zahl ohne Prozent' },
+  wrong: [
+    { id: 'f1', text: T`$R_{p0,2}$ ablesen und durch $0{,}2\,\%$ teilen, weil dort die Gerade in die Kurve übergeht`, misconception: 'wk-mis-zv-e-aus-rp', why: why(T`Die 0,2 % in $R_{p0,2}$ sind eine bleibende Dehnung. Gehört zu dieser Stelle unter Last wirklich nur eine Dehnung von $0{,}2\,\%$, und ist das Verhältnis von Spannung und Dehnung dort noch das des elastischen Bereichs?`, 'Die 0,2 % sind bleibend, nicht die ganze Dehnung an dieser Stelle.') },
+    { id: 'f2', text: T`$R_m$ ablesen und durch die Gleichmaßdehnung $A_g$ teilen, weil beide zum Maximum gehören`, misconception: 'wk-mis-zv-hooke-ueberall', why: why('Am Maximum hat sich die Probe längst bleibend verformt; Spannung und Dehnung wachsen dort nicht mehr im gleichen Verhältnis wie am Anfang.', 'Am Maximum ist die Verformung längst bleibend.') },
+    { id: 'f3', text: 'Einen Punkt der Hookeschen Geraden ablesen und σ durch die Dehnung in Prozent teilen', misconception: 'wk-mis-zv-e-prozent', why: why(T`Prüfe es an Stahl ($E = ${E_MODULI.stahl}\,\mathrm{GPa}$): Bei $\varepsilon = 0{,}1\,\%$ liest man auf der Geraden $\sigma = ${E_MODULI.stahl}\,\mathrm{N/mm^2}$ ab. Kommt mit $0{,}1$ im Nenner der E-Modul der Tabelle heraus?`, 'Prüfe es an Stahl mit einem Punkt der Geraden.') },
+    { id: 'f4', text: 'Die Zugfestigkeit ablesen: Sie ist zugleich der E-Modul, nur in anderer Einheit', misconception: 'wk-mis-zv-e-festigkeit', why: why(T`Die Zugfestigkeit ist ein Festigkeitswert in $\mathrm{N/mm^2}$. Der E-Modul beschreibt etwas anderes: wie steif der Werkstoff im elastischen Bereich ist.`, 'Die Zugfestigkeit ist ein Festigkeitswert.') },
+  ],
+  hint: T`Auf der Hookeschen Geraden gilt $\sigma = E \cdot \varepsilon$. Wo in der Kurve gilt das, und in welcher Form muss $\varepsilon$ dabei stehen?`,
+  explanation: {
+    detailed: T`Auf der Hookeschen Geraden gilt $\sigma = E \cdot \varepsilon$, also $E = \frac{\sigma}{\varepsilon}$ für jeden ihrer Punkte. Die Dehnung steht dabei als Zahl: $0{,}1\,\% = 0{,}001$. Bei Stahl liest man bei $\varepsilon = 0{,}1\,\%$ die Spannung $${E_MODULI.stahl}\,\mathrm{N/mm^2}$ ab: $E = \frac{${E_MODULI.stahl}\,\mathrm{N/mm^2}}{0{,}001} = ${E_MODULI.stahl}\,000\,\mathrm{N/mm^2} = ${E_MODULI.stahl}\,\mathrm{GPa}$. An $R_{p0,2}$ oder $R_m$ hat sich die Probe schon bleibend verformt.`,
+    short: T`$E = \frac{\sigma}{\varepsilon}$ an einem Punkt der Geraden, $\varepsilon$ als Zahl.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const GERADE_STEILER = single({
+  id: 'wk-zv-gerade-steiler',
+  no: 212,
+  level: 2,
+  fact: 'zv-gerade-steiler',
+  part: 'kennwerte',
+  title: 'Steilere Gerade',
+  prompt: 'Die Hookesche Gerade von Werkstoff P steigt steiler an als die von Werkstoff Q. Was folgt daraus?',
+  correct: { id: 'r', text: 'P hat den größeren E-Modul und dehnt sich bei gleicher Spannung weniger' },
+  wrong: [
+    { id: 'f1', text: 'P ist fester und bricht erst bei einer höheren Spannung als Q', misconception: 'wk-mis-zv-e-festigkeit', why: why('Wann ein Werkstoff bricht, zeigt die Höhe der Kurve weiter rechts, nicht die Steigung am Anfang. Zwei Werkstoffe mit gleicher Steigung können ganz verschieden fest sein.', 'Die Steigung am Anfang sagt nichts über den Bruch.') },
+    { id: 'f2', text: 'P hat den größeren E-Modul und dehnt sich bei gleicher Spannung stärker', misconception: 'wk-mis-zv-e-dehnung', why: why(T`Lies es im Diagramm ab: Geh bei derselben Spannung waagrecht zu beiden Geraden. Welche erreichst du zuerst, also bei der kleineren Dehnung?`, 'Bei gleicher Spannung waagrecht zu beiden Geraden gehen.') },
+    { id: 'f3', text: 'P lässt sich weiter dehnen, bevor er bricht, und ist deshalb zäher', misconception: 'wk-mis-zv-e-zaeh' },
+    { id: 'f4', text: 'P hält mehr Spannung aus, bevor er sich bleibend verformt', misconception: 'wk-mis-zv-e-festigkeit', why: why('Wo die bleibende Verformung beginnt, zeigt das Ende der Geraden, die Streckgrenze. Eine steile Gerade kann früh oder spät enden.', 'Das Ende der Geraden zeigt die Streckgrenze.') },
+  ],
+  hint: T`Was bedeutet die Steigung der Hookeschen Geraden? Stelle $\sigma = E \cdot \varepsilon$ nach $\varepsilon$ um.`,
+  explanation: {
+    detailed: T`Die Steigung der Hookeschen Geraden ist der E-Modul: P ist steifer. Nach $\varepsilon = \frac{\sigma}{E}$ dehnt sich P bei gleicher Spannung weniger. Über Festigkeit und Bruchdehnung sagt die Steigung nichts; sie stehen an anderen Stellen der Kurve.`,
+    short: T`Steiler heißt größeres $E$: weniger Dehnung bei gleicher Spannung.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const ANFANG_KENNWERTE = multiAt(3)({
+  id: 'wk-zv-anfang-kennwerte',
+  no: 310,
+  fact: 'zv-anfang-kennwerte',
+  part: 'kennwerte',
+  title: 'Was im Anfang ablesen?',
+  prompt: 'Welche Aussagen zum Ablesen im gedehnten Anfang der σ-ε-Kurve stimmen? Wähle alle richtigen Aussagen.',
+  correct: [
+    'Dort liest man den E-Modul als Steigung der Hookeschen Geraden ab.',
+    T`Dort liest man $R_{eH}$ und $R_{eL}$ genauer ab als in der ganzen Kurve.`,
+    T`Dort zieht man für $R_{p0,2}$ die Parallele durch $0{,}2\,\%$.`,
+  ],
+  wrong: [
+    { id: 'f1', text: T`Dort liest man auch $R_m$ ab, weil die Verfestigung dort beginnt.`, misconception: 'wk-mis-zv-rm-re', why: why('Die Zugfestigkeit liegt am Maximum, nach der ganzen Verfestigung. Der gedehnte Anfang endet kurz hinter der Streckgrenze.', 'Die Zugfestigkeit liegt weit rechts am Maximum.') },
+    { id: 'f2', text: T`Dort liest man die Gleichmaßdehnung $A_g$ am Ende des Lüdersbereichs ab.`, misconception: 'wk-mis-zv-ag-lueders' },
+    { id: 'f3', text: 'Dort zeigt die Höhe der Geraden, wie fest der Werkstoff ist.', misconception: 'wk-mis-zv-e-festigkeit', why: why('Die Höhe der Geraden wächst einfach mit der Dehnung. Wie fest ein Werkstoff ist, zeigt sich erst dort, wo die Gerade endet, und daran, wie hoch die Kurve später steigt.', 'Die Höhe der Geraden wächst einfach mit der Dehnung.') },
+  ],
+  hint: 'Was ist so klein, dass man es in der ganzen Kurve kaum sieht? Welche Kennwerte gehören zu diesem Teil?',
+  explanation: {
+    detailed: T`Der gedehnte Anfang zeigt die Hookesche Gerade und das, was direkt danach geschieht: Dort liest man den E-Modul als Steigung ab, $R_{eH}$ und $R_{eL}$ bzw. $R_{p0,2}$ mit der Parallelen. $R_m$, $A_g$ und $A$ liegen weit rechts und gehören in die ganze Kurve.`,
+    short: T`Anfang: $E$, $R_{eH}$, $R_{eL}$, $R_{p0,2}$; ganze Kurve: $R_m$, $A_g$, $A$.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const WO_ABLESEN = match({
+  id: 'wk-zv-wo-ablesen',
+  no: 311,
+  level: 3,
+  fact: 'zv-wo-ablesen',
+  part: 'kennwerte',
+  title: 'Wo im Bild?',
+  prompt: 'Ordne jedem Kennwert zu, wo man ihn in der σ-ε-Kurve abliest.',
+  pairs: [
+    { id: 'rm', left: T`Zugfestigkeit $R_m$`, right: 'Höhe des Maximums an der σ-Achse' },
+    { id: 'agt', left: T`Gesamtdehnung $A_{gt}$ am Maximum`, right: 'senkrecht unter dem Maximum auf der ε-Achse' },
+    { id: 'ag', left: T`Gleichmaßdehnung $A_g$`, right: 'Fuß der Parallele zur Hookeschen Geraden durch das Maximum' },
+    { id: 'e', left: T`E-Modul $E$`, right: 'Steigung der Hookeschen Geraden im gedehnten Anfang' },
+    { id: 'rp', left: T`Dehngrenze $R_{p0,2}$`, right: T`Schnitt der Parallele durch $0{,}2\,\%$ mit der Kurve` },
+  ],
+  traps: [
+    { pair: 'ag', right: 'senkrecht unter dem Maximum auf der ε-Achse', misconception: 'wk-mis-zv-gesamt-bleibend', why: why('Die Gleichmaßdehnung ist bleibend. Senkrecht unter dem Maximum steht die Dehnung unter Last. Was ändert sich daran beim Entlasten?', 'Gleichmaßdehnung ist bleibend, senkrecht darunter steht die Dehnung unter Last.') },
+    { pair: 'e', right: 'Höhe des Maximums an der σ-Achse', misconception: 'wk-mis-zv-e-festigkeit', why: why('Die Höhe des Maximums ist ein Festigkeitswert. Der E-Modul beschreibt, wie steif der Werkstoff im elastischen Bereich ist.', 'Die Höhe des Maximums ist ein Festigkeitswert.') },
+    { pair: 'rm', right: T`Schnitt der Parallele durch $0{,}2\,\%$ mit der Kurve`, misconception: 'wk-mis-zv-rm-re', why: why('Am Schnitt mit der Parallelen durch 0,2 % beginnt die bleibende Verformung, ganz am Anfang der Kurve. Die Zugfestigkeit kommt erst nach der Verfestigung.', 'Die Parallele durch 0,2 % gehört zum Anfang der Kurve.') },
+  ],
+  hint: 'Welche Werte sind Spannungen, welche Dehnungen? Und welche Dehnungen sind bleibend, welche enthalten den elastischen Anteil?',
+  explanation: {
+    detailed: T`Spannungen liest man an der σ-Achse ab: $R_m$ als Höhe des Maximums, $R_{p0,2}$ am Schnitt der Parallele durch $0{,}2\,\%$ mit der Kurve. Senkrecht unter dem Maximum steht die Gesamtdehnung $A_{gt}$; die bleibende Gleichmaßdehnung $A_g$ liegt am Fuß der Parallele zur Hookeschen Geraden, um $\frac{R_m}{E}$ weiter links. Der E-Modul ist die Steigung der Geraden.`,
+    short: T`$R_m$ und $R_{p0,2}$ an der σ-Achse; $A_{gt}$ senkrecht, $A_g$ über die Parallele; $E$ als Steigung.`,
+  },
+  cards: ABLESEN_KARTE,
+  ref: KAPITEL,
+})
+
+const RP_ZU_TIEF = single({
+  id: 'wk-zv-rp-zu-tief',
+  no: 312,
+  level: 3,
+  fact: 'zv-rp-zu-tief',
+  part: 'kennwerte',
+  title: 'Senkrecht über 0,2 %',
+  prompt: T`Jemand liest $R_{p0,2}$ an der Kurve senkrecht über $0{,}2\,\%$ ab, statt die Parallele zu ziehen. Wie liegt sein Wert, und warum?`,
+  correct: { id: 'r', text: 'Zu tief: Senkrecht über 0,2 % gehört ein Teil der Dehnung noch zum elastischen Anteil' },
+  wrong: [
+    { id: 'f1', text: 'Genau richtig: Die Kurve zeigt ohnehin nur die bleibende Dehnung der Probe', misconception: 'wk-mis-zv-rp-gesamt', why: why('Die Kurve wird unter Last aufgezeichnet. Ist der elastische Anteil in ihrer Dehnung schon abgezogen, oder steckt er noch darin?', 'Unter Last steckt der elastische Anteil noch in der Dehnung.') },
+    { id: 'f2', text: 'Zu hoch: Senkrecht über 0,2 % hat sich die Probe schon stärker verformt als bei der Dehngrenze', misconception: 'wk-mis-zv-rp-gesamt', why: why(T`Vergleiche die Gesamtdehnungen: Zu $R_{p0,2}$ gehören $0{,}2\,\%$ bleibend und dazu der elastische Anteil. Liegt diese Stelle links oder rechts von $0{,}2\,\%$?`, 'Vergleiche die Gesamtdehnung an der Dehngrenze mit 0,2 %.') },
+    { id: 'f3', text: 'Mal zu hoch, mal zu tief: Das hängt vom Werkstoff ab und lässt sich nicht allgemein sagen', misconception: 'wk-mis-zv-rp-gesamt', why: why(T`Für jeden Werkstoff gehören zu $R_{p0,2}$ die bleibenden $0{,}2\,\%$ und dazu immer ein elastischer Anteil. Und die Kurve steigt bis dahin stetig an.`, 'Der elastische Anteil kommt immer dazu.') },
+    { id: 'f4', text: T`Zu tief, weil die 0,2 % einen Anteil von $R_m$ meinen und nicht die Dehnung`, misconception: 'wk-mis-zv-rp-prozent-rm' },
+  ],
+  hint: T`Welche Gesamtdehnung gehört zu $R_{p0,2}$: genau $0{,}2\,\%$ oder mehr? Und wie verläuft die Kurve bis dorthin?`,
+  explanation: {
+    detailed: T`Zu $R_{p0,2}$ gehört die Gesamtdehnung $0{,}2\,\% + \frac{R_{p0,2}}{E}$, also mehr als $0{,}2\,\%$. Weil die Kurve bis dahin steigt, liegt der Punkt senkrecht über $0{,}2\,\%$ tiefer, oft sogar noch auf der Hookeschen Geraden. Die 0,2 % im Namen sind bleibend; deshalb zieht man die Parallele.`,
+    short: T`Zu tief: An $R_{p0,2}$ ist die Gesamtdehnung größer als $0{,}2\,\%$.`,
+  },
+  cards: [...ABLESEN_KARTE, ...DEHNGRENZE_KARTE],
+  ref: KAPITEL,
+})
+
 export const ZUG_BANK: QuestionBank = {
   course: 'wk-zugversuch',
   questions: [
@@ -769,6 +995,15 @@ export const ZUG_BANK: QuestionBank = {
     RM_S0,
     A_Z_AUSSAGEN,
     RUECKFEDERUNG_AL,
+    E_STEIGUNG,
+    ANFANG_GEDEHNT,
+    SIGMA_ACHSE,
+    AG_LAGE,
+    E_BESTIMMEN,
+    GERADE_STEILER,
+    ANFANG_KENNWERTE,
+    WO_ABLESEN,
+    RP_ZU_TIEF,
   ],
   retired: [],
 }

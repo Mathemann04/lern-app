@@ -673,7 +673,7 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
 })
 
 // Schritt 4a-1: Thema „Zugversuch“ mit σ-ε-Kurve und Lupe, Stellen und Bereiche antippen, Rechnung auf Klausurniveau, Lernkarte
-// (Nummern: 2-10039 Baustahl, gefragt das Fließen = Stelle 2; 3-10002 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
+// (Nummern seit 4a-2b: 2-10038 Baustahl, gefragt das Fließen = Stelle 2; 3-10053 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
 // Bereich 2; 3-10006 Rundstab aus einer Aluminiumlegierung)
 test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche antippen, Rechnung, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
@@ -682,7 +682,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   for (const name of ['Spannung, Dehnung und Hooke', 'Kennwerte aus Kurve und Messwerten']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expectCleanPage(page, 'Thema Zugversuch')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10039')
+  await page.goto('./#/ueben/wk-zugversuch/2-10038')
   const figure = page.locator('[data-testid="tensile-figure"]')
   await expect(page.locator('#question')).toContainText('Lüdersbereich')
   await expect(figure).toHaveAttribute('data-kind', 'ausgepraegt')
@@ -707,7 +707,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   await expectCleanPage(page, 'Stelle gelöst')
 
   // Klausurniveau: erst eine Stelle, dann ein Bereich der Kurve ohne Lupe
-  await page.goto('./#/ueben/wk-zugversuch/3-10002')
+  await page.goto('./#/ueben/wk-zugversuch/3-10053')
   await tapSpot(page, 'tensile-figure', '3')
   await expect(correctFeedback(page)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
@@ -734,7 +734,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
 })
 
 // Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern: 3-10004 Messreihe aus Baustahl mit Querschnitt,
-// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; 2-10015 bleibende Dehnung eines Blechstreifens aus Baustahl)
+// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; seit 4a-2b 2-10000 bleibende Dehnung eines Blechstreifens aus Baustahl)
 test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Lernkarten', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/ueben/wk-zugversuch/3-10004')
@@ -745,7 +745,7 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   await expect(page.getByText(/Verhältnis/).first()).toBeVisible()
   await expectCleanPage(page, 'Messreihe gelöst')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10015')
+  await page.goto('./#/ueben/wk-zugversuch/2-10000')
   await expect(page.getByText(/Blechstreifen aus unlegiertem Baustahl/)).toBeVisible()
   await expect(page.locator('#question')).toContainText('zurück')
   await solveWholeTask(page)
@@ -758,5 +758,52 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   await expect(page.getByRole('heading', { name: 'Bleibende Dehnung und Rückfederung', exact: true })).toBeVisible()
   await expect(page.locator('[data-testid="tensile-figure"] [data-springback]').first()).toBeAttached()
   await expectCleanPage(page, 'Karte bleibende Dehnung')
+  expect(errors).toEqual([])
+})
+
+// Schritt 4a-2b: Kennwerte aus der Kurve ablesen mit Raster (Nummern: 1-10021 obere Streckgrenze eines Baustahls im großen Anfang mit
+// Namen; 2-10004 E-Modul einer Aluminiumlegierung aus einem Punkt der Geraden; 3-10011 Dehngrenze ohne Parallele, R_m und A eines
+// Vergütungsstahls)
+test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernkarte', async ({ page }) => {
+  const errors = collectErrors(page)
+  const figure = page.locator('[data-testid="tensile-figure"]')
+  await page.goto('./#/ueben/wk-zugversuch/1-10021')
+  await expect(page.locator('#question')).toContainText('obere Streckgrenze')
+  await expect(figure.locator('[data-raster]')).toBeAttached()
+  await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
+  await expect(figure.locator('[data-lupe-box]')).toHaveCount(0)
+  await expect(figure.locator('[data-label]')).toHaveCount(2)
+  await expect(figure.locator('[data-reading]')).toHaveCount(2)
+  // die Werte stehen unter der Frage nicht da
+  await expect(page.getByTestId('tensile-values')).toHaveCount(0)
+  await expectCleanPage(page, 'Streckgrenze ablesen')
+  await solveWholeTask(page)
+  await expect(page.getByTestId('tensile-values')).toBeVisible()
+  await expectCleanPage(page, 'Streckgrenze gelöst')
+
+  await page.goto('./#/ueben/wk-zugversuch/2-10004')
+  await expect(page.locator('#question')).toContainText('Hookeschen Geraden')
+  await expect(figure.locator('[data-label]')).toHaveCount(0)
+  await expect(figure.locator('[data-slope]')).toHaveCount(0)
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="tensile-figure"] [data-slope]')).toBeAttached()
+  await expect(page.locator('[data-testid="tensile-figure"] [data-parallel]')).toBeAttached()
+  await expect(page.getByTestId('tensile-values')).toContainText('70')
+  await expectCleanPage(page, 'E-Modul gelöst')
+
+  // Klausurniveau: Dehngrenze ohne Parallele im großen Anfang, dann R_m und A in der ganzen Kurve
+  await page.goto('./#/ueben/wk-zugversuch/3-10011')
+  await expect(page.locator('#question')).toContainText('nicht eingezeichnet')
+  await expect(figure.locator('[data-parallel]')).toHaveCount(0)
+  await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="tensile-figure"] [data-springback]')).toBeAttached()
+  await expectCleanPage(page, 'Kennwerte gelöst')
+
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-ablesen')
+  await expect(page.getByRole('heading', { name: 'Kennwerte aus der Kurve ablesen', exact: true })).toBeVisible()
+  await expect(figure).toHaveCount(2)
+  await expect(figure.locator('[data-raster]')).toHaveCount(2)
+  await expectCleanPage(page, 'Karte Ablesen')
   expect(errors).toEqual([])
 })

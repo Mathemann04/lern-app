@@ -2,7 +2,8 @@ import type { WkErrorRule } from './errorRules.ts'
 
 // Typische Fehler im Thema „Zugversuch“ (M5 Schritt 4a-1, docs/WERKSTOFFKUNDE.md Kapitel 2 Teil 1, Rechenschema 6 und
 // „Denkfehler“; Katalog in docs/PLAN-M5.md). Rechenfehler stehen an den falschen Antworten der Rechnungen
-// (generators/zugHooke.ts), Ablesefehler an den falschen Stellen beim Antippen in der σ-ε-Kurve (generators/zugTippen.ts).
+// (generators/zugHooke.ts, zugMesswerte.ts), Ablesefehler an den falschen Stellen beim Antippen in der σ-ε-Kurve
+// (generators/zugTippen.ts) und an den falschen Werten beim Ablesen mit Raster (generators/zugAblesen.ts, seit Schritt 4a-2b).
 // Der Text nennt den Fehler und die Regel, verrät aber nicht das Ergebnis des Schritts.
 
 const T = String.raw
@@ -198,7 +199,7 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Obere und untere Streckgrenze verwechselt',
     wrongFormula: T`R_{eH} \leftrightarrow R_{eL}`,
     why: {
-      detailed: 'Bei ausgeprägter Streckgrenze liegen zwei Kennwerte dicht beieinander in der Lupe: die Spitze am Ende der Geraden und die Spannung, bei der die Probe danach fließt. Hier ist der andere der beiden gewählt. Prüfe am Namen des gesuchten Kennwerts, welche der beiden Stellen höher liegen muss.',
+      detailed: 'Bei ausgeprägter Streckgrenze liegen zwei Kennwerte dicht beieinander am Anfang der Kurve: die Spitze am Ende der Geraden und die Spannung, bei der die Probe danach fließt. Hier ist der andere der beiden gewählt. Prüfe am Namen des gesuchten Kennwerts, welche der beiden Stellen höher liegen muss.',
       short: 'Zwei Kennwerte dicht beieinander: Prüfe, welcher höher liegt.',
     },
   },
@@ -218,7 +219,7 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
     name: 'Streckgrenze und Zugfestigkeit verwechselt',
     wrongFormula: T`R_e \leftrightarrow R_m`,
     why: {
-      detailed: 'Streckgrenze und Zugfestigkeit sind beide Festigkeitswerte, liegen aber an ganz verschiedenen Stellen: die eine am Anfang, wo die Probe zu fließen beginnt, die andere erst nach der Verfestigung. Prüfe, ob die gewählte Stelle in der Lupe am Anfang liegt oder weit rechts in der großen Kurve.',
+      detailed: 'Streckgrenze und Zugfestigkeit sind beide Festigkeitswerte, liegen aber an ganz verschiedenen Stellen: die eine am Anfang, wo die Probe zu fließen beginnt, die andere erst nach der Verfestigung. Prüfe, ob die gewählte Stelle am Anfang der Kurve liegt oder weit rechts nach der Verfestigung.',
       short: 'Die eine liegt am Anfang, die andere nach der Verfestigung.',
     },
   },
@@ -443,6 +444,47 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
     why: {
       detailed: T`$\frac{\sigma}{E}$ ist nur der elastische Anteil, der beim Entlasten zurückfedert. Gefragt ist eine andere Dehnung; den elastischen Anteil braucht man nur, um sie aus der gegebenen zu rechnen.`,
       short: T`$\frac{\sigma}{E}$ ist nur der Teil, der zurückfedert.`,
+    },
+  },
+  // ---------------------------------------------------------------- Kennwerte aus der Kurve ablesen (Schritt 4a-2b, generators/zugAblesen.ts)
+  {
+    id: 'wk-zv-ab-verzaehlt',
+    course: ZUG,
+    name: 'Rasterlinien falsch gezählt',
+    wrongFormula: T`R_m = 550\,\mathrm{N/mm^2}\ \text{statt}\ 500\,\mathrm{N/mm^2}`,
+    why: {
+      detailed: 'Zwischen zwei beschrifteten Zahlen liegen weitere Rasterlinien. Bestimme zuerst, wie viel eine Linie wert ist: Abstand zweier beschrifteter Zahlen geteilt durch die Zahl der Zwischenräume. Zähle dann von der nächsten beschrifteten Zahl aus und prüfe, ob du an der richtigen Linie angekommen bist.',
+      short: 'Wert einer Rasterlinie bestimmen, dann von der nächsten Zahl aus zählen.',
+    },
+  },
+  {
+    id: 'wk-zv-ab-ag-a',
+    course: ZUG,
+    name: 'Gleichmaßdehnung und Bruchdehnung verwechselt',
+    wrongFormula: T`A = A_g`,
+    why: {
+      detailed: 'Gleichmaßdehnung und Bruchdehnung gehören zu zwei verschiedenen Stellen der Kurve: die eine zum Ende der gleichmäßigen Dehnung, die andere zum Ende der ganzen Kurve. Prüfe, von welcher Stelle aus du zur ε-Achse gegangen bist.',
+      short: 'Zwei verschiedene Stellen der Kurve: Von welcher bist du zur Achse gegangen?',
+    },
+  },
+  {
+    id: 'wk-zv-ab-e-prozent',
+    course: ZUG,
+    name: T`Dehnung in Prozent in $E = \frac{\sigma}{\varepsilon}$ eingesetzt`,
+    wrongFormula: T`E = \frac{210\,\mathrm{N/mm^2}}{0{,}1}`,
+    why: {
+      detailed: T`In $E = \frac{\sigma}{\varepsilon}$ steht die Dehnung als Zahl ohne Einheit. Eine Dehnung in Prozent wird vorher durch 100 geteilt: $0{,}1\,\% = 0{,}001$. Sonst kommt ein hundertmal zu kleiner E-Modul heraus.`,
+      short: T`Prozent erst durch 100 teilen: $0{,}1\,\% = 0{,}001$.`,
+    },
+  },
+  {
+    id: 'wk-zv-ab-plus02',
+    course: ZUG,
+    name: T`0,2 % bleibende Dehnung bei ausgeprägter Streckgrenze dazugezählt`,
+    wrongFormula: T`\varepsilon = 0{,}2\,\% + \frac{R_{eH}}{E}`,
+    why: {
+      detailed: T`Die 0,2 % gehören zur Dehngrenze $R_{p0,2}$ von Kurven ohne ausgeprägte Streckgrenze. Bei ausgeprägter Streckgrenze endet die Hookesche Gerade an der Spitze $R_{eH}$: Bis dorthin verformt sich die Probe nur elastisch, bleibend ist noch nichts.`,
+      short: T`Bis zur Spitze $R_{eH}$ ist alles elastisch.`,
     },
   },
 ]

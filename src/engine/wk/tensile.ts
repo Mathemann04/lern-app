@@ -11,8 +11,9 @@ import { E_MODULI } from './materials.ts'
 // - Ohne ausgeprägte Streckgrenze: stetiger Übergang nach Ramberg-Osgood (bleibende Dehnung 0,2 % · (σ/R_p0,2)ⁿ, also genau
 //   0,2 % bei R_p0,2), dann Verfestigung bis R_m mit glattem Anschluss, Einschnürung wie oben.
 // Maßstäblich steht die Hookesche Gerade fast senkrecht (σ/E sind Zehntelprozent, die Bruchdehnung zehn und mehr Prozent).
-// Darum hat das Bild (figures.ts „wk-zv:…“, ui/wk/TensileChart.tsx) eine Lupe für den Anfang. Lage aller Teile im Bild rechnet
-// tensileLayout, damit Tests Abstände und Lage prüfen können.
+// Darum hat das Bild (figures.ts „wk-zv:…“, ui/wk/TensileChart.tsx) eine Lupe für den Anfang, seit Schritt 4a-2b zum Ablesen auch
+// den Anfang allein über das ganze Bild (startScale) und ein Raster (rasterOf). Lage aller Teile im Bild rechnet tensileLayout, damit
+// Tests Abstände und Lage prüfen können.
 
 export type TensileClass = 'baustahl' | 'verguetung' | 'aluminium' | 'titan'
 
@@ -271,6 +272,25 @@ export function lupeScale(s: TensileSpec): Scale {
   return { xMax: Math.round(xMax * 10) / 10, yMax: niceCeil(1.3 * yieldStrength(s), 50), xStep: xMax > 1.2 ? 0.2 : 0.1, yStep: 50 }
 }
 
+// Großer Anfang (Bild-Zusatz „anfang“, Schritt 4a-2b) statt der Lupe: ε wie in der Lupe, σ bis 1,3 · Streckgrenze. In der Lupe
+// ließe sich am Handy nicht genau genug ablesen (50 N/mm² sind dort nur wenige Pixel), deshalb füllt der Anfang hier das Bild.
+// Striche an der σ-Achse alle 50 N/mm² bis 500, alle 100 bis 1000, sonst alle 200 (mit dem Raster höchstens 20 Linien hoch).
+export function startScale(s: TensileSpec): Scale {
+  const l = lupeScale(s)
+  const yRaw = 1.3 * yieldStrength(s)
+  const yStep = yRaw <= 500 ? 50 : yRaw <= 1000 ? 100 : 200
+  return { xMax: l.xMax, yMax: niceCeil(yRaw, yStep), xStep: l.xStep, yStep }
+}
+
+// Raster zum Ablesen (Bild-Zusatz „raster“): Abstand der Linien in % und N/mm², jede beschriftete Teilung halbiert (große Kurve
+// z. B. 1 % und 25 N/mm², großer Anfang z. B. 0,05 % und 25 N/mm²). Ablesefragen gelten mit einem halben Rasterschritt Toleranz,
+// Antworten zum Auswählen liegen mindestens einen ganzen auseinander (Regeln §6).
+export type Raster = { readonly x: number; readonly y: number }
+export function rasterOf(s: TensileSpec, anfang: boolean): Raster {
+  const sc = anfang ? startScale(s) : mainScale(s)
+  return { x: sc.xStep / 2, y: sc.yStep / 2 }
+}
+
 const mapMain = (sc: Scale) => (p: CurvePoint) => ({
   x: TENSILE_PLOT.x0 + (p.eps / sc.xMax) * (TENSILE_PLOT.x1 - TENSILE_PLOT.x0),
   y: TENSILE_PLOT.y1 - (p.sigma / sc.yMax) * (TENSILE_PLOT.y1 - TENSILE_PLOT.y0),
@@ -296,14 +316,33 @@ export type TensileLayout = {
   // 0,2-%-Parallele in der Lupe (von der ε-Achse bis R_p0,2), Rückfederungsgeraden in der großen Kurve
   readonly parallel: readonly [Xy, Xy] | null
   readonly springBack: readonly { readonly from: Xy; readonly to: Xy; readonly kind: 'Ag' | 'A' }[]
+  // nur im großen Anfang: Punkt der Hookeschen Geraden bei der Dehnung ε₀ (Steigung ablesen) mit den Füßen auf beiden Achsen
+  readonly slope: { readonly eps: number; readonly sigma: number; readonly at: Xy; readonly foot: Xy; readonly side: Xy } | null
+  // Abstand der Rasterlinien in % und N/mm² (rasterOf)
+  readonly raster: Raster
 }
 
-export type LayoutOptions = { readonly lupe: boolean; readonly points: readonly TensilePointKind[]; readonly regions: boolean; readonly parallel: boolean; readonly springBack: boolean }
+export type LayoutOptions = {
+  readonly lupe: boolean
+  readonly points: readonly TensilePointKind[]
+  readonly regions: boolean
+  readonly parallel: boolean
+  readonly springBack: boolean
+  // großer Anfang statt der ganzen Kurve (Schritt 4a-2b); slope: Punkt der Hookeschen Geraden bei dieser Dehnung in %
+  readonly anfang?: boolean
+  readonly slope?: number | null
+}
+
+// höchste Spannung eines Steigungspunkts als Anteil der Streckgrenze: darunter ist die Kurve noch die Hookesche Gerade
+export const SLOPE_MAX_LEVEL = 0.7
 
 // Lage aller Teile; null, wenn das Bild so nicht geht (Kennwert fehlt, Nummern zu eng, Bereiche nur ohne Lupe und nur mit
 // ausgeprägter Streckgrenze, Kennwert in der Lupe ohne Lupe, Parallele nur mit Lupe und ohne ausgeprägte Streckgrenze,
-// Rückfederungsgeraden nur ohne Lupe)
+// Rückfederungsgeraden nur ohne Lupe). Im großen Anfang: keine Lupe, keine Bereiche, keine Rückfederung, nur die Stellen der
+// Lupe; die Parallele zeichnet er selbst; der Steigungspunkt nur dort und nur unter SLOPE_MAX_LEVEL · Streckgrenze.
 export function tensileLayout(s: TensileSpec, o: LayoutOptions): TensileLayout | null {
+  if (o.anfang) return startLayout(s, o)
+  if (o.slope != null) return null
   if ((o.regions || o.springBack) && o.lupe) return null
   if (o.regions && !isAusgepraegt(s)) return null
   if (o.parallel && (!o.lupe || s.yield.kind !== 'stetig')) return null
@@ -351,7 +390,38 @@ export function tensileLayout(s: TensileSpec, o: LayoutOptions): TensileLayout |
         return { kind, from: toMain(p), to: toMain({ eps: kind === 'Ag' ? s.Ag : s.A, sigma: 0 }) }
       })
     : []
-  return { main, lupe, curve, lupeCurve, points, regions, parallel, springBack }
+  return { main, lupe, curve, lupeCurve, points, regions, parallel, springBack, slope: null, raster: rasterOf(s, false) }
+}
+
+// Großer Anfang: dieselben Prüfungen wie oben, aber im ganzen Rahmen (TENSILE_PLOT) mit startScale; die Kurve endet knapp hinter
+// dem rechten Rand (das Bild schneidet ab)
+function startLayout(s: TensileSpec, o: LayoutOptions): TensileLayout | null {
+  if (o.lupe || o.regions || o.springBack) return null
+  if (o.parallel && s.yield.kind !== 'stetig') return null
+  const main = startScale(s)
+  const toMain = mapMain(main)
+  const curvePts = tensileCurve(s)
+  const cut = curvePts.findIndex((p) => p.eps > main.xMax)
+  const curve = curvePts.slice(0, cut < 0 ? curvePts.length : cut + 1).map(toMain)
+  const points: TensileMark[] = []
+  for (const [i, kind] of sortPoints(o.points).entries()) {
+    const p = tensilePoint(s, kind)
+    if (!p || !IN_LUPE.includes(kind)) return null
+    const at = toMain(p)
+    points.push({ spot: String(i + 1), kind, at, mark: markOf(kind, at), lupe: false })
+  }
+  const marks = points.map((m) => m.mark)
+  if (marks.some((m, i) => marks.some((n, j) => j > i && Math.hypot(m.x - n.x, m.y - n.y) < MIN_SPOT_GAP))) return null
+  if (marks.some((m) => m.x < TENSILE_PLOT.x0 + 8 || m.x > TENSILE_PLOT.width - 10 || m.y < 10 || m.y > TENSILE_PLOT.y1 - 10)) return null
+  const parallel: [Xy, Xy] | null = o.parallel && s.yield.kind === 'stetig' ? [toMain({ eps: 0.2, sigma: 0 }), toMain(tensilePoint(s, 'Rp')!)] : null
+  let slope: TensileLayout['slope'] = null
+  if (o.slope != null) {
+    const eps = o.slope
+    const sigma = 10 * s.E * eps
+    if (!(eps > 0) || eps > main.xMax || sigma > SLOPE_MAX_LEVEL * yieldStrength(s)) return null
+    slope = { eps, sigma, at: toMain({ eps, sigma }), foot: toMain({ eps, sigma: 0 }), side: toMain({ eps: 0, sigma }) }
+  }
+  return { main, lupe: null, curve, lupeCurve: [], points, regions: [], parallel, springBack: [], slope, raster: rasterOf(s, true) }
 }
 
 // Nummer neben einem Kennwert: R_eH und R_m darüber, R_eL darunter, R_p0,2 links darüber (rechts läuft die Kurve weiter),

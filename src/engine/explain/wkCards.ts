@@ -948,4 +948,36 @@ Ein kleiner E-Modul heißt bei gleicher Spannung mehr Rückfederung: Aluminium f
     ],
     errors: ['wk-mis-zv-entlastung-kurve', 'wk-zv-bl-gesamt', 'wk-zv-bl-vorzeichen', 'wk-zv-bl-elastisch'],
   },
+  // ---------------------------------------------------------------- Zugversuch: Kennwerte aus der Kurve ablesen (Schritt 4a-2b)
+  {
+    id: 'wk-zv-ablesen',
+    topic: ZUG,
+    title: 'Kennwerte aus der Kurve ablesen',
+    level: 1,
+    figures: [tensileFigureId(STEEL_CARD, 'raster', 'rueck', 'namen', 'werte'), tensileFigureId(SMOOTH_CARD, 'anfang', 'raster', 'namen', 'parallele', 'e-0.2', 'werte')],
+    rules: [],
+    formulas: [T`E = \frac{\sigma}{\varepsilon}`, T`\varepsilon_\text{ges}(R_{p0,2}) = 0{,}2\,\% + \frac{R_{p0,2}}{E}`, T`\varepsilon(R_{eH}) = \frac{R_{eH}}{E}`],
+    memo: 'Spannungen liest man waagrecht an der σ-Achse ab, Dehnungen senkrecht an der ε-Achse. Zuerst den Wert einer Rasterlinie bestimmen, dann von der nächsten beschrifteten Zahl aus zählen. Streckgrenzen und E-Modul gehören in den gedehnten Anfang, Zugfestigkeit, Gleichmaß- und Bruchdehnung in die ganze Kurve.',
+    note: T`Wert einer Rasterlinie: Abstand zweier beschrifteter Zahlen geteilt durch die Zahl der Zwischenräume, nicht der Linien. Liegt ein Punkt zwischen zwei Linien, schätzt man den Wert dazwischen.
+In der ganzen Kurve: $R_m$ ist die Höhe des Maximums. $A_g$ und $A$ sind bleibend: Man geht vom Maximum bzw. vom Bruch parallel zur Hookeschen Geraden zur ε-Achse. Weil diese Gerade maßstäblich fast senkrecht steht, liegen $A_g$ und $A$ nur wenig links unter dem Maximum bzw. dem Ende der Kurve, um $\frac{R_m}{E}$ bzw. $\frac{\sigma_\text{Bruch}}{E}$.
+Im gedehnten Anfang: $R_{eH}$ ist die Spitze am Ende der Geraden, $R_{eL}$ die Höhe beim Fließen danach. Ohne ausgeprägte Streckgrenze zieht man die Parallele durch $0{,}2\,\%$; ihr Schnitt mit der Kurve ist $R_{p0,2}$. Senkrecht über $0{,}2\,\%$ läge man zu tief.
+Der E-Modul ist die Steigung der Geraden: einen Punkt auf ihr ablesen und $E = \frac{\sigma}{\varepsilon}$ rechnen, mit der Dehnung als Zahl ($0{,}1\,\% = 0{,}001$) und am Ende $1\,\mathrm{GPa} = 1000\,\mathrm{N/mm^2}$. Punkte an der Streckgrenze oder weiter rechts taugen dafür nicht.
+Bis $R_{eH}$ ist alle Dehnung elastisch; an $R_{p0,2}$ kommen zu den bleibenden $0{,}2\,\%$ noch $\frac{R_{p0,2}}{E}$ dazu.`,
+    when: 'Wenn Kennwerte aus einer gezeichneten σ-ε-Kurve gefragt sind.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-ablesen', level: 1, seed: 1, sub: 'rm' } },
+      { wk: { course: ZUG, kind: 'zv-ablesen', level: 2, seed: 2, sub: 'emodul' } },
+      { wk: { course: ZUG, kind: 'zv-ablesen', level: 3, seed: 3, sub: 'kennwerte' } },
+    ],
+    errors: [
+      'wk-mis-zv-e-zaeh',
+      'wk-mis-zv-ag-lueders',
+      'wk-mis-zv-e-aus-rp',
+      'wk-mis-zv-e-prozent',
+      'wk-zv-ab-verzaehlt',
+      'wk-zv-ab-ag-a',
+      'wk-zv-ab-e-prozent',
+      'wk-zv-ab-plus02',
+    ],
+  },
 ]

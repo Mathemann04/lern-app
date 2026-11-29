@@ -3,6 +3,7 @@ paths:
   - "src/engine/wk/tensile.ts"
   - "src/engine/wk/zug.test.ts"
   - "src/engine/wk/zugMesswerte.test.ts"
+  - "src/engine/wk/zugAblesen.test.ts"
   - "src/engine/wk/errorRulesZug.ts"
   - "src/engine/wk/bank/zug.ts"
   - "src/engine/wk/misconceptions/zug*.ts"
@@ -67,5 +68,20 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   jede Antwort jeder Rechnung aus den Angaben der Aufgabe nachgerechnet (`expectedOf`, auch die falschen gegen ihre Formel),
   Antippen gegen die Kurve, gezieltes Üben, Abwechslung (Abweichung: 30 Formen unter 200, keine öfter als 20; gemessen 33, 47, 60).
   `wk/zugMesswerte.test.ts`: Messwerte gegen die Kennwerte, jede Antwort der Messwert-Rechnungen aus der Angabe nachgerechnet.
-  Browser-Tests „Zugversuch (Schritt 4a-1)“ (Aufgaben seit 4a-2a `2-10039`, `3-10002`, `3-10006`) und „Kennwerte aus Messwerten
-  (Schritt 4a-2a)“ (`3-10004`, `2-10015`) in `e2e/werkstoffkunde.spec.ts`.
+  Browser-Tests „Zugversuch (Schritt 4a-1)“ (Aufgaben seit 4a-2b `2-10038`, `3-10053`, `3-10006`) und „Kennwerte aus Messwerten
+  (Schritt 4a-2a)“ (`3-10004`, seit 4a-2b `2-10000`) in `e2e/werkstoffkunde.spec.ts`. Kommt eine Rechenart dazu, verschieben sich Nummern:
+  mit `calcRegistry('wk', …)` und der alten Liste der Erzeuger die alte Aufgabe nachbauen und eine Nummer gleicher Art suchen.
+- Ablesen (Schritt 4a-2b) `generators/zugAblesen.ts` (`zv-ablesen`, Unterthema `kennwerte`, alle Stufen): Bild-Zusätze in `figures.ts`
+  „raster“ (`rasterOf(spec, anfang)`: jede beschriftete Teilung halbiert; `data-raster`, Linien `zinc-200`/`zinc-300`; mit Namen gestrichelte
+  Ablesehilfen `data-reading` zur σ-Achse), „anfang“ (`startScale`: ε wie `lupeScale`, σ-Striche 50/100/200; `startLayout` in `tensile.ts`,
+  nur Stellen der Lupe, Kurve `data-curve="anfang"` mit Ausschnitt am rechten Rand, Parallele im großen Bild), „werte“ (Liste
+  `tensile-values`, mit Raster nur damit: `TensileFigure.values`), „e-<ε₀>“ (nur mit „anfang“; `layout.slope`, `data-slope`, unter
+  `SLOPE_MAX_LEVEL` 0,7 · Streckgrenze). Schritte: `readStep` mit `readingWrongs` (höchstens zwei typische Fehler, dann `wk-zv-ab-verzaehlt` eine
+  oder zwei Linien daneben; alle mindestens einen Rasterschritt auseinander, auf der Achse; `avoid`: Gesamtdehnung unter Maximum bzw. Bruch;
+  falsch gezählte Linien nie an der Stelle eines weggefallenen typischen Fehlers; $R_{eH}$/$R_{eL}$ nur bei Abstand ≥ Rasterschritt),
+  `rmStep`, `yieldStep` (Modus `namen`/`parallele`/`frei`; $R_{p0,2}$-Fehler senkrecht über 0,2 % auf 5 N/mm²), `strainStep` (A oder A_g),
+  `slopeStep` (Punkt bei ε₀ aus `slopeStrains`), `modulusStep` (E in GPa aus den gezeigten Werten), `yieldStrainStep` (K). Formen
+  `zv-ablesen:<Stufe>:<Gruppe>:<Art>`; gemessen 45, 61, 58 Formen unter 200. Vier Fehler `wk-zv-ab-…` (47 im Thema), Fragen 110–112,
+  210–212, 310–312, vier Denkfehler (`e-zaeh`, `ag-lueders`, `e-aus-rp`, `e-prozent`; 41), Karte `wk-zv-ablesen`. Tests
+  `wk/zugAblesen.test.ts` (jede Antwort an der abgetasteten Kurve, falsche gegen ihre Formel, Bild); Browser-Test „Kennwerte ablesen
+  (Schritt 4a-2b)“ (`1-10021`, `2-10004`, `3-10011`).
