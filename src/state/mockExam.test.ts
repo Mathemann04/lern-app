@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_ANSWER_LENGTH, MAX_MOCK_HISTORY, MOCK_KEY, loadMockSession, parseMockHistory, parseMockSession } from './mockExam.ts'
+import { MAX_ANSWER_LENGTH, MAX_FORM_LENGTH, MAX_MOCK_HISTORY, MOCK_KEY, loadMockSession, parseMockHistory, parseMockSession } from './mockExam.ts'
 
 // Probeklausur auf dem Gerät (S9): robust gegen kaputten Inhalt
 
@@ -74,6 +74,19 @@ describe('Verlauf der Probeklausuren', () => {
     expect(parseMockHistory(JSON.stringify([{ ...MATH, maxes: undefined }]))).toEqual([plain])
     expect(parseMockHistory(JSON.stringify([{ ...MATH, blocks: [8, 9] }]))).toEqual([plain])
     expect(parseMockHistory(JSON.stringify([{ ...MATH, blocks: [8, 9, 10, 11, 12, 'x'] }]))).toEqual([plain])
+  })
+
+  it('Mathe (M13 Schritt 8b-5): grobe Formen nur passend zu den Aufgaben, sonst fehlen nur sie', () => {
+    const tasks = [10, 4, 6.5, 8, 4.5, 12, 5]
+    const MATH = { ...RECORD, subject: 'mathe-an', tasks, blocks: [1, 2, 3, 4, 5, 6, 7], maxes: tasks, forms: ['gr1|a', 'abl2|cos', 'uk3', 'abl4|x', 'tan5|y', 'kd6|z', 'lim7|w'] }
+    expect(parseMockHistory(JSON.stringify([MATH]))).toEqual([MATH])
+    const { forms: _f, ...withoutForms } = MATH
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, forms: ['gr1|a'] }]))).toEqual([withoutForms])
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, forms: [...MATH.forms.slice(1), 7] }]))).toEqual([withoutForms])
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, forms: [...MATH.forms.slice(1), 'x'.repeat(MAX_FORM_LENGTH + 1)] }]))).toEqual([withoutForms])
+    // ohne Bausteine keine Formen (Chemie)
+    const { blocks: _b, maxes: _m, ...plain } = withoutForms
+    expect(parseMockHistory(JSON.stringify([{ ...MATH, blocks: undefined }]))).toEqual([plain])
   })
 
   it('hält höchstens die neuesten Ergebnisse', () => {
