@@ -11,6 +11,7 @@ import { PAIR_RULES } from './freeBodyPair.ts'
 import { THREE_RULES } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiBlock, type FreiTask, buildFreiTask, freiTaskBlocks } from './freeBodyTasks.ts'
 import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
+import { MODELL_FREE_RULES } from './thingFree.ts'
 import { MODELL_PARTS_RULES } from './thingParts.ts'
 import { MODELL_RULES } from './thingTasks.ts'
 import type { Pt } from './planar.ts'
@@ -277,7 +278,7 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
     // die Fehler am Gelenk kommen erst in Stufe 4 (freeBodyParts.test.ts) und 5 (freeBodyThree.test.ts), die falschen Modelle mit
     // „Vom echten Ding zum Modell“ (thingTasks.test.ts)
     const all = MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-'))
-    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id) && !MODELL_RULES.includes(r.id) && !MODELL_PARTS_RULES.includes(r.id))
+    const own = all.filter((r) => !PARTS_RULES.includes(r.id) && !THREE_RULES.includes(r.id) && !PAIR_RULES.includes(r.id) && !MODELL_RULES.includes(r.id) && !MODELL_FREE_RULES.includes(r.id) && !MODELL_PARTS_RULES.includes(r.id))
     const seen = new Set<string>()
     for (const t of SAMPLE)
       for (const st of t.steps)

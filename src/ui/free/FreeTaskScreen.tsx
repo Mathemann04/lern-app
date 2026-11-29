@@ -3,7 +3,7 @@ import type { MotionFigure as MotionFigureData } from '../../engine/phys/motion.
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import type { ForceFigure as ForceFigureData } from '../../engine/phys/forces.ts'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
-import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT } from '../../engine/check/freeTask.ts'
+import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT, type PickChoice } from '../../engine/check/freeTask.ts'
 import { type GuidedStep, isMathTask } from '../../engine/guided/types.ts'
 import type { VectorDrawing } from '../../engine/linalg/figures.ts'
 import type { StaticsFigure as StaticsFigureData } from '../../engine/mech/figure.ts'
@@ -28,6 +28,7 @@ import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { DragPad } from '../draw/DragPad.tsx'
 import { ArrowPalette } from '../draw/ArrowPalette.tsx'
+import { PickPalette } from '../draw/PickPalette.tsx'
 import type { CourseEngine } from '../courseEngines.ts'
 import { courseHref, mixHref, nextTaskHref, taskHref } from '../routes.ts'
 import { LevelUpSuggestion } from '../task/LevelUpSuggestion.tsx'
@@ -44,9 +45,11 @@ import type { Rational } from '../../engine/rational.ts'
 // Schritt für Schritt aufdecken (aus dem geführten Modus). Vektoren (M7 Schritt 1b): je Eintrag ein Kästchen
 // (EntryInput, FreeTask.entries), dazu die Bilder der Aufgabe. Freischneiden (M11 Schritt 2b-2): Pfeile aus einer Leiste
 // unter dem Bild setzen (ArrowPalette, FreeTask.arrows); das Bild zeigt die Wahl sofort und ersetzt das Bild der Aufgabe.
+// „Vom echten Ding zum Modell“ (M11 Schritt 2d-2b): vorher je Stelle ein Lager wählen (PickPalette, FreeTask.picks) unter dem
+// Bild des Dings; stimmt alles, geht es mit „Weiter: Pfeile setzen“ zu den Pfeilen (zählt erst dann als gelöst).
 
 // Wahl der Pfeile als Text, unabhängig von der Reihenfolge der Einträge (zum Vergleich mit der zuletzt geprüften)
-const arrowKey = (choice: ArrowChoice) => JSON.stringify(Object.keys(choice).sort().map((k) => [k, choice[k]]))
+const arrowKey = (choice: ArrowChoice | PickChoice) => JSON.stringify(Object.keys(choice).sort().map((k) => [k, choice[k]]))
 
 // mix: Id des Fachs, wenn die Aufgabe aus „Themen mischen" kommt (weiter geht es dann in der Mischung)
 type Props = { course: string; engine: CourseEngine; taskRef: TaskRef; focus?: string | null; mix?: string | null }
@@ -65,6 +68,12 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
   const [latex, setLatex] = useState('')
   // Pfeile setzen (M11): gewählte Pfeile je Möglichkeit
   const [arrowChoice, setArrowChoice] = useState<ArrowChoice>({})
+  // Erst wählen (M11 Schritt 2d-2b): gewählte Kacheln, Urteil, sobald alles stimmt, und ob es schon zu den Pfeilen weiterging
+  const [pickChoice, setPickChoice] = useState<PickChoice>({})
+  const [picked, setPicked] = useState<FreeVerdict | null>(null)
+  const [pickDone, setPickDone] = useState(false)
+  const picking = free.picks !== undefined && !pickDone
+  const introRef = useRef<HTMLElement>(null)
   // Eingabe in Kästchen: je Teil und Eintrag (in einer Ref, damit Enter im letzten Feld den neuesten Stand prüft)
   const entriesRef = useRef<string[][]>(free.entries?.map((g) => Array.from({ length: g.count }, () => '')) ?? [])
   const [verdict, setVerdict] = useState<FreeVerdict | null>(null)
@@ -88,7 +97,16 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
 
   function submit(value: string) {
     let result: FreeVerdict
-    if (free.arrows) {
+    if (picking) {
+      submittedRef.current = arrowKey(pickChoice)
+      result = free.checkPicks!(pickChoice)
+      // alles richtig gewählt: noch nicht gelöst, erst kommen die Pfeile
+      if (result.kind === 'correct') {
+        setPicked(result)
+        setVerdict(null)
+        return
+      }
+    } else if (free.arrows) {
       submittedRef.current = arrowKey(arrowChoice)
       result = free.checkArrows!(arrowChoice)
     } else if (free.drag) {
@@ -141,10 +159,10 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       {focus && <FocusBanner focus={focus} />}
       <SkipNotice course={course} seed={seed} />
 
-      <section className="space-y-3">
+      <section className="scroll-mt-4 space-y-3" ref={introRef}>
         <TaskIntro course={course} mix={mix} taskRef={taskRef} functionLatex={plan.functionLatex} instruction={free.instruction ?? plan.instruction} note={plan.note} />
         {/* Bild des Tragwerks (M11); beim Pfeile setzen mit den gewählten Pfeilen */}
-        {free.arrows ? (
+        {free.arrows && !picking ? (
           <StaticsFigure figure={free.arrows.figure(arrowChoice)} label="Dein Freikörperbild" />
         ) : (
           plan.statics && <StaticsFigure figure={plan.statics} />
@@ -175,8 +193,24 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       {free.quantity?.thermo && <ThermoScales figure={free.quantity.thermo} solved={solved} />}
 
       <section className="space-y-3" aria-label="Deine Antwort">
-        {free.arrows ? (
+        {picking ? (
           <div className="space-y-3">
+            <RichText text={free.picks!.prompt} className="block" />
+            <PickPalette
+              groups={free.picks!.groups}
+              choice={pickChoice}
+              disabled={picked !== null}
+              marks={verdict?.marks ?? null}
+              markTone={verdict?.kind === 'wrong' ? 'red' : 'amber'}
+              onChange={(next) => {
+                setPickChoice(next)
+                if (arrowKey(next) !== submittedRef.current) setVerdict(null)
+              }}
+            />
+          </div>
+        ) : free.arrows ? (
+          <div className="space-y-3">
+            {picked?.explanation && <RichText text={`Das Modell: ${picked.explanation.short}`} className="block text-sm text-zinc-600" />}
             <RichText text={free.arrows.prompt} className="block" />
             <ArrowPalette
               groups={free.arrows.groups}
@@ -225,7 +259,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           </div>
         )}
         {/* Der Ziffernblock hat seinen eigenen Knopf „Prüfen“ */}
-        {!solved && !free.quantity && (
+        {!solved && !free.quantity && !(picking && picked) && (
           <div className="flex gap-3">
             <button
               type="button"
@@ -249,6 +283,25 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
       </section>
 
       <div ref={feedbackRef} aria-live="polite">
+        {/* Modell richtig gewählt: Erklärung und weiter zu den Pfeilen */}
+        {picking && picked && (
+          <Box tone="green" title={picked.title}>
+            {picked.message && <RichText text={picked.message} />}
+            {picked.explanation && <RichText text={picked.explanation[detail]} className="text-zinc-800" />}
+            <button
+              type="button"
+              onClick={() => {
+                setPickDone(true)
+                setVerdict(null)
+                submittedRef.current = null
+                requestAnimationFrame(() => introRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+              }}
+              className="w-full rounded-xl bg-accent-700 px-4 py-3 text-lg font-medium text-on-accent hover:bg-accent-800"
+            >
+              {free.picks!.next}
+            </button>
+          </Box>
+        )}
         {verdict && (
           // Zieh-Aufgabe ohne eindeutiges Ergebnis: die Rechnung mit der eigenen Stelle statt eines Ergebnisses
           <Feedback

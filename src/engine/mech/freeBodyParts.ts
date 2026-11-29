@@ -830,11 +830,16 @@ function noteOf(scene: PartsScene): string {
   return `${capital(listText([...parts, 'Gelenk in $G$']))}.${glatt}`
 }
 
-function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
-  const steps = [wholeStep(rng, scene), hingeStep(rng, scene), partsStep(rng, scene)]
+// Ergebnis in Worten: je Teil seine Lagerkräfte und die Gelenkkräfte (auch für „Vom echten Ding zum Modell“ frei, thingFree.ts)
+export function partsResultText(scene: PartsScene): string {
   const [s0, s1] = hingeSets(scene, 'richtig')
   const partResult = (k: Side, set: HingeSet) =>
     `${capital(sideName(k))}r Teil: ${listText([...scene.joints.filter((_, i) => scene.jointPart[i] === k).map(jointPhrase), `${describe(hingeArrows(scene.hinge, set), false)} in $G$`])}`
+  return `${partResult(0, s0)}. ${partResult(1, s1)}.`
+}
+
+function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
+  const steps = [wholeStep(rng, scene), hingeStep(rng, scene), partsStep(rng, scene)]
   return {
     ref,
     instruction: 'Schneide das Tragwerk frei: erst als Ganzes, dann im Gelenk getrennt',
@@ -842,7 +847,7 @@ function assemble(ref: TaskRef, scene: PartsScene, rng: Rng): PartsTask {
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     resultQuestion: 'Freikörperbilder der beiden Teile',
-    resultText: `${partResult(0, s0)}. ${partResult(1, s1)}.`,
+    resultText: partsResultText(scene),
     statics: partsSceneFigure(scene),
     resultStatics: partsFigure(scene, { release: true }),
     partsScene: scene,

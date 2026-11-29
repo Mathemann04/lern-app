@@ -187,8 +187,6 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.freiForm,
       nextSeed: (level, _shown, parts) => engine.nextFreiSeed(level, parts),
       exampleFigure: engine.freiExampleFigure,
-      // „Vom echten Ding zum Modell“ (Schritt 2d-1) nur geführt
-      hasFreeTask: engine.hasFreiFreeTask,
     }
   },
 }

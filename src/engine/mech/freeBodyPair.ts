@@ -834,14 +834,20 @@ function noteOf(scene: PairScene): string {
   return `Zwei glatte Walzen mit den Gewichten $G_1$ und $G_2$. Boden, Wände und schräge Flächen sind glatt (ohne Reibung).${rope}`
 }
 
-function assemble(ref: TaskRef, scene: PairScene, rng: Rng): PairTask {
-  const steps = [wholeStep(rng, scene), partStep(rng, scene, 0), partStep(rng, scene, 1)]
-  const walzen = scene.plan === 'walzen'
+// Ergebnis in Worten: je Teil seine Lagerkräfte und die Kräfte der Verbindungen (auch für „Vom echten Ding zum Modell“ frei,
+// thingFree.ts)
+export function pairResultText(scene: PairScene): string {
   const partResult = (k: number) => {
     const js = scene.joints.filter((_, i) => scene.jointPart[i] === k).map(jointPhrase)
     const ls = scene.links.map((l) => `${describe(linkArrows(scene, l, k, 'richtig'), false)} in $${linkName(l, k)}$`)
     return `${capital(PART_NOM[scene.plan][k])}: ${listText([...js, ...ls])}`
   }
+  return `${[0, 1].map(partResult).join('. ')}.`
+}
+
+function assemble(ref: TaskRef, scene: PairScene, rng: Rng): PairTask {
+  const steps = [wholeStep(rng, scene), partStep(rng, scene, 0), partStep(rng, scene, 1)]
+  const walzen = scene.plan === 'walzen'
   return {
     ref,
     instruction: walzen ? 'Schneide die Walzen frei: erst beide zusammen, dann jede für sich' : 'Schneide die Stehleiter frei: erst als Ganzes, dann Schenkel für Schenkel',
@@ -849,7 +855,7 @@ function assemble(ref: TaskRef, scene: PairScene, rng: Rng): PairTask {
     steps,
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     resultQuestion: walzen ? 'Freikörperbilder der beiden Walzen' : 'Freikörperbilder der beiden Schenkel',
-    resultText: `${[0, 1].map(partResult).join('. ')}.`,
+    resultText: pairResultText(scene),
     statics: pairSceneFigure(scene),
     resultStatics: pairSeparatedFigure(scene, true),
     pairScene: scene,

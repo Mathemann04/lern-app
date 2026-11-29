@@ -4,7 +4,7 @@ import type { GuidedStep } from '../guided/types.ts'
 import { createRng } from '../random/rng.ts'
 import { mechErrorRule } from './errorRules.ts'
 import { type Joint, acrossPart, correctArrows, figLoad, figSupport, forceName, twoSided, valence } from './freeBody.ts'
-import { type FreiScene, type FreiTask, allOf, arrowsPhrase, capital, cardsOf, describe, detailFigure, partName, ruleText, whatOf } from './freeBodyTasks.ts'
+import { type FreiScene, type FreiTask, type Noun, allOf, arrowsPhrase, capital, cardsOf, denN, derN, describe, detailFigure, partNoun, ruleText, whatOf, zumN } from './freeBodyTasks.ts'
 import { type Pt, unit } from './planar.ts'
 import type { PlanarFigure, PlanarLoad, PlanarReaction, PlanarSupport } from './planarFigure.ts'
 
@@ -61,11 +61,14 @@ function ownWords(j: Joint): { own: [string, string]; across: [string, string] }
 // glatten Berührung die Linie senkrecht zum Teil. Jede Linie nur einmal (achsparallele heißen waagrecht bzw. senkrecht)
 // flip(role): erster Pfeil andersherum (nur bei Seil und glatter Berührung, je Aufgabe zufällig)
 export function jointLines(scene: FreiScene, j: Joint, flip: (role: Role) => boolean = () => false): Line[] {
-  return linesFor(j, partName(scene), flip)
+  return linesFor(j, partNoun(scene), flip)
 }
 
-// dasselbe mit dem Namen des Teils für die Linie senkrecht zum Teil („⊥ Balken“; ab Stufe 4 je Teil, Schritt 2c-3)
-export function linesFor(j: Joint, part: string, flip: (role: Role) => boolean = () => false): Line[] {
+// dasselbe mit dem Namen des Teils für die Linie senkrecht zum Teil („⊥ Balken“; ab Stufe 4 je Teil, Schritt 2c-3; als Noun gebeugt,
+// „senkrecht zur Leiter“, Schritt 2d-2b)
+export function linesFor(j: Joint, part: string | Noun, flip: (role: Role) => boolean = () => false): Line[] {
+  const word = typeof part === 'string' ? part : part.word
+  const zum = typeof part === 'string' ? `zum ${part}` : zumN(part)
   const out: Line[] = []
   const add = (role: Role, theta: number, words: readonly [string, string]) => {
     const line = lineOf(theta)
@@ -80,12 +83,16 @@ export function linesFor(j: Joint, part: string, flip: (role: Role) => boolean =
   // quer zur eigenen Linie (bei der Kante längs des Balkens: kein typischer Fehler, aber sonst wäre die eine schräge Kachel
   // schon die Antwort)
   add('quer', j.dir.theta + 90, w.across)
-  if (j.kind === 'kontakt') add('teil', acrossPart(j), [`${PERP} ${part}`, `senkrecht zum ${part}`])
+  if (j.kind === 'kontakt') add('teil', acrossPart(j), [`${PERP} ${word}`, `senkrecht ${zum}`])
   return out
 }
 
+// Was die Leiste über eine Aufgabe wissen muss: Nummer und Szene (eine Aufgabe zum Freischneiden der Stufen 1 bis 3 oder das Modell
+// eines echten Dings, thingFree.ts)
+export type ArrowSource = Pick<FreiTask, 'ref' | 'scene'>
+
 // Anschlüsse in der Leiste: Stufe 1 nur der eine, nach dem gefragt ist, sonst alle (Lager und Seil über die Rolle)
-export function arrowJoints(task: FreiTask): ArrowJoint[] {
+export function arrowJoints(task: ArrowSource): ArrowJoint[] {
   const scene = task.scene
   const joints = task.ref.level === 1 ? [scene.special] : [...allOf(scene)].sort((p, q) => p.name.localeCompare(q.name))
   const flip = (joint: Joint) => (role: Role) => createRng(`tm-pfeile:${task.ref.level}:${task.ref.seed}:${joint.name}:${role}`).chance(0.5)
@@ -313,9 +320,8 @@ export function turnedNames(aj: ArrowJoint, u: UserJoint): string[] {
   return u.moment === 2 ? [...out, `M_${j.name}`] : out
 }
 
-function summary(task: FreiTask, ajs: readonly ArrowJoint[]): Explanation {
+function summary(task: ArrowSource, ajs: readonly ArrowJoint[]): Explanation {
   const scene = task.scene
-  const part = partName(scene)
   if (task.ref.level === 1) {
     const j = ajs[0].joint
     return { detailed: ruleText(j, scene), short: `${capital(whatOf(j))}: ${arrowsPhrase(j)}.` }
@@ -324,12 +330,12 @@ function summary(task: FreiTask, ajs: readonly ArrowJoint[]): Explanation {
   const items = all.map((j) => `${arrowsPhrase(j)} in $${j.name}$`)
   const unknowns = scene.joints.reduce((s, j) => s + valence(j.kind), 0)
   return {
-    detailed: `Im Freikörperbild ist der ${part} von allen Lagern gelöst. An ihrer Stelle stehen ihre Kräfte: ${list(items)}. Die Lasten bleiben, wie sie sind. Zusammen ${unknowns === 3 ? 'drei' : unknowns} Unbekannte, so viele wie Gleichgewichtsbedingungen.`,
+    detailed: `Im Freikörperbild ist ${derN(partNoun(scene))} von allen Lagern gelöst. An ihrer Stelle stehen ihre Kräfte: ${list(items)}. Die Lasten bleiben, wie sie sind. Zusammen ${unknowns === 3 ? 'drei' : unknowns} Unbekannte, so viele wie Gleichgewichtsbedingungen.`,
     short: `${list(items)}, alle Lasten`,
   }
 }
 
-export function checkArrowChoice(task: FreiTask, ajs: readonly ArrowJoint[], choice: ArrowChoice): FreeVerdict {
+export function checkArrowChoice(task: ArrowSource, ajs: readonly ArrowJoint[], choice: ArrowChoice): FreeVerdict {
   const results = ajs.map((aj) => {
     const u = userAt(aj, choice)
     return { aj, u, v: judgeJoint(aj, u) }
@@ -372,7 +378,7 @@ function solutionStep(scene: FreiScene, j: Joint): GuidedStep {
   return {
     id: `pfeile-${j.name}`,
     title: `Freischneiden in $${j.name}$`,
-    question: j.kind === 'rolle' ? `Welche Kraft übt das Seil in $${j.name}$ auf den ${partName(scene)} aus?` : `Welche Kräfte überträgt ${whatOf(j)} auf den ${partName(scene)}?`,
+    question: j.kind === 'rolle' ? `Welche Kraft übt das Seil in $${j.name}$ auf ${denN(partNoun(scene))} aus?` : `Welche Kräfte überträgt ${whatOf(j)} auf ${denN(partNoun(scene))}?`,
     choices: [{ id: 'richtig', content: describe(right, false), correct: true, statics: detailFigure(j, right, false) }],
     hint: '',
     explanation: { detailed: ruleText(j, scene), short: `${capital(whatOf(j))}: ${arrowsPhrase(j)}.` },
@@ -381,14 +387,14 @@ function solutionStep(scene: FreiScene, j: Joint): GuidedStep {
   }
 }
 
-export function prepareArrowTask(task: FreiTask): FreeTask {
+export function prepareArrowTask(task: ArrowSource): FreeTask {
   const scene = task.scene
   const ajs = arrowJoints(task)
-  const part = partName(scene)
+  const part = denN(partNoun(scene))
   const one = task.ref.level === 1 ? ajs[0].joint : null
   const prompt = one
-    ? `Setze die Kräfte und Momente, die ${whatOf(one)} auf den ${part} überträgt.`
-    : `Setze an jedem Anschluss die Kräfte und Momente, die er auf den ${part} überträgt. Die Lasten stehen schon im Bild.`
+    ? `Setze die Kräfte und Momente, die ${whatOf(one)} auf ${part} überträgt.`
+    : `Setze an jedem Anschluss die Kräfte und Momente, die er auf ${part} überträgt. Die Lasten stehen schon im Bild.`
   return {
     answerLabel: '',
     inputLabel: 'Pfeile',
@@ -396,7 +402,7 @@ export function prepareArrowTask(task: FreiTask): FreeTask {
     check: () => ({ kind: 'unreadable', title: 'Setze die Pfeile über die Knöpfe unter dem Bild.' }),
     arrows: { groups: ajs.map(groupOf), prompt, figure: (choice) => arrowFigure(scene, ajs, choice) },
     checkArrows: (choice) => checkArrowChoice(task, ajs, choice),
-    instruction: one ? `Schneide den ${part} in $${one.name}$ frei` : `Schneide den ${part} frei`,
+    instruction: one ? `Schneide ${part} in $${one.name}$ frei` : `Schneide ${part} frei`,
     solution: ajs.map((aj) => solutionStep(scene, aj.joint)),
   }
 }

@@ -3644,3 +3644,36 @@ Neue Entscheidungen unten anfügen.
     Stehleiter und Rohre sind Ausnahmen unter senkrechten Lasten. Der Text „Gelenk als feste Ecke“ nennt jetzt das Moment, das es am Ding
     nicht gibt, und die unbestimmte Seilkraft der Stehleiter. Verschobene Lasten liegen nie auf einem Lager (vorher an der Klappbrücke
     manchmal genau auf der Einspannung); bei den Rohren sagt der Text, welches Rohr welches Gewicht hat.
+- 29.11.2026: M11 Schritt 2d-2b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Frei in zwei Teilen:** erst „Lager wählen“ unter dem Bild des Dings, dann „Pfeile setzen“ am richtigen Modell wie in den Schritten
+    2b-2 und 2c-3. Stimmt das Modell, kommt „Modell richtig.“ mit der Erklärung je Stelle und der Knopf „Weiter: Pfeile setzen“; gelöst
+    ist die Aufgabe erst mit den Pfeilen, Fehler beim Wählen zählen wie Fehler beim Pfeile setzen. Die Lasten sind gegeben: Last an
+    falscher Stelle und Last vergessen bleiben Fehler des geführten Modus (frei bräuchte das ein Ziehen von Lasten, das es noch nicht gibt).
+  - **Überall dieselben Kacheln,** damit die Leiste nichts verrät: sechs Lager mit kleinem Bild (Festlager, Loslager, glatte Fläche,
+    Einspannung, Seil oder Kette, Pendelstütze), ab Stufe 4 je Verbindung vier (Gelenk, feste Ecke, Seil, glatte Berührung). Die Titel
+    nennen die Stelle in Worten wie im geführten Modus („der Fuß auf dem rauen Boden“), nie das Lager. Stufe 1 fragt nur die eine Stelle.
+  - **Richtig ist, was dasselbe überträgt** wie das Lager des Modells: Loslager und glatte Fläche beide (eine Kraft senkrecht zur Fläche,
+    wie schon `jointModelKey`); die Richtung der Kraft kommt erst beim Pfeile setzen. Verglichen wird das Bauteil, nicht das Ergebnis der
+    Rechnung: Ein Festlager an einer glatten Fläche ist falsch, auch wo die zusätzliche Kraft unter diesen Lasten null herauskäme (an den
+    Rohren, an einem Fuß der Stehleiter); ebenso eine Pendelstütze statt einer Kette oder statt Rollen. Am echten Ding gibt es dort weder
+    Reibung noch einen Stab, und genau das soll die Aufgabe üben. Der geführte Modus nimmt solche Modelle weiter nicht unter die vier
+    Antworten (dort entscheidet das ganze Modell).
+  - **Welcher Fehler:** zuerst die Verwechslung, die der geführte Modus an dieser Stelle kennt (gleiche Kachel; sonst eine mit gleich
+    vielen Kräften, damit am rauen Boden jede Kachel mit einer Kraft „Reibung“ heißt), sonst nach einer Tabelle (zu wenig Kräfte am
+    Bolzen: Bolzen; zu viele an einer glatten Fläche: Gleiten; Einspannung an einer drehbaren Stelle; einbetoniert ohne Moment; Kette mit
+    mehr als einer Kraft; Strebe als Seil; Strebe mit zu vielen Größen: zu viele Lagergrößen). Neu ist nur `tm-frei-modell-einwertig` für
+    verwechselte Anschlüsse mit einer Kraft (Rollen oder glatte Fläche, Seil oder Kette, Pendelstütze). „Verbindung vergessen“ gibt es frei
+    nicht, weil jede Verbindung eine eigene Reihe Kacheln hat.
+  - **Gemeinsame Teile, klein und ergänzend:** `FreeTask.picks`/`checkPicks` und `ui/draw/PickPalette.tsx` sind allgemein gebaut (Kacheln
+    mit Bild, je Gruppe eine Wahl); `FreeTaskScreen.tsx` zeigt sie vor den Pfeilen. `arrowFree.ts` und `arrowParts.ts` nehmen statt einer
+    ganzen Aufgabe nur Nummer und Szene; ihre Texte beugen den Namen des Teils („die Leiter“), bei Balken, Winkel und Mast bleibt alles
+    gleich. `hasFreiFreeTask` fällt weg, weil jetzt jede Aufgabe des Freischneidens frei geht.
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Am oberen Scharnier der Tür galt die glatte Fläche als richtig, obwohl das
+    Scharnier die Tür zum Pfosten ziehen muss und eine glatte Fläche nur drückt. Jetzt rechnet die Engine je Loslager nach, ob das Modell
+    mit einer drückenden Berührung an seiner Stelle gültig bleibt (`losPushes`); nur dann gilt auch die glatte Fläche (in den Stufen 4 und
+    5 tragen alle Rollen, `rollersPush`). Der Test rechnet dasselbe unabhängig nach. Der Text von `tm-frei-modell-einwertig` sagt jetzt,
+    dass ein Loslager im Modell in beide Richtungen hält und eine glatte Fläche nur drückt. Zwei Namen passen jetzt auch zu den Kacheln:
+    „Rauer Boden mit nur einer Kraft modelliert“ (vorher „wie glatt“, falsch, wenn jemand ein Seil wählt) und „Kette oder Seil, als hielte
+    es in jeder Richtung“ (vorher „wie ein Festlager“, falsch bei Einspannung oder fester Ecke). „Dein Modell“ heißt „Das Modell“, weil es
+    das Modell der Lösung zeigt; wer die gleichwertige Kachel wählt, liest dazu „In $B$ gilt Loslager wie glatte Fläche …“. Der Vorlesetext
+    „senkrecht zur Leiter“ ist gebeugt. Tests dazu: Meldungen mit falschen, leeren und richtigen Stellen zugleich, Vorlesetexte, die Tür.

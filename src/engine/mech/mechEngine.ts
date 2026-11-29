@@ -15,6 +15,7 @@ import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from 
 import { prepareLetterFreeTask } from './letterFree.ts'
 import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTasks.ts'
 import { type PartsThingTask, buildPartsThingTask } from './thingParts.ts'
+import { prepareThingFree, preparePartsThingFree } from './thingFree.ts'
 import { MODELL_BLOCK, type ThingTask, buildThingTask, isModellRef } from './thingTasks.ts'
 
 // Engine der Tätigkeit „Lagerkräfte“ (M11) für die Oberfläche (ui/courseEngines.ts). Stufen 1 bis 3 rechnen exakt am
@@ -26,7 +27,8 @@ import { MODELL_BLOCK, type ThingTask, buildThingTask, isModellRef } from './thi
 // „Welcher Pfeil ist falsch?“ seit Schritt 2b-1; frei „Pfeile setzen“ seit Schritt 2b-2, arrowFree.ts; Stufe 4 mit zwei Teilen und
 // einem Gelenk seit Schritt 2c-1, freeBodyParts.ts; Stufe 5 mit drei Teilen und zwei Gelenken seit Schritt 2c-2a,
 // freeBodyThree.ts; „Vom echten Ding zum Modell“ in den Stufen 1 bis 3 seit Schritt 2d-1, thingTasks.ts, in den Stufen 4 und 5
-// mit Dingen aus mehreren Teilen seit Schritt 2d-2a, thingParts.ts).
+// mit Dingen aus mehreren Teilen seit Schritt 2d-2a, thingParts.ts; frei seit Schritt 2d-2b: erst Lager wählen, dann Pfeile setzen,
+// thingFree.ts).
 
 // alle Bausteine des Freischneidens: die Anschlüsse (Stufen 1 bis 3), „Gelenke und mehrere Teile“ (ab Stufe 4) und „Vom echten
 // Ding zum Modell“ (Stufen 1 bis 3, Schritt 2d-1)
@@ -102,12 +104,10 @@ export function nextFreiSeed(level: Level, parts?: ReadonlySet<string>): number 
   return draw()
 }
 
-// „Vom echten Ding zum Modell“ (Schritte 2d-1, 2d-2a) hat noch keinen freien Modus: Der Knopf „Frei“ geht dort geführt weiter
-export const hasFreiFreeTask = (ref: TaskRef): boolean => !isModellRef(ref)
-
 // Freier Modus seit Schritt 2b-2: „Pfeile setzen“ (arrowFree.ts); Stufen 4 und 5 an mehreren Teilen seit Schritt 2c-3
-// (arrowParts.ts)
+// (arrowParts.ts); „Vom echten Ding zum Modell“ seit Schritt 2d-2b: erst Lager wählen, dann Pfeile setzen (thingFree.ts)
 export function prepareFreiFree(ref: TaskRef): FreeTask {
+  if (isModellRef(ref)) return ref.level <= 3 ? prepareThingFree(buildThingTask(ref)) : preparePartsThingFree(buildPartsThingTask(ref))
   if (ref.level >= 4) {
     const task = buildFrei(ref)
     if (!('scene' in task) && !('thing' in task)) return prepareArrowPartsTask(task)

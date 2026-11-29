@@ -6,7 +6,7 @@ import { varietyStats } from '../tasks/variety.ts'
 import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import type { PairLink } from './freeBodyPair.ts'
-import { buildMechTask, hasFreiFreeTask, nextFreiSeed } from './mechEngine.ts'
+import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
 import { thingExtent } from './thingFigure.ts'
 import { CARD_MODELL_TEILE, MODELL_PARTS_RULES, type MVariant, PARTS_THINGS_AT, type PartsThingTask, buildPartsThingTask } from './thingParts.ts'
@@ -374,12 +374,11 @@ describe('Dinge aus mehreren Teilen: Schritte', () => {
 // ---------------------------------------------------------------- Nummern, Auswahl, Abwechslung
 
 describe('Dinge aus mehreren Teilen: Nummern, Auswahl, Abwechslung', () => {
-  it('Nummer mit Baustein hin und zurück, über die Engine der Tätigkeit dieselbe Aufgabe, nur geführt', () => {
+  it('Nummer mit Baustein hin und zurück, über die Engine der Tätigkeit dieselbe Aufgabe', () => {
     const ref = { level: 4 as Level, seed: blockSeed(MODELL_BLOCK, 4711) }
     expect(formatTaskNumber(ref)).toBe('modell.4-4711')
     expect(parseTaskNumber('modell.4-4711')).toEqual(ref)
     expect(buildMechTask(ref).form).toBe(buildPartsThingTask(ref).form)
-    expect(hasFreiFreeTask(ref)).toBe(false)
   })
 
   it('spielbar in den Stufen 4 und 5, immer allein; neue Nummern nur mit angekreuzten Bausteinen', () => {

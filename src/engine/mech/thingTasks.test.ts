@@ -5,8 +5,9 @@ import { type Level, blockSeed, formatTaskNumber, parseTaskNumber } from '../tas
 import { varietyStats } from '../tasks/variety.ts'
 import { MECH_ERROR_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
-import { buildMechTask, hasFreiFreeTask, nextFreiSeed } from './mechEngine.ts'
+import { buildMechTask, nextFreiSeed } from './mechEngine.ts'
 import type { PLoad, Pt } from './planar.ts'
+import { MODELL_FREE_RULES } from './thingFree.ts'
 import { thingExtent } from './thingFigure.ts'
 import { CARD_MODELL, MODELL_BLOCK, MODELL_RULES, THINGS_AT, type ThingTask, buildThingTask } from './thingTasks.ts'
 
@@ -280,7 +281,8 @@ describe('Vom echten Ding zum Modell: Schritte', () => {
     }
     expect([...seen].sort()).toEqual([...MODELL_RULES].sort())
     const card = MECH_CARD_LIST.find((c) => c.id === CARD_MODELL)!
-    expect([...card.errors].sort()).toEqual([...MODELL_RULES].sort())
+    // dazu der Fehler, den nur der freie Modus erkennt (Schritt 2d-2b, thingFree.test.ts)
+    expect([...card.errors].sort()).toEqual([...MODELL_RULES, ...MODELL_FREE_RULES].sort())
     for (const r of MODELL_RULES) expect(r.startsWith('tm-frei-'), r).toBe(true)
   })
 
@@ -299,13 +301,11 @@ describe('Vom echten Ding zum Modell: Schritte', () => {
 // ---------------------------------------------------------------- Nummern, Auswahl, Abwechslung
 
 describe('Vom echten Ding zum Modell: Nummern, Auswahl, Abwechslung', () => {
-  it('Nummer mit Baustein hin und zurück, über die Engine der Tätigkeit dieselbe Aufgabe, nur geführt', () => {
+  it('Nummer mit Baustein hin und zurück, über die Engine der Tätigkeit dieselbe Aufgabe', () => {
     const ref = { level: 2 as Level, seed: blockSeed(MODELL_BLOCK, 4711) }
     expect(formatTaskNumber(ref)).toBe('modell.2-4711')
     expect(parseTaskNumber('modell.2-4711')).toEqual(ref)
     expect(buildMechTask(ref).form).toBe(buildThingTask(ref).form)
-    expect(hasFreiFreeTask(ref)).toBe(false)
-    expect(hasFreiFreeTask({ level: 2, seed: blockSeed('kontakt', 4711) })).toBe(true)
   })
 
   it('spielbar in den Stufen 1 bis 3, immer allein; neue Nummern nur mit angekreuzten Bausteinen', () => {

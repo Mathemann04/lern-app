@@ -3,8 +3,8 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
-fertig, 2d-1 fertig (28.11.2026), 2d-2a fertig (29.11.2026), als Nächstes Schritt 2d-2b (frei: Lager selbst wählen, dann Pfeile
-setzen).
+fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), als Nächstes Schritt 2d-3 (Lagerkräfte ab Stufe 3 beginnen
+mit dem Freischneiden).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -226,7 +226,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2d-2a, 64 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2d-2b, 65 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -266,11 +266,13 @@ je Schritt.
   `tm-frei-modell-gleiten` (glatt, lose aufgelegt oder auf Rollen als Festlager), `tm-frei-modell-bolzen` (Bolzen, Achse oder
   tragendes Scharnier mit nur einer Kraft), `tm-frei-modell-eingespannt` (drehbare Stelle als Einspannung),
   `tm-frei-modell-moment` (einbetoniert ohne Moment), `tm-frei-modell-richtung` (die eine Kraft in falscher Richtung),
-  `tm-frei-modell-kette` (Kette oder Seil wie ein Festlager), `tm-frei-modell-strebe` (gedrückte Strebe als Seil),
+  `tm-frei-modell-kette` (Kette oder Seil, als hielte es in jeder Richtung), `tm-frei-modell-strebe` (gedrückte Strebe als Seil),
   `tm-frei-modell-unbestimmt` (oberes Scharnier der Tür als Festlager: zu viele Lagergrößen), `tm-frei-modell-last` (Last an
   falscher Stelle, immer mit anderer Wirkungslinie), `tm-frei-modell-fehlt` (Last vergessen).
 - Dinge aus mehreren Teilen (Schritt 2d-2a, falsche Modelle): `tm-frei-modell-starr` (Gelenk zwischen zwei Teilen als feste
   Ecke), `tm-frei-modell-verbindung` (Verbindung zwischen zwei Teilen vergessen, etwa das Seil der Stehleiter).
+- Lager selbst wählen (Schritt 2d-2b, frei): `tm-frei-modell-einwertig` (Anschluss mit einer Kraft verwechselt: Rollen oder glatte
+  Fläche, Seil oder Kette, Pendelstütze). Die übrigen Verwechslungen nennen die Fehler der Schritte 2d-1 und 2d-2a.
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -508,6 +510,16 @@ dunkel), Pull Request.
      getrennte Teile bzw. Teil für Teil), am Ergebnis „Lager lösen“. Neue Bildteile Rohr und Wind (`ThingFigure.tsx`), zwei neue
      Fehler, Lernkarte „Echte Dinge aus mehreren Teilen“. Die Zange kommt hier nicht (siehe docs/ENTSCHEIDUNGEN.md, 29.11.2026).
    - **2d-2b:** frei in allen Stufen des Bausteins: erst die Lager selbst wählen (an jeder Stelle des Dings), dann Pfeile setzen.
+     **Gebaut (29.11.2026):** `thingFree.ts`. Unter dem Bild des Dings je Stelle eine Reihe Kacheln, überall dieselben sechs mit kleinem
+     Bild (Festlager, Loslager, glatte Fläche, Einspannung, Seil oder Kette, Pendelstütze), ab Stufe 4 dazu je Verbindung zwischen den
+     Teilen vier (Gelenk, feste Ecke, Seil, glatte Berührung); Stufe 1 nur die gefragte Stelle. Richtig ist eine Kachel, wenn sie dasselbe
+     überträgt wie das Lager des Modells (Loslager und glatte Fläche beide, die glatte Fläche aber nur, wo die Kraft drückt: am oberen
+     Scharnier der Tür nur das Loslager); die Richtung kommt erst beim Pfeile setzen. Prüfen nennt je
+     falscher Stelle einen Fehler: zuerst die Verwechslung, die der geführte Modus an dieser Stelle kennt (gleiche Kachel, sonst gleich
+     viele Kräfte, etwa „Reibung“ am rauen Boden), sonst nach dem Vergleich der beiden Anschlüsse. Ist alles richtig: „Modell richtig.“ mit
+     Erklärung je Stelle, dann „Weiter: Pfeile setzen“ am Modell wie in Schritt 2b-2 bzw. 2c-3 (erst das löst die Aufgabe). Lösungsweg: das
+     Modell, dann die Kräfte. Die Lasten sind frei gegeben (ihre Fehler bleiben im geführten Modus). Ein neuer Fehler
+     `tm-frei-modell-einwertig` (Loslager, glatte Fläche, Seil und Pendelstütze verwechselt), auf der Karte „Vom echten Ding zum Modell“.
    - **2d-3:** Die Lagerkraft-Aufgaben beginnen ab Stufe 3 mit dem Freischneiden (erst das Freikörperbild wählen, dann
      rechnen).
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,

@@ -644,7 +644,7 @@ test('Freischneiden frei, Stufe 1: von der Seite der Tätigkeit „Pfeile selbst
   const errors = collectErrors(page)
   await page.goto('./#/thema/tm-frei')
   await page.getByRole('radio', { name: /^Stufe 1/ }).check({ force: true })
-  // „Vom echten Ding zum Modell“ (Schritt 2d-1) gibt es nur geführt: abwählen, sonst käme manchmal eine geführte Aufgabe
+  // „Vom echten Ding zum Modell“ beginnt frei mit „Lager wählen“ (Schritt 2d-2b): abwählen, hier geht es nur um die Pfeile
   await page.getByRole('checkbox', { name: 'Vom echten Ding zum Modell', exact: true }).uncheck()
   await page.getByText('Pfeile selbst setzen').click()
   await page.getByRole('link', { name: /^Stufe 1 frei üben/ }).click()
@@ -1005,22 +1005,113 @@ for (const [level, seed, spots] of [
     expect(errors).toEqual([])
   })
 
-test('Vom echten Ding zum Modell: frei geht geführt weiter, Lernkarte mit Bild des Dings', async ({ page }) => {
+test('Vom echten Ding zum Modell: Lernkarten mit Bild des Dings', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/frei/tm-frei/modell.2-2')
-  await expect(page.locator('[data-testid="statics"][data-thing]')).toBeVisible()
-  await expect(answers(page)).toHaveCount(4)
   await page.goto('./#/karten/mechanik/tm-modell')
   await expect(page.getByRole('heading', { name: 'Vom echten Ding zum Modell' })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-thing]').first()).toBeVisible()
   await expectCleanPage(page, 'Lernkarte Modell')
-  // Schritt 2d-2a: Karte zu Dingen aus mehreren Teilen, frei auch in Stufe 5 geführt
+  // Schritt 2d-2a: Karte zu Dingen aus mehreren Teilen
   await page.goto('./#/karten/mechanik/tm-modell-teile')
   await expect(page.getByRole('heading', { name: 'Echte Dinge aus mehreren Teilen' })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-thing]').first()).toBeVisible()
   await expectCleanPage(page, 'Lernkarte Modell mehrere Teile')
-  await page.goto('./#/frei/tm-frei/modell.5-2')
+  expect(errors).toEqual([])
+})
+
+// Frei (Schritt 2d-2b): erst je Stelle ein Lager wählen (sechs Kacheln, ab Stufe 4 je Verbindung vier), dann Pfeile setzen
+const pick = (page: Page, group: string, option: string) => page.locator(`[data-pick-group="${group}"] [data-pick="${option}"]`)
+const check = (page: Page) => page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+
+test('Vom echten Ding zum Modell frei, Stufe 2: Lager wählen mit typischem Fehler, dann Pfeile setzen', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // Leiter: A Fuß auf rauem Boden (Festlager), B oberes Ende an der glatten Wand
+  await page.goto('./#/frei/tm-frei/modell.2-6')
+  await expect(page.getByText('Mach aus dem echten Ding ein Modell und schneide es frei', { exact: true })).toBeVisible()
   await expect(page.locator('[data-testid="statics"][data-thing]')).toBeVisible()
-  await expect(answers(page)).toHaveCount(4)
+  await expect(page.getByTestId('arrow-palette')).toHaveCount(0)
+  const palette = page.getByTestId('pick-palette')
+  await expect(palette.locator('fieldset')).toHaveCount(2)
+  await expect(palette.locator('[data-pick-group="A"] [data-pick]')).toHaveCount(6)
+  await expect(palette.locator('[data-icon="fest"]').first()).toBeVisible()
+  await expectCleanPage(page, 'Lager wählen leer')
+  await check(page)
+  await expect(page.getByText('Noch nichts gewählt.')).toBeVisible()
+  // erst nur B: „Bisher richtig“, A gelb markiert
+  await pick(page, 'B', 'glatt').click()
+  await expect(pick(page, 'B', 'glatt')).toHaveAttribute('aria-checked', 'true')
+  await check(page)
+  await expect(page.getByText('Bisher richtig.')).toBeVisible()
+  await expect(page.locator('[data-pick-group="A"][data-marked="amber"]')).toHaveCount(1)
+  // der raue Boden als glatte Fläche ist der typische Fehler
+  await pick(page, 'A', 'glatt').click()
+  await check(page)
+  await expect(page.getByText('Typischer Fehler: Rauer Boden mit nur einer Kraft modelliert.')).toBeVisible()
+  await expect(page.locator('[data-pick-group="A"][data-marked="red"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/Reibung/).first()).toBeVisible()
+  await expectCleanPage(page, 'Lager wählen falsch')
+  // richtig: Festlager in A, an der glatten Wand gilt auch das Loslager
+  await pick(page, 'A', 'fest').click()
+  await pick(page, 'B', 'los').click()
+  await check(page)
+  await expect(page.getByText('Modell richtig.')).toBeVisible()
+  await expect(page.getByText(/gilt Loslager wie glatte Fläche/)).toBeVisible()
+  await expect(pick(page, 'A', 'fest')).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Prüfen', exact: true })).toHaveCount(0)
+  await expectCleanPage(page, 'Modell richtig')
+  await page.getByRole('button', { name: 'Weiter: Pfeile setzen' }).click()
+  // jetzt das Modell im Bild und die Pfeile darunter
+  const figure = page.getByRole('figure', { name: 'Dein Freikörperbild' })
+  await expect(figure).toBeVisible()
+  await expect(page.getByTestId('pick-palette')).toHaveCount(0)
+  await expect(page.getByTestId('arrow-palette').locator('fieldset')).toHaveCount(2)
+  await expect(page.getByText(/Das Modell: Festlager in/)).toBeVisible()
+  await tapTile(page, 'A:h')
+  await tapTile(page, 'A:v')
+  await setTile(page, 'B:h', 'nach links')
+  await expect(figure.locator('[data-reaction]')).toHaveCount(3)
+  await check(page)
+  await expect(correctFeedback(page)).toBeVisible()
+  await expect(page.getByTestId('release-play')).toBeVisible()
+  await expectCleanPage(page, 'Pfeile am Modell richtig')
+  // Lösungsweg: erst das Modell, dann je Stelle die Kräfte
+  await page.getByRole('button', { name: 'Lösungsweg ansehen' }).click()
+  const path = page.getByRole('region', { name: 'Lösungsweg' })
+  await expect(path.getByText('Modell', { exact: true }).first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Vom echten Ding zum Modell frei, Stufe 4: Gelenk als feste Ecke, dann Teile freischneiden', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // Brücke über zwei Felder: A Lagerbock mit Bolzen, B und C Rollen, G Bolzen zwischen den beiden Teilen der Fahrbahn
+  await page.goto('./#/frei/tm-frei/modell.4-1')
+  await expect(page.getByTestId('pick-section')).toHaveText(['Lager', 'Verbindungen zwischen den Teilen'])
+  await expect(page.locator('[data-pick-group="G"] [data-pick]')).toHaveCount(4)
+  const wrong: readonly (readonly [string, string])[] = [
+    ['A', 'fest'],
+    ['B', 'los'],
+    ['C', 'los'],
+    ['G', 'starr'],
+  ]
+  for (const [g, o] of wrong) await pick(page, g, o).click()
+  await check(page)
+  await expect(page.getByText('Typischer Fehler: Gelenk als feste Verbindung.')).toBeVisible()
+  await expect(page.getByText(/Er steckt in .*stimmt es\./)).toBeVisible()
+  await expectCleanPage(page, 'Gelenk als feste Ecke')
+  await pick(page, 'G', 'gelenk').click()
+  await check(page)
+  await expect(page.getByText('Modell richtig.')).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter: Pfeile setzen' }).click()
+  await expect(page.getByTestId('arrow-section')).toHaveText(['Linker Teil', 'Rechter Teil'])
+  const ids = ['A:h', 'A:v', 'B:v', 'G@0:h', 'G@0:v', 'C:v']
+  for (const id of ids) await tapTile(page, id)
+  await setTile(page, 'G@1:h', 'nach links')
+  await setTile(page, 'G@1:v', 'nach unten')
+  await check(page)
+  await expect(correctFeedback(page)).toBeVisible()
+  await expectCleanPage(page, 'Teile am Modell richtig')
   expect(errors).toEqual([])
 })

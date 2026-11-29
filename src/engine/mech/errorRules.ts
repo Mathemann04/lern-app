@@ -489,7 +489,7 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   // ---------------------------------------------------------------- Vom echten Ding zum Modell (Schritt 2d-1): falsche Modelle
   {
     id: 'tm-frei-modell-reibung',
-    name: 'Rauen Boden wie glatt modelliert',
+    name: 'Rauer Boden mit nur einer Kraft modelliert',
     wrongFormula: T`\text{Fuß auf rauem Boden als Loslager}`,
     why: {
       detailed: T`Rau heißt: Es gibt **Reibung**. Der Boden drückt den Fuß nach oben und hält ihn zugleich **längs des Bodens** fest, sonst rutschte er weg. Das sind zwei Kräfte; ein Modell mit nur einer Kraft an dieser Stelle hält den Fuß in einer Richtung nicht: Er rutschte weg oder sänke ein.`,
@@ -543,10 +543,10 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   },
   {
     id: 'tm-frei-modell-kette',
-    name: 'Kette oder Seil wie ein Festlager',
+    name: 'Kette oder Seil, als hielte es in jeder Richtung',
     wrongFormula: T`\text{Kette als Festlager}`,
     why: {
-      detailed: T`Eine **Kette** oder ein **Seil** hält nur **in seiner eigenen Richtung**, und nur auf **Zug**: Es überträgt genau eine Kraft längs der Kette. Ein Festlager hielte in jeder Richtung fest; das Modell bekäme mehr Lagergrößen, als die Kette aufnehmen kann.`,
+      detailed: T`Eine **Kette** oder ein **Seil** hält nur **in seiner eigenen Richtung**, und nur auf **Zug**: Es überträgt genau eine Kraft längs der Kette. Ein Festlager, ein Gelenk oder eine Einspannung hielte in jeder Richtung fest; das Modell bekäme mehr Lagergrößen, als die Kette aufnehmen kann.`,
       short: 'Kette: eine Kraft längs der Kette.',
     },
   },
@@ -603,6 +603,16 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
     why: {
       detailed: T`Ins Modell gehört **jede Verbindung zwischen den Teilen**, auch ein Seil, eine Kette oder ein Gurt. Das Seil einer Stehleiter hält die Schenkel zusammen: Ohne es rutschten die Füße auf dem glatten Boden **auseinander**, das Modell wäre **beweglich**.`,
       short: 'Jede Verbindung gehört hinein.',
+    },
+  },
+  // ---------------------------------------------------------------- frei: Lager selbst wählen (Schritt 2d-2b)
+  {
+    id: 'tm-frei-modell-einwertig',
+    name: 'Falscher Anschluss mit einer Kraft',
+    wrongFormula: T`\text{Rollen als Seil}`,
+    why: {
+      detailed: T`Loslager, glatte Fläche, Seil und Pendelstütze übertragen je **eine Kraft**, aber jedes auf seine Art: Ein Loslager (Rollen, ein Stift, der in seiner Hülse gleiten kann) hält senkrecht zur Gleitfläche, im Modell in **beide Richtungen**; eine glatte Fläche kann nur **drücken**; ein Seil oder eine Kette kann nur **ziehen**, längs seiner selbst; eine Pendelstütze (ein steifer Stab mit einem Gelenk an jedem Ende) zieht oder drückt **längs des Stabs**. Welches davon passt, zeigt das echte Ding: Rollen oder ein gleitender Stift, eine glatte Fläche, ein Seil oder eine Kette, ein steifer Stab? Muss die Stelle das Teil zu sich heranziehen, wie das obere Scharnier einer Tür, passt keine glatte Fläche.`,
+      short: 'Rollen, Fläche, Seil oder Stab?',
     },
   },
 ]

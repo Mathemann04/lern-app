@@ -11,6 +11,7 @@ import { FREI_BLOCK_IDS, type FreiTask, allOf, buildFreiTask } from './freeBodyT
 import { prepareFreiFree } from './mechEngine.ts'
 import type { Pt } from './planar.ts'
 import type { PlanarFigure, PlanarReaction } from './planarFigure.ts'
+import { MODELL_FREE_RULES } from './thingFree.ts'
 import { MODELL_PARTS_RULES } from './thingParts.ts'
 import { MODELL_RULES } from './thingTasks.ts'
 
@@ -350,7 +351,7 @@ describe('Pfeile setzen: Prüfen', () => {
       }
     }
     // ohne die Fehler an mehreren Teilen: die prüft arrowParts.test.ts (Schritt 2c-3)
-    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id) && !THREE_RULES.includes(id) && !PAIR_RULES.includes(id) && !MODELL_RULES.includes(id) && !MODELL_PARTS_RULES.includes(id))
+    const all = ERRORS_BY_COURSE['tm-frei'].map((r) => r.id).filter((id) => id !== 'tm-frei-lager-bleibt' && id !== 'tm-frei-wertigkeit' && !PARTS_RULES.includes(id) && !THREE_RULES.includes(id) && !PAIR_RULES.includes(id) && !MODELL_RULES.includes(id) && !MODELL_FREE_RULES.includes(id) && !MODELL_PARTS_RULES.includes(id))
     expect([...seen].sort()).toEqual([...all].sort())
   })
 

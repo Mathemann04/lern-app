@@ -101,9 +101,12 @@ function shiftLoad(l: PLoad, d: number): PLoad {
   return { ...l, at: shiftPt(l.at, d) }
 }
 
-type AnyTask = PartsTask | ThreeTask | PairTask
+// Was die Leiste über eine Aufgabe wissen muss: Nummer, Ergebnis in Worten und Szene (eine Aufgabe zum Freischneiden der Stufen 4 und
+// 5 oder das Modell eines echten Dings aus mehreren Teilen, thingFree.ts)
+type Base = Pick<PartsTask, 'ref' | 'resultText'>
+export type PartsSource = (Base & Pick<PartsTask, 'partsScene'>) | (Base & Pick<ThreeTask, 'threeScene'>) | (Base & Pick<PairTask, 'pairScene'>)
 
-function modelOf(task: AnyTask): Model {
+function modelOf(task: PartsSource): Model {
   const base = { level: task.ref.level, seed: task.ref.seed, resultText: task.resultText ?? '' }
   if ('partsScene' in task) {
     const s = task.partsScene
@@ -494,7 +497,7 @@ const INSTRUCTION: Readonly<Record<Plan, string>> = {
 }
 
 // Freier Modus der Stufen 4 und 5; „Lösungsweg aufdecken“ zeigt die Schritte des geführten Modus (das Ganze, dann Teil für Teil)
-export function prepareArrowPartsTask(task: AnyTask): FreeTask {
+export function prepareArrowPartsTask(task: PartsSource): FreeTask {
   const m = modelOf(task)
   const slots = slotsOf(m)
   return {

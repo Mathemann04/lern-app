@@ -2080,12 +2080,12 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_FREI,
             title: 'Freischneiden',
-            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk und echte Dinge wie Leiter, Brücke oder Kran als Modell. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen',
+            description: 'Lager, Seile, Federn und glatte Flächen durch ihre Kräfte ersetzen: welche Kräfte, welche Wertigkeit, welches Freikörperbild ist richtig? Auch zwei Teile mit Gelenk und echte Dinge wie Leiter, Brücke oder Kran als Modell. Mit Bildern zum Auswählen, frei mit selbst gesetzten Pfeilen und bei echten Dingen selbst gewählten Lagern',
             icon: 'freebody',
             tone: 'orange',
             cards: 'mechanik',
             levels: freiLevels,
-            // freier Modus seit Schritt 2b-2: Pfeile setzen (engine/mech/arrowFree.ts)
+            // freier Modus seit Schritt 2b-2: Pfeile setzen (engine/mech/arrowFree.ts); echte Dinge seit 2d-2b: erst Lager wählen (thingFree.ts)
             free: true,
             freeHint: 'Pfeile selbst setzen',
             focus: false,

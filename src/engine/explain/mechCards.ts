@@ -94,6 +94,7 @@ export const MECH_CARD_LIST: readonly Card[] = [
       'tm-frei-modell-unbestimmt',
       'tm-frei-modell-last',
       'tm-frei-modell-fehlt',
+      'tm-frei-modell-einwertig',
     ],
   },
   // Schritt 2d-2a: echte Dinge aus mehreren Teilen (Stufen 4 und 5)
