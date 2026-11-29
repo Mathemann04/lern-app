@@ -48,6 +48,9 @@ Sitzung mit `npm run e2e` auf Port 4173, nimmt Playwright deren Server; deshalb 
 lieber, statt den falschen Stand zu prüfen). Besser einen eigenen Port wählen: `E2E_PORT=<frei> npx playwright test`
 (seit 22.11.2026, Standard 4173; auch beim Entwicklungsserver nie 5173, 5199 oder 5287 annehmen, dort laufen oft andere
 Sitzungen). In Git Bash vor `BASE_PATH=/lern-app/` immer `export MSYS_NO_PATHCONV=1`, auch vor `npx playwright test`.
+Auch ein selbst gewählter Port kann belegt sein (29.11.2026, Spur D, Port 4391: 212 Tests scheiterten, weil Playwright einen fremden
+Server mit älterem Stand nahm; erkennbar daran, dass hinter einer Aufgabennummer eine andere Aufgabe steht). Dann die gescheiterten
+Tests mit einem anderen Port wiederholen: `E2E_PORT=<frei> npx playwright test --last-failed`.
 
 ## Einrichtung (einmal, von Claude auf dem PC)
 
