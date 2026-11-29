@@ -1,5 +1,5 @@
 import { type ForceArrow, type ForceFigure, type ForcePlay, type ForceTilt, type Pt, type SceneProp, type SlopeSpec, G, add, dir, bodiesOf, onBox, placeLabels, placeMotion, playFrame, rad, spanGeometry, tipOf, viewOf } from './forces.ts'
-import { numLatex } from './gravity.ts'
+import { numLatex, plainLatex } from './gravity.ts'
 
 // Bild „Schiefe Ebene“ (Physik, M10 Schritt 3c-1) als reine Daten: Keil mit dem Winkel am Fuß (links), der Körper auf der Ebene,
 // die Gewichtskraft mit ihren Komponenten (Hangabtrieb längs der Ebene, F_G,⊥ in die Ebene hinein; dünn und gestrichelt mit
@@ -186,7 +186,8 @@ export function tiltFigure(tilt: ForceTilt, beta: number): ForceFigure {
     dirs: [{ x: 0, y: 0 }, dir(180 + beta)],
     groups: props.map((_, i) => (moving.includes(i) ? 1 : 0)),
     arrowGroups: Object.fromEntries(arrows.map((a) => [a.id, 1])),
-    travel: AT * L - W / 2 - 8,
+    // bis kurz vor den Namen des Winkels am Fuß
+    travel: 0.28 * L,
     a: f.a,
     duration: 1,
     words: '',
@@ -234,19 +235,20 @@ export function tiltReadout(tilt: ForceTilt, beta: number): { readonly lines: re
   const f = slopeForces(spec, beta)
   const angle = T`\alpha = ${degLatex(beta)}`
   const first = T`${angle} \quad ${FH_TEX} = ${force(spec, f.FH)} \quad ${FN_TEX} = ${force(spec, f.FN)}`
-  const muH = spec.muH !== undefined ? n3(spec.muH) : ''
+  // Reibungszahl wie gegeben (höchstens drei Nachkommastellen), nicht auf drei gültige Ziffern aufgefüllt
+  const muH = spec.muH !== undefined ? plainLatex(spec.muH) : ''
   switch (f.state) {
     case 'glatt':
       return { lines: [first, T`a = g\sin\alpha = ${accel(f.a)}`], state: f.state, words: `Neigung ${spoken(beta)} Grad: Ohne Reibung rutscht der Körper hinab.` }
     case 'haftet':
       return {
-        lines: [first, T`\tan\alpha = ${n3(tand(beta))} \le \mu_\mathrm{H} = ${muH}\colon\ \text{haftet},\ ${FRH_TEX} = ${FH_TEX}`],
+        lines: [first, T`\tan\alpha = ${n3(tand(beta))} \le \mu_\mathrm{H} = ${muH}`, T`\text{haftet:}\ ${FRH_TEX} = ${FH_TEX}`],
         state: f.state,
         words: `Neigung ${spoken(beta)} Grad: Der Körper haftet, die Haftreibung ist so groß wie der Hangabtrieb.`,
       }
     case 'rutscht':
       return {
-        lines: [first, T`\tan\alpha = ${n3(tand(beta))} > \mu_\mathrm{H} = ${muH}\colon\ \text{rutscht},\ a = ${accel(f.a)}`],
+        lines: [first, T`\tan\alpha = ${n3(tand(beta))} > \mu_\mathrm{H} = ${muH}`, T`\text{rutscht:}\ a = ${accel(f.a)}`],
         state: f.state,
         words: `Neigung ${spoken(beta)} Grad: Der Körper rutscht, die Haftreibung reicht nicht mehr.`,
       }

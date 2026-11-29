@@ -3644,3 +3644,37 @@ Neue Entscheidungen unten anfügen.
     Stehleiter und Rohre sind Ausnahmen unter senkrechten Lasten. Der Text „Gelenk als feste Ecke“ nennt jetzt das Moment, das es am Ding
     nicht gibt, und die unbestimmte Seilkraft der Stehleiter. Verschobene Lasten liegen nie auf einem Lager (vorher an der Klappbrücke
     manchmal genau auf der Einspannung); bei den Rohren sagt der Text, welches Rohr welches Gewicht hat.
+- 29.11.2026: M10 Schritt 3c-1 (Schiefe Ebene, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Schritt 3c geteilt** wie 3a und 3b: 3c-1 „Schiefe Ebene“ (Zerlegung, Neigung aus Maßen, Haften und Gleiten auf der Schräge,
+    zusätzliche Kraft am Hang, Bild mit Neigungsregler), 3c-2 „Reibung“ (Reibung bei wachsender Zugkraft mit Bild „Reibungskraft gegen
+    Zugkraft“, Haft-, Gleit- und Rollreibung auf waagerechter Unterlage, schräg gezogen, Wissensfragen zu Fläche, Verformung,
+    Stick-Slip und Stribeck-Kurve). Jeder Teil bringt ein eigenes Bild und passt in eine Sitzung. Reibung auf der Schräge gehört zu
+    3c-1, weil PHYSIK.md sie bei der schiefen Ebene führt (Grenzwinkel, $a = g\,(\sin\alpha - \mu_\mathrm{G}\cos\alpha)$).
+  - **Zeichen wie in der Vorlesung:** $F_\mathrm{H}$ ist der Hangabtrieb, $F_{\mathrm{G},\perp}$ der Teil senkrecht zur Ebene, Reibung
+    $F_\mathrm{RH}$ und $F_\mathrm{RG}$ mit $\mu_\mathrm{H}$ und $\mu_\mathrm{G}$, Grenzwinkel $\alpha_\mathrm{grenz}$ (im Lehrbuch heißt
+    $F_\mathrm{H}$ die Haftreibung; „Seile und Rollen“ nutzt $F_\mathrm{H}$ für die Haftreibung am Tisch, dort gibt es keinen Hangabtrieb).
+  - **Bild „Schiefe Ebene“ als Freikörperbild** (Keil mit Winkel am Fuß, Körper auf 60 % der Ebene): Komponenten der Gewichtskraft dünn
+    und gestrichelt in ihrer Farbe mit gestrichelten Hilfslinien zur Spitze von $F_\mathrm{G}$ (sie sind keine zusätzlichen Kräfte; neu
+    `ForceArrow.component`). In den Schritten nur Körper und $F_\mathrm{G}$, bei der Neigung aus Maßen die Maßlinien $h$ und $l$ bzw. $b$
+    und der Winkel als $\alpha$. Beim Ergebnis (geführt, frei, Lernkarte) der **Regler „Neigung verändern“** (`ForceFigure.tilt`): ohne
+    Raster, Bereich von etwa $5^\circ$ bis $50^\circ$ (waagerechte Kraft bis $45^\circ$), Start beim Winkel der Aufgabe, „Zurück auf …“;
+    zu jedem Winkel rechnet die Engine Bild und Anzeige neu, der Ausschnitt ist fest (alle Winkel und das Ende des Rutschens), damit
+    nichts springt. Mit Reibung haftet der Körper bis zum Grenzwinkel (Haftreibung so lang wie der Hangabtrieb), darüber rutscht er
+    (Gleitreibung, Pfeil $a$); „Loslassen“ lässt ihn dann ein Stück hinabgleiten (gleichmäßig beschleunigt, 1,4 s, bei „Bewegung
+    reduzieren“ sofort), haftet er, ist der Knopf grau mit „Haftet“. Die Anzeige nennt $\alpha$, $F_\mathrm{H}$, $F_\mathrm{N}$ und je nach
+    Fall $\tan\alpha$ gegen $\mu_\mathrm{H}$, $a$, die Seilkraft, die waagerechte Kraft oder den Weg hinauf. Die Messung der
+    Gleitreibungszahl zeigt das fertige Bild ohne Regler (die Haftreibungszahl ist dort nicht bekannt).
+  - **Zwei Rechenarten statt einer pro Thema:** „hangabtrieb“ (ohne Reibung) und „rutschen“ (mit Reibung), je acht Arten über drei
+    Stufen; auf Klausurniveau Ansatz längs der Ebene, allgemein lösen, Grenzfall, einsetzen. Die Neigung kommt als Winkel, als Höhe und
+    Länge, als Höhe und waagerechte Strecke oder als Steigung in Prozent (Straße, Standseilbahn, Slipanlage, Rollstuhlrampe).
+  - **Glaubhafte Situationen:** „liegt ruhig“ nur, wenn $\tan\alpha$ höchstens 85 % von $\mu_\mathrm{H}$ ist; „rutscht hinab“ nur bei
+    mindestens 10 % darüber (sonst entschiede die Rundung); Reibungszahlen im üblichen Bereich (Holz auf Holz, Kufen auf Schnee …), immer
+    beide genannt, damit „Haftreibungszahl beim Gleiten“ und umgekehrt als Fehler dastehen. Die Messung nimmt nur Werte mit
+    $\mu_\mathrm{G}$ mindestens 35 % von $\tan\alpha$, sonst hinge das Ergebnis zu stark an der Rundung von $a$.
+  - **Fehler aus „Seile und Rollen“ übernommen**, wo ihr Text allgemein passt (Haftreibung immer am Höchstwert, Haft- und
+    Gleitreibungszahl verwechselt, Haftreibung ohne Höchstwert, Gleitreibung gleich der ziehenden Kraft, Reibung vergessen), dazu
+    Bogenmaß und „ganze Kraft statt Komponente“ aus 3b-1; 15 eigene Fehler `phys-se-…`. Masse in Gramm oder Tonnen wird nicht in einen
+    späteren Schritt weitergerechnet (das gäbe einen halb falschen Wert, den niemand so ausrechnet).
+  - **Fragen ab Nummer 1111** (wie Federn ab 1101): zehn Fragen, 16 neue Denkfehler, dazu „Hangabtrieb als eigene Kraft“ und „Normalkraft
+    immer gleich der Gewichtskraft“ aus 3a-1.

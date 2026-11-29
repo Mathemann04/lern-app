@@ -22,6 +22,10 @@ type Props = {
   verdicts?: Readonly<Record<string, ForceVerdict>>
   onToggle?: (id: string) => void
   label?: string
+  // seit Schritt 3c-1: größte Höhe in Bildpunkten und größte Vergrößerung (schiefe Ebene mit Regler: der Ausschnitt umfasst alle
+  // Winkel, das Bild darf darum größer gezeichnet werden)
+  maxHeight?: number
+  maxScale?: number
 }
 
 const HALO = '0 0 2px var(--color-surface), 0 0 2px var(--color-surface), 0 0 3px var(--color-surface)'
@@ -214,7 +218,7 @@ function TiltingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   const at = Math.round(beta * 10) / 10
   return (
     <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-tilt" data-state={readout.state} data-angle={at} data-slid={share >= 1 - 1e-9 ? 'true' : 'false'} aria-label={readout.words}>
-      <StaticForceFigure figure={{ ...now, view: figure.view, play: undefined, tilt: undefined }} label={label} />
+      <StaticForceFigure figure={{ ...now, view: figure.view, play: undefined, tilt: undefined }} label={label} maxHeight={340} maxScale={1.8} />
       <div className="space-y-1 text-center text-sm text-zinc-700" data-testid="tilt-readout">
         {readout.lines.map((line, i) => (
           <p key={i}>
@@ -256,7 +260,7 @@ function TiltingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   )
 }
 
-function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Props) {
+function StaticForceFigure({ figure, selected, verdicts, onToggle, label, maxHeight = 290, maxScale = 1.45 }: Props) {
   const { view } = figure
   // Bildkoordinaten: y nach unten
   const P = (p: Pt) => ({ x: r1(p.x), y: r1(-p.y) })
@@ -275,7 +279,7 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Prop
     return chosen(a.id) ? { color: TONE[a.tone], width: 3, dash: undefined, text: TONE[a.tone], opacity: 1 } : { color: C.off, width: 1.8, dash: '5 4', text: C.offText, opacity: 1 }
   }
   const interactive = onToggle !== undefined && verdicts === undefined
-  const maxWidth = Math.min(430, view.w * 1.45, (290 * view.w) / view.h)
+  const maxWidth = Math.min(430, view.w * maxScale, (maxHeight * view.w) / view.h)
   const textLabels: { at: Pt; tex: string; color: string; size: string; key: string }[] = []
   // Schlüssel nach der Nummer des Teils: beim Abspielen wandern die Namen, ohne neu gesetzt zu werden
   figure.props.forEach((p, i) => {

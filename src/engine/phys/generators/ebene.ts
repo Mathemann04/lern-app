@@ -213,10 +213,10 @@ const levelRules = <V extends string>(variants: Readonly<Record<1 | 2 | 3, reado
 
 // ---------------------------------------------------------------- Namen und Situationen
 
-type Noun = { readonly nom: string; readonly acc: string; readonly dat: string; readonly ind: string; readonly pron: string }
-const der = (w: string): Noun => ({ nom: `der ${w}`, acc: `den ${w}`, dat: `dem ${w}`, ind: `ein ${w}`, pron: 'er' })
-const die = (w: string): Noun => ({ nom: `die ${w}`, acc: `die ${w}`, dat: `der ${w}`, ind: `eine ${w}`, pron: 'sie' })
-const das = (w: string): Noun => ({ nom: `das ${w}`, acc: `das ${w}`, dat: `dem ${w}`, ind: `ein ${w}`, pron: 'es' })
+type Noun = { readonly nom: string; readonly acc: string; readonly dat: string; readonly ind: string; readonly pron: string; readonly pronAcc: string }
+const der = (w: string): Noun => ({ nom: `der ${w}`, acc: `den ${w}`, dat: `dem ${w}`, ind: `ein ${w}`, pron: 'er', pronAcc: 'ihn' })
+const die = (w: string): Noun => ({ nom: `die ${w}`, acc: `die ${w}`, dat: `der ${w}`, ind: `eine ${w}`, pron: 'sie', pronAcc: 'sie' })
+const das = (w: string): Noun => ({ nom: `das ${w}`, acc: `das ${w}`, dat: `dem ${w}`, ind: `ein ${w}`, pron: 'es', pronAcc: 'es' })
 
 // Rampe mit Maßen: Höhe h und Länge l längs der Schräge oder Grundseite b (in m)
 type Ramp = { readonly h: number; readonly l?: number; readonly b?: number }
@@ -495,7 +495,7 @@ function specOf(s: Setup, extra: Partial<SlopeSpec> & Pick<SlopeSpec, 'mode'>): 
 const givenFig = (s: Setup, extra: { angleTex?: string; dims?: 'laenge' | 'grund'; alpha?: number } = {}) =>
   slopeFigure({ spec: specOf(s, { mode: 'glatt' }), alpha: extra.alpha ?? s.alpha, stage: 'given', ...(extra.angleTex ? { angleTex: extra.angleTex } : {}), ...(extra.dims ? { dims: extra.dims } : {}) })
 const tiltMin = (alpha: number) => Math.max(1, Math.min(5, Math.floor(alpha) - 1))
-const tilted = (spec: SlopeSpec, alpha: number, caption: string, max = 60) => tiltResult({ spec, alpha, min: tiltMin(alpha), max, caption })
+const tilted = (spec: SlopeSpec, alpha: number, caption: string, max = 50) => tiltResult({ spec, alpha, min: tiltMin(alpha), max, caption })
 
 const CAPTION_GLATT = T`Verschiebe die Neigung: Der Hangabtrieb $${FH_TEX} = m\,g\sin\alpha$ wächst, die Normalkraft $${FN_TEX} = m\,g\cos\alpha$ nimmt ab. Die beiden gestrichelten Teile ergeben zusammen die Gewichtskraft.`
 const captionReibung = (muH: number) =>
@@ -1143,7 +1143,7 @@ function waagerechtTask(c: Ctx, ref: TaskRef, sit: Sit, ask: 'f' | 'n'): PhysCal
       cards: [C.zusatz],
       answerLabel: label,
       resultLatex: result,
-      resultForces: tilted(specOf(s, { mode: 'waagerecht' }), s.alpha, caption, 50),
+      resultForces: tilted(specOf(s, { mode: 'waagerecht' }), s.alpha, caption, 45),
     },
     form: `se:3:waagerecht:${ask}`,
     substance: sub(s),
@@ -1549,7 +1549,7 @@ function loslassenTask(c: Ctx, ref: TaskRef, sit: Sit, moves: boolean): PhysCalc
   const wrong = moves
     ? [
         { rule: 'phys-se-rutscht-immer', content: 'Ja: Auf einer geneigten Ebene rutscht jeder Körper, sobald man ihn loslässt.' },
-        { rule: 'phys-se-schwer-rutscht', content: `Nein: ${cap(s.b.nom)} ist so schwer, dass die Haftreibung ${s.b.acc} hält.` },
+        { rule: 'phys-se-schwer-rutscht', content: `Nein: ${cap(s.b.nom)} ist so schwer, dass die Haftreibung ${s.b.pronAcc} hält.` },
         sin < 0.95 * muH && c.focus !== 'phys-rol-haft-unbegrenzt'
           ? { rule: 'phys-se-normal-mg', content: T`Nein: $\sin\alpha = ${numLatex(sin)}$ ist kleiner als $${MU_H} = ${plainLatex(muH)}$.` }
           : { rule: 'phys-rol-haft-unbegrenzt', content: 'Nein: Die Haftreibung wird so groß wie nötig und hält jeden Körper fest.' },
@@ -1557,7 +1557,7 @@ function loslassenTask(c: Ctx, ref: TaskRef, sit: Sit, moves: boolean): PhysCalc
     : [
         { rule: 'phys-se-rutscht-immer', content: 'Ja: Auf einer geneigten Ebene rutscht jeder Körper, sobald man ihn loslässt.' },
         { rule: 'phys-rol-gleit-statt-haft', content: T`Ja: $${tanTex}$ ist größer als $${MU_G} = ${plainLatex(muG)}$.` },
-        { rule: 'phys-se-schwer-rutscht', content: `Nein: ${cap(s.b.nom)} ist so schwer, dass die Haftreibung ${s.b.acc} hält.` },
+        { rule: 'phys-se-schwer-rutscht', content: `Nein: ${cap(s.b.nom)} ist so schwer, dass die Haftreibung ${s.b.pronAcc} hält.` },
       ]
   const st1 = textStep(c, {
     id: 'entscheidung',
