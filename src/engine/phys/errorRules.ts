@@ -3402,6 +3402,207 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Vorn hängt mehr Masse am Seil.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Federn (Schritt 3b-3)
+  {
+    id: 'phys-fed-mal-geteilt',
+    course: KRAEFTE,
+    name: T`Bei $F = D\,x$ mal und geteilt verwechselt`,
+    wrongFormula: T`x = F \cdot D`,
+    why: {
+      detailed: T`Im Hookeschen Gesetz $F = D\,x$ steht die Kraft allein, Federkonstante und Auslenkung sind Faktoren. Ist ein Faktor gesucht, teilt man die Kraft durch den anderen; ist die Kraft gesucht, nimmt man beide mal. Die Einheit zeigt den Fehler: $\mathrm{N} \cdot \mathrm{N/m}$ ist keine Länge, $\frac{\mathrm{N/m}}{\mathrm{m}}$ keine Kraft.`,
+      short: T`$F = D\,x$: Faktor gesucht, also teilen.`,
+    },
+  },
+  {
+    id: 'phys-fed-kehrwert',
+    course: KRAEFTE,
+    name: T`$F = D\,x$ falsch herum umgestellt (Kehrwert)`,
+    wrongFormula: T`x = \frac{D}{F}`,
+    why: {
+      detailed: T`Aus $F = D\,x$ folgt durch Teilen: Die Kraft steht im Zähler. Andersherum kommt die Einheit verkehrt heraus, etwa $\frac{\mathrm{N/m}}{\mathrm{N}} = \frac{1}{\mathrm{m}}$ statt $\mathrm{m}$. Eine härtere Feder (größeres $D$) dehnt sich bei derselben Kraft **weniger**, eine größere Kraft dehnt sie **mehr**.`,
+      short: 'Die Kraft gehört in den Zähler.',
+    },
+  },
+  {
+    id: 'phys-fed-cm-nicht-m',
+    course: KRAEFTE,
+    name: 'Auslenkung nicht in Meter umgerechnet',
+    wrongFormula: T`F = 50\,\tfrac{\mathrm{N}}{\mathrm{m}} \cdot 4\,\mathrm{cm} = 200\,\mathrm{N}`,
+    why: {
+      detailed: T`Die Federkonstante in $\mathrm{N/m}$ gibt die Kraft für einen **Meter** Auslenkung. Steht die Auslenkung in Zentimetern oder Millimetern da, rechnet man sie erst in Meter um ($1\,\mathrm{cm} = 0{,}01\,\mathrm{m}$, $1\,\mathrm{mm} = 0{,}001\,\mathrm{m}$), sonst ist das Ergebnis um den Faktor $100$ bzw. $1000$ falsch.`,
+      short: 'Erst in Meter umrechnen.',
+    },
+  },
+  {
+    id: 'phys-fed-einheit-d',
+    course: KRAEFTE,
+    name: T`Federkonstante in $\mathrm{N/cm}$ oder $\mathrm{N/mm}$ wie $\mathrm{N/m}$ eingesetzt`,
+    wrongFormula: T`2{,}5\,\tfrac{\mathrm{N}}{\mathrm{cm}} \to 2{,}5\,\tfrac{\mathrm{N}}{\mathrm{m}}`,
+    why: {
+      detailed: T`Technische Federn gibt man oft in $\mathrm{N/cm}$ oder $\mathrm{N/mm}$ an. $1\,\mathrm{N/cm}$ heißt: $1\,\mathrm{N}$ für jeden Zentimeter, also $100\,\mathrm{N}$ für einen Meter. So ist $1\,\mathrm{N/cm} = 100\,\mathrm{N/m}$ und $1\,\mathrm{N/mm} = 1000\,\mathrm{N/m}$. Rechne alle Angaben in dieselben Einheiten um, bevor du einsetzt.`,
+      short: T`$1\,\mathrm{N/cm} = 100\,\mathrm{N/m}$.`,
+    },
+  },
+  {
+    id: 'phys-fed-laenge-auslenkung',
+    course: KRAEFTE,
+    name: 'Länge der Feder und Auslenkung verwechselt',
+    wrongFormula: T`D = \frac{F}{l}`,
+    why: {
+      detailed: T`Im Hookeschen Gesetz steht die **Längenänderung** $x = l - l_0$, nicht die Länge der Feder. Eine entspannte Feder ist schon $l_0$ lang und übt trotzdem keine Kraft aus. Ziehe die Länge ohne Last ab, bevor du $F = D\,x$ verwendest, und zähle sie wieder dazu, wenn die Länge gesucht ist.`,
+      short: 'Nur die Längenänderung zählt.',
+    },
+  },
+  {
+    id: 'phys-fed-druck-plus',
+    course: KRAEFTE,
+    name: 'Zusammengedrückte Feder länger gerechnet',
+    wrongFormula: T`l = l_0 + x`,
+    why: {
+      detailed: T`Eine Druckfeder wird unter Last **kürzer**: Die Auslenkung geht von der Länge ohne Last ab. Dazu kommt sie nur, wenn die Feder gedehnt wird.`,
+      short: 'Gedrückt wird die Feder kürzer.',
+    },
+  },
+  {
+    id: 'phys-fed-beide-enden-doppelt',
+    course: KRAEFTE,
+    name: 'Kräfte an beiden Enden addiert',
+    wrongFormula: T`F_\mathrm{F} = 2\,F`,
+    why: {
+      detailed: T`Eine Feder dehnt sich nur, wenn an **beiden** Enden gezogen wird; zieht nur eine Hand, wandert die Feder mit. Hängt sie an einer Wand oder an einem Haken, zieht der genauso stark zurück. Gespannt ist die Feder mit der Kraft an **einem** Ende, nicht mit der Summe.`,
+      short: 'Gespannt ist die Feder mit der Kraft an einem Ende.',
+    },
+  },
+  {
+    id: 'phys-fed-beide-enden-halb',
+    course: KRAEFTE,
+    name: 'Kraft auf beide Enden verteilt',
+    wrongFormula: T`F_\mathrm{F} = \frac{F}{2}`,
+    why: {
+      detailed: T`Jedes Ende der Feder wird mit der ganzen Kraft gezogen; die Kraft wird nicht auf die Enden verteilt. Die Feder ist genau so gespannt, als hinge ihr eines Ende an einem Haken und am anderen zöge dieselbe Kraft.`,
+      short: 'An jedem Ende wirkt die ganze Kraft.',
+    },
+  },
+  {
+    id: 'phys-fed-kraefte-aufheben',
+    course: KRAEFTE,
+    name: 'Kräfte an beiden Enden heben sich auf, die Feder bleibt entspannt',
+    wrongFormula: T`F_\mathrm{F} = 0`,
+    why: {
+      detailed: T`Dass sich die beiden Kräfte aufheben, heißt nur: Die Feder als Ganzes wird nicht beschleunigt. Gedehnt wird sie trotzdem, denn an jedem Ende zieht eine Kraft von der Feder weg. So ist jede ruhende Feder gespannt: Auch eine Feder am Haken wird oben vom Haken und unten von der Last gezogen.`,
+      short: 'Ruhen heißt nicht entspannt sein.',
+    },
+  },
+  {
+    id: 'phys-fed-l0-erste-messung',
+    course: KRAEFTE,
+    name: 'Erste Messung für die Länge ohne Last gehalten',
+    wrongFormula: T`l_0 = l_1`,
+    why: {
+      detailed: T`Schon bei der ersten Messung hängt eine Last an der Feder; sie ist also schon gedehnt. Die Länge ohne Last liegt darunter: Ziehe die Auslenkung ab, die diese Last bewirkt. In der Kennlinie ist es die Stelle, an der die Gerade die Achse $F = 0$ schneidet.`,
+      short: 'Auch bei der ersten Messung ist die Feder gedehnt.',
+    },
+  },
+  {
+    id: 'phys-fed-parallel-wie-reihe',
+    course: KRAEFTE,
+    name: 'Parallele Federn wie Federn in Reihe gerechnet',
+    wrongFormula: T`\frac{1}{D_\mathrm{ges}} = \frac{1}{D_1} + \frac{1}{D_2}\ \text{(parallel)}`,
+    why: {
+      detailed: T`Nebeneinander (parallel) dehnen sich alle Federn **gleich weit**, und jede trägt einen Teil der Last: Die Kräfte addieren sich, also auch die Federkonstanten. Zwei Federn nebeneinander sind härter als jede allein.`,
+      short: 'Parallel: gleiche Auslenkung, Kräfte addieren sich.',
+    },
+  },
+  {
+    id: 'phys-fed-reihe-wie-parallel',
+    course: KRAEFTE,
+    name: 'Federn in Reihe wie parallele Federn addiert',
+    wrongFormula: T`D_\mathrm{ges} = D_1 + D_2\ \text{(in Reihe)}`,
+    why: {
+      detailed: T`Hintereinander (in Reihe) trägt jede Feder die **ganze** Last, und jede dehnt sich um ihr eigenes Stück: Die Auslenkungen addieren sich, also die Kehrwerte der Federkonstanten. Zwei Federn hintereinander sind weicher als jede allein.`,
+      short: 'In Reihe: gleiche Kraft, Auslenkungen addieren sich.',
+    },
+  },
+  {
+    id: 'phys-fed-mittelwert',
+    course: KRAEFTE,
+    name: 'Mittelwert der Federkonstanten genommen',
+    wrongFormula: T`D_\mathrm{ges} = \frac{D_1 + D_2}{2}`,
+    why: {
+      detailed: T`Zwei Federn zusammen sind nicht „eine mittlere Feder“. Parallel tragen beide die Last gemeinsam, die Anordnung ist härter als jede einzelne; in Reihe dehnen sich beide, sie ist weicher als jede einzelne. Der Mittelwert liegt dazwischen und passt zu keiner der beiden Anordnungen.`,
+      short: 'Parallel härter, in Reihe weicher als jede einzelne.',
+    },
+  },
+  {
+    id: 'phys-fed-kehrwert-vergessen',
+    course: KRAEFTE,
+    name: T`$\frac{1}{D_\mathrm{ges}}$ für $D_\mathrm{ges}$ gehalten`,
+    wrongFormula: T`D_\mathrm{ges} = \frac{1}{D_1} + \frac{1}{D_2}`,
+    why: {
+      detailed: T`Die Summe der Kehrwerte ist erst der Kehrwert der gesuchten Federkonstante, mit der Einheit $\mathrm{m/N}$. Zum Schluss nimmt man davon noch einmal den Kehrwert.`,
+      short: 'Zum Schluss den Kehrwert nehmen.',
+    },
+  },
+  {
+    id: 'phys-fed-last-halbiert',
+    course: KRAEFTE,
+    name: 'Last auf parallele Federn gleich verteilt',
+    wrongFormula: T`F_{\mathrm{F},1} = \frac{F_\mathrm{G}}{2}`,
+    why: {
+      detailed: T`Parallele Federn dehnen sich gleich weit; jede zieht mit $D_i\,x$. Die härtere Feder trägt darum den größeren Teil der Last. Gleich verteilt ist die Last nur, wenn beide Federn gleich hart sind.`,
+      short: 'Die härtere Feder trägt mehr.',
+    },
+  },
+  {
+    id: 'phys-fed-reihe-kraft-geteilt',
+    course: KRAEFTE,
+    name: 'Last auf Federn in Reihe verteilt',
+    wrongFormula: T`x_1 = \frac{F_\mathrm{G}}{2\,D_1}`,
+    why: {
+      detailed: T`In Reihe hängt die untere Feder an der oberen: Jede Feder trägt die **ganze** Last (die Federn haben keine Masse). Jede dehnt sich darum so weit, wie es die ganze Last mit ihrer eigenen Federkonstante ergibt; die weichere um mehr.`,
+      short: 'In Reihe trägt jede Feder die ganze Last.',
+    },
+  },
+  {
+    id: 'phys-fed-anzahl-vergessen',
+    course: KRAEFTE,
+    name: 'Nur eine von mehreren gleichen Federn gezählt',
+    wrongFormula: T`D_\mathrm{ges} = D`,
+    why: {
+      detailed: T`Bei $n$ gleichen Federn nebeneinander trägt jede nur den $n$-ten Teil der Last, die Anordnung ist $n$-mal so hart. Hintereinander dehnt sich jede um dasselbe Stück, die Anordnung ist $n$-mal so weich. Zähle, wie viele Federn wirklich mitarbeiten.`,
+      short: 'Alle Federn zählen.',
+    },
+  },
+  {
+    id: 'phys-fed-haelfte-halb',
+    course: KRAEFTE,
+    name: 'Halbe Feder hat die halbe Federkonstante',
+    wrongFormula: T`D_\mathrm{halb} = \frac{D}{2}`,
+    why: {
+      detailed: T`Die ganze Feder besteht aus zwei Hälften **in Reihe**: Jede trägt dieselbe Kraft, jede dehnt sich um die Hälfte der ganzen Auslenkung. Für dieselbe Kraft dehnt sich eine Hälfte also nur halb so weit; sie ist härter als die ganze Feder, nicht weicher.`,
+      short: 'Die halbe Feder ist härter.',
+    },
+  },
+  {
+    id: 'phys-fed-haelfte-gleich',
+    course: KRAEFTE,
+    name: 'Halbe Feder hat dieselbe Federkonstante',
+    wrongFormula: T`D_\mathrm{halb} = D`,
+    why: {
+      detailed: T`Die Federkonstante hängt auch von der Länge der Feder ab. Die ganze Feder ist wie zwei Hälften in Reihe; jede Hälfte dehnt sich bei derselben Kraft nur halb so weit wie die ganze Feder.`,
+      short: 'Die Länge der Feder zählt mit.',
+    },
+  },
+  {
+    id: 'phys-fed-gruppen-vertauscht',
+    course: KRAEFTE,
+    name: 'Falsche Federn zusammengefasst',
+    wrongFormula: T`D_\mathrm{ges} = \frac{D_1\,D_2}{D_1 + D_2} + D_3`,
+    why: {
+      detailed: T`Fasse zuerst die Federn zusammen, die **direkt** nebeneinander zwischen denselben zwei Stangen hängen (parallel) bzw. direkt hintereinander (in Reihe), dann die Ersatzfedern weiter. Prüfe dabei: Dehnen sich zwei Federn gleich weit (parallel) oder tragen sie dieselbe Kraft (in Reihe)?`,
+      short: 'Zuerst die direkt parallelen oder direkt hintereinander.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

@@ -142,3 +142,33 @@ Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegu
   Seilkraft mit der Cramerschen Regel aus den Gleichungen je Körper, Masse gesucht durch Halbierung, Bild: gleiche Seilkraft an beiden
   Enden, Verhältnis der Längen, Seile beim Abspielen zusammen gleich lang, nichts stößt an die Rolle, in den Schritten nur Gegebenes),
   Browser-Test `e2e/physik-rollen.spec.ts`.
+- Baustein „Federn“ (3b-3, Id `federn`, Fragen ab Nummer 1101 mit Hunderter = Stufe, Teil `FE` in `bank/kraefte.ts`) `generators/federn.ts`, zwei
+  Rechenarten, beide frei, je Stufe Gewicht 0,5. Zeichen $D$, $F_\mathrm{F}$ (`FF_TEX`), $D_\mathrm{ges}$ (`D_GES`), $x$, $l_0$. Rechenart `feder`
+  (`FEDER_VARIANTS`, `FEDER_RULES`): 1 `kraftTask`, `auslenkungTask`, `konstanteTask` (`HOOKE` je gesuchter Größe, Einheitenfehler `forceSlips`,
+  `stretchSlips`, `constantSlips`: cm nicht in m bzw. N/cm wie N/m); 2 `masseTask`, `laengeTask` (`l`: zug/druck, `D`: aus zwei Längen, Länge mit
+  Last auf 0,1 gerundet), `kennlinieTask` (Graph mit Punkt $P$ auf glatten Zahlen, gefragt Kraft bzw. Auslenkung außerhalb des Bilds, Punkt $Q$
+  erst beim Ergebnis), `endenTask` (`ENDS`, hands/wall); 3 `messreiheTask` (`MESS`, Kräfte in gleichen Schritten, Längen genau mit einer
+  Nachkommastelle, Tabelle `tableLatex`, Kennlinie mit $l_0$ nur beim Ergebnis), `rollenTask` (`METERS`), `kennlinienTask` (zwei Geraden A, B,
+  Punkte bei derselben Auslenkung). Situationen `ONE` (13, Feder immer weiblich: „sie“; `where`, `load`, `push`, `xRange` für glaubhafte
+  Auslenkungen). Rechenart `ersatzfeder` (`ERSATZ_VARIANTS`, `ERSATZ_RULES`): 1 `ersatzDTask` (Beispielkraft fürs Bild, `example`), `gleicheTask`
+  (`SAMES`); 2 `parallelLastTask` (weg/kraft), `reiheLastTask` (ges/einzeln), `anzahlTask` (`MANY`); 3 `gemischtTask` (`PLACES`), `autoTask`
+  (`CARS`, Kraft je Rad mit `weightStep(share: 0.25)`), `zerschneidenTask` (`CUTS`, parallel/einzeln, k = 2 oder 3), `auslegenTask` (`DESIGNS`,
+  Ansatz, allgemein, Grenzfall `phys-kb-grenzfall`, einsetzen). `PAIRS` mit `words` (Stoff `<Situation>-<Wort>`). `weightStep` hat immer drei
+  Antworten (Masse statt Gewicht, $\frac{m}{g}$ als `phys-kb-mal-geteilt`, bei Gramm „Gramm als kg“). Gezielt üben wählt Unterfälle nach dem
+  Fehler (Druckfeder für `phys-fed-druck-plus`, Anordnung für parallel/Reihe, Auto für Anzahl). Form `fed:<Stufe>:<Variante>[:…]` bzw.
+  `ers:<Stufe>:<Variante>[:…]` (dritter Teil = Untertyp der Lernkarten). Fehler `phys-fed-…` (20), dazu `phys-grav-masse-gewicht`,
+  `phys-kb-masse-nicht-kg`, `phys-kb-mal-geteilt`, `phys-kb-grenzfall`. Karten `phys-hooke`, `phys-kennlinie`, `phys-feder-enden`,
+  `phys-ersatzfeder`; Lernkarten zeigen auch `resultGraph` (`CardBody.tsx`).
+- Bild „Ersatzfeder“ `phys/springs.ts`: `stackFigure` (Stufen `SpringStage` von der Halterung zur Last, parallel = mehrere `items` zwischen
+  Stangen, in Reihe = mehrere Stufen, `xTex` für eigene Maßlinien; `press` = Druckfedern auf dem Boden; `equivalent` = Ersatzfeder rechts mit
+  derselben Last; `pushTex` = statt einer Last zieht bzw. drückt eine Kraft an einem kleinen Griff, bei Druckfedern von oben, die Federkraft
+  dann von unten), `pullFigure` (waagerecht, hands/wall), `meterFigure` (Kraftmesser zwischen zwei Rollen), `kennGraph` (GraphFigure mit
+  `axisNames`, Geraden ab `start` = $l_0$). Längen im Bild: entspannt je nach Zahl der Stufen (`RELAXED`), ganze Auslenkung = fester Weg
+  (`TRAVEL`), Anteile der Stufen echt. `forces.ts` seit 3b-3: `SceneProp` `spring` (Zickzack `springPoints`, Name `springLabel` neben der
+  Feder, `side`, `at`), Maßlinie und Feder mit einer Gruppe je Ende (`moveProp` Punkt 1 = `to`), `ForcePlay.load` (gleichmäßig, Pfeile wachsen
+  mit, `loadValues`). `ForceFigure.tsx`: Feder als Linienzug (`data-prop="spring"`, `data-spring` = Name), Maßlinien unter 12 Bildpunkten
+  unsichtbar, bei `load` Knopf „Last anhängen“, Regler „Last verschieben“, Anzeige $F$ und $x$ (`data-force`), Start im fertigen Bild
+  (`data-state` done). `FunctionGraph` zeigt `axisNames` (`data-axis` x/y). Tests `phys/federn.test.ts` (Angaben aus Text, Tabelle bzw. Punkten
+  des Diagramms, eigene Formeln für Lösung und jeden Fehlerwert, Bild: Ersatzfeder gleich weit, Maßlinien in Reihe im Verhältnis $1/D$, Kräfte
+  im Verhältnis, Namen frei, in den Schritten nichts verraten), Browser-Test `e2e/physik-federn.spec.ts` (Federn-Selektor mit `*=`, weil
+  Rückstriche im CSS-Selektor maskiert werden müssten).

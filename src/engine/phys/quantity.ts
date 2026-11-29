@@ -19,6 +19,8 @@ const KINDS: readonly { readonly unit: string; readonly nom: string; readonly ge
   { unit: 'm/s', nom: 'eine Geschwindigkeit', gen: 'einer Geschwindigkeit' },
   { unit: 'm/s^2', nom: 'eine Beschleunigung', gen: 'einer Beschleunigung' },
   { unit: 'N', nom: 'eine Kraft', gen: 'einer Kraft' },
+  // seit Schritt 3b-3 (Federn)
+  { unit: 'N/m', nom: 'eine Federkonstante', gen: 'einer Federkonstante' },
   { unit: 'J', nom: 'eine Energie', gen: 'einer Energie' },
   { unit: 'W', nom: 'eine Leistung', gen: 'einer Leistung' },
   { unit: 'Pa', nom: 'ein Druck', gen: 'eines Drucks' },

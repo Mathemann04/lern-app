@@ -3537,3 +3537,27 @@ Neue Entscheidungen unten anfügen.
     Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
     Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
     Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.
+- 29.11.2026: M10 Schritt 3b-3 (Federn, Spur B, lokal ohne GitHub).
+  Entscheidungen:
+  - **Zeichen:** Federkonstante $D$ (wie im Plan und in den Folien zur Energie; die Lernkarte nennt auch $k$), Federkraft $F_\mathrm{F}$,
+    Auslenkung $x$ als Längenänderung, Länge ohne Last $l_0$, Ersatzfeder $D_\mathrm{ges}$. Technische Federn in N/cm oder N/mm, damit das
+    Umrechnen als typischer Fehler drankommt.
+  - **Bild „Ersatzfeder“ als Freikörperbild** (wie „Körper über eine Rolle“), damit es überall erscheint, wo das Freikörperbild schon steht.
+    Neu: Feder als Zickzack (`spring`) und „Last anhängen“ (`ForcePlay.load`): Die Last wird langsam angehängt, Federn dehnen sich
+    gleichmäßig, die Pfeile wachsen mit der Kraft, die Anzeige zeigt $F$ und $x$. Beim Ergebnis steht zuerst das fertige (gedehnte) Bild,
+    „Last anhängen“ spielt es von vorn ab; die Ersatzfeder rechts sinkt genauso weit wie die Anordnung. Der Weg im Bild ist geschönt
+    (ein fester Weg für die ganze Auslenkung), die Anteile der Federn in Reihe stimmen.
+  - **Kennlinie als Diagramm** über das Bild der Mathe-Graphen (`FunctionGraph`), ergänzt um Namen der Achsen („$x$ in mm“, „$F$ in N“),
+    statt eines eigenen Bilds. In der Aufgabe steht der gesuchte Punkt nicht im Diagramm (er liegt außerhalb), bei der Messreihe erst
+    beim Ergebnis (sonst läse man $l_0$ ab).
+  - **Druckfedern:** Die Last steht obenauf; der Name der Feder steht rechts, damit die Gewichtskraft links an ihr vorbeiläuft. Drückt
+    eine Kraft von oben, zeigt sie von oben auf den Griff und die Federkraft von unten (Spitze an der Berührstelle), sonst lägen beide
+    Pfeile übereinander.
+  - **Grundlagen „Ersatzfeder“ ohne Last im Text:** Das Bild zeigt dann eine runde Beispielkraft und sagt „Zum Beispiel mit $F = …$“,
+    statt einer Zahl, die in der Aufgabe nicht vorkommt.
+  - **Fragen ab Nummer 1101** (Tausender 1, Hunderter = Stufe) wie bei „Signifikante Stellen“: Im Teil „Kräfte“ waren die Nummern bis 99
+    je Stufe fast aufgebraucht (Seile und Rollen ab 81).
+  - **Gewichtskraft mit drei Antworten auch bei Kilogramm:** Neben „Masse statt Gewicht“ steht „$m\,g$ mal und geteilt verwechselt“
+    ($\frac{m}{g}$); sonst fielen alle Aufgaben mit Massen in kg weg (so fehlten im ersten Probelauf alle Druckfedern).
+  - **Abwechslung** über Situationen und Wörter (Gerät, Federart, Fahrzeug), nicht über Zahlen: je Stufe 93, 156 und 95 Formen in 600
+    Aufgaben, keine öfter als 4 %.
