@@ -956,10 +956,7 @@ Ein kleiner E-Modul heißt bei gleicher Spannung mehr Rückfederung: Aluminium f
     level: 1,
     figures: [tensileFigureId(STEEL_CARD, 'raster', 'rueck', 'namen', 'werte'), tensileFigureId(SMOOTH_CARD, 'anfang', 'raster', 'namen', 'parallele', 'e-0.2', 'werte')],
     rules: [],
-    formulas: [
-      T`E = \frac{\sigma}{\varepsilon} \quad \text{(ein Punkt der Hookeschen Geraden, } \varepsilon \text{ als Zahl ohne Prozent)}`,
-      T`\varepsilon_\text{ges} = 0{,}2\,\% + \frac{R_{p0,2}}{E} \text{ an } R_{p0,2}, \qquad \varepsilon = \frac{R_{eH}}{E} \text{ an } R_{eH}`,
-    ],
+    formulas: [T`E = \frac{\sigma}{\varepsilon}`, T`\varepsilon_\text{ges}(R_{p0,2}) = 0{,}2\,\% + \frac{R_{p0,2}}{E}`, T`\varepsilon(R_{eH}) = \frac{R_{eH}}{E}`],
     memo: 'Spannungen liest man waagrecht an der σ-Achse ab, Dehnungen senkrecht an der ε-Achse. Zuerst den Wert einer Rasterlinie bestimmen, dann von der nächsten beschrifteten Zahl aus zählen. Streckgrenzen und E-Modul gehören in den gedehnten Anfang, Zugfestigkeit, Gleichmaß- und Bruchdehnung in die ganze Kurve.',
     note: T`Wert einer Rasterlinie: Abstand zweier beschrifteter Zahlen geteilt durch die Zahl der Zwischenräume, nicht der Linien. Liegt ein Punkt zwischen zwei Linien, schätzt man den Wert dazwischen.
 In der ganzen Kurve: $R_m$ ist die Höhe des Maximums. $A_g$ und $A$ sind bleibend: Man geht vom Maximum bzw. vom Bruch parallel zur Hookeschen Geraden zur ε-Achse. Weil diese Gerade maßstäblich fast senkrecht steht, liegen $A_g$ und $A$ nur wenig links unter dem Maximum bzw. dem Ende der Kurve, um $\frac{R_m}{E}$ bzw. $\frac{\sigma_\text{Bruch}}{E}$.
