@@ -2,7 +2,7 @@ import { chemErrorInfo, chemExamTask } from '../chem/exam/index.ts'
 import { chemMockExam, pickMockId } from '../chem/exam/mock.ts'
 import type { Explanation } from '../explain/texts.ts'
 import { mathErrorInfo, mathExamTask } from '../mathExam/index.ts'
-import { MATH_MOCKS, mathMockExam, pickMathMockId } from '../mathExam/mock.ts'
+import { MATH_MOCKS, mathMockExam, mathMockForms, pickMathMockId } from '../mathExam/mock.ts'
 import { wkErrorInfo, wkExamTask } from '../wk/exam/index.ts'
 import type { MockExam } from './mock.ts'
 import type { ExamTask } from './types.ts'
@@ -20,15 +20,21 @@ export function examErrorInfo(id: string): { name: string; why?: Explanation } |
   return chemErrorInfo(id) ?? mathErrorInfo(id) ?? wkErrorInfo(id)
 }
 
-// Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“ oder „mathe-la“) und dieser Nummer
+// Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“, „mathe-la“ oder „mathe-an“) und dieser Nummer
 export function mockExamFor(key: string, id: number): MockExam | null {
   if (key === 'chemie') return chemMockExam(id)
   const math = MATH_MOCKS.find((m) => m.key === key)
   return math ? mathMockExam(math, id) : null
 }
 
-// Nummer einer neuen Probeklausur, die meidet, was in den letzten drei vorkam (recent: die neueste zuerst)
-export function pickMockIdFor(key: string, recent: readonly number[]): number {
+// Nummer einer neuen Probeklausur, die meidet, was in den letzten drei vorkam (recent: die neueste zuerst; known: in Mathe
+// die im Verlauf gespeicherten groben Formen je Nummer)
+export function pickMockIdFor(key: string, recent: readonly number[], known?: ReadonlyMap<number, readonly string[]>): number {
   const math = MATH_MOCKS.find((m) => m.key === key)
-  return math ? pickMathMockId(math, recent) : pickMockId(recent)
+  return math ? pickMathMockId(math, recent, Math.random, 6, known) : pickMockId(recent)
+}
+
+// grobe Formen der Aufgaben einer Probeklausur für den Verlauf (nur Mathe; Chemie wählt über die Stoffe)
+export function mockFormsFor(key: string, exam: MockExam): string[] | null {
+  return MATH_MOCKS.some((m) => m.key === key) ? mathMockForms(exam) : null
 }

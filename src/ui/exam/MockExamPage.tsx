@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CHEM_MOCK } from '../../engine/chem/exam/mock.ts'
 import { cardById } from '../../engine/explain/cards.ts'
-import { mockExamFor, pickMockIdFor } from '../../engine/exam/bySubject.ts'
+import { mockExamFor, mockFormsFor, pickMockIdFor } from '../../engine/exam/bySubject.ts'
 import { examState, truthOf, withAnswer } from '../../engine/exam/grade.ts'
 import {
   type MockExam,
@@ -20,6 +20,7 @@ import {
   type MockRecord,
   type MockSession,
   addMockRecord,
+  recentMockForms,
   recentMockIds,
   setMockAnswers,
   showMockTask,
@@ -35,7 +36,7 @@ import { courseHref, examOverviewHref, examTaskHref, mockHref, subjectHref } fro
 import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { ExamTools } from './ExamTools.tsx'
-import { MATH_LA_FORMULA_CARDS } from './formulaCards.ts'
+import { MATH_FORMULA_CARDS } from './formulaCards.ts'
 import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 
 // Probeklausur (Plan M4, „Probeklausur", S9a): Deckblatt, dann alle Klausuraufgaben am Stück mit Uhr (45 Minuten,
@@ -45,7 +46,9 @@ import { decimal, points, pointsOf, recordExamResult } from './examText.ts'
 // Punkte je Aufgabe, Hinweis auf die 40 Punkte zum Bestehen, jede Frage mit Lösungsweg wie bei „Klausuraufgabe N üben".
 // Seit M13 Schritt 2 auch Mathe („Nur lineare Algebra“, Schlüssel mathe-la): ohne Taschenrechner und Periodensystem,
 // Formelsammlung der linearen Algebra, Eintippen in Kästchen, hochgerechnet auf die ganze Klausur, „Das solltest du
-// üben“ je Baustein; Aufgaben unter 80 % der Punkte kommen in die Wiederholung (state/reviews.ts).
+// üben“ je Baustein; Aufgaben unter 80 % der Punkte kommen in die Wiederholung (state/reviews.ts). Seit Schritt 8b-5 „Nur
+// Analysis“ (mathe-an) mit eigener Formelsammlung; gespeichert ist immer nur eine Probeklausur, darum warnt das Deckblatt,
+// wenn noch eine andere läuft.
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 // „44:59"
@@ -83,12 +86,16 @@ export default function MockExamPage({ mockKey, id }: { mockKey: string; id: num
   const session = useMockSession()
   const own = session && session.subject === info.key && session.id === id ? session : null
   if (own) return <MockRun key={`${own.id}-${own.startedAt}`} info={info} session={own} />
-  return <Cover info={info} id={id} session={session?.subject === info.key ? session : null} />
+  // läuft noch eine andere Probeklausur (gespeichert ist nur eine), bricht ein Start sie ab
+  const other = session && session.subject !== info.key && session.submittedAt === null ? session : null
+  return <Cover info={info} id={id} session={session?.subject === info.key ? session : null} other={other} />
 }
 
 // --- Deckblatt ---
 
-function Cover({ info, id, session }: { info: MockInfo; id: number | null; session: MockSession | null }) {
+type CoverProps = { info: MockInfo; id: number | null; session: MockSession | null; other: MockSession | null }
+
+function Cover({ info, id, session, other }: CoverProps) {
   const { subject } = info
   const math = isBlockMock(info)
   const [timed, setTimed] = useState(true)
@@ -96,14 +103,19 @@ function Cover({ info, id, session }: { info: MockInfo; id: number | null; sessi
   const { practiceMode } = useSettings()
   const now = useNow()
   const running = session && session.submittedAt === null ? session : null
+  const otherInfo = other ? mockInfoOf(other.subject) : undefined
+  // „ „Nur lineare Algebra““ im selben Fach, sonst „ in Chemie 1“
+  const otherName = !otherInfo ? '' : otherInfo.subject.id === subject.id ? ` „${otherInfo.label}“` : ` in ${otherInfo.subject.title}`
+  // offen: diese oder eine andere Probeklausur (beide würden beim Start abgebrochen)
+  const open = running ?? other
 
   const start = () => {
-    if (running && !confirming) {
+    if (open && !confirming) {
       setConfirming(true)
       return
     }
     // neue Nummer: Stoffe bzw. Formen der letzten drei Probeklausuren meiden
-    const next = id ?? pickMockIdFor(info.key, recentMockIds(info.key))
+    const next = id ?? pickMockIdFor(info.key, recentMockIds(info.key), recentMockForms(info.key))
     startMockSession(info.key, next, timed, 1)
     window.location.hash = mockHref(info.key, next).slice(1)
   }
@@ -118,7 +130,7 @@ function Cover({ info, id, session }: { info: MockInfo; id: number | null; sessi
         <h1 className="text-3xl font-semibold tracking-tight">Probeklausur</h1>
         <p className="text-pretty text-zinc-600">
           {math
-            ? `Wie die echte Klausur, nur mit den Aufgaben zur linearen Algebra: alle am Stück, mit Uhr, Punkten und Auswertung.`
+            ? `Wie die echte Klausur, nur mit den Aufgaben zur ${info.scope ?? 'Hälfte der Klausur'}: alle am Stück, mit Uhr, Punkten und Auswertung.`
             : 'Wie die echte Klausur: alle Aufgaben am Stück, mit Uhr, Punkten und Auswertung.'}
         </p>
       </div>
@@ -135,6 +147,22 @@ function Cover({ info, id, session }: { info: MockInfo; id: number | null; sessi
             className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-4 font-semibold text-on-accent hover:bg-accent-800"
           >
             Weiterschreiben
+          </a>
+        </section>
+      )}
+
+      {other && (
+        <section className="space-y-3 rounded-2xl border-2 border-accent-600 bg-accent-50 px-4 py-4" aria-label="Andere offene Probeklausur">
+          <p className="font-semibold">
+            Du schreibst gerade die Probeklausur Nr. {other.id}
+            {otherName}.
+          </p>
+          <p className="text-sm text-pretty text-zinc-600">Dein Stand ist gespeichert. Beginnst du hier eine neue, wird sie abgebrochen.</p>
+          <a
+            href={mockHref(other.subject, other.id)}
+            className="inline-flex min-h-11 items-center rounded-xl bg-accent-700 px-4 font-semibold text-on-accent hover:bg-accent-800"
+          >
+            Dort weiterschreiben
           </a>
         </section>
       )}
@@ -191,9 +219,10 @@ function Cover({ info, id, session }: { info: MockInfo; id: number | null; sessi
           <p className="text-sm text-zinc-600">{math ? 'Antworten' : 'Zahlen in Rechnungen'}</p>
           <ModeSwitch mode={practiceMode} />
         </div>
-        {confirming && running && (
+        {confirming && open && (
           <p className="rounded-2xl bg-amber-50 px-4 py-3 text-zinc-800">
-            Die offene Probeklausur Nr. {running.id} wird dabei abgebrochen und nicht ausgewertet. Trotzdem neu beginnen?
+            Die offene Probeklausur Nr. {open.id}
+            {other ? otherName : ''} wird dabei abgebrochen und nicht ausgewertet. Trotzdem neu beginnen?
           </p>
         )}
         <button
@@ -201,7 +230,7 @@ function Cover({ info, id, session }: { info: MockInfo; id: number | null; sessi
           onClick={start}
           className="min-h-11 w-full rounded-2xl bg-accent-700 px-4 py-3 font-semibold text-on-accent hover:bg-accent-800"
         >
-          {confirming && running ? 'Ja, neu beginnen' : running ? 'Neue Probeklausur beginnen' : 'Klausur beginnen'}
+          {confirming && open ? 'Ja, neu beginnen' : running ? 'Neue Probeklausur beginnen' : 'Klausur beginnen'}
         </button>
         {session && session.submittedAt !== null && (
           <a href={mockHref(info.key, session.id)} className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium text-accent-700 hover:bg-accent-50">
@@ -234,6 +263,8 @@ function submit(info: MockInfo, exam: MockExam, session: MockSession, timeUp: bo
     recordExamResult(t.result)
     if (math) recordExamTaskReview(info.subject.id, t.task.block, t.result.points, t.result.max, now)
   }
+  // Mathe: grobe Formen der Aufgaben, damit die nächste Nummer diese Klausur nicht neu bauen muss
+  const forms = math ? mockFormsFor(session.subject, exam) : null
   addMockRecord({
     subject: session.subject,
     id: session.id,
@@ -245,6 +276,7 @@ function submit(info: MockInfo, exam: MockExam, session: MockSession, timeUp: bo
     minutes: usedMinutes({ ...session, submittedAt: now }, exam.minutes),
     timeUp,
     ...(math ? { blocks: exam.tasks.map((t) => t.block), maxes: result.tasks.map((t) => t.result.max) } : {}),
+    ...(forms ? { forms } : {}),
   })
   window.scrollTo(0, 0)
 }
@@ -319,7 +351,7 @@ function MockWriting({ info, session, exam }: { info: MockInfo; session: MockSes
         </section>
       )}
 
-      {math ? <ExamTools periodic={false} cards={MATH_LA_FORMULA_CARDS} /> : <ExamTools />}
+      {math ? <ExamTools periodic={false} cards={MATH_FORMULA_CARDS[info.key] ?? []} /> : <ExamTools />}
       <TaskHeader subject={subject} task={current} />
       <TaskWriting key={current.no} task={current} answers={answersOf(session.answers, current)} free={practiceMode === 'free'} onChange={() => setConfirming(false)} />
 
@@ -411,7 +443,7 @@ function TaskHeader({ subject, task, earned }: { subject: Subject; task: MockTas
     <div className="space-y-3">
       <h1 className="text-2xl font-semibold tracking-tight hyphens-auto">
         Aufgabe {task.no}: {taskTitle(subject, task.block)}
-        <span className="ml-2 text-base font-medium text-zinc-500">{earned === undefined ? `${max} Punkte` : pointsOf(earned, max)}</span>
+        <span className="ml-2 text-base font-medium text-zinc-500">{earned === undefined ? points(max) : pointsOf(earned, max)}</span>
       </h1>
       <TaskGiven task={task.task} solved={earned !== undefined} />
     </div>
@@ -516,7 +548,7 @@ function MockResultView({ info, session, exam }: { info: MockInfo; session: Mock
           }}
           badge={(t) => {
             const r = result.tasks.find((x) => x.task.no === t.no)!.result
-            return `${decimal(r.points)}/${r.max}`
+            return `${decimal(r.points)}/${decimal(r.max)}`
           }}
         />
         <TaskHeader subject={subject} task={task} earned={taskResult.points} />
