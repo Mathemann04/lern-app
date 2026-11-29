@@ -8,7 +8,8 @@ nur als Verweis. Sie enthält keine Zitate aus den Unterlagen und keine Namen vo
 
 Keine dieser Unterlagen liegt im Repo.
 
-1. **Skripte der Vorlesung** (Kapitel 1 bis 7 seit 12.11.2026; 8 bis 15 erscheinen bis kurz vor der Klausur): Sie
+1. **Skripte der Vorlesung** (Kapitel 1 bis 7 seit 12.11.2026, 8 und 9 seit 26.11.2026; 10 bis 15 erscheinen bis kurz vor
+   der Klausur): Sie
    bestimmen, was richtig ist und wie es heißt.
 2. **Aufgabenblätter** (alle unausgefüllt) und die **Vertiefung zum Kerbschlagbiegeversuch** (mit Musterlösung, laut
    Blatt ein Beispiel für eine Prüfungsaufgabe): zeigen, was geübt wird und wie gefragt wird.
@@ -95,7 +96,7 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 | Mischkristallverfestigung | durch Substitutions- und Einlagerungsatome |
 | Diffusionstiefe | $x \approx 2\sqrt{D\,t}$ wie die Vorlesung; die Aufgabe nennt die Formel |
 | Rekristallisationstemperatur | $T_R \approx 0{,}4\,T_S$ in Kelvin, nur grober Richtwert; „kalt oder warm?“ nur mit mindestens 20 % Abstand zu $T_R$ (in Kelvin) |
-| $R_m$ aus der Härte | Bereich $(3{,}2 \dots 3{,}4) \cdot$ HB bzw. HV in N/mm², nur für un- und niedriglegierte Stähle; jede Zahl im Bereich ist richtig |
+| $R_m$ aus der Härte | Bereich $(3{,}2 \dots 3{,}4) \cdot$ HB bzw. HV in N/mm², nur für un- und niedriglegierte Stähle und (seit Kapitel 9) nur bis etwa 400 HV, also nicht für Martensit; jede Zahl im Bereich ist richtig |
 | Wiedemann-Franz | gerechnet mit der Formel und den Werten der Aufgabe; Vergleich mit Tabellenwerten nur als „ungefähr“ (bis etwa 15 % Abweichung) und nur für Cu, Al, Mg, Ag, Au |
 | Hall-Petch | volle Formel mit $d^{-1/2}$; die Einheit von $k_y$ nennt die Aufgabe |
 | Peritektikum | alte Phase als Kern, neue als Hülle (allgemein); das Stahlbeispiel erst mit Kapitel 8 |
@@ -103,6 +104,11 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 | Peritektische Horizontale | „Soliduslinie“ nie als falsche Antwort; beim Beschriften als richtig gewertet mit dem Hinweis, dass das nur zwischen $\alpha$ und $\beta$ stimmt und sie eigentlich peritektische Waagrechte heißt (22.11.2026, docs/ENTSCHEIDUNGEN.md) |
 | Diffusionsglühen | heißt wie in der Vorlesung auch Lösungsglühen oder Homogenisieren; nie als Gegensatz zum Lösungsglühen der Ausscheidungshärtung fragen |
 | Blockguss steigend und fallend | Vor- und Nachteile als gekennzeichnete Ergänzung (Vorschlag in WERKSTOFFKUNDE.md, Kapitel 7), bis die Vorlesung eine Antwort gibt |
+| Eckwerte des Fe-C-Diagramms | Werte der Vorlesung (sie stehen auch in frei zugänglichen Tabellen): 1147 °C und 4,3 % C, 723 °C und 0,8 % C, 2,06 % und 0,02 % C, 911, 1392 und 1493 °C, Diagrammende 6,67 % C; im freien Modus auch die internationalen Werte richtig (727 °C, 0,77 %, 2,11 % usw.); beide nie gegeneinander als richtig und falsch; Fe₃C aus Molmassen ergibt 6,69 % (die Karte erklärt den Unterschied); Schmelzpunkt von Eisen in der Kennwerttabelle 1538 °C, Punkt A im Diagramm nicht abfragen (29.11.2026, WERKSTOFFKUNDE.md Kapitel 8) |
+| Peritektikum beim Stahl | Reaktion Schmelze + δ-Ferrit → Austenit bei 1493 °C; Lage nur als „etwa 0,1 bis 0,5 % C“; Kern und Hülle beim Stahl erst nach der Antwort auf Frage 6 in WERKSTOFFKUNDE.md |
+| Gefüge- und Phasenanteile im Fe-C-Diagramm | Ergänzung nach Kapitel 5, ab Vertiefung; die Aufgabe sagt, ob mit 0,02 % C im Ferrit oder vereinfacht ohne gerechnet wird; Erstarrungswege in der Stahlecke heißen „vereinfacht ohne δ-Gebiet“ |
+| Härten und Vergüten | „Härten (niedrig angelassen)“ und „Vergüten (hoch angelassen)“ für die ganze Folge; keine der drei Bedeutungen von „Härten“ im Skript als falsche Antwort (29.11.2026, Kapitel 9) |
+| ZTU- und Stirnabschreckkurven | nur erfundene Stähle aus einem Modell der App, keine Werte echter Stähle, der Folien oder des Aufgabenblatts |
 | Packungsdichte, Koordinationszahl, Miller-Indizes | bis zur Antwort auf PLAN-M5 Frage 4 nicht rechnen (Packungsdichte nur als Wert der Vorlesung); falls doch, ab Vertiefung als Ergänzung; bei Miller-Indizes die Regel „kürzen“ nennen, ungekürzte Vielfache nie als falsche Antwort |
 
 ## 5. Was die App nicht abfragt
@@ -119,6 +125,11 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 - Wiedemann-Franz mit Fe oder Ti; Folienwerte, die von Tabellen abweichen.
 - Aus dem Lehrbuch: die Spannung zum Verschieben einer Versetzung, Zr als krz-Beispiel, Ionenkristalle als verformbar,
   die Verbundart von Hartmetall.
+- Kapitel 8: ob bei 769 °C ein Haltepunkt liegt (nur: Magnetismus weg, Gitter bleibt krz); die Zahl der Modifikationen des
+  Eisens (β-Fe); Nachkommastellen der Punkte H, J und B; die „etwa“-Temperaturen der Fallbeispiele als feste Werte; die
+  Punkte D, O und Q und die gestrichelte Linie bei etwa 200 °C; ob das metastabile System ein Gleichgewicht ist.
+- Kapitel 9: die Zahlen der Tabelle zur Abkühlgeschwindigkeit (nur die Reihenfolge der Gefüge); die Begründung von
+  Folie 34, Martensit fehlten Gleitebenen, weder als richtige noch als falsche Antwort; $0{,}4\,T_S$ gegen die Glühbänder von Stahl.
 
 ## 6. Runden, Toleranz und Urteile im freien Modus
 
@@ -153,7 +164,7 @@ Zeit ab, mehr Korngrenzen machen weicher, Sauerstoff als Reduktionsmittel im Hoc
   wie die Maße der Normprobe bleiben erlaubt.
 - **Wortvergleich:** Er läuft außerhalb des Repos mit den Skripten. Weil die automatischen Sitzungen sie nicht haben,
   läuft er gesammelt, sobald die Skripte in einer Sitzung oder im Projekt vorliegen, spätestens im Abschluss von
-  Kapitel 1 bis 7 (PLAN-M5, Schritt 16).
+  Kapitel 1 bis 7 (PLAN-M5, Schritt 17).
 - **Hebelgesetz:** Fragen nach Anteilen nur in Zweiphasenfeldern; auf einer Dreiphasen-Waagrechten (eutektisch,
   peritektisch) nur „knapp darüber“ oder „knapp darunter“.
 - **σ-ε-Kurve:** Sie zeigt die Gesamtdehnung. $A_g$ und $A$ sind bleibende Dehnungen; im Bild liegen das Maximum bei

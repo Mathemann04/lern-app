@@ -4,6 +4,7 @@ import { foundAfter, snapSweep, sweepAt } from '../../engine/analysis/touchSweep
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { buildDuration, buildMoment } from './buildTimeline.ts'
+import { DerivStack } from './DerivStack.tsx'
 import { niceStep, reducedMotion, tickText } from './graphAxes.ts'
 import { SweepControls } from './SweepControls.tsx'
 import { sweepDuration, sweepMoment } from './sweepTimeline.ts'
@@ -233,7 +234,7 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
     : []
   const caption = showMistake && graph.mistake ? graph.mistake.caption : t >= last && graph.zoomedCaption ? graph.zoomedCaption : graph.caption
 
-  return (
+  const figure = (
     <figure
       className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3"
       data-testid="function-graph"
@@ -432,5 +433,14 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
         {!moment && <RichText text={caption} className="block text-sm text-zinc-600 text-pretty" inline />}
       </figcaption>
     </figure>
+  )
+  // f, f′ und f″ untereinander (M13 Schritt 8b-4) als eigenes Bild darunter
+  return graph.stack ? (
+    <>
+      {figure}
+      <DerivStack stack={graph.stack} />
+    </>
+  ) : (
+    figure
   )
 }

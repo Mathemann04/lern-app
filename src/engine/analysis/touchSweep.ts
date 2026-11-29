@@ -65,7 +65,8 @@ export function sweepAt(sweep: TouchSweep, index: number, view: GraphView): Swee
 // - drag (mit dem Finger oder der Maus gezogen): Auf einer Lösung bleibt er, bis der Finger mehr als SNAP Stellen weg ist; sonst
 //   meldete jedes Wackeln wieder die Stelle unter dem Finger, und der Regler flackerte.
 export const SNAP = 3
-export function snapSweep(sweep: TouchSweep, prev: number, next: number, drag = false): number {
+// seit M13 Schritt 8b-4 auch für den Regler „Stelle“ im Bild f, f′, f″ untereinander (dort sind hits die besonderen Stellen)
+export function snapSweep(sweep: { readonly hits: readonly { readonly index: number }[] }, prev: number, next: number, drag = false): number {
   if (next === prev) return next
   const dir = Math.sign(next - prev)
   const hits = sweep.hits.map((h) => h.index)

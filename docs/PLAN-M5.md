@@ -2,9 +2,10 @@
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
-Schritt 4 geteilt, **4a-1 fertig** (27.11.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 4a-2 (Kennwerte aus Messwerten,
-Zugprüfmaschine).
-Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7, geprüft am 15.11.2026). Feste Regeln für alle
+Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026; Stand je Schritt unter „Schritte“). Nächster
+Schritt: 4a-2b (Kennwerte aus der Kurve ablesen mit Raster). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+„Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
+Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
 Klausurmodus von Mathe ([PLAN-M13.md](PLAN-M13.md)).
 
@@ -18,8 +19,10 @@ alles neu aus der Engine.
 ## Warum so
 
 - Die Klausur (90 Minuten) liegt zwischen dem 25.01. und dem 12.02.2027, voraussichtlich spätestens am 05.02.2027; die
-  Vorlesung behandelt alle 15 Kapitel vorher. Kapitel 1 bis 7 liegen vor, 8 bis 15 erscheinen bis kurz vor der Klausur.
-  Deshalb: Kapitel 1 bis 7 jetzt bauen, jedes neue Kapitel sofort nach seinem Erscheinen.
+  Vorlesung behandelt alle 15 Kapitel vorher. Kapitel 1 bis 9 liegen vor (8 und 9 seit 26.11.2026), 10 bis 15 erscheinen
+  bis kurz vor der Klausur. Deshalb: Kapitel 1 bis 7 jetzt bauen, jedes neue Kapitel sofort nach seinem Erscheinen sichten
+  und zuschneiden; gebaut wird in der Reihenfolge des Plans (Entscheidung des Nutzers: Plan beibehalten), die neuen Kapitel
+  also nach Schritt 17.
 - Viel Wissen, wenige Rechnungen: Wissensfragen tragen das Fach, Rechnungen gibt es vor allem in Kapitel 2 (Kennwerte,
   Zugversuch, Härte, Kerbschlag), 3 (Diffusion), 5 (Hebelgesetz) und 6 (Hall-Petch); Kapitel 7 rechnet mit der
   Chemie-Engine.
@@ -45,15 +48,17 @@ Kapitel, die noch fehlen.
 | Aufbau der Metalle (violett) | 3 | Bindung und Kristallgitter; Gitterfehler und Diffusion |
 | Erstarrung und Zustandsdiagramme (rosé) | 4, 5 | Erstarrung; Zustandsdiagramme lesen; Hebelgesetz und Gefüge |
 | Ver- und Entfestigung (smaragdgrün) | 6 | Verfestigung; Glühen und Umformen |
-| Stahl (blau) | 7, später 8 bis 11 | Stahlherstellung; kommt bald: Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle bezeichnen und anwenden |
+| Stahl (blau) | 7 bis 9, später 10 und 11 | Stahlherstellung; Eisen-Kohlenstoff-Diagramm; Stahlgefüge; Glühverfahren für Stahl; Härten und Anlassen; ZTU-Schaubild und Härtbarkeit; kommt bald: Stähle bezeichnen und anwenden |
 | Weitere Werkstoffe (himmelblau, kommt bald) | 12 bis 14 | Gusseisen, Nichteisenmetalle, Kunststoffe |
 
-- 15 Themen für Kapitel 1 bis 7. Gebiete und Themen ohne spielbare Stufe stehen blass mit „kommt bald“ da.
+- 15 Themen für Kapitel 1 bis 7, dazu 5 für Kapitel 8 und 9 (29.11.2026). Gebiete und Themen ohne spielbare Stufe stehen
+  blass mit „kommt bald“ da.
 - Jede Themenseite zeigt, zu welchen Klausuraufgaben das Thema gehört (Klausur-Überblick).
 - Ids: Gebiete `wk-werkstoffe`, `wk-pruefung`, `wk-aufbau`, `wk-zustand`, `wk-festigkeit`, `wk-stahl`, `wk-weitere`;
   Themen `wk-gruppen`, `wk-eigenschaften`, `wk-zugversuch`, `wk-haerte`, `wk-kerbschlag`, `wk-schwingfestigkeit`,
   `wk-zfp`, `wk-gitter`, `wk-gitterfehler`, `wk-erstarrung`, `wk-zustandsdiagramme`, `wk-hebelgesetz`, `wk-verfestigung`,
-  `wk-gluehen`, `wk-stahlherstellung` (Regeln für Ids wie in PLAN-M4, Teil B).
+  `wk-gluehen`, `wk-stahlherstellung`, seit 29.11.2026 `wk-eisen-kohlenstoff`, `wk-stahlgefuege`, `wk-stahlgluehen`,
+  `wk-haerten`, `wk-ztu` (Regeln für Ids wie in PLAN-M4, Teil B).
 
 ### Drei Stufen
 
@@ -122,8 +127,13 @@ Schritt ab; die Lernkarte zeigt alle drei. Die Zahlen der Musteraufgabe selbst s
 ## Themen im Einzelnen
 
 Je Thema: Unterthemen, was in welcher Stufe neu dazukommt (G, V, K), Rechnungen und Bilder. Inhalte, Formeln, Fallen und
-Denkfehler stehen ausführlich in WERKSTOFFKUNDE.md im Abschnitt des Kapitels. Zum Start mindestens 15 Wissensfragen je
-Thema und Stufe; Lernkarten je Thema mit Regel oder Formel, Merksatz, Beispiel aus der Engine und typischen Fehlern.
+Denkfehler stehen ausführlich in WERKSTOFFKUNDE.md im Abschnitt des Kapitels. Mindestens **25 Wissensfragen je Thema und
+Stufe** (Entscheidung des Nutzers, 29.11.2026; vorher 15). In Vertiefung und Klausurniveau ist mindestens die Hälfte echte
+**Verständnisfragen** („Warum …?“, „Was passiert, wenn …?“, vergleichen, begründen; Vorrat: „Zusammenhänge für
+Verständnisfragen“ je Kapitel in WERKSTOFFKUNDE.md, ab Kapitel 8), und jeder wichtige Punkt eines Kapitels kommt in
+mindestens zwei Fragen aus verschiedenen Blickwinkeln vor. Neue Themen starten gleich mit 25 je Stufe, ihre Tests verlangen
+25; die Themen von vor dem 29.11.2026 füllt Schritt 15 auf. Lernkarten je Thema mit Regel oder Formel, Merksatz, Beispiel aus
+der Engine und typischen Fehlern.
 
 **Werkstoffgruppen** (Kapitel 1). Unterthemen: Einteilungen; Leicht- und Schwermetalle; Einsatz und Werkstoffwahl;
 Geschichte der Werkstoffe.
@@ -267,6 +277,127 @@ Sekundärmetallurgie; Gießen.
 - Bilder: Prozesskette mit zwei Wegen, Hochofen mit Zonen und Temperaturen, Schachtofen daneben, Konverter in vier
   Bildern, Pfanne, Block beruhigt und unberuhigt, Strangguss mit flüssigem Kern.
 
+### Zuschnitt der neuen Kapitel (ab 29.11.2026)
+
+Je neues Kapitel ein kurzer Zuschnitt nach der Sichtung (Inhalte in WERKSTOFFKUNDE.md im Abschnitt des Kapitels, dort auch
+die **Zusammenhänge für Verständnisfragen**, aus denen ab Vertiefung mindestens die Hälfte der Wissensfragen entsteht). Alle
+neuen Themen starten mit 25 Wissensfragen je Stufe. Gebaut wird in der Reihenfolge des Plans (Schritte 18 und 19 unter
+„Schritte“). „wie bisher“ heißt: vorhandene Bild- oder Aufgabenart mit neuen Daten; **neu** heißt: neue Art, die vor dem Bau
+dem Nutzer zur Freigabe gezeigt wird (offene Frage 7).
+
+**Eisen-Kohlenstoff-Diagramm** (`wk-eisen-kohlenstoff`, Kapitel 8, Gebiet Stahl). Wissens- und Ablesethema; das Skript
+rechnet nichts. Unterthemen: Allotropie des Eisens (Modifikationen, Gitter, Curie-Temperatur, Abkühlkurve des reinen Eisens);
+Löslichkeit von Kohlenstoff (α, γ, δ und warum); Stahl und Gusseisen (Grenze 2,06 %, Ende bei 6,67 %, Fe-Fe₃C); metastabil
+und stabil; Punkte, Linien und Felder (Phasen- und Gefügenamen, drei Waagrechten); Peritektikum.
+- G: Modifikation ↔ Gitter ↔ Temperaturbereich, Allotropie erklären, Stahl oder Gusseisen nach dem C-Gehalt, warum das
+  Diagramm bei 6,67 % endet, wie der Kohlenstoff im metastabilen und stabilen System vorliegt, Feld und Peritektikum im
+  beschrifteten Bild antippen. V: Abkühlkurve des reinen Eisens beschriften (Haltepunkt ↔ Gitterwechsel), Löslichkeit
+  ordnen und begründen, Grenze 2,06 % begründen, C-Gehalt von Fe₃C aus Molmassen, Stahlecke beschriften (Felder, Linien GS, ES, PSK, PQ), Phasen- und
+  Gefügename eines Felds, drei Waagrechten mit Reaktion, Temperatur und C-Gehalt zuordnen, metastabil und stabil
+  vergleichen. K: ganzes Diagramm unbeschriftet deuten (Art jeder Waagrechten, Peritektikum mit Reaktion S + δ → γ),
+  Gewichts- und Atomprozent bei Fe₃C, Gießfehler peritektischer Stähle und Volumensprung
+  bei 911 °C begründen (Ergänzungen).
+- Rechnungen: Schema 10 (Fe₃C aus Molmassen, ab V), Gewichts- und Atomprozent über `prozent.ts` (K); Ableseschemata 1 bis 3,
+  12 und 13.
+- Bilder: Fe-Fe₃C-Diagramm als ganzes Diagramm, Stahlecke (bis etwa 2,2 % C, wahlweise ohne δ-Gebiet wie die Fallbeispiele)
+  und Lupe auf das δ-Gebiet (Engine **neu**, Aussehen wie die Zustandsdiagramme bisher); Felder umschaltbar zwischen Phasen-
+  und Gefügenamen (**neu**); Abkühlkurve des reinen Eisens (wie bisher) mit Gitterwürfel je Abschnitt (**neu**); Leiste der
+  Modifikationen über der Temperatur (**neu**); metastabile und stabile Linien übereinander (**neu**); krz und kfz mit Lücke
+  für das C-Atom (**neu**, Ergänzung; auf der Elementarzelle aus Schritt 9 aufbauen); Antippen und Beschriften (wie bisher).
+
+**Stahlgefüge** (`wk-stahlgefuege`, Kapitel 8, Gebiet Stahl). Unterthemen: Perlit (Phasengemisch, eutektoider Zerfall,
+Lamellen, Abkühlgeschwindigkeit); unter-, eu- und übereutektoid (Schliffbilder, Korngrenzenzementit); Umwandlungsweg und
+Abkühlkurve (mit dem Schema der Stahlgefüge); Gefüge- und Phasenanteile (ab V, Ergänzung nach Kapitel 5); Eigenschaften
+(ab V, teils Ergänzung, mehr mit Kapitel 10 und 11).
+- G: Perlit ist ein Gefüge aus Ferrit und Zementit, keine Phase; Stahl nach dem C-Gehalt unter-, eu- oder übereutektoid;
+  Gefüge bei Raumtemperatur je Gruppe; Gefügebild wählen; fein oder grob nach der Abkühlung. V: Umwandlungsweg ordnen
+  (Felder nacheinander mit abgelesenen Temperaturen), Abkühlkurve mit Knicken und Haltepunkt bei 723 °C, Schema der
+  Stahlgefüge beschriften (Anreicherung und Verarmung des Austenits), Gefügeanteile beider Seiten und Phasenanteile mit dem
+  Hebel, Schliffbild ↔ C-Gehalt. K: Weg eines Stahls im unbeschrifteten Diagramm mit Temperaturen (wie das Aufgabenblatt mit
+  1,8 % C, und eigene C-Gehalte), Abkühlkurve „auf Papier skizzieren, dann wählen“, C-Gehalt rückwärts aus dem Perlitanteil
+  (auch beide Lösungen, wenn die Seite offen ist), Phase oder Gefüge (Hauptfalle), Hebel über 723 °C, Weg durch das
+  Peritektikum in der Lupe.
+- Rechnungen: Schemata 6 bis 9 und 11 (Gefügeanteile, Phasenanteile, rückwärts, Hebel über 723 °C; ab V als Ergänzung nach
+  Kapitel 5, die Aufgabe sagt, ob mit 0,02 % C im Ferrit oder vereinfacht ohne gerechnet wird); Umwandlungsweg nach Schema 4
+  und 5 in Sätzen wie „Erstarrungsweg“ in Kapitel 5.
+- Bilder: Abkühlkurve neben der Stahlecke mit Gefügekreisen (wie bisher, auf der neuen Engine); Gefügekreise mit
+  Korngrenzenzementit als Netz (**neu**) und Perlit in Lamellen (wie bisher, wie das Eutektikum); Perlit fein und grob mit
+  Regler „Abkühlgeschwindigkeit“ (**neu**, Bewegung nur auf Knopfdruck); Gefüge- und Phasenanteile über dem C-Gehalt
+  (**neu**, „Gefügeschaubild“); Hebel mit Ende bei 6,67 % (wie bisher); Flussbild der Stahlgefüge zum Beschriften in eigener
+  Anordnung (**neu**); Gefügebild als Antwort (wie bisher).
+- **Was die Diagramm-Engine neu können muss** (`wk/phaseDiagram.ts` und Nachbarn): mehrere Dreiphasen-Waagrechten in einem
+  System (peritektisch 1493 °C, eutektisch 1147 °C, eutektoid 723 °C) statt eines Typs je System; Umwandlungen im Festen
+  (Linien GS, ES, PQ, GP, Felder mit δ, γ, α, Fe₃C) und die eutektoide Waagrechte als neue Art (Haltepunkt im Festen, Perlit
+  wie ein Eutektikum aus dem Festen); Haltepunkte des reinen Stoffs bei Gitterwechseln (1392 und 911 °C); rechter Rand als
+  Verbindung (Fe₃C bei 6,67 %); Ausschnitte (Stahlecke, Lupe); Felder mit Phasen- und Gefügenamen, Gefüge in Stufen
+  (voreutektoider Ferrit, dann Perlit; Ledeburit I → II); ein zweites Liniensystem zum Zeigen (stabil). Tests wie bisher
+  (Felder lückenlos, Linien treffen sich in den Punkten der Tabelle in WERKSTOFFKUNDE.md, Gefügeanteile unter 723 °C gleich
+  dem Hebel darüber).
+- Klausuraufgabe 12 „Eisen-Kohlenstoff-Diagramm“ (Tabelle unter „Klausurmodus“).
+
+**Kapitel 9 (Wärmebehandlung)** bekommt drei Themen statt eines: Es ist mit 47 Folien so groß wie Kapitel 5, und das
+ZTU-Schaubild braucht wie das Zustandsdiagramm eine eigene Engine mit vielen Ableseaufgaben. Voraussetzung ist das
+Fe-C-Bild aus Kapitel 8. Abgrenzung: „Glühen und Umformen“ (Kapitel 6) behält das Allgemeine für alle Metalle (Glühkurve
+mit Rand und Kern, Erholung, Rekristallisation mit $T_R \approx 0{,}4\,T_S$, Kalt- und Warmumformung, Diffusionsglühen als
+Vorgang); die neuen Themen fragen nur, was Stahl eigen ist. Keine Frage doppelt; Denkfehler aus Kapitel 6 werden über ihre
+Ids mitbenutzt. „Verfahren ↔ Zweck“ fragt in Kapitel 9 nur mit mindestens einem Verfahren, das nur Stahl betrifft (Weich-,
+Normal-, Grobkornglühen), oder nach der Lage im Fe-C-Diagramm; Spannungsarm-, Rekristallisations- und Diffusionsglühen allein
+bleiben bei Kapitel 6. „Verfestigung“ (Kapitel 6) nennt nur das Prinzip der Umwandlungshärtung, Martensit im Einzelnen gehört zu
+„Härten und Anlassen“. Begriffe nach den Regeln §4: „Härten (niedrig angelassen)“ und „Vergüten (hoch angelassen)“.
+
+**Glühverfahren für Stahl** (`wk-stahlgluehen`, Kapitel 9 Teil 1). Unterthemen: Gleichgewicht und Ungleichgewicht;
+Verfahren und Zweck (Spannungsarm-, Rekristallisations-, Weich-, Normal-, Grobkorn-, Diffusionsglühen); Temperaturen im
+Fe-C-Diagramm; Gefüge vorher und nachher; Folgen in Fertigung und Schweißen.
+- G: Glühen ↔ Gleichgewicht, Härten ↔ Ungleichgewicht; was eine Wärmebehandlung ändern kann (der E-Modul nicht); Verfahren
+  ↔ Zweck; Band im beschrifteten Fe-C-Ausschnitt antippen. V: Bänder beschriften (wie das Aufgabenblatt), Verfahren nach
+  der Temperatur ordnen, Gefügebild vorher und nachher wählen, Begründungen (warum Kugeln beim Weichglühen, warum knapp
+  darüber und kurz beim Normalglühen, warum nach Grobkorn- und Diffusionsglühen normalglühen), Verfahren aus einem
+  Temperatur-Zeit-Verlauf erkennen. K: Normalglüh- bzw. Austenitisiertemperatur zu einem C-Gehalt im Fe-C-Ausschnitt
+  (Ergänzung 30 bis 50 K über GS bzw. SK), Fertigungsfolge planen und begründen, Wärmeeinflusszone einer Schweißnaht
+  deuten, unbeschrifteten Ausschnitt deuten.
+- Rechnungen: Schemata 2, 3, 4 (nur Glühverläufe) und 13 aus Kapitel 9 (Ablesen am Fe-C-Bild aus Kapitel 8); Anteil der
+  Ableseaufgaben etwa 0,4.
+- Bilder: Fe-C-Ausschnitt mit Glühbändern zum Antippen und Beschriften (**neu**, auf dem Fe-C-Bild aus Kapitel 8);
+  Temperatur-Zeit-Verläufe der Verfahren mit A1 und A3 (**neu**, einmal bauen zusammen mit der Glühkurve aus Schritt 13);
+  Gefügekreise lamellar und kugelig, fein und grob (wie bisher); zeilig und gleichmäßig (**neu**, Muster);
+  Wärmeeinflusszone (**neu**).
+
+**Härten und Anlassen** (`wk-haerten`, Kapitel 9 Teil 2 ohne ZTU). Unterthemen: Martensit und Umwandlungshärtung;
+Abkühlgeschwindigkeit und Gefüge; Ablauf und Abschreckmittel; Anlassen, Härten und Vergüten; Randschichthärten
+(Einsatz-, Induktions-, Laserhärten).
+- G: Gitter von Ferrit, Austenit und Martensit, Löslichkeit von Kohlenstoff, Schritte des Härtens ordnen, Abschreckmittel
+  ordnen, Randschichtverfahren ↔ Merkmal, Anlassfarben ordnen. V: Martensitbildung als Kette (warum schnell, warum erst
+  austenitisieren), Gefüge nach der Abkühlgeschwindigkeit ordnen, Anlasstemperatur ↔ Eigenschaften, σ-ε-Kurven gehärtet,
+  vergütet und normalgeglüht zuordnen, Härten oder Vergüten für ein Bauteil, Einsatzhärten nur bei C-armem Stahl,
+  Selbstabschreckung beim Laser. K: Verfahren für Bauteile wählen und begründen, Fehler suchen (zu wenig C, zu langsam
+  abgekühlt, nicht angelassen, unter GSK austenitisiert), Abkühlgeschwindigkeit aus einem Temperatur-Zeit-Verlauf,
+  Anlasstemperatur aus dem Anlassschaubild, Aufkohlungsdauer (Ergänzung mit Kapitel 3).
+- Rechnungen: Schemata 4 (nur Härten und Vergüten), 5, 10, 12 und 14; Anteil etwa 0,25 (wie `WK_CALC_SHARE`). Die
+  Abkühlgeschwindigkeit wird nur eingeordnet, wenn die Aufgabe die Grenzen ihres erfundenen Stahls nennt.
+- Bilder: Temperatur-Zeit-Verläufe Härten und Vergüten (**neu**, wie oben); Gitter mit Kohlenstoff in der Lücke, Martensit
+  gestreckt (**neu**, mit den Elementarzellen aus Schritt 9 und dem Bild aus Kapitel 8); Anlassschaubild mit zwei Achsen
+  (**neu**); σ-ε-Kurven (wie bisher, σ-ε-Kurve aus Schritt 4a-1); Härteverlauf von Rand zu Kern (**neu**, einmal bauen auch
+  für Kapitel 2 und 3); Skizzen der Randschichtverfahren (**neu**); Leisten für Abschreckmittel und Anlassfarben (**neu**,
+  einfach); Martensitnadeln im Gefügekreis (**neu**, Muster).
+
+**ZTU-Schaubild und Härtbarkeit** (`wk-ztu`, Kapitel 9 Teil 2). Unterthemen: ZTU-Schaubild lesen; Gefüge und Härte aus
+der Abkühlkurve; Legierung und kritische Abkühlgeschwindigkeit (Begriff Ergänzung, ab V); Stirnabschreckversuch;
+Querschnitt und Abschreckmittel.
+- G: Achsen (logarithmische Zeit), Felder A, F, P, B, M und $M_s$ antippen, Kurve von oben lesen, Ablauf des
+  Stirnabschreckversuchs ordnen, Begriffe Härtbarkeit, Aufhärtung, Einhärtung. V: Gefüge und Härte entlang einer Kurve,
+  Kurve antippen (nur Martensit, kein Martensit), Stirnabschreckkurve ablesen und zwei Stähle vergleichen (Aufhärtung vom
+  C-Gehalt, Einhärtung von den Legierungselementen), Rand und Kern. K: unbeschriftetes Schaubild deuten, rückwärts (Kurve
+  zu Härte oder Gefüge), „Warum so weich?“ wie das Aufgabenblatt, legierter gegen unlegierten Stahl, Durchmesser,
+  Abschreckmittel und ZTU zusammen.
+- Rechnungen: Schemata 6 bis 9 und 11; Anteil der Ableseaufgaben etwa 0,5 (wie „Zustandsdiagramme lesen“).
+- Bilder: ZTU-Schaubild aus einem Modell erfundener Stähle (Engine **neu**: Felder über logarithmischer Zeit, Kurven mit
+  fester Abkühlgeschwindigkeit, Anteile, die sich zu 100 % ergänzen, Härte aus den Anteilen; Antippen und Beschriften wie
+  bisher); Stirnabschreckkurven (**neu**, Bauart wie der Härteverlauf, nur 20 bis 70 HRC); Stirnabschreckprobe als Skizze
+  (**neu**, einfach); $t_{8/5}$ über dem Durchmesser (**neu**, nur K, kann entfallen).
+- Nur erfundene Stähle („Stahl A“, „Stahl B“ mit C-Gehalt und legiert oder unlegiert); keine echten ZTU- oder
+  Stirnabschreckdaten und keine Werte der Folien oder des Aufgabenblatts.
+- Klausuraufgabe 13 „Wärmebehandlung“ (Tabelle unter „Klausurmodus“).
+
 ## Bilder
 
 Wie bei Brilliant und wie in M7: Die Engine rechnet jedes Bild aus den Daten der Aufgabe, gezeichnet ohne
@@ -308,13 +439,18 @@ Kapitel stehen grau mit „kommt noch“ da.
 | 9 | Zustandsdiagramm | 5 | 12 | unbeschriftet: Typ, Felder, Abkühlkurve, Hebelgesetz, Gefügeanteile | 3 |
 | 10 | Ver- und Entfestigung | 6 | 10 | Ausscheidungshärtung, Hall-Petch, Glühen | 13 |
 | 11 | Stahlherstellung | 7 | 8 | Prozesskette, Hochofen beschriften, Pfanne, Blockguss | 14 |
-| 12 bis 17 | kommt noch: Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle bezeichnen, Stähle anwenden, Gusseisen und Nichteisenmetalle, Kunststoffe | 8 bis 14 | offen | nach dem Skript | mit dem Kapitel |
+| 12 | Eisen-Kohlenstoff-Diagramm | 8 | 12 | Kurzfragen (Allotropie mit Gittern, Stahl gegen Gusseisen, metastabil gegen stabil); Weg eines Stahls im unbeschrifteten Diagramm mit Feldern und abgelesenen Temperaturen; Abkühlkurve skizzieren, dann wählen; Gefüge bei Raumtemperatur als Bild, „Ist Perlit eine Phase?“; Gefügeanteile mit dem Hebel (Ergänzung) oder Peritektikum mit Reaktion | 18 |
+| 13 | Wärmebehandlung | 9 | 10 | Glühbänder im Fe-C-Ausschnitt beschriften; Zweck zweier Verfahren, eines mit Folgebehandlung; ZTU: Gefüge und Härte einer Kurve, dann „Warum so hart bzw. weich?“ mit Folgefehlern; wechselnd Härten oder Vergüten wählen, zwei Stirnabschreckkurven deuten oder Randschichtverfahren wählen | 19 |
+| 14 bis 17 | kommt noch: Stähle bezeichnen, Stähle anwenden, Gusseisen und Nichteisenmetalle, Kunststoffe | 10 bis 14 | offen | nach dem Skript | mit dem Kapitel |
+
+Mit den Aufgaben 12 und 13 sind schon 110 Punkte geschätzt, obwohl 14 bis 17 noch fehlen. Die Punkte werden beim Bau der
+ganzen Probeklausur (90 Minuten, 100 Punkte) neu verteilt; bis dahin zeigt der Klausur-Überblick die Schätzung je Aufgabe.
 
 **Probeklausur:** Deckblatt wie in der echten Klausur, Uhr rückwärts („Ohne Zeitdruck“ wählbar), Stand bleibt beim
 Neuladen, Hauptmenü ausgeblendet, Auswertung mit Punkten je Aufgabe, „Das solltest du üben“, Verlauf (alles wie bei
 Chemie und Mathe).
 - Zuerst die **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, genau 50 Punkte aus sechs Klausuraufgaben, z. B.
-  12 + 10 + 8 + 8 + 6 + 6, das Zustandsdiagramm immer dabei; Schritt 15). Die ganze Probeklausur (90 Minuten,
+  12 + 10 + 8 + 8 + 6 + 6, das Zustandsdiagramm immer dabei; Schritt 16). Die ganze Probeklausur (90 Minuten,
   100 Punkte) kommt, wenn Kapitel 8 bis 14 da sind.
 - Hilfsmittel laut Nutzer (15.11.2026, Frage 3): Taschenrechner und Formelsammlung sind erlaubt (die App rechnet mit
   Kommazahlen wie Chemie; Formeln, die in einer Formelsammlung stehen, muss die App also nicht abfragen). Punkte und
@@ -323,7 +459,8 @@ Chemie und Mathe).
 
 ## Abwechslung
 
-Wie in Chemie (PLAN-M4, „Abwechslung“): Wissensfragen mindestens 15 je Thema und Stufe, keine doppelt, bevor alle dran
+Wie in Chemie (PLAN-M4, „Abwechslung“): Wissensfragen mindestens 25 je Thema und Stufe (seit 29.11.2026, mit mindestens der
+Hälfte Verständnisfragen ab Vertiefung, siehe „Themen im Einzelnen“), keine doppelt, bevor alle dran
 waren, derselbe Fakt nicht innerhalb von zehn Aufgaben, bei jedem Wiederkommen eine neue Fassung. Rechnungen mit den
 Kennzahlen aus M2b (unter 200 Aufgaben einer Stufe mindestens 100 Formen, keine öfter als 3 von 100). Abwechslung
 entsteht aus Werkstoff (Kennwerttabelle), Diagrammtyp und Lage der Legierung (links, rechts, in der Randlöslichkeit,
@@ -470,8 +607,8 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Abwechslung gemessen 33, 47 und 60 Formen unter 200 (Grundlagen noch ohne Messwerte).
    - **4a-2b:** Kennwerte aus der Kurve ablesen mit Raster (Bild-Zusatz „raster“, Anfang der Kurve groß statt in der Lupe),
      drei Wissensfragen je Stufe. „Extra hoch“ (Bild erweitert).
-   - **4a-2c:** Unterthema „Maschine und Ablauf“ (Bild Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 15 je
-     Stufe. „Extra hoch“ (neues Bild).
+   - **4a-2c:** Unterthema „Maschine und Ablauf“ (Bild Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 25 je
+     Stufe (seit 29.11.2026; der Test in `zug.test.ts` verlangt dann 25). „Extra hoch“ (neues Bild).
    - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
      Kraft-Verlängerung umrechnen), Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen,
      gleiche Last bei anderem Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
@@ -486,17 +623,44 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
 12. **Verfestigung** (Ausscheidungshärtung mit der Diagramm-Engine aus Schritt 2, Hall-Petch).
 13. **Glühen und Umformen** mit Klausuraufgabe 10.
 14. **Stahlherstellung** (Rechnungen über die Chemie-Engine) mit Klausuraufgabe 11.
-15. **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, 50 Punkte).
-16. **Abschluss Kapitel 1 bis 7:** eine unabhängige Prüfung über alle Themen (Fachinhalt an vielen erzeugten Aufgaben),
+15. **Wissensfragen auffüllen** (neu seit 29.11.2026, Entscheidung des Nutzers; bei Bedarf je Thema geteilt, 15a, 15b …):
+    Die Themen, die mit 15 Fragen je Stufe gebaut wurden, kommen auf 25 je Stufe, mit mindestens der Hälfte
+    Verständnisfragen ab Vertiefung (Regel unter „Themen im Einzelnen“): Werkstoffgruppen (jetzt 16 je Stufe),
+    Zustandsdiagramme lesen (15) und Hebelgesetz und Gefüge (18). Erst dann steigt `MIN_PER_LEVEL` in `gruppen.test.ts`,
+    `zustand.test.ts` und `hebel.test.ts` auf 25; bis dahin bleiben die Tests grün, und neue Themen müssen nicht warten.
+    Für die Verständnisfragen zuerst je Kapitel 1 bis 7 einen Teil „Zusammenhänge für Verständnisfragen“ in
+    WERKSTOFFKUNDE.md ergänzen, wie ab Kapitel 8 (die Skripte liegen auf dem PC). „Hoch“.
+16. **Probeklausur „Kapitel 1 bis 7“** (45 Minuten, 50 Punkte).
+17. **Abschluss Kapitel 1 bis 7:** eine unabhängige Prüfung über alle Themen (Fachinhalt an vielen erzeugten Aufgaben),
     Wortvergleich mit den Skripten (sobald sie in einer Sitzung vorliegen), Doku. Die Prüfung aus drei Blickwinkeln kommt
     erst am Ende von M5 (Regel aus CLAUDE.md).
+18. **Eisen-Kohlenstoff-Diagramm und Stahlgefüge** (Kapitel 8, Zuschnitt unter „Zuschnitt der neuen Kapitel“) mit
+    Klausuraufgabe 12. Vorher legt die Spur die neuen Bildarten mit einem Entwurf zum Ansehen zur Freigabe vor (offene
+    Frage 7). Vorschlag zur Teilung:
+    - **18a:** Engine für das Fe-C-Diagramm (mehrere Dreiphasen-Waagrechten, eutektoide Waagrechte, Gitterwechsel des reinen
+      Eisens, Fe₃C als rechter Rand, Stahlecke und Lupe, Phasen- und Gefügenamen) mit Bild zum Anfassen und Lernkarten.
+      „Extra hoch“.
+    - **18b:** Thema „Eisen-Kohlenstoff-Diagramm“ (25 Wissensfragen je Stufe, Antippen und Beschriften, Fe₃C aus Molmassen).
+      „Extra hoch“.
+    - **18c:** Thema „Stahlgefüge“ mit Umwandlungsweg, Abkühlkurve und Gefügekreisen (Korngrenzenzementit als Netz).
+      „Extra hoch“.
+    - **18d:** Gefüge- und Phasenanteile mit dem Hebel, Gefügeschaubild, Perlit fein und grob. „Extra hoch“.
+    - **18e:** Klausuraufgabe 12. „Hoch“.
+19. **Wärmebehandlung** (Kapitel 9) mit Klausuraufgabe 13, nach Schritt 18 (braucht das Fe-C-Bild). Vorschlag zur Teilung:
+    - **19a:** Thema „Glühverfahren für Stahl“ (Glühbänder im Fe-C-Ausschnitt, Temperatur-Zeit-Verläufe). „Extra hoch“.
+    - **19b:** Thema „Härten und Anlassen“ (Gitter mit Kohlenstoff, Anlassschaubild, Härteverlauf, Randschichtverfahren).
+      „Extra hoch“.
+    - **19c:** Engine und Bild „ZTU-Schaubild“, Thema „ZTU-Schaubild und Härtbarkeit“ mit Stirnabschreckkurven; bei Bedarf
+      geteilt. „Extra hoch“.
+    - **19d:** Klausuraufgabe 13. „Hoch“.
 
 **Neue Kapitel (8 bis 15):** Sobald der Nutzer ein neues Skript hochlädt, sichtet eine Sitzung mit den Unterlagen es
 (neuer Abschnitt in WERKSTOFFKUNDE.md wie bei Kapitel 1 bis 7), dann kommt ein kurzer Abschnitt zum Zuschnitt in diesen
 Plan, und die Spur baut es wie oben, mit Klausuraufgabe. Vorschlag (Teil der Freigabe, Frage 1): Passt das Kapitel ins
 Muster, braucht es keine neue Freigabe; nur neue Arten von Aufgaben oder Bildern, die das Aussehen ändern, legt die Spur
 zur Freigabe vor. Reihenfolge wie die Vorlesung (8 Eisen-Kohlenstoff-Diagramm zuerst), dann die ganze Probeklausur
-(90 Minuten, 100 Punkte) und zum Schluss von M5 die Prüfung aus drei Blickwinkeln.
+(90 Minuten, 100 Punkte) und zum Schluss von M5 die Prüfung aus drei Blickwinkeln. Kapitel 8 und 9 sind gesichtet
+(29.11.2026) und als Schritte 18 und 19 eingeplant; weitere Kapitel bekommen die nächsten Nummern.
 
 ## Teil B: Technik (kurz)
 
@@ -692,10 +856,20 @@ der Parallelen), Anfangslänge durch Verlängerung, E in GPa, Hooke umgedreht, m
 6. **Skripte für die automatischen Sitzungen** (blockiert nicht): Die Sitzungen der Spur haben die Skripte nicht und
    schreiben deshalb nur aus WERKSTOFFKUNDE.md. Möchtest du die Werkstoffkunde-Skripte im Projekt „Studium“ hochladen
    (bleibt privat, kommt nie ins Repo)? Dann können sie nachlesen und den Wortvergleich je Schritt machen. Sonst kommt
-   der Wortvergleich gesammelt in Schritt 16.
+   der Wortvergleich gesammelt in Schritt 17.
+7. **Neue Bildarten für Kapitel 8 und 9** (neu, 29.11.2026; blockiert erst die Schritte 18 und 19, nichts davor): Dürfen
+   diese neuen Bilder gebaut werden? Für Kapitel 8: das Eisen-Kohlenstoff-Diagramm mit Ausschnitten (Stahlecke, Lupe) und
+   umschaltbaren Namen (Phasen oder Gefüge), die Abkühlkurve des reinen Eisens mit Gitterwürfeln, eine Leiste der
+   Eisen-Formen über der Temperatur, metastabile und stabile Linien übereinander, Gitter mit Platz für das
+   Kohlenstoffatom, Gefügekreise mit Zementitnetz, Perlit fein und grob mit Regler, ein Gefügeschaubild (Anteile über dem
+   Kohlenstoffgehalt) und ein Flussbild der Stahlgefüge. Für Kapitel 9: Glühbänder im Eisen-Kohlenstoff-Ausschnitt,
+   Temperatur-Zeit-Verläufe der Verfahren, das ZTU-Schaubild erfundener Stähle, Stirnabschreckkurven, Anlassschaubild,
+   Härteverlauf von Rand zu Kern, Skizzen der Randschichtverfahren und einfache Leisten (Abschreckmittel, Anlassfarben).
+   Vor dem Bau zeigt die Spur einen Entwurf zum Ansehen.
 
-Die übrigen Fragen aus WERKSTOFFKUNDE.md (Lösungen in der Übung, Peritektikum beim Stahl, Vor- und Nachteile beim
-Blockguss, Lehrbuchseiten) blockieren nichts; die App folgt dort den Festlegungen in den Regeln.
+Die übrigen Fragen aus WERKSTOFFKUNDE.md (Lösungen in der Übung, Kern und Hülle beim Peritektikum des Stahls, Vor- und
+Nachteile beim Blockguss, Lehrbuchseiten, Zementit beim Rekristallisieren) blockieren nichts; die App folgt dort den
+Festlegungen in den Regeln.
 
 ## Bekannte Risiken
 
@@ -705,7 +879,8 @@ Blockguss, Lehrbuchseiten) blockieren nichts; die App folgt dort den Festlegunge
   in allen Stufen üben, Bauplan anpassen, sobald Altklausuren oder die Übungen (Kapitel 15) da sind.
 - **Späte Kapitel:** Kapitel 8 bis 14 (Eisen-Kohlenstoff-Diagramm, Wärmebehandlung, Stähle) sind vermutlich große Teile
   der Klausur und kommen erst bis Mitte Januar. Gegenmittel: Diagramm-Engine früh und allgemein, jedes neue Skript sofort
-  sichten.
+  sichten. Stand 29.11.2026: Kapitel 8 und 9 sind gesichtet; gebaut werden sie in der Reihenfolge des Plans nach
+  Schritt 17 (Entscheidung des Nutzers), deshalb hängt viel daran, dass die Schritte davor zügig laufen.
 - **Skripte fehlen den automatischen Sitzungen:** Gegenmittel: nur aus WERKSTOFFKUNDE.md schreiben, Unklares als Frage
   in den Plan statt in die App, inhaltliche Prüfung je Schritt, Wortvergleich gesammelt (Frage 6).
 - **Diagramme am Handy:** Gegenmittel: Werte in Rechnungen vorgegeben, große Flächen zum Antippen, Schieberegler statt
