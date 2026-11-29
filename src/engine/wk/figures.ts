@@ -5,7 +5,7 @@ import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths,
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
-import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, sortPoints, tensileLayout } from './tensile.ts'
+import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout } from './tensile.ts'
 
 const T = String.raw
 
@@ -830,6 +830,12 @@ export type TensileFigure = {
   readonly regions: boolean
   readonly parallel: boolean
   readonly springBack: boolean
+  // seit Schritt 4a-2b: großer Anfang statt der ganzen Kurve, Raster zum Ablesen, Liste der Kennwerte (mit Namen; mit Raster nur
+  // mit „werte“, sonst verriete sie die Antwort), Punkt der Hookeschen Geraden bei der Dehnung slope (in %) mit Ablesehilfen
+  readonly anfang: boolean
+  readonly raster: boolean
+  readonly values: boolean
+  readonly slope: number | null
 }
 
 export const TENSILE_POINT_NAMES: Readonly<Record<TensilePointKind, string>> = {
@@ -850,20 +856,28 @@ export const tensileFigureId = (specId: string, ...extras: readonly string[]) =>
 // Gesamtdehnung, die in der Lupe nur mit Lupe; mit „bereiche“ die Liste der Bereiche), „n-<Kennwerte>“ (Stellen nummeriert
 // zum Antippen, mit Punkten getrennt, z. B. n-ReH.ReL.Rm.bruch; nicht mit „namen“ oder „bereiche“), „bereiche“ (die vier
 // Bereiche nummeriert; nur ohne Lupe und mit ausgeprägter Streckgrenze), „parallele“ (0,2-%-Parallele in der Lupe, nur ohne
-// ausgeprägte Streckgrenze), „rueck“ (Rückfederungsgeraden zu A_g und A, nur ohne Lupe). Ungültig, wenn die Nummern zu eng
-// stehen (tensileLayout).
+// ausgeprägte Streckgrenze), „rueck“ (Rückfederungsgeraden zu A_g und A, nur ohne Lupe). Seit Schritt 4a-2b: „anfang“ (nur der
+// Anfang der Kurve, gedehnt über das ganze Bild, statt Lupe; nicht mit „lupe“, „bereiche“, „rueck“; Stellen nur die der Lupe,
+// „parallele“ dann im großen Bild), „raster“ (Linien zum Ablesen, rasterOf; mit Namen gestrichelte Ablesehilfen zur σ-Achse und die
+// Liste der Kennwerte nur mit „werte“), „werte“ (Liste der Kennwerte, nur mit „namen“), „e-<ε₀>“ (Punkt der Hookeschen Geraden bei
+// ε₀ in % mit Ablesehilfen zu beiden Achsen, nur mit „anfang“). Ungültig, wenn die Nummern zu eng stehen (tensileLayout).
 function tensileFigure(id: string, args: readonly string[]): TensileFigure | null {
   const [first, ...rest] = args
   const spec = first === undefined ? null : parseTensileSpec(first)
   if (!spec) return null
-  let [lupe, labeled, regions, parallel, springBack] = [false, false, false, false, false]
+  let [lupe, labeled, regions, parallel, springBack, anfang, raster, values] = [false, false, false, false, false, false, false, false]
   let numbered: TensilePointKind[] | null = null
+  let slope: number | null = null
   for (const token of rest) {
     if (token === 'lupe') lupe = true
     else if (token === 'namen') labeled = true
     else if (token === 'bereiche') regions = true
     else if (token === 'parallele') parallel = true
     else if (token === 'rueck') springBack = true
+    else if (token === 'anfang') anfang = true
+    else if (token === 'raster') raster = true
+    else if (token === 'werte') values = true
+    else if (/^e-\d+(\.\d+)?$/.test(token) && slope === null) slope = Number(token.slice(2))
     else if (token.startsWith('n-')) {
       const kinds = token.slice(2).split('.') as TensilePointKind[]
       if (numbered || kinds.some((k) => !(k in TENSILE_POINT_NAMES)) || new Set(kinds).size !== kinds.length) return null
@@ -871,19 +885,24 @@ function tensileFigure(id: string, args: readonly string[]): TensileFigure | nul
     } else return null
   }
   if (numbered && (labeled || regions)) return null
-  const all = pointsOf(spec).filter((k) => k !== 'tot02' && (lupe || !IN_LUPE.includes(k)))
+  if ((values && !labeled) || (slope !== null && !anfang)) return null
+  const all = pointsOf(spec).filter((k) => k !== 'tot02' && (anfang ? IN_LUPE.includes(k) : lupe || !IN_LUPE.includes(k)))
   const points = numbered ? sortPoints(numbered) : labeled && !regions ? all : []
-  if (!tensileLayout(spec, { lupe, points, regions, parallel, springBack })) return null
+  if (!tensileLayout(spec, { lupe, points, regions, parallel, springBack, anfang, slope })) return null
   const name = TENSILE_CLASS_NAMES[spec.cls]
+  const r = rasterOf(spec, anfang)
   const caption = [
     `σ-ε-Kurve ${name.genitive} mit erfundenen, aber typischen Kennwerten: Nennspannung σ über der Gesamtdehnung ε.`,
     ...(lupe ? ['Maßstäblich steht die Hookesche Gerade fast senkrecht. Die Lupe rechts unten zeigt den gestrichelt umrandeten Anfang der Kurve gedehnt.'] : []),
+    ...(anfang ? ['Das Bild zeigt nur den Anfang der Kurve, in ε-Richtung stark gedehnt; die Kurve läuft rechts weiter.'] : []),
+    ...(raster ? [`Rasterlinien alle ${deNum(r.y)} N/mm² und alle ${deNum(r.x)} %.`] : []),
     ...(numbered ? ['Die Nummern markieren Stellen der Kurve.'] : []),
     ...(regions ? ['Die Nummern markieren Bereiche der Kurve.'] : []),
-    ...(parallel ? ['In der Lupe gestrichelt die Parallele zur Hookeschen Geraden bei 0,2 % bleibender Dehnung.'] : []),
+    ...(parallel ? [`${lupe ? 'In der Lupe gestrichelt' : 'Gestrichelt'} die Parallele zur Hookeschen Geraden bei 0,2 % bleibender Dehnung.`] : []),
     ...(springBack
       ? ['Gestrichelt die Rückfederungsgeraden, parallel zur Hookeschen Geraden: Wo sie die ε-Achse treffen, liest man die bleibenden Dehnungen $A_g$ und $A$ ab. Maßstäblich stehen auch sie fast senkrecht.']
       : []),
+    ...(slope !== null ? [`Gestrichelt abgelesen: ein Punkt der Hookeschen Geraden bei $\\varepsilon = ${deNum(slope).replace(',', '{,}')}\\,\\%$.`] : []),
   ].join(' ')
   const kindText = spec.yield.kind === 'ausgepraegt' ? 'mit ausgeprägter Streckgrenze' : 'ohne ausgeprägte Streckgrenze'
   const marks = numbered
@@ -893,12 +912,14 @@ function tensileFigure(id: string, args: readonly string[]): TensileFigure | nul
       : points.length > 0
         ? ` Eingezeichnet: ${listDe(points.map((k) => TENSILE_POINT_NAMES[k]))}.`
         : ''
-  const values = labeled ? ` R_m ${spec.Rm} N/mm², A_g ${deNum(spec.Ag)} %, A ${deNum(spec.A)} %.` : ''
+  const listed = labeled && (!raster || values)
+  const valueText = listed ? ` R_m ${spec.Rm} N/mm², A_g ${deNum(spec.Ag)} %, A ${deNum(spec.A)} %.` : ''
+  const view = lupe ? ', mit Lupe für den Anfang' : anfang ? ', nur der Anfang gedehnt' : ''
   return {
     kind: 'tensile',
     id,
     caption,
-    description: `σ-ε-Kurve ${name.genitive} ${kindText}${lupe ? ', mit Lupe für den Anfang' : ''}.${marks}${values}`,
+    description: `σ-ε-Kurve ${name.genitive} ${kindText}${view}${raster ? ', mit Raster' : ''}.${marks}${valueText}`,
     spec,
     lupe,
     labeled,
@@ -907,6 +928,10 @@ function tensileFigure(id: string, args: readonly string[]): TensileFigure | nul
     regions,
     parallel,
     springBack,
+    anfang,
+    raster,
+    values: listed,
+    slope,
   }
 }
 

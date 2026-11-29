@@ -3644,3 +3644,37 @@ Neue Entscheidungen unten anfügen.
     Stehleiter und Rohre sind Ausnahmen unter senkrechten Lasten. Der Text „Gelenk als feste Ecke“ nennt jetzt das Moment, das es am Ding
     nicht gibt, und die unbestimmte Seilkraft der Stehleiter. Verschobene Lasten liegen nie auf einem Lager (vorher an der Klappbrücke
     manchmal genau auf der Einspannung); bei den Rohren sagt der Text, welches Rohr welches Gewicht hat.
+- 29.11.2026 (M5 Schritt 4a-2b, Spur D, Sitzung entschieden): Kennwerte aus der Kurve ablesen.
+  - **Raster:** Jede beschriftete Teilung wird halbiert (große Kurve z. B. 1 % und 25 N/mm², großer Anfang z. B. 0,05 % und 25 N/mm²),
+    höchstens 22 Linien je Achse; feiner stünden die Linien am Handy enger als etwa 10 Pixel. Im großen Anfang Striche alle 50 N/mm² bis
+    500, alle 100 bis 1000, sonst alle 200.
+  - **Großer Anfang als eigener Bild-Zusatz** („anfang“) statt der Lupe, mit denselben Dehnungen wie die Lupe (die Stellen liegen bei
+    denselben Werten); die Lupe bleibt fürs Antippen. Kennwerte mit Namen und die Parallele zeichnet er selbst.
+  - **Richtig ist der Wert der Kurve** (die erfundenen Kennwerte, nicht auf eine Rasterlinie gerundet). Jede falsche Antwort liegt
+    mindestens einen ganzen Rasterschritt von der richtigen und von den anderen entfernt; so ist die richtige mit einem halben
+    Rasterschritt Toleranz eindeutig die nächste (Regeln §6). Bei $A$ und $A_g$ liegt zusätzlich keine falsche Antwort näher als einen
+    Rasterschritt an der Gesamtdehnung unter der Stelle: Wer senkrecht unter dem Bruch abliest, landet sonst bei einer falschen.
+  - **Falsch gezählte Linien** eine oder zwei Linien daneben, nach oben oder unten gemischt, damit die richtige Antwort nicht immer in der
+    Mitte steht. $R_{eL}$ als falsche Antwort für $R_{eH}$ fällt oft weg (die beiden liegen 20 bis 40 N/mm² auseinander, das Raster ist 25
+    oder 50); dann stehen nur falsch gezählte Linien da.
+  - **Hilfen je Stufe:** Grundlagen mit Namen der Kennwerte und gestrichelten Ablesehilfen zur σ-Achse, Dehnungen mit den
+    Rückfederungsgeraden; die Liste der Werte erst im Ergebnis (Zusatz „werte“). Vertiefung ohne Namen, die Dehngrenze mit Parallele;
+    Klausurniveau ohne Parallele und ohne Rückfederungsgeraden.
+  - **E-Modul** an einem beschrifteten Strich der ε-Achse (sonst an einer Rasterlinie) mit σ zwischen 35 und 70 % der Streckgrenze. Bei 75 %
+    wich die Kurve einer Aluminiumlegierung schon um 1,03 % von der Geraden ab (Test). Auf Klausurniveau folgt die Gesamtdehnung an der
+    Streckgrenze ($0{,}2\,\% + R_{p0,2}/E$ bzw. $R_{eH}/E$): Sie verbindet das Ablesen mit Rechenschema 13 und der Lage der Stelle im Bild.
+  - **Texte von `wk-zv-reh-rel` und `wk-zv-rm-streckgrenze`** sprechen nicht mehr von der Lupe, weil sie jetzt auch beim Ablesen im großen
+    Anfang stehen; der Kern („zwei Kennwerte dicht beieinander“) bleibt.
+  - **Nummern der Browser-Tests verschoben** durch die neue Rechenart (gleiche Art Aufgabe): 2-10039 → 2-10038, 3-10002 → 3-10053,
+    2-10015 → 2-10000.
+  - **Hinweise der unabhängigen Prüfung (übernommen):** Falsch gezählte Linien landeten in 232 von 1231 Schritten genau an der Stelle
+    eines anderen Kennwerts, der als typischer Fehler weggefallen war (z. B. „Linien falsch gezählt“ für den Wert von $R_{eH}$, wenn $R_{eL}$
+    gefragt war); jetzt halten sie von allen Stellen typischer Fehler einen Rasterschritt Abstand (gemessen: 0 von 1092). $R_{eH}$ und $R_{eL}$
+    werden nur noch gefragt, wenn sie mindestens einen Rasterschritt auseinanderliegen; sonst läge die Verwechslung noch in der Toleranz
+    (bei $R_{eH}$ über etwa 385 N/mm² ist das Raster 50, der Abfall nur 20 bis 40). An der Dehngrenze war die richtige Gesamtdehnung immer
+    die größte Antwort; dazu kommt „E in GPa eingesetzt“ als zu großer Wert. Eigene Erklärungen bei zwei falschen Antworten, deren
+    allgemeiner Text die Lösung verriet; Frage 312 fragt „Wie liegt sein Wert, und warum?“ (die falsche Antwort „zu tief, weil 0,2 % von
+    $R_m$“ hatte die Richtung richtig); Formeln in drei Texten als KaTeX.
+  - **Nicht übernommen:** Beim E-Modul liegt die richtige Antwort weiter zwischen den beiden typischen Fehlern (hundertmal zu klein,
+    tausendmal zu groß). Ein dritter echter Fehler mit einer einzigen Ursache fehlt; wer den E-Modul der Werkstoffgruppe kennt, erkennt
+    die Antwort ohnehin, die Aufgabe übt das Umrechnen.

@@ -2,8 +2,8 @@
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
-Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026; Stand je Schritt unter „Schritte“). Nächster
-Schritt: 4a-2b (Kennwerte aus der Kurve ablesen mit Raster). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026; Stand je Schritt unter „Schritte“).
+Nächster Schritt: 4a-2c (Zugprüfmaschine beschriften, Ablauf ordnen, Wissensfragen auf 25 je Stufe). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -605,8 +605,18 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      auf welche Gesamtdehnung ziehen, Verlängerung unter Last). 15 neue Rechenfehler (43 im Thema), neun Wissensfragen (drei je Stufe,
      jetzt neun je Stufe), neun Denkfehler (37), zwei Lernkarten („Kennwerte aus Messwerten“, „Bleibende Dehnung und Rückfederung“).
      Abwechslung gemessen 33, 47 und 60 Formen unter 200 (Grundlagen noch ohne Messwerte).
-   - **4a-2b:** Kennwerte aus der Kurve ablesen mit Raster (Bild-Zusatz „raster“, Anfang der Kurve groß statt in der Lupe),
-     drei Wissensfragen je Stufe. „Extra hoch“ (Bild erweitert).
+   - **4a-2b (fertig, 29.11.2026, lokal ohne GitHub):** Rechenart „Kennwerte aus der Kurve ablesen“ (`zv-ablesen`,
+     `generators/zugAblesen.ts`, Unterthema „Kennwerte aus Kurve und Messwerten“, alle Stufen). Bild-Zusätze „raster“ (jede beschriftete
+     Teilung halbiert: große Kurve z. B. 1 % und 25 N/mm², höchstens 22 Linien je Achse), „anfang“ (Anfang der Kurve über das ganze Bild
+     statt in der Lupe, Striche alle 50, 100 oder 200 N/mm²), „werte“ (Liste der Kennwerte; mit Raster nur damit) und „e-<ε₀>“ (Punkt der
+     Hookeschen Geraden mit Ablesehilfen); mit Raster und Namen gestrichelte Ablesehilfen zur σ-Achse. Richtig ist der Wert der Kurve, jede
+     falsche Antwort liegt mindestens einen Rasterschritt von ihr und den anderen (Regeln §6). Grundlagen `rm` (mit Namen), `streckgrenze`
+     (großer Anfang mit Namen, Parallele eingezeichnet), `dehnung` ($A$ oder $A_g$ mit Rückfederungsgeraden); Vertiefung dasselbe ohne Namen
+     ($A_g$ und $A$ ohne Rückfederungsgeraden, $R_{p0,2}$ mit Parallele) und `emodul` (Spannung bei $\varepsilon_0$ auf der Geraden, dann
+     $E = \sigma/\varepsilon$ in GPa); Klausurniveau `kennwerte` (Streckgrenze ohne Parallele, $R_m$, $A$) und `emodul` mit Streckgrenze und
+     Gesamtdehnung an der Streckgrenze ($0{,}2\,\% + R_{p0,2}/E$ bzw. $R_{eH}/E$). Vier neue Fehler (47 im Thema), neun Wissensfragen (drei je
+     Stufe, jetzt zwölf je Stufe), vier Denkfehler (41), Lernkarte „Kennwerte aus der Kurve ablesen“ (`wk-zv-ablesen`). Abwechslung gemessen
+     45, 61 und 58 Formen unter 200.
    - **4a-2c:** Unterthema „Maschine und Ablauf“ (Bild Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 25 je
      Stufe (seit 29.11.2026; der Test in `zug.test.ts` verlangt dann 25). „Extra hoch“ (neues Bild).
    - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
@@ -834,6 +844,15 @@ Verhältnis), **$R_m$ auf $S_u$ bezogen** (`wk-zv-mw-su`, auch im Verhältnis), 
 Anteil falsch herum verrechnet** (`wk-zv-bl-vorzeichen`), **elastischen Anteil statt der gesuchten Dehnung** (`wk-zv-bl-elastisch`).
 Wieder genutzt: kN, Kehrwert, Kreisfläche, neue Länge, Dehnung als Zahl, Prozent direkt eingesetzt („0,2 statt 0,002“ beim Beginn
 der Parallelen), Anfangslänge durch Verlängerung, E in GPa, Hooke umgedreht, m nicht in mm.
+
+Seit Schritt 4a-2b (Kennwerte aus der Kurve ablesen, `generators/zugAblesen.ts`; Gegenprobe an der abgetasteten Kurve in
+`src/engine/wk/zugAblesen.test.ts`): **Rasterlinien falsch gezählt** (`wk-zv-ab-verzaehlt`, eine oder zwei Linien daneben, beim Punkt der
+Geraden auch eine Linie der ε-Achse daneben), **Gleichmaß- und Bruchdehnung verwechselt** (`wk-zv-ab-ag-a`), **Dehnung in Prozent in
+$E = \sigma/\varepsilon$** (`wk-zv-ab-e-prozent`, E hundertmal zu klein), **0,2 % bei ausgeprägter Streckgrenze dazugezählt**
+(`wk-zv-ab-plus02`, $0{,}2\,\% + R_{eH}/E$). Wieder genutzt: Bruch statt Maximum (`wk-zv-rm-bruch`), Fließen statt Maximum
+(`wk-zv-rm-streckgrenze`), $R_{eH}$ und $R_{eL}$ vertauscht (`wk-zv-reh-rel`; Texte beider ohne „Lupe“, damit sie auch im großen Anfang
+passen), senkrecht über 0,2 % (`wk-zv-rp-gesamt`, auf 5 N/mm² abgelesen), E in GPa, Dehnung als Zahl, gesamt gleich bleibend, nur der
+elastische Anteil.
 
 ## Offene Fragen an den Nutzer
 

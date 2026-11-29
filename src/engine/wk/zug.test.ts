@@ -50,7 +50,7 @@ const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
 // Schritt 4a-1: sechs Wissensfragen je Stufe (15 kommen mit 4a-2)
-const MIN_PER_LEVEL = 9
+const MIN_PER_LEVEL = 12
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -532,8 +532,8 @@ describe('Zugversuch: Fehler, Karten und gezieltes Üben', () => {
     for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) expect(wkFigureById(id), `${card.id}: ${id}`).toBeDefined()
   })
 
-  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 und 4a-2a): drei Rechenarten, gemessen 33, 47 und 60 Formen;
-  // Grundlagen hat noch keine Rechnung aus Messwerten, mehr Formen mit 4a-2b und 4b
+  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 bis 4a-2b): seit 4a-2b vier Rechenarten (Grundlagen drei),
+  // gemessen 45, 61 und 58 Formen, höchstens 14-mal dieselbe; mehr Formen mit 4b
   it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 30 Formen unter 200, keine öfter als 20-mal)', (level) => {
     const forms = new Map<string, number>()
     for (let s = 0; s < 200; s++) {

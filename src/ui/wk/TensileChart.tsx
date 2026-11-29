@@ -8,7 +8,9 @@ import { SpotMark, type SpotTap, type TapShape, TapLayer } from '../guided/SpotT
 // Anfang (gestrichelter Streifen an der σ-Achse, Verbindungslinie zum Kasten). Lage aller Teile rechnet engine/wk/tensile.ts
 // (tensileLayout). Kurve in --vec-b, 0,2-%-Parallele in --vec-a, Rückfederungsgeraden in --vec-r, alles gestrichelte
 // Hilfslinien. Mit Namen: Punkte und Namen der Kennwerte, darunter ihre Werte; mit Nummern (zum Antippen): Punkt und Nummer je
-// Stelle; Bereiche als Streifen entlang der Kurve mit Nummer (mit Namen: Liste darunter). Ohne Bewegung.
+// Stelle; Bereiche als Streifen entlang der Kurve mit Nummer (mit Namen: Liste darunter). Ohne Bewegung. Seit Schritt 4a-2b: Raster
+// (unter allem, Linien an beschrifteten Strichen kräftiger), großer Anfang statt der ganzen Kurve (Kurve am rechten Rand abgeschnitten,
+// Parallele im großen Bild), gestrichelte Ablesehilfen von Kennwerten mit Namen zur σ-Achse und der Punkt der Hookeschen Geraden.
 
 const { width: W, height: H, x0: X0, x1: X1, y0: Y0, y1: Y1 } = TENSILE_PLOT
 
@@ -51,9 +53,20 @@ function Ticks({ children }: { children: ReactNode }) {
   return <g className="fill-zinc-600">{children}</g>
 }
 
+// Linien in gleichen Abständen von 0 bis max (ohne Rundungsreste)
+const steps = (max: number, step: number) => Array.from({ length: Math.round(max / step) + 1 }, (_, i) => Math.round(i * step * 1e6) / 1e6)
+
 export function TensileChartView({ figure, tap }: { figure: TensileFigure; tap?: SpotTap }) {
   const s = figure.spec
-  const layout = tensileLayout(s, { lupe: figure.lupe, points: figure.points, regions: figure.regions, parallel: figure.parallel, springBack: figure.springBack })
+  const layout = tensileLayout(s, {
+    lupe: figure.lupe,
+    points: figure.points,
+    regions: figure.regions,
+    parallel: figure.parallel,
+    springBack: figure.springBack,
+    anfang: figure.anfang,
+    slope: figure.slope,
+  })
   if (!layout) return null
   const { main, lupe } = layout
   const px = (eps: number) => X0 + (eps / main.xMax) * (X1 - X0)
@@ -65,11 +78,15 @@ export function TensileChartView({ figure, tap }: { figure: TensileFigure; tap?:
     : figure.regions && !figure.labeled
       ? layout.regions.map((m) => ({ spot: m.spot, d: pathOf(m.path), strip: 22 }))
       : []
-  const xTicks = Array.from({ length: Math.round(main.xMax / main.xStep) + 1 }, (_, i) => i * main.xStep)
-  const yTicks = Array.from({ length: Math.round(main.yMax / main.yStep) + 1 }, (_, i) => i * main.yStep)
+  const xTicks = steps(main.xMax, main.xStep)
+  const yTicks = steps(main.yMax, main.yStep)
   const labelEvery = xTicks.length > 9 ? 2 : 1
   const lupeTicks = lupe ? Array.from({ length: Math.round(lupe.xMax / 0.1) + 1 }, (_, i) => Math.round(i * 10) / 100) : []
   const clipId = `lupe-${figure.id.replace(/[^a-z0-9]/gi, '')}`
+  const plotClipId = `plot-${figure.id.replace(/[^a-z0-9]/gi, '')}`
+  const major = (t: number, step: number) => Math.abs(t / step - Math.round(t / step)) < 1e-6
+  // gestrichelte Ablesehilfen von den Kennwerten mit Namen zur σ-Achse (nur mit Raster)
+  const readings = figure.raster && figure.labeled ? layout.points : []
   const values = [
     ...(s.yield.kind === 'ausgepraegt' ? [`R_{eH} = ${s.yield.ReH}`, `R_{eL} = ${s.yield.ReL}`] : [String.raw`R_{p0{,}2} = ${s.yield.Rp}`]),
     `R_m = ${s.Rm}`,
@@ -77,6 +94,17 @@ export function TensileChartView({ figure, tap }: { figure: TensileFigure; tap?:
   return (
     <div className="space-y-2" data-testid="tensile-figure" data-spec={figure.id.split(',')[0].slice(6)} data-kind={s.yield.kind} data-lupe={figure.lupe ? '' : undefined}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={figure.description} className="mx-auto block h-auto w-full max-w-md">
+        {/* Raster zum Ablesen: Linien an den beschrifteten Strichen etwas kräftiger */}
+        {figure.raster && (
+          <g data-raster={`${layout.raster.x}_${layout.raster.y}`}>
+            {steps(main.xMax, layout.raster.x).map((t) => (
+              <line key={`rx${t}`} x1={px(t)} x2={px(t)} y1={Y0} y2={Y1} className={major(t, main.xStep) ? 'stroke-zinc-300' : 'stroke-zinc-200'} strokeWidth={0.9} />
+            ))}
+            {steps(main.yMax, layout.raster.y).map((t) => (
+              <line key={`ry${t}`} x1={X0} x2={X1} y1={py(t)} y2={py(t)} className={major(t, main.yStep) ? 'stroke-zinc-300' : 'stroke-zinc-200'} strokeWidth={0.9} />
+            ))}
+          </g>
+        )}
         {/* Achsen der großen Kurve */}
         <line x1={X0} x2={X1 + 6} y1={Y1} y2={Y1} stroke="var(--vec-axis)" strokeWidth={1.2} />
         <line x1={X0} x2={X0} y1={Y1} y2={Y0 - 8} stroke="var(--vec-axis)" strokeWidth={1.2} />
@@ -117,7 +145,33 @@ export function TensileChartView({ figure, tap }: { figure: TensileFigure; tap?:
             ))}
           </g>
         )}
-        <polyline points={pts(layout.curve)} fill="none" stroke="var(--vec-b)" strokeWidth={2.4} strokeLinejoin="round" data-curve="tensile" />
+        {readings.map((m) => (
+          <line key={`r${m.kind}`} x1={X0} y1={m.at.y} x2={m.at.x} y2={m.at.y} className="stroke-zinc-500" strokeWidth={1.1} strokeDasharray="3 2.5" data-reading={m.kind} />
+        ))}
+        {layout.slope && (
+          <g className="stroke-zinc-500" strokeWidth={1.1} strokeDasharray="3 2.5" data-slope={layout.slope.eps}>
+            <line x1={layout.slope.foot.x} y1={layout.slope.foot.y} x2={layout.slope.at.x} y2={layout.slope.at.y} />
+            <line x1={layout.slope.side.x} y1={layout.slope.side.y} x2={layout.slope.at.x} y2={layout.slope.at.y} />
+          </g>
+        )}
+        {figure.anfang && (
+          <clipPath id={plotClipId}>
+            <rect x={X0} y={Y0 - 10} width={X1 - X0 + 2} height={Y1 - Y0 + 10} />
+          </clipPath>
+        )}
+        {figure.anfang && layout.parallel && (
+          <line x1={layout.parallel[0].x} y1={layout.parallel[0].y} x2={layout.parallel[1].x} y2={layout.parallel[1].y} stroke="var(--vec-a)" strokeWidth={1.5} strokeDasharray="4 3" data-parallel="" />
+        )}
+        <polyline
+          points={pts(layout.curve)}
+          fill="none"
+          stroke="var(--vec-b)"
+          strokeWidth={2.4}
+          strokeLinejoin="round"
+          clipPath={figure.anfang ? `url(#${plotClipId})` : undefined}
+          data-curve={figure.anfang ? 'anfang' : 'tensile'}
+        />
+        {layout.slope && <circle cx={layout.slope.at.x} cy={layout.slope.at.y} r={3.2} fill="var(--surface)" stroke="var(--vec-b)" strokeWidth={2} data-slope-point="" />}
         {figure.springBack &&
           layout.springBack.map((l) => (
             <text key={`t${l.kind}`} x={l.to.x - 4} y={Y1 - 6} fontSize={11.5} fontWeight={600} textAnchor="end" className="fill-zinc-800" data-strain={l.kind}>
@@ -190,7 +244,7 @@ export function TensileChartView({ figure, tap }: { figure: TensileFigure; tap?:
           ))}
         </ol>
       )}
-      {figure.labeled && !figure.regions && (
+      {figure.values && !figure.regions && (
         <p className="px-1 text-sm text-zinc-700" data-testid="tensile-values">
           <RichText
             text={String.raw`Kennwerte: $${values.join(String.raw`\,\mathrm{N/mm^2},\ `)}\,\mathrm{N/mm^2}$, $A_g = ${de(s.Ag).replace(',', '{,}')}\,\%$, $A = ${de(s.A).replace(',', '{,}')}\,\%$, $E = ${s.E}\,\mathrm{GPa}$`}
