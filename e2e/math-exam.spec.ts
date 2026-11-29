@@ -658,6 +658,8 @@ test('Kurvendiskussion: Stellen eintippen, Extrema aus der eigenen Monotonie zä
   await expect(page.getByTestId('exam-score')).toHaveText(`${String(expected).replace('.', ',')} von ${max} Punkten`)
   await expect(page.getByText('Richtig weitergerechnet (Folgefehler)').first()).toBeVisible()
   await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('function-graph')).toBeVisible()
+  // seit 8b-4 darunter f, f′ und f″ untereinander
+  await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('deriv-stack')).toHaveAttribute('data-panels', /^f d1/)
   await expectCleanPage(page, 'Kurvendiskussion Auswertung')
   expect(errors).toEqual([])
 })

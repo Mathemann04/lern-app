@@ -3537,6 +3537,50 @@ Neue Entscheidungen unten anfügen.
     Höchstwert“; der verlorene Faktor 2 bei zwei Körpern folgt aus dem Ansatz ohne Gewichtskraft und heißt so. Der Text zu „Richtung der
     Beschleunigung vertauscht“ nennt nur noch die Regel, nicht die Gleichung; bei „Welches Seil reißt zuerst?“ stehen eigene Rückfragen.
     Ein Test prüft jetzt auch umgekehrt, dass jeder Fehler, der in einer Stufe vorkommt, in ihrer Liste steht.
+- 29.11.2026 (M13 Schritt 8b-4, Spur A, Sitzung entschieden): Bild „f, f′ und f″ untereinander“.
+  - **Eigenes Bild unter dem Ergebnisbild**, nur beim Ergebnis (bei den Fragen verriete es die Stellen) und nur, wenn nach der Monotonie oder
+    der Krümmung gefragt war; $f''$ nur mit der Krümmung. Gestrichelt nur, was gefragt war (Hoch- und Tiefpunkte bzw. Wendepunkte).
+  - **$f$ in der Farbe des Texts, $f'$ und $f''$ blau über und orange unter der Achse:** eine Regel für beide Bilder darunter („blau = positiv“).
+    Färbte man $f$ selbst, müsste es zugleich nach der Monotonie (passend zu $f'$) und nach der Krümmung (passend zu $f''$) gefärbt sein; das
+    Ergebnisbild darüber färbt $f$ schon so.
+  - **Höhe von $f'$ und $f''$ nicht nach allen Werten**, sondern so, dass jedes breite Stück zwischen zwei Nullstellen zu sehen ist und kleine
+    Buckel nicht flach auf der Achse liegen (bei e und ln reichen die Werte über viele Zehnerpotenzen). Kein verzerrter Maßstab (etwa
+    logarithmisch): $f''$ soll die Steigung von $f'$ bleiben.
+  - **Regler wie bei „Berührstelle ziehen“** (Einrasten an Hoch-, Tief-, Sattel- und Wendepunkten, Sätze mit gerundeten Werten, an den
+    besonderen Stellen exakt); bei „Bewegung reduzieren“ springt „Stelle wandern lassen“ zur nächsten besonderen Stelle, statt nichts zu tun.
+- 29.11.2026 (M5, Spur D, Entscheidung des Nutzers): **Mindestens 25 Wissensfragen je Thema und Stufe** in Werkstoffkunde statt 15
+  (Antwort „Ja, 25 je Stufe“ auf die Frage, ob 15 nicht etwas wenig seien; der Nutzer will vor allem das Verständnis üben).
+  - **Grund:** Eine Runde hat 10 Aufgaben; in Themen mit vielen Rechnungen sind davon nur 3 bis 5 Wissensfragen. Mit 15 je Stufe kennt
+    man nach drei, vier Runden alle und erkennt die Antwort am Wortlaut. Chemie hat etwa 20 je Stufe. Der Preis: Die Schritte werden
+    etwas größer.
+  - **Verständnis:** In Vertiefung und Klausurniveau ist mindestens die Hälfte echte Verständnisfragen („Warum …?“, „Was passiert,
+    wenn …?“, vergleichen, begründen). Jeder wichtige Punkt eines Kapitels aus docs/WERKSTOFFKUNDE.md kommt in mindestens zwei Fragen
+    aus verschiedenen Blickwinkeln vor.
+  - **Umsetzung:** Neue Themen und die neuen Kapitel starten gleich mit 25 je Stufe, ihre Tests verlangen 25; Schritt 4a-2c bringt den
+    Zugversuch auf 25. Der neue Schritt 15 „Wissensfragen auffüllen“ (vor der Probeklausur, die dadurch Schritt 16 wird; der Abschluss
+    wird 17) bringt Werkstoffgruppen (16 je Stufe), Zustandsdiagramme lesen (15) und Hebelgesetz und Gefüge (18) auf 25; erst dann
+    steigt `MIN_PER_LEVEL` in deren Tests. Die Reihenfolge des Plans bleibt (Entscheidung des Nutzers: „Plan beibehalten“).
+- 29.11.2026 (M5, Spur D, Sitzung entschieden): **Kapitel 8 und 9 gesichtet und zugeschnitten** (docs/WERKSTOFFKUNDE.md, docs/PLAN-M5.md
+  unter „Zuschnitt der neuen Kapitel“, Festlegungen in docs/REGELN-WERKSTOFFKUNDE.md §4 und §5).
+  - **Neuer Teil je Kapitel „Zusammenhänge für Verständnisfragen“** (Wunsch des Nutzers: Verständnis vor Auswendiglernen): Ketten Ursache
+    → Wirkung und Gefüge → Eigenschaften → Anwendung, je mit Frageart und Denkfehler. Für Kapitel 1 bis 7 kommt er mit Schritt 15.
+  - **Eckwerte des Fe-C-Diagramms wie die Vorlesung** (723 °C, 0,8 %, 2,06 %, 6,67 % usw.), weil die Klausur sie erwartet und sie auch in
+    frei zugänglichen Tabellen stehen; im freien Modus gelten die internationalen Werte (727 °C, 0,77 %, 2,11 %) ebenfalls als richtig, und
+    beide stehen nie als richtig und falsch gegeneinander. Ausnahme zu „es gilt die Tabelle“ (Regeln §3), weil hier zwei Tabellen
+    verschiedene Werte nennen.
+  - **Gefüge- und Phasenanteile im Fe-C-Diagramm ab Vertiefung**, obwohl Kapitel 8 nichts rechnet: Sie folgen direkt aus dem Hebel in
+    Kapitel 5 und sind eine typische Klausuraufgabe; gekennzeichnet als Ergänzung.
+  - **Kapitel 8: zwei Themen** („Eisen-Kohlenstoff-Diagramm“, „Stahlgefüge“) wie Kapitel 5; **Kapitel 9: drei Themen** („Glühverfahren für
+    Stahl“, „Härten und Anlassen“, „ZTU-Schaubild und Härtbarkeit“) statt des einen geplanten Themas „Wärmebehandlung“: 47 Folien, und das
+    ZTU-Schaubild braucht wie das Zustandsdiagramm eine eigene Engine mit vielen Ableseaufgaben. Das Allgemeine zum Glühen bleibt bei
+    „Glühen und Umformen“ (Kapitel 6), keine Frage doppelt.
+  - **„Härten (niedrig angelassen)“ und „Vergüten (hoch angelassen)“**: Das Skript nutzt „Härten“ in drei Bedeutungen; keine davon gilt in
+    der App als falsch.
+  - **Nur erfundene Stähle im ZTU-Schaubild und bei Stirnabschreckkurven**; abgelesene Werte der Folien und des Aufgabenblatts stehen nicht
+    in der Doku (Urheberrecht, und die App braucht sie nicht).
+  - **Gebaut als Schritte 18 und 19** nach Schritt 17, weil die Reihenfolge des Plans bleibt; die neuen Bildarten legt die Spur vorher mit
+    einem Entwurf zur Freigabe vor (PLAN-M5, Frage 7). Klausuraufgaben 12 (12 Punkte) und 13 (10 Punkte) geschätzt; die Punkte werden mit
+    der ganzen Probeklausur neu verteilt.
 - 29.11.2026: M11 Schritt 2d-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
   - **2d-2 geteilt** in 2d-2a (Dinge aus mehreren Teilen in den Stufen 4 und 5, geführt, neue Bilder) und 2d-2b (frei: Lager
     selbst wählen, dann Pfeile setzen). Grund wie bei 2c-2 und 2d: Jeder Teil soll sicher in eine Sitzung passen.

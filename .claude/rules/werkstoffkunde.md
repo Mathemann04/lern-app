@@ -11,7 +11,7 @@ paths:
 
 # Notizen: Werkstoffkunde (M5, Spur D)
 
-Plan: docs/PLAN-M5.md, Inhalte in eigenen Worten: docs/WERKSTOFFKUNDE.md (Kapitel 1 bis 7; 8 bis 15 erscheinen noch),
+Plan: docs/PLAN-M5.md, Inhalte in eigenen Worten: docs/WERKSTOFFKUNDE.md (Kapitel 1 bis 9; 10 bis 15 erscheinen noch),
 feste Regeln für alle Inhalte: docs/REGELN-WERKSTOFFKUNDE.md (Quellen, Schreibweise, Daten, Festlegungen, was nicht
 abgefragt wird, Toleranzen, Denkfehler nur als falsche Antwort, Ergänzungen erst ab Vertiefung). Automatische Sitzungen
 haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in den Plan.

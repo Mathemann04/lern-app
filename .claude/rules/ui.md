@@ -282,7 +282,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Fehler `data-testid="ladder-mistake"` mit `data-rule`. Knöpfe „Aneinandersetzen“ bzw. „Abzählen“. Browser-Tests in `e2e/logs.spec.ts`.
 - Seit M13 Schritt 6a-1 die Tätigkeit „Funktion untersuchen“ (Ton `fuchsia`, Bild `curve` in `AreaIcon.tsx`: zwei Äste an einer gestrichelten
   Polstelle, Kringel), nur geführt (`free: false`, „Frei kommt bald“). Lernkarten-Beispiele `{ unt: … }` als `TaskLines`. Browser-Test `e2e/curve.spec.ts`.
-- Bilder der Tätigkeit „Funktion untersuchen“ (`CurveSketch.tsx` seit 6a-3, `CurveChoice.tsx` seit 6b-3, `DiscChoice.tsx` seit 8b-2b): Notizen in `engine-untersuchen.md`.
+- Bilder der Tätigkeit „Funktion untersuchen“ (`CurveSketch.tsx` seit 6a-3, `CurveChoice.tsx` seit 6b-3, `DiscChoice.tsx` seit 8b-2b, `DerivStack.tsx` seit 8b-4): Notizen in `engine-untersuchen.md`.
 - Seit M13 Schritt 6b-2: Tastatur `curve` (`CURVE_KEYBOARD`: Semikolon, x, Hochzahlen, Klammern), `ExamEntries.hint` über den Kästchen im
   `EntryEditor`, `EntryGroup.name` auch bei `number`; `TaskGiven` zeigt nach der Abgabe `ExamTask.resultSketch` als `CurveSketch`.
 - Seit M5 Schritt 2c-1 „Im Bild antippen“ allgemein (`Choice.spot` = Nummer einer Stelle in `step.figure`): `TaskScreen.tsx`

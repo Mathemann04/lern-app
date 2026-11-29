@@ -439,7 +439,8 @@ Pull Request.
          (27.11.2026), Einzelheiten unten unter „Skizze wählen bei e und ln: so gebaut“.
      - **8b-3:** Klausuraufgabe 6 „Kurvendiskussion“ (alle Fragen mit Punkten, $f'$ und $f''$ zur Kontrolle oder „zeigen Sie“). **Fertig**
        (28.11.2026), Einzelheiten unten unter „Klausuraufgabe Kurvendiskussion: so gebaut“.
-     - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten).
+     - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten). **Fertig**
+       (29.11.2026), Einzelheiten unten unter „f, f′ und f″ untereinander: so gebaut“.
      - **8b-5:** Probeklausur „Nur Analysis“.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
@@ -1997,6 +1998,43 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   nachgerechnet, dazu 631 Folgefehler aus der Monotonie, 349 aus der Krümmung, 5 961 bei globalen Extrema und Wertemenge und etwa 5 700
   Eingaben: ohne Befund in der Mathematik. Behoben: Die Antworten zur Monotonie kamen schon vor der Frage nach $D_f$ und zeigten ihn (bei e
   von $-\infty$ bis $\infty$, bei ln ab 0); jetzt kommt die Monotonie erst danach, ein Test prüft das für alle Fragen mit Intervallen.
+
+## f, f′ und f″ untereinander: so gebaut (Schritt 8b-4)
+
+- **Wo:** beim Ergebnis der Kurvendiskussion mit e und ln, wenn nach der Monotonie oder der Krümmung gefragt war, als eigenes Bild unter dem
+  Ergebnisbild; damit auch in der Klausuraufgabe 6 nach der Abgabe und auf den Lernkarten der Kurvendiskussion. Nie bei den Fragen (es verriete
+  die Stellen). Mit Krümmung drei Bilder ($f$, $f'$, $f''$), sonst zwei ($f$, $f'$).
+- **Bild:** alle Bilder mit derselben $x$-Richtung wie das Ergebnisbild, $f$ oben (130 hoch), $f'$ und $f''$ darunter (je 90). $f$ in der Farbe
+  des Texts, $f'$ und $f''$ blau über der Achse und orange darunter, die Fläche bis zur Achse zart getönt. Gestrichelt violett von jedem
+  gefragten Hoch- und Tiefpunkt bis zur Nullstelle von $f'$, blaugrün von jedem Wendepunkt bis zur Nullstelle von $f''$ (dazwischen der
+  Hoch- bzw. Tiefpunkt von $f'$ als Punkt), ein Sattelpunkt violett bis $f''$; die Lücke bei $x = 1$ grau durch alle Bilder. Darunter ein Satz,
+  was Farben und Linien zeigen (auch: Sattelpunkt ohne Vorzeichenwechsel, keine Wendepunkte, Vorzeichenwechsel von $f''$ an der Lücke ohne
+  Wendepunkt).
+- **Höhe von $f'$ und $f''$:** Die Werte reichen oft über viele Zehnerpotenzen. Je Stück zwischen zwei Nullstellen bzw. Polen (mindestens 15 %
+  der Breite): ein Buckel ganz, ein Anstieg zum Rand bzw. Pol zu 40 %; keine Seite mehr als fünfmal so hoch wie die andere, außer für die
+  Punkte im Bild und so weit, dass jedes breite Stück zu sehen ist. Schmale Stücke dürfen ganz außerhalb liegen (bei $\frac{x}{\ln x}$ ist
+  $|f''|$ links der Lücke nie kleiner als 3, rechts fast 0); ihr Vorzeichen zeigt die getönte Fläche bis zum Rand.
+- **Regler „Stelle“:** Stellen im Abstand 0,05 bis 10 (höchstens 200, Zahlen mit höchstens zwei Stellen nach dem Komma) und genau die
+  besonderen Stellen. Die senkrechte Linie geht durch alle Bilder, oben die kurze Tangente (blau steigend, orange fallend), in $f'$ und $f''$
+  der Wert. Satz: „Bei $x = 0{,}35$: $f'(x) \approx 1{,}24 > 0$, also steigt $f$. $f''(x) \approx -0{,}8 < 0$, also ist $f$ rechtsgekrümmt.“ An
+  den besonderen Stellen rastet er ein wie bei „Berührstelle ziehen“, der Satz ist exakt: Hochpunkt („$f'(x) = 0$, und $f'$ wechselt das
+  Vorzeichen von $+$ nach $-$ … Passend dazu ist $f''(x) < 0$“), Sattelpunkt, Wendepunkt („Im Bild von $f'$ liegt hier ein Hochpunkt: Die
+  Steigung von $f$ ist hier größer als in der Nähe.“). „Stelle wandern lassen“ (7 s, an jeder besonderen Stelle 1,2 s Halt); bei „Bewegung
+  reduzieren“ springt der Knopf zur nächsten besonderen Stelle.
+- **Technik:** Daten `GraphFigure.stack` (`DerivStack` in `analysis/graph.ts`), gebaut von `discStack` in `curve/discStack.ts` (aus `discGraph`,
+  neues letztes Argument `stackOf`), Satz an einer Stelle `stackAt` und Einrasten `snapStack` in `analysis/derivStack.ts` (`snapSweep` nimmt
+  dafür jede Liste von Stellen). Oberfläche `ui/draw/DerivStack.tsx`, eingehängt in `FunctionGraph.tsx` (unter dem Bild), Ablauf mit
+  `sweepTimeline.ts`.
+- **Tests** (`curve/discStack.test.ts`, alle Stufen, Funktionen und Mengen von Fragen, je 6 Aufgaben): liest die angezeigte Funktion mit dem
+  Parser und leitet sie als Differenzenquotient ab; Kurven auf $f$, $f'$, $f''$, Farbe gleich Vorzeichen, jedes breite Stück zu sehen, Linien
+  genau an den Vorzeichenwechseln von $f'$ bzw. $f''$ (Sattelpunkt ohne), Punkte, Stellen des Reglers, Sätze (Stelle und Punkt aus ihrem LaTeX,
+  Richtung des Wechsels, Hoch- oder Tiefpunkt von $f'$, „steigt“/„fällt“ und Krümmung an jeder dritten Stelle, Steigung der Tangente),
+  setzbar; Einrasten. Browser-Tests in `e2e/discussion.spec.ts` ($\frac{x}{\ln x}$ mit allem, nur Monotonie, Lernkarte, „Bewegung
+  reduzieren“) und `e2e/math-exam.spec.ts` (nach der Abgabe).
+- **Unabhängige Prüfung:** 2 352 Aufgaben aller Stufen mit etwa 303 000 Stellen des Reglers und 487 000 Aussagen mit eigener Rechnung
+  nachgerechnet (Linien, Farben, Punkte, Sätze, Satz unter dem Bild, Lücke bei 1, auch über einen breiteren Bereich): ohne Befund in der
+  Mathematik. Behoben: Der Einstieg sagte immer „An Hoch-, Tief- und Wendepunkten rastet der Regler ein“, auch wenn nur eine Art gefragt war;
+  jetzt nennt er genau die Punkte ($T$, $W_1$, …). Dazu Tests für die Sätze unter dem Bild, die Namen $H$, $T$, $S$ und eigens für Sattelpunkte.
 
 ## Bekannte Risiken
 
