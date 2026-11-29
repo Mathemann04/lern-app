@@ -346,6 +346,17 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             <Formula tex={l.tex} />
           </span>
         ))}
+        {/* Namen der Achsen (seit M10 Schritt 3b-3): rechts über der x-Achse, oben rechts neben der y-Achse */}
+        {graph.axisNames && xAxis !== null && (
+          <span className="pointer-events-none absolute -translate-x-full -translate-y-full whitespace-nowrap rounded bg-surface/80 px-0.5 text-[13px] leading-none" data-axis="x" style={{ left: `${((W - 3) / W) * 100}%`, top: `${((xAxis - 3) / H) * 100}%`, color: 'var(--vec-axis)' }}>
+            <Formula tex={graph.axisNames.x} />
+          </span>
+        )}
+        {graph.axisNames && yAxis !== null && (
+          <span className="pointer-events-none absolute whitespace-nowrap rounded bg-surface/80 px-0.5 text-[13px] leading-none" data-axis="y" style={{ left: `${((yAxis + 5) / W) * 100}%`, top: '2%', color: 'var(--vec-axis)' }}>
+            <Formula tex={graph.axisNames.y} />
+          </span>
+        )}
         {labels.map((l, i) => (
           <span
             key={i}

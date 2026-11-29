@@ -209,4 +209,73 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Haben alle Körper dieselbe Reibungszahl, wirkt die Reibung wie ein Stück zusätzliche Last, verteilt im Verhältnis der Massen. Für die Körper hinter einem Seil gilt $F_\mathrm{S} = m_\mathrm{hinten}\,(a + \mu\,g)$, für die ganze Kette $F = m\,(a + \mu\,g)$.`,
     short: 'Die Reibung verteilt sich wie die Massen.',
   },
+  // Federn (Schritt 3b-3)
+  'phys-mis-feder-quadrat': {
+    detailed: T`Im elastischen Bereich ist die Federkraft proportional zur Auslenkung, $F = D\,x$: Kraft und Auslenkung wachsen im selben Verhältnis. Quadratisch wächst erst die Energie in der Feder.`,
+    short: 'Kraft und Auslenkung sind proportional.',
+  },
+  'phys-mis-laenge-proportional': {
+    detailed: 'Proportional zur Kraft ist die **Längenänderung**, nicht die Länge. Eine entspannte Feder hat schon ihre Länge ohne Last; dazu kommt die Auslenkung.',
+    short: 'Nur die Längenänderung wächst mit der Kraft.',
+  },
+  'phys-mis-steil-weich': {
+    detailed: T`In der Kennlinie steht die Kraft über der Auslenkung; die Steigung ist die Federkonstante $D$. Steiler heißt: Für dieselbe Auslenkung braucht man mehr Kraft. Das ist die härtere Feder.`,
+    short: 'Die Steigung ist die Federkonstante.',
+  },
+  'phys-mis-federkraft-gewicht': {
+    detailed: 'Eine Feder zieht auch waagerecht oder im Weltraum zurück. Die Kraft entsteht im Material: Beim Verformen werden die Atome aus ihrer Lage verschoben, die Kräfte zwischen ihnen ziehen sie zurück.',
+    short: 'Die Kraft kommt aus dem Material.',
+  },
+  'phys-mis-federkraft-form': {
+    detailed: 'Die Windungen machen aus einem Draht eine weiche Feder, die sich weit auseinanderziehen lässt; der Draht selbst wird dabei vor allem verdrillt. Die Kraft selbst kommt aus dem Material: zwischen seinen Atomen. Eine Feder aus Stahl ist darum härter als eine gleich geformte aus Kupfer.',
+    short: 'Das Material liefert die Kraft.',
+  },
+  'phys-mis-parallel-halb': {
+    detailed: T`Nebeneinander dehnen sich beide Federn gleich weit, jede zieht mit $D_i\,x$. Gleich verteilt ist die Last nur bei gleich harten Federn; sonst trägt die härtere mehr.`,
+    short: 'Gleich weit gedehnt, die härtere trägt mehr.',
+  },
+  'phys-mis-parallel-weicher': {
+    detailed: 'Nebeneinander teilen sich die Federn die Last: Jede wird weniger belastet und dehnt sich weniger. Die Anordnung ist härter als jede einzelne Feder.',
+    short: 'Nebeneinander wird es härter.',
+  },
+  'phys-mis-reihe-halb': {
+    detailed: 'Die untere Feder hängt an der oberen. Die obere muss also die Last **und** die untere Feder halten: Jede Feder trägt die ganze Last, keine nur die Hälfte.',
+    short: 'In Reihe trägt jede die ganze Last.',
+  },
+  'phys-mis-reihe-haerter': {
+    detailed: 'Hintereinander trägt jede Feder die ganze Last und dehnt sich um ihr eigenes Stück; die Stücke addieren sich. Die Anordnung gibt also weiter nach als jede einzelne Feder: Sie ist weicher.',
+    short: 'Hintereinander wird es weicher.',
+  },
+  'phys-mis-enden-doppelt': {
+    detailed: 'Auch eine Feder am Haken wird an beiden Enden gezogen: unten von der Last, oben vom Haken. Ihre Spannkraft ist die Kraft an **einem** Ende; die zweite Hand ersetzt nur den Haken.',
+    short: 'Die zweite Hand ersetzt nur den Haken.',
+  },
+  'phys-mis-enden-aufheben': {
+    detailed: 'Dass sich die Kräfte aufheben, bedeutet nur: Die Feder als Ganzes wird nicht schneller. Gedehnt wird sie trotzdem, denn beide Kräfte ziehen von ihr weg, an verschiedenen Enden.',
+    short: 'Aufheben heißt nicht entspannt.',
+  },
+  'phys-mis-enden-halb': {
+    detailed: 'Die Kraft wird nicht auf die Enden verteilt: An jedem Ende zieht die ganze Kraft. Die Feder ist damit genau so gespannt wie eine Feder am Haken, an der unten dieselbe Kraft zieht.',
+    short: 'An jedem Ende die ganze Kraft.',
+  },
+  'phys-mis-hooke-jede-feder': {
+    detailed: 'Das Hookesche Gesetz gilt nur, solange die Kennlinie eine Gerade durch den Ursprung ist. Viele Federn haben eine gekrümmte Kennlinie (progressiv oder degressiv), und jede Feder verlässt die Gerade, wenn man sie überdehnt.',
+    short: 'Nur bei einer geraden Kennlinie.',
+  },
+  'phys-mis-hooke-nur-zug': {
+    detailed: 'Eine Druckfeder folgt demselben Gesetz: Die Kraft ist proportional dazu, wie weit man sie zusammendrückt. Nur die Richtung von Kraft und Auslenkung dreht sich um.',
+    short: 'Auch beim Zusammendrücken.',
+  },
+  'phys-mis-progressiv-weicher': {
+    detailed: 'Die Steigung der Kennlinie ist die Härte. Wird die Kennlinie steiler, braucht jedes weitere Stück Auslenkung mehr Kraft: Die Feder wird härter (progressiv). Flacher werdend heißt sie degressiv.',
+    short: 'Steiler werdend heißt härter werdend.',
+  },
+  'phys-mis-haelfte-weicher': {
+    detailed: 'Die ganze Feder ist wie ihre Stücke in Reihe: Jedes trägt die ganze Kraft und dehnt sich nur um seinen Teil. Ein Stück allein dehnt sich bei derselben Kraft also weniger als die ganze Feder; es ist härter.',
+    short: 'Ein Stück dehnt sich weniger: härter.',
+  },
+  'phys-mis-haelfte-gleich': {
+    detailed: 'Die Federkonstante hängt von der Länge ab. Jedes Stück der Feder trägt dieselbe Kraft, dehnt sich aber nur um seinen Teil der ganzen Auslenkung.',
+    short: 'Die Länge zählt mit.',
+  },
 }

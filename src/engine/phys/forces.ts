@@ -43,6 +43,9 @@ export type SceneProp =
   | { readonly kind: 'span'; readonly from: Pt; readonly to: Pt; readonly tex: string; readonly shift: number; readonly side?: 1 | -1 }
   // Beschriftung im Bild (LaTeX), etwa der Name eines Himmelskörpers über einem Teilbild
   | { readonly kind: 'text'; readonly at: Pt; readonly tex: string }
+  // seit Schritt 3b-3 (Federn): Schraubenfeder als Zickzack von from nach to (coils Windungen, Breite width), Name tex neben ihrer
+  // Mitte auf der Seite side (1: links der Richtung from → to, −1: rechts), at: Anteil der Länge, auf dessen Höhe der Name steht
+  | { readonly kind: 'spring'; readonly from: Pt; readonly to: Pt; readonly coils: number; readonly width: number; readonly tex?: string; readonly side?: 1 | -1; readonly at?: number }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -94,9 +97,42 @@ export type ForcePlay = {
   // für Vorlesehilfen und unter dem Bild
   readonly words: string
   readonly caption: string
+  // seit Schritt 3b-3 (Federn): „Last anhängen“ statt einer Bewegung. Die Last wird langsam angehängt: Alles rückt gleichmäßig
+  // (travel · share), die Pfeile wachsen mit der Kraft; die Anzeige zeigt Kraft F (in N) und Auslenkung x (in m, angezeigt in
+  // unit). dirs dürfen dann kürzer als 1 sein: Anteil des Wegs (Verbindung zweier Federn in Reihe rückt nur um die obere Dehnung).
+  // a und duration sind dabei bedeutungslos.
+  readonly load?: { readonly F: number; readonly x: number; readonly unit: 'cm' | 'mm' }
 }
 
 export const G = 9.81
+
+// ---------------------------------------------------------------- Feder (Schritt 3b-3)
+
+// Punkte des Zickzacks: gerade Enden, dazwischen 2 · coils Zacken abwechselnd links und rechts
+export function springPoints(p: Extract<SceneProp, { kind: 'spring' }>): Pt[] {
+  const d = sub(p.to, p.from)
+  const l = len(d) || 1
+  const e = { x: d.x / l, y: d.y / l }
+  const n = { x: -e.y, y: e.x }
+  const lead = Math.min(7, l * 0.14)
+  const body = l - 2 * lead
+  const zigs = 2 * p.coils
+  const out: Pt[] = [p.from, add(p.from, e, lead)]
+  for (let i = 0; i < zigs; i++) out.push(add(add(p.from, e, lead + (body * (i + 0.5)) / zigs), n, (i % 2 === 0 ? 1 : -1) * (p.width / 2)))
+  out.push(add(p.from, e, l - lead), p.to)
+  return out
+}
+
+// Mitte des Namens einer Feder: neben ihr, auf der Höhe at (Anteil der Länge, sonst die Mitte)
+export function springLabel(p: Extract<SceneProp, { kind: 'spring' }>): Pt | null {
+  if (!p.tex) return null
+  const d = sub(p.to, p.from)
+  const l = len(d) || 1
+  const n = { x: -d.y / l, y: d.x / l }
+  const half = labelHalf(p.tex)
+  const across = Math.abs(n.x) * half.x + Math.abs(n.y) * half.y
+  return add(add(p.from, d, p.at ?? 0.5), n, (p.side ?? 1) * (p.width / 2 + across + 4))
+}
 
 export const rad = (deg: number) => (deg * Math.PI) / 180
 export const dir = (deg: number): Pt => ({ x: Math.cos(rad(deg)), y: Math.sin(rad(deg)) })
@@ -291,6 +327,13 @@ export function propPoints(p: SceneProp): Pt[] {
       const half = labelHalf(p.tex)
       return [add(p.at, { x: -half.x, y: -half.y }), add(p.at, { x: half.x, y: half.y })]
     }
+    case 'spring': {
+      const d = sub(p.to, p.from)
+      const n = { x: -d.y / (len(d) || 1), y: d.x / (len(d) || 1) }
+      const at = springLabel(p)
+      const half = at ? labelHalf(p.tex!) : null
+      return [add(p.from, n, p.width / 2), add(p.from, n, -p.width / 2), add(p.to, n, p.width / 2), add(p.to, n, -p.width / 2), ...(at && half ? [add(at, { x: -half.x, y: -half.y }), add(at, half)] : [])]
+    }
   }
 }
 
@@ -341,8 +384,10 @@ export function moveProp(p: SceneProp, move: (q: Pt, i: number) => Pt): ScenePro
       return { ...p, from: m(p.from), to: m(p.to) }
     case 'motion':
       return { ...p, from: m(p.from), label: m(p.label) }
+    // Maßlinie und Feder seit Schritt 3b-3 mit einer Gruppe je Ende (Punkt 0 und 1): sie wachsen beim Anhängen einer Last
     case 'span':
-      return { ...p, from: m(p.from), to: m(p.to) }
+    case 'spring':
+      return { ...p, from: m(p.from), to: move(p.to, 1) }
     case 'text':
       return { ...p, at: m(p.at) }
   }
@@ -360,7 +405,8 @@ export function playFrame(fig: ForceFigure, share: number): ForceFigure {
   const play = fig.play
   if (!play) return fig
   const k = Math.min(1, Math.max(0, share))
-  const d = play.travel * k * k
+  // Last anhängen (Schritt 3b-3): gleichmäßig, die Pfeile wachsen mit der Kraft (Name rückt mit der Spitze)
+  const d = play.load ? play.travel * k : play.travel * k * k
   const shift = (q: Pt, g: number) => (g > 0 ? add(q, play.dirs[g], d) : q)
   const props = fig.props.map((p, i) => {
     const g = play.groups[i] ?? 0
@@ -368,9 +414,17 @@ export function playFrame(fig: ForceFigure, share: number): ForceFigure {
   })
   const arrows = fig.arrows.map((a) => {
     const g = play.arrowGroups[a.id] ?? 0
-    return { ...a, from: shift(a.from, g), label: shift(a.label, g) }
+    if (!play.load) return { ...a, from: shift(a.from, g), label: shift(a.label, g) }
+    const from = shift(a.from, g)
+    return { ...a, from, length: a.length * k, label: add(shift(a.label, g), dir(a.angle), -a.length * (1 - k)) }
   })
   return { ...fig, props, arrows }
+}
+
+// Last anhängen (Schritt 3b-3): Kraft und Auslenkung zum Anteil share (beide wachsen gleichmäßig, wie beim Hookeschen Gesetz)
+export function loadValues(play: ForcePlay, share: number): { readonly F: number; readonly x: number } {
+  const k = Math.min(1, Math.max(0, share))
+  return { F: (play.load?.F ?? 0) * k, x: (play.load?.x ?? 0) * k }
 }
 
 // Waagrecht spiegeln (x → −x): Szene und Pfeile; Winkel θ → 180° − θ
@@ -405,6 +459,8 @@ export function mirrorProp(p: SceneProp): SceneProp {
     case 'span':
       // gespiegelt liegt „links der Richtung“ auf der anderen Seite
       return { ...p, from: m(p.from), to: m(p.to), shift: -p.shift, ...(p.side ? { side: p.side === 1 ? -1 : 1 } : {}) }
+    case 'spring':
+      return { ...p, from: m(p.from), to: m(p.to), side: p.side === -1 ? 1 : -1 }
     case 'text':
       return { ...p, at: m(p.at) }
   }

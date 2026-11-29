@@ -1,7 +1,7 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81), seit 3b-3 „Federn“ (Id „federn“, ab 1101: Tausender 1, Hunderter = Stufe). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -20,6 +20,7 @@ const GG = 'grundgesetz'
 const GR = 'gravitation'
 const ZR = 'zerlegen'
 const RO = 'rollen'
+const FE = 'federn'
 const CARD = {
   fk: 'phys-freikoerperbild',
   arten: 'phys-kraftarten',
@@ -41,6 +42,10 @@ const CARD = {
   zwei: 'phys-zwei-koerper-rolle',
   haften: 'phys-rolle-haften',
   kette: 'phys-seilkette',
+  hooke: 'phys-hooke',
+  kennlinie: 'phys-kennlinie',
+  enden: 'phys-feder-enden',
+  ersatz: 'phys-ersatzfeder',
 } as const
 
 // ---------------------------------------------------------------- Freikörperbild
@@ -1160,6 +1165,217 @@ const RO_REIBUNG_KETTE = single({
   cards: [CARD.kette],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE]
+// ---------------------------------------------------------------- Federn (Schritt 3b-3), Nummern ab 1101 (Hunderter = Stufe)
+
+const FE_HOOKE = single({
+  id: 'ph-k-fe-doppelt',
+  no: 1101,
+  level: 1,
+  fact: 'hooke-proportional',
+  part: FE,
+  title: 'Doppelte Kraft',
+  prompt: 'Eine Schraubenfeder hängt an einem Haken; ein Wägestück dehnt sie um ein Stück. Man hängt ein zweites, gleiches Wägestück dazu. Die Feder wird nicht überdehnt. Was passiert?',
+  correct: { id: 'r', text: 'Sie dehnt sich doppelt so weit wie mit einem Wägestück.' },
+  wrong: [
+    { id: 'f1', text: 'Sie dehnt sich viermal so weit wie mit einem einzigen Wägestück.', misconception: 'phys-mis-feder-quadrat', why: { detailed: 'Wie hängen Federkraft und Auslenkung im Hookeschen Gesetz zusammen: proportional oder quadratisch?', short: 'Proportional oder quadratisch?' } },
+    { id: 'f2', text: 'Sie wird doppelt so lang wie mit einem Wägestück.', misconception: 'phys-mis-laenge-proportional', why: { detailed: 'Die Feder ist schon ohne Last lang. Was wächst mit der Kraft: ihre ganze Länge oder nur das Stück, um das sie länger wird?', short: 'Länge oder Längenänderung?' } },
+  ],
+  hint: T`Denk an $F = D\,x$: Was passiert mit $x$, wenn $F$ doppelt so groß wird?`,
+  explanation: {
+    detailed: T`Nach dem Hookeschen Gesetz ist die Federkraft proportional zur Auslenkung, $F = D\,x$. Doppelte Gewichtskraft heißt doppelte Auslenkung. Doppelt so lang wird die Feder nicht: Zur Länge ohne Last kommt nur die doppelte Längenänderung dazu.`,
+    short: 'Doppelte Auslenkung.',
+  },
+  cards: [CARD.hooke],
+})
+
+const FE_KENNLINIE = single({
+  id: 'ph-k-fe-kennlinie',
+  no: 1102,
+  level: 1,
+  fact: 'steep-is-stiff',
+  part: FE,
+  title: 'Steile Kennlinie',
+  prompt: 'Für zwei Federn A und B hat man die Kennlinien gemessen: Kraft über Auslenkung, beides Geraden durch den Ursprung. Die Gerade von A ist steiler als die von B. Was folgt daraus?',
+  correct: { id: 'r', text: 'Feder A ist härter, sie braucht für dieselbe Auslenkung mehr Kraft.' },
+  wrong: [
+    { id: 'f1', text: 'Feder A ist weicher, weil ihre Kraft mit der Auslenkung schneller ansteigt.', misconception: 'phys-mis-steil-weich', why: { detailed: 'Nimm in beiden Kennlinien dieselbe Auslenkung. Welche Feder braucht dort die größere Kraft?', short: 'Gleiche Auslenkung: welche braucht mehr Kraft?' } },
+    { id: 'f2', text: 'Beide sind gleich hart, weil beide Kennlinien Geraden sind.', misconception: 'phys-mis-hooke-jede-feder', why: { detailed: 'Eine Gerade sagt, dass das Hookesche Gesetz gilt. Was sagt ihre Steigung?', short: 'Was sagt die Steigung?' } },
+  ],
+  hint: 'Die Steigung der Kennlinie ist Kraft durch Auslenkung.',
+  explanation: {
+    detailed: T`Die Steigung der Kennlinie ist $\frac{F}{x} = D$, die Federkonstante. Steiler heißt größeres $D$: Feder A braucht für jede Auslenkung mehr Kraft, sie ist härter. Bei derselben Kraft dehnt sie sich weniger.`,
+    short: 'Steiler heißt härter.',
+  },
+  cards: [CARD.kennlinie],
+})
+
+const FE_PARALLEL = multiAt(1)({
+  id: 'ph-k-fe-parallel',
+  no: 1103,
+  fact: 'parallel-springs',
+  part: FE,
+  title: 'Federn nebeneinander',
+  prompt: 'Zwei verschieden harte Federn hängen nebeneinander und tragen gemeinsam eine Querstange mit einer Last (parallel). Die Stange bleibt waagerecht. Was stimmt?',
+  correct: ['Beide Federn dehnen sich gleich weit.', 'Die Kräfte der beiden Federn ergeben zusammen die Gewichtskraft.', 'Zusammen sind sie härter als jede Feder allein.'],
+  wrong: [
+    { id: 'f1', text: 'Jede Feder trägt genau die Hälfte der Last.', misconception: 'phys-mis-parallel-halb', why: { detailed: 'Beide sind gleich weit gedehnt, aber verschieden hart. Ziehen sie dann gleich stark?', short: 'Gleich weit, verschieden hart: gleich stark?' } },
+    { id: 'f2', text: 'Zusammen geben sie leichter nach als jede Feder allein.', misconception: 'phys-mis-parallel-weicher', why: { detailed: 'Jede Feder muss jetzt nur einen Teil der Last tragen. Dehnt sie sich dann mehr oder weniger als allein?', short: 'Mehr oder weniger als allein?' } },
+  ],
+  hint: 'Die waagerechte Stange zwingt beide Federn auf dieselbe Auslenkung.',
+  explanation: {
+    detailed: T`Parallel haben beide Federn dieselbe Auslenkung $x$. Jede zieht mit $D_i\,x$; zusammen halten sie die Last: $(D_1 + D_2)\,x = F_\mathrm{G}$. Die Ersatzfeder hat $D_\mathrm{ges} = D_1 + D_2$, sie ist härter als jede einzelne. Die härtere Feder trägt den größeren Teil.`,
+    short: 'Gleiche Auslenkung, Kräfte addieren sich.',
+  },
+  cards: [CARD.ersatz],
+})
+
+const FE_ATOME = single({
+  id: 'ph-k-fe-atome',
+  no: 1104,
+  level: 1,
+  fact: 'elastic-force-origin',
+  part: FE,
+  title: 'Woher die Federkraft kommt',
+  prompt: 'Eine Stahlfeder wird gedehnt und zieht zurück. Woher kommt diese Kraft?',
+  correct: { id: 'r', text: 'Von Kräften zwischen den Atomen des Stahls.' },
+  wrong: [
+    { id: 'f1', text: 'Vom Gewicht der Feder, das sie beim Dehnen nach unten zieht.', misconception: 'phys-mis-federkraft-gewicht', why: { detailed: 'Eine Feder zieht auch zurück, wenn man sie waagerecht auf dem Tisch dehnt. Kann dann ihr Gewicht die Ursache sein?', short: 'Und waagerecht auf dem Tisch?' } },
+    { id: 'f2', text: 'Allein von der Form der Windungen; aus welchem Material sie ist, spielt keine Rolle.', misconception: 'phys-mis-federkraft-form', why: { detailed: 'Wäre eine gleich geformte Feder aus weichem Kupfer genauso hart wie eine aus Stahl?', short: 'Kupfer so hart wie Stahl?' } },
+  ],
+  hint: 'Denk an das, woraus die Feder besteht.',
+  explanation: {
+    detailed: 'Die elastische Kraft kommt aus dem Material: Zwischen den Atomen wirken Kräfte, die sie auf ihrem Abstand halten. Verformt man das Material, werden die Atome etwas aus ihrer Lage verschoben, und diese Kräfte ziehen sie zurück. Bei einer Schraubenfeder wird der Draht dabei vor allem verdrillt; die Windungen sorgen dafür, dass sich die Feder als Ganzes weit auseinanderziehen lässt.',
+    short: 'Kräfte zwischen den Atomen.',
+  },
+  cards: [CARD.hooke],
+})
+
+const FE_REIHE = multiAt(2)({
+  id: 'ph-k-fe-reihe',
+  no: 1201,
+  fact: 'series-springs',
+  part: FE,
+  title: 'Federn hintereinander',
+  prompt: 'Zwei verschieden harte Federn hängen hintereinander: Die zweite hängt am unteren Ende der ersten, unten die Last (in Reihe). Die Federn haben keine Masse. Was stimmt?',
+  correct: ['Jede Feder trägt die ganze Last.', 'Die Auslenkungen der beiden Federn addieren sich.', 'Zusammen sind sie weicher als jede Feder allein.'],
+  wrong: [
+    { id: 'f1', text: 'Jede Feder trägt die Hälfte der Last.', misconception: 'phys-mis-reihe-halb', why: { detailed: 'Was muss die obere Feder halten? Nur die untere Feder, oder auch, was an der unteren hängt?', short: 'Was hält die obere Feder?' } },
+    { id: 'f2', text: 'Zusammen sind sie härter als jede Feder allein.', misconception: 'phys-mis-reihe-haerter', why: { detailed: 'Die Last sinkt um die Dehnung der oberen **und** der unteren Feder. Ist das mehr oder weniger als bei einer Feder allein?', short: 'Mehr oder weniger Weg als eine allein?' } },
+  ],
+  hint: 'Schneide die obere Feder frei: Was hängt an ihr?',
+  explanation: {
+    detailed: T`An der oberen Feder hängt die untere mit der Last: Jede trägt die ganze Kraft $F$ und dehnt sich um $\frac{F}{D_i}$. Die Last sinkt um beide Stücke zusammen, $x = \frac{F}{D_1} + \frac{F}{D_2}$; also $\frac{1}{D_\mathrm{ges}} = \frac{1}{D_1} + \frac{1}{D_2}$, weicher als jede einzelne.`,
+    short: 'Gleiche Kraft, Auslenkungen addieren sich.',
+  },
+  cards: [CARD.ersatz],
+})
+
+const FE_ENDEN = single({
+  id: 'ph-k-fe-enden',
+  no: 1202,
+  level: 2,
+  fact: 'both-ends-pulled',
+  part: FE,
+  title: 'An beiden Enden gezogen',
+  prompt: T`Zwei Kinder ziehen an den beiden Enden eines Expanders, jedes mit $100\,\mathrm{N}$; nichts bewegt sich. Ein Kraftmesser zwischen Griff und Feder zeigt …`,
+  correct: { id: 'r', text: T`$100\,\mathrm{N}$: so viel, wie an jedem Ende gezogen wird.` },
+  wrong: [
+    { id: 'f1', text: T`$200\,\mathrm{N}$, weil zwei Kinder ziehen.`, misconception: 'phys-mis-enden-doppelt', why: { detailed: 'Stell dir vor, das eine Kind bindet sein Ende an einen Baum. Muss der Baum dann mehr oder weniger ziehen als das Kind vorher?', short: 'Und wenn ein Baum das Ende hält?' } },
+    { id: 'f2', text: T`$0\,\mathrm{N}$, weil sich die Kräfte aufheben.`, misconception: 'phys-mis-enden-aufheben', why: { detailed: 'Wäre die Feder entspannt, wenn an beiden Enden kräftig gezogen wird? Was heißt „sich aufheben“ für die Feder als Ganzes?', short: 'Wäre die Feder dann entspannt?' } },
+    { id: 'f3', text: T`$50\,\mathrm{N}$, weil sich die Kraft gleichmäßig auf beide Enden der Feder verteilt.`, misconception: 'phys-mis-enden-halb', why: { detailed: 'Mit welcher Kraft zieht jedes Kind an seinem Ende?', short: 'Wie stark zieht jedes Kind?' } },
+  ],
+  hint: 'Auch eine Feder am Haken wird an beiden Enden gezogen: vom Haken und von der Last.',
+  explanation: {
+    detailed: T`Eine Feder ist immer an beiden Enden gezogen, sonst würde sie nicht gedehnt, sondern mitgezogen. Hängt sie am Haken, zieht der Haken oben genauso stark wie die Last unten. Hier ersetzt das zweite Kind den Haken: Die Feder ist mit $100\,\mathrm{N}$ gespannt.`,
+    short: T`$100\,\mathrm{N}$: die Kraft an einem Ende.`,
+  },
+  cards: [CARD.enden],
+})
+
+const FE_GUELTIG = single({
+  id: 'ph-k-fe-gueltig',
+  no: 1203,
+  level: 2,
+  fact: 'hooke-validity',
+  part: FE,
+  title: 'Wann gilt das Hookesche Gesetz?',
+  prompt: T`Wann darf man mit $F = D\,x$ rechnen?`,
+  correct: { id: 'r', text: 'Solange die Kennlinie der Feder eine Gerade durch den Ursprung ist, auch beim Zusammendrücken.' },
+  wrong: [
+    { id: 'f1', text: 'Immer: Jede Feder folgt bei jeder Kraft dem Hookeschen Gesetz, auch wenn man sie weit überdehnt.', misconception: 'phys-mis-hooke-jede-feder', why: { detailed: 'Was passiert mit einer Feder, die man sehr weit auszieht? Kehrt sie dann noch ganz zurück, und bleibt ihre Kennlinie gerade?', short: 'Und wenn man sie überdehnt?' } },
+    { id: 'f2', text: 'Nur wenn man eine Feder dehnt; für Druckfedern gilt es nicht.', misconception: 'phys-mis-hooke-nur-zug', why: { detailed: 'Eine Druckfeder im Auto gibt unter doppelter Last etwa doppelt so weit nach. Welches Gesetz beschreibt das?', short: 'Doppelte Last, doppelter Weg?' } },
+  ],
+  hint: 'Das Gesetz sagt: Kraft und Auslenkung sind proportional.',
+  explanation: {
+    detailed: 'Das Hookesche Gesetz beschreibt eine lineare Kennlinie: eine Gerade durch den Ursprung. Das gilt für Zug- und Druckfedern im elastischen Bereich. Manche Federn haben von vornherein eine gekrümmte Kennlinie (progressiv oder degressiv), und jede Feder verlässt die Gerade, wenn man sie überdehnt.',
+    short: 'Nur bei linearer Kennlinie.',
+  },
+  cards: [CARD.kennlinie],
+})
+
+const FE_PROGRESSIV = single({
+  id: 'ph-k-fe-progressiv',
+  no: 1301,
+  level: 3,
+  fact: 'progressive-curve',
+  part: FE,
+  title: 'Gekrümmte Kennlinie',
+  prompt: 'Die Kennlinie der Federung eines Mountainbikes (Kraft über Federweg) wird mit wachsendem Federweg immer steiler. Was bedeutet das, und wie bestimmt man die Kraft für einen Federweg?',
+  correct: { id: 'r', text: 'Sie wird mit dem Weg härter (progressiv); die Kraft liest man an der Kennlinie ab.' },
+  wrong: [
+    { id: 'f1', text: 'Sie gibt mit dem Weg immer leichter nach; sie wird weicher.', misconception: 'phys-mis-progressiv-weicher', why: { detailed: 'Vergleiche zwei gleich große Stücke Federweg, am Anfang und am Ende. Für welches braucht man mehr zusätzliche Kraft?', short: 'Wo braucht man mehr zusätzliche Kraft?' } },
+    { id: 'f2', text: T`Man bestimmt $D = \frac{F}{x}$ am letzten Messpunkt und rechnet damit überall mit $F = D\,x$.`, misconception: 'phys-mis-hooke-jede-feder', why: { detailed: 'Liegen die anderen Punkte einer gekrümmten Kennlinie auf der Geraden durch den letzten Punkt?', short: 'Liegen die anderen Punkte auf dieser Geraden?' } },
+  ],
+  hint: 'Die Steigung der Kennlinie ist die Härte an dieser Stelle.',
+  explanation: {
+    detailed: T`Wird die Kennlinie steiler, braucht jedes weitere Stück Federweg mehr Kraft: Die Federung wird härter, sie heißt **progressiv** (flacher werdend: degressiv). Das Hookesche Gesetz mit einem festen $D$ gilt nur für eine Gerade; hier liest man die Kraft an der Kennlinie ab.`,
+    short: 'Progressiv: wird härter.',
+  },
+  cards: [CARD.kennlinie],
+})
+
+const FE_HAELFTE = single({
+  id: 'ph-k-fe-haelfte',
+  no: 1302,
+  level: 3,
+  fact: 'cut-spring-stiffer',
+  part: FE,
+  title: 'Halbe Feder',
+  prompt: 'Eine Schraubenfeder wird in der Mitte durchgeschnitten. Wie hart ist eine Hälfte verglichen mit der ganzen Feder?',
+  correct: { id: 'r', text: 'Doppelt so hart wie die ganze Feder.' },
+  wrong: [
+    { id: 'f1', text: 'Halb so hart, weil nur noch halb so viel Feder da ist.', misconception: 'phys-mis-haelfte-weicher', why: { detailed: 'Die ganze Feder besteht aus zwei Hälften hintereinander. Welche Kraft trägt jede, und um wie viel dehnt sich jede?', short: 'Was trägt jede Hälfte, wie weit dehnt sie sich?' } },
+    { id: 'f2', text: 'Genauso hart, denn es ist derselbe Draht mit denselben Windungen.', misconception: 'phys-mis-haelfte-gleich', why: { detailed: 'Hänge dieselbe Last an die ganze Feder und an eine Hälfte. Dehnen sich beide gleich weit?', short: 'Dehnen sich beide gleich weit?' } },
+  ],
+  hint: 'Die ganze Feder ist wie zwei Hälften in Reihe.',
+  explanation: {
+    detailed: T`Die ganze Feder sind zwei Hälften in Reihe: Jede trägt die ganze Kraft und dehnt sich um die Hälfte der ganzen Auslenkung. Eine Hälfte allein dehnt sich also bei derselben Kraft nur halb so weit: $D_\mathrm{halb} = 2\,D$. Mit $\frac{1}{D} = \frac{1}{D_\mathrm{halb}} + \frac{1}{D_\mathrm{halb}}$ folgt dasselbe.`,
+    short: 'Doppelt so hart.',
+  },
+  cards: [CARD.ersatz],
+})
+
+const FE_ROLLEN = single({
+  id: 'ph-k-fe-rollen',
+  no: 1303,
+  level: 3,
+  fact: 'meter-two-loads',
+  part: FE,
+  title: 'Kraftmesser zwischen zwei Lasten',
+  prompt: T`Ein Kraftmesser liegt waagerecht auf einem glatten Tisch. Von jedem Ende läuft ein Faden über eine Rolle an der Tischkante; an jedem Faden hängt ein Körper mit $1\,\mathrm{kg}$. Alles ruht. Was zeigt der Kraftmesser (mit $g \approx 9{,}81\,\mathrm{m/s^2}$)?`,
+  correct: { id: 'r', text: T`Etwa $9{,}81\,\mathrm{N}$, so viel wie die Gewichtskraft eines Körpers.` },
+  wrong: [
+    { id: 'f1', text: T`Etwa $19{,}6\,\mathrm{N}$, weil zwei Körper ziehen.`, misconception: 'phys-mis-enden-doppelt', why: { detailed: 'Ersetze den linken Körper durch einen Haken in der Wand. Was müsste der Haken halten, damit sich nichts bewegt?', short: 'Was müsste ein Haken halten?' } },
+    { id: 'f2', text: T`$0\,\mathrm{N}$, weil sich die beiden gleich großen Kräfte an den Enden gegenseitig aufheben.`, misconception: 'phys-mis-enden-aufheben', why: { detailed: 'An beiden Enden wird gezogen. Kann die Feder im Kraftmesser dabei entspannt bleiben?', short: 'Bleibt die Feder entspannt?' } },
+  ],
+  hint: 'Wie sähe es aus, wenn ein Ende an einem Haken hinge?',
+  explanation: {
+    detailed: T`Jeder Faden zieht mit der Gewichtskraft eines Körpers, $m\,g \approx 9{,}81\,\mathrm{N}$. Der Kraftmesser wird an beiden Enden damit gezogen, genau wie ein Kraftmesser am Haken mit einem Körper daran: Er zeigt $9{,}81\,\mathrm{N}$. Der zweite Körper ersetzt nur den Haken.`,
+    short: T`$m\,g$ eines Körpers.`,
+  },
+  cards: [CARD.enden],
+})
+
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE, FE_HOOKE, FE_KENNLINIE, FE_PARALLEL, FE_ATOME, FE_REIHE, FE_ENDEN, FE_GUELTIG, FE_PROGRESSIV, FE_HAELFTE, FE_ROLLEN]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

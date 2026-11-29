@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
-import { dir, onBox, playFrame, playValues, spanGeometry, tipOf } from '../../engine/phys/forces.ts'
+import { dir, loadValues, onBox, playFrame, playValues, spanGeometry, springLabel, springPoints, tipOf } from '../../engine/phys/forces.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { reducedMotion } from '../draw/graphAxes.ts'
@@ -50,14 +50,16 @@ const DURATION_MS = 3000
 // reduzieren“ springt das Bild ans Ende.
 function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
   const play = figure.play!
-  const [share, setShare] = useState(0)
+  // Last anhängen (Schritt 3b-3): am Anfang das fertige Bild (gedehnt), „Last anhängen“ spielt es von vorn ab
+  const initial = play.load ? 1 : 0
+  const [share, setShare] = useState(initial)
   const [playing, setPlaying] = useState(false)
   const frame = useRef<number | null>(null)
   // neues Bild: wieder am Anfang, ohne Abspielen
   const [shownFigure, setShownFigure] = useState(figure)
   if (shownFigure !== figure) {
     setShownFigure(figure)
-    setShare(0)
+    setShare(initial)
     setPlaying(false)
   }
   useEffect(
@@ -97,16 +99,22 @@ function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   const now = playFrame(figure, share)
   const values = playValues(play, share)
   const state = playing ? 'run' : share >= 1 - 1e-9 ? 'done' : share <= 1e-9 ? 'start' : 'pause'
-  const readout = T`t = ${shownNumber(values.t)}\,\mathrm{s} \quad v = ${shownNumber(values.v)}\,\mathrm{m/s} \quad s = ${shownNumber(values.s)}\,\mathrm{m}`
+  // seit Schritt 3b-3 (Federn): „Last anhängen“ zeigt Kraft und Auslenkung statt Zeit, Geschwindigkeit und Weg
+  const loaded = play.load ? loadValues(play, share) : null
+  const xFactor = play.load?.unit === 'mm' ? 1000 : 100
+  const readout = loaded
+    ? T`F = ${shownNumber(loaded.F)}\,\mathrm{N} \quad x = ${shownNumber(loaded.x * xFactor)}\,\mathrm{${play.load!.unit}}`
+    : T`t = ${shownNumber(values.t)}\,\mathrm{s} \quad v = ${shownNumber(values.v)}\,\mathrm{m/s} \quad s = ${shownNumber(values.s)}\,\mathrm{m}`
   return (
     <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-play" data-state={state} aria-label={play.words}>
-      <StaticForceFigure figure={{ ...now, play: undefined }} label={label} />
-      <p className="text-center text-sm text-zinc-700" data-testid="play-readout" data-time={values.t.toFixed(3)}>
+      {/* beim Anhängen einer Last erst Pfeile, die lang genug für ihren Namen sind */}
+      <StaticForceFigure figure={{ ...now, play: undefined, ...(loaded ? { arrows: now.arrows.filter((a) => a.length >= 12) } : {}) }} label={label} />
+      <p className="text-center text-sm text-zinc-700" data-testid="play-readout" data-time={values.t.toFixed(3)} {...(loaded ? { 'data-force': loaded.F.toFixed(3) } : {})}>
         <Formula tex={readout} />
       </p>
       <div className="flex gap-2">
         <button type="button" onClick={() => (playing ? stop() : start())} className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700">
-          {playing ? 'Pause' : 'Abspielen'}
+          {playing ? 'Pause' : loaded ? 'Last anhängen' : 'Abspielen'}
         </button>
         <button
           type="button"
@@ -120,13 +128,13 @@ function PlayingForceFigure({ figure, label }: { figure: ForceFigureData; label?
         </button>
       </div>
       <label className="block text-sm text-zinc-600">
-        Zeit verschieben
+        {loaded ? 'Last verschieben' : 'Zeit verschieben'}
         <input
           type="range"
           min={0}
           max={1000}
           value={Math.round(share * 1000)}
-          aria-valuetext={`${shownNumber(values.t).replace('{,}', ',')} s`}
+          aria-valuetext={loaded ? `F gleich ${shownNumber(loaded.F).replace('{,}', ',')} N` : `${shownNumber(values.t).replace('{,}', ',')} s`}
           data-testid="play-slider"
           onChange={(e) => {
             stop()
@@ -166,7 +174,10 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Prop
     if (p.kind === 'box' && p.tex) textLabels.push({ at: p.center, tex: p.tex, color: 'var(--color-zinc-600)', size: 'text-[0.7rem]', key: `b-${i}` })
     // seit Schritt 3a-3: Name im Himmelskörper (unter dem Mittelpunkt), Namen der Maßlinien, Beschriftungen
     if (p.kind === 'sphere' && p.tex) textLabels.push({ at: { x: p.center.x, y: p.center.y - p.r * 0.45 }, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.75rem]', key: `s-${i}` })
-    if (p.kind === 'span') textLabels.push({ at: spanGeometry(p).label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `span-${i}` })
+    // eine Maßlinie, die beim Anhängen einer Last erst wächst, ohne Namen, solange sie zu kurz ist
+    if (p.kind === 'span' && spanLength(p) >= MIN_SPAN) textLabels.push({ at: spanGeometry(p).label, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.85rem]', key: `span-${i}` })
+    // seit Schritt 3b-3: Name einer Feder neben ihr
+    if (p.kind === 'spring' && p.tex) textLabels.push({ at: springLabel(p)!, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `f-${i}` })
     if (p.kind === 'text') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${i}` })
   })
   return (
@@ -240,6 +251,10 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label }: Prop
     </figure>
   )
 }
+
+// Maßlinien kürzer als MIN_SPAN Bildpunkte (beim Anhängen einer Last am Anfang) zeigt das Bild nicht
+const MIN_SPAN = 12
+const spanLength = (p: Extract<SceneProp, { kind: 'span' }>) => Math.hypot(p.to.x - p.from.x, p.to.y - p.from.y)
 
 function wedgeLabel(p: Extract<SceneProp, { kind: 'wedge' }>): Pt {
   const mid = ((p.from + p.to) / 2) * (Math.PI / 180)
@@ -345,6 +360,7 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
         </g>
       )
     case 'span': {
+      if (spanLength(p) < MIN_SPAN) return null
       const g = spanGeometry(p)
       const u = { x: g.b.x - g.a.x, y: g.b.y - g.a.y }
       const l = Math.hypot(u.x, u.y) || 1
@@ -369,6 +385,8 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
     }
     case 'text':
       return null
+    case 'spring':
+      return <polyline data-prop="spring" data-spring={p.tex ?? ''} points={pts(springPoints(p))} fill="none" stroke="var(--color-zinc-600)" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
     case 'motion': {
       const tip = { x: p.from.x + dir(p.angle).x * p.length, y: p.from.y + dir(p.angle).y * p.length }
       const back = (k: number) => ({ x: tip.x + dir(p.angle + 180 + k).x * 7, y: tip.y + dir(p.angle + 180 + k).y * 7 })

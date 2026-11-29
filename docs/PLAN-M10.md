@@ -3,8 +3,8 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausur passen, Eingangstest in etwa drei
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
-Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen); als Nächstes 3b-3
-(Federn).
+Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen), **3b-3 fertig**
+(29.11.2026, Federn); als Nächstes 3c (schiefe Ebene und Reibung).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -521,8 +521,26 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        beim Ergebnis alle Kräfte im Verhältnis der Beträge, Pfeile für $a$; „Abspielen“ lässt die Körper gleichmäßig beschleunigt
        loslaufen (Seile werden länger oder kürzer), darunter $t$, $v$, $s$ und ein Regler; ohne Abspielen beim Haften. 8 Wissensfragen,
        25 Rechenfehler (dazu sieben aus Einheiten, Bewegungen und Kräften), 13 Denkfehler, vier Lernkarten.
-     - **3b-3:** Baustein „Federn“: $F = D\,x$, Kennlinie, parallel und in Reihe, Ersatzfeder, Gummi an beiden Enden gezogen; Bild
-       „Ersatzfeder“.
+     - **3b-3 (fertig, 29.11.2026, lokal ohne GitHub):** Baustein „Federn“ (Id `federn`) mit zwei Rechenarten, beide frei. „feder“:
+       Grundlagen $F_\mathrm{F} = D\,x$ nach Kraft, Auslenkung oder Federkonstante (Formel wählen, einsetzen; $D$ auch in $\mathrm{N/cm}$ und
+       $\mathrm{N/mm}$, Auslenkung in cm oder mm); Vertiefung Last mit Masse (erst $F_\mathrm{G}$), Länge der Feder gedehnt oder
+       zusammengedrückt und Federkonstante aus zwei Längen, Kennlinie ablesen (Steigung am Punkt $P$, dann Kraft oder Auslenkung außerhalb
+       des Bilds), Gummiband oder Feder an beiden Enden gezogen bzw. an der Wand („Mit welcher Kraft ist sie gespannt?“); Klausurniveau
+       Messreihe als Tabelle ($D$ aus zwei Zeilen, Länge ohne Last, Vorhersage von Länge oder Kraft; Kennlinie mit $l_0$ beim Ergebnis),
+       Kraftmesser zwischen zwei Lasten über Rollen (zeigt $m\,g$), Kennlinien zweier Federn ablesen und parallel bzw. in Reihe
+       kombinieren. „ersatzfeder“: Grundlagen $D_\mathrm{ges}$ parallel bzw. in Reihe, zwei gleiche Federn; Vertiefung parallele Federn mit
+       Last (Auslenkung oder Kraft der Feder 1: die härtere trägt mehr), Federn in Reihe mit Last (ganze Auslenkung oder die einer Feder),
+       $n$ gleiche Federn (Maschine, Matratze, Federkette); Klausurniveau gemischte Anordnung (zwei parallele an einer dritten, Auto mit
+       Feder und Reifen in Reihe an vier Rädern), Feder in zwei oder drei Stücke schneiden (alle nebeneinander oder eines allein),
+       zweite Feder in Reihe auslegen (Ansatz, allgemein lösen, Grenzfall, einsetzen). Situationen: Labor, Kraftmesser, Marktwaage,
+       Küchen- und Personenwaage, Kranwaage, Sattel, Fahrwerk, Ventil, Kugelschreiber, Spielzeugkanone, Trampolin, Garagentor; Babyhopser,
+       Lampe am Gummiband, Anhänger, Federgabel, Maschinenfuß, Bürostuhl, Rad; Gummiband, Expander, Tauziehen, Hundeleine; Turnhalle,
+       Gerüst, Werkstatt, je mit Varianten der Wörter. Neues Bild „Ersatzfeder“ als Freikörperbild: in den Schritten die entspannten
+       Federn mit Namen und die Last bzw. die ziehende Kraft, beim Ergebnis gedehnt mit Federkräften im Verhältnis (parallel trägt die
+       härtere mehr), Maßlinien $x$ und $x_1$, $x_2$, rechts die Ersatzfeder mit derselben Last, die genauso weit sinkt; „Last anhängen“
+       (Kraft und Auslenkung wachsen gleichmäßig, Anzeige $F$ und $x$, Regler „Last verschieben“). Dazu Feder waagerecht an beiden Enden
+       bzw. an der Wand und Kraftmesser zwischen zwei Rollen; Kennlinie als Diagramm mit Namen der Achsen. 10 Wissensfragen, 21 Rechenfehler
+       (dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und geteilt verwechselt, Grenzfall), 17 Denkfehler, vier Lernkarten.
    - **3c:** schiefe Ebene und Reibung mit dem Neigungsregler.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
@@ -980,6 +998,16 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Seilkraft größer, gleiches $a$ gleiche resultierende Kraft, hängender Körper fällt mit $g$, Masse kürzt sich, Masse auf dem glatten Tisch
   egal, hinterstes Seil, gleiche Kraft in jedem Seil, gleich schwere Körper kehren zurück, tiefer hängender zieht stärker, Reibung ändert
   den Anteil der Seilkraft.
+  Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
+  verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
+  verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,
+  erste Messung als Länge ohne Last, parallel wie in Reihe, in Reihe wie parallel, Mittelwert der Federkonstanten, Kehrwert vergessen,
+  Last auf parallele Federn gleich verteilt, Last auf Federn in Reihe verteilt, nur eine von mehreren gleichen Federn gezählt, Stück
+  einer Feder weicher bzw. gleich hart, falsche Federn zusammengefasst, Vorzeichen beim Umstellen vergessen; dazu Masse statt Gewicht, Gramm als Kilogramm, $m\,g$ mal und
+  geteilt verwechselt, Grenzfall. Denkfehler: doppelte Kraft viermal so weit, Länge statt Längenänderung proportional, steile Kennlinie
+  weich, Federkraft vom Gewicht bzw. nur von der Form, parallele Federn je die halbe Last bzw. weicher, in Reihe je die halbe Last bzw.
+  härter, Zug an beiden Enden doppelt, aufgehoben bzw. halbiert, Hooke für jede Feder, Hooke nur beim Ziehen, progressiv heißt
+  nachgeben, ein Stück der Feder weicher bzw. gleich hart.
   Seit 3a-3 (`phys-grav-…`, Katalogbeispiele in `phys/gravitation.test.ts` über die Gegenprobe): Masse und Gewichtskraft verwechselt, mit $g$ der
   Erde statt des Himmelskörpers, Masse umgerechnet, als hinge sie vom Ort ab, Gewichtskraft statt Masse eingesetzt; Abstand nicht quadriert,
   Abstand der Oberflächen bzw. Höhe statt Abstand der Mittelpunkte, Höhe bzw. freien Abstand vergessen, Massen addiert, $g$ statt $G$, Abstand

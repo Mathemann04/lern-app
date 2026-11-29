@@ -348,6 +348,8 @@ function PhysExample({ example }: { example: PhysCardExample }) {
       {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
       {/* Kräfte (Schritt 3a-1): das fertige Freikörperbild bzw. bei der Gegenkraft die Kraft in der Szene */}
       {(task.resultForces ?? task.steps[0]?.forces) && <ForceFigure figure={task.resultForces ?? task.steps[0].forces!} />}
+      {/* Federn (Schritt 3b-3): Kennlinie aus Diagramm oder Messreihe */}
+      {task.resultGraph && <FunctionGraph graph={task.resultGraph} />}
     </>
   )
 }
