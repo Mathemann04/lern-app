@@ -144,7 +144,7 @@ const RB_GUMMI = single({
   hint: T`$F_\mathrm{RH,max} = \mu_\mathrm{H}\,F_\mathrm{N}$.`,
   explanation: {
     detailed: T`Reibungszahlen sind Messwerte für ein Stoffpaar und können größer als $1$ sein, besonders bei weichem Gummi auf rauem, trockenem Untergrund. Mit $\mu_\mathrm{H} = 1{,}2$ kann die Haftreibung bis $1{,}2\,F_\mathrm{N}$ gehen. Die Breite der Reifen ändert an der Formel nichts.`,
-    short: 'Möglich: μ kann größer als 1 sein.',
+    short: T`Möglich: $\mu$ kann größer als $1$ sein.`,
   },
   cards: [CARD.arten],
 })

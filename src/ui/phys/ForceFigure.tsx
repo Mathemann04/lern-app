@@ -266,9 +266,9 @@ function TiltingForceFigure({ figure, label }: { figure: ForceFigureData; label?
 
 const RAMP_MS = 3500
 
-// „Reibungskraft gegen Zugkraft“ (Schritt 3c-2): Regler „Zugkraft verändern“ (ohne Raster, von 0 bis zur größten Kraft der Engine); zu
+// „Reibungskraft gegen Zugkraft“ (Schritt 3c-2): Regler „Kraft verändern“ (ohne Raster, von 0 bis zur größten Kraft der Engine); zu
 // jeder Kraft rechnet die Engine das Freikörperbild, das Diagramm mit dem Punkt und die Anzeige neu (pullAt, pullChart, pullReadout),
-// der Ausschnitt bleibt fest. „Zug langsam steigern“ lässt die Kraft von 0 an wachsen: Der Punkt läuft die schräge Linie hinauf und
+// der Ausschnitt bleibt fest. „Kraft langsam steigern“ lässt die Kraft von 0 an wachsen: Der Punkt läuft die schräge Linie hinauf und
 // springt beim Losreißen auf die Gleitreibung; mit „Bewegung reduzieren“ steht der Regler gleich am Ende. „Zurück auf …“ stellt die
 // Kraft der Aufgabe wieder her.
 function PullingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
@@ -339,7 +339,7 @@ function PullingForceFigure({ figure, label }: { figure: ForceFigureData; label?
         <FunctionGraph graph={pullChart(pull, force)} />
       </div>
       <label className="block text-sm text-zinc-600">
-        Zugkraft verändern
+        Kraft verändern
         <input
           type="range"
           min={0}
@@ -354,7 +354,7 @@ function PullingForceFigure({ figure, label }: { figure: ForceFigureData; label?
       </label>
       <div className="flex gap-2">
         <button type="button" disabled={playing} onClick={ramp} className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-600">
-          Zug langsam steigern
+          Kraft langsam steigern
         </button>
         <button type="button" onClick={() => setValue(pull.F)} className="min-h-11 flex-1 rounded-xl border border-zinc-300 px-3 font-medium text-zinc-800 hover:bg-zinc-100">
           Zurück auf <Formula tex={T`F = ${shown(pull.F)}\,\mathrm{${unit}}`} />

@@ -6,7 +6,7 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 
 // Physik 1, Tätigkeit „Kräfte“, Baustein „Reibung“ (M10 Schritt 3c-2): Kästchen auf der Seite der Tätigkeit, geführte Aufgaben mit
 // dem Bild „Reibungskraft gegen Zugkraft“ (in den Schritten nur das Gegebene, beim Ergebnis Freikörperbild, Diagramm und der Regler
-// „Zugkraft verändern“: bis zur größten Haftreibung haftet der Körper, darüber gleitet er; „Zug langsam steigern“, mit „Bewegung
+// „Kraft verändern“: bis zur größten Haftreibung haftet der Körper, darüber gleitet er; „Kraft langsam steigern“, mit „Bewegung
 // reduzieren“ sofort am Ende), Messung als Diagramm in der Aufgabe, frei rechnen, Lernkarten.
 
 const COURSE = 'phys-kraefte'
@@ -100,20 +100,20 @@ test('Geführt: Reibung bei wachsender Zugkraft, im Schritt nur Gegebenes, im Er
   await pull.getByRole('button', { name: /^Zurück auf/ }).click()
   await expect(pull).toHaveAttribute('data-force', start!)
   await expect(pull).toHaveAttribute('data-state', 'haftet')
-  // „Zug langsam steigern“ läuft bis zum Ende und reißt den Körper los
-  await pull.getByRole('button', { name: 'Zug langsam steigern' }).click()
+  // „Kraft langsam steigern“ läuft bis zum Ende und reißt den Körper los
+  await pull.getByRole('button', { name: 'Kraft langsam steigern' }).click()
   await expect(pull).toHaveAttribute('data-state', 'gleitet', { timeout: 8000 })
-  await expect(pull.getByRole('button', { name: 'Zug langsam steigern' })).toBeEnabled({ timeout: 8000 })
+  await expect(pull.getByRole('button', { name: 'Kraft langsam steigern' })).toBeEnabled({ timeout: 8000 })
   expect(errors).toEqual([])
 })
 
-test('Geführt: mit „Bewegung reduzieren“ steht der Regler nach „Zug langsam steigern“ gleich am Ende', async ({ page }) => {
+test('Geführt: mit „Bewegung reduzieren“ steht der Regler nach „Kraft langsam steigern“ gleich am Ende', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`./#/ueben/${COURSE}/${seedOf('rb:1:losreissen', 1)}`)
   await solveWholeTask(page)
   const pull = page.getByTestId('force-pull')
   await expect(pull).toHaveAttribute('data-state', 'haftet')
-  await pull.getByRole('button', { name: 'Zug langsam steigern' }).click()
+  await pull.getByRole('button', { name: 'Kraft langsam steigern' }).click()
   await expect(pull).toHaveAttribute('data-state', 'gleitet')
   await expect(pull).toHaveAttribute('data-force', Number(await pull.getByTestId('pull-slider').getAttribute('max')).toFixed(3))
 })

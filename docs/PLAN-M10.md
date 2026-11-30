@@ -567,7 +567,7 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Losrutschen $F_1$, beim Gleiten $F_2$); Vertiefung Reibung bei wachsender Zugkraft (größte Haftreibung, „Rutscht er los?“ mit zwei „Ja“
        und zwei „Nein“, Reibungskraft: haftet so groß wie der Zug, gleitet $\mu_\mathrm{G}\,F_\mathrm{N}$), Beschleunigung beim Ziehen,
        Ausgleiten bis zum Stillstand (Verzögerung $\mu_\mathrm{G}\,g$, dann Weg oder Zeit; Puck, Curlingstein, Buch, Paket, Rodel, Skifahrer in
-       km/h), beladener Wagen (Normalkraft aus Wagen und Ladung, dann $\mu_\mathrm{R}\,F_\mathrm{N}$); Klausurniveau Ruck beim Losreißen
+       km/h), beladener Wagen (Normalkraft aus Wagen und Ladung, dann $\mu_\mathrm{R}\,F_\mathrm{N}$); Klausurniveau Beschleunigung beim Losreißen
        (Ansatz, allgemein $a = (\mu_\mathrm{H} - \mu_\mathrm{G})\,g$, Grenzfall, einsetzen), Messung als Diagramm in der Aufgabe (Werte auf dem
        Gitter ablesen, dann $\mu_\mathrm{H}$, $\mu_\mathrm{G}$ oder die Beschleunigung gleich nach dem Losreißen), Bremsweg mit und ohne ABS
        (rollende Räder haften: $\mu_\mathrm{H}\,g$, blockierte gleiten: $\mu_\mathrm{G}\,g$; Unterschied allgemein, Grenzfall, einsetzen).
@@ -581,11 +581,11 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Kiste am Gurt, Sack, Reifen, Baumstamm, Kiste mit Besenstiel, Schneeschieber, Schiebeschlitten, je mit Varianten der Gegenstände. Neues
        Bild „Reibungskraft gegen Zugkraft“ (`phys/friction.ts`): oben das Freikörperbild (Kiste oder Wagen, Seil bzw. Stange mit Winkelbogen,
        $F_\mathrm{G}$, $F_\mathrm{N}$, Reibung und $F$ im Verhältnis), darunter das Diagramm der Reibungskraft über der Kraft $F$ (schräg bis
-       $F_\mathrm{RH,max}$, gestrichelter Sprung auf die Gleitreibung, Punkt zur Kraft des Reglers), Anzeige, Regler „Zugkraft verändern“ (von
-       $0$ bis gut über die Kraft beim Losreißen), „Zug langsam steigern“ (3,5 s, bei „Bewegung reduzieren“ sofort am Ende), „Zurück auf …“.
+       $F_\mathrm{RH,max}$, gestrichelter Sprung auf die Gleitreibung, Punkt zur Kraft des Reglers), Anzeige, Regler „Kraft verändern“ (von
+       $0$ bis gut über die Kraft beim Losreißen), „Kraft langsam steigern“ (3,5 s, bei „Bewegung reduzieren“ sofort am Ende), „Zurück auf …“.
        Der Regler steht bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird; gleichförmiges Gleiten, Ausgleiten und Bremsen zeigen das
        fertige Bild mit Pfeilen für $v$ und $a$. In den Schritten nur das Gegebene ($F_\mathrm{G}$, die Kraft nur, wenn sie im Text steht).
-       13 Wissensfragen, 14 Rechenfehler (dazu 16 aus Seilen und Rollen, Zerlegen, Bewegungen und Kraft und Beschleunigung), 21 Denkfehler
+       13 Wissensfragen, 15 Rechenfehler (dazu 16 aus Seilen und Rollen, Zerlegen, Bewegungen und Kraft und Beschleunigung), 21 Denkfehler
        (dazu „Normalkraft immer gleich der Gewichtskraft“), vier Lernkarten.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
@@ -1056,7 +1056,7 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   Kehrwert, „jede Kraft setzt ihn in Bewegung“, Kraft nicht durch die Masse geteilt, $g$ vergessen, Haft- und Gleitreibung bei der Messung
   vertauscht, Zugkraft statt Reibungskraft abgelesen, nur eine der Massen (Wagen oder Ladung), mit ABS Gleitreibung und blockiert
   Haftreibung, Differenz der Kehrwerte als Kehrwert der Differenz, Normalkraft beim schrägen Ziehen nicht angepasst, Teil quer zum Boden mit
-  falschem Vorzeichen, günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$ bzw. immer $45^\circ$. Denkfehler: größere Fläche, mehr Reibung;
+  falschem Vorzeichen, günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$, mit $\sin\beta = \mu$ bzw. immer $45^\circ$. Denkfehler: größere Fläche, mehr Reibung;
   kleine Fläche, mehr Reibung; Reibungszahlen immer kleiner als 1; Gleitreibung größer als Haftreibung; Reibung bei jeder Berührung; ruhender
   Körper immer mit größter Haftreibung; Reibungszahl hängt von der Masse ab; Rollreibung durch Rutschen bzw. wie Gleitreibung; Rollreibung
   die größte; Stick-Slip durch Unebenheiten; trockene Gleitreibung wächst mit dem Tempo; großer Unterschied hilft gegen Stick-Slip; im

@@ -29,7 +29,7 @@ Die anderen Bausteine der Kräfte in `physik-kraefte.md`, das Fach und der freie
   `slantNormalTask`, `slantFrictionTask`; 2 `slantAccelTask`, `slantLosTask` (Form `rb-s:2:los:<zieh|drueck>:<haftet|gleitet>`); 3
   `slantSteadyTask`, `slantAngleTask` (winkel/kraft, nur gezogen). Form `rb:<Stufe>:<Variante>[:…]` bzw. `rb-s:…` (dritter Teil = Untertyp der
   Lernkarten). Gezielt üben wählt Unterfälle nach dem Fehler (`onlyMoves`, `onlyRest`, `onlyA`).
-- Fehler `phys-rb-…` (14) mit `course: KRAEFTE`, dazu aus `rollen` haft-gleit, gleit-statt-haft, haft-maximal, haft-gleich-last,
+- Fehler `phys-rb-…` (15) mit `course: KRAEFTE`, dazu aus `rollen` haft-gleit, gleit-statt-haft, haft-maximal, haft-gleich-last,
   haft-unbegrenzt, reibung-vergessen, reibung-plus, aus `zerlegen` sin-cos, ganze-kraft, bogenmass, dazu masse-gewicht, masse-nicht-kg,
   grenzfall, halb-vergessen, quadrat-vergessen, nicht-umgerechnet. Karten `phys-reibungsarten`, `phys-reibung-zugkraft`,
   `phys-reibung-bremsen`, `phys-reibung-schraeg`; Denkfehler `phys-mis-reibung-…` (21, ohne die alten `-gegen-fahrt` und `-seil` aus 3a-1).
@@ -43,7 +43,7 @@ Die anderen Bausteine der Kräfte in `physik-kraefte.md`, das Fach und der freie
   (`GraphFigure`: Linie bis $F_\mathrm{RH,max}$ mit Namen, gestrichelter Sprung, hohler Punkt, Punkt und gestrichelte Linie zur Kraft $F$; an
   der x-Achse höchstens fünf vierstellige Zahlen), `pullReadout`. `SceneProp` `arc` (Winkelbogen mit Namen, `arcLabel`).
   `ui/phys/ForceFigure.tsx`: `PullingForceFigure` (`data-testid="force-pull"`, `data-state`, `data-force` in N; `pull-readout`, `pull-chart` mit
-  `FunctionGraph`, Regler `pull-slider` „Zugkraft verändern“, Knöpfe „Zug langsam steigern“ und „Zurück auf $F = …$“), Bogen `data-prop="arc"`.
+  `FunctionGraph`, Regler `pull-slider` „Kraft verändern“, Knöpfe „Kraft langsam steigern“ und „Zurück auf $F = …$“), Bogen `data-prop="arc"`.
 - Tests `phys/reibung.test.ts` (Angaben aus dem Text, bei der Messung aus den Punkten des Diagramms; eigene Formeln für Lösung, Zwischenschritte
   und jeden Fehlerwert des letzten Schritts; Entscheidung passt zu $\mu_\mathrm{H}\,F_\mathrm{N}$; Formeln mit dem Formel-Leser; Bild: Längen
   im Verhältnis, Regler haftet genau bis $\mu_\mathrm{H}\,F_\mathrm{N}$, Diagramm mit Sprung, Werte auf dem Gitter, fester Ausschnitt, Namen

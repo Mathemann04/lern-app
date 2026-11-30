@@ -1728,7 +1728,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
     level: 1,
     rules: [],
     formulas: [T`F_\mathrm{RH} \le F_\mathrm{RH,max} = \mu_\mathrm{H}\,F_\mathrm{N}`, T`F_\mathrm{RG} = \mu_\mathrm{G}\,F_\mathrm{N}`, T`F_\mathrm{RR} = \mu_\mathrm{R}\,F_\mathrm{N}`, T`\text{meist}\ \mu_\mathrm{H} > \mu_\mathrm{G} > \mu_\mathrm{R}`],
-    memo: T`Reibung ist die Reibungszahl mal der Normalkraft. Ein ruhender Körper haftet, bis der Zug den Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$ erreicht; gleitet er, bremst die kleinere Gleitreibung $\mu_\mathrm{G}\,F_\mathrm{N}$, rollt er, die noch viel kleinere Rollreibung. Auf waagerechtem Boden ohne weitere Kräfte ist $F_\mathrm{N} = m\,g$. Die Auflagefläche spielt keine Rolle.`,
+    memo: T`Reibung ist die Reibungszahl mal der Normalkraft. Ein ruhender Körper haftet, bis die Kraft, die an ihm zieht oder schiebt, den Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$ erreicht; gleitet er, bremst die kleinere Gleitreibung $\mu_\mathrm{G}\,F_\mathrm{N}$, rollt er, die noch viel kleinere Rollreibung. Auf waagerechtem Boden ohne weitere Kräfte ist $F_\mathrm{N} = m\,g$. Die Auflagefläche spielt keine Rolle.`,
     note: T`Die Reibungszahl gehört zum Stoffpaar und zum Zustand der Flächen (trocken, nass, geschmiert) und kann größer als $1$ sein. Rollreibung entsteht durch Verformung an der Berührstelle, nicht durch Rutschen. Gemessen wird mit einem Kraftmesser: kurz vor dem Losreißen $\mu_\mathrm{H} = \frac{F}{m\,g}$, beim gleichförmigen Gleiten $\mu_\mathrm{G} = \frac{F}{m\,g}$.`,
     when: 'Wenn ein Körper über eine Unterlage gezogen, geschoben oder gerollt wird oder eine Reibungszahl gemessen wird.',
     examples: [
@@ -1841,6 +1841,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-rb-quer-vorzeichen',
       'phys-rb-winkel-kehrwert',
       'phys-rb-winkel-45',
+      'phys-rb-winkel-sin',
       'phys-zer-sin-cos',
       'phys-zer-ganze-kraft',
       'phys-zer-bogenmass',

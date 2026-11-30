@@ -3780,11 +3780,11 @@ Neue Entscheidungen unten anfügen.
     Diagramm ist ein `FunctionGraph` (Gitter, Zahlen, Namen der Achsen wie bei der Kennlinie der Federn), die Engine rechnet zu jeder Kraft
     Bild, Diagramm mit Punkt und Anzeige neu, der Ausschnitt des Freikörperbilds ist fest. Es gilt für eine Kraft, **die aus der Ruhe
     langsam wächst** (das steht unter dem Bild): bis $\mu_\mathrm{H}\,F_\mathrm{N}$ haftet der Körper, darüber gleitet er. Darum steht der
-    Regler nur bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird (Losreißen, Messung, „Rutscht er los?“, Beschleunigen, Ruck,
+    Regler nur bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird (Losreißen, Messung, „Rutscht er los?“, Beschleunigen, Losreißen mit gleichbleibender Kraft,
     Diagramm); beim gleichförmigen Gleiten stünde der Regler sonst auf „haftet“, obwohl der Körper gleitet. Gleichförmiges Gleiten,
     Ausgleiten und Bremsen zeigen das fertige Bild mit Pfeilen für $v$ und $a$. Schräge Kräfte im selben Bild: Winkelbogen (neu
     `SceneProp` `arc`), Seil nach oben bzw. Stange von oben, Normalkraft $m\,g \mp F\sin\beta$; das Diagramm zeigt dann
-    $F_\mathrm{RH} = F\cos\beta$ und die schräge Gleitreibung. „Zug langsam steigern“ lässt die Kraft in 3,5 s von $0$ bis zum Ende wachsen,
+    $F_\mathrm{RH} = F\cos\beta$ und die schräge Gleitreibung. „Kraft langsam steigern“ lässt die Kraft in 3,5 s von $0$ bis zum Ende wachsen,
     bei „Bewegung reduzieren“ steht sie sofort am Ende. Rollende Wagen haben nur die Rollreibung (kein Sprung).
   - **Zwei Rechenarten:** „reibungskraft“ (waagerecht, mit Rollreibung und Bremsen) und „schraeg“, je drei Stufen; Bremsen mit und ohne
     ABS gehört zur Reibung, nicht zu den Bewegungen (Haft- gegen Gleitreibung am Rad). Die Messung im Diagramm hat ihre Werte auf dem

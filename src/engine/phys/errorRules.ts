@@ -3781,8 +3781,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Reibungszahl vergessen',
     wrongFormula: T`F_\mathrm{R} = m\,g`,
     why: {
-      detailed: T`Die Reibung ist nur ein Teil der Normalkraft: $F_\mathrm{R} = \mu\,F_\mathrm{N}$. Die Reibungszahl sagt, wie groß dieser Teil ist; auf glattem Eis ist er klein, bei Gummi auf Beton fast so groß wie die Normalkraft. Ohne $\mu$ tut die Rechnung so, als müsste man die ganze Gewichtskraft überwinden.`,
-      short: T`$F_\mathrm{R} = \mu\,F_\mathrm{N}$: Die Reibungszahl gehört dazu.`,
+      detailed: T`Wie stark zwei Flächen aneinander haften oder reiben, sagt die Reibungszahl; sie gehört in jede Reibungskraft. Auf glattem Eis ist sie sehr klein, bei Gummi auf trockenem Beton sogar größer als $1$. Ohne sie tut die Rechnung so, als wäre die Reibung bei jedem Stoffpaar genau so groß wie die Normalkraft.`,
+      short: 'Die Reibungszahl gehört in die Reibungskraft.',
     },
   },
   {
@@ -3791,8 +3791,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Reibungszahl als Kehrwert',
     wrongFormula: T`\mu = \frac{m\,g}{F_\mathrm{R}}`,
     why: {
-      detailed: T`Aus $F_\mathrm{R} = \mu\,F_\mathrm{N}$ folgt durch Teilen durch $F_\mathrm{N}$: Die Reibungskraft steht oben, die Normalkraft unten. Andersherum käme bei kleiner Reibung eine große Reibungszahl heraus.`,
-      short: 'Reibungskraft durch Normalkraft.',
+      detailed: 'Prüfe mit einem Grenzfall: Ist die gemessene Reibung sehr klein, etwa auf Eis, muss auch die Reibungszahl klein sein. Was liefert deine Formel dann?',
+      short: 'Probe: kleine Reibung, kleine Reibungszahl?',
     },
   },
   {
@@ -3811,7 +3811,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Kraft nicht durch die Masse geteilt',
     wrongFormula: T`a = \mu_\mathrm{G}\,m\,g`,
     why: {
-      detailed: T`Nach dem 2. Axiom ist die Beschleunigung die resultierende Kraft geteilt durch die Masse, $a = \frac{F}{m}$. Eine Kraft in Newton ist keine Beschleunigung in $\mathrm{m/s^2}$; die Einheit zeigt den Fehler. Steht die Masse in jeder Kraft, kürzt sie sich beim Teilen heraus.`,
+      detailed: T`Nach dem 2. Axiom ist die Beschleunigung die resultierende Kraft geteilt durch die Masse, $a = \frac{F}{m}$. Eine Kraft in Newton ist keine Beschleunigung in $\mathrm{m/s^2}$; die Einheit zeigt den Fehler.`,
       short: T`$a = \frac{F}{m}$: durch die Masse teilen.`,
     },
   },
@@ -3821,8 +3821,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Fallbeschleunigung $g$ vergessen`,
     wrongFormula: T`a = \mu_\mathrm{G}`,
     why: {
-      detailed: T`Die Reibungskraft ist $\mu\,m\,g$; geteilt durch die Masse bleibt $\mu\,g$, nicht $\mu$ allein. Eine Reibungszahl hat keine Einheit, eine Beschleunigung schon: Erst $g$ macht daraus $\mathrm{m/s^2}$.`,
-      short: T`$a = \mu\,g$, mit $g$.`,
+      detailed: T`Eine Reibungszahl hat keine Einheit, eine Beschleunigung schon. Prüfe die Einheit: Woher kommt in der Reibungskraft das $\mathrm{m/s^2}$, und was davon bleibt nach dem Teilen durch die Masse?`,
+      short: 'Prüfe die Einheit.',
     },
   },
   {
@@ -3831,8 +3831,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Haft- und Gleitreibung bei der Messung vertauscht',
     wrongFormula: T`\mu_\mathrm{H} = \frac{F_\mathrm{RG}}{m\,g}`,
     why: {
-      detailed: 'Wächst der Zug langsam, zeigt die Messung erst den höheren Wert: Kurz vor dem Losreißen hält die Haftreibung mit ihrem Höchstwert dagegen. Gleitet der Körper, fällt die Reibung auf den kleineren Wert der Gleitreibung. Der größere Wert gehört also zum Haften, der kleinere zum Gleiten.',
-      short: 'Der größere Wert gehört zum Haften.',
+      detailed: 'Haften und Gleiten gehören zu verschiedenen Abschnitten der Messung: das Haften zur Zeit bis zum Losreißen, das Gleiten zur Zeit danach. Überlege, welcher Wert in welchem Abschnitt gemessen wurde.',
+      short: 'Haften bis zum Losreißen, Gleiten danach.',
     },
   },
   {
@@ -3851,8 +3851,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Nur eine der Massen genommen',
     wrongFormula: T`F_\mathrm{N} = m\,g \text{ (ohne Wagen)}`,
     why: {
-      detailed: 'Auf die Räder drückt alles, was auf ihnen rollt: der Wagen selbst und seine Ladung. Die Normalkraft und mit ihr die Rollreibung gehören zur ganzen Masse.',
-      short: 'Wagen und Ladung zählen zusammen.',
+      detailed: 'Überlege, was alles auf den Rädern steht und mit ihnen rollt. Die Normalkraft gehört zu allem, was auf die Räder drückt, und mit ihr die Rollreibung.',
+      short: 'Was drückt alles auf die Räder?',
     },
   },
   {
@@ -3861,8 +3861,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Mit ABS Gleitreibung, blockiert Haftreibung',
     wrongFormula: T`a_\mathrm{ABS} = \mu_\mathrm{G}\,g`,
     why: {
-      detailed: 'Ein Rad, das rollt, ohne zu rutschen, ruht an der Stelle, mit der es gerade die Straße berührt. Darum wirkt beim Bremsen mit ABS Haftreibung, bis zu ihrem Höchstwert. Blockierte Räder rutschen über die Straße: Dort wirkt Gleitreibung, und die ist kleiner.',
-      short: 'Rollende Räder haften, blockierte rutschen.',
+      detailed: 'Überlege, ob die Stelle des Reifens, die gerade die Straße berührt, über die Straße rutscht, wenn das Rad rollt, und wenn es blockiert. Welche Reibung wirkt an einer Stelle, die ruht, und welche an einer, die rutscht?',
+      short: 'Rutscht die Berührstelle oder nicht?',
     },
   },
   {
@@ -3881,8 +3881,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Normalkraft beim schrägen Ziehen oder Drücken nicht angepasst',
     wrongFormula: T`F_\mathrm{N} = m\,g \text{ (trotz } F\sin\beta\text{)}`,
     why: {
-      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf den Boden drückt. Zieht die Kraft schräg nach oben, hebt ihr Teil $F\sin\beta$ ihn etwas an; drückt sie schräg von oben, presst dieser Teil ihn fester an. Die Normalkraft und mit ihr die Reibung ändern sich darum mit.`,
-      short: T`Der Teil $F\sin\beta$ ändert die Normalkraft.`,
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf den Boden drückt. Eine schräge Kraft hat auch einen Teil quer zum Boden, und der ändert, wie stark der Körper auf den Boden drückt; mit der Normalkraft ändert sich die Reibung. Zerlege darum jede schräge Kraft.`,
+      short: 'Zerlege die schräge Kraft auch quer zum Boden.',
     },
   },
   {
@@ -3891,8 +3891,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Teil quer zum Boden mit falschem Vorzeichen',
     wrongFormula: T`F_\mathrm{N} = m\,g + F\sin\beta \text{ (gezogen)}`,
     why: {
-      detailed: T`Überlege, wohin der Teil $F\sin\beta$ zeigt. Zieht ein Seil schräg nach oben, zieht er den Körper vom Boden weg: Die Normalkraft wird kleiner. Drückt eine Stange schräg von oben, drückt er ihn auf den Boden: Die Normalkraft wird größer.`,
-      short: 'Nach oben gezogen entlastet, von oben gedrückt belastet.',
+      detailed: T`Überlege, wohin der Teil $F\sin\beta$ quer zum Boden zeigt: zum Boden hin oder vom Boden weg? Und drückt der Körper dann stärker oder schwächer auf den Boden als ohne diese Kraft?`,
+      short: T`Wohin zeigt der Teil $F\sin\beta$?`,
     },
   },
   {
@@ -3901,8 +3901,18 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: T`Günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$`,
     wrongFormula: T`\tan\beta = \frac{1}{\mu_\mathrm{G}}`,
     why: {
-      detailed: T`Beim Ableiten des Nenners $\cos\beta + \mu\sin\beta$ entsteht $-\sin\beta + \mu\cos\beta$. Gleich $0$ gesetzt und durch $\cos\beta$ geteilt bleibt $\tan\beta = \mu$. Probe: Ohne Reibung ($\mu = 0$) zieht man am besten waagerecht, also mit $\beta = 0$.`,
+      detailed: T`Prüfe die Bedingung mit einem Grenzfall: Ohne Reibung ($\mu = 0$) braucht man den Körper nicht anzuheben und zieht am besten waagerecht, also mit $\beta = 0$. Welchen Winkel liefert deine Bedingung für $\mu = 0$?`,
       short: T`Probe: Ohne Reibung ist waagerecht am besten.`,
+    },
+  },
+  {
+    id: 'phys-rb-winkel-sin',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel mit $\sin\beta = \mu$`,
+    wrongFormula: T`\sin\beta = \mu_\mathrm{G}`,
+    why: {
+      detailed: T`Prüfe die Bedingung mit einem Grenzfall: Mit $\mu = 1$ hieße $\sin\beta = 1$ ein Winkel von $90^\circ$. Dann zöge man senkrecht nach oben, und längs des Bodens zöge gar nichts. Beim Nullsetzen der Ableitung bleiben zwei Winkelfunktionen stehen; beide gehören in die Bedingung.`,
+      short: T`Probe mit $\mu = 1$: senkrecht ziehen?`,
     },
   },
   {

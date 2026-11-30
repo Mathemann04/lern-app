@@ -123,7 +123,17 @@ function measuredOf(calc: Calc): { F1: number; F2: number; xMax: number } {
   const k = graph.axisNames!.x.includes('kN') ? 1000 : 1
   const top = graph.points.find((p) => p.label)!
   const low = graph.points.find((p) => p.hollow)!
-  return { F1: top.at[1] * k, F2: low.at[1] * k, xMax: graph.ticks!.x.at(-1)!.at * k }
+  // die Messung reicht bis zum 1,6-Fachen der Kraft beim Losreißen, aufgerundet auf das Gitter der Reibungskraft
+  const step = graph.ticks!.y[0].at * k
+  const F1 = top.at[1] * k
+  return { F1, F2: low.at[1] * k, xMax: Math.ceil(1.6 * Math.round(F1 / step)) * step }
+}
+
+// Einheit der Masse, wie sie im Text steht
+function massUnitOf(calc: Calc): 'g' | 'kg' | 't' {
+  const m = /\$m = [\d{},]+\\,\\mathrm\{(g|kg|t)\}\$/.exec(calc.task.note!)
+  expect(m, calc.form).not.toBeNull()
+  return m![1] as 'g' | 'kg' | 't'
 }
 
 type Parsed = { kind: string; level: string; variant: string; a1?: string; a2?: string; g: Record<string, number> }
@@ -191,9 +201,11 @@ function wrongValues(calc: Calc): Record<string, number[]> {
   const mg = g.m * G_EARTH
   const out: Record<string, number[]> = {}
   const add = (rule: string, v: number) => (out[rule] ??= []).push(v)
-  const slip = (right: number) => {
-    add('phys-kb-masse-nicht-kg', right * 1000)
-    add('phys-kb-masse-nicht-kg', right / 1000)
+  // Masse in g oder t nicht umgerechnet: linear in m um den Faktor 1000 daneben, Größen mit m im Nenner (inverse) andersherum
+  const slip = (right: number, inverse = false) => {
+    const unit = massUnitOf(calc)
+    if (unit === 'kg') return
+    add('phys-kb-masse-nicht-kg', (unit === 'g') !== inverse ? right * 1000 : right / 1000)
   }
   const right = expected(calc)
   if (p.kind === 'rb')
@@ -217,7 +229,7 @@ function wrongValues(calc: Calc): Record<string, number[]> {
         add('phys-rb-haft-gleit-vertauscht', Fo / mg)
         add('phys-grav-masse-gewicht', Fr / g.m)
         add('phys-rb-mu-kehrwert', mg / Fr)
-        slip(right)
+        slip(right, true)
         break
       }
       case 'zugkraft':
@@ -276,7 +288,7 @@ function wrongValues(calc: Calc): Record<string, number[]> {
           add('phys-grav-masse-gewicht', Fr / g.m)
           add('phys-rb-mu-kehrwert', mg / Fr)
         }
-        slip(right)
+        slip(right, true)
         break
       }
       case 'abs': {
@@ -339,7 +351,7 @@ function wrongValues(calc: Calc): Record<string, number[]> {
         const angles: [string, number][] = [
           ['phys-rb-winkel-kehrwert', Math.atan(1 / mu) / RAD],
           ['phys-rb-winkel-45', 45],
-          ['phys-zer-sin-cos', Math.asin(mu) / RAD],
+          ['phys-rb-winkel-sin', Math.asin(mu) / RAD],
         ]
         const best = Math.atan(mu) / RAD
         if (p.a1 === 'winkel') {
@@ -544,6 +556,141 @@ function impliedValue(tex: string, env: Record<string, number>): number | null {
   if (lhs === '\\tan\\beta') return Math.atan(r) / RAD
   return /^[A-Za-z](_\{?[A-Za-z0-9]+\}?)?$/.test(lhs) ? r : null
 }
+
+// Werte der typischen Fehler in Zwischenschritten mit Zahlen (eigene Formeln)
+function stepWrongValues(calc: Calc, id: string): Record<string, number[]> | null {
+  const p = parsed(calc)
+  const g = p.g
+  const mg = g.m * G_EARTH
+  const out: Record<string, number[]> = {}
+  const add = (rule: string, v: number) => (out[rule] ??= []).push(v)
+  const unit = massUnitOf(calc)
+  const slip = (v: number) => unit !== 'kg' && add('phys-kb-masse-nicht-kg', unit === 'g' ? v * 1000 : v / 1000)
+  const k = p.a1 === 'drueck' ? 1 : -1
+  const normals = () => {
+    add('phys-rb-normal-fest', mg)
+    add('phys-rb-quer-vorzeichen', mg - k * g.F * sin(g.beta))
+    add('phys-zer-sin-cos', mg + k * g.F * cos(g.beta))
+  }
+  if (p.kind === 'rb') {
+    if (p.variant === 'zugkraft' && id === 'haftmax') {
+      add('phys-rol-gleit-statt-haft', g.muG * mg)
+      add('phys-grav-masse-gewicht', g.muH * g.m)
+      slip(g.muH * mg)
+      return out
+    }
+    if (p.variant === 'beschleunigen' && id === 'reibung') {
+      add('phys-rol-haft-gleit', g.muH * mg)
+      add('phys-grav-masse-gewicht', g.muG * g.m)
+      slip(g.muG * mg)
+      return out
+    }
+    if (p.variant === 'ausgleiten' && id === 'a') {
+      add('phys-rb-masse-nicht-geteilt', g.muG * mg)
+      add('phys-rb-mu-vergessen', G_EARTH)
+      add('phys-rb-g-vergessen', g.muG)
+      return out
+    }
+    if (p.variant === 'rollwagen' && id === 'normal') {
+      add('phys-rb-masse-vergessen', g.m * G_EARTH)
+      add('phys-rb-masse-vergessen', g.mW * G_EARTH)
+      add('phys-grav-masse-gewicht', g.m + g.mW)
+      slip((g.m + g.mW) * G_EARTH)
+      return out
+    }
+    if (p.variant === 'diagramm' && (id === 'ablesen' || id === 'ablesen-2')) {
+      const { F1, F2, xMax } = measuredOf(calc)
+      add('phys-rb-haft-gleit-vertauscht', F1)
+      add('phys-rb-haft-gleit-vertauscht', F2)
+      add('phys-rb-zugkraft-abgelesen', xMax)
+      return out
+    }
+    return null
+  }
+  if ((p.variant === 'beschleunigen' || p.variant === 'los') && id === 'normal') {
+    normals()
+    return out
+  }
+  if (p.variant === 'beschleunigen' && id === 'reibung') {
+    add('phys-rb-normal-fest', g.muG * mg)
+    add('phys-rb-quer-vorzeichen', g.muG * (mg - k * g.F * sin(g.beta)))
+    add('phys-zer-sin-cos', g.muG * (mg + k * g.F * cos(g.beta)))
+    add('phys-rol-haft-gleit', g.muH * slantFN(p, g.F))
+    return out
+  }
+  return null
+}
+
+describe('Reibung: Zwischenschritte, Vergleiche, glaubhafte Situationen, Erklärungen', () => {
+  it('Zwischenschritte: jeder falsche Wert hat den Wert seines Fehlers (eigene Formeln)', () => {
+    let checked = 0
+    for (const level of LEVELS)
+      for (const calc of all(level, 150))
+        for (const step of calc.task.steps) {
+          if (step === lastOf(calc)) continue
+          const want = stepWrongValues(calc, step.id)
+          if (!want) continue
+          for (const c of step.choices) {
+            if (c.correct) continue
+            const got = valueOfChoice(c.content)!
+            const options = want[c.errorRuleId!] ?? []
+            expect(options.some((v) => Math.abs(got - v) <= 0.006 * Math.abs(v) + 0.006), `${calc.form} ${step.id} ${c.errorRuleId}: ${got}, erwartet ${options.map((v) => v.toPrecision(4)).join(' oder ')}`).toBe(true)
+            checked++
+          }
+        }
+    expect(checked).toBeGreaterThan(300)
+  })
+
+  it('Vergleiche in Antworten stimmen: „… ist kleiner/größer als …“ gilt mit den Zahlen, auch in falschen Antworten', () => {
+    let checked = 0
+    const lastValue = (tex: string) => amountOf(tex.split(' = ').at(-1)!)!
+    for (const level of [2, 3] as const)
+      for (const calc of all(level, 250))
+        for (const step of calc.task.steps)
+          for (const c of step.choices) {
+            const m = /\$([^$]+)\$ ist (kleiner|größer) als (?:die Gewichtskraft )?\$([^$]+)\$/.exec(c.content)
+            if (!m) continue
+            const [a, b] = [lastValue(m[1]), lastValue(m[3])]
+            expect(m[2] === 'kleiner' ? a < b : a > b, `${calc.form} ${step.id}: ${c.content}`).toBe(true)
+            checked++
+          }
+    expect(checked).toBeGreaterThan(300)
+  })
+
+  it('„gleitet“ im Text nur, wenn die Kraft längs des Bodens mindestens die Gleitreibung erreicht', () => {
+    let checked = 0
+    for (const level of LEVELS)
+      for (const calc of calcs(level, 200, 'schraeg')) {
+        const p = parsed(calc)
+        if (!/gleitet über/.test(calc.task.note!) || p.g.F === undefined) continue
+        // das Bild zeigt beim Gleiten immer die Gleitreibung, die Kraft längs des Bodens reicht mindestens für gleichförmiges Gleiten
+        const res = calc.task.resultForces!
+        const fr = res.arrows.find((a) => a.id === 'fr')
+        expect(fr, calc.form).toBeDefined()
+        if (p.g.muG !== undefined) expect(p.g.F * cos(p.g.beta), calc.form).toBeGreaterThanOrEqual(p.g.muG * slantFN(p, p.g.F) * 0.999)
+        checked++
+      }
+    expect(checked).toBeGreaterThan(100)
+  })
+
+  it('„Warum ist das falsch?“ verrät nicht die richtige Antwort des Schritts', () => {
+    const plain = (t: string) => t.replace(/\$/g, '').replace(/\\,|\s/g, '')
+    for (const level of LEVELS)
+      for (const calc of all(level, 150))
+        for (const step of calc.task.steps) {
+          const right = step.choices.find((c) => c.correct)!.content
+          if (!right.startsWith('$') || !right.endsWith('$') || /\d/.test(right)) continue
+          const whole = plain(right)
+          const rhs = whole.split('=').slice(1).join('=')
+          for (const c of step.choices) {
+            if (c.correct) continue
+            const why = plain(`${c.whyWrong!.detailed} ${c.whyWrong!.short}`)
+            expect(why.includes(whole), `${calc.form} ${step.id} ${c.errorRuleId}: nennt ${right}`).toBe(false)
+            if (rhs.length >= 6) expect(why.includes(rhs), `${calc.form} ${step.id} ${c.errorRuleId}: nennt ${rhs}`).toBe(false)
+          }
+        }
+  })
+})
 
 describe('Reibung: Formeln und Folgefehler mit dem Formel-Leser nachgerechnet', () => {
   it('die richtige Formel stimmt mit den wahren Werten, keine falsche; falsche Formeln geben die Werte im nächsten Zahlenschritt', () => {
@@ -763,7 +910,7 @@ describe('Reibung: Fehler, Karten, gezielt üben', () => {
       expect(findError(id), id).toBeDefined()
       expect(id.startsWith('phys-rb-') || BORROWED.includes(id), `${id} gehört nicht zu „Reibung“`).toBe(true)
     }
-    expect(OWN.length).toBe(14)
+    expect(OWN.length).toBe(15)
     for (const rule of OWN) {
       expect(rule.course).toBe(COURSE)
       expect(ERRORS, rule.id).toContain(rule.id)

@@ -844,13 +844,13 @@ const flatGiven = (s: FlatSetup, F = 0) => pullFigure({ spec: flatSpec(s), F, st
 
 // Regler: von 0 bis gut über die Kraft beim Losreißen und die Kraft der Aufgabe
 const sliderMax = (spec: PullSpec, F: number) => ceilNice(Math.max(1.6 * breakForce(spec), 1.25 * F))
-const captionZug = (s: { b: Noun }, roll = false) =>
+const captionZug = (s: { b: Noun }, roll = false, slanted = false) =>
   roll
-    ? T`Verschiebe die Kraft: Solange der Zug längs des Bodens nicht größer ist als die Rollreibung $${MU_R}\,${FN_TEX}$, steht ${s.b.nom}; darüber rollt ${s.b.pron} und wird schneller.`
-    : T`Verschiebe die Kraft: Bis zur größten Haftreibung $${FRH_MAX_TEX} = ${MU_H}\,${FN_TEX}$ haftet ${s.b.nom}, die Haftreibung ist so groß wie der Zug. Darüber gleitet ${s.b.pron}, und die Reibung springt auf die kleinere Gleitreibung $${MU_G}\,${FN_TEX}$. Das Diagramm gilt für eine Kraft, die aus der Ruhe langsam wächst.`
+    ? T`Verschiebe die Kraft: Solange sie nicht größer ist als die Rollreibung $${MU_R}\,${FN_TEX}$, steht ${s.b.nom}; darüber rollt ${s.b.pron} und wird schneller.`
+    : T`Verschiebe die Kraft: Bis zur größten Haftreibung $${FRH_MAX_TEX} = ${MU_H}\,${FN_TEX}$ haftet ${s.b.nom}, die Haftreibung ist so groß wie ${slanted ? 'der Teil der Kraft längs des Bodens, $F\\cos\\beta$' : 'die Kraft'}. Darüber gleitet ${s.b.pron}, und die Reibung springt auf die kleinere Gleitreibung $${MU_G}\,${FN_TEX}$. Das Diagramm gilt für eine Kraft, die aus der Ruhe langsam wächst.`
 
 function zugResult(s: { b: Noun }, spec: PullSpec, F: number, extra: Partial<ForcePull> = {}): ForceFigure {
-  return pullResult({ spec, F, max: sliderMax(spec, F), caption: captionZug(s, spec.roll), ...extra })
+  return pullResult({ spec, F, max: sliderMax(spec, F), caption: captionZug(s, spec.roll, Math.abs(spec.beta) > 0.5), ...extra })
 }
 
 // ================================================================ Rechenart „reibungskraft“ (waagerecht)
@@ -915,7 +915,7 @@ function gleitenTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
   return {
     task: {
       ref,
-      instruction: 'Reibung: gleichförmig ziehen',
+      instruction: `Reibung: gleichförmig ${sit.push ? 'schieben' : 'ziehen'}`,
       note: `${flatLay(s)} ${flatFriction(s)} ${flatAct(s)} mit gleichbleibender Geschwindigkeit über ${sit.surface.acc}. ${G_TEXT} Wie groß ist die Kraft $F$?`,
       steps,
       cards: [C.arten],
@@ -970,7 +970,7 @@ function rollTask(c: Ctx, ref: TaskRef, sit: Roller): PhysCalc | null {
   return {
     task: {
       ref,
-      instruction: 'Reibung: Wagen gleichförmig schieben',
+      instruction: `Reibung: Wagen gleichförmig ${sit.push ? 'schieben' : 'ziehen'}`,
       note: `${sit.lay(b, massTex(mv, sit.unit))} Die Rollreibungszahl ist $${MU_R} = ${plainLatex(mu, 4)}$. ${sit.who} ${sit.verb} ${b.acc} ${sit.how} mit gleichbleibender Geschwindigkeit über ${sit.surface.acc}. ${G_TEXT} Wie groß ist die Kraft $F$?`,
       steps,
       cards: [C.arten],
@@ -999,7 +999,7 @@ function losreissenTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
       { rule: 'phys-grav-masse-gewicht', tex: T`F = ${MU_H}\,m`, f: () => s.muH * s.m },
     ],
     hint: 'Solange der Körper ruht, hält die Haftreibung dagegen, höchstens mit ihrem Höchstwert.',
-    detailed: T`Ruht ${s.b.nom}, ist die Haftreibung so groß wie der Zug, aber höchstens $${FRH_MAX_TEX} = ${MU_H}\,${FN_TEX} = ${MU_H}\,m\,g$. Erreicht der Zug diesen Höchstwert, rutscht ${s.b.pron} los: $F = ${MU_H}\,m\,g$.`,
+    detailed: T`Ruht ${s.b.nom}, ist die Haftreibung so groß wie die Kraft, aber höchstens $${FRH_MAX_TEX} = ${MU_H}\,${FN_TEX} = ${MU_H}\,m\,g$. Erreicht die Kraft diesen Höchstwert, rutscht ${s.b.pron} los: $F = ${MU_H}\,m\,g$.`,
     cards: [C.arten],
     forces: flatGiven(s),
   })
@@ -1062,10 +1062,10 @@ function messenTask(c: Ctx, ref: TaskRef, sit: Flat, ask: 'haft' | 'gleit'): Phy
       { rule: 'phys-grav-masse-gewicht', tex: T`${mu} = \frac{${ir}}{m}`, f: () => Fr / s.m },
       { rule: 'phys-rb-mu-kehrwert', tex: T`${mu} = \frac{m\,g}{${ir}}`, f: () => FG / Fr },
     ],
-    hint: haft ? 'Kurz vor dem Losrutschen ist die Haftreibung am Höchstwert $\\mu_\\mathrm{H}\\,F_\\mathrm{N}$.' : 'Beim gleichförmigen Gleiten ist der Zug so groß wie die Gleitreibung $\\mu_\\mathrm{G}\\,F_\\mathrm{N}$.',
+    hint: haft ? 'Kurz vor dem Losrutschen ist die Haftreibung am Höchstwert $\\mu_\\mathrm{H}\\,F_\\mathrm{N}$.' : 'Beim gleichförmigen Gleiten ist die Kraft so groß wie die Gleitreibung $\\mu_\\mathrm{G}\\,F_\\mathrm{N}$.',
     detailed: haft
       ? T`Kurz vor dem Losrutschen hält die Haftreibung mit ihrem Höchstwert dagegen: $F_1 = ${MU_H}\,m\,g$, also $${MU_H} = \frac{F_1}{m\,g}$. Die kleinere Anzeige $F_2$ gehört zum Gleiten.`
-      : T`Beim gleichförmigen Gleiten ist die Summe der Kräfte $0$, der Zug so groß wie die Gleitreibung: $F_2 = ${MU_G}\,m\,g$, also $${MU_G} = \frac{F_2}{m\,g}$. Die größere Anzeige $F_1$ gehört zum Losreißen.`,
+      : T`Beim gleichförmigen Gleiten ist die Summe der Kräfte $0$, die Kraft so groß wie die Gleitreibung: $F_2 = ${MU_G}\,m\,g$, also $${MU_G} = \frac{F_2}{m\,g}$. Die größere Anzeige $F_1$ gehört zum Losreißen.`,
     cards: [C.arten],
     forces: flatGiven(s),
   })
@@ -1129,27 +1129,24 @@ function zugkraftTask(c: Ctx, ref: TaskRef, sit: Flat, moves: boolean): PhysCalc
   })
   const FT = T`F = ${g.tex}`
   const maxT = T`${FRH_MAX_TEX} = ${fq(max, u)}`
+  // „kleiner als die Gewichtskraft“ nur, wo es stimmt (bei Gummi auf Beton ist die Kraft oft größer als m g)
+  const belowWeight = F < 0.95 * FG
+  const weightWrong = { rule: 'phys-rb-mu-vergessen', content: T`Nein: $${FT}$ ist kleiner als die Gewichtskraft $m\,g = ${fq(FG, forceKind(FG))}$.` }
+  const unlimited = { rule: 'phys-rol-haft-unbegrenzt', content: 'Nein: Die Haftreibung wird so groß wie nötig und hält jede Kraft aus.' }
+  const always = { rule: 'phys-rb-bewegt-immer', content: `Ja: Jede Kraft setzt ${s.b.acc} in Bewegung, eine kleine nur langsamer.` }
   const wrong = moves
-    ? [
-        { rule: 'phys-rol-haft-unbegrenzt', content: 'Nein: Die Haftreibung wird so groß wie nötig und hält jeden Zug aus.' },
-        { rule: 'phys-rb-mu-vergessen', content: T`Nein: $${FT}$ ist kleiner als die Gewichtskraft $m\,g = ${fq(FG, forceKind(FG))}$.` },
-        { rule: 'phys-rb-bewegt-immer', content: `Ja: Jede Zugkraft setzt ${s.b.acc} in Bewegung, eine kleine nur langsamer.` },
-      ]
-    : [
-        { rule: 'phys-rb-bewegt-immer', content: `Ja: Jede Zugkraft setzt ${s.b.acc} in Bewegung, eine kleine nur langsamer.` },
-        { rule: 'phys-rol-gleit-statt-haft', content: T`Ja: $${FT}$ ist größer als $${MU_G}\,m\,g = ${fq(gleit, u)}$.` },
-        { rule: 'phys-rb-mu-vergessen', content: T`Nein: $${FT}$ ist kleiner als die Gewichtskraft $m\,g = ${fq(FG, forceKind(FG))}$.` },
-      ]
+    ? [unlimited, ...(belowWeight ? [weightWrong] : []), always]
+    : [always, { rule: 'phys-rol-gleit-statt-haft', content: T`Ja: $${FT}$ ist größer als $${MU_G}\,m\,g = ${fq(gleit, u)}$.` }, belowWeight ? weightWrong : unlimited]
   const st2 = textStep(c, {
     id: 'entscheidung',
     title: `Rutscht ${s.b.pron} los?`,
     question: `Rutscht ${s.b.nom} los?`,
     right: moves ? T`Ja: $${FT}$ ist größer als $${maxT}$.` : T`Nein: $${FT}$ ist kleiner als $${maxT}$.`,
     wrong,
-    hint: 'Vergleiche den Zug mit der größten Haftreibung.',
+    hint: 'Vergleiche die Kraft mit der größten Haftreibung.',
     detailed: moves
-      ? T`Die Haftreibung kann höchstens $${maxT}$ aufbringen. Der Zug $${FT}$ ist größer: ${cap(s.b.nom)} rutscht los.`
-      : T`Die Haftreibung kann bis zu $${maxT}$ aufbringen. Der Zug $${FT}$ ist kleiner: ${cap(s.b.nom)} bleibt liegen. Dass er größer als die Gleitreibung ist, zählt nicht; die gilt erst, wenn ${s.b.pron} gleitet.`,
+      ? T`Die Haftreibung kann höchstens $${maxT}$ aufbringen. Die Kraft $${FT}$ ist größer: ${cap(s.b.nom)} rutscht los.`
+      : T`Die Haftreibung kann bis zu $${maxT}$ aufbringen. Die Kraft $${FT}$ ist kleiner: ${cap(s.b.nom)} bleibt liegen. Dass sie größer als die Gleitreibung ist, zählt nicht; die gilt erst, wenn ${s.b.pron} gleitet.`,
     cards: [C.zug],
     formula: false,
   })
@@ -1169,7 +1166,7 @@ function zugkraftTask(c: Ctx, ref: TaskRef, sit: Flat, moves: boolean): PhysCalc
     hint: moves ? T`Gleitet der Körper, ist die Reibung $${MU_G}\,${FN_TEX}$, egal wie stark gezogen wird.` : 'Ruht der Körper, ist die Summe der Kräfte $0$.',
     detailed: moves
       ? T`${cap(s.b.nom)} gleitet: $${FRG_TEX} = ${MU_G}\,m\,g = ${plainLatex(s.muG)} \cdot ${kgTex(s.m)} \cdot 9{,}81\,\mathrm{m/s^2} = ${fq(value, u)}$. Der Rest des Zugs beschleunigt ${s.b.pronAcc}.`
-      : T`${cap(s.b.nom)} ruht, also heben sich Zug und Haftreibung auf: $${FRH_TEX} = F = ${g.tex}$. Der Höchstwert $${maxT}$ wird nicht erreicht.`,
+      : T`${cap(s.b.nom)} ruht, also heben sich die Kraft und die Haftreibung auf: $${FRH_TEX} = F = ${g.tex}$. Der Höchstwert $${maxT}$ wird nicht erreicht.`,
     cards: [C.zug],
   })
   const steps = [st1.step, st2, st3.step]
@@ -1177,7 +1174,7 @@ function zugkraftTask(c: Ctx, ref: TaskRef, sit: Flat, moves: boolean): PhysCalc
   return {
     task: {
       ref,
-      instruction: 'Reibung bei wachsender Zugkraft',
+      instruction: 'Reibung: Haften oder Gleiten',
       note: `${flatLay(s)} ${flatFriction(s)} ${flatAct(s)} mit der Kraft $${FT}$. ${G_TEXT} Rutscht ${s.b.nom} los? Wie groß ist die Reibungskraft auf ${s.b.acc}?`,
       steps,
       cards: [C.zug],
@@ -1223,7 +1220,7 @@ function beschleunigenTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
       { rule: 'phys-rol-reibung-plus', tex: T`a = \frac{F + ${FRG_TEX}}{m}`, f: () => (F + FR) / s.m },
       { rule: 'phys-rb-masse-nicht-geteilt', tex: T`a = F - ${FRG_TEX}`, f: () => F - FR },
     ],
-    hint: 'Die resultierende Kraft ist der Zug minus die Reibung; sie beschleunigt die Masse.',
+    hint: 'Die resultierende Kraft ist die Kraft $F$ minus die Reibung; sie beschleunigt die Masse.',
     detailed: T`Längs des Bodens zieht $F$ vorwärts, die Gleitreibung bremst: $m\,a = F - ${FRG_TEX}$, also $a = \frac{F - ${FRG_TEX}}{m}$.`,
     cards: [C.zug],
   })
@@ -1245,7 +1242,7 @@ function beschleunigenTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
   return {
     task: {
       ref,
-      instruction: 'Reibung: ziehen und beschleunigen',
+      instruction: `Reibung: ${sit.push ? 'schieben' : 'ziehen'} und beschleunigen`,
       note: `${flatLay(s)} ${flatFriction(s)} ${flatAct(s)} mit der Kraft $F = ${g.tex}$; ${s.b.nom} rutscht los. ${G_TEXT} Mit welcher Beschleunigung gleitet ${s.b.nom}?`,
       steps,
       cards: [C.zug],
@@ -1283,7 +1280,7 @@ function ausgleitenTask(c: Ctx, ref: TaskRef, sit: Slider, ask: 's' | 't'): Phys
     hint: T`Nur die Gleitreibung $${MU_G}\,m\,g$ bremst; nach dem 2. Axiom ist $a = \frac{F}{m}$.`,
     detailed: T`Die Gleitreibung $${MU_G}\,m\,g$ ist die einzige Kraft längs des Bodens: $m\,a = ${MU_G}\,m\,g$. Die Masse kürzt sich: $a = ${MU_G}\,g = ${plainLatex(mu)} \cdot 9{,}81\,\mathrm{m/s^2} = ${fq(a, 'm/s^2')}$.`,
     cards: [C.bremsen],
-    forces: pullFigure({ spec: { m, muH: mu, muG: mu, beta: 0, body: b.nom }, F: 0, stage: 'given' }),
+    forces: pullFigure({ spec: { m, muH: mu, muG: mu, beta: 0, body: b.nom }, F: 0, stage: 'given', motion: 'brake' }),
   })
   const value = ask === 's' ? (v0 * v0) / (2 * a) : v0 / a
   const carry = st1.kept.map((w) => ({ rule: w.rule, value: ask === 's' ? (v0 * v0) / (2 * w.value) : v0 / w.value }))
@@ -1352,7 +1349,7 @@ function rollwagenTask(c: Ctx, ref: TaskRef, sit: Roller): PhysCalc | null {
   const st2 = valueStep(c, {
     id: 'kraft',
     title: 'Kraft',
-    question: 'Wie groß ist die Kraft, mit der der Wagen gleichförmig rollt?',
+    question: 'Wie groß ist die Kraft $F$, mit der der Wagen gleichförmig rollt, wenn man an ihm zieht oder ihn schiebt?',
     sym: 'F',
     si: value,
     kind: u,
@@ -1414,16 +1411,16 @@ function ruckTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
       { rule: 'phys-rb-masse-nicht-geteilt', tex: T`a = (${MU_H} - ${MU_G})\,m\,g`, f: () => (s.muH - s.muG) * FG },
     ],
     hint: 'Teile durch die Masse; sie steht in jedem Glied.',
-    detailed: T`Teilen durch $m$: $a = (${MU_H} - ${MU_G})\,g$. Die Masse kürzt sich: Ein schwerer und ein leichter Körper aus demselben Stoff rucken gleich stark an.`,
+    detailed: T`Teilen durch $m$: $a = (${MU_H} - ${MU_G})\,g$. Die Masse kürzt sich: Ein schwerer und ein leichter Körper aus demselben Stoff fahren beim Losreißen gleich stark an.`,
     cards: [C.zug],
   })
   const st3 = grenzStep(
     c,
     {
       question: 'Prüfe die allgemeine Lösung: Was folgt, wenn Haft- und Gleitreibungszahl gleich groß wären?',
-      right: 'Dann wäre $a = 0$: Ohne Unterschied gäbe es keinen Ruck.',
+      right: 'Dann wäre $a = 0$: Ohne Unterschied würde der Körper nicht schneller.',
       wrong: [T`Dann wäre $a = ${MU_H}\,g$: Ohne Unterschied fiele die Reibung ganz weg.`, 'Dann hinge die Beschleunigung wieder von der Masse ab.', 'Dann würde die Beschleunigung unendlich groß.'],
-      detailed: T`Mit $${MU_H} = ${MU_G}$ ist $(${MU_H} - ${MU_G})\,g = 0$. Der Ruck beim Losreißen kommt also nur vom Unterschied der Reibungszahlen; das ist auch die Ursache von Stick-Slip.`,
+      detailed: T`Mit $${MU_H} = ${MU_G}$ ist $(${MU_H} - ${MU_G})\,g = 0$. Dass der Körper beim Losreißen plötzlich schneller wird, kommt also nur vom Unterschied der Reibungszahlen; das ist auch die Ursache von Stick-Slip.`,
     },
     C.zug,
   )
@@ -1446,7 +1443,7 @@ function ruckTask(c: Ctx, ref: TaskRef, sit: Flat): PhysCalc | null {
   return {
     task: {
       ref,
-      instruction: 'Reibung: Ruck beim Losreißen',
+      instruction: 'Reibung: Beschleunigung beim Losreißen',
       note: `${flatLay(s)} ${flatFriction(s)} ${flatAct(s)} und vergrößert die Kraft langsam, bis ${s.b.nom} losrutscht; danach bleibt die Kraft gleich. ${G_TEXT} Mit welcher Beschleunigung setzt sich ${s.b.nom} in Bewegung?`,
       steps,
       cards: [C.zug],
@@ -1487,10 +1484,10 @@ function diagrammTask(c: Ctx, ref: TaskRef, sit: Flat, ask: 'haft' | 'gleit' | '
       si: right,
       kind: u,
       wrongs: [{ rule: 'phys-rb-haft-gleit-vertauscht', value: other }, { rule: 'phys-rb-zugkraft-abgelesen', value: xMax }],
-      hint: T`Die Reibungskraft steht an der senkrechten Achse. Bis zum Losreißen steigt sie mit dem Zug, beim Losreißen fällt sie auf die Gleitreibung.`,
+      hint: T`Die Reibungskraft steht an der senkrechten Achse. Bis zum Losreißen steigt sie mit der Kraft $F$, beim Losreißen fällt sie auf die Gleitreibung.`,
       detailed:
         right === F1
-          ? T`Die Reibung wächst mit dem Zug bis zum Knick oben, dem Höchstwert der Haftreibung: $${FRH_MAX_TEX} = ${fq(F1, u)}$. Danach fällt sie auf die Gleitreibung $${fq(F2, u)}$.`
+          ? T`Die Reibung wächst mit der Kraft $F$ bis zum Knick oben, dem Höchstwert der Haftreibung: $${FRH_MAX_TEX} = ${fq(F1, u)}$. Danach fällt sie auf die Gleitreibung $${fq(F2, u)}$.`
           : T`Nach dem Losreißen bleibt die Reibung auf der waagerechten Linie, der Gleitreibung: $${FRG_TEX} = ${fq(F2, u)}$. Der höhere Wert $${fq(F1, u)}$ davor ist der Höchstwert der Haftreibung.`,
       cards: [C.zug],
     })
@@ -1514,7 +1511,7 @@ function diagrammTask(c: Ctx, ref: TaskRef, sit: Flat, ask: 'haft' | 'gleit' | '
         { rule: 'phys-rol-reibung-plus', tex: T`a = \frac{${FRH_MAX_TEX} + ${FRG_TEX}}{m}`, f: () => (F1 + F2) / s.m },
         { rule: 'phys-rb-masse-nicht-geteilt', tex: T`a = ${FRH_MAX_TEX} - ${FRG_TEX}`, f: () => F1 - F2 },
       ],
-      hint: 'Der Zug ist beim Losreißen so groß wie die größte Haftreibung; gebremst wird danach mit der Gleitreibung.',
+      hint: 'Die Kraft ist beim Losreißen so groß wie die größte Haftreibung; gebremst wird danach mit der Gleitreibung.',
       detailed: T`Beim Losreißen zieht $F = ${FRH_MAX_TEX}$; gleich danach bremst die Gleitreibung: $m\,a = ${FRH_MAX_TEX} - ${FRG_TEX}$.`,
       cards: [C.zug],
     })
@@ -1603,7 +1600,7 @@ function absTask(c: Ctx, ref: TaskRef): PhysCalc | null {
     detailed: T`Mit ABS rollen die Räder weiter; der Reifen haftet an der Berührstelle, die Reibung kann bis $${MU_H}\,m\,g$ gehen. Blockierte Räder rutschen: Gleitreibung $${MU_G}\,m\,g$. Geteilt durch die Masse: $a = ${MU_H}\,g$ bzw. $a = ${MU_G}\,g$.`,
     cards: [C.bremsen],
     formula: false,
-    forces: pullFigure({ spec: { m, muH, muG, roll: true, beta: 0, kN: true, body: b.nom }, F: 0, stage: 'given' }),
+    forces: pullFigure({ spec: { m, muH, muG, roll: true, beta: 0, kN: true, body: b.nom }, F: 0, stage: 'given', motion: 'brake' }),
   })
   const k = (v0 * v0) / (2 * G)
   const fs = formulaStep(c, {
@@ -1720,7 +1717,7 @@ const SCHRAEG_RULES: Readonly<Record<SchraegVariant, readonly string[]>> = {
   beschleunigen: ['phys-rb-normal-fest', 'phys-rb-quer-vorzeichen', 'phys-zer-sin-cos', 'phys-rol-haft-gleit', 'phys-zer-ganze-kraft', 'phys-rol-reibung-vergessen', 'phys-rol-reibung-plus'],
   los: ['phys-rb-normal-fest', 'phys-rb-quer-vorzeichen', 'phys-zer-sin-cos', 'phys-rb-bewegt-immer', 'phys-rol-haft-unbegrenzt', 'phys-rol-gleit-statt-haft', 'phys-rb-mu-vergessen', 'phys-zer-ganze-kraft', 'phys-rol-haft-maximal', 'phys-rol-haft-gleich-last', 'phys-rol-haft-gleit'],
   gleichfoermig: ['phys-rb-normal-fest', 'phys-rb-quer-vorzeichen', 'phys-zer-ganze-kraft', 'phys-zer-sin-cos', 'phys-kb-grenzfall'],
-  winkel: ['phys-rb-normal-fest', 'phys-rb-quer-vorzeichen', 'phys-rb-winkel-kehrwert', 'phys-rb-winkel-45', 'phys-zer-sin-cos', 'phys-zer-bogenmass'],
+  winkel: ['phys-rb-normal-fest', 'phys-rb-quer-vorzeichen', 'phys-rb-winkel-kehrwert', 'phys-rb-winkel-45', 'phys-rb-winkel-sin', 'phys-zer-bogenmass'],
 }
 export const SCHRAEG_LEVEL_RULES = levelRules(SCHRAEG_VARIANTS, SCHRAEG_RULES)
 
@@ -1768,11 +1765,22 @@ function normalAlts(s: SlantSetup, F: number): { right: Fx; alts: AltFx[] } {
 }
 
 // gegebene Kraft: Anteil der Gewichtskraft (gezogen 15 bis 50 %, gedrückt 20 bis 60 %), auf zwei gültige Ziffern
-const slantForce = (c: Ctx, s: SlantSetup, lo: number, hi: number) => givenForce(s.m * G * (lo + (hi - lo) * c.rng.next()))
+// gegebene Kraft, mit der der Körper gleitet: mindestens so groß wie für gleichförmiges Gleiten nötig (bis 30 % mehr), auf zwei gültige
+// Ziffern; null, wenn die Rundung darunter fällt oder der Körper fast abheben würde
+function glidingForce(c: Ctx, s: SlantSetup): { readonly F: number; readonly tex: string } | null {
+  const k = s.sit.push ? -1 : 1
+  const den = cosd(s.beta) + k * s.muG * sind(s.beta)
+  if (den < 0.35) return null
+  const steady = (s.muG * s.m * G) / den
+  const g = givenForce(steady * (1.02 + 0.28 * c.rng.next()))
+  if (g.F < steady || normalOf(s, g.F) < 0.3 * s.m * G) return null
+  return g
+}
 
 function slantNormalTask(c: Ctx, ref: TaskRef, sit: Slant): PhysCalc | null {
   const s = slantSetup(c, sit)
-  const g = slantForce(c, s, sit.push ? 0.2 : 0.15, sit.push ? 0.6 : 0.5)
+  const g = glidingForce(c, s)
+  if (!g) return null
   const { right, alts } = normalAlts(s, g.F)
   const value = right.f()
   const u = forceKind(value)
@@ -1806,12 +1814,12 @@ function slantNormalTask(c: Ctx, ref: TaskRef, sit: Slant): PhysCalc | null {
     task: {
       ref,
       instruction: sit.push ? 'Reibung: schräg gedrückt' : 'Reibung: schräg gezogen',
-      note: `${slantLay(s)} ${slantAct(s)}, mit der Kraft $F = ${g.tex}$ über ${sit.surface.acc}. ${G_TEXT} Wie groß ist die Normalkraft $${FN_TEX}$ auf ${s.b.acc}?`,
+      note: `${slantLay(s)} ${slantAct(s)}, mit der Kraft $F = ${g.tex}$; ${s.b.nom} gleitet über ${sit.surface.acc}. ${G_TEXT} Wie groß ist die Normalkraft $${FN_TEX}$ auf ${s.b.acc}?`,
       steps,
       cards: [C.schraeg],
       answerLabel: FN_TEX,
       resultLatex: T`${FN_TEX} = ${fq(value, u)}`,
-      resultForces: pullFigure({ spec: slantSpec(s, 0, 0), F: g.F, stage: 'done', motion: 'v' }),
+      resultForces: pullFigure({ spec: slantSpec(s), F: g.F, stage: 'done', motion: 'v' }),
     },
     form: `rb-s:1:normal:${sit.push ? 'drueck' : 'zieh'}`,
     substance: subOf(sit.id, s.ni),
@@ -1820,7 +1828,8 @@ function slantNormalTask(c: Ctx, ref: TaskRef, sit: Slant): PhysCalc | null {
 
 function slantFrictionTask(c: Ctx, ref: TaskRef, sit: Slant): PhysCalc | null {
   const s = slantSetup(c, sit)
-  const g = slantForce(c, s, sit.push ? 0.2 : 0.15, sit.push ? 0.6 : 0.5)
+  const g = glidingForce(c, s)
+  if (!g) return null
   const { right, alts } = normalAlts(s, g.F)
   const tail = (tex: string) => tex.replace(T`${FN_TEX} = `, '')
   const value = s.muG * right.f()
@@ -2154,7 +2163,7 @@ function slantAngleTask(c: Ctx, ref: TaskRef, sit: Slant, ask: 'winkel' | 'kraft
     alts: [
       { rule: 'phys-rb-winkel-kehrwert', tex: T`\tan\beta = \frac{1}{${MU_G}}`, f: () => atanD(1 / mu) },
       { rule: 'phys-rb-winkel-45', tex: T`\beta = 45^\circ`, f: () => 45 },
-      { rule: 'phys-zer-sin-cos', tex: T`\sin\beta = ${MU_G}`, f: () => asinD(mu) },
+      { rule: 'phys-rb-winkel-sin', tex: T`\sin\beta = ${MU_G}`, f: () => asinD(mu) },
     ],
     hint: T`Leite den Nenner nach $\beta$ ab und setze die Ableitung $0$.`,
     detailed: T`$\frac{\mathrm{d}}{\mathrm{d}\beta}(\cos\beta + ${MU_G}\sin\beta) = -\sin\beta + ${MU_G}\cos\beta = 0$, also $\tan\beta = ${MU_G}$. Je kleiner die Reibungszahl, desto flacher zieht man am besten.`,

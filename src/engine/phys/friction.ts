@@ -281,19 +281,21 @@ export function pullReadout(pull: ForcePull, F: number): { readonly lines: reado
       return {
         lines: [...lines, T`${FRH_TEX} = ${slanted ? 'F_x' : 'F'} = ${q(f.friction)}`, T`${FRH_MAX_TEX} = ${MU_H_TEX}\,${FN_TEX} = ${q(f.max)}`],
         state: f.state,
-        words: near ? `${at} Die Haftreibung hat ihren Höchstwert erreicht; noch etwas mehr, und ${spec.body} rutscht los.` : `${at} ${body} haftet, die Haftreibung ist so groß wie der Zug.`,
+        words: near
+          ? `${at} Die Haftreibung hat ihren Höchstwert erreicht; noch etwas mehr, und ${spec.body} rutscht los.`
+          : `${at} ${body} haftet, die Haftreibung ist so groß wie ${slanted ? 'der Teil der Kraft längs des Bodens' : 'die Kraft'}.`,
       }
     case 'gleitet':
       return {
         lines: [...lines, T`${FRG_TEX} = ${MU_G_TEX}\,${FN_TEX} = ${q(f.friction)}`, accel],
         state: f.state,
-        words: `${at} ${body} gleitet; die Gleitreibung ist kleiner als der Zug, darum wird ${spec.body} schneller.`,
+        words: `${at} ${body} gleitet; die Gleitreibung ist kleiner als ${slanted ? 'der Teil der Kraft längs des Bodens' : 'die Kraft'}, darum wird ${spec.body} schneller.`,
       }
     case 'steht':
       return {
         lines: [...lines, T`${FRR_TEX} = ${slanted ? 'F_x' : 'F'} = ${q(f.friction)}`, T`${MU_R_TEX}\,${FN_TEX} = ${q(f.max)}`],
         state: f.state,
-        words: `${at} Der Zug reicht noch nicht, ${spec.body} steht.`,
+        words: `${at} Die Kraft reicht noch nicht, ${spec.body} steht.`,
       }
     case 'rollt':
       return {
