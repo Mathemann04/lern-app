@@ -21,6 +21,7 @@ import { ZERLEGEN_GENERATORS } from './generators/zerlegen.ts'
 import { ROLLEN_GENERATORS } from './generators/rollen.ts'
 import { FEDERN_GENERATORS } from './generators/federn.ts'
 import { EBENE_GENERATORS } from './generators/ebene.ts'
+import { REIBUNG_GENERATORS } from './generators/reibung.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { GRENZEN_GENERATORS } from './generators/grenzen.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
@@ -51,8 +52,8 @@ const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   'phys-bewegung': [...GLEICHFOERMIG_GENERATORS, ...BESCHLEUNIGT_GENERATORS, ...FALL_GENERATORS, ...EINHOLEN_GENERATORS, ...ABSCHNITTE_GENERATORS, ...GRENZEN_GENERATORS, ...FUNKTIONEN_GENERATORS],
   // seit Schritt 3a-1: Kräfte (Bausteine „Freikörperbild“ und „Newtons Axiome“), seit 3a-2 „Kraft und Beschleunigung“, seit 3a-3
   // „Gewicht und Gravitation“, seit 3b-1 „Kräfte addieren und zerlegen“, seit 3b-2 „Seile und Rollen“, seit 3b-3 „Federn“, seit 3c-1
-  // „Schiefe Ebene“
-  'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS, ...ROLLEN_GENERATORS, ...FEDERN_GENERATORS, ...EBENE_GENERATORS],
+  // „Schiefe Ebene“, seit 3c-2 „Reibung“
+  'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS, ...ROLLEN_GENERATORS, ...FEDERN_GENERATORS, ...EBENE_GENERATORS, ...REIBUNG_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

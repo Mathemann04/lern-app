@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArrowTone, ForceArrow, ForceFigure as ForceFigureData, Pt, SceneProp } from '../../engine/phys/forces.ts'
-import { dir, loadValues, onBox, playFrame, playValues, spanGeometry, springLabel, springPoints, tipOf } from '../../engine/phys/forces.ts'
+import { arcLabel, dir, loadValues, onBox, playFrame, playValues, spanGeometry, springLabel, springPoints, tipOf } from '../../engine/phys/forces.ts'
+import { pullAt, pullChart, pullReadout } from '../../engine/phys/friction.ts'
 import { degLatex, tiltFigure, tiltReadout } from '../../engine/phys/slope.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
+import { FunctionGraph } from '../draw/FunctionGraph.tsx'
 import { reducedMotion } from '../draw/graphAxes.ts'
 
 const T = String.raw
@@ -41,6 +43,8 @@ const TONE: Readonly<Record<ArrowTone, string>> = { a: 'var(--vec-a)', b: 'var(-
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 export function ForceFigure(props: Props) {
+  // seit Schritt 3c-2: Reibung mit Regler für die Zugkraft und dem Diagramm „Reibungskraft gegen Zugkraft“, nur als fertiges Bild
+  if (props.figure.pull && !props.onToggle) return <PullingForceFigure figure={props.figure} label={props.label} />
   // seit Schritt 3c-1: schiefe Ebene mit Regler für die Neigung, nur als fertiges Bild
   if (props.figure.tilt && !props.onToggle) return <TiltingForceFigure figure={props.figure} label={props.label} />
   // seit Schritt 3b-2: Bild zum Abspielen (Seile und Rollen), nur als fertiges Bild
@@ -260,6 +264,107 @@ function TiltingForceFigure({ figure, label }: { figure: ForceFigureData; label?
   )
 }
 
+const RAMP_MS = 3500
+
+// „Reibungskraft gegen Zugkraft“ (Schritt 3c-2): Regler „Zugkraft verändern“ (ohne Raster, von 0 bis zur größten Kraft der Engine); zu
+// jeder Kraft rechnet die Engine das Freikörperbild, das Diagramm mit dem Punkt und die Anzeige neu (pullAt, pullChart, pullReadout),
+// der Ausschnitt bleibt fest. „Zug langsam steigern“ lässt die Kraft von 0 an wachsen: Der Punkt läuft die schräge Linie hinauf und
+// springt beim Losreißen auf die Gleitreibung; mit „Bewegung reduzieren“ steht der Regler gleich am Ende. „Zurück auf …“ stellt die
+// Kraft der Aufgabe wieder her.
+function PullingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
+  const pull = figure.pull!
+  const [force, setForce] = useState(pull.F)
+  const [playing, setPlaying] = useState(false)
+  const frame = useRef<number | null>(null)
+  const [shownFigure, setShownFigure] = useState(figure)
+  if (shownFigure !== figure) {
+    setShownFigure(figure)
+    setForce(pull.F)
+    setPlaying(false)
+  }
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
+  function stop() {
+    if (frame.current !== null) cancelAnimationFrame(frame.current)
+    frame.current = null
+    setPlaying(false)
+  }
+  function ramp() {
+    stop()
+    if (reducedMotion()) {
+      setForce(pull.max)
+      return
+    }
+    const begin = performance.now()
+    setForce(0)
+    setPlaying(true)
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - begin) / RAMP_MS)
+      setForce(k * pull.max)
+      if (k < 1) frame.current = requestAnimationFrame(tick)
+      else {
+        frame.current = null
+        setPlaying(false)
+      }
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+  function setValue(value: number) {
+    stop()
+    setForce(value)
+  }
+  const now = pullAt(pull, force)
+  const readout = pullReadout(pull, force)
+  const k = pull.spec.kN ? 1000 : 1
+  const unit = pull.spec.kN ? 'kN' : 'N'
+  const shown = (newton: number) => {
+    const v = newton / k
+    return (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace('.', '{,}')
+  }
+  return (
+    <div className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3" data-testid="force-pull" data-state={readout.state} data-force={force.toFixed(3)} aria-label={readout.words}>
+      <StaticForceFigure figure={{ ...now, view: figure.view, pull: undefined }} label={label} maxHeight={240} maxScale={1.6} />
+      <div className="space-y-1 text-center text-sm text-zinc-700" data-testid="pull-readout">
+        {readout.lines.map((line, i) => (
+          <p key={i}>
+            <Formula tex={line} />
+          </p>
+        ))}
+      </div>
+      <div data-testid="pull-chart">
+        <FunctionGraph graph={pullChart(pull, force)} />
+      </div>
+      <label className="block text-sm text-zinc-600">
+        Zugkraft verändern
+        <input
+          type="range"
+          min={0}
+          max={pull.max}
+          step="any"
+          value={force}
+          aria-valuetext={`F gleich ${shown(force).replace('{,}', ',')} ${pull.spec.kN ? 'Kilonewton' : 'Newton'}`}
+          data-testid="pull-slider"
+          onChange={(e) => setValue(Number(e.target.value))}
+          className="mt-1 block min-h-11 w-full accent-[var(--vec-c)]"
+        />
+      </label>
+      <div className="flex gap-2">
+        <button type="button" disabled={playing} onClick={ramp} className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-600">
+          Zug langsam steigern
+        </button>
+        <button type="button" onClick={() => setValue(pull.F)} className="min-h-11 flex-1 rounded-xl border border-zinc-300 px-3 font-medium text-zinc-800 hover:bg-zinc-100">
+          Zurück auf <Formula tex={T`F = ${shown(pull.F)}\,\mathrm{${unit}}`} />
+        </button>
+      </div>
+      <RichText text={pull.caption} className="text-sm text-zinc-700" />
+    </div>
+  )
+}
+
 function StaticForceFigure({ figure, selected, verdicts, onToggle, label, maxHeight = 290, maxScale = 1.45 }: Props) {
   const { view } = figure
   // Bildkoordinaten: y nach unten
@@ -293,6 +398,8 @@ function StaticForceFigure({ figure, selected, verdicts, onToggle, label, maxHei
     // seit Schritt 3b-3: Name einer Feder neben ihr
     if (p.kind === 'spring' && p.tex) textLabels.push({ at: springLabel(p)!, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `f-${i}` })
     if (p.kind === 'text') textLabels.push({ at: p.at, tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `t-${i}` })
+    // seit Schritt 3c-2: Name eines Winkelbogens (Winkel der Zugkraft)
+    if (p.kind === 'arc') textLabels.push({ at: arcLabel(p), tex: p.tex, color: 'var(--color-zinc-700)', size: 'text-[0.8rem]', key: `arc-${i}` })
   })
   return (
     <figure
@@ -499,6 +606,11 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
     }
     case 'text':
       return null
+    case 'arc': {
+      const a = P({ x: p.center.x + p.r * Math.cos((p.from * Math.PI) / 180), y: p.center.y + p.r * Math.sin((p.from * Math.PI) / 180) })
+      const b = P({ x: p.center.x + p.r * Math.cos((p.to * Math.PI) / 180), y: p.center.y + p.r * Math.sin((p.to * Math.PI) / 180) })
+      return <path data-prop="arc" d={`M ${a.x} ${a.y} A ${p.r} ${p.r} 0 0 0 ${b.x} ${b.y}`} fill="none" stroke="var(--color-zinc-600)" strokeWidth={1.2} />
+    }
     case 'spring':
       return <polyline data-prop="spring" data-spring={p.tex ?? ''} points={pts(springPoints(p))} fill="none" stroke="var(--color-zinc-600)" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
     case 'motion': {

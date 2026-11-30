@@ -343,4 +343,89 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Zerlege die waagerechte Kraft in einen Teil längs der Ebene und einen senkrecht dazu. Der senkrechte Teil zeigt bei einer haltenden Kraft zur Ebene hin, nicht von ihr weg.',
     short: 'Zerlege die waagerechte Kraft.',
   },
+  // Reibung (Schritt 3c-2)
+  'phys-mis-reibung-flaeche': {
+    detailed: T`Die Reibung ist $\mu\,F_\mathrm{N}$; die Auflagefläche kommt darin nicht vor. Auf einer großen Fläche verteilt sich dieselbe Normalkraft nur auf mehr Stellen, jede einzelne drückt schwächer.`,
+    short: 'Die Fläche steht nicht in der Formel.',
+  },
+  'phys-mis-reibung-druck': {
+    detailed: T`Auf kleiner Fläche drückt jedes Stück stärker, aber es gibt weniger Stücke. Für die Reibung zählt die ganze Normalkraft, $F_\mathrm{R} = \mu\,F_\mathrm{N}$, und die hängt nicht von der Fläche ab.`,
+    short: 'Es zählt die ganze Normalkraft.',
+  },
+  'phys-mis-reibung-mu-klein': {
+    detailed: 'Eine Reibungszahl ist ein Messwert für ein Stoffpaar, keine Größe mit einer Obergrenze. Bei weichem Gummi auf rauem, trockenem Untergrund ist sie größer als 1: Dann kann die Reibung größer werden als die Normalkraft.',
+    short: 'Reibungszahlen können größer als 1 sein.',
+  },
+  'phys-mis-reibung-gleit-groesser': {
+    detailed: 'Um einen ruhenden Körper loszureißen, braucht man meist mehr Kraft, als um ihn weitergleiten zu lassen: Die Haftreibungszahl ist meist größer als die Gleitreibungszahl. Darum ruckt ein schwerer Schrank, sobald er losrutscht.',
+    short: 'Meist ist die Haftreibung größer.',
+  },
+  'phys-mis-reibung-immer': {
+    detailed: 'Reibung wirkt gegen eine Bewegung oder gegen eine Kraft, die eine Bewegung beginnen will. Zieht oder schiebt nichts längs der Fläche, gibt es auch keine Reibungskraft.',
+    short: 'Ohne Zug längs der Fläche keine Reibung.',
+  },
+  'phys-mis-reibung-haft-immer-max': {
+    detailed: T`$\mu_\mathrm{H}\,F_\mathrm{N}$ ist nur der Höchstwert. Die Haftreibung ist immer so groß, wie sie sein muss, damit der Körper ruht: so groß wie die Kraft, die längs der Fläche an ihm zieht.`,
+    short: 'Die Haftreibung ist nur so groß wie nötig.',
+  },
+  'phys-mis-reibung-mu-masse': {
+    detailed: T`In $F_\mathrm{R} = \mu\,F_\mathrm{N}$ steckt das Gewicht schon in der Normalkraft. Die Reibungszahl gehört zum Stoffpaar und zum Zustand der Flächen, nicht zur Masse.`,
+    short: 'Die Masse steckt in der Normalkraft.',
+  },
+  'phys-mis-reibung-roll-rutscht': {
+    detailed: 'Rollt ein Rad, ohne zu rutschen, ruht die Stelle, mit der es gerade die Straße berührt. Die Rollreibung kommt daher, dass Rad und Unterlage an dieser Stelle ein wenig zusammengedrückt werden und nicht verlustfrei zurückfedern.',
+    short: 'Rollreibung kommt von der Verformung.',
+  },
+  'phys-mis-reibung-roll-rau': {
+    detailed: 'Beim Rollen reiben keine Flächen aneinander; die Rollreibung entsteht durch Verformung an der Berührstelle. Sie ist darum viel kleiner als die Gleitreibung, oft um das Zehn- bis Hundertfache.',
+    short: 'Rollreibung ist viel kleiner als Gleitreibung.',
+  },
+  'phys-mis-reibung-roll-groesser': {
+    detailed: 'Die Rollreibung ist die kleinste der drei Reibungsarten; deshalb rollt man schwere Lasten auf Rädern. Beim Bremsen mit rollenden Rädern wirkt zwischen Reifen und Straße aber nicht die Rollreibung, sondern Haftreibung: Der Reifen ruht an der Berührstelle.',
+    short: 'Rollreibung ist die kleinste.',
+  },
+  'phys-mis-reibung-stick-uneben': {
+    detailed: 'Stick-Slip („Haften und Rutschen“) entsteht, weil die Haftreibung größer ist als die Gleitreibung: Die Stelle haftet, rutscht los, wird langsamer und haftet wieder. Das gibt es auch bei glatten Flächen; Schmieren hilft, weil es den Unterschied verkleinert.',
+    short: 'Es liegt am Unterschied von Haft- und Gleitreibung.',
+  },
+  'phys-mis-reibung-tempo': {
+    detailed: T`Die trockene Gleitreibung $\mu_\mathrm{G}\,F_\mathrm{N}$ hängt in guter Näherung nicht von der Geschwindigkeit ab. Mit dem Tempo wächst nur die Reibung in Flüssigkeiten und Gasen.`,
+    short: 'Trockene Gleitreibung hängt nicht vom Tempo ab.',
+  },
+  'phys-mis-reibung-stick-unterschied': {
+    detailed: 'Stick-Slip kommt vom Sprung der Reibung beim Losreißen: Je stärker sie von der Haft- auf die Gleitreibung fällt, desto heftiger schnellt der Körper vor. Gegen Stick-Slip wählt man darum Stoffpaare mit kleinem Unterschied.',
+    short: 'Ein großer Sprung macht es schlimmer.',
+  },
+  'phys-mis-reibung-stribeck-sinkt': {
+    detailed: 'Trägt der Schmierfilm die Flächen ganz, reibt nur noch der Schmierstoff. Die Reibung in einer zähen Flüssigkeit wächst mit der Geschwindigkeit: Nach dem kleinsten Wert steigt die Stribeck-Kurve wieder an.',
+    short: 'Die Reibung im Schmierstoff wächst mit dem Tempo.',
+  },
+  'phys-mis-reibung-trocken-regel': {
+    detailed: 'Dass die Reibung nicht vom Tempo abhängt, gilt nur für trockene Flächen. Im geschmierten Lager baut sich mit dem Tempo ein Schmierfilm auf und verändert die Reibung stark; das zeigt die Stribeck-Kurve.',
+    short: 'Die Regel gilt nur trocken.',
+  },
+  'phys-mis-reibung-misch-getrennt': {
+    detailed: 'Mischreibung heißt: Teils trägt schon der Schmierfilm, teils berühren sich die Flächen noch an einzelnen Stellen. Ganz getrennt sind sie erst bei Flüssigkeitsreibung.',
+    short: 'Bei Mischreibung berühren sie sich noch.',
+  },
+  'phys-mis-reibung-bremsweg-laenger': {
+    detailed: T`Ein schwerer Wagen ist träger, aber die Reibung, die ihn bremst, wächst im selben Maß mit: $\mu\,m\,g$. Die Verzögerung $a = \mu\,g$ hängt darum nicht von der Masse ab.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-reibung-bremsweg-kuerzer': {
+    detailed: T`Ein schwerer Wagen drückt stärker auf die Straße, und die Reibung wird größer; sie muss aber auch die größere Masse abbremsen. Die Verzögerung $a = \mu\,g$ hängt nicht von der Masse ab.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-reibung-blockieren': {
+    detailed: 'Blockierte Räder rutschen über die Straße; dann wirkt Gleitreibung. Rollende Räder haften an der Berührstelle, und die Haftreibung kann größer sein. Dazu lässt sich ein Auto mit blockierten Rädern nicht lenken.',
+    short: 'Rutschende Reifen haben nur Gleitreibung.',
+  },
+  'phys-mis-reibung-ziehen-schieben': {
+    detailed: T`Zerlege die Kraft: Ihr Teil $F\sin\beta$ quer zum Boden zeigt beim Ziehen nach oben und beim Schieben von oben nach unten. Er ändert die Normalkraft einmal nach unten, einmal nach oben, und mit ihr die Reibung.`,
+    short: T`Der Teil $F\sin\beta$ zeigt verschieden.`,
+  },
+  'phys-mis-reibung-druecken-hilft': {
+    detailed: 'Wer schräg von oben schiebt, drückt den Körper zusätzlich auf den Boden. Die Normalkraft wird größer und mit ihr die Reibung; man braucht mehr Kraft, nicht weniger.',
+    short: 'Von oben schieben vergrößert die Reibung.',
+  },
 }

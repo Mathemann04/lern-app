@@ -3774,3 +3774,26 @@ Neue Entscheidungen unten anfügen.
     Formeln der Formel- und Ansatzschritte werden mit dem Formel-Leser an den wahren Werten ausgewertet (die richtige stimmt, keine
     falsche; falsche Formeln geben den Wert, mit dem der nächste Zahlenschritt weiterrechnet), die Pfeile v und a zeigen in die
     Bewegungsrichtung, „rutscht nicht“ steht nur bei $\tan\alpha \le \mu_\mathrm{H}$.
+- 30.11.2026: M10 Schritt 3c-2 (Reibung, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Bild „Reibungskraft gegen Zugkraft“ als Freikörperbild mit Diagramm darunter** (`ForceFigure.pull`, `phys/friction.ts`): Das
+    Diagramm ist ein `FunctionGraph` (Gitter, Zahlen, Namen der Achsen wie bei der Kennlinie der Federn), die Engine rechnet zu jeder Kraft
+    Bild, Diagramm mit Punkt und Anzeige neu, der Ausschnitt des Freikörperbilds ist fest. Es gilt für eine Kraft, **die aus der Ruhe
+    langsam wächst** (das steht unter dem Bild): bis $\mu_\mathrm{H}\,F_\mathrm{N}$ haftet der Körper, darüber gleitet er. Darum steht der
+    Regler nur bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird (Losreißen, Messung, „Rutscht er los?“, Beschleunigen, Ruck,
+    Diagramm); beim gleichförmigen Gleiten stünde der Regler sonst auf „haftet“, obwohl der Körper gleitet. Gleichförmiges Gleiten,
+    Ausgleiten und Bremsen zeigen das fertige Bild mit Pfeilen für $v$ und $a$. Schräge Kräfte im selben Bild: Winkelbogen (neu
+    `SceneProp` `arc`), Seil nach oben bzw. Stange von oben, Normalkraft $m\,g \mp F\sin\beta$; das Diagramm zeigt dann
+    $F_\mathrm{RH} = F\cos\beta$ und die schräge Gleitreibung. „Zug langsam steigern“ lässt die Kraft in 3,5 s von $0$ bis zum Ende wachsen,
+    bei „Bewegung reduzieren“ steht sie sofort am Ende. Rollende Wagen haben nur die Rollreibung (kein Sprung).
+  - **Zwei Rechenarten:** „reibungskraft“ (waagerecht, mit Rollreibung und Bremsen) und „schraeg“, je drei Stufen; Bremsen mit und ohne
+    ABS gehört zur Reibung, nicht zu den Bewegungen (Haft- gegen Gleitreibung am Rad). Die Messung im Diagramm hat ihre Werte auf dem
+    Gitter, damit man sie ablesen kann; an der waagerechten Achse höchstens fünf vierstellige Zahlen (sonst zu eng am Handy).
+  - **Glaubhafte Zahlen:** „haftet“ nur mit dem Zug zwischen 108 % der Gleitreibung und 90 % der größten Haftreibung (so steht „größer als
+    $\mu_\mathrm{G}\,m\,g$“ als falscher Schluss da), „gleitet“ ab 112 %; gedrückt nur, solange $\cos\beta - \mu_\mathrm{H}\sin\beta$
+    deutlich über $0$ liegt (sonst hemmt der Körper sich selbst). Reibungszahlen im üblichen Bereich, Gummi auf Beton auch über 1.
+  - **Fehler übernommen**, wo ihr Text allgemein passt (aus „Seile und Rollen“ die Fehler der Haft- und Gleitreibung, aus „Kräfte
+    addieren und zerlegen“ sin und cos, ganze Kraft und Bogenmaß, aus den Bewegungen Faktor 2, Quadrat und Umrechnen); eigener Fehler
+    „Normalkraft beim schrägen Ziehen nicht angepasst“ statt des Fehlers der schiefen Ebene (dessen Text spricht von der Ebene).
+  - **Fragen in eigener Datei** `phys/bank/reibung.ts` (die Datei der Kräfte wurde zu groß), Nummern ab 1121; Notizen in der neuen
+    Regeldatei `.claude/rules/physik-reibung.md` (`physik-kraefte.md` ist nahe an der Grenze von 30 000 Zeichen).

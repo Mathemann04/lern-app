@@ -3774,6 +3774,147 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: T`$\tan\alpha$ nur ohne Beschleunigung.`,
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Reibung (Schritt 3c-2)
+  {
+    id: 'phys-rb-mu-vergessen',
+    course: KRAEFTE,
+    name: 'Reibungszahl vergessen',
+    wrongFormula: T`F_\mathrm{R} = m\,g`,
+    why: {
+      detailed: T`Die Reibung ist nur ein Teil der Normalkraft: $F_\mathrm{R} = \mu\,F_\mathrm{N}$. Die Reibungszahl sagt, wie groß dieser Teil ist; auf glattem Eis ist er klein, bei Gummi auf Beton fast so groß wie die Normalkraft. Ohne $\mu$ tut die Rechnung so, als müsste man die ganze Gewichtskraft überwinden.`,
+      short: T`$F_\mathrm{R} = \mu\,F_\mathrm{N}$: Die Reibungszahl gehört dazu.`,
+    },
+  },
+  {
+    id: 'phys-rb-mu-kehrwert',
+    course: KRAEFTE,
+    name: 'Reibungszahl als Kehrwert',
+    wrongFormula: T`\mu = \frac{m\,g}{F_\mathrm{R}}`,
+    why: {
+      detailed: T`Aus $F_\mathrm{R} = \mu\,F_\mathrm{N}$ folgt durch Teilen durch $F_\mathrm{N}$: Die Reibungskraft steht oben, die Normalkraft unten. Andersherum käme bei kleiner Reibung eine große Reibungszahl heraus.`,
+      short: 'Reibungskraft durch Normalkraft.',
+    },
+  },
+  {
+    id: 'phys-rb-bewegt-immer',
+    course: KRAEFTE,
+    name: 'Jede Kraft setzt den Körper in Bewegung',
+    wrongFormula: T`F > 0 \Rightarrow a > 0`,
+    why: {
+      detailed: T`Ein ruhender Körper bleibt liegen, solange die Haftreibung dagegenhalten kann: bis zu ihrem Höchstwert $\mu_\mathrm{H}\,F_\mathrm{N}$. Bis dahin ist die Haftreibung so groß wie der Zug, die Summe der Kräfte bleibt $0$. Erst ein Zug über dem Höchstwert reißt ihn los.`,
+      short: 'Die Haftreibung hält bis zu ihrem Höchstwert dagegen.',
+    },
+  },
+  {
+    id: 'phys-rb-masse-nicht-geteilt',
+    course: KRAEFTE,
+    name: 'Kraft nicht durch die Masse geteilt',
+    wrongFormula: T`a = \mu_\mathrm{G}\,m\,g`,
+    why: {
+      detailed: T`Nach dem 2. Axiom ist die Beschleunigung die resultierende Kraft geteilt durch die Masse, $a = \frac{F}{m}$. Eine Kraft in Newton ist keine Beschleunigung in $\mathrm{m/s^2}$; die Einheit zeigt den Fehler. Steht die Masse in jeder Kraft, kürzt sie sich beim Teilen heraus.`,
+      short: T`$a = \frac{F}{m}$: durch die Masse teilen.`,
+    },
+  },
+  {
+    id: 'phys-rb-g-vergessen',
+    course: KRAEFTE,
+    name: T`Fallbeschleunigung $g$ vergessen`,
+    wrongFormula: T`a = \mu_\mathrm{G}`,
+    why: {
+      detailed: T`Die Reibungskraft ist $\mu\,m\,g$; geteilt durch die Masse bleibt $\mu\,g$, nicht $\mu$ allein. Eine Reibungszahl hat keine Einheit, eine Beschleunigung schon: Erst $g$ macht daraus $\mathrm{m/s^2}$.`,
+      short: T`$a = \mu\,g$, mit $g$.`,
+    },
+  },
+  {
+    id: 'phys-rb-haft-gleit-vertauscht',
+    course: KRAEFTE,
+    name: 'Haft- und Gleitreibung bei der Messung vertauscht',
+    wrongFormula: T`\mu_\mathrm{H} = \frac{F_\mathrm{RG}}{m\,g}`,
+    why: {
+      detailed: 'Wächst der Zug langsam, zeigt die Messung erst den höheren Wert: Kurz vor dem Losreißen hält die Haftreibung mit ihrem Höchstwert dagegen. Gleitet der Körper, fällt die Reibung auf den kleineren Wert der Gleitreibung. Der größere Wert gehört also zum Haften, der kleinere zum Gleiten.',
+      short: 'Der größere Wert gehört zum Haften.',
+    },
+  },
+  {
+    id: 'phys-rb-zugkraft-abgelesen',
+    course: KRAEFTE,
+    name: 'Zugkraft statt Reibungskraft abgelesen',
+    wrongFormula: T`F_\mathrm{R} = F_\mathrm{max}`,
+    why: {
+      detailed: 'Im Diagramm steht die Kraft, mit der gezogen wird, an der waagerechten Achse, die Reibungskraft an der senkrechten. Die gesuchte Reibung liest man an der Höhe der Kurve ab, nicht an der Stelle, bis zu der die Messung reicht.',
+      short: 'Die Reibung steht an der senkrechten Achse.',
+    },
+  },
+  {
+    id: 'phys-rb-masse-vergessen',
+    course: KRAEFTE,
+    name: 'Nur eine der Massen genommen',
+    wrongFormula: T`F_\mathrm{N} = m\,g \text{ (ohne Wagen)}`,
+    why: {
+      detailed: 'Auf die Räder drückt alles, was auf ihnen rollt: der Wagen selbst und seine Ladung. Die Normalkraft und mit ihr die Rollreibung gehören zur ganzen Masse.',
+      short: 'Wagen und Ladung zählen zusammen.',
+    },
+  },
+  {
+    id: 'phys-rb-abs-vertauscht',
+    course: KRAEFTE,
+    name: 'Mit ABS Gleitreibung, blockiert Haftreibung',
+    wrongFormula: T`a_\mathrm{ABS} = \mu_\mathrm{G}\,g`,
+    why: {
+      detailed: 'Ein Rad, das rollt, ohne zu rutschen, ruht an der Stelle, mit der es gerade die Straße berührt. Darum wirkt beim Bremsen mit ABS Haftreibung, bis zu ihrem Höchstwert. Blockierte Räder rutschen über die Straße: Dort wirkt Gleitreibung, und die ist kleiner.',
+      short: 'Rollende Räder haften, blockierte rutschen.',
+    },
+  },
+  {
+    id: 'phys-rb-kehrwert-differenz',
+    course: KRAEFTE,
+    name: 'Differenz der Kehrwerte als Kehrwert der Differenz',
+    wrongFormula: T`\frac{1}{\mu_\mathrm{G}} - \frac{1}{\mu_\mathrm{H}} = \frac{1}{\mu_\mathrm{H} - \mu_\mathrm{G}}`,
+    why: {
+      detailed: T`Brüche zieht man nicht ab, indem man die Nenner abzieht. Auf einen Nenner gebracht ist $\frac{1}{\mu_\mathrm{G}} - \frac{1}{\mu_\mathrm{H}} = \frac{\mu_\mathrm{H} - \mu_\mathrm{G}}{\mu_\mathrm{G}\,\mu_\mathrm{H}}$. Probe mit Zahlen: $\frac{1}{2} - \frac{1}{4} = \frac{1}{4}$, aber $\frac{1}{4 - 2} = \frac{1}{2}$.`,
+      short: 'Auf einen Nenner bringen, nicht die Nenner abziehen.',
+    },
+  },
+  {
+    id: 'phys-rb-normal-fest',
+    course: KRAEFTE,
+    name: 'Normalkraft beim schrägen Ziehen oder Drücken nicht angepasst',
+    wrongFormula: T`F_\mathrm{N} = m\,g \text{ (trotz } F\sin\beta\text{)}`,
+    why: {
+      detailed: T`Die Normalkraft ist so groß, wie der Körper insgesamt auf den Boden drückt. Zieht die Kraft schräg nach oben, hebt ihr Teil $F\sin\beta$ ihn etwas an; drückt sie schräg von oben, presst dieser Teil ihn fester an. Die Normalkraft und mit ihr die Reibung ändern sich darum mit.`,
+      short: T`Der Teil $F\sin\beta$ ändert die Normalkraft.`,
+    },
+  },
+  {
+    id: 'phys-rb-quer-vorzeichen',
+    course: KRAEFTE,
+    name: 'Teil quer zum Boden mit falschem Vorzeichen',
+    wrongFormula: T`F_\mathrm{N} = m\,g + F\sin\beta \text{ (gezogen)}`,
+    why: {
+      detailed: T`Überlege, wohin der Teil $F\sin\beta$ zeigt. Zieht ein Seil schräg nach oben, zieht er den Körper vom Boden weg: Die Normalkraft wird kleiner. Drückt eine Stange schräg von oben, drückt er ihn auf den Boden: Die Normalkraft wird größer.`,
+      short: 'Nach oben gezogen entlastet, von oben gedrückt belastet.',
+    },
+  },
+  {
+    id: 'phys-rb-winkel-kehrwert',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$`,
+    wrongFormula: T`\tan\beta = \frac{1}{\mu_\mathrm{G}}`,
+    why: {
+      detailed: T`Beim Ableiten des Nenners $\cos\beta + \mu\sin\beta$ entsteht $-\sin\beta + \mu\cos\beta$. Gleich $0$ gesetzt und durch $\cos\beta$ geteilt bleibt $\tan\beta = \mu$. Probe: Ohne Reibung ($\mu = 0$) zieht man am besten waagerecht, also mit $\beta = 0$.`,
+      short: T`Probe: Ohne Reibung ist waagerecht am besten.`,
+    },
+  },
+  {
+    id: 'phys-rb-winkel-45',
+    course: KRAEFTE,
+    name: T`Günstigster Winkel immer $45^\circ$`,
+    wrongFormula: T`\beta = 45^\circ`,
+    why: {
+      detailed: T`$45^\circ$ ist der günstigste Wurfwinkel, nicht der günstigste Zugwinkel. Wie steil man ziehen sollte, hängt von der Reibung ab: Je kleiner sie ist, desto weniger bringt es, den Körper anzuheben, und desto flacher zieht man am besten.`,
+      short: 'Der Winkel hängt von der Reibungszahl ab.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

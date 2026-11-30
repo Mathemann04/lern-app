@@ -4,7 +4,8 @@ Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausu
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
 Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen), **3b-3 fertig**
-(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler); als Nächstes 3c-2 (Reibung).
+(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler), **3c-2 fertig** (30.11.2026, Reibung mit Zugkraft-Regler); als Nächstes 3d
+(Aufzug und Trägheitskräfte, Kreisbewegung).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -560,10 +561,32 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Regler „Neigung verändern“ (Bild und Anzeige zu jedem Winkel neu, bis zum Grenzwinkel haftet der Körper, darüber rutscht er,
        „Loslassen“). 10 Wissensfragen, 16 Rechenfehler (dazu Masse statt Gewicht, Masse nicht in kg, Grenzfall, Bogenmaß, ganze Kraft statt
        Komponente, drei aus den Bewegungen und sechs zur Reibung aus „Seile und Rollen“), 16 Denkfehler (dazu zwei aus 3a-1), vier Lernkarten.
-     - **3c-2:** Baustein „Reibung“: Reibung bei wachsender Zugkraft (unter $\mu_\mathrm{H}\,F_\mathrm{N}$ so groß wie der Zug, darüber
-       $\mu_\mathrm{G}\,F_\mathrm{N}$) mit neuem Bild „Reibungskraft gegen Zugkraft“ (Zug als Regler, Diagramm mit Sprung beim Losreißen), Haft-,
-       Gleit- und Rollreibung auf waagerechter Unterlage, schräg gezogen oder gedrückt (Normalkraft angepasst), Wissensfragen zu Fläche,
-       Verformung, Tabelle der Reibungszahlen, Stick-Slip und Stribeck-Kurve; „Extra hoch“.
+     - **3c-2 (fertig, 30.11.2026, lokal ohne GitHub):** Baustein „Reibung“ (Id `reibung`) mit zwei Rechenarten, beide frei.
+       „reibungskraft“ (waagerechte Unterlage): Grundlagen Kraft zum gleichförmigen Ziehen ($F = \mu_\mathrm{G}\,m\,g$, beim Wagen
+       $\mu_\mathrm{R}\,m\,g$), Kraft beim Losreißen ($\mu_\mathrm{H}\,m\,g$), Reibungszahl aus zwei Anzeigen eines Kraftmessers (kurz vor dem
+       Losrutschen $F_1$, beim Gleiten $F_2$); Vertiefung Reibung bei wachsender Zugkraft (größte Haftreibung, „Rutscht er los?“ mit zwei „Ja“
+       und zwei „Nein“, Reibungskraft: haftet so groß wie der Zug, gleitet $\mu_\mathrm{G}\,F_\mathrm{N}$), Beschleunigung beim Ziehen,
+       Ausgleiten bis zum Stillstand (Verzögerung $\mu_\mathrm{G}\,g$, dann Weg oder Zeit; Puck, Curlingstein, Buch, Paket, Rodel, Skifahrer in
+       km/h), beladener Wagen (Normalkraft aus Wagen und Ladung, dann $\mu_\mathrm{R}\,F_\mathrm{N}$); Klausurniveau Ruck beim Losreißen
+       (Ansatz, allgemein $a = (\mu_\mathrm{H} - \mu_\mathrm{G})\,g$, Grenzfall, einsetzen), Messung als Diagramm in der Aufgabe (Werte auf dem
+       Gitter ablesen, dann $\mu_\mathrm{H}$, $\mu_\mathrm{G}$ oder die Beschleunigung gleich nach dem Losreißen), Bremsweg mit und ohne ABS
+       (rollende Räder haften: $\mu_\mathrm{H}\,g$, blockierte gleiten: $\mu_\mathrm{G}\,g$; Unterschied allgemein, Grenzfall, einsetzen).
+       „schraeg“ (Kraft unter $\beta$ gegen die Waagerechte, am Seil nach oben gezogen oder mit Stange, Stiel oder Schiebestange von oben
+       gedrückt): Grundlagen Normalkraft $m\,g \mp F\sin\beta$ bzw. Gleitreibung $\mu_\mathrm{G}\,(m\,g \mp F\sin\beta)$; Vertiefung
+       Beschleunigung (Normalkraft, Gleitreibung, $a$ mit $F\cos\beta$), „Rutscht er los?“ ($F\cos\beta$ gegen $\mu_\mathrm{H}\,F_\mathrm{N}$);
+       Klausurniveau Kraft für gleichförmiges Gleiten (Ansatz, $F = \frac{\mu_\mathrm{G}\,m\,g}{\cos\beta \pm \mu_\mathrm{G}\sin\beta}$, Grenzfall
+       $\beta = 0$, einsetzen) und günstigster Zugwinkel ($\tan\beta = \mu_\mathrm{G}$, dann Winkel oder kleinste Kraft). Situationen: Lager,
+       Praktikum mit Kraftmesser, Werkbank, Möbel auf Parkett, Maschine mit Seilwinde (Tonnen, kN), Lastschlitten, Eis, Palette, Gummimatte
+       ($\mu > 1$), Buch auf dem Tisch; Rollwagen, Bollerwagen, Einkaufswagen, Güterwagen, liegengebliebenes Auto, Gepäckwagen; Schlitten,
+       Kiste am Gurt, Sack, Reifen, Baumstamm, Kiste mit Besenstiel, Schneeschieber, Schiebeschlitten, je mit Varianten der Gegenstände. Neues
+       Bild „Reibungskraft gegen Zugkraft“ (`phys/friction.ts`): oben das Freikörperbild (Kiste oder Wagen, Seil bzw. Stange mit Winkelbogen,
+       $F_\mathrm{G}$, $F_\mathrm{N}$, Reibung und $F$ im Verhältnis), darunter das Diagramm der Reibungskraft über der Kraft $F$ (schräg bis
+       $F_\mathrm{RH,max}$, gestrichelter Sprung auf die Gleitreibung, Punkt zur Kraft des Reglers), Anzeige, Regler „Zugkraft verändern“ (von
+       $0$ bis gut über die Kraft beim Losreißen), „Zug langsam steigern“ (3,5 s, bei „Bewegung reduzieren“ sofort am Ende), „Zurück auf …“.
+       Der Regler steht bei Aufgaben, in denen der Körper aus der Ruhe gezogen wird; gleichförmiges Gleiten, Ausgleiten und Bremsen zeigen das
+       fertige Bild mit Pfeilen für $v$ und $a$. In den Schritten nur das Gegebene ($F_\mathrm{G}$, die Kraft nur, wenn sie im Text steht).
+       13 Wissensfragen, 14 Rechenfehler (dazu 16 aus Seilen und Rollen, Zerlegen, Bewegungen und Kraft und Beschleunigung), 21 Denkfehler
+       (dazu „Normalkraft immer gleich der Gewichtskraft“), vier Lernkarten.
    - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
      Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
 4. **Diagramme**
@@ -1029,6 +1052,16 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   als Festhalten; Prozent sind Grad; 100 % sind senkrecht; schwerer bzw. leichter Körper rutscht früher; Haftreibung immer am Höchstwert;
   schwerer Körper wird auf glatter Ebene schneller; $a = g$; Reibung immer hinauf; beim Hinaufgleiten keine Reibung; auf flacher bzw.
   steiler Rampe höher; Normalkraft nur von der Gewichtskraft; waagerechte Haltekraft entlastet die Ebene.
+  Seit 3c-2 (`phys-rb-…`, Katalogbeispiele in `phys/reibung.test.ts` über eigene Formeln je Fehler): Reibungszahl vergessen, Reibungszahl als
+  Kehrwert, „jede Kraft setzt ihn in Bewegung“, Kraft nicht durch die Masse geteilt, $g$ vergessen, Haft- und Gleitreibung bei der Messung
+  vertauscht, Zugkraft statt Reibungskraft abgelesen, nur eine der Massen (Wagen oder Ladung), mit ABS Gleitreibung und blockiert
+  Haftreibung, Differenz der Kehrwerte als Kehrwert der Differenz, Normalkraft beim schrägen Ziehen nicht angepasst, Teil quer zum Boden mit
+  falschem Vorzeichen, günstigster Winkel mit $\tan\beta = \frac{1}{\mu}$ bzw. immer $45^\circ$. Denkfehler: größere Fläche, mehr Reibung;
+  kleine Fläche, mehr Reibung; Reibungszahlen immer kleiner als 1; Gleitreibung größer als Haftreibung; Reibung bei jeder Berührung; ruhender
+  Körper immer mit größter Haftreibung; Reibungszahl hängt von der Masse ab; Rollreibung durch Rutschen bzw. wie Gleitreibung; Rollreibung
+  die größte; Stick-Slip durch Unebenheiten; trockene Gleitreibung wächst mit dem Tempo; großer Unterschied hilft gegen Stick-Slip; im
+  geschmierten Lager sinkt die Reibung immer weiter bzw. hängt nicht vom Tempo ab; Mischreibung schon ganz getrennt; schwerer Wagen bremst
+  länger bzw. kürzer; blockierte Räder bremsen am stärksten; schräg ziehen und schieben gleich schwer; von oben schieben spart Kraft.
   Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
   verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
   verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,

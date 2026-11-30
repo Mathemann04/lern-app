@@ -46,6 +46,9 @@ export type SceneProp =
   // seit Schritt 3b-3 (Federn): Schraubenfeder als Zickzack von from nach to (coils Windungen, Breite width), Name tex neben ihrer
   // Mitte auf der Seite side (1: links der Richtung from → to, −1: rechts), at: Anteil der Länge, auf dessen Höhe der Name steht
   | { readonly kind: 'spring'; readonly from: Pt; readonly to: Pt; readonly coils: number; readonly width: number; readonly tex?: string; readonly side?: 1 | -1; readonly at?: number }
+  // seit Schritt 3c-2 (Reibung): Winkelbogen um center mit Radius r von from bis to (Grad, gegen den Uhrzeigersinn), Name tex außen
+  // vor der Mitte des Bogens (arcLabel)
+  | { readonly kind: 'arc'; readonly center: Pt; readonly r: number; readonly from: number; readonly to: number; readonly tex: string }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -81,6 +84,37 @@ export type ForceFigure = {
   readonly play?: ForcePlay
   // seit Schritt 3c-1 (schiefe Ebene): Regler für die Neigung; das Bild wird zu jedem Winkel neu gerechnet (phys/slope.ts)
   readonly tilt?: ForceTilt
+  // seit Schritt 3c-2 (Reibung): Regler für die Zugkraft mit dem Diagramm „Reibungskraft gegen Zugkraft“ (phys/friction.ts)
+  readonly pull?: ForcePull
+}
+
+// Reibung auf waagerechter Unterlage (Schritt 3c-2): Eine Kraft F zieht oder drückt den Körper unter dem Winkel beta gegen die
+// Waagerechte (Richtung der Kraft in Grad: positiv schräg nach oben gezogen, negativ schräg von oben gedrückt, 0 waagerecht). Die
+// Normalkraft ist m g − F sin beta. Bis zur größten Haftreibung μ_H F_N haftet der Körper (die Haftreibung ist so groß wie der Teil
+// der Kraft längs des Bodens), darüber gleitet er mit μ_G F_N. Ein Wagen (roll) hat nur die Rollreibung μ_R (in muH und muG).
+export type PullSpec = {
+  // Masse in kg
+  readonly m: number
+  readonly muH: number
+  readonly muG: number
+  readonly roll?: boolean
+  readonly beta: number
+  // gedrückt: Die Kraft greift links oben an und zeigt zum Körper hin (sonst zieht sie rechts)
+  readonly push?: boolean
+  // Kräfte in kN anzeigen (schwere Körper)
+  readonly kN?: boolean
+  // der Körper in Worten
+  readonly body: string
+}
+export type ForcePull = {
+  readonly spec: PullSpec
+  // Kraft der Aufgabe (Start des Reglers) und größte Kraft des Reglers in N
+  readonly F: number
+  readonly max: number
+  readonly caption: string
+  // Abstand der Gitterlinien im Diagramm (in N bzw. kN; ohne Angabe 1, 2 oder 5 mal eine Zehnerpotenz): Bei einer Messung als
+  // Angabe liegen die abzulesenden Werte auf dem Gitter
+  readonly grid?: { readonly x: number; readonly y: number }
 }
 
 // Schiefe Ebene (Schritt 3c-1): Wie die Kräfte vom Winkel abhängen. glatt: ohne Reibung, der Körper rutscht; reibung: losgelassen,
@@ -373,7 +407,19 @@ export function propPoints(p: SceneProp): Pt[] {
       const half = at ? labelHalf(p.tex!) : null
       return [add(p.from, n, p.width / 2), add(p.from, n, -p.width / 2), add(p.to, n, p.width / 2), add(p.to, n, -p.width / 2), ...(at && half ? [add(at, { x: -half.x, y: -half.y }), add(at, half)] : [])]
     }
+    case 'arc': {
+      const at = arcLabel(p)
+      const half = labelHalf(p.tex)
+      return [p.center, add(p.center, dir(p.from), p.r), add(p.center, dir((p.from + p.to) / 2), p.r), add(p.center, dir(p.to), p.r), add(at, { x: -half.x, y: -half.y }), add(at, half)]
+    }
   }
+}
+
+// Mitte des Namens eines Winkelbogens (Schritt 3c-2): außen vor der Mitte des Bogens
+export function arcLabel(p: Extract<SceneProp, { kind: 'arc' }>): Pt {
+  const half = labelHalf(p.tex)
+  const mid = dir((p.from + p.to) / 2)
+  return add(p.center, mid, p.r + 4 + Math.abs(mid.x) * half.x + Math.abs(mid.y) * half.y)
 }
 
 // Ausschnitt um Szene, Pfeile und Namen mit Rand
@@ -429,6 +475,8 @@ export function moveProp(p: SceneProp, move: (q: Pt, i: number) => Pt): ScenePro
       return { ...p, from: m(p.from), to: move(p.to, 1) }
     case 'text':
       return { ...p, at: m(p.at) }
+    case 'arc':
+      return { ...p, center: m(p.center) }
   }
 }
 
@@ -502,6 +550,8 @@ export function mirrorProp(p: SceneProp): SceneProp {
       return { ...p, from: m(p.from), to: m(p.to), side: p.side === -1 ? 1 : -1 }
     case 'text':
       return { ...p, at: m(p.at) }
+    case 'arc':
+      return { ...p, center: m(p.center), from: norm360(180 - p.to), to: norm360(180 - p.from) }
   }
 }
 
