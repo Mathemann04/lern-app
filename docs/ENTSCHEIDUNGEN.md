@@ -3774,3 +3774,28 @@ Neue Entscheidungen unten anfügen.
     Formeln der Formel- und Ansatzschritte werden mit dem Formel-Leser an den wahren Werten ausgewertet (die richtige stimmt, keine
     falsche; falsche Formeln geben den Wert, mit dem der nächste Zahlenschritt weiterrechnet), die Pfeile v und a zeigen in die
     Bewegungsrichtung, „rutscht nicht“ steht nur bei $\tan\alpha \le \mu_\mathrm{H}$.
+- 30.11.2026 (M5 Schritt 4a-2c, Spur D, lokal ohne GitHub, Sitzung entschieden): Maschine und Ablauf.
+  - **Eigene Zeichnung der Maschine**, schematisch von vorn, kein Folienbild: oben fährt die Fahrtraverse, die Kraftmesszelle sitzt
+    zwischen ihr und dem oberen Spannzeug, unten steht die untere Traverse fest; Motor im Sockel, daneben Steuerung (Kasten mit Lampen),
+    Bildschirm der Software, Handbedienung mit zwei Pfeiltasten, offene Schutztür links. Es gibt Maschinen, bei denen die untere Traverse
+    fährt; deshalb fragt keine Aufgabe, ob oben oder unten gezogen wird, nur welcher Querbalken fährt.
+  - **Nummern ohne Hinweis:** von oben nach unten, auf gleicher Höhe von links nach rechts; die Nummer eines Teils liegt neben ihm mit Strich
+    oder (Steuerung, Bildschirm, Schutztür) auf ihm. Antippen geht über die Fläche des Teils oder seine Nummer.
+  - **Fehler je Verwechslung** statt je Teil: sieben typische Fehler (Traversen, Kraftmesszelle und Extensometer, Spannzeug mit Messgerät,
+    Rahmen mit Traverse, Motor und Steuerung, die drei Teile zum Bedienen, sonst allgemein). Jede Aufgabe enthält mindestens ein Paar, das
+    man leicht verwechselt; die Probe nur in den Grundlagen (sonst zu leicht).
+  - **Ablauf ordnen als Wissensfragen** (Art „order“, je Stufe eine: Ablauf an der Maschine, mit dem Verhalten der Probe, vom Messwert zum
+    Kennwert) statt als eigene Rechenart: Die Fragen ziehen ohnehin je Fassung vier oder fünf Schritte, und die Fehler der Reihenfolge
+    sind Denkfehler.
+  - **Ergänzungen** ab Vertiefung (`ref: Ergänzung`): Extensometer statt Weg der Traverse (Köpfe, Spannzeug und Rahmen geben nach),
+    Schäden vorher prüfen (Kerbe bricht zu früh), Schutztür (gespeicherte elastische Energie beim Bruch), Einschnürung erst nach $R_m$
+    (Verfestigung gleicht bis dahin aus), $A_{10} < A_5$ (Einschnürung örtlich), festerer Stahl nicht steifer (gleicher E-Modul),
+    Vermessen vorher und Bruchstücke nachher beim Auswerten.
+  - **Ablauf auf Knopfdruck** auf der Lernkarte: 5 s, Einschnürung beginnt genau, wenn der Bildschirm das Maximum der Kurve erreicht, Bruch
+    in der Messlänge zwischen den Schneiden; bei „Bewegung reduzieren“ sofort der Endzustand.
+  - **Unabhängige Prüfung** (10 Befunde, alle behoben): „Warum ist das falsch?“ verriet bei vielen neuen Antworten die Lösung (jetzt
+    eigene Prüffragen bzw. neutrale allgemeine Texte); Fehlertexte der Maschine nennen weder Lage noch Aussehen eines Teils; Ordnen-Frage
+    313 hatte zwei richtige Reihenfolgen (Umrechnen gehört jetzt zum Ziehen); „elastisch unter einem halben Prozent“ galt nicht für alle
+    Metalle (jetzt „meist unter einem Prozent“); Frage 217 ist eine Ergänzung; die Antwort zu „Was bewegt sich?“ nennt die Kraftmesszelle
+    nicht mehr (hängt von der Bauart ab); der Lastrahmen trägt Traversen und Antrieb, nicht alle Teile; „Maximum bei $A_g$“ war ungenau
+    (Regeln §8: bleibend $A_g$, im Bild $A_g + R_m/E$); unpassende Denkfehler an einzelnen Antworten ersetzt.

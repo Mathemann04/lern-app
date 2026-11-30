@@ -3,6 +3,7 @@ import { type Rational, parseDecimal, rat, ratAdd, ratDiv, ratEq, ratMul, ratSub
 import { LIGHT_HEAVY_LIMIT, METALS, type Metal, type MetalGroup, densityOf, metalById } from './materials.ts'
 import { MIN_MARK_GAP, MIN_PIECE_LENGTH, coolingCurve, minMarkGap, pieceLengths, pieceShape } from './coolingCurve.ts'
 import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMarks, phaseSystemById, stateAt, systemName } from './phaseDiagram.ts'
+import { MACHINE_NAMES, MACHINE_PARTS, type MachinePart, isMachinePart, numberOrder } from './machine.ts'
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
 import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout } from './tensile.ts'
@@ -935,11 +936,74 @@ function tensileFigure(id: string, args: readonly string[]): TensileFigure | nul
   }
 }
 
+// ---------------------------------------------------------------- Zugprüfmaschine (Schritt 4a-2c)
+
+export type MachineFigure = {
+  readonly kind: 'machine'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // Teile mit Nummer, in der Reihenfolge der Nummern (numberOrder in machine.ts)
+  readonly numbered: readonly MachinePart[]
+  // Liste der Namen unter dem Bild
+  readonly labeled: boolean
+  // ein Teil farbig hervorgehoben, ohne Nummern
+  readonly highlight: MachinePart | null
+  // Ablauf auf Knopfdruck: Traverse fährt, Probe dehnt sich, schnürt ein und bricht, die Software zeichnet die Kurve
+  readonly animated: boolean
+}
+
+export const machineFigureId = (...extras: readonly string[]) => (extras.length > 0 ? `wk-zpm:${extras.join(',')}` : 'wk-zpm')
+export const numberedMachineId = (parts: readonly MachinePart[], labeled = false) => machineFigureId(`n-${numberOrder(parts).join('.')}`, ...(labeled ? ['namen'] : []))
+
+const MACHINE_BASE = 'Zugprüfmaschine, schematisch von vorn'
+
+// „wk-zpm“: Zugprüfmaschine mit allen Teilen nummeriert und ihren Namen darunter. Zusätze: „n-<Teile>“ (nur diese Teile
+// nummeriert, mit Punkten getrennt, z. B. n-kraftmesszelle.extensometer; Nummern in der Reihenfolge von numberOrder), „namen“
+// (Liste der Namen; ohne „n-…“ alle Teile), „h-<Teil>“ (ein Teil hervorgehoben, ohne Nummern), „ablauf“ (Abspielen, ohne Nummern).
+function machineFigure(id: string, args: readonly string[]): MachineFigure | null {
+  let numbered: MachinePart[] | null = null
+  let [labeled, animated] = [false, false]
+  let highlight: MachinePart | null = null
+  for (const token of args) {
+    if (token === 'namen' && !labeled) labeled = true
+    else if (token === 'ablauf' && !animated) animated = true
+    else if (token.startsWith('n-') && !numbered) {
+      const list = token.slice(2).split('.')
+      if (!list.every(isMachinePart) || new Set(list).size !== list.length) return null
+      numbered = list
+    } else if (token.startsWith('h-') && !highlight && isMachinePart(token.slice(2))) highlight = token.slice(2) as MachinePart
+    else return null
+  }
+  if (args.length === 0) labeled = true
+  if (labeled && !numbered) numbered = numberOrder(MACHINE_PARTS)
+  if (numbered && numbered.join() !== numberOrder(numbered).join()) return null
+  if ((highlight || animated) && (numbered || labeled)) return null
+  if (highlight && animated) return null
+  const shown = numbered ?? []
+  const listed = shown.map((p, i) => `${i + 1} ${MACHINE_NAMES[p]}`).join(', ')
+  const caption = animated
+    ? `${MACHINE_BASE}. „Abspielen“ zeigt den Versuch bis zum Bruch.`
+    : highlight
+      ? `${MACHINE_BASE}. Ein Teil ist farbig hervorgehoben.`
+      : labeled
+        ? `${MACHINE_BASE}, mit den Namen der nummerierten Teile.`
+        : `${MACHINE_BASE}, ${shown.length} Teile nummeriert.`
+  const description = animated
+    ? `${MACHINE_BASE}. Beim Abspielen fährt die Fahrtraverse nach oben, die Probe dehnt sich, schnürt sich ein und bricht; der Bildschirm zeichnet dabei die σ-ε-Kurve.`
+    : highlight
+      ? `${MACHINE_BASE}. Ein Teil ist farbig hervorgehoben; welches, ist die Frage.`
+      : labeled
+        ? `${MACHINE_BASE} mit Lastrahmen, zwei Traversen, Probe im Spannzeug, Kraftmesszelle, Extensometer, Motor, Steuerung, Bildschirm der Software, Handbedienung und offener Schutztür. Nummern: ${listed}.`
+        : `${MACHINE_BASE} mit Lastrahmen, zwei Traversen, Probe im Spannzeug und den Geräten daneben. ${shown.length} Teile tragen die Nummern 1 bis ${shown.length}; welches welches ist, ist die Frage.`
+  return { kind: 'machine', id, caption, description, numbered: shown, labeled, highlight, animated }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure | MachineFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -965,6 +1029,8 @@ export function wkFigureById(id: string): WkFigure | undefined {
                     ? strengthFigure
                     : name === 'wk-zv'
                       ? tensileFigure
-                      : null
+                      : name === 'wk-zpm'
+                        ? machineFigure
+                        : null
   return build?.(id, args) ?? undefined
 }

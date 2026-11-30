@@ -2,8 +2,8 @@
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
-Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026; Stand je Schritt unter „Schritte“).
-Nächster Schritt: 4a-2c (Zugprüfmaschine beschriften, Ablauf ordnen, Wissensfragen auf 25 je Stufe). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026; Stand je Schritt unter „Schritte“).
+Nächster Schritt: 4b (Proben und Schraubenklassen, Werkstoffklassen vergleichen). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -617,8 +617,19 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Gesamtdehnung an der Streckgrenze ($0{,}2\,\% + R_{p0,2}/E$ bzw. $R_{eH}/E$). Vier neue Fehler (47 im Thema), neun Wissensfragen (drei je
      Stufe, jetzt zwölf je Stufe), vier Denkfehler (41), Lernkarte „Kennwerte aus der Kurve ablesen“ (`wk-zv-ablesen`). Abwechslung gemessen
      45, 61 und 58 Formen unter 200.
-   - **4a-2c:** Unterthema „Maschine und Ablauf“ (Bild Zugprüfmaschine zum Beschriften, Ablauf ordnen), Wissensfragen auf 25 je
-     Stufe (seit 29.11.2026; der Test in `zug.test.ts` verlangt dann 25). „Extra hoch“ (neues Bild).
+   - **4a-2c (fertig, 30.11.2026, lokal ohne GitHub):** Unterthema „Maschine und Ablauf“ (`maschine`, alle Stufen). Bild `wk-zpm`
+     (`wk/machine.ts`, `ui/wk/MachineView.tsx`): eigene schematische Zugprüfmaschine von vorn mit zwölf Teilen (Lastrahmen, Fahrtraverse,
+     Kraftmesszelle, Spannzeug, Probe, Extensometer, untere Traverse, Motor, Steuerung, Software, Handbedienung, Schutztür); Zusätze
+     `n-<Teile>` (Nummern zum Beschriften und Antippen, von oben nach unten), `namen` (Liste darunter), `h-<Teil>` (hervorgehoben),
+     `ablauf` („Abspielen“: Fahrtraverse fährt, Probe dehnt sich, schnürt nach dem Maximum ein und bricht, der Bildschirm zeichnet die
+     σ-ε-Kurve eines Baustahls). Rechenart `zv-maschine` (`generators/zugMaschine.ts`): `beschriften` (G vier Teile mit einem leicht
+     verwechselten Paar, V sechs mit zwei Paaren, K acht mit beiden Traversen, beiden Messgeräten und zwei der drei Teile zum Bedienen),
+     `tippen` (G, V: „Tippe auf das Teil, das …“, der Partner ist immer dabei), `teil` (K: hervorgehobenes Teil benennen, dann seine
+     Aufgabe). Den Ablauf ordnen Wissensfragen (113, 213, 313). Sieben neue Fehler `wk-zv-ma-…` (54 im Thema), 39 Wissensfragen
+     (`bank/zug2.ts`, 113–125, 213–225, 313–325; jetzt 25 je Stufe, `MIN_PER_LEVEL` 25), 13 Denkfehler (54), Lernkarte
+     `wk-zv-maschine`. Abwechslung gemessen 66, 89 und 78 Formen unter 200. Ergänzungen (ab Vertiefung, `ref: Ergänzung`): warum ein
+     Extensometer statt des Wegs der Traverse, warum Schäden vorher prüfen, wovor die Schutztür schützt, warum die Einschnürung erst nach
+     $R_m$ beginnt, warum $A_{10} < A_5$, festerer Stahl ist nicht steifer, Vermessen und Bruchstücke beim Auswerten.
    - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
      Kraft-Verlängerung umrechnen), Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen,
      gleiche Last bei anderem Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
@@ -853,6 +864,13 @@ $E = \sigma/\varepsilon$** (`wk-zv-ab-e-prozent`, E hundertmal zu klein), **0,2 
 (`wk-zv-rm-streckgrenze`), $R_{eH}$ und $R_{eL}$ vertauscht (`wk-zv-reh-rel`; Texte beider ohne „Lupe“, damit sie auch im großen Anfang
 passen), senkrecht über 0,2 % (`wk-zv-rp-gesamt`, auf 5 N/mm² abgelesen), E in GPa, Dehnung als Zahl, gesamt gleich bleibend, nur der
 elastische Anteil.
+
+Seit Schritt 4a-2c (Maschine und Ablauf, `generators/zugMaschine.ts`, `machineMixup`; Gegenprobe Bild gegen Aufgabe in
+`src/engine/wk/zugMaschine.test.ts`), je Verwechslung zweier Teile beim Beschriften, Antippen und Erkennen: **Fahrtraverse und untere
+Traverse verwechselt** (`wk-zv-ma-traverse`), **Kraftmesszelle und Extensometer verwechselt** (`wk-zv-ma-kraft-weg`), **Spannzeug mit einem
+Messgerät verwechselt** (`wk-zv-ma-spannzeug`), **Lastrahmen mit einer Traverse verwechselt** (`wk-zv-ma-rahmen`), **Motor und Steuerung
+verwechselt** (`wk-zv-ma-antrieb`), **Steuerung, Software und Handbedienung verwechselt** (`wk-zv-ma-bedienung`), sonst **Teile der Maschine
+verwechselt** (`wk-zv-ma-verwechselt`).
 
 ## Offene Fragen an den Nutzer
 

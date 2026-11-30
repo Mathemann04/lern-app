@@ -487,4 +487,75 @@ export const ZUG_ERROR_RULES: readonly WkErrorRule[] = [
       short: T`Bis zur Spitze $R_{eH}$ ist alles elastisch.`,
     },
   },
+  // ---------------------------------------------------------------- Teile der Maschine (Schritt 4a-2c, generators/zugMaschine.ts)
+  {
+    id: 'wk-zv-ma-traverse',
+    course: ZUG,
+    name: 'Fahrtraverse und untere Traverse verwechselt',
+    wrongFormula: T`\text{Fahrtraverse} \leftrightarrow \text{untere Traverse}`,
+    why: {
+      detailed: T`Die Maschine hat zwei Querbalken zwischen den Säulen, aber nur einer bewegt sich, angetrieben vom Motor; der andere sitzt fest und hält das andere Ende der Probe. Überlege, welcher der beiden fährt.`,
+      short: T`Nur ein Querbalken fährt, der andere ist fest.`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-kraft-weg',
+    course: ZUG,
+    name: 'Kraftmesszelle und Extensometer verwechselt',
+    wrongFormula: T`\text{Kraftmesszelle misst}\ \Delta L`,
+    why: {
+      detailed: T`Die Maschine misst zwei Größen mit zwei Geräten: die Kraft $F$ und die Verlängerung $\Delta L$. Überlege bei jedem Gerät, was es dafür erfassen muss: die ganze Zugkraft oder den Abstand zweier Punkte auf der Probe.`,
+      short: T`Ein Gerät für $F$, eines für $\Delta L$.`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-spannzeug',
+    course: ZUG,
+    name: 'Spannzeug mit einem Messgerät verwechselt',
+    wrongFormula: T`\text{Spannzeug misst}\ F`,
+    why: {
+      detailed: T`Das Spannzeug misst nichts, es klemmt die Probe nur fest. Gemessen wird mit eigenen Geräten. Überlege, welches Teil die Probe hält und welches etwas misst.`,
+      short: T`Das Spannzeug hält nur fest.`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-rahmen',
+    course: ZUG,
+    name: 'Lastrahmen mit einer Traverse verwechselt',
+    wrongFormula: T`\text{Lastrahmen} \leftrightarrow \text{Traverse}`,
+    why: {
+      detailed: T`Der Lastrahmen ist das ganze tragende Gestell, das die Prüfkraft aufnimmt; die Traversen sind nur einzelne Querbalken darin, an denen die Probe hängt. Überlege, ob die Stelle ein ganzes Gestell oder einen einzelnen Balken zeigt.`,
+      short: T`Lastrahmen: ganzes Gestell; Traverse: ein Querbalken.`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-antrieb',
+    course: ZUG,
+    name: 'Motor und Steuerung verwechselt',
+    wrongFormula: T`\text{Motor} \leftrightarrow \text{Steuerung}`,
+    why: {
+      detailed: T`Der Motor ist der Antrieb, der die Traverse bewegt; die Steuerung ist die Elektronik, die ihn regelt. Überlege, welches Teil bewegt und welches nur sagt, wie.`,
+      short: T`Der Motor bewegt, die Steuerung regelt ihn.`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-bedienung',
+    course: ZUG,
+    name: 'Steuerung, Software und Handbedienung verwechselt',
+    wrongFormula: T`\text{Software} \leftrightarrow \text{Handbedienung}`,
+    why: {
+      detailed: T`Steuerung, Software und Handbedienung bedienen alle die Maschine, aber jedes anders: Eines regelt den Antrieb, eines zeichnet auf und wertet aus, mit einem fährt man die Traverse beim Einrichten von Hand. Überlege, welches Teil welche dieser Aufgaben hat.`,
+      short: T`Regeln, auswerten, von Hand fahren: Welches Teil macht was?`,
+    },
+  },
+  {
+    id: 'wk-zv-ma-verwechselt',
+    course: ZUG,
+    name: 'Teile der Maschine verwechselt',
+    wrongFormula: T`\text{Teil A} \leftrightarrow \text{Teil B}`,
+    why: {
+      detailed: T`Frage bei jedem Teil: Was tut es im Versuch, und wo muss es dafür sitzen? Gehe die Teile einzeln durch, statt nach dem Aussehen zu raten.`,
+      short: T`Aufgabe und Lage jedes Teils prüfen.`,
+    },
+  },
 ]

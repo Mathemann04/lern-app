@@ -173,4 +173,58 @@ export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`In $E = \frac{\sigma}{\varepsilon}$ steht die Dehnung als Zahl ohne Einheit: $0{,}1\,\% = 0{,}001$. Mit der Prozentzahl im Nenner kommt ein hundertmal zu kleiner E-Modul heraus.`,
     short: T`Dehnung als Zahl: $0{,}1\,\% = 0{,}001$.`,
   },
+  // Maschine und Ablauf (Schritt 4a-2c)
+  'wk-mis-zv-ma-misst-spannung': {
+    detailed: T`Spannung und Dehnung misst kein Gerät direkt: Beide sind bezogene Größen, Kraft je Querschnitt bzw. Verlängerung je Messlänge. Die Maschine misst nur, was sich messen lässt; $S_0$ und $L_0$ bestimmt man vorher an der Probe, der Rest ist Rechnung.`,
+    short: T`Spannung und Dehnung entstehen erst in der Rechnung.`,
+  },
+  'wk-mis-zv-ma-kraft-weg': {
+    detailed: T`Kraft und Verlängerung misst je ein eigenes Gerät. Überlege bei jedem, was es dafür erfassen muss: die ganze Zugkraft oder den Abstand zweier Punkte auf der Probe.`,
+    short: T`Zwei Größen, zwei Geräte: Welches erfasst was?`,
+  },
+  'wk-mis-zv-ma-traversenweg': {
+    detailed: T`Die Dehnung bezieht sich nur auf die Messlänge $L_0$. Prüfe, ob zwischen dem fahrenden Querbalken und der Messlänge noch etwas liegt, das unter Last nachgeben kann.`,
+    short: T`Liegt zwischen Traverse und Messlänge noch mehr?`,
+  },
+  'wk-mis-zv-ma-beide-fahren': {
+    detailed: T`Nur einer der beiden Querbalken fährt; der andere ist fest mit dem Rahmen verbunden und hält das andere Ende der Probe.`,
+    short: T`Nur ein Querbalken fährt.`,
+  },
+  'wk-mis-zv-ma-spannzeug-misst': {
+    detailed: 'Das Spannzeug klemmt die Probe an ihren Köpfen fest, damit sie beim Ziehen nicht herausrutscht. Es misst nichts und zieht auch nicht selbst; gezogen wird, indem eine Traverse fährt, gemessen wird mit eigenen Geräten.',
+    short: 'Das Spannzeug hält nur fest.',
+  },
+  'wk-mis-zv-ma-extenso-vorher': {
+    detailed: 'Das Extensometer greift mit zwei Schneiden an der Messlänge an. Säße es schon an der losen Probe, verrutschte es beim Einspannen, und die Messlänge stimmte nicht mehr. Erst muss die Probe fest sitzen.',
+    short: 'Erst muss die Probe fest sitzen.',
+  },
+  'wk-mis-zv-ma-pruefen-spaet': {
+    detailed: T`Ein Schaden an der Probe wirkt sich auf das ganze Ergebnis aus. Deshalb gehört das Prüfen an die unverformte Probe, ganz an den Anfang, noch vor das Einspannen.`,
+    short: T`Prüfen kommt vor allem anderen.`,
+  },
+  'wk-mis-zv-ma-kraft-konstant': {
+    detailed: T`Die Maschine gibt einen gleichmäßigen Weg vor, keine Kraft. Wie viel Kraft dafür nötig ist, bestimmt die Probe. Überlege, was die Probe in diesem Abschnitt des Versuchs gerade tut.`,
+    short: T`Vorgegeben ist der Weg; die Kraft folgt aus der Probe.`,
+  },
+  'wk-mis-zv-ma-schutz': {
+    detailed: T`Die Schutztür ist für die Menschen an der Maschine da, nicht für die Probe. Überlege, in welchem Augenblick des Versuchs es im Prüfraum gefährlich werden kann.`,
+    short: T`Sie schützt die Menschen, nicht die Probe.`,
+  },
+  // Spannung, Dehnung und Kennwerte (Schritt 4a-2c)
+  'wk-mis-zv-steif-fest': {
+    detailed: T`Wie stark sich ein Bauteil elastisch verformt, sagt $\varepsilon = \frac{\sigma}{E}$. Prüfe, ob in dieser Formel eine Festigkeit vorkommt.`,
+    short: T`Prüfe $\varepsilon = \frac{\sigma}{E}$: Steckt darin eine Festigkeit?`,
+  },
+  'wk-mis-zv-a-laenge': {
+    detailed: T`Die Dehnung ist zwar auf die Messlänge bezogen. Prüfe aber, ob sich die Probe bis zum Bruch überall gleich dehnt.`,
+    short: T`Dehnt sich die Probe bis zum Bruch überall gleich?`,
+  },
+  'wk-mis-zv-wahre-faellt': {
+    detailed: T`Die wahre Spannung teilt durch den gerade vorhandenen Querschnitt $S$, nicht durch $S_0$. In der Einschnürung wird $S$ schnell kleiner. Vergleiche, was schneller abnimmt: die Kraft im Zähler oder der Querschnitt im Nenner.`,
+    short: T`Im Nenner steht das schrumpfende $S$.`,
+  },
+  'wk-mis-zv-umformen-a': {
+    detailed: T`Prüfe, bis zu welchem Punkt der Kurve sich ein Draht über seine ganze Länge gleich dehnt, und was danach geschieht.`,
+    short: T`Bis wohin dehnt er sich überall gleich?`,
+  },
 }

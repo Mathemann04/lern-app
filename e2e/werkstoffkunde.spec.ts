@@ -679,7 +679,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   const errors = collectErrors(page)
   await page.goto('./#/thema/wk-zugversuch')
   await expect(page.getByRole('heading', { name: 'Zugversuch', level: 1 })).toBeVisible()
-  for (const name of ['Spannung, Dehnung und Hooke', 'Kennwerte aus Kurve und Messwerten']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  for (const name of ['Maschine und Ablauf', 'Spannung, Dehnung und Hooke', 'Kennwerte aus Kurve und Messwerten']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await expectCleanPage(page, 'Thema Zugversuch')
 
   await page.goto('./#/ueben/wk-zugversuch/2-10038')
@@ -733,11 +733,11 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   expect(errors).toEqual([])
 })
 
-// Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern: 3-10004 Messreihe aus Baustahl mit Querschnitt,
-// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; seit 4a-2b 2-10000 bleibende Dehnung eines Blechstreifens aus Baustahl)
+// Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern seit 4a-2c: 3-10217 Messreihe aus Baustahl mit Querschnitt,
+// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; 2-10189 bleibende Dehnung eines Blechstreifens aus Baustahl)
 test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Lernkarten', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/ueben/wk-zugversuch/3-10004')
+  await page.goto('./#/ueben/wk-zugversuch/3-10217')
   await expect(page.getByText(/Höchstkraft/).first()).toBeVisible()
   await expect(page.locator('#question')).toContainText('Querschnitt')
   await expectCleanPage(page, 'Messreihe')
@@ -745,7 +745,7 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   await expect(page.getByText(/Verhältnis/).first()).toBeVisible()
   await expectCleanPage(page, 'Messreihe gelöst')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10000')
+  await page.goto('./#/ueben/wk-zugversuch/2-10189')
   await expect(page.getByText(/Blechstreifen aus unlegiertem Baustahl/)).toBeVisible()
   await expect(page.locator('#question')).toContainText('zurück')
   await solveWholeTask(page)
@@ -761,13 +761,13 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   expect(errors).toEqual([])
 })
 
-// Schritt 4a-2b: Kennwerte aus der Kurve ablesen mit Raster (Nummern: 1-10021 obere Streckgrenze eines Baustahls im großen Anfang mit
-// Namen; 2-10004 E-Modul einer Aluminiumlegierung aus einem Punkt der Geraden; 3-10011 Dehngrenze ohne Parallele, R_m und A eines
-// Vergütungsstahls)
+// Schritt 4a-2b: Kennwerte aus der Kurve ablesen mit Raster (Nummern seit 4a-2c: 1-10185 obere Streckgrenze eines Baustahls im großen
+// Anfang mit Namen; 2-10051 E-Modul einer Aluminiumlegierung aus einem Punkt der Geraden; 3-10058 Dehngrenze ohne Parallele, R_m und A
+// eines Vergütungsstahls)
 test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   const figure = page.locator('[data-testid="tensile-figure"]')
-  await page.goto('./#/ueben/wk-zugversuch/1-10021')
+  await page.goto('./#/ueben/wk-zugversuch/1-10185')
   await expect(page.locator('#question')).toContainText('obere Streckgrenze')
   await expect(figure.locator('[data-raster]')).toBeAttached()
   await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
@@ -781,7 +781,7 @@ test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernka
   await expect(page.getByTestId('tensile-values')).toBeVisible()
   await expectCleanPage(page, 'Streckgrenze gelöst')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10004')
+  await page.goto('./#/ueben/wk-zugversuch/2-10051')
   await expect(page.locator('#question')).toContainText('Hookeschen Geraden')
   await expect(figure.locator('[data-label]')).toHaveCount(0)
   await expect(figure.locator('[data-slope]')).toHaveCount(0)
@@ -792,7 +792,7 @@ test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernka
   await expectCleanPage(page, 'E-Modul gelöst')
 
   // Klausurniveau: Dehngrenze ohne Parallele im großen Anfang, dann R_m und A in der ganzen Kurve
-  await page.goto('./#/ueben/wk-zugversuch/3-10011')
+  await page.goto('./#/ueben/wk-zugversuch/3-10058')
   await expect(page.locator('#question')).toContainText('nicht eingezeichnet')
   await expect(figure.locator('[data-parallel]')).toHaveCount(0)
   await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
@@ -805,5 +805,74 @@ test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernka
   await expect(figure).toHaveCount(2)
   await expect(figure.locator('[data-raster]')).toHaveCount(2)
   await expectCleanPage(page, 'Karte Ablesen')
+  expect(errors).toEqual([])
+})
+
+// Schritt 4a-2c: Maschine und Ablauf (Nummern: 2-10020 sechs Teile beschriften: 1 Software, 2 Kraftmesszelle, 3 Handbedienung,
+// 4 Spannzeug, 5 Motor, 6 Steuerung; 1-10021 das Teil antippen, das die Kraft misst; 3-10022 hervorgehobene Kraftmesszelle)
+test('Maschine und Ablauf (Schritt 4a-2c): Zugprüfmaschine beschriften, Teil antippen, Teil erkennen, Ablauf abspielen', async ({ page }) => {
+  const errors = collectErrors(page)
+  const figure = page.locator('[data-testid="machine-figure"]')
+  await page.goto('./#/ueben/wk-zugversuch/2-10020')
+  await expect(page.locator('#question')).toHaveText('Welches Teil ist welches? Gib jeder Nummer den Namen ihres Teils.')
+  await expect(figure.locator('[data-spot]')).toHaveCount(6)
+  await expect(page.getByTestId('machine-names')).toHaveCount(0)
+  await expectCleanPage(page, 'Maschine beschriften')
+  // den Kasten der Steuerung im Bild antippen wählt Nummer 6
+  const box = (await figure.locator('[data-part="steuerung"]').boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3)
+  await expect(picker(page)).toHaveAttribute('data-spot', '6')
+  await page.getByRole('list', { name: 'Beschriftung' }).locator('[data-row="1"]').click()
+  // Kraftmesszelle und Spannzeug vertauscht
+  for (const [i, name] of ['Software', 'Spannzeug', 'Handbedienung', 'Kraftmesszelle', 'Motor', 'Steuerung'].entries()) {
+    await expect(picker(page)).toHaveAttribute('data-spot', String(i + 1))
+    await picker(page).getByRole('button', { name, exact: true }).click()
+  }
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(figure.locator('[data-spot="2"]')).toHaveAttribute('data-state', 'wrong')
+  await expect(figure.locator('[data-spot="5"]')).toHaveAttribute('data-state', 'found')
+  const wrongRow = page.locator('li[data-row="2"]')
+  await expect(wrongRow).toHaveAttribute('data-verdict', 'wrong')
+  await wrongRow.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(wrongRow).toContainText('klemmt')
+  await expectCleanPage(page, 'Maschine beschriftet')
+  await page.getByRole('button', { name: 'Ergebnis ansehen' }).click()
+  await expect(page.getByText('Nicht alles richtig beschriftet.')).toBeVisible()
+  await expect(page.getByTestId('machine-names')).toContainText('Kraftmesszelle')
+
+  // Grundlagen: nach der Aufgabe antippen; erst das Extensometer (falsch), dann die Kraftmesszelle
+  await page.goto('./#/ueben/wk-zugversuch/1-10021')
+  await expect(page.locator('#question')).toContainText('die Kraft')
+  // die Nummer eines Teils antippen (data-mark nennt das Teil); der leicht verwechselte Partner ist immer dabei
+  const tapPart = async (part: string) => {
+    await figure.scrollIntoViewIfNeeded()
+    await figure.locator(`[data-mark="${part}"] circle[data-tap]`).click()
+  }
+  const partner = (await figure.locator('[data-mark="extensometer"]').count()) > 0 ? 'extensometer' : 'spannzeug'
+  await tapPart(partner)
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(partner === 'extensometer' ? /zweier Punkte/ : /klemmt/).first()).toBeVisible()
+  await tapPart('kraftmesszelle')
+  await expect(correctFeedback(page)).toBeVisible()
+  await expectCleanPage(page, 'Teil angetippt')
+
+  // Klausurniveau: hervorgehobenes Teil, erst Name, dann Aufgabe
+  await page.goto('./#/ueben/wk-zugversuch/3-10022')
+  await expect(figure).toHaveAttribute('data-highlight', 'kraftmesszelle')
+  await expect(figure.locator('[data-spot]')).toHaveCount(0)
+  await expectCleanPage(page, 'Teil erkennen')
+  await solveWholeTask(page)
+  await expect(page.getByTestId('machine-names')).toBeVisible()
+
+  // Lernkarte: Bild mit allen Namen und Ablauf auf Knopfdruck bis zum Bruch
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-maschine')
+  await expect(page.getByRole('heading', { name: 'Zugprüfmaschine und Ablauf', exact: true })).toBeVisible()
+  await expect(page.getByTestId('machine-names').getByRole('listitem')).toHaveCount(12)
+  await expectCleanPage(page, 'Karte Maschine')
+  await page.getByTestId('machine-play').click()
+  await expect(figure.nth(1)).toHaveAttribute('data-broken', '', { timeout: 15000 })
+  await expect(page.getByTestId('machine-phase')).toContainText('gebrochen')
+  await expect(page.getByTestId('machine-play')).toHaveText('Noch einmal')
   expect(errors).toEqual([])
 })

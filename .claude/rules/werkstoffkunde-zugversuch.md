@@ -9,6 +9,9 @@ paths:
   - "src/engine/wk/misconceptions/zug*.ts"
   - "src/engine/wk/generators/zug*.ts"
   - "src/ui/wk/TensileChart.tsx"
+  - "src/engine/wk/machine.ts"
+  - "src/engine/wk/zugMaschine.test.ts"
+  - "src/ui/wk/MachineView.tsx"
 ---
 
 # Notizen: Zugversuch (M5 ab Schritt 4a-1, Spur D)
@@ -85,3 +88,22 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   210–212, 310–312, vier Denkfehler (`e-zaeh`, `ag-lueders`, `e-aus-rp`, `e-prozent`; 41), Karte `wk-zv-ablesen`. Tests
   `wk/zugAblesen.test.ts` (jede Antwort an der abgetasteten Kurve, falsche gegen ihre Formel, Bild); Browser-Test „Kennwerte ablesen
   (Schritt 4a-2b)“ (`1-10021`, `2-10004`, `3-10011`).
+- Maschine und Ablauf (Schritt 4a-2c, Unterthema `maschine`, alle Stufen): `wk/machine.ts` mit zwölf Teilen `MACHINE_PARTS` (`rahmen`,
+  `fahrtraverse`, `kraftmesszelle`, `spannzeug`, `probe`, `extensometer`, `untere-traverse`, `motor`, `steuerung`, `software`,
+  `handbedienung`, `schutztuer`), `MACHINE_NAMES`, Aufgaben als Nebensatz `MACHINE_CLAUSES` und als Antwort `MACHINE_JOBS` (Probe ohne).
+  `machineLayout(progress)`: je Teil Vielecke (Fläche zum Antippen), Nummer `mark` und Ende des Strichs `anchor` in `MACHINE_VIEW` 360 × 300
+  (gezeigt 0 10 360 282); Ablauf: `lift` bis `TRAVEL` 12 bei `BREAK_AT` 0,9, Einschnürung ab `NECK_AT` (= Maximum der Kurve von
+  `SCREEN_SPEC`), gebrochen zwei Stücke der Probe, `clips` (Schneiden des Extensometers), `screen` (Kurve bis zur erreichten Dehnung).
+  `numberOrder` (oben nach unten, bis 12 Einheiten gleiche Höhe: links nach rechts), `inPoly`, `distanceToPoly`. Bild `wk-zpm[:n-<Teile mit
+  Punkt>][,namen][,h-<Teil>][,ablauf]` (`machineFigure` in `figures.ts`, `machineFigureId`, `numberedMachineId`; ohne Zusatz alle mit Namen;
+  `n-…` muss in `numberOrder` stehen; `h-` und `ablauf` nur allein). Gezeichnet von `ui/wk/MachineView.tsx` (`data-testid="machine-figure"`,
+  Teile `data-part` mit `data-state`, Nummern `data-mark=<Teil>` mit `SpotMark`, Liste `machine-names`, Knopf `machine-play`, Satz
+  `machine-phase`, `data-broken`, `data-highlight`; Zustand eines Teils färbt seine Fläche, weil die Teile deckend sind).
+  Rechenart `generators/zugMaschine.ts` (`zv-maschine`, Untertypen `beschriften` G 4 / V 6 / K 8 Teile über `labelParts`, `tippen` G/V,
+  `teil` K mit Schritten `name` und `aufgabe`); Fehler `machineMixup` (symmetrisch) mit sieben `wk-zv-ma-…` (54 im Thema), Paare `CONFUSABLE`.
+  Fragen `bank/zug2.ts` (`ZUG_QUESTIONS_4A2C`, 113–125, 213–225, 313–325; Ablauf ordnen 113, 213, 313), 13 Denkfehler (54), Karte
+  `wk-zv-maschine` (Bild mit Namen und Ablauf). Tests `wk/zugMaschine.test.ts`; Browser-Test „Maschine und Ablauf (Schritt 4a-2c)“
+  (`2-10020`, `1-10021`, `3-10022`; tippt über `[data-mark=…] circle[data-tap]`). Seit 4a-2c andere Nummern der älteren Browser-Tests:
+  Messwerte `3-10217`, `2-10189`; Ablesen `1-10185`, `2-10051`, `3-10058` (die von 4a-1 blieben gleich).
+- Ratefallen: Die neuen Verständnisfragen hatten anfangs die längste richtige Antwort (Stufe 2 40 %, Stufe 3 44 %, erlaubt 35 %); falsche
+  Antworten gleich lang oder länger schreiben, nachmessen mit `visibleLength` aus `quiz/answerLength.ts`.
