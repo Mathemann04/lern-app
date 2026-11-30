@@ -245,5 +245,12 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   gesetzt ist, `tm-frei-ein-teil`, sonst „Bisher richtig“. Seite der Pfeile `halfLineAt` je Teil (an Verbindungen weg vom Teil).
   Lösungsweg = Schritte des geführten Modus. `PlanarFigure.tsx`: Bilder mit `width` > 250 mindestens `WIDE_MIN` (460 px), am Handy
   seitlich wischbar (`statics-scroll`, Hinweis). Tests `mech/arrowParts.test.ts` (Tabelle und Lage aus dem Bild der Aufgabe).
+- Freischneiden vorweg (Schritt 2d-3): `mech/lagerFrei.ts`, `withCutStep` am Ende von `buildLagerTask` (nur Stufe 3), `buildFrameTask`
+  und `buildLetterTask` (eigener Zufall `tm-lager-frei:Stufe:Nummer`, alte Nummern unverändert): Schritt `frei` vorn, vier Bilder wie
+  `wholeStep`. `cutModel` liest Lager, Lasten und Namen aus `statics`, Richtung und Winkel der Lagerkräfte aus `resultStatics` (Stufe 3
+  über `beamPlanar`: Loslager drückt von unten), Seil über die Rolle als Anschluss `rolle`; `angleOf` dreht das Steigungsdreieck der
+  Stufe 5 mit. Falsche Bilder im Schritt `frei` nennen absichtlich fremde Größen (die Tests der Texte nehmen sie aus). Ihre Fehler
+  `LAGER_CUT_RULES` (`errorRules.ts`) stehen auch im Katalog `tm-lager` (`errorCatalog.ts`). Tests
+  `mech/lagerFrei.test.ts` (Stufe 4 im Gleichgewicht aus dem Bild, eigene Signatur der Bilder, Fehler im Bild, Winkel).
 - Vom echten Ding zum Modell (Schritte 2d-1, 2d-2a, `mech/thingTasks.ts`, `mech/thingParts.ts`, Bild `ui/draw/ThingFigure.tsx`): eigene
   Notizen in `.claude/rules/mechanik-ding.md`.

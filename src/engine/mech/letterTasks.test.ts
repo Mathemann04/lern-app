@@ -265,14 +265,14 @@ describe('Lagerkräfte Stufe 5: Schritte und Fehler', () => {
 
   it('Schritte je Art: allgemein mit Probe, Grenzfall mit Bedingung und Grenze, Überlagern mit zwei Lastfällen', () => {
     const ORDER: Record<string, readonly string[]> = {
-      allgemein: ['ersatz', 'welche', 'momente', 'wert', 'fy', 'fx', 'probe'],
-      grenzfall: ['ersatz', 'welche', 'momente', 'wert', 'bedingung', 'grenze'],
-      ueberlagern: ['lastfall-1', 'lastfall-2', 'summe', 'fy', 'fx'],
+      allgemein: ['frei', 'ersatz', 'welche', 'momente', 'wert', 'fy', 'fx', 'probe'],
+      grenzfall: ['frei', 'ersatz', 'welche', 'momente', 'wert', 'bedingung', 'grenze'],
+      ueberlagern: ['frei', 'lastfall-1', 'lastfall-2', 'summe', 'fy', 'fx'],
     }
     const must: Record<string, readonly string[]> = {
-      allgemein: ['welche', 'momente', 'wert', 'fy', 'probe'],
-      grenzfall: ['welche', 'momente', 'wert', 'bedingung', 'grenze'],
-      ueberlagern: ['lastfall-1', 'lastfall-2', 'summe', 'fy'],
+      allgemein: ['frei', 'welche', 'momente', 'wert', 'fy', 'probe'],
+      grenzfall: ['frei', 'welche', 'momente', 'wert', 'bedingung', 'grenze'],
+      ueberlagern: ['frei', 'lastfall-1', 'lastfall-2', 'summe', 'fy'],
     }
     for (const t of SAMPLE) {
       const ids = t.steps.map((s) => s.id)
@@ -297,7 +297,9 @@ describe('Lagerkräfte Stufe 5: Schritte und Fehler', () => {
       const texts = [t.instruction ?? '', t.note ?? '', t.resultText ?? '']
       for (const st of t.steps) {
         texts.push(st.question, st.hint, st.explanation.detailed, st.explanation.short)
-        for (const c of st.choices) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
+        // falsche Freikörperbilder (Schritt 2d-3) zeigen absichtlich Größen, die das Lager nicht hat (Moment im Festlager, zwei Kräfte
+        // im Loslager)
+        for (const c of st.choices) if (st.id !== 'frei' || c.correct) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
       }
       for (const text of texts)
         for (const m of text.matchAll(/F_\{[AB][xy]\}|F_[AB](?![\w{])|M_[AB](?![\w{])/g)) expect(allowed.has(m[0]), `${tag(t)}: ${m[0]} in „${text}“`).toBe(true)
