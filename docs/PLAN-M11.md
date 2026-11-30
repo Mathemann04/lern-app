@@ -3,8 +3,8 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
-fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), als Nächstes Schritt 2d-3 (Lagerkräfte ab Stufe 3 beginnen
-mit dem Freischneiden).
+fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), als Nächstes Schritt 3 (mehrteilige
+Tragwerke und Bestimmtheit).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -521,7 +521,13 @@ dunkel), Pull Request.
      Modell, dann die Kräfte. Die Lasten sind frei gegeben (ihre Fehler bleiben im geführten Modus). Ein neuer Fehler
      `tm-frei-modell-einwertig` (Loslager, glatte Fläche, Seil und Pendelstütze verwechselt), auf der Karte „Vom echten Ding zum Modell“.
    - **2d-3:** Die Lagerkraft-Aufgaben beginnen ab Stufe 3 mit dem Freischneiden (erst das Freikörperbild wählen, dann
-     rechnen).
+     rechnen). **Gebaut (30.11.2026):** `lagerFrei.ts`. In den Stufen 3, 4 und 5 ist der erste Schritt „Freischneiden“: „Erst
+     freischneiden, dann rechnen: Welches Freikörperbild des Balkens (Winkels, Rahmens) ist richtig?“ unter vier Bildern (am Handy
+     untereinander), danach geht es wie bisher weiter (Schätzen, Streckenlast ersetzen bzw. Lastfälle, Gleichungen). Falsche Bilder aus
+     denselben Fehlern wie beim Freischneiden (ein Lager falsch ersetzt, eine Last vergessen, Lager stehen gelassen, Seil über die Rolle
+     senkrecht oder auf Druck), zuerst einer am besonderen Lager; in Stufe 5 mit Steigungsdreiecken. Eigener Zufall: Die übrigen
+     Schritte jeder Nummer bleiben gleich. Frei weiter nur die Ergebnisse eintippen, der Lösungsweg zeigt das Freischneiden zuerst.
+     Keine neuen Fehler und Karten.
 3. **Mehrteilige Tragwerke und Bestimmtheit:** Bausteine „Mehrteilig mit Gelenk“ (Gelenkträger, Dreigelenkbogen,
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
    Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit

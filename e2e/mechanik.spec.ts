@@ -168,6 +168,9 @@ for (const [id, kind] of [
     // Maßkette mit Buchstaben
     await expect(figure.first().locator('tspan').first()).toHaveText(/^[al]$/)
     if (kind === 'ueberlagern') {
+      // erst freischneiden (Schritt 2d-3), dann der erste Lastfall mit eigenem Bild
+      await solveStep(page)
+      await page.getByRole('button', { name: 'Weiter' }).click()
       await expect(page.getByText('Lastfall 1', { exact: true })).toBeVisible()
       await expect(figure).toHaveCount(2)
     }
@@ -180,6 +183,34 @@ for (const [id, kind] of [
     if (kind === 'grenzfall') await expect(page.getByText(/Im Grenzfall/)).toBeVisible()
     await expectCleanPage(page, `${id} fertig`)
     await showMistake(page, id)
+    expect(errors).toEqual([])
+  })
+
+// Schritt 2d-3: ab Stufe 3 beginnen die Lagerkraft-Aufgaben mit dem Freischneiden (vier Freikörperbilder untereinander, ein
+// falsches erklärt seinen Fehler), danach geht es mit dem Rechnen weiter
+for (const id of ['streckenlast.3-23', 'seil.4-1', 'einzelkraft.5-2'])
+  test(`Lagerkräfte ${id}: erst freischneiden, dann rechnen`, async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-lager/${id}`)
+    await expect(page.getByRole('heading', { name: 'Freischneiden' })).toBeVisible()
+    await expect(page.locator('#question')).toContainText('Erst freischneiden, dann rechnen')
+    await expect(answers(page)).toHaveCount(4)
+    await expect(answers(page).first().getByTestId('statics-choice').locator('[data-reaction]').first()).toBeVisible()
+    await expectCleanPage(page, `${id} Freischneiden`)
+    const count = await answers(page).count()
+    for (let i = 0; i < count; i++) {
+      await answers(page).nth(i).click()
+      await correctFeedback(page).or(wrongFeedback(page)).waitFor()
+      if (await wrongFeedback(page).isVisible()) break
+    }
+    await expect(wrongFeedback(page)).toBeVisible()
+    await expect(page.getByText(/einwertig|Festlager|Moment|entfernen|Lager|Kraft|Seil|Last/).first()).toBeVisible()
+    await expectCleanPage(page, `${id} falsches Bild`)
+    await solveStep(page)
+    await expect(page.getByText(/Unbekannt/).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.getByRole('heading', { name: 'Freischneiden' })).toHaveCount(0)
+    await expectCleanPage(page, `${id} nach dem Freischneiden`)
     expect(errors).toEqual([])
   })
 

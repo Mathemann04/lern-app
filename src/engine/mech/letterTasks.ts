@@ -4,6 +4,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ONE, ZERO, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import type { TaskRef } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
+import { nounOfShape, withCutStep } from './lagerFrei.ts'
 import { type MistakeValue, type StaticsMistake, mistakeCaption, mistakeRng, pickMistake } from './mistake.ts'
 import { type MechBlock, frameTaskBlocks } from './frameTasks.ts'
 import {
@@ -1760,8 +1761,10 @@ export function buildLetterTask(ref: TaskRef): LetterTask {
     if (kind === 'grenzfall' && blocks.includes('einspannung')) continue
     const base = `tm-lager5:${ref.seed}:${kind}`
     for (let g = 0; g < 400; g++) {
-      const task = attempt(ref, blocks, main, kind, createRng(`${base}:geo:${g}`), createRng(`${base}:rng:${g}`))
-      if (task) {
+      const found = attempt(ref, blocks, main, kind, createRng(`${base}:geo:${g}`), createRng(`${base}:rng:${g}`))
+      if (found) {
+        // beginnt mit dem Freischneiden (Schritt 2d-3, eigener Zufall)
+        const task = withCutStep(found, nounOfShape(found.frame.shape))
         if (cache.size > 200) cache.clear()
         cache.set(k, task)
         return task

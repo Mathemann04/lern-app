@@ -20,7 +20,7 @@ import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
 import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
 import { FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
 import { CURVE_ERROR_RULES } from './curve/curveErrorRules.ts'
-import { MECH_ERROR_RULES } from './mech/errorRules.ts'
+import { LAGER_CUT_RULES, MECH_ERROR_RULES } from './mech/errorRules.ts'
 import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './phys/errorRules.ts'
 import { BEWEGUNG_MISCONCEPTIONS } from './phys/misconceptions/bewegung.ts'
 import { EINHEITEN_MISCONCEPTIONS } from './phys/misconceptions/einheiten.ts'
@@ -64,8 +64,9 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   funktionen: FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Funktion untersuchen (M13 Schritt 6a-1): Fehler mit Vorsilbe „unt-“
   untersuchen: CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
-  // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“
-  'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“; seit Schritt 2d-3 dazu die Fehler beim Freischneiden, die im ersten
+  // Schritt ab Stufe 3 vorkommen
+  'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-') || LAGER_CUT_RULES.includes(r.id)).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Freischneiden (M11 Schritt 2a): Fehler mit Vorsilbe „tm-frei-“
   'tm-frei': MECH_ERROR_RULES.filter((r) => r.id.startsWith('tm-frei-')).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   umstellen: [...REARRANGE_ERROR_RULES, ...FRACTION_ERROR_RULES.filter((r) => r.step === 'combine' || r.step === 'expand')],

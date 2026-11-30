@@ -214,7 +214,7 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
     }
   })
 
-  it('Schritte je Stufe: 1 eine Gleichung, 2 dazu schätzen und alle Lagerkräfte, 3 dazu Gleichung wählen und Probe', () => {
+  it('Schritte je Stufe: 1 eine Gleichung, 2 dazu schätzen und alle Lagerkräfte, 3 vorweg freischneiden, dazu Gleichung wählen und Probe', () => {
     for (const t of SAMPLE) {
       const ids = t.steps.map((st) => st.id)
       expect(ids).toContain('momente')
@@ -222,7 +222,9 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
       expect(ids.includes('ersatz')).toBe(t.beam.loads.some((l) => l.kind === 'line'))
       if (t.ref.level === 1) expect(ids.filter((id) => !['ersatz', 'welche', 'momente', 'wert'].includes(id))).toEqual([])
       if (t.ref.level >= 2) expect(ids).toContain('fy')
-      if (t.ref.level >= 2) expect(ids[0]).toBe('schaetzen')
+      // Stufe 3 beginnt mit dem Freischneiden (Schritt 2d-3), dann schätzen
+      expect(ids[0] === 'frei').toBe(t.ref.level === 3)
+      if (t.ref.level >= 2) expect(ids[t.ref.level === 3 ? 1 : 0]).toBe('schaetzen')
       expect(ids.includes('welche')).toBe(t.ref.level !== 2)
       expect(ids.includes('probe')).toBe(t.ref.level === 3)
       const fx = t.reactions.kind === 'festlos' ? t.reactions.festX : t.reactions.x
@@ -258,7 +260,9 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
       const texts = [t.instruction ?? '', t.note ?? '', t.resultText ?? '']
       for (const st of t.steps) {
         texts.push(st.question, st.hint, st.explanation.detailed, st.explanation.short)
-        for (const c of st.choices) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
+        // falsche Freikörperbilder (Schritt 2d-3) zeigen absichtlich Größen, die das Lager nicht hat (Moment im Festlager, zwei Kräfte
+        // im Loslager)
+        for (const c of st.choices) if (st.id !== 'frei' || c.correct) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
       }
       for (const text of texts)
         for (const m of text.matchAll(/F_\{[AB][xy]\}|F_[AB](?![\w{])|M_[AB](?![\w{])/g)) expect(allowed.has(m[0]), `${formatTaskNumber(t.ref)}: ${m[0]} in „${text}“`).toBe(true)

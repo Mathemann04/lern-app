@@ -4,6 +4,7 @@ import { type Rng, createRng } from '../random/rng.ts'
 import { type Rational, ZERO, isZero, rat, ratAbs, ratAdd, ratDiv, ratEq, ratMul, ratNeg, ratSign, ratSub, ratToNumber } from '../rational.ts'
 import { type Level, type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
+import { NOUN_BALKEN, withCutStep } from './lagerFrei.ts'
 import { type BeamFigure, beamFigure } from './figure.ts'
 import { type MechAnswer, type MechFollow, UNIT_KN, UNIT_KNM, freeWrongs } from './free.ts'
 import { type MistakeValue, type StaticsMistake, mistakeCaption, mistakeRng, pickMistake } from './mistake.ts'
@@ -954,8 +955,10 @@ export function buildLagerTask(ref: TaskRef): MechTask {
   for (let g = 0; g < 60; g++) {
     const mag = createRng(`${base}:mag:${g}`)
     for (let k = 0; k < 40; k++) {
-      const task = attempt(ref, blocks, createRng(`${base}:geo:${g}`), mag)
-      if (task) {
+      const found = attempt(ref, blocks, createRng(`${base}:geo:${g}`), mag)
+      if (found) {
+        // Stufe 3 beginnt mit dem Freischneiden (Schritt 2d-3, eigener Zufall)
+        const task = ref.level >= 3 ? withCutStep(found, NOUN_BALKEN) : found
         if (cache.size > 200) cache.clear()
         cache.set(key, task)
         return task

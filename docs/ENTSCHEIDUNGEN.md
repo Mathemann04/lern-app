@@ -3774,6 +3774,21 @@ Neue Entscheidungen unten anfügen.
     Formeln der Formel- und Ansatzschritte werden mit dem Formel-Leser an den wahren Werten ausgewertet (die richtige stimmt, keine
     falsche; falsche Formeln geben den Wert, mit dem der nächste Zahlenschritt weiterrechnet), die Pfeile v und a zeigen in die
     Bewegungsrichtung, „rutscht nicht“ steht nur bei $\tan\alpha \le \mu_\mathrm{H}$.
+- 30.11.2026: M11 Schritt 2d-3 (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Freischneiden als erster Schritt** der Lagerkraft-Aufgaben in den Stufen 3, 4 und 5 (vor dem Schätzen bzw. dem Ersetzen der
+    Streckenlast, beim Überlagern vor dem ersten Lastfall): „Erst freischneiden, dann rechnen: Welches Freikörperbild des Balkens ist
+    richtig?“ unter vier Bildern wie in Stufe 2 des Freischneidens. Die Stufen 1 und 2 bleiben ohne: Dort geht es zuerst ums Rechnen.
+  - **Dieselben falschen Bilder wie beim Freischneiden** (`wrongVariants` aus `freeBody.ts`): ein Lager falsch ersetzt, eine Last
+    vergessen, die Lager stehen gelassen, beim Seil über die Rolle $G$ senkrecht oder auf Druck. Ein Fehler kommt sicher vom besonderen
+    Lager (Einspannung, schräges Loslager, Pendelstütze, Seil, Seil über die Rolle), gibt es keins, von einem zufälligen. Keine neuen
+    Fehler und Karten; die acht Fehler des Schritts (`LAGER_CUT_RULES`) stehen zusätzlich im Katalog der Lagerkräfte, damit der
+    Fortschritt sie dort zeigt (wie bei anderen Themen, die Fehler eines Nachbarthemas mitbenutzen).
+  - **Eigener Zufall** (`tm-lager-frei:Stufe:Nummer`); der Schritt kommt erst zur fertigen Aufgabe dazu. So bleiben alle übrigen
+    Schritte, Ergebnisse und typischen Fehler einer Nummer genau wie vorher.
+  - **Frei nicht:** Im freien Modus tippt man weiter nur die Ergebnisse ein, der Lösungsweg zeigt das Freischneiden als ersten Schritt.
+    Pfeile setzen vor dem Eintippen wäre ein eigener Ausbau; die Tätigkeit „Freischneiden“ übt das schon frei.
+  - Stufe 3 rechnet am Balken der Stufen 1 bis 3; für die Bilder wird er als ebenes Tragwerk gezeichnet wie beim Freischneiden, die
+    Kraft im Loslager drückt dort von unten.
 - 30.11.2026 (M13 Schritt 9, Spur A, lokal ohne GitHub, Sitzung entschieden): **Ganze Probeklausur.**
   - Name „Ganze Klausur“, Schlüssel `mathe-ganz`, auf der Klausur-Karte und im Überblick vor den beiden Hälften (sie ist die Probe für
     die echte Klausur).
