@@ -11,9 +11,17 @@ import type { Level } from '../src/engine/tasks/taskNumber.ts'
 
 const COURSE = 'phys-kraefte'
 
-// erste Aufgabennummer, deren Form so beginnt (die Engine aus src/ rechnet sie aus)
+// erste Aufgabennummer, deren Form so beginnt (die Engine aus src/ rechnet sie aus). Bei der Neigung aus Maßen eine, in der beide
+// Maßlinien zu sehen sind: Kürzere als 12 Bildpunkte (Höhe bei 5 % Steigung) zeigt das Bild nicht (seit 3c-2 verteilen sich die Nummern
+// der Tätigkeit anders)
 function seedOf(form: string, level: Level): string {
-  for (let seed = 10001; seed < 60000; seed++) if (PHYS_CALCS.generatedCalc(COURSE, { level, seed })!.form.startsWith(form)) return `${level}-${seed}`
+  for (let seed = 10001; seed < 60000; seed++) {
+    const calc = PHYS_CALCS.generatedCalc(COURSE, { level, seed })!
+    if (!calc.form.startsWith(form)) continue
+    const spans = calc.task.steps[0].forces?.props.flatMap((p) => (p.kind === 'span' ? [Math.hypot(p.to.x - p.from.x, p.to.y - p.from.y)] : [])) ?? []
+    if (form.includes('neigung') && spans.some((l) => l < 14)) continue
+    return `${level}-${seed}`
+  }
   throw new Error(`Keine Aufgabe ${form} in Stufe ${level}`)
 }
 
