@@ -617,6 +617,19 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   },
 ]
 
+// Fehler beim Freischneiden, die seit Schritt 2d-3 auch in den Lagerkraft-Aufgaben vorkommen (erster Schritt ab Stufe 3,
+// lagerFrei.ts); sie gehören darum auch zum Katalog der Lagerkräfte (errorCatalog.ts), damit der Fortschritt sie dort zeigt
+export const LAGER_CUT_RULES: readonly string[] = [
+  'tm-frei-vergessen',
+  'tm-frei-moment',
+  'tm-frei-einspannung',
+  'tm-frei-zwei',
+  'tm-frei-richtung',
+  'tm-frei-seil-druck',
+  'tm-frei-rolle',
+  'tm-frei-lager-bleibt',
+]
+
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))
 
 export function mechErrorRule(id: string): MechErrorRule {

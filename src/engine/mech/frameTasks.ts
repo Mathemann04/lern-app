@@ -3,6 +3,7 @@ import type { Choice, GuidedStep, GuidedTaskBase } from '../guided/types.ts'
 import { type Rng, createRng } from '../random/rng.ts'
 import { type TaskRef, seedBlock } from '../tasks/taskNumber.ts'
 import { mechErrorRule } from './errorRules.ts'
+import { nounOfShape, withCutStep } from './lagerFrei.ts'
 import { type MechAnswer, type MechFollow, UNIT_DEG, UNIT_KN, UNIT_KNM, freeWrongs } from './free.ts'
 import { type MistakeValue, type StaticsMistake, mistakeCaption, mistakeRng, pickMistake } from './mistake.ts'
 import {
@@ -1357,8 +1358,10 @@ export function buildFrameTask(ref: TaskRef): FrameTask {
   for (let g = 0; g < 80; g++) {
     const mag = createRng(`${base}:mag:${g}`)
     for (let i = 0; i < 30; i++) {
-      const task = attempt(ref, blocks, createRng(`${base}:geo:${g}`), mag)
-      if (task) {
+      const found = attempt(ref, blocks, createRng(`${base}:geo:${g}`), mag)
+      if (found) {
+        // beginnt mit dem Freischneiden (Schritt 2d-3, eigener Zufall)
+        const task = withCutStep(found, nounOfShape(found.frame.shape))
         if (cache.size > 200) cache.clear()
         cache.set(k, task)
         return task

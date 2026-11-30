@@ -218,11 +218,13 @@ describe('Lagerkräfte Stufe 4: Schritte und Fehler', () => {
     }
   })
 
-  it('Reihenfolge der Schritte: schätzen, ersetzen, Gleichung wählen und aufstellen, ausrechnen, Kräfte, Betrag, Probe', () => {
-    const ORDER = ['schaetzen', 'ersatz', 'welche', 'momente', 'wert', 'fy', 'fx', 'betrag', 'probe']
+  it('Reihenfolge der Schritte: freischneiden, schätzen, ersetzen, Gleichung wählen und aufstellen, ausrechnen, Kräfte, Betrag, Probe', () => {
+    const ORDER = ['frei', 'schaetzen', 'ersatz', 'welche', 'momente', 'wert', 'fy', 'fx', 'betrag', 'probe']
     for (const t of SAMPLE) {
       const ids = t.steps.map((s) => s.id)
       expect(ids.map((id) => ORDER.indexOf(id))).toEqual([...ids.map((id) => ORDER.indexOf(id))].sort((a, b) => a - b))
+      expect(ids.every((id) => ORDER.includes(id)), formatTaskNumber(t.ref)).toBe(true)
+      expect(ids[0]).toBe('frei')
       for (const id of ['welche', 'momente', 'wert', 'fy', 'probe']) expect(ids, formatTaskNumber(t.ref)).toContain(id)
       expect(ids.includes('ersatz')).toBe(t.frame.loads.some((l) => l.kind === 'line'))
       const fx = valueOf(t, `F_{${t.target.about}x}`)
@@ -244,7 +246,9 @@ describe('Lagerkräfte Stufe 4: Schritte und Fehler', () => {
       const texts = [t.instruction ?? '', t.note ?? '', t.resultText ?? '']
       for (const st of t.steps) {
         texts.push(st.question, st.hint, st.explanation.detailed, st.explanation.short)
-        for (const c of st.choices) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
+        // falsche Freikörperbilder (Schritt 2d-3) zeigen absichtlich Größen, die das Lager nicht hat (Moment im Festlager, zwei Kräfte
+        // im Loslager)
+        for (const c of st.choices) if (st.id !== 'frei' || c.correct) texts.push(c.content, c.whyWrong?.detailed ?? '', c.whyWrong?.short ?? '')
       }
       for (const text of texts)
         for (const m of text.matchAll(/F_\{[AB][xy]\}|F_[AB](?![\w{])|M_[AB](?![\w{])/g)) expect(allowed.has(m[0]), `${formatTaskNumber(t.ref)}: ${m[0]} in „${text}“`).toBe(true)
