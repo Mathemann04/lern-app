@@ -52,4 +52,19 @@ export const ZUG_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'wk-mis-zv-ag-lueders', name: 'Gleichmaßdehnung am Ende des Lüdersbereichs', wrongText: T`Die Gleichmaßdehnung $A_g$ liest man am Ende des Lüdersbereichs ab.` },
   { id: 'wk-mis-zv-e-aus-rp', name: 'E-Modul aus Dehngrenze und 0,2 %', wrongText: T`Den E-Modul erhält man, indem man $R_{p0,2}$ durch $0{,}2\,\%$ teilt.` },
   { id: 'wk-mis-zv-e-prozent', name: T`Dehnung in Prozent in $E = \frac{\sigma}{\varepsilon}$`, wrongText: T`In $E = \frac{\sigma}{\varepsilon}$ setzt man die Dehnung in Prozent ein, also $0{,}1$ statt $0{,}001$.` },
+  // Maschine und Ablauf (Schritt 4a-2c)
+  { id: 'wk-mis-zv-ma-misst-spannung', name: 'Spannung oder Dehnung direkt gemessen', wrongText: T`Die Kraftmesszelle misst die Spannung $\sigma$ in der Probe direkt.` },
+  { id: 'wk-mis-zv-ma-kraft-weg', name: 'Kraftmesszelle und Extensometer verwechselt', wrongText: 'Die Kraftmesszelle misst, wie weit sich die Probe verlängert.' },
+  { id: 'wk-mis-zv-ma-traversenweg', name: 'Weg der Traverse gleich Verlängerung der Messlänge', wrongText: 'Der Weg der Traverse ist genau die Verlängerung der Messlänge.' },
+  { id: 'wk-mis-zv-ma-beide-fahren', name: 'Verwechselt, was beim Ziehen fährt', wrongText: 'Beim Zugversuch fahren beide Traversen auseinander.' },
+  { id: 'wk-mis-zv-ma-spannzeug-misst', name: 'Das Spannzeug messe', wrongText: 'Das Spannzeug misst die Kraft, mit der es an der Probe zieht.' },
+  { id: 'wk-mis-zv-ma-extenso-vorher', name: 'Extensometer vor dem Einspannen', wrongText: 'Das Extensometer setzt man an, bevor die Probe eingespannt ist.' },
+  { id: 'wk-mis-zv-ma-pruefen-spaet', name: 'Schäden erst später prüfen', wrongText: 'Ob die Probe Schäden hat, prüft man erst nach dem Einspannen oder nach dem Versuch.' },
+  { id: 'wk-mis-zv-ma-kraft-konstant', name: 'Gleichmäßige Fahrt, gleiche Kraft', wrongText: 'Fährt die Traverse gleichmäßig, bleibt auch die Kraft gleich.' },
+  { id: 'wk-mis-zv-ma-schutz', name: 'Aufgabe der Schutztür verkannt', wrongText: 'Die Schutztür schützt die Probe vor Staub und Luftzug.' },
+  // Spannung, Dehnung und Kennwerte (Schritt 4a-2c)
+  { id: 'wk-mis-zv-steif-fest', name: 'Festerer Stahl sei steifer', wrongText: 'Ein Stahl mit höherer Festigkeit verformt sich unter derselben Last elastisch weniger.' },
+  { id: 'wk-mis-zv-a-laenge', name: 'Bruchdehnung hänge nicht von der Messlänge ab', wrongText: T`$A_5$ und $A_{10}$ eines Werkstoffs sind immer gleich groß.` },
+  { id: 'wk-mis-zv-wahre-faellt', name: T`Wahre Spannung falle nach $R_m$`, wrongText: T`Nach $R_m$ fällt auch die wahre Spannung $\frac{F}{S}$.` },
+  { id: 'wk-mis-zv-umformen-a', name: 'Gleichmäßig längen bis zur Bruchdehnung', wrongText: T`Ein Draht lässt sich bis kurz vor die Bruchdehnung $A$ gleichmäßig längen.` },
 ]

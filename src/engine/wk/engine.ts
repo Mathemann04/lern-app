@@ -20,6 +20,7 @@ import { ZUSTAND_TAP_GENERATORS } from './generators/zustandTippen.ts'
 import { ZUSTAND_LABEL_GENERATORS } from './generators/zustandBeschriften.ts'
 import { ZUG_ABLESEN_GENERATORS } from './generators/zugAblesen.ts'
 import { ZUG_HOOKE_GENERATORS } from './generators/zugHooke.ts'
+import { ZUG_MACHINE_GENERATORS } from './generators/zugMaschine.ts'
 import { ZUG_MESSWERTE_GENERATORS } from './generators/zugMesswerte.ts'
 import { ZUG_TAP_GENERATORS } from './generators/zugTippen.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
@@ -47,7 +48,7 @@ const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
   'wk-zustandsdiagramme': [...ZUSTAND_GENERATORS, ...ZUSTAND_TAP_GENERATORS, ...ZUSTAND_LABEL_GENERATORS],
   'wk-hebelgesetz': [...HEBEL_GENERATORS, ...HEBEL_WEG_GENERATORS, ...PROZENT_GENERATORS, ...GEFUEGE_BILD_GENERATORS, ...FESTIGKEIT_GENERATORS],
-  'wk-zugversuch': [...ZUG_HOOKE_GENERATORS, ...ZUG_TAP_GENERATORS, ...ZUG_MESSWERTE_GENERATORS, ...ZUG_ABLESEN_GENERATORS],
+  'wk-zugversuch': [...ZUG_HOOKE_GENERATORS, ...ZUG_TAP_GENERATORS, ...ZUG_MESSWERTE_GENERATORS, ...ZUG_ABLESEN_GENERATORS, ...ZUG_MACHINE_GENERATORS],
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

@@ -1246,25 +1246,26 @@ const zugLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze',
+    title: 'Zugprüfmaschine beschriften und Teile antippen, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze',
     examples: [String.raw`\sigma = \frac{F}{S_0}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten',
+    title: 'Sechs Teile der Maschine beschriften, Teil nach seiner Aufgabe finden, Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten',
     examples: [String.raw`\varepsilon = \frac{\sigma}{E}`, String.raw`Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`],
   },
   {
     level: 3,
     available: true,
-    title: 'Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen',
+    title: 'Acht Teile der Maschine beschriften, hervorgehobenes Teil und seine Aufgabe erkennen, Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen',
     examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`, String.raw`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \frac{\sigma}{E}`],
   },
 ]
 
-// Unterthemen des Zugversuchs; Maschine und Ablauf, Proben und Schraubenklassen, Werkstoffklassen vergleichen kommen mit 4a-2c und 4b
+// Unterthemen des Zugversuchs (Maschine und Ablauf seit 4a-2c); Proben und Schraubenklassen, Werkstoffklassen vergleichen kommen mit 4b
 const zugParts: CoursePart[] = [
+  { id: 'maschine', title: 'Maschine und Ablauf', levels: [1, 2, 3] },
   { id: 'hooke', title: 'Spannung, Dehnung und Hooke', levels: [1, 2, 3] },
   { id: 'kennwerte', title: 'Kennwerte aus Kurve und Messwerten', levels: [1, 2, 3] },
 ]
@@ -1872,7 +1873,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: WK_ZUG,
             title: 'Zugversuch',
-            description: 'Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve antippen, Dehngrenze; bald Maschine, Proben und Schrauben',
+            description: 'Zugprüfmaschine beschriften, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze; bald Proben und Schrauben',
             icon: 'materialTree',
             cards: WK_ZUG,
             levels: zugLevels,

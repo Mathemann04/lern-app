@@ -1,4 +1,4 @@
-import { tensileFigureId } from '../wk/figures.ts'
+import { machineFigureId, tensileFigureId } from '../wk/figures.ts'
 import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/generators/hebel.ts'
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
@@ -749,6 +749,45 @@ Probe: Der Stoff mit der größeren Molmasse hat mehr Gewichts- als Atomprozent,
       'wk-hebel-at-anderer',
     ],
   },
+  // ---------------------------------------------------------------- Zugversuch: Maschine und Ablauf (Schritt 4a-2c)
+  {
+    id: 'wk-zv-maschine',
+    topic: ZUG,
+    title: 'Zugprüfmaschine und Ablauf',
+    level: 1,
+    figures: [machineFigureId(), machineFigureId('ablauf')],
+    rules: [],
+    formulas: [T`\sigma = \frac{F}{S_0}`, T`\varepsilon = \frac{\Delta L}{L_0}`],
+    memo: 'Die Fahrtraverse fährt gleichmäßig und zieht an der Probe, die untere Traverse steht fest. Die Kraftmesszelle misst die Kraft, das Extensometer die Verlängerung an der Messlänge; Spannung und Dehnung rechnet die Software daraus. Ablauf: Probe prüfen, einspannen, Extensometer ansetzen, ziehen und messen, auswerten.',
+    note: T`Der Lastrahmen aus Sockel, Säulen und Kopfstück trägt Traversen und Antrieb und nimmt die Prüfkraft auf. Der Motor treibt die Fahrtraverse an (Ergänzung: meist über Spindeln in den Säulen), die Steuerung regelt ihn, mit der Handbedienung fährt man die Traverse beim Einrichten von Hand.
+Die Probe hängt zwischen zwei Spannzeugen; die halten nur fest und messen nichts. Die Kraftmesszelle sitzt in der Kette zwischen Fahrtraverse und oberem Spannzeug: Durch sie geht die ganze Zugkraft $F$. Das Extensometer greift mit zwei Schneiden an der Messlänge $L_0$ an und misst nur deren Verlängerung $\Delta L$; der Weg der Traverse enthielte auch, was Köpfe, Spannzeug und Rahmen nachgeben (Ergänzung).
+Die Software zeichnet $F$ und $\Delta L$ auf und macht daraus mit $S_0$ und $L_0$ die σ-ε-Kurve. Die Traverse fährt gleichmäßig, die Kraft aber nicht: Sie steigt elastisch steil, beim Fließen langsam und fällt nach dem Maximum, wenn die Probe einschnürt.
+Die Schutztür schützt die Menschen vor Bruchstücken (Ergänzung: Beim Bruch federn Probe und Maschine schlagartig zurück).`,
+    when: 'Wenn nach den Teilen der Zugprüfmaschine, ihren Aufgaben oder dem Ablauf des Zugversuchs gefragt ist.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-maschine', level: 1, seed: 1, sub: 'beschriften' } },
+      { wk: { course: ZUG, kind: 'zv-maschine', level: 2, seed: 2, sub: 'tippen' } },
+      { wk: { course: ZUG, kind: 'zv-maschine', level: 3, seed: 3, sub: 'teil' } },
+    ],
+    errors: [
+      'wk-mis-zv-ma-misst-spannung',
+      'wk-mis-zv-ma-kraft-weg',
+      'wk-mis-zv-ma-traversenweg',
+      'wk-mis-zv-ma-beide-fahren',
+      'wk-mis-zv-ma-spannzeug-misst',
+      'wk-mis-zv-ma-extenso-vorher',
+      'wk-mis-zv-ma-pruefen-spaet',
+      'wk-mis-zv-ma-kraft-konstant',
+      'wk-mis-zv-ma-schutz',
+      'wk-zv-ma-traverse',
+      'wk-zv-ma-kraft-weg',
+      'wk-zv-ma-spannzeug',
+      'wk-zv-ma-rahmen',
+      'wk-zv-ma-antrieb',
+      'wk-zv-ma-bedienung',
+      'wk-zv-ma-verwechselt',
+    ],
+  },
   // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)
   {
     id: 'wk-zv-hooke',
@@ -777,6 +816,7 @@ Härte ist etwas anderes: der Widerstand gegen das Eindringen eines härteren K�
       { wk: { course: ZUG, kind: 'zv-hooke', level: 3, seed: 3, sub: 'kraft' } },
     ],
     errors: [
+      'wk-mis-zv-steif-fest',
       'wk-mis-zv-spannung-kraft',
       'wk-mis-zv-spannung-dehnung',
       'wk-mis-zv-dehnung-einheit',
@@ -833,6 +873,7 @@ Festigkeit heißt: höchste Spannung ohne Versagen, und Versagen ist Bruch oder 
       { wk: { course: ZUG, kind: 'zv-tippen', level: 2, seed: 5, sub: 'aus' } },
     ],
     errors: [
+      'wk-mis-zv-wahre-faellt',
       'wk-mis-zv-lueders-elastisch',
       'wk-mis-zv-bleibend-einschnuerung',
       'wk-mis-zv-einschnuerung-re',
@@ -901,6 +942,7 @@ Das Streckgrenzenverhältnis ist kleiner als 1; bei ausgeprägter Streckgrenze s
       { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 3, sub: 'messreihe' } },
     ],
     errors: [
+      'wk-mis-zv-a-laenge',
       'wk-mis-zv-z-sproede',
       'wk-mis-zv-z-dehnung',
       'wk-mis-zv-z-rest',
@@ -946,7 +988,13 @@ Ein kleiner E-Modul heißt bei gleicher Spannung mehr Rückfederung: Aluminium f
       { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 5, sub: 'rueckfederung' } },
       { wk: { course: ZUG, kind: 'zv-messwerte', level: 3, seed: 6, sub: 'umformen' } },
     ],
-    errors: ['wk-mis-zv-entlastung-kurve', 'wk-zv-bl-gesamt', 'wk-zv-bl-vorzeichen', 'wk-zv-bl-elastisch'],
+    errors: [
+      'wk-mis-zv-umformen-a',
+      'wk-mis-zv-entlastung-kurve',
+      'wk-zv-bl-gesamt',
+      'wk-zv-bl-vorzeichen',
+      'wk-zv-bl-elastisch',
+    ],
   },
   // ---------------------------------------------------------------- Zugversuch: Kennwerte aus der Kurve ablesen (Schritt 4a-2b)
   {

@@ -3,6 +3,7 @@ import { courseById, partsAvailable } from '../../ui/catalog.ts'
 import { cardById, cardsInTopic } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
+import { stepShowsError } from '../guided/match.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { readNumber } from '../quantity/numberDe.ts'
 import type { Calc } from '../quiz/calc.ts'
@@ -49,8 +50,8 @@ const known = new Set(misconceptions.map((m) => m.id))
 const live = bank.questions.filter((q) => !bank.retired.includes(q.no))
 const RULES = WK_ERROR_RULES.filter((r) => r.course === COURSE)
 
-// Schritt 4a-1: sechs Wissensfragen je Stufe (15 kommen mit 4a-2)
-const MIN_PER_LEVEL = 12
+// seit Schritt 4a-2c mindestens 25 Wissensfragen je Stufe (Entscheidung des Nutzers, 29.11.2026)
+const MIN_PER_LEVEL = 25
 
 function expectRenderable(text: string, context: string) {
   expect(text.trim(), context).not.toBe('')
@@ -187,6 +188,13 @@ const FORBIDDEN: readonly RegExp[] = [
   /große Brucheinschnürung \$?Z?\$? ?zeigt einen spröden/i,
   /je näher die Streckgrenze an der Zugfestigkeit liegt, desto besser/i,
   /Entlasten läuft die Probe auf der σ-ε-Kurve zurück/i,
+  // seit Schritt 4a-2c
+  /Kraftmesszelle misst die Spannung/i,
+  /Weg der Traverse ist genau die Verlängerung/i,
+  /fahren beide Traversen/i,
+  /Spannzeug misst/i,
+  /höherer Festigkeit verformt sich unter derselben Last elastisch weniger/i,
+  /fällt auch die wahre Spannung/i,
 ]
 
 describe('Zugversuch: verbotene richtige Antworten', () => {
@@ -521,7 +529,7 @@ describe('Zugversuch: Fehler, Karten und gezieltes Üben', () => {
       expect(ref, id).not.toBeNull()
       if (!ref || id.startsWith('wk-mis-')) continue
       const calc = WK_CALCS.generatedCalc(COURSE, ref, id)
-      if (calc) expect(calc.task.steps.some((x) => x.choices.some((c) => c.errorRuleId === id)), id).toBe(true)
+      if (calc) expect(calc.task.steps.some((x) => stepShowsError(x, id)), id).toBe(true)
     }
     expect(wkErrorRule('wk-zv-kn').course).toBe(COURSE)
   })
@@ -532,8 +540,8 @@ describe('Zugversuch: Fehler, Karten und gezieltes Üben', () => {
     for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) expect(wkFigureById(id), `${card.id}: ${id}`).toBeDefined()
   })
 
-  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 bis 4a-2b): seit 4a-2b vier Rechenarten (Grundlagen drei),
-  // gemessen 45, 61 und 58 Formen, höchstens 14-mal dieselbe; mehr Formen mit 4b
+  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 bis 4a-2c): seit 4a-2c fünf Rechenarten (Grundlagen vier),
+  // gemessen 66, 89 und 78 Formen, höchstens 12-mal dieselbe; mehr Formen mit 4b
   it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 30 Formen unter 200, keine öfter als 20-mal)', (level) => {
     const forms = new Map<string, number>()
     for (let s = 0; s < 200; s++) {
