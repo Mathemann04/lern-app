@@ -442,7 +442,8 @@ Pull Request.
      - **8b-4:** Bild $f$, $f'$, $f''$ untereinander (Nullstellen von $f'$ unter den Extrema, von $f''$ unter den Wendepunkten). **Fertig**
        (29.11.2026), Einzelheiten unten unter „f, f′ und f″ untereinander: so gebaut“.
      - **8b-5:** Probeklausur „Nur Analysis“. **Fertig** (29.11.2026), Einzelheiten unten unter „Probeklausur Nur Analysis: so gebaut“.
-9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen.
+9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen. **Fertig** (30.11.2026), Einzelheiten unten unter
+   „Ganze Probeklausur: so gebaut“.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
     Texte, Oberfläche), Doku, ROADMAP.
 
@@ -2058,6 +2059,28 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   Tablet zwei je Zeile), im Klausur-Überblick je ein Abschnitt. Gespeichert ist immer nur eine laufende Probeklausur: Läuft noch eine
   andere (auch in Chemie), zeigt das Deckblatt sie mit „Dort weiterschreiben“, und „Klausur beginnen“ fragt erst nach.
 - **Nebenbei behoben:** Halbe Punkte in der Überschrift einer Aufgabe und in der Navigation der Auswertung mit Komma („10,5 Punkte“).
+
+## Ganze Probeklausur: so gebaut (Schritt 9)
+
+- **Aufgaben:** alle 13 Bausteine in der Reihenfolge der Klausur, 90 Minuten, genau 100 Punkte, Schlüssel `mathe-ganz`, Name „Ganze
+  Klausur“. „Graph ablesen“ und „Umkehrfunktion“ kommen so oft wie in den 16 Altklausuren (13 bzw. 8 von 16, nicht 7 bzw. 5 von 9 wie
+  früher geschätzt); ob sie dabei sind, entscheidet die Nummer (`MathMockSpec.sometimes`). So sind es 11 bis 13 Aufgaben. Ohne beide
+  haben die übrigen elf im Schnitt etwa 95 Punkte, mit beiden etwa 106; die Wahl unter allen genauen Wahlen ist zufällig (`spread`) wie
+  bei „Nur Analysis“.
+- **Keine zusammengelegten Aufgaben:** Der Plan erlaubte, kleine Bausteine wie in der Klausur in einer Aufgabe zu bündeln (z. B. die
+  Inverse in der Matrizen-Aufgabe, dann 10 bis 12 Aufgaben). Jeder Baustein bleibt eine eigene Aufgabe, weil Auswertung, „wie sicher“
+  im Überblick und Wiederholung je Baustein zählen (Entscheidung 30.11.2026).
+- **Deckblatt:** Zeit, Punkte, „11–13“ Aufgaben, die Bausteine mit „(nicht in jeder Klausur)“; mit Nummer (z. B. aus dem Verlauf) genau die
+  Aufgaben dieser Klausur, nummeriert. Formelsammlung: erst Analysis, dann lineare Algebra. Auswertung: die Punkte selbst („Bestanden ist
+  die Klausur ab 40 von 100 Punkten …“), keine Hochrechnung, keine Note.
+- **Schnell genug:** Eine ganze Probeklausur zu bauen dauert am PC etwa 0,3 s. „Klausur beginnen“ probiert darum nur drei Nummern
+  (`candidates`, sonst sechs) und zeigt währenddessen „Wird vorbereitet …“; mit drei Probeklausuren im Verlauf am PC 0,3 bis 1,2 s. Ganz
+  ohne Wiederholung geht es ohnehin selten: Die groben Formen der linearen Algebra haben nur wenige Arten (gegen die letzten drei meist
+  1 bis 3 gleiche).
+- **Klausur-Karte:** fünf Kacheln (Wiederholen, ganze Klausur, die beiden Hälften, Überblick); ab Tablet zwei je Zeile, der Überblick
+  über die ganze letzte Zeile. Während der Klausur am Handy die Knöpfe der Aufgaben in zwei gleich langen Zeilen, ab Laptop in einer.
+- **Nebenbei behoben:** Die Klausuraufgabe „Determinante mit Parameter“ gab nach 200 Versuchen auf; bei etwa 2 von 1000 Nummern
+  (z. B. 229651) reichte das nicht, dann brach auch die Probeklausur ab. Jetzt bis zu 2000 Versuche, frühere Nummern behalten ihre Aufgabe.
 
 ## Bekannte Risiken
 

@@ -111,6 +111,14 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   `recentMockForms` → `pickMockIdFor(key, recent, known)`. `MockSpec.scope` (Satzteil „linearen Algebra“/„Analysis“),
   `MATH_FORMULA_CARDS[key]`, `FormulaList` benennt Ordner über `courseOfCards`. Karte: je Probeklausur eine Kachel; Deckblatt zeigt
   eine andere laufende (`other`, „Andere offene Probeklausur“) und fragt vor dem Start nach.
+  Seit Schritt 9 `MATH_FULL_MOCK` (`mathe-ganz`, „Ganze Klausur“, 13 Bausteine, 90 Minuten, 100 Punkte, in `MATH_MOCKS` und im Katalog
+  zuerst): `sometimes` (Baustein → Anteil der Altklausuren, 2: 13/16, 3: 8/16; `blocksOf` entscheidet mit dem Zufall der Nummer vor dem
+  Ziehen, darum 11 bis 13 Aufgaben, `MockTask.block` und `no` passen dazu), `candidates: 3` (`pickMockIdFor`, sonst 6). Katalog
+  `MockSpec.optional` (Test gegen `sometimes` und `count/of`). Deckblatt: „11–13“, Liste mit „(nicht in jeder Klausur)“, mit Nummer die
+  Aufgaben dieser Klausur; „Klausur beginnen“ zeigt „Wird vorbereitet …“ und rechnet nach dem nächsten Zeichnen. `TaskNav`: mehr als
+  sieben Knöpfe am Handy in zwei gleich langen Zeilen (CSS-Variablen `--nav-phone`, `--nav-all`). `mathPassText` ohne Hochrechnung,
+  wenn die Klausur 100 Punkte hat. Kachel „Klausur-Überblick“ über zwei Spalten, wenn die Zahl der Kacheln ungerade ist. Aufgabe 13
+  `buildDetExam` mit bis zu 2000 Versuchen (vorher 200: etwa 2 von 1000 Nummern ohne Aufgabe, z. B. 229651).
 - Aufgabe 7 `limit.ts` (M13 Schritt 3c, „Grenzwert mit L’Hospital“): Arten aus der Tätigkeit „Grenzwerte“ über
   `buildLimitTask(ref, kind)` (`analysis/limitTasks.ts`), Listen mit Gewicht `SINGLE` (hosp2, hospMix, hosp3, hosp1, hospAt,
   diffRecip, prodLog, prodInf, prodExp) und für zwei Grenzwerte (etwa ein Viertel, `chooseKinds` einmal je Nummer) `FIRST`
