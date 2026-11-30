@@ -295,6 +295,18 @@ describe('Probeklausur im Katalog (S9)', () => {
     }
     const keys = SUBJECTS.flatMap(mocksOf).map((m) => m.key)
     expect(new Set(keys).size).toBe(keys.length)
+    // ganze Probeklausur (Schritt 9): Bausteine, die nicht jedes Mal kommen, so oft wie in den Altklausuren (count von of)
+    const blocks = mathe.examBlocks!
+    for (const m of mocks) {
+      const spec = MATH_MOCKS.find((x) => x.key === m.key)!
+      expect(Object.keys(spec.sometimes ?? {}).map(Number), m.key).toEqual([...(m.optional ?? [])])
+      for (const b of m.optional ?? []) {
+        expect(spec.sometimes![b], `${m.key}: ${b}`).toBe(blocks.blocks.find((x) => x.task === b)!.count! / blocks.of!)
+        expect(m.blocks).toContain(b)
+      }
+    }
+    expect(mocks[0]).toMatchObject({ key: 'mathe-ganz', minutes: blocks.minutes, points: blocks.points, optional: [2, 3] })
+    expect(mocks[0].blocks).toEqual(blocks.blocks.map((b) => b.task))
     expect(mockInfoOf('chemie')).toMatchObject({ key: 'chemie', part: 1, blocks: [1, 2, 3, 4, 5] })
   })
 })

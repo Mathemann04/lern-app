@@ -47,5 +47,9 @@ describe('Formelsammlung', () => {
 
   it('Mathe: jede Probeklausur hat ihre Formelsammlung', () => {
     expect(Object.keys(MATH_FORMULA_CARDS).sort()).toEqual(MATH_MOCKS.map((m) => m.key).sort())
+    // die ganze Probeklausur (Schritt 9): beide Hälften, erst Analysis, keine Karte doppelt
+    const full = MATH_FORMULA_CARDS['mathe-ganz']
+    expect(full).toEqual([...MATH_AN_FORMULA_CARDS, ...MATH_LA_FORMULA_CARDS])
+    expect(new Set(full).size).toBe(full.length)
   })
 })
