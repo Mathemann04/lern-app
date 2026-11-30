@@ -3797,3 +3797,15 @@ Neue Entscheidungen unten anfügen.
     „Normalkraft beim schrägen Ziehen nicht angepasst“ statt des Fehlers der schiefen Ebene (dessen Text spricht von der Ebene).
   - **Fragen in eigener Datei** `phys/bank/reibung.ts` (die Datei der Kräfte wurde zu groß), Nummern ab 1121; Notizen in der neuen
     Regeldatei `.claude/rules/physik-reibung.md` (`physik-kraefte.md` ist nahe an der Grenze von 30 000 Zeichen).
+  - **Nach der unabhängigen Prüfung** (alle Ergebnisse und falschen Werte stimmten): Die Antwort „Nein: $F$ ist kleiner als die
+    Gewichtskraft“ stand auch da, wenn $F$ größer war (Gummimatte mit $\mu > 1$); jetzt nur, wo der Vergleich stimmt, sonst ein anderer
+    falscher Schluss. Schräg gezogen „gleitet“ der Körper nur noch mit einer Kraft, die mindestens für gleichförmiges Gleiten reicht
+    (vorher oft weit darunter); dieselbe Kraft auch bei der Normalkraft, deren Ergebnisbild jetzt die Reibung zeigt. Beim Ausgleiten und
+    Bremsen zeigt das Bild kein Seil mehr. Bildunterschrift und Vorlesesatz sagen bei schräger Kraft „so groß wie der Teil der Kraft längs
+    des Bodens“ statt „so groß wie der Zug“, bei geschobenen Körpern überall „Kraft“ statt „Zug“; Regler „Kraft verändern“, Knopf „Kraft
+    langsam steigern“. Sechs Fehlertexte verrieten die Antwort ihres Schritts (günstigster Winkel, ABS, Messung vertauscht, Kehrwert der
+    Reibungszahl, Wagen und Ladung, Vorzeichen quer zum Boden): jetzt als Probe oder Rückfrage. Neuer Fehler „günstigster Winkel mit
+    $\sin\beta = \mu$“ statt „sin und cos vertauscht“ (dessen Text spricht von Komponenten). „Ruck“ heißt in den Bewegungen die Änderung der
+    Beschleunigung; die Aufgabe heißt darum „Beschleunigung beim Losreißen“. Neue Tests: Einheitenfehler in der richtigen Richtung, falsche
+    Werte auch in Zwischenschritten, jeder Vergleich in einer Antwort stimmt mit den Zahlen, „gleitet“ nur bei genug Kraft, keine Erklärung
+    einer falschen Antwort enthält die richtige.
