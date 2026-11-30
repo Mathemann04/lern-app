@@ -158,8 +158,8 @@ export function ExamStartCard({ subject, withSubject = false }: { subject: Subje
 
 // Mathe (M13): Klausur aus Bausteinen. „Wiederholen“ führt zur am längsten fälligen Klausuraufgabe (Aufgaben unter 80 %
 // der Punkte kommen am nächsten Tag wieder, state/reviews.ts), je Probeklausur eine Kachel „Probeklausur“ („Nur lineare
-// Algebra“ seit Schritt 2, „Nur Analysis“ seit Schritt 8b-5; läuft eine: weiterschreiben; mit zwei Probeklausuren vier
-// Kacheln, ab sm zwei je Zeile)
+// Algebra“ seit Schritt 2, „Nur Analysis“ seit Schritt 8b-5, „Ganze Klausur“ seit Schritt 9 zuerst; läuft eine:
+// weiterschreiben; ab sm zwei Kacheln je Zeile)
 function BlockExamCard({ subject }: { subject: Subject }) {
   const tile = 'flex min-h-11 flex-col justify-center rounded-xl px-3 py-2.5'
   const session = useMockSession()
@@ -232,7 +232,8 @@ function BlockExamCard({ subject }: { subject: Subject }) {
             </div>
           </li>
         )}
-        <li>
+        {/* mit drei Probeklausuren (Mathe seit Schritt 9) fünf Kacheln: der Überblick füllt ab sm die letzte Zeile */}
+        <li className={mocks.length > 1 && mocks.length % 2 === 1 ? 'sm:col-span-2' : undefined}>
           <a href={examOverviewHref(subject.id)} className={`${tile} h-full border border-accent-200 bg-surface transition-colors hover:border-accent-600`}>
             <span className="font-semibold">Klausur-Überblick</span>
             <span className="text-sm text-pretty text-zinc-600">

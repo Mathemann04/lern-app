@@ -20,7 +20,7 @@ export function examErrorInfo(id: string): { name: string; why?: Explanation } |
   return chemErrorInfo(id) ?? mathErrorInfo(id) ?? wkErrorInfo(id)
 }
 
-// Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“, „mathe-la“ oder „mathe-an“) und dieser Nummer
+// Probeklausur mit diesem Schlüssel (#/probeklausur/<key>: „chemie“, „mathe-ganz“, „mathe-la“ oder „mathe-an“) und dieser Nummer
 export function mockExamFor(key: string, id: number): MockExam | null {
   if (key === 'chemie') return chemMockExam(id)
   const math = MATH_MOCKS.find((m) => m.key === key)
@@ -31,7 +31,7 @@ export function mockExamFor(key: string, id: number): MockExam | null {
 // die im Verlauf gespeicherten groben Formen je Nummer)
 export function pickMockIdFor(key: string, recent: readonly number[], known?: ReadonlyMap<number, readonly string[]>): number {
   const math = MATH_MOCKS.find((m) => m.key === key)
-  return math ? pickMathMockId(math, recent, Math.random, 6, known) : pickMockId(recent)
+  return math ? pickMathMockId(math, recent, Math.random, math.candidates ?? 6, known) : pickMockId(recent)
 }
 
 // grobe Formen der Aufgaben einer Probeklausur für den Verlauf (nur Mathe; Chemie wählt über die Stoffe)

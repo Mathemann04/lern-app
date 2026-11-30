@@ -81,8 +81,10 @@ export const MATH_AN_FORMULA_CARDS: readonly string[] = [
   'unt-tangente',
 ]
 
-// Formelsammlung je Teil-Probeklausur in Mathe (Schlüssel wie in MATH_MOCKS); ein Test prüft, dass jede eine hat
+// Formelsammlung je Probeklausur in Mathe (Schlüssel wie in MATH_MOCKS); ein Test prüft, dass jede eine hat. Die ganze
+// Probeklausur (M13 Schritt 9) hat beide, in der Reihenfolge der Klausur: erst Analysis, dann lineare Algebra
 export const MATH_FORMULA_CARDS: Readonly<Record<string, readonly string[]>> = {
+  'mathe-ganz': [...MATH_AN_FORMULA_CARDS, ...MATH_LA_FORMULA_CARDS],
   'mathe-la': MATH_LA_FORMULA_CARDS,
   'mathe-an': MATH_AN_FORMULA_CARDS,
 }

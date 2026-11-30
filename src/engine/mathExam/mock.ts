@@ -1,6 +1,6 @@
 import { totalPoints } from '../exam/grade.ts'
 import type { MockExam, MockTask } from '../exam/mock.ts'
-import { createRng } from '../random/rng.ts'
+import { type Rng, createRng } from '../random/rng.ts'
 import { mathExamTask } from './index.ts'
 
 // Probeklausuren Mathematik MB1 (Plan M13, „Probeklausur“). Zuerst die Teil-Probeklausur „Nur lineare Algebra“
@@ -8,7 +8,7 @@ import { mathExamTask } from './index.ts'
 // und genau 50 Punkte (die Hälfte der echten Klausur). Seit Schritt 8b-5 „Nur Analysis“: alle sieben Bausteine der Analysis
 // (auch „Graph ablesen“ und „Umkehrfunktion“, die nicht jedes Jahr kommen), ebenso 45 Minuten und genau 50 Punkte.
 // Bestanden ist die echte Klausur ab 40 von 100 Punkten (Schätzung des Nutzers), für eine 1,0 braucht man etwa 90
-// (Altklausuren).
+// (Altklausuren). Seit Schritt 9 die ganze Probeklausur (90 Minuten, 100 Punkte, alle 13 Bausteine).
 
 export type MathMockSpec = {
   // Schlüssel der Probeklausur (Adresse #/probeklausur/<key>, Verlauf)
@@ -25,14 +25,41 @@ export type MathMockSpec = {
   // Bausteine, die nur eine Aufgabe ziehen (die übrigen gleichen die Punkte aus): „Ableitungen“ braucht zum Bauen etwa
   // 0,12 s, mit zwei oder drei Runden dauerte eine Probeklausur am PC sonst eine halbe Sekunde, am Handy mehrere
   readonly once?: readonly number[]
+  // Bausteine, die nicht in jeder Klausur kommen, mit ihrem Anteil an den Altklausuren (ganze Probeklausur, Schritt 9):
+  // Die Nummer entscheidet, ob sie dabei sind; die übrigen Bausteine gleichen die Punkte aus
+  readonly sometimes?: Readonly<Record<number, number>>
+  // so viele neue Nummern probiert „Klausur beginnen“ (Standard 6): Jede wird dafür ganz gebaut, die ganze Probeklausur
+  // braucht dafür am PC etwa 0,3 s je Nummer. Ganz ohne Wiederholung geht es dort ohnehin selten (die groben Formen der
+  // linearen Algebra haben nur wenige Arten)
+  readonly candidates?: number
 }
 
 export const MATH_LA_MOCK: MathMockSpec = { key: 'mathe-la', minutes: 45, points: 50, blocks: [8, 9, 10, 11, 12, 13] }
 
 export const MATH_AN_MOCK: MathMockSpec = { key: 'mathe-an', minutes: 45, points: 50, blocks: [1, 2, 3, 4, 5, 6, 7], spread: true, once: [4] }
 
-// in der Reihenfolge der Klausur-Karte (lineare Algebra war zuerst fertig)
-export const MATH_MOCKS: readonly MathMockSpec[] = [MATH_LA_MOCK, MATH_AN_MOCK]
+// Ganze Probeklausur (M13 Schritt 9): alle 13 Bausteine in der Reihenfolge der Klausur, 90 Minuten, genau 100 Punkte.
+// „Graph ablesen“ kam in 13 und „Umkehrfunktion“ in 8 der 16 Altklausuren, so oft kommen sie auch hier; so sind es 11 bis
+// 13 Aufgaben. Ohne beide haben die übrigen elf im Schnitt etwa 95 Punkte, mit beiden etwa 106.
+export const MATH_FULL_MOCK: MathMockSpec = {
+  key: 'mathe-ganz',
+  minutes: 90,
+  points: 100,
+  blocks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+  spread: true,
+  once: [4],
+  sometimes: { 2: 13 / 16, 3: 8 / 16 },
+  candidates: 3,
+}
+
+// in der Reihenfolge der Klausur-Karte: die ganze zuerst, dann die Hälften (lineare Algebra war zuerst fertig)
+export const MATH_MOCKS: readonly MathMockSpec[] = [MATH_FULL_MOCK, MATH_LA_MOCK, MATH_AN_MOCK]
+
+// Bausteine der Probeklausur Nummer id (ohne die, die bei dieser Nummer nicht kommen), mit dem Zufall der Nummer
+function blocksOf(spec: MathMockSpec, rng: Rng): number[] {
+  const sometimes = spec.sometimes ?? {}
+  return spec.blocks.filter((block) => sometimes[block] === undefined || rng.next() < sometimes[block])
+}
 
 // echte Klausur: bestanden ab, gesamt, etwa für eine 1,0
 export const MATH_PASS = { passTotal: 40, total: 100, best: 90 } as const
@@ -85,15 +112,16 @@ export function mathMockExam(spec: MathMockSpec, id: number): MockExam {
   const hit = cache.get(cacheKey)
   if (hit) return hit
   const rng = createRng(`probeklausur-${spec.key}:${id}`)
+  const blocks = blocksOf(spec, rng)
   const draw = (block: number): Candidate => {
     const seed = rng.int(1, 999_999)
     const task = mathExamTask(block, seed)!
     return { seed, points: totalPoints(task), task }
   }
-  const lists: Candidate[][] = spec.blocks.map(() => [])
+  const lists: Candidate[][] = blocks.map(() => [])
   let picked: number[] | null = null
   for (let round = 0; round < ROUNDS && !picked; round++) {
-    spec.blocks.forEach((block, i) => {
+    blocks.forEach((block, i) => {
       if (round === 0 || round >= ONCE_ROUNDS || !spec.once?.includes(block)) lists[i].push(draw(block))
     })
     const found = exactPicks(lists, spec.points, spec.spread ? SPREAD_LIMIT : 1)
@@ -104,7 +132,7 @@ export function mathMockExam(spec: MathMockSpec, id: number): MockExam {
   const exam: MockExam = {
     id,
     minutes: spec.minutes,
-    tasks: chosen.map((t, i) => ({ no: i + 1, block: spec.blocks[i], seed: t.seed, task: t.task })),
+    tasks: chosen.map((t, i) => ({ no: i + 1, block: blocks[i], seed: t.seed, task: t.task })),
   }
   cache.set(cacheKey, exam)
   return exam

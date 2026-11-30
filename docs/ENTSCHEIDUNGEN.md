@@ -3789,3 +3789,17 @@ Neue Entscheidungen unten anfügen.
     Pfeile setzen vor dem Eintippen wäre ein eigener Ausbau; die Tätigkeit „Freischneiden“ übt das schon frei.
   - Stufe 3 rechnet am Balken der Stufen 1 bis 3; für die Bilder wird er als ebenes Tragwerk gezeichnet wie beim Freischneiden, die
     Kraft im Loslager drückt dort von unten.
+- 30.11.2026 (M13 Schritt 9, Spur A, lokal ohne GitHub, Sitzung entschieden): **Ganze Probeklausur.**
+  - Name „Ganze Klausur“, Schlüssel `mathe-ganz`, auf der Klausur-Karte und im Überblick vor den beiden Hälften (sie ist die Probe für
+    die echte Klausur).
+  - Häufigkeit von „Graph ablesen“ und „Umkehrfunktion“ aus der Zählung aller 16 Altklausuren im Katalog (13 bzw. 8 von 16) statt der
+    älteren Schätzung im Plan (7 bzw. 5 von 9); ein Test vergleicht Engine und Katalog.
+  - Kleine Bausteine werden nicht zu einer Aufgabe zusammengelegt (der Plan erlaubte es, z. B. die Inverse in der Matrizen-Aufgabe): Jede
+    Aufgabe bleibt ein Baustein, damit Auswertung, „wie sicher“ und Wiederholung je Baustein genau bleiben. Darum 11 bis 13 statt 10 bis
+    12 Aufgaben.
+  - „Klausur beginnen“ probiert bei der ganzen Probeklausur drei statt sechs neue Nummern, um Formen der letzten drei zu meiden (jede
+    Nummer wird ganz gebaut, etwa 0,3 s am PC), und zeigt dabei „Wird vorbereitet …“.
+  - Keine zweite, unabhängige Prüfung: Der Schritt setzt fertige, geprüfte Klausuraufgaben neu zusammen und rechnet nichts Neues; die
+    Tests prüfen genau 100 Punkte, Reihenfolge, Häufigkeit, alles richtig = alle Punkte.
+  - Nebenbei: Die Determinanten-Aufgabe bekommt bis zu 2000 statt 200 Versuche (bei etwa 2 von 1000 Nummern fand sie keine Aufgabe, dann
+    brach auch die Probeklausur ab); alle übrigen Klausuraufgaben bauten bei je 500 bis 3000 Nummern ohne Fehler.
