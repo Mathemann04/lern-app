@@ -230,8 +230,13 @@ function tryBuild(rng: Rng): ExamTask | null {
   }
 }
 
+// Nur etwa jeder dreißigste Versuch passt (Punkte, Zahlen ohne Taschenrechner, drei Antworten je Frage). Mit 200 Versuchen
+// fand die App bei etwa 2 von 1000 Nummern keine Aufgabe (z. B. 229651), dann brach auch die Probeklausur ab (gefunden in
+// M13 Schritt 9); frühere Nummern behalten ihre Aufgabe, weil die Versuche in derselben Reihenfolge laufen
+const DET_ATTEMPTS = 2000
+
 export function buildDetExam(seed: number): ExamTask {
-  for (let attempt = 0; attempt < 200; attempt++) {
+  for (let attempt = 0; attempt < DET_ATTEMPTS; attempt++) {
     const task = tryBuild(createRng(`mathe-klausur-${DET_EXAM_TASK}:${seed}:${attempt}`))
     if (task && hasChoices(task)) return task
   }

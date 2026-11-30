@@ -6,7 +6,7 @@ import type { ExamTask } from '../exam/types.ts'
 import { createRng } from '../random/rng.ts'
 import { mathExamTask } from './index.ts'
 import { MAX_FORM_LENGTH } from '../../state/mockExam.ts'
-import { MATH_AN_MOCK, MATH_LA_MOCK, MATH_MOCKS, mathMockExam, mathMockForms, pickMathMockId } from './mock.ts'
+import { MATH_AN_MOCK, MATH_FULL_MOCK, MATH_LA_MOCK, MATH_MOCKS, mathMockExam, mathMockForms, pickMathMockId } from './mock.ts'
 
 // Probeklausur „Nur lineare Algebra“ (M13 Schritt 2)
 
@@ -72,7 +72,7 @@ describe('Probeklausur „Nur lineare Algebra“', () => {
     expect(recent).not.toContain(id)
     expect(id).toBeGreaterThanOrEqual(1)
     expect(id).toBeLessThanOrEqual(99_999)
-    expect(MATH_MOCKS.map((m) => m.key)).toEqual(['mathe-la', 'mathe-an'])
+    expect(MATH_MOCKS.map((m) => m.key)).toEqual(['mathe-ganz', 'mathe-la', 'mathe-an'])
     expect(Number.isInteger(pickMockIdFor('mathe-la', []))).toBe(true)
   })
 })
@@ -122,8 +122,11 @@ describe('Probeklausur „Nur Analysis“', () => {
   it('grobe Formen für den Verlauf: eine je Aufgabe, kurz genug zum Speichern; gespeicherte ersparen das Neubauen', () => {
     for (const spec of MATH_MOCKS) {
       for (const id of AN_IDS.slice(0, 8)) {
-        const forms = mathMockForms(mathMockExam(spec, id))
-        expect(forms).toHaveLength(spec.blocks.length)
+        const exam = mathMockExam(spec, id)
+        const forms = mathMockForms(exam)
+        // die ganze Probeklausur lässt manchmal „Graph ablesen“ oder „Umkehrfunktion“ weg
+        expect(forms).toHaveLength(exam.tasks.length)
+        if (!spec.sometimes) expect(exam.tasks).toHaveLength(spec.blocks.length)
         for (const f of forms) expect(f.length, f).toBeLessThanOrEqual(MAX_FORM_LENGTH)
       }
     }
@@ -138,5 +141,93 @@ describe('Probeklausur „Nur Analysis“', () => {
     d.next()
     const first = 1 + Math.floor(d.next() * 99_999)
     expect(pickMathMockId(MATH_AN_MOCK, [5, 6, 7], () => c.next(), 6, new Map([5, 6, 7].map((id) => [id, ['keine-form']] as const)))).toBe(first)
+  })
+})
+
+// Ganze Probeklausur (M13 Schritt 9): alle 13 Bausteine, „Graph ablesen“ und „Umkehrfunktion“ so oft wie in den
+// Altklausuren, 90 Minuten, genau 100 Punkte
+describe('Ganze Probeklausur', () => {
+  const FULL_IDS = Array.from({ length: 30 }, (_, i) => 1 + i * 3331)
+  const ALWAYS = [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+
+  it('11 bis 13 Aufgaben in der Reihenfolge der Bausteine, genau 100 Punkte, 90 Minuten', () => {
+    expect(MATH_FULL_MOCK).toMatchObject({ key: 'mathe-ganz', minutes: 90, points: 100, blocks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] })
+    for (const id of FULL_IDS) {
+      const exam = mathMockExam(MATH_FULL_MOCK, id)
+      const blocks = exam.tasks.map((t) => t.block)
+      expect(exam.minutes).toBe(90)
+      expect(mockMax(exam), `Nr. ${id}`).toBe(100)
+      // jeder Baustein, der jedes Jahr kommt, genau einmal; die Reihenfolge wie in der Klausur
+      for (const b of ALWAYS) expect(blocks.filter((x) => x === b), `Nr. ${id}: ${b}`).toHaveLength(1)
+      expect(blocks.every((b) => ALWAYS.includes(b) || b === 2 || b === 3)).toBe(true)
+      expect(blocks).toEqual([...blocks].sort((a, b) => a - b))
+      expect(exam.tasks.map((t) => t.no)).toEqual(blocks.map((_, i) => i + 1))
+      for (const t of exam.tasks) expect(mathExamTask(t.block, t.seed)!.form).toBe(t.task.form)
+    }
+    expect(mockExamFor('mathe-ganz', FULL_IDS[2])).toBe(mathMockExam(MATH_FULL_MOCK, FULL_IDS[2]))
+  })
+
+  it('„Graph ablesen“ und „Umkehrfunktion“ etwa so oft wie in den Altklausuren (13 und 8 von 16)', () => {
+    // nur die Wahl der Bausteine (mit dem Zufall der Nummer wie in mathMockExam), ohne die Aufgaben zu bauen
+    const n = 2000
+    let graph = 0
+    let inverse = 0
+    for (let id = 1; id <= n; id++) {
+      const rng = createRng(`probeklausur-mathe-ganz:${id}`)
+      if (rng.next() < 13 / 16) graph++
+      if (rng.next() < 8 / 16) inverse++
+    }
+    expect(graph / n).toBeGreaterThan(0.77)
+    expect(graph / n).toBeLessThan(0.85)
+    expect(inverse / n).toBeGreaterThan(0.46)
+    expect(inverse / n).toBeLessThan(0.54)
+    // und in den gebauten Klausuren: beide Fälle kommen vor
+    const counts = FULL_IDS.map((id) => mathMockExam(MATH_FULL_MOCK, id).tasks.length)
+    expect(Math.min(...counts)).toBeLessThanOrEqual(12)
+    expect(Math.max(...counts)).toBe(13)
+    expect(counts.every((c) => c >= 11 && c <= 13)).toBe(true)
+    expect(MATH_FULL_MOCK.sometimes).toEqual({ 2: 13 / 16, 3: 8 / 16 })
+  })
+
+  it('jede Aufgabe bleibt in der Spanne ihres Bausteins; große Aufgaben kommen weiter vor', () => {
+    const tasks = FULL_IDS.flatMap((id) => mathMockExam(MATH_FULL_MOCK, id).tasks)
+    const pointsOf = (block: number) => tasks.filter((t) => t.block === block).map((t) => totalPoints(t.task))
+    for (const block of ALWAYS) expect(new Set(pointsOf(block)).size, `Baustein ${block}`).toBeGreaterThan(1)
+    expect(Math.max(...pointsOf(6))).toBeGreaterThanOrEqual(15)
+  })
+
+  it('alles richtig ergibt alle 100 Punkte, nichts beantwortet keine; „Das solltest du üben“ nach verlorenen Punkten', () => {
+    for (const id of FULL_IDS.slice(0, 5)) {
+      const exam = mathMockExam(MATH_FULL_MOCK, id)
+      const all = Object.fromEntries(exam.tasks.map((t) => [String(t.no), truthAnswers(t.task)]))
+      const full = gradeMock(exam, all)
+      expect(full.points, `Nr. ${id}`).toBe(100)
+      expect(blockHints(full)).toEqual([])
+      expect(gradeMock(exam, {}).points).toBe(0)
+      expect(blockHints(gradeMock(exam, {}))).toHaveLength(3)
+      // nur die Determinante (letzte Aufgabe) offen: nur dieser Baustein
+      const last = exam.tasks[exam.tasks.length - 1]
+      expect(blockHints(gradeMock(exam, { ...all, [String(last.no)]: {} }))).toEqual([{ block: 13, lost: totalPoints(last.task) }])
+    }
+  })
+
+  it('neue Nummer meidet die Formen der letzten drei; Formen kurz genug zum Speichern', () => {
+    for (const id of FULL_IDS.slice(0, 4)) {
+      const exam = mathMockExam(MATH_FULL_MOCK, id)
+      const forms = mathMockForms(exam)
+      expect(forms).toHaveLength(exam.tasks.length)
+      for (const f of forms) expect(f.length, f).toBeLessThanOrEqual(MAX_FORM_LENGTH)
+    }
+    const rng = createRng('pick-ganz')
+    const recent = FULL_IDS.slice(0, 3)
+    const known = new Map(recent.map((id) => [id, mathMockForms(mathMockExam(MATH_FULL_MOCK, id))] as const))
+    const id = pickMathMockId(MATH_FULL_MOCK, recent, () => rng.next(), 6, known)
+    expect(recent).not.toContain(id)
+  })
+})
+
+describe('Determinante mit Parameter: jede Nummer hat eine Aufgabe', () => {
+  it('auch die Nummern, bei denen 200 Versuche nicht reichten (M13 Schritt 9)', () => {
+    for (const seed of [229651, 2732055]) expect(mathExamTask(13, seed)!.form).toMatch(/^det13\|/)
   })
 })
