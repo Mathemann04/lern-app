@@ -3863,3 +3863,39 @@ Neue Entscheidungen unten anfügen.
     Beschleunigung; die Aufgabe heißt darum „Beschleunigung beim Losreißen“. Neue Tests: Einheitenfehler in der richtigen Richtung, falsche
     Werte auch in Zwischenschritten, jeder Vergleich in einer Antwort stimmt mit den Zahlen, „gleitet“ nur bei genug Kraft, keine Erklärung
     einer falschen Antwort enthält die richtige.
+- 01.12.2026 (M5 Schritt 4b-1, Spur D, lokal ohne GitHub, Sitzung entschieden): Proben und Schraubenklassen.
+  - **Schritt 4b geteilt** in 4b-1 (Proben, Schraubenklassen, Kraft-Verlängerung umrechnen; Schemata 8, 9, 12) und 4b-2 (Werkstoffklassen
+    vergleichen, gleiche Last bei anderem Werkstoff, Nenn- und wahre Spannung, Spröd- und Verformungsbruch; Schemata 10, 14). Grund wie bei
+    2, 3 und 4a: Beide Teile bringen eigene Bilder, zusammen passten sie nicht sicher in eine Sitzung.
+  - **Drei Rechenarten mit Gewicht 0,5** statt einer mit Gewicht 1: Das Unterthema bekommt etwa ein Viertel der Rechnungen des Themas, ohne
+    die älteren Unterthemen zu verdrängen; Lernkarten zeigen jede Art einzeln. Ältere Browser-Tests bekamen neue Nummern derselben Form.
+  - **Festigkeitsklassen** 4.6, 4.8, 5.6, 5.8, 6.8, 8.8, 9.8, 10.9, 12.9 (übliche Klassen der frei zugänglichen Norm für Schrauben aus Stahl);
+    gerechnet nur mit den Formeln der Vorlesung (R_m = 100 · x, R_e = 10 · x · y). Die Klasse steht mit Punkt da (Kennzeichen, keine
+    Kommazahl). Der Querschnitt einer Schraube heißt „tragender Querschnitt S_0“ mit glatten, erfundenen Werten, ohne Gewindegrößen.
+  - **„Klasse wählen“**: Unter den Antworten ist genau eine ausreichende Klasse, die schwächste; alle anderen haben eine kleinere
+    Streckgrenze. Fehler je falscher Klasse in fester Reihenfolge: erst „nach der Zugfestigkeit gewählt“ (R_m reicht), dann „Klasse als
+    Kommazahl“ (x.y mal 100 reicht), sonst „Streckgrenze knapp darunter“. Die Spannung liegt mindestens 3 % von jeder Grenze entfernt.
+  - **Flachproben**: A_5 heißt die Bruchdehnung beim kurzen (5,65 · √S_0), A_10 beim langen Proportionalstab (11,3 · √S_0), wie bei
+    Rundproben. Gerechnet wird mit der gezeigten Messlänge (drei Ziffern); L_u steht ungerundet in der Angabe.
+  - **Umrechnen nur bis zur Höchstkraft** (Folie 27 zeigt es bis zum Bruch; die Einschnürung ist örtlich, Unklar in WERKSTOFFKUNDE.md): Die
+    Aufgaben fragen die Höchstkraft oder den Beginn des Fließens, das Bild zeichnet jede Probe bis zu ihrer Höchstkraft. Was danach
+    geschieht (A_10 < A_5), fragen zwei Wissensfragen als Ergänzung (230, 331).
+  - **Neuer Fehler „Faktor quadriert“** (`wk-zv-kv-quadrat`): Ohne ihn wäre in den Grundlagen die richtige Kraft immer die größte bzw. kleinste
+    Zahl gewesen; er ist auch ein echter Fehler, wenn man das Quadrat des Durchmessers auf gegebene Querschnitte überträgt.
+  - **Bilder**: Probe schematisch und nicht maßstäblich (Köpfe, Übergänge, Prüfbereich, Marken der Messlänge, Querschnitt daneben); Kraft-
+    Verlängerungs-Kurven aus der σ-ε-Kurve der Engine mit Umschalter „Spannung und Dehnung“ (1,2 s Gleiten, bei „Bewegung reduzieren“ sofort);
+    B gestrichelt, C gepunktet, damit man sieht, dass sie sich decken. Unter der Frage zeigt das Bild nur Probe A, sonst verriete es die Antwort.
+  - **Ergänzungen** ab Vertiefung: wozu Proportionalstäbe (226), Bruchdehnung bei doppelter Messlänge (230), welche Schraube sich vor dem
+    Bruch stärker verformt (327), Verlängerung nach der Höchstkraft (331).
+  - **Unabhängige Prüfung** (10 Befunde, alle behoben; Rechnungen, Schraubenwerte nach der Norm, „Klasse wählen“ und das Umrechnen
+    stimmten): Auf Klausurniveau fragte die Messlänge nicht ausdrücklich nach Probe B, und die Messlänge von A stand als „falsche“ Antwort da
+    (jetzt „von Probe B“, die von A nie als Antwort). Frage 230 sagte ohne Einschränkung, beide σ-ε-Kurven lägen aufeinander (jetzt „bis zur
+    Höchstkraft“). Drei Fehlertexte passten nur in eine Richtung (Wurzel vergessen, umgestellt, Radius; jetzt für vorwärts und rückwärts).
+    Frage 331: eine falsche Antwort mit falscher Zahl, fehlendes $d_0$, Zahlen von Hand (jetzt aus wenigen Angaben gerechnet, mit Test).
+    Frage 327: eine falsche Antwort widersprach sich selbst. Mehrere „Warum ist das falsch?“ verrieten die Lösung (127, 129, 228, 229, 230;
+    jetzt eigene, neutrale Texte, auch die allgemeinen Texte zweier Denkfehler). Bei festen Schrauben ist R_e eine Dehngrenze R_p0,2: Fragen
+    sagen jetzt „bis zur Streckgrenze“ bzw. „Spannung unter der Streckgrenze“ statt „ohne bleibende Verformung“, die Karte nennt die
+    Feinheit als Ergänzung. Ratefallen: Bei „Klasse rückwärts“ war die zweite Zahl die einzige ganze Zahl (neuer Fehler „Abstand statt
+    Verhältnis“, `wk-zv-sk-y-rest`, ebenfalls ganzzahlig), beim Umrechnen in den Grundlagen lag die richtige Antwort immer in der Mitte
+    (vierte Antwort „Faktor quadriert“). Vier Denkfehler passten nicht zu ihrer Antwort (neu `wk-mis-zv-pr-ohne-wurzel`, andere Antworten in
+    226 und 229). Frage 330 sagt jetzt, dass die Querschnitte verschieden sind.
