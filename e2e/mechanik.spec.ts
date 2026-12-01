@@ -75,14 +75,14 @@ async function solveWholeTask(page: Page) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, sieben Bausteine und Beispielbild', async ({ page }) => {
+test('Fach „Technische Mechanik 1“ mit der Tätigkeit „Lagerkräfte“, acht Bausteine und Beispielbild', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/fach/mechanik')
   await expect(page.getByRole('heading', { name: 'Technische Mechanik 1', level: 1 })).toBeVisible()
   await expect(page.getByText(/Fachwerke/)).toBeVisible()
   await page.getByRole('link', { name: /Lagerkräfte/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Lagerkräfte', level: 1 })).toBeVisible()
-  for (const name of ['Einzelkräfte', 'Einzelmomente', 'Streckenlasten', 'Einspannung', 'Schräges Loslager und Pendelstütze', 'Seile und Rollen', 'Winkel und Rahmen'])
+  for (const name of ['Einzelkräfte', 'Einzelmomente', 'Streckenlasten', 'Einspannung', 'Schräges Loslager und Pendelstütze', 'Seile und Rollen', 'Winkel und Rahmen', 'Statische Bestimmtheit'])
     await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   // Beispielbild mit Namen der Punkte und Lasten
   const example = page.getByTestId('statics').first()
@@ -1144,5 +1144,77 @@ test('Vom echten Ding zum Modell frei, Stufe 4: Gelenk als feste Ecke, dann Teil
   await check(page)
   await expect(correctFeedback(page)).toBeVisible()
   await expectCleanPage(page, 'Teile am Modell richtig')
+  expect(errors).toEqual([])
+})
+
+// Statische Bestimmtheit (Schritt 3a): Aufgaben aller Stufen lösen; bei beweglichen Tragwerken „So wackelt es“ abspielen (das
+// bewegte Tragwerk erscheint, am Ende gestrichelt), bei Ausnahmefällen mit Wirkungslinien bzw. Gerade gestrichelte Hilfslinien
+for (const [id, moving, guides] of [
+  ['bestimmt.1-6', false, false],
+  ['bestimmt.1-3', true, false],
+  ['bestimmt.2-3', true, false],
+  ['bestimmt.2-1', true, true],
+  ['bestimmt.3-2', false, false],
+  ['bestimmt.4-4', true, true],
+  ['bestimmt.4-7', true, false],
+  ['bestimmt.5-1', false, false],
+] as const)
+  test(`Statische Bestimmtheit ${id}: abzählen, urteilen${moving ? ', „So wackelt es“' : ''}`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-lager/${id}`)
+    const figure = page.getByTestId('statics')
+    await expect(figure).toHaveCount(1)
+    await expect(figure.locator('.katex').first()).toBeVisible()
+    await expect(figure.locator('[data-load]')).toHaveCount(0)
+    await expect(page.getByText('Lasten spielen dafür keine Rolle', { exact: false })).toBeVisible()
+    await expectCleanPage(page, id)
+    await solveWholeTask(page)
+    const result = page.locator('[data-testid="statics"][data-kind="planar"]').last()
+    await expect(result).toBeVisible()
+    await expect(page.getByTestId('wobble-play')).toHaveCount(moving ? 1 : 0)
+    if (guides) await expect(result.locator('[data-guide]').first()).toBeAttached()
+    else await expect(result.locator('[data-guide]')).toHaveCount(0)
+    if (moving) {
+      await expect(result).toHaveAttribute('data-wobble', 'idle')
+      await page.getByTestId('wobble-play').click()
+      await expect(result.locator('[data-wobble-shape]')).toHaveCount(1)
+      await expect(result).toHaveAttribute('data-wobble', 'done', { timeout: 6000 })
+      await expect(page.getByText(/Gestrichelt: so weit ausgelenkt/)).toBeVisible()
+    }
+    await expectCleanPage(page, `${id} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Statische Bestimmtheit: falsches Urteil zeigt „Warum ist das falsch?“, frei geht es geführt', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/tm-lager/bestimmt.2-3')
+  await expect(answers(page)).toHaveCount(4)
+  await solveStep(page)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(answers(page).filter({ hasText: 'statisch und kinematisch bestimmt' })).toHaveCount(1)
+  // „statisch und kinematisch bestimmt“ übersieht hier den Ausnahmefall
+  await answers(page).filter({ hasText: 'statisch und kinematisch bestimmt' }).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/notwendige/).first()).toBeVisible()
+  await expectCleanPage(page, 'bestimmt.2-3 falsch')
+  // im freien Modus dieselbe Aufgabe geführt
+  await page.goto('./#/frei/tm-lager/bestimmt.2-3')
+  await expect(answers(page)).toHaveCount(4)
+  expect(errors).toEqual([])
+})
+
+test('Lernkarten „Statische Bestimmtheit“ und „Beweglich trotz genug Lagern“ mit Beispiel und „So wackelt es“', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-bestimmt')
+  await expect(page.getByRole('heading', { name: 'Statische Bestimmtheit: abzählen' })).toBeVisible()
+  await expect(page.locator('[data-testid="statics"][data-kind="planar"]').first()).toBeVisible()
+  await expectCleanPage(page, 'Karte Bestimmtheit')
+  await page.goto('./#/karten/mechanik/tm-kinematisch')
+  await expect(page.getByRole('heading', { name: 'Beweglich trotz genug Lagern' })).toBeVisible()
+  await page.getByTestId('wobble-play').first().click()
+  await expect(page.locator('[data-wobble="done"]').first()).toBeVisible({ timeout: 6000 })
+  await expectCleanPage(page, 'Karte Ausnahmefälle')
   expect(errors).toEqual([])
 })

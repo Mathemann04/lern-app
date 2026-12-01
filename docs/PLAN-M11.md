@@ -3,8 +3,8 @@
 Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich wichtig, vorläufige Übungsklausur ja,
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
-fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), als Nächstes Schritt 3 (mehrteilige
-Tragwerke und Bestimmtheit).
+fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
+Bestimmtheit), als Nächstes 3b (mehrteilige Tragwerke mit Zahlen).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -226,7 +226,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 2d-2b, 65 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3a, 85 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -273,6 +273,15 @@ je Schritt.
   Ecke), `tm-frei-modell-verbindung` (Verbindung zwischen zwei Teilen vergessen, etwa das Seil der Stehleiter).
 - Lager selbst wählen (Schritt 2d-2b, frei): `tm-frei-modell-einwertig` (Anschluss mit einer Kraft verwechselt: Rollen oder glatte
   Fläche, Seil oder Kette, Pendelstütze). Die übrigen Verwechslungen nennen die Fehler der Schritte 2d-1 und 2d-2a.
+- Statische Bestimmtheit (Schritt 3a, 20 Fehler, Katalog `tm-lager`): abzählen `tm-bestimmt-lager-gezaehlt` (Lager statt
+  Lagerreaktionen), `tm-bestimmt-wertigkeit`, `tm-bestimmt-einspannung` (ohne Moment), deuten `tm-bestimmt-unbestimmt` ($f > 0$
+  „statisch unbestimmt“ genannt), `tm-bestimmt-verschieblich` ($f < 0$ „verschieblich“ genannt), `tm-bestimmt-abzaehlen` (Ergebnis
+  falsch gedeutet), `tm-bestimmt-grad` (Grad nicht $\lvert f\rvert$); Ausnahmefälle `tm-bestimmt-sonderfall` (übersehen),
+  `tm-bestimmt-falscher-fall`, `tm-bestimmt-kein-sonderfall` (gesehen, wo keiner ist); mehrere Teile `tm-bestimmt-teile` (Stäbe statt
+  Teile), `tm-bestimmt-gelenk-uebersehen`, `tm-bestimmt-z-doppelt` (je Teil statt je Verbindung), `tm-bestimmt-gelenk-moment`,
+  `tm-bestimmt-einteilig` (3 statt $3n$), `tm-bestimmt-z-vergessen`, `tm-bestimmt-pendelstab` (als Teil und als Verbindung),
+  `tm-bestimmt-gelenk-wackelt` (Gelenk für eine Bewegung gehalten); Gelenkträger entwerfen `tm-bestimmt-gelenke-zahl`,
+  `tm-bestimmt-gelenke-lage`.
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -532,7 +541,29 @@ dunkel), Pull Request.
    Gelenkrahmen) und „Statische Bestimmtheit“ (abzählen, kinematische Sonderfälle mit einem Bild, das zeigt, wie das
    Tragwerk wackelt); zweiteilige Freikörperbilder; kurze Fragen für jeden Tag in der Wiederholung. Dazu in Stufe 5 (seit
    Schritt 1b-2c mit Buchstaben) die mehrteiligen Aufgaben (Dreigelenkbogen, Gelenkrahmen mit schrägem Loslager, Stehleiter
-   mit Seil als Term) und der Ausnahmewinkel (Determinante null).
+   mit Seil als Term) und der Ausnahmewinkel (Determinante null). Dreigeteilt (Entscheidung 01.12.2026); die kurzen Fragen
+   für jeden Tag kommen mit der Wiederholung in Schritt 4.
+   - **3a:** Baustein „Statische Bestimmtheit“ (`bestimmt`, Gruppe „Tragwerke“) in allen fünf Stufen, geführt, mit dem Bild
+     „So wackelt es“. **Gebaut (01.12.2026):** `mech/kinematics.ts` (Abzählen $f = 3n - a - z$, Gleichgewichtsmatrix mit exakten
+     Brüchen, Rang, Bewegung als Lösung von $A^{\mathsf T} q = 0$, Art der Bewegung) und `mech/bestimmtTasks.ts`. Das Bild zeigt
+     nur Lager und Verbindungen, keine Lasten. Stufe 1: ein Balken, Winkel oder Rahmen, $a$ abzählen, dann $f = 3 - a$ deuten
+     (bestimmt, 1- oder 2-fach statisch unbestimmt, verschieblich). Stufe 2: ein Teil mit $f = 0$, etwa die Hälfte Ausnahmefälle
+     (alle Lagerkräfte parallel; alle Wirkungslinien durch einen Punkt: Loslager an der Wand auf Höhe des Festlagers, Seil oder
+     Stütze zeigt genau auf das Festlager, zwei schräge Stützen und ein Loslager genau unter ihrem Schnittpunkt, zum Vergleich auch
+     knapp daneben). Stufe 3: Gelenkträger, Dreigelenkrahmen und -bogen, $n$, $z$ und $a$ einzeln, dann $f = 3n - a - z$. Stufe 4:
+     $n$, $a$, $z$ zusammen, dann das Urteil, auch „Lager und Gelenk auf einer Geraden“ (zwei Festlager und ein Gelenk dazwischen),
+     „ein Teil nicht gehalten“ (alle Lager an einem Teil), Zugband als Pendelstab, drei Teile. Stufe 5: halb „Gelenkträger
+     entwerfen“ (nur im Lehrbuch: Lagerreaktionen, wie viele Gelenke, wohin unter vier Bildern; die falschen wackeln bei $f = 0$),
+     halb quer (drei Teile, beweglich trotz $f < 0$). Das Urteil rechnet immer der Rang, nie die Vorlage. Beim Ergebnis: „So wackelt
+     es“ (das Tragwerk bewegt sich übertrieben groß hin und her, Stützen und Seile kippen mit, am Ende gestrichelt; bei „Bewegung
+     reduzieren“ gleich gestrichelt), bei den Ausnahmefällen gestrichelte Wirkungslinien bzw. die Gerade. Frei geht es geführt
+     (abzählen ist Auswahl). 20 neue Fehler, Lernkarten „Statische Bestimmtheit: abzählen“, „Beweglich trotz genug Lagern“,
+     „Gelenkträger entwerfen (nur im Lehrbuch)“.
+   - **3b:** Baustein „Mehrteilig mit Gelenk“ in Stufe 4 mit Zahlen: Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen;
+     erst Bestimmtheit prüfen, im Gelenk trennen (zweiteiliges Freikörperbild), am Ganzen $\sum M$ um ein Lager, am Teil $\sum M$ um
+     das Gelenk, Gelenkkräfte, Probe am Ganzen mit erstarrtem Gelenk; frei mit Zahl und Einheit; „Extra hoch“.
+   - **3c:** Stufe 5 mit Buchstaben: Dreigelenkbogen, Gelenkrahmen aus drei Teilen mit schrägem Loslager, Stehleiter mit Seil als
+     Term, Ausnahmewinkel (bei welchem Winkel ist die Determinante null?); „Extra hoch“.
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
 5. **Fachwerke**
