@@ -1321,19 +1321,19 @@ const kraefteLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft; Kraft, Masse und Beschleunigung, zwei Kräfte längs der Fahrt; Masse und Gewichtskraft, Gravitationsgesetz; zwei Kräfte im rechten Winkel, Kraft in Komponenten zerlegen; Körper über eine Rolle, Seilkraft, Kette von Körpern am Seil; Hookesches Gesetz, Federn parallel und in Reihe; Hangabtrieb und Normalkraft, Grenzwinkel, Haftreibung auf der Schräge; Kraft zum Ziehen mit Gleit- oder Rollreibung, Losreißen, Reibungszahl messen, schräg gezogen oder gedrückt',
+    title: 'Freikörperbild antippen: Buch auf dem Tisch, Lampe am Kabel, Ball im Flug, Puck auf dem Eis; Trägheitsprinzip, Kraft und Gegenkraft; Kraft, Masse und Beschleunigung, zwei Kräfte längs der Fahrt; Masse und Gewichtskraft, Gravitationsgesetz; zwei Kräfte im rechten Winkel, Kraft in Komponenten zerlegen; Körper über eine Rolle, Seilkraft, Kette von Körpern am Seil; Hookesches Gesetz, Federn parallel und in Reihe; Hangabtrieb und Normalkraft, Grenzwinkel, Haftreibung auf der Schräge; Kraft zum Ziehen mit Gleit- oder Rollreibung, Losreißen, Reibungszahl messen, schräg gezogen oder gedrückt; Waage und Seilkraft im Aufzug, Trägheitskraft im Fahrzeug',
     examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N}`, String.raw`\vec F_{1 \to 2} = -\vec F_{2 \to 1}`, String.raw`F = m\,a`],
   },
   {
     level: 2,
     available: true,
-    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft; Brems- und Antriebskraft aus Weg oder Zeit, Bremsweg aus der Kraft, Faktorfragen; Gewicht auf Mond und Planeten, g aus Masse und Radius, Satelliten in der Höhe; Kräfteparallelogramm unter beliebigem Winkel, Winkel gegen die Senkrechte, Last an zwei gleichen Seilen; Rolle mit Reibung, Seilkraft bei zwei hängenden Körpern, Fallzeit, Seilkraft als Anteil der Zugkraft; Feder mit Last, Länge der Feder, Kennlinie, an beiden Enden gezogen, mehrere gleiche Federn; Neigung aus Höhe und Länge oder Steigung in Prozent, glatt hinab, Rutscht er los?, Beschleunigung beim Gleiten; Reibung bei wachsender Zugkraft, Ausgleiten, beladener Rollwagen, schräg ziehen und beschleunigen',
+    title: 'schiefe Ebene mit Haft- und Gleitreibung, schräg gezogene Kiste, Klotz an der Wand, Lampe an zwei Seilen; resultierende Kraft; Brems- und Antriebskraft aus Weg oder Zeit, Bremsweg aus der Kraft, Faktorfragen; Gewicht auf Mond und Planeten, g aus Masse und Radius, Satelliten in der Höhe; Kräfteparallelogramm unter beliebigem Winkel, Winkel gegen die Senkrechte, Last an zwei gleichen Seilen; Rolle mit Reibung, Seilkraft bei zwei hängenden Körpern, Fallzeit, Seilkraft als Anteil der Zugkraft; Feder mit Last, Länge der Feder, Kennlinie, an beiden Enden gezogen, mehrere gleiche Federn; Neigung aus Höhe und Länge oder Steigung in Prozent, glatt hinab, Rutscht er los?, Beschleunigung beim Gleiten; Reibung bei wachsender Zugkraft, Ausgleiten, beladener Rollwagen, schräg ziehen und beschleunigen; Beschleunigung aus der Anzeige der Waage, Aufzug fährt an oder bremst, Lot im Wagen, rutscht die Ladung?',
     examples: [String.raw`F_\mathrm{G},\ F_\mathrm{N},\ F_\mathrm{RH}`, String.raw`\textstyle\sum \vec F = \vec 0`],
   },
   {
     level: 3,
     available: true,
-    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen; Antrieb gegen Fahrwiderstand, Ausrollen, erst allgemein lösen und Grenzfall prüfen; g aus dem Fallversuch, Höhe für einen Bruchteil der Gewichtskraft, Masse eines Himmelskörpers; drei Kräfte und Gleichgewicht mit Quadrant, Umlenkrolle, Last an zwei verschiedenen Seilen, Seil mit Durchhang; Ansatz je Körper an der Rolle, nötige Masse, Haften oder Gleiten, größte Zugkraft einer Kette; Messreihe einer Feder, Kraftmesser zwischen zwei Lasten, gemischte Federn, Feder zerschneiden und auslegen; die schiefe Ebene hinaufziehen, waagerechte Kraft, hinaufrollen und angestoßen hinauf, Gleitreibungszahl messen; Beschleunigung beim Losreißen, Messung im Diagramm, Bremsweg mit und ohne ABS, günstigster Zugwinkel',
+    title: 'Kiste auf dem anfahrenden Lkw, Stapel, Rolle mit hängendem Körper, Aufzug; Trägheitskraft erkennen, Kräfte vergleichen; Antrieb gegen Fahrwiderstand, Ausrollen, erst allgemein lösen und Grenzfall prüfen; g aus dem Fallversuch, Höhe für einen Bruchteil der Gewichtskraft, Masse eines Himmelskörpers; drei Kräfte und Gleichgewicht mit Quadrant, Umlenkrolle, Last an zwei verschiedenen Seilen, Seil mit Durchhang; Ansatz je Körper an der Rolle, nötige Masse, Haften oder Gleiten, größte Zugkraft einer Kette; Messreihe einer Feder, Kraftmesser zwischen zwei Lasten, gemischte Federn, Feder zerschneiden und auslegen; die schiefe Ebene hinaufziehen, waagerechte Kraft, hinaufrollen und angestoßen hinauf, Gleitreibungszahl messen; Beschleunigung beim Losreißen, Messung im Diagramm, Bremsweg mit und ohne ABS, günstigster Zugwinkel; Aufzug mit Gegengewicht, größte Beschleunigung am Seil, Fangvorrichtung, Bremsweg mit loser Ladung, Fadenkraft eines Lots',
     examples: [String.raw`\textstyle\sum \vec F = m\,\vec a`, String.raw`F_\mathrm{N} = m\,(g + a)`, String.raw`t = \frac{m\,v}{F_\mathrm{A} - F_\mathrm{W}}`],
   },
 ]
@@ -2048,7 +2048,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_KRAEFTE,
             title: 'Kräfte',
-            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft, Gewicht und Gravitation, Kräfte addieren und zerlegen, Seile und Rollen, Federn, schiefe Ebene mit Neigungsregler, Reibung mit Zugkraft-Regler; bald Aufzug, Kreisbewegung',
+            description: 'Freikörperbild zum Antippen, Newtons Axiome, Kraft und Gegenkraft, Kraft und Beschleunigung mit Brems- und Antriebskraft, Gewicht und Gravitation, Kräfte addieren und zerlegen, Seile und Rollen, Federn, schiefe Ebene mit Neigungsregler, Reibung mit Zugkraft-Regler, Aufzug und Trägheitskräfte mit Fahrt zum Abspielen; bald Kreisbewegung',
             icon: 'forces',
             tone: 'rose',
             cards: PHYS_KRAEFTE,

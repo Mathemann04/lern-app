@@ -424,6 +424,55 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Zerlege die Kraft: Ihr Teil $F\sin\beta$ quer zum Boden zeigt beim Ziehen nach oben und beim Schieben von oben nach unten. Er ändert die Normalkraft einmal nach unten, einmal nach oben, und mit ihr die Reibung.`,
     short: T`Der Teil $F\sin\beta$ zeigt verschieden.`,
   },
+  // Aufzug und Trägheitskräfte (Schritt 3d-1)
+  'phys-mis-aufzug-gleichfoermig': {
+    detailed: 'Die Waage reagiert auf die Beschleunigung, nicht auf die Geschwindigkeit. Bei gleichbleibender Geschwindigkeit heben sich Normalkraft und Gewichtskraft auf (1. Axiom), egal wie schnell und wohin der Aufzug fährt.',
+    short: 'Es zählt die Beschleunigung, nicht die Geschwindigkeit.',
+  },
+  'phys-mis-aufzug-masse': {
+    detailed: 'Die Masse eines Körpers ändert sich durch eine Fahrt nicht. Eine Personenwaage misst die Kraft, mit der sie gedrückt wird, und rechnet sie mit $g$ in Kilogramm um; ändert sich die Kraft, ändert sich die Anzeige.',
+    short: 'Die Waage misst eine Kraft, nicht die Masse.',
+  },
+  'phys-mis-aufzug-gewicht': {
+    detailed: 'Die Gewichtskraft $m\\,g$ hängt nur von der Masse und vom Ort ab, nicht von der Fahrt. Was sich ändert, ist die Normalkraft, mit der der Boden drückt.',
+    short: 'Die Gewichtskraft bleibt, die Normalkraft ändert sich.',
+  },
+  'phys-mis-aufzug-schwerelos-g': {
+    detailed: 'Die Erde zieht auch im freien Fall mit $m\\,g$; genau diese Kraft lässt Person und Kabine fallen. Schwerelos heißt nur: Nichts trägt die Person, die Normalkraft fehlt.',
+    short: 'Die Gewichtskraft wirkt weiter, nur trägt nichts.',
+  },
+  'phys-mis-aufzug-frei-doppelt': {
+    detailed: 'Fällt die Kabine, fällt die Person mit. Der Boden muss sie dabei weniger tragen als in Ruhe, nicht mehr; zeigt die Beschleunigung nach unten, wird die Normalkraft kleiner.',
+    short: 'Beschleunigung nach unten entlastet den Boden.',
+  },
+  'phys-mis-traegheit-richtung': {
+    detailed: T`Die Trägheitskraft ist $-m\,\vec a$: Sie zeigt entgegen der Beschleunigung. Man wird beim Anfahren nach hinten in den Sitz gedrückt, beim Bremsen nach vorn in den Gurt.`,
+    short: 'Die Trägheitskraft zeigt gegen die Beschleunigung.',
+  },
+  'phys-mis-traegheit-gegenkraft': {
+    detailed: 'Eine Gegenkraft nach dem 3. Axiom übt ein Körper auf einen anderen aus. Die Trägheitskraft übt niemand aus; man führt sie nur im beschleunigten System ein, damit sich dort die Kräfte aufheben.',
+    short: 'Die Trägheitskraft übt kein Körper aus.',
+  },
+  'phys-mis-lot-vorn': {
+    detailed: 'Im Fahrzeug betrachtet wirkt auf das Lot die Trägheitskraft entgegen der Beschleunigung; in ihre Richtung schlägt es aus. Von außen gesehen bleibt es beim Anfahren erst zurück, bis der Faden es mitzieht.',
+    short: 'Ein Lot schlägt gegen die Beschleunigung aus.',
+  },
+  'phys-mis-lot-senkrecht': {
+    detailed: 'Senkrecht hängt ein Lot nur in Ruhe oder bei gleichbleibender Geschwindigkeit. Wird das Fahrzeug beschleunigt, muss der Faden das Lot mitbeschleunigen; dafür muss er schräg ziehen.',
+    short: 'Beschleunigt, zieht der Faden schräg.',
+  },
+  'phys-mis-lot-masse': {
+    detailed: T`Gewichtskraft $m\,g$ und Trägheitskraft $m\,a$ wachsen beide mit der Masse; der Winkel hängt nur von ihrem Verhältnis ab, die Masse kürzt sich.`,
+    short: 'Die Masse kürzt sich.',
+  },
+  'phys-mis-ladung-masse': {
+    detailed: T`Die Trägheitskraft $m\,a$ und die größte Haftreibung $\mu_\mathrm{H}\,m\,g$ wachsen beide mit der Masse. Ob Ladung rutscht, hängt darum nur von der Beschleunigung und der Haftreibungszahl ab.`,
+    short: 'Beide Kräfte wachsen mit der Masse.',
+  },
+  'phys-mis-gegengewicht-traegheit': {
+    detailed: 'Ein Gegengewicht gleicht Gewichtskraft aus, aber keine Trägheit. Beim Anfahren müssen Kabine und Gegengewicht schneller werden; die Kraft dafür wächst mit beiden Massen und kommt vom Motor.',
+    short: 'Beschleunigen muss man beide Massen.',
+  },
   'phys-mis-reibung-druecken-hilft': {
     detailed: 'Wer schräg von oben schiebt, drückt den Körper zusätzlich auf den Boden. Die Normalkraft wird größer und mit ihr die Reibung; man braucht mehr Kraft, nicht weniger.',
     short: 'Von oben schieben vergrößert die Reibung.',

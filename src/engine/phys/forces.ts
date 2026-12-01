@@ -49,6 +49,9 @@ export type SceneProp =
   // seit Schritt 3c-2 (Reibung): Winkelbogen um center mit Radius r von from bis to (Grad, gegen den Uhrzeigersinn), Name tex außen
   // vor der Mitte des Bogens (arcLabel)
   | { readonly kind: 'arc'; readonly center: Pt; readonly r: number; readonly from: number; readonly to: number; readonly tex: string }
+  // seit Schritt 3d-1 (Aufzug und Trägheitskräfte): Person als Strichfigur, foot = Mitte zwischen den Füßen, h = Größe im Bild;
+  // main wie bei box
+  | { readonly kind: 'person'; readonly foot: Pt; readonly h: number; readonly main: boolean }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -69,6 +72,9 @@ export type ForceArrow = {
   // seit Schritt 3c-1 (schiefe Ebene): Komponente einer anderen Kraft (Hangabtrieb, Gewichtskraft senkrecht zur Ebene), dünn und
   // gestrichelt gezeichnet: keine zusätzliche Kraft
   readonly component?: boolean
+  // seit Schritt 3d-1 (Aufzug und Trägheitskräfte): Trägheitskraft im beschleunigten Bezugssystem, gestrichelt gezeichnet (keine
+  // Kraft, die ein anderer Körper ausübt)
+  readonly inertial?: boolean
 }
 
 export type ForceFigure = {
@@ -86,6 +92,46 @@ export type ForceFigure = {
   readonly tilt?: ForceTilt
   // seit Schritt 3c-2 (Reibung): Regler für die Zugkraft mit dem Diagramm „Reibungskraft gegen Zugkraft“ (phys/friction.ts)
   readonly pull?: ForcePull
+  // seit Schritt 3d-1 (Aufzug und Trägheitskräfte): Regler für die Beschleunigung, Sicht von außen oder im beschleunigten System
+  // (phys/inertia.ts)
+  readonly accel?: ForceAccel
+}
+
+// Aufzug und Trägheitskräfte (Schritt 3d-1): ein Körper in einem beschleunigten Fahrzeug. person: Person auf einer Waage im Aufzug
+// (Normalkraft m (g + a), Anzeige m (g + a) / g); kabine: die Kabine samt Ladung am Seil (Seilkraft m (g + a)); lot: Kugel an einem
+// Faden im Wagen (Ausschlag tan φ = a / g gegen die Beschleunigung, Fadenkraft m √(g² + a²)); kiste: Kiste auf der Ladefläche eines
+// Lkw (haftet, solange m |a| ≤ μ_H m g, sonst Gleitreibung μ_G m g). Von außen wirken nur echte Kräfte, ihre Summe ist m a; im
+// beschleunigten System kommt die Trägheitskraft −m a dazu, dann ist die Summe 0 (d'Alembert).
+// fahrgast: Person (oder Gegenstand, thing) im waagerecht beschleunigten Wagen, eine Kraft F (Lehne, Gurt, Netz) beschleunigt sie mit
+export type AccelScene = 'person' | 'kabine' | 'lot' | 'kiste' | 'fahrgast'
+export type AccelSpec = {
+  readonly scene: AccelScene
+  // Masse des freigeschnittenen Körpers in kg (Kabine: samt Ladung)
+  readonly m: number
+  // Aufzug: Fahrtrichtung (Pfeil v; 'stand': ohne Pfeil v). Wagen und Lkw fahren immer nach rechts.
+  readonly travel: 'auf' | 'ab' | 'stand'
+  readonly muH?: number
+  readonly muG?: number
+  // Aufzug: Name des Gegengewichts und der Kabine (nur, wenn sie zur Aufgabe gehören; sonst blass ohne Namen)
+  readonly counterTex?: string
+  readonly cabinTex?: string
+  // fahrgast: ein Gegenstand (Kiste) statt einer Person
+  readonly thing?: boolean
+  // Kräfte in kN anzeigen
+  readonly kN?: boolean
+  // der Körper in Worten
+  readonly body: string
+}
+export type ForceAccel = {
+  readonly spec: AccelSpec
+  // Beschleunigung der Aufgabe (Start des Reglers) und Bereich des Reglers in m/s²: Aufzug nach oben positiv, Wagen und Lkw in
+  // Fahrtrichtung (nach rechts) positiv
+  readonly a: number
+  readonly min: number
+  readonly max: number
+  readonly caption: string
+  // Aufzug: „Fahrt abspielen“ (anfahren, gleichförmig, bremsen) mit diesem Betrag der Beschleunigung in m/s²
+  readonly ride?: number
 }
 
 // Reibung auf waagerechter Unterlage (Schritt 3c-2): Eine Kraft F zieht oder drückt den Körper unter dem Winkel beta gegen die
@@ -263,8 +309,17 @@ export function labelHalf(tex: string): Pt {
 export type Body = { readonly center: Pt; readonly w: number; readonly h: number; readonly angle: number }
 export const bodiesOf = (props: readonly SceneProp[]): Body[] =>
   props.flatMap((p): Body[] =>
-    p.kind === 'box' ? [{ center: p.center, w: p.w, h: p.h, angle: p.angle }] : p.kind === 'ball' || p.kind === 'sphere' ? [{ center: p.center, w: 2 * p.r, h: 2 * p.r, angle: 0 }] : [],
+    p.kind === 'box'
+      ? [{ center: p.center, w: p.w, h: p.h, angle: p.angle }]
+      : p.kind === 'ball' || p.kind === 'sphere'
+        ? [{ center: p.center, w: 2 * p.r, h: 2 * p.r, angle: 0 }]
+        : p.kind === 'person'
+          ? [personBody(p)]
+          : [],
   )
+
+// Person (Schritt 3d-1): Rechteck um die Strichfigur
+export const personBody = (p: Extract<SceneProp, { kind: 'person' }>): Body => ({ center: { x: p.foot.x, y: p.foot.y + p.h / 2 }, w: 0.4 * p.h, h: p.h, angle: 0 })
 
 // Maßlinie (Schritt 3a-3): Enden der verschobenen Linie und Mitte ihres Namens
 export function spanGeometry(p: Extract<SceneProp, { kind: 'span' }>): { readonly a: Pt; readonly b: Pt; readonly label: Pt } {
@@ -412,6 +467,8 @@ export function propPoints(p: SceneProp): Pt[] {
       const half = labelHalf(p.tex)
       return [p.center, add(p.center, dir(p.from), p.r), add(p.center, dir((p.from + p.to) / 2), p.r), add(p.center, dir(p.to), p.r), add(at, { x: -half.x, y: -half.y }), add(at, half)]
     }
+    case 'person':
+      return [add(p.foot, { x: -0.2 * p.h, y: 0 }), add(p.foot, { x: 0.2 * p.h, y: p.h })]
   }
 }
 
@@ -477,6 +534,8 @@ export function moveProp(p: SceneProp, move: (q: Pt, i: number) => Pt): ScenePro
       return { ...p, at: m(p.at) }
     case 'arc':
       return { ...p, center: m(p.center) }
+    case 'person':
+      return { ...p, foot: m(p.foot) }
   }
 }
 
@@ -552,6 +611,8 @@ export function mirrorProp(p: SceneProp): SceneProp {
       return { ...p, at: m(p.at) }
     case 'arc':
       return { ...p, center: m(p.center), from: norm360(180 - p.to), to: norm360(180 - p.from) }
+    case 'person':
+      return { ...p, foot: m(p.foot) }
   }
 }
 

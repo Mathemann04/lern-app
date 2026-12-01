@@ -3925,6 +3925,167 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Der Winkel hängt von der Reibungszahl ab.',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Aufzug und Trägheitskräfte (Schritt 3d-1)
+  {
+    id: 'phys-af-fahrtrichtung',
+    course: KRAEFTE,
+    name: 'Nach der Fahrtrichtung statt nach der Beschleunigung geurteilt',
+    wrongFormula: T`\text{fährt nach unten und bremst:}\ F_\mathrm{N} = m\,(g - a)`,
+    why: {
+      detailed: T`Für die Kräfte zählt die Richtung der **Beschleunigung**, nicht die der Fahrt. Die Beschleunigung zeigt dorthin, wohin sich die Geschwindigkeit ändert: Wird der Aufzug schneller, zeigt sie in Fahrtrichtung, wird er langsamer, zeigt sie gegen die Fahrt. Bestimme erst ihre Richtung, dann das Vorzeichen.`,
+      short: 'Die Richtung der Beschleunigung zählt, nicht die der Fahrt.',
+    },
+  },
+  {
+    id: 'phys-af-vorzeichen',
+    course: KRAEFTE,
+    name: 'Vorzeichen der Beschleunigung falsch',
+    wrongFormula: T`\text{nach oben beschleunigt:}\ F_\mathrm{N} = m\,(g - a)`,
+    why: {
+      detailed: T`Lege die Achse nach oben und schreibe das 2. Axiom: Kraft nach oben minus Gewichtskraft ist $m\,a$, mit dem Vorzeichen der Beschleunigung. Zeigt sie nach oben, muss die Kraft von unten **mehr** als die Gewichtskraft liefern, denn sie trägt den Körper und beschleunigt ihn noch dazu; zeigt sie nach unten, weniger.`,
+      short: 'Beschleunigung nach oben: Die tragende Kraft ist größer als m g.',
+    },
+  },
+  {
+    id: 'phys-af-a-wie-traegheit',
+    course: KRAEFTE,
+    name: 'Beschleunigung mit der Richtung verwechselt, in die man gedrückt wird',
+    wrongFormula: T`\text{fährt nach oben an:}\ \vec a\ \text{nach unten}`,
+    why: {
+      detailed: 'Dass man beim Anfahren in den Boden gedrückt wird, spürt man im Aufzug: Das ist die Trägheitskraft, und sie zeigt **entgegen** der Beschleunigung. Die Beschleunigung selbst zeigt dorthin, wohin der Aufzug schneller wird.',
+      short: 'Man wird gegen die Beschleunigung gedrückt.',
+    },
+  },
+  {
+    id: 'phys-af-keine-beschleunigung',
+    course: KRAEFTE,
+    name: 'Keine Beschleunigung, obwohl sich die Geschwindigkeit ändert',
+    wrongFormula: T`a = 0`,
+    why: {
+      detailed: 'Beschleunigung heißt: Die Geschwindigkeit ändert sich. Beim Anfahren wird der Aufzug schneller, beim Bremsen langsamer; in beiden Fällen ist die Beschleunigung nicht $0$. Nur bei gleichbleibender Geschwindigkeit (oder in Ruhe) ist sie $0$.',
+      short: 'Anfahren und Bremsen sind Beschleunigungen.',
+    },
+  },
+  {
+    id: 'phys-af-a-vergessen',
+    course: KRAEFTE,
+    name: 'Beschleunigung vergessen, gerechnet wie in Ruhe',
+    wrongFormula: T`F_\mathrm{N} = m\,g`,
+    why: {
+      detailed: 'So wäre es nur in Ruhe oder bei gleichbleibender Geschwindigkeit. Wird der Körper beschleunigt, heben sich die Kräfte nicht auf: Ihre Summe ist $m\\,a$ (bzw. im beschleunigten System kommt die Trägheitskraft dazu). Die Beschleunigung gehört in den Ansatz.',
+      short: 'Mit Beschleunigung heben sich die Kräfte nicht auf.',
+    },
+  },
+  {
+    id: 'phys-af-g-vergessen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft vergessen',
+    wrongFormula: T`F_\mathrm{N} = m\,a`,
+    why: {
+      detailed: 'Auch im beschleunigten Aufzug zieht die Erde den Körper mit $m\\,g$ nach unten. Die Kraft von unten muss diese Gewichtskraft tragen **und** die Beschleunigung liefern; ohne die Gewichtskraft fehlt der größte Teil.',
+      short: 'Die Gewichtskraft wirkt immer mit.',
+    },
+  },
+  {
+    id: 'phys-af-anzeige-newton',
+    course: KRAEFTE,
+    name: 'Anzeige der Waage in Kilogramm mit der Kraft in Newton verwechselt',
+    wrongFormula: T`m_\mathrm{A} = m\,(g + a)`,
+    why: {
+      detailed: 'Eine Personenwaage misst eine Kraft, ist aber in Kilogramm beschriftet: Sie teilt die Kraft, mit der sie gedrückt wird, durch $g$. Eine Kraft in Newton ist keine Masse in Kilogramm; die Einheit zeigt den Fehler.',
+      short: 'Die Waage zeigt Kraft geteilt durch g.',
+    },
+  },
+  {
+    id: 'phys-af-gewicht-nicht-abgezogen',
+    course: KRAEFTE,
+    name: 'Gewichtskraft nicht abgezogen',
+    wrongFormula: T`a = \frac{F}{m}`,
+    why: {
+      detailed: 'Die Kraft von unten (Seil oder Boden) trägt zuerst die Gewichtskraft; beschleunigt wird nur mit dem Rest. Im 2. Axiom steht darum die **Summe** der Kräfte: Kraft nach oben minus Gewichtskraft. Probe: Hält das Seil genau die Gewichtskraft, darf keine Beschleunigung herauskommen.',
+      short: 'Nur der Rest über der Gewichtskraft beschleunigt.',
+    },
+  },
+  {
+    id: 'phys-af-falsche-masse',
+    course: KRAEFTE,
+    name: 'Durch die angezeigte statt durch die wahre Masse geteilt',
+    wrongFormula: T`a = \frac{m_\mathrm{A} - m}{m_\mathrm{A}}\,g`,
+    why: {
+      detailed: 'Die Masse ändert sich im Aufzug nicht; nur die Anzeige der Waage ändert sich. Im 2. Axiom steht die wahre Masse des Körpers, und durch sie wird geteilt.',
+      short: 'Geteilt wird durch die wahre Masse.',
+    },
+  },
+  {
+    id: 'phys-af-kabinenmasse',
+    course: KRAEFTE,
+    name: 'Masse der Kabine statt der Person',
+    wrongFormula: T`F_\mathrm{N} = m_\mathrm{K}\,(g + a)`,
+    why: {
+      detailed: 'Die Waage drückt nur auf die Person. Schneide die Person frei: Auf sie wirken ihre eigene Gewichtskraft und die Normalkraft, und beide zusammen beschleunigen nur ihre Masse. Die Masse der Kabine steckt schon in der Beschleunigung.',
+      short: 'Freigeschnitten ist die Person, nicht die Kabine.',
+    },
+  },
+  {
+    id: 'phys-af-vielfaches-ohne-gewicht',
+    course: KRAEFTE,
+    name: 'Beim Vielfachen der Gewichtskraft die Gewichtskraft selbst vergessen',
+    wrongFormula: T`n = \frac{a}{g}`,
+    why: {
+      detailed: 'Der Boden muss die Person tragen **und** abbremsen. Teilt man die Normalkraft durch die Gewichtskraft, steckt darin der Anteil fürs Tragen (genau einmal die Gewichtskraft) und der Anteil fürs Bremsen. Probe: Ohne Bremsen muss das Vielfache $1$ sein, nicht $0$.',
+      short: 'Ohne Bremsen ist das Vielfache 1.',
+    },
+  },
+  {
+    id: 'phys-af-traegheit-richtung',
+    course: KRAEFTE,
+    name: 'Trägheitskraft in Richtung der Beschleunigung',
+    wrongFormula: T`\vec F_\mathrm{T} = m\,\vec a`,
+    why: {
+      detailed: T`Die Trägheitskraft ist $\vec F_\mathrm{T} = -m\,\vec a$: Sie zeigt **entgegen** der Beschleunigung des Fahrzeugs. Darum wird man beim Anfahren in den Sitz gedrückt und beim Bremsen nach vorn in den Gurt, und ein Lot schlägt entgegen der Beschleunigung aus.`,
+      short: 'Die Trägheitskraft zeigt gegen die Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-af-traegheit-gewicht',
+    course: KRAEFTE,
+    name: 'Trägheitskraft mit der Gewichtskraft verwechselt',
+    wrongFormula: T`F_\mathrm{T} = m\,g`,
+    why: {
+      detailed: T`Die Gewichtskraft $m\,g$ zieht immer senkrecht nach unten, auch im Stand. Die Trägheitskraft gibt es nur im beschleunigten System; sie hängt von der Beschleunigung des Fahrzeugs ab und zeigt ihr entgegen, bei waagerechter Fahrt also waagerecht.`,
+      short: 'Die Trägheitskraft kommt von der Beschleunigung, nicht von g.',
+    },
+  },
+  {
+    id: 'phys-af-waagerecht-g',
+    course: KRAEFTE,
+    name: 'Fallbeschleunigung in die waagerechte Trägheitskraft gemischt',
+    wrongFormula: T`F_\mathrm{T} = m\,(g + a)`,
+    why: {
+      detailed: 'Im Aufzug zeigen Gewichtskraft und Beschleunigung längs derselben Linie, darum stehen dort $g$ und $a$ zusammen in einer Klammer. Bei waagerechter Fahrt steht die Gewichtskraft senkrecht zur Beschleunigung; längs der Fahrt zählt nur die Beschleunigung.',
+      short: 'Waagerecht gehört g nicht dazu.',
+    },
+  },
+  {
+    id: 'phys-af-sin-statt-tan',
+    course: KRAEFTE,
+    name: 'Ausschlag eines Lots mit dem Sinus statt dem Tangens',
+    wrongFormula: T`\sin\varphi = \frac{a}{g}`,
+    why: {
+      detailed: T`Zeichne das Kräftedreieck im Fahrzeug: Gewichtskraft $m\,g$ senkrecht und Trägheitskraft $m\,a$ waagerecht sind die beiden **Katheten**, die Fadenkraft ist die Hypotenuse. Gegenkathete geteilt durch Ankathete ist der Tangens, nicht der Sinus.`,
+      short: 'm a und m g sind beide Katheten.',
+    },
+  },
+  {
+    id: 'phys-af-tan-kehrwert',
+    course: KRAEFTE,
+    name: 'Tangens des Ausschlags als Kehrwert',
+    wrongFormula: T`\tan\varphi = \frac{g}{a}`,
+    why: {
+      detailed: T`Der Winkel $\varphi$ wird gegen die Senkrechte gemessen. Gegenüber liegt ihm die waagerechte Trägheitskraft, an ihm die senkrechte Gewichtskraft. Probe mit einem Grenzfall: Bei sehr kleiner Beschleunigung hängt das Lot fast senkrecht, $\varphi$ muss also klein sein.`,
+      short: 'Probe: kleine Beschleunigung, kleiner Ausschlag?',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

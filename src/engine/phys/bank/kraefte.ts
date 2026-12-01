@@ -1,8 +1,9 @@
 import type { MatchQuestion, MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
 import { REIBUNG_QUESTIONS } from './reibung.ts'
+import { AUFZUG_QUESTIONS } from './aufzug.ts'
 
 // Wissensfragen der Tätigkeit „Kräfte“ (M10 Schritt 3a), seit Schritt 3a-1 Bausteine „Freikörperbild“ (Id „freikoerper“,
-// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81), seit 3b-3 „Federn“ (Id „federn“, ab 1101: Tausender 1, Hunderter = Stufe), seit 3c-1 „Schiefe Ebene“ (Id „ebene“, ab 1111), seit 3c-2 „Reibung“ (Id „reibung“, ab 1121, in reibung.ts). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
+// Nummern ab 1) und „Newtons Axiome“ (Id „axiome“, Nummern ab 11), seit 3a-2 „Kraft und Beschleunigung“ (Id „grundgesetz“, ab 21), seit 3a-3 „Gewicht und Gravitation“ (Id „gravitation“, ab 41), seit 3b-1 „Kräfte addieren und zerlegen“ (Id „zerlegen“, ab 61), seit 3b-2 „Seile und Rollen“ (Id „rollen“, ab 81), seit 3b-3 „Federn“ (Id „federn“, ab 1101: Tausender 1, Hunderter = Stufe), seit 3c-1 „Schiefe Ebene“ (Id „ebene“, ab 1111), seit 3c-2 „Reibung“ (Id „reibung“, ab 1121, in reibung.ts), seit 3d-1 „Aufzug und Trägheitskräfte“ (Id „aufzug“, ab 1131, in aufzug.ts). In eigenen Worten nach docs/PHYSIK.md („Kräfte“,
 // Wissensfragen zu Axiomen und Bezugssystemen). Nummern: Stufe · 100 + laufende Nummer. Nie neu vergeben, gelöschte kommen in
 // retired.
 
@@ -1592,6 +1593,6 @@ const EB_WAAGERECHT = single({
   cards: [CARD.zusatz],
 })
 
-const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE, FE_HOOKE, FE_KENNLINIE, FE_PARALLEL, FE_ATOME, FE_REIHE, FE_ENDEN, FE_GUELTIG, FE_PROGRESSIV, FE_HAELFTE, FE_ROLLEN, EB_STEILER, EB_HANGABTRIEB, EB_FESTHALTEN, EB_PROZENT, EB_ZWEI_KLOETZE, EB_HAFTREIBUNG, EB_GLATT, EB_HINAUFGLEITEN, EB_HOEHE, EB_WAAGERECHT, ...REIBUNG_QUESTIONS]
+const QUESTIONS: readonly Question[] = [FK_INHALT, FK_BUCH, FK_BALL, FK_RAMPE, FK_ZIEHEN, FK_LKW, FK_WAAGE, AX_TRAEGHEIT, AX_ZUORDNEN, AX_BALL, AX_PFERD, AX_AUTO, AX_INERTIAL, AX_STOSS, AX_FREIFALL, GG_NEWTON, GG_KONSTANT, GG_AUSSAGEN, GG_BELADEN, GG_GLEICHFOERMIG, GG_KISTE, GG_AUSROLLEN, GG_HOECHST, GR_MOND, GR_AUSSAGEN, GR_APFEL, GR_ISS, GR_WAAGEN, GR_ABSTAND, GR_HOEHE, GR_FALLEN, ZR_SPANNE, ZR_PARALLELOGRAMM, ZR_SCHLITTEN, ZR_WINKEL, ZR_AMPEL, ZR_KNOTEN, ZR_GERADE, ZR_ROLLE, RO_ROLLE, RO_SEILKRAFT, RO_GLEICH, RO_KLEINER_G, RO_TISCHMASSE, RO_KUPPLUNG, RO_GLEICHE_MASSEN, RO_REIBUNG_KETTE, FE_HOOKE, FE_KENNLINIE, FE_PARALLEL, FE_ATOME, FE_REIHE, FE_ENDEN, FE_GUELTIG, FE_PROGRESSIV, FE_HAELFTE, FE_ROLLEN, EB_STEILER, EB_HANGABTRIEB, EB_FESTHALTEN, EB_PROZENT, EB_ZWEI_KLOETZE, EB_HAFTREIBUNG, EB_GLATT, EB_HINAUFGLEITEN, EB_HOEHE, EB_WAAGERECHT, ...REIBUNG_QUESTIONS, ...AUFZUG_QUESTIONS]
 
 export const KRAEFTE_BANK: QuestionBank = { course: 'phys-kraefte', questions: QUESTIONS, retired: [] }

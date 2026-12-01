@@ -11,7 +11,7 @@ paths:
 
 # Notizen: Physik 1, Tätigkeit „Kräfte“ (M10 Schritt 3, Spur B)
 
-Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegungen in `physik-bewegung.md`. Baustein „Reibung“ (3c-2) in `physik-reibung.md`.
+Allgemeines zum Fach, zur Engine und zum freien Modus in `physik.md`, die Bewegungen in `physik-bewegung.md`. Baustein „Reibung“ (3c-2) in `physik-reibung.md`, „Aufzug und Trägheitskräfte“ (3d-1) in `physik-aufzug.md`.
 
 - Tätigkeit „Kräfte“ (3a-1, Id `phys-kraefte`, Ton `rose`, Bild `forces`, Gebiet Dynamik, `KRAEFTE_BLOCKS` in `tasks/blocks.ts`, Gruppe
   `phys-kraefte`; `free: false` bis 3a-2): Bausteine `freikoerper` und `axiome`. Fragen `bank/kraefte.ts` (Freikörperbild ab Nummer 1, Axiome ab

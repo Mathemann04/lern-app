@@ -587,8 +587,35 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        fertige Bild mit Pfeilen für $v$ und $a$. In den Schritten nur das Gegebene ($F_\mathrm{G}$, die Kraft nur, wenn sie im Text steht).
        13 Wissensfragen, 15 Rechenfehler (dazu 16 aus Seilen und Rollen, Zerlegen, Bewegungen und Kraft und Beschleunigung), 21 Denkfehler
        (dazu „Normalkraft immer gleich der Gewichtskraft“), vier Lernkarten.
-   - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit
-     Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die Drehbewegungen bringt).
+   - **3d:** Aufzug und Trägheitskräfte, Kreisbewegung. Geteilt (01.12.2026):
+     - **3d-1 (fertig, 01.12.2026, lokal ohne GitHub):** Baustein „Aufzug und Trägheitskräfte“ (Id `aufzug`) mit zwei Rechenarten, beide
+       frei. „aufzug“: Grundlagen Normalkraft auf der Personenwaage, Anzeige der Waage in kg ($m_\mathrm{A} = \frac{F_\mathrm{N}}{g}$) und
+       Seilkraft der Kabine (auch in t und kN), je zuerst „Wohin zeigt die Beschleunigung?“ (anfahren oder bremsen, nach oben oder
+       unten), dann $m\,(g \pm a)$ wählen, einsetzen; Vertiefung Beschleunigung aus der Anzeige der Waage, Normalkraft nach dem Anfahren
+       aus $v$ und $t$ bzw. beim Bremsen aus $v$ und $s$ (schnelle Aufzüge in km/h); Klausurniveau Aufzug mit Gegengewicht ohne Motor
+       (allgemein $a = \frac{m_\mathrm{G} - m_\mathrm{K}}{m_\mathrm{G} + m_\mathrm{K}}\,g$, Grenzfall, dann die Normalkraft auf die Person),
+       größte Beschleunigung am Seil beim Heben oder beim Abbremsen der Abwärtsfahrt ($a = \frac{F_\mathrm{max}}{m} - g$, Grenzfall) und
+       Fangvorrichtung (Vielfaches der Gewichtskraft $n = 1 + \frac{v^2}{2\,g\,s}$, Grenzfall). „traegheit“ (waagerecht beschleunigte
+       Fahrzeuge): Grundlagen Trägheitskraft auf einen Fahrgast oder Gegenstand (Richtung gegen die Beschleunigung, Betrag $m\,a$) und
+       Beschleunigung aus der Kraft von Lehne, Gurt oder Netz; Vertiefung Lot im Fahrzeug ($\tan\varphi = \frac{a}{g}$ bzw. $a$ aus dem
+       Winkel) und Ladung auf der Ladefläche (größte Beschleunigung $\mu_\mathrm{H}\,g$, „Rutscht sie?“ mit zwei „Ja“ und zwei „Nein“,
+       Reibungskraft); Klausurniveau kürzester Bremsweg mit loser Ladung (Ansatz, allgemein, Grenzfall „doppelte Masse“, einsetzen in
+       km/h) und Fadenkraft eines Lots ($a$ aus $v$ und $t$, Ansatz in beiden Richtungen, $F_\mathrm{S} = m\,\sqrt{g^2 + a^2}$, Grenzfall).
+       Situationen: acht Gebäude, sieben Personen, Prüferinnen und Prüfer; Lastenaufzug, Förderkorb, Bauaufzug, Bettenaufzug,
+       Autoaufzug, Hubpodium; Kran, Hubschrauber, Seilwinde, Fördermaschine, Kranwagen, Kettenzug; Bus, Straßenbahn, Auto, Zug,
+       Achterbahn, Flugzeug, Rennwagen; Lampe, Duftbaum, Kugel, Haltegriff, Werkzeugbeutel, Lot; Lkw, Pick-up, Transporter, Anhänger,
+       Gabelstapler, Kombi, je mit Varianten. Neues Bild „Aufzug und Trägheitskraft“ (`phys/inertia.ts`): Person auf der Waage in der
+       Kabine im Schacht mit Seil über zwei Rollen und Gegengewicht (Anzeige der Waage im Bild), Kabine samt Ladung am Seil, Lot im
+       Wagen, Kiste auf dem Lkw, Fahrgast im Wagen; Kräfte im Verhältnis der Beträge, Pfeile für $v$ und $a$; Knöpfe „Von außen“ (nur
+       echte Kräfte, ihre Summe ist $m\,a$) und „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Auf dem Lkw“ (dazu die Trägheitskraft
+       gestrichelt, alles hebt sich auf), Regler „Beschleunigung verändern“ (im Aufzug bis zum freien Fall: Waage zeigt $0$), im Aufzug
+       „Fahrt abspielen“ (anfahren 2 s, gleichförmig 1,6 s, bremsen 2 s; die Kabine fährt im Schacht, Kräfte und Anzeige folgen; bei
+       „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Gegebene (Körper und $F_\mathrm{G}$, das Lot hängt senkrecht).
+       12 Wissensfragen, 16 Rechenfehler (dazu 23 aus Einheiten, Bewegungen, Kraft und Beschleunigung, Zerlegen, Seile und Rollen und
+       Reibung), 12 Denkfehler (dazu fünf aus 3a-1), vier Lernkarten.
+     - **3d-2:** Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die
+       Drehbewegungen bringt): Zentripetalkraft, Zentrifugalkraft als Trägheitskraft im mitbewegten System (keine Gegenkraft),
+       Kurvenfahrt mit Haftreibung, auf Klausurniveau Körper auf der Drehscheibe; neues Bild.
 4. **Diagramme**
    - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
    - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
@@ -1062,6 +1089,16 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   die größte; Stick-Slip durch Unebenheiten; trockene Gleitreibung wächst mit dem Tempo; großer Unterschied hilft gegen Stick-Slip; im
   geschmierten Lager sinkt die Reibung immer weiter bzw. hängt nicht vom Tempo ab; Mischreibung schon ganz getrennt; schwerer Wagen bremst
   länger bzw. kürzer; blockierte Räder bremsen am stärksten; schräg ziehen und schieben gleich schwer; von oben schieben spart Kraft.
+  Seit 3d-1 (`phys-af-…`, Katalogbeispiele in `phys/aufzug.test.ts` über eigene Formeln je Fehler): nach der Fahrtrichtung statt nach der
+  Beschleunigung geurteilt, Vorzeichen der Beschleunigung falsch, Beschleunigung mit der Richtung verwechselt, in die man gedrückt wird,
+  keine Beschleunigung beim Anfahren oder Bremsen, Beschleunigung vergessen (wie in Ruhe), Gewichtskraft vergessen, Anzeige der Waage in kg
+  mit der Kraft in N verwechselt, Gewichtskraft nicht abgezogen, durch die angezeigte statt die wahre Masse geteilt, Masse der Kabine statt
+  der Person, beim Vielfachen der Gewichtskraft die $1$ vergessen, Trägheitskraft in Richtung der Beschleunigung, Trägheitskraft mit der
+  Gewichtskraft verwechselt, $g$ in die waagerechte Trägheitskraft gemischt, Ausschlag des Lots mit dem Sinus bzw. mit $\tan\varphi = \frac{g}{a}$.
+  Denkfehler: im gleichmäßig fahrenden Aufzug ändert sich die Anzeige; im Aufzug ändern sich Masse bzw. Gewichtskraft; im freien Fall wirkt
+  keine Gewichtskraft bzw. man drückt doppelt so stark; Trägheitskraft in Richtung der Beschleunigung bzw. als Gegenkraft nach dem 3. Axiom;
+  Lot schlägt nach vorn aus, hängt immer senkrecht, hängt von der Masse ab; ob Ladung rutscht, hängt von der Masse ab; mit Gegengewicht
+  braucht das Anfahren keine Kraft.
   Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
   verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
   verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,

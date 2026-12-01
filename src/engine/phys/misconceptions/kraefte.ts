@@ -115,5 +115,18 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-reibung-bremsweg-kuerzer', name: 'Ein schwerer Wagen hat den kürzeren Bremsweg', wrongText: 'Mit gleichen Reifen und gleicher Geschwindigkeit bremst ein schwerer Wagen kürzer, weil er stärker auf die Straße drückt.' },
   { id: 'phys-mis-reibung-blockieren', name: 'Blockierte Räder bremsen am stärksten', wrongText: 'Ein Auto bremst am stärksten, wenn die Räder blockieren und sich nicht mehr drehen.' },
   { id: 'phys-mis-reibung-ziehen-schieben', name: 'Schräg ziehen und schräg schieben ist gleich schwer', wrongText: 'Unter demselben Winkel ist es gleich schwer, einen Körper schräg nach oben zu ziehen oder schräg von oben zu schieben.' },
+  // Aufzug und Trägheitskräfte (Schritt 3d-1); dazu phys-mis-fahrtrichtung, -traegheitskraft-echt, -inertialsystem-ruht, -normal-gleich-gewicht und -bewegung-braucht-kraft aus 3a-1
+  { id: 'phys-mis-aufzug-gleichfoermig', name: 'Im gleichmäßig fahrenden Aufzug ändert sich die Anzeige', wrongText: 'Fährt ein Aufzug gleichmäßig nach oben, zeigt eine Waage darin mehr als in Ruhe.' },
+  { id: 'phys-mis-aufzug-masse', name: 'Im Aufzug ändert sich die Masse', wrongText: 'Zeigt die Waage im anfahrenden Aufzug mehr an, hat die Person mehr Masse.' },
+  { id: 'phys-mis-aufzug-gewicht', name: 'Im Aufzug ändert sich die Gewichtskraft', wrongText: 'Im anfahrenden Aufzug zieht die Erde stärker an der Person.' },
+  { id: 'phys-mis-aufzug-schwerelos-g', name: 'Im freien Fall wirkt keine Gewichtskraft', wrongText: 'In einer frei fallenden Kabine wirkt auf die Person keine Gewichtskraft mehr.' },
+  { id: 'phys-mis-aufzug-frei-doppelt', name: 'Im freien Fall drückt man doppelt so stark', wrongText: 'Fällt die Kabine mit g nach unten, drückt man doppelt so stark auf den Boden.' },
+  { id: 'phys-mis-traegheit-richtung', name: 'Trägheitskraft in Richtung der Beschleunigung', wrongText: 'Die Trägheitskraft zeigt in Richtung der Beschleunigung des Fahrzeugs.' },
+  { id: 'phys-mis-traegheit-gegenkraft', name: 'Trägheitskraft als Gegenkraft nach dem 3. Axiom', wrongText: 'Die Trägheitskraft ist die Gegenkraft zur Kraft, die den Körper beschleunigt.' },
+  { id: 'phys-mis-lot-vorn', name: 'Lot schlägt in Richtung der Beschleunigung aus', wrongText: 'Fährt ein Wagen an, schlägt ein Lot darin nach vorn aus.' },
+  { id: 'phys-mis-lot-senkrecht', name: 'Ein Lot hängt immer senkrecht', wrongText: 'Ein Lot hängt immer senkrecht, auch wenn das Fahrzeug beschleunigt.' },
+  { id: 'phys-mis-lot-masse', name: 'Der Ausschlag eines Lots hängt von der Masse ab', wrongText: 'Im anfahrenden Zug schlägt ein schweres Lot anders aus als ein leichtes.' },
+  { id: 'phys-mis-ladung-masse', name: 'Ob Ladung rutscht, hängt von der Masse ab', wrongText: 'Beim Bremsen rutscht schwere Ladung früher oder später als leichte aus demselben Stoff.' },
+  { id: 'phys-mis-gegengewicht-traegheit', name: 'Mit Gegengewicht braucht das Anfahren keine Kraft', wrongText: 'Mit einem Gegengewicht muss der Motor beim Anfahren gar keine Kraft aufbringen.' },
   { id: 'phys-mis-reibung-druecken-hilft', name: 'Schräg von oben schieben spart Kraft', wrongText: 'Wer einen Körper schräg von oben schiebt, braucht weniger Kraft, weil er sein Gewicht mit einsetzt.' },
 ]
