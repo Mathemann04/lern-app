@@ -358,7 +358,8 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     formulas: [
       r`e^{u} \to 0 \text{ für } u \to -\infty, \quad \ln x \to -\infty \text{ für } x \to 0^{+}`,
       r`0 \cdot \infty, \ \frac{\infty}{\infty} \colon \text{ unbestimmt}`,
-      r`e^{x} \text{ wächst schneller als } x^{n}, \ x^{\alpha} \text{ schneller als } \ln x \ (\alpha > 0)`,
+      r`e^{x} \text{ wächst schneller als } x^{n}`,
+      r`x^{\alpha} \text{ wächst schneller als } \ln x \quad (\alpha > 0)`,
       r`\lim_{x \to \infty} \frac{x^{n}}{e^{x}} = 0, \quad \lim_{x \to -\infty} x^{n} e^{x} = 0`,
       r`\lim_{x \to 0^{+}} x^{\alpha} \ln x = 0, \quad \lim_{x \to \infty} \frac{\ln x}{x^{\alpha}} = 0 \quad (\alpha > 0)`,
     ],
@@ -406,8 +407,10 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [
       r`W_f = \left\{f(x) \mid x \in D_f\right\}`,
-      r`\text{globales Maximum: } f(x_0) \ge f(x) \text{ für alle } x \in D_f`,
-      r`\text{Kandidaten: Hoch- und Tiefpunkte, Grenzwerte an den Rändern}`,
+      r`\text{globales Maximum in } x_0\colon`,
+      r`f(x_0) \ge f(x) \text{ für alle } x \in D_f`,
+      r`\text{Kandidaten: Hoch- und Tiefpunkte,}`,
+      r`\text{Grenzwerte an den Rändern}`,
       r`f(x) \to 0 \text{ am Rand, nie } 0\colon \ 0 \notin W_f`,
     ],
     memo: 'Vergleiche die Höhen der Hoch- und Tiefpunkte mit den Grenzwerten an allen Rändern von $D_f$ (auch an Lücken). Ein Hochpunkt ist globales Maximum, wenn kein Grenzwert und kein anderer Hochpunkt darüber liegt; geht $f$ irgendwo gegen $\\infty$, gibt es kein globales Maximum. Die Wertemenge reicht vom kleinsten bis zum größten Wert: Die Klammer zeigt nach innen an Werten, die $f$ annimmt (Hoch- und Tiefpunkte), und nach außen an Grenzwerten, die $f$ nirgends annimmt, und bei $\\pm\\infty$.',
@@ -425,7 +428,8 @@ export const CURVE_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [
       r`\text{einfache Nullstelle: durch die } x\text{-Achse}`,
-      r`\text{doppelte Nullstelle: berühren, dort Hoch- oder Tiefpunkt}`,
+      r`\text{doppelte Nullstelle: berührt die } x\text{-Achse,}`,
+      r`\text{dort Hoch- oder Tiefpunkt}`,
       r`\lim_{x \to \pm\infty} f(x) = 0\colon\ x\text{-Achse als Asymptote}`,
       r`\lim_{x \to 0^{+}} f(x) = \pm\infty\colon\ y\text{-Achse als Asymptote}`,
     ],

@@ -2123,7 +2123,9 @@ Drei unabhängige Prüfer, jeder mit eigenem Blickwinkel; gemeldet wurden nur ec
   Schlüssel (Fehlermeldung im Browser): auf der Lernkarte „Krümmung und Wendepunkte“ zwei gleiche Zeilen, in der Liste der Lernkarten
   der Ordner Mechanik doppelt. Nicht geändert: In sehr schmalen Feldern des Vorzeichen-Streifens (Bild „Graph entsteht mit“) stehen
   Name und Zeichen dicht beieinander, ohne sich zu überdecken. Nicht ganz durchgelaufen (der PC war mit mehreren Sitzungen sehr
-  langsam): Laptop dunkel, Eintippen mit der Mathe-Tastatur; das prüfen die Browser-Tests der einzelnen Schritte.
+  langsam): Laptop dunkel, Eintippen mit der Mathe-Tastatur; das prüfen die Browser-Tests der einzelnen Schritte. Bei der eigenen
+  Durchsicht danach: Auf drei Karten der Kurvendiskussion waren reine Textzeilen im Formelkasten am Handy nur durch Wischen ganz zu
+  lesen; jetzt in kürzere Zeilen geteilt. Dasselbe auf weiteren Karten ist in docs/ROADMAP.md vorgemerkt.
 
 ## Offene Fragen an den Nutzer
 

@@ -87,6 +87,10 @@ Stand: 20.11.2026
   Mathe-Themen aus M9, Physik, Technische Mechanik. **Nichts wird aus den Themen genommen** (Wunsch des Nutzers):
   Stufen und Bausteine bleiben, wie sie sind, auch Stoff, der nie in der Klausur kommt (komplexe Zahlen, Reihen,
   Integrale); was Klausurstoff ist, zeigt der Klausurmodus.
+- **Lernkarten am Handy** (Befund aus M13 Schritt 10, 01.12.2026): Auf vielen Karten (in Mathe etwa 15 der neuen Tätigkeiten, dazu
+  Vektoren, Geraden, Chemie, Physik, Mechanik) ist eine Zeile im Formelkasten breiter als der Bildschirm und lässt sich nur seitlich
+  wischen (`FitWidth` verkleinert bis 70 %). Am besten mit M14 die Formelzeilen kürzer schreiben oder Text aus dem Formelkasten in den
+  Merksatz holen; drei Karten der Kurvendiskussion sind schon aufgeteilt.
 - **Befunde der Durchsicht** (14.11.2026, 2 760 erzeugte Aufgaben aus allen Themen und Stufen, keine abgestürzt, zu
   jeder falschen Antwort eine Erklärung, in Stichproben keine falsche Mathematik oder Chemie):
   - Chemie: die richtige Antwort ist zu oft die längste → S12.
