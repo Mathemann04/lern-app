@@ -119,15 +119,17 @@ test('Geführt: mit „Bewegung reduzieren“ steht die Fahrt gleich am Ende', a
   await expect(fig.getByTestId('ride-phase')).toHaveCount(0)
 })
 
-test('Geführt: alle Arten bis zum Ergebnis mit Bild und Regler', async ({ page }) => {
-  const errors = collectErrors(page)
-  for (const [form, level, inside] of [
+// je Rechenart ein Test: alle 14 Arten in einem überschritten unter voller Last die 60 s
+const ALL_KINDS = {
+  aufzug: [
     ['af:1:seil', 1, 'Im Aufzug'],
     ['af:2:beschleunigung', 2, 'Im Aufzug'],
     ['af:2:fahrt', 2, 'Im Aufzug'],
     ['af:3:gegengewicht', 3, 'Im Aufzug'],
     ['af:3:max', 3, 'Mitbewegt'],
     ['af:3:notbremse', 3, 'Im Aufzug'],
+  ],
+  traegheit: [
     ['tr:1:kraft', 1, 'Im Fahrzeug'],
     ['tr:1:beschl', 1, 'Im Fahrzeug'],
     ['tr:2:lot:winkel', 2, 'Im Wagen'],
@@ -136,19 +138,25 @@ test('Geführt: alle Arten bis zum Ergebnis mit Bild und Regler', async ({ page 
     ['tr:2:ladung:amax', 2, 'Im Fahrzeug'],
     ['tr:3:bremsweg', 3, 'Im Fahrzeug'],
     ['tr:3:lotseil', 3, 'Im Wagen'],
-  ] as const) {
-    await page.goto(`./#/ueben/${COURSE}/${seedOf(form, level)}`)
-    await expect(page.locator('#question')).toBeVisible()
-    await expectCleanPage(page, `${form} Frage`)
-    await solveWholeTask(page)
-    const fig = page.getByTestId('force-accel')
-    await expect(fig.getByTestId('accel-slider')).toBeVisible()
-    await fig.getByRole('button', { name: inside, exact: true }).click()
-    await expect(fig.locator('[data-arrow="ft"]')).toBeAttached()
-    await expectCleanPage(page, `${form} fertig`)
-  }
-  expect(errors).toEqual([])
-})
+  ],
+} as const
+
+for (const [kind, forms] of Object.entries(ALL_KINDS))
+  test(`Geführt: alle Arten von „${kind}“ bis zum Ergebnis mit Bild und Regler`, async ({ page }) => {
+    const errors = collectErrors(page)
+    for (const [form, level, inside] of forms) {
+      await page.goto(`./#/ueben/${COURSE}/${seedOf(form, level)}`)
+      await expect(page.locator('#question')).toBeVisible()
+      await expectCleanPage(page, `${form} Frage`)
+      await solveWholeTask(page)
+      const fig = page.getByTestId('force-accel')
+      await expect(fig.getByTestId('accel-slider')).toBeVisible()
+      await fig.getByRole('button', { name: inside, exact: true }).click()
+      await expect(fig.locator('[data-arrow="ft"]')).toBeAttached()
+      await expectCleanPage(page, `${form} fertig`)
+    }
+    expect(errors).toEqual([])
+  })
 
 // --- frei rechnen ---
 
