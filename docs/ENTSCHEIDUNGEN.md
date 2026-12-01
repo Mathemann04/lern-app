@@ -3982,3 +3982,8 @@ Neue Entscheidungen unten anfügen.
     Verhältnis“, `wk-zv-sk-y-rest`, ebenfalls ganzzahlig), beim Umrechnen in den Grundlagen lag die richtige Antwort immer in der Mitte
     (vierte Antwort „Faktor quadriert“). Vier Denkfehler passten nicht zu ihrer Antwort (neu `wk-mis-zv-pr-ohne-wurzel`, andere Antworten in
     226 und 229). Frage 330 sagt jetzt, dass die Querschnitte verschieden sind.
+- 01.12.2026 (Nutzer, nach dem Abschluss von M13): **M14 für Mathe vorgezogen.** Auf die Frage, woran Spur A bis zur Klausur
+  arbeitet: weiter an Mathe, mit dem Umbau der Struktur (M14), nicht erst nach den Klausuren. Sitzung entschieden: Spur A baut M14
+  nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
+  bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
+  Fortschritt erhalten bleibt (wie in der Skizze).

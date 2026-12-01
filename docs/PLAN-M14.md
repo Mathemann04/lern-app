@@ -6,6 +6,10 @@ Namen so genau, dass jemand mit Mathe-Studium sofort weiß, wo was steht. Maßst
 ([LEHRBUCH.md](LEHRBUCH.md), [AUFGABENARTEN.md](AUFGABENARTEN.md)). Vor dem Bauen: ausführlicher Plan mit Entwurf zur
 Freigabe.
 
+**Für Mathe vorgezogen** (Nutzer, 01.12.2026, nach dem Abschluss von M13): Spur A baut M14 für Mathe schon vor den Klausuren.
+Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren und bekommen das Schema danach (eine Spur je Fach, sonst
+stören sie sich). Nächster Schritt: der ausführliche Plan für Mathe mit Entwurf zum Anfassen; ohne Freigabe wird nicht gebaut.
+
 ## Skizze für Mathe (vom Nutzer gutgeheißen, 18.11.2026; noch keine Freigabe zum Bauen)
 
 Gegenüber der ersten Skizze im Chat formal berichtigt: Grenzwerte und Stetigkeit sind ein eigenes Kapitel der Analysis

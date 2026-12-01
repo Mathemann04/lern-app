@@ -2131,7 +2131,9 @@ Drei unabhängige Prüfer, jeder mit eigenem Blickwinkel; gemeldet wurden nur ec
 
 1. **Was macht Spur A nach M13?** (01.12.2026) Laut docs/SPUREN.md läuft danach Spur B. Vorschlag: Spur A ruht bis zur Klausur, die
    Sitzungen gehen an Physik, Mechanik und Werkstoffkunde; Fehler, die dir beim Üben in Mathe auffallen, behebt eine
-   kurze Sitzung von Spur A. Offen, bis du antwortest.
+   kurze Sitzung von Spur A.
+   **Beantwortet** (01.12.2026): weiter an Mathe, und zwar mit dem Umbau der Struktur (M14, docs/PLAN-M14.md), vorgezogen vor
+   die Klausuren.
 
 ## Bekannte Risiken
 
