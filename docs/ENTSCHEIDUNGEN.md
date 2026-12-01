@@ -3873,12 +3873,12 @@ Neue Entscheidungen unten anfügen.
     geurteilt, PHYSIK.md) zuerst geübt. Er gilt nur beim Bremsen; beim Anfahren heißt die falsche Richtung „mit der Richtung verwechselt, in
     die man gedrückt wird“, ein falsches Vorzeichen in der Formel „Vorzeichen falsch“.
   - **Bild „Aufzug und Trägheitskraft“ mit zwei Sichten** (`ForceFigure.accel`, `phys/inertia.ts`): „Von außen“ nur echte Kräfte (ihre
-    Summe ist $m\,a$), „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Auf dem Lkw“ dazu die Trägheitskraft gestrichelt (neu
+    Summe ist $m\,a$), „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Mitbewegt“ dazu die Trägheitskraft gestrichelt (neu
     `ForceArrow.inertial`), dann heben sich alle auf. Der Aufzug ist ein Schacht mit Seil über zwei Rollen und Gegengewicht wie ein echter
     Aufzug; die Person ist eine Strichfigur (neu `SceneProp` `person`), die Anzeige der Waage steht erst beim Ergebnis im Bild. „Fahrt
     abspielen“ zeigt eine ganze Fahrt in 5,6 s (anfahren, gleichförmig, bremsen) mit dem Betrag der Aufgabe; die Anzeige ändert sich nur
     beim Anfahren und Bremsen. Regler „Beschleunigung verändern“ im Aufzug bis $a = g$ nach unten (freier Fall, Waage zeigt $0$).
-  - **Fahrgäste im Bild als Person im Wagen**, Gegenstände als Kiste; die waagerechte Kraft heißt $F$ (Lehne, Gurt oder Netz), nicht
+  - **Fahrgäste im Bild als Person im Wagen**, Gegenstände als Kiste; die waagerechte Kraft heißt $F$ (Lehne, Gurt, Bügel oder Haltestange), nicht
     Reibung. Die Kiste auf dem Lkw hat Haft- und Gleitreibung wie im Baustein „Reibung“ und rutscht ab $\mu_\mathrm{H}\,g$.
   - **Glaubhafte Zahlen:** Personenaufzüge 0,5 bis 1,6 m/s², Förderkörbe bis 2 m/s², Achterbahn bis 12 m/s²; Fangvorrichtung 2 m/s² bis $g$; am Seil
     höchstens 3,3 m/s² (sonst reicht der Platz über der Kabine im Bild nicht); schnelle Aufzüge (Fernsehturm, Wolkenkratzer) mit km/h und
@@ -3900,6 +3900,33 @@ Neue Entscheidungen unten anfügen.
     Beim Anfahren aus dem Stand statt „Faktor 2 vergessen“ (passt nicht zu $v = a\,t$) der Fehler „Kehrwert“. Satzbau der Bausteine
     geglättet (Fürwort der Kabine, „vor dem Halt“ statt Erdgeschoss, „Der Bremsweg bliebe gleich“), die Frage zum Gegengewicht sagt
     jetzt: Der Motor hebt den Unterschied der Gewichtskräfte und beschleunigt beide Massen.
+- 01.12.2026: M11 Schritt 3a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Schritt 3 dreigeteilt:** 3a „Statische Bestimmtheit“, 3b mehrteilige Tragwerke mit Zahlen (Stufe 4), 3c Stufe 5 mit Buchstaben
+    und Ausnahmewinkel. Die Bestimmtheit zuerst, weil jede mehrteilige Aufgabe mit dem Abzählen beginnt und 3b dieselbe Rechnung
+    (`kinematics.ts`) nutzt. Die kurzen Fragen für jeden Tag kommen mit der Wiederholung in Schritt 4 (Klausurmodus), wo die
+    Wiederholung für die Mechanik ohnehin gebaut wird.
+  - **Baustein bei den Lagerkräften** (Gruppe „Tragwerke“, wie im Plan), in allen fünf Stufen, immer allein. Das Bild zeigt keine
+    Lasten: Die Bestimmtheit hängt nur von Lagern und Verbindungen ab (der Hinweis unter der Aufgabe sagt das).
+  - **Das Urteil rechnet der Rang** der Gleichgewichtsmatrix mit exakten Brüchen, nie die Vorlage: Die Vorlagen zielen nur auf einen
+    Fall, gezählt wird, was herauskommt. Tragwerke mit mehr als einer möglichen Bewegung kommen nicht vor (die Beschreibung der
+    Bewegung wäre sonst nicht eindeutig). Wörter wie in docs/MECHANIK.md: „statisch unbestimmt“ nur bei f < 0, sonst „verschieblich“
+    bzw. „kinematisch unbestimmt“ mit dem Grund (parallel, durch einen Punkt, auf einer Geraden, ein Teil nicht gehalten).
+  - **„So wackelt es“ beim Ergebnis:** Die Bewegung kommt aus dem Gleichungssystem (eine Lösung von A-transponiert mal q gleich 0), je
+    Teil als genaue Drehung um seinen Drehpunkt bzw. Verschiebung, übertrieben groß (höchstens 12 % der Größe, 0,6 m, gut 11°),
+    zweieinviertel Schwingungen, am Ende gestrichelt stehen bleibend, bei „Bewegung reduzieren“ gleich gestrichelt. Vorher kein
+    Hinweis im Bild (es verriete das Urteil); bei den Ausnahmefällen dazu gestrichelte Wirkungslinien bzw. die Gerade.
+  - **Gelenkträger entwerfen** in Stufe 5 als „nur im Lehrbuch“ (Hinweis unter der Aufgabe), etwa 40 % der Stufe; Gelenke auf vollen
+    Metern, mindestens 1 m vom Lager und 2 m voneinander, damit die Namen in den Bildern nicht zusammenstoßen; die falschen Entwürfe
+    haben dieselbe Zahl Gelenke und wackeln.
+  - **Frei geht es geführt** (`hasFreeTask`): Abzählen und Urteilen sind Auswahl, Eintippen von drei kleinen Zahlen brächte nichts.
+  - **Nach der unabhängigen Prüfung** (die Rechnung stimmte überall): „Lager und Gelenk auf einer Geraden“ war zu ungenau, denn bei jedem
+    Gelenkträger liegt alles auf einer Geraden; jetzt „Zwei Teile hängen nur an Festlagern und Gelenken auf einer Geraden“, und ein Test
+    prüft, dass jeder genannte Ausnahmefall im Tragwerk wörtlich erfüllt ist bzw. als falsche Antwort nicht. Die Karte zum Gelenkträger
+    sagt nicht mehr pauschal „zwei Gelenke im selben Endfeld wackeln“ (am eingespannten Ende gehen sie; ein Test prüft beides an den
+    Entwürfen). Bei drei Teilen nennt die Bewegung das Gelenk, das wirklich ausweicht. Kein Seil mehr an den Füßen eines Rahmens (die
+    Decke lag auf oder in ihm); ein Test prüft, dass Seile über dem Tragwerk hängen und Stützen keinen Stab kreuzen. Die Texte zu den
+    Fehlern beim Abzählen nennen keine Zahlen mehr (sie verrieten sonst bei einem einzigen Lager die Antwort), die beim Deuten fragen
+    nach dem Vorzeichen von $f$, statt das Urteil zu nennen. „Es fehlt eine Reaktion“ statt „Es fehlen eine Reaktion“.
 - 01.12.2026 (M5 Schritt 4b-1, Spur D, lokal ohne GitHub, Sitzung entschieden): Proben und Schraubenklassen.
   - **Schritt 4b geteilt** in 4b-1 (Proben, Schraubenklassen, Kraft-Verlängerung umrechnen; Schemata 8, 9, 12) und 4b-2 (Werkstoffklassen
     vergleichen, gleiche Last bei anderem Werkstoff, Nenn- und wahre Spannung, Spröd- und Verformungsbruch; Schemata 10, 14). Grund wie bei

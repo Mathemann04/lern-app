@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, figureScale, scalePoints } from '../../engine/mech/planarFigure.ts'
+import { type FigAngle, type PlanarFigure, type PlanarLoad, type PlanarReaction, type PlanarSupport, type Wobble, figureScale, scalePoints, wobbleAt } from '../../engine/mech/planarFigure.ts'
 import type { Pt } from '../../engine/mech/planar.ts'
 import { Formula } from '../Formula.tsx'
 
@@ -845,6 +845,39 @@ const grow = (t: number) => ease(clamp01((t - 0.42) / 0.4))
 const fadeIn = (t: number) => clamp01((t - 0.8) / 0.2)
 // blasse Lager (Schritt 2b-2)
 const GHOST = 0.3
+// „So wackelt es“ (Schritt 3a): zweieinviertel Schwingungen, am Ende beim größten Ausschlag (dort bleibt die Lage gestrichelt
+// stehen); das Tragwerk selbst ist währenddessen blass
+const WOBBLE_MS = 2600
+const wobbleAmp = (t: number) => (t >= 1 ? 1 : Math.sin(2 * Math.PI * 1.25 * t))
+const MOVE = 'var(--vec-c)'
+
+// das bewegte Tragwerk beim Ausschlag s: Stäbe und Gelenke je Teil, Stützen, Seile und Pendelstäbe mit ihren Enden
+function wobbleShape(w: Wobble, members: PlanarFigure['members'], hinges: readonly Pt[], X: (p: Pt) => V, s: number, dashed: boolean): ReactNode {
+  const dash = dashed ? '7 5' : undefined
+  const at = (part: number | null, p: Pt) => X(wobbleAt(part === null ? null : w.parts[part], p, s))
+  return (
+    <g data-wobble-shape="" opacity={dashed ? 0.9 : 1}>
+      {w.parts.flatMap((part, i) =>
+        part.members.map((m) => {
+          const a = at(i, members[m].a)
+          const b = at(i, members[m].b)
+          return <line key={`wm${m}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={MOVE} strokeWidth={dashed ? 3.4 : 5} strokeLinecap="round" strokeDasharray={dash} />
+        }),
+      )}
+      {w.bars.map((bar, k) => {
+        const a = at(bar.pa, bar.a)
+        const b = at(bar.pb, bar.b)
+        return <line key={`wb${k}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={MOVE} strokeWidth={bar.rope ? 1.6 : 2.6} strokeDasharray={dash} />
+      })}
+      {w.parts.flatMap((part, i) =>
+        part.hinges.map((h) => {
+          const c = at(i, hinges[h])
+          return <circle key={`wh${h}`} cx={r1(c.x)} cy={r1(c.y)} r={4} fill={C.surface} stroke={MOVE} strokeWidth={2} />
+        }),
+      )}
+    </g>
+  )
+}
 // kleinste Breite breiter Bilder in Pixeln (darunter seitlich wischbar, Schritt 2c-3)
 const WIDE_MIN = 460
 
@@ -854,13 +887,35 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   const bad: Highlight = tap?.found ? { names: new Set([tap.found]), ...(foundLoad >= 0 ? { load: foundLoad } : {}) } : given
   const [t, setT] = useState(1)
   const frame = useRef<number | null>(null)
+  // „So wackelt es“ (Schritt 3a): null in Ruhe, sonst Zeit von 0 bis 1; gehört zu seiner Bewegung (ein anderes Bild ruht)
+  const [shake, setShake] = useState<{ readonly of: Wobble; readonly t: number } | null>(null)
+  const shakeFrame = useRef<number | null>(null)
   useEffect(
     () => () => {
       if (frame.current !== null) cancelAnimationFrame(frame.current)
+      if (shakeFrame.current !== null) cancelAnimationFrame(shakeFrame.current)
     },
     [],
   )
   const release = figure.release && figure.release.length > 0 && !figure.compact ? figure.release : []
+  const wobble = figure.wobble && !figure.compact ? figure.wobble : null
+  const wob = wobble && shake?.of === wobble ? shake.t : null
+  function playShake() {
+    if (!wobble) return
+    if (shakeFrame.current !== null) cancelAnimationFrame(shakeFrame.current)
+    if (reducedMotion()) {
+      setShake({ of: wobble, t: 1 })
+      return
+    }
+    const start = performance.now() + 150
+    setShake({ of: wobble, t: 0 })
+    const tick = (now: number) => {
+      const v = clamp01((now - start) / WOBBLE_MS)
+      setShake({ of: wobble, t: v })
+      shakeFrame.current = v < 1 ? requestAnimationFrame(tick) : null
+    }
+    shakeFrame.current = requestAnimationFrame(tick)
+  }
   function play() {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     if (reducedMotion()) {
@@ -903,6 +958,14 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
     box.add(X(m.b), HALF)
   }
   for (const d of discs) box.add(X(d.c), d.r * s + 2)
+  // „So wackelt es“: Platz für beide größten Ausschläge, damit das Bild beim Abspielen nicht springt; dazu die Hilfslinien
+  if (wobble)
+    for (const amp of [-1, 1])
+      for (const part of wobble.parts) for (const m of part.members) for (const p of [figure.members[m].a, figure.members[m].b]) box.add(X(wobbleAt(part, p, amp)), HALF)
+  for (const g of figure.guides ?? []) {
+    box.add(X(g.a))
+    box.add(X(g.b))
+  }
   // Beschriftungen, die beim „Lager lösen“ mit ihrem Teil verblassen bzw. erscheinen
   const tagged = (group: 'release' | 'reaction', draw: () => ReactNode): ReactNode => {
     const from = labels.length
@@ -1045,33 +1108,43 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
       data-mistake={bad && !tap?.found ? 'on' : undefined}
       data-found={tap?.found ?? undefined}
       data-release={release.length > 0 ? (t >= 1 ? 'done' : 'running') : undefined}
-      aria-label={label ?? 'Bild des Tragwerks'}
+      data-wobble={wobble ? (wob === null ? 'idle' : wob >= 1 ? 'done' : 'running') : undefined}
+      aria-label={figure.title ?? label ?? 'Bild des Tragwerks'}
       style={{ maxWidth, ...(minWidth !== undefined ? { minWidth } : {}) }}
     >
       <svg viewBox={`${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}`} className="block h-auto w-full overflow-visible" aria-hidden>
-        {figure.members.map((m, i) => {
-          const a = X(m.a)
-          const b = X(m.b)
-          return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+        {(figure.guides ?? []).map((g, i) => {
+          const a = X(g.a)
+          const b = X(g.b)
+          return <line key={`gd${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.muted} strokeWidth={1.2} strokeDasharray="5 4" data-guide="" />
         })}
-        {discs.map((d, i) => {
-          const m = X(d.c)
-          return (
-            <g key={`d${i}`} data-disc="">
-              <circle cx={r1(m.x)} cy={r1(m.y)} r={r1(d.r * s)} fill={C.surface} stroke={C.beam} strokeWidth={2.4} />
-              <circle cx={r1(m.x)} cy={r1(m.y)} r={2} fill={C.beam} />
-            </g>
-          )
-        })}
-        {(figure.ties ?? []).map((t, i) => {
-          const a = X(t.a)
-          const b = X(t.b)
-          return <line key={`t${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={1.6} data-tie="" />
-        })}
-        {(figure.hinges ?? []).map((h, i) => (
-          <PartHinge key={`h${i}`} c={X(h)} />
-        ))}
-        {supports}
+        {/* während „So wackelt es“ läuft, ist das Tragwerk in Ruhe blass */}
+        <g opacity={wob !== null && wob < 1 ? 0.3 : undefined}>
+          {figure.members.map((m, i) => {
+            const a = X(m.a)
+            const b = X(m.b)
+            return <line key={`m${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={7} strokeLinecap="square" />
+          })}
+          {discs.map((d, i) => {
+            const m = X(d.c)
+            return (
+              <g key={`d${i}`} data-disc="">
+                <circle cx={r1(m.x)} cy={r1(m.y)} r={r1(d.r * s)} fill={C.surface} stroke={C.beam} strokeWidth={2.4} />
+                <circle cx={r1(m.x)} cy={r1(m.y)} r={2} fill={C.beam} />
+              </g>
+            )
+          })}
+          {(figure.ties ?? []).map((t, i) => {
+            const a = X(t.a)
+            const b = X(t.b)
+            return <line key={`t${i}`} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} stroke={C.beam} strokeWidth={1.6} data-tie="" />
+          })}
+          {(figure.hinges ?? []).map((h, i) => (
+            <PartHinge key={`h${i}`} c={X(h)} />
+          ))}
+          {supports}
+        </g>
+        {wobble && wob !== null && wobbleShape(wobble, figure.members, figure.hinges ?? [], X, wobbleAmp(wob), wob >= 1)}
         {released}
         {ghosted.length > 0 && (
           <g opacity={GHOST} data-ghost="">
@@ -1128,18 +1201,23 @@ export function PlanarStatics({ figure, label, bad: given = null, tap }: { figur
   ) : (
     picture
   )
-  if (release.length === 0) return shown
+  if (release.length === 0 && !wobble) return shown
+  const buttonClass =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]'
   return (
     <div className="space-y-2">
       {shown}
-      <button
-        type="button"
-        onClick={play}
-        data-testid="release-play"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-zinc-300 px-4 font-medium shadow-[0_3px_0_var(--color-zinc-300)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--color-zinc-300)]"
-      >
-        <span aria-hidden>▶</span> Lager lösen
-      </button>
+      {release.length > 0 && (
+        <button type="button" onClick={play} data-testid="release-play" className={buttonClass}>
+          <span aria-hidden>▶</span> Lager lösen
+        </button>
+      )}
+      {wobble && (
+        <button type="button" onClick={playShake} data-testid="wobble-play" className={buttonClass}>
+          <span aria-hidden>▶</span> So wackelt es
+        </button>
+      )}
+      {wobble && wob !== null && wob >= 1 && <p className="text-sm text-zinc-600">Gestrichelt: so weit ausgelenkt (übertrieben groß gezeichnet).</p>}
     </div>
   )
 }

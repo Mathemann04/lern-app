@@ -312,7 +312,12 @@ export const LAGER_BLOCKS: readonly Block[] = [
   { id: 'schraeglager', title: 'Schräges Loslager und Pendelstütze', note: 'Lagerkraft senkrecht zur Gleitfläche bzw. längs der Stütze', group: 'tm-lager' },
   { id: 'seil', title: 'Seile und Rollen', note: 'Seil als Lager, Gewicht über eine feste Rolle', group: 'tm-lager' },
   { id: 'rahmen', title: 'Winkel und Rahmen', note: 'geknickte Tragwerke, waagrechte Kräfte mit Hebelarm', group: 'tm-tragwerk' },
+  // Schritt 3a: in allen Stufen, immer allein (mech/bestimmtTasks.ts)
+  { id: 'bestimmt', title: 'Statische Bestimmtheit', note: 'Teile, Lager- und Zwischenreaktionen abzählen, Ausnahmefälle: parallel, durch einen Punkt, auf einer Geraden, ein Teil ohne Halt; Gelenkträger entwerfen', group: 'tm-tragwerk' },
 ]
+
+// „Statische Bestimmtheit“ (Schritt 3a): in jeder Stufe, nie mit anderen Bausteinen zusammen
+const LAGER_BESTIMMT = 'bestimmt'
 
 const LAGER_SINGLE = ['einzelkraft', 'einzelmoment', 'streckenlast', 'einspannung']
 const LAGER_PAIRS = LAGER_SINGLE.flatMap((a, i) => LAGER_SINGLE.slice(i + 1).map((b) => `${a}+${b}`))
@@ -326,11 +331,11 @@ const LAGER4_PAIRS = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).
 const LAGER4_TRIPLES = LAGER4_SINGLE.flatMap((a, i) => LAGER4_SINGLE.slice(i + 1).flatMap((b, j) => LAGER4_SINGLE.slice(i + j + 2).map((c) => [a, b, c]))).filter(fits)
 
 export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: LAGER_SINGLE,
-  2: [...LAGER_SINGLE, ...LAGER_PAIRS],
-  3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES],
-  4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
-  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+'))],
+  1: [...LAGER_SINGLE, LAGER_BESTIMMT],
+  2: [...LAGER_SINGLE, ...LAGER_PAIRS, LAGER_BESTIMMT],
+  3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES, LAGER_BESTIMMT],
+  4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT],
+  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT],
 }
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als
@@ -529,6 +534,8 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   gelenke: 63,
   // Freischneiden, „Vom echten Ding zum Modell“ (M11 Schritt 2d-1): „modell.2-4711“
   modell: 64,
+  // Lagerkräfte, „Statische Bestimmtheit“ (M11 Schritt 3a): „bestimmt.2-4711“
+  bestimmt: 65,
   // M13 Schritt 5a-3: Definitionsbereich und Wertemenge („bereiche.3-4711“); Spur A nimmt ab hier Nummern ab 70, damit
   // sich die Spuren beim Zusammenführen nicht in die Quere kommen (62 musste schon einmal ausweichen)
   bereiche: 70,

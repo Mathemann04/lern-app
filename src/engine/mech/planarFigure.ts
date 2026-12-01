@@ -86,6 +86,36 @@ export type PlanarFigure = {
   readonly discs?: readonly { readonly c: Pt; readonly r: number }[]
   // Seile zwischen zwei Teilen (Schritt 2c-2b, Stehleiter): dünne Linie von a nach b, solange nicht geschnitten ist
   readonly ties?: readonly { readonly a: Pt; readonly b: Pt }[]
+  // „So wackelt es“ (Schritt 3a, statische Bestimmtheit): wie sich ein bewegliches Tragwerk bewegen kann, zum Abspielen
+  readonly wobble?: Wobble
+  // Hilfslinien (Schritt 3a): gestrichelt und grau, z. B. die Wirkungslinien durch ihren gemeinsamen Punkt
+  readonly guides?: readonly { readonly a: Pt; readonly b: Pt }[]
+  // Name des Bilds für Vorlesehilfen, wenn es kein Freikörperbild ist (Schritt 3a)
+  readonly title?: string
+}
+
+// Bewegung je Teil beim größten Ausschlag (Schritt 3a): Stäbe (Nummern in members) und Gelenke (Nummern in hinges) des Teils,
+// Drehung um pole um turn (Bogenmaß, gegen den Uhrzeigersinn) oder, ohne Drehpunkt, Verschiebung um shift (in m)
+export type WobblePart = {
+  readonly members: readonly number[]
+  readonly hinges: readonly number[]
+  readonly pole: Pt | null
+  readonly turn: number
+  readonly shift: Pt
+}
+// Stäbe, deren Enden mit verschiedenen Teilen gehen (Pendelstütze, Seil, Pendelstab zwischen zwei Teilen): pa, pb Nummer des
+// Teils in parts, null fest am Boden; rope: dünn wie ein Seil
+export type WobbleBar = { readonly a: Pt; readonly pa: number | null; readonly b: Pt; readonly pb: number | null; readonly rope?: boolean }
+export type Wobble = { readonly parts: readonly WobblePart[]; readonly bars: readonly WobbleBar[] }
+
+// Lage des Punkts p eines Teils beim Ausschlag s (−1 bis 1): genau gedreht bzw. verschoben, damit die Teile starr bleiben
+export function wobbleAt(part: WobblePart | null, p: Pt, s: number): Pt {
+  if (!part) return p
+  if (!part.pole) return { x: p.x + s * part.shift.x, y: p.y + s * part.shift.y }
+  const t = s * part.turn
+  const dx = p.x - part.pole.x
+  const dy = p.y - part.pole.y
+  return { x: part.pole.x + dx * Math.cos(t) - dy * Math.sin(t), y: part.pole.y + dx * Math.sin(t) + dy * Math.cos(t) }
 }
 
 // Punkte, nach denen sich der Maßstab richtet: Enden der Stäbe, Ränder der Walzen, andere Enden von Stützen, Seilen und Federn,
