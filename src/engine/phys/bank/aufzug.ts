@@ -124,7 +124,7 @@ const AF_FREI = single({
   correct: { id: 'r', text: 'Sie zeigt 0: Person und Waage fallen gleich schnell, die Person drückt nicht mehr auf die Waage.' },
   wrong: [
     { id: 'f1', text: 'Sie zeigt 0, weil im freien Fall keine Gewichtskraft mehr auf die Person wirkt.', misconception: 'phys-mis-aufzug-schwerelos-g', why: { detailed: 'Was lässt die Person denn fallen, wenn nicht die Gewichtskraft?', short: 'Was lässt sie fallen?' } },
-    { id: 'f2', text: 'Sie zeigt doppelt so viel, weil die Kabine mit g beschleunigt wird.', misconception: 'phys-mis-aufzug-frei-doppelt', why: { detailed: 'Wohin zeigt die Beschleunigung beim Fallen? Muss der Boden die Person dann stärker oder schwächer tragen?', short: 'Wohin zeigt die Beschleunigung?' } },
+    { id: 'f2', text: 'Sie zeigt doppelt so viel, weil die Kabine mit $g$ beschleunigt wird.', misconception: 'phys-mis-aufzug-frei-doppelt', why: { detailed: 'Wohin zeigt die Beschleunigung beim Fallen? Muss der Boden die Person dann stärker oder schwächer tragen?', short: 'Wohin zeigt die Beschleunigung?' } },
   ],
   hint: T`Setze $a = g$ nach unten in $F_\mathrm{N} = m\,(g - a)$ ein.`,
   explanation: {
@@ -248,15 +248,15 @@ const AF_GEGENGEWICHT = single({
   part: AF,
   title: 'Wozu ein Gegengewicht?',
   prompt: 'Ein Aufzug hat ein Gegengewicht am anderen Ende des Seils, etwa so schwer wie die halb beladene Kabine. Was bringt es?',
-  correct: { id: 'r', text: 'Es gleicht die Gewichtskraft der Kabine größtenteils aus; der Motor muss vor allem noch beschleunigen.' },
+  correct: { id: 'r', text: 'Es gleicht einen großen Teil der Gewichtskraft aus; der Motor hebt nur den Unterschied und beschleunigt beide Massen.' },
   wrong: [
     { id: 'f1', text: 'Es macht die Kabine leichter, weil es ihre Masse verkleinert.', misconception: 'phys-mis-aufzug-masse', why: { detailed: 'Ändert ein Gewicht am anderen Ende des Seils etwas an der Masse der Kabine selbst?', short: 'Ändert sich ihre Masse?' } },
     { id: 'f2', text: 'Der Motor braucht beim Anfahren gar keine Kraft mehr.', misconception: 'phys-mis-gegengewicht-traegheit', why: { detailed: 'Beim Anfahren müssen Kabine und Gegengewicht schneller werden. Woher kommt die Kraft dafür?', short: 'Wer beschleunigt die Massen?' } },
   ],
   hint: 'Unterscheide die Gewichtskraft (tragen) von der Trägheit (beschleunigen).',
   explanation: {
-    detailed: 'Über die Rollen zieht das Gegengewicht die Kabine nach oben und hebt so einen großen Teil ihrer Gewichtskraft auf. Beschleunigt werden müssen aber beide Massen; das Gegengewicht macht das Anfahren nicht kostenlos, nur das Heben.',
-    short: 'Es trägt mit, beschleunigen muss der Motor.',
+    detailed: 'Über die Rollen zieht das Gegengewicht die Kabine nach oben und hebt so einen großen Teil ihrer Gewichtskraft auf. Der Motor muss nur noch den Unterschied der beiden Gewichtskräfte heben, der je nach Beladung groß oder klein ist. Beschleunigen muss er aber beide Massen; das Anfahren wird durch das Gegengewicht nicht leichter.',
+    short: 'Es trägt mit; den Unterschied heben und beide Massen beschleunigen muss der Motor.',
   },
   cards: [CARD.seil],
 })
@@ -268,7 +268,7 @@ const AF_SCHWERELOS = multiAt(3)({
   part: AF,
   title: 'Wann zeigt die Waage 0?',
   prompt: 'Wann zeigt eine Personenwaage in einer Aufzugskabine 0?',
-  correct: ['Wenn die Kabine frei fällt.', 'Wenn die Kabine mit der Beschleunigung g nach unten beschleunigt wird.'],
+  correct: ['Wenn die Kabine frei fällt.', 'Wenn die Kabine mit der Beschleunigung $g$ nach unten beschleunigt wird.'],
   wrong: [
     { id: 'f1', text: 'Wenn die Kabine sehr schnell nach unten fährt.', misconception: 'phys-mis-aufzug-gleichfoermig', why: { detailed: 'Zählt für die Waage die Geschwindigkeit oder die Beschleunigung?', short: 'Geschwindigkeit oder Beschleunigung?' } },
     { id: 'f2', text: 'Wenn die Erde die Person nicht mehr anzieht.', misconception: 'phys-mis-aufzug-schwerelos-g', why: { detailed: 'Hört die Anziehung der Erde in einem Aufzug je auf? Was müsste dafür geschehen?', short: 'Hört die Anziehung je auf?' } },
@@ -276,7 +276,7 @@ const AF_SCHWERELOS = multiAt(3)({
   hint: T`$F_\mathrm{N} = m\,(g - a)$ für die Beschleunigung nach unten.`,
   explanation: {
     detailed: T`Die Waage zeigt $0$, wenn $F_\mathrm{N} = m\,(g - a) = 0$, also bei $a = g$ nach unten: Das ist der freie Fall. Die Gewichtskraft wirkt dann weiter, nur trägt nichts die Person.`,
-    short: 'Nur bei a = g nach unten.',
+    short: 'Nur bei $a = g$ nach unten.',
   },
   cards: [CARD.waage],
 })

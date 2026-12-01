@@ -606,12 +606,12 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Achterbahn, Flugzeug, Rennwagen; Lampe, Duftbaum, Kugel, Haltegriff, Werkzeugbeutel, Lot; Lkw, Pick-up, Transporter, Anhänger,
        Gabelstapler, Kombi, je mit Varianten. Neues Bild „Aufzug und Trägheitskraft“ (`phys/inertia.ts`): Person auf der Waage in der
        Kabine im Schacht mit Seil über zwei Rollen und Gegengewicht (Anzeige der Waage im Bild), Kabine samt Ladung am Seil, Lot im
-       Wagen, Kiste auf dem Lkw, Fahrgast im Wagen; Kräfte im Verhältnis der Beträge, Pfeile für $v$ und $a$; Knöpfe „Von außen“ (nur
-       echte Kräfte, ihre Summe ist $m\,a$) und „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Auf dem Lkw“ (dazu die Trägheitskraft
+       Wagen, Kiste auf der Ladefläche, Fahrgast im Wagen, Last am Seil; Kräfte im Verhältnis der Beträge, Pfeile für $v$ und $a$; Knöpfe „Von außen“ (nur
+       echte Kräfte, ihre Summe ist $m\,a$) und „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Mitbewegt“ (dazu die Trägheitskraft
        gestrichelt, alles hebt sich auf), Regler „Beschleunigung verändern“ (im Aufzug bis zum freien Fall: Waage zeigt $0$), im Aufzug
        „Fahrt abspielen“ (anfahren 2 s, gleichförmig 1,6 s, bremsen 2 s; die Kabine fährt im Schacht, Kräfte und Anzeige folgen; bei
        „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Gegebene (Körper und $F_\mathrm{G}$, das Lot hängt senkrecht).
-       12 Wissensfragen, 16 Rechenfehler (dazu 23 aus Einheiten, Bewegungen, Kraft und Beschleunigung, Zerlegen, Seile und Rollen und
+       12 Wissensfragen, 16 Rechenfehler (dazu 24 aus Einheiten, Bewegungen, Kraft und Beschleunigung, Zerlegen, Seile und Rollen und
        Reibung), 12 Denkfehler (dazu fünf aus 3a-1), vier Lernkarten.
      - **3d-2:** Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die
        Drehbewegungen bringt): Zentripetalkraft, Zentrifugalkraft als Trägheitskraft im mitbewegten System (keine Gegenkraft),

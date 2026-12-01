@@ -19,10 +19,14 @@ Die anderen Bausteine der Kräfte in `physik-kraefte.md` und `physik-reibung.md`
   `phys-af-a-wie-traegheit`, „$a = 0$“ `phys-af-keine-beschleunigung`) und `liftFormula` ($m\,(g \pm a)$; Vorzeichen falsch beim Bremsen als
   `-fahrtrichtung`, sonst `-vorzeichen`; `-a-vergessen`, `-g-vergessen`, `extra` für die Kabinenmasse). Fall `Case` an-auf/brems-auf/an-ab/
   brems-ab, Beschleunigung nach oben bei an-auf und brems-ab (`aUpOf`); im Text immer der Betrag $a$.
-- Situationen: `RIDERS` (7 Personen), `LIFTS` (8 Gebäude im Genitiv, `kmh` = schnelle Aufzüge, dann längere Wege und Zeiten), `LOADS`
-  (Kabinen am Seil, t oder kg), `INSPECTORS`, `LIFTERS` (Last am Seil, `FMAX_TEX`), `VEHICLES` (Insassen `Occupant`, Gegenstände in g),
-  `PENDS` (Lote mit `hang`-Satz „hängt …“, Masse für die Fadenkraft), `CARGOS` (mit `gen` „eines Lkw“ und `floor` „der Ladefläche“ für
-  Sätze). `Noun` mit `poss` („ihrer“/„seiner“). Stoff `<Situation>-<Index>`.
+- Situationen: `RIDERS` (7 Personen), `LIFTS` (8 Gebäude im Genitiv, Personenaufzüge höchstens 1,5 m/s², `fahrtTask` lässt bis 1,6 zu;
+  `kmh` = schnelle Aufzüge, dann längere Wege und Zeiten), `LOADS` (Kabinen am Seil, t oder kg, `pron` „Sie“/„Er“/„Es“), `INSPECTORS`,
+  `LIFTERS` (Last am Seil, `FMAX_TEX`, Bild-Szene `last`), `VEHICLES` (Insassen `Occupant`, Gegenstände in g, `hold` = was beim Bremsen hält:
+  Haltestange, Gurt, Bügel; `holderOf` gibt bei Gegenständen die Lehnen, beim Anfahren die Rückenlehne), `PENDS` (Lote mit `cord` =
+  Faden/Kabel/Riemen/Schnur mit Fällen `nom`, `dat`, `gen`, `slanted`, `indDat`, `in`; `at`; `an`/`brems` als Haupt- und Nebensatz;
+  `hangText` mit der Masse), `CARGOS` (mit `gen` „eines Lkw“ und `floor` „der Ladefläche“ für Sätze). Wo die Bausteine Sätze bilden, mit
+  einem Skript einige Aufgaben ausgeben und lesen (die unabhängige Prüfung fand dort Fürwörter, Satzstellung und unpassende Teile).
+  `Noun` mit `poss` („ihrer“/„seiner“). Stoff `<Situation>-<Index>`. Fangvorrichtung höchstens $g$.
 - Rechenart `aufzug` (`LIFT_VARIANTS`, `LIFT_RULES`, `LIFT_LEVEL_RULES`): 1 `normalTask`, `anzeigeTask` ($m_\mathrm{A}$, `MA_TEX`), `seilTask`
   (Form `af:1:<Variante>:<Fall>`); 2 `beschleunigungTask` (Anzeige auf 0,1 kg, $a$ aus der gerundeten Anzeige), `fahrtTask` (an: $v/t$ mit
   `bew-mal-statt-geteilt`, `bew-halb-vergessen` = $2v/t$; brems: $v^2/(2s)$; `:kmh`; Fehler der Beschleunigung weitergerechnet); 3
@@ -37,7 +41,9 @@ Die anderen Bausteine der Kräfte in `physik-kraefte.md` und `physik-reibung.md`
   `phys-aufzug-seil`, `phys-traegheitskraft`, `phys-traegheit-lot`; Denkfehler `phys-mis-aufzug-…`, `-traegheit-…`, `-lot-…`,
   `-ladung-masse`, `-gegengewicht-traegheit` (12), dazu `phys-mis-fahrtrichtung`, `-traegheitskraft-echt`, `-inertialsystem-ruht`,
   `-normal-gleich-gewicht`, `-bewegung-braucht-kraft` aus 3a-1.
-- Bild „Aufzug und Trägheitskraft“ `phys/inertia.ts`: Typen `AccelScene` (person, kabine, lot, kiste, fahrgast), `AccelSpec` (m, `travel`
+- Bild „Aufzug und Trägheitskraft“ `phys/inertia.ts`: Typen `AccelScene` (person, kabine, lot, kiste, fahrgast, last = Last am Seil ohne
+  Schacht; `isVertical` für Aufzug und Last; Knöpfe `frameNames`: „Im Aufzug“, „Mitbewegt“, „Im Wagen“, sonst „Im Fahrzeug“; die
+  Bildunterschrift nennt „Fahrt abspielen“ nur mit `ride`, ein Test prüft das), `AccelSpec` (m, `travel`
   auf/ab/stand, muH/muG, `counterTex`/`cabinTex` für die Namen der Massen, `thing` = Kiste statt Person, `kN`) und `ForceAccel` (a der
   Aufgabe, min, max, caption, `ride` = Betrag für „Fahrt abspielen“) in `forces.ts`, `ForceFigure.accel`. `ForceArrow.inertial` =
   Trägheitskraft, gestrichelt. `SceneProp` `person` (Strichfigur, `foot`, `h`, `personBody` für die Namen). `accelForces(spec, a)` (Normal-,

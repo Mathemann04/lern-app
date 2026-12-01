@@ -1878,6 +1878,7 @@ export const PHYS_CARD_LIST: readonly Card[] = [
       'phys-af-gewicht-nicht-abgezogen',
       'phys-af-falsche-masse',
       'phys-kb-kehrwert',
+      'phys-bew-kehrwert',
       'phys-bew-mal-statt-geteilt',
       'phys-bew-nicht-umgerechnet',
       'phys-bew-halb-vergessen',

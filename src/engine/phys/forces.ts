@@ -102,8 +102,9 @@ export type ForceFigure = {
 // Faden im Wagen (Ausschlag tan φ = a / g gegen die Beschleunigung, Fadenkraft m √(g² + a²)); kiste: Kiste auf der Ladefläche eines
 // Lkw (haftet, solange m |a| ≤ μ_H m g, sonst Gleitreibung μ_G m g). Von außen wirken nur echte Kräfte, ihre Summe ist m a; im
 // beschleunigten System kommt die Trägheitskraft −m a dazu, dann ist die Summe 0 (d'Alembert).
-// fahrgast: Person (oder Gegenstand, thing) im waagerecht beschleunigten Wagen, eine Kraft F (Lehne, Gurt, Netz) beschleunigt sie mit
-export type AccelScene = 'person' | 'kabine' | 'lot' | 'kiste' | 'fahrgast'
+// fahrgast: Person (oder Gegenstand, thing) im waagerecht beschleunigten Wagen, eine Kraft F (Lehne, Gurt, Haltestange) beschleunigt
+// sie mit; last: Last an einem Seil (Kran, Winde) ohne Schacht, Seilkraft wie bei der Kabine
+export type AccelScene = 'person' | 'kabine' | 'lot' | 'kiste' | 'fahrgast' | 'last'
 export type AccelSpec = {
   readonly scene: AccelScene
   // Masse des freigeschnittenen Körpers in kg (Kabine: samt Ladung)

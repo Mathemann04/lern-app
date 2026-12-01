@@ -249,9 +249,9 @@ const LIFTS: readonly Lift[] = [
   { id: 'buero', place: 'eines Bürohauses', accels: [0.8, 1.0, 1.2, 1.5], speeds: [1.6, 2.0, 2.5] },
   { id: 'hotel', place: 'eines Hotels', accels: [0.6, 0.9, 1.1, 1.4], speeds: [1.0, 1.6, 2.0] },
   { id: 'klinik', place: 'einer Klinik', accels: [0.5, 0.7, 0.9], speeds: [0.8, 1.0, 1.2] },
-  { id: 'turm', place: 'eines Fernsehturms', accels: [1.5, 1.8, 2.2, 2.5], speeds: [5.0, 6.0, 7.0], kmh: true },
+  { id: 'turm', place: 'eines Fernsehturms', accels: [1.0, 1.2, 1.5], speeds: [5.0, 6.0, 7.0], kmh: true },
   { id: 'parkhaus', place: 'eines Parkhauses', accels: [0.7, 1.0, 1.3], speeds: [1.0, 1.5] },
-  { id: 'hochhaus', place: 'eines Wolkenkratzers', accels: [1.2, 1.6, 2.0], speeds: [6.0, 8.0, 10.0], kmh: true },
+  { id: 'hochhaus', place: 'eines Wolkenkratzers', accels: [0.9, 1.2, 1.5], speeds: [6.0, 8.0, 10.0], kmh: true },
   { id: 'kaufhaus', place: 'eines Kaufhauses', accels: [0.8, 1.1, 1.3], speeds: [1.0, 1.6] },
   { id: 'schiff', place: 'eines Kreuzfahrtschiffs', accels: [0.6, 0.8, 1.0], speeds: [1.0, 1.5] },
 ]
@@ -268,11 +268,11 @@ function phaseText(k: Case, aTex: string): string {
     case 'an-auf':
       return T`fährt nach oben an und wird dabei mit $a = ${aTex}$ schneller`
     case 'brems-auf':
-      return T`fährt nach oben und bremst vor dem obersten Stockwerk mit $a = ${aTex}$ ab`
+      return T`fährt nach oben und bremst vor dem Halt mit $a = ${aTex}$ ab`
     case 'an-ab':
       return T`fährt nach unten an und wird dabei mit $a = ${aTex}$ schneller`
     case 'brems-ab':
-      return T`fährt nach unten und bremst vor dem Erdgeschoss mit $a = ${aTex}$ ab`
+      return T`fährt nach unten und bremst vor dem Halt mit $a = ${aTex}$ ab`
   }
 }
 const travelOf = (k: Case): AccelSpec['travel'] => (isUp(k) ? 'auf' : 'ab')
@@ -328,11 +328,13 @@ function liftFormula(c: Ctx, o: { k: Case | null; sym: string; mTex: string; m: 
 }
 
 const personSpec = (m: number, travel: AccelSpec['travel'], body: string, extra: Partial<AccelSpec> = {}): AccelSpec => ({ scene: 'person', m, travel, body, ...extra })
-const PERSON_CAPTION = (up: boolean) =>
-  T`Verschiebe die Beschleunigung: Zeigt sie nach oben, drückt die Waage stärker als die Gewichtskraft, zeigt sie nach unten, schwächer. Bei $a = g$ nach unten fällt die Kabine frei, und die Waage zeigt $0$. „Fahrt abspielen“ zeigt eine ganze Fahrt nach ${up ? 'oben' : 'unten'}: Nur beim Anfahren und beim Bremsen ändert sich die Anzeige. Im Aufzug betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu; dann heben sich alle Kräfte auf.`
+// Bildunterschriften: den Satz zu „Fahrt abspielen“ nur, wenn es den Knopf gibt (ride)
+const PERSON_CAPTION = (up: boolean, ride: boolean) =>
+  T`Verschiebe die Beschleunigung: Zeigt sie nach oben, drückt die Waage stärker als die Gewichtskraft, zeigt sie nach unten, schwächer. Bei $a = g$ nach unten fällt die Kabine frei, und die Waage zeigt $0$.${ride ? ` „Fahrt abspielen“ zeigt eine ganze Fahrt nach ${up ? 'oben' : 'unten'}: Nur beim Anfahren und beim Bremsen ändert sich die Anzeige.` : ''} Im Aufzug betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu; dann heben sich alle Kräfte auf.`
 const CABIN_CAPTION = T`Verschiebe die Beschleunigung: Zeigt sie nach oben, zieht das Seil stärker als die Gewichtskraft, zeigt sie nach unten, schwächer. „Fahrt abspielen“ zeigt eine ganze Fahrt. In der Kabine betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu; dann heben sich alle Kräfte auf.`
+const LOAD_CAPTION = T`Verschiebe die Beschleunigung: Zeigt sie nach oben, zieht das Seil stärker als die Gewichtskraft, zeigt sie nach unten, schwächer. Mitbewegt betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu; dann heben sich alle Kräfte auf.`
 function personResult(spec: AccelSpec, a: number, ride: number | null): ForceFigure {
-  const accel: ForceAccel = { spec, a, min: -G, max: Math.max(5, Math.ceil(a + 1)), caption: PERSON_CAPTION(spec.travel !== 'ab'), ...(ride !== null ? { ride } : {}) }
+  const accel: ForceAccel = { spec, a, min: -G, max: Math.max(5, Math.ceil(a + 1)), caption: PERSON_CAPTION(spec.travel !== 'ab', ride !== null), ...(ride !== null ? { ride } : {}) }
   return accelResult(accel)
 }
 
@@ -351,7 +353,7 @@ const LIFT_RULES: Readonly<Record<LiftVariant, readonly string[]>> = {
   anzeige: [...DIR_RULES, 'phys-af-vorzeichen', 'phys-af-a-vergessen', 'phys-af-anzeige-newton'],
   seil: [...DIR_RULES, ...FORMULA_RULES, 'phys-kb-masse-nicht-kg'],
   beschleunigung: [...DIR_RULES, 'phys-af-gewicht-nicht-abgezogen', 'phys-af-falsche-masse', 'phys-kb-kehrwert'],
-  fahrt: ['phys-bew-mal-statt-geteilt', 'phys-bew-nicht-umgerechnet', 'phys-bew-halb-vergessen', 'phys-bew-quadrat-vergessen', 'phys-af-fahrtrichtung', ...FORMULA_RULES],
+  fahrt: ['phys-bew-mal-statt-geteilt', 'phys-bew-kehrwert', 'phys-bew-nicht-umgerechnet', 'phys-bew-halb-vergessen', 'phys-bew-quadrat-vergessen', 'phys-af-fahrtrichtung', ...FORMULA_RULES],
   gegengewicht: ['phys-rol-nur-eine-masse', 'phys-rol-gegengewicht-vergessen', 'phys-rol-a-g', 'phys-kb-grenzfall', 'phys-af-vorzeichen', 'phys-af-kabinenmasse', 'phys-af-a-vergessen'],
   max: ['phys-af-gewicht-nicht-abgezogen', 'phys-af-fahrtrichtung', 'phys-af-vorzeichen', 'phys-rb-masse-nicht-geteilt', 'phys-kb-grenzfall', 'phys-kb-masse-nicht-kg'],
   notbremse: ['phys-af-fahrtrichtung', 'phys-af-g-vergessen', 'phys-af-vielfaches-ohne-gewicht', 'phys-bew-halb-vergessen', 'phys-bew-quadrat-vergessen', 'phys-kb-grenzfall'],
@@ -473,15 +475,15 @@ function anzeigeTask(c: Ctx, ref: TaskRef, k: Case): PhysCalc | null {
 }
 
 // Kabinen am Seil (Masse samt Ladung)
-type Load = { readonly id: string; readonly lead: string; readonly unit: MassUnit; readonly masses: readonly number[]; readonly accels: readonly number[] }
+type Load = { readonly id: string; readonly lead: string; readonly pron: string; readonly unit: MassUnit; readonly masses: readonly number[]; readonly accels: readonly number[] }
 const LOADS: readonly Load[] = [
-  { id: 'fabrik', lead: 'Die Kabine eines Lastenaufzugs in einer Fabrik', unit: 't', masses: [1.2, 1.5, 1.8, 2.4], accels: [0.5, 0.8, 1.0] },
-  { id: 'bergwerk', lead: 'Der Förderkorb eines Bergwerks', unit: 't', masses: [4.5, 6.0, 7.5, 9.0], accels: [1.0, 1.5, 2.0] },
-  { id: 'baustelle', lead: 'Die Kabine eines Bauaufzugs', unit: 'kg', masses: [450, 600, 750, 900], accels: [0.6, 0.9, 1.2] },
-  { id: 'klinik', lead: 'Die Kabine eines Bettenaufzugs in einer Klinik', unit: 'kg', masses: [1300, 1600, 1900], accels: [0.5, 0.7] },
-  { id: 'parkhaus', lead: 'Die Plattform eines Autoaufzugs', unit: 't', masses: [2.8, 3.2, 3.6], accels: [0.4, 0.6, 0.8] },
-  { id: 'buehne', lead: 'Das Hubpodium einer Theaterbühne', unit: 't', masses: [3.0, 4.0, 5.0], accels: [0.3, 0.5] },
-  { id: 'wohnhaus', lead: 'Die Kabine eines Personenaufzugs mit sechs Fahrgästen', unit: 'kg', masses: [980, 1100, 1250], accels: [0.8, 1.0, 1.2] },
+  { id: 'fabrik', lead: 'Die Kabine eines Lastenaufzugs in einer Fabrik', pron: 'Sie', unit: 't', masses: [1.2, 1.5, 1.8, 2.4], accels: [0.5, 0.8, 1.0] },
+  { id: 'bergwerk', lead: 'Der Förderkorb eines Bergwerks', pron: 'Er', unit: 't', masses: [4.5, 6.0, 7.5, 9.0], accels: [1.0, 1.5, 2.0] },
+  { id: 'baustelle', lead: 'Die Kabine eines Bauaufzugs', pron: 'Sie', unit: 'kg', masses: [450, 600, 750, 900], accels: [0.6, 0.9, 1.2] },
+  { id: 'klinik', lead: 'Die Kabine eines Bettenaufzugs in einer Klinik', pron: 'Sie', unit: 'kg', masses: [1300, 1600, 1900], accels: [0.5, 0.7] },
+  { id: 'parkhaus', lead: 'Die Plattform eines Autoaufzugs', pron: 'Sie', unit: 't', masses: [2.8, 3.2, 3.6], accels: [0.4, 0.6, 0.8] },
+  { id: 'buehne', lead: 'Das Hubpodium einer Theaterbühne', pron: 'Es', unit: 't', masses: [3.0, 4.0, 5.0], accels: [0.3, 0.5] },
+  { id: 'wohnhaus', lead: 'Die Kabine eines Personenaufzugs mit sechs Fahrgästen', pron: 'Sie', unit: 'kg', masses: [980, 1100, 1250], accels: [0.8, 1.0, 1.2] },
 ]
 
 function seilTask(c: Ctx, ref: TaskRef, k: Case): PhysCalc | null {
@@ -525,7 +527,7 @@ function seilTask(c: Ctx, ref: TaskRef, k: Case): PhysCalc | null {
     task: {
       ref,
       instruction: 'Aufzug: Seilkraft',
-      note: `${ld.lead} hat samt Ladung die Masse ${massTex(mv, ld.unit)} und hängt an einem Seil. Sie ${phaseText(k, given(a, 'm/s^2'))}. ${G_TEXT} Wie groß ist die Seilkraft $${FS_TEX}$?`,
+      note: `${ld.lead} hat samt Ladung die Masse ${massTex(mv, ld.unit)} und hängt an einem Seil. ${ld.pron} ${phaseText(k, given(a, 'm/s^2'))}. ${G_TEXT} Wie groß ist die Seilkraft $${FS_TEX}$?`,
       steps,
       cards: [C.seil],
       answerLabel: FS_TEX,
@@ -603,10 +605,10 @@ function fahrtTask(c: Ctx, ref: TaskRef, k: Case, kmh: boolean): PhysCalc | null
   const v = c.rng.pick(s.lift.speeds)
   const brake = isBrake(k)
   const fast = v >= 5
-  const t = brake ? 0 : c.rng.pick(fast ? [3.0, 4.0, 5.0, 6.0] : [1.5, 2.0, 2.5, 3.0, 4.0])
-  const d = brake ? c.rng.pick(fast ? [6.0, 8.0, 10.0, 12.0, 15.0] : [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]) : 0
+  const t = brake ? 0 : c.rng.pick(fast ? [5.0, 6.0, 8.0, 10.0] : [1.5, 2.0, 2.5, 3.0, 4.0])
+  const d = brake ? c.rng.pick(fast ? [12.0, 15.0, 20.0, 25.0, 30.0] : [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]) : 0
   const a = brake ? (v * v) / (2 * d) : v / t
-  if (a < 0.4 || a > 3.2) return null
+  if (a < 0.4 || a > 1.6) return null
   const vk = v * 3.6
   const vTex = kmh ? given(vk, 'km/h') : given(v, 'm/s')
   const spec = personSpec(s.m, travelOf(k), s.who.nom)
@@ -617,7 +619,7 @@ function fahrtTask(c: Ctx, ref: TaskRef, k: Case, kmh: boolean): PhysCalc | null
         { rule: 'phys-bew-quadrat-vergessen', value: v / (2 * d) },
         ...(kmh ? [{ rule: 'phys-bew-nicht-umgerechnet', value: (vk * vk) / (2 * d) }] : []),
       ]
-    : [{ rule: 'phys-bew-mal-statt-geteilt', value: v * t }, { rule: 'phys-bew-halb-vergessen', value: (2 * v) / t }, ...(kmh ? [{ rule: 'phys-bew-nicht-umgerechnet', value: vk / t }] : [])]
+    : [{ rule: 'phys-bew-mal-statt-geteilt', value: v * t }, { rule: 'phys-bew-kehrwert', value: t / v }, ...(kmh ? [{ rule: 'phys-bew-nicht-umgerechnet', value: vk / t }] : [])]
   const st1 = valueStep(c, {
     id: 'beschleunigung',
     title: 'Beschleunigung',
@@ -808,7 +810,7 @@ function maxTask(c: Ctx, ref: TaskRef, mode: 'heben' | 'senken'): PhysCalc | nul
   if (a < 0.8 || a > 3.3) return null
   const senken = mode === 'senken'
   const up = isUp(senken ? 'brems-ab' : 'an-auf')
-  const spec: AccelSpec = { scene: 'kabine', m, travel: up ? 'auf' : 'ab', body: lt.thing.nom, kN: forceKind(Fm) === 'kN' }
+  const spec: AccelSpec = { scene: 'last', m, travel: up ? 'auf' : 'ab', body: lt.thing.nom, kN: forceKind(Fm) === 'kN' }
   const fig = accelFigure({ spec, a: 0, stage: 'given' })
   const st1 = textStep(c, {
     id: 'ansatz',
@@ -874,7 +876,7 @@ function maxTask(c: Ctx, ref: TaskRef, mode: 'heben' | 'senken'): PhysCalc | nul
       cards: [C.seil],
       answerLabel: T`a_\mathrm{max}`,
       resultLatex: T`a_\mathrm{max} = ${fq(a, 'm/s^2')}`,
-      resultForces: accelResult({ spec, a, min: -3, max: 3.5, caption: CABIN_CAPTION }),
+      resultForces: accelResult({ spec, a, min: -3, max: 3.5, caption: LOAD_CAPTION }),
     },
     form: `af:3:max:${mode}`,
     substance: subOf(lt.id, lt.masses.indexOf(mv)),
@@ -887,7 +889,7 @@ function notbremseTask(c: Ctx, ref: TaskRef): PhysCalc | null {
   const v = c.rng.pick([1.5, 2.0, 2.5, 3.0, 3.5])
   const d = c.rng.pick([0.3, 0.4, 0.5, 0.6, 0.8, 1.0])
   const a = (v * v) / (2 * d)
-  if (a < 2 || a > 14) return null
+  if (a < 2 || a > G) return null
   const n = 1 + a / G
   const spec = personSpec(s.m, 'ab', s.who.nom)
   const fig = accelFigure({ spec, a: 0, stage: 'given' })
@@ -984,7 +986,7 @@ function liftTask(level: Level, rng: Rng, ref: TaskRef, focus?: string, subVaria
     case 'beschleunigung':
       return attempt(() => beschleunigungTask(c, ref, caseFor()))
     case 'fahrt': {
-      const k = focus === 'phys-bew-mal-statt-geteilt' ? rng.pick(['an-auf', 'an-ab'] as const) : focus === 'phys-bew-halb-vergessen' || focus === 'phys-bew-quadrat-vergessen' ? rng.pick(['brems-auf', 'brems-ab'] as const) : caseFor()
+      const k = focus === 'phys-bew-mal-statt-geteilt' || focus === 'phys-bew-kehrwert' ? rng.pick(['an-auf', 'an-ab'] as const) : focus === 'phys-bew-halb-vergessen' || focus === 'phys-bew-quadrat-vergessen' ? rng.pick(['brems-auf', 'brems-ab'] as const) : caseFor()
       const kmh = focus === 'phys-bew-nicht-umgerechnet' ? true : rng.chance(0.3)
       return attempt(() => fahrtTask(c, ref, k, kmh))
     }
@@ -1019,19 +1021,22 @@ export const INERT_LEVEL_RULES = levelRules(INERT_VARIANTS, INERT_RULES)
 
 // Fahrzeuge mit Insassen oder Gegenständen (Masse in kg oder g), Satzteile fürs Anfahren und Bremsen, Beträge der Beschleunigung
 type Occupant = { readonly n: Noun; readonly masses: readonly number[]; readonly unit: MassUnit }
-type Vehicle = { readonly id: string; readonly the: Noun; readonly in: string; readonly who: readonly Occupant[]; readonly an: string; readonly brems: string; readonly accels: readonly number[] }
+// hold: was eine Person beim Bremsen zurückhält (Haltestange, Gurt, Bügel); beim Anfahren schiebt die Rückenlehne, Gegenstände auf
+// dem Sitz halten die Lehnen
+type Vehicle = { readonly id: string; readonly the: Noun; readonly in: string; readonly who: readonly Occupant[]; readonly an: string; readonly brems: string; readonly hold: Noun; readonly accels: readonly number[] }
 const person = (n: Noun, masses: readonly number[]): Occupant => ({ n, masses, unit: 'kg' })
 const VEHICLES: readonly Vehicle[] = [
-  { id: 'bus', the: der('Bus'), in: 'im Bus', who: [person(die('Fahrgästin'), [56, 63, 71]), person(der('Fahrgast'), [68, 77, 86]), { n: der('Rucksack'), masses: [800, 1500, 2400], unit: 'g' }], an: 'fährt von der Haltestelle an', brems: 'bremst vor einer Ampel', accels: [1.2, 1.5, 1.8, 2.0] },
-  { id: 'tram', the: die('Straßenbahn'), in: 'in der Straßenbahn', who: [person(die('Schülerin'), [42, 48, 55]), person(der('Rentner'), [66, 74, 82])], an: 'fährt an', brems: 'bremst vor einer Haltestelle', accels: [1.0, 1.3, 1.6] },
-  { id: 'auto', the: das('Auto'), in: 'im Auto', who: [person(die('Beifahrerin'), [54, 62, 70]), person(der('Beifahrer'), [72, 80, 90]), { n: die('Wasserflasche'), masses: [600, 1100, 1600], unit: 'g' }], an: 'beschleunigt an der Ampel', brems: 'bremst scharf', accels: [2.5, 3.5, 4.5, 6.0] },
-  { id: 'zug', the: der('Zug'), in: 'im Zug', who: [person(die('Zugbegleiterin'), [58, 64, 72]), person(der('Schaffner'), [70, 79, 88])], an: 'fährt aus dem Bahnhof an', brems: 'bremst vor einem Signal', accels: [0.5, 0.7, 0.9] },
-  { id: 'achterbahn', the: die('Achterbahn'), in: 'in der Achterbahn', who: [person(der('Fahrgast'), [65, 74, 83]), person(die('Fahrgästin'), [52, 59, 66])], an: 'wird beim Start auf der Abschussstrecke beschleunigt', brems: 'wird am Ende der Fahrt abgebremst', accels: [6, 8, 10, 12] },
-  { id: 'flugzeug', the: das('Flugzeug'), in: 'im Flugzeug', who: [person(die('Passagierin'), [55, 63, 70]), person(der('Passagier'), [70, 78, 87])], an: 'beschleunigt auf der Startbahn', brems: 'bremst nach der Landung', accels: [2.0, 2.5, 3.0, 3.5] },
-  { id: 'rennwagen', the: der('Rennwagen'), in: 'im Rennwagen', who: [person(die('Fahrerin'), [55, 60, 66]), person(der('Fahrer'), [65, 71, 78])], an: 'beschleunigt aus der Startaufstellung', brems: 'bremst vor einer Kurve', accels: [6, 8, 10] },
+  { id: 'bus', the: der('Bus'), in: 'im Bus', who: [person(die('Fahrgästin'), [56, 63, 71]), person(der('Fahrgast'), [68, 77, 86]), { n: der('Rucksack'), masses: [800, 1500, 2400], unit: 'g' }], an: 'fährt von der Haltestelle an', brems: 'bremst vor einer Ampel', hold: die('Haltestange'), accels: [1.2, 1.5, 1.8, 2.0] },
+  { id: 'tram', the: die('Straßenbahn'), in: 'in der Straßenbahn', who: [person(die('Schülerin'), [42, 48, 55]), person(der('Rentner'), [66, 74, 82])], an: 'fährt an', brems: 'bremst vor einer Haltestelle', hold: die('Haltestange'), accels: [1.0, 1.3, 1.6] },
+  { id: 'auto', the: das('Auto'), in: 'im Auto', who: [person(die('Beifahrerin'), [54, 62, 70]), person(der('Beifahrer'), [72, 80, 90]), { n: die('Wasserflasche'), masses: [600, 1100, 1600], unit: 'g' }], an: 'beschleunigt an der Ampel', brems: 'bremst scharf', hold: der('Gurt'), accels: [2.5, 3.5, 4.5, 6.0] },
+  { id: 'zug', the: der('Zug'), in: 'im Zug', who: [person(die('Zugbegleiterin'), [58, 64, 72]), person(der('Schaffner'), [70, 79, 88])], an: 'fährt aus dem Bahnhof an', brems: 'bremst vor einem Signal', hold: die('Haltestange'), accels: [0.5, 0.7, 0.9] },
+  { id: 'achterbahn', the: die('Achterbahn'), in: 'in der Achterbahn', who: [person(der('Fahrgast'), [65, 74, 83]), person(die('Fahrgästin'), [52, 59, 66])], an: 'wird beim Start auf der Abschussstrecke beschleunigt', brems: 'wird am Ende der Fahrt abgebremst', hold: der('Bügel'), accels: [6, 8, 10, 12] },
+  { id: 'flugzeug', the: das('Flugzeug'), in: 'im Flugzeug', who: [person(die('Passagierin'), [55, 63, 70]), person(der('Passagier'), [70, 78, 87])], an: 'beschleunigt auf der Startbahn', brems: 'bremst nach der Landung', hold: der('Gurt'), accels: [2.0, 2.5, 3.0, 3.5] },
+  { id: 'rennwagen', the: der('Rennwagen'), in: 'im Rennwagen', who: [person(die('Fahrerin'), [55, 60, 66]), person(der('Fahrer'), [65, 71, 78])], an: 'beschleunigt aus der Startaufstellung', brems: 'bremst vor einer Kurve', hold: der('Gurt'), accels: [6, 8, 10] },
 ]
 
 const occMass = (o: Occupant, mv: number) => mv * UNIT_KG[o.unit]
+const holderOf = (vh: Vehicle, o: Occupant, brake: boolean): Noun => (o.unit === 'g' ? die(brake ? 'Lehne des Vordersitzes' : 'Lehne des Sitzes') : brake ? vh.hold : die('Rückenlehne'))
 
 function kraftTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   const vh = c.rng.pick(VEHICLES)
@@ -1094,7 +1099,7 @@ function kraftTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
     wrongs: [...fs.shown, ...massSlip(o.unit, FT)],
     free: true,
     hint: 'Masse in Kilogramm.',
-    detailed: T`$${FT_TEX} = m\,a = ${kgTex(m)} \cdot ${given(a, 'm/s^2')} = ${fq(FT, u)}$. ${brake ? 'Der Gurt' : 'Die Lehne'} hält mit einer gleich großen Kraft dagegen.`,
+    detailed: T`$${FT_TEX} = m\,a = ${kgTex(m)} \cdot ${given(a, 'm/s^2')} = ${fq(FT, u)}$. ${cap(holderOf(vh, o, brake).nom)} hält ihr mit einer gleich großen Kraft das Gleichgewicht.`,
     cards: [C.traegheit],
   })
   const steps = [st1, formula, vs.step]
@@ -1116,7 +1121,7 @@ function kraftTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   }
 }
 
-const CRATE_PERSON_CAPTION = T`Von außen betrachtet wirkt waagerecht nur die Kraft $F$ (Lehne, Gurt oder Netz); sie beschleunigt den Körper mit dem Fahrzeug. Im Fahrzeug betrachtet ruht er, denn die Trägheitskraft $${FT_TEX}$ hält $F$ das Gleichgewicht. Verschiebe die Beschleunigung und schalte die Sicht um.`
+const CRATE_PERSON_CAPTION = T`Von außen betrachtet wirkt waagerecht nur die Kraft $F$ (Lehne, Gurt, Bügel oder Haltestange); sie beschleunigt den Körper mit dem Fahrzeug. Im Fahrzeug betrachtet ruht er, denn die Trägheitskraft $${FT_TEX}$ hält $F$ das Gleichgewicht. Verschiebe die Beschleunigung und schalte die Sicht um.`
 function crateResult(spec: AccelSpec, a: number, caption: string, max = 0): ForceFigure {
   const lim = Math.max(Math.abs(a) * 1.4, max, 2)
   const top = Math.ceil(lim)
@@ -1135,7 +1140,7 @@ function beschlTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   const F = gf.F
   const a = F / m
   const signed = brake ? -a : a
-  const holder = brake ? (o.unit === 'g' ? 'Ein Netz hält' : 'Der Gurt hält') : o.unit === 'g' ? 'Die Lehne des Sitzes schiebt' : 'Die Rückenlehne schiebt'
+  const holder = `${cap(holderOf(vh, o, brake).nom)} ${brake ? 'hält' : 'schiebt'}`
   const spec: AccelSpec = { scene: 'fahrgast', m, travel: 'stand', body: o.n.nom, thing: o.unit === 'g' }
   const fs = formulaStep(c, {
     id: 'formel',
@@ -1185,22 +1190,51 @@ function beschlTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
 }
 
 // Lote in Fahrzeugen: Gegenstand an einem Faden, Masse (für die Fadenkraft), Beträge der Beschleunigung
-type Pend = { readonly id: string; readonly vehicle: Noun; readonly in: string; readonly thing: Noun; readonly hang: string; readonly an: string; readonly brems: string; readonly unit: MassUnit; readonly masses: readonly number[]; readonly accels: readonly number[]; readonly kmh?: boolean }
+// Faden, Kabel, Riemen oder Schnur in Sätzen
+type Cord = { readonly nom: string; readonly dat: string; readonly gen: string; readonly slanted: string; readonly indDat: string; readonly in: string }
+const cord = (art: 'der' | 'die' | 'das', w: string, gen: string): Cord =>
+  art === 'die'
+    ? { nom: `die ${w}`, dat: `der ${w}`, gen: `der ${gen}`, slanted: `die schräge ${w}`, indDat: `einer ${w}`, in: `in der ${w}` }
+    : { nom: `${art} ${w}`, dat: `dem ${w}`, gen: `des ${gen}`, slanted: `${art} schräge ${w}`, indDat: `einem ${w}`, in: `im ${w}` }
+// Lote in Fahrzeugen: Gegenstand an einem Faden (at = wo er hängt), Masse, Beträge der Beschleunigung; Anfahren und Bremsen je als
+// Hauptsatz und als Nebensatz („während … anfährt“)
+type Pend = {
+  readonly id: string
+  readonly vehicle: Noun
+  readonly in: string
+  readonly thing: Noun
+  readonly cord: Cord
+  readonly at: string
+  readonly an: readonly [string, string]
+  readonly brems: readonly [string, string]
+  readonly unit: MassUnit
+  readonly masses: readonly number[]
+  readonly accels: readonly number[]
+  readonly kmh?: boolean
+}
+const FADEN = cord('der', 'Faden', 'Fadens')
 const PENDS: readonly Pend[] = [
-  { id: 'tram', vehicle: die('Straßenbahn'), in: 'in der Straßenbahn', thing: die('Lampe'), hang: 'hängt an einem Kabel von der Decke', an: 'fährt an', brems: 'bremst', unit: 'kg', masses: [1.2, 1.8, 2.5], accels: [1.0, 1.3, 1.6] },
-  { id: 'auto', vehicle: das('Auto'), in: 'im Auto', thing: der('Duftbaum'), hang: 'hängt an einem Faden am Rückspiegel', an: 'beschleunigt', brems: 'bremst', unit: 'g', masses: [12, 18, 25], accels: [2.0, 3.0, 4.0], kmh: true },
-  { id: 'zug', vehicle: der('Zug'), in: 'im Zug', thing: die('Kugel'), hang: 'hängt an einem Faden von der Decke des Abteils', an: 'fährt an', brems: 'bremst', unit: 'g', masses: [50, 100, 200], accels: [0.5, 0.8, 1.0] },
-  { id: 'bus', vehicle: der('Bus'), in: 'im Bus', thing: der('Haltegriff'), hang: 'hängt an einem Riemen von der Haltestange', an: 'fährt an', brems: 'bremst', unit: 'g', masses: [300, 400, 500], accels: [1.2, 1.6, 2.0] },
-  { id: 'lieferwagen', vehicle: der('Lieferwagen'), in: 'im Lieferwagen', thing: der('Werkzeugbeutel'), hang: 'hängt an einer Schnur an einem Haken im Laderaum', an: 'beschleunigt', brems: 'bremst', unit: 'kg', masses: [2.0, 3.0, 4.0], accels: [1.5, 2.5, 3.5], kmh: true },
-  { id: 'flugzeug', vehicle: das('Flugzeug'), in: 'im Flugzeug', thing: das('Lot'), hang: 'hängt bei einem Versuch an einem Faden in der Kabine', an: 'beschleunigt auf der Startbahn', brems: 'bremst nach der Landung', unit: 'g', masses: [80, 150, 250], accels: [2.0, 2.5, 3.0], kmh: true },
-  { id: 'labor', vehicle: der('Experimentierwagen'), in: 'auf dem Experimentierwagen', thing: die('Kugel'), hang: 'hängt an einem Faden an einem Galgen', an: 'wird gezogen', brems: 'wird gebremst', unit: 'g', masses: [20, 50, 100], accels: [0.6, 1.2, 1.8] },
+  { id: 'tram', vehicle: die('Straßenbahn'), in: 'in der Straßenbahn', thing: die('Lampe'), cord: cord('das', 'Kabel', 'Kabels'), at: 'von der Decke', an: ['fährt an', 'anfährt'], brems: ['bremst', 'bremst'], unit: 'kg', masses: [1.2, 1.8, 2.5], accels: [1.0, 1.3, 1.6] },
+  { id: 'auto', vehicle: das('Auto'), in: 'im Auto', thing: der('Duftbaum'), cord: FADEN, at: 'am Rückspiegel', an: ['beschleunigt', 'beschleunigt'], brems: ['bremst', 'bremst'], unit: 'g', masses: [12, 18, 25], accels: [2.0, 3.0, 4.0], kmh: true },
+  { id: 'zug', vehicle: der('Zug'), in: 'im Zug', thing: die('Kugel'), cord: FADEN, at: 'von der Decke des Abteils', an: ['fährt an', 'anfährt'], brems: ['bremst', 'bremst'], unit: 'g', masses: [50, 100, 200], accels: [0.5, 0.8, 1.0] },
+  { id: 'bus', vehicle: der('Bus'), in: 'im Bus', thing: der('Haltegriff'), cord: cord('der', 'Riemen', 'Riemens'), at: 'von der Haltestange', an: ['fährt an', 'anfährt'], brems: ['bremst', 'bremst'], unit: 'g', masses: [300, 400, 500], accels: [1.2, 1.6, 2.0] },
+  { id: 'lieferwagen', vehicle: der('Lieferwagen'), in: 'im Lieferwagen', thing: der('Werkzeugbeutel'), cord: cord('die', 'Schnur', 'Schnur'), at: 'an einem Haken im Laderaum', an: ['beschleunigt', 'beschleunigt'], brems: ['bremst', 'bremst'], unit: 'kg', masses: [2.0, 3.0, 4.0], accels: [1.5, 2.5, 3.5], kmh: true },
+  { id: 'flugzeug', vehicle: das('Flugzeug'), in: 'im Flugzeug', thing: das('Lot'), cord: FADEN, at: 'an der Gepäckablage', an: ['beschleunigt auf der Startbahn', 'auf der Startbahn beschleunigt'], brems: ['bremst nach der Landung', 'nach der Landung bremst'], unit: 'g', masses: [80, 150, 250], accels: [2.0, 2.5, 3.0], kmh: true },
+  { id: 'labor', vehicle: der('Experimentierwagen'), in: 'auf dem Experimentierwagen', thing: die('Kugel'), cord: FADEN, at: 'an einem Galgen', an: ['wird gezogen', 'gezogen wird'], brems: ['wird gebremst', 'gebremst wird'], unit: 'g', masses: [20, 50, 100], accels: [0.6, 1.2, 1.8] },
 ]
 const PHI = T`\varphi`
 const atanD = (x: number) => Math.atan(x) / RAD
+// Satz: Wo hängt was mit welcher Masse woran?
+const hangText = (pd: Pend, mv: number) => `${cap(pd.in)} hängt ${pd.thing.ind} mit ${massTex(mv, pd.unit)} an ${pd.cord.indDat} ${pd.at}.`
+const LOT_CAPTION = (cd: Cord) =>
+  T`Verschiebe die Beschleunigung: Je stärker das Fahrzeug beschleunigt oder bremst, desto weiter steht ${cd.nom} schräg, immer gegen die Beschleunigung. Von außen ziehen nur die Kraft ${cd.in} und die Gewichtskraft, ihre Summe beschleunigt den Körper mit. Im Fahrzeug betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu, dann heben sich alle Kräfte auf. Die Masse ändert den Winkel nicht.`
 
 function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean): PhysCalc | null {
   const pd = c.rng.pick(PENDS)
-  const spec: AccelSpec = { scene: 'lot', m: 0.1, travel: 'stand', body: pd.thing.nom }
+  const cd = pd.cord
+  const mi = c.rng.int(0, pd.masses.length - 1)
+  const mv = pd.masses[mi]
+  const spec: AccelSpec = { scene: 'lot', m: mv * UNIT_KG[pd.unit], travel: 'stand', body: pd.thing.nom }
   const fig = accelFigure({ spec, a: 0, stage: 'given' })
   const steps: GuidedStep[] = []
   let a: number
@@ -1219,10 +1253,10 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
         right: brake ? fwd : back,
         wrong: [
           { rule: 'phys-af-traegheit-richtung', content: brake ? back : fwd },
-          { rule: 'phys-af-a-vergessen', content: 'Gar nicht: Ein Faden hängt immer senkrecht.' },
+          { rule: 'phys-af-a-vergessen', content: `Gar nicht: ${cap(cd.nom)} hängt immer senkrecht.` },
         ],
         hint: 'Im Fahrzeug betrachtet wirkt die Trägheitskraft entgegen der Beschleunigung.',
-        detailed: `${cap(pd.vehicle.nom)} wird ${brake ? 'langsamer' : 'schneller'}, die Beschleunigung zeigt ${brake ? 'nach hinten' : 'nach vorn'}. Die Trägheitskraft zeigt entgegengesetzt, ${brake ? 'nach vorn' : 'nach hinten'}; dorthin schlägt ${pd.thing.nom} aus. Von außen gesehen ${brake ? `bewegt sich ${pd.thing.nom} zunächst weiter, bis der schräge Faden ${pd.thing.acc} mit abbremst` : `bleibt ${pd.thing.nom} zunächst zurück, bis der schräge Faden ${pd.thing.acc} mitzieht`}.`,
+        detailed: `${cap(pd.vehicle.nom)} wird ${brake ? 'langsamer' : 'schneller'}, die Beschleunigung zeigt ${brake ? 'nach hinten' : 'nach vorn'}. Die Trägheitskraft zeigt entgegengesetzt, ${brake ? 'nach vorn' : 'nach hinten'}; dorthin schlägt ${pd.thing.nom} aus. Von außen gesehen ${brake ? `bewegt sich ${pd.thing.nom} zunächst weiter, bis ${cd.slanted} ${pd.thing.acc} mit abbremst` : `bleibt ${pd.thing.nom} zunächst zurück, bis ${cd.slanted} ${pd.thing.acc} mitzieht`}.`,
         cards: [C.lot],
         forces: fig,
         formula: false,
@@ -1231,15 +1265,15 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
     const fs = formulaStep(c, {
       id: 'formel',
       title: 'Formel',
-      question: T`Welche Formel gilt für den Winkel $${PHI}$ des Fadens gegen die Senkrechte?`,
+      question: T`Welche Formel gilt für den Winkel $${PHI}$ ${cd.gen} gegen die Senkrechte?`,
       right: { tex: T`\tan ${PHI} = \frac{a}{g}`, f: () => phi },
       alts: [
         { rule: 'phys-af-sin-statt-tan', tex: T`\sin ${PHI} = \frac{a}{g}`, f: () => Math.asin(a / G) / RAD },
         { rule: 'phys-af-tan-kehrwert', tex: T`\tan ${PHI} = \frac{g}{a}`, f: () => atanD(G / a) },
         { rule: 'phys-zer-sin-cos', tex: T`\cos ${PHI} = \frac{a}{g}`, f: () => Math.acos(a / G) / RAD },
       ],
-      hint: 'Zeichne die Kräfte auf die Kugel im Fahrzeug: Gewichtskraft, Trägheitskraft und Fadenkraft heben sich auf.',
-      detailed: T`Im Fahrzeug betrachtet ruht der Körper: Fadenkraft, Gewichtskraft $m\,g$ und Trägheitskraft $m\,a$ heben sich auf. Der Faden zeigt darum in Richtung der Summe aus $m\,g$ (senkrecht) und $m\,a$ (waagerecht): $\tan ${PHI} = \frac{m\,a}{m\,g} = \frac{a}{g}$.`,
+      hint: `Zeichne die Kräfte auf ${pd.thing.acc} im Fahrzeug: Gewichtskraft, Trägheitskraft und die Kraft ${cd.in} heben sich auf.`,
+      detailed: T`Im Fahrzeug betrachtet ruht der Körper: die Kraft ${cd.in}, die Gewichtskraft $m\,g$ und die Trägheitskraft $m\,a$ heben sich auf. ${cap(cd.nom)} zeigt darum in Richtung der Summe aus $m\,g$ (senkrecht) und $m\,a$ (waagerecht): $\tan ${PHI} = \frac{m\,a}{m\,g} = \frac{a}{g}$.`,
       cards: [C.lot],
     })
     steps.push(fs.step)
@@ -1259,9 +1293,10 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
     steps.push(vs.step)
     resultTex = T`${PHI} = ${angleTex(phi)}`
   } else {
-    phi = c.rng.pick([3, 4, 5, 6, 8, 10, 12, 15, 18])
+    // Winkel ganzzahlig, die Beschleunigung daraus etwa im üblichen Bereich des Fahrzeugs
+    phi = Math.round(atanD((c.rng.pick(pd.accels) * (0.8 + 0.4 * c.rng.next())) / G))
+    if (phi < 2) return null
     a = G * Math.tan(phi * RAD)
-    if (a < 0.3 || a > 4.5) return null
     const fs = formulaStep(c, {
       id: 'formel',
       title: 'Formel',
@@ -1272,8 +1307,8 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
         { rule: 'phys-af-tan-kehrwert', tex: T`a = \frac{g}{\tan ${PHI}}`, f: () => G / Math.tan(phi * RAD) },
         { rule: 'phys-zer-sin-cos', tex: T`a = g\,\cos ${PHI}`, f: () => G * Math.cos(phi * RAD) },
       ],
-      hint: 'Im Fahrzeug betrachtet heben sich Fadenkraft, Gewichtskraft und Trägheitskraft auf.',
-      detailed: T`Im Fahrzeug betrachtet zeigt der Faden in Richtung der Summe aus Gewichtskraft $m\,g$ und Trägheitskraft $m\,a$: $\tan ${PHI} = \frac{a}{g}$, also $a = g\,\tan ${PHI}$.`,
+      hint: `Im Fahrzeug betrachtet heben sich die Kraft ${cd.in}, die Gewichtskraft und die Trägheitskraft auf.`,
+      detailed: T`Im Fahrzeug betrachtet zeigt ${cd.nom} in Richtung der Summe aus Gewichtskraft $m\,g$ und Trägheitskraft $m\,a$: $\tan ${PHI} = \frac{a}{g}$, also $a = g\,\tan ${PHI}$.`,
       cards: [C.lot],
       forces: fig,
     })
@@ -1295,11 +1330,11 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
     resultTex = T`a = ${fq(a, 'm/s^2')}`
   }
   if (!usable(steps, c.focus, INERT_RULES.lot)) return null
-  const what = brake ? pd.brems : pd.an
+  const [main, sub] = brake ? pd.brems : pd.an
   const note =
     ask === 'winkel'
-      ? T`${cap(pd.in)} ${pd.hang.replace(/^hängt/, `hängt ${pd.thing.ind}`)}. ${cap(pd.vehicle.nom)} ${what} gleichmäßig; der Betrag der Beschleunigung ist $a = ${given(a, 'm/s^2')}$. ${G_TEXT} Um welchen Winkel $${PHI}$ gegen die Senkrechte steht der Faden schräg?`
-      : T`${cap(pd.in)} ${pd.hang.replace(/^hängt/, `hängt ${pd.thing.ind}`)}. Während ${pd.vehicle.nom} gleichmäßig ${brake ? 'bremst' : 'schneller wird'}, steht der Faden um $${PHI} = ${phi}^\circ$ gegen die Senkrechte schräg, ${brake ? 'nach vorn' : 'nach hinten'}. ${G_TEXT} Wie groß ist der Betrag der Beschleunigung?`
+      ? T`${hangText(pd, mv)} ${cap(pd.vehicle.nom)} ${main}, die Beschleunigung bleibt dabei gleich; ihr Betrag ist $a = ${given(a, 'm/s^2')}$. ${G_TEXT} Um welchen Winkel $${PHI}$ gegen die Senkrechte steht ${cd.nom} schräg?`
+      : T`${hangText(pd, mv)} Während ${pd.vehicle.nom} ${sub} und die Beschleunigung dabei gleich bleibt, steht ${cd.nom} um $${PHI} = ${phi}^\circ$ gegen die Senkrechte schräg, ${brake ? 'nach vorn' : 'nach hinten'}. ${G_TEXT} Wie groß ist der Betrag der Beschleunigung?`
   return {
     task: {
       ref,
@@ -1309,13 +1344,12 @@ function lotTask(c: Ctx, ref: TaskRef, ask: 'winkel' | 'beschl', brake: boolean)
       cards: [C.lot],
       answerLabel: ask === 'winkel' ? PHI : 'a',
       resultLatex: resultTex,
-      resultForces: accelResult({ spec, a: brake ? -a : a, min: -5, max: 5, caption: LOT_CAPTION }),
+      resultForces: accelResult({ spec, a: brake ? -a : a, min: -5, max: 5, caption: LOT_CAPTION(cd) }),
     },
     form: `tr:2:lot:${ask}:${brake ? 'brems' : 'an'}`,
-    substance: subOf(pd.id, ask === 'winkel' ? pd.accels.indexOf(a) : 10 + Math.round(phi)),
+    substance: subOf(pd.id, ask === 'winkel' ? pd.accels.indexOf(a) : 10 + phi),
   }
 }
-const LOT_CAPTION = T`Verschiebe die Beschleunigung: Je stärker der Wagen beschleunigt oder bremst, desto weiter steht der Faden schräg, immer gegen die Beschleunigung. Von außen ziehen nur Faden und Gewichtskraft, ihre Summe beschleunigt den Körper mit. Im Wagen betrachtet kommt die Trägheitskraft $${FT_TEX}$ dazu, dann heben sich alle Kräfte auf. Die Masse ändert den Winkel nicht.`
 
 // Ladung auf Fahrzeugen: Gegenstand, Ort, Reibungszahlen [Haften, Gleiten], Massen in kg
 type Cargo = { readonly id: string; readonly vehicle: Noun; readonly gen: string; readonly floor: string; readonly items: readonly Noun[]; readonly place: string; readonly mus: readonly (readonly [number, number])[]; readonly masses: readonly number[]; readonly speeds: readonly number[] }
@@ -1537,8 +1571,8 @@ function bremswegTask(c: Ctx, ref: TaskRef): PhysCalc | null {
     c,
     {
       question: 'Prüfe die allgemeine Lösung: Was folgt, wenn die Ladung doppelt so schwer wäre?',
-      right: 'Er bliebe gleich: Die Masse kürzt sich heraus.',
-      wrong: ['Er würde doppelt so lang: Mehr Masse ist träger.', 'Er würde halb so lang: Mehr Masse drückt fester auf.', 'Er würde viermal so lang, weil die Masse quadratisch eingeht.'],
+      right: 'Der Bremsweg bliebe gleich: Die Masse kürzt sich heraus.',
+      wrong: ['Der Bremsweg würde doppelt so lang: Mehr Masse ist träger.', 'Der Bremsweg würde halb so lang: Mehr Masse drückt fester auf.', 'Der Bremsweg würde viermal so lang, weil die Masse quadratisch eingeht.'],
       detailed: 'In der allgemeinen Lösung steht keine Masse. Eine schwerere Ladung hat zwar die größere Trägheitskraft, aber genauso viel mehr Haftreibung.',
     },
     C.traegheit,
@@ -1578,6 +1612,7 @@ function bremswegTask(c: Ctx, ref: TaskRef): PhysCalc | null {
 // Stufe 3: Fadenkraft eines Lots im gleichmäßig anfahrenden oder bremsenden Fahrzeug (a aus v und t)
 function lotseilTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   const pd = c.rng.pick(PENDS)
+  const cd = pd.cord
   const mv = c.rng.pick(pd.masses)
   const m = mv * UNIT_KG[pd.unit]
   const a0 = c.rng.pick(pd.accels)
@@ -1609,20 +1644,20 @@ function lotseilTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   const st2 = textStep(c, {
     id: 'ansatz',
     title: 'Ansatz',
-    question: T`Im Fahrzeug betrachtet heben sich Fadenkraft, Gewichtskraft und Trägheitskraft auf. Welche Gleichungen gelten waagerecht und senkrecht ($${PHI}$ = Winkel des Fadens gegen die Senkrechte)?`,
+    question: T`Im Fahrzeug betrachtet heben sich die Kraft $${FS_TEX}$ ${cd.in}, die Gewichtskraft und die Trägheitskraft auf. Welche Gleichungen gelten waagerecht und senkrecht ($${PHI}$ = Winkel ${cd.gen} gegen die Senkrechte)?`,
     right: T`${FS_TEX}\sin ${PHI} = m\,a, \quad ${FS_TEX}\cos ${PHI} = m\,g`,
     wrong: [
       { rule: 'phys-zer-sin-cos', content: T`${FS_TEX}\cos ${PHI} = m\,a, \quad ${FS_TEX}\sin ${PHI} = m\,g` },
       { rule: 'phys-zer-betraege-addiert', content: T`${FS_TEX} = m\,g + m\,a` },
     ],
-    hint: 'Zerlege die Fadenkraft in einen waagerechten und einen senkrechten Teil; der Winkel liegt an der Senkrechten.',
-    detailed: T`Der Faden steht um $${PHI}$ gegen die Senkrechte schräg. Sein senkrechter Teil $${FS_TEX}\cos ${PHI}$ trägt die Gewichtskraft, sein waagerechter Teil $${FS_TEX}\sin ${PHI}$ hält der Trägheitskraft $m\,a$ das Gleichgewicht.`,
+    hint: T`Zerlege $${FS_TEX}$ in einen waagerechten und einen senkrechten Teil; der Winkel liegt an der Senkrechten.`,
+    detailed: T`${cap(cd.nom)} steht um $${PHI}$ gegen die Senkrechte schräg. Der senkrechte Teil $${FS_TEX}\cos ${PHI}$ trägt die Gewichtskraft, der waagerechte Teil $${FS_TEX}\sin ${PHI}$ hält der Trägheitskraft $m\,a$ das Gleichgewicht.`,
     cards: [C.lot],
   })
   const fs = formulaStep(c, {
     id: 'allgemein',
     title: 'Allgemein lösen',
-    question: T`Löse allgemein nach der Fadenkraft $${FS_TEX}$ auf.`,
+    question: T`Löse allgemein nach der Kraft $${FS_TEX}$ ${cd.in} auf.`,
     right: { tex: T`${FS_TEX} = m\,\sqrt{g^2 + a^2}`, f: () => FS },
     alts: [
       { rule: 'phys-zer-betraege-addiert', tex: T`${FS_TEX} = m\,(g + a)`, f: () => m * (G + a) },
@@ -1636,16 +1671,16 @@ function lotseilTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
     c,
     {
       question: 'Prüfe die allgemeine Lösung: Was folgt, wenn das Fahrzeug gleichförmig fährt?',
-      right: T`Dann ist $${FS_TEX} = m\,g$: Der Faden trägt nur das Gewicht.`,
-      wrong: [T`Dann ist $${FS_TEX} = 0$: Der Faden hinge ganz entspannt.`, T`Dann ist $${FS_TEX} = m\,a$: Es zählt nur die Fahrt.`, 'Dann stünde der Faden waagerecht in Fahrtrichtung.'],
-      detailed: T`Gleichförmig heißt $a = 0$: $m\,\sqrt{g^2 + 0} = m\,g$, und $\tan ${PHI} = 0$, der Faden hängt senkrecht. Das passt zum Trägheitsprinzip: Im gleichförmig fahrenden Wagen ist alles wie in Ruhe.`,
+      right: T`Dann ist $${FS_TEX} = m\,g$: ${cap(cd.nom)} trägt nur das Gewicht.`,
+      wrong: [T`Dann ist $${FS_TEX} = 0$: ${cap(cd.nom)} hinge ganz entspannt.`, T`Dann ist $${FS_TEX} = m\,a$: Es zählt nur die Fahrt.`, `Dann stünde ${cd.nom} waagerecht in Fahrtrichtung.`],
+      detailed: T`Gleichförmig heißt $a = 0$: $m\,\sqrt{g^2 + 0} = m\,g$, und $\tan ${PHI} = 0$, ${cd.nom} hängt senkrecht. Das passt zum Trägheitsprinzip: Im gleichförmig fahrenden Fahrzeug ist alles wie in Ruhe.`,
     },
     C.lot,
   )
   const vs = valueStep(c, {
     id: 'einsetzen',
     title: 'Einsetzen',
-    question: T`Setze ein: Wie groß ist die Fadenkraft $${FS_TEX}$?`,
+    question: T`Setze ein: Wie groß ist die Kraft $${FS_TEX}$ ${cd.in}?`,
     sym: FS_TEX,
     si: FS,
     kind: u,
@@ -1659,17 +1694,17 @@ function lotseilTask(c: Ctx, ref: TaskRef, brake: boolean): PhysCalc | null {
   if (!usable(steps, c.focus, INERT_RULES.lotseil)) return null
   const motion = brake
     ? T`fährt mit $v = ${vTex}$ und bremst in $t = ${given(t, 's')}$ gleichmäßig bis zum Stillstand`
-    : T`fährt aus dem Stand an und hat nach $t = ${given(t, 's')}$ gleichmäßig die Geschwindigkeit $v = ${vTex}$`
+    : T`fährt aus dem Stand an und hat nach $t = ${given(t, 's')}$ gleichmäßig die Geschwindigkeit $v = ${vTex}$ erreicht`
   return {
     task: {
       ref,
-      instruction: 'Trägheit: Fadenkraft eines Lots',
-      note: T`${cap(pd.in)} ${pd.hang.replace(/^hängt/, `hängt ${pd.thing.ind}`)}; ${pd.thing.pron === 'er' ? 'seine' : pd.thing.pron === 'sie' ? 'ihre' : 'seine'} Masse ist ${massTex(mv, pd.unit)}. ${cap(pd.vehicle.nom)} ${motion}. ${G_TEXT} Wie groß ist die Kraft $${FS_TEX}$ im Faden?`,
+      instruction: 'Trägheit: Kraft im Faden eines Lots',
+      note: T`${hangText(pd, mv)} ${cap(pd.vehicle.nom)} ${motion}. ${G_TEXT} Wie groß ist die Kraft $${FS_TEX}$ ${cd.in}?`,
       steps,
       cards: [C.lot],
       answerLabel: FS_TEX,
       resultLatex: T`${FS_TEX} = ${fq(FS, u)}`,
-      resultForces: accelResult({ spec, a: brake ? -a : a, min: -5, max: 5, caption: LOT_CAPTION }),
+      resultForces: accelResult({ spec, a: brake ? -a : a, min: -5, max: 5, caption: LOT_CAPTION(cd) }),
     },
     form: `tr:3:lotseil:${brake ? 'brems' : 'an'}`,
     substance: subOf(pd.id, pd.masses.indexOf(mv)),

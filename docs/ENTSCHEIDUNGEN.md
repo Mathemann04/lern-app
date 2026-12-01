@@ -3863,3 +3863,40 @@ Neue Entscheidungen unten anfügen.
     Beschleunigung; die Aufgabe heißt darum „Beschleunigung beim Losreißen“. Neue Tests: Einheitenfehler in der richtigen Richtung, falsche
     Werte auch in Zwischenschritten, jeder Vergleich in einer Antwort stimmt mit den Zahlen, „gleitet“ nur bei genug Kraft, keine Erklärung
     einer falschen Antwort enthält die richtige.
+- 01.12.2026: M10 Schritt 3d-1 (Aufzug und Trägheitskräfte, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Schritt 3d geteilt** wie 3a bis 3c: 3d-1 „Aufzug und Trägheitskräfte“ (senkrecht im Aufzug und waagerecht im Fahrzeug, d'Alembert),
+    3d-2 „Kreisbewegung“ (Zentripetal- und Zentrifugalkraft, Kurvenfahrt, Drehscheibe). Jeder Teil bringt ein eigenes Bild und passt in
+    eine Sitzung; die Zentrifugalkraft als Trägheitskraft im mitbewegten System baut auf der Trägheitskraft aus 3d-1 auf.
+  - **Erst die Richtung der Beschleunigung:** Jede Aufzugsaufgabe der Grundlagen beginnt mit „Wohin zeigt die Beschleunigung?“; im Text
+    steht immer der Betrag $a$, das Vorzeichen kommt aus der Formel $m\,(g \pm a)$. So wird der häufigste Fehler (nach der Fahrtrichtung
+    geurteilt, PHYSIK.md) zuerst geübt. Er gilt nur beim Bremsen; beim Anfahren heißt die falsche Richtung „mit der Richtung verwechselt, in
+    die man gedrückt wird“, ein falsches Vorzeichen in der Formel „Vorzeichen falsch“.
+  - **Bild „Aufzug und Trägheitskraft“ mit zwei Sichten** (`ForceFigure.accel`, `phys/inertia.ts`): „Von außen“ nur echte Kräfte (ihre
+    Summe ist $m\,a$), „Im Aufzug“ bzw. „Im Wagen“, „Im Fahrzeug“, „Auf dem Lkw“ dazu die Trägheitskraft gestrichelt (neu
+    `ForceArrow.inertial`), dann heben sich alle auf. Der Aufzug ist ein Schacht mit Seil über zwei Rollen und Gegengewicht wie ein echter
+    Aufzug; die Person ist eine Strichfigur (neu `SceneProp` `person`), die Anzeige der Waage steht erst beim Ergebnis im Bild. „Fahrt
+    abspielen“ zeigt eine ganze Fahrt in 5,6 s (anfahren, gleichförmig, bremsen) mit dem Betrag der Aufgabe; die Anzeige ändert sich nur
+    beim Anfahren und Bremsen. Regler „Beschleunigung verändern“ im Aufzug bis $a = g$ nach unten (freier Fall, Waage zeigt $0$).
+  - **Fahrgäste im Bild als Person im Wagen**, Gegenstände als Kiste; die waagerechte Kraft heißt $F$ (Lehne, Gurt oder Netz), nicht
+    Reibung. Die Kiste auf dem Lkw hat Haft- und Gleitreibung wie im Baustein „Reibung“ und rutscht ab $\mu_\mathrm{H}\,g$.
+  - **Glaubhafte Zahlen:** Personenaufzüge 0,5 bis 1,6 m/s², Förderkörbe bis 2 m/s², Achterbahn bis 12 m/s²; Fangvorrichtung 2 m/s² bis $g$; am Seil
+    höchstens 3,3 m/s² (sonst reicht der Platz über der Kabine im Bild nicht); schnelle Aufzüge (Fernsehturm, Wolkenkratzer) mit km/h und
+    längeren Wegen. Ladung „haftet“ und „rutscht“ mit denselben Abständen zur Grenze wie in der Reibung.
+  - **Fehler übernommen**, wo ihr Text allgemein passt (Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen, Reibung,
+    Zerlegen); wo der allgemeine Text die Antwort nennt („mal und geteilt verwechselt“ zitiert $F = m\,a$), eine eigene Rückfrage. Fragen und
+    Notizen in eigenen Dateien (`phys/bank/aufzug.ts`, `.claude/rules/physik-aufzug.md`), weil die Dateien der Kräfte nahe an ihren
+    Grenzen sind.
+  - Antworten der Grenzfälle kürzer gefasst: Auf Klausurniveau war die richtige Antwort sonst zu oft die längste (Ratefallen-Test, 41 %).
+  - **Nach der unabhängigen Prüfung** (alle Rechnungen, Vorzeichen, Richtungen und Entscheidungen stimmten, keine falsche Antwort war
+    gleichwertig): Kran, Hubschrauber, Winde und Kettenzug haben ein eigenes Bild „Last am Seil“ ohne Aufzugsschacht (Knopf
+    „Mitbewegt“); bei der Ladung heißt der Knopf „Im Fahrzeug“, auch Kombi und Gabelstapler zeigen dasselbe vereinfachte Fahrzeug mit
+    Ladefläche. Beim Bremsen hält je Fahrzeug, was es dort gibt (Haltestange in Bus, Bahn und Zug, Gurt in Auto, Flugzeug und Rennwagen,
+    Bügel in der Achterbahn, bei Gegenständen auf dem Sitz die Lehne des Vordersitzes). Personenaufzüge höchstens 1,6 m/s², die
+    Fangvorrichtung höchstens $g$; beim Lot aus dem Winkel passt die Beschleunigung zum Fahrzeug. Das Lot hat eine Masse im Text (die
+    Anzeige zeigt sonst erfundene Kräfte) und heißt je nach Gegenstand Faden, Kabel, Riemen oder Schnur. „Fahrt abspielen“ steht nur
+    in Bildunterschriften mit diesem Knopf (neuer Test). Fehlertexte für beide Richtungen formuliert („um $m\,a$ größer oder kleiner“),
+    „mit der Richtung verwechselt, in die man gedrückt wird“ gilt auch für das Anfahren nach unten (man fühlt sich leichter).
+    Beim Anfahren aus dem Stand statt „Faktor 2 vergessen“ (passt nicht zu $v = a\,t$) der Fehler „Kehrwert“. Satzbau der Bausteine
+    geglättet (Fürwort der Kabine, „vor dem Halt“ statt Erdgeschoss, „Der Bremsweg bliebe gleich“), die Frage zum Gegengewicht sagt
+    jetzt: Der Motor hebt den Unterschied der Gewichtskräfte und beschleunigt beide Massen.

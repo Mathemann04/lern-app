@@ -120,7 +120,7 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-aufzug-masse', name: 'Im Aufzug ändert sich die Masse', wrongText: 'Zeigt die Waage im anfahrenden Aufzug mehr an, hat die Person mehr Masse.' },
   { id: 'phys-mis-aufzug-gewicht', name: 'Im Aufzug ändert sich die Gewichtskraft', wrongText: 'Im anfahrenden Aufzug zieht die Erde stärker an der Person.' },
   { id: 'phys-mis-aufzug-schwerelos-g', name: 'Im freien Fall wirkt keine Gewichtskraft', wrongText: 'In einer frei fallenden Kabine wirkt auf die Person keine Gewichtskraft mehr.' },
-  { id: 'phys-mis-aufzug-frei-doppelt', name: 'Im freien Fall drückt man doppelt so stark', wrongText: 'Fällt die Kabine mit g nach unten, drückt man doppelt so stark auf den Boden.' },
+  { id: 'phys-mis-aufzug-frei-doppelt', name: 'Im freien Fall drückt man doppelt so stark', wrongText: 'Fällt die Kabine mit $g$ nach unten, drückt man doppelt so stark auf den Boden.' },
   { id: 'phys-mis-traegheit-richtung', name: 'Trägheitskraft in Richtung der Beschleunigung', wrongText: 'Die Trägheitskraft zeigt in Richtung der Beschleunigung des Fahrzeugs.' },
   { id: 'phys-mis-traegheit-gegenkraft', name: 'Trägheitskraft als Gegenkraft nach dem 3. Axiom', wrongText: 'Die Trägheitskraft ist die Gegenkraft zur Kraft, die den Körper beschleunigt.' },
   { id: 'phys-mis-lot-vorn', name: 'Lot schlägt in Richtung der Beschleunigung aus', wrongText: 'Fährt ein Wagen an, schlägt ein Lot darin nach vorn aus.' },

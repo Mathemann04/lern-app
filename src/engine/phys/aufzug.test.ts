@@ -15,7 +15,7 @@ import { PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
 import { type ForceAccel, type ForceArrow, type ForceFigure, type Pt, labelHalf, tipOf } from './forces.ts'
 import { AUFZUG_GENERATORS, INERT_LEVEL_RULES, LIFT_LEVEL_RULES } from './generators/aufzug.ts'
-import { TRAVEL, accelAt, accelForces, accelReadout, accelView, rideState, startYc } from './inertia.ts'
+import { TRAVEL, accelAt, accelForces, accelReadout, accelView, isVertical, rideState, startYc } from './inertia.ts'
 
 // M10 Schritt 3d-1: Baustein „Aufzug und Trägheitskräfte“ der Tätigkeit „Kräfte“. Gegenprobe: Die Angaben werden aus dem Aufgabentext
 // gelesen und mit eigenen Formeln nachgerechnet; jeder falsche Wert im letzten Schritt hat den Wert seines Fehlers. Dazu das Bild
@@ -36,6 +36,7 @@ const BORROWED = [
   'phys-kb-g-eingemischt',
   'phys-kb-grenzfall',
   'phys-bew-mal-statt-geteilt',
+  'phys-bew-kehrwert',
   'phys-bew-nicht-umgerechnet',
   'phys-bew-halb-vergessen',
   'phys-bew-quadrat-vergessen',
@@ -217,7 +218,7 @@ function wrongValues(calc: Calc): Record<string, number[]> {
         if (g.vk) carried('phys-bew-nicht-umgerechnet', (g.vk * g.vk) / (2 * g.s))
       } else {
         carried('phys-bew-mal-statt-geteilt', g.v * g.t)
-        carried('phys-bew-halb-vergessen', (2 * g.v) / g.t)
+        carried('phys-bew-kehrwert', g.t / g.v)
         if (g.vk) carried('phys-bew-nicht-umgerechnet', g.vk / g.t)
       }
       break
@@ -441,7 +442,7 @@ describe('Aufzug und Trägheitskräfte: Bild „Aufzug und Trägheitskraft“', 
         // keine Pfeile unter der kleinsten Länge: dann ist die Summe der Pfeile m a im Maßstab von F_G
         if (fig.arrows.every((a) => a.length > MIN + 1e-9)) {
           const sum = sumOf(fig.arrows)
-          const lift = accel.spec.scene === 'person' || accel.spec.scene === 'kabine'
+          const lift = isVertical(accel.spec.scene)
           const want = (fg.length * accel.a) / G
           const fx = lift ? 0 : accel.spec.scene === 'kiste' && f.state === 'rutscht' ? (Math.sign(accel.a) * fg.length * f.friction) / f.FG : want
           expect(Math.abs(sum.x - fx), `${calc.form} x`).toBeLessThan(0.05)
@@ -461,7 +462,7 @@ describe('Aufzug und Trägheitskräfte: Bild „Aufzug und Trägheitskraft“', 
         const fig = accelAt(accel, accel.a, 'innen')
         const ft = fig.arrows.find((a) => a.id === 'ft')!
         expect(ft.inertial, calc.form).toBe(true)
-        const lift = accel.spec.scene === 'person' || accel.spec.scene === 'kabine'
+        const lift = isVertical(accel.spec.scene)
         expect(ft.angle, calc.form).toBe(lift ? (accel.a > 0 ? 270 : 90) : accel.a > 0 ? 180 : 0)
         if (f.state === 'rutscht' || fig.arrows.some((a) => a.length <= MIN + 1e-9)) continue
         const sum = sumOf(fig.arrows)
@@ -534,6 +535,18 @@ describe('Aufzug und Trägheitskräfte: Bild „Aufzug und Trägheitskraft“', 
         for (const frame of ['aussen', 'innen'] as const) {
           const arrows = accelAt(accel, accel.a, frame).arrows
           for (let i = 0; i < arrows.length; i++) for (let j = i + 1; j < arrows.length; j++) expect(boxesOverlap(arrows[i], arrows[j]), `${calc.form} ${frame} ${arrows[i].id}/${arrows[j].id}`).toBe(false)
+        }
+      }
+  })
+
+  it('Bildunterschrift nennt „Fahrt abspielen“ nur, wo es den Knopf gibt; Lasten am Seil ohne Aufzugsschacht', () => {
+    for (const level of LEVELS)
+      for (const calc of all(level, 80)) {
+        const accel = accelOf(calc)
+        expect(accel.caption.includes('Fahrt abspielen'), calc.form).toBe(accel.ride !== undefined)
+        if (calc.form.startsWith('af:3:max')) {
+          expect(accel.spec.scene, calc.form).toBe('last')
+          expect(accelAt(accel, accel.a, 'aussen').props.some((p) => p.kind === 'pulley' || p.kind === 'wall'), calc.form).toBe(false)
         }
       }
   })

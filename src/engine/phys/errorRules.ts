@@ -3943,7 +3943,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     wrongFormula: T`\text{nach oben beschleunigt:}\ F_\mathrm{N} = m\,(g - a)`,
     why: {
       detailed: T`Lege die Achse nach oben und schreibe das 2. Axiom: Kraft nach oben minus Gewichtskraft ist $m\,a$, mit dem Vorzeichen der Beschleunigung. Zeigt sie nach oben, muss die Kraft von unten **mehr** als die Gewichtskraft liefern, denn sie trägt den Körper und beschleunigt ihn noch dazu; zeigt sie nach unten, weniger.`,
-      short: 'Beschleunigung nach oben: Die tragende Kraft ist größer als m g.',
+      short: 'Beschleunigung nach oben: Die tragende Kraft ist größer als $m\\,g$.',
     },
   },
   {
@@ -3952,8 +3952,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Beschleunigung mit der Richtung verwechselt, in die man gedrückt wird',
     wrongFormula: T`\text{fährt nach oben an:}\ \vec a\ \text{nach unten}`,
     why: {
-      detailed: 'Dass man beim Anfahren in den Boden gedrückt wird, spürt man im Aufzug: Das ist die Trägheitskraft, und sie zeigt **entgegen** der Beschleunigung. Die Beschleunigung selbst zeigt dorthin, wohin der Aufzug schneller wird.',
-      short: 'Man wird gegen die Beschleunigung gedrückt.',
+      detailed: 'Was man im Aufzug spürt, ist die Trägheitskraft: Fährt er nach oben an, wird man in den Boden gedrückt, fährt er nach unten an, fühlt man sich leichter. Die Trägheitskraft zeigt **entgegen** der Beschleunigung. Die Beschleunigung selbst zeigt dorthin, wohin der Aufzug schneller wird.',
+      short: 'Was man spürt, zeigt gegen die Beschleunigung.',
     },
   },
   {
@@ -3982,7 +3982,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Gewichtskraft vergessen',
     wrongFormula: T`F_\mathrm{N} = m\,a`,
     why: {
-      detailed: 'Auch im beschleunigten Aufzug zieht die Erde den Körper mit $m\\,g$ nach unten. Die Kraft von unten muss diese Gewichtskraft tragen **und** die Beschleunigung liefern; ohne die Gewichtskraft fehlt der größte Teil.',
+      detailed: 'Auch im beschleunigten Aufzug zieht die Erde den Körper mit $m\\,g$ nach unten. Die Kraft von unten (Boden oder Seil) ist darum um $m\\,a$ größer oder kleiner als die Gewichtskraft; ohne die Gewichtskraft fehlt der größte Teil.',
       short: 'Die Gewichtskraft wirkt immer mit.',
     },
   },
@@ -3993,7 +3993,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     wrongFormula: T`m_\mathrm{A} = m\,(g + a)`,
     why: {
       detailed: 'Eine Personenwaage misst eine Kraft, ist aber in Kilogramm beschriftet: Sie teilt die Kraft, mit der sie gedrückt wird, durch $g$. Eine Kraft in Newton ist keine Masse in Kilogramm; die Einheit zeigt den Fehler.',
-      short: 'Die Waage zeigt Kraft geteilt durch g.',
+      short: 'Die Waage zeigt die Kraft geteilt durch $g$.',
     },
   },
   {
@@ -4002,8 +4002,8 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     name: 'Gewichtskraft nicht abgezogen',
     wrongFormula: T`a = \frac{F}{m}`,
     why: {
-      detailed: 'Die Kraft von unten (Seil oder Boden) trägt zuerst die Gewichtskraft; beschleunigt wird nur mit dem Rest. Im 2. Axiom steht darum die **Summe** der Kräfte: Kraft nach oben minus Gewichtskraft. Probe: Hält das Seil genau die Gewichtskraft, darf keine Beschleunigung herauskommen.',
-      short: 'Nur der Rest über der Gewichtskraft beschleunigt.',
+      detailed: 'Im 2. Axiom steht die **Summe** der Kräfte: Kraft von unten (Seil oder Boden) minus Gewichtskraft. Nur dieser Unterschied beschleunigt, nach oben oder nach unten. Probe: Ist die Kraft von unten genau so groß wie die Gewichtskraft, darf keine Beschleunigung herauskommen.',
+      short: 'Es beschleunigt nur der Unterschied zur Gewichtskraft.',
     },
   },
   {
@@ -4053,7 +4053,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     wrongFormula: T`F_\mathrm{T} = m\,g`,
     why: {
       detailed: T`Die Gewichtskraft $m\,g$ zieht immer senkrecht nach unten, auch im Stand. Die Trägheitskraft gibt es nur im beschleunigten System; sie hängt von der Beschleunigung des Fahrzeugs ab und zeigt ihr entgegen, bei waagerechter Fahrt also waagerecht.`,
-      short: 'Die Trägheitskraft kommt von der Beschleunigung, nicht von g.',
+      short: 'Die Trägheitskraft kommt von der Beschleunigung, nicht von $g$.',
     },
   },
   {
@@ -4063,7 +4063,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     wrongFormula: T`F_\mathrm{T} = m\,(g + a)`,
     why: {
       detailed: 'Im Aufzug zeigen Gewichtskraft und Beschleunigung längs derselben Linie, darum stehen dort $g$ und $a$ zusammen in einer Klammer. Bei waagerechter Fahrt steht die Gewichtskraft senkrecht zur Beschleunigung; längs der Fahrt zählt nur die Beschleunigung.',
-      short: 'Waagerecht gehört g nicht dazu.',
+      short: 'Waagerecht gehört $g$ nicht dazu.',
     },
   },
   {
@@ -4073,7 +4073,7 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     wrongFormula: T`\sin\varphi = \frac{a}{g}`,
     why: {
       detailed: T`Zeichne das Kräftedreieck im Fahrzeug: Gewichtskraft $m\,g$ senkrecht und Trägheitskraft $m\,a$ waagerecht sind die beiden **Katheten**, die Fadenkraft ist die Hypotenuse. Gegenkathete geteilt durch Ankathete ist der Tangens, nicht der Sinus.`,
-      short: 'm a und m g sind beide Katheten.',
+      short: '$m\\,a$ und $m\\,g$ sind beide Katheten.',
     },
   },
   {

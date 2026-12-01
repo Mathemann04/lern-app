@@ -60,7 +60,8 @@ export function accelForces(spec: AccelSpec, a: number): AccelForces {
   const base = { FG, FT, friction: 0, max: 0, phi: 0, reading: 0, rel: 0 }
   switch (spec.scene) {
     case 'person':
-    case 'kabine': {
+    case 'kabine':
+    case 'last': {
       const F = Math.max(0, spec.m * (G + a))
       const state: AccelState = F <= 1e-9 ? 'schwerelos' : still ? 'normal' : a > 0 ? 'schwerer' : 'leichter'
       return { ...base, F, reading: F / G, state }
@@ -243,8 +244,35 @@ function riderBuild(o: AccelFigureSpec): Built {
   return { props: placeMotion([...props, ...motions], arrows), arrows }
 }
 
+// Last am Seil (Kran, Hubschrauber, Winde): Träger oben, Seil, Last; Seilkraft am oberen Rand der Last
+function loadBuild(o: AccelFigureSpec): Built {
+  const spec = o.spec
+  const f = accelForces(spec, o.a)
+  const done = o.stage === 'done'
+  const C = { x: 0, y: 52 }
+  const top = 200
+  const props: SceneProp[] = [
+    { kind: 'floor', y: 0, x0: -70, x1: 70 },
+    { kind: 'ceiling', y: top, x0: -44, x1: 44 },
+    { kind: 'rope', points: [{ x: 0, y: C.y + 22 }, { x: 0, y: top }] },
+    { kind: 'box', center: C, w: 60, h: 44, angle: 0, main: true },
+  ]
+  const raw: Omit<ForceArrow, 'label'>[] = [{ id: 'fg', tex: FG_TEX, from: C, angle: 270, length: K, tone: 'a' }]
+  if (done) {
+    raw.push({ id: 'fs', tex: FS_TEX, from: { x: 0, y: C.y + 22 }, angle: 90, length: sizeOf(f.F, f.FG), tone: 'r' })
+    if (o.frame === 'innen' && Math.abs(o.a) > 1e-9) raw.push({ id: 'ft', tex: FT_TEX, from: { x: 18, y: C.y }, angle: ftAngle(o.a, true), length: sizeOf(f.FT, f.FG), tone: 'c', inertial: true })
+  }
+  const motions: SceneProp[] = []
+  if (spec.travel !== 'stand') motions.push(motion({ x: -58, y: spec.travel === 'auf' ? C.y - 15 : C.y + 15 }, spec.travel === 'auf' ? 90 : 270, 'v'))
+  if (done && Math.abs(o.a) > 1e-9) motions.push(motion({ x: -80, y: o.a > 0 ? C.y - 15 : C.y + 15 }, o.a > 0 ? 90 : 270, 'a'))
+  const arrows = placeLabels(raw, bodiesOf(props))
+  return { props: [...props, ...motions], arrows }
+}
+
 function build(o: AccelFigureSpec): Built {
   switch (o.spec.scene) {
+    case 'last':
+      return loadBuild(o)
     case 'lot':
       return lotBuild(o)
     case 'kiste':
@@ -264,6 +292,8 @@ export function accelFigure(o: AccelFigureSpec): ForceFigure {
 // ---------------------------------------------------------------- Regler, Sicht und Fahrt
 
 const isLift = (scene: AccelScene) => scene === 'person' || scene === 'kabine'
+// senkrecht beschleunigt (Aufzug, Last am Seil)
+export const isVertical = (scene: AccelScene) => isLift(scene) || scene === 'last'
 // Unterkante der Kabine am Anfang der Fahrt
 export const startYc = (accel: ForceAccel) => (accel.ride !== undefined && accel.spec.travel === 'ab' ? TRAVEL : 0)
 
@@ -301,7 +331,7 @@ export function accelResult(accel: ForceAccel): ForceFigure {
 
 // Namen der beiden Sichten für die Knöpfe
 export function frameNames(scene: AccelScene): { readonly aussen: string; readonly innen: string } {
-  return { aussen: 'Von außen', innen: isLift(scene) ? 'Im Aufzug' : scene === 'kiste' ? 'Auf dem Lkw' : scene === 'fahrgast' ? 'Im Fahrzeug' : 'Im Wagen' }
+  return { aussen: 'Von außen', innen: isLift(scene) ? 'Im Aufzug' : scene === 'last' ? 'Mitbewegt' : scene === 'lot' ? 'Im Wagen' : 'Im Fahrzeug' }
 }
 
 // Fahrt abspielen (Aufzug): anfahren 2 s, gleichförmig 1,6 s, bremsen 2 s (Zeit im Bild); der Weg im Bild ist TRAVEL
@@ -341,7 +371,7 @@ const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function accelLine(scene: AccelScene, a: number): string {
   if (Math.abs(a) < 1e-9) return 'a = 0'
-  if (isLift(scene)) return T`a = ${accelValue(a)}\ \text{nach ${a > 0 ? 'oben' : 'unten'}}`
+  if (isVertical(scene)) return T`a = ${accelValue(a)}\ \text{nach ${a > 0 ? 'oben' : 'unten'}}`
   return T`a = ${accelValue(a)}\ \text{${a > 0 ? 'in Fahrtrichtung' : 'gegen die Fahrtrichtung'}}`
 }
 
@@ -358,21 +388,22 @@ export function accelReadout(accel: ForceAccel, a: number, frame: Frame): { read
   const body = capFirst(spec.body)
   switch (spec.scene) {
     case 'person':
-    case 'kabine': {
+    case 'kabine':
+    case 'last': {
       const sym = spec.scene === 'person' ? FN_TEX : FS_TEX
       if (innen) lines.push(ft, T`${sym} = ${FG_TEX} ${pm} ${FT_TEX} = ${q(f.F)}`)
       else lines.push(still ? T`${sym} = m\,g = ${q(f.F)}` : f.F <= 1e-9 ? T`${sym} = 0` : T`${sym} = m\,(g ${pm} a) = ${q(f.F)}`)
       if (spec.scene === 'person') lines.push(T`\text{Anzeige: } \frac{${FN_TEX}}{g} = ${numLatex(f.reading)}\,\mathrm{kg}`)
       const kg = `${numLatex(f.reading).replace('{,}', ',')} Kilogramm`
       const words =
-        spec.scene === 'kabine'
+        spec.scene !== 'person'
           ? f.state === 'normal'
             ? `Das Seil trägt genau die Gewichtskraft, ${spoken(q(f.F))}.`
             : f.state === 'schwerer'
-              ? `Das Seil zieht mit ${spoken(q(f.F))}, stärker als die Gewichtskraft: Die Kabine wird nach oben beschleunigt.`
+              ? `Das Seil zieht mit ${spoken(q(f.F))}, stärker als die Gewichtskraft: ${body} wird nach oben beschleunigt.`
               : f.state === 'schwerelos'
-                ? 'Das Seil ist schlaff: Die Kabine fällt frei.'
-                : `Das Seil zieht mit ${spoken(q(f.F))}, schwächer als die Gewichtskraft: Die Kabine wird nach unten beschleunigt.`
+                ? `Das Seil ist schlaff: ${body} fällt frei.`
+                : `Das Seil zieht mit ${spoken(q(f.F))}, schwächer als die Gewichtskraft: ${body} wird nach unten beschleunigt.`
           : f.state === 'normal'
             ? `Die Waage zeigt ${kg}, so viel wie in Ruhe.`
             : f.state === 'schwerer'
@@ -404,7 +435,7 @@ export function accelReadout(accel: ForceAccel, a: number, frame: Frame): { read
       const words = still
         ? `Ohne Beschleunigung wirkt keine Reibung; ${spec.body} ruht.`
         : f.state === 'haftet'
-          ? `${body} haftet: Die Haftreibung beschleunigt ${spec.body} mit dem Lkw.`
+          ? `${body} haftet: Die Haftreibung beschleunigt ${spec.body} mit dem Fahrzeug.`
           : `${body} rutscht: Die Haftreibung reicht nicht, ${spec.body} ${a > 0 ? 'bleibt gegenüber der Ladefläche zurück' : 'rutscht auf der Ladefläche nach vorn'}.`
       return { lines, state: f.state, words }
     }
