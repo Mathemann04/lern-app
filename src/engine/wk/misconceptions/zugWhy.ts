@@ -227,4 +227,65 @@ export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Prüfe, bis zu welchem Punkt der Kurve sich ein Draht über seine ganze Länge gleich dehnt, und was danach geschieht.`,
     short: T`Bis wohin dehnt er sich überall gleich?`,
   },
+  // Proben und Schraubenklassen (Schritt 4b-1)
+  'wk-mis-zv-pr-ganze-probe': {
+    detailed: 'Die Köpfe stecken im Spannzeug und sind dicker; dort dehnt sich die Probe kaum. Gemessen wird nur im Teil, in dem der Querschnitt überall gleich ist, zwischen zwei Marken.',
+    short: 'Gemessen wird nur im Teil mit gleichem Querschnitt.',
+  },
+  'wk-mis-zv-pr-kopf-fest': {
+    detailed: 'Wie viel Kraft eine Probe trägt, bestimmt ihr dünnster Querschnitt; dicke Köpfe ändern daran nichts.',
+    short: 'Der dünnste Querschnitt entscheidet.',
+  },
+  'wk-mis-zv-pr-ohne-wurzel': {
+    detailed: T`Prüfe die Einheit: Ein Querschnitt ist eine Fläche in $\mathrm{mm^2}$, eine Messlänge eine Länge in mm. Aus einer Fläche wird erst über die Wurzel eine Länge.`,
+    short: 'Eine Fläche ist keine Länge.',
+  },
+  'wk-mis-zv-pr-flach-5b': {
+    detailed: T`Eine Flachprobe hat keinen Durchmesser, und die Breite allein ersetzt ihn nicht, denn auch die Dicke gehört zum Querschnitt. Bei Flachproben hängt die Messlänge deshalb an $\sqrt{S_0}$.`,
+    short: T`Bei Flachproben die Form mit $\sqrt{S_0}$.`,
+  },
+  'wk-mis-zv-pr-faktor': {
+    detailed: T`$\sqrt{S_0}$ ist bei einer Rundprobe kleiner als $d_0$, nämlich $d_0\sqrt{\pi/4}$. Damit beide Formen dieselbe Messlänge ergeben, muss vor der Wurzel ein größerer Faktor stehen als vor $d_0$.`,
+    short: T`$\sqrt{S_0}$ ist kleiner als $d_0$.`,
+  },
+  'wk-mis-zv-pr-form-rm': {
+    detailed: 'Zugfestigkeit und Streckgrenze sind Spannungen, Kraft bezogen auf den Querschnitt; sie gehören zum Werkstoff, nicht zur Form der Probe. Vergleichbar wird auch die Bruchdehnung, wenn beide Proben Proportionalstäbe derselben Art sind.',
+    short: 'Spannungen gehören zum Werkstoff, nicht zur Probe.',
+  },
+  'wk-mis-zv-sk-880': {
+    detailed: 'Die Klasse x.y ist keine Kommazahl, die man mit 100 malnimmt. Sie besteht aus zwei getrennten Angaben: Die erste nennt die Zugfestigkeit in Hundertern, die zweite das Verhältnis von Streckgrenze zu Zugfestigkeit in Zehnteln.',
+    short: 'x.y sind zwei getrennte Angaben.',
+  },
+  'wk-mis-zv-sk-erste-streck': {
+    detailed: 'Die erste Zahl allein gehört zur Zugfestigkeit. Für die Streckgrenze braucht man beide Zahlen, denn sie ist ein Anteil der Zugfestigkeit.',
+    short: 'Für die Streckgrenze braucht man beide Zahlen.',
+  },
+  'wk-mis-zv-sk-zweite-dehnung': {
+    detailed: 'Die Festigkeitsklasse nennt zwei Festigkeitswerte, keine Dehnung. Die zweite Zahl gibt an, welchen Anteil der Zugfestigkeit die Streckgrenze erreicht.',
+    short: 'Die Klasse nennt Festigkeiten, keine Dehnung.',
+  },
+  'wk-mis-zv-sk-groesse': {
+    detailed: 'Die Größe einer Schraube steht im Kurzzeichen ihres Gewindes, nicht in der Festigkeitsklasse. Die Klasse beschreibt den Werkstoff.',
+    short: 'Die Klasse beschreibt den Werkstoff, nicht die Größe.',
+  },
+  'wk-mis-zv-sk-bis-rm': {
+    detailed: T`Bleibend verformt sich eine Schraube schon ab der Streckgrenze $R_e$; die Zugfestigkeit $R_m$ liegt höher. Wer bis $R_m$ belastet, hat eine gelängte Schraube.`,
+    short: T`Bleibend schon ab $R_e$.`,
+  },
+  'wk-mis-zv-sk-re-reisst': {
+    detailed: T`An der Streckgrenze beginnt die Schraube zu fließen und sich bleibend zu längen. Reißen kann sie erst, wenn die Spannung die Zugfestigkeit $R_m$ erreicht, die bei Schrauben deutlich höher liegt.`,
+    short: T`Fließen ab $R_e$, Bruch erst nach $R_m$.`,
+  },
+  'wk-mis-zv-kv-steifer': {
+    detailed: T`Die dicke Probe braucht für dieselbe Dehnung nur mehr Kraft, weil sie mehr Querschnitt hat. Teilt man durch $S_0$ und $L_0$, haben beide dieselbe Steigung: Der E-Modul gehört zum Werkstoff.`,
+    short: 'Der E-Modul gehört zum Werkstoff, nicht zur Probe.',
+  },
+  'wk-mis-zv-kv-bis-bruch': {
+    detailed: 'Bis zur Höchstkraft dehnt sich die Probe über die ganze Messlänge gleich. Danach schnürt sie nur an einer Stelle ein, und dieses Stück wird bei einer längeren Messlänge nicht länger.',
+    short: 'Nach der Höchstkraft dehnt sich nur die Einschnürung.',
+  },
+  'wk-mis-zv-kv-dicker-laenger': {
+    detailed: T`Die Verlängerung hängt an der Dehnung und an der Messlänge, $\Delta L = \varepsilon \cdot L_0$, nicht am Querschnitt. Mehr Querschnitt heißt nur: mehr Kraft für dieselbe Dehnung.`,
+    short: T`$\Delta L = \varepsilon \cdot L_0$, ohne Querschnitt.`,
+  },
 }
