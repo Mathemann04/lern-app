@@ -12,12 +12,18 @@ paths:
   - "src/engine/wk/machine.ts"
   - "src/engine/wk/zugMaschine.test.ts"
   - "src/ui/wk/MachineView.tsx"
+  - "src/engine/wk/specimen.ts"
+  - "src/engine/wk/errorRulesProben.ts"
+  - "src/engine/wk/bank/zug3.ts"
+  - "src/engine/wk/zugProben.test.ts"
+  - "src/ui/wk/SpecimenView.tsx"
+  - "src/ui/wk/ForceChart.tsx"
 ---
 
 # Notizen: Zugversuch (M5 ab Schritt 4a-1, Spur D)
 
 Allgemeines zur Werkstoffkunde in `werkstoffkunde.md` (Bank, Denkfehler, Rechenfehler, Lernkarten, Antippen). Plan: docs/PLAN-M5.md,
-Schritt 4 (geteilt in 4a-1, 4a-2a bis 4a-2c, 4b, 4c); Inhalte docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln §2 (Zeichen $S_0$, $L_0$, $R_{eH}$,
+Schritt 4 (geteilt in 4a-1, 4a-2a bis 4a-2c, 4b-1, 4b-2, 4c); Inhalte docs/WERKSTOFFKUNDE.md, Kapitel 2 Teil 1; Regeln §2 (Zeichen $S_0$, $L_0$, $R_{eH}$,
 $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
 
 - Engine `wk/tensile.ts`: Kennwerte `TensileSpec` (Gruppe `baustahl` mit ausgeprägter Streckgrenze `{ ReH, ReL, luders }`, sonst
@@ -107,3 +113,25 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   Messwerte `3-10217`, `2-10189`; Ablesen `1-10185`, `2-10051`, `3-10058` (die von 4a-1 blieben gleich).
 - Ratefallen: Die neuen Verständnisfragen hatten anfangs die längste richtige Antwort (Stufe 2 40 %, Stufe 3 44 %, erlaubt 35 %); falsche
   Antworten gleich lang oder länger schreiben, nachmessen mit `visibleLength` aus `quiz/answerLength.ts`.
+- Proben und Schraubenklassen (Schritt 4b-1, Unterthema `proben`, alle Stufen): Engine `wk/specimen.ts` (`GAUGE_KINDS` kurz/lang,
+  `ROUND_FACTOR` 5/10, `ROOT_FACTOR` „5.65“/„11.3“ als Text, `GAUGE_NAMES`/`GAUGE_GENITIVE`/`GAUGE_PLURAL` für die Grammatik, `GAUGE_INDEX`;
+  `BOLT_CLASSES` 4.6 bis 12.9, `boltRm` = 100 x, `boltRe` = 10 x y, `BOLTS_BY_RE`, `weakestBoltFor`; `Probe` mit `s0`, `l0`, `d0` bei
+  Rundproben, `markPointOf` (`max` = R_m, `streck` = R_eH bzw. R_p0,2), `forcePoint`, `curveToMax` (Kurve nur bis zur Höchstkraft),
+  `FORCE_PLOT` 360 × 240, `niceScale`, `forceLayout` mit beiden Ansichten je Kurve zum Überblenden). Bilder in `figures.ts`:
+  `wk-pr:<rund|flach|beide>[,d<n|?>][,a<n>][,b<n>][,l<n|?>][,namen]` (`specimenFigureId`, `SpecimenFigure`; gezeichnet von
+  `ui/wk/SpecimenView.tsx`, `data-testid="specimen-figure"`, `data-shapes`, Maße `data-size` L/d/a/b, Marken `data-gauge-mark`) und
+  `wk-kv:<Kennwerte>,<Probe>…[,max|streck]` mit Proben `r<d0>x<L0>` bzw. `s<S0>x<L0>` (`forceFigureId`, `probeToken`, `ForceFigure`, ein bis
+  drei Proben A, B, C; `ui/wk/ForceChart.tsx`, `data-testid="force-figure"`, `data-view` kraft/wechsel/spannung, `data-probes`, Kurven
+  `data-curve`, Punkte `data-mark`, Knöpfe `force-view-force`/`force-view-strain` mit `aria-pressed`, Satz `force-same`; A `--vec-b`,
+  B `--vec-a` gestrichelt, C `--vec-r` gepunktet, auch in der Liste). Rechenarten je Gewicht 0,5: `generators/zugProben.ts` mit
+  `zv-messlaenge` (Untertypen G `rund` vor/rück, V `flach` inkl. Rundprobe über √S₀, K `bruch` und `breite`) und `zv-schraube` (G `lesen`,
+  V `zurueck` und `verhaeltnis`, K `last` und `auswahl`; `boltMixup` ordnet falsche Klassen den Fehlern zu), `generators/zugUmrechnen.ts`
+  mit `zv-umrechnen` (G ein Maß anders, V beide, auch mit Durchmessern, K zwei Proportionalstäbe mit `roundGaugeStep` aus zugProben.ts).
+  Schritte ohne eigenes Bild zeigen das Bild des ersten Schritts; unter der Frage beim Umrechnen nur Probe A (`forceFigureId(spec, [a])`).
+  Gegebenes L_u ungerundet (`mmExact`), gerechnet mit gezeigten Werten. 25 Fehler in `errorRulesProben.ts` (79 im Thema), Fragen
+  `bank/zug3.ts` (`ZUG_QUESTIONS_4B1`, 126–131, 226–231, 326–331; 31 je Stufe), 15 Denkfehler `wk-mis-zv-pr-…`, `-sk-…`, `-kv-…` (69),
+  Karten `wk-zv-proben`, `wk-zv-schrauben`, `wk-zv-umrechnen`. Tests `wk/zugProben.test.ts` (jede Antwort aus der Angabe, falsche gegen ihre
+  Formel, Umrechnen zusätzlich gegen die Kurve im Bild, Abwechslung je Rechenart); Browser-Test „Proben und Schraubenklassen (Schritt
+  4b-1)“ (`1-10032`, `3-10011`, `2-10057`, `3-10134`). Seit 4b-1 andere Nummern der älteren Browser-Tests: Messwerte `3-10385`, `2-10194`;
+  Ablesen `1-10202`, `2-10061`, `3-10008`; Maschine `2-10030`, `1-10046`, `3-10227` (gesucht mit der alten Liste der Erzeuger und
+  `calcRegistry`, gleiche Form). `calcsOf` in `zug.test.ts` sucht seit 4b-1 in zehnmal so vielen Nummern wie verlangt.

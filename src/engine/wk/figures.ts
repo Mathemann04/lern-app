@@ -6,6 +6,7 @@ import { DIAGRAM_TYPE_NAMES, LINE_NAMES, type Pt, diagramOf, isCurveLine, lineMa
 import { MACHINE_NAMES, MACHINE_PARTS, type MachinePart, isMachinePart, numberOrder } from './machine.ts'
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
+import { type MarkKind, type Probe, roundProbe } from './specimen.ts'
 import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout } from './tensile.ts'
 
 const T = String.raw
@@ -35,6 +36,9 @@ const T = String.raw
 //   unter die Abkühlkurve.
 // - „wk-rm:<System>“ (Schritt 3b-2): Festigkeit R_m über der Zusammensetzung unter dem Diagramm (bei strengthFigure).
 // - „wk-zv:<Kennwerte>“ (Schritt 4a-1): σ-ε-Kurve des Zugversuchs mit Lupe für den Anfang (bei tensileFigure).
+// - „wk-zpm“ (Schritt 4a-2c): Zugprüfmaschine (bei machineFigure).
+// - „wk-pr:<rund|flach|beide>“ und „wk-kv:<Kennwerte>,<Proben>“ (Schritt 4b-1): Probe mit Maßen und Kraft-Verlängerungs-Kurven
+//   verschiedener Proben mit Umschalter auf Spannung und Dehnung (bei specimenFigure und forceFigure).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -999,11 +1003,143 @@ function machineFigure(id: string, args: readonly string[]): MachineFigure | nul
   return { kind: 'machine', id, caption, description, numbered: shown, labeled, highlight, animated }
 }
 
+// ---------------------------------------------------------------- Proben (Schritt 4b-1)
+
+export type SpecimenShape = 'rund' | 'flach'
+// Maß der Probe in mm: Zahl, „?“ (gesucht) oder null (nur das Zeichen, ohne Wert)
+export type SpecimenSize = number | '?' | null
+
+export type SpecimenFigure = {
+  readonly kind: 'specimen'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // gezeichnete Proben (beide: rund oben, flach unten)
+  readonly shapes: readonly SpecimenShape[]
+  readonly d0: SpecimenSize
+  readonly a0: SpecimenSize
+  readonly b0: SpecimenSize
+  readonly l0: SpecimenSize
+  // Namen der Teile (Kopf, Prüfbereich) am Bild
+  readonly names: boolean
+}
+
+// Maß als Zahl für die Beschriftung (Dezimalkomma); in Texten der Bilder ohne KaTeX
+export const sizeText = (x: number) => String(Math.round(x * 1000) / 1000).replace('.', ',')
+
+export function specimenFigureId(shape: SpecimenShape | 'beide', sizes: { d0?: SpecimenSize; a0?: SpecimenSize; b0?: SpecimenSize; l0?: SpecimenSize } = {}, names = false): string {
+  const token = (letter: string, v: SpecimenSize | undefined) => (v === undefined || v === null ? [] : [`${letter}${v}`])
+  return [`wk-pr:${shape}`, ...token('d', sizes.d0), ...token('a', sizes.a0), ...token('b', sizes.b0), ...token('l', sizes.l0), ...(names ? ['namen'] : [])].join(',')
+}
+
+const SPECIMEN_NAMES: Readonly<Record<SpecimenShape, string>> = { rund: 'Rundprobe mit Gewindeköpfen', flach: 'Flachprobe mit Schulterköpfen' }
+
+// „wk-pr:<rund|flach|beide>“: Probe für den Zugversuch, schematisch (nicht maßstäblich), mit Messlänge L₀ zwischen zwei Marken im
+// Prüfbereich und dem Querschnitt daneben (Kreis mit d₀ bzw. Rechteck mit a₀ und b₀). Zusätze: „d<Zahl|?>“ (nur rund), „a<Zahl>“ und
+// „b<Zahl>“ (nur flach), „l<Zahl|?>“ (Maße in mm; ohne Zusatz nur das Zeichen, „?“ = gesucht), „namen“ (Köpfe und Prüfbereich
+// beschriftet). „beide“ zeigt beide Proben ohne Zahlen.
+function specimenFigure(id: string, args: readonly string[]): SpecimenFigure | null {
+  const [first, ...rest] = args
+  if (first !== 'rund' && first !== 'flach' && first !== 'beide') return null
+  const sizes: Record<'d' | 'a' | 'b' | 'l', SpecimenSize> = { d: null, a: null, b: null, l: null }
+  let names = false
+  for (const token of rest) {
+    const m = /^([dabl])(\?|\d+(?:\.\d+)?)$/.exec(token)
+    if (token === 'namen' && !names) names = true
+    else if (m && sizes[m[1] as 'd'] === null) {
+      if (m[2] === '?' && (m[1] === 'a' || m[1] === 'b')) return null
+      sizes[m[1] as 'd'] = m[2] === '?' ? '?' : Number(m[2])
+    } else return null
+  }
+  if (first === 'beide' && Object.values(sizes).some((v) => v !== null)) return null
+  if (first === 'rund' && (sizes.a !== null || sizes.b !== null)) return null
+  if (first === 'flach' && sizes.d !== null) return null
+  const shapes: SpecimenShape[] = first === 'beide' ? ['rund', 'flach'] : [first]
+  const said = (name: string, v: SpecimenSize) => (v === '?' ? `${name} gesucht` : v === null ? '' : `${name} ${sizeText(v)} mm`)
+  const parts = first === 'rund' ? [said('Durchmesser', sizes.d), said('Messlänge', sizes.l)] : first === 'flach' ? [said('Dicke', sizes.a), said('Breite', sizes.b), said('Messlänge', sizes.l)] : []
+  const listed = parts.filter((p) => p !== '')
+  const caption =
+    first === 'beide'
+      ? 'Proben für den Zugversuch, schematisch: oben eine Rundprobe, unten eine Flachprobe, je mit der Messlänge $L_0$ im Prüfbereich und dem Querschnitt daneben.'
+      : `${SPECIMEN_NAMES[first]}, schematisch und nicht maßstäblich: Messlänge $L_0$ zwischen zwei Marken im Prüfbereich, daneben der Querschnitt.`
+  const description =
+    first === 'beide'
+      ? 'Zwei Proben für den Zugversuch: eine Rundprobe mit Gewindeköpfen und Durchmesser d0, darunter eine Flachprobe mit Schulterköpfen, Dicke a0 und Breite b0; bei beiden die Messlänge L0 zwischen zwei Marken im dünneren Prüfbereich.'
+      : `${SPECIMEN_NAMES[first]} für den Zugversuch, Messlänge zwischen zwei Marken im dünneren Prüfbereich${listed.length > 0 ? `; ${listed.join(', ')}` : ''}.`
+  return { kind: 'specimen', id, caption, description, shapes, d0: sizes.d, a0: sizes.a, b0: sizes.b, l0: sizes.l, names }
+}
+
+// ---------------------------------------------------------------- Kraft und Verlängerung verschiedener Proben (Schritt 4b-1)
+
+export type ForceProbe = Probe & {
+  // Buchstabe im Bild (A, B, C) und Maße als Text mit KaTeX
+  readonly name: string
+  readonly label: string
+}
+
+export type ForceFigure = {
+  readonly kind: 'force'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly spec: TensileSpec
+  readonly probes: readonly ForceProbe[]
+  readonly mark: MarkKind | null
+}
+
+const PROBE_LETTERS = ['A', 'B', 'C']
+const latexSize = (x: number) => sizeText(x).replace(',', '{,}')
+
+// Probe als Zusatz der Id: „r<d₀>x<L₀>“ (Rundprobe) oder „s<S₀>x<L₀>“ (Querschnitt in mm²), Maße in mm
+export const probeToken = (p: Probe) => (p.d0 !== undefined ? `r${p.d0}x${p.l0}` : `s${p.s0}x${p.l0}`)
+export const forceFigureId = (specId: string, probes: readonly Probe[], mark: MarkKind | null = null) => [`wk-kv:${specId}`, ...probes.map(probeToken), ...(mark ? [mark] : [])].join(',')
+
+function parseProbe(token: string, i: number): ForceProbe | null {
+  const m = /^([rs])(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(token)
+  if (!m) return null
+  const [size, l0] = [Number(m[2]), Number(m[3])]
+  if (!(size > 0 && l0 > 0)) return null
+  const probe = m[1] === 'r' ? roundProbe(size, l0) : { s0: size, l0 }
+  const first = m[1] === 'r' ? T`$d_0 = ${latexSize(size)}\,\mathrm{mm}$` : T`$S_0 = ${latexSize(size)}\,\mathrm{mm^2}$`
+  return { ...probe, name: PROBE_LETTERS[i], label: T`${first}, $L_0 = ${latexSize(l0)}\,\mathrm{mm}$` }
+}
+
+// „wk-kv:<Kennwerte>,<Probe>,…“: Kraft über der Verlängerung für eine bis drei Proben aus demselben Werkstoff (Kennwerte wie bei
+// „wk-zv“, Proben siehe probeToken), jede bis zu ihrer Höchstkraft; Umschalter auf Spannung und Dehnung, dort liegen alle auf
+// einer Kurve. Zusatz „max“ oder „streck“: Punkt bei der Höchstkraft bzw. an der Streckgrenze (R_eH, sonst R_p0,2) auf jeder Kurve.
+function forceFigure(id: string, args: readonly string[]): ForceFigure | null {
+  const [first, ...rest] = args
+  const spec = first === undefined ? null : parseTensileSpec(first)
+  if (!spec) return null
+  const last = rest[rest.length - 1]
+  const mark: MarkKind | null = last === 'max' || last === 'streck' ? last : null
+  const tokens = mark ? rest.slice(0, -1) : rest
+  if (tokens.length < 1 || tokens.length > 3) return null
+  const probes = tokens.map(parseProbe)
+  if (probes.some((p) => p === null)) return null
+  const list = probes as ForceProbe[]
+  const name = TENSILE_CLASS_NAMES[spec.cls]
+  const markText =
+    mark === 'max'
+      ? ' Der Punkt markiert die Höchstkraft.'
+      : mark === 'streck'
+        ? spec.yield.kind === 'ausgepraegt'
+          ? ' Der Punkt markiert die obere Streckgrenze.'
+          : ' Der Punkt markiert die Dehngrenze.'
+        : ''
+  const caption =
+    list.length > 1
+      ? `Kraft über der Verlängerung für ${list.length} Proben ${name.genitive}, jede bis zu ihrer Höchstkraft.${markText} „Spannung und Dehnung“ rechnet um: Dann liegen alle auf einer Kurve.`
+      : `Kraft über der Verlängerung für eine Probe ${name.genitive}, bis zur Höchstkraft.${markText} „Spannung und Dehnung“ zeigt dieselbe Kurve als σ-ε-Kurve.`
+  const description = `Kraft-Verlängerungs-Kurven ${name.genitive}: ${list.map((p) => `Probe ${p.name} mit Querschnitt ${sizeText(Math.round(p.s0 * 10) / 10)} mm² und Messlänge ${sizeText(p.l0)} mm`).join('; ')}. Größerer Querschnitt heißt höhere Kurve, längere Messlänge eine breitere; als Spannung und Dehnung decken sie sich.`
+  return { kind: 'force', id, caption, description, spec, probes: list, mark }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure | MachineFigure
+export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure | MachineFigure | SpecimenFigure | ForceFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm|pr|kv)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -1031,6 +1167,10 @@ export function wkFigureById(id: string): WkFigure | undefined {
                       ? tensileFigure
                       : name === 'wk-zpm'
                         ? machineFigure
-                        : null
+                        : name === 'wk-pr'
+                          ? specimenFigure
+                          : name === 'wk-kv'
+                            ? forceFigure
+                            : null
   return build?.(id, args) ?? undefined
 }

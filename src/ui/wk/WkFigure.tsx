@@ -3,7 +3,9 @@ import { type DensityFigure, type LeverFigure, type TimelineFigure, type TreeFig
 import { RichText } from '../RichText.tsx'
 import type { SpotTap } from '../guided/SpotTap.tsx'
 import { CoolingCurveView } from './CoolingCurve.tsx'
+import { ForceChartView } from './ForceChart.tsx'
 import { MachineView } from './MachineView.tsx'
+import { SpecimenView } from './SpecimenView.tsx'
 import { PhaseDiagramView } from './PhaseDiagram.tsx'
 import { StrengthChartView } from './StrengthChart.tsx'
 import { StructureView } from './StructureDisc.tsx'
@@ -46,6 +48,8 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'strength') return <StrengthChartView figure={figure} />
   if (figure.kind === 'tensile') return <TensileChartView figure={figure} tap={tap} />
   if (figure.kind === 'machine') return <MachineView figure={figure} tap={tap} />
+  if (figure.kind === 'specimen') return <SpecimenView figure={figure} />
+  if (figure.kind === 'force') return <ForceChartView key={figure.id} figure={figure} />
   return <Timeline figure={figure} />
 }
 

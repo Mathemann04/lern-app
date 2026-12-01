@@ -1,5 +1,6 @@
 import type { Explanation } from '../explain/texts.ts'
 import { HEBEL_ERROR_RULES } from './errorRulesHebel.ts'
+import { PROBEN_ERROR_RULES } from './errorRulesProben.ts'
 import { ZUSTAND_ERROR_RULES } from './errorRulesZustand.ts'
 import { ZUG_ERROR_RULES } from './errorRulesZug.ts'
 
@@ -160,6 +161,8 @@ export const WK_ERROR_RULES: readonly WkErrorRule[] = [
   ...HEBEL_ERROR_RULES,
   // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)
   ...ZUG_ERROR_RULES,
+  // ---------------------------------------------------------------- Zugversuch: Proben und Schraubenklassen (Schritt 4b-1)
+  ...PROBEN_ERROR_RULES,
 ]
 
 const BY_ID = new Map(WK_ERROR_RULES.map((r) => [r.id, r]))
