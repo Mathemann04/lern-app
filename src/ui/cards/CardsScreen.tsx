@@ -24,9 +24,11 @@ export function CardsPage({ folder, card }: { folder: string | null; card: strin
 const FOLDER_GROUPS = SUBJECTS.flatMap((subject) =>
   subject.areas.flatMap((area) => {
     // Ordner spielbarer Themen; ein Thema, das noch kommt, zeigt seinen Ordner, sobald es Karten hat (Werkstoffkunde seit M5 2a)
-    const topics = area.courses.flatMap((course) =>
-      course.cards && (isCourseAvailable(course) || cardsInTopic(course.cards).length > 0) ? [topicById(course.cards)!] : [],
+    // Teilen sich zwei Themen einen Ordner (Mechanik), steht er nur einmal da (sonst doppelt und mit doppeltem Schlüssel)
+    const ids = area.courses.flatMap((course) =>
+      course.cards && (isCourseAvailable(course) || cardsInTopic(course.cards).length > 0) ? [course.cards] : [],
     )
+    const topics = [...new Set(ids)].map((id) => topicById(id)!)
     return topics.length > 0 ? [{ subject, area, topics }] : []
   }),
 )

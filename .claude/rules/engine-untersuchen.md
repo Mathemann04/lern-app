@@ -132,7 +132,7 @@ Einzelheiten unter „… : so gebaut“.
   als `DISC_SINGLE`/`DISC_MIXED` von Hand nachgebaut, `blocks.ts` lädt keine Engine; Test vergleicht), `buildDiscTask(ref, family?, questions?)`.
   Schritte `definition`, `nullstellen`, `ableitung` (ab Stufe 2; ab Stufe 4 „$f'$ nachweisen“, Stufe 1 `note` mit $f'$), `stellen`, `monotonie`
   (`monoOf` → `Mono` mit Schnitten crit/gap und Richtungen je Stück über `dValue`, `piecesOf` fasst am Sattelpunkt zusammen, `monoWrongs`), `extrema`.
-  Ergebnis `discGraph` (Stücke `a` steigend, `b` fallend, Punkte N, H, T, S, Pol bei x/ln x). Form `Stufe:disk:Fragen:Familie:Form:Muster:formOfLatex`.
+  Ergebnis `discGraph` (Stücke `a` steigend, `b` fallend, Punkte N, H, T, S, Pol bei x/ln x). Form `Stufe:disk:Fragen:Familie:Form:Muster:formOfLatex`. Intervalle seit M13 Schritt 10 mit nach außen gedrehten Klammern wie in „Funktionen“.
   `curve/discFns.ts`: `XPoint` (r·e^q, q halb erlaubt), `qeLatex` (EVal mit √e), `DFn` je Form mit LaTeX, `expr`, `value`, `dValue`, Domain R/pos/pos1,
   falschen Antworten je Schritt als `Opt` (Wert + Fehler), `finish` prüft Stellen und Höhen mit Kommazahlen und bestimmt die Art. Formen `DISC_SHAPES`:
   elin, equad (Varianten d doppelte Nullstelle, q aus f' gebaut ohne schöne Nullstellen, s Sattel), egauss, elogi, lquot, lxlog, lx2log, lsqrt,

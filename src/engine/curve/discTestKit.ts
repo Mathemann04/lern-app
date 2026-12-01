@@ -114,7 +114,7 @@ function monoProblem(content: string, c: Ctx, crits: readonly number[]): string 
     for (const iv of m[2].split(' und auf ')) {
       if (iv === '$\\mathbb{R}$') ivs.push({ dir, lo: -Infinity, hi: Infinity, loC: false, hiC: false })
       else {
-        const b = /^\$\\left([[(])(.*), (.*)\\right([\])])\$$/.exec(iv)
+        const b = /^\$\\left([[\]])(.*), (.*)\\right([\][])\$$/.exec(iv)
         if (!b) throw new Error(`Intervall: ${iv}`)
         ivs.push({ dir, lo: num(b[2]), hi: num(b[3]), loC: b[1] === '[', hiC: b[4] === ']' })
       }
@@ -220,7 +220,7 @@ function curvProblem(content: string, c: Ctx, dd: Expr, infl: readonly number[])
     for (const iv of m[2].split(' und auf ')) {
       if (iv === '$\\mathbb{R}$') ivs.push({ dir, lo: -Infinity, hi: Infinity, loC: false, hiC: false })
       else {
-        const b = /^\$\\left([[(])(.*), (.*)\\right([\])])\$$/.exec(iv)
+        const b = /^\$\\left([[\]])(.*), (.*)\\right([\][])\$$/.exec(iv)
         if (!b) throw new Error(`Intervall: ${iv}`)
         ivs.push({ dir, lo: num(b[2]), hi: num(b[3]), loC: b[1] === '[', hiC: b[4] === ']' })
       }
@@ -360,13 +360,13 @@ function parseRange(content: string): PIv[] {
   if (!m) throw new Error(`unerwartet: ${content}`)
   if (m[1] === '\\mathbb{R}') return [{ lo: -Infinity, hi: Infinity, loC: false, hiC: false }]
   return m[1].split(' \\cup ').map((iv) => {
-    const b = /^\\left([[(])(.*), (.*)\\right([\])])$/.exec(iv)
+    const b = /^\\left([[\]])(.*), (.*)\\right([\][])$/.exec(iv)
     if (!b) throw new Error(`Intervall: ${iv}`)
     return { lo: num(b[2]), hi: num(b[3]), loC: b[1] === '[', hiC: b[4] === ']' }
   })
 }
 
-// Was an einer Wertemenge falsch ist: eckige Klammer nur an einem Wert eines Hoch- oder Tiefpunkts, runde an einem Grenzwert (der nicht
+// Was an einer Wertemenge falsch ist: Klammer nach innen nur an einem Wert eines Hoch- oder Tiefpunkts, nach außen an einem Grenzwert (der nicht
 // angenommen wird), ±∞ nur, wo f über alle Grenzen geht, und zwischen allen Grenzen: Zahlen gehören genau dann dazu, wenn f sie annimmt
 function rangeProblem(content: string, r: NRange): string | null {
   const ivs = parseRange(content)
@@ -415,7 +415,7 @@ function globalProblem(content: string, r: NRange, f: Expr): string | null {
 }
 
 // Bild: W_f als Balken an der y-Achse (bei ln knapp links daneben) über den sichtbaren Teil jedes Intervalls, an jeder sichtbaren
-// endlichen Grenze ein Punkt (leer genau dann, wenn die Klammer rund ist), sonst kein leerer Punkt auf dem Balken (der Kringel bei (0 | 0)
+// endlichen Grenze ein Punkt (leer genau dann, wenn die Klammer nach außen zeigt), sonst kein leerer Punkt auf dem Balken (der Kringel bei (0 | 0)
 // lag dort, obwohl 0 zu W_f gehörte), die Höhe jedes globalen Extremums gestrichelt bis zum Balken
 function rangePictureCheck(t: DiscTask, id: string) {
   const g = t.resultGraph!
@@ -595,7 +595,7 @@ export function checkTask(t: DiscTask) {
     const correct = step.choices.find((c) => c.correct)!.content
     const wrongs = step.choices.filter((c) => !c.correct).map((c) => c.content)
     if (step.id === 'definition') {
-      const expected = inDomain(f, -1) ? '\\mathbb{R}' : inDomain(f, 1) ? '\\left(0, \\infty\\right)' : '\\left(0, 1\\right) \\cup \\left(1, \\infty\\right)'
+      const expected = inDomain(f, -1) ? '\\mathbb{R}' : inDomain(f, 1) ? '\\left]0, \\infty\\right[' : '\\left]0, 1\\right[ \\cup \\left]1, \\infty\\right['
       expect(correct, id).toBe(`$D_f = ${expected}$`)
     } else if (step.id === 'nullstellen') {
       expect(zerosProblem(correct, ctx), `${id} ${correct}`).toBeNull()

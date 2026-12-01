@@ -68,8 +68,8 @@ export function CardBody({ card, heading: H, practice, task }: Props) {
     <div className="space-y-6">
       {card.formulas.length > 0 && (
         <div className="space-y-2 rounded-2xl bg-accent-50 px-4 py-4" aria-label="Formel">
-          {card.formulas.map((tex) => (
-            <FitWidth key={tex} className="text-xl">
+          {card.formulas.map((tex, i) => (
+            <FitWidth key={i} className="text-xl">
               <Formula tex={tex} />
             </FitWidth>
           ))}
@@ -206,8 +206,8 @@ function VectorExample({ example }: { example: VectorCardExample }) {
         {task.steps.map((step) => (
           <li key={step.id} className="space-y-1">
             <RichText text={step.title} className="text-sm text-zinc-600" inline />
-            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line) => (
-              <FitWidth key={line} className="text-lg">
+            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line, i) => (
+              <FitWidth key={i} className="text-lg">
                 <Formula tex={line} />
               </FitWidth>
             ))}
@@ -381,8 +381,8 @@ function TaskLines({ task }: { task: GuidedTaskBase }) {
         {task.steps.map((step) => (
           <li key={step.id} className="space-y-1">
             <RichText text={step.title} className="text-sm text-zinc-600" inline />
-            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line) => (
-              <FitWidth key={line} className="text-lg">
+            {(Array.isArray(step.established) ? step.established : step.established ? [step.established] : []).map((line, i) => (
+              <FitWidth key={i} className="text-lg">
                 <Formula tex={line} />
               </FitWidth>
             ))}

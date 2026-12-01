@@ -217,7 +217,7 @@ function BlockExamCard({ subject }: { subject: Subject }) {
                   {running
                     ? `${mock.label}: Nr. ${running.id} läuft, weiterschreiben`
                     : last
-                      ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${last.max} Punkten`
+                      ? `${mock.label}: zuletzt ${pointsText(last.points)} von ${pointsText(last.max)} Punkten`
                       : `${mock.label}: ${mock.minutes} Minuten, ${mock.points} Punkte`}
                 </span>
               </a>
@@ -287,7 +287,7 @@ function MockExamCard({ subject, withSubject }: { subject: Subject; withSubject:
               {running
                 ? `Nr. ${running.id} läuft: weiterschreiben`
                 : last
-                  ? `zuletzt ${pointsText(last.points)} von ${last.max} Punkten`
+                  ? `zuletzt ${pointsText(last.points)} von ${pointsText(last.max)} Punkten`
                   : `${mock.minutes} Minuten, ${mock.points} Punkte`}
             </span>
           </a>

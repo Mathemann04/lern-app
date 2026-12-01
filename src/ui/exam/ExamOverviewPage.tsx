@@ -137,7 +137,7 @@ function TaskRow({ subject, info, confidence }: RowProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {ready && (
           <p className="min-w-0 flex-1 text-sm text-pretty text-zinc-600">
-            {last ? `zuletzt ${pointsText(last.points)} von ${last.max} Punkten${last.mock ? ' (Probeklausur)' : ''}` : 'Noch kein Versuch.'}
+            {last ? `zuletzt ${pointsText(last.points)} von ${pointsText(last.max)} Punkten${last.mock ? ' (Probeklausur)' : ''}` : 'Noch kein Versuch.'}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
@@ -196,7 +196,7 @@ export function PracticeTopicsLink({ subject, topics }: { subject: Subject; topi
   )
 }
 
-const mockLine = (label: string, record: MockRecord) => `${label}: ${pointsText(record.points)} von ${record.max} Punkten am ${shortDate(record.at)}`
+const mockLine = (label: string, record: MockRecord) => `${label}: ${pointsText(record.points)} von ${pointsText(record.max)} Punkten am ${shortDate(record.at)}`
 
 function MockSection({ info, history }: { info: MockInfo; history: readonly MockRecord[] }) {
   const session = useMockSession()
@@ -209,7 +209,9 @@ function MockSection({ info, history }: { info: MockInfo; history: readonly Mock
       </h2>
       {info.part === undefined && (
         <p className="text-pretty text-zinc-700">
-          {info.minutes} Minuten, {info.points} Punkte: die {info.blocks.length} Bausteine der {info.scope} am Stück, wie die Hälfte der echten Klausur.
+          {info.scope === undefined
+            ? `${info.minutes} Minuten, ${info.points} Punkte: alle ${info.blocks.length} Bausteine am Stück wie in der echten Klausur${info.optional?.length ? `; ${info.optional.length} davon kommen nicht in jeder Klausur dran` : ''}.`
+            : `${info.minutes} Minuten, ${info.points} Punkte: die ${info.blocks.length} Bausteine der ${info.scope} am Stück, wie die Hälfte der echten Klausur.`}
         </p>
       )}
       {running && <p className="text-zinc-700">Nr. {running.id} läuft gerade.</p>}

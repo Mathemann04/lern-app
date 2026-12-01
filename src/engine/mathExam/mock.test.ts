@@ -15,7 +15,9 @@ const truthAnswers = (task: ExamTask): Record<string, string> => Object.fromEntr
 
 describe('Probeklausur „Nur lineare Algebra“', () => {
   it('geschriebene Nummern behalten ihre Aufgaben (seit 8b-5 sucht die Wahl anders, für diese Klausur mit demselben Ergebnis)', () => {
-    expect(mathMockExam(MATH_LA_MOCK, 1).tasks.map((t) => t.seed)).toEqual([688729, 891091, 335702, 384792, 963746, 642067])
+    // seit M13 Schritt 10 an zweiter Stelle 288883 statt 891091: Aufgabe 9 verwirft Aufgaben mit 0° bzw. 180° im Lösungsbereich,
+    // 891091 hat dadurch eine andere Aufgabe mit anderen Punkten
+    expect(mathMockExam(MATH_LA_MOCK, 1).tasks.map((t) => t.seed)).toEqual([688729, 288883, 335702, 384792, 963746, 642067])
   })
 
   it('sechs Aufgaben in der Reihenfolge der Bausteine, genau 50 Punkte, 45 Minuten', () => {

@@ -1030,7 +1030,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-dom-ln-closed',
     name: 'Die $0$ mit in $D_f$ genommen',
-    wrongFormula: r`x\ln x:\ D_f = \left[0, \infty\right)`,
+    wrongFormula: r`x\ln x:\ D_f = \left[0, \infty\right[`,
     why: {
       detailed: r`Auch wenn ein anderer Teil wie $x$ oder $\sqrt{x}$ bei $0$ ginge: $\ln 0$ gibt es nicht, denn $e$ hoch etwas wird nie $0$. Darum ist das Intervall links offen.`,
       short: r`$\ln 0$ gibt es nicht: links offen.`,
@@ -1040,7 +1040,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-dom-ln-positive',
     name: r`$\ln x > 0$ statt $x > 0$ gefordert`,
-    wrongFormula: r`\ln x:\ D_f = \left(1, \infty\right)`,
+    wrongFormula: r`\ln x:\ D_f = \left]1, \infty\right[`,
     why: {
       detailed: r`Die Bedingung gilt für die Zahl **im** Logarithmus: $x > 0$. Der Wert $\ln x$ selbst darf negativ sein, zum Beispiel ist $\ln \frac{1}{e} = -1$. Nur wenn $\ln x$ im Nenner steht, muss zusätzlich $\ln x \ne 0$ sein.`,
       short: r`Bedingung $x > 0$; $\ln x$ selbst darf negativ sein.`,
@@ -1050,7 +1050,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-dom-ln-den',
     name: r`Nenner $\ln x$: die Stelle mit $\ln x = 0$ vergessen`,
-    wrongFormula: r`\frac{x}{\ln x}:\ D_f = \left(0, \infty\right)`,
+    wrongFormula: r`\frac{x}{\ln x}:\ D_f = \left]0, \infty\right[`,
     why: {
       detailed: r`Steht $\ln x$ im **Nenner**, darf es nicht $0$ werden. Frag dich, für welches $x$ der Logarithmus $0$ ist (welche Zahl ergibt $e^{0}$?). Diese Stelle fehlt zusätzlich zu allen $x \le 0$.`,
       short: r`Nenner $\ln x \ne 0$.`,
@@ -1060,7 +1060,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-dom-exp-like-ln',
     name: 'e-Funktion nur für $x > 0$ genommen',
-    wrongFormula: r`(x + 2)\,e^{-x}:\ D_f = \left(0, \infty\right)`,
+    wrongFormula: r`(x + 2)\,e^{-x}:\ D_f = \left]0, \infty\right[`,
     why: {
       detailed: r`Die Bedingung $x > 0$ gehört zu $\ln x$, nicht zu $e^{x}$. $e$ hoch eine Zahl lässt sich für **jede** Zahl ausrechnen, auch für negative: $e^{-3} = \frac{1}{e^{3}}$. Ausgeschlossen ist nur, wo ein Nenner $0$ wird.`,
       short: r`$e^{x}$ geht für jede Zahl $x$.`,
@@ -1190,7 +1190,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-mono-domain',
     name: 'Monotonie über den Rand von $D_f$ hinaus',
-    wrongFormula: r`\frac{\ln x}{x}:\ \text{steigend auf } \left(-\infty, e\right]`,
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{steigend auf } \left]-\infty, e\right]`,
     why: {
       detailed: r`Monotonie gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$. Eine Lücke im Definitionsbereich trennt zwei Stücke, auch wenn $f$ links und rechts davon in dieselbe Richtung läuft.`,
       short: r`Intervalle nur in $D_f$; Lücken trennen.`,
@@ -1200,7 +1200,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-mono-saddle',
     name: 'Am Sattelpunkt die Richtung gewechselt',
-    wrongFormula: r`f'(x) = (x + 1)^{2}e^{x}:\ \text{fallend auf } \left(-\infty, -1\right]`,
+    wrongFormula: r`f'(x) = (x + 1)^{2}e^{x}:\ \text{fallend auf } \left]-\infty, -1\right]`,
     why: {
       detailed: r`An einer doppelten Nullstelle von $f'$ wechselt $f'$ das Vorzeichen **nicht**: $f$ läuft davor und danach in dieselbe Richtung. Die Stelle teilt das Intervall nicht.`,
       short: r`Ohne Vorzeichenwechsel keine neue Richtung.`,
@@ -1331,7 +1331,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-lim-zero-times',
     name: r`$0 \cdot \infty$ als $0$ gerechnet`,
-    wrongFormula: r`\lim_{x \to 0^{+}} x \ln x = 0 \cdot (-\infty) = 0`,
+    wrongFormula: r`\lim_{x \to \infty} \frac{1}{x^{2}} \cdot e^{x} = 0 \cdot \infty = 0`,
     why: {
       detailed: r`$0 \cdot \infty$ ist unbestimmt: Ein Faktor zieht gegen $0$, der andere über alle Grenzen. Herauskommen kann $0$, eine andere Zahl oder unendlich. „$0$ mal etwas ist $0$“ gilt nur für Zahlen, nicht für etwas, das über alle Grenzen wächst. Begründe, welcher Teil schneller wächst, oder schreibe das Produkt als Bruch und nimm L'Hospital.`,
       short: r`$0 \cdot \infty$ ist unbestimmt: begründen, wer sich durchsetzt.`,
@@ -1392,7 +1392,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-curv-domain',
     name: 'Krümmung über den Rand von $D_f$ hinaus',
-    wrongFormula: r`\frac{\ln x}{x}:\ \text{rechtsgekrümmt auf } \left(-\infty, e\sqrt{e}\right]`,
+    wrongFormula: r`\frac{\ln x}{x}:\ \text{rechtsgekrümmt auf } \left]-\infty, e\sqrt{e}\right]`,
     why: {
       detailed: r`Krümmung gibt es nur dort, wo $f$ definiert ist. Bei $\ln$ beginnt $D_f$ bei $0$: Das erste Intervall beginnt offen bei $0$, nicht bei $-\infty$.`,
       short: r`Intervalle nur in $D_f$.`,
@@ -1402,7 +1402,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-curv-gap',
     name: r`Vorzeichen von $(\ln x)^{3}$ übersehen`,
-    wrongFormula: r`\frac{x}{\ln x}:\ \text{linksgekrümmt auf } \left(0, 1\right)`,
+    wrongFormula: r`\frac{x}{\ln x}:\ \text{linksgekrümmt auf } \left]0, 1\right[`,
     why: {
       detailed: r`Im Nenner von $f''$ steht $(\ln x)^{3}$, und das ist für $0 < x < 1$ **negativ**. Links der Lücke bei $x = 1$ dreht es das Vorzeichen von $f''$ um. Prüfe das Vorzeichen in jedem Stück mit einer Zahl, auch links von $1$, etwa mit $x = \frac{1}{e}$.`,
       short: r`$(\ln x)^{3} < 0$ für $0 < x < 1$.`,
@@ -1473,7 +1473,7 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
   {
     id: 'unt-disk-range-one-edge',
     name: 'Nur einen Rand angesehen',
-    wrongFormula: r`f(x) = (x + 1)\,e^{-x}:\ W_f = \left(0, 1\right]`,
+    wrongFormula: r`f(x) = (x + 1)\,e^{-x}:\ W_f = \left]0, 1\right]`,
     why: {
       detailed: r`Wertemenge und globale Extrema hängen von **allen** Rändern ab. Bei $D_f = \mathbb{R}$ sind es zwei, $x \to -\infty$ und $x \to \infty$; bei $\ln$ sind es $x \to 0^{+}$ und $x \to \infty$, bei einer Lücke dazu beide Seiten der Lücke. Bestimme an jedem Rand den Grenzwert und vergleiche alle mit den Hoch- und Tiefpunkten.`,
       short: r`Grenzwerte an allen Rändern vergleichen.`,
@@ -1485,25 +1485,25 @@ export const CURVE_ERROR_RULES: readonly CurveErrorRule[] = [
     name: 'Grenzwert als angenommenen Wert gezählt',
     wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left[0, 1\right]`,
     why: {
-      detailed: r`Einen Grenzwert am Rand nähert $f$ nur an: $e^{-x^{2}}$ kommt der $0$ beliebig nahe, ist aber nie $0$. So ein Wert gehört nicht zur Wertemenge (runde Klammer) und ist kein globales Extremum. Er gehört nur dann dazu, wenn $f$ ihn an einer anderen Stelle wirklich annimmt, etwa in einem Tiefpunkt.`,
-      short: r`Grenzwerte werden nicht angenommen: runde Klammer.`,
+      detailed: r`Einen Grenzwert am Rand nähert $f$ nur an: $e^{-x^{2}}$ kommt der $0$ beliebig nahe, ist aber nie $0$. So ein Wert gehört nicht zur Wertemenge (die Klammer dort zeigt nach außen) und ist kein globales Extremum. Er gehört nur dann dazu, wenn $f$ ihn an einer anderen Stelle wirklich annimmt, etwa in einem Tiefpunkt.`,
+      short: r`Grenzwerte werden nicht angenommen: Klammer nach außen.`,
     },
     card: CURVE_CARD.diskWertemenge,
   },
   {
     id: 'unt-disk-range-open',
     name: 'Wert im Hoch- oder Tiefpunkt nicht dazugenommen',
-    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left(0, 1\right)`,
+    wrongFormula: r`f(x) = e^{-x^{2}}:\ W_f = \left]0, 1\right[`,
     why: {
-      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze ist eckig, auch wenn ein Grenzwert an einem Rand gleich groß ist. Rund ist sie nur an Grenzwerten, die $f$ nirgends annimmt, und bei $\pm\infty$.`,
-      short: r`Werte in Hoch- und Tiefpunkten gehören dazu: eckige Klammer.`,
+      detailed: r`Den Wert im Hoch- oder Tiefpunkt **nimmt** $f$ an: $f(x_0)$ ist ein Funktionswert. Er gehört zur Wertemenge, die Klammer an dieser Grenze zeigt nach innen, auch wenn ein Grenzwert an einem Rand gleich groß ist. Nach außen zeigt sie nur an Grenzwerten, die $f$ nirgends annimmt, und bei $\pm\infty$.`,
+      short: r`Werte in Hoch- und Tiefpunkten gehören dazu: Klammer nach innen.`,
     },
     card: CURVE_CARD.diskWertemenge,
   },
   {
     id: 'unt-disk-range-domain',
     name: 'Definitionsbereich statt Wertemenge',
-    wrongFormula: r`f(x) = \frac{\ln x}{x}:\ W_f = \left(0, \infty\right)`,
+    wrongFormula: r`f(x) = \frac{\ln x}{x}:\ W_f = \left]0, \infty\right[`,
     why: {
       detailed: r`Der Definitionsbereich $D_f$ sagt, welche $x$ man einsetzen darf. Die Wertemenge $W_f$ sagt, welche Werte $f(x)$ dabei herauskommen: Für sie zählen die $y$-Werte, also die Höhen der Hoch- und Tiefpunkte und die Grenzwerte an den Rändern.`,
       short: r`$W_f$: die Werte $f(x)$, nicht die $x$.`,

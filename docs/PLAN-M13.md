@@ -445,7 +445,7 @@ Pull Request.
 9. **Ganze Probeklausur** (90 Minuten, 100 Punkte) mit allen 13 Bausteinen. **Fertig** (30.11.2026), Einzelheiten unten unter
    „Ganze Probeklausur: so gebaut“.
 10. **Abschluss:** Prüfung aus drei Blickwinkeln (Mathematik an vielen erzeugten Aufgaben mit eigener Rechnung, Regeln und
-    Texte, Oberfläche), Doku, ROADMAP.
+    Texte, Oberfläche), Doku, ROADMAP. **Fertig** (01.12.2026), Einzelheiten unten unter „Abschluss: so gebaut“. Damit ist M13 fertig.
 
 Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zum Ausprobieren kommt.
 
@@ -2081,6 +2081,55 @@ Größere Schritte werden bei Bedarf weiter geteilt, damit jeder Teil schnell zu
   über die ganze letzte Zeile. Während der Klausur am Handy die Knöpfe der Aufgaben in zwei gleich langen Zeilen, ab Laptop in einer.
 - **Nebenbei behoben:** Die Klausuraufgabe „Determinante mit Parameter“ gab nach 200 Versuchen auf; bei etwa 2 von 1000 Nummern
   (z. B. 229651) reichte das nicht, dann brach auch die Probeklausur ab. Jetzt bis zu 2000 Versuche, frühere Nummern behalten ihre Aufgabe.
+
+## Abschluss: so gebaut (Schritt 10)
+
+Drei unabhängige Prüfer, jeder mit eigenem Blickwinkel; gemeldet wurden nur echte Fehler.
+
+- **Mathematik** (eigene Rechnung, ohne die Engine sich selbst prüfen zu lassen: Ableitungen über Differenzen, Grenzwerte mit
+  Zahlen nahe der Stelle, Umkehrfunktion über $f(f^{-1}(y)) = y$, eigene Determinanten und Inversen, Vorzeichenwechsel von $f'$ und
+  $f''$ an Rasterpunkten): 4000 Klausuraufgaben (je Aufgabe 300 Nummern), 900 Probeklausuren, 8900 Übungsaufgaben aller neuen
+  Tätigkeiten und Stufen, rund 620 000 Prüfungen. Alle Ergebnisse und Zwischenschritte stimmen, jede richtige Antwort wird auch
+  eingetippt angenommen, keine Nummer bricht ab; die Probeklausuren haben immer genau 50 bzw. 100 Punkte. Gefunden und behoben:
+  - Aufgabe 10 und Tätigkeit „Gleichungssysteme mit Parameter“: Beim Sonderwert ohne Lösung war eine „falsche“ Stufenform nur ein
+    anderes Vielfaches der Widerspruchszeile ($0\;0\;0 \mid -9$ statt $0\;0\;0 \mid -18$), also auch richtig (etwa jede dritte Nummer).
+    Solche Tabellen gelten jetzt als gleichwertig und fallen weg.
+  - Aufgabe 11 und Tätigkeit „Geraden und Ebenen“: Nach dem Einsetzen der Geraden in die Ebene hatte manche falsche Gleichung dieselbe
+    Lösung wie die richtige ($6k - 7 = -1$ und $8k - 9 = -1$, beide $k = 1$); die fallen jetzt weg. In der Klausuraufgabe stand „Bring
+    alles auf eine Seite“ ohne die Seite, dann wäre auch die Gegenzahl richtig gewesen; jetzt „alles auf die linke Seite, sodass rechts
+    $0$ steht“.
+  - Aufgabe 9: Bei etwa jeder 20. Nummer lag im Lösungsbereich von „spitz“ bzw. „stumpf“ ein Wert, bei dem die Vektoren parallel sind
+    (Winkel $0°$ bzw. $180°$). Solche Aufgaben werden nicht mehr gebaut.
+  - Bleibt bewusst so: „Ungeschickt als Bruch geschrieben“ ist gleichwertig, aber ein Irrweg (seit der Prüfung vom 15.11.2026); in
+    Aufgabe 6 gibt es zur Monotonie keinen Folgefehler aus eigenen falschen Stellen, in Aufgabe 13 rechnet nach $\det A = 0$ der
+    richtige Wert weiter (beides wie geplant).
+- **Regeln und Texte** (alle Fehlertexte und Katalogbeispiele der neuen Tätigkeiten, Lernkarten, Formelsammlungen, Deckblatt und
+  Auswertung, etwa 750 Übungsaufgaben und je 25 bis 40 Nummern jeder Klausuraufgabe; alle 434 Fehler der Klausuraufgaben stehen im
+  Katalog, auf einer Karte und haben einen eigenen Text). Behoben:
+  - Klausur-Überblick: Bei der ganzen Probeklausur stand „die 13 Bausteine der  am Stück, wie die Hälfte der echten Klausur“; jetzt
+    „alle 13 Bausteine am Stück wie in der echten Klausur; 2 davon kommen nicht in jeder Klausur dran“.
+  - Zwei Katalogbeispiele bei den Grenzwerten zeigten als Fehler einen in Wahrheit richtigen Grenzwert ($x \ln x \to 0$,
+    $\frac{1}{x} - \frac{1}{\sin x} \to 0$), dazu eines bei der Kurvendiskussion; jetzt Beispiele mit wirklich falschem Ergebnis, und ein
+    Test rechnet jedes Katalogbeispiel mit Endwert nach.
+  - Fehlende Bedingungen, auch in der Formelsammlung: $\frac{\ln x}{x^k} \to 0$ nur für $k > 0$, $x^{\alpha} \ln x \to 0$ nur für
+    $\alpha > 0$, $\sqrt[n]{x^m} = x^{\frac{m}{n}}$ nur für $x \ge 0$.
+  - Die Kurvendiskussion schrieb Intervalle mit runden Klammern, alle übrigen Mathe-Aufgaben nach außen gedreht ($\left]0, 2\right[$,
+    Entscheidung von 5a-1); in der ganzen Probeklausur standen beide nebeneinander. Jetzt überall nach außen gedreht; die Texte sagen
+    „Klammer nach innen“ (Wert gehört dazu) und „Klammer nach außen“ statt „eckig“ und „rund“.
+- **Oberfläche** (echter Browser, Handy und Laptop, hell und dunkel: alle 13 Klausuraufgaben mit je 6 Nummern, die drei
+  Probeklausuren bis zur Auswertung, die neuen Tätigkeiten in allen Stufen, 115 Lernkarten; rund 330 Bildschirmfotos; nichts ragt
+  heraus, keine Formel als Rohtext, keine Knöpfe unter 44 px, keine Animation von selbst). Behoben: In der Auswertung der Probeklausur
+  stand „10.5“ statt „10,5“ bei den höchsten Punkten (auch im Klausur-Überblick und auf der Seite des Fachs möglich); zwei doppelte
+  Schlüssel (Fehlermeldung im Browser): auf der Lernkarte „Krümmung und Wendepunkte“ zwei gleiche Zeilen, in der Liste der Lernkarten
+  der Ordner Mechanik doppelt. Nicht geändert: In sehr schmalen Feldern des Vorzeichen-Streifens (Bild „Graph entsteht mit“) stehen
+  Name und Zeichen dicht beieinander, ohne sich zu überdecken. Nicht ganz durchgelaufen (der PC war mit mehreren Sitzungen sehr
+  langsam): Laptop dunkel, Eintippen mit der Mathe-Tastatur; das prüfen die Browser-Tests der einzelnen Schritte.
+
+## Offene Fragen an den Nutzer
+
+1. **Was macht Spur A nach M13?** (01.12.2026) Laut docs/SPUREN.md läuft danach Spur B. Vorschlag: Spur A ruht bis zur Klausur, die
+   Sitzungen gehen an Physik, Mechanik und Werkstoffkunde; Fehler, die dir beim Üben in Mathe auffallen, behebt eine
+   kurze Sitzung von Spur A. Offen, bis du antwortest.
 
 ## Bekannte Risiken
 

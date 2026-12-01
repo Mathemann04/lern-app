@@ -24,6 +24,18 @@ const nice = (x: Rational, den = 3) => x.d <= BigInt(den) && Math.abs(Number(x.n
 const num = (x: Rational) => Number(x.n) / Number(x.d)
 const dot = (u: Vec, v: Vec) => u.reduce((s, x, i) => ratAdd(s, ratMul(x, v[i])), rat(0))
 
+// Stellen t, an denen c(t) parallel zu x ist (c(t) × x = 0): dort ist der Winkel 0° bzw. 180°, weder spitz noch stumpf.
+// null = keine Stelle, 'immer' = für jedes t (Prüfung von M13 Schritt 10: etwa jede 20. Aufgabe hatte so eine Stelle in der Lösung)
+const cross = (u: Vec, v: Vec): Vec => [0, 1, 2].map((i) => ratSub(ratMul(u[(i + 1) % 3], v[(i + 2) % 3]), ratMul(u[(i + 2) % 3], v[(i + 1) % 3])))
+function parallelAt(x: Vec, C: PVec): Rational | 'immer' | null {
+  const b = cross(C.base, x)
+  const s = cross(C.slope, x)
+  const i = s.findIndex((v) => !isZero(v))
+  if (i < 0) return b.every(isZero) ? 'immer' : null
+  const tp = ratDiv(ratNeg(b[i]), s[i])
+  return b.every((v, l) => ratEq(ratAdd(v, ratMul(tp, s[l])), rat(0))) ? tp : null
+}
+
 // a) spitz (want 0) oder stumpf (want 2): x · c(t) = k t + K, mit Ungleichung
 function angleSteps(rng: Rng, xn: string, cn: string, x: Vec, C: PVec, j: number, t: string, want: 0 | 2): GuidedStep[] | null {
   const k = x[j]
@@ -31,6 +43,13 @@ function angleSteps(rng: Rng, xn: string, cn: string, x: Vec, C: PVec, j: number
   if (isZero(k) || isZero(K)) return null
   const t0 = ratDiv(ratNeg(K), k)
   if (!nice(t0)) return null
+  // keine Stelle mit 0° bzw. 180° im Lösungsbereich (dort hätte das Skalarprodukt das gesuchte Vorzeichen)
+  const par = parallelAt(x, C)
+  if (par === 'immer') return null
+  if (par !== null) {
+    const sign = ratSign(ratAdd(K, ratMul(par, dot(x, C.slope))))
+    if (sign === (want === 0 ? 1 : -1)) return null
+  }
   const lin = (c0: Rational) => linLatex(c0, k, t)
   const op = want === 0 ? '>' : '<'
   const opp = want === 0 ? '<' : '>'

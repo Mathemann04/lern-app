@@ -167,17 +167,17 @@ export const pointsText = (xs: readonly XPoint[]): string =>
   xs.length === 0 ? 'keine Stelle' : listText([...xs].sort((a, b) => xNum(a) - xNum(b)).map((p) => `$x = ${xLatex(p)}$`))
 
 const EXP_DOM_WRONGS = (zeros: readonly DZero[]): Opt<string>[] => [
-  { value: '\\left(0, \\infty\\right)', rule: 'unt-disk-dom-exp-like-ln' },
+  { value: '\\left]0, \\infty\\right[', rule: 'unt-disk-dom-exp-like-ln' },
   { value: '\\mathbb{R} \\setminus \\left\\{0\\right\\}', rule: 'unt-disk-dom-exp-zero' },
   ...zeros.filter((z) => !isZero(z.x.r)).slice(0, 1).map((z) => ({ value: `\\mathbb{R} \\setminus \\left\\{${xLatex(z.x)}\\right\\}`, rule: 'unt-disk-dom-zero' })),
 ]
-const LN_DOM = { zero: '\\mathbb{R} \\setminus \\left\\{0\\right\\}', closed: '\\left[0, \\infty\\right)', positive: '\\left(1, \\infty\\right)' }
+const LN_DOM = { zero: '\\mathbb{R} \\setminus \\left\\{0\\right\\}', closed: '\\left[0, \\infty\\right[', positive: '\\left]1, \\infty\\right[' }
 const lnDomWrongs = (zero: boolean, closed: boolean): Opt<string>[] => [
   ...(zero ? [{ value: LN_DOM.zero, rule: 'unt-disk-dom-ln-zero' }] : []),
   ...(closed ? [{ value: LN_DOM.closed, rule: 'unt-disk-dom-ln-closed' }] : []),
   { value: LN_DOM.positive, rule: 'unt-disk-dom-ln-positive' },
 ]
-const LN_DOM_HOW = (extra: string) => `$\\ln x$ gibt es nur für $x > 0$.${extra} Also $D_f = \\left(0, \\infty\\right)$.`
+const LN_DOM_HOW = (extra: string) => `$\\ln x$ gibt es nur für $x > 0$.${extra} Also $D_f = \\left]0, \\infty\\right[$.`
 
 export const PRODUCT_HINT = 'Produktregel: $(u \\cdot v)\' = u\' \\cdot v + u \\cdot v\'$, zwei Summanden.'
 export const QUOT_HINT = 'Quotientenregel: $\\left(\\frac{u}{v}\\right)\' = \\frac{u\' \\cdot v - u \\cdot v\'}{v^{2}}$, im Zähler zuerst die Ableitung des Zählers.'
@@ -819,9 +819,9 @@ function lInv(rng: Rng): DFn | null {
     expr: div(mul(num(a), X), ln(X)),
     value: lnValue((x, l) => (a * x) / l),
     domain: 'pos1',
-    domHow: '$\\ln x$ gibt es nur für $x > 0$, und der Nenner $\\ln x$ ist bei $x = 1$ gleich $0$ ($\\ln 1 = 0$). Also $D_f = \\left(0, 1\\right) \\cup \\left(1, \\infty\\right)$.',
+    domHow: '$\\ln x$ gibt es nur für $x > 0$, und der Nenner $\\ln x$ ist bei $x = 1$ gleich $0$ ($\\ln 1 = 0$). Also $D_f = \\left]0, 1\\right[ \\cup \\left]1, \\infty\\right[$.',
     domWrongs: [
-      { value: '\\left(0, \\infty\\right)', rule: 'unt-disk-dom-ln-den' },
+      { value: '\\left]0, \\infty\\right[', rule: 'unt-disk-dom-ln-den' },
       { value: '\\mathbb{R} \\setminus \\left\\{0, 1\\right\\}', rule: 'unt-disk-dom-ln-zero' },
       { value: LN_DOM.positive, rule: 'unt-disk-dom-ln-positive' },
     ],

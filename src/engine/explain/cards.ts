@@ -285,7 +285,7 @@ export const CARDS: readonly Card[] = [
     title: 'Wurzeln und Brüche',
     level: 1,
     rules: ['rewrite'],
-    formulas: ['\\frac{1}{x^n} = x^{-n}', '\\sqrt{x} = x^{\\frac{1}{2}}', '\\sqrt[n]{x^m} = x^{\\frac{m}{n}}'],
+    formulas: ['\\frac{1}{x^n} = x^{-n}', '\\sqrt{x} = x^{\\frac{1}{2}}', '\\sqrt[n]{x^m} = x^{\\frac{m}{n}} \\quad (x \\ge 0)'],
     memo: 'Erst als Potenz schreiben, dann mit der Potenzregel ableiten.',
     note: 'Ein $x^n$ im Nenner bekommt einen negativen Exponenten, eine Wurzel einen Bruch als Exponenten.',
     examples: [

@@ -142,7 +142,7 @@ gezieltes Üben noch nicht (`focus: false`).
   `coordStep`, `probeStep`, `directionsFor`, `threePoints` aus `planeTasks.ts`, `crossStep`. Eigene Schritte:
   `parallelStep` (Faktor je Zeile; Namen der Geraden nie `k`, weil der Faktor so heißt), `lineSystemStep` (gleichsetzen,
   Parameter `a` rechts über `Row.rt`), `aFromRowStep`, `meetStep`, `insertStep` (Gerade oder Ebene in Parameterform in
-  eine Koordinatenform, `insertedLatex` mit „0 \cdot t + 3“, wenn der Parameter wegfällt), die Entscheidungen
+  eine Koordinatenform, `insertedLatex` mit „0 \cdot t + 3“, wenn der Parameter wegfällt; falsche Gleichungen mit derselben Lösung fallen weg, `sameSolutions`, M13 Schritt 10), die Entscheidungen
   `linePosStep`, `linePlanePosStep` (nach dem Einsetzen oder nach Parameter und Punktprobe), `planePosStep`. Antworten
   `LINE_PAIR`, `LINE_PLANE`, `PLANE_PAIR` mit Fehlertabellen `…_RULES` (wahr × gewählt), im freien Modus über `matrix` in
   `CHOICE_SETS` (`vectorFree.ts`); alle Wörter verschieden. Lage-Aufgaben: Ergebnis nur die Auswahl, kein Bild vor dem
