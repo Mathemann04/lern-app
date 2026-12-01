@@ -176,6 +176,8 @@ const LOADERS: Readonly<Record<string, () => Promise<CourseEngine>>> = {
       formOf: engine.lagerForm,
       nextSeed: (level, _shown, parts) => engine.nextLagerSeed(level, parts),
       exampleFigure: engine.lagerExampleFigure,
+      // „Statische Bestimmtheit“ (M11 Schritt 3a) geht im freien Modus geführt
+      hasFreeTask: engine.hasLagerFreeTask,
     }
   },
   // Freischneiden (M11 Schritt 2a): dieselbe Engine, Nummern mit den Bausteinen des Freischneidens

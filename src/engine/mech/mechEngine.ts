@@ -1,4 +1,5 @@
 import type { FreeTask } from '../check/freeTask.ts'
+import { BESTIMMT_BLOCK, type BestimmtTask, buildBestimmtTask, isBestimmtRef } from './bestimmtTasks.ts'
 import type { GuidedTaskBase } from '../guided/types.ts'
 import { FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, type TaskRef, blockSeed, randomSeed, seedBlock } from '../tasks/taskNumber.ts'
@@ -9,7 +10,7 @@ import { type PairTask, buildFiveTask } from './freeBodyPair.ts'
 import { PARTS_BLOCK, type PartsTask, buildPartsTask } from './freeBodyParts.ts'
 import type { ThreeTask } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
-import { type FrameTask, MECH_BLOCK_IDS, type MechBlock, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
+import { type FrameTask, MECH_BLOCK_IDS, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 import { prepareLetterFreeTask } from './letterFree.ts'
@@ -48,21 +49,23 @@ export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | Pair
   isModellRef(ref) ? (ref.level <= 3 ? buildThingTask(ref) : buildPartsThingTask(ref)) : ref.level === 5 ? buildFiveTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref)
 const freiBlocksOf = (ref: TaskRef): readonly string[] => (isModellRef(ref) ? [MODELL_BLOCK] : ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask =>
-  isFreiRef(ref) ? buildFrei(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
-export const mechTaskBlocks = (ref: TaskRef): readonly MechBlock[] => (ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref))
+export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask =>
+  isFreiRef(ref) ? buildFrei(ref) : isBestimmtRef(ref) ? buildBestimmtTask(ref) : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
+// „Statische Bestimmtheit“ (Schritt 3a) ist immer allein
+export const mechTaskBlocks = (ref: TaskRef): readonly string[] =>
+  isBestimmtRef(ref) ? [BESTIMMT_BLOCK] : ref.level === 5 ? letterTaskBlocks(ref) : ref.level >= 4 ? frameTaskBlocks(ref) : lagerTaskBlocks(ref)
 
 export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildMechTask(ref)
 export const lagerForm = (ref: TaskRef): string => buildMechTask(ref).form
 export const lagerExampleFigure = (ref: TaskRef): StaticsFigure => buildMechTask(ref).statics
 
-// Bausteine, die es in der Stufe gibt
-const blocksAt = (level: Level): readonly MechBlock[] => (level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS)
+// Bausteine, die es in der Stufe gibt (die Bestimmtheit in jeder)
+const blocksAt = (level: Level): readonly string[] => [...(level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS), BESTIMMT_BLOCK]
 
 export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number {
   const all = blocksAt(level)
   const chosen = all.filter((id) => !parts || parts.has(id))
-  const pool: readonly MechBlock[] = chosen.length > 0 ? chosen : all
+  const pool: readonly string[] = chosen.length > 0 ? chosen : all
   for (let i = 0; i < 200; i++) {
     const block = pool[Math.floor(Math.random() * pool.length)]
     const seed = blockSeed(block, randomSeed())
@@ -70,6 +73,9 @@ export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number
   }
   return blockSeed(pool[0], randomSeed())
 }
+
+// Die Bestimmtheit gibt es nur geführt (abzählen und urteilen ist Auswahl); im freien Modus geht sie geführt (PracticePage.tsx)
+export const hasLagerFreeTask = (ref: TaskRef): boolean => !isBestimmtRef(ref)
 
 export function prepareLagerFree(ref: TaskRef): FreeTask {
   if (ref.level === 5) {

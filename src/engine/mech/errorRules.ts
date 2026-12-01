@@ -615,6 +615,190 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Rollen, Fläche, Seil oder Stab?',
     },
   },
+  // ---------------------------------------------------------------- Statische Bestimmtheit (Schritt 3a): abzählen
+  {
+    id: 'tm-bestimmt-lager-gezaehlt',
+    name: 'Lager statt Lagerreaktionen gezählt',
+    wrongFormula: T`\text{Festlager und Loslager: } a = 2`,
+    why: {
+      detailed: T`Gezählt werden nicht die Lager, sondern die **Lagerreaktionen**: die Kräfte und Momente, die ein Lager überträgt, und ein Lager kann mehr als eine übertragen. Frag bei jedem Lager: In welche Richtungen hält es fest, und hält es auch die Drehung fest?`,
+      short: 'Lagerreaktionen zählen, nicht Lager.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-wertigkeit',
+    name: 'Wertigkeit eines Lagers falsch',
+    wrongFormula: T`\text{Festlager einwertig gezählt}`,
+    why: {
+      detailed: T`Die **Wertigkeit** sagt, wie viele Bewegungen ein Lager verhindert, und so viele Lagerreaktionen überträgt es: Das **Festlager** hält in beiden Richtungen fest, das **Loslager** nur senkrecht zur Gleitfläche, **Pendelstütze** und **Seil** nur längs ihrer selbst, die **Einspannung** hält dazu die Drehung fest. Zähl je Lager die Bewegungen, die es verhindert.`,
+      short: 'Je verhinderte Bewegung eine Lagerreaktion.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-einspannung',
+    name: 'Einspannung ohne Moment gezählt',
+    wrongFormula: T`\text{Einspannung: } 2`,
+    why: {
+      detailed: T`Eine Einspannung verhindert nicht nur das Verschieben in beide Richtungen, sondern auch das **Drehen**. Darum überträgt sie außer den Kräften auch ein **Moment**, und das zählt als eigene Lagerreaktion mit.`,
+      short: 'Das Einspannmoment zählt mit.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-unbestimmt',
+    name: 'Verschieblich „statisch unbestimmt“ genannt',
+    wrongFormula: T`f = 1\colon\ \text{statisch unbestimmt}`,
+    why: {
+      detailed: T`„Statisch unbestimmt“ heißt: **mehr Unbekannte als Gleichungen**, also $f < 0$; dann sind mehr Reaktionen da, als das Gleichgewicht bestimmen kann. Sieh dir das Vorzeichen von $f$ hier an. Manche Unterlagen nennen auch bewegliche Tragwerke „statisch unbestimmt“; die App trennt beides.`,
+      short: 'Statisch unbestimmt heißt f < 0.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-verschieblich',
+    name: 'Statisch unbestimmt „verschieblich“ genannt',
+    wrongFormula: T`f = -1\colon\ \text{verschieblich}`,
+    why: {
+      detailed: T`„Verschieblich“ heißt: **weniger Unbekannte als Gleichungen**, also $f > 0$; dann fehlen Reaktionen, und das Tragwerk kann sich bewegen. Sieh dir das Vorzeichen von $f$ hier an.`,
+      short: 'Verschieblich heißt f > 0.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-abzaehlen',
+    name: 'Ergebnis des Abzählens falsch gedeutet',
+    wrongFormula: T`f = 0\colon\ \text{statisch unbestimmt}`,
+    why: {
+      detailed: T`$f$ ist die Zahl der Gleichungen minus die Zahl der Unbekannten. Überleg, was das Vorzeichen hier sagt: Sind es gleich viele, mehr Unbekannte oder mehr Gleichungen? Und was heißt das für die Lagerkräfte und dafür, ob sich das Tragwerk bewegen kann?`,
+      short: 'Was sagt das Vorzeichen von f?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-grad',
+    name: 'Falscher Grad der Unbestimmtheit',
+    wrongFormula: T`f = -2\colon\ \text{1-fach statisch unbestimmt}`,
+    why: {
+      detailed: T`Der Grad der statischen Unbestimmtheit sagt, **wie viele Reaktionen mehr** da sind, als das Gleichgewicht bestimmen kann. Lies ihn an $f$ ab, ohne das Vorzeichen.`,
+      short: 'Wie viele Reaktionen sind zu viel?',
+    },
+  },
+  // ---------------------------------------------------------------- Statische Bestimmtheit: Ausnahmefälle
+  {
+    id: 'tm-bestimmt-sonderfall',
+    name: 'Ausnahmefall übersehen',
+    wrongFormula: T`f = 0,\ \text{aber alle Lagerkräfte parallel}`,
+    why: {
+      detailed: T`Das Abzählen ist nur eine **notwendige** Bedingung. Auch mit genug Reaktionen kann sich ein Tragwerk bewegen: wenn alle Lagerkräfte **parallel** sind (es verschiebt sich quer zu ihnen), wenn alle Wirkungslinien durch **einen Punkt** gehen (es dreht sich um ihn), wenn zwei Teile nur an Festlagern und Gelenken auf **einer Geraden** hängen (das Gelenk dazwischen kann ein Stück ausweichen) oder wenn ein Teil gar **nicht gehalten** ist. Darum nach dem Abzählen immer prüfen, ob etwas wackelt.`,
+      short: 'Nach dem Abzählen prüfen, ob etwas wackelt.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-falscher-fall',
+    name: 'Falschen Ausnahmefall genannt',
+    wrongFormula: T`\text{parallel statt durch einen Punkt}`,
+    why: {
+      detailed: T`Sieh genau hin, **wie** es sich bewegen kann: Sind alle Lagerkräfte parallel, verschiebt es sich quer zu ihnen, ohne sich zu drehen. Gehen alle Wirkungslinien durch einen Punkt, dreht es sich um diesen Punkt. Hängen zwei Teile nur an Festlagern und Gelenken auf einer Geraden, knickt es im Gelenk zwischen ihnen ein kleines Stück ein. Ist ein Teil nicht gehalten, dreht es sich um sein Gelenk, und der Rest bleibt stehen.`,
+      short: 'Verschieben, drehen um einen Punkt, einknicken oder ein loses Teil?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-kein-sonderfall',
+    name: 'Ausnahmefall gesehen, wo keiner ist',
+    wrongFormula: T`\text{parallel, obwohl eine Lagerkraft schräg ist}`,
+    why: {
+      detailed: T`Ein Ausnahmefall liegt nur vor, wenn die Bedingung **genau** erfüllt ist: **alle** Lagerkräfte parallel, **alle** Wirkungslinien durch **denselben** Punkt, zwei Teile, die **nur** an Festlagern und Gelenken auf einer Geraden hängen, ein Teil **ganz ohne** eigenes Lager. Prüf im Bild Teil für Teil, woran es hängt, und verfolge jede Wirkungslinie: Schon ein Lager, das anders hält, etwa ein Loslager quer zur Bewegung oder eine Einspannung, hält das Tragwerk fest.`,
+      short: 'Nur genau erfüllt ist es ein Ausnahmefall.',
+    },
+  },
+  // ---------------------------------------------------------------- Statische Bestimmtheit: mehrere Teile
+  {
+    id: 'tm-bestimmt-teile',
+    name: 'Teile falsch gezählt',
+    wrongFormula: T`\text{Winkel als zwei Teile}`,
+    why: {
+      detailed: T`Ein **Teil** ist ein starres Stück, das sich nur als Ganzes bewegen kann. Ein Winkel oder Rahmen ohne Gelenk ist **ein** Teil, auch wenn er aus mehreren Stäben besteht. Gelenke und Lager sind keine Teile; erst ein Gelenk trennt zwei Teile.`,
+      short: 'Teile sind die starren Stücke zwischen den Gelenken.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-uebersehen',
+    name: 'Gelenk übersehen',
+    wrongFormula: T`n = 1\ \text{trotz Gelenk}`,
+    why: {
+      detailed: T`Ein Gelenk teilt das Tragwerk: Auf beiden Seiten liegt je ein **eigenes Teil**, und die Teile können sich gegeneinander drehen. Jedes Teil hat seine eigenen drei Gleichgewichtsbedingungen, und die Kräfte im Gelenk kommen als Zwischenreaktionen dazu.`,
+      short: 'Ein Gelenk trennt zwei Teile.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-z-doppelt',
+    name: 'Zwischenreaktionen je Teil gezählt',
+    wrongFormula: T`\text{ein Gelenk: } z = 4`,
+    why: {
+      detailed: T`Zwischenreaktionen zählt man **je Verbindung**, nicht je Teil: Die Kräfte im Gelenk wirken auf beide Teile, aber gegengleich; es sind dieselben Unbekannten, nur einmal gezählt.`,
+      short: 'Je Verbindung zählen, nicht je Teil.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-moment',
+    name: 'Gelenk mit Moment gezählt',
+    wrongFormula: T`\text{Gelenk: } 3`,
+    why: {
+      detailed: T`Ein Gelenk lässt die Teile **gegeneinander drehen**. Es überträgt darum Kräfte, aber **kein Moment**.`,
+      short: 'Gelenk: kein Moment.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-einteilig',
+    name: 'Mit 3 statt 3n Gleichungen gerechnet',
+    wrongFormula: T`f = 3 - a - z`,
+    why: {
+      detailed: T`Jedes Teil hat **drei** Gleichgewichtsbedingungen. Bei $n$ Teilen sind es $3n$ Gleichungen: $f = 3n - a - z$.`,
+      short: 'n Teile, 3n Gleichungen.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-z-vergessen',
+    name: 'Zwischenreaktionen vergessen',
+    wrongFormula: T`f = 3n - a`,
+    why: {
+      detailed: T`Trennt man die Teile, kommen die Kräfte in den Verbindungen als **neue Unbekannte** dazu: die Kräfte in jedem Gelenk und in jedem Pendelstab zwischen zwei Teilen. Sie gehören als $z$ in $f = 3n - a - z$.`,
+      short: 'Die Kräfte in den Verbindungen sind Unbekannte.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-pendelstab',
+    name: 'Pendelstab doppelt gezählt',
+    wrongFormula: T`\text{Zugband als Teil und als Verbindung}`,
+    why: {
+      detailed: T`Ein unbelasteter Stab mit einem Gelenk an jedem Ende (Pendelstab, etwa ein Zugband) zählt **entweder** als Verbindung mit einer Kraft längs des Stabs **oder** als eigenes Teil mit seinen beiden Gelenken. Beides gibt dasselbe $f$, nur mischen darf man es nicht.`,
+      short: 'Pendelstab: Verbindung oder Teil, nicht beides.',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenk-wackelt',
+    name: 'Gelenk für eine Bewegung gehalten',
+    wrongFormula: T`\text{Gelenk, also beweglich}`,
+    why: {
+      detailed: T`Ein Gelenk allein macht ein Tragwerk nicht beweglich: Halten die Lager beide Teile fest, können sie sich auch im Gelenk nicht gegeneinander drehen. Ob etwas wackelt, sagen das Abzählen und der Blick auf die Ausnahmefälle.`,
+      short: 'Ein Gelenk allein wackelt nicht.',
+    },
+  },
+  // ---------------------------------------------------------------- Gelenkträger entwerfen (Stufe 5, nur im Lehrbuch)
+  {
+    id: 'tm-bestimmt-gelenke-zahl',
+    name: 'Falsche Zahl von Gelenken',
+    wrongFormula: T`a = 5\colon\ 3\ \text{Gelenke}`,
+    why: {
+      detailed: T`Jedes Gelenk macht aus einem Teil zwei: drei Gleichungen mehr, zwei Zwischenreaktionen mehr. Rechne aus, um wie viel jedes Gelenk $f$ ändert, und wie viele Gelenke es braucht, bis $f = 0$ ist. Mit zu wenigen bleibt der Träger statisch unbestimmt, mit zu vielen wird er verschieblich.`,
+      short: 'Was ändert ein Gelenk an f?',
+    },
+  },
+  {
+    id: 'tm-bestimmt-gelenke-lage',
+    name: 'Gelenke an falscher Stelle',
+    wrongFormula: T`\text{zwei Gelenke im Endfeld am Festlager}`,
+    why: {
+      detailed: T`Die Zahl der Gelenke stimmt, aber sie liegen so, dass ein Teil **nicht ganz gehalten** ist, etwa weil es ohne eigenes Lager an einem Gelenk hängt oder weil zwei Teile nur an Gelenken und einem Lager auf **einer Geraden** hängen: Dann wackelt der Träger, und ein anderes Teil hat ein Lager zu viel. Geh vom festen Ende aus Teil für Teil: Jedes Teil muss mit seinen Lagern und den Gelenken zu schon festen Teilen ganz gehalten sein.`,
+      short: 'Teil für Teil prüfen, ob es gehalten ist.',
+    },
+  },
 ]
 
 // Fehler beim Freischneiden, die seit Schritt 2d-3 auch in den Lagerkraft-Aufgaben vorkommen (erster Schritt ab Stufe 3,
