@@ -1,4 +1,4 @@
-import { machineFigureId, tensileFigureId } from '../wk/figures.ts'
+import { forceFigureId, machineFigureId, specimenFigureId, tensileFigureId } from '../wk/figures.ts'
 import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/generators/hebel.ts'
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
@@ -786,6 +786,110 @@ Die Schutztür schützt die Menschen vor Bruchstücken (Ergänzung: Beim Bruch f
       'wk-zv-ma-antrieb',
       'wk-zv-ma-bedienung',
       'wk-zv-ma-verwechselt',
+    ],
+  },
+  // ---------------------------------------------------------------- Zugversuch: Proben und Schraubenklassen (Schritt 4b-1)
+  {
+    id: 'wk-zv-proben',
+    topic: ZUG,
+    title: 'Proben und Proportionalstäbe',
+    level: 1,
+    figures: [specimenFigureId('beide', {}, true), specimenFigureId('flach', { a0: 4, b0: 20, l0: 50.5 })],
+    rules: [],
+    formulas: [T`\text{kurz: } L_0 = 5\,d_0 = 5{,}65\sqrt{S_0}`, T`\text{lang: } L_0 = 10\,d_0 = 11{,}3\sqrt{S_0}`, T`\text{Flachprobe: } S_0 = a_0 \cdot b_0`],
+    memo: 'Rundproben haben Gewindeköpfe, Flachproben Schulterköpfe. Die Köpfe sind dicker, damit die Probe im Prüfbereich bricht und nicht im Spannzeug. Die Messlänge liegt zwischen zwei Marken im Prüfbereich. Beim Proportionalstab hängt sie an der Dicke der Probe: kurz fünfmal, lang zehnmal der Durchmesser.',
+    note: T`Bei Rundproben gibt es beide Formen: $5\,d_0$ und $5{,}65\sqrt{S_0}$ liefern fast dieselbe Länge, denn $\sqrt{S_0} = d_0\sqrt{\pi/4} \approx 0{,}886\,d_0$. Flachproben haben keinen Durchmesser; für sie gilt nur die Form mit dem Querschnitt $S_0 = a_0 \cdot b_0$ aus Dicke und Breite. Fünfmal die Breite wäre falsch, denn die Dicke gehört mit zum Querschnitt.
+Warum überhaupt Proportionalstäbe (Ergänzung)? Bis zur Höchstkraft dehnt sich die Probe überall gleich, danach nur an der Einschnürung. Bindet man die Messlänge an die Dicke, fällt die Einschnürung bei dicken und dünnen Proben gleich ins Gewicht, und die Bruchdehnungen werden vergleichbar. Der Index nennt den Stab: $A_5$ beim kurzen, $A_{10}$ beim langen; $A_{10}$ ist meist kleiner.
+Zugfestigkeit und Streckgrenze hängen nicht von Form und Größe der Probe ab: Sie sind Spannungen, also auf den Querschnitt bezogen.`,
+    when: 'Wenn die Messlänge einer Probe, ihr Querschnitt oder die Bruchdehnung eines Proportionalstabs gefragt ist.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-messlaenge', level: 1, seed: 1, sub: 'rund' } },
+      { wk: { course: ZUG, kind: 'zv-messlaenge', level: 2, seed: 2, sub: 'flach' } },
+      { wk: { course: ZUG, kind: 'zv-messlaenge', level: 3, seed: 3, sub: 'bruch' } },
+    ],
+    errors: [
+      'wk-mis-zv-pr-ganze-probe',
+      'wk-mis-zv-pr-kopf-fest',
+      'wk-mis-zv-pr-flach-5b',
+      'wk-mis-zv-pr-faktor',
+      'wk-mis-zv-pr-ohne-wurzel',
+      'wk-mis-zv-pr-form-rm',
+      'wk-zv-pr-lang-kurz',
+      'wk-zv-pr-wurzel-d',
+      'wk-zv-pr-radius',
+      'wk-zv-pr-umgestellt',
+      'wk-zv-pr-umfang',
+      'wk-zv-pr-kreis',
+      'wk-zv-pr-breite-quadrat',
+      'wk-zv-pr-breite',
+      'wk-zv-pr-ohne-wurzel',
+      'wk-zv-pr-faktor-rund',
+    ],
+  },
+  {
+    id: 'wk-zv-schrauben',
+    topic: ZUG,
+    title: 'Festigkeitsklassen von Schrauben',
+    level: 1,
+    rules: [],
+    formulas: [T`x.y: \quad R_m = 100 \cdot x\ \mathrm{N/mm^2}`, T`R_e = 10 \cdot x \cdot y\ \mathrm{N/mm^2}`, T`\frac{R_e}{R_m} = \frac{y}{10}`],
+    memo: 'Die Klasse x.y auf dem Kopf einer Schraube ist keine Kommazahl, sondern zwei Angaben: Die erste Zahl nennt die Zugfestigkeit in Hundertern N/mm², die zweite das Verhältnis von Streckgrenze zu Zugfestigkeit in Zehnteln. Belasten darf man eine Schraube höchstens bis zur Streckgrenze; darüber fließt sie und längt sich bleibend.',
+    note: T`Beispiel 8.8: $R_m = 100 \cdot 8 = 800\,\mathrm{N/mm^2}$, $\frac{R_e}{R_m} = 0{,}8$, also $R_e = 640\,\mathrm{N/mm^2}$, nicht 880. Rückwärts: $x = \frac{R_m}{100}$ und $y = 10 \cdot \frac{R_e}{R_m}$.
+Die Klasse beschreibt den Werkstoff, nicht die Größe der Schraube; sie nennt auch keine Dehnung.
+Auslegen: Die größte Kraft bis zur Streckgrenze ist $F = R_e \cdot S_0$. Wer mit $R_m$ rechnet, bekommt eine Schraube, die sich längst bleibend gelängt hat; reißen würde sie erst bei $R_m$. Bei den festen Klassen ab 8.8 ist $R_e$ eine Dehngrenze $R_{p0,2}$, dort bleiben schon $0{,}2\,\%$ (Ergänzung). Um eine Klasse zu wählen, vergleicht man die Spannung $\sigma = \frac{F}{S_0}$ mit $R_e$ jeder Klasse. Die erste Zahl allein ordnet nicht nach der Streckgrenze: 4.8 hat mit $320\,\mathrm{N/mm^2}$ eine höhere als 5.6 mit $300\,\mathrm{N/mm^2}$.
+Ein kleines Streckgrenzenverhältnis heißt viel Abstand zwischen Fließbeginn und Höchstkraft: Der Werkstoff lässt sich gut umformen.`,
+    when: 'Wenn eine Festigkeitsklasse x.y gelesen, aus Kennwerten bestimmt oder für eine Last gewählt werden soll.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-schraube', level: 1, seed: 1, sub: 'lesen' } },
+      { wk: { course: ZUG, kind: 'zv-schraube', level: 2, seed: 2, sub: 'zurueck' } },
+      { wk: { course: ZUG, kind: 'zv-schraube', level: 3, seed: 3, sub: 'auswahl' } },
+    ],
+    errors: [
+      'wk-mis-zv-sk-880',
+      'wk-mis-zv-sk-erste-streck',
+      'wk-mis-zv-sk-zweite-dehnung',
+      'wk-mis-zv-sk-groesse',
+      'wk-mis-zv-sk-bis-rm',
+      'wk-mis-zv-sk-re-reisst',
+      'wk-zv-sk-zahl',
+      'wk-zv-sk-vertauscht',
+      'wk-zv-sk-faktor',
+      'wk-zv-sk-kehrwert',
+      'wk-zv-sk-y-streck',
+      'wk-zv-sk-y-zehntel',
+      'wk-zv-sk-y-rest',
+      'wk-zv-sk-nach-rm',
+      'wk-zv-sk-zu-schwach',
+    ],
+  },
+  {
+    id: 'wk-zv-umrechnen',
+    topic: ZUG,
+    title: 'Kraft und Verlängerung verschiedener Proben',
+    level: 1,
+    figures: [forceFigureId(STEEL_CARD, [{ s0: 50, l0: 50 }, { s0: 100, l0: 50 }, { s0: 50, l0: 100 }], 'max')],
+    rules: [],
+    formulas: [T`F = \sigma \cdot S_0`, T`\Delta L = \varepsilon \cdot L_0`, T`\frac{F_B}{F_A} = \frac{S_{0,B}}{S_{0,A}}, \quad \frac{\Delta L_B}{\Delta L_A} = \frac{L_{0,B}}{L_{0,A}}`],
+    memo: 'Proben aus demselben Werkstoff haben dieselbe σ-ε-Kurve. An derselben Stelle der Kurve haben sie dieselbe Spannung und Dehnung: k-facher Querschnitt heißt k-fache Kraft, k-fache Messlänge k-fache Verlängerung. Das gilt bis zur Höchstkraft.',
+    note: T`Der Querschnitt gehört zur Kraft, die Messlänge zur Verlängerung, nie über Kreuz. Hat B einen anderen Durchmesser, wächst die Fläche mit dem Quadrat: doppelter Durchmesser, vierfache Fläche und vierfache Kraft. Ist nur ein Maß anders, bleibt die andere Größe gleich.
+Im Bild steigt die Kraft-Verlängerungs-Kurve einer dicken Probe steiler als die einer dünnen; „Spannung und Dehnung“ zeigt, dass beide als σ-ε-Kurve aufeinanderliegen. Der E-Modul gehört zum Werkstoff, nicht zur Probe.
+Nach der Höchstkraft schnürt die Probe nur an einer Stelle ein. Dieses Stück wird bei längerer Messlänge nicht länger, darum wächst die Verlängerung bis zum Bruch nicht mehr mit $L_0$ (Ergänzung).`,
+    when: 'Wenn aus Kraft und Verlängerung einer Probe die Werte einer anderen Probe aus demselben Werkstoff gefragt sind.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-umrechnen', level: 1, seed: 1 } },
+      { wk: { course: ZUG, kind: 'zv-umrechnen', level: 2, seed: 2 } },
+      { wk: { course: ZUG, kind: 'zv-umrechnen', level: 3, seed: 3 } },
+    ],
+    errors: [
+      'wk-mis-zv-kv-steifer',
+      'wk-mis-zv-kv-bis-bruch',
+      'wk-mis-zv-kv-dicker-laenger',
+      'wk-zv-kv-gleich',
+      'wk-zv-kv-umgekehrt',
+      'wk-zv-kv-vertauscht',
+      'wk-zv-kv-beide',
+      'wk-zv-kv-quadrat',
+      'wk-zv-kv-durchmesser',
     ],
   },
   // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)

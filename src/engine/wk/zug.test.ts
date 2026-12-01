@@ -195,6 +195,13 @@ const FORBIDDEN: readonly RegExp[] = [
   /Spannzeug misst/i,
   /höherer Festigkeit verformt sich unter derselben Last elastisch weniger/i,
   /fällt auch die wahre Spannung/i,
+  // seit Schritt 4b-1 (Regeln §7: Klasse 8.8 mit R_e = 880)
+  /8\.8 ist die Streckgrenze \$?880/i,
+  /Messlänge \$?L_0\$? ist die ganze Länge/i,
+  /Flachprobe ist die Messlänge fünfmal die Breite/i,
+  /zweite Zahl der Festigkeitsklasse gibt die Bruchdehnung/i,
+  /bis zu ihrer Zugfestigkeit nicht bleibend/i,
+  /dickere Probe aus demselben Werkstoff hat einen größeren E-Modul/i,
 ]
 
 describe('Zugversuch: verbotene richtige Antworten', () => {
@@ -398,7 +405,8 @@ function expectedOf(calc: Calc, step: GuidedStep, index: number): Expected | nul
 
 const calcsOf = (level: Level, kind: string, count: number) => {
   const out: Calc[] = []
-  for (let s = 0; out.length < count && s < count * 6; s++) {
+  // seit 4b-1 acht Rechenarten im Thema: weiter suchen
+  for (let s = 0; out.length < count && s < count * 10; s++) {
     const ref = { level, seed: GENERATED_MIN + 31 * s }
     if (WK_CALCS.generatorOf(COURSE, ref)?.kind !== kind) continue
     const calc = WK_CALCS.generatedCalc(COURSE, ref)

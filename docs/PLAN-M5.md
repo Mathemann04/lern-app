@@ -630,9 +630,21 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      `wk-zv-maschine`. Abwechslung gemessen 66, 89 und 78 Formen unter 200. Ergänzungen (ab Vertiefung, `ref: Ergänzung`): warum ein
      Extensometer statt des Wegs der Traverse, warum Schäden vorher prüfen, wovor die Schutztür schützt, warum die Einschnürung erst nach
      $R_m$ beginnt, warum $A_{10} < A_5$, festerer Stahl ist nicht steifer, Vermessen und Bruchstücke beim Auswerten.
-   - **4b:** Proben und Schraubenklassen (Schemata 8, 9, 12: Proportionalstab rund und flach, x.y lesen und rückwärts,
-     Kraft-Verlängerung umrechnen), Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen,
-     gleiche Last bei anderem Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
+   - Schritt 4b geteilt (01.12.2026, damit jeder Teil sicher in eine Sitzung passt; docs/ENTSCHEIDUNGEN.md):
+   - **4b-1 (fertig, 01.12.2026, lokal ohne GitHub):** Unterthema „Proben und Schraubenklassen“ (`proben`, alle Stufen). Engine
+     `wk/specimen.ts` (Proportionalstäbe, Festigkeitsklassen 4.6 bis 12.9, Kraft und Verlängerung einer Probe aus der σ-ε-Kurve bis zur
+     Höchstkraft). Bild „Probe“ `wk-pr:…` (Rundprobe mit Gewindeköpfen bzw. Flachprobe mit Schulterköpfen, Messlänge zwischen zwei Marken,
+     Querschnitt daneben, Maße mit Wert oder „?“) und Bild „Kraft und Verlängerung“ `wk-kv:…` (ein bis drei Proben aus demselben Werkstoff
+     bis zur Höchstkraft, Knopf „Spannung und Dehnung“: die Kurven gleiten in 1,2 s auf eine σ-ε-Kurve). Rechenarten (je mit Gewicht 0,5):
+     `zv-messlaenge` (Schema 8: G Rundprobe vorwärts und rückwärts; V Flachprobe und Rundprobe über $\sqrt{S_0}$; K Flachprobe mit
+     $A_5$ bzw. $A_{10}$ aus $L_u$, Breite für eine gewünschte Messlänge), `zv-schraube` (Schema 9: G $R_m$ oder $R_e$ lesen; V Klasse aus
+     $R_m$ und $R_e$, Streckgrenzenverhältnis; K größte Kraft ohne bleibende Verformung, schwächste ausreichende Klasse wählen),
+     `zv-umrechnen` (Schema 12: G ein Maß anders, V beide, auch über Durchmesser; K zwei Rundproben als Proportionalstäbe, erst $L_0$ von
+     B). 25 neue Fehler (`wk-zv-pr-…`, `wk-zv-sk-…`, `wk-zv-kv-…`; 79 im Thema), 18 Wissensfragen (`bank/zug3.ts`, 126–131, 226–231,
+     326–331; jetzt 31 je Stufe), 15 Denkfehler (69), drei Lernkarten (`wk-zv-proben`, `wk-zv-schrauben`, `wk-zv-umrechnen`).
+     Abwechslung des Themas gemessen in `zug.test.ts`, je Rechenart in `zugProben.test.ts`.
+   - **4b-2:** Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen, gleiche Last bei anderem
+     Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
    - **4c:** Klausuraufgabe 3 „Zugversuch“ (10 Punkte: Kennwerte aus Messwerten, Kurve deuten, Schraubenklasse). „Hoch“.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
@@ -871,6 +883,22 @@ Traverse verwechselt** (`wk-zv-ma-traverse`), **Kraftmesszelle und Extensometer 
 Messgerät verwechselt** (`wk-zv-ma-spannzeug`), **Lastrahmen mit einer Traverse verwechselt** (`wk-zv-ma-rahmen`), **Motor und Steuerung
 verwechselt** (`wk-zv-ma-antrieb`), **Steuerung, Software und Handbedienung verwechselt** (`wk-zv-ma-bedienung`), sonst **Teile der Maschine
 verwechselt** (`wk-zv-ma-verwechselt`).
+
+Seit Schritt 4b-1 (Proben und Schraubenklassen, `errorRulesProben.ts`; jede Antwort gegen die Formel ihres Fehlers in
+`src/engine/wk/zugProben.test.ts`). Proportionalstab: **kurzen und langen Stab verwechselt** (`wk-zv-pr-lang-kurz`), **Wurzel aus dem
+Durchmesser** (`wk-zv-pr-wurzel-d`, $5\sqrt{d_0}$), **Radius statt Durchmesser** (`wk-zv-pr-radius`), **beim Umstellen malgenommen statt
+geteilt** (`wk-zv-pr-umgestellt`), **Umfang statt Fläche** (`wk-zv-pr-umfang`, $2\,(a_0 + b_0)$), **Kreisformel bei der Flachprobe**
+(`wk-zv-pr-kreis`), **nur mit der Breite gerechnet** (`wk-zv-pr-breite-quadrat`, $b_0^2$), **fünfmal die Breite** (`wk-zv-pr-breite`),
+**Wurzel aus dem Querschnitt vergessen** (`wk-zv-pr-ohne-wurzel`), **Faktor der Rundprobe vor die Wurzel** (`wk-zv-pr-faktor-rund`,
+$5\sqrt{S_0}$, umgekehrt $5{,}65\,d_0$). Schraubenklassen: **Klasse als Kommazahl** (`wk-zv-sk-zahl`, 8.8 als 880), **$R_m$ und $R_e$
+vertauscht** (`wk-zv-sk-vertauscht`), **Faktor 10 vergessen** (`wk-zv-sk-faktor`), **Verhältnis umgedreht** (`wk-zv-sk-kehrwert`),
+**Streckgrenze statt Verhältnis als zweite Zahl** (`wk-zv-sk-y-streck`), **Verhältnis nicht mal 10** (`wk-zv-sk-y-zehntel`), **Abstand statt Verhältnis** (`wk-zv-sk-y-rest`, $10 \cdot (R_m - R_e)/R_m$), **Klasse nach
+der Zugfestigkeit gewählt** (`wk-zv-sk-nach-rm`), **Streckgrenze knapp unter der Spannung** (`wk-zv-sk-zu-schwach`). Umrechnen: **Wert
+unverändert übernommen** (`wk-zv-kv-gleich`), **durch den Faktor geteilt** (`wk-zv-kv-umgekehrt`), **Querschnitt und Messlänge
+vertauscht** (`wk-zv-kv-vertauscht`), **beide Faktoren auf eine Größe** (`wk-zv-kv-beide`), **Faktor quadriert** (`wk-zv-kv-quadrat`),
+**Faktor der Durchmesser statt der Querschnitte** (`wk-zv-kv-durchmesser`). Wieder genutzt: Kreisfläche (`wk-zv-kreis-…`), Bruchdehnung
+(`wk-zv-neue-laenge`, `wk-zv-mw-a-lu`, `wk-zv-dehnung-zahl`, `wk-zv-dehnung-kehrwert`), Spannung (`wk-zv-kn`, `wk-zv-kehrwert`,
+`wk-zv-produkt`), $R_m$ statt $R_e$ (`wk-zv-rm-statt-re`).
 
 ## Offene Fragen an den Nutzer
 
