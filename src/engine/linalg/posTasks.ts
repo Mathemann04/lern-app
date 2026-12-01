@@ -298,6 +298,18 @@ function insertedLatex(c0: Rational, cs: readonly Rational[], params: readonly s
   return `${lhs} = ${show(d)}`
 }
 
+// Gleichwertige Gleichungen nach dem Einsetzen: cs · t + c0 = d mit denselben Lösungen (Vielfaches, z. B. 6k − 7 = −1 und 8k − 9 = −1
+// mit k = 1; Fund der Prüfung von M13 Schritt 10). Fällt jeder Parameter weg, zählt der Rechenfehler selbst (wie bei Gauß).
+function sameSolutions(a: { readonly c0: Rational; readonly cs: readonly Rational[] }, b: { readonly c0: Rational; readonly cs: readonly Rational[] }, d: Rational): boolean {
+  if (a.cs.every(isZero) || b.cs.every(isZero)) return false
+  const u = [...a.cs, ratSub(a.c0, d)]
+  const v = [...b.cs, ratSub(b.c0, d)]
+  const i = u.findIndex((x) => !isZero(x))
+  if (isZero(v[i])) return false
+  const k = ratDiv(v[i], u[i])
+  return u.every((x, j) => ratEq(m(k, x), v[j]))
+}
+
 // Gerade bzw. Ebene in Parameterform zeilenweise in eine Koordinatenform n · x = d einsetzen
 export function insertStep(
   rng: Rng,
@@ -313,7 +325,9 @@ export function insertStep(
   cands.push({ c0: vecDot(o.n, rot(o.p)), cs: o.dirs.map(([, v]) => vecDot(o.n, rot(v))), rule: 'gl-insert-swapped' })
   const neg = o.n.findIndex((c, i) => ratSign(m(c, o.p[i])) < 0)
   if (neg >= 0) cands.push({ c0: ratSub(c0, m(rat(2), m(o.n[neg], o.p[neg]))), cs, rule: 'vec-sign-slip' })
-  const wrongs: Wrong[] = rng.shuffle(cands.filter((x) => !(ratEq(x.c0, c0) && sameRats(x.cs, cs))).map((x) => ({ content: math(insertedLatex(x.c0, x.cs, params, o.d)), rule: x.rule })))
+  const wrongs: Wrong[] = rng.shuffle(
+    cands.filter((x) => !(ratEq(x.c0, c0) && sameRats(x.cs, cs)) && !sameSolutions(x, { c0, cs }, o.d)).map((x) => ({ content: math(insertedLatex(x.c0, x.cs, params, o.d)), rule: x.rule })),
+  )
   const eq = insertedLatex(c0, cs, params, o.d)
   const rows = o.p.map((x, i) => termsLatex([...o.dirs.map(([t, v]) => [v[i], t] as const), [x, '']]))
   const subst = `${substLatex(o.n, rows)} = ${show(o.d)}`

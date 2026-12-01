@@ -49,7 +49,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   (`isFinishedValue`); typische Fehler aus den falschen Werten der letzten Auswahl.
 - Tests: `limitTestKit.ts` mit einer Datei je Baustein (`limitTasks.<baustein>.test.ts`, laufen parallel; Gegenprobe mit
   Kommazahlen nahe der Stelle bzw. für große x, Schritte, Formeln lesbar, Abwechslung 100 unter 200, keine über 3 %),
-  `limitTasks.test.ts` (Reihen gegen die Ableitungen der Engine, jeder Fehler kommt vor und steht auf einer Karte),
+  `limitTasks.test.ts` (Reihen gegen die Ableitungen der Engine, jeder Fehler kommt vor und steht auf einer Karte, Katalogbeispiele mit Endwert zeigen numerisch einen falschen Wert),
   `limitEngine.test.ts` (freier Modus).
   Nach der Prüfung vom 15.11.2026: Formschritte lassen falsche Antworten weg, die genau das Ergebnis behaupten (`result`),
   `limitTestKit.ts` prüft je 200 Aufgaben, dass keine falsche Zahl oder Formel gleichwertig zur richtigen ist (außer

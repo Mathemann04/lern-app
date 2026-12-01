@@ -549,7 +549,7 @@ function MockResultView({ info, session, exam }: { info: MockInfo; session: Mock
                 {t.task.no}. {taskTitle(subject, t.task.block)}
               </span>
               <span className="shrink-0 tabular-nums">
-                {decimal(t.result.points)} / {t.result.max}
+                {decimal(t.result.points)} / {decimal(t.result.max)}
               </span>
             </li>
           ))}

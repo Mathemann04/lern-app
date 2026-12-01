@@ -58,7 +58,7 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
     nach `mgl-mult-side` in c) zählt X von derselben Seite als Folgefehler. Buchstaben von a) und c) verschieden. 8 bis 12
     Punkte.
   - Aufgabe 9 `vectors.ts` (M13 Schritt 1c): gemeinsame Vektoren a, b fest, c mit Parameter in einem Eintrag (`pickTriple`,
-    `withParam`, `names` aus `spatTasks.ts`). a) spitz oder stumpf je nach Parameter (`angleSteps`: Bedingung nur Auswahl,
+    `withParam`, `names` aus `spatTasks.ts`). a) spitz oder stumpf je nach Parameter (`angleSteps`: ohne Wert mit 0° oder 180° im Lösungsbereich, `parallelAt`; Bedingung nur Auswahl,
     Ungleichung `final`), b) komplanar (`sarrusStep` 2, Wert `final`), c) in etwa der Hälfte Volumen von Spat oder Tetraeder
     mit Betrag und zwei Lösungen (`volumeSteps`, mehrere V probiert; nur die Lösungen, 2,5, ohne die Frage nach der
     Gleichung: Deren Antworten zeigten das Spatprodukt aus b), d) Fläche von Dreieck oder Parallelogramm aus a und b
@@ -73,7 +73,7 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
     `final` nur bei ausgerechnetem Ergebnis (Abstand, Schnittpunkt, Punkt, Lösungen), nicht bei der Lage (raten) und nicht
     bei meetLines (Wert von a und Schnittpunkt sind zwei Ergebnisse).
     `withoutResults`: Fragen ab der zweiten nur mit der ersten Zeile, frühere Ergebnisse daraus entfernt („$t = -2$“ →
-    „$t$“, „$\overrightarrow{KL} = (…)$“ → Name), Koordinatenform nach „alles auf eine Seite“ weg; Gleichungen mit Parameter
+    „$t$“, „$\overrightarrow{KL} = (…)$“ → Name), Koordinatenform nach „alles auf eine Seite“ weg (dafür „auf die linke Seite, sodass rechts 0 steht“, sonst gälte die Gegenzahl auch; M13 Schritt 10); Gleichungen mit Parameter
     (`SELECT_ONLY`) nur zum Auswählen.
   - Test für alle Mathe-Aufgaben: Keine Frage enthält das Ergebnis einer früheren Frage desselben Teils (lange rechte Seiten
     und kurze Werte wie `$t = -2$`); fand auch in Aufgabe 13 „Für welche $a$ ist $\det A = 0$?“ (jetzt neutral).

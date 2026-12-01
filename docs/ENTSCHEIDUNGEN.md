@@ -3900,6 +3900,25 @@ Neue Entscheidungen unten anfügen.
     Beim Anfahren aus dem Stand statt „Faktor 2 vergessen“ (passt nicht zu $v = a\,t$) der Fehler „Kehrwert“. Satzbau der Bausteine
     geglättet (Fürwort der Kabine, „vor dem Halt“ statt Erdgeschoss, „Der Bremsweg bliebe gleich“), die Frage zum Gegengewicht sagt
     jetzt: Der Motor hebt den Unterschied der Gewichtskräfte und beschleunigt beide Massen.
+- 01.12.2026 (M13 Schritt 10, Spur A, lokal ohne GitHub, Sitzung entschieden): **Abschluss von M13.** Befunde und Umfang der
+  Prüfung in docs/PLAN-M13.md unter „Abschluss: so gebaut“.
+  - **Intervalle auch in der Kurvendiskussion nach außen gedreht** (wie seit 5a-1 bei „Funktionen“), weil in der ganzen Probeklausur
+    sonst beide Schreibweisen nebeneinander standen und „(0, 1)“ leicht mit einem Punkt zu verwechseln ist. Die Texte sagen jetzt
+    „Klammer nach innen“ (Wert gehört dazu) und „Klammer nach außen“, weil „eckig“ und „rund“ nicht mehr passen.
+  - **Stufenform ohne Lösung:** Wie am 13.11.2026 entschieden, zählt dort der Rechenfehler selbst; neu fällt aber jede falsche
+    Tabelle weg, deren Zeilen nur Vielfache der richtigen sind (das ist keine falsche Rechnung). Gilt für das Gauß-Verfahren und die
+    Gleichungssysteme mit Parameter, also auch in der Tätigkeit.
+  - **Gleichungen nach dem Einsetzen:** Eine falsche Gleichung mit derselben Lösung fällt weg; fällt der Parameter weg (Widerspruch),
+    zählt der Rechenfehler selbst, wie beim Gauß-Verfahren.
+  - **Spitz oder stumpf mit Parameter (Aufgabe 9):** Aufgaben, bei denen im Lösungsbereich ein Wert mit $0°$ oder $180°$ liegt,
+    werden verworfen, statt festzulegen, ob $0°$ „spitz“ heißt.
+  - **Nicht geändert:** Name und Zeichen im Vorzeichen-Streifen stehen in sehr schmalen Feldern dicht beieinander (sie überdecken
+    sich nicht); „ungeschickt als Bruch“ bleibt eine gleichwertige Antwort als Irrweg; Folgefehler wie geplant (Aufgabe 6 ohne
+    Folgefehler bei der Monotonie, Aufgabe 13 nach $\det A = 0$ mit dem richtigen Wert).
+  - **Andere Aufgaben unter alten Nummern:** Wo eine Aufgabe ohne den behobenen Fehler so nicht mehr gebaut wird, baut die
+    Nummer jetzt eine andere (Aufgaben 9 bis 11 und Tätigkeiten der linearen Algebra; Probeklausur „Nur lineare Algebra“ Nr. 1 an
+    zweiter Stelle). Richtige Mathematik geht vor; eine gerade laufende Probeklausur mit so einer Aufgabe ist sehr selten.
+  - **Angehalten nach M13** (docs/SPUREN.md): Wie es mit Spur A weitergeht, entscheidet der Nutzer (Frage in PLAN-M13.md).
 - 01.12.2026: M11 Schritt 3a (Spur C, lokal ohne GitHub), Sitzung entschieden:
   - **Schritt 3 dreigeteilt:** 3a „Statische Bestimmtheit“, 3b mehrteilige Tragwerke mit Zahlen (Stufe 4), 3c Stufe 5 mit Buchstaben
     und Ausnahmewinkel. Die Bestimmtheit zuerst, weil jede mehrteilige Aufgabe mit dem Abzählen beginnt und 3b dieselbe Rechnung

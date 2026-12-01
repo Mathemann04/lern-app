@@ -480,6 +480,17 @@ describe('Klausuraufgabe Vektoren mit Parameter', () => {
         expect(Math.sign(dot3(vectorsAt(task, inside)[index(partner[1])], vectorsAt(task, inside)[2])), task.form).toBe(want)
         expect(Math.sign(dot3(vectorsAt(task, outside)[index(partner[1])], vectorsAt(task, outside)[2])), task.form).toBe(-want)
       }
+      // kein Wert mit 0° bzw. 180° im Lösungsbereich (Prüfung von M13 Schritt 10, z. B. Nummer 55 und 57): c(t) × x nie 0 dort
+      const x0 = vectorsAt(task, 0)[index(partner[1])]
+      const cr0 = cross3(x0, vectorsAt(task, 0)[2])
+      const cr1 = cross3(x0, vectorsAt(task, 1)[2])
+      const k = cr1.findIndex((v, i) => Math.abs(v - cr0[i]) > 1e-12)
+      expect(k >= 0 || cr0.some((v) => Math.abs(v) > 1e-12), task.form).toBe(true)
+      if (k >= 0) {
+        const tp = -cr0[k] / (cr1[k] - cr0[k])
+        const parallel = cr0.every((v, i) => Math.abs(v + tp * (cr1[i] - v)) < 1e-9)
+        if (parallel) expect(rel * (tp - bound) > 0, `${seed} ${task.form}`).toBe(false)
+      }
       // b) komplanar: Spatprodukt 0
       const t0 = get('b-parameter')[0].values[0]
       const [a, b, c] = vectorsAt(task, t0)
@@ -532,6 +543,42 @@ describe('Klausuraufgabe Geraden und Ebenen', () => {
       }
     }
     expect([...kinds].sort()).toEqual(['distLines', 'distParallel', 'distPointLine', 'distPointPlane', 'meetLinePlane', 'meetLines', 'posLines'])
+  })
+
+  // Prüfung von M13 Schritt 10: beim Durchstoßpunkt hatten falsche Gleichungen dieselbe Lösung (Nummer 5: 6k − 7 = −1 und
+  // 8k − 9 = −1), und „alles auf eine Seite“ ohne die Seite ließ die Gegenzahl auch gelten (Nummer 39)
+  it('nach dem Einsetzen hat keine falsche Gleichung dieselbe Lösung; „alles auf eine Seite“ nennt die Seite', () => {
+    // Lösung einer Gleichung in einem Parameter: f(t) = links − rechts ist linear
+    const solution = (content: string): number | null => {
+      const m = /^\$(.+) = (.+)\$$/.exec(content.trim())
+      if (!m) return null
+      const letters = new Set(content.replace(/\\[a-z]+/g, '').match(/[a-z]/g) ?? [])
+      if (letters.size !== 1) return null
+      const param = [...letters][0]
+      const sides = [m[1], m[2]].map((s) => parseLatex(s))
+      if (!sides.every((p) => p.ok)) return null
+      const f = (t: number) => sides.map((p) => (p.ok ? evaluate(p.expr, { [param]: t }) : NaN)).reduce((l, r) => l - r)
+      const slope = f(1) - f(0)
+      return Math.abs(slope) < 1e-12 ? null : -f(0) / slope
+    }
+    let checked = 0
+    for (const seed of Array.from({ length: 300 }, (_, i) => i + 1)) {
+      const task = mathExamTask(GEO_EXAM_TASK, seed)!
+      for (const [id, { build, option }] of truthOf(task)) {
+        const item = itemsOf(task).find((it) => it.id === id)!
+        if (/alles auf eine Seite/.test(item.question)) expect(item.question, `${seed} ${id}`).toMatch(/alles auf die linke Seite|alles auf eine Seite: \$/)
+        if (!id.endsWith('einsetzen')) continue
+        const right = solution(option.content)
+        if (right === null) continue
+        for (const o of build.options) {
+          if (o.id === option.id) continue
+          const s = solution(o.content)
+          if (s !== null) expect(Math.abs(s - right) > 1e-9, `${seed} ${id}: ${o.content} wie ${option.content}`).toBe(true)
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(50)
   })
 })
 

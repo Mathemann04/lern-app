@@ -61,6 +61,29 @@ describe('Grenzwerte: Fehler und Lernkarten', () => {
       expect([...(rule.wrongFormula + rule.why.detailed)].some((ch) => ch.charCodeAt(0) < 32), rule.id).toBe(false)
     }
   })
+  // Seit M13 Schritt 10: zwei Beispiele zeigten den richtigen Grenzwert ($x \ln x \to 0$, $\frac{1}{x} - \frac{1}{\sin x} \to 0$)
+  it('jedes Katalogbeispiel mit Endwert zeigt einen falschen Grenzwert (numerisch nahe der Stelle)', () => {
+    // Funktion des Beispiels, Stelle nahe dem Grenzwert, angezeigter Wert; der Ausschnitt sichert, dass es dasselbe Beispiel ist
+    const cases: Record<string, { part: string; f: (x: number) => number; at: number; shown: number }> = {
+      'lim-zero-zero-one': { part: String.raw`\frac{\sin(2x)}{x}`, f: (x) => Math.sin(2 * x) / x, at: 1e-4, shown: 1 },
+      'lim-zero-num': { part: String.raw`\frac{e^{x} - 1}{x}`, f: (x) => Math.expm1(x) / x, at: 1e-4, shown: 0 },
+      'lim-exp-minus-infinity': { part: String.raw`e^{\frac{1}{x}}`, f: (x) => Math.exp(1 / x), at: -1e-2, shown: -Infinity },
+      'lim-arctan-side': { part: String.raw`\arctan t`, f: (t) => Math.atan(t), at: -1e6, shown: Math.PI / 2 },
+      'lim-zero-times-inf': { part: String.raw`x \sin\frac{2}{x}`, f: (x) => x * Math.sin(2 / x), at: 1e5, shown: 0 },
+      'lim-inf-minus-inf': { part: String.raw`\frac{1}{e^{x} - 1}`, f: (x) => 1 / x - 1 / Math.expm1(x), at: 1e-4, shown: 0 },
+      'lim-one-power-infinity': { part: String.raw`(1 + 2x)^{\frac{1}{x}}`, f: (x) => (1 + 2 * x) ** (1 / x), at: 1e-6, shown: 1 },
+      'lim-exp-exponent-zero': { part: String.raw`0^+} e^{\frac{1}{x}}`, f: (x) => Math.exp(1 / x), at: 1e-2, shown: 1 },
+      'lim-growth-order': { part: String.raw`\frac{x^3}{e^x}`, f: (x) => x ** 3 / Math.exp(x), at: 100, shown: Infinity },
+      'lim-inf-over-inf-one': { part: String.raw`\frac{\ln x}{x}`, f: (x) => Math.log(x) / x, at: 1e8, shown: 1 },
+    }
+    for (const [id, c] of Object.entries(cases)) {
+      const rule = LIMIT_ERROR_RULES.find((r) => r.id === id)
+      expect(rule?.wrongFormula, id).toContain(c.part)
+      const near = c.f(c.at)
+      if (Number.isFinite(c.shown)) expect(Math.abs(near - c.shown), id).toBeGreaterThan(0.1)
+      else expect(Math.abs(near), id).toBeLessThan(1e3)
+    }
+  })
   it('jede Karte der Aufgaben liegt im Ordner Grenzwerte, die Beispiele der Karten lassen sich bauen', () => {
     for (const task of all) for (const id of [...task.cards, ...task.steps.flatMap((s) => s.cards)]) expect(cardById(id)?.topic, id).toBe('grenzwerte')
     for (const card of cardsInTopic('grenzwerte'))

@@ -114,8 +114,20 @@ function rref(T: Tab): Rational[][] {
 const inconsistent = (A: Tab) => rref(A).some((r) => r.slice(0, -1).every(isZero) && !isZero(r[r.length - 1]))
 // gleichwertig: dieselben Zeilen bis auf Umformungen (gleiche reduzierte Stufenform). Ohne Lösung haben alle Tabellen mit
 // denselben Zeilen links dieselbe reduzierte Stufenform, egal was rechts steht; dort zählt der Rechenfehler selbst, und
-// nur genau dieselbe Tabelle fällt weg (Entscheidung in docs/ENTSCHEIDUNGEN.md, 13.11.2026)
-export const equivalent = (A: Tab, B: Tab) => (inconsistent(A) || inconsistent(B) ? sameTab(A, B) : sameTab(rref(A), rref(B)))
+// nur genau dieselbe Tabelle fällt weg (Entscheidung in docs/ENTSCHEIDUNGEN.md, 13.11.2026), dazu jede, deren Zeilen Vielfache der
+// Zeilen sind ($0\;0\;0 \mid -9$ statt $0\;0\;0 \mid -18$ ist auch eine richtige Stufenform; Prüfung von M13 Schritt 10)
+const scaledRows = (A: Tab, B: Tab) =>
+  A.length === B.length &&
+  A.every((r, i) => {
+    const s = B[i]
+    if (r.length !== s.length) return false
+    const j = r.findIndex((x) => !isZero(x))
+    if (j < 0) return s.every(isZero)
+    if (isZero(s[j])) return false
+    const k = ratDiv(s[j], r[j])
+    return r.every((x, l) => ratEq(ratMul(k, x), s[l]))
+  })
+export const equivalent = (A: Tab, B: Tab) => (inconsistent(A) || inconsistent(B) ? sameTab(A, B) || scaledRows(A, B) : sameTab(rref(A), rref(B)))
 export const rankOf = (vs: readonly (readonly Rational[])[]) => (vs.length === 0 ? 0 : rref(vs).filter((r) => r.some((x) => !isZero(x))).length)
 
 const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b))

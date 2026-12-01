@@ -5,7 +5,7 @@ import { evNumber, listText } from './tangentFns.ts'
 // Wertemenge und globale Extrema für die Kurvendiskussion mit e und ln (M13 Schritt 8b-2a, docs/PLAN-M13.md „Wertemenge und globale
 // Extrema: so gebaut“). Auf jedem Stück von D_f (bei x/ln x zwei Stücke links und rechts der Lücke) ist f stetig: Es nimmt alle Werte
 // zwischen dem kleinsten und dem größten an. Kandidaten sind die Höhen der Hoch- und Tiefpunkte (werden angenommen) und die Grenzwerte
-// an den Rändern (werden nur angenähert). Daraus kommen die Wertemenge (eckige Klammer an angenommenen Werten, runde an Grenzwerten und
+// an den Rändern (werden nur angenähert). Daraus kommen die Wertemenge (Klammer nach innen an angenommenen Werten, nach außen an Grenzwerten und
 // bei ±∞) und die globalen Extrema; die falschen Antworten rechnen dasselbe mit genau einem typischen Fehler (curveErrorRules.ts). Alles
 // exakt aus der Funktion (discFns.ts, discEdges.ts), Kommazahlen nur zum Vergleichen.
 
@@ -48,17 +48,17 @@ function piecesOf(fn: DFn, extrema: readonly DCrit[]): RPiece[] | null {
   const left = limCand(e.left.value, AT_LATEX[e.left.at])
   const right = limCand(e.right.value, AT_LATEX[e.right.at])
   if (!left || !right) return null
-  if (fn.domain !== 'pos1') return [{ latex: fn.domain === 'R' ? '\\mathbb{R}' : '\\left(0, \\infty\\right)', cands: [...extrema.map(critCand), left, right] }]
+  if (fn.domain !== 'pos1') return [{ latex: fn.domain === 'R' ? '\\mathbb{R}' : '\\left]0, \\infty\\right[', cands: [...extrema.map(critCand), left, right] }]
   if (!e.gap) return null
   const [gl, gr] = [limCand(e.gap.left, '1^{-}'), limCand(e.gap.right, '1^{+}')]
   if (!gl || !gr) return null
   return [
-    { latex: '\\left(0, 1\\right)', cands: [...extrema.filter((c) => xNum(c.x) < 1).map(critCand), left, gl] },
-    { latex: '\\left(1, \\infty\\right)', cands: [...extrema.filter((c) => xNum(c.x) > 1).map(critCand), gr, right] },
+    { latex: '\\left]0, 1\\right[', cands: [...extrema.filter((c) => xNum(c.x) < 1).map(critCand), left, gl] },
+    { latex: '\\left]1, \\infty\\right[', cands: [...extrema.filter((c) => xNum(c.x) > 1).map(critCand), gr, right] },
   ]
 }
 
-// kleinster und größter Kandidat; eckige Klammer, wenn ein Hoch- oder Tiefpunkt den Wert annimmt
+// kleinster und größter Kandidat; Klammer nach innen, wenn ein Hoch- oder Tiefpunkt den Wert annimmt
 function boundOf(cands: readonly Cand[], v: number): RBound {
   if (!Number.isFinite(v)) return { num: v, latex: INF_LATEX(v), closed: false }
   const hit = cands.find((c) => c.crit && same(c.num, v))
@@ -69,7 +69,7 @@ function intervalOf(cands: readonly Cand[]): RInterval {
   return { lo: boundOf(cands, Math.min(...nums)), hi: boundOf(cands, Math.max(...nums)) }
 }
 
-// Intervalle vereinigen (überlappend oder an einer eckigen Klammer zusammenstoßend)
+// Intervalle vereinigen (überlappend oder an einer Klammer nach innen zusammenstoßend)
 function merge(ivs: readonly RInterval[]): RInterval[] {
   const sorted = [...ivs].sort((a, b) => (same(a.lo.num, b.lo.num) ? 0 : a.lo.num - b.lo.num))
   const out: RInterval[] = []
@@ -97,7 +97,7 @@ function globalOfPieces(ps: readonly RPiece[]): DGlobal {
 // ---------------------------------------------------------------- Schreibweise
 
 const ivLatex = (iv: RInterval): string =>
-  iv.lo.num === -Infinity && iv.hi.num === Infinity ? '\\mathbb{R}' : `\\left${iv.lo.closed ? '[' : '('}${iv.lo.latex}, ${iv.hi.latex}\\right${iv.hi.closed ? ']' : ')'}`
+  iv.lo.num === -Infinity && iv.hi.num === Infinity ? '\\mathbb{R}' : `\\left${iv.lo.closed ? '[' : ']'}${iv.lo.latex}, ${iv.hi.latex}\\right${iv.hi.closed ? ']' : '['}`
 export const rangeLatex = (ps: readonly RInterval[]): string => ps.map(ivLatex).join(' \\cup ')
 export const rangeText = (ps: readonly RInterval[]): string => `$W_f = ${rangeLatex(ps)}$`
 export const sameRange = (a: readonly RInterval[], b: readonly RInterval[]): boolean => rangeLatex(a) === rangeLatex(b)
@@ -137,9 +137,9 @@ function endText(cands: readonly Cand[], b: RBound, top: boolean, global: boolea
   if (!Number.isFinite(b.num)) return `Für ${edgesAt(cands, b.num)} ${top ? 'wächst' : 'fällt'} $f$ über alle Grenzen${global ? `: kein globales ${kind}` : ''}.`
   if (b.closed) {
     const c = cands.find((k) => k.crit && same(k.num, b.num))!.crit!
-    return `Der ${most} Wert ist $${b.latex}$ im ${ART_WORD(c)} bei $x = ${xLatex(c.x)}$${global ? `: globales ${kind}` : ', er gehört dazu (eckige Klammer)'}.`
+    return `Der ${most} Wert ist $${b.latex}$ im ${ART_WORD(c)} bei $x = ${xLatex(c.x)}$${global ? `: globales ${kind}` : ', er gehört dazu (Klammer nach innen)'}.`
   }
-  return `Nach ${side} kommt $f$ dem Grenzwert $${b.latex}$ für ${edgesAt(cands, b.num)} beliebig nahe, erreicht ihn aber nie${global ? `: kein globales ${kind}` : ' (runde Klammer)'}.`
+  return `Nach ${side} kommt $f$ dem Grenzwert $${b.latex}$ für ${edgesAt(cands, b.num)} beliebig nahe, erreicht ihn aber nie${global ? `: kein globales ${kind}` : ' (Klammer nach außen)'}.`
 }
 
 // Hoch- und Tiefpunkte, die nur lokal sind
@@ -186,7 +186,7 @@ const domainIv = (a: number, b: number): RInterval => ({
 function rangeWrongs(fn: DFn, extrema: readonly DCrit[], parts: readonly RInterval[], drops: readonly RPiece[][]): Opt<readonly RInterval[]>[] {
   const out: Opt<readonly RInterval[]>[] = []
   const flip = (b: RBound, closed: boolean) => (Number.isFinite(b.num) && b.closed !== closed ? { ...b, closed } : b)
-  // Grenzwerte als angenommen (eckig), Extremwerte als nicht angenommen (rund)
+  // Grenzwerte als angenommen (Klammer nach innen), Extremwerte als nicht angenommen (nach außen)
   out.push({ value: merge(parts.map((iv) => ({ lo: iv.lo.closed ? iv.lo : flip(iv.lo, true), hi: iv.hi.closed ? iv.hi : flip(iv.hi, true) }))), rule: 'unt-disk-range-limit' })
   out.push({ value: parts.map((iv) => ({ lo: iv.lo.closed ? flip(iv.lo, false) : iv.lo, hi: iv.hi.closed ? flip(iv.hi, false) : iv.hi })), rule: 'unt-disk-range-open' })
   // nur zwischen den Extremwerten (mindestens zwei verschiedene Höhen)

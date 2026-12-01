@@ -186,7 +186,8 @@ describe('Gauß-Verfahren: Bilder (Schritt 10b)', () => {
       }
     }
     expect([...seen].sort()).toEqual(['2inf', '2none', '2unique', '3inf', '3none', '3unique'])
-    expect(noneCuts).toBeGreaterThan(5)
+    // Stichprobe: 5 bis 8 in 300 Aufgaben (seit M13 Schritt 10 fallen Tabellen mit Vielfachen der Zeilen weg, andere Aufgaben)
+    expect(noneCuts).toBeGreaterThan(3)
   })
 })
 

@@ -134,8 +134,8 @@ export type DiscTask = GuidedTaskBase & {
 
 export const DOMAIN_LATEX: Readonly<Record<Domain, string>> = {
   R: '\\mathbb{R}',
-  pos: '\\left(0, \\infty\\right)',
-  pos1: '\\left(0, 1\\right) \\cup \\left(1, \\infty\\right)',
+  pos: '\\left]0, \\infty\\right[',
+  pos1: '\\left]0, 1\\right[ \\cup \\left]1, \\infty\\right[',
 }
 
 const wrongsOf = <T>(opts: readonly { readonly value: T; readonly rule: string }[], text: (v: T) => string, correct: string): Wrong[] =>
@@ -259,7 +259,7 @@ const boundLatex = (p: XPoint | null, side: 'lo' | 'hi') => (p === null ? (side 
 function intervalLatex(p: Piece, domain: Domain): string {
   if (p.lo === null && p.hi === null) return '\\mathbb{R}'
   if (domain === 'pos' && p.lo && isZero(p.lo.r) && p.hi === null) return DOMAIN_LATEX.pos
-  return `\\left${p.loClosed ? '[' : '('}${boundLatex(p.lo, 'lo')}, ${boundLatex(p.hi, 'hi')}\\right${p.hiClosed ? ']' : ')'}`
+  return `\\left${p.loClosed ? '[' : ']'}${boundLatex(p.lo, 'lo')}, ${boundLatex(p.hi, 'hi')}\\right${p.hiClosed ? ']' : '['}`
 }
 const DIR_WORD = (dir: number) => (dir > 0 ? 'steigend' : 'fallend')
 // „streng monoton steigend auf $(-\infty, -1]$, streng monoton fallend auf $[-1, \infty)$“
@@ -538,7 +538,7 @@ function partsOf(fn: DFn, cuts: readonly XVal[], value: (x: number) => number, d
   })
 }
 const partLatex = (p: CPart): string =>
-  p.lo === null && p.hi === null ? '\\mathbb{R}' : `\\left${p.loClosed ? '[' : '('}${p.lo ? p.lo.latex : '-\\infty'}, ${p.hi ? p.hi.latex : '\\infty'}\\right${p.hiClosed ? ']' : ')'}`
+  p.lo === null && p.hi === null ? '\\mathbb{R}' : `\\left${p.loClosed ? '[' : ']'}${p.lo ? p.lo.latex : '-\\infty'}, ${p.hi ? p.hi.latex : '\\infty'}\\right${p.hiClosed ? ']' : '['}`
 const CURV_WORD = (dir: number) => (dir > 0 ? 'linksgekrümmt' : 'rechtsgekrümmt')
 const groupParts = (ps: readonly CPart[]) => {
   const groups = new Map<number, string[]>()
@@ -652,7 +652,7 @@ function rangeStep(rng: Rng, r: DRange): GuidedStep {
     question: 'Gib die Wertemenge $W_f$ an.',
     correct,
     wrongs: r.rangeWrongs.map((w) => ({ content: rangeText(w.value), rule: w.rule })),
-    hint: 'Die Wertemenge reicht vom kleinsten bis zum größten Wert von $f$. Werte in Hoch- und Tiefpunkten nimmt $f$ an (eckige Klammer). Einen Grenzwert an einem Rand erreicht $f$ dort nie (runde Klammer), außer $f$ nimmt ihn an einer anderen Stelle an, etwa in einem Tiefpunkt. Bei einer Lücke jedes Stück von $D_f$ für sich.',
+    hint: 'Die Wertemenge reicht vom kleinsten bis zum größten Wert von $f$. Werte in Hoch- und Tiefpunkten nimmt $f$ an (Klammer nach innen). Einen Grenzwert an einem Rand erreicht $f$ dort nie (Klammer nach außen), außer $f$ nimmt ihn an einer anderen Stelle an, etwa in einem Tiefpunkt. Bei einer Lücke jedes Stück von $D_f$ für sich.',
     explanation: { detailed: r.rangeHow, short: correct },
     established: [`W_f = ${rangeLatex(r.parts)}`],
     card: CURVE_CARD.diskWertemenge,
@@ -1021,7 +1021,7 @@ function buildDisc(rng: Rng, level: Level, fn: DFn, questions: readonly DiscQues
     ),
     ruleHint: {
       short: `$e$ hoch etwas ist nie $0$, $\\ln x$ gibt es nur für $x > 0$.${edges ? ' Am Rand setzt sich die e-Funktion gegen jede Potenz durch, jede Potenz gegen $\\ln x$.' : ''} Monotonie über das Vorzeichen von $f'$, Extrema über seinen Vorzeichenwechsel.${curv ? " Krümmung über das Vorzeichen von $f''$, Wendepunkte über seinen Vorzeichenwechsel." : ''}${range ? ' Globale Extrema und Wertemenge: Hoch- und Tiefpunkte mit den Grenzwerten an den Rändern vergleichen.' : ''}${sketch ? ' Skizze: Nullstellen, Hoch- und Tiefpunkte und Ränder vergleichen.' : ''}`,
-      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}${range ? ' Wertemenge: vom kleinsten bis zum größten Wert; Werte in Hoch- und Tiefpunkten gehören dazu (eckige Klammer), Grenzwerte an den Rändern nur, wenn $f$ sie an einer anderen Stelle annimmt (sonst runde Klammer). Ein Hoch- oder Tiefpunkt ist global, wenn kein Grenzwert darüber bzw. darunter liegt.' : ''}${sketch ? ' Skizze: An einfachen Nullstellen geht die Kurve durch die $x$-Achse, an doppelten berührt sie sie. Hinter dem äußersten Hoch- oder Tiefpunkt kehrt sie nicht mehr um, sondern läuft direkt auf ihren Grenzwert zu.' : ''}`,
+      detailed: `Definitionsbereich: $\\ln x$ braucht $x > 0$, Nenner dürfen nicht $0$ werden. Nullstellen: Ein Produkt ist $0$, wenn ein Faktor $0$ ist; $e$ hoch etwas ist nie $0$; $\\ln x = c$ heißt $x = e^{c}$.${edges ? ' Randverhalten: erst jeden Teil für sich; steht dann $0 \\cdot \\infty$ oder $\\frac{\\infty}{\\infty}$ da, entscheidet, was schneller wächst: die e-Funktion vor jeder Potenz von $x$, jede Potenz vor $\\ln x$.' : ''} Monotonie: $f' > 0$ heißt steigend, $f' < 0$ fallend; an einem Vorzeichenwechsel von $f'$ liegt ein Hoch- oder Tiefpunkt, die Höhe kommt aus $f$.${curv ? " Krümmung: $f'' > 0$ heißt linksgekrümmt, $f'' < 0$ rechtsgekrümmt; wo $f''$ das Vorzeichen wechselt, liegt ein Wendepunkt, die Höhe kommt aus $f$." : ''}${range ? ' Wertemenge: vom kleinsten bis zum größten Wert; Werte in Hoch- und Tiefpunkten gehören dazu (Klammer nach innen), Grenzwerte an den Rändern nur, wenn $f$ sie an einer anderen Stelle annimmt (sonst Klammer nach außen). Ein Hoch- oder Tiefpunkt ist global, wenn kein Grenzwert darüber bzw. darunter liegt.' : ''}${sketch ? ' Skizze: An einfachen Nullstellen geht die Kurve durch die $x$-Achse, an doppelten berührt sie sie. Hinter dem äußersten Hoch- oder Tiefpunkt kehrt sie nicht mehr um, sondern läuft direkt auf ihren Grenzwert zu.' : ''}`,
     },
     form,
     fn,

@@ -44,7 +44,7 @@ function expectRenderable(text: string, context: string) {
 type Interval = { readonly lo: number; readonly hi: number; readonly loClosed: boolean; readonly hiClosed: boolean }
 function intervalOf(latex: string): Interval {
   if (latex.trim() === '\\mathbb{R}') return { lo: -Infinity, hi: Infinity, loClosed: false, hiClosed: false }
-  const m = /^\\left([[(])(.*), (.*)\\right([\])])$/.exec(latex.trim())
+  const m = /^\\left([[\]])(.*), (.*)\\right([\][])$/.exec(latex.trim())
   if (!m) throw new Error(`kein Intervall: ${latex}`)
   return { lo: num(m[2]), hi: num(m[3]), loClosed: m[1] === '[', hiClosed: m[4] === ']' }
 }
