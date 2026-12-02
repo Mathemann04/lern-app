@@ -4010,6 +4010,8 @@ Neue Entscheidungen unten anfügen.
     von Skript und Lehrbuch, und man sieht, was noch fehlt. Beim Mischen stehen nur Themen mit Aufgaben.
   - **Klausuraufgaben über zwei Themen** (2 und 7) üben beide Themen gemischt, wie „Themen üben“ in Werkstoffkunde.
   - **Entwurf als Canvas** (fünf Handy-Seiten zum Anklicken) statt einzelner Seite; die Zahlen darin sind Beispiele.
+- 02.12.2026 (Nutzer): **Plan und Entwurf von M14 für Mathe freigegeben** („Freigabe“). Spur A baut als Nächstes M14-1 „Seiten nach
+  Gebieten“, in einer neuen Sitzung.
 - 02.12.2026: M10 Schritt 3d-2 (Kreisbewegung, Spur B, lokal ohne GitHub, Sitzung entschieden).
   Entscheidungen:
   - **Ohne Winkelgeschwindigkeit:** Wie im Plan zuerst Bahngeschwindigkeit und Radius; Umlaufzeit und Drehzahl gehen über den Umfang
