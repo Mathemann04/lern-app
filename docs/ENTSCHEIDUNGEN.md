@@ -3987,6 +3987,29 @@ Neue Entscheidungen unten anfügen.
   nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
   bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
   Fortschritt erhalten bleibt (wie in der Skizze).
+- 02.12.2026 (Nutzer): **Gliederung von M14 für Mathe freigegeben**, die Tabelle mit Gebieten und Themen in docs/PLAN-M14.md
+  („Der Entwurf passt so für mich“; gemeint ist die Skizze vom 18.11.2026, einen anderen Entwurf gab es noch nicht). Der Plan mit
+  kleinen Schritten und ein Entwurf der Seiten folgen in der nächsten Sitzung von Spur A und brauchen eine kurze zweite Freigabe.
+- 02.12.2026: Plan für M14 Mathe mit Entwurf (Spur A, docs/PLAN-M14.md, wartet auf Freigabe). Von der Sitzung entschieden:
+  - **Thema = Auswahl aus den vorhandenen Bausteinen**, kein neuer Stoff in M14. Die neun Tätigkeiten werden auf die Themen der
+    Gliederung verteilt; Aufgaben, Rechenwege und Nummern bleiben. Vorher nachgerechnet: keine Aufgabe ohne Thema, alle 20 Themen mit
+    Aufgaben haben alle fünf Stufen.
+  - **Handwerkszeug:** Eine Aufgabe gehört zum Thema ihres spätesten Stoffs, früherer Stoff in ihr muss dort nicht angekreuzt sein; eine
+    Aufgabe darf in zwei Themen stehen (Gleichungen mit Winkelfunktionen unter Gleichungen und unter den trigonometrischen Funktionen,
+    Definitions- und Wertebereich unter Grundbegriffe und Umkehrfunktionen). Sonst hätte „Gleichungen“ in Stufe 5 kaum noch Aufgaben
+    oder die Algebra-Themen Lücken in den Stufen.
+  - **Vorlagen nur in Stufe 5** (Partialbrüche, Teleskopsummen, komplexe Zahlen) bleiben in Bruchrechnung bzw. Gleichungen, bis das Thema
+    ihres Kapitels eigene Aufgaben in allen Stufen hat; Themen, die nur in Stufe 5 spielbar wären, gibt es nicht. Ins Thema ihres
+    Kapitels wandern sie nur, wo es dort schon Aufgaben in allen Stufen gibt (Grenzwerte mit Bruchtermen, Differenzenquotient, Brüche
+    mit Wurzeln, Brüche mit e und ln, Terme mit Winkel- und Hyperbelfunktionen).
+  - **Bruchterme mit Summen, Zerlegen und dritte Potenzen bleiben in Bruchrechnung** (es sind Bruchterme zum Kürzen); „Termumformungen“
+    kommt mit eigenen Aufgaben nach M14 und übernimmt dann die Partialbrüche.
+  - **Ids:** Ein Thema behält die Id seiner bisherigen Tätigkeit, wenn es deren Hauptteil übernimmt (Fortschritt, Stufe und Auswahl
+    bleiben); das neue Gebiet „Grundlagen“ bekommt eine neue Id, weil `grundlagen` seit M13 Schritt 5c-1 die Algebra ist.
+  - **Kommende Themen und Gebiete blass an ihrem Platz** (wie Physik), nicht in einer Zeile „Demnächst“: So steht alles in der Reihenfolge
+    von Skript und Lehrbuch, und man sieht, was noch fehlt. Beim Mischen stehen nur Themen mit Aufgaben.
+  - **Klausuraufgaben über zwei Themen** (2 und 7) üben beide Themen gemischt, wie „Themen üben“ in Werkstoffkunde.
+  - **Entwurf als Canvas** (fünf Handy-Seiten zum Anklicken) statt einzelner Seite; die Zahlen darin sind Beispiele.
 - 02.12.2026: M10 Schritt 3d-2 (Kreisbewegung, Spur B, lokal ohne GitHub, Sitzung entschieden).
   Entscheidungen:
   - **Ohne Winkelgeschwindigkeit:** Wie im Plan zuerst Bahngeschwindigkeit und Radius; Umlaufzeit und Drehzahl gehen über den Umfang
