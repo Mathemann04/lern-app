@@ -1246,29 +1246,30 @@ const zugLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Zugprüfmaschine beschriften und Teile antippen, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze, Messlänge einer Rundprobe, Schraubenklasse lesen, Kraft oder Verlängerung einer anderen Probe',
+    title: 'Zugprüfmaschine beschriften und Teile antippen, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz mit einer Formel, Kennwerte in der σ-ε-Kurve antippen, Zugfestigkeit und Streckgrenze, Messlänge einer Rundprobe, Schraubenklasse lesen, Kraft oder Verlängerung einer anderen Probe, zwei Kurven: fester oder steifer?, Keramik, Metall und Thermoplast im Diagramm',
     examples: [String.raw`\sigma = \frac{F}{S_0}`, String.raw`L_0 = 5\,d_0`],
   },
   {
     level: 2,
     available: true,
-    title: 'Sechs Teile der Maschine beschriften, Teil nach seiner Aufgabe finden, Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten, Messlänge der Flachprobe, Schraubenklasse aus den Kennwerten, Streckgrenzenverhältnis, Kraft und Verlängerung einer Probe mit anderem Querschnitt und anderer Länge',
+    title: 'Sechs Teile der Maschine beschriften, Teil nach seiner Aufgabe finden, Querschnitt der Rundprobe, Dehnung und Verlängerung aus dem E-Modul, Bedeutung der Stellen und Bereiche der Kurve, Lüdersbereich, Dehngrenze über die Parallele, Streckgrenze, Zugfestigkeit, Bruchdehnung und Brucheinschnürung aus Messwerten, bleibende Dehnung nach dem Entlasten, Messlänge der Flachprobe, Schraubenklasse aus den Kennwerten, Streckgrenzenverhältnis, Kraft und Verlängerung einer Probe mit anderem Querschnitt und anderer Länge, zwei Werkstoffe vergleichen: fester, steifer, besser umformbar, zäher, Eigenschaften der drei Werkstoffklassen, Spröd- und Verformungsbruch',
     examples: [String.raw`\varepsilon = \frac{\sigma}{E}`, String.raw`L_0 = 5{,}65\sqrt{S_0}`,String.raw`Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`],
   },
   {
     level: 3,
     available: true,
-    title: 'Acht Teile der Maschine beschriften, hervorgehobenes Teil und seine Aufgabe erkennen, Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen, Bruchdehnung der Flachprobe, Breite für eine gewünschte Messlänge, größte Kraft einer Schraube, passende Schraubenklasse wählen, zwei Proportionalstäbe umrechnen',
-    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`, String.raw`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \frac{\sigma}{E}`],
+    title: 'Acht Teile der Maschine beschriften, hervorgehobenes Teil und seine Aufgabe erkennen, Gilt Hooke? Größte Kraft und kleinster Durchmesser ohne bleibende Verformung, Verlängerung in mm, Dehngrenze ohne eingezeichnete Parallele, Bruchdehnung über die Rückfederungsgerade, ganze Messreihe auswerten, Beginn der Parallelen bei 0,2 % der Messlänge, Rückfederung beim Richten und Umformen, Bruchdehnung der Flachprobe, Breite für eine gewünschte Messlänge, größte Kraft einer Schraube, passende Schraubenklasse wählen, zwei Proportionalstäbe umrechnen, Vergleich mit Streckgrenzenverhältnis und Fläche, gleiche Last bei anderem Werkstoff, wahre Spannung in der Einschnürung und beim Bruch',
+    examples: [String.raw`d_\text{min} = \sqrt{\frac{4\,F}{\pi\,R_{eH}}}`, String.raw`\varepsilon_\text{ges} = \varepsilon_\text{bl} + \frac{\sigma}{E}`, String.raw`\sigma_w = \frac{F}{S}`],
   },
 ]
 
-// Unterthemen des Zugversuchs (Maschine und Ablauf seit 4a-2c, Proben und Schraubenklassen seit 4b-1); Werkstoffklassen vergleichen kommt mit 4b-2
+// Unterthemen des Zugversuchs (Maschine und Ablauf seit 4a-2c, Proben und Schraubenklassen seit 4b-1, Werkstoffe vergleichen seit 4b-2)
 const zugParts: CoursePart[] = [
   { id: 'maschine', title: 'Maschine und Ablauf', levels: [1, 2, 3] },
   { id: 'hooke', title: 'Spannung, Dehnung und Hooke', levels: [1, 2, 3] },
   { id: 'kennwerte', title: 'Kennwerte aus Kurve und Messwerten', levels: [1, 2, 3] },
   { id: 'proben', title: 'Proben und Schraubenklassen', levels: [1, 2, 3] },
+  { id: 'vergleich', title: 'Werkstoffe vergleichen', levels: [1, 2, 3] },
 ]
 
 // Physik, „Einheiten und Messwerte“ (M10 Schritt 1a): drei Stufen wie Chemie; die Seite der Tätigkeit zieht ein Beispiel
@@ -1870,11 +1871,11 @@ export const SUBJECTS: readonly Subject[] = [
             parts: gruppenParts,
           },
           comingSoon('wk-eigenschaften', 'Eigenschaften und Kennwerte', 'Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung', 'materialTree'),
-          // spielbar seit Schritt 4a-1 (Maschine seit 4a-2c, Proben und Schrauben seit 4b-1, Werkstoffe vergleichen folgt in 4b-2)
+          // spielbar seit Schritt 4a-1 (Maschine seit 4a-2c, Proben und Schrauben seit 4b-1, Werkstoffe vergleichen seit 4b-2)
           {
             id: WK_ZUG,
             title: 'Zugversuch',
-            description: 'Zugprüfmaschine beschriften, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze, Proben und Schraubenklassen; bald Werkstoffe vergleichen',
+            description: 'Zugprüfmaschine beschriften, Ablauf ordnen, Spannung, Dehnung und Hookesches Gesetz, Kennwerte und Bereiche der σ-ε-Kurve, Dehngrenze, Proben und Schraubenklassen, Werkstoffe und Werkstoffklassen vergleichen, wahre Spannung',
             icon: 'materialTree',
             cards: WK_ZUG,
             levels: zugLevels,

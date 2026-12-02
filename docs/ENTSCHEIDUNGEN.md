@@ -4075,3 +4075,37 @@ Neue Entscheidungen unten anfügen.
     nicht mit Umlaufzeit vor. Plattenspieler und Mikrowelle werden nicht „immer schneller“: jetzt eine Drehscheibe mit einstellbarer Drehzahl im
     Praktikum und eine Töpferscheibe. Satz „Sitz und Tür halten der Zentrifugalkraft das Gleichgewicht“ berichtigt, eine Rückfrage der
     Wissensfragen genauer.
+- 02.12.2026 (M5 Schritt 4b-2, Spur D, lokal ohne GitHub, Sitzung entschieden): Werkstoffe vergleichen.
+  - **Ein Unterthema „Werkstoffe vergleichen“** für alles aus 4b-2 (zwei Kurven, Werkstoffklassen, Bruchbilder, wahre Spannung, gleiche
+    Last), wie der Plan die Unterthemen nennt. Gleiche Last und wahre Spannung nur auf Klausurniveau, wie im Plan unter „Themen im
+    Einzelnen“; Gewicht 0,6, damit gezieltes Üben ihre Fehler sicher findet.
+  - **Zwei Kurven: gefragt wird nur, was eindeutig ist** (R_m mindestens 10 % höher und dazu die höhere Streckgrenze, weil beide
+    Festigkeitswerte sind; Bruchdehnung und Fläche mindestens 20 % größer; „besser umformbar“ nur, wenn Bruchdehnung und
+    Streckgrenzenverhältnis dasselbe sagen). Antworten sind „Werkstoff A …“, „Werkstoff B …“, „Beide sind gleich …“; jede falsche trägt den
+    Fehler des Merkmals, mit dem man auf sie käme (z. B. „Festigkeit an der Länge der Kurve abgelesen“). Zwei Stähle verschiedener
+    Festigkeit sind gleich steif: dort ist „Beide sind gleich steif“ richtig. Die Steifigkeit fragt das Bild im „Anfang“ (die Gerade steht
+    maßstäblich fast senkrecht); ein Umschalter wechselt zu den ganzen Kurven und zurück, „Fläche zeigen“ tönt die Fläche unter den Kurven.
+  - **Zähigkeit als Fläche** (Folie: „zäher, mehr Fläche“): Die Erklärung nennt die Fläche als Arbeit je Volumen in J/cm³ (1 N/mm² mal
+    Dehnung als Zahl), gerechnet aus der Kurve der Engine.
+  - **Drei Werkstoffklassen schematisch** (ohne Zahlen, nicht maßstäblich, vier eigene Fassungen der Formen): Keramik steil und gerade bis
+    zum Bruch, Metall mit Fließen, Verfestigung und Einschnürung, Thermoplast flach, niedrig (höchste Spannung unter einem Fünftel der des
+    Metalls) und sehr weit. Keramik gegen Metall wird nie nach der Zugfestigkeit gefragt (Regeln §5); die Formen lassen beide Fälle zu.
+  - **Wahre Spannung als Modell der App**: bis zum Maximum gleiches Volumen (σ_w = σ · (1 + ε)), in der Einschnürung steigt sie glatt bis
+    σ_B/(1 − Z). Z wird je Werkstoffgruppe so gewählt, dass σ_w beim Bruch mindestens 8 % über dem Wert am Maximum liegt; die x-Achse bleibt
+    die Dehnung der Messlänge. Die Rechnungen nutzen nur σ_w = F/S mit gemessenem Durchmesser bzw. S_u = S₀ · (1 − Z); das Bild im Ergebnis
+    zeigt dieselbe Stelle (Test: bis auf das Runden gleich). „Um wie viel Prozent höher“ bezieht sich auf die Nennspannung.
+  - **Gleiche Last**: E-Moduln nur aus der Kennwerttabelle (Stahl, Aluminium, Titan); im zweiten Teil ändert sich der Durchmesser mit der
+    Wurzel des Faktors. Die Spannung bleibt in jedem Stab höchstens 150 N/mm², damit „elastisch“ für alle drei Gruppen stimmt.
+  - **Bruchbilder** nur als eigenes Bild (Probe von der Seite und Bruchfläche von oben, Querschnitt vorher gestrichelt) in Wissensfragen und
+    auf der Lernkarte; keine eigene Rechenart, weil es nur zwei Bruchformen gibt.
+  - **Ältere Browser-Tests mit neuen Nummern** (vier Rechenarten kamen dazu): gleiche Aufgabe oder gleiche Form mit denselben geprüften
+    Eigenschaften gesucht; bei Beschriften-Aufgaben genügt der gleiche Text nicht (die Antworten sind leer), dort zählt die Form.
+  - **Unabhängige Prüfung** (16 Befunde, alle eingearbeitet; das Modell der wahren Spannung über 1200 Kennwerte, alle Rechnungen und die
+    Zuordnung der falschen Antworten stimmten): Bei elf falschen Antworten verriet der allgemeine Text des Denkfehlers die Lösung der
+    Frage (jetzt eigene, neutrale Texte als Prüffrage). „Damit er sich nur um Δl_A verlängert“ führte in die falsche Richtung, wenn B
+    ohnehin weniger nachgibt (jetzt „genauso weit wie der erste Stab“). Frage 235 hatte eine falsche Antwort, die für sich wahr war (jetzt
+    „die Kraft steigt nach dem Maximum weiter“), Frage 332 sagt jetzt, dass beide Stäbe elastisch bleiben, Frage 337 „fast gleich steif“.
+    In Frage 334 begannen alle falschen Antworten mit „Immer“ (Form gemischt). Die Liste der Kennwerte zeigt jetzt auch R_eL (sonst war
+    „R_eL im Verhältnis“ nicht nachvollziehbar). Bei anderer Länge kehren „Verhältnis umgedreht“ und „Werkstoff vergessen“ nur den Werkstoff
+    um, nicht die Länge. Der Vorlesetext der zwei Kurven nennt die Gruppen nur noch im Ergebnis (unter „steifer?“ verrieten sie die
+    Antwort). Neue Tests: Abwechslung je Rechenart, Fehler der Klassen je Paar, Vorlesetext ohne Gruppen.

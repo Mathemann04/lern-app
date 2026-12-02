@@ -1,4 +1,5 @@
 import { forceFigureId, machineFigureId, specimenFigureId, tensileFigureId } from '../wk/figures.ts'
+import { E_MODULI } from '../wk/materials.ts'
 import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/generators/hebel.ts'
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
@@ -18,6 +19,8 @@ const ZUG = 'wk-zugversuch'
 // eine Aluminiumlegierung ohne ausgeprägte Streckgrenze
 const STEEL_CARD = 'b_210_355_330_2_510_18_28_420'
 const SMOOTH_CARD = 'a_70_250_300_8_12_260'
+// Vergütungsstahl für den Vergleich zweier Kurven (Schritt 4b-2, wie bank/zug4.ts)
+const HARD_CARD = 'v_210_780_900_7_12_760'
 
 // Bilder der Karten zum Hebelgesetz (Schritt 3a-1): Lagen aus der Engine (generators/hebel.ts), Arme und Anteile rechnet sie
 const system = (id: string) => phaseSystemById(id)!
@@ -891,6 +894,145 @@ Nach der Höchstkraft schnürt die Probe nur an einer Stelle ein. Dieses Stück 
       'wk-zv-kv-quadrat',
       'wk-zv-kv-durchmesser',
     ],
+  },
+  // ---------------------------------------------------------------- Zugversuch: Werkstoffe vergleichen (Schritt 4b-2)
+  {
+    id: 'wk-zv-vergleich',
+    topic: ZUG,
+    title: 'Zwei Werkstoffe vergleichen',
+    level: 1,
+    figures: [`wk-vg:${STEEL_CARD},${HARD_CARD},flaeche`, `wk-vg:${STEEL_CARD},${SMOOTH_CARD},anfang`],
+    rules: [],
+    formulas: [T`\text{Streckgrenzenverhältnis} = \frac{R_{eH}}{R_m} \ \text{bzw.} \ \frac{R_{p0,2}}{R_m}`, T`\text{Fläche unter der Kurve} = \text{Arbeit je Volumen bis zum Bruch}`],
+    memo: 'Jedes Merkmal steht an einer eigenen Stelle der σ-ε-Kurve. Fester: höheres Maximum. Steifer: steilere Hookesche Gerade, also größerer E-Modul. Besser umformbar: größere Bruchdehnung und kleineres Streckgrenzenverhältnis. Zäher: mehr Fläche unter der Kurve.',
+    note: T`Die Gerade am Anfang ist maßstäblich fast senkrecht. Um die Steifigkeit zu vergleichen, schaltet man im Bild auf „Anfang“. Zwei Stähle verschiedener Festigkeit haben dieselbe Gerade: Sie sind gleich steif.
+Die Fläche unter der Kurve ist Spannung mal Dehnung, also Arbeit je Volumen bis zum Bruch. Höhe und Länge zählen zusammen: Ein sehr fester Werkstoff, der früh bricht, kann weniger zäh sein als ein weicherer, der sich weit dehnt.
+Umformen braucht Spielraum zwischen Fließbeginn und Einschnürung: Eine Streckgrenze dicht unter $R_m$ (Verhältnis nahe 1) ist ungünstig.`,
+    when: 'Wenn zwei σ-ε-Kurven verglichen werden: Welcher Werkstoff ist fester, steifer, besser umformbar, zäher?',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-vergleich', level: 1, seed: 1 } },
+      { wk: { course: ZUG, kind: 'zv-vergleich', level: 2, seed: 2 } },
+      { wk: { course: ZUG, kind: 'zv-vergleich', level: 3, seed: 3 } },
+    ],
+    errors: [
+      'wk-mis-zv-vg-steif-zaeh',
+      'wk-mis-zv-vg-fest-dehnung',
+      'wk-mis-zv-vg-zaeh-fest',
+      'wk-mis-zv-vg-zaeh-hart',
+      'wk-mis-zv-vg-zaeh-dehnung',
+      'wk-mis-zv-vg-umform-fest',
+      'wk-zv-vg-fest-dehnung',
+      'wk-zv-vg-fest-steigung',
+      'wk-zv-vg-steif-fest',
+      'wk-zv-vg-steif-dehnung',
+      'wk-zv-vg-umform-fest',
+      'wk-zv-vg-umform-verhaeltnis',
+      'wk-zv-vg-zaeh-fest',
+      'wk-zv-vg-zaeh-dehnung',
+      'wk-zv-vg-zaeh-steif',
+      'wk-zv-vg-gleich',
+      'wk-zv-vg-merkmal',
+      'wk-zv-vg-verh-abstand',
+    ],
+  },
+  {
+    id: 'wk-zv-klassen',
+    topic: ZUG,
+    title: 'Keramik, Metall und Thermoplast',
+    level: 1,
+    figures: ['wk-wkl:kmt,v0,namen'],
+    rules: [],
+    formulas: [T`E: \ \text{Keramik} > \text{Metall} > \text{Kunststoff}`, T`\text{Bruchdehnung}: \ \text{Kunststoff} > \text{Metall} > \text{Keramik}`],
+    memo: 'Keramik: steile Gerade bis zum Bruch, ohne Fließen, also steif und spröde. Metall: steil, dann Fließen, Verfestigung und Einschnürung. Thermoplast: flach, niedrig und sehr weit dehnbar.',
+    note: T`Beim E-Modul und bei der Bruchdehnung sind die Reihenfolgen genau umgekehrt: Steif heißt nicht zäh.
+Die Zugfestigkeit eines Kunststoffs liegt etwa eine Zehnerpotenz unter der eines Metalls. Keramik und Metall liegen in derselben Größenordnung; ihre Bereiche überlappen, darum gibt es zwischen ihnen keine feste Reihenfolge.
+Das Bild ist schematisch: ohne Zahlen und nicht maßstäblich. Maßstäblich reichte der Thermoplast viel weiter nach rechts.`,
+    when: 'Wenn eine σ-ε-Kurve einer Werkstoffklasse zugeordnet oder die Klassen verglichen werden sollen.',
+    examples: [
+      { wk: { course: ZUG, kind: 'zv-klassen', level: 1, seed: 1 } },
+      { wk: { course: ZUG, kind: 'zv-klassen', level: 2, seed: 2 } },
+    ],
+    errors: [
+      'wk-mis-zv-kl-kunststoff-fest',
+      'wk-mis-zv-kl-dehnung-steif',
+      'wk-mis-zv-kl-keramik-verformt',
+      'wk-mis-zv-kl-sproede-weich',
+      'wk-zv-kl-keramik-metall',
+      'wk-zv-kl-metall-kunststoff',
+      'wk-zv-kl-keramik-kunststoff',
+      'wk-zv-kl-steif',
+      'wk-zv-kl-dehnbar',
+      'wk-zv-kl-sproede',
+      'wk-zv-kl-fest',
+    ],
+  },
+  {
+    id: 'wk-zv-bruch',
+    topic: ZUG,
+    title: 'Spröd- und Verformungsbruch',
+    level: 1,
+    figures: ['wk-bruch:beide'],
+    rules: [],
+    formulas: [T`Z = \frac{S_0 - S_u}{S_0} \cdot 100\,\%`],
+    memo: 'Sprödbruch: glatte Bruchfläche quer zur Zugrichtung, kaum Einschnürung, die Brucheinschnürung Z liegt nahe bei 0 %. Verformungsbruch: deutliche Einschnürung, zerklüftete Bruchfläche, großes Z.',
+    note: T`Ein spröder Werkstoff bricht, ohne sich vorher bleibend zu verformen. Darum ist der Sprödbruch gefährlich: Er kündigt sich nicht an. Ein zäher Werkstoff verformt sich vorher sichtbar, er längt sich und schnürt ein.
+Eine große Brucheinschnürung zeigt also einen zähen Werkstoff, keinen spröden.`,
+    when: 'Wenn eine Bruchstelle gedeutet oder ein Werkstoff nach seinem Bruchverhalten gewählt werden soll.',
+    examples: [
+      {
+        chemTask: 'Eine Probe ist glatt und quer gebrochen, an der Bruchstelle so dick wie vorher. Was für ein Bruch?',
+        lines: [{ label: T`Sprödbruch: keine Einschnürung, $Z \approx 0\,\%$` }, { label: 'Der Werkstoff hat sich vor dem Bruch kaum bleibend verformt.' }],
+      },
+      {
+        chemTask: 'Eine Probe ist zur Bruchstelle hin deutlich dünner geworden. Was für ein Bruch?',
+        lines: [{ label: T`Verformungsbruch: deutliche Einschnürung, großes $Z$` }, { label: 'Der Werkstoff ist zäh, der Bruch hat sich angekündigt.' }],
+      },
+    ],
+    errors: ['wk-mis-zv-br-sproede-einschnuerung', 'wk-mis-zv-br-verformt-glatt', 'wk-mis-zv-br-warnung'],
+  },
+  {
+    id: 'wk-zv-wahre',
+    topic: ZUG,
+    title: 'Nenn- und wahre Spannung',
+    level: 3,
+    figures: [`wk-ws:${STEEL_CARD},z60`],
+    rules: [],
+    formulas: [T`\sigma = \frac{F}{S_0}, \quad \sigma_w = \frac{F}{S}`, T`\frac{\sigma_w}{\sigma} = \frac{S_0}{S} = \left(\frac{d_0}{d}\right)^2`, T`\text{beim Bruch: } S_u = S_0 \cdot (1 - Z), \quad \frac{\sigma_w}{\sigma} = \frac{1}{1 - Z}`],
+    memo: 'Die Nennspannung teilt die Kraft immer durch den Querschnitt vor dem Versuch, die wahre Spannung durch den Querschnitt, den die Probe gerade hat. Weil die Probe beim Dehnen dünner wird, liegt die wahre Spannung darüber.',
+    note: T`Nach $R_m$ fällt die Nennspannung, weil der Querschnitt in der Einschnürung schnell kleiner wird. Die wahre Spannung im kleinsten Querschnitt steigt dagegen bis zum Bruch weiter: Der Werkstoff wird nicht schwächer.
+Um wie viel Prozent die wahre Spannung höher liegt, bezieht sich auf die Nennspannung: $\frac{\sigma_w}{\sigma} - 1$. Beim Bruch mit $Z = 20\,\%$ ist die wahre Spannung $1{,}25$-mal so groß, also um $25\,\%$ höher, nicht um $20\,\%$.
+Die wahre Kurve im Bild folgt einem einfachen Modell der App; gemessen wird sie mit dem Querschnitt im Augenblick.`,
+    when: 'Wenn die Spannung in der Einschnürung oder beim Bruch mit dem wirklichen Querschnitt gefragt ist.',
+    examples: [{ wk: { course: ZUG, kind: 'zv-wahre', level: 3, seed: 1 } }, { wk: { course: ZUG, kind: 'zv-wahre', level: 3, seed: 4 } }],
+    errors: [
+      'wk-mis-zv-ws-gleich',
+      'wk-mis-zv-ws-kleiner',
+      'wk-mis-zv-ws-s0',
+      'wk-mis-zv-ws-z-prozent',
+      'wk-zv-ws-s0',
+      'wk-zv-ws-vertauscht',
+      'wk-zv-ws-durchmesser',
+      'wk-zv-ws-prozent-bezug',
+      'wk-zv-ws-faktor',
+      'wk-zv-ws-z-rest',
+      'wk-zv-ws-z-durchmesser',
+      'wk-zv-ws-mal',
+    ],
+  },
+  {
+    id: 'wk-zv-gleiche-last',
+    topic: ZUG,
+    title: 'Gleiche Last, anderer Werkstoff',
+    level: 3,
+    figures: [`wk-vg:${STEEL_CARD},${SMOOTH_CARD},anfang`],
+    rules: [],
+    formulas: [T`\Delta l = \frac{F \cdot l}{S \cdot E}`, T`\Delta l_B = \Delta l_A \cdot \frac{E_A}{E_B} \quad \text{(gleiche Maße)}`, T`d_B = d_A \cdot \sqrt{\frac{E_A}{E_B}} \quad \text{(gleiche Verlängerung)}`],
+    memo: 'Gleiche Last auf gleichen Querschnitt gibt gleiche Spannung, aber nicht gleiche Dehnung: ε = σ/E. Ein Werkstoff mit kleinerem E-Modul dehnt sich weiter, genau im umgekehrten Verhältnis der E-Moduln.',
+    note: T`Soll sich der Stab aus dem weicheren Werkstoff nicht weiter verlängern, braucht er einen größeren Querschnitt: $S \cdot E$ muss gleich bleiben. Der Durchmesser wächst dabei nur mit der Wurzel. Ist der zweite Stab auch länger, verlängert er sich zusätzlich im Verhältnis der Längen.
+Im elastischen Bereich zählt nur der E-Modul, nicht die Festigkeit: Eine Aluminiumlegierung ($${E_MODULI.aluminium}\,\mathrm{GPa}$) dehnt sich bei gleicher Spannung dreimal so weit wie Stahl ($${E_MODULI.stahl}\,\mathrm{GPa}$).`,
+    when: 'Wenn ein Bauteil unter derselben Last aus einem anderen Werkstoff gefertigt werden soll.',
+    examples: [{ wk: { course: ZUG, kind: 'zv-gleiche-last', level: 3, seed: 1 } }, { wk: { course: ZUG, kind: 'zv-gleiche-last', level: 3, seed: 2 } }],
+    errors: ['wk-mis-zv-gl-gleich', 'wk-zv-gl-umgekehrt', 'wk-zv-gl-gleich', 'wk-zv-gl-ohne-wurzel', 'wk-zv-gl-laenge'],
   },
   // ---------------------------------------------------------------- Zugversuch (Schritt 4a-1)
   {

@@ -18,6 +18,11 @@ paths:
   - "src/engine/wk/zugProben.test.ts"
   - "src/ui/wk/SpecimenView.tsx"
   - "src/ui/wk/ForceChart.tsx"
+  - "src/engine/wk/compare.ts"
+  - "src/engine/wk/errorRulesVergleich.ts"
+  - "src/engine/wk/bank/zug4.ts"
+  - "src/engine/wk/zugVergleich.test.ts"
+  - "src/ui/wk/CompareCharts.tsx"
 ---
 
 # Notizen: Zugversuch (M5 ab Schritt 4a-1, Spur D)
@@ -52,7 +57,7 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   Namen `data-point`/`data-label`, mit Nummern Kreis-Flächen zum Antippen, Bereiche Streifen 22; mit Namen darunter die Liste
   „Bereiche“ bzw. `tensile-values` mit den Kennwerten).
 - Thema `wk-zugversuch` (`WK_ZUG`, Anteil der Rechnungen 0,5): Unterthemen `hooke`, `kennwerte` („Kennwerte aus Kurve und Messwerten“; 4a-2c bringt `maschine`, 4b
-  `proben` und `vergleich`). Fragen `bank/zug.ts` (Ids `wk-zv-…`, 101–109, 201–209, 301–309; Zahl im Vergleich Stahl/Aluminium aus `E_MODULI`),
+  `proben` und seit 4b-2 `vergleich`). Fragen `bank/zug.ts` (Ids `wk-zv-…`, 101–109, 201–209, 301–309; Zahl im Vergleich Stahl/Aluminium aus `E_MODULI`),
   seit 4a-2a 37 Denkfehler `misconceptions/zug.ts` (`wk-mis-zv-…`) mit `zugWhy.ts`; viele Antworten mit eigener `why`, weil die allgemeinen Texte
   die Antwort der Frage verrieten. Wort „null“ in Texten meiden (Test sucht `null`).
 - Rechnungen `generators/zugHooke.ts` (`zv-hooke`, Untertypen G `spannung`, `dehnung`, `hooke`; V `rund`, `verlaengerung`; K `stab`
@@ -135,3 +140,29 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   4b-1)“ (`1-10032`, `3-10011`, `2-10057`, `3-10134`). Seit 4b-1 andere Nummern der älteren Browser-Tests: Messwerte `3-10385`, `2-10194`;
   Ablesen `1-10202`, `2-10061`, `3-10008`; Maschine `2-10030`, `1-10046`, `3-10227` (gesucht mit der alten Liste der Erzeuger und
   `calcRegistry`, gleiche Form). `calcsOf` in `zug.test.ts` sucht seit 4b-1 in zehnmal so vielen Nummern wie verlangt.
+- Werkstoffe vergleichen (Schritt 4b-2, Unterthema `vergleich`, alle Stufen): Engine `wk/compare.ts`. Zwei Kurven: `toughness` (Fläche
+  bis zum Bruch in J/cm³), `yieldRatio`, `verdictOf(a, b, Kriterium)` mit `FEST_GAP` 1,1 (R_m), `DEHN_GAP` 1,2, `ZAEH_GAP` 1,2,
+  `RATIO_GAP` 0,03; „steif“ nach E, gleiches E heißt „gleich“; null = nicht eindeutig, dann keine Frage; `comparePair`; `compareLayout`
+  (`CURVES_PLOT` 360 × 250, Ansicht `ganz` mit Bruch-× und Fläche, `anfang` bis zur weicheren Lupe, Namen auseinander `MIN_LABEL_GAP`).
+  Klassen: `MATERIAL_CLASSES` (keramik, metall, kunststoff = Thermoplast), `CLASS_SHAPES` (vier Fassungen, Einheiten 0 bis 1),
+  `classCurve`, `classSlope`/`classBreak`/`classMax`, `classesLayout` (`CLASSES_PLOT` 340 × 220). Bruch: `fractureRadius(kind, t)`,
+  verformt kleinster Radius 0,6 (Z 64 %). Wahre Spannung: `trueStressCurve`, `trueInNeck(s, z, u)` (bis R_m σ · (1 + ε), dann glatt bis
+  σ_B/(1 − Z); `area` = S/S₀), `trueValid` (σ_w beim Bruch ≥ 1,08 · am Maximum), `pickZ` (`Z_RANGE` je Gruppe), `trueLayout`.
+  Bilder in `figures.ts`: `wk-vg:<A>,<B>[,anfang|,flaeche][,werte]` (`compareFigureId`), `wk-wkl:<k|m|t dreimal>,v<n>[,namen]`
+  (`classesFigureId`; Unterschrift und Beschreibung nennen bei Nummern keine Klasse), `wk-bruch:<sproede|verformt|beide>[,namen]`,
+  `wk-ws:<Kennwerte>,z<Z>[,p<u>]` (`trueFigureId`). Gezeichnet in `ui/wk/CompareCharts.tsx` (`compare-figure` mit `data-view`,
+  `data-area`, Knöpfe `compare-view-whole`/`-start`/`compare-area`; `classes-figure` mit `data-order`, `data-mark`, `data-label`;
+  `fracture-figure` mit `data-shown`; `true-figure` mit `data-mark`, Kurven `data-curve` nominal/true). Namen mit Rand in `--surface`.
+  Rechenarten: `generators/zugVergleich.ts` mit `zv-vergleich` (G fest oder steif; V drei von vier; K steif, `verhaeltnis` aus der Liste,
+  umform, zaeh, jede zweite auch fest; Antworten „Werkstoff A ist …“, „Beide sind gleich …“, gleich lang wegen der Ratefallen; Fehler je
+  falschem Buchstaben über `wrongLetterRule`/`steifWhenSame`) und `zv-klassen` (G, V; Eigenschaften steif, dehnbar, sproede, schwach);
+  `generators/zugWahre.ts` mit `zv-gleiche-last` und `zv-wahre` (nur K, Gewicht 0,6; `MAX_STRESS` 150 N/mm²; S_u mit dem genauen S₀;
+  bei anderer Länge drehen „umgekehrt“ und „gleich“ nur den Werkstoff um). Vorlesetext von `wk-vg` nennt die Gruppen nur mit „flaeche“.
+  31 Fehler in `errorRulesVergleich.ts` (110 im Thema), Fragen `bank/zug4.ts` (`ZUG_QUESTIONS_4B2`, 132–137, 232–237, 332–337; 37 je
+  Stufe), 18 Denkfehler `wk-mis-zv-vg-…`, `-kl-…`, `-br-…`, `-ws-…`, `-gl-…` (87; allgemeine Texte neutral, sonst eigene `why`), Karten
+  `wk-zv-vergleich`, `wk-zv-klassen`, `wk-zv-bruch`, `wk-zv-wahre`, `wk-zv-gleiche-last` (Vergütungsstahl `HARD_CARD`). Tests
+  `wk/zugVergleich.test.ts` (Fläche gegen feines Raster, Urteile, Klassen, wahre Spannung, jede Antwort aus Angabe bzw. Bild, KaTeX
+  streng); Browser-Test „Werkstoffe vergleichen (Schritt 4b-2)“ (`2-10004`, `1-10023`, `2-10040`, `3-10087`, `3-10017`). Seit 4b-2
+  andere Nummern der älteren Browser-Tests (4a-1 `3-10424`, `3-10216`; Messwerte `3-10714`, `2-10761`; Ablesen `1-10207`, `3-10033`;
+  Maschine `2-17224`, `1-10172`, `3-10136`; Proben `1-12959`, `3-12593`, `2-10231`, `3-15614`). Gleiche Nummer gefunden heißt nicht gleiche
+  Aufgabe, wenn die Schritte keine Antworten haben (Beschriften): die Form vergleichen.

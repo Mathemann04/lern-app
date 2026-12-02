@@ -2,8 +2,8 @@
 
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
-Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026; Stand je Schritt unter „Schritte“).
-Nächster Schritt: 4b (Proben und Schraubenklassen, Werkstoffklassen vergleichen). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026), **4b-1 fertig**
+(01.12.2026), **4b-2 fertig** (02.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 4c (Klausuraufgabe 3 „Zugversuch“). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -643,8 +643,21 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      B). 25 neue Fehler (`wk-zv-pr-…`, `wk-zv-sk-…`, `wk-zv-kv-…`; 79 im Thema), 18 Wissensfragen (`bank/zug3.ts`, 126–131, 226–231,
      326–331; jetzt 31 je Stufe), 15 Denkfehler (69), drei Lernkarten (`wk-zv-proben`, `wk-zv-schrauben`, `wk-zv-umrechnen`).
      Abwechslung des Themas gemessen in `zug.test.ts`, je Rechenart in `zugProben.test.ts`.
-   - **4b-2:** Werkstoffklassen vergleichen (Schemata 10 und 14: zwei Kurven A und B, drei Werkstoffklassen, gleiche Last bei anderem
-     Werkstoff), Nenn- und wahre Spannung, Spröd- und Verformungsbruch. „Extra hoch“ (neue Bilder).
+   - **4b-2 (fertig, 02.12.2026, lokal ohne GitHub):** Unterthema „Werkstoffe vergleichen“ (`vergleich`, alle Stufen). Engine
+     `wk/compare.ts`: Fläche unter der Kurve (`toughness`, Arbeit je Volumen in J/cm³), Urteile `verdictOf` (fester: R_m mindestens 10 %
+     höher und auch die Streckgrenze; steifer: größeres E, bei gleichem E „gleich steif“; besser umformbar: Bruchdehnung mindestens 20 %
+     größer und Streckgrenzenverhältnis mindestens 0,03 kleiner; zäher: Fläche mindestens 20 % größer; sonst keine Frage), schematische
+     Kurven von Keramik, Metall und Thermoplast in vier Fassungen, Bruchbild, Modell der wahren Spannung (bis R_m gleiches Volumen,
+     σ_w = σ · (1 + ε); in der Einschnürung glatt bis σ_B/(1 − Z), Z je Gruppe so gewählt, dass σ_w steigt). Vier neue Bilder: „zwei
+     Kurven“ `wk-vg` (Umschalter „Ganze Kurven“/„Anfang“, „Fläche zeigen“, Liste der Kennwerte), „drei Werkstoffklassen“ `wk-wkl`
+     (schematisch, Nummern oder Namen), „Spröd- und Verformungsbruch“ `wk-bruch` (Probe von der Seite, Bruchfläche von oben),
+     „Nenn- und wahre Spannung“ `wk-ws`. Rechenarten: `zv-vergleich` (Schema 10; G fester oder steifer, V drei der vier Fragen, K steifer,
+     Streckgrenzenverhältnis aus der Liste, besser umformbar, zäher, jede zweite auch fester), `zv-klassen` (G Kurve zu einer Klasse, V zwei
+     Klassen und eine Eigenschaft), `zv-gleiche-last` (Schema 14, K: Verlängerung des anderen Werkstoffs, auch bei anderer Länge, dann
+     Durchmesser für gleiche Verlängerung; Spannungen höchstens 150 N/mm²), `zv-wahre` (K: in der Einschnürung σ, σ_w, Prozent; beim
+     Bruch S_u, σ_w, Prozent). 31 neue Fehler (110 im Thema), 18 Wissensfragen (`bank/zug4.ts`, 132–137, 232–237, 332–337; jetzt 37 je
+     Stufe), 18 Denkfehler (87), fünf Lernkarten (`wk-zv-vergleich`, `wk-zv-klassen`, `wk-zv-bruch`, `wk-zv-wahre`, `wk-zv-gleiche-last`).
+     Abwechslung des Themas jetzt 101, 115 und 122 Formen unter 200 (Kennzahl aus M2b erreicht).
    - **4c:** Klausuraufgabe 3 „Zugversuch“ (10 Punkte: Kennwerte aus Messwerten, Kurve deuten, Schraubenklasse). „Hoch“.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
@@ -899,6 +912,23 @@ vertauscht** (`wk-zv-kv-vertauscht`), **beide Faktoren auf eine Größe** (`wk-z
 **Faktor der Durchmesser statt der Querschnitte** (`wk-zv-kv-durchmesser`). Wieder genutzt: Kreisfläche (`wk-zv-kreis-…`), Bruchdehnung
 (`wk-zv-neue-laenge`, `wk-zv-mw-a-lu`, `wk-zv-dehnung-zahl`, `wk-zv-dehnung-kehrwert`), Spannung (`wk-zv-kn`, `wk-zv-kehrwert`,
 `wk-zv-produkt`), $R_m$ statt $R_e$ (`wk-zv-rm-statt-re`).
+
+Seit Schritt 4b-2 (Werkstoffe vergleichen, `errorRulesVergleich.ts`; Gegenprobe in `src/engine/wk/zugVergleich.test.ts`). Zwei Kurven: je
+falsch gewähltem Werkstoff das Merkmal, mit dem man auf ihn käme: **Festigkeit an der Länge der Kurve** (`wk-zv-vg-fest-dehnung`), **an der
+Steigung** (`wk-zv-vg-fest-steigung`), **Steifigkeit an der Höhe** (`wk-zv-vg-steif-fest`), **an der Bruchdehnung** (`wk-zv-vg-steif-dehnung`),
+**Umformbarkeit nach der Festigkeit** (`wk-zv-vg-umform-fest`), **großes Streckgrenzenverhältnis für umformbar gehalten**
+(`wk-zv-vg-umform-verhaeltnis`), **Zähigkeit nur nach der Festigkeit** (`wk-zv-vg-zaeh-fest`), **nur nach der Bruchdehnung**
+(`wk-zv-vg-zaeh-dehnung`), **zäh gleich steif** (`wk-zv-vg-zaeh-steif`), **Unterschied übersehen** (`wk-zv-vg-gleich`, „beide gleich“),
+sonst **falsches Merkmal** (`wk-zv-vg-merkmal`); **Abstand statt Verhältnis** (`wk-zv-vg-verh-abstand`, $\frac{R_m - R_e}{R_m}$). Drei Klassen:
+**Keramik und Metall verwechselt** (`wk-zv-kl-keramik-metall`), **Metall und Thermoplast** (`wk-zv-kl-metall-kunststoff`), **Keramik und
+Thermoplast** (`wk-zv-kl-keramik-kunststoff`); Eigenschaft nicht an ihrer Stelle abgelesen: **Steigung** (`wk-zv-kl-steif`), **Ende**
+(`wk-zv-kl-dehnbar`), **Fließen** (`wk-zv-kl-sproede`), **Höhe** (`wk-zv-kl-fest`). Gleiche Last: **Verhältnis der E-Moduln umgedreht**
+(`wk-zv-gl-umgekehrt`), **anderen Werkstoff nicht berücksichtigt** (`wk-zv-gl-gleich`), **Durchmesser wie den Querschnitt geändert**
+(`wk-zv-gl-ohne-wurzel`), **andere Länge vergessen** (`wk-zv-gl-laenge`). Wahre Spannung: **mit $S_0$** (`wk-zv-ws-s0`), **Nennspannung mit $S$**
+(`wk-zv-ws-vertauscht`), **Verhältnis der Durchmesser statt der Querschnitte** (`wk-zv-ws-durchmesser`), **Abnahme des Querschnitts statt Zunahme
+der Spannung** (`wk-zv-ws-prozent-bezug`), **Faktor statt Unterschied** (`wk-zv-ws-faktor`), **$Z$ als Restquerschnitt** (`wk-zv-ws-z-rest`), **$Z$ am
+Durchmesser** (`wk-zv-ws-z-durchmesser`), **mit dem Restanteil malgenommen** (`wk-zv-ws-mal`). Wieder genutzt: Verhältnis umgedreht und $R_{eL}$
+im Verhältnis (`wk-zv-mw-verh-…`), kN, Kreisfläche ohne /4.
 
 ## Offene Fragen an den Nutzer
 
