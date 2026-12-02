@@ -673,8 +673,8 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
 })
 
 // Schritt 4a-1: Thema „Zugversuch“ mit σ-ε-Kurve und Lupe, Stellen und Bereiche antippen, Rechnung auf Klausurniveau, Lernkarte
-// (Nummern seit 4a-2b: 2-10038 Baustahl, gefragt das Fließen = Stelle 2; 3-10053 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
-// Bereich 2; 3-10006 Rundstab aus einer Aluminiumlegierung)
+// (Nummern seit 4b-2: 2-10038 Baustahl, gefragt das Fließen = Stelle 2; 3-10424 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
+// Bereich 2; 3-10216 Rundstab aus einer Aluminiumlegierung)
 test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche antippen, Rechnung, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/wk-zugversuch')
@@ -707,7 +707,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   await expectCleanPage(page, 'Stelle gelöst')
 
   // Klausurniveau: erst eine Stelle, dann ein Bereich der Kurve ohne Lupe
-  await page.goto('./#/ueben/wk-zugversuch/3-10053')
+  await page.goto('./#/ueben/wk-zugversuch/3-10424')
   await tapSpot(page, 'tensile-figure', '3')
   await expect(correctFeedback(page)).toBeVisible()
   await page.getByRole('button', { name: 'Weiter' }).click()
@@ -719,7 +719,7 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   await expectCleanPage(page, 'Bereich antippen')
 
   // Rechnung: Querschnitt, Spannung, gilt Hooke?, Dehnung, Verlängerung
-  await page.goto('./#/ueben/wk-zugversuch/3-10006')
+  await page.goto('./#/ueben/wk-zugversuch/3-10216')
   await expect(page.getByText(/Rundstab aus einer Aluminiumlegierung/)).toBeVisible()
   await solveWholeTask(page)
   await expectCleanPage(page, 'Rechnung gelöst')
@@ -733,11 +733,11 @@ test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche anti
   expect(errors).toEqual([])
 })
 
-// Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern seit 4b-1: 3-10385 Messreihe aus Baustahl mit Querschnitt,
-// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; 2-10194 bleibende Dehnung eines Blechstreifens aus Baustahl)
+// Schritt 4a-2a: Kennwerte aus Messwerten und bleibende Dehnung (Nummern seit 4b-2: 3-10714 Messreihe aus Baustahl mit Querschnitt,
+// Streckgrenze, Zugfestigkeit, Verhältnis und Brucheinschnürung; 2-10761 bleibende Dehnung eines Blechstreifens aus Baustahl)
 test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Lernkarten', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/ueben/wk-zugversuch/3-10385')
+  await page.goto('./#/ueben/wk-zugversuch/3-10714')
   await expect(page.getByText(/Höchstkraft/).first()).toBeVisible()
   await expect(page.locator('#question')).toContainText('Querschnitt')
   await expectCleanPage(page, 'Messreihe')
@@ -745,7 +745,7 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   await expect(page.getByText(/Verhältnis/).first()).toBeVisible()
   await expectCleanPage(page, 'Messreihe gelöst')
 
-  await page.goto('./#/ueben/wk-zugversuch/2-10194')
+  await page.goto('./#/ueben/wk-zugversuch/2-10761')
   await expect(page.getByText(/Blechstreifen aus unlegiertem Baustahl/)).toBeVisible()
   await expect(page.locator('#question')).toContainText('zurück')
   await solveWholeTask(page)
@@ -761,13 +761,13 @@ test('Kennwerte aus Messwerten (Schritt 4a-2a): Messreihe, bleibende Dehnung, Le
   expect(errors).toEqual([])
 })
 
-// Schritt 4a-2b: Kennwerte aus der Kurve ablesen mit Raster (Nummern seit 4b-1: 1-10202 obere Streckgrenze eines Baustahls im großen
-// Anfang mit Namen; 2-10061 E-Modul einer Aluminiumlegierung aus einem Punkt der Geraden; 3-10008 Dehngrenze ohne Parallele, R_m und A
+// Schritt 4a-2b: Kennwerte aus der Kurve ablesen mit Raster (Nummern seit 4b-2: 1-10207 obere Streckgrenze eines Baustahls im großen
+// Anfang mit Namen; 2-10061 E-Modul einer Aluminiumlegierung aus einem Punkt der Geraden; 3-10033 Dehngrenze ohne Parallele, R_m und A
 // eines Vergütungsstahls)
 test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   const figure = page.locator('[data-testid="tensile-figure"]')
-  await page.goto('./#/ueben/wk-zugversuch/1-10202')
+  await page.goto('./#/ueben/wk-zugversuch/1-10207')
   await expect(page.locator('#question')).toContainText('obere Streckgrenze')
   await expect(figure.locator('[data-raster]')).toBeAttached()
   await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
@@ -792,7 +792,7 @@ test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernka
   await expectCleanPage(page, 'E-Modul gelöst')
 
   // Klausurniveau: Dehngrenze ohne Parallele im großen Anfang, dann R_m und A in der ganzen Kurve
-  await page.goto('./#/ueben/wk-zugversuch/3-10008')
+  await page.goto('./#/ueben/wk-zugversuch/3-10033')
   await expect(page.locator('#question')).toContainText('nicht eingezeichnet')
   await expect(figure.locator('[data-parallel]')).toHaveCount(0)
   await expect(figure.locator('[data-curve="anfang"]')).toBeAttached()
@@ -808,12 +808,12 @@ test('Kennwerte ablesen (Schritt 4a-2b): Raster, großer Anfang, E-Modul, Lernka
   expect(errors).toEqual([])
 })
 
-// Schritt 4a-2c: Maschine und Ablauf (Nummern seit 4b-1: 2-10030 sechs Teile beschriften: 1 Software, 2 Kraftmesszelle, 3 Handbedienung,
-// 4 Spannzeug, 5 Motor, 6 Steuerung; 1-10046 das Teil antippen, das die Kraft misst; 3-10227 hervorgehobene Kraftmesszelle)
+// Schritt 4a-2c: Maschine und Ablauf (Nummern seit 4b-2: 2-17224 sechs Teile beschriften: 1 Software, 2 Kraftmesszelle, 3 Handbedienung,
+// 4 Spannzeug, 5 Motor, 6 Steuerung; 1-10172 das Teil antippen, das die Kraft misst; 3-10136 hervorgehobene Kraftmesszelle)
 test('Maschine und Ablauf (Schritt 4a-2c): Zugprüfmaschine beschriften, Teil antippen, Teil erkennen, Ablauf abspielen', async ({ page }) => {
   const errors = collectErrors(page)
   const figure = page.locator('[data-testid="machine-figure"]')
-  await page.goto('./#/ueben/wk-zugversuch/2-10030')
+  await page.goto('./#/ueben/wk-zugversuch/2-17224')
   await expect(page.locator('#question')).toHaveText('Welches Teil ist welches? Gib jeder Nummer den Namen ihres Teils.')
   await expect(figure.locator('[data-spot]')).toHaveCount(6)
   await expect(page.getByTestId('machine-names')).toHaveCount(0)
@@ -841,7 +841,7 @@ test('Maschine und Ablauf (Schritt 4a-2c): Zugprüfmaschine beschriften, Teil an
   await expect(page.getByTestId('machine-names')).toContainText('Kraftmesszelle')
 
   // Grundlagen: nach der Aufgabe antippen; erst das Extensometer (falsch), dann die Kraftmesszelle
-  await page.goto('./#/ueben/wk-zugversuch/1-10046')
+  await page.goto('./#/ueben/wk-zugversuch/1-10172')
   await expect(page.locator('#question')).toContainText('die Kraft')
   // die Nummer eines Teils antippen (data-mark nennt das Teil); der leicht verwechselte Partner ist immer dabei
   const tapPart = async (part: string) => {
@@ -858,7 +858,7 @@ test('Maschine und Ablauf (Schritt 4a-2c): Zugprüfmaschine beschriften, Teil an
   await expectCleanPage(page, 'Teil angetippt')
 
   // Klausurniveau: hervorgehobenes Teil, erst Name, dann Aufgabe
-  await page.goto('./#/ueben/wk-zugversuch/3-10227')
+  await page.goto('./#/ueben/wk-zugversuch/3-10136')
   await expect(figure).toHaveAttribute('data-highlight', 'kraftmesszelle')
   await expect(figure.locator('[data-spot]')).toHaveCount(0)
   await expectCleanPage(page, 'Teil erkennen')
@@ -877,9 +877,9 @@ test('Maschine und Ablauf (Schritt 4a-2c): Zugprüfmaschine beschriften, Teil an
   expect(errors).toEqual([])
 })
 
-// Schritt 4b-1: Proben und Schraubenklassen (Nummern: 1-10032 Messlänge einer Rundprobe mit d0 = 12 mm als kurzer Proportionalstab;
-// 3-10011 Flachprobe 4 mm x 10 mm, kurz, mit Bruchdehnung; 2-10057 Kraft und Verlängerung zweier Rundproben aus Aluminium; 3-10134
-// Klasse für 51,4 kN auf 115 mm², richtig 6.8, falsch 5.8 nach der Zugfestigkeit)
+// Schritt 4b-1: Proben und Schraubenklassen (Nummern seit 4b-2: 1-12959 Messlänge einer Rundprobe mit d0 = 12 mm als kurzer
+// Proportionalstab; 3-12593 Flachprobe 4 mm x 10 mm, kurz, mit Bruchdehnung; 2-10231 Kraft und Verlängerung zweier Rundproben aus
+// Aluminium; 3-15614 Klasse für 447 N/mm², richtig 6.8, falsch 5.8 nach der Zugfestigkeit)
 test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umrechnen mit Umschalter, Klasse wählen, Lernkarten', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/wk-zugversuch')
@@ -887,7 +887,7 @@ test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umre
 
   // Grundlagen: Messlänge aus dem Durchmesser; erst der lange Stab (falsch), dann richtig
   const specimen = page.locator('[data-testid="specimen-figure"]')
-  await page.goto('./#/ueben/wk-zugversuch/1-10032')
+  await page.goto('./#/ueben/wk-zugversuch/1-12959')
   await expect(page.locator('#question')).toContainText('kurzen Proportionalstabs')
   await expect(specimen).toHaveAttribute('data-shapes', 'rund')
   await expect(specimen.locator('[data-size="L"]')).toContainText('?')
@@ -902,7 +902,7 @@ test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umre
   await expectCleanPage(page, 'Messlänge gelöst')
 
   // Klausurniveau: Flachprobe, Querschnitt, Messlänge, Bruchdehnung; die Skizze bleibt in allen Schritten
-  await page.goto('./#/ueben/wk-zugversuch/3-10011')
+  await page.goto('./#/ueben/wk-zugversuch/3-12593')
   await expect(specimen).toHaveAttribute('data-shapes', 'flach')
   await expect(specimen.locator('[data-size="a"]')).toContainText('4')
   await expect(specimen.locator('[data-size="b"]')).toContainText('10')
@@ -912,7 +912,7 @@ test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umre
 
   // Vertiefung: Kraft und Verlängerung auf Probe B umrechnen; im Ergebnis beide Kurven und der Umschalter
   const force = page.locator('[data-testid="force-figure"]')
-  await page.goto('./#/ueben/wk-zugversuch/2-10057')
+  await page.goto('./#/ueben/wk-zugversuch/2-10231')
   await expect(page.locator('#question')).toContainText('Höchstkraft')
   await expect(force).toHaveAttribute('data-probes', '1')
   await expectCleanPage(page, 'Umrechnen')
@@ -930,7 +930,7 @@ test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umre
   await expectCleanPage(page, 'Umrechnen gelöst')
 
   // Klausurniveau: Klasse wählen; erst eine, deren Zugfestigkeit reicht, deren Streckgrenze aber nicht
-  await page.goto('./#/ueben/wk-zugversuch/3-10134')
+  await page.goto('./#/ueben/wk-zugversuch/3-15614')
   await answers(page).filter({ hasText: /^447/ }).click()
   await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.locator('#question')).toContainText('unter der Streckgrenze')
@@ -954,5 +954,104 @@ test('Proben und Schraubenklassen (Schritt 4b-1): Messlänge, Bruchdehnung, Umre
   await page.goto('./#/karten/wk-zugversuch/wk-zv-umrechnen')
   await expect(force.first()).toHaveAttribute('data-probes', '3')
   await expectCleanPage(page, 'Karte Umrechnen')
+  expect(errors).toEqual([])
+})
+
+// Schritt 4b-2: Werkstoffe vergleichen (Nummern: 2-10004 Aluminiumlegierung A gegen Titanlegierung B: fester, steifer, zäher; 1-10023 zwei
+// Stähle, gleich steif; 2-10040 drei Klassen in der Reihenfolge Keramik, Metall, Thermoplast; 3-10087 wahre Spannung in der Einschnürung;
+// 3-10017 gleiche Last, Stahl statt Titan)
+test('Werkstoffe vergleichen (Schritt 4b-2): zwei Kurven mit Umschalter, Werkstoffklassen, wahre Spannung, gleiche Last', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-zugversuch')
+  await expect(page.getByRole('checkbox', { name: 'Werkstoffe vergleichen', exact: true })).toBeChecked()
+
+  // Vertiefung: erst „beide gleich fest“ (falsch), dann B; Steifigkeit im Anfang, Umschalter auf die ganzen Kurven und zurück
+  const compare = page.locator('[data-testid="compare-figure"]')
+  await page.goto('./#/ueben/wk-zugversuch/2-10004')
+  await expect(page.locator('#question')).toContainText('fester')
+  await expect(compare).toHaveAttribute('data-view', 'ganz')
+  await expect(compare.locator('[data-curve]')).toHaveCount(2)
+  await expectCleanPage(page, 'Zwei Kurven')
+  await answers(page).filter({ hasText: 'Beide sind gleich fest.' }).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/unterscheiden sich an der Stelle/).first()).toBeVisible()
+  await answers(page).filter({ hasText: 'Werkstoff B ist fester.' }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.locator('#question')).toContainText('steifer')
+  await expect(compare).toHaveAttribute('data-view', 'anfang')
+  await compare.getByTestId('compare-view-whole').click()
+  await expect(compare).toHaveAttribute('data-view', 'ganz')
+  await expect(compare.getByTestId('compare-view-whole')).toHaveAttribute('aria-pressed', 'true')
+  await compare.getByTestId('compare-view-start').click()
+  await expect(compare).toHaveAttribute('data-view', 'anfang')
+  await expectCleanPage(page, 'Anfang der Kurven')
+  await solveWholeTask(page)
+  // Ergebnis: Fläche unter beiden Kurven getönt, abschaltbar
+  const result = compare.last()
+  await expect(result).toHaveAttribute('data-area', '')
+  await expect(result.locator('polygon[data-area]')).toHaveCount(2)
+  await result.getByTestId('compare-area').click()
+  await expect(result.locator('polygon[data-area]')).toHaveCount(0)
+  await expectCleanPage(page, 'Vergleich gelöst')
+
+  // Grundlagen: zwei Stähle verschiedener Festigkeit sind gleich steif
+  await page.goto('./#/ueben/wk-zugversuch/1-10023')
+  await expect(compare).toHaveAttribute('data-view', 'anfang')
+  await answers(page).filter({ hasText: 'Beide sind gleich steif.' }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+
+  // drei Werkstoffklassen: erst Kurve 2 für den Thermoplast (falsch), dann Kurve 3; danach die Keramik und die steifste Klasse
+  const classes = page.locator('[data-testid="classes-figure"]')
+  await page.goto('./#/ueben/wk-zugversuch/2-10040')
+  await expect(page.locator('#question')).toContainText('Thermoplast')
+  await expect(classes).toHaveAttribute('data-order', 'keramik.metall.kunststoff')
+  await expect(classes.locator('[data-mark]')).toHaveCount(3)
+  await expectCleanPage(page, 'Drei Klassen')
+  await answers(page).filter({ hasText: 'Kurve 2' }).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  await expect(page.getByText(/beginnt aber sehr flach/).first()).toBeVisible()
+  await answers(page).filter({ hasText: 'Kurve 3' }).click()
+  await expect(correctFeedback(page)).toBeVisible()
+  await solveWholeTask(page)
+  await expect(page.locator('[data-testid="classes-figure"] [data-label="keramik"]').last()).toBeAttached()
+  await expectCleanPage(page, 'Klassen gelöst')
+
+  // Klausurniveau: wahre Spannung in der Einschnürung; im Ergebnis beide Kurven mit der Stelle
+  await page.goto('./#/ueben/wk-zugversuch/3-10087')
+  await expect(page.getByText(/kleinste Durchmesser in der Einschnürung/)).toBeVisible()
+  await solveWholeTask(page)
+  const truth = page.locator('[data-testid="true-figure"]')
+  await expect(truth).toHaveAttribute('data-mark', /0\.\d+/)
+  await expect(truth.locator('[data-curve="true"]')).toBeAttached()
+  await expect(truth.locator('[data-point]')).toBeAttached()
+  await expectCleanPage(page, 'Wahre Spannung gelöst')
+
+  // Klausurniveau: gleiche Last, anderer Werkstoff
+  await page.goto('./#/ueben/wk-zugversuch/3-10017')
+  await expect(page.getByText(/zweiter Stab aus Stahl/)).toBeVisible()
+  await solveWholeTask(page)
+  await expectCleanPage(page, 'Gleiche Last gelöst')
+
+  // Lernkarten: Vergleich mit zwei Bildern, Klassen mit Namen, Bruchbilder, wahre Spannung, gleiche Last
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-vergleich')
+  await expect(page.getByRole('heading', { name: 'Zwei Werkstoffe vergleichen', exact: true })).toBeVisible()
+  await expect(compare).toHaveCount(2)
+  await expectCleanPage(page, 'Karte Vergleich')
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-klassen')
+  await expect(page.locator('[data-testid="classes-figure"] [data-label]')).toHaveCount(3)
+  await expectCleanPage(page, 'Karte Klassen')
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-bruch')
+  await expect(page.locator('[data-testid="fracture-figure"]')).toHaveAttribute('data-shown', 'sproede.verformt')
+  await expect(page.getByText('Verformungsbruch', { exact: true }).first()).toBeAttached()
+  await expectCleanPage(page, 'Karte Bruch')
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-wahre')
+  await expect(page.locator('[data-testid="true-figure"] [data-curve]')).toHaveCount(2)
+  await expectCleanPage(page, 'Karte wahre Spannung')
+  await page.goto('./#/karten/wk-zugversuch/wk-zv-gleiche-last')
+  await expect(page.getByRole('heading', { name: 'Gleiche Last, anderer Werkstoff', exact: true })).toBeVisible()
+  await expectCleanPage(page, 'Karte gleiche Last')
   expect(errors).toEqual([])
 })

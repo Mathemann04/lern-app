@@ -2,6 +2,7 @@ import type { Explanation, MatchQuestion, MultiChoice, OrderQuestion, QuestionBa
 import { E_MODULI } from '../materials.ts'
 import { ZUG_QUESTIONS_4A2C } from './zug2.ts'
 import { ZUG_QUESTIONS_4B1 } from './zug3.ts'
+import { ZUG_QUESTIONS_4B2 } from './zug4.ts'
 
 // Wissensfragen im Thema „Zugversuch“ (M5 Schritt 4a-1: sechs je Stufe in den Unterthemen „Spannung, Dehnung und Hooke“ und
 // „Kennwerte aus der Kurve“; Schritt 4a-2a: drei je Stufe zu Kennwerten aus Messwerten und zur bleibenden Dehnung, Nummern
@@ -1010,6 +1011,8 @@ export const ZUG_BANK: QuestionBank = {
     ...ZUG_QUESTIONS_4A2C,
     // Schritt 4b-1: je Stufe sechs zu „Proben und Schraubenklassen“ (bank/zug3.ts)
     ...ZUG_QUESTIONS_4B1,
+    // Schritt 4b-2: je Stufe sechs zu „Werkstoffe vergleichen“ (bank/zug4.ts)
+    ...ZUG_QUESTIONS_4B2,
   ],
   retired: [],
 }

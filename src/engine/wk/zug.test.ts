@@ -548,17 +548,17 @@ describe('Zugversuch: Fehler, Karten und gezieltes Üben', () => {
     for (const card of cardsInTopic(COURSE)) for (const id of card.figures ?? []) expect(wkFigureById(id), `${card.id}: ${id}`).toBeDefined()
   })
 
-  // Abweichung von den Kennzahlen aus M2b (docs/PLAN-M5.md, Schritte 4a-1 bis 4a-2c): seit 4a-2c fünf Rechenarten (Grundlagen vier),
-  // gemessen 66, 89 und 78 Formen, höchstens 12-mal dieselbe; mehr Formen mit 4b
-  it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 30 Formen unter 200, keine öfter als 20-mal)', (level) => {
+  // Kennzahlen aus M2b (docs/PLAN-M5.md): seit 4b-2 neun bzw. elf Rechenarten, gemessen 101, 115 und 122 Formen unter 200, höchstens
+  // 7-mal dieselbe (vorher, bis 4a-2c, nur 66, 89 und 78)
+  it.each([1, 2, 3] as const)('Stufe %i: Abwechslung (mindestens 90 Formen unter 200, keine öfter als 12-mal)', (level) => {
     const forms = new Map<string, number>()
     for (let s = 0; s < 200; s++) {
       const calc = WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + s })
       expect(calc, `Nummer ${s}`).not.toBeNull()
       if (calc) forms.set(calc.form, (forms.get(calc.form) ?? 0) + 1)
     }
-    expect(forms.size).toBeGreaterThanOrEqual(30)
-    expect(Math.max(...forms.values())).toBeLessThanOrEqual(20)
+    expect(forms.size).toBeGreaterThanOrEqual(90)
+    expect(Math.max(...forms.values())).toBeLessThanOrEqual(12)
   })
 })
 

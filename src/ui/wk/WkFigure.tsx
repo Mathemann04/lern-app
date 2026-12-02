@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { type DensityFigure, type LeverFigure, type TimelineFigure, type TreeFigure, type WkFigure as Figure, wkFigureById } from '../../engine/wk/figures.ts'
 import { RichText } from '../RichText.tsx'
 import type { SpotTap } from '../guided/SpotTap.tsx'
+import { ClassesChartView, CompareChartView, FractureView, TrueStressView } from './CompareCharts.tsx'
 import { CoolingCurveView } from './CoolingCurve.tsx'
 import { ForceChartView } from './ForceChart.tsx'
 import { MachineView } from './MachineView.tsx'
@@ -50,6 +51,11 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'machine') return <MachineView figure={figure} tap={tap} />
   if (figure.kind === 'specimen') return <SpecimenView figure={figure} />
   if (figure.kind === 'force') return <ForceChartView key={figure.id} figure={figure} />
+  // Umschalter der Ansicht: bei einer neuen Id neu beginnen
+  if (figure.kind === 'compare') return <CompareChartView key={figure.id} figure={figure} />
+  if (figure.kind === 'classes') return <ClassesChartView figure={figure} />
+  if (figure.kind === 'fracture') return <FractureView figure={figure} />
+  if (figure.kind === 'truestress') return <TrueStressView figure={figure} />
   return <Timeline figure={figure} />
 }
 

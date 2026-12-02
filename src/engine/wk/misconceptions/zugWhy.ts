@@ -288,4 +288,77 @@ export const ZUG_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Die Verlängerung hängt an der Dehnung und an der Messlänge, $\Delta L = \varepsilon \cdot L_0$, nicht am Querschnitt. Mehr Querschnitt heißt nur: mehr Kraft für dieselbe Dehnung.`,
     short: T`$\Delta L = \varepsilon \cdot L_0$, ohne Querschnitt.`,
   },
+  // Werkstoffe vergleichen (Schritt 4b-2)
+  'wk-mis-zv-vg-steif-zaeh': {
+    detailed: 'Steif heißt: großer E-Modul, steile Gerade am Anfang der Kurve. Zäh heißt: viel Arbeit bis zum Bruch, viel Fläche unter der Kurve. Das steht an zwei verschiedenen Stellen der Kurve; ein Werkstoff kann das eine haben und das andere nicht.',
+    short: 'Steigung und Fläche sind zwei verschiedene Merkmale.',
+  },
+  'wk-mis-zv-vg-fest-dehnung': {
+    detailed: 'Wie weit eine Kurve nach rechts reicht, ist die Bruchdehnung: ein Maß für die Verformbarkeit. Die Festigkeit steht in der Höhe der Kurve, im Maximum. Oft ist der festere Werkstoff sogar der weniger dehnbare.',
+    short: 'Festigkeit ist die Höhe, nicht die Länge der Kurve.',
+  },
+  'wk-mis-zv-vg-zaeh-fest': {
+    detailed: 'Zähigkeit ist die Arbeit bis zum Bruch, die Fläche unter der Kurve. Ein sehr fester Werkstoff, der früh bricht, kann weniger Fläche haben als ein weicherer, der sich weit dehnt. Festigkeit allein entscheidet es nicht.',
+    short: 'Zähigkeit ist Fläche, nicht nur Höhe.',
+  },
+  'wk-mis-zv-vg-zaeh-hart': {
+    detailed: 'Hart heißt: Der Werkstoff widersteht dem Eindringen eines Körpers. Zäh heißt: Er nimmt vor dem Bruch viel Arbeit durch bleibende Verformung auf. Ein Zahnrad braucht beides, darum einen harten Rand und einen zähen Kern.',
+    short: 'Hart: widersteht dem Eindringen. Zäh: verformt sich vor dem Bruch.',
+  },
+  'wk-mis-zv-vg-zaeh-dehnung': {
+    detailed: 'Zur Fläche unter der Kurve gehört auch ihre Höhe. Ein Werkstoff, der sich sehr weit dehnt, aber nur wenig Spannung erträgt, nimmt nicht unbedingt mehr Arbeit auf als einer, der fester ist und sich etwas weniger dehnt.',
+    short: 'Fläche heißt Höhe und Länge zusammen.',
+  },
+  'wk-mis-zv-vg-umform-fest': {
+    detailed: 'Umformen heißt bleibend verformen, ohne dass das Teil reißt. Dafür zählen eine große Bruchdehnung und eine Streckgrenze weit unter der Zugfestigkeit. Höhere Festigkeit heißt nur, dass man mehr Kraft zum Umformen braucht.',
+    short: 'Umformbar: große Bruchdehnung, kleines Streckgrenzenverhältnis.',
+  },
+  'wk-mis-zv-kl-kunststoff-fest': {
+    detailed: 'Die Zugfestigkeit eines Thermoplasts liegt etwa eine Zehnerpotenz unter der eines Stahls. Dafür lässt er sich viel weiter dehnen und ist viel weniger steif.',
+    short: 'Thermoplast: etwa ein Zehntel der Festigkeit eines Metalls.',
+  },
+  'wk-mis-zv-kl-dehnung-steif': {
+    detailed: 'Steif heißt: Der Werkstoff dehnt sich bei gegebener Spannung wenig, die Gerade am Anfang ist steil. Ein Werkstoff, der sich bis zum Bruch sehr weit dehnen lässt, ist meist gerade wenig steif: Beim Thermoplast ist die Gerade am flachsten.',
+    short: 'Steifigkeit ist die Steigung am Anfang, nicht die Bruchdehnung.',
+  },
+  'wk-mis-zv-kl-keramik-verformt': {
+    detailed: 'Keramik verformt sich bis zum Bruch nur elastisch: Ihre Kurve bleibt eine Gerade, es gibt kein Fließen und keine Einschnürung. Darum heißt sie spröde.',
+    short: 'Keramik bricht, ohne zu fließen.',
+  },
+  'wk-mis-zv-kl-sproede-weich': {
+    detailed: 'Spröde sagt nur, dass sich ein Werkstoff vor dem Bruch nicht bleibend verformt. Mit Steifigkeit und Festigkeit hat das nichts zu tun: Keramik ist spröde, aber sehr steif, und ihre Festigkeit liegt in derselben Größenordnung wie die von Metallen.',
+    short: 'Spröde heißt: keine bleibende Verformung vor dem Bruch.',
+  },
+  'wk-mis-zv-br-sproede-einschnuerung': {
+    detailed: 'Einschnürung ist bleibende Verformung kurz vor dem Bruch. Ein Sprödbruch kommt ohne sie: Die Bruchfläche ist glatt, der Querschnitt dort kaum kleiner als vorher. Deutlich eingeschnürt ist der Verformungsbruch.',
+    short: 'Sprödbruch: glatt, kaum Einschnürung.',
+  },
+  'wk-mis-zv-br-verformt-glatt': {
+    detailed: 'Beim Verformungsbruch hat sich der Werkstoff vorher stark bleibend verformt: Die Probe ist zur Bruchstelle hin deutlich eingeschnürt, die Bruchfläche zerklüftet und viel kleiner als der Querschnitt vorher.',
+    short: 'Verformungsbruch: deutliche Einschnürung.',
+  },
+  'wk-mis-zv-br-warnung': {
+    detailed: 'Gerade das fehlt beim Sprödbruch: Das Bauteil verformt sich vorher kaum, der Bruch kommt plötzlich. Ein Verformungsbruch dagegen kündigt sich durch Dehnung und Einschnürung an.',
+    short: 'Sprödbruch kommt ohne Vorwarnung.',
+  },
+  'wk-mis-zv-ws-gleich': {
+    detailed: T`Die Nennspannung teilt immer durch $S_0$, die wahre Spannung durch den Querschnitt im Augenblick. Weil die Probe beim Dehnen dünner wird, unterscheiden sie sich; in der Einschnürung sehr deutlich.`,
+    short: 'Die Probe wird dünner: Die Spannungen unterscheiden sich.',
+  },
+  'wk-mis-zv-ws-kleiner': {
+    detailed: 'Wird die Probe dünner, verteilt sich dieselbe Kraft auf weniger Fläche: Die Spannung darin ist größer, nicht kleiner. Darum liegt die wahre Spannung über der Nennspannung.',
+    short: 'Weniger Fläche, gleiche Kraft: mehr Spannung.',
+  },
+  'wk-mis-zv-ws-s0': {
+    detailed: T`Mit $S_0$ erhält man die Nennspannung. Die wahre Spannung nimmt den Querschnitt, den die Probe in diesem Augenblick wirklich hat.`,
+    short: T`Mit $S_0$ ist es die Nennspannung.`,
+  },
+  'wk-mis-zv-ws-z-prozent': {
+    detailed: T`$Z$ ist die Abnahme des Querschnitts, bezogen auf $S_0$. Die Spannung wächst mit dem Kehrwert des Restquerschnitts, $\frac{1}{1 - Z}$: bei $Z = 20\,\%$ auf das $1{,}25$-Fache, also um $25\,\%$, nicht um $20\,\%$.`,
+    short: T`Faktor $\frac{1}{1 - Z}$, nicht $1 + Z$.`,
+  },
+  'wk-mis-zv-gl-gleich': {
+    detailed: T`Gleiche Last und gleiche Maße geben gleiche Spannung. Die Dehnung ist aber $\varepsilon = \frac{\sigma}{E}$: Ein Werkstoff mit kleinerem E-Modul dehnt sich unter derselben Spannung weiter.`,
+    short: T`Gleiche Spannung, aber $\varepsilon = \frac{\sigma}{E}$.`,
+  },
 }

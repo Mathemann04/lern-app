@@ -7,7 +7,19 @@ import { MACHINE_NAMES, MACHINE_PARTS, type MachinePart, isMachinePart, numberOr
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
 import { type MarkKind, type Probe, roundProbe } from './specimen.ts'
-import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout } from './tensile.ts'
+import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout, tensileSpecId } from './tensile.ts'
+import {
+  CLASS_LETTER,
+  CLASS_SHAPES,
+  type CompareView,
+  FRACTURE_NAMES,
+  type FractureKind,
+  MATERIAL_CLASSES,
+  MATERIAL_CLASS_NAMES,
+  type MaterialClass,
+  fractureZ,
+  trueValid,
+} from './compare.ts'
 
 const T = String.raw
 
@@ -39,6 +51,8 @@ const T = String.raw
 // - „wk-zpm“ (Schritt 4a-2c): Zugprüfmaschine (bei machineFigure).
 // - „wk-pr:<rund|flach|beide>“ und „wk-kv:<Kennwerte>,<Proben>“ (Schritt 4b-1): Probe mit Maßen und Kraft-Verlängerungs-Kurven
 //   verschiedener Proben mit Umschalter auf Spannung und Dehnung (bei specimenFigure und forceFigure).
+// - „wk-vg:<A>,<B>“, „wk-wkl:<Klassen>,v<n>“, „wk-bruch:<Art>“, „wk-ws:<Kennwerte>,z<Z>“ (Schritt 4b-2): zwei Kurven vergleichen,
+//   drei Werkstoffklassen schematisch, Spröd- und Verformungsbruch, Nenn- und wahre Spannung (bei compareFigure usw.).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -1135,11 +1149,194 @@ function forceFigure(id: string, args: readonly string[]): ForceFigure | null {
   return { kind: 'force', id, caption, description, spec, probes: list, mark }
 }
 
+// ---------------------------------------------------------------- Werkstoffe vergleichen (Schritt 4b-2)
+
+export type CompareFigure = {
+  readonly kind: 'compare'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // Werkstoff A und B (Kennwerte wie bei „wk-zv“)
+  readonly specs: readonly TensileSpec[]
+  // Ansicht am Anfang: ganze Kurven oder großer Anfang; Fläche unter den Kurven; Liste der Kennwerte darunter
+  readonly view: CompareView
+  readonly area: boolean
+  readonly values: boolean
+}
+
+export const compareFigureId = (a: TensileSpec, b: TensileSpec, ...extras: readonly string[]) => [`wk-vg:${tensileSpecId(a)}`, tensileSpecId(b), ...extras].join(',')
+
+const articleOf = (s: TensileSpec) => (s.cls === 'baustahl' || s.cls === 'verguetung' ? 'ein' : 'eine')
+const valueList = (s: TensileSpec) =>
+  [...(s.yield.kind === 'ausgepraegt' ? [`R_eH ${s.yield.ReH} N/mm²`, `R_eL ${s.yield.ReL} N/mm²`] : [`R_p0,2 ${s.yield.Rp} N/mm²`]), `R_m ${s.Rm} N/mm²`, `A ${deNum(s.A)} %`, `E ${s.E} GPa`].join(', ')
+
+// „wk-vg:<Kennwerte A>,<Kennwerte B>“: σ-ε-Kurven zweier Werkstoffe A (durchgezogen) und B (gestrichelt) in einem Bild. Zusätze:
+// „anfang“ (nur der Anfang beider Kurven, gedehnt: Hookesche Geraden und Beginn des Fließens), „flaeche“ (Fläche unter beiden Kurven
+// getönt, nur ohne „anfang“), „werte“ (Liste der Kennwerte darunter). Die Oberfläche schaltet zwischen den Ansichten um.
+function compareFigure(id: string, args: readonly string[]): CompareFigure | null {
+  const [first, second, ...rest] = args
+  const specs = [first, second].map((t) => (t === undefined ? null : parseTensileSpec(t)))
+  if (specs.some((s) => s === null)) return null
+  let [anfang, area, values] = [false, false, false]
+  for (const token of rest) {
+    if (token === 'anfang' && !anfang) anfang = true
+    else if (token === 'flaeche' && !area) area = true
+    else if (token === 'werte' && !values) values = true
+    else return null
+  }
+  if (anfang && area) return null
+  const [a, b] = specs as TensileSpec[]
+  const names = [a, b].map((s) => TENSILE_CLASS_NAMES[s.cls].name)
+  const caption = [
+    'σ-ε-Kurven zweier Werkstoffe mit erfundenen, aber typischen Kennwerten: A durchgezogen, B gestrichelt.',
+    anfang ? 'Gezeigt ist nur der Anfang, in ε-Richtung stark gedehnt; die Kurven laufen rechts weiter.' : 'Das × markiert jeweils den Bruch.',
+    ...(area ? ['Getönt die Fläche unter jeder Kurve bis zum Bruch: die Arbeit je Volumen, die der Werkstoff bis zum Bruch aufnimmt.'] : []),
+  ].join(' ')
+  const valueText = values ? ` Kennwerte A: ${valueList(a)}; B: ${valueList(b)}.` : ''
+  return {
+    kind: 'compare',
+    id,
+    caption,
+    // die Gruppen nur im Bild des Ergebnisses (mit Fläche): unter der Frage „steifer?“ verrieten sie die Antwort
+    description: `Zwei σ-ε-Kurven, A durchgezogen, B gestrichelt${area ? `; A ${articleOf(a)} ${names[0]}, B ${articleOf(b)} ${names[1]}` : ''}${anfang ? ', nur der Anfang gedehnt' : ''}.${valueText}`,
+    specs: [a, b],
+    view: anfang ? 'anfang' : 'ganz',
+    area,
+    values,
+  }
+}
+
+export type ClassesFigure = {
+  readonly kind: 'classes'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  // Klassen in der Reihenfolge der Nummern 1, 2, 3 und Fassung der Formen (compare.ts, CLASS_SHAPES)
+  readonly order: readonly MaterialClass[]
+  readonly variant: number
+  // Namen statt Nummern an den Kurven
+  readonly labeled: boolean
+}
+
+export const classesFigureId = (order: readonly MaterialClass[], variant: number, labeled = false) =>
+  [`wk-wkl:${order.map((c) => CLASS_LETTER[c]).join('')}`, `v${variant}`, ...(labeled ? ['namen'] : [])].join(',')
+
+const CLASS_SHAPE_TEXT: Readonly<Record<MaterialClass, string>> = {
+  keramik: 'steigt sehr steil und gerade an und bricht früh, ohne zu fließen',
+  metall: 'steigt steil an, fließt, verfestigt sich bis zu einem Maximum und fällt bis zum Bruch etwas ab',
+  kunststoff: 'steigt flach an, bleibt niedrig und reicht sehr weit nach rechts',
+}
+
+// „wk-wkl:<drei Buchstaben>,v<Fassung>“: schematische σ-ε-Kurven (ohne Zahlen, nicht maßstäblich) von Keramik (k), Metall (m) und
+// Thermoplast (t); die Buchstaben nennen die Klassen in der Reihenfolge der Nummern 1 bis 3. Zusatz „namen“: Namen statt Nummern.
+function classesFigure(id: string, args: readonly string[]): ClassesFigure | null {
+  const [first, second, ...rest] = args
+  if (!first || !/^[kmt]{3}$/.test(first) || new Set(first).size !== 3) return null
+  const m = /^v(\d)$/.exec(second ?? '')
+  if (!m || Number(m[1]) >= CLASS_SHAPES.length) return null
+  let labeled = false
+  for (const token of rest) {
+    if (token === 'namen' && !labeled) labeled = true
+    else return null
+  }
+  const order = [...first].map((ch) => MATERIAL_CLASSES.find((c) => CLASS_LETTER[c] === ch)!)
+  const caption = labeled
+    ? 'σ-ε-Kurven von Keramik, Metall und Thermoplast, schematisch und nicht maßstäblich; das × markiert den Bruch.'
+    : 'Drei σ-ε-Kurven, schematisch und nicht maßstäblich, mit den Nummern 1 bis 3; das × markiert den Bruch.'
+  const description = labeled
+    ? `Schematische σ-ε-Kurven ohne Zahlen: ${order.map((c) => `${MATERIAL_CLASS_NAMES[c]} ${CLASS_SHAPE_TEXT[c]}`).join('; ')}.`
+    : `Schematische σ-ε-Kurven ohne Zahlen: ${order.map((c, i) => `Kurve ${i + 1} ${CLASS_SHAPE_TEXT[c]}`).join('; ')}.`
+  return { kind: 'classes', id, caption, description, order, variant: Number(m[1]), labeled }
+}
+
+export type FractureFigure = {
+  readonly kind: 'fracture'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly shown: readonly FractureKind[]
+  // Namen unter den Proben
+  readonly labeled: boolean
+}
+
+const FRACTURE_TEXT: Readonly<Record<FractureKind, string>> = {
+  sproede: 'Bruchfläche glatt und quer zur Zugrichtung, keine Einschnürung: Der Querschnitt an der Bruchstelle ist so groß wie vorher',
+  verformt: `deutliche Einschnürung zur Bruchstelle hin, Bruchfläche zerklüftet und viel kleiner als der Querschnitt vorher (etwa ${fractureZ('verformt')} % weniger)`,
+}
+
+// „wk-bruch:<sproede|verformt|beide>“: gebrochene Rundprobe von der Seite, daneben die Bruchfläche von oben mit dem Querschnitt vorher
+// gestrichelt; „beide“ zeigt beide untereinander mit Namen. Zusatz „namen“ bei einer Probe: Name dazu.
+function fractureFigure(id: string, args: readonly string[]): FractureFigure | null {
+  const [first, ...rest] = args
+  if (first !== 'sproede' && first !== 'verformt' && first !== 'beide') return null
+  let labeled = first === 'beide'
+  for (const token of rest) {
+    if (token === 'namen' && !labeled) labeled = true
+    else return null
+  }
+  const shown: FractureKind[] = first === 'beide' ? ['sproede', 'verformt'] : [first]
+  const caption =
+    first === 'beide'
+      ? 'Zwei gebrochene Rundproben von der Seite, daneben jeweils die Bruchfläche von oben; gestrichelt der Querschnitt vor dem Versuch.'
+      : 'Gebrochene Rundprobe von der Seite, daneben die Bruchfläche von oben; gestrichelt der Querschnitt vor dem Versuch.'
+  const description = `${shown.map((k) => (labeled ? `${FRACTURE_NAMES[k]}: ${FRACTURE_TEXT[k]}` : `Gebrochene Probe: ${FRACTURE_TEXT[k]}`)).join('. ')}.`
+  return { kind: 'fracture', id, caption, description, shown, labeled }
+}
+
+export type TrueStressFigure = {
+  readonly kind: 'truestress'
+  readonly id: string
+  readonly caption: string
+  readonly description: string
+  readonly spec: TensileSpec
+  // Brucheinschnürung als Zahl (0,6 = 60 %) und Stelle in der Einschnürung (0 am Maximum, 1 beim Bruch) oder null
+  readonly z: number
+  readonly mark: number | null
+}
+
+export const trueFigureId = (s: TensileSpec, zPercent: number, markPercent: number | null = null) =>
+  [`wk-ws:${tensileSpecId(s)}`, `z${zPercent}`, ...(markPercent === null ? [] : [`p${markPercent}`])].join(',')
+
+// „wk-ws:<Kennwerte>,z<Z in %>“: Nennspannung F/S₀ und wahre Spannung F/S über der Dehnung bis zum Bruch (Modell in compare.ts).
+// Zusatz „p<u in %>“: Stelle in der Einschnürung (1 bis 99 % des Wegs vom Maximum zum Bruch) auf beiden Kurven.
+function trueStressFigure(id: string, args: readonly string[]): TrueStressFigure | null {
+  const [first, second, ...rest] = args
+  const spec = first === undefined ? null : parseTensileSpec(first)
+  const zm = /^z(\d{1,2})$/.exec(second ?? '')
+  if (!spec || !zm || !trueValid(spec, Number(zm[1]) / 100)) return null
+  let mark: number | null = null
+  for (const token of rest) {
+    const pm = /^p(\d{1,2})$/.exec(token)
+    if (pm && mark === null && Number(pm[1]) >= 1) mark = Number(pm[1]) / 100
+    else return null
+  }
+  const name = TENSILE_CLASS_NAMES[spec.cls]
+  const caption = T`Nennspannung $\sigma = \frac{F}{S_0}$ (durchgezogen) und wahre Spannung $\sigma_w = \frac{F}{S}$ (gestrichelt) ${name.genitive} über der Dehnung bis zum Bruch, Brucheinschnürung $Z = ${zm[1]}\,\%$.${mark !== null ? ' Der Punkt markiert eine Stelle in der Einschnürung.' : ''}`
+  const description = `Zwei Kurven ${name.genitive}: Die Nennspannung steigt bis R_m und fällt dann bis zum Bruch; die wahre Spannung liegt darüber und steigt bis zum Bruch weiter, am Ende steil.${mark !== null ? ' Ein Punkt in der Einschnürung ist auf beiden Kurven markiert.' : ''}`
+  return { kind: 'truestress', id, caption, description, spec, z: Number(zm[1]) / 100, mark }
+}
+
 // ---------------------------------------------------------------- Ids
 
-export type WkFigure = TreeFigure | DensityFigure | TimelineFigure | PhaseFigure | CoolingFigure | LeverFigure | StructureFigure | StrengthFigure | TensileFigure | MachineFigure | SpecimenFigure | ForceFigure
+export type WkFigure =
+  | TreeFigure
+  | DensityFigure
+  | TimelineFigure
+  | PhaseFigure
+  | CoolingFigure
+  | LeverFigure
+  | StructureFigure
+  | StrengthFigure
+  | TensileFigure
+  | MachineFigure
+  | SpecimenFigure
+  | ForceFigure
+  | CompareFigure
+  | ClassesFigure
+  | FractureFigure
+  | TrueStressFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm|pr|kv)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm|pr|kv|vg|wkl|bruch|ws)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -1171,6 +1368,14 @@ export function wkFigureById(id: string): WkFigure | undefined {
                           ? specimenFigure
                           : name === 'wk-kv'
                             ? forceFigure
-                            : null
+                            : name === 'wk-vg'
+                              ? compareFigure
+                              : name === 'wk-wkl'
+                                ? classesFigure
+                                : name === 'wk-bruch'
+                                  ? fractureFigure
+                                  : name === 'wk-ws'
+                                    ? trueStressFigure
+                                    : null
   return build?.(id, args) ?? undefined
 }
