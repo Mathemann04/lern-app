@@ -1218,3 +1218,58 @@ test('Lernkarten „Statische Bestimmtheit“ und „Beweglich trotz genug Lager
   await expectCleanPage(page, 'Karte Ausnahmefälle')
   expect(errors).toEqual([])
 })
+
+// Mehrteilig mit Gelenk (Schritt 3b): geführt lösen (Dreigelenkrahmen mit Gleichungssystem, Gelenkrahmen mit Pendelstütze), Bild
+// mit Gelenk, am Ende die getrennten Teile mit „Lager lösen“; frei mit Folgefehler und „gleich gerichtet“; Lernkarte
+for (const [id, system] of [
+  ['mehrteilig.4-13', true],
+  ['mehrteilig.4-3', false],
+] as const)
+  test(`Mehrteilig mit Gelenk ${id}: abzählen, trennen, Gleichungen${system ? ' als System' : ''}, Gelenkkräfte, Probe`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const errors = collectErrors(page)
+    await page.goto(`./#/ueben/tm-lager/${id}`)
+    const figure = page.getByTestId('statics')
+    await expect(figure).toHaveCount(1)
+    await expect(figure.locator('[data-hinge]')).toHaveCount(1)
+    await expect(page.getByText('Lässt sich das Tragwerk mit dem Gleichgewicht allein berechnen?')).toBeVisible()
+    await expectCleanPage(page, id)
+    await solveWholeTask(page)
+    await expect(page.getByText(/^Lager- und Gelenkkräfte/)).toBeVisible()
+    await expect(page.getByText(/am rechten Teil in positiver Achsrichtung|am linken Teil in positiver Achsrichtung/)).toBeVisible()
+    await expect(page.getByTestId('release-play')).toBeVisible()
+    await expectCleanPage(page, `${id} fertig`)
+    expect(errors).toEqual([])
+  })
+
+test('Mehrteilig mit Gelenk frei: Folgefehler, Gelenkkraft gleich gerichtet, dann richtig', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  // Dreigelenkbogen: F_By = 2,55; F_Bx = −1,55; F_Ay = 5,45; F_Ax = 1,55; F_Gx = −1,55; F_Gy = 0,55
+  await page.goto('./#/frei/tm-lager/mehrteilig.4-22')
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(6)
+  await expectCleanPage(page, 'mehrteilig frei')
+  // F_By falsch (3,05), alles andere damit richtig weitergerechnet (2,65 hieße nur „Fast: Prüfe deine Rundung“)
+  for (const [i, v] of ['3,05', '-2,05', '4,95', '2,05', '-2,05', '1,05'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText(/richtig weitergerechnet/)).toBeVisible()
+  await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
+  // alles richtig, nur F_Gx mit dem Vorzeichen des anderen Teils
+  for (const [i, v] of ['2,55', '-1,55', '5,45', '1,55', '1,55', '0,55'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen gleich gerichtet.')).toBeVisible()
+  await typeInto(page, 'Dein Ergebnis von Teil 5', '-1,55')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig frei gelöst')
+  expect(errors).toEqual([])
+})
+
+test('Lernkarte „Mehrteilige Tragwerke berechnen“ mit Beispiel', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/karten/mechanik/tm-mehrteilig')
+  await expect(page.getByRole('heading', { name: 'Mehrteilige Tragwerke berechnen' })).toBeVisible()
+  await expect(page.locator('[data-testid="statics"][data-kind="planar"] [data-hinge]').first()).toBeAttached()
+  await expectCleanPage(page, 'Karte mehrteilig')
+  expect(errors).toEqual([])
+})

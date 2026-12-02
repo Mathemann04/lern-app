@@ -297,14 +297,14 @@ describe('Lagerkräfte: Schritte und Fehler', () => {
     }
   })
 
-  it('jede Fehlerregel kommt in Aufgaben vor (die der Stufen 4 und 5 prüfen frameTasks.test.ts und letterTasks.test.ts, die des Freischneidens freeBodyTasks.test.ts, die der Bestimmtheit bestimmtTasks.test.ts)', () => {
+  it('jede Fehlerregel kommt in Aufgaben vor (die der Stufen 4 und 5 prüfen frameTasks.test.ts und letterTasks.test.ts, die des Freischneidens freeBodyTasks.test.ts, die der Bestimmtheit bestimmtTasks.test.ts, die der mehrteiligen Tragwerke gelenkTasks.test.ts)', () => {
     const used = new Set<string>()
     for (const t of sample(150)) for (const st of t.steps) for (const c of st.choices) if (c.errorRuleId) used.add(c.errorRuleId)
     const later = new Set([
       ...['tm-lager-senkrecht', 'tm-waagrecht-ohne-moment', 'tm-hebelarm-schraeg', 'tm-seil-umlenkung', 'tm-betrag-summe', 'tm-winkel-vertauscht', 'tm-winkel-quadrant'],
       ...['tm-einheit', 'tm-abheben-vorzeichen', 'tm-grenze-anderes-lager', 'tm-grenze-umgedreht', 'tm-lastfall-vergessen', 'tm-lastfall-vorzeichen'],
     ])
-    expect(MECH_ERROR_RULES.map((r) => r.id).filter((id) => !used.has(id) && !later.has(id) && !id.startsWith('tm-frei-') && !id.startsWith('tm-bestimmt-'))).toEqual([])
+    expect(MECH_ERROR_RULES.map((r) => r.id).filter((id) => !used.has(id) && !later.has(id) && !id.startsWith('tm-frei-') && !id.startsWith('tm-bestimmt-') && !id.startsWith('tm-gelenk-'))).toEqual([])
   })
 
   it('jede Fehlerregel hat Katalogbeispiel und Text und steht auf einer Lernkarte', () => {

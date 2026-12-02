@@ -49,7 +49,7 @@ export type PJoint = { readonly joint: Joint; readonly part: Side }
 export type PLoadAt = { readonly load: PLoad; readonly part: Side }
 
 // Gestalt ohne Lasten: Stäbe je Teil (0 links, 1 rechts), Gelenk, Lager mit ihrem Teil
-type Geo4 = {
+export type Geo4 = {
   readonly plan: string
   readonly parts: readonly [readonly Seg[], readonly Seg[]]
   readonly hinge: Pt
@@ -87,7 +87,7 @@ const sameAt = (a: Pt, b: Pt) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.
 // ---------------------------------------------------------------- Gestalten
 
 // Gelenkträger mit Einspannung: Teil 1 eingespannt, Teil 2 vom Gelenk bis zu einem einwertigen Lager
-function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
+export function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
   const g = rng.pick([3, 3.5, 4])
   const L = g + rng.pick([2.5, 3, 3.5])
   const inner = (far === 'los' || far === 'pendel' || far === 'auflage') && L - g >= 3 && rng.chance(0.3)
@@ -98,7 +98,7 @@ function geoEinspannung(rng: Rng, far: CaseKind): Geo4 {
 }
 
 // Gelenkträger: Teil 1 auf zwei Lagern mit Kragarm bis zum Gelenk, Teil 2 vom Gelenk bis zum dritten Lager
-function geoDrei(rng: Rng, far: CaseKind): Geo4 {
+export function geoDrei(rng: Rng, far: CaseKind): Geo4 {
   const b = rng.pick([3, 3.5, 4])
   const g = b + rng.pick([2, 2.5])
   const L = g + rng.pick([2.5, 3, 3.5])
@@ -122,7 +122,7 @@ function geoDrei(rng: Rng, far: CaseKind): Geo4 {
 }
 
 // Teil 1 nur im Festlager, Teil 2 auf zwei Lagern; Teil 1 hängt im Gelenk an Teil 2
-function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
+export function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
   const g = rng.pick([3, 3.5])
   const b = g + rng.pick([2, 2.5])
   const L = b + rng.pick([2, 2.5, 3])
@@ -144,7 +144,7 @@ function geoHaengt(rng: Rng, far: CaseKind): Geo4 {
 
 // Dreigelenkrahmen: zwei Winkel auf je einem Festlager, oben im Gelenk verbunden; rechts auch ein schräger Stab oder ein
 // Festlager auf einem Absatz
-function geoRahmen(rng: Rng): Geo4 {
+export function geoRahmen(rng: Rng): Geo4 {
   const h = rng.pick([2, 2.5, 3])
   const c = rng.pick([1.5, 2, 2.5])
   const w = rng.pick([1.5, 2, 2.5])
@@ -168,7 +168,7 @@ function geoRahmen(rng: Rng): Geo4 {
 }
 
 // Dreigelenkbogen aus zwei schrägen Stäben (Bock), beide auf einem Festlager
-function geoBogen(rng: Rng): Geo4 {
+export function geoBogen(rng: Rng): Geo4 {
   const c = rng.pick([2, 2.5, 3])
   const h = rng.pick([2, 2.5, 3])
   const w = rng.pick([2, 2.5, 3])
@@ -179,7 +179,7 @@ function geoBogen(rng: Rng): Geo4 {
 
 // Eingespannter Mast, oben im Gelenk ein Balken mit einem einwertigen Lager am anderen Ende, oder ein schräger Stab bis zu
 // einem Loslager am Boden
-function geoMast(rng: Rng, far: CaseKind): Geo4 {
+export function geoMast(rng: Rng, far: CaseKind): Geo4 {
   const h = rng.pick([3, 3.5, 4])
   const L = rng.pick([3, 3.5, 4, 4.5])
   const a = jointOf('einspannung', P(0, 0), axisDir(90), 90, false, { wall: 'down' })
@@ -207,7 +207,7 @@ const PLANS4: readonly Plan4[] = [
 
 // ---------------------------------------------------------------- Lasten
 
-type Placed = { readonly load: PLoad; readonly part: Side; readonly code: string }
+export type Placed = { readonly load: PLoad; readonly part: Side; readonly code: string }
 
 const isH = ([a, b]: Seg) => Math.abs(a.y - b.y) < 1e-9
 const isV = ([a, b]: Seg) => Math.abs(a.x - b.x) < 1e-9
@@ -219,7 +219,7 @@ const dist = (p: Pt, q: Pt) => Math.hypot(p.x - q.x, p.y - q.y)
 // im Bild der getrennten Teile schon zwei Pfeile), von Ecken (0,5 m) und von anderen Lasten (1 m, schräge Kräfte 1,5 m); eine
 // Streckenlast liegt ganz auf einem waagrechten Stab, nicht über einem Lager und mindestens 1 m vom Gelenk entfernt. Das Bild
 // der getrennten Teile ist kleiner als das der Aufgabe (Lücke dazwischen), darum mehr Abstand als in den Stufen 1 bis 3
-function placeLoad(rng: Rng, geo: Geo4, part: Side, placed: readonly Placed[]): Placed | null {
+export function placeLoad(rng: Rng, geo: Geo4, part: Side, placed: readonly Placed[]): Placed | null {
   const segs = geo.parts[part]
   const seg = rng.pick(segs)
   const corners = segs.flatMap(([a, b]) => [a, b]).filter((p, i, all) => all.findIndex((q) => sameAt(p, q)) !== i)
@@ -412,7 +412,7 @@ function validParts(joints: readonly PJoint[], hinge: Pt, loads: readonly PLoadA
 
 // ---------------------------------------------------------------- Spiegeln und Szene
 
-function mirror(geo: Geo4, placed: readonly Placed[]): { geo: Geo4; placed: Placed[] } {
+export function mirror(geo: Geo4, placed: readonly Placed[]): { geo: Geo4; placed: Placed[] } {
   const X = Math.max(...geo.parts.flat().flatMap(([a, b]) => [a.x, b.x]))
   const m = (p: Pt) => P(X - p.x, p.y)
   const other = (s: Side): Side => (s === 0 ? 1 : 0)

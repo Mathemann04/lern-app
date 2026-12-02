@@ -18,11 +18,11 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
   // ---------------------------------------------------------------- Gleichung wählen
   {
     id: 'tm-zwei-unbekannte',
-    name: 'Gleichung mit zwei Unbekannten gewählt',
+    name: 'Gleichung mit mehreren Unbekannten gewählt',
     wrongFormula: T`\sum F_y = 0\colon\ F_{Ay} + F_B - 8 = 0`,
     why: {
-      detailed: T`In dieser Gleichung stehen **zwei** Unbekannte. Allein liefert sie keine davon. Nimm eine Momentengleichung um den Punkt, durch den die **anderen** Unbekannten gehen: Ihre Hebelarme sind null, und übrig bleibt nur die gesuchte Kraft.`,
-      short: 'Zwei Unbekannte in einer Gleichung.',
+      detailed: T`In dieser Gleichung stehen **mehrere** Unbekannte. Allein liefert sie keine davon. Nimm eine Momentengleichung um den Punkt, durch den die **anderen** Unbekannten gehen: Ihre Hebelarme sind null, und übrig bleibt nur die gesuchte Kraft.`,
+      short: 'Mehrere Unbekannte in einer Gleichung.',
     },
   },
   {
@@ -780,6 +780,34 @@ export const MECH_ERROR_RULES: readonly MechErrorRule[] = [
       short: 'Ein Gelenk allein wackelt nicht.',
     },
   },
+  // ---------------------------------------------------------------- Mehrteilig mit Gelenk (Schritt 3b): rechnen
+  {
+    id: 'tm-gelenk-am-ganzen',
+    name: 'Momente um das Gelenk am ganzen Tragwerk',
+    wrongFormula: T`\sum M^{(G)} = 0\ \text{am ganzen Tragwerk für}\ F_C`,
+    why: {
+      detailed: T`Am **ganzen** Tragwerk ist das Gelenk kein besonderer Punkt: Um $G$ stehen dort Lagerkräfte beider Teile in der Gleichung, also mehrere Unbekannte. Dass das Gelenk kein Moment überträgt, nützt erst am **getrennten Teil**: Dort gehen die Gelenkkräfte durch $G$ und fallen heraus, übrig bleiben nur die Lagerkräfte dieses Teils.`,
+      short: 'Um das Gelenk am getrennten Teil, nicht am Ganzen.',
+    },
+  },
+  {
+    id: 'tm-gelenk-fremde-last',
+    name: 'Kraft des anderen Teils mitgerechnet',
+    wrongFormula: T`\sum M^{(G)} = 0\ \text{am rechten Teil mit}\ F_1\ \text{vom linken}`,
+    why: {
+      detailed: T`Am getrennten Teil zählen nur die Kräfte, die **an diesem Teil** angreifen: seine Lasten, seine Lagerkräfte und die Gelenkkräfte. Was am anderen Teil angreift, wirkt auf diesen nur **über das Gelenk**, und das steckt schon in den Gelenkkräften. Sieh im Freikörperbild des Teils nach, welche Kräfte dort stehen.`,
+      short: 'Am Teil nur seine eigenen Kräfte.',
+    },
+  },
+  {
+    id: 'tm-gelenk-system',
+    name: 'Gleichungen mit weiteren Unbekannten gewählt',
+    wrongFormula: T`\sum F_x = 0,\ \sum F_y = 0\ \text{für}\ F_{Bx},\ F_{By}`,
+    why: {
+      detailed: T`Zwei Unbekannte bekommst du aus zwei Gleichungen, in denen **nur diese beiden** stehen. In mindestens einer der gewählten steht noch eine weitere Unbekannte. Such Momentenpunkte, durch die die übrigen Unbekannten gehen: am ganzen Tragwerk das andere Festlager, am Teil mit den beiden Unbekannten das Gelenk.`,
+      short: 'Nur Gleichungen mit genau diesen beiden Unbekannten.',
+    },
+  },
   // ---------------------------------------------------------------- Gelenkträger entwerfen (Stufe 5, nur im Lehrbuch)
   {
     id: 'tm-bestimmt-gelenke-zahl',
@@ -813,6 +841,10 @@ export const LAGER_CUT_RULES: readonly string[] = [
   'tm-frei-rolle',
   'tm-frei-lager-bleibt',
 ]
+
+// Fehler beim Freischneiden, die seit Schritt 3b im Baustein „Mehrteilig mit Gelenk“ der Lagerkräfte dazukommen (im Gelenk
+// trennen, Gelenkkräfte gegengleich); auch sie gehören zum Katalog der Lagerkräfte
+export const MEHRTEILIG_CUT_RULES: readonly string[] = ['tm-frei-gleich', 'tm-frei-gelenk-moment', 'tm-frei-ein-teil']
 
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))
 

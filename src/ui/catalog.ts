@@ -697,7 +697,7 @@ const lagerLevels: LevelPreview[] = [
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung',
+    title: 'Klausur – wie auf den Übungsblättern: Winkel und Rahmen, schräges Loslager, Pendelstütze, Seil und Rolle, mit echten Zahlen, Betrag und Richtung; Gelenkträger und Dreigelenkrahmen',
     examples: [String.raw`4\,F_B\cos 30^\circ - 2\cdot 6 = 0`, String.raw`F_A = \sqrt{F_{Ax}^2 + F_{Ay}^2}`],
   },
   {
@@ -2109,7 +2109,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: MECH_LAGER,
             title: 'Lagerkräfte',
-            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild. Dazu statische Bestimmtheit: abzählen und sehen, was trotzdem wackelt',
+            description: 'Balken, Winkel und Rahmen auf Fest- und Loslager (auch schräg), an Pendelstütze oder Seil oder eingespannt: Momentenpunkt wählen, Gleichungen aufstellen, Lasten aller Art, auch allgemein mit Buchstaben, mit Bild. Dazu statische Bestimmtheit: abzählen und sehen, was trotzdem wackelt. Und Tragwerke aus zwei Teilen mit Gelenk: trennen, geschickt rechnen, Gelenkkräfte',
             icon: 'statics',
             tone: 'cyan',
             cards: 'mechanik',

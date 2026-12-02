@@ -384,4 +384,18 @@ export const MECH_CARD_LIST: readonly Card[] = [
     examples: [{ mech: { block: 'bestimmt', level: 5, seed: 1 } }, { mech: { block: 'bestimmt', level: 5, seed: 2 } }],
     errors: ['tm-bestimmt-gelenke-zahl', 'tm-bestimmt-gelenke-lage'],
   },
+  // Mehrteilig mit Gelenk (Schritt 3b): Beispiele sind Aufgaben des Bausteins „mehrteilig“ (mech/gelenkTasks.ts)
+  {
+    id: 'tm-mehrteilig',
+    topic: 'mechanik',
+    title: 'Mehrteilige Tragwerke berechnen',
+    level: 4,
+    rules: [],
+    formulas: [T`f = 3n - a - z = 0`, T`\text{Teil allein: } \sum M^{(G)} = 0`, T`\text{ganzes Tragwerk: } \sum M^{(A)} = 0`],
+    memo: T`Erst abzählen: Zwei Teile mit einem Gelenk haben sechs Gleichungen, also brauchen sie vier Lagerreaktionen ($f = 3 \cdot 2 - 4 - 2 = 0$). Dann im Gelenk trennen: An beiden Teilen wirken $F_{Gx}$ und $F_{Gy}$, am einen so, am anderen gegengleich. Rechne geschickt, immer mit einer Gleichung, in der nur eine Unbekannte steht: Am getrennten Teil um das Gelenk fallen die Gelenkkräfte heraus, am ganzen Tragwerk um ein Lager dessen Kräfte, und die Gelenkkräfte heben sich dort auf. Danach die Kräftesummen am Ganzen und zuletzt die Gelenkkräfte am Teil.`,
+    note: T`Liegen zwei Festlager auf verschiedener Höhe (Dreigelenkrahmen auf einem Absatz), hat keine Gleichung nur eine Unbekannte: Dann ergeben am Ganzen die Momente um das eine Festlager und am Teil mit dem anderen die Momente um das Gelenk zusammen zwei Gleichungen für dessen beide Kräfte. Zur Probe eignet sich der Teil, an dem du noch keine Momentengleichung gerechnet hast: Am ganzen Tragwerk folgt nach drei Gleichungen jede weitere aus ihnen und findet keinen Fehler am Teil. Mit gerundeten Werten geht die Probe bis auf Rundung auf.`,
+    when: 'Bei Gelenkträgern, Dreigelenkrahmen und -bögen und anderen Tragwerken aus zwei Teilen mit einem Gelenk.',
+    examples: [{ mech: { block: 'mehrteilig', level: 4, seed: 1 } }, { mech: { block: 'mehrteilig', level: 4, seed: 2 } }],
+    errors: ['tm-gelenk-am-ganzen', 'tm-gelenk-fremde-last', 'tm-gelenk-system'],
+  },
 ]

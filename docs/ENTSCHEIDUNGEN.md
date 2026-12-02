@@ -3987,3 +3987,34 @@ Neue Entscheidungen unten anfügen.
   nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
   bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
   Fortschritt erhalten bleibt (wie in der Skizze).
+- 02.12.2026: M11 Schritt 3b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Baustein „Mehrteilig mit Gelenk“ immer allein** (wie die Bestimmtheit), mit Zahlen nur in Stufe 4; in Stufe 5 kommt er mit
+    Buchstaben in Schritt 3c. Lasten aller Art (Einzelkräfte auch schräg, Einzelmomente, Streckenlasten) und besondere Lager
+    (schräges Loslager, Pendelstütze, Seil, Einspannung) gehören zum Baustein, statt als eigene Bausteine mitzuzählen: Sonst kämen
+    mit einem einzigen angekreuzten Baustein nur die schlichtesten Tragwerke dran.
+  - **Gestalten aus dem Freischneiden** (Stufe 4, `freeBodyParts.ts`), dazu der Dreigelenkrahmen mit einem Festlager auf einem Absatz
+    extra (sonst nur gut 3 % der Aufgaben, er ist aber der Klausurfall mit Gleichungssystem). Ohne Feder und glatte Flächen (gibt es bei
+    den Lagerkräften sonst nicht). Die Bestimmtheit rechnet hier `solveParts` (Kehrwert der Bedingung), nicht `kinematics.ts`: Diese
+    rechnet mit exakten Brüchen und ganzzahligen Richtungen, schräge Lager mit 30° gingen dort nicht.
+  - **Reihenfolge rechnet die Engine:** immer die nächste Gleichung mit nur einer Unbekannten, in dieser Rangfolge: am Teil die
+    Momente um das Gelenk, am Ganzen die Momente um ein Lager (Festlager und Einspannung zuerst), die Kräftesummen am Ganzen, zuletzt
+    die Gelenkkräfte. Je eine Momentengleichung am Teil und am Ganzen, danach Summen; so sieht der Weg aus wie im Skript. Gibt es am
+    Anfang keine solche Gleichung, nimmt sie zwei Momentengleichungen mit denselben zwei Unbekannten (Gleichungssystem).
+  - **Bekannte Werte gerundet eingesetzt** (wie man selbst weiterrechnet und wie in Stufe 4 sonst); darum können späte Werte bis etwa
+    2 % neben dem genauen liegen. Im freien Modus zählen der gerundet weitergerechnete und der genaue Wert, Folgefehler werden aus allen
+    schon gerechneten Größen erkannt (neue Art `sum` bei `MechFollow`).
+  - **Gelenkkräfte am Teil, an dem sie gegengleich wirken:** So steht das Minus in den Summen, und der typische Fehler „gleich
+    gerichtet“ hat einen festen Platz (geführt und frei). Welcher Teil die Gelenkkräfte in Achsrichtung bekommt, sagt weiter der Zufall.
+  - **Genaue Zahlen in den Gleichungen:** Dreieckslasten nur 1,5 m lang mit 2 oder 4 kN/m, sonst rechteckig. Verworfen werden
+    Aufgaben mit einer Kraft fast null (außer waagrechten Kräften, wenn waagrecht gar nichts wirkt; dann stehen sie ohne Schritt da) und
+    mit einer schrägen Lagerkraft, deren Wirkungslinie genau durch ein anderes Lager oder das Gelenk geht (ihre Anteile höben sich dort
+    auf, die Gleichung sähe nach einer Unbekannten mehr aus).
+  - **Streckenlast über dem Gelenk** erst in Stufe 5 (Schritt 3c), wie beim Freischneiden.
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht, Gleichungen, Werte und falsche Antworten stimmten überall): Die Probe steht
+    nicht wie geplant am ganzen Tragwerk, sondern am Teil, an dem noch keine Momentengleichung gerechnet ist. Am Ganzen sind schon
+    drei Gleichungen gerechnet; jede weitere folgt aus ihnen und hätte einen Fehler in der Gleichung am Teil nie gefunden. Ein Test
+    prüft jetzt, dass die Probe einen falschen ersten Wert (mit dem richtig weitergerechnet wurde) in jeder Aufgabe findet. Werte wie
+    2,665 runden auf 2,67 (vorher 2,66 wegen des Rauschens der Kommazahlen). Folgefehler auch über Größen mit dem Wert null (etwa
+    $F_{Ax} = 0$ in $-F_{Gx} + F_{Ax} = 0$). „Gleichung mit zwei Unbekannten“ heißt jetzt „mit mehreren“ (am Ganzen sind es auch
+    drei), und der Text zu den Momenten um das Gelenk am Ganzen sagt nicht mehr, dort hätten alle Lagerkräfte einen Hebelarm (beim
+    Gelenkträger geht $F_{Ax}$ durch $G$).

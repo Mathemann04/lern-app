@@ -4,7 +4,7 @@ Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich 
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
 fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
-Bestimmtheit), als Nächstes 3b (mehrteilige Tragwerke mit Zahlen).
+Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), als Nächstes 3c (Stufe 5 mit Buchstaben).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -226,7 +226,7 @@ Wie bei Chemie und Mathe (M13), mit den Unterschieden, die aus der fehlenden Alt
 Aus MECHANIK.md, Spalte „Fehler“; jeder mit Katalogbeispiel, eigenem Text und Platz auf einer Lernkarte. Der Katalog wächst
 je Schritt.
 
-**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3a, 85 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
+**Katalog (gebaut, `mech/errorRules.ts`, Stand Schritt 3b, 88 Fehler; der freie Modus der Lagerkräfte erkennt dieselben):**
 
 - Gleichung wählen: `tm-zwei-unbekannte` (Gleichung mit zwei Unbekannten), `tm-faellt-heraus` (Momentenpunkt auf der
   gesuchten Kraft), `tm-kommt-nicht-vor` (gesuchte Größe steht nicht in der Gleichung).
@@ -282,6 +282,12 @@ je Schritt.
   `tm-bestimmt-einteilig` (3 statt $3n$), `tm-bestimmt-z-vergessen`, `tm-bestimmt-pendelstab` (als Teil und als Verbindung),
   `tm-bestimmt-gelenk-wackelt` (Gelenk für eine Bewegung gehalten); Gelenkträger entwerfen `tm-bestimmt-gelenke-zahl`,
   `tm-bestimmt-gelenke-lage`.
+- Mehrteilig mit Gelenk (Schritt 3b, 3 Fehler, Katalog `tm-lager`): `tm-gelenk-am-ganzen` (Momente um das Gelenk am ganzen Tragwerk
+  statt am getrennten Teil), `tm-gelenk-fremde-last` (am Teil eine Kraft des anderen Teils mitgerechnet; bei den Gelenkkräften: alle
+  Kräfte des Ganzen genommen, dann wären sie null), `tm-gelenk-system` (für zwei Unbekannte Gleichungen mit weiteren Unbekannten
+  gewählt). Dazu kommen dort die Fehler der Lagerkräfte (Drehsinn, Hebelarm, Last vergessen …), der Bestimmtheit (abzählen) und beim
+  Trennen im Gelenk `tm-frei-gleich` (auch: Gelenkkraft mit dem Vorzeichen des anderen Teils), `tm-frei-gelenk-moment`,
+  `tm-frei-ein-teil` (`MEHRTEILIG_CUT_RULES`, ebenfalls im Katalog `tm-lager`).
 
 - **Kräfte und Momente:** sin und cos vertauscht (Winkel zu einer anderen Achse gemessen), Vorzeichen im 2. bis 4.
   Quadranten, arctan im falschen Quadranten, Beträge statt Vektoren addiert, im Kosinussatz den Winkel des Lageplans statt
@@ -562,6 +568,18 @@ dunkel), Pull Request.
    - **3b:** Baustein „Mehrteilig mit Gelenk“ in Stufe 4 mit Zahlen: Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen;
      erst Bestimmtheit prüfen, im Gelenk trennen (zweiteiliges Freikörperbild), am Ganzen $\sum M$ um ein Lager, am Teil $\sum M$ um
      das Gelenk, Gelenkkräfte, Probe am Ganzen mit erstarrtem Gelenk; frei mit Zahl und Einheit; „Extra hoch“.
+     **Gebaut (02.12.2026):** `mech/gelenkTasks.ts`, Baustein `mehrteilig` (Code 66, Gruppe „Tragwerke“, nur Stufe 4, immer allein).
+     Gestalten und Lage der Lasten wie beim Freischneiden in Stufe 4 (Gelenkträger auf drei Lagern, mit Einspannung, eingehängter Teil,
+     Dreigelenkrahmen, auch mit einem Festlager auf einem Absatz, Dreigelenkbogen, eingespannter Stiel mit Riegel oder schrägem Stab; als
+     besondere Lager Loslager auch schräg, Pendelstütze, Seil), Beträge wie in Stufe 4. Schritte: „Erst prüfen“ ($n$, $a$, $z$ und $f$
+     zusammen), „Im Gelenk trennen“ (vier Bilder der getrennten Teile), Streckenlast ersetzen, „Womit anfangen?“ (die Gleichung, die die
+     gesuchte Kraft in einem Schritt liefert), dann je Gleichung „Gleichung aufstellen“ und „Ausrechnen“, die Kräftesummen am Ganzen,
+     „Gelenkkräfte“ am Teil, an dem sie gegengleich wirken, „Probe“ am Teil, an dem noch keine Momentengleichung gerechnet ist (anders
+     als geplant nicht am Ganzen: Dort sind schon drei Gleichungen gerechnet, die Probe fände keinen Fehler am Teil). Die Reihenfolge sucht die Engine (immer die nächste
+     Gleichung mit einer Unbekannten: am Teil um das Gelenk, am Ganzen um ein Lager, Kräftesummen, Gelenkkräfte); liegen zwei Festlager auf
+     verschiedener Höhe, wählt man zwei Gleichungen und löst das Gleichungssystem. Bekannte Werte stehen gerundet in den nächsten
+     Gleichungen. Frei alle sechs Größen, Folgefehler aus allen schon gerechneten (`MechFollow` „sum“). Drei neue Fehler, Lernkarte
+     „Mehrteilige Tragwerke berechnen“. Streckenlast über dem Gelenk erst in Stufe 5 (Schritt 3c).
    - **3c:** Stufe 5 mit Buchstaben: Dreigelenkbogen, Gelenkrahmen aus drei Teilen mit schrägem Loslager, Stehleiter mit Seil als
      Term, Ausnahmewinkel (bei welchem Winkel ist die Determinante null?); „Extra hoch“.
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben

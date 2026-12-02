@@ -358,17 +358,17 @@ function genFrame(geo: Rng, mag: Rng, ing: ReadonlySet<MechBlock>, main: MechBlo
 
 // Glied einer Momentengleichung: Unbekannte mit Hebelarm und Winkelfunktion (comp: Anteil einer schrägen Lagerkraft),
 // Last als Hebelarm mal Betrag mal Winkelfunktion (bare: ohne Hebelarm, typischer Fehler), Einzelmoment
-type Term =
+export type Term =
   | { readonly kind: 'unknown'; readonly sign: 1 | -1; readonly lever: number; readonly name: string; readonly trig: Trig | null; readonly moment?: boolean; readonly comp?: 'x' | 'y' }
   | { readonly kind: 'load'; readonly sign: 1 | -1; readonly lever: number; readonly mag: number; readonly trig: Trig | null; readonly src: number; readonly comp: 'x' | 'y'; readonly bare?: boolean }
   | { readonly kind: 'moment'; readonly value: number; readonly src: number }
 
 const sgn = (v: number): 1 | -1 => (v < 0 ? -1 : 1)
-const termValue = (t: Term) => (t.kind === 'load' ? t.sign * (t.bare ? 1 : t.lever) * t.mag * trigValue(t.trig) : t.kind === 'moment' ? t.value : 0)
-const coefValue = (t: Term) => (t.kind === 'unknown' ? t.sign * (t.moment ? 1 : t.lever * trigValue(t.trig)) : 0)
-const magTex = (v: number) => (v < 0 ? `(${dec(v)})` : dec(v))
+export const termValue = (t: Term) => (t.kind === 'load' ? t.sign * (t.bare ? 1 : t.lever) * t.mag * trigValue(t.trig) : t.kind === 'moment' ? t.value : 0)
+export const coefValue = (t: Term) => (t.kind === 'unknown' ? t.sign * (t.moment ? 1 : t.lever * trigValue(t.trig)) : 0)
+export const magTex = (v: number) => (v < 0 ? `(${dec(v)})` : dec(v))
 
-function termTex(t: Term, first: boolean): string {
+export function termTex(t: Term, first: boolean): string {
   let body: string
   let neg: boolean
   if (t.kind === 'unknown') {
@@ -384,17 +384,17 @@ function termTex(t: Term, first: boolean): string {
   return neg ? (first ? `-${body}` : ` - ${body}`) : first ? body : ` + ${body}`
 }
 
-const eqTex = (terms: readonly Term[]) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0)).join('')} = 0`)
+export const eqTex = (terms: readonly Term[]) => (terms.length === 0 ? '0 = 0' : `${terms.map((t, i) => termTex(t, i === 0)).join('')} = 0`)
 
 // Wert der Unbekannten aus einer Gleichung (null, wenn sie fehlt)
-function solveTerms(terms: readonly Term[]): number | null {
+export function solveTerms(terms: readonly Term[]): number | null {
   const c = terms.reduce((acc, t) => acc + coefValue(t), 0)
   if (Math.abs(c) < 1e-9) return null
   return -terms.reduce((acc, t) => acc + termValue(t), 0) / c
 }
 
 // Glieder einer Unbekannten um p (Anteile in x und y je mit eigenem Hebelarm)
-function unknownTerms(u: Unknown, p: Pt): Term[] {
+export function unknownTerms(u: Unknown, p: Pt): Term[] {
   const dx = u.at.x - p.x
   const dy = u.at.y - p.y
   if (u.kind === 'm') return [{ kind: 'unknown', sign: 1, lever: 1, name: u.name, trig: null, moment: true }]
@@ -409,7 +409,7 @@ function unknownTerms(u: Unknown, p: Pt): Term[] {
 }
 
 // Glieder einer Last um p; Streckenlast mit ihrer Ersatzkraft
-function loadTerms(l: PLoad, src: number, p: Pt): Term[] {
+export function loadTerms(l: PLoad, src: number, p: Pt): Term[] {
   if (l.kind === 'moment') return [{ kind: 'moment', value: l.m, src }]
   if (l.kind === 'line') {
     const r = lineResultant(l)
@@ -429,18 +429,19 @@ function loadTerms(l: PLoad, src: number, p: Pt): Term[] {
 // ---------------------------------------------------------------- Bausteine der Schritte
 
 const T = String.raw
-const choice = (id: string, content: string, correct: boolean, rule?: string, why?: Explanation): Choice =>
+export const choice = (id: string, content: string, correct: boolean, rule?: string, why?: Explanation): Choice =>
   rule ? { id, content, correct, errorRuleId: rule, whyWrong: why ?? mechErrorRule(rule).why } : { id, content, correct }
 
 // how: was falsch gemacht wurde, als Nebensatz nach „Wer“ (Erklärung von „Typischen Fehler zeigen“, Schritt 1b-2b);
-// load: Nummer der Last in frame.loads, bei der der Fehler passiert
-type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: number; readonly how?: string; readonly load?: number }
+// load: Nummer der Last in frame.loads, bei der der Fehler passiert; terms: die falsche Gleichung als Glieder (Schritt 3b: ein
+// Gleichungssystem mit ihr lösen)
+export type Wrong = { readonly content: string; readonly rule: string; readonly why?: Explanation; readonly value?: number; readonly how?: string; readonly load?: number; readonly terms?: readonly Term[] }
 
 // Zwei Werte sind als Antworten verschieden, wenn sie mindestens 2 % (und 0,02) auseinanderliegen
 const apart = (a: number, b: number) => Math.abs(a - b) >= Math.max(0.02 * Math.abs(b), 0.02)
 
 // richtige Antwort und bis zu drei falsche, ohne doppelte; null, wenn weniger als drei Antworten zusammenkommen
-function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: number, max = 3): Choice[] | null {
+export function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctValue?: number, max = 3): Choice[] | null {
   const seen = new Set([correct])
   const picked: Wrong[] = []
   for (const w of wrongs) {
@@ -454,20 +455,20 @@ function options(rng: Rng, correct: string, wrongs: readonly Wrong[], correctVal
   return rng.shuffle([choice('richtig', correct, true), ...picked.map((w, i) => choice(`falsch-${i}`, w.content, false, w.rule, w.why))])
 }
 
-const CARD_GLEICHGEWICHT = 'tm-gleichgewicht'
-const CARD_MOMENT = 'tm-moment'
+export const CARD_GLEICHGEWICHT = 'tm-gleichgewicht'
+export const CARD_MOMENT = 'tm-moment'
 const CARD_LAGER = 'tm-lager'
-const CARD_SCHRAEG = 'tm-schraeg'
-const CARD_STRECKE = 'tm-streckenlast'
-const CARD_SCHRAEGES_LAGER = 'tm-schraeges-lager'
+export const CARD_SCHRAEG = 'tm-schraeg'
+export const CARD_STRECKE = 'tm-streckenlast'
+export const CARD_SCHRAEGES_LAGER = 'tm-schraeges-lager'
 const CARD_ROLLE = 'tm-rolle'
-const CARD_RAHMEN = 'tm-rahmen'
+export const CARD_RAHMEN = 'tm-rahmen'
 const CARD_BETRAG = 'tm-betrag-richtung'
 
-const UNITS_NOTE = 'Längen in m, Kräfte in kN, gegen den Uhrzeigersinn positiv.'
+export const UNITS_NOTE = 'Längen in m, Kräfte in kN, gegen den Uhrzeigersinn positiv.'
 
 // Alles, was die Schritte über die Aufgabe wissen müssen
-type Ctx = {
+export type Ctx = {
   readonly frame: Frame
   readonly sol: FrameSolution
   readonly clamp: boolean
@@ -544,14 +545,14 @@ function frameLoadWords(l: PLoad): { readonly of: string; readonly subject: stri
 }
 
 // falsche Gleichungen aus typischen Fehlern (mit how und load für „Typischen Fehler zeigen“; der Zufall bleibt derselbe)
-function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
+export function wrongEquations(c: Ctx, eq: readonly Term[], rng: Rng): Wrong[] {
   const special: Wrong[] = []
   const general: Wrong[] = []
   const correct = eqTex(eq)
   const add = (list: Wrong[], terms: readonly Term[], rule: string, how?: string, load?: number) => {
     const tex = eqTex(terms)
     if (tex === correct) return
-    list.push({ content: `$${tex}$`, rule, value: solveTerms(terms) ?? undefined, ...(how ? { how } : {}), ...(load !== undefined ? { load } : {}) })
+    list.push({ content: `$${tex}$`, rule, value: solveTerms(terms) ?? undefined, terms, ...(how ? { how } : {}), ...(load !== undefined ? { load } : {}) })
   }
   const replace = (i: number, ts: readonly Term[]) => [...eq.slice(0, i), ...ts, ...eq.slice(i + 1)]
   const idx = eq.map((_, i) => i)
@@ -738,12 +739,12 @@ function signMeaning(u: Unknown, v: number): string {
 
 // Ergebnis zum Eintippen im freien Modus (Schritt 1b-2a): gezeigt auf zwei Stellen gerundet (Winkel auf eine), der genaue
 // Wert gilt auch; typische Fehler aus den falschen Werten des Schritts
-function roundedAnswer(name: string, unitTex: string, shown: number, exact: number, wrongs: readonly Wrong[], extra?: { readonly decimals?: number; readonly angle?: true; readonly follow?: MechFollow }): MechAnswer {
+export function roundedAnswer(name: string, unitTex: string, shown: number, exact: number, wrongs: readonly Wrong[], extra?: { readonly decimals?: number; readonly angle?: true; readonly follow?: MechFollow }): MechAnswer {
   const base = { name, unit: unitTex, value: shown, exact, decimals: extra?.decimals ?? 2, ...(extra?.angle ? { angle: true as const } : {}), ...(extra?.follow ? { follow: extra.follow } : {}) }
   return { ...base, wrongs: freeWrongs(base, wrongs.flatMap((w) => (w.value !== undefined ? [{ rule: w.rule, value: w.value, ...(w.why ? { why: w.why } : {}) }] : []))) }
 }
 
-function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
+export function valueStep(c: Ctx, eq: readonly Term[], wrongEqs: readonly Wrong[], rng: Rng): { readonly step: GuidedStep; readonly answer: MechAnswer } | null {
   const value = c.targetValue
   const name = c.target.name
   const unitTex = unitOf(c.target)
@@ -939,7 +940,7 @@ function betragStep(c: Ctx, rng: Rng, ix: number, iy: number): { readonly step: 
 }
 
 // Ersatzkraft einer Streckenlast (x vom linken Ende des Tragwerks)
-function lineStep(load: PLine, rng: Rng): GuidedStep | null {
+export function lineStep(load: PLine, rng: Rng): GuidedStep | null {
   const res = lineResultant(load)
   const len = load.x2 - load.x1
   const fmt = (f: number, x: number) => T`$F_q = ${kNd(f)}$ bei $x = ${md(x)}$`
