@@ -8,8 +8,13 @@ Freigabe.
 
 **Für Mathe vorgezogen** (Nutzer, 01.12.2026, nach dem Abschluss von M13): Spur A baut M14 für Mathe schon vor den Klausuren.
 Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren und bekommen das Schema danach (eine Spur je Fach, sonst
-stören sie sich). Nächster Schritt: der ausführliche Plan für Mathe mit kleinen Schritten und einem Entwurf der Seiten zum Anfassen, nach der
-freigegebenen Gliederung unten; ohne Freigabe wird nicht gebaut.
+stören sie sich).
+
+**Stand (02.12.2026):** Plan für Mathe mit Schritten und Entwurf der Seiten geschrieben, wartet auf die Freigabe (Frage unter
+„Offene Fragen an den Nutzer“); ohne Freigabe wird nicht gebaut. Entwurf zum Ansehen (privat, nur für den Nutzer):
+https://claude.ai/artifact/3GAEKbtQGu55FVu8br7DUD. Er zeigt die Seite von Mathe, die Gebiete „Algebra“ und „Funktionen“, das Thema
+„Trigonometrische, Arkus- und Hyperbelfunktionen“ und „Themen mischen“; die Zahlen darin (gelöste Aufgaben, fällige Wiederholungen)
+sind Beispiele.
 
 ## Skizze für Mathe (vom Nutzer gutgeheißen, 18.11.2026; als Gliederung freigegeben 02.12.2026)
 
@@ -34,6 +39,189 @@ Differentialrechnung: Man wendet sie mit Algebra an, sie folgen aber aus dem Gre
 
 Physik, Technische Mechanik und Werkstoffkunde bekommen dasselbe Schema; ihre Gebiete folgen den Kapiteln ihrer Skripte.
 Die Ids im Code bleiben, wo es geht, damit der Fortschritt auf dem Gerät erhalten bleibt.
+
+## Grundprinzip (Plan für Mathe, 02.12.2026)
+
+1. **Wege wie in Chemie:** Fach → Gebiet → Thema. Die Seite von Mathe zeigt die sieben Gebiete, die Seite eines Gebiets seine
+   Themen, die Seite eines Themas: Unterthemen ankreuzen, Stufe wählen, geführt oder frei üben. Heute stehen auf der Seite von
+   Mathe neun große Tätigkeiten mit bis zu 18 Bausteinen; danach sind es 29 Themen mit meist zwei bis sechs Unterthemen.
+2. **Ein Thema ist eine Auswahl aus dem, was es schon gibt.** Die neun Tätigkeiten von heute werden auf die Themen der Gliederung
+   verteilt. Aufgaben, Rechenwege, Erklärungen und Aufgabennummern bleiben, wie sie sind; neu ist nur, wo man eine Aufgabe findet.
+   M14 bringt keinen neuen Stoff. Themen ohne Aufgaben stehen blass mit „kommt noch“ an ihrem Platz in der Gliederung.
+3. **Unterthemen** sind die heutigen Bausteine, wo nötig genauer benannt (z. B. „Exponentialgleichungen“ statt „e-Funktion“ unter
+   Gleichungen, „Bruchterme mit Summen“ statt „Ausklammern und binomische Formeln“ unter Bruchrechnung).
+4. **Keine Aufgabe geht verloren:** Jede Aufgabe jeder Stufe gehört zu mindestens einem Thema; ein Test prüft das (vorab
+   nachgerechnet mit den Verzeichnissen der Aufgaben vom 02.12.2026: keine Aufgabe ohne Thema, jedes der 20 Themen mit Aufgaben hat
+   alle fünf Stufen).
+5. **Handwerkszeug:** Eine Aufgabe gehört zum Thema ihres spätesten Stoffs. Stoff aus früheren Themen, der in ihr vorkommt, ist dort
+   Handwerkszeug und muss nicht angekreuzt sein. Beispiel: ein Doppelbruch mit Sinus und Kosinus gehört zu den trigonometrischen
+   Funktionen, die Doppelbrüche sind dort Handwerkszeug. Eine Aufgabe darf in zwei Themen stehen: Gleichungen mit Sinus kommen unter
+   „Gleichungen“ und unter „Trigonometrische, Arkus- und Hyperbelfunktionen“ dran.
+6. **Fortschritt bleibt:** Ein Thema behält die Id seiner bisherigen Tätigkeit, wenn es deren Hauptteil übernimmt (Bruchrechnung
+   `brueche`, Gleichungen `umstellen`, Umkehrfunktionen `funktionen`, Grenzwerte von Funktionen `grenzwerte`, Ableitungsregeln
+   `ableiten`, Kurvendiskussion `untersuchen`, Vektorrechnung `vektoren`, Geraden und Ebenen `geraden`, Matrizen `matrizen`). Gelöste
+   Aufgaben, Stufe und Auswahl bleiben dort. Neue Themen übernehmen beim ersten Öffnen die Stufe der bisherigen Tätigkeit, alle
+   Unterthemen angekreuzt. Alte Adressen gelten weiter (auch die von Lesezeichen und Links in der App).
+7. **Stufen:** weiter fünf, nach Verschachtelung. Jedes Thema beschreibt seine Stufen selbst (was in diesem Thema in Stufe 1 bis 5
+   drankommt). Unterthemen, die es erst ab einer Stufe gibt, stehen blass mit „erst ab Stufe 4“ (wie heute).
+8. **Für die Klausur ändert sich nichts:** Klausur-Karte, Klausur-Überblick, Klausuraufgaben, Probeklausuren und Wiederholen bleiben
+   und sind in jedem Schritt spielbar. „Bausteine üben“ im Klausur-Überblick führt zum passenden Thema.
+
+## Die Seiten (siehe Entwurf)
+
+- **Seite von Mathe:** oben die Klausur-Karte wie heute. Unter „Üben“ die sieben Gebiete als Kacheln in der Reihenfolge von Skript und
+  Lehrbuch; jede Kachel nennt ihre Themen, „4 von 7 Themen“ und ihre Klausuraufgaben („Klausuraufgaben 1 bis 3“). Gebiete ohne Thema
+  mit Aufgaben (Grundlagen, Integralrechnung) stehen blass mit „kommt noch“ an ihrem Platz, damit die Reihenfolge der des Buchs
+  entspricht. Darunter „Themen mischen“, unter „Nachlesen“ die Lernkarten.
+- **Seite eines Gebiets:** die Themen als Kacheln mit Name, was drankommt und „5 Stufen · 6 Unterthemen · 42 gelöst“; kommende blass
+  mit „kommt noch“ und, wenn es Aufgaben dazu schon in einem anderen Thema gibt, wo („Partialbrüche bis dahin in Bruchrechnung, Stufe
+  5“). Darunter „Klausuraufgaben aus diesem Gebiet“ mit Punkten, je eine Kachel zum Üben. Ein Gebiet ohne eigene Klausuraufgabe sagt
+  das in einem Satz (Algebra steckt in jeder Klausuraufgabe).
+- **Seite eines Themas:** wie heute die Seite einer Tätigkeit (Was soll drankommen? mit Gruppen, „Alle“, „Keine“, „nur“; Wie
+  verschachtelt? mit Beispiel aus der Auswahl; geführt oder frei; Knopf zum Üben; Lernkarten). Neu: eine Zeile „Kommt noch: …“ für
+  Unterthemen der Gliederung, die fehlen; eine Kachel „Klausuraufgabe N üben“, wenn das Thema zu einer gehört; ein Satz, wenn Aufgaben
+  auch in einem anderen Thema drankommen. „Zurück“ führt zum Gebiet.
+- **Themen mischen:** wie in Chemie: Stufe wählen, Themen nach Gebieten ankreuzen (Unterthemen aufklappbar, dieselbe Auswahl wie auf
+  der Seite des Themas), gemischt üben; über jeder Aufgabe steht ihr Thema, Fortschritt und Fehler zählen beim Thema.
+- **Klausuraufgaben über zwei Themen** (Aufgabe 2: Graph ablesen bei Schwingungen, Arkustangens und e-Funktion; Aufgabe 7: erst
+  einsetzen und kürzen, dann L’Hospital): „Bausteine üben“ mischt die beiden Themen wie in Werkstoffkunde.
+
+## Was wohin kommt
+
+Heutige Tätigkeiten: TU Terme umformen, GL Gleichungen lösen, FK Funktionen, GW Grenzwerte, AB Ableiten, UN Funktion untersuchen, VE
+Vektoren, GE Geraden und Ebenen, MA Matrizen und Gleichungssysteme; dahinter der heutige Baustein. „ab 4“: erst ab Stufe 4. KA:
+Klausuraufgabe. Neue Ids bekommen die Themen erst beim Bauen (Muster: kurz, deutsch, ohne Umlaute).
+
+**Grundlagen** (neues Gebiet, neue Id; die Id `grundlagen` gehört seit M13 Schritt 5c-1 zur Algebra)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Mengen und Zahlenbereiche | kommt noch | |
+| Summen- und Produktzeichen, Fakultät | kommt noch (Teleskopsummen bis dahin in Bruchrechnung, Stufe 5) | |
+| Trigonometrie | kommt noch | |
+
+**Algebra** (Id `grundlagen`)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Bruchrechnung (`brueche`) | Zahlenbrüche · Bruchterme mit Produkten · Bruchterme mit Summen: ausklammern, binomische Formeln (ab 3) · Bruchterme zerlegen (ab 4) · Summe und Differenz dritter Potenzen (5) · Doppelbrüche; Gruppe „Aus späteren Kapiteln“, nur Stufe 5: Partialbruchzerlegung, Teleskopsummen, Brüche mit komplexen Zahlen (alles TU) | |
+| Potenzen und Wurzeln | Potenzgesetze · Wurzelgesetze · Brüche mit Wurzeln (5) (TU) | |
+| Logarithmen | Logarithmengesetze · Brüche mit e und ln (ab 4) (TU) | |
+| Termumformungen | kommt noch (siehe „Danach“; Partialbruchzerlegung bis dahin in Bruchrechnung, Stufe 5) | |
+| Gleichungen (`umstellen`) | alles aus GL, benannt nach der Art der Gleichung: lineare Gleichungen · Bruchgleichungen · Wurzelgleichungen · Potenzgleichungen · Exponentialgleichungen · Logarithmusgleichungen · quadratische Gleichungen · Gleichungen mit Winkelfunktionen · Gleichungen mit Hyperbelfunktionen; Gruppe „Formeln aus späteren Kapiteln“, nur Stufe 5: Ableitungen, Integrale, Summen und Reihen, Grenzwerte, Differentialgleichungen, Determinanten, komplexe Zahlen, Vektoren | |
+| Ungleichungen und Beträge | kommt noch (Ungleichungen für Definitionsbereiche gibt es unter Grundbegriffe) | |
+| Komplexe Zahlen | kommt noch (erste Aufgaben in Bruchrechnung und Gleichungen, Stufe 5) | |
+
+**Funktionen** (Id `funktionen-graphen`)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Grundbegriffe | Definitionsbereich und Wertemenge (FK `bereiche`); kommt noch: Monotonie, Symmetrie, Verkettung, Verschieben und Strecken | |
+| Umkehrfunktionen (`funktionen`) | Umkehrfunktion bilden (FK `umkehr`) · Definitions- und Wertebereich (FK `bereiche`, auch unter Grundbegriffe) | 3 |
+| Polynome und gebrochen-rationale Funktionen | Funktion: gebrochen-rational (UN `gebrochen`); Fragen: Definitionsbereich und Lücken · Nullstellen mit Ordnung · Vorzeichen · Asymptoten und Randverhalten · Skizze; kommt noch: Polynome allein (Horner-Schema, Linearfaktoren) | 1 |
+| Exponential- und Logarithmusfunktionen | e-Funktion am Graphen ablesen (aus FK `ablesen`); kommt noch: weitere Aufgaben zu e- und ln-Funktion | 2 |
+| Trigonometrische, Arkus- und Hyperbelfunktionen | Graphen: Schwingungen ablesen, Arkustangens ablesen (aus FK `ablesen`) · Terme: mit Winkelfunktionen (ab 4), mit Hyperbelfunktionen (5) (TU) · Gleichungen: mit Winkelfunktionen, mit Hyperbelfunktionen (GL, auch unter Gleichungen) | 2 |
+
+**Grenzwerte und Stetigkeit** (neues Gebiet, neue Id)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Grenzwerte von Funktionen (`grenzwerte`) | Einsetzen, kürzen und erweitern (GW `kuerzen`) · Grenzwerte mit Bruchtermen (5) (TU `grenzwert`) | 7 |
+| Einseitige Grenzwerte und Pole | einseitige Grenzwerte an Polstellen (GW `einseitig`) | |
+| Stetigkeit | kommt noch (später auch Folgen und Reihen) | |
+
+**Differentialrechnung** (Id `differentialrechnung`)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Ableitungsregeln (`ableiten`) | alles aus AB (Funktionen und Regeln wie heute) · Differenzenquotient (5) (TU `diffquot`) | 4 |
+| Regel von L’Hospital | L’Hospital (GW `hospital`) · unbestimmte Ausdrücke: null mal unendlich, unendlich minus unendlich, eins hoch unendlich (GW `umformen`) | 7 |
+| Tangenten und Linearisierung | Funktionen: Polynome, gebrochen-rational, mit e-Funktion; Frage: Tangenten (UN); kommt noch: Linearisierung | 5 |
+| Kurvendiskussion (`untersuchen`) | Funktionen: mit e-Funktion, mit ln; Fragen: Definitionsbereich und Lücken · Nullstellen · Asymptoten und Randverhalten · Monotonie und Extrema · Krümmung und Wendepunkte · Wertemenge und globale Extrema · Skizze (UN) | 6 |
+
+**Integralrechnung** (Id `integralrechnung`): Stammfunktionen und Integrationsregeln · Bestimmte Integrale und Flächen, beide kommt
+noch (kein Stoff der Klausur MB1).
+
+**Lineare Algebra und analytische Geometrie** (Id `lineare-algebra`)
+
+| Thema | Unterthemen | KA |
+| --- | --- | --- |
+| Vektorrechnung (`vektoren`) | alles aus VE (Rechnen und Länge, Skalarprodukt und Winkel, Projektion, Kräfte, Kreuzprodukt, Spatprodukt, Linearkombination und Basis) | 9 |
+| Geraden und Ebenen (`geraden`) | alles aus GE | 11 |
+| Matrizen (`matrizen`) | Matrizen rechnen · Inverse Matrix · Matrizengleichungen (MA) | 8, 12 |
+| Determinanten | Determinanten (MA `determinante`) | 13 |
+| Lineare Gleichungssysteme | Gauß-Verfahren · Einsetzen, Gleichsetzen, Addieren · Cramersche Regel · Gleichungssysteme mit Parameter (MA) | 10 |
+
+Zusammen: 29 Themen, davon 20 mit Aufgaben und 9 „kommt noch“. Keines der 9 ist Stoff einer der 13 Klausuraufgaben.
+
+## Grenzen
+
+- **Vorlagen nur in Stufe 5** (Partialbrüche, Teleskopsummen, komplexe Zahlen in Brüchen; Formeln aus späteren Kapiteln beim Umstellen)
+  bleiben in ihrem bisherigen Thema, solange das Thema ihres Kapitels keine eigenen Aufgaben in allen Stufen hat; sonst gäbe es Themen,
+  die nur in Stufe 5 spielbar sind. Sie wandern, sobald das Thema gebaut wird (z. B. Partialbrüche mit „Termumformungen“).
+- **Bruchrechnung behält ihre Stufen nach Stoff** (Zahlen, Produkte, Summen, Zerlegen, Profi), wie seit M13 Schritt 5c-1; Stufen nach
+  Verschachtelung kommen mit eigenen Aufgaben je Unterthema (Vorgemerkt aus M13, unten).
+- **Abwechslung:** Kleinere Themen haben weniger Formen je Stufe als die großen Tätigkeiten. Der Test der Abwechslung läuft danach je
+  Thema und Stufe; ein Thema unter den Kennzahlen aus M2b steht hier mit seinen Zahlen und bekommt eigene Aufgaben.
+- **„Graph ablesen“ wird geteilt** in Schwingungen, Arkustangens und e-Funktion (Schritt 4). Alte Aufgabennummern dieses Bausteins
+  können danach eine andere Aufgabe zeigen; die Klausuraufgabe 2 ändert sich nicht.
+
+## Technik (kurz)
+
+- Ein Thema im Katalog (`catalog.ts`) bekommt seine Quellen: je Quelle die bisherige Tätigkeit (deren Rechenteil die Aufgaben
+  baut), die angebotenen Bausteine (Unterthemen) und das Handwerkszeug. Ohne Angabe ist ein Thema wie heute seine eigene Quelle mit
+  allen Bausteinen. Die Mengen von Bausteinen je Stufe (`blockCombos`) rechnet der Katalog aus den Quellen aus.
+- Die Rechenteile mit Aufgaben aus mehreren Bausteinen (Terme umformen, Gleichungen lösen) bekommen beim Ziehen einer Aufgabe zusätzlich
+  das Handwerkszeug („mindestens ein Unterthema, sonst nur Handwerkszeug“); die anderen brauchen das nicht, weil dort jede Aufgabe
+  genau einen Baustein hat oder alle Bausteine im selben Thema liegen.
+- Ein Thema mit mehreren Quellen zieht zuerst eine Quelle (gewichtet nach der Zahl ihrer Aufgaben in der Auswahl), dann darin eine
+  Aufgabe, wie „Themen mischen“ in Chemie. Dasselbe Verfahren trägt später „Themen mischen“ für Mathe.
+- Fortschritt, Stufe, Auswahl, Fehler und Runden zählen beim Thema. Lernkarten bekommen je Thema einen Ordner; jede Karte steht in genau
+  einem Thema (Test).
+- Tests: keine Aufgabe ohne Thema; jedes Thema mit Aufgaben in jeder angebotenen Stufe; Unterthemen und Kästchen passen zu den
+  Aufgaben; alte Adressen führen zum richtigen Thema; Browser-Tests gehen die Wege über die Gebiete.
+
+## Schritte
+
+Jeder Schritt lässt sich einzeln ausprobieren; nach jedem ist die App vollständig spielbar. Aufwand in Claude in Klammern.
+
+1. **M14-1 Seiten nach Gebieten** („Hoch“): Seite von Mathe mit den sieben Gebieten wie im Entwurf, Seiten der Gebiete mit Themen und
+   Klausuraufgaben, kommende Themen und Gebiete blass mit „kommt noch“. Die neun Tätigkeiten stehen vorerst als Themen in ihren
+   Gebieten (Grenzwerte zieht ins neue Gebiet „Grenzwerte und Stetigkeit“, „Funktion untersuchen“ bleibt in der Differentialrechnung);
+   „Zurück“ von einem Thema führt zum Gebiet.
+2. **M14-2 Themen als Auswahl von Bausteinen; lineare Algebra geteilt** („Hoch“): Quellen im Katalog, neue Themen mit eigener Seite,
+   Stufe und Auswahl, alte Adressen, Klausur-Überblick verweist auf Themen. Erste Teilung: „Matrizen und Gleichungssysteme“ wird
+   Matrizen, Determinanten und Lineare Gleichungssysteme; „Vektoren“ heißt „Vektorrechnung“.
+3. **M14-3 Grenzwerte und Kurven** („Hoch“): Grenzwerte wird Grenzwerte von Funktionen, Einseitige Grenzwerte und Pole, Regel von
+   L’Hospital; „Funktion untersuchen“ wird Polynome und gebrochen-rationale Funktionen (Gebiet Funktionen), Tangenten und
+   Linearisierung, Kurvendiskussion. Klausuraufgabe 7 übt zwei Themen gemischt.
+4. **M14-4 Funktionen** („Extra hoch“): Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen, Trigonometrische,
+   Arkus- und Hyperbelfunktionen (vorerst nur mit den Graphen); „Graph ablesen“ geteilt in Schwingungen, Arkustangens und e-Funktion;
+   Klausuraufgabe 2 übt zwei Themen gemischt.
+5. **M14-5a Algebra** („Extra hoch“): Handwerkszeug beim Ziehen der Aufgaben; „Terme umformen“ wird Bruchrechnung, Potenzen und
+   Wurzeln, Logarithmen; „Gleichungen lösen“ heißt „Gleichungen“, Unterthemen nach der Art der Gleichung.
+6. **M14-5b Themen aus mehreren Quellen** („Extra hoch“): Trigonometrische Funktionen bekommen Terme und Gleichungen dazu, Grenzwerte
+   von Funktionen die Grenzwerte mit Bruchtermen, Ableitungsregeln den Differenzenquotienten. Danach steht jedes Unterthema der Tabelle
+   oben an seinem Platz.
+7. **M14-6 Themen mischen** („Hoch“): Kachel und Seite wie in Chemie, mit den Themen aller Gebiete.
+8. **M14-7 Lernkarten und Fortschritt nach Themen** („Hoch“): Lernkarten nach Gebieten und Themen geordnet, Seite „Fortschritt“ nach
+   Gebieten und Themen, „Weitermachen“ auf der Startseite mit dem Namen des Themas.
+9. **M14-8 Abschluss** („Hoch“): alle Namen gegen Skript und Lehrbuch prüfen, Prüfung aus mehreren Blickwinkeln (Ende des
+   Meilensteins), gefundene Fehler beheben, Doku.
+
+## Danach: Themen mit „kommt noch“ füllen
+
+Nicht Teil dieser Freigabe; jedes Thema bekommt vor dem Bauen einen kurzen eigenen Plan. Keines ist Klausurstoff, deshalb nach den
+Klausuren, außer der Nutzer will es früher. Vorschlag für die Reihenfolge: Termumformungen (eigene Aufgaben in allen Stufen:
+ausmultiplizieren, binomische Formeln, faktorisieren, Polynomdivision, Partialbruchzerlegung; siehe „Vorgemerkt aus M13“), Ungleichungen
+und Beträge, Komplexe Zahlen, Grundlagen (Mengen, Summenzeichen, Trigonometrie am Dreieck und Einheitskreis), Grundbegriffe vervollständigen,
+Polynome allein, Linearisierung, Stetigkeit, Integralrechnung. Das deckt sich mit M9 (weitere Themen aus MB1), das dann in diese
+Themen geht.
+
+## Offene Fragen an den Nutzer
+
+1. **Freigabe (02.12.2026):** Passen Plan und Entwurf so? Besonders: die sieben Gebiete als Kacheln auf der Seite von Mathe, Themen ohne
+   Aufgaben blass mit „kommt noch“ an ihrem Platz, und die Reihenfolge der Schritte. Änderungswünsche am Entwurf gern direkt dazu.
 
 ## Vorgemerkt aus M13
 
