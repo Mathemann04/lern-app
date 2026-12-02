@@ -430,12 +430,13 @@ export const KRAEFTE_BLOCKS: readonly Block[] = [
   { id: 'ebene', title: 'Schiefe Ebene', note: 'Hangabtrieb und Normalkraft, Neigung aus Höhe und Länge oder Steigung in Prozent, Grenzwinkel, Haften oder Rutschen, Beschleunigung beim Gleiten, Kraft zum Hinaufziehen', group: 'phys-kraefte' },
   { id: 'reibung', title: 'Reibung', note: 'Haft-, Gleit- und Rollreibung, Reibung bei wachsender Zugkraft, Reibungszahl messen, Ausgleiten und Bremsen mit ABS, schräg gezogen oder gedrückt, Stick-Slip, Stribeck-Kurve', group: 'phys-kraefte' },
   { id: 'aufzug', title: 'Aufzug und Trägheitskräfte', note: 'Waage im Aufzug, Seilkraft, Gegengewicht, größte Beschleunigung am Seil, Fangvorrichtung, Trägheitskraft im Fahrzeug, Lot im Wagen, Ladung auf dem Lkw, d’Alembert', group: 'phys-kraefte' },
+  { id: 'kreis', title: 'Kreisbewegung', note: 'Zentripetalbeschleunigung und Zentripetalkraft, Umlaufzeit und Drehzahl, Schnur reißt, Zentrifugalkraft mitbewegt, Kurvenfahrt mit Haftreibung, Drehscheibe, Kurve bei Nässe', group: 'phys-kraefte' },
 ]
 
 export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug'],
-  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug'],
-  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug'],
+  1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
   4: [],
   5: [],
 }

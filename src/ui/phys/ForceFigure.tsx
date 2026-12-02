@@ -4,6 +4,7 @@ import { arcLabel, dir, loadValues, onBox, playFrame, playValues, spanGeometry, 
 import { pullAt, pullChart, pullReadout } from '../../engine/phys/friction.ts'
 import { degLatex, tiltFigure, tiltReadout } from '../../engine/phys/slope.ts'
 import { type Frame, RIDE_MS, accelAt, accelReadout, frameNames, rideState, startYc } from '../../engine/phys/inertia.ts'
+import { type CirclePos, circleAt, circleForces, circleFrameNames, circleReadout, spinDuration, spinState } from '../../engine/phys/circular.ts'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
 import { FunctionGraph } from '../draw/FunctionGraph.tsx'
@@ -44,6 +45,8 @@ const TONE: Readonly<Record<ArrowTone, string>> = { a: 'var(--vec-a)', b: 'var(-
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 export function ForceFigure(props: Props) {
+  // seit Schritt 3d-2: Kreisbewegung mit Regler für die Geschwindigkeit, Sicht von außen oder mitbewegt, „Abspielen“
+  if (props.figure.circle && !props.onToggle) return <CirclingForceFigure figure={props.figure} label={props.label} />
   // seit Schritt 3d-1: Aufzug und Trägheitskraft mit Regler für die Beschleunigung, Sicht von außen oder im beschleunigten System
   if (props.figure.accel && !props.onToggle) return <AcceleratingForceFigure figure={props.figure} label={props.label} />
   // seit Schritt 3c-2: Reibung mit Regler für die Zugkraft und dem Diagramm „Reibungskraft gegen Zugkraft“, nur als fertiges Bild
@@ -496,6 +499,147 @@ function AcceleratingForceFigure({ figure, label }: { figure: ForceFigureData; l
   )
 }
 
+// „Kreisbewegung“ (Schritt 3d-2): Regler „Geschwindigkeit verändern“ (ohne Raster), zwei Knöpfe für die Sicht (von außen: nur die
+// Kraft zur Mitte; mitbewegt: dazu die Zentrifugalkraft gestrichelt), „Abspielen“ (ein Umlauf; reicht die Kraft nicht, verlässt der
+// Körper den Kreis tangential), mit „Bewegung reduzieren“ gleich am Ende. Zu jeder Geschwindigkeit rechnet die Engine Bild und
+// Anzeige neu (circleAt, circleReadout), der Ausschnitt bleibt fest.
+const ORIGIN: CirclePos = { theta: 0, leave: 0 }
+function CirclingForceFigure({ figure, label }: { figure: ForceFigureData; label?: string }) {
+  const circle = figure.circle!
+  const [v, setV] = useState(circle.v)
+  const [frame, setFrame] = useState<Frame>('aussen')
+  const [pos, setPos] = useState<CirclePos>(ORIGIN)
+  const [spinning, setSpinning] = useState(false)
+  const frameRef = useRef<number | null>(null)
+  const [shownFigure, setShownFigure] = useState(figure)
+  if (shownFigure !== figure) {
+    setShownFigure(figure)
+    setV(circle.v)
+    setFrame('aussen')
+    setPos(ORIGIN)
+    setSpinning(false)
+  }
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    },
+    [],
+  )
+  function stop() {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+    frameRef.current = null
+    setSpinning(false)
+  }
+  function spin() {
+    stop()
+    setFrame('aussen')
+    const kreist = circleForces(circle.spec, v).state === 'kreist'
+    if (reducedMotion()) {
+      setPos(kreist ? ORIGIN : spinState(circle, v, 1))
+      return
+    }
+    const duration = spinDuration(circle, v)
+    // Beginn mit dem ersten Bild der Animation (kein performance.now beim Klick)
+    let begin: number | null = null
+    setPos(spinState(circle, v, 0))
+    setSpinning(true)
+    const tick = (now: number) => {
+      begin ??= now
+      const k = Math.min(1, (now - begin) / duration)
+      setPos(spinState(circle, v, k))
+      if (k < 1) frameRef.current = requestAnimationFrame(tick)
+      else {
+        frameRef.current = null
+        setSpinning(false)
+        if (kreist) setPos(ORIGIN)
+      }
+    }
+    frameRef.current = requestAnimationFrame(tick)
+  }
+  function setValue(value: number) {
+    stop()
+    setPos(ORIGIN)
+    setV(value)
+  }
+  function reset() {
+    stop()
+    setPos(ORIGIN)
+    setV(circle.v)
+  }
+  function pick(f: Frame) {
+    stop()
+    setPos(ORIGIN)
+    setFrame(f)
+  }
+  const leaving = pos.leave > 0
+  const now = circleAt(circle, v, leaving ? 'aussen' : frame, pos)
+  const readout = circleReadout(circle, v, frame, leaving)
+  const shown = (x: number) => x.toFixed(2).replace('.', '{,}')
+  const toggle = (f: Frame, text: string) => (
+    <button
+      type="button"
+      aria-pressed={frame === f}
+      data-frame-button={f}
+      onClick={() => pick(f)}
+      className={'min-h-11 flex-1 rounded-xl border px-3 font-medium ' + (frame === f ? 'border-accent-600 bg-accent-600 text-on-accent' : 'border-zinc-300 text-zinc-800 hover:bg-zinc-100')}
+    >
+      {text}
+    </button>
+  )
+  return (
+    <div
+      className="space-y-2 rounded-2xl border border-zinc-200 bg-surface px-3 py-3"
+      data-testid="force-circle"
+      data-state={readout.state}
+      data-frame={frame}
+      data-speed={v.toFixed(3)}
+      data-spinning={spinning ? (leaving ? 'weg' : 'kreist') : 'none'}
+      data-left={leaving ? 'true' : 'false'}
+      aria-label={readout.words}
+    >
+      <div className="flex gap-2" role="group" aria-label="Sicht">
+        {toggle('aussen', circleFrameNames.aussen)}
+        {toggle('innen', circleFrameNames.innen)}
+      </div>
+      <StaticForceFigure figure={{ ...now, view: figure.view, circle: undefined }} label={label} maxHeight={330} maxScale={1.6} />
+      <div className="space-y-1 text-center text-sm text-zinc-700" data-testid="circle-readout">
+        {readout.lines.map((line, i) => (
+          <p key={i}>
+            <Formula tex={line} />
+          </p>
+        ))}
+      </div>
+      <label className="block text-sm text-zinc-600">
+        Geschwindigkeit verändern
+        <input
+          type="range"
+          min={0}
+          max={circle.max}
+          step="any"
+          value={v}
+          disabled={spinning}
+          aria-valuetext={'v gleich ' + shown(v).replace('{,}', ',') + ' Meter pro Sekunde'}
+          data-testid="circle-slider"
+          onChange={(e) => setValue(Number(e.target.value))}
+          className="mt-1 block min-h-11 w-full accent-[var(--vec-c)]"
+        />
+      </label>
+      <div className="flex gap-2">
+        <button type="button" disabled={spinning || v < 1e-6} onClick={spin} className="min-h-11 flex-1 rounded-xl bg-accent-600 px-4 font-medium text-on-accent hover:bg-accent-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-600">
+          Abspielen
+        </button>
+        <button type="button" onClick={reset} className="min-h-11 flex-1 rounded-xl border border-zinc-300 px-3 font-medium text-zinc-800 hover:bg-zinc-100">
+          Zurück auf <Formula tex={'v = ' + shown(circle.v) + '\\,\\mathrm{m/s}'} />
+        </button>
+      </div>
+      <p className="text-center text-sm text-zinc-700" data-testid="circle-words">
+        {readout.words}
+      </p>
+      <RichText text={circle.caption} className="text-sm text-zinc-700" />
+    </div>
+  )
+}
+
 function StaticForceFigure({ figure, selected, verdicts, onToggle, label, maxHeight = 290, maxScale = 1.45 }: Props) {
   const { view } = figure
   // Bildkoordinaten: y nach unten
@@ -767,6 +911,12 @@ function PropShape({ prop: p, P, pts }: ShapeProps) {
           <circle cx={head.x} cy={head.y} r={r1(0.1 * h)} fill={p.main ? 'var(--color-amber-100)' : 'var(--color-zinc-100)'} stroke={stroke} strokeWidth={p.main ? 2.2 : 1.6} />
         </g>
       )
+    }
+    case 'disk': {
+      // seit Schritt 3d-2: Drehscheibe bzw. kreisförmige Fahrbahn (Ring) von oben
+      const c = P(p.center)
+      const ring = p.inner !== undefined ? `M ${r1(c.x - p.inner)} ${c.y} a ${p.inner} ${p.inner} 0 1 0 ${2 * p.inner} 0 a ${p.inner} ${p.inner} 0 1 0 ${-2 * p.inner} 0 Z` : ''
+      return <path data-prop="disk" d={`M ${r1(c.x - p.r)} ${c.y} a ${p.r} ${p.r} 0 1 0 ${2 * p.r} 0 a ${p.r} ${p.r} 0 1 0 ${-2 * p.r} 0 Z ${ring}`} fillRule="evenodd" fill="var(--color-zinc-100)" stroke="var(--color-zinc-400)" strokeWidth={1.4} />
     }
     case 'motion': {
       const tip = { x: p.from.x + dir(p.angle).x * p.length, y: p.from.y + dir(p.angle).y * p.length }

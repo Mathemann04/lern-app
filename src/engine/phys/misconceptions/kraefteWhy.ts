@@ -477,4 +477,57 @@ export const KRAEFTE_WHY: Readonly<Record<string, Explanation>> = {
     detailed: 'Wer schräg von oben schiebt, drückt den Körper zusätzlich auf den Boden. Die Normalkraft wird größer und mit ihr die Reibung; man braucht mehr Kraft, nicht weniger.',
     short: 'Von oben schieben vergrößert die Reibung.',
   },
+  // Kreisbewegung (Schritt 3d-2)
+  'phys-mis-kreis-unbeschleunigt': {
+    detailed: 'Beschleunigung ist jede Änderung der Geschwindigkeit, auch ihrer Richtung. Auf einem Kreis dreht sich die Richtung ständig, auch bei gleichem Tempo; ohne Kraft ginge es geradeaus weiter.',
+    short: 'Auch eine Richtungsänderung ist eine Beschleunigung.',
+  },
+  'phys-mis-kreis-fliegt-aussen': {
+    detailed: 'Ohne Kraft bewegt sich ein Körper nach dem 1. Axiom geradeaus weiter, in die Richtung, die seine Geschwindigkeit gerade hat. Die zeigt auf dem Kreis immer längs der Bahn, nicht von der Mitte weg.',
+    short: 'Ohne Kraft geht es geradeaus in Richtung der Geschwindigkeit.',
+  },
+  'phys-mis-kreis-schwung': {
+    detailed: 'Schwung, also Trägheit, hält einen Körper nur auf einer geraden Bahn. Jede Kurve braucht eine Kraft, die ihn ständig zur Seite lenkt; fällt sie weg, ist die Kurve sofort zu Ende.',
+    short: 'Trägheit hält geradeaus, nicht auf dem Kreis.',
+  },
+  'phys-mis-kreis-zentrifugal-echt': {
+    detailed: 'Von außen betrachtet gibt es nur Kräfte, die andere Körper ausüben. Kein Körper zieht das Auto nach außen; es würde nur ohne Kraft zur Mitte geradeaus weiterfahren. Die Zentrifugalkraft gibt es nur mitbewegt betrachtet, als Trägheitskraft.',
+    short: 'Von außen gibt es keine Zentrifugalkraft.',
+  },
+  'phys-mis-kreis-zusatzkraft': {
+    detailed: 'Zentripetalkraft ist ein Name für die Aufgabe, die eine Kraft erfüllt: die Summe der Kräfte zur Mitte. Sie kommt von Haftreibung, Seil, Schienen oder Wand und steht nicht noch einmal extra im Freikörperbild.',
+    short: 'Die Zentripetalkraft ist keine eigene, zusätzliche Kraft.',
+  },
+  'phys-mis-kreis-linear': {
+    detailed: 'Die nötige Kraft zur Mitte wächst mit dem Quadrat der Geschwindigkeit. Wer schneller fährt, ändert die Richtung pro Sekunde stärker und hat dabei auch mehr Geschwindigkeit, die er umlenken muss.',
+    short: 'Die Geschwindigkeit geht im Quadrat ein.',
+  },
+  'phys-mis-kreis-gegenkraft': {
+    detailed: 'Kraft und Gegenkraft nach dem 3. Axiom wirken auf zwei verschiedene Körper. Zentripetal- und Zentrifugalkraft greifen aber am selben Körper an, und die Zentrifugalkraft gibt es nur mitbewegt betrachtet, als Trägheitskraft.',
+    short: 'Gegenkräfte wirken auf verschiedene Körper.',
+  },
+  'phys-mis-kreis-masse': {
+    detailed: 'Mehr Masse braucht zwar mehr Kraft zur Mitte, drückt aber im selben Verhältnis fester auf die Straße und bekommt so mehr Haftreibung. Die Masse kürzt sich heraus; es zählen nur Reibungszahl, Radius und Geschwindigkeit.',
+    short: 'Die Masse kürzt sich heraus.',
+  },
+  'phys-mis-kreis-scheibe-innen': {
+    detailed: 'Auf einer Scheibe drehen sich alle Punkte gleich oft pro Sekunde. Außen ist der Kreis größer und der Körper schneller; bei gleicher Drehzahl wächst die nötige Kraft zur Mitte mit dem Abstand von der Achse.',
+    short: 'Bei gleicher Drehzahl braucht es außen mehr Kraft.',
+  },
+  'phys-mis-kreis-rand-weniger': {
+    detailed: 'Weniger Kraft bei größerem Radius gilt nur bei gleicher Geschwindigkeit. Auf einem Karussell ist aber die Umlaufzeit gleich: Am Rand ist man schneller, und die nötige Kraft wächst mit dem Abstand von der Achse.',
+    short: 'Gleiche Umlaufzeit: außen schneller, mehr Kraft.',
+  },
+  'phys-mis-kreis-radius': {
+    detailed: 'Die größte Geschwindigkeit hängt von der Wurzel aus dem Radius ab, weil die Geschwindigkeit in der nötigen Kraft im Quadrat steht. Doppelter Radius erlaubt darum nur etwa das 1,4-Fache an Geschwindigkeit.',
+    short: 'Es zählt die Wurzel aus dem Radius.',
+  },
+  'phys-mis-kreis-gleich-schnell': {
+    detailed: 'Gemeinsam drehen heißt: gleich viele Umdrehungen pro Sekunde, nicht gleiche Geschwindigkeit. Ein Punkt weiter außen legt in jeder Umdrehung einen längeren Weg zurück und ist darum schneller.',
+    short: 'Gleiche Drehzahl, aber außen längerer Weg.',
+  },
+  'phys-mis-kreis-nur-radius': {
+    detailed: 'Die nötige Kraft zur Mitte hängt vom Radius und von der Geschwindigkeit ab. Je schneller man durch dieselbe Kurve fährt, desto schneller muss die Richtung der Geschwindigkeit gedreht werden.',
+    short: 'Auch das Tempo zählt, nicht nur die Kurve.',
+  },
 }
