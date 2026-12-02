@@ -3987,3 +3987,6 @@ Neue Entscheidungen unten anfügen.
   nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
   bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
   Fortschritt erhalten bleibt (wie in der Skizze).
+- 02.12.2026 (Nutzer): **Gliederung von M14 für Mathe freigegeben**, die Tabelle mit Gebieten und Themen in docs/PLAN-M14.md
+  („Der Entwurf passt so für mich“; gemeint ist die Skizze vom 18.11.2026, einen anderen Entwurf gab es noch nicht). Der Plan mit
+  kleinen Schritten und ein Entwurf der Seiten folgen in der nächsten Sitzung von Spur A und brauchen eine kurze zweite Freigabe.

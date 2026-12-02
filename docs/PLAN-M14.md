@@ -8,9 +8,13 @@ Freigabe.
 
 **Für Mathe vorgezogen** (Nutzer, 01.12.2026, nach dem Abschluss von M13): Spur A baut M14 für Mathe schon vor den Klausuren.
 Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren und bekommen das Schema danach (eine Spur je Fach, sonst
-stören sie sich). Nächster Schritt: der ausführliche Plan für Mathe mit Entwurf zum Anfassen; ohne Freigabe wird nicht gebaut.
+stören sie sich). Nächster Schritt: der ausführliche Plan für Mathe mit kleinen Schritten und einem Entwurf der Seiten zum Anfassen, nach der
+freigegebenen Gliederung unten; ohne Freigabe wird nicht gebaut.
 
-## Skizze für Mathe (vom Nutzer gutgeheißen, 18.11.2026; noch keine Freigabe zum Bauen)
+## Skizze für Mathe (vom Nutzer gutgeheißen, 18.11.2026; als Gliederung freigegeben 02.12.2026)
+
+Die Gebiete und Themen der Tabelle sind freigegeben (Nutzer, 02.12.2026: „Der Entwurf passt so für mich“). Noch offen: der
+Plan mit kleinen Schritten und ein Entwurf, wie die Seiten aussehen (kurze zweite Freigabe, dann wird gebaut).
 
 Gegenüber der ersten Skizze im Chat formal berichtigt: Grenzwerte und Stetigkeit sind ein eigenes Kapitel der Analysis
 (Lehrbuch 5.1 bis 5.4) und nicht Teil der Differentialrechnung; die Regel von L’Hospital dagegen gehört zur
