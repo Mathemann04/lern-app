@@ -129,4 +129,18 @@ export const KRAEFTE_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-ladung-masse', name: 'Ob Ladung rutscht, hängt von der Masse ab', wrongText: 'Beim Bremsen rutscht schwere Ladung früher oder später als leichte aus demselben Stoff.' },
   { id: 'phys-mis-gegengewicht-traegheit', name: 'Mit Gegengewicht braucht das Anfahren keine Kraft', wrongText: 'Mit einem Gegengewicht muss der Motor beim Anfahren gar keine Kraft aufbringen.' },
   { id: 'phys-mis-reibung-druecken-hilft', name: 'Schräg von oben schieben spart Kraft', wrongText: 'Wer einen Körper schräg von oben schiebt, braucht weniger Kraft, weil er sein Gewicht mit einsetzt.' },
+  // Kreisbewegung (Schritt 3d-2); dazu phys-mis-bewegung-braucht-kraft aus 3a-1
+  { id: 'phys-mis-kreis-unbeschleunigt', name: 'Gleichförmige Kreisbewegung ist unbeschleunigt', wrongText: 'Wer mit gleichbleibendem Tempo im Kreis fährt, wird nicht beschleunigt.' },
+  { id: 'phys-mis-kreis-fliegt-aussen', name: 'Ohne Halt fliegt ein Körper nach außen', wrongText: 'Reißt die Schnur, fliegt die Kugel von der Mitte weg nach außen.' },
+  { id: 'phys-mis-kreis-schwung', name: 'Der Schwung hält einen Körper auf dem Kreis', wrongText: 'Ein Körper bleibt durch seinen Schwung noch eine Weile auf der Kreisbahn, auch ohne Kraft zur Mitte.' },
+  { id: 'phys-mis-kreis-zentrifugal-echt', name: 'Zentrifugalkraft auch von außen betrachtet', wrongText: 'Auch von der Straße aus betrachtet zieht eine Zentrifugalkraft ein Auto in der Kurve nach außen.' },
+  { id: 'phys-mis-kreis-zusatzkraft', name: 'Zentripetalkraft als zusätzliche Kraft', wrongText: 'Auf ein Auto in der Kurve wirkt neben der Haftreibung noch zusätzlich die Zentripetalkraft.' },
+  { id: 'phys-mis-kreis-linear', name: 'Doppeltes Tempo, doppelte Kraft zur Mitte', wrongText: 'Fährt man doppelt so schnell durch dieselbe Kurve, braucht es doppelt so viel Kraft zur Mitte.' },
+  { id: 'phys-mis-kreis-gegenkraft', name: 'Zentrifugalkraft als Gegenkraft nach dem 3. Axiom', wrongText: 'Die Zentrifugalkraft ist die Gegenkraft der Zentripetalkraft nach dem 3. Axiom.' },
+  { id: 'phys-mis-kreis-masse', name: 'Die Masse entscheidet, ob ein Fahrzeug aus der Kurve rutscht', wrongText: 'Mit gleichen Reifen rutscht ein schweres Auto in derselben Kurve bei einer anderen Geschwindigkeit als ein leichtes.' },
+  { id: 'phys-mis-kreis-scheibe-innen', name: 'Auf der Drehscheibe rutscht es innen zuerst', wrongText: 'Auf einer immer schneller drehenden Scheibe rutscht ein Körper nahe der Achse zuerst, weil der Kreis dort enger ist.' },
+  { id: 'phys-mis-kreis-rand-weniger', name: 'Am Rand des Karussells braucht es weniger Kraft', wrongText: 'Auf einem Karussell braucht man am Rand weniger Kraft zum Festhalten als nahe der Achse, weil der Kreis dort flacher ist.' },
+  { id: 'phys-mis-kreis-radius', name: 'Die größte Geschwindigkeit wächst mindestens wie der Radius', wrongText: 'In einer doppelt so weiten Kurve darf man doppelt so schnell fahren oder noch schneller.' },
+  { id: 'phys-mis-kreis-gleich-schnell', name: 'Auf einer Drehscheibe ist alles gleich schnell', wrongText: 'Auf einem Karussell oder einer Drehscheibe ist jeder Punkt gleich schnell, weil sich alles gemeinsam dreht.' },
+  { id: 'phys-mis-kreis-nur-radius', name: 'Die Kurve allein bestimmt die nötige Kraft', wrongText: 'Durch dieselbe Kurve braucht ein Auto immer gleich viel Kraft zur Mitte, egal wie schnell es fährt.' },
 ]

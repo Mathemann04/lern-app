@@ -4,8 +4,8 @@ Status: **freigegeben** (Nutzer, 15.11.2026: Aussehen passt, Annahmen zur Klausu
 Wochen, Kräfte gleich nach den Bewegungen; Antworten ganz unten). Schritte 1 und 2 fertig (Einheiten und Messwerte, Bewegungen),
 **Schritte 3a-1 bis 3a-3 fertig** (20.11.2026 Freikörperbild und Newtons Axiome, Kraft und Beschleunigung; 26.11.2026 Gewicht und
 Gravitation), **3b-1 fertig** (27.11.2026, Kräfte addieren und zerlegen), **3b-2 fertig** (28.11.2026, Seile und Rollen), **3b-3 fertig**
-(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler), **3c-2 fertig** (30.11.2026, Reibung mit Zugkraft-Regler); als Nächstes 3d
-(Aufzug und Trägheitskräfte, Kreisbewegung).
+(29.11.2026, Federn), **3c-1 fertig** (29.11.2026, schiefe Ebene mit Neigungsregler), **3c-2 fertig** (30.11.2026, Reibung mit Zugkraft-Regler), **3d-1 fertig** (01.12.2026, Aufzug und Trägheitskräfte), **3d-2 fertig** (02.12.2026,
+Kreisbewegung); damit ist Schritt 3 fertig, als Nächstes 4 (Diagramme).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer):
 https://claude.ai/artifact/F5oCAiMEaPZ7k92ohsLAwJ. Eine Zeichenfläche mit 13 Handy-Bildschirmen: Physik-Seite, Seite
@@ -613,9 +613,26 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Gegebene (Körper und $F_\mathrm{G}$, das Lot hängt senkrecht).
        12 Wissensfragen, 16 Rechenfehler (dazu 24 aus Einheiten, Bewegungen, Kraft und Beschleunigung, Zerlegen, Seile und Rollen und
        Reibung), 12 Denkfehler (dazu fünf aus 3a-1), vier Lernkarten.
-     - **3d-2:** Kreisbewegung (zuerst mit Bahngeschwindigkeit und Radius; mit Winkelgeschwindigkeit und Drehzahl, sobald Schritt 7 die
-       Drehbewegungen bringt): Zentripetalkraft, Zentrifugalkraft als Trägheitskraft im mitbewegten System (keine Gegenkraft),
-       Kurvenfahrt mit Haftreibung, auf Klausurniveau Körper auf der Drehscheibe; neues Bild.
+     - **3d-2 (fertig, 02.12.2026, lokal ohne GitHub):** Baustein „Kreisbewegung“ (Id `kreis`) mit zwei Rechenarten, beide frei, ohne
+       Winkelgeschwindigkeit (kommt mit Schritt 7), mit Umlaufzeit und Drehzahl über den Umfang. „zentripetal“: Grundlagen Richtung und
+       Betrag der Zentripetalbeschleunigung, „Welche Kraft hält … auf der Kreisbahn?“ (Schnur, Draht, Haftreibung, Schienen, Sitz, Wand) und
+       die Zentripetalkraft; Vertiefung Bahngeschwindigkeit aus Umlaufzeit oder Drehzahl (auch mit Durchmesser), dann Beschleunigung oder
+       Kraft, größte Geschwindigkeit an einer Schnur, Faktorfragen (Geschwindigkeit, Radius bei gleichem Tempo, Radius bei gleicher
+       Umlaufzeit); Klausurniveau kürzeste Umlaufzeit, bevor die Schnur reißt (Ansatz, allgemein, Grenzfall, einsetzen), und die Kraft auf
+       eine Person im Karussell, im Rotor oder in der Trainingszentrifuge mitbewegt betrachtet (Zentrifugalkraft als Trägheitskraft, keine
+       Gegenkraft). „kurve“ (Haftreibung liefert die Kraft zur Mitte): Grundlagen Zentrifugalkraft auf einen Fahrgast und Haftreibung in
+       der Kurve; Vertiefung größte Geschwindigkeit in km/h, kleinster Radius, nötige Haftreibungszahl; Klausurniveau Körper auf der
+       Drehscheibe (größte Drehzahl in U/min oder größter Abstand) und dieselbe Kurve bei Nässe, Schnee oder Glatteis, je mit Ansatz,
+       allgemeiner Lösung und Grenzfall. Situationen: Hammerwurf, Kugel an der Schnur, Fesselflug, Schleuder, Kreisverkehr, Radfahrerin,
+       Gleisbogen, Karussell, Salatschleuder, Laborzentrifuge (alle mit senkrechter Achse); sechs Fahrzeuge auf bis zu vier Fahrbahnen;
+       Drehscheibe im Praktikum, Töpferscheibe, Kinderkarussell, Rundtisch. Neues Bild „Kreisbewegung“ (`phys/circular.ts`, von oben): Kreisbahn mit Radius, Körper an
+       der Schnur, Auto auf der Fahrbahn oder Körper auf der Drehscheibe; in den Schritten nur das Gegebene, beim Ergebnis die Kraft zur
+       Mitte und $a_r$, Knöpfe „Von außen“ und „Mitbewegt“ (dazu die Zentrifugalkraft gestrichelt, Summe $0$), Regler „Geschwindigkeit
+       verändern“ (über der Grenze reißt die Schnur bzw. reicht die Haftreibung nicht), „Abspielen“ (ein Umlauf; reicht die Kraft nicht,
+       beginnt die Bewegung tangential, nicht nach außen: an der gerissenen Schnur geradeaus, beim Rutschen auf einem schwach
+       gekrümmten Bogen, den die Gleitreibung noch biegt; bei „Bewegung reduzieren“ gleich am Ende). 12 Wissensfragen, 15
+       Rechenfehler (dazu neun aus Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen und Reibung), 13 Denkfehler (dazu
+       einer aus 3a-1), vier Lernkarten. Damit ist Schritt 3 („Kräfte“) fertig.
 4. **Diagramme**
    - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
    - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
@@ -1099,6 +1116,16 @@ gebaut wird; der Katalog wächst hier mit jedem Schritt (wie bei Chemie in [PLAN
   keine Gewichtskraft bzw. man drückt doppelt so stark; Trägheitskraft in Richtung der Beschleunigung bzw. als Gegenkraft nach dem 3. Axiom;
   Lot schlägt nach vorn aus, hängt immer senkrecht, hängt von der Masse ab; ob Ladung rutscht, hängt von der Masse ab; mit Gegengewicht
   braucht das Anfahren keine Kraft.
+  Seit 3d-2 (`phys-kr-…`, Katalogbeispiele in `phys/kreis.test.ts` über eigene Formeln je Fehler): Geschwindigkeit nicht quadriert,
+  Radius auf der falschen Seite des Bruchs, Formel falsch herum (Kehrwert), Kraft nach außen von außen betrachtet, Beschleunigung oder
+  Kraft längs der Bahn, gleichförmige Kreisbewegung für unbeschleunigt gehalten, Gewichts- oder Normalkraft als Kraft zur Mitte, Umfang
+  ohne $2\pi$, Durchmesser als Radius, Umdrehungen pro Minute nicht in pro Sekunde umgerechnet, Zentrifugalkraft zur Mitte, Zentrifugalkraft
+  als Gegenkraft nach dem 3. Axiom, von außen und mitbewegt vermischt, Faktor 2 wie beim Bremsweg, Masse nicht gekürzt. Denkfehler:
+  gleichförmige Kreisbewegung ist unbeschleunigt; ohne Halt fliegt ein Körper nach außen; der Schwung hält ihn auf dem Kreis;
+  Zentrifugalkraft auch von außen; Zentripetalkraft als zusätzliche Kraft; doppeltes Tempo, doppelte Kraft; Zentrifugalkraft als
+  Gegenkraft; die Masse entscheidet, ob ein Fahrzeug rutscht; auf der Drehscheibe rutscht es innen zuerst; am Rand des Karussells braucht
+  es weniger Kraft; größte Geschwindigkeit wächst mindestens wie der Radius; auf einer Drehscheibe ist alles gleich schnell; die Kurve
+  allein bestimmt die nötige Kraft.
   Seit 3b-3 (`phys-fed-…`, Katalogbeispiele in `phys/federn.test.ts` über eigene Formeln je Fehler): bei $F = D\,x$ mal und geteilt
   verwechselt, Kehrwert, Meter und cm bzw. mm nicht umgerechnet, $D$ in N/cm oder N/mm wie N/m eingesetzt, Länge und Auslenkung
   verwechselt, zusammengedrückte Feder länger gerechnet, Kräfte an beiden Enden addiert, auf beide Enden verteilt, „heben sich auf“,

@@ -3987,3 +3987,35 @@ Neue Entscheidungen unten anfügen.
   nur für Mathe; Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren (nie zwei Spuren am selben Fach) und
   bekommen das Schema nach den Klausuren. Zuerst der ausführliche Plan mit Entwurf zur Freigabe; die Ids im Code bleiben, damit der
   Fortschritt erhalten bleibt (wie in der Skizze).
+- 02.12.2026: M10 Schritt 3d-2 (Kreisbewegung, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  Entscheidungen:
+  - **Ohne Winkelgeschwindigkeit:** Wie im Plan zuerst Bahngeschwindigkeit und Radius; Umlaufzeit und Drehzahl gehen über den Umfang
+    ($v = \frac{2\pi\,r}{T} = 2\pi\,r\,n$), so braucht auch die Drehscheibe auf Klausurniveau kein $\omega$. $\omega$ kommt mit Schritt 7.
+  - **Zeichen:** Zentripetalkraft $F_\mathrm{zp}$ (wie $a_\mathrm{zp}$ im Buch), Zentrifugalkraft $F_\mathrm{Z}$ (wie in der Vorlesung),
+    Zentripetalbeschleunigung $a_r$ (wie in `formulas.ts`). Im Bild heißt der Pfeil zur Mitte nach dem, was wirklich zieht oder drückt
+    ($F_\mathrm{S}$, $F_\mathrm{RH}$, $F$): Die Zentripetalkraft ist keine zusätzliche Kraft (eigene Wissensfrage und eigener Denkfehler).
+  - **Bild von oben** (`ForceFigure.circle`, `phys/circular.ts`): Nur so lässt sich die Kreisbahn abspielen. Gewichts- und Normalkraft stehen
+    senkrecht zum Bild; die Bildunterschrift sagt das. Sicht „Von außen“ (nur die Kraft zur Mitte und $a_r$) und „Mitbewegt“ (dazu die
+    Zentrifugalkraft gestrichelt, kein $v$, Summe $0$), wie die Sichten im Aufzug. Die Längen messen sich an einer festen Bezugskraft je Bild, damit
+    der Regler zeigt, wie die Kraft mit $v^2$ wächst.
+  - **Über der Grenze tangential:** Reißt die Schnur oder reicht die Haftreibung nicht, läuft der Körper im Bild geradeaus in Richtung von
+    $v$ weiter (wie im Schulbuch: „tangential aus der Kurve“); die Gleitreibung danach zeichnet das Bild nicht, die Wissensfrage zum Glatteis
+    sagt „ungefähr tangential, auf einer viel flacheren Bahn“. So wird der häufige Denkfehler „fliegt nach außen“ sichtbar widerlegt. Im
+    stehenden Bild zeigt die Kurve über der Grenze $F_\mathrm{RH,max}$ (zu kurz), die Schnur fehlt.
+  - **Glaubhafte Zahlen aus glaubhaften Geschwindigkeiten:** Umlaufzeiten und Drehzahlen entstehen aus einer typischen Geschwindigkeit der
+    Situation, auf zwei gültige Ziffern gerundet; Reißkräfte liegen 20 bis 45 % über der Kraft bei einer typischen Geschwindigkeit. Querbeschleunigung
+    eines Fahrgasts höchstens etwa $0{,}7\,g$; größte Geschwindigkeiten 10 bis 160 km/h, kleinste Radien 8 bis 500 m, nötige Haftreibungszahlen
+    0,12 bis 1; der größte Abstand auf einer Drehscheibe liegt auf der Scheibe.
+  - **Eigene Fehler statt geliehener**, wo der Text der Kräfte $F = m\,a$ nennt (Kehrwert, Masse nicht gekürzt); geliehen wurden Fehler mit allgemeinem
+    Text (Masse nicht in kg, Grenzfall, km/h, Wurzel vergessen, Faktorfragen, Gleit- statt Haftreibung, Reibungszahl vergessen). Jede falsche Antwort
+    der Wissensfragen hat einen Denkfehler; zwei neue dafür („auf einer Drehscheibe ist alles gleich schnell“, „die Kurve allein bestimmt die Kraft“).
+  - Damit ist Schritt 3 („Kräfte“) fertig; als Nächstes Schritt 4 (Diagramme).
+  - **Nach der unabhängigen Prüfung** (1 800 Aufgaben nachgerechnet, alle Ergebnisse, Zwischenschritte, Fehlerwerte, Grenzfälle und Fragen
+    richtig, keine falsche Antwort näher als 2 % an der Lösung): In den Richtungs- und Ansatzschritten nannte der allgemeine Fehlertext die
+    Antwort („zur Mitte“, „nach außen“): dort jetzt eigene Rückfragen. Beim Rutschen beginnt die Bewegung tangential, die Gleitreibung krümmt
+    die Bahn aber noch schwach: Das Abspielen zeigt dann einen flacheren Bogen (Radius im Verhältnis $m\,\frac{v^2}{r}$ zu
+    $\mu_\mathrm{G}\,m\,g$), geradeaus nur nach dem Reißen der Schnur; Texte entsprechend. Die Wäschetrommel (waagerechte Achse, die
+    Gewichtskraft läge in der Kreisebene) ist durch die Salatschleuder ersetzt; der Zug im Gleisbogen fährt keine ganze Runde und kommt darum
+    nicht mit Umlaufzeit vor. Plattenspieler und Mikrowelle werden nicht „immer schneller“: jetzt eine Drehscheibe mit einstellbarer Drehzahl im
+    Praktikum und eine Töpferscheibe. Satz „Sitz und Tür halten der Zentrifugalkraft das Gleichgewicht“ berichtigt, eine Rückfrage der
+    Wissensfragen genauer.
