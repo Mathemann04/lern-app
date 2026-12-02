@@ -10,8 +10,8 @@ Freigabe.
 Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren und bekommen das Schema danach (eine Spur je Fach, sonst
 stören sie sich).
 
-**Stand (02.12.2026):** Plan für Mathe mit Schritten und Entwurf der Seiten geschrieben, wartet auf die Freigabe (Frage unter
-„Offene Fragen an den Nutzer“); ohne Freigabe wird nicht gebaut. Entwurf zum Ansehen (privat, nur für den Nutzer):
+**Stand (02.12.2026):** Plan für Mathe mit Schritten und Entwurf der Seiten **freigegeben 02.12.2026** (Nutzer: „Freigabe“); als
+Nächstes Schritt M14-1 „Seiten nach Gebieten“. Entwurf zum Ansehen (privat, nur für den Nutzer):
 https://claude.ai/artifact/3GAEKbtQGu55FVu8br7DUD. Er zeigt die Seite von Mathe, die Gebiete „Algebra“ und „Funktionen“, das Thema
 „Trigonometrische, Arkus- und Hyperbelfunktionen“ und „Themen mischen“; die Zahlen darin (gelöste Aufgaben, fällige Wiederholungen)
 sind Beispiele.
@@ -220,8 +220,12 @@ Themen geht.
 
 ## Offene Fragen an den Nutzer
 
-1. **Freigabe (02.12.2026):** Passen Plan und Entwurf so? Besonders: die sieben Gebiete als Kacheln auf der Seite von Mathe, Themen ohne
-   Aufgaben blass mit „kommt noch“ an ihrem Platz, und die Reihenfolge der Schritte. Änderungswünsche am Entwurf gern direkt dazu.
+Keine (beantwortet am 02.12.2026).
+
+## Antworten des Nutzers (02.12.2026)
+
+1. **Freigabe:** „Freigabe“. Plan und Entwurf passen so (sieben Gebiete als Kacheln, Themen ohne Aufgaben blass mit „kommt noch“ an
+   ihrem Platz, Schritte in dieser Reihenfolge).
 
 ## Vorgemerkt aus M13
 

@@ -4086,6 +4086,157 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: 'Probe: kleine Beschleunigung, kleiner Ausschlag?',
     },
   },
+  // ---------------------------------------------------------------- Kräfte: Kreisbewegung (Schritt 3d-2)
+  {
+    id: 'phys-kr-v-statt-v2',
+    course: KRAEFTE,
+    name: 'Geschwindigkeit nicht quadriert',
+    wrongFormula: T`a_r = \frac{v}{r}`,
+    why: {
+      detailed: T`Die Geschwindigkeit steht in der Zentripetalbeschleunigung **im Quadrat**: Doppelt so schnell heißt viermal so viel Kraft zur Mitte. Ebenso steht $2\pi\,n$ im Quadrat, wenn man die Drehzahl einsetzt. Die Einheit zeigt den Fehler: $\frac{\mathrm{m/s}}{\mathrm{m}} = \frac{1}{\mathrm{s}}$ ist keine Beschleunigung.`,
+      short: 'Die Geschwindigkeit steht im Quadrat.',
+    },
+  },
+  {
+    id: 'phys-kr-mal-r',
+    course: KRAEFTE,
+    name: 'Radius auf der falschen Seite des Bruchs',
+    wrongFormula: T`a_r = v^2\,r`,
+    why: {
+      detailed: T`Prüfe, wo der Radius hingehört. In der Zentripetalbeschleunigung steht er im Nenner: Ein größerer Kreis ist eine sanftere Kurve und braucht bei gleicher Geschwindigkeit weniger Kraft zur Mitte. Stellt man nach $v$ um, wandert er darum in den Zähler. Die Einheit zeigt den Fehler.`,
+      short: 'Wo steht der Radius? Einheit prüfen.',
+    },
+  },
+  {
+    id: 'phys-kr-kehrwert',
+    course: KRAEFTE,
+    name: 'Formel falsch herum (Kehrwert)',
+    wrongFormula: T`a_r = \frac{r}{v^2}`,
+    why: {
+      detailed: 'Zähler und Nenner sind vertauscht. Prüfe die Einheit, sie kommt dann verkehrt heraus, und mach eine Probe mit dem Gefühl: Schneller im Kreis braucht mehr Kraft zur Mitte, ein größerer Kreis weniger, eine längere Umlaufzeit heißt langsamer.',
+      short: 'Zähler und Nenner vertauscht: Einheit prüfen.',
+    },
+  },
+  {
+    id: 'phys-kr-nach-aussen',
+    course: KRAEFTE,
+    name: 'Kraft nach außen, von außen betrachtet',
+    wrongFormula: T`\vec a\ \text{nach außen}`,
+    why: {
+      detailed: 'Von außen betrachtet gibt es keine Kraft nach außen: Kein anderer Körper zieht den Körper vom Kreis weg. Ohne Kraft liefe er geradeaus weiter; damit er auf dem Kreis bleibt, muss ihn eine Kraft ständig **zur Mitte** ziehen. Die Zentrifugalkraft nach außen gibt es nur mitbewegt betrachtet, als Trägheitskraft.',
+      short: 'Von außen zeigt die Kraft zur Mitte.',
+    },
+  },
+  {
+    id: 'phys-kr-tangential',
+    course: KRAEFTE,
+    name: 'Beschleunigung oder Kraft längs der Bahn',
+    wrongFormula: T`\vec a\ \text{in Bewegungsrichtung}`,
+    why: {
+      detailed: 'Längs der Bahn ändert sich das Tempo nicht, darum gibt es dort keine Beschleunigung. Was sich ändert, ist die Richtung der Geschwindigkeit: Sie dreht sich ständig zur Mitte hin. Beschleunigung und Kraft zeigen darum quer zur Bewegung zur Mitte; mitbewegt zeigt die Zentrifugalkraft genau entgegen, nach außen.',
+      short: 'Bei gleichem Tempo gibt es nichts längs der Bahn.',
+    },
+  },
+  {
+    id: 'phys-kr-unbeschleunigt',
+    course: KRAEFTE,
+    name: 'Gleichförmige Kreisbewegung für unbeschleunigt gehalten',
+    wrongFormula: T`|\vec v| = \text{konst.} \Rightarrow \vec a = \vec 0`,
+    why: {
+      detailed: 'Beschleunigung ist jede Änderung der Geschwindigkeit, auch ihrer **Richtung**. Auf dem Kreis dreht sich die Richtung ständig, auch wenn das Tempo gleich bleibt. Ohne Kraft würde der Körper nach dem 1. Axiom geradeaus weiterfliegen.',
+      short: 'Auch eine Richtungsänderung ist eine Beschleunigung.',
+    },
+  },
+  {
+    id: 'phys-kr-gewicht',
+    course: KRAEFTE,
+    name: 'Gewichtskraft oder Normalkraft als Kraft zur Mitte',
+    wrongFormula: T`F_\mathrm{zp} = m\,g`,
+    why: {
+      detailed: 'Gewichtskraft und Normalkraft zeigen senkrecht, nach unten bzw. nach oben, und heben sich auf einer waagerechten Bahn auf. Zur Mitte zeigt keine von beiden. Die Kraft zur Mitte kommt von etwas, das waagerecht zieht oder drückt: Schnur, Haftreibung, Schienen, Sitz oder Wand.',
+      short: 'Gewichts- und Normalkraft zeigen senkrecht, nicht zur Mitte.',
+    },
+  },
+  {
+    id: 'phys-kr-2pi-vergessen',
+    course: KRAEFTE,
+    name: T`Umfang ohne $2\pi$`,
+    wrongFormula: T`v = \frac{r}{T}`,
+    why: {
+      detailed: T`In einer Runde legt der Körper den ganzen Umfang zurück, nicht nur einen Radius: Der Umfang ist $2\pi$ mal der Radius. Ebenso gehört zu jeder Umdrehung der Weg $2\pi\,r$.`,
+      short: T`Eine Runde ist der Umfang $2\pi\,r$.`,
+    },
+  },
+  {
+    id: 'phys-kr-durchmesser',
+    course: KRAEFTE,
+    name: 'Durchmesser als Radius genommen',
+    wrongFormula: T`r = d`,
+    why: {
+      detailed: T`Der Durchmesser geht einmal ganz durch den Kreis, der Radius nur von der Mitte bis zum Rand: $r = \frac{d}{2}$. In den Formeln der Kreisbewegung steht immer der Radius.`,
+      short: 'Der Radius ist der halbe Durchmesser.',
+    },
+  },
+  {
+    id: 'phys-kr-drehzahl-minuten',
+    course: KRAEFTE,
+    name: 'Umdrehungen pro Minute nicht in pro Sekunde umgerechnet',
+    wrongFormula: T`n = 30\,\mathrm{U/min} \to 30\,\tfrac{1}{\mathrm{s}}`,
+    why: {
+      detailed: T`In SI-Einheiten rechnet man mit Umdrehungen pro Sekunde. Eine Minute hat 60 Sekunden, also ist $1\,\mathrm{U/min} = \frac{1}{60}\,\frac{\mathrm{U}}{\mathrm{s}}$. Kommt eine Drehzahl in Umdrehungen pro Sekunde heraus, gibt mal 60 Umdrehungen pro Minute. Sonst liegt das Ergebnis um den Faktor 60 daneben, im Quadrat sogar um 3600.`,
+      short: 'Erst in Umdrehungen pro Sekunde umrechnen.',
+    },
+  },
+  {
+    id: 'phys-kr-zentrifugal-innen',
+    course: KRAEFTE,
+    name: 'Zentrifugalkraft zur Mitte gerichtet',
+    wrongFormula: T`\vec F_\mathrm{Z}\ \text{zur Mitte}`,
+    why: {
+      detailed: 'Die Zentrifugalkraft ist eine Trägheitskraft: Sie zeigt **entgegen** der Zentripetalbeschleunigung, also von der Mitte weg. Das spürt man in der Kurve: Man wird gegen die äußere Tür gedrückt, nicht zur Kurvenmitte.',
+      short: 'Trägheitskraft: entgegen der Beschleunigung, nach außen.',
+    },
+  },
+  {
+    id: 'phys-kr-gegenkraft',
+    course: KRAEFTE,
+    name: 'Zentrifugalkraft als Gegenkraft nach dem 3. Axiom',
+    wrongFormula: T`\vec F_\mathrm{Z}\ \text{als Gegenkraft zu}\ \vec F`,
+    why: {
+      detailed: 'Kraft und Gegenkraft nach dem 3. Axiom wirken immer auf **zwei verschiedene** Körper. Die Zentrifugalkraft wirkt aber auf denselben Körper wie die Kraft zur Mitte, und es gibt sie nur mitbewegt betrachtet, als Trägheitskraft. Die echte Gegenkraft wirkt auf das, was den Körper hält: Griff, Sitz, Wand oder Schnur.',
+      short: 'Gegenkräfte wirken auf zwei verschiedene Körper.',
+    },
+  },
+  {
+    id: 'phys-kr-beide-systeme',
+    course: KRAEFTE,
+    name: 'Von außen und mitbewegt vermischt',
+    wrongFormula: T`F - F_\mathrm{Z} = m\,a_r`,
+    why: {
+      detailed: T`Entscheide dich für eine Sicht. Von außen wirkt nur die echte Kraft zur Mitte; sie ist Masse mal Zentripetalbeschleunigung. Mitbewegt ruht der Körper, die Zentrifugalkraft kommt dazu, und die Summe der Kräfte ist $0$. Beides zugleich zählt die Trägheit doppelt.`,
+      short: T`Entweder von außen mit $m\,a_r$ oder mitbewegt mit $F_\mathrm{Z}$.`,
+    },
+  },
+  {
+    id: 'phys-kr-wie-bremsweg',
+    course: KRAEFTE,
+    name: 'Faktor 2 wie beim Bremsweg',
+    wrongFormula: T`r_\mathrm{min} = \frac{v^2}{2\,\mu_\mathrm{H}\,g}`,
+    why: {
+      detailed: T`Die 2 kommt beim Bremsweg aus der Bewegungsgleichung $v^2 = 2\,a\,s$. In der Kurve steht keine Bewegungsgleichung, sondern das 2. Axiom zur Mitte: Masse mal Zentripetalbeschleunigung gleich größte Haftreibung. Dort gibt es keinen Faktor 2.`,
+      short: 'In der Kurve gibt es keine 2 wie beim Bremsweg.',
+    },
+  },
+  {
+    id: 'phys-kr-masse-nicht-gekuerzt',
+    course: KRAEFTE,
+    name: 'Masse nicht gekürzt',
+    wrongFormula: T`v_\mathrm{max} = \sqrt{\mu_\mathrm{H}\,m\,g\,r}`,
+    why: {
+      detailed: 'Die Masse steht auf beiden Seiten der Gleichung: in der Zentripetalkraft und in der größten Haftreibung. Sie kürzt sich heraus, darum rutscht ein schweres Auto in derselben Kurve bei derselben Geschwindigkeit wie ein leichtes. Die Einheit zeigt den Fehler: Unter der Wurzel bliebe ein Kilogramm übrig.',
+      short: 'Die Masse steht auf beiden Seiten und kürzt sich.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

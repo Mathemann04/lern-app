@@ -52,6 +52,8 @@ export type SceneProp =
   // seit Schritt 3d-1 (Aufzug und Trägheitskräfte): Person als Strichfigur, foot = Mitte zwischen den Füßen, h = Größe im Bild;
   // main wie bei box
   | { readonly kind: 'person'; readonly foot: Pt; readonly h: number; readonly main: boolean }
+  // seit Schritt 3d-2 (Kreisbewegung): Scheibe von oben (Drehscheibe) bzw. mit inner Ring (kreisförmige Straße), blass gefüllt
+  | { readonly kind: 'disk'; readonly center: Pt; readonly r: number; readonly inner?: number }
 
 // Farbe eines Pfeils, wenn er gewählt ist (Variablen in index.css): a blau, b orange, c blaugrün, r violett
 export type ArrowTone = 'a' | 'b' | 'c' | 'r'
@@ -95,6 +97,44 @@ export type ForceFigure = {
   // seit Schritt 3d-1 (Aufzug und Trägheitskräfte): Regler für die Beschleunigung, Sicht von außen oder im beschleunigten System
   // (phys/inertia.ts)
   readonly accel?: ForceAccel
+  // seit Schritt 3d-2 (Kreisbewegung): Regler für die Geschwindigkeit, Sicht von außen oder mitbewegt, „Abspielen“ (phys/circular.ts)
+  readonly circle?: ForceCircle
+}
+
+// Kreisbewegung (Schritt 3d-2): ein Körper läuft gleichförmig auf einem Kreis, von oben gesehen. seil: Kugel an einer Schnur oder
+// einem Draht (die Kraft der Schnur zeigt zur Mitte); kurve: Fahrzeug auf einer kreisförmigen Fahrbahn (Haftreibung zur Mitte);
+// scheibe: Körper auf einer Drehscheibe (Haftreibung zur Mitte). Die Kraft zur Mitte ist m v²/r (Zentripetalkraft); mitbewegt kommt
+// die Zentrifugalkraft m v²/r nach außen dazu. Reicht die Kraft nicht (größte Haftreibung μ_H m g bzw. Reißkraft der Schnur), rutscht
+// der Körper bzw. reißt die Schnur: Er bewegt sich tangential weiter. Gewichtskraft und Normalkraft stehen senkrecht zum Bild.
+export type CircleScene = 'seil' | 'kurve' | 'scheibe'
+export type CircleSpec = {
+  readonly scene: CircleScene
+  // Masse in kg, Radius in m
+  readonly m: number
+  readonly r: number
+  // Name der Kraft zur Mitte (LaTeX, etwa F_\mathrm{S}) und in Worten mit Artikel („die Kraft der Schnur“)
+  readonly forceTex: string
+  readonly forceWords: string
+  // Haftreibungs- und Gleitreibungszahl (kurve, scheibe) bzw. Reißkraft der Schnur in N (seil); ohne Angabe reicht die Kraft immer
+  readonly muH?: number
+  readonly muG?: number
+  readonly Fmax?: number
+  // was reißen kann, in Worten mit Artikel („der Draht“; ohne Angabe „die Schnur“)
+  readonly cord?: string
+  // Kräfte in kN anzeigen
+  readonly kN?: boolean
+  // der Körper in Worten
+  readonly body: string
+}
+export type ForceCircle = {
+  readonly spec: CircleSpec
+  // Geschwindigkeit der Aufgabe (Start des Reglers) und größte des Reglers in m/s
+  readonly v: number
+  readonly max: number
+  readonly caption: string
+  // Geschwindigkeit auch in km/h zeigen (Fahrzeuge), Drehzahl in U/min (Drehscheibe)
+  readonly kmh?: boolean
+  readonly rpm?: boolean
 }
 
 // Aufzug und Trägheitskräfte (Schritt 3d-1): ein Körper in einem beschleunigten Fahrzeug. person: Person auf einer Waage im Aufzug
@@ -470,6 +510,8 @@ export function propPoints(p: SceneProp): Pt[] {
     }
     case 'person':
       return [add(p.foot, { x: -0.2 * p.h, y: 0 }), add(p.foot, { x: 0.2 * p.h, y: p.h })]
+    case 'disk':
+      return [add(p.center, { x: -p.r, y: -p.r }), add(p.center, { x: p.r, y: p.r })]
   }
 }
 
@@ -537,6 +579,8 @@ export function moveProp(p: SceneProp, move: (q: Pt, i: number) => Pt): ScenePro
       return { ...p, center: m(p.center) }
     case 'person':
       return { ...p, foot: m(p.foot) }
+    case 'disk':
+      return { ...p, center: m(p.center) }
   }
 }
 
@@ -614,6 +658,8 @@ export function mirrorProp(p: SceneProp): SceneProp {
       return { ...p, center: m(p.center), from: norm360(180 - p.to), to: norm360(180 - p.from) }
     case 'person':
       return { ...p, foot: m(p.foot) }
+    case 'disk':
+      return { ...p, center: m(p.center) }
   }
 }
 
