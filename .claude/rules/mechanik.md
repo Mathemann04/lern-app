@@ -111,7 +111,7 @@ aus Kleinbuchstaben (sonst liest `parseTaskNumber` die Nummer nicht), Fehler mit
   `limitOf` sucht einen Buchstaben (F oder G), der gegen alle anderen wirkt; Schritte `bedingung` und `grenze`. Überlagern:
   `splitCases` (F gegen den Rest, sonst geteilt), Schritte `lastfall-1`, `lastfall-2` (je `GuidedStep.statics`, ein Bild nur
   mit den Lasten des Lastfalls), `summe`. Lastfälle mit Worten: Name `F_B\,{\scriptsize\text{(Lastfall 1)}}`, unter „Bisher“
-  „Lastfall 1:“ (nie $F_B^{(1)}$, docs/MECHANIK.md). Seil als Lager außerhalb des Grenzfalls immer mit positiven Gliedern.
+  „Lastfall 1:“ (nie $F_B^{(1)}$, docs/MECHANIK.md). Seil als Lager außerhalb des Grenzfalls immer mit positiven Gliedern. Seit Schritt 3c-1 kann eine Last eine schon berechnete Größe sein (`known` an `SForce`/`SMoment`): Ihr Glied trägt `LTerm.name`, `termTex` schreibt den Namen statt des Terms, gerechnet wird mit `mag` (gelenkLetters.ts, Notizen in `mechanik-mehrteilig.md`).
   Falsche Antworten wie Stufe 4 (`wrongEquations`), dazu `tm-einheit` (`unitSlip`, `einheitWhy` mit der Längeneinheit),
   Einzelmoment mit Abstand malgenommen als $2a\cdot M_0$ (falsche Einheit). „Typischen Fehler zeigen“: `letterMistake`
   (Momentengleichung, Lastfall oder Ersatzkraft; Erklärung nennt Einheitenprobe, Probe oder „merkt das nicht“). Bild:

@@ -4109,3 +4109,26 @@ Neue Entscheidungen unten anfügen.
     „R_eL im Verhältnis“ nicht nachvollziehbar). Bei anderer Länge kehren „Verhältnis umgedreht“ und „Werkstoff vergessen“ nur den Werkstoff
     um, nicht die Länge. Der Vorlesetext der zwei Kurven nennt die Gruppen nur noch im Ergebnis (unter „steifer?“ verrieten sie die
     Antwort). Neue Tests: Abwechslung je Rechenart, Fehler der Klassen je Paar, Vorlesetext ohne Gruppen.
+- 04.12.2026: M11 Schritt 3c-1 (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Schritt 3c dreigeteilt:** 3c-1 zwei Teile mit Gelenk in Stufe 5 mit Buchstaben (alle Gestalten aus 3b, auch der
+    Dreigelenkbogen, dazu die Streckenlast über dem Gelenk), 3c-2 drei Teile mit schrägem Loslager und Stehleiter mit Seil, 3c-3
+    Ausnahmewinkel. Jeder Teil lässt sich so für sich ausprobieren.
+  - **Eigene Gestalten im Raster** (`gelenkLetters.ts`) statt der Zahlen-Gestalten aus 3b: Mit Buchstaben müssen alle Längen ganze
+    Vielfache von $a$ und alle schrägen Richtungen Steigungsdreiecke 3 : 4 sein, sonst stünden Wurzeln in den Gleichungen. Für die
+    Schritte, die nicht von den Buchstaben abhängen (Abzählen, Bild der getrennten Teile, Reihenfolge der Gleichungen, erste Gleichung),
+    wird dasselbe Tragwerk mit $F = q_0 = M_0 = 1$ und $a = 1$ in die Zahlen-Szene aus 3b übersetzt; die genaue Lösung mit Termen muss
+    zur Zahlen-Lösung passen, sonst wird die Aufgabe verworfen.
+  - **Schon berechnete Größen stehen in späteren Momentengleichungen beim Namen** (z. B. $3a\,F_{Ay}$), eingesetzt wird erst beim
+    Auflösen („Setze $F_{Ay} = \tfrac{3}{2}F$ ein.“). Mit dem Term in Klammern wurden die Gleichungen am Handy zu lang und schwer zu
+    lesen. In den Kräftesummen steht der Term (dort ist er kurz).
+  - **Eine Kraft darf null sein, wenn man es sieht:** Sie ist die einzige waagrechte Kraft am Ganzen oder an einem Teil, und dort wirkt
+    keine Last waagrecht (etwa die waagrechte Gelenkkraft eines eingehängten Teils). Vorher wurden solche Aufgaben verworfen, und
+    eingespannte Stiele und eingehängte Teile kamen kaum dran.
+  - **Streckenlast über dem Gelenk** als eigener Schritt statt „Streckenlast ersetzen“: je Teil ein Stück mit eigener Ersatzkraft. Ihr
+    Fehler `tm-frei-strecke-gelenk` (aus dem Freischneiden) steht jetzt auch im Katalog der Lagerkräfte.
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht, Gleichungen, Werte, Gelenkkräfte, Probe und alle Folgefehler mit Länge
+    stimmten, auch in eigener Nachrechnung von 300 Aufgaben): Im Schritt „Streckenlast über dem Gelenk“ hieß die falsche Antwort
+    „jeder Teil bekommt die Hälfte“ wie „ganze Ersatzkraft an einem Teil“; der Text passte nicht. Sie ist jetzt „Stücke richtig,
+    Ersatzkräfte am Rand der Last“ mit dem Text zum Angriffspunkt. „Ganz am linken Teil“ nennt jetzt den Teil, über dem die Mitte
+    der Last liegt (vorher Zufall). Neuer Test: die Folgefehler unabhängig aus dem Gleichgewicht des Körpers der Gleichung. Schräge
+    Einzelkräfte kommen noch selten (etwa 1 von 200 Aufgaben), das wird in 3c-2 nachgeholt.
