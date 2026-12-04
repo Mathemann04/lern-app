@@ -13,6 +13,8 @@ import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
 // eigenes (noch „kommt bald") nehmen das Bild ihres Gebiets
 export type AreaIcon =
   | 'basics'
+  // Grundlagen der Mathe (M14 Schritt 1): zwei Mengen, die sich überschneiden
+  | 'sets'
   | 'derivative'
   | 'integral'
   | 'units'
@@ -139,6 +141,8 @@ export type Course = {
   readonly tone?: Tone
   // Spielwiese zum Anfassen (M11 Schritt 1b-3, #/spielwiese/<id>): Kachel auf der Seite der Tätigkeit, reiner Text
   readonly playground?: { readonly title: string; readonly description: string }
+  // Thema, das noch kommt, dessen Aufgaben es aber schon anderswo gibt (M14): wo, als kurzer Text auf der blassen Kachel
+  readonly meanwhile?: string
 }
 
 // Ein Gebiet, z. B. „Differentialrechnung"
@@ -153,6 +157,11 @@ export type Area = {
   // Kachel „Klausuraufgabe N üben" (#/klausur/<fach>/aufgabe/<N>, engine/<fach>/exam/): Nummer der
   // Aufgabe in der Klausur und ihre Punkte (ein Test vergleicht mit der Engine)
   readonly exam?: { readonly task: number; readonly points: number }
+  // Klausur aus Bausteinen (Mathe, M14 Schritt 1): Nummern der Klausuraufgaben aus diesem Gebiet (examBlocks des Fachs), je eine
+  // Kachel „Klausuraufgabe N üben“ auf der Seite des Gebiets; eine Aufgabe über zwei Gebiete steht in beiden (Aufgabe 7)
+  readonly examTasks?: readonly number[]
+  // … ohne eigene Klausuraufgabe: ein Satz dazu (Algebra)
+  readonly examNote?: string
 }
 
 // Ein Baustein der Klausur (M13): wie oft er in den echten Klausuren vorkam und wie viele Punkte er brachte
@@ -239,6 +248,10 @@ export type Subject = {
   // Seite des Fachs mit Tätigkeiten nach Gebieten gegliedert (Physik, M10: Teile der Vorlesung als Überschriften), kommende
   // Tätigkeiten blass mit „kommt noch“ statt in „Demnächst“
   readonly byArea?: boolean
+  // Gliederung wie im Lehrbuch (M14, Mathe seit Schritt 1): alle Gebiete als Kacheln mit ihren Themen, „4 von 7 Themen“ und
+  // Klausuraufgaben, kommende blass mit „kommt noch“ an ihrem Platz; Seiten der Gebiete mit allen Themen der Gliederung
+  // (kommende blass, mit „bis dahin in …“) und Klausuraufgaben; „Zurück“ von einem Thema führt zu seinem Gebiet
+  readonly outline?: boolean
   readonly areas: readonly Area[]
 }
 
@@ -1145,6 +1158,12 @@ const comingSoon = (id: string, title: string, description: string, icon: AreaIc
   ...(tone ? { tone } : {}),
 })
 
+// Mathe (M14 Schritt 1): Thema der Gliederung, das noch kommt; meanwhile: wo es die Aufgaben dazu bis dahin gibt
+const mathSoon = (id: string, title: string, description: string, icon: AreaIcon, meanwhile?: string): Course => ({
+  ...comingSoon(id, title, description, icon),
+  ...(meanwhile ? { meanwhile } : {}),
+})
+
 // Werkstoffkunde, „Werkstoffgruppen“ (M5 Schritt 1a): drei Stufen wie Chemie; Rechnungen als Ergänzung erst ab Vertiefung
 const gruppenLevels: LevelPreview[] = [
   {
@@ -1381,11 +1400,12 @@ export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
     title: 'Mathematik MB1',
-    description: 'Terme umformen, Gleichungen lösen, Funktionen, Grenzwerte, Ableiten, Vektoren und Matrizen',
+    description: 'Algebra, Funktionen, Grenzwerte, Differentialrechnung, lineare Algebra und analytische Geometrie',
     icon: 'derivative',
     tone: 'blue',
-    activities: true,
-    soon: ['Mathe mischen', 'Integrieren'],
+    // seit M14 Schritt 1 nach Gebieten wie im Lehrbuch (bis dahin seit M6 Schritt 3 die Tätigkeiten direkt auf der Seite des Fachs)
+    outline: true,
+    soon: ['Themen mischen'],
     examBlocks: {
       minutes: 90,
       points: 100,
@@ -1417,14 +1437,31 @@ export const SUBJECTS: readonly Subject[] = [
       mockNote:
         'Die ganze Probeklausur ist wie die echte: 90 Minuten, 100 Punkte, alle Bausteine. Die Teil-Probeklausuren üben je eine Hälfte in 45 Minuten.',
     },
+    // Gebiete und Themen in der Reihenfolge von Skript und Lehrbuch (M14, docs/PLAN-M14.md „Was wohin kommt“). Seit Schritt 1
+    // stehen die neun Tätigkeiten als Themen in ihren Gebieten, die übrigen Themen der Gliederung blass mit „kommt noch“ (mathSoon);
+    // die Schritte 2 bis 5b teilen die Tätigkeiten auf diese Themen auf.
     areas: [
+      {
+        // neues Gebiet (M14 Schritt 1); die Id `grundlagen` gehört seit M13 Schritt 5c-1 zur Algebra
+        id: 'mathe-grundlagen',
+        title: 'Grundlagen',
+        description: 'Mengen und Zahlenbereiche, Summen- und Produktzeichen, Trigonometrie',
+        icon: 'sets',
+        tone: 'indigo',
+        courses: [
+          mathSoon('mengen', 'Mengen und Zahlenbereiche', 'Mengen, Zahlenbereiche und Intervalle', 'sets'),
+          mathSoon('summen', 'Summen- und Produktzeichen, Fakultät', 'Summen und Produkte mit Laufindex, Index verschieben, Fakultät', 'sets', 'Teleskopsummen bis dahin in Terme umformen, Stufe 5'),
+          mathSoon('trigonometrie', 'Trigonometrie', 'Grad und Bogenmaß, Winkel im rechtwinkligen Dreieck, Einheitskreis', 'oscillation'),
+        ],
+      },
       {
         // Gebiet „Algebra“ (Name seit M13 Schritt 5c-1 wie in Skript und Lehrbuch, vorher „Grundlagen“; die Id bleibt)
         id: 'grundlagen',
         title: 'Algebra',
-        description: 'Terme umformen und Gleichungen lösen',
+        description: 'Bruchrechnung, Potenzen und Wurzeln, Logarithmen, Termumformungen, Gleichungen, Ungleichungen und Beträge, komplexe Zahlen',
         icon: 'basics',
         tone: 'orange',
+        examNote: 'Algebra hat keine eigene Klausuraufgabe, steckt aber in jeder: Kürzen, Umformen und Gleichungen lösen braucht jede der 13.',
         courses: [
           {
             id: FRACTIONS,
@@ -1444,6 +1481,9 @@ export const SUBJECTS: readonly Subject[] = [
             // und eigenen Nummern („potenzgesetze.2-4711“, „wurzelgesetze.2-4711“, „logarithmengesetze.2-4711“)
             numberBlocks: OWN_ENGINE_BLOCKS,
           },
+          mathSoon('potenzen-wurzeln', 'Potenzen und Wurzeln', 'Potenzgesetze, Wurzelgesetze, Brüche mit Wurzeln', 'powers', 'Bis dahin in Terme umformen'),
+          mathSoon('logarithmen', 'Logarithmen', 'Logarithmengesetze, Brüche mit e und ln', 'powers', 'Bis dahin in Terme umformen'),
+          mathSoon('termumformungen', 'Termumformungen', 'Ausmultiplizieren, binomische Formeln, Faktorisieren, Polynomdivision, Partialbruchzerlegung', 'basics', 'Partialbrüche bis dahin in Terme umformen, Stufe 5'),
           {
             id: REARRANGE,
             // bis M13 Schritt 5c-1 „Gleichungen umstellen“ (die Id bleibt)
@@ -1458,16 +1498,21 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(REARRANGE_BLOCKS, REARRANGE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(REARRANGE_PLAYABLE_COMBOS),
           },
+          mathSoon('ungleichungen', 'Ungleichungen und Beträge', 'Lineare und quadratische Ungleichungen, Bruchungleichungen, Beträge mit Fallunterscheidung', 'rearrange', 'Ungleichungen für Definitionsbereiche bis dahin in Funktionen'),
+          mathSoon('komplexe-zahlen', 'Komplexe Zahlen', 'Normalform und Polarform, rechnen, Betrag und Winkel, Gleichungen', 'basics', 'Erste Aufgaben bis dahin in Terme umformen und Gleichungen lösen, Stufe 5'),
         ],
       },
       {
         // Gebiet „Funktionen“ (M13 Schritt 5a-1); die Id unterscheidet sich von der Tätigkeit
         id: 'funktionen-graphen',
         title: 'Funktionen',
-        description: 'Umkehrfunktion, Definitionsbereich und Wertemenge, Graphen ablesen',
+        description: 'Grundbegriffe, Umkehrfunktionen, Polynome und gebrochen-rationale Funktionen, Exponential- und Logarithmusfunktionen, trigonometrische Funktionen',
         icon: 'inverse',
         tone: 'pink',
+        // Aufgabe 1 übt seit M13 in „Funktion untersuchen“ (bis M14 Schritt 3 in der Differentialrechnung), gehört aber hierher
+        examTasks: [1, 2, 3],
         courses: [
+          mathSoon('grundbegriffe', 'Grundbegriffe', 'Definitionsbereich und Wertemenge, Monotonie, Symmetrie, Verkettung, Verschieben und Strecken', 'inverse', 'Definitionsbereich und Wertemenge bis dahin in Funktionen'),
           {
             id: FUNCTIONS,
             title: 'Funktionen',
@@ -1481,14 +1526,20 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS),
             blockCombos: splitCombos(FUNCTION_PLAYABLE_COMBOS),
           },
+          mathSoon('rationale-funktionen', 'Polynome und gebrochen-rationale Funktionen', 'Nullstellen, Lücken und Pole, Vorzeichen, Asymptoten, Skizze; Horner-Schema und Linearfaktoren', 'curve', 'Bis dahin in Funktion untersuchen (Differentialrechnung)'),
+          mathSoon('exp-log', 'Exponential- und Logarithmusfunktionen', 'e-Funktion und ln-Funktion, Graphen ablesen', 'inverse', 'e-Funktion am Graphen ablesen bis dahin in Funktionen'),
+          mathSoon('trig-funktionen', 'Trigonometrische, Arkus- und Hyperbelfunktionen', 'Schwingungen und Arkustangens am Graphen, Terme und Gleichungen mit Winkel- und Hyperbelfunktionen', 'oscillation', 'Graphen bis dahin in Funktionen, Terme in Terme umformen, Gleichungen in Gleichungen lösen'),
         ],
       },
       {
-        id: 'differentialrechnung',
-        title: 'Differentialrechnung',
-        description: 'Grenzwerte, Ableiten und Funktionen untersuchen, vom Einstieg bis zum Profi',
-        icon: 'derivative',
-        tone: 'blue',
+        // neues Gebiet (M14 Schritt 1, Lehrbuch Kapitel 5): die Tätigkeit „Grenzwerte“ zieht aus der Differentialrechnung hierher
+        id: 'grenzwerte-stetigkeit',
+        title: 'Grenzwerte und Stetigkeit',
+        description: 'Grenzwerte von Funktionen, einseitige Grenzwerte und Pole, Stetigkeit',
+        icon: 'limit',
+        tone: 'sky',
+        // Aufgabe 7: erst einsetzen und kürzen, dann L’Hospital (steht auch in der Differentialrechnung)
+        examTasks: [7],
         courses: [
           {
             id: LIMITS,
@@ -1503,6 +1554,18 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS),
             blockCombos: splitCombos(LIMIT_PLAYABLE_COMBOS),
           },
+          mathSoon('einseitig', 'Einseitige Grenzwerte und Pole', 'Grenzwerte von links und von rechts an Polstellen', 'limit', 'Einseitige Grenzwerte an Polstellen bis dahin in Grenzwerte'),
+          mathSoon('stetigkeit', 'Stetigkeit', 'Stetigkeit stückweise definierter Funktionen; später Folgen und Reihen', 'limit'),
+        ],
+      },
+      {
+        id: 'differentialrechnung',
+        title: 'Differentialrechnung',
+        description: 'Ableitungsregeln, Regel von L’Hospital, Tangenten und Linearisierung, Kurvendiskussion',
+        icon: 'derivative',
+        tone: 'blue',
+        examTasks: [4, 5, 6, 7],
+        courses: [
           {
             id: DERIVATIVES,
             title: 'Ableiten',
@@ -1517,6 +1580,8 @@ export const SUBJECTS: readonly Subject[] = [
             blockCombos: splitCombos(DERIVATIVE_PLAYABLE_COMBOS),
             onlyInGroup: true,
           },
+          mathSoon('hospital', 'Regel von L’Hospital', 'L’Hospital, null mal unendlich, unendlich minus unendlich, eins hoch unendlich', 'limit', 'Bis dahin in Grenzwerte'),
+          mathSoon('tangenten', 'Tangenten und Linearisierung', 'Tangenten an Polynome, Brüche und e-Funktionen; Linearisierung', 'slope', 'Tangenten bis dahin in Funktion untersuchen'),
           {
             // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1): bisher gebrochen-rationale Funktionen mit Lücken, Polen,
             // Nullstellen, seit 6a-2 dem Vorzeichenschema und seit 6b-1 Asymptoten, seit 7a Tangenten (auch an Polynomen und
@@ -1537,12 +1602,25 @@ export const SUBJECTS: readonly Subject[] = [
         ],
       },
       {
+        // kein Stoff der Klausur MB1; steht an seinem Platz zwischen Differentialrechnung und linearer Algebra (M14 Schritt 1)
+        id: 'integralrechnung',
+        title: 'Integralrechnung',
+        description: 'Stammfunktionen und Integrationsregeln, bestimmte Integrale und Flächen',
+        icon: 'integral',
+        tone: 'violet',
+        courses: [
+          mathSoon('stammfunktionen', 'Stammfunktionen und Integrationsregeln', 'Stammfunktionen, partielle Integration, Substitution', 'integral'),
+          mathSoon('integrale', 'Bestimmte Integrale und Flächen', 'Hauptsatz, Flächen zwischen Kurven', 'integral'),
+        ],
+      },
+      {
         // bis M13 Schritt 5c-1 „Vektoren und Matrizen“ (die Id bleibt)
         id: 'lineare-algebra',
         title: 'Lineare Algebra und analytische Geometrie',
-        description: 'Vektoren, Geraden und Ebenen, Matrizen und Gleichungssysteme',
+        description: 'Vektorrechnung, Geraden und Ebenen, Matrizen, Determinanten, lineare Gleichungssysteme',
         icon: 'vectors',
         tone: 'cyan',
+        examTasks: [8, 9, 10, 11, 12, 13],
         courses: [
           {
             id: VECTORS,
@@ -1583,15 +1661,9 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS),
             blockCombos: splitCombos(MATRIX_PLAYABLE_COMBOS),
           },
+          mathSoon('determinanten', 'Determinanten', 'Determinanten mit Fläche und Volumen, mit Parameter', 'matrices', 'Bis dahin in Matrizen und Gleichungssysteme'),
+          mathSoon('gleichungssysteme', 'Lineare Gleichungssysteme', 'Gauß-Verfahren, Einsetzen, Gleichsetzen, Addieren, Cramersche Regel, mit Parameter', 'matrices', 'Bis dahin in Matrizen und Gleichungssysteme'),
         ],
-      },
-      {
-        id: 'integralrechnung',
-        title: 'Integralrechnung',
-        description: 'Stammfunktionen und Flächen',
-        icon: 'integral',
-        tone: 'violet',
-        courses: [],
       },
     ],
   },
@@ -2307,6 +2379,22 @@ export function examTaskOf(subjectId: string, task: number): ExamTaskEntry | und
   const subject = subjectById(subjectId)
   const block = subject?.examBlocks?.blocks.find((b) => b.task === task && b.ready)
   return subject && block ? { subject, title: block.title, tone: block.tone, block } : undefined
+}
+
+// Klausuraufgaben aus einem Gebiet (examTasks, M14 Schritt 1) mit ihren Bausteinen der Klausur, in der Reihenfolge der Nummern
+export function areaExamBlocks(subject: Subject, area: Area): readonly ExamBlock[] {
+  const blocks = subject.examBlocks?.blocks ?? []
+  return [...(area.examTasks ?? [])].sort((a, b) => a - b).flatMap((task) => blocks.filter((b) => b.task === task))
+}
+
+// „Klausuraufgabe 7“, „Klausuraufgaben 1 bis 3“, „Klausuraufgaben 1, 4 und 7“ (Kachel eines Gebiets); leer ohne Aufgaben
+export function examTasksText(tasks: readonly number[]): string {
+  const sorted = [...tasks].sort((a, b) => a - b)
+  if (sorted.length === 0) return ''
+  if (sorted.length === 1) return `Klausuraufgabe ${sorted[0]}`
+  const consecutive = sorted.every((task, i) => i === 0 || task === sorted[i - 1] + 1)
+  if (consecutive && sorted.length > 2) return `Klausuraufgaben ${sorted[0]} bis ${sorted[sorted.length - 1]}`
+  return `Klausuraufgaben ${sorted.slice(0, -1).join(', ')} und ${sorted[sorted.length - 1]}`
 }
 
 // Spielbare Themen eines Fachs (Ids), z. B. für „Wiederholen" über alle Themen (S11)

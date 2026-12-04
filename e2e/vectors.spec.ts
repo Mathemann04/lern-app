@@ -41,7 +41,7 @@ async function solveWholeTask(page: Page) {
 
 test('Mathe-Seite zeigt die Kachel „Vektoren", die Seite der Tätigkeit hat Baustein und Stufen', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/lineare-algebra')
   await page.getByRole('link', { name: /Vektoren/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Vektoren', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Rechnen und Länge', exact: true })).toBeChecked()

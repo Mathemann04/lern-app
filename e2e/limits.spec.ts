@@ -42,7 +42,7 @@ async function solveWholeTask(page: Page) {
 
 test('Mathe-Seite zeigt die Kachel „Grenzwerte“, die Seite der Tätigkeit hat vier Bausteine', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/grenzwerte-stetigkeit')
   await page.getByRole('link', { name: /^Grenzwerte/ }).click()
   await expect(page.getByRole('heading', { name: 'Grenzwerte', level: 1 })).toBeVisible()
   for (const name of ['Einsetzen und Kürzen', 'L’Hospital', 'Produkte, Differenzen, Potenzen', 'Einseitige Grenzwerte']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()

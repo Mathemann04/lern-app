@@ -65,7 +65,7 @@ Mathe-Engine in `src/engine/` (reines TypeScript, ohne React).
 ## Aufbau
 Ausführliche Notizen je Bereich (wörtlich wie früher hier, jetzt ausgelagert):
 - Oberfläche `src/ui/`, Browser-Tests `e2e/`, Veröffentlichung
-  `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`
+  `.github/workflows/app.yml`, Farben `src/index.css`: `.claude/rules/ui.md`; Fach → Gebiet → Thema (M14): `gliederung.md`
 - Chemie (`src/engine/chem/`, `src/engine/quiz/`, `src/ui/chem/`):
   `.claude/rules/chemie.md`; feste Regeln für Inhalte: docs/CHEMIE.md
 - Ankreuzen, was drankommt, und Themen mischen (S1b, allgemein gebaut): `.claude/rules/auswahl.md`
