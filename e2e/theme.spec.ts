@@ -54,9 +54,14 @@ test('Gebiete und Tätigkeiten zeigen sich in ihrer eigenen Farbe', async ({ pag
   await expect(page.getByRole('link', { name: /^Mathematik MB1/ })).toHaveAttribute('data-tone', 'blue')
   await expect(page.getByRole('link', { name: /^Chemie 1/ })).toHaveAttribute('data-tone', 'indigo')
   await expect(page.getByRole('region', { name: 'Los geht’s' })).toHaveAttribute('data-tone', 'violet')
-  // Tätigkeiten in ihrer Farbe: Terme umformen orange, Gleichungen lösen blau, Ableiten violett
+  // Gebiete in ihrer Farbe (seit M14 Schritt 1), auf ihrer Seite die Tätigkeiten in ihrer: Terme umformen orange, Gleichungen lösen
+  // blau, Ableiten violett
   await page.goto('./#/fach/mathe')
+  await expect(page.getByRole('link', { name: /^Algebra/ })).toHaveAttribute('data-tone', 'orange')
+  await expect(page.getByRole('link', { name: /^Grenzwerte und Stetigkeit/ })).toHaveAttribute('data-tone', 'sky')
+  await page.goto('./#/gebiet/grundlagen')
   await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveAttribute('data-tone', 'orange')
   await expect(page.getByRole('link', { name: /^Gleichungen lösen/ })).toHaveAttribute('data-tone', 'blue')
+  await page.goto('./#/gebiet/differentialrechnung')
   await expect(page.getByRole('link', { name: /^Ableiten/ })).toHaveAttribute('data-tone', 'violet')
 })
