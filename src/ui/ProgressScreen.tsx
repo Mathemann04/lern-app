@@ -7,7 +7,7 @@ import { clearMockHistory, clearMockSession, useMockHistory } from '../state/moc
 import { clearReviews } from '../state/reviews.ts'
 import { useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
-import { type Course, SUBJECTS, type Subject, courseById, hasLevelNames, isCourseAvailable, isSubjectAvailable, levelName, playableLevel } from './catalog.ts'
+import { type Course, SUBJECTS, type Subject, courseById, hasLevelNames, isCourseAvailable, isSubjectAvailable, levelName, playableLevel, savedLevel } from './catalog.ts'
 import { ErrorShape } from './ErrorShape.tsx'
 import { examOverviewHref, practiceHref } from './routes.ts'
 import { RecentDots } from './RecentDots.tsx'
@@ -129,7 +129,7 @@ function CourseProgress({ course }: { course: Course }) {
   const recent = attempts.slice(-SUGGEST_WINDOW)
   const recentClean = recent.filter((a) => a.clean).length
   // Gezielt üben in der gewählten Stufe und Art des Themas
-  const level = playableLevel(course, settings.levels[course.id])
+  const level = playableLevel(course, savedLevel(course, settings.levels))
   const mode = course.free ? settings.practiceMode : 'guided'
   const detailsId = `details-${course.id}`
   return (

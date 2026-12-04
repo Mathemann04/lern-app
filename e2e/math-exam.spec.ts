@@ -37,11 +37,17 @@ test('Klausur-Karte und Überblick: 13 Bausteine, alle mit Klausuraufgabe, „Ba
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 1', exact: true })).not.toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Mathe')
-  // „Bausteine üben" bei der Determinante: nur „Determinanten" angekreuzt
+  // „Bausteine üben" bei der Determinante: seit M14 Schritt 2 das Thema „Determinanten“ in Stufe 4
   await page.getByRole('listitem', { name: 'Klausuraufgabe 13' }).getByRole('link', { name: 'Bausteine üben' }).click()
-  await expect(page.getByRole('heading', { name: 'Matrizen und Gleichungssysteme', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Determinanten', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Determinanten', exact: true })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).toHaveCount(0)
+  // … bei der Inversen: im Thema „Matrizen“ nur „Inverse Matrix“ angekreuzt
+  await page.goBack()
+  await page.getByRole('listitem', { name: 'Klausuraufgabe 8' }).getByRole('link', { name: 'Bausteine üben' }).click()
+  await expect(page.getByRole('heading', { name: 'Matrizen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Inverse Matrix', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Matrizen rechnen', exact: true })).not.toBeChecked()
   expect(errors).toEqual([])
 })
 

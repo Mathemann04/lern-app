@@ -49,7 +49,7 @@ import { ErrorShape } from '../ErrorShape.tsx'
 import { FitWidth } from '../FitWidth.tsx'
 import { Formula } from '../Formula.tsx'
 import { RichText } from '../RichText.tsx'
-import { courseOfCards, playableLevel } from '../catalog.ts'
+import { courseOfCards, playableLevel, savedLevel } from '../catalog.ts'
 import { practiceHref } from '../routes.ts'
 import { FigureById } from '../FigureById.tsx'
 
@@ -445,7 +445,7 @@ function CardErrors({ card, heading: H, headingClass, practice }: Props & { head
               <ErrorShape error={rule} />
               {canPractice && (
                 <a
-                  href={practiceHref(course.id, playableLevel(course, settings.levels[course.id]), course.free ? settings.practiceMode : 'guided', id)}
+                  href={practiceHref(course.id, playableLevel(course, savedLevel(course, settings.levels)), course.free ? settings.practiceMode : 'guided', id)}
                   className="-ml-3 inline-block rounded-xl px-3 py-2.5 font-medium text-accent-700 hover:bg-accent-50"
                 >
                   Gezielt üben

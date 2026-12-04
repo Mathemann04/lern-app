@@ -143,6 +143,16 @@ export type Course = {
   readonly playground?: { readonly title: string; readonly description: string }
   // Thema, das noch kommt, dessen Aufgaben es aber schon anderswo gibt (M14): wo, als kurzer Text auf der blassen Kachel
   readonly meanwhile?: string
+  // Thema als Auswahl von Bausteinen einer bisherigen Tätigkeit (M14 Schritt 2, docs/PLAN-M14.md „Technik“): deren Rechenteil
+  // baut die Aufgaben, das Thema bietet nur diese Bausteine an. Ohne Angabe ist das Thema seine eigene Quelle mit allen Bausteinen.
+  readonly source?: CourseSource
+}
+
+// Quelle eines Themas (M14): Id der bisherigen Tätigkeit (Schlüssel in ui/courseEngines.ts) und die Bausteine, die das Thema
+// daraus anbietet. Bisher hat jedes Thema höchstens eine Quelle; mehrere kommen mit M14-5b.
+export type CourseSource = {
+  readonly activity: string
+  readonly blocks: readonly string[]
 }
 
 // Ein Gebiet, z. B. „Differentialrechnung"
@@ -261,6 +271,9 @@ export const REARRANGE = 'umstellen'
 export const VECTORS = 'vektoren'
 export const LINES = 'geraden'
 export const MATRICES = 'matrizen'
+// Themen aus der Tätigkeit „Matrizen und Gleichungssysteme“ (M14 Schritt 2), ihre Aufgaben baut deren Rechenteil
+export const DETERMINANTS = 'determinanten'
+export const SYSTEMS = 'gleichungssysteme'
 export const LIMITS = 'grenzwerte'
 // Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen
 export const FUNCTIONS = 'funktionen'
@@ -526,42 +539,122 @@ vert = 6,\; Q \in g`],
   },
 ]
 
-// Matrizen und Gleichungssysteme (M7 Schritt 8a): bisher der Baustein „Matrizen rechnen“
+// Matrizen (M7 Schritt 8a, seit M14 Schritt 2 ein Thema mit den Bausteinen „Matrizen rechnen“, „Inverse Matrix“ und
+// „Matrizengleichungen“ aus der Tätigkeit „Matrizen und Gleichungssysteme“)
 const matrixLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – Format, Summe, Vielfache, Transponierte, Determinante 2 × 2 und Sarrus, Gauß mit zwei Gleichungen, Cramer 2 × 2, Gauß mit Parameter',
-    examples: [String.raw`a_{ij} = 2i - j`, String.raw`2A - B`, String.raw`\det A`],
+    title: 'Einstieg – Format und Einträge, Summe und Vielfache, Transponierte, Inverse 2 × 2 mit der Formel, einfache Matrizengleichung nach X auflösen',
+    examples: [String.raw`a_{ij} = 2i - j`, String.raw`2A - B`, String.raw`AX = B`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – Produkt mit Falk-Schema, Matrix mal Vektor, Dreiecksmatrix, Entwickeln 3 × 3, Gauß mit drei Gleichungen, Cramer für eine Unbekannte, Parameter in drei Gleichungen',
-    examples: [String.raw`AB`, String.raw`A\vec x`],
+    title: 'Grundlagen – Produkt mit Falk-Schema, Matrix mal Vektor, Inverse mit Gauß-Jordan, nicht invertierbar, Matrizengleichung mit X ausklammern',
+    examples: [String.raw`AB`, String.raw`A\vec x`, String.raw`(A \mid E)`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – welcher Ausdruck ist definiert, Transponierte eines Produkts, Entwickeln 4 × 4, Umformungen, Regeln, Gauß mit Zeilentausch und überbestimmt, Cramer und Einsetzen, Sonderwerte mit Determinante und Rang',
-    examples: [String.raw`A^{\mathsf T} B \text{ oder } A B^{\mathsf T}?`, String.raw`(AB)^{\mathsf T}`],
+    title: 'Kombiniert – welcher Ausdruck ist definiert, Transponierte eines Produkts, Regeln für Inverse, Gleichungssystem über die Inverse, Transponierte und Inverse in der Gleichung auflösen',
+    examples: [String.raw`A^{\mathsf T} B \text{ oder } A B^{\mathsf T}?`, String.raw`(AB)^{\mathsf T}`, String.raw`(AB)^{-1}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – mit Parameter, Zeile mal Spalte und Spalte mal Zeile, Nullen erzeugen, Determinante mit Parameter, Gauß unterbestimmt, mit Kommazahlen, Lösung mit Parametern, Cramer mit Parameter, zweiter Parameter rechts, vorgegebener Wert',
+    title: 'Klausur – mit Parameter, Zeile mal Spalte und Spalte mal Zeile, Fallen bei nicht quadratischen Matrizen, Inverse mit Parameter, Matrizengleichungen mit der Inversen auf beiden Seiten und mit Parameter',
     examples: [String.raw`AB = BA \text{ für welches } a?`, String.raw`\vec u\,\vec v^{\mathsf T}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – längere Ausdrücke, 5 × 5 entwickeln, Gauß mit vier Unbekannten, Cramer mit Parameter und Wert, der wegfällt, alle Fälle mit Lösungsmenge, alles ineinander',
-    examples: [String.raw`A B^{\mathsf T} - 2C`, String.raw`A^{\mathsf T} A - 3E`, String.raw`\det(2A^{\mathsf T} B^{-1})`],
+    title: 'Profi – längere Ausdrücke, Inverse 3 × 3 mit Parameter, Matrizengleichungen mit Transponierten und Inversen ineinander',
+    examples: [String.raw`A B^{\mathsf T} - 2C`, String.raw`A^{\mathsf T} A - 3E`],
+  },
+]
+
+// Determinanten (M7 Schritt 9a, seit M14 Schritt 2 ein eigenes Thema mit dem Baustein „Determinanten“)
+const determinantLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – 2 × 2 und Regel von Sarrus, mit Fläche und Volumen',
+    examples: [String.raw`\det A`, String.raw`\begin{vmatrix} 3 & 1 \\ 2 & 4 \end{vmatrix}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – Sarrus, Dreiecksmatrix, Entwickeln 3 × 3 nach einer Zeile oder Spalte',
+    examples: [String.raw`\det A`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Entwickeln 4 × 4, Zeilenumformungen, Regeln für Produkt, Transponierte, Inverse, Potenzen und Vielfache',
+    examples: [String.raw`\det(AB)`, String.raw`\det(2A^{\mathsf T})`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – erst Nullen erzeugen, dann entwickeln, Determinante mit Parameter, Regeln',
+    examples: [String.raw`\det A = 0 \text{ für welches } a?`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – 5 × 5 entwickeln, mit Parameter, Regeln und Umformungen ineinander',
+    examples: [String.raw`\det(2A^{\mathsf T} B^{-1})`],
+  },
+]
+
+// Lineare Gleichungssysteme (M7 Schritte 10 und 11, seit M14 Schritt 2 ein eigenes Thema mit den Bausteinen „Gauß-Verfahren“,
+// „Einsetzen, Gleichsetzen, Addieren“, „Cramersche Regel“ und „Gleichungssysteme mit Parameter“)
+const systemLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Gauß mit zwei Gleichungen, Einsetzen, Gleichsetzen und Addieren, Cramer 2 × 2, Gauß mit Parameter',
+    examples: [String.raw`\begin{aligned} 2x + 3y &= 7 \\ x - y &= 1 \end{aligned}`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – Gauß mit drei Gleichungen, welches Schulverfahren passt, Cramer für eine Unbekannte, Parameter in drei Gleichungen',
+    examples: [String.raw`x = \frac{\det A_x}{\det A}`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Gauß mit Zeilentausch und überbestimmt, Gleichungen erst ordnen, Cramer und Einsetzen, Sonderwerte mit Determinante und Rang',
+    examples: [String.raw`\operatorname{rg} A`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Gauß unterbestimmt, mit Kommazahlen, Lösung mit Parametern, drei Gleichungen einsetzen, Unbekannte im Nenner, Cramer mit Parameter, zweiter Parameter rechts, vorgegebener Wert',
+    examples: [String.raw`\vec x = \vec p + t\,\vec u`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Gauß mit vier Unbekannten, Schulverfahren mit Parameter, Cramer mit Parameter und Wert, der wegfällt, alle Fälle mit Lösungsmenge',
+    examples: [String.raw`a = ?`],
   },
 ]
 
@@ -1396,6 +1489,17 @@ function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, rea
 const splitCombos = (combos: Readonly<Record<Level, readonly string[]>>) =>
   Object.fromEntries(LEVELS.map((level) => [level, combos[level].map((combo) => combo.split('+'))])) as Record<Level, string[][]>
 
+// Thema aus einem Teil der Bausteine einer Tätigkeit (M14 Schritt 2): Kästchen, Mengen je Stufe und Quelle. Eine Menge zählt nur,
+// wenn alle ihre Bausteine zum Thema gehören.
+function fromSource(activity: string, blocks: readonly Block[], combos: Readonly<Record<Level, readonly string[]>>, chosen: readonly string[]) {
+  const own = Object.fromEntries(LEVELS.map((level) => [level, combos[level].filter((combo) => combo.split('+').every((id) => chosen.includes(id)))])) as Record<Level, string[]>
+  return {
+    parts: blockParts(blocks.filter((block) => chosen.includes(block.id)), own),
+    blockCombos: splitCombos(own),
+    source: { activity, blocks: chosen },
+  }
+}
+
 export const SUBJECTS: readonly Subject[] = [
   {
     id: 'mathe',
@@ -1421,12 +1525,12 @@ export const SUBJECTS: readonly Subject[] = [
         // Aufgabe 6: Bausteine seit M13 Schritt 8a-1 in der Tätigkeit „Funktion untersuchen“, die Klausuraufgabe kommt mit 8b
         { task: 6, title: 'Kurvendiskussion mit e oder ln', count: 16, points: [11, 16], tone: 'violet', icon: 'derivative', practice: { course: CURVE, parts: ['efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung', 'wertemenge', 'skizze'] }, where: 'Funktion untersuchen', ready: true },
         { task: 7, title: 'Grenzwert mit L’Hospital', count: 15, points: [3, 7], tone: 'sky', icon: 'limit', practice: { course: LIMITS, parts: ['kuerzen', 'hospital', 'umformen'] }, where: 'Grenzwerte', ready: true },
-        { task: 8, title: 'Inverse einer 3×3-Matrix', count: 16, points: [5, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen und Gleichungssysteme, Inverse Matrix', ready: true },
-        { task: 9, title: 'Vektoren mit Parameter', count: 15, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektoren', ready: true },
-        { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 15, points: [7, 13], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
+        { task: 8, title: 'Inverse einer 3×3-Matrix', count: 16, points: [5, 7], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['inverse'] }, where: 'Matrizen, Inverse Matrix', ready: true },
+        { task: 9, title: 'Vektoren mit Parameter', count: 15, points: [9, 12], tone: 'cyan', icon: 'vectors', practice: { course: VECTORS, parts: ['skalar', 'projektion', 'kreuz', 'spat'] }, where: 'Vektorrechnung', ready: true },
+        { task: 10, title: 'Lineares Gleichungssystem mit Parameter', count: 15, points: [7, 13], tone: 'rose', icon: 'matrices', practice: { course: SYSTEMS, parts: ['gauss', 'cramer', 'lgsparam'] }, where: 'Lineare Gleichungssysteme', ready: true },
         { task: 11, title: 'Geraden und Ebenen', count: 14, points: [5, 12], tone: 'emerald', icon: 'lines', practice: { course: LINES, parts: [] }, where: 'Geraden und Ebenen', ready: true },
-        { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 16, points: [5, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen und Gleichungssysteme', ready: true },
-        { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['determinante'] }, where: 'Matrizen und Gleichungssysteme, Determinanten', ready: true },
+        { task: 12, title: 'Matrizen: definierte Ausdrücke und Matrizengleichung', count: 16, points: [5, 12], tone: 'rose', icon: 'matrices', practice: { course: MATRICES, parts: ['matrix', 'inverse', 'matgleichung'] }, where: 'Matrizen', ready: true },
+        { task: 13, title: 'Determinante mit Parameter', count: 16, points: [5, 8], tone: 'rose', icon: 'matrices', practice: { course: DETERMINANTS, parts: ['determinante'] }, where: 'Determinanten', ready: true },
       ],
       mocks: [
         // seit M13 Schritt 9: „Graph ablesen“ und „Umkehrfunktion“ kommen so oft wie in den Altklausuren (count von of)
@@ -1623,8 +1727,9 @@ export const SUBJECTS: readonly Subject[] = [
         examTasks: [8, 9, 10, 11, 12, 13],
         courses: [
           {
+            // bis M14 Schritt 2 „Vektoren“ (die Id bleibt)
             id: VECTORS,
-            title: 'Vektoren',
+            title: 'Vektorrechnung',
             description: 'Mit Pfeilen rechnen, Längen, Skalarprodukt und Winkel, Projektion und Zerlegung, Kräfte, Kreuzprodukt und Fläche, Spatprodukt und Volumen, Linearkombination und Basis, mit Bildern zum Abspielen und Drehen',
             icon: 'vectors',
             tone: 'cyan',
@@ -1648,21 +1753,45 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(LINE_BLOCKS, LINE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(LINE_PLAYABLE_COMBOS),
           },
+          // M14 Schritt 2: Die Tätigkeit „Matrizen und Gleichungssysteme“ ist geteilt in Matrizen (behält Id, Fortschritt und Auswahl),
+          // Determinanten und Lineare Gleichungssysteme; alle drei rechnen mit ihrem Rechenteil (source)
           {
             id: MATRICES,
-            title: 'Matrizen und Gleichungssysteme',
-            description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor mit Bild, welcher Ausdruck ist definiert, Determinanten mit Fläche und Volumen, Gauß-Verfahren mit Lösung als Vektor, Cramersche Regel, Gleichungssysteme mit Parameter und Rang',
+            title: 'Matrizen',
+            description: 'Format, Summe und Vielfache, Transponierte, Produkt mit Falk-Schema, Matrix mal Vektor mit Bild, welcher Ausdruck ist definiert, Inverse mit Formel und Gauß-Jordan, Matrizengleichungen nach X auflösen',
             icon: 'matrices',
             tone: 'rose',
             cards: 'matrizen',
             levels: matrixLevels,
             free: true,
             focus: false,
-            parts: blockParts(MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(MATRIX_PLAYABLE_COMBOS),
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['matrix', 'inverse', 'matgleichung']),
           },
-          mathSoon('determinanten', 'Determinanten', 'Determinanten mit Fläche und Volumen, mit Parameter', 'matrices', 'Bis dahin in Matrizen und Gleichungssysteme'),
-          mathSoon('gleichungssysteme', 'Lineare Gleichungssysteme', 'Gauß-Verfahren, Einsetzen, Gleichsetzen, Addieren, Cramersche Regel, mit Parameter', 'matrices', 'Bis dahin in Matrizen und Gleichungssysteme'),
+          {
+            id: DETERMINANTS,
+            title: 'Determinanten',
+            description: 'Determinanten 2 × 2 und mit Sarrus, Fläche und Volumen, Entwickeln mit dem Schachbrett, Umformungen und Regeln, mit Parameter',
+            icon: 'matrices',
+            tone: 'rose',
+            // Lernkarten bis M14-7 im gemeinsamen Ordner „Matrizen und Gleichungssysteme“
+            cards: 'matrizen',
+            levels: determinantLevels,
+            free: true,
+            focus: false,
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['determinante']),
+          },
+          {
+            id: SYSTEMS,
+            title: 'Lineare Gleichungssysteme',
+            description: 'Gauß-Verfahren mit Lösung als Vektor, Einsetzen, Gleichsetzen und Addieren, Cramersche Regel, Gleichungssysteme mit Parameter und Rang, mit Bildern der Geraden und Ebenen',
+            icon: 'matrices',
+            tone: 'rose',
+            cards: 'matrizen',
+            levels: systemLevels,
+            free: true,
+            focus: false,
+            ...fromSource(MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, ['gauss', 'einsetzen', 'cramer', 'lgsparam']),
+          },
         ],
       },
     ],
@@ -2284,11 +2413,33 @@ export function courseOfCards(folder: string): { area: Area; course: Course } | 
 }
 
 // Farbe eines Ordners der Lernkarten: die seines Themas; teilen sich mehrere Tätigkeiten einen Ordner (Technische Mechanik
-// seit M11 Schritt 2a), die des Gebiets
+// seit M11 Schritt 2a), die des Gebiets, außer sie haben alle dieselbe Farbe (Matrizen, Determinanten, Lineare
+// Gleichungssysteme seit M14 Schritt 2)
 export function cardsTone(folder: string): Tone | undefined {
   const all = COURSES.filter(({ course }) => course.cards === folder)
   if (all.length === 0) return undefined
-  return all.length > 1 ? all[0].area.tone : courseTone(all[0].course.id)
+  const tones = new Set(all.map(({ course }) => courseTone(course.id)))
+  return tones.size > 1 ? all[0].area.tone : courseTone(all[0].course.id)
+}
+
+// Tätigkeit, deren Rechenteil die Aufgaben eines Themas baut (M14 Schritt 2): seine Quelle, sonst das Thema selbst
+export const activityOf = (course: Course): string => course.source?.activity ?? course.id
+
+// Thema zu einer Aufgabennummer mit Baustein (M14 Schritt 2, alte Adressen): gehört der Baustein nicht zum Thema, aber zu einem
+// anderen Thema mit derselben Quelle („determinante.4-3“ unter Matrizen gehört seit der Teilung zu den Determinanten), dieses;
+// sonst das Thema selbst
+export function courseForBlock(courseId: string, block: string): string {
+  const found = courseById(courseId)
+  if (!found || (found.course.parts ?? []).some((part) => part.id === block)) return courseId
+  const activity = activityOf(found.course)
+  const other = COURSES.find(({ course }) => activityOf(course) === activity && (course.parts ?? []).some((part) => part.id === block))
+  return other?.course.id ?? courseId
+}
+
+// Gemerkte Stufe eines Themas; ein neues Thema aus einer Tätigkeit mit anderer Id übernimmt deren Stufe, bis man selbst eine
+// wählt (M14 Schritt 2: Determinanten und Lineare Gleichungssysteme die von „Matrizen und Gleichungssysteme“)
+export function savedLevel(course: Course, levels: Readonly<Record<string, Level>>): Level | undefined {
+  return levels[course.id] ?? (course.source && course.source.activity !== course.id ? levels[course.source.activity] : undefined)
 }
 
 // Zahl der Stufen eines Fachs: bei Mathe fünf, bei Chemie drei

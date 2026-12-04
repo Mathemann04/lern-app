@@ -4,7 +4,7 @@ import type { Level } from '../engine/tasks/taskNumber.ts'
 import { setCourseLevel, setSkippedParts, useSettings } from '../state/settings.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
-import { courseById, hasLevelNames, levelName, playableLevel } from './catalog.ts'
+import { courseById, hasLevelNames, levelName, playableLevel, savedLevel } from './catalog.ts'
 import { loadCourseEngine } from './courseEngines.ts'
 import { CourseLinks, LevelProgressLine, ModeSwitch } from './CourseParts.tsx'
 import { StaticsFigure } from './draw/StaticsFigure.tsx'
@@ -23,13 +23,14 @@ import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, play
 export default function ActivityScreen({ id }: { id: string }) {
   const { subject, area, course } = courseById(id)!
   const settings = useSettings()
-  const selected = playableLevel(course, settings.levels[id])
+  const selected = playableLevel(course, savedLevel(course, settings.levels))
   const mode = modeAt(course, selected, settings.practiceMode)
   const playable = isSelectionPlayable(course, settings, selected)
   const words = partWords(course)
-  // angekreuzte Bausteine (über alle Stufen): „· 3 Bausteine", alle: „· alle Bausteine"
+  // angekreuzte Bausteine (über alle Stufen): „· 3 Bausteine", alle: „· alle Bausteine" (bei einem Thema mit nur einem, wie
+  // Determinanten seit M14 Schritt 2: „· 1 Baustein")
   const checked = checkedParts(course, settings).length
-  const allChecked = checked === (course.parts ?? []).length
+  const allChecked = checked === (course.parts ?? []).length && checked > 1
   const blocksLabel = allChecked ? `alle ${words.many}` : `${checked} ${checked === 1 ? words.one : words.many}`
   const practiceLabel = `${levelName(id, selected)} ${mode === 'free' ? 'frei' : 'geführt'} üben · ${blocksLabel}`
   const allIds = (course.parts ?? []).map((part) => part.id)
