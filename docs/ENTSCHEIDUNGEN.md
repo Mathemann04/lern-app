@@ -4109,3 +4109,28 @@ Neue Entscheidungen unten anfügen.
     „R_eL im Verhältnis“ nicht nachvollziehbar). Bei anderer Länge kehren „Verhältnis umgedreht“ und „Werkstoff vergessen“ nur den Werkstoff
     um, nicht die Länge. Der Vorlesetext der zwei Kurven nennt die Gruppen nur noch im Ergebnis (unter „steifer?“ verrieten sie die
     Antwort). Neue Tests: Abwechslung je Rechenart, Fehler der Klassen je Paar, Vorlesetext ohne Gruppen.
+- 04.12.2026: M10 Schritt 4a-1 (Diagramme: Steigung und Fläche, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  - **Schritt 4a geteilt** in 4a-1 „Steigung und Fläche“ (Streckenzüge aus Geraden) und 4a-2 „Sekante und Tangente“ (gekrümmte Kurven).
+    Jeder Teil bringt ein eigenes Bild und passt in eine Sitzung, wie bei 3d. Die Tätigkeit „Diagramme“ hat dafür einen Baustein
+    „Steigung und Fläche“; 4a-2 und 4b kommen als weitere Bausteine dazu.
+  - **Streckenzüge auf dem Gitter:** Alle Ecken liegen auf Gitterlinien, alle Angaben liest man genau ab (der Text nennt nur, was man nicht
+    ablesen kann, etwa den Ort am Anfang). So sind Steigungen und Flächen genau, und der Rechenweg kann ablesen, einsetzen, ausrechnen. Gerechnete
+    Werte mit drei gültigen Ziffern; falsche Werte mindestens 6 % neben der Lösung, höchstens das Hundertfache bzw. ein Hundertstel (sonst
+    wären sie offensichtlich falsch).
+  - **Einheiten der Achsen:** In der Vertiefung tragen die Achsen km und min bzw. km/h und s; gefragt ist km/h bzw. m/s². Der Fehler „mit
+    den Einheiten der Achsen gerechnet“ (`phys-dia-einheit-achse`) bekommt dort eigene Werte.
+  - **Fläche mit Vorzeichen:** Fläche unter der Zeitachse zählt negativ (Verschiebung), der Weg ist die Summe der Beträge, die mittlere
+    Geschwindigkeit ist Verschiebung durch Zeit (nicht das Mittel der abgelesenen Werte, eigener Fehler). Über der Achse blau (`--vec-a`),
+    darunter violett (`--vec-r`), nicht rot: Rot heißt in der App „falsch“.
+  - **Nichts verraten:** In den Schritten steht nur das Diagramm (ohne Steigungsdreieck und Fläche). Auf Klausurniveau („er fährt so
+    weiter“, „wann ist die Strecke geschafft“) liegt die Lösung außerhalb des gezeigten Ausschnitts; erst das Bild beim Ergebnis verlängert
+    das Diagramm bis dahin.
+  - **Bild „Diagramm zum Verschieben“** (`phys/diagram.ts`, `ui/phys/DiagramFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg,
+    auf Lernkarten: Regler „Zeit verschieben“ für Steigung und Fläche. „Fläche füllen“ (2,5 s) läuft nur auf Knopfdruck und springt bei
+    „Bewegung reduzieren“ gleich ans Ende. Der Regler startet beim Ergebnis der Aufgabe.
+  - **Nach der unabhängigen Prüfung** (etwa 9 000 Aufgaben nachgerechnet; Steigungen, Flächen, Umrechnungen, mittlere Geschwindigkeit,
+    Umkehr, „weiter“ und alle Wissensfragen richtig): Geht die verlängerte Gerade durch den Ursprung, war der Ansatz $x = v\,t$ dieselbe
+    Gleichung wie der richtige und das Dreieck „Werte am Ende“ gab dieselbe Steigung. Jetzt fallen falsche Auswahlen weg, die mit den Werten
+    der Aufgabe dasselbe ergeben (Steigungsdreieck, Teilflächen, Ansatz). Der Text zu „Steigung statt Fläche“ passt jetzt auch zum
+    $a$-$t$-Diagramm und lenkt nicht mehr zum vergessenen ½; ein Name eines Fehlers ist jetzt mit KaTeX gesetzt. Neue Tests: Die Zahlen der
+    Zwischenschritte werden nachgerechnet, und keine falsche Auswahl darf mit den wahren Werten dasselbe ergeben wie die richtige.

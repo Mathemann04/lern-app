@@ -51,7 +51,12 @@ export type GraphFigure = {
   readonly axisNames?: { readonly x: string; readonly y: string }
   // Bild „f, f′ und f″ untereinander“ (M13 Schritt 8b-4): eigenes Bild unter diesem (ui/draw/DerivStack.tsx)
   readonly stack?: DerivStack
+  // gefüllte Flächen unter einer Kurve (seit M10 Schritt 4a-1, Physik „Diagramme“: Fläche unter v(t) füllt sich), unter allen Linien
+  readonly areas?: readonly GraphArea[]
 }
+
+// Vieleck, blass gefüllt in der Farbe color (Physik: über der Zeitachse a, darunter r)
+export type GraphArea = { readonly points: readonly Pt[]; readonly color: GraphColor }
 
 // ---------------------------------------------------------------- f, f′ und f″ untereinander (M13 Schritt 8b-4)
 

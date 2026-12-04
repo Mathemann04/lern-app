@@ -55,6 +55,8 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
   { id: 'phys-bewegung', title: 'Bewegungen' },
   // Physik, Tätigkeit „Kräfte“ (M10 Schritt 3a)
   { id: 'phys-kraefte', title: 'Kräfte' },
+  // Physik, Tätigkeit „Diagramme“ (M10 Schritt 4a)
+  { id: 'phys-diagramme', title: 'Diagramme' },
   // Tätigkeit „Funktionen“ (M13 Schritt 5a-1)
   { id: 'fkt-bausteine', title: 'Funktionen' },
   // Tätigkeit „Terme umformen“ (M13 Schritt 5c-1, früher „Vereinfachen“); dazu die Gruppen „Funktionen“ und „Aus späteren
@@ -437,6 +439,20 @@ export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonl
   1: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
   2: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
   3: ['freikoerper', 'axiome', 'grundgesetz', 'gravitation', 'zerlegen', 'rollen', 'federn', 'ebene', 'reibung', 'aufzug', 'kreis'],
+  4: [],
+  5: [],
+}
+
+// Physik (M10): Tätigkeit „Diagramme“. Seit Schritt 4a-1 „Steigung und Fläche“ (x-t-, v-t- und a-t-Diagramme lesen, Steigung,
+// Fläche mit Vorzeichen, Weg und Verschiebung, über das Diagramm hinaus rechnen); 4a-2 bringt „Sekante und Tangente“.
+export const DIAGRAMME_BLOCKS: readonly Block[] = [
+  { id: 'steigung-flaeche', title: 'Steigung und Fläche', note: 'Geschwindigkeit und Beschleunigung als Steigung, Verschiebung und Änderung der Geschwindigkeit als Fläche, unter der Zeitachse, Weg und Verschiebung, mittlere Geschwindigkeit, über das Diagramm hinaus', group: 'phys-diagramme' },
+]
+
+export const DIAGRAMME_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
+  1: ['steigung-flaeche'],
+  2: ['steigung-flaeche'],
+  3: ['steigung-flaeche'],
   4: [],
   5: [],
 }

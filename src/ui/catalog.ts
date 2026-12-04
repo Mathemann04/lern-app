@@ -1,5 +1,5 @@
 import { DERIVATIVE_PLAYABLE_COMBOS } from '../engine/tasks/derivativeRecipes.ts'
-import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS, KRAEFTE_BLOCKS, KRAEFTE_PLAYABLE_COMBOS, DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, DERIVATIVE_BLOCKS, EINHEITEN_BLOCKS, FRACTION_BLOCKS, EINHEITEN_PLAYABLE_COMBOS, FREI_BLOCKS, FREI_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LAGER_BLOCKS, LAGER_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, LINE_BLOCKS, LINE_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS, REARRANGE_BLOCKS, VECTOR_BLOCKS, VECTOR_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { OWN_ENGINE_BLOCKS, TERM_COMBOS } from '../engine/tasks/termCombos.ts'
 import { REARRANGE_PLAYABLE_COMBOS } from '../engine/tasks/rearrangeFamilies.ts'
 import { LEVELS, type Level } from '../engine/tasks/taskNumber.ts'
@@ -263,6 +263,7 @@ export const PHYS_EINHEITEN = 'phys-einheiten'
 export const PHYS_BEWEGUNG = 'phys-bewegung'
 // seit Schritt 3a-1
 export const PHYS_KRAEFTE = 'phys-kraefte'
+export const PHYS_DIAGRAMME = 'phys-diagramme'
 // Werkstoffkunde (M5): Themen mit der Vorsilbe „wk-“, Engine aus Wissensfragen und Rechnungen (engine/wk/)
 export const WK_GRUPPEN = 'wk-gruppen'
 // seit Schritt 2b-1
@@ -1340,6 +1341,28 @@ const kraefteLevels: LevelPreview[] = [
   },
 ]
 
+// Physik, „Diagramme“ (M10 Schritt 4a): drei Stufen wie Chemie, seit 4a-1 mit Steigung und Fläche
+const diagrammeLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Geschwindigkeit als Steigung im x-t-Diagramm, Beschleunigung als Steigung im v-t-Diagramm, Strecke als Fläche unter v(t), Änderung der Geschwindigkeit als Fläche unter a(t)',
+    examples: [String.raw`v = \frac{\Delta x}{\Delta t}`, String.raw`\Delta x = \tfrac{1}{2}\,v_1\,t_1`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Abschnitte mit Steigungsdreieck, Achsen in km und min oder km/h und s, ganze Strecke aus Teilflächen, mittlere Geschwindigkeit, Geschwindigkeit am Ende aus a(t) und dem Anfangswert',
+    examples: [String.raw`\Delta x = A_1 + A_2 + A_3`, String.raw`\bar v = \frac{\Delta x}{\Delta t}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Flächen unter der Zeitachse, Verschiebung, Weg und Ort am Ende, wann ein Ziel erreicht ist, über das Diagramm hinaus rechnen bis zum Ziel oder Stillstand',
+    examples: [String.raw`s = |A_1| + |A_2|`, String.raw`0 = v_\mathrm{E} + a\,(t_\mathrm{S} - t_\mathrm{E})`],
+  },
+]
+
 // Bausteine einer Tätigkeit als Kästchen: je Baustein die Stufen, in denen er in einer Aufgabe vorkommt
 function blockParts(blocks: readonly Block[], combos: Readonly<Record<Level, readonly string[]>>): CoursePart[] {
   return blocks.map((block) => ({
@@ -2035,7 +2058,20 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(BEWEGUNG_BLOCKS, BEWEGUNG_PLAYABLE_COMBOS),
             blockCombos: splitCombos(BEWEGUNG_PLAYABLE_COMBOS),
           },
-          comingSoon('phys-diagramme', 'Diagramme', 'Steigung, Fläche, Sekante und Tangente', 'diagram', 'sky'),
+          {
+            id: PHYS_DIAGRAMME,
+            title: 'Diagramme',
+            description: 'x-t-, v-t- und a-t-Diagramme lesen: Steigung als Geschwindigkeit oder Beschleunigung, Fläche als Strecke oder Änderung der Geschwindigkeit, mit Steigungsdreieck und Fläche zum Füllen; Sekante und Tangente folgen',
+            icon: 'diagram',
+            tone: 'sky',
+            cards: PHYS_DIAGRAMME,
+            levels: diagrammeLevels,
+            // frei seit Schritt 4a-1: Ergebnis als Zahl mit Einheit, Wissensfragen geführt
+            free: true,
+            focus: true,
+            parts: blockParts(DIAGRAMME_BLOCKS, DIAGRAMME_PLAYABLE_COMBOS),
+            blockCombos: splitCombos(DIAGRAMME_PLAYABLE_COMBOS),
+          },
           comingSoon('phys-wurf', 'Würfe', 'waagerecht, schief, andere Landehöhe', 'throw', 'orange'),
           comingSoon('phys-drehung', 'Drehbewegungen', 'Bogenmaß, Drehzahl, Zahnräder, Bahnbeschleunigung', 'rotation', 'violet'),
         ],

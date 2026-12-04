@@ -19,6 +19,7 @@ const T = String.raw
 const EINHEITEN = 'phys-einheiten'
 const BEWEGUNG = 'phys-bewegung'
 const KRAEFTE = 'phys-kraefte'
+const DIAGRAMME = 'phys-diagramme'
 
 export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
   // ---------------------------------------------------------------- Einheiten umrechnen
@@ -4235,6 +4236,157 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
     why: {
       detailed: 'Die Masse steht auf beiden Seiten der Gleichung: in der Zentripetalkraft und in der größten Haftreibung. Sie kürzt sich heraus, darum rutscht ein schweres Auto in derselben Kurve bei derselben Geschwindigkeit wie ein leichtes. Die Einheit zeigt den Fehler: Unter der Wurzel bliebe ein Kilogramm übrig.',
       short: 'Die Masse steht auf beiden Seiten und kürzt sich.',
+    },
+  },
+  // ---------------------------------------------------------------- Diagramme (M10 Schritt 4a-1, Baustein „Steigung und Fläche“)
+  {
+    id: 'phys-dia-kehrwert',
+    course: DIAGRAMME,
+    name: 'Steigung falsch herum',
+    wrongFormula: T`v = \frac{\Delta t}{\Delta x}`,
+    why: {
+      detailed: T`Die Steigung ist „hoch durch quer“: Änderung an der senkrechten Achse geteilt durch die Änderung an der Zeitachse. Falsch herum gerechnet kommt auch die Einheit verkehrt heraus, etwa $\mathrm{s/m}$ statt $\mathrm{m/s}$.`,
+      short: 'Steigung ist „hoch durch quer“: senkrechte Änderung durch Zeitspanne.',
+    },
+  },
+  {
+    id: 'phys-dia-wert-statt-steigung',
+    course: DIAGRAMME,
+    name: 'Wert abgelesen statt Steigung',
+    wrongFormula: T`v = x(t)`,
+    why: {
+      detailed: T`Hier ist die Steigung gefragt, nicht der Wert an der senkrechten Achse. Im $x$-$t$-Diagramm sagt die Höhe, wo der Körper ist; wie schnell er ist, zeigt erst die Steigung. Im $v$-$t$-Diagramm entsprechend: Die Höhe ist $v$, die Steigung ist $a$.`,
+      short: 'Gefragt ist die Steigung, nicht die Höhe der Kurve.',
+    },
+  },
+  {
+    id: 'phys-dia-endwert',
+    course: DIAGRAMME,
+    name: 'Endwerte statt Änderungen',
+    wrongFormula: T`v = \frac{x_\mathrm{E}}{t_\mathrm{E}}`,
+    why: {
+      detailed: T`Für die Steigung braucht man Änderungen: $\Delta x = x_\mathrm{E} - x_\mathrm{A}$ und $\Delta t = t_\mathrm{E} - t_\mathrm{A}$, jeweils „Ende minus Anfang“ des Abschnitts. Die Werte am Ende allein geben die Gerade vom Ursprung zu diesem Punkt, nicht die Kurve selbst.`,
+      short: 'Steigung aus Änderungen: Ende minus Anfang, oben und unten.',
+    },
+  },
+  {
+    id: 'phys-dia-vorzeichen',
+    course: DIAGRAMME,
+    name: 'Vorzeichen verloren',
+    wrongFormula: T`a = \frac{|\Delta v|}{\Delta t}`,
+    why: {
+      detailed: T`Fällt die Kurve, ist die Änderung „Ende minus Anfang“ negativ, und mit ihr die Steigung. Ein negatives $v$ heißt: Der Körper bewegt sich gegen die Achsrichtung. Ein negatives $a$ heißt: $v$ nimmt ab. Das Vorzeichen gehört zum Ergebnis.`,
+      short: 'Fällt die Kurve, ist die Steigung negativ.',
+    },
+  },
+  {
+    id: 'phys-dia-flaeche-statt-steigung',
+    course: DIAGRAMME,
+    name: 'Fläche statt Steigung',
+    wrongFormula: T`a = \Delta v \cdot \Delta t`,
+    why: {
+      detailed: T`Ein Produkt aus Wert und Zeit ist eine Fläche unter der Kurve, keine Steigung. Die Steigung ist ein Quotient: senkrechte Änderung geteilt durch die Zeitspanne. Prüfe die Einheit: Aus $\mathrm{m/s} \cdot \mathrm{s}$ wird eine Länge.`,
+      short: 'Steigung ist ein Quotient, kein Produkt.',
+    },
+  },
+  {
+    id: 'phys-dia-steigung-statt-flaeche',
+    course: DIAGRAMME,
+    name: 'Steigung statt Fläche',
+    wrongFormula: T`\Delta x = \frac{v}{\Delta t}`,
+    why: {
+      detailed: T`Gefragt ist die Fläche unter der Kurve. Der Quotient aus Höhe und Zeitspanne ist die Steigung, eine andere Größe. Prüfe die Einheit: Eine Fläche unter $v(t)$ hat $\mathrm{m/s} \cdot \mathrm{s} = \mathrm{m}$, eine unter $a(t)$ hat $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$; geteilt durch die Zeit käme $\mathrm{m/s^2}$ bzw. $\mathrm{m/s^3}$ heraus.`,
+      short: 'Für die Fläche nicht durch die Zeitspanne teilen: Das gäbe die Steigung.',
+    },
+  },
+  {
+    id: 'phys-dia-halb-vergessen',
+    course: DIAGRAMME,
+    name: 'Dreieck als Rechteck gezählt',
+    wrongFormula: T`\Delta x = v_1\,t_1`,
+    why: {
+      detailed: T`Eine schräge Gerade schließt mit der Zeitachse ein Dreieck ein (bzw. ein Trapez), kein Rechteck. Ein Dreieck ist ein halbes Rechteck: $\frac{1}{2} \cdot \text{Höhe} \cdot \text{Breite}$, ein Trapez mittlere Höhe mal Breite.`,
+      short: T`Dreieck: $\frac{1}{2}$ mal Höhe mal Breite.`,
+    },
+  },
+  {
+    id: 'phys-dia-startwert',
+    course: DIAGRAMME,
+    name: 'Anfangswert vergessen',
+    wrongFormula: T`x = \Delta x`,
+    why: {
+      detailed: T`Fläche und Steigungsdreieck geben nur Änderungen. Wo der Körper ist oder wie schnell er ist, hängt auch vom Anfang ab: $x = x_0 + \Delta x$, $v = v_0 + \Delta v$. Geht es von einem Punkt des Diagramms aus weiter, ist dieser Punkt der Anfang.`,
+      short: T`Wert = Anfangswert + Änderung.`,
+    },
+  },
+  {
+    id: 'phys-dia-unter-achse',
+    course: DIAGRAMME,
+    name: 'Fläche unter der Achse positiv gezählt',
+    wrongFormula: T`\Delta x = A_1 + |A_2|`,
+    why: {
+      detailed: T`Unter der Zeitachse ist der Wert negativ: Im $v$-$t$-Diagramm bewegt sich der Körper dort zurück, im $a$-$t$-Diagramm nimmt $v$ ab. Diese Flächen zählen für die Änderung negativ.`,
+      short: 'Fläche unter der Zeitachse zählt negativ.',
+    },
+  },
+  {
+    id: 'phys-dia-weg-verrechnet',
+    course: DIAGRAMME,
+    name: 'Weg mit Verschiebung verwechselt',
+    wrongFormula: T`s = A_1 + A_2`,
+    why: {
+      detailed: T`Der Weg ist die ganze zurückgelegte Strecke, hin und zurück. Er zählt jede Teilfläche mit ihrem Betrag. Mit Vorzeichen addiert ergibt sich die Verschiebung, also nur, wie weit Anfang und Ende auseinanderliegen.`,
+      short: 'Weg: alle Teilflächen als Beträge addieren.',
+    },
+  },
+  {
+    id: 'phys-dia-einheit-achse',
+    course: DIAGRAMME,
+    name: 'Einheiten der Achsen nicht umgerechnet',
+    wrongFormula: T`a = \frac{\Delta v}{\Delta t}\ \text{in}\ \frac{\mathrm{km/h}}{\mathrm{s}}`,
+    why: {
+      detailed: T`Die Zahl aus dem Diagramm hat die Einheiten der Achsen, etwa $\frac{\mathrm{km}}{\mathrm{min}}$ oder $\frac{\mathrm{km/h}}{\mathrm{s}}$. Für die gefragte Einheit muss man umrechnen: $1\,\mathrm{h} = 60\,\mathrm{min}$, $1\,\mathrm{km/h} = \frac{1}{3{,}6}\,\mathrm{m/s}$.`,
+      short: 'Einheiten der Achsen in die gefragte Einheit umrechnen.',
+    },
+  },
+  {
+    id: 'phys-dia-zeitversatz',
+    course: DIAGRAMME,
+    name: 'Zeitpunkt und Zeitspanne verwechselt',
+    wrongFormula: T`\Delta t = t_2`,
+    why: {
+      detailed: T`Ein Zeitpunkt ist ein Wert an der Zeitachse, eine Zeitspanne der Abstand zweier Zeitpunkte: $\Delta t = t_2 - t_1$. Beginnt ein Abschnitt nicht bei $t = 0$, ist seine Dauer kürzer als sein Endzeitpunkt. Umgekehrt: Wer eine Dauer ausrechnet, muss den Startzeitpunkt noch dazuzählen.`,
+      short: T`Zeitspanne $\Delta t = t_2 - t_1$, nicht der Zeitpunkt.`,
+    },
+  },
+  {
+    id: 'phys-dia-mittel-arithmetisch',
+    course: DIAGRAMME,
+    name: 'Mittelwert der Geschwindigkeiten statt Strecke durch Zeit',
+    wrongFormula: T`\bar v = \frac{v_1 + v_2 + v_3}{3}`,
+    why: {
+      detailed: T`Die mittlere Geschwindigkeit ist Verschiebung durch Zeit, $\bar v = \frac{\Delta x}{\Delta t}$. Der Mittelwert der Geschwindigkeiten zählt jeden Abschnitt gleich, egal wie lange er dauert; ein langer Abschnitt muss aber mehr zählen.`,
+      short: T`$\bar v = \frac{\Delta x}{\Delta t}$, nicht der Mittelwert der Geschwindigkeiten.`,
+    },
+  },
+  {
+    id: 'phys-dia-rechteck-ganz',
+    course: DIAGRAMME,
+    name: 'Ganze Fläche als ein Rechteck',
+    wrongFormula: T`\Delta x = v_\mathrm{max}\,t`,
+    why: {
+      detailed: T`Die Kurve ist nicht überall gleich hoch: Beim Anfahren und Bremsen ist der Körper langsamer. Die Fläche muss man an den Ecken in Rechtecke, Dreiecke und Trapeze zerlegen und die Teile addieren.`,
+      short: 'Fläche an den Ecken zerlegen: Rechtecke, Dreiecke, Trapeze.',
+    },
+  },
+  {
+    id: 'phys-dia-falsche-groesse',
+    course: DIAGRAMME,
+    name: T`Fläche unter $a(t)$ als Verschiebung`,
+    wrongFormula: T`\Delta x = \frac{1}{2}\,a\,\Delta t^2`,
+    why: {
+      detailed: T`Die Fläche unter $a(t)$ hat die Einheit $\mathrm{m/s^2} \cdot \mathrm{s} = \mathrm{m/s}$: Sie ist die Änderung der Geschwindigkeit. Die Verschiebung ist die Fläche unter $v(t)$, eine Stufe tiefer.`,
+      short: T`Fläche unter $a(t)$ ist $\Delta v$, nicht $\Delta x$.`,
     },
   },
 ]

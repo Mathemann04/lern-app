@@ -18,6 +18,7 @@ import type { SketchChoice } from '../curve/sketchChoice.ts'
 import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
+import type { DiagramFigure } from '../phys/diagram.ts'
 import type { ForceFigure } from '../phys/forces.ts'
 import type { MotionFigure, MotionSketch } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
@@ -250,6 +251,9 @@ export type GuidedTaskBase = {
   readonly resultMotion?: MotionFigure
   // Physik (M10 Schritt 3a-1): das fertige Freikörperbild beim Ergebnis (nur die richtigen Kräfte)
   readonly resultForces?: ForceFigure
+  // Physik (M10 Schritt 4a-1, „Diagramme“): Diagramm zum Verschieben beim Ergebnis, Steigungsdreieck oder Fläche bis zum Regler
+  // (engine/phys/diagram.ts, ui/phys/DiagramFigure.tsx)
+  readonly resultDiagram?: DiagramFigure
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure

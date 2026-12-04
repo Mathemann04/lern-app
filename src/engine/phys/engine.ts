@@ -6,6 +6,7 @@ import type { Level, TaskRef } from '../tasks/taskNumber.ts'
 import { createRng } from '../random/rng.ts'
 import { BEWEGUNG_BANK } from './bank/bewegung.ts'
 import { EINHEITEN_BANK } from './bank/einheiten.ts'
+import { DIAGRAMME_BANK } from './bank/diagramme.ts'
 import { KRAEFTE_BANK } from './bank/kraefte.ts'
 import { physFreeTask } from './free.ts'
 import { ABWEICHUNGEN_GENERATORS } from './generators/abweichungen.ts'
@@ -24,6 +25,7 @@ import { EBENE_GENERATORS } from './generators/ebene.ts'
 import { REIBUNG_GENERATORS } from './generators/reibung.ts'
 import { AUFZUG_GENERATORS } from './generators/aufzug.ts'
 import { KREIS_GENERATORS } from './generators/kreis.ts'
+import { DIAGRAMME_GENERATORS } from './generators/diagramme.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { GRENZEN_GENERATORS } from './generators/grenzen.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
@@ -40,6 +42,8 @@ import { EINHEITEN_MISCONCEPTIONS } from './misconceptions/einheiten.ts'
 import { EINHEITEN_WHY } from './misconceptions/einheitenWhy.ts'
 import { KRAEFTE_MISCONCEPTIONS } from './misconceptions/kraefte.ts'
 import { KRAEFTE_WHY } from './misconceptions/kraefteWhy.ts'
+import { DIAGRAMME_MISCONCEPTIONS } from './misconceptions/diagramme.ts'
+import { DIAGRAMME_WHY } from './misconceptions/diagrammeWhy.ts'
 
 // Engine der Physik-Tätigkeiten (M10, Ids „phys-…“) für die Oberfläche (ui/courseEngines.ts): die allgemeine Engine für
 // Wissensfragen und Rechnungen (quiz/topicEngine.ts) mit den Rechnungen der Physik. Physik ist vor allem Rechnen: Drei von
@@ -56,6 +60,8 @@ const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   // „Gewicht und Gravitation“, seit 3b-1 „Kräfte addieren und zerlegen“, seit 3b-2 „Seile und Rollen“, seit 3b-3 „Federn“, seit 3c-1
   // „Schiefe Ebene“, seit 3c-2 „Reibung“, seit 3d-1 „Aufzug und Trägheitskräfte“, seit 3d-2 „Kreisbewegung“
   'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS, ...ROLLEN_GENERATORS, ...FEDERN_GENERATORS, ...EBENE_GENERATORS, ...REIBUNG_GENERATORS, ...AUFZUG_GENERATORS, ...KREIS_GENERATORS],
+  // seit Schritt 4a-1: Diagramme (Baustein „Steigung und Fläche“)
+  'phys-diagramme': [...DIAGRAMME_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)
@@ -64,6 +70,7 @@ const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: re
   { bank: EINHEITEN_BANK, misconceptions: EINHEITEN_MISCONCEPTIONS, why: EINHEITEN_WHY },
   { bank: BEWEGUNG_BANK, misconceptions: BEWEGUNG_MISCONCEPTIONS, why: BEWEGUNG_WHY },
   { bank: KRAEFTE_BANK, misconceptions: KRAEFTE_MISCONCEPTIONS, why: KRAEFTE_WHY },
+  { bank: DIAGRAMME_BANK, misconceptions: DIAGRAMME_MISCONCEPTIONS, why: DIAGRAMME_WHY },
 ]
 
 export const PHYS_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({
