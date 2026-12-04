@@ -15,11 +15,14 @@ import {
   FRACTIONS,
   SUBJECTS,
   areaById,
+  areaExamBlocks,
   courseById,
   courseOfCards,
   examSubjectOf,
+  examTasksText,
   examTaskOf,
   isAreaAvailable,
+  isCourseAvailable,
   isChemCourse,
   isFreeAt,
   isPhysCourse,
@@ -308,5 +311,84 @@ describe('Probeklausur im Katalog (S9)', () => {
     expect(mocks[0]).toMatchObject({ key: 'mathe-ganz', minutes: blocks.minutes, points: blocks.points, optional: [2, 3] })
     expect(mocks[0].blocks).toEqual(blocks.blocks.map((b) => b.task))
     expect(mockInfoOf('chemie')).toMatchObject({ key: 'chemie', part: 1, blocks: [1, 2, 3, 4, 5] })
+  })
+})
+
+describe('Gliederung von Mathe (M14 Schritt 1)', () => {
+  const mathe = subjectById('mathe')!
+
+  it('zeigt die sieben Gebiete in der Reihenfolge von Skript und Lehrbuch mit allen Themen der Gliederung', () => {
+    expect(mathe.outline).toBe(true)
+    expect(mathe.activities).toBeUndefined()
+    expect(mathe.areas.map((a) => a.title)).toEqual([
+      'Grundlagen',
+      'Algebra',
+      'Funktionen',
+      'Grenzwerte und Stetigkeit',
+      'Differentialrechnung',
+      'Integralrechnung',
+      'Lineare Algebra und analytische Geometrie',
+    ])
+    // 29 Themen, davon heute die neun Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt)
+    const all = mathe.areas.flatMap((a) => a.courses)
+    expect(all).toHaveLength(29)
+    const byArea = Object.fromEntries(mathe.areas.map((a) => [a.id, a.courses.filter(isCourseAvailable).map((c) => c.id)]))
+    expect(byArea).toEqual({
+      'mathe-grundlagen': [],
+      grundlagen: ['brueche', 'umstellen'],
+      'funktionen-graphen': ['funktionen'],
+      'grenzwerte-stetigkeit': ['grenzwerte'],
+      differentialrechnung: ['ableiten', 'untersuchen'],
+      integralrechnung: [],
+      'lineare-algebra': ['vektoren', 'geraden', 'matrizen'],
+    })
+    // Grenzwerte zieht ins neue Gebiet, „Funktion untersuchen“ bleibt in der Differentialrechnung (bis Schritt 3)
+    expect(courseById('grenzwerte')?.area.id).toBe('grenzwerte-stetigkeit')
+    expect(courseById('untersuchen')?.area.id).toBe('differentialrechnung')
+    expect(isAreaAvailable(areaById('mathe-grundlagen')!.area)).toBe(false)
+    expect(isAreaAvailable(areaById('grenzwerte-stetigkeit')!.area)).toBe(true)
+  })
+
+  it('hat für kommende Themen eine Beschreibung und sagt, wo es ihre Aufgaben bis dahin gibt, nur mit Namen spielbarer Themen', () => {
+    const playable = mathe.areas.flatMap((a) => a.courses.filter(isCourseAvailable).map((c) => c.title))
+    for (const course of mathe.areas.flatMap((a) => a.courses)) {
+      expect(course.description.length, course.id).toBeGreaterThan(10)
+      expect(course.id, course.id).toMatch(/^[a-z][a-z-]{2,30}$/)
+      if (isCourseAvailable(course)) {
+        expect(course.meanwhile, course.id).toBeUndefined()
+        continue
+      }
+      expect(course.cards, course.id).toBeNull()
+      // „Bis dahin in Terme umformen“: der genannte Ort ist ein spielbares Thema
+      if (course.meanwhile) expect(playable.some((title) => course.meanwhile!.includes(title)), course.id).toBe(true)
+    }
+    expect(courseById('potenzen-wurzeln')?.course.meanwhile).toBe('Bis dahin in Terme umformen')
+    expect(courseById('mengen')?.course.meanwhile).toBeUndefined()
+  })
+
+  it('ordnet jede Klausuraufgabe mindestens einem Gebiet zu, und nur Gebiete mit spielbarem Thema', () => {
+    const blocks = mathe.examBlocks!.blocks
+    const listed = mathe.areas.flatMap((a) => a.examTasks ?? [])
+    expect([...new Set(listed)].sort((a, b) => a - b)).toEqual(blocks.map((b) => b.task))
+    for (const area of mathe.areas) {
+      const tasks = area.examTasks ?? []
+      if (tasks.length > 0) expect(isAreaAvailable(area), area.id).toBe(true)
+      expect(areaExamBlocks(mathe, area).map((b) => b.task)).toEqual([...tasks].sort((a, b) => a - b))
+      // ein spielbares Gebiet ohne Klausuraufgabe sagt, warum
+      if (tasks.length === 0 && isAreaAvailable(area)) expect(area.examNote, area.id).toBeDefined()
+    }
+    // Aufgabe 7 (erst kürzen, dann L’Hospital) steht in beiden Gebieten
+    expect(areaById('grenzwerte-stetigkeit')!.area.examTasks).toEqual([7])
+    expect(areaById('differentialrechnung')!.area.examTasks).toEqual([4, 5, 6, 7])
+    expect(areaById('funktionen-graphen')!.area.examTasks).toEqual([1, 2, 3])
+  })
+
+  it('nennt die Klausuraufgaben eines Gebiets kurz', () => {
+    expect(examTasksText([])).toBe('')
+    expect(examTasksText([7])).toBe('Klausuraufgabe 7')
+    expect(examTasksText([3, 1, 2])).toBe('Klausuraufgaben 1 bis 3')
+    expect(examTasksText([8, 9, 10, 11, 12, 13])).toBe('Klausuraufgaben 8 bis 13')
+    expect(examTasksText([4, 5])).toBe('Klausuraufgaben 4 und 5')
+    expect(examTasksText([1, 4, 7])).toBe('Klausuraufgaben 1, 4 und 7')
   })
 })

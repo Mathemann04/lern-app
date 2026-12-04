@@ -54,12 +54,11 @@ async function solveWholeTask(page: Page) {
 }
 
 test('Neue Namen: Gebiete „Algebra“ und „Lineare Algebra und analytische Geometrie“, Tätigkeiten „Terme umformen“ und „Gleichungen lösen“', async ({ page }) => {
-  await page.goto('./#/fach/mathe')
-  await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveAttribute('href', '#/thema/brueche')
-  await expect(page.getByRole('link', { name: /^Gleichungen lösen/ })).toHaveAttribute('href', '#/thema/umstellen')
-  // alte Adressen der Gebiete gehen weiter, mit den neuen Namen
+  // alte Adressen der Gebiete gehen weiter, mit den neuen Namen; seit M14 Schritt 1 stehen die Tätigkeiten auf der Seite des Gebiets
   await page.goto('./#/gebiet/grundlagen')
   await expect(page.getByRole('heading', { name: 'Algebra', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Terme umformen/ })).toHaveAttribute('href', '#/thema/brueche')
+  await expect(page.getByRole('link', { name: /^Gleichungen lösen/ })).toHaveAttribute('href', '#/thema/umstellen')
   await page.goto('./#/gebiet/lineare-algebra')
   await expect(page.getByRole('heading', { name: 'Lineare Algebra und analytische Geometrie', level: 1 })).toBeVisible()
   await expectCleanPage(page, 'Gebiet')

@@ -305,6 +305,7 @@ test('Brüche funktionieren offline, geführt und frei', async ({ page, context 
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('link', { name: /^Mathematik MB1/ }).click()
+  await page.getByRole('link', { name: /^Algebra/ }).click()
   await page.getByRole('link', { name: /^Terme umformen/ }).click()
   await expect(page.getByRole('heading', { name: 'Terme umformen', level: 1 })).toBeVisible()
 

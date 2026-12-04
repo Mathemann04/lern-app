@@ -13,6 +13,20 @@ const ART: Record<Kind, (id: string) => ReactNode> = {
       <Cube x={29.2} y={21} />
     </>
   ),
+  // Grundlagen der Mathe (M14 Schritt 1): zwei Mengen, die sich überschneiden; die Schnittmenge dunkler
+  sets: (id) => (
+    <>
+      <Card />
+      <clipPath id={id}>
+        <circle cx="19" cy="22.5" r="10.5" />
+      </clipPath>
+      <circle cx="19" cy="22.5" r="10.5" className="fill-tone-300" />
+      <circle cx="29" cy="22.5" r="10.5" className="fill-tone-400" />
+      <circle cx="29" cy="22.5" r="10.5" clipPath={`url(#${id})`} className="fill-tone-600" />
+      <circle cx="19" cy="22.5" r="10.5" className="stroke-tone-700" strokeWidth="2.5" fill="none" />
+      <circle cx="29" cy="22.5" r="10.5" className="stroke-tone-700" strokeWidth="2.5" fill="none" />
+    </>
+  ),
   // Differentialrechnung: Kurve mit Tangente
   derivative: () => (
     <>

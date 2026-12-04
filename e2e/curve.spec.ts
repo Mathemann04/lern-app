@@ -44,7 +44,7 @@ async function solveWholeTask(page: Page, context: string) {
 
 test('Mathe-Seite zeigt die Kachel „Funktion untersuchen“, die Tätigkeit hat Funktionen und Fragen zum Ankreuzen', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/differentialrechnung')
   await page.getByRole('link', { name: /^Funktion untersuchen/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Gebrochen-rational', exact: true })).toBeChecked()

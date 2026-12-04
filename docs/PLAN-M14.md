@@ -10,8 +10,9 @@ Freigabe.
 Physik, Technische Mechanik und Werkstoffkunde bleiben in ihren Spuren und bekommen das Schema danach (eine Spur je Fach, sonst
 stören sie sich).
 
-**Stand (02.12.2026):** Plan für Mathe mit Schritten und Entwurf der Seiten **freigegeben 02.12.2026** (Nutzer: „Freigabe“); als
-Nächstes Schritt M14-1 „Seiten nach Gebieten“. Entwurf zum Ansehen (privat, nur für den Nutzer):
+**Stand (04.12.2026):** Plan für Mathe mit Schritten und Entwurf der Seiten **freigegeben 02.12.2026** (Nutzer: „Freigabe“).
+**M14-1 „Seiten nach Gebieten“ fertig (04.12.2026)**; als Nächstes M14-2 „Themen als Auswahl von Bausteinen; lineare Algebra geteilt“
+(„Hoch“). Entwurf zum Ansehen (privat, nur für den Nutzer):
 https://claude.ai/artifact/3GAEKbtQGu55FVu8br7DUD. Er zeigt die Seite von Mathe, die Gebiete „Algebra“ und „Funktionen“, das Thema
 „Trigonometrische, Arkus- und Hyperbelfunktionen“ und „Themen mischen“; die Zahlen darin (gelöste Aufgaben, fällige Wiederholungen)
 sind Beispiele.
@@ -185,10 +186,11 @@ Zusammen: 29 Themen, davon 20 mit Aufgaben und 9 „kommt noch“. Keines der 9 
 
 Jeder Schritt lässt sich einzeln ausprobieren; nach jedem ist die App vollständig spielbar. Aufwand in Claude in Klammern.
 
-1. **M14-1 Seiten nach Gebieten** („Hoch“): Seite von Mathe mit den sieben Gebieten wie im Entwurf, Seiten der Gebiete mit Themen und
-   Klausuraufgaben, kommende Themen und Gebiete blass mit „kommt noch“. Die neun Tätigkeiten stehen vorerst als Themen in ihren
-   Gebieten (Grenzwerte zieht ins neue Gebiet „Grenzwerte und Stetigkeit“, „Funktion untersuchen“ bleibt in der Differentialrechnung);
-   „Zurück“ von einem Thema führt zum Gebiet.
+1. **M14-1 Seiten nach Gebieten** („Hoch“) ✓ **fertig 04.12.2026**: Seite von Mathe mit den sieben Gebieten wie im Entwurf, Seiten der
+   Gebiete mit Themen und Klausuraufgaben, kommende Themen und Gebiete blass mit „kommt noch“. Die neun Tätigkeiten stehen vorerst als
+   Themen in ihren Gebieten (Grenzwerte zieht ins neue Gebiet „Grenzwerte und Stetigkeit“, „Funktion untersuchen“ bleibt in der
+   Differentialrechnung); „Zurück“ von einem Thema führt zum Gebiet. Themen, die erst ein späterer Schritt baut, stehen schon blass an
+   ihrem Platz mit „Bis dahin in …“ (z. B. Potenzen und Wurzeln: „Bis dahin in Terme umformen“).
 2. **M14-2 Themen als Auswahl von Bausteinen; lineare Algebra geteilt** („Hoch“): Quellen im Katalog, neue Themen mit eigener Seite,
    Stufe und Auswahl, alte Adressen, Klausur-Überblick verweist auf Themen. Erste Teilung: „Matrizen und Gleichungssysteme“ wird
    Matrizen, Determinanten und Lineare Gleichungssysteme; „Vektoren“ heißt „Vektorrechnung“.

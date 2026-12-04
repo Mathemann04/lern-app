@@ -36,6 +36,11 @@ describe('parseRoute', () => {
     expect(parseRoute('/thema/potenzen')).toEqual({ page: 'home' })
     // Integralrechnung kommt bald
     expect(parseRoute('/gebiet/integralrechnung')).toEqual({ page: 'home' })
+    // Gliederung von Mathe (M14 Schritt 1): neues Gebiet mit spielbarem Thema, neues Gebiet, das noch kommt
+    expect(parseRoute('/gebiet/grenzwerte-stetigkeit')).toEqual({ page: 'area', id: 'grenzwerte-stetigkeit' })
+    expect(parseRoute('/gebiet/mathe-grundlagen')).toEqual({ page: 'home' })
+    expect(parseRoute('/thema/grenzwerte')).toEqual({ page: 'course', id: 'grenzwerte' })
+    expect(parseRoute('/thema/potenzen-wurzeln')).toEqual({ page: 'home' })
     expect(parseRoute('/gebiet/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(parseRoute('/thema/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(areaHref('differentialrechnung')).toBe('#/gebiet/differentialrechnung')
