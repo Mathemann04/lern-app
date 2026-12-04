@@ -37,7 +37,7 @@ test('Seite von Mathe: sieben Gebiete in der Reihenfolge des Lehrbuchs, mit Them
   await expect(tiles.nth(5)).toContainText('Integralrechnung')
   await expect(tiles.nth(5)).toContainText('kommt noch')
   await expect(tiles.nth(6)).toContainText('Lineare Algebra und analytische Geometrie')
-  await expect(tiles.nth(6)).toContainText('3 von 5 Themen · Klausuraufgaben 8 bis 13')
+  await expect(tiles.nth(6)).toContainText('5 von 5 Themen · Klausuraufgaben 8 bis 13')
   await expectCleanPage(page, 'Seite von Mathe')
   expect(errors).toEqual([])
 })
@@ -92,5 +92,53 @@ test('Seite eines Gebiets: Themen, kommende blass mit „bis dahin in …“, Kl
   // kommende Gebiete haben keine eigene Seite
   await page.goto('./#/gebiet/mathe-grundlagen')
   await expect(page.getByRole('heading', { level: 2, name: 'Fächer' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+// M14 Schritt 2: „Matrizen und Gleichungssysteme“ ist geteilt in Matrizen, Determinanten und Lineare Gleichungssysteme
+test('Lineare Algebra: fünf Themen, neue Themen übernehmen die Stufe, alte Adressen führen zum neuen Thema', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/gebiet/lineare-algebra')
+  const topics = page.getByRole('region', { name: 'Themen' }).getByRole('listitem')
+  await expect(topics).toHaveCount(5)
+  const hrefs = ['#/thema/vektoren', '#/thema/geraden', '#/thema/matrizen', '#/thema/determinanten', '#/thema/gleichungssysteme']
+  for (const [i, href] of hrefs.entries()) await expect(topics.nth(i).getByRole('link')).toHaveAttribute('href', href)
+  await expect(topics.nth(0)).toContainText('Vektorrechnung')
+  await expect(topics.nth(4)).toContainText('Lineare Gleichungssysteme')
+  await expect(topics.nth(4)).toContainText(/5 Stufen · 4 Bausteine/)
+  await expect(page.getByRole('region', { name: 'Themen' })).not.toContainText('kommt noch')
+  await expectCleanPage(page, 'Gebiet Lineare Algebra')
+
+  // Stufe 4 in Matrizen: Determinanten übernimmt sie, bis man dort selbst eine wählt
+  await topics.nth(2).getByRole('link').click()
+  await expect(page.getByRole('heading', { name: 'Matrizen', level: 1 })).toBeVisible()
+  await page.getByRole('radio', { name: /^Stufe 4/ }).locator('..').click()
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+  await page.goto('./#/thema/determinanten')
+  await expect(page.getByRole('heading', { name: 'Determinanten', level: 1 })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Determinanten', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: 'Stufe 4 geführt üben · 1 Baustein', exact: true })).toHaveAttribute('href', '#/ueben/determinanten/4')
+  await page.getByRole('radio', { name: /^Stufe 2/ }).locator('..').click()
+  await expectCleanPage(page, 'Thema Determinanten')
+  await page.goto('./#/thema/matrizen')
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+
+  // Lineare Gleichungssysteme: vier Bausteine; zurück führt zum Gebiet
+  await page.goto('./#/thema/gleichungssysteme')
+  await expect(page.getByRole('heading', { name: 'Lineare Gleichungssysteme', level: 1 })).toBeVisible()
+  for (const name of ['Gauß-Verfahren', 'Einsetzen, Gleichsetzen, Addieren', 'Cramersche Regel', 'Gleichungssysteme mit Parameter'])
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  await expectCleanPage(page, 'Thema Lineare Gleichungssysteme')
+  await page.getByRole('main').getByRole('link', { name: 'Lineare Algebra und analytische Geometrie', exact: true }).click()
+  await expect(page).toHaveURL(/#\/gebiet\/lineare-algebra$/)
+
+  // alte Adresse einer Determinanten-Aufgabe: dieselbe Aufgabe, X führt zum Thema Determinanten
+  await page.goto('./#/ueben/matrizen/determinante.1-2')
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/thema/determinanten')
+  await page.goto('./#/frei/matrizen/gauss.1-1')
+  await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/thema/gleichungssysteme')
   expect(errors).toEqual([])
 })

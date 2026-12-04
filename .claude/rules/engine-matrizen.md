@@ -28,6 +28,10 @@ paths:
 
 # Notizen: Matrizen und Gleichungssysteme (M7 ab Schritt 8a)
 
+Seit M14 Schritt 2 drei Themen aus dieser Tätigkeit (`gliederung.md`): Matrizen (`matrizen`: matrix, inverse, matgleichung),
+Determinanten (`determinanten`), Lineare Gleichungssysteme (`gleichungssysteme`: gauss, einsetzen, cramer, lgsparam); Engine, Bausteine,
+Lernkarten-Ordner `matrizen` und Fehler-Katalog bleiben gemeinsam.
+
 Plan: docs/PLAN-M7.md. Dieselbe Engine wie bei Vektoren (`.claude/rules/engine-vektoren.md`: `taskKit.ts`, `choiceStep`,
 freier Modus `vectorFree.ts`, `buildVectorTask` wählt die Arten nach dem Baustein in der Nummer).
 

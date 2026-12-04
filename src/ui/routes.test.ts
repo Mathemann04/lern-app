@@ -72,6 +72,20 @@ describe('parseRoute', () => {
     expect(practiceHref('brueche', 2)).toBe('#/ueben/brueche/2')
   })
 
+  it('führt alte Adressen aus „Matrizen und Gleichungssysteme“ zum Thema ihres Bausteins (M14 Schritt 2)', () => {
+    const det = parseRoute('/ueben/matrizen/determinante.4-3')
+    expect(det).toMatchObject({ page: 'practice', course: 'determinanten', mode: 'guided', level: 4 })
+    expect(taskHref('determinanten', { level: 4, seed: (det as { seed: number }).seed })).toBe('#/ueben/determinanten/determinante.4-3')
+    expect(parseRoute('/frei/matrizen/gauss.1-12')).toMatchObject({ page: 'practice', course: 'gleichungssysteme', mode: 'free', level: 1 })
+    expect(parseRoute('/ueben/matrizen/lgsparam.5-81?wiederholen=mathe')).toMatchObject({ course: 'gleichungssysteme', review: 'mathe' })
+    expect(parseRoute('/ueben/determinanten/inverse.2-1')).toMatchObject({ course: 'matrizen', level: 2 })
+    // was im Thema bleibt, bleibt dort; neue Aufgaben ohne Nummer gehören zum genannten Thema
+    expect(parseRoute('/ueben/matrizen/matrix.2-1')).toMatchObject({ course: 'matrizen', level: 2 })
+    expect(parseRoute('/ueben/matrizen/3')).toMatchObject({ course: 'matrizen', level: 3, seed: null })
+    expect(parseRoute('/thema/determinanten')).toEqual({ page: 'course', id: 'determinanten' })
+    expect(parseRoute('/thema/gleichungssysteme')).toEqual({ page: 'course', id: 'gleichungssysteme' })
+  })
+
   it('führt ältere Adressen ohne Thema zum Ableiten', () => {
     expect(parseRoute('/ueben/1')).toEqual({ page: 'practice', course: 'ableiten', mode: 'guided', level: 1, seed: null, focus: null, mix: null, review: null })
     expect(parseRoute('/ueben/1-4711')).toEqual({ page: 'practice', course: 'ableiten', mode: 'guided', level: 1, seed: 4711, focus: null, mix: null, review: null })

@@ -78,7 +78,7 @@ test('Häufigste Fehler mit gezieltem Üben', async ({ page }) => {
   await expect(derivatives(page)).toContainText('Häufigster Fehler: Minuszeichen beim Kosinus vergessen')
   await expect(derivatives(page).getByRole('listitem', { name: 'Stufe 2' })).toHaveCount(0)
   // nicht geübte Themen stehen nur in einer Zeile
-  await expect(page.getByRole('region', { name: 'Mathematik MB1' })).toContainText('Noch nicht geübt: Terme umformen, Gleichungen lösen, Funktionen, Funktion untersuchen, Vektoren, Geraden und Ebenen und Matrizen und Gleichungssysteme')
+  await expect(page.getByRole('region', { name: 'Mathematik MB1' })).toContainText('Noch nicht geübt: Terme umformen, Gleichungen lösen, Funktionen, Funktion untersuchen, Vektorrechnung, Geraden und Ebenen, Matrizen, Determinanten und Lineare Gleichungssysteme')
   await derivatives(page).getByRole('button', { name: 'Einzelheiten' }).click()
   await expect(derivatives(page).getByRole('listitem', { name: 'Stufe 2' })).toContainText('3 gelöst · zuletzt 3 von 3 ohne Fehler')
   await expect(derivatives(page).getByRole('listitem', { name: 'Stufe 1' })).toContainText('Noch keine Aufgabe gelöst.')
