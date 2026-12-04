@@ -12,6 +12,7 @@ import {
   isSubjectAvailable,
   levelName,
   playableLevel,
+  savedLevel,
   subjectById,
   subjectCourseIds,
   subjectLevelName,
@@ -94,7 +95,7 @@ function ContinueCard() {
   const { levels, lastCourse, practiceMode: chosenMode } = settings
   const found = courseById(lastCourse)
   const { area, course } = found && isCourseAvailable(found.course) ? found : courseById(AVAILABLE_COURSES[0].id)!
-  const level = playableLevel(course, levels[course.id])
+  const level = playableLevel(course, savedLevel(course, levels))
   const levelTitle = course.levels.find((l) => l.level === level)!.title
   const practiceMode = course.free ? chosenMode : 'guided'
   const { solved, recent, recentClean } = levelSummary(progress, course.id, level)

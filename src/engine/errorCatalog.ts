@@ -46,6 +46,10 @@ export type NamedError = {
   readonly wrongText?: string
 }
 
+// Fehler der Tätigkeit „Matrizen und Gleichungssysteme“ (M7 ab Schritt 8a), seit M14 Schritt 2 der Themen Matrizen, Determinanten
+// und Lineare Gleichungssysteme
+const MATRIX_TOPIC_ERRORS: readonly NamedError[] = [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+
 // Je Thema (Id aus ui/catalog.ts)
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
   // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
@@ -57,7 +61,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // Geraden und Ebenen (M7 Schritt 6): eigene Fehler und die aus „Vektoren“, die dort mitrechnen (Verbindungsvektor, Kreuzprodukt, Länge)
   geraden: [...LINE_ERROR_RULES, ...VECTOR_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   // Matrizen und Gleichungssysteme (M7 Schritt 8a): eigene Fehler mit Vorsilbe „mat-“, seit Schritt 9a die Determinanten mit „det-“, seit 10a Gauß mit „gauss-“, seit 11a Cramer mit „cramer-“, seit 11b Gleichungssysteme mit Parameter mit „lgsp-“, seit 10c Einsetzen, Gleichsetzen, Addieren mit „eqs-“, seit 12a die Inverse mit „inv-“, seit 12b Matrizengleichungen mit „mgl-“
-  matrizen: [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  matrizen: MATRIX_TOPIC_ERRORS,
+  // seit M14 Schritt 2 eigene Themen aus derselben Tätigkeit: dieselbe Liste, weil die Rechenwege die Fehler der anderen Bausteine
+  // mitbenutzen (Determinanten bei Cramer und der Inversen, Gauß beim Gauß-Jordan-Verfahren); genauer mit M14-7
+  determinanten: MATRIX_TOPIC_ERRORS,
+  gleichungssysteme: MATRIX_TOPIC_ERRORS,
   // Grenzwerte (M13 Schritt 3a): eigene Fehler mit Vorsilbe „lim-“ und die Fehler beim Ableiten von Zähler und Nenner
   grenzwerte: [...LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })), ...ERROR_RULES],
   // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“

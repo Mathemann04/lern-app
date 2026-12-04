@@ -5,6 +5,7 @@ import {
   GALLERY_COURSES,
   areaById,
   courseById,
+  courseForBlock,
   examSubjectOf,
   examTaskOf,
   hasBlockNumbers,
@@ -148,7 +149,12 @@ export function parseRoute(fullPath: string): Route {
   if (cards) return { page: 'cards', folder: cards[1] ?? null, card: cards[2] ?? null }
   const practice = /^\/(ueben|frei)\/(?:([a-z-]+)\/)?([^/]+)$/.exec(path)
   if (practice) {
-    const [, prefix, course = DERIVATIVES, number] = practice
+    const [, prefix, given = DERIVATIVES, number] = practice
+    const ref = parseTaskNumber(number)
+    const own = ref ? seedBlock(ref.seed) : null
+    // alte Adressen (M14 Schritt 2): Eine Nummer mit einem Baustein, der jetzt in einem anderen Thema derselben Tätigkeit steht,
+    // gehört zu diesem („#/ueben/matrizen/determinante.4-3“ zu den Determinanten)
+    const course = own ? courseForBlock(given, own.block) : given
     const found = courseById(course)
     if (!found || !isCourseAvailable(found.course)) return { page: 'home' }
     const mode: PracticeMode = prefix === 'frei' ? 'free' : 'guided'
@@ -158,10 +164,8 @@ export function parseRoute(fullPath: string): Route {
     const mix = focus ? null : mixOf(params.get('mischen'), course)
     // Wiederholung nur ohne gezieltes Üben und Mischung
     const review = focus || mix ? null : reviewOf(params.get('wiederholen'), course)
-    const ref = parseTaskNumber(number)
     // Nummern mit Baustein („exp.1-4711") gibt es nur bei Tätigkeiten mit Bausteinen, bei Terme umformen (plainNumbers) nur für
     // die Potenzgesetze (numberBlocks, M13 Schritt 5c-2a)
-    const own = ref ? seedBlock(ref.seed) : null
     if (own && !hasBlockNumbers(found.course, own.block)) return { page: 'home' }
     if (ref) return { page: 'practice', course, mode, level: ref.level, seed: ref.seed, focus, mix, review }
     if (/^[1-5]$/.test(number)) return { page: 'practice', course, mode, level: Number(number) as Level, seed: null, focus, mix, review }
