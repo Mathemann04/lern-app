@@ -35,11 +35,11 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(mathe[1].count).toBe('in 13 von 16 Klausuren')
   })
 
-  it('Werkstoffkunde (M5 Schritt 3c): 17 Klausuraufgaben, nur 9 fertig, ohne Häufigkeit, offene Punkte, „Themen üben“ mischt passend', () => {
+  it('Werkstoffkunde (M5 Schritt 3c): 17 Klausuraufgaben, 9 und seit 4c 3 fertig, ohne Häufigkeit, offene Punkte, „Themen üben“ mischt passend', () => {
     const wk = subjectById('werkstoffkunde')!
     const rows = examTasksOf(wk)
     expect(rows.map((t) => t.task)).toEqual(Array.from({ length: 17 }, (_, i) => i + 1))
-    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([9])
+    expect(rows.filter((t) => t.ready).map((t) => t.task)).toEqual([3, 9])
     expect(rows.every((t) => t.count === undefined)).toBe(true)
     expect(rows[8].pointsText).toBe('12 Punkte')
     expect(rows[16].pointsText).toBe('Punkte offen')
@@ -57,9 +57,13 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(first.skipParts).toEqual([{ course: 'wk-gruppen', skip: [] }])
     expect(first.skipCourses).toContain('wk-hebelgesetz')
     expect(topicsSelection(wk, [{ course: 'wk-eigenschaften', parts: [] }])).toBeNull()
-    // seit Schritt 4a-1: Aufgabe 3 übt das Thema „Zugversuch“, die Klausuraufgabe selbst kommt noch
-    expect(rows[2].ready).toBe(false)
-    expect(topicsSelection(wk, rows[2].topics!)!.skipParts).toEqual([{ course: 'wk-zugversuch', skip: [] }])
+    // Aufgabe 3 (seit Schritt 4c spielbar) übt die Unterthemen des Zugversuchs, aus denen sie besteht
+    expect(rows[2].ready).toBe(true)
+    const zug = topicsSelection(wk, rows[2].topics!)!.skipParts
+    expect(zug.map((p) => p.course)).toEqual(['wk-zugversuch'])
+    expect(zug[0].skip).not.toContain('kennwerte')
+    expect(zug[0].skip).not.toContain('proben')
+    expect(zug[0].skip).toContain('maschine')
   })
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {

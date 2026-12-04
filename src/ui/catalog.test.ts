@@ -264,7 +264,8 @@ describe('Klausuraufgaben im Katalog (S4c)', () => {
       }
     expect(examSubjectOf('werkstoffkunde')).toBe(wk)
     expect(examTaskOf('werkstoffkunde', 9)?.title).toBe('Zustandsdiagramm')
-    expect(examTaskOf('werkstoffkunde', 3)).toBeUndefined()
+    expect(examTaskOf('werkstoffkunde', 3)?.title).toBe('Zugversuch')
+    expect(examTaskOf('werkstoffkunde', 4)).toBeUndefined()
   })
 })
 

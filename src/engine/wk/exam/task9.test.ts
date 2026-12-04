@@ -40,7 +40,7 @@ function boundary(task: ExamTask, dir: -1 | 1): number {
 
 describe('Klausuraufgabe 9 „Zustandsdiagramm“', () => {
   it('liegt unter Nummer 9, hat 12 Punkte in fünf Teilen und gültige Bilder', () => {
-    expect(Object.keys(WK_EXAM_TASKS)).toEqual(['9'])
+    expect(Object.keys(WK_EXAM_TASKS)).toEqual(['3', '9'])
     expect(wkExamTask(9, 3)).toBe(buildTask9(3))
     expect(wkExamTask(1, 3)).toBeNull()
     for (const { task } of TASKS) {

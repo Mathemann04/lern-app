@@ -82,7 +82,7 @@ function numberStep(rng: Rng, spec: NumberSpec, focus?: string): GuidedStep {
   }
 }
 
-type Built = { readonly steps: GuidedStep[]; readonly note: string; readonly form: string; readonly result: string; readonly figure?: string; readonly resultFigure?: string; readonly instruction: string }
+export type Built = { readonly steps: GuidedStep[]; readonly note: string; readonly form: string; readonly result: string; readonly figure?: string; readonly resultFigure?: string; readonly instruction: string }
 
 // ================================================================ Messlänge des Proportionalstabs
 
@@ -478,7 +478,7 @@ function boltRead(rng: Rng, focus?: string): Built {
   }
 }
 
-function boltBackwards(rng: Rng, focus?: string): Built {
+export function boltBackwards(rng: Rng, focus?: string): Built {
   const c = rng.pick(BOLT_CLASSES)
   const [rm, re] = [rat(boltRm(c)), rat(boltRe(c))]
   const first = numberStep(
@@ -597,12 +597,11 @@ function boltRatio(rng: Rng, focus?: string): Built {
 // tragende Querschnitte von Schraubenschäften in mm² (glatte, erfundene Werte in typischer Größe)
 const BOLT_AREAS = [20, 36, 58, 84, 115, 157, 192, 245, 303]
 
-function boltLoad(rng: Rng, focus?: string): Built {
-  const c = rng.pick(BOLT_CLASSES)
-  const s0 = rat(rng.pick(BOLT_AREAS))
-  const re = rat(boltRe(c))
+// Größte Kraft einer Schraube der Klasse c mit dem Querschnitt s0, gerechnet mit der Streckgrenze re (in der Klausuraufgabe 3 auch
+// mit einer eigenen, falsch gelesenen Streckgrenze: Folgefehler)
+export function boltForceStep(rng: Rng, c: BoltClass, s0: Rational, re: Rational, focus?: string): GuidedStep {
   const f = ratDiv(ratMul(re, s0), THOUSAND)
-  const force = numberStep(
+  return numberStep(
     rng,
     {
       id: 'kraft',
@@ -618,22 +617,38 @@ function boltLoad(rng: Rng, focus?: string): Built {
         { rule: 'wk-zv-kehrwert', value: ratDiv(re, s0) },
       ],
       hint: T`Die Spannung darf höchstens die Streckgrenze erreichen. Stelle $\sigma = \frac{F}{S_0}$ nach $F$ um und achte auf kN.`,
-      detailed: T`$F = R_e \cdot S_0 = ${nmm(re)} \cdot ${mm2(s0)} = ${num(ratMul(re, s0))}${u('N')} ${eq(f)} ${kn(shown(f))}$.`,
+      // Produkt genau (ganze Zahl ohne Zehnerpotenz), sonst stünde „=“ vor einem gerundeten Wert
+      detailed: T`$F = R_e \cdot S_0 = ${nmm(re)} \cdot ${mm2(s0)} = ${formatLatex(ratMul(re, s0), { significant: 8, scientific: false })}${u('N')} ${eq(f)} ${kn(shown(f))}$.`,
       short: T`$F = R_e \cdot S_0 ${eq(f)} ${kn(shown(f))}$`,
       established: T`F = R_e \cdot S_0 ${eq(f)} ${kn(shown(f))}`,
       cards: SCHRAUBEN,
     },
     focus,
   )
+}
+
+// Aufgabe „Wie viel trägt die Schraube?“ mit Klasse und Querschnitt (für die Folgefehler der Klausuraufgabe 3)
+export function boltLoadParts(rng: Rng, focus?: string): { built: Built; c: BoltClass; s0: Rational } {
+  const c = rng.pick(BOLT_CLASSES)
+  const s0 = rat(rng.pick(BOLT_AREAS))
+  const re = rat(boltRe(c))
+  const f = ratDiv(ratMul(re, s0), THOUSAND)
+  const force = boltForceStep(rng, c, s0, re, focus)
   const ctx = boltNote(rng, c)
   return {
-    steps: [reStep(rng, c, focus), force],
-    instruction: 'Wie viel trägt die Schraube?',
-    note: T`${ctx.text} Ihr tragender Querschnitt ist $S_0 = ${mm2(s0)}$.`,
-    form: `last:${c.x >= 8 ? 'hoch' : 'niedrig'}:${ctx.id}`,
-    result: T`$R_e = ${nmm(re)}$, $F ${eq(f)} ${kn(shown(f))}$`,
+    built: {
+      steps: [reStep(rng, c, focus), force],
+      instruction: 'Wie viel trägt die Schraube?',
+      note: T`${ctx.text} Ihr tragender Querschnitt ist $S_0 = ${mm2(s0)}$.`,
+      form: `last:${c.x >= 8 ? 'hoch' : 'niedrig'}:${ctx.id}`,
+      result: T`$R_e = ${nmm(re)}$, $F ${eq(f)} ${kn(shown(f))}$`,
+    },
+    c,
+    s0,
   }
 }
+
+const boltLoad = (rng: Rng, focus?: string): Built => boltLoadParts(rng, focus).built
 
 // Fehler, wenn man Klasse c für ausreichend hält, obwohl R_e < σ (Reihenfolge der Prüfung: erst R_m, dann die Klasse als Zahl)
 export function boltMixup(c: BoltClass, sigma: number): string {
