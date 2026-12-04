@@ -4127,3 +4127,21 @@ Neue Entscheidungen unten anfügen.
     Integralrechnung) haben keine eigene Seite.
   - **Neues Bild „Mengen“** (zwei Kreise, Schnitt dunkler) für das Gebiet Grundlagen; die Algebra behält die Bausteine.
   - **Kachel auf der Startseite** nennt jetzt die Gebiete statt der Tätigkeiten. „Themen mischen“ steht bis M14-6 unter „Demnächst“.
+- 04.12.2026: M14 Schritt 2 „Themen als Auswahl von Bausteinen; lineare Algebra geteilt“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Eine Quelle je Thema** (`Course.source`: Tätigkeit und Bausteine). Mehrere Quellen braucht erst M14-5b (Trigonometrische Funktionen
+    mit Graphen, Termen und Gleichungen); bis dahin bleibt der Typ so einfach. `fromSource` in `catalog.ts` rechnet Kästchen und Mengen je
+    Stufe aus der Tätigkeit; die Engine des Themas ist die der Tätigkeit und zieht nur eigene Bausteine (`sourceEngine` in
+    `courseEngines.ts`), auch ohne Auswahl und wenn fremde angekreuzt sind.
+  - **Ids:** Matrizen behält `matrizen` (Fortschritt, Stufe und Auswahl bleiben dort), neu `determinanten` und `gleichungssysteme` (die Ids
+    aus M14-1). Gelöste Aufgaben von früher zählen weiter bei Matrizen: Ein gespeicherter Versuch kennt seinen Baustein nicht.
+  - **Stufe übernehmen** beim Lesen statt beim Speichern (`savedLevel`): Ein neues Thema zeigt die Stufe der Tätigkeit, bis man selbst eine
+    wählt; nichts auf dem Gerät muss umgezogen werden.
+  - **Alte Adressen:** Eine Nummer mit Baustein, der jetzt in einem anderen Thema derselben Tätigkeit steht, öffnet dieselbe Aufgabe in
+    diesem Thema (`courseForBlock` in `routes.ts`); X und „Nächste Aufgabe“ führen dorthin.
+  - **Lernkarten und typische Fehler** bleiben bis M14-7 gemeinsam: ein Ordner „Matrizen und Gleichungssysteme“ (Farbe Rosé, weil alle drei
+    Themen Rosé sind) und eine Liste der Fehler, weil die Rechenwege die Fehler der anderen Bausteine mitbenutzen (Determinanten bei
+    Cramer und der Inversen, Gauß im Gauß-Jordan-Verfahren).
+  - **Stufen** beschreibt jedes Thema selbst (aus den Arten je Stufe der Engine); neue Aufgaben braucht es nicht, jeder Baustein erfüllt die
+    Kennzahlen der Abwechslung schon allein (Tests je Baustein in `engine/linalg/`).
+  - **Klausur-Überblick:** „Bausteine üben“ führt bei Aufgabe 8 und 12 zu Matrizen, bei 10 zu Linearen Gleichungssystemen (ohne Einsetzen,
+    wie bisher), bei 13 zu Determinanten; die Bausteine stehen weiter ausdrücklich da, damit der Knopf die Auswahl wie bisher setzt.

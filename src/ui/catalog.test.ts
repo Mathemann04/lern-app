@@ -8,15 +8,24 @@ import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
 import { physCourseEngine } from '../engine/phys/engine.ts'
 import { ratDiv } from '../engine/rational.ts'
+import { MATRIX_BLOCKS } from '../engine/tasks/blocks.ts'
+import { LEVELS, seedBlock } from '../engine/tasks/taskNumber.ts'
 import {
   ATOMBAU,
   AVAILABLE_COURSES,
   DERIVATIVES,
+  DETERMINANTS,
   FRACTIONS,
+  MATRICES,
   SUBJECTS,
+  SYSTEMS,
+  VECTORS,
+  activityOf,
   areaById,
   areaExamBlocks,
+  cardsTone,
   courseById,
+  courseForBlock,
   courseOfCards,
   examSubjectOf,
   examTasksText,
@@ -34,6 +43,7 @@ import {
   mocksOf,
   partsAvailable,
   playableLevel,
+  savedLevel,
   subjectById,
   subjectLevelCount,
   subjectLevelName,
@@ -329,7 +339,8 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
       'Integralrechnung',
       'Lineare Algebra und analytische Geometrie',
     ])
-    // 29 Themen, davon heute die neun Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt)
+    // 29 Themen, davon die Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt), seit Schritt 2 dazu die
+    // Themen aus „Matrizen und Gleichungssysteme“
     const all = mathe.areas.flatMap((a) => a.courses)
     expect(all).toHaveLength(29)
     const byArea = Object.fromEntries(mathe.areas.map((a) => [a.id, a.courses.filter(isCourseAvailable).map((c) => c.id)]))
@@ -340,7 +351,8 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
       'grenzwerte-stetigkeit': ['grenzwerte'],
       differentialrechnung: ['ableiten', 'untersuchen'],
       integralrechnung: [],
-      'lineare-algebra': ['vektoren', 'geraden', 'matrizen'],
+      // seit M14 Schritt 2 „Matrizen und Gleichungssysteme“ geteilt
+      'lineare-algebra': ['vektoren', 'geraden', 'matrizen', 'determinanten', 'gleichungssysteme'],
     })
     // Grenzwerte zieht ins neue Gebiet, „Funktion untersuchen“ bleibt in der Differentialrechnung (bis Schritt 3)
     expect(courseById('grenzwerte')?.area.id).toBe('grenzwerte-stetigkeit')
@@ -390,5 +402,92 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
     expect(examTasksText([8, 9, 10, 11, 12, 13])).toBe('Klausuraufgaben 8 bis 13')
     expect(examTasksText([4, 5])).toBe('Klausuraufgaben 4 und 5')
     expect(examTasksText([1, 4, 7])).toBe('Klausuraufgaben 1, 4 und 7')
+  })
+})
+
+describe('Themen als Auswahl von Bausteinen (M14 Schritt 2)', () => {
+  const mathe = subjectById('mathe')!
+  const sourced = mathe.areas.flatMap((a) => a.courses).filter((c) => c.source)
+
+  it('teilt „Matrizen und Gleichungssysteme“ in Matrizen, Determinanten und Lineare Gleichungssysteme; „Vektoren“ heißt „Vektorrechnung“', () => {
+    expect(areaById('lineare-algebra')!.area.courses.map((c) => c.title)).toEqual(['Vektorrechnung', 'Geraden und Ebenen', 'Matrizen', 'Determinanten', 'Lineare Gleichungssysteme'])
+    expect(sourced.map((c) => [c.id, c.source!.activity, c.source!.blocks])).toEqual([
+      [MATRICES, MATRICES, ['matrix', 'inverse', 'matgleichung']],
+      [DETERMINANTS, MATRICES, ['determinante']],
+      [SYSTEMS, MATRICES, ['gauss', 'einsetzen', 'cramer', 'lgsparam']],
+    ])
+    for (const course of sourced) {
+      expect(isCourseAvailable(course), course.id).toBe(true)
+      expect(activityOf(course)).toBe(MATRICES)
+    }
+    expect(activityOf(courseById(VECTORS)!.course)).toBe(VECTORS)
+  })
+
+  it('keine Aufgabe geht verloren: jeder Baustein der Tätigkeit steht in genau einem Thema, jedes Thema hat alle fünf Stufen', () => {
+    const offered = sourced.flatMap((c) => c.source!.blocks)
+    expect([...offered].sort()).toEqual(MATRIX_BLOCKS.map((b) => b.id).sort())
+    for (const course of sourced) {
+      // Kästchen genau die Bausteine der Quelle, in der Reihenfolge der Tätigkeit
+      expect(course.parts!.map((p) => p.id), course.id).toEqual(MATRIX_BLOCKS.map((b) => b.id).filter((id) => course.source!.blocks.includes(id)))
+      for (const level of LEVELS) {
+        const combos = course.blockCombos![level] ?? []
+        expect(combos.length, `${course.id} Stufe ${level}`).toBeGreaterThan(0)
+        for (const combo of combos) for (const id of combo) expect(course.source!.blocks, `${course.id} Stufe ${level}`).toContain(id)
+        // jedes Kästchen nennt genau die Stufen, in denen es eine Aufgabe mit ihm gibt
+        for (const part of course.parts!) expect(part.levels.includes(level), `${course.id} ${part.id}`).toBe(combos.some((c) => c.includes(part.id)))
+      }
+    }
+  })
+
+  it('die Engine eines Themas zieht nur Aufgaben seiner Bausteine, auch ohne Auswahl und mit fremden angekreuzten', async () => {
+    for (const course of sourced) {
+      const engine = await loadCourseEngine(course.id)
+      const own = new Set(course.source!.blocks)
+      for (const level of LEVELS) {
+        const blocks = new Set<string>()
+        for (let i = 0; i < 40; i++) blocks.add(seedBlock(engine.nextSeed!(level))!.block)
+        // fremde angekreuzt (z. B. aus einer älteren Auswahl): trotzdem nur eigene
+        for (let i = 0; i < 10; i++) blocks.add(seedBlock(engine.nextSeed!(level, undefined, new Set(['vektor', 'determinante', 'gauss'])))!.block)
+        for (const block of blocks) expect(own.has(block), `${course.id} Stufe ${level}: ${block}`).toBe(true)
+      }
+      // mit Auswahl: nur die angekreuzten
+      const first = course.source!.blocks[0]
+      for (let i = 0; i < 10; i++) expect(seedBlock(engine.nextSeed!(3, undefined, new Set([first])))!.block).toBe(first)
+    }
+    // ohne Auswahl kommen in Lineare Gleichungssysteme alle vier Bausteine vor
+    const systems = await loadCourseEngine(SYSTEMS)
+    const seen = new Set(Array.from({ length: 200 }, () => seedBlock(systems.nextSeed!(2))!.block))
+    expect([...seen].sort()).toEqual(['cramer', 'einsetzen', 'gauss', 'lgsparam'])
+  })
+
+  it('alte Adressen: Nummern mit einem Baustein führen zum Thema, in dem er jetzt steht', () => {
+    expect(courseForBlock(MATRICES, 'determinante')).toBe(DETERMINANTS)
+    expect(courseForBlock(MATRICES, 'gauss')).toBe(SYSTEMS)
+    expect(courseForBlock(MATRICES, 'lgsparam')).toBe(SYSTEMS)
+    expect(courseForBlock(MATRICES, 'inverse')).toBe(MATRICES)
+    expect(courseForBlock(DETERMINANTS, 'matgleichung')).toBe(MATRICES)
+    expect(courseForBlock(SYSTEMS, 'determinante')).toBe(DETERMINANTS)
+    // Themen ohne Quelle und unbekannte Bausteine bleiben, wo sie sind
+    expect(courseForBlock(VECTORS, 'skalar')).toBe(VECTORS)
+    expect(courseForBlock(MATRICES, 'skalar')).toBe(MATRICES)
+    expect(courseForBlock('gibt-es-nicht', 'gauss')).toBe('gibt-es-nicht')
+  })
+
+  it('neue Themen übernehmen die Stufe der bisherigen Tätigkeit, bis man selbst eine wählt', () => {
+    const determinants = courseById(DETERMINANTS)!.course
+    expect(savedLevel(determinants, { [MATRICES]: 4 })).toBe(4)
+    expect(savedLevel(courseById(SYSTEMS)!.course, { [MATRICES]: 4 })).toBe(4)
+    expect(savedLevel(determinants, { [MATRICES]: 4, [DETERMINANTS]: 2 })).toBe(2)
+    expect(savedLevel(determinants, {})).toBeUndefined()
+    expect(savedLevel(courseById(MATRICES)!.course, { [MATRICES]: 5 })).toBe(5)
+    expect(savedLevel(courseById(VECTORS)!.course, { [MATRICES]: 5 })).toBeUndefined()
+  })
+
+  it('Klausur-Überblick verweist auf die neuen Themen; die Lernkarten teilen sich bis M14-7 einen Ordner in Rosé', () => {
+    const practice = Object.fromEntries(mathe.examBlocks!.blocks.map((b) => [b.task, b.practice?.course]))
+    expect([practice[8], practice[9], practice[10], practice[12], practice[13]]).toEqual([MATRICES, VECTORS, SYSTEMS, MATRICES, DETERMINANTS])
+    for (const block of mathe.examBlocks!.blocks) expect(block.where, block.title).not.toContain('Matrizen und Gleichungssysteme')
+    expect(sourced.map((c) => c.cards)).toEqual(['matrizen', 'matrizen', 'matrizen'])
+    expect(cardsTone('matrizen')).toBe('rose')
   })
 })

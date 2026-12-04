@@ -4,6 +4,8 @@ paths:
   - "src/ui/SubjectScreen.tsx"
   - "src/ui/AreaScreen.tsx"
   - "src/ui/ActivityScreen.tsx"
+  - "src/ui/courseEngines.ts"
+  - "src/ui/routes.ts"
   - "e2e/gliederung.spec.ts"
   - "docs/PLAN-M14.md"
 ---
@@ -28,10 +30,21 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
 - **Kommende Themen** baut `mathSoon(id, title, description, icon, meanwhile?)` (leere `levels`, `cards: null`). Ihre Ids (`mengen`,
   `summen`, `trigonometrie`, `potenzen-wurzeln`, `logarithmen`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `grundbegriffe`,
   `rationale-funktionen`, `exp-log`, `trig-funktionen`, `einseitig`, `stetigkeit`, `hospital`, `tangenten`, `stammfunktionen`,
-  `integrale`, `determinanten`, `gleichungssysteme`) haben noch keinen Fortschritt und dürfen sich beim Bauen ändern. Die neun
-  Tätigkeiten behalten Id, Namen und Seite, bis ihr Schritt sie teilt (M14-2 bis 5b); sie stehen am Platz des Themas, das ihre Id erbt
-  (Terme umformen bei Bruchrechnung, Gleichungen lösen bei Gleichungen, Funktionen bei Umkehrfunktionen, Ableiten bei
-  Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion, Matrizen und Gleichungssysteme bei Matrizen).
+  `integrale`; `determinanten` und `gleichungssysteme` sind seit M14-2 gebaut) haben noch keinen Fortschritt und dürfen sich beim Bauen
+  ändern. Die Tätigkeiten behalten Id, Namen und Seite, bis ihr Schritt sie teilt (M14-3 bis 5b); sie stehen am Platz des Themas, das ihre
+  Id erbt (Terme umformen bei Bruchrechnung, Gleichungen lösen bei Gleichungen, Funktionen bei Umkehrfunktionen, Ableiten bei
+  Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion).
+- **Themen aus einer Quelle (seit M14 Schritt 2):** `Course.source` = Tätigkeit (Schlüssel in `courseEngines.ts`) und angebotene
+  Bausteine; `fromSource(activity, BLOCKS, COMBOS, chosen)` in `catalog.ts` liefert `parts`, `blockCombos` (nur Mengen aus eigenen
+  Bausteinen) und `source`. `loadCourseEngine` lädt dann die Engine der Tätigkeit, `sourceEngine` lässt `nextSeed` nur eigene Bausteine
+  ziehen. `activityOf(course)`: Tätigkeit eines Themas. Alte Adressen mit Baustein (`#/ueben/matrizen/determinante.4-3`) leitet
+  `courseForBlock` in `routes.ts` zum Thema, in dem der Baustein jetzt steht. Stufe: immer über `savedLevel(course, settings.levels)` lesen
+  (ein neues Thema zeigt die Stufe der Tätigkeit, bis man selbst eine wählt), nie direkt `settings.levels[id]`. Bisher geteilt:
+  „Matrizen und Gleichungssysteme“ in Matrizen (`matrizen`: matrix, inverse, matgleichung), Determinanten (`determinanten`) und Lineare
+  Gleichungssysteme (`gleichungssysteme`: gauss, einsetzen, cramer, lgsparam); alle drei Rosé, Lernkarten-Ordner `matrizen` und Liste der
+  typischen Fehler bis M14-7 gemeinsam. „Vektoren“ heißt „Vektorrechnung“ (Id `vektoren`). Tests: `catalog.test.ts` („Themen als Auswahl
+  von Bausteinen“: jeder Baustein in genau einem Thema, alle fünf Stufen, Engine zieht nur eigene), `routes.test.ts`, Browser-Test in
+  `e2e/gliederung.spec.ts`.
 - **Zurück:** Themen eines Fachs ohne `activities` führen zu ihrem Gebiet (`ActivityScreen.tsx` wie `CourseScreen.tsx`), Gebiete zum
   Fach. Physik und Mechanik (`activities`) bleiben beim Fach.
 - Bild `sets` (zwei Mengen, Schnitt dunkler) in `AreaIcon.tsx` für Grundlagen.

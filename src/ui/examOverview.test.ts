@@ -64,11 +64,18 @@ describe('Klausuraufgaben im Katalog', () => {
 
   it('„Bausteine üben" kreuzt genau die passenden Bausteine an (alle übrigen nicht)', () => {
     const mathe = subjectById('mathe')!
-    const sel = practiceSelection(mathe, { course: 'matrizen', parts: ['determinante'] })!
+    // Klausuraufgabe 8 (Inverse einer 3×3-Matrix): im Thema Matrizen (seit M14 Schritt 2) nur „Inverse Matrix“
+    const sel = practiceSelection(mathe, { course: 'matrizen', parts: ['inverse'] })!
     expect(sel.course).toBe('matrizen')
-    expect(sel.skip).not.toContain('determinante')
-    expect(sel.skip).toContain('inverse')
+    expect(sel.skip).not.toContain('inverse')
+    expect(sel.skip).toEqual(['matrix', 'matgleichung'])
     expect(practiceSelection(mathe, { course: 'geraden', parts: [] })!.skip).toEqual([])
+    // Klausuraufgabe 13 übt seit M14 Schritt 2 das Thema Determinanten mit allem, Aufgabe 10 drei der vier Bausteine der
+    // Linearen Gleichungssysteme
+    const byTask = (task: number) => mathe.examBlocks!.blocks.find((b) => b.task === task)!.practice!
+    expect(practiceSelection(mathe, byTask(13))).toEqual({ course: 'determinanten', skip: [] })
+    expect(practiceSelection(mathe, byTask(10))).toEqual({ course: 'gleichungssysteme', skip: ['einsetzen'] })
+    expect(practiceSelection(mathe, byTask(12))).toEqual({ course: 'matrizen', skip: [] })
     // jeder Baustein im Katalog der Klausur gehört zu seiner Tätigkeit
     for (const block of mathe.examBlocks!.blocks) {
       if (!block.practice) continue
