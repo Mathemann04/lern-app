@@ -55,7 +55,7 @@ async function typeInto(page: Page, label: string, text: string) {
 
 test('Mathe-Seite zeigt die Kachel „Matrizen und Gleichungssysteme“, die Seite der Tätigkeit hat den Baustein', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/lineare-algebra')
   await page.getByRole('link', { name: /Matrizen und Gleichungssysteme/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Matrizen und Gleichungssysteme', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Matrizen rechnen', exact: true })).toBeChecked()

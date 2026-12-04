@@ -24,7 +24,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   Seite des Fachs `#/fach/<id>` (`SubjectScreen.tsx`: Klausur-Karte bei Fächern
   mit `mock`, spielbare Gebiete als Kacheln, „Themen mischen“, kommende
   Gebiete in „Demnächst“, Lernkarten unter „Nachlesen“, dort später auch
-  „Nachschlagen“; in Fächern mit `activities`, also Mathe seit M6 Schritt 3, statt der Gebiete
+  „Nachschlagen“; Mathe seit M14 nach Gebieten, `gliederung.md`; in Fächern mit `activities` statt der Gebiete
   die Tätigkeiten als Kacheln in ihrer Farbe, `subjectCourses`, `CourseTile` aus `AreaScreen.tsx`,
   und „Demnächst“ aus `soon`) → Gebiete → Themen (Stufe und Art wählen, üben; ohne spielbare Stufe blass
   mit „kommt bald"); neue Inhalte dort eintragen. Je Thema: Stufen mit
@@ -137,8 +137,7 @@ Neues Wissen über diesen Bereich gehört hierher, nicht in CLAUDE.md.
   gesperrt mit Hinweis und Knopf „Stufe 5 wählen". Gemeinsame Teile in `CourseParts.tsx` (`ModeSwitch`,
   `LevelProgressLine`, `CourseLinks`). Eigene Farbe eines Themas `tone` (sonst die des Gebiets,
   `courseTone`): Vereinfachen orange, Gleichungen umstellen blau, Ableiten violett. Die Tätigkeit
-  „Vereinfachen" ist bis Schritt 6 die Seite der Brüche (Id `brueche`). Zurück-Links der Mathe-Themen
-  und -Gebiete führen zur Seite des Fachs.
+  „Vereinfachen" ist bis Schritt 6 die Seite der Brüche (Id `brueche`). Zurück-Links: `gliederung.md`.
 - Freier Modus (M6 Schritt 4b-3): bei Gleichungen mit Zahlen neben „Prüfen“ der Knopf „Keine Lösung“ (`FreeTask.noSolution`).
 - Freier Modus mit Kästchen (M7 Schritt 1b, `FreeTask.entries`): `ui/free/EntryInput.tsx`, je Kästchen ein `MathInput`
   (`autoFocus` nur im ersten), Markierung aus `FreeVerdict.marks` (rot bei falsch, sonst gelb). Browser-Tests tippen über

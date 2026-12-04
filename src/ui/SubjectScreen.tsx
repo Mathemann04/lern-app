@@ -3,14 +3,15 @@ import { dueReviewsOf, examTaskReviews } from '../state/reviews.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
 import { CourseTile } from './AreaScreen.tsx'
-import { type Area, type Subject, isAreaAvailable, isMixAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
+import { type Area, type Subject, examTasksText, isAreaAvailable, isCourseAvailable, isMixAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
 import { mockSummary, pointsText } from './examOverview.ts'
 import { areaHref, examOverviewHref, examTaskHref, mixHref, mockHref, reviewHref } from './routes.ts'
 
 // Seite eines Fachs (M6 Schritt 1, #/fach/<id>): oben die Klausur-Karte (Fächer mit Probeklausur), darunter die
 // spielbaren Gebiete als Kacheln und „Themen mischen", Kommendes in einer Zeile „Demnächst", unten Lernkarten (später
-// auch „Nachschlagen", M12). In Fächern mit Tätigkeiten (Mathe, M6 Schritt 3) stehen statt der Gebiete die Tätigkeiten
-// selbst da, jede in ihrer Farbe. Kommt ohne Mathe-Engine und KaTeX aus.
+// auch „Nachschlagen", M12). In Fächern mit Tätigkeiten (Mechanik; Mathe von M6 Schritt 3 bis M14 Schritt 1) stehen statt der
+// Gebiete die Tätigkeiten selbst da, jede in ihrer Farbe; in Fächern mit Gliederung (outline, Mathe seit M14 Schritt 1) alle
+// Gebiete, kommende blass an ihrem Platz. Kommt ohne Mathe-Engine und KaTeX aus.
 export function SubjectScreen({ id }: { id: string }) {
   const subject = subjectById(id)!
   const areas = subject.areas.filter(isAreaAvailable)
@@ -33,6 +34,19 @@ export function SubjectScreen({ id }: { id: string }) {
         </h2>
         {subject.byArea ? (
           <ByArea subject={subject} />
+        ) : subject.outline ? (
+          <ul className="space-y-3">
+            {subject.areas.map((area) => (
+              <li key={area.id}>
+                <OutlineAreaTile area={area} />
+              </li>
+            ))}
+            {isMixAvailable(subject) && (
+              <li>
+                <MixTile subject={subject} />
+              </li>
+            )}
+          </ul>
         ) : (
           <ul className="space-y-3">
             {subject.activities
@@ -122,6 +136,50 @@ function AreaTile({ area }: { area: Area }) {
         <span className="block text-lg font-semibold">{area.title}</span>
         <span className="block text-sm text-pretty text-zinc-600">{area.description}</span>
       </span>
+      <span aria-hidden className="text-accent-700">
+        →
+      </span>
+    </a>
+  )
+}
+
+// Kachel eines Gebiets in der Gliederung (outline, Mathe seit M14 Schritt 1): darunter alle Themen der Gliederung, „4 von 7
+// Themen“ und die Klausuraufgaben aus dem Gebiet; ein Gebiet ohne spielbares Thema blass mit „kommt noch“ an seinem Platz
+function OutlineAreaTile({ area }: { area: Area }) {
+  const available = isAreaAvailable(area)
+  const ready = area.courses.filter(isCourseAvailable).length
+  const meta = [`${ready} von ${area.courses.length} ${area.courses.length === 1 ? 'Thema' : 'Themen'}`, examTasksText(area.examTasks ?? [])]
+    .filter((text) => text !== '')
+    .join(' · ')
+  const body = (
+    <>
+      <AreaIcon kind={area.icon} className={`size-14 shrink-0 ${available ? '' : 'opacity-50'}`} />
+      <span className="min-w-0 flex-1 space-y-1">
+        <span className={`block text-lg font-semibold ${available ? '' : 'text-zinc-500'}`}>{area.title}</span>
+        <span className={`block text-sm text-pretty ${available ? 'text-zinc-600' : 'text-zinc-500'}`}>
+          {area.courses.map((course) => course.title).join(' · ')}
+        </span>
+        {available ? (
+          <span className="block text-sm text-zinc-500">{meta}</span>
+        ) : (
+          <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">kommt noch</span>
+        )}
+      </span>
+    </>
+  )
+  if (!available)
+    return (
+      <div data-tone={area.tone} data-testid="area-soon" className="flex items-center gap-4 rounded-2xl border border-dashed border-zinc-300 px-4 py-3">
+        {body}
+      </div>
+    )
+  return (
+    <a
+      href={areaHref(area.id)}
+      data-tone={area.tone}
+      className="flex items-center gap-4 rounded-2xl border border-zinc-200 px-4 py-3 transition-colors hover:border-accent-600 hover:bg-accent-50"
+    >
+      {body}
       <span aria-hidden className="text-accent-700">
         →
       </span>

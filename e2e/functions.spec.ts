@@ -41,7 +41,7 @@ async function solveWholeTask(page: Page) {
 
 test('Mathe-Seite zeigt die Kachel „Funktionen“, die Seite der Tätigkeit hat den Baustein „Umkehrfunktion“', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/fach/mathe')
+  await page.goto('./#/gebiet/funktionen-graphen')
   await page.getByRole('link', { name: /^Funktionen/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Funktionen', level: 1 })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Umkehrfunktion', exact: true })).toBeChecked()

@@ -4109,6 +4109,24 @@ Neue Entscheidungen unten anfügen.
     „R_eL im Verhältnis“ nicht nachvollziehbar). Bei anderer Länge kehren „Verhältnis umgedreht“ und „Werkstoff vergessen“ nur den Werkstoff
     um, nicht die Länge. Der Vorlesetext der zwei Kurven nennt die Gruppen nur noch im Ergebnis (unter „steifer?“ verrieten sie die
     Antwort). Neue Tests: Abwechslung je Rechenart, Fehler der Klassen je Paar, Vorlesetext ohne Gruppen.
+- 04.12.2026: M14 Schritt 1 „Seiten nach Gebieten“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Alle Themen der Gliederung stehen schon da.** Themen, die erst ein späterer Schritt aus den Tätigkeiten herauslöst (Potenzen und
+    Wurzeln, Logarithmen, Grundbegriffe, Regel von L’Hospital, Determinanten usw.), stehen blass mit „kommt noch“ an ihrem Platz und sagen,
+    wo es ihre Aufgaben bis dahin gibt („Bis dahin in Terme umformen“). So zeigt jede Seite schon die ganze Gliederung des Lehrbuchs, und
+    die nächsten Schritte machen nur Themen spielbar. Die neun Tätigkeiten behalten bis zu ihrer Teilung Namen, Seite und Id.
+  - **Klausuraufgaben gehören zum Gebiet** (`examTasks`), nicht zur Tätigkeit: Aufgabe 1 steht schon unter „Funktionen“ (Polynome und
+    gebrochen-rationale Funktionen), obwohl ihre Bausteine bis M14-3 in „Funktion untersuchen“ unter der Differentialrechnung liegen.
+    Aufgabe 7 (erst kürzen, dann L’Hospital) steht unter „Grenzwerte und Stetigkeit“ und unter „Differentialrechnung“, wie in der
+    Tabelle des Plans; der Entwurf zeigte sie nur bei der Differentialrechnung.
+  - **Themen in der Kachel eines Gebiets mit „·“ getrennt** statt mit Komma, weil „Summen- und Produktzeichen, Fakultät“ und
+    „Trigonometrische, Arkus- und Hyperbelfunktionen“ selbst Kommas enthalten.
+  - **Kacheln der Themen mit Bild** wie in Chemie (im Entwurf ohne), dazu die Zahl der Bausteine („5 Stufen · 18 Bausteine“); „Unterthemen“
+    heißen sie erst, wenn die Themen geteilt sind (M14-2 ff.).
+  - **Ids:** neue Gebiete `mathe-grundlagen` und `grenzwerte-stetigkeit`; die kommenden Themen haben kurze deutsche Ids (Liste in
+    `.claude/rules/gliederung.md`), noch ohne Fortschritt, sie dürfen sich beim Bauen ändern. Kommende Gebiete (Grundlagen,
+    Integralrechnung) haben keine eigene Seite.
+  - **Neues Bild „Mengen“** (zwei Kreise, Schnitt dunkler) für das Gebiet Grundlagen; die Algebra behält die Bausteine.
+  - **Kachel auf der Startseite** nennt jetzt die Gebiete statt der Tätigkeiten. „Themen mischen“ steht bis M14-6 unter „Demnächst“.
 - 04.12.2026 (M5 Schritt 4c, Spur D, lokal ohne GitHub, Sitzung entschieden): Klausuraufgabe 3 „Zugversuch“.
   - **Vier Teile, 4 + 2 + 2 + 2 Punkte**, wie der Plan sie nennt: a) Festigkeit aus Messwerten (Querschnitt, Streckgrenze bzw. Dehngrenze,
     Zugfestigkeit, Streckgrenzenverhältnis), b) Bruchdehnung und Brucheinschnürung, c) Kurve deuten, d) Schraubenklasse. Alle Fragen

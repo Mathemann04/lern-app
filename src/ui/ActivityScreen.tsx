@@ -12,7 +12,7 @@ import { FitWidth } from './FitWidth.tsx'
 import { Formula } from './Formula.tsx'
 import { PartPicker } from './PartPicker.tsx'
 import { RichText } from './RichText.tsx'
-import { playgroundHref, practiceHref, subjectHref } from './routes.ts'
+import { areaHref, playgroundHref, practiceHref, subjectHref } from './routes.ts'
 import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, playableLevels, selectedParts } from './selection.ts'
 
 // Seite einer Tätigkeit mit Bausteinen (M6 Schritt 3, docs/PLAN-M6.md „Bedienung"): „Was soll drankommen?" mit den Bausteinen
@@ -21,7 +21,7 @@ import { blockedHint, checkedParts, isSelectionPlayable, modeAt, partWords, play
 // levels), die Art gilt für alle. Gibt es zur Auswahl in der Stufe keine Aufgaben, ist der Knopf gesperrt und ein Hinweis
 // sagt, was fehlt.
 export default function ActivityScreen({ id }: { id: string }) {
-  const { subject, course } = courseById(id)!
+  const { subject, area, course } = courseById(id)!
   const settings = useSettings()
   const selected = playableLevel(course, settings.levels[id])
   const mode = modeAt(course, selected, settings.practiceMode)
@@ -40,7 +40,8 @@ export default function ActivityScreen({ id }: { id: string }) {
   return (
     <main className="space-y-6">
       <div className="space-y-3">
-        <BackLink href={subjectHref(subject.id)} label={subject.title} />
+        {/* Tätigkeiten auf der Seite des Fachs (Physik, Mechanik) zurück zum Fach, Themen eines Gebiets (Mathe seit M14 Schritt 1) zum Gebiet */}
+        {subject.activities ? <BackLink href={subjectHref(subject.id)} label={subject.title} /> : <BackLink href={areaHref(area.id)} label={area.title} />}
         <div className="flex items-center gap-4">
           <AreaIcon kind={course.icon} className="size-16 shrink-0" />
           <div className="min-w-0 space-y-1">
