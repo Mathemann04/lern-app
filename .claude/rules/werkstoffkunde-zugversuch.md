@@ -166,3 +166,8 @@ $R_{p0,2}$, $A_g$, $A$) und §8 („σ-ε-Kurve“: Gesamtdehnung).
   andere Nummern der älteren Browser-Tests (4a-1 `3-10424`, `3-10216`; Messwerte `3-10714`, `2-10761`; Ablesen `1-10207`, `3-10033`;
   Maschine `2-17224`, `1-10172`, `3-10136`; Proben `1-12959`, `3-12593`, `2-10231`, `3-15614`). Gleiche Nummer gefunden heißt nicht gleiche
   Aufgabe, wenn die Schritte keine Antworten haben (Beschriften): die Form vergleichen.
+- Klausuraufgabe 3 (Schritt 4c, `wk/exam/task3.ts`, Notizen in `klausur.md`) nutzt die Schritte des Themas: aus `zugMesswerte.ts` exportiert
+  `fromMaterial`, `yieldSymbol`, `forcesText`, `yieldStep`, `tensileStep`, `ratioStep`, `elongationStep`, `reductionStep`; aus `zugTippen.ts`
+  `PointQuestion`, `NAMES`, `meaningQuestions`, `pointStep`; aus `zugProben.ts` `Built`, `boltBackwards`, neu `boltForceStep` (größte Kraft
+  aus Klasse, S₀ und Streckgrenze, auch mit einer eigenen, falschen Streckgrenze) und `boltLoadParts` (die Aufgabe `last` mit Klasse und S₀).
+  Ändert sich einer dieser Schritte, ändert sich auch die Klausuraufgabe (Tests in `wk/exam/task3.test.ts`).

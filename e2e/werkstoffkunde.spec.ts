@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test'
-import { totalPoints, truthOf } from '../src/engine/exam/grade.ts'
+import { examState, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
+import type { ExamAnswers } from '../src/engine/exam/types.ts'
+import { buildTask3 } from '../src/engine/wk/exam/task3.ts'
 import { buildTask9 } from '../src/engine/wk/exam/task9.ts'
 
 // Werkstoffkunde (M5 Schritt 1a): Seite des Fachs mit Gebieten (kommende unter „Demnächst“), Gebiet mit Thema und
@@ -629,8 +631,9 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
   await expect(page).toHaveURL(/#\/klausur\/werkstoffkunde$/)
   await expect(page.getByTestId('plan-estimated')).toHaveText('Bauplan geschätzt: Es liegen keine Altklausuren vor.')
   await expect(page.getByTestId('exam-task-row')).toHaveCount(17)
-  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(1)
-  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 3', exact: true })).toContainText('kommt noch')
+  // seit Schritt 4c auch Aufgabe 3 „Zugversuch“
+  await expect(page.getByRole('link', { name: /^Klausuraufgabe \d+ üben$/ })).toHaveCount(2)
+  await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 4', exact: true })).toContainText('kommt noch')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 17', exact: true })).toContainText('Punkte offen')
   await expect(page.getByRole('listitem', { name: 'Klausuraufgabe 9', exact: true }).getByTestId('confidence')).toHaveText('noch nicht geübt')
   await expectCleanPage(page, 'Überblick Werkstoffkunde')
@@ -1053,5 +1056,68 @@ test('Werkstoffe vergleichen (Schritt 4b-2): zwei Kurven mit Umschalter, Werksto
   await page.goto('./#/karten/wk-zugversuch/wk-zv-gleiche-last')
   await expect(page.getByRole('heading', { name: 'Gleiche Last, anderer Werkstoff', exact: true })).toBeVisible()
   await expectCleanPage(page, 'Karte gleiche Last')
+  expect(errors).toEqual([])
+})
+
+// Schritt 4c: Klausuraufgabe 3 „Zugversuch“ (Nummer 1: Titanlegierung, Kurve eines Baustahls, Klasse rückwärts; Nummer 2: Baustahl,
+// Kurve eines Vergütungsstahls, Schraube 8.8 mit größter Kraft), alles richtig; dann mit falschem S₀ und Folgefehlern
+test('Klausuraufgabe 3 (Schritt 4c): Zugversuch alles richtig, Folgefehler mit falschem Querschnitt', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/klausur/werkstoffkunde')
+  const row = page.getByRole('listitem', { name: 'Klausuraufgabe 3', exact: true })
+  await expect(row.getByTestId('confidence')).toHaveText('noch nicht geübt')
+  await row.getByRole('link', { name: 'Klausuraufgabe 3 üben' }).click()
+  await expect(page).toHaveURL(/#\/klausur\/werkstoffkunde\/aufgabe\/3/)
+  await expect(page.getByRole('heading', { name: 'Zugversuch', level: 1 })).toBeVisible()
+
+  // Antworten wählen: je Frage die Antwort mit dieser Id in der Reihenfolge, die die App mit den Antworten davor zeigt
+  async function answerAll(task: ReturnType<typeof buildTask3>, chosen: Record<string, string>) {
+    const items = page.getByTestId('exam-item')
+    const ids = task.parts.flatMap((p) => p.items.map((it) => it.id))
+    for (const [i, id] of ids.entries()) {
+      const item = items.nth(i)
+      const reveal = item.getByRole('button', { name: 'Auf Papier gelöst, Antworten zeigen' })
+      if (await reveal.isVisible()) await reveal.click()
+      const build = examState(task, chosen as ExamAnswers).find((x) => x.item.id === id)!.build!
+      await item.getByRole('group', { name: 'Antworten' }).getByRole('button').nth(build.options.findIndex((o) => o.id === chosen[id])).click()
+    }
+    await page.getByRole('button', { name: 'Abgeben', exact: true }).click()
+  }
+
+  for (const seed of [1, 2]) {
+    const task = buildTask3(seed)
+    const truth = Object.fromEntries([...truthOf(task)].map(([id, { option }]) => [id, option.id]))
+    await page.goto(`./#/klausur/werkstoffkunde/aufgabe/3/${seed}`)
+    await expect(page.getByRole('heading', { name: 'Zugversuch', level: 1 })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Aufgabe' }).getByTestId('tensile-figure')).toBeVisible()
+    await expectCleanPage(page, `Aufgabe 3/${seed}`)
+    await answerAll(task, truth)
+    await expect(page.getByTestId('exam-score')).toHaveText(`${totalPoints(task)} von ${totalPoints(task)} Punkten`)
+    await expect(page.getByTestId('result-figures').getByTestId('tensile-figure')).toBeVisible()
+    await expectCleanPage(page, `Aufgabe 3/${seed} Auswertung`)
+  }
+
+  // Nummer 2 mit π · d₀² (ohne /4) als Querschnitt: Spannungen mit dem eigenen S₀ zählen als Folgefehler, nur S₀ kostet einen Punkt
+  const task = buildTask3(2)
+  const truthMap = truthOf(task)
+  const area = truthMap.get('a-querschnitt')!
+  const wrong = area.build.options.find((o) => o.errorRuleId === 'wk-zv-kreis-ohne-4')!
+  let chosen: Record<string, string> = { ...Object.fromEntries([...truthMap].map(([id, { option }]) => [id, option.id])), 'a-querschnitt': wrong.id }
+  for (const id of ['a-streckgrenze', 'a-zugfestigkeit']) chosen = { ...chosen, [id]: examState(task, chosen as ExamAnswers).find((x) => x.item.id === id)!.build!.expected }
+  // erst weg von der Auswertung (dieselbe Adresse lädt die Seite nicht neu)
+  await page.goto('./#/klausur/werkstoffkunde')
+  await page.goto('./#/klausur/werkstoffkunde/aufgabe/3/2')
+  await expect(page.getByRole('button', { name: 'Abgeben', exact: true })).toBeVisible()
+  await answerAll(task, chosen)
+  await expect(page.getByTestId('exam-score')).toHaveText(`${totalPoints(task) - 1} von ${totalPoints(task)} Punkten`)
+  await expect(page.getByText('Richtig weitergerechnet (Folgefehler)')).toHaveCount(2)
+  await expectCleanPage(page, 'Aufgabe 3/2 mit Folgefehlern')
+
+  await page.goto('./#/klausur/werkstoffkunde')
+  await page.getByRole('listitem', { name: 'Klausuraufgabe 3', exact: true }).getByRole('link', { name: 'Themen üben' }).click()
+  await expect(page).toHaveURL(/#\/mischen\/werkstoffkunde$/)
+  await expect(page.getByRole('checkbox', { name: 'Zugversuch', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Werkstoffgruppen', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('button', { name: 'Unterthemen: 3 von 5' })).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -2045,7 +2045,7 @@ export const SUBJECTS: readonly Subject[] = [
       blocks: [
         { task: 1, title: 'Werkstoffe einordnen und wählen', points: [6, 6], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_GRUPPEN, parts: [] }], where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften', ready: false },
         { task: 2, title: 'Kennwerte rechnen', points: [8, 8], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Eigenschaften und Kennwerte', ready: false },
-        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_ZUG, parts: [] }], where: 'Kapitel 2: Zugversuch', ready: false },
+        { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_ZUG, parts: ['hooke', 'kennwerte', 'proben'] }], where: 'Kapitel 2: Zugversuch', ready: true },
         { task: 4, title: 'Härteprüfung', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Härteprüfung', ready: false },
         { task: 5, title: 'Kerbschlagbiegeversuch', points: [8, 8], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Kerbschlagbiegeversuch', ready: false },
         { task: 6, title: 'Schwingfestigkeit und Prüfplan', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Schwingfestigkeit, zerstörungsfreie Prüfung', ready: false },

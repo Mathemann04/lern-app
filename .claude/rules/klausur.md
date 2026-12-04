@@ -218,3 +218,11 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Form `zd9|System|c₀|Kurve|Felder|Feld d|Seite|e`, Zwischenspeicher 100 Nummern. Tests `wk/exam/task9.test.ts` (Gegenprobe durch Abtasten,
   Folgefehler, nichts verraten, Abwechslung auch von Kurve, Feld in d) und Teil e) je Typ), Browser-Test „Klausur (Schritt 3c)“ in
   `e2e/werkstoffkunde.spec.ts` (Nummern 4, 1, 14).
+  Aufgabe 3 `wk/exam/task3.ts` (Schritt 4c, „Zugversuch“, 10 Punkte): Angabe `intro` mit Messwerten aus `sample` (Gruppe zufällig), Teile a)
+  `a-querschnitt`, `a-streckgrenze`, `a-zugfestigkeit`, `a-verhaeltnis` (4), b) `b-bruchdehnung`, `b-einschnuerung` (2), c) `c-streckgrenze`,
+  `c-bedeutung` (2; `pointStep` an einer zweiten Probe, Bild `figure` mit Lupe und Nummern, `resultFigures` mit Namen), d) `d-streckgrenze`,
+  `d-kraft` (`boltLoadParts`, `boltForceStep`) oder `d-erste-zahl`, `d-zweite-zahl` (`boltBackwards`) (2). Antworten tragen ihren Wert
+  (`valueOfContent` liest ihn aus dem KaTeX); `followItem`: mit falschen Antworten in `dependsOn` rechnet der Schritt mit den eigenen Werten
+  neu (Folgefehler = `expected`), unter 3 % Abstand gilt das richtige, mindestens vier Antworten. Form `zv3|Gruppe|Gruppe c|Fragen c|Schraube`,
+  Zwischenspeicher 100 Nummern. Tests `wk/exam/task3.test.ts` (Gegenprobe aus den Zahlen der Angabe, Stellen am Bild, Folgefehler, nichts
+  verraten, Abwechslung), Browser-Test „Klausuraufgabe 3 (Schritt 4c)“ in `e2e/werkstoffkunde.spec.ts` (Nummern 1, 2; Folgefehler mit 2).

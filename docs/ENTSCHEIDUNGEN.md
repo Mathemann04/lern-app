@@ -4127,6 +4127,25 @@ Neue Entscheidungen unten anfügen.
     Integralrechnung) haben keine eigene Seite.
   - **Neues Bild „Mengen“** (zwei Kreise, Schnitt dunkler) für das Gebiet Grundlagen; die Algebra behält die Bausteine.
   - **Kachel auf der Startseite** nennt jetzt die Gebiete statt der Tätigkeiten. „Themen mischen“ steht bis M14-6 unter „Demnächst“.
+- 04.12.2026 (M5 Schritt 4c, Spur D, lokal ohne GitHub, Sitzung entschieden): Klausuraufgabe 3 „Zugversuch“.
+  - **Vier Teile, 4 + 2 + 2 + 2 Punkte**, wie der Plan sie nennt: a) Festigkeit aus Messwerten (Querschnitt, Streckgrenze bzw. Dehngrenze,
+    Zugfestigkeit, Streckgrenzenverhältnis), b) Bruchdehnung und Brucheinschnürung, c) Kurve deuten, d) Schraubenklasse. Alle Fragen
+    kommen aus den Schritten des Themas „Zugversuch“ (gleiche Antworten, Fehler und Lösungswege wie beim Üben).
+  - **Die Kurve in c) gehört zu einer zweiten Probe** (oft eine andere Werkstoffgruppe), sonst ließen sich die Ergebnisse aus a) an der
+    Kurve ablesen. Etwa die Hälfte mit ausgeprägter Streckgrenze; ohne sie wird die Dehngrenze ohne eingezeichnete Parallele gesucht
+    (die Stelle bei 0,2 % Gesamtdehnung ist die Falle). Die zweite Frage fragt nach einer Bedeutung, nie nach derselben Stelle.
+  - **Folgefehler:** Wer den Querschnitt falsch hat, bekommt Streckgrenze und Zugfestigkeit mit dem eigenen Querschnitt als richtig;
+    das Verhältnis zählt mit den eigenen Spannungen, die größte Kraft der Schraube mit der eigenen Streckgrenze. Liegt das eigene Ergebnis
+    weniger als 3 % neben dem richtigen (Rundung), gilt das richtige. Jede solche Frage hat mindestens vier Antworten.
+  - **Schraube ohne „schwächste ausreichende Klasse wählen“:** Mit einem Folgefehler wären dort oft mehrere Klassen richtig. Stattdessen
+    zur Hälfte Streckgrenze und größte Kraft, zur Hälfte die Klasse rückwärts aus $R_m$ und $R_e$.
+  - **Antworten erst nach „Auf Papier gelöst“** wie bei Aufgabe 9, Ergebnisbild nach der Abgabe: die Kurve mit Namen (ohne ausgeprägte
+    Streckgrenze mit Parallele).
+  - **Brucheinschnürung ohne Folgefehler aus dem Querschnitt:** Z rechnet mit $S_0$ und $S_u$ nach derselben Formel; wer die Kreisfläche
+    zweimal falsch rechnet, macht in b) einen eigenen Fehler (beim häufigen „/4 vergessen“ kommt ohnehin das richtige Z heraus).
+  - **Unabhängige Prüfung** (Folgefehler an 29 129 Aufbauten der Nummern 1 bis 300, 3000 Nummern gebaut, Formeln, Stellen der Kurve,
+    nichts verraten): kein Fehler in der Aufgabe. Gefunden ein älterer im Lösungsweg der Schraubenkraft: „= 1 · 10⁵ N“ statt des genauen
+    Produkts hinter „=“ (jetzt genau, z. B. 100480 N, mit Test).
 - 04.12.2026: M14 Schritt 2 „Themen als Auswahl von Bausteinen; lineare Algebra geteilt“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
   - **Eine Quelle je Thema** (`Course.source`: Tätigkeit und Bausteine). Mehrere Quellen braucht erst M14-5b (Trigonometrische Funktionen
     mit Graphen, Termen und Gleichungen); bis dahin bleibt der Typ so einfach. `fromSource` in `catalog.ts` rechnet Kästchen und Mengen je

@@ -22,7 +22,7 @@ const DEHNGRENZE = ['wk-zv-dehngrenze']
 
 // ---------------------------------------------------------------- Fragen nach Stellen
 
-type PointQuestion = {
+export type PointQuestion = {
   readonly id: string
   readonly answer: TensilePointKind
   readonly question: string
@@ -31,7 +31,7 @@ type PointQuestion = {
   readonly short: string
 }
 
-const NAMES: Readonly<Record<'ReH' | 'ReL' | 'Rp' | 'Rm' | 'bruch', PointQuestion>> = {
+export const NAMES: Readonly<Record<'ReH' | 'ReL' | 'Rp' | 'Rm' | 'bruch', PointQuestion>> = {
   ReH: {
     id: 'name-ReH',
     answer: 'ReH',
@@ -75,7 +75,7 @@ const NAMES: Readonly<Record<'ReH' | 'ReL' | 'Rp' | 'Rm' | 'bruch', PointQuestio
 }
 
 // Fragen nach der Bedeutung einer Stelle; „Streckgrenze“ ist R_eH bzw. R_p0,2
-const meaningQuestions = (s: TensileSpec): PointQuestion[] => {
+export const meaningQuestions = (s: TensileSpec): PointQuestion[] => {
   const ausgepraegt = s.yield.kind === 'ausgepraegt'
   const yieldKind: TensilePointKind = ausgepraegt ? 'ReH' : 'Rp'
   return [
@@ -139,7 +139,7 @@ const spotChoice = (spot: string, label: string, correct: boolean, rule?: string
   ...(rule ? { errorRuleId: rule, whyWrong: wkErrorRule(rule).why } : {}),
 })
 
-function pointStep(s: TensileSpec, q: PointQuestion, kinds: readonly TensilePointKind[], hideParallel: boolean): GuidedStep | null {
+export function pointStep(s: TensileSpec, q: PointQuestion, kinds: readonly TensilePointKind[], hideParallel: boolean): GuidedStep | null {
   const sorted = sortPoints(kinds)
   const figure = tensileFigureId(tensileSpecId(s), 'lupe', `n-${sorted.join('.')}`)
   if (!wkFigureById(figure) || !sorted.includes(q.answer)) return null

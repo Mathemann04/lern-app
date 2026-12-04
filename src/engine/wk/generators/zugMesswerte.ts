@@ -44,9 +44,9 @@ const circle = (d: Rational) => ratDiv(ratMul(PI, ratMul(d, d)), rat(4))
 const percent = (r: Rational) => ratMul(r, HUNDRED)
 
 // Werkstoff im Text: „aus unlegiertem Baustahl“, „aus einer Aluminiumlegierung“
-const fromMaterial = (cls: TensileClass) => (cls === 'baustahl' ? 'aus unlegiertem Baustahl' : cls === 'verguetung' ? 'aus einem Vergütungsstahl' : `aus einer ${TENSILE_CLASS_NAMES[cls].name}`)
+export const fromMaterial = (cls: TensileClass) => (cls === 'baustahl' ? 'aus unlegiertem Baustahl' : cls === 'verguetung' ? 'aus einem Vergütungsstahl' : `aus einer ${TENSILE_CLASS_NAMES[cls].name}`)
 const sharp = (cls: TensileClass) => cls === 'baustahl'
-const yieldSymbol = (cls: TensileClass) => (sharp(cls) ? 'R_{eH}' : 'R_{p0{,}2}')
+export const yieldSymbol = (cls: TensileClass) => (sharp(cls) ? 'R_{eH}' : 'R_{p0{,}2}')
 const yieldForce = (cls: TensileClass) => (sharp(cls) ? 'F_{eH}' : 'F_{p0{,}2}')
 const kn = (r: Rational) => `${num(r)}${u('kN')}`
 const mm = (r: Rational) => `${num(r)}${u('mm')}`
@@ -139,7 +139,7 @@ export function sample(rng: Rng, cls: TensileClass): Sample {
 }
 
 // gemessene Kräfte als Text
-function forcesText(s: Sample): string {
+export function forcesText(s: Sample): string {
   const rest = T`Höchstkraft $F_m = ${kn(s.fMax)}$, Kraft beim Bruch $F_\text{Bruch} = ${kn(s.fBreak)}$`
   return s.fLow
     ? T`Kraft an der oberen Streckgrenze $F_{eH} = ${kn(s.fYield)}$, an der unteren $F_{eL} = ${kn(s.fLow)}$, ${rest}`
@@ -149,7 +149,7 @@ function forcesText(s: Sample): string {
 // Spannung aus einer Kraft in kN und S₀: σ in N/mm²
 const stressOf = (fKn: Rational, area: Rational) => ratDiv(ratMul(fKn, THOUSAND), area)
 
-function yieldStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep; value: Rational } {
+export function yieldStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep; value: Rational } {
   const value = stressOf(s.fYield, s.s0)
   const Y = yieldSymbol(s.cls)
   const F = yieldForce(s.cls)
@@ -181,7 +181,7 @@ function yieldStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep; val
   return { step, value }
 }
 
-function tensileStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { step: GuidedStep; value: Rational } {
+export function tensileStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { step: GuidedStep; value: Rational } {
   const value = stressOf(s.fMax, s.s0)
   const fN = ratMul(s.fMax, THOUSAND)
   const step = numberStep(
@@ -210,7 +210,7 @@ function tensileStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { st
 }
 
 // Streckgrenzenverhältnis R_eH/R_m bzw. R_p0,2/R_m; S₀ kürzt sich, das Verhältnis ist das der Kräfte
-function ratioStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { step: GuidedStep; value: Rational } {
+export function ratioStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { step: GuidedStep; value: Rational } {
   const value = ratDiv(s.fYield, s.fMax)
   const Y = yieldSymbol(s.cls)
   const re = stressOf(s.fYield, s.s0)
@@ -242,7 +242,7 @@ function ratioStep(rng: Rng, s: Sample, withDu: boolean, focus?: string): { step
   return { step, value }
 }
 
-function elongationStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep; value: Rational } {
+export function elongationStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep; value: Rational } {
   const dl = ratSub(s.lu, s.l0)
   const value = percent(ratDiv(dl, s.l0))
   const step = numberStep(
@@ -271,7 +271,7 @@ function elongationStep(rng: Rng, s: Sample, focus?: string): { step: GuidedStep
 }
 
 // Brucheinschnürung; areaKnown: S₀ steht schon aus einem Schritt davor fest
-function reductionStep(rng: Rng, s: Sample, areaKnown: boolean, focus?: string): { step: GuidedStep; value: Rational } {
+export function reductionStep(rng: Rng, s: Sample, areaKnown: boolean, focus?: string): { step: GuidedStep; value: Rational } {
   const su = circle(s.du)
   const loss = ratSub(s.s0, su)
   const value = percent(ratDiv(loss, s.s0))

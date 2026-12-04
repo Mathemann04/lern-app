@@ -3,7 +3,7 @@
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
 Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026), **4b-1 fertig**
-(01.12.2026), **4b-2 fertig** (02.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 4c (Klausuraufgabe 3 „Zugversuch“). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+(01.12.2026), **4b-2 fertig** (02.12.2026), **4c fertig** (04.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 5 („Eigenschaften und Kennwerte“ mit Klausuraufgaben 1 und 2). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -658,7 +658,16 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Bruch S_u, σ_w, Prozent). 31 neue Fehler (110 im Thema), 18 Wissensfragen (`bank/zug4.ts`, 132–137, 232–237, 332–337; jetzt 37 je
      Stufe), 18 Denkfehler (87), fünf Lernkarten (`wk-zv-vergleich`, `wk-zv-klassen`, `wk-zv-bruch`, `wk-zv-wahre`, `wk-zv-gleiche-last`).
      Abwechslung des Themas jetzt 101, 115 und 122 Formen unter 200 (Kennzahl aus M2b erreicht).
-   - **4c:** Klausuraufgabe 3 „Zugversuch“ (10 Punkte: Kennwerte aus Messwerten, Kurve deuten, Schraubenklasse). „Hoch“.
+   - **4c (fertig, 04.12.2026, lokal ohne GitHub):** Klausuraufgabe 3 „Zugversuch“ (10 Punkte) im Klausurmodus, `wk/exam/task3.ts`. Angabe:
+     Rundprobe aus einer der vier Werkstoffgruppen mit $d_0$, $L_0$, gemessenen Kräften, $L_u$ und $d_u$. a) Festigkeit (4 Punkte):
+     Querschnitt, Streckgrenze bzw. Dehngrenze, Zugfestigkeit, Streckgrenzenverhältnis; Spannungen mit dem eigenen Querschnitt und das
+     Verhältnis mit den eigenen Spannungen zählen als Folgefehler. b) Verformung (2): Bruchdehnung, Brucheinschnürung. c) Kurve deuten
+     (2): σ-ε-Kurve einer zweiten Probe mit Lupe und nummerierten Stellen auf dem Blatt; welche Nummer zur Streckgrenze gehört (ohne
+     ausgeprägte Streckgrenze die Dehngrenze ohne eingezeichnete Parallele) und welche zu einer Bedeutung. d) Schraube (2): Streckgrenze
+     aus der Klasse und größte Kraft (Folgefehler mit der eigenen Streckgrenze) oder die Klasse rückwärts aus $R_m$ und $R_e$. Alle
+     Werte und Lösungswege aus den Schritten des Themas; Antworten erst nach „Auf Papier gelöst“. Im Klausur-Überblick ist Aufgabe 3
+     jetzt spielbar, „Themen üben“ wählt die Unterthemen „Spannung, Dehnung und Hooke“, „Kennwerte aus Kurve und
+     Messwerten“ sowie „Proben und Schraubenklassen“.
 5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
 7. **Kerbschlagbiegeversuch** mit Klausuraufgabe 5 (rückwärts wie die Musteraufgabe).
