@@ -4164,3 +4164,15 @@ Neue Entscheidungen unten anfügen.
     Kennzahlen der Abwechslung schon allein (Tests je Baustein in `engine/linalg/`).
   - **Klausur-Überblick:** „Bausteine üben“ führt bei Aufgabe 8 und 12 zu Matrizen, bei 10 zu Linearen Gleichungssystemen (ohne Einsetzen,
     wie bisher), bei 13 zu Determinanten; die Bausteine stehen weiter ausdrücklich da, damit der Knopf die Auswahl wie bisher setzt.
+- 05.12.2026: M5 Schritt 5a-1 „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
+  - **Schritt 5 geteilt** wie Schritt 4: 5a-1 Kennwerttabelle, Thema mit Wissensfragen, Bild „Kennwert-Balken“, Lernkarten; 5a-2 Rechnungen
+    mit ihren Bildern (Stab, Leiter, Wand); 5b Bilder mit Bewegung (Freileitung, Becken); 5c Klausuraufgaben 1 und 2. Grund: Das Thema ist
+    so groß wie der Zugversuch, und jeder Teil soll sicher in eine Sitzung passen.
+  - **Weitere Werkstoffe in der Tabelle** (Kunststoffe, Keramik, Glas, Holz, Edelstahl, Invar) nur mit typischem Wert und Spanne, im Bild
+    mit „etwa“. Fragen zum Ordnen nehmen nur Werkstoffe, deren Spannen sich nicht überschneiden (Test).
+  - **Leitfähigkeit im Bild linear als $\kappa$** statt $\rho_\text{el}$ logarithmisch wie im Plan: Für die Reihenfolgen der Metalle reicht
+    das und liest sich leichter; Isolatoren stehen ohne Balken mit „Isolator“ da (viele Zehnerpotenzen darunter).
+  - **Keine Aussage „Keramik am kleinsten“** bei Ausdehnung und Wärmeleitung ohne „meist“, und Titan nie gegen Keramik (die Werte liegen zu
+    nah beieinander und hängen von der Sorte ab).
+  - **Ohne Skript gebaut:** Das PDF ließ sich in der Sitzung nicht öffnen; alle Inhalte kommen aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und
+    der Kennwerttabelle. Unklares steht nicht in den Fragen.

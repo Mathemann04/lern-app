@@ -4,6 +4,7 @@ import { leverCases, leverIdOf, structureCases, structureFigureId } from '../wk/
 import { coolingLines, intervalLines } from '../wk/generators/zustand.ts'
 import { diagramOf, phaseSystemById, stateAt } from '../wk/phaseDiagram.ts'
 import type { Card, ChemCardExample } from './cards.ts'
+import { WK_EIGENSCHAFTEN_CARDS } from './wkEigenschaftenCards.ts'
 
 // Lernkarten der Werkstoffkunde (M5), ein Ordner je Thema; seit Schritt 1a „Werkstoffgruppen“ (wk-gruppen). Wissenskarten
 // wie in Chemie (Beispiele als Text), Karten mit Rechnungen zeigen Rechnungen des Baukastens (wk/engine.ts, wkCardExample).
@@ -1273,5 +1274,6 @@ Bis $R_{eH}$ ist alle Dehnung elastisch; an $R_{p0,2}$ kommen zu den bleibenden 
       'wk-zv-ab-e-prozent',
       'wk-zv-ab-plus02',
     ],
-  },
+  },  // Schritt 5a-1: Eigenschaften und Kennwerte (eigene Datei)
+  ...WK_EIGENSCHAFTEN_CARDS,
 ]

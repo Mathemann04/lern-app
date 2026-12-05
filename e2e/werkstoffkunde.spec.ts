@@ -59,9 +59,10 @@ test('Werkstoffkunde: Start → Fach → Gebiet → Thema, kommende Gebiete unte
 
   await page.getByRole('link', { name: /^Werkstoffe und Eigenschaften/ }).click()
   await expect(page.getByRole('heading', { name: 'Werkstoffe und Eigenschaften', level: 1 })).toBeVisible()
-  // seit Schritt 4a-1 ist der Zugversuch spielbar, nur noch „Eigenschaften und Kennwerte“ kommt bald
-  await expect(page.getByText('kommt bald')).toHaveCount(1)
+  // seit Schritt 4a-1 ist der Zugversuch spielbar, seit 5a-1 auch „Eigenschaften und Kennwerte“: nichts kommt mehr bald
+  await expect(page.getByText('kommt bald')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /^Zugversuch/ })).toHaveAttribute('href', '#/thema/wk-zugversuch')
+  await expect(page.getByRole('link', { name: /^Eigenschaften und Kennwerte/ })).toHaveAttribute('href', '#/thema/wk-eigenschaften')
   await expectCleanPage(page, 'Gebiet')
 
   await page.getByRole('link', { name: /^Werkstoffgruppen/ }).click()
@@ -678,6 +679,37 @@ test('Klausur (Schritt 3c): Karte, Überblick, Klausuraufgabe 9 alles richtig, T
 // Schritt 4a-1: Thema „Zugversuch“ mit σ-ε-Kurve und Lupe, Stellen und Bereiche antippen, Rechnung auf Klausurniveau, Lernkarte
 // (Nummern seit 4b-2: 2-10038 Baustahl, gefragt das Fließen = Stelle 2; 3-10424 höchste Nennspannung = Stelle 3, dann Lüdersbereich =
 // Bereich 2; 3-10216 Rundstab aus einer Aluminiumlegierung)
+test('Eigenschaften und Kennwerte (Schritt 5a-1): Unterthemen, Wissensfrage mit Kennwert-Balken im Ergebnis, Lernkarten', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/thema/wk-eigenschaften')
+  await expect(page.getByRole('heading', { name: 'Eigenschaften und Kennwerte', level: 1 })).toBeVisible()
+  for (const name of ['Gruppen von Eigenschaften', 'Dichte und Leichtbau', 'Wärmeausdehnung', 'Elektrische Leitfähigkeit', 'Wärmeleitfähigkeit'])
+    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  await expectCleanPage(page, 'Thema')
+
+  // Frage 109 (Titan): kein Bild unter der Frage, im Ergebnis die Dichte der Metalle, größte oben, Werte aus der Tabelle
+  await page.goto('./#/ueben/wk-eigenschaften/1-505450')
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(page.getByTestId('wk-figure')).toHaveCount(0)
+  await solveWholeTask(page)
+  const bars = page.locator('[data-testid="wk-figure"][data-kind="property"] [data-testid="property-bars"]')
+  await expect(bars).toHaveAttribute('data-quantity', 'dichte')
+  await expect(bars.locator('[data-bar]')).toHaveCount(5)
+  await expect(bars.locator('[data-bar]').first()).toHaveAttribute('data-bar', 'Cu')
+  await expect(bars.locator('[data-bar="Ti"]')).toHaveAttribute('data-value', '4.51')
+  await expectCleanPage(page, 'Ergebnis')
+
+  // Lernkarten: Dichte mit Wasser zum Vergleich, Leitfähigkeit mit Isolatoren
+  await page.goto('./#/karten/wk-eigenschaften/wk-ek-dichte')
+  await expect(page.getByTestId('property-water')).toBeVisible()
+  await expectCleanPage(page, 'Karte Dichte')
+  await page.goto('./#/karten/wk-eigenschaften/wk-ek-elektrisch')
+  await expect(page.locator('[data-quantity="leitfaehigkeit"]')).toHaveCount(2)
+  await expect(page.locator('[data-bar="pvc"]')).toContainText('Isolator')
+  await expectCleanPage(page, 'Karte Leitfähigkeit')
+  expect(errors).toEqual([])
+})
+
 test('Zugversuch (Schritt 4a-1): σ-ε-Kurve mit Lupe, Stellen und Bereiche antippen, Rechnung, Lernkarte', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/wk-zugversuch')

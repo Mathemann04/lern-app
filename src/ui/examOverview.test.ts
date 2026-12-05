@@ -52,11 +52,19 @@ describe('Klausuraufgaben im Katalog', () => {
     expect(zustand.skip).toContain('begriffe')
     expect(zustand.skip).not.toContain('typen')
     expect(sel.skipParts.find((p) => p.course === 'wk-hebelgesetz')!.skip).toContain('prozent')
-    // Aufgabe 1: alle Unterthemen der Werkstoffgruppen, kein Thema der Zustandsdiagramme
+    // Aufgabe 1: alle Unterthemen der Werkstoffgruppen und seit Schritt 5a-1 die Gruppen von Eigenschaften, kein Thema der
+    // Zustandsdiagramme
     const first = topicsSelection(wk, rows[0].topics!)!
-    expect(first.skipParts).toEqual([{ course: 'wk-gruppen', skip: [] }])
+    expect(first.skipParts).toEqual([
+      { course: 'wk-gruppen', skip: [] },
+      { course: 'wk-eigenschaften', skip: ['dichte', 'ausdehnung', 'elektrisch', 'waerme'] },
+    ])
     expect(first.skipCourses).toContain('wk-hebelgesetz')
-    expect(topicsSelection(wk, [{ course: 'wk-eigenschaften', parts: [] }])).toBeNull()
+    // Aufgabe 2 (noch nicht fertig): „Themen üben“ übt die Kennwerte ohne die Gruppen von Eigenschaften
+    const second = topicsSelection(wk, rows[1].topics!)!
+    expect(second.skipParts).toEqual([{ course: 'wk-eigenschaften', skip: ['gruppen'] }])
+    expect(second.skipCourses).toContain('wk-gruppen')
+    expect(topicsSelection(wk, [{ course: 'wk-haerte', parts: [] }])).toBeNull()
     // Aufgabe 3 (seit Schritt 4c spielbar) übt die Unterthemen des Zugversuchs, aus denen sie besteht
     expect(rows[2].ready).toBe(true)
     const zug = topicsSelection(wk, rows[2].topics!)!.skipParts

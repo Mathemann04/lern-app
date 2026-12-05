@@ -3,7 +3,7 @@
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
 Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026), **4b-1 fertig**
-(01.12.2026), **4b-2 fertig** (02.12.2026), **4c fertig** (04.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 5 („Eigenschaften und Kennwerte“ mit Klausuraufgaben 1 und 2). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+(01.12.2026), **4b-2 fertig** (02.12.2026), **4c fertig** (04.12.2026), Schritt 5 geteilt, **5a-1 fertig** (05.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 5a-2 (Rechnungen zu „Eigenschaften und Kennwerte“ mit Bildern). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -668,7 +668,29 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      Werte und Lösungswege aus den Schritten des Themas; Antworten erst nach „Auf Papier gelöst“. Im Klausur-Überblick ist Aufgabe 3
      jetzt spielbar, „Themen üben“ wählt die Unterthemen „Spannung, Dehnung und Hooke“, „Kennwerte aus Kurve und
      Messwerten“ sowie „Proben und Schraubenklassen“.
-5. **Eigenschaften und Kennwerte:** Kennwerttabelle vollständig, Thema, Klausuraufgaben 1 und 2.
+5. **Eigenschaften und Kennwerte**, geteilt (05.12.2026, Sitzung entschieden: das Thema ist so groß wie der Zugversuch):
+   - **5a-1 (fertig, 05.12.2026, lokal ohne GitHub):** Kennwerttabelle vollständig: reine Metalle mit $\alpha$, $\rho_\text{el}$ (daraus
+     $\kappa$) und $\lambda$ (CRC Handbook über die Datenseiten der Wikipedia, gegengeprüft in `materials.test.ts`), dazu neun weitere
+     Werkstoffe mit typischem Wert und Spanne (PE-HD, PP, PA 6, PVC, Aluminiumoxid-Keramik, Fensterglas, Nadelholz, Edelstahl
+     X5CrNi18-10, Invar). Thema „Eigenschaften und Kennwerte“ (`wk-eigenschaften`) spielbar in drei Stufen mit fünf Unterthemen (Gruppen
+     von Eigenschaften, Dichte und Leichtbau, Wärmeausdehnung, Elektrische Leitfähigkeit, Wärmeleitfähigkeit): 75 Wissensfragen (25 je
+     Stufe; Auswahl, „Wähle alle richtigen“, Zuordnen, Ordnen; Alltagsfälle und kleine Rechnungen in einem Schritt, alle Zahlen aus der
+     Tabelle), 61 Denkfehler, neues Bild „Kennwert-Balken“ (`wk-kw`: größter Wert oben, bei der Dichte Wasser als gestrichelte Linie,
+     Isolatoren ohne Balken mit „Isolator“; jede Frage zum Ordnen zeigt genau ihre Werkstoffe) im Ergebnis und auf vier Lernkarten, sechs
+     Lernkarten, gezieltes Üben. Klausur-Überblick: „Themen üben“ nimmt bei Aufgabe 1 die Gruppen von Eigenschaften dazu, bei Aufgabe 2
+     die vier Kennwerte (beide Aufgaben kommen in 5c). Abweichungen vom Plan: Leitfähigkeit als $\kappa$ linear statt $\rho_\text{el}$
+     logarithmisch (für die Reihenfolgen reicht das, Isolatoren liegen viele Zehnerpotenzen darunter); Keramik dehnt sich nur „meist“ am
+     wenigsten aus; Titan gegen Keramik nie bei Ausdehnung oder Wärmeleitung (zu nah beieinander). Das Skript (PDF) ließ sich in der
+     Sitzung nicht öffnen: alle Inhalte aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und der Kennwerttabelle. Ursachen und Alltagsfälle
+     aus dem Skript (Schwingung der Atome, freie Elektronen, Freileitung, Eiswürfel) schon in den Grundlagen, einfach gefragt; Ergänzungen
+     erst ab Vertiefung und in WERKSTOFFKUNDE.md aufgeführt. Inhaltliche Prüfung: fünf fachliche Fehler (u. a. ein falscher Hinweis zu
+     Metall und Keramik, Magnesium „am stärksten“), rund 30 Erklärungen und fünf Hinweise, die die Antwort verrieten, und falsch
+     zugeordnete Denkfehler in Frage 323 behoben.
+   - **5a-2:** Rechnungen (Rechenschemata 1 bis 5 und 11: Dichte und Masse, Gewichtsersparnis in %, neue Länge, Widerstand und
+     Querschnitt, Leiterwechsel in zwei Stufen, Wärmestrom durch eine Wand, Wiedemann-Franz) mit Rechenfehlern und den Bildern „Stab vor
+     und nach dem Erwärmen“, „Leiter“ und „Wand“.
+   - **5b:** Bilder mit Bewegung auf Knopfdruck: Freileitung mit wachsendem Durchhang, Becken mit Würfeln (schwimmt oder sinkt).
+   - **5c:** Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
 7. **Kerbschlagbiegeversuch** mit Klausuraufgabe 5 (rückwärts wie die Musteraufgabe).
 8. **Schwingfestigkeit** (8a) und **Zerstörungsfreie Prüfung** (8b) mit Klausuraufgabe 6.

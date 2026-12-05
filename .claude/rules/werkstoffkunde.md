@@ -246,3 +246,5 @@ haben die Skripte nicht: nur aus diesen Dateien schreiben, Unklares als Frage in
   (Schritt 3b-2)“ (`2-10009`, `3-10002`; ältere Nummern der Stufen 2 und 3 seit 3b-2 verschoben).
 - Klausurmodus seit 3c (Karte, Überblick, Klausuraufgaben 9 und seit 4c 3 in `wk/exam/`): Notizen in `klausur.md`. Noch nicht: freier Modus, Galerie.
 - Zugversuch seit 4a-1 (`wk/tensile.ts`, σ-ε-Kurve mit Lupe, Thema `wk-zugversuch`): Notizen in `werkstoffkunde-zugversuch.md`.
+- Eigenschaften und Kennwerte seit 5a-1 (Kennwerttabelle vollständig, Bild „Kennwert-Balken“ `wk-kw`, Thema `wk-eigenschaften`): Notizen in
+  `werkstoffkunde-eigenschaften.md`.

@@ -4,6 +4,7 @@ import { type QuizCourseEngine, type QuizTopic, topicEngine } from '../quiz/topi
 import type { Explanation, Misconception, MisconceptionName, QuestionBank } from '../quiz/types.ts'
 import { createRng } from '../random/rng.ts'
 import type { Level } from '../tasks/taskNumber.ts'
+import { EIGENSCHAFTEN_BANK } from './bank/eigenschaften.ts'
 import { GRUPPEN_BANK } from './bank/gruppen.ts'
 import { HEBEL_BANK } from './bank/hebel.ts'
 import { ZUG_BANK } from './bank/zug.ts'
@@ -27,6 +28,8 @@ import { ZUG_CONVERT_GENERATORS } from './generators/zugUmrechnen.ts'
 import { ZUG_COMPARE_GENERATORS } from './generators/zugVergleich.ts'
 import { ZUG_TRUE_GENERATORS } from './generators/zugWahre.ts'
 import { ZUG_TAP_GENERATORS } from './generators/zugTippen.ts'
+import { EIGENSCHAFTEN_MISCONCEPTIONS } from './misconceptions/eigenschaften.ts'
+import { EIGENSCHAFTEN_WHY } from './misconceptions/eigenschaftenWhy.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
 import { GRUPPEN_WHY } from './misconceptions/gruppenWhy.ts'
 import { HEBEL_MISCONCEPTIONS } from './misconceptions/hebel.ts'
@@ -62,6 +65,7 @@ const BANKS: readonly { readonly bank: QuestionBank; readonly misconceptions: re
   { bank: ZUSTAND_BANK, misconceptions: ZUSTAND_MISCONCEPTIONS, why: ZUSTAND_WHY },
   { bank: HEBEL_BANK, misconceptions: HEBEL_MISCONCEPTIONS, why: HEBEL_WHY },
   { bank: ZUG_BANK, misconceptions: ZUG_MISCONCEPTIONS, why: ZUG_WHY },
+  { bank: EIGENSCHAFTEN_BANK, misconceptions: EIGENSCHAFTEN_MISCONCEPTIONS, why: EIGENSCHAFTEN_WHY },
 ]
 
 export const WK_TOPICS: readonly QuizTopic[] = BANKS.map(({ bank, misconceptions, why }) => ({

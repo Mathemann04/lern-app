@@ -1,0 +1,76 @@
+import type { MisconceptionName } from '../../quiz/types.ts'
+
+const T = String.raw
+
+// Typische Denkfehler im Thema „Eigenschaften und Kennwerte“ (M5 Schritt 5a-1, docs/WERKSTOFFKUNDE.md Kapitel 2 Teil 1,
+// „Denkfehler“ und „Rechenschemata“): Name und falsche Aussage. Die Erklärungen stehen in eigenschaftenWhy.ts. Denkfehler stehen
+// nur als falsche Antwort da, nie als Tatsache (Regeln §7).
+
+export const EIGENSCHAFTEN_MISCONCEPTIONS: readonly MisconceptionName[] = [
+  // Gruppen von Eigenschaften
+  { id: 'wk-mis-ek-gruppe-verwechselt', name: 'Gruppe einer Eigenschaft verwechselt', wrongText: 'Die vier Gruppen von Eigenschaften überschneiden sich: Fast jede Eigenschaft gehört zu mehreren.' },
+  { id: 'wk-mis-ek-umformen-mechanisch', name: 'Umformbarkeit als mechanisch-technologische Eigenschaft', wrongText: 'Die Umformbarkeit gehört zu den mechanisch-technologischen Eigenschaften, weil dabei Kräfte wirken.' },
+  { id: 'wk-mis-ek-chemisch-physikalisch', name: 'Beständigkeit als physikalische Eigenschaft', wrongText: 'Korrosions- und Oxidationsbeständigkeit sind physikalische Eigenschaften.' },
+  { id: 'wk-mis-ek-physikalisch-mechanisch', name: 'Physikalische Größe als mechanische Eigenschaft', wrongText: 'Dichte und Wärmeausdehnung gehören zu den mechanisch-technologischen Eigenschaften.' },
+  { id: 'wk-mis-ek-umformen-schmelzen', name: 'Umformen mit Schmelze', wrongText: 'Beim Umformen wird der Werkstoff geschmolzen und in eine Form gegossen.' },
+  { id: 'wk-mis-ek-verfahren-verwechselt', name: 'Zerspanen und Umformen verwechselt', wrongText: 'Beim Zerspanen wird der Werkstoff ohne Späne plastisch in eine neue Form gedrückt.' },
+  { id: 'wk-mis-ek-eine-eigenschaft', name: 'Eine Eigenschaft entscheide', wrongText: 'Eine einzige passende Eigenschaft reicht, damit ein Werkstoff für ein Bauteil geeignet ist.' },
+  { id: 'wk-mis-ek-begriffe-mechanisch', name: 'Mechanische Begriffe verwechselt', wrongText: 'Festigkeit, Härte, Elastizität und Zähigkeit sind verschiedene Wörter für dasselbe.' },
+  { id: 'wk-mis-ek-haerte-festigkeit', name: 'Härte gleich Festigkeit', wrongText: 'Härte und Festigkeit sind dasselbe.' },
+  { id: 'wk-mis-ek-zaehigkeit-haerte', name: 'Zäh gleich hart', wrongText: 'Ein harter Werkstoff ist immer auch zäh.' },
+  { id: 'wk-mis-ek-steif-zaeh', name: 'Steif heiße zäh', wrongText: 'Ein sehr steifer Werkstoff ist immer auch zäh.' },
+  { id: 'wk-mis-ek-festigkeit-bruch', name: 'Festigkeit nur als Bruchspannung', wrongText: 'Festigkeit meint nur die Spannung, bei der das Bauteil bricht.' },
+  { id: 'wk-mis-ek-hart-oder-zaeh', name: 'Hart oder zäh, nie beides', wrongText: 'Ein Bauteil kann nur entweder hart oder zäh sein.' },
+  { id: 'wk-mis-ek-elastisch-bleibend', name: 'Elastisch heiße bleibend', wrongText: 'Elastisch heißt: Die Verformung bleibt nach dem Entlasten erhalten.' },
+  { id: 'wk-mis-ek-zaeh-elastisch', name: 'Zähigkeit aus elastischer Verformung', wrongText: 'Zähigkeit ist die Energie, die ein Werkstoff elastisch aufnimmt und wieder abgibt.' },
+  { id: 'wk-mis-ek-verschleiss-zaehigkeit', name: 'Verschleiß und Zähigkeit verwechselt', wrongText: 'Gegen Verschleiß hilft vor allem eine hohe Zähigkeit.' },
+  // Dichte und Leichtbau
+  { id: 'wk-mis-ek-kunststoff-schwimmt', name: 'Alle Kunststoffe schwimmen', wrongText: 'Alle Kunststoffe schwimmen auf Wasser.' },
+  { id: 'wk-mis-ek-leichtmetall-schwimmt', name: 'Leichtmetall schwimme', wrongText: 'Leichtmetalle sind leichter als Wasser und schwimmen.' },
+  { id: 'wk-mis-ek-titan-schwer', name: 'Titan als Schwermetall', wrongText: 'Titan ist ein Schwermetall.' },
+  { id: 'wk-mis-ek-masse-kehrwert', name: 'Massenverhältnis umgedreht', wrongText: 'Bei gleichem Volumen verhalten sich die Massen umgekehrt wie die Dichten.' },
+  { id: 'wk-mis-ek-differenz-verhaeltnis', name: 'Unterschied statt Verhältnis', wrongText: 'Wievielmal schwerer ein Teil ist, gibt der Unterschied der Dichten an.' },
+  { id: 'wk-mis-ek-dichte-groesse', name: 'Dichte hänge von der Größe ab', wrongText: 'Ein großes Stück hat eine größere Dichte als ein kleines aus demselben Werkstoff.' },
+  { id: 'wk-mis-ek-keramik-schwer', name: 'Keramik schwerer als Stahl', wrongText: 'Keramik hat eine größere Dichte als Stahl.' },
+  { id: 'wk-mis-ek-reihe-dichte', name: 'Reihenfolge der Dichten verwechselt', wrongText: 'Aluminium hat eine größere Dichte als Titan.' },
+  { id: 'wk-mis-ek-dichte-festigkeit', name: 'Dichte sage etwas über die Festigkeit', wrongText: 'Aus der Dichte eines Werkstoffs kann man ablesen, wie fest er ist.' },
+  { id: 'wk-mis-ek-bezug-neu', name: 'Ersparnis auf den neuen Werkstoff bezogen', wrongText: 'Die Gewichtsersparnis bezieht man auf das neue, leichtere Teil.' },
+  { id: 'wk-mis-ek-anteil-statt-ersparnis', name: 'Anteil und Ersparnis verwechselt', wrongText: 'Das Verhältnis der beiden Massen ist schon die Ersparnis.' },
+  { id: 'wk-mis-ek-faktor-aenderung', name: 'Faktor statt Änderung', wrongText: T`Ein Teil, das $2{,}9$-mal so schwer ist, ist um $290\,\%$ schwerer.` },
+  // Wärmeausdehnung
+  { id: 'wk-mis-ek-atome-wachsen', name: 'Atome wachsen beim Erwärmen', wrongText: 'Beim Erwärmen werden die Atome selbst größer.' },
+  { id: 'wk-mis-ek-kunststoff-wenig', name: 'Kunststoff dehne sich wenig', wrongText: 'Kunststoff dehnt sich beim Erwärmen weniger aus als Metall.' },
+  { id: 'wk-mis-ek-keramik-viel', name: 'Keramik dehne sich stark', wrongText: 'Keramik dehnt sich beim Erwärmen stärker aus als Metall.' },
+  { id: 'wk-mis-ek-reihe-ausdehnung', name: 'Reihenfolge der Ausdehnung verwechselt', wrongText: 'Stahl dehnt sich beim Erwärmen stärker aus als Aluminium.' },
+  { id: 'wk-mis-ek-dicht-dehnt', name: 'Große Dichte, große Ausdehnung', wrongText: 'Je größer die Dichte eines Metalls, desto stärker dehnt es sich aus.' },
+  { id: 'wk-mis-ek-kalt-dehnt', name: 'Ausdehnung beim Abkühlen', wrongText: 'Beim Abkühlen dehnen sich Metalle aus.' },
+  { id: 'wk-mis-ek-durchhang-winter', name: 'Durchhang im Winter am größten', wrongText: 'Eine Freileitung hängt im Winter tiefer durch als im Sommer.' },
+  { id: 'wk-mis-ek-laenge-egal', name: 'Verlängerung unabhängig von der Länge', wrongText: 'Wie stark sich ein Stab beim Erwärmen verlängert, hängt nicht von seiner Länge ab.' },
+  { id: 'wk-mis-ek-kelvin-plus', name: 'Temperaturänderung in Kelvin um 273 größer', wrongText: 'Eine Temperaturänderung ist in Kelvin um 273 größer als in Grad Celsius.' },
+  { id: 'wk-mis-ek-vorzeichen', name: 'Vorzeichen der Temperaturänderung', wrongText: 'Beim Erwärmen ist die Temperaturänderung negativ.' },
+  { id: 'wk-mis-ek-bohrung-kleiner', name: 'Bohrung werde beim Erwärmen kleiner', wrongText: 'Beim Erwärmen wird ein Loch in einem Bauteil kleiner, weil sich der Werkstoff hineindehnt.' },
+  // Elektrische Leitfähigkeit
+  { id: 'wk-mis-ek-atomruempfe-wandern', name: 'Atomrümpfe tragen den Strom', wrongText: 'In einem Metall tragen die wandernden Atomrümpfe den Strom.' },
+  { id: 'wk-mis-ek-reihe-leitfaehigkeit', name: 'Reihenfolge der Leitfähigkeit verwechselt', wrongText: 'Eisen leitet Strom besser als Aluminium.' },
+  { id: 'wk-mis-ek-widerstand-leitet', name: 'Großer spezifischer Widerstand, gute Leitung', wrongText: 'Ein großer spezifischer Widerstand bedeutet eine gute Leitfähigkeit.' },
+  { id: 'wk-mis-ek-schwer-leitet', name: 'Große Dichte, gute Leitung', wrongText: 'Je größer die Dichte eines Metalls, desto besser leitet es Strom.' },
+  { id: 'wk-mis-ek-isolator-etwas', name: 'Isolatoren leiten nur etwas schlechter', wrongText: 'Kunststoff leitet Strom nur etwas schlechter als Metall.' },
+  { id: 'wk-mis-ek-rho-verwechselt', name: 'Dichte und spezifischer Widerstand verwechselt', wrongText: T`Dichte und spezifischer Widerstand sind dasselbe, beide heißen $\rho$.` },
+  { id: 'wk-mis-ek-dick-widerstand', name: 'Dicker Draht, mehr Widerstand', wrongText: 'Ein dickerer Draht hat einen größeren Widerstand.' },
+  { id: 'wk-mis-ek-lang-widerstand', name: 'Langer Draht, weniger Widerstand', wrongText: 'Ein längerer Draht hat einen kleineren Widerstand.' },
+  { id: 'wk-mis-ek-al-weniger-querschnitt', name: 'Aluminiumleiter brauche weniger Querschnitt', wrongText: 'Ein Aluminiumleiter braucht für denselben Widerstand weniger Querschnitt als ein Kupferleiter.' },
+  { id: 'wk-mis-ek-querschnitt-vergessen', name: 'Beim Leiterwechsel nur die Dichten verglichen', wrongText: 'Die Massen zweier Leitungen mit gleichem Widerstand verhalten sich wie die Dichten.' },
+  { id: 'wk-mis-ek-mm2-umrechnen', name: T`$\mathrm{mm^2}$ falsch in $\mathrm{m^2}$ umgerechnet`, wrongText: T`$1\,\mathrm{mm^2}$ sind $10^{-3}\,\mathrm{m^2}$.` },
+  // Wärmeleitung
+  { id: 'wk-mis-ek-elektrisch-gegen-waerme', name: 'Gute elektrische, schlechte Wärmeleitung', wrongText: 'Wer Strom gut leitet, leitet Wärme schlecht.' },
+  { id: 'wk-mis-ek-reihe-waerme', name: 'Reihenfolge der Wärmeleitung verwechselt', wrongText: 'Eisen leitet Wärme besser als Aluminium.' },
+  { id: 'wk-mis-ek-edelstahl-eisen', name: 'Edelstahl leite Wärme wie Eisen', wrongText: 'Edelstahl leitet Wärme etwa so gut wie Eisen.' },
+  { id: 'wk-mis-ek-isolator-waerme', name: 'Kunststoff leite Wärme gut', wrongText: 'Kunststoff leitet Wärme ähnlich gut wie Metall.' },
+  { id: 'wk-mis-ek-metall-kaelter', name: 'Metall sei kälter', wrongText: 'Metall fühlt sich kalt an, weil es kälter ist als Holz im selben Raum.' },
+  { id: 'wk-mis-ek-dicke-wand', name: 'Dicke Wand, mehr Wärmestrom', wrongText: 'Eine dickere Wand lässt mehr Wärme durch.' },
+  { id: 'wk-mis-ek-temperatur-statt-differenz', name: 'Temperatur statt Temperaturunterschied', wrongText: 'Für die Wärmeausdehnung und den Wärmestrom durch eine Wand zählt die Temperatur selbst, nicht der Temperaturunterschied.' },
+  { id: 'wk-mis-ek-wf-alle', name: 'Wiedemann-Franz für alle Werkstoffe', wrongText: 'Wiedemann-Franz gilt für alle Werkstoffe, auch für Keramik und Kunststoff.' },
+  { id: 'wk-mis-ek-wf-differenz', name: 'Unterschied statt Temperatur', wrongText: T`In $\lambda = L\,\kappa\,T$ setzt man einen Temperaturunterschied ein.` },
+  { id: 'wk-mis-ek-kelvin-minus', name: 'Kelvin falsch umgerechnet', wrongText: 'Von Grad Celsius in Kelvin rechnet man, indem man 273 abzieht.' },
+  { id: 'wk-mis-ek-wf-celsius', name: 'Grad Celsius in Wiedemann-Franz', wrongText: T`In $\lambda = L\,\kappa\,T$ setzt man die Temperatur in Grad Celsius ein.` },
+]

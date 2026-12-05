@@ -295,6 +295,8 @@ export const WK_GRUPPEN = 'wk-gruppen'
 export const WK_ZUSTAND = 'wk-zustandsdiagramme'
 export const WK_HEBEL = 'wk-hebelgesetz'
 export const WK_ZUG = 'wk-zugversuch'
+// seit Schritt 5a-1
+export const WK_EIGENSCHAFTEN = 'wk-eigenschaften'
 export const ATOMBAU = 'chem-atombau'
 export const STOFFMENGE = 'chem-stoffmenge'
 export const GLEICHUNGEN = 'chem-gleichungen'
@@ -1353,6 +1355,37 @@ const hebelParts: CoursePart[] = [
   { id: 'festigkeit', title: 'Festigkeit über der Zusammensetzung', levels: [1, 2, 3] },
 ]
 
+// Eigenschaften und Kennwerte (M5 Schritt 5a-1): Wissensfragen mit dem Bild „Kennwert-Balken“; Rechnungen kommen in 5a-2
+const eigenschaftenLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    title: 'Eigenschaften den vier Gruppen zuordnen, Härte, Zähigkeit und Elastizität, Metalle nach Dichte, Wärmeausdehnung, elektrischer und Wärmeleitfähigkeit ordnen, Leicht- oder Schwermetall, was schwimmt, warum Metall beim Erwärmen wächst, Freileitung und Gleise, Isolatoren, freie Elektronen, Eiswürfel und Kochtopf',
+    examples: [String.raw`\rho = \frac{m}{V}`, String.raw`\kappa = \frac{1}{\rho_\text{el}}`],
+  },
+  {
+    level: 2,
+    available: true,
+    title: 'Fertigungsverfahren erkennen, Zahnrad mit hartem Rand und zähem Kern, Versagen und Festigkeit, Dichten quer durch Metall, Keramik und Kunststoff, Würfel aus Wolfram und Magnesium, Kunststoffe im Wasser trennen, doppelte Länge und Temperaturänderung in Kelvin, Invar, Querschnitt einer Aluminiumleitung, Widerstand eines Drahts, Wärmestrom durch eine Wand, Edelstahl gegen Eisen',
+    examples: [String.raw`\Delta l = l_0\,\alpha\,\Delta T`, String.raw`R = \rho_\text{el}\,\frac{l}{A}`],
+  },
+  {
+    level: 3,
+    available: true,
+    title: 'Werkstoff für ein Bauteil wählen, Ersparnis beim Wechsel von Eisen zu Aluminium, Schiff aus Stahl, Titan im Flugzeug, Stahlbolzen in Aluminium, Fugen in Brücken, Freileitung montieren, Querschnitt und Masse beim Leiterwechsel, Einheit des spezifischen Widerstands, Wiedemann-Franz: wofür und mit welcher Temperatur',
+    examples: [String.raw`\lambda = L\,\kappa\,T`, String.raw`Q = \lambda\,A\,\frac{\Delta T}{\Delta x}\,t`],
+  },
+]
+
+// Unterthemen von „Eigenschaften und Kennwerte“: die vier Gruppen von Eigenschaften und die vier physikalischen Größen
+const eigenschaftenParts: CoursePart[] = [
+  { id: 'gruppen', title: 'Gruppen von Eigenschaften', levels: [1, 2, 3] },
+  { id: 'dichte', title: 'Dichte und Leichtbau', levels: [1, 2, 3] },
+  { id: 'ausdehnung', title: 'Wärmeausdehnung', levels: [1, 2, 3] },
+  { id: 'elektrisch', title: 'Elektrische Leitfähigkeit', levels: [1, 2, 3] },
+  { id: 'waerme', title: 'Wärmeleitfähigkeit', levels: [1, 2, 3] },
+]
+
 // Zugversuch (M5 Schritt 4a-1): σ-ε-Kurve mit Lupe zum Antippen, Spannung, Dehnung und Hooke
 const zugLevels: LevelPreview[] = [
   {
@@ -2007,7 +2040,7 @@ export const SUBJECTS: readonly Subject[] = [
     // spielbares Thema stehen auf der Seite des Fachs unter „Demnächst“
     id: 'werkstoffkunde',
     title: 'Werkstoffkunde',
-    description: 'Werkstoffgruppen und Zustandsdiagramme; bald Eigenschaften, Prüfung, Gefüge und Stahl',
+    description: 'Werkstoffgruppen, Eigenschaften, Zugversuch und Zustandsdiagramme; bald Prüfung, Gefüge und Stahl',
     icon: 'material',
     tone: 'cyan',
     levelNames: ['Grundlagen', 'Vertiefung', 'Klausurniveau'],
@@ -2020,8 +2053,32 @@ export const SUBJECTS: readonly Subject[] = [
       reviewQuestions: true,
       mockNote: 'Die Probeklausur „Kapitel 1 bis 7“ (45 Minuten, 50 Punkte) kommt, sobald ihre Klausuraufgaben da sind, die ganze (90 Minuten, 100 Punkte) mit den Kapiteln 8 bis 14.',
       blocks: [
-        { task: 1, title: 'Werkstoffe einordnen und wählen', points: [6, 6], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_GRUPPEN, parts: [] }], where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften', ready: false },
-        { task: 2, title: 'Kennwerte rechnen', points: [8, 8], tone: 'cyan', icon: 'materialTree', practice: null, where: 'Kapitel 2: Eigenschaften und Kennwerte', ready: false },
+        // Themen seit Schritt 5a-1; spielbar als Klausuraufgabe erst mit 5c
+        {
+          task: 1,
+          title: 'Werkstoffe einordnen und wählen',
+          points: [6, 6],
+          tone: 'cyan',
+          icon: 'materialTree',
+          practice: null,
+          topics: [
+            { course: WK_GRUPPEN, parts: [] },
+            { course: WK_EIGENSCHAFTEN, parts: ['gruppen'] },
+          ],
+          where: 'Kapitel 1 und 2: Werkstoffgruppen, Eigenschaften',
+          ready: false,
+        },
+        {
+          task: 2,
+          title: 'Kennwerte rechnen',
+          points: [8, 8],
+          tone: 'cyan',
+          icon: 'materialTree',
+          practice: null,
+          topics: [{ course: WK_EIGENSCHAFTEN, parts: ['dichte', 'ausdehnung', 'elektrisch', 'waerme'] }],
+          where: 'Kapitel 2: Eigenschaften und Kennwerte',
+          ready: false,
+        },
         { task: 3, title: 'Zugversuch', points: [10, 10], tone: 'cyan', icon: 'materialTree', practice: null, topics: [{ course: WK_ZUG, parts: ['hooke', 'kennwerte', 'proben'] }], where: 'Kapitel 2: Zugversuch', ready: true },
         { task: 4, title: 'Härteprüfung', points: [6, 6], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Härteprüfung', ready: false },
         { task: 5, title: 'Kerbschlagbiegeversuch', points: [8, 8], tone: 'orange', icon: 'testing', practice: null, where: 'Kapitel 2: Kerbschlagbiegeversuch', ready: false },
@@ -2071,7 +2128,18 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: gruppenParts,
           },
-          comingSoon('wk-eigenschaften', 'Eigenschaften und Kennwerte', 'Dichte, Wärmeausdehnung, elektrische Leitfähigkeit, Wärmeleitung', 'materialTree'),
+          // spielbar seit Schritt 5a-1 (Wissensfragen; Rechnungen folgen in 5a-2)
+          {
+            id: WK_EIGENSCHAFTEN,
+            title: 'Eigenschaften und Kennwerte',
+            description: 'Vier Gruppen von Eigenschaften, Festigkeit, Härte, Elastizität und Zähigkeit, Dichte, Wärmeausdehnung, elektrische Leitfähigkeit und Wärmeleitung mit ihren Reihenfolgen',
+            icon: 'materialTree',
+            cards: WK_EIGENSCHAFTEN,
+            levels: eigenschaftenLevels,
+            free: false,
+            focus: true,
+            parts: eigenschaftenParts,
+          },
           // spielbar seit Schritt 4a-1 (Maschine seit 4a-2c, Proben und Schrauben seit 4b-1, Werkstoffe vergleichen seit 4b-2)
           {
             id: WK_ZUG,

@@ -193,6 +193,10 @@ Eigenschaften zusammen entscheiden über die Eignung) und die Schraubenklassen (
     (Ti gegen Keramik nicht abfragen, die Werte liegen dicht beieinander); dieselbe
     Reihenfolge wie bei der elektrischen Leitfähigkeit (Wiedemann-Franz: gute elektrische
     heißt gute Wärmeleitung). Eiswürfel schmilzt auf Aluminium schneller als auf Holz.
+  - **Ergänzungen der App** (ab Vertiefung, `ref: Ergänzung`, M5 Schritt 5a-1): Kunststoffe im Wasserbad trennen;
+    ein Stahlschiff schwimmt, weil der Rumpf mit Luft mehr Wasser verdrängt; Festigkeit je Masse im Leichtbau (Titan im
+    Flugzeug); eine Bohrung wächst beim Erwärmen mit (Stahlbolzen in Aluminium); Fugen in Brücken; Freileitung im Sommer
+    nicht zu straff montieren; Metall fühlt sich kälter an als Holz gleicher Temperatur (schnellere Wärmeleitung).
 - **Zerstörende Prüfung**: Zug-, Härte-, Kerbschlagbiege-, Ermüdungsversuch.
 - **Zugversuch**: Maschine (Lastrahmen, Fahrtraverse und untere Traverse, Motor, Steuerung,
   Software, Handbedienung; Zubehör Kraftmesszelle, Spannzeug, Dehnungsmessgerät

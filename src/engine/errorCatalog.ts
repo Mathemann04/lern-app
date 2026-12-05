@@ -30,6 +30,7 @@ import { GRUPPEN_MISCONCEPTIONS } from './wk/misconceptions/gruppen.ts'
 import { ZUSTAND_MISCONCEPTIONS } from './wk/misconceptions/zustand.ts'
 import { HEBEL_MISCONCEPTIONS } from './wk/misconceptions/hebel.ts'
 import { ZUG_MISCONCEPTIONS } from './wk/misconceptions/zug.ts'
+import { EIGENSCHAFTEN_MISCONCEPTIONS } from './wk/misconceptions/eigenschaften.ts'
 
 // Typische Fehler aller Themen, mit Namen und Beispiel (für Fortschritt, Lernkarten und gezieltes
 // Üben). Die Ids sind über alle Themen eindeutig (Brüche mit der Vorsilbe „frac-", Umstellen mit
@@ -111,6 +112,8 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     ...ZUG_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zugversuch').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
+  // Eigenschaften und Kennwerte (Schritt 5a-1): bisher nur Wissensfragen
+  'wk-eigenschaften': EIGENSCHAFTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(
     Object.entries(MISCONCEPTIONS_BY_COURSE).map(([course, list]) => [
