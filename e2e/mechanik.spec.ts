@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3, 3b, 3c-1, 3c-2a): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -1291,23 +1291,68 @@ test('Mehrteilig mit Gelenk Stufe 5, mehrteilig.5-14: Streckenlast über dem Gel
 test('Mehrteilig mit Gelenk Stufe 5 frei: Folgefehler, Gelenkkraft gleich gerichtet, dann richtig', async ({ page }) => {
   test.setTimeout(90_000)
   const errors = collectErrors(page)
-  // Gelenkrahmen: F_By = 2F, F_Bx = −F, F_Ay = 2F, F_Ax = F, F_Gx = F, F_Gy = F
-  await page.goto('./#/frei/tm-lager/mehrteilig.5-212')
+  // Dreigelenkbogen: F_By = 3F, F_Bx = −2F, F_Ay = 3F, F_Ax = 2F, F_Gx = −2F, F_Gy = F (Nummer 212 ist seit Schritt 3c-2a eine
+  // Stehleiter)
+  await page.goto('./#/frei/tm-lager/mehrteilig.5-260')
   await expect(page.locator('math-field[data-ready]')).toHaveCount(6)
   await expectCleanPage(page, 'mehrteilig frei Stufe 5')
-  // F_By falsch (3F), alles andere damit richtig weitergerechnet
-  for (const [i, v] of ['3F', '-2F', 'F', '2F', '2F', '0'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
+  // F_By falsch (4F), alles andere damit richtig weitergerechnet
+  for (const [i, v] of ['4F', '-3F', '2F', '3F', '-3F', '2F'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText(/richtig weitergerechnet/)).toBeVisible()
   await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
   // alles richtig, nur F_Gx mit dem Vorzeichen des anderen Teils
-  for (const [i, v] of ['2F', '-F', '2F', 'F', '-F', 'F'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
+  for (const [i, v] of ['3F', '-2F', '3F', '2F', '2F', 'F'].entries()) await typeInto(page, `Dein Ergebnis von Teil ${i + 1}`, v)
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen gleich gerichtet.')).toBeVisible()
-  await typeInto(page, 'Dein Ergebnis von Teil 5', 'F')
+  await typeInto(page, 'Dein Ergebnis von Teil 5', '-2F')
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expectCleanPage(page, 'mehrteilig frei Stufe 5 gelöst')
+  expect(errors).toEqual([])
+})
+
+// Stehleiter mit Seil (Schritt 3c-2a): an der ganzen Leiter um einen Fuß, dann am Schenkel um G für die Seilkraft; Maßkette in a
+test('Mehrteilig Stufe 5, mehrteilig.5-18: Stehleiter mit Seil, mit Buchstaben gelöst', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/tm-lager/mehrteilig.5-18')
+  const figure = page.locator('[data-testid="statics"][data-kind="planar"]')
+  await expect(figure).toHaveCount(1)
+  await expect(figure.locator('[data-hinge]')).toHaveCount(1)
+  await expect(figure.locator('[data-tie]')).toHaveCount(1)
+  await expect(page.getByText('Berechne die Kräfte an der Stehleiter allgemein (mit Buchstaben)')).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-18 Stehleiter')
+  await solveStep(page)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('Womit anfangen?')).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-18 Start')
+  await solveWholeTask(page)
+  await expect(page.getByText(/^Kräfte an der Stehleiter/)).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-18 fertig')
+  expect(errors).toEqual([])
+})
+
+// frei: fünf Terme mit Brüchen (F_A = 4/3 F, F_B = 2/3 F, S = 1/2 F, F_Gx = −1/2 F, F_Gy = 2/3 F)
+test('Mehrteilig Stufe 5 frei, Stehleiter: Gelenkkraft gleich gerichtet, dann richtig', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/frei/tm-lager/mehrteilig.5-18')
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(5)
+  await expectCleanPage(page, 'Stehleiter frei')
+  // im Bruch erst mit „ArrowRight“ aus dem Nenner hinaus, dann F
+  const typeTerm = async (i: number, fraction: string) => {
+    await typeInto(page, `Dein Ergebnis von Teil ${i}`, fraction)
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.type('F')
+  }
+  for (const [i, v] of ['4/3', '2/3', '1/2', '1/2', '2/3'].entries()) await typeTerm(i + 1, v)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen gleich gerichtet.')).toBeVisible()
+  await typeTerm(4, '-1/2')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expectCleanPage(page, 'Stehleiter frei gelöst')
   expect(errors).toEqual([])
 })
 

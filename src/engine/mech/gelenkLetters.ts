@@ -97,9 +97,9 @@ const SIGN_NOTE = 'Gegen den Uhrzeigersinn positiv.'
 // ---------------------------------------------------------------- Gestalten im Raster (ein Schritt = a)
 
 type Seg = readonly [Pt, Pt]
-type LSup = { readonly s: SSupport; readonly part: Side }
+export type LSup = { readonly s: SSupport; readonly part: Side }
 // span: Stück der Streckenlast über dem Gelenk (0 links, 1 rechts)
-type LLoad = { readonly l: SLoad; readonly part: Side; readonly span?: Side }
+export type LLoad = { readonly l: SLoad; readonly part: Side; readonly span?: Side }
 
 type Geo = { readonly plan: string; readonly tag: string; readonly parts: readonly [readonly Seg[], readonly Seg[]]; readonly hinge: Pt; readonly sups: readonly LSup[] }
 
@@ -319,19 +319,24 @@ function spotsOf(g: Geo, part: Side): Spot[] {
   return out
 }
 
-type Placing = { readonly loads: LLoad[]; readonly codes: string[]; readonly taken: Pt[]; readonly lines: { x1: number; x2: number; y: number }[]; fKs: number[] }
+// slanted: Stellen der schrägen Kräfte, tails: Anfänge ihrer Pfeile (etwa ein Rasterschritt längs der Kraft zurück; seit 3c-2a, damit
+// sich Pfeile und Steigungsdreiecke zweier Kräfte nicht überdecken)
+type Placing = { readonly loads: LLoad[]; readonly codes: string[]; readonly taken: Pt[]; readonly lines: { x1: number; x2: number; y: number }[]; fKs: number[]; readonly slanted: Pt[]; readonly tails: Pt[] }
 
-const fLabel = (k: number) => (k === 1 ? 'F' : `${k}F`)
+export const fLabel = (k: number) => (k === 1 ? 'F' : `${k}F`)
 
 // eine Last auf einem Teil (null, wenn kein Platz ist)
 function placeOne(geo: Rng, g: Geo, part: Side, pl: Placing): boolean {
-  const spots = spotsOf(g, part).filter((s) => pl.taken.every((t) => dist(t, s.at) >= 1 - 1e-9) && pl.lines.every((l) => !(near(l.y, s.at.y) && s.at.x >= l.x1 - 1e-9 && s.at.x <= l.x2 + 1e-9)))
+  const spots = spotsOf(g, part).filter(
+    (s) => pl.taken.every((t) => dist(t, s.at) >= 1 - 1e-9) && pl.slanted.every((t) => dist(t, s.at) >= 2 - 1e-9) && pl.lines.every((l) => !(near(l.y, s.at.y) && s.at.x >= l.x1 - 1e-9 && s.at.x <= l.x2 + 1e-9)),
+  )
   const hSegs = g.parts[part].filter(isH)
   const kinds: string[] = []
   if (spots.some((s) => isH(s.seg))) kinds.push('F', 'F', 'F')
   if (spots.some((s) => !isH(s.seg) && !isV(s.seg))) kinds.push('F', 'F')
   if (spots.some((s) => isV(s.seg))) kinds.push('H', 'H')
-  if (spots.some((s) => isH(s.seg) && segLen(s.seg) >= 3)) kinds.push('Fs')
+  // schräge Kräfte mit Steigungsdreieck auf waagrechten Stäben (seit Schritt 3c-2a doppelt so oft und schon ab 2a langen Stäben)
+  if (spots.some((s) => isH(s.seg) && segLen(s.seg) >= 2)) kinds.push('Fs', 'Fs')
   if (spots.length > 0) kinds.push('M')
   if (hSegs.length > 0 && pl.lines.length === 0) kinds.push('q', 'q')
   if (kinds.length === 0) return false
@@ -352,6 +357,8 @@ function placeOne(geo: Rng, g: Geo, part: Side, pl: Placing): boolean {
         if (g.sups.some((x) => near(x.s.at.y, y) && x.s.at.x > s + 1e-9 && x.s.at.x < e - 1e-9)) continue
         if (near(g.hinge.y, y) && g.hinge.x > s - 1 + 1e-9 && g.hinge.x < e + 1 - 1e-9) continue
         if (pl.taken.some((t) => near(t.y, y) && t.x >= s - 1e-9 && t.x <= e + 1e-9)) continue
+        // Platz für den Pfeil einer schrägen Kraft auf demselben Stab (wie umgekehrt in roomy)
+        if (pl.slanted.some((t) => near(t.y, y) && t.x > s - 1.5 + 1e-9 && t.x < e + 1.5 - 1e-9)) continue
         starts.push({ s, l })
       }
     if (starts.length === 0) return false
@@ -363,9 +370,14 @@ function placeOne(geo: Rng, g: Geo, part: Side, pl: Placing): boolean {
     pl.codes.push(`${part}q${shape}${k}:${s}-${s + l}@${y}`)
     return true
   }
-  const pool = spots.filter((s) => (kind === 'H' ? isV(s.seg) : kind === 'M' ? true : kind === 'Fs' ? isH(s.seg) && segLen(s.seg) >= 3 : !isV(s.seg)))
-  // schräge Kräfte mit mehr Platz (ihr Pfeil mit Steigungsdreieck): 2a von Lagern, Gelenk und anderen Lasten
-  const roomy = kind === 'Fs' ? pool.filter((s) => [...g.sups.map((x) => x.s.at), g.hinge, ...pl.taken].every((t) => dist(t, s.at) >= 2 - 1e-9)) : pool
+  const pool = spots.filter((s) => (kind === 'H' ? isV(s.seg) : kind === 'M' ? true : kind === 'Fs' ? isH(s.seg) && segLen(s.seg) >= 2 : !isV(s.seg)))
+  // schräge Kräfte mit mehr Platz für ihren Pfeil mit Steigungsdreieck (über dem Stab): 2a von anderen Lasten, 1,5a von einer
+  // Streckenlast auf demselben Stab; zu Lagern und Gelenk reicht a wie bei allen Lasten (bis Schritt 3c-1 auch dort 2a: dann kamen
+  // schräge Kräfte fast nie vor)
+  const roomy =
+    kind === 'Fs'
+      ? pool.filter((s) => pl.taken.every((t) => dist(t, s.at) >= 2 - 1e-9) && pl.lines.every((l) => !near(l.y, s.at.y) || s.at.x <= l.x1 - 1.5 + 1e-9 || s.at.x >= l.x2 + 1.5 - 1e-9))
+      : pool
   if (roomy.length === 0) return false
   const spot = geo.pick(roomy)
   const at = spot.at
@@ -386,7 +398,14 @@ function placeOne(geo: Rng, g: Geo, part: Side, pl: Placing): boolean {
       [3, 4],
       [4, 3],
     ] as const)
-    dir = sloped(h, v, geo.chance(0.5) ? 1 : -1, -1)
+    const sx: 1 | -1 = geo.chance(0.5) ? 1 : -1
+    // Anfang des Pfeils; laufen zwei schräge Kräfte aufeinander zu, zeigt die zweite in dieselbe Richtung wie die erste
+    const tail = (d: SDir): Pt => P(at.x - 1.1 * ratToNumber(d.ux), at.y - 1.1 * ratToNumber(d.uy))
+    const clear = (d: SDir) => pl.tails.every((t) => dist(t, tail(d)) >= 1.5 - 1e-9)
+    dir = sloped(h, v, sx, -1)
+    if (!clear(dir) && clear(sloped(h, v, sx === 1 ? -1 : 1, -1))) dir = sloped(h, v, sx === 1 ? -1 : 1, -1)
+    pl.slanted.push(at)
+    pl.tails.push(tail(dir))
   } else dir = axis(geo.chance(0.15) ? 90 : 270)
   pl.loads.push({ l: { kind: 'force', label: fLabel(k), at, mag: force('F', k), dir }, part })
   pl.codes.push(`${part}${kind}${Math.round(thetaOf(dir))}@${at.x},${at.y}`)
@@ -425,7 +444,7 @@ function placeSpan(geo: Rng, g: Geo, pl: Placing): boolean {
 
 // zwei oder drei Lasten, jeder Teil mindestens eine (die Streckenlast über dem Gelenk zählt für beide)
 function placeLoads(geo: Rng, g: Geo): Placing | null {
-  const pl: Placing = { loads: [], codes: [], taken: [], lines: [], fKs: geo.shuffle([1, 2, 3]) }
+  const pl: Placing = { loads: [], codes: [], taken: [], lines: [], fKs: geo.shuffle([1, 2, 3]), slanted: [], tails: [] }
   const span = geo.chance(0.45) && placeSpan(geo, g, pl)
   const count = geo.pick([2, 2, 3])
   const order: Side[] = span ? [] : geo.shuffle([0, 1] as Side[])
@@ -453,7 +472,7 @@ type LScene = {
 
 // Richtung als Zahl (ohne Winkel im Bild: Steigungsdreiecke setzt decorate)
 const numDir = (d: SDir): Direction => ({ theta: thetaOf(d), given: null })
-const ENV1: LetterEnv = { F: 1, G: 1, q: 1, M: 1, L: 1 }
+export const ENV1: LetterEnv = { F: 1, G: 1, q: 1, M: 1, L: 1 }
 
 function jointOfSup(s: SSupport, into: number): Joint {
   if (s.kind === 'fest') return { ...jointOf('fest', s.at, axisDir(90), into, false), name: s.name }
@@ -497,7 +516,7 @@ function numericScene(ls: LScene, rng: Rng): PartsScene | null {
 
 // ---------------------------------------------------------------- genau rechnen
 
-type LUnknown = { readonly u: SUnknown; readonly part: Side | null }
+export type LUnknown = { readonly u: SUnknown; readonly part: Side | null }
 
 // Unbekannte mit Buchstaben, Namen wie im Modell mit Zahlen (gelenkTasks.ts): Lager, dann F_Gx, F_Gy
 function letterUnknowns(ls: LScene): { readonly sups: readonly LUnknown[]; readonly gx: SUnknown; readonly gy: SUnknown } {
@@ -508,7 +527,7 @@ function letterUnknowns(ls: LScene): { readonly sups: readonly LUnknown[]; reado
 }
 
 // Beitrag einer Unbekannten mit dem Wert 1 zu ΣF_x, ΣF_y und ΣM/a um den Ursprung
-function column(u: SUnknown): [Rational, Rational, Rational] {
+export function column(u: SUnknown): [Rational, Rational, Rational] {
   const x = Q(u.at.x)
   const y = Q(u.at.y)
   if (u.kind === 'fx') return [ONE, ZERO, ratNeg(y)]
@@ -519,7 +538,7 @@ function column(u: SUnknown): [Rational, Rational, Rational] {
 }
 
 // Gauß-Jordan mit Brüchen, rechts Terme; null, wenn das System nicht eindeutig lösbar ist
-function gaussPoly(A0: readonly (readonly Rational[])[], B0: readonly Poly[]): Poly[] | null {
+export function gaussPoly(A0: readonly (readonly Rational[])[], B0: readonly Poly[]): Poly[] | null {
   const n = A0.length
   const A = A0.map((r) => [...r])
   const B = [...B0]
@@ -539,7 +558,7 @@ function gaussPoly(A0: readonly (readonly Rational[])[], B0: readonly Poly[]): P
   return B.map((b, i) => pScale(b, ratDiv(ONE, A[i][i])))
 }
 
-const FRAME0: SFrame = { shape: 'rahmen', members: [], supports: [], loads: [], unit: UNIT, scale: ONE }
+export const FRAME0: SFrame = { shape: 'rahmen', members: [], supports: [], loads: [], unit: UNIT, scale: ONE }
 
 // sechs Gleichungen (je Teil ΣF_x, ΣF_y, ΣM/a um den Ursprung); Gelenkkräfte positiv am Teil positive, am anderen gegengleich
 function solveLetters(ls: LScene, positive: Side): Map<string, Poly> | null {
@@ -577,11 +596,14 @@ function solveLetters(ls: LScene, positive: Side): Map<string, Poly> | null {
 
 // ---------------------------------------------------------------- Modell mit Buchstaben
 
-type LModel = {
+export type LModel = {
   readonly ls: LScene
-  readonly m: GelenkModel
-  readonly scene: PartsScene
+  // Teil, an dem die Gelenkkräfte in positive Achsrichtung zeigen
+  readonly positive: Side
   readonly sups: readonly LUnknown[]
+  // weitere Verbindung zwischen den Teilen (Seil der Stehleiter, Schritt 3c-2a): je Teil eine Unbekannte mit demselben Namen, an
+  // ihrem Ende und zum anderen Teil hin gerichtet; am Ganzen heben sie sich auf
+  readonly inner: readonly { readonly u: SUnknown; readonly part: Side }[]
   readonly gx: SUnknown
   readonly gy: SUnknown
   readonly values: ReadonlyMap<string, Poly>
@@ -589,11 +611,12 @@ type LModel = {
 
 const isForceU = (u: SUnknown) => u.kind !== 'm'
 
-function unknownsAtL(lm: LModel, body: Body): { readonly u: SUnknown; readonly s: 1 | -1 }[] {
+export function unknownsAtL(lm: LModel, body: Body): { readonly u: SUnknown; readonly s: 1 | -1 }[] {
   const out: { u: SUnknown; s: 1 | -1 }[] = []
   for (const { u, part } of lm.sups) if (body === 'ganz' || body === part) out.push({ u, s: 1 })
   if (body !== 'ganz') {
-    const s = lm.scene.positive === body ? 1 : -1
+    for (const { u, part } of lm.inner) if (part === body) out.push({ u, s: 1 })
+    const s = lm.positive === body ? 1 : -1
     out.push({ u: lm.gx, s }, { u: lm.gy, s })
   }
   return out
@@ -617,7 +640,7 @@ function knownCoef(u: SUnknown, s: 1 | -1, p: Pt): Rational {
   return ts.reduce((acc, t) => (t.kind === 'load' ? ratAdd(acc, ratMul(rat(t.sign), ratMul(t.lever, t.frac))) : acc), ZERO)
 }
 
-type Dep = { readonly name: string; readonly slope: Rational; readonly pow: number }
+export type Dep = { readonly name: string; readonly slope: Rational; readonly pow: number }
 
 type MomentEqL = { readonly eq: LTerm[]; readonly f: SFrame; readonly inserted: SUnknown[]; readonly deps: readonly { readonly u: SUnknown; readonly c: Rational }[] }
 
@@ -659,14 +682,14 @@ type SumEqL = { readonly target: SUnknown; readonly k: Rational; readonly terms:
 
 const sValue = (t: STerm) => pScale(t.mag, ratMul(rat(t.sign), t.frac))
 
-function compOf(u: SUnknown, ax: 'x' | 'y'): Rational {
+export function compOf(u: SUnknown, ax: 'x' | 'y'): Rational {
   if (u.kind === 'm') return ZERO
   if (u.kind === 'fx') return ax === 'x' ? ONE : ZERO
   if (u.kind === 'fy') return ax === 'y' ? ONE : ZERO
   return ax === 'x' ? u.dir!.ux : u.dir!.uy
 }
 
-function sumEqL(lm: LModel, body: Body, ax: 'x' | 'y', target: SUnknown, known: ReadonlyMap<string, Poly>): SumEqL {
+export function sumEqL(lm: LModel, body: Body, ax: 'x' | 'y', target: SUnknown, known: ReadonlyMap<string, Poly>): SumEqL {
   let k: Rational | null = null
   const terms: STerm[] = []
   const deps: { u: SUnknown; k: Rational }[] = []
@@ -697,8 +720,8 @@ function sumEqL(lm: LModel, body: Body, ax: 'x' | 'y', target: SUnknown, known: 
   return { target, k, terms, deps }
 }
 
-const solveSum = (e: SumEqL, terms: readonly STerm[] = e.terms): Poly => pScale(pAdd(...terms.map(sValue)), ratDiv(rat(-1), e.k))
-const sumDeps = (e: SumEqL): Dep[] => e.deps.map((d) => ({ name: d.u.name, slope: ratDiv(ratNeg(d.k), e.k), pow: 0 }))
+export const solveSum = (e: SumEqL, terms: readonly STerm[] = e.terms): Poly => pScale(pAdd(...terms.map(sValue)), ratDiv(rat(-1), e.k))
+export const sumDeps = (e: SumEqL): Dep[] => e.deps.map((d) => ({ name: d.u.name, slope: ratDiv(ratNeg(d.k), e.k), pow: 0 }))
 
 function sumTex(e: SumEqL, terms: readonly STerm[] = e.terms): string {
   const kk = ratAbs(e.k)
@@ -869,7 +892,7 @@ function ctxOf(lm: LModel, spec: MomentSpec, me: MomentEqL, target: SUnknown): C
   }
 }
 
-function sumStep(e: SumEqL, ax: 'x' | 'y', rng: Rng): { readonly step: GuidedStep; readonly wrongs: readonly Wrong[] } | null {
+export function sumStep(e: SumEqL, ax: 'x' | 'y', rng: Rng): { readonly step: GuidedStep; readonly wrongs: readonly Wrong[] } | null {
   const u = e.target
   const value = solveSum(e)
   const fmt = (v: Poly) => `$${u.name} = ${pTex(v, UNIT)}$`
@@ -899,7 +922,7 @@ function sumStep(e: SumEqL, ax: 'x' | 'y', rng: Rng): { readonly step: GuidedSte
 }
 
 // Gelenkkräfte am Teil, an dem sie gegengleich wirken
-function hingeStep(lm: LModel, body: Side, known: ReadonlyMap<string, Poly>, rng: Rng): { readonly step: GuidedStep; readonly ex: SumEqL; readonly ey: SumEqL; readonly wx: readonly Wrong[]; readonly wy: readonly Wrong[] } | null {
+export function hingeStep(lm: LModel, body: Side, known: ReadonlyMap<string, Poly>, rng: Rng): { readonly step: GuidedStep; readonly ex: SumEqL; readonly ey: SumEqL; readonly wx: readonly Wrong[]; readonly wy: readonly Wrong[] } | null {
   const ex = sumEqL(lm, body, 'x', lm.gx, known)
   const ey = sumEqL(lm, body, 'y', lm.gy, known)
   const gx = solveSum(ex)
@@ -925,7 +948,7 @@ function hingeStep(lm: LModel, body: Side, known: ReadonlyMap<string, Poly>, rng
       choices,
       hint: T`Am ${side} Teil zeigen die Gelenkkräfte entgegen den positiven Achsen: In den Summen stehen sie mit Minus. Dazu nur die Lasten und Lagerkräfte dieses Teils.`,
       explanation: {
-        detailed: T`Am ${side} Teil: $\sum F_x = 0\colon\ ${sumTex(ex)}$ und $\sum F_y = 0\colon\ ${sumTex(ey)}$. Also $F_{Gx} = ${pTex(gx, UNIT)}$ und $F_{Gy} = ${pTex(gy, UNIT)}$, beide am ${sideWord(lm.scene.positive)} Teil in positiver Achsrichtung angenommen.`,
+        detailed: T`Am ${side} Teil: $\sum F_x = 0\colon\ ${sumTex(ex)}$ und $\sum F_y = 0\colon\ ${sumTex(ey)}$. Also $F_{Gx} = ${pTex(gx, UNIT)}$ und $F_{Gy} = ${pTex(gy, UNIT)}$, beide am ${sideWord(lm.positive)} Teil in positiver Achsrichtung angenommen.`,
         short: fmt(gx, gy),
       },
       established: [T`\text{${tag}:}\ ${sumTex(ex)}`, T`\text{${tag}:}\ ${sumTex(ey)}`, T`F_{Gx} = ${pTex(gx, UNIT)},\ F_{Gy} = ${pTex(gy, UNIT)}`],
@@ -956,7 +979,7 @@ function solveTwo(eqs: readonly (readonly LTerm[])[], names: readonly [string, s
 
 // Probe am Teil, an dem noch keine Momentengleichung gerechnet ist, um eines seiner Lager (wie Stufe 4); mit den Ergebnissen
 // heben sich die Glieder jedes Buchstabens genau weg
-function probeStep(lm: LModel, used: readonly EqSpec[], rng: Rng): GuidedStep | null {
+export function probeStep(lm: LModel, used: readonly EqSpec[], rng: Rng): GuidedStep | null {
   const partEq = used.find((s) => s.kind === 'M' && s.body !== 'ganz')
   if (!partEq || partEq.body === 'ganz') return null
   const k = otherSide(partEq.body)
@@ -1012,6 +1035,40 @@ function probeStep(lm: LModel, used: readonly EqSpec[], rng: Rng): GuidedStep | 
   }
 }
 
+// Momentengleichung um einen Punkt an einem Körper und Auflösen nach u (Schritte momente-n und wert-n): falsche Gleichungen aus
+// typischen Fehlern, am getrennten Teil auch eine Last des anderen Teils; beim Auflösen werden die bekannten Größen eingesetzt
+export function momentSteps(
+  lm: LModel,
+  spec: MomentSpec,
+  u: SUnknown,
+  known: ReadonlyMap<string, Poly>,
+  rng: Rng,
+  n: number,
+): { readonly steps: readonly GuidedStep[]; readonly answer: LetterAnswer; readonly deps: readonly Dep[] } | null {
+  const isM = u.kind === 'm'
+  const me = momentEqL(lm, spec, known)
+  const value = solveTerms(me.eq, isM)
+  if (!value || !pEq(value, lm.values.get(u.name)!)) throw new Error(`Momentengleichung passt nicht: ${u.name}`)
+  const c = ctxOf(lm, spec, me, u)
+  const fw = foreignWrong(lm, spec, me.eq, isM, rng)
+  const base = wrongEquations(c, me.f, me.eq, rng)
+  const wrongs = fw && rng.chance(0.7) ? [fw, ...base] : [...base, ...(fw ? [fw] : [])]
+  const ms = momentStep(lm, spec, me, u, wrongs, value, rng, `momente-${n}`)
+  if (!ms) return null
+  const vs = valueStep(c, me.eq, wrongs, rng)
+  if (!vs) return null
+  const insert = knownText(me.inserted, known)
+  const ex = vs.step.explanation
+  const wert: GuidedStep = {
+    ...vs.step,
+    id: `wert-${n}`,
+    question: `${vs.step.question}${insert}`,
+    explanation: insert ? { ...ex, detailed: `${insert.trim()} ${ex.detailed}` } : ex,
+    cards: [...vs.step.cards, CARD_MEHRTEILIG],
+  }
+  return { steps: [ms, wert], answer: vs.answer, deps: momentDeps(me, u) }
+}
+
 // ---------------------------------------------------------------- Bilder
 
 // Steigungsdreieck zu einer Richtung (Winkel θ), wenn sie zu 3 : 4 bzw. 4 : 3 gehört
@@ -1042,15 +1099,15 @@ function decorate(fig: PlanarFigure): PlanarFigure {
 }
 
 // Bild der Aufgabe: Tragwerk mit Gelenk, die Streckenlast über dem Gelenk in einem Stück, Maßketten in a
-function taskFigure(lm: LModel): PlanarFigure {
+function taskFigure(lm: LModel, scene: PartsScene): PlanarFigure {
   const ls = lm.ls
-  const loads = lm.scene.loads.flatMap((l, i) => {
+  const loads = scene.loads.flatMap((l, i) => {
     const x = ls.loads[i]
     if (x.span === 1) return []
     if (x.span === 0) return [numLoad(ls.span!)]
     return [l]
   })
-  const fig = partsSceneFigure({ ...lm.scene, loads, loadPart: loads.map(() => 0 as Side) })
+  const fig = partsSceneFigure({ ...scene, loads, loadPart: loads.map(() => 0 as Side) })
   const xs: number[] = []
   const ys: number[] = []
   for (const [a, b] of ls.parts.flat()) {
@@ -1102,7 +1159,7 @@ function formOf(g: Geo, flip: boolean, sups: readonly LSup[], codes: readonly st
   return `tm-lager|5|${MEHRTEILIG_BLOCK}|${g.plan}|${g.tag}|${flip ? 's' : 'n'}|${sup}|${[...codes].sort().join(',')}`
 }
 
-function lettersOf(ls: LScene): Letter[] {
+export function lettersOf(ls: LScene): Letter[] {
   const set = new Set<Letter>()
   for (const { l } of ls.loads) for (const x of l.kind === 'line' ? (['q'] as const) : pLetters(l.mag)) set.add(x)
   return (['F', 'G', 'q', 'M'] as const).filter((x) => set.has(x))
@@ -1149,7 +1206,7 @@ function attempt(ref: TaskRef, ls: LScene, rng: Rng): MehrteiligLetterTask | nul
   // Gegenprobe mit den Zahlen aus Stufe 4 (F = q_0 = M_0 = 1, a = 1 m)
   for (const [name, v] of values) if (Math.abs(pValue(v, ENV1) - m.exact.get(name)!) > 1e-6) throw new Error(`Buchstaben und Zahlen passen nicht: ${name}`)
   const { sups, gx, gy } = letterUnknowns(ls)
-  const lm: LModel = { ls, m, scene, sups, gx, gy, values }
+  const lm: LModel = { ls, positive: scene.positive, sups, inner: [], gx, gy, values }
   // lesbare Terme; null nur bei waagrechten Kräften, wenn waagrecht nichts wirkt
   const sideways = ls.loads.some((x) => x.l.kind === 'force' && !isZero(x.l.dir.ux)) || sups.some(({ u }) => u.kind === 'along' && !isZero(u.dir!.ux))
   // oder wenn sie an einem Körper als einzige waagrecht wirkt (z. B. F_Gx am Teil mit senkrechtem Loslager und senkrechten Lasten)
@@ -1224,33 +1281,12 @@ function attempt(ref: TaskRef, ls: LScene, rng: Rng): MehrteiligLetterTask | nul
   for (const st of stages) {
     if (st.kind === 'one' && st.spec.kind === 'M') {
       n++
-      const spec = st.spec
       const u = L(st.target.name)
-      const isM = u.kind === 'm'
-      const me = momentEqL(lm, spec, known)
-      const value = solveTerms(me.eq, isM)
-      if (!value || !pEq(value, values.get(u.name)!)) throw new Error(`Momentengleichung passt nicht: ${u.name}`)
-      const c = ctxOf(lm, spec, me, u)
-      const fw = foreignWrong(lm, spec, me.eq, isM, rng)
-      const base = wrongEquations(c, me.f, me.eq, rng)
-      const wrongs = fw && rng.chance(0.7) ? [fw, ...base] : [...base, ...(fw ? [fw] : [])]
-      const ms = momentStep(lm, spec, me, u, wrongs, value, rng, `momente-${n}`)
+      const ms = momentSteps(lm, st.spec, u, known, rng, n)
       if (!ms) return null
-      steps.push(ms)
-      const vs = valueStep(c, me.eq, wrongs, rng)
-      if (!vs) return null
-      // beim Auflösen die bekannten Größen einsetzen
-      const insert = knownText(me.inserted, known)
-      const ex = vs.step.explanation
-      steps.push({
-        ...vs.step,
-        id: `wert-${n}`,
-        question: `${vs.step.question}${insert}`,
-        explanation: insert ? { ...ex, detailed: `${insert.trim()} ${ex.detailed}` } : ex,
-        cards: [...vs.step.cards, CARD_MEHRTEILIG],
-      })
-      answer(u, vs.answer, momentDeps(me, u))
-      used.push(spec)
+      steps.push(...ms.steps)
+      answer(u, ms.answer, ms.deps)
+      used.push(st.spec)
     } else if (st.kind === 'one') {
       const ax = st.spec.kind as 'x' | 'y'
       const u = L(st.target.name)
@@ -1351,7 +1387,7 @@ function attempt(ref: TaskRef, ls: LScene, rng: Rng): MehrteiligLetterTask | nul
     cards: [...new Set(steps.flatMap((s) => s.cards))],
     resultQuestion: `Lager- und Gelenkkräfte (Lagerkräfte in positiver Achsrichtung angenommen${rope ? ', $S$ als Zug' : ''}; $F_{Gx}$ und $F_{Gy}$ am ${sideWord(scene.positive)} Teil in positiver Achsrichtung, am anderen gegengleich)`,
     resultText,
-    statics: taskFigure(lm),
+    statics: taskFigure(lm, scene),
     resultStatics: decorate(partsFigure(scene, { release: true })),
     partsScene: scene,
     model: m,

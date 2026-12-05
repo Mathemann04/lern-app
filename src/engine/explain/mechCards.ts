@@ -166,8 +166,8 @@ export const MECH_CARD_LIST: readonly Card[] = [
     formulas: [T`\text{Seil zwischen zwei Teilen: } S\ \text{an beiden, zueinander hin}`, T`\text{ganze Leiter: nur } F_A,\ F_B\ \text{und die Lasten}`],
     memo: T`Eine Stehleiter besteht aus zwei Schenkeln, oben im Gelenk $G$ verbunden, dazwischen ein Seil. Am Ganzen sind Gelenk und Seil innen: Ins Freikörperbild der ganzen Leiter kommen nur die Kräfte am Boden und die Lasten. Trennst du die Schenkel, schneidest du auch das Seil durch: An jedem Schenkel zieht es mit $S$, und zwar zum anderen Schenkel hin, denn ein Seil kann nur ziehen. Im Gelenk wirken $F_{Gx}$ und $F_{Gy}$, am einen Schenkel so, am anderen gegengleich.`,
     note: T`Zähle mit: Der Boden ist glatt, er drückt nur senkrecht ($F_A$, $F_B$). Zwei Schenkel geben sechs Gleichungen, unbekannt sind $F_A$, $F_B$, $S$, $F_{Gx}$ und $F_{Gy}$, also fünf. Das passt, weil alle Lasten senkrecht wirken: Dann ist $\sum F_x = 0$ am Ganzen von selbst erfüllt. Eine waagrechte Last ließe die Leiter auf dem glatten Boden wegrutschen.`,
-    when: 'Bei Stehleitern, Klappböcken und anderen Tragwerken aus zwei Teilen mit Gelenk und Seil.',
-    examples: [{ mech: { block: 'gelenke', level: 5, seed: 13 } }, { mech: { block: 'gelenke', level: 5, seed: 21 } }],
+    when: T`Bei Stehleitern, Klappböcken und anderen Tragwerken aus zwei Teilen mit Gelenk und Seil. Für die Kräfte: erst an der ganzen Leiter Momente um einen Fuß (gibt die Kraft am anderen Fuß) und $\sum F_y = 0$, dann an einem Schenkel Momente um $G$ (gibt $S$), zuletzt die Gelenkkräfte.`,
+    examples: [{ mech: { block: 'gelenke', level: 5, seed: 13 } }, { mech: { block: 'gelenke', level: 5, seed: 21 } }, { mech: { block: 'mehrteilig', level: 5, seed: 18 } }],
     errors: [],
   },
   {
