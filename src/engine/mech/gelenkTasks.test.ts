@@ -510,22 +510,22 @@ describe('Mehrteilig mit Gelenk: Bilder, Fehler, Karten', () => {
 })
 
 describe('Mehrteilig mit Gelenk: Anschluss und Abwechslung', () => {
-  it('Nummern mit Baustein, immer allein, nur in Stufe 4, frei mit Zahlen', () => {
+  it('Nummern mit Baustein, immer allein, in Stufen 4 und 5 (Stufe 5 mit Buchstaben, Schritt 3c-1), frei mit Zahlen', () => {
     const r = ref(4711)
     expect(formatTaskNumber(r)).toBe('mehrteilig.4-4711')
     expect(parseTaskNumber('mehrteilig.4-4711')).toEqual(r)
     expect(mechTaskBlocks(r)).toEqual([MEHRTEILIG_BLOCK])
     expect(hasLagerFreeTask(r)).toBe(true)
     expect(buildMechTask(r).form.startsWith(`tm-lager|4|${MEHRTEILIG_BLOCK}|`)).toBe(true)
-    expect(LAGER_PLAYABLE_COMBOS[4]).toContain(MEHRTEILIG_BLOCK)
-    for (const level of [1, 2, 3, 5] as const) expect(LAGER_PLAYABLE_COMBOS[level]).not.toContain(MEHRTEILIG_BLOCK)
+    for (const level of [4, 5] as const) expect(LAGER_PLAYABLE_COMBOS[level]).toContain(MEHRTEILIG_BLOCK)
+    for (const level of [1, 2, 3] as const) expect(LAGER_PLAYABLE_COMBOS[level]).not.toContain(MEHRTEILIG_BLOCK)
   })
 
   it('neue Nummer: nur angekreuzte Bausteine', () => {
     for (let i = 0; i < 30; i++) expect(mechTaskBlocks({ level: 4, seed: nextLagerSeed(4, new Set([MEHRTEILIG_BLOCK])) })).toEqual([MEHRTEILIG_BLOCK])
     for (let i = 0; i < 30; i++) {
       expect(mechTaskBlocks({ level: 4, seed: nextLagerSeed(4, new Set(['einzelkraft', 'rahmen'])) })).not.toContain(MEHRTEILIG_BLOCK)
-      expect(mechTaskBlocks({ level: 5, seed: nextLagerSeed(5) })).not.toContain(MEHRTEILIG_BLOCK)
+      expect(mechTaskBlocks({ level: 3, seed: nextLagerSeed(3) })).not.toContain(MEHRTEILIG_BLOCK)
     }
     // ohne Auswahl kommt der Baustein in Stufe 4 auch dran
     const seen = Array.from({ length: 300 }, () => mechTaskBlocks({ level: 4, seed: nextLagerSeed(4) }))

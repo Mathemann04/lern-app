@@ -846,6 +846,9 @@ export const LAGER_CUT_RULES: readonly string[] = [
 // trennen, Gelenkkräfte gegengleich); auch sie gehören zum Katalog der Lagerkräfte
 export const MEHRTEILIG_CUT_RULES: readonly string[] = ['tm-frei-gleich', 'tm-frei-gelenk-moment', 'tm-frei-ein-teil']
 
+// seit Schritt 3c-1 (Stufe 5 mit Buchstaben): Streckenlast über dem Gelenk erst teilen, dann je Teil ersetzen
+export const MEHRTEILIG5_CUT_RULES: readonly string[] = ['tm-frei-strecke-gelenk']
+
 const BY_ID = new Map(MECH_ERROR_RULES.map((r) => [r.id, r]))
 
 export function mechErrorRule(id: string): MechErrorRule {
