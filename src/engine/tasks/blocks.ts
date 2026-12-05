@@ -314,8 +314,8 @@ export const LAGER_BLOCKS: readonly Block[] = [
   { id: 'rahmen', title: 'Winkel und Rahmen', note: 'geknickte Tragwerke, waagrechte Kräfte mit Hebelarm', group: 'tm-tragwerk' },
   // Schritt 3a: in allen Stufen, immer allein (mech/bestimmtTasks.ts)
   { id: 'bestimmt', title: 'Statische Bestimmtheit', note: 'Teile, Lager- und Zwischenreaktionen abzählen, Ausnahmefälle: parallel, durch einen Punkt, auf einer Geraden, ein Teil ohne Halt; Gelenkträger entwerfen', group: 'tm-tragwerk' },
-  // Schritt 3b: ab Stufe 4, immer allein (mech/gelenkTasks.ts)
-  { id: 'mehrteilig', title: 'Mehrteilig mit Gelenk', note: 'Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen: im Gelenk trennen, am Teil um das Gelenk, am Ganzen um ein Lager, Gelenkkräfte', group: 'tm-tragwerk' },
+  // Schritt 3b: ab Stufe 4, immer allein (mech/gelenkTasks.ts); Stufe 5 mit Buchstaben seit Schritt 3c-1 (mech/gelenkLetters.ts)
+  { id: 'mehrteilig', title: 'Mehrteilig mit Gelenk', note: 'Gelenkträger, Dreigelenkrahmen und -bogen, Gelenkrahmen: im Gelenk trennen, am Teil um das Gelenk, am Ganzen um ein Lager, Gelenkkräfte; in Stufe 5 mit Buchstaben, auch Streckenlast über dem Gelenk', group: 'tm-tragwerk' },
 ]
 
 // „Statische Bestimmtheit“ (Schritt 3a): in jeder Stufe, nie mit anderen Bausteinen zusammen
@@ -336,9 +336,9 @@ export const LAGER_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
   1: [...LAGER_SINGLE, LAGER_BESTIMMT],
   2: [...LAGER_SINGLE, ...LAGER_PAIRS, LAGER_BESTIMMT],
   3: [...LAGER_SINGLE, ...LAGER_PAIRS, ...LAGER_TRIPLES, LAGER_BESTIMMT],
-  // „Mehrteilig mit Gelenk“ (Schritt 3b): mit Zahlen nur in Stufe 4, immer allein (mit Buchstaben in Stufe 5 ab Schritt 3c)
+  // „Mehrteilig mit Gelenk“: immer allein, in Stufe 4 mit Zahlen (Schritt 3b), in Stufe 5 mit Buchstaben (Schritt 3c-1)
   4: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
-  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT],
+  5: [...LAGER4_SINGLE, ...[...LAGER4_PAIRS, ...LAGER4_TRIPLES].map((c) => c.join('+')), LAGER_BESTIMMT, 'mehrteilig'],
 }
 
 // Technische Mechanik (M11 Schritt 2a): Tätigkeit „Freischneiden“. Jede Aufgabe übt einen Baustein; ein Festlager als

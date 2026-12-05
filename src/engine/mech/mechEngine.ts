@@ -12,6 +12,7 @@ import type { ThreeTask } from './freeBodyThree.ts'
 import { FREI_BLOCK_IDS, type FreiTask, buildFreiTask, freiTaskBlocks, isFreiBlock } from './freeBodyTasks.ts'
 import { type FrameTask, MECH_BLOCK_IDS, buildFrameTask, frameTaskBlocks } from './frameTasks.ts'
 import { prepareMechFreeTask } from './free.ts'
+import { type MehrteiligLetterTask, buildGelenkLetterTask } from './gelenkLetters.ts'
 import { MEHRTEILIG_BLOCK, type MehrteiligTask, buildMehrteiligTask, isMehrteiligRef } from './gelenkTasks.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 import { prepareLetterFreeTask } from './letterFree.ts'
@@ -50,13 +51,18 @@ export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | Pair
   isModellRef(ref) ? (ref.level <= 3 ? buildThingTask(ref) : buildPartsThingTask(ref)) : ref.level === 5 ? buildFiveTask(ref) : ref.level === 4 ? buildPartsTask(ref) : buildFreiTask(ref)
 const freiBlocksOf = (ref: TaskRef): readonly string[] => (isModellRef(ref) ? [MODELL_BLOCK] : ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
-export const buildMechTask = (ref: TaskRef): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask =>
+// „Mehrteilig mit Gelenk“: Stufe 4 mit Zahlen (Schritt 3b), Stufe 5 mit Buchstaben (Schritt 3c-1)
+const buildMehrteilig = (ref: TaskRef): MehrteiligTask | MehrteiligLetterTask => (ref.level === 5 ? buildGelenkLetterTask(ref) : buildMehrteiligTask(ref))
+
+export const buildMechTask = (
+  ref: TaskRef,
+): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask =>
   isFreiRef(ref)
     ? buildFrei(ref)
     : isBestimmtRef(ref)
       ? buildBestimmtTask(ref)
       : isMehrteiligRef(ref)
-        ? buildMehrteiligTask(ref)
+        ? buildMehrteilig(ref)
         : ref.level === 5 ? buildLetterTask(ref) : ref.level >= 4 ? buildFrameTask(ref) : buildLagerTask(ref)
 // „Statische Bestimmtheit“ (Schritt 3a) und „Mehrteilig mit Gelenk“ (Schritt 3b) sind immer allein
 export const mechTaskBlocks = (ref: TaskRef): readonly string[] =>
@@ -66,8 +72,8 @@ export const planLagerTask = (ref: TaskRef): GuidedTaskBase => buildMechTask(ref
 export const lagerForm = (ref: TaskRef): string => buildMechTask(ref).form
 export const lagerExampleFigure = (ref: TaskRef): StaticsFigure => buildMechTask(ref).statics
 
-// Bausteine, die es in der Stufe gibt (die Bestimmtheit in jeder, „Mehrteilig mit Gelenk“ mit Zahlen in Stufe 4)
-const blocksAt = (level: Level): readonly string[] => [...(level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS), BESTIMMT_BLOCK, ...(level === 4 ? [MEHRTEILIG_BLOCK] : [])]
+// Bausteine, die es in der Stufe gibt (die Bestimmtheit in jeder, „Mehrteilig mit Gelenk“ ab Stufe 4)
+const blocksAt = (level: Level): readonly string[] => [...(level >= 4 ? MECH_BLOCK_IDS : LAGER_BLOCK_IDS), BESTIMMT_BLOCK, ...(level >= 4 ? [MEHRTEILIG_BLOCK] : [])]
 
 export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number {
   const all = blocksAt(level)
@@ -85,7 +91,11 @@ export function nextLagerSeed(level: Level, parts?: ReadonlySet<string>): number
 export const hasLagerFreeTask = (ref: TaskRef): boolean => !isBestimmtRef(ref)
 
 export function prepareLagerFree(ref: TaskRef): FreeTask {
-  if (isMehrteiligRef(ref)) return prepareMechFreeTask(buildMehrteiligTask(ref).answers)
+  if (isMehrteiligRef(ref)) {
+    if (ref.level !== 5) return prepareMechFreeTask(buildMehrteiligTask(ref).answers)
+    const task = buildGelenkLetterTask(ref)
+    return prepareLetterFreeTask(task.answers, task.letters, 'a')
+  }
   if (ref.level === 5) {
     const task = buildLetterTask(ref)
     return prepareLetterFreeTask(task.answers, task.letters, task.frame.unit)

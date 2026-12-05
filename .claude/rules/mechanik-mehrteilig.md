@@ -1,14 +1,16 @@
 ---
 paths:
   - "src/engine/mech/gelenkTasks*"
+  - "src/engine/mech/gelenkLetters*"
   - "src/engine/mech/freeBodyParts.ts"
   - "src/engine/mech/free.ts"
 ---
 
 # Notizen: Mehrteilig mit Gelenk (M11, Spur C)
 
-Baustein der Tätigkeit „Lagerkräfte“ (Schritt 3b, Stufe 4 mit Zahlen; Stufe 5 mit Buchstaben folgt in 3c); allgemeine Notizen zur
-Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen vom 02.12.2026 in docs/ENTSCHEIDUNGEN.md.
+Baustein der Tätigkeit „Lagerkräfte“ (Schritt 3b, Stufe 4 mit Zahlen; Schritt 3c-1, Stufe 5 mit Buchstaben, unten); allgemeine
+Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen vom 02.12. und 04.12.2026 in
+docs/ENTSCHEIDUNGEN.md.
 
 - `mech/gelenkTasks.ts`, Baustein `mehrteilig` (`MEHRTEILIG_BLOCK`, Code 66, Gruppe `tm-tragwerk`, nur in `LAGER_PLAYABLE_COMBOS[4]`,
   immer allein: `isMehrteiligRef` geht in `buildMechTask` nach der Bestimmtheit vor, `mechTaskBlocks` = [`mehrteilig`], `blocksAt(4)`;
@@ -44,3 +46,21 @@ Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen v
   genauen mit Rundungsfortpflanzung, Gleichungen zurückgelesen (mit `{-}`), Wahl der Gleichungen gegen eine eigene Zählung der
   Unbekannten, System, Probe, frei mit Folgefehler und typischen Fehlern, Bilder, Katalog, Karten, Ziehen, Abwechslung. Browser-Tests
   in `e2e/mechanik.spec.ts` („Mehrteilig mit Gelenk“).
+- Stufe 5 mit Buchstaben (Schritt 3c-1): `mech/gelenkLetters.ts`, `buildGelenkLetterTask` (in `buildMechTask` bei Stufe 5,
+  `blocksAt(5)` und `LAGER_PLAYABLE_COMBOS[5]` mit `mehrteilig`). Eigene Gestalten im Raster (`Geo`, `PLANS` wie 3b, Längen ganze
+  Vielfache von $a$, Lager `farSupport`: Loslager auch schräg, Pendelstütze, Seil mit Steigungsdreieck 3 : 4), Lasten `placeOne`
+  (F-Vielfache, $q_0$, $M_0$, schräge Kraft mit Steigungsdreieck) und `placeSpan` (Streckenlast über dem Gelenk, `LLoad.span`: je Teil
+  ein Stück). `numericScene` übersetzt in eine `PartsScene` ($F = q_0 = M_0 = 1$, $a = 1$) für Bestimmtheit, `plan`, Abzählen, Bild der
+  getrennten Teile und erste Gleichung aus `gelenkTasks.ts`; `solveLetters` löst genau (`gaussPoly`, 6 × 6, rechts Terme), der Abgleich
+  mit `solveParts` muss stimmen. Gleichungen mit den Gliedern aus `letterTasks.ts` (`LTerm`, `termTex`, `wrongEquations`,
+  `valueStep`). **Bekannte Größen beim Namen:** `knownLoad` setzt sie als Last mit `known: true` ein, `termTex` schreibt dann `label`
+  statt des Terms (`LTerm.name`), gerechnet wird mit `mag`; der Schritt `wert-n` sagt „Setze $F_{Ay} = …$ ein.“ (`knownText`), die
+  Frage der Momentengleichung „… kennst du schon, es bleibt beim Namen stehen“ (`knownNames`). Kräftesummen (`sumEqL`) zeigen bekannte
+  Größen mit ihrem Term. Null darf eine Kraft nur sein, wenn sie die einzige waagrechte am Ganzen oder an einem Teil ist und dort keine
+  Last waagrecht wirkt (`alone` in `attempt`), sonst nur Namen auf `x}` ohne jede waagrechte Last. Pendelstütze und Seil dürfen keinen
+  Stab kreuzen (geprüft ab 0,3 Rasterschritten vom Lagerpunkt). Schritt `ersatz` bei Streckenlast über dem Gelenk `spanStep`
+  (Fehler `tm-frei-strecke-gelenk` = `MEHRTEILIG5_CUT_RULES`, auch im Katalog `tm-lager`). Frei über `letterFree.ts` (Folgefehler
+  `follow` mit `pow`: Hochzahl der Länge, z. B. $M_A$ aus $F$ mal $a$). Form
+  `tm-lager|5|mehrteilig|Gestalt|Maße|gespiegelt|Lager|Lasten`. Tests `mech/gelenkLetters.test.ts` (Gleichgewicht je Teil um mehrere
+  Punkte mit eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen, bekannte Namen mit ihren Werten, Probe, Streckenlast über dem
+  Gelenk, frei mit Folgefehlern und typischen Fehlern, Bilder, Abwechslung), Browser-Tests „Mehrteilig mit Gelenk Stufe 5“.
