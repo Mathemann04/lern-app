@@ -30,10 +30,10 @@ test('Seite von Mathe: sieben Gebiete in der Reihenfolge des Lehrbuchs, mit Them
   // bis M14-5a heißt das erste Thema noch wie die Tätigkeit
   await expect(tiles.nth(1)).toContainText('Terme umformen · Potenzen und Wurzeln · Logarithmen')
   await expect(tiles.nth(1)).toContainText('2 von 7 Themen')
-  await expect(tiles.nth(2)).toContainText('1 von 5 Themen · Klausuraufgaben 1 bis 3')
+  await expect(tiles.nth(2)).toContainText('2 von 5 Themen · Klausuraufgaben 1 bis 3')
   await expect(tiles.nth(3).getByRole('link')).toHaveAttribute('href', '#/gebiet/grenzwerte-stetigkeit')
-  await expect(tiles.nth(3)).toContainText('1 von 3 Themen · Klausuraufgabe 7')
-  await expect(tiles.nth(4)).toContainText('2 von 4 Themen · Klausuraufgaben 4 bis 7')
+  await expect(tiles.nth(3)).toContainText('2 von 3 Themen · Klausuraufgabe 7')
+  await expect(tiles.nth(4)).toContainText('4 von 4 Themen · Klausuraufgaben 4 bis 7')
   await expect(tiles.nth(5)).toContainText('Integralrechnung')
   await expect(tiles.nth(5)).toContainText('kommt noch')
   await expect(tiles.nth(6)).toContainText('Lineare Algebra und analytische Geometrie')
@@ -83,10 +83,13 @@ test('Seite eines Gebiets: Themen, kommende blass mit „bis dahin in …“, Kl
   await tasks.nth(1).click()
   await expect(page).toHaveURL(/#\/klausur\/mathe\/aufgabe\/2$/)
 
-  // neues Gebiet „Grenzwerte und Stetigkeit“ mit der Tätigkeit „Grenzwerte“ und Klausuraufgabe 7
+  // Gebiet „Grenzwerte und Stetigkeit“ mit zwei Themen (seit M14 Schritt 3) und Klausuraufgabe 7
   await page.goto('./#/gebiet/grenzwerte-stetigkeit')
   await expect(page.getByRole('heading', { name: 'Grenzwerte und Stetigkeit', level: 1 })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Themen' }).getByRole('link')).toHaveAttribute('href', '#/thema/grenzwerte')
+  const limitTopics = page.getByRole('region', { name: 'Themen' }).getByRole('link')
+  await expect(limitTopics).toHaveCount(2)
+  await expect(limitTopics.nth(0)).toHaveAttribute('href', '#/thema/grenzwerte')
+  await expect(limitTopics.nth(1)).toHaveAttribute('href', '#/thema/einseitig')
   await expect(page.getByRole('region', { name: 'Klausuraufgaben aus diesem Gebiet' }).getByRole('link')).toHaveAttribute('href', '#/klausur/mathe/aufgabe/7')
   await expectCleanPage(page, 'Gebiet Grenzwerte und Stetigkeit')
   // kommende Gebiete haben keine eigene Seite
@@ -140,5 +143,43 @@ test('Lineare Algebra: fünf Themen, neue Themen übernehmen die Stufe, alte Adr
   await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/thema/determinanten')
   await page.goto('./#/frei/matrizen/gauss.1-1')
   await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/thema/gleichungssysteme')
+  expect(errors).toEqual([])
+})
+
+// M14 Schritt 3: „Grenzwerte“ und „Funktion untersuchen“ sind geteilt; Klausuraufgabe 7 übt zwei Themen gemischt (Mathe hat noch keine
+// Kachel „Themen mischen“)
+test('Grenzwerte und Kurven: alte Adressen führen zum neuen Thema, Klausuraufgabe 7 mischt zwei Themen', async ({ page }) => {
+  const errors = collectErrors(page)
+  // alte Adressen: dieselbe Aufgabe, X führt zum Thema, in dem der Baustein jetzt steht
+  for (const [old, topic] of [
+    ['ueben/grenzwerte/hospital.1-11', 'hospital'],
+    ['ueben/grenzwerte/einseitig.1-1', 'einseitig'],
+    ['ueben/untersuchen/luecken.1-2', 'rationale-funktionen'],
+    ['ueben/untersuchen/tangenten.1-1', 'tangenten'],
+    ['ueben/untersuchen/diskussion.1-2', 'untersuchen'],
+  ] as const) {
+    await page.goto(`./#/${old}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', `#/thema/${topic}`)
+  }
+
+  // keine Kachel „Themen mischen“ auf der Seite von Mathe
+  await page.goto('./#/fach/mathe')
+  await expect(page.getByRole('region', { name: 'Üben' })).toBeVisible()
+  await expect(page.locator('a[href="#/mischen/mathe"]')).toHaveCount(0)
+
+  // Klausuraufgabe 7: „Bausteine üben“ kreuzt beide Themen auf Stufe 4 an
+  await page.goto('./#/klausur/mathe')
+  const row = page.getByRole('listitem', { name: 'Klausuraufgabe 7', exact: true })
+  await row.getByRole('link', { name: 'Bausteine üben' }).click()
+  await expect(page).toHaveURL(/#\/mischen\/mathe$/)
+  await expect(page.getByText('Aufgaben aus Grenzwerte von Funktionen und Regel von L’Hospital')).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+  await expectCleanPage(page, 'Mischen für Klausuraufgabe 7')
+  await page.getByRole('link', { name: 'Stufe 4 gemischt üben' }).click()
+  await expect(page).toHaveURL(/#\/ueben\/(grenzwerte\/kuerzen|hospital\/(hospital|umformen))\.4-\d+\?mischen=mathe$/)
+  await expect(page.getByText(/^Themen mischen · (Grenzwerte von Funktionen|Regel von L’Hospital)$/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/mischen/mathe')
+  await expectCleanPage(page, 'gemischte Aufgabe')
   expect(errors).toEqual([])
 })

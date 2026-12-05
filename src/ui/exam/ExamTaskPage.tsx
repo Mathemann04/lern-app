@@ -6,7 +6,7 @@ import { pickFresh } from '../../engine/tasks/variety.ts'
 import { addExamPractice } from '../../state/examPractice.ts'
 import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
-import { type ExamTaskEntry, examTaskOf } from '../catalog.ts'
+import { type ExamTaskEntry, examTaskOf, isBlockSubject } from '../catalog.ts'
 import { recentForms, rememberForm } from '../recentForms.ts'
 import { areaHref, examOverviewHref, examTaskHref } from '../routes.ts'
 import { PracticeBlocksLink, PracticeTopicsLink } from './ExamOverviewPage.tsx'
@@ -151,14 +151,19 @@ function Summary({ result, subject, taskNo, entry }: { result: ExamResult; subje
       <p className="text-sm text-zinc-500">Punkte nach dem Schema der App, Teilpunkte geschätzt.</p>
       {entry.block && result.points < result.max && (
         <p className="text-sm text-pretty text-zinc-700">
-          {entry.block.topics
-            ? 'Das solltest du üben: die Themen dieser Aufgabe auf Klausurniveau, oder gleich eine neue Aufgabe dieser Art.'
-            : 'Das solltest du üben: die Bausteine dieser Aufgabe in der Tätigkeit, oder gleich eine neue Aufgabe dieser Art.'}
+          {`Das solltest du üben: ${practiceWhat(entry)}, oder gleich eine neue Aufgabe dieser Art.`}
         </p>
       )}
       <NextLinks subject={subject} taskNo={taskNo} entry={entry} />
     </section>
   )
+}
+
+// Was „Bausteine üben“ bzw. „Themen üben“ übt (Satz unter dem Ergebnis)
+function practiceWhat(entry: ExamTaskEntry): string {
+  if (!entry.block?.topics) return 'die Bausteine dieser Aufgabe in der Tätigkeit'
+  // Mathe seit M14 Schritt 3 (Aufgabe 7): zwei Themen gemischt
+  return isBlockSubject(entry.subject) ? 'die Bausteine dieser Aufgabe gemischt aus ihren Themen' : 'die Themen dieser Aufgabe auf Klausurniveau'
 }
 
 function NextLinks({ subject, taskNo, entry }: { subject: string; taskNo: number; entry: ExamTaskEntry }) {

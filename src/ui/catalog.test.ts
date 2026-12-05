@@ -8,17 +8,23 @@ import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
 import { physCourseEngine } from '../engine/phys/engine.ts'
 import { ratDiv } from '../engine/rational.ts'
-import { MATRIX_BLOCKS } from '../engine/tasks/blocks.ts'
+import { type Block, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { LEVELS, seedBlock } from '../engine/tasks/taskNumber.ts'
 import {
   ATOMBAU,
   AVAILABLE_COURSES,
+  CURVE,
   DERIVATIVES,
   DETERMINANTS,
   FRACTIONS,
+  HOSPITAL,
+  LIMITS,
   MATRICES,
+  ONE_SIDED,
+  RATIONAL,
   SUBJECTS,
   SYSTEMS,
+  TANGENTS,
   VECTORS,
   activityOf,
   areaById,
@@ -30,6 +36,7 @@ import {
   examSubjectOf,
   examTasksText,
   examTaskOf,
+  hasMixTile,
   isAreaAvailable,
   isCourseAvailable,
   isChemCourse,
@@ -207,11 +214,14 @@ describe('Unterthemen und Mischung im Katalog (S1b)', () => {
     expect(partsAvailable(courseById('chem-ph')!.course, 1)).toEqual([])
   })
 
-  it('hat die Mischung in Chemie 1 (nicht in Mathe) und findet Fächer und ihre Themen', () => {
+  it('hat die Mischung in Chemie 1 (in Mathe seit M14 Schritt 3 ohne Kachel) und findet Fächer und ihre Themen', () => {
     const chemistry = subjectById('chemie')!
     expect(chemistry.title).toBe('Chemie 1')
     expect(isMixAvailable(chemistry)).toBe(true)
-    expect(isMixAvailable(subjectById('mathe')!)).toBe(false)
+    expect(hasMixTile(chemistry)).toBe(true)
+    // Mathe mischt nur über „Bausteine üben“ der Klausuraufgabe 7, die Kachel kommt mit M14-6
+    expect(isMixAvailable(subjectById('mathe')!)).toBe(true)
+    expect(hasMixTile(subjectById('mathe')!)).toBe(false)
     expect(isMixAvailable(subjectById('physik')!)).toBe(false)
     expect(isMixAvailable({ ...chemistry, areas: chemistry.areas.map((a) => ({ ...a, courses: [] })) })).toBe(false)
     expect(subjectById('gibt-es-nicht')).toBeUndefined()
@@ -341,21 +351,21 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
       'Lineare Algebra und analytische Geometrie',
     ])
     // 29 Themen, davon die Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt), seit Schritt 2 dazu die
-    // Themen aus „Matrizen und Gleichungssysteme“
+    // Themen aus „Matrizen und Gleichungssysteme“, seit Schritt 3 die aus „Grenzwerte“ und „Funktion untersuchen“
     const all = mathe.areas.flatMap((a) => a.courses)
     expect(all).toHaveLength(29)
     const byArea = Object.fromEntries(mathe.areas.map((a) => [a.id, a.courses.filter(isCourseAvailable).map((c) => c.id)]))
     expect(byArea).toEqual({
       'mathe-grundlagen': [],
       grundlagen: ['brueche', 'umstellen'],
-      'funktionen-graphen': ['funktionen'],
-      'grenzwerte-stetigkeit': ['grenzwerte'],
-      differentialrechnung: ['ableiten', 'untersuchen'],
+      'funktionen-graphen': ['funktionen', 'rationale-funktionen'],
+      'grenzwerte-stetigkeit': ['grenzwerte', 'einseitig'],
+      differentialrechnung: ['ableiten', 'hospital', 'tangenten', 'untersuchen'],
       integralrechnung: [],
       // seit M14 Schritt 2 „Matrizen und Gleichungssysteme“ geteilt
       'lineare-algebra': ['vektoren', 'geraden', 'matrizen', 'determinanten', 'gleichungssysteme'],
     })
-    // Grenzwerte zieht ins neue Gebiet, „Funktion untersuchen“ bleibt in der Differentialrechnung (bis Schritt 3)
+    // Grenzwerte zieht ins neue Gebiet, „Funktion untersuchen“ bleibt als Kurvendiskussion in der Differentialrechnung
     expect(courseById('grenzwerte')?.area.id).toBe('grenzwerte-stetigkeit')
     expect(courseById('untersuchen')?.area.id).toBe('differentialrechnung')
     expect(isAreaAvailable(areaById('mathe-grundlagen')!.area)).toBe(false)
@@ -406,36 +416,81 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
   })
 })
 
-describe('Themen als Auswahl von Bausteinen (M14 Schritt 2)', () => {
+describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
   const mathe = subjectById('mathe')!
   const sourced = mathe.areas.flatMap((a) => a.courses).filter((c) => c.source)
+  const fromMatrices = sourced.filter((c) => c.source!.activity === MATRICES)
+  // geteilte Tätigkeiten mit ihren Bausteinen und Mengen je Stufe
+  const ACTIVITIES: readonly (readonly [string, readonly Block[], Readonly<Record<number, readonly string[]>>])[] = [
+    [MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS],
+    [LIMITS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS],
+    [CURVE, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS],
+  ]
+  const comboKey = (combo: readonly string[]) => [...combo].sort().join('+')
 
   it('teilt „Matrizen und Gleichungssysteme“ in Matrizen, Determinanten und Lineare Gleichungssysteme; „Vektoren“ heißt „Vektorrechnung“', () => {
     expect(areaById('lineare-algebra')!.area.courses.map((c) => c.title)).toEqual(['Vektorrechnung', 'Geraden und Ebenen', 'Matrizen', 'Determinanten', 'Lineare Gleichungssysteme'])
-    expect(sourced.map((c) => [c.id, c.source!.activity, c.source!.blocks])).toEqual([
+    expect(fromMatrices.map((c) => [c.id, c.source!.activity, c.source!.blocks])).toEqual([
       [MATRICES, MATRICES, ['matrix', 'inverse', 'matgleichung']],
       [DETERMINANTS, MATRICES, ['determinante']],
       [SYSTEMS, MATRICES, ['gauss', 'einsetzen', 'cramer', 'lgsparam']],
     ])
-    for (const course of sourced) {
+    for (const course of fromMatrices) {
       expect(isCourseAvailable(course), course.id).toBe(true)
       expect(activityOf(course)).toBe(MATRICES)
     }
     expect(activityOf(courseById(VECTORS)!.course)).toBe(VECTORS)
   })
 
-  it('keine Aufgabe geht verloren: jeder Baustein der Tätigkeit steht in genau einem Thema, jedes Thema hat alle fünf Stufen', () => {
-    const offered = sourced.flatMap((c) => c.source!.blocks)
-    expect([...offered].sort()).toEqual(MATRIX_BLOCKS.map((b) => b.id).sort())
-    for (const course of sourced) {
-      // Kästchen genau die Bausteine der Quelle, in der Reihenfolge der Tätigkeit
-      expect(course.parts!.map((p) => p.id), course.id).toEqual(MATRIX_BLOCKS.map((b) => b.id).filter((id) => course.source!.blocks.includes(id)))
+  it('teilt „Grenzwerte“ und „Funktion untersuchen“ in je drei Themen an ihren Plätzen der Gliederung (M14 Schritt 3)', () => {
+    const of = (activity: string) => sourced.filter((c) => c.source!.activity === activity).map((c) => [c.id, c.title, courseById(c.id)!.area.id, c.source!.blocks])
+    expect(of(LIMITS)).toEqual([
+      [LIMITS, 'Grenzwerte von Funktionen', 'grenzwerte-stetigkeit', ['kuerzen']],
+      [ONE_SIDED, 'Einseitige Grenzwerte und Pole', 'grenzwerte-stetigkeit', ['einseitig']],
+      [HOSPITAL, 'Regel von L’Hospital', 'differentialrechnung', ['hospital', 'umformen']],
+    ])
+    expect(of(CURVE)).toEqual([
+      [RATIONAL, 'Polynome und gebrochen-rationale Funktionen', 'funktionen-graphen', ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']],
+      [TANGENTS, 'Tangenten und Linearisierung', 'differentialrechnung', ['gebrochen', 'polynome', 'efunktion', 'tangenten']],
+      [CURVE, 'Kurvendiskussion', 'differentialrechnung', ['efunktion', 'lnfunktion', 'luecken', 'nullstellen', 'asymptoten', 'monotonie', 'kruemmung', 'wertemenge', 'skizze']],
+    ])
+    // Nummern: gebrochen-rationale mit ihrer ersten Frage, Tangenten mit „tangenten“, Kurvendiskussion mit „diskussion“
+    expect(courseById(RATIONAL)!.course.source!.numbers).toEqual(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze'])
+    expect(courseById(TANGENTS)!.course.source!.numbers).toEqual(['tangenten'])
+    expect(courseById(CURVE)!.course.source!.numbers).toEqual(['diskussion'])
+    // Funktionen und Fragen in eigenen Gruppen wie bisher; Linearisierung und Polynome allein kommen noch
+    for (const id of [RATIONAL, TANGENTS, CURVE]) expect(courseById(id)!.course.onlyInGroup, id).toBe(true)
+    expect(courseById(TANGENTS)!.course.later).toBe('Linearisierung')
+    expect(courseById(RATIONAL)!.course.later).toContain('Horner-Schema')
+    // eigene Zusätze, wo ein Kästchen in zwei Themen steht: in der Kurvendiskussion nichts von Brüchen oder Polynomdivision
+    const notes = (id: string) => courseById(id)!.course.parts!.map((p) => p.note ?? '').join(' ')
+    expect(notes(CURVE)).not.toMatch(/Polynomdivision|ungekürzt|Bruch|bisher/)
+    expect(notes(TANGENTS)).not.toMatch(/bisher|kürzen/)
+    expect(notes(RATIONAL)).not.toMatch(/ e und ln|bei e /)
+  })
+
+  it('keine Aufgabe geht verloren: jede Menge von Bausteinen der Tätigkeit steht in genau einem Thema, jedes Thema hat alle fünf Stufen', () => {
+    for (const [activity, blocks, combos] of ACTIVITIES) {
+      const topics = sourced.filter((c) => c.source!.activity === activity)
+      // jeder Baustein in mindestens einem Thema (bei „Grenzwerte“ und „Matrizen“ in genau einem)
+      const offered = topics.flatMap((c) => c.source!.blocks)
+      expect([...new Set(offered)].sort(), activity).toEqual(blocks.map((b) => b.id).sort())
+      if (activity !== CURVE) expect(offered.length, activity).toBe(blocks.length)
       for (const level of LEVELS) {
-        const combos = course.blockCombos![level] ?? []
-        expect(combos.length, `${course.id} Stufe ${level}`).toBeGreaterThan(0)
-        for (const combo of combos) for (const id of combo) expect(course.source!.blocks, `${course.id} Stufe ${level}`).toContain(id)
-        // jedes Kästchen nennt genau die Stufen, in denen es eine Aufgabe mit ihm gibt
-        for (const part of course.parts!) expect(part.levels.includes(level), `${course.id} ${part.id}`).toBe(combos.some((c) => c.includes(part.id)))
+        const all = combos[level].map((combo) => comboKey(combo.split('+')))
+        const split = topics.flatMap((c) => (c.blockCombos![level] ?? []).map(comboKey))
+        expect([...split].sort(), `${activity} Stufe ${level}`).toEqual([...all].sort())
+      }
+      for (const course of topics) {
+        // Kästchen genau die Bausteine der Quelle, in der Reihenfolge der Tätigkeit
+        expect(course.parts!.map((p) => p.id), course.id).toEqual(blocks.map((b) => b.id).filter((id) => course.source!.blocks.includes(id)))
+        for (const level of LEVELS) {
+          const topicCombos = course.blockCombos![level] ?? []
+          expect(topicCombos.length, `${course.id} Stufe ${level}`).toBeGreaterThan(0)
+          for (const combo of topicCombos) for (const id of combo) expect(course.source!.blocks, `${course.id} Stufe ${level}`).toContain(id)
+          // jedes Kästchen nennt genau die Stufen, in denen es eine Aufgabe mit ihm gibt
+          for (const part of course.parts!) expect(part.levels.includes(level), `${course.id} ${part.id}`).toBe(topicCombos.some((c) => c.includes(part.id)))
+        }
       }
     }
   })
@@ -443,22 +498,33 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritt 2)', () => {
   it('die Engine eines Themas zieht nur Aufgaben seiner Bausteine, auch ohne Auswahl und mit fremden angekreuzten', async () => {
     for (const course of sourced) {
       const engine = await loadCourseEngine(course.id)
-      const own = new Set(course.source!.blocks)
+      // Vorsilben der Nummern: die Bausteine, bei „Funktion untersuchen“ eigene (numbers)
+      const own = new Set(course.source!.numbers ?? course.source!.blocks)
       for (const level of LEVELS) {
         const blocks = new Set<string>()
         for (let i = 0; i < 40; i++) blocks.add(seedBlock(engine.nextSeed!(level))!.block)
         // fremde angekreuzt (z. B. aus einer älteren Auswahl): trotzdem nur eigene
-        for (let i = 0; i < 10; i++) blocks.add(seedBlock(engine.nextSeed!(level, undefined, new Set(['vektor', 'determinante', 'gauss'])))!.block)
+        for (let i = 0; i < 10; i++) blocks.add(seedBlock(engine.nextSeed!(level, undefined, new Set(['vektor', 'determinante', 'gauss', 'tangenten', 'hospital'])))!.block)
         for (const block of blocks) expect(own.has(block), `${course.id} Stufe ${level}: ${block}`).toBe(true)
       }
-      // mit Auswahl: nur die angekreuzten
+      // mit Auswahl: nur die angekreuzten (Themen, deren Nummern ihre Bausteine tragen)
+      if (course.source!.numbers) continue
       const first = course.source!.blocks[0]
       for (let i = 0; i < 10; i++) expect(seedBlock(engine.nextSeed!(3, undefined, new Set([first])))!.block).toBe(first)
     }
-    // ohne Auswahl kommen in Lineare Gleichungssysteme alle vier Bausteine vor
+    // ohne Auswahl kommen in Lineare Gleichungssysteme alle vier Bausteine vor, in der Regel von L’Hospital beide
     const systems = await loadCourseEngine(SYSTEMS)
     const seen = new Set(Array.from({ length: 200 }, () => seedBlock(systems.nextSeed!(2))!.block))
     expect([...seen].sort()).toEqual(['cramer', 'einsetzen', 'gauss', 'lgsparam'])
+    const hospital = await loadCourseEngine(HOSPITAL)
+    expect(new Set(Array.from({ length: 100 }, () => seedBlock(hospital.nextSeed!(4))!.block))).toEqual(new Set(['hospital', 'umformen']))
+    // gebrochen-rationale Funktionen: ohne Auswahl alle fünf Fragen als erste Frage; „nur Skizze“ bleibt bei der Skizze
+    const rational = await loadCourseEngine(RATIONAL)
+    expect(new Set(Array.from({ length: 200 }, () => seedBlock(rational.nextSeed!(1))!.block))).toEqual(new Set(['luecken', 'nullstellen', 'vorzeichen', 'asymptoten', 'skizze']))
+    for (let i = 0; i < 10; i++) expect(seedBlock(rational.nextSeed!(1, undefined, new Set(['gebrochen', 'skizze'])))!.block).toBe('skizze')
+    // Tangenten mit Polynomen: immer Tangenten-Nummern
+    const tangents = await loadCourseEngine(TANGENTS)
+    for (let i = 0; i < 10; i++) expect(seedBlock(tangents.nextSeed!(2, undefined, new Set(['polynome', 'tangenten'])))!.block).toBe('tangenten')
   })
 
   it('alte Adressen: Nummern mit einem Baustein führen zum Thema, in dem er jetzt steht', () => {
@@ -468,6 +534,19 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritt 2)', () => {
     expect(courseForBlock(MATRICES, 'inverse')).toBe(MATRICES)
     expect(courseForBlock(DETERMINANTS, 'matgleichung')).toBe(MATRICES)
     expect(courseForBlock(SYSTEMS, 'determinante')).toBe(DETERMINANTS)
+    // M14 Schritt 3: Grenzwerte nach Baustein, „Funktion untersuchen“ nach der Vorsilbe der Nummer
+    expect(courseForBlock(LIMITS, 'kuerzen')).toBe(LIMITS)
+    expect(courseForBlock(LIMITS, 'hospital')).toBe(HOSPITAL)
+    expect(courseForBlock(LIMITS, 'umformen')).toBe(HOSPITAL)
+    expect(courseForBlock(LIMITS, 'einseitig')).toBe(ONE_SIDED)
+    expect(courseForBlock(HOSPITAL, 'kuerzen')).toBe(LIMITS)
+    expect(courseForBlock(CURVE, 'luecken')).toBe(RATIONAL)
+    expect(courseForBlock(CURVE, 'skizze')).toBe(RATIONAL)
+    expect(courseForBlock(CURVE, 'tangenten')).toBe(TANGENTS)
+    expect(courseForBlock(CURVE, 'diskussion')).toBe(CURVE)
+    expect(courseForBlock(RATIONAL, 'diskussion')).toBe(CURVE)
+    expect(courseForBlock(TANGENTS, 'asymptoten')).toBe(RATIONAL)
+    expect(courseForBlock(RATIONAL, 'luecken')).toBe(RATIONAL)
     // Themen ohne Quelle und unbekannte Bausteine bleiben, wo sie sind
     expect(courseForBlock(VECTORS, 'skalar')).toBe(VECTORS)
     expect(courseForBlock(MATRICES, 'skalar')).toBe(MATRICES)
@@ -482,13 +561,38 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritt 2)', () => {
     expect(savedLevel(determinants, {})).toBeUndefined()
     expect(savedLevel(courseById(MATRICES)!.course, { [MATRICES]: 5 })).toBe(5)
     expect(savedLevel(courseById(VECTORS)!.course, { [MATRICES]: 5 })).toBeUndefined()
+    // M14 Schritt 3: die Stufe von „Grenzwerte“ bzw. „Funktion untersuchen“
+    expect(savedLevel(courseById(HOSPITAL)!.course, { [LIMITS]: 4 })).toBe(4)
+    expect(savedLevel(courseById(ONE_SIDED)!.course, { [LIMITS]: 2 })).toBe(2)
+    expect(savedLevel(courseById(RATIONAL)!.course, { [CURVE]: 3 })).toBe(3)
+    expect(savedLevel(courseById(TANGENTS)!.course, { [CURVE]: 5, [TANGENTS]: 1 })).toBe(1)
   })
 
-  it('Klausur-Überblick verweist auf die neuen Themen; die Lernkarten teilen sich bis M14-7 einen Ordner in Rosé', () => {
+  it('Klausur-Überblick verweist auf die neuen Themen; die Lernkarten teilen sich bis M14-7 einen Ordner je Tätigkeit', () => {
     const practice = Object.fromEntries(mathe.examBlocks!.blocks.map((b) => [b.task, b.practice?.course]))
     expect([practice[8], practice[9], practice[10], practice[12], practice[13]]).toEqual([MATRICES, VECTORS, SYSTEMS, MATRICES, DETERMINANTS])
-    for (const block of mathe.examBlocks!.blocks) expect(block.where, block.title).not.toContain('Matrizen und Gleichungssysteme')
-    expect(sourced.map((c) => c.cards)).toEqual(['matrizen', 'matrizen', 'matrizen'])
+    expect([practice[1], practice[5], practice[6]]).toEqual([RATIONAL, TANGENTS, CURVE])
+    // Aufgabe 7 übt zwei Themen gemischt (topics)
+    const task7 = mathe.examBlocks!.blocks.find((b) => b.task === 7)!
+    expect(task7.practice).toBeNull()
+    expect(task7.topics).toEqual([{ course: LIMITS, parts: ['kuerzen'] }, { course: HOSPITAL, parts: ['hospital', 'umformen'] }])
+    for (const block of mathe.examBlocks!.blocks) {
+      expect(block.where, block.title).not.toMatch(/Matrizen und Gleichungssysteme|Funktion untersuchen|^Grenzwerte$/)
+      // die Bausteine von „Bausteine üben“ gibt es im genannten Thema
+      for (const { course, parts } of [...(block.practice ? [block.practice] : []), ...(block.topics ?? [])]) {
+        const ids = (courseById(course)!.course.parts ?? []).map((p) => p.id)
+        for (const part of parts) expect(ids, `${block.task} ${course}`).toContain(part)
+      }
+    }
+    expect(fromMatrices.map((c) => c.cards)).toEqual(['matrizen', 'matrizen', 'matrizen'])
+    expect(sourced.filter((c) => c.source!.activity === LIMITS).map((c) => c.cards)).toEqual(['grenzwerte', 'grenzwerte', 'grenzwerte'])
+    expect(sourced.filter((c) => c.source!.activity === CURVE).map((c) => c.cards)).toEqual(['untersuchen', 'untersuchen', 'untersuchen'])
     expect(cardsTone('matrizen')).toBe('rose')
+    expect(cardsTone('grenzwerte')).toBe('sky')
+    expect(cardsTone('untersuchen')).toBe('fuchsia')
+    // „Zum Thema“ eines geteilten Ordners: das Thema mit der Id der Tätigkeit
+    expect(courseOfCards('untersuchen')!.course.id).toBe(CURVE)
+    expect(courseOfCards('grenzwerte')!.course.id).toBe(LIMITS)
+    expect(courseOfCards('matrizen')!.course.id).toBe(MATRICES)
   })
 })

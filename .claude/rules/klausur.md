@@ -206,7 +206,8 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
 - Werkstoffkunde (M5 Schritt 3c): `examBlocks` am Fach wie Mathe, aber geschätzter Bauplan (ohne `of` und `count`; Punkte `[0, 0]` = „Punkte
   offen“), `mockNote`, `reviewQuestions` (Karte und Überblick zeigen die fälligen Fragen wie Chemie, `ExamTaskPage` legt keine Klausuraufgabe in
   die Wiederholung), `ExamBlock.topics` → „Themen üben“ (`PracticeTopicsLink`, `topicsSelection` in `ui/examOverview.ts`: Mischung auf der
-  höchsten Stufe, übrige Themen und Unterthemen abgewählt). Engine `wk/exam/index.ts` (`WK_EXAM_TASKS`, `wkErrorInfo` aus `WK_ERROR_RULES`).
+  höchsten Stufe, übrige Themen und Unterthemen abgewählt; Mathe seit M14-3 bei Aufgabe 7 auf Stufe 4, Knopf „Bausteine üben“ über
+  `topicsLabel`/`isBlockSubject`). Engine `wk/exam/index.ts` (`WK_EXAM_TASKS`, `wkErrorInfo` aus `WK_ERROR_RULES`).
   Aufgabe 9 `wk/exam/task9.ts`: Plan aus System (eutektisch, Randlöslichkeit, peritektisch 30 : 40 : 30), Punkt für d) (`leverSpots`: `tieSpots(s,
   true)` mit `caseAt`, nicht auf einer Nummer; erst das Feld, dann der Punkt) und $c_0$ für c) und e) (`alloysOf`: `coolingAlloys` mit Gefüge oder
   Intervall; erst die Folge der Abkühlkurve, dann die Legierung); e) Gefüge zu 65 %, wenn `structureCases` $c_0$ hat. Fragen aus den Schritten der

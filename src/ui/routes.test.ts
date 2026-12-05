@@ -86,6 +86,22 @@ describe('parseRoute', () => {
     expect(parseRoute('/thema/gleichungssysteme')).toEqual({ page: 'course', id: 'gleichungssysteme' })
   })
 
+  it('führt alte Adressen aus „Grenzwerte“ und „Funktion untersuchen“ zum neuen Thema (M14 Schritt 3)', () => {
+    expect(parseRoute('/ueben/grenzwerte/hospital.1-11')).toMatchObject({ page: 'practice', course: 'hospital', mode: 'guided', level: 1 })
+    expect(parseRoute('/ueben/grenzwerte/umformen.5-2')).toMatchObject({ course: 'hospital', level: 5 })
+    expect(parseRoute('/frei/grenzwerte/einseitig.1-1')).toMatchObject({ course: 'einseitig', mode: 'free', level: 1 })
+    expect(parseRoute('/ueben/grenzwerte/kuerzen.1-3')).toMatchObject({ course: 'grenzwerte', level: 1 })
+    // „Funktion untersuchen“: Nummern tragen die erste Frage, „tangenten“ oder „diskussion“
+    const rational = parseRoute('/ueben/untersuchen/luecken.4-44')
+    expect(rational).toMatchObject({ course: 'rationale-funktionen', level: 4 })
+    expect(taskHref('rationale-funktionen', { level: 4, seed: (rational as { seed: number }).seed })).toBe('#/ueben/rationale-funktionen/luecken.4-44')
+    expect(parseRoute('/ueben/untersuchen/skizze.1-1')).toMatchObject({ course: 'rationale-funktionen' })
+    expect(parseRoute('/ueben/untersuchen/tangenten.3-47')).toMatchObject({ course: 'tangenten', level: 3 })
+    expect(parseRoute('/ueben/untersuchen/diskussion.5-304')).toMatchObject({ course: 'untersuchen', level: 5 })
+    expect(parseRoute('/ueben/untersuchen/2')).toMatchObject({ course: 'untersuchen', level: 2, seed: null })
+    for (const id of ['einseitig', 'hospital', 'rationale-funktionen', 'tangenten']) expect(parseRoute(`/thema/${id}`)).toEqual({ page: 'course', id })
+  })
+
   it('führt ältere Adressen ohne Thema zum Ableiten', () => {
     expect(parseRoute('/ueben/1')).toEqual({ page: 'practice', course: 'ableiten', mode: 'guided', level: 1, seed: null, focus: null, mix: null, review: null })
     expect(parseRoute('/ueben/1-4711')).toEqual({ page: 'practice', course: 'ableiten', mode: 'guided', level: 1, seed: 4711, focus: null, mix: null, review: null })
@@ -127,9 +143,9 @@ describe('Themen mischen', () => {
     expect(parseRoute('/mischen/chemie/4')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/x')).toEqual({ page: 'mix', subject: 'chemie' })
     expect(parseRoute('/mischen/chemie/1-500')).toEqual({ page: 'mix', subject: 'chemie' })
-    // Mathe und Physik haben (noch) keine Mischung, andere gibt es nicht
-    expect(parseRoute('/mischen/mathe')).toEqual({ page: 'home' })
-    expect(parseRoute('/mischen/mathe/1')).toEqual({ page: 'home' })
+    // Mathe mischt seit M14 Schritt 3 (Klausuraufgabe 7, noch ohne Kachel), Physik (noch) nicht, andere gibt es nicht
+    expect(parseRoute('/mischen/mathe')).toEqual({ page: 'mix', subject: 'mathe' })
+    expect(parseRoute('/mischen/mathe/4')).toEqual({ page: 'mixPractice', subject: 'mathe', level: 4 })
     expect(parseRoute('/mischen/physik')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen/gibt-es-nicht')).toEqual({ page: 'home' })
     expect(parseRoute('/mischen')).toEqual({ page: 'home' })
@@ -153,7 +169,8 @@ describe('Themen mischen', () => {
     expect(parseRoute(`/frei/${ATOMBAU}/1-101?mischen=chemie`)).toMatchObject({ mode: 'free', mix: 'chemie' })
     // falsches Fach, Fach ohne Mischung, unbekannt oder leer: ohne Mischung
     expect(parseRoute('/ueben/brueche/1-4711?mischen=chemie')).toMatchObject({ course: 'brueche', mix: null, review: null })
-    expect(parseRoute('/ueben/brueche/1-4711?mischen=mathe')).toMatchObject({ course: 'brueche', mix: null, review: null })
+    expect(parseRoute('/ueben/brueche/1-4711?mischen=physik')).toMatchObject({ course: 'brueche', mix: null, review: null })
+    expect(parseRoute('/ueben/grenzwerte/kuerzen.4-7?mischen=mathe')).toMatchObject({ course: 'grenzwerte', mix: 'mathe' })
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?mischen=gibt-es-nicht`)).toMatchObject({ mix: null, review: null })
     expect(parseRoute(`/ueben/${ATOMBAU}/1-101?mischen=`)).toMatchObject({ mix: null, review: null })
     // gezielt üben und Mischung zusammen: nur gezielt

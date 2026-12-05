@@ -3,7 +3,7 @@ import { dueReviewsOf, examTaskReviews } from '../state/reviews.ts'
 import { AreaIcon } from './AreaIcon.tsx'
 import { BackLink } from './BackLink.tsx'
 import { CourseTile } from './AreaScreen.tsx'
-import { type Area, type Subject, examTasksText, isAreaAvailable, isCourseAvailable, isMixAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
+import { type Area, type Subject, examTasksText, hasMixTile, isAreaAvailable, isCourseAvailable, mocksOf, subjectById, subjectCourseIds, subjectCourses } from './catalog.ts'
 import { mockSummary, pointsText } from './examOverview.ts'
 import { areaHref, examOverviewHref, examTaskHref, mixHref, mockHref, reviewHref } from './routes.ts'
 
@@ -41,7 +41,7 @@ export function SubjectScreen({ id }: { id: string }) {
                 <OutlineAreaTile area={area} />
               </li>
             ))}
-            {isMixAvailable(subject) && (
+            {hasMixTile(subject) && (
               <li>
                 <MixTile subject={subject} />
               </li>
@@ -60,7 +60,7 @@ export function SubjectScreen({ id }: { id: string }) {
                     <AreaTile area={area} />
                   </li>
                 ))}
-            {isMixAvailable(subject) && (
+            {hasMixTile(subject) && (
               <li>
                 <MixTile subject={subject} />
               </li>
@@ -110,7 +110,7 @@ function ByArea({ subject }: { subject: Subject }) {
           </ul>
         </section>
       ))}
-      {isMixAvailable(subject) && <MixTile subject={subject} />}
+      {hasMixTile(subject) && <MixTile subject={subject} />}
     </>
   )
 }

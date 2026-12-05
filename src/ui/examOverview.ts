@@ -1,7 +1,7 @@
 import type { ExamPracticeRecord } from '../state/examPractice.ts'
 import type { MockRecord } from '../state/mockExam.ts'
 import type { Level } from '../engine/tasks/taskNumber.ts'
-import { type AreaIcon, type ExamBlock, type Subject, type Tone, mocksOf, subjectCourseIds } from './catalog.ts'
+import { type AreaIcon, type ExamBlock, type Subject, type Tone, isBlockSubject, mocksOf, subjectCourseIds } from './catalog.ts'
 
 // Klausur-Überblick (S11): je Klausuraufgabe, wie sicher sie sitzt, aus den letzten Versuchen („Klausuraufgabe N
 // üben" und dieselbe Aufgabe in den Probeklausuren), dazu letzte und beste Probeklausur. Rein und ohne Engine und
@@ -76,6 +76,9 @@ export function examTasksOf(subject: Subject): ExamTaskInfo[] {
 // Nummern der Aufgaben in der Reihenfolge der Probeklausur (MockRecord.tasks); ein Test vergleicht mit der Engine
 export const mockTaskOrder = (subject: Subject): number[] => examTasksOf(subject).map((t) => t.task)
 
+// Name des Knopfs zu topics: in Mathe „Bausteine üben“ wie bei practice (M14 Schritt 3), sonst „Themen üben“
+export const topicsLabel = (subject: Subject): string => (isBlockSubject(subject) ? 'Bausteine üben' : 'Themen üben')
+
 // „Bausteine üben" (M13): Tätigkeit mit diesen Bausteinen angekreuzt (alle übrigen nicht), Stufe 4
 export function practiceSelection(subject: Subject, practice: NonNullable<ExamBlock['practice']>): { course: string; skip: string[] } | null {
   const course = subject.areas.flatMap((a) => a.courses).find((c) => c.id === practice.course)
@@ -85,7 +88,8 @@ export function practiceSelection(subject: Subject, practice: NonNullable<ExamBl
 }
 
 // „Themen üben“ (Werkstoffkunde, M5 Schritt 3c): In der Mischung des Fachs nur diese Themen angekreuzt, darin nur diese
-// Unterthemen (leer: alle), auf der höchsten Stufe. null, wenn keins der Themen spielbar ist
+// Unterthemen (leer: alle), auf der höchsten Stufe; in Fächern mit fünf Stufen ohne eigene Namen (Mathe, seit M14 Schritt 3
+// „Bausteine üben“ bei Aufgabe 7) auf Stufe 4 „Klausur“ wie bei practiceSelection. null, wenn keins der Themen spielbar ist
 export function topicsSelection(
   subject: Subject,
   topics: NonNullable<ExamBlock['topics']>,
@@ -95,7 +99,7 @@ export function topicsSelection(
   if (wanted.length === 0) return null
   const courses = subject.areas.flatMap((a) => a.courses)
   return {
-    level: (subject.levelNames?.length ?? 5) as Level,
+    level: (subject.levelNames?.length ?? 4) as Level,
     skipCourses: playable.filter((id) => !wanted.some((t) => t.course === id)),
     skipParts: wanted.map((t) => {
       const all = (courses.find((c) => c.id === t.course)?.parts ?? []).map((part) => part.id)

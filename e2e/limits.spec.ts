@@ -40,23 +40,39 @@ async function solveWholeTask(page: Page) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Mathe-Seite zeigt die Kachel „Grenzwerte“, die Seite der Tätigkeit hat vier Bausteine', async ({ page }) => {
+// seit M14 Schritt 3 drei Themen: Grenzwerte von Funktionen und Einseitige Grenzwerte und Pole im Gebiet Grenzwerte und
+// Stetigkeit, Regel von L’Hospital in der Differentialrechnung
+test('Grenzwerte sind drei Themen, jedes mit seinen Bausteinen', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/gebiet/grenzwerte-stetigkeit')
-  await page.getByRole('link', { name: /^Grenzwerte/ }).click()
-  await expect(page.getByRole('heading', { name: 'Grenzwerte', level: 1 })).toBeVisible()
-  for (const name of ['Einsetzen und Kürzen', 'L’Hospital', 'Produkte, Differenzen, Potenzen', 'Einseitige Grenzwerte']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  await page.getByRole('link', { name: /^Grenzwerte von Funktionen/ }).click()
+  await expect(page.getByRole('heading', { name: 'Grenzwerte von Funktionen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Einsetzen und Kürzen', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(1)
   await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
-  await expectCleanPage(page, 'Tätigkeit Grenzwerte')
+  await expectCleanPage(page, 'Thema Grenzwerte von Funktionen')
+  await page.goto('./#/gebiet/differentialrechnung')
+  await page.getByRole('link', { name: /^Regel von L’Hospital/ }).click()
+  await expect(page.getByRole('heading', { name: 'Regel von L’Hospital', level: 1 })).toBeVisible()
+  for (const name of ['L’Hospital', 'Produkte, Differenzen, Potenzen']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox')).toHaveCount(2)
+  await expect(page.getByTestId('example').locator('.katex').first()).toBeVisible()
+  await expectCleanPage(page, 'Thema Regel von L’Hospital')
+  await page.goto('./#/thema/einseitig')
+  await expect(page.getByRole('heading', { name: 'Einseitige Grenzwerte und Pole', level: 1 })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Einseitige Grenzwerte', exact: true })).toBeChecked()
+  await expectCleanPage(page, 'Thema Einseitige Grenzwerte und Pole')
   expect(errors).toEqual([])
 })
+
+const TOPIC_OF: Record<string, string> = { kuerzen: 'grenzwerte', hospital: 'hospital', umformen: 'hospital', einseitig: 'einseitig' }
 
 for (const block of ['kuerzen', 'hospital', 'umformen', 'einseitig'])
   test(`Grenzwerte, ${block}: Aufgaben der Stufen 1, 3 und 5 lassen sich lösen`, async ({ page }) => {
     test.setTimeout(90_000)
     const errors = collectErrors(page)
     for (const level of [1, 3, 5]) {
-      await page.goto(`./#/ueben/grenzwerte/${block}.${level}-${10 + level}`)
+      await page.goto(`./#/ueben/${TOPIC_OF[block]}/${block}.${level}-${10 + level}`)
       await solveWholeTask(page)
       await expectCleanPage(page, `${block} Stufe ${level}`)
     }
@@ -90,7 +106,7 @@ test('Frei: Grenzwert eintippen, Vorzeichenfehler erkannt; „Existiert nicht“
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expectCleanPage(page, 'Grenzwert frei')
   // einseitig.1-1: Pol mit verschiedenen Seiten
-  await page.goto('./#/frei/grenzwerte/einseitig.1-1')
+  await page.goto('./#/frei/einseitig/einseitig.1-1')
   await page.getByRole('button', { name: 'Existiert nicht' }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
@@ -100,7 +116,7 @@ test('Frei: Grenzwert eintippen, Vorzeichenfehler erkannt; „Existiert nicht“
 // Fehler beim reinen Einsetzen, Bild auf der Lernkarte
 test('Bild „Hineinzoomen“ und typischer Fehler im Bild', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('./#/ueben/grenzwerte/hospital.1-11')
+  await page.goto('./#/ueben/hospital/hospital.1-11')
   await solveWholeTask(page)
   const graph = page.getByTestId('result').getByTestId('function-graph')
   await expect(graph).toHaveAttribute('data-view', '0')

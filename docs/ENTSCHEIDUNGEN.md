@@ -4164,3 +4164,28 @@ Neue Entscheidungen unten anfügen.
     Kennzahlen der Abwechslung schon allein (Tests je Baustein in `engine/linalg/`).
   - **Klausur-Überblick:** „Bausteine üben“ führt bei Aufgabe 8 und 12 zu Matrizen, bei 10 zu Linearen Gleichungssystemen (ohne Einsetzen,
     wie bisher), bei 13 zu Determinanten; die Bausteine stehen weiter ausdrücklich da, damit der Knopf die Auswahl wie bisher setzt.
+- 05.12.2026: M14 Schritt 3 „Grenzwerte und Kurven“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Ids:** „Grenzwerte von Funktionen“ behält `grenzwerte`, „Kurvendiskussion“ behält `untersuchen` (Fortschritt, Stufe und Auswahl
+    bleiben dort, auch gelöste L’Hospital-, Tangenten- und Bruch-Aufgaben von früher); neu `einseitig`, `hospital`,
+    `rationale-funktionen` und `tangenten` (die Ids aus M14-1). Neue Themen zeigen die Stufe der Tätigkeit, bis man selbst eine wählt.
+  - **Gemeinsame Bausteine:** „Funktion untersuchen“ hat eine Gruppe Funktionen und eine Gruppe Fragen, die Fragen (Lücken, Nullstellen,
+    Asymptoten, Skizze) gehören zu Polynome und gebrochen-rationale Funktionen und zur Kurvendiskussion, „Mit e-Funktion“ zu Tangenten und
+    Kurvendiskussion. Welches Thema eine Aufgabe übt, sagt die Vorsilbe ihrer Nummer (`source.numbers`: `diskussion` bei der
+    Kurvendiskussion, `tangenten` bei den Tangenten, sonst die Fragen); alte Adressen leitet die Vorsilbe zum richtigen Thema.
+  - **Beschreibungen der Bausteine je Thema** (`notes`): Dieselbe Frage heißt bei gebrochen-rationalen Funktionen anders als bei e und ln
+    (z. B. Definitionsbereich aus dem ungekürzten Bruch bzw. ln nur für positive Zahlen).
+  - **Kommt noch:** Was die Gliederung nennt, aber noch nicht gebaut ist (Horner-Schema, Linearisierung), steht als eine Zeile unter der
+    Auswahl („Kommt noch: …“), nicht als blasses Kästchen, damit „Alle“ und die Zahl der Bausteine stimmen.
+  - **Typische Fehler:** Die drei Grenzwert-Themen teilen sich die Liste „lim-“, nur L’Hospital hat dazu die Fehler beim Ableiten; die drei
+    Kurven-Themen teilen sich die Liste „unt-“ (genauer mit M14-7).
+  - **Klausuraufgabe 7 übt zwei Themen gemischt** wie in Werkstoffkunde: „Bausteine üben“ öffnet „Themen mischen“ mit Grenzwerte von
+    Funktionen (Einsetzen und Kürzen) und L’Hospital (mit den besonderen Formen) auf Stufe 4 „Klausur“, alles andere abgewählt. Mathe hat
+    dafür schon die Mischung, aber noch keine Kachel (`mixHidden`, Kachel mit M14-6). Der Knopf heißt in Mathe „Bausteine üben“, in
+    Werkstoffkunde weiter „Themen üben“; die Mischseite sagt in Mathe „Aufgaben“ und „Bausteine“.
+  - **Engine eines Themas mit Bausteinen aus zwei Gruppen:** Ist mit der Auswahl keine Aufgabe des Themas möglich (z. B. bei Tangenten nur
+    Fragen angekreuzt, die es dort nicht gibt), zieht die Engine aus allen Bausteinen des Themas, nie aus fremden.
+  - **Unabhängige Prüfung** (je Thema und Stufe 60 bis 400 Aufgaben, 15 520 Ziehungen mit allen Auswahlen, auch mit fremden Bausteinen):
+    keine fremden Aufgaben in einem Thema, die Beschreibungen der Bausteine passen. Fünf Stufentexte korrigiert: L’Hospital Stufe 2 ohne π
+    als Stelle; Tangenten Stufe 1 mit einfachem Bruch und Polynom mal e hoch kx, Beispiel x durch (x² + 1) erst in Stufe 3, „parallel zu
+    einer Geraden“ erst in Stufe 4 (in Stufe 3 parallele Tangenten an zwei Kurven); Kurvendiskussion Stufe 1 „Definitionsbereich nur mit
+    den Nullstellen“, Stufe 5 „meist mehrere Fragen“ statt „ganze Untersuchungen mit allen Fragen“.

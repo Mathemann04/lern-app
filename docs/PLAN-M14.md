@@ -196,9 +196,12 @@ Jeder Schritt lässt sich einzeln ausprobieren; nach jedem ist die App vollstän
    Gleichungssysteme“ wird Matrizen, Determinanten und Lineare Gleichungssysteme; „Vektoren“ heißt „Vektorrechnung“. Bis M14-7 teilen sich
    die drei Themen den Lernkarten-Ordner „Matrizen und Gleichungssysteme“ und die Liste der typischen Fehler; gelöste Aufgaben von früher
    zählen weiter bei Matrizen (ein Versuch speichert seinen Baustein nicht).
-3. **M14-3 Grenzwerte und Kurven** („Hoch“): Grenzwerte wird Grenzwerte von Funktionen, Einseitige Grenzwerte und Pole, Regel von
-   L’Hospital; „Funktion untersuchen“ wird Polynome und gebrochen-rationale Funktionen (Gebiet Funktionen), Tangenten und
-   Linearisierung, Kurvendiskussion. Klausuraufgabe 7 übt zwei Themen gemischt.
+3. **M14-3 Grenzwerte und Kurven** („Hoch“) ✓ **fertig 05.12.2026**: Grenzwerte wird Grenzwerte von Funktionen, Einseitige Grenzwerte
+   und Pole, Regel von L’Hospital; „Funktion untersuchen“ wird Polynome und gebrochen-rationale Funktionen (Gebiet Funktionen), Tangenten
+   und Linearisierung, Kurvendiskussion. Klausuraufgabe 7 übt zwei Themen gemischt. Die Themen teilen sich Bausteine (die Fragen und
+   „Mit e-Funktion“); welches Thema eine Aufgabe übt, sagt ihre Nummer („tangenten.3-47“, „diskussion.5-304“). Was noch fehlt, nennt die
+   Seite des Themas unter „Kommt noch“ (Horner-Schema, Linearisierung). Die Mischung für Aufgabe 7 nutzt „Themen mischen“ ohne Kachel;
+   die Kachel kommt mit M14-6.
 4. **M14-4 Funktionen** („Extra hoch“): Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen, Trigonometrische,
    Arkus- und Hyperbelfunktionen (vorerst nur mit den Graphen); „Graph ablesen“ geteilt in Schwingungen, Arkustangens und e-Funktion;
    Klausuraufgabe 2 übt zwei Themen gemischt.
