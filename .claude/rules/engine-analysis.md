@@ -9,6 +9,8 @@ paths:
 
 Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild „Hineinzoomen“, 3c Klausuraufgabe).
 
+- Seit M14 Schritt 3 drei Themen aus dieser Tätigkeit (`gliederung.md`): `grenzwerte` (kuerzen), `einseitig`, `hospital` (hospital,
+  umformen); Engine, Nummern und Lernkarten-Ordner `grenzwerte` bleiben gemeinsam.
 - Tätigkeit `grenzwerte` (Farbe `sky`, Bild `limit` in `AreaIcon.tsx`, Gebiet Differentialrechnung, Lernkarten-Ordner
   `grenzwerte` in `explain/limitCards.ts`), Bausteine in `tasks/blocks.ts` (`LIMIT_BLOCKS`, Gruppen `lim-umformen` und
   `lim-sonder`, `LIMIT_PLAYABLE_COMBOS`): `kuerzen` (Code 41, „Einsetzen und Kürzen“; Id nicht `einsetzen`, die gehört den

@@ -79,6 +79,12 @@ export default function ActivityScreen({ id }: { id: string }) {
             Eine Aufgabe kommt nur dran, wenn alle ihre {words.many} angekreuzt sind. Deine Auswahl gilt für alle Stufen.
           </p>
           <PartPicker course={course} level={selected} settings={settings} />
+          {/* Unterthemen der Gliederung, die noch fehlen (M14 Schritt 3, z. B. Linearisierung) */}
+          {course.later && (
+            <p className="px-2 pt-3 text-sm text-pretty text-zinc-500" data-testid="later">
+              Kommt noch: {course.later}
+            </p>
+          )}
         </section>
 
         <div className="border-t border-zinc-100">

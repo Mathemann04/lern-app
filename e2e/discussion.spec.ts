@@ -41,10 +41,12 @@ async function solveWholeTask(page: Page, context: string) {
   await expect(page.getByRole('heading', { name: 'Geschafft!' })).toBeVisible()
 }
 
-test('Funktion untersuchen hat die Bausteine „Mit ln“ und „Monotonie und Extrema“; „nur“ diese zeigt ein Beispiel mit ln', async ({ page }) => {
+test('Kurvendiskussion hat die Bausteine „Mit ln“ und „Monotonie und Extrema“; „nur“ diese zeigt ein Beispiel mit ln', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('./#/thema/untersuchen')
-  await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kurvendiskussion', level: 1 })).toBeVisible()
+  // seit M14 Schritt 3 ohne die Bausteine der anderen Themen
+  for (const name of ['Gebrochen-rational', 'Vorzeichen', 'Tangenten']) await expect(page.getByRole('checkbox', { name, exact: true })).toHaveCount(0)
   for (const name of ['Mit e-Funktion', 'Mit ln', 'Monotonie und Extrema']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   await page.getByRole('button', { name: 'Keine' }).first().click()
   await page.getByRole('checkbox', { name: 'Mit ln', exact: true }).check()
@@ -153,9 +155,9 @@ test('Lernkarte „Monotonie und Extrema“ zeigt Rechenweg und Graph; der Klaus
   // seit Schritt 8b-3 mit Klausuraufgabe
   await expect(row).not.toContainText('kommt noch')
   await row.getByRole('link', { name: 'Bausteine üben' }).click()
-  await expect(page.getByRole('heading', { name: 'Funktion untersuchen', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kurvendiskussion', level: 1 })).toBeVisible()
   for (const name of ['Mit ln', 'Mit e-Funktion', 'Monotonie und Extrema', 'Nullstellen mit Ordnung', 'Asymptoten und Randverhalten', 'Krümmung und Wendepunkte', 'Wertemenge und globale Extrema', 'Skizze']) await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Tangenten', exact: true })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

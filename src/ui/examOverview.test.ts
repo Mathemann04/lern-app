@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHEM_MOCK } from '../engine/chem/exam/mock.ts'
 import type { MockRecord } from '../state/mockExam.ts'
 import { subjectById } from './catalog.ts'
-import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection, topicsSelection } from './examOverview.ts'
+import { type ExamAttempt, CONFIDENCE_LABEL, confidenceOf, examAttempts, examTasksOf, mockSummary, mockTaskOrder, pointsText, practiceSelection, topicsLabel, topicsSelection } from './examOverview.ts'
 
 // Klausur-Überblick (S11): wie sicher je Klausuraufgabe, letzte und beste Probeklausur
 
@@ -94,6 +94,24 @@ describe('Klausuraufgaben im Katalog', () => {
       const course = mathe.areas.flatMap((a) => a.courses).find((c) => c.id === block.practice!.course)!
       for (const part of block.practice.parts) expect(course.parts?.map((p) => p.id), `${block.title}: ${part}`).toContain(part)
     }
+  })
+
+  it('„Bausteine üben" bei Klausuraufgabe 7 mischt Grenzwerte von Funktionen und die Regel von L’Hospital auf Stufe 4 (M14 Schritt 3)', () => {
+    const mathe = subjectById('mathe')!
+    const row = examTasksOf(mathe).find((t) => t.task === 7)!
+    expect(row.practice).toBeNull()
+    const sel = topicsSelection(mathe, row.topics!)!
+    expect(sel.level).toBe(4)
+    expect(sel.skipParts).toEqual([
+      { course: 'grenzwerte', skip: [] },
+      { course: 'hospital', skip: [] },
+    ])
+    // alle übrigen spielbaren Themen von Mathe sind abgewählt
+    expect(sel.skipCourses).not.toContain('grenzwerte')
+    expect(sel.skipCourses).not.toContain('hospital')
+    for (const id of ['einseitig', 'ableiten', 'untersuchen', 'matrizen']) expect(sel.skipCourses).toContain(id)
+    expect(topicsLabel(mathe)).toBe('Bausteine üben')
+    expect(topicsLabel(subjectById('werkstoffkunde')!)).toBe('Themen üben')
   })
 })
 

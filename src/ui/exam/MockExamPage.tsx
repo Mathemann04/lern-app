@@ -33,7 +33,7 @@ import { recordExamTaskReview } from '../../state/reviews.ts'
 import { useSettings } from '../../state/settings.ts'
 import { type MockInfo, type Subject, courseById, examTaskOf, mockInfoOf } from '../catalog.ts'
 import { courseHref, examOverviewHref, examTaskHref, mockHref, subjectHref } from '../routes.ts'
-import { PracticeBlocksLink } from './ExamOverviewPage.tsx'
+import { PracticeBlocksLink, PracticeTopicsLink } from './ExamOverviewPage.tsx'
 import { ModeSwitch, PartResultView, PartView, TaskGiven } from './ExamParts.tsx'
 import { ExamTools } from './ExamTools.tsx'
 import { MATH_FORMULA_CARDS } from './formulaCards.ts'
@@ -691,6 +691,7 @@ function BlockHints({ subject, result }: { subject: Subject; result: MockResult 
                 Klausuraufgabe üben
               </a>
               {entry?.block?.practice && <PracticeBlocksLink subject={subject} practice={entry.block.practice} />}
+              {entry?.block?.topics && <PracticeTopicsLink subject={subject} topics={entry.block.topics} />}
             </div>
           </li>
         )

@@ -52,6 +52,13 @@ export type NamedError = {
 // und Lineare Gleichungssysteme
 const MATRIX_TOPIC_ERRORS: readonly NamedError[] = [...MATRIX_ERROR_RULES, ...DET_ERROR_RULES, ...GAUSS_ERROR_RULES, ...CRAMER_ERROR_RULES, ...LGSP_ERROR_RULES, ...EQS_ERROR_RULES, ...INV_ERROR_RULES, ...MGL_ERROR_RULES].map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
 
+// Fehler der Tätigkeit „Grenzwerte“ (M13 Schritt 3a, Vorsilbe „lim-“), seit M14 Schritt 3 der Themen Grenzwerte von Funktionen,
+// Einseitige Grenzwerte und Pole, Regel von L’Hospital; nur bei L’Hospital dazu die beim Ableiten von Zähler und Nenner
+const LIMIT_TOPIC_ERRORS: readonly NamedError[] = LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+// Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorsilbe „unt-“), seit M14 Schritt 3 der Themen Polynome und
+// gebrochen-rationale Funktionen, Tangenten und Linearisierung, Kurvendiskussion
+const CURVE_TOPIC_ERRORS: readonly NamedError[] = CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+
 // Je Thema (Id aus ui/catalog.ts)
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
   // seit M13 Schritt 4a-3 dazu die Fehler beim Umformen vor dem Ableiten (Vorsilbe „umf-“)
@@ -68,12 +75,17 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   // mitbenutzen (Determinanten bei Cramer und der Inversen, Gauß beim Gauß-Jordan-Verfahren); genauer mit M14-7
   determinanten: MATRIX_TOPIC_ERRORS,
   gleichungssysteme: MATRIX_TOPIC_ERRORS,
-  // Grenzwerte (M13 Schritt 3a): eigene Fehler mit Vorsilbe „lim-“ und die Fehler beim Ableiten von Zähler und Nenner
-  grenzwerte: [...LIMIT_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })), ...ERROR_RULES],
+  // Grenzwerte (M13 Schritt 3a), seit M14 Schritt 3 drei Themen mit derselben Liste „lim-“ (genauer mit M14-7); abgeleitet wird
+  // nur bei L’Hospital
+  grenzwerte: LIMIT_TOPIC_ERRORS,
+  einseitig: LIMIT_TOPIC_ERRORS,
+  hospital: [...LIMIT_TOPIC_ERRORS, ...ERROR_RULES],
   // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“
   funktionen: FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
-  // Funktion untersuchen (M13 Schritt 6a-1): Fehler mit Vorsilbe „unt-“
-  untersuchen: CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  // Funktion untersuchen (M13 Schritt 6a-1), seit M14 Schritt 3 drei Themen mit derselben Liste (genauer mit M14-7)
+  untersuchen: CURVE_TOPIC_ERRORS,
+  'rationale-funktionen': CURVE_TOPIC_ERRORS,
+  tangenten: CURVE_TOPIC_ERRORS,
   // Lagerkräfte (M11 Schritt 1a): Fehler mit Vorsilbe „tm-“; seit Schritt 2d-3 dazu die Fehler beim Freischneiden, die im ersten
   // Schritt ab Stufe 3 vorkommen, seit Schritt 3b die beim Trennen im Gelenk (Baustein „Mehrteilig mit Gelenk“)
   'tm-lager': MECH_ERROR_RULES.filter((r) => !r.id.startsWith('tm-frei-') || LAGER_CUT_RULES.includes(r.id) || MEHRTEILIG_CUT_RULES.includes(r.id) || MEHRTEILIG5_CUT_RULES.includes(r.id) || LEITER5_CUT_RULES.includes(r.id)).map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),

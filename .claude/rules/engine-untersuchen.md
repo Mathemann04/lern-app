@@ -18,6 +18,7 @@ und 7c Klausuraufgabe und 7d Bild „Berührstelle ziehen“ fertig; 8a geteilt:
 8b-1 Krümmung und Wendepunkte fertig; 8b-2 geteilt: 8b-2a Wertemenge und globale Extrema und 8b-2b Skizze fertig; 8b-3 Klausuraufgabe, 8b-4 Bild f, f′, f″ fertig, 8b-5 offen),
 Einzelheiten unter „… : so gebaut“.
 
+- Seit M14-3 drei Themen daraus (`gliederung.md`): `rationale-funktionen`, `tangenten`, `untersuchen` (Kurvendiskussion).
 - Tätigkeit `untersuchen` (`CURVE` in `ui/catalog.ts`, Gebiet `differentialrechnung` nach „Ableiten“, Ton `fuchsia`, Bild `curve` in
   `AreaIcon.tsx`, Lernkarten-Ordner `untersuchen`, `free: false`, `onlyInGroup`). Bausteine `CURVE_BLOCKS` in `tasks/blocks.ts`: Gruppe
   `unt-funktionen` (`gebrochen`, ohne Nummern) und `unt-fragen` (`luecken` Code 86, `nullstellen` Code 87, `vorzeichen` Code 88; 85

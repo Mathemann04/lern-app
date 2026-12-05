@@ -16,6 +16,7 @@ import {
   pointsText,
   practiceSelection,
   shortDate,
+  topicsLabel,
   topicsSelection,
 } from '../examOverview.ts'
 import { courseHref, examTaskHref, mixHref, mockHref, reviewHref, subjectHref } from '../routes.ts'
@@ -177,7 +178,7 @@ export function PracticeBlocksLink({ subject, practice }: { subject: Subject; pr
 }
 
 // „Themen üben" (Werkstoffkunde, M5 Schritt 3c): zur Mischung des Fachs, nur die passenden Themen und Unterthemen angekreuzt,
-// auf der höchsten Stufe
+// auf der höchsten Stufe (Mathe seit M14 Schritt 3: „Bausteine üben“, Stufe 4)
 export function PracticeTopicsLink({ subject, topics }: { subject: Subject; topics: NonNullable<ExamTaskInfo['topics']> }) {
   const selection = topicsSelection(subject, topics)
   if (!selection) return null
@@ -191,7 +192,7 @@ export function PracticeTopicsLink({ subject, topics }: { subject: Subject; topi
       }}
       className="inline-flex min-h-11 shrink-0 items-center rounded-xl border-2 border-accent-600 px-4 font-medium text-accent-700 hover:bg-accent-50"
     >
-      Themen üben
+      {topicsLabel(subject)}
     </a>
   )
 }

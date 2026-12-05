@@ -25,12 +25,12 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   `showParts`: „5 Stufen · 18 Bausteine“), kommende blass mit „kommt noch“ und `Course.meanwhile` („Bis dahin in Terme umformen“; ein Test
   prüft, dass der genannte Ort ein spielbares Thema ist). Darunter „Klausuraufgaben aus diesem Gebiet“: je Nummer aus `Area.examTasks`
   eine Kachel mit Titel, Punkten und „in 16 von 16 Klausuren“ (`areaExamBlocks`), sonst ein Satz (`Area.examNote`, Algebra). Jede
-  Klausuraufgabe steht in mindestens einem Gebiet; Aufgabe 7 in beiden (Grenzwerte und Stetigkeit, Differentialrechnung); Aufgabe 1 schon
-  unter Funktionen, obwohl ihre Bausteine bis M14-3 in „Funktion untersuchen“ (Differentialrechnung) liegen.
+  Klausuraufgabe steht in mindestens einem Gebiet; Aufgabe 7 in beiden (Grenzwerte und Stetigkeit, Differentialrechnung), Aufgabe 1
+  unter Funktionen (Polynome und gebrochen-rationale Funktionen).
 - **Kommende Themen** baut `mathSoon(id, title, description, icon, meanwhile?)` (leere `levels`, `cards: null`). Ihre Ids (`mengen`,
   `summen`, `trigonometrie`, `potenzen-wurzeln`, `logarithmen`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `grundbegriffe`,
-  `rationale-funktionen`, `exp-log`, `trig-funktionen`, `einseitig`, `stetigkeit`, `hospital`, `tangenten`, `stammfunktionen`,
-  `integrale`; `determinanten` und `gleichungssysteme` sind seit M14-2 gebaut) haben noch keinen Fortschritt und dürfen sich beim Bauen
+  `exp-log`, `trig-funktionen`, `stetigkeit`, `stammfunktionen`, `integrale`; gebaut seit M14-2 `determinanten`, `gleichungssysteme`, seit
+  M14-3 `einseitig`, `hospital`, `rationale-funktionen`, `tangenten`) haben noch keinen Fortschritt und dürfen sich beim Bauen
   ändern. Die Tätigkeiten behalten Id, Namen und Seite, bis ihr Schritt sie teilt (M14-3 bis 5b); sie stehen am Platz des Themas, das ihre
   Id erbt (Terme umformen bei Bruchrechnung, Gleichungen lösen bei Gleichungen, Funktionen bei Umkehrfunktionen, Ableiten bei
   Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion).
@@ -45,6 +45,16 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   typischen Fehler bis M14-7 gemeinsam. „Vektoren“ heißt „Vektorrechnung“ (Id `vektoren`). Tests: `catalog.test.ts` („Themen als Auswahl
   von Bausteinen“: jeder Baustein in genau einem Thema, alle fünf Stufen, Engine zieht nur eigene), `routes.test.ts`, Browser-Test in
   `e2e/gliederung.spec.ts`.
+- **Gemeinsame Bausteine (seit M14 Schritt 3):** Grenzwerte geteilt in Grenzwerte von Funktionen (`grenzwerte`: kuerzen), Einseitige
+  Grenzwerte und Pole (`einseitig`, Gebiet Grenzwerte und Stetigkeit) und Regel von L’Hospital (`hospital`: hospital, umformen,
+  Differentialrechnung); „Funktion untersuchen“ in Polynome und gebrochen-rationale Funktionen (`rationale-funktionen`, Gebiet
+  Funktionen), Tangenten und Linearisierung (`tangenten`) und Kurvendiskussion (`untersuchen`). Die Kurven-Themen teilen sich Bausteine;
+  `fromSource(…, { numbers, notes })`: `source.numbers` = Vorsilben der eigenen Nummern (`numberPrefixes`, für `courseForBlock`; ohne
+  `numbers` die Ids der Bausteine), `notes` überschreibt Beschreibungen je Thema. `sourceEngine` bekommt die `blockCombos`: Ist die
+  Auswahl in der Stufe nicht spielbar, zieht sie aus allen eigenen Bausteinen. `Course.later` → Zeile „Kommt noch: …“ unter der Auswahl
+  (`data-testid="later"`). `courseOfCards` nimmt bei gemeinsamem Lernkarten-Ordner das Thema mit gleicher Id. Mathe hat seit M14-3 `mix`
+  mit `mixHidden` (Mischung nur für Klausuraufgabe 7, `hasMixTile` false, bis M14-6). `isBlockSubject`: alle Themen mit Bausteinen →
+  „Bausteine üben“ statt „Themen üben“.
 - **Zurück:** Themen eines Fachs ohne `activities` führen zu ihrem Gebiet (`ActivityScreen.tsx` wie `CourseScreen.tsx`), Gebiete zum
   Fach. Physik und Mechanik (`activities`) bleiben beim Fach.
 - Bild `sets` (zwei Mengen, Schnitt dunkler) in `AreaIcon.tsx` für Grundlagen.
