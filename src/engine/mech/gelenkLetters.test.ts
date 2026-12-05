@@ -5,6 +5,7 @@ import { MECH_CARD_LIST } from '../explain/mechCards.ts'
 import type { GuidedStep } from '../guided/types.ts'
 import { parseLatex } from '../parse/latex.ts'
 import { createRng } from '../random/rng.ts'
+import { ratToNumber } from '../rational.ts'
 import { LAGER_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { blockSeed, formatTaskNumber, parseTaskNumber } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
@@ -13,6 +14,7 @@ import { type MehrteiligLetterTask, buildGelenkLetterTask } from './gelenkLetter
 import { MEHRTEILIG_BLOCK } from './gelenkTasks.ts'
 import { type LetterEnv, type Poly, pAdd, pDim, pScale, pShift, pTex, pValue } from './letters.ts'
 import { buildMechTask, hasLagerFreeTask, mechTaskBlocks, nextLagerSeed, prepareLagerFree } from './mechEngine.ts'
+import { isLeiterRef } from './leiterLetters.ts'
 import type { Pt } from './planar.ts'
 
 // Baustein „Mehrteilig mit Gelenk“ in Stufe 5 (M11 Schritt 3c-1): zwei Teile mit einem Gelenk, alles mit Buchstaben, auch mit
@@ -23,7 +25,10 @@ import type { Pt } from './planar.ts'
 
 const ref = (s: number) => ({ level: 5 as const, seed: blockSeed(MEHRTEILIG_BLOCK, s) })
 const task = (s: number) => buildGelenkLetterTask(ref(s))
-const SAMPLE: MehrteiligLetterTask[] = Array.from({ length: 200 }, (_, i) => task(i + 1))
+// die ersten 200 Nummern mit zwei Teilen (seit Schritt 3c-2a ist etwa jede vierte Nummer eine Stehleiter, leiterLetters.test.ts)
+const SEEDS: number[] = []
+for (let s = 1; SEEDS.length < 200; s++) if (!isLeiterRef(ref(s))) SEEDS.push(s)
+const SAMPLE: MehrteiligLetterTask[] = SEEDS.map(task)
 const ENVS: LetterEnv[] = Array.from({ length: 3 }, (_, i) => {
   const r = createRng(`tm5-gelenk-test:${i}`)
   return { F: 0.5 + 3 * r.next(), G: 0.5 + 3 * r.next(), q: 0.5 + 3 * r.next(), M: 0.5 + 3 * r.next(), L: 0.6 + 2 * r.next() }
@@ -611,6 +616,27 @@ describe('Mehrteilig Stufe 5: Anschluss und Abwechslung', () => {
     for (const k of ['fest', 'los', 'losschraeg', 'einspannung', 'pendel', 'seil']) expect(kinds.has(k), k).toBe(true)
     const loads = new Set<string>(SAMPLE.flatMap((t) => t.letterScene.loads.map((x) => (x.l.kind === 'force' && x.l.dir.slope ? 'schraeg' : x.l.kind === 'line' ? x.l.shape : x.l.kind))))
     for (const k of ['force', 'schraeg', 'moment', 'rect', 'rise', 'fall']) expect(loads.has(k), k).toBe(true)
+    // seit Schritt 3c-2a schräge Einzelkräfte öfter (vorher etwa 1 von 150 Aufgaben), auf allen langen waagrechten Stäben
+    expect(share((t) => t.letterScene.loads.some((x) => x.l.kind === 'force' && !!x.l.dir.slope))).toBeGreaterThan(0.1)
+  })
+
+  it('schräge Kräfte haben Platz: andere Lasten 2a weg, Streckenlasten 1,5a, zwei schräge laufen nicht aufeinander zu', () => {
+    for (const t of SAMPLE) {
+      const loads = t.letterScene.loads.map((x) => x.l)
+      const slanted = loads.filter((l) => l.kind === 'force' && !!l.dir.slope)
+      for (const sl of slanted) {
+        if (sl.kind !== 'force') continue
+        for (const l of loads) {
+          if (l === sl) continue
+          if (l.kind === 'line') {
+            if (Math.abs(l.y - sl.at.y) < 1e-9) expect(sl.at.x <= l.x1 - 1.5 + 1e-9 || sl.at.x >= l.x2 + 1.5 - 1e-9, tag(t)).toBe(true)
+          } else expect(Math.hypot(l.at.x - sl.at.x, l.at.y - sl.at.y), tag(t)).toBeGreaterThanOrEqual(2 - 1e-9)
+        }
+      }
+      // Anfänge der Pfeile (ein Schritt längs der Kraft zurück) nicht zu nah beieinander
+      const tails = slanted.map((l) => (l.kind === 'force' ? [l.at.x - ratToNumber(l.dir.ux), l.at.y - ratToNumber(l.dir.uy)] : [0, 0]))
+      for (let i = 0; i < tails.length; i++) for (let j = i + 1; j < tails.length; j++) expect(Math.hypot(tails[i][0] - tails[j][0], tails[i][1] - tails[j][1]), tag(t)).toBeGreaterThanOrEqual(1.3)
+    }
   })
 
   // Kennzahlen aus docs/PLAN-M2b.md: unter 200 Aufgaben mindestens 100 Formen, keine öfter als 3 von 100

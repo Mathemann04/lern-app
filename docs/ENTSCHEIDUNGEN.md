@@ -4237,3 +4237,31 @@ Neue Entscheidungen unten anfügen.
     als Stelle; Tangenten Stufe 1 mit einfachem Bruch und Polynom mal e hoch kx, Beispiel x durch (x² + 1) erst in Stufe 3, „parallel zu
     einer Geraden“ erst in Stufe 4 (in Stufe 3 parallele Tangenten an zwei Kurven); Kurvendiskussion Stufe 1 „Definitionsbereich nur mit
     den Nullstellen“, Stufe 5 „meist mehrere Fragen“ statt „ganze Untersuchungen mit allen Fragen“.
+- 05.12.2026: M11 Schritt 3c-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **3c-1 nachgeholt:** Der Branch der vorigen Sitzung war fertig, aber nicht im zentralen Repo. Er wurde mit dem neuen Stand
+    zusammengeführt, voll geprüft und zuerst veröffentlicht.
+  - **3c-2 aufgeteilt** in 3c-2a (Stehleiter mit Seil, schräge Kräfte häufiger) und 3c-2b (drei Teile mit schrägem Loslager). Drei
+    Teile brauchen eine Verallgemeinerung von „linker und rechter Teil“ in allen Schritten (Wahl der Gleichungen, Gelenkkräfte je
+    Gelenk); die Stehleiter passt in das Modell mit zwei Teilen, das Seil ist eine Unbekannte mehr im Inneren.
+  - **Stehleiter als Anteil des Bausteins:** etwa jede vierte Nummer der Stufe 5 (`LEITER_SHARE` 0,25, eigener Zufall
+    `tm-lager5-leiter:<Nummer>`), kein eigener Baustein: Sie gehört zu „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Browser-Test frei mit zwei Teilen nutzt jetzt Nummer 260 (212 ist eine Stehleiter).
+  - **Gestalt:** Füße auf glattem Boden (nur senkrechte Kräfte $F_A$, $F_B$), Gelenk $G$ oben, Seil waagrecht, Lasten senkrecht an
+    ganzen Vielfachen von $a$, mindestens $a$ vom Seil entfernt; vier Größen der Leiter, die schmalste seltener (sie hat nur zwei
+    Stellen für Lasten, ihre Formen wiederholten sich sonst zu oft). Waagrechte Lasten gibt es nicht: Auf glattem Boden würde die
+    Leiter wegrutschen, und $\sum F_x = 0$ an der ganzen Leiter ist nur so von selbst erfüllt (steht als Zeile unter „Bisher“).
+  - **Rechenweg:** an der ganzen Leiter Momente um einen Fuß (gibt den anderen), dann $\sum F_y = 0$; am Schenkel, an dem die
+    Gelenkkräfte gegengleich wirken, Momente um $G$ (gibt $S$), dann seine Kräftesummen für die Gelenkkräfte; Probe am anderen
+    Schenkel. Die Schritte kommen aus 3c-1 (`momentSteps`, `sumStep`, `hingeStep`, `probeStep`), ihre Texte sagen „Schenkel“ und
+    „Leiter“ statt „Teil“ und „Tragwerk“, und das Seil ist wie das Gelenk innen. Die Freischneide-Bilder kommen aus Schritt 2c-2b.
+  - **Fehler im Katalog der Lagerkräfte** dazu: `tm-frei-innen`, `tm-frei-ecke`, `tm-frei-eigene` (`LEITER5_CUT_RULES`), weil die
+    Bilder der ganzen Leiter und der Schenkel sie zeigen.
+  - **Schräge Einzelkräfte bei zwei Teilen** jetzt auf jedem waagrechten Stab ab $2a$ Länge (vorher nur im Rahmen): etwa jede
+    sechste Aufgabe statt 2 von 300. Ein Test sichert mindestens 10 %. Bei der Durchsicht am Handy liefen zwei schräge Kräfte
+    aufeinander zu, ihre Steigungsdreiecke überdeckten sich: Seitdem zeigt die zweite dann in dieselbe Richtung wie die erste, und
+    jede spätere Last hält 2a Abstand von einer schrägen Kraft (Streckenlasten auf demselben Stab 1,5a).
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht von 400 Stehleitern um sieben Punkte, zwei Aufgaben ganz von Hand, freier
+    Modus mit 2880 Eingaben, Aufgaben mit zwei Teilen nach dem Umbau unverändert: alles stimmte): Drei allgemeine Fehlertexte passten
+    an der Leiter nicht. „Momente um $G$ an der ganzen Leiter“ sagte, am Schenkel blieben nur die Lagerkräfte (dort steht aber auch
+    $S$); jetzt ein eigener Text. „Kraft vergessen“ nennt am Schenkel Seil und Gelenk, an der ganzen Leiter die Kräfte an den Füßen;
+    „Kraft des anderen Teils“ sagt „über das Gelenk und das Seil“. Ein Test sichert die drei Texte.

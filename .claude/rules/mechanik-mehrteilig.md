@@ -2,14 +2,16 @@
 paths:
   - "src/engine/mech/gelenkTasks*"
   - "src/engine/mech/gelenkLetters*"
+  - "src/engine/mech/leiterLetters*"
   - "src/engine/mech/freeBodyParts.ts"
   - "src/engine/mech/free.ts"
 ---
 
 # Notizen: Mehrteilig mit Gelenk (M11, Spur C)
 
-Baustein der Tätigkeit „Lagerkräfte“ (Schritt 3b, Stufe 4 mit Zahlen; Schritt 3c-1, Stufe 5 mit Buchstaben, unten); allgemeine
-Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen vom 02.12. und 04.12.2026 in
+Baustein der Tätigkeit „Lagerkräfte“ (Schritt 3b, Stufe 4 mit Zahlen; Schritt 3c-1, Stufe 5 mit Buchstaben; Schritt 3c-2a,
+Stehleiter, unten); allgemeine Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen vom
+02.12., 04.12. und 05.12.2026 in
 docs/ENTSCHEIDUNGEN.md.
 
 - `mech/gelenkTasks.ts`, Baustein `mehrteilig` (`MEHRTEILIG_BLOCK`, Code 66, Gruppe `tm-tragwerk`, nur in `LAGER_PLAYABLE_COMBOS[4]`,
@@ -64,3 +66,22 @@ docs/ENTSCHEIDUNGEN.md.
   `tm-lager|5|mehrteilig|Gestalt|Maße|gespiegelt|Lager|Lasten`. Tests `mech/gelenkLetters.test.ts` (Gleichgewicht je Teil um mehrere
   Punkte mit eigener Rechnung, Gleichungen mit `parseLatex` zurückgelesen, bekannte Namen mit ihren Werten, Probe, Streckenlast über dem
   Gelenk, frei mit Folgefehlern und typischen Fehlern, Bilder, Abwechslung), Browser-Tests „Mehrteilig mit Gelenk Stufe 5“.
+- Stehleiter mit Seil (Schritt 3c-2a): `mech/leiterLetters.ts`, `isLeiterRef` (Stufe 5, Baustein `mehrteilig`, eigener Zufall
+  `tm-lager5-leiter:<Nummer>` mit `LEITER_SHARE` 0,25) und `buildLeiterLetterTask`; `mechEngine.ts` verzweigt in `buildMehrteilig5`
+  (geführt und `prepareLagerFree`). Gestalt `makeLadder` (`SIZES`, Gelenk `G` bei $(g, h)$, Seil waagrecht in Höhe `r`, Lasten an
+  ganzen $x$, mindestens $a$ vom Seil), dazu dieselbe Leiter mit Zahlen als `PairGeo` für `nameLeiter`/`pairSceneOf` aus
+  `freeBodyPair.ts` (Füße als glatte Berührung `kontakt`, Bilder `wholeStep`, `partStep`, `pairSceneFigure`, `pairSeparatedFigure`).
+  Unbekannte: `sups` ($F_A$, $F_B$ längs nach oben), Seil `ropeUnknowns` (`LModel.inner`: $S$ an jedem Schenkel zum anderen hin; in
+  `unknownsAtL` nur am Teil), Gelenkkräfte; `solveLadder` löst 5 von 6 Gleichungen mit `gaussPoly` und prüft die sechste (ΣF_x am
+  Ganzen), Abgleich mit `solvePair` (Zahlen) muss stimmen. Schritte aus `gelenkLetters.ts` (dafür exportiert: `momentSteps`,
+  `sumEqL`, `sumStep`, `hingeStep`, `probeStep`, `unknownsAtL` u. a.), eigener `startStep`; Wörter über `LADDER_WORDS`/`ladderStep`
+  (Schenkel statt Teil, Leiter statt Tragwerk, Seil wie Gelenk innen; ein Test verbietet „Teil“ und „Tragwerk“). Form
+  `tm-lager|5|mehrteilig|leiter|w…g…h…r…|Lasten`. Fehler zusätzlich `LEITER5_CUT_RULES` im Katalog `tm-lager`, Karte `tm-stehleiter`
+  mit Beispiel `mehrteilig.5-18`. Tests `mech/leiterLetters.test.ts` (Gleichgewicht aus der Szene mit Zahlen an mehreren Punkten,
+  Gleichungen mit `parseLatex` zurückgelesen, Texte, frei, Bild, Katalog, Anteil, Abwechslung), Browser-Tests „Stehleiter“ in
+  `e2e/mechanik.spec.ts`. `gelenkLetters.test.ts` nimmt nur Nummern ohne Stehleiter.
+- Seit 3c-2a setzt `placeOne` schräge Einzelkräfte (`Fs`, zweimal in der Liste der Arten) auf jeden waagrechten Stab ab 2
+  Rasterschritten (Abstand 2 zu anderen Lasten, 1,5 zu einer Streckenlast auf demselben Stab, zu Lagern und Gelenk 1 wie alle Lasten;
+  vorher überall 2, dann kamen sie fast nie vor). Umgekehrt halten spätere Lasten 2 von einer schrägen Kraft Abstand, Streckenlasten
+  auf demselben Stab 1,5 (`Placing.slanted`); liefe eine zweite schräge Kraft auf den Anfang der ersten zu (`tails`, Abstand unter
+  1,5), zeigt sie andersherum. Test: mehr als 10 % der Aufgaben mit zwei Teilen.

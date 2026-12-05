@@ -4,7 +4,7 @@ import { MECH_CARD_LIST } from '../explain/mechCards.ts'
 import { BLOCK_CODES, FREI_BLOCKS, FREI_PLAYABLE_COMBOS } from '../tasks/blocks.ts'
 import { type Level, blockSeed, formatTaskNumber, parseTaskNumber } from '../tasks/taskNumber.ts'
 import { varietyStats } from '../tasks/variety.ts'
-import { LAGER_CUT_RULES, MECH_ERROR_RULES, MEHRTEILIG5_CUT_RULES, MEHRTEILIG_CUT_RULES } from './errorRules.ts'
+import { LAGER_CUT_RULES, LEITER5_CUT_RULES, MECH_ERROR_RULES, MEHRTEILIG5_CUT_RULES, MEHRTEILIG_CUT_RULES } from './errorRules.ts'
 import type { Joint } from './freeBody.ts'
 import { PARTS_RULES } from './freeBodyParts.ts'
 import { PAIR_RULES } from './freeBodyPair.ts'
@@ -295,7 +295,7 @@ describe('Freischneiden: Schritte und falsche Bilder', () => {
     expect(ERRORS_BY_COURSE['tm-frei'].map((e) => e.id).sort()).toEqual(all.map((r) => r.id).sort())
     // bei den Lagerkräften nur die Fehler, die im Freischneiden vorweg vorkommen (Schritt 2d-3, lagerFrei.test.ts) und beim Trennen im
     // Gelenk (Schritt 3b, gelenkTasks.test.ts; Streckenlast über dem Gelenk seit Schritt 3c-1, gelenkLetters.test.ts)
-    expect(ERRORS_BY_COURSE['tm-lager'].filter((e) => e.id.startsWith('tm-frei-')).map((e) => e.id).sort()).toEqual([...LAGER_CUT_RULES, ...MEHRTEILIG_CUT_RULES, ...MEHRTEILIG5_CUT_RULES].sort())
+    expect(ERRORS_BY_COURSE['tm-lager'].filter((e) => e.id.startsWith('tm-frei-')).map((e) => e.id).sort()).toEqual([...LAGER_CUT_RULES, ...MEHRTEILIG_CUT_RULES, ...MEHRTEILIG5_CUT_RULES, ...LEITER5_CUT_RULES].sort())
   })
 
   it('Lernkarten der Schritte gibt es, ihre Beispiele sind Aufgaben zum Freischneiden mit dem passenden Thema', () => {
