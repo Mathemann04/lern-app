@@ -39,6 +39,7 @@ import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
+import { DiagramFigure } from '../phys/DiagramFigure.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
 import { MotionSketch } from '../phys/MotionSketch.tsx'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
@@ -1217,6 +1218,7 @@ function FinishView({ course, mix, review, task, mistakes, focus, isQuestion, pr
           {task.resultSketch && <CurveSketch input={task.resultSketch} />}
           {task.resultFactors && <FactorCount figure={task.resultFactors} />}
           {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
+          {task.resultDiagram && <DiagramFigure figure={task.resultDiagram} />}
           {task.resultForces && <ForceFigure figure={task.resultForces} label={`Freikörperbild: ${task.resultForces.body}`} />}
           {task.resultLadder && <ExponentLadder figure={task.resultLadder} />}
           {task.resultStatics && <StaticsFigure figure={task.resultStatics} label="Freikörperbild mit den Lagerkräften" />}

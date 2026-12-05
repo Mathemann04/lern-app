@@ -1,6 +1,8 @@
 import { type ReactNode, useMemo, useRef, useState } from 'react'
 import type { MotionFigure as MotionFigureData } from '../../engine/phys/motion.ts'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
+import type { DiagramFigure as DiagramFigureData } from '../../engine/phys/diagram.ts'
+import { DiagramFigure } from '../phys/DiagramFigure.tsx'
 import type { ForceFigure as ForceFigureData } from '../../engine/phys/forces.ts'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT, type PickChoice } from '../../engine/check/freeTask.ts'
@@ -317,6 +319,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             ladder={plan.resultLadder}
             graph={plan.resultGraph}
             motion={plan.resultMotion}
+            diagram={plan.resultDiagram}
             forces={plan.resultForces}
             detail={detail}
             mode={mode}
@@ -407,6 +410,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultLadder={plan.resultLadder}
           resultGraph={plan.resultGraph}
           resultMotion={plan.resultMotion}
+          resultDiagram={plan.resultDiagram}
           resultForces={plan.resultForces}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
@@ -436,13 +440,15 @@ type FeedbackProps = {
   graph?: GraphFigure
   // Bild „Bewegung abspielen“ (Physik, M10 Schritt 2a-1), wenn die Antwort stimmt
   motion?: MotionFigureData
+  // Diagramm zum Verschieben (Physik, M10 Schritt 4a-1), wenn die Antwort stimmt
+  diagram?: DiagramFigureData
   // Freikörperbild zum Ergebnis (Physik, seit M10 Schritt 3a-3 auch frei), wenn die Antwort stimmt
   forces?: ForceFigureData
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, forces, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, diagram, forces, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -467,6 +473,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {ladder && <ExponentLadder figure={ladder} />}
           {graph && <FunctionGraph graph={graph} />}
           {motion && <MotionFigure figure={motion} />}
+          {diagram && <DiagramFigure figure={diagram} />}
           {forces && <ForceFigure figure={forces} />}
         </>
       )}
@@ -557,6 +564,7 @@ function SolutionPath({
   resultLadder,
   resultGraph,
   resultMotion,
+  resultDiagram,
   resultForces,
   mode,
   onNext,
@@ -573,6 +581,7 @@ function SolutionPath({
   resultLadder?: LadderFigure
   resultGraph?: GraphFigure
   resultMotion?: MotionFigureData
+  resultDiagram?: DiagramFigureData
   resultForces?: ForceFigureData
   mode: ExplanationMode
   onNext: () => void
@@ -618,6 +627,7 @@ function SolutionPath({
           {resultLadder && <ExponentLadder figure={resultLadder} />}
           {resultGraph && <FunctionGraph graph={resultGraph} />}
           {resultMotion && <MotionFigure figure={resultMotion} />}
+          {resultDiagram && <DiagramFigure figure={resultDiagram} />}
           {resultForces && <ForceFigure figure={resultForces} />}
         </div>
       ) : (

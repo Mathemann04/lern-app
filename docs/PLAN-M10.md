@@ -634,7 +634,26 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        Rechenfehler (dazu neun aus Einheiten, Bewegungen, Kraft und Beschleunigung, Seile und Rollen und Reibung), 13 Denkfehler (dazu
        einer aus 3a-1), vier Lernkarten. Damit ist Schritt 3 („Kräfte“) fertig.
 4. **Diagramme**
-   - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben).
+   - **4a:** Steigung und Fläche, Sekante und Tangente (Bild zum Verschieben). Geteilt in zwei Schritte (Entscheidung vom 04.12.2026):
+     - **4a-1 (fertig, 04.12.2026, lokal ohne GitHub):** neue Tätigkeit „Diagramme“ (Id `phys-diagramme`, Ton `sky`, Gebiet Kinematik)
+       mit dem Baustein „Steigung und Fläche“ (Id `steigung-flaeche`) und zwei Rechenarten, beide frei. Die Diagramme sind Streckenzüge
+       mit Ecken auf dem Gitter, alle Angaben liest man ab. „steigung“: Grundlagen Geschwindigkeit aus einer Geraden im $x$-$t$-Diagramm
+       und Beschleunigung aus einer Geraden im $v$-$t$-Diagramm (Formel, ablesen, einsetzen); Vertiefung ein Abschnitt eines Streckenzugs
+       aus drei Stücken mit Steigungsdreieck ($v$ in km/h aus km und min, $a$ in m/s² aus km/h und s, auch fallende Abschnitte und
+       Stillstand); Klausurniveau „er fährt nach dem Diagramm so weiter“ (wann erreicht er einen Ort, wann steht er), mit Ansatz.
+       „flaeche“: Grundlagen Dreieck und Rechteck unter $v(t)$, Rechteck unter $a(t)$ ($\Delta v$); Vertiefung ganze Fahrt in Teilflächen,
+       mittlere Geschwindigkeit (Verschiebung durch Zeit, nicht Mittel der Werte), Endgeschwindigkeit aus einem $a$-$t$-Diagramm mit
+       Anfangsgeschwindigkeit (auch Flächen unter der Achse); Klausurniveau Bewegung mit Umkehr (Fläche unter der Achse zählt negativ:
+       Verschiebung, Weg, Ort am Ende) und „nach welcher Zeit ist eine Strecke geschafft“ (Ansatz über das Diagramm hinaus). Situationen:
+       18 Körper von Radfahrerin bis Rangierlok, je mit passenden Einheiten (m und s, km und min, km/h und s). Neues Bild „Diagramm zum
+       Verschieben“ (`phys/diagram.ts`, `ui/phys/DiagramFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf Lernkarten:
+       Regler „Zeit verschieben“; bei der Steigung wandert ein Steigungsdreieck mit dem Abschnitt unter dem Regler, die Anzeige rechnet
+       $\frac{\Delta x}{\Delta t}$ bzw. $\frac{\Delta v}{\Delta t}$; bei der Fläche füllt sie sich bis zum Regler (über der Achse blau,
+       darunter violett), Anzeige der Fläche bis dahin (dazu Weg und Ort, wo die Aufgabe danach fragt), Knopf „Fläche füllen“ (2,5 s; bei
+       „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Diagramm ohne Dreieck und Fläche, Lösungen „über das Diagramm
+       hinaus“ liegen außerhalb des gezeigten Ausschnitts. 12 Wissensfragen, 15 Rechenfehler, 17 Denkfehler, vier Lernkarten.
+     - **4a-2:** Sekante und Tangente: mittlere und momentane Geschwindigkeit an gekrümmten $x$-$t$-Kurven (Sekante zwischen zwei Zeitpunkten,
+       Tangente anlegen und Steigung ablesen), dasselbe für $a$ an $v(t)$; Bild zum Verschieben mit Sekante, die zur Tangente wird.
    - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
 5. **Würfe**
    - **5a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
