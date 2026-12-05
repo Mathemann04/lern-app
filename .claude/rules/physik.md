@@ -136,3 +136,4 @@ Schwingungen; kommende Tätigkeiten blass mit „kommt noch“ über `CourseTile
   Formen unter 200, keine über 5 % an 400 gemessen), `phys/guessing.test.ts` (Ratefallen wie Chemie), Browser-Test `e2e/physik.spec.ts`.
 - Tätigkeit „Bewegungen“ (Schritt 2a-1 bis 2b-3): Notizen in `.claude/rules/physik-bewegung.md`.
 - Tätigkeit „Kräfte“ (seit Schritt 3a-1): Notizen in `.claude/rules/physik-kraefte.md`.
+- Tätigkeit „Diagramme“ (seit Schritt 4a-1): Notizen in `.claude/rules/physik-diagramme.md`.

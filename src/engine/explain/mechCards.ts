@@ -166,8 +166,8 @@ export const MECH_CARD_LIST: readonly Card[] = [
     formulas: [T`\text{Seil zwischen zwei Teilen: } S\ \text{an beiden, zueinander hin}`, T`\text{ganze Leiter: nur } F_A,\ F_B\ \text{und die Lasten}`],
     memo: T`Eine Stehleiter besteht aus zwei Schenkeln, oben im Gelenk $G$ verbunden, dazwischen ein Seil. Am Ganzen sind Gelenk und Seil innen: Ins Freikörperbild der ganzen Leiter kommen nur die Kräfte am Boden und die Lasten. Trennst du die Schenkel, schneidest du auch das Seil durch: An jedem Schenkel zieht es mit $S$, und zwar zum anderen Schenkel hin, denn ein Seil kann nur ziehen. Im Gelenk wirken $F_{Gx}$ und $F_{Gy}$, am einen Schenkel so, am anderen gegengleich.`,
     note: T`Zähle mit: Der Boden ist glatt, er drückt nur senkrecht ($F_A$, $F_B$). Zwei Schenkel geben sechs Gleichungen, unbekannt sind $F_A$, $F_B$, $S$, $F_{Gx}$ und $F_{Gy}$, also fünf. Das passt, weil alle Lasten senkrecht wirken: Dann ist $\sum F_x = 0$ am Ganzen von selbst erfüllt. Eine waagrechte Last ließe die Leiter auf dem glatten Boden wegrutschen.`,
-    when: 'Bei Stehleitern, Klappböcken und anderen Tragwerken aus zwei Teilen mit Gelenk und Seil.',
-    examples: [{ mech: { block: 'gelenke', level: 5, seed: 13 } }, { mech: { block: 'gelenke', level: 5, seed: 21 } }],
+    when: T`Bei Stehleitern, Klappböcken und anderen Tragwerken aus zwei Teilen mit Gelenk und Seil. Für die Kräfte: erst an der ganzen Leiter Momente um einen Fuß (gibt die Kraft am anderen Fuß) und $\sum F_y = 0$, dann an einem Schenkel Momente um $G$ (gibt $S$), zuletzt die Gelenkkräfte.`,
+    examples: [{ mech: { block: 'gelenke', level: 5, seed: 13 } }, { mech: { block: 'gelenke', level: 5, seed: 21 } }, { mech: { block: 'mehrteilig', level: 5, seed: 18 } }],
     errors: [],
   },
   {
@@ -393,9 +393,9 @@ export const MECH_CARD_LIST: readonly Card[] = [
     rules: [],
     formulas: [T`f = 3n - a - z = 0`, T`\text{Teil allein: } \sum M^{(G)} = 0`, T`\text{ganzes Tragwerk: } \sum M^{(A)} = 0`],
     memo: T`Erst abzählen: Zwei Teile mit einem Gelenk haben sechs Gleichungen, also brauchen sie vier Lagerreaktionen ($f = 3 \cdot 2 - 4 - 2 = 0$). Dann im Gelenk trennen: An beiden Teilen wirken $F_{Gx}$ und $F_{Gy}$, am einen so, am anderen gegengleich. Rechne geschickt, immer mit einer Gleichung, in der nur eine Unbekannte steht: Am getrennten Teil um das Gelenk fallen die Gelenkkräfte heraus, am ganzen Tragwerk um ein Lager dessen Kräfte, und die Gelenkkräfte heben sich dort auf. Danach die Kräftesummen am Ganzen und zuletzt die Gelenkkräfte am Teil.`,
-    note: T`Liegen zwei Festlager auf verschiedener Höhe (Dreigelenkrahmen auf einem Absatz), hat keine Gleichung nur eine Unbekannte: Dann ergeben am Ganzen die Momente um das eine Festlager und am Teil mit dem anderen die Momente um das Gelenk zusammen zwei Gleichungen für dessen beide Kräfte. Zur Probe eignet sich der Teil, an dem du noch keine Momentengleichung gerechnet hast: Am ganzen Tragwerk folgt nach drei Gleichungen jede weitere aus ihnen und findet keinen Fehler am Teil. Mit gerundeten Werten geht die Probe bis auf Rundung auf.`,
+    note: T`Liegen zwei Festlager auf verschiedener Höhe (Dreigelenkrahmen auf einem Absatz), hat keine Gleichung nur eine Unbekannte: Dann ergeben am Ganzen die Momente um das eine Festlager und am Teil mit dem anderen die Momente um das Gelenk zusammen zwei Gleichungen für dessen beide Kräfte. Zur Probe eignet sich der Teil, an dem du noch keine Momentengleichung gerechnet hast: Am ganzen Tragwerk folgt nach drei Gleichungen jede weitere aus ihnen und findet keinen Fehler am Teil. Mit gerundeten Werten geht die Probe bis auf Rundung auf. In Stufe 5 rechnest du mit Buchstaben ($F$, $q_0$, $M_0$, Längen in $a$), und eine Streckenlast reicht manchmal über das Gelenk: Dann teilst du sie im Gelenk, und jeder Teil bekommt die Ersatzkraft seines Stücks.`,
     when: 'Bei Gelenkträgern, Dreigelenkrahmen und -bögen und anderen Tragwerken aus zwei Teilen mit einem Gelenk.',
-    examples: [{ mech: { block: 'mehrteilig', level: 4, seed: 1 } }, { mech: { block: 'mehrteilig', level: 4, seed: 2 } }],
+    examples: [{ mech: { block: 'mehrteilig', level: 4, seed: 1 } }, { mech: { block: 'mehrteilig', level: 4, seed: 2 } }, { mech: { block: 'mehrteilig', level: 5, seed: 14 } }],
     errors: ['tm-gelenk-am-ganzen', 'tm-gelenk-fremde-last', 'tm-gelenk-system'],
   },
 ]

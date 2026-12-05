@@ -96,7 +96,7 @@ function followValues(answers: readonly LetterAnswer[], a: LetterAnswer, reads: 
   if (!a.follow.some((f) => wrongAt(f.from))) return null
   if (a.follow.some((f) => reads[f.from].values === null)) return null
   const base = valuesOf(a.value)
-  return base.map((v, k) => v + a.follow!.reduce((acc, f) => acc + ratToNumber(f.slope) * (reads[f.from].values![k] - valuesOf(answers[f.from].value)[k]), 0))
+  return base.map((v, k) => v + a.follow!.reduce((acc, f) => acc + ratToNumber(f.slope) * ENVS[k].L ** (f.pow ?? 0) * (reads[f.from].values![k] - valuesOf(answers[f.from].value)[k]), 0))
 }
 
 // Grenzfall: Grenze aus der eingetippten Lagerkraft (dort null gesetzt und nach dem Buchstaben aufgelöst), wenn diese falsch ist

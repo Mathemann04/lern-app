@@ -258,6 +258,9 @@ export function FunctionGraph({ graph }: { graph: GraphFigure }) {
             ))}
             {xAxis !== null && <line x1={0} x2={W} y1={xAxis} y2={xAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
             {yAxis !== null && <line y1={0} y2={H} x1={yAxis} x2={yAxis} stroke="var(--vec-axis)" strokeWidth="1.5" />}
+            {graph.areas?.map((a, i) => (
+              <polygon key={`f${i}`} points={a.points.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')} fill={COLORS[a.color]} fillOpacity="0.22" stroke="none" data-area={a.color} />
+            ))}
             {mistakeCurves.map((c, i) => c.segments.map((seg, j) => <path key={`m${i}-${j}`} d={path(seg)} fill="none" stroke={COLORS[c.color]} strokeWidth="2.5" strokeLinejoin="round" data-curve="mistake" />))}
             {/* beim Aufbau ist die fertige Kurve das blasse Ziel */}
             {graph.curves.map((c, i) =>

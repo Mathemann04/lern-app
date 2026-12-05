@@ -4,7 +4,9 @@ Status: **freigegeben** (Nutzer, 15.11.2026: „Freigabe“, alle Themen gleich 
 Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritte 1a und 1b-1 fertig (15.11.2026), 1b-2a,
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
 fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
-Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), als Nächstes 3c (Stufe 5 mit Buchstaben).
+Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
+mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), als Nächstes 3c-2b (drei
+Teile mit schrägem Loslager).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -581,7 +583,33 @@ dunkel), Pull Request.
      Gleichungen. Frei alle sechs Größen, Folgefehler aus allen schon gerechneten (`MechFollow` „sum“). Drei neue Fehler, Lernkarte
      „Mehrteilige Tragwerke berechnen“. Streckenlast über dem Gelenk erst in Stufe 5 (Schritt 3c).
    - **3c:** Stufe 5 mit Buchstaben: Dreigelenkbogen, Gelenkrahmen aus drei Teilen mit schrägem Loslager, Stehleiter mit Seil als
-     Term, Ausnahmewinkel (bei welchem Winkel ist die Determinante null?); „Extra hoch“.
+     Term, Ausnahmewinkel (bei welchem Winkel ist die Determinante null?); „Extra hoch“. Aufgeteilt (04.12.2026) in:
+     - **3c-1:** zwei Teile mit Gelenk in Stufe 5 mit Buchstaben, alle Gestalten aus 3b (auch Dreigelenkbogen), dazu Streckenlast
+       über dem Gelenk. **Gebaut (04.12.2026):** `mech/gelenkLetters.ts`, Baustein `mehrteilig` jetzt in Stufen 4 und 5. Szene im
+       Raster wie in Stufe 5 sonst (Längen in $a$, Lasten $F$, $q_0$, $M_0$ mit Vielfachen, schräg nur mit Steigungsdreieck 3 : 4),
+       für Schritte und Bilder in die Zahlen-Szene aus 3b übersetzt ($F = q_0 = M_0 = 1$, $a = 1$) und mit Brüchen genau gelöst;
+       Schritte wie in 3b. Neu: Schritt „Streckenlast über dem Gelenk“ statt „Streckenlast ersetzen“ (je Teil das Stück links und
+       rechts vom Gelenk mit eigener Ersatzkraft in seiner Mitte; falsch sind die ganze Ersatzkraft an einem Teil oder zwei Hälften
+       davon, Fehler `tm-frei-strecke-gelenk`, die Stücke im Gelenk angreifend und $q_0$ ohne Länge).
+       Schon berechnete Größen stehen in späteren Momentengleichungen **beim Namen** (z. B. $3a\,F_{Ay}$), eingesetzt wird erst beim
+       Auflösen („Setze $F_{Ay} = \tfrac{3}{2}F$ ein.“): Mit dem Term in Klammern wurden die Gleichungen am Handy zu lang. Eine Kraft
+       darf $0$ sein, wenn man das sieht (die einzige waagrechte Kraft an einem Teil oder am Ganzen, ohne waagrechte Last dort), sonst
+       nur waagrechte Größen ohne jede waagrechte Last. Frei alle sechs Größen als Terme, Folgefehler auch mit Längen-Hochzahl.
+     - **3c-2:** drei Teile mit schrägem Loslager (Gelenkrahmen) und Stehleiter mit Seil als Term. Dabei in Stufe 5 der zwei Teile
+       schräge Einzelkräfte häufiger machen (in 3c-1 nur etwa 1 von 200 Aufgaben, die Prüfung vom 04.12.2026 hat es bemerkt).
+       Aufgeteilt (05.12.2026) in:
+       - **3c-2a:** Stehleiter mit Seil und häufigere schräge Kräfte. **Gebaut (05.12.2026):** `mech/leiterLetters.ts`, etwa jede
+         vierte Nummer der Stufe 5 im Baustein `mehrteilig` ist eine Stehleiter (eigener Zufall je Nummer, die übrigen Nummern
+         bleiben dieselben Aufgaben). Leiter im Raster: Füße $A$ und $B$ auf glattem Boden (nur senkrechte Kräfte), Gelenk $G$ oben,
+         waagrechtes Seil von $C$ nach $D$, eine oder zwei senkrechte Lasten $F$, $2F$, $3F$ an ganzen Vielfachen von $a$. Fünf
+         Unbekannte ($F_A$, $F_B$, $S$, $F_{Gx}$, $F_{Gy}$) für sechs Gleichungen: $\sum F_x = 0$ an der ganzen Leiter ist von selbst
+         erfüllt (steht unter „Bisher“). Schritte: ganze Leiter freischneiden (Bilder wie im Freischneiden 2c-2b), Womit anfangen
+         (Momente um einen Fuß an der ganzen Leiter), Momente und Wert, $\sum F_y = 0$ für den anderen Fuß, Schenkel freischneiden,
+         Momente um $G$ am Schenkel für $S$, Gelenkkräfte, Probe am anderen Schenkel. Texte sagen „Schenkel“ und „Leiter“ statt
+         „Teil“ und „Tragwerk“. Frei alle fünf Größen als Terme mit Folgefehlern. Schräge Einzelkräfte bei zwei Teilen jetzt auf
+         allen waagrechten Stäben ab $2a$ (etwa jede sechste Aufgabe statt 2 von 300).
+       - **3c-2b:** drei Teile mit schrägem Loslager (Gelenkrahmen) mit Buchstaben.
+     - **3c-3:** Ausnahmewinkel (bei welchem Winkel ist die Determinante null?).
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.
 5. **Fachwerke**

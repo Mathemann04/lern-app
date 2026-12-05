@@ -69,7 +69,7 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
 // auf zwei Stellen runden, die Hälfte vom Null weg wie von Hand (2,665 → 2,67): Erst das Rauschen der Kommazahlen wegrunden
 // (2,665 · 100 ist im Rechner 266,49999…)
 export const round2 = (v: number): number => (Math.sign(v) * Math.round(Number((Math.abs(v) * 100).toPrecision(12)))) / 100 || 0
-const CARD_MEHRTEILIG = 'tm-mehrteilig'
+export const CARD_MEHRTEILIG = 'tm-mehrteilig'
 const CARD_BESTIMMT = 'tm-bestimmt'
 
 // ---------------------------------------------------------------- Gestalten und Lasten
@@ -158,7 +158,7 @@ function sceneOf(shape: Shape, rng: Rng): PartsScene | null {
 // ---------------------------------------------------------------- Unbekannte und Gleichungen
 
 // Körper einer Gleichung: das ganze Tragwerk (Gelenk wie erstarrt, die Gelenkkräfte heben sich auf) oder ein getrennter Teil
-type Body = 'ganz' | Side
+export type Body = 'ganz' | Side
 type Sup = { readonly joint: Joint; readonly part: Side; readonly us: readonly Unknown[] }
 
 export type GelenkModel = {
@@ -170,10 +170,10 @@ export type GelenkModel = {
   readonly exact: ReadonlyMap<string, number>
 }
 
-const hingeSign = (scene: PartsScene, k: Side): 1 | -1 => (scene.positive === k ? 1 : -1)
-const otherSide = (k: Side): Side => (k === 0 ? 1 : 0)
+export const hingeSign = (scene: PartsScene, k: Side): 1 | -1 => (scene.positive === k ? 1 : -1)
+export const otherSide = (k: Side): Side => (k === 0 ? 1 : 0)
 
-function modelOf(scene: PartsScene): GelenkModel | null {
+export function modelOf(scene: PartsScene): GelenkModel | null {
   const sups: Sup[] = scene.joints.map((joint, i) => {
     const ps = physSupport(joint)
     if (!ps) throw new Error(`Kein Lager in ${joint.name}`)
@@ -196,7 +196,7 @@ function modelOf(scene: PartsScene): GelenkModel | null {
 }
 
 // Unbekannte eines Körpers mit dem Vorzeichen, mit dem sie dort wirken (Gelenkkräfte am anderen Teil gegengleich)
-function unknownsAt(m: GelenkModel, body: Body): { readonly u: Unknown; readonly s: 1 | -1 }[] {
+export function unknownsAt(m: GelenkModel, body: Body): { readonly u: Unknown; readonly s: 1 | -1 }[] {
   const out: { u: Unknown; s: 1 | -1 }[] = []
   for (const sp of m.sups) if (body === 'ganz' || body === sp.part) for (const u of sp.us) out.push({ u, s: 1 })
   if (body !== 'ganz') {
@@ -208,15 +208,15 @@ function unknownsAt(m: GelenkModel, body: Body): { readonly u: Unknown; readonly
 
 const bodyLoads = (m: GelenkModel, body: Body): PLoad[] => m.scene.loads.filter((_, i) => body === 'ganz' || m.scene.loadPart[i] === body)
 
-type Point = { readonly name: string; readonly at: Pt }
-type MomentSpec = { readonly body: Body; readonly kind: 'M'; readonly about: Point }
-type SumSpec = { readonly body: Body; readonly kind: 'x' | 'y' }
-type EqSpec = MomentSpec | SumSpec
+export type Point = { readonly name: string; readonly at: Pt }
+export type MomentSpec = { readonly body: Body; readonly kind: 'M'; readonly about: Point }
+export type SumSpec = { readonly body: Body; readonly kind: 'x' | 'y' }
+export type EqSpec = MomentSpec | SumSpec
 
-const sameSpec = (a: EqSpec, b: EqSpec) => a.body === b.body && a.kind === b.kind && (a.kind !== 'M' || (b.kind === 'M' && a.about.name === b.about.name))
+export const sameSpec = (a: EqSpec, b: EqSpec) => a.body === b.body && a.kind === b.kind && (a.kind !== 'M' || (b.kind === 'M' && a.about.name === b.about.name))
 
 // Kommt die Unbekannte in der Gleichung vor?
-function contains(spec: EqSpec, u: Unknown): boolean {
+export function contains(spec: EqSpec, u: Unknown): boolean {
   if (spec.kind === 'M') return unknownTerms(u, spec.about.at).length > 0
   if (u.kind === 'm') return false
   if (u.kind === 'fx') return spec.kind === 'x'
@@ -224,22 +224,22 @@ function contains(spec: EqSpec, u: Unknown): boolean {
   return component(u.dir, spec.kind).sign !== 0
 }
 
-const openIn = (m: GelenkModel, spec: EqSpec, known: ReadonlySet<string> | ReadonlyMap<string, number>): Unknown[] =>
+export const openIn = (m: GelenkModel, spec: EqSpec, known: ReadonlySet<string> | ReadonlyMap<string, number>): Unknown[] =>
   unknownsAt(m, spec.body)
     .filter(({ u }) => !known.has(u.name) && contains(spec, u))
     .map(({ u }) => u)
 
-const where = (b: Body) => (b === 'ganz' ? 'am ganzen Tragwerk' : b === 0 ? 'am linken Teil' : 'am rechten Teil')
-const bodyTag = (b: Body) => (b === 'ganz' ? T`\text{ganz:}` : b === 0 ? T`\text{links:}` : T`\text{rechts:}`)
-const eqName = (spec: EqSpec) => (spec.kind === 'M' ? T`\sum M^{(${spec.about.name})} = 0` : T`\sum F_${spec.kind} = 0`)
-const eqLabel = (spec: EqSpec) => `$${eqName(spec)}$ ${where(spec.body)}`
-const listText = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} und ${xs.at(-1)}` : (xs[0] ?? ''))
+export const where = (b: Body) => (b === 'ganz' ? 'am ganzen Tragwerk' : b === 0 ? 'am linken Teil' : 'am rechten Teil')
+export const bodyTag = (b: Body) => (b === 'ganz' ? T`\text{ganz:}` : b === 0 ? T`\text{links:}` : T`\text{rechts:}`)
+export const eqName = (spec: EqSpec) => (spec.kind === 'M' ? T`\sum M^{(${spec.about.name})} = 0` : T`\sum F_${spec.kind} = 0`)
+export const eqLabel = (spec: EqSpec) => `$${eqName(spec)}$ ${where(spec.body)}`
+export const listText = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} und ${xs.at(-1)}` : (xs[0] ?? ''))
 // Minus am Anfang einer Zeile nach „links:“ usw. als Vorzeichen setzen (sonst setzt KaTeX es mit Abstand wie ein Rechenzeichen)
-const lead = (tex: string) => (tex.startsWith('-') ? `{-}${tex.slice(1).trimStart()}` : tex)
+export const lead = (tex: string) => (tex.startsWith('-') ? `{-}${tex.slice(1).trimStart()}` : tex)
 
 // ---------------------------------------------------------------- Reihenfolge der Gleichungen
 
-type Stage =
+export type Stage =
   | { readonly kind: 'one'; readonly spec: EqSpec; readonly target: Unknown }
   | { readonly kind: 'two'; readonly specs: readonly [MomentSpec, MomentSpec]; readonly targets: readonly [Unknown, Unknown] }
   | { readonly kind: 'gelenk'; readonly body: Side }
@@ -248,7 +248,7 @@ type Stage =
 // (Festlager und Einspannung zuerst; je eine), dann die Kräftesummen am Ganzen, zuletzt die Gelenkkräfte am Teil, an dem sie
 // gegengleich wirken. Findet sich am Anfang keine, zwei Momentengleichungen mit denselben zwei Unbekannten (Festlager auf
 // verschiedener Höhe). null, wenn es so nicht aufgeht
-function plan(m: GelenkModel): Stage[] | null {
+export function plan(m: GelenkModel): Stage[] | null {
   const known = new Set<string>()
   const stages: Stage[] = []
   const G: Point = { name: 'G', at: m.scene.hinge }
@@ -362,12 +362,12 @@ const knownText = (us: readonly Unknown[], known: ReadonlyMap<string, number>) =
 
 // ---------------------------------------------------------------- Schritte
 
-const sideWord = (k: Side) => (k === 0 ? 'linken' : 'rechten')
+export const sideWord = (k: Side) => (k === 0 ? 'linken' : 'rechten')
 // Lager in Worten ohne Artikel: „Festlager in $A$“, „schräges Loslager in $C$“
 const bare = (j: Joint) => whatOf(j).replace(/^das schräge /, 'schräges ').replace(/^(das|die|der) /, '')
 
 // Erst prüfen: n, a, z abzählen
-function bestimmtStep(m: GelenkModel, rng: Rng): GuidedStep | null {
+export function bestimmtStep(m: GelenkModel, rng: Rng): GuidedStep | null {
   const a = m.sups.reduce((n, s) => n + s.us.length, 0)
   if (a !== 4) throw new Error('Mehrteilig: nicht vier Lagerreaktionen')
   const verdict = (f: number) => (f === 0 ? 'statisch bestimmt' : f < 0 ? `${-f}-fach statisch unbestimmt` : 'verschieblich')
@@ -427,7 +427,7 @@ const dropText = (m: GelenkModel, spec: MomentSpec, target: Unknown): string => 
 }
 
 // Womit anfangen? Die Gleichung, die eine Unbekannte allein liefert
-function startStep(m: GelenkModel, spec: EqSpec, target: Unknown, rng: Rng): GuidedStep | null {
+export function startStep(m: GelenkModel, spec: EqSpec, target: Unknown, rng: Rng): GuidedStep | null {
   if (spec.kind !== 'M') return null
   const none = new Set<string>()
   const special: Wrong[] = []
@@ -459,7 +459,7 @@ function startStep(m: GelenkModel, spec: EqSpec, target: Unknown, rng: Rng): Gui
 }
 
 // Keine Gleichung liefert eine Kraft allein: zwei Gleichungen mit denselben zwei Unbekannten
-function systemStartStep(m: GelenkModel, specs: readonly [MomentSpec, MomentSpec], targets: readonly [Unknown, Unknown], rng: Rng): GuidedStep | null {
+export function systemStartStep(m: GelenkModel, specs: readonly [MomentSpec, MomentSpec], targets: readonly [Unknown, Unknown], rng: Rng): GuidedStep | null {
   const G: Point = { name: 'G', at: m.scene.hinge }
   const pair = (a: EqSpec, b: EqSpec) => `${eqLabel(a)} und ${eqLabel(b)}`
   const [a, b] = specs
@@ -828,7 +828,7 @@ export type MehrteiligTask = GuidedTaskBase & {
   readonly answers: readonly MechAnswer[]
 }
 
-const sortedUnique = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
+export const sortedUnique = (xs: Iterable<number>) => [...new Set([...xs].map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b)
 
 // Bild der Aufgabe: Tragwerk mit Gelenk und Maßketten
 function taskFigure(scene: PartsScene): PlanarFigure {
@@ -865,7 +865,7 @@ function givenText(scene: PartsScene): string {
   return `Gegeben: ${parts.join(', ')}. Maße in m, Winkel im Bild.`
 }
 
-function supportsText(scene: PartsScene): string {
+export function supportsText(scene: PartsScene): string {
   const parts = scene.joints.map((j) => whatOf(j).replace(/^das schräge /, 'schräges ').replace(/^(das|die|der) /, ''))
   return `${capital(listText([...parts, 'Gelenk in $G$']))}.`
 }

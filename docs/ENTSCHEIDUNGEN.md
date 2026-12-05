@@ -4164,6 +4164,82 @@ Neue Entscheidungen unten anfügen.
     Kennzahlen der Abwechslung schon allein (Tests je Baustein in `engine/linalg/`).
   - **Klausur-Überblick:** „Bausteine üben“ führt bei Aufgabe 8 und 12 zu Matrizen, bei 10 zu Linearen Gleichungssystemen (ohne Einsetzen,
     wie bisher), bei 13 zu Determinanten; die Bausteine stehen weiter ausdrücklich da, damit der Knopf die Auswahl wie bisher setzt.
+- 04.12.2026: M10 Schritt 4a-1 (Diagramme: Steigung und Fläche, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  - **Schritt 4a geteilt** in 4a-1 „Steigung und Fläche“ (Streckenzüge aus Geraden) und 4a-2 „Sekante und Tangente“ (gekrümmte Kurven).
+    Jeder Teil bringt ein eigenes Bild und passt in eine Sitzung, wie bei 3d. Die Tätigkeit „Diagramme“ hat dafür einen Baustein
+    „Steigung und Fläche“; 4a-2 und 4b kommen als weitere Bausteine dazu.
+  - **Streckenzüge auf dem Gitter:** Alle Ecken liegen auf Gitterlinien, alle Angaben liest man genau ab (der Text nennt nur, was man nicht
+    ablesen kann, etwa den Ort am Anfang). So sind Steigungen und Flächen genau, und der Rechenweg kann ablesen, einsetzen, ausrechnen. Gerechnete
+    Werte mit drei gültigen Ziffern; falsche Werte mindestens 6 % neben der Lösung, höchstens das Hundertfache bzw. ein Hundertstel (sonst
+    wären sie offensichtlich falsch).
+  - **Einheiten der Achsen:** In der Vertiefung tragen die Achsen km und min bzw. km/h und s; gefragt ist km/h bzw. m/s². Der Fehler „mit
+    den Einheiten der Achsen gerechnet“ (`phys-dia-einheit-achse`) bekommt dort eigene Werte.
+  - **Fläche mit Vorzeichen:** Fläche unter der Zeitachse zählt negativ (Verschiebung), der Weg ist die Summe der Beträge, die mittlere
+    Geschwindigkeit ist Verschiebung durch Zeit (nicht das Mittel der abgelesenen Werte, eigener Fehler). Über der Achse blau (`--vec-a`),
+    darunter violett (`--vec-r`), nicht rot: Rot heißt in der App „falsch“.
+  - **Nichts verraten:** In den Schritten steht nur das Diagramm (ohne Steigungsdreieck und Fläche). Auf Klausurniveau („er fährt so
+    weiter“, „wann ist die Strecke geschafft“) liegt die Lösung außerhalb des gezeigten Ausschnitts; erst das Bild beim Ergebnis verlängert
+    das Diagramm bis dahin.
+  - **Bild „Diagramm zum Verschieben“** (`phys/diagram.ts`, `ui/phys/DiagramFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg,
+    auf Lernkarten: Regler „Zeit verschieben“ für Steigung und Fläche. „Fläche füllen“ (2,5 s) läuft nur auf Knopfdruck und springt bei
+    „Bewegung reduzieren“ gleich ans Ende. Der Regler startet beim Ergebnis der Aufgabe.
+  - **Nach der unabhängigen Prüfung** (etwa 9 000 Aufgaben nachgerechnet; Steigungen, Flächen, Umrechnungen, mittlere Geschwindigkeit,
+    Umkehr, „weiter“ und alle Wissensfragen richtig): Geht die verlängerte Gerade durch den Ursprung, war der Ansatz $x = v\,t$ dieselbe
+    Gleichung wie der richtige und das Dreieck „Werte am Ende“ gab dieselbe Steigung. Jetzt fallen falsche Auswahlen weg, die mit den Werten
+    der Aufgabe dasselbe ergeben (Steigungsdreieck, Teilflächen, Ansatz). Der Text zu „Steigung statt Fläche“ passt jetzt auch zum
+    $a$-$t$-Diagramm und lenkt nicht mehr zum vergessenen ½; ein Name eines Fehlers ist jetzt mit KaTeX gesetzt. Neue Tests: Die Zahlen der
+    Zwischenschritte werden nachgerechnet, und keine falsche Auswahl darf mit den wahren Werten dasselbe ergeben wie die richtige.
+- 04.12.2026: M11 Schritt 3c-1 (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Schritt 3c dreigeteilt:** 3c-1 zwei Teile mit Gelenk in Stufe 5 mit Buchstaben (alle Gestalten aus 3b, auch der
+    Dreigelenkbogen, dazu die Streckenlast über dem Gelenk), 3c-2 drei Teile mit schrägem Loslager und Stehleiter mit Seil, 3c-3
+    Ausnahmewinkel. Jeder Teil lässt sich so für sich ausprobieren.
+  - **Eigene Gestalten im Raster** (`gelenkLetters.ts`) statt der Zahlen-Gestalten aus 3b: Mit Buchstaben müssen alle Längen ganze
+    Vielfache von $a$ und alle schrägen Richtungen Steigungsdreiecke 3 : 4 sein, sonst stünden Wurzeln in den Gleichungen. Für die
+    Schritte, die nicht von den Buchstaben abhängen (Abzählen, Bild der getrennten Teile, Reihenfolge der Gleichungen, erste Gleichung),
+    wird dasselbe Tragwerk mit $F = q_0 = M_0 = 1$ und $a = 1$ in die Zahlen-Szene aus 3b übersetzt; die genaue Lösung mit Termen muss
+    zur Zahlen-Lösung passen, sonst wird die Aufgabe verworfen.
+  - **Schon berechnete Größen stehen in späteren Momentengleichungen beim Namen** (z. B. $3a\,F_{Ay}$), eingesetzt wird erst beim
+    Auflösen („Setze $F_{Ay} = \tfrac{3}{2}F$ ein.“). Mit dem Term in Klammern wurden die Gleichungen am Handy zu lang und schwer zu
+    lesen. In den Kräftesummen steht der Term (dort ist er kurz).
+  - **Eine Kraft darf null sein, wenn man es sieht:** Sie ist die einzige waagrechte Kraft am Ganzen oder an einem Teil, und dort wirkt
+    keine Last waagrecht (etwa die waagrechte Gelenkkraft eines eingehängten Teils). Vorher wurden solche Aufgaben verworfen, und
+    eingespannte Stiele und eingehängte Teile kamen kaum dran.
+  - **Streckenlast über dem Gelenk** als eigener Schritt statt „Streckenlast ersetzen“: je Teil ein Stück mit eigener Ersatzkraft. Ihr
+    Fehler `tm-frei-strecke-gelenk` (aus dem Freischneiden) steht jetzt auch im Katalog der Lagerkräfte.
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht, Gleichungen, Werte, Gelenkkräfte, Probe und alle Folgefehler mit Länge
+    stimmten, auch in eigener Nachrechnung von 300 Aufgaben): Im Schritt „Streckenlast über dem Gelenk“ hieß die falsche Antwort
+    „jeder Teil bekommt die Hälfte“ wie „ganze Ersatzkraft an einem Teil“; der Text passte nicht. Sie ist jetzt „Stücke richtig,
+    Ersatzkräfte am Rand der Last“ mit dem Text zum Angriffspunkt. „Ganz am linken Teil“ nennt jetzt den Teil, über dem die Mitte
+    der Last liegt (vorher Zufall). Neuer Test: die Folgefehler unabhängig aus dem Gleichgewicht des Körpers der Gleichung. Schräge
+    Einzelkräfte kommen noch selten (etwa 1 von 200 Aufgaben), das wird in 3c-2 nachgeholt.
+- 05.12.2026: M11 Schritt 3c-2a (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **3c-1 nachgeholt:** Der Branch der vorigen Sitzung war fertig, aber nicht im zentralen Repo. Er wurde mit dem neuen Stand
+    zusammengeführt, voll geprüft und zuerst veröffentlicht.
+  - **3c-2 aufgeteilt** in 3c-2a (Stehleiter mit Seil, schräge Kräfte häufiger) und 3c-2b (drei Teile mit schrägem Loslager). Drei
+    Teile brauchen eine Verallgemeinerung von „linker und rechter Teil“ in allen Schritten (Wahl der Gleichungen, Gelenkkräfte je
+    Gelenk); die Stehleiter passt in das Modell mit zwei Teilen, das Seil ist eine Unbekannte mehr im Inneren.
+  - **Stehleiter als Anteil des Bausteins:** etwa jede vierte Nummer der Stufe 5 (`LEITER_SHARE` 0,25, eigener Zufall
+    `tm-lager5-leiter:<Nummer>`), kein eigener Baustein: Sie gehört zu „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Browser-Test frei mit zwei Teilen nutzt jetzt Nummer 260 (212 ist eine Stehleiter).
+  - **Gestalt:** Füße auf glattem Boden (nur senkrechte Kräfte $F_A$, $F_B$), Gelenk $G$ oben, Seil waagrecht, Lasten senkrecht an
+    ganzen Vielfachen von $a$, mindestens $a$ vom Seil entfernt; vier Größen der Leiter, die schmalste seltener (sie hat nur zwei
+    Stellen für Lasten, ihre Formen wiederholten sich sonst zu oft). Waagrechte Lasten gibt es nicht: Auf glattem Boden würde die
+    Leiter wegrutschen, und $\sum F_x = 0$ an der ganzen Leiter ist nur so von selbst erfüllt (steht als Zeile unter „Bisher“).
+  - **Rechenweg:** an der ganzen Leiter Momente um einen Fuß (gibt den anderen), dann $\sum F_y = 0$; am Schenkel, an dem die
+    Gelenkkräfte gegengleich wirken, Momente um $G$ (gibt $S$), dann seine Kräftesummen für die Gelenkkräfte; Probe am anderen
+    Schenkel. Die Schritte kommen aus 3c-1 (`momentSteps`, `sumStep`, `hingeStep`, `probeStep`), ihre Texte sagen „Schenkel“ und
+    „Leiter“ statt „Teil“ und „Tragwerk“, und das Seil ist wie das Gelenk innen. Die Freischneide-Bilder kommen aus Schritt 2c-2b.
+  - **Fehler im Katalog der Lagerkräfte** dazu: `tm-frei-innen`, `tm-frei-ecke`, `tm-frei-eigene` (`LEITER5_CUT_RULES`), weil die
+    Bilder der ganzen Leiter und der Schenkel sie zeigen.
+  - **Schräge Einzelkräfte bei zwei Teilen** jetzt auf jedem waagrechten Stab ab $2a$ Länge (vorher nur im Rahmen): etwa jede
+    sechste Aufgabe statt 2 von 300. Ein Test sichert mindestens 10 %. Bei der Durchsicht am Handy liefen zwei schräge Kräfte
+    aufeinander zu, ihre Steigungsdreiecke überdeckten sich: Seitdem zeigt die zweite dann in dieselbe Richtung wie die erste, und
+    jede spätere Last hält 2a Abstand von einer schrägen Kraft (Streckenlasten auf demselben Stab 1,5a).
+  - **Nach der unabhängigen Prüfung** (Gleichgewicht von 400 Stehleitern um sieben Punkte, zwei Aufgaben ganz von Hand, freier
+    Modus mit 2880 Eingaben, Aufgaben mit zwei Teilen nach dem Umbau unverändert: alles stimmte): Drei allgemeine Fehlertexte passten
+    an der Leiter nicht. „Momente um $G$ an der ganzen Leiter“ sagte, am Schenkel blieben nur die Lagerkräfte (dort steht aber auch
+    $S$); jetzt ein eigener Text. „Kraft vergessen“ nennt am Schenkel Seil und Gelenk, an der ganzen Leiter die Kräfte an den Füßen;
+    „Kraft des anderen Teils“ sagt „über das Gelenk und das Seil“. Ein Test sichert die drei Texte.
 - 05.12.2026: M5 Schritt 5a-1 „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
   - **Schritt 5 geteilt** wie Schritt 4: 5a-1 Kennwerttabelle, Thema mit Wissensfragen, Bild „Kennwert-Balken“, Lernkarten; 5a-2 Rechnungen
     mit ihren Bildern (Stab, Leiter, Wand); 5b Bilder mit Bewegung (Freileitung, Becken); 5c Klausuraufgaben 1 und 2. Grund: Das Thema ist
