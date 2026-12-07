@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 
-// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3, 3b, 3c-1, 3c-2a): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
+// Technische Mechanik 1 (M11 Schritt 1a, 1b-1, 2a, 2b-1, 2b-2, 2c-1, 2c-2a, 2c-2b, 2c-3, 3b, 3c-1, 3c-2a, 3c-2b): Fach mit den Tätigkeiten „Freischneiden“ (frei: Pfeile setzen; Stufe 4 mit zwei Teilen und Gelenk, Stufe 5 mit drei Teilen, Walzen und Stehleiter) und „Lagerkräfte“, Seite der Tätigkeit mit sieben
 // Bausteinen und Beispielbild, Aufgaben jedes Bausteins in den Stufen 1 bis 3 und in Stufe 4 (Winkel, Rahmen, schräge Lager,
 // Seile) geführt lösen (mit Bild der Aufgabe und Freikörperbild am Schluss, dort „Typischen Fehler zeigen“, Schritt 1b-2b),
 // Stufe 5 mit Buchstaben (allgemein, Grenzfall, Überlagern, frei als Term, Schritt 1b-2c), Lernkarten mit Bild und Rechenweg
@@ -1353,6 +1353,52 @@ test('Mehrteilig Stufe 5 frei, Stehleiter: Gelenkkraft gleich gerichtet, dann ri
   await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
   await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
   await expectCleanPage(page, 'Stehleiter frei gelöst')
+  expect(errors).toEqual([])
+})
+
+// Drei Teile mit schrägem Loslager (Schritt 3c-2b): erst abzählen, dann den eingehängten Teil freischneiden und um H rechnen, dann
+// den Rest wie bei zwei Teilen; im Bild beide Gelenke, Maßkette in a
+test('Mehrteilig Stufe 5, mehrteilig.5-76: drei Teile mit schrägem Loslager, mit Buchstaben gelöst', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/ueben/tm-lager/mehrteilig.5-76')
+  const figure = page.locator('[data-testid="statics"][data-kind="planar"]')
+  await expect(figure).toHaveCount(1)
+  await expect(figure.locator('[data-hinge]')).toHaveCount(2)
+  await expect(figure.locator('tspan').first()).toHaveText(/a$/)
+  await expect(page.getByText('Berechne die Lager- und Gelenkkräfte allgemein (mit Buchstaben)')).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-76 drei Teile')
+  await solveStep(page)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+  await expect(page.getByText('Eingehängten Teil freischneiden')).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-76 eingehängter Teil')
+  await solveWholeTask(page)
+  await expect(page.getByText(/^Lager- und Gelenkkräfte/)).toBeVisible()
+  await expectCleanPage(page, 'mehrteilig.5-76 fertig')
+  expect(errors).toEqual([])
+})
+
+// frei: neun Terme mit Brüchen (F_C = 5/8 F, F_Hx = 3/8 F, F_Hy = −1/2 F, F_By = 25/8 F, F_Bx = −3/4 F, F_Ay = F_Ax = F_Gx = F_Gy = 3/8 F)
+test('Mehrteilig Stufe 5 frei, drei Teile: Gelenkkraft in H gleich gerichtet, dann richtig', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors = collectErrors(page)
+  await page.goto('./#/frei/tm-lager/mehrteilig.5-3')
+  await expect(page.locator('math-field[data-ready]')).toHaveCount(9)
+  await expectCleanPage(page, 'drei Teile frei')
+  // im Bruch erst mit „ArrowRight“ aus dem Nenner hinaus, dann F
+  const typeTerm = async (i: number, fraction: string) => {
+    await typeInto(page, `Dein Ergebnis von Teil ${i}`, fraction)
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.type('F')
+  }
+  for (const [i, v] of ['5/8', '-3/8', '-1/2', '25/8', '-3/4', '3/8', '3/8', '3/8', '3/8'].entries()) await typeTerm(i + 1, v)
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Typischer Fehler: Kräfte zwischen zwei Teilen gleich gerichtet.')).toBeVisible()
+  await expect(page.locator('[data-testid="entry"][data-marked]')).toHaveCount(1)
+  await typeTerm(2, '3/8')
+  await page.getByRole('button', { name: 'Prüfen', exact: true }).click()
+  await expect(page.getByText('Richtig!', { exact: true })).toBeVisible()
+  await expectCleanPage(page, 'drei Teile frei gelöst')
   expect(errors).toEqual([])
 })
 
