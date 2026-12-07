@@ -4277,6 +4277,68 @@ Neue Entscheidungen unten anfügen.
     nah beieinander und hängen von der Sorte ab).
   - **Ohne Skript gebaut:** Das PDF ließ sich in der Sitzung nicht öffnen; alle Inhalte kommen aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und
     der Kennwerttabelle. Unklares steht nicht in den Fragen.
+- 07.12.2026: M11 Schritt 3c-2b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Drei Teile als Anteil des Bausteins:** 30 % der Nummern der Stufe 5 ohne Stehleiter (`DREI_SHARE`, eigener Zufall
+    `tm-lager5-drei:<Nummer>`), zusammen gut jede fünfte Nummer von „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Test mit zwei Teilen nimmt die seltenen Gleichungssysteme jetzt aus 400 statt 200 Nummern (etwa 6 %, in den
+    ersten 200 zufällig nur 3,5 %).
+  - **Eingehängter Teil zuerst, H immer an ihm:** Ein äußerer Teil hängt im Gelenk $H$ am mittleren Teil und liegt sonst nur auf
+    dem schrägen Loslager: drei Unbekannte für drei Gleichungen. Wie im Lehrbuch rechnet man ihn zuerst (Momente um $H$, dann seine
+    Kräftesummen für $F_{Hx}$, $F_{Hy}$) und danach den Rest wie zwei Teile mit dem Gelenk $G$. Damit das Gelenk am eingehängten Teil
+    immer gleich heißt, heißt es $H$, auch wenn er links liegt (dann steht $H$ links von $G$). Die Kräfte in $H$ zeigen am mittleren
+    Teil in Achsrichtung, am eingehängten gegengleich; in $G$ wie bei zwei Teilen nach Zufall.
+  - **Rest mit den Schritten von zwei Teilen:** Reihenfolge und „Wie geht es weiter?“ kommen aus Stufe 4 (`plan`, `startStep`,
+    `systemStartStep`), angewandt auf den Rest mit Zahlen und den Kräften aus $H$ als Lasten am mittleren Teil; die Gleichungen mit
+    Buchstaben aus 3c-1 (`runStages` in `gelenkLetters.ts`, dafür aus `attempt` herausgelöst, ohne die Aufgaben mit zwei Teilen zu
+    ändern: 400 Nummern vorher und nachher gleich). Die Wörter „linker/rechter Teil“ der Schritte werden je Abschnitt auf den
+    mittleren Teil umgeschrieben; ein Test verbietet im ersten Abschnitt das Gelenk $G$ und im zweiten den eingehängten Teil.
+  - **Verworfen:** Kräfte null, unlesbare Terme, schräge Lagerkraft mit Wirkungslinie durch ein anderes Lager oder Gelenk, Hebelarm
+    der Kraft im schrägen Loslager um $H$ unter $a$ (sonst kamen Werte wie $-15F$ vor), Schritte mit weniger als drei Antworten. Die
+    Größe der Ergebnisse liegt danach wie bei zwei Teilen.
+  - **Kennung der Form** `tm-lager|5|mehrteilig|dreiteilig|…`, weil es bei zwei Teilen schon die Gestalt `drei` (drei Lager) gibt.
+  - **Lernkarte „Mehrere Gelenke“** bekommt einen Satz zur Reihenfolge und als drittes Beispiel `mehrteilig.5-76` (Gelenkträger mit
+    Dreieckslast und schräger Kraft am eingehängten Teil).
+  - **Lange Gleichungen am Ganzen** (bis zu acht Glieder) bleiben unter „Bisher“ in einer Zeile: Sie werden wie bisher kleiner
+    gesetzt und lassen sich am Handy seitlich wischen.
+  - **Nach der unabhängigen Prüfung:** keine falsche Rechnung (vier Aufgaben von Hand, 1379 Nummern und gut 3000 Antworten beim
+    Anfangen nachgezählt). Nachgeschärft: Im zweiten Abschnitt heißen die Gelenkkräfte „die Kräfte in $G$“, und am mittleren Teil
+    nennen Hinweise, Erklärungen und der Fehlertext „Gelenk am Ganzen“ die schon bekannten Kräfte aus $H$ mit; die Lernkarte sagt
+    „nur auf einem Loslager“. Neue Tests zählen die Unbekannten bei „Womit anfangen?“ und „Wie geht es weiter?“ selbst und prüfen
+    Frage und richtige Antwort beim Freischneiden des eingehängten Teils.
+- 07.12.2026: M14 Schritt 4 „Funktionen“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Ids:** „Umkehrfunktionen“ behält `funktionen` (Fortschritt, Stufe, Auswahl und alte Adressen der Tätigkeit bleiben dort); neu
+    `grundbegriffe`, `exp-log`, `trig-funktionen` (die Ids aus M14-1). Die neuen Themen zeigen die Stufe der Tätigkeit, bis man selbst eine
+    wählt.
+  - **Graph ablesen in drei Bausteinen:** `ablesen` heißt „Schwingungen ablesen“ und baut nur noch Schwingungen (alte Nummern bleiben
+    dieselben Aufgaben; dafür verbraucht der Zufall ab Stufe 3 einen Wert wie früher die Wahl der Art). Neu `arkustangens` (Code 93, ab
+    Stufe 3) und `exponential` (Code 94) mit eigenem Zufall je Baustein. Alte Nummern `ablesen.3-…` bis `ablesen.5-…`, die früher einen
+    Arkustangens oder eine Exponentialfunktion zeigten, zeigen jetzt eine Schwingung; gespeichert sind nur Formen und Fortschritt, nicht
+    die Aufgaben, also geht nichts verloren. Ohne Auswahl zieht das Thema Trigonometrische Funktionen ab Stufe 3 etwa 30 % Arkustangens
+    (`WEIGHT` 3/7), wie früher der Anteil im Baustein.
+  - **Exponentialfunktion in allen fünf Stufen,** weil das Thema sonst erst ab Stufe 4 spielbar wäre: Stufe 1 Asymptote und Wert bei
+    x = 0 (eins von beiden oder beide), Graph über der Asymptote; Stufe 2 dazu Verdopplung bzw. Halbierung des Abstands; Stufe 3 auch unter
+    der Asymptote (r negativ); Stufe 4 wie bisher und wie die Klausur (gleiche Zufallszüge, damit Klausuraufgabe 2 unverändert bleibt), in
+    35 % mit e-Form statt k; Stufe 5 mit e-Form, in 40 % ohne eigene Frage zur Asymptote oder zum Startwert (für die Abwechslung).
+  - **Grundbegriffe** hat vorerst nur „Definitionsbereich und Wertemenge“ (nur geführt). Der Baustein steht weiter auch in
+    Umkehrfunktionen, weil Klausuraufgabe 3 beides zusammen übt; Monotonie, Symmetrie, Verkettung, Verschieben und Strecken stehen unter
+    „Kommt noch“. Exponential- und Trigonometrische Funktionen nennen dort die übrigen Aufgaben (e- und ln-Funktion bzw. Terme und
+    Gleichungen mit Winkel- und Hyperbelfunktionen, bis dahin in Terme umformen und Gleichungen lösen).
+  - **Klausuraufgabe 2 übt zwei Themen gemischt** wie Aufgabe 7: Schwingungen und Arkustangens aus den Trigonometrischen Funktionen,
+    die Exponentialfunktion aus Exponential- und Logarithmusfunktionen, auf Stufe 4. „Themen mischen“ wählt das Thema nach der Zahl der
+    Bausteine, darum kommt die Exponentialfunktion in etwa der Hälfte der Aufgaben (in den Klausuren seltener); genauer mit M14-6.
+  - **Typische Fehler je Thema nach Vorsilben getrennt** (anders als bei Grenzwerten und Kurven, weil die Fehler hier sauber zu den
+    Bausteinen gehören): `fkt-gr-ex-` bei Exponential- und Logarithmusfunktionen, die übrigen `fkt-gr-` bei den Trigonometrischen
+    Funktionen, alle anderen `fkt-` bei Umkehrfunktionen und Grundbegriffe. Der Lernkarten-Ordner „Funktionen“ bleibt bis M14-7 gemeinsam.
+  - **Nach der unabhängigen Prüfung** (alle 5694 alten Schwingungs-Nummern bis 1500 je Stufe unverändert, Klausuraufgabe 2 bei 3000
+    Startwerten gleich, je Stufe 1500 Exponential-Aufgaben ohne gleichwertige falsche Antwort): drei Fehler behoben. Fehlt die Frage nach
+    der Asymptote, las der Schritt „Faktor“ $b$ nirgends ab, und ohne Frage nach $r$ nannte die e-Form $c = r$ ohne Herleitung; jetzt
+    liest der nächste Schritt den Wert selbst ab (Test). Die Lernkarte „Exponentialfunktion ablesen und umrechnen“ bekam zufällige Schritte
+    (ihr Beispiel begann ohne Asymptote); Lernkarten bauen die Exponentialfunktion jetzt immer mit allen Schritten der Stufe, die Karte gilt
+    ab Stufe 1. Die Fehler aus „Grenzwerte“ beim Verhalten am Rand (`EDGE_LIMIT_IDS`, acht `lim-…`) fehlten schon vorher in der Liste von
+    „Funktionen“; sie stehen jetzt bei Umkehrfunktionen und Grundbegriffe. Bewusst so gelassen: Klausuraufgabe 2 übt die
+    Exponentialfunktion in etwa 50 % statt wie früher im Baustein 20 % (Arkustangens 15 statt 25 %, Schwingungen 35 statt 55 %), bis
+    M14-6 die Mischung gewichtet; drei Fehlertexte der Exponentialfunktion erwähnen die e-Form auch in Stufe 1 bis 3 (richtig, nur
+    vorausschauend).
 - 07.12.2026: M5 Schritt 5a-2 Rechnungen zu „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
   - **Zwei von fünf Aufgaben sind Rechnungen** (`WK_CALC_SHARES` 0,4 statt 0,25 wie bei den Werkstoffgruppen): Das Thema hat sechs
     Rechenschemata mit eigenen Bildern; mit einem Viertel kämen sie neben 75 Wissensfragen zu selten dran.

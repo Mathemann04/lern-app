@@ -20,7 +20,7 @@ import { StaticsFigure } from '../draw/StaticsFigure.tsx'
 import { buildLimitTask } from '../../engine/analysis/limitTasks.ts'
 import { buildInverseTask } from '../../engine/analysis/inverseTasks.ts'
 import { buildDomainTask } from '../../engine/analysis/domainTasks.ts'
-import { buildWaveTask } from '../../engine/analysis/waveTasks.ts'
+import { buildWaveTask, waveBlockOf } from '../../engine/analysis/waveTasks.ts'
 import { buildCurveTask } from '../../engine/curve/curveTasks.ts'
 import { buildTangentTask } from '../../engine/curve/tangentTasks.ts'
 import { DISC_NUMBER, buildDiscTask } from '../../engine/curve/discTasks.ts'
@@ -288,11 +288,11 @@ function DiscExample({ example }: { example: DiscCardExample }) {
 // Funktionen (M13 Schritt 5a-1): Aufgabe des Baukastens mit den Zeilen des Rechenwegs, von der Engine gerechnet
 // seit M13 Schritt 5a-3 auch Aufgaben zu Definitionsbereich und Wertemenge, mit dem Bild „Zahlengerade“; seit 5a-4 mit dem Bild
 // „Spiegeln“ (Umkehrfunktion) bzw. dem Graphen mit den Balken (Wertemenge); seit 5b-1 Graph ablesen (der Graph mit den
-// abgelesenen Maßen steht unter dem Rechenweg, TaskLines)
+// abgelesenen Maßen steht unter dem Rechenweg, TaskLines; seit M14 Schritt 4 aus dem Baustein der Art)
 function FunctionExample({ example }: { example: FunctionCardExample }) {
   const task = useMemo(() => {
     const e = example.fkt
-    if (e.family === 'ablesen') return buildWaveTask({ level: e.level, seed: blockSeed('ablesen', e.seed) }, e.kind)
+    if (e.family === 'ablesen') return buildWaveTask({ level: e.level, seed: blockSeed(waveBlockOf(e.kind), e.seed) }, e.kind)
     return e.family === 'bereiche' ? buildDomainTask({ level: e.level, seed: blockSeed('bereiche', e.seed) }, e.kind) : buildInverseTask({ level: e.level, seed: blockSeed('umkehr', e.seed) }, e.family)
   }, [example])
   return (

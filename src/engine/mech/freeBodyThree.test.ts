@@ -426,6 +426,8 @@ describe('Freischneiden Stufe 5: Teil für Teil', () => {
     expect(card.level).toBe(5)
     for (const e of card.examples) {
       if (!('mech' in e)) throw new Error('kein Mechanik-Beispiel')
+      // seit Schritt 3c-2b auch eine Aufgabe der Lagerkräfte mit drei Teilen (dreiLetters.test.ts)
+      if (e.mech.block !== 'gelenke') continue
       const built = buildMechTask({ level: e.mech.level, seed: blockSeed(e.mech.block, e.mech.seed) }) as ThreeTask
       expect(built.steps.map((s) => s.id)).toContain('teil-1')
     }

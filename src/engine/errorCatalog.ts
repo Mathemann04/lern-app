@@ -18,7 +18,7 @@ import { EQS_ERROR_RULES } from './linalg/eqsErrorRules.ts'
 import { INV_ERROR_RULES } from './linalg/invErrorRules.ts'
 import { MGL_ERROR_RULES } from './linalg/mglErrorRules.ts'
 import { LIMIT_ERROR_RULES } from './analysis/limitErrorRules.ts'
-import { FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
+import { EDGE_LIMIT_IDS, FUNCTION_ERROR_RULES } from './analysis/functionErrorRules.ts'
 import { CURVE_ERROR_RULES } from './curve/curveErrorRules.ts'
 import { LAGER_CUT_RULES, LEITER5_CUT_RULES, MECH_ERROR_RULES, MEHRTEILIG5_CUT_RULES, MEHRTEILIG_CUT_RULES } from './mech/errorRules.ts'
 import { KRAEFTE_BORROWED, PHYS_ERROR_RULES } from './phys/errorRules.ts'
@@ -58,6 +58,9 @@ const LIMIT_TOPIC_ERRORS: readonly NamedError[] = LIMIT_ERROR_RULES.map(({ id, n
 // Fehler der Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1, Vorsilbe „unt-“), seit M14 Schritt 3 der Themen Polynome und
 // gebrochen-rationale Funktionen, Tangenten und Linearisierung, Kurvendiskussion
 const CURVE_TOPIC_ERRORS: readonly NamedError[] = CURVE_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+const FUNCTION_TOPIC_ERRORS: readonly NamedError[] = FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula }))
+// Umkehrfunktionen und Grundbegriffe: alle „fkt-“ außer Graph ablesen, dazu die Fehler aus „Grenzwerte“ beim Verhalten am Rand
+const INVERSE_TOPIC_ERRORS: readonly NamedError[] = [...FUNCTION_TOPIC_ERRORS.filter((e) => !e.id.startsWith('fkt-gr-')), ...LIMIT_TOPIC_ERRORS.filter((e) => EDGE_LIMIT_IDS.has(e.id))]
 
 // Je Thema (Id aus ui/catalog.ts)
 export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> = {
@@ -80,8 +83,14 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
   grenzwerte: LIMIT_TOPIC_ERRORS,
   einseitig: LIMIT_TOPIC_ERRORS,
   hospital: [...LIMIT_TOPIC_ERRORS, ...ERROR_RULES],
-  // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“
-  funktionen: FUNCTION_ERROR_RULES.map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  // Funktionen (M13 Schritt 5a-1): Fehler mit Vorsilbe „fkt-“; seit M14 Schritt 4 vier Themen, getrennt nach Vorsilben: Graph
+  // ablesen („fkt-gr-“) in Trigonometrische, Arkus- und Hyperbelfunktionen, davon die Exponentialfunktion („fkt-gr-ex-“) in Exponential-
+  // und Logarithmusfunktionen, alle übrigen in Umkehrfunktionen (Id `funktionen`) und Grundbegriffe (gemeinsamer Baustein „bereiche“),
+  // dort dazu die Fehler aus „Grenzwerte“ beim Verhalten am Rand
+  funktionen: INVERSE_TOPIC_ERRORS,
+  grundbegriffe: INVERSE_TOPIC_ERRORS,
+  'exp-log': FUNCTION_TOPIC_ERRORS.filter((e) => e.id.startsWith('fkt-gr-ex-')),
+  'trig-funktionen': FUNCTION_TOPIC_ERRORS.filter((e) => e.id.startsWith('fkt-gr-') && !e.id.startsWith('fkt-gr-ex-')),
   // Funktion untersuchen (M13 Schritt 6a-1), seit M14 Schritt 3 drei Themen mit derselben Liste (genauer mit M14-7)
   untersuchen: CURVE_TOPIC_ERRORS,
   'rationale-funktionen': CURVE_TOPIC_ERRORS,

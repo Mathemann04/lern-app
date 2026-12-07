@@ -186,7 +186,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Gitter). Schritte (`valueStep`: falsche Werte bis auf `modulo` verschieden, höchstens drei, `WaveAnswer` mit allen falschen
   Werten für den freien Modus) `ruhelage`, `amplitude`, `periode`, `kreisfrequenz` (ohne `periode` mit T in der Erklärung, Stufe 5
   aus der halben Periode), `laufzeit` (modulo T), `phase` (modulo 2π; bei φ = 0 fallen Fehler zusammen, darum auch Tiefpunkt und
-  Bezugspunkt als Folgen), `umrechnen` (ψ der anderen Form); Arkustangens (`ARCTAN_SHARE` ab Stufe 3, r halb oder ganz, a ≠ 0,
+  Bezugspunkt als Folgen), `umrechnen` (ψ der anderen Form); Arkustangens (seit M14-4 eigener Baustein ab Stufe 3, siehe unten; r halb oder ganz, a ≠ 0,
   b = mπ/4): `mitte`, `faktor`, `verschiebung`, Stufe 5 `funktion` (Formel wählen). Höhen mit Dezimalkomma (`heightLatex`,
   `{,}`), in Formeln Brüche. Form `ablesen:Stufe:Art:Achse:Schritte:A:b:ω:k:φ` bzw. mit r, a, b. Bild `oscGraph`/`arctanGraph`
   (`GraphFigure.ticks` mit `ticksAlong`: Zahl an jeder m-ten Linie, nicht bei 0), Ergebnis `oscResultGraph` (Ruhelage immer,
@@ -199,7 +199,7 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   Schritte, null bei weniger als drei Antworten), `waveValueLatex`, die Rechnungen mit `PV` (`pv`, `pvAdd`, `pvNeg`, `pvScale`,
   `pvDiv`, neu `pvMul`, `pvEq`, `normRange`, `TWO_PI`, `parenNeg`), `heightLatex`, `oscRhs`, `omegaCalc`. `waveFree.ts`:
   `checkWaveFunction(latex, Kurve, Periode, falsche)` (dieselbe Kurve an 25 Stellen über zwei Perioden, `sameCurve`).
-- Seit M13 Schritt 5b-2b Art `exp` ($r \cdot 2^{ax} + b$, Stufe 4 und 5, `specFor`: ein Zufallswert, Stufe 3 unverändert):
+- Seit M13 Schritt 5b-2b Art `exp` ($r \cdot 2^{ax} + b$, seit M14-4 eigener Baustein in allen Stufen, siehe unten):
   `buildExp` (`EXP_A` mit Kästchenbreite, `EXP_R`, `EXP_B` ohne 0), Schritte `asymptote`, `startwert`, `verdopplung`, Stufe 5
   `exponent` (k = a ln 2) und `eform` (Wahl der Gleichung); `PV` mit `ln` (Potenz von ln 2, `lnOf`, `LN2`; `pvLatex` mit ln, nie
   zusammen mit π), `expRhs`, `kxLatex` (nie `\ln 2 x`), `eRhs`, Bilder `expGraph`/`expResultGraph` (Linien `r`, `2r`,
@@ -212,3 +212,14 @@ Plan: docs/PLAN-M13.md (Schritt 3 geteilt: 3a Tätigkeit, 3b Graphen und Bild �
   fallen weg, mit weniger als zwei Stufen null), `oscMistake` (`GraphMistake.curves`: rot $A\,g(\omega(x + \varphi)) + b$, ab
   `MISTAKE_MIN_OFFSET` ein Achtel Periode Versatz), `factoredRhs` (ω vor der Klammer), `oscYStep`; beides in `oscResultGraph`, also
   auch in der Klausuraufgabe 2. Tests `analysis/waveBuild.test.ts`.
+- **Graph ablesen in drei Bausteinen (M14 Schritt 4):** `ablesen` (nur Schwingungen, Code 71), `arkustangens` (Code 93, ab Stufe 3),
+  `exponential` (Code 94); `WAVE_BLOCKS`, `isWaveBlock`, `waveBlockOf(kind)` in `waveTasks.ts`. Zufall `funktionen:<Baustein>:Stufe:Startwert`;
+  bei `ablesen` ab Stufe 3 ein Zufallswert vorweg (früher die Wahl der Art), damit alte Nummern dieselbe Schwingung bauen (Test mit drei
+  Nummern). Schritte der Exponentialfunktion `EXP_STEPS` je Stufe, Varianten `expSteps(level, rng)` (Stufe 1 eins oder beide von Asymptote
+  und Startwert, Stufe 2 zwei oder drei, Stufe 4 in 35 % `eform` statt `exponent`, Stufe 5 in 40 % ohne `asymptote` oder `startwert`);
+  `buildExp`: r > 0 in Stufe 1 und 2, negativ in Stufe 3 zu 1/3, Stufe 4 zu 1/4 (Zufallszüge der Stufe 4 wie vorher: Klausuraufgabe 2
+  übergibt ihre Schritte selbst), Stufe 5 zur Hälfte. Ziehen `nextFunctionSeed(level, parts)` in `functionEngine.ts`: nur angekreuzte
+  Bausteine ab ihrer Stufe (`FIRST_LEVEL`), Gewicht `WEIGHT` (Arkustangens 3/7, etwa 30 % neben den Schwingungen). Lernkarten bauen
+  Beispiele mit `blockSeed(waveBlockOf(kind), seed)` (`CardBody.tsx`), die Exponentialfunktion dort immer mit `EXP_STEPS` (`withKind`). Fehlt
+  die Frage nach $b$ bzw. $r$, liest der nächste Schritt den Wert selbst ab (`readB`; Test seit der Prüfung). Tests: Abwechslung je Baustein (Schwingungen, Exponentialfunktion)
+  und als Mischung 140 zu 60 (der Arkustangens allein hat in Stufe 3 nur 50 Formen), Arten je Baustein und Stufe in `waveTasks.test.ts`.

@@ -510,13 +510,13 @@ function mirror5(geo: Geo5, placed: readonly Placed5[]): { geo: Geo5; placed: Pl
 }
 
 // Punkte für den Ausschnitt (Stäbe, andere Enden von Stützen, Seilen und Federn)
-function extentOf(parts: readonly (readonly Seg[])[], joints: readonly Joint[]): Pt[] {
+export function extentOf(parts: readonly (readonly Seg[])[], joints: readonly Joint[]): Pt[] {
   return [...parts.flat().flatMap(([a, b]) => [a, b]), ...joints.flatMap((j) => (j.anchor ? [j.anchor] : []))]
 }
 
 // Lücke zwischen den getrennten Teilen: Der Maßstab bleibt der des Tragwerks allein, das Bild wird um die Lücken breiter
 // (je mindestens GAP_PX Bildpunkte); width ist die Breite, mit der PlanarFigure.tsx den Maßstab rechnet
-function gapAndWidth(points: readonly Pt[], gaps: number): { gap: number; width: number } {
+export function gapAndWidth(points: readonly Pt[], gaps: number): { gap: number; width: number } {
   const xs = points.map((p) => p.x)
   const ys = points.map((p) => p.y)
   const s = figureScale(Math.max(1, Math.max(...xs) - Math.min(...xs)), Math.max(...ys) - Math.min(...ys))
@@ -908,11 +908,12 @@ export function fillWrongs(rng: Rng, must: readonly Cand[], pool: readonly Cand[
   return out
 }
 
-// Teil k frei: Gelenke zum schon geschnittenen Teil davor gegengleich, zum Teil danach frei angenommen
-function partStep(rng: Rng, scene: ThreeScene, k: number): GuidedStep {
+// Teil k frei: Gelenke zum schon geschnittenen Teil davor gegengleich, zum Teil danach frei angenommen. from: Gelenk zum schon
+// geschnittenen Nachbarn, wenn er nicht links liegt (Schritt 3c-2b: eingehängter dritter Teil links vom mittleren)
+export function partStep(rng: Rng, scene: ThreeScene, k: number, from?: number): GuidedStep {
   const make = (o: PartOpts, rule: string): Cand => ({ content: describePart(scene, k, o), figure: partFigure(scene, k, { ...o, compact: true }), rule, key: partKey(scene, k, o) })
   const hinges = hingesOf(scene, k)
-  const before = hinges.filter((i) => i === k - 1)
+  const before = from !== undefined ? [from] : hinges.filter((i) => i === k - 1)
   const hingeCands = hinges.flatMap((i) => [make({ hinge: { index: i, mode: 'moment' } }, 'tm-frei-gelenk-moment'), make({ hinge: { index: i, mode: 'fehlt' } }, 'tm-frei-ein-teil')])
   const sameCands = before.flatMap((i) => (['gleich', 'gleich-x', 'gleich-y'] as const).map((mode) => make({ hinge: { index: i, mode } }, 'tm-frei-gleich')))
   const own = scene.joints.filter((_, i) => scene.jointPart[i] === k)
@@ -932,15 +933,17 @@ function partStep(rng: Rng, scene: ThreeScene, k: number): GuidedStep {
   const wrongs = must.length > 0 ? fillWrongs(rng, must, pool) : pickWrongs(rng, pool, hingeCands)
   const choices: Choice[] = rng.shuffle([choice('richtig', describePart(scene, k, {}), true, partFigure(scene, k, { compact: true })), ...wrongs.map((w, i) => choice(`falsch-${i}`, w.content, false, w.figure, w.rule))])
   const prev = before[0]
-  const given = prev !== undefined ? describe(hingeArrows(scene, prev, k - 1, 'richtig', scene.hinges[prev]), false) : ''
+  // Nachbarteil am Gelenk prev (Gelenk i verbindet Teil i und i + 1)
+  const nb = prev === k - 1 ? k - 1 : k + 1
+  const given = prev !== undefined ? describe(hingeArrows(scene, prev, nb, 'richtig', scene.hinges[prev]), false) : ''
   const question =
     prev !== undefined
-      ? `Am ${PART_DAT[k - 1]} Teil wirken im Gelenk $${scene.hingeNames[prev]}$ die Kräfte ${given}. Welches Freikörperbild des ${PART_DAT[k]} Teils ist richtig?`
+      ? `Am ${PART_DAT[nb]} Teil wirken im Gelenk $${scene.hingeNames[prev]}$ die Kräfte ${given}. Welches Freikörperbild des ${PART_DAT[k]} Teils ist richtig?`
       : `Welches Freikörperbild des ${PART_DAT[k]} Teils ist richtig?`
   const js = own.map(jointPhrase)
   const hingeText = hinges.map((i) =>
     i === prev
-      ? `in $${scene.hingeNames[i]}$ ${describe(hingeArrows(scene, i, k, 'richtig', scene.hinges[i]), false)}, gegengleich zum ${PART_DAT[k - 1]} Teil`
+      ? `in $${scene.hingeNames[i]}$ ${describe(hingeArrows(scene, i, k, 'richtig', scene.hinges[i]), false)}, gegengleich zum ${PART_DAT[nb]} Teil`
       : `in $${scene.hingeNames[i]}$ zwei Kräfte $${hingeLabel(scene, i, 'x')}$ und $${hingeLabel(scene, i, 'y')}$, ihre Richtung frei angenommen`,
   )
   const spanText = spans.length > 0 ? ` Die Streckenlast über dem Gelenk $${scene.hingeNames[scene.span!]}$ teilt sich dort: Auf diesem Teil liegt nur ihr Stück, und nur das gehört in sein Bild.` : ''
@@ -949,12 +952,12 @@ function partStep(rng: Rng, scene: ThreeScene, k: number): GuidedStep {
     id: `teil-${k}`,
     title: `${capital(PART_NOM[k])}r Teil`,
     question,
-    ...(prev !== undefined ? { statics: pieceFigure(scene, prev, k - 1) } : {}),
+    ...(prev !== undefined ? { statics: pieceFigure(scene, prev, nb) } : {}),
     choices,
     pictureColumns: 1,
     hint:
       prev !== undefined
-        ? `Im Gelenk $${scene.hingeNames[prev]}$ wirkt auf diesen Teil gegengleich, was am ${PART_DAT[k - 1]} Teil wirkt. Ein Gelenk überträgt zwei Kräfte, aber kein Moment.`
+        ? `Im Gelenk $${scene.hingeNames[prev]}$ wirkt auf diesen Teil gegengleich, was am ${PART_DAT[nb]} Teil wirkt. Ein Gelenk überträgt zwei Kräfte, aber kein Moment.`
         : 'Der Teil bekommt seine eigenen Lager und Lasten, und in jedem seiner Gelenke zwei Kräfte. Ein Gelenk überträgt kein Moment.',
     explanation: {
       detailed: `Der ${PART_NOM[k]} Teil bekommt ${listText([...js, ...hingeText])}. Kein Moment in den Gelenken, sie lassen die Teile gegeneinander drehen. Dazu seine Lasten: ${loads.length > 0 ? listText(loads) : 'keine'}.${spanText}`,

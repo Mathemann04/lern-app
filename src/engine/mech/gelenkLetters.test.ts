@@ -15,6 +15,7 @@ import { MEHRTEILIG_BLOCK } from './gelenkTasks.ts'
 import { type LetterEnv, type Poly, pAdd, pDim, pScale, pShift, pTex, pValue } from './letters.ts'
 import { buildMechTask, hasLagerFreeTask, mechTaskBlocks, nextLagerSeed, prepareLagerFree } from './mechEngine.ts'
 import { isLeiterRef } from './leiterLetters.ts'
+import { isDreiRef } from './dreiLetters.ts'
 import type { Pt } from './planar.ts'
 
 // Baustein „Mehrteilig mit Gelenk“ in Stufe 5 (M11 Schritt 3c-1): zwei Teile mit einem Gelenk, alles mit Buchstaben, auch mit
@@ -25,10 +26,14 @@ import type { Pt } from './planar.ts'
 
 const ref = (s: number) => ({ level: 5 as const, seed: blockSeed(MEHRTEILIG_BLOCK, s) })
 const task = (s: number) => buildGelenkLetterTask(ref(s))
-// die ersten 200 Nummern mit zwei Teilen (seit Schritt 3c-2a ist etwa jede vierte Nummer eine Stehleiter, leiterLetters.test.ts)
+// die ersten 200 Nummern mit zwei Teilen (seit Schritt 3c-2a ist etwa jede vierte Nummer eine Stehleiter, leiterLetters.test.ts;
+// seit Schritt 3c-2b ein Teil der übrigen drei Teile, dreiLetters.test.ts)
 const SEEDS: number[] = []
-for (let s = 1; SEEDS.length < 200; s++) if (!isLeiterRef(ref(s))) SEEDS.push(s)
+for (let s = 1; SEEDS.length < 200; s++) if (!isLeiterRef(ref(s)) && !isDreiRef(ref(s))) SEEDS.push(s)
 const SAMPLE: MehrteiligLetterTask[] = SEEDS.map(task)
+// seltene Fälle (Gleichungssystem, etwa 6 %) aus doppelt so vielen Nummern, damit die Stichprobe groß genug ist
+const WIDE: MehrteiligLetterTask[] = [...SAMPLE]
+for (let s = SEEDS[SEEDS.length - 1] + 1; WIDE.length < 400; s++) if (!isLeiterRef(ref(s)) && !isDreiRef(ref(s))) WIDE.push(task(s))
 const ENVS: LetterEnv[] = Array.from({ length: 3 }, (_, i) => {
   const r = createRng(`tm5-gelenk-test:${i}`)
   return { F: 0.5 + 3 * r.next(), G: 0.5 + 3 * r.next(), q: 0.5 + 3 * r.next(), M: 0.5 + 3 * r.next(), L: 0.6 + 2 * r.next() }
@@ -227,7 +232,7 @@ describe('Mehrteilig Stufe 5: angezeigte Gleichungen und Werte', () => {
 
   it('Gleichungssystem: zwei Gleichungen mit genau den zwei Unbekannten, zusammen gelöst die Werte; falsche geben andere', () => {
     let tested = 0
-    for (const t of SAMPLE) {
+    for (const t of WIDE) {
       const sys = t.steps.find((s) => s.id === 'system')
       if (!sys) continue
       const names = pairs(correctOf(sys).content).map((p) => p[0])
@@ -611,7 +616,7 @@ describe('Mehrteilig Stufe 5: Anschluss und Abwechslung', () => {
     const share = (f: (t: MehrteiligLetterTask) => boolean) => SAMPLE.filter(f).length / SAMPLE.length
     expect(share((t) => t.letterScene.span !== null)).toBeGreaterThan(0.1)
     expect(share((t) => t.letterScene.span !== null)).toBeLessThan(0.4)
-    expect(share((t) => t.steps.some((s) => s.id === 'system'))).toBeGreaterThan(0.04)
+    expect(WIDE.filter((t) => t.steps.some((s) => s.id === 'system')).length / WIDE.length).toBeGreaterThan(0.04)
     const kinds = new Set<string>(SAMPLE.flatMap((t) => t.letterScene.sups.map((x) => (x.s.kind === 'los' && x.s.dir.slope ? 'losschraeg' : x.s.kind))))
     for (const k of ['fest', 'los', 'losschraeg', 'einspannung', 'pendel', 'seil']) expect(kinds.has(k), k).toBe(true)
     const loads = new Set<string>(SAMPLE.flatMap((t) => t.letterScene.loads.map((x) => (x.l.kind === 'force' && x.l.dir.slope ? 'schraeg' : x.l.kind === 'line' ? x.l.shape : x.l.kind))))

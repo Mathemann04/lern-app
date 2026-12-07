@@ -287,8 +287,13 @@ export const SYSTEMS = 'gleichungssysteme'
 export const LIMITS = 'grenzwerte'
 export const ONE_SIDED = 'einseitig'
 export const HOSPITAL = 'hospital'
-// Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen
+// Tätigkeit „Funktionen“ (M13 Schritt 5a-1): Umkehrfunktion, später Definitionsbereich und Graph ablesen; seit M14 Schritt 4 das
+// Thema „Umkehrfunktionen“ und Quelle der Themen „Grundbegriffe“, „Exponential- und Logarithmusfunktionen“ und „Trigonometrische,
+// Arkus- und Hyperbelfunktionen“
 export const FUNCTIONS = 'funktionen'
+export const BASICS = 'grundbegriffe'
+export const EXP_LOG = 'exp-log'
+export const TRIG = 'trig-funktionen'
 // Tätigkeit „Funktion untersuchen“ (M13 Schritt 6a-1), seit M14 Schritt 3 das Thema „Kurvendiskussion“ und Quelle der Themen
 // „Polynome und gebrochen-rationale Funktionen“ und „Tangenten und Linearisierung“
 export const CURVE = 'untersuchen'
@@ -914,43 +919,161 @@ const curveLevels: LevelPreview[] = [
   },
 ]
 
-// Funktionen (M13 Schritt 5a-1, Bausteine „Umkehrfunktion“ und seit Schritt 5a-3 „Definitionsbereich und Wertemenge“):
-// Stufe = Verschachtelung
-const functionLevels: LevelPreview[] = [
+// Umkehrfunktionen (bis M14 Schritt 4 die Tätigkeit „Funktionen“, M13 Schritt 5a-1; Bausteine „Umkehrfunktion“ und
+// „Definitionsbereich und Wertemenge“): Stufe = Verschachtelung
+const inverseLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
     name: 'Einstieg',
-    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren; Definitionsbereich mit einer Bedingung, Wertemenge einer Wurzel; Ruhelage und Amplitude einer Schwingung ablesen',
+    title: 'Einstieg – lineare Funktionen, Wurzeln und dritte Potenzen umkehren; Definitionsbereich mit einer Bedingung, Wertemenge einer Wurzel',
     examples: [String.raw`f(x) = 3x - 2`, String.raw`f(x) = \sqrt{2x + 1} - 3`],
   },
   {
     level: 2,
     available: true,
     name: 'Grundlagen',
-    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion; zwei Bedingungen lösen und schneiden; Periode und Kreisfrequenz ablesen',
+    title: 'Grundlagen – mit e-Funktion oder Logarithmus, Definitionsbereich der Umkehrfunktion; zwei Bedingungen lösen und schneiden',
     examples: [String.raw`f(x) = 2e^{x - 1} + 3`, String.raw`f(x) = \ln(3 - x) + 1`],
   },
   {
     level: 3,
     available: true,
     name: 'Kombiniert',
-    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen; quadratische Ungleichungen, Vorzeichen von Brüchen; Laufzeitdifferenz und Phasenwinkel, Arkustangens mit Asymptoten',
+    title: 'Kombiniert – Brüche, Wertemenge mit ausgeschlossenem Wert, Definitions- und Wertebereich tauschen; quadratische Ungleichungen, Vorzeichen von Brüchen',
     examples: [String.raw`f(x) = \frac{3}{x - 1} + 2`, String.raw`f(x) = \frac{2x + 1}{x - 3}`],
   },
   {
     level: 4,
     available: true,
     name: 'Klausur',
-    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern; ganze Schwingung und Exponentialfunktion mit Basis 2 ablesen wie in der Klausur',
+    title: 'Klausur – Definitionsbereich, Monotonie, Wertemenge und Umkehrfunktion wie in der Klausur, Parabel mit eingeschränktem Definitionsbereich; Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags, Wertemenge über die Grenzwerte an den Rändern',
     examples: [String.raw`f(x) = \frac{4}{2 + e^{-x}}`, String.raw`f(x) = \frac{2}{\ln(x + 1)}`],
   },
   {
     level: 5,
     available: true,
     name: 'Profi',
-    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander; Sinus- und Kosinusform ineinander, Arkustangens mit Vorzeichen, Exponentialfunktion in die e-Funktion umrechnen',
+    title: 'Profi – verschachtelt: e-Funktion im Bruch, Bruch im Logarithmus, Wertemenge über die Umkehrfunktion; Bedingungen mit e und ln ineinander',
     examples: [String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`, String.raw`f(x) = \ln\left(\frac{x + 1}{x - 2}\right)`],
+  },
+]
+
+// Grundbegriffe (M14 Schritt 4, bisher nur Baustein „Definitionsbereich und Wertemenge“)
+const basicsLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Definitionsbereich mit einer Bedingung (Wurzel, Logarithmus, Nenner); Wertemenge einer Wurzel oder e-Funktion',
+    examples: [String.raw`f(x) = \sqrt{2x - 4}`, String.raw`f(x) = \ln(3 - x)`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – zwei Bedingungen lösen und schneiden; Wertemenge mit e-Funktion, Kehrwert oder Wurzel',
+    examples: [String.raw`f(x) = \sqrt{x + 2} + \ln(5 - x)`, String.raw`f(x) = 2e^{x - 1} + 3`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – quadratische Ungleichungen, Vorzeichen von Brüchen; Wertemenge eines Bruchs mit ausgeschlossenem Wert',
+    examples: [String.raw`f(x) = \sqrt{x^2 - 4}`, String.raw`f(x) = \frac{3}{x - 1} + 2`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – Wurzel und Logarithmus im Nenner, Logarithmus eines Betrags; Wertemenge über die Grenzwerte an den Rändern',
+    examples: [String.raw`f(x) = \frac{2}{\ln(x + 1)}`, String.raw`f(x) = \frac{4}{2 + e^{-x}}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – verschachtelt mit e und ln, etwa die Wurzel aus 1 minus ln x; Wertemenge über die Umkehrfunktion',
+    examples: [String.raw`f(x) = \sqrt{1 - \ln x}`, String.raw`f(x) = \frac{e^{x} - 2}{e^{x} + 1}`],
+  },
+]
+
+// Exponential- und Logarithmusfunktionen (M14 Schritt 4, bisher nur Baustein „Exponentialfunktion ablesen“)
+const expLogLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Asymptote und Wert bei x = 0 am Graphen ablesen; Graph über der Asymptote, steigend oder fallend',
+    examples: [String.raw`f(x) = 3 \cdot 2^{x} + 1`, String.raw`f(x) = 2 \cdot 2^{-x} - 1`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – dazu ablesen, wo sich der Abstand zur Asymptote verdoppelt oder halbiert',
+    examples: [String.raw`f(x) = 2 \cdot 2^{\frac{1}{2}x} - 3`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Graph auch unter der Asymptote, Faktor vor der Potenz negativ',
+    examples: [String.raw`f(x) = -2 \cdot 2^{x} + 3`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – wie in der Klausur: ablesen, dann den Exponenten in die e-Funktion umrechnen (k = a · ln 2) oder gleich die e-Form wählen',
+    examples: [String.raw`f(x) = 3 \cdot 2^{2x} - 1`, String.raw`f(x) = 3e^{2x\ln 2} - 1`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – beides, manchmal ohne eigene Frage zur Asymptote oder zum Startwert, öfter unter der Asymptote',
+    examples: [String.raw`f(x) = -\frac{1}{2} \cdot 2^{-2x} + 2`],
+  },
+]
+
+// Trigonometrische, Arkus- und Hyperbelfunktionen (M14 Schritt 4, bisher Bausteine „Schwingungen ablesen“ und
+// „Arkustangens ablesen“)
+const trigLevels: LevelPreview[] = [
+  {
+    level: 1,
+    available: true,
+    name: 'Einstieg',
+    title: 'Einstieg – Ruhelage und Amplitude einer Schwingung am Graphen ablesen',
+    examples: [String.raw`f(x) = 2\sin(x) + 1`],
+  },
+  {
+    level: 2,
+    available: true,
+    name: 'Grundlagen',
+    title: 'Grundlagen – dazu Periode und Kreisfrequenz; x-Achse in Vielfachen von π oder ganzen Zahlen',
+    examples: [String.raw`f(x) = 3\cos(2x) - 1`],
+  },
+  {
+    level: 3,
+    available: true,
+    name: 'Kombiniert',
+    title: 'Kombiniert – Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel; Arkustangens: Mitte und Verschiebung',
+    examples: [String.raw`f(x) = 2\sin\left(2x + \frac{\pi}{2}\right)`, String.raw`f(x) = \arctan(x - 1) + \frac{\pi}{2}`],
+  },
+  {
+    level: 4,
+    available: true,
+    name: 'Klausur',
+    title: 'Klausur – ganze Schwingung ablesen wie in der Klausur; Arkustangens mit Faktor',
+    examples: [String.raw`f(x) = 4\cos\left(\frac{3}{2}x + \frac{\pi}{4}\right) - \frac{1}{2}`],
+  },
+  {
+    level: 5,
+    available: true,
+    name: 'Profi',
+    title: 'Profi – Sinus- und Kosinusform ineinander umrechnen, Kreisfrequenz aus der halben Periode; Arkustangens mit Vorzeichen und der passenden Formel',
+    examples: [String.raw`f(x) = \frac{5}{2}\sin\left(3x + \frac{\pi}{2}\right) - 2`],
   },
 ]
 
@@ -1739,8 +1862,8 @@ export const SUBJECTS: readonly Subject[] = [
         // Aufgabe 1: Bausteine seit M13 Schritt 6a-1 in der Tätigkeit „Funktion untersuchen“, seit M14 Schritt 3 im Thema „Polynome
         // und gebrochen-rationale Funktionen“
         { task: 1, title: 'Gebrochen-rationale Funktion untersuchen', count: 16, points: [8, 12], tone: 'fuchsia', icon: 'curve', practice: { course: RATIONAL, parts: ['gebrochen', 'luecken', 'nullstellen', 'vorzeichen', 'asymptoten'] }, where: 'Polynome und gebrochen-rationale Funktionen', ready: true },
-        { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['ablesen'] }, where: 'Funktionen, Graph ablesen', ready: true },
-        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Funktionen, Umkehrfunktion, Definitionsbereich und Wertemenge', ready: true },
+        { task: 2, title: 'Funktion aus einem Graphen ablesen', count: 13, points: [3, 5], tone: 'pink', icon: 'oscillation', practice: null, topics: [{ course: TRIG, parts: ['ablesen', 'arkustangens'] }, { course: EXP_LOG, parts: ['exponential'] }], where: 'Trigonometrische, Arkus- und Hyperbelfunktionen sowie Exponential- und Logarithmusfunktionen', ready: true },
+        { task: 3, title: 'Umkehrfunktion mit Definitions- und Wertebereich', count: 8, points: [4, 12], tone: 'pink', icon: 'inverse', practice: { course: FUNCTIONS, parts: ['umkehr', 'bereiche'] }, where: 'Umkehrfunktionen', ready: true },
         // „Bausteine üben“: die Bausteine der Klausur (ohne Hyperbelfunktionen, logarithmisch, implizit, zweite Ableitung)
         { task: 4, title: 'Drei verschachtelte Ableitungen', count: 16, points: [5, 11], tone: 'violet', icon: 'slope', practice: { course: DERIVATIVES, parts: ['potenzen', 'exp', 'log', 'winkel', 'arkus', 'produkt', 'quotient', 'kette'] }, where: 'Ableiten', ready: true },
         { task: 5, title: 'Tangenten', count: 15, points: [2, 9], tone: 'violet', icon: 'slope', practice: { course: TANGENTS, parts: ['polynome', 'gebrochen', 'efunktion', 'tangenten'] }, where: 'Tangenten und Linearisierung', ready: true },
@@ -1826,7 +1949,7 @@ export const SUBJECTS: readonly Subject[] = [
             parts: blockParts(REARRANGE_BLOCKS, REARRANGE_PLAYABLE_COMBOS),
             blockCombos: splitCombos(REARRANGE_PLAYABLE_COMBOS),
           },
-          mathSoon('ungleichungen', 'Ungleichungen und Beträge', 'Lineare und quadratische Ungleichungen, Bruchungleichungen, Beträge mit Fallunterscheidung', 'rearrange', 'Ungleichungen für Definitionsbereiche bis dahin in Funktionen'),
+          mathSoon('ungleichungen', 'Ungleichungen und Beträge', 'Lineare und quadratische Ungleichungen, Bruchungleichungen, Beträge mit Fallunterscheidung', 'rearrange', 'Ungleichungen für Definitionsbereiche bis dahin in Grundbegriffe'),
           mathSoon('komplexe-zahlen', 'Komplexe Zahlen', 'Normalform und Polarform, rechnen, Betrag und Winkel, Gleichungen', 'basics', 'Erste Aufgaben bis dahin in Terme umformen und Gleichungen lösen, Stufe 5'),
         ],
       },
@@ -1840,19 +1963,34 @@ export const SUBJECTS: readonly Subject[] = [
         // Aufgabe 1 seit M14 Schritt 3 im Thema „Polynome und gebrochen-rationale Funktionen“ (vorher in „Funktion untersuchen“)
         examTasks: [1, 2, 3],
         courses: [
-          mathSoon('grundbegriffe', 'Grundbegriffe', 'Definitionsbereich und Wertemenge, Monotonie, Symmetrie, Verkettung, Verschieben und Strecken', 'inverse', 'Definitionsbereich und Wertemenge bis dahin in Funktionen'),
           {
-            id: FUNCTIONS,
-            title: 'Funktionen',
-            description: 'Umkehrfunktionen Schritt für Schritt, Definitionsbereich und Wertemenge: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern; Schwingungen, Arkustangens und Exponentialfunktionen am Graphen ablesen',
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ der Baustein „Definitionsbereich und Wertemenge“ (auch in
+            // „Umkehrfunktionen“)
+            id: BASICS,
+            title: 'Grundbegriffe',
+            description: 'Definitionsbereich und Wertemenge Schritt für Schritt: Bedingungen aufschreiben, Ungleichungen lösen, schneiden, Werte an den Rändern',
             icon: 'inverse',
             tone: 'pink',
             cards: 'funktionen',
-            levels: functionLevels,
+            levels: basicsLevels,
+            free: false,
+            focus: false,
+            later: 'Monotonie, Symmetrie, Verkettung, Verschieben und Strecken',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['bereiche']),
+          },
+          {
+            // bis M14 Schritt 4 die Tätigkeit „Funktionen“ (Id bleibt, Fortschritt und Adressen auch); Graph ablesen steht seitdem
+            // in „Exponential- und Logarithmusfunktionen“ und „Trigonometrische, Arkus- und Hyperbelfunktionen“
+            id: FUNCTIONS,
+            title: 'Umkehrfunktionen',
+            description: 'Umkehrfunktionen Schritt für Schritt: Definitionsbereich, Monotonie, Wertemenge, nach x auflösen, x und y tauschen; dazu Definitionsbereich und Wertemenge allein',
+            icon: 'inverse',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: inverseLevels,
             free: true,
             focus: false,
-            parts: blockParts(FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS),
-            blockCombos: splitCombos(FUNCTION_PLAYABLE_COMBOS),
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['umkehr', 'bereiche']),
           },
           {
             // M14 Schritt 3: aus „Funktion untersuchen“ die gebrochen-rationalen Funktionen mit ihren Fragen (Nummern beginnen mit
@@ -1879,8 +2017,35 @@ export const SUBJECTS: readonly Subject[] = [
               },
             }),
           },
-          mathSoon('exp-log', 'Exponential- und Logarithmusfunktionen', 'e-Funktion und ln-Funktion, Graphen ablesen', 'inverse', 'e-Funktion am Graphen ablesen bis dahin in Funktionen'),
-          mathSoon('trig-funktionen', 'Trigonometrische, Arkus- und Hyperbelfunktionen', 'Schwingungen und Arkustangens am Graphen, Terme und Gleichungen mit Winkel- und Hyperbelfunktionen', 'oscillation', 'Graphen bis dahin in Funktionen, Terme in Terme umformen, Gleichungen in Gleichungen lösen'),
+          {
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ der Baustein „Exponentialfunktion ablesen“ (Klausuraufgabe 2)
+            id: EXP_LOG,
+            title: 'Exponential- und Logarithmusfunktionen',
+            description: 'Exponentialfunktion am Graphen ablesen: Asymptote, Wert bei x = 0, Verdopplung oder Halbierung, Umrechnen in die e-Funktion',
+            icon: 'inverse',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: expLogLevels,
+            free: true,
+            focus: false,
+            later: 'weitere Aufgaben zur e- und ln-Funktion',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['exponential']),
+          },
+          {
+            // M14 Schritt 4: aus der Tätigkeit „Funktionen“ die Bausteine „Schwingungen ablesen“ und „Arkustangens ablesen“
+            // (Klausuraufgabe 2)
+            id: TRIG,
+            title: 'Trigonometrische, Arkus- und Hyperbelfunktionen',
+            description: 'Schwingungen und Arkustangens am Graphen ablesen: Ruhelage, Amplitude, Periode, Kreisfrequenz, Phase, Asymptoten',
+            icon: 'oscillation',
+            tone: 'pink',
+            cards: 'funktionen',
+            levels: trigLevels,
+            free: true,
+            focus: false,
+            later: 'Terme und Gleichungen mit Winkel- und Hyperbelfunktionen (bis dahin in Terme umformen und Gleichungen lösen)',
+            ...fromSource(FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, ['ablesen', 'arkustangens']),
+          },
         ],
       },
       {
