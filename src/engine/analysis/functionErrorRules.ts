@@ -952,6 +952,9 @@ export const FUNCTION_ERROR_RULES: readonly FunctionErrorRule[] = [
 // Fehler am Rand des Definitionsbereichs: kommen bisher nur in der Klausuraufgabe vor (analysis/edges.ts), nicht in den
 // Aufgaben der Tätigkeit; Tests in edges.test.ts
 export const EDGE_ERROR_IDS: ReadonlySet<string> = new Set(['fkt-edge-shift', 'fkt-edge-ln-zero', 'fkt-edge-factor-sign', 'fkt-edge-exp-dir', 'fkt-edge-recip-inf'])
+// Fehler aus „Grenzwerte“, die das Verhalten am Rand mitbenutzt (edges.ts, `LIMIT_RULE_CARDS`; ein Test vergleicht): Sie gehören auch
+// in die Fehlerlisten von Umkehrfunktionen und Grundbegriffe (errorCatalog.ts, seit der Prüfung von M14 Schritt 4)
+export const EDGE_LIMIT_IDS: ReadonlySet<string> = new Set(['lim-side-sign', 'lim-c-over-zero', 'lim-exp-minus-infinity', 'lim-exp-exponent-zero', 'lim-exp-zero', 'lim-ln-one', 'lim-inf-over-inf-one', 'lim-growth-order'])
 
 // Fehler beim Aufschreiben und Lösen der Bedingungen (M13 Schritt 5a-3) und „Verschiebung vergessen“: kommen nur im Baustein
 // „Definitionsbereich und Wertemenge“ vor (domainTasks.ts); Tests in domainTasks.test.ts

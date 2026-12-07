@@ -10,24 +10,29 @@ import { varietyStats } from '../tasks/variety.ts'
 import { functionForm, hasFunctionFreeTask, nextFunctionSeed, planFunctionTask, prepareFunctionFree } from './functionEngine.ts'
 import { FUNCTION_ERROR_RULES, GRAPH_ERROR_IDS } from './functionErrorRules.ts'
 import { checkExpFunction, checkWaveEntries, hasOtherBase } from './waveFree.ts'
-import { type WaveKind, type WaveTask, buildWaveTask, eRhs, expRhs, pv, pvNum } from './waveTasks.ts'
+import { type WaveFamily, type WaveKind, type WaveTask, WAVE_BLOCKS, buildWaveTask, eRhs, expRhs, heightLatex, pv, pvAdd, pvNum, waveBlockOf } from './waveTasks.ts'
 import { rat } from '../rational.ts'
 
-// Baustein „Graph ablesen“ (M13 Schritt 5b-1). Gegenprobe unabhängig von der Rechnung der Engine: Die Werte der richtigen
+// Baustein „Graph ablesen“ (M13 Schritt 5b-1; seit M14 Schritt 4 drei Bausteine). Gegenprobe unabhängig von der Rechnung der Engine: Die Werte der richtigen
 // Antworten werden aus ihrem LaTeX gelesen und an der Kurve geprüft, die aus der Formel des Ergebnisses gelesen wird
 // (höchster und tiefster Wert, Periode, Hochpunkt bzw. steigender Durchgang, Asymptoten als Grenzwerte, Wendepunkt);
 // jede falsche Antwort passt nicht zur Kurve; Gitter und Zahlen an den Achsen passen zueinander; Abwechslung; Fehler und
 // Lernkarten; freier Modus.
 
-const cache = new Map<Level, WaveTask[]>()
-function tasks(level: Level): WaveTask[] {
-  let list = cache.get(level)
+// seit M14 Schritt 4 drei Bausteine: je 200 Aufgaben (Arkustangens ab Stufe 3); tasks(level) sind alle zusammen
+const FAMILIES: readonly WaveFamily[] = ['osc', 'arctan', 'exp']
+const inLevel = (family: WaveFamily, level: Level) => family !== 'arctan' || level >= 3
+const cache = new Map<string, WaveTask[]>()
+function blockTasks(level: Level, family: WaveFamily): WaveTask[] {
+  const key = `${family}:${level}`
+  let list = cache.get(key)
   if (!list) {
-    list = Array.from({ length: 200 }, (_, i) => buildWaveTask({ level, seed: blockSeed('ablesen', i + 1) }))
-    cache.set(level, list)
+    list = Array.from({ length: 200 }, (_, i) => buildWaveTask({ level, seed: blockSeed(WAVE_BLOCKS[family], i + 1) }))
+    cache.set(key, list)
   }
   return list
 }
+const tasks = (level: Level): WaveTask[] => FAMILIES.filter((f) => inLevel(f, level)).flatMap((f) => blockTasks(level, f))
 
 const at = (e: Expr, x: number) => evaluate(e, { x })
 const close = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b))
@@ -190,12 +195,14 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       const right = f(200)
       // auf der flachen Seite ist der Abstand zur Asymptote winzig, auf der anderen riesig
       const flat = Math.abs(left) < Math.abs(right) ? left : right
-      const b = rightValue(t, 'asymptote')!
+      // nicht gefragte Werte (seit M14 Schritt 4 in Stufe 1, 2 und 5 möglich) aus den Daten
+      const d = t.data
+      const b = rightValue(t, 'asymptote') ?? pvNum(d.b)
       expect(close(b, flat, 1e-6), `${name}: b`).toBe(true)
       expect(Math.abs(f(-200) - f(-150)) < 1e-9 || Math.abs(f(200) - f(150)) < 1e-9, `${name}: flache Seite`).toBe(true)
-      const r = rightValue(t, 'startwert')!
+      const r = rightValue(t, 'startwert') ?? pvNum(d.r)
       expect(close(r, f(0) - b), `${name}: r`).toBe(true)
-      const a = rightValue(t, 'verdopplung')!
+      const a = rightValue(t, 'verdopplung') ?? pvNum(d.a)
       expect(close(f(1 / a) - b, 2 * (f(0) - b)), `${name}: a`).toBe(true)
       expect(close(f(2 / a) - b, 4 * (f(0) - b)), `${name}: a zweimal`).toBe(true)
       const k = rightValue(t, 'exponent')
@@ -229,8 +236,7 @@ describe.each(LEVELS)('Stufe %i', (level) => {
       expect(lines.some((l) => l.label === '2r' && close(l.from[0], 1 / a) && close(l.to[1] - l.from[1], 2 * r)), name).toBe(true)
       expect(lines.some((l) => l.label === '\\frac{1}{a}' && close(l.to[0] - l.from[0], 1 / a)), name).toBe(true)
     }
-    if (level <= 3) expect(checked).toBe(0)
-    else expect(checked).toBeGreaterThan(25)
+    expect(checked).toBe(200)
   })
 
   it('Arkustangens: Asymptoten als Grenzwerte, Wendepunkt, Faktor; falsche Antworten passen nicht', () => {
@@ -351,33 +357,91 @@ describe.each(LEVELS)('Stufe %i', (level) => {
     }
   })
 
-  it('Abwechslung: mindestens 100 Formen unter 200 Aufgaben, keine über 3 %', () => {
-    const stats = varietyStats(tasks(level).map((t) => t.form))
-    expect(stats.distinct).toBeGreaterThanOrEqual(100)
-    expect(stats.maxShare).toBeLessThanOrEqual(0.03)
+  // je Baustein (seit M14 Schritt 4; der Arkustangens allein hat weniger Formen, er steht im Thema mit den Schwingungen) und
+  // für das Thema „Trigonometrische, Arkus- und Hyperbelfunktionen“ (Schwingungen und Arkustangens wie beim Ziehen gemischt)
+  it('Abwechslung: Schwingungen, Exponentialfunktion und beide trigonometrischen zusammen mindestens 100 Formen unter 200 Aufgaben, keine über 3 %', () => {
+    const trig = level < 3 ? blockTasks(level, 'osc') : [...blockTasks(level, 'osc').slice(0, 140), ...blockTasks(level, 'arctan').slice(0, 60)]
+    for (const [name, list] of [['Schwingungen', blockTasks(level, 'osc')], ['Exponentialfunktion', blockTasks(level, 'exp')], ['trigonometrisch', trig]] as const) {
+      const stats = varietyStats(list.map((t) => t.form))
+      expect(stats.distinct, name).toBeGreaterThanOrEqual(100)
+      expect(stats.maxShare, name).toBeLessThanOrEqual(0.03)
+    }
   })
 })
 
-describe('Arten je Stufe', () => {
-  it('Stufe 1 und 2 nur Schwingungen, ab Stufe 3 auch Arkustangens, ab Stufe 4 auch r · 2^{ax} + b; x-Achse mit π und ganzzahlig', () => {
-    const kinds = (level: Level) => new Set(tasks(level).map((t) => t.kind))
-    expect([...kinds(1)].sort()).toEqual(['cos', 'sin'])
-    expect([...kinds(2)].sort()).toEqual(['cos', 'sin'])
-    expect([...kinds(3)].sort()).toEqual(['arctan', 'cos', 'sin'])
-    for (const level of [4, 5] as const) expect([...kinds(level)].sort()).toEqual(['arctan', 'cos', 'exp', 'sin'])
-    // r · 2^{ax} + b: wachsend und fallend, r über und unter der Asymptote, alle Beträge von a
-    const exps = [...tasks(4), ...tasks(5)].flatMap((t) => (t.data.kind === 'exp' ? [t.data] : []))
-    expect(new Set(exps.map((d) => Math.sign(pvNum(d.a)))).size).toBe(2)
-    expect(new Set(exps.map((d) => Math.sign(pvNum(d.r)))).size).toBe(2)
-    expect(new Set(exps.map((d) => Math.abs(pvNum(d.a)))).size).toBe(4)
+describe('Arten je Baustein und Stufe (M14 Schritt 4)', () => {
+  it('jeder Baustein baut seine Art: Schwingungen, Arkustangens ab Stufe 3, r · 2^{ax} + b in allen Stufen; x-Achse mit π und ganzzahlig', () => {
+    for (const level of LEVELS) {
+      expect([...new Set(blockTasks(level, 'osc').map((t) => t.kind))].sort(), `Stufe ${level}`).toEqual(['cos', 'sin'])
+      expect(new Set(blockTasks(level, 'exp').map((t) => t.kind)), `Stufe ${level}`).toEqual(new Set(['exp']))
+      if (level >= 3) expect(new Set(blockTasks(level, 'arctan').map((t) => t.kind)), `Stufe ${level}`).toEqual(new Set(['arctan']))
+    }
+    // r · 2^{ax} + b: wachsend und fallend in jeder Stufe, alle Beträge von a; unter der Asymptote erst ab Stufe 3
+    for (const level of LEVELS) {
+      const exps = blockTasks(level, 'exp').flatMap((t) => (t.data.kind === 'exp' ? [t.data] : []))
+      expect(new Set(exps.map((d) => Math.sign(pvNum(d.a)))).size, `Stufe ${level}`).toBe(2)
+      expect(new Set(exps.map((d) => Math.abs(pvNum(d.a)))).size, `Stufe ${level}`).toBe(4)
+      expect([...new Set(exps.map((d) => Math.sign(pvNum(d.r))))].sort(), `Stufe ${level}`).toEqual(level <= 2 ? [1] : [-1, 1])
+    }
     const scales = new Set(tasks(4).flatMap((t) => (t.data.kind === 'cos' || t.data.kind === 'sin' ? [t.data.scale] : [])))
     expect([...scales].sort()).toEqual(['int', 'pi'])
     // die Falle der Klausur: Ruhelage 0
     expect(tasks(4).some((t) => (t.data.kind === 'cos' || t.data.kind === 'sin') && pvNum(t.data.b) === 0)).toBe(true)
   })
 
+  it('Exponentialfunktion: Stufe 1 Asymptote und Faktor, Stufe 2 und 3 dazu die Verdopplung, Stufe 4 dazu k oder die e-Form, Stufe 5 beides', () => {
+    const stepsOf = (level: Level) => new Set(blockTasks(level, 'exp').map((t) => t.steps.map((s) => s.id).join(',')))
+    expect([...stepsOf(1)].sort()).toEqual(['asymptote', 'asymptote,startwert', 'startwert'])
+    expect([...stepsOf(2)].sort()).toEqual(['asymptote,startwert,verdopplung', 'asymptote,verdopplung', 'startwert,verdopplung'])
+    expect([...stepsOf(3)]).toEqual(['asymptote,startwert,verdopplung'])
+    expect([...stepsOf(4)].sort()).toEqual(['asymptote,startwert,verdopplung,eform', 'asymptote,startwert,verdopplung,exponent'])
+    expect([...stepsOf(5)].sort()).toEqual(['asymptote,startwert,verdopplung,exponent,eform', 'asymptote,verdopplung,exponent,eform', 'startwert,verdopplung,exponent,eform'])
+  })
+
+  // Befund der Prüfung von M14 Schritt 4: Fehlt eine Frage, rechnet kein späterer Schritt mit einem Wert, den er nicht selbst herleitet
+  it('Exponentialfunktion ohne Frage nach b oder r: der nächste Schritt liest den Wert selbst ab', () => {
+    let withoutB = 0
+    let withoutR = 0
+    for (const level of [1, 2, 5] as Level[])
+      for (const t of blockTasks(level, 'exp')) {
+        const ids = t.steps.map((s) => s.id)
+        const d = t.data as Extract<WaveTask['data'], { kind: 'exp' }>
+        const start = t.steps.find((s) => s.id === 'startwert')
+        if (start && !ids.includes('asymptote')) {
+          withoutB++
+          expect(start.explanation.detailed, t.form).toContain(`Asymptote liegt bei $y = ${heightLatex(d.b)}$, also $b = ${heightLatex(d.b)}$`)
+          expect(start.explanation.short, t.form).toContain(`$b = ${heightLatex(d.b)}$`)
+          expect(start.hint, t.form).toContain('Asymptote')
+        }
+        const eform = t.steps.find((s) => s.id === 'eform')
+        if (eform && !ids.includes('startwert')) {
+          withoutR++
+          expect(eform.explanation.detailed, t.form).toContain(`f(0) = r + b = ${heightLatex(pvAdd(d.r, d.b))}`)
+          expect(eform.explanation.detailed, t.form).toContain(`= ${heightLatex(d.r)}$`)
+        }
+      }
+    expect(withoutB).toBeGreaterThan(50)
+    expect(withoutR).toBeGreaterThan(10)
+    // Lernkarten zeigen alle Schritte der Stufe
+    for (const level of LEVELS) for (let seed = 1; seed <= 5; seed++) expect(buildWaveTask({ level, seed: blockSeed('exponential', seed) }, 'exp').steps[0].id).toBe('asymptote')
+    expect(buildWaveTask({ level: 5, seed: 1 }, 'exp').steps.map((s) => s.id)).toEqual(['asymptote', 'startwert', 'verdopplung', 'exponent', 'eform'])
+  })
+
+  it('Schwingungen: Nummern, die bis M14 Schritt 4 schon eine Schwingung waren, behalten ihre Aufgabe', () => {
+    // vorher (gemeinsamer Baustein) waren das diese Schwingungen; nachgeprüft am 07.12.2026: alle 1135 Schwingungen unter den
+    // Nummern 1 bis 300 der fünf Stufen sind gleich geblieben
+    expect(buildWaveTask({ level: 1, seed: blockSeed('ablesen', 3) }).resultLatex).toBe('f(x) = \\frac{1}{2}\\cos\\left(x + \\frac{\\pi}{2}\\right) - 1')
+    expect(buildWaveTask({ level: 3, seed: blockSeed('ablesen', 1) }).resultLatex).toBe('f(x) = \\frac{5}{2}\\sin\\left(3x + \\frac{\\pi}{2}\\right) - 2')
+    expect(buildWaveTask({ level: 4, seed: blockSeed('ablesen', 1) }).resultLatex).toBe('f(x) = 4\\cos\\left(\\frac{3}{2}x + \\frac{\\pi}{4}\\right) - \\frac{1}{2}')
+    for (const level of LEVELS) for (const t of blockTasks(level, 'osc').slice(0, 20)) expect(t.form.startsWith(`ablesen:${level}:${t.kind}:`), t.form).toBe(true)
+  })
+
   it('Lernkarten bauen die gewünschte Art', () => {
-    for (const kind of ['cos', 'sin', 'arctan', 'exp'] as WaveKind[]) for (const level of LEVELS) expect(buildWaveTask({ level, seed: blockSeed('ablesen', 7) }, kind).kind).toBe(kind)
+    for (const kind of ['cos', 'sin', 'arctan', 'exp'] as WaveKind[])
+      for (const level of LEVELS) {
+        expect(buildWaveTask({ level, seed: blockSeed('ablesen', 7) }, kind).kind).toBe(kind)
+        expect(buildWaveTask({ level, seed: blockSeed(waveBlockOf(kind), 7) }, kind).kind).toBe(kind)
+      }
   })
 })
 
@@ -400,7 +464,7 @@ describe('Fehler und Lernkarten', () => {
       for (const e of card.examples) {
         if (!('fkt' in e) || e.fkt.family !== 'ablesen') continue
         examples++
-        const t = buildWaveTask({ level: e.fkt.level, seed: blockSeed('ablesen', e.fkt.seed) }, e.fkt.kind)
+        const t = buildWaveTask({ level: e.fkt.level, seed: blockSeed(waveBlockOf(e.fkt.kind), e.fkt.seed) }, e.fkt.kind)
         expect(t.kind).toBe(e.fkt.kind)
         // das Beispiel zeigt Schritte, die zur Karte gehören
         expect(t.steps.some((s) => s.cards.includes(card.id)), card.id).toBe(true)
@@ -419,12 +483,20 @@ describe('Fehler und Lernkarten', () => {
 })
 
 describe('Engine der Tätigkeit und freier Modus', () => {
-  it('Nummern „ablesen.…“ bauen eine Aufgabe zum Ablesen, mit Auswahl nur „ablesen“ kommen nur solche', () => {
-    const ref = { level: 3 as Level, seed: blockSeed('ablesen', 12) }
-    expect(planFunctionTask(ref).functionLatex).toBe(buildWaveTask(ref).functionLatex)
-    expect(functionForm(ref)).toBe(buildWaveTask(ref).form)
-    expect(hasFunctionFreeTask(ref)).toBe(true)
-    for (let i = 0; i < 20; i++) expect(seedBlock(nextFunctionSeed(2, new Set(['ablesen'])))?.block).toBe('ablesen')
+  it('Nummern der drei Bausteine bauen eine Aufgabe zum Ablesen, mit Auswahl kommen nur die angekreuzten, der Arkustangens erst ab Stufe 3', () => {
+    for (const block of Object.values(WAVE_BLOCKS)) {
+      const ref = { level: 3 as Level, seed: blockSeed(block, 12) }
+      expect(planFunctionTask(ref).functionLatex).toBe(buildWaveTask(ref).functionLatex)
+      expect(functionForm(ref)).toBe(buildWaveTask(ref).form)
+      expect(hasFunctionFreeTask(ref)).toBe(true)
+      for (let i = 0; i < 20; i++) expect(seedBlock(nextFunctionSeed(3, new Set([block])))?.block).toBe(block)
+    }
+    // Stufe 1 und 2 ohne Arkustangens; ab Stufe 3 neben den Schwingungen etwa 30 % Arkustangens
+    for (const level of [1, 2] as const) for (let i = 0; i < 30; i++) expect(seedBlock(nextFunctionSeed(level, new Set(['ablesen', 'arkustangens'])))?.block).toBe('ablesen')
+    const drawn = Array.from({ length: 2000 }, () => seedBlock(nextFunctionSeed(4, new Set(['ablesen', 'arkustangens'])))!.block)
+    const share = drawn.filter((b) => b === 'arkustangens').length / drawn.length
+    expect(share).toBeGreaterThan(0.24)
+    expect(share).toBeLessThan(0.36)
   })
 
   it('richtig: die Werte der Aufgabe, auch umgeformt und bis auf ganze Perioden', () => {
@@ -502,6 +574,8 @@ describe('Engine der Tätigkeit und freier Modus', () => {
       if (t.data.kind !== 'exp') continue
       const d = t.data
       const idx = (step: string) => t.answers.findIndex((a) => a.step === step)
+      // seit M14 Schritt 4 fragt Stufe 5 manchmal nicht nach b oder r
+      if (idx('asymptote') < 0 || idx('startwert') < 0) continue
       const exact = t.answers.map((a) => [latexOf(a.value)])
       // k als Dezimalzahl mal ln 2 und als ln 2 durch Zahl
       const iK = idx('exponent')

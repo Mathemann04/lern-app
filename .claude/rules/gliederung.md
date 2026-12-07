@@ -28,9 +28,9 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   Klausuraufgabe steht in mindestens einem Gebiet; Aufgabe 7 in beiden (Grenzwerte und Stetigkeit, Differentialrechnung), Aufgabe 1
   unter Funktionen (Polynome und gebrochen-rationale Funktionen).
 - **Kommende Themen** baut `mathSoon(id, title, description, icon, meanwhile?)` (leere `levels`, `cards: null`). Ihre Ids (`mengen`,
-  `summen`, `trigonometrie`, `potenzen-wurzeln`, `logarithmen`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `grundbegriffe`,
-  `exp-log`, `trig-funktionen`, `stetigkeit`, `stammfunktionen`, `integrale`; gebaut seit M14-2 `determinanten`, `gleichungssysteme`, seit
-  M14-3 `einseitig`, `hospital`, `rationale-funktionen`, `tangenten`) haben noch keinen Fortschritt und dürfen sich beim Bauen
+  `summen`, `trigonometrie`, `potenzen-wurzeln`, `logarithmen`, `termumformungen`, `ungleichungen`, `komplexe-zahlen`, `stetigkeit`,
+  `stammfunktionen`, `integrale`; gebaut seit M14-2 `determinanten`, `gleichungssysteme`, seit M14-3 `einseitig`, `hospital`,
+  `rationale-funktionen`, `tangenten`, seit M14-4 `grundbegriffe`, `exp-log`, `trig-funktionen`) haben noch keinen Fortschritt und dürfen sich beim Bauen
   ändern. Die Tätigkeiten behalten Id, Namen und Seite, bis ihr Schritt sie teilt (M14-3 bis 5b); sie stehen am Platz des Themas, das ihre
   Id erbt (Terme umformen bei Bruchrechnung, Gleichungen lösen bei Gleichungen, Funktionen bei Umkehrfunktionen, Ableiten bei
   Ableitungsregeln, Funktion untersuchen bei Kurvendiskussion).
@@ -53,7 +53,7 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
   `numbers` die Ids der Bausteine), `notes` überschreibt Beschreibungen je Thema. `sourceEngine` bekommt die `blockCombos`: Ist die
   Auswahl in der Stufe nicht spielbar, zieht sie aus allen eigenen Bausteinen. `Course.later` → Zeile „Kommt noch: …“ unter der Auswahl
   (`data-testid="later"`). `courseOfCards` nimmt bei gemeinsamem Lernkarten-Ordner das Thema mit gleicher Id. Mathe hat seit M14-3 `mix`
-  mit `mixHidden` (Mischung nur für Klausuraufgabe 7, `hasMixTile` false, bis M14-6). `isBlockSubject`: alle Themen mit Bausteinen →
+  mit `mixHidden` (Mischung nur für Klausuraufgaben 7 und seit M14-4 2, `hasMixTile` false, bis M14-6). `isBlockSubject`: alle Themen mit Bausteinen →
   „Bausteine üben“ statt „Themen üben“.
 - **Zurück:** Themen eines Fachs ohne `activities` führen zu ihrem Gebiet (`ActivityScreen.tsx` wie `CourseScreen.tsx`), Gebiete zum
   Fach. Physik und Mechanik (`activities`) bleiben beim Fach.
@@ -61,3 +61,11 @@ Plan: docs/PLAN-M14.md (freigegeben 02.12.2026). Erst Mathe (Spur A), die übrig
 - **Browser-Tests:** `e2e/gliederung.spec.ts`. Tests, die eine Mathe-Tätigkeit öffnen, gehen seit Schritt 1 über die Seite des Gebiets
   (`#/gebiet/…`) oder klicken erst das Gebiet an. Vorsicht mit Namen ohne `^`: Die Kachel eines Gebiets enthält die Namen aller Themen
   (`/Gleichungen lösen/` trifft auf der Seite von Mathe die Kachel „Algebra“).
+- **Funktionen geteilt (seit M14 Schritt 4):** Tätigkeit `funktionen` → Grundbegriffe (`grundbegriffe`: bereiche, nur geführt), Umkehrfunktionen
+  (Id `funktionen`: umkehr, bereiche), Exponential- und Logarithmusfunktionen (`exp-log`: exponential), Trigonometrische, Arkus- und
+  Hyperbelfunktionen (`trig-funktionen`: ablesen, arkustangens; Bild `oscillation`); alle pink, Lernkarten-Ordner `funktionen` bis M14-7
+  gemeinsam. `bereiche` steht in zwei Themen (wie die Kurven-Bausteine; `courseForBlock(FUNCTIONS, 'bereiche')` bleibt). Typische Fehler je
+  Thema nach Vorsilben (`errorCatalog.ts`: `fkt-gr-ex-` bei exp-log, übrige `fkt-gr-` bei trig-funktionen, sonst `fkt-` und die
+  Grenzwert-Fehler am Rand `EDGE_LIMIT_IDS`). Klausuraufgabe 2
+  übt TRIG und EXP_LOG gemischt (`topics`, Stufe 4). Kommt noch: Monotonie bis Strecken (Grundbegriffe), e- und ln-Funktion, Terme und
+  Gleichungen mit Winkel- und Hyperbelfunktionen (bis M14-5b).
