@@ -9,7 +9,8 @@ import type { GuidedStep } from '../guided/types.ts'
 import { createRng } from '../random/rng.ts'
 import { type Analysis, type Unit } from './chain.ts'
 import { EDGE_CARD, type EdgePair, LIMIT_RULE_CARDS, edgePairs, edgeSteps, edgeTrace } from './edges.ts'
-import { EDGE_ERROR_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
+import { EDGE_ERROR_IDS, EDGE_LIMIT_IDS, FUNCTION_ERROR_RULES } from './functionErrorRules.ts'
+import { isErrorOf } from '../errorCatalog.ts'
 import { type Pt, ptEq, ptValue } from './interval.ts'
 import { type InverseFamily, buildInverse } from './inverseTasks.ts'
 import { LIMIT_ERROR_RULES } from './limitErrorRules.ts'
@@ -144,6 +145,19 @@ describe('Verhalten am Rand: Fehler und Karten', () => {
   it('jeder Fehler aus „Grenzwerte“ steht auf der Karte, die die Frage zeigt', () => {
     for (const [rule, cardId] of Object.entries(LIMIT_RULE_CARDS)) {
       expect(LIMIT_CARD_LIST.find((c) => c.id === cardId)?.errors, `${rule} auf ${cardId}`).toContain(rule)
+    }
+  })
+
+  // seit der Prüfung von M14 Schritt 4: Fehler aus „Grenzwerte“ zählen im Fortschritt auch bei Umkehrfunktionen und Grundbegriffe
+  it('jeder Fehler aus „Grenzwerte“, der am Rand vorkommt, hat eine Karte und steht in den Fehlerlisten der Themen', () => {
+    const used = new Set(FAMILIES.flatMap((f) => built(f).flatMap((t) => t.steps.flatMap((s) => s.choices.map((c) => c.errorRuleId ?? '')))))
+    const limits = [...used].filter((id) => id.startsWith('lim-'))
+    expect(limits.length).toBeGreaterThan(3)
+    for (const id of limits) expect(Object.keys(LIMIT_RULE_CARDS), id).toContain(id)
+    expect([...EDGE_LIMIT_IDS].sort()).toEqual(Object.keys(LIMIT_RULE_CARDS).sort())
+    for (const id of EDGE_LIMIT_IDS) {
+      expect(isErrorOf('funktionen', id), id).toBe(true)
+      expect(isErrorOf('grundbegriffe', id), id).toBe(true)
     }
   })
 

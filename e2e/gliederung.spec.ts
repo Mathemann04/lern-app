@@ -30,7 +30,8 @@ test('Seite von Mathe: sieben Gebiete in der Reihenfolge des Lehrbuchs, mit Them
   // bis M14-5a heißt das erste Thema noch wie die Tätigkeit
   await expect(tiles.nth(1)).toContainText('Terme umformen · Potenzen und Wurzeln · Logarithmen')
   await expect(tiles.nth(1)).toContainText('2 von 7 Themen')
-  await expect(tiles.nth(2)).toContainText('2 von 5 Themen · Klausuraufgaben 1 bis 3')
+  // seit M14 Schritt 4 alle fünf Themen der Funktionen spielbar
+  await expect(tiles.nth(2)).toContainText('5 von 5 Themen · Klausuraufgaben 1 bis 3')
   await expect(tiles.nth(3).getByRole('link')).toHaveAttribute('href', '#/gebiet/grenzwerte-stetigkeit')
   await expect(tiles.nth(3)).toContainText('2 von 3 Themen · Klausuraufgabe 7')
   await expect(tiles.nth(4)).toContainText('4 von 4 Themen · Klausuraufgaben 4 bis 7')
@@ -181,5 +182,67 @@ test('Grenzwerte und Kurven: alte Adressen führen zum neuen Thema, Klausuraufga
   await expect(page.getByText(/^Themen mischen · (Grenzwerte von Funktionen|Regel von L’Hospital)$/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/mischen/mathe')
   await expectCleanPage(page, 'gemischte Aufgabe')
+  expect(errors).toEqual([])
+})
+
+// M14 Schritt 4: „Funktionen“ ist geteilt in Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen und
+// Trigonometrische, Arkus- und Hyperbelfunktionen; Klausuraufgabe 2 übt zwei Themen gemischt
+test('Funktionen: fünf Themen, alte Adressen führen zum neuen Thema, Stufe übernommen, Klausuraufgabe 2 mischt zwei Themen', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('./#/gebiet/funktionen-graphen')
+  const topics = page.getByRole('region', { name: 'Themen' }).getByRole('listitem')
+  await expect(topics).toHaveCount(5)
+  const hrefs = ['#/thema/grundbegriffe', '#/thema/funktionen', '#/thema/rationale-funktionen', '#/thema/exp-log', '#/thema/trig-funktionen']
+  for (const [i, href] of hrefs.entries()) await expect(topics.nth(i).getByRole('link')).toHaveAttribute('href', href)
+  await expect(topics.nth(1)).toContainText('Umkehrfunktionen')
+  await expect(topics.nth(4)).toContainText(/5 Stufen · 2 Bausteine/)
+  await expect(page.getByRole('region', { name: 'Themen' })).not.toContainText('kommt noch')
+  await expectCleanPage(page, 'Gebiet Funktionen')
+
+  // alte Adressen: dieselbe Aufgabe, X führt zum Thema, in dem der Baustein jetzt steht
+  for (const [old, topic] of [
+    ['ueben/funktionen/ablesen.1-3', 'trig-funktionen'],
+    ['ueben/funktionen/arkustangens.3-1', 'trig-funktionen'],
+    ['ueben/funktionen/exponential.2-1', 'exp-log'],
+    ['ueben/funktionen/bereiche.1-1', 'funktionen'],
+    ['ueben/funktionen/umkehr.1-1', 'funktionen'],
+  ] as const) {
+    await page.goto(`./#/${old}`)
+    await expect(page.locator('#question')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', `#/thema/${topic}`)
+  }
+
+  // Stufe 4 in Umkehrfunktionen (bisher die Tätigkeit „Funktionen“): die neuen Themen übernehmen sie
+  await page.goto('./#/thema/funktionen')
+  await page.getByRole('radio', { name: /^Stufe 4/ }).locator('..').click()
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+  for (const [id, title] of [
+    ['grundbegriffe', 'Grundbegriffe'],
+    ['exp-log', 'Exponential- und Logarithmusfunktionen'],
+    ['trig-funktionen', 'Trigonometrische, Arkus- und Hyperbelfunktionen'],
+  ] as const) {
+    await page.goto(`./#/thema/${id}`)
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
+    await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+    await expectCleanPage(page, `Thema ${title}`)
+  }
+  // Arkustangens erst ab Stufe 3
+  await page.getByRole('radio', { name: /^Stufe 2/ }).locator('..').click()
+  await expect(page.getByText(/^Arkustangens ablesen.*· erst ab Stufe 3$/)).toBeVisible()
+
+  // Klausuraufgabe 2: „Bausteine üben“ kreuzt beide Themen auf Stufe 4 an
+  await page.goto('./#/klausur/mathe')
+  const row = page.getByRole('listitem', { name: 'Klausuraufgabe 2', exact: true })
+  await row.getByRole('link', { name: 'Bausteine üben' }).click()
+  await expect(page).toHaveURL(/#\/mischen\/mathe$/)
+  await expect(page.getByText(/^Aufgaben aus .*Exponential- und Logarithmusfunktionen/)).toBeVisible()
+  await expect(page.getByText(/^Aufgaben aus .*Trigonometrische, Arkus- und Hyperbelfunktionen/)).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Stufe 4/ })).toBeChecked()
+  await expectCleanPage(page, 'Mischen für Klausuraufgabe 2')
+  await page.getByRole('link', { name: 'Stufe 4 gemischt üben' }).click()
+  await expect(page).toHaveURL(/#\/ueben\/(trig-funktionen\/(ablesen|arkustangens)|exp-log\/exponential)\.4-\d+\?mischen=mathe$/)
+  await expect(page.getByTestId('function-graph').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Aufgabe beenden' })).toHaveAttribute('href', '#/mischen/mathe')
+  await expectCleanPage(page, 'gemischte Aufgabe Graph ablesen')
   expect(errors).toEqual([])
 })

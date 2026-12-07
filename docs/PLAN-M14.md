@@ -202,9 +202,15 @@ Jeder Schritt lässt sich einzeln ausprobieren; nach jedem ist die App vollstän
    „Mit e-Funktion“); welches Thema eine Aufgabe übt, sagt ihre Nummer („tangenten.3-47“, „diskussion.5-304“). Was noch fehlt, nennt die
    Seite des Themas unter „Kommt noch“ (Horner-Schema, Linearisierung). Die Mischung für Aufgabe 7 nutzt „Themen mischen“ ohne Kachel;
    die Kachel kommt mit M14-6.
-4. **M14-4 Funktionen** („Extra hoch“): Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen, Trigonometrische,
+4. **M14-4 Funktionen** („Extra hoch“) ✓ **fertig 07.12.2026**: Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen, Trigonometrische,
    Arkus- und Hyperbelfunktionen (vorerst nur mit den Graphen); „Graph ablesen“ geteilt in Schwingungen, Arkustangens und e-Funktion;
-   Klausuraufgabe 2 übt zwei Themen gemischt.
+   Klausuraufgabe 2 übt zwei Themen gemischt. Umgesetzt: drei Bausteine `ablesen` (nur Schwingungen, alte Nummern unverändert),
+   `arkustangens` (ab Stufe 3, etwa 30 % neben den Schwingungen) und `exponential` (neu in allen fünf Stufen: Stufe 1 Asymptote und Wert
+   bei x = 0, Stufe 2 dazu Verdopplung, ab Stufe 3 auch unter der Asymptote, Stufe 4 wie die Klausur, Stufe 5 mit e-Form und manchmal
+   ohne eigene Frage zu Asymptote oder Startwert). Grundbegriffe hat bisher nur „Definitionsbereich und Wertemenge“ (gemeinsam mit
+   Umkehrfunktionen, nur geführt), der Rest steht unter „Kommt noch“. Abwechslung je 200 Aufgaben: Schwingungen 189 bis 192 Formen
+   (höchstens 1,5 %), Exponentialfunktion 111 bis 152 (höchstens 2,5 %); der Arkustangens allein erreicht die Kennzahl nicht (Stufe 3:
+   50 Formen, 4 %; Stufe 4 und 5: etwa 80), im Thema gemischt mit den Schwingungen aber schon (der Test misst die Mischung 140 zu 60).
 5. **M14-5a Algebra** („Extra hoch“): Handwerkszeug beim Ziehen der Aufgaben; „Terme umformen“ wird Bruchrechnung, Potenzen und
    Wurzeln, Logarithmen; „Gleichungen lösen“ heißt „Gleichungen“, Unterthemen nach der Art der Gleichung.
 6. **M14-5b Themen aus mehreren Quellen** („Extra hoch“): Trigonometrische Funktionen bekommen Terme und Gleichungen dazu, Grenzwerte

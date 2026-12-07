@@ -14,6 +14,9 @@ import { type BuildParams, type BuildStage, type GraphBuild, type GraphFigure, t
 // (Mitte zwischen den Asymptoten, Faktor, Verschiebung). Alle Werte sind exakt (Bruch mal π hoch −1, 0 oder 1); die
 // x-Achse ist in Vielfachen von π geteilt (oder, bei ω mit π, in ganzen Zahlen), alle Punkte zum Ablesen liegen auf dem
 // Gitter. Falsche Antworten kommen aus den typischen Fehlern (functionErrorRules.ts, „fkt-gr-…“).
+// Seit M14 Schritt 4 drei Bausteine (WAVE_BLOCKS): „ablesen“ baut nur noch Schwingungen (Nummern, die schon vorher eine
+// Schwingung waren, bleiben gleich), „arkustangens“ und „exponential“ ihre Art mit eigenem Zufall; die Exponentialfunktion
+// gibt es seitdem in allen fünf Stufen.
 
 // ---------------------------------------------------------------- Werte q · π^pi (· (ln 2)^ln)
 
@@ -193,10 +196,14 @@ export type WaveTask = GuidedTaskBase & {
 
 export const WAVE_CARD = { schwingung: 'fkt-schwingung', phase: 'fkt-phase', arctan: 'fkt-arctan', exp: 'fkt-exp-graph' } as const
 
-// Anteile je Stufe: Arkustangens ab Stufe 3 (Stufe 4 und 5 seit 5b-2b etwas seltener), r · 2^{ax} + b ab Stufe 4
-const ARCTAN_SHARE = 0.3
-const ARCTAN_SHARE_HIGH = 0.25
-const EXP_SHARE_HIGH = 0.2
+// Bausteine der Graphen (M14 Schritt 4, Ids in tasks/blocks.ts): Schwingungen, Arkustangens (ab Stufe 3), Exponentialfunktion
+export type WaveFamily = 'osc' | 'arctan' | 'exp'
+export const WAVE_BLOCKS: Readonly<Record<WaveFamily, string>> = { osc: 'ablesen', arctan: 'arkustangens', exp: 'exponential' }
+export const isWaveBlock = (block: string | undefined): boolean => block !== undefined && Object.values(WAVE_BLOCKS).includes(block)
+const familyOfBlock = (block: string | undefined): WaveFamily => (block === WAVE_BLOCKS.arctan ? 'arctan' : block === WAVE_BLOCKS.exp ? 'exp' : 'osc')
+// Baustein, der eine Art baut (Lernkarten)
+export const waveBlockOf = (kind: WaveKind): string => (kind === 'arctan' ? WAVE_BLOCKS.arctan : kind === 'exp' ? WAVE_BLOCKS.exp : WAVE_BLOCKS.osc)
+
 const INT_SCALE_SHARE = 0.25
 
 const OMEGA_PI: Readonly<Record<Level, readonly Rational[]>> = {
@@ -224,15 +231,37 @@ const INT_GRIDS = [R(1, 4), R(1, 2), R(1), R(2)]
 type Spec = { readonly kind: WaveKind; readonly steps: readonly WaveStepId[] }
 
 const arctanSteps = (level: Level): WaveStepId[] => (level <= 3 ? ['mitte', 'verschiebung'] : level === 4 ? ['mitte', 'faktor', 'verschiebung'] : ['mitte', 'faktor', 'verschiebung', 'funktion'])
-const expSteps = (level: Level): WaveStepId[] => (level <= 4 ? ['asymptote', 'startwert', 'verdopplung'] : ['asymptote', 'startwert', 'verdopplung', 'exponent', 'eform'])
-
-function specFor(rng: Rng, level: Level): Spec {
-  // ein Zufallswert für die Art (Stufe 3 wie vor 5b-2b)
-  if (level >= 3) {
-    const r = rng.next()
-    if (r < (level === 3 ? ARCTAN_SHARE : ARCTAN_SHARE_HIGH)) return { kind: 'arctan', steps: arctanSteps(level) }
-    if (level >= 4 && r < ARCTAN_SHARE_HIGH + EXP_SHARE_HIGH) return { kind: 'exp', steps: expSteps(level) }
+// r · 2^{ax} + b (seit M14 Schritt 4 in allen Stufen): Stufe 1 Asymptote und Faktor, Stufe 2 dazu die Verdopplung, Stufe 3 auch
+// unter der Asymptote (buildExp), Stufe 4 dazu k = a · ln 2 wie in der Klausur (oder gleich die Gleichung als e-Funktion), Stufe 5
+// beides, manchmal ohne Frage nach b oder r (dann liest man sie selbst ab). Ohne Zufall (Lernkarten) die Schritte in EXP_STEPS
+const EXP_STEPS: Readonly<Record<Level, readonly WaveStepId[]>> = {
+  1: ['asymptote', 'startwert'],
+  2: ['asymptote', 'startwert', 'verdopplung'],
+  3: ['asymptote', 'startwert', 'verdopplung'],
+  4: ['asymptote', 'startwert', 'verdopplung', 'exponent'],
+  5: ['asymptote', 'startwert', 'verdopplung', 'exponent', 'eform'],
+}
+function expSteps(level: Level, rng?: Rng): readonly WaveStepId[] {
+  if (!rng || level === 3) return EXP_STEPS[level]
+  const r = rng.next()
+  switch (level) {
+    case 1:
+      return r < 0.35 ? ['asymptote'] : r < 0.65 ? ['startwert'] : ['asymptote', 'startwert']
+    case 2:
+      return r < 0.5 ? ['asymptote', 'startwert', 'verdopplung'] : r < 0.75 ? ['asymptote', 'verdopplung'] : ['startwert', 'verdopplung']
+    case 4:
+      return r < 0.65 ? EXP_STEPS[4] : ['asymptote', 'startwert', 'verdopplung', 'eform']
+    case 5:
+      return r < 0.6 ? EXP_STEPS[5] : r < 0.8 ? ['asymptote', 'verdopplung', 'exponent', 'eform'] : ['startwert', 'verdopplung', 'exponent', 'eform']
   }
+}
+
+function specFor(rng: Rng, level: Level, family: WaveFamily): Spec {
+  if (family === 'arctan') return { kind: 'arctan', steps: arctanSteps(level) }
+  if (family === 'exp') return { kind: 'exp', steps: expSteps(level, rng) }
+  // Schwingungen: bis M14 Schritt 4 wählte ab Stufe 3 ein Zufallswert die Art; er wird weiter gezogen, damit Nummern, die
+  // schon vorher eine Schwingung waren, dieselbe Aufgabe behalten
+  if (level >= 3) rng.next()
   const kind: WaveKind = rng.chance(level === 5 ? 0.5 : 0.25) ? 'sin' : 'cos'
   switch (level) {
     case 1: {
@@ -254,10 +283,13 @@ function specFor(rng: Rng, level: Level): Spec {
 }
 
 export function buildWaveTask(ref: TaskRef, kind?: WaveKind): WaveTask {
-  const rng = createRng(`funktionen:ablesen:${ref.level}:${seedBlock(ref.seed)?.s ?? ref.seed}`)
+  // die Art kommt seit M14 Schritt 4 aus dem Baustein der Nummer (ohne Baustein: Schwingung)
+  const own = seedBlock(ref.seed)
+  const family = familyOfBlock(own?.block)
+  const rng = createRng(`funktionen:${WAVE_BLOCKS[family]}:${ref.level}:${own?.s ?? ref.seed}`)
   // Art und Schritte stehen je Nummer vorab fest (sonst käme die Art, deren Zahlen öfter passen, zu oft dran); Lernkarten
   // wollen eine bestimmte Art: Die Stufe bleibt, die Art wird angepasst
-  const spec = specFor(rng, ref.level)
+  const spec = specFor(rng, ref.level, family)
   const wanted = kind ? withKind(spec, kind, ref.level) : spec
   for (let attempt = 0; attempt < 200; attempt++) {
     const t = buildKind(rng, ref, wanted)
@@ -281,9 +313,10 @@ export const waveValueLatex = (step: WaveStepId, v: PV): string =>
   step === 'ruhelage' || step === 'amplitude' || step === 'asymptote' || step === 'startwert' ? heightLatex(v) : pvLatex(v)
 
 function withKind(spec: Spec, kind: WaveKind, level: Level): Spec {
+  // Exponentialfunktion auf Lernkarten immer mit allen Schritten der Stufe (sonst fehlte manchmal die Asymptote)
+  if (kind === 'exp') return { kind, steps: EXP_STEPS[level] }
   if (kind === spec.kind) return spec
   if (kind === 'arctan') return { kind, steps: arctanSteps(level) }
-  if (kind === 'exp') return { kind, steps: expSteps(level) }
   if (spec.kind === 'arctan' || spec.kind === 'exp') return { kind, steps: level === 5 ? ['ruhelage', 'amplitude', 'kreisfrequenz', 'laufzeit', 'phase', 'umrechnen'] : ['kreisfrequenz', 'laufzeit', 'phase'] }
   return { kind, steps: spec.steps }
 }
@@ -900,7 +933,8 @@ function buildExp(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
   const has = (id: WaveStepId) => spec.steps.includes(id)
   const choice = rng.pick(EXP_A)
   const a = pv(ratMul(choice.a, R(rng.chance(0.5) ? 1 : -1)))
-  const negR = level === 5 ? rng.chance(0.5) : rng.chance(0.25)
+  // unter der Asymptote (r < 0) erst ab Stufe 3 (M14 Schritt 4; Stufe 4 und 5 ziehen wie vorher, die Klausuraufgabe bleibt gleich)
+  const negR = level <= 2 ? false : level === 5 ? rng.chance(0.5) : rng.chance(level === 3 ? 1 / 3 : 0.25)
   const r = pv(ratMul(rng.pick(EXP_R), R(negR ? -1 : 1)))
   const b = pv(rng.pick(EXP_B))
   const g = pv(choice.g)
@@ -951,17 +985,19 @@ function buildExp(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
     )
   }
 
+  // ohne eigene Frage nach b (Stufe 1, 2 und 5, seit M14 Schritt 4): b an der Asymptote ablesen, bevor es in eine Rechnung geht
+  const readB = has('asymptote') ? '' : `Die gestrichelte Asymptote liegt bei $y = ${heightLatex(b)}$, also $b = ${heightLatex(b)}$. `
+  const below = ratSign(r.q) < 0 ? ' Der Graph liegt unterhalb der Asymptote, darum ist $r$ negativ.' : ''
   if (has('startwert')) {
-    const below = ratSign(r.q) < 0 ? ' Der Graph liegt unterhalb der Asymptote, darum ist $r$ negativ.' : ''
     add(
       valueStep(rng, {
         id: 'startwert',
         title: 'Faktor',
         question: 'Wie groß ist $r$?',
-        hint: 'Setze $x = 0$ ein: $2^{0} = 1$, also $f(0) = r + b$. Lies $f(0)$ auf der $y$-Achse ab.',
+        hint: `Setze $x = 0$ ein: $2^{0} = 1$, also $f(0) = r + b$. Lies $f(0)$ auf der $y$-Achse ab${has('asymptote') ? '' : ' und $b$ an der Asymptote $y = b$'}.`,
         explanation: {
-          detailed: `Bei $x = 0$ ist $2^{0} = 1$, also $f(0) = r + b$. Der Graph schneidet die $y$-Achse bei $f(0) = ${heightLatex(f0)}$. Also $r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$.${below}`,
-          short: `$r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$`,
+          detailed: `${readB}Bei $x = 0$ ist $2^{0} = 1$, also $f(0) = r + b$. Der Graph schneidet die $y$-Achse bei $f(0) = ${heightLatex(f0)}$. Also $r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$.${below}`,
+          short: `${has('asymptote') ? '' : `$b = ${heightLatex(b)}$, `}$r = f(0) - b = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$`,
         },
         name: 'r',
         value: r,
@@ -1053,9 +1089,9 @@ function buildExp(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
       title: 'e-Funktion',
       question: 'Wie lautet $f(x)$ in der Form $c\\,e^{kx} + d$?',
       choices: rng.shuffle(choices),
-      hint: 'Ersetze $2^{ax}$ durch $e^{kx}$ mit $k = a \\cdot \\ln 2$. Der Faktor davor und das „$+\\,b$“ bleiben: $c = r$, $d = b$.',
+      hint: `Ersetze $2^{ax}$ durch $e^{kx}$ mit $k = a \\cdot \\ln 2$. Der Faktor davor und das „$+\\,b$“ bleiben: $c = r$, $d = b$.${has('startwert') ? '' : ' Den Faktor $r$ liest du bei $x = 0$ ab: $f(0) = r + b$.'}`,
       explanation: {
-        detailed: `Mit $2^{${ax}} = e^{${kx}}$ wird $f(x) = ${rhs} = ${eForm}$: $c = r = ${pvLatex(r)}$, $k = ${pvLatex(k)}$ und $d = b = ${pvLatex(b)}$.`,
+        detailed: `${has('startwert') ? '' : `${readB}Bei $x = 0$ ist $f(0) = r + b = ${heightLatex(f0)}$, also $r = ${heightLatex(f0)} - ${parenHeight(b)} = ${heightLatex(r)}$.${below} `}Mit $2^{${ax}} = e^{${kx}}$ wird $f(x) = ${rhs} = ${eForm}$: $c = r = ${pvLatex(r)}$, $k = ${pvLatex(k)}$ und $d = b = ${pvLatex(b)}$.`,
         short: `$f(x) = ${eForm}$`,
       },
       established: `f(x) = ${eForm}`,
@@ -1083,7 +1119,7 @@ function buildExp(rng: Rng, ref: TaskRef, spec: Spec): WaveTask | null {
     ref,
     kind: 'exp',
     form: `ablesen:${shape}`,
-    instruction: toE ? 'Lies am Graphen ab. Schreibe $f$ danach als $f(x) = c\\,e^{kx} + d$.' : 'Lies am Graphen ab.',
+    instruction: has('eform') ? 'Lies am Graphen ab. Schreibe $f$ danach als $f(x) = c\\,e^{kx} + d$.' : toE ? 'Lies am Graphen ab. Schreibe $2^{ax}$ danach als $e^{kx}$.' : 'Lies am Graphen ab.',
     note: 'Die gestrichelte Linie ist eine waagrechte Asymptote.',
     functionLatex: 'f(x) = r \\cdot 2^{ax} + b',
     steps,
