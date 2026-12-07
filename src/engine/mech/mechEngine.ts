@@ -15,6 +15,7 @@ import { prepareMechFreeTask } from './free.ts'
 import { type MehrteiligLetterTask, buildGelenkLetterTask } from './gelenkLetters.ts'
 import { MEHRTEILIG_BLOCK, type MehrteiligTask, buildMehrteiligTask, isMehrteiligRef } from './gelenkTasks.ts'
 import { type LeiterLetterTask, buildLeiterLetterTask, isLeiterRef } from './leiterLetters.ts'
+import { type DreiLetterTask, buildDreiLetterTask, isDreiRef } from './dreiLetters.ts'
 import { LAGER_BLOCK_IDS, type MechTask, buildLagerTask, lagerTaskBlocks } from './lagerTasks.ts'
 import { prepareLetterFreeTask } from './letterFree.ts'
 import { type LetterTask, buildLetterTask, letterTaskBlocks } from './letterTasks.ts'
@@ -53,13 +54,14 @@ export const buildFrei = (ref: TaskRef): FreiTask | PartsTask | ThreeTask | Pair
 const freiBlocksOf = (ref: TaskRef): readonly string[] => (isModellRef(ref) ? [MODELL_BLOCK] : ref.level >= 4 ? buildFrei(ref).blocks : freiTaskBlocks(ref))
 
 // „Mehrteilig mit Gelenk“: Stufe 4 mit Zahlen (Schritt 3b), Stufe 5 mit Buchstaben (Schritt 3c-1), dort ein Teil der Nummern als
-// Stehleiter mit Seil (Schritt 3c-2a)
-const buildMehrteilig5 = (ref: TaskRef): MehrteiligLetterTask | LeiterLetterTask => (isLeiterRef(ref) ? buildLeiterLetterTask(ref) : buildGelenkLetterTask(ref))
-const buildMehrteilig = (ref: TaskRef): MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask => (ref.level === 5 ? buildMehrteilig5(ref) : buildMehrteiligTask(ref))
+// Stehleiter mit Seil (Schritt 3c-2a) oder drei Teile mit schrägem Loslager (Schritt 3c-2b)
+const buildMehrteilig5 = (ref: TaskRef): MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask =>
+  isLeiterRef(ref) ? buildLeiterLetterTask(ref) : isDreiRef(ref) ? buildDreiLetterTask(ref) : buildGelenkLetterTask(ref)
+const buildMehrteilig = (ref: TaskRef): MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask => (ref.level === 5 ? buildMehrteilig5(ref) : buildMehrteiligTask(ref))
 
 export const buildMechTask = (
   ref: TaskRef,
-): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask =>
+): MechTask | FrameTask | LetterTask | FreiTask | PartsTask | ThreeTask | PairTask | ThingTask | PartsThingTask | BestimmtTask | MehrteiligTask | MehrteiligLetterTask | LeiterLetterTask | DreiLetterTask =>
   isFreiRef(ref)
     ? buildFrei(ref)
     : isBestimmtRef(ref)

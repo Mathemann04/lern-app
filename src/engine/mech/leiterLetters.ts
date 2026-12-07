@@ -144,9 +144,10 @@ function solveLadder(lm: Omit<LModel, 'values'>): Map<string, Poly> | null {
   for (const { l, part } of lm.ls.loads) {
     const a = act(FRAME0, l)
     const m = pAdd(pShift(pScale(a.fy, a.x), 1), pShift(pScale(a.fx, ratNeg(a.y)), 1), a.m)
-    B[3 * part] = pSub(B[3 * part], a.fx)
-    B[3 * part + 1] = pSub(B[3 * part + 1], a.fy)
-    B[3 * part + 2] = pSub(B[3 * part + 2], pShift(m, -1))
+    const k = part as Side
+    B[3 * k] = pSub(B[3 * k], a.fx)
+    B[3 * k + 1] = pSub(B[3 * k + 1], a.fy)
+    B[3 * k + 2] = pSub(B[3 * k + 2], pShift(m, -1))
   }
   const rows = [0, 1, 2, 4, 5]
   const sol = gaussPoly(
@@ -171,7 +172,7 @@ function openNames(lm: LModel, spec: EqSpec): string[] {
 // steht aber auch S (Prüfung vom 05.12.2026)
 const GELENK_AM_GANZEN: Explanation = {
   detailed: T`An der **ganzen** Leiter ist das Gelenk kein besonderer Punkt: Um $G$ haben dort beide Kräfte am Boden, $F_A$ und $F_B$, einen Hebelarm, also stehen zwei Unbekannte in der Gleichung. Dass das Gelenk kein Moment überträgt, nützt erst am **getrennten Schenkel**: Dort fallen die Gelenkkräfte um $G$ heraus, es bleiben die Kraft am Fuß und die Seilkraft $S$.`,
-  short: 'Um G an der ganzen Leiter stehen beide Kräfte am Boden.',
+  short: 'Um $G$ an der ganzen Leiter stehen beide Kräfte am Boden.',
 }
 
 // Womit anfangen? An der ganzen Leiter um einen Fuß: Gelenk und Seil sind innen, es bleibt die Kraft am anderen Fuß

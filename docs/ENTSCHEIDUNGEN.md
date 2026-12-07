@@ -4277,3 +4277,31 @@ Neue Entscheidungen unten anfügen.
     nah beieinander und hängen von der Sorte ab).
   - **Ohne Skript gebaut:** Das PDF ließ sich in der Sitzung nicht öffnen; alle Inhalte kommen aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und
     der Kennwerttabelle. Unklares steht nicht in den Fragen.
+- 07.12.2026: M11 Schritt 3c-2b (Spur C, lokal ohne GitHub), Sitzung entschieden:
+  - **Drei Teile als Anteil des Bausteins:** 30 % der Nummern der Stufe 5 ohne Stehleiter (`DREI_SHARE`, eigener Zufall
+    `tm-lager5-drei:<Nummer>`), zusammen gut jede fünfte Nummer von „Mehrteilig mit Gelenk“. Die übrigen Nummern bleiben dieselben
+    Aufgaben; der Test mit zwei Teilen nimmt die seltenen Gleichungssysteme jetzt aus 400 statt 200 Nummern (etwa 6 %, in den
+    ersten 200 zufällig nur 3,5 %).
+  - **Eingehängter Teil zuerst, H immer an ihm:** Ein äußerer Teil hängt im Gelenk $H$ am mittleren Teil und liegt sonst nur auf
+    dem schrägen Loslager: drei Unbekannte für drei Gleichungen. Wie im Lehrbuch rechnet man ihn zuerst (Momente um $H$, dann seine
+    Kräftesummen für $F_{Hx}$, $F_{Hy}$) und danach den Rest wie zwei Teile mit dem Gelenk $G$. Damit das Gelenk am eingehängten Teil
+    immer gleich heißt, heißt es $H$, auch wenn er links liegt (dann steht $H$ links von $G$). Die Kräfte in $H$ zeigen am mittleren
+    Teil in Achsrichtung, am eingehängten gegengleich; in $G$ wie bei zwei Teilen nach Zufall.
+  - **Rest mit den Schritten von zwei Teilen:** Reihenfolge und „Wie geht es weiter?“ kommen aus Stufe 4 (`plan`, `startStep`,
+    `systemStartStep`), angewandt auf den Rest mit Zahlen und den Kräften aus $H$ als Lasten am mittleren Teil; die Gleichungen mit
+    Buchstaben aus 3c-1 (`runStages` in `gelenkLetters.ts`, dafür aus `attempt` herausgelöst, ohne die Aufgaben mit zwei Teilen zu
+    ändern: 400 Nummern vorher und nachher gleich). Die Wörter „linker/rechter Teil“ der Schritte werden je Abschnitt auf den
+    mittleren Teil umgeschrieben; ein Test verbietet im ersten Abschnitt das Gelenk $G$ und im zweiten den eingehängten Teil.
+  - **Verworfen:** Kräfte null, unlesbare Terme, schräge Lagerkraft mit Wirkungslinie durch ein anderes Lager oder Gelenk, Hebelarm
+    der Kraft im schrägen Loslager um $H$ unter $a$ (sonst kamen Werte wie $-15F$ vor), Schritte mit weniger als drei Antworten. Die
+    Größe der Ergebnisse liegt danach wie bei zwei Teilen.
+  - **Kennung der Form** `tm-lager|5|mehrteilig|dreiteilig|…`, weil es bei zwei Teilen schon die Gestalt `drei` (drei Lager) gibt.
+  - **Lernkarte „Mehrere Gelenke“** bekommt einen Satz zur Reihenfolge und als drittes Beispiel `mehrteilig.5-76` (Gelenkträger mit
+    Dreieckslast und schräger Kraft am eingehängten Teil).
+  - **Lange Gleichungen am Ganzen** (bis zu acht Glieder) bleiben unter „Bisher“ in einer Zeile: Sie werden wie bisher kleiner
+    gesetzt und lassen sich am Handy seitlich wischen.
+  - **Nach der unabhängigen Prüfung:** keine falsche Rechnung (vier Aufgaben von Hand, 1379 Nummern und gut 3000 Antworten beim
+    Anfangen nachgezählt). Nachgeschärft: Im zweiten Abschnitt heißen die Gelenkkräfte „die Kräfte in $G$“, und am mittleren Teil
+    nennen Hinweise, Erklärungen und der Fehlertext „Gelenk am Ganzen“ die schon bekannten Kräfte aus $H$ mit; die Lernkarte sagt
+    „nur auf einem Loslager“. Neue Tests zählen die Unbekannten bei „Womit anfangen?“ und „Wie geht es weiter?“ selbst und prüfen
+    Frage und richtige Antwort beim Freischneiden des eingehängten Teils.

@@ -5,8 +5,8 @@ Taschenrechner und eigene Formelsammlung erlaubt; Antworten ganz unten). Schritt
 1b-2b, 1b-2c, 1b-3, 2a, 2b-1 und 2b-2 fertig (16.11.2026), 2c-1 fertig (17.11.2026), 2c-2a (26.11.2026), 2c-2b und 2c-3 (27.11.2026)
 fertig, 2d-1 fertig (28.11.2026), 2d-2a und 2d-2b fertig (29.11.2026), 2d-3 fertig (30.11.2026), 3a fertig (01.12.2026, statische
 Bestimmtheit), 3b fertig (02.12.2026, mehrteilige Tragwerke mit Zahlen), 3c-1 fertig (04.12.2026, zwei Teile mit Gelenk in Stufe 5
-mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), als Nächstes 3c-2b (drei
-Teile mit schrägem Loslager).
+mit Buchstaben), 3c-2a fertig (05.12.2026, Stehleiter mit Seil in Stufe 5, schräge Kräfte häufiger), 3c-2b fertig (07.12.2026,
+drei Teile mit schrägem Loslager in Stufe 5), als Nächstes 3c-3 (Ausnahmewinkel).
 
 Entwurf zum Ansehen und Anfassen (privat, nur für den Nutzer): https://claude.ai/artifact/NXxo7Mu2dULSj1CQ35egjL. Er zeigt
 elf Bildschirme: die Seite des Fachs mit Klausur-Karte und acht Tätigkeiten, die Seite der Tätigkeit „Lagerkräfte“, eine
@@ -608,7 +608,19 @@ dunkel), Pull Request.
          Momente um $G$ am Schenkel für $S$, Gelenkkräfte, Probe am anderen Schenkel. Texte sagen „Schenkel“ und „Leiter“ statt
          „Teil“ und „Tragwerk“. Frei alle fünf Größen als Terme mit Folgefehlern. Schräge Einzelkräfte bei zwei Teilen jetzt auf
          allen waagrechten Stäben ab $2a$ (etwa jede sechste Aufgabe statt 2 von 300).
-       - **3c-2b:** drei Teile mit schrägem Loslager (Gelenkrahmen) mit Buchstaben.
+       - **3c-2b:** drei Teile mit schrägem Loslager (Gelenkrahmen) mit Buchstaben. **Gebaut (07.12.2026):** `mech/dreiLetters.ts`,
+         etwa 30 % der Nummern ohne Stehleiter (zusammen gut jede fünfte Nummer des Bausteins in Stufe 5) haben drei Teile (eigener
+         Zufall je Nummer, die übrigen bleiben dieselben Aufgaben). Kette aus drei Teilen mit den Gelenken $G$ und $H$: Der
+         eingehängte äußere Teil hängt im Gelenk $H$ am mittleren Teil und liegt sonst nur auf einem schrägen Loslager
+         (Steigungsdreieck 3 : 4 oder 4 : 3, Hebelarm um $H$ mindestens $a$); die beiden anderen Teile sind im Gelenk $G$ verbunden.
+         Gestalten: Gelenkträger mit zwei Gelenken (links Fest- und Loslager, Einspannung oder nur ein Festlager und der mittlere
+         Teil auf zwei Loslagern), eingespannter Mast mit Riegel, Dreigelenkrahmen (auch auf einem Absatz); der eingehängte Teil
+         waagrecht oder schräg bis zum Boden, links oder rechts. Zwei oder drei Lasten wie bei zwei Teilen, mindestens eine am
+         eingehängten Teil. Schritte: abzählen ($n = 3$, $a = 5$, $z = 4$), eingehängten Teil freischneiden, Streckenlast
+         ersetzen, Womit anfangen ($\sum M^{(H)} = 0$ am eingehängten Teil), Momente und Wert, Gelenkkräfte in $H$, „Wie geht es
+         weiter?“ und der Rest wie bei zwei Teilen (am mittleren Teil die Kräfte aus $H$ beim Namen, am Ganzen die Kraft im
+         schrägen Loslager), Gelenkkräfte in $G$, Probe. Frei alle neun Größen als Terme mit Folgefehlern. Lernkarte „Mehrere
+         Gelenke“ mit Satz zur Reihenfolge und Beispiel `mehrteilig.5-76`.
      - **3c-3:** Ausnahmewinkel (bei welchem Winkel ist die Determinante null?).
 4. **Klausurmodus, Teil 1:** Klausur-Karte, Klausur-Überblick (neun Bausteine, fehlende „kommt noch“), Klausuraufgaben
    „Lagerreaktionen“ und „Mehrteiliges Tragwerk“, Wiederholung.

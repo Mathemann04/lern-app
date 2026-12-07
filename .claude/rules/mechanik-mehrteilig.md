@@ -3,6 +3,7 @@ paths:
   - "src/engine/mech/gelenkTasks*"
   - "src/engine/mech/gelenkLetters*"
   - "src/engine/mech/leiterLetters*"
+  - "src/engine/mech/dreiLetters*"
   - "src/engine/mech/freeBodyParts.ts"
   - "src/engine/mech/free.ts"
 ---
@@ -10,9 +11,8 @@ paths:
 # Notizen: Mehrteilig mit Gelenk (M11, Spur C)
 
 Baustein der Tätigkeit „Lagerkräfte“ (Schritt 3b, Stufe 4 mit Zahlen; Schritt 3c-1, Stufe 5 mit Buchstaben; Schritt 3c-2a,
-Stehleiter, unten); allgemeine Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md, Entscheidungen vom
-02.12., 04.12. und 05.12.2026 in
-docs/ENTSCHEIDUNGEN.md.
+Stehleiter, und 3c-2b, drei Teile, unten); allgemeine Notizen zur Mechanik in `.claude/rules/mechanik.md`, Plan docs/PLAN-M11.md,
+Entscheidungen vom 02.12., 04.12., 05.12. und 07.12.2026 in docs/ENTSCHEIDUNGEN.md.
 
 - `mech/gelenkTasks.ts`, Baustein `mehrteilig` (`MEHRTEILIG_BLOCK`, Code 66, Gruppe `tm-tragwerk`, nur in `LAGER_PLAYABLE_COMBOS[4]`,
   immer allein: `isMehrteiligRef` geht in `buildMechTask` nach der Bestimmtheit vor, `mechTaskBlocks` = [`mehrteilig`], `blocksAt(4)`;
@@ -85,3 +85,22 @@ docs/ENTSCHEIDUNGEN.md.
   vorher überall 2, dann kamen sie fast nie vor). Umgekehrt halten spätere Lasten 2 von einer schrägen Kraft Abstand, Streckenlasten
   auf demselben Stab 1,5 (`Placing.slanted`); liefe eine zweite schräge Kraft auf den Anfang der ersten zu (`tails`, Abstand unter
   1,5), zeigt sie andersherum. Test: mehr als 10 % der Aufgaben mit zwei Teilen.
+- Drei Teile mit schrägem Loslager (Schritt 3c-2b): `mech/dreiLetters.ts`, `isDreiRef` (Stufe 5, Baustein `mehrteilig`, keine
+  Stehleiter, eigener Zufall `tm-lager5-drei:<Nummer>` mit `DREI_SHARE` 0,3) und `buildDreiLetterTask`; `mechEngine.ts` verzweigt in
+  `buildMehrteilig5` (erst Stehleiter, dann drei Teile, sonst zwei). Gestalt `Geo3`: Kette Teil 0 – 1 – 2 von links, der eingehängte
+  Teil `hung` (0 oder 2) hängt im Gelenk `H` am mittleren Teil 1 und liegt nur auf dem schrägen Loslager (`slopedEnd`); `G` verbindet
+  den mittleren mit dem anderen äußeren Teil (`outerOf`). Gestalten `geoGerber` (fl, e, f), `geoMast`, `geoRahmen` (auch `absatz`),
+  gebaut mit dem eingehängten Teil rechts und dann zur Hälfte gespiegelt (`mirrorGeo`); Lager A bis D von links (`named`). Lasten mit
+  `placeOne` aus `gelenkLetters.ts` (`PlaceGeo` mit beiden Gelenken), mindestens eine am eingehängten Teil und eine am Rest. Form
+  `tm-lager|5|mehrteilig|dreiteilig|…` (bei zwei Teilen gibt es die Gestalt `drei`).
+- Rechnung: `solveDrei` (9 × 9 mit `gaussPoly`; $H$ positiv am mittleren Teil, $G$ am Teil `positiveG`), Gegenproben mit dem Rest aus
+  Stufe 4 (`partsSceneOf` mit den Kräften aus $H$ als Lasten, `modelOf`) und mit `solveChain` über die `ThreeScene` (dort heißen die
+  Gelenke der Reihe nach G und H: Namen über `hingeNames` umsetzen). Zwei Modelle mit Buchstaben: `lm2` (Rest und eingehängter Teil,
+  Gelenk H; `hingeName` liest den Namen aus `lm.gx.support.name`) und `lm1` (zwei Teile mit G, Kräfte aus H als `inner` am mittleren
+  Teil, eingehängter Teil nur am Ganzen). Schritte: `abzaehlen` (eigen), `teil` (`partStep` aus `freeBodyThree.ts` mit `from`),
+  `ersatz`, `start` (eigen, Fehler `tm-gelenk-am-ganzen` mit eigenem Text), `momentSteps`, `gelenk-h` (`hingeStep` an `lm2`), `weiter`
+  (erster Schritt aus `plan`, Hinweis auf die bekannten Kräfte), `runStages` an `lm1` (dafür aus `attempt` herausgelöst: `Run`,
+  `newRun`, `answerIn`, `noteIn`), `probe`. `relabel` schreibt die Wörter um (`middleRules`, `KNOWN_H_RULES`: im zweiten Abschnitt „Kräfte in $G$“, am mittleren Teil dazu die bekannten aus $H$; `H_EXAMPLE`). Verworfen
+  zusätzlich: Hebelarm der Kraft im schrägen Loslager um $H$ unter $a$. Tests `mech/dreiLetters.test.ts` (Gleichgewicht je Teil aus
+  der Lagertabelle, Gleichungen mit `parseLatex`, Texte je Abschnitt, eigene Zählung der Unbekannten bei `start` und `weiter`, frei, Bilder, Karten, Anteil, Abwechslung), Browser-Tests
+  „drei Teile“ in `e2e/mechanik.spec.ts`; `gelenkLetters.test.ts` nimmt nur Nummern mit zwei Teilen.
