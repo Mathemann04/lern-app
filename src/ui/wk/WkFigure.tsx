@@ -9,6 +9,7 @@ import { MachineView } from './MachineView.tsx'
 import { SpecimenView } from './SpecimenView.tsx'
 import { PhaseDiagramView } from './PhaseDiagram.tsx'
 import { PropertyBarsView } from './PropertyBars.tsx'
+import { ConductorView, RodView, WallView } from './PropertySketches.tsx'
 import { StrengthChartView } from './StrengthChart.tsx'
 import { StructureView } from './StructureDisc.tsx'
 import { TensileChartView } from './TensileChart.tsx'
@@ -58,6 +59,9 @@ export function WkDrawing({ figure, tap }: { figure: Figure; tap?: SpotTap }) {
   if (figure.kind === 'fracture') return <FractureView figure={figure} />
   if (figure.kind === 'truestress') return <TrueStressView figure={figure} />
   if (figure.kind === 'property') return <PropertyBarsView figure={figure} />
+  if (figure.kind === 'rod') return <RodView figure={figure} />
+  if (figure.kind === 'conductor') return <ConductorView figure={figure} />
+  if (figure.kind === 'wall') return <WallView figure={figure} />
   return <Timeline figure={figure} />
 }
 

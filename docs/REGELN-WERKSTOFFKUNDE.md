@@ -89,7 +89,7 @@ Abschnitt „Lehrbuch“. Über einzelne Kapitel hinaus gilt:
 | --- | --- |
 | Korngrenzen und Duktilität | wie Kapitel 6: Feinkorn verbessert die Duktilität; in Kapitel 3 nur nach der Festigkeit fragen (bis der Nutzer anders antwortet, PLAN-M5 Frage 5) |
 | Beginn der bleibenden Verformung | an der Streckgrenze, nicht bei der Einschnürung |
-| Leicht- und Schwermetall | Grenze 5 g/cm³ wie die Vorlesung; Titan ist Leichtmetall (als Wissensfrage erlaubt); keine Rechnung mit Dichten zwischen 4 und 6 g/cm³ |
+| Leicht- und Schwermetall | Grenze 5 g/cm³ wie die Vorlesung; Titan ist Leichtmetall (als Wissensfrage erlaubt); keine Rechnung, die nach Leicht- oder Schwermetall einteilt, mit Dichten zwischen 4 und 6 g/cm³ (Rechnungen ohne Einteilung wie Masse oder Ersparnis dürfen Titan nehmen, seit 5a-2) |
 | Gleitsysteme | Zählung der Vorlesung (kfz 12, krz 12, hdp 3), Fragen „nach der Vorlesung“; Duktilität nie allein über die Zahl der Gleitebenen begründen |
 | Atome je Zelle bei hdp | 6 im Sechseckprisma; die App nennt immer die Zelle, die sie meint |
 | Kristallsysteme | 7 wie die Vorlesung |

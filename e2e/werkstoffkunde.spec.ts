@@ -3,6 +3,7 @@ import { examState, totalPoints, truthOf } from '../src/engine/exam/grade.ts'
 import type { ExamAnswers } from '../src/engine/exam/types.ts'
 import { buildTask3 } from '../src/engine/wk/exam/task3.ts'
 import { buildTask9 } from '../src/engine/wk/exam/task9.ts'
+import { wkCourseEngine } from '../src/engine/wk/engine.ts'
 
 // Werkstoffkunde (M5 Schritt 1a): Seite des Fachs mit Gebieten (kommende unter „Demnächst“), Gebiet mit Thema und
 // kommenden Themen, Thema „Werkstoffgruppen“ mit drei benannten Stufen und Unterthemen, eine Wissensfrage, eine Rechnung
@@ -707,6 +708,90 @@ test('Eigenschaften und Kennwerte (Schritt 5a-1): Unterthemen, Wissensfrage mit 
   await expect(page.locator('[data-quantity="leitfaehigkeit"]')).toHaveCount(2)
   await expect(page.locator('[data-bar="pvc"]')).toContainText('Isolator')
   await expectCleanPage(page, 'Karte Leitfähigkeit')
+  expect(errors).toEqual([])
+})
+
+// Schritt 5a-2: Rechnungen mit den Bildern Stab, Leiter und Wand. Nummern: 1-10009 Draht aus Silber (Längenänderung), 1-10014 Draht aus
+// Eisen (Widerstand), 2-10005 Tür aus Holz (Wärmestrom und Wärme), 3-10005 Dachrinne (Sommer, Winter, Spanne), 3-10029 Zuleitung von
+// Kupfer zu Aluminium, 3-10020 zwei gleich gut dämmende Wände, 3-10033 Dicke der Wand eines Wassertanks (Bild erst beim zweiten Schritt)
+const ekEngine = wkCourseEngine('wk-eigenschaften')
+
+test('Rechnungen zu Eigenschaften (Schritt 5a-2): Stab, Leiter und Wand, Rechenfehler mit Erklärung, Lernkarten', async ({ page }) => {
+  const errors = collectErrors(page)
+  // Stab: unter der Frage ohne Werte, im Ergebnis mit der Längenänderung
+  await page.goto('./#/ueben/wk-eigenschaften/1-10009')
+  await expect(page.getByText(/Draht aus Silber/).first()).toBeVisible()
+  await expect(page.locator('#question')).toContainText('länger')
+  const rod = page.getByTestId('rod-figure')
+  await expect(rod).toHaveCount(1)
+  await expect(rod).toContainText('Δl = ?')
+  await expectCleanPage(page, 'Stab')
+  await solveWholeTask(page)
+  await expect(rod.last()).toContainText(/Δl = \+\d/)
+  await expect(rod.last().locator('[data-grown]')).toHaveCount(1)
+  await expectCleanPage(page, 'Stab gelöst')
+
+  // Leiter: eine falsche Antwort zeigt ihren Rechenfehler (Text aus der Engine), im Ergebnis der Widerstand
+  const task = ekEngine.planGuidedTask({ level: 1, seed: 10014 })
+  const wrongIndex = task.steps[0].choices.findIndex((c) => !c.correct)
+  const wrong = task.steps[0].choices[wrongIndex]
+  expect(wrong.errorRuleId).toMatch(/^wk-ek-/)
+  await page.goto('./#/ueben/wk-eigenschaften/1-10014')
+  await expect(page.getByTestId('conductor-figure')).toContainText('R = ?')
+  await answers(page).nth(wrongIndex).click()
+  await expect(wrongFeedback(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Warum ist das falsch?' }).click()
+  // ein Stück Text ohne Formel aus der Erklärung
+  const whyText = wrong
+    .whyWrong!.detailed.replace(/\*\*/g, '')
+    .split('$')
+    .filter((_, i) => i % 2 === 0)
+    .map((s) => s.trim())
+    .find((s) => s.length >= 12)!
+  await expect(page.getByText(whyText.slice(0, 20)).first()).toBeVisible()
+  await expectCleanPage(page, 'Rechenfehler')
+  await solveWholeTask(page)
+  await expect(page.getByTestId('conductor-figure').last()).toContainText(/R = \d/)
+  await expectCleanPage(page, 'Leiter gelöst')
+
+  // Wand, Dachrinne, Leiterwechsel, zwei Wände, Dicke rückwärts: alle Schritte, im Ergebnis das passende Bild mit Werten
+  for (const [ref, testId, count] of [
+    ['2-10005', 'wall-figure', 1],
+    ['3-10005', 'rod-figure', 3],
+    ['3-10029', 'conductor-figure', 2],
+    ['3-10020', 'wall-figure', 2],
+    ['3-10033', 'wall-figure', 1],
+  ] as const) {
+    await page.goto(`./#/ueben/wk-eigenschaften/${ref}`)
+    await expect(page.locator('#question')).toBeVisible()
+    // gesucht ist zuerst der Wärmestrom: kein Bild, das ihn schon zeigt
+    if (ref === '3-10033') await expect(page.getByTestId('wall-figure')).toHaveCount(0)
+    await expectCleanPage(page, `Rechnung ${ref}`)
+    await solveWholeTask(page)
+    const figure = page.getByTestId(testId).last()
+    await expect(figure).toBeVisible()
+    if (testId === 'rod-figure') await expect(figure).toHaveAttribute('data-rows', String(count))
+    else await expect(figure).toHaveAttribute('data-items', String(count))
+    await expect(figure).not.toContainText('?')
+    await expectCleanPage(page, `Rechnung ${ref} gelöst`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('Lernkarten zum Rechnen mit Eigenschaften (Schritt 5a-2): Bilder und Beispiele aus der Engine', async ({ page }) => {
+  const errors = collectErrors(page)
+  for (const [card, testId] of [
+    ['wk-ek-rechnen-dichte', 'property-bars'],
+    ['wk-ek-rechnen-ausdehnung', 'rod-figure'],
+    ['wk-ek-rechnen-leiter', 'conductor-figure'],
+    ['wk-ek-rechnen-waerme', 'wall-figure'],
+  ]) {
+    await page.goto(`./#/karten/wk-eigenschaften/${card}`)
+    await expect(page.getByTestId(testId).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Anderes Beispiel' }).first().click()
+    await expect(page.locator('.katex').first()).toBeVisible()
+    await expectCleanPage(page, `Karte ${card}`)
+  }
   expect(errors).toEqual([])
 })
 

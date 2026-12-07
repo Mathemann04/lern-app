@@ -3,7 +3,7 @@
 Status: **freigegeben** vom Nutzer am 15.11.2026 (Antworten unter „Offene Fragen an den Nutzer“). **Schritte 1a, 1b und
 2a fertig** (16.11.2026), **2b-1 fertig** (17.11.2026), **2b-2 fertig** (22.11.2026), danach 2c-1 bis **3c fertig** (27.11.2026),
 Schritt 4 geteilt, **4a-1 fertig** (27.11.2026), **4a-2a fertig** (28.11.2026), **4a-2b fertig** (29.11.2026), **4a-2c fertig** (30.11.2026), **4b-1 fertig**
-(01.12.2026), **4b-2 fertig** (02.12.2026), **4c fertig** (04.12.2026), Schritt 5 geteilt, **5a-1 fertig** (05.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 5a-2 (Rechnungen zu „Eigenschaften und Kennwerte“ mit Bildern). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
+(01.12.2026), **4b-2 fertig** (02.12.2026), **4c fertig** (04.12.2026), Schritt 5 geteilt, **5a-1 fertig** (05.12.2026), **5a-2 fertig** (07.12.2026; Stand je Schritt unter „Schritte“). Nächster Schritt: 5b (Bilder mit Bewegung: Freileitung und Becken). **Kapitel 8 und 9 gesichtet** (29.11.2026), Zuschnitt unter
 „Zuschnitt der neuen Kapitel“, gebaut als Schritte 18 und 19. Seit 29.11.2026 mindestens 25 Wissensfragen je Thema und Stufe.
 Grundlage: [WERKSTOFFKUNDE.md](WERKSTOFFKUNDE.md) (Kapitel 1 bis 7 geprüft am 15.11.2026, 8 und 9 am 29.11.2026). Feste Regeln für alle
 Inhalte: [REGELN-WERKSTOFFKUNDE.md](REGELN-WERKSTOFFKUNDE.md). Vorbild sind Chemie ([PLAN-M4.md](PLAN-M4.md)) und der
@@ -686,9 +686,30 @@ eigene Worte), Pull Request. Größere Schritte werden bei Bedarf geteilt (a, b)
      erst ab Vertiefung und in WERKSTOFFKUNDE.md aufgeführt. Inhaltliche Prüfung: fünf fachliche Fehler (u. a. ein falscher Hinweis zu
      Metall und Keramik, Magnesium „am stärksten“), rund 30 Erklärungen und fünf Hinweise, die die Antwort verrieten, und falsch
      zugeordnete Denkfehler in Frage 323 behoben.
-   - **5a-2:** Rechnungen (Rechenschemata 1 bis 5 und 11: Dichte und Masse, Gewichtsersparnis in %, neue Länge, Widerstand und
-     Querschnitt, Leiterwechsel in zwei Stufen, Wärmestrom durch eine Wand, Wiedemann-Franz) mit Rechenfehlern und den Bildern „Stab vor
-     und nach dem Erwärmen“, „Leiter“ und „Wand“.
+   - **5a-2 (fertig, 07.12.2026, lokal ohne GitHub):** Rechnungen (Rechenschemata 1 bis 5 und 11) im Thema „Eigenschaften und
+     Kennwerte“, zwei von fünf Aufgaben (Anteil 0,4, sonst Wissensfragen), acht Rechenarten: Masse aus Dichte und Volumen;
+     Gewichtsersparnis beim Werkstoffwechsel (Vertiefung mit Volumen in $\mathrm{cm^3}$, $\mathrm{dm^3}$ oder $\mathrm{m^3}$,
+     Klausurniveau aus der alten Masse in g oder kg); Dichte eines unbekannten Teils und ob es schwimmt, zwei gleich große Teile aus
+     verschiedenen Werkstoffen (Faktor, Masse, mit Wasser); auf Klausurniveau der Werkstoff aus der Tabelle, der ein Ziel beim Gewicht
+     erreicht. Längenänderung, neue Länge nach Erwärmen oder Abkühlen (Metall und Kunststoff), Spanne zwischen Sommer und Winter,
+     Temperatur, bei der ein Spalt sich schließt. Widerstand, Querschnitt aus dem Durchmesser (Länge in m oder km), Querschnitt für einen
+     Widerstand, Leiterwechsel in zwei Stufen (Querschnitt, Änderung, Masse). Wärme durch eine Wand, Wärmestrom und Wärme über eine
+     Zeit, Wanddicke rückwärts, gleich gut dämmende Wand aus einem anderen Werkstoff. Wiedemann-Franz in beide Richtungen (nur Cu, Al,
+     Mg, Ag, Au; höchstens 15 % neben der Tabelle, das Ergebnis nennt die Abweichung). 52 Rechenfehler (Katalog unten), drei neue
+     Bilder: „Stab vor und nach dem Erwärmen“ (Δl, Spiel bis zur Wand), „Leiter“ (Querschnitt maßstäblich, beim Wechsel zwei Leiter)
+     und „Wand“ (innen, außen, Wärmestrom; auch zwei gleich gut dämmende Wände) unter der ersten Frage ohne Werte, im Ergebnis mit
+     Werten; vier Lernkarten zum Rechnen. Abwechslung unter 200 Rechnungen je Stufe: mindestens 60 Formen mit Werkstoff, keine öfter
+     als 10-mal (ohne Werkstoff 43, 60 und 61 Formen). Zahlen der Rechenaufgaben auf den Folien kommen nicht zusammen vor; die
+     Erzeuger verwerfen solche Aufgaben (`avoidingSlideTasks`). Abweichungen vom Plan: „Werkstoff aus der Kennwerttabelle wählen“
+     über die Dichte (leichtester bzw. passender Werkstoff für eine Ersparnis), nicht über $\alpha$; Becken und Freileitung erst mit
+     Bewegung in 5b; Stahl rechnet mit $\alpha$ von Eisen und sagt das in der Aufgabe; Bauteil und Werkstoff passen zusammen (Leiter nur
+     aus Metallen, die wirklich Strom führen: Stromschienen, Zuleitungen und kilometerlange Drähte aus Kupfer oder Aluminium, Gold und
+     Silber nur am Kontaktstreifen; kein Lagerbock aus Glas, kein Schwimmer aus Metall). Inhaltliche Prüfung: zwölf Punkte behoben,
+     darunter ein Bild, das bei „Wanddicke rückwärts“ den gesuchten Wärmestrom schon zeigte (jetzt erst beim Schritt „Dicke“), falsche
+     Urteile „schwimmt“ mit zufällig richtigem Ausgang (jetzt nur Rechenfehler mit dem anderen Urteil), „Kilo vergessen“ bei MJ mit
+     dem Faktor 1000, unrealistische Temperaturen an dünnen Wänden (Glas, Kunststoff, Keramik jetzt wenige Kelvin, kein heißes
+     Ofenrohr), Invar nur bis 100 °C, Kunststoffe nur so warm, wie sie aushalten (PVC bis 60 °C), Klammern um negative
+     Temperaturänderungen, Formeln in Hinweisen gesetzt. Drei neue Tests sichern das (Bild verrät keine Antwort, Urteil, Temperaturen).
    - **5b:** Bilder mit Bewegung auf Knopfdruck: Freileitung mit wachsendem Durchhang, Becken mit Würfeln (schwimmt oder sinkt).
    - **5c:** Klausuraufgaben 1 und 2.
 6. **Härteprüfung** mit Klausuraufgabe 4.
@@ -960,6 +981,34 @@ Thermoplast** (`wk-zv-kl-keramik-kunststoff`); Eigenschaft nicht an ihrer Stelle
 der Spannung** (`wk-zv-ws-prozent-bezug`), **Faktor statt Unterschied** (`wk-zv-ws-faktor`), **$Z$ als Restquerschnitt** (`wk-zv-ws-z-rest`), **$Z$ am
 Durchmesser** (`wk-zv-ws-z-durchmesser`), **mit dem Restanteil malgenommen** (`wk-zv-ws-mal`). Wieder genutzt: Verhältnis umgedreht und $R_{eL}$
 im Verhältnis (`wk-zv-mw-verh-…`), kN, Kreisfläche ohne /4.
+
+Seit Schritt 5a-2 (Rechnungen zu „Eigenschaften und Kennwerte“, `errorRulesEigenschaften.ts`, Vorsilbe `wk-ek-`; jede Antwort gegen die
+Formel ihres Fehlers aus den Angaben der Aufgabe in `src/engine/wk/eigenschaftenRechnen.test.ts`). Dichte und Masse: **Volumen durch
+Dichte** (`wk-ek-masse-kehrwert`), **Dichte durch Volumen** (`wk-ek-masse-dichte-durch-volumen`), **Einheiten von Dichte und Volumen nicht
+angepasst** (`wk-ek-volumen-einheit`, $\mathrm{dm^3}$ wie $\mathrm{cm^3}$), **Änderung auf den neuen Wert bezogen** (`wk-ek-ersparnis-bezug-neu`),
+**Ersparnis und verbleibender Anteil verwechselt** (`wk-ek-ersparnis-anteil`), **Verhältnis alt zu neu als Prozent** (`wk-ek-ersparnis-faktor`),
+**Verhältnis der Dichten umgedreht** (`wk-ek-dichteverhaeltnis-kehrwert`), **beim Volumen stehen geblieben** (`wk-ek-nur-volumen`), **Dichten
+abgezogen statt geteilt** (`wk-ek-dichte-differenz`), **nur leichter, aber nicht leicht genug** (`wk-ek-ziel-grenze`), **Volumen durch Masse**
+(`wk-ek-dichte-kehrwert`), **Masse mal Volumen** (`wk-ek-dichte-produkt`), **Schwimmen und Sinken vertauscht** (`wk-ek-schwimmt-richtung`).
+Wärmeausdehnung: **Zehnerpotenz von $\alpha$ vergessen** (`wk-ek-dl-ohne-potenz`), **Endtemperatur statt Änderung** (`wk-ek-dl-temperatur`),
+**273,15 bei einer Temperaturänderung eingerechnet** (`wk-ek-dl-kelvin`), **Meter und Millimeter gemischt** (`wk-ek-dl-meter`), **nur die Änderung
+statt der neuen Länge** (`wk-ek-dl-nur-aenderung`), **Richtung der Änderung falsch** (`wk-ek-dl-vorzeichen`), **Sommer und Winter zusammengezählt**
+(`wk-ek-dl-spanne-vorzeichen`), **nur die Hälfte des Unterschieds** (`wk-ek-dl-spanne-halb`), **Änderung als Temperatur genommen**
+(`wk-ek-dl-rueck-temperatur`), **falsch nach $\Delta T$ umgestellt** (`wk-ek-dl-umgestellt`). Widerstand und Leiterwechsel: **Bruch umgedreht**
+(`wk-ek-r-kehrwert`), **mit dem Querschnitt malgenommen** (`wk-ek-r-produkt`), **Länge und Querschnitt vertauscht** (`wk-ek-r-vertauscht`),
+**Dichte statt spezifischem Widerstand** (`wk-ek-r-dichte`), **Kilometer nicht in Meter** (`wk-ek-r-einheit`), **falsch nach dem Querschnitt
+umgestellt** (`wk-ek-r-umgestellt`), **Durchmesser statt Radius in $\pi r^2$** (`wk-ek-kreis-durchmesser`), **Umfang statt Fläche**
+(`wk-ek-kreis-umfang`), **Verhältnis der spezifischen Widerstände umgedreht** (`wk-ek-leiter-umgedreht`), **Dichten statt spezifischer
+Widerstände** (`wk-ek-leiter-dichte`), **Querschnitt einfach behalten** (`wk-ek-leiter-gleich`), **Faktor als Änderung gelesen**
+(`wk-ek-leiter-faktor`), **bei der Masse den neuen Querschnitt vergessen** (`wk-ek-leiter-nur-dichte`). Wand: **Dicke in den Zähler**
+(`wk-ek-wand-dicke-zaehler`), **eine Temperatur statt des Unterschieds** (`wk-ek-wand-temperatur`), **Wärmestrom statt Wärme**
+(`wk-ek-wand-zeit-vergessen`), **Dicke nicht in Meter** (`wk-ek-wand-dicke-einheit`), **negativer Wärmestrom** (`wk-ek-wand-vorzeichen`),
+**Zeit nicht in Sekunden** (`wk-ek-wand-zeit-einheit`), **Joule und Kilojoule verwechselt** (`wk-ek-wand-kilo`), **falsch nach der Dicke
+umgestellt** (`wk-ek-wand-kehrwert`), **Verhältnis der Wärmeleitfähigkeiten umgedreht** (`wk-ek-wand-verhaeltnis`), **Dicke einfach behalten**
+(`wk-ek-wand-gleich`), **Wärmeleitfähigkeiten abgezogen statt geteilt** (`wk-ek-wand-differenz`). Wiedemann-Franz: **$\Omega\,\mathrm{mm^2/m}$ und
+$\Omega\,\mathrm{m}$ verwechselt** (`wk-ek-wf-einheit`), **Leitfähigkeit und spezifischen Widerstand verwechselt** (`wk-ek-wf-kehrwert`),
+**Temperatur in Grad Celsius** (`wk-ek-wf-celsius`), **durch die Temperatur geteilt** (`wk-ek-wf-geteilt`), **falsch nach der Leitfähigkeit
+umgestellt** (`wk-ek-wf-umgestellt`).
 
 ## Offene Fragen an den Nutzer
 

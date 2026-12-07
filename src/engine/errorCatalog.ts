@@ -130,8 +130,11 @@ export const ERRORS_BY_COURSE: Readonly<Record<string, readonly NamedError[]>> =
     ...ZUG_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
     ...WK_ERROR_RULES.filter((r) => r.course === 'wk-zugversuch').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
   ],
-  // Eigenschaften und Kennwerte (Schritt 5a-1): bisher nur Wissensfragen
-  'wk-eigenschaften': EIGENSCHAFTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+  // Eigenschaften und Kennwerte (Schritt 5a-1, Rechnungen seit 5a-2)
+  'wk-eigenschaften': [
+    ...EIGENSCHAFTEN_MISCONCEPTIONS.map(({ id, name, wrongText }) => ({ id, name, wrongText })),
+    ...WK_ERROR_RULES.filter((r) => r.course === 'wk-eigenschaften').map(({ id, name, wrongFormula }) => ({ id, name, wrongFormula })),
+  ],
   // Chemie: Denkfehler der Wissensfragen (als Aussage) und Rechenfehler (als Formel)
   ...Object.fromEntries(
     Object.entries(MISCONCEPTIONS_BY_COURSE).map(([course, list]) => [

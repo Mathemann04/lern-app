@@ -3,12 +3,13 @@ import { courseById, partsAvailable } from '../../ui/catalog.ts'
 import { cardById, cardsInTopic, isChemExample } from '../explain/cards.ts'
 import { parseRichText } from '../explain/richText.ts'
 import { latexProblem } from '../expr/latexChecks.ts'
-import { QUESTION_NO_MAX } from '../quiz/numbers.ts'
+import { GENERATED_MIN, QUESTION_NO_MAX } from '../quiz/numbers.ts'
 import { planQuestion } from '../quiz/plan.ts'
 import { type Explanation, type OrderQuestion, correctOptionsOf, misconceptionsIn } from '../quiz/types.ts'
 import { createRng } from '../random/rng.ts'
 import type { Level } from '../tasks/taskNumber.ts'
-import { WK_CALCS, WK_TOPICS, wkGenerators } from './engine.ts'
+import { WK_CALCS, WK_TOPICS, wkCardExample, wkGenerators } from './engine.ts'
+import { WK_ERROR_RULES } from './errorRules.ts'
 import { wkFigureById } from './figures.ts'
 import { findWkTaskWithError } from './focus.ts'
 import { METALS, OTHER_MATERIALS, WATER_DENSITY, metalById, otherMaterialById } from './materials.ts'
@@ -352,18 +353,29 @@ describe('Eigenschaften: Fragen zum Ordnen passen zu ihrem Bild', () => {
 // ---------------------------------------------------------------- Karten und gezieltes Üben
 
 describe('Eigenschaften: Karten und gezieltes Üben', () => {
-  it('jeder Denkfehler steht auf einer Karte des Themas, jede Karte des Themas kommt in einer Frage vor', () => {
+  // seit Schritt 5a-2 auch Rechenfehler (eigenschaftenRechnen.test.ts) und Karten zum Rechnen mit Beispielen der Engine
+  it('jeder Denkfehler steht auf einer Karte des Themas, jede Karte des Themas kommt in einer Frage oder Rechnung vor', () => {
     const cards = cardsInTopic(COURSE)
-    expect(cards.length).toBeGreaterThanOrEqual(6)
+    expect(cards.length).toBeGreaterThanOrEqual(10)
     const onCards = new Set(cards.flatMap((c) => c.errors ?? []))
+    const calcRules = new Set(WK_ERROR_RULES.filter((r) => r.course === COURSE).map((r) => r.id))
     for (const m of misconceptions) expect(onCards.has(m.id), `${m.id} auf keiner Karte`).toBe(true)
-    for (const id of onCards) expect(known.has(id), `${id} ist kein Denkfehler des Themas`).toBe(true)
-    const usedCards = new Set(live.flatMap((q) => q.cards))
-    for (const card of cards) expect(usedCards.has(card.id), `${card.id} in keiner Frage`).toBe(true)
+    for (const id of onCards) expect(known.has(id) || calcRules.has(id), `${id} ist kein Denk- oder Rechenfehler des Themas`).toBe(true)
+    const calcCards = ([1, 2, 3] as const).flatMap((level) =>
+      Array.from({ length: 200 }, (_, i) => WK_CALCS.generatedCalc(COURSE, { level, seed: GENERATED_MIN + i * 977 })!.task.steps.flatMap((s) => s.cards)),
+    )
+    const usedCards = new Set([...live.flatMap((q) => q.cards), ...calcCards.flat()])
+    for (const card of cards) expect(usedCards.has(card.id), `${card.id} in keiner Frage oder Rechnung`).toBe(true)
     for (const card of cards) {
       expectRenderable(card.memo, card.id)
       if (card.note) expectRenderable(card.note, card.id)
       for (const ex of card.examples ?? []) {
+        if ('wk' in ex) {
+          const { course, kind, level, seed, sub } = ex.wk
+          expect(course, card.id).toBe(COURSE)
+          expect(wkCardExample(course, kind, level, seed, sub), `${card.id}: ${kind}`).not.toBeNull()
+          continue
+        }
         expect(isChemExample(ex), `${card.id}: Beispiel mit Text`).toBe(true)
         if (!isChemExample(ex)) continue
         expectRenderable(ex.chemTask, card.id)
