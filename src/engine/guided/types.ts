@@ -19,6 +19,7 @@ import type { StaticsFigure } from '../mech/figure.ts'
 import type { UnitChain } from '../phys/chain.ts'
 import type { GaussFigure, TargetFigure } from '../phys/deviation.ts'
 import type { DiagramFigure } from '../phys/diagram.ts'
+import type { SecantFigure } from '../phys/secant.ts'
 import type { ForceFigure } from '../phys/forces.ts'
 import type { MotionFigure, MotionSketch } from '../phys/motion.ts'
 import type { NumberLine } from '../phys/numberLine.ts'
@@ -254,6 +255,9 @@ export type GuidedTaskBase = {
   // Physik (M10 Schritt 4a-1, „Diagramme“): Diagramm zum Verschieben beim Ergebnis, Steigungsdreieck oder Fläche bis zum Regler
   // (engine/phys/diagram.ts, ui/phys/DiagramFigure.tsx)
   readonly resultDiagram?: DiagramFigure
+  // Physik (M10 Schritt 4a-2, „Sekante und Tangente“): Sekante, die zur Tangente wird, bzw. Tangente zum Verschieben beim Ergebnis
+  // (engine/phys/secant.ts, ui/phys/SecantFigure.tsx)
+  readonly resultSecant?: SecantFigure
   // Bild „Hochzahlen-Leiter“ zum Ergebnis (M13 Schritt 5c-3c, Logarithmengesetze Stufe 1): Potenzen der Basis in gleichen
   // Abständen, Logarithmen als Pfeile; „Aneinandersetzen“ bzw. „Abzählen“ (engine/logs/ladder.ts)
   readonly resultLadder?: LadderFigure

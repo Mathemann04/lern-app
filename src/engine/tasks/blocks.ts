@@ -444,15 +444,17 @@ export const KRAEFTE_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonl
 }
 
 // Physik (M10): Tätigkeit „Diagramme“. Seit Schritt 4a-1 „Steigung und Fläche“ (x-t-, v-t- und a-t-Diagramme lesen, Steigung,
-// Fläche mit Vorzeichen, Weg und Verschiebung, über das Diagramm hinaus rechnen); 4a-2 bringt „Sekante und Tangente“.
+// Fläche mit Vorzeichen, Weg und Verschiebung, über das Diagramm hinaus rechnen); seit 4a-2 „Sekante und Tangente“ (gekrümmte Kurven:
+// mittlere Größe als Steigung der Sekante, momentane als Steigung der Tangente).
 export const DIAGRAMME_BLOCKS: readonly Block[] = [
   { id: 'steigung-flaeche', title: 'Steigung und Fläche', note: 'Geschwindigkeit und Beschleunigung als Steigung, Verschiebung und Änderung der Geschwindigkeit als Fläche, unter der Zeitachse, Weg und Verschiebung, mittlere Geschwindigkeit, über das Diagramm hinaus', group: 'phys-diagramme' },
+  { id: 'sekante-tangente', title: 'Sekante und Tangente', note: 'Gekrümmte Kurven: mittlere Geschwindigkeit und Beschleunigung als Steigung der Sekante, momentane als Steigung der Tangente, Umkehr, Einheiten umrechnen, Tangente parallel zur Sekante, Anfahren', group: 'phys-diagramme' },
 ]
 
 export const DIAGRAMME_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['steigung-flaeche'],
-  2: ['steigung-flaeche'],
-  3: ['steigung-flaeche'],
+  1: ['steigung-flaeche', 'sekante-tangente'],
+  2: ['steigung-flaeche', 'sekante-tangente'],
+  3: ['steigung-flaeche', 'sekante-tangente'],
   4: [],
   5: [],
 }

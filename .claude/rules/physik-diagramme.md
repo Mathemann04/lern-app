@@ -15,7 +15,7 @@ Das Fach, die allgemeine Engine und der freie Modus in `physik.md`, die Bewegung
 
 - Tätigkeit „Diagramme“ (4a-1, Id `phys-diagramme`, Ton `sky`, Bild `diagram`, Gebiet Kinematik, `free: true`, `focus: true`; `DIAGRAMME_BLOCKS`
   und `DIAGRAMME_PLAYABLE_COMBOS` in `tasks/blocks.ts`, Gruppe `phys-diagramme`; Stufen `diagrammeLevels` in `ui/catalog.ts`). Baustein
-  „Steigung und Fläche“ (Id `steigung-flaeche`); 4a-2 „Sekante und Tangente“ und 4b kommen als weitere Bausteine dazu. Fragen
+  „Steigung und Fläche“ (Id `steigung-flaeche`), seit 4a-2 „Sekante und Tangente“ (Id `sekante-tangente`, unten); 4b kommt als weiterer Baustein dazu. Fragen
   `bank/diagramme.ts` (`DIAGRAMME_BANK`, Ids `ph-d-…`, Nummern Stufe · 100 + 1 bis 4), Denkfehler `misconceptions/diagramme.ts` (17,
   `phys-mis-dia-…`) und `diagrammeWhy.ts`, Fehler `phys-dia-…` (15) mit `course: 'phys-diagramme'` in `errorRules.ts`, Karten
   `phys-dia-steigung`, `phys-dia-flaeche`, `phys-dia-verschiebung-weg`, `phys-dia-weiter` (`physCards.ts`, Ordner `phys-diagramme` in
@@ -60,3 +60,35 @@ Das Fach, die allgemeine Engine und der freie Modus in `physik.md`, die Bewegung
   außerhalb, Dreieck = Steigung, Schnürsenkelformel der Vielecke = Fläche, Ausschnitt, Anzeige bei `at` = Antwort; Fehler auf Karten und im
   Katalog, Texte, Rückfragen ohne Antwort, Fokus, frei, Abwechslung, Fragen). Browser-Test `e2e/physik-diagramme.spec.ts` (Regler mit `fill`,
   „Fläche füllen“ bis `data-filling` false, je Rechenart alle Formen, frei mit typischem Fehler, Lernkarten). Laufzeit des Unit-Tests etwa 55 s.
+- Baustein „Sekante und Tangente“ (4a-2, Id `sekante-tangente`) `generators/sekante.ts` (`SEKANTE_GENERATORS`, `SEKANTE_PART`, `SEKANTE_CARDS`),
+  zwei Rechenarten, beide frei, eingebunden in `GENERATORS['phys-diagramme']`. Kurven `phys/secant.ts`: `CurveDiagram` (Art `x`/`v`, Form
+  `shape` Parabel `poly` mit Beiwerten oder Sättigung `sat` $v = \frac{top\,t}{t + \tau}$, Einheiten und Gitter wie `Diagram`, `yLo`/`yHi` aus
+  `makeCurve`), `curveValue`, `curveSlope`, `curveBend`, `chordSlope`, `curveExpr` (die Kurve als `expr` in `graph.curves[0]`; die Tests werten
+  sie aus), `clipLine`/`lineOf` (Gerade abgeschnitten am Kasten), `curveView`, `curveChart`. Im Generator gebaut in Kästchen (`Box`: Parabel
+  $e_0 + \frac{p\,t\,(t - m)}{q}$ bzw. $\frac{H\,t}{t + c}$ in Kästchen), `isHit` = Kurve auf einem Gitterpunkt; Punkte zum Ablesen ($P_1$, $P_2$,
+  $P$) und zwei Punkte auf jeder eingezeichneten Tangente (`marksOn`, `tangentLines` mit $A$, $B$ bzw. $C$, $D$) liegen auf Gitterpunkten.
+  Körper `CURVERS` (Familien `an`, `brems`, `umkehr`, `v-staerker`, `v-schwaecher`, `v-brems`, `v-sanft`, `sat`; `start` = eigene Worte fürs
+  Losfahren, etwa die Sprinterin „läuft los“). Helfer aus `generators/diagramme.ts` (`numStep`, `textStep`, `usable`, `attempt`).
+  Rechenart `sekante` (`SK_VARIANTS`, `SK_RULES`, `SK_LEVEL_RULES`): 1 `meanTask` (xt/vt), 2 `umkehrMeanTask` (Vorzeichen, Weg statt
+  Verschiebung), `einheitMeanTask` (km/min → km/h, km/h/s → m/s²), 3 `mitteTask` (Ansatz $t_\mathrm{m} = \frac{t_1 + t_2}{2}$, Fehler
+  `phys-sek-mitte-ohne-start`, `phys-sek-mittel-am-ende`), `endeTask` (aus dem Stand bzw. bis zum Stillstand $2\,\bar v$; Folgefehler nur aus
+  `ms.kept`). Rechenart `tangente` (`TG_…`): 1 `tangentTask` (xt/vt), 2 `wahlTask` (drei Geraden $g_1$ bis $g_3$: Tangente, Sekante durch $P$,
+  Tangente an anderer Stelle, Gerade zum Ursprung; Namen mit `labelAt`, mindestens `LABEL_GAP` = 10 % des Ausschnitts voneinander und von $P$),
+  `umkehrTangentTask`, 3 `zweiTask` (Beschleunigung aus zwei Tangenten, Fehler `phys-sek-steigung-als-a`), `anfangTask` (Tangente bei $t = 0$ an eine
+  Sättigungskurve, umrechnen; Antworten etwa gleich lang wegen `guessing.test.ts`). Form `sk:<Stufe>:<Variante>:…` bzw. `tg:…`, dritter Teil =
+  Untertyp der Lernkarten. Fehler `phys-sek-…` (7) mit `course: DIAGRAMME`, dazu `phys-dia-…` (endwert, kehrwert, wert-statt-steigung,
+  zeitversatz, vorzeichen, weg-verrechnet, einheit-achse). Fragen `bank/sekante.ts` (`SEKANTE_QUESTIONS`, Nummern Stufe · 100 + 11 bis 14, in
+  `bank/diagramme.ts` angehängt), Denkfehler `phys-mis-sek-…` (10) in `misconceptions/diagramme.ts` und `diagrammeWhy.ts`, Karten
+  `phys-dia-sekante`, `phys-dia-tangente`, `phys-dia-sekante-tangente`, `phys-dia-gleichmaessig`.
+- Bild „Sekante wird zur Tangente“: `SecantFigure` (curve, `mode` secant/tangent, `t0` = $P$, Regler `from`/`to`, Start `at`, Ablauf `run`,
+  feste Sekante `chord` zum Vergleich, `caption`) als `task.resultSecant` (`guided/types.ts`); `secantAt(fig, t)` gibt `SecantState` (graph,
+  `lines`, `words`, `touching` = $Q$ auf $P$, `slope`, `tangent`, `chord`, `parallel`), `snapSecant` rastet bei $P$ und beim Ergebnis ein.
+  `ui/phys/SecantFigure.tsx`: `data-testid="secant-figure"` mit `data-mode`, `data-kind`, `data-t`, `data-touching`, `data-parallel`,
+  `data-running`; Anzeige `secant-readout` (`data-slope`, `data-tangent`, unten `pb-1`, sonst Rollbalken), Regler `secant-slider` („Punkt Q
+  verschieben“ bzw. „Berührpunkt verschieben“), Knopf „Q an P heranführen“ bzw. „Tangente wandern lassen“ (2,5 s, „Bewegung reduzieren“: gleich
+  am Ende). Gezeigt beim Ergebnis (`TaskScreen.tsx`), frei nach „Richtig!“ und im Lösungsweg (`FreeTaskScreen.tsx`), auf Lernkarten (`CardBody.tsx`).
+- Tests `phys/sekante.test.ts` (Kurve aus `curve.expr`, eigene Ableitung mit fünf Stellen, Zeiten aus dem Text; Lösung und jeder Fehlerwert des
+  letzten Schritts je Variante nachgerechnet, Punkte auf Gitter und Kurve bzw. Tangente, die drei Geraden der Wahl einzeln erkannt (`touchOf`),
+  Namen frei, Bild: Steigung bzw. Tangente bei `at` = Antwort, parallel nur in der Mitte, Einrasten; Texte, Fehler auf Karten und im Katalog,
+  Fokus, frei, Fragen; etwa 30 s), `diagramme.test.ts` prüft nur noch den Baustein „Steigung und Fläche“. Browser-Test
+  `e2e/physik-sekante.spec.ts` (Regler mit `fill`, Ablauf bis `data-running` false, „Bewegung reduzieren“, alle Formen, frei, Lernkarten).

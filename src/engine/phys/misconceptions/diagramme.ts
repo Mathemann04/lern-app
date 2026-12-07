@@ -1,7 +1,7 @@
 import type { MisconceptionName } from '../../quiz/types.ts'
 
 // Typische Denkfehler der Tätigkeit „Diagramme“ (M10 Schritt 4a): Name und falsche Aussage (für Fehlerstatistik und
-// Lernkarten). Die Erklärungen stehen in diagrammeWhy.ts. Vorsilbe „phys-mis-dia-“.
+// Lernkarten). Die Erklärungen stehen in diagrammeWhy.ts. Vorsilbe „phys-mis-dia-“, seit 4a-2 „phys-mis-sek-“ (Sekante und Tangente).
 
 const T = String.raw
 
@@ -24,4 +24,15 @@ export const DIAGRAMME_MISCONCEPTIONS: readonly MisconceptionName[] = [
   { id: 'phys-mis-dia-ohne-anfang', name: 'Wert am Ende ohne den Anfangswert', wrongText: T`Aus der Fläche unter $a(t)$ allein folgt die Geschwindigkeit am Ende.` },
   { id: 'phys-mis-dia-weg-gleich-verschiebung', name: 'Weg und Verschiebung gleichgesetzt', wrongText: 'Weg und Verschiebung sind immer gleich groß.' },
   { id: 'phys-mis-dia-umkehr-a-null', name: T`Am Umkehrpunkt auch $a = 0$`, wrongText: T`Wo ein Körper umkehrt, ist auch seine Beschleunigung $0$.` },
+  // Sekante und Tangente (Schritt 4a-2), Vorsilbe „phys-mis-sek-“
+  { id: 'phys-mis-sek-sekante-ende', name: 'Steigung der Sekante als Wert am Ende', wrongText: 'Die Steigung der Sekante zwischen zwei Zeitpunkten ist der Wert am späteren Zeitpunkt.' },
+  { id: 'phys-mis-sek-tangente-mittel', name: 'Steigung der Tangente als Mittel seit dem Start', wrongText: 'Die Steigung der Tangente an einer Stelle ist der mittlere Wert vom Start bis dorthin.' },
+  { id: 'phys-mis-sek-tangente-beliebig', name: 'Jede Gerade durch den Punkt als Tangente', wrongText: 'Jede Gerade durch einen Punkt der Kurve ist dort eine Tangente.' },
+  { id: 'phys-mis-sek-ort-durch-zeit', name: 'Ort durch Zeitpunkt als momentane Geschwindigkeit', wrongText: T`Die Geschwindigkeit in einem Moment ist der Ort durch den Zeitpunkt: $v = \frac{x}{t}$.` },
+  { id: 'phys-mis-sek-grenzwert-null', name: T`Steigung der Sekante geht gegen $0$`, wrongText: T`Rücken die beiden Punkte einer Sekante zusammen, geht ihre Steigung gegen $0$, weil $\Delta x$ und $\Delta t$ gegen $0$ gehen.` },
+  { id: 'phys-mis-sek-mittel-zwei-werte', name: 'Mittel aus Anfangs- und Endwert bei jeder Kurve', wrongText: 'Die mittlere Geschwindigkeit ist immer das Mittel aus Anfangs- und Endgeschwindigkeit.' },
+  { id: 'phys-mis-sek-steigt-schneller', name: T`Steigende Kurve im $x$-$t$-Diagramm als schneller werden`, wrongText: T`Solange die Kurve im $x$-$t$-Diagramm steigt, wird der Körper schneller.` },
+  { id: 'phys-mis-sek-nie-gleich', name: 'Momentaner Wert erreicht das Mittel nie', wrongText: 'Bei einer gekrümmten Kurve ist der momentane Wert in keinem Moment so groß wie der mittlere.' },
+  { id: 'phys-mis-sek-mitte-immer', name: 'Mittlerer Wert immer in der Mitte der Zeitspanne', wrongText: 'Bei jeder Kurve hat der momentane Wert genau in der Mitte der Zeitspanne die Größe des mittleren.' },
+  { id: 'phys-mis-sek-mittel-groesser', name: 'Mittel über dem Wert am Ende beim Schneller-Werden', wrongText: 'Wird ein Körper immer schneller, ist seine mittlere Geschwindigkeit größer als die am Ende.' },
 ]

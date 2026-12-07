@@ -16,6 +16,7 @@ import { PHYS_CALCS, physCardExample, physCourseEngine, physTopic } from './engi
 import { PHYS_ERROR_RULES } from './errorRules.ts'
 import { findPhysTaskWithError } from './focus.ts'
 import { DIAGRAMME_GENERATORS, DIAGRAMME_PART, FL_LEVEL_RULES, ST_LEVEL_RULES } from './generators/diagramme.ts'
+import { SEKANTE_CARDS } from './generators/sekante.ts'
 
 // M10 Schritt 4a-1: Tätigkeit „Diagramme“, Baustein „Steigung und Fläche“. Gegenprobe: Die Strecken des Diagramms werden aus dem Bild
 // der Aufgabe gelesen (Linien in Blau, Einheiten aus den Namen der Achsen), die Angaben aus dem Text; daraus rechnet der Test mit
@@ -689,7 +690,8 @@ describe('Diagramme: Fehler, Karten, gezielt üben', () => {
 
   it('Karten: Beispiele lassen sich bauen, gehören zur Karte und zeigen das Bild', () => {
     const ids = ['phys-dia-steigung', 'phys-dia-flaeche', 'phys-dia-verschiebung-weg', 'phys-dia-weiter']
-    expect(cardsInTopic(COURSE).map((c) => c.id).sort()).toEqual([...ids].sort())
+    // seit 4a-2 dazu die Karten von „Sekante und Tangente“ (geprüft in sekante.test.ts)
+    expect(cardsInTopic(COURSE).map((c) => c.id).sort()).toEqual([...ids, ...Object.values(SEKANTE_CARDS)].sort())
     for (const id of ids) {
       const card = cardById(id)!
       expect(card.topic).toBe(COURSE)
@@ -755,7 +757,7 @@ describe('Diagramme: Abwechslung, Katalog, Fragen', () => {
 
   it('Fragen: Nummern ab 101 (Hunderter = Stufe), vier je Stufe, Texte lesbar, jeder Denkfehler auf einer Karte und in einer Frage', () => {
     const topic = physTopic(COURSE)!
-    const own = topic.bank.questions
+    const own = topic.bank.questions.filter((q) => q.part === DIAGRAMME_PART)
     expect(own.length).toBe(12)
     expect(new Set(own.map((q) => q.no)).size).toBe(own.length)
     for (const q of own) {
@@ -769,7 +771,7 @@ describe('Diagramme: Abwechslung, Katalog, Fragen', () => {
     }
     for (const level of LEVELS) expect(own.filter((q) => q.level === level).length, `Stufe ${level}`).toBe(4)
     const onCards = new Set(cardsInTopic(COURSE).flatMap((c) => c.errors))
-    const mis = topic.misconceptions.map((m) => m.id)
+    const mis = topic.misconceptions.map((m) => m.id).filter((id) => id.startsWith('phys-mis-dia-'))
     expect(mis.length).toBe(17)
     for (const id of mis) {
       expect(id.startsWith('phys-mis-dia-'), id).toBe(true)

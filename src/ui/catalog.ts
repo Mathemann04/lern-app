@@ -1666,19 +1666,19 @@ const diagrammeLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Geschwindigkeit als Steigung im x-t-Diagramm, Beschleunigung als Steigung im v-t-Diagramm, Strecke als Fläche unter v(t), Änderung der Geschwindigkeit als Fläche unter a(t)',
-    examples: [String.raw`v = \frac{\Delta x}{\Delta t}`, String.raw`\Delta x = \tfrac{1}{2}\,v_1\,t_1`],
+    title: 'Geschwindigkeit als Steigung im x-t-Diagramm, Beschleunigung als Steigung im v-t-Diagramm, Strecke als Fläche unter v(t), Änderung der Geschwindigkeit als Fläche unter a(t), an Kurven Sekante und Tangente',
+    examples: [String.raw`v = \frac{\Delta x}{\Delta t}`, String.raw`\Delta x = \tfrac{1}{2}\,v_1\,t_1`, String.raw`\bar v = \frac{x_2 - x_1}{t_2 - t_1}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Abschnitte mit Steigungsdreieck, Achsen in km und min oder km/h und s, ganze Strecke aus Teilflächen, mittlere Geschwindigkeit, Geschwindigkeit am Ende aus a(t) und dem Anfangswert',
+    title: 'Abschnitte mit Steigungsdreieck, Achsen in km und min oder km/h und s, ganze Strecke aus Teilflächen, mittlere Geschwindigkeit, Geschwindigkeit am Ende aus a(t) und dem Anfangswert, Sekante mit Umkehr, die richtige Tangente finden',
     examples: [String.raw`\Delta x = A_1 + A_2 + A_3`, String.raw`\bar v = \frac{\Delta x}{\Delta t}`],
   },
   {
     level: 3,
     available: true,
-    title: 'Flächen unter der Zeitachse, Verschiebung, Weg und Ort am Ende, wann ein Ziel erreicht ist, über das Diagramm hinaus rechnen bis zum Ziel oder Stillstand',
+    title: 'Flächen unter der Zeitachse, Verschiebung, Weg und Ort am Ende, wann ein Ziel erreicht ist, über das Diagramm hinaus rechnen bis zum Ziel oder Stillstand, Tangente parallel zur Sekante, Beschleunigung aus zwei Tangenten',
     examples: [String.raw`s = |A_1| + |A_2|`, String.raw`0 = v_\mathrm{E} + a\,(t_\mathrm{S} - t_\mathrm{E})`],
   },
 ]
@@ -2600,7 +2600,7 @@ export const SUBJECTS: readonly Subject[] = [
           {
             id: PHYS_DIAGRAMME,
             title: 'Diagramme',
-            description: 'x-t-, v-t- und a-t-Diagramme lesen: Steigung als Geschwindigkeit oder Beschleunigung, Fläche als Strecke oder Änderung der Geschwindigkeit, mit Steigungsdreieck und Fläche zum Füllen; Sekante und Tangente folgen',
+            description: 'x-t-, v-t- und a-t-Diagramme lesen: Steigung als Geschwindigkeit oder Beschleunigung, Fläche als Strecke oder Änderung der Geschwindigkeit, mit Steigungsdreieck und Fläche zum Füllen; an gekrümmten Kurven mittlere Werte mit der Sekante und momentane mit der Tangente',
             icon: 'diagram',
             tone: 'sky',
             cards: PHYS_DIAGRAMME,

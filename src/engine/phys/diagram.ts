@@ -110,10 +110,10 @@ export function cornersOf(d: Diagram): Pt[] {
 
 // ---------------------------------------------------------------- Diagramm der Aufgabe
 
-const axisName = (name: string, u: string) => T`${name} \text{ in } ${unitTex(u)}`
+export const axisName = (name: string, u: string) => T`${name} \text{ in } ${unitTex(u)}`
 
 // Gitterlinien von lo bis hi im Abstand step, ohne 0 (dort liegt die Achse); bei mehr als max Zahlen nur jede zweite beschriftet
-function ticksOf(lo: number, hi: number, step: number, max: number): GraphTick[] {
+export function ticksOf(lo: number, hi: number, step: number, max: number): GraphTick[] {
   const out: GraphTick[] = []
   const first = Math.ceil(lo / step - 1e-9)
   const last = Math.floor(hi / step + 1e-9)

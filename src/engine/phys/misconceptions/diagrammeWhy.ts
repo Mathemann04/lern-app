@@ -74,4 +74,45 @@ export const DIAGRAMME_WHY: Readonly<Record<string, Explanation>> = {
     detailed: T`Am Umkehrpunkt ist $v = 0$, aber $v$ ändert sich gerade weiter: von positiv nach negativ. Diese Änderung ist die Beschleunigung, sie ist dort nicht $0$. Im $v$-$t$-Diagramm: Die Kurve schneidet die Zeitachse, sie ist dort nicht waagerecht.`,
     short: T`Am Umkehrpunkt ist $v = 0$, $a$ nicht.`,
   },
+  // Sekante und Tangente (Schritt 4a-2)
+  'phys-mis-sek-sekante-ende': {
+    detailed: 'Eine Sekante geht durch zwei Punkte der Kurve. Ihre Steigung gehört zur ganzen Zeitspanne dazwischen, sie ist das Mittel. Den Wert in einem einzelnen Moment gibt erst die Tangente dort. Wird der Körper immer schneller, ist er am Ende schneller als im Mittel.',
+    short: 'Sekante: Mittel über die Zeitspanne, nicht der Wert am Ende.',
+  },
+  'phys-mis-sek-tangente-mittel': {
+    detailed: 'Die Tangente berührt die Kurve in einem einzigen Punkt. Ihre Steigung ist der Wert in diesem Moment. Das Mittel seit dem Start ist die Steigung einer anderen Geraden: der Sekante vom Startpunkt zu diesem Punkt.',
+    short: 'Tangente: Wert in einem Moment, kein Mittel.',
+  },
+  'phys-mis-sek-tangente-beliebig': {
+    detailed: 'Durch einen Punkt gehen viele Geraden mit verschiedenen Steigungen. Tangente heißt nur die eine, die dort dieselbe Steigung wie die Kurve hat: Sie schmiegt sich an die Kurve an und berührt sie. Die anderen schneiden die Kurve schräg.',
+    short: 'Nur eine Gerade hat dort die Steigung der Kurve.',
+  },
+  'phys-mis-sek-ort-durch-zeit': {
+    detailed: T`$\frac{x}{t}$ ist die Steigung der Geraden vom Nullpunkt bis zum Punkt der Kurve, also ein Mittel über die ganze Zeit seit $t = 0$ (und nur, wenn der Körper bei $x = 0$ startet). Die Geschwindigkeit in einem Moment ist die Steigung der Tangente in diesem Punkt.`,
+    short: T`$\frac{x}{t}$ ist ein Mittel, die Tangente gibt den Moment.`,
+  },
+  'phys-mis-sek-grenzwert-null': {
+    detailed: T`Rücken die Punkte zusammen, werden $\Delta x$ und $\Delta t$ beide klein, aber im selben Maß. Ihr Verhältnis bleibt die Steigung, es wird nicht $0$. Die Sekante dreht sich dabei in die Lage der Tangente, deren Steigung die momentane Geschwindigkeit ist.`,
+    short: 'Beide Teile schrumpfen zusammen, das Verhältnis bleibt.',
+  },
+  'phys-mis-sek-mittel-zwei-werte': {
+    detailed: T`Das Mittel aus Anfangs- und Endgeschwindigkeit stimmt nur, wenn $v(t)$ eine Gerade ist, der Körper also gleichmäßig beschleunigt. Sonst gilt $\bar v = \frac{\Delta x}{\Delta t}$: die Fläche unter $v(t)$ durch die Zeit. Liegt die Kurve über der Geraden vom Anfang zum Ende, ist das Mittel größer.`,
+    short: T`Nur bei gerader $v(t)$-Kurve; sonst Fläche durch Zeit.`,
+  },
+  'phys-mis-sek-steigt-schneller': {
+    detailed: T`Steigt die Kurve im $x$-$t$-Diagramm, bewegt sich der Körper vorwärts. Schneller wird er nur, wenn die Kurve dabei steiler wird. Wird sie flacher, wird er langsamer, obwohl der Ort weiter wächst.`,
+    short: 'Steigen heißt vorwärts, steiler werden heißt schneller.',
+  },
+  'phys-mis-sek-nie-gleich': {
+    detailed: 'Ist die Kurve am Anfang steiler als die Sekante und am Ende flacher (oder umgekehrt), dann muss die Steigung dazwischen einmal genau die der Sekante sein: Dort ist die Tangente parallel zur Sekante. Ändert sich die Steigung ohne Knick, gibt es diesen Moment immer.',
+    short: 'Irgendwo ist die Tangente parallel zur Sekante.',
+  },
+  'phys-mis-sek-mitte-immer': {
+    detailed: T`Genau in der Mitte der Zeitspanne liegt der Moment nur, wenn die Beschleunigung konstant ist: $x(t)$ eine Parabel, $v(t)$ eine Gerade. Ändert sich die Beschleunigung, etwa beim Anfahren, liegt er woanders; man findet ihn dort, wo die Tangente parallel zur Sekante ist.`,
+    short: 'Die Mitte stimmt nur bei gleichmäßiger Beschleunigung.',
+  },
+  'phys-mis-sek-mittel-groesser': {
+    detailed: 'Wird ein Körper immer schneller, ist er am Anfang langsamer und am Ende schneller als im Mittel. Das Mittel liegt also unter dem Wert am Ende, nie darüber.',
+    short: 'Beim Schneller-Werden liegt das Mittel unter dem Endwert.',
+  },
 }

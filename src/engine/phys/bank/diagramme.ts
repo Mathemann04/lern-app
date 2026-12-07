@@ -1,10 +1,11 @@
 import type { MultiChoice, Question, QuestionBank, QuestionLevel, SingleChoice } from '../../quiz/types.ts'
+import { SEKANTE_QUESTIONS } from './sekante.ts'
 
 // Wissensfragen der Tätigkeit „Diagramme“ (M10 Schritt 4a), seit Schritt 4a-1 Baustein „Steigung und Fläche“ (Id „steigung-flaeche“,
 // Nummern Stufe · 100 + 1 bis 4). In eigenen Worten nach docs/PHYSIK.md („Bewegungen geradeaus“): Steigung im x-t-Diagramm ist v, im
 // v-t-Diagramm a; Fläche unter v(t) ist die Verschiebung, unter a(t) die Änderung der Geschwindigkeit; fallend im x-t-Diagramm heißt
-// zurück; unter der Zeitachse negativ; Weg und Verschiebung; Kästchen mit Einheiten. Nummern nie neu vergeben, gelöschte kommen in
-// retired.
+// zurück; unter der Zeitachse negativ; Weg und Verschiebung; Kästchen mit Einheiten. Seit 4a-2 „Sekante und Tangente“ (Id
+// „sekante-tangente“, Nummern Stufe · 100 + 11 bis 14, in sekante.ts). Nummern nie neu vergeben, gelöschte kommen in retired.
 
 const T = String.raw
 
@@ -277,6 +278,6 @@ const UMKEHR = multiAt(3)({
   cards: [CARD.weg],
 })
 
-const QUESTIONS: readonly Question[] = [XT_STEIGUNG, VT_WAAGERECHT, VT_FLAECHE, XT_LESEN, AT_FLAECHE, UNTER_ACHSE, A_NEGATIV, SCHNITT, WEG, KAESTCHEN, ACHSE_X, UMKEHR]
+const QUESTIONS: readonly Question[] = [XT_STEIGUNG, VT_WAAGERECHT, VT_FLAECHE, XT_LESEN, AT_FLAECHE, UNTER_ACHSE, A_NEGATIV, SCHNITT, WEG, KAESTCHEN, ACHSE_X, UMKEHR, ...SEKANTE_QUESTIONS]
 
 export const DIAGRAMME_BANK: QuestionBank = { course: 'phys-diagramme', questions: QUESTIONS, retired: [] }

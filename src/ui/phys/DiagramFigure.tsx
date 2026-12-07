@@ -80,7 +80,7 @@ export function DiagramFigure({ figure }: { figure: DiagramFigureData }) {
       <div className="mx-auto w-full max-w-sm">
         <FunctionGraph graph={state.graph} />
       </div>
-      <div className="mx-auto w-full max-w-sm space-y-1 overflow-x-auto" data-testid="diagram-readout" data-area={figure.mode === 'area' ? state.area : undefined} data-slope={figure.mode === 'slope' ? state.slope : undefined}>
+      <div className="mx-auto w-full max-w-sm space-y-1 overflow-x-auto pb-1" data-testid="diagram-readout" data-area={figure.mode === 'area' ? state.area : undefined} data-slope={figure.mode === 'slope' ? state.slope : undefined}>
         {state.lines.map((line) => (
           <Formula key={line} tex={line} className="block" />
         ))}

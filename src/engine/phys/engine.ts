@@ -26,6 +26,7 @@ import { REIBUNG_GENERATORS } from './generators/reibung.ts'
 import { AUFZUG_GENERATORS } from './generators/aufzug.ts'
 import { KREIS_GENERATORS } from './generators/kreis.ts'
 import { DIAGRAMME_GENERATORS } from './generators/diagramme.ts'
+import { SEKANTE_GENERATORS } from './generators/sekante.ts'
 import { GLEICHFOERMIG_GENERATORS } from './generators/gleichfoermig.ts'
 import { GRENZEN_GENERATORS } from './generators/grenzen.ts'
 import { MESSREIHEN_GENERATORS } from './generators/messreihen.ts'
@@ -60,8 +61,8 @@ const GENERATORS: Readonly<Record<string, readonly PhysGenerator[]>> = {
   // „Gewicht und Gravitation“, seit 3b-1 „Kräfte addieren und zerlegen“, seit 3b-2 „Seile und Rollen“, seit 3b-3 „Federn“, seit 3c-1
   // „Schiefe Ebene“, seit 3c-2 „Reibung“, seit 3d-1 „Aufzug und Trägheitskräfte“, seit 3d-2 „Kreisbewegung“
   'phys-kraefte': [...KRAEFTE_GENERATORS, ...GRUNDGESETZ_GENERATORS, ...GRAVITATION_GENERATORS, ...ZERLEGEN_GENERATORS, ...ROLLEN_GENERATORS, ...FEDERN_GENERATORS, ...EBENE_GENERATORS, ...REIBUNG_GENERATORS, ...AUFZUG_GENERATORS, ...KREIS_GENERATORS],
-  // seit Schritt 4a-1: Diagramme (Baustein „Steigung und Fläche“)
-  'phys-diagramme': [...DIAGRAMME_GENERATORS],
+  // seit Schritt 4a-1: Diagramme (Baustein „Steigung und Fläche“), seit 4a-2 „Sekante und Tangente“
+  'phys-diagramme': [...DIAGRAMME_GENERATORS, ...SEKANTE_GENERATORS],
 }
 
 export const PHYS_CALCS = calcRegistry('phys', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

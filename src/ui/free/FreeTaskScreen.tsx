@@ -3,6 +3,8 @@ import type { MotionFigure as MotionFigureData } from '../../engine/phys/motion.
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import type { DiagramFigure as DiagramFigureData } from '../../engine/phys/diagram.ts'
 import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import type { SecantFigure as SecantFigureData } from '../../engine/phys/secant.ts'
+import { SecantFigure } from '../phys/SecantFigure.tsx'
 import type { ForceFigure as ForceFigureData } from '../../engine/phys/forces.ts'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { type ArrowChoice, type FreeTask, type FreeVerdict, NO_SOLUTION_INPUT, type PickChoice } from '../../engine/check/freeTask.ts'
@@ -320,6 +322,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
             graph={plan.resultGraph}
             motion={plan.resultMotion}
             diagram={plan.resultDiagram}
+            secant={plan.resultSecant}
             forces={plan.resultForces}
             detail={detail}
             mode={mode}
@@ -411,6 +414,7 @@ export default function FreeTaskScreen({ course, engine, taskRef, focus = null, 
           resultGraph={plan.resultGraph}
           resultMotion={plan.resultMotion}
           resultDiagram={plan.resultDiagram}
+          resultSecant={plan.resultSecant}
           resultForces={plan.resultForces}
           mode={mode}
           onNext={() => setRevealed((n) => n + 1)}
@@ -442,13 +446,15 @@ type FeedbackProps = {
   motion?: MotionFigureData
   // Diagramm zum Verschieben (Physik, M10 Schritt 4a-1), wenn die Antwort stimmt
   diagram?: DiagramFigureData
+  // Sekante wird zur Tangente (Physik, M10 Schritt 4a-2), wenn die Antwort stimmt
+  secant?: SecantFigureData
   // Freikörperbild zum Ergebnis (Physik, seit M10 Schritt 3a-3 auch frei), wenn die Antwort stimmt
   forces?: ForceFigureData
   detail: ExplanationDetail
   mode: ExplanationMode
 }
 
-function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, diagram, forces, detail, mode }: FeedbackProps) {
+function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStatics, tangent, mirror, factors, ladder, graph, motion, diagram, secant, forces, detail, mode }: FeedbackProps) {
   const [whyOpen, setWhyOpen] = useState(false)
   const tone = verdict.kind === 'correct' ? 'green' : verdict.kind === 'wrong' ? 'red' : 'amber'
   return (
@@ -474,6 +480,7 @@ function Feedback({ verdict, resultLatex, resultNote, resultDrawing, resultStati
           {graph && <FunctionGraph graph={graph} />}
           {motion && <MotionFigure figure={motion} />}
           {diagram && <DiagramFigure figure={diagram} />}
+          {secant && <SecantFigure figure={secant} />}
           {forces && <ForceFigure figure={forces} />}
         </>
       )}
@@ -565,6 +572,7 @@ function SolutionPath({
   resultGraph,
   resultMotion,
   resultDiagram,
+  resultSecant,
   resultForces,
   mode,
   onNext,
@@ -582,6 +590,7 @@ function SolutionPath({
   resultGraph?: GraphFigure
   resultMotion?: MotionFigureData
   resultDiagram?: DiagramFigureData
+  resultSecant?: SecantFigureData
   resultForces?: ForceFigureData
   mode: ExplanationMode
   onNext: () => void
@@ -628,6 +637,7 @@ function SolutionPath({
           {resultGraph && <FunctionGraph graph={resultGraph} />}
           {resultMotion && <MotionFigure figure={resultMotion} />}
           {resultDiagram && <DiagramFigure figure={resultDiagram} />}
+          {resultSecant && <SecantFigure figure={resultSecant} />}
           {resultForces && <ForceFigure figure={resultForces} />}
         </div>
       ) : (

@@ -4389,6 +4389,77 @@ export const PHYS_ERROR_RULES: readonly PhysErrorRule[] = [
       short: T`Fläche unter $a(t)$ ist $\Delta v$, nicht $\Delta x$.`,
     },
   },
+  // ---------------------------------------------------------------- Diagramme (M10 Schritt 4a-2, Baustein „Sekante und Tangente“)
+  {
+    id: 'phys-sek-sekante-statt-tangente',
+    course: DIAGRAMME,
+    name: 'Mittlerer statt momentaner Wert',
+    wrongFormula: T`v(t_2) = \frac{x_2 - x_1}{t_2 - t_1}`,
+    why: {
+      detailed: 'Eine Sekante verbindet zwei Punkte der Kurve. Ihre Steigung ist der Mittelwert über die ganze Zeitspanne dazwischen. Der Wert in einem einzigen Moment ist die Steigung der Tangente: Sie berührt die Kurve nur an dieser Stelle. Ist die Kurve gekrümmt, sind beide verschieden.',
+      short: 'Momentan: Steigung der Tangente. Mittel: Steigung der Sekante.',
+    },
+  },
+  {
+    id: 'phys-sek-tangente-statt-sekante',
+    course: DIAGRAMME,
+    name: 'Momentaner statt mittlerer Wert',
+    wrongFormula: T`\bar v = v(t_2)`,
+    why: {
+      detailed: 'Gefragt ist der Mittelwert über eine Zeitspanne, also die Steigung der Sekante durch die beiden Punkte der Kurve. Die Tangente an einer Stelle gibt nur den Wert in diesem einen Moment. Bei einer gekrümmten Kurve ist er größer oder kleiner als das Mittel.',
+      short: 'Mittelwert: Steigung der Sekante, nicht der Tangente.',
+    },
+  },
+  {
+    id: 'phys-sek-falsche-stelle',
+    course: DIAGRAMME,
+    name: 'Tangente an der falschen Stelle',
+    wrongFormula: T`v(t_1) = v(t_2)`,
+    why: {
+      detailed: 'Eine Tangente gehört zu genau einem Punkt der Kurve: Sie berührt die Kurve dort und hat dieselbe Steigung wie sie. Eine Tangente an einer anderen Stelle hat eine andere Steigung, weil sich die Steigung der gekrümmten Kurve von Stelle zu Stelle ändert.',
+      short: 'Die Tangente muss die Kurve im gefragten Punkt berühren.',
+    },
+  },
+  {
+    id: 'phys-sek-mitte-ohne-start',
+    course: DIAGRAMME,
+    name: 'Halbe Dauer statt Zeitpunkt in der Mitte',
+    wrongFormula: T`t_\mathrm{m} = \frac{t_2 - t_1}{2}`,
+    why: {
+      detailed: T`$\frac{t_2 - t_1}{2}$ ist die halbe Dauer, also eine Zeitspanne. Gefragt ist ein Zeitpunkt an der Zeitachse: Die halbe Dauer zählt erst ab dem Anfang der Zeitspanne, nicht ab $t = 0$.`,
+      short: 'Die halbe Dauer zählt ab dem Anfang der Zeitspanne.',
+    },
+  },
+  {
+    id: 'phys-sek-mittel-am-ende',
+    course: DIAGRAMME,
+    name: 'Mittelwert erst am Ende der Zeitspanne',
+    wrongFormula: T`t_\mathrm{m} = t_2`,
+    why: {
+      detailed: 'Am Ende der Zeitspanne ist der Wert am größten oder am kleinsten, nicht gleich dem Mittel. Ändert er sich gleichmäßig, liegt der Mittelwert zwischen Anfangs- und Endwert, also auch der Zeitpunkt, zu dem er erreicht wird: zwischen Anfang und Ende der Zeitspanne.',
+      short: 'Das Mittel wird nicht am Ende der Zeitspanne erreicht.',
+    },
+  },
+  {
+    id: 'phys-sek-mittel-faktor',
+    course: DIAGRAMME,
+    name: 'Mittlere Geschwindigkeit halbiert statt verdoppelt',
+    wrongFormula: T`v_2 = \frac{\bar v}{2}`,
+    why: {
+      detailed: T`Ändert sich $v$ gleichmäßig, liegt das Mittel in der Mitte zwischen $0$ und dem größten Wert. Der größte Wert ist also größer als das Mittel, nicht kleiner.`,
+      short: 'Der größte Wert ist größer als das Mittel, nicht kleiner.',
+    },
+  },
+  {
+    id: 'phys-sek-steigung-als-a',
+    course: DIAGRAMME,
+    name: T`Steigung im $x$-$t$-Diagramm als Beschleunigung`,
+    wrongFormula: T`a = \frac{x_2 - x_1}{t_2 - t_1}`,
+    why: {
+      detailed: T`Die Steigung im $x$-$t$-Diagramm ist Ort durch Zeit, also eine Geschwindigkeit. Die Beschleunigung ist die Änderung der Geschwindigkeit je Zeit: Dafür braucht man zwei Geschwindigkeiten, hier die Steigungen der beiden Tangenten.`,
+      short: 'Ort durch Zeit ist eine Geschwindigkeit, keine Beschleunigung.',
+    },
+  },
 ]
 
 const BY_ID = new Map(PHYS_ERROR_RULES.map((r) => [r.id, r]))

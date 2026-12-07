@@ -4277,3 +4277,27 @@ Neue Entscheidungen unten anfügen.
     nah beieinander und hängen von der Sorte ab).
   - **Ohne Skript gebaut:** Das PDF ließ sich in der Sitzung nicht öffnen; alle Inhalte kommen aus WERKSTOFFKUNDE.md (Kapitel 2, Teil 1) und
     der Kennwerttabelle. Unklares steht nicht in den Fragen.
+- 07.12.2026: M10 Schritt 4a-2 (Diagramme: Sekante und Tangente, Spur B, lokal ohne GitHub, Sitzung entschieden).
+  - **Eigener Baustein** „Sekante und Tangente“ (Id `sekante-tangente`) in der Tätigkeit „Diagramme“ mit zwei Rechenarten „sekante“ und
+    „tangente“, beide frei. Wissensfragen in `bank/sekante.ts` (Nummern Stufe · 100 + 11 bis 14), Denkfehler mit der Vorsilbe `phys-mis-sek-`
+    in denselben Dateien wie die von 4a-1, Rechenfehler `phys-sek-…`.
+  - **Kurven in Kästchen:** Parabeln und Sättigungskurven $v = \frac{H\,t}{t + c}$ werden in Kästchen gebaut, sodass alle Punkte zum Ablesen
+    (Start und Ende der Sekante, $P$, die Punkte $A$, $B$ auf einer Tangente) genau auf Gitterpunkten liegen. Die Tangente ist im Bild der
+    Aufgabe eingezeichnet: Am Papier legt man sie mit dem Lineal an, in der App wäre das Raten.
+  - **Drei Geraden zur Wahl:** Neben der Tangente stehen eine Sekante durch $P$, eine Tangente an einer anderen Stelle und die Gerade zum
+    Ursprung (der Fehler $\frac{x}{t}$); nur Geraden, deren Steigung sich deutlich von der Tangente unterscheidet. Die Namen der Geraden
+    weichen einander und dem Punkt $P$ aus (in der Sichtprüfung lagen zwei übereinander).
+  - **Bild „Sekante wird zur Tangente“** (`phys/secant.ts`, `ui/phys/SecantFigure.tsx`): bei Sekanten rückt $Q$ auf Knopfdruck an $P$ heran
+    (die Anzeige zeigt die Steigung der Sekante neben der der Tangente), bei „Mitte“-Aufgaben wandert die Tangente, und das Bild zeigt, wann sie
+    parallel zur Sekante ist. Nur auf Knopfdruck, bei „Bewegung reduzieren“ gleich am Ende. In den Schritten nur die Kurve mit den Punkten.
+  - **Ratefalle:** Bei der Anfahrbeschleunigung war die richtige Antwort „Steigung der Tangente bei $t = 0$“ immer die kürzeste; die Sekante
+    heißt jetzt kurz „Steigung der Sekante von 0 bis …“, alle drei Antworten sind etwa gleich lang.
+  - **Nach der unabhängigen Prüfung** (etwa 80 Aufgaben ausgegeben, alle Lösungen und falschen Werte richtig): Die Lernkarte „Tangente“
+    sagt jetzt richtig, dass die Kurve nach einem tiefsten Punkt steigt; die Formel „das Doppelte des Mittels“ heißt $v_\mathrm{max}$ (sie gilt
+    auch bis zum Stillstand, wo $v$ am Ende $0$ ist); „diesen Moment gibt es immer“ gilt nur ohne Knick. „Mittelwert am Ende der Zeitspanne“
+    ist ein eigener Fehler (`phys-sek-mittel-am-ende`), damit auch der Zahlenschritt und der freie Modus die passende Erklärung zeigen; die
+    Erklärung zu „halbiert statt verdoppelt“ verrät die Antwort nicht mehr. Die Sprinterin „läuft los“ statt „fährt an“ (Wort je Körper,
+    `start`). Zahlen, Punkte und Formeln in Fragen und Titeln stehen jetzt in KaTeX; ein Folgefehler kommt nur, wenn seine Antwort im
+    ersten Schritt dastand.
+  - **Anzeige unter dem Bild:** Formeln mit Indizes ragen etwas nach unten; die Anzeige (auch die von 4a-1) hat unten etwas Platz, sonst
+    erschien am Laptop ein senkrechter Rollbalken (Browser-Test prüft das).

@@ -52,8 +52,8 @@ const R = {
 
 // ---------------------------------------------------------------- Zahlen und Einheiten
 
-type AUnit = 'm/s' | 'km/h' | 'm/s^2' | 'm' | 'km' | 's' | 'min' | 'h'
-const OPTIONS: Readonly<Record<AUnit, readonly string[]>> = {
+export type AUnit = 'm/s' | 'km/h' | 'm/s^2' | 'm' | 'km' | 's' | 'min' | 'h'
+export const OPTIONS: Readonly<Record<AUnit, readonly string[]>> = {
   'm/s': ['m/s', 'km/h', 'm/s^2'],
   'km/h': ['km/h', 'm/s', 'm/s^2'],
   'm/s^2': ['m/s^2', 'm/s', 'N'],
@@ -64,21 +64,21 @@ const OPTIONS: Readonly<Record<AUnit, readonly string[]>> = {
   h: ['h', 'min', 's', 'km'],
 }
 // abgelesen (genau, ohne Nullen am Ende) bzw. gerechnet (drei gültige Ziffern)
-const n = (x: number) => plainLatex(x, 3)
-const g = (x: number, u: string) => T`${n(x)}\,${unitTex(u)}`
-const q = (x: number, u: string) => T`${valueLatex(x)}\,${unitTex(u)}`
-const par = (x: number) => (x < 0 ? `(${n(x)})` : n(x))
-const r12 = (x: number) => Number(x.toPrecision(12))
+export const n = (x: number) => plainLatex(x, 3)
+export const g = (x: number, u: string) => T`${n(x)}\,${unitTex(u)}`
+export const q = (x: number, u: string) => T`${valueLatex(x)}\,${unitTex(u)}`
+export const par = (x: number) => (x < 0 ? `(${n(x)})` : n(x))
+export const r12 = (x: number) => Number(x.toPrecision(12))
 // genau mit drei gültigen Ziffern darstellbar (Steigungen, Flächen), nicht 0
-const nice = (x: number) => Math.abs(x) > 1e-12 && Math.abs(x - sig3(x)) <= 1e-9 * Math.abs(x)
+export const nice = (x: number) => Math.abs(x) > 1e-12 && Math.abs(x - sig3(x)) <= 1e-9 * Math.abs(x)
 // höchstens drei Nachkommastellen (Werte, die im Text oder in Antworten genau stehen)
-const exact3 = (x: number) => Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6
-const within = (x: number, [lo, hi]: readonly [number, number]) => Math.abs(x) >= lo - 1e-9 && Math.abs(x) <= hi + 1e-9
+export const exact3 = (x: number) => Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6
+export const within = (x: number, [lo, hi]: readonly [number, number]) => Math.abs(x) >= lo - 1e-9 && Math.abs(x) <= hi + 1e-9
 
-type Ctx = { readonly rng: Rng; readonly focus: string | undefined }
-type Wrong = { readonly rule: string; readonly value: number }
+export type Ctx = { readonly rng: Rng; readonly focus: string | undefined }
+export type Wrong = { readonly rule: string; readonly value: number }
 
-type NumSpec = {
+export type NumSpec = {
   readonly id: string
   readonly title: string
   readonly question: string
@@ -94,7 +94,7 @@ type NumSpec = {
 
 // Schritt mit einer Zahl mit Vorzeichen (in der Einheit der Antwort): falsche Werte mindestens 6 % neben der Lösung und 3 %
 // auseinander, nie 0; der geübte Fehler zuerst. kept: falsche Werte, die als Antwort dastehen
-function numStep(c: Ctx, o: NumSpec): { step: GuidedStep; kept: Wrong[] } {
+export function numStep(c: Ctx, o: NumSpec): { step: GuidedStep; kept: Wrong[] } {
   const show = (x: number) => T`${o.sym} = ${q(x, o.unit)}`
   const far = (a: number, b: number, share: number) => {
     const x = shownValue(a)
@@ -141,12 +141,12 @@ function numStep(c: Ctx, o: NumSpec): { step: GuidedStep; kept: Wrong[] } {
   }
 }
 
-type Fx = { readonly tex: string; readonly value: number }
-type AltFx = Fx & { readonly rule: string }
-const alike = (a: number, b: number) => Math.abs(a - b) <= 0.01 * Math.max(Math.abs(a), Math.abs(b), 1e-300)
+export type Fx = { readonly tex: string; readonly value: number }
+export type AltFx = Fx & { readonly rule: string }
+export const alike = (a: number, b: number) => Math.abs(a - b) <= 0.01 * Math.max(Math.abs(a), Math.abs(b), 1e-300)
 
 // Formel wählen: falsche nur, wo sie mit den Werten der Aufgabe etwas anderes ergeben; shown: falsche, die dastehen, mit ihrem Wert
-function formulaStep(c: Ctx, o: { id: string; title: string; question: string; right: Fx; alts: readonly AltFx[]; hint: string; detailed: string; cards: readonly string[] }): { step: GuidedStep; shown: Wrong[] } {
+export function formulaStep(c: Ctx, o: { id: string; title: string; question: string; right: Fx; alts: readonly AltFx[]; hint: string; detailed: string; cards: readonly string[] }): { step: GuidedStep; shown: Wrong[] } {
   const kept = o.alts.filter((a) => Number.isFinite(a.value) && !alike(a.value, o.right.value))
   const choices = textChoices(c.rng, `$${o.right.tex}$`, kept.map((a) => ({ rule: a.rule, content: `$${a.tex}$` })), c.focus)
   const shown = kept.filter((a) => choices.some((ch) => ch.content === `$${a.tex}$`)).map((a) => ({ rule: a.rule, value: a.value }))
@@ -160,8 +160,8 @@ function formulaStep(c: Ctx, o: { id: string; title: string; question: string; r
 // folgt (für weitergerechnete Fehler), wahlweise mit eigener Rückfrage. rightValue: der Wert, der aus der richtigen folgt; falsche mit
 // demselben Wert fallen weg (etwa x = v t, wenn die verlängerte Gerade durch den Ursprung geht: dieselbe Gleichung). shown: falsche, die
 // dastehen
-type TextWrong = { readonly rule: string; readonly content: string; readonly value: number; readonly why?: Explanation }
-function textStep(c: Ctx, o: { id: string; title: string; question: string; right: string; rightValue?: number; wrong: readonly TextWrong[]; hint: string; detailed: string; cards: readonly string[] }): { step: GuidedStep; shown: Wrong[] } {
+export type TextWrong = { readonly rule: string; readonly content: string; readonly value: number; readonly why?: Explanation }
+export function textStep(c: Ctx, o: { id: string; title: string; question: string; right: string; rightValue?: number; wrong: readonly TextWrong[]; hint: string; detailed: string; cards: readonly string[] }): { step: GuidedStep; shown: Wrong[] } {
   const wrap = (s: string) => `$${s}$`
   const wrong = o.wrong.filter((w) => w.content !== o.right && !(o.rightValue !== undefined && alike(w.value, o.rightValue)))
   const own = new Map(wrong.flatMap((w) => (w.why ? [[wrap(w.content), w.why] as const] : [])))
@@ -173,19 +173,19 @@ function textStep(c: Ctx, o: { id: string; title: string; question: string; righ
   }
 }
 
-const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => st.choices.some((ch) => ch.errorRuleId === rule))
-const ok = (steps: readonly GuidedStep[]) => steps.every((st) => st.choices.length >= 3)
-const usable = (steps: readonly GuidedStep[], focus: string | undefined, rules: readonly string[]) => ok(steps) && !(focus && rules.includes(focus) && !has(steps, focus))
+export const has = (steps: readonly GuidedStep[], rule: string) => steps.some((st) => st.choices.some((ch) => ch.errorRuleId === rule))
+export const ok = (steps: readonly GuidedStep[]) => steps.every((st) => st.choices.length >= 3)
+export const usable = (steps: readonly GuidedStep[], focus: string | undefined, rules: readonly string[]) => ok(steps) && !(focus && rules.includes(focus) && !has(steps, focus))
 
-function attempt(make: () => PhysCalc | null, tries = 150): PhysCalc | null {
+export function attempt(make: () => PhysCalc | null, tries = 150): PhysCalc | null {
   for (let i = 0; i < tries; i++) {
     const calc = make()
     if (calc) return calc
   }
   return null
 }
-const unique = (lists: readonly (readonly string[])[]) => [...new Set(lists.flat())]
-const levelRules = <V extends string>(variants: Readonly<Record<1 | 2 | 3, readonly V[]>>, rules: Readonly<Record<V, readonly string[]>>): Readonly<Record<Level, readonly string[]>> => ({
+export const unique = (lists: readonly (readonly string[])[]) => [...new Set(lists.flat())]
+export const levelRules = <V extends string>(variants: Readonly<Record<1 | 2 | 3, readonly V[]>>, rules: Readonly<Record<V, readonly string[]>>): Readonly<Record<Level, readonly string[]>> => ({
   1: unique(variants[1].map((v) => rules[v])),
   2: unique(variants[2].map((v) => rules[v])),
   3: unique(variants[3].map((v) => rules[v])),
@@ -195,17 +195,17 @@ const levelRules = <V extends string>(variants: Readonly<Record<1 | 2 | 3, reado
 
 // ---------------------------------------------------------------- Diagramme auf dem Gitter
 
-type XScale = 'm-s' | 'km-min' | 'km-h'
-type VScale = 'ms-s' | 'kmh-s'
+export type XScale = 'm-s' | 'km-min' | 'km-h'
+export type VScale = 'ms-s' | 'kmh-s'
 // [Zeit, Wert] je Kästchen
-type Grid = readonly [number, number]
+export type Grid = readonly [number, number]
 
-const X_UNITS: Readonly<Record<XScale, { readonly t: AUnit; readonly y: AUnit; readonly slope: AUnit; readonly factor: number }>> = {
+export const X_UNITS: Readonly<Record<XScale, { readonly t: AUnit; readonly y: AUnit; readonly slope: AUnit; readonly factor: number }>> = {
   'm-s': { t: 's', y: 'm', slope: 'm/s', factor: 1 },
   'km-min': { t: 'min', y: 'km', slope: 'km/h', factor: 60 },
   'km-h': { t: 'h', y: 'km', slope: 'km/h', factor: 1 },
 }
-const V_UNITS: Readonly<Record<VScale, { readonly y: AUnit; readonly factor: number }>> = {
+export const V_UNITS: Readonly<Record<VScale, { readonly y: AUnit; readonly factor: number }>> = {
   'ms-s': { y: 'm/s', factor: 1 },
   'kmh-s': { y: 'km/h', factor: 1 / 3.6 },
 }
@@ -257,10 +257,10 @@ const shapeOf = (segs: readonly DiaSegment[], kind: 'slope' | 'level') => segs.m
 
 // ---------------------------------------------------------------- Körper und Situationen
 
-type Noun = { readonly nom: string; readonly dat: string; readonly gen: string; readonly ind: string; readonly pron: string }
-const der = (w: string, gen = `${w}s`): Noun => ({ nom: `der ${w}`, dat: `dem ${w}`, gen: `des ${gen}`, ind: `ein ${w}`, pron: 'er' })
-const die = (w: string): Noun => ({ nom: `die ${w}`, dat: `der ${w}`, gen: `der ${w}`, ind: `eine ${w}`, pron: 'sie' })
-const das = (w: string, gen = `${w}s`): Noun => ({ nom: `das ${w}`, dat: `dem ${w}`, gen: `des ${gen}`, ind: `ein ${w}`, pron: 'es' })
+export type Noun = { readonly nom: string; readonly dat: string; readonly gen: string; readonly ind: string; readonly pron: string }
+export const der = (w: string, gen = `${w}s`): Noun => ({ nom: `der ${w}`, dat: `dem ${w}`, gen: `des ${gen}`, ind: `ein ${w}`, pron: 'er' })
+export const die = (w: string): Noun => ({ nom: `die ${w}`, dat: `der ${w}`, gen: `der ${w}`, ind: `eine ${w}`, pron: 'sie' })
+export const das = (w: string, gen = `${w}s`): Noun => ({ nom: `das ${w}`, dat: `dem ${w}`, gen: `des ${gen}`, ind: `ein ${w}`, pron: 'es' })
 
 type XtSpec = { readonly scale: XScale; readonly grids: readonly Grid[]; readonly v: readonly [number, number]; readonly back?: boolean; readonly pool?: boolean }
 type VtSpec = { readonly scale: VScale; readonly grids: readonly Grid[]; readonly v: readonly [number, number]; readonly a: readonly [number, number] }

@@ -9,6 +9,7 @@ import { NumberLine } from '../phys/NumberLine.tsx'
 import { SeriesChart } from '../phys/SeriesChart.tsx'
 import { MotionFigure } from '../phys/MotionFigure.tsx'
 import { DiagramFigure } from '../phys/DiagramFigure.tsx'
+import { SecantFigure } from '../phys/SecantFigure.tsx'
 import { ForceFigure } from '../phys/ForceFigure.tsx'
 import { GaussCurve } from '../phys/GaussCurve.tsx'
 import { TargetFigure } from '../phys/TargetFigure.tsx'
@@ -348,6 +349,7 @@ function PhysExample({ example }: { example: PhysCardExample }) {
       {task.resultDrawing && <VectorFigure drawing={task.resultDrawing} />}
       {task.resultMotion && <MotionFigure figure={task.resultMotion} />}
       {task.resultDiagram && <DiagramFigure figure={task.resultDiagram} />}
+      {task.resultSecant && <SecantFigure figure={task.resultSecant} />}
       {/* Kräfte (Schritt 3a-1): das fertige Freikörperbild bzw. bei der Gegenkraft die Kraft in der Szene */}
       {(task.resultForces ?? task.steps[0]?.forces) && <ForceFigure figure={task.resultForces ?? task.steps[0].forces!} />}
       {/* Federn (Schritt 3b-3): Kennlinie aus Diagramm oder Messreihe */}

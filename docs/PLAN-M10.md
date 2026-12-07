@@ -652,8 +652,20 @@ hell und dunkel), Pull Request. Größere Schritte werden bei Bedarf weiter gete
        darunter violett), Anzeige der Fläche bis dahin (dazu Weg und Ort, wo die Aufgabe danach fragt), Knopf „Fläche füllen“ (2,5 s; bei
        „Bewegung reduzieren“ gleich am Ende). In den Schritten nur das Diagramm ohne Dreieck und Fläche, Lösungen „über das Diagramm
        hinaus“ liegen außerhalb des gezeigten Ausschnitts. 12 Wissensfragen, 15 Rechenfehler, 17 Denkfehler, vier Lernkarten.
-     - **4a-2:** Sekante und Tangente: mittlere und momentane Geschwindigkeit an gekrümmten $x$-$t$-Kurven (Sekante zwischen zwei Zeitpunkten,
-       Tangente anlegen und Steigung ablesen), dasselbe für $a$ an $v(t)$; Bild zum Verschieben mit Sekante, die zur Tangente wird.
+     - **4a-2 (fertig, 07.12.2026, lokal ohne GitHub):** zweiter Baustein „Sekante und Tangente“ (Id `sekante-tangente`) mit zwei
+       Rechenarten, beide frei. Die Kurven sind Parabeln (gleichmäßig beschleunigt bzw. gleichmäßig wachsende oder sinkende
+       Beschleunigung) oder Sättigungskurven (Anfahren, die Beschleunigung wird kleiner); Punkte zum Ablesen liegen auf Gitterpunkten,
+       ebenso zwei Punkte auf jeder eingezeichneten Tangente. „sekante“: Grundlagen mittlere Geschwindigkeit bzw. Beschleunigung zwischen
+       zwei Zeitpunkten (Formel, ablesen); Vertiefung mit Umkehr (Vorzeichen, Weg statt Verschiebung) bzw. Achsen in km und min bzw. km/h
+       und s; Klausurniveau „wann ist die Tangente parallel zur Sekante“ (gleichmäßig: in der Mitte der Zeitspanne) und „Geschwindigkeit
+       am Ende aus der mittleren“ (aus dem Stand bzw. bis zum Stillstand das Doppelte). „tangente“: Grundlagen Steigung einer
+       eingezeichneten Tangente ($v$ an $x(t)$, $a$ an $v(t)$); Vertiefung „welche von drei Geraden ist die Tangente“ (Sekante, Tangente
+       an einer anderen Stelle, Gerade zum Ursprung) und Tangente nach der Umkehr; Klausurniveau Beschleunigung aus zwei Tangenten und
+       Anfahrbeschleunigung aus der Tangente bei $t = 0$ (umrechnen). Neues Bild „Sekante wird zur Tangente“ (`phys/secant.ts`,
+       `ui/phys/SecantFigure.tsx`) beim Ergebnis, frei nach „Richtig!“ und im Lösungsweg, auf Lernkarten: Regler „Punkt Q verschieben“
+       bzw. „Berührpunkt verschieben“, Knopf „Q an P heranführen“ (die Sekante dreht sich zur Tangente) bzw. „Tangente wandern lassen“
+       (parallel zur Sekante nur im Moment mit dem mittleren Wert), bei „Bewegung reduzieren“ gleich am Ende. 12 Wissensfragen,
+       7 Rechenfehler, 10 Denkfehler, vier Lernkarten.
    - **4b:** Diagramme umwandeln, Situation zuordnen, Messwerte auswerten.
 5. **Würfe**
    - **5a:** waagerecht und schief bei gleicher Höhe, Verständnisfragen; Bild „Wurf abspielen“ mit Winkelregler.
