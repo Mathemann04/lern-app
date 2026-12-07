@@ -4339,6 +4339,39 @@ Neue Entscheidungen unten anfügen.
     Exponentialfunktion in etwa 50 % statt wie früher im Baustein 20 % (Arkustangens 15 statt 25 %, Schwingungen 35 statt 55 %), bis
     M14-6 die Mischung gewichtet; drei Fehlertexte der Exponentialfunktion erwähnen die e-Form auch in Stufe 1 bis 3 (richtig, nur
     vorausschauend).
+- 07.12.2026: M5 Schritt 5a-2 Rechnungen zu „Eigenschaften und Kennwerte“ (Spur D, lokal ohne GitHub, Sitzung entschieden):
+  - **Zwei von fünf Aufgaben sind Rechnungen** (`WK_CALC_SHARES` 0,4 statt 0,25 wie bei den Werkstoffgruppen): Das Thema hat sechs
+    Rechenschemata mit eigenen Bildern; mit einem Viertel kämen sie neben 75 Wissensfragen zu selten dran.
+  - **„Werkstoff aus der Tabelle wählen“ über die Dichte** (leichtester bzw. passender Werkstoff für eine verlangte Ersparnis), nicht über
+    $\alpha$: Bei den weiteren Werkstoffen stehen typische Werte mit Spanne, eine Grenze bei der Ausdehnung wäre zu unsicher.
+  - **Stahl rechnet mit $\alpha$ von Eisen** und sagt das in der Aufgabe („Stahl ($\alpha$ wie bei Eisen)“); Bauteile wie Schienen und
+    Brückenträger sind aus Stahl, die Tabelle hat nur reines Eisen und Edelstahl.
+  - **Leiter und Metall passen zusammen:** Stromschienen, Zuleitungen, Kabeladern, Seile von Freileitungen und kilometerlange Drähte aus
+    Kupfer oder Aluminium (Stahl trägt in Seilen nur, er führt keinen Strom; nach der inhaltlichen Prüfung gestrichen), Silber und Gold nur
+    am Kontaktstreifen. Grund: Aufgaben sollen nach echter Technik aussehen (Vorrang „Qualität der Aufgaben“).
+  - **Bauteil und Werkstoff passen zusammen** (inhaltliche Prüfung): Je Werkstoff eine Liste der Bauteile, die es daraus gibt
+    (`PARTS_OF` in `ekDichte.ts`, `ids` an den Dingen in `ekAusdehnung.ts`); beim Werkstoffwechsel nur Bauteile, die es aus beiden gibt,
+    bei der Werkstoffwahl nur Werkstoffe, aus denen es das Bauteil gibt (Chrom fällt dort weg). Silber nur als Barren, Blei als
+    Ausgleichsgewicht, Abschirmplatte oder Barren, Keramik als Isolator, Scheibe oder Hülse; ein Schwimmer nur aus PE oder PP.
+  - **Titan in Rechnungen mit der Dichte:** Die Regel „keine Rechnung mit Dichten zwischen 4 und 6 g/cm³“ gilt für die Einteilung in
+    Leicht- und Schwermetall (REGELN-WERKSTOFFKUNDE.md). Rechnungen ohne Einteilung (Masse, Ersparnis, Werkstoffwahl) dürfen Titan
+    nehmen; dort fragt keine Aufgabe nach Leicht oder Schwer.
+  - **Temperaturen wie in Wirklichkeit:** Dünne Wände aus Glas, Kunststoff und Keramik haben zwischen ihren Oberflächen nur wenige Kelvin
+    (Fenster 1 K, Wassertank 1 bis 2 K, Beckenabdeckung 3 bis 6 K, Wärmetauscherrohr 2 bis 5 K); den großen Unterschied zwischen Raum
+    und Außenluft tragen die Luftschichten davor. Heiße Öfen fallen weg, weil die Tabelle $\lambda$ bei Raumtemperatur nennt.
+    Wärmeausdehnung: Kunststoffe nur bis zu ihrer Dauertemperatur (PE 70 °C, PP und PA 80 °C, PVC 60 °C), Invar nur bis 100 °C (darüber
+    dehnt es sich deutlich stärker als in der Tabelle).
+  - **„Schwimmt oder sinkt?“:** Falsche Antworten nur mit dem anderen Urteil. Ein Rechenfehler, der zufällig dasselbe Urteil ergibt,
+    kommt als Antwort nicht vor; sonst stünde dort eine richtige Antwort auf die Frage mit falschem Grund.
+  - **Wiedemann-Franz** nur mit Cu, Al, Mg, Ag und Au (dort liegt die Schätzung höchstens 15 % neben der Tabelle), vorwärts bei 20 °C,
+    rückwärts bei 27 °C ohne Aluminium (dort größer als 15 %); das Ergebnis nennt die Abweichung und „nur ungefähr“.
+  - **„Es sinkt ab“ statt „Es sinkt“:** Beide Sätze sind so gleich lang; sonst wäre die richtige Antwort beim Schwimmen oft die kürzeste
+    (Ratefallen-Test).
+  - **Folienaufgaben:** Die Erzeuger verwerfen eine Aufgabe, in der alle Zahlen einer Rechenaufgabe von den Folien desselben Gebiets stehen
+    (`avoidingSlideTasks`), ein Test prüft zusätzlich 1200 Aufgaben.
+  - **Angaben oben in Zeilen zu zweit** (wie in der Chemie mit `gathered`), sobald es mehr als zwei sind: In einer Zeile wurden vier und
+    mehr Werte am Handy abgeschnitten, auch nach dem Verkleinern.
+  - **Freileitung und Becken** kommen erst mit Bewegung in 5b; die Rechnungen zu Dichte zeigen bis dahin die Kennwert-Balken.
 - 07.12.2026: M10 Schritt 4a-2 (Diagramme: Sekante und Tangente, Spur B, lokal ohne GitHub, Sitzung entschieden).
   - **Eigener Baustein** „Sekante und Tangente“ (Id `sekante-tangente`) in der Tätigkeit „Diagramme“ mit zwei Rechenarten „sekante“ und
     „tangente“, beide frei. Wissensfragen in `bank/sekante.ts` (Nummern Stufe · 100 + 11 bis 14), Denkfehler mit der Vorsilbe `phys-mis-sek-`

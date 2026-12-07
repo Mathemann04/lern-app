@@ -1654,24 +1654,25 @@ const hebelParts: CoursePart[] = [
   { id: 'festigkeit', title: 'Festigkeit über der Zusammensetzung', levels: [1, 2, 3] },
 ]
 
-// Eigenschaften und Kennwerte (M5 Schritt 5a-1): Wissensfragen mit dem Bild „Kennwert-Balken“; Rechnungen kommen in 5a-2
+// Eigenschaften und Kennwerte (M5 Schritte 5a-1 und 5a-2): Wissensfragen mit dem Bild „Kennwert-Balken“, Rechnungen zu Dichte,
+// Wärmeausdehnung, Widerstand und Wärmeleitung mit den Bildern Stab, Leiter und Wand
 const eigenschaftenLevels: LevelPreview[] = [
   {
     level: 1,
     available: true,
-    title: 'Eigenschaften den vier Gruppen zuordnen, Härte, Zähigkeit und Elastizität, Metalle nach Dichte, Wärmeausdehnung, elektrischer und Wärmeleitfähigkeit ordnen, Leicht- oder Schwermetall, was schwimmt, warum Metall beim Erwärmen wächst, Freileitung und Gleise, Isolatoren, freie Elektronen, Eiswürfel und Kochtopf',
+    title: 'Eigenschaften den vier Gruppen zuordnen, Härte, Zähigkeit und Elastizität, Metalle nach Dichte, Wärmeausdehnung, elektrischer und Wärmeleitfähigkeit ordnen, Leicht- oder Schwermetall, was schwimmt, warum Metall beim Erwärmen wächst, Freileitung und Gleise, Isolatoren, freie Elektronen, Eiswürfel und Kochtopf; rechnen: Masse aus Dichte und Volumen, schwimmt es?, Längenänderung beim Erwärmen, Widerstand eines Drahts, Wärme durch eine Wand',
     examples: [String.raw`\rho = \frac{m}{V}`, String.raw`\kappa = \frac{1}{\rho_\text{el}}`],
   },
   {
     level: 2,
     available: true,
-    title: 'Fertigungsverfahren erkennen, Zahnrad mit hartem Rand und zähem Kern, Versagen und Festigkeit, Dichten quer durch Metall, Keramik und Kunststoff, Würfel aus Wolfram und Magnesium, Kunststoffe im Wasser trennen, doppelte Länge und Temperaturänderung in Kelvin, Invar, Querschnitt einer Aluminiumleitung, Widerstand eines Drahts, Wärmestrom durch eine Wand, Edelstahl gegen Eisen',
+    title: 'Fertigungsverfahren erkennen, Zahnrad mit hartem Rand und zähem Kern, Versagen und Festigkeit, Dichten quer durch Metall, Keramik und Kunststoff, Würfel aus Wolfram und Magnesium, Kunststoffe im Wasser trennen, doppelte Länge und Temperaturänderung in Kelvin, Invar, Querschnitt einer Aluminiumleitung, Widerstand eines Drahts, Wärmestrom durch eine Wand, Edelstahl gegen Eisen; rechnen: Ersparnis mit Umrechnen des Volumens, gleich schwere Teile, neue Länge nach dem Abkühlen, Querschnitt aus dem Durchmesser, Wärmestrom und Wärme über eine Zeit',
     examples: [String.raw`\Delta l = l_0\,\alpha\,\Delta T`, String.raw`R = \rho_\text{el}\,\frac{l}{A}`],
   },
   {
     level: 3,
     available: true,
-    title: 'Werkstoff für ein Bauteil wählen, Ersparnis beim Wechsel von Eisen zu Aluminium, Schiff aus Stahl, Titan im Flugzeug, Stahlbolzen in Aluminium, Fugen in Brücken, Freileitung montieren, Querschnitt und Masse beim Leiterwechsel, Einheit des spezifischen Widerstands, Wiedemann-Franz: wofür und mit welcher Temperatur',
+    title: 'Werkstoff für ein Bauteil wählen, Ersparnis beim Wechsel von Eisen zu Aluminium, Schiff aus Stahl, Titan im Flugzeug, Stahlbolzen in Aluminium, Fugen in Brücken, Freileitung montieren, Querschnitt und Masse beim Leiterwechsel, Einheit des spezifischen Widerstands, Wiedemann-Franz: wofür und mit welcher Temperatur; rechnen: Werkstoff tauschen, leichtester Werkstoff für ein Ziel, Spanne zwischen Sommer und Winter, wann ein Spalt sich schließt, Leiterwechsel mit Masse, Wanddicke rückwärts, gleich gut dämmende Wände, Wiedemann-Franz in beide Richtungen',
     examples: [String.raw`\lambda = L\,\kappa\,T`, String.raw`Q = \lambda\,A\,\frac{\Delta T}{\Delta x}\,t`],
   },
 ]
@@ -2586,11 +2587,11 @@ export const SUBJECTS: readonly Subject[] = [
             focus: true,
             parts: gruppenParts,
           },
-          // spielbar seit Schritt 5a-1 (Wissensfragen; Rechnungen folgen in 5a-2)
+          // spielbar seit Schritt 5a-1 (Wissensfragen), Rechnungen seit 5a-2
           {
             id: WK_EIGENSCHAFTEN,
             title: 'Eigenschaften und Kennwerte',
-            description: 'Vier Gruppen von Eigenschaften, Festigkeit, Härte, Elastizität und Zähigkeit, Dichte, Wärmeausdehnung, elektrische Leitfähigkeit und Wärmeleitung mit ihren Reihenfolgen',
+            description: 'Vier Gruppen von Eigenschaften, Festigkeit, Härte, Elastizität und Zähigkeit, Dichte, Wärmeausdehnung, elektrische Leitfähigkeit und Wärmeleitung mit ihren Reihenfolgen und Rechnungen',
             icon: 'materialTree',
             cards: WK_EIGENSCHAFTEN,
             levels: eigenschaftenLevels,

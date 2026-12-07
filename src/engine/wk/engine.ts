@@ -28,6 +28,10 @@ import { ZUG_CONVERT_GENERATORS } from './generators/zugUmrechnen.ts'
 import { ZUG_COMPARE_GENERATORS } from './generators/zugVergleich.ts'
 import { ZUG_TRUE_GENERATORS } from './generators/zugWahre.ts'
 import { ZUG_TAP_GENERATORS } from './generators/zugTippen.ts'
+import { EK_AUSDEHNUNG_GENERATORS } from './generators/ekAusdehnung.ts'
+import { EK_DICHTE_GENERATORS } from './generators/ekDichte.ts'
+import { EK_LEITUNG_GENERATORS } from './generators/ekLeitung.ts'
+import { avoidingSlideTasks, withGivenRows } from './generators/ekShared.ts'
 import { EIGENSCHAFTEN_MISCONCEPTIONS } from './misconceptions/eigenschaften.ts'
 import { EIGENSCHAFTEN_WHY } from './misconceptions/eigenschaftenWhy.ts'
 import { GRUPPEN_MISCONCEPTIONS } from './misconceptions/gruppen.ts'
@@ -49,13 +53,15 @@ export const WK_CALC_SHARE = 0.25
 // Klausuraufgabe), jede zweite neue Aufgabe ist eine davon
 // Ebenso „Hebelgesetz und Gefüge“ (Schritt 3a-1): Das Thema ist vor allem Rechnen, zwei von drei neuen Aufgaben sind Rechnungen
 // „Zugversuch“ (Schritt 4a-1): Rechnungen und Antippen in der σ-ε-Kurve tragen das Thema wie die Ableseaufgaben, jede zweite
-export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdiagramme': 0.5, 'wk-hebelgesetz': 2 / 3, 'wk-zugversuch': 0.5 }
+// „Eigenschaften und Kennwerte“ (Schritt 5a-2): sechs Rechenschemata der Vorlesung neben vielen Wissensfragen, zwei von fünf
+export const WK_CALC_SHARES: Readonly<Record<string, number>> = { 'wk-zustandsdiagramme': 0.5, 'wk-hebelgesetz': 2 / 3, 'wk-zugversuch': 0.5, 'wk-eigenschaften': 0.4 }
 
 const GENERATORS: Readonly<Record<string, readonly WkGenerator[]>> = {
   'wk-gruppen': GRUPPEN_GENERATORS,
   'wk-zustandsdiagramme': [...ZUSTAND_GENERATORS, ...ZUSTAND_TAP_GENERATORS, ...ZUSTAND_LABEL_GENERATORS],
   'wk-hebelgesetz': [...HEBEL_GENERATORS, ...HEBEL_WEG_GENERATORS, ...PROZENT_GENERATORS, ...GEFUEGE_BILD_GENERATORS, ...FESTIGKEIT_GENERATORS],
   'wk-zugversuch': [...ZUG_HOOKE_GENERATORS, ...ZUG_TAP_GENERATORS, ...ZUG_MESSWERTE_GENERATORS, ...ZUG_ABLESEN_GENERATORS, ...ZUG_MACHINE_GENERATORS, ...ZUG_PROBEN_GENERATORS, ...ZUG_CONVERT_GENERATORS, ...ZUG_COMPARE_GENERATORS, ...ZUG_TRUE_GENERATORS],
+  'wk-eigenschaften': withGivenRows(avoidingSlideTasks([...EK_DICHTE_GENERATORS, ...EK_AUSDEHNUNG_GENERATORS, ...EK_LEITUNG_GENERATORS])),
 }
 
 export const WK_CALCS = calcRegistry('wk', GENERATORS as Readonly<Record<string, readonly CalcGenerator[]>>)

@@ -7,6 +7,7 @@ import { MACHINE_NAMES, MACHINE_PARTS, type MachinePart, isMachinePart, numberOr
 import { WRONG_STRENGTHS, type WrongStrength, strengthBands, strengthCurve, strengthShape } from './strength.ts'
 import { LAYOUT_COUNT, type Structure, WRONG_STRUCTURES, type WrongStructure, coolingStages, structureAt, structureText, wrongStructure } from './structure.ts'
 import { type PropertyFigure, propertyFigure } from './propertyBars.ts'
+import { type ConductorFigure, type RodFigure, type WallFigure, conductorFigure, rodFigure, wallFigure } from './propertySketches.ts'
 import { type MarkKind, type Probe, roundProbe } from './specimen.ts'
 import { IN_LUPE, TENSILE_CLASS_NAMES, type TensilePointKind, type TensileSpec, parseTensileSpec, pointsOf, rasterOf, sortPoints, tensileLayout, tensileSpecId } from './tensile.ts'
 import {
@@ -55,6 +56,7 @@ const T = String.raw
 // - „wk-vg:<A>,<B>“, „wk-wkl:<Klassen>,v<n>“, „wk-bruch:<Art>“, „wk-ws:<Kennwerte>,z<Z>“ (Schritt 4b-2): zwei Kurven vergleichen,
 //   drei Werkstoffklassen schematisch, Spröd- und Verformungsbruch, Nenn- und wahre Spannung (bei compareFigure usw.).
 // - „wk-kw:<Größe>,<Werkstoffe>“ (Schritt 5a-1): Kennwert-Balken aus der Kennwerttabelle (propertyBars.ts).
+// - „wk-stab:…“, „wk-leiter:…“, „wk-wand:…“ (Schritt 5a-2): Stab vor und nach dem Erwärmen, Leiter, Wand (propertySketches.ts).
 // Eine unbekannte Id oder ein unbekannter Zusatz ergibt undefined (Tests prüfen alle Ids der Fragen, Rechnungen und Karten).
 
 // ---------------------------------------------------------------- Baum der Werkstoffgruppen
@@ -1338,8 +1340,11 @@ export type WkFigure =
   | FractureFigure
   | TrueStressFigure
   | PropertyFigure
+  | RodFigure
+  | ConductorFigure
+  | WallFigure
 
-export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm|pr|kv|vg|wkl|bruch|ws|kw)(:|$)/.test(id)
+export const isWkFigureId = (id: string) => /^wk-(baum|dichte|zeit|zd|ak|hebel|gf|rm|zv|zpm|pr|kv|vg|wkl|bruch|ws|kw|stab|leiter|wand)(:|$)/.test(id)
 
 export function wkFigureById(id: string): WkFigure | undefined {
   const colon = id.indexOf(':')
@@ -1381,6 +1386,12 @@ export function wkFigureById(id: string): WkFigure | undefined {
                                     ? trueStressFigure
                                     : name === 'wk-kw'
                                       ? propertyFigure
-                                      : null
+                                      : name === 'wk-stab'
+                                        ? rodFigure
+                                        : name === 'wk-leiter'
+                                          ? conductorFigure
+                                          : name === 'wk-wand'
+                                            ? wallFigure
+                                            : null
   return build?.(id, args) ?? undefined
 }
