@@ -169,19 +169,22 @@ export const LIMIT_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly 
 }
 
 // Funktionen (M13 Schritt 5a-1): „Umkehrfunktion“, seit Schritt 5a-3 „Definitionsbereich und Wertemenge“, seit Schritt 5b-1
-// „Graph ablesen“
+// „Graph ablesen“; seit M14 Schritt 4 ist „Graph ablesen“ geteilt: „ablesen“ sind nur noch die Schwingungen (Id und Nummern
+// bleiben), dazu „Arkustangens ablesen“ (ab Stufe 3) und „Exponentialfunktion ablesen“ (seit M14-4 in allen Stufen)
 export const FUNCTION_BLOCKS: readonly Block[] = [
   { id: 'umkehr', title: 'Umkehrfunktion', note: 'umkehrbar zeigen, nach x auflösen, x und y vertauschen, Definitions- und Wertebereich tauschen, mit e, ln, Wurzeln und Brüchen', group: 'fkt-bausteine' },
   { id: 'bereiche', title: 'Definitionsbereich und Wertemenge', note: 'Bedingungen aufschreiben, Ungleichungen lösen (auch quadratisch und mit Brüchen), schneiden; Wertemenge über die Ränder und über die Umkehrfunktion', group: 'fkt-bausteine' },
-  { id: 'ablesen', title: 'Graph ablesen', note: 'Schwingungen: Ruhelage, Amplitude, Periode, Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel, Sinus- und Kosinusform; Arkustangens mit Asymptoten', group: 'fkt-bausteine' },
+  { id: 'ablesen', title: 'Schwingungen ablesen', note: 'Ruhelage, Amplitude, Periode, Kreisfrequenz, Laufzeitdifferenz und Phasenwinkel, Sinus- und Kosinusform ineinander umrechnen', group: 'fkt-bausteine' },
+  { id: 'arkustangens', title: 'Arkustangens ablesen', note: 'Asymptoten und Mitte, Faktor vor dem Arkustangens, Verschiebung nach rechts oder links, die passende Formel', group: 'fkt-bausteine' },
+  { id: 'exponential', title: 'Exponentialfunktion ablesen', note: 'r mal 2 hoch ax plus b: Asymptote, Wert bei x = 0, Verdopplung oder Halbierung des Abstands; in die e-Funktion umrechnen', group: 'fkt-bausteine' },
 ]
 
 export const FUNCTION_PLAYABLE_COMBOS: Readonly<Record<1 | 2 | 3 | 4 | 5, readonly string[]>> = {
-  1: ['umkehr', 'bereiche', 'ablesen'],
-  2: ['umkehr', 'bereiche', 'ablesen'],
-  3: ['umkehr', 'bereiche', 'ablesen'],
-  4: ['umkehr', 'bereiche', 'ablesen'],
-  5: ['umkehr', 'bereiche', 'ablesen'],
+  1: ['umkehr', 'bereiche', 'ablesen', 'exponential'],
+  2: ['umkehr', 'bereiche', 'ablesen', 'exponential'],
+  3: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
+  4: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
+  5: ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'],
 }
 
 // Funktion untersuchen (M13 Schritt 6a-1): Funktionen „gebrochen-rational“ (seit 7a Polynome und e-Funktion für Tangenten, seit 8a-1
@@ -595,4 +598,8 @@ export const BLOCK_CODES: Readonly<Record<string, number>> = {
   tangenten: 91,
   // M13 Schritt 8a-1: Kurvendiskussion mit e und ln („diskussion.3-4711“; Funktion und Fragen aus der Nummer, curve/discTasks.ts)
   diskussion: 92,
+  // M14 Schritt 4: „Graph ablesen“ geteilt, Arkustangens und Exponentialfunktion mit eigenen Nummern („arkustangens.3-4711“,
+  // „exponential.3-4711“); die Schwingungen behalten „ablesen“
+  arkustangens: 93,
+  exponential: 94,
 }

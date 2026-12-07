@@ -4305,3 +4305,37 @@ Neue Entscheidungen unten anfügen.
     nennen Hinweise, Erklärungen und der Fehlertext „Gelenk am Ganzen“ die schon bekannten Kräfte aus $H$ mit; die Lernkarte sagt
     „nur auf einem Loslager“. Neue Tests zählen die Unbekannten bei „Womit anfangen?“ und „Wie geht es weiter?“ selbst und prüfen
     Frage und richtige Antwort beim Freischneiden des eingehängten Teils.
+- 07.12.2026: M14 Schritt 4 „Funktionen“ (Spur A, lokal ohne GitHub, Sitzung entschieden):
+  - **Ids:** „Umkehrfunktionen“ behält `funktionen` (Fortschritt, Stufe, Auswahl und alte Adressen der Tätigkeit bleiben dort); neu
+    `grundbegriffe`, `exp-log`, `trig-funktionen` (die Ids aus M14-1). Die neuen Themen zeigen die Stufe der Tätigkeit, bis man selbst eine
+    wählt.
+  - **Graph ablesen in drei Bausteinen:** `ablesen` heißt „Schwingungen ablesen“ und baut nur noch Schwingungen (alte Nummern bleiben
+    dieselben Aufgaben; dafür verbraucht der Zufall ab Stufe 3 einen Wert wie früher die Wahl der Art). Neu `arkustangens` (Code 93, ab
+    Stufe 3) und `exponential` (Code 94) mit eigenem Zufall je Baustein. Alte Nummern `ablesen.3-…` bis `ablesen.5-…`, die früher einen
+    Arkustangens oder eine Exponentialfunktion zeigten, zeigen jetzt eine Schwingung; gespeichert sind nur Formen und Fortschritt, nicht
+    die Aufgaben, also geht nichts verloren. Ohne Auswahl zieht das Thema Trigonometrische Funktionen ab Stufe 3 etwa 30 % Arkustangens
+    (`WEIGHT` 3/7), wie früher der Anteil im Baustein.
+  - **Exponentialfunktion in allen fünf Stufen,** weil das Thema sonst erst ab Stufe 4 spielbar wäre: Stufe 1 Asymptote und Wert bei
+    x = 0 (eins von beiden oder beide), Graph über der Asymptote; Stufe 2 dazu Verdopplung bzw. Halbierung des Abstands; Stufe 3 auch unter
+    der Asymptote (r negativ); Stufe 4 wie bisher und wie die Klausur (gleiche Zufallszüge, damit Klausuraufgabe 2 unverändert bleibt), in
+    35 % mit e-Form statt k; Stufe 5 mit e-Form, in 40 % ohne eigene Frage zur Asymptote oder zum Startwert (für die Abwechslung).
+  - **Grundbegriffe** hat vorerst nur „Definitionsbereich und Wertemenge“ (nur geführt). Der Baustein steht weiter auch in
+    Umkehrfunktionen, weil Klausuraufgabe 3 beides zusammen übt; Monotonie, Symmetrie, Verkettung, Verschieben und Strecken stehen unter
+    „Kommt noch“. Exponential- und Trigonometrische Funktionen nennen dort die übrigen Aufgaben (e- und ln-Funktion bzw. Terme und
+    Gleichungen mit Winkel- und Hyperbelfunktionen, bis dahin in Terme umformen und Gleichungen lösen).
+  - **Klausuraufgabe 2 übt zwei Themen gemischt** wie Aufgabe 7: Schwingungen und Arkustangens aus den Trigonometrischen Funktionen,
+    die Exponentialfunktion aus Exponential- und Logarithmusfunktionen, auf Stufe 4. „Themen mischen“ wählt das Thema nach der Zahl der
+    Bausteine, darum kommt die Exponentialfunktion in etwa der Hälfte der Aufgaben (in den Klausuren seltener); genauer mit M14-6.
+  - **Typische Fehler je Thema nach Vorsilben getrennt** (anders als bei Grenzwerten und Kurven, weil die Fehler hier sauber zu den
+    Bausteinen gehören): `fkt-gr-ex-` bei Exponential- und Logarithmusfunktionen, die übrigen `fkt-gr-` bei den Trigonometrischen
+    Funktionen, alle anderen `fkt-` bei Umkehrfunktionen und Grundbegriffe. Der Lernkarten-Ordner „Funktionen“ bleibt bis M14-7 gemeinsam.
+  - **Nach der unabhängigen Prüfung** (alle 5694 alten Schwingungs-Nummern bis 1500 je Stufe unverändert, Klausuraufgabe 2 bei 3000
+    Startwerten gleich, je Stufe 1500 Exponential-Aufgaben ohne gleichwertige falsche Antwort): drei Fehler behoben. Fehlt die Frage nach
+    der Asymptote, las der Schritt „Faktor“ $b$ nirgends ab, und ohne Frage nach $r$ nannte die e-Form $c = r$ ohne Herleitung; jetzt
+    liest der nächste Schritt den Wert selbst ab (Test). Die Lernkarte „Exponentialfunktion ablesen und umrechnen“ bekam zufällige Schritte
+    (ihr Beispiel begann ohne Asymptote); Lernkarten bauen die Exponentialfunktion jetzt immer mit allen Schritten der Stufe, die Karte gilt
+    ab Stufe 1. Die Fehler aus „Grenzwerte“ beim Verhalten am Rand (`EDGE_LIMIT_IDS`, acht `lim-…`) fehlten schon vorher in der Liste von
+    „Funktionen“; sie stehen jetzt bei Umkehrfunktionen und Grundbegriffe. Bewusst so gelassen: Klausuraufgabe 2 übt die
+    Exponentialfunktion in etwa 50 % statt wie früher im Baustein 20 % (Arkustangens 15 statt 25 %, Schwingungen 35 statt 55 %), bis
+    M14-6 die Mischung gewichtet; drei Fehlertexte der Exponentialfunktion erwähnen die e-Form auch in Stufe 1 bis 3 (richtig, nur
+    vorausschauend).

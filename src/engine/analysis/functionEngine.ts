@@ -12,21 +12,29 @@ import { type InverseTask, buildInverseTask } from './inverseTasks.ts'
 import { type DomainTask, buildDomainTask } from './domainTasks.ts'
 import { PARAM_REF, paramEnv } from './param.ts'
 import { prepareWaveFree } from './waveFree.ts'
-import { type WaveTask, buildWaveTask } from './waveTasks.ts'
+import { type WaveTask, buildWaveTask, isWaveBlock } from './waveTasks.ts'
 
 // Engine der Tätigkeit „Funktionen“ (M13 Schritt 5a-1) für die Oberfläche (ui/courseEngines.ts): Bausteine
 // „Umkehrfunktion“ (Nummern „umkehr.3-4711“) und seit M13 Schritt 5a-3 „Definitionsbereich und Wertemenge“
 // („bereiche.3-4711“, domainTasks.ts), seit Schritt 5b-1 „Graph ablesen“ („ablesen.3-4711“, waveTasks.ts; frei: die
 // gefragten Werte in Kästchen, waveFree.ts). Freier Modus: die Umkehrfunktion f^{-1}(x) eintippen; jede
 // gleichwertige Form zählt (geprüft im Definitionsbereich von f^{-1}). Aufgaben zu Definitionsbereich und Wertemenge gehen
-// im freien Modus geführt (hasFunctionFreeTask), wie Wissensfragen in Chemie.
+// im freien Modus geführt (hasFunctionFreeTask), wie Wissensfragen in Chemie. Seit M14 Schritt 4 ist „Graph ablesen“ geteilt in
+// Schwingungen („ablesen.3-4711“), Arkustangens („arkustangens.3-4711“, ab Stufe 3) und Exponentialfunktion
+// („exponential.3-4711“); die Bausteine verteilen sich auf die Themen Grundbegriffe, Umkehrfunktionen, Exponential- und
+// Logarithmusfunktionen sowie Trigonometrische, Arkus- und Hyperbelfunktionen (ui/catalog.ts).
 
-export const FUNCTION_BLOCK_IDS = ['umkehr', 'bereiche', 'ablesen'] as const
+export const FUNCTION_BLOCK_IDS = ['umkehr', 'bereiche', 'ablesen', 'arkustangens', 'exponential'] as const
 export type FunctionBlock = (typeof FUNCTION_BLOCK_IDS)[number]
+
+// Baustein ab einer Stufe (sonst ab Stufe 1) und Gewicht beim Ziehen (sonst 1): der Arkustangens neben den Schwingungen etwa
+// so oft wie bis M14 Schritt 4 im gemeinsamen Baustein (30 %)
+const FIRST_LEVEL: Partial<Record<FunctionBlock, Level>> = { arkustangens: 3 }
+const WEIGHT: Partial<Record<FunctionBlock, number>> = { arkustangens: 3 / 7 }
 
 export type FunctionTask = InverseTask | DomainTask | WaveTask
 const isDomainRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === 'bereiche'
-const isWaveRef = (ref: TaskRef) => seedBlock(ref.seed)?.block === 'ablesen'
+const isWaveRef = (ref: TaskRef) => isWaveBlock(seedBlock(ref.seed)?.block)
 
 export function buildFunctionTask(ref: TaskRef): FunctionTask {
   // Nummern ohne Baustein bauen eine Umkehrfunktion
@@ -40,9 +48,12 @@ export const planFunctionTask = (ref: TaskRef): GuidedTaskBase => buildFunctionT
 export const functionForm = (ref: TaskRef): string => buildFunctionTask(ref).form
 export const functionExampleLatex = (ref: TaskRef): string => buildFunctionTask(ref).functionLatex
 
-export function nextFunctionSeed(_level: Level, parts?: ReadonlySet<string>): number {
-  const chosen = FUNCTION_BLOCK_IDS.filter((id) => !parts || parts.has(id))
-  const block = chosen.length > 0 ? chosen[Math.floor(Math.random() * chosen.length)] : FUNCTION_BLOCK_IDS[0]
+// Baustein unter den angekreuzten, die es in der Stufe gibt (gewichtet); ohne solche die Umkehrfunktion
+export function nextFunctionSeed(level: Level, parts?: ReadonlySet<string>): number {
+  const chosen = FUNCTION_BLOCK_IDS.filter((id) => (!parts || parts.has(id)) && level >= (FIRST_LEVEL[id] ?? 1))
+  const total = chosen.reduce((sum, id) => sum + (WEIGHT[id] ?? 1), 0)
+  let rest = Math.random() * total
+  const block = chosen.find((id) => (rest -= WEIGHT[id] ?? 1) < 0) ?? chosen.at(-1) ?? FUNCTION_BLOCK_IDS[0]
   return blockSeed(block, randomSeed())
 }
 

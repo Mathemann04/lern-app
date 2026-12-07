@@ -8,15 +8,18 @@ import { isMathTask } from '../engine/guided/types.ts'
 import { chemCourseEngine } from '../engine/chem/engine.ts'
 import { physCourseEngine } from '../engine/phys/engine.ts'
 import { ratDiv } from '../engine/rational.ts'
-import { type Block, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
+import { type Block, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS } from '../engine/tasks/blocks.ts'
 import { LEVELS, seedBlock } from '../engine/tasks/taskNumber.ts'
 import {
   ATOMBAU,
   AVAILABLE_COURSES,
+  BASICS,
   CURVE,
   DERIVATIVES,
   DETERMINANTS,
+  EXP_LOG,
   FRACTIONS,
+  FUNCTIONS,
   HOSPITAL,
   LIMITS,
   MATRICES,
@@ -25,6 +28,7 @@ import {
   SUBJECTS,
   SYSTEMS,
   TANGENTS,
+  TRIG,
   VECTORS,
   activityOf,
   areaById,
@@ -351,14 +355,15 @@ describe('Gliederung von Mathe (M14 Schritt 1)', () => {
       'Lineare Algebra und analytische Geometrie',
     ])
     // 29 Themen, davon die Tätigkeiten spielbar (sie behalten ihre Ids, damit der Fortschritt bleibt), seit Schritt 2 dazu die
-    // Themen aus „Matrizen und Gleichungssysteme“, seit Schritt 3 die aus „Grenzwerte“ und „Funktion untersuchen“
+    // Themen aus „Matrizen und Gleichungssysteme“, seit Schritt 3 die aus „Grenzwerte“ und „Funktion untersuchen“, seit Schritt 4 die
+    // aus „Funktionen“
     const all = mathe.areas.flatMap((a) => a.courses)
     expect(all).toHaveLength(29)
     const byArea = Object.fromEntries(mathe.areas.map((a) => [a.id, a.courses.filter(isCourseAvailable).map((c) => c.id)]))
     expect(byArea).toEqual({
       'mathe-grundlagen': [],
       grundlagen: ['brueche', 'umstellen'],
-      'funktionen-graphen': ['funktionen', 'rationale-funktionen'],
+      'funktionen-graphen': ['grundbegriffe', 'funktionen', 'rationale-funktionen', 'exp-log', 'trig-funktionen'],
       'grenzwerte-stetigkeit': ['grenzwerte', 'einseitig'],
       differentialrechnung: ['ableiten', 'hospital', 'tangenten', 'untersuchen'],
       integralrechnung: [],
@@ -425,6 +430,7 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     [MATRICES, MATRIX_BLOCKS, MATRIX_PLAYABLE_COMBOS],
     [LIMITS, LIMIT_BLOCKS, LIMIT_PLAYABLE_COMBOS],
     [CURVE, CURVE_BLOCKS, CURVE_PLAYABLE_COMBOS],
+    [FUNCTIONS, FUNCTION_BLOCKS, FUNCTION_PLAYABLE_COMBOS],
   ]
   const comboKey = (combo: readonly string[]) => [...combo].sort().join('+')
 
@@ -469,17 +475,56 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     expect(notes(RATIONAL)).not.toMatch(/ e und ln|bei e /)
   })
 
+  it('teilt „Funktionen“ in Grundbegriffe, Umkehrfunktionen, Exponential- und Logarithmusfunktionen und Trigonometrische Funktionen (M14 Schritt 4)', () => {
+    const of = sourced.filter((c) => c.source!.activity === FUNCTIONS).map((c) => [c.id, c.title, courseById(c.id)!.area.id, c.source!.blocks])
+    expect(of).toEqual([
+      [BASICS, 'Grundbegriffe', 'funktionen-graphen', ['bereiche']],
+      [FUNCTIONS, 'Umkehrfunktionen', 'funktionen-graphen', ['umkehr', 'bereiche']],
+      [EXP_LOG, 'Exponential- und Logarithmusfunktionen', 'funktionen-graphen', ['exponential']],
+      [TRIG, 'Trigonometrische, Arkus- und Hyperbelfunktionen', 'funktionen-graphen', ['ablesen', 'arkustangens']],
+    ])
+    expect(areaById('funktionen-graphen')!.area.courses.map((c) => c.id)).toEqual([BASICS, FUNCTIONS, RATIONAL, EXP_LOG, TRIG])
+    // Graph ablesen in drei Bausteinen; Arkustangens gibt es erst ab Stufe 3
+    expect(courseById(TRIG)!.course.parts!.map((p) => [p.id, p.levels])).toEqual([
+      ['ablesen', [1, 2, 3, 4, 5]],
+      ['arkustangens', [3, 4, 5]],
+    ])
+    // Definitionsbereich und Wertemenge nur geführt; was noch fehlt, sagt „Kommt noch“
+    expect(courseById(BASICS)!.course.free).toBe(false)
+    for (const id of [FUNCTIONS, EXP_LOG, TRIG]) expect(courseById(id)!.course.free, id).toBe(true)
+    for (const id of [BASICS, EXP_LOG, TRIG]) expect(courseById(id)!.course.later, id).toBeTruthy()
+    // die Stufen der Umkehrfunktionen nennen keine Graphen mehr, die der anderen Themen nur ihren Stoff
+    const titles = (id: string) => courseById(id)!.course.levels.map((l) => l.title).join(' ')
+    expect(titles(FUNCTIONS)).not.toMatch(/Schwingung|Arkustangens|ablesen/)
+    expect(titles(BASICS)).not.toMatch(/umkehren|Schwingung|ablesen/)
+    expect(titles(EXP_LOG)).not.toMatch(/Schwingung|Arkustangens|Definitionsbereich/)
+    expect(titles(TRIG)).not.toMatch(/Exponential|e-Funktion|Definitionsbereich/)
+    // typische Fehler je Thema nach Vorsilben getrennt
+    const errors = (id: string) => ERRORS_BY_COURSE[id]!.map((e) => e.id)
+    expect(errors(EXP_LOG).every((e) => e.startsWith('fkt-gr-ex-'))).toBe(true)
+    expect(errors(TRIG).every((e) => e.startsWith('fkt-gr-') && !e.startsWith('fkt-gr-ex-'))).toBe(true)
+    expect(errors(FUNCTIONS).some((e) => e.startsWith('fkt-gr-'))).toBe(false)
+    expect(errors(BASICS)).toEqual(errors(FUNCTIONS))
+    const all = [...errors(EXP_LOG), ...errors(TRIG), ...errors(FUNCTIONS)]
+    expect(new Set(all).size).toBe(all.length)
+    expect(errors(EXP_LOG).length).toBeGreaterThan(5)
+    expect(errors(TRIG).length).toBeGreaterThan(10)
+  })
+
   it('keine Aufgabe geht verloren: jede Menge von Bausteinen der Tätigkeit steht in genau einem Thema, jedes Thema hat alle fünf Stufen', () => {
     for (const [activity, blocks, combos] of ACTIVITIES) {
       const topics = sourced.filter((c) => c.source!.activity === activity)
-      // jeder Baustein in mindestens einem Thema (bei „Grenzwerte“ und „Matrizen“ in genau einem)
+      // jeder Baustein in mindestens einem Thema (bei „Grenzwerte“ und „Matrizen“ in genau einem; bei „Funktionen“ steht
+      // „Definitionsbereich und Wertemenge“ in Grundbegriffe und Umkehrfunktionen)
       const offered = topics.flatMap((c) => c.source!.blocks)
       expect([...new Set(offered)].sort(), activity).toEqual(blocks.map((b) => b.id).sort())
-      if (activity !== CURVE) expect(offered.length, activity).toBe(blocks.length)
+      if (activity !== CURVE && activity !== FUNCTIONS) expect(offered.length, activity).toBe(blocks.length)
+      if (activity === FUNCTIONS) expect(offered.length, activity).toBe(blocks.length + 1)
       for (const level of LEVELS) {
         const all = combos[level].map((combo) => comboKey(combo.split('+')))
         const split = topics.flatMap((c) => (c.blockCombos![level] ?? []).map(comboKey))
-        expect([...split].sort(), `${activity} Stufe ${level}`).toEqual([...all].sort())
+        const once = activity === FUNCTIONS ? [...new Set(split)] : split
+        expect([...once].sort(), `${activity} Stufe ${level}`).toEqual([...all].sort())
       }
       for (const course of topics) {
         // Kästchen genau die Bausteine der Quelle, in der Reihenfolge der Tätigkeit
@@ -547,6 +592,15 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     expect(courseForBlock(RATIONAL, 'diskussion')).toBe(CURVE)
     expect(courseForBlock(TANGENTS, 'asymptoten')).toBe(RATIONAL)
     expect(courseForBlock(RATIONAL, 'luecken')).toBe(RATIONAL)
+    // M14 Schritt 4: Graph ablesen nach Baustein; „Definitionsbereich und Wertemenge“ bleibt in Umkehrfunktionen
+    expect(courseForBlock(FUNCTIONS, 'ablesen')).toBe(TRIG)
+    expect(courseForBlock(FUNCTIONS, 'arkustangens')).toBe(TRIG)
+    expect(courseForBlock(FUNCTIONS, 'exponential')).toBe(EXP_LOG)
+    expect(courseForBlock(FUNCTIONS, 'umkehr')).toBe(FUNCTIONS)
+    expect(courseForBlock(FUNCTIONS, 'bereiche')).toBe(FUNCTIONS)
+    expect(courseForBlock(BASICS, 'bereiche')).toBe(BASICS)
+    expect(courseForBlock(BASICS, 'umkehr')).toBe(FUNCTIONS)
+    expect(courseForBlock(TRIG, 'exponential')).toBe(EXP_LOG)
     // Themen ohne Quelle und unbekannte Bausteine bleiben, wo sie sind
     expect(courseForBlock(VECTORS, 'skalar')).toBe(VECTORS)
     expect(courseForBlock(MATRICES, 'skalar')).toBe(MATRICES)
@@ -566,18 +620,25 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     expect(savedLevel(courseById(ONE_SIDED)!.course, { [LIMITS]: 2 })).toBe(2)
     expect(savedLevel(courseById(RATIONAL)!.course, { [CURVE]: 3 })).toBe(3)
     expect(savedLevel(courseById(TANGENTS)!.course, { [CURVE]: 5, [TANGENTS]: 1 })).toBe(1)
+    // M14 Schritt 4: die Stufe von „Funktionen“ (Id bleibt bei Umkehrfunktionen)
+    for (const id of [BASICS, EXP_LOG, TRIG]) expect(savedLevel(courseById(id)!.course, { [FUNCTIONS]: 4 }), id).toBe(4)
+    expect(savedLevel(courseById(FUNCTIONS)!.course, { [FUNCTIONS]: 2 })).toBe(2)
   })
 
   it('Klausur-Überblick verweist auf die neuen Themen; die Lernkarten teilen sich bis M14-7 einen Ordner je Tätigkeit', () => {
     const practice = Object.fromEntries(mathe.examBlocks!.blocks.map((b) => [b.task, b.practice?.course]))
     expect([practice[8], practice[9], practice[10], practice[12], practice[13]]).toEqual([MATRICES, VECTORS, SYSTEMS, MATRICES, DETERMINANTS])
-    expect([practice[1], practice[5], practice[6]]).toEqual([RATIONAL, TANGENTS, CURVE])
+    expect([practice[1], practice[3], practice[5], practice[6]]).toEqual([RATIONAL, FUNCTIONS, TANGENTS, CURVE])
+    // Aufgabe 2 (M14 Schritt 4) übt Schwingungen, Arkustangens und Exponentialfunktion aus zwei Themen gemischt
+    const task2 = mathe.examBlocks!.blocks.find((b) => b.task === 2)!
+    expect(task2.practice).toBeNull()
+    expect(task2.topics).toEqual([{ course: TRIG, parts: ['ablesen', 'arkustangens'] }, { course: EXP_LOG, parts: ['exponential'] }])
     // Aufgabe 7 übt zwei Themen gemischt (topics)
     const task7 = mathe.examBlocks!.blocks.find((b) => b.task === 7)!
     expect(task7.practice).toBeNull()
     expect(task7.topics).toEqual([{ course: LIMITS, parts: ['kuerzen'] }, { course: HOSPITAL, parts: ['hospital', 'umformen'] }])
     for (const block of mathe.examBlocks!.blocks) {
-      expect(block.where, block.title).not.toMatch(/Matrizen und Gleichungssysteme|Funktion untersuchen|^Grenzwerte$/)
+      expect(block.where, block.title).not.toMatch(/Matrizen und Gleichungssysteme|Funktion untersuchen|^Grenzwerte$|^Funktionen/)
       // die Bausteine von „Bausteine üben“ gibt es im genannten Thema
       for (const { course, parts } of [...(block.practice ? [block.practice] : []), ...(block.topics ?? [])]) {
         const ids = (courseById(course)!.course.parts ?? []).map((p) => p.id)
@@ -587,12 +648,15 @@ describe('Themen als Auswahl von Bausteinen (M14 Schritte 2 und 3)', () => {
     expect(fromMatrices.map((c) => c.cards)).toEqual(['matrizen', 'matrizen', 'matrizen'])
     expect(sourced.filter((c) => c.source!.activity === LIMITS).map((c) => c.cards)).toEqual(['grenzwerte', 'grenzwerte', 'grenzwerte'])
     expect(sourced.filter((c) => c.source!.activity === CURVE).map((c) => c.cards)).toEqual(['untersuchen', 'untersuchen', 'untersuchen'])
+    expect(sourced.filter((c) => c.source!.activity === FUNCTIONS).map((c) => c.cards)).toEqual(['funktionen', 'funktionen', 'funktionen', 'funktionen'])
     expect(cardsTone('matrizen')).toBe('rose')
     expect(cardsTone('grenzwerte')).toBe('sky')
     expect(cardsTone('untersuchen')).toBe('fuchsia')
+    expect(cardsTone('funktionen')).toBe('pink')
     // „Zum Thema“ eines geteilten Ordners: das Thema mit der Id der Tätigkeit
     expect(courseOfCards('untersuchen')!.course.id).toBe(CURVE)
     expect(courseOfCards('grenzwerte')!.course.id).toBe(LIMITS)
     expect(courseOfCards('matrizen')!.course.id).toBe(MATRICES)
+    expect(courseOfCards('funktionen')!.course.id).toBe(FUNCTIONS)
   })
 })
