@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { entriesContent } from '../exam/grade.ts'
 import { numberEntries, readList, termEntries } from './curveEntries.ts'
 
 // Eintippen in den Klausuraufgaben 1, 5 und 6: Ein Name vor der Antwort darf stehen („x = 2“, „t(x) = …“), wie man es auf
@@ -27,5 +28,20 @@ describe('Name vor der Antwort', () => {
     expect(kind(e, 't(x) = 2x+2')).toBe('wrong')
     // ein anderer Buchstabe bleibt unlesbar, der Name davor verschluckt nichts
     expect(kind(e, 't(x) = 2u+1')).toBe('unreadable')
+  })
+
+  it('die Antwort zeigt denselben Namen nur einmal, einen anderen Namen so, wie er eingetippt wurde', () => {
+    const shown = (e: ReturnType<typeof numberEntries>, raw: string) => entriesContent(e.groups, [[raw]])
+    const t = termEntries('t(x) =', 'Deine Tangente', (x) => 2 * x + 1, [])
+    expect(shown(t, 't(x) = 2x+1')).toBe('$t(x) = 2x+1$')
+    expect(shown(t, 't\\left(x\\right)=2x+1')).toBe('$t(x) = 2x+1$')
+    expect(shown(t, '2x+1')).toBe('$t(x) = 2x+1$')
+    expect(shown(t, 'y = 2x+1')).toBe('$t(x) = y = 2x+1$')
+    expect(shown(t, 't(x) =')).toBe('$t(x) = \\square$')
+    const d = termEntries("f'(x) =", 'Deine Ableitung', (x) => 2 * x, [])
+    expect(shown(d, 'f^{\\prime}(x)=2x')).toBe("$f'(x) = 2x$")
+    const a = numberEntries('a =', 3, [])
+    expect(shown(a, 'a = 3')).toBe('$a = 3$')
+    expect(shown(a, 'u = 3')).toBe('$a = u = 3$')
   })
 })

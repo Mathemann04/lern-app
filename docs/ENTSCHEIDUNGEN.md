@@ -4403,7 +4403,8 @@ Neue Entscheidungen unten anfügen.
   gewinnt** überall, sie ist die ausführlichere und alles Spätere baut auf ihr auf (M14, Kapitel 8 und 9, 3b, 3c, 3d, 4a).
   Von GitHub übernommen, weil es am PC fehlte: Beim Eintippen in den Klausuraufgaben 1, 5 und 6 darf ein Name vor der
   Antwort stehen („x = 2; x = −1“, „a = 3“, „t(x) = …“, „f'(x) = …“; `mathExam/curveEntries.ts`, neuer Test
-  `curveEntries.test.ts`). Als **Nachtrag vorgemerkt** (Entscheidung des Nutzers): fehlende Aufgabenformen und Fehlerregeln
+  `curveEntries.test.ts`); die Antwort zeigt einen selbst eingetippten Namen, der genau dem vor dem Kästchen entspricht, nur einmal
+  (vorher stand dort „f'(x) = f'(x) = …“, auch auf GitHub). Als **Nachtrag vorgemerkt** (Entscheidung des Nutzers): fehlende Aufgabenformen und Fehlerregeln
   aus der GitHub-Fassung von 7b ([PLAN-M14.md](PLAN-M14.md), „Vorgemerkt aus M13“) und vier Rechenfehler aus 3a-3
   ([PLAN-M10.md](PLAN-M10.md) bei Schritt 3); der Code der GitHub-Fassung bleibt über die Geschichte erreichbar. #248 wird
   geschlossen (3b-1 gibt es am PC seit 27.11.2026). Die Notizen zu Konstruktion 1 aus dem claude.ai-Projekt (am PC seit

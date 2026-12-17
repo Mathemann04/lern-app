@@ -180,7 +180,8 @@ Plan: docs/PLAN-M13.md. Chemie-Einzelheiten (Klausuraufgaben 1 bis 5, Probeklaus
   Skizzen, `ExamOption.curveSketch`, in Antworten und Auswertung `CurveChoice`; Annäherung ½, Skizze 1 Punkt); Punkte in `POINTS`,
   alles `paperFirst`, kein `final`. Eintippen in `curveEntries.ts`: `listEntries` (Form `number` mit `name`, `suffix`, `hint`; `readList` trennt mit
   Semikolon, Komma, `{,}`; `multi` für Nullstellen mit Vielfachheit), `numberEntries` (ungekürzt `unfinished`, `exact`), `termEntries` (Asymptote,
-  Vergleich an fünf Stellen); Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
+  Vergleich an fünf Stellen); ein Name davor darf stehen („x = 2“, „t(x) = …“, „f'(x) = …“; seit dem Rückweg zu GitHub am 17.12.2026,
+  `curveEntries.test.ts`), `entriesContent` zeigt genau den Namen des Kästchens dann nur einmal; Fehler über `curveErrorRule` (auch in `mathErrorInfo`). `ExamTask.resultSketch` zeigt `TaskGiven` nach der Abgabe. Zwischenspeicher
   für 100 Nummern. Tests in `rationalFunction.test.ts` (nicht in den gemeinsamen von `mathExam.test.ts`).
 - Aufgabe 5 `tangents.ts` (M13 Schritt 7c, „Tangenten“): `examPick(seed)` (Art, Stufe, Funktion aus `EXAM_PICKS`), `buildTangentTask` der Tätigkeit,
   Fragen über `item(step, id, spec)` (`stepItem` mit `paperFirst`, Punkte aus `POINTS` je Schritt-Id oder `spec.points`, `value` je Antwort,
