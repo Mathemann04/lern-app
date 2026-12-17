@@ -7,7 +7,9 @@ anderen (25.01. bis 12.02.2027): **ja**, aber der Nutzer will trotzdem erst die 
 
 Dieser Plan ist ein **Rahmen**. Den genauen Plan mit Schritten und Entwurf zum Ansehen schreibt die erste Sitzung von M15,
 nachdem der Nutzer die Unterlagen hochgeladen hat (Schritt 0). Bis dahin gilt, was im Modulhandbuch steht
-([STUDIENPLAN.md](STUDIENPLAN.md), „Konstruktion 1“).
+([STUDIENPLAN.md](STUDIENPLAN.md), „Konstruktion 1“). Seit 17.12.2026 liegen die Notizen aus dem claude.ai-Projekt in
+[konstruktion/](konstruktion/): Übersicht der Unterlagen, Lernaufgaben L1 bis L9, Werkzeuge W1 bis W8, Simulator-Aufträge
+K1 bis K6 und die Regeln für Simulatoren. Die erste Sitzung von M15 liest sie zuerst.
 
 ## Inhalt laut Modulhandbuch
 

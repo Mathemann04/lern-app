@@ -4396,3 +4396,22 @@ Neue Entscheidungen unten anfügen.
     ersten Schritt dastand.
   - **Anzeige unter dem Bild:** Formeln mit Indizes ragen etwas nach unten; die Anzeige (auch die von 4a-1) hat unten etwas Platz, sonst
     erschien am Laptop ein senkrechter Rollbalken (Browser-Test prüft das).
+- 17.12.2026: **Rückweg zu GitHub** (Konto wieder frei). Der ganze Stand vom PC kommt in **einem** Pull Request zurück
+  (Branch `claude/lokal-zurueck`). Auf GitHub waren nach dem Tag `github-stand` noch Schritte übernommen worden, die am PC
+  ebenfalls gebaut sind: M13 7b, 7c, 7d (#239, #246, #247), M10 3a-3 (#245), Werkstoffkunde Kapitel 8 gesichtet (#243); dazu
+  der offene Pull Request #248 mit M10 3b-1. Zusammengeführt mit `git merge -s ours github/main`: **Die Fassung vom PC
+  gewinnt** überall, sie ist die ausführlichere und alles Spätere baut auf ihr auf (M14, Kapitel 8 und 9, 3b, 3c, 3d, 4a).
+  Von GitHub übernommen, weil es am PC fehlte: Beim Eintippen in den Klausuraufgaben 1, 5 und 6 darf ein Name vor der
+  Antwort stehen („x = 2; x = −1“, „a = 3“, „t(x) = …“, „f'(x) = …“; `mathExam/curveEntries.ts`, neuer Test
+  `curveEntries.test.ts`). Als **Nachtrag vorgemerkt** (Entscheidung des Nutzers): fehlende Aufgabenformen und Fehlerregeln
+  aus der GitHub-Fassung von 7b ([PLAN-M14.md](PLAN-M14.md), „Vorgemerkt aus M13“) und vier Rechenfehler aus 3a-3
+  ([PLAN-M10.md](PLAN-M10.md) bei Schritt 3); der Code der GitHub-Fassung bleibt über die Geschichte erreichbar. #248 wird
+  geschlossen (3b-1 gibt es am PC seit 27.11.2026). Die Notizen zu Konstruktion 1 aus dem claude.ai-Projekt (am PC seit
+  13.12.2026) enthielten den Vornamen des Nutzers, Dateinamen der Unterlagen, Zahlen aus Übungen und Skriptbeispielen und
+  Maße der Aufgabenzeichnung. Nutzer: so umbauen, dass man sie veröffentlichen kann, den Inhalt so genau wie möglich
+  übernehmen und am Ende auf Fehler prüfen. Jetzt in [konstruktion/](konstruktion/) mit eigenen, neu gerechneten
+  Beispielen; beim Nachrechnen berichtigt: Tragfähigkeit bei 45° in K3 (0,71 statt 0,70), Geschwindigkeiten in K5 mit
+  Ausflussbeiwert ergänzt, in K1 die Wärmekapazität der Aluminiumschmelze und der genaue Wärmeleitwert des Sands
+  nachgetragen (mit ihnen sind die Gegenproben gerechnet). Die ursprüngliche Fassung bleibt nur auf dem PC. Ab jetzt wieder
+  Cloud-Sitzungen mit Pull Requests, **höchstens zwei bis drei Pull Requests pro Stunde** über alle Spuren: Die Sperre vom
+  20.11.2026 kam vermutlich von sehr vielen Pull Requests in kurzer Zeit. [LOKAL.md](LOKAL.md) bleibt als Rückfallweg.

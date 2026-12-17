@@ -1,4 +1,6 @@
-# Arbeiten ohne GitHub (Übergang seit 22.11.2026)
+# Arbeiten ohne GitHub (Übergang vom 22.11. bis 17.12.2026)
+
+> **Beendet am 17.12.2026.** Das GitHub-Konto ist wieder frei. Seitdem gelten wieder CLAUDE.md, Abschnitt „Git und Cloud-Sitzungen“, und docs/SPUREN.md mit Pull Requests und Prüfung auf GitHub. Diese Datei bleibt als **Rückfallweg** beschrieben, falls GitHub noch einmal ausfällt; Zentrale, Arbeitsordner und Sicherung auf dem PC bleiben eingerichtet.
 
 Das GitHub-Konto des Nutzers ist seit dem 20.11.2026 gesperrt (Einspruch läuft, Ticket 5036193). Bis zur
 Freischaltung läuft alles auf seinem **Windows-PC** (Entscheidung des Nutzers, 22.11.2026). Die installierte App auf
@@ -59,6 +61,8 @@ Zentrale und Arbeitsordner aus dem Bundle anlegen, Pakete und Browser für die T
 erste Sicherung, Energiesparmodus, die Dateien `App ausprobieren.cmd` und `Fernsteuerung starten.cmd` auf dem Desktop.
 
 ## Rückweg zu GitHub (sobald das Konto wieder geht)
+
+Am 17.12.2026 so gemacht (Branch `claude/lokal-zurueck`, ein Pull Request; Einzelheiten in docs/ENTSCHEIDUNGEN.md).
 
 1. Prüfen: `git ls-remote github` antwortet ohne 403.
 2. `git fetch github`. Hat `github/main` Commits nach `github-stand`, `github/main` in `main` mergen (beide Seiten

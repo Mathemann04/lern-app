@@ -242,6 +242,21 @@ Keine (beantwortet am 02.12.2026).
 
 ## Vorgemerkt aus M13
 
+- **Nachtrag Tangenten aus der GitHub-Fassung von M13 Schritt 7b** (Rückweg zu GitHub am 17.12.2026, Entscheidung des
+  Nutzers; kleiner eigener Schritt, „Hoch“, jederzeit zwischen zwei Schritten von M14): Während der Sperre wurde 7b auf GitHub
+  ein zweites Mal gebaut (Merge von #239, `1c0d753`, in der Geschichte von `main` erreichbar); es gilt die Fassung vom PC.
+  Aus der GitHub-Fassung übernehmen, was am PC fehlt, mit Tests, Katalogbeispielen, Texten und Lernkarten nach den üblichen Regeln:
+  - „Tangente durch einen Punkt“ auch an kubischen Polynomen (eine ganzzahlige Lösung, der Rest ein Faktor ohne Nullstelle), an
+    gebrochen-rationalen Funktionen schon ab Stufe 3 (am PC erst ab 4) und an e-Formen ($P$ auf der Asymptote von
+    $A\,e^{kx} + c$; $(ax^2 + bx + c)\,e^{kx}$ durch einen Punkt der $x$-Achse).
+  - Fehlerregeln (Namen der GitHub-Fassung in `curve/curveErrorRules.ts`): nur der Berührpunkt liege auf der Tangente
+    (`unt-tan-q-only-b`), Koordinaten von $P$ vertauscht (`unt-tan-p-xy`), nur eine Tangente durch $P$ angegeben
+    (`unt-tan-p-one`), Steigung an der Stelle von $P$ statt an der Berührstelle (`unt-tan-p-slope`), parallele mit waagrechten
+    Tangenten verwechselt (`unt-tan-par-zero`), $f'(x) = 0$ statt $f'(x) = g'(x)$ gelöst (`unt-tan-par-only-f`), eine Lösung von
+    $f'(x) = g'(x)$ vergessen (`unt-tan-par-missing`), nicht durch die Zahl vor $x$ geteilt (`unt-tan-par-divide`), nach $a$
+    statt nach $x$ abgeleitet (`unt-tan-a-wrt`). Prüfen, ob die PC-Fassung „Klammer beim Einsetzen von $P$ vertauscht“
+    (`unt-tan-p-order`) schon unter anderem Namen hat; die GitHub-Fassung hat dazu eine eigene Lernkarte zu Tangenten mit Parameter.
+  - In der Klausuraufgabe 5 nichts doppelt: Was die PC-Fassung schon kann, bleibt, wie es ist.
 - **Terme umformen** (M13 Schritt 5c-1): Die Bausteine gibt es, aber die Stufen bringen noch Stoff (Stufe 1 Zahlenbrüche bis Stufe 5
   alles), und ein einzelner Baustein aus Stufe 5 hat wenige Formen (Differenzenquotienten 2, Hyperbelfunktionen 12 unter 200).
   Hier: eigene Aufgaben je Baustein in allen Stufen (wie M6 Schritt 4 beim Umstellen), danach Stufen nach Verschachtelung mit den
